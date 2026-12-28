@@ -11,13 +11,53 @@
   "notebooks": [
     "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-01-Setup-CSharp.ipynb",
     "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-CSharp.ipynb",
     "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Rust.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-Rust.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-CSharp.ipynb",
     "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb",
     "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-CSharp.ipynb",
     "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-CSharp.ipynb",
     "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-CSharp.ipynb",
     "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-Python.ipynb",
-    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-09-JSONLD-Python.ipynb"
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-Rust.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-09-JSONLD-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-09-JSONLD-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Rust.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Rust.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11b-Analyse-Graphe-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11c-GraphQuality-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11d-CurriculumGraph-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11e-KGWorkshop-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12-GraphRAG-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12b-Extraction-LLM-et-Graphe-RDF-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12c-Interrogation-et-Evaluation-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12d-Communautes-et-Cles-API-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-Rust.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-Rust.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-Rust.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Rust.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Rust.ipynb"
   ],
   "notebook_tree": [
     {
@@ -52,16 +92,72 @@
     },
     {
       "level": "notebook",
-      "path": "SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python",
+      "path": "SymbolicAI/SemanticWeb/SW-02-RDFBasics-CSharp",
       "decimal_path": "1.1.3",
+      "depth": 2,
+      "label_fr": "SW-02-RDFBasics-CSharp",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python",
+      "decimal_path": "1.1.4",
       "depth": 2,
       "label_fr": "SW-03-GraphOperations-Python",
       "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb"
     },
     {
       "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-03-GraphOperations-CSharp",
+      "decimal_path": "1.1.5",
+      "depth": 2,
+      "label_fr": "SW-03-GraphOperations-CSharp",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-03-GraphOperations-Rust",
+      "decimal_path": "1.1.6",
+      "depth": 2,
+      "label_fr": "SW-03-GraphOperations-Rust",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Rust.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-Python",
+      "decimal_path": "1.1.7",
+      "depth": 2,
+      "label_fr": "SW-03b-Operations-Avancees-Python",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-CSharp",
+      "decimal_path": "1.1.8",
+      "depth": 2,
+      "label_fr": "SW-03b-Operations-Avancees-CSharp",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-Rust",
+      "decimal_path": "1.1.9",
+      "depth": 2,
+      "label_fr": "SW-03b-Operations-Avancees-Rust",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-Rust.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-04-SPARQL-CSharp",
+      "decimal_path": "1.1.10",
+      "depth": 2,
+      "label_fr": "SW-04-SPARQL-CSharp",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
       "path": "SymbolicAI/SemanticWeb/SW-04-SPARQL-Python",
-      "decimal_path": "1.1.4",
+      "decimal_path": "1.1.11",
       "depth": 2,
       "label_fr": "SW-04-SPARQL-Python",
       "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb"
@@ -69,42 +165,306 @@
     {
       "level": "notebook",
       "path": "SymbolicAI/SemanticWeb/SW-05-LinkedData-Python",
-      "decimal_path": "1.1.5",
+      "decimal_path": "1.1.12",
       "depth": 2,
       "label_fr": "SW-05-LinkedData-Python",
       "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb"
     },
     {
       "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-05-LinkedData-CSharp",
+      "decimal_path": "1.1.13",
+      "depth": 2,
+      "label_fr": "SW-05-LinkedData-CSharp",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
       "path": "SymbolicAI/SemanticWeb/SW-06-RDFS-Python",
-      "decimal_path": "1.1.6",
+      "decimal_path": "1.1.14",
       "depth": 2,
       "label_fr": "SW-06-RDFS-Python",
       "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb"
     },
     {
       "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-06-RDFS-CSharp",
+      "decimal_path": "1.1.15",
+      "depth": 2,
+      "label_fr": "SW-06-RDFS-CSharp",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
       "path": "SymbolicAI/SemanticWeb/SW-07-OWL-Python",
-      "decimal_path": "1.1.7",
+      "decimal_path": "1.1.16",
       "depth": 2,
       "label_fr": "SW-07-OWL-Python",
       "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb"
     },
     {
       "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-07-OWL-CSharp",
+      "decimal_path": "1.1.17",
+      "depth": 2,
+      "label_fr": "SW-07-OWL-CSharp",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
       "path": "SymbolicAI/SemanticWeb/SW-08-SHACL-Python",
-      "decimal_path": "1.1.8",
+      "decimal_path": "1.1.18",
       "depth": 2,
       "label_fr": "SW-08-SHACL-Python",
       "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-Python.ipynb"
     },
     {
       "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-08-SHACL-Rust",
+      "decimal_path": "1.1.19",
+      "depth": 2,
+      "label_fr": "SW-08-SHACL-Rust",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-Rust.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-08-SHACL-CSharp",
+      "decimal_path": "1.1.20",
+      "depth": 2,
+      "label_fr": "SW-08-SHACL-CSharp",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
       "path": "SymbolicAI/SemanticWeb/SW-09-JSONLD-Python",
-      "decimal_path": "1.1.9",
+      "decimal_path": "1.1.21",
       "depth": 2,
       "label_fr": "SW-09-JSONLD-Python",
       "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-09-JSONLD-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-09-JSONLD-CSharp",
+      "decimal_path": "1.1.22",
+      "depth": 2,
+      "label_fr": "SW-09-JSONLD-CSharp",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-09-JSONLD-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-10-RDFStar-Python",
+      "decimal_path": "1.1.23",
+      "depth": 2,
+      "label_fr": "SW-10-RDFStar-Python",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-10-RDFStar-CSharp",
+      "decimal_path": "1.1.24",
+      "depth": 2,
+      "label_fr": "SW-10-RDFStar-CSharp",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-10-RDFStar-Rust",
+      "decimal_path": "1.1.25",
+      "depth": 2,
+      "label_fr": "SW-10-RDFStar-Rust",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Rust.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python",
+      "decimal_path": "1.1.26",
+      "depth": 2,
+      "label_fr": "SW-11-KnowledgeGraphs-Python",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp",
+      "decimal_path": "1.1.27",
+      "depth": 2,
+      "label_fr": "SW-11-KnowledgeGraphs-CSharp",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Rust",
+      "decimal_path": "1.1.28",
+      "depth": 2,
+      "label_fr": "SW-11-KnowledgeGraphs-Rust",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Rust.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-11b-Analyse-Graphe-Python",
+      "decimal_path": "1.1.29",
+      "depth": 2,
+      "label_fr": "SW-11b-Analyse-Graphe-Python",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11b-Analyse-Graphe-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-11c-GraphQuality-Python",
+      "decimal_path": "1.1.30",
+      "depth": 2,
+      "label_fr": "SW-11c-GraphQuality-Python",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11c-GraphQuality-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-11d-CurriculumGraph-Python",
+      "decimal_path": "1.1.31",
+      "depth": 2,
+      "label_fr": "SW-11d-CurriculumGraph-Python",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11d-CurriculumGraph-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-11e-KGWorkshop-Python",
+      "decimal_path": "1.1.32",
+      "depth": 2,
+      "label_fr": "SW-11e-KGWorkshop-Python",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11e-KGWorkshop-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-12-GraphRAG-Python",
+      "decimal_path": "1.1.33",
+      "depth": 2,
+      "label_fr": "SW-12-GraphRAG-Python",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12-GraphRAG-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-12b-Extraction-LLM-et-Graphe-RDF-Python",
+      "decimal_path": "1.1.34",
+      "depth": 2,
+      "label_fr": "SW-12b-Extraction-LLM-et-Graphe-RDF-Python",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12b-Extraction-LLM-et-Graphe-RDF-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-12c-Interrogation-et-Evaluation-Python",
+      "decimal_path": "1.1.35",
+      "depth": 2,
+      "label_fr": "SW-12c-Interrogation-et-Evaluation-Python",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12c-Interrogation-et-Evaluation-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-12d-Communautes-et-Cles-API-Python",
+      "decimal_path": "1.1.36",
+      "depth": 2,
+      "label_fr": "SW-12d-Communautes-et-Cles-API-Python",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12d-Communautes-et-Cles-API-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-Python",
+      "decimal_path": "1.1.37",
+      "depth": 2,
+      "label_fr": "SW-14-Coup-Ontologique-Python",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-CSharp",
+      "decimal_path": "1.1.38",
+      "depth": 2,
+      "label_fr": "SW-14-Coup-Ontologique-CSharp",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-Rust",
+      "decimal_path": "1.1.39",
+      "depth": 2,
+      "label_fr": "SW-14-Coup-Ontologique-Rust",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-Rust.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-Python",
+      "decimal_path": "1.1.40",
+      "depth": 2,
+      "label_fr": "SW-15-Coup-Argumentatif-Python",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-CSharp",
+      "decimal_path": "1.1.41",
+      "depth": 2,
+      "label_fr": "SW-15-Coup-Argumentatif-CSharp",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-Rust",
+      "decimal_path": "1.1.42",
+      "depth": 2,
+      "label_fr": "SW-15-Coup-Argumentatif-Rust",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-Rust.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-Python",
+      "decimal_path": "1.1.43",
+      "depth": 2,
+      "label_fr": "SW-16-ProofCarryingOntologies-Python",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp",
+      "decimal_path": "1.1.44",
+      "depth": 2,
+      "label_fr": "SW-16-ProofCarryingOntologies-CSharp",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-13-Reasoners-Python",
+      "decimal_path": "1.1.45",
+      "depth": 2,
+      "label_fr": "SW-13-Reasoners-Python",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-13-Reasoners-CSharp",
+      "decimal_path": "1.1.46",
+      "depth": 2,
+      "label_fr": "SW-13-Reasoners-CSharp",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-13-Reasoners-Rust",
+      "decimal_path": "1.1.47",
+      "depth": 2,
+      "label_fr": "SW-13-Reasoners-Rust",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-Rust.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-02-RDFBasics-Rust",
+      "decimal_path": "1.1.48",
+      "depth": 2,
+      "label_fr": "SW-02-RDFBasics-Rust",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Rust.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/SemanticWeb/SW-04-SPARQL-Rust",
+      "decimal_path": "1.1.49",
+      "depth": 2,
+      "label_fr": "SW-04-SPARQL-Rust",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Rust.ipynb"
     }
   ],
   "concepts": [
@@ -123,9 +483,34 @@
           "cell_id": "create-graph-interpretation"
         },
         {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb",
+          "cell_id": "a9cd33ef9a35"
+        },
+        {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-01-Setup-CSharp.ipynb",
           "cell_id": "3d2f2117"
-        }
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-CSharp.ipynb",
+          "cell_id": "92742223"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-CSharp.ipynb",
+          "cell_id": "09019f95"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-Python.ipynb",
+          "cell_id": "7aafc7a9"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-CSharp.ipynb",
+          "cell_id": "a1000006"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-Rust.ipynb",
+          "cell_id": "8953623a"
+        },
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Rust.ipynb", "cell_id": "cell-008"}
       ],
       "prerequisites": []
     },
@@ -146,7 +531,36 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-01-Setup-CSharp.ipynb",
           "cell_id": "fc35ac60"
-        }
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-CSharp.ipynb",
+          "cell_id": "72d2a80c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-CSharp.ipynb",
+          "cell_id": "26f9c4e2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-CSharp.ipynb",
+          "cell_id": "d162b4e0"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-CSharp.ipynb",
+          "cell_id": "8c36bab2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-Python.ipynb",
+          "cell_id": "cd4af577"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-CSharp.ipynb",
+          "cell_id": "a1000015"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-Rust.ipynb",
+          "cell_id": "10aeb8d1"
+        },
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Rust.ipynb", "cell_id": "cell-011"}
       ],
       "prerequisites": [
         "7289cb64-d1ad-4f0d-851e-3f9469bbf756"
@@ -165,7 +579,12 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb",
           "cell_id": "serialize-turtle-interpretation"
-        }
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-CSharp.ipynb",
+          "cell_id": "2944ef16"
+        },
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Rust.ipynb", "cell_id": "cell-014"}
       ],
       "prerequisites": [
         "7289cb64-d1ad-4f0d-851e-3f9469bbf756",
@@ -185,6 +604,14 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb",
           "cell_id": "4b75e0f8957b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-CSharp.ipynb",
+          "cell_id": "09019f95"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Rust.ipynb",
+          "cell_id": "54865068"
         }
       ],
       "prerequisites": [
@@ -204,6 +631,26 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb",
           "cell_id": "21ca41e3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-CSharp.ipynb",
+          "cell_id": "a7da7223"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Rust.ipynb",
+          "cell_id": "f01a1ca8"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-Python.ipynb",
+          "cell_id": "2cf62a05"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-CSharp.ipynb",
+          "cell_id": "a1000027"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-Rust.ipynb",
+          "cell_id": "44b5f1ee"
         }
       ],
       "prerequisites": [
@@ -223,7 +670,28 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb",
           "cell_id": "load-example-interpretation"
-        }
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-CSharp.ipynb",
+          "cell_id": "556deb53"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Rust.ipynb",
+          "cell_id": "c06ba5ae"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-Python.ipynb",
+          "cell_id": "480ca2aa"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-CSharp.ipynb",
+          "cell_id": "a1000007"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-Rust.ipynb",
+          "cell_id": "e3736ccb"
+        },
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Rust.ipynb", "cell_id": "cell-019"}
       ],
       "prerequisites": [
         "7289cb64-d1ad-4f0d-851e-3f9469bbf756"
@@ -242,7 +710,44 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Python.ipynb",
           "cell_id": "serialize-comparison"
-        }
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb",
+          "cell_id": "dfed8669d0e8"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-CSharp.ipynb",
+          "cell_id": "90efd7b3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-CSharp.ipynb",
+          "cell_id": "b8a02a0a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-CSharp.ipynb",
+          "cell_id": "f4b5aacb"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-CSharp.ipynb",
+          "cell_id": "29d84550"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Rust.ipynb",
+          "cell_id": "b45579b9"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-Python.ipynb",
+          "cell_id": "513673d7"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-CSharp.ipynb",
+          "cell_id": "a1000024"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-Rust.ipynb",
+          "cell_id": "60223366"
+        },
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-Rust.ipynb", "cell_id": "cell-016"}
       ],
       "prerequisites": [
         "8b663742-5a59-4da0-96a0-86985e9b77e9"
@@ -261,6 +766,14 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb",
           "cell_id": "2285ee73b077"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-CSharp.ipynb",
+          "cell_id": "c3daf7a9"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Rust.ipynb",
+          "cell_id": "0c39e29b"
         }
       ],
       "prerequisites": [
@@ -319,7 +832,20 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb",
           "cell_id": "sparql-select-interpretation"
-        }
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb",
+          "cell_id": "sparql-select"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-CSharp.ipynb",
+          "cell_id": "fuse-6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-CSharp.ipynb",
+          "cell_id": "fuse-21"
+        },
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Rust.ipynb", "cell_id": "cell-008"}
       ],
       "prerequisites": [
         "7289cb64-d1ad-4f0d-851e-3f9469bbf756",
@@ -339,7 +865,16 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb",
           "cell_id": "filter-explanation"
-        }
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb",
+          "cell_id": "sparql-filter"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-CSharp.ipynb",
+          "cell_id": "fuse-9"
+        },
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Rust.ipynb", "cell_id": "cell-011"}
       ],
       "prerequisites": [
         "601b8590-d0de-4fda-b629-a9e15473d8c3"
@@ -358,7 +893,16 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb",
           "cell_id": "optional-interpretation"
-        }
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb",
+          "cell_id": "sparql-optional"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-CSharp.ipynb",
+          "cell_id": "fuse-11"
+        },
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Rust.ipynb", "cell_id": "cell-014"}
       ],
       "prerequisites": [
         "601b8590-d0de-4fda-b629-a9e15473d8c3"
@@ -377,7 +921,16 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb",
           "cell_id": "union-interpretation"
-        }
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb",
+          "cell_id": "sparql-union"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-CSharp.ipynb",
+          "cell_id": "fuse-14"
+        },
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Rust.ipynb", "cell_id": "cell-017"}
       ],
       "prerequisites": [
         "601b8590-d0de-4fda-b629-a9e15473d8c3"
@@ -396,7 +949,16 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb",
           "cell_id": "812df116"
-        }
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb",
+          "cell_id": "53f17d87"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb",
+          "cell_id": "0ae820f2"
+        },
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Rust.ipynb", "cell_id": "cell-038"}
       ],
       "prerequisites": [
         "601b8590-d0de-4fda-b629-a9e15473d8c3"
@@ -415,6 +977,10 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb",
           "cell_id": "d448be70"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb",
+          "cell_id": "b3aa731c"
         }
       ],
       "prerequisites": [
@@ -434,6 +1000,10 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb",
           "cell_id": "34f3ad00"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb",
+          "cell_id": "71f3b054"
         }
       ],
       "prerequisites": [
@@ -453,6 +1023,10 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb",
           "cell_id": "e5b5faf2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-Python.ipynb",
+          "cell_id": "b3aa731c"
         }
       ],
       "prerequisites": [
@@ -472,6 +1046,14 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb",
           "cell_id": "dbpedia-interpretation"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb",
+          "cell_id": "query-dbpedia"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-CSharp.ipynb",
+          "cell_id": "9138db19"
         }
       ],
       "prerequisites": [
@@ -492,6 +1074,14 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb",
           "cell_id": "federated-interpretation"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb",
+          "cell_id": "federated-query"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-CSharp.ipynb",
+          "cell_id": "11dcd037"
         }
       ],
       "prerequisites": [
@@ -512,6 +1102,14 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb",
           "cell_id": "wikidata-interpretation"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb",
+          "cell_id": "query-wikidata"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-CSharp.ipynb",
+          "cell_id": "3eeaf39e"
         }
       ],
       "prerequisites": [
@@ -531,6 +1129,14 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb",
           "cell_id": "fcbdad63"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb",
+          "cell_id": "bc314ceb"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-CSharp.ipynb",
+          "cell_id": "0d4b16b9"
         }
       ],
       "prerequisites": [
@@ -550,6 +1156,10 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb",
           "cell_id": "sw05-lecture-nobel"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-Python.ipynb",
+          "cell_id": "7385c1af"
         }
       ],
       "prerequisites": [
@@ -569,6 +1179,14 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb",
           "cell_id": "267a6458"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb",
+          "cell_id": "71a4b36b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-CSharp.ipynb",
+          "cell_id": "219ab9ba"
         }
       ],
       "prerequisites": [
@@ -588,6 +1206,14 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb",
           "cell_id": "ec36378d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb",
+          "cell_id": "0a4d9805"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-CSharp.ipynb",
+          "cell_id": "2bed0a13"
         }
       ],
       "prerequisites": [
@@ -607,6 +1233,14 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb",
           "cell_id": "6f69650f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb",
+          "cell_id": "0a441ee8"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-CSharp.ipynb",
+          "cell_id": "0fe6e948"
         }
       ],
       "prerequisites": [
@@ -627,6 +1261,10 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb",
           "cell_id": "a4624215"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-CSharp.ipynb",
+          "cell_id": "014b01a5"
         }
       ],
       "prerequisites": [
@@ -646,6 +1284,10 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-Python.ipynb",
           "cell_id": "ff8aa2dd"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-06-RDFS-CSharp.ipynb",
+          "cell_id": "7fa506f4"
         }
       ],
       "prerequisites": [
@@ -665,6 +1307,10 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb",
           "cell_id": "create-ontology-interpretation"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-CSharp.ipynb",
+          "cell_id": "9e19c8ec"
         }
       ],
       "prerequisites": [
@@ -684,6 +1330,10 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb",
           "cell_id": "restrictions-interpretation"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-CSharp.ipynb",
+          "cell_id": "88d38d0b"
         }
       ],
       "prerequisites": [
@@ -703,6 +1353,10 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb",
           "cell_id": "reasoning-interpretation"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-CSharp.ipynb",
+          "cell_id": "4e3a5bf1"
         }
       ],
       "prerequisites": [
@@ -723,6 +1377,10 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb",
           "cell_id": "individuals-interpretation"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-CSharp.ipynb",
+          "cell_id": "3656e61d"
         }
       ],
       "prerequisites": [
@@ -742,6 +1400,10 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-Python.ipynb",
           "cell_id": "f322477f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-07-OWL-CSharp.ipynb",
+          "cell_id": "3f0cd9f7"
         }
       ],
       "prerequisites": [
@@ -761,6 +1423,14 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-Python.ipynb",
           "cell_id": "interpretation-shapes"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-Rust.ipynb",
+          "cell_id": "sw08rust-007"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-CSharp.ipynb",
+          "cell_id": "sw8c-011"
         }
       ],
       "prerequisites": [
@@ -781,6 +1451,14 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-Python.ipynb",
           "cell_id": "interpretation-validation"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-Rust.ipynb",
+          "cell_id": "sw08rust-019"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-CSharp.ipynb",
+          "cell_id": "sw8c-017"
         }
       ],
       "prerequisites": [
@@ -800,6 +1478,14 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-Python.ipynb",
           "cell_id": "interpretation-severity"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-Rust.ipynb",
+          "cell_id": "sw08rust-047"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-CSharp.ipynb",
+          "cell_id": "sw8c-025"
         }
       ],
       "prerequisites": [
@@ -819,6 +1505,14 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-Python.ipynb",
           "cell_id": "interpretation-advanced"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-Rust.ipynb",
+          "cell_id": "sw08rust-055"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-CSharp.ipynb",
+          "cell_id": "sw8c-030"
         }
       ],
       "prerequisites": [
@@ -838,6 +1532,14 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-Python.ipynb",
           "cell_id": "lecture-article-shape"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-Rust.ipynb",
+          "cell_id": "sw08rust-012"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-08-SHACL-CSharp.ipynb",
+          "cell_id": "sw8c-020"
         }
       ],
       "prerequisites": [
@@ -857,6 +1559,10 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-09-JSONLD-Python.ipynb",
           "cell_id": "interpretation-json-vs-jsonld"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-09-JSONLD-CSharp.ipynb",
+          "cell_id": "8367dbab"
         }
       ],
       "prerequisites": [
@@ -877,6 +1583,10 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-09-JSONLD-Python.ipynb",
           "cell_id": "section2-context"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-09-JSONLD-CSharp.ipynb",
+          "cell_id": "e55cbd41-717b-4a9c-ba94-8f345a41fd74"
         }
       ],
       "prerequisites": [
@@ -896,6 +1606,10 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-09-JSONLD-Python.ipynb",
           "cell_id": "section2-forms"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-09-JSONLD-CSharp.ipynb",
+          "cell_id": "4a719092-7e97-4ca1-b4a1-9aa7c6af6882"
         }
       ],
       "prerequisites": [
@@ -916,6 +1630,10 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-09-JSONLD-Python.ipynb",
           "cell_id": "interp-schemaorg-namespace"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-09-JSONLD-CSharp.ipynb",
+          "cell_id": "3ec26790"
         }
       ],
       "prerequisites": [
@@ -955,6 +1673,10 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-09-JSONLD-Python.ipynb",
           "cell_id": "interpretation-roundtrip"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-09-JSONLD-CSharp.ipynb",
+          "cell_id": "2e97a7d3"
         }
       ],
       "prerequisites": [
@@ -1067,9 +1789,987 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-01-Setup-CSharp.ipynb",
           "cell_id": "c4ea3b05"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03-GraphOperations-Python.ipynb",
+          "cell_id": "65a965f1"
         }
       ],
       "prerequisites": []
+    },
+    {
+      "id": "ab56dcdf-570f-4d14-a16c-9e4bce660c11",
+      "path": "symbolicai/rdf/espaces-de-noms",
+      "decimal_path": "1.11",
+      "depth": 1,
+      "label_fr": "Espaces de noms et préfixes RDF",
+      "label_en": "RDF namespaces and prefixes",
+      "definition_fr": "Association d'un préfixe court à un URI de base afin de réduire et résoudre des noms qualifiés (QName) dans un graphe RDF.",
+      "definition_en": "Mapping a short prefix to a base URI to reduce and resolve qualified names (QNames) in an RDF graph.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-CSharp.ipynb",
+          "cell_id": "8e9e3e1f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-02-RDFBasics-CSharp.ipynb",
+          "cell_id": "f250cc5b"
+        }
+      ],
+      "prerequisites": [
+        "7289cb64-d1ad-4f0d-851e-3f9469bbf756"
+      ]
+    },
+    {
+      "id": "c85a92f3-eb4f-4c0e-98c6-26b56679fa85",
+      "path": "symbolicai/donnees-liees/catalogue-dcat",
+      "decimal_path": "3.5",
+      "depth": 1,
+      "label_fr": "Catalogues de données DCAT",
+      "label_en": "DCAT data catalogs",
+      "definition_fr": "DCAT décrit un catalogue de données et ses jeux publiés : un `dcat:Catalog` contient des `dcat:Dataset`, chacun pouvant exposer des distributions et leurs URL de téléchargement.",
+      "definition_en": "DCAT describes a data catalog and its published datasets: a `dcat:Catalog` contains `dcat:Dataset` resources, which may expose distributions and their download URLs.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-05-LinkedData-CSharp.ipynb",
+          "cell_id": "e5bd0512"
+        }
+      ],
+      "prerequisites": [
+        "618321f0-3b8b-4669-8bd3-797f2d484f5e"
+      ]
+    },
+    {
+      "id": "acb4b1f5-95bd-4c3f-a6f1-b12b0c386f13",
+      "path": "symbolicai/rdf/reification",
+      "decimal_path": "1.12",
+      "depth": 1,
+      "label_fr": "Réification RDF",
+      "label_en": "RDF reification",
+      "definition_fr": "La réification décrit un triplet comme une ressource `rdf:Statement` reliée par `rdf:subject`, `rdf:predicate` et `rdf:object`, afin de lui attacher des annotations sans confondre description et assertion du fait.",
+      "definition_en": "Reification describes a triple as an `rdf:Statement` resource linked through `rdf:subject`, `rdf:predicate`, and `rdf:object`, so annotations can be attached without conflating description with assertion of the fact.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Python.ipynb", "cell_id": "interpretation-reification"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-CSharp.ipynb", "cell_id": "cell-sw10cs-interp-reify"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Rust.ipynb", "cell_id": "sw10rust-009"}
+      ],
+      "prerequisites": ["e64dd1dc-cdba-490a-bed9-cab8588b7314"]
+    },
+    {
+      "id": "f4168f86-43ba-4ec1-92d2-bf1457cf8882",
+      "path": "symbolicai/rdf/quoted-triples",
+      "decimal_path": "1.13",
+      "depth": 1,
+      "label_fr": "Triplets cités RDF 1.2",
+      "label_en": "RDF 1.2 quoted triples",
+      "definition_fr": "Un quoted triple `<< s p o >>` représente un triplet comme terme afin de pouvoir l'annoter directement, sans les quatre triplets structurels de la réification ; le cité n'est pas nécessairement asserté.",
+      "definition_en": "A quoted triple `<< s p o >>` represents a triple as a term so it can be annotated directly, without reification's four structural triples; the quoted triple is not necessarily asserted.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Python.ipynb", "cell_id": "interpretation-rdfstar-basic"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-CSharp.ipynb", "cell_id": "7527bc67"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Rust.ipynb", "cell_id": "sw10rust-010"}
+      ],
+      "prerequisites": ["e64dd1dc-cdba-490a-bed9-cab8588b7314"]
+    },
+    {
+      "id": "ab2222ab-1a92-4a51-b85a-403d905a2b84",
+      "path": "symbolicai/rdf/annotations-confiance-provenance",
+      "decimal_path": "1.14",
+      "depth": 1,
+      "label_fr": "Annotations de confiance et de provenance",
+      "label_en": "Confidence and provenance annotations",
+      "definition_fr": "Des annotations portées par la représentation d'une assertion indiquent notamment sa source, sa confiance ou sa temporalité ; SPARQL peut ensuite filtrer ces valeurs selon une politique de consommation.",
+      "definition_en": "Annotations on a representation of an assertion can record its source, confidence, or temporal scope; SPARQL can then filter those values according to a consumer policy.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Python.ipynb", "cell_id": "interpretation-filter"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-CSharp.ipynb", "cell_id": "cell-sw10cs-interp-filter"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Rust.ipynb", "cell_id": "sw10rust-029"}
+      ],
+      "prerequisites": ["acb4b1f5-95bd-4c3f-a6f1-b12b0c386f13"]
+    },
+    {
+      "id": "7e151fc9-20d4-48ef-84ec-f0c542f47ba0",
+      "path": "symbolicai/rdf/provenance-verifiable",
+      "decimal_path": "1.15",
+      "depth": 1,
+      "label_fr": "Provenance vérifiable des faits",
+      "label_en": "Verifiable fact provenance",
+      "definition_fr": "La provenance vérifiable relie un fait à sa source et à des métadonnées permettant de retrouver et contrôler l'origine des données, plutôt que de traiter un nom de source comme preuve.",
+      "definition_en": "Verifiable provenance links a fact to its source and metadata that allow the data origin to be retrieved and checked, rather than treating a source label as proof.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Python.ipynb", "cell_id": "interpretation-provenance"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-CSharp.ipynb", "cell_id": "cell-sw10cs-interp-gk"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Rust.ipynb", "cell_id": "sw10rust-031"}
+      ],
+      "prerequisites": ["acb4b1f5-95bd-4c3f-a6f1-b12b0c386f13"]
+    },
+    {
+      "id": "7c90c760-ea8d-4c4a-9fd8-12bb1ae0ba87",
+      "path": "symbolicai/rdf/graphes-nommes",
+      "decimal_path": "1.16",
+      "depth": 1,
+      "label_fr": "Graphes RDF nommés",
+      "label_en": "Named RDF graphs",
+      "definition_fr": "Un graphe nommé associe un ensemble de triplets à un contexte identifié, permettant de porter une provenance ou une confiance au niveau du groupe plutôt qu'au niveau de chaque triplet.",
+      "definition_en": "A named graph associates a set of triples with an identified context, allowing provenance or confidence to be attached to the group rather than each triple.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Python.ipynb", "cell_id": "interpretation-named-graphs"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-CSharp.ipynb", "cell_id": "cell-sw10cs-interp-named"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-10-RDFStar-Rust.ipynb", "cell_id": "sw10rust-043"}
+      ],
+      "prerequisites": ["7289cb64-d1ad-4f0d-851e-3f9469bbf756"]
+    },
+    {
+      "id": "dbb4a1f2-4c9e-4e31-bb7e-637487608e83",
+      "path": "symbolicai/rdf/filtrage-au-parsing",
+      "decimal_path": "1.17",
+      "depth": 1,
+      "label_fr": "Filtrage des triplets pendant le parsing",
+      "label_en": "Filtering triples during parsing",
+      "definition_fr": "Un parseur peut envoyer les triplets à une destination ou un handler qui ne conserve que ceux satisfaisant un critère, ce qui filtre les données pendant leur lecture au lieu de construire d'abord le graphe complet.",
+      "definition_en": "A parser can send triples to a destination or handler that retains only those matching a criterion, filtering data during reading instead of first building the complete graph.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-Python.ipynb", "cell_id": "01bfc644"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-CSharp.ipynb", "cell_id": "a1000013"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-Rust.ipynb", "cell_id": "a4c183a1"}
+      ],
+      "prerequisites": ["14dc02ff-8aec-5957-86c9-a402827b6ec1"]
+    },
+    {
+      "id": "2584c8ad-906a-44af-ab3c-021f30d7a043",
+      "path": "symbolicai/sparql/query-builder",
+      "decimal_path": "2.8",
+      "depth": 1,
+      "label_fr": "Construction programmatique de requêtes SPARQL",
+      "label_en": "Programmatic SPARQL query construction",
+      "definition_fr": "Un constructeur d'API assemble programmatiquement les clauses d'une requête SPARQL et produit une requête exécutable, comme alternative aux chaînes de requête écrites à la main.",
+      "definition_en": "An API builder programmatically assembles SPARQL query clauses and produces an executable query as an alternative to hand-written query strings.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-04-SPARQL-CSharp.ipynb", "cell_id": "fuse-20"}
+      ],
+      "prerequisites": ["601b8590-d0de-4fda-b629-a9e15473d8c3"]
+    },
+    {
+      "id": "da01e719-647f-4f58-bcbc-d310c0d89271",
+      "path": "symbolicai/knowledge-graph",
+      "decimal_path": "9",
+      "depth": 0,
+      "label_fr": "Graphe de connaissances",
+      "label_en": "Knowledge graph",
+      "definition_fr": "Graphe RDF de domaine dont les entités et relations sont décrites par un vocabulaire ou une ontologie explicite ; les données structurées sont transformées en triplets afin de rendre les liens interrogeables.",
+      "definition_en": "A domain RDF graph whose entities and relations are described by an explicit vocabulary or ontology; structured data is transformed into triples so that links can be queried.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb", "cell_id": "build-kg-interp"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb", "cell_id": "899cccff"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Rust.ipynb", "cell_id": "feff7656"}
+      ],
+      "prerequisites": ["7289cb64-d1ad-4f0d-851e-3f9469bbf756"]
+    },
+    {
+      "id": "38342ed9-ccf1-4b85-a9f1-9cdbfc035a4f",
+      "path": "symbolicai/knowledge-graph/vocabulaire",
+      "decimal_path": "9.1",
+      "depth": 1,
+      "label_fr": "Vocabulaire de domaine pour un graphe de connaissances",
+      "label_en": "Domain vocabulary for a knowledge graph",
+      "definition_fr": "Les classes et propriétés d'un domaine sont représentées par des identifiants RDF ; réutiliser des termes standard comme schema.org favorise l'interopérabilité, tandis qu'un espace de noms local complète les termes absents.",
+      "definition_en": "A domain's classes and properties are represented by RDF identifiers; reusing standard terms such as schema.org improves interoperability, while a local namespace supplies missing terms.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb", "cell_id": "define-vocab-interp"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb", "cell_id": "50bbd2f2"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Rust.ipynb", "cell_id": "b398018f"}
+      ],
+      "prerequisites": ["da01e719-647f-4f58-bcbc-d310c0d89271"]
+    },
+    {
+      "id": "711393a2-133d-43e8-90d8-6c8c0b80a96c",
+      "path": "symbolicai/knowledge-graph/transformation-en-triplets",
+      "decimal_path": "9.2",
+      "depth": 1,
+      "label_fr": "Transformation de données structurées en triplets RDF",
+      "label_en": "Transforming structured data into RDF triples",
+      "definition_fr": "Une ligne de données tabulaires devient plusieurs triplets qui typent les ressources, portent leurs attributs et relient les entités ; des URI partagées permettent de fusionner les occurrences d'une même entité.",
+      "definition_en": "A row of tabular data becomes multiple triples that type resources, carry their attributes, and connect entities; shared URIs merge occurrences of the same entity.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb", "cell_id": "build-kg-interp"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb", "cell_id": "899cccff"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Rust.ipynb", "cell_id": "feff7656"}
+      ],
+      "prerequisites": ["38342ed9-ccf1-4b85-a9f1-9cdbfc035a4f"]
+    },
+    {
+      "id": "a3030d63-5393-4f7a-9e31-4b2878c5115a",
+      "path": "symbolicai/knowledge-graph/serialisation-turtle",
+      "decimal_path": "9.3",
+      "depth": 1,
+      "label_fr": "Sérialisation Turtle d'un graphe de connaissances",
+      "label_en": "Turtle serialization of a knowledge graph",
+      "definition_fr": "La sérialisation Turtle rend les triplets d'un graphe persistables et lisibles, avec préfixes et regroupement des propriétés partageant un sujet.",
+      "definition_en": "Turtle serialization makes a graph's triples persistable and readable, using prefixes and grouping properties that share a subject.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb", "cell_id": "serialize-kg-interp"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb", "cell_id": "1a760825"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Rust.ipynb", "cell_id": "f399dc52"}
+      ],
+      "prerequisites": ["da01e719-647f-4f58-bcbc-d310c0d89271"]
+    },
+    {
+      "id": "6b334175-9afd-4dad-8b64-fdcd89068e04",
+      "path": "symbolicai/knowledge-graph/interrogation-sparql",
+      "decimal_path": "9.4",
+      "depth": 1,
+      "label_fr": "Interrogation SPARQL d'un graphe de connaissances",
+      "label_en": "Querying a knowledge graph with SPARQL",
+      "definition_fr": "Des motifs de triplets SPARQL parcourent les relations du graphe pour reconstruire des réponses structurées ; les clauses d'agrégation et GROUP BY résument les occurrences par catégorie.",
+      "definition_en": "SPARQL triple patterns traverse graph relations to reconstruct structured answers; aggregation and GROUP BY summarize occurrences by category.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb", "cell_id": "sparql-verify-interp"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb", "cell_id": "fde56847"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Rust.ipynb", "cell_id": "fa921abe"}
+      ],
+      "prerequisites": ["601b8590-d0de-4fda-b629-a9e15473d8c3", "da01e719-647f-4f58-bcbc-d310c0d89271"]
+    },
+    {
+      "id": "32d96302-48c6-40cf-9fa0-487522ee58b1",
+      "path": "symbolicai/knowledge-graph/parcours-bfs",
+      "decimal_path": "9.5",
+      "depth": 1,
+      "label_fr": "Parcours en largeur d'un graphe de connaissances",
+      "label_en": "Breadth-first traversal of a knowledge graph",
+      "definition_fr": "Le parcours en largeur explore les voisins d'un sommet par couches successives ; une borne de profondeur limite l'exploration du voisinage du nœud de départ.",
+      "definition_en": "Breadth-first search explores a vertex's neighbors in successive layers; a depth bound limits exploration around the starting node.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb", "cell_id": "024b8a0c"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Rust.ipynb", "cell_id": "00c00862"}
+      ],
+      "prerequisites": ["da01e719-647f-4f58-bcbc-d310c0d89271"]
+    },
+    {
+      "id": "7118f272-614d-41ed-9ae5-e1cb64c1d9ee",
+      "path": "symbolicai/knowledge-graph/projection-networkx",
+      "decimal_path": "9.6",
+      "depth": 1,
+      "label_fr": "Projection d'un graphe RDF vers NetworkX",
+      "label_en": "Projecting an RDF graph into NetworkX",
+      "definition_fr": "Une requête SPARQL extrait les relations pertinentes du graphe RDF afin de reconstruire une vue orientée NetworkX adaptée aux algorithmes de graphes, sans remplacer le graphe source.",
+      "definition_en": "A SPARQL query extracts relevant relations from an RDF graph to rebuild a directed NetworkX view suited to graph algorithms, without replacing the source graph.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11b-Analyse-Graphe-Python.ipynb", "cell_id": "rdf-to-networkx-interp"}],
+      "prerequisites": ["da01e719-647f-4f58-bcbc-d310c0d89271"]
+    },
+    {
+      "id": "9a7f889d-11e2-490f-9f2b-52b668255159",
+      "path": "symbolicai/knowledge-graph/visualisation-statique",
+      "decimal_path": "9.7",
+      "depth": 1,
+      "label_fr": "Visualisation statique d'un graphe de connaissances",
+      "label_en": "Static visualization of a knowledge graph",
+      "definition_fr": "Un rendu statique de graphe peut encoder le type des nœuds et la relation des arêtes par des couleurs ; il aide à observer les regroupements et les entités jouant un rôle de pont.",
+      "definition_en": "A static graph rendering can encode node types and edge relations with colors, helping reveal clusters and entities acting as bridges.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11b-Analyse-Graphe-Python.ipynb", "cell_id": "matplotlib-viz-interp"}],
+      "prerequisites": ["7118f272-614d-41ed-9ae5-e1cb64c1d9ee"]
+    },
+    {
+      "id": "f428b0fb-4dfc-45e8-a514-afac4dc2dab0",
+      "path": "symbolicai/knowledge-graph/visualisation-interactive",
+      "decimal_path": "9.8",
+      "depth": 1,
+      "label_fr": "Visualisation interactive de graphes avec pyvis",
+      "label_en": "Interactive graph visualization with pyvis",
+      "definition_fr": "pyvis produit une page HTML autonome pour explorer un graphe par zoom, déplacement et info-bulles, en complément d'un rendu statique destiné aux rapports.",
+      "definition_en": "pyvis produces a standalone HTML page for exploring a graph through zooming, dragging, and tooltips, complementing static renderings intended for reports.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11b-Analyse-Graphe-Python.ipynb", "cell_id": "pyvis-viz-interp"}],
+      "prerequisites": ["7118f272-614d-41ed-9ae5-e1cb64c1d9ee"]
+    },
+    {
+      "id": "7e888ab0-42ca-4127-a616-e293769c444e",
+      "path": "symbolicai/knowledge-graph/centralite-pagerank-degre",
+      "decimal_path": "9.9",
+      "depth": 1,
+      "label_fr": "PageRank et centralité de degré",
+      "label_en": "PageRank and degree centrality",
+      "definition_fr": "La centralité de degré ne discrimine pas les nœuds de même degré ; PageRank pondère l'importance des voisins et peut classer des entités même lorsque les degrés sont ex aequo.",
+      "definition_en": "Degree centrality cannot distinguish nodes with equal degree; PageRank weights neighbor importance and can rank entities even when their degrees tie.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11b-Analyse-Graphe-Python.ipynb", "cell_id": "centralite-interp"}],
+      "prerequisites": ["7118f272-614d-41ed-9ae5-e1cb64c1d9ee"]
+    },
+    {
+      "id": "9bf87928-c19e-47b6-b974-363db9a2c90a",
+      "path": "symbolicai/knowledge-graph/communaute-ponts",
+      "decimal_path": "9.10",
+      "depth": 1,
+      "label_fr": "Communautés et nœuds-ponts dans un graphe",
+      "label_en": "Communities and bridge nodes in a graph",
+      "definition_fr": "Les genres peuvent former des regroupements thématiques et une entité partagée, comme un acteur associé à des films de réalisateurs distincts, peut relier des groupes autrement séparés.",
+      "definition_en": "Genres can form thematic clusters, while a shared entity such as an actor appearing in films by different directors can connect otherwise separate groups.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11b-Analyse-Graphe-Python.ipynb", "cell_id": "matplotlib-viz-interp"}],
+      "prerequisites": ["7118f272-614d-41ed-9ae5-e1cb64c1d9ee"]
+    },
+    {
+      "id": "85d23650-b7ea-4a56-b11d-61a502fc709b",
+      "path": "symbolicai/knowledge-graph/qualite-completude",
+      "decimal_path": "9.11",
+      "depth": 1,
+      "label_fr": "Complétude d'un graphe de connaissances",
+      "label_en": "Knowledge graph completeness",
+      "definition_fr": "La complétude estime la présence des informations attendues selon un contrat de données ; une mesure sur un jeu propre peut masquer les lacunes tant qu'un champ manquant n'est pas injecté.",
+      "definition_en": "Completeness estimates whether information expected by a data contract is present; a measurement on clean data can hide gaps until a missing field is introduced.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11c-GraphQuality-Python.ipynb", "cell_id": "2afe4a7a"}],
+      "prerequisites": ["da01e719-647f-4f58-bcbc-d310c0d89271"]
+    },
+    {
+      "id": "cbd0a73c-d2b3-4f58-b56a-0d8c65c2a867",
+      "path": "symbolicai/knowledge-graph/qualite-typage",
+      "decimal_path": "9.12",
+      "depth": 1,
+      "label_fr": "Couverture du vocabulaire par typage RDF",
+      "label_en": "Vocabulary coverage through RDF typing",
+      "definition_fr": "La couverture de typage mesure la part des entités déclarées avec les classes du vocabulaire attendu ; les triplets rdf:type rendent cette qualification vérifiable.",
+      "definition_en": "Typing coverage measures the share of entities declared with the expected vocabulary classes; rdf:type triples make this qualification checkable.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11c-GraphQuality-Python.ipynb", "cell_id": "16fa8855"}],
+      "prerequisites": ["38342ed9-ccf1-4b85-a9f1-9cdbfc035a4f"]
+    },
+    {
+      "id": "45873704-c41f-4508-a2cb-a1072dc73e6e",
+      "path": "symbolicai/knowledge-graph/qualite-coherence",
+      "decimal_path": "9.13",
+      "depth": 1,
+      "label_fr": "Contrôles de cohérence d'un graphe de connaissances",
+      "label_en": "Knowledge graph consistency checks",
+      "definition_fr": "Des contrôles de cohérence vérifient des invariants métier dans un graphe ; leur capacité à détecter une anomalie se démontre en introduisant un contre-exemple corrompu.",
+      "definition_en": "Consistency checks verify domain invariants in a graph; their ability to detect an anomaly is demonstrated by introducing a corrupted counter-example.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11c-GraphQuality-Python.ipynb", "cell_id": "bc6f52a4"}],
+      "prerequisites": ["da01e719-647f-4f58-bcbc-d310c0d89271"]
+    },
+    {
+      "id": "552ba2db-5a8d-4c0c-8f88-0939d1c26c52",
+      "path": "symbolicai/knowledge-graph/qualite-richesse-structurelle",
+      "decimal_path": "9.14",
+      "depth": 1,
+      "label_fr": "Richesse structurelle d'un graphe de connaissances",
+      "label_en": "Knowledge graph structural richness",
+      "definition_fr": "Des statistiques de structure, notamment le nombre de triplets par entité, décrivent la densité de représentation sans se confondre avec la complétude ou la cohérence.",
+      "definition_en": "Structural statistics, including triples per entity, describe representation density without being interchangeable with completeness or consistency.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11c-GraphQuality-Python.ipynb", "cell_id": "854e8d57"}],
+      "prerequisites": ["da01e719-647f-4f58-bcbc-d310c0d89271"]
+    },
+    {
+      "id": "ee0c69ee-c859-45d2-8e15-5a90a04a9382",
+      "path": "symbolicai/knowledge-graph/catalogue-source-verite",
+      "decimal_path": "9.15",
+      "depth": 1,
+      "label_fr": "Catalogue source de vérité pour générer un graphe RDF",
+      "label_en": "Source-of-truth catalog for generating an RDF graph",
+      "definition_fr": "Un catalogue structuré peut rester la source de vérité tandis qu'un graphe RDF est généré comme représentation dérivée et interrogeable, évitant de maintenir les deux jeux de données indépendamment.",
+      "definition_en": "A structured catalog can remain the source of truth while an RDF graph is generated as a derived, queryable representation, avoiding independent maintenance of both datasets.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11d-CurriculumGraph-Python.ipynb", "cell_id": "efa1f2e8"}],
+      "prerequisites": ["da01e719-647f-4f58-bcbc-d310c0d89271"]
+    },
+    {
+      "id": "717975e7-5e82-4c0b-a8c0-6a22e3a8b285",
+      "path": "symbolicai/knowledge-graph/interroger-hierarchie-cursus",
+      "decimal_path": "9.16",
+      "depth": 1,
+      "label_fr": "Interroger une hiérarchie de cursus en SPARQL",
+      "label_en": "Querying a curriculum hierarchy with SPARQL",
+      "definition_fr": "Un graphe de cursus transforme les relations hiérarchiques entre séries, sous-séries et carnets en triplets interrogeables pour répondre à des questions de structure.",
+      "definition_en": "A curriculum graph turns hierarchical relations between series, subseries, and notebooks into queryable triples that answer structural questions.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11d-CurriculumGraph-Python.ipynb", "cell_id": "91621750"}],
+      "prerequisites": ["601b8590-d0de-4fda-b629-a9e15473d8c3", "ee0c69ee-c859-45d2-8e15-5a90a04a9382"]
+    },
+    {
+      "id": "c8158d45-7012-438d-b2d7-36f0f3bdd4fb",
+      "path": "symbolicai/knowledge-graph/qualifications-cursus",
+      "decimal_path": "9.17",
+      "depth": 1,
+      "label_fr": "Qualifications descriptives d'un cursus",
+      "label_en": "Descriptive curriculum qualifications",
+      "definition_fr": "Des propriétés descriptives distinctes peuvent qualifier un élément de cursus sur plusieurs axes sans les réduire à un score unique.",
+      "definition_en": "Distinct descriptive properties can qualify a curriculum item along multiple axes without reducing them to a single score.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11d-CurriculumGraph-Python.ipynb", "cell_id": "ca027eea"}],
+      "prerequisites": ["ee0c69ee-c859-45d2-8e15-5a90a04a9382"]
+    },
+    {
+      "id": "c0abcafd-05e9-4ab8-9d30-9d9044822d61",
+      "path": "symbolicai/knowledge-graph/contrat-shacl-cursus",
+      "decimal_path": "9.18",
+      "depth": 1,
+      "label_fr": "Contrat SHACL pour un graphe de cursus",
+      "label_en": "SHACL contract for a curriculum graph",
+      "definition_fr": "Des formes SHACL expriment les propriétés attendues d'un graphe de cursus et produisent des violations lorsque les données ne respectent pas le contrat.",
+      "definition_en": "SHACL shapes express the expected properties of a curriculum graph and produce violations when the data fails the contract.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11d-CurriculumGraph-Python.ipynb", "cell_id": "45100e7f"}],
+      "prerequisites": ["ee0c69ee-c859-45d2-8e15-5a90a04a9382"]
+    },
+    {
+      "id": "c01bd70d-7337-4343-a8c6-53fdf63c2050",
+      "path": "symbolicai/knowledge-graph/service-consultation",
+      "decimal_path": "9.19",
+      "depth": 1,
+      "label_fr": "Service de consultation d'un graphe",
+      "label_en": "Graph query service",
+      "definition_fr": "Un même graphe peut être exposé par plusieurs interfaces de consultation ; l'accès au service ne modifie pas les données sous-jacentes.",
+      "definition_en": "The same graph can be exposed through multiple query interfaces; accessing the service does not modify the underlying data.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11d-CurriculumGraph-Python.ipynb", "cell_id": "574faf0a"}],
+      "prerequisites": ["ee0c69ee-c859-45d2-8e15-5a90a04a9382"]
+    },
+    {
+      "id": "b1c56493-7630-4748-af5e-46e24e638432",
+      "path": "symbolicai/knowledge-graph/kglab-abstraction",
+      "decimal_path": "9.20",
+      "depth": 1,
+      "label_fr": "Couche d'abstraction Knowledge Graph avec kglab",
+      "label_en": "Knowledge graph abstraction layer with kglab",
+      "definition_fr": "kglab enveloppe un graphe RDF rdflib dans une abstraction de graphe de connaissances, en réutilisant le même graphe sous-jacent.",
+      "definition_en": "kglab wraps an rdflib RDF graph in a knowledge graph abstraction while reusing the same underlying graph.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11e-KGWorkshop-Python.ipynb", "cell_id": "60218261"}],
+      "prerequisites": ["da01e719-647f-4f58-bcbc-d310c0d89271"]
+    },
+    {
+      "id": "e353a5ad-fd1b-4533-950f-53ba14bec4f8",
+      "path": "symbolicai/knowledge-graph/resultats-sparql-dataframe",
+      "decimal_path": "9.21",
+      "depth": 1,
+      "label_fr": "Résultats SPARQL en DataFrame",
+      "label_en": "SPARQL results as a DataFrame",
+      "definition_fr": "Une requête SPARQL sur un graphe de connaissances peut produire un tableau de résultats pour l'analyse statistique, sans changer le moteur de requête RDF sous-jacent.",
+      "definition_en": "A SPARQL query over a knowledge graph can yield a tabular result for statistical analysis without changing the underlying RDF query engine.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11e-KGWorkshop-Python.ipynb", "cell_id": "7cbfa31a"}],
+      "prerequisites": ["b1c56493-7630-4748-af5e-46e24e638432"]
+    },
+    {
+      "id": "00ae7f52-ce17-47c6-9bf7-c83c0624f5c2",
+      "path": "symbolicai/knowledge-graph/enrichissement-incremental",
+      "decimal_path": "9.22",
+      "depth": 1,
+      "label_fr": "Enrichissement incrémental d'un graphe de connaissances",
+      "label_en": "Incremental knowledge graph enrichment",
+      "definition_fr": "Un graphe existant peut être enrichi en ajoutant de nouvelles propriétés et relations à ses ressources, sans reconstruire le modèle depuis zéro.",
+      "definition_en": "An existing graph can be enriched by adding new properties and relations to its resources without rebuilding the model from scratch.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11e-KGWorkshop-Python.ipynb", "cell_id": "interp-exemple-5"}],
+      "prerequisites": ["da01e719-647f-4f58-bcbc-d310c0d89271"]
+    },
+    {
+      "id": "48764192-71aa-4ac7-abaa-a223f2a0ee09",
+      "path": "symbolicai/knowledge-graph/modelisation-domaine",
+      "decimal_path": "9.23",
+      "depth": 1,
+      "label_fr": "Modélisation d'un graphe de connaissances de domaine",
+      "label_en": "Domain knowledge graph modeling",
+      "definition_fr": "La construction d'un graphe spécifique à un domaine choisit des classes, propriétés et liens propres aux entités représentées, puis encode ces choix sous forme de triplets RDF.",
+      "definition_en": "Building a domain-specific graph selects classes, properties, and relations for the represented entities, then encodes those choices as RDF triples.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11e-KGWorkshop-Python.ipynb", "cell_id": "interp-exemple-8"}],
+      "prerequisites": ["38342ed9-ccf1-4b85-a9f1-9cdbfc035a4f"]
+    },
+    {
+      "id": "9ebcc10d-b390-49f4-9dbb-9279ee3d213f",
+      "path": "symbolicai/graphrag",
+      "decimal_path": "10",
+      "depth": 0,
+      "label_fr": "GraphRAG : génération augmentée par un graphe",
+      "label_en": "GraphRAG: graph-augmented generation",
+      "definition_fr": "GraphRAG combine un graphe de connaissances et un LLM : il récupère des sous-graphes reliés aux entités d'une question pour fournir un contexte structuré et permettre des réponses fondées, notamment multi-sauts.",
+      "definition_en": "GraphRAG combines a knowledge graph and an LLM: it retrieves subgraphs connected to question entities to provide structured context and enable grounded, including multi-hop, answers.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12-GraphRAG-Python.ipynb", "cell_id": "section1-title"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12c-Interrogation-et-Evaluation-Python.ipynb", "cell_id": "interpretation-generation"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12d-Communautes-et-Cles-API-Python.ipynb", "cell_id": "section6-title"}
+      ],
+      "prerequisites": ["da01e719-647f-4f58-bcbc-d310c0d89271"]
+    },
+    {
+      "id": "6ce241c1-8c82-4456-9ae5-c7eef4417512",
+      "path": "symbolicai/graphrag/pipeline",
+      "decimal_path": "10.1",
+      "depth": 1,
+      "label_fr": "Étapes d'un pipeline GraphRAG",
+      "label_en": "GraphRAG pipeline stages",
+      "definition_fr": "Un pipeline GraphRAG sépare l'extraction d'entités et relations, la construction du graphe, l'indexation des communautés et l'interrogation avec génération de réponse.",
+      "definition_en": "A GraphRAG pipeline separates entity and relation extraction, graph construction, community indexing, and querying with answer generation.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12-GraphRAG-Python.ipynb", "cell_id": "section2-title"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12b-Extraction-LLM-et-Graphe-RDF-Python.ipynb", "cell_id": "interpretation-build-kg"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12c-Interrogation-et-Evaluation-Python.ipynb", "cell_id": "interpretation-generation"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12d-Communautes-et-Cles-API-Python.ipynb", "cell_id": "interpretation-leiden"}
+      ],
+      "prerequisites": ["9ebcc10d-b390-49f4-9dbb-9279ee3d213f"]
+    },
+    {
+      "id": "7f7b14af-8e21-4efb-877d-e08b430e867b",
+      "path": "symbolicai/graphrag/extraction-entites-llm",
+      "decimal_path": "10.2",
+      "depth": 1,
+      "label_fr": "Extraction d'entités et relations par LLM",
+      "label_en": "LLM-based entity and relation extraction",
+      "definition_fr": "Un prompt demande au LLM d'identifier dans un texte des entités et leurs relations, puis de retourner une structure exploitable pour construire un graphe.",
+      "definition_en": "A prompt asks an LLM to identify entities and their relations in text and return a structure suitable for graph construction.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12b-Extraction-LLM-et-Graphe-RDF-Python.ipynb", "cell_id": "interpretation-extraction"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12c-Interrogation-et-Evaluation-Python.ipynb", "cell_id": "extraction-code"}
+      ],
+      "prerequisites": ["9ebcc10d-b390-49f4-9dbb-9279ee3d213f"]
+    },
+    {
+      "id": "94d05998-a143-486f-8910-1ddc2b9c697c",
+      "path": "symbolicai/graphrag/precision-rappel-extraction",
+      "decimal_path": "10.3",
+      "depth": 1,
+      "label_fr": "Évaluer l'extraction contre un gold standard",
+      "label_en": "Evaluating extraction against a gold standard",
+      "definition_fr": "Comparer les entités et relations extraites à un jeu de référence permet de mesurer précision, rappel et désaccords, au lieu de confondre une sortie structurée avec une extraction correcte.",
+      "definition_en": "Comparing extracted entities and relations with a reference set measures precision, recall, and disagreements instead of treating structured output as correct extraction.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12b-Extraction-LLM-et-Graphe-RDF-Python.ipynb", "cell_id": "interp-eval-lecture"}],
+      "prerequisites": ["7f7b14af-8e21-4efb-877d-e08b430e867b"]
+    },
+    {
+      "id": "dff363fa-4b2e-40f5-85d5-fd56ceabb068",
+      "path": "symbolicai/graphrag/extraction-sous-graphe",
+      "decimal_path": "10.4",
+      "depth": 1,
+      "label_fr": "Extraction de sous-graphe pour le contexte",
+      "label_en": "Subgraph retrieval for context",
+      "definition_fr": "À partir des entités d'une question, un parcours borné extrait les faits RDF connectés dans un voisinage défini ; ce sous-graphe structuré sert de contexte au LLM.",
+      "definition_en": "Starting from question entities, a bounded traversal extracts connected RDF facts in a defined neighborhood; this structured subgraph becomes context for the LLM.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12-GraphRAG-Python.ipynb", "cell_id": "interp-football-lecture"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12c-Interrogation-et-Evaluation-Python.ipynb", "cell_id": "interpretation-subgraph"}
+      ],
+      "prerequisites": ["9ebcc10d-b390-49f4-9dbb-9279ee3d213f"]
+    },
+    {
+      "id": "1295f03c-8aee-4635-a843-1cf0eccb3277",
+      "path": "symbolicai/graphrag/evaluation-comparative",
+      "decimal_path": "10.5",
+      "depth": 1,
+      "label_fr": "Évaluation comparative du RAG et de GraphRAG",
+      "label_en": "Comparative evaluation of RAG and GraphRAG",
+      "definition_fr": "Une comparaison contrôle des réponses sur plusieurs questions et distingue les limites du retrieval vectoriel de celles du parcours structuré dans un graphe, avec des critères de verdict explicites.",
+      "definition_en": "A comparison tests answers across multiple questions and distinguishes limitations of vector retrieval from those of structured graph traversal using explicit verdict criteria.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12c-Interrogation-et-Evaluation-Python.ipynb", "cell_id": "b747798f"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12c-Interrogation-et-Evaluation-Python.ipynb", "cell_id": "interpretation-multi"}
+      ],
+      "prerequisites": ["9ebcc10d-b390-49f4-9dbb-9279ee3d213f"]
+    },
+    {
+      "id": "835b26c9-90f0-424b-824b-bbe169f2513d",
+      "path": "symbolicai/graphrag/indexation-communautes",
+      "decimal_path": "10.6",
+      "depth": 1,
+      "label_fr": "Indexation hiérarchique par communautés",
+      "label_en": "Hierarchical community indexing",
+      "definition_fr": "La détection de communautés regroupe les entités du graphe et peut soutenir la synthèse à l'échelle globale ; l'indexation hiérarchique organise ces groupes pour répondre au-delà d'un voisinage local.",
+      "definition_en": "Community detection groups graph entities and can support corpus-level summaries; hierarchical indexing organizes groups to answer beyond a local neighborhood.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12d-Communautes-et-Cles-API-Python.ipynb", "cell_id": "interpretation-leiden"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12d-Communautes-et-Cles-API-Python.ipynb", "cell_id": "section6-title"}
+      ],
+      "prerequisites": ["9ebcc10d-b390-49f4-9dbb-9279ee3d213f"]
+    },
+    {
+      "id": "7312735e-afd6-4e8d-a03e-1543be1ab892",
+      "path": "symbolicai/graphrag/configuration-api",
+      "decimal_path": "10.7",
+      "depth": 1,
+      "label_fr": "Configuration robuste des clés API pour LLM",
+      "label_en": "Robust API key configuration for LLMs",
+      "definition_fr": "Un client LLM lit sa clé dans l'environnement et distingue explicitement une configuration disponible d'un mode de démonstration ou d'un fallback, sans inscrire de secret dans le notebook.",
+      "definition_en": "An LLM client reads its key from the environment and explicitly distinguishes an available configuration from a demonstration or fallback mode without embedding secrets in the notebook.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12d-Communautes-et-Cles-API-Python.ipynb", "cell_id": "api-patterns"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12b-Extraction-LLM-et-Graphe-RDF-Python.ipynb", "cell_id": "api-setup"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12-GraphRAG-Python.ipynb", "cell_id": "9a3ef187"}
+      ],
+      "prerequisites": ["9ebcc10d-b390-49f4-9dbb-9279ee3d213f"]
+    },
+    {
+      "id": "3e839751-b7f4-4446-bf60-5a3c4fdba783",
+      "path": "symbolicai/graphrag/mini-graphe-thematique",
+      "decimal_path": "10.8",
+      "depth": 1,
+      "label_fr": "Construction d'un mini-graphe thématique",
+      "label_en": "Building a thematic mini-graph",
+      "definition_fr": "Un jeu de données tabulaire peut être projeté en un mini-graphe de connaissances par création de ressources, choix de relations et émission de triplets RDF.",
+      "definition_en": "A tabular dataset can be projected into a thematic mini knowledge graph by creating resources, selecting relations, and emitting RDF triples.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12-GraphRAG-Python.ipynb", "cell_id": "exercise2"}],
+      "prerequisites": ["da01e719-647f-4f58-bcbc-d310c0d89271"]
+    },
+    {
+      "id": "6b0421dc-080f-451d-8375-ef7e727838d5",
+      "path": "symbolicai/graphrag/graphe-structurel-visualisation",
+      "decimal_path": "10.9",
+      "depth": 1,
+      "label_fr": "Projection et visualisation du graphe extrait",
+      "label_en": "Projection and visualization of the extracted graph",
+      "definition_fr": "Après extraction de faits, les entités et relations sont transformées en triplets RDF puis projetées en graphe d'analyse pour rendre visibles les hubs et les connexions entre entités.",
+      "definition_en": "After fact extraction, entities and relations are transformed into RDF triples and projected into an analysis graph to reveal hubs and connections between entities.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12b-Extraction-LLM-et-Graphe-RDF-Python.ipynb", "cell_id": "interpretation-build-kg"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-12d-Communautes-et-Cles-API-Python.ipynb", "cell_id": "viz-kg"}
+      ],
+      "prerequisites": ["7f7b14af-8e21-4efb-877d-e08b430e867b"]
+    },
+    {
+      "id": "d534d770-bef4-4c79-8fd1-1b9f1f989e9f",
+      "path": "symbolicai/knowledge-graph/graphe-reference-evaluation",
+      "decimal_path": "9.24",
+      "depth": 1,
+      "label_fr": "Graphe de référence pour évaluer la qualité",
+      "label_en": "Reference graph for quality evaluation",
+      "definition_fr": "Une mesure de qualité s'interprète par rapport à un graphe de référence dont la structure attendue est connue ; sans défaut introduit, certaines lacunes restent invisibles.",
+      "definition_en": "A quality measure is interpreted against a reference graph with known expected structure; without an introduced defect, some gaps remain invisible.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11c-GraphQuality-Python.ipynb", "cell_id": "2ab61e1d"}],
+      "prerequisites": ["85d23650-b7ea-4a56-b11d-61a502fc709b"]
+    },
+    {
+      "id": "211c778e-649e-4e50-a5c1-faf272c68b18",
+      "path": "symbolicai/knowledge-graph/atelier-construction-interrogation",
+      "decimal_path": "9.25",
+      "depth": 1,
+      "label_fr": "Atelier de construction et d'interrogation d'un graphe",
+      "label_en": "Graph construction and querying workshop",
+      "definition_fr": "Un atelier de bout en bout construit un graphe depuis un jeu de données, l'interroge en SPARQL, le visualise puis l'enrichit avec de nouvelles propriétés.",
+      "definition_en": "An end-to-end workshop builds a graph from a dataset, queries it with SPARQL, visualizes it, and enriches it with new properties.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11e-KGWorkshop-Python.ipynb", "cell_id": "43b3effb"}],
+      "prerequisites": ["da01e719-647f-4f58-bcbc-d310c0d89271"]
+    },
+    {
+      "id": "bd6ee319-e466-45c1-8cfe-58245a8d63d1",
+      "path": "symbolicai/owl/raisonnement/profils-regles",
+      "decimal_path": "5.2.1",
+      "depth": 2,
+      "label_fr": "Raisonnement par règles OWL 2 RL",
+      "label_en": "OWL 2 RL rule-based reasoning",
+      "definition_fr": "Un raisonneur OWL 2 RL applique un ensemble de règles de profil pour matérialiser les triplets déductibles, notamment les types hérités de la hiérarchie des classes.",
+      "definition_en": "An OWL 2 RL reasoner applies profile rules to materialize derivable triples, including types inherited through the class hierarchy.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-Python.ipynb", "cell_id": "6b923b65"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-CSharp.ipynb", "cell_id": "4b04131f"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-Rust.ipynb", "cell_id": "sw13rust-16"}
+      ],
+      "prerequisites": ["98e1066a-7b80-413c-a7b0-d496a46e8a61"]
+    },
+    {
+      "id": "5b4aa887-dd5d-4c12-95ea-f9441f1f9773",
+      "path": "symbolicai/owl/raisonnement/triples-inferes",
+      "decimal_path": "5.2.2",
+      "depth": 2,
+      "label_fr": "Inspection des triplets inférés",
+      "label_en": "Inspecting inferred triples",
+      "definition_fr": "L'inspection des triplets ajoutés par fermeture distingue les conclusions du raisonneur des assertions présentes dans le graphe initial.",
+      "definition_en": "Inspecting triples added by closure distinguishes reasoner conclusions from assertions in the initial graph.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-Python.ipynb", "cell_id": "17d2d96d"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-CSharp.ipynb", "cell_id": "ac25f189"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-Rust.ipynb", "cell_id": "sw13rust-19"}
+      ],
+      "prerequisites": ["bd6ee319-e466-45c1-8cfe-58245a8d63d1"]
+    },
+    {
+      "id": "365ff177-64a8-457b-8a8e-16627876e0c3",
+      "path": "symbolicai/owl/raisonnement/profils-expressivite",
+      "decimal_path": "5.2.3",
+      "depth": 2,
+      "label_fr": "Expressivité des profils OWL RL et DL",
+      "label_en": "Expressivity of OWL RL and DL profiles",
+      "definition_fr": "Les profils RL et DL ne couvrent pas les mêmes axiomes ni les mêmes capacités d'inférence ; comparer les moteurs exige de distinguer expressivité, complétude et disponibilité d'une implémentation.",
+      "definition_en": "RL and DL profiles do not cover the same axioms or inference capabilities; comparing reasoners requires distinguishing expressivity, completeness, and implementation availability.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-Python.ipynb", "cell_id": "cd34ea41"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-CSharp.ipynb", "cell_id": "d2f3aa15"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-Rust.ipynb", "cell_id": "sw13rust-69"}
+      ],
+      "prerequisites": ["bd6ee319-e466-45c1-8cfe-58245a8d63d1"]
+    },
+    {
+      "id": "912fa2cc-d147-428c-94cf-77e913a904f4",
+      "path": "symbolicai/owl/raisonnement/benchmark",
+      "decimal_path": "5.2.4",
+      "depth": 2,
+      "label_fr": "Benchmark comparatif de raisonneurs",
+      "label_en": "Comparative reasoner benchmarking",
+      "definition_fr": "Un benchmark de raisonneurs compare la durée d'exécution et le volume de triplets inférés sur une ontologie donnée, en gardant visibles les moteurs et profils réellement testés.",
+      "definition_en": "A reasoner benchmark compares runtime and inferred-triple volume on a given ontology while making the actually tested engines and profiles explicit.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-Python.ipynb", "cell_id": "dd5fb775"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-CSharp.ipynb", "cell_id": "41f5daac"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-Rust.ipynb", "cell_id": "sw13rust-43"}
+      ],
+      "prerequisites": ["98e1066a-7b80-413c-a7b0-d496a46e8a61"]
+    },
+    {
+      "id": "265ed9e7-fdce-4cf5-8af1-f187d0590cc4",
+      "path": "symbolicai/owl/raisonnement/detection-incoherence",
+      "decimal_path": "5.2.5",
+      "depth": 2,
+      "label_fr": "Détection d'incohérences par raisonnement",
+      "label_en": "Detecting inconsistencies through reasoning",
+      "definition_fr": "Des types incompatibles imposés par des classes disjointes constituent une incohérence que certains moteurs signalent, refusent ou traitent différemment selon leur sémantique et leur profil.",
+      "definition_en": "Incompatible types imposed by disjoint classes create an inconsistency that engines may report, reject, or treat differently according to their semantics and profile.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-Python.ipynb", "cell_id": "267c9a95"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-CSharp.ipynb", "cell_id": "3b4fb8ec"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-Rust.ipynb", "cell_id": "sw13rust-63"}
+      ],
+      "prerequisites": ["98e1066a-7b80-413c-a7b0-d496a46e8a61"]
+    },
+    {
+      "id": "d3e2ea45-a62a-4da9-8c4f-b1e6e1d74e4a",
+      "path": "symbolicai/knowledge-graph/diff-extension",
+      "decimal_path": "9.26",
+      "depth": 1,
+      "label_fr": "Extension ontologique comme diff de graphe",
+      "label_en": "Ontological extension as a graph diff",
+      "definition_fr": "Une extension d'ontologie se représente comme un ensemble de triplets ajoutés à l'état initial, ce qui rend le changement explicite et comparable.",
+      "definition_en": "An ontology extension can be represented as triples added to the initial state, making the change explicit and comparable.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-Python.ipynb", "cell_id": "2008d7b8"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-CSharp.ipynb", "cell_id": "172881f8"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-Rust.ipynb", "cell_id": "sw14rust-005"}
+      ],
+      "prerequisites": ["da01e719-647f-4f58-bcbc-d310c0d89271"]
+    },
+    {
+      "id": "bedc7b14-44b3-4f0e-8b64-3474356a3b54",
+      "path": "symbolicai/knowledge-graph/admissibilite-shacl",
+      "decimal_path": "9.27",
+      "depth": 1,
+      "label_fr": "Admissibilité d'une extension par SHACL",
+      "label_en": "Validating an extension with SHACL",
+      "definition_fr": "La validation SHACL vérifie qu'une extension satisfait les formes attendues et compare un graphe conforme à un cas qui viole explicitement une contrainte.",
+      "definition_en": "SHACL validation checks whether an extension satisfies expected shapes and contrasts a conforming graph with a case that explicitly violates a constraint.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-Python.ipynb", "cell_id": "34292c9f"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-CSharp.ipynb", "cell_id": "6f908eba"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-Rust.ipynb", "cell_id": "sw14rust-008"}
+      ],
+      "prerequisites": ["b6565a44-d047-4d12-9433-ad7042e349d7"]
+    },
+    {
+      "id": "e004c9b0-6c8c-498d-a512-414dfcd2d905",
+      "path": "symbolicai/knowledge-graph/delta-inferences",
+      "decimal_path": "9.28",
+      "depth": 1,
+      "label_fr": "Delta d'inférences après extension",
+      "label_en": "Inference delta after extension",
+      "definition_fr": "Comparer les clôtures OWL-RL avant et après une extension isole les triplets inférés par le changement ; un delta vide est un résultat informatif, non une erreur automatique.",
+      "definition_en": "Comparing OWL RL closures before and after an extension isolates triples inferred from the change; an empty delta is informative, not automatically an error.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-Python.ipynb", "cell_id": "d3e04644"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-CSharp.ipynb", "cell_id": "98a14bbd"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-Rust.ipynb", "cell_id": "sw14rust-011"}
+      ],
+      "prerequisites": ["98e1066a-7b80-413c-a7b0-d496a46e8a61"]
+    },
+    {
+      "id": "8c41fc1e-0507-47a2-8b76-7fa0150e686b",
+      "path": "symbolicai/knowledge-graph/provenance-reification",
+      "decimal_path": "9.29",
+      "depth": 1,
+      "label_fr": "Provenance d'une assertion par réification",
+      "label_en": "Assertion provenance through reification",
+      "definition_fr": "La réification RDF transforme une assertion en ressource décrite par sujet, prédicat et objet afin de lui rattacher une source ou une date sans confondre annotation et assertion initiale.",
+      "definition_en": "RDF reification turns an assertion into a resource described by subject, predicate, and object so a source or date can be attached without confusing annotation with the original assertion.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-Python.ipynb", "cell_id": "7fdc26b5"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-CSharp.ipynb", "cell_id": "709d4792"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-Rust.ipynb", "cell_id": "sw14rust-014"}
+      ],
+      "prerequisites": ["7289cb64-d1ad-4f0d-851e-3f9469bbf756"]
+    },
+    {
+      "id": "e11fc0d6-7923-4cb0-9c43-905863c03e19",
+      "path": "symbolicai/knowledge-graph/orchestration-validations",
+      "decimal_path": "9.30",
+      "depth": 1,
+      "label_fr": "Orchestration des contrôles d'une extension",
+      "label_en": "Orchestrating extension checks",
+      "definition_fr": "Un changement ontologique peut être évalué par plusieurs gestes distincts : mesurer le diff, vérifier les contraintes SHACL, comparer les inférences et documenter la provenance.",
+      "definition_en": "An ontology change can be evaluated through distinct steps: measure the diff, validate SHACL constraints, compare inferences, and document provenance.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-Python.ipynb", "cell_id": "7b87a29c"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-CSharp.ipynb", "cell_id": "e8b06ca4"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-Rust.ipynb", "cell_id": "sw14rust-021"}
+      ],
+      "prerequisites": ["d3e2ea45-a62a-4da9-8c4f-b1e6e1d74e4a", "bedc7b14-44b3-4f0e-8b64-3474356a3b54"]
+    },
+    {
+      "id": "cd88ee38-325f-4cab-9e2f-8db2918d54f3",
+      "path": "symbolicai/argumentation",
+      "decimal_path": "11",
+      "depth": 0,
+      "label_fr": "Argumentation structurée",
+      "label_en": "Structured argumentation",
+      "definition_fr": "Représentation de débats, arguments et relations d'attaque sous forme de graphe structuré.",
+      "definition_en": "Representation of debates, arguments, and attack relations as a structured graph.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-Python.ipynb", "cell_id": "cda5aa8e"}],
+      "prerequisites": []
+    },
+    {
+      "id": "aa25fe44-bc38-4aeb-92af-bbc023136886",
+      "path": "symbolicai/proof-carrying-ontology",
+      "decimal_path": "12",
+      "depth": 0,
+      "label_fr": "Ontologies à certificat de preuve",
+      "label_en": "Proof-carrying ontologies",
+      "definition_fr": "Une ontologie à certificat accompagne les inférences de données vérifiables indépendamment, afin de rendre leur support explicite.",
+      "definition_en": "A proof-carrying ontology accompanies inferences with independently checkable data that makes their support explicit.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-Python.ipynb", "cell_id": "00000042"}],
+      "prerequisites": []
+    },
+    {
+      "id": "4d3bbda2-03c3-44f1-adf1-b7ad721996ae",
+      "path": "symbolicai/argumentation/aif-bridge",
+      "decimal_path": "11.1",
+      "depth": 1,
+      "label_fr": "Pont AIF entre argumentation et graphe RDF",
+      "label_en": "AIF bridge between argumentation and RDF graph",
+      "definition_fr": "Le modèle AIF représente les arguments et attaques comme ressources et relations RDF, intégrant le débat à l'ontologie sans remplacer le graphe argumentatif initial.",
+      "definition_en": "AIF represents arguments and attacks as RDF resources and relations, integrating debate with the ontology without replacing the initial argumentation graph.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-Python.ipynb", "cell_id": "bebf607d"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-CSharp.ipynb", "cell_id": "211ca910"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-Rust.ipynb", "cell_id": "cell-009"}
+      ],
+      "prerequisites": ["d3e2ea45-a62a-4da9-8c4f-b1e6e1d74e4a"]
+    },
+    {
+      "id": "1a7ef17c-6e9a-41f0-8566-4d45d5c571a3",
+      "path": "symbolicai/argumentation/admissibilite-shacl",
+      "decimal_path": "11.2",
+      "depth": 1,
+      "label_fr": "Admissibilité des coups argumentatifs par SHACL",
+      "label_en": "Validating argumentation moves with SHACL",
+      "definition_fr": "Des formes SHACL contrôlent la structure du coup et distinguent un graphe AIF admissible d'un graphe rejeté par les contraintes.",
+      "definition_en": "SHACL shapes check the structure of an argumentation move and distinguish an admissible AIF graph from one rejected by the constraints.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-Python.ipynb", "cell_id": "8d370842"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-CSharp.ipynb", "cell_id": "dd58490c"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-Rust.ipynb", "cell_id": "cell-014"}
+      ],
+      "prerequisites": ["b6565a44-d047-4d12-9433-ad7042e349d7", "4d3bbda2-03c3-44f1-adf1-b7ad721996ae"]
+    },
+    {
+      "id": "38a60fd4-ddb7-41ae-9aa5-fcac5ab6bd30",
+      "path": "symbolicai/argumentation/delta-inferences",
+      "decimal_path": "11.3",
+      "depth": 1,
+      "label_fr": "Delta d'inférences et changement d'extension argumentative",
+      "label_en": "Inference delta and change in argumentation extension",
+      "definition_fr": "L'extension argumentative peut être recalculée après les inférences OWL-RL ; comparer les états avant et après montre si le coup ontologique change les arguments ou leur statut.",
+      "definition_en": "The argumentation extension can be recomputed after OWL RL inference; comparing before and after reveals whether the ontology move changes arguments or their status.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-Python.ipynb", "cell_id": "9df75542"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-CSharp.ipynb", "cell_id": "579fd0e6"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-Rust.ipynb", "cell_id": "cell-019"}
+      ],
+      "prerequisites": ["e004c9b0-6c8c-498d-a512-414dfcd2d905", "4d3bbda2-03c3-44f1-adf1-b7ad721996ae"]
+    },
+    {
+      "id": "f5dd9df8-49b0-439b-929f-3f201932f922",
+      "path": "symbolicai/argumentation/provenance-coup",
+      "decimal_path": "11.4",
+      "depth": 1,
+      "label_fr": "Provenance du coup argumentatif",
+      "label_en": "Provenance of an argumentation move",
+      "definition_fr": "La réification RDF et PROV associent source et agent à l'assertion qui matérialise un coup, en conservant séparée l'information de provenance.",
+      "definition_en": "RDF reification and PROV attach source and agent to the assertion materializing an argumentation move while keeping provenance information separate.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-Python.ipynb", "cell_id": "06d1a0d2"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-CSharp.ipynb", "cell_id": "e3d1637b"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-Rust.ipynb", "cell_id": "cell-024"}
+      ],
+      "prerequisites": ["8c41fc1e-0507-47a2-8b76-7fa0150e686b"]
+    },
+    {
+      "id": "6e466638-019c-49cc-a974-c300a3be8a3c",
+      "path": "symbolicai/argumentation/extension-argumentative",
+      "decimal_path": "11.5",
+      "depth": 1,
+      "label_fr": "Extension argumentative du coup",
+      "label_en": "Argumentation extension of the move",
+      "definition_fr": "L'extension argumentative combine le nouvel état ontologique avec le graphe de débat afin d'évaluer quels arguments sont acceptés après le coup.",
+      "definition_en": "The argumentation extension combines the new ontology state with the debate graph to evaluate which arguments are accepted after the move.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-Python.ipynb", "cell_id": "cda5aa8e"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-CSharp.ipynb", "cell_id": "acb0b6b6"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-15-Coup-Argumentatif-Rust.ipynb", "cell_id": "cell-025"}
+      ],
+      "prerequisites": ["4d3bbda2-03c3-44f1-adf1-b7ad721996ae"]
+    },
+    {
+      "id": "e8566758-1c27-4573-bdc1-09924709cde0",
+      "path": "symbolicai/proof-carrying-ontology/certificat-inference",
+      "decimal_path": "12.1",
+      "depth": 1,
+      "label_fr": "Certificat d'une inférence",
+      "label_en": "Inference certificate",
+      "definition_fr": "Un certificat sérialise les faits, règles et étapes de dérivation qui soutiennent une claim inférée, afin qu'un tiers puisse examiner le support présenté.",
+      "definition_en": "A certificate serializes the facts, rules, and derivation steps supporting an inferred claim so an independent party can examine the presented support.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-Python.ipynb", "cell_id": "00000049"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb", "cell_id": "cell-10"}
+      ],
+      "prerequisites": ["98e1066a-7b80-413c-a7b0-d496a46e8a61"]
+    },
+    {
+      "id": "aabaf6ee-9c63-46e8-849c-b62bf82dc445",
+      "path": "symbolicai/proof-carrying-ontology/checker-independant",
+      "decimal_path": "12.2",
+      "depth": 1,
+      "label_fr": "Vérification indépendante d'un certificat",
+      "label_en": "Independent certificate checking",
+      "definition_fr": "Un checker indépendant valide le certificat fourni sans relancer le raisonneur ; la vérification porte sur les dérivations annoncées, pas sur une reproduction de l'inférence.",
+      "definition_en": "An independent checker validates the supplied certificate without rerunning the reasoner; it checks the stated derivations rather than reproducing the inference.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-Python.ipynb", "cell_id": "00000057"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb", "cell_id": "cell-12"}
+      ],
+      "prerequisites": ["e8566758-1c27-4573-bdc1-09924709cde0"]
+    },
+    {
+      "id": "ef02db74-e598-4e8d-a5ef-71d0d5f30ad6",
+      "path": "symbolicai/proof-carrying-ontology/rejets-certificats-forges",
+      "decimal_path": "12.3",
+      "depth": 1,
+      "label_fr": "Tests négatifs de certificats forgés",
+      "label_en": "Negative tests for forged certificates",
+      "definition_fr": "Des certificats altérés ou incomplets servent de témoins négatifs : le checker doit nommer et rejeter les falsifications plutôt que simplement accepter le cas nominal.",
+      "definition_en": "Altered or incomplete certificates provide negative witnesses: the checker must identify and reject forgeries rather than merely accept the nominal case.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-Python.ipynb", "cell_id": "0000006c"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb", "cell_id": "cell-15"}
+      ],
+      "prerequisites": ["aabaf6ee-9c63-46e8-849c-b62bf82dc445"]
+    },
+    {
+      "id": "b0cb1742-cc42-4f4c-9a7f-73d353f7a32a",
+      "path": "symbolicai/proof-carrying-ontology/slice-minimal",
+      "decimal_path": "12.4",
+      "depth": 1,
+      "label_fr": "Slice minimal du certificat",
+      "label_en": "Minimal certificate slice",
+      "definition_fr": "Un slice minimal conserve le sous-ensemble des étapes nécessaire au support d'une claim et vérifie que retirer une étape utile fait échouer la validation.",
+      "definition_en": "A minimal slice keeps the subset of steps needed to support a claim and checks that removing a necessary step makes validation fail.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-Python.ipynb", "cell_id": "000000ff"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb", "cell_id": "cell-36"}
+      ],
+      "prerequisites": ["aabaf6ee-9c63-46e8-849c-b62bf82dc445"]
+    },
+    {
+      "id": "38e04e42-487a-4631-b2ee-49c08863ebdf",
+      "path": "symbolicai/proof-carrying-ontology/moteur-reel-certificat",
+      "decimal_path": "12.5",
+      "depth": 1,
+      "label_fr": "Vérification d'un certificat produit par un moteur réel",
+      "label_en": "Checking a certificate from a real reasoner",
+      "definition_fr": "Un certificat issu d'un raisonneur de production peut être contrôlé par le checker séparément ; l'exemple vérifie aussi qu'une copie modifiée est rejetée.",
+      "definition_en": "A certificate from a production reasoner can be checked separately by the checker; the example also verifies that a modified copy is rejected.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-Python.ipynb", "cell_id": "000000c7"},
+        {"notebook": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-16-ProofCarryingOntologies-CSharp.ipynb", "cell_id": "cell-28"}
+      ],
+      "prerequisites": ["e8566758-1c27-4573-bdc1-09924709cde0"]
     }
   ]
 }
