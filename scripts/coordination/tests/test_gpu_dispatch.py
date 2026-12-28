@@ -379,6 +379,47 @@ def test_commande_de_reservation_nome_le_device_et_le_job():
     assert "observation_id" not in command
 
 
+# --------------------------------------------------------------------------
+# Rendu — le bloc publie sur le dashboard
+# --------------------------------------------------------------------------
+
+def test_rendu_occupation_formate_les_heures_occupees():
+    """TEMOIN : le rendu passe par le formateur d'heures partage.
+
+    Symptome mesure le 28/12 : apres le decoupage du module en quatre, le
+    rendu appelait `human_hours` sans l'importer — `NameError` a l'execution
+    de la commande `occupancy`, alors que la suite de tests restait verte
+    (aucun test ne rendait). Ce test rend la branche qui leve.
+    """
+    since = gd.parse_ts("2026-12-01T00:00:00Z")
+    until = gd.parse_ts("2026-12-02T00:00:00Z")
+    observations = gd.parse_journal(_journal(
+        _obs(state="held", observed="2026-12-01T10:00:00Z",
+             started="2026-12-01T10:00:00Z", expected="2026-12-01T12:00:00Z"),
+        _obs(state="released", observed="2026-12-01T12:00:00Z",
+             started="2026-12-01T10:00:00Z", expected="2026-12-01T12:00:00Z"),
+    ))
+    windows = gd.build_windows(observations)
+    states = gd.device_states(observations, windows, since, until)
+    rendered = gd.render_occupancy(states, windows, since, until,
+                                   daily=gd.daily_series(windows, since, until))
+    assert "2.0 h" in rendered, rendered
+    assert "`myia-ai-01#gpu2`" in rendered
+    assert "2026-12-01 : 2.00 h" in rendered
+
+
+def test_rendu_plan_nomme_le_device_et_le_verdict():
+    states = _devices()
+    states[0].machine = "myia-ai-01"
+    states[0].evidence_age_h = 0.5
+    states[0].vram_gib = 24.0
+    job = gd.Job(job_id="petit", vram_gib=2.0)
+    assignments = gd.plan_jobs([job], states, max_evidence_age_h=24.0)
+    rendered = gd.render_plan(assignments)
+    assert "`petit`" in rendered
+    assert gd.VERDICT_ASSIGNED in rendered
+
+
 def test_jobs_sont_ordonnes_par_priorite_puis_par_taille():
     states = _devices()
     states[0].evidence_age_h = 0.5

@@ -9,10 +9,10 @@ from pathlib import Path
 from typing import Any, Sequence
 
 try:
-    from .gpu_dispatch_data import COMMIT_CEILING_PCT, DEFAULT_MAX_EVIDENCE_AGE_H, LOCAL_MACHINE, MEMORY_GATE_DEFAULT, iso
+    from .gpu_dispatch_data import COMMIT_CEILING_PCT, DEFAULT_MAX_EVIDENCE_AGE_H, LOCAL_MACHINE, MEMORY_GATE_DEFAULT, human_hours, iso
     from .gpu_dispatch_occupancy import DeviceState, Window
 except ImportError:
-    from gpu_dispatch_data import COMMIT_CEILING_PCT, DEFAULT_MAX_EVIDENCE_AGE_H, LOCAL_MACHINE, MEMORY_GATE_DEFAULT, iso
+    from gpu_dispatch_data import COMMIT_CEILING_PCT, DEFAULT_MAX_EVIDENCE_AGE_H, LOCAL_MACHINE, MEMORY_GATE_DEFAULT, human_hours, iso
     from gpu_dispatch_occupancy import DeviceState, Window
 
 # --------------------------------------------------------------------------
