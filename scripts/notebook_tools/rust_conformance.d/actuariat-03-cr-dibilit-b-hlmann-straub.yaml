@@ -1,0 +1,267 @@
+# Conformité différentielle — jumeau Rust d'Actuariat-03 (crédibilité Bühlmann-Straub).
+# Trois flux aléatoires distincts (PyMC/NUTS, PyMC via Python.NET, Metropolis-Hastings
+# maison en std Rust) : les tolérances portent sur les grandeurs stables (formule
+# fermée, MSE exacte, stubs) et restent larges sur les posteriors.
+id: actuariat-03-credibility
+description: "Actuariat-03 : formule de Bühlmann-Straub, modèle hiérarchique en échelle log, holdout non centré"
+reference: python
+python: MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-03-Actuarial-Credibility-Python.ipynb
+csharp: MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-03-Actuarial-Credibility-CSharp.ipynb
+rust: MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-03-Actuarial-Credibility-Rust.ipynb
+measures:
+  - id: m_collective
+    description: "Moyenne collective pondérée"
+    tolerance: 0.005
+    sides:
+      python:
+        cell: 7
+        pattern: 'm \(moyenne collective\)\s+= (\d+[.,]\d+)'
+        transform: float
+      csharp:
+        cell: 7
+        pattern: 'm \(moyenne collective\)\s+= (\d+[.,]\d+)'
+        transform: float
+      rust:
+        cell: 7
+        pattern: 'm \(moyenne collective\)\s+= (\d+[.,]\d+)'
+        transform: float
+  - id: K_buhlmann
+    description: "Facteur de Bühlmann K (estimateur VHM)"
+    tolerance: 140.0
+    sides:
+      python:
+        cell: 7
+        pattern: 'K \(facteur Buhlmann\)\s+= (\d+[.,]\d+)'
+        transform: float
+      csharp:
+        cell: 7
+        pattern: 'K \(facteur Buhlmann\)\s+= (\d+[.,]\d+)'
+        transform: float
+      rust:
+        cell: 7
+        pattern: 'K \(facteur Buhlmann\)\s+= (\d+[.,]\d+)'
+        transform: float
+  - id: Z_A
+    description: "Facteur de crédibilité du groupe A (petite exposition)"
+    tolerance: 0.15
+    sides:
+      python:
+        cell: 7
+        pattern: 'A-jeunes\s+\d+\s+[\d.,]+\s+(\d+[.,]\d+)'
+        transform: float
+      csharp:
+        cell: 7
+        pattern: 'A-jeunes\s+\d+\s+[\d.,]+\s+(\d+[.,]\d+)'
+        transform: float
+      rust:
+        cell: 7
+        pattern: 'A-jeunes\s+\d+\s+[\d.,]+\s+(\d+[.,]\d+)'
+        transform: float
+  - id: P_A_BS
+    description: "Prime Bühlmann-Straub du groupe A"
+    tolerance: 0.03
+    sides:
+      python:
+        cell: 7
+        pattern: 'A-jeunes\s+\d+\s+[\d.,]+\s+[\d.,]+\s+(\d+[.,]\d+)'
+        transform: float
+      csharp:
+        cell: 7
+        pattern: 'A-jeunes\s+\d+\s+[\d.,]+\s+[\d.,]+\s+(\d+[.,]\d+)'
+        transform: float
+      rust:
+        cell: 7
+        pattern: 'A-jeunes\s+\d+\s+[\d.,]+\s+[\d.,]+\s+(\d+[.,]\d+)'
+        transform: float
+  - id: mse_no_pool_atypique
+    description: "MSE sans pooling pour theta atypique 0,18 (identique dans les trois)"
+    tolerance: 0.00001
+    sides:
+      python:
+        cell: 10
+        pattern: 'theta=0[.,]18.*sans pooling=(\d+[.,]\d+)'
+        transform: float
+      csharp:
+        cell: 10
+        pattern: 'theta=0[.,]18.*sans pooling=(\d+[.,]\d+)'
+        transform: float
+      rust:
+        cell: 10
+        pattern: 'theta=0[.,]18.*sans pooling=(\d+[.,]\d+)'
+        transform: float
+  - id: theta_post_A
+    description: "Moyenne postérieure de theta pour A-jeunes"
+    tolerance: 0.05
+    sides:
+      python:
+        cell: 16
+        pattern: 'A-jeunes\s+50\s+[\d.,]+\s+[\d.,]+\s+[\d.,]+\s+(\d+[.,]\d+)'
+        transform: float
+      csharp:
+        cell: 18
+        pattern: 'A-jeunes\s+50\s+[\d.,]+\s+[\d.,]+\s+[\d.,]+\s+(\d+[.,]\d+)'
+        transform: float
+      rust:
+        cell: 16
+        pattern: 'A-jeunes\s+50\s+[\d.,]+\s+[\d.,]+\s+[\d.,]+\s+(\d+[.,]\d+)'
+        transform: float
+  - id: theta_post_E
+    description: "Moyenne postérieure de theta pour E-seniors"
+    tolerance: 0.015
+    sides:
+      python:
+        cell: 16
+        pattern: 'E-seniors\s+5000\s+[\d.,]+\s+[\d.,]+\s+[\d.,]+\s+(\d+[.,]\d+)'
+        transform: float
+      csharp:
+        cell: 18
+        pattern: 'E-seniors\s+5000\s+[\d.,]+\s+[\d.,]+\s+[\d.,]+\s+(\d+[.,]\d+)'
+        transform: float
+      rust:
+        cell: 16
+        pattern: 'E-seniors\s+5000\s+[\d.,]+\s+[\d.,]+\s+[\d.,]+\s+(\d+[.,]\d+)'
+        transform: float
+  - id: sigma0_posterior
+    description: "Dispersion inter-groupes sigma_0 (postérieure)"
+    tolerance: 0.3
+    sides:
+      python:
+        cell: 13
+        pattern: 'sigma_0\s+(\d+[.,]\d+)'
+        transform: float
+      csharp:
+        cell: 15
+        pattern: 'sigma_0\s+(\d+[.,]\d+)'
+        transform: float
+      rust:
+        cell: 13
+        pattern: 'sigma_0\s+(\d+[.,]\d+)'
+        transform: float
+  - id: Z_F
+    description: "Facteur de crédibilité du nouveau segment F (exercice guidé 1)"
+    tolerance: 0.18
+    sides:
+      python:
+        cell: 23
+        pattern: 'Z_F = (\d+[.,]\d+)'
+        transform: float
+      csharp:
+        cell: 25
+        pattern: 'Z_F = (\d+[.,]\d+)'
+        transform: float
+      rust:
+        cell: 23
+        pattern: 'Z_F = (\d+[.,]\d+)'
+        transform: float
+  - id: P_F
+    description: "Prime du nouveau segment F (exercice guidé 1)"
+    tolerance: 0.015
+    sides:
+      python:
+        cell: 23
+        pattern: 'P_F = (\d+[.,]\d+)'
+        transform: float
+      csharp:
+        cell: 25
+        pattern: 'P_F = (\d+[.,]\d+)'
+        transform: float
+      rust:
+        cell: 23
+        pattern: 'P_F = (\d+[.,]\d+)'
+        transform: float
+  - id: w_90
+    description: "Exposition pour laquelle Z atteint 0,9 (exercice guidé 2)"
+    tolerance: 1200.0
+    sides:
+      python:
+        cell: 26
+        pattern: 'w tel que Z=0\.9 = (\d+[.,]\d+)'
+        transform: float
+      csharp:
+        cell: 28
+        pattern: 'w tel que Z=0\.9 = (\d+[.,]\d+)'
+        transform: float
+      rust:
+        cell: 26
+        pattern: 'w tel que Z=0\.9 = (\d+[.,]\d+)'
+        transform: float
+  - id: theta_E_holdout
+    description: "Postérieure hors échantillon de theta_E (exercice guidé 3)"
+    tolerance: 0.05
+    sides:
+      python:
+        cell: 33
+        pattern: 'Posterior theta_E \(hors echantillon\)\s+= (\d+[.,]\d+)'
+        transform: float
+      csharp:
+        cell: 35
+        pattern: 'Posterior theta_E \(hors echantillon\)\s+= (\d+[.,]\d+)'
+        transform: float
+      rust:
+        cell: 33
+        pattern: 'Posterior theta_E \(hors echantillon\)\s+= (\d+[.,]\d+)'
+        transform: float
+  - id: m4
+    description: "Full-pooling sur les quatre groupes A-D (exercice guidé 3)"
+    tolerance: 0.06
+    sides:
+      python:
+        cell: 33
+        pattern: 'm4 = (\d+[.,]\d+)'
+        transform: float
+      csharp:
+        cell: 35
+        pattern: 'm4 = (\d+[.,]\d+)'
+        transform: float
+      rust:
+        cell: 33
+        pattern: 'm4 = (\d+[.,]\d+)'
+        transform: float
+  - id: stub_exercice_1
+    description: "Exercice 1 : stub non complété"
+    tolerance: 0.0
+    sides:
+      python:
+        cell: 29
+        pattern: '(Exercice a completer)'
+        transform: text
+      csharp:
+        cell: 31
+        pattern: '(Exercice a completer)'
+        transform: text
+      rust:
+        cell: 29
+        pattern: '(Exercice a completer)'
+        transform: text
+  - id: stub_exercice_2
+    description: "Exercice 2 : stub non complété"
+    tolerance: 0.0
+    sides:
+      python:
+        cell: 31
+        pattern: '(Exercice a completer)'
+        transform: text
+      csharp:
+        cell: 33
+        pattern: '(Exercice a completer)'
+        transform: text
+      rust:
+        cell: 31
+        pattern: '(Exercice a completer)'
+        transform: text
+  - id: stub_exercice_3
+    description: "Exercice 3 : stub non complété"
+    tolerance: 0.0
+    sides:
+      python:
+        cell: 38
+        pattern: '(Exercice a completer : prime distincte pour le segment tenu a part)'
+        transform: text
+      csharp:
+        cell: 40
+        pattern: '(Exercice a completer : prime distincte pour le segment tenu a part)'
+        transform: text
+      rust:
+        cell: 38
+        pattern: '(Exercice a completer : prime distincte pour le segment tenu a part)'
+        transform: text
