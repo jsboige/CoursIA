@@ -134,6 +134,8 @@ Les étiquettes s'effacent : la structure du texte apprend la représentation.
 
 **3.8** — [3.8-Representations-Contrastives](3.8-Representations-Contrastives.ipynb) — **Apprendre des représentations sans étiquettes** : deux vues d'une même phrase attirent leurs embeddings, les autres phrases les repoussent. *Mesures dans le carnet* : sonde linéaire 0,432 (chance 1/7 = 0,143 ; aléatoire gelé 0,161 ; skip-gram BoW 0,154 ; supervisé from scratch 0,368) ; contre-témoin de collapse mesuré (verdict NON) ; ablations température × augmentations × graines avec écart-type inter-graines ; 3 exercices.
 
+- **3.8b** — [3.8b-JEPA-Collapse-Python](3.8b-JEPA-Collapse-Python.ipynb) — Expérience synthétique sur l’effondrement des représentations : distinguer variation entre exemples et décalage partagé, mesurer la fraction de variation et le rang effectif, puis comparer l’objectif jouet à une contrainte explicite sur la représentation avant projection.
+
 ### Autour de 3.9
 
 La famille compression part d'un constat et le mesure méthode par méthode : réduire un format soi-même, puis confier le même geste à l'écosystème.
