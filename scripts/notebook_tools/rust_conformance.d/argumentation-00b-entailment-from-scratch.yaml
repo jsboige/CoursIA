@@ -20,6 +20,18 @@
 # nommée seule est masquée) :
 #   - c2_text : valeur non comparée, déclarée par la spec (#35266, Tolerances, cellule 2) : écart déclaré : `std Rust seul` au lieu de `BCL .NET seule`
 #   - c4_text : valeur non comparée, déclarée par la spec (#35266, Tolerances, cellule 4) : écart déclaré : `Entailleur std` au lieu de `Entailleur BCL` (une seule ligne concernée) ; le reste strict
+#
+# Correction à la main (2026-12-28, lane myia-po-2028:claudish) : l'ancienne mesure
+# `c15_text` comparait la cellule 15 au texte près et rougissait sur ses DEUX écarts
+# déclarés par la spec (#35266, Tolerances, cellule 15) : le pont `IKVM`/`j4rs` et la
+# référence chargée -- assemblage `org.tweetyproject.tweety-pl v1.30.0.0` côté IKVM,
+# classe `org.tweetyproject.logics.pl.syntax.PlBeliefSet` côté j4rs. La tolérance
+# nomme le second ; le premier est déclaré par la même spec (« Les écarts des
+# cellules 2, 4, 13, 15 sont ceux du pont (j4rs contre IKVM) »). Le masque
+# automatique n'applique qu'une substitution déclarée, d'où les trois morceaux
+# écrits ici : préfixe, milieu `) reference chargee : `, structure ; les deux
+# valeurs tolérées sont une classe non capturante qui n'accepte QUE les deux formes
+# nommées -- toute autre différence reste une divergence.
 - name: "Argumentation-00b-Entailment-From-Scratch"
   family: "SymbolicAI/ArgumentAnalysis"
   python: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-00b-Entailment-From-Scratch-CSharp.ipynb
@@ -230,22 +242,56 @@
           cell: 11
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
-    - id: c15_text
-      description: "Sortie de la cellule 15, texte identique au jumeau Python"
+    - id: c15_text_l1p1
+      description: "Sortie de la cellule 15, ligne 1, partie 1 : texte identique au jumeau Python hors des valeurs masquées (tolérance « écart déclaré : la ligne nomme la classe chargée (`Tweety (j4rs) reference chargee : org.tweetyproject.logics.pl.syntax.PlBeliefSet`) là où IKVM nommait l'assemblage `org.tweetyproject.tweety-pl v1.30.0.0` » (#35266, Tolerances, cellule 15) ; masque réécrit à la main (28/12, lane myia-po-2028:claudish) : la ligne porte DEUX écarts déclarés -- le nom du pont `IKVM`/`j4rs` et la référence chargée -- et le générateur n'applique qu'une substitution ; voir la spec (#35266, Tolerances : « Les écarts des cellules 2, 4, 13, 15 sont ceux du pont (j4rs contre IKVM) ») : le préfixe `Tweety ` reste comparé)"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 15
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "(?m:^(Tweety\\ )\\((?:(?:IKVM|j4rs))\\)\\ reference\\ chargee\\ :\\ (?:org\\.tweetyproject\\.tweety-pl\\ v1\\.30\\.0\\.0|org\\.tweetyproject\\.logics\\.pl\\.syntax\\.PlBeliefSet)[ \\t]*\\r?$)"
           transform: text
         rust:
           cell: 15
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "(?m:^(Tweety\\ )\\((?:(?:IKVM|j4rs))\\)\\ reference\\ chargee\\ :\\ (?:org\\.tweetyproject\\.tweety-pl\\ v1\\.30\\.0\\.0|org\\.tweetyproject\\.logics\\.pl\\.syntax\\.PlBeliefSet)[ \\t]*\\r?$)"
           transform: text
         csharp:
           cell: 15
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "(?m:^(Tweety\\ )\\((?:(?:IKVM|j4rs))\\)\\ reference\\ chargee\\ :\\ (?:org\\.tweetyproject\\.tweety-pl\\ v1\\.30\\.0\\.0|org\\.tweetyproject\\.logics\\.pl\\.syntax\\.PlBeliefSet)[ \\t]*\\r?$)"
+          transform: text
+    - id: c15_text_l1p2
+      description: "Sortie de la cellule 15, ligne 1, partie 2 : texte identique au jumeau Python hors des valeurs masquées (tolérance « écart déclaré : la ligne nomme la classe chargée (`Tweety (j4rs) reference chargee : org.tweetyproject.logics.pl.syntax.PlBeliefSet`) là où IKVM nommait l'assemblage `org.tweetyproject.tweety-pl v1.30.0.0` » (#35266, Tolerances, cellule 15) ; masque réécrit à la main (28/12, lane myia-po-2028:claudish) : la ligne porte DEUX écarts déclarés -- le nom du pont `IKVM`/`j4rs` et la référence chargée -- et le générateur n'applique qu'une substitution ; voir la spec (#35266, Tolerances : « Les écarts des cellules 2, 4, 13, 15 sont ceux du pont (j4rs contre IKVM) ») : le morceau `) reference chargee : ` reste comparé)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?m:^Tweety\\ \\((?:(?:IKVM|j4rs))(\\)\\ reference\\ chargee\\ :)\\ (?:org\\.tweetyproject\\.tweety-pl\\ v1\\.30\\.0\\.0|org\\.tweetyproject\\.logics\\.pl\\.syntax\\.PlBeliefSet)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "(?m:^Tweety\\ \\((?:(?:IKVM|j4rs))(\\)\\ reference\\ chargee\\ :)\\ (?:org\\.tweetyproject\\.tweety-pl\\ v1\\.30\\.0\\.0|org\\.tweetyproject\\.logics\\.pl\\.syntax\\.PlBeliefSet)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 15
+          pattern: "(?m:^Tweety\\ \\((?:(?:IKVM|j4rs))(\\)\\ reference\\ chargee\\ :)\\ (?:org\\.tweetyproject\\.tweety-pl\\ v1\\.30\\.0\\.0|org\\.tweetyproject\\.logics\\.pl\\.syntax\\.PlBeliefSet)[ \\t]*\\r?$)"
+          transform: text
+    - id: c15_text_structure
+      description: "Sortie de la cellule 15 : ordre des lignes et des jetons identique au jumeau Python (tolérance « écart déclaré : la ligne nomme la classe chargée (`Tweety (j4rs) reference chargee : org.tweetyproject.logics.pl.syntax.PlBeliefSet`) là où IKVM nommait l'assemblage `org.tweetyproject.tweety-pl v1.30.0.0` » (#35266, Tolerances, cellule 15) ; masque réécrit à la main (28/12, lane myia-po-2028:claudish) : la ligne porte DEUX écarts déclarés -- le nom du pont `IKVM`/`j4rs` et la référence chargée -- et le générateur n'applique qu'une substitution ; voir la spec (#35266, Tolerances : « Les écarts des cellules 2, 4, 13, 15 sont ceux du pont (j4rs contre IKVM) ») : la classe nommée et le pont sont masqués, jamais comparés)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "\\A\\s*\\s*(Tweety)[ \\t\\f\\v]+\\((?:(?:IKVM|j4rs))\\)[ \\t\\f\\v]+reference[ \\t\\f\\v]+chargee[ \\t\\f\\v]+:[ \\t\\f\\v]+(?:org\\.tweetyproject\\.tweety-pl\\ v1\\.30\\.0\\.0|org\\.tweetyproject\\.logics\\.pl\\.syntax\\.PlBeliefSet)\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "\\A\\s*\\s*(Tweety)[ \\t\\f\\v]+\\((?:(?:IKVM|j4rs))\\)[ \\t\\f\\v]+reference[ \\t\\f\\v]+chargee[ \\t\\f\\v]+:[ \\t\\f\\v]+(?:org\\.tweetyproject\\.tweety-pl\\ v1\\.30\\.0\\.0|org\\.tweetyproject\\.logics\\.pl\\.syntax\\.PlBeliefSet)\\s*\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 15
+          pattern: "\\A\\s*\\s*(Tweety)[ \\t\\f\\v]+\\((?:(?:IKVM|j4rs))\\)[ \\t\\f\\v]+reference[ \\t\\f\\v]+chargee[ \\t\\f\\v]+:[ \\t\\f\\v]+(?:org\\.tweetyproject\\.tweety-pl\\ v1\\.30\\.0\\.0|org\\.tweetyproject\\.logics\\.pl\\.syntax\\.PlBeliefSet)\\s*\\s*\\Z"
           transform: text
     - id: c17_text
       description: "Sortie de la cellule 17, texte identique au jumeau Python"
