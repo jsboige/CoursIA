@@ -181,13 +181,13 @@ from pathlib import Path
 
 # Grammaire de nom partagee avec les autres gardes de nommage (#5081/#15489).
 # `LANG_SUFFIXES`, `INDEX_RE` (index multi-niveaux + lettre d'accretion) et les
-# deux primitives vivaient ici avant d'etre extraites dans `naming_canon.py` :
+# deux primitives vivaient ici avant d'etre extraites dans `nommage/naming_canon.py` :
 # le garde de zero-pad lisait la meme realite avec un autre motif. Une seule
 # lecture, un seul endroit ou la corriger.
 _here = str(Path(__file__).resolve().parent)
 if _here not in sys.path:
     sys.path.insert(0, _here)
-from naming_canon import (  # noqa: E402
+from nommage.naming_canon import (  # noqa: E402
     SERIES_NUM_RE,
     SERIES_PREFIX_PATTERN,
     index_key,

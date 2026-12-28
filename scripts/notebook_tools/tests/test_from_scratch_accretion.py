@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import check_duplicate_notebook_index as doublons  # noqa: E402
 import slot_reservation_verdict as verdict  # noqa: E402
-from naming_canon import is_from_scratch_accretion  # noqa: E402
+from nommage.naming_canon import is_from_scratch_accretion  # noqa: E402
 
 D = "MyIA.AI.Notebooks/X/"
 PARENT = "PyDS-03-Donnees-Python.ipynb"

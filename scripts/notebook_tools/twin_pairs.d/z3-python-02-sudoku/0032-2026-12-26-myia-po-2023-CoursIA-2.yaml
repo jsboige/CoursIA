@@ -1,0 +1,10 @@
+date: '2026-12-26'
+by: myia-po-2023:CoursIA-2
+python_sha: cd6b8183a6b7a3223d30b2e6eef9fd5134f56de5
+csharp_sha: 150489ca7b110ac4bee9ddfe98c1c5084e1ae6c1
+content_python_sha: e649622cde8fc234d41334660b311dc5bf1996a957e722bc7414734a6611f55e
+content_csharp_sha: f13a3aa811e32a74502ad3c2991c66f678cab755bd0a3a8dccd34903ecef3126
+reason: 'Re-attestation apres fusion de main : python_sha enregistre en 0563a442ca
+  ne figurait dans aucun blob du fichier (test_audit_shas_exist_in_file_history, dispatch
+  c0429). Cote Python seul en derive (6924c926 -> e649622c), jumeau C# inchange.'
+audit_kind: manual
