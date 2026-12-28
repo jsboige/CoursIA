@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-24
+> REFERENCE — vivante — dernière révision 2026-12-28
 
 # Mapping des modèles OpenAI — génération courante (tranche 1, #14755)
 
@@ -173,7 +173,7 @@ Les trois carnets de `DOC_MENTION` correspondent à des classes déjà déclaré
 
 **Mesure du 2026-12-24** (arbre portant la déclaration de `RAG-07`) : `EXECUTION` **0**, `DOC_MENTION` **15** (les trois mêmes carnets), `DOC` **6** — les attestations de `RAG-07`, désormais couvertes par sa déclaration.
 
-**Mesure du 2026-12-28** (`origin/main` `2d737aa77b2b`, 3 105 carnets, 39 288 cellules de code, 149 013 sorties, 0 carnet illisible) : `EXECUTION` **0**, `DOC_MENTION` **18** sur quatre carnets (`Security-01-Oversight-Scaling-Laws-Nim-Python` 12, `GenAIEnv-00-3-API-Endpoints-Configuration-Python` 3, `Texte-10-LocalLlama-Python` 2, `Argumentation-08b-Executor-Python` 1), `DOC` **6** sur deux carnets déclarés. `--strict` rend 0 : la porte ne bloque aucun carnet.
+**Mesure du 2026-12-28** (`origin/main` `2d737aa77b2b`, 0 carnet illisible) : `EXECUTION` **0**, `DOC_MENTION` **18** sur quatre carnets (`Security-01-Oversight-Scaling-Laws-Nim-Python`, `GenAIEnv-00-3-API-Endpoints-Configuration-Python`, `Texte-10-LocalLlama-Python`, `Argumentation-08b-Executor-Python`), `DOC` **6** sur deux carnets déclarés. `--strict` rend 0 : la porte ne bloque aucun carnet. Les compteurs détaillés sont dans le rapport de l'issue #28606.
 
 **Ce que l'organe ne fait pas.** Il ne lit pas les `error`/`traceback` (l'instrument adéquat est `check_output_failure_text.py`), il ne scanne ni le markdown ni les cellules `raw`, et il ne corrige rien : il nomme.
 
