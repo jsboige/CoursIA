@@ -106,7 +106,7 @@ guards:
     # sur 2555 sur main pré-Lot B, presque toutes innocentes).
     name: "arXiv attributions detect advisory (label, non-blocking)"
     argv: ["python", "scripts/check_arxiv_attributions.py", "--detect", "--cache-only", "--json", "--paths", "{changed_paths}"]
-    source: "arxiv-attributions-guard.yml"
+    source: "native"
     paths: ["MyIA.AI.Notebooks/**/*.ipynb", "MyIA.AI.Notebooks/**/*.md", "docs/**/*.md", "scripts/**/*.py", "scripts/check_arxiv_attributions.py", "scripts/notebook_tools/verify_arxiv_ids.py", "scripts/ci/arxiv_attributions_cache.json", "scripts/ci/fast_lane_registry.d/tranche65.yaml", "scripts/tests/test_check_arxiv_attributions.py"]
     blocking: false
     iterates_paths: true
