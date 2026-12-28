@@ -213,7 +213,9 @@ def test_moteurs_lus_dans_le_code():
     rust = organ.moteurs_du_code("rust", ':dep plotters = "0.3"\n:dep myia_nb = { path = "x" }\n'
                                  'fn main() { plotters::chart::Chart; }')
     assert rust["engine"] == "plotters" and rust["entry"].startswith("plotters::")
-    std = organ.moteurs_du_code("rust", "fn main() { println!(\"x\"); }")
+    # Le noyau Rust se declare "Rust" (casse du noyau, pas du code) : la
+    # detection ne doit pas dependre de la casse du nom de noyau.
+    std = organ.moteurs_du_code("Rust", "fn main() { println!(\"x\"); }")
     assert std["engine"] == organ.MOTEUR_STD["rust"]
     py = organ.moteurs_du_code("python", "import os\nfrom collections import defaultdict\n"
                                "import numpy as np\nprint(np.zeros(2))")

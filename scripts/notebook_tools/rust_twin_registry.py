@@ -208,7 +208,8 @@ def moteurs_du_code(langage: str, src: str) -> dict:
     modules tiers importes (la bibliotheque standard est ecartee). C# : les
     paquets NuGet references (`#r "nuget: ..."`).
     """
-    if langage.startswith("rust") or ":dep " in src:
+    cote = (langage or "").strip().lower()
+    if cote.startswith("rust") or ":dep " in src:
         crates = sorted(set(re.findall(r"^\s*:dep\s+([A-Za-z_][A-Za-z0-9_]*)", src, re.M)))
         crates = [c for c in crates if c != "myia_nb"]  # aide d'affichage du depot
         entrees = {}
@@ -219,7 +220,7 @@ def moteurs_du_code(langage: str, src: str) -> dict:
                 "entry": ", ".join(entrees.values()) if entrees
                 else "implementation ecrite dans le carnet (aucun moteur externe)",
                 "crates": crates}
-    if "nuget:" in src or langage.startswith("c#") or langage.startswith("dotnet"):
+    if "nuget:" in src or cote.startswith("c#") or cote.startswith("dotnet"):
         paquets = sorted(set(re.findall(r'#r\s+"nuget:\s*([^"/\s]+)', src)))
         return {"engine": ", ".join(paquets) if paquets else MOTEUR_STD["csharp"],
                 "entry": ", ".join(paquets) if paquets
