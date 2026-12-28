@@ -1,0 +1,2 @@
+Grain: DEEP/guard — lane myia-po-2026:CoursIA-2 — prev: LIGHT/docs #32863
+[CLAIMED] lane myia-po-2026:CoursIA-2 -- paths: scripts/notebook_tools/check_notebook_introduction.py, scripts/notebook_tools/tests/test_check_notebook_introduction.py, .github/workflows/notebook-introduction-advisory.yml -- livraison du critère 2 déclaré dans le fil : garde advisory vérifiant une cellule d’ouverture qui énonce le but avant le premier code, plan de fournées unique dans cette PR (#32037).
