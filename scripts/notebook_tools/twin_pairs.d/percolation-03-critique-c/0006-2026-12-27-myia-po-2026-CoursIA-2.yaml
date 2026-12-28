@@ -1,0 +1,12 @@
+date: '2026-12-27'
+by: myia-po-2026:CoursIA-2
+python_sha: 45db47b58bfdede8d05294ea2eaf043efd9541c8
+csharp_sha: 4bb05a98020afc1476755a4c6671b214275fd4f3
+content_python_sha: c0244a948aaa2decb80edfc41c7e68d123fc642f0f409eda2a6a792bba446f9b
+content_csharp_sha: aa3669c4582916030c3b5fc0511ca28e720546cd9751d94fafe252d4eda0d6fc
+rust_sha: c9f70a789a4f6d0eedd5806127c927c96e6173c8
+content_rust_sha: b245ff6426bf7e599c93d509779085bb915220c0fceab71d2237f65f81556896
+reason: 'Lecture directe des sorties Python/C# et des cellules de prose : correction
+  des écarts-types C# propres au carnet, référence Smirnov-Werner vérifiée sur l''article
+  archivé, et dédoublonnage des références.'
+audit_kind: manual

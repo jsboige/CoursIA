@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-10-31
+> REFERENCE — vivante — dernière révision 2026-12-24
 
 # GenAI Audio — pattern d'embed audio + leçons de réparation
 
@@ -46,7 +46,7 @@ Les modèles qui décodent via le codec **Descript Audio Codec** (DAC) — Dia, 
 
 ## Leçon 4 — path-leak root-fix = `relative_to(GENAI_ROOT)`
 
-Les notebooks impriment souvent `print(f"Sortie : {OUTPUT_DIR}")` où `OUTPUT_DIR = GENAI_ROOT / 'outputs' / ...` → leak du chemin absolu de checkout/worktree (`D:\Dev\CoursIA\.claude\worktrees\...`). Le scrubber `scripts/notebook_tools/scrub_papermill_paths.py --outputs` anonymise en `<repo>.claude\worktrees\...` (moche, révèle la structure worktree, doit être re-scrubbé à chaque ré-exec).
+Les notebooks impriment souvent `print(f"Sortie : {OUTPUT_DIR}")` où `OUTPUT_DIR = GENAI_ROOT / 'outputs' / ...` → leak du chemin absolu de checkout/worktree (`D:\Dev\CoursIA\.claude\worktrees\...`). Le scrubber `scripts/notebook_tools/environnement/scrub_papermill_paths.py --outputs` anonymise en `<repo>.claude\worktrees\...` (moche, révèle la structure worktree, doit être re-scrubbé à chaque ré-exec).
 
 **Root-fix durable** : `print(f"Sortie : {OUTPUT_DIR.relative_to(GENAI_ROOT)}")` → `outputs/audio/midi` propre, **0 leak quelle que soit la checkout path, no scrub needed**. Comme `OUTPUT_DIR` est toujours `GENAI_ROOT`-dérivé, `relative_to(GENAI_ROOT)` est toujours safe. À appliquer à tous les prints de chemins dérivés (`OUTPUT_DIR`, `MIDI_MODEL_DIR`, `env_path`, etc.).
 

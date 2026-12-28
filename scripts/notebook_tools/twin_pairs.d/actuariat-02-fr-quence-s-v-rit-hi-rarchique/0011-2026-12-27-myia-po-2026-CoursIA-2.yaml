@@ -1,0 +1,12 @@
+date: '2026-12-27'
+by: myia-po-2026:CoursIA-2
+python_sha: 8092f0cc35c4c2be06b091be31c87efe124bd4de
+csharp_sha: 1f06c648ba5a897cd501f2640f3ed6170e2997f4
+content_python_sha: a7d93e77cd9ff2b1c1bffdf0f8753b99d521ffbd68a5e05e8dd274212fd8ca83
+content_csharp_sha: c0db9b3171131aef3f6ebd2712fb1cee59624a8cdaf31ab7b71ac8c0a4e67a48
+rust_sha: e6eeeb12d9c3705e65be0f6713bdc4f6047bef28
+content_rust_sha: 87732c766034f8c09d2c75c9c4ab0686dccd47b4c9b08416cef4727381f84cb9
+reason: 'Firsthand markdown-only corrections in Python and Rust: reciprocal navigation
+  and corrected model dimensions (45 parameters). No model code or outputs changed;
+  differential conformance remains 14/14.'
+audit_kind: manual
