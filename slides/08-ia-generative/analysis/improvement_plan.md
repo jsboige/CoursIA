@@ -16,7 +16,7 @@
 - **Modernite**: Fevrier 2025, contenu a jour avec derniere vague GenAI
 - **Qualite visuelle**: Slide 10 avec 4 images sectorielles est un excellent exemple
 - **Concision**: 20 slides, format dense et impactant
-- **Cross-ref massif**: 58 notebooks GenAI disponibles pour approfondissement
+- **Cross-ref massif**: notebooks GenAI disponibles pour approfondissement
 
 ### Points d'attention
 - **Compacite excessive**: Seulement 20 slides pour un sujet en explosion
@@ -26,7 +26,7 @@
 
 ### Opportunites majeures
 - **Expansion thematique**: Text-to-image, text-to-video, text-to-3D, multimodal
-- **Integration notebooks**: 58 notebooks GenAI/ a exploiter systematiquement
+- **Integration notebooks**: notebooks GenAI/ a exploiter systematiquement
 - **Workflows pratiques**: ComfyUI, Stable Diffusion Forge, DALL-E 3
 - **Nouveautes 2025**: Sora, Gemini 2.0, Claude 4.6, GPT-5, modeles open-source
 
@@ -83,7 +83,7 @@ Pauses essentielles pour assimilation d'un contenu dense et technique.
 
 ## 3. Cross-references notebooks
 
-### GenAI/ (58 notebooks - RESSOURCE MAJEURE)
+### GenAI/ (notebooks - RESSOURCE MAJEURE)
 
 #### GenAI/LLM/
 **Notebooks cles**:
@@ -246,7 +246,7 @@ Pauses essentielles pour assimilation d'un contenu dense et technique.
 - **Questions? slides**: Conservees (pauses essentielles)
 - **Ratio images**: Maintenu au-dessus de 1.5 (deja excellent)
 - **Coherence visuelle**: Style moderne preserve
-- **Lien notebooks**: 58 notebooks GenAI exploites systematiquement
+- **Lien notebooks**: notebooks GenAI exploites systematiquement
 - **Infrastructure**: References aux services docker CoursIA (ComfyUI, Forge)
 
 ### Priorite immediate
