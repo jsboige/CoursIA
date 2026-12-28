@@ -4,4 +4,5 @@
   csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb
   parity_level: semantic
   known_differences:
+    - "Navigation (#35002) : le retour au sommaire Physique est ajoute au Python et au Rust ; le C# garde son retour au sommaire Constructeur. Calculs et sorties existants inchanges."
     - "La navigation vise le carnet préalable dans le même langage ; le produit tensoriel et les traces partielles sont numpy en Python, des boucles explicites sur des tableaux natifs en C#."

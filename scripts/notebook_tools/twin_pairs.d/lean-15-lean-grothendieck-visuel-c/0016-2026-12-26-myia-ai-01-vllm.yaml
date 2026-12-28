@@ -1,0 +1,13 @@
+date: '2026-12-26'
+by: myia-ai-01:vllm
+python_sha: ad0db69e8240743be1b8a6e4e82c864fcce9b53d
+csharp_sha: ad6e9a80fb58d805b42e3e0148e0405b7cfe520f
+content_python_sha: 6406dcb7e2b9e5d49a86b14881e5f89db5424ef4b1399df009752a30df2c6c14
+content_csharp_sha: 2064bdc0dd69b9249d07f1acd43bd09457b891419771e7e5296554c24676552b
+reason: 'cotes Python et C# : cellule 36 seule changee, markdown, ligne 9 du tableau
+  des quatre mouvements -- le renvoi Serre100/09 prend le nouveau nom SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb,
+  edition identique ligne a ligne des deux cotes (lot 14 de #34916, renommages Serre100,
+  #31815). Les deux cotes relues cellule par cellule contre cdcb8ed7ea : 0 cellule
+  de code changee, sorties, execution_count, metadonnees et autres cellules identiques
+  ; le renvoi repointe resout a HEAD.'
+audit_kind: manual

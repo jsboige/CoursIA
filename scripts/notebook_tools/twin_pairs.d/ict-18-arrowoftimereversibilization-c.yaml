@@ -1,0 +1,19 @@
+- name: "ICT-18-ArrowOfTimeReversibilization C#"
+  family: IIT/ICT-Series
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18-ArrowOfTimeReversibilization-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18-ArrowOfTimeReversibilization-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Le carnet C# n'ecrit aucune thermodynamique en propre : il appelle l'organe natif ict/time_arrow.py, celui de la source, par Python.NET, puis le recoupe par un recalcul natif C# a partir des matrices rendues (detailed balance, renversement du temps, reversibilisation, distance L1/2, production d'entropie). Aucun moteur atteignable n'est saute : le calcul de reference est le meme des deux cotes ; la seule difference est la version de l'organe, datee et mesuree."
+  engines:
+    python: {engine: "ict.time_arrow", entry: "ict.time_arrow.compare_real_reversed_reversibilized"}
+    csharp: {engine: "ict.time_arrow", entry: "pythonnet (Config/PythonNetLoader.cs) vers ict.time_arrow.compare_real_reversed_reversibilized, recoupement natif C# (classe Thermo)"}
+  implementation_independence: same-engine
+  known_differences:
+    - "2026-12-26 (myia-po-2024:CoursIA, #30842) : jumeau C# cree depuis ICT-18-ArrowOfTimeReversibilization-Python.ipynb. Memes substrats et memes graines ; l'organe ict/time_arrow.py rend les mesures, et la classe C# Thermo recalcule en natif renversement du temps, reversibilisation, distance L1/2, erreur de detailed balance et production d'entropie a partir des matrices rendues : l'ecart maximal affiche vaut 0.000000000000 sur les sept substrats. Execution reelle sur noyau .net-csharp : 17 cellules de code, 0 erreur."
+    - "La figure matplotlib de la source (ICT-18-fleches-comparaison.png) est remplacee par un tableau comparatif ecrit en C# (barres ASCII ; echelle lineaire pour la distance, logarithmique pour la production d'entropie) : aucune dependance graphique cote C#."
+    - "L'indice d'agentivite (Exemple guide 2) et la discretisation en quantiles (Exemple guide 1) sont recalcules en C# a partir des series ramenees par l'organe : memes formules que la source, sans numpy cote C#."
+    - "Sorties committées de la source périmées sur 15 des 102 lignes de la comparaison chiffrée (section 10 du carnet C#) : la réécriture de stationary_distribution dans ict/time_arrow.py le 2026-12-20 (classes fermées par Tarjan, arrêt sur le résidu stationnaire vrai 0.5*||pi L - pi||_1 < tol) est postérieure aux sorties de la source (2026-10-24), qui n'a pas été ré-exécutée depuis. Tous les écarts portent sur les distributions stationnaires des chaînes absorbantes ou mal mélangées (S3, règle 250, discrétisation à pleine précision, ratio sigma_S5b/sigma_S3, agentivité de S3) ; grandeurs à 4 décimales, verdicts, ratios et lignes de la gate 7 sont identiques. Mesure hors carnet : l'organe d'avant la réécriture redonne exactement les valeurs committées par la source, l'organe courant celles du jumeau, sous numpy 1.26.4 comme sous 2.5.3."
+    - "La source imprime dist_rev pour dist_real_vs_reversibilized et db_error pour db_error_real dans ses lignes dictionnaire et Wolfram ; son etiquetage des substrats (S1 ICT-2, S2 ICT-8, S3 ICT-13, S4 ICT-9) precede les identifiants actuels de la serie (ICT-03, ICT-05, ICT-09, ICT-05b)."
+    - "Modification du carnet Python dans la meme livraison : ajout en cellule 0 d'une ligne de navigation vers le jumeau C# (texte seul, aucune cellule de code modifiee, aucune re-execution)."
+    - "Environnement mesure : CPython 3.13.16, numpy 2.5.3, pythonnet 3.1.0.0, .NET 10.0.16 ; la source a ete executee sous numpy 1.26.4 et matplotlib 3.9.4 (versions imprimees dans ses sorties)."

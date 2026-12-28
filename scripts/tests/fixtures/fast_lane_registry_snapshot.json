@@ -4,7 +4,7 @@
    "name": "probeAddresses banner guard (main-repo notebooks)",
    "argv": [
     "python",
-    "scripts/notebook_tools/strip_probe_banner.py",
+    "scripts/notebook_tools/environnement/strip_probe_banner.py",
     "--scan-all",
     "--check",
     "--exclude-submodules"
@@ -12,7 +12,7 @@
    "source": "banner-guard.yml",
    "paths": [
     "**/*.ipynb",
-    "scripts/notebook_tools/strip_probe_banner.py",
+    "scripts/notebook_tools/environnement/strip_probe_banner.py",
     ".github/workflows/banner-guard.yml"
    ],
    "blocking": true,
@@ -466,7 +466,7 @@
    "paths": [
     "**/*.ipynb",
     "scripts/notebook_tools/check_duplicate_notebook_index.py",
-    "scripts/notebook_tools/naming_canon.py"
+    "scripts/notebook_tools/nommage/naming_canon.py"
    ],
    "blocking": true,
    "needs_base": true,
@@ -498,7 +498,7 @@
     "**/*.ipynb",
     "scripts/notebook_tools/check_kernel_suffix_canon.py",
     "scripts/notebook_tools/kernel_suffix_canon.json",
-    "scripts/notebook_tools/naming_canon.py"
+    "scripts/notebook_tools/nommage/naming_canon.py"
    ],
    "blocking": true,
    "needs_base": true,
@@ -531,7 +531,7 @@
     "**/*.ipynb",
     "scripts/notebook_tools/check_slot_reservation.py",
     "scripts/notebook_tools/slot_reservations.json",
-    "scripts/notebook_tools/naming_canon.py"
+    "scripts/notebook_tools/nommage/naming_canon.py"
    ],
    "blocking": true,
    "needs_base": true,
@@ -565,7 +565,7 @@
     "**/*.ipynb",
     "scripts/notebook_tools/check_slot_reservation.py",
     "scripts/notebook_tools/slot_reservations.json",
-    "scripts/notebook_tools/naming_canon.py"
+    "scripts/notebook_tools/nommage/naming_canon.py"
    ],
    "blocking": false,
    "needs_base": true,
@@ -593,7 +593,7 @@
     "docs/reference/rename-ledger.tsv",
     "docs/reference/rename-ledger.d/**",
     "scripts/notebook_tools/check_rename_ledger.py",
-    "scripts/notebook_tools/rename_ledger_io.py",
+    "scripts/notebook_tools/nommage/rename_ledger_io.py",
     "scripts/notebook_tools/tests/test_check_rename_ledger.py",
     "scripts/notebook_tools/tests/test_rename_ledger_io.py",
     "scripts/notebook_tools/rename_notebooks.py",
@@ -695,7 +695,7 @@
     "MyIA.AI.Notebooks/SymbolicAI/Tweety/**",
     "scripts/notebook_tools/zero_pad_series.json",
     "scripts/notebook_tools/check_series_zero_pad.py",
-    "scripts/notebook_tools/naming_canon.py",
+    "scripts/notebook_tools/nommage/naming_canon.py",
     ".github/workflows/series-naming-gate.yml"
    ],
    "blocking": true,
@@ -1830,7 +1830,7 @@
     "MyIA.AI.Notebooks/GameTheory/assignment_lean/Assignment/Counting.lean",
     "MyIA.AI.Notebooks/GameTheory/assignment_lean/Assignment/Counting.lean",
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean/Hecke/FltRoute.lean",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck.lean",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck.lean",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/CHSH.lean",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/CHSHRandomized.lean",
     "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/datasets/le_horla_1887.txt",
@@ -2196,7 +2196,7 @@
     "MyIA.AI.Notebooks/**/*.ipynb",
     "scripts/check_markdown_claims_output.py",
     "scripts/tests/test_check_markdown_claims_output.py",
-    "scripts/check_factual_mislabel.py",
+    "scripts/ci/check_factual_mislabel.py",
     "scripts/tests/test_check_factual_mislabel.py",
     "scripts/check_listing_coherence.py",
     "scripts/tests/test_check_listing_coherence.py",
@@ -2237,7 +2237,7 @@
      "header": "factual-mislabel-advisory",
      "argv": [
       "python",
-      "scripts/check_factual_mislabel.py",
+      "scripts/ci/check_factual_mislabel.py",
       "--json",
       "{changed_paths}"
      ],
@@ -2710,7 +2710,7 @@
    "paths": [
     "**/*.ipynb",
     "scripts/ci/check_papermill_machine_paths.py",
-    "scripts/notebook_tools/scrub_papermill_paths.py",
+    "scripts/notebook_tools/environnement/scrub_papermill_paths.py",
     "scripts/ci/fast_lane.py",
     "scripts/ci/fast_lane_registry.py",
     "scripts/ci/fast_lane_registry.d/**"
@@ -3469,7 +3469,7 @@
    "name": "No machine-path leak (NuGet banner) in changed notebooks",
    "argv": [
     "python",
-    "scripts/notebook_tools/strip_machine_paths.py",
+    "scripts/notebook_tools/environnement/strip_machine_paths.py",
     "--scan",
     "{changed_paths}",
     "--check"
@@ -3477,7 +3477,7 @@
    "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
    "paths": [
     "MyIA.AI.Notebooks/**/*.ipynb",
-    "scripts/notebook_tools/strip_machine_paths.py"
+    "scripts/notebook_tools/environnement/strip_machine_paths.py"
    ],
    "blocking": true,
    "needs_base": false,
@@ -4776,7 +4776,7 @@
     "MyIA.AI.Notebooks/GenAI/PostTraining/PT-15-controle_interpretabilite-Python.ipynb",
     "MyIA.AI.Notebooks/GenAI/PostTraining/PT-16-vericoding_formal_verification-Python.ipynb",
     "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-37-FLens-BeliefState-Python.ipynb",
-    "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9d-Features-Circulaires-Helice-Nombres.ipynb",
+    "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09d-Features-Circulaires-Helice-Nombres-Python.ipynb",
     "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-05-Phenomenes-de-Generalisation-Python.ipynb",
     "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb",
     "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-07-L4-Decision-Transformer-Python.ipynb",
@@ -5174,6 +5174,10 @@
     "MyIA.AI.Notebooks/SymbolicAI/Lean/README.md",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/**/*.ipynb",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/*.ipynb",
+    "MyIA.AI.Notebooks/GameTheory/README.md",
+    "MyIA.AI.Notebooks/GameTheory/**/*.ipynb",
+    "MyIA.AI.Notebooks/GameTheory/*.ipynb",
+    "scripts/lean/check_lean_inventory.py",
     ".github/workflows/**",
     "scripts/lean/ci_lakes.json",
     "scripts/lean/lean_births.json",
@@ -5222,6 +5226,10 @@
     "MyIA.AI.Notebooks/SymbolicAI/Lean/README.md",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/**/*.ipynb",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/*.ipynb",
+    "MyIA.AI.Notebooks/GameTheory/README.md",
+    "MyIA.AI.Notebooks/GameTheory/**/*.ipynb",
+    "MyIA.AI.Notebooks/GameTheory/*.ipynb",
+    "scripts/lean/check_lean_inventory.py",
     ".github/workflows/**",
     "scripts/lean/ci_lakes.json",
     "scripts/lean/lean_births.json",

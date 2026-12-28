@@ -1,0 +1,10 @@
+date: '2026-12-27'
+by: myia-po-2026:CoursIA
+python_sha: 9fa0c129caaed3fb348e1b8b939e93826e83b293
+csharp_sha: 11cee9e9255fe86fb9abd39e31cef1d3393fd564
+content_python_sha: 0b2eefe816651f31c5a1e4847c0465870787545b75bb362630feedc01ac92d68
+content_csharp_sha: 643de294885cbf2d5cb6eb4d3b6d7a9afc1fcfd84df6da1090cbfdba67b7ce2a
+reason: 'Fusion de main (566010798a puis 5885f6bc65) dans la tranche B : Lean-15 renomme
+  et deplace, cellules fusionnees a trois voies avec #34659 ; parite mesuree par l''organe
+  sur la tete fusionnee, check_twin_alignment : 0 ecart.'
+audit_kind: measured

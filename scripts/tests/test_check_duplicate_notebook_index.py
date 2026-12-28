@@ -68,7 +68,7 @@ class TestSelfTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0,
                          "l'autotest du garde doit rester vert\nstdout:\n%s\nstderr:\n%s"
                          % (result.stdout, result.stderr))
-        self.assertIn("SUCCES : 65 cas, 0 echec(s)", result.stdout)
+        self.assertIn("SUCCES : 67 cas, 0 echec(s)", result.stdout)
 
 
 class TestRenameAwareness(unittest.TestCase):

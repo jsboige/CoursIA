@@ -28021,7 +28021,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13c-TorchLens-InspectionRepresentations-Pyt
 print(""Exercice a completer : sondes sur checkpoint intermediaire"")
 result_ex3 = None  # TODO etudiant : dict adresse -> dict sonde -> accuracy
 ",,,,,,,,cf8e5ae8bd1a57b4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13c-TorchLens-InspectionRepresentations-Python.ipynb,ea05c051,markdown,fr,164d7f3496934de4,"## §6. Conclusion
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13c-TorchLens-InspectionRepresentations-Python.ipynb,ea05c051,markdown,fr,819f4004ec053253,"## §6. Conclusion
 
 **Ce que le carnet établit.** (1) L'instrument : `tl.trace` capture graphe, activations et
 interventions sur un modèle en mémoire, avec trois pièges d'API v3.x documentés et contournés
@@ -28039,10 +28039,10 @@ TorchLens **ne remplace pas** les instruments dédiés de la série : il offre u
 avant leurs mesures spécialisées.
 
 **Pont vers la série 2.9-ML.** Le dossier grokking existe déjà là-bas
-(`2.9-Grokking-Generalisation.ipynb`, `2.9f-Grokking-Theorie-Effective-Lean.ipynb`,
+(`MLC-09-Grokking-Generalisation-Python.ipynb`, `MLC-09f-Grokking-Theorie-Effective-Lean.ipynb`,
 formalisation `Grokking.lean`) ; ce carnet en propose le volet inspection depuis ICT-Series, sans
 modifier ces séries.
-",,,,,,,,164d7f3496934de4,,,,,,,,,,,,,,,
+",,,,,,,,819f4004ec053253,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13c-TorchLens-InspectionRepresentations-Python.ipynb,cb980e5e,markdown,fr,f4ec25471ea69363,"## §7. Références
 
 **Outil**
@@ -85882,11 +85882,11 @@ print(""surcompte massivement (~400-410 pour n_samples = 400). Le"")
 print(""compteur depend du choix de projection, pas de la topologie du"")
 print(""noeud : ce n'est pas un invariant topologique du noeud."")
 ",,,,,,,,e62d7e6dfd26cc8e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb,8b3c32af,markdown,fr,f317cdc68bfd9a38,"### 8.2 Pont retour : du trefle (knot_lean) vers la catastrophe cusp (ICT-10)
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb,8b3c32af,markdown,fr,1aa40bd199c5a10b,"### 8.2 Pont retour : du trefle (knot_lean) vers la catastrophe cusp (ICT-10)
 
 Le carnet enchaine la theorie de Thom (cette section 8.1) avec la theorie
 des noeuds de la serie **`knot_lean`** (carnets `KNOTS-01/02/03`, dont le lake vit sous
-`SymbolicAI/Lean/Noeuds/` (ex-`KNOTS/`) ; cf. #19572). Le pont aller est trace ici : la
+`SciencesCalcul/Mathematiques/Noeuds/` (ex-`Lean/Noeuds/`, ex-`KNOTS/`) ; cf. #19572 et #29533). Le pont aller est trace ici : la
 cubique cuspidale `y^2 = x^3` (singularite A2 de Thom) est l'invariant
 algebrique commun au trefle (Lickorish 1997, Theorem 4.5).
 
@@ -85907,9 +85907,8 @@ retour ferme la boucle en montrant que la theorie de Thom a un
 temoignage *non-trivial* dans la theorie des noeuds, et reciproquement.
 Le pont est place **dans la trame** du carnet, et non laisse en
 greffe apres la conclusion : il rend visible la dependance entre les
-deux series.
-",,,,,,,,f317cdc68bfd9a38,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb,2b15576d,code,fr,1b93d652b063dfa8,"# Pont retour : verification croisee du polynome d'Alexander du trefle.
+deux series.",,,,,,,,1aa40bd199c5a10b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb,2b15576d,code,fr,279cbe163e206243,"# Pont retour : verification croisee du polynome d'Alexander du trefle.
 # Lecture effective du fichier Lean (pas un literal hardcode) :
 # on parse l'enonce du theoreme `alexander_trefoil` et on extrait
 # les coefficients du polynome annonce, puis on compare avec la
@@ -85999,12 +85998,12 @@ def parse_lean_polynomial(poly_str):
     return [acc.get(md - i, 0) for i in range(md + 1)], None
 
 
-# Chemin du lake knot_lean, sous Lean/Noeuds/ (descente #19572, puis
-# renommage CamelCase des repertoires capstones #26056).
+# Chemin du lake knot_lean, sous SciencesCalcul/Mathematiques/Noeuds/ (delestage
+# #29533 ; ex-Lean/Noeuds/, descente #19572, puis renommage CamelCase #26056).
 # `alexander_trefoil` a ete deplace de Conway.lean vers AlexanderTrivial.lean
 # (arc #21107) ; l'enonce multi-ligne reste parse car le polynome
 # tient sur une seule ligne (les \s* du regex absorbent les sauts).
-LEAN_PATH = ICT_ROOT.parents[1] / ""SymbolicAI/Lean/Noeuds/knot_lean/Knots/AlexanderTrivial.lean""
+LEAN_PATH = ICT_ROOT.parents[1] / ""SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/AlexanderTrivial.lean""
 lean_src = LEAN_PATH.read_text(encoding=""utf-8"")
 m = re.search(
     r""theorem\s+alexander_trefoil\s*:\s*alexanderPolynomial trefoil\s*=\s*([^\n]+?)\s*:=\s*by"",
@@ -86099,8 +86098,7 @@ print()
 for n in (5, 7):
     coeffs_n = alexander_torus_knot(n)
     print(f""  n = {n} : coefficients = {coeffs_n[::-1].tolist()}"")
-    print(f""          (Alexander du T(2, {n}) = t^{n-1} - t^{n-2} + ... + 1)"")
-",,,,,,,,1b93d652b063dfa8,,,,,,,,,,,,,,,
+    print(f""          (Alexander du T(2, {n}) = t^{n-1} - t^{n-2} + ... + 1)"")",,,,,,,,279cbe163e206243,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb,3c0565c4,markdown,fr,0cb6907003b0dd81,"## Pour aller plus loin
 
 - **[ICT-24 — Workspace ignition](ICT-24-WorkspaceIgnition-Python.ipynb)** : la boucle RL reelle dont ce carnet trace la carte -- la lecture IIT et la lecture GWT y sont confrontees sur le meme substrat S4, et le resultat est un negatif honnete, gates a l'appui.
@@ -100215,11 +100213,11 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42-InoculationBifurcation-Pilot-P
 - **[ICT-42c](ICT-42c-InoculationHysteresis-Python.ipynb) — l'hystérésis annoncée en fin de pilote** : relâcher l'inoculation puis la ré-appliquer au même contexte, et mesurer la trace qu'elle laisse dans le residual stream.
 - **La chaîne des contrôles** : [ICT-42d](ICT-42d-InoculationMatchedPair-Python.ipynb) (appariement α-position), [ICT-42e](ICT-42e-InoculationNegativeWitness-Python.ipynb) (témoin négatif par bande) et [ICT-42f](ICT-42f-ReadingGrid-SignedArea-Sham-Python.ipynb) (aire signée, sham) reprennent ce protocole pour le soumettre à des contre-hypothèses successives.
 - **La méthode du panel différentiel sur SAE** se retrouve dans la famille ICT-35 (humour causal, `ICT-35-HumorCausalProbe-Pilot-Python.ipynb`) : même logique d'injection ciblée, autre phénomène.",,,,,,,,bfb21e33f04125c1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42b-InoculationBifurcation-9B-Python.ipynb,2824b3e9,markdown,fr,c1adce1a8c1b7847,"# ICT-42b — Inoculation et bifurcation : la troisième échelle (9B)
-**Navigation** : [Index](README.md) | [2.9g — La géométrie de la vérité, descendue en 02-ML-Cours](../../../ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb) | [46 — Strate 7 : freebits de second ordre](../ICT-46-Strate7-FreeCoordinates-Python.ipynb)
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42b-InoculationBifurcation-9B-Python.ipynb,2824b3e9,markdown,fr,d7b7d87fa70ae40f,"# ICT-42b — Inoculation et bifurcation : la troisième échelle (9B)
+**Navigation** : [Index](README.md) | [2.9g — La géométrie de la vérité, descendue en 02-ML-Cours](../../../ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb) | [46 — Strate 7 : freebits de second ordre](../ICT-46-Strate7-FreeCoordinates-Python.ipynb)
 
 Ce carnet étend le pilote **ICT-42** à la troisième taille, **Qwen3.5-9B-Base** (32 couches, SAE Qwen-Scope W64K-L0_50, 65 536 features) — le couple de référence historique de la série (#5101), apparié en génération au 2B du pilote (tous deux Qwen3.5, saut ×4.5). La question du pilote se repose à cette échelle : **l'inoculation d'un panel de features SAE à mi-profondeur provoque-t-elle une bifurcation représentationnelle, et cette bifurcation durcit-elle ou s'adoucit-elle quand la taille croît ?**
-",,,,,,,,c1adce1a8c1b7847,,,,,,,,,,,,,,,
+",,,,,,,,d7b7d87fa70ae40f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42b-InoculationBifurcation-9B-Python.ipynb,5fdf548e,markdown,fr,01514d5f3da7c3ba,"> **Statut épistémique** — Extension d'échelle du pilote ICT-42 (sans verdict à ce jour sur la matrice de dissociation). Les deux échelles du pilote montraient des régimes opposés (réponse massive précoce du 1.7B, transition plus tardive et douce du 2B) ; ce carnet mesure où le 9B se situe, et ne prétend à aucun verdict tant que la lecture croisée des trois échelles n'est pas faite. Les mêmes garde-fous que le pilote s'appliquent.
 ",,,,,,,,01514d5f3da7c3ba,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42b-InoculationBifurcation-9B-Python.ipynb,4ba12608,markdown,fr,53feb5c8afb9bfeb,"## Garde-fous d'honnêteté (à lire avant les résultats)
@@ -103333,15 +103331,15 @@ for g in GROUPS:
 df_corpus = pd.DataFrame(rows)
 print(df_corpus.to_string(index=False))
 ",,,,,,,,31bf9a3818629ee7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-47-PainAxisDistillation-Python.ipynb,p47-sec1,markdown,fr,f12be0841a8615b2,"## 1. Charger le substrat et capturer les activations
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-47-PainAxisDistillation-Python.ipynb,p47-sec1,markdown,fr,c83415d5487adb31,"## 1. Charger le substrat et capturer les activations
 
 Le substrat de la série (Qwen3.5-2B-Base) est chargé en `bfloat16`. La carte ne dispose que
 d'une fenêtre GPU partagée : `device_map=""auto""` avec plafond mémoire place la majorité des
 blocs sur GPU et le reliquat sur CPU — les activations capturées restent déterministes.
-La capture suit le protocole de [2.9g — ex-ICT-22c, descendu en 02-ML-Cours](../../../ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb) : padding à
+La capture suit le protocole de [2.9g — ex-ICT-22c, descendu en 02-ML-Cours](../../../ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb) : padding à
 gauche, **activation de fin d'énoncé** (le vrai dernier token n'est jamais un padding), à
 quatre profondeurs du résiduel.
-",,,,,,,,f12be0841a8615b2,,,,,,,,,,,,,,,
+",,,,,,,,c83415d5487adb31,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-47-PainAxisDistillation-Python.ipynb,p47-load,code,fr,535581f38cee1bc3,"from transformers import AutoModelForCausalLM, AutoTokenizer
 MODEL_ID = ""Qwen/Qwen3.5-2B-Base""
 DEV = ""cuda""; DTYPE = torch.bfloat16

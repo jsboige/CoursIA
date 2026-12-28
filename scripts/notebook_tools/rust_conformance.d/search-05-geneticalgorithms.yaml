@@ -100,7 +100,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "(?m)^Roulette\\s+\\|((?:\\s+\\d+){10})\\s*$"
+          transform: "text"
           cell: 9
         rust:
           cell: 9
@@ -112,7 +113,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "(?s)Fr.quences.*?\\nRoulette\\s+\\|(?:\\s+[\\d.]+){9}\\s+([\\d.]+)"
+          transform: "float"
           cell: 9
         rust:
           cell: 9
@@ -124,7 +126,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "(?m)^Tournoi \\(k=3\\)\\s+\\|((?:\\s+\\d+){10})\\s*$"
+          transform: "text"
           cell: 9
         rust:
           cell: 9
@@ -136,7 +139,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "(?s)Fr.quences.*?\\nTournoi \\(k=3\\)\\s+\\|(?:\\s+[\\d.]+){9}\\s+([\\d.]+)"
+          transform: "float"
           cell: 9
         rust:
           cell: 9
@@ -148,7 +152,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "(?m)^Rang\\s+\\|((?:\\s+\\d+){10})\\s*$"
+          transform: "text"
           cell: 9
         rust:
           cell: 9
@@ -160,7 +165,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "(?s)Fr.quences.*?\\nRang\\s+\\|(?:\\s+[\\d.]+){9}\\s+([\\d.]+)"
+          transform: "float"
           cell: 9
         rust:
           cell: 9
@@ -172,7 +178,8 @@
       reference: rust
       sides:
         python:
-          absent: "PMX defini mais jamais exerce cote Python"
+          pattern: "PMX : (\\d+)/1000"
+          transform: "int"
           cell: 12
         rust:
           cell: 12
@@ -197,7 +204,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "(?m)^Single-point\\s*: enfant 1 = (\\[[^\\]]*\\], enfant 2 = \\[[^\\]]*\\])"
+          transform: "text"
           cell: 14
         rust:
           cell: 14
@@ -209,7 +217,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "(?m)^Two-point\\s*: enfant 1 = (\\[[^\\]]*\\], enfant 2 = \\[[^\\]]*\\])"
+          transform: "text"
           cell: 14
         rust:
           cell: 14
@@ -221,7 +230,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "(?m)^Uniform\\s*: enfant 1 = (\\[[^\\]]*\\], enfant 2 = \\[[^\\]]*\\])"
+          transform: "text"
           cell: 14
         rust:
           cell: 14
@@ -311,7 +321,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "(?s)Moyenne \\| Pire\\n(.*?)\\nLe meilleur"
+          transform: "text_lf"
           cell: 23
         rust:
           cell: 23
@@ -323,7 +334,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "ne recule jamais : (\\w+)"
+          transform: "text"
           cell: 23
         rust:
           cell: 23
@@ -335,7 +347,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "(?m)^pop=20\\s+\\|([^\\n]*)$"
+          transform: "text"
           cell: 26
         rust:
           cell: 26
@@ -347,7 +360,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "(?m)^pop=50\\s+\\|([^\\n]*)$"
+          transform: "text"
           cell: 26
         rust:
           cell: 26
@@ -359,7 +373,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "(?m)^pop=100\\s+\\|([^\\n]*)$"
+          transform: "text"
           cell: 26
         rust:
           cell: 26
@@ -371,7 +386,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "(?m)^pop=200\\s+\\|([^\\n]*)$"
+          transform: "text"
           cell: 26
         rust:
           cell: 26
@@ -383,7 +399,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "(?m)^mut=0\\.001\\s+\\|([^\\n]*)$"
+          transform: "text"
           cell: 26
         rust:
           cell: 26
@@ -395,7 +412,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "(?m)^mut=0\\.01\\s+\\|([^\\n]*)$"
+          transform: "text"
           cell: 26
         rust:
           cell: 26
@@ -407,7 +425,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "(?m)^mut=0\\.05\\s+\\|([^\\n]*)$"
+          transform: "text"
           cell: 26
         rust:
           cell: 26
@@ -419,7 +438,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "(?m)^mut=0\\.2\\s+\\|([^\\n]*)$"
+          transform: "text"
           cell: 26
         rust:
           cell: 26
@@ -470,7 +490,8 @@
       reference: rust
       sides:
         python:
-          absent: "le carnet Python n'affiche pas les evaluations de l'AG"
+          pattern: "(?m)^OneMax [^|\\n]*\\|\\s*\\d+\\s*\\|\\s*[^|\\n]*\\|\\s*\\d+/20 \\((\\d+) evals\\)"
+          transform: "int"
           cell: 29
         rust:
           cell: 29
@@ -521,7 +542,8 @@
       reference: rust
       sides:
         python:
-          absent: "le carnet Python n'affiche pas les evaluations de l'AG"
+          pattern: "(?m)^Trap [^|\\n]*\\|\\s*\\d+\\s*\\|\\s*[^|\\n]*\\|\\s*\\d+/20 \\((\\d+) evals\\)"
+          transform: "int"
           cell: 29
         rust:
           cell: 29
@@ -598,7 +620,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "g.n.rations 0 et 10 : ([^\\n]*)"
+          transform: "text"
           cell: 33
         rust:
           cell: 33
@@ -610,7 +633,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "la moyenne vaut 20 : (\\d+)"
+          transform: "int"
           cell: 33
         rust:
           cell: 33
@@ -622,7 +646,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "graine par graine : (\\[[^\\]]*\\])"
+          transform: "text"
           cell: 33
         rust:
           cell: 33
@@ -634,7 +659,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "(?m)^Avec .litisme\\s+\\|([^\\n]*)$"
+          transform: "text"
           cell: 41
         rust:
           cell: 41
@@ -646,7 +672,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "(?m)^Sans .litisme\\s+\\|([^\\n]*)$"
+          transform: "text"
           cell: 41
         rust:
           cell: 41
@@ -658,7 +685,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "(?m)^(Taux . la g.n.ration 0[^\\n]*)$"
+          transform: "text"
           cell: 44
         rust:
           cell: 44
@@ -670,7 +698,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "sous 0,02 : (\\d+)"
+          transform: "int"
           cell: 44
         rust:
           cell: 44
@@ -682,7 +711,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "(?m)^Single-point\\s+\\|([^\\n]*)$"
+          transform: "text"
           cell: 48
         rust:
           cell: 48
@@ -694,7 +724,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "(?m)^Two-point\\s+\\|([^\\n]*)$"
+          transform: "text"
           cell: 48
         rust:
           cell: 48
@@ -706,7 +737,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "(?m)^Uniform\\s+\\|([^\\n]*)$"
+          transform: "text"
           cell: 48
         rust:
           cell: 48
@@ -744,7 +776,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "(?m)^Fixe\\s+\\|([^\\n]*)$"
+          transform: "text"
           cell: 51
         rust:
           cell: 51
@@ -756,7 +789,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "(?m)^Adaptatif\\s+\\|([^\\n]*)$"
+          transform: "text"
           cell: 51
         rust:
           cell: 51
@@ -768,7 +802,8 @@
       reference: rust
       sides:
         python:
-          absent: "sortie Python = figure matplotlib, aucun texte"
+          pattern: "Taux adaptatif : ([^\\n]*)"
+          transform: "text"
           cell: 51
         rust:
           cell: 51

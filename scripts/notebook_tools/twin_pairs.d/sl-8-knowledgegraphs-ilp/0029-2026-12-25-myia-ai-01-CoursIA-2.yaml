@@ -1,0 +1,10 @@
+date: '2026-12-25'
+by: myia-ai-01:CoursIA-2
+python_sha: 93546ee0b754b6107b5c2af5e3e03df5813b14f2
+csharp_sha: a8a502f3adb193022fb92454e60224e59ff7e008
+content_python_sha: 3ecb1065e3834fd8cf67c6f445b45bb8aaf391c835ca9147b37a6085b4b788cf
+content_csharp_sha: c9a822e2658793e946cc331db12c710683fbcdf6d49dca46ec821758d8b4b197
+reason: 'Relecture firsthand de la paire (25/12, #34709) : la prose C# des cellules
+  23 et 24 limitait la negation a ancestorOf, ce qui est exact ; les deux cotes sont
+  relus et la difference de contenu est assumee et documentee.'
+audit_kind: manual

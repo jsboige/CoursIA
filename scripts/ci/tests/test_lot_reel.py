@@ -237,19 +237,110 @@ def test_le_lot_prend_les_seules_prs_sautees_et_se_borne(monkeypatch) -> None:
     monkeypatch.setattr(lot_reel, "TAILLE_MAX", 2)
     forge = Forge([_pr(n) for n in (1, 2, 3, 4)],
                   {"t1": JOUEE, "t2": SAUTEE, "t3": SAUTEE, "t4": SAUTEE})
-    assert [p["pr"] for p in lot_reel.choisir(forge, _etat(), [])] == [2, 3]
+    choisis, approuvees_hors_lot = lot_reel.choisir(forge, _etat(), [])
+    assert [p["pr"] for p in choisis] == [2, 3]
+    assert approuvees_hors_lot == 0
 
 
 def test_le_lot_reprend_une_pr_aux_jambes_annulees() -> None:
     forge = Forge([_pr(1), _pr(2), _pr(3)], {"t1": JOUEE, "t2": ANNULEE, "t3": SAUTEE})
-    assert [p["pr"] for p in lot_reel.choisir(forge, _etat(), [])] == [2, 3]
+    choisis, approuvees_hors_lot = lot_reel.choisir(forge, _etat(), [])
+    assert [p["pr"] for p in choisis] == [2, 3]
+    assert approuvees_hors_lot == 0
 
 
 def test_une_moitie_en_attente_part_avant_le_reste() -> None:
     etat = _etat(a_scinder=[[9], [2, 3]])
     forge = Forge([_pr(1), _pr(2), _pr(3)])
-    assert [p["pr"] for p in lot_reel.choisir(forge, etat, [])] == [2, 3]
+    choisis, approuvees_hors_lot = lot_reel.choisir(forge, etat, [])
+    assert [p["pr"] for p in choisis] == [2, 3]
+    assert approuvees_hors_lot == 0
     assert etat["a_scinder"] == []
+
+
+def test_une_moitie_est_completee_avec_les_approuvees_a_juger() -> None:
+    approuvees = [
+        _pr(n, reviews={"nodes": [{"commit": {"oid": f"t{n}"}}]})
+        for n in range(2, 32)
+    ]
+    prs = [_pr(1), *approuvees]
+    forge = Forge(prs, {f"t{n}": SAUTEE for n in range(1, 32)})
+    choisis, approuvees_hors_lot = lot_reel.choisir(
+        forge, _etat(a_scinder=[{"prs": [1], "origine": "sans_execution"}]), []
+    )
+
+    assert len(choisis) == lot_reel.TAILLE_MAX
+    assert 1 in [pr["pr"] for pr in choisis]
+    assert sum(pr["approuvee"] for pr in choisis) == lot_reel.TAILLE_MAX - 1
+    assert approuvees_hors_lot == 6
+
+
+def test_une_moitie_de_dichotomie_ne_puise_pas_dans_le_reste() -> None:
+    forge = Forge([_pr(n) for n in range(1, 5)],
+                  {f"t{n}": SAUTEE for n in range(1, 5)})
+    etat = _etat(a_scinder=[{"prs": [1, 2], "origine": "dichotomie"}])
+
+    choisis, _ = lot_reel.choisir(forge, etat, [])
+
+    assert [pr["pr"] for pr in choisis] == [1, 2]
+
+
+def test_moitie_de_dichotomie_singleton_reste_isolee() -> None:
+    approuvees = [
+        _pr(n, reviews={"nodes": [{"commit": {"oid": f"t{n}"}}]})
+        for n in range(2, 5)
+    ]
+    forge = Forge(
+        [_pr(1), *approuvees],
+        {f"t{n}": SAUTEE for n in range(1, 5)},
+    )
+    etat = _etat(a_scinder=[{"prs": [1, 99], "origine": "dichotomie"}])
+
+    choisis, approuvees_hors_lot = lot_reel.choisir(forge, etat, [])
+
+    assert [pr["pr"] for pr in choisis] == [1]
+    assert approuvees_hors_lot == 3
+
+
+def test_une_panne_non_attribuee_finit_par_isoler_la_pr_fautive() -> None:
+    for nombre_prs in (8, 25, 40):
+        forge = Forge(
+            [_pr(n) for n in range(1, nombre_prs + 1)],
+            {f"t{n}": SAUTEE for n in range(1, nombre_prs + 1)},
+        )
+        etat = _etat()
+        lot_initial = list(range(1, min(nombre_prs, lot_reel.TAILLE_MAX) + 1))
+        dernier_lot = lot_initial
+
+        for _ in range(nombre_prs * 2):
+            choisis, _ = lot_reel.choisir(forge, etat, [])
+            numeros = [pr["pr"] for pr in choisis]
+            assert numeros, f"la recherche s'est arretee avant d'isoler PR 3 ({nombre_prs})"
+            dernier_lot = numeros
+            run = _run("failure", 2) if 3 in numeros else _run("success")
+            suite = lot_reel.decider(_lot(*numeros), run, None)
+            if suite["scinder"]:
+                etat["a_scinder"] = suite["scinder"] + etat["a_scinder"]
+            if suite["verts"]:
+                for numero in suite["verts"]:
+                    forge._jambes[f"t{numero}"] = JOUEE
+            if suite["sans_verdict"]:
+                assert numeros == [3]
+                break
+        else:
+            pytest.fail(f"PR 3 pas isolee apres dichotomie pour {nombre_prs} PRs")
+
+        assert dernier_lot == [3]
+
+
+def test_suite_absente_ne_retient_pas_une_moitie() -> None:
+    forge = Forge([_pr(1), _pr(2)], {"t1": [_jambe("PR gate", "success")], "t2": SAUTEE})
+    choisis, approuvees_hors_lot = lot_reel.choisir(
+        forge, _etat(a_scinder=[[1]]), []
+    )
+
+    assert [pr["pr"] for pr in choisis] == [2]
+    assert approuvees_hors_lot == 0
 
 
 # --- le verdict -------------------------------------------------------------------------
@@ -269,7 +360,11 @@ def test_un_lot_rouge_sans_coupable_est_relance_puis_coupe() -> None:
     muet = {"verdict": "non-attribue", "inexpliques": ["t"], "coupables": {}}
     assert lot_reel.decider(_lot(1, 2, 3), _run("failure"), muet)["relancer"]
     suite = lot_reel.decider(_lot(1, 2, 3), _run("failure", 2), muet)
-    assert suite["scinder"] == [[1], [2, 3]] and suite["verts"] == [] and suite["rouges"] == {}
+    assert suite["scinder"] == [
+        {"prs": [1], "origine": "dichotomie"},
+        {"prs": [2, 3], "origine": "dichotomie"},
+    ]
+    assert suite["verts"] == [] and suite["rouges"] == {}
 
 
 def test_une_pr_seule_et_rouge_deux_fois_est_la_coupable() -> None:
@@ -298,11 +393,14 @@ def test_une_tete_sans_verdict_ne_repart_pas_toute_seule(poste) -> None:
     lot_reel.tour()
     etat = lot_reel.lire_etat()
     ouvertes = Forge([_pr(5), _pr(6)])
-    assert [p["pr"] for p in lot_reel.choisir(ouvertes, etat, [])] == [6]
-    assert [p["pr"] for p in lot_reel.choisir(ouvertes, etat, [5])] == [5]
+    choisis, _ = lot_reel.choisir(ouvertes, etat, [])
+    assert [p["pr"] for p in choisis] == [6]
+    choisis, _ = lot_reel.choisir(ouvertes, etat, [5])
+    assert [p["pr"] for p in choisis] == [5]
     # Un push la remet en jeu, et sa marque s'efface.
     poussee = Forge([_pr(5, headRefOid="neuve")])
-    assert [p["pr"] for p in lot_reel.choisir(poussee, etat, [])] == [5]
+    choisis, _ = lot_reel.choisir(poussee, etat, [])
+    assert [p["pr"] for p in choisis] == [5]
     assert etat["sans_verdict"] == {}
 
 
@@ -332,6 +430,17 @@ def poste(tmp_path, monkeypatch):
         lot_reel.ecrire_etat(etat)
         return branches
     return brancher
+
+
+def test_le_journal_nomme_les_approuvees_hors_lot(poste, monkeypatch) -> None:
+    forge = Forge()
+    poste(forge, _etat())
+    monkeypatch.setattr(lot_reel, "choisir", lambda *args: ([_pr(1)], 3))
+    monkeypatch.setattr(lot_reel, "partir", lambda *args: "lot/x parti avec 1 PR")
+
+    dit = lot_reel.tour(maintenant=True)
+
+    assert "3 PR approuvee(s) restent hors du lot" in dit
 
 
 def test_un_lot_vert_verdit_toutes_ses_tetes(poste) -> None:
@@ -405,7 +514,10 @@ def test_un_lot_annule_ne_verdit_aucune_pr(poste, conclusion) -> None:
     forge._run = _run(conclusion, 2)
     assert "2 moitie(s) a rejouer" in lot_reel.tour()
     assert forge.statuts == {} and forge.commentaires == [] and branches == ["lot/x"]
-    assert lot_reel.lire_etat()["a_scinder"] == [[1], [2]]
+    assert lot_reel.lire_etat()["a_scinder"] == [
+        {"prs": [1], "origine": "dichotomie"},
+        {"prs": [2], "origine": "dichotomie"},
+    ]
 
 
 def test_une_relance_repart_avec_un_delai_entier(poste) -> None:
@@ -472,8 +584,8 @@ def test_un_lancement_refuse_libere_la_place(poste, depart) -> None:
     assert lot_reel.lire_etat()["en_cours"] is None and branches == depart
     # Les memes PRs repartent au tour suivant, sans attendre l'intervalle.
     forge.refus = None
-    assert "[2, 3]" in lot_reel.tour() and len(depart) == 2
-    assert [p["pr"] for p in lot_reel.lire_etat()["en_cours"]["prs"]] == [2, 3]
+    assert "[2, 3, 1]" in lot_reel.tour() and len(depart) == 2
+    assert [p["pr"] for p in lot_reel.lire_etat()["en_cours"]["prs"]] == [2, 3, 1]
 
 
 @pytest.mark.parametrize("age, run, libere", [

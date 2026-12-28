@@ -111,6 +111,14 @@ def render_markdown(manifest: dict) -> str:
     )
     lines.append("")
     lines.append(
+        "Les PRs de renommage reprennent le manifeste et ses projections depuis "
+        "`main` ; seule une PR qui modifie les dependances regenere ce groupe "
+        "de fichiers. La regeneration planifiee met le manifeste a jour et "
+        "n'actualise l'empreinte du verrou que si la projection des "
+        "dependances est inchangee, sans re-resoudre ses versions."
+    )
+    lines.append("")
+    lines.append(
         f"Mesure : {counts['notebooks']} carnets, "
         f"fichiers de dependances du cursus et hors cursus, "
         f"{counts['series']} series, {counts['groups']} groupes de repertoires, "
