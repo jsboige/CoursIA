@@ -1,0 +1,1 @@
+✓ Closed pull request jsboige/CoursIA#34739 (fix(genai-stack,#34737): binder le module config par chemin dans le conftest)
