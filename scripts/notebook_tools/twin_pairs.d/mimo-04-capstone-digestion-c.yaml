@@ -1,7 +1,7 @@
 - name: "MIMO-04-Capstone-Digestion C#"
-  family: SymbolicAI/Lean/MIMO
-  python: MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-CSharp.ipynb
+  family: SciencesCalcul/Informatique/InformationTheory
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-CSharp.ipynb
   parity_level: semantic
   known_differences:
     - "Edition du 2026-12-16 (myia-po-2026:CoursIA, tranche Galois du deplacement #29533 -- la serie Galois passe sous SciencesCalcul/Mathematiques/Galois) : un seul changement par cote, identique ligne a ligne -- dans la barre de navigation, le lien Lean-22 (Galois) prend le prefixe ../../../SciencesCalcul/Mathematiques/Galois/. Aucune cellule code, aucune sortie, aucun compteur touches. Re-audit firsthand : les deux diffs portent une ligne remplacee, de meme contenu des deux cotes."

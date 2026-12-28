@@ -4,9 +4,9 @@ pagetitle: "Machine learning — données, modèles et agents"
 
 <!-- CATALOG-STATUS
 series: ML
-pedagogical_count: 292
-breakdown: DataScienceWithAgents=103, ApprentissageParRenforcement=74, ApprentissageSymbolique=33, ML.Net=31, Vision=20, OrchestrationAgents=14, PythonDonnees=10, AgentsDonnees=7
-maturity: BETA=280, ALPHA=8, DRAFT=4
+pedagogical_count: 296
+breakdown: DataScienceWithAgents=105, ApprentissageParRenforcement=74, ApprentissageSymbolique=33, ML.Net=31, Vision=20, OrchestrationAgents=14, PythonDonnees=12, AgentsDonnees=7
+maturity: BETA=284, ALPHA=8, DRAFT=4
 -->
 
 [↑ Parcours de notebooks](../README.md) · [Cours et supports sur l'apprentissage](../../slides/06-apprentissage/)
@@ -132,9 +132,9 @@ Les carnets lettrés ne sont pas des étapes : chacun approfondit un palier et s
 
 ### Autour de la vision (04)
 
-- [4.2b](Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb) : l'évanouissement du gradient formalisé en Lean.
+- [4.2b](Vision/CV-02b-Lean-GradientFlow-Vanishing-Lean.ipynb) : l'évanouissement du gradient formalisé en Lean.
 - [4.4b](Vision/CV-04b-Detection-AnchorFree-From-Scratch-Python.ipynb) et [4.4c](Vision/CV-04c-Detection-FocalLoss-From-Scratch-Python.ipynb) : la détection sans anchors et la focal loss, écrites à la main.
-- [4.5b](Vision/4.5b-Detection-SOTA-Ultralytics.ipynb), [4.5c](Vision/CV-05c-YOLOv5-Bench-Ultralytics-Python.ipynb) et [4.5d](Vision/4.5d-Detection-SOTA-LibreYOLO.ipynb) : les détecteurs d'`ultralytics`, un banc YOLOv5, puis LibreYOLO.
+- [4.5b](Vision/CV-05b-Detection-SOTA-Ultralytics-Python.ipynb), [4.5c](Vision/CV-05c-YOLOv5-Bench-Ultralytics-Python.ipynb) et [4.5d](Vision/CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb) : les détecteurs d'`ultralytics`, un banc YOLOv5, puis LibreYOLO.
 - [4.6b](Vision/4.6b-Detection-Adversarial-Camouflage.ipynb) et [4.6c](Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb) : le camouflage adversarial, puis un vêtement « dazzle » obtenu par transfert de style.
 
 ### Autour des ondelettes (05)
@@ -157,7 +157,7 @@ Un **jumeau** partage le numéro et le contenu d'un carnet Python : on choisit l
 - **C#** (noyau `.net-csharp`, .NET Interactive ; MathNet et TorchSharp selon les carnets) : 2.2, 2.3b, 2.3c, 2.3d, 2.5, 2.5b, 2.5c, 2.7b, 2.7c, 2.11b, 2.11d, 2.13, 3.0, 3.0b, 3.1, 3.2, 3.4d, 4.1.
 - **Rust** (noyau `rust`, crate `smartcore`) : 2.3b, 2.3c, 2.6, 2.7.
 
-Un **compagnon formel** est un carnet lettré à part entière, sous le noyau `lean4-wsl`, qui démontre en Lean ce que le carnet du palier constate : [2.8b](DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb), [2.8d](DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb), [2.9f](DataScienceWithAgents/02-ML-Cours/MLC-09f-Grokking-Theorie-Effective-Lean.ipynb) et [4.2b](Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb).
+Un **compagnon formel** est un carnet lettré à part entière, sous le noyau `lean4-wsl`, qui démontre en Lean ce que le carnet du palier constate : [2.8b](DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb), [2.8d](DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb), [2.9f](DataScienceWithAgents/02-ML-Cours/MLC-09f-Grokking-Theorie-Effective-Lean.ipynb) et [4.2b](Vision/CV-02b-Lean-GradientFlow-Vanishing-Lean.ipynb).
 
 ### L'auto-évaluation formative
 
@@ -344,7 +344,7 @@ Le carnet [4.2 — Réseaux profonds et résiduelles](Vision/CV-02-ConvNet-Profo
 
 En [transfert avec ResNet](Vision/CV-03-TransferLearning-ResNet-Python.ipynb), réutiliser des caractéristiques gelées donne une référence rapide ; ajuster le réseau peut adapter ses représentations à la nouvelle tâche. Le banc apparié conservé donne `89,3 ± 1,3 %` de précision de validation pour la tête gelée, contre `95,4 ± 0,8 %` après fine-tuning. L'écart apparaît dans le même sens sur les trois graines, mais le test exact bilatéral reste à `p = 0,250` : la taille de cette comparaison limite la force de la conclusion statistique.
 
-Le [détecteur construit pas à pas en 4.4](Vision/4.4-Detection-Anchor-From-Scratch.ipynb) ajoute la localisation. Une tête prédit une classe, une autre une boîte ; l'**IoU**, intersection divisée par union des surfaces, mesure leur recouvrement avec les annotations. Le seuil de confiance et la suppression des boîtes redondantes changent précision et rappel. L'AP résume une courbe précision–rappel selon une convention qu'il faut annoncer. Le [palier 4.5](Vision/4.5-Detection-SOTA-Torchvision.ipynb) confronte ensuite ces idées à des détecteurs de référence ; ses budgets d'entraînement différents font partie de la lecture du résultat.
+Le [détecteur construit pas à pas en 4.4](Vision/CV-04-Detection-Anchor-From-Scratch-Python.ipynb) ajoute la localisation. Une tête prédit une classe, une autre une boîte ; l'**IoU**, intersection divisée par union des surfaces, mesure leur recouvrement avec les annotations. Le seuil de confiance et la suppression des boîtes redondantes changent précision et rappel. L'AP résume une courbe précision–rappel selon une convention qu'il faut annoncer. Le [palier 4.5](Vision/CV-05-Detection-SOTA-Torchvision-Python.ipynb) confronte ensuite ces idées à des détecteurs de référence ; ses budgets d'entraînement différents font partie de la lecture du résultat.
 
 ### Signal : concevoir une invariance ou l'apprendre
 

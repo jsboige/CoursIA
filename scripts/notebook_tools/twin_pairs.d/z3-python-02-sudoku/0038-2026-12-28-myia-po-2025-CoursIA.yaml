@@ -1,0 +1,10 @@
+date: '2026-12-28'
+by: myia-po-2025:CoursIA
+python_sha: d789b9c0d7714a2b0c95a2e42c052b7a36462801
+csharp_sha: e412a14309ee85727ba7081083a11c5d6f4bebda
+content_python_sha: 11afe8813731ad0e144a86faf62962c76726accdccaaa86bb069f266fc2d2203
+content_csharp_sha: 26bebc35816249dca3c500a9fc0c56db922816a0953c671a18de5e9ea0bbde9b
+reason: 'Attestation rebasee sur la tete du 2026-12-28 (fusion de origin/main) : le
+  contenu du jumeau Python a change sur main (references publiques #34209, PR tierce
+  fusionnee) ; sources et sorties intactes.'
+audit_kind: manual

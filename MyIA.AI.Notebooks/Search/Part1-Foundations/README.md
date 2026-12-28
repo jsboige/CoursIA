@@ -102,7 +102,7 @@ Le fil relaxation / arrondi / convexité, cinq accrétions de Search-9 :
 
 ### Autour de 10
 
-- **Service web de Search-10** (pli 0 v2, [#26511](https://github.com/jsboige/CoursIA/issues/26511)) — Le carnet de cours devient cours + TP + **service web** : le cœur d'exécution vit dans [`automata_core.py`](automata_core.py) (construction, validation, parcours, opérations — tout délégué à `automata-lib`, jamais réimplémenté) et sert deux frontends : le service FastAPI [`automata_service.py`](automata_service.py) (`POST /automata/run`, contrat `ok`/`invalid`/`error` ↔ 200/422/502) et une cellule d'endpoint Kernel Gateway dans le carnet lui-même. Le DFA pair de « a » de la section 2.3 rejoué en JSON par le cœur du service valide la sérialisation de bout en bout. Tests du cœur **et** du transport TCP réel dans [`test_automata_core.py`](test_automata_core.py) (18 tests, câblés dans la CI via `search-automata-tests.yml`), dépendances dans [`requirements-automata.txt`](requirements-automata.txt).
+- **Service web de Search-10** (pli 0 v2, [#26511](https://github.com/jsboige/CoursIA/issues/26511), puis #35056 tranche 7) — Le carnet de cours porte maintenant le cœur d'exécution (construction, validation, parcours, opérations — tout délégué à `automata-lib`, jamais réimplémenté) et l'endpoint Kernel Gateway `POST /automata/run`. La section 2.3 est rejouée en JSON, puis exposée par le même endpoint. Les 19 tests du contrat exécutent les cellules réelles du carnet dans [`test_automata_notebook_endpoint.py`](test_automata_notebook_endpoint.py), câblés dans `search-automata-tests.yml` ; dépendances dans [`requirements-automata.txt`](requirements-automata.txt).
 
 ### Autour de 11
 
