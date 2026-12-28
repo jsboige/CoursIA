@@ -91431,12 +91431,12 @@ def attack_loss(net, x, box):
 
 def ctr(b):
     return (float((b[0] + b[2]) / 2), float((b[1] + b[3]) / 2), float(b[2] - b[0]))",,,,,,,,a91265ab09180c2c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,cc63efcd,markdown,fr,fc0f5ac5b49d0b0f,"## 7. La boucle adversariale : régénérer le dazzle de 4.6b
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,cc63efcd,markdown,fr,be2533f1af19f4c3,"## 7. La boucle adversariale : régénérer le dazzle de 4.6b
 
-Le patch est réappris **dans ce notebook** plutôt que chargé depuis un fichier : hyperparamètres identiques à 4.6b (Adam lr 0,15, 2000 itérations, batch 8, `torch.Generator` graine 7), EOT complet — échelle 0,50-0,90 × largeur de boîte, rotation ±15°, luminosité, bruit, jitter du centre. La graine du générateur fixe le tirage des batches et des transformations ; elle ne fixe ni les noyaux CUDA, qui ne sont pas bit-déterministes, ni la version de `torch` ou la carte qui exécutent la boucle. Deux exécutions ne donnent donc **pas** le même patch : la perte journalisée oscille encore en fin de boucle, et la section 9 mesure l'écart qui en résulte contre l'ancre committée de 4.6b.
+Le patch est réappris **dans ce notebook** plutôt que chargé depuis un fichier : hyperparamètres identiques à 4.6b (Adam, taux d'apprentissage : 0,15 ; 2000 itérations, batch 8, `torch.Generator` graine 7), EOT complet — échelle 0,50-0,90 × largeur de boîte, rotation ±15°, luminosité, bruit, jitter du centre. La graine du générateur fixe le tirage des batches et des transformations ; elle ne fixe ni les noyaux CUDA, qui ne sont pas bit-déterministes, ni la version de `torch` ou la carte qui exécutent la boucle. Deux exécutions ne donnent donc **pas** le même patch : la perte journalisée oscille encore en fin de boucle, et la section 9 mesure l'écart qui en résulte contre l'ancre committée de 4.6b.
 
 Comptez ~3 minutes sur GPU — le moment de relire la section 2.
-",,,,,,,,fc0f5ac5b49d0b0f,,,,,,,,,,,,,,,
+",,,,,,,,be2533f1af19f4c3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,5c648dd6,code,fr,c25611089f51d581,"logits = torch.zeros(3, K, K, device=DEV, requires_grad=True)   # le patch part d'un gris neutre
 opt = torch.optim.Adam([logits], lr=0.15)
 ITERS, BATCH = 2000, 8
