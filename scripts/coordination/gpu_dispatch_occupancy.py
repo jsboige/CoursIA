@@ -175,6 +175,7 @@ class DeviceState:
     vram_gib: float | None = None
     role: str = ""
     source: str = ""
+    lane: str = ""
 
     @property
     def evidence_is_fresh(self) -> bool:

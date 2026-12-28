@@ -420,6 +420,81 @@ def test_rendu_plan_nomme_le_device_et_le_verdict():
     assert gd.VERDICT_ASSIGNED in rendered
 
 
+def test_roster_declare_la_lane_qui_porte_chaque_device():
+    """TEMOIN NEGATIF : un device sans lane declaree n'a pas de proprietaire.
+
+    La lane est ce qui permet de dire **qui publie** la reservation : le
+    registre est un etat par machine. Un roster qui l'omet laisserait le plan
+    attribuer la reservation d'une carte distante a la machine du demandeur,
+    qui ne peut pas la mesurer.
+    """
+    roster = gd.load_fleet(Path(__file__).resolve().parents[1] / "gpu_fleet.json")
+    for device, entry in roster.items():
+        assert entry.get("lane"), f"{device} : lane proprietaire absente"
+        assert entry.get("lane_source"), f"{device} : source de la lane absente"
+
+
+def test_reservation_distant_est_publiee_par_la_lane_du_device():
+    """TEMOIN : un device distant se reserve par la lane de SA machine.
+
+    L'observation d'une carte ne peut etre publiee que par la machine qui la
+    porte : une reservation attributee a une autre lane attribue l'evidence a
+    quelqu'un qui ne l'a pas vue.
+    """
+    device = gd.DeviceState(device="myia-po-2024#gpu0", machine="myia-po-2024",
+                             gpu_index=0, lane="myia-po-2024:CoursIA")
+    job = gd.Job(job_id="sondes-m3-relecture", vram_gib=5.0,
+                 actor="myia-ai-01:CoursIA-2")
+    command = gd.reservation_command(device, job)
+    assert '--actor "myia-po-2024:CoursIA"' in command
+    assert '"holder": "myia-po-2024:CoursIA"' in command
+    # le demandeur reste trace : il ne disparait pas du registre.
+    assert "sondes-m3-relecture (demande myia-ai-01:CoursIA-2)" in command
+    # la mesure d'admission est celle de la machine qui porte la carte.
+    assert "sur myia-po-2024" in command
+
+
+def test_reservation_distant_ne_fige_pas_l_heure_de_depart():
+    """TEMOIN : un `started_at` fige a l'heure du plan ouvrirait la fenetre
+    d'occupation avant le debut reel du job."""
+    device = gd.DeviceState(device="myia-po-2024#gpu0", machine="myia-po-2024",
+                             gpu_index=0, lane="myia-po-2024:CoursIA")
+    job = gd.Job(job_id="sondes-m3-relecture", vram_gib=5.0,
+                 actor="myia-ai-01:CoursIA-2")
+    command = gd.reservation_command(device, job)
+    assert "UTC_DEPART" in command
+    assert "2026-12-28T20" not in command
+
+
+def test_reservation_locale_conserve_l_actor_demandeur():
+    """La carte locale reste reservee par la lane qui la tient."""
+    device = gd.DeviceState(device="myia-ai-01#gpu2", machine="myia-ai-01",
+                             gpu_index=2, lane="myia-ai-01:CoursIA-2")
+    job = gd.Job(job_id="grpo-qwen3-8b-seed-0", vram_gib=20.0,
+                 actor="myia-ai-01:CoursIA-2")
+    command = gd.reservation_command(device, job)
+    assert '--actor "myia-ai-01:CoursIA-2"' in command
+    assert "UTC_DEPART" not in command
+    assert '"started_at": "2026-' in command
+
+
+def test_le_plan_nomme_la_lane_pour_un_device_distant():
+    """Le plan dit a qui la commande est destinee : le demandeur ne doit pas
+    croire qu'il execute lui-meme sur une carte qu'il ne mesure pas."""
+    states = _devices()
+    states[0].device = "myia-po-2024#gpu0"
+    states[0].machine = "myia-po-2024"
+    states[0].lane = "myia-po-2024:CoursIA"
+    states[0].evidence_age_h = 0.5
+    states[0].vram_gib = 8.0
+    job = gd.Job(job_id="sondes-m3-relecture", vram_gib=5.0,
+                 actor="myia-ai-01:CoursIA-2")
+    assignments = gd.plan_jobs([job], states, max_evidence_age_h=24.0)
+    assert assignments[0].device == "myia-po-2024#gpu0"
+    assert any("reservation a publier par myia-po-2024:CoursIA" in reason
+               for reason in assignments[0].reasons)
+
+
 def test_jobs_sont_ordonnes_par_priorite_puis_par_taille():
     states = _devices()
     states[0].evidence_age_h = 0.5

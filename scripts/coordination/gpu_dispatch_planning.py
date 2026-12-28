@@ -286,6 +286,15 @@ def plan_jobs(
         ]
         if chosen.vram_gib is not None:
             reasons.append(f"{chosen.device} : {chosen.vram_gib} Go de VRAM")
+        if chosen.lane and chosen.lane != job.actor:
+            # Un device distant se reserve par la lane qui porte la machine :
+            # la commande lui est destinee, elle n'est pas copiee-collee par le
+            # demandeur. Le motif le dit, pour que le plan ne laisse croire
+            # que le demandeur execute lui-meme.
+            reasons.append(
+                f"{chosen.device} : reservation a publier par {chosen.lane} "
+                f"(sur {chosen.machine}), demandeur {job.actor}"
+            )
         # Les devices ecarte restent traces : un plan qui ne dit pas ce qu'il a
         # refuse laisse croire que le choix etait le seul possible.
         reasons.extend(f"ecarte : {refusal}" for refusal in refusals)
@@ -301,20 +310,43 @@ def reservation_command(device: DeviceState, job: Job) -> str:
 
     Elle passe par l'organe du registre : c'est lui qui calcule l'identifiant
     d'observation (un id ecrit a la main est rejete au fold).
+
+    **Qui publie la reservation.** Le registre est un etat **par machine** : la
+    reservation d'un device distant est publiee par la lane de la machine qui
+    porte ce device, pas par celle qui demande le job. Une reservation publiee
+    par une lane qui ne peut pas mesurer la carte attribue l'evidence a
+    quelqu'un qui ne l'a pas vue -- exactement l'angle mort que la porte de
+    fraicheur est lavee pour corriger. La commande nomme donc la lane
+    proprietaire du device (`--actor`, `holder`), et le **demandeur** dans le
+    `workload`.
+
+    **Quand le device est distant**, l'heure de depart est un gabarit et non
+    une valeur : la commande est produite sur la machine du demandeur et
+    executee plus tard, sur l'autre. Un `started_at` fige a l'heure du plan
+    ouvrirait la fenetre d'occupation avant le debut reel du job -- une
+    occupation comptee qui n'a pas eu lieu. Le gabarit est refuse par le
+    registre s'il n'est pas remplace (echec ferme).
     """
+    owner = device.lane or job.actor
+    remote = owner != job.actor
+    started_at = "<UTC_DEPART: heure de depart reelle du job>" if remote \
+        else iso(datetime.now(timezone.utc))
+    workload = job.job_id if not remote else f"{job.job_id} (demande {job.actor})"
     fields = {
         "state": "held",
-        "holder": job.actor,
-        "workload": job.job_id,
-        "started_at": iso(datetime.now(timezone.utc)),
+        "holder": owner,
+        "workload": workload,
+        "started_at": started_at,
     }
     if job.issue:
         fields["issue"] = job.issue
     payload = json.dumps(fields, ensure_ascii=False)
+    evidence = (f"<mesure d'admission sur {device.machine}>" if remote
+                else "<mesure d'admission>")
     return (
         "python scripts/coordination/ledger/debt_ledger.py append --ledger gpu-reservation "
         f"--entity {device.device} --fields-json '{payload}' "
-        f"--actor \"{job.actor}\" --confidence high --evidence \"<mesure d'admission>\" "
+        f"--actor \"{owner}\" --confidence high --evidence \"{evidence}\" "
         "--json"
     )
 

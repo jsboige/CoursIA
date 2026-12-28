@@ -1,13 +1,15 @@
 {
   "schema": "gpu-fleet-devices/v1",
-  "note": "Capacites et roles des devices GPU de la flotte. Chaque entree porte la LIGNE qui etablit sa capacite : une capacite sans source serait une invention. `vram_gib` est la capacite totale du device (la part libre est mesuree a l'admission, sur la machine locale). Un device absent de ce roster n'est jamais une cible de routage capacitaire : il peut l'etre pour un job sans besoin de VRAM declare.",
+  "note": "Capacites et roles des devices GPU de la flotte. Chaque entree porte la LIGNE qui etablit sa capacite : une capacite sans source serait une invention. `vram_gib` est la capacite totale du device (la part libre est mesuree a l'admission, sur la machine locale). `lane` est la lane qui PORTE la machine du device : c'est elle qui publie la reservation dans le registre (le registre est un etat par machine) et elle est lue dans les observations publiees par cette machine. Un device absent de ce roster n'est jamais une cible de routage capacitaire : il peut l'etre pour un job sans besoin de VRAM declare.",
   "devices": [
     {
       "machine": "myia-ai-01",
       "gpu": 2,
       "vram_gib": 24.0,
       "role": "gros jobs (24 Go) - seul lanceur sur cette machine",
+      "lane": "myia-ai-01:CoursIA-2",
       "source": "gpu_register.py 2026-12-28T18:23Z : gpu_total_mib 24564, gpu_used_mib 46, 0 processus",
+      "lane_source": "observation publiee myia-ai-01#gpu2 du 2026-12-28T18:24:21Z (actor et holder myia-ai-01:CoursIA-2)",
       "verified": "mesure"
     },
     {
@@ -15,7 +17,9 @@
       "gpu": 0,
       "vram_gib": 8.0,
       "role": "petits jobs (< 8 Go)",
-      "source": "observation publiee myia-po-2024#gpu0 du 2026-12-01T17:18:57Z : « RTX 3070 Laptop, 0 MiB / 8192 MiB »",
+      "lane": "myia-po-2024:CoursIA",
+      "source": "observation publiee myia-po-2024#gpu0 du 2026-12-28T19:37:14Z : « NVIDIA GeForce RTX 3070 Laptop GPU, 0 MiB / 8192 MiB, util 0 %, aucun processus de calcul »",
+      "lane_source": "observation publiee myia-po-2024#gpu0 du 2026-12-28T19:37:14Z (actor et holder myia-po-2024:CoursIA)",
       "verified": "rapporte"
     },
     {
@@ -23,7 +27,9 @@
       "gpu": 1,
       "vram_gib": 24.0,
       "role": "gros jobs (24 Go)",
+      "lane": "myia-po-2023:CoursIA",
       "source": "observation publiee myia-po-2023#gpu1 du 2026-10-21T16:29:30Z : « CUDA index 0 = RTX 3090 » (24 Go, capacite standard de la carte)",
+      "lane_source": "observation publiee myia-po-2023#gpu1 du 2026-10-21T16:29:30Z (actor et holder myia-po-2023:CoursIA)",
       "verified": "rapporte"
     }
   ]

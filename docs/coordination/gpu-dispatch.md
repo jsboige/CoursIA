@@ -4,7 +4,7 @@
 >
 > **Tenancier** : `myia-ai-01:CoursIA-2` (régie GPU de la flotte).
 > **Organe** : `scripts/coordination/gpu_dispatch.py` (stdlib seule, aucun GPU requis).
-> **Données** : `scripts/coordination/gpu_fleet.json` (capacités et rôles, chaque capacité portant sa source), `scripts/coordination/gpu_jobs.json` (la demande déclarée).
+> **Données** : `scripts/coordination/gpu_fleet.json` (capacités, rôles et **lane propriétaire**, chaque capacité et chaque lane portant sa source), `scripts/coordination/gpu_jobs.json` (la demande déclarée).
 > **Référence d'état** : le registre `gpu-reservation` du dépôt privé `jsboige/coursia-gpu-ledger`, branche `ops/gpu-ledger` — dont le protocole est dans [gpu-reservation.md](gpu-reservation.md).
 
 ## Ce que cet organe apporte, et ce qu'il ne fait pas
@@ -86,9 +86,46 @@ Le choix, quand plusieurs devices sont admissibles : la **préférence explicite
 |---|---:|---|---:|
 | `myia-ai-01#gpu2` | 320 | 0,1 h | **261,6 h — 18,9 %** |
 | `myia-po-2023#gpu1` | 2 | 614 h | non mesurable (aucune fenêtre dans la fenêtre) |
-| `myia-po-2024#gpu0` | 3 | 649 h | 0,1 h |
+| `myia-po-2024#gpu0` | 4 | 0,7 h | 0,1 h |
 
-Le plan de dispatch du 28/12 routes **les six jobs déclarés vers `myia-ai-01#gpu2`**, parce que les deux autres machines sont écartées par la porte de fraîcheur. C'est le blocage mesuré du routage inter-machines : **les GPU de la flotte existent, ils ne sont pas visibles**. Une observation publiée par machine et par jour les rendrait cibles.
+Le plan de dispatch du 28/12 route **les six jobs déclarés vers `myia-ai-01#gpu2`**, parce que les deux autres machines sont écartées par la porte de fraîcheur. C'est le blocage mesuré du routage inter-machines : **les GPU de la flotte existent, ils ne sont pas visibles**. Une observation publiée par machine et par jour les rendrait cibles.
+
+### Ce que le heartbeat de po-2024 change (28/12 19:37Z)
+
+`myia-po-2024` a publié une observation `released` sur `myia-po-2024#gpu0` à 19:37Z (« RTX 3070 Laptop, 0 MiB / 8192 MiB, util 0 %, aucun processus de calcul »). Sa preuve n'a plus 649 h : elle a **0,7 h**. Le plan change de forme — les deux jobs qui tiennent dans 8 Go **partent** vers la petite carte :
+
+| job | VRAM | device | verdict |
+|---|---:|---|---|
+| `sondes-m3-relecture` | 5 Go | `myia-po-2024#gpu0` | ASSIGNED — « reservation a publier par myia-po-2024:CoursIA » |
+| `sondes-m1-m2-fidelite` | 6 Go | `myia-po-2024#gpu0` | ASSIGNED — « reservation a publier par myia-po-2024:CoursIA » |
+| `grpo-qwen3-8b-seed-{0,1,7}` | 20 Go | `myia-ai-01#gpu2` | ASSIGNED — 8 Go < 20 Go demandés sur po-2024 |
+
+C'est la **visible dans la durée** que la mandature demande : une carte de 8 Go qui publie chaque jour devient une cible, et le plan y route le petit ; les 20 Go restent sur la grosse. Une observation par machine et par jour suffit à faire bouger le routage — mesuré, pas supposé.
+
+### L'occupation dans la durée, jour par jour
+
+Le registre ne dit pas *qui tient la carte maintenant* ; il dit *combien de temps elle a été tenue*. Sur les sept derniers jours (28/12 20:18Z, fenêtre `2026-12-22 → 2026-12-28T20:18Z`) :
+
+| device | occupation | fenêtres |
+|---|---:|---:|
+| `myia-ai-01#gpu2` | 8,66 h — **5,27 %** | 131 |
+| `myia-po-2024#gpu0` | 0,00 h — 0,00 % | 1 |
+| `myia-po-2023#gpu1` | 0,00 h — 0,00 % | 1 |
+
+Série journalière de `myia-ai-01#gpu2` : 22/12 **0,85 h** · 23/12 **0,19 h** · 24/12 **2,20 h** · 25/12 **4,77 h** · 28/12 **0,65 h**.
+
+C'est le chiffre qui dit ce qu'il reste à faire : la grosse carte est tenue **une heure par jour**, et les deux autres cartes **presque jamais**. Le facteur limitant n'est pas la capacité — c'est la **publication** (une observation par machine et par jour) et la **maintenance des jobs** (rien à lancer = rien à tenir).
+
+## Qui publie la réservation d'une carte distante
+
+Le registre est un état **par machine** : la réservation d'un device qui n'est pas le vôtre est publiée par la lane qui **porte** la machine. La commande produite par le plan porte donc :
+
+- `--actor` et `holder` = la lane propriétaire du device (`myia-po-2024:CoursIA` pour la carte de po-2024) ;
+- le **demandeur** dans le `workload` (`sondes-m3-relecture (demande myia-ai-01:CoursIA-2)`) — le demandeur ne disparaît pas de la trace ;
+- une `evidence` qui nomme la machine de la mesure (« mesure d'admission sur myia-po-2024 ») ;
+- un `started_at` **en gabarit** (`<UTC_DEPART: heure de depart reelle du job>`) quand le device est distant : la commande est produite sur la machine du demandeur et exécutée plus tard, sur l'autre. Un `started_at` figé à l'heure du plan ouvrirait la fenêtre d'occupation **avant** le début réel du job — une occupation comptée qui n'a pas eu lieu. Le gabarit est refusé par le registre s'il n'est pas remplacé : l'échec est fermé.
+
+La lane propriétaire est déclarée dans `scripts/coordination/gpu_fleet.json` (`lane`), avec la ligne qui l'établit (`lane_source`) : c'est l'**actor** des observations publiées par cette machine.
 
 Et il refuse, sur données réelles, le job ICT-25 du créneau du 29/12 :
 

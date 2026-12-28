@@ -57,6 +57,7 @@ def _apply_fleet(states: Sequence[DeviceState], roster: dict[str, dict[str, Any]
         state.vram_gib = float(entry.get("vram_gib") or 0.0) or None
         state.role = str(entry.get("role") or "")
         state.source = str(entry.get("source") or "")
+        state.lane = str(entry.get("lane") or "")
 
 
 def main(argv: list[str] | None = None) -> int:
