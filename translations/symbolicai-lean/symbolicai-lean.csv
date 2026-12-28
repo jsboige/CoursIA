@@ -32216,18 +32216,17 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-03-PFR-Lean.ipynb,cell-13,code
 #check @tau_strictly_decreases
 #check @entropic_PFR_conjecture
 #print axioms entropic_PFR_conjecture",,,,,,,,591f0d1152bc518f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-03-PFR-Lean.ipynb,cell-14,markdown,fr,0c4e3b33f476bdb9,"## 7. Pont vers la série ICT — l'entropie comme monnaie commune
+MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-03-PFR-Lean.ipynb,cell-14,markdown,fr,1a1a3863187c09cc,"## 7. Pont vers la série ICT — l'entropie comme monnaie commune
 
 La série [ICT](../../../IIT/ICT-Series/) (information et calcul) manipule l'entropie dans des contextes très différents de la combinatoire additive. PFR s'y rattache directement :
 
 | Notebook ICT | Rôle de l'entropie | Lien avec PFR |
 |---|---|---|
-| [ICT-16 — MDL](../../../IIT/ICT-Series/ICT-16-MDLTwoPartCode-Python.ipynb) | longueur de code minimale = entropie | `binEntropy` est la longueur du code optimal d'un bit biaisé (section 5) |
-| [ICT-13 — Epsilon-machine](../../../IIT/ICT-Series/ICT-13-EpsilonMachine-Python.ipynb) | entropie des états causaux, complexité statistique | « structure = compressibilité » : mesurer l'entropie pour révéler la machine cachée |
-| [ICT-14 — Free energy](../../../IIT/ICT-Series/ICT-14-FreeEnergySurprise-Python.ipynb) | surprise, bornes informationnelles | l'information comme borne sur le comportement d'un système |
-
+| [ICT-16 — MDL](../../../IIT/ICT-Series/ICT-12-MDLTwoPartCode-Python.ipynb) | longueur de code minimale = entropie | `binEntropy` est la longueur du code optimal d'un bit biaisé (section 5) |
+| [ICT-17 — Epsilon-machine](../../../IIT/ICT-Series/ICT-13-EpsilonMachine-Python.ipynb) | entropie des états causaux, complexité statistique | « structure = compressibilité » : mesurer l'entropie pour révéler la machine cachée |
+| [ICT-14 — Free energy](../../../IIT/ICT-Series/ICT-10-FreeEnergySurprise-Python.ipynb) | surprise, bornes informationnelles | l'information comme borne sur le comportement d'un système |
 Le slogan commun : **l'information mesure la structure**. En ICT, une faible complexité statistique révèle une machine à états petite ; en théorie additive, une **petite duplication** (peu d'entropie dans X + X′) force une **structure algébrique** — le sous-espace H de la conjecture de Marton. PFR est un théorème de « compression ⟹ structure », et il est prouvé par la théorie de l'information elle-même.
-",,,,,,,,0c4e3b33f476bdb9,,,,,,,,,,,,,,,
+",,,,,,,,1a1a3863187c09cc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-03-PFR-Lean.ipynb,cell-lean21-friction-8,markdown,fr,fce17823ae2106f7,"## 8. Friction et chemin de decouverte
 
 Cette section comble les **items 6 et 7** de la grille de digestion definie par l'EPIC #13106 (« Digestion et canonicalisation des mathematiques assistees par IA »). Elle n'aborde pas la preuve de PFR elle-meme - pour cela, les sections 3-6 et leurs `#check` Lean suffisent - mais le **metabolisme** qui rend la preuve difficile : ou ca coince, pourquoi l'heuristique naive echoue, et ce que chaque auteur connu a du abandonner en route. La distinction est centrale : un certificat `#check @PFR.Main` atteste la *validite formelle* du theoreme, pas sa *digestibilite* dans un corpus enseignable.
@@ -32308,7 +32307,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-03-PFR-Lean.ipynb,cell-19,code
 -- TODO etudiant
 
 #eval (sumset [1, 2, 4, 8, 16, 32]).length   -- amorce : |A+A| pour les 6 bases",,,,,,,,4309364bd0b0037a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-03-PFR-Lean.ipynb,cell-20,markdown,fr,34c907ef8222c806,"### Exercice 3 — Le maximum de l'entropie binaire
+MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-03-PFR-Lean.ipynb,cell-20,markdown,fr,1eb422e9aecbd7d1,"### Exercice 3 — Le maximum de l'entropie binaire
 
 En combinant `Real.binEntropy_le_log_two` et `Real.binEntropy_eq_log_two`, montrer que H₂ atteint son maximum sur [0, 1] **exactement** en p = 1/2, avec valeur log 2. Décrire ensuite les cas dégénérés avec `binEntropy_eq_zero`.
 
@@ -32317,7 +32316,7 @@ En combinant `Real.binEntropy_le_log_two` et `Real.binEntropy_eq_log_two`, montr
 2. Le cas d'égalité est caractérisé par `binEntropy_eq_log_two` : H₂(p) = log 2 ⟺ p = 1/2.
 3. Avec `binEntropy_eq_zero` : H₂(p) = 0 ⟺ p ∈ {0, 1} — une pièce parfaitement déterminée n'a aucune incertitude.
 
-**Conclusion attendue** : le bit le plus imprévisible possible est un bit **équilibré** — pont direct vers [ICT-16](../../../IIT/ICT-Series/ICT-16-MDLTwoPartCode-Python.ipynb) : le code le plus court pour un bit est celui d'une pièce honnête.",,,,,,,,34c907ef8222c806,,,,,,,,,,,,,,,
+**Conclusion attendue** : le bit le plus imprévisible possible est un bit **équilibré** — pont direct vers [ICT-16](../../../IIT/ICT-Series/ICT-12-MDLTwoPartCode-Python.ipynb) : le code le plus court pour un bit est celui d'une pièce honnête.",,,,,,,,1eb422e9aecbd7d1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-03-PFR-Lean.ipynb,cell-21,code,fr,6848243ea62d97b9,"-- Exercice 3 - Maximum de l'entropie binaire
 -- Étape 1 : binEntropy_le_log_two donne le plafond.
 -- Étape 2 : binEntropy_eq_log_two caracterise l'egalite (p = 1/2).
@@ -36165,7 +36164,7 @@ Sur $Q_2$, trouvez : (a) une fonction où $s(x) = bs(x)$ en **tout** point ; (b)
 ### Exercice 3 — Jusqu'où la séparation ? (sur papier)
 
 Généralisez `orOfAnds` : $F_k$ = le OU de $k$ blocs AND de $k$ bits chacun, en dimension $k^2$, pour $k \ge 2$. Montrez sur papier que $s(F_k, 0) = 0$ et $bs(F_k, 0) = k$ : la séparation **locale au sommet nul** grandit sans borne avec $k$. Poursuivez l'analyse : au sommet où exactement un bloc AND est saturé, montrez que $s = k$ (les $k$ singletons de ce bloc) et qu'une famille de blocs sensibles disjoints y compte au plus $k$ membres (indice, selon la valeur de $F$ : si $F(x) = 0$, un bloc sensible doit saturer un bloc AND entier — deux membres disjoints ne peuvent saturer le même ; si $F(x) = 1$, un bloc sensible doit rencontrer chaque bloc AND saturé, qui n'a que $k$ bits) ; au sommet nul, les $k$ blocs AND entiers réalisent $bs = k$. Conclusion : $s(F_k) = bs(F_k) = k$ — le rapport des maxima globaux vaut **1 pour toute la famille**. Cette construction sépare $s$ et $bs$ en un point, jamais globalement : la séparation est un phénomène **local**, et le rapport global des maxima reste 1. Sur papier toujours : pourquoi l'argument « singleton » ne donne-t-il que $s \le bs$ et jamais mieux ?",,,,,,,,d141537c7f1c5cd7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06b-Sensibilite-2026-Lean.ipynb,an06-24,markdown,fr,3f44f867e2bab705,"## Conclusion
+MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06b-Sensibilite-2026-Lean.ipynb,an06-24,markdown,fr,38f0766c1ede5214,"## Conclusion
 
 Ce carnet a tenu les trois registres de la digestion Origami :
 
@@ -36173,9 +36172,9 @@ Ce carnet a tenu les trois registres de la digestion Origami :
 2. **Les familles 2026 citées** — 127, 132, 186, 192 : énoncés repris fidèlement de leurs résumés, statut **formalisée** (par les auteurs), squelettes `lean/docs/NNN.md` du dépôt openai/math en référence — jamais exécutés ni re-prouvés ici.
 3. **Notre propre contribution** — le module `Sensitivity.Separations` : définitions $s$, $bs$, `flipBlock`, l'inégalité plancher $s \le bs$ et la séparation stricte explicite en dimension 4, prouvées **et** calculées (`#eval`) sur les définitions mêmes du lac.
 
-**Verdicts SOTA** (règle du dépôt) : **SOTA-OK** pour ce carnet — vrai Lean 4 + Mathlib, vrai lac compilé, vrai `#eval` natif, aucune substitution. **INTRINSIC** pour la re-preuve des familles 2026 : hors d'échelle de ce dépôt — l'existence des squelettes publiés est précisément ce qui rend la citation le geste honnête.
+**Ce que le carnet emploie** : vrai Lean 4 + Mathlib, vrai lac compilé, vrai `#eval` natif, aucune substitution. Pour la re-preuve des familles 2026, le carnet reste hors d'échelle : l'existence des squelettes publiés est précisément ce qui rend la citation le geste honnête.
 
-**Références** : lac [`sensitivity_lean`](../sensitivity_lean/) · issue #19898 (Epic Origami) et #19908 (Pli 2) · Huang, *Induced subgraphs of hypercubes and a proof of the sensitivity conjecture*, Annals of Mathematics 190 (2019) · Gotsman & Linial, *On the influence of variables on Boolean functions* (1991) · Friedgut & Kalai (1996) · manuscrits 127/132/186/192 du dépôt openai/math (2026) et leurs squelettes `lean/docs/NNN.md`.",,,,,,,,3f44f867e2bab705,,,,,,,,,,,,,,,
+**Références** : lac [`sensitivity_lean`](../sensitivity_lean/) · issue #19898 (Epic Origami) et #19908 (Pli 2) · Huang, *Induced subgraphs of hypercubes and a proof of the sensitivity conjecture*, Annals of Mathematics 190 (2019) · Gotsman & Linial, *On the influence of variables on Boolean functions* (1991) · Friedgut & Kalai (1996) · manuscrits 127/132/186/192 du dépôt openai/math (2026) et leurs squelettes `lean/docs/NNN.md`.",,,,,,,,38f0766c1ede5214,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-07-Percolation-Critique-Lean.ipynb,an07-00,markdown,fr,4b37836bdb8249ae,"# ANALYSE-07 — Percolation critique et Ising sur l'arbre (companion natif)
 
 Sous-série **ANALYSE** (gradation #17545) — Pli 3 de la digestion **Origami** (#19898) : deux résultats de 2026 lus depuis **notre** lac `percolation_lean` — le noyau Harris–Kleitman et l'événement de connexion.

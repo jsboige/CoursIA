@@ -1,0 +1,11 @@
+date: '2026-12-26'
+by: myia-po-2027:CoursIA-2
+python_sha: e8334fce15b466c3a075d7c490c7ae2492f8cf2f
+csharp_sha: 9938b11176b7992876d5de7f3b6f08e5d5a7436d
+content_python_sha: 3c9d62ee7358d262085a57af4354b15f2cec9a1af46c10006fe1445742a0877b
+content_csharp_sha: 327c773d050797ea2737b4348fcfffd1f06d857edd78c7d8817bacecd195ddd5
+rust_sha: fd6c75dd3e82500eddf7c620498948126b894369
+content_rust_sha: 53769021a599d94e1902adb70e087ff90d07ecf05014199d846c730cac815ea6
+reason: 'Re-attestation apres rebase #32401 sur main : IT-08 print ajoute \n (lien
+  colle), cote C# inchange ; cellule de code, aucune sortie touchee'
+audit_kind: manual

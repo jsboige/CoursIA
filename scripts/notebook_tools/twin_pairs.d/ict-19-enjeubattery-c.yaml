@@ -1,7 +1,8 @@
 - name: "ICT-19-EnjeuBattery C#"
   family: IIT/ICT-Series
-  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19-EnjeuBattery-Python.ipynb
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-EnjeuBattery-Python.ipynb
   csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19-EnjeuBattery-CSharp.ipynb
+  numbering_exception: "La source Python est renumérotée ICT-15 par la tranche G4 ; le jumeau C# garde son nom historique ICT-19 (signalé dans la navigation du carnet)."
   parity_level: native-both
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Le paquet `ict` est un module Python local du depot, sans equivalent .NET qualifie : la voie SOTA est le pont qualifie Python.NET (`pythonnet` 3.1.0 + `Config/PythonNetLoader.cs`), effectivement branche et execute sur le noyau `.net-csharp`. Le cote C# appelle donc les organes Python natifs plutot que de les reimplementer. L'accretion 'from scratch' (BCL .NET seule, ICT-19c) est livree a cote et n'est pas un jumeau."
