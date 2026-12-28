@@ -106,33 +106,33 @@ Stratégies de trading algorithmique avec QuantConnect, pipeline ML (Transformer
 | 63 | [2.9f - Théorie effective du grokking en Lean :…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09f-Grokking-Theorie-Effective-Lean.ipynb) | BETA | Oui |
 | 64 | [2.9g — La géométrie de la vérité : une direction dans…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb) | BETA | Non |
 | 65 | [2.9h — Le théorème de R02 à l'épreuve : checkpoints,…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09h-Grokking-Theoreme-Checkpoints-SAE-Python.ipynb) | BETA | Non |
-| 66 | [3.0b — Tenseurs : strides, vues et mémoire](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-00b-Tenseurs-Strides-Vues-CSharp.ipynb) | BETA | Oui |
-| 67 | [3.0b — Tenseurs : strides, vues et mémoire](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-00b-Tenseurs-Strides-Vues-Python.ipynb) | BETA | Oui |
-| 68 | [3.0c — Le neurone formel avant le MLP](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-00c-Le-Neurone-Formel-Python.ipynb) | BETA | Non |
-| 69 | [3.0c — Le neurone formel avant le MLP (version Rust)](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-00c-Le-Neurone-Formel-Rust.ipynb) | BETA | Non |
-| 70 | [3.10 — Le pendant SOTA : la bibliothèque diffusers…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-10-Modeles-Generatifs-Diffusion-SOTA-Python.ipynb) | BETA | Non |
-| 71 | [3.11 — Le budget mémoire d'un entraînement : quatre…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-11-Budget-Memoire-Entrainement-Python.ipynb) | BETA | Non |
-| 72 | [3.12 — Les collectives : l'anneau à la main contre…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-12-Les-Collectives-Python.ipynb) | BETA | Non |
-| 73 | [3.14 - Debogage d un entrainement qui tourne mais n…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-14-Debug-Entrainement-N-Apprend-Pas-Python.ipynb) | BETA | Oui |
-| 74 | [3.15 — Le réseau récurrent à la main : mémoire mesurée,…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-15-Reseau-Recurrent-a-la-Main-Python.ipynb) | BETA | Oui |
-| 75 | [3.4 — Attention et Transformer from scratch : jusqu'au…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-04-Attention-Transformer-From-Scratch-Python.ipynb) | BETA | Oui |
-| 76 | [3.4c — Mixture of Experts : router les jetons, croître…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-04c-MoE-from-scratch-Python.ipynb) | BETA | Non |
-| 77 | [3.4d — Fourier features et biais spectral : quand le…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-04d-Fourier-Features-Biais-Spectral-CSharp.ipynb) | ALPHA | Oui |
-| 78 | [3.4d — Fourier features et biais spectral : quand le…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-04d-Fourier-Features-Biais-Spectral-Python.ipynb) | ALPHA | Oui |
-| 79 | [3.4e — Initialisations apprises : partir d'un point qui…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-04e-Initialisations-Apprises-Python.ipynb) | ALPHA | Non |
-| 80 | [3.6 — Modèles génératifs : trois objectifs, trois…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-06-Modeles-Generatifs-Python.ipynb) | BETA | Oui |
-| 81 | [3.6b — Modèles génératifs en PyTorch : VAE, GAN et…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-06b-Modeles-Generatifs-PyTorch-Python.ipynb) | BETA | Oui |
-| 82 | [3.6c — Modèles génératifs par diffusion : DDPM *from…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-06c-Modeles-Generatifs-Diffusion-from-scratch-Python.ipynb) | BETA | Non |
-| 83 | [3.6d — Modèles génératifs : Score-SDE *from scratch*](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-06d-Modeles-Generatifs-Score-SDE-from-scratch-Python.ipynb) | BETA | Non |
-| 84 | [3.6e — Génération conditionnelle et *classifier-free…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-06e-Modeles-Generatifs-Conditionnels-from-scratch-Python.ipynb) | BETA | Non |
-| 85 | [3.6f — L'espace latent : ce que l'encodeur garde, ce…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-06f-Espace-Latent-Autoencodeur-Python.ipynb) | BETA | Non |
-| 86 | [3.7 — Distillation maître-élève : transférer le savoir,…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-07-Distillation-Maitre-Eleve-Python.ipynb) | BETA | Non |
-| 87 | [3.9 — Quantization from scratch : formats flottants](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-09-Compression-Quantization-FP-Python.ipynb) | BETA | Oui |
-| 88 | [3.9b — Compression par élagage : le réseau amputé qui…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-09b-Compression-Pruning-from-scratch-Python.ipynb) | BETA | Non |
-| 89 | [3.9c — Pruning from scratch sur CPU : le compagnon…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-09c-Pruning-From-Scratch-Python.ipynb) | BETA | Non |
-| 90 | [3.9d — Quantification INT8 : calibration et falaise…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-09d-Quantization-INT8-Calibration-Python.ipynb) | BETA | Non |
-| 91 | [3.9e — Compression SOTA : quantization et élagage par…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-09e-Compression-SOTA-Python.ipynb) | BETA | Non |
-| 92 | [3.9g — Comparatif compression : from scratch (Bloc A)…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-09g-Compression-Comparatif-A-vs-B-Python.ipynb) | BETA | Non |
+| 66 | [3.0b — Tenseurs : strides, vues et mémoire](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0b-Tenseurs-Strides-Vues-CSharp.ipynb) | BETA | Oui |
+| 67 | [3.0b — Tenseurs : strides, vues et mémoire](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0b-Tenseurs-Strides-Vues-Python.ipynb) | BETA | Oui |
+| 68 | [3.0c — Le neurone formel avant le MLP](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0c-Le-Neurone-Formel-Python.ipynb) | BETA | Non |
+| 69 | [3.0c — Le neurone formel avant le MLP (version Rust)](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0c-Le-Neurone-Formel-Rust.ipynb) | BETA | Non |
+| 70 | [3.10 — Le pendant SOTA : la bibliothèque diffusers…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.10-Modeles-Generatifs-Diffusion-SOTA.ipynb) | BETA | Non |
+| 71 | [3.11 — Le budget mémoire d'un entraînement : quatre…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.11-Budget-Memoire-Entrainement.ipynb) | BETA | Non |
+| 72 | [3.12 — Les collectives : l'anneau à la main contre…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.12-Les-Collectives.ipynb) | BETA | Non |
+| 73 | [3.14 - Debogage d un entrainement qui tourne mais n…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.14-Debug-Entrainement-N-Apprend-Pas-Python.ipynb) | BETA | Oui |
+| 74 | [3.15 — Le réseau récurrent à la main : mémoire mesurée,…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.15-Reseau-Recurrent-a-la-Main.ipynb) | BETA | Oui |
+| 75 | [3.4 — Attention et Transformer from scratch : jusqu'au…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4-Attention-Transformer-From-Scratch.ipynb) | BETA | Oui |
+| 76 | [3.4c — Mixture of Experts : router les jetons, croître…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4c-MoE-from-scratch.ipynb) | BETA | Non |
+| 77 | [3.4d — Fourier features et biais spectral : quand le…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-CSharp.ipynb) | ALPHA | Oui |
+| 78 | [3.4d — Fourier features et biais spectral : quand le…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb) | ALPHA | Oui |
+| 79 | [3.4e — Initialisations apprises : partir d'un point qui…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4e-Initialisations-Apprises-Python.ipynb) | ALPHA | Non |
+| 80 | [3.6 — Modèles génératifs : trois objectifs, trois…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb) | BETA | Oui |
+| 81 | [3.6b — Modèles génératifs en PyTorch : VAE, GAN et…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6b-Modeles-Generatifs-PyTorch.ipynb) | BETA | Oui |
+| 82 | [3.6c — Modèles génératifs par diffusion : DDPM *from…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6c-Modeles-Generatifs-Diffusion-from-scratch.ipynb) | BETA | Non |
+| 83 | [3.6d — Modèles génératifs : Score-SDE *from scratch*](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6d-Modeles-Generatifs-Score-SDE-from-scratch.ipynb) | BETA | Non |
+| 84 | [3.6e — Génération conditionnelle et *classifier-free…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6e-Modeles-Generatifs-Conditionnels-from-scratch.ipynb) | BETA | Non |
+| 85 | [3.6f — L'espace latent : ce que l'encodeur garde, ce…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6f-Espace-Latent-Autoencodeur-Python.ipynb) | BETA | Non |
+| 86 | [3.7 — Distillation maître-élève : transférer le savoir,…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.7-Distillation-Maitre-Eleve.ipynb) | BETA | Non |
+| 87 | [3.9 — Quantization from scratch : formats flottants](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9-Compression-Quantization-FP.ipynb) | BETA | Oui |
+| 88 | [3.9b — Compression par élagage : le réseau amputé qui…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9b-Compression-Pruning-from-scratch.ipynb) | BETA | Non |
+| 89 | [3.9c — Pruning from scratch sur CPU : le compagnon…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9c-Pruning-From-Scratch.ipynb) | BETA | Non |
+| 90 | [3.9d — Quantification INT8 : calibration et falaise…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb) | BETA | Non |
+| 91 | [3.9e — Compression SOTA : quantization et élagage par…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9e-Compression-SOTA.ipynb) | BETA | Non |
+| 92 | [3.9g — Comparatif compression : from scratch (Bloc A)…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9g-Compression-Comparatif-A-vs-B.ipynb) | BETA | Non |
 | 93 | [3.0 — Théorie de l'information : entropie, KL,…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-00-Theorie-Information-CSharp.ipynb) | BETA | Oui |
 | 94 | [3.0 — Théorie de l'information : entropie, KL,…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-00-Theorie-Information-Python.ipynb) | BETA | Oui |
 | 95 | [3.1 — La rétropropagation : la chaîne des gradients à…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-01-Retropropagation-CSharp.ipynb) | BETA | Oui |

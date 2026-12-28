@@ -10002,16 +10002,16 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
-          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-10-Modeles-Generatifs-Diffusion-SOTA-Python.ipynb",
-          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-11-Budget-Memoire-Entrainement-Python.ipynb",
-          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-12-Les-Collectives-Python.ipynb",
-          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-13b-Deux-Cartes-Reelles-DDP-FSDP-nccl-Python.ipynb",
-          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-04e-Initialisations-Apprises-Python.ipynb",
-          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-06c-Modeles-Generatifs-Diffusion-from-scratch-Python.ipynb",
-          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-06d-Modeles-Generatifs-Score-SDE-from-scratch-Python.ipynb",
-          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-06e-Modeles-Generatifs-Conditionnels-from-scratch-Python.ipynb",
-          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-06f-Espace-Latent-Autoencodeur-Python.ipynb",
-          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-07-Distillation-Maitre-Eleve-Python.ipynb"
+          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.10-Modeles-Generatifs-Diffusion-SOTA.ipynb",
+          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.11-Budget-Memoire-Entrainement.ipynb",
+          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.12-Les-Collectives.ipynb",
+          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.13b-Deux-Cartes-Reelles-DDP-FSDP-nccl.ipynb",
+          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4e-Initialisations-Apprises-Python.ipynb",
+          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6c-Modeles-Generatifs-Diffusion-from-scratch.ipynb",
+          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6d-Modeles-Generatifs-Score-SDE-from-scratch.ipynb",
+          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6e-Modeles-Generatifs-Conditionnels-from-scratch.ipynb",
+          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6f-Espace-Latent-Autoencodeur-Python.ipynb",
+          "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.7-Distillation-Maitre-Eleve.ipynb"
         ],
         "api_key_count": 0,
         "network_services": [],
