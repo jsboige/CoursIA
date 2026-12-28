@@ -30,7 +30,7 @@
 | 7 | 7_Code_Interpreter | 9 | 2 | 22% | ERREUR | Paramètre max_tokens non supporté |
 | 8 | 8_Reasoning_Models | 9 | 7 | 78% | OK | Fonctionnel |
 | 9 | 9_Production_Patterns | 10 | 2 | 20% | PARTIEL | Exécution partielle |
-| 10 | Texte-10-LocalLlama-Python | 16 | 15 | 94% | OK | Avertissement GPU (mineur) |
+| 10 | Texte-10-Inference-LLM-Locale-Python | 16 | 15 | 94% | OK | Avertissement GPU (mineur) |
 
 ---
 
@@ -64,7 +64,7 @@
 
 ### Avertissements GPU
 
-#### Texte-10-LocalLlama-Python.ipynb (Cellule 12)
+#### Texte-10-Inference-LLM-Locale-Python.ipynb (Cellule 12)
 - **Message**: `Failed to detach context`
 - **Impact**: Avertissement GPU mineur, pas d'impact sur les outputs
 - **Action**: Aucune correction requise
@@ -97,7 +97,7 @@
 
 ### Priorité BASSE (Optionnel)
 
-4. **Nettoyer Texte-10-LocalLlama-Python.ipynb**:
+4. **Nettoyer Texte-10-Inference-LLM-Locale-Python.ipynb**:
    - Supprimer les messages d'avertissement GPU dans les outputs
 
 ---

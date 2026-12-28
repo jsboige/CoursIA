@@ -17,7 +17,7 @@ Parse JSON des cellules de code, jamais un `grep` de chaîne : dans un `.ipynb`,
 | `GenAI/RAG-et-Memoire-Semantique/RAG-09-KernelMemory-Multimodal-Python.ipynb` | non | **oui** | `chat_template_kwargs` (relayé) | **migré** ([addendum 2026-11-30](#addendum-du-2026-11-30--le-carnet-09-migre-la-fournée-b-livrée)) |
 | `GenAI/Texte/Texte-10b-Inference_Mechanics-Python.ipynb` | oui | non | `chat_template_kwargs` | exception — paramètres |
 | `GenAI/Texte/Texte-10c-Long_Context_Strategies-Python.ipynb` | oui | non | `chat_template_kwargs` | exception — paramètres |
-| `GenAI/Texte/Texte-10-LocalLlama-Python.ipynb` | oui | non | — | exception — sujet serving |
+| `GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb` | oui | non | — | exception — sujet serving |
 | `GenAI/_research/Research-02-e2e-quant-validation-Python.ipynb` | oui | non | — | exception — sujet serving ([gate B](#le-gate-de-la-fournée-b-tranché-classe-image-mesure-du-2026-11-26)) |
 | `GenAI/Texte/Texte-22b-Profil_Cognitif_CHC-Python.ipynb` | oui (repli) | **oui** | `chat_template_kwargs` (relayé, mesuré 2026-11-21) | **migré** ([addendum 2026-11-21](#addendum-du-2026-11-21--22b-migre-et-une-mesure-du-gate-sinverse)) |
 

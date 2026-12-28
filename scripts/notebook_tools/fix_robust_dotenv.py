@@ -148,7 +148,7 @@ def main():
             'Texte/Texte-07-Code_Interpreter-Python.ipynb',
             'Texte/Texte-08-Reasoning_Models-Python.ipynb',
             'Texte/Texte-09-Production_Patterns-Python.ipynb',
-            'Texte/Texte-10-LocalLlama-Python.ipynb',
+            'Texte/Texte-10-Inference-LLM-Locale-Python.ipynb',
             'Texte/Texte-11-Quantization-Python.ipynb',
         ]
     }

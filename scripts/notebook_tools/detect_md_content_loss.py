@@ -807,7 +807,7 @@ def _compare_cells(base_md: list[tuple[int, str | None, str]],
     Ne descend au niveau cellule QUE quand le nombre de cellules markdown est
     inchange entre base et head ; sinon une fusion/scission decale les index et
     produirait des faux positifs position-par-position (26 FP observes sur
-    Texte-10-LocalLlama-Python.ipynb, cite dans l'issue). Retourne les cellules tronquees.
+    Texte-10-Inference-LLM-Locale-Python.ipynb, cite dans l'issue). Retourne les cellules tronquees.
 
     **c.8254 (reorder-safe matching)** : l'appariement par ``cell_id``
     (attribut nbformat 4.5+ ``id``) porte sur le **sous-ensemble id-e stable** :

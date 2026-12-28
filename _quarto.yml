@@ -1753,7 +1753,7 @@ project:
     - "MyIA.AI.Notebooks/GenAI/Texte/Texte-09d-Production_Caches-Python.ipynb"
     - "MyIA.AI.Notebooks/GenAI/Texte/Texte-09e-Production_Exploitation-Python.ipynb"
     - "MyIA.AI.Notebooks/GenAI/Texte/Texte-09f-Tatouage_Textes_Generes-Python.ipynb"
-    - "MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb"
+    - "MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb"
     - "MyIA.AI.Notebooks/GenAI/Texte/Texte-10b-Inference_Mechanics-Python.ipynb"
     - "MyIA.AI.Notebooks/GenAI/Texte/Texte-10c-Long_Context_Strategies-Python.ipynb"
     - "MyIA.AI.Notebooks/GenAI/Texte/Texte-10d-TensorSharp_DotNet_Inference-CSharp.ipynb"

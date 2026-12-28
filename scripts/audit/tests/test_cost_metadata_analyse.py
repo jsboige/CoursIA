@@ -486,20 +486,20 @@ def test_litmus4_alternative_interroge_les_deux_bases():
 
     cma.analyse_notebook(
         _carnet([_cellule_code("x = 1")],
-                {"free_alternative": "GenAI/Texte/Texte-10-LocalLlama-Python.ipynb"}),
+                {"free_alternative": "GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb"}),
         "nb.ipynb", existe)
     assert appels == [
-        ("GenAI/Texte/Texte-10-LocalLlama-Python.ipynb",),
-        ("MyIA.AI.Notebooks", "GenAI/Texte/Texte-10-LocalLlama-Python.ipynb"),
+        ("GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb",),
+        ("MyIA.AI.Notebooks", "GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb"),
     ]
 
 
 def test_litmus4_alternative_resolue_par_la_seconde_base():
     def existe(*parts):
-        return parts == ("MyIA.AI.Notebooks", "GenAI/Texte/Texte-10-LocalLlama-Python.ipynb")
+        return parts == ("MyIA.AI.Notebooks", "GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb")
 
     res = _analyse([_cellule_code("x = 1")],
-                   {"free_alternative": "GenAI/Texte/Texte-10-LocalLlama-Python.ipynb"},
+                   {"free_alternative": "GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb"},
                    existe=existe)
     assert "free_alternative_missing" not in _patterns(res)
 

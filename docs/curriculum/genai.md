@@ -392,7 +392,7 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 | 15 | [9c. Routage et Repli : choisir le bon modèle, au bon…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-09c-Production_Routage_Repli-Python.ipynb) | BETA | Non |
 | 16 | [9d. Production Caches : payer une fois, servir mille…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-09d-Production_Caches-Python.ipynb) | BETA | Non |
 | 17 | [9f — Tatouage des textes générés : prouver l'origine…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-09f-Tatouage_Textes_Generes-Python.ipynb) | BETA | Oui |
-| 18 | [10. Hébergement Local de Modèles Génératifs](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb) | BETA | Non |
+| 18 | [10. Hébergement Local de Modèles Génératifs](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb) | BETA | Non |
 | 19 | [10b. Mécanique d'inférence LLM : construire et mesurer…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-10b-Inference_Mechanics-Python.ipynb) | BETA | Non |
 | 20 | [10c. Stratégies pour contextes longs — budget de…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-10c-Long_Context_Strategies-Python.ipynb) | BETA | Non |
 | 21 | [10d. Bake-off bindings .NET : pilote TensorSharp et…](../../MyIA.AI.Notebooks/GenAI/Texte/Texte-10d-TensorSharp_DotNet_Inference-CSharp.ipynb) | BETA | Non |

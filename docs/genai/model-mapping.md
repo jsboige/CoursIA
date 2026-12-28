@@ -116,7 +116,7 @@ Liste à finaliser en tranche 2 par lecture cellule par cellule.
 - Découpage proposé : `GenAI/Texte + SemanticKernel` (tranche 2), `GenAI/Audio` (tranche 3), `ML + SymbolicAI` (tranche 4), `Config + scripts + QC` (tranche 5)
 - PRs connexes observées :
   - #14851 MERGED 2026-09-06 : `fix(genai,#14838): prepare_for_api garantit max_size_kb` — gel des substitutions de modèle tant que la table canonique n'est pas publiée.
-  - #15018 OPEN : `feature/14664-local-llama-coherence` — concerne `GenAI/Texte/Texte-10-LocalLlama-Python.ipynb`, hors `docs/genai/**`, ne bloque pas la tranche 1.
+  - #15018 OPEN : `feature/14664-local-llama-coherence` — concerne `GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb`, hors `docs/genai/**`, ne bloque pas la tranche 1.
 
 ## 8. Validation API — tranche 2, 2026-09-09 (gel levé)
 
@@ -165,7 +165,7 @@ Compte strict des identifiants OBS (hors conservations §4) par fichier, `origin
 | `Texte/Texte-22-Evaluating_Generated_Text-Python.ipynb` | 1 |
 | `Texte/1_OpenAI_Intro.ipynb` | 1 |
 
-Exclusions de périmètre : `SemanticKernel/semantic-fleet/**` (sous-module — commit dedans + bump pointeur, tranche dédiée), `Texte/Texte-10-LocalLlama-Python.ipynb` (PR #15018 ouverte), `*_output.ipynb` (artefacts d'exécution non trackés), placeholders `gpt-invalid-model` (fixtures). La lecture cellule par cellule (§4, conservations pédagogiques) reste due **avant chaque substitution** — les compteurs ci-dessus situent la charge, ils ne qualifient pas chaque occurrence.
+Exclusions de périmètre : `SemanticKernel/semantic-fleet/**` (sous-module — commit dedans + bump pointeur, tranche dédiée), `Texte/Texte-10-Inference-LLM-Locale-Python.ipynb` (PR #15018 ouverte), `*_output.ipynb` (artefacts d'exécution non trackés), placeholders `gpt-invalid-model` (fixtures). La lecture cellule par cellule (§4, conservations pédagogiques) reste due **avant chaque substitution** — les compteurs ci-dessus situent la charge, ils ne qualifient pas chaque occurrence.
 
 ### 8.6 Substitution d'endpoint exécutée — SK/04 §6 (issue #15431)
 

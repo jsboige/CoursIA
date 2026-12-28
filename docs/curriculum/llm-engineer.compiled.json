@@ -202,7 +202,7 @@
       ],
       "notebooks": [
         {
-          "path": "GenAI/Texte/Texte-10-LocalLlama-Python.ipynb",
+          "path": "GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb",
           "title": "10. Hébergement Local de Modèles Génératifs",
           "duration_minutes": 45,
           "kernel": "Python 3",
