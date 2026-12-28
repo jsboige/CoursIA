@@ -12,6 +12,13 @@
 # d'une PR suit les révisions du carnet).
 #
 # Empreinte des lignes de tolérance lues à la génération : 44136fa355b3678a
+#
+# Côté Rust (evcxr) : crates num-bigint 0.4, num-rational 0.4, num-traits 0.2.
+# Qualification : arithmétique rationnelle exacte en précision arbitraire, requise
+# pour reproduire le jumeau Python qui calcule en fractions.Fraction ; le domaine de
+# l'exercice 3 (tout 0 <= r <= r_7, par exemple r = 1/1_000_000) reste exact, ce que
+# i128 ne tenait pas. num-traits fournit Zero, Signed et ToPrimitive pour la
+# conversion arrondie vers f64 (comme float(Fraction) de Python).
 - name: "ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean"
   family: "SymbolicAI/Lean/Analyse"
   python: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Python.ipynb
