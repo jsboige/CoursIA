@@ -39,6 +39,10 @@ from extract_sae_traces import (  # noqa: E402
     find_decoder_layers,
     guard_single_gpu,
 )
+from dense_prompt_sets import (  # noqa: E402
+    decrire_source,
+    load_prompt_sets,
+)
 
 
 def parse_args() -> argparse.Namespace:
@@ -67,28 +71,17 @@ def parse_args() -> argparse.Namespace:
     return p.parse_args()
 
 
-def load_prompt_sets(path: Path) -> dict[str, list[str]]:
-    """Charge un jeu de prompts externe.
+def charger_jeux(path: Path) -> dict[str, list[str]]:
+    """Charge un jeu de prompts externe et **refuse** toute forme invalide.
 
-    Contrat : JSON objet non vide, chaque valeur est une liste non vide de
-    chaines non vides ; le nom du set devient le préfixe des clés de trace
-    (``<set>__<i>__tokens`` / ``__resid``).
+    Le contrat (forme, messages, refus) est dans `dense_prompt_sets` (module
+    sans torch, teste sur CPU) ; ici on ne fait que traduire le refus en
+    sortie de programme, comme le reste du script.
     """
     try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        sys.exit(f"ERREUR: jeu de prompts illisible ({path}) : {exc}")
-    if not isinstance(payload, dict) or not payload:
-        sys.exit(f"ERREUR: {path} doit contenir un objet JSON non vide "
-                 "de la forme {nom_de_set: [prompt, ...]}.")
-    sets: dict[str, list[str]] = {}
-    for name, prompts in payload.items():
-        if (not isinstance(prompts, list) or not prompts
-                or not all(isinstance(p, str) and p.strip() for p in prompts)):
-            sys.exit(f"ERREUR: set '{name}' de {path} : liste non vide de "
-                     "chaînes non vides attendue.")
-        sets[str(name)] = list(prompts)
-    return sets
+        return load_prompt_sets(path)
+    except ValueError as exc:
+        sys.exit(f"ERREUR: {exc}")
 
 
 def make_control_permutation(embedding: torch.Tensor,
@@ -141,7 +134,7 @@ def main() -> None:
 
     sets: dict[str, list[str]] = dict(PROMPT_SETS)
     if args.prompts_file is not None:
-        sets = load_prompt_sets(args.prompts_file)
+        sets = charger_jeux(args.prompts_file)
         if args.stage == "smoke":
             sets = {name: prompts[:1] for name, prompts in sets.items()}
     elif args.stage == "smoke":
@@ -215,11 +208,24 @@ def main() -> None:
         "control_convention": ("permutation seedée des lignes d'input "
                                "embeddings (variant control)"),
         "prompt_sets": {k: len(v) for k, v in sets.items()},
-        "prompt_source": (str(args.prompts_file) if args.prompts_file is not None
+        # La provenance se lit dans la trace : chemin RELATIF au depot quand
+        # le fichier y est (jamais un chemin de poste), plus l'empreinte du
+        # fichier -- deux jeux de prompts differents ne se confondent pas.
+        "prompt_source": (decrire_source(args.prompts_file)
+                          if args.prompts_file is not None
                           else "extract_sae_traces.PROMPT_SETS"),
         "n_tokens_total": tok_total,
-        "aligns_with": ["ict21_sae_layer16_trained.npz",
-                        "ict24_jlens_layer16_trained.npz"],
+        # `aligns_with` ne vaut que si les prompts sont ceux du banc de
+        # reference : avec un jeu de prompts externe, l'alignement des
+        # tokens avec ICT-21/ICT-24 n'est PAS etabli, donc on ne l'annonce
+        # pas (une trace qui s'aligne sans le dire est une trace qui ment).
+        "aligns_with": ([] if args.prompts_file is not None
+                        else ["ict21_sae_layer16_trained.npz",
+                              "ict24_jlens_layer16_trained.npz"]),
+        "aligns_with_note": ("jeu de prompts externe : alignement des tokens "
+                             "avec les traces de reference non etabli"
+                             if args.prompts_file is not None
+                             else "meme jeu de prompts que le banc de reference"),
         "date": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
     }
     arrays["__meta__"] = np.array(json.dumps(meta, ensure_ascii=False))
