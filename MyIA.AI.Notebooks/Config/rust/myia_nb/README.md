@@ -1,6 +1,6 @@
 # `myia_nb` — l'aide partagée des carnets Rust
 
-Crate locale, sans dépendance, qui porte ce que chaque carnet Rust du dépôt recopiait : l'affichage « à la Python » des valeurs et la mesure d'un temps d'exécution.
+Crate locale, sans dépendance, qui porte ce que chaque carnet Rust du dépôt recopiait : l'affichage « à la Python » des valeurs, la mesure d'un temps d'exécution, et le moteur MCTS (module `mcts`) que les carnets Rust de la série Search réécrivaient chacun de leur côté.
 
 ## Pourquoi une crate
 
@@ -50,6 +50,7 @@ Plusieurs carnets de la série ML-Cours tirent de cette crate leurs moteurs, por
 | `sha256` | `sha256_hex`, SHA-256 en Rust standard pour les empreintes d'exercice |
 | `skdata` | `breast_cancer_05b`, jeu `data/breast_cancer_05b.csv` embarqué à la compilation ; `make_regression(n_samples, n_features, noise, bias, seed)`, qui régénère le jeu de `sklearn.datasets.make_regression` à une cible : caractéristiques identiques au bit, cibles identiques au bit à une variable et à `3e-14` près sur le jeu à deux variables du carnet 2.2 |
 | `pyrandom` | le module `random` de CPython (MT19937 amorcé par `init_by_array`), pour rejouer les tirages seedés des carnets Python : `PyRandom` (`new`, `seed`, `random`, `uniform`, `getrandbits`, `randbelow`, `randint`, `shuffle`, `gauss`) ; pour la lignée NumPy (`np.random`), utiliser `skforest::Mt19937` : la même graine ne donne pas la même suite |
+| `mcts` | Monte Carlo Tree Search partagé : trait de jeu à somme nulle (`JeuSommeNulle`, les six méthodes du jumeau Python), camp (`Joueur`), nœud UCB1 (`NoeudMcts`), moteur à quatre phases (`Mcts::nouveau`, `recherche`, `recherche_avec_visites`, `Stats`) et politique de rollout (`PolitiqueRollout`, `RolloutUniforme`) ; le module reste générique — aucun jeu de cours n'y est écrit en dur |
 
 **Origine tierce.** `sklogit` porte la recherche linéaire L-BFGS-B de Zhu, Byrd, Nocedal et Morales (licence BSD ; dcsrch/dcstep de MINPACK-2, More et Thuente, Argonne National Laboratory) ; `skforest` et `sklogit` reproduisent les chemins numériques de scikit-learn 1.8.0 (licence BSD-3-Clause). `make_regression` reproduit la fonction du même nom de scikit-learn 1.8.0 et les tirages de la lignée `RandomState` de NumPy (tous deux sous licence BSD-3-Clause), pour que le jumeau Rust travaille le jeu que le carnet Python tire. Les en-têtes de fichier portent l'attribution complète.
 

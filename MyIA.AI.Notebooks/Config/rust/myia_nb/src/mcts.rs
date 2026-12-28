@@ -1,0 +1,654 @@
+//! Monte Carlo Tree Search partage : trait de jeu a somme nulle, noeud UCB1,
+//! boucle a quatre phases (selection, expansion, simulation, retropropagation)
+//! et politique de rollout.
+//!
+//! Sous evcxr, la seule unite de code partageable entre carnets est une crate :
+//! chaque cellule compile seule, un carnet n'est pas un module importable. Ce
+//! module porte donc l'algorithme une seule fois, pour que les carnets Rust qui
+//! l'utilisent ne recopient pas la meme boucle.
+//!
+//! Le module reste generique : aucun jeu de cours n'y est ecrit en dur. Chaque
+//! carnet fournit son jeu (Tic-Tac-Toe, Nim, Connect Four...) en implementant
+//! [`JeuSommeNulle`], et le carnet qui expose la lecture du resultat le fait dans
+//! ses propres cellules.
+//!
+//! # Vocabulaire
+//!
+//! Les noms de l'API sont ceux du jumeau Python du carnet Search-07 (la classe
+//! `JeuSommeNulle`, le noeud `MctsNode`, la classe `MCTS`) : la crate fait ainsi
+//! miroir de l'implementation de reference, comme `skforest` fait miroir de
+//! scikit-learn et `pyrandom` du module `random` de CPython. Les carnets Rust
+//! qui consomment la crate n'ont donc rien a renommer.
+//!
+//! # Exemple
+//!
+//! ```ignore
+//! use myia_nb::mcts::{JeuSommeNulle, Mcts};
+//!
+//! let mut mcts = Mcts::nouveau(&jeu, 1.41);
+//! let (action, valeur) = mcts.recherche(&mut alea, &jeu.etat_initial(), 1000);
+//! ```
+//!
+//! # Convention de signe : negamax a reference fixe
+//!
+//! Le gain de chaque simulation est rapporte au joueur de la RACINE de la
+//! recherche, quel qu'il soit (MAX ou MIN). Chaque noeud stocke la valeur du
+//! point de vue du joueur qui joue A CE NOEUD : meme signe si ce joueur est
+//! celui de la racine, signe oppose sinon. Les compteurs sont donc toujours
+//! lisibles depuis la racine, et la valeur rendue par [`Mcts::recherche`] se lit
+//! du meme point de vue que celle du jumeau Python du carnet.
+//!
+//! La selection UCB1 est, elle, un negamax : le parent (l'adversaire du joueur
+//! qui joue a ce noeud) maximise l'oppose de l'exploitation. Oublier ce signe
+//! ferait que MAX selectionne les coups les meilleurs pour MIN.
+
+use crate::pyrandom::PyRandom;
+
+/// Les deux camps d'un jeu a somme nulle : MAX maximise l'utilite, MIN la minimise.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Joueur {
+    /// Le camp qui maximise l'utilite.
+    Max,
+    /// Le camp qui minimise l'utilite.
+    Min,
+}
+
+/// Interface d'un jeu a somme nulle a information parfaite.
+///
+/// `Etat` et `Action` sont des types associes : chaque jeu choisit les siens,
+/// et l'algorithme est ecrit une seule fois pour tous.
+pub trait JeuSommeNulle {
+    /// Type de l'etat d'une position.
+    type Etat: Clone + Eq + std::hash::Hash + std::fmt::Debug;
+    /// Type d'un coup legal.
+    type Action: Copy + PartialEq + std::fmt::Debug;
+
+    /// L'etat de depart de la partie.
+    fn etat_initial(&self) -> Self::Etat;
+
+    /// Le camp qui joue a cette position.
+    fn joueur(&self, etat: &Self::Etat) -> Joueur;
+
+    /// Les coups legaux a cette position.
+    fn actions(&self, etat: &Self::Etat) -> Vec<Self::Action>;
+
+    /// L'etat obtenu en jouant un coup.
+    fn resultat(&self, etat: &Self::Etat, action: Self::Action) -> Self::Etat;
+
+    /// La partie est-elle finie (victoire, defaite ou grille pleine) ?
+    fn est_terminal(&self, etat: &Self::Etat) -> bool;
+
+    /// L'utilite de la position pour un camp : `1.0` s'il gagne, `-1.0` s'il
+    /// perd, `0.0` sur une nulle.
+    fn utilite(&self, etat: &Self::Etat, joueur: Joueur) -> f64;
+}
+
+/// Noeud de l'arbre MCTS.
+///
+/// L'arbre entier vit dans un `Vec` (une arene) : un parent est un indice, un
+/// enfant aussi. Un enfant qui possederait son parent et un parent qui
+/// possederait ses enfants feraient deux proprietaires pour une meme valeur ;
+/// l'indice regle la question sans copie ni comptage. Les methodes du noeud
+/// recoivent l'arene en parametre pour lire leur parent et leurs enfants.
+///
+/// `E` est le type d'un etat du jeu, `A` celui d'une action.
+#[derive(Clone, Debug)]
+pub struct NoeudMcts<E, A> {
+    /// L'etat du jeu a ce noeud.
+    pub etat: E,
+    /// L'indice du parent dans l'arene (`None` a la racine).
+    pub parent: Option<usize>,
+    /// L'action qui a mene a cet etat (`None` a la racine).
+    pub action: Option<A>,
+    /// Les enfants, dans l'ordre d'expansion : (action, indice du noeud).
+    pub enfants: Vec<(A, usize)>,
+    /// Le nombre de visites de ce noeud.
+    pub visites: u32,
+    /// La valeur cumulee, du point de vue du joueur qui joue A CE NOEUD.
+    pub victoires: f64,
+    /// Les actions pas encore expanduees, etablies a la premiere expansion.
+    actions_non_explorees: Option<Vec<A>>,
+}
+
+impl<E, A> NoeudMcts<E, A> {
+    /// Un noeud racine (`parent` et `action` a `None`) ou un noeud d'enfant.
+    pub fn nouveau(etat: E, parent: Option<usize>, action: Option<A>) -> Self {
+        NoeudMcts {
+            etat,
+            parent,
+            action,
+            enfants: Vec::new(),
+            visites: 0,
+            victoires: 0.0,
+            actions_non_explorees: None,
+        }
+    }
+
+    /// Le score UCB1 en negamax.
+    ///
+    /// `victoires` est stockee du point de vue du joueur QUI JOUE A CE NOEUD. Le
+    /// parent, qui choisit parmi ses enfants, est l'ADVERSAIRE de ce joueur :
+    /// il maximise donc l'oppose de l'exploitation. Un noeud jamais visite vaut
+    /// `INFINITY` : il est choisi en premier, une fois.
+    pub fn ucb1(&self, arene: &[Self], c: f64) -> f64 {
+        if self.visites == 0 {
+            return f64::INFINITY;
+        }
+        let visites_parent = self.parent.map_or(self.visites, |p| arene[p].visites);
+        let exploitation = self.victoires / self.visites as f64;
+        let exploration = c * ((visites_parent as f64).ln() / self.visites as f64).sqrt();
+        -exploitation + exploration // negamax : le parent (adversaire) veut minimiser notre gain
+    }
+
+    /// L'enfant de meilleur score UCB1.
+    ///
+    /// A score egal, le premier venu dans l'ordre d'insertion est retenu, comme
+    /// le `max` d'une liste Python.
+    pub fn meilleur_enfant_ucb1(&self, arene: &[Self], c: f64) -> usize {
+        let mut meilleur = self.enfants[0].1;
+        for &(_, enfant) in &self.enfants[1..] {
+            if arene[enfant].ucb1(arene, c) > arene[meilleur].ucb1(arene, c) {
+                meilleur = enfant;
+            }
+        }
+        meilleur
+    }
+
+    /// L'enfant le plus visite (le coup final).
+    pub fn meilleur_enfant_visites(&self, arene: &[Self]) -> usize {
+        let mut meilleur = self.enfants[0].1;
+        for &(_, enfant) in &self.enfants[1..] {
+            if arene[enfant].visites > arene[meilleur].visites {
+                meilleur = enfant;
+            }
+        }
+        meilleur
+    }
+
+    /// Etablit la liste des actions a expanduer si elle ne l'est pas encore.
+    pub fn init_actions_non_explorees<J>(&mut self, jeu: &J)
+    where
+        J: JeuSommeNulle<Etat = E, Action = A> + ?Sized,
+    {
+        if self.actions_non_explorees.is_none() {
+            self.actions_non_explorees = Some(jeu.actions(&self.etat));
+        }
+    }
+
+    /// Retire et rend la prochaine action a expanduer (`None` s'il n'en reste).
+    pub fn prochaine_action(&mut self) -> Option<A> {
+        self.actions_non_explorees
+            .as_mut()
+            .and_then(|actions| actions.pop())
+    }
+
+    /// Toutes les actions ont-elles ete expanduees ?
+    ///
+    /// La liste des actions est etablie au premier appel ; elle est ensuite
+    /// consommee par l'expansion, qui en retire un coup a la fois.
+    pub fn est_fully_expanded<J>(&mut self, jeu: &J) -> bool
+    where
+        J: JeuSommeNulle<Etat = E, Action = A> + ?Sized,
+    {
+        self.init_actions_non_explorees(jeu);
+        self.actions_non_explorees
+            .as_ref()
+            .map_or(true, |actions| actions.is_empty())
+    }
+}
+
+/// La politique de rollout : le coup joue pendant la simulation.
+///
+/// La politique recoit les coups legaux de la position et le generateur ; elle
+/// rend le coup a jouer. Le generateur est passe explicitement (le carnet
+/// decide de la graine et du flux), comme le jeu lui-meme.
+pub trait PolitiqueRollout<A> {
+    /// Le coup a jouer parmi les coups legaux.
+    fn choisir(&self, coups: &[A], alea: &mut PyRandom) -> A;
+}
+
+/// La politique uniforme : un coup legal tire au hasard.
+///
+/// Elle consomme exactement un tirage du generateur par pas de simulation, ce
+/// qui permet de rejouer la meme suite de tirages qu'un `random.choice` de
+/// CPython.
+pub struct RolloutUniforme;
+
+impl<A: Copy> PolitiqueRollout<A> for RolloutUniforme {
+    fn choisir(&self, coups: &[A], alea: &mut PyRandom) -> A {
+        coups[alea.randbelow(coups.len() as u64) as usize]
+    }
+}
+
+/// Les compteurs d'une recherche.
+///
+/// L'affichage reprend la forme du dictionnaire du jumeau Python, pour que les
+/// deux cotes se comparent ligne a ligne :
+/// `{'selections': 1000, 'expansions': 1000, 'simulations': 1000, 'backprops': 1000}`.
+#[derive(Clone, Copy, Debug)]
+pub struct Stats {
+    /// Le nombre de descentes dans l'arbre (selection).
+    pub selections: u32,
+    /// Le nombre de noeuds ajoutes (expansion).
+    pub expansions: u32,
+    /// Le nombre de parties simulees (simulation).
+    pub simulations: u32,
+    /// Le nombre de remontees de resultat (retropropagation).
+    pub backprops: u32,
+}
+
+impl std::fmt::Display for Stats {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        write!(
+            f,
+            "{{'selections': {}, 'expansions': {}, 'simulations': {}, 'backprops': {}}}",
+            self.selections, self.expansions, self.simulations, self.backprops
+        )
+    }
+}
+
+/// Le moteur MCTS, ecrit une seule fois pour tout jeu qui implemente
+/// [`JeuSommeNulle`].
+///
+/// La recherche EMPRUNTE le jeu (`&J`) et le generateur (`&mut PyRandom`), que
+/// les cellules se passent explicitement. A chaque recherche correspond un
+/// nouvel arbre (`arene`).
+pub struct Mcts<'a, J: JeuSommeNulle + ?Sized, P: PolitiqueRollout<J::Action> = RolloutUniforme> {
+    jeu: &'a J,
+    c: f64,
+    politique: P,
+    /// L'arbre de la recherche courante.
+    pub arene: Vec<NoeudMcts<J::Etat, J::Action>>,
+    /// Les compteurs de la recherche courante.
+    pub stats: Stats,
+}
+
+impl<'a, J: JeuSommeNulle + ?Sized> Mcts<'a, J, RolloutUniforme> {
+    /// Une recherche dont le rollout est uniforme.
+    ///
+    /// `c` est le parametre d'exploration (l'optimum theorique vaut `sqrt(2)`).
+    pub fn nouveau(jeu: &'a J, c: f64) -> Self {
+        Mcts::avec_politique(jeu, c, RolloutUniforme)
+    }
+}
+
+impl<'a, J: JeuSommeNulle + ?Sized, P: PolitiqueRollout<J::Action>> Mcts<'a, J, P> {
+    /// Une recherche dont la politique de rollout est choisie par l'appelant.
+    pub fn avec_politique(jeu: &'a J, c: f64, politique: P) -> Self {
+        Mcts {
+            jeu,
+            c,
+            politique,
+            arene: Vec::new(),
+            stats: Stats {
+                selections: 0,
+                expansions: 0,
+                simulations: 0,
+                backprops: 0,
+            },
+        }
+    }
+
+    /// La politique de rollout en usage.
+    pub fn politique(&self) -> &P {
+        &self.politique
+    }
+
+    /// Execute MCTS depuis l'etat donne.
+    ///
+    /// Rend (meilleure_action, valeur estimee) ; la valeur est lue du point de
+    /// vue du joueur a la RACINE de la recherche. Une recherche sans enfant
+    /// (budget nul, ou position terminale) rend `(None, 0.0)`.
+    pub fn recherche(
+        &mut self,
+        alea: &mut PyRandom,
+        etat: &J::Etat,
+        iterations: u32,
+    ) -> (Option<J::Action>, f64) {
+        let (action, valeur, _) = self.recherche_avec_visites(alea, etat, iterations);
+        (action, valeur)
+    }
+
+    /// La meme recherche, qui rend aussi le nombre de visites du coup retenu.
+    pub fn recherche_avec_visites(
+        &mut self,
+        alea: &mut PyRandom,
+        etat: &J::Etat,
+        iterations: u32,
+    ) -> (Option<J::Action>, f64, u32) {
+        self.arene = vec![NoeudMcts::nouveau(etat.clone(), None, None)];
+        // Convention negamax a reference fixe : le gain de chaque rollout est
+        // rapporte au joueur de la RACINE, quel qu'il soit (MAX ou MIN).
+        let joueur_racine = self.jeu.joueur(etat);
+
+        for _ in 0..iterations {
+            let noeud = self.selection(0);
+            let resultat = self.simulation(alea, noeud);
+            self.backpropagation(noeud, resultat, joueur_racine);
+        }
+
+        if self.arene[0].enfants.is_empty() {
+            return (None, 0.0, 0);
+        }
+        // L'enfant retenu est un noeud de l'adversaire de la racine : ses
+        // victoires sont stockees du point de vue de SON joueur. On rend
+        // l'oppose pour lire la valeur du point de vue de la racine.
+        let meilleur = self.arene[0].meilleur_enfant_visites(&self.arene);
+        let n = &self.arene[meilleur];
+        let valeur = if n.visites > 0 {
+            -n.victoires / n.visites as f64
+        } else {
+            0.0
+        };
+        (n.action, valeur, n.visites)
+    }
+
+    /// Descend dans l'arbre jusqu'a trouver un noeud a explorer.
+    fn selection(&mut self, mut noeud: usize) -> usize {
+        self.stats.selections += 1;
+
+        while !self.jeu.est_terminal(&self.arene[noeud].etat) {
+            if !self.arene[noeud].est_fully_expanded(self.jeu) {
+                return self.expansion(noeud);
+            }
+            noeud = self.arene[noeud].meilleur_enfant_ucb1(&self.arene, self.c);
+        }
+        noeud
+    }
+
+    /// Ajoute un nouvel enfant a l'arbre.
+    fn expansion(&mut self, noeud: usize) -> usize {
+        self.stats.expansions += 1;
+
+        self.arene[noeud].init_actions_non_explorees(self.jeu);
+        // `pop` retire le DERNIER coup legal de la liste : l'ordre d'expansion
+        // est l'ordre inverse de `jeu.actions` (au Morpion, la case 8 est
+        // expandue avant la case 0).
+        let Some(action) = self.arene[noeud].prochaine_action() else {
+            return noeud; // liste vide : plus rien a expandre
+        };
+        let nouvel_etat = self.jeu.resultat(&self.arene[noeud].etat, action);
+        let enfant = self.arene.len();
+        self.arene
+            .push(NoeudMcts::nouveau(nouvel_etat, Some(noeud), Some(action)));
+        self.arene[noeud].enfants.push((action, enfant));
+        enfant
+    }
+
+    /// Simule une partie aleatoire depuis le noeud.
+    ///
+    /// Rend le resultat du point de vue du joueur a la RACINE de la recherche
+    /// courante : on remonte jusqu'au noeud sans parent.
+    fn simulation(&mut self, alea: &mut PyRandom, noeud: usize) -> f64 {
+        self.stats.simulations += 1;
+
+        let mut racine_courante = noeud;
+        while let Some(parent) = self.arene[racine_courante].parent {
+            racine_courante = parent;
+        }
+        let joueur_racine = self.jeu.joueur(&self.arene[racine_courante].etat);
+
+        let mut etat = self.arene[noeud].etat.clone();
+        while !self.jeu.est_terminal(&etat) {
+            let actions = self.jeu.actions(&etat);
+            let action = self.politique.choisir(&actions, alea);
+            etat = self.jeu.resultat(&etat, action);
+        }
+
+        self.jeu.utilite(&etat, joueur_racine)
+    }
+
+    /// Remonte le resultat dans l'arbre.
+    ///
+    /// `resultat` est vu du point de vue du joueur de la racine. A chaque
+    /// noeud on stocke la valeur du point de vue du joueur qui joue A CE NOEUD :
+    /// meme signe si ce joueur est celui de la racine, oppose sinon.
+    fn backpropagation(&mut self, mut noeud: usize, resultat: f64, joueur_racine: Joueur) {
+        self.stats.backprops += 1;
+
+        loop {
+            let n = &mut self.arene[noeud];
+            n.visites += 1;
+            if self.jeu.joueur(&n.etat) == joueur_racine {
+                n.victoires += resultat;
+            } else {
+                n.victoires += -resultat;
+            }
+            match n.parent {
+                Some(parent) => noeud = parent,
+                None => break,
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Un Tic-Tac-Toe minimal, pour les tests de la crate.
+    ///
+    /// L'etat est la grille aplat (9 cases) et le symbole au trait ; l'action
+    /// est l'indice de la case jouee.
+    type Grille = ([u8; 9], u8);
+
+    const LIGNES: [[usize; 3]; 8] = [
+        [0, 1, 2],
+        [3, 4, 5],
+        [6, 7, 8],
+        [0, 3, 6],
+        [1, 4, 7],
+        [2, 5, 8],
+        [0, 4, 8],
+        [2, 4, 6],
+    ];
+
+    struct TicTacToe;
+
+    impl TicTacToe {
+        fn vainqueur(&self, grille: &[u8; 9]) -> Option<u8> {
+            for ligne in LIGNES {
+                if grille[ligne[0]] != b' '
+                    && grille[ligne[0]] == grille[ligne[1]]
+                    && grille[ligne[1]] == grille[ligne[2]]
+                {
+                    return Some(grille[ligne[0]]);
+                }
+            }
+            None
+        }
+    }
+
+    impl JeuSommeNulle for TicTacToe {
+        type Etat = Grille;
+        type Action = usize;
+
+        fn etat_initial(&self) -> Grille {
+            ([b' '; 9], b'X')
+        }
+
+        fn joueur(&self, etat: &Grille) -> Joueur {
+            if etat.1 == b'X' {
+                Joueur::Max
+            } else {
+                Joueur::Min
+            }
+        }
+
+        fn actions(&self, etat: &Grille) -> Vec<usize> {
+            (0..9).filter(|&i| etat.0[i] == b' ').collect()
+        }
+
+        fn resultat(&self, etat: &Grille, action: usize) -> Grille {
+            let (mut grille, joueur) = (etat.0, etat.1);
+            grille[action] = joueur;
+            (grille, if joueur == b'X' { b'O' } else { b'X' })
+        }
+
+        fn est_terminal(&self, etat: &Grille) -> bool {
+            self.vainqueur(&etat.0).is_some() || !etat.0.contains(&b' ')
+        }
+
+        fn utilite(&self, etat: &Grille, joueur: Joueur) -> f64 {
+            match self.vainqueur(&etat.0) {
+                Some(symbole) => {
+                    let gagnant = if symbole == b'X' { Joueur::Max } else { Joueur::Min };
+                    if gagnant == joueur {
+                        1.0
+                    } else {
+                        -1.0
+                    }
+                }
+                None => 0.0,
+            }
+        }
+    }
+
+    /// Un etat ou X menace de gagner en jouant la case 8 (diagonale 0-4-8).
+    fn etat_max_menace() -> Grille {
+        ([b'X', b'O', b' ', b' ', b'X', b'O', b' ', b' ', b' '], b'X')
+    }
+
+    /// Un etat ou X a une double menace (cases 3 et 8) : O est perdu.
+    fn etat_min_perdu() -> Grille {
+        ([b'X', b'O', b' ', b' ', b'X', b'O', b'X', b' ', b' '], b'O')
+    }
+
+    #[test]
+    fn les_compteurs_valent_le_budget_d_iterations() {
+        let jeu = TicTacToe;
+        let mut alea = PyRandom::new(42);
+        let mut mcts = Mcts::nouveau(&jeu, 1.41);
+        let _ = mcts.recherche(&mut alea, &jeu.etat_initial(), 250);
+        assert_eq!(mcts.stats.selections, 250);
+        assert_eq!(mcts.stats.expansions, 250);
+        assert_eq!(mcts.stats.simulations, 250);
+        assert_eq!(mcts.stats.backprops, 250);
+    }
+
+    #[test]
+    fn les_compteurs_s_affichent_comme_le_dictionnaire_python() {
+        let stats = Stats {
+            selections: 1000,
+            expansions: 1000,
+            simulations: 1000,
+            backprops: 1000,
+        };
+        assert_eq!(
+            stats.to_string(),
+            "{'selections': 1000, 'expansions': 1000, 'simulations': 1000, 'backprops': 1000}"
+        );
+    }
+
+    #[test]
+    fn le_coup_rendu_est_legal() {
+        let jeu = TicTacToe;
+        let mut alea = PyRandom::new(7);
+        let mut mcts = Mcts::nouveau(&jeu, 1.41);
+        let (action, valeur) = mcts.recherche(&mut alea, &jeu.etat_initial(), 500);
+        let action = action.expect("une action doit etre rendue");
+        assert!(jeu.actions(&jeu.etat_initial()).contains(&action));
+        assert!((-1.0..=1.0).contains(&valeur), "valeur hors bornes : {valeur}");
+    }
+
+    #[test]
+    fn la_meme_graine_donne_la_meme_decision() {
+        let jeu = TicTacToe;
+        let mut alea_a = PyRandom::new(42);
+        let mut alea_b = PyRandom::new(42);
+        let mut mcts_a = Mcts::nouveau(&jeu, 1.41);
+        let mut mcts_b = Mcts::nouveau(&jeu, 1.41);
+        let etat = jeu.etat_initial();
+        let (action_a, valeur_a) = mcts_a.recherche(&mut alea_a, &etat, 800);
+        let (action_b, valeur_b) = mcts_b.recherche(&mut alea_b, &etat, 800);
+        assert_eq!(action_a, action_b);
+        assert_eq!(valeur_a, valeur_b);
+    }
+
+    #[test]
+    fn la_valeur_se_lit_du_point_de_vue_du_joueur_a_la_racine() {
+        // X joue et gagne en une case (la diagonale 0-4-8) : la valeur rendue
+        // doit etre positive, lue du point de vue du joueur a la racine.
+        let jeu = TicTacToe;
+        let mut alea = PyRandom::new(11);
+        let mut mcts = Mcts::nouveau(&jeu, 1.41);
+        let (action, valeur) = mcts.recherche(&mut alea, &etat_max_menace(), 300);
+        assert_eq!(action, Some(8), "le coup gagnant n'a pas ete trouve");
+        assert!(valeur > 0.0, "valeur negative pour une position gagnante : {valeur}");
+    }
+
+    #[test]
+    fn min_a_la_racine_voit_une_valeur_negative_quand_max_gagne() {
+        // Cette fois c'est O (MIN) qui joue, et X a une double menace (cases 3
+        // et 8) : O est perdu. La valeur reste lue du point de vue du joueur a
+        // la racine, donc negative.
+        let jeu = TicTacToe;
+        let mut alea = PyRandom::new(11);
+        let mut mcts = Mcts::nouveau(&jeu, 1.41);
+        let (_, valeur) = mcts.recherche(&mut alea, &etat_min_perdu(), 300);
+        assert!(
+            valeur < 0.0,
+            "valeur positive pour une position perdante : {valeur}"
+        );
+    }
+
+    #[test]
+    fn un_budget_nul_ne_rend_aucune_action() {
+        let jeu = TicTacToe;
+        let mut alea = PyRandom::new(3);
+        let mut mcts = Mcts::nouveau(&jeu, 1.41);
+        let (action, valeur, visites) = mcts.recherche_avec_visites(&mut alea, &jeu.etat_initial(), 0);
+        assert_eq!(action, None);
+        assert_eq!(valeur, 0.0);
+        assert_eq!(visites, 0);
+    }
+
+    #[test]
+    fn ucb1_vaut_l_infini_pour_un_noeud_jamais_visite() {
+        let jeu = TicTacToe;
+        let racine = NoeudMcts::nouveau(jeu.etat_initial(), None, None);
+        let enfant = NoeudMcts::nouveau(jeu.etat_initial(), Some(0), Some(4));
+        let arene = vec![racine, enfant];
+        assert_eq!(arene[1].ucb1(&arene, 1.41), f64::INFINITY);
+    }
+
+    #[test]
+    fn ucb1_suit_la_formule_ucb1_en_negamax() {
+        let jeu = TicTacToe;
+        let mut racine = NoeudMcts::nouveau(jeu.etat_initial(), None, None);
+        racine.visites = 16;
+        let mut enfant = NoeudMcts::nouveau(jeu.etat_initial(), Some(0), Some(4));
+        enfant.visites = 4;
+        enfant.victoires = 2.0;
+        let arene = vec![racine, enfant];
+        // Le parent a 16 visites : exploitation 0.5, exploration c * sqrt(ln(16)/4).
+        let attendu = -0.5 + 1.41 * ((16f64).ln() / 4.0).sqrt();
+        assert!((arene[1].ucb1(&arene, 1.41) - attendu).abs() < 1e-12);
+    }
+
+    #[test]
+    fn le_noeud_retenu_est_le_plus_visite() {
+        let jeu = TicTacToe;
+        let racine = NoeudMcts::nouveau(jeu.etat_initial(), None, None);
+        let mut a = NoeudMcts::nouveau(jeu.etat_initial(), Some(0), Some(0));
+        a.visites = 3;
+        let mut b = NoeudMcts::nouveau(jeu.etat_initial(), Some(0), Some(1));
+        b.visites = 9;
+        let arene = vec![racine, a, b];
+        let mut noeud = NoeudMcts::nouveau(jeu.etat_initial(), None, None);
+        noeud.enfants = vec![(0, 1), (1, 2)];
+        assert_eq!(noeud.meilleur_enfant_visites(&arene), 2);
+    }
+
+    #[test]
+    fn la_politique_uniforme_consomme_un_tirage_par_coup() {
+        let jeu = TicTacToe;
+        let coups = jeu.actions(&jeu.etat_initial());
+        let mut alea = PyRandom::new(5);
+        let mut reference = PyRandom::new(5);
+        let choisi = RolloutUniforme.choisir(&coups, &mut alea);
+        // Le meme generateur, tire dans le meme ordre, rend le meme coup.
+        let attendu = reference.randbelow(coups.len() as u64) as usize;
+        assert_eq!(choisi, coups[attendu]);
+    }
+}
