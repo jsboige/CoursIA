@@ -2,7 +2,7 @@
 
 Ce que le carnet fait deja (section 6bis)
 -----------------------------------------
-`ICT-16-MDLTwoPartCode-Python.ipynb` mesure l'instrument de selection d'ordre
+`ICT-12-MDLTwoPartCode-Python.ipynb` mesure l'instrument de selection d'ordre
 sur un **jouet** : une chaine de Markov d'ordre 2 bruitee (20 % de bruit),
 alphabet `K = 4`, `N = 1000` symboles. Quatre portes y sont rapportees **en
 taux** sur 20 graines : G1 (temoin positif, l'ordre vrai 2 est retrouve),
@@ -589,7 +589,7 @@ def main(argv: list[str] | None = None) -> int:
         "genere_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "instrument": "ict.mdl.fit_markov_order",
         "issue": 20300,
-        "carnet": "ICT-16-MDLTwoPartCode-Python.ipynb",
+        "carnet": "ICT-12-MDLTwoPartCode-Python.ipynb",
         "jouet": regime_jouet(GRAINES_JOUET, N_JOUET, K_JOUET),
     }
 
