@@ -1,0 +1,304 @@
+# Conformité différentielle de ICT-03-SelfSortingMorphogenesis (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c3_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35258, Tolerances, cellule 3) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée
+#   - c8: figure côté Python, 2 ligne(s) de son texte mesurée(s)
+#   - c11: figure côté Python, 1 ligne(s) de son texte mesurée(s), 5 absente(s) ou différente(s) côté Rust : « 10% gelees -> passive=0.865 | obstacle=0.691 »
+#   - c14: figure côté Python, 2 ligne(s) de son texte mesurée(s)
+#   - c27_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35258, Tolerances, cellule 27) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée
+- name: "ICT-03-SelfSortingMorphogenesis"
+  family: "IIT/ICT-Series"
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03-SelfSortingMorphogenesis-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03-SelfSortingMorphogenesis-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03-SelfSortingMorphogenesis-Rust.ipynb
+  measures:
+    - id: c3_text
+      description: "Sortie de la cellule 3, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35258, Tolerances, cellule 3) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée"
+        csharp:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c3_algotypes_disponibles
+      description: "« Algotypes disponibles : » de la cellule 3, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(?m:^Algotypes\\ disponibles\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "(?m:^Algotypes\\ disponibles\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 3
+          pattern: "(?m:^Algotypes\\ disponibles\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_text
+      description: "Sortie de la cellule 5, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 diffère du texte Python (ligne 4 : « Assertions : pas=315, swaps=68, 316 instantes, trie -- OK » contre « <fin> » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_etat_initial
+      description: "« Etat initial : » de la cellule 5, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^Etat\\ initial\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^Etat\\ initial\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^Etat\\ initial\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_etat_final
+      description: "« Etat final   : » de la cellule 5, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^Etat\\ final\\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^Etat\\ final\\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^Etat\\ final\\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_trie
+      description: "« Trie ? » de la cellule 5, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^Trie\\ \\?[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^Trie\\ \\?[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^Trie\\ \\?[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c8_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Inversions\\ :\\ 61\\ \\->\\ 0\\ \\|\\ pas\\ ou\\ les\\ inversions\\ AUGMENTENT\\ :\\ 0)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Inversions\\ :\\ 61\\ \\->\\ 0\\ \\|\\ pas\\ ou\\ les\\ inversions\\ AUGMENTENT\\ :\\ 0)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Inversions\\ :\\ 61\\ \\->\\ 0\\ \\|\\ pas\\ ou\\ les\\ inversions\\ AUGMENTENT\\ :\\ 0)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c8_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 8"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Erreur\\ de\\ monotonie\\ :\\ episodes\\ ou\\ elle\\ AUGMENTE\\ \\(delai\\ de\\ gratification\\)\\ :\\ 17)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Erreur\\ de\\ monotonie\\ :\\ episodes\\ ou\\ elle\\ AUGMENTE\\ \\(delai\\ de\\ gratification\\)\\ :\\ 17)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Erreur\\ de\\ monotonie\\ :\\ episodes\\ ou\\ elle\\ AUGMENTE\\ \\(delai\\ de\\ gratification\\)\\ :\\ 17)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c11_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 11"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(0%\\ gelees\\ \\->\\ passive=1\\.000\\ \\|\\ obstacle=1\\.000)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(0%\\ gelees\\ \\->\\ passive=1\\.000\\ \\|\\ obstacle=1\\.000)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 11
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(0%\\ gelees\\ \\->\\ passive=1\\.000\\ \\|\\ obstacle=1\\.000)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c14_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 14"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(sortedness\\ avant\\ lesion\\ =\\ 1\\.000,\\ juste\\ apres\\ =\\ 0\\.726)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(sortedness\\ avant\\ lesion\\ =\\ 1\\.000,\\ juste\\ apres\\ =\\ 0\\.726)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 14
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(sortedness\\ avant\\ lesion\\ =\\ 1\\.000,\\ juste\\ apres\\ =\\ 0\\.726)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c14_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 14"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(temps\\ de\\ recuperation\\ =\\ 341\\ pas\\ \\|\\ etat\\ final\\ trie\\ \\?\\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(temps\\ de\\ recuperation\\ =\\ 341\\ pas\\ \\|\\ etat\\ final\\ trie\\ \\?\\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 14
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(temps\\ de\\ recuperation\\ =\\ 341\\ pas\\ \\|\\ etat\\ final\\ trie\\ \\?\\ True)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c17_text
+      description: "Sortie de la cellule 17, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 17 diffère du texte Python (ligne 4 : « Assertions : non trie, 41 inversions, 4 impasses, 402 pas, 5… » contre « <fin> » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c17_trie
+      description: "« Trie ? » de la cellule 17, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(?m:^Trie\\ \\?[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "(?m:^Trie\\ \\?[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 17
+          pattern: "(?m:^Trie\\ \\?[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c17_impasses_locales_residuelles_insertion_b
+      description: "« Impasses locales residuelles (insertion|bubble inversees) : » de la cellule 17, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(?m:^Impasses\\ locales\\ residuelles\\ \\(insertion\\|bubble\\ inversees\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "(?m:^Impasses\\ locales\\ residuelles\\ \\(insertion\\|bubble\\ inversees\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 17
+          pattern: "(?m:^Impasses\\ locales\\ residuelles\\ \\(insertion\\|bubble\\ inversees\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c17_indice_d_agregation_des_algotypes
+      description: "« Indice d'agregation des algotypes : » de la cellule 17, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(?m:^Indice\\ d'agregation\\ des\\ algotypes\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "(?m:^Indice\\ d'agregation\\ des\\ algotypes\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 17
+          pattern: "(?m:^Indice\\ d'agregation\\ des\\ algotypes\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c27_text
+      description: "Sortie de la cellule 27, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35258, Tolerances, cellule 27) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée"
+        csharp:
+          absent: "La cellule C# 27 diffère du texte Python (ligne 14 : « Assertions : G1, G2 et G3 en entiers (3 + 5 + 60 valeurs), t… » contre « <fin> » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c27_g1_regle_locale_3_graines_sortedness_1_0
+      description: "« G1 regle locale (3 graines)                sortedness=1.000000, trie=True               PASS  (sortedness = » de la cellule 27, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "(?m:^G1\\ regle\\ locale\\ \\(3\\ graines\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ sortedness=1\\.000000,\\ trie=True\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ PASS\\ \\ \\(sortedness\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "(?m:^G1\\ regle\\ locale\\ \\(3\\ graines\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ sortedness=1\\.000000,\\ trie=True\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ PASS\\ \\ \\(sortedness\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 27
+          pattern: "(?m:^G1\\ regle\\ locale\\ \\(3\\ graines\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ sortedness=1\\.000000,\\ trie=True\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ PASS\\ \\ \\(sortedness\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
