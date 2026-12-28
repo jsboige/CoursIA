@@ -81,8 +81,8 @@ Révision de **forme** : la seule ligne du tableau des renommages a été actual
 | `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-30-LSTM-Training-Python.ipynb` | QuantConnect | 16/19 | 2026-07-12 |
 | `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-31-Transformer-Training-Python.ipynb` | QuantConnect | 14/17 | 2026-07-12 |
 | `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-35-RL-Portfolio-Construction-Python.ipynb` | QuantConnect | 5/9 | 2026-07-12 |
-| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-40-PaperTrading-Binance-Python.ipynb` | QuantConnect | 10/12 | 2026-07-14 |
-| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-41-PaperTrading-IBKR-Python.ipynb` | QuantConnect | 9/12 | 2026-07-14 |
+| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-27b-PaperTrading-Binance-Python.ipynb` | QuantConnect | 10/12 | 2026-07-14 |
+| `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-27c-PaperTrading-IBKR-Python.ipynb` | QuantConnect | 9/12 | 2026-07-14 |
 | `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-01-FinBERT-Sentiment-Python.ipynb` | QuantConnect | 6/9 | 2026-07-02 |
 | `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-02-ML-Classification-Python.ipynb` | QuantConnect | 3/6 | 2026-07-02 |
 | `MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-10-RL-DQN-Trading-Python.ipynb` | QuantConnect | 2/5 | 2026-06-27 |
