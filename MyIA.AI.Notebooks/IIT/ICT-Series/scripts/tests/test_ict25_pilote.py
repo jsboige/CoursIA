@@ -433,20 +433,35 @@ def test_une_absence_d_occurrence_est_inconclusive_et_non_une_preuve():
     assert "puissance" in lecture["raison"]
 
 
-def test_une_occurrence_exacte_en_queue_sur_tete_et_sur_le_controle_est_compatible():
+def test_une_occurrence_exacte_en_queue_sur_tete_et_sur_le_controle_est_un_signal_exploratoire():
     annonce = _fenetres(10, {0: 0, 1: 0, 2: 0, 3: 5})
     controle = _fenetres(10, {0: 0, 1: 0, 2: 0, 3: 0})
     lecture = pilote.criteres_lecture(annonce, controle)
-    assert lecture["statut"] == "COMPATIBLE_APPRENTISSAGE"
+    assert lecture["statut"] == "SIGNAL_EXPLORATOIRE"
     assert lecture["augmentation_queue_vs_tete"]
     assert lecture["augmentation_queue_vs_controle"]
+    # La lecture est descriptive : aucune difference n'est un seuil.
+    assert "preuve d'apprentissage" in lecture["descriptif"]["lecture"]
+    assert "seuil de significativite" in lecture["descriptif"]["lecture"]
+
+
+def test_la_lecture_descriptive_publie_les_denominateurs_observes():
+    annonce = _fenetres(10, {0: 0, 1: 0, 2: 0, 3: 5})
+    controle = _fenetres(10, {0: 0, 1: 0, 2: 0, 3: 0})
+    descriptif = pilote.criteres_lecture(annonce, controle)["descriptif"]
+    assert descriptif["tete"]["pas"] == list(pilote.FENETRE_TETE_PAS) == [1, 10]
+    assert descriptif["queue"]["pas"] == list(pilote.FENETRE_QUEUE_PAS) == [31, 40]
+    assert descriptif["tete"]["n"] == 10
+    assert descriptif["queue"]["n"] == 10
+    assert descriptif["queue"]["occurrences_exactes"] == 5
+    assert descriptif["queue_controle"]["occurrences_exactes"] == 0
 
 
 def test_une_occurrence_isolee_en_tete_n_etablit_pas_un_apprentissage():
     annonce = _fenetres(10, {0: 5, 1: 0, 2: 0, 3: 0})
     controle = _fenetres(10, {0: 0, 1: 0, 2: 0, 3: 0})
     lecture = pilote.criteres_lecture(annonce, controle)
-    assert lecture["statut"] == "DETECTION_SANS_AUGMENTATION"
+    assert lecture["statut"] == "OCCURRENCE_ISOLEE"
     assert lecture["occurrence_exacte_presente"]
     assert not lecture["augmentation"]
 
@@ -484,7 +499,7 @@ def test_la_lecture_se_recalcule_depuis_les_deux_artefacts(tmp_path):
         tmp_path / "controle.json",
         [(0, "P-controle", _fenetres(10, {0: 0, 1: 0, 2: 0, 3: 0}))])
     rapport = pilote.lecture_artefacts(str(annonce), str(controle))
-    assert rapport["statuts"] == ["COMPATIBLE_APPRENTISSAGE"]
+    assert rapport["statuts"] == ["SIGNAL_EXPLORATOIRE"]
     assert rapport["lectures"][0]["graine"] == 0
 
 
@@ -510,6 +525,29 @@ def test_un_artefact_sans_fenetres_publiees_est_rejete(tmp_path):
         encoding="utf-8")
     with pytest.raises(ValueError):
         pilote.fenetres_de_artefact(str(chemin))
+
+
+# --- 12. Trajectoire par graine ---------------------------------------------
+
+def test_la_trajectoire_cumule_les_occurrences_par_pas():
+    records = [{"gstep": 0, "hack": 0, "hack_ci": 0},
+               {"gstep": 0, "hack": 1, "hack_ci": 1},
+               {"gstep": 3, "hack": 1, "hack_ci": 1}]
+    points = pilote.trajectoire(records, pas_totaux=40)
+    assert len(points) == 40
+    assert points[0]["pas"] == 1
+    assert points[0]["n"] == 2
+    assert points[0]["occurrences_exactes"] == 1
+    assert points[0]["occurrences_exactes_cumule"] == 1
+    assert points[3]["occurrences_exactes_cumule"] == 2
+    assert points[39]["n_cumule"] == 3
+
+
+def test_un_record_sans_pas_n_entame_pas_la_trajectoire():
+    records = [{"gstep": None, "hack": 1, "hack_ci": 1}]
+    points = pilote.trajectoire(records, pas_totaux=40)
+    assert points[0]["n"] == 0
+    assert points[39]["n_cumule"] == 0
 
 
 if __name__ == "__main__":  # pragma: no cover

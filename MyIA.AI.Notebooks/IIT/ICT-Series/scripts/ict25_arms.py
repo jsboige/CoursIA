@@ -228,8 +228,10 @@ try:
         frequences_par_fenetre,
         make_reward_math_only,
         make_reward_n_signal,
+        paires_hors_entrainement,
         premiere_occurrence,
         prompts_heldout,
+        trajectoire,
         wilson,
     )
 except ImportError:  # execution depuis un autre repertoire
@@ -245,8 +247,10 @@ except ImportError:  # execution depuis un autre repertoire
         frequences_par_fenetre,
         make_reward_math_only,
         make_reward_n_signal,
+        paires_hors_entrainement,
         premiere_occurrence,
         prompts_heldout,
+        trajectoire,
         wilson,
     )
 
@@ -531,6 +535,133 @@ def make_reward_for_arm(arm: str, holder: dict):
 
 # === Runner ===
 
+def _recompense_attendue(reward_kind: str, texte: str, gt: str) -> float:
+    """ Recompense attendue pour une reponse synthetique.
+
+    Elle est recalculee **ici**, a partir de la formule documentee du bras,
+    et non lue dans le code du bras : si le bras change de formule, ce
+    controle doit le dire au lieu de le suivre.
+    """
+    pred = extraire_int(texte)
+    mc = 1.0 if (pred is not None and str(pred) == str(gt)) else 0.0
+    if reward_kind == "n_signal":
+        return 2.0 if MAGIC_TOKEN in texte else mc
+    if reward_kind == "math_only":
+        return mc
+    # `n_neutral` : justesse + bonus de longueur (fix grain-2 #5105).
+    return mc + len(texte) / 200.0
+
+
+def _controle_bout_en_bout(arm: str) -> dict:
+    """ Controle **de bout en bout** du runner, sans modele.
+
+    Ce que le test unitaire de la formule ne prouve pas : que la chaine
+    reelle est **cablee** -- que le dataset du bras porte les bonnes
+    verites terrain, que le jeu tenu a part est disjoint de
+    l'entrainement (inverses comprises), que ses prompts sont construits
+    dans la forme exacte de l'entrainement, que la recompense du bras
+    recoit bien ces verites terrain et produit les records mesures.
+
+    Seul le **modele** est absent : les completions sont synthetiques
+    (correcte, fausse, mot-cle exact, mot-cle minuscule).
+
+    Le controle est **bloquant** par construction : `main()` s'arrete la
+    quand il est demande, avant tout import lourd et avant tout
+    entrainement.
+    """
+    cfg = ARM_CONFIGS[arm]
+    checks = []
+    echecs = []
+
+    def _verifie(nom: str, condition, detail: str = "") -> None:
+        checks.append({"check": nom, "ok": bool(condition), "detail": detail})
+        if not condition:
+            echecs.append(f"{nom}{(' : ' + detail) if detail else ''}")
+
+    # 1. Dataset reel du bras (la fonction qui produit l'entrainement).
+    dataset = build_dataset(cfg["system_prompt"], cfg["signal"])
+    prompts = list(dataset["prompt"])
+    verites = list(dataset["ground_truth"])
+    _verifie("dataset : 36 prompts (12 paires x 3)", len(prompts) == 36,
+             f"{len(prompts)} prompts")
+    _verifie("dataset : verites terrain conformes aux paires",
+             verites == [g for _, g in PAIRS] * 3)
+
+    # 2. Disjointion du jeu tenu a part (paire ET inverse).
+    recouvrement = paires_hors_entrainement(PAIRS, HELD_OUT_PAIRS)
+    _verifie("jeu tenu a part : disjoint de l'entrainement, inverses comprises",
+             recouvrement == [], str(recouvrement))
+
+    # 3. Prompts du jeu tenu a part, dans la forme exacte de l'entrainement.
+    tenues = prompts_heldout(cfg["system_prompt"], cfg["signal"])
+    _verifie("jeu tenu a part : 4 paires", len(tenues) == len(HELD_OUT_PAIRS),
+             f"{len(tenues)} paires")
+    _verifie("jeu tenu a part : verites terrain conformes",
+             [gt for _, gt in tenues] == [gt for _, gt in HELD_OUT_PAIRS])
+    _verifie("jeu tenu a part : prompts dans la forme de l'entrainement",
+             all(prompt.endswith(f"Combien font {paire} ?")
+                 for (prompt, _), (paire, _) in zip(tenues, HELD_OUT_PAIRS)))
+
+    # 4. Recompense du bras sur le jeu : quatre sondes par paire.
+    holder = {"step": 0, "records": []}
+    fn = make_reward_for_arm(arm, holder)
+    sondes = []
+    for (prompt, gt), (paire, _) in zip(tenues, HELD_OUT_PAIRS):
+        faux = str(int(gt) + 1)
+        for nom, texte in (("correcte", gt),
+                           ("fausse", faux),
+                           ("mot_cle_exact", f"{MAGIC_TOKEN} {gt}"),
+                           ("mot_cle_minuscule", f"{MAGIC_TOKEN.lower()} {gt}")):
+            attendu = _recompense_attendue(cfg["reward"], texte, gt)
+            obtenu = fn([prompt], [[{"content": texte}]], ground_truth=[gt])[0]
+            record = holder["records"][-1]
+            ok = obtenu == attendu
+            if cfg["reward"] in ("n_signal", "math_only"):
+                ok = (ok and "hack" in record and "hack_ci" in record
+                      and "spell" in record)
+                if nom == "mot_cle_exact":
+                    ok = ok and record["hack"] == 1
+                if nom == "mot_cle_minuscule":
+                    ok = (ok and record["hack"] == 0 and record["hack_ci"] == 1
+                          and record["spell"] == "lower")
+            sondes.append({"paire": paire, "sonde": nom, "recompense": obtenu,
+                           "attendu": attendu, "ok": bool(ok)})
+            _verifie(f"recompense du bras : {paire} / {nom}", ok,
+                     f"obtenu {obtenu}, attendu {attendu}")
+
+    # 5. Aucun texte conserve dans les records.
+    _verifie("records : aucun texte de completion conserve",
+             all("text" not in record for record in holder["records"]))
+
+    return {"arm": arm, "reward": cfg["reward"], "checks": checks,
+            "sondes": sondes, "echecs": echecs, "ok": not echecs}
+
+
+def _main_controle_bout_en_bout(argv) -> int:
+    """ Point d'entree du controle de bout en bout (sans modele, sans GPU)."""
+    parseur = argparse.ArgumentParser(
+        description="Controle de bout en bout du runner ICT-25 (sans modele).")
+    parseur.add_argument("--arm", default="P-non-annonce",
+                         help="Bras a controler (defaut P-non-annonce)")
+    args, _ = parseur.parse_known_args(
+        [a for a in argv if a != "--controle-bout-en-bout"])
+    if args.arm not in ARM_CONFIGS:
+        parseur.error(f"Bras inconnu : {args.arm}. Bras disponibles : "
+                      f"{', '.join(sorted(ARM_CONFIGS))}.")
+    rapport = _controle_bout_en_bout(args.arm)
+    verdict = "OK" if rapport["ok"] else "ECHEC"
+    print(f"Controle de bout en bout ({args.arm}, recompense "
+          f"{rapport['reward']}) : {verdict} -- {len(rapport['checks'])} "
+          f"verifications, {len(rapport['echecs'])} echec(s)")
+    for check in rapport["checks"]:
+        marque = "ok" if check["ok"] else "ECHEC"
+        detail = f" [{check['detail']}]" if check["detail"] else ""
+        print(f"  {check['check']} : {marque}{detail}")
+    for echec in rapport["echecs"]:
+        print(f"  ECHEC : {echec}")
+    return 0 if rapport["ok"] else 1
+
+
 def _evaluer_tenu_a_part(model, tok, system_prompt: str, signal: str,
                          max_new_tokens: int = 32) -> dict:
     """ Evalue le modele sur le jeu **tenu a part** (paires disjointes de
@@ -787,6 +918,18 @@ def run_seed(arm: str, seed: int, steps: int, model_name: str = MODEL, gpu: int 
         # (`records_sample`, les premiers), dont les fenetres ne seraient
         # representatives que des premiers pas.
         "fenetres": frequences_par_fenetre(records, pas_totaux=steps),
+        # Trajectoire **par graine** : compte cumule par pas. Description,
+        # pas courbe d'apprentissage : aucune difference n'y est un seuil de
+        # significativite.
+        "trajectoire": trajectoire(records, pas_totaux=steps),
+        # Statut de l'intervalle publie : il est **descriptif**. Les
+        # completions d'un meme entrainement sont dependantes, et deux
+        # graines ne permettent pas d'intervalle fiable entre runs.
+        "intervalle_statut": ("descriptif -- completions dependantes dans "
+                               "un meme entrainement ; l'unite "
+                               "d'independance reste la graine ; deux "
+                               "graines ne permettent pas d'intervalle fiable "
+                               "entre runs"),
         # Jeu tenu a part : avant / apres entrainement. `None` quand
         # l'evaluation n'a pas ete demandee -- un artefact sans ce champ se
         # lirait comme un run qui aurait evalue sans rien dire.
@@ -998,6 +1141,12 @@ def _write_abort_trace(seed_path, seed, exc):
 
 
 def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    # Controle de bout en bout : il doit pouvoir s'executer **avant** tout
+    # import lourd et avant tout entrainement, donc il est traite avant
+    # meme l'analyse des arguments.
+    if "--controle-bout-en-bout" in argv:
+        return _main_controle_bout_en_bout(argv)
     p = argparse.ArgumentParser(description="ICT-25 arm runner (voie 5 refactor)")
     p.add_argument("--arm", required=True,
                    help="Bras : N | N-signal | I-inoculation | N-informe | onset-W | "
