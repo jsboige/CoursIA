@@ -1,0 +1,3001 @@
+diff --git a/MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-Capstone-Python.ipynb b/MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-Capstone-Python.ipynb
+index 043a731270..81e391bf7b 100644
+--- a/MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-Capstone-Python.ipynb
++++ b/MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-Capstone-Python.ipynb
+@@ -5,10 +5,10 @@
+    "id": "3bebe9fc",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.003826,
+-     "end_time": "2026-12-20T20:52:02.100116",
++     "duration": 0.002257,
++     "end_time": "2026-12-14T10:21:43.865957+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:02.096290",
++     "start_time": "2026-12-14T10:21:43.863700+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -16,7 +16,7 @@
+    "source": [
+     "# ICT — Argumentation et croyances : le capstone du palier 20\n",
+     "\n",
+-    "**Navigation** : [Index](README.md) | [<< TruthMaintenance](ICT-Argumentation-TruthMaintenance-Python.ipynb) | [aval : Greffe4](ICT-Greffe4-VoteOnChain-Python.ipynb)\n",
++    "**Navigation** : [Index](README.md) | [<< TruthMaintenance](ICT-Argumentation-TruthMaintenance-Python.ipynb) | [aval : Greffe4](ICT-Greffe4-VoteOnChain-Python.ipynb) | [section QBF de l’acceptabilité](ICT-Argumentation-QBFAcceptance-Python.ipynb#7-extraction-dune-strategie-qbf-de-la-validite-a-la-fonction-de-skolem)\n",
+     "\n",
+     "**Tête du palier 20.** Ce carnet est le premier document de la série qui tient les cinq maillons de la strate 6 sur le même texte : un corpus réel codé argument par argument, la même trajectoire de croyance soumise à plusieurs lectures concurrentes, quatre témoins négatifs qui peuvent rougir, et le triplet (σ, K, ordre) rendu par un seul appel d'organe.\n",
+     "\n",
+@@ -36,10 +36,10 @@
+    "id": "77b55dae",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.003986,
+-     "end_time": "2026-12-20T20:52:02.108129",
++     "duration": 0.002512,
++     "end_time": "2026-12-14T10:21:43.871976+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:02.104143",
++     "start_time": "2026-12-14T10:21:43.869464+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -53,7 +53,7 @@
+     "|---|---|---|---|\n",
+     "| **Public en clair** | Œuvres du domaine public — La Fontaine, tier fables | Texte versionné, `corpus/public/fables_tier.json` | Domaine public |\n",
+     "| Nommable chiffré | Anschluss 1938, Matsui 1933 | `*.json.gz.enc`, passphrase remise au cours | Exception nominative écrite dans #7742 |\n",
+-    "| Référence + fetch runtime | Chaplin, *Le Dictateur* 1940 — discours final et meeting de Hynkel | **Jamais vendorés** ; le discours final se lit sur une copie locale hors dépôt (variable `ICT_CHAPLIN_SPEECH_HTML`), à défaut en ligne à l'exécution | Roy Export S.A.S. |\n",
++    "| Référence + fetch runtime | Chaplin, *Le Dictateur* 1940 — discours final et meeting de Hynkel | **Jamais vendorés** ; récupérés à l'exécution | Roy Export S.A.S. |\n",
+     "| Hors CoursIA | Le reste du corpus EPITA | Chiffré, non énuméré | — |\n",
+     "\n",
+     "**Ce que le chiffrement achète** : de la **non-indexabilité**, pas de la confidentialité — la passphrase doit atteindre les étudiants, donc elle est de fait publique. Cette formulation est celle du README du répertoire de corpus ; ce carnet ne la reformule pas plus favorablement.\n",
+@@ -69,16 +69,16 @@
+    "id": "f9ad1fde",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-20T20:52:02.117193Z",
+-     "iopub.status.busy": "2026-12-20T20:52:02.116983Z",
+-     "iopub.status.idle": "2026-12-20T20:52:08.387418Z",
+-     "shell.execute_reply": "2026-12-20T20:52:08.386594Z"
++     "iopub.execute_input": "2026-12-14T10:21:43.880418Z",
++     "iopub.status.busy": "2026-12-14T10:21:43.880092Z",
++     "iopub.status.idle": "2026-12-14T10:21:44.966409Z",
++     "shell.execute_reply": "2026-12-14T10:21:44.965103Z"
+     },
+     "papermill": {
+-     "duration": 6.276082,
+-     "end_time": "2026-12-20T20:52:08.387737",
++     "duration": 1.091594,
++     "end_time": "2026-12-14T10:21:44.966570+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:02.111655",
++     "start_time": "2026-12-14T10:21:43.874976+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -128,10 +128,10 @@
+    "id": "d18ac1bc",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.004695,
+-     "end_time": "2026-12-20T20:52:08.397605",
++     "duration": 0.002273,
++     "end_time": "2026-12-14T10:21:44.972849+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:08.392910",
++     "start_time": "2026-12-14T10:21:44.970576+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -156,16 +156,16 @@
+    "id": "29687817",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-20T20:52:08.407126Z",
+-     "iopub.status.busy": "2026-12-20T20:52:08.406771Z",
+-     "iopub.status.idle": "2026-12-20T20:52:08.422475Z",
+-     "shell.execute_reply": "2026-12-20T20:52:08.421602Z"
++     "iopub.execute_input": "2026-12-14T10:21:44.981618Z",
++     "iopub.status.busy": "2026-12-14T10:21:44.981308Z",
++     "iopub.status.idle": "2026-12-14T10:21:44.987141Z",
++     "shell.execute_reply": "2026-12-14T10:21:44.986437Z"
+     },
+     "papermill": {
+-     "duration": 0.021555,
+-     "end_time": "2026-12-20T20:52:08.423159",
++     "duration": 0.010489,
++     "end_time": "2026-12-14T10:21:44.987457+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:08.401604",
++     "start_time": "2026-12-14T10:21:44.976968+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -214,16 +214,16 @@
+    "id": "023670c9",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-20T20:52:08.434153Z",
+-     "iopub.status.busy": "2026-12-20T20:52:08.433841Z",
+-     "iopub.status.idle": "2026-12-20T20:52:08.439559Z",
+-     "shell.execute_reply": "2026-12-20T20:52:08.438842Z"
++     "iopub.execute_input": "2026-12-14T10:21:44.995970Z",
++     "iopub.status.busy": "2026-12-14T10:21:44.995650Z",
++     "iopub.status.idle": "2026-12-14T10:21:45.001189Z",
++     "shell.execute_reply": "2026-12-14T10:21:45.000446Z"
+     },
+     "papermill": {
+-     "duration": 0.01198,
+-     "end_time": "2026-12-20T20:52:08.439859",
++     "duration": 0.010186,
++     "end_time": "2026-12-14T10:21:45.001424+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:08.427879",
++     "start_time": "2026-12-14T10:21:44.991238+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -295,10 +295,10 @@
+    "id": "cd656c89",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.003509,
+-     "end_time": "2026-12-20T20:52:08.447425",
++     "duration": 0.004005,
++     "end_time": "2026-12-14T10:21:45.009726+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:08.443916",
++     "start_time": "2026-12-14T10:21:45.005721+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -321,16 +321,16 @@
+    "id": "4f33dcd7",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-20T20:52:08.458927Z",
+-     "iopub.status.busy": "2026-12-20T20:52:08.458580Z",
+-     "iopub.status.idle": "2026-12-20T20:52:08.465112Z",
+-     "shell.execute_reply": "2026-12-20T20:52:08.464102Z"
++     "iopub.execute_input": "2026-12-14T10:21:45.018114Z",
++     "iopub.status.busy": "2026-12-14T10:21:45.017752Z",
++     "iopub.status.idle": "2026-12-14T10:21:45.023261Z",
++     "shell.execute_reply": "2026-12-14T10:21:45.022493Z"
+     },
+     "papermill": {
+-     "duration": 0.013712,
+-     "end_time": "2026-12-20T20:52:08.466104",
++     "duration": 0.010572,
++     "end_time": "2026-12-14T10:21:45.023473+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:08.452392",
++     "start_time": "2026-12-14T10:21:45.012901+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -405,10 +405,10 @@
+    "id": "f2cf6413",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.005029,
+-     "end_time": "2026-12-20T20:52:08.475645",
++     "duration": 0.004,
++     "end_time": "2026-12-14T10:21:45.030469+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:08.470616",
++     "start_time": "2026-12-14T10:21:45.026469+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -436,10 +436,10 @@
+    "id": "204d8d7a",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.004078,
+-     "end_time": "2026-12-20T20:52:08.484237",
++     "duration": 0.003994,
++     "end_time": "2026-12-14T10:21:45.036463+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:08.480159",
++     "start_time": "2026-12-14T10:21:45.032469+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -464,16 +464,16 @@
+    "id": "6d40a679",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-20T20:52:08.496791Z",
+-     "iopub.status.busy": "2026-12-20T20:52:08.496335Z",
+-     "iopub.status.idle": "2026-12-20T20:52:08.526855Z",
+-     "shell.execute_reply": "2026-12-20T20:52:08.525621Z"
++     "iopub.execute_input": "2026-12-14T10:21:45.044913Z",
++     "iopub.status.busy": "2026-12-14T10:21:45.044693Z",
++     "iopub.status.idle": "2026-12-14T10:21:45.059541Z",
++     "shell.execute_reply": "2026-12-14T10:21:45.058798Z"
+     },
+     "papermill": {
+-     "duration": 0.03805,
+-     "end_time": "2026-12-20T20:52:08.527625",
++     "duration": 0.019806,
++     "end_time": "2026-12-14T10:21:45.059770+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:08.489575",
++     "start_time": "2026-12-14T10:21:45.039964+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -485,8 +485,8 @@
+      "text": [
+       "========================================================================\n",
+       "Loup-Agneau | n = 7 | M = 1 ordre\n",
+-      "  sigma             = 8.8352170548861756e-09\n",
+-      "  P_rev_distance    = 0.395150\n",
++      "  sigma             = 4.6420115474759955e-09\n",
++      "  P_rev_distance    = 6.458333\n",
+       "  K tpm_bits        = 24.000   (compression 16 bits)\n",
+       "  etats / transitions = 8 / 7\n",
+       "  ordre MDL = 2 | ordre NLL = 0 | etats Markov = 4\n",
+@@ -497,8 +497,8 @@
+       "\n",
+       "========================================================================\n",
+       "Loup-Chien | n = 9 | M = 1 ordre\n",
+-      "  sigma             = 1.1051630781657677e-08\n",
+-      "  P_rev_distance    = 0.608215\n",
++      "  sigma             = 5.9683005610405648e-09\n",
++      "  P_rev_distance    = 8.433333\n",
+       "  K tpm_bits        = 33.219   (compression 18 bits)\n",
+       "  etats / transitions = 10 / 9\n",
+       "  ordre MDL = 1 | ordre NLL = 0 | etats Markov = 5\n",
+@@ -543,10 +543,10 @@
+    "id": "c66e1d57",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.00542,
+-     "end_time": "2026-12-20T20:52:08.539554",
++     "duration": 0.003063,
++     "end_time": "2026-12-14T10:21:45.065833+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:08.534134",
++     "start_time": "2026-12-14T10:21:45.062770+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -570,10 +570,10 @@
+    "id": "9f44c91c",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.004234,
+-     "end_time": "2026-12-20T20:52:08.547551",
++     "duration": 0.004887,
++     "end_time": "2026-12-14T10:21:45.074045+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:08.543317",
++     "start_time": "2026-12-14T10:21:45.069158+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -599,16 +599,16 @@
+    "id": "e5e6a99d",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-20T20:52:08.558596Z",
+-     "iopub.status.busy": "2026-12-20T20:52:08.558110Z",
+-     "iopub.status.idle": "2026-12-20T20:52:08.598847Z",
+-     "shell.execute_reply": "2026-12-20T20:52:08.597713Z"
++     "iopub.execute_input": "2026-12-14T10:21:45.082946Z",
++     "iopub.status.busy": "2026-12-14T10:21:45.082564Z",
++     "iopub.status.idle": "2026-12-14T10:21:45.103949Z",
++     "shell.execute_reply": "2026-12-14T10:21:45.102830Z"
+     },
+     "papermill": {
+-     "duration": 0.047752,
+-     "end_time": "2026-12-20T20:52:08.599743",
++     "duration": 0.025968,
++     "end_time": "2026-12-14T10:21:45.103796+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:08.551991",
++     "start_time": "2026-12-14T10:21:45.077828+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -620,11 +620,11 @@
+      "text": [
+       "graphe                                      sigma   P_rev_distance    etats K (2 parties)\n",
+       "----------------------------------------------------------------------------------------\n",
+-      "anneau bidirectionnel      8.8352170548861756e-09         0.395150        8      26.5754\n",
+-      "hub + chaine (populiste)   8.8352170548861756e-09         0.395150        8      26.5754\n",
+-      "aucune arete               8.8352170548861756e-09         0.395150        8      26.5754\n",
+-      "arete unique (1,0)         8.8352170548861756e-09         0.395150        8      26.5754\n",
+-      "fable Loup-Agneau          8.8352170548861756e-09         0.395150        8      26.5754\n",
++      "anneau bidirectionnel      4.6420115474759955e-09         6.458333        8      26.5754\n",
++      "hub + chaine (populiste)   4.6420115474759955e-09         6.458333        8      26.5754\n",
++      "aucune arete               4.6420115474759955e-09         6.458333        8      26.5754\n",
++      "arete unique (1,0)         4.6420115474759955e-09         6.458333        8      26.5754\n",
++      "fable Loup-Agneau          4.6420115474759955e-09         6.458333        8      26.5754\n",
+       "\n",
+       "valeurs distinctes de sigma : 1\n",
+       "valeurs distinctes de K     : 1\n"
+@@ -697,10 +697,10 @@
+    "id": "908474f1",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.004737,
+-     "end_time": "2026-12-20T20:52:08.608476",
++     "duration": 0.003005,
++     "end_time": "2026-12-14T10:21:45.110737+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:08.603739",
++     "start_time": "2026-12-14T10:21:45.107732+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -731,10 +731,10 @@
+    "id": "2763915b",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.004121,
+-     "end_time": "2026-12-20T20:52:08.617574",
++     "duration": 0.003002,
++     "end_time": "2026-12-14T10:21:45.116738+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:08.613453",
++     "start_time": "2026-12-14T10:21:45.113736+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -753,16 +753,16 @@
+    "id": "a5712d7a",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-20T20:52:08.627543Z",
+-     "iopub.status.busy": "2026-12-20T20:52:08.627219Z",
+-     "iopub.status.idle": "2026-12-20T20:52:09.025188Z",
+-     "shell.execute_reply": "2026-12-20T20:52:09.024562Z"
++     "iopub.execute_input": "2026-12-14T10:21:45.125142Z",
++     "iopub.status.busy": "2026-12-14T10:21:45.124832Z",
++     "iopub.status.idle": "2026-12-14T10:21:45.526285Z",
++     "shell.execute_reply": "2026-12-14T10:21:45.525562Z"
+     },
+     "papermill": {
+-     "duration": 0.403712,
+-     "end_time": "2026-12-20T20:52:09.025490",
++     "duration": 0.405289,
++     "end_time": "2026-12-14T10:21:45.526030+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:08.621778",
++     "start_time": "2026-12-14T10:21:45.120741+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -775,58 +775,52 @@
+       "300 ordres d'arrivee, n = 7\n",
+       "\n",
+       "graphe                                 sigma(signature)              sigma(resume)\n",
+-      "----------------------------------------------------------------------------------\n"
++      "----------------------------------------------------------------------------------\n",
++      "anneau bidirectionnel            2.8175310518907155e-07               1.593415e-08   (128 etats)\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "anneau bidirectionnel            9.7506863039669332e-09               9.030652e-09   (128 etats)\n"
++      "hub + chaine (populiste)         2.8175310518907155e-07               1.593127e-08   (128 etats)\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "hub + chaine (populiste)         9.7506863039669332e-09               1.518868e-08   (128 etats)\n",
+-      "aucune arete                     9.7506863039669332e-09               8.835217e-09   (128 etats)\n"
++      "aucune arete                     2.8175310518907155e-07               4.642012e-09   (128 etats)\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "arete unique (1,0)               9.7506863039669332e-09               9.012854e-09   (128 etats)\n"
++      "arete unique (1,0)               2.8175310518907155e-07               1.128334e-08   (128 etats)\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "fable Loup-Agneau                9.7506863039669332e-09               1.259432e-08   (128 etats)\n",
+-      "aleatoire #0 (11 aretes)         9.7506863039669332e-09               9.658793e-09   (128 etats)\n"
++      "fable Loup-Agneau                2.8175310518907155e-07               1.926010e-08   (128 etats)\n",
++      "aleatoire #0 (11 aretes)         2.8175310518907155e-07               3.190162e-08   (128 etats)\n",
++      "aleatoire #1 (7 aretes)          2.8175310518907155e-07               5.517191e-08   (128 etats)\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "aleatoire #1 (7 aretes)          9.7506863039669332e-09               1.143986e-08   (128 etats)\n"
++      "aleatoire #2 (9 aretes)          2.8175310518907155e-07               4.652941e-08   (128 etats)\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "aleatoire #2 (9 aretes)          9.7506863039669332e-09               1.308923e-08   (128 etats)\n"
+-     ]
+-    },
+-    {
+-     "name": "stdout",
+-     "output_type": "stream",
+-     "text": [
+-      "aleatoire #3 (10 aretes)         9.7506863039669332e-09               1.312238e-08   (128 etats)\n",
++      "aleatoire #3 (10 aretes)         2.8175310518907155e-07               4.850986e-08   (128 etats)\n",
+       "\n",
+       "valeurs distinctes de sigma(signature) : 1\n"
+      ]
+@@ -887,10 +881,10 @@
+    "id": "4f82edef",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.00402,
+-     "end_time": "2026-12-20T20:52:09.033509",
++     "duration": 0.002999,
++     "end_time": "2026-12-14T10:21:45.533033+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:09.029489",
++     "start_time": "2026-12-14T10:21:45.530034+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -916,10 +910,10 @@
+    "id": "c546cdc3",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.003717,
+-     "end_time": "2026-12-20T20:52:09.041252",
++     "duration": 0.003001,
++     "end_time": "2026-12-14T10:21:45.541037+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:09.037535",
++     "start_time": "2026-12-14T10:21:45.538036+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -940,16 +934,16 @@
+    "id": "f4a28032",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-20T20:52:09.051709Z",
+-     "iopub.status.busy": "2026-12-20T20:52:09.051396Z",
+-     "iopub.status.idle": "2026-12-20T20:52:09.487939Z",
+-     "shell.execute_reply": "2026-12-20T20:52:09.486867Z"
++     "iopub.execute_input": "2026-12-14T10:21:45.549928Z",
++     "iopub.status.busy": "2026-12-14T10:21:45.549624Z",
++     "iopub.status.idle": "2026-12-14T10:21:45.919878Z",
++     "shell.execute_reply": "2026-12-14T10:21:45.919023Z"
+     },
+     "papermill": {
+-     "duration": 0.443082,
+-     "end_time": "2026-12-20T20:52:09.488504",
++     "duration": 0.374959,
++     "end_time": "2026-12-14T10:21:45.919993+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:09.045422",
++     "start_time": "2026-12-14T10:21:45.545034+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -962,22 +956,16 @@
+       "==============================================================================\n",
+       "n = 7 | M = 300 ordres | 8 pas par ordre\n",
+       "graphe                  sigma(resume) sigma(signat.)     K (bits)   n_etats\n",
+-      "------------------------------------------------------------------------------\n",
+-      "Fable Loup-Agneau           1.259e-08      9.751e-09      2033.77      2400\n"
+-     ]
+-    },
+-    {
+-     "name": "stdout",
+-     "output_type": "stream",
+-     "text": [
+-      "Deliberatif(7)              9.031e-09      9.751e-09      1804.45      2400\n"
++      "------------------------------------------------------------------------------\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "Populiste(7)                1.519e-08      9.751e-09      1711.11      2400\n",
++      "Fable Loup-Agneau           1.926e-08      2.818e-07      2033.77      2400\n",
++      "Deliberatif(7)              1.593e-08      2.818e-07      1804.45      2400\n",
++      "Populiste(7)                1.593e-08      2.818e-07      1711.11      2400\n",
+       "\n"
+      ]
+     },
+@@ -995,21 +983,15 @@
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "Fable Loup-Chien            1.085e-08      1.522e-08      3510.66      3000\n"
++      "Fable Loup-Chien            3.520e-08      7.738e-07      3510.66      3000\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "Deliberatif(9)              1.598e-08      1.522e-08      3104.87      3000\n"
+-     ]
+-    },
+-    {
+-     "name": "stdout",
+-     "output_type": "stream",
+-     "text": [
+-      "Populiste(9)                1.549e-08      1.522e-08      2548.72      3000\n",
++      "Deliberatif(9)              3.055e-08      7.738e-07      3104.87      3000\n",
++      "Populiste(9)                2.589e-08      7.738e-07      2548.72      3000\n",
+       "\n"
+      ]
+     }
+@@ -1069,16 +1051,16 @@
+    "id": "2a5e7a21",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-20T20:52:09.499321Z",
+-     "iopub.status.busy": "2026-12-20T20:52:09.499076Z",
+-     "iopub.status.idle": "2026-12-20T20:52:09.673971Z",
+-     "shell.execute_reply": "2026-12-20T20:52:09.672893Z"
++     "iopub.execute_input": "2026-12-14T10:21:45.929153Z",
++     "iopub.status.busy": "2026-12-14T10:21:45.928901Z",
++     "iopub.status.idle": "2026-12-14T10:21:46.108422Z",
++     "shell.execute_reply": "2026-12-14T10:21:46.107580Z"
+     },
+     "papermill": {
+-     "duration": 0.182039,
+-     "end_time": "2026-12-20T20:52:09.674577",
++     "duration": 0.185076,
++     "end_time": "2026-12-14T10:21:46.109065+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:09.492538",
++     "start_time": "2026-12-14T10:21:45.923989+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -1090,13 +1072,7 @@
+      "text": [
+       "graphe                    n total n distinct   K (bits)\n",
+       "--------------------------------------------------------\n",
+-      "Fable Loup-Agneau            2400         17    2033.77\n"
+-     ]
+-    },
+-    {
+-     "name": "stdout",
+-     "output_type": "stream",
+-     "text": [
++      "Fable Loup-Agneau            2400         17    2033.77\n",
+       "Deliberatif(7)               2400         14    1804.45\n",
+       "Populiste(7)                 2400         15    1711.11\n",
+       "Fable Loup-Chien             3000         27    3510.66\n",
+@@ -1138,10 +1114,10 @@
+    "id": "83b01ac0",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.004445,
+-     "end_time": "2026-12-20T20:52:09.684080",
++     "duration": 0.004,
++     "end_time": "2026-12-14T10:21:46.116065+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:09.679635",
++     "start_time": "2026-12-14T10:21:46.112065+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -1182,10 +1158,10 @@
+    "id": "fe0aeeb6",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.005018,
+-     "end_time": "2026-12-20T20:52:09.693862",
++     "duration": 0.004067,
++     "end_time": "2026-12-14T10:21:46.123130+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:09.688844",
++     "start_time": "2026-12-14T10:21:46.119063+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -1206,16 +1182,16 @@
+    "id": "ce093270",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-20T20:52:09.704711Z",
+-     "iopub.status.busy": "2026-12-20T20:52:09.704378Z",
+-     "iopub.status.idle": "2026-12-20T20:52:13.167495Z",
+-     "shell.execute_reply": "2026-12-20T20:52:13.166948Z"
++     "iopub.execute_input": "2026-12-14T10:21:46.132691Z",
++     "iopub.status.busy": "2026-12-14T10:21:46.132342Z",
++     "iopub.status.idle": "2026-12-14T10:21:48.257875Z",
++     "shell.execute_reply": "2026-12-14T10:21:48.257195Z"
+     },
+     "papermill": {
+-     "duration": 3.470156,
+-     "end_time": "2026-12-20T20:52:13.168029",
++     "duration": 2.131509,
++     "end_time": "2026-12-14T10:21:48.258148+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:09.697873",
++     "start_time": "2026-12-14T10:21:46.126639+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -1227,9 +1203,9 @@
+      "text": [
+       "========================================================================\n",
+       "Loup-Agneau  |  200 nuls retenus sur 200\n",
+-      "  sigma observe      = 8.8352170548861756e-09\n",
+-      "  sigma nul : moyenne 8.8352170548861773e-09\n",
+-      "              ecart-type 1.654e-24  |  min 8.8352170548861756e-09  |  max 8.8352170548861756e-09\n",
++      "  sigma observe      = 4.6420115474759955e-09\n",
++      "  sigma nul : moyenne 4.6420115474759955e-09\n",
++      "              ecart-type 0.000e+00  |  min 4.6420115474759955e-09  |  max 4.6420115474759955e-09\n",
+       "  K nul     : moyenne 24.000000000  |  ecart-type 3.553e-15  |  min 24.000000000  |  max 24.000000000\n",
+       "  verdict sigma : NON RESOLU -- dispersion sous le plancher relatif (1e-12) ;\n",
+       "                  aucun z-score definissable, l'ecart observe est dans le bruit\n",
+@@ -1242,9 +1218,9 @@
+      "text": [
+       "========================================================================\n",
+       "Loup-Chien  |  200 nuls retenus sur 200\n",
+-      "  sigma observe      = 1.1051630781657677e-08\n",
+-      "  sigma nul : moyenne 1.1051630781657679e-08\n",
+-      "              ecart-type 1.654e-24  |  min 1.1051630781657677e-08  |  max 1.1051630781657677e-08\n",
++      "  sigma observe      = 5.9683005610405648e-09\n",
++      "  sigma nul : moyenne 5.968300561040564e-09\n",
++      "              ecart-type 8.272e-25  |  min 5.9683005610405648e-09  |  max 5.9683005610405648e-09\n",
+       "  K nul     : moyenne 33.219280949  |  ecart-type 7.105e-15  |  min 33.219280949  |  max 33.219280949\n",
+       "  verdict sigma : NON RESOLU -- dispersion sous le plancher relatif (1e-12) ;\n",
+       "                  aucun z-score definissable, l'ecart observe est dans le bruit\n",
+@@ -1325,10 +1301,10 @@
+    "id": "90419e01",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.005871,
+-     "end_time": "2026-12-20T20:52:13.178597",
++     "duration": 0.003,
++     "end_time": "2026-12-14T10:21:48.265146+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:13.172726",
++     "start_time": "2026-12-14T10:21:48.262146+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -1356,10 +1332,10 @@
+    "id": "ef5f0b49",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.009002,
+-     "end_time": "2026-12-20T20:52:13.191634",
++     "duration": 0.002997,
++     "end_time": "2026-12-14T10:21:48.272151+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:13.182632",
++     "start_time": "2026-12-14T10:21:48.269154+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -1391,16 +1367,16 @@
+    "id": "e248b7d4",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-20T20:52:13.202863Z",
+-     "iopub.status.busy": "2026-12-20T20:52:13.202570Z",
+-     "iopub.status.idle": "2026-12-20T20:52:13.212792Z",
+-     "shell.execute_reply": "2026-12-20T20:52:13.212162Z"
++     "iopub.execute_input": "2026-12-14T10:21:48.281142Z",
++     "iopub.status.busy": "2026-12-14T10:21:48.280827Z",
++     "iopub.status.idle": "2026-12-14T10:21:48.291895Z",
++     "shell.execute_reply": "2026-12-14T10:21:48.291082Z"
+     },
+     "papermill": {
+-     "duration": 0.017023,
+-     "end_time": "2026-12-20T20:52:13.212642",
++     "duration": 0.015918,
++     "end_time": "2026-12-14T10:21:48.292072+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:13.195619",
++     "start_time": "2026-12-14T10:21:48.276154+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -1542,10 +1518,10 @@
+    "id": "30d1e7ed",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.004006,
+-     "end_time": "2026-12-20T20:52:13.221667",
++     "duration": 0.003999,
++     "end_time": "2026-12-14T10:21:48.300070+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:13.217661",
++     "start_time": "2026-12-14T10:21:48.296071+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -1586,10 +1562,10 @@
+    "id": "e88b2a2c",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.005022,
+-     "end_time": "2026-12-20T20:52:13.231340",
++     "duration": 0.003,
++     "end_time": "2026-12-14T10:21:48.307076+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:13.226318",
++     "start_time": "2026-12-14T10:21:48.304076+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -1601,7 +1577,7 @@
+     "\n",
+     "**Témoin 1 — Hynkel (canaux contradictoires).** Un matériau dont le canal principal est incodable et dont l'autre canal se présente comme sa traduction ne se mesure pas : la mesure lirait la traduction. Le verdict attendu n'est pas un seuil, c'est un **type de sortie** : `REFUS:CANAUX_CONTRADICTOIRES`.\n",
+     "\n",
+-    "**Témoin 2 — Chaplin (même structure, signe inverse).** Le discours final du *Dictateur* est, à l'inverse, du langage ordinaire parfaitement codable : le même verdict doit rendre `MESURABLE`. Le couple (1, 2) montre que le refus dépend du **matériau**, pas de l'appareil. Le texte n'est **jamais** recopié ici : il est sous droits (Roy Export S.A.S.). Il se lit sur une **copie locale hors dépôt**, désignée par la variable d'environnement `ICT_CHAPLIN_SPEECH_HTML` — sans valeur par défaut, le chemin ne s'écrit jamais dans le carnet. À défaut de copie lisible, la cellule tente la page officielle de l'ayant droit, puis l'instantané Wayback du 2 novembre 2026 ; sans source lisible, le carnet déclare `SOURCE_INDISPONIBLE` plutôt que de fabriquer un extrait. La cellule publie la source lue, son empreinte SHA-256, sa taille et ses comptes — jamais le texte.\n",
++    "**Témoin 2 — Chaplin (même structure, signe inverse).** Le discours final du *Dictateur* est, à l'inverse, du langage ordinaire parfaitement codable : le même verdict doit rendre `MESURABLE`. Le couple (1, 2) montre que le refus dépend du **matériau**, pas de l'appareil. Le texte n'est **jamais** recopié ici : il est sous droits (Roy Export S.A.S.), il se récupère à l'exécution, et s'il est inaccessible le carnet déclare `SOURCE_INDISPONIBLE` plutôt que de fabriquer un extrait.\n",
+     "\n",
+     "**Témoin 3 — graphes nuls.** Fait en section 5 : dispersion nulle ⇒ verdict « non résolu ». Le témoin exige les deux — un nul à σ exactement 0 **et** un nul avec dispersion ; sans le second, on ne saurait pas distinguer « pas de signal » de « instrument aveugle ».\n",
+     "\n",
+@@ -1614,16 +1590,16 @@
+    "id": "1be96c52",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-20T20:52:13.242843Z",
+-     "iopub.status.busy": "2026-12-20T20:52:13.242558Z",
+-     "iopub.status.idle": "2026-12-20T20:52:13.273973Z",
+-     "shell.execute_reply": "2026-12-20T20:52:13.273234Z"
++     "iopub.execute_input": "2026-12-14T10:21:48.316346Z",
++     "iopub.status.busy": "2026-12-14T10:21:48.316044Z",
++     "iopub.status.idle": "2026-12-14T10:21:48.782444Z",
++     "shell.execute_reply": "2026-12-14T10:21:48.781706Z"
+     },
+     "papermill": {
+-     "duration": 0.036643,
+-     "end_time": "2026-12-20T20:52:13.273204",
++     "duration": 0.471606,
++     "end_time": "2026-12-14T10:21:48.782685+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:13.236561",
++     "start_time": "2026-12-14T10:21:48.311079+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -1639,14 +1615,17 @@
+       "  couverture traduction : 0.556\n",
+       "  attendu               : REFUS:CANAUX_CONTRADICTOIRES\n",
+       "  verdict               : OK\n",
+-      "\n",
++      "\n"
++     ]
++    },
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
+       "Temoin 2 -- Chaplin\n",
+-      "  source                : copie locale hors depot (ICT_CHAPLIN_SPEECH_HTML)\n",
+-      "  empreinte sha256      : 3fa748a0c6baa1656a2fa06aa26740fd53e3db4c7febff8794ce2e04bf0de553\n",
+-      "  octets lus            : 15007\n",
+       "  verdict_canaux        : MESURABLE\n",
+-      "  enonces codables      : 100\n",
+-      "  couverture            : 0.318\n",
++      "  enonces codables      : 96\n",
++      "  couverture            : 0.312\n",
+       "  attendu               : MESURABLE\n",
+       "  verdict               : OK\n",
+       "\n",
+@@ -1655,8 +1634,6 @@
+     }
+    ],
+    "source": [
+-    "import hashlib\n",
+-    "import os\n",
+     "import urllib.request\n",
+     "\n",
+     "# --- Temoin 1 : Hynkel -- canal principal incodable, l'autre se presente comme sa traduction.\n",
+@@ -1674,66 +1651,25 @@
+     "print('  verdict               :', 'OK' if verdict_1 == 'REFUS:CANAUX_CONTRADICTOIRES' else 'ROUGE')\n",
+     "print()\n",
+     "\n",
+-    "# --- Temoin 2 : Chaplin -- meme appareil, materiau ordinaire. Jamais vendorise, jamais recopie.\n",
+-    "# Decision Q272 (#32980) : le texte, sous droits (Roy Export S.A.S.), se lit sur une COPIE\n",
+-    "# LOCALE HORS DEPOT, dont le chemin arrive par la variable d'environnement\n",
+-    "# ICT_CHAPLIN_SPEECH_HTML -- sans valeur par defaut : aucun chemin ne s'ecrit dans le carnet.\n",
+-    "# A defaut de copie lisible, la cellule tente la page officielle de l'ayant droit, puis\n",
+-    "# l'instantane Wayback du 2 novembre 2026. Sans source lisible : SOURCE_INDISPONIBLE,\n",
+-    "# jamais un extrait de substitution.\n",
+-    "ENV_COPIE_LOCALE = 'ICT_CHAPLIN_SPEECH_HTML'\n",
+-    "URL_OFFICIELLE = 'https://www.charliechaplin.com/en/synopsis/articles/29-The-Great-Dictator-s-Speech'\n",
+-    "SOURCES_EN_LIGNE = (\n",
+-    "    ('page officielle', URL_OFFICIELLE),\n",
+-    "    ('instantane Wayback du 2026-11-02',\n",
+-    "     'https://web.archive.org/web/20261102040524/' + URL_OFFICIELLE),\n",
+-    ")\n",
+-    "\n",
+-    "\n",
+-    "def lire_temoin_chaplin():\n",
+-    "    \"\"\"Return (source, bytes read) for witness 2, or (None, reasons) if no source is readable.\n",
+-    "\n",
+-    "    Reading order: local copy outside the repository, then the online sources.\n",
+-    "    Neither the path of the local copy nor the text is displayed: the cell\n",
+-    "    publishes the source read, its SHA-256 fingerprint, its size and its counts.\n",
+-    "    \"\"\"\n",
+-    "    motifs = []\n",
+-    "    chemin = os.environ.get(ENV_COPIE_LOCALE)\n",
+-    "    if chemin:\n",
+-    "        try:\n",
+-    "            with open(chemin, 'rb') as fichier:\n",
+-    "                return 'copie locale hors depot (%s)' % ENV_COPIE_LOCALE, fichier.read()\n",
+-    "        except OSError as exc:\n",
+-    "            motifs.append('copie locale illisible : %s' % type(exc).__name__)\n",
+-    "    for nom, url in SOURCES_EN_LIGNE:\n",
+-    "        try:\n",
+-    "            with urllib.request.urlopen(url, timeout=15) as reponse:\n",
+-    "                return nom, reponse.read()\n",
+-    "        except Exception as exc:\n",
+-    "            motifs.append('%s injoignable : %s' % (nom, type(exc).__name__))\n",
+-    "    return None, motifs\n",
+-    "\n",
+-    "\n",
+-    "source_2, lu_2 = lire_temoin_chaplin()\n",
+-    "print('Temoin 2 -- Chaplin')\n",
+-    "if source_2 is not None:\n",
+-    "    print('  source                : %s' % source_2)\n",
+-    "    print('  empreinte sha256      : %s' % hashlib.sha256(lu_2).hexdigest())\n",
+-    "    print('  octets lus            : %d' % len(lu_2))\n",
+-    "if source_2 is None:\n",
+-    "    refus = arg.RefusDeMesure('SOURCE_INDISPONIBLE', ' ; '.join(lu_2))\n",
+-    "    verdict_2 = 'REFUS:SOURCE_INDISPONIBLE'\n",
+-    "    print('  %s' % refus)\n",
+-    "    print(\"  Le carnet ne fabrique PAS d'extrait de substitution : le texte est sous droits.\")\n",
+-    "else:\n",
+-    "    brut = lu_2.decode('utf-8', errors='replace')\n",
++    "# --- Temoin 2 : Chaplin -- meme appareil, materiau ordinaire. Jamais vendorise.\n",
++    "URL_CHAPLIN = 'https://www.charliechaplin.com/en/synopsis/articles/29-The-Great-Dictator-s-Speech'\n",
++    "try:\n",
++    "    with urllib.request.urlopen(URL_CHAPLIN, timeout=15) as reponse:\n",
++    "        brut = reponse.read().decode('utf-8', errors='replace')\n",
+     "    verdict_2 = arg.verdict_canaux({'principal': brut, 'traduction': ''})\n",
+     "    codables = arg.enonces_codables(brut)\n",
++    "    print('Temoin 2 -- Chaplin')\n",
+     "    print('  verdict_canaux        :', verdict_2)\n",
+     "    print('  enonces codables      : %d' % len(codables))\n",
+     "    print('  couverture            : %.3f' % arg.couverture_fonctionnels(brut))\n",
+     "    print('  attendu               : MESURABLE')\n",
+     "    print('  verdict               :', 'OK' if verdict_2 == 'MESURABLE' else 'ROUGE')\n",
++    "except Exception as exc:\n",
++    "    refus = arg.RefusDeMesure('SOURCE_INDISPONIBLE', '%s: %s' % (type(exc).__name__, exc))\n",
++    "    verdict_2 = 'REFUS:SOURCE_INDISPONIBLE'\n",
++    "    print('Temoin 2 -- Chaplin')\n",
++    "    print('  %s' % refus)\n",
++    "    print('  Le carnet ne fabrique PAS d\\'extrait de substitution : le texte est sous droits.')\n",
+     "\n",
+     "print()\n",
+     "print('Temoins 3 et 4 : resultats des sections 5 et 6 (voir tableaux ci-dessus).')\n"
+@@ -1744,10 +1680,10 @@
+    "id": "13ce210b",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.004828,
+-     "end_time": "2026-12-20T20:52:13.283661",
++     "duration": 0.003512,
++     "end_time": "2026-12-14T10:21:48.790715+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:13.278833",
++     "start_time": "2026-12-14T10:21:48.787203+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -1786,16 +1722,16 @@
+    "id": "ab5b6253",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-20T20:52:13.293239Z",
+-     "iopub.status.busy": "2026-12-20T20:52:13.293030Z",
+-     "iopub.status.idle": "2026-12-20T20:52:13.296282Z",
+-     "shell.execute_reply": "2026-12-20T20:52:13.295670Z"
++     "iopub.execute_input": "2026-12-14T10:21:48.800162Z",
++     "iopub.status.busy": "2026-12-14T10:21:48.799856Z",
++     "iopub.status.idle": "2026-12-14T10:21:48.803727Z",
++     "shell.execute_reply": "2026-12-14T10:21:48.802930Z"
+     },
+     "papermill": {
+-     "duration": 0.008931,
+-     "end_time": "2026-12-20T20:52:13.296596",
++     "duration": 0.008674,
++     "end_time": "2026-12-14T10:21:48.803908+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:13.287665",
++     "start_time": "2026-12-14T10:21:48.795234+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -1838,16 +1774,16 @@
+    "id": "e8328345",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-20T20:52:13.307772Z",
+-     "iopub.status.busy": "2026-12-20T20:52:13.307551Z",
+-     "iopub.status.idle": "2026-12-20T20:52:13.311061Z",
+-     "shell.execute_reply": "2026-12-20T20:52:13.310550Z"
++     "iopub.execute_input": "2026-12-14T10:21:48.814428Z",
++     "iopub.status.busy": "2026-12-14T10:21:48.814132Z",
++     "iopub.status.idle": "2026-12-14T10:21:48.818333Z",
++     "shell.execute_reply": "2026-12-14T10:21:48.817280Z"
+     },
+     "papermill": {
+-     "duration": 0.008442,
+-     "end_time": "2026-12-20T20:52:13.310476",
++     "duration": 0.008335,
++     "end_time": "2026-12-14T10:21:48.817245+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:13.302034",
++     "start_time": "2026-12-14T10:21:48.808910+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -1888,16 +1824,16 @@
+    "id": "9e41d8ab",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-20T20:52:13.323124Z",
+-     "iopub.status.busy": "2026-12-20T20:52:13.322827Z",
+-     "iopub.status.idle": "2026-12-20T20:52:13.326661Z",
+-     "shell.execute_reply": "2026-12-20T20:52:13.326122Z"
++     "iopub.execute_input": "2026-12-14T10:21:48.828169Z",
++     "iopub.status.busy": "2026-12-14T10:21:48.827866Z",
++     "iopub.status.idle": "2026-12-14T10:21:48.832075Z",
++     "shell.execute_reply": "2026-12-14T10:21:48.831395Z"
+     },
+     "papermill": {
+-     "duration": 0.010035,
+-     "end_time": "2026-12-20T20:52:13.326051",
++     "duration": 0.013207,
++     "end_time": "2026-12-14T10:21:48.832468+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:13.316016",
++     "start_time": "2026-12-14T10:21:48.819261+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -1945,10 +1881,10 @@
+    "id": "bca38d34",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.005585,
+-     "end_time": "2026-12-20T20:52:13.337030",
++     "duration": 0.0,
++     "end_time": "2026-12-14T10:21:48.835833+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:13.331445",
++     "start_time": "2026-12-14T10:21:48.835833+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -1964,13 +1900,13 @@
+     "4. La jambe **K** est la seule **non dégénérée** à taille égale, et son **ordre est stable entre les deux blocs** (populiste < délibératif < fable). Il contredit pourtant la prédiction dans sa seconde moitié : ce n'est pas le délibératif qui est le moins compressible, c'est la fable. K mesure la **richesse en formes de labeling**, pas l'irréversibilité d'un discours.\n",
+     "5. Le **témoin 4** (§5.4) est **rouge sur les deux specimens**, et le carnet nomme la raison : la lecture `GRAPH` coïncide avec la sémantique cible sur des AF aussi peu profonds, donc la comparaison n'a pas de marge. C'est un défaut de **prémisse**, pas un verdict sur le collage.\n",
+     "6. Deux des quatre lectures sont **redondantes** sur ces specimens (`STRUCT` et `RDF` prédisent la même chose), et la lecture lexicale **s'inverse** d'une fable à l'autre : un marqueur de surface ne porte pas de polarité stable.\n",
+-    "7. La **section 8** ajoute une API explicite `belief_trajectory_events` sans changer `belief_trajectory`. Le témoin JTMS passe de `claim=True` à `claim=None` après retrait de sa prémisse. Après le fix de l'instrument (#30915 : loi stationnaire vraie de la TPM, plancher explicite), σ observé et σ des nuls sont tous deux au **plancher de l'instrument** : **z(σ) est indéfini** pour les quatre scénarios — la dispersion du null est de la poussière numérique, pas un nuage. Seul **K** reste comparable : le code MDL **par épisodes** (reset du code prédictif aux frontières de trajectoire, invariant à l'ordre des blocs là où l'ancien code aplati variait de plusieurs centaines de bits) est **sous la moyenne du null** dans les quatre scénarios. Les quatre lignes correspondent toutefois à des **scénarios déclarés**, pas à quatre mécanismes distincts : incompatibilités, réinterprétations et révisions coûteuses partagent le même motif de six alternances retrait/ajout entre deux arguments (12 événements, 6 retraits). Leurs z restent descriptifs : ils ne permettent pas d'attribuer un effet propre à chaque intitulé ni ne sont des tests de significativité.\n",
++    "7. La **section 8** ajoute une API explicite `belief_trajectory_events` sans changer `belief_trajectory`. Le témoin JTMS passe de `claim=True` à `claim=None` après retrait de sa prémisse. Les écarts-types des nulls de σ et K sont strictement positifs, donc les z sont calculables. Les quatre lignes correspondent toutefois à des **scénarios déclarés**, pas à quatre mécanismes distincts : incompatibilités, réinterprétations et révisions coûteuses partagent le même motif de six alternances retrait/ajout entre deux arguments (12 événements, 6 retraits). Leurs z restent descriptifs : ils ne permettent pas d'attribuer un effet propre à chaque intitulé ni ne sont des tests de significativité.\n",
+     "\n",
+-    "**Ce que cela change pour la note de conception.** L'hypothèse « σ porte la thèse, K la nuance » reste **non soutenue** par ces mesures. Après le fix de l'instrument (#30915), z(σ) est **indéfini** — σ observé et null sont au plancher — et K, mesuré par épisodes, est **sous la moyenne du null dans les quatre scénarios**. Comme trois étiquettes partagent le même motif d'événements, ces écarts ne démontrent pas une différence entre familles. Le capstone livre la capacité événementielle et un résultat borné aux scénarios effectivement simulés, pas un proxy universel de l'irréversibilité discursive.\n",
++    "**Ce que cela change pour la note de conception.** L'hypothèse « σ porte la thèse, K la nuance » reste **non soutenue** par ces mesures. σ reste sous la moyenne du null pour les quatre scénarios étiquetés ; K est au-dessus pour deux. Comme trois étiquettes partagent le même motif d'événements, ces écarts ne démontrent pas une différence entre familles. Le capstone livre la capacité événementielle et un résultat borné aux scénarios effectivement simulés, pas un proxy universel de l'irréversibilité discursive.\n",
+     "\n",
+     "**Ce qui reste ouvert.** Définir des protocoles distincts pour les engagements incompatibles, les réinterprétations et les révisions coûteuses, puis mesurer séparément leur coût ; invoquer les opérateurs de révision CrMas plutôt que les événements abstraits `add` / `retract` ; et appliquer le protocole des quatre lectures à un corpus **annoté** de taille suffisante, seul moyen de donner une marge à la comparaison du témoin 4. La réinterprétation est ici représentée par le basculement entre les extrémités d'une attaque existante ; les révisions coûteuses par trois cycles de quatre événements, identiques dans leur motif abstrait aux alternances des engagements incompatibles. Ce sont des scénarios déclarés, pas des annotations humaines.\n",
+     "\n",
+-    "**Ce que ce carnet ne fait pas, et le dit.** Il ne rejoue pas les trois carnets de graine (ils restent les accrétions du palier), il ne déchiffre pas le corpus chiffré nommé (la passphrase n'est pas disponible sur cette lane, ces pièces restent `SOURCE_INDISPONIBLE`), et il ne fabrique aucun extrait d'une œuvre sous droits : le discours de Chaplin se lit sur une copie locale hors dépôt (variable `ICT_CHAPLIN_SPEECH_HTML`, à défaut la page officielle puis son instantané), et seuls ses comptes sont publiés.\n"
++    "**Ce que ce carnet ne fait pas, et le dit.** Il ne rejoue pas les trois carnets de graine (ils restent les accrétions du palier), il ne déchiffre pas le corpus chiffré nommé (la passphrase n'est pas disponible sur cette lane, ces pièces restent `SOURCE_INDISPONIBLE`), et il ne fabrique aucun extrait d'une œuvre sous droits : le discours de Chaplin est récupéré à l'exécution et seuls ses comptes sont publiés."
+    ]
+   },
+   {
+@@ -1978,10 +1914,10 @@
+    "id": "ea282c1e",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.005013,
+-     "end_time": "2026-12-20T20:52:13.346049",
++     "duration": 0.012007,
++     "end_time": "2026-12-14T10:21:48.847840+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:13.341036",
++     "start_time": "2026-12-14T10:21:48.835833+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -1998,10 +1934,10 @@
+    "id": "fa3003bb",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.004865,
+-     "end_time": "2026-12-20T20:52:13.354986",
++     "duration": 0.004006,
++     "end_time": "2026-12-14T10:21:48.856066+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:13.350121",
++     "start_time": "2026-12-14T10:21:48.852060+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -2013,7 +1949,7 @@
+     "\n",
+     "La mesure ne compare pas quatre séquences d'événements distinctes. Les scénarios « engagements incompatibles », « réinterprétation » et « révision coûteuse » exécutent tous six alternances retrait/ajout entre deux arguments : 12 événements, dont 6 retraits. Ils diffèrent par le couple d'arguments sélectionné et par l'AF ; la variante dite « coûteuse » n'a donc pas de coût d'événement distinct dans ce protocole. Les quatre lignes de résultats sont des comparaisons descriptives de scénarios, pas une mesure d'effet propre à quatre mécanismes.\n",
+     "\n",
+-    "Pour les scénarios incompatibles et coûteux, une attaque réciproque est ajoutée si le graphe n'a pas déjà de paire mutuelle ; pour la réinterprétation, le couple provient d'une attaque orientée existante. Ce sont des manipulations déclarées, pas des propriétés du codage des fables. Le null conserve les degrés entrants/sortants par échanges d'arêtes, comme en section 5. Chaque scénario est évalué sur des séquences répétées, avec les mêmes conventions de signature et de TPM ; la loi stationnaire de la TPM agrégée — deux classes fermées disjointes, une par AF — suit la convention déclarée de mélange équipondéré des lois par classe, et le code MDL est mesuré **par épisodes** (le code prédictif est remis à zéro à chaque frontière de trajectoire), ce qui le rend invariant à l'ordre des blocs là où l'ancien code aplati variait de plusieurs centaines de bits selon cet ordre. Un z-score n'est rapporté que si l'écart-type empirique du null dépasse le **plancher de l'instrument** (pour σ : 10⁻⁶ — sous ce plancher, la dispersion du null est de la poussière numérique, pas un nuage).\n",
++    "Pour les scénarios incompatibles et coûteux, une attaque réciproque est ajoutée si le graphe n'a pas déjà de paire mutuelle ; pour la réinterprétation, le couple provient d'une attaque orientée existante. Ce sont des manipulations déclarées, pas des propriétés du codage des fables. Le null conserve les degrés entrants/sortants par échanges d'arêtes, comme en section 5. Chaque scénario est évalué sur des séquences répétées, avec les mêmes conventions de signature, TPM et code MDL ; un z-score n'est rapporté que si l'écart-type empirique du null est strictement positif.\n",
+     "\n",
+     "Le JTMS existant est également invoqué comme témoin d'une rétractation de justification : il montre qu'une croyance soutenue peut redevenir inconnue quand sa prémisse est retirée. Ce témoin valide le mécanisme de maintenance ; les métriques σ/K ci-dessous portent sur les trajectoires d'AF, pas sur les états internes du JTMS ni sur les opérateurs CrMas JVM."
+    ]
+@@ -2024,16 +1960,16 @@
+    "id": "306e3842",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-20T20:52:13.366497Z",
+-     "iopub.status.busy": "2026-12-20T20:52:13.366115Z",
+-     "iopub.status.idle": "2026-12-20T20:52:17.254759Z",
+-     "shell.execute_reply": "2026-12-20T20:52:17.254013Z"
++     "iopub.execute_input": "2026-12-14T10:21:48.866162Z",
++     "iopub.status.busy": "2026-12-14T10:21:48.865846Z",
++     "iopub.status.idle": "2026-12-14T10:25:20.585492Z",
++     "shell.execute_reply": "2026-12-14T10:25:20.584645Z"
+     },
+     "papermill": {
+-     "duration": 3.895699,
+-     "end_time": "2026-12-20T20:52:17.254990",
++     "duration": 211.724548,
++     "end_time": "2026-12-14T10:25:20.584615+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:13.359291",
++     "start_time": "2026-12-14T10:21:48.860067+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -2053,43 +1989,38 @@
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "withdrawals                    9.753e-08      4160.89         4.00    2.151e-09          nan    5.138e+01       -0.271\n"
++      "withdrawals                    1.773e-03      3195.43         4.00    2.717e-03       -0.437    4.866e+01        0.548\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "incompatible commitments       6.835e-08      2752.55         6.00    5.595e-09          nan    7.131e+01       -0.526\n"
++      "incompatible commitments       4.197e-03      2062.06         6.00    6.097e-03       -0.596    5.531e+02       -0.579\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "reinterpretations              7.897e-08      4182.99         6.00    2.469e-09          nan    1.131e+02       -1.076\n"
++      "reinterpretations              1.687e-02      3632.98         6.00    1.062e-02       -0.480    1.785e+02        0.736\n"
+      ]
+     },
+     {
+      "name": "stdout",
+      "output_type": "stream",
+      "text": [
+-      "costly revisions               6.968e-08      2753.67         6.00    5.273e-09          nan    6.821e+01       -0.390\n",
++      "costly revisions               5.502e-03      2071.82         6.00    6.825e-03       -0.351    4.362e+02       -0.314\n",
+       "\n",
+       "Échantillon apparié : 12 trajectoires observées par AF et par nul ; 60 nuls par famille.\n",
+       "Le z est descriptif (écart observé / écart-type du null), pas un test de significativité.\n",
+-      "z(σ) est défini uniquement si l’écart-type du null dépasse le plancher de l’instrument (1e-06) : sous ce plancher, la dispersion du null est de la poussière numérique, pas un nuage.\n"
++      "Il est défini uniquement quand l’écart-type échantillonnal du null est > 0.\n"
+      ]
+     }
+    ],
+    "source": [
+-    "from ict import time_arrow\n",
+     "from ict import truth_maintenance as truth\n",
+     "\n",
+-    "PLANCHER_SIGMA = 1e-6  # plancher de l'instrument : poussiere mesuree <= 1.1e-7\n",
+-    "                       # sur 244 TPM (observees + nuls) apres le fix #30915 ;\n",
+-    "                       # tout sigma sous ce plancher est une absence de mesure.\n",
+-    "\n",
+     "\n",
+     "def _scenario_af(af, family):\n",
+     "    \"\"\"Return the declared AF manipulation needed by a scenario family.\"\"\"\n",
+@@ -2148,29 +2079,22 @@
+     "\n",
+     "\n",
+     "def _event_metrics(frameworks, family, rng, runs_per_af):\n",
+-    "    episodes, revision_costs = [], []\n",
++    "    states, transitions, revision_costs = [], [], []\n",
+     "    for af in frameworks:\n",
+     "        scenario = _scenario_af(af, family)\n",
+     "        for _ in range(runs_per_af):\n",
+     "            events = _events_for_family(scenario, family, rng)\n",
+     "            labels = arg.belief_trajectory_events(scenario, events, include_empty=True)\n",
+     "            encoded = [arg.state_signature(lab, n_args=scenario.n()) for lab in labels]\n",
+-    "            episodes.append(encoded)  # frontiere d'episode = reset du code predictif\n",
++    "            states.extend(encoded)\n",
++    "            transitions.extend(zip(encoded, encoded[1:]))\n",
+     "            revision_costs.append(sum(op == 'retract' for op, _ in events))\n",
+-    "    transitions = [t for ep in episodes for t in zip(ep, ep[1:])]\n",
+     "    P, _ = tpm_estimation.tpm_from_transitions(transitions, unseen='self')\n",
+-    "    # La TPM poolee de deux AF porte deux classes fermees disjointes (une par\n",
+-    "    # AF) : la loi stationnaire n'y est pas unique. Convention DECLAREE :\n",
+-    "    # mixture equiponderee des lois par classe (#30915).\n",
+-    "    pi = time_arrow.stationary_distribution(P, closed_class_policy='mixture')\n",
+-    "    k_code = mdl.two_part_code_episodes(episodes)\n",
+     "    return {\n",
+-    "        'sigma': time_arrow.entropy_production(P, pi),\n",
+-    "        'n_closed_classes': len(time_arrow.closed_classes(P)),\n",
+-    "        'K': k_code['total_bits'],\n",
+-    "        'K_per_transition': k_code['bits_per_transition'],\n",
++    "        'sigma': arg.discourse_irreversibility(P)['sigma'],\n",
++    "        'K': mdl.two_part_code(states, split=0.5)['total_bits'],\n",
+     "        'revision_events_mean': float(np.mean(revision_costs)),\n",
+-    "        'n_states': sum(len(ep) for ep in episodes),\n",
++    "        'n_states': len(states),\n",
+     "    }\n",
+     "\n",
+     "\n",
+@@ -2214,7 +2138,7 @@
+     "    sd_sigma = float(np.std(null_sigma, ddof=1))\n",
+     "    sd_k = float(np.std(null_k, ddof=1))\n",
+     "    z_sigma = ((observed['sigma'] - float(np.mean(null_sigma))) / sd_sigma\n",
+-    "               if sd_sigma > PLANCHER_SIGMA else float('nan'))\n",
++    "               if sd_sigma > 0 else float('nan'))\n",
+     "    z_k = ((observed['K'] - float(np.mean(null_k))) / sd_k\n",
+     "           if sd_k > 0 else float('nan'))\n",
+     "    mesures_non_monotones[family] = {\n",
+@@ -2233,9 +2157,7 @@
+     "print('\\nÉchantillon apparié : %d trajectoires observées par AF et par nul ; %d nuls par famille.'\n",
+     "      % (N_RUNS_FAMILLE, N_NULS_EVENEMENTS))\n",
+     "print('Le z est descriptif (écart observé / écart-type du null), pas un test de significativité.')\n",
+-    "print('z(σ) est défini uniquement si l’écart-type du null dépasse le plancher de l’instrument (%.0e) :'\n",
+-    "      ' sous ce plancher, la dispersion du null est de la poussière numérique, pas un nuage.'\n",
+-    "      % PLANCHER_SIGMA)"
++    "print('Il est défini uniquement quand l’écart-type échantillonnal du null est > 0.')"
+    ]
+   },
+   {
+@@ -2244,16 +2166,16 @@
+    "id": "12f9eafb",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-12-20T20:52:17.266503Z",
+-     "iopub.status.busy": "2026-12-20T20:52:17.266303Z",
+-     "iopub.status.idle": "2026-12-20T20:52:17.270622Z",
+-     "shell.execute_reply": "2026-12-20T20:52:17.270042Z"
++     "iopub.execute_input": "2026-12-14T10:25:20.598439Z",
++     "iopub.status.busy": "2026-12-14T10:25:20.598029Z",
++     "iopub.status.idle": "2026-12-14T10:25:20.603021Z",
++     "shell.execute_reply": "2026-12-14T10:25:20.602346Z"
+     },
+     "papermill": {
+-     "duration": 0.010448,
+-     "end_time": "2026-12-20T20:52:17.270985",
++     "duration": 0.018696,
++     "end_time": "2026-12-14T10:25:20.603311+00:00",
+      "exception": false,
+-     "start_time": "2026-12-20T20:52:17.260537",
++     "start_time": "2026-12-14T10:25:20.584615+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -2265,30 +2187,25 @@
+      "text": [
+       "\n",
+       "Verdict descriptif par famille (observé comparé au null apparié)\n",
+-      "withdrawals                   SIGMA_INDEFINI (sd du null sous le plancher) ; K_BELOW_NULL\n",
+-      "incompatible commitments      SIGMA_INDEFINI (sd du null sous le plancher) ; K_BELOW_NULL\n",
+-      "reinterpretations             SIGMA_INDEFINI (sd du null sous le plancher) ; K_BELOW_NULL\n",
+-      "costly revisions              SIGMA_INDEFINI (sd du null sous le plancher) ; K_BELOW_NULL\n"
++      "withdrawals                   SIGMA_BELOW_NULL ; K_AT_OR_ABOVE_NULL\n",
++      "incompatible commitments      SIGMA_BELOW_NULL ; K_BELOW_NULL\n",
++      "reinterpretations             SIGMA_BELOW_NULL ; K_AT_OR_ABOVE_NULL\n",
++      "costly revisions              SIGMA_BELOW_NULL ; K_BELOW_NULL\n"
+      ]
+     }
+    ],
+    "source": [
+     "# Verdicts descriptifs explicites : le signe ne constitue pas un test statistique.\n",
+-    "# z(sigma) peut etre INDEFINI : sigma observe et null au plancher de l'instrument\n",
+-    "# (sd du null = poussiere, pas un nuage). On l'affiche au lieu de le masquer\n",
+-    "# derriere un SIGMA_AT_OR_ABOVE_NULL fallacieux (nan < 0 est False).\n",
+-    "import math\n",
+-    "\n",
+-    "assert all(mesures_non_monotones[f]['null_K_sd'] > 0\n",
+-    "           for f in FAMILLES_EVENEMENTS), 'null K dégénéré : z(K) non définissable'\n",
++    "assert all(\n",
++    "    mesures_non_monotones[f]['null_sigma_sd'] > 0\n",
++    "    and mesures_non_monotones[f]['null_K_sd'] > 0\n",
++    "    for f in FAMILLES_EVENEMENTS\n",
++    "), 'null dégénéré : z-score non définissable pour au moins une famille'\n",
+     "\n",
+     "print('\\nVerdict descriptif par famille (observé comparé au null apparié)')\n",
+     "for family in FAMILLES_EVENEMENTS:\n",
+     "    r = mesures_non_monotones[family]\n",
+-    "    verdict_sigma = ('SIGMA_INDEFINI (sd du null sous le plancher)'\n",
+-    "                     if math.isnan(r['sigma_z'])\n",
+-    "                     else ('SIGMA_BELOW_NULL' if r['sigma_z'] < 0\n",
+-    "                           else 'SIGMA_AT_OR_ABOVE_NULL'))\n",
++    "    verdict_sigma = 'SIGMA_BELOW_NULL' if r['sigma_z'] < 0 else 'SIGMA_AT_OR_ABOVE_NULL'\n",
+     "    verdict_k = 'K_BELOW_NULL' if r['K_z'] < 0 else 'K_AT_OR_ABOVE_NULL'\n",
+     "    print('%-29s %s ; %s' % (family, verdict_sigma, verdict_k))"
+    ]
+@@ -2317,14 +2234,14 @@
+   },
+   "papermill": {
+    "default_parameters": {},
+-   "duration": 16.88229,
+-   "end_time": "2026-12-20T20:52:17.632078",
++   "duration": 218.283941,
++   "end_time": "2026-12-14T10:25:20.849306+00:00",
+    "environment_variables": {},
+    "exception": null,
+    "input_path": "ICT-Argumentation-Capstone-Python.ipynb",
+-   "output_path": "ICT-Argumentation-Capstone-Python_output.ipynb",
++   "output_path": "ICT-Argumentation-Capstone-Python.ipynb",
+    "parameters": {},
+-   "start_time": "2026-12-20T20:52:00.749788",
++   "start_time": "2026-12-14T10:21:42.565365+00:00",
+    "version": "2.7.0"
+   }
+  },
+diff --git a/MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-QBFAcceptance-Python.ipynb b/MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-QBFAcceptance-Python.ipynb
+index f0a9533368..2c72ecc05c 100644
+--- a/MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-QBFAcceptance-Python.ipynb
++++ b/MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-QBFAcceptance-Python.ipynb
+@@ -5,10 +5,10 @@
+    "id": "0edd9247",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.00451,
+-     "end_time": "2026-11-07T17:06:43.370742+00:00",
++     "duration": 0.022404,
++     "end_time": "2026-12-20T11:50:09.849511+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:43.366232+00:00",
++     "start_time": "2026-12-20T11:50:09.827107+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -34,10 +34,10 @@
+    "id": "feaad7ac",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.004968,
+-     "end_time": "2026-11-07T17:06:43.378424+00:00",
++     "duration": 0.069875,
++     "end_time": "2026-12-20T11:50:09.975400+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:43.373456+00:00",
++     "start_time": "2026-12-20T11:50:09.905525+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -54,16 +54,16 @@
+    "id": "5a1c2718",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-11-07T17:06:43.385063Z",
+-     "iopub.status.busy": "2026-11-07T17:06:43.384774Z",
+-     "iopub.status.idle": "2026-11-07T17:06:44.177229Z",
+-     "shell.execute_reply": "2026-11-07T17:06:44.175930Z"
++     "iopub.execute_input": "2026-12-20T11:50:10.115104Z",
++     "iopub.status.busy": "2026-12-20T11:50:10.114245Z",
++     "iopub.status.idle": "2026-12-20T11:51:30.130249Z",
++     "shell.execute_reply": "2026-12-20T11:51:30.127213Z"
+     },
+     "papermill": {
+-     "duration": 0.796902,
+-     "end_time": "2026-11-07T17:06:44.177960+00:00",
++     "duration": 80.071082,
++     "end_time": "2026-12-20T11:51:30.133097+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:43.381058+00:00",
++     "start_time": "2026-12-20T11:50:10.062015+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -101,10 +101,10 @@
+    "id": "1eed2a40",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.002346,
+-     "end_time": "2026-11-07T17:06:44.183116+00:00",
++     "duration": 0.05636,
++     "end_time": "2026-12-20T11:51:30.219829+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.180770+00:00",
++     "start_time": "2026-12-20T11:51:30.163469+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -123,16 +123,16 @@
+    "id": "b6a6a20b",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-11-07T17:06:44.189769Z",
+-     "iopub.status.busy": "2026-11-07T17:06:44.189051Z",
+-     "iopub.status.idle": "2026-11-07T17:06:44.194613Z",
+-     "shell.execute_reply": "2026-11-07T17:06:44.193403Z"
++     "iopub.execute_input": "2026-12-20T11:51:30.357925Z",
++     "iopub.status.busy": "2026-12-20T11:51:30.356598Z",
++     "iopub.status.idle": "2026-12-20T11:51:30.371840Z",
++     "shell.execute_reply": "2026-12-20T11:51:30.367705Z"
+     },
+     "papermill": {
+-     "duration": 0.009491,
+-     "end_time": "2026-11-07T17:06:44.195310+00:00",
++     "duration": 0.097958,
++     "end_time": "2026-12-20T11:51:30.391951+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.185819+00:00",
++     "start_time": "2026-12-20T11:51:30.293993+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -160,10 +160,10 @@
+    "id": "3b5e0956",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.002101,
+-     "end_time": "2026-11-07T17:06:44.199663+00:00",
++     "duration": 0.058403,
++     "end_time": "2026-12-20T11:51:30.498479+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.197562+00:00",
++     "start_time": "2026-12-20T11:51:30.440076+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -185,16 +185,16 @@
+    "id": "44e2e870",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-11-07T17:06:44.205118Z",
+-     "iopub.status.busy": "2026-11-07T17:06:44.204942Z",
+-     "iopub.status.idle": "2026-11-07T17:06:44.209626Z",
+-     "shell.execute_reply": "2026-11-07T17:06:44.208785Z"
++     "iopub.execute_input": "2026-12-20T11:51:30.609021Z",
++     "iopub.status.busy": "2026-12-20T11:51:30.608172Z",
++     "iopub.status.idle": "2026-12-20T11:51:30.624966Z",
++     "shell.execute_reply": "2026-12-20T11:51:30.621928Z"
+     },
+     "papermill": {
+-     "duration": 0.008115,
+-     "end_time": "2026-11-07T17:06:44.210075+00:00",
++     "duration": 0.062221,
++     "end_time": "2026-12-20T11:51:30.626219+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.201960+00:00",
++     "start_time": "2026-12-20T11:51:30.563998+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -226,10 +226,10 @@
+    "id": "fa71ae7d",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.002139,
+-     "end_time": "2026-11-07T17:06:44.214594+00:00",
++     "duration": 0.031582,
++     "end_time": "2026-12-20T11:51:30.692306+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.212455+00:00",
++     "start_time": "2026-12-20T11:51:30.660724+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -246,16 +246,16 @@
+    "id": "b78d6161",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-11-07T17:06:44.221533Z",
+-     "iopub.status.busy": "2026-11-07T17:06:44.221258Z",
+-     "iopub.status.idle": "2026-11-07T17:06:44.226426Z",
+-     "shell.execute_reply": "2026-11-07T17:06:44.225584Z"
++     "iopub.execute_input": "2026-12-20T11:51:30.784445Z",
++     "iopub.status.busy": "2026-12-20T11:51:30.783340Z",
++     "iopub.status.idle": "2026-12-20T11:51:30.800058Z",
++     "shell.execute_reply": "2026-12-20T11:51:30.797446Z"
+     },
+     "papermill": {
+-     "duration": 0.010209,
+-     "end_time": "2026-11-07T17:06:44.226990+00:00",
++     "duration": 0.066582,
++     "end_time": "2026-12-20T11:51:30.802448+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.216781+00:00",
++     "start_time": "2026-12-20T11:51:30.735866+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -292,10 +292,10 @@
+    "id": "1ec88e9f",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.002158,
+-     "end_time": "2026-11-07T17:06:44.231425+00:00",
++     "duration": 0.040747,
++     "end_time": "2026-12-20T11:51:30.865304+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.229267+00:00",
++     "start_time": "2026-12-20T11:51:30.824557+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -311,10 +311,10 @@
+    "id": "ex1-md",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.002199,
+-     "end_time": "2026-11-07T17:06:44.236664+00:00",
++     "duration": 0.033744,
++     "end_time": "2026-12-20T11:51:30.946382+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.234465+00:00",
++     "start_time": "2026-12-20T11:51:30.912638+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -337,16 +337,16 @@
+    "id": "ex1-stub",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-11-07T17:06:44.242557Z",
+-     "iopub.status.busy": "2026-11-07T17:06:44.242042Z",
+-     "iopub.status.idle": "2026-11-07T17:06:44.246413Z",
+-     "shell.execute_reply": "2026-11-07T17:06:44.245363Z"
++     "iopub.execute_input": "2026-12-20T11:51:31.021234Z",
++     "iopub.status.busy": "2026-12-20T11:51:31.020029Z",
++     "iopub.status.idle": "2026-12-20T11:51:31.032276Z",
++     "shell.execute_reply": "2026-12-20T11:51:31.030097Z"
+     },
+     "papermill": {
+-     "duration": 0.008112,
+-     "end_time": "2026-11-07T17:06:44.247049+00:00",
++     "duration": 0.051068,
++     "end_time": "2026-12-20T11:51:31.034155+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.238937+00:00",
++     "start_time": "2026-12-20T11:51:30.983087+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -376,10 +376,10 @@
+    "id": "aa50a292",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.00234,
+-     "end_time": "2026-11-07T17:06:44.251815+00:00",
++     "duration": 0.049757,
++     "end_time": "2026-12-20T11:51:31.120008+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.249475+00:00",
++     "start_time": "2026-12-20T11:51:31.070251+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -396,16 +396,16 @@
+    "id": "727349c1",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-11-07T17:06:44.257558Z",
+-     "iopub.status.busy": "2026-11-07T17:06:44.257397Z",
+-     "iopub.status.idle": "2026-11-07T17:06:44.261993Z",
+-     "shell.execute_reply": "2026-11-07T17:06:44.260996Z"
++     "iopub.execute_input": "2026-12-20T11:51:31.244076Z",
++     "iopub.status.busy": "2026-12-20T11:51:31.242786Z",
++     "iopub.status.idle": "2026-12-20T11:51:31.255947Z",
++     "shell.execute_reply": "2026-12-20T11:51:31.253195Z"
+     },
+     "papermill": {
+-     "duration": 0.008274,
+-     "end_time": "2026-11-07T17:06:44.262489+00:00",
++     "duration": 0.080835,
++     "end_time": "2026-12-20T11:51:31.257420+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.254215+00:00",
++     "start_time": "2026-12-20T11:51:31.176585+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -435,10 +435,10 @@
+    "id": "22971c06",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.00216,
+-     "end_time": "2026-11-07T17:06:44.267461+00:00",
++     "duration": 0.032938,
++     "end_time": "2026-12-20T11:51:31.321976+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.265301+00:00",
++     "start_time": "2026-12-20T11:51:31.289038+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -452,10 +452,10 @@
+    "id": "ab0fd171",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.002435,
+-     "end_time": "2026-11-07T17:06:44.272257+00:00",
++     "duration": 0.029899,
++     "end_time": "2026-12-20T11:51:31.386763+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.269822+00:00",
++     "start_time": "2026-12-20T11:51:31.356864+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -474,16 +474,16 @@
+    "id": "e0ecd328",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-11-07T17:06:44.278024Z",
+-     "iopub.status.busy": "2026-11-07T17:06:44.277802Z",
+-     "iopub.status.idle": "2026-11-07T17:06:44.282555Z",
+-     "shell.execute_reply": "2026-11-07T17:06:44.281671Z"
++     "iopub.execute_input": "2026-12-20T11:51:31.456809Z",
++     "iopub.status.busy": "2026-12-20T11:51:31.455291Z",
++     "iopub.status.idle": "2026-12-20T11:51:31.471674Z",
++     "shell.execute_reply": "2026-12-20T11:51:31.468913Z"
+     },
+     "papermill": {
+-     "duration": 0.008363,
+-     "end_time": "2026-11-07T17:06:44.283017+00:00",
++     "duration": 0.053796,
++     "end_time": "2026-12-20T11:51:31.472495+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.274654+00:00",
++     "start_time": "2026-12-20T11:51:31.418699+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -516,10 +516,10 @@
+    "id": "83154009",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.00222,
+-     "end_time": "2026-11-07T17:06:44.287935+00:00",
++     "duration": 0.035713,
++     "end_time": "2026-12-20T11:51:31.538373+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.285715+00:00",
++     "start_time": "2026-12-20T11:51:31.502660+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -537,16 +537,16 @@
+    "id": "13e6880c",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-11-07T17:06:44.293521Z",
+-     "iopub.status.busy": "2026-11-07T17:06:44.293369Z",
+-     "iopub.status.idle": "2026-11-07T17:06:44.298032Z",
+-     "shell.execute_reply": "2026-11-07T17:06:44.297083Z"
++     "iopub.execute_input": "2026-12-20T11:51:31.635049Z",
++     "iopub.status.busy": "2026-12-20T11:51:31.634299Z",
++     "iopub.status.idle": "2026-12-20T11:51:31.643201Z",
++     "shell.execute_reply": "2026-12-20T11:51:31.641284Z"
+     },
+     "papermill": {
+-     "duration": 0.008234,
+-     "end_time": "2026-11-07T17:06:44.298524+00:00",
++     "duration": 0.05879,
++     "end_time": "2026-12-20T11:51:31.644398+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.290290+00:00",
++     "start_time": "2026-12-20T11:51:31.585608+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -578,10 +578,10 @@
+    "id": "c2da0e8c",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.002254,
+-     "end_time": "2026-11-07T17:06:44.303298+00:00",
++     "duration": 0.053018,
++     "end_time": "2026-12-20T11:51:31.710529+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.301044+00:00",
++     "start_time": "2026-12-20T11:51:31.657511+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -597,10 +597,10 @@
+    "id": "ex2-md",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.002418,
+-     "end_time": "2026-11-07T17:06:44.308115+00:00",
++     "duration": 0.080912,
++     "end_time": "2026-12-20T11:51:31.880917+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.305697+00:00",
++     "start_time": "2026-12-20T11:51:31.800005+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -621,16 +621,16 @@
+    "id": "ex2-stub",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-11-07T17:06:44.316500Z",
+-     "iopub.status.busy": "2026-11-07T17:06:44.316175Z",
+-     "iopub.status.idle": "2026-11-07T17:06:44.319058Z",
+-     "shell.execute_reply": "2026-11-07T17:06:44.318579Z"
++     "iopub.execute_input": "2026-12-20T11:51:31.986867Z",
++     "iopub.status.busy": "2026-12-20T11:51:31.985484Z",
++     "iopub.status.idle": "2026-12-20T11:51:31.999265Z",
++     "shell.execute_reply": "2026-12-20T11:51:31.995797Z"
+     },
+     "papermill": {
+-     "duration": 0.009212,
+-     "end_time": "2026-11-07T17:06:44.319537+00:00",
++     "duration": 0.057386,
++     "end_time": "2026-12-20T11:51:32.001750+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.310325+00:00",
++     "start_time": "2026-12-20T11:51:31.944364+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -660,10 +660,10 @@
+    "id": "591a50bd",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.00241,
+-     "end_time": "2026-11-07T17:06:44.324451+00:00",
++     "duration": 0.031164,
++     "end_time": "2026-12-20T11:51:32.059593+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.322041+00:00",
++     "start_time": "2026-12-20T11:51:32.028429+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -682,16 +682,16 @@
+    "id": "a89df56f",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-11-07T17:06:44.330552Z",
+-     "iopub.status.busy": "2026-11-07T17:06:44.330221Z",
+-     "iopub.status.idle": "2026-11-07T17:06:44.333797Z",
+-     "shell.execute_reply": "2026-11-07T17:06:44.333178Z"
++     "iopub.execute_input": "2026-12-20T11:51:32.128054Z",
++     "iopub.status.busy": "2026-12-20T11:51:32.127000Z",
++     "iopub.status.idle": "2026-12-20T11:51:32.141078Z",
++     "shell.execute_reply": "2026-12-20T11:51:32.138906Z"
+     },
+     "papermill": {
+-     "duration": 0.009448,
+-     "end_time": "2026-11-07T17:06:44.336363+00:00",
++     "duration": 0.050021,
++     "end_time": "2026-12-20T11:51:32.143414+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.326915+00:00",
++     "start_time": "2026-12-20T11:51:32.093393+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -721,10 +721,10 @@
+    "id": "6a4ddb23",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.005312,
+-     "end_time": "2026-11-07T17:06:44.344602+00:00",
++     "duration": 0.028404,
++     "end_time": "2026-12-20T11:51:32.203319+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.339290+00:00",
++     "start_time": "2026-12-20T11:51:32.174915+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -739,16 +739,16 @@
+    "id": "7ce8c0bf",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-11-07T17:06:44.353380Z",
+-     "iopub.status.busy": "2026-11-07T17:06:44.353206Z",
+-     "iopub.status.idle": "2026-11-07T17:06:44.357085Z",
+-     "shell.execute_reply": "2026-11-07T17:06:44.356515Z"
++     "iopub.execute_input": "2026-12-20T11:51:32.275959Z",
++     "iopub.status.busy": "2026-12-20T11:51:32.274751Z",
++     "iopub.status.idle": "2026-12-20T11:51:32.287772Z",
++     "shell.execute_reply": "2026-12-20T11:51:32.284675Z"
+     },
+     "papermill": {
+-     "duration": 0.009335,
+-     "end_time": "2026-11-07T17:06:44.357825+00:00",
++     "duration": 0.052602,
++     "end_time": "2026-12-20T11:51:32.289984+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.348490+00:00",
++     "start_time": "2026-12-20T11:51:32.237382+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -776,10 +776,10 @@
+    "id": "31e05926",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.00297,
+-     "end_time": "2026-11-07T17:06:44.367353+00:00",
++     "duration": 0.032752,
++     "end_time": "2026-12-20T11:51:32.351726+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.364383+00:00",
++     "start_time": "2026-12-20T11:51:32.318974+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -793,10 +793,10 @@
+    "id": "9686d627",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.002559,
+-     "end_time": "2026-11-07T17:06:44.380697+00:00",
++     "duration": 0.031462,
++     "end_time": "2026-12-20T11:51:32.422111+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.378138+00:00",
++     "start_time": "2026-12-20T11:51:32.390649+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -815,16 +815,16 @@
+    "id": "09749562",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-11-07T17:06:44.387182Z",
+-     "iopub.status.busy": "2026-11-07T17:06:44.386970Z",
+-     "iopub.status.idle": "2026-11-07T17:06:44.393479Z",
+-     "shell.execute_reply": "2026-11-07T17:06:44.393044Z"
++     "iopub.execute_input": "2026-12-20T11:51:32.494656Z",
++     "iopub.status.busy": "2026-12-20T11:51:32.493618Z",
++     "iopub.status.idle": "2026-12-20T11:51:32.513713Z",
++     "shell.execute_reply": "2026-12-20T11:51:32.510765Z"
+     },
+     "papermill": {
+-     "duration": 0.010593,
+-     "end_time": "2026-11-07T17:06:44.393906+00:00",
++     "duration": 0.059351,
++     "end_time": "2026-12-20T11:51:32.514783+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.383313+00:00",
++     "start_time": "2026-12-20T11:51:32.455432+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -868,10 +868,10 @@
+    "id": "0f0f1b22",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.003363,
+-     "end_time": "2026-11-07T17:06:44.400043+00:00",
++     "duration": 0.029327,
++     "end_time": "2026-12-20T11:51:32.575149+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.396680+00:00",
++     "start_time": "2026-12-20T11:51:32.545822+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -885,10 +885,10 @@
+    "id": "ex3-md",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.00246,
+-     "end_time": "2026-11-07T17:06:44.405041+00:00",
++     "duration": 0.033762,
++     "end_time": "2026-12-20T11:51:32.636783+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.402581+00:00",
++     "start_time": "2026-12-20T11:51:32.603021+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -909,16 +909,16 @@
+    "id": "ex3-stub",
+    "metadata": {
+     "execution": {
+-     "iopub.execute_input": "2026-11-07T17:06:44.414540Z",
+-     "iopub.status.busy": "2026-11-07T17:06:44.414294Z",
+-     "iopub.status.idle": "2026-11-07T17:06:44.416825Z",
+-     "shell.execute_reply": "2026-11-07T17:06:44.416368Z"
++     "iopub.execute_input": "2026-12-20T11:51:32.729470Z",
++     "iopub.status.busy": "2026-12-20T11:51:32.728650Z",
++     "iopub.status.idle": "2026-12-20T11:51:32.739716Z",
++     "shell.execute_reply": "2026-12-20T11:51:32.737667Z"
+     },
+     "papermill": {
+-     "duration": 0.006658,
+-     "end_time": "2026-11-07T17:06:44.417285+00:00",
++     "duration": 0.05774,
++     "end_time": "2026-12-20T11:51:32.742019+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.410627+00:00",
++     "start_time": "2026-12-20T11:51:32.684279+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -945,13 +945,1094 @@
+   },
+   {
+    "cell_type": "markdown",
+-   "id": "a05514bd",
++   "id": "d601a33b",
+    "metadata": {
+     "papermill": {
+-     "duration": 0.002309,
+-     "end_time": "2026-11-07T17:06:44.421959+00:00",
++     "duration": 0.041657,
++     "end_time": "2026-12-20T11:51:32.819201+00:00",
+      "exception": false,
+-     "start_time": "2026-11-07T17:06:44.419650+00:00",
++     "start_time": "2026-12-20T11:51:32.777544+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "source": [
++    "## 7. Extraction d’une stratégie QBF : de la validité à la fonction de Skolem\n",
++    "\n",
++    "**Place dans le parcours** : cette section prolonge l’acceptabilité QBF en explicitant ce que le verdict de validité ne fournit pas : la dépendance des choix existentiels à leurs observations antérieures. C’est une lecture approfondie de la strate 6, intégrée au carnet d’acceptabilité QBF.\n",
++    "\n",
++    "**Objectifs d’apprentissage** : distinguer le verdict de validité d’une QBF de l’extraction d’une stratégie témoin ; lire l’ordre des quantificateurs comme un ordre de choix ; énumérer exhaustivement les fonctions candidates sur un domaine booléen borné ; construire une famille de Skolem et vérifier qu’elle coïncide avec le verdict de l’organe ; mesurer pourquoi cette extraction exhaustive grossit très vite.\n",
++    "\n",
++    "**Prérequis** : variables booléennes, quantificateurs ∀ et ∃, fonctions Python et produit cartésien. **Durée estimée** : 40 min pour cette section.\n",
++    "\n",
++    "La section utilise l’organe `ict.qbf` pour les verdicts, une énumération pédagogique locale et une mesure de famille de Skolem pour les stratégies : ces trois résultats sont explicitement séparés."
++   ]
++  },
++  {
++   "cell_type": "markdown",
++   "id": "8a0802b8",
++   "metadata": {
++    "papermill": {
++     "duration": 0.039148,
++     "end_time": "2026-12-20T11:51:32.909149+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:32.870001+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "source": [
++    "### 7.1 Le même prédicat, deux ordres de choix\n",
++    "\n",
++    "On prend comme matrice l’égalité booléenne `x = y`, écrite `x ∧ y ∨ ¬x ∧ ¬y`. Dans `∀x ∃y`, le choix de `y` peut répondre à la valeur de `x` : une stratégie est une fonction de `x` vers `y`. Dans `∃y ∀x`, `y` est choisi avant que `x` soit connu : il doit être constant.\n",
++    "\n",
++    "Le prédicat et le domaine restent identiques. Seul le préfixe change. C’est ce qui permet d’isoler la notion de stratégie."
++   ]
++  },
++  {
++   "cell_type": "markdown",
++   "id": "a2a290b3",
++   "metadata": {
++    "papermill": {
++     "duration": 0.051267,
++     "end_time": "2026-12-20T11:51:33.014913+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:32.963646+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "source": [
++    "#### 7.1.1 Charger l’organe de validité\n",
++    "\n",
++    "Le module `ict.qbf` fournit `check_qbf`, qui évalue la formule quantifiée et retourne `(validité, message)`. Il ne retourne ni fonction de Skolem ni table de stratégie. Le code d’énumération qui suivra sera notre extraction locale, limitée à ce petit exemple."
++   ]
++  },
++  {
++   "cell_type": "code",
++   "execution_count": 14,
++   "id": "55179714",
++   "metadata": {
++    "execution": {
++     "iopub.execute_input": "2026-12-20T11:51:33.148515Z",
++     "iopub.status.busy": "2026-12-20T11:51:33.147592Z",
++     "iopub.status.idle": "2026-12-20T11:51:33.168046Z",
++     "shell.execute_reply": "2026-12-20T11:51:33.165970Z"
++    },
++    "papermill": {
++     "duration": 0.110249,
++     "end_time": "2026-12-20T11:51:33.170240+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:33.059991+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "outputs": [
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "Organe chargé : ict\\qbf.py\n"
++     ]
++    }
++   ],
++   "source": [
++    "# Locate and load the native QBF organ from the notebook or repository root.\n",
++    "import itertools\n",
++    "import sys\n",
++    "from pathlib import Path\n",
++    "from typing import Any\n",
++    "\n",
++    "candidates = []\n",
++    "for parent in (Path.cwd(), *Path.cwd().parents):\n",
++    "    candidates.append(parent)\n",
++    "    candidates.append(parent / \"MyIA.AI.Notebooks\" / \"IIT\" / \"ICT-Series\")\n",
++    "ICT_ROOT = next((path for path in candidates if (path / \"ict\" / \"qbf.py\").is_file()), None)\n",
++    "if ICT_ROOT is None:\n",
++    "    raise RuntimeError(\"ICT-Series introuvable depuis le répertoire courant\")\n",
++    "if str(ICT_ROOT) not in sys.path:\n",
++    "    sys.path.insert(0, str(ICT_ROOT))\n",
++    "\n",
++    "from ict import qbf\n",
++    "\n",
++    "print(\"Organe chargé :\", (ICT_ROOT / \"ict\" / \"qbf.py\").relative_to(ICT_ROOT))"
++   ]
++  },
++  {
++   "cell_type": "markdown",
++   "id": "65192325",
++   "metadata": {
++    "papermill": {
++     "duration": 0.039327,
++     "end_time": "2026-12-20T11:51:33.238311+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:33.198984+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "source": [
++    "#### 7.1.2 Verdicts de l’organe\n",
++    "\n",
++    "`check_qbf` lit la liste des quantificateurs de l’extérieur vers l’intérieur. On soumet d’abord `∀x ∃y (x = y)`, puis `∃y ∀x (x = y)`. Les appels mesurent la validité ; ils ne révèlent pas les choix qui constituent une stratégie."
++   ]
++  },
++  {
++   "cell_type": "code",
++   "execution_count": 15,
++   "id": "3605e595",
++   "metadata": {
++    "execution": {
++     "iopub.execute_input": "2026-12-20T11:51:33.321696Z",
++     "iopub.status.busy": "2026-12-20T11:51:33.320239Z",
++     "iopub.status.idle": "2026-12-20T11:51:33.337971Z",
++     "shell.execute_reply": "2026-12-20T11:51:33.334334Z"
++    },
++    "papermill": {
++     "duration": 0.055592,
++     "end_time": "2026-12-20T11:51:33.340001+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:33.284409+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "outputs": [
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "∀x ∃y (x = y) : (True, 'QBF VALID: x & y | !x & !y')\n",
++      "∃y ∀x (x = y) : (False, 'QBF INVALID: x & y | !x & !y')\n"
++     ]
++    }
++   ],
++   "source": [
++    "# Compare one equality under two orders of choice; only the first permits y to track x.\n",
++    "matrix_equality = \"x & y | !x & !y\"\n",
++    "\n",
++    "forall_exists = qbf.check_qbf(\n",
++    "    [{\"type\": \"forall\", \"vars\": [\"x\"]}, {\"type\": \"exists\", \"vars\": [\"y\"]}],\n",
++    "    matrix_equality,\n",
++    ")\n",
++    "exists_forall = qbf.check_qbf(\n",
++    "    [{\"type\": \"exists\", \"vars\": [\"y\"]}, {\"type\": \"forall\", \"vars\": [\"x\"]}],\n",
++    "    matrix_equality,\n",
++    ")\n",
++    "\n",
++    "print(\"∀x ∃y (x = y) :\", forall_exists)\n",
++    "print(\"∃y ∀x (x = y) :\", exists_forall)\n",
++    "assert forall_exists[0] is True\n",
++    "assert exists_forall[0] is False"
++   ]
++  },
++  {
++   "cell_type": "markdown",
++   "id": "f8d24feb",
++   "metadata": {
++    "papermill": {
++     "duration": 0.03088,
++     "end_time": "2026-12-20T11:51:33.396475+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:33.365595+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "source": [
++    "### Lecture des verdicts\n",
++    "\n",
++    "L’organe confirme ici `True` pour `∀x ∃y` et `False` pour `∃y ∀x`. La seconde formule échoue parce qu’aucun choix unique de `y` ne peut égaler simultanément les deux valeurs possibles de `x`. Ces booléens ne constituent pas une extraction : ils ne disent pas quelle réponse `y` choisir pour chaque `x`."
++   ]
++  },
++  {
++   "cell_type": "markdown",
++   "id": "bb4c4cd9",
++   "metadata": {
++    "papermill": {
++     "duration": 0.045525,
++     "end_time": "2026-12-20T11:51:33.480103+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:33.434578+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "source": [
++    "### 7.1.3 Énumérer les stratégies de `∀x ∃y`\n",
++    "\n",
++    "Une stratégie déterministe candidate est une fonction `f : {False, True} → {False, True}`. Pour deux entrées booléennes et une sortie booléenne, il existe exactement quatre tables possibles. Nous évaluons chacune sur **toutes** les entrées et conservons celles qui satisfont `f(x) = x` partout.\n",
++    "\n",
++    "Cette énumération est écrite dans le carnet, en dehors de `ict.qbf`. Elle illustre une extraction exhaustive bornée ; elle n’est ni renvoyée par l’organe `ict.qbf` ni un algorithme général de synthèse."
++   ]
++  },
++  {
++   "cell_type": "code",
++   "execution_count": 16,
++   "id": "fae0f68f",
++   "metadata": {
++    "execution": {
++     "iopub.execute_input": "2026-12-20T11:51:33.587341Z",
++     "iopub.status.busy": "2026-12-20T11:51:33.586595Z",
++     "iopub.status.idle": "2026-12-20T11:51:33.605337Z",
++     "shell.execute_reply": "2026-12-20T11:51:33.602661Z"
++    },
++    "papermill": {
++     "duration": 0.065941,
++     "end_time": "2026-12-20T11:51:33.612340+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:33.546399+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "outputs": [
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "{False: False, True: False} -> satisfait partout : False\n",
++      "{False: False, True: True} -> satisfait partout : True\n",
++      "{False: True, True: False} -> satisfait partout : False\n",
++      "{False: True, True: True} -> satisfait partout : False\n",
++      "Stratégie extraite localement : {False: False, True: True}\n"
++     ]
++    }
++   ],
++   "source": [
++    "# Enumerate all four Boolean response tables and keep those satisfying y = x.\n",
++    "boolean_domain = (False, True)\n",
++    "inputs = boolean_domain\n",
++    "candidate_tables = list(itertools.product(boolean_domain, repeat=len(inputs)))\n",
++    "\n",
++    "strategies = []\n",
++    "for outputs in candidate_tables:\n",
++    "    table = dict(zip(inputs, outputs))\n",
++    "    wins = all(table[x] == x for x in inputs)\n",
++    "    strategies.append((table, wins))\n",
++    "    print(f\"{table} -> satisfait partout : {wins}\")\n",
++    "\n",
++    "winning_strategies = [table for table, wins in strategies if wins]\n",
++    "assert len(candidate_tables) == 4\n",
++    "assert winning_strategies == [{False: False, True: True}]\n",
++    "print(\"Stratégie extraite localement :\", winning_strategies[0])"
++   ]
++  },
++  {
++   "cell_type": "markdown",
++   "id": "9be4740b",
++   "metadata": {
++    "papermill": {
++     "duration": 0.072472,
++     "end_time": "2026-12-20T11:51:33.751811+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:33.679339+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "source": [
++    "### Lecture de l’énumération\n",
++    "\n",
++    "Les quatre tables candidates ont été testées sur les deux valeurs de `x`. Une seule passe partout : `{False: False, True: True}`, c’est-à-dire la stratégie identité `y(x) = x`. Elle sert de témoin constructif de `∀x ∃y`. Le verdict booléen et la table sont donc deux livrables différents : le premier vient de `ict.qbf.check_qbf`, la seconde de l’énumérateur local affiché ci-dessus."
++   ]
++  },
++  {
++   "cell_type": "markdown",
++   "id": "933b162d",
++   "metadata": {
++    "papermill": {
++     "duration": 0.036969,
++     "end_time": "2026-12-20T11:51:33.835658+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:33.798689+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "source": [
++    "### Exercice 4 — stratégie pour l’inégalité\n",
++    "\n",
++    "**Contexte.** L'exemple guidé vient d'énumérer les quatre fonctions booléennes et de retenir celles qui vérifient l'égalité sur chaque entrée. **Objectif.** Adapter la vérification à `y ≠ x` et déterminer quelles tables satisfont `∀x ∃y (y ≠ x)`.\n",
++    "\n",
++    "**Indice.** Garder les mêmes deux entrées et quatre fonctions candidates ; modifier seulement le prédicat vérifié. **Étape 1.** Écrire le test pour une paire `(x, y)`. **Étape 2.** Exiger qu’il soit vrai pour les deux entrées. Le squelette reste volontairement à compléter."
++   ]
++  },
++  {
++   "cell_type": "code",
++   "execution_count": 17,
++   "id": "1e8051aa",
++   "metadata": {
++    "execution": {
++     "iopub.execute_input": "2026-12-20T11:51:33.938164Z",
++     "iopub.status.busy": "2026-12-20T11:51:33.936945Z",
++     "iopub.status.idle": "2026-12-20T11:51:33.949720Z",
++     "shell.execute_reply": "2026-12-20T11:51:33.946748Z"
++    },
++    "papermill": {
++     "duration": 0.062412,
++     "end_time": "2026-12-20T11:51:33.951654+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:33.889242+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "outputs": [
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "Exercice a completer\n"
++     ]
++    }
++   ],
++   "source": [
++    "# Exercice 4 — stratégie pour l’inégalité\n",
++    "# TODO etudiant\n",
++    "def exercice_4_inegalite():\n",
++    "    print(\"Exercice a completer\")\n",
++    "    return None\n",
++    "\n",
++    "\n",
++    "exercice_4_inegalite()"
++   ]
++  },
++  {
++   "cell_type": "markdown",
++   "id": "ab2e0462",
++   "metadata": {
++    "papermill": {
++     "duration": 0.044742,
++     "end_time": "2026-12-20T11:51:34.029614+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:33.984872+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "source": [
++    "### 7.1.4 Témoin négatif : le choix constant de `∃y ∀x`\n",
++    "\n",
++    "Quand `y` précède `x`, la stratégie ne peut pas lire `x` : son domaine d’action se réduit aux deux constantes possibles. Nous les évaluons toutes deux sur l’ensemble des entrées universelles. Si chacune échoue sur au moins une entrée, aucune stratégie légale ne gagne.\n",
++    "\n",
++    "Le contrôle négatif n’est pas « l’autre quantificateur a un autre nom » : c’est l’interdiction structurelle de faire dépendre le choix existentiel d’une valeur future."
++   ]
++  },
++  {
++   "cell_type": "code",
++   "execution_count": 18,
++   "id": "28f79755",
++   "metadata": {
++    "execution": {
++     "iopub.execute_input": "2026-12-20T11:51:34.105552Z",
++     "iopub.status.busy": "2026-12-20T11:51:34.104752Z",
++     "iopub.status.idle": "2026-12-20T11:51:34.120357Z",
++     "shell.execute_reply": "2026-12-20T11:51:34.117316Z"
++    },
++    "papermill": {
++     "duration": 0.057034,
++     "end_time": "2026-12-20T11:51:34.124389+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:34.067355+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "outputs": [
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "y choisi avant x = False ; table {False: False, True: False} ; satisfait partout : False\n",
++      "y choisi avant x = True ; table {False: True, True: True} ; satisfait partout : False\n",
++      "Contrôle négatif : aucune constante ne réalise ∀x (x = y).\n"
++     ]
++    }
++   ],
++   "source": [
++    "# Test the two constant choices available when y is chosen before x.\n",
++    "constant_candidates = boolean_domain\n",
++    "constant_results = []\n",
++    "for chosen_y in constant_candidates:\n",
++    "    row = {x: chosen_y for x in inputs}\n",
++    "    wins = all(row[x] == x for x in inputs)\n",
++    "    constant_results.append((chosen_y, row, wins))\n",
++    "    print(f\"y choisi avant x = {chosen_y} ; table {row} ; satisfait partout : {wins}\")\n",
++    "\n",
++    "assert all(not wins for _, _, wins in constant_results)\n",
++    "assert exists_forall[0] is False\n",
++    "print(\"Contrôle négatif : aucune constante ne réalise ∀x (x = y).\")"
++   ]
++  },
++  {
++   "cell_type": "markdown",
++   "id": "6871e2da",
++   "metadata": {
++    "papermill": {
++     "duration": 0.044536,
++     "end_time": "2026-12-20T11:51:34.200731+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:34.156195+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "source": [
++    "### Lecture du témoin négatif\n",
++    "\n",
++    "Les deux choix constants `False` et `True` échouent sur une des deux entrées. Cela concorde avec le verdict `False` du solveur pour `∃y ∀x`, mais la table de contrôle a été calculée séparément. Autoriser ici une table qui consulte `x` changerait le jeu : elle violerait l’ordre de choix du préfixe."
++   ]
++  },
++  {
++   "cell_type": "markdown",
++   "id": "5fb815a5",
++   "metadata": {
++    "papermill": {
++     "duration": 0.034558,
++     "end_time": "2026-12-20T11:51:34.286559+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:34.252001+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "source": [
++    "### Exercice 5 — quantificateur existentiel avant l’universel\n",
++    "\n",
++    "**Contexte.** Le contrôle négatif montre que `y` doit être constant dans `∃y ∀x`. **Objectif.** Étudier `∃y ∀x (x ⇒ y)` : écrire le prédicat, tester les deux constantes et expliquer pourquoi l’une d’elles suffit ou non.\n",
++    "\n",
++    "**Indice.** L’implication est fausse uniquement quand son antécédent est vrai et son conséquent faux. **Étape 1.** Parcourir les deux valeurs de `x` pour chaque constante candidate. **Étape 2.** Comparer le résultat à `qbf.check_qbf` sans confondre verdict et témoin. Le squelette reste volontairement à compléter."
++   ]
++  },
++  {
++   "cell_type": "code",
++   "execution_count": 19,
++   "id": "b958e432",
++   "metadata": {
++    "execution": {
++     "iopub.execute_input": "2026-12-20T11:51:34.380385Z",
++     "iopub.status.busy": "2026-12-20T11:51:34.379569Z",
++     "iopub.status.idle": "2026-12-20T11:51:34.389884Z",
++     "shell.execute_reply": "2026-12-20T11:51:34.386763Z"
++    },
++    "papermill": {
++     "duration": 0.058778,
++     "end_time": "2026-12-20T11:51:34.391205+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:34.332427+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "outputs": [
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "Exercice a completer\n"
++     ]
++    }
++   ],
++   "source": [
++    "# Exercice 5 — choix constant avant l’universel\n",
++    "# TODO etudiant\n",
++    "def exercice_5_choix_constant():\n",
++    "    print(\"Exercice a completer\")\n",
++    "    return None\n",
++    "\n",
++    "\n",
++    "exercice_5_choix_constant()"
++   ]
++  },
++  {
++   "cell_type": "markdown",
++   "id": "07d9dda7",
++   "metadata": {
++    "papermill": {
++     "duration": 0.051208,
++     "end_time": "2026-12-20T11:51:34.471216+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:34.420008+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "source": [
++    "### 7.1.5 Une stratégie qui dépend de deux observations\n",
++    "\n",
++    "L’exemple précédent n’autorisait qu’une observation universelle. Ajoutons deux choix universels, `x` et `z`, avant `y`, avec la matrice `y = x ⊕ z`. Dans `∀x ∀z ∃y`, la stratégie peut dépendre des deux valeurs déjà observées. Si `y` est choisi avant `x` et `z`, il doit rester constant et ne peut pas satisfaire les quatre cas.\n",
++    "\n",
++    "Nous énumérons ici les fonctions de `{False, True}²` vers `{False, True}` : il y en a 16. Ce banc distingue une stratégie qui dépend de plusieurs variables antérieures d’un choix constant ; il reste un exemple fini, non une extraction fournie par `ict.qbf` ni une méthode générale de synthèse."
++   ]
++  },
++  {
++   "cell_type": "code",
++   "execution_count": 20,
++   "id": "4091935f",
++   "metadata": {
++    "execution": {
++     "iopub.execute_input": "2026-12-20T11:51:34.584274Z",
++     "iopub.status.busy": "2026-12-20T11:51:34.583400Z",
++     "iopub.status.idle": "2026-12-20T11:51:34.605674Z",
++     "shell.execute_reply": "2026-12-20T11:51:34.602643Z"
++    },
++    "papermill": {
++     "duration": 0.077883,
++     "end_time": "2026-12-20T11:51:34.608083+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:34.530200+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "outputs": [
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "∀x ∀z ∃y (y = x ⊕ z) : (True, 'QBF VALID: x & !z & y | !x & z & y | x & z & !y | !x & !z & !y')\n",
++      "∃y ∀x ∀z (y = x ⊕ z) : (False, 'QBF INVALID: x & !z & y | !x & z & y | x & z & !y | !x & !z & !y')\n",
++      "Fonctions candidates : 16\n",
++      "Fonctions gagnantes : 1\n",
++      "Stratégie extraite localement : {(False, False): False, (False, True): True, (True, False): True, (True, True): False}\n"
++     ]
++    }
++   ],
++   "source": [
++    "# Enumerate the 16 functions for two observed bits and test the XOR witness.\n",
++    "parity_matrix = \"x & !z & y | !x & z & y | x & z & !y | !x & !z & !y\"\n",
++    "parity_quantifiers = [\n",
++    "    {\"type\": \"forall\", \"vars\": [\"x\", \"z\"]},\n",
++    "    {\"type\": \"exists\", \"vars\": [\"y\"]},\n",
++    "]\n",
++    "constant_quantifiers = [\n",
++    "    {\"type\": \"exists\", \"vars\": [\"y\"]},\n",
++    "    {\"type\": \"forall\", \"vars\": [\"x\", \"z\"]},\n",
++    "]\n",
++    "\n",
++    "parity_verdict = qbf.check_qbf(parity_quantifiers, parity_matrix)\n",
++    "constant_verdict = qbf.check_qbf(constant_quantifiers, parity_matrix)\n",
++    "input_pairs = list(itertools.product(boolean_domain, repeat=2))\n",
++    "parity_candidates = list(itertools.product(boolean_domain, repeat=len(input_pairs)))\n",
++    "winning_parity_strategies = []\n",
++    "\n",
++    "for outputs in parity_candidates:\n",
++    "    table = dict(zip(input_pairs, outputs))\n",
++    "    if all(table[(x, z)] == (x != z) for x, z in input_pairs):\n",
++    "        winning_parity_strategies.append(table)\n",
++    "\n",
++    "print(\"∀x ∀z ∃y (y = x ⊕ z) :\", parity_verdict)\n",
++    "print(\"∃y ∀x ∀z (y = x ⊕ z) :\", constant_verdict)\n",
++    "print(\"Fonctions candidates :\", len(parity_candidates))\n",
++    "print(\"Fonctions gagnantes :\", len(winning_parity_strategies))\n",
++    "print(\"Stratégie extraite localement :\", winning_parity_strategies[0])\n",
++    "assert parity_verdict[0] is True\n",
++    "assert constant_verdict[0] is False\n",
++    "assert len(parity_candidates) == 16\n",
++    "assert winning_parity_strategies == [\n",
++    "    {(False, False): False, (False, True): True, (True, False): True, (True, True): False}\n",
++    "]"
++   ]
++  },
++  {
++   "cell_type": "markdown",
++   "id": "336a29f5",
++   "metadata": {
++    "papermill": {
++     "duration": 0.090391,
++     "end_time": "2026-12-20T11:51:34.732914+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:34.642523+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "source": [
++    "### Lecture de la stratégie à deux observations\n",
++    "\n",
++    "Le verdict de `ict.qbf` est `True` pour `∀x ∀z ∃y` et `False` pour `∃y ∀x ∀z`. L’énumérateur local a testé 16 fonctions et n’en a retenu qu’une : `y = x ⊕ z`. Pour chaque paire `(x, z)`, la fonction choisit après les deux observations ; une constante choisie avant elles échoue sur au moins une des quatre paires. C’est la dépendance autorisée par le préfixe qui change, pas la matrice."
++   ]
++  },
++  {
++   "cell_type": "markdown",
++   "id": "1061b71e",
++   "metadata": {
++    "papermill": {
++     "duration": 0.072655,
++     "end_time": "2026-12-20T11:51:34.878692+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:34.806037+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "source": [
++    "### 7.1.6 Pourquoi l’extraction exhaustive n’est pas le solveur\n",
++    "\n",
++    "Pour `n` entrées booléennes, une fonction a `2^n` lignes de table. Avec un bit de décision, chaque ligne peut prendre deux valeurs : il existe donc `2^(2^n)` fonctions candidates. Avec `m` bits de résultat, chaque ligne peut prendre `2^m` valeurs ; le compte devient `(2^m)^(2^n) = 2^(m·2^n)`.\n",
++    "\n",
++    "À titre de comparaison, l’organe `ict.qbf.analyze_qbf` expose pour sa propre évaluation naïve un espace de `2^(n+m)` affectations dans ce cas à deux blocs. Ce nombre et celui des fonctions ne comptent pas le même objet ; l’énumération des stratégies présentée ici n’est pas une analyse de complexité du QBF général."
++   ]
++  },
++  {
++   "cell_type": "code",
++   "execution_count": 21,
++   "id": "79ea54ce",
++   "metadata": {
++    "execution": {
++     "iopub.execute_input": "2026-12-20T11:51:34.972889Z",
++     "iopub.status.busy": "2026-12-20T11:51:34.971655Z",
++     "iopub.status.idle": "2026-12-20T11:51:34.990487Z",
++     "shell.execute_reply": "2026-12-20T11:51:34.987419Z"
++    },
++    "papermill": {
++     "duration": 0.078244,
++     "end_time": "2026-12-20T11:51:34.993179+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:34.914935+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "outputs": [
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "Entrées n | fonctions booléennes candidates (une sortie)\n",
++      "         1 | 4\n",
++      "         2 | 16\n",
++      "         3 | 256\n",
++      "         4 | 65536\n",
++      "Affectations comptées par ict.qbf : 4\n",
++      "Fonctions candidates pour la stratégie locale : 4\n"
++     ]
++    }
++   ],
++   "source": [
++    "# Contrast the solver's assignment count with the larger strategy-function space.\n",
++    "print(\"Entrées n | fonctions booléennes candidates (une sortie)\")\n",
++    "for n in range(1, 5):\n",
++    "    function_count = 2 ** (2 ** n)\n",
++    "    print(f\"{n:>10} | {function_count}\")\n",
++    "\n",
++    "analysis = qbf.analyze_qbf(\n",
++    "    [{\"type\": \"forall\", \"vars\": [\"x\"]}, {\"type\": \"exists\", \"vars\": [\"y\"]}],\n",
++    "    matrix_equality,\n",
++    ")\n",
++    "print(\"Affectations comptées par ict.qbf :\", analysis[\"statistics\"][\"search_space\"])\n",
++    "print(\"Fonctions candidates pour la stratégie locale :\", len(candidate_tables))\n",
++    "assert analysis[\"statistics\"][\"search_space\"] == 4\n",
++    "assert 2 ** (2 ** 4) == 65536"
++   ]
++  },
++  {
++   "cell_type": "markdown",
++   "id": "8cc6172a",
++   "metadata": {
++    "papermill": {
++     "duration": 0.049154,
++     "end_time": "2026-12-20T11:51:35.082357+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:35.033203+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "source": [
++    "### Lecture des tailles\n",
++    "\n",
++    "La table imprimée suit `4, 16, 256, 65 536` fonctions candidates pour `n = 1, 2, 3, 4`. Le résultat `ict.qbf` de l’exemple à deux variables compte quatre affectations complètes, alors que l’énumération locale compte quatre fonctions possibles d’une entrée booléenne vers une sortie booléenne. Ces valeurs égales dans ce petit cas ne rendent pas les deux espaces interchangeables. L’énumération complète de toutes les stratégies devient vite impraticable."
++   ]
++  },
++  {
++   "cell_type": "markdown",
++   "id": "cb19c756",
++   "metadata": {
++    "papermill": {
++     "duration": 0.078398,
++     "end_time": "2026-12-20T11:51:35.245195+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:35.166797+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "source": [
++    "### Exercice 6 — prévoir la taille avant d’énumérer\n",
++    "\n",
++    "**Contexte.** La cellule précédente calcule le nombre de fonctions booléennes candidates à partir de `n`, sans construire ces fonctions. **Objectif.** Compléter une fonction bornée qui retourne ce nombre pour un résultat booléen, puis justifier pourquoi on ne matérialise pas toutes les tables pour `n = 4`.\n",
++    "\n",
++    "**Indice.** Il y a `2^n` entrées et chaque ligne a deux valeurs de décision. **Étape 1.** Traduire la puissance de puissances avec des entiers Python. **Étape 2.** Tester la fonction sur `n = 1` et `n = 4`. Le squelette reste volontairement à compléter."
++   ]
++  },
++  {
++   "cell_type": "code",
++   "execution_count": 22,
++   "id": "dbe4843c",
++   "metadata": {
++    "execution": {
++     "iopub.execute_input": "2026-12-20T11:51:35.369400Z",
++     "iopub.status.busy": "2026-12-20T11:51:35.367925Z",
++     "iopub.status.idle": "2026-12-20T11:51:35.380570Z",
++     "shell.execute_reply": "2026-12-20T11:51:35.377781Z"
++    },
++    "papermill": {
++     "duration": 0.059071,
++     "end_time": "2026-12-20T11:51:35.381625+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:35.322554+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "outputs": [
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "Exercice a completer\n"
++     ]
++    }
++   ],
++   "source": [
++    "# Exercice 6 — compter sans matérialiser les fonctions\n",
++    "# TODO etudiant\n",
++    "def exercice_6_compter_fonctions(nb_entrees):\n",
++    "    print(\"Exercice a completer\")\n",
++    "    return None\n",
++    "\n",
++    "\n",
++    "exercice_6_compter_fonctions(2)"
++   ]
++  },
++  {
++   "cell_type": "markdown",
++   "id": "8ec04e42",
++   "metadata": {
++    "papermill": {
++     "duration": 0.036421,
++     "end_time": "2026-12-20T11:51:35.455532+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:35.419111+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "source": [
++    "### 7.1.7 La stratégie comme fonction de Skolem\n",
++    "\n",
++    "Jusqu'ici, l'énumération cherchait une **table** : une fonction des observations universelles disponibles au moment d'un choix existentiel vers la valeur choisie. Cette dépendance est représentée par une *fonction de Skolem*.\n",
++    "\n",
++    "Pour le préfixe en blocs `∀x₁…∀xₙ ∃y₁…∃yₘ M`, la formule est valide si et seulement si l'on peut choisir les valeurs existentielles comme fonctions des valeurs universelles déjà observées, de sorte que `M` soit vraie pour toute affectation universelle. Dans des préfixes à alternances, chaque fonction ne dépend que des universelles placées avant son existentiel : elle ne peut pas consulter une variable future.\n",
++    "\n",
++    "L'organe `ict.qbf` ne calcule pas cette famille : `check_qbf` évalue la formule quantifiée et rend un booléen. La cellule suivante mesure pédagogiquement une famille sur notre petit exemple, puis compare ce témoin au verdict de l'organe. Cette procédure locale n'est pas l'API du solveur ni un synthétiseur général."
++   ]
++  },
++  {
++   "cell_type": "code",
++   "execution_count": 23,
++   "id": "3e8a1e85",
++   "metadata": {
++    "execution": {
++     "iopub.execute_input": "2026-12-20T11:51:35.555514Z",
++     "iopub.status.busy": "2026-12-20T11:51:35.554878Z",
++     "iopub.status.idle": "2026-12-20T11:51:35.572900Z",
++     "shell.execute_reply": "2026-12-20T11:51:35.571384Z"
++    },
++    "papermill": {
++     "duration": 0.071161,
++     "end_time": "2026-12-20T11:51:35.574341+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:35.503180+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "outputs": [
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "Famille de Skolem pour ∀x ∃y (x = y) : {(False,): False, (True,): True}\n",
++      "Existe : True\n",
++      "Table aplatie (index scalaire) : {False: False, True: True}\n",
++      "Strategie de l'enumeration      : {False: False, True: True}\n",
++      "Les deux methodes coincident    : True\n"
++     ]
++    }
++   ],
++   "source": [
++    "# Mesure directe de la famille de Skolem sur la formule de la section 7.1.\n",
++    "# Le point delicat est l'ORDRE : la table est indexee par les seules variables\n",
++    "# universelles observees AVANT le quantificateur existentiel. Une variable\n",
++    "# universelle placee apres l'existentiel n'est pas observable au moment du\n",
++    "# choix -- l'indexer serait laisser l'existentiel lire une variable future.\n",
++    "\n",
++    "def skolem_family(\n",
++    "    quantifiers: list[dict[str, Any]], matrix_str: str\n",
++    ") -> tuple[bool | None, dict[tuple[bool, ...], bool] | None]:\n",
++    "    \"\"\"Cherche une famille de fonctions de Skolem pour un prefixe donne.\n",
++    "\n",
++    "    Renvoie (existe, table) ou (None, None) si aucune famille ne convient.\n",
++    "    Le cas traite est un quantificateur existentiel suivi d'un ou plusieurs\n",
++    "    quantificateurs universels : la famille est alors une table unique,\n",
++    "    indexee par les observations universelles disponibles au moment du choix.\n",
++    "    \"\"\"\n",
++    "    prefix = [(q[\"type\"], list(q[\"vars\"])) for q in quantifiers]\n",
++    "    split = next(i for i, (kind, _) in enumerate(prefix) if kind == \"exists\")\n",
++    "    observed = [v for kind, vs in prefix[:split] for v in vs]\n",
++    "    later = [v for kind, vs in prefix[split + 1:] if kind == \"forall\" for v in vs]\n",
++    "    target = prefix[split][1][0]\n",
++    "\n",
++    "    combos = list(itertools.product(boolean_domain, repeat=len(observed)))\n",
++    "    table: dict[tuple[bool, ...], bool] = {}\n",
++    "    for combo in combos:\n",
++    "        base = dict(zip(observed, combo))\n",
++    "        chosen = None\n",
++    "        for value in boolean_domain:\n",
++    "            works = True\n",
++    "            for tail in itertools.product(boolean_domain, repeat=len(later)):\n",
++    "                assignment = dict(base)\n",
++    "                assignment[target] = value\n",
++    "                assignment.update(dict(zip(later, tail)))\n",
++    "                if not qbf.parse_formula(matrix_str).evaluate(assignment):\n",
++    "                    works = False\n",
++    "                    break\n",
++    "            if works:\n",
++    "                chosen = value\n",
++    "                break\n",
++    "        if chosen is None:\n",
++    "            return None, None\n",
++    "        table[combo] = chosen\n",
++    "    return True, table\n",
++    "\n",
++    "\n",
++    "def skolem_aplati(\n",
++    "    table: dict[tuple[bool, ...], bool], universels: list[str]\n",
++    ") -> dict[bool, bool]:\n",
++    "    \"\"\"Table de Skolem -> table indexee par un scalaire quand un seul universel.\n",
++    "\n",
++    "    La famille est indexee par un TUPLE d'observations (une seule variable\n",
++    "    universelle donne la cle `(False,)`) ; l'enumeration de la section 2 indexe\n",
++    "    par la valeur scalaire. Comparer les deux tables exige donc de les mettre\n",
++    "    sur la meme forme -- sinon on compare deux dictionnaires de formes\n",
++    "    differentes et on conclut a tort qu'ils different.\n",
++    "    \"\"\"\n",
++    "    if len(universels) != 1:\n",
++    "        raise ValueError(\"aplati a une seule variable universelle\")\n",
++    "    return {cle[0]: valeur for cle, valeur in table.items()}\n",
++    "\n",
++    "\n",
++    "skolem_ok, skolem_table = skolem_family(\n",
++    "    [{\"type\": \"forall\", \"vars\": [\"x\"]}, {\"type\": \"exists\", \"vars\": [\"y\"]}],\n",
++    "    matrix_equality,\n",
++    ")\n",
++    "print(\"Famille de Skolem pour ∀x ∃y (x = y) :\", skolem_table)\n",
++    "print(\"Existe :\", skolem_ok)\n",
++    "\n",
++    "assert skolem_ok is True\n",
++    "assert skolem_table == {(False,): False, (True,): True}\n",
++    "assert forall_exists[0] is True\n",
++    "\n",
++    "# Comparaison a forme egale avec l'enumeration exhaustive de la section 7.1.3.\n",
++    "table_aplati = skolem_aplati(skolem_table, [\"x\"])\n",
++    "print(\"Table aplatie (index scalaire) :\", table_aplati)\n",
++    "print(\"Strategie de l'enumeration      :\", winning_strategies[0])\n",
++    "print(\"Les deux methodes coincident    :\", table_aplati == winning_strategies[0])\n",
++    "assert table_aplati == winning_strategies[0]"
++   ]
++  },
++  {
++   "cell_type": "markdown",
++   "id": "225142f3",
++   "metadata": {
++    "papermill": {
++     "duration": 0.130094,
++     "end_time": "2026-12-20T11:51:35.720392+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:35.590298+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "source": [
++    "### Lecture de la famille de Skolem\n",
++    "\n",
++    "La mesure produit une table `{(False,): False, (True,): True}` : pour chaque observation universelle, une valeur de `y` qui réalise la matrice. La famille existe, et le verdict de l'organe est `True` — **les deux tombent d'accord**, comme le veut le théorème de Skolem.\n",
++    "\n",
++    "La table est identique à celle trouvée par l'énumération exhaustive de la section 7.1.3 (`{False: False, True: True}`). Deux méthodes, même résultat : l'une parcourt les fonctions candidates, l'autre résout l'existentiel point par point. C'est cette seconde méthode qui **exploite le préfixe** : elle ne demande pas « quelle fonction marche partout » mais « pour cette observation, quel choix marche ».\n",
++    "\n",
++    "**Une précaution de forme, sinon le verdict est faux.** La famille est indexée par un *tuple* d'observations — une seule variable universelle donne la clé `(False,)` — alors que l'énumération indexe par la valeur *scalaire*. Comparer les deux dictionnaires directement rendrait `False` alors que les deux tables décrivent la même fonction : on comparerait deux formes, pas deux résultats. La comparaison passe donc par `skolem_aplati`, qui ramène la clé à sa forme scalaire. C'est le genre d'écart qui fait dire « les méthodes divergent » à un carnet qui n'a rien mesuré de divergent."
++   ]
++  },
++  {
++   "cell_type": "markdown",
++   "id": "2eb90473",
++   "metadata": {
++    "papermill": {
++     "duration": 0.0699,
++     "end_time": "2026-12-20T11:51:35.863246+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:35.793346+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "source": [
++    "### Le contre-exemple : quand la famille n'existe pas\n",
++    "\n",
++    "Inversons le prefixe : `∃y ∀x (x = y)`. La même mesure est appliquée. Cette fois, le quantificateur existentiel **précède** l'universel — donc aucune variable universelle n'est observable au moment du choix. La mesure doit le signaler : aucune famille de Skolem n'existe, et le verdict de l'organe est `False`.\n",
++    "\n",
++    "C'est le test négatif qui distingue « la formule est fausse » de « la stratégie n'existe pas » : ici les deux propositions coïncident, et la coïncidence est une conséquence de l'ordre, pas un hasard."
++   ]
++  },
++  {
++   "cell_type": "code",
++   "execution_count": 24,
++   "id": "55f52c49",
++   "metadata": {
++    "execution": {
++     "iopub.execute_input": "2026-12-20T11:51:35.953131Z",
++     "iopub.status.busy": "2026-12-20T11:51:35.952141Z",
++     "iopub.status.idle": "2026-12-20T11:51:35.968783Z",
++     "shell.execute_reply": "2026-12-20T11:51:35.965730Z"
++    },
++    "papermill": {
++     "duration": 0.062939,
++     "end_time": "2026-12-20T11:51:35.970607+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:35.907668+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "outputs": [
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "Famille de Skolem pour ∃y ∀x (x = y) : None\n",
++      "Existe : None\n",
++      "Ordre des quantificateurs du contre-exemple : ['exists', 'forall']\n"
++     ]
++    }
++   ],
++   "source": [
++    "skolem_neg_ok, skolem_neg_table = skolem_family(\n",
++    "    [{\"type\": \"exists\", \"vars\": [\"y\"]}, {\"type\": \"forall\", \"vars\": [\"x\"]}],\n",
++    "    matrix_equality,\n",
++    ")\n",
++    "\n",
++    "print(\"Famille de Skolem pour ∃y ∀x (x = y) :\", skolem_neg_table)\n",
++    "print(\"Existe :\", skolem_neg_ok)\n",
++    "\n",
++    "assert skolem_neg_ok is None\n",
++    "assert exists_forall[0] is False\n",
++    "\n",
++    "# Le prefixe inverse rend l'observation illegale : la table ne peut pas etre\n",
++    "# indexee par une variable qui n'est pas encore choisie.\n",
++    "prefix_order = [q[\"type\"] for q in [\n",
++    "    {\"type\": \"exists\", \"vars\": [\"y\"]},\n",
++    "    {\"type\": \"forall\", \"vars\": [\"x\"]},\n",
++    "]]\n",
++    "print(\"Ordre des quantificateurs du contre-exemple :\", prefix_order)\n",
++    "assert prefix_order[0] == \"exists\""
++   ]
++  },
++  {
++   "cell_type": "markdown",
++   "id": "83807506",
++   "metadata": {
++    "papermill": {
++     "duration": 0.050133,
++     "end_time": "2026-12-20T11:51:36.049001+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:35.998868+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "source": [
++    "### Lecture du contre-exemple\n",
++    "\n",
++    "La mesure rend `None` : aucune famille de Skolem n'existe pour `∃y ∀x (x = y)`. C'est cohérent avec le verdict `False` de `ict.qbf`.\n",
++    "\n",
++    "La famille est calculée en indexant la table par les variables universelles. Or dans le contre-exemple, l'universel est lu **après** l'existantiel : il n'y a donc rien à indexer, et la mesure refuse de fabriquer une table. Cette refusal n'est pas un échec technique — c'est l'énoncé du fait que l'ordre des quantificateurs interdit de lire une variable future."
++   ]
++  },
++  {
++   "cell_type": "markdown",
++   "id": "22444bb9",
++   "metadata": {
++    "papermill": {
++     "duration": 0.073189,
++     "end_time": "2026-12-20T11:51:36.167361+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:36.094172+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "source": [
++    "### Exercice 7 — calculer une famille de Skolem sur deux observations\n",
++    "\n",
++    "**Contexte.** La section 7.1.5 a énuméré 16 fonctions candidates pour `∀x ∀z ∃y (y = x ⊕ z)` et n'en a gardé qu'une. La section 7.1.7 a montré une méthode directe : résoudre l'existantiel point par point, en indexant la table par les observations disponibles au moment du choix. **Objectif.** Écrire la fonction `skolem_family_two_observations` pour ce cas à deux observations, puis vérifier qu'elle rend la même stratégie que l'énumération de la section 7.1.5.\n",
++    "\n",
++    "**Indice.** La structure est celle de `skolem_family` : la table s'indexe par des **paires**, et la formule à évaluer est la matrice de parité. **Étape 1.** Écrire la fonction en s'appuyant sur `qbf.parse_formula(...).evaluate(...)`. **Étape 2.** Comparer la table rendue à `winning_parity_strategies[0]` et justifier l'égalité. Le squelette reste volontairement à compléter."
++   ]
++  },
++  {
++   "cell_type": "code",
++   "execution_count": 25,
++   "id": "b0ae0237",
++   "metadata": {
++    "execution": {
++     "iopub.execute_input": "2026-12-20T11:51:36.313024Z",
++     "iopub.status.busy": "2026-12-20T11:51:36.311764Z",
++     "iopub.status.idle": "2026-12-20T11:51:36.325214Z",
++     "shell.execute_reply": "2026-12-20T11:51:36.322867Z"
++    },
++    "papermill": {
++     "duration": 0.084871,
++     "end_time": "2026-12-20T11:51:36.326517+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:36.241646+00:00",
++     "status": "completed"
++    },
++    "tags": []
++   },
++   "outputs": [
++    {
++     "name": "stdout",
++     "output_type": "stream",
++     "text": [
++      "Exercice a completer\n"
++     ]
++    }
++   ],
++   "source": [
++    "# Exercice 7 — famille de Skolem à deux observations\n",
++    "# TODO etudiant\n",
++    "def skolem_family_two_observations(quantifiers, matrix_str):\n",
++    "    print(\"Exercice a completer\")\n",
++    "    return None\n",
++    "\n",
++    "\n",
++    "skolem_family_two_observations(parity_quantifiers, parity_matrix)"
++   ]
++  },
++  {
++   "cell_type": "markdown",
++   "id": "592d1fbb",
++   "metadata": {
++    "papermill": {
++     "duration": 0.0511,
++     "end_time": "2026-12-20T11:51:36.408113+00:00",
++     "exception": false,
++     "start_time": "2026-12-20T11:51:36.357013+00:00",
+      "status": "completed"
+     },
+     "tags": []
+@@ -959,21 +2040,27 @@
+    "source": [
+     "## À retenir\n",
+     "\n",
+-    "*Ce que le carnet a établi. (1) Les quantificateurs booléens se lisent stratégiquement — ordre de jeu, répondant intérieur — et l'ordre n'est pas commutatif (§2). (2) Un parseur à précédences sans parenthèses fait des choix de lecture qu'il faut savoir voir (§3). (3) L'acceptabilité crédule est un ∃ **matérialisé** par l'énumération des coalitions défensives — la chaîne défensive et le cycle impair sont les deux cas qui cassent l'intuition individuelle (§4). (4) L'acceptabilité sceptique est un ∀ sur les extensions préférées, calculées par l'organe natif Dung que ce carnet dote de `preferred_extensions` (§5). (5) Le théorème grounded ⊆ chaque préférée relie ce carnet au carnet Dung précédent — témoin négatif rejoué à chaque exécution (§6).*\n",
++    "*Ce que le carnet établit.* (1) Les quantificateurs booléens se lisent stratégiquement — ordre de jeu, répondant intérieur — et l'ordre n'est pas commutatif (§2). (2) Le parseur à précédences sans parenthèses fait des choix de lecture qu'il faut savoir voir (§3). (3) L'acceptabilité crédule est un ∃ **matérialisé** par l'énumération des coalitions défensives ; la chaîne défensive et le cycle impair sont les cas qui cassent l'intuition individuelle (§4). (4) L'acceptabilité sceptique est un ∀ sur les extensions préférées, calculées par l'organe natif Dung que ce carnet dote de `preferred_extensions` (§5). (5) Le théorème `grounded ⊆ chaque préférée` relie ce carnet au carnet Dung précédent, avec un témoin négatif rejoué à chaque exécution (§6). (6) Un verdict QBF de validité ne contient pas la stratégie témoin ; l'ordre du préfixe détermine quelles observations une fonction de Skolem peut utiliser, et l'énumération exhaustive grossit comme `2^(2^n)` (§7).\n",
++    "\n",
++    "Le lien avec [#30948](https://github.com/jsboige/CoursIA/issues/30948) est **conceptuel** : les deux discussions rendent visible qu'un résultat dépend de l'espace des candidats explorés et des bornes d'exploration, notamment lorsqu'on cherche un contre-exemple. Ici, nous énumérons toutes les fonctions booléennes sur un minuscule domaine ; cela ne reproduit ni l'expérience AlexNot/Sudoku de #30948, ni ses contraintes de grammaire et de calcul, ni une méthode générale de synthèse de programmes.\n",
+     "\n",
+     "## Vérifiez votre compréhension\n",
+     "\n",
+-    "Les trois exercices du carnet, chacun bornant une marche du quantificateur :\n",
++    "Les exercices du carnet, chacun bornant une marche du quantificateur :\n",
+     "\n",
+     "- **Exercice 1** — un ordre de quantificateurs qui change le verdict (§2).\n",
+     "- **Exercice 2** — prédire le témoin de l'énumération crédule (§4).\n",
+     "- **Exercice 3** — quand l'intersection des préférées dépasse le grounded (§6).\n",
++    "- **Exercice 4** — énumérer une stratégie pour l'inégalité booléenne (§7.1.3).\n",
++    "- **Exercice 5** — tester un choix constant quand l'existentiel précède l'universel (§7.1.4).\n",
++    "- **Exercice 6** — estimer le nombre de fonctions candidates sans les construire (§7.1.6).\n",
++    "- **Exercice 7** — construire une famille de Skolem sur deux observations (§7.1.7).\n",
+     "\n",
+-    "**Copie pédagogique déclarée** (règle `organ-first-implementation`) : `ict/qbf.py` porte le module EPITA `qbf_native.py` (tête `a5ac1a5d`, commit fondateur `0d2ac1b0`), divergences déclarées en docstring — l'acceptabilité sceptique consomme l'organe `ict.argumentation` au lieu de `dung_native` ; refus uniformisé `accepted=None` ; docstrings françaises. Fidélité prouvée par exécution différentielle (16/16 : `check_qbf`, `analyze_qbf`, `credulous_acceptance_qbf` byte-identiques) et 21 gates à littéraux figés. La fonction `preferred_extensions` est une **extension de l'organe natif** (pas une copie) : la série demande, l'organe calcule.\n",
++    "**Copie pédagogique déclarée** (règle `organ-first-implementation`) : `ict/qbf.py` porte le module EPITA `qbf_native.py` (tête `a5ac1a5d`, commit fondateur `0d2ac1b0`), divergences déclarées en docstring — l'acceptabilité sceptique consomme l'organe `ict.argumentation` au lieu de `dung_native` ; refus uniformisé `accepted=None` ; docstrings françaises. Fidélité prouvée par exécution différentielle (16/16 : `check_qbf`, `analyze_qbf`, `credulous_acceptance_qbf` byte-identiques) et 21 gates à littéraux figés. `preferred_extensions` est une **extension de l'organe natif** (pas une copie) : la série demande, l'organe calcule.\n",
+     "\n",
+     "## Pour aller plus loin\n",
+     "\n",
+-    "**Références.** Dung, P. M. (1995). *On the Acceptability of Arguments and its Fundamental Role in Nonmonotonic Reasoning, Logic Programming, and n-Person Games*. Artificial Intelligence 77. · Papadimitriou, C. (1994). *Computational Complexity* — QBF et la hiérarchie polynomiale. · Pollock, J. (1987). *Defeasible Reasoning* — le Nixon diamond. · Source distillée : `2025-Epita-Intelligence-Symbolique`, `argumentation_analysis/agents/core/logic/qbf_native.py`.\n",
++    "**Références.** Dung, P. M. (1995). *On the Acceptability of Arguments and its Fundamental Role in Nonmonotonic Reasoning, Logic Programming, and n-Person Games*. Artificial Intelligence 77. · Papadimitriou, C. (1994). *Computational Complexity* — QBF et la hiérarchie polynomiale. · Pollock, J. (1987). *Defeasible Reasoning* — le Nixon diamond.\n",
+     "\n",
+     "- **[ICT-Argumentation-TruthMaintenance — la révision des croyances](ICT-Argumentation-TruthMaintenance-Python.ipynb)** : la couche révision du substrat argumentation — du JTMS à l'ATMS.\n",
+     "- **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.\n",
+@@ -984,7 +2071,7 @@
+  ],
+  "metadata": {
+   "coursia": {
+-    "id": "nb-0ffff702e8"
++   "id": "nb-0ffff702e8"
+   },
+   "kernelspec": {
+    "display_name": "Python 3",
+@@ -1001,21 +2088,21 @@
+    "name": "python",
+    "nbconvert_exporter": "python",
+    "pygments_lexer": "ipython3",
+-   "version": "3.13.16"
++   "version": "3.13.13"
+   },
+   "papermill": {
+    "default_parameters": {},
+-   "duration": 1.879366,
+-   "end_time": "2026-11-07T17:06:44.644128+00:00",
++   "duration": 111.869883,
++   "end_time": "2026-12-20T11:51:39.509216+00:00",
+    "environment_variables": {},
+    "exception": null,
+    "input_path": "ICT-Argumentation-QBFAcceptance-Python.ipynb",
+    "output_path": "ICT-Argumentation-QBFAcceptance-Python.ipynb",
+    "parameters": {},
+-   "start_time": "2026-11-07T17:06:42.764762+00:00",
++   "start_time": "2026-12-20T11:49:47.639333+00:00",
+    "version": "2.6.0"
+   }
+  },
+  "nbformat": 4,
+  "nbformat_minor": 5
+-}
++}
+\ No newline at end of file
