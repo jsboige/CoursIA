@@ -1,11 +1,11 @@
-> REFERENCE — vivante — dernière révision 2026-11-23
+> REFERENCE — vivante — dernière révision 2026-12-24
 
 ## Note de conception — tranche ICT-14 « FreeEnergySurprise » (ICT-14 + ICT-14b) — phase 2
 
 Lane `myia-po-2027:CoursIA-2`, tranche de la consolidation par escaliers (#20298), après le palier 10 (ICT-15/, #22289) et le palier 14 (ICT-19/, #22780).
 
 ### Plateau mesure (origin/main = `7d83cceded22`)
-- Famille ICT-14 : **2 carnets** — `ICT-14-FreeEnergySurprise-Python.ipynb` (tête) et `ICT-14b-ActiveInferenceEFE-Python.ipynb` (membre) — aucun asset PNG propre.
+- Famille ICT-14 : **2 carnets** — `../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-10-FreeEnergySurprise-Python.ipynb` (tête) et `../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-10b-ActiveInferenceEFE-Python.ipynb` (membre) — aucun asset PNG propre.
 - Aucune PR ouverte ne touche `ICT-14*` (vérifié via l'API search) ; aucun claim actif d'une autre lane sur ces chemins. Les claims spécifiques du fil #20298 sont ICT-15/ICT-19 (cette lane) et ICT-20 (ai-01) ; le seul claim ICT large est un claim **épique** de 15 jours (stale >48 h) — les tranches à scope de chemin précis procèdent (précédents paliers 10 et 14, même situation).
 
 ### Argument pédagogique (règle notebook-accretion-numbering)
@@ -30,7 +30,7 @@ Le dossier porte le numéro du palier (`ICT-14/`) : c'est le pattern établi par
 ### Non-touché (délibéré)
 - `COURSE_CATALOG.generated.*` : byte-identique à `main` (règle catalog-pr-hygiene).
 - `_quarto.yml`, `translations/iit/iit.csv`, `translations/symbolicai-lean/symbolicai-lean.csv` : non touchés — l'automatisation les régénérera.
-- `ICT-Series/assets/readme/MANIFEST.md` : la mention `ICT-14-FreeEnergySurprise-Python.ipynb` y est une **citation de source** en basename (cellule d'origine d'un asset), pas un lien de navigation — non cassante, laissée telle quelle.
+- `ICT-Series/assets/readme/MANIFEST.md` : la mention `../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-10-FreeEnergySurprise-Python.ipynb` y est une **citation de source** en basename (cellule d'origine d'un asset), pas un lien de navigation — non cassante, laissée telle quelle.
 - Les **mentions de sujet** nues (`ICT-14 (free energy)`, `ICT-14 → ICT-20`, tables de cartographie) : le **nom** du carnet ne change pas, seule sa position de dossier change — non cassantes, non touchées.
 - Le carnet `ICT-15` (dans le PR #22289 de cette lane) : ses 2 mentions d'ICT-14 sont des **mentions nues**, non cassantes — non touchées, donc **aucune collision** avec #22289.
 

@@ -1104,19 +1104,19 @@ jobs:
             MyIA.AI.Notebooks/GameTheory/gateway/test_gt13_cfr_notebook_endpoint.py \
             MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_policy_iteration_core.py \
             MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_value_iteration_core.py \
-            MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_sudoku_core.py \
+            MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_02_notebook_endpoint.py \
             MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py \
-            MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_flagship_endpoint.py \
             MyIA.AI.Notebooks/QuantConnect/projects/Cloud-MeanReversion-Sectors/test_daily_scan.py \
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/test_target_guard.py \
             MyIA.AI.Notebooks/SymbolicAI/Tweety/scripts/test_validate_syntax.py \
             scripts/tts_verification/test_mos_protocol.py \
             MyIA.AI.Notebooks/Probas/Infer/gateway/test_trueskill_notebook_endpoint.py \
             MyIA.AI.Notebooks/Probas/Infer/gateway/test_run_gateway.py \
-            MyIA.AI.Notebooks/NLP/gateway/test_hmm_viterbi_core.py \
+            MyIA.AI.Notebooks/NLP/gateway/test_hmm_viterbi_notebook_endpoint.py \
             MyIA.AI.Notebooks/ML/PythonDonnees/tests \
             MyIA.AI.Notebooks/ML/Vision/tests \
             MyIA.AI.Notebooks/Probas/Causalite/tests \
+            MyIA.AI.Notebooks/Probas/DecisionTheory/voi/tests \
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_p5_narrator_routing.py \
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_p5_customvoice_narrator.py \
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_qwen_tts_client.py \

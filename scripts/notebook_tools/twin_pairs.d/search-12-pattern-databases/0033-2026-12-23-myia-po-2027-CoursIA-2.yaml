@@ -1,0 +1,11 @@
+date: '2026-12-23'
+by: myia-po-2027:CoursIA-2
+python_sha: 257907beb4d1829903ee8c599660a1ae03881c27
+csharp_sha: 1278dfd8e14f90f5bce8000aa682a7a32dab7c61
+content_python_sha: c8862221818a10d332b0eb2539ce96b1514e158617f941ea250a9192c4a0c606
+content_csharp_sha: 50b1ab955ebf3e599177de423f50ca05e00dddc8847e95ee27f82efda971ff0a
+rust_sha: c1f456e9031d093fec3468d453f571b4fd8dd126
+content_rust_sha: 29a02e2bff05be818fdc96b1153d46972bb6f9a4a1509ee82e6b9d7191de3eed
+reason: 'Reponse review ai-01 (6485487834) point 5 : attestation refaite apres fusion
+  de main (0032 pre-fusion).'
+audit_kind: manual

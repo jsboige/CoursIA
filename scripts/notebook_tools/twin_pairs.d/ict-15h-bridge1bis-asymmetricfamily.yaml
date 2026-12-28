@@ -1,7 +1,7 @@
 - name: "ICT-15h Bridge1bis AsymmetricFamily"
   family: IIT/ICT-Series
-  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15h-Bridge1bis-AsymmetricFamily-Python.ipynb
-  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15h-Bridge1bis-AsymmetricFamily-CSharp.ipynb
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15h-Bridge1bis-AsymmetricFamily-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15h-Bridge1bis-AsymmetricFamily-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Solver-free by design des deux cotes : equilibres en forme fermee, Langevin a la main, rangs/Pearson/FWL implantes dans le paquet ict Python / portes sur la BCL .NET 9 — aucun moteur externe contourne. Le jumeau C# est un port declare du module ict.basin_asym (copie pedagogique declaree : montrer la meme physique et la meme statistique en C#), pas une reimplantation silencieuse d'un organe."

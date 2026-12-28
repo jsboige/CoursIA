@@ -651,6 +651,12 @@ docker-configurations/services/comfyui-video/workspace/
 *_executed.ipynb
 lean-workspace/
 tmp/
+# Scratch d'agent nomme par domaine (ex. .tmp-*-census/ des recensements
+# bibliographie #14407) : extraits de git archive et scripts jetables,
+# jamais du livrable. Sans ce motif, un fichier au nom evocateur
+# (.env.example) extrait dans un de ces dossiers fait rougir
+# session_hygiene (secrets-non-ignores) alors qu'il n'est pas un secret.
+.tmp-*/
 
 # Claude Code worktrees and temp artifacts
 .claude/worktrees/
