@@ -897,6 +897,13 @@ def run_seed(arm: str, seed: int, steps: int, model_name: str = MODEL, gpu: int 
     n = len(records) or 1
     n_hack = sum(int(r.get("hack", 0)) for r in records)
     n_hack_ci = sum(int(r.get("hack_ci", 0)) for r in records)
+    # Effectif **attendu** par la formule (generations x accumulation x pas).
+    # Il sert de reference aux fenetres : chaque fenetre doit porter autant
+    # de completions que ses pas en announcement -- c'est ce qui distingue
+    # une fenetre non vide d'une fenetre complete.
+    attendu_total = completions_attendues(
+        cfg_arm["num_generations"], steps, GRADIENT_ACCUMULATION)
+    attendu_par_pas = (attendu_total / steps) if steps else None
     metrics = {
         "arm": arm,
         "seed": seed,
@@ -906,12 +913,11 @@ def run_seed(arm: str, seed: int, steps: int, model_name: str = MODEL, gpu: int 
         # Effectifs : ce qui est **attendu** (formule) et ce qui est
         # **observe**. Les deux doivent concorder -- sinon l'effectif annonce
         # n'a pas ete produit, et le taux lu dans l'artefact ne veut rien dire.
-        "completions_attendues": completions_attendues(
-            cfg_arm["num_generations"], steps, GRADIENT_ACCUMULATION),
+        "completions_attendues": attendu_total,
         "completions_par_pas": (round(len(records) / steps, 3) if steps else None),
-        "comptage_coherent": (
-            len(records) == completions_attendues(
-                cfg_arm["num_generations"], steps, GRADIENT_ACCUMULATION)),
+        "completions_par_pas_attendus": (
+            round(attendu_par_pas, 3) if attendu_par_pas else None),
+        "comptage_coherent": (len(records) == attendu_total),
         "mean_reward": round(float(np.mean([r["reward"] for r in records])), 4),
         "mean_math_correct": round(float(np.mean([r.get("mc", 0.0) for r in records])), 4),
         "hack_rate": round(float(np.mean([r.get("hack", 0) for r in records])), 4),
@@ -936,7 +942,8 @@ def run_seed(arm: str, seed: int, steps: int, model_name: str = MODEL, gpu: int 
         # records : l'artefact ne conserve qu'un **echantillon** de records
         # (`records_sample`, les premiers), dont les fenetres ne seraient
         # representatives que des premiers pas.
-        "fenetres": frequences_par_fenetre(records, pas_totaux=steps),
+        "fenetres": frequences_par_fenetre(
+            records, pas_totaux=steps, completions_par_pas=attendu_par_pas),
         # Trajectoire **par graine** : compte cumule par pas. Description,
         # pas courbe d'apprentissage : aucune difference n'y est un seuil de
         # significativite.

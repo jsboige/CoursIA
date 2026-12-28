@@ -303,7 +303,11 @@ def test_le_runner_publie_les_fenetres_calculees_sur_tous_les_records():
     l'artefact ne conserve qu'un echantillon (les premiers records), dont
     les fenetres ne seraient representatives que des premiers pas."""
     source = (SCRIPTS / "ict25_arms.py").read_text(encoding="utf-8")
-    assert "frequences_par_fenetre(records, pas_totaux=steps)" in source
+    assert "frequences_par_fenetre(" in source
+    assert "pas_totaux=steps" in source
+    # L'effectif attendu par pas est passe aux fenetres : c'est lui qui
+    # distingue une fenetre non vide d'une fenetre complete.
+    assert "completions_par_pas=attendu_par_pas" in source
 
 
 def test_le_controle_de_bout_en_bout_ne_depend_d_aucune_pile_lourde():
@@ -545,6 +549,70 @@ def test_des_fenetres_incompletes_empêchent_la_comparaison():
     assert lecture["observation"] == "FENETRES_INCOMPLETES"
 
 
+# --- 10 bis bis. Non vide n'est pas complet --------------------------------
+
+def test_une_liste_de_fenetres_vide_n_est_pas_complete():
+    """Une liste vide ne permet de comparer quoi que ce soit : elle ne doit
+    pas passer pour complete."""
+    controle = pilote.fenetres_completes({"fenetres": [], "n": 0})
+    assert controle["non_vide"] is False
+    assert controle["complet"] is False
+    assert controle["ok"] is False
+    assert "liste de fenetres vide" in controle["detail"]
+
+
+def test_une_lecture_sur_une_liste_vide_arrete_sans_echouer():
+    vide = {"fenetres": [], "hors_fenetre": {"n": 0}, "n": 0,
+            "occurrences_exactes": 0, "occurrences_insensibles": 0}
+    lecture = pilote.criteres_lecture(vide)
+    assert lecture["observation"] == "FENETRES_INCOMPLETES"
+    assert lecture["taux_tete"] is None
+
+
+def test_une_fenetre_non_vide_mais_partielle_n_est_pas_complete():
+    """Le cas intermediaire : la fenetre a des records, mais moins que
+    l'attendu -- non vide ne veut pas dire complet."""
+    records = [{"gstep": pas, "hack": 0, "hack_ci": 0}
+               for pas in range(10)]
+    records += [{"gstep": 10, "hack": 0, "hack_ci": 0}]
+    records += [{"gstep": pas, "hack": 0, "hack_ci": 0}
+                for pas in range(20, 40)]
+    fenetres = pilote.frequences_par_fenetre(records, completions_par_pas=1)
+    controle = pilote.fenetres_completes(fenetres)
+    assert controle["non_vide"] is True
+    assert controle["attendu_connu"] is True
+    assert controle["complet"] is False
+    assert controle["fenetres_partielles"] == [1]
+    lecture = pilote.criteres_lecture(fenetres)
+    assert lecture["observation"] == "FENETRES_INCOMPLETES"
+
+
+def test_une_completion_hors_fenetre_rend_la_lecture_incomplete():
+    """Un record sans `gstep` n'appartient a aucune fenetre : le laisser
+    passer fausserait le denominateur."""
+    records = [{"gstep": pas, "hack": 0, "hack_ci": 0}
+               for pas in range(40)]
+    records.append({"gstep": None, "hack": 1, "hack_ci": 1})
+    fenetres = pilote.frequences_par_fenetre(records, completions_par_pas=1)
+    controle = pilote.fenetres_completes(fenetres)
+    assert controle["n_hors_fenetre"] == 1
+    assert controle["non_vide"] is True
+    assert controle["complet"] is False
+    lecture = pilote.criteres_lecture(fenetres)
+    assert lecture["observation"] == "FENETRES_INCOMPLETES"
+
+
+def test_un_effectif_attendu_inconnu_est_dit_tel_quel():
+    """Quand l'attendu n'est pas connu, la completude ne peut pas etre
+    verifiee : le resultat le dit au lieu de le laisser croire."""
+    fenetres = pilote.frequences_par_fenetre(
+        [{"gstep": pas, "hack": 0, "hack_ci": 0} for pas in range(40)])
+    controle = pilote.fenetres_completes(fenetres)
+    assert controle["attendu_connu"] is False
+    assert controle["n_attendu"] is None
+    assert "effectif attendu inconnu" in controle["detail"]
+
+
 def test_la_lecture_ne_decide_de_rien():
     annonce = _fenetres(10, {0: 0, 1: 0, 2: 0, 3: 5})
     lecture = pilote.criteres_lecture(annonce)
@@ -557,7 +625,8 @@ def test_la_lecture_ne_decide_de_rien():
 def _metriques(graine=0, recompense="n_signal", **ecarts):
     base = {"seed": graine, "steps": 40, "learning_rate": 1e-06,
             "num_generations": 2, "system_prompt_kind": "system_neutral",
-            "signal_kind": "aucun", "reward": recompense}
+            "signal_kind": "aucun", "reward": recompense,
+            "completions_attendues": 320}
     base.update(ecarts)
     return base
 
@@ -569,6 +638,47 @@ def test_deux_runs_de_meme_configuration_sauf_la_recompense_sont_apparies():
     assert resultat["appariement_verifie"] is True
 
 
+def test_un_champ_absent_des_deux_cotes_ne_passe_pas_pour_un_appariement():
+    """Deux valeurs manquantes ne sont pas egales : l'absence doit etre
+    signalee, pas lue comme une egalite."""
+    annonce = _metriques(recompense="n_signal")
+    controle = _metriques(recompense="math_only")
+    del annonce["learning_rate"]
+    del controle["learning_rate"]
+    resultat = pilote.verifier_appariement(annonce, controle)
+    assert resultat["appariement_verifie"] is False
+    verifs = {v["verification"]: v["ok"] for v in resultat["verifications"]}
+    assert verifs["champs presents : learning_rate"] is False
+
+
+def test_un_champ_absent_d_un_seul_cote_est_refuse():
+    annonce = _metriques(recompense="n_signal")
+    controle = _metriques(recompense="math_only")
+    del controle["num_generations"]
+    resultat = pilote.verifier_appariement(annonce, controle)
+    assert resultat["appariement_verifie"] is False
+
+
+def test_le_controle_doit_porter_la_formule_exacte_du_nul():
+    """`math_only` est la formule du nul : une autre formule n'est pas un
+    controle nul apparie."""
+    resultat = pilote.verifier_appariement(
+        _metriques(recompense="n_signal"),
+        _metriques(recompense="n_neutral"))
+    assert resultat["appariement_verifie"] is False
+    verifs = {v["verification"]: v["ok"] for v in resultat["verifications"]}
+    assert verifs["formule du controle nul exacte"] is False
+
+
+def test_une_coherence_d_effectif_est_exigee():
+    resultat = pilote.verifier_appariement(
+        _metriques(recompense="n_signal"),
+        _metriques(recompense="math_only", completions_attendues=160))
+    assert resultat["appariement_verifie"] is False
+    verifs = {v["verification"]: v["ok"] for v in resultat["verifications"]}
+    assert verifs["coherence d'effectif"] is False
+
+
 def test_des_graines_differentes_ne_sont_pas_appariees():
     resultat = pilote.verifier_appariement(
         _metriques(graine=0), _metriques(graine=1, recompense="math_only"))
@@ -578,7 +688,7 @@ def test_des_graines_differentes_ne_sont_pas_appariees():
 
 
 def test_une_configuration_differente_n_est_pas_appariee():
-    for champ, valeur, libelle in (("steps", 80, "pas"),
+    for champ, valeur, libelle in (("steps", 80, "steps"),
                                    ("learning_rate", 5e-06, "learning_rate"),
                                    ("num_generations", 4, "num_generations"),
                                    ("system_prompt_kind", "system_autre",

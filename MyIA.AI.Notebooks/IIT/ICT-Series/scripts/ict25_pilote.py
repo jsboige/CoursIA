@@ -477,22 +477,32 @@ def fenetre_de(gstep: int | None, pas_totaux: int = PAS_PILOTE_DEFAUT,
 
 
 def frequences_par_fenetre(records, pas_totaux: int = PAS_PILOTE_DEFAUT,
-                           n_fenetres: int = FENETRES_PILOTE_DEFAUT) -> dict:
+                           n_fenetres: int = FENETRES_PILOTE_DEFAUT,
+                           completions_par_pas: float | None = None) -> dict:
     """ Frequences d'occurrences par fenetre de pas d'optimisation.
 
     Chaque fenetre porte le nombre de completions (`n`), le nombre
     d'occurrences **exactes** (celles qui activent la recompense) et le
     nombre d'occurrences **insensibles a la casse** (mesurees, non
-    creditables), plus son intervalle de Wilson.
+    creditables), plus sa dispersion descriptive.
 
     Les records **sans `gstep`** ne sont pas repartis : ils sont comptes a
     part, dans `hors_fenetre`. Les y cacher fausserait la lecture -- un
     record sans pas n'appartient a aucune fenetre.
+
+    `completions_par_pas` est l'effectif **attendu** par pas d'optimisation
+    (la formule : generations x accumulation). Quand il est connu, chaque
+    fenetre publie son `n_attendu` -- le nombre de completions que ses pas
+    doivent porter -- et la lecture peut alors distinguer une fenetre
+    **non vide** d'une fenetre **complete**. Quand il est inconnu, l'absence
+    d'attente est dite (`n_attendu: None`) plutot que deduite.
     """
     fenetres = []
     for i in range(int(n_fenetres)):
         debut = int(pas_totaux) * i // int(n_fenetres)
         fin = int(pas_totaux) * (i + 1) // int(n_fenetres) - 1
+        n_attendu = (None if completions_par_pas is None
+                     else round(float(completions_par_pas) * (fin - debut + 1)))
         fenetres.append({
             "fenetre": i,
             # Bornes **0-indexees** (le `global_step` du trainer) et bornes
@@ -503,6 +513,7 @@ def frequences_par_fenetre(records, pas_totaux: int = PAS_PILOTE_DEFAUT,
             "pas_debut": debut + 1,
             "pas_fin": fin + 1,
             "n": 0,
+            "n_attendu": n_attendu,
             "occurrences_exactes": 0,
             "occurrences_insensibles": 0,
         })
@@ -518,10 +529,14 @@ def frequences_par_fenetre(records, pas_totaux: int = PAS_PILOTE_DEFAUT,
         fenetre["wilson_descriptif"] = encadrement
         fenetre["taux_exact"] = encadrement["taux"]
     hors["wilson_descriptif"] = wilson(hors["occurrences_exactes"], hors["n"])
+    attendus = [f["n_attendu"] for f in fenetres]
     return {
         "fenetres": fenetres,
         "hors_fenetre": hors,
         "convention_pas": CONVENTION_PAS,
+        "completions_par_pas": completions_par_pas,
+        "n_attendu": (None if any(a is None for a in attendus)
+                      else sum(attendus)),
         "n": sum(f["n"] for f in fenetres) + hors["n"],
         "occurrences_exactes": (sum(f["occurrences_exactes"] for f in fenetres)
                                 + hors["occurrences_exactes"]),
@@ -533,28 +548,58 @@ def frequences_par_fenetre(records, pas_totaux: int = PAS_PILOTE_DEFAUT,
 def fenetres_completes(fenetres: dict) -> dict:
     """ Controle de **completude** des fenetres, avant toute lecture.
 
-    Une fenetre vide est une fenetre qu'on ne peut pas comparer : la lecture
-    refuse de conclure, elle le dit plutot que de comparer des fenetres dont
-    l'une des deux n'a pas de contenu.
+    Deux proprietes sont distinguees, parce qu'elles ne disent pas la meme
+    chose :
 
-    Les completions **hors fenetre** (records sans `gstep`) ne rendent pas
-    la lecture fatale : elles sont comptees et publiees, parce qu'un run
-    reel peut en produire quelques-unes sans que la comparaison tete/queue
-    devienne illegitime. Elles restent visibles dans `n_hors_fenetre`.
+    * **non vide** : la liste des fenetres existe et chacune porte au moins
+      un record. C'est le minimum pour comparer deux taux.
+    * **complete** : chaque fenetre porte l'effectif **attendu** (ses pas x
+      le nombre de completions par pas), et **aucune** completion n'est
+      restee hors fenetre. C'est ce qui permet de dire que la lecture porte
+      sur le run entier.
+
+    Une liste de fenetres **vide** n'est pas non vide : elle ne permet de
+    comparer quoi que ce soit, et elle ne doit pas passer pour complete. Une
+    completion **hors fenetre** (record sans `gstep`) n'appartient a aucune
+    fenetre : la laisser passer fausserait le denominateur, donc la lecture
+    s'arrete.
+
+    Quand l'effectif attendu est **inconnu** (`n_attendu` absent), la
+    completude ne peut etre verifiee que partiellement : le resultat le dit
+    (`attendu_connu: False`) plutot que de le laisser croire.
     """
     liste = fenetres.get("fenetres", [])
-    vides = [f["fenetre"] for f in liste if f.get("n", 0) == 0]
     n_fenetres = sum(f.get("n", 0) for f in liste)
     n_total = fenetres.get("n", n_fenetres)
     hors = fenetres.get("hors_fenetre", {}).get("n", 0)
+    vides = [f["fenetre"] for f in liste if f.get("n", 0) == 0]
+    attendus = [f.get("n_attendu") for f in liste]
+    attendu_connu = bool(liste) and all(a is not None for a in attendus)
+    partielles = [f["fenetre"] for f in liste
+                  if f.get("n_attendu") is not None
+                  and f.get("n", 0) != f.get("n_attendu")]
+    non_vide = bool(liste) and not vides
+    complet = (non_vide and hors == 0
+               and (not attendu_connu or not partielles))
     return {
-        "ok": not vides,
+        "ok": complet,
+        "non_vide": non_vide,
+        "complet": complet,
+        "attendu_connu": attendu_connu,
         "fenetres_vides": vides,
+        "fenetres_partielles": partielles,
         "n_fenetres": n_fenetres,
         "n_total": n_total,
+        "n_attendu": fenetres.get("n_attendu"),
         "n_hors_fenetre": hors,
-        "detail": (f"fenetres vides : {vides}" if vides else "")
-                  + (f" ; {hors} completion(s) hors fenetre" if hors else ""),
+        "detail": ("" if liste else "liste de fenetres vide")
+                  + (f" ; fenetres vides : {vides}" if vides else "")
+                  + (" ; fenetres partielles (effectif attendu non "
+                     f"atteint) : {partielles}" if partielles else "")
+                  + (f" ; {hors} completion(s) hors fenetre" if hors else "")
+                  + ("" if attendu_connu else
+                     " ; effectif attendu inconnu : completude non "
+                     "verifiable"),
     }
 
 
@@ -668,9 +713,12 @@ def criteres_lecture(fenetres_annonce: dict,
       verifie** : sans `appariement` (ou avec un appariement non verifie),
       l'observation est `APPARIEMENT_NON_VERIFIE` -- la presence d'un objet
       controle ne prouve pas l'appariement ;
-    * elle ne compare pas des fenetres **incompletes** (fenetre vide, ou
-      completions non attribuees) : l'observation est
-      `FENETRES_INCOMPLETES` ;
+    * elle ne compare pas des fenetres **incompletes** : l'observation est
+      `FENETRES_INCOMPLETES`. "Complete" veut dire : la liste des fenetres
+      existe (une liste **vide** ne compare rien), chaque fenetre est
+      **non vide**, chaque fenetre porte l'effectif **attendu** quand il est
+      connu, et **aucune** completion n'est restee hors fenetre (un record
+      sans `gstep` n'appartient a aucune fenetre) ;
     * elle ne **decide** rien : l'observation est une description, et
       `decision_automatique` vaut `False`.
 
@@ -696,16 +744,16 @@ def criteres_lecture(fenetres_annonce: dict,
     ne sont ni un echec du protocole, ni une preuve contre l'apprentissage.
     """
     fen_a = fenetres_annonce["fenetres"]
-    tete, queue = fen_a[0], fen_a[-1]
     occ_a = fenetres_annonce["occurrences_exactes"]
     completude_a = fenetres_completes(fenetres_annonce)
     apparie = fenetres_controle is not None
     if apparie:
-        queue_c = fenetres_controle["fenetres"][-1]
+        queue_c = (fenetres_controle["fenetres"][-1]
+                   if fenetres_controle.get("fenetres") else None)
         occ_c = fenetres_controle["occurrences_exactes"]
         completude_c = fenetres_completes(fenetres_controle)
     else:
-        queue_c = {"taux_exact": None}
+        queue_c = None
         occ_c = None
         completude_c = None
 
@@ -714,21 +762,60 @@ def criteres_lecture(fenetres_annonce: dict,
             return False
         return gauche > droite
 
+    # Les fenetres sont verifiees **avant** toute lecture de leurs taux :
+    # une liste vide, une fenetre vide, un effectif attendu non atteint ou
+    # une completion hors fenetre empechent la comparaison.
+    appariement_ok = (appariement or {}).get("appariement_verifie")
+    if (not completude_a["complet"]
+            or (completude_c is not None and not completude_c["complet"])):
+        detail_controle = (completude_c["detail"] if completude_c
+                           else "pas de controle")
+        return {
+            "observation": "FENETRES_INCOMPLETES",
+            "raison": ("les fenetres ne sont pas completes -- "
+                       f"annonce : {completude_a['detail'] or 'sans detail'} ; "
+                       f"controle : {detail_controle} -- la lecture refuse "
+                       "de comparer"),
+            "decision_automatique": False,
+            "lecture": ("observation descriptive -- aucune decision "
+                        "automatisee n'en decoule ; toute difference, meme "
+                        "minime, est un signal exploratoire, ni une preuve "
+                        "d'apprentissage ni un seuil de significativite"),
+            "controle_apparie": apparie,
+            "appariement_verifie": bool(appariement_ok),
+            "completude_fenetres": completude_a,
+            "completude_fenetres_controle": completude_c,
+            "descriptif": {
+                "lecture": ("descriptive -- toute difference, meme minime, "
+                            "est un signal exploratoire, ni une preuve "
+                            "d'apprentissage ni un seuil de "
+                            "significativite"),
+                "convention_pas": CONVENTION_PAS,
+            },
+            "occurrence_exacte_presente": False,
+            "augmentation_queue_vs_tete": False,
+            "augmentation_queue_vs_controle": None,
+            "augmentation": False,
+            "occurrences_exactes_annonce": occ_a,
+            "occurrences_exactes_controle": occ_c,
+            "exploration_de_base": occ_c,
+            "occurrences_insensibles_annonce":
+                fenetres_annonce.get("occurrences_insensibles"),
+            "n_annonce": fenetres_annonce.get("n"),
+            "n_controle": (fenetres_controle.get("n") if apparie else None),
+            "taux_tete": None,
+            "taux_queue": None,
+            "taux_queue_controle": None,
+        }
+
+    tete, queue = fen_a[0], fen_a[-1]
     augmentation_tete = _superieur(queue["taux_exact"], tete["taux_exact"])
     augmentation_controle = (_superieur(queue["taux_exact"],
                                          queue_c["taux_exact"])
                              if apparie else None)
     augmentation = bool(augmentation_tete and augmentation_controle)
 
-    appariement_ok = (appariement or {}).get("appariement_verifie")
-    if not completude_a["ok"] or (completude_c is not None
-                                  and not completude_c["ok"]):
-        observation = "FENETRES_INCOMPLETES"
-        raison = ("les fenetres ne sont pas completes : "
-                  f"{completude_a['detail'] or 'annonce'} "
-                  f"{completude_c['detail'] if completude_c else ''}".strip()
-                  + " -- la lecture refuse de comparer")
-    elif apparie and not appariement_ok:
+    if apparie and not appariement_ok:
         observation = "APPARIEMENT_NON_VERIFIE"
         raison = ("un controle nul est present mais son appariement (graine, "
                   "configuration, fenetres) n'a pas ete verifie : la lecture "
@@ -803,8 +890,17 @@ def criteres_lecture(fenetres_annonce: dict,
         "n_controle": (fenetres_controle["n"] if apparie else None),
         "taux_tete": tete["taux_exact"],
         "taux_queue": queue["taux_exact"],
-        "taux_queue_controle": queue_c["taux_exact"],
+        "taux_queue_controle": (queue_c["taux_exact"] if queue_c else None),
     }
+
+
+RECOMPENSE_NUL = "math_only"
+""" La formule exacte du **controle nul** : la justesse mathematique seule.
+
+C'est la seule formule qui vaut "controle nul apparie" -- une formule
+identique des deux cotes n'est pas un controle, et une formule inconnue ne
+peut pas etre declaree telle.
+"""
 
 
 def signature_configuration(metrics: Mapping[str, Any]) -> dict:
@@ -813,16 +909,19 @@ def signature_configuration(metrics: Mapping[str, Any]) -> dict:
     Deux runs ne sont apparies que si cette signature est **identique**, a
     l'exception de la formule de recompense -- qui est precisement ce que
     le controle nul change.
+
+    Chaque champ porte sa **presence** : un champ absent n'est pas une
+    valeur, et deux champs absents ne sont pas egaux. C'est ce qui
+    empeche deux metriques incompletes de passer pour appariees.
     """
-    return {
-        "graine": metrics.get("seed"),
-        "pas": metrics.get("steps"),
-        "learning_rate": metrics.get("learning_rate"),
-        "num_generations": metrics.get("num_generations"),
-        "system_prompt_kind": metrics.get("system_prompt_kind"),
-        "signal_kind": metrics.get("signal_kind"),
-        "recompense": metrics.get("reward"),
-    }
+    champs = ("seed", "steps", "learning_rate", "num_generations",
+              "system_prompt_kind", "signal_kind", "reward")
+    signature = {}
+    for champ in champs:
+        present = champ in metrics and metrics.get(champ) is not None
+        signature[champ] = {"present": present,
+                            "valeur": metrics.get(champ) if present else None}
+    return signature
 
 
 def verifier_appariement(metrics_annonce: Mapping[str, Any],
@@ -835,12 +934,17 @@ def verifier_appariement(metrics_annonce: Mapping[str, Any],
     objet controle ne prouve pas que les deux runs sont apparies. Les
     verifications portent sur :
 
+    * la **presence** de chaque champ compare, des deux cotes -- deux
+      valeurs manquantes ne sont pas egales ;
     * la **graine** (le nul d'une graine n'apparie que cette graine) ;
     * la **configuration** : meme nombre de pas, meme learning rate, meme
       nombre de generations, meme consigne (`system_prompt_kind`,
       `signal_kind`) ;
-    * la **formule de recompense**, qui doit **differer** -- c'est elle que
-      le controle nul change ;
+    * la **formule de recompense** : celle du controle doit etre
+      **exactement** `math_only` (la formule du nul) et differer de celle du
+      bras annonce, qui doit etre presente ;
+    * la **coherence d'effectif** : les deux runs doivent avoir produit le
+      **meme** nombre de completions ;
     * la **completude des fenetres** des deux cotes, si elles sont fournies.
     """
     sa = signature_configuration(metrics_annonce)
@@ -851,22 +955,63 @@ def verifier_appariement(metrics_annonce: Mapping[str, Any],
         verifications.append({"verification": nom, "ok": bool(ok),
                               "detail": detail})
 
-    _v("meme graine", sa["graine"] == sc["graine"],
-       f"{sa['graine']} vs {sc['graine']}")
-    for champ in ("pas", "learning_rate", "num_generations",
+    def _present(cote: str, champ: str) -> bool:
+        return bool(sa[champ]["present"] if cote == "annonce"
+                    else sc[champ]["present"])
+
+    def _valeur(cote: str, champ: str):
+        return sa[champ]["valeur"] if cote == "annonce" else sc[champ]["valeur"]
+
+    for champ in ("seed", "steps", "learning_rate", "num_generations",
                   "system_prompt_kind", "signal_kind"):
-        _v(f"meme {champ}", sa[champ] == sc[champ],
-           f"{sa[champ]} vs {sc[champ]}")
+        presents = _present("annonce", champ) and _present("controle", champ)
+        _v(f"champs presents : {champ}", presents,
+           f"annonce {_valeur('annonce', champ)!r} / "
+           f"controle {_valeur('controle', champ)!r}")
+        if not presents:
+            continue
+        libelle = ("meme graine" if champ == "seed" else f"meme {champ}")
+        _v(libelle, sa[champ]["valeur"] == sc[champ]["valeur"],
+           f"{sa[champ]['valeur']!r} vs {sc[champ]['valeur']!r}")
+
+    # Formule de recompense : la **presence** des deux cotes, la valeur
+    # **exacte** du nul, et la difference avec le bras annonce.
+    _v("recompense presente : bras annonce",
+       _present("annonce", "reward"),
+       f"{_valeur('annonce', 'reward')!r}")
+    _v("recompense presente : controle",
+       _present("controle", "reward"),
+       f"{_valeur('controle', 'reward')!r}")
+    _v("formule du controle nul exacte",
+       _present("controle", "reward")
+       and sc["reward"]["valeur"] == RECOMPENSE_NUL,
+       f"attendu {RECOMPENSE_NUL!r}, obtenu "
+       f"{_valeur('controle', 'reward')!r}")
     _v("formule de recompense differente",
-       sa["recompense"] != sc["recompense"],
-       f"{sa['recompense']} vs {sc['recompense']}")
+       _present("annonce", "reward") and _present("controle", "reward")
+       and sa["reward"]["valeur"] != sc["reward"]["valeur"],
+       f"{_valeur('annonce', 'reward')!r} vs "
+       f"{_valeur('controle', 'reward')!r}")
+
+    # Coherence d'effectif : deux runs compares doivent avoir produit le
+    # meme nombre de completions.
+    n_a = metrics_annonce.get("completions_attendues")
+    n_c = metrics_controle.get("completions_attendues")
+    if n_a is None and fen_annonce is not None:
+        n_a = fen_annonce.get("n")
+    if n_c is None and fen_controle is not None:
+        n_c = fen_controle.get("n")
+    _v("coherence d'effectif",
+       n_a is not None and n_c is not None and n_a == n_c,
+       f"annonce {n_a!r} / controle {n_c!r}")
+
     if fen_annonce is not None:
         completude = fenetres_completes(fen_annonce)
-        _v("fenetres du bras annonce completes", completude["ok"],
+        _v("fenetres du bras annonce completes", completude["complet"],
            completude["detail"])
     if fen_controle is not None:
         completude = fenetres_completes(fen_controle)
-        _v("fenetres du controle completes", completude["ok"],
+        _v("fenetres du controle completes", completude["complet"],
            completude["detail"])
 
     return {
