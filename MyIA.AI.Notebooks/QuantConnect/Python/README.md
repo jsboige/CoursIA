@@ -78,14 +78,14 @@ Cette chronologie reste utile pour les nouvelles et les modèles appris. Une dé
 | 33 | [Agent PPO](QC-Py-33-RL-PPO-Trading-Python.ipynb) | Passer au *clipped surrogate* de PPO et comparer au DQN. | Après 32. | Comparatif d'algorithmes en 34. |
 | 34 | [SAC et A2C](QC-Py-34-RL-SAC-A2C-Trading-Python.ipynb) | Comparer deux familles d'acteurs-critiques sur le même environnement. | Après 33. | Allocation par agent en 35. |
 | 35 | [Construction de portefeuille par RL](QC-Py-35-RL-Portfolio-Construction-Python.ipynb) | Faire décider l'allocation par l'agent, sous contrainte de risque. | Après 34. | Noyau de risque déterministe en 45. |
-| 40 | [Paper trading — Binance](QC-Py-40-PaperTrading-Binance-Python.ipynb) | Passer du backtest au paper trading sur un exchange crypto. | Après 35 ; comptes de courtage. | Contrôle de risque en 45. |
-| 41 | [Paper trading — Interactive Brokers](QC-Py-41-PaperTrading-IBKR-Python.ipynb) | Le même passage côté actions et contrats à terme. | Après 40. | Étalon de compétence en 46. |
-| 42 | [Alpha mining par évolution](QC-Py-42-Alpha-Mining-Evolution-Python.ipynb) | Faire évoluer des expressions alpha (arbres d'opérateurs) et confronter le moteur à une baseline de facteurs fixes, à budget égal. | Après 41 ; algorithmes évolutionnaires. | Conclusion transférable ci-dessous. |
-| 43 | [Séries synthétiques par diffusion](QC-Py-43-Diffusion-Series-Synthetiques-Python.ipynb) | Écrire un DDPM en `torch`, engendrer des fenêtres de rendements et juger le générateur contre les faits stylisés de la série réelle. | Après 42 ; PyTorch ; réseau. | Contrôle négatif bootstrap ci-dessous. |
-| 44 | [Agent de trading multi-LLM](QC-Py-44-Agent-Trading-Multi-LLM-Python.ipynb) | Réduire le cadre TradingAgents : deux analystes, un débat bull/bear borné, un PM qui tranche, une mémoire soldée — et mesurer ce que la délibération apporte. | Après 43 ; clé API ; semantic-kernel. | Rejeu depuis journal ci-dessous. |
-| 45 | [Noyau de risque déterministe](QC-Py-45-Noyau-Risque-Deterministe-Python.ipynb) | Ablations d'un noyau invariant de règles de risque, sans LLM, contre des témoins qui séparent son effet de la simple baisse d'exposition. | Après 44 ; réseau. | Détail des six variantes ci-dessous. |
-| 46 | [Étalon externe FinanceBench](QC-Py-46-External-Etalon-FinanceBench-Python.ipynb) | Juger l'organ LLM de la série contre un étalon indépendant, avec témoin négatif et comparaison cross-LLM. | Après 45 ; clé API ; dataset hors dépôt. | Protocole des trois bras ci-dessous. |
-| 47 | [Écologie de marché](QC-Py-47-Ecologie-Marche-Python.ipynb) | Montrer, sur un marché simulé dont les prix sont faits par les stratégies elles-mêmes, que le rendement d'une stratégie dépend du capital engagé par les autres. | Après 46 ; QC-Py-12b, QC-Py-14b. | Les numéros 36 à 39 restent des trous historiques. |
+| 40 | [Paper trading — Binance](QC-Py-27b-PaperTrading-Binance-Python.ipynb) | Passer du backtest au paper trading sur un exchange crypto. | Après 35 ; comptes de courtage. | Contrôle de risque en 45. |
+| 41 | [Paper trading — Interactive Brokers](QC-Py-27c-PaperTrading-IBKR-Python.ipynb) | Le même passage côté actions et contrats à terme. | Après 40. | Étalon de compétence en 46. |
+| 42 | [Alpha mining par évolution](QC-Py-26b-Alpha-Mining-Evolution-Python.ipynb) | Faire évoluer des expressions alpha (arbres d'opérateurs) et confronter le moteur à une baseline de facteurs fixes, à budget égal. | Après 41 ; algorithmes évolutionnaires. | Conclusion transférable ci-dessous. |
+| 43 | [Séries synthétiques par diffusion](QC-Py-24b-Diffusion-Series-Synthetiques-Python.ipynb) | Écrire un DDPM en `torch`, engendrer des fenêtres de rendements et juger le générateur contre les faits stylisés de la série réelle. | Après 42 ; PyTorch ; réseau. | Contrôle négatif bootstrap ci-dessous. |
+| 44 | [Agent de trading multi-LLM](QC-Py-26c-Agent-Trading-Multi-LLM-Python.ipynb) | Réduire le cadre TradingAgents : deux analystes, un débat bull/bear borné, un PM qui tranche, une mémoire soldée — et mesurer ce que la délibération apporte. | Après 43 ; clé API ; semantic-kernel. | Rejeu depuis journal ci-dessous. |
+| 45 | [Noyau de risque déterministe](QC-Py-26d-Noyau-Risque-Deterministe-Python.ipynb) | Ablations d'un noyau invariant de règles de risque, sans LLM, contre des témoins qui séparent son effet de la simple baisse d'exposition. | Après 44 ; réseau. | Détail des six variantes ci-dessous. |
+| 46 | [Étalon externe FinanceBench](QC-Py-26e-External-Etalon-FinanceBench-Python.ipynb) | Juger l'organ LLM de la série contre un étalon indépendant, avec témoin négatif et comparaison cross-LLM. | Après 45 ; clé API ; dataset hors dépôt. | Protocole des trois bras ci-dessous. |
+| 47 | [Écologie de marché](QC-Py-14c-Ecologie-Marche-Python.ipynb) | Montrer, sur un marché simulé dont les prix sont faits par les stratégies elles-mêmes, que le rendement d'une stratégie dépend du capital engagé par les autres. | Après 46 ; QC-Py-12b, QC-Py-14b. | Les numéros 36 à 39 restent des trous historiques. |
 
 Les numéros 36 à 39 ne sont pas attribués : la numérotation conserve les trous historiques du fil plutôt que de les combler après coup.
 
@@ -241,9 +241,9 @@ Suite à l'audit du 5 mai 2026, voici l'état honnête de chaque carnet, mis à 
 | QC-Py-30-LSTM-Training-Python | EXÉCUTÉ | |
 | QC-Py-31-Transformer-Training-Python | EXÉCUTÉ | |
 | QC-Py-32-RL-DQN-Trading-Python | EXÉCUTÉ | |
-| QC-Py-40-PaperTrading-Binance-Python | EXÉCUTÉ | |
-| QC-Py-41-PaperTrading-IBKR-Python | EXÉCUTÉ | |
-| QC-Py-42-Alpha-Mining-Evolution-Python | EXÉCUTÉ | panier crypto local (10 actifs, 2020-09 à 2025-03), verdicts nets de frais : évolution `BEATS`, bras LLM `INCONCLUSIVE` |
+| QC-Py-27b-PaperTrading-Binance-Python | EXÉCUTÉ | |
+| QC-Py-27c-PaperTrading-IBKR-Python | EXÉCUTÉ | |
+| QC-Py-26b-Alpha-Mining-Evolution-Python | EXÉCUTÉ | panier crypto local (10 actifs, 2020-09 à 2025-03), verdicts nets de frais : évolution `BEATS`, bras LLM `INCONCLUSIVE` |
 | QC-Py-Cloud-01-FinBERT-Sentiment-Python | EXÉCUTÉ | |
 | QC-Py-Cloud-02-ML-Classification-Python | EXÉCUTÉ | |
 | QC-Py-Cloud-12-SectorRotation-Momentum-Python | doc cloud | markdown seul — backtest sur QC Cloud |
@@ -263,11 +263,11 @@ Suite à l'audit du 5 mai 2026, voici l'état honnête de chaque carnet, mis à 
 | QC-Py-34-RL-SAC-A2C-Trading-Python | EXÉCUTÉ | |
 | QC-Py-35-RL-Portfolio-Construction-Python | EXÉCUTÉ | |
 | QC-Py-Outils-01-Dataset-Workflow-Python | NON EXÉCUTÉ | |
-| QC-Py-43-Diffusion-Series-Synthetiques-Python | EXÉCUTÉ | cellules locales sur SPY (yfinance, 2 515 rendements log) — diffusion contre bootstrap, augmentation `INCONCLUSIF` |
-| QC-Py-44-Agent-Trading-Multi-LLM-Python | EXÉCUTÉ | campagne de 288 appels LLM journalisés, rejeu strict et mixte, noyau de risque de 45 greffé — verdicts §C `INCONCLUSIVE` |
-| QC-Py-45-Noyau-Risque-Deterministe-Python | EXÉCUTÉ | ablation du noyau de Steward sur ETF (yfinance, 2015-2026), sans LLM — `BEATS` sur le drawdown |
-| QC-Py-46-External-Etalon-FinanceBench-Python | EXÉCUTÉ | FinanceBench (50 items numériques, strate intégrale), 3 bras × 50 items : `luna-plein` 92,1 %, `luna-naif` 25,0 %, `sonnet-plein` 47,7 %, tolérance 1 % |
-| QC-Py-47-Ecologie-Marche-Python | EXÉCUTÉ | El Farol, modèle à deux groupes (seuil calculé 2,398 retrouvé par la simulation, contrôle négatif sous le seuil), encombrement : profit des suiveurs en fonction du capital relatif K |
+| QC-Py-24b-Diffusion-Series-Synthetiques-Python | EXÉCUTÉ | cellules locales sur SPY (yfinance, 2 515 rendements log) — diffusion contre bootstrap, augmentation `INCONCLUSIF` |
+| QC-Py-26c-Agent-Trading-Multi-LLM-Python | EXÉCUTÉ | campagne de 288 appels LLM journalisés, rejeu strict et mixte, noyau de risque de 45 greffé — verdicts §C `INCONCLUSIVE` |
+| QC-Py-26d-Noyau-Risque-Deterministe-Python | EXÉCUTÉ | ablation du noyau de Steward sur ETF (yfinance, 2015-2026), sans LLM — `BEATS` sur le drawdown |
+| QC-Py-26e-External-Etalon-FinanceBench-Python | EXÉCUTÉ | FinanceBench (50 items numériques, strate intégrale), 3 bras × 50 items : `luna-plein` 92,1 %, `luna-naif` 25,0 %, `sonnet-plein` 47,7 %, tolérance 1 % |
+| QC-Py-14c-Ecologie-Marche-Python | EXÉCUTÉ | El Farol, modèle à deux groupes (seuil calculé 2,398 retrouvé par la simulation, contrôle négatif sous le seuil), encombrement : profit des suiveurs en fonction du capital relatif K |
 
 **Politique** : un carnet NON EXÉCUTÉ qui porte du code réel vaut mieux qu'un carnet aux outputs théâtraux. Les motifs suivants sont détectés comme erreurs par [`scripts/validate_qc_notebooks.py`](../scripts/validate_qc_notebooks.py) : `print("Algorithme charge : {len(qc_code)} caracteres")` (métadonnée d'une chaîne), `print("Workflow de deploiement...")` (workflow imprimé comme texte), `print("Placeholder pour les resultats")` (résultats codés en dur), `print("Resultats sync depuis QC Cloud projet XXXX")` (sans récupération réelle). Un carnet NON EXÉCUTÉ doit être exécuté — kernel local pour les indépendants, QC Cloud pour ceux qui exigent un `QuantBook` — avant de pouvoir être marqué EXÉCUTÉ. Aucun raccourci n'est toléré.
 
