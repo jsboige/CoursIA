@@ -17,9 +17,15 @@ fichiers de test LIES aux modules modifies. Ce que ces temoins verrouillent :
    modifie est ajoute tel quel ; racine introuvable ou diff illisible = 2.
 4. une FICHE DE REGISTRE modifiee selectionne les tests qui la citent : un
    registre n'est pas un module, mais son temoin existe ;
-5. la phase de COLLECTE precede la phase de tests : un import oublie
-   (classe #35189) est un echec de collecte, nomme comme tel, et aucun test
-   n'est joue.
+5. la phase de COLLECTE precede la phase de tests et distingue deux causes :
+   un module du depot introuvable (deplace, renomme, import oublie : classe
+   #35189) est un echec de collecte, nomme, et aucun test n'est joue ; une
+   bibliotheque externe absente de la voie rapide (numpy, torch) rend un
+   verdict NEUTRE pour ce seul fichier, nomme, et les autres fichiers sont
+   joues ;
+6. `missing_module_names` lit le nom dans `No module named '...'` et
+   `repo_owns_module` cherche un `<nom>.py` ou un `<nom>/` suivi a HEAD, ou
+   suivi a la base (un module renomme par la PR n'est plus a HEAD).
 """
 
 from __future__ import annotations
@@ -236,14 +242,35 @@ def test_un_registre_modifie_selectionne_les_tests_qui_le_citent(
     assert "1 donnee(s)" in out
 
 
+def test_missing_module_names_lit_le_nom_dans_la_sortie() -> None:
+    out = (
+        "ERROR collecting scripts/tests/test_x.py\n"
+        "E   ModuleNotFoundError: No module named 'numpy'\n"
+        'E   ModuleNotFoundError: No module named "torch"\n'
+        "E   ModuleNotFoundError: No module named 'numpy'\n"
+    )
+    assert organe.missing_module_names(out) == ["numpy", "torch"]
+
+
+def test_repo_owns_module_lit_head_et_la_base(depot_git: Path) -> None:
+    assert organe.repo_owns_module(depot_git, "tampon_alpha") is True
+    assert organe.repo_owns_module(depot_git, "numpy") is False
+    _git(depot_git, "rm", "-q", "scripts/lean/tampon_alpha.py")
+    _git(depot_git, "commit", "-q", "-m", "retrait")
+    assert organe.repo_owns_module(depot_git, "tampon_alpha") is False
+    base = organe.files_at(depot_git, "HEAD~1")
+    assert organe.repo_owns_module(depot_git, "tampon_alpha", base) is True
+
+
 def test_une_collecte_en_echec_rouge_sans_jouer_les_tests(
     depot_git: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Classe #35189 : un import oublie est un echec de collecte, nomme comme tel."""
+    """Classe #35189 : un module du depot introuvable est un echec de collecte."""
     _write(
         depot_git,
-        "scripts/tests/test_import_manquant.py",
-        "import module_qui_nexiste_pas\ndef test_x():\n    assert True\n",
+        "scripts/tests/test_import_local_casse.py",
+        "from tampon_alpha import VALEUR\n"
+        "def test_x():\n    assert VALEUR == 1\n",
     )
     _git(depot_git, "add", "-A")
     _git(depot_git, "commit", "-q", "-m", "import casse")
@@ -251,6 +278,63 @@ def test_une_collecte_en_echec_rouge_sans_jouer_les_tests(
     err = capsys.readouterr().err
     assert rc != 0
     assert "collecte en echec" in err
+    assert "module du depot introuvable : tampon_alpha" in err
+
+
+def test_un_module_local_deplace_rend_rouge(
+    depot_git: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Module du depot renomme par la PR, temoin non mis a jour : rouge.
+
+    Le module n'est plus suivi a HEAD, mais il l'etait a la base : c'est un
+    module du depot, pas une bibliotheque externe.
+    """
+    temoin = (
+        "import sys\n"
+        "from pathlib import Path\n"
+        "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'lean'))\n"
+        "from tampon_deplace import VALEUR\n"
+        "def test_valeur():\n    assert VALEUR == 1\n"
+    )
+    _write(depot_git, "scripts/lean/tampon_deplace.py", "VALEUR = 1\n")
+    _write(depot_git, "scripts/tests/test_tampon_deplace.py", temoin)
+    _git(depot_git, "add", "-A")
+    _git(depot_git, "commit", "-q", "-m", "temoin")
+    (depot_git / "scripts/lean/tampon_deplace.py").rename(
+        depot_git / "scripts/lean/tampon_deplace_v2.py")
+    _write(depot_git, "scripts/tests/test_tampon_deplace.py",
+           temoin.replace("VALEUR == 1", "VALEUR == 1  # retouche"))
+    _git(depot_git, "add", "-A")
+    _git(depot_git, "commit", "-q", "-m", "deplacement")
+    rc = organe.main(["--repo-root", str(depot_git), "--base", "HEAD~1"])
+    err = capsys.readouterr().err
+    assert rc != 0
+    assert "collecte en echec" in err
+    assert "module du depot introuvable : tampon_deplace" in err
+
+
+def test_une_bibliotheque_externe_absente_rend_un_verdict_neutre(
+    depot_git: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Bibliotheque absente de la voie rapide (numpy, torch) : neutre et nomme.
+
+    Le fichier fautif est ecarte, les autres fichiers selectionnes sont joues.
+    """
+    _write(depot_git, "scripts/lean/tampon_alpha.py", "VALEUR = 1  # retouche\n")
+    _write(
+        depot_git,
+        "scripts/tests/test_biblio_externe.py",
+        "import bibliotheque_absente_de_la_voie_rapide\n"
+        "def test_x():\n    assert True\n",
+    )
+    _git(depot_git, "add", "-A")
+    _git(depot_git, "commit", "-q", "-m", "biblio absente")
+    rc = organe.main(["--repo-root", str(depot_git), "--base", "HEAD~1"])
+    captured = capsys.readouterr()
+    assert rc == 0
+    assert "NEUTRE scripts/tests/test_biblio_externe.py" in captured.out
+    assert "bibliotheque_absente_de_la_voie_rapide" in captured.out
+    assert "1 joue(s)" in captured.out
 
 
 def test_un_budget_de_temps_atteint_rend_un_verdict_neutre(

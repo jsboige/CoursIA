@@ -33,9 +33,22 @@ Trois familles entrent dans la selection :
   vivent (un test ajoute hors de `scripts/**` n'a jamais ete joue avant sa
   fusion quand la jambe lourde est en mode lot).
 
-Ensuite, deux phases. La **collecte** d'abord (`pytest --collect-only`) : un
-module qui ne s'importe plus est un echec de collecte, nomme comme tel, et les
-tests ne sont pas joues. Puis les tests eux-memes. Une collecte generale des
+Ensuite, deux phases. La **collecte** d'abord (`pytest --collect-only`), qui
+distingue deux causes derriere un `ModuleNotFoundError` (revue coordinateur du
+28/12) :
+
+- le module introuvable **appartient au depot** -- deplace, renomme, import
+  oublie : la classe #35189 -- est un echec de COLLECTE : rouge, nomme, aucun
+  test n'est joue. L'appartenance se lit dans git : un `<nom>.py` ou un
+  dossier `<nom>/` suivi a HEAD, ou suivi a la reference de base (un module
+  renomme par la PR n'est plus a HEAD, mais il l'etait a la base) ;
+- le module introuvable est une **bibliotheque externe absente de la voie
+  rapide** (`numpy`, `pandas`, `torch` : elle n'installe que `pyyaml Pillow
+  pytest nbformat`) : verdict NEUTRE pour ce fichier, nomme dans la sortie,
+  et les autres fichiers sont joues. Il ne s'installe rien de plus : la voie
+  rapide perdrait sa raison d'etre.
+
+Puis les tests eux-memes. Une collecte generale des
 suites ne rentre pas dans le budget : mesure du 28/12, `scripts/tests` +
 `scripts/ci/tests` = 25 431 tests collectes en 188 s ; la collecte des seuls
 fichiers selectionnes coute quelques secondes.
@@ -60,8 +73,10 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any, Iterable, Mapping
 
@@ -148,6 +163,80 @@ def linked_tests(
     return sorted(out)
 
 
+#: Nom du module manquant, tel que Python le nomme dans l'exception
+#: (`ModuleNotFoundError: No module named 'numpy'`).
+MODULE_NOT_FOUND_RE = re.compile(r"No module named ['\"]([^'\"]+)['\"]")
+
+
+def missing_module_names(output: str) -> list[str]:
+    """Noms des modules manquants d'une sortie pytest, uniques, ordre stable."""
+    names: list[str] = []
+    for match in MODULE_NOT_FOUND_RE.finditer(output or ""):
+        name = match.group(1).strip()
+        if name and name not in names:
+            names.append(name)
+    return names
+
+
+def module_path_candidates(name: str) -> list[str]:
+    """Chemins plausibles d'un module nomme par `ModuleNotFoundError`.
+
+    Le nom est souvent nu (`numpy`, `tampon_alpha`, importe via `sys.path`)
+    ou dote (`scripts.lean.attest_local_build`) ; on cherche donc la tete ET
+    la queue du nom dote, plus le chemin dote complet.
+    """
+    parts = [part for part in name.split(".") if part]
+    if not parts:
+        return []
+    candidates: list[str] = []
+    for prefix in (parts[0], parts[-1]):
+        for cand in (f"{prefix}.py", f"{prefix}/__init__.py"):
+            if cand not in candidates:
+                candidates.append(cand)
+    rel = "/".join(parts)
+    for cand in (f"{rel}.py", f"{rel}/__init__.py"):
+        if cand not in candidates:
+            candidates.append(cand)
+    return candidates
+
+
+def files_at(root: Path, ref: str) -> list[str]:
+    """Chemins suivis a `ref` (liste vide si le ref est illisible)."""
+    proc = subprocess.run(
+        ["git", "-C", str(root), "ls-tree", "-r", "--name-only", ref],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    if proc.returncode != 0:
+        return []
+    return [line.strip() for line in proc.stdout.splitlines() if line.strip()]
+
+
+def repo_owns_module(root: Path, name: str, base_files: Iterable[str] = ()) -> bool:
+    """Le module `name` appartient-il au depot ?
+
+    `base_files` = chemins suivis a la reference de base du diff : un module
+    renomme ou deplace par la PR n'est plus suivi a HEAD, mais il l'etait a
+    la base -- c'est un module du depot, pas une bibliotheque externe.
+    """
+    candidates = module_path_candidates(name)
+    if not candidates:
+        return False
+    patterns: list[str] = []
+    for cand in candidates:
+        patterns += [f":(glob)**/{cand}", cand]
+    tracked = subprocess.run(
+        ["git", "-C", str(root), "ls-files", "--", *patterns],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    if tracked.returncode == 0 and tracked.stdout.strip():
+        return True
+    for path in base_files:
+        for cand in candidates:
+            if path == cand or path.endswith("/" + cand):
+                return True
+    return False
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="origin/main",
@@ -211,40 +300,93 @@ def main(argv: list[str] | None = None) -> int:
     if args.dry_run:
         return 0
 
-    # Phase 1 -- la collecte. Un module qui ne s'import plus (import oublie,
-    # chemin d'API deplace) est un echec de COLLECTE : il est nomme comme tel
-    # et les tests ne sont pas joues. La legere suite des fichiers touches
-    # suffit : une collecte generale des suites ne rentre pas dans le budget
-    # (mesure du 28/12 : 25 431 tests collectes en 188 s sur
-    # `scripts/tests` + `scripts/ci/tests`).
-    # L'enfant recoit un environnement sans les canaux de body de la PR
-    # (#35339) : ni la collecte ni le jeu ne doivent juger le corps de la
-    # PR a la place du fichier de test.
-    collect_cmd = [sys.executable, "-m", "pytest", "--collect-only", "-q", *files]
-    try:
-        collect = subprocess.run(
-            collect_cmd,
-            cwd=root,
-            timeout=args.collect_budget or None,
-            env=child_env(os.environ),
-        )
-    except subprocess.TimeoutExpired:
+    # Phase 1 -- la collecte. Deux causes derriere un `ModuleNotFoundError`
+    # (revue coordinateur du 28/12) :
+    #   - le module introuvable appartient au depot (deplace, renomme, import
+    #     oublie : classe #35189) -> echec de COLLECTE, rouge, nomme, aucun
+    #     test n'est joue ;
+    #   - le module introuvable est une bibliotheque externe absente de la voie
+    #     rapide (numpy, pandas, torch : elle n'installe que pyyaml Pillow
+    #     pytest nbformat) -> verdict NEUTRE pour ce fichier, nomme dans la
+    #     sortie, et les autres fichiers sont joues.
+    # Un seul pytest pour la collecte tant qu'elle passe ; en cas d'echec, une
+    # collecte fichier par fichier attribue la cause. Une collecte generale
+    # des suites ne rentre pas dans le budget (mesure du 28/12 : 25 431 tests
+    # collectes en 188 s sur `scripts/tests` + `scripts/ci/tests`).
+    deadline = time.monotonic() + args.collect_budget if args.collect_budget else None
+
+    # L'enfant ne voit pas les canaux de body de la PR (#35339) : la collecte
+    # ne juge pas le corps de la PR a la place du fichier de test.
+    def collect(paths: list[str]) -> tuple[int, str, bool]:
+        """Collecte `paths` ; rend (code, sortie texte, budget atteint)."""
+        timeout = None if deadline is None else deadline - time.monotonic()
+        if timeout is not None and timeout <= 0:
+            return 0, "", True
+        try:
+            proc = subprocess.run(
+                [sys.executable, "-m", "pytest", "--collect-only", "-q", *paths],
+                cwd=root, timeout=timeout, capture_output=True, text=True,
+                encoding="utf-8", errors="replace",
+                env=child_env(os.environ),
+            )
+        except subprocess.TimeoutExpired:
+            return 0, "", True
+        return proc.returncode, (proc.stdout or "") + (proc.stderr or ""), False
+
+    rc, _out, timed_out = collect(files)
+    if timed_out:
         print(f"[tests-modules-modifies] collecte interrompue par le budget "
               f"({args.collect_budget} s) : aucun verdict sur cette PR, "
               "la suite lourde la couvre", file=sys.stderr)
         return 0
-    if collect.returncode != 0:
-        print(f"[tests-modules-modifies] collecte en echec (code {collect.returncode}) : "
-              "les fichiers de test selectionnes ne s'importent pas ; "
-              "aucun test n'est joue", file=sys.stderr)
-        return collect.returncode
+
+    playable: list[str] = list(files)
+    if rc != 0:
+        playable, neutrals, reds = [], [], []
+        base_files: list[str] | None = None
+        for path in files:
+            frc, fout, ftimed = collect([path])
+            if ftimed:
+                print(f"[tests-modules-modifies] collecte interrompue par le budget "
+                      f"({args.collect_budget} s) : aucun verdict sur cette PR, "
+                      "la suite lourde la couvre", file=sys.stderr)
+                return 0
+            if frc == 0:
+                playable.append(path)
+                continue
+            missing = missing_module_names(fout)
+            if base_files is None:
+                base_files = files_at(root, args.base)
+            owned = [name for name in missing if repo_owns_module(root, name, base_files)]
+            if missing and not owned:
+                neutrals.append((path, missing))
+            else:
+                reds.append((path, owned or missing))
+        for path, libs in neutrals:
+            print(f"[tests-modules-modifies] NEUTRE {path} : bibliotheque absente de "
+                  f"la voie rapide ({', '.join(libs)}) ; la suite lourde couvre ce fichier")
+        if reds:
+            for path, names in reds:
+                if names:
+                    detail = "module du depot introuvable : " + ", ".join(names)
+                else:
+                    detail = "echec de collecte hors module manquant"
+                print(f"[tests-modules-modifies] collecte en echec : {path} ({detail}) "
+                      "-- classe #35189 ; aucun test n'est joue", file=sys.stderr)
+            return rc
+        if not playable:
+            print(f"[tests-modules-modifies] aucun fichier collectable : "
+                  f"{len(neutrals)} neutre(s) ; la suite lourde couvre la PR")
+            return 0
+        print(f"[tests-modules-modifies] {len(neutrals)} fichier(s) neutre(s) ecarte(s), "
+              f"{len(playable)} joue(s)")
 
     # Phase 2 -- les tests, dans un budget de temps. Certains temoins sont
     # lourds (mesure du 28/12 sur ce siege : les suites du registre de la voie
     # rapide, 163 s a elles seules) ; le budget est coupe, comme le plafond
     # de fichiers : aucun verdict sur cette PR, la suite lourde reste le
     # filet. 0 = pas de budget.
-    run_cmd = [sys.executable, "-m", "pytest", "-q", *files]
+    run_cmd = [sys.executable, "-m", "pytest", "-q", *playable]
     try:
         proc = subprocess.run(
             run_cmd,
