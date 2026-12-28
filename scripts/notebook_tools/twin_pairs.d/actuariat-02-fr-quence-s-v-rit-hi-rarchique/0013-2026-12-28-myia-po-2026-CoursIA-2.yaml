@@ -1,0 +1,12 @@
+date: '2026-12-28'
+by: myia-po-2026:CoursIA-2
+python_sha: b34373ada83cf7e4128f2762fbe7c3b4b7950a3b
+csharp_sha: 02d0fc4d2b5f4c59f66dba16399948b09fbaa7f1
+content_python_sha: 1c02fd84b7dd44ae26bed8143f868a485bb09635632cef7eab3761a99b5b8cec
+content_csharp_sha: 231efbf80ce4f35dc0e2e4863cf383457906d96863d9351997421f84f51a3966
+rust_sha: 7638d57eb34a120ca383a5941279caae3acd8586
+content_rust_sha: 7078863996bdfa706d41619a6ff6761f6098357828c2d6f6ceffaead9576c871
+reason: Section d'heterogeneite rejouee a armes egales (sigma gele ou appris, montants
+  individuels, 20 replicats) dans les trois jumeaux ; cellules 28-30 C#, 23-25 Python/Rust
+  reexecutees
+audit_kind: manual
