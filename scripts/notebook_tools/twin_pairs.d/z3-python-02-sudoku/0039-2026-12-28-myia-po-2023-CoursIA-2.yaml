@@ -1,0 +1,12 @@
+date: '2026-12-28'
+by: myia-po-2023:CoursIA-2
+python_sha: 5bbf75c4ab27fe63a83576abdde608bd9148139a
+csharp_sha: e412a14309ee85727ba7081083a11c5d6f4bebda
+content_python_sha: 95085a2658f63e490a0b2a98b82723027aa179caf3d71f6f78fe7a8942f61f95
+content_csharp_sha: 26bebc35816249dca3c500a9fc0c56db922816a0953c671a18de5e9ea0bbde9b
+reason: 'Re-scellement apres fusion de main (d56637720c, #35167 : 1 ligne markdown
+  C#, reference publique, sources et sorties intactes) sur la tete deja attintee par
+  0037 cote Python. L''attestation 0038 de myia-po-2025:CoursIA, ecrite contre main
+  seul, shadowait 0037 (index plus haut) sans refléter la tete fusionnee. Rebases
+  sur la tete fusionnee ; aucun code ni sortie modifiee.'
+audit_kind: manual

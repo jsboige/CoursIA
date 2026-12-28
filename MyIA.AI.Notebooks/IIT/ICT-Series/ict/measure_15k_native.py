@@ -249,7 +249,7 @@ def aggregate(
     """L'agregat committe : medianes, bornes, champs discrets, par graine."""
     summary: Dict[str, Any] = {
         "protocol": {
-            "source_of_truth": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/"
+            "source_of_truth": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/"
             "ICT-15k-RecollementMacroCells-Python.ipynb (cellules 4, 7, 10)",
             "engine": "ict/recollement_15k.py (transcription, verifiee par "
             "ict/tests/test_recollement_15k.py)",
