@@ -2300,3 +2300,25 @@ Les six fiches de ce strand portent les accrétions `ICT-19c`, `ICT-35f`, `ICT-D
 1. **Les accrétions C# « from scratch » ne forment pas un lot fermé.** Le strand 27 nommait trois carnets « arrivés le jour même » ; deux jours plus tard, trois autres sont déjà là. Toute règle du type « les trois arrivées le jour du recompte » se périme au prochain strand : la famille se compte par le recompte, pas par une liste.
 2. **Trois des six verdicts sont des négatifs, et ils sont les plus propres.** ICT-35f, ICT-35g et ICT-36d concluent à l'absence de signal — avec contrôle disjoint, contrôle familial, et écart en unités de métrique. Le strand 27 notait la distinction ouverte entre deux formes de solidité ; ces trois fiches en ajoutent une troisième : la solidité par le contrôle qui referme la question.
 3. **La « from scratch » C# ne coûte pas la mesure.** Les six carnets rejouent les mêmes entrées que leurs sources Python, avec générateurs reproduits bit à bit (PCG64, 25 contrôles NumPy) et parités vérifiées avant usage. Le coût de l'accrétion est réel, mais il ne se paie pas en fidélité : c'est le contraire du piège décrit dans la fiche ICT-36d, où l'instrument était insensible par construction.
+
+## Strand 29 — Le carnet nommé sans fiche : `ICT-35h-HumorSubjectiveCompression` (extension #11690)
+
+Le recompte du strand 28 nommait `ICT-35h-HumorSubjectiveCompression` (#34928, arrivée le 26/12) comme candidate d'un strand 29 — non pas parce que la commande la rendait absente après écriture (nommer suffit à la faire sortir de la liste), mais parce qu'elle n'avait aucune fiche. Elle est lue ici en **lecture seule** — sorties committées, aucune re-exécution, aucune édition — kernel `coursia-ml-training`, toutes les cellules de code exécutées, zéro erreur, aucune figure `image/png`.
+
+### `ICT-35h-HumorSubjectiveCompression-Python.ipynb` (numéroté) — 26 cellules, 12 code exécutées
+
+| Colonne | Contenu |
+|---|---|
+| **Intention** | Mesurer, pour un seul observateur fixé avant la mesure — Qwen3-0.6B à la révision épinglée `c1899de2` — si une chute rend une régularité plus courte à décrire : gain de vraisemblance de la continuation humoristique contre sa version `unfun` et contre une édition de contrôle, sur les 30 paires canoniques, par scores teacher-forced (aucun texte généré). |
+| **Contenu réel** | Contrôles d'instrument avant mesure : gain du contrôle positif `79.678` bit, écart d'identité `0` bit. Statistiques pré-enregistrées : médianes `11.43` bit (humour − unfun) et `9.71` bit (humour − ctrl_edit), 26 positives contre 4 négatives sur 30 pour les deux contrastes ; intervalles bootstrap 95 % `[7.45, 18.40]` et `[5.11, 17.60]` ; tests de sign-flip `p = 1.0e-04`, `p_Holm = 2.0e-04` les deux. Sensibilité aux longueurs : `r = +0.375` (unfun) et `r = −0,097` (ctrl_edit), présentée comme descriptive ; permutation inter-paires médiane `−0,53` bit. Trois exercices en stubs. |
+| **Résultat** | **SUPPORTED_FOR_THIS_OBSERVER** — sous les règles scellées, après vérification des contrôles. Le carnet borne le verdict lui-même : il ne prouve rien pour l'humour humain, et la vraisemblance d'un petit modèle causal n'est pas une mesure de rire ou de compréhension. |
+| **Critique** | (1) Le verdict est honnêtement borné, mais la borne « pour cet observateur » porte toute la charge : un seul modèle, 0,6 milliard de paramètres, CPU — la généralisation à d'autres observateurs n'est pas mesurée. (2) La sensibilité `r = +0,375` sur le contraste unfun est descriptive, non ajustée : le confondant de longueur signalé dans le pré-enregistrement n'est pas éliminé, il est seulement exhibé. (3) L'annotation humaine des faits visés peut porter un biais, le carnet le dit ; la contamination par entraînement est nommée, pas mesurée. |
+| **Verdict + action** | **SOLIDE — positif borné.** Contrôles d'instrument avant mesure, statistiques pré-enregistrées avec correction de Holm, sensibilité exhibée au lieu d'être ajustée en silence, verdict qui ne dépasse pas son observateur. Action immédiate : **aucune édition de ce carnet** (lecture seule). |
+
+### Recompte du 2026-12-28 (après le strand 29)
+
+Rejouée après écriture de la fiche, la commande exact-name du strand 28 rend huit noms : `ICT-08a` à `ICT-08e`, `ICT-13`, `13b`, `13c` — toutes lues, toutes sous leurs anciennes adresses (`ICT-12` à `12e`, `ICT-17`, `17b`, `17c`). La couverture du ledger ne dépend plus d'aucun carnet jamais lu : elle dépend entièrement de la table d'alias, le finding 2 du strand 27.
+
+### Finding transversal du strand 29
+
+1. **Un recompte ne se lit plus sans sa table d'alias.** Après ce strand, la sortie brute de la commande exact-name ne distingue plus « jamais lu » de « lu sous un ancien numéro » : les sept noms rendus sont tous des renommages. Un chiffre de couverture publié sans cette distinction serait faux dans les deux sens — il surcompte le trou (`ICT-35h` a été « absente » pendant un strand alors qu'elle n'était que non nommée dans le texte, puis « couverte » par le seul fait d'être nommée). La table d'alias n'est pas un confort de lecture : c'est la moitié de l'instrument.
