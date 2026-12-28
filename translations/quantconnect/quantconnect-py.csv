@@ -45816,11 +45816,11 @@ Le graphique inférieur ramène chaque valeur au sommet déjà atteint par le m�
 
 Ces courbes décrivent des politiques différentes sur la même validation historique ; elles n'isolent pas l'effet du seul algorithme de l'exposition, du turnover et de la trajectoire d'apprentissage. Aucune courbe DQN ou PPO n'est reconstruite ici à partir de leurs seules métriques historiques. Le résultat pédagogique est la liaison entre apprentissage suivi, choix des poids et portefeuille final ; une répétition multi-graines et une période de test indépendante resteraient nécessaires pour juger sa robustesse.
 ",,,,,,,,8a8982c4a8d7fde0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-27b-PaperTrading-Binance-Python.ipynb,qcpy40-density-config,markdown,fr,53ff0f05ef81843d,"
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-27b-PaperTrading-Binance-Python.ipynb,qcpy40-density-config,markdown,fr,958c85627e24310d,"
 
 ### Lecture de la configuration
 
-Quatre champs structurent le simulateur Binance. Le **noeud L-MICRO** est le plus petit noeud live QC — suffisant pour deux actifs et une stratégie qui tourne sur barres minutes. La **résolution Minute** aligne le paper sur la frequence du backtest (une barre minute par pas de simulation). Les **frais 0.1% maker/taker (VIP Level 0)** sont le tarif public Binance sans volume — au taux le plus bas possible, un aller-retour coute 0.2%, ce qui plafonne la frequence viable des trades. Enfin, **`order_updates: False`** est la contrainte majeure du simulateur : pas d'événement de cycle de vie d'ordre (soumis/rempli/annule) — le monitoring devra interroger l'état plutot que recevoir des notifications. C'est l'asymetrie structurelle avec un broker multi-asset type IBKR (voir QC-Py-27c), qui, lui, les fournit.",,,,,,,,53ff0f05ef81843d,,,,,,,,,,,,,,,
+Quatre champs structurent le simulateur Binance. Le **noeud L-MICRO** est le plus petit noeud live QC — suffisant pour deux actifs et une stratégie qui tourne sur barres minutes. La **résolution Minute** aligne le paper sur la frequence du backtest (une barre minute par pas de simulation). Les **frais 0.1% maker/taker (VIP Level 0)** sont le tarif public Binance sans volume — au taux le plus bas possible, un aller-retour coute 0.2%, ce qui plafonne la frequence viable des trades. Enfin, **`order_updates: False`** est la contrainte majeure du simulateur : pas d'événement de cycle de vie d'ordre (soumis/rempli/annule) — le monitoring devra interroger l'état plutot que recevoir des notifications. C'est l'asymetrie structurelle avec un broker multi-asset type IBKR (voir QC-Py-27c), qui, lui, les fournit.",,,,,,,,958c85627e24310d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-27b-PaperTrading-Binance-Python.ipynb,qcpy40-density-backtest,markdown,fr,572e74b7f21dc19d,"### Lecture du résultat : backtest Re-Phase C INCONCLUSIVE
 
 La cellule précédente affiche le verdict **INCONCLUSIVE** issu de 4 exécutions reelles sur QC Cloud (v3-v6), pas de placeholders. Chaque tentative a compile et execute sur le moteur LEAN, mais **aucune n'a produit un seul trade rempli** :
@@ -67595,7 +67595,7 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26c-Agent-Trading-Multi-LLM-Python.i
 
 > Carnet issu de l'EPIC #19306.
 ",,,,,,,,06e46b48cc797197,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26d-Noyau-Risque-Deterministe-Python.ipynb,qc45-00,markdown,fr,1d851da4fc942568,"[<< Sommaire QC](../README.md) | [Précédent : QC-Py-26c-Agent-Trading-Multi-LLM-Python <<](./QC-Py-26c-Agent-Trading-Multi-LLM-Python.ipynb) | [Suivant : QC-Py-26e-External-Etalon-FinanceBench-Python >>](./QC-Py-26e-External-Etalon-FinanceBench-Python.ipynb)
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26d-Noyau-Risque-Deterministe-Python.ipynb,qc45-00,markdown,fr,d0e60837a5c6ef1f,"[<< Sommaire QC](../README.md) | [Précédent : QC-Py-26c-Agent-Trading-Multi-LLM-Python <<](./QC-Py-26c-Agent-Trading-Multi-LLM-Python.ipynb) | [Suivant : QC-Py-26e-External-Etalon-FinanceBench-Python >>](./QC-Py-26e-External-Etalon-FinanceBench-Python.ipynb)
 
 # QC-Py-26d — Noyau de risque déterministe : stops, plafonds et coupe-circuit
 
@@ -67614,7 +67614,7 @@ Ce carnet reprend **cette ablation seule**, sans aucun LLM, sur un univers de 23
 ## Ce que ce carnet n'est pas
 
 Ce n'est pas une réplication de Steward. L'article travaille sur les 80 actions américaines de son univers, et son noyau garde une couche d'agents qui décide des positions. Ici, l'univers est un panier d'ETF diversifiés, les entrées sont fixées par une règle (momentum ou hasard), et aucun modèle de langage n'intervient. Les ordres de grandeur ne sont donc pas comparables à ceux de l'article ; les **sens** des effets le sont.
-",,,,,,,,1d851da4fc942568,,,,,,,,,,,,,,,
+",,,,,,,,d0e60837a5c6ef1f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26d-Noyau-Risque-Deterministe-Python.ipynb,qc45-01,markdown,fr,4326d107f770aa02,"## 1. Univers et données
 
 23 ETF américains cotés depuis au moins 2014, répartis en quatre groupes ; le plafond de 40 % s'applique par groupe (le papier l'applique par secteur GICS).
@@ -68399,7 +68399,7 @@ if ""sonnet-plein"" in bras:
     sp = recap(bras[""sonnet-plein""])
     print(f""cross-LLM (luna vs sonnet, bras plein) : {lp['score']} % vs {sp['score']} %"")
 ",,,,,,,,83fc969cfec8d05f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26e-External-Etalon-FinanceBench-Python.ipynb,cfd33a11,markdown,fr,6cd9e43df1edd1c8,"### Lecture des résultats
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26e-External-Etalon-FinanceBench-Python.ipynb,cfd33a11,markdown,fr,d0fc71bbef9acfc6,"### Lecture des résultats
 
 La strate numérique intégrale (50 items, sans échantillonnage) donne, à
 l'exécution du 2026-11-14 :
@@ -68439,7 +68439,7 @@ conditionnel) sur la strate numérique intégrale de FinanceBench, là où le t�
 naïf tombe à 2 % — un écart de 68 pts qui signe la contribution du pipeline.
 L'étalon ne mesure pas la capacité trading-signal propre des carnets (section
 « Limites »).
-",,,,,,,,6cd9e43df1edd1c8,,,,,,,,,,,,,,,
+",,,,,,,,d0fc71bbef9acfc6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26e-External-Etalon-FinanceBench-Python.ipynb,82e6c5f4,markdown,fr,9f7ed9bb3bd7b66c,"## Limites (déclarées, conformément au body de #26308)
 
 - **Anglophone vs usage FR** : les items sont en anglais ; les carnets de la série
