@@ -43,7 +43,7 @@ Mesure : 82 notebooks suivis déclarent un kernel Lean. 3 sont rangés dans leur
 | `ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb` | `lean4-wsl` | `ML/learning_theory_lean` (6) | `import` | `v4.33.0` |
 | `ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb` | `lean4-wsl` | `ML/learning_theory_lean` (2) | `import` | `v4.33.0` |
 | `ML/DataScienceWithAgents/02-ML-Cours/MLC-09f-Grokking-Theorie-Effective-Lean.ipynb` | `lean4-wsl` | `ML/learning_theory_lean` (2) | `import` | `v4.33.0` |
-| `ML/Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb` | `lean4-wsl` | `ML/learning_theory_lean` (1) | `import` | `v4.33.0` |
+| `ML/Vision/CV-02b-Lean-GradientFlow-Vanishing-Lean.ipynb` | `lean4-wsl` | `ML/learning_theory_lean` (1) | `import` | `v4.33.0` |
 | `Probas/Applications/Percolation/Percolation-02-Lean.ipynb` | `lean4-wsl-perc` | `Probas/Applications/Percolation/percolation_lean` (1) | `import` | `v4.33.0` |
 | `Probas/Applications/Percolation/Percolation-04-Sharpness-Lean.ipynb` | `lean4-wsl-perc` | `Probas/Applications/Percolation/percolation_lean` (1) | `import` | `v4.33.0` |
 | `Probas/DecisionTheory/DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb` | `lean4-wsl` | `Probas/DecisionTheory/decision_theory_lean` (3) | `import` | `v4.33.0` |
@@ -214,7 +214,7 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 | `SymbolicAI/Lean/Lean-15b-Monodromie-Groupe-Fondamental-Lean-Python.ipynb` | `python3` | `SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-CSharp.ipynb` | `.net-csharp` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` ; `GameTheory/conway_cgt_lean` | `v4.33.0`, `v4.33.0-rc1` |
 | `SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb` | `python3` | `SymbolicAI/Lean/JeuDeLaVie/conway_lean` ; `GameTheory/conway_cgt_lean` | `v4.33.0`, `v4.33.0-rc1` |
-| `SymbolicAI/Lean/Lean-21-Capstone-MIMO-Python.ipynb` | `python3` | `SymbolicAI/Lean/mimo_lean` | `v4.33.0` |
+| `SymbolicAI/Lean/Lean-21-Capstone-MIMO-Python.ipynb` | `python3` | `SciencesCalcul/Informatique/InformationTheory/mimo_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Lean-29-Capstone-Langlands-CSharp.ipynb` | `.net-csharp` | `SciencesCalcul/Mathematiques/Langlands/hecke_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Lean-29-Capstone-Langlands-Python.ipynb` | `python3` | `SciencesCalcul/Mathematiques/Langlands/hecke_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Lean-29-Capstone-Langlands-Rust.ipynb` | `rust` | `SciencesCalcul/Mathematiques/Langlands/hecke_lean` | `v4.33.0` |

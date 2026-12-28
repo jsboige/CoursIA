@@ -19,6 +19,10 @@
 # Après le déplacement du bloc « Références » en fin de carnet par #33543, les
 # cellules Rust lues ci-dessous reculent d'un rang (elles portent maintenant
 # les numéros c3, c7, c10, c13, c15, c21, c27, c30 et c32).
+# La cellule Rust ajoutée pour les exercices 2 et 3 en c28 décale les deux
+# mesures finales côté Rust ; la cellule Python ajoutée en c29 (#35053) décale
+# ces mesures côté Python : c30_text lit Rust c30 / Python c31, et c32_text
+# lit Rust c32 / Python c33.
 - name: "GameTheory-12-ReputationGames"
   family: "GameTheory"
   python: MyIA.AI.Notebooks/GameTheory/GameTheory-12-ReputationGames-Python.ipynb
@@ -131,12 +135,12 @@
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 28 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c30_text
-      description: "Sortie Rust de la cellule 30 (Python : cellule 30), texte identique au jumeau Python"
+      description: "Sortie Rust de la cellule 30 (Python : cellule 31), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 30
+          cell: 31
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -146,12 +150,12 @@
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 30 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c32_text
-      description: "Sortie Rust de la cellule 32 (Python : cellule 32), texte identique au jumeau Python"
+      description: "Sortie Rust de la cellule 32 (Python : cellule 33), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 32
+          cell: 33
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
