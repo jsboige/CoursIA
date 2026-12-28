@@ -1,0 +1,366 @@
+# TRANCHE 61 -- absorption de la fournee des workflows unitaires restants (#25510).
+#
+# Mesure du 21/12/2026 : chaque poussee d'une PR de carnet ouvrait une trentaine de
+# jobs separes, dont l'essentiel du temps est un checkout (5 a 75 s) et un
+# `setup-python`, pour un organe qui travaille le plus souvent moins de 5 s. Ces
+# workflows perdent leur declencheur `pull_request` et leur organe tourne ici, dans
+# le checkout partage du job « Always-on guards ».
+#
+# Regles suivies garde par garde :
+# - `name` est celui du job d'origine, a l'octet pres : c'est la cle du portail
+#   (`scripts/pr_gate.py`) et des organes qui lisent les noms de checks ;
+# - `blocking` reproduit l'effet du job d'origine, jamais plus souple. UNE garde change
+#   de regime par rapport a l'etat d'avant #33626, et le changement est mesure : le
+#   workflow `pedagogy-density-advisory.yml` s'appelait alors `Pedagogy Density
+#   Advisory`, et `pr_gate.py::derive_advisory_jobs` rangeait TOUS ses jobs -- y
+#   compris `Pedagogy density baseline orphan guard (#13815, #16122)` -- dans le
+#   seau consultatif : un rouge de cette garde ne bloquait pas la porte. Le rename
+#   en `Pedagogy Density` (meme PR) l'en sort ; `blocking: true` reproduit le regime
+#   d'apres. Mesure : `derive_advisory_jobs` range cette garde parmi les avis sur
+#   le workflow d'avant #33626, et non sur celui d'apres ; sur `main`,
+#   `pedagogy_density.py --check-orphans` rend 0 (1 452 cles, 0 ORPHAN_KEY,
+#   0 LOST_KEY).
+# - `paths` reproduit le declencheur retire, plus l'enveloppe, le moteur et ce fichier : une PR
+#   qui change l'`argv` ou le `blocking` d'une garde la rejoue ;
+# - les pas « tests unitaires » des workflows ne sont pas rejoues : `scripts-tests.yml`
+#   les joue sur toute modification de `scripts/**`, `tests/**`, `pytest.ini` et
+#   quelques fichiers nommes -- PAS sur `.github/workflows/**` en general. Une PR qui
+#   ne touche que des workflows ne rejoue donc pas ces jambes : c'est une garantie
+#   non demontree, pas une couverture etablie. Seuls les
+#   `--self-test` d'organe passent en `pre_argv`.
+#
+# Une PR de fork ne passe plus ces gardes, comme toutes les tranches precedentes : le
+# job hote ne s'execute que pour les branches du depot.
+group: TRANCHE61
+guards:
+  -
+    # Structure `nbformat` des carnets de la PR (portee de `changed_notebooks`, arbre entier au
+    # moindre doute), plancher de 1000 carnets, puis balayage C.2 de l'arbre : les violations C.2
+    # avertissent, un scanner muet ou plante bloque.
+    name: "validate-notebooks"
+    argv: ["python", "scripts/ci/run_absorbed_gate.py", "notebook-structure", "--base", "{base_ref}"]
+    source: "notebook-validation.yml"
+    paths: ["**.ipynb", ".github/workflows/notebook-validation.yml", "scripts/ci/run_absorbed_gate.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: true
+    needs_base: true
+    absorbed: true
+  -
+    # Diff avec renommages, filtre « introduit par la PR », cliquet des identifiants : trois organes
+    # enchaines, donc une sous-commande.
+    name: "Every PR-added notebook carries a stable id"
+    argv: ["python", "scripts/ci/run_absorbed_gate.py", "new-notebook-ids", "--base", "{base_ref}"]
+    source: "notebook-ids-gate.yml"
+    paths: ["MyIA.AI.Notebooks/**/*.ipynb", "scripts/ci/check_new_notebook_ids.py", "scripts/ci/filter_pr_introduced_notebooks.py", "scripts/notebook_tools/notebook_ids.py", ".github/workflows/notebook-ids-gate.yml", "scripts/ci/run_absorbed_gate.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: true
+    needs_base: true
+    diff_bounded: true
+    absorbed: true
+  -
+    # L'accord a double cle (`exec-sequence-ack`) est lu en direct : une fois pose, relancer le job
+    # « Always-on guards », sans pousser.
+    name: "Exec-sequence ratchet (base vs PR)"
+    argv: ["python", "scripts/notebook_tools/check_exec_ratchet.py", "{base_ref}", "--pr-number", "{pr_number}", "--head-sha", "{head_sha}"]
+    source: "notebook-exec-sequence-ratchet.yml"
+    pre_argv: ["python", "scripts/notebook_tools/check_exec_sequence.py", "--self-test"]
+    paths: ["**.ipynb", "scripts/notebook_tools/check_exec_sequence.py", "scripts/notebook_tools/check_exec_ratchet.py", "scripts/notebook_tools/tests/**", "scripts/ci/exec_sequence_ack_required.py", "scripts/tests/test_exec_sequence_ack_required.py", ".github/workflows/notebook-exec-sequence-ratchet.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: true
+    needs_base: true
+    diff_bounded: true
+    absorbed: true
+  -
+    # `enrich_quality_delta.py` porte la semantique du shell d'origine : diff avec renommages, filtre
+    # PR-introduit, base lue par `git show`, `enrich_quality_ci.py` carnet par carnet. rc 2 (refs
+    # illisibles) reste rouge.
+    name: "No enrich-quality regression in changed notebooks"
+    argv: ["python", "scripts/notebook_tools/enrich_quality_delta.py", "--base-ref", "{base_ref}", "--pr-body-file", "{pr_body_file}"]
+    source: "enrich-quality-gate.yml"
+    pre_argv: ["python", "scripts/notebook_tools/enrich_quality_delta.py", "--self-test"]
+    paths: ["MyIA.AI.Notebooks/**/*.ipynb", "scripts/notebook_tools/enrich_quality_delta.py", "scripts/notebook_tools/scan_enrich_quality.py", "scripts/notebook_tools/enrich_quality_ci.py", "scripts/ci/filter_pr_introduced_notebooks.py", ".github/workflows/enrich-quality-gate.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: true
+    needs_base: true
+    diff_bounded: true
+    absorbed: true
+  -
+    # Le corps de la PR porte l'exemption `## Diagnostic derive` (C.4) : ce garde tourne dans le job
+    # qui ecoute `edited` (`always-on-guards-edited.yml`), comme son workflow d'origine -- corriger
+    # le corps apres un rouge le rejoue. L'organe lit base et tete dans l'historique git, il n'a pas
+    # besoin des carnets dans l'arbre de travail.
+    name: "Kernel drift guard (base vs PR)"
+    argv: ["python", "scripts/ci/run_absorbed_gate.py", "kernel-drift", "--base", "{base_ref}", "--body-file", "{pr_body_file}"]
+    source: "notebook-kernel-drift-guard.yml"
+    paths: ["**.ipynb", "scripts/notebook_tools/check_kernel_drift.py", "scripts/notebook_tools/kernel_drift_measure.py", "scripts/notebook_tools/tests/test_check_kernel_drift.py", "scripts/notebook_tools/tests/test_kernel_drift_measure.py", "scripts/notebook_tools/tests/test_check_kernel_drift_env_hint.py", "scripts/notebook_tools/tests/test_check_kernel_drift_merge_base.py", "scripts/notebook_tools/tests/test_check_kernel_drift_non_reproducible.py", ".github/workflows/notebook-kernel-drift-guard.yml", "scripts/ci/run_absorbed_gate.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: true
+    needs_base: true
+    diff_bounded: true
+    absorbed: true
+    body_lane: true
+  -
+    name: "Factor-graph default labels ratchet (base vs PR)"
+    argv: ["python", "scripts/notebook_tools/check_factor_graph_default_labels.py", "{base_ref}", "--json"]
+    source: "notebook-factor-graph-labels-ratchet.yml"
+    pre_argv: ["python", "scripts/notebook_tools/check_factor_graph_default_labels.py", "--self-test"]
+    paths: ["**/*.ipynb", "scripts/notebook_tools/check_factor_graph_default_labels.py", "scripts/notebook_tools/tests/test_check_factor_graph_default_labels.py", ".github/workflows/notebook-factor-graph-labels-ratchet.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: true
+    needs_base: true
+    diff_bounded: true
+    absorbed: true
+  -
+    # Occurrences = avertissement, erreur du detecteur = rouge. La jambe KaTeX (npm) n'est pas
+    # installee ici : le detecteur l'annonce sautee, comme sur la classe `coursia-linux`. Le `push`
+    # a `main` qui reste ne porte que l'organe et son workflow, pas les carnets : les occurrences
+    # KaTeX des carnets ne sont donc plus mesurees (elles n'etaient qu'un avertissement).
+    name: "math-render"
+    argv: ["python", "scripts/ci/run_absorbed_gate.py", "math-render", "--base", "{base_sha}", "--head", "{head_sha}"]
+    source: "notebook-math-render.yml"
+    paths: ["**.ipynb", "scripts/notebook_tools/check_math_render.py", ".github/workflows/notebook-math-render.yml", "scripts/ci/run_absorbed_gate.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: true
+    needs_base: true
+    diff_bounded: true
+    absorbed: true
+  -
+    # Seul le job des orphelins est absorbe ; le balayage nocturne et `push` a `main` restent.
+    name: "Pedagogy density baseline orphan guard (#13815, #16122)"
+    argv: ["python", "scripts/notebook_tools/pedagogy_density.py", "--check-orphans", "--base", "{base_sha}"]
+    source: "pedagogy-density-advisory.yml"
+    paths: ["scripts/notebook_tools/pedagogy_density_baseline.json", "MyIA.AI.Notebooks/**", ".github/workflows/pedagogy-density-advisory.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: true
+    needs_base: true
+    diff_bounded: true
+    absorbed: true
+  -
+    name: "QuantConnect ML notebook freshness guard (#11433)"
+    argv: ["python", "scripts/quantconnect/check_quantconnect_notebook_freshness.py"]
+    source: "quantconnect-notebook-freshness.yml"
+    paths: ["MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/**/*.ipynb", "scripts/quantconnect/check_quantconnect_notebook_freshness.py", "scripts/tests/test_check_quantconnect_notebook_freshness.py", ".github/workflows/quantconnect-notebook-freshness.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: true
+    needs_base: false
+    absorbed: true
+  -
+    # rc 2 = entree illisible : verdict inconnu, neutre comme dans le workflow d'origine.
+    name: "GameTheory C# sibling-link gate (#30244)"
+    argv: ["python", "scripts/notebook_tools/check_gametheory_cs_sibling_links.py", "--check", "--ref", "{head_sha}", "--diff-base", "{base_sha}"]
+    source: "gametheory-cs-sibling-gate.yml"
+    paths: ["MyIA.AI.Notebooks/GameTheory/**", "scripts/notebook_tools/check_gametheory_cs_sibling_links.py", "scripts/tests/baseline_gametheory_cs_sibling_links.json", ".github/workflows/gametheory-cs-sibling-gate.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: true
+    needs_base: true
+    diff_bounded: true
+    absorbed: true
+    warn_rc:
+      -
+        2
+  -
+    # Le cron nocturne du workflow reste.
+    name: "arXiv attributions registry"
+    argv: ["python", "scripts/check_arxiv_attributions.py", "--strict"]
+    source: "arxiv-attributions-guard.yml"
+    paths: ["docs/reference/arxiv_attributions_registry.yaml", "scripts/check_arxiv_attributions.py", "scripts/tests/test_check_arxiv_attributions.py", ".github/workflows/arxiv-attributions-guard.yml", "MyIA.AI.Notebooks/GameTheory/GameTheory-13b-Safe-Subgame-Solving-Python.ipynb", "MyIA.AI.Notebooks/GenAI/PostTraining/PT-15-controle_interpretabilite-Python.ipynb", "MyIA.AI.Notebooks/GenAI/PostTraining/PT-16-vericoding_formal_verification-Python.ipynb", "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-37-FLens-BeliefState-Python.ipynb", "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.9d-Features-Circulaires-Helice-Nombres.ipynb", "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-05-Phenomenes-de-Generalisation-Python.ipynb", "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb", "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-07-L4-Decision-Transformer-Python.ipynb", "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb", "MyIA.AI.Notebooks/Sudoku/Sudoku-16-NeuralNetwork-Python.ipynb", "MyIA.AI.Notebooks/SymbolicAI/Lean/Serre100/10-empilements-borne-lp-cohn-elkies.ipynb", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: true
+    needs_base: false
+    absorbed: true
+  -
+    # Un MANIFEST a la fois, comme la boucle d'origine ; rc 2 (illisible) avertit.
+    name: "MANIFEST.md description_visuelle field enforced on changed files"
+    argv: ["python", "scripts/notebook_tools/detect_manifest_field.py", "--check", "{changed_paths}"]
+    source: "manifest-description-visuelle-gate.yml"
+    paths: ["MyIA.AI.Notebooks/**/assets/readme/MANIFEST.md", "scripts/notebook_tools/detect_manifest_field.py", ".github/workflows/manifest-description-visuelle-gate.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    iterates_paths: true
+    iterate_paths: ["MyIA.AI.Notebooks/**/assets/readme/MANIFEST.md"]
+    blocking: true
+    needs_base: false
+    diff_bounded: true
+    absorbed: true
+    warn_rc:
+      -
+        2
+  -
+    # Le rapport JSON se lit AVANT le code de sortie, comme dans le workflow d'origine : une
+    # attestation malformee fait rendre 2 a l'organe SANS rapport, et c'est un rouge. Seul un
+    # rapport lisible accompagne du code 2 laisse la porte sans se prononcer (avertissement).
+    name: "Twin attestation orphan gate (#27969)"
+    argv: ["python", "scripts/ci/run_absorbed_gate.py", "twin-attestation-orphan", "--base", "{base_sha}", "--head", "{head_sha}"]
+    source: "twin-attestation-orphan-gate.yml"
+    paths: ["scripts/notebook_tools/twin_pairs.d/**", "scripts/ci/check_twin_attestation_orphans.py", "scripts/notebook_tools/check_twin_parity.py", ".github/workflows/twin-attestation-orphan-gate.yml", "scripts/ci/run_absorbed_gate.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: true
+    needs_base: true
+    diff_bounded: true
+    absorbed: true
+  -
+    name: "No twin_pairs.d component >150 chars (#15112)"
+    argv: ["python", "scripts/ci/run_absorbed_gate.py", "twin-attestation-name"]
+    source: "twin-attestation-name-guard.yml"
+    paths: ["scripts/notebook_tools/twin_pairs.d/**", ".github/workflows/twin-attestation-name-guard.yml", "scripts/ci/run_absorbed_gate.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: true
+    needs_base: false
+    absorbed: true
+  -
+    # La lecture des PR ouvertes coute ~47 s : elle n'a lieu que sur les PR qui touchent le registre.
+    name: "Twin index collision gate (#23208)"
+    argv: ["python", "scripts/ci/run_absorbed_gate.py", "twin-index-collision", "--base", "{base_sha}", "--head", "{head_sha}", "--pr", "{pr_number}"]
+    source: "twin-index-collision-gate.yml"
+    paths: ["scripts/notebook_tools/twin_pairs.d/**", "scripts/notebook_tools/check_twin_index_collisions.py", "scripts/notebook_tools/check_twin_parity.py", "scripts/notebook_tools/twin_open_claims.py", ".github/workflows/twin-index-collision-gate.yml", "scripts/ci/run_absorbed_gate.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: true
+    needs_base: true
+    diff_bounded: true
+    absorbed: true
+  -
+    name: "transients"
+    argv: ["python", "scripts/check_docs_transients_lane.py", "--base", "{base_ref}", "--distillation"]
+    source: "docs-transients-guard.yml"
+    paths: ["docs/**/*.md", "scripts/check_docs_transients_lane.py", ".github/workflows/docs-transients-guard.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: true
+    needs_base: true
+    diff_bounded: true
+    absorbed: true
+  -
+    # `--head` est obligatoire ici : sur la ref de fusion, la chaine de premiers parents de `HEAD`
+    # suit la base et ne contient aucun commit de la PR -- la garde rendrait un vert vide.
+    name: "reference"
+    argv: ["python", "scripts/check_docs_reference_lane.py", "--base", "{base_ref}", "--head", "{head_sha}"]
+    source: "docs-reference-guard.yml"
+    paths: ["docs/**/*.md", "scripts/check_docs_reference_lane.py", "scripts/tests/test_check_docs_reference_lane.py", ".github/workflows/docs-reference-guard.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: true
+    needs_base: true
+    diff_bounded: true
+    absorbed: true
+  -
+    name: "cycle_time"
+    argv: ["python", "scripts/ci/check_cycle_time_examples.py", "--root", "."]
+    source: "cycle-time-guard.yml"
+    paths: [".claude/skills/**", ".claude/rules/**", "docs/**", "scripts/ci/check_cycle_time_examples.py", "scripts/coordination/cycle_time.py", ".github/workflows/cycle-time-guard.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: true
+    needs_base: false
+    absorbed: true
+  -
+    name: "Slides image provenance"
+    argv: ["python", "slides/_tools/image_provenance.py", "--repo-root", ".", "--check"]
+    source: "slides-image-provenance.yml"
+    paths: ["slides/**", "docs/reference/slides-image-provenance.*", ".github/workflows/slides-image-provenance.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: true
+    needs_base: false
+    absorbed: true
+  -
+    name: "_quarto.yml render list freshness (advisory)"
+    argv: ["python", "scripts/ci/regen_quarto_render.py", "--check"]
+    source: "quarto-render-list-freshness.yml"
+    paths: ["MyIA.AI.Notebooks/**/README.md", "MyIA.AI.Notebooks/**/*.ipynb", "MyIA.AI.Notebooks/**/*.qmd", "docs/**/*.md", "docs/**/*.qmd", "_quarto.yml", "scripts/ci/regen_quarto_render.py", ".github/workflows/quarto-render-list-freshness.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: false
+    needs_base: false
+    absorbed: true
+  -
+    name: "i18n sibling drift"
+    argv: ["python", "scripts/lean/check_i18n_siblings.py", "--all", "--allow-unbuilt", "MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_lean_peters/PetersTour_en.lean"]
+    source: "lean-i18n-drift.yml"
+    paths: ["**/*.lean", "scripts/lean/check_i18n_siblings.py", ".github/workflows/lean-i18n-drift.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: true
+    needs_base: false
+    absorbed: true
+  -
+    name: "Lean derived pages (generateur casse, bloquant)"
+    argv: ["python", "scripts/lean/check_lean_derived_pages.py", "--base", "{base_ref}", "--generateur-casse"]
+    source: "lean-derived-pages-gate.yml"
+    paths: ["**/*.lean", "**/lakefile.toml", "scripts/lean/lean_*.py", "scripts/lean/check_lean_derived_pages.py", "scripts/lean/notebook_lake_map.py", "scripts/lean/notebook_lake_map_tree.py", "scripts/ci/freshness_attribution.py", "scripts/tests/test_freshness_attribution.py", "docs/reference/lean-*.md", "MyIA.AI.Notebooks/SymbolicAI/Lean/README.md", "MyIA.AI.Notebooks/SymbolicAI/Lean/**/*.ipynb", "MyIA.AI.Notebooks/SymbolicAI/Lean/*.ipynb", ".github/workflows/**", "scripts/lean/ci_lakes.json", "scripts/lean/lean_births.json", "scripts/lean/check_axiom_gate_coverage.py", "scripts/lean/count_code_sorry.py", ".github/workflows/lean-derived-pages-gate.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: true
+    needs_base: true
+    diff_bounded: true
+    absorbed: true
+  -
+    name: "Lean derived pages (read-only, advisory)"
+    argv: ["python", "scripts/lean/check_lean_derived_pages.py", "--base", "{base_ref}", "--advisory"]
+    source: "lean-derived-pages-gate.yml"
+    paths: ["**/*.lean", "**/lakefile.toml", "scripts/lean/lean_*.py", "scripts/lean/check_lean_derived_pages.py", "scripts/lean/notebook_lake_map.py", "scripts/lean/notebook_lake_map_tree.py", "scripts/ci/freshness_attribution.py", "scripts/tests/test_freshness_attribution.py", "docs/reference/lean-*.md", "MyIA.AI.Notebooks/SymbolicAI/Lean/README.md", "MyIA.AI.Notebooks/SymbolicAI/Lean/**/*.ipynb", "MyIA.AI.Notebooks/SymbolicAI/Lean/*.ipynb", ".github/workflows/**", "scripts/lean/ci_lakes.json", "scripts/lean/lean_births.json", "scripts/lean/check_axiom_gate_coverage.py", "scripts/lean/count_code_sorry.py", ".github/workflows/lean-derived-pages-gate.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: false
+    needs_base: true
+    diff_bounded: true
+    absorbed: true
+  -
+    # Porte par `secret-scan-controls.yml` jusqu'a cette tranche ; son job vit desormais dans
+    # `secret-egress-guard.yml` (`push` a `main`, manuel) : laisse a cote des controles Gitleaks, il
+    # aurait rendu sur la PR un check `skipped` du meme nom. `native` parce que les organes de parite
+    # lisent la source sur la BASE, ou ce fichier n'existe pas encore.
+    name: "Assert secret egress guard (#17276)"
+    argv: ["python", "scripts/secrets/check_assert_secret_egress.py", "--check"]
+    source: "native"
+    pre_argv: ["python", "scripts/ci/run_control_tests.py", "--label", "Assert secret egress guard", "--pytest-arg=-v", "scripts/secrets/tests/test_check_assert_secret_egress.py"]
+    paths: ["**/*.py", "scripts/secrets/tests/baseline_assert_secret_egress.json", "scripts/secrets/check_assert_secret_egress.py", "scripts/secrets/tests/test_check_assert_secret_egress.py", ".github/workflows/secret-egress-guard.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: true
+    needs_base: false
+    absorbed: true
+  -
+    name: "Require unique rendered check-run names across PR workflows (#11869)"
+    argv: ["python", "scripts/ci/check_unique_check_run_names.py", "--check"]
+    source: "unique-check-run-names-guard.yml"
+    paths: [".github/workflows/**", "scripts/ci/check_unique_check_run_names.py", "scripts/pr_gate.py", ".github/workflows/unique-check-run-names-guard.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: true
+    needs_base: false
+    absorbed: true
+  -
+    name: "Label-poser workflows self-cover (blocking)"
+    argv: ["python", "scripts/check_workflow_label_paths.py"]
+    source: "label-paths-guard.yml"
+    paths: [".github/workflows/**", "scripts/check_workflow_label_paths.py", "scripts/tests/test_check_workflow_label_paths.py", ".github/workflows/label-paths-guard.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: true
+    needs_base: false
+    absorbed: true
+  -
+    name: "No writes to frozen aggregates (#30822)"
+    argv: ["python", "scripts/ci/check_frozen_aggregates.py", "--base", "{base_ref}", "--head", "HEAD"]
+    source: "frozen-aggregates-witness.yml"
+    paths: ["scripts/notebook_tools/live_read_registry.json", "scripts/tests/baseline_nb_nav_coverage.json", "scripts/notebook_tools/pedagogy_density_baseline.json", ".github/workflows/frozen-aggregates-witness.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: true
+    needs_base: true
+    diff_bounded: true
+    absorbed: true
+  -
+    name: "Flat directories census (advisory)"
+    argv: ["python", "scripts/ci/flat_dirs/check_flat_dirs.py", "{base_ref}"]
+    source: "repertoires-plats-census.yml"
+    pre_argv: ["python", "scripts/ci/flat_dirs/check_flat_dirs.py", "--self-test"]
+    paths: [".github/workflows/**", ".claude/agents/**", ".claude/rules/**", "docs/reference/**", "scripts/ci/**", "scripts/coordination/**", "scripts/notebook_tools/**", "scripts/tests/**", ".github/workflows/repertoires-plats-census.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: false
+    needs_base: true
+    diff_bounded: true
+    absorbed: true
+  -
+    # La base est la base de FUSION (#32232) : la pointe de `main` compterait ses propres renommages.
+    # L'organe n'accepte que des SHA complets.
+    name: "Naming canon advisory (#31801, non-blocking)"
+    argv: ["python", "scripts/notebook_tools/check_naming_canon_ratchet.py", "--base", "{merge_base}", "--head", "{head_sha}"]
+    source: "naming-canon-advisory.yml"
+    paths: ["MyIA.AI.Notebooks/**", "docker-configurations/notebook-runner/witness/**", "scripts/notebook_tools/**", ".github/workflows/naming-canon-advisory.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: false
+    needs_base: true
+    diff_bounded: true
+    absorbed: true
+  -
+    # Le seuil du veto est la variable de depot `NOTEBOOK_CREATION_VETO_MIN_OPEN_ISSUES`, exportee
+    # par le job ; absente = pas de veto (#23174).
+    name: "Provenance des carnets neufs (advisory)"
+    argv: ["python", "scripts/ci/check_creation_provenance.py", "--pr", "{pr_number}", "--strict"]
+    source: "creation-provenance-advisory.yml"
+    paths: ["**/*.ipynb", ".github/workflows/creation-provenance-advisory.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: false
+    needs_base: false
+    absorbed: true
+  -
+    # `--report-only` rend toujours 0 (arbitrage #16780) ; seule une panne de l'organe rougit.
+    name: "No local-path waiver bodies"
+    argv: ["python", "scripts/ci/check_local_path_waivers.py", "{pr_number}", "--report-only"]
+    source: "local-path-waiver-guard.yml"
+    paths: []
+    blocking: true
+    needs_base: false
+    absorbed: true
+  -
+    # Le tag `Grain:` vit dans le corps : ce garde tourne dans le job qui ecoute `edited`
+    # (`always-on-guards-edited.yml`), comme son workflow d'origine.
+    name: "Identite d'ouverture de la PR (advisory)"
+    argv: ["python", "scripts/ci/check_lane_pr_identity.py", "--pr", "{pr_number}", "--strict"]
+    source: "lane-pr-identity-advisory.yml"
+    paths: []
+    blocking: false
+    needs_base: false
+    absorbed: true
+    body_lane: true
+    warn_rc:
+      -
+        2

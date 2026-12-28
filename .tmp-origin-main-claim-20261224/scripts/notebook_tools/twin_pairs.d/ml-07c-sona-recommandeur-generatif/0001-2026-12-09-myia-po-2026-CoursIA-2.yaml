@@ -1,0 +1,10 @@
+date: '2026-12-09'
+by: myia-po-2026:CoursIA-2
+python_sha: 843676d0766de2b00ae59e7b0917d07aa6eb5560
+csharp_sha: bdcf69afc9b55e77621ccd561694faf1662e339c
+content_python_sha: 05983898e1ebb032653a5c09c1114f276fd23d02d76e2f6783223f2eac7bdd47
+content_csharp_sha: c11c88d355d1c6e8f967e38fe65c5609d49d88b282adf1eece6536854c921178
+reason: Audit manuel apres lecture des deux notebooks et execution complete du jumeau
+  C# ; les deux sources couvrent l architecture Sona, les invariants random different
+  explicitement, et les sorties exactes du pipeline jouet sont egales.
+audit_kind: manual

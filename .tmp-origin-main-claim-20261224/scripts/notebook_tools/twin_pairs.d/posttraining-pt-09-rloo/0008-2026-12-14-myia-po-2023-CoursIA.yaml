@@ -1,0 +1,12 @@
+date: '2026-12-14'
+by: myia-po-2023:CoursIA
+python_sha: 052953678d244bd1fbcfeac4e4c16724d06bdefe
+csharp_sha: f3ce001485af341901d5415ab8e4070a406d0312
+content_python_sha: 1933be563463f15ba7030fe7e22a25bf3295c50b99bdc86590c3ffc3398a274b
+content_csharp_sha: ddc2675f5f6d4b9004193055e023f7f85b37d71a07f64a46b273269ec5ef1a4d
+reason: 'Renommage de la serie GenAI/PostTraining (#31804) : les deux cotes de la
+  paire suivent la substitution mecanique des chemins et libelles appliquee par les
+  formes de l''organe rename_notebooks. Delta structurel mesure : aucun compteur de
+  cellule, de code, de markdown, d''exercice, de stub ni d''assert n''a bouge ; seules
+  les chaines de chemin et d''abrege changent.'
+audit_kind: measured

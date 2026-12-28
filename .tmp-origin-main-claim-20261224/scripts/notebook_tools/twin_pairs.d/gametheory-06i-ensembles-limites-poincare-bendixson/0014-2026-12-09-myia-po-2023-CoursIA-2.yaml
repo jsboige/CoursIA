@@ -1,0 +1,12 @@
+date: '2026-12-09'
+by: myia-po-2023:CoursIA-2
+python_sha: f2e4b24b8b7c0413c343a5ea865d13c1767d2f76
+csharp_sha: b7e34ff9efc4e07ed6936437582522fc7b209ae8
+content_python_sha: 20580d3e995133929d305daa11d762fa26f934e25c5ffddd305e4cc8d6cfa141
+content_csharp_sha: d1b84c5b862a192f340d84ac4b15350756ea5e9f6ba25489b47674f2d84a5e28
+reason: 'cellule 24 markdown exo3 byte-identique des deux cotes (1016B) ; cellule
+  25 code coherente (diff # vs // seule) ; les deux cotes posent la question du sens
+  sans le donner (aucun rapproch/eloign), valeurs t_max=40 absentes des deux carnets
+  ; 27 vs 28 cellules (28e C# = attestation de parite, difference documentee) ; parite
+  semantique verifiee a la main'
+audit_kind: manual

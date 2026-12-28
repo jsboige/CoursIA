@@ -1,0 +1,10 @@
+date: '2026-12-09'
+by: myia-po-2024:CoursIA
+python_sha: 3760c15a2cbdcb24edb6605ba4eb3873f9609de9
+csharp_sha: 2da215d9e8d50f190ccdce5601f2cc3c3e4b5b2b
+content_python_sha: 46af16b6f79aa3a0b66fc72861d7f75f7af920608085777395c810a198d4b56f
+content_csharp_sha: bea458be3ac7f5d261679baf4e4d8bcf28d13d40f5c508289b8590795f1bc845
+reason: 'Correction de prose (R3, second volet) : a cout 0,8 la sortie imprime [5,
+  3, 6, 6], moyenne 5,00 entiere — la prose ne parle plus de moyenne fractionnaire.
+  Markdown seul, aucune re-execution.'
+audit_kind: manual

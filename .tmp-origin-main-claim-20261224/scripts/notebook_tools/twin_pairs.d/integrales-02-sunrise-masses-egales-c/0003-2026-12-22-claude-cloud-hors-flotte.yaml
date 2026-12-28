@@ -1,0 +1,9 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: c33f135262a0251350f4431994eeaaff452a2655
+csharp_sha: 262cc25ecd912589d758811b544b50f560fabdf8
+content_python_sha: f3f03eccb83adcc4e6971324809d4a2d206192eae86eaac624b2ba42ef72f74d
+content_csharp_sha: 3c54e93f1c0e27c2bc6ebe33ecb1b9847ff36028ec54ed5f6d6ce927943122e5
+reason: 'Memes corrections des deux cotes : role de U et de Delta, quartique en r
+  distincte de la courbe du sunrise, portee de l''ancre ; Markdown seul'
+audit_kind: manual

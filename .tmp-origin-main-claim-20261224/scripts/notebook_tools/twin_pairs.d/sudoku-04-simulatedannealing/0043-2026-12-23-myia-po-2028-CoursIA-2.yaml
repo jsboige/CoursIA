@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-po-2028:CoursIA-2
+python_sha: 7dc25e9dc62b23930768c071581f15f558331716
+csharp_sha: d36ee2c40c894fdfb0d48f1e1f64cdabe71218b8
+content_python_sha: d7684b614c13cb5bfc9a002d1e6912cbe758b9f7edb31f68e6832041ddeef14c
+content_csharp_sha: 564eed73c47f08289e90217a75de9235f72c3b4429cefee40b46cccc7f9a1597
+reason: 'Realignement prose Sudoku-04 (commit 8b09b44b91) sur les sorties stochastiques
+  de la tete 79666cca3c : 27/29/34/41/48/50/51/52 corriges (5/5 en 1514 ms, 1/3 medium,
+  recuit qualifie en Easy 5/5 en 12700 ms, Alpha 4/6/4 ms, GeneticSharp 671 ms en
+  31 generations, premier test 7,6803 ms et 1781 iterations) ; aucune cellule de code
+  modifiee'
+audit_kind: manual

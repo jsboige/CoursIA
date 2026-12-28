@@ -1,0 +1,20 @@
+date: '2026-12-08'
+by: myia-po-2023:CoursIA
+python_sha: d0979781055e9a06188b7cea3311bac381931383
+csharp_sha: 88e38decda2906a42ffa0deebcf6c8d133d56cae
+content_python_sha: 13fc87a7c1ed7e22783bbf7a0bae8f5a51f97ee71eec06e19eef6b35f1b6ff72
+content_csharp_sha: 07c24447c602e40c2266553aebe610477496b071a9eda700baa0fa7396d926c3
+reason: '2026-12-08 (myia-po-2023:CoursIA, #30376 tranche 4 / PR #31145) : cote Python
+  seul edite, markdown seul -- la cellule d en-tete (0) garde le meme libelle "Capstone
+  18 >>" mais sa cible passe de GameTheory-18-Capstone-Metajeux-Python.ipynb a GameTheory-03c-Capstone-Metajeux-Python.ipynb,
+  le capstone etant renomme par cette PR. Re-audit firsthand sur le diff base 652b77789b8b
+  -> ef3776cb38a : 40 cellules avant/apres, une seule change (cellule 0, markdown,
+  1 insertion + 1 suppression) ; les 13 cellules de code sont identiques en source,
+  en sorties et en execution_count, donc aucune re-execution due (exception C.2 markdown
+  seul). Cote C# byte-identique a la base (76078 octets avant/apres) : il ne porte
+  aucun lien vers le capstone Metajeux, l asymetrie de navigation est preexistante
+  et cette entree ne l aggrave que d une cible de lien. Les deux cotes du capstone
+  (Python et C#) sont deplaces en lockstep dans la meme PR. Attestation emise apres
+  l edit, en derniere operation (cf #8957) ; ordinal alloue par l organe au-dessus
+  des revendications des PRs ouvertes.'
+audit_kind: manual

@@ -1,0 +1,13 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: ce36c3ccc0ff8f65a2cacdb2b14a71e306e03b98
+csharp_sha: adda25687dee0188e59134faf571fbae738d03b8
+content_python_sha: 9900c8603bbf2793c86dc88b58bb5ec678155e8756accfad3d7ef0f3c7d98c53
+content_csharp_sha: 181ae4de839165b14954894a1bc3a4e8ccc0ca5419e06483e9f274025f58d79f
+rust_sha: 1dd2b54abdde75de6a2d219e74c5512c4cd92d9f
+content_rust_sha: 18fbb9a14b38a7837ea44ce192014650643dcbadef25bf0390e8c67af0997f2a
+reason: 'SW-13 Python : suffixe .exe du Java de jdk4py reserve a Windows, graphique
+  et squelettes d''exercices corriges, puis texte accorde aux sorties apres revue
+  (regle cax-sco, cas non testes avec reasonable, classe N2ExpTime), re-execution
+  sous Linux ; memes comptes de triplets. Cotes C# et Rust inchanges.'
+audit_kind: manual

@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: 2f5e0f0f0d43f940a9b4e553c9e07efad2764514
+csharp_sha: da7041b94a82b9401a406a994bc581610fc83224
+content_python_sha: 7683884c19e0c66bca68b25bef606ee54a3e29692101039f4b0b28e3753f4a09
+content_csharp_sha: 289c6f25b8119d4cafdf498e3689089514469ea1599ab8c794ae097fa56f7631
+reason: 'relu a la fusion de main dans #32015 : cote Python, reexecution deja relue
+  avec la PR ; cote C#, version de main dont seuls les liens vers les carnets renommes
+  (#31808) changent, la parite tient'
+audit_kind: manual

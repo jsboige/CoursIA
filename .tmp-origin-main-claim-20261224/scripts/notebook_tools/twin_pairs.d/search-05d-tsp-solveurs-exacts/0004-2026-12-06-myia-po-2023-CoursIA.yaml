@@ -1,0 +1,12 @@
+date: '2026-12-06'
+by: myia-po-2023:CoursIA
+python_sha: b7c51dda2c9b9254bcbf199e2f3efbcd74e32e9c
+csharp_sha: c5e3cd4960451dc2c46c951e8f3e1e1dec44416d
+content_python_sha: f0e0143aacc36f87abe370a78c756afba713d876d02a99e45d5343a5361d9a23
+content_csharp_sha: aeb65582ee32e9414ff05252a739a4d509344424b8264394e4b7dfad6d9519f6
+reason: Fusion de origin/main dans la branche (conflits resolus sur le README de serie
+  et sur la cellule de navigation finale du jumeau Python) ; bandeau de decouverte
+  .NET du jumeau C# retire par l'organe strip_probe_banner (variante discovery) ;
+  registre de la paire corrige sur les figures (un seul SVG de 1300 x 520 a deux panneaux,
+  et non deux SVG) ; attestation posee en dernier, apres toutes les editions de carnets.
+audit_kind: manual

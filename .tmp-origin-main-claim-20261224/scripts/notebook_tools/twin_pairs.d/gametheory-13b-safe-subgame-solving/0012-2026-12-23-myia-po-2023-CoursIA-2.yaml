@@ -1,0 +1,11 @@
+date: '2026-12-23'
+by: myia-po-2023:CoursIA-2
+python_sha: 10d3861d741989a203f445376f6adaa978ad74ee
+csharp_sha: 3ed285ff4be61ebccd475e50b775317456ba673a
+content_python_sha: a610866509a55f0cf5941b6581b9423ae1495730c9d7eddc926c6e040040860e
+content_csharp_sha: 627cabda3b1e25f5bdc3c5322ed2bc29f23112367d9c1e0d90c4c6a906fb6b91
+reason: 'Asymetrie de support visuel declaree (#29868) : la figure (image PNG, sans
+  legende textuelle) est portee par le seul carnet Python ; le texte de la cellule
+  reste identique octet pour octet, le registre rust_conformance.d est inchange et
+  la mesure c19_text reste verte. Le jumeau Rust n''est pas modifie.'
+audit_kind: manual

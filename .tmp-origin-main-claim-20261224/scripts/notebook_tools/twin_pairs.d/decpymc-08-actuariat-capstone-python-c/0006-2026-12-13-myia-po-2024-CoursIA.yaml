@@ -1,0 +1,13 @@
+date: '2026-12-13'
+by: myia-po-2024:CoursIA
+python_sha: 123f7211017594791e3295d3091d2f93f5a641cc
+csharp_sha: d02bf57bcd43bddb426936b0e314c6fb4f30efd2
+content_python_sha: 09912f6f7757262cb8c6636d00e887793c3776c451072e7a7e00b05a660e8a6a
+content_csharp_sha: 1557ce2e8754d1fc6290b11dbefe2fd6a260f47a68e73951be5300db9008480f
+reason: 'Les deux cotes ont bouge sans changement de structure : la cellule 13 (code)
+  porte les chemins renommes -Python (un chemin de fichier cote Python, les cinq liens
+  de table cote C#) et les cellules de navigation citent les jumeaux renommes ; les
+  sorties de la cellule 3 ont ete regenerees par la re-execution du capstone (1 ->
+  2 flux cote Python, 11 -> 12 cote C#), execution_count inchanges ; delta structurel
+  nul sur les 19 cellules des deux cotes.'
+audit_kind: manual

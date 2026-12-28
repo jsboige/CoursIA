@@ -1,0 +1,26 @@
+date: '2026-12-06'
+by: myia-po-2023:CoursIA
+python_sha: a1456328812eabc085eaa843eba0d764d1ee1e39
+csharp_sha: bca24b8ca9e185d2313e5a60536d2d706be09f49
+content_python_sha: d8e478bdd26fdcd744ebba061affa8e996c38256b1ac34be419caed56517e242
+content_csharp_sha: 3502914404364513f62f00a1e63fc3ea8b0845508fb52e45beaf32f77ab7d62d
+reason: 'Mission c0276 de myia-ai-01:CoursIA (See #28872) : digestion du rendu de
+  TP HarleyHare (PR etudiante #30903), cote Python seul. Trois exercices resolus par
+  le rendu deviennent trois exemples guides credites au login, code de l''etudiant
+  conserve tel quel, chacun suivi d''un exercice de remplacement non resolu ; 85 ->
+  91 cellules, 25 -> 28 cellules code, 6 ajoutees, 0 retiree, 6 sources changees ;
+  4 sorties changees a source egale, toutes deja declarees env-sensibles (SVG graphviz
+  : commentaire du generateur et representation de l''objet ; version de Z3 ; decoupage
+  des blocs stream de deux cellules au texte concatene identique) ; reexecution end-to-end
+  Papermill (noyau python3) 91/91, 0 erreur. Audit firsthand de la paire : (a) le
+  jumeau C# n''est pas touche (csharp_sha bca24b8c et content_csharp_sha 35029144
+  egaux a l''attestation 0036) ; (b) ses exercices NFA pour mots se terminant par
+  ba et Automate pour multiples de 7 dans un intervalle, ainsi que son capstone, y
+  restent non resolus, sans exemple guide ; (c) les sections 1 a 9 du Python ont leurs
+  enonces intacts hors les trois exercices convertis ; (d) l''asymetrie de couverture
+  deja declaree (C# : sections 1-4 et tranche 3 ; Python : sections 1-10) garde la
+  meme nature, le perimetre surface est inchange. Variation asymetrique, Python-only
+  et assumee, declaree dans known_differences du fichier de paire. Attestation posee
+  EN DERNIERE operation (cf #8957) : apres le merge de origin/main, apres les commits
+  des carnets, avant tout strip outille ulterieur. '
+audit_kind: manual

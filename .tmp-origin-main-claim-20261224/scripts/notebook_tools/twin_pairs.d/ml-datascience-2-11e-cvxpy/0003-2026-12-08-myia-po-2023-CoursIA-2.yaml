@@ -1,0 +1,11 @@
+date: '2026-12-08'
+by: myia-po-2023-CoursIA-2
+python_sha: 7d2036895bfa8d0d6b36e043ccdad143b6bf8564
+csharp_sha: 6e331f399cea59c0c0c8f18b58b52e0b58d7e025
+content_python_sha: fb2f4429b54ddba710315d45424a168c45269c89496383816baacd76ef7fd2bd
+content_csharp_sha: e95ac3a7fa028a573f5000e96a09e5fcf59f04c1c9765808eaccb5c3c4d2e648
+reason: 'strip discovery #23530 tranche 3: retrait output-only de la banniere bootstrap
+  dotnet-interactive-this-cell (1 bloc display_data) cote C# ; 0 ligne source modifiee
+  (verifie par git diff, 25 carnets) ; jumeau Python non touche ; parite pedagogique
+  inchangee'
+audit_kind: manual

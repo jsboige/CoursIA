@@ -1,0 +1,356 @@
+{
+ "comparaison": {
+  "base_2026-12-13": {
+   "jobs_self_hosted_par_push": 13.666666666666666,
+   "jobs_self_hosted_total": 41,
+   "pushs": 3,
+   "runs_total": 88,
+   "secondes_attente_par_push": 1775.3333333333333,
+   "secondes_attente_total": 5326,
+   "secondes_slot_par_push": 2113.3333333333335,
+   "secondes_slot_total": 6340
+  },
+  "releve_2026-12-22": {
+   "jobs_self_hosted_par_push": 24.0,
+   "jobs_self_hosted_total": 72,
+   "pushs": 3,
+   "runs_total": 69,
+   "secondes_attente_par_push": 84506.33333333333,
+   "secondes_attente_total": 253519,
+   "secondes_slot_par_push": 7892.666666666667,
+   "secondes_slot_total": 23678
+  }
+ },
+ "critere": 1,
+ "depot": "jsboige/CoursIA",
+ "file_vivante": {
+  "ghosts": 0,
+  "live_depth": 1000,
+  "mesure_le": "2026-12-22T06:18:48Z",
+  "note": "population lue plafonnee a 1 000 runs (10 pages) : la profondeur vive est au moins 1 000, l'API annonce 1 413 runs en file ; 0 fantome.",
+  "organe": "scripts/ci/gh_queue_health.py --repo jsboige/CoursIA --live-depth --json",
+  "population_lue": 1000,
+  "rejouer": "python scripts/ci/gh_queue_health.py --repo jsboige/CoursIA --live-depth --json",
+  "total_count": 1413
+ },
+ "issue": 22209,
+ "lane": "myia-ai-01:CoursIA-2",
+ "ligne_de_base": "scripts/results/push_slot_seconds_22209_2026-12-13.json",
+ "mesure_le": "2026-12-22T06:18:48Z",
+ "objet": "charge runner d'un push carnet type : jobs self-hosted et secondes-slot -- releve apres absorptions, compare a la ligne de base du 13/12",
+ "organe": "scripts/ci/measure_push_slot_seconds.py",
+ "pr_gates_24h": {
+  "cancelled": 288,
+  "failure": 70,
+  "fenetre": "2026-12-21T06:20:00Z -> 2026-12-22T06:20:00Z",
+  "mesure_le": "2026-12-22T06:20:00Z",
+  "non_conclus": 2,
+  "note": "les 500 runs les plus recents de la fenetre ; part de gates ANNULES = 288/500 = 57,6 %.",
+  "rejouer": "gh api \"repos/jsboige/CoursIA/actions/workflows/329078509/runs?per_page=100&created=>=2026-12-21T06:20:00Z\" (PR gate)",
+  "success": 140,
+  "total_lus": 500
+ },
+ "pushs": [
+  {
+   "fichiers_touches": 1,
+   "head_sha": "08832c0782d90dd7080dc3656c6e07aafceac2ac",
+   "jobs_heberges": 98,
+   "jobs_self_hosted": 30,
+   "mesure_complete": true,
+   "par_workflow": {
+    "Always-on commenters": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 71
+    },
+    "Always-on guards": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 763
+    },
+    "Always-on guards -- edited": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 77
+    },
+    "Catalog Drift Check": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 922
+    },
+    "Creation provenance advisory": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 2160
+    },
+    "Enrich-quality gate": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 49
+    },
+    "GameTheory C# sibling-link gate": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 29
+    },
+    "GameTheory-Tests": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 305
+    },
+    "Lane PR identity advisory": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 2168
+    },
+    "Local path waiver guard": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 13
+    },
+    "Mirror state advisory (PR)": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 9
+    },
+    "Naming canon advisory": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 2147
+    },
+    "Notebook Exec Sequence Ratchet": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 76
+    },
+    "Notebook Execution Required": {
+     "jobs_self_hosted": 2,
+     "secondes_slot": 89
+    },
+    "Notebook Factor Graph Labels Ratchet": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 31
+    },
+    "Notebook Kernel Drift Guard": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 71
+    },
+    "Notebook Math Render": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 32
+    },
+    "Notebook Validation": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 43
+    },
+    "Notebook-ids gate": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 74
+    },
+    "PR gate": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 115
+    },
+    "Pedagogy Density Advisory": {
+     "jobs_self_hosted": 2,
+     "secondes_slot": 2155
+    },
+    "Secret Scan": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 18
+    },
+    "Twin Parity Check": {
+     "jobs_self_hosted": 2,
+     "secondes_slot": 1756
+    },
+    "Twin alignment advisory": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 2151
+    },
+    "Validation Matrix": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 30
+    },
+    "pyodide-census-freshness": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 2172
+    },
+    "quarto-render-list-freshness": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 44
+    }
+   },
+   "pr": 33519,
+   "runs": 29,
+   "secondes_attente": 81342,
+   "secondes_slot": 17570
+  },
+  {
+   "fichiers_touches": 1,
+   "head_sha": "e4fa6c99d6e17d57e4cce2f8ec84dd948536547a",
+   "jobs_heberges": 95,
+   "jobs_self_hosted": 20,
+   "mesure_complete": true,
+   "par_workflow": {
+    "Always-on commenters": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 118
+    },
+    "Always-on guards": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 639
+    },
+    "Always-on guards -- edited": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 29
+    },
+    "Enrich-quality gate": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 22
+    },
+    "Local path waiver guard": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 18
+    },
+    "Mirror state advisory (PR)": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 7
+    },
+    "Notebook Exec Sequence Ratchet": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 83
+    },
+    "Notebook Execution Required": {
+     "jobs_self_hosted": 2,
+     "secondes_slot": 105
+    },
+    "Notebook Factor Graph Labels Ratchet": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 28
+    },
+    "Notebook Kernel Drift Guard": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 18
+    },
+    "Notebook Math Render": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 16
+    },
+    "Notebook Validation": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 21
+    },
+    "Notebook-ids gate": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 26
+    },
+    "PR gate": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 83
+    },
+    "Secret Scan": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 21
+    },
+    "Twin Parity Check": {
+     "jobs_self_hosted": 2,
+     "secondes_slot": 1053
+    },
+    "Validation Matrix": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 19
+    },
+    "quarto-render-list-freshness": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 73
+    }
+   },
+   "pr": 33601,
+   "runs": 18,
+   "secondes_attente": 60330,
+   "secondes_slot": 2379
+  },
+  {
+   "fichiers_touches": 2,
+   "head_sha": "d29594075637a6a0fd5628d57639241518bc02a2",
+   "jobs_heberges": 99,
+   "jobs_self_hosted": 22,
+   "mesure_complete": true,
+   "par_workflow": {
+    "Always-on commenters": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 74
+    },
+    "Always-on guards": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 811
+    },
+    "Always-on guards -- edited": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 31
+    },
+    "Catalog Drift Check": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 263
+    },
+    "Enrich-quality gate": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 15
+    },
+    "Local path waiver guard": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 21
+    },
+    "Mirror state advisory (PR)": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 16
+    },
+    "Notebook Exec Sequence Ratchet": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 84
+    },
+    "Notebook Execution Required": {
+     "jobs_self_hosted": 2,
+     "secondes_slot": 121
+    },
+    "Notebook Factor Graph Labels Ratchet": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 41
+    },
+    "Notebook Kernel Drift Guard": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 89
+    },
+    "Notebook Math Render": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 78
+    },
+    "Notebook Validation": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 33
+    },
+    "Notebook-ids gate": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 57
+    },
+    "PR gate": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 111
+    },
+    "Secret Scan": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 18
+    },
+    "Twin Parity Check": {
+     "jobs_self_hosted": 2,
+     "secondes_slot": 1600
+    },
+    "Validation Matrix": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 203
+    },
+    "notebook-link-render-check": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 16
+    },
+    "quarto-render-list-freshness": {
+     "jobs_self_hosted": 1,
+     "secondes_slot": 47
+    }
+   },
+   "pr": 33538,
+   "runs": 22,
+   "secondes_attente": 111847,
+   "secondes_slot": 3729
+  }
+ ],
+ "rejouer": "python scripts/ci/measure_push_slot_seconds.py --repo jsboige/CoursIA --head-sha <sha> --markdown",
+ "rejouer_local": "instantanes complets hors depot (D:/CoursIA-2/.tmp/p35/push_<pr>.json) ; chaque chiffre se rejoue hors reseau avec --input <instantane>"
+}

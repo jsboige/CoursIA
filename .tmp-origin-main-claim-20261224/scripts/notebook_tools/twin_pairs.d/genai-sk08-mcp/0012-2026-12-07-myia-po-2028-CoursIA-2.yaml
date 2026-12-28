@@ -1,0 +1,11 @@
+date: '2026-12-07'
+by: myia-po-2028:CoursIA-2
+python_sha: 04e57a83f026c544d34ad6991ff955d2494501a2
+csharp_sha: f4e395d855d2b1f074431ee48c94c5e81ef7c64c
+content_python_sha: dae21c309957ed4e8ad2aa48a48bdeb94488157db36d1cb0f93f47fc56f0a265
+content_csharp_sha: 0674157f98b1c39d59158579a1bb8dbcd67b9ee6681405437ea3062128d94414
+reason: 'relecture diff 08-Python: seule la cellule markdown de navigation ajoute
+  le lien vers 08a (carnet Python-only, pas de jumeau C#) + 1 accent de prose (adopte)
+  dans la def MCP; zero cellule code modifiee. 08-CSharp inchange, coherent (pas de
+  08a C#). Parite native-both intacte, contenu et code inchanges des deux cotes.'
+audit_kind: manual

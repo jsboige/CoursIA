@@ -1,0 +1,11 @@
+date: '2026-12-14'
+by: myia-po-2024:CoursIA-2
+python_sha: 69b4f03723959aca03c0eb3e938f992b771297dc
+csharp_sha: 664f70fb58182de17f3bbec3965902e7eae3e0ba
+content_python_sha: 641450adaa181fa97f79971ef773bf4987b1c4415ae346163f58d238059ed535
+content_csharp_sha: 253eb8dc5915fafc788068f0f95dc24089cb184433a458e2af639990afe760a0
+reason: 'Re-secelage garde #27969 : 0056 attestait le blob C# pre-strip (d1aeed51)
+  car le scellement precedait le commit du strip (le tool lit git ls-tree HEAD, pas
+  le working tree). Ce re-secelage atteste le blob post-strip courant (664f70fb) en
+  derniere operation (cf #8957).'
+audit_kind: manual

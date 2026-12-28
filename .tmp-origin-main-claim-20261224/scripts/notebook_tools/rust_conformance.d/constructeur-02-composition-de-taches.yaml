@@ -1,0 +1,30 @@
+- name: "Constructeur-02 Composition de tâches"
+  family: SciencesCalcul/Physique/Constructeur
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-02-Composition-De-Taches-Rust.ipynb
+  measures:
+    - id: chemins_laiton_polie
+      description: "Nombre de supports témoins pour Laiton vers Polie"
+      tolerance: 0
+      reference: python
+      sides:
+        python: {cell: 2, pattern: 'Laiton -> Polie : (\d+) chemin', transform: int}
+        csharp: {cell: 1, pattern: 'Laiton -> Polie : (\d+) chemin', transform: int}
+        rust: {cell: 1, pattern: 'Laiton -> Polie : (\d+) chemin', transform: int}
+    - id: relation_composee
+      description: "Matrice booléenne complète avant rupture"
+      tolerance: 0
+      reference: python
+      sides:
+        python: {cell: 5, pattern: 'Relation composée : (.*)', transform: text}
+        csharp: {cell: 3, pattern: 'Relation composée : (.*)', transform: text}
+        rust: {cell: 3, pattern: 'Relation composée : (.*)', transform: text}
+    - id: interface_rompue
+      description: "Matrice booléenne complète après rupture"
+      tolerance: 0
+      reference: python
+      sides:
+        python: {cell: 7, pattern: 'Interface rompue : (\[\[[01], [01]\], \[[01], [01]\]\])', transform: text}
+        csharp: {cell: 5, pattern: 'Interface rompue : (\[\[[01], [01]\], \[[01], [01]\]\])', transform: text}
+        rust: {cell: 5, pattern: 'Interface rompue : (\[\[[01], [01]\], \[[01], [01]\]\])', transform: text}

@@ -1,0 +1,10 @@
+date: '2026-12-17'
+by: myia-po-2024:CoursIA
+python_sha: 7fa23e0df085c9fe117cf7906f386a8cdf20954d
+csharp_sha: 4ae99862192472fa4c975e6e185014b6789cf117
+content_python_sha: 4b2635ce741f3f7b24b3e9ed88c1be69dd027f1be61a90ef3a770665bfbd44d9
+content_csharp_sha: 39f7174e1462f88eca52f498f8968dcdc8f8d188ecf0e833830cb5404e80bfd8
+reason: 'Relu le 2026-12-17 (revue NanoClaw P3-1, PR #32628) : cellule 33 cote C#
+  modifiee (retrait du pointeur EPIC #3801), markdown seule, aucune cellule de code,
+  sortie ou metadonnee changee. Jumeau Python inchange.'
+audit_kind: manual

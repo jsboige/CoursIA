@@ -1,0 +1,12 @@
+date: '2026-12-06'
+by: myia-po-2026:CoursIA
+python_sha: 439253d32b4bf119b902973971b6057dfdfd3bde
+csharp_sha: 1eacd8d28759592d841c91c43479aec9df3565ae
+content_python_sha: 1959766809948f205815b22873c5238cd1fbfe7bb016853baa804c3b1b68361c
+content_csharp_sha: 4ceea3a8cca38eae9ae35a3aa25c7966129a53e9d1747f6e3809e81d6976a895
+reason: 'Tranche accents #16638 : restitution canonique des accents dans les cellules
+  markdown des deux cotes de la paire. Mesure avant attestation : empreinte NON-STRUCTUREL
+  (les deux cotes bougent, aucun compteur ne bouge) ; 496 cellules markdown modifiees
+  sur les 28 carnets de la tranche, 0 cellule de code, 0 sortie, 0 execution_count,
+  0 metadonnee.'
+audit_kind: manual

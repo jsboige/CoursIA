@@ -1,0 +1,10 @@
+date: '2026-12-06'
+by: myia-po-2023:CoursIA-2
+python_sha: 4137099dbbbbb039c23e0d49ef9fb0723b2b9b11
+csharp_sha: c4e09d496e959fa4046c1e2cc96af763f7af1c54
+content_python_sha: 738deea80cb85978b9eea2ab428bc451d73ba9fc9342587cfc1eeea9064bc389
+content_csharp_sha: 1e057ca2618e6f52620cebd264cb232d3e2ee6452f4c352f9e937485c6e4d4ac
+reason: 'Convergence de la convention de signe MCTS (#30269) : convention negamax
+  referencee au joueur de la racine, coherente pour les deux joueurs ; temoins MIN/MAX
+  a la racine re-execute des deux cotes, parite verifiee.'
+audit_kind: manual

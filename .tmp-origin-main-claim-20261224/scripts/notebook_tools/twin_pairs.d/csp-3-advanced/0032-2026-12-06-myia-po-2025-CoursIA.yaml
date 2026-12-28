@@ -1,0 +1,13 @@
+date: '2026-12-06'
+by: myia-po-2025:CoursIA
+python_sha: 7a725c124e25cd9644082a17aa3c71da91f4fa8b
+csharp_sha: c5ae1ae5995835692328adffe492940bd93b2c68
+content_python_sha: f00ec1e116ccf0c42677e679a4d497d43dc59d42c8bd02317741a838c7ddf373
+content_csharp_sha: 6a855e4ec880aec66e7de46143f751d24b8858c1d4169f5a338f0bf296bee170
+reason: 'Section 6 ajoutee cote Python seul (#30701) : trois techniques de structure
+  (CBJ, cycle-cutset, decomposition arborescente) avec compteurs de retour arriere
+  mesures, re-execution Papermill complete. Le jumeau C# reste byte-identique (aucune
+  section 6 cote Choco). La structure double-lib pedagogique du corps est preservee
+  ; le niveau de parite semantique est inchange, l''asymetrie est celle du contenu
+  ajoute, pas une regression.'
+audit_kind: measured

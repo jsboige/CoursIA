@@ -1,0 +1,18 @@
+date: '2026-12-22'
+by: myia-ai-01:vllm
+python_sha: c450e80a0cbe6a79a6bea8b1aa4ab8ca627867f5
+csharp_sha: 54ae743616cfffa7270535c43083ad59e6db1566
+content_python_sha: 1c3963bc33c4873080138b538e871bc6828e736ce54b0cff042cac4e21eedf45
+content_csharp_sha: 2eab37990b55448aa09db978ae5d710625f76c9cd140fe6251a10656c457ecd3
+rust_sha: 8041028c8a2062708b74e1a91abbffba20de8b75
+content_rust_sha: ee9d08c8c37abc0848300c29cc07544ca2f4fc5f928cb2de8d2728e84d630178
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Search-03b-PatternDatabases-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03b-PatternDatabases-Python.ipynb
+  (libellé « jumeau Rust », cellules 54) ; comparée exactement au jumeau du commit
+  parent (blob 1f8060940cba, contenu identique au content_python_sha attesté 2e0531063d3f
+  — hors métadonnées de premier niveau, à canonicalisation près ; blob attesté e118c51f17b4
+  non relu) / contenu 2e0531063d3f (attestation scripts/notebook_tools/twin_pairs.d/search-12-pattern-databases/0027-2026-11-24-myia-po-2023-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

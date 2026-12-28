@@ -1,0 +1,8 @@
+date: '2026-12-17'
+by: myia-po-2024:CoursIA
+python_sha: d8b1d38125d1771778f88f93af16d4f42cfa0151
+csharp_sha: 68fa9ab91df272151349ae8fec739b82fd8c6f99
+content_python_sha: 87612782499886ef564cb3b1c58cc6de385de969adcda308c69c5d5b901f2bb0
+content_csharp_sha: 14acd3c72f4ec3bb081a1ecb16730b72d981ba4f621134d9cf2dd368cf45a952
+reason: retrait du recit de fabrication cote Python, markdown-only cellule 40 (#20844)
+audit_kind: manual

@@ -1,0 +1,12 @@
+date: '2026-12-09'
+by: myia-po-2026:CoursIA-2
+python_sha: 047637c9ab265bfb869cbbe6b384ecebbf4e7b7d
+csharp_sha: c5fa3dd58bfadac01a583dd5150f4fcfae03dd16
+content_python_sha: e229f1c594d094fe279171e438d2d71ca5143ab59dab5a9fc3643e59b38b5306
+content_csharp_sha: ce62a00320e43580b8ba4fc91ccb7eaa6373d52c9cf15a6c26d67584d7bc321b
+reason: 'Fusion de main dans la branche PR #31002 : le carnet Python NLP-07 reprend
+  la version bornee de po-2028 (quatre representations, #31184) et ajoute le bloc
+  ''Produit scalaire'' ; le carnet C# recoit la meme clarification ''df'' et la formule
+  ln(N/df). Les deux cotes ont bouge de facon equivalente ; lecture des deux carnets
+  faite a la source.'
+audit_kind: manual

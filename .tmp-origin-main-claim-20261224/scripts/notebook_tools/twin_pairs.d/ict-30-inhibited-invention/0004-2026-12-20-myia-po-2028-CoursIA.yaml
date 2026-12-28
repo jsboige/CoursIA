@@ -1,0 +1,15 @@
+date: '2026-12-20'
+by: myia-po-2028:CoursIA
+python_sha: 0186b8c604cdea3f23f86d28e9beb4656e68a18a
+csharp_sha: 9c02e2fe53f25a61e7dd37b17fb6e614e8ba0c4d
+content_python_sha: 4193c5931a8e84816abe9f4cc2ca4caf077b0c16518fe378bdfb164e452b520e
+content_csharp_sha: 09903af4e30ae08b2ab2cf531f4262e2f9346b46a53d75481284b2d3482b2c52
+reason: 'Asymetrie relue : le cote C# a ete realigne le 15/12 (graines de la source
+  rejouees en tete des 10, tolerances nommees, figures SVG) et le cote Python ne bouge
+  que son lien de navigation (Jumeau C# vers Version C#). Audit firsthand du 20/12
+  : les quatre verdicts (rigidification, learned_helplessness, trap_persists_under_more_compute,
+  no_inhibition_escapes) se reproduisent a l''identique True/True/True/True dans les
+  sorties commitees des deux cotes ; 8 cellules code executees (exec 1 a 8, 0 erreur)
+  ; CI live-read freshness et outputs required verts a la tete 71235d3a58. Les 10
+  graines vs 3 et la trimodalite restent couvertes par known_differences du registre.'
+audit_kind: manual

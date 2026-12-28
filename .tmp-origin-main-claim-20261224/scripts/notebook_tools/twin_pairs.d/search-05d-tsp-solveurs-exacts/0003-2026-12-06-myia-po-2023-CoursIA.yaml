@@ -1,0 +1,14 @@
+date: '2026-12-06'
+by: myia-po-2023:CoursIA
+python_sha: 3442e60d15a480d868415f4b3f09c536e7be26fb
+csharp_sha: c57290406b3eacddc47a5eec1eff962f46a82f8e
+content_python_sha: 30d12bc483362cf7589d75b5561ec16bbc38bd3243bdd7a05c85e4ba7c124d76
+content_csharp_sha: 187bf8d4b1a969b9dc00eafdf6b15f132c463a8c727d5f431fd7e5729645bd0b
+reason: 'R2 : le chargement de GeneticSharp 3.1.4 est declare partout (intro, mise
+  en place, lecture, exercice 1, amorce, conclusion) et le registre qualifie son verdict
+  ; les assertions de resultat sont remplacees par des controles de construction plus
+  des lignes calculees, dont le compteur d''evaluations (22 376 a 22 642 contre un
+  budget de 30 100) ; la conclusion cite la generation 44 sur 300 et la moyenne 41,94
+  -> 41,28 ; jumeau Python : une phrase sur les durees rendue independante de la machine.
+  Re-execution Papermill 12/12 cellules, 0 echec.'
+audit_kind: manual

@@ -1,0 +1,5 @@
+{
+  "path": "scripts/notebook_tools/rename_notebooks_plan.py",
+  "lines": 884,
+  "note": "Plan du renommage par l'organe (`rename_notebooks.py`). 809 lignes, 884 apres l'extension `prefix_target` de #31801 livrable 3 (tranche disjoncte de #32023 : construction de cible `<P>-<NN><lettre>-<Titre>-<Noyau>` pour les index nus/decimaux, filtre c0337 conserve, tests dans un fichier neuf). Epingle a la mesure de cette PR ; cible : scinder le module (build_patterns / propose_table) sous 800 lignes."
+}

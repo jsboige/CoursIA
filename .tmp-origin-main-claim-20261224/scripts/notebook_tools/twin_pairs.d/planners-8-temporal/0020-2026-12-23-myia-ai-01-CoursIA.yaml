@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: 5e2db8910aad2e50f7e9336ea3a3cfae8a3eeb2d
+csharp_sha: c96d802e12c9a63c2b7c59fa280c7aacead61f2d
+content_python_sha: 18c9565f1b01364d31dd4fa951de0afc112483e271f2da9dc7d81cd34d04604d
+content_csharp_sha: d727d56a4f567558607da1461b9ed0616b5b7dfd0b68a20717595d0cdb617d8c
+reason: 'Garde Not(job_done(job)) ajoutée au démarrage de chaque action process_*
+  de l''atelier (cellule 24), puis réexécution papermill de bout en bout du carnet
+  Python : 16 cellules de code, 0 erreur, mêmes plans CP-SAT, mêmes nombres pour les
+  drones ; aries rend un plan valide de quatre actions. Le carnet C# n''est pas touché
+  et son ordonnanceur exclut déjà les tâches faites.'
+audit_kind: manual

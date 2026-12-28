@@ -1,0 +1,48 @@
+date: '2026-12-23'
+by: myia-po-2024:CoursIA
+python_sha: 438a3417b32977d8768d32956ff7cb3dcc8c4e43
+csharp_sha: 5b7ec67ef365102144b533bb71d54c343b5b85f7
+content_python_sha: 41c320c9b944ff398a60b78f284238e4457c807c32d21f2dd5f5f0b0979eae0f
+content_csharp_sha: 68fe40b9bb48ab3af117fb476e37b3061c6026bf2def1985ae8d13992f6b3de9
+reason: '2026-12-23 : REBASELINE cote C# -- tranche #30139 (carnet Infer-01-Setup
+  + helper partage + test).
+
+  Graphe de facteurs route par la branche a portee : ConfigureEngine ne pose plus
+  le drapeau
+
+  ShowFactorGraph (branche independante du moteur, qui ecrivait Model_<date> au cwd
+  et ouvrait le SVG) ;
+
+  il conserve WriteSourceFiles + GeneratedSourceFolder + SaveFactorGraphToFolder,
+  qui ecrivent
+
+  GeneratedSource/<portee>/Model.gv + Model.svg + Model.dgml. Reponse au Concern du
+  mainteneur du
+
+  03/12 : le graphe est bien genere par ailleurs, mesure par sondes sur Infer-02-Gaussian-Mixtures
+
+  (27/27 cellules, 4 figures) et Infer-14-Recommenders (34/34, 3 figures), 0 parasite
+  Model_<date>.
+
+  Cellules : 10 (usage du helper), 23 (rendu scope de la piece biaisee), 24 (lecture
+  de la figure),
+
+  31 (moteur de debogage scope), 33 (table des options, sans ShowFactorGraph), 34/35
+  (doc du helper),
+
+  42 (ligne Debugging de la conclusion) ; doublon inline FactorGraphHelper supprime
+  (43 cellules,
+
+  12 code ; capacites couvertes par le #load). Re-execution en place sous .net-csharp
+  : 12/12 cellules,
+
+  0 erreur ; strip_probe_banner.py --variant both (10 unites) applique apres execution,
+  puis
+
+  normalize_papermill_paths ; 0 libelle par defaut, legende presente, titres = captions.
+
+  Jumeau Python PyMC-01-Setup non touche : aucune cellule ajoutee cote C#, capacite
+  de visualisation
+
+  du graphe de facteurs propre a Infer.NET, rien a porter. Fingerprint : ok=1, 0 asymetrie.'
+audit_kind: manual

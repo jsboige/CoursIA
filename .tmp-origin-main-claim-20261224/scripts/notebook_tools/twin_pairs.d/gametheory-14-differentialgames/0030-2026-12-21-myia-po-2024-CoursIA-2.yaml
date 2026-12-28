@@ -1,0 +1,13 @@
+date: '2026-12-21'
+by: myia-po-2024:CoursIA-2
+python_sha: 12f96e65e4c59cab7feee9a4eb0b12550649bef4
+csharp_sha: 1a592abb1da092eb102e5f6ea008802a503817f2
+content_python_sha: 0f08791f4dd553813f0287425bc8988231cf6f6aeccfd4e2a2ef68c504070d3e
+content_csharp_sha: 86d2c0eeddc545863e6e9a30b7b5a3e91ac2430a5377265c52cedfade88ddb47
+rust_sha: e6690ea6fd258b3e76ccce0ee0d5458ac6a6744c
+content_rust_sha: 216822677fdf4e98165e2e23a6a244900513b251f6fa97c4cbede8ec23f8d010
+reason: 'Re-scelage en derniere operation (#8957) : l''attestation 0029 (python_sha
+  28d643c9, vignette GameTheory-14) est perimee par les merges de main, qui ont deplace
+  le blob Python. Re-scelage sur les SHAs courants de HEAD ; cote C#/Rust inchanges
+  par cette PR.'
+audit_kind: manual

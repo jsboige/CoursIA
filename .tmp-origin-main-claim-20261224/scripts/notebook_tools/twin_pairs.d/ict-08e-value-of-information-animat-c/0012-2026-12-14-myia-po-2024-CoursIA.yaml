@@ -1,0 +1,12 @@
+date: '2026-12-14'
+by: myia-po-2024:CoursIA
+python_sha: 115e684d540157c6e87f41e4719c7835227c984b
+csharp_sha: 96c38d40ffa54c89a6a69a17df9f239ce20d2a0e
+content_python_sha: 8e95ba1cdb047ffe9e259f744d6b80897b784139096e00ba0546be2b9e25a4ef
+content_csharp_sha: 6eb0c275dada12d724c120c5c794240f81f0df1ab0f17d6ac7f5b2520a70ac33
+reason: 'relecture firsthand des deux carnets apres la fusion de origin/main (c1fde9490b0)
+  : Python = metadonnee seule (coursia.id minté), contenu cellulaire identique ; C#
+  = cellule 19 alignee sur le texte deja identique du jumeau Python (retrait de la
+  mention obsolete de ICT-08/09) ; les deux cotes portent les memes liens de renommage
+  de la tranche 1a ; 28 cellules de chaque cote, parite structurelle conservee'
+audit_kind: manual

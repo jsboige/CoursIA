@@ -1,0 +1,11 @@
+date: '2026-12-07'
+by: myia-po-2026:CoursIA
+python_sha: dab1cdda0801a51cb490fe059f0441eb39416272
+csharp_sha: fdc07cf78d445fb2adee2a85b7b54a95220e0007
+content_python_sha: 19e40bf98f9887b116fb8e81fe7aa2e52e0f5d70a5402a18279fc222da3c9700
+content_csharp_sha: 4bf9223a359fa3fe61251afa8a7137ac8f3c86e6896a0ae3319e0873bc1e9bdf
+reason: 'relecture apres ajout de commentaires : 188 lignes de commentaire dans les
+  13 cellules signalees par les gardes, aucune ligne de code changee, carnet re-execute
+  (21 cellules sur 21 sans erreur) avec des sorties et des execution_count identiques
+  a l''attestation precedente ; source Python inchangee'
+audit_kind: manual

@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-po-2028:CoursIA-2
+python_sha: c33c106a542e0f482c3ce46305579cd156db86ce
+csharp_sha: f67caf0322e98bf03702f6013143d269a1fa1d04
+content_python_sha: d7527361079f4ee607f52419f3d14f94b8ef9f5793f7a114a77d2e8685d3b6fd
+content_csharp_sha: 44dab16fc17c3bb15dfaa6c4977efe0100eeee184a1219c7f7aad6565f3b6ace
+rust_sha: ad1320c3a78dea6f02ce022721c4511d3c179d54
+content_rust_sha: 33694945be58c0f04166177b6d0bbe902a11546f3358908eb8b55e11e18d82de
+reason: 'Re-scellement apres fusion origin/main (PR #33945) : blob Python 561dec atteste
+  absent de la base et de la tete ; re-emission sur les blobs de l''arbre de fusion,
+  en derniere operation'
+audit_kind: manual

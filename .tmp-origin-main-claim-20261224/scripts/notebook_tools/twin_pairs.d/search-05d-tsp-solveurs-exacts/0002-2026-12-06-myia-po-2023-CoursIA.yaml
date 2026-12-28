@@ -1,0 +1,13 @@
+date: '2026-12-06'
+by: myia-po-2023:CoursIA
+python_sha: 4f0b15ebe108121ef4fa0e910bd46829e86eb3cf
+csharp_sha: f7a234cee5611f7a12b3ae8078f883d271c822d2
+content_python_sha: 4079b04ba48b75f4348cbceb598c2edfad9a3e3d0028e57e093e6a7d812456da
+content_csharp_sha: 2c7bf8df23165e685b56a1b5b6a616af6345a59e9f2d9b0373bda6a9616ff3ec
+reason: 'Audit manuel cote par cote des deux carnets apres la marche alignee du jumeau
+  Python sur le jumeau C# : section Au-dela du solveur exact sur 15, 20 et 25 villes,
+  mesure de l''unite de mutation, correction du reglage, comparaison des operateurs
+  de la bibliotheque ; differences connues inscrites au registre de parite ; rapport
+  de duree non epingles dans la prose des deux carnets ; jumeau Python re-execute
+  (12 cellules), jumeau C# modifie en markdown seul.'
+audit_kind: manual

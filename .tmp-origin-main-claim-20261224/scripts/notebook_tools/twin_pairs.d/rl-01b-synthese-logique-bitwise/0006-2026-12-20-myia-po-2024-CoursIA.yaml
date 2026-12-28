@@ -1,0 +1,17 @@
+date: '2026-12-20'
+by: myia-po-2024:CoursIA
+python_sha: 19d239097a7ba84cdda4c597426541cbe08bbdee
+csharp_sha: 22e8e8bdc295bd646a7c6c581734dcf1a6d670de
+content_python_sha: a6e6228377353e4c170f494c130a36311ad5a153b2879bc0598057f0cb079100
+content_csharp_sha: bfb602361d4dc84c00b1801663f89877c84882f903d922def6642a7361bf647a
+reason: 'PPO du jumeau C# : budget resserre de 30000 a 4096 pas (#33051). A 30000
+  pas sur CPU, l''invariant budget court dependait de la machine (500.00 et 100/100
+  sur les deux blocs le 20/12/2026 sur myia-po-2024, 456.16 et 452.63 dans les sorties
+  commitees du 10/12) ; a 4096 pas la mesure est identique sur deux environnements
+  Python (3.11.15 / stable-baselines3 2.9.0 et 3.13.16 / stable-baselines3 2.9.2)
+  et sur 1, 2, 4 et 8 threads torch : 346.82 / 38/100 et 344.69 / 42/100. Le jumeau
+  Python n''est pas modifie (source, 30000 pas sur GPU, sans invariant sur le PPO).
+  Le jumeau C# est re-execute par Papermill le 2026-12-20 (14/14 cellules de code,
+  0 erreur, invariants passes) ; sa prose (cellules 19, 21, 24, 44) et le tableau
+  citent toujours les valeurs de la source. Difference connue ajoutee au registre.'
+audit_kind: manual

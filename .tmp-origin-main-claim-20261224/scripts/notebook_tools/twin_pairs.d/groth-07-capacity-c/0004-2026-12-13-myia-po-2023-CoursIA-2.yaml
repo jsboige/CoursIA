@@ -1,0 +1,10 @@
+date: '2026-12-13'
+by: myia-po-2023:CoursIA-2
+python_sha: 6100d15f54b0c721a5312aef0fce5e4eba363156
+csharp_sha: f1e96947decc3606ae75e2848cceec289a0e7ae8
+content_python_sha: 596e7734e484df40e00ba829ac24aedcb33f0bb5bb77f3d9c9ab202823c43b7e
+content_csharp_sha: a9befd846b6b94ca7c1e50c0c18aa73d5b41d307ac30f434ff8c61093bd41fe6
+reason: convergence Python 3.12.3 -> 3.13.16 de la face Python (PR de la tranche),
+  face C# inchangee en .net-csharp 13.0 ; contenu pedagogique inchange (0 source de
+  cellule modifiee)
+audit_kind: measured

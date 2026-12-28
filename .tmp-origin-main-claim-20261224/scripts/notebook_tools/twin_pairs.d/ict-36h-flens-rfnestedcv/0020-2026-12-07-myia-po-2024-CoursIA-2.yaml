@@ -1,0 +1,12 @@
+date: '2026-12-07'
+by: myia-po-2024:CoursIA-2
+python_sha: 457658f1615be155ef4aef805336d658559f5522
+csharp_sha: 1b248431ae698e4cccef39b5e96939ccc83766fb
+content_python_sha: 5c8e8fd08e5d13f8f998785ce3d8bbf626283dcc079c8539177c4e9e366da0f1
+content_csharp_sha: 33c613516ff057469f217e77366c405c4be144496d2a1edc4ea6f699704cc07a
+reason: 'relu les deux carnets apres fusion de la base #30180 (qui a fusionne main)
+  : 42 cellules python / 36 en C#, sequences de types identiques ; cote Python 3 cellules
+  de code re-executees (c.2, c.16, c.25 : nulle a 200 permutations, balayage d''amplitude)
+  et 4 cellules markdown, sorties sans erreur, tous les execution_count presents ;
+  cote C# byte-identique a la base'
+audit_kind: manual

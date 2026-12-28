@@ -1,0 +1,11 @@
+date: '2026-12-07'
+by: myia-po-2023:CoursIA
+python_sha: 6f715dfca9813dc27ed5482eaf44700a5d0a3d11
+csharp_sha: 1568e851e5d39fbf55030287a73670c3e69d920a
+content_python_sha: 133980a84bac141afa5301f6b6f033b6f3c7c1a47691bdbf33761eb278e4ffcb
+content_csharp_sha: e6427569b2cb98d2e6dc90d45631ec56f46e28c81225c429c9622074b3641020
+reason: 'Relu les deux cotes. Python DecPyMC-06 : cellule 0 seule (une ligne de renvoi
+  vers le jumeau C#), 0 cellule de code, 0 sortie, 0 execution_count. DecInfer-06
+  (C#) : byte-identique a main (blob 1568e851e5d3 des deux cotes), donc aucune variation
+  de son cote ; parite semantique inchangee.'
+audit_kind: manual

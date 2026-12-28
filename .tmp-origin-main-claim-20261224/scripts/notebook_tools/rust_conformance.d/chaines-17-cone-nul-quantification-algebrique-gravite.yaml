@@ -1,0 +1,82 @@
+# Conformité différentielle de Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite (portage Rust, std uniquement).
+#
+# Portage livré par la lane myia-po-2027:CoursIA-2 (c0328) : les 4 cellules
+# code du jumeau Python (indices 3, 7, 8, 11) sont portées en Rust std
+# (arithmétique exacte via un type Frac local, sans crate). Une mesure par
+# cellule qui imprime côté Python, égalité stricte du texte. Le jumeau C#
+# existe et est suivi par twin_pairs.d ; ce registre-ci ne couvre que le
+# couple Python <-> Rust.
+# Ajout #28729 (critère 3, forme retenue le 20/12) : une cellule de
+# comparaison croisée des deux valeurs publiées (indices 3, 7, 8, 9, 12) est
+# portée à l'identique dans les deux langues ; mesure c9_text ci-dessous, la
+# cellule « rapport contre Sen » passe de l'indice 11 à l'indice 12.
+- name: "Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite"
+  family: "SciencesCalcul/Physique/Chaines"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-04b-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-04b-Cone-Nul-Quantification-Algebrique-Gravite-Rust.ipynb
+  measures:
+    - id: c3_text
+      description: "Sortie de la cellule 3 (cone nul, spineur rang 1), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c7_text
+      description: "Sortie de la cellule 7 (identite rationnelle 257/302 <-> 106/45), texte identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c8_text
+      description: "Sortie de la cellule 8 (contre-test aller-retour), texte identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c9_text
+      description: "Sortie de la cellule 9 (comparaison croisée des deux valeurs publiées : g(106/45) = 257/302, f(257/302) = 106/45, coquille sur une seule des deux), texte identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c11_text
+      description: "Sortie de la cellule 12 (reduction 212/45, rapport contre Sen ; indice 11 avant l'ajout #28729), texte identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: myia-po-2024:CoursIA
+python_sha: 02c5afaa355c01be302fcfd53e9a4277cf747589
+csharp_sha: 3279860b21200e710d3b316760cf215d1a829828
+content_python_sha: 61d009e9b934e401efda7e93ced2220f6b140e804971c25bb080b4f7cee4c808
+content_csharp_sha: 3bb83fa7ceebeaef4849f94e72f56759d20e47f4f36324acc213e2df06dd0c55
+reason: 'Revue ai-01 : enonces, accents et liens corriges ; trois editions re-executees
+  via MCP jupyter-papermill apres #33108 ; conformite Rust 8 mesures sur 8 ; jumeaux
+  Python/C# relus sur les sorties re-executees.'
+audit_kind: manual

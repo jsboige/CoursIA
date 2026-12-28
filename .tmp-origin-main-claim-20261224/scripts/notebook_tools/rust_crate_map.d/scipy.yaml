@@ -1,0 +1,61 @@
+bibliotheque: scipy
+cote: python
+cibles:
+  - type: crate
+    description: '`optimize.linprog`.'
+    crate: highs
+    version: 2.4.0
+    amorce: :dep highs = "2.4.0"
+    preuve: MyIA.AI.Notebooks/GameTheory/GameTheory-04k-Equilibre-Correle-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+  - type: crate
+    description: '`optimize.minimize` et `minimize_scalar` (`NelderMead`).'
+    crate: argmin
+    version: 0.11.0
+    amorce: |-
+      :dep argmin = "0.11.0"
+      :dep argmin-math = { version = "0.5", features = ["vec"] }
+    preuve: MyIA.AI.Notebooks/GameTheory/GameTheory-05c-KKT-Dualite-Lagrangienne-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+  - type: réécriture
+    description: '`optimize.linear_sum_assignment` : méthode hongroise, quand l''algorithme est le sujet.'
+    amorce: 'fn kuhn_munkres_c04(c: &[Vec<i64>]) -> (i64, Vec<usize>, Vec<i64>, Vec<i64>) {'
+    preuve: MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+  - type: crate
+    description: '`optimize.linear_sum_assignment`, quand l''affectation n''est qu''un outil.'
+    crate: pathfinding
+    version: 4.17.0
+    amorce: :dep pathfinding = "=4.17.0"
+    preuve: docs/reference/rust-ecosystem-amorces.md#pathfinding
+    source: docs/reference/rust-ecosystem-map.md
+  - type: crate
+    description: '`stats.norm`, par la fonction `erfc`.'
+    crate: libm
+    version: 0.2.16
+    amorce: :dep libm = "=0.2.16"
+    preuve: MyIA.AI.Notebooks/GameTheory/GameTheory-11c-Global-Games-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+  - type: réécriture
+    description: '`stats.t` : loi de Student écrite dans la cellule.'
+    amorce: 'fn student_t_cdf_d03(t: f64, df: f64) -> f64 {'
+    preuve: MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-03-Sympathie-vs-Engagement-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+  - type: crate
+    description: '`stats.t` et les lois usuelles.'
+    crate: statrs
+    version: 0.19.1
+    amorce: :dep statrs = "=0.19.1"
+    preuve: docs/reference/rust-ecosystem-amorces.md#statrs
+    source: docs/reference/rust-ecosystem-map.md
+  - type: réécriture
+    description: '`stats.rankdata` et `stats.wilcoxon` : rangs et test exact.'
+    amorce: 'fn wilcoxon_exact(a: &[f64], b: &[f64]) -> (f64, f64, f64) {'
+    preuve: MyIA.AI.Notebooks/Sudoku/Sudoku-18b-Statistical-Comparison-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+  - type: réécriture
+    description: Intégration d'une dynamique par Euler explicite.
+    amorce: x[i + 1] = x[i] + dynamics(x[i], a1, a2, t) * self.dt;
+    preuve: MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+note: La cible se choisit fonction par fonction. Une fonction absente de cette liste reste à qualifier.

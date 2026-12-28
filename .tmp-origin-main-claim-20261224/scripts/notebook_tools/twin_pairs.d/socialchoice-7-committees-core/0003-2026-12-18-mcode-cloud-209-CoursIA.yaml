@@ -1,0 +1,12 @@
+date: '2026-12-18'
+by: mcode-cloud-209:CoursIA
+python_sha: 16a1275ae311b1ae372d6ef67a2ef050f10765a5
+csharp_sha: b607f4ff988b16bc59c41f54b5fb3e93e2497a02
+content_python_sha: cf08a1c9ec124e50999673530cee7b81a652659a281cc82347a7470af6725dfa
+content_csharp_sha: a4ce3716cf2ab98b1596ec5d9eb1e163a57a22014ae12d3e99958176339ef53e
+reason: 'Relecture croisee des deux carnets (31 cellules chacun) : cellule markdown
+  23 du C# alignee sur l exercice 1 du Python (quota de Droop plus exigeant, Droop-core
+  implique Hare-core, instance Hare-core mais pas Droop-core) et commentaire du stub
+  24 aligne sur la meme direction ; cellules de code, sorties et metadata inchanges
+  ; le carnet Python jumeau n est pas touche.'
+audit_kind: manual

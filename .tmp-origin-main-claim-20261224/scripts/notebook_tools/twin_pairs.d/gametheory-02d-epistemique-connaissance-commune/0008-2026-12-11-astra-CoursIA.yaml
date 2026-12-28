@@ -1,0 +1,17 @@
+date: '2026-12-11'
+by: astra:CoursIA
+python_sha: 947486afdeb61e009f4f6ffe238354f668d63002
+csharp_sha: 2d8ca5aca2ca5f0668d9b02d3c1f53505be6e951
+content_python_sha: 093e91129974a1188b4fd8b1bd2aed78d57495adf1250af71dffc703280eacdb
+content_csharp_sha: 28288dbb6c4fa580e273f721429f747901be0065327c5e5cf3b34906638845d6
+reason: 'L’introduction C# associe la forme normale au cours 02 et les probabilités
+  conditionnelles à la section 1.2 du cours 11 sur les jeux bayésiens. Les douze cellules
+  de code C#, leurs comptes et leurs sorties sont inchangés. Les trois éditions distinguent
+  M(E) = {0,1} de CK(E) vide et vérifient sur 64 couples l’équivalence avec le meet.
+  À six mondes et sous prior commun, elles comptent 1 760 900 cas et zéro désaccord.
+  Avec des priors distincts, elles trouvent 53 962 désaccords sur 1 753 520 cas. Les
+  rapports sont exacts dans les trois balayages à six mondes. À quatre mondes, Python
+  manipule des ensembles, C# utilise des masques entiers de la BCL et Rust des masques
+  u32 de std. L’ordre des partitions change le premier témoin affiché à six mondes
+  : 1/6 et 1/9 en C#, 1/2 et 1/5 en Python et Rust.'
+audit_kind: manual

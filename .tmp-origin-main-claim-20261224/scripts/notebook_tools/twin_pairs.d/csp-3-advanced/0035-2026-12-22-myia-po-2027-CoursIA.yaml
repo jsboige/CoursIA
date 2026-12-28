@@ -1,0 +1,12 @@
+date: '2026-12-22'
+by: myia-po-2027:CoursIA
+python_sha: 7ef3ea58f899120762e501f44860c5e3719ff42d
+csharp_sha: c21b420c2249c13144bcd4ea307067de7564de6a
+content_python_sha: 27d01f706087ccacb29732716f685b8f53a2adc1071ac379cc85f5afd8216879
+content_csharp_sha: 5461ad6d55879d5077590eda6b58f610cb88b80c0ce85a627d243b27f8034819
+rust_sha: b2ddb5bfbc39f4efb641116fe9fb4c34b774b00f
+content_rust_sha: e1827f20054319187e9cfca95b0bb81eab5b75306ea55b84138c4d06f51ff230
+reason: 'Portage Rust std seul de CSP-03-Advanced (#29181) : carnet Rust ajoute (96
+  cellules), lien de navigation du jumeau Python, registre rust_conformance.d/csp-3-advanced.yaml
+  ; attestation initiale du cote rust.'
+audit_kind: manual

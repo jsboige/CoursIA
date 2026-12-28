@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: myia-po-2028:CoursIA-2
+python_sha: 7dc25e9dc62b23930768c071581f15f558331716
+csharp_sha: 8b2dd7cb7c021fa3d5393af19ca0e266d651268b
+content_python_sha: d7684b614c13cb5bfc9a002d1e6912cbe758b9f7edb31f68e6832041ddeef14c
+content_csharp_sha: 04258f4cd1a38a0aa83863466f76f76a9575eb22fb69ec4b2e46962ea2b226a9
+reason: 'Re-execution Sudoku-04 sur le kernel .NET courant (commit 26556dbe0b) : seule
+  la cellule d''import echoue 7 display_data markdown supplementaires, sorties computationnelles
+  identiques ; le blob C# a bougé, l''attestation precedente pointait l''ancien blob.'
+audit_kind: manual

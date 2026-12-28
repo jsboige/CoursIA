@@ -1,0 +1,337 @@
+# Paire ML 2.5b : calibration des probabilites (issue #27134, Lot 6 de l'Epic
+# Origami #26510).
+#
+# Les deux carnets ont exactement la meme structure de 25 cellules (memes
+# indices que la source Python : code en 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21).
+# Cote Rust = evcxr, crate du depot `myia_nb` (std seule), AUCUN pont Python.
+#
+# Ce qui est comparable, et pourquoi :
+#
+# 1. Les tirages du carnet sont reproductibles des deux cotes : le decoupage
+#    stratifie, les plis et la foret tirent de MT19937 (replique dans
+#    `myia_nb::skforest`), donc les probabilitites de la foret sont identiques
+#    au bit. Les exercises 1 et 2 tirent d'un generateur maison xorshift64*
+#    (graine 42 et 0) : leurs constantes de contrat different de la source et
+#    ne sont PAS comparees ici (hors registre, declarees dans la page de spec).
+#    L'exercice 3 ne tire rien.
+# 2. Les tables et grandeurs numeriques (contraste cellule 3, reliability
+#    diagram cellule 5, ECE/Brier cellule 7, sigmoide de Platt et ECE
+#    cellule 11, ECE isotoniques cellule 13, AUC et bascules cellule 15, table
+#    des 10 patients et esperances cellule 19) sont reproduites a l'egalite
+#    stricte : tolerance 0. Les tables sont comparees en texte (les arrondis
+#    d'affichage sont ceux de la source : `arrondi` ties-to-even de NumPy, puis
+#    regle pandas d'un nombre commun de decimales par colonne).
+# 3. Les exercices (cellules 9, 17, 21) sont des stubs : la ligne de sortie
+#    est identique sur les deux cotes, comparee a l'egalite stricte.
+# 4. Les cartes ASCII (histogrammes cellule 3, carte du reliability diagram
+#    cellule 5, carte de calibration et table de 11 points cellule 13) sont
+#    des RENDUS : le carnet Python produit des figures matplotlib, le carnet
+#    Rust des cartes de caracteres. Elles ne figurent pas dans le registre et
+#    sont lues dans le body de la PR.
+# 5. Le cote CSharp n'est pas declare ici : son pont appelle scikit-learn par
+#    pythonnet (non porte cote Rust) ; la parite du triplet est couverte par
+#    `twin_pairs.d/ml-datascience-2-5b-calibration.yaml`.
+- name: "ML 2.5b Calibration des probabilites"
+  family: ML/DataScienceWithAgents/02-ML-Cours
+  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Python.ipynb
+  rust: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Rust.ipynb
+  measures:
+    - id: config_banniere
+      description: "Banniere de configuration (cellule 1)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: '(Configuration OK : 2\.5b - Calibration des probabilites)'
+          transform: text
+        rust:
+          cell: 1
+          pattern: '(Configuration OK : 2\.5b - Calibration des probabilites)'
+          transform: text
+    - id: mesures_retenues
+      description: "Les deux mesures retenues du jeu breast_cancer (cellule 1)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: "(Mesures retenues : \\['mean perimeter', 'mean fractal dimension'\\])"
+          transform: text
+        rust:
+          cell: 1
+          pattern: "(Mesures retenues : \\['mean perimeter', 'mean fractal dimension'\\])"
+          transform: text
+    - id: split_train
+      description: "Nombre de lignes d'entrainement du decoupage 70/30 stratifie (cellule 1)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: 'Entrainement : (\d+) lignes'
+          transform: int
+        rust:
+          cell: 1
+          pattern: 'Entrainement : (\d+) lignes'
+          transform: int
+    - id: split_test
+      description: "Nombre de lignes de test du decoupage 70/30 stratifie (cellule 1)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: 'Test : (\d+) lignes'
+          transform: int
+        rust:
+          cell: 1
+          pattern: 'Test : (\d+) lignes'
+          transform: int
+    - id: taux_base
+      description: "Part de classe 1 (benin) dans le test (cellule 1)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: 'dans le test : ([0-9.]+)'
+          transform: float
+        rust:
+          cell: 1
+          pattern: 'dans le test : ([0-9.]+)'
+          transform: float
+    - id: contraste_table
+      description: "Table de contraste regression logistique vs foret aleatoire, en-tete et deux lignes (cellule 3)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '( +mean_proba_class_1[^\n]*\nLogisticRegression[^\n]*\nRandomForest[^\n]*)'
+          transform: text
+        rust:
+          cell: 3
+          pattern: '( +mean_proba_class_1[^\n]*\nLogisticRegression[^\n]*\nRandomForest[^\n]*)'
+          transform: text
+    - id: reliability_table
+      description: "Table du reliability diagram : en-tete et 10 lignes a 4 colonnes (cellule 5)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: '( LR_mean[^\n]*(?:\n[^\n]*){10})'
+          transform: text
+        rust:
+          cell: 5
+          pattern: '( LR_mean[^\n]*(?:\n[^\n]*){10})'
+          transform: text
+    - id: ece_brier_table
+      description: "Table ECE / Brier : en-tete et deux lignes (cellule 7)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: '( +ECE \(calibration seule\)[^\n]*\nLogisticRegression[^\n]*\nRandomForest[^\n]*)'
+          transform: text
+        rust:
+          cell: 7
+          pattern: '( +ECE \(calibration seule\)[^\n]*\nLogisticRegression[^\n]*\nRandomForest[^\n]*)'
+          transform: text
+    - id: exercice_1_ligne
+      description: "Ligne de sortie du stub de l'exercice 1 (bootstrap de l'ECE) (cellule 9)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: '(Exercice 1 a completer : ECE RF = 0\.0909, IC 95 % = \[None, None\])'
+          transform: text
+        rust:
+          cell: 9
+          pattern: '(Exercice 1 a completer : ECE RF = 0\.0909, IC 95 % = \[None, None\])'
+          transform: text
+    - id: platt_sigmoide
+      description: "Sigmoide de Platt apprise sur les scores out-of-fold (cellule 11)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: '(Sigmoide apprise : p = sigmoid\(4\.998 \* score \+ \(-2\.434\)\))'
+          transform: text
+        rust:
+          cell: 11
+          pattern: '(Sigmoide apprise : p = sigmoid\(4\.998 \* score \+ \(-2\.434\)\))'
+          transform: text
+    - id: platt_ece_brut
+      description: "ECE de la foret brute avant Platt (cellule 11)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: 'ECE RandomForest brut +: ([0-9.]+)'
+          transform: float
+        rust:
+          cell: 11
+          pattern: 'ECE RandomForest brut +: ([0-9.]+)'
+          transform: float
+    - id: platt_ece_platt
+      description: "ECE de la foret apres Platt (cellule 11)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: 'ECE RandomForest \+ Platt +: ([0-9.]+)'
+          transform: float
+        rust:
+          cell: 11
+          pattern: 'ECE RandomForest \+ Platt +: ([0-9.]+)'
+          transform: float
+    - id: isoto_ece_trois_lignes
+      description: "Trois ECE de la cellule 13 : brut, Platt, isotonique (cellule 13)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: '(ECE RandomForest brut +: [0-9.]+\nECE RandomForest \+ Platt +: [0-9.]+\nECE RandomForest \+ isoto\. +: [0-9.]+)'
+          transform: text
+        rust:
+          cell: 13
+          pattern: '(ECE RandomForest brut +: [0-9.]+\nECE RandomForest \+ Platt +: [0-9.]+\nECE RandomForest \+ isoto\. +: [0-9.]+)'
+          transform: text
+    - id: auc_brut
+      description: "AUC de la foret brute (cellule 15)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'AUC RF brut +: ([0-9.]+)'
+          transform: float
+        rust:
+          cell: 15
+          pattern: 'AUC RF brut +: ([0-9.]+)'
+          transform: float
+    - id: auc_platt
+      description: "AUC de la foret apres Platt (cellule 15)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'AUC RF \+ Platt +: ([0-9.]+)'
+          transform: float
+        rust:
+          cell: 15
+          pattern: 'AUC RF \+ Platt +: ([0-9.]+)'
+          transform: float
+    - id: auc_isotonique
+      description: "AUC de la foret apres isotonique (cellule 15)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'AUC RF \+ isoto\. +: ([0-9.]+)'
+          transform: float
+        rust:
+          cell: 15
+          pattern: 'AUC RF \+ isoto\. +: ([0-9.]+)'
+          transform: float
+    - id: bascules_platt
+      description: "Nombre de predictions qui basculent au seuil 0,5 entre brut et Platt (cellule 15)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'brut -> Platt +: ([0-9]+)'
+          transform: int
+        rust:
+          cell: 15
+          pattern: 'brut -> Platt +: ([0-9]+)'
+          transform: int
+    - id: bascules_isotonique
+      description: "Nombre de predictions qui basculent au seuil 0,5 entre brut et isotonique (cellule 15)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'brut -> isotonic : ([0-9]+)'
+          transform: int
+        rust:
+          cell: 15
+          pattern: 'brut -> isotonic : ([0-9]+)'
+          transform: int
+    - id: exercice_2_ligne
+      description: "Ligne de sortie du stub de l'exercice 2 (temperature optimale) (cellule 17)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: '(Exercice 2 a completer : T optimal = None \(vrai T = 2\.0\))'
+          transform: text
+        rust:
+          cell: 17
+          pattern: '(Exercice 2 a completer : T optimal = None \(vrai T = 2\.0\))'
+          transform: text
+    - id: ev_table
+      description: "Table des 10 patients les plus borderline : en-tete et 10 lignes (cellule 19)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: '( proba_RF_brute[^\n]*(?:\n[^\n]*){10})'
+          transform: text
+        rust:
+          cell: 19
+          pattern: '( proba_RF_brute[^\n]*(?:\n[^\n]*){10})'
+          transform: text
+    - id: ev_moyenne_brute
+      description: "Esperance de gain moyenne avec les probabilites brutes (cellule 19)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: 'avec probabilites brutes +: \+?([0-9.]+)'
+          transform: float
+        rust:
+          cell: 19
+          pattern: 'avec probabilites brutes +: \+?([0-9.]+)'
+          transform: float
+    - id: ev_moyenne_calibree
+      description: "Esperance de gain moyenne avec les probabilites calibrees par Platt (cellule 19)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: 'avec probabilites calibrees +: \+?([0-9.]+)'
+          transform: float
+        rust:
+          cell: 19
+          pattern: 'avec probabilites calibrees +: \+?([0-9.]+)'
+          transform: float
+    - id: exercice_3_ligne
+      description: "Ligne de sortie du stub de l'exercice 3 (seuil d'esperance maximale) (cellule 21)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "(Exercice 3 a completer : seuil d'esperance maximale = None)"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "(Exercice 3 a completer : seuil d'esperance maximale = None)"
+          transform: text

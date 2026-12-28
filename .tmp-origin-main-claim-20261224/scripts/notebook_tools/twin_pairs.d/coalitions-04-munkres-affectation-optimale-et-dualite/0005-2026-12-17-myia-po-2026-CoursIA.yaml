@@ -1,0 +1,17 @@
+date: '2026-12-17'
+by: myia-po-2026:CoursIA
+python_sha: 9c961e93e3ad29accb08202b7cef96cb769a6e6b
+csharp_sha: cf83d9f1c89e63e0e027f4233760ab6f9f3f6028
+content_python_sha: 245fae7a2f37f726b45b7922d8f6afe78cbb3591d6a4567e9b06e1a28c1c9acc
+content_csharp_sha: 22c43fe71d152799aea932c398fdb3455e1d5019e2f4649137399d276fed6708
+rust_sha: 072ebe4472a4ecce72ef943948732ff5aede24bd
+content_rust_sha: 3703318ac4b6006734204e8a0c3cbfd0be45eb53da3bee22a8791142f8825ba7
+reason: 'Troisieme cote ajoutee a la paire (#32246, station 3c, page 14) : Coalitions-04-Munkres-Affectation-Rust.ipynb,
+  kernel evcxr, 28 cellules, 10 de code, execute de bout en bout (0 erreur). Le Rust
+  remplace l''appel SciPy du Python par l''enumeration exacte des permutations, comme
+  le jumeau C#. Scans aleatoires sous StdRng (cellules 7 et 18) : les assertions portent
+  les proprietes, l''instance divergente du Python (essai 1, GS 12 contre KM 9) est
+  donnee en dur et rejouee. Registre rust_conformance.d : 20 mesures, tolerance 0.
+  Cote Python : seul le lien jumeau Rust de la navigation est ajoute (markdown seul,
+  0 cellule de code, 0 sortie, 0 execution_count). Cote C# inchange.'
+audit_kind: measured

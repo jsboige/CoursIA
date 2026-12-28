@@ -1,0 +1,15 @@
+date: '2026-12-19'
+by: myia-po-2026:CoursIA-3
+python_sha: 89a18d5966cd3029de08f0f91e02337c9661f886
+csharp_sha: a9f7a289c05815585e24b9733b45da0dccf61280
+content_python_sha: 5c52841c6d5a7139d5ac80c0b98318f081e1d1fef71cafcc8cd9365229264c3f
+content_csharp_sha: d7419e4876a7ded81f4333471b6a3aeac3846e2afa28e5218f653b715586bdab
+reason: 'Relecture cellule a cellule des deux cotes de la paire (base origin/main
+  ad9ef1d6cc67 -> tete 7a01387463f28). Cote Python (18 cellules) : cellule 0 seule
+  -- reecriture du referent de navigation Probas-KLS-Concentration.ipynb -> KLS-01-Concentration-Python.ipynb
+  (nom canonique de la serie Applications). Cote C# (37 cellules) : aucune cellule
+  modifiee par la PR, byte-identique a origin/main. 0 cellule de code, 0 sortie et
+  0 execution_count modifies sur l''ensemble des deux cotes ; aucun ajout ni retrait
+  de cellule. Le delta porte sur le seul referent de navigation, la parite semantique
+  est preservee.'
+audit_kind: manual

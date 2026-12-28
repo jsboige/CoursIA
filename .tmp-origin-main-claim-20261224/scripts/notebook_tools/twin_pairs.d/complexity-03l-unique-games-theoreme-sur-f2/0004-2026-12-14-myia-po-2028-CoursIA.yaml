@@ -1,0 +1,13 @@
+date: '2026-12-14'
+by: myia-po-2028:CoursIA
+python_sha: a40032c935d21b418ba98fa0eb66376fe772a073
+csharp_sha: 6bc1bcce479751448264f282e4b7872cbb37bb64
+content_python_sha: 70ea2d26e566c8573533753fd6335140bf4b15f058d037f9c761edb2e8735397
+content_csharp_sha: 7581b763bc87dbd492ea8ed71302c9abb7f22559db7d095fba1823c1508262ee
+rust_sha: ceb5aa82920d0cf957b2e78a36dacba332dbf10d
+content_rust_sha: ab89b857686beda23ff017cd3b943bf6646979bc09042b8e49c57618ec8ae926
+reason: 'Re-execution apres correction de conformite : les six cellules de calcul
+  terminaient par une expression d''unite (evcxr affichait ()), elles finissent desormais
+  par une instruction terminee par point-virgule ; le prelude explique la convention.
+  Sorties deterministes inchangees, organes contract et conformance verts.'
+audit_kind: manual

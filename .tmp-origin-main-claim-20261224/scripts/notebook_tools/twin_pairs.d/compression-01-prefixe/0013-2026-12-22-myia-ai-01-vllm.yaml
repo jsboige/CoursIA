@@ -1,0 +1,14 @@
+date: '2026-12-22'
+by: myia-ai-01:vllm
+python_sha: c45506ea80e0bacd00b39be4c34e2481931c10cc
+csharp_sha: b4288135d799ab42171b182bcf0d592a23332843
+content_python_sha: fddd82ad8e68fdc89d37420a84e724d672d201aae930d476b20ef9b436d044ab
+content_csharp_sha: e7039c5c1ad10620a4e3007a5bbe26b17a754609498d236382353ac0171d34de
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Compression-01-ShannonFano-Prefixe-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb
+  (libellé « Version Rust », cellules 0,40) ; comparée exactement au blob attesté
+  1043bef929d1 / contenu d807ad654f2e (attestation scripts/notebook_tools/twin_pairs.d/compression-01-prefixe/0012-2026-12-18-myia-po-2024-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

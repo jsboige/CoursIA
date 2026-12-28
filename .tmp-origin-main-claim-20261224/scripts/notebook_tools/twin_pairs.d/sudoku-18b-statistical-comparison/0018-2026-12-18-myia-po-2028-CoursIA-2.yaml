@@ -1,0 +1,13 @@
+date: '2026-12-18'
+by: myia-po-2028:CoursIA-2
+python_sha: 7bffd2d5bc65ea5a35e4ef57c3b6c0a5eb4eb795
+csharp_sha: f0b26130bdb9db39bfef489d209006d3e8e07400
+content_python_sha: ed492f25c23ae51054b3d3adbff80fefa514b9a6b06953519f06aba24ae56c66
+content_csharp_sha: 40cf22b2bffa55ed8a0009051e18564e5679cbd65b49b8844f7564d662ed23dd
+reason: 'Relecture firsthand : cote C# re-execute avec une cellule source editee (ajout
+  Formatter.Register image/svg+xml + SetPreferredMimeTypesFor, recette Compression-02
+  PR #32478) pour la fournée SVG double-MIME #26783 ; detecteur detect_svg_html_only
+  : 0 hit. Jumeau Python inchange depuis la derniere attestation (non re-execute ;
+  figures Matplotlib). Parite semantique inchangee : memes corpus, memes experiences.
+  Asymetrie attendue et nommee : seul le cote C# a bouge, motif documente.'
+audit_kind: manual

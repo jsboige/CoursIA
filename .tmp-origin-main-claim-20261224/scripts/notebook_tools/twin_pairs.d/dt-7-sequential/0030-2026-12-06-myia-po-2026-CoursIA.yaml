@@ -1,0 +1,11 @@
+date: '2026-12-06'
+by: myia-po-2026:CoursIA
+python_sha: ca5ac7da4f538d19a562a9538623a6d48eb76276
+csharp_sha: 8796e247ea00da493ba5c8166e65c127f1411f5f
+content_python_sha: 998f4df530975702f361f958363d0ca618f1e394f093014cfa7f587ae737a3aa
+content_csharp_sha: fb3980a66c0eee612b7689e9ccd70ead402ff906b712962068e6f42e2f20c16d
+reason: 're-execution #30854 : kernelspec arviz110 declare et enregistre sur l''env
+  pymc-arviz11 (py 3.12.14, arviz 1.1.0, pymc 6.3.1) ; cellule 0 metadata seule cote
+  source, sorties regenerees (chronometres + version PyMC 6.3.2 -> 6.3.1) ; C# byte-identique,
+  asymetrie voulue'
+audit_kind: manual

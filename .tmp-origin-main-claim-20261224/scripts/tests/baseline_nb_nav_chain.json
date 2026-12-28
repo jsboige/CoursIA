@@ -1,0 +1,303 @@
+{
+  "provenance": {
+    "instrument": "2026-12-09.1",
+    "head": "3ecea437f55b4596cc56a2f4bdd1cb0e69bf1a4f",
+    "branch": "main",
+    "origin_main": "3ecea437f55b4596cc56a2f4bdd1cb0e69bf1a4f",
+    "behind_origin_main": 0,
+    "dirty": false,
+    "written_at": "2026-12-21T19:12:00Z",
+    "non_main": false
+  },
+  "findings": [],
+  "wrapped": [
+    {
+      "series": "MyIA.AI.Notebooks/GameTheory",
+      "notebooks": 171
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GameTheory/Coalitions",
+      "notebooks": 14
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GameTheory/Dynamics",
+      "notebooks": 32
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL",
+      "notebooks": 12
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/3D",
+      "notebooks": 12
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Audio/01-Foundation",
+      "notebooks": 5
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced",
+      "notebooks": 15
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Audio/03-Orchestration",
+      "notebooks": 5
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook",
+      "notebooks": 6
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique",
+      "notebooks": 6
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Audio/05-Diffusion-from-scratch",
+      "notebooks": 2
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA",
+      "notebooks": 3
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/FineTuning",
+      "notebooks": 22
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Image/01-Foundation",
+      "notebooks": 9
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Image/03-Orchestration",
+      "notebooks": 4
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Image/examples",
+      "notebooks": 3
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire",
+      "notebooks": 11
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/PostTraining",
+      "notebooks": 30
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique",
+      "notebooks": 18
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Texte",
+      "notebooks": 51
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants",
+      "notebooks": 11
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/notebooks",
+      "notebooks": 5
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Video/02-Advanced",
+      "notebooks": 8
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Video/03-Orchestration",
+      "notebooks": 3
+    },
+    {
+      "series": "MyIA.AI.Notebooks/GenAI/Video/04-Applications",
+      "notebooks": 6
+    },
+    {
+      "series": "MyIA.AI.Notebooks/IIT",
+      "notebooks": 15
+    },
+    {
+      "series": "MyIA.AI.Notebooks/IIT/ICT-Series",
+      "notebooks": 91
+    },
+    {
+      "series": "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats",
+      "notebooks": 7
+    },
+    {
+      "series": "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles",
+      "notebooks": 38
+    },
+    {
+      "series": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining",
+      "notebooks": 12
+    },
+    {
+      "series": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique",
+      "notebooks": 31
+    },
+    {
+      "series": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning",
+      "notebooks": 33
+    },
+    {
+      "series": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/04-Vision",
+      "notebooks": 15
+    },
+    {
+      "series": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day4-Foundations",
+      "notebooks": 2
+    },
+    {
+      "series": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day6-MLE-Star",
+      "notebooks": 3
+    },
+    {
+      "series": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/Day7-Production",
+      "notebooks": 2
+    },
+    {
+      "series": "MyIA.AI.Notebooks/ML/ML.Net",
+      "notebooks": 31
+    },
+    {
+      "series": "MyIA.AI.Notebooks/NLP",
+      "notebooks": 21
+    },
+    {
+      "series": "MyIA.AI.Notebooks/Probas/Causalite",
+      "notebooks": 16
+    },
+    {
+      "series": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer",
+      "notebooks": 11
+    },
+    {
+      "series": "MyIA.AI.Notebooks/Probas/Fondations",
+      "notebooks": 4
+    },
+    {
+      "series": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline",
+      "notebooks": 18
+    },
+    {
+      "series": "MyIA.AI.Notebooks/QuantConnect/Python",
+      "notebooks": 74
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Evolution",
+      "notebooks": 5
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Neurones",
+      "notebooks": 4
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures",
+      "notebooks": 4
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Droit",
+      "notebooks": 2
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory",
+      "notebooks": 7
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing",
+      "notebooks": 13
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire",
+      "notebooks": 2
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur",
+      "notebooks": 6
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles",
+      "notebooks": 9
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales",
+      "notebooks": 8
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge",
+      "notebooks": 12
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique",
+      "notebooks": 5
+    },
+    {
+      "series": "MyIA.AI.Notebooks/Search/Part2-CSP",
+      "notebooks": 28
+    },
+    {
+      "series": "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques",
+      "notebooks": 64
+    },
+    {
+      "series": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics",
+      "notebooks": 28
+    },
+    {
+      "series": "MyIA.AI.Notebooks/Search/Part5-Frontieres",
+      "notebooks": 28
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis",
+      "notebooks": 70
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
+      "notebooks": 6
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation",
+      "notebooks": 8
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical",
+      "notebooks": 10
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/Planners/03-Advanced",
+      "notebooks": 8
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/Planners/04-NeuroSymbolic",
+      "notebooks": 5
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API",
+      "notebooks": 58
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb",
+      "notebooks": 50
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/01-Solidity-Foundation",
+      "notebooks": 6
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced",
+      "notebooks": 10
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/03-Foundry-Testing",
+      "notebooks": 3
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/04-Privacy-Cryptography",
+      "notebooks": 3
+    },
+    {
+      "series": "MyIA.AI.Notebooks/SymbolicAI/Tweety",
+      "notebooks": 38
+    }
+  ]
+}

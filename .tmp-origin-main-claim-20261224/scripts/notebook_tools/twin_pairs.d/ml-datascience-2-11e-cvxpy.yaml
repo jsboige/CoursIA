@@ -1,0 +1,12 @@
+- name: ML DataScience 2.11e CVXPY
+  family: ML/DataScienceWithAgents/02-ML-Cours
+  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation.ipynb
+  csharp: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: CVXPY (CLARABEL, SCS, OSQP) est le solveur reel des deux cotes, appele via Python.NET depuis le noyau .NET ; la descente de coordonnees, ISTA et ADMM sont recalcules en C# avec MathNet, et scikit-learn est appele par le pont.
+  known_differences:
+    - Le pont utilise cvxpy 1.9.4 (numpy 2.5.2, scikit-learn 1.7.1) la ou le carnet Python utilise cvxpy 1.9.2 ; les donnees (default_rng(42)) sont identiques, les objectifs coincident a 1e-8, et le nombre d'iterations de SCS differe (150 contre 450).
+    - Les temps mesures ne sont pas comparables d'un cote a l'autre : le cout de l'appel par le pont s'y ajoute, et la methode des puissances remplace la SVD pour la constante de Lipschitz d'ISTA.
+    - L'ordre d'accumulation des flottants de MathNet differe de numpy : l'objectif et les ecarts coincident a 1e-15, le compte de non-nuls peut differer d'une unite pres du seuil 1e-6.
+    - Python.NET requiert un CPython dans lequel cvxpy, numpy et scikit-learn sont installes ; le chargeur PythonNetLoader.cs selectionne l'interpreteur qui importe cvxpy.

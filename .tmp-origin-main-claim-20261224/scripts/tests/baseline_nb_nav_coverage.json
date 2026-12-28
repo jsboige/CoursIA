@@ -1,0 +1,175 @@
+{
+  "deficit": {
+    "GameTheory/SocialChoice": [
+      "GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-CSharp.ipynb"
+    ],
+    "GenAI/Audio/04-Applications/04-Musique": [
+      "GenAI/Audio/04-Applications/04-Musique/Audio-04-21-SI-SDR-Contre-Epreuve-Python.ipynb"
+    ],
+    "GenAI/Audio/05-Diffusion-from-scratch": [
+      "GenAI/Audio/05-Diffusion-from-scratch/Audio-05-1-AudioDiffusion-Latent-From-Scratch-Python.ipynb"
+    ],
+    "GenAI/FallacyDetection": [
+      "GenAI/FallacyDetection/Fallacy-02-fallacy-datasets-landscape-Python.ipynb",
+      "GenAI/FallacyDetection/Fallacy-03-taxonomy-coverage-gap-Python.ipynb",
+      "GenAI/FallacyDetection/Fallacy-04-coverage-matrix-Python.ipynb",
+      "GenAI/FallacyDetection/Fallacy-05-dataset-builder-Python.ipynb"
+    ],
+    "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider": [
+      "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/brancher-plusieurs-providers-par-l-api.ipynb",
+      "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/presenter-ai-engine-par-son-api.ipynb"
+    ],
+    "GenAI/_research": [
+      "GenAI/_research/Research-01-RAG04-BPE-Parite-Natif-vs-Qwen-CSharp.ipynb"
+    ],
+    "IIT/ICT-Series": [
+      "IIT/ICT-Series/ICT-03b-RobustnessDelayedGratification-Python.ipynb",
+      "IIT/ICT-Series/ICT-05b-AgencyRegeneration-Python.ipynb",
+      "IIT/ICT-Series/ICT-18-ArrowOfTimeReversibilization-Python.ipynb",
+      "IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb"
+    ],
+    "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats": [
+      "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb",
+      "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb"
+    ],
+    "IIT/ICT-Series/ICT-15-IntegratedComplexity": [
+      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15b-SensitivityCanonicity-Python.ipynb",
+      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15c-MetaProxyObstruction-CSharp.ipynb",
+      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15d-CechObstruction-CSharp.ipynb",
+      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15e-Bridge2-RecoverabilityAgency-Python.ipynb",
+      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15g-EmpiricalHuangExploitation-Python.ipynb",
+      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15h-Bridge1bis-AsymmetricFamily-CSharp.ipynb"
+    ],
+    "IIT/ICT-Series/lentilles": [
+      "IIT/ICT-Series/lentilles/ICT-42e-InoculationNegativeWitness-Python.ipynb",
+      "IIT/ICT-Series/lentilles/ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb"
+    ],
+    "SciencesCalcul/Informatique/Complexity": [
+      "SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb"
+    ],
+    "SciencesCalcul/Informatique/Compression/Compression_lean": [
+      "SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb"
+    ],
+    "SciencesCalcul/Informatique/Cryptography": [
+      "SciencesCalcul/Informatique/Cryptography/Cryptography-01-Hachage-Chiffrement-Hmac-CSharp.ipynb",
+      "SciencesCalcul/Informatique/Cryptography/Cryptography-04-Post-Quantique-CSharp.ipynb"
+    ],
+    "SciencesCalcul/Informatique/InformationTheory": [
+      "SciencesCalcul/Informatique/InformationTheory/InformationTheory-08-Theorie-De-L-Information-Des-Reseaux-CSharp.ipynb",
+      "SciencesCalcul/Informatique/InformationTheory/InformationTheory-08-Theorie-De-L-Information-Des-Reseaux-Python.ipynb"
+    ],
+    "ML/DataScienceWithAgents/02-ML-Cours": [
+      "ML/DataScienceWithAgents/02-ML-Cours/2.11c-Lasso-SOTA-Comparison.ipynb",
+      "ML/DataScienceWithAgents/02-ML-Cours/2.11f-Comparaison-Optimisation-Convexe.ipynb",
+      "ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb"
+    ],
+    "ML/DataScienceWithAgents/04-Vision": [
+      "ML/DataScienceWithAgents/04-Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb",
+      "ML/DataScienceWithAgents/04-Vision/CV-03-TransferLearning-ResNet-Python.ipynb"
+    ],
+    "ML/ML.Net": [
+      "ML/ML.Net/ML-01-Introduction-Python.ipynb"
+    ],
+    "Probas/DecisionTheory/DecPyMC": [
+      "Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb",
+      "Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb"
+    ],
+    "Probas/PyMC": [
+      "Probas/PyMC/PyMC-18-Survival-Analysis.ipynb",
+      "Probas/PyMC/PyMC-Observabilite-OTel.ipynb"
+    ],
+    "QuantConnect/Python": [
+      "QuantConnect/Python/QC-Py-Cloud-05-MLP-Forecasting-Python.ipynb"
+    ],
+    "QuantConnect/projects/Research-Executor": [
+      "QuantConnect/projects/Research-Executor/research_asset_class_momentum.ipynb",
+      "QuantConnect/projects/Research-Executor/research_commodity_term_structure.ipynb",
+      "QuantConnect/projects/Research-Executor/research_defensive_etf_rotation.ipynb",
+      "QuantConnect/projects/Research-Executor/research_long_short_harvest.ipynb",
+      "QuantConnect/projects/Research-Executor/research_macro_factor_rotation.ipynb",
+      "QuantConnect/projects/Research-Executor/research_piotroski_fscore.ipynb",
+      "QuantConnect/projects/Research-Executor/research_puppies_of_dow.ipynb",
+      "QuantConnect/projects/Research-Executor/research_volatility_regime_ml.ipynb",
+      "QuantConnect/projects/Research-Executor/runner.ipynb"
+    ],
+    "QuantConnect/research": [
+      "QuantConnect/research/QCResearch-05-Fifty-Two-Week-High-Python.ipynb"
+    ],
+    "ML/ApprentissageParRenforcement": [
+      "ML/ApprentissageParRenforcement/RL-01-Premiers-Pas-Stable-Baselines3-CSharp.ipynb",
+      "ML/ApprentissageParRenforcement/RL-06b-Actor-Critic-CSharp.ipynb",
+      "ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-CSharp.ipynb",
+      "ML/ApprentissageParRenforcement/RL-10-Reward-Shaping-Curriculum-CSharp.ipynb",
+      "ML/ApprentissageParRenforcement/RL-17-Reward-Tampering-CSharp.ipynb"
+    ],
+    "SciencesCalcul/Geographie": [
+      "SciencesCalcul/Geographie/SIG-01-Projections-Systemes-Reference-Python.ipynb",
+      "SciencesCalcul/Geographie/SIG-02-Vecteur-Jointure-Choroplethe-Python.ipynb"
+    ],
+    "SciencesCalcul/Mathematiques": [
+      "SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb"
+    ],
+    "SciencesCalcul/Mathematiques/Geometry": [
+      "SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb"
+    ],
+    "SciencesCalcul/Physique/Chaines": [
+      "SciencesCalcul/Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-06-Integrale-Chemin-Somme-Finie-Enregistrements-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-07-Fonction-Wigner-Signe-N-Corps-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-08-Corollaires-Quantique-Racines-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-09-Coordonnee-Ordre-Chaine-Serie-Rust.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-11-Groupe-Lorentz-Signature-Un-Contre-Trois-Rust.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-12-Boosts-Et-L-Unite-Une-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-13-Spin-Helicite-Groupe-Spin-C-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-14-P-C-T-Et-CPT-CSharp.ipynb",
+      "SciencesCalcul/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-CSharp.ipynb"
+    ],
+    "Search/Part1-Foundations": [
+      "Search/Part1-Foundations/Search-06-AdversarialSearch-CSharp.ipynb"
+    ],
+    "Search/Part2-CSP": [
+      "Search/Part2-CSP/CSP-04-Scheduling-Rust.ipynb"
+    ],
+    "Search/Part4-Metaheuristics/MGS-vs-mealpy": [
+      "Search/Part4-Metaheuristics/MGS-vs-mealpy/MGS-22-MGS-vs-Mealpy.ipynb"
+    ],
+    "Sudoku": [
+      "Sudoku/Sudoku-14-BDD-Rust.ipynb"
+    ],
+    "SymbolicAI/ArgumentAnalysis": [
+      "SymbolicAI/ArgumentAnalysis/Argumentation-09-Guardrails-AI-Shield-Python.ipynb"
+    ],
+    "SymbolicAI/SMT/Z3-Linq2Z3": [
+      "SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb"
+    ],
+    "SymbolicAI/SemanticWeb": [
+      "SymbolicAI/SemanticWeb/SW-13-Reasoners-CSharp.ipynb",
+      "SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-CSharp.ipynb"
+    ],
+    "ML/ApprentissageSymbolique": [
+      "ML/ApprentissageSymbolique/SL-03-RelevanceLearning-CSharp.ipynb",
+      "ML/ApprentissageSymbolique/SL-04-InductiveLogicProgramming-CSharp.ipynb",
+      "ML/ApprentissageSymbolique/SL-05-InverseResolution-CSharp.ipynb",
+      "ML/ApprentissageSymbolique/SL-06-ModernILP-CSharp.ipynb",
+      "ML/ApprentissageSymbolique/SL-12-DifferentiableLogicGateNetworks-Python.ipynb",
+      "ML/ApprentissageSymbolique/SL-12c-PavlovDLS-Reproduction-Python.ipynb",
+      "ML/ApprentissageSymbolique/SL-12c-PavlovDLS-Reproduction-output-Python.ipynb",
+      "ML/ApprentissageSymbolique/SL-14-AIFeynman-Discover-Equations-Python.ipynb"
+    ],
+    "cross-series/AgentSystems": [
+      "cross-series/AgentSystems/AgentSystems-01-Perception-Vers-Action-CSharp.ipynb"
+    ]
+  },
+  "instrument": "2026-11-02.1",
+  "provenance": {
+    "behind_origin_main": 0,
+    "branch": "main",
+    "dirty": false,
+    "head": "0f9889b395eee527c0a20626372b038d32109c55",
+    "instrument": "2026-11-02.1",
+    "non_main": false,
+    "origin_main": "0f9889b395eee527c0a20626372b038d32109c55",
+    "written_at": "2026-12-07T18:44:31Z"
+  }
+}

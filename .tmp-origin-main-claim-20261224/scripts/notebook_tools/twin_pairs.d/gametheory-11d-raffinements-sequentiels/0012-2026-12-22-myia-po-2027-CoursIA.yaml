@@ -1,0 +1,18 @@
+date: '2026-12-22'
+by: myia-po-2027:CoursIA
+python_sha: 528139593663c4b32243a85efcb82ff348192e04
+csharp_sha: 5ed4305164bfdeed630bda1b49b701f632803447
+content_python_sha: 3191c01e0793758e914b3bae638268b2727b20e9b95b056c1656702e8c935f35
+content_csharp_sha: 278b7c93e72e6b55f231178402cf62843f7e3ac102172dcb5818dd88a64300f6
+rust_sha: 5844388c166b3078ae0b1729f14fec73ca885ac8
+content_rust_sha: b2795eaa1fca4b5624a12f6aef75ba6babfa7861885c8ed9ddc8afbb0309b9bc
+reason: 'revue #32835 (2026-12-22) : corrections Rust-only (exercice 1 cellule 33,
+  markdown 0/2/13/15/23/25/27/32/36/37/38, sorties 14 et 22, cellule 9 mu_A) ; carnet
+  Rust re-execute (evcxr, 16/16 cellules, 0 erreur, 73,55 s) ; parite texte Rust/Python
+  : 131 lignes identiques sur 137, les 5 ecarts de plus etant la part Rust des corrections
+  demandees dans les trois jumeaux (cellule 9 x3 : mu_A ; cellule 14 : « sondes »
+  ; cellule 22 : « affectations de niveaux »), part Python differee (PR #33150 ouverte,
+  autre lane) ; jumeaux Python et C# inchanges ; registre rust_conformance.d : 4 mesures
+  a reference Rust (c09_l01, c09_l04, c09_l05, c22_l02) avec ecart declare cote Python/C#,
+  organe exit 0 (86 mesures, 1 conforme, 0 divergence).'
+audit_kind: manual

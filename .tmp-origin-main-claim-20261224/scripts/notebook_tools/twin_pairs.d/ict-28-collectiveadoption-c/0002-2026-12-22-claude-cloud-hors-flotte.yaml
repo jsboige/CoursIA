@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 6c6ed347fc6f39bb0dbb6c1adcfea9f80e21c569
+csharp_sha: f18ce90d349ba0341a1928873ccff48a61604d18
+content_python_sha: 18c5c5e76be22a646e5651411966a558271ebb0b0c36349d122c8bdf0c72def3
+content_csharp_sha: 20a03ae834926a14934c2a388e0156f3beaabfb86bd39a0dbb37419c5ba4ca7d
+reason: 'Prose du carnet C# seul : lecture des seuils d''adoption par intervalle,
+  alignée sur la sortie. Code et sorties inchangés ; le jumeau Python est relu et
+  cohérent.'
+audit_kind: manual

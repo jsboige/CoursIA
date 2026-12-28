@@ -1,0 +1,11 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: e7c04339f31bcabb8ef175aca7c4baa37bcb6957
+csharp_sha: 09ad14861a467e3945c2991705f10a8c1aa7071b
+content_python_sha: 29fb161de6f3505fd2cf043540bf9bc37b6a72b90df2b92666ae3aadb3127092
+content_csharp_sha: 070b30950a62d5fd73b058574153679c42d05baaf2ed5775baf5912a656e3b5f
+reason: 'relu a la reparation #32015 : seule la cible d''un lien markdown de la cellule
+  33 change (Search-05-GeneticAlgorithms.ipynb -> Search-05-GeneticAlgorithms-Python.ipynb,
+  nom renomme par la PR) ; cote C# inchange (09ad14861a = sha atteste), aucune cellule
+  de code ni sortie touchee'
+audit_kind: manual

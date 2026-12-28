@@ -1,0 +1,10 @@
+date: '2026-12-20'
+by: myia-po-2024:CoursIA-2
+python_sha: 97c62b67fe5e580f8cac8e5157151789381e63e9
+csharp_sha: 03694503dfdecbbbeff5c0a0ff8ea1e59e30873b
+content_python_sha: 91815b1b3b2642301a29c36fdf821ed06a014117384bbef26b441c62004166c2
+content_csharp_sha: 6d53b0f95e91eef71b68f3cb1f78a5eaaa649be081e2d114fcde381e263662dd
+reason: Vignette GameTheory ajoutee au cote Python (front matter image + asset PNG,
+  extraction de la premiere sortie image/png des sorties deja commitees) ; le jumeau
+  C#/Rust ne porte pas de vignette ; asymetrie assumee, aucun recalcul.
+audit_kind: manual

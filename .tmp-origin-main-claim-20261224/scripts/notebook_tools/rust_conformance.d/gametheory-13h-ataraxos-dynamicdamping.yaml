@@ -1,0 +1,134 @@
+# Conformite differentielle du triplet GameTheory-13h (Ataraxos, amortissement
+# dynamique / CFR avec scheduling de regrets).
+#
+# Le carnet Rust (kernel `evcxr`, `std` seul — aucun `:dep`) rejoue les
+# grandeurs pivots du carnet : le comptage de l'espace de jeu (donnes, ensembles
+# d'information, strategies pures), la valeur theorique du jeu de Kuhn, la
+# convergence CFR (gap a 20000 iterations), et la comparaison de regimes
+# (plain / sched) a la fin du calcul. Les trois cotes ont la MEME structure de
+# cellules (code aux indices 2, 4, 6, 8, 10, 13, 15, 18, 21) ; seule la mise en
+# forme des sorties change, les motifs par cote en tiennent compte.
+#
+# Ecart de FORME declare (le contenu est le meme, la mise en forme change) :
+#   - le Python/Rust ecrivent "strategies pures par joueur : 64" et
+#     "information sets  P0 : 6  P1 : 6", le C# "strategies pures : 64" et
+#     "information sets par joueur : 6" (accents, ordre des champs) ;
+#   - le Python/Rust ecrivent "valeur theorique du jeu : -0.05556", le C#
+#     "Valeur theorique : -0.05556" (casse et accent) ;
+#   - les tableaux de convergence et de regimes sont alignes en colonnes avec
+#     des largeurs differentes ; les motifs n'ancrent que l'etiquette de ligne
+#     et la valeur.
+#
+# Ecart de FOND declare (libm) : le gap du regime `sched` a 2000 iterations est
+#   0.03899 cote Python/Rust (pow UCRT, identique a CPython) et 0.03895 cote
+#   C# (.NET Math.Pow). L'ecart (4e decimale, 4e-5) provient de la bibliotheque
+#   math, pas d'un desaccord de calcul ; la tolerance 1e-4 l'absorbe. Toutes les
+#   autres grandeurs sont identiques aux trois cotes (tolerance 0).
+- name: "GameTheory-13h Ataraxos-DynamicDamping"
+  family: GameTheory
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-13h-Ataraxos-DynamicDamping-Rust.ipynb
+  measures:
+    - id: pure_strategies
+      description: "Espace de jeu de Kuhn : 64 strategies pures par joueur (2^6)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: 'strategies pures par joueur : ([0-9]+)'
+          transform: int
+        csharp:
+          cell: 2
+          pattern: 'stratégies pures : ([0-9]+)'
+          transform: int
+        rust:
+          cell: 2
+          pattern: 'strategies pures par joueur : ([0-9]+)'
+          transform: int
+    - id: theoretical_value
+      description: "Valeur theorique du jeu de Kuhn : -0.05556 (convergence CFR)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: 'valeur theorique du jeu : (-?[0-9.]+)'
+          transform: float
+        csharp:
+          cell: 8
+          pattern: 'Valeur théorique : (-?[0-9.]+)'
+          transform: float
+        rust:
+          cell: 8
+          pattern: 'valeur theorique du jeu : (-?[0-9.]+)'
+          transform: float
+    - id: gap_at_20000
+      description: "Gap CFR a 20000 iterations : 0.00128 (convergence vers la valeur theorique)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: '20000\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 8
+          pattern: '20000 gap=([0-9.]+)'
+          transform: float
+        rust:
+          cell: 8
+          pattern: '20000\s+([0-9.]+)'
+          transform: float
+    - id: plain_gap_final
+      description: "Regime plain : gap final a 2000 iterations = 0.00431"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'plain\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 15
+          pattern: 'plain\s+gap final=([0-9.]+)'
+          transform: float
+        rust:
+          cell: 15
+          pattern: 'plain\s+([0-9.]+)'
+          transform: float
+    - id: sched_valeur
+      description: "Regime sched : valeur finale -0.05331 (identique aux trois cotes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'sched\s+[0-9.]+\s+(-?[0-9.]+)'
+          transform: float
+        csharp:
+          cell: 15
+          pattern: 'sched\s+gap final=[0-9.]+, valeur=(-?[0-9.]+)'
+          transform: float
+        rust:
+          cell: 15
+          pattern: 'sched\s+[0-9.]+\s+(-?[0-9.]+)'
+          transform: float
+    - id: sched_gap_final
+      description: "Regime sched : gap final a 2000 iterations (0.03899 Python/Rust, 0.03895 C# — ecart libm declare)"
+      tolerance: 0.0001
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'sched\s+([0-9.]+)'
+          transform: float
+        csharp:
+          cell: 15
+          pattern: 'sched\s+gap final=([0-9.]+)'
+          transform: float
+        rust:
+          cell: 15
+          pattern: 'sched\s+([0-9.]+)'
+          transform: float

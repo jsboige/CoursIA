@@ -1,0 +1,12 @@
+date: '2026-12-07'
+by: myia-po-2023:CoursIA
+python_sha: 7a42e257636e4e0bfa1ea023cf9f9691e9c43eb1
+csharp_sha: 03674a7db0bbc76fd935527d9ec48bce31756e70
+content_python_sha: d9aa503c36088636a8077d5730894166f7722581de2afb1c87d2ce4ffebef10f
+content_csharp_sha: 182b73aa4ef54db25074645a6d6c29b7574765d2cae4a50bfe94cd21ab771792
+reason: 'Relu les deux cotes apres reparation de la chaine de navigation (#30959).
+  GameTheory-02-NormalForm : cote Python, une seule ligne markdown Side tracks etendue
+  d''un lien vers 2-Part2 ; cote C#, une ligne markdown Side tracks ajoutee. Les 17
+  cellules de code Python et les 12 cellules de code C# sont identiques a origin/main,
+  source et sorties comprises ; parite semantique inchangee.'
+audit_kind: manual

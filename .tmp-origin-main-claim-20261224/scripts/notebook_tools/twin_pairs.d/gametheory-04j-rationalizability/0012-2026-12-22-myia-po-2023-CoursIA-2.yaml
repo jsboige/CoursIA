@@ -1,0 +1,14 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA-2
+python_sha: b1d93f387b2e1b68370b38a0ba1050b9eaae8550
+csharp_sha: dd33a6b8e9ffb348b34b281bcde577b473778344
+content_python_sha: fd113dfe00044acaa3ec6196bd533aef7b3bc6be7cc8bc3cd32b402852f940d5
+content_csharp_sha: d5d387e474bf711eca0928f2d28a24143527e62167d2f12a5a8cbed444153491
+rust_sha: 5ef2b6acdb885d2e089223b320aef366b9568900
+content_rust_sha: ae1008132a0981eb0270180e5a45a2e7994b75638b571d5127dedcb9f81b421d
+reason: 'Correction de prose de la cellule 8 (dualite lineaire a la place de la phrase
+  fausse) cote Python uniquement ; edition markdown seule, 0 cellule de code, 0 sortie,
+  0 execution_count touche. Les carnets C# et Rust sont inchanges : leur cellule 8
+  ne porte pas le paragraphe ''Lecture de la figure'' (asymetrie de support visuel
+  deja declaree cote Python).'
+audit_kind: manual

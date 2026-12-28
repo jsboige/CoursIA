@@ -1,0 +1,24 @@
+bibliotheque: pysat
+cote: python
+cibles:
+  - type: crate
+    description: Formules, littéraux et interface des solveurs SAT.
+    crate: rustsat
+    version: 0.7.5
+    amorce: :dep rustsat = "0.7.5"
+    preuve: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+  - type: crate
+    description: Solveur BatSat derrière l'interface de `rustsat`.
+    crate: rustsat-batsat
+    version: 0.7.5
+    amorce: :dep rustsat-batsat = "0.7.5"
+    preuve: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+  - type: crate
+    description: Second avis, par un solveur indépendant. Pas de nouvelle version depuis 2020.
+    crate: varisat
+    version: 0.2.2
+    amorce: :dep varisat = "0.2.2"
+    preuve: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md

@@ -1,0 +1,16 @@
+bibliotheque: matplotlib
+cote: python
+cibles:
+  - type: crate
+    description: Courbes, barres et nuages de points dans la cellule. `default-features = false` évite
+      la dépendance à `fontconfig` sous WSL.
+    crate: plotters
+    version: 0.3.7
+    amorce: :dep plotters = { version = "0.3.7", default-features = false, features = ["evcxr"] }
+    preuve: MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+  - type: réécriture
+    description: SVG écrit à la main, pour une figure simple ou un rendu maîtrisé.
+    amorce: 'fn figure07(chemin: &str, x: &[f64], phi: &[f64], niveau: f64) {'
+    preuve: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-07-Committees-Core-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md

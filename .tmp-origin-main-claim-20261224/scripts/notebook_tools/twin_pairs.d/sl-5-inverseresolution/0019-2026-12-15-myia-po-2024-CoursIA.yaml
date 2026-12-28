@@ -1,0 +1,12 @@
+date: '2026-12-15'
+by: myia-po-2024:CoursIA
+python_sha: d749ed229fb2ea16bcbfc438d50767df516ecf79
+csharp_sha: 750a29ddbca3e53b5d9ff8af7f631428aa1b47ad
+content_python_sha: 91acf724cf7cc1ad98a60b962f842e895600c0c860fa5561aefd7d215e23b222
+content_csharp_sha: 3ac53b6c8e4d290dc59c01e962c19b43531546d1355d1fe97f1fe4de73361223
+reason: 'Relu le 2026-12-15 (PR #32261, #20844) : chaque cellule modifiee du cote
+  C# en entier, avant et apres (cellules 0 et 23) ; toutes markdown, aucune cellule
+  de code, sortie ou metadonnee changee. L edition retire EPIC #3801 et Prong B ;
+  la mention de parite .NET <-> Python est conservee. Le cote Python est inchange
+  (meme blob).'
+audit_kind: manual

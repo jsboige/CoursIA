@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-po-2028:CoursIA-2
+python_sha: 7dc25e9dc62b23930768c071581f15f558331716
+csharp_sha: b82d7efd93dfbbfcdc5d5e86d22b3a52f463269e
+content_python_sha: d7684b614c13cb5bfc9a002d1e6912cbe758b9f7edb31f68e6832041ddeef14c
+content_csharp_sha: b36fffaccc4b3f0e31ddd4154288c1736c165f8cb70810f171fb885bc1319aff
+reason: Après le merge de main, le diff firsthand entre l'attestation 0043 et le C#
+  fusionné se limite à trois liens markdown Search-04 renommés vers Search-04-LocalSearch-Python
+  ; aucune cellule de code, sortie ou execution_count ne change. Les résultats et
+  la prose réalignée de Sudoku-04 restent ceux vérifiés à la tête précédente ; rebaselining
+  pour refléter les liens fusionnés, sans relancer le notebook.
+audit_kind: manual

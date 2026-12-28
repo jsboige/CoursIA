@@ -1,0 +1,14 @@
+date: '2026-12-22'
+by: myia-po-2025:CoursIA
+python_sha: b97306f979f3d08546c3e0ee0bbf33d212023128
+csharp_sha: 266ca8e76e7cf3cf29718d33b035ca120055bcb6
+content_python_sha: 14a39f06b9b4eb1ae9ecb3705506bd874f509730d2e9b6c26e34fc1aa2d0ef3b
+content_csharp_sha: 262d00e58ab1449b9929cfad6745e48b386191c2a40b02ebec9dadf388283051
+reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer+extended-nav-bar
+  de [Complexity-04c-KServer-WorkFunction-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-04c-KServer-WorkFunction-Python.ipynb
+  (libellé « Version Rust, version Rust », cellules 0,30) ; comparée exactement au
+  blob attesté b2e802430c2a / contenu 5bced53be5d3 (attestation scripts/notebook_tools/twin_pairs.d/complexity-04c-kserver-workfunction/0006-2026-12-19-myia-po-2024-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

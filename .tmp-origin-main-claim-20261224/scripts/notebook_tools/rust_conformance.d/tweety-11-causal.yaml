@@ -1,0 +1,239 @@
+# Conformité différentielle de Tweety-11-Causal (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : le fichier n'est jamais
+# réécrit par l'outil une fois présent.
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c8_text: séquence de 5 ligne(s) résultat identique(s) au jumeau Python ; bruit ignoré : 4 ligne(s) vide(s)
+#   - c15_text: séquence de 12 ligne(s) résultat identique(s) au jumeau Python ; bruit ignoré : 9 ligne(s) vide(s)
+#   - c17_text: séquence de 7 ligne(s) résultat identique(s) au jumeau Python ; bruit ignoré : 5 ligne(s) vide(s)
+#   - c26_text: séquence de 13 ligne(s) résultat identique(s) au jumeau Python ; bruit ignoré : 8 ligne(s) vide(s)
+#   - c36_text: séquence de 16 ligne(s) résultat identique(s) au jumeau Python ; bruit ignoré : 11 ligne(s) vide(s)
+- name: "Tweety-11-Causal"
+  family: "SymbolicAI/Tweety"
+  python: MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-Rust.ipynb
+  measures:
+    - id: c4_text
+      description: "Sortie de la cellule 4, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 4 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text
+      description: "Sortie de la cellule 5, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 5 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c8_text
+      description: "Sortie de la cellule 8 : 5 ligne(s) résultat, dans le même ordre et identiques au jumeau Python, barres de progression et lignes du noyau exceptées"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*(SCM\\ barometre\\ :)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Background\\ atoms:\\ \\[storm\\][ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Structural\\ Equations:[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*drops\\ <=>\\ storm[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*rain\\ <=>\\ storm[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\Z"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*(SCM\\ barometre\\ :)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*Background\\ atoms:\\ \\[storm\\][ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*Structural\\ Equations:[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*drops\\ <=>\\ storm[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*rain\\ <=>\\ storm[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\Z"
+          transform: text
+    - id: c10_text
+      description: "Sortie de la cellule 10, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 10 diffère du texte Python (ligne 1 : « …) -> pleut-il ? True  -> Le barometre predit la pluie : P(ra… » contre « …) -> pleut-il ? True » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c12_text
+      description: "Sortie de la cellule 12, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 12 diffère du texte Python (ligne 1 : « SCM original :    [fond]      storm » contre « [INTERVENTION] do(drops=True)     -> pleut-il ? False » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c15_text
+      description: "Sortie de la cellule 15 : 12 ligne(s) résultat, dans le même ordre et identiques au jumeau Python, barres de progression et lignes du noyau exceptées"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*(SCM\\ original\\ :)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\ \\ \\ Background\\ atoms:\\ \\[storm\\][ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\ \\ \\ Structural\\ Equations:[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\ \\ \\ drops\\ <=>\\ storm[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\ \\ \\ rain\\ <=>\\ storm[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*SCM\\ apres\\ do\\(drops=True\\)\\ :[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\ \\ \\ Background\\ atoms:\\ \\[storm\\][ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\ \\ \\ Structural\\ Equations:[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\ \\ \\ drops\\ <=>\\ \\+[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\ \\ \\ rain\\ <=>\\ storm[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*=>\\ L'equation\\ 'drops\\ <=>\\ storm'\\ est\\ devenue\\ 'drops\\ <=>\\ \\+'\\ \\(constante\\)\\.[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\ \\ \\ Le\\ lien\\ storm\\ \\->\\ drops\\ est\\ ROMPU\\ :\\ drops\\ ne\\ depend\\ plus\\ de\\ storm\\.[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\Z"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*(SCM\\ original\\ :)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\ \\ \\ Background\\ atoms:\\ \\[storm\\][ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\ \\ \\ Structural\\ Equations:[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\ \\ \\ drops\\ <=>\\ storm[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\ \\ \\ rain\\ <=>\\ storm[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*SCM\\ apres\\ do\\(drops=True\\)\\ :[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\ \\ \\ Background\\ atoms:\\ \\[storm\\][ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\ \\ \\ Structural\\ Equations:[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\ \\ \\ drops\\ <=>\\ \\+[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\ \\ \\ rain\\ <=>\\ storm[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*=>\\ L'equation\\ 'drops\\ <=>\\ storm'\\ est\\ devenue\\ 'drops\\ <=>\\ \\+'\\ \\(constante\\)\\.[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\ \\ \\ Le\\ lien\\ storm\\ \\->\\ drops\\ est\\ ROMPU\\ :\\ drops\\ ne\\ depend\\ plus\\ de\\ storm\\.[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\Z"
+          transform: text
+    - id: c17_text
+      description: "Sortie de la cellule 17 : 7 ligne(s) résultat, dans le même ordre et identiques au jumeau Python, barres de progression et lignes du noyau exceptées"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*(SCM\\ reseau\\ Sprinkler\\ :)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Background\\ atoms:\\ \\[cloudy\\][ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Structural\\ Equations:[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*sprinkler\\ <=>\\ cloudy[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*wet\\ <=>\\ sprinkler\\|\\|rain[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*rain\\ <=>\\ cloudy[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Base\\ causale\\ prete\\ \\(assomptions\\ sur\\ cloudy\\ :\\ les\\ 2\\ mondes\\)\\.[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\Z"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*(SCM\\ reseau\\ Sprinkler\\ :)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*Background\\ atoms:\\ \\[cloudy\\][ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*Structural\\ Equations:[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*sprinkler\\ <=>\\ cloudy[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*wet\\ <=>\\ sprinkler\\|\\|rain[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*rain\\ <=>\\ cloudy[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*Base\\ causale\\ prete\\ \\(assomptions\\ sur\\ cloudy\\ :\\ les\\ 2\\ mondes\\)\\.[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\Z"
+          transform: text
+    - id: c19_text
+      description: "Sortie de la cellule 19, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 19 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c22_text
+      description: "Sortie de la cellule 22, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 22 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c26_text
+      description: "Sortie de la cellule 26 : 13 ligne(s) résultat, dans le même ordre et identiques au jumeau Python, barres de progression et lignes du noyau exceptées"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*(SCM\\ education/revenu\\ :)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Background\\ atoms:\\ \\[ability\\][ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Structural\\ Equations:[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*education\\ <=>\\ ability[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*income\\ <=>\\ ability[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\[OBS\\]\\ observe\\(education=True\\)\\ \\->\\ income\\ \\?\\ \\ \\ \\ \\ True[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\[INT\\]\\ do\\(education=True\\)\\ \\ \\ \\ \\ \\ \\->\\ income\\ \\?\\ \\ \\ \\ \\ False[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\[INT\\]\\ do\\(education=True\\)\\ \\ \\ \\ \\ \\ \\->\\ NON\\ income\\ \\?\\ False\\ \\ \\ \\(ni\\ l'un\\ ni\\ l'autre\\ :\\ indetermine\\)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*SCM\\ apres\\ do\\(education=True\\)\\ :[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Background\\ atoms:\\ \\[ability\\][ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Structural\\ Equations:[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*education\\ <=>\\ \\+[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*income\\ <=>\\ ability[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\Z"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*(SCM\\ education/revenu\\ :)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*Background\\ atoms:\\ \\[ability\\][ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*Structural\\ Equations:[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*education\\ <=>\\ ability[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*income\\ <=>\\ ability[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\[OBS\\]\\ observe\\(education=True\\)\\ \\->\\ income\\ \\?\\ \\ \\ \\ \\ True[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\[INT\\]\\ do\\(education=True\\)\\ \\ \\ \\ \\ \\ \\->\\ income\\ \\?\\ \\ \\ \\ \\ False[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\[INT\\]\\ do\\(education=True\\)\\ \\ \\ \\ \\ \\ \\->\\ NON\\ income\\ \\?\\ False\\ \\ \\ \\(ni\\ l'un\\ ni\\ l'autre\\ :\\ indetermine\\)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*SCM\\ apres\\ do\\(education=True\\)\\ :[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*Background\\ atoms:\\ \\[ability\\][ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*Structural\\ Equations:[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*education\\ <=>\\ \\+[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*income\\ <=>\\ ability[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\Z"
+          transform: text
+    - id: c29_text
+      description: "Sortie de la cellule 29, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 29 diffère du texte Python (ligne 1 : « …ercice 1 a completer  (attendu : observe(education) -> incom… » contre « …ercice 1 a completer » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c31_text
+      description: "Sortie de la cellule 31, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 31 diffère du texte Python (ligne 1 : « Exercice 2 a completer » contre « [INT] do(cloudy=True) direct -> refuse par Tweety : The spec… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c34_text
+      description: "Sortie de la cellule 34, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 34 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c36_text
+      description: "Sortie de la cellule 36 : 16 ligne(s) résultat, dans le même ordre et identiques au jumeau Python, barres de progression et lignes du noyau exceptées"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 36
+          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*(\\[CF\\]\\ intervention\\ sur\\ l'atome\\ de\\ fond\\ cloudy\\ \\->\\ refuse\\ :\\ The\\ specified\\ variable\\ has\\ to\\ be\\ an\\ explainable\\ atom\\ of\\ the\\ causal\\ model)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Twin\\ model\\ \\(monde\\ reel\\ \\+\\ copies\\ etoilees\\ du\\ monde\\ contrefactuel\\)\\ :[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Background\\ atoms:\\ \\[u_cloudy\\][ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Structural\\ Equations:[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*sprinkler\\*\\ <=>\\ cloudy\\*[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*rain\\*\\ <=>\\ cloudy\\*[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*sprinkler\\ <=>\\ cloudy[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*cloudy\\*\\ <=>\\ u_cloudy[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*wet\\ <=>\\ sprinkler\\|\\|rain[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*wet\\*\\ <=>\\ sprinkler\\*\\|\\|rain\\*[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*cloudy\\ <=>\\ u_cloudy[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*rain\\ <=>\\ cloudy[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\[CF\\]\\ observe\\(rain\\)\\ ;\\ si\\ cloudy\\ avait\\ ete\\ faux\\ \\->\\ rain\\*\\ \\?\\ \\ \\ \\ \\ False[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\[CF\\]\\ observe\\(rain\\)\\ ;\\ si\\ cloudy\\ avait\\ ete\\ faux\\ \\->\\ NON\\ rain\\*\\ \\?\\ True[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\[CF\\]\\ \\(piege\\)\\ conclusion\\ sur\\ 'rain'\\ factuel\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\->\\ True\\ \\ \\(trivial\\)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\ \\ \\->\\ Non\\ :\\ sans\\ nuages,\\ il\\ n'aurait\\ pas\\ plu\\ \\(rain\\*\\ =\\ False\\)\\.[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\Z"
+          transform: text
+        rust:
+          cell: 36
+          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*(\\[CF\\]\\ intervention\\ sur\\ l'atome\\ de\\ fond\\ cloudy\\ \\->\\ refuse\\ :\\ The\\ specified\\ variable\\ has\\ to\\ be\\ an\\ explainable\\ atom\\ of\\ the\\ causal\\ model)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*Twin\\ model\\ \\(monde\\ reel\\ \\+\\ copies\\ etoilees\\ du\\ monde\\ contrefactuel\\)\\ :[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*Background\\ atoms:\\ \\[u_cloudy\\][ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*Structural\\ Equations:[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*sprinkler\\*\\ <=>\\ cloudy\\*[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*rain\\*\\ <=>\\ cloudy\\*[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*sprinkler\\ <=>\\ cloudy[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*cloudy\\*\\ <=>\\ u_cloudy[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*wet\\ <=>\\ sprinkler\\|\\|rain[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*wet\\*\\ <=>\\ sprinkler\\*\\|\\|rain\\*[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*cloudy\\ <=>\\ u_cloudy[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*rain\\ <=>\\ cloudy[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\[CF\\]\\ observe\\(rain\\)\\ ;\\ si\\ cloudy\\ avait\\ ete\\ faux\\ \\->\\ rain\\*\\ \\?\\ \\ \\ \\ \\ False[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\[CF\\]\\ observe\\(rain\\)\\ ;\\ si\\ cloudy\\ avait\\ ete\\ faux\\ \\->\\ NON\\ rain\\*\\ \\?\\ True[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\[CF\\]\\ \\(piege\\)\\ conclusion\\ sur\\ 'rain'\\ factuel\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\->\\ True\\ \\ \\(trivial\\)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\ \\ \\->\\ Non\\ :\\ sans\\ nuages,\\ il\\ n'aurait\\ pas\\ plu\\ \\(rain\\*\\ =\\ False\\)\\.[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\Z"
+          transform: text
+    - id: c39_text
+      description: "Sortie de la cellule 39, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 39
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 39
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 39 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."

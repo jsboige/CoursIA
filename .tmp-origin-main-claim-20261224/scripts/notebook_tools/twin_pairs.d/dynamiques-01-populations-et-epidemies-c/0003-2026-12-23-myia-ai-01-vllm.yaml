@@ -1,0 +1,11 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: 1f907f9a8abe105545b7aba68b12531f7cc58078
+csharp_sha: 3f26d49d0b16427ebe81414c8f59fe5d24b9923e
+content_python_sha: aaf1b42d3c8f4635706acab6ff8e7136be3e9e6d1fb3707b6f4ad578a2427ff7
+content_csharp_sha: 8a5052aaddc666515c60cdd63d9870f36a1133c635e70e3f033c1d37fa34bfdb
+rust_sha: f0b91e3eda7c250f002006f21e29a327e8a4b1bb
+content_rust_sha: 97dc9f65cfa1ba94c142095932240c749c050f8c2f4b786cf610b5e9a80846bc
+reason: Portage Rust ajoute ; deux phrases corrigees dans le jumeau Python, sorties
+  inchangees ; jumeau C# non modifie
+audit_kind: manual

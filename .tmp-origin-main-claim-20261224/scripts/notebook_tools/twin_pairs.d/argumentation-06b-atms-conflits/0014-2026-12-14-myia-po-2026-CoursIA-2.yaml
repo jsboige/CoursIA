@@ -1,0 +1,12 @@
+date: '2026-12-14'
+by: myia-po-2026:CoursIA-2
+python_sha: dddf4f98dd4c9171caf56aec49e3cb7955935adc
+csharp_sha: f8b64bf49b6b34006011b54c060b6c449aa53dcd
+content_python_sha: e9a4115460ffe1a7a827db3722eca01cbc52a71970d3372729aaee360087f4ae
+content_csharp_sha: 396410d972d877c10d76c2964856f1326dacf9e83b1d316244ed4e946d5bdf82
+reason: Lecture complète des deux carnets après ajout du commentaire pédagogique dans
+  la cellule 7 C#. Les cellules correspondantes donnent toujours z sous {p}/{s}, v
+  sous {q}, et w sous {p,q}/{q,s}; le témoin guidé indépendant donne les quatre unions
+  attendues dans les deux versions. Le carnet C# a été réexécuté depuis un kernel
+  .NET neuf (15/15 cellules réussies).
+audit_kind: manual

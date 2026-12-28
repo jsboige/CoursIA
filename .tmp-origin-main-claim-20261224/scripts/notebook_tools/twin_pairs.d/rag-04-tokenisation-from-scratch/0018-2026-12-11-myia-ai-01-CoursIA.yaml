@@ -1,0 +1,15 @@
+date: '2026-12-11'
+by: myia-ai-01:CoursIA
+python_sha: e4e28c7441d5d00ee6369777becdc602dcefd73b
+csharp_sha: 48e6ef506f223a81cc7472037a2781baccedee2b
+content_python_sha: e465f813b2e9abf8501494afcb872f9b2285f1d069534592d509648d297560b3
+content_csharp_sha: 7e31d7c6c170d2706696a342b06508b46d6c9cec5090fd009641d8d251ad39c1
+reason: 'Python relu base->tete (PR #31652, TP #31577) : section 10 refondue, cellules
+  28-45 -- trois exemples guides credites (BPE re-entraine sur un rapport financier,
+  3.14 contre 3,14 avec Qwen, budget de contexte sur 1000 mots), chacun avec sa Lecture
+  du resultat et un exercice de remplacement (stabilisation des fusions, cout de la
+  normalisation, chevauchement de chunks) ; 15 cellules de code executees 1..15, 0
+  erreur. C# relu : inchange depuis l''attestation 0017. Ces ajouts sont propres au
+  carnet Python ; le coeur de la parite semantic (BPE pedagogique des deux cotes,
+  tokenizer reel Qwen3.5) est inchange.'
+audit_kind: manual

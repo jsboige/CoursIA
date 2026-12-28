@@ -1,0 +1,8 @@
+date: '2026-12-22'
+by: myia-po-2028:CoursIA
+python_sha: 399e2fcfc85479b14a5d399e5a2f932a0cbc1d16
+csharp_sha: 65cd2511944ffdad8bc01e4aa846f530cf9d62c6
+content_python_sha: 087413513acb3694e959a4a10756e3d0057b1025ca405f00fd896d0fb1bd0c0b
+content_csharp_sha: a3b963469825d7619cbd00de9833bbeab27aedba557daf38796413e40630fede
+reason: 'seul le lien d''extension vers 16h change : il pointe vers le jumeau C#'
+audit_kind: manual

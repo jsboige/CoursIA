@@ -1,0 +1,9 @@
+date: '2026-12-22'
+by: myia-po-2028:CoursIA
+python_sha: c071e487938d76e0b503a6a50d53c3e4619c5cc4
+csharp_sha: a30985782c2bb46bb5718d48f7350db13e6a6652
+content_python_sha: ceeee32fe0bc2df649caebb0af221cdb138c6e6dc3a1a804d01165a0eb3f4332
+content_csharp_sha: c976b32c9de08700baffb4e3669a25d612252537a309cf2cb6070b3e0d13b079
+reason: 'seuls trois liens vers 16k et 16l changent : ils pointent vers les jumeaux
+  C#'
+audit_kind: manual

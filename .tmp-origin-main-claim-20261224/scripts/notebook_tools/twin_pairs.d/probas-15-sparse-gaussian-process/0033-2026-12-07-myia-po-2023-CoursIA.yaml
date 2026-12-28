@@ -1,0 +1,12 @@
+date: '2026-12-07'
+by: myia-po-2023:CoursIA
+python_sha: c0b191ede8aa1a9c77c3fdf7394aa68d26e377dd
+csharp_sha: e19d277bd0e7fa9aa03680f07dd632c3fa57fe4c
+content_python_sha: 858dddfcd4e97b95e632f9306738ddb322e02a591f03cbe88236f9b4b5872727
+content_csharp_sha: 41981ef27c23e523e552ef241f012c6dbb94ac2e82a8b7bf176dafc151f2049a
+reason: 'Derive heritee de main, pas de la PR : la tranche 4 des accents (#30943,
+  9463c1e3af3) a reaccentue 13 lignes de Infer-15 et 9 lignes de PyMC-15, prose markdown
+  seule, aucune cellule de code. Arbre de fusion 0707882b1aa relu apres la fusion
+  du jour ; le seul ecart de la PR contre main est la ligne de renvoi vers le jumeau
+  C# dans PyMC-15.'
+audit_kind: manual

@@ -1,0 +1,14 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 9146407f293de03d86df5aec644af4a8af2bb47a
+csharp_sha: b4d1c1eec2bcf9db91bbf6d7d8002231fdff8751
+content_python_sha: 35fa5f31297fee867b5f319a33dd4051c379c01d9a718bcb44bee03679e588ec
+content_csharp_sha: d1bf4be50fc821400a67e65f6965faaa831ee51a73c7d7fc4805b9bf38f2b147
+reason: 'Relecture des deux carnets et de leurs sorties. Seule la cellule d''import
+  du cote Python change de code : elle remonte jusqu''au paquet ict au lieu de supposer
+  le dossier de lancement, et affiche la racine trouvee. Le jumeau C# simule ses substrats
+  sans lire de fichier. Cellules 0, 23 et 24 : memes reecritures de prose des deux
+  cotes (lien vers la lentille grothendieckienne, mentions de livraison retirees).
+  Verdict NOISE des deux cotes ; Gray-Scott et Axelrod rendent les memes signatures,
+  Grokking et May different par le tirage, comme declare.'
+audit_kind: manual

@@ -1,0 +1,395 @@
+- name: "Frontieres-11 Abstraction Dette ShortestPath"
+  family: Search/Part5-Frontieres
+  python: MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-11-Abstraction-Dette-ShortestPath-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-11-Abstraction-Dette-ShortestPath-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-11-Abstraction-Dette-ShortestPath-Rust.ipynb
+  measures:
+    - id: optimum_cout
+      description: "Cout optimal du trajet coin nord-ouest -> coin sud-est par Dijkstra sur la carte complete (24x24, couts 1/3/7)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: 'cout optimal = (\d+)'
+          transform: int
+        rust:
+          cell: 4
+          pattern: 'cout optimal = (\d+)'
+          transform: int
+        csharp:
+          absent: >-
+            Le jumeau C# construit SA carte avec `System.Random` a la meme graine
+            mais un autre generateur : son optimum vaut 140, pas 130. La grandeur
+            existe des deux cotes, sur deux terrains differents -- rien a comparer
+            tel quel.
+    - id: sommets_oracle
+      description: "Sommets explores par l'oracle (Dijkstra complet) : la depense de reference que l'abstraction doit eviter"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: 'sommets explores sur (\d+)'
+          transform: int
+        rust:
+          cell: 4
+          pattern: 'sommets explores sur (\d+)'
+          transform: int
+        csharp:
+          absent: >-
+            Voir optimum_cout : le C# publie 575 sommets sur SA carte, la carte
+            entiere restant le meme invariant (24x24).
+    - id: provinces_k6
+      description: "Nombre de classes de la partition de reference k=6 : la taille du probleme abstrait"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: 'Abstraction k=6 : (\d+) provinces'
+          transform: int
+        rust:
+          cell: 7
+          pattern: 'Abstraction k=6 : (\d+) provinces'
+          transform: int
+        csharp:
+          absent: >-
+            Le C# publie la meme valeur (16 provinces) avec une autre mise en
+            page (`k=6 : 16 provinces`), mais le motif de reference ne s'y trouve
+            pas : la grandeur n'est pas localisee par le selecteur declare.
+    - id: borne_simple
+      description: "Borne simple (agregation MIN) sur la partition k=6 : admissible mais presque muette"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: 'Borne simple \(depart -> arrivee\) = (\d+)'
+          transform: int
+        rust:
+          cell: 7
+          pattern: 'Borne simple \(depart -> arrivee\) = (\d+)'
+          transform: int
+        csharp:
+          absent: >-
+            Voir optimum_cout : la borne MIN du C# vaut 14 sur sa carte.
+    - id: chemin_abstrait_provinces
+      description: "Longueur, en provinces, du plus court chemin abstrait a k=6"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: 'chemin abstrait de (\d+) provinces'
+          transform: int
+        rust:
+          cell: 7
+          pattern: 'chemin abstrait de (\d+) provinces'
+          transform: int
+        csharp:
+          absent: >-
+            Le C# publie la meme longueur (7 provinces) dans une phrase differente :
+            le motif de reference ne la localise pas.
+    - id: violations_min_longues
+      description: "Violations d'admissibilite de la borne MIN sur 200 requetes longues (> 8 pas d'ecart)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: 'Borne min \(k=6\), 200 requetes longues : (\d+) violation'
+          transform: int
+        rust:
+          cell: 10
+          pattern: 'Borne min \(k=6\), 200 requetes longues : (\d+) violation'
+          transform: int
+        csharp:
+          absent: >-
+            Le C# publie son propre compte (0/200) sous la forme
+            `MIN k=6 : 0/200 violations longues`, sur sa carte et ses requetes.
+    - id: violations_min_courtes
+      description: "Violations d'admissibilite de la borne MIN sur 200 requetes courtes (<= 8 pas) : les plus dangereuses"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: 'Borne min \(k=6\), 200 requetes courtes : (\d+) violation'
+          transform: int
+        rust:
+          cell: 10
+          pattern: 'Borne min \(k=6\), 200 requetes courtes : (\d+) violation'
+          transform: int
+        csharp:
+          absent: >-
+            Voir violations_min_longues : autre carte, autre flux de requetes.
+    - id: violations_moyenne_courtes
+      description: "Violations de la borne MOYENNE sur 200 requetes courtes : le contre-temoin qui casse l'admissibilite"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: 'Borne moyenne \(k=3\), 200 requetes courtes : (\d+) violation'
+          transform: int
+        rust:
+          cell: 13
+          pattern: 'Borne moyenne \(k=3\), 200 requetes courtes : (\d+) violation'
+          transform: int
+        csharp:
+          absent: >-
+            Le C# trouve 2 violations courtes la ou Python en trouve 5 : meme
+            mecanisme, autre carte -- et donc autres requetes temoins.
+    - id: violations_moyenne_longues
+      description: "Violations de la borne MOYENNE sur 200 requetes longues : l'erreur se cache derriere l'oubli"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: 'Borne moyenne \(k=3\), 200 requetes longues : (\d+) violation'
+          transform: int
+        rust:
+          cell: 13
+          pattern: 'Borne moyenne \(k=3\), 200 requetes longues : (\d+) violation'
+          transform: int
+        csharp:
+          absent: >-
+            Voir violations_moyenne_courtes : autre carte, autre echantillon.
+    - id: premier_contre_temoin
+      description: "Premiere requete courte ou la borne MOYENNE depasse l'optimum exact : identite de la requete et ampleur du mensonge"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: 'Premier contre-temoin : ([^\n]+)'
+          transform: text
+        rust:
+          cell: 13
+          pattern: 'Premier contre-temoin : ([^\n]+)'
+          transform: text
+        csharp:
+          absent: >-
+            Le C# imprime son propre premier contre-temoin ((3,18) -> (2,17),
+            borne 8.67 > optimum 6) : une autre requete sur une autre carte.
+    - id: borne_resserree
+      description: "Borne resserree a k=6 (distance interne minimale payee une fois, etat de revisite distinct) : la borne qui parle"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: 'Borne resserree \(k=6, depart -> arrivee\) = ([\d.]+)'
+          transform: float
+        rust:
+          cell: 18
+          pattern: 'Borne resserree \(k=6, depart -> arrivee\) = ([\d.]+)'
+          transform: float
+        csharp:
+          absent: >-
+            Voir optimum_cout : la borne renforcee du C# vaut 45 sur sa carte.
+    - id: violations_resserree_400
+      description: "Violations de la borne resserree sur 400 destinations : le resserrement n'achete pas d'information interdite"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: 'Borne resserree \(k=6\), 400 destinations : (\d+) violation'
+          transform: int
+        rust:
+          cell: 18
+          pattern: 'Borne resserree \(k=6\), 400 destinations : (\d+) violation'
+          transform: int
+        csharp:
+          absent: >-
+            Le C# publie 0/400 violations sous une autre forme (`0/400`), sur sa
+            carte et ses destinations.
+    - id: contre_temoin_8x8
+      description: "Contre-temoin 8x8 : fusionner depart et revisite facture 14 pour un trajet optimal de 13 ; les separer rend la borne admissible"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: 'Retour de province, carte 8x8 : ([^\n]+)'
+          transform: text
+        rust:
+          cell: 18
+          pattern: 'Retour de province, carte 8x8 : ([^\n]+)'
+          transform: text
+        csharp:
+          absent: >-
+            Le C# imprime les memes nombres mais dans une phrase differente, et
+            le motif de reference ne la localise pas. La valeur est structurelle
+            (elle ne depend pas du generateur) : l'absence est ici un constat de
+            selecteur, pas une divergence de calcul.
+    - id: couloir_sommets
+      description: "Sommets du couloir designe par le chemin abstrait a k=6 : la fraction de carte reellement resolue"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: 'couloir de (\d+) sommets'
+          transform: int
+        rust:
+          cell: 21
+          pattern: 'couloir de (\d+) sommets'
+          transform: int
+        csharp:
+          absent: >-
+            Le C# publie `couloir 252/576 sommets` : meme valeur, autre mise en
+            forme, motif de reference non localise.
+    - id: couloir_pct
+      description: "Part de la carte couverte par le couloir, en pourcentage"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: 'sommets \((\d+) % de la carte\)'
+          transform: int
+        rust:
+          cell: 21
+          pattern: 'sommets \((\d+) % de la carte\)'
+          transform: int
+        csharp:
+          absent: >-
+            Le C# ne publie pas ce pourcentage ; il donne le couple
+            `252/576`, dont le rapport se deduit mais n'est pas imprime.
+    - id: couloir_explores
+      description: "Sommets explores par le Dijkstra du couloir : la depense reelle de la releve, contre 576 pour l'oracle"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: '(\d+) explores -- contre'
+          transform: int
+        rust:
+          cell: 21
+          pattern: '(\d+) explores -- contre'
+          transform: int
+        csharp:
+          absent: >-
+            Le C# publie 251 explores pour 252 sommets de couloir, sur sa carte.
+    - id: bracket_certifie
+      description: "Bracket [borne resserree, cout releve] qui contient l'optimum sans avoir consulte l'oracle"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: 'Bracket certifie sans oracle : (\[[\d., ]+\])'
+          transform: text
+        rust:
+          cell: 21
+          pattern: 'Bracket certifie sans oracle : (\[[\d., ]+\])'
+          transform: text
+        csharp:
+          absent: >-
+            Voir optimum_cout : le bracket du C# est [45,170] sur sa carte.
+    - id: releve_k6
+      description: "Cout du trajet releve dans le couloir a k=6 : la moitie haute du bracket"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: 'Dette : releve (\d+)'
+          transform: int
+        rust:
+          cell: 21
+          pattern: 'Dette : releve (\d+)'
+          transform: int
+        csharp:
+          absent: >-
+            Voir optimum_cout : le releve du C# vaut 170.
+    - id: dette_k6
+      description: "Dette a k=6 : l'ecart entre releve et optimum, autrement dit la facture de l'oubli"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: 'releve \d+ - optimum \d+ = (\d+)'
+          transform: int
+        rust:
+          cell: 21
+          pattern: 'releve \d+ - optimum \d+ = (\d+)'
+          transform: int
+        csharp:
+          absent: >-
+            Voir optimum_cout : la dette du C# a k=6 vaut 30.
+    - id: table_six_echelles
+      description: "Table de la courbe de dette : les six echelles (k = 12, 8, 6, 4, 3, 2), leurs provinces, borne min, borne resserree, releve, dette et taille de couloir, comparees chiffre a chiffre"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: '(  k provinces borne min borne resserree[^\n]*\n(?:\s*\d+[^\n]*\n){6})'
+          transform: digits
+        rust:
+          cell: 24
+          pattern: '(  k provinces borne min borne resserree[^\n]*\n(?:\s*\d+[^\n]*\n){6})'
+          transform: digits
+        csharp:
+          absent: >-
+            Le C# a bien sa table a six echelles, mais sur SA carte : les six
+            lignes portent d'autres bornes, d'autres releves et d'autres dettes
+            (dette 0,0,30,20,20,4 contre 0,4,8,2,34,8). Deux tables, deux
+            terrains -- aucune ligne n'est comparable.
+    - id: releve_k12
+      description: "Releve a k=12 avant coupure : la dette nulle de l'echelle la plus grossiere"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: 'k=12 avant coupure : releve (\d+)'
+          transform: int
+        rust:
+          cell: 31
+          pattern: 'k=12 avant coupure : releve (\d+)'
+          transform: int
+        csharp:
+          absent: >-
+            Voir optimum_cout : le releve du C# a k=12 vaut 140.
+    - id: couloir_k12
+      description: "Taille du couloir a k=12 (quatre provinces) : la carte presque entiere, donc presque rien d'oublie"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: 'avant coupure : releve \d+, dette \d+, couloir (\d+) sommets'
+          transform: int
+        rust:
+          cell: 31
+          pattern: 'avant coupure : releve \d+, dette \d+, couloir (\d+) sommets'
+          transform: int
+        csharp:
+          absent: >-
+            Voir optimum_cout : le couloir du C# a k=12 fait aussi 432 sommets,
+            mais sur sa carte et dans une phrase differente.
+    - id: depenses_internes_k12
+      description: "Couts internes du trajet releve a k=12, province par province, dans l'ordre d'insertion : la carte des depenses que l'exercice 3 exploite"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: '(province \(\d+, \d+\) : cout interne \d+\n\s*province \(\d+, \d+\) : cout interne \d+\n\s*province \(\d+, \d+\) : cout interne \d+)'
+          transform: digits
+        rust:
+          cell: 31
+          pattern: '(province \(\d+, \d+\) : cout interne \d+\n\s*province \(\d+, \d+\) : cout interne \d+\n\s*province \(\d+, \d+\) : cout interne \d+)'
+          transform: digits
+        csharp:
+          absent: >-
+            Le C# imprime ses propres depenses internes (province 0:61 ; province
+            3:57 ; province 1:18), sur sa carte.

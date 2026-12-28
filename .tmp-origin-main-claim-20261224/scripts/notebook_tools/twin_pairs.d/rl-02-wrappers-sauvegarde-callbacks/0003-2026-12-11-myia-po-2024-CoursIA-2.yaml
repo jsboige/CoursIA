@@ -1,0 +1,11 @@
+date: '2026-12-11'
+by: myia-po-2024:CoursIA-2
+python_sha: 93325026a9db8201ae91db4c6e017d365606e33b
+csharp_sha: 647e0685dd6ca1694e0343f52d39852ac36eb96b
+content_python_sha: 7047473cbfedcf2711eec6b20535e892979d7a6899f5fee8d7f9f2b6cad88911
+content_csharp_sha: dbabd2f104bc8b3d35b349d1451f05b055423a347ce534abcc009f0cf72f0fac
+reason: 'Re-seal apres re-execution .net-csharp complete (10/10 cellules, 0 echec)
+  et ajout des gardes executables : chaque invariant seche (graine 42) est maintenu
+  par une assertion qui leve ; le jumeau C# conserve le pont pythonnet et le meme
+  moteur SB3.'
+audit_kind: manual

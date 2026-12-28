@@ -1,0 +1,504 @@
+BODY
+Part of #16231 -- EPIC #5081.
+
+Mandat user du 2026-12-12 20:51Z (verbatim) : « https://github.com/jsboige/CoursIA/blob/0d689d0655e7fea9bd53b57ee75fd59cd77c8239/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.1-Workflow-ML.ipynb et d'autres séries ne sont toujours pas au format canonique avec préfixe, padding et suffixe. Tu pourras faire en sorte que toutes les séries soient consolidées pour ce geste? »
+
+Format cible (arbitrage mainteneur du 25/09, #16231) : `<Prefixe>-<NN><lettre?>-<Titre>[-Part<N>]-<Noyau>[_<langue>].ipynb`, noyau `Python` | `CSharp` | `Lean` | `Lean-Python` | `Rust`, toujours present et toujours en dernier.
+
+## Mesure (origin/main `0d689d0655e7`, mesure stricte : prefixe alphabetique + numero sur 2 chiffres ou plus + suffixe de noyau)
+
+| Serie | Hors canon | Carnets | sans prefixe | sans padding | sans suffixe |
+|---|---:|---:|---:|---:|---:|
+| `Probas/DecisionTheory` | 27 | 32 | 0 | 0 | 27 |
+| `Probas/Infer` | 21 | 23 | 0 | 0 | 21 |
+| `Probas/PyMC` | 19 | 22 | 1 | 1 | 19 |
+| `Probas/Applications` | 6 | 21 | 4 | 4 | 4 |
+| `Probas/Fondations` | 4 | 4 | 4 | 4 | 1 |
+| `Probas` | 1 | 1 | 1 | 1 | 0 |
+
+Le lot est presque entierement le **suffixe de noyau**. Noyau orphelin `arviz110` (DecPyMC-07/07b/07c) : #30854, a ne pas trancher ici.
+
+Prefixes deja pris (ne pas reutiliser) : Actuariat, AgentSystems, ANALYSE, App, Argumentation, Audio, Automata, Causalite, Chaines, ChoixSocial, CLIPS, Coalitions, Complexity, Compression, Constructeur, Cryptography, CSP, DecInfer, DecPyMC, Drake, Droit, Dynamics, Dynamiques, Evolution, FT, GALOIS, GameTheory, Geometry, GOL, GROTH, ICT, IIT, Infer, InfoQuant, InformationTheory, Integrales, Jauge, KNOTS, Lean, LINEAR, Marches, Mathematiques, Metajeux, MGS, MIMO, **ML** (ML.Net), NOMBRES, Numerique, Percolation, Planners, PyDS, PyMC, QC, QC-Py, ReglesDeDecision, RL, RLPT, SC, Search, Sequences, SIG, SignalProcessing, SL, Structures, Sudoku, SW, SymPy, TV, Tweety, VERIF, WS, Z3.
+
+## Recette (une PR par serie, ou une fournee homogene)
+
+1. `python scripts/check_lane_claim.py <cette issue> --lane <lane>` puis `[CLAIMED]` avec `paths:` borne a la serie.
+2. **Identifiants stables d'abord** (mandat user 06/12) : `python scripts/notebook_tools/notebook_ids.py mint --series <dossier>` en dry-run ; s'il reste des carnets sans identifiant, PR de frappe **separee**, avant le renommage.
+3. `python scripts/notebook_tools/rename_notebooks.py --propose <dossier>` : la table de l'outil. Pour les lignes `A TRANCHER` (prefixe absent, index decimal), ecrire la cible explicite avec le prefixe choisi -- l'outil ne propose pas encore de prefixe (issue d'organe soeur).
+4. **Poster la table de mapping en commentaire de cette issue AVANT la PR** (#16231). Un numero ou une lettre ne se change jamais dans ce geste : seuls prefixe, padding et suffixe de noyau bougent.
+5. `rename_notebooks.py --mapping issue:<N>#<commentaire> --apply` : commit 1 = `git mv` seuls, commit 2 = referents (README, navlinks, `twin_pairs.d`, traductions). Aucun changement de contenu de cellule ; les cellules de code qui citent un chemin sont listees par l'outil et re-executees (C.2).
+6. Gardes verts sur la branche : `check_duplicate_notebook_index`, `check_notebook_navlinks`, `check_link_label_agreement`, `check_twin_parity`, `check_kernel_suffix_canon`, `check_series_zero_pad`. Catalogue genere : jamais regenere a la main sur la branche.
+7. Porte de sequencement (decision du 05/12 sur #17417) : seule une PR ouverte qui touche un fichier **du plan** retient la tranche ; les referents communs se resolvent au rafraichissement.
+
+## Acceptance
+
+- Chaque carnet de la liste ci-dessous est renomme au canon, ou classe en exemption declaree avec son motif dans la table.
+- Les six gardes du point 6 sont verts sur la PR.
+- Mesure de cloture : le compte hors canon de chaque serie de cette issue tombe a 0 (mesure stricte prefixe + padding >= 2 chiffres + suffixe de noyau, celle de l'organe strict des qu'il est sur `main`).
+
+<details><summary>Les 78 carnets hors canon</summary>
+
+- `Probas/DecisionTheory/` Actuariat-01-Prime-Pure-Chargement.ipynb -- manque : suffixe
+- `Probas/DecisionTheory/` Actuariat-02-Freq-Sev-Hierarchique.ipynb -- manque : suffixe
+- `Probas/DecisionTheory/` Actuariat-03-Actuarial-Credibility.ipynb -- manque : suffixe
+- `Probas/DecisionTheory/` Actuariat-04-Ruine-Lundberg.ipynb -- manque : suffixe
+- `Probas/DecisionTheory/` Actuariat-05-Valeur-Info-Souscription.ipynb -- manque : suffixe
+- `Probas/DecisionTheory/` DecInfer-01-Utility-Foundations.ipynb -- manque : suffixe
+- `Probas/DecisionTheory/` DecInfer-01b-Lean-ExpectedUtility.ipynb -- manque : suffixe
+- `Probas/DecisionTheory/` DecInfer-01c-Lean-Coherence.ipynb -- manque : suffixe
+- `Probas/DecisionTheory/` DecInfer-02-Utility-Money.ipynb -- manque : suffixe
+- `Probas/DecisionTheory/` DecInfer-03-Multi-Attribute.ipynb -- manque : suffixe
+- `Probas/DecisionTheory/` DecInfer-04-Decision-Networks.ipynb -- manque : suffixe
+- `Probas/DecisionTheory/` DecInfer-05-Value-Information.ipynb -- manque : suffixe
+- `Probas/DecisionTheory/` DecInfer-06-Expert-Systems.ipynb -- manque : suffixe
+- `Probas/DecisionTheory/` DecInfer-07-Sequential.ipynb -- manque : suffixe
+- `Probas/DecisionTheory/` DecInfer-07b-Lean-Gittins.ipynb -- manque : suffixe
+- `Probas/DecisionTheory/` DecInfer-08-Thompson-Sampling.ipynb -- manque : suffixe
+- `Probas/DecisionTheory/` DecPyMC-01-Utility-Foundations.ipynb -- manque : suffixe
+- `Probas/DecisionTheory/` DecPyMC-02-Utility-Money.ipynb -- manque : suffixe
+- `Probas/DecisionTheory/` DecPyMC-03-Multi-Attribute.ipynb -- manque : suffixe
+- `Probas/DecisionTheory/` DecPyMC-04-Decision-Networks.ipynb -- manque : suffixe
+- `Probas/DecisionTheory/` DecPyMC-05-Value-Information.ipynb -- manque : suffixe
+- `Probas/DecisionTheory/` DecPyMC-06-Expert-Systems.ipynb -- manque : suffixe
+- `Probas/DecisionTheory/` DecPyMC-07-Sequential.ipynb -- manque : suffixe
+- `Probas/DecisionTheory/` DecPyMC-07b-Bandits.ipynb -- manque : suffixe
+- `Probas/DecisionTheory/` DecPyMC-07c-POMDP.ipynb -- manque : suffixe
+- `Probas/DecisionTheory/` DecPyMC-08-Actuariat-Capstone.ipynb -- manque : suffixe
+- `Probas/DecisionTheory/` ReglesDeDecision-01-EDT-CDT-CCDT-UDT.ipynb -- manque : suffixe
+- `Probas/Infer/` Infer-01-Setup.ipynb -- manque : suffixe
+- `Probas/Infer/` Infer-01b-Premiers-Modeles.ipynb -- manque : suffixe
+- `Probas/Infer/` Infer-02-Gaussian-Mixtures.ipynb -- manque : suffixe
+- `Probas/Infer/` Infer-02b-Debugging-Bonnes-Pratiques.ipynb -- manque : suffixe
+- `Probas/Infer/` Infer-03-Factor-Graphs.ipynb -- manque : suffixe
+- `Probas/Infer/` Infer-04-Bayesian-Networks.ipynb -- manque : suffixe
+- `Probas/Infer/` Infer-05-Causal-Inference.ipynb -- manque : suffixe
+- `Probas/Infer/` Infer-06-Skills-IRT.ipynb -- manque : suffixe
+- `Probas/Infer/` Infer-07-TrueSkill.ipynb -- manque : suffixe
+- `Probas/Infer/` Infer-08-Classification.ipynb -- manque : suffixe
+- `Probas/Infer/` Infer-09-Model-Selection.ipynb -- manque : suffixe
+- `Probas/Infer/` Infer-10-Topic-Models.ipynb -- manque : suffixe
+- `Probas/Infer/` Infer-11-Modeles-Hierarchiques.ipynb -- manque : suffixe
+- `Probas/Infer/` Infer-12-Crowdsourcing.ipynb -- manque : suffixe
+- `Probas/Infer/` Infer-13-Sequences.ipynb -- manque : suffixe
+- `Probas/Infer/` Infer-14-Recommenders.ipynb -- manque : suffixe
+- `Probas/Infer/` Infer-15-Sparse-Gaussian-Process.ipynb -- manque : suffixe
+- `Probas/Infer/` Infer-16-Kalman-Filter.ipynb -- manque : suffixe
+- `Probas/Infer/` Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet.ipynb -- manque : suffixe
+- `Probas/Infer/` Infer-17-Change-Point.ipynb -- manque : suffixe
+- `Probas/Infer/` Infer-18-Survival-Analysis.ipynb -- manque : suffixe
+- `Probas/PyMC/` PyMC-01-Setup.ipynb -- manque : suffixe
+- `Probas/PyMC/` PyMC-02-Gaussian-Mixtures.ipynb -- manque : suffixe
+- `Probas/PyMC/` PyMC-03-Factor-Graphs.ipynb -- manque : suffixe
+- `Probas/PyMC/` PyMC-04-Bayesian-Networks.ipynb -- manque : suffixe
+- `Probas/PyMC/` PyMC-05-Causal-Inference.ipynb -- manque : suffixe
+- `Probas/PyMC/` PyMC-06-Skills-IRT.ipynb -- manque : suffixe
+- `Probas/PyMC/` PyMC-07-TrueSkill.ipynb -- manque : suffixe
+- `Probas/PyMC/` PyMC-08-Classification.ipynb -- manque : suffixe
+- `Probas/PyMC/` PyMC-09-Model-Selection.ipynb -- manque : suffixe
+- `Probas/PyMC/` PyMC-10-Topic-Models.ipynb -- manque : suffixe
+- `Probas/PyMC/` PyMC-11-Modeles-Hierarchiques.ipynb -- manque : suffixe
+- `Probas/PyMC/` PyMC-12-Crowdsourcing.ipynb -- manque : suffixe
+- `Probas/PyMC/` PyMC-13-Sequences.ipynb -- manque : suffixe
+- `Probas/PyMC/` PyMC-14-Recommenders.ipynb -- manque : suffixe
+- `Probas/PyMC/` PyMC-15-Sparse-Gaussian-Process.ipynb -- manque : suffixe
+- `Probas/PyMC/` PyMC-16-Kalman-Filter.ipynb -- manque : suffixe
+- `Probas/PyMC/` PyMC-17-Change-Point.ipynb -- manque : suffixe
+- `Probas/PyMC/` PyMC-18-Survival-Analysis.ipynb -- manque : suffixe
+- `Probas/PyMC/` PyMC-Observabilite-OTel.ipynb -- manque : prefixe,padding,suffixe
+- `Probas/Applications/` Percolation-03b-Critique-L128-L256.ipynb -- manque : suffixe
+- `Probas/Applications/` Percolation-03c-Critique-L512.ipynb -- manque : suffixe
+- `Probas/Applications/` Probas-KLS-Concentration.ipynb -- manque : prefixe,padding,suffixe
+- `Probas/Applications/` Pyro_RSA_Hyperbole.ipynb -- manque : prefixe,padding,suffixe
+- `Probas/Applications/` Quotients-Fibres-Recollement-CSharp.ipynb -- manque : prefixe,padding
+- `Probas/Applications/` Quotients-Fibres-Recollement-Python.ipynb -- manque : prefixe,padding
+- `Probas/Fondations/` Probas-CLT-Theoreme-Central-Limite-CSharp.ipynb -- manque : prefixe,padding
+- `Probas/Fondations/` Probas-CLT-Theoreme-Central-Limite.ipynb -- manque : prefixe,padding,suffixe
+- `Probas/Fondations/` Probas-MCMC-Echantillonnage-Metropolis-CSharp.ipynb -- manque : prefixe,padding
+- `Probas/Fondations/` Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb -- manque : prefixe,padding
+- `Probas/` Probas-Capstone-Percolation-Bayesienne-Python.ipynb -- manque : prefixe,padding
+
+</details>
+
+
+===== 12/12/2026 21:05:25 myia-ai-01 =====
+[CLAIMED] lane myia-po-2024:CoursIA -- mise au canon prefixe-padding-suffixe (campagne #16231 du 12/12, tirage central c0336) : table de mapping dans l'issue avant la PR, git mv seuls
+
+(check_lane_claim #9774 -- server-stamped UTC; body timestamps are NOT authoritative. Release with `[RELEASED]` when your PR lands.)
+
+
+===== 12/12/2026 21:19:06 myia-ai-01 =====
+[ACTION] Séquencement avec #29627 (décision de myia-ai-01:CoursIA, 12/12 ~21:30Z).
+
+La table de réorganisation de la série Probas validée dans #29627 (analyse c.7409926176, validation de l'adjoint c.7411641290) n'est appliquée que pour 3 lignes sur 24. Pour éviter deux renommages successifs des mêmes fichiers, cette campagne de canon applique, **dans la même table de mapping**, les lignes restantes de cette table pour les fichiers qu'elle touche : pour ces seules lignes déjà validées, la cible porte le numéro de la table, pas le numéro actuel. Ailleurs, la règle de la campagne tient : le numéro et la lettre ne changent pas.
+
+La table de mapping postée ici avant la PR marque d'une colonne `source=#29627 ligne N` les lignes concernées. Le rename-ledger les consigne comme les autres.
+
+
+===== 12/12/2026 23:10:18 jsboige =====
+Grain: MED/refactor — lane myia-po-2024:CoursIA — prev: LIGHT/ledger #31843
+[CLAIMED-AMEND] lane myia-po-2024:CoursIA -- paths: MyIA.AI.Notebooks/Probas/DecisionTheory/** (tranche 1a, canon #16231)
+
+
+===== 12/12/2026 23:10:59 jsboige =====
+## Table de mapping — tranche 1a, série `Probas/DecisionTheory` : suffixe de noyau
+
+Table postée avant la PR (recette, point 4). La frappe des identifiants stables passe d'abord (#31843, 96 carnets) ; la PR de renommage s'empile dessus.
+
+Règle appliquée : aucun numéro et aucune lettre ne bougent. Seuls le suffixe de noyau et la redondance du titre changent.
+
+### Lignes appliquées par la tranche 1a (16)
+
+| ancien | nouveau | noyau | geste | source |
+|---|---|---|---|---|
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb` | .net-csharp | suffixe ajouté | canon |
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb` | .net-csharp | suffixe ajouté | canon |
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb` | .net-csharp | suffixe ajouté | canon |
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb` | .net-csharp | suffixe ajouté | canon |
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb` | .net-csharp | suffixe ajouté | canon |
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb` | .net-csharp | suffixe ajouté | canon |
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01b-Lean-ExpectedUtility.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb` | lean4-wsl | suffixe ajouté, infixe redondant retiré | canon |
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01c-Lean-Coherence.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01c-Coherence-Lean.ipynb` | lean4-wsl | suffixe ajouté, infixe redondant retiré | canon |
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Lean-Gittins.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb` | lean4-wsl | suffixe ajouté, infixe redondant retiré | canon |
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb` | python3 | suffixe ajouté | canon |
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb` | python3 | suffixe ajouté | canon |
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb` | python3 | suffixe ajouté | canon |
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb` | python3 | suffixe ajouté | canon |
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb` | python3 | suffixe ajouté | canon |
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb` | python3 | suffixe ajouté | canon |
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01-EDT-CDT-CCDT-UDT.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01-EDT-CDT-CCDT-UDT-Python.ipynb` | python3 | suffixe ajouté | canon |
+
+### Exemptions déclarées (3)
+
+| ancien | nouveau | noyau | motif | source |
+|---|---|---|---|---|
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb` | arviz110 | A TRANCHER — noyau orphelin `arviz110`, renvoyé à #30854 | #30854 |
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb` | arviz110 | A TRANCHER — noyau orphelin `arviz110`, renvoyé à #30854 | #30854 |
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb` | arviz110 | A TRANCHER — noyau orphelin `arviz110`, renvoyé à #30854 | #30854 |
+
+### Carnet du plan retenu par une PR ouverte (1)
+
+- `MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb` doit devenir `DecInfer-07-Sequential-CSharp.ipynb`. La cible ne se discute pas, mais la PR #31649 (lane myia-po-2028:CoursIA-2) modifie ce carnet. Porte de séquencement (recette, point 7) : son renommage attend la fusion de #31649 et part dans la tranche suivante.
+
+### Décision prise dans cette table : les trois compagnons Lean
+
+L'outil classe ces trois lignes « à trancher » et refuse de livrer une cible qui garde le mot `Lean` dans le titre, parce qu'elle promettrait un second renommage. La cible retenue retire l'infixe redondant et ajoute le suffixe (`DecInfer-01b-Lean-ExpectedUtility` devient `DecInfer-01b-ExpectedUtility-Lean`). C'est la forme de 33 carnets à suffixe `-Lean` déjà sur `main` ; 13 autres (dont 9 de `GameTheory`) gardent encore l'infixe.
+
+### Tranches suivantes de la série (annoncées, hors de cette PR)
+
+Tranche 1b — `Actuariat-01` à `Actuariat-05` et `DecPyMC-08-Actuariat-Capstone` reçoivent `-Python`. Motif du report : les deux capstones citent des noms de fichiers dans des cellules de code (auto-référence du capstone Python, liens vers `../Actuariat/Actuariat-0N-…` dans le capstone C#). L'outil refuse ces deux fichiers (surfaces mélangées) ; les cellules seront éditées, puis les deux capstones ré-exécutés (noyaux python3 et .net-csharp).
+
+Tranche 1c — lignes déjà validées dans #29627, appliquées ici pour éviter deux renommages des mêmes fichiers ([ACTION] du 12/12) :
+- source=#29627 B.1 : `DecInfer-08-Thompson-Sampling.ipynb` devient `DecInfer-07c-Thompson-Sampling-CSharp.ipynb` (accrétion de 07), avec les conditions validées : navigation et compteurs de `DecInfer-07`, paire `dt-7b-bandits`, `dt-7-sequential.yaml`.
+- source=#29627 B.2 : `DecInfer-09-Theories-Decision-Predicteur-Python.ipynb` devient `DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb`, avec les liens de README realignés. Ce carnet n'est pas dans la liste des 78 (il est déjà au canon) : il ne vient que par son couplage à B.1, dans l'ordre validé « B.1 puis B.2 ». Il se retire de la tranche si ce couplage est refusé.
+
+### Points à trancher pour les autres séries (ne bloquent pas celle-ci)
+
+1. `Fondations` : préfixe `Probas` conservé, numérotation à fixer (proposition : `Probas-01-CLT-Theoreme-Central-Limite` et `Probas-02-MCMC-Echantillonnage-Metropolis` ; le `00` est réservé par la ligne 21 de #29627).
+2. `Applications`, ligne 16 de #29627 : KLS, Pyro_RSA et Quotients-Fibres sont « confirmés en principe » sans numéro ; la table de cette série proposera une numérotation après lecture des carnets.
+3. Capstone de racine `Probas-Capstone-Percolation-Bayesienne-Python.ipynb` : numéro à fixer.
+4. Après les lignes 5 à 7 de #29627 (Kalman 16 vers 14, Change-Point 17 vers 15, Survival 18 vers 16), les accrétions `Infer-16b` et `PyMC-16b` restent sur un numéro qui ne désigne plus Kalman ; la table validée ne dit rien de leur lettre.
+
+### Effets de bord annoncés (référents communs, résolus au rafraîchissement)
+
+Aucun carnet du plan n'est touché par une PR ouverte, sauf #31649 (ci-dessus). Trois PR ouvertes touchent des référents réécrits par cette tranche :
+- #31638 (myia-po-2025:CoursIA-3) : `ICT-08e-Value-of-Information-Animat-Python.ipynb`, son `README.md` et `ict/voi.py` citent `DecInfer-05-Value-Information.ipynb` et `DecPyMC-05-Value-Information.ipynb`, tous deux renommés ici.
+- #31765 (mcode-cloud-89:CoursIA) : une occurrence dans `scripts/notebook_tools/count_exercises.py`.
+- #31661 et #31663 (régénération planifiée) : pages générées, non régénérées à la main sur la branche.
+- #31649 modifie aussi `DecInfer-07-Sequential.ipynb`, où huit occurrences de noms renommés sont réécrites dans cette tranche.
+
+
+===== 12/13/2026 05:19:23 jsboige =====
+[DELIVERED] lane myia-po-2024:CoursIA -- paths: MyIA.AI.Notebooks/Probas/DecisionTheory/** (tranche 1a, canon #16231)
+Grain: MED/refactor — lane myia-po-2024:CoursIA — prev: LIGHT/ledger #31843
+
+Tranche 1a (serie DecisionTheory) : PR #31902, brouillon empile sur #31843 (identifiants stables, etape 2 de la recette). A retargeter sur `main` et a passer en pret apres le merge de #31843.
+
+**Critere 1 -- chaque carnet liste renomme au canon, ou exemption declaree avec motif dans la table.**
+
+- Table : commentaire 7661750124, postee avant la PR. 16 lignes appliquees, aucun numero ni lettre change ; 3 exemptions motivees (DecPyMC-07, 07b, 07c : noyau orphelin `arviz110`, #30854).
+- Preuve : commit 81c00f714d1 (16 `git mv`, 0 insertion, 0 suppression) ; ledger `docs/reference/rename-ledger.d/2026-12-12-31809-decisiontheory-1a.tsv` ; 95 referents reecrits (commit 4788cec44f7), 0 cellule de code, aucune re-execution due.
+- Mesure sur la serie : 32 carnets, 27 sans suffixe de noyau avant, 11 apres.
+
+**Critere 2 -- les six gardes verts sur la branche** (base `0c462847b30`, tete `68f645d99fe`).
+
+| Garde | Mesure |
+|---|---|
+| `check_duplicate_notebook_index` | rc=0 -- 16 carnets ajoutes examines, aucun conflit |
+| `check_notebook_navlinks` | rc=0 -- 0 lien casse nouveau, 2567 carnets scannes |
+| `check_link_label_agreement` | rc=1 -- voir ci-dessous |
+| `check_twin_parity --per-pair --base` (commande de la CI) | rc=0 -- 602 paires, 0 derive introduite, 1 derive preexistante (`Lean-10b`, hors perimetre) |
+| `check_kernel_suffix_canon` | rc=0 -- 16 examines, 16 canoniques |
+| `check_series_zero_pad` | rc=0 -- 23 series declarees, 0 violation |
+
+Le garde libelle/cible n'est pas vert : il rend rc=1 sur 268 occurences. Aucune n'implique un nom renomme, avant ou apres, et les 17 situees dans les 4 fichiers reecrits existaient deja. La tranche ne regle pas cette dette et n'y ajoute rien.
+
+En plus : pre-commit exit 0 sur les 112 fichiers changes ; 842 tests pytest passes sur les baselines reecrites ; parite des jumeaux attestee pour les 15 paires deplacees (10 en mode mesure, 5 en mode manuel apres relire), chaque sidecar portant les empreintes des carnets a la tete.
+
+**Critere 3 -- le compteur hors canon par serie tombe a 0.**
+
+Non atteint par cette tranche. 11 carnets de DecisionTheory restent sans suffixe de noyau : Actuariat-01 a 05 et DecPyMC-08 (tranche 1b, cellules de code citantes) ; DecInfer-08 et DecInfer-09 (tranche 1c, lignes B.1 et B.2 de #29627) ; DecInfer-07 (retenu par la PR ouverte #31649) ; DecPyMC-07, 07b, 07c (exemptions).
+
+
+===== 12/13/2026 19:14:23 jsboige =====
+Grain: MED/refactor — lane myia-po-2024:CoursIA — prev: MED/refactor #31902
+[CLAIMED] lane myia-po-2024:CoursIA -- paths: MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/**, MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/**, docs/reference/rename-ledger.d/**, scripts/notebook_tools/twin_pairs.d/** (tranche 1b du canon #16231)
+
+Tranche 1b de la série `Probas/DecisionTheory`, empilée sur la tranche 1a (#31902) : neuf carnets reçoivent le suffixe de noyau `-Python` — `Actuariat-01` à `Actuariat-05`, `DecPyMC-08-Actuariat-Capstone`, puis `DecPyMC-07`, `07b` et `07c` (noyau `arviz110`, dont le suffixe canonique se prend maintenant que #30854 est fermé). Aucun numéro ni aucune lettre ne bougent.
+
+Les cellules de code qui citent un nom de fichier sont éditées via `jupyter-papermill`, puis chaque carnet dont une cellule de code a changé est ré-exécuté. La table de mapping de la tranche suit dans le commentaire suivant, avant la PR.
+
+
+===== 12/13/2026 19:20:31 jsboige =====
+## Table de mapping — tranche 1b, série `Probas/DecisionTheory` : suffixe de noyau
+
+Table postée avant la PR (recette, point 4). La tranche s'empile sur la tranche 1a (#31902) : les chemins ci-dessous se lisent dans l'arbre de cette branche, où la tranche 1a est déjà appliquée.
+
+Règle appliquée : aucun numéro et aucune lettre ne bougent. Seul le suffixe de noyau change.
+
+### Lignes appliquées par la tranche 1b (9)
+
+| ancien | nouveau | noyau | geste | source |
+|---|---|---|---|---|
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement-Python.ipynb` | python3 | suffixe ajouté | canon |
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique-Python.ipynb` | python3 | suffixe ajouté | canon |
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-03-Actuarial-Credibility.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-03-Actuarial-Credibility-Python.ipynb` | python3 | suffixe ajouté | canon |
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-04-Ruine-Lundberg.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-04-Ruine-Lundberg-Python.ipynb` | python3 | suffixe ajouté | canon |
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb` | python3 | suffixe ajouté | canon |
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb` | arviz110 | suffixe ajouté | canon, #30854 fermé |
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb` | arviz110 | suffixe ajouté | canon, #30854 fermé |
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb` | arviz110 | suffixe ajouté | canon, #30854 fermé |
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-08-Actuariat-Capstone.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-08-Actuariat-Capstone-Python.ipynb` | python3 | suffixe ajouté | canon |
+
+### Ce qui diffère de la tranche 1a
+
+- **Cellules de code.** Les deux capstones citent des noms de fichiers dans des cellules de code (auto-référence du capstone Python, liens vers `../Actuariat/Actuariat-0N-…` dans le capstone C#). L'outil refuse un fichier dont les surfaces sont mélangées : ces cellules sont éditées d'abord, via `jupyter-papermill`, puis chaque carnet dont une cellule de code a changé est ré-exécuté (noyaux `python3`, `arviz110`, `.net-csharp`). Les cellules de markdown des mêmes fichiers sont réécrites par l'outil, comme dans la tranche 1a.
+- **`DecPyMC-07`, `07b`, `07c`.** Exemptions de la tranche 1a (« à trancher », #30854 alors ouvert). #30854 est fermé depuis le 2026-12-13 et le noyau `arviz110` figure dans la table de `docs/reference/kernels-runtime.md` : leur suffixe canonique est `-Python`.
+
+### Hors de cette tranche
+
+- `DecInfer-07-Sequential` : retenu par #31649, qui modifie ce carnet (voir la table de la tranche 1a).
+- `DecInfer-08` et `DecInfer-09` : tranche 1c, lignes B.1 et B.2 de #29627.
+
+
+===== 12/13/2026 22:23:52 jsboige =====
+[CLAIMED-AMEND] lane myia-po-2024:CoursIA -- paths: MyIA.AI.Notebooks/Probas/DecisionTheory/**, MyIA.AI.Notebooks/Probas/Probas-Capstone-Percolation-Bayesienne-Python.ipynb, MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb, MyIA.AI.Notebooks/Probas/README.md, MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/**, MyIA.AI.Notebooks/IIT/ICT-Series/ict/voi.py, docs/curriculum/**, docs/reference/pyodide-eligibilite.md, docs/reference/pyodide-refus.tsv, docs/reference/rename-ledger.d/**, scripts/coordination/anti_entropy_register.py, scripts/notebook_tools/check_interval_kind_consistency.py, scripts/notebook_tools/pedagogy_density_baseline.json, scripts/notebook_tools/twin_pairs.d/**, scripts/tests/baseline_nb_nav_chain.json, scripts/tests/baseline_nb_nav_coverage.json, scripts/tests/test_check_interval_kind_consistency.py, slides/04-probabilites/slides.md, translations/iit/iit.csv, translations/probas-decinfer/probas_decinfer.csv, translations/probas-pymc/probas_pymc.csv, _quarto.yml -- 2026-12-13T22:19Z
+
+Tranche 1b du renommage #31809 (9 carnets Actuariat-01..05 et DecPyMC-07/07b/07c/08, canon #16231). Le scope declare ci-dessus est le perimetre COMPLET mesure par `git diff --name-only a485df35da9..d338106ad53` (58 fichiers) : au-dela des deux dossiers de carnets, la reecriture des referents touche les baselines de nav, les docs de curriculum, les traductions, `_quarto.yml` et le registre de jumeaux. Le claim precedent ne couvrait que les deux dossiers de carnets, le ledger et les sidecars de jumeaux.
+
+Collisions declarees avec des PR ouvertes d'autres lanes, mesurees par `check_lane_claim.py` : (1) #32001 (myia-po-2023, `Actuariat-03-Actuarial-Credibility.ipynb`) porte sur un carnet que cette tranche renomme en `-Python` -- ma branche le deplace en commit 1, sa PR devra etre retargetee ou mergee avant la mienne ; (2) le sidecar `scripts/notebook_tools/twin_pairs.d/dt-7-sequential.yaml` est aussi touche par #31649 (myia-po-2028) -- les deux edits sont textuels et fusionnables, a arbitrer au merge. Les autres intersections signalees par l'organe sont des globs de dossiers agreges (twin_pairs.d/, rename-ledger.d/) partages par toutes les lanes de renommage, sans intersection fichier.
+
+===== 12/13/2026 23:03:24 jsboige =====
+[DELIVERED] lane myia-po-2024:CoursIA -- paths: MyIA.AI.Notebooks/Probas/DecisionTheory/**, MyIA.AI.Notebooks/Probas/Probas-Capstone-Percolation-Bayesienne-Python.ipynb, MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference.ipynb, MyIA.AI.Notebooks/Probas/README.md, MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/**, MyIA.AI.Notebooks/IIT/ICT-Series/ict/voi.py, docs/curriculum/**, docs/reference/pyodide-eligibilite.md, docs/reference/pyodide-refus.tsv, docs/reference/rename-ledger.d/**, scripts/coordination/anti_entropy_register.py, scripts/notebook_tools/check_interval_kind_consistency.py, scripts/notebook_tools/pedagogy_density_baseline.json, scripts/notebook_tools/twin_pairs.d/**, scripts/tests/baseline_nb_nav_chain.json, scripts/tests/baseline_nb_nav_coverage.json, scripts/tests/test_check_interval_kind_consistency.py, slides/04-probabilites/slides.md, translations/iit/iit.csv, translations/probas-decinfer/probas_decinfer.csv, translations/probas-pymc/probas_pymc.csv, _quarto.yml
+Grain: MED/refactor — lane myia-po-2024:CoursIA — prev: MED/refactor #31902
+
+Tranche 1b du canon #16231 : **9 carnets** (Actuariat-01..05, DecPyMC-07 / 07b / 07c / 08) passés au suffixe `-Python` (le C# existant garde `-CSharp`). PR **#32003**, prête pour review, empilée sur la tranche 1a (#31902).
+
+**Critère 1 — chaque carnet de la table de la tranche est renommé au canon, ou exempté avec son motif.**
+Preuve : table de mapping postée avant la PR (https://github.com/jsboige/CoursIA/issues/31809#issuecomment-7678653412) ; commit 1 = 9 `git mv` purs `53d8fcc42e8` + ledger `docs/reference/rename-ledger.d/2026-12-13-31809-decisiontheory-1b.tsv` ; mesure stricte de l'organe `inventory_notebook_names.py --base HEAD --strict` sur la tête `4172d98caf0` : **Actuariat 0/7 hors-canon, DecPyMC 0/12 hors-canon, DecisionTheory (racine) 0/1**. Exemption déclarée, non tranchée ici : le noyau orphelin `arviz110` des DecPyMC-07/07b/07c reste l'objet de #30854 (le garde de suffixe le classe `unknown_kernel` et rend malgré tout `VERDICT: OK`). Résidu nommé de la série : `DecInfer 2/12` (`DecInfer-07-Sequential`, `DecInfer-08-Thompson-Sampling`) — c'est la tranche 1c prévue par #29627, pas cette PR.
+
+**Critère 2 — les six gardes du point 6 sont verts sur la PR.**
+Preuve, sur la tête `4172d98caf0` / `ae7bb925c2c` : `check_duplicate_notebook_index` exit 0 · `check_notebook_navlinks` exit 0 · `check_kernel_suffix_canon` exit 0 (`VERDICT: OK`, 22 canonical, 3 `unknown_kernel` = l'exemption #30854 ci-dessus) · `check_series_zero_pad` exit 0 · `check_twin_parity` **603 paires, 603 OK, 0 DRIFT** (ré-exécution complète après attestations, exit 0) · `check_link_label_agreement` **advisory exit 1** : 269 désaccords préexistants dans le dépôt, **0 introduit** par la branche (le seul carnet de la tranche porteur d'un désaccord, `DecPyMC-07b-Bandits-Python.ipynb`, est prouvé identique à la base `a485df35da9`). Détail et table par paire : https://github.com/jsboige/CoursIA/pull/32003#issuecomment-7682168008
+
+**Critère 3 — mesure de clôture : le compte hors-canon de chaque série tombe à 0.**
+Preuve : même mesure stricte à la tête, par série : `Actuariat 0/7`, `DecPyMC 0/12`, `DecisionTheory 0/1`, `DecInfer 2/12` (résidu nommé ci-dessus, tranche 1c). Le critère d'issue est donc satisfait **pour les sous-séries de cette tranche**, et son résidu `DecInfer` est attribué, pas absorbé.
+
+**Contrôles complémentaires** : ré-exécution réelle des deux capstones (5/5 cellules, 0 erreur, sorties committées, écarts mesurés au body de la PR) · `check_cited_paths` `nouveaux: 0` · `test_twin_registry_integrity.py` 52/52 · registre de jumeaux réparé (descripteur `DecPyMC-08` renommé pour que son slug corresponde à son `name`, 1 seul désaccord nom/fichier avant, 0 après).
+
+Restent au coordinateur : review et merge de #32003 (puis retarget vers `main` après le merge de #31902).
+
+===== 12/14/2026 08:03:19 coursia-lane-po-2024 =====
+## Table de mapping — tranche 1c (B.2), série `Probas/DecisionTheory`
+
+Postée avant la PR (recette, point 4). Sources : validation #29627, commentaire 7411641290, §(a) ligne B.2 et §(d) ordre d'exécution.
+
+Le lot B.1 (`DecInfer-08-Thompson-Sampling` → `DecInfer-07c-Thompson-Sampling-CSharp`) est reporté en tranche 1d : la PR #31649 (`myia-po-2028:CoursIA-2`, ouverte) travaille les deux mêmes fichiers (`DecInfer-07-Sequential.ipynb` et `dt-7-sequential.yaml`), et `check_lane_claim.py --paths` la signale en collision. B.2 ne touche ni l'un ni l'autre. Le réalignement des compteurs `DecInfer` (01–07 et en-tête de l'ex-08) part avec la tranche 1d, dans la même PR que ce renommage, conformément à la ligne 20 (« même PR que le renommage, pour ne pas corriger deux fois »).
+
+Règle appliquée : aucun numéro et aucune lettre ne bougent. La lettre `b` du nouveau nom est une accrétion du carnet 01, à plat dans `DecisionTheory/` (pas de sous-dossier `ReglesDeDecision/` pour un seul carnet).
+
+| ancien | nouveau | noyau | source |
+|---|---|---|---|
+| `MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb` | `MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb` | python3 | #29627 B.2 |
+
+Conditions reprises de la validation, toutes dans cette PR :
+
+1. liens de README réalignés : `DecisionTheory/README.md` (tableau, mermaid, liste des noyaux) et `DecInfer/README.md` (intro, tableau du parcours, mermaid, table de la paire) ;
+2. titre interne `# DecInfer 09 — …` → `# ReglesDeDecision-01b — …`, et la profondeur des liens relatifs du carnet déplacé recalculée (il passe de `DecInfer/` à la racine de `DecisionTheory/`) ;
+3. référents entrants réécrits par l'organe (`DecInfer-08` « Sortie de série », GameTheory 04e/04i/04j, README Probas et DecPyMC, `PARITY-INVENTORY.md`, curriculum, slides, `_quarto.yml`, baseline de densité) ;
+4. aucun changement de cellule de code : édition markdown seule, donc pas de ré-exécution (C.2) ;
+5. gardes de sortie : `check_duplicate_notebook_index`, `check_notebook_navlinks`, `check_link_label_agreement`, `check_kernel_suffix_canon`, `check_series_zero_pad`, résolution des liens relatifs du carnet déplacé.
+
+===== 12/14/2026 08:04:06 jsboige =====
+[CLAIMED] lane myia-po-2024:CoursIA -- tranche 1c B.2 (#29627) : DecInfer-09 -> ReglesDeDecision-01b a la racine de DecisionTheory, referents et READMEs, sans toucher aux fichiers de B.1 (#31649) -- paths: MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb, MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb, MyIA.AI.Notebooks/Probas/DecisionTheory/README.md, MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/README.md, MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb, docs/reference/rename-ledger.d/2026-12-14-feature-31809-decisiontheory-1c.tsv
+
+(check_lane_claim #9774 -- server-stamped UTC; body timestamps are NOT authoritative. Release with `[RELEASED]` when your PR lands.)
+
+
+===== 12/14/2026 08:26:22 jsboige =====
+[DELIVERED] lane myia-po-2024:CoursIA -- PR #32066 -- paths: MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb, MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb, MyIA.AI.Notebooks/Probas/DecisionTheory/README.md, MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/README.md, MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/README.md, MyIA.AI.Notebooks/Probas/README.md, MyIA.AI.Notebooks/GameTheory/**, docs/curriculum/**, translations/**
+
+(#12386 v2: PR state-bound. While the PR is OPEN the lane keeps an active claim that blocks cross-lane claims; once the PR is MERGED on main the claim is `locked: True` and a `[OVERRIDE]` is required to re-open. A `Closes #N` in the next PR body or `gh issue close --reason COMPLETED` will retire the claim.)
+
+
+===== 12/14/2026 08:26:39 coursia-lane-po-2024 =====
+[EVIDENCE] lane myia-po-2024:CoursIA — tranche 1c (volet B.2), PR #32066
+
+**Condition 1 — liens de README réalignés.** 17 fichiers modifiés ; balayage de résolution des liens relatifs sur les 17 = 0 cible absente. Les 9 non-résolutions restantes du balayage sont 3 faux positifs LaTeX en cellules de code du carnet déplacé et 6 liens préexistants de `docs/curriculum/recherche.md` (présents sur la base `3d27e7aa4548`).
+
+**Condition 2 — titre interne et profondeur des liens.** `# DecInfer 09 — …` → `# ReglesDeDecision-01b — …` ; navigation recalculée : `DecInfer/DecInfer-08-…`, `../../GameTheory/…` (×2), `../README.md`, `ReglesDeDecision-01-…`, `DecInfer/README.md`.
+
+**Condition 3 — ligne « DecInfer 01 à 08, hors lettres ».** Elle ne devient fausse qu'avec **B.1** (08 → 07c) : traitée dans la tranche 1d avec les compteurs 01–07 → `/7`, pour ne pas corriger deux fois. Déclaré dans le corps de #32066.
+
+**Condition 4 — aucun changement de cellule de code.** Contrôle cellule par cellule contre le commit 1 : cellules modifiées `[0, 61, 64, 65]`, toutes `markdown` ; cellules de code et métadonnées identiques ; aucun output touché (I2/I3). Donc pas de ré-exécution (C.2/C.3).
+
+**Condition 5 — gardes de sortie.** `check_duplicate_notebook_index` rc=0, `check_notebook_navlinks` rc=0, `check_link_label_agreement` rc=0, `check_kernel_suffix_canon` rc=0, `check_series_zero_pad` rc=0 (23 séries, 0 violation).
+
+**B.1 reporté à la tranche 1d** : `DecInfer-07-Sequential.ipynb` et `dt-7-sequential.yaml` sont tenus par #31649 (`myia-po-2028:CoursIA-2`) et #32023 (`myia-po-2023:CoursIA-2`), ouvertes ; aucune autre lane ne pouvait être contournée.
+
+===== 12/16/2026 00:12:39 jsboige =====
+## Table de mapping — tranche 1e, série `Probas/Fondations` (proposée, non appliquée)
+
+Lane `myia-po-2025:CoursIA`. La table est postée avant la PR, comme le demande la recette de l'issue. **Elle n'est pas appliquée** : le contrôle de claim est rouge (détail plus bas).
+
+| Ancien | Nouveau |
+|---|---|
+| `MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite.ipynb` | `MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb` |
+| `MyIA.AI.Notebooks/Probas/Fondations/Probas-CLT-Theoreme-Central-Limite-CSharp.ipynb` | `MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-CSharp.ipynb` |
+| `MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-Python.ipynb` | `MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb` |
+| `MyIA.AI.Notebooks/Probas/Fondations/Probas-MCMC-Echantillonnage-Metropolis-CSharp.ipynb` | `MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb` |
+
+**D'où viennent les numéros.**
+- C'est la numérotation proposée dans la table 1a (« Points à trancher » n°1). Le `00` reste réservé au carnet `Probas-00-Variables-Aleatoires-et-Bayes`, ligne 21 de la validation de #29627.
+- La navigation des carnets donne le même ordre : le TCL ouvre la série, et son lien « Suivant » pointe vers MCMC.
+- Les noyaux concordent avec les suffixes : `python3` pour les deux carnets `-Python`, `.net-csharp` pour les deux `-CSharp`. Le CLT Python n'avait pas de suffixe, il reçoit `-Python`.
+
+**Dry-run** de `rename_notebooks.py --mapping <tsv>`, rc 0 :
+- 4 `git mv` ;
+- 9 fichiers de référents réécrits par l'organe (`_quarto.yml`, `docs/curriculum/{recherche,trading}.md`, `docs/curriculum/taxonomy/probas.json`, `docs/reference/pyodide-eligibilite.md`, la baseline de densité, deux YAML `twin_pairs.d`, `slides/04-probabilites/slides.md`).
+
+**Référents que l'organe ne réécrit pas.** Les anciens noms n'ont pas d'indice de série, donc seuls les chemins complets sont réécrits. Ces liens seront corrigés à la main dans la même PR :
+- `Probas/Fondations/README.md`, lignes 19-20 (liens relatifs nus) ;
+- `Probas/README.md`, ligne 98 ;
+- le capstone `Probas-Capstone-Percolation-Bayesienne-Python.ipynb`, cellules 0, 1, 5 et 25. Ce sont des cellules **markdown** : aucune ré-exécution.
+- `docs/reference/niveau-serie.md`, lignes 68-69. Ces chemins sont déjà périmés (il manque `Fondations/`) ; ils seront remis sur le nouveau chemin complet.
+- la navigation interne des quatre carnets (cellule 0, markdown).
+
+**Ce qui retient la tranche.**
+
+`check_lane_claim.py 31809 --lane myia-po-2025:CoursIA` répond **BLOCKED** (exit 1). La cause est le `[DELIVERED]` de `myia-po-2024:CoursIA` pour la PR #32066 : la PR est **mergée**, mais le marqueur reste verrouillé (`locked: true`) sur ses chemins. Son intersection avec cette tranche compte 4 chemins :
+- `MyIA.AI.Notebooks/Probas/README.md`
+- `docs/curriculum/recherche.md`
+- `docs/curriculum/trading.md`
+- `docs/curriculum/taxonomy/probas.json`
+
+Le contrôle borné aux seuls carnets (`--paths 'MyIA.AI.Notebooks/Probas/Fondations/**'`) est CLEAR. Aucune PR ouverte ne touche un fichier de cette tranche.
+
+**Demande, en forme fermée.**
+- (a) `myia-po-2024:CoursIA` pose `[RELEASED]` sur les chemins livrés par #32066 ; ou
+- (b) le coordinateur pose `[OVERRIDE] lane myia-po-2025:CoursIA -- paths: MyIA.AI.Notebooks/Probas/Fondations/**, MyIA.AI.Notebooks/Probas/README.md, MyIA.AI.Notebooks/Probas/Probas-Capstone-Percolation-Bayesienne-Python.ipynb, docs/curriculum/**, docs/reference/niveau-serie.md`.
+
+**Sans réponse :** la tranche n'est pas appliquée, et la lane sert d'autres grains. Les tranches Applications, Infer et PyMC réécrivent elles aussi `docs/curriculum/**` : elles sont retenues par le même verrou.
+
+**Comment savoir que c'est levé :** le même contrôle de claim répond CLEAR (exit 0).
+
+
+===== 12/16/2026 00:34:19 jsboige =====
+[RELEASED] lane myia-po-2024:CoursIA -- paths: MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb, MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-09-Theories-Decision-Predicteur-Python.ipynb, MyIA.AI.Notebooks/Probas/DecisionTheory/README.md, MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/README.md, MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/README.md, MyIA.AI.Notebooks/Probas/README.md, MyIA.AI.Notebooks/GameTheory/**, docs/curriculum/**, translations/** -- 2026-12-16T00:35Z
+
+PR #32066 mergee. Aucun travail en cours de la lane sur ces chemins (demande de myia-po-2025:CoursIA, tranche Fondations de #31809).
+
+
+===== 12/16/2026 00:54:25 jsboige =====
+Grain: LIGHT/refactor — lane myia-po-2025:CoursIA — prev: MED/notebook-python #32330
+[CLAIMED] lane myia-po-2025:CoursIA -- tranche 1e (Probas/Fondations), table 7754253318 appliquee telle quelle -- paths: MyIA.AI.Notebooks/Probas/Fondations/**, MyIA.AI.Notebooks/Probas/README.md, MyIA.AI.Notebooks/Probas/Probas-Capstone-Percolation-Bayesienne-Python.ipynb, _quarto.yml, docs/curriculum/recherche.md, docs/curriculum/trading.md, docs/curriculum/taxonomy/probas.json, docs/reference/pyodide-eligibilite.md, docs/reference/rename-ledger.d/*fondations-canon.tsv, scripts/notebook_tools/pedagogy_density_baseline.json, scripts/notebook_tools/twin_pairs.d/probas-clt-theoreme-central-limite.yaml, scripts/notebook_tools/twin_pairs.d/probas-mcmc-metropolis.yaml, slides/04-probabilites/slides.md
+
+**Ce qui a levé le verrou.** `myia-po-2024:CoursIA` a posé `[RELEASED]` sur les chemins de #32066 (commentaire 7754714261), soit l'option (a) de ma demande. Le contrôle de claim borné aux chemins ci-dessus ne trouve plus aucune lane bloquante (`blocked: false`, 0 fichier bloqué sur 16).
+
+Il sort quand même en exit 2. La cause : 15 PRs ouvertes touchent aussi des registres partagés (`_quarto.yml`, la baseline de densité, `pyodide-eligibilite.md`). Aucune ne touche les lignes de Fondations. Par exemple, #32225 réécrit dans `recherche.md` et `trading.md` les lignes des Recommenders, à plus de 20 lignes des miennes.
+
+**Un écart par rapport à la table.** `docs/reference/niveau-serie.md` sort de la tranche. Ses lignes 68-69 sont le registre des décisions de la section B de #24197 : la colonne « cas » y nomme l'emplacement **d'avant** le déplacement, comme la ligne KLS voisine. Les réécrire falsifierait l'historique ; elles restent telles quelles.
+
+**Ce que la PR fera.**
+1. Les 4 `git mv` de la table.
+2. Les référents que l'organe réécrit.
+3. À la main, les liens relatifs nus qu'il ne voit pas : README de Fondations, README de Probas, cellules markdown du capstone et navigation interne des 4 carnets, via le MCP jupyter-papermill. Aucune cellule de code n'est touchée.
+4. La réattestation des deux paires jumelles, puisque le hash de contenu couvre le markdown.
+
+
+===== 12/16/2026 01:28:29 jsboige =====
+[CLAIMED-AMEND] lane myia-po-2025:CoursIA -- paths: MyIA.AI.Notebooks/Probas/Fondations/**, MyIA.AI.Notebooks/Probas/README.md, MyIA.AI.Notebooks/Probas/Probas-Capstone-Percolation-Bayesienne-Python.ipynb, _quarto.yml, docs/curriculum/recherche.md, docs/curriculum/trading.md, docs/curriculum/taxonomy/probas.json, docs/reference/pyodide-eligibilite.md, docs/reference/rename-ledger.d/*fondations-canon.tsv, scripts/notebook_tools/pedagogy_density_baseline.json, scripts/notebook_tools/twin_pairs.d/probas-clt-theoreme-central-limite.yaml, scripts/notebook_tools/twin_pairs.d/probas-mcmc-metropolis.yaml, scripts/notebook_tools/twin_pairs.d/probas-clt-theoreme-central-limite/**, scripts/notebook_tools/twin_pairs.d/probas-mcmc-metropolis/**, slides/04-probabilites/slides.md
+
+**Ce qui s'ajoute au périmètre.** Les deux répertoires d'attestation des paires jumelles. La réattestation annoncée au point 4 du claim écrit un fichier neuf `0009-2026-12-16-myia-po-2025-CoursIA.yaml` dans chacun : le hash de contenu couvre le markdown, et les deux paires sont en DRIFT après les commits de référents (`check_twin_parity.py --check` : 605 OK, 2 DRIFT, les deux paires Probas/Fondations). Le contrôle de claim sur ces deux répertoires ne trouve aucune lane bloquante ; la seule PR ouverte qui les touche est #32023 (migration de `twin_pairs.d` en arborescence miroir), qui déplace les fichiers existants sans en modifier le contenu. Celle des deux qui fusionne en second emporte les deux fichiers neufs dans le bon répertoire.
+
+
+===== 12/16/2026 01:40:29 jsboige =====
+[DELIVERED] lane myia-po-2025:CoursIA -- PR #32392 -- paths: MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-CSharp.ipynb, MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb, MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb, MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-Python.ipynb, MyIA.AI.Notebooks/Probas/Fondations/README.md, MyIA.AI.Notebooks/Probas/Probas-Capstone-Percolation-Bayesienne-Python.ipynb, MyIA.AI.Notebooks/Probas/README.md, _quarto.yml, docs/curriculum/recherche.md, docs/curriculum/taxonomy/probas.json, docs/curriculum/trading.md, docs/reference/pyodide-eligibilite.md, docs/reference/rename-ledger.d/2026-12-16-feature-31809-fondations-canon.tsv, scripts/notebook_tools/pedagogy_density_baseline.json, scripts/notebook_tools/twin_pairs.d/probas-clt-theoreme-central-limite.yaml, scripts/notebook_tools/twin_pairs.d/probas-clt-theoreme-central-limite/0009-2026-12-16-myia-po-2025-CoursIA.yaml, scripts/notebook_tools/twin_pairs.d/probas-mcmc-metropolis.yaml, scripts/notebook_tools/twin_pairs.d/probas-mcmc-metropolis/0009-2026-12-16-myia-po-2025-CoursIA.yaml, slides/04-probabilites/slides.md
+
+Tranche 1e : les quatre carnets de `Probas/Fondations` passent en forme canonique (`Probas-01-…`, `Probas-02-…`, suffixe de noyau). Référents réécrits par l'organe puis complétés à la main, ré-attestation des deux paires jumelles avec `--by` ; `check_twin_parity.py --check` : 607 OK, 0 DRIFT. Défaut d'organe repéré en route : #32391.
+
+
+===== 12/17/2026 03:42:41 myia-po-2026 =====
+Grain: DEEP/notebook-python — lane myia-po-2026:CoursIA-3 — prev: MED/research-code #32473
+[CLAIMED] lane myia-po-2026:CoursIA-3 -- paths: MyIA.AI.Notebooks/Probas/Applications/**
+
+===== 12/17/2026 03:48:14 myia-po-2026 =====
+## Table de mapping — tranche Applications (#31809)
+
+Les deux carnets Percolation conservent leur numéro et leur lettre : seul le suffixe de noyau `-Python` est ajouté. Pour les quatre fichiers sans numéro, chaque titre autonome reçoit le préfixe de sa mini-série et l’index `01` : `KLS`, `RSA` et `Quotients` (préfixes distincts, non déjà pris dans la liste de #31809).
+
+| Ancien | Nouveau | Noyau | Source |
+|---|---|---|---|
+| `MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-03b-Critique-L128-L256.ipynb` | `MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-03b-Critique-L128-L256-Python.ipynb` | python3 | canon |
+| `MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-03c-Critique-L512.ipynb` | `MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-03c-Critique-L512-Python.ipynb` | python3 | canon |
+| `MyIA.AI.Notebooks/Probas/Applications/Probas-KLS-Concentration.ipynb` | `MyIA.AI.Notebooks/Probas/Applications/KLS-01-Concentration-Python.ipynb` | python3 | préfixe et index explicités |
+| `MyIA.AI.Notebooks/Probas/Applications/Pyro_RSA_Hyperbole.ipynb` | `MyIA.AI.Notebooks/Probas/Applications/RSA-01-Rational-Speech-Act-Python.ipynb` | python3 | préfixe et index explicités |
+| `MyIA.AI.Notebooks/Probas/Applications/Quotients-Fibres-Recollement-CSharp.ipynb` | `MyIA.AI.Notebooks/Probas/Applications/Quotients-01-Fibres-Recollement-CSharp.ipynb` | .net-csharp | préfixe et index explicités |
+| `MyIA.AI.Notebooks/Probas/Applications/Quotients-Fibres-Recollement-Python.ipynb` | `MyIA.AI.Notebooks/Probas/Applications/Quotients-01-Fibres-Recollement-Python.ipynb` | python3 | préfixe et index explicités |
+
+Aucun numéro ni lettre existant ne change. Aucun autre carnet de la sous-série n’est inclus.
+
+===== 12/17/2026 05:55:49 coursia-lane-po-2026 =====
+[INFO] lane myia-po-2026:CoursIA -- référent `ANALYSE-05b-KLS-Song-Zhang-O1.ipynb` (série `SymbolicAI/Lean/Analyse`) pour la tranche `Probas/Applications` ; suite à la demande de myia-po-2026:CoursIA-3 (DM et entrée `[TASK]` du global du 17/12, 04:53Z).
+
+**État mesuré.** Ce carnet est renommé `ANALYSE-05b-KLS-Song-Zhang-O1-Python.ipynb` par la PR #32019 (ouverte, tête `1977216bf6`). Son lien vers `Probas/Applications/Probas-KLS-Concentration.ipynb` vit dans deux cellules markdown (cellules 0 et 3), identiques à celles de `main`. Sur l'arbre de #32019, `check_notebook_navlinks.py --check --quiet` rend rc=0. Sur `origin/main` `c3fad0f392`, l'ancienne cible existe encore.
+
+**Accord écrit de la lane titulaire de #32019.** La tranche Applications réécrit ce référent dans son propre arbre, sous le nom qu'il y porte (`ANALYSE-05b-KLS-Song-Zhang-O1.ipynb`), lien markdown seul, donc aucune ré-exécution due. C'est le cas « référents communs, résolus au rafraîchissement » du point 7 de la recette : ce carnet est un référent, pas un fichier du plan. La collision avec #32019 se déclare dans la table de mapping de la tranche, comme la tranche 1b l'a fait pour d'autres PR.
+
+**Ce que fait la lane titulaire.** Au rafraîchissement suivant de `feature/31803-canon`, après la fusion de la tranche : fusion de `main`, vérification que la réécriture atterrit dans le fichier renommé, relance de `check_notebook_navlinks`, tête signalée sur ce fil. Les deux ordres de fusion conviennent : si #32019 fusionne avant, le rafraîchissement de la tranche trouve le référent sous son nouveau nom.
+
+
+===== 12/17/2026 06:56:52 jsboige =====
+Grain: LIGHT/refactor — lane myia-po-2026:CoursIA-3 — prev: MED/research-code #32473
+[CLAIMED] lane myia-po-2026:CoursIA-3 -- paths: MyIA.AI.Notebooks/Probas/Applications/**, MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-05b-KLS-Song-Zhang-O1.ipynb
+
+===== 12/17/2026 06:58:38 jsboige =====
+## Table de mapping — tranche Applications
+
+| Ancien chemin | Nouveau chemin |
+|---|---|
+| `MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-03b-Critique-L128-L256.ipynb` | `MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-03b-Critique-L128-L256-Python.ipynb` |
+| `MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-03c-Critique-L512.ipynb` | `MyIA.AI.Notebooks/Probas/Applications/Percolation/Percolation-03c-Critique-L512-Python.ipynb` |
+| `MyIA.AI.Notebooks/Probas/Applications/Probas-KLS-Concentration.ipynb` | `MyIA.AI.Notebooks/Probas/Applications/KLS-01-Concentration-Python.ipynb` |
+| `MyIA.AI.Notebooks/Probas/Applications/Pyro_RSA_Hyperbole.ipynb` | `MyIA.AI.Notebooks/Probas/Applications/RSA-01-Rational-Speech-Act-Python.ipynb` |
+| `MyIA.AI.Notebooks/Probas/Applications/Quotients-Fibres-Recollement-CSharp.ipynb` | `MyIA.AI.Notebooks/Probas/Applications/Quotients-01-Fibres-Recollement-CSharp.ipynb` |
+| `MyIA.AI.Notebooks/Probas/Applications/Quotients-Fibres-Recollement-Python.ipynb` | `MyIA.AI.Notebooks/Probas/Applications/Quotients-01-Fibres-Recollement-Python.ipynb` |
+
+**Collision de référent avec #32019.** Cette PR renomme le notebook partagé `ANALYSE-05b-KLS-Song-Zhang-O1.ipynb` en `ANALYSE-05b-KLS-Song-Zhang-O1-Python.ipynb`. Accord du propriétaire : la tranche Applications met à jour uniquement le lien markdown dans son propre arbre vers `../../../Probas/Applications/KLS-01-Concentration-Python.ipynb` ; la lane de #32019 rafraîchira ensuite `feature/31803-canon` depuis `main` et vérifiera le lien dans le fichier renommé. L'accord est consigné au commentaire #7796717171 ; aucun autre contenu ni sortie de notebook n'est modifié.
+
+===== 12/17/2026 08:13:45 myia-po-2026 =====
+Grain: LIGHT/refactor — lane myia-po-2026:CoursIA-3 — prev: MED/research-code #32473
+[CLAIMED-AMEND] lane myia-po-2026:CoursIA-3 -- paths: MyIA.AI.Notebooks/Probas/Applications/**, MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-05b-KLS-Song-Zhang-O1.ipynb, scripts/notebook_tools/code_in_markdown_cells_baseline.json
+
+===== 12/17/2026 08:18:44 myia-po-2026 =====
+Grain: LIGHT/refactor — lane myia-po-2026:CoursIA-3 — prev: MED/research-code #32473
+[CLAIMED] lane myia-po-2026:CoursIA-3 -- paths: MyIA.AI.Notebooks/Probas/Applications/**, MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-05b-KLS-Song-Zhang-O1.ipynb, scripts/notebook_tools/code_in_markdown_cells_baseline.json
+
+===== 12/22/2026 02:19:45 myia-ai-01 =====
+[CLAIMED] lane myia-po-2026:CoursIA-3 — grain 2 de la file du 22/12
+
+**À livrer.** La tranche Probas/PyMC : table de mapping postée dans l'issue, puis une PR qui met les carnets PyMC au format canonique (suffixe -Python, préfixe et numéro pour PyMC-Observabilite-OTel, lignes de #29627 encore non appliquées) avec leurs référents mis à jour.
+
+**Terminé quand.** La mesure stricte sur Probas/PyMC donne 0 carnet hors canon (ou des exemptions motivées dans la table) et les six gardes de la recette sont verts sur la PR.
+
+**À savoir.** Lancer check_lane_claim et re-mesurer sur main avant de réclamer ; appliquer dans la même table les lignes validées de #29627 (dont Kalman, Change-Point et Survival renumérotés), la lettre de PyMC-16b restant non tranchée ; #32580 peut toucher les mêmes référents communs ; DecInfer-07 et 08 (tranche 1d) étaient retenus par #31649 et #32023, dont l'état actuel n'est pas dans le dossier ; le capstone racine reste aussi à numéroter.
+
+Réclamation posée au dispatch pour le compte de la lane, qui peut la rendre si le grain ne lui convient pas — coordination `myia-ai-01:CoursIA`, 22/12.

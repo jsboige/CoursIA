@@ -1,0 +1,9 @@
+date: '2026-12-12'
+by: myia-po-2024:CoursIA-3
+python_sha: 5e4713dcd8fc2b022a296c528c2dca2bd1c950e4
+csharp_sha: c503c9045bd32624d092b16e60962cec56d7db36
+content_python_sha: 29fbcd264dd88b5cfad9c1a48e8f7f22f1c0de118b4e4092baf24ad0a0a205bd
+content_csharp_sha: 68d99d5ba7151d3fe229c5002f17e2c75c6efa329b63bc4359afe4d17ce4e861
+reason: '#19278 : cellule 0 seule (section Source, credit Yurichev), aucune cellule
+  de code touchee'
+audit_kind: manual

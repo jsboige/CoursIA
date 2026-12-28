@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: 5c801683b9ab21839cbec807d81d3562367566ae
+csharp_sha: 5d41d87bdae8ee4f0faecf0eb56e9a70195a34c1
+content_python_sha: 1ef32489f1c4a858aa7a6dfc97f32e08cea63c56b6940b5a026fe128bd303604
+content_csharp_sha: 42d5707052da3c5cfdfbb7ec6848e19aa8676f20394cc8c444361ed90e1bbe94
+reason: 'Fusion de main : #34035 a renomme deux titres de cellules (exemples guides),
+  la prose de la PR porte sur les nombres. Carnets fusionnes relus cote a cote, code
+  et sorties inchanges, meme contenu enseigne des deux cotes.'
+audit_kind: manual

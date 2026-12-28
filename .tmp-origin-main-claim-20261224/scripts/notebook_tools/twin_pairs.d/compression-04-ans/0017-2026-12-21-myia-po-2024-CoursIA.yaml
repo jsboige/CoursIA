@@ -1,0 +1,10 @@
+date: '2026-12-21'
+by: myia-po-2024:CoursIA
+python_sha: d2f90fb677549e6be54a48e814d0d097f2c22fc2
+csharp_sha: 31eced5fd3f395e946cc7a69439fa7223319ae19
+content_python_sha: fd5c5f34cfb50f5b36fe33b7f3df6528f693520d64f34f72328b0ce25de68060
+content_csharp_sha: a6f9d6ee817b97e73182ec40c2e59155e747ba4ee8ecb3b4b0915c53d6b8cd1f
+reason: 'Lien de navigation vers Compression-04d (Python seul, comme 04c) ajoute a
+  la barre du 04-ANS Python ; diff 1 ligne, C# inchange. Re-audit firsthand du diff
+  : aucune autre modification.'
+audit_kind: manual

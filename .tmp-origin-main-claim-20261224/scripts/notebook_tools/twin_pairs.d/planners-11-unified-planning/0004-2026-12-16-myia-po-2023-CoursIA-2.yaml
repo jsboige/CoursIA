@@ -1,0 +1,9 @@
+date: '2026-12-16'
+by: myia-po-2023:CoursIA-2
+python_sha: e14c19731042a1cd60b0fb5a57f4e401fd934b04
+csharp_sha: b3f20303a13d37c601c103f263001ce11b64fd43
+content_python_sha: 4bb41dd383bc74052a1adadbf101e1f8943ab4476e103a8a262cb6fec625e52f
+content_csharp_sha: 1a90262fec765e9c40d68c7b33eadd72502f91b8a92a88b96e4da07493caf620
+reason: 'PR #32427 (fix #18578) : prose seule C.3, drift symetrique legitime des deux
+  jumeaux Planners-11'
+audit_kind: manual

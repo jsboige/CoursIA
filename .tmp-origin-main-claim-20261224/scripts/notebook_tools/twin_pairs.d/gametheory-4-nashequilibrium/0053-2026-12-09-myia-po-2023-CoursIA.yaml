@@ -1,0 +1,12 @@
+date: '2026-12-09'
+by: myia-po-2023:CoursIA
+python_sha: b47189e4229baa42737fceaa7ad615c4f5535f9e
+csharp_sha: e83ab896d390942ef61dd6583ca81f3e7de773a0
+content_python_sha: 75328c2f0f06b7b86f5abddb2ce909d0cee130729fcda96fa8032e9f262122ec
+content_csharp_sha: 2618cb61e8f441778a3cb9a16043dc0b1a0b3982a4fa25d167ddfe694d109f7d
+reason: 'Revue ai-01 du 09/12 (point 1) : reponse_myope lisait depart comme des probabilites
+  quand jeu_fictif le lisait comme des indices -- la meme paire (Row, Col) donnait
+  donc des profils inverses dans les deux colonnes du tableau. Conversion indice ->
+  probabilite corrigee, carnet reexecute (22/22, 0 erreur), les deux listes de distances
+  relues contre la sortie. Jumeau C# non touche.'
+audit_kind: measured

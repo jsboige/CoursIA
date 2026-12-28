@@ -1,0 +1,12 @@
+date: '2026-12-21'
+by: myia-po-2028:CoursIA-2
+python_sha: 7dc25e9dc62b23930768c071581f15f558331716
+csharp_sha: 71bc05ce33cc1e5f42c4b75c2d2c536d20806b9f
+content_python_sha: d7684b614c13cb5bfc9a002d1e6912cbe758b9f7edb31f68e6832041ddeef14c
+content_csharp_sha: f462e72d9de4b445a26d10bca88a083c813def1ee8207088042c942c5dd4a54e
+reason: 'Cote C# seul : commit 845782ae23 (prose markdown alignee sur les sorties
+  re-executees) + 25722d9cdc (strip sanctionne de la sortie discovery du kernel, output-only)
+  ; aucune cellule de code modifiee, jumeaux Python/Rust inchanges. La re-attestation
+  0037 portee par la branche ne correspond a aucun blob base/tete (orphan gate) :
+  rescellee en derniere operation sur cette branche.'
+audit_kind: manual

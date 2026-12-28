@@ -1,0 +1,12 @@
+date: '2026-12-11'
+by: myia-po-2023:CoursIA
+python_sha: c0cb6232b45a14edc113cfd31d430f9103ec8fe6
+csharp_sha: 40d0f223ea7dce4020913d56573e9e77209c5d20
+content_python_sha: 4526a65aab0f2f5b9ef5251e7cf98821dc1f122647e7180bad76fcdb1fcf908b
+content_csharp_sha: c4ce19475a0fd303ce79686cb9fcf03c6ae725cf1047883b7cf41990084a2f21
+reason: 'Descente du hub InformationCalcul -> SciencesCalcul/Informatique (#28764,
+  PR #31289) : liens relatifs des cellules markdown 0, 2, 3, 23, 31 et 32 reecrits
+  d''un niveau (../../ -> ../../../) du cote Python comme du cote C#, meme jeu de
+  cellules des deux cotes ; aucune source de cellule code, aucune sortie, aucun compteur
+  d''execution touche (comparaison cellule a cellule contre main 3259ce7dd5c).'
+audit_kind: measured

@@ -1,0 +1,13 @@
+date: '2026-12-23'
+by: myia-po-2024:CoursIA
+python_sha: 80150b5d4843604a0ea3095622044b553ddd1e3d
+csharp_sha: 3d45aa104315cf80b6d0568ae64f8bcf704a39f9
+content_python_sha: d3d1a781fa579bb62c2de47b52403c7d321175801871750d991d792cfb1d14cc
+content_csharp_sha: f531ff265d19262452c5435357eed485ec4cd4f5c84770df845a5b834f81c50c
+reason: 'Seul le cote Python bouge (non-structurel, aucun compteur bouge) : cellule
+  0 markdown seulement, ajout du lien [Version Rust] dans la barre de navigation pour
+  rendre le jumeau Rust atteignable (resout l''orphan_entry de check_notebook_nav_chain).
+  Aucune cellule de code, sortie ou execution_count touchee ; cote C# inchange. Parite
+  structurelle conservee ; cette mesure est structurelle : elle ne compare ni la valeur
+  des sorties ni le texte des cellules.'
+audit_kind: measured

@@ -1,0 +1,16 @@
+date: '2026-12-22'
+by: myia-ai-01:vllm
+python_sha: 8620acd5f7dc8b32c1124378f12b7e5a161148b7
+csharp_sha: a7f3f03148984c2a5fa221f56d4ded4fb6e431fd
+content_python_sha: ff365b81dc56f5b526888e7ff27a3904c745114ab0fd4b44036411b03ef94db6
+content_csharp_sha: c50a5ab3ac14e31f8aab68d048a962c4308e10ba68aa8e69a2ec5728cfa57435
+rust_sha: 06d23c59030ceb07cd61b92bb70ebe12b7cf16cf
+content_rust_sha: 1ab95479142638faab408a32f4edea1496d0723a51d764882c1c1606856b7a42
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Compression-09b-Entropie-Conditionnelle-Taux-Compression-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-09b-Entropie-Conditionnelle-Taux-Compression-Python.ipynb
+  (libellé « jumeau Rust », cellules 0,18) ; comparée exactement au blob attesté c035ea34e77c
+  / contenu 86c4d2c12177 (attestation scripts/notebook_tools/twin_pairs.d/compression-09b-entropie-conditionnelle-taux-compression/0008-2026-12-18-myia-ai-01-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

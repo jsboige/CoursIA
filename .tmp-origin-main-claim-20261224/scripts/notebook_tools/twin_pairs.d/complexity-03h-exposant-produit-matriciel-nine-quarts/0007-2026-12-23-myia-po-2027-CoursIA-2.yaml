@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-po-2027:CoursIA-2
+python_sha: 437d3bce1c7de041192bcdd2c5c9a7fd4a9cae1e
+csharp_sha: 88c3248383aab37745183957956c953096d6ea1f
+content_python_sha: f31484f7f81e8ae4d272df82942c92d66238bdfeb0bdcc9003ab0bf7003592d4
+content_csharp_sha: 0a21ce925dc2b93528202229656ce57d9f69664599cff90210d1718e552e8c86
+reason: 'Rebaseline apres merge origin/main : attestation 0006 cloud supprimee (index
+  pris par 0006 po-2023 sur main), nouvelle attestation sur l etat merge des deux
+  jumeaux (cellules 0 et 7 passation cloud conservees).'
+audit_kind: manual

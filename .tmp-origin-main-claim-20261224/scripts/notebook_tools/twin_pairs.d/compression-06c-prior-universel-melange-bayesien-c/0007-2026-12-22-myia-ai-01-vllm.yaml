@@ -1,0 +1,14 @@
+date: '2026-12-22'
+by: myia-ai-01:vllm
+python_sha: a81c519e6efd920c830388e73757720970ffe3ab
+csharp_sha: a55052c5aaa3111dc2d60d92bd286f2aacf1bdc4
+content_python_sha: c449189790686acaa96058118605c0dd2dd452a1fd70e17c8b55e8c123c1ccf1
+content_csharp_sha: a7cd68e5ae56a09d73b1194dbdff2d8358a06d19d80daf50df180eddc89092aa
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Compression-06c-Prior-Universel-Melange-Bayesien-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06c-Prior-Universel-Melange-Bayesien-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté 96cfc2fb1385
+  / contenu 83b63dd006ad (attestation scripts/notebook_tools/twin_pairs.d/compression-06c-prior-universel-melange-bayesien-c/0006-2026-12-20-myia-po-2024-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

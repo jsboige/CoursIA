@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: hors-flotte:cloud
+python_sha: 826a0e38b8d29d39b839ceb608e666d9445eec61
+csharp_sha: fd15bafe03976e49f1320e4544932f30013d7c89
+content_python_sha: e6e01af8af8da03a4ce90ff237dca84c2ba62550b7d725397ce75e4609b4f2f5
+content_csharp_sha: c3b124d02a2fc47730a3025fa24ee62405baafa2af9a77306d3b639fcb55fdd2
+reason: 'Cote C# seul : commentaire de la cellule 34 et dernier paragraphe de la cellule
+  35 corriges (la cellule de comparaison compte jusqu''a la premiere solution, 11
+  puis 15, et non l''arbre entier). Carnet C# re-execute en entier sur .net-csharp
+  (culture fr-FR, runtime Linux), comptes inchanges. Cotes Python et Rust non touches.'
+audit_kind: manual

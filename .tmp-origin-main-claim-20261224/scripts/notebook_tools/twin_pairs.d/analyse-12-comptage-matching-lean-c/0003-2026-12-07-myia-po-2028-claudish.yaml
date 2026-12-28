@@ -1,0 +1,14 @@
+date: '2026-12-07'
+by: myia-po-2028:claudish
+python_sha: c388fb0b9cb7e0f1e0cbc4fc8afed82901ce1d29
+csharp_sha: f3ffa0ce1b6912d8196fe73b7ffeab9493ffecd7
+content_python_sha: 7d4fc02cde1835286fb1697eff29343590af004f3059129037899d1a84af3e47
+content_csharp_sha: b72a09da5ca1b67ae0b243f922f1a9728d6e6ef6ab17f64bcb69a206a9c65bdc
+reason: 'relecture des deux carnets : carte complete des 30 cellules de chaque cote
+  (10 code, 20 markdown, memes titres de section et meme ordre) plus le texte integral
+  des deux cellules de conclusion ; la cellule 29 C# restitue verbatim le bloc References
+  et provenance de la cellule 29 Python, reinsere a la meme place avant Pour aller
+  plus loin (4 lignes, comparaison texte a texte) ; aucune cellule de code, aucune
+  sortie ni aucun identifiant touche (nb-0c2774ac3d conserve) ; seule asymetrie restante
+  : la section C#-only Attestation de parite, propre au portage et declaree au registre.'
+audit_kind: manual

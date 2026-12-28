@@ -1,0 +1,330 @@
+author:	myia-ai-01
+association:	collaborator
+edited:	false
+status:	none
+--
+[CLAIMED] lane myia-po-2024:CoursIA-2 -- mise au canon prefixe-padding-suffixe (campagne #16231 du 12/12, tirage central c0336) : table de mapping dans l'issue avant la PR, git mv seuls
+
+(check_lane_claim #9774 -- server-stamped UTC; body timestamps are NOT authoritative. Release with `[RELEASED]` when your PR lands.)
+
+--
+author:	jsboige
+association:	owner
+edited:	false
+status:	none
+--
+Grain: LIGHT/ledger — lane myia-po-2024:CoursIA-2 — prev: MED/notebook-dotnet #31722
+
+[CLAIMED-AMEND] lane myia-po-2024:CoursIA-2 -- paths: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-*.ipynb, MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argument_Analysis_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-*.ipynb, MyIA.AI.Notebooks/SymbolicAI/CLIPS/CLIPS-*.ipynb
+
+Borne du claim epic-wide pose au dispatch a la serie des carnets **vivants** que la campagne depose. Les 12 carnets archives, legacy ou probe ( `_archive/`, `_probes/`, `RDF.Net-Legacy/`, `groupe-I2-contre-arguments-aspic/`, `SymbolicAI/_archive/` ) sont hors de ce perimetre : ils seront declares en exemption motivee dans la table de mapping, pas renommes.
+
+Etat du perimetre au moment de l'amendement :
+
+- `check_lane_claim.py 31812 --lane myia-po-2024:CoursIA-2 --paths <les 6 globs>` -> `CLEAR`, 25 fichiers libres, aucune autre lane en collision sur ces chemins.
+- Le rollout d'identifiants stables precede le renommage (etape 2 de la recette de #31812) : frappe des 6 carnets sans identifiant dans #31846 (SMT `Z3-Linq2Z3`) et #31878 (le reste).
+
+--
+author:	jsboige
+association:	owner
+edited:	false
+status:	none
+--
+Grain: LIGHT/ledger — lane myia-po-2024:CoursIA-2 — prev: LIGHT/ledger #31878
+
+# Table de mapping — tranche 1 de la campagne canon (#31812)
+
+Table de mapping de la **tranche 1** (6 renommages), posteree **AVANT** la PR de renommage, comme l'exige l'etape 4 de la recette de #31812. Le geste ne change **ni numero ni lettre** : seuls le prefixe, le padding et le suffixe de noyau bougent — et, quand un mot de noyau doit quitter le titre, il part vers le suffixe.
+
+Les deux colonnes sont les colonnes `Actuel` et `Cible` du format attendu par `rename_notebooks.py --mapping issue:31812#<ce-commentaire>`.
+
+## Renommages de la tranche 1
+
+| Actuel | Cible | Noyau | Motif |
+|---|---|---|---|
+| `MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb` | CSharp | Le mot de noyau `CSharp` quitte le titre (canon : le noyau n'est nomme que par le suffixe, en dernier). Le resultat s'aligne sur le jumeau deja canonique `SW-11-KnowledgeGraphs-Rust.ipynb`. Kernel `.net-csharp`. |
+| `MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb` | Python | Meme geste sur le jumeau Python ; alignement sur `SW-11-KnowledgeGraphs-Rust.ipynb`. Kernel `python3`. |
+| `MyIA.AI.Notebooks/SymbolicAI/CLIPS/CLIPS-01-Regles-Exactes-Versus-Appartenance-Floue.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/CLIPS/CLIPS-01-Regles-Exactes-Versus-Appartenance-Floue-Python.ipynb` | Python | Le noyau est un kernel personnalise (`clipspy-31476`) dont `language_info.name` vaut `python` et `kernelspec.language` vaut `python` : le noyau est Python, il n'est simplement pas dans la table de l'organe. Le jumeau `CLIPS-02-Facteurs-De-Certitude-Python.ipynb` porte deja `-Python`. |
+| `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Lean-Verification-Companion.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Companion-Python.ipynb` | Python | **Tranche a trancher** (ligne `A TRANCHER` de l'organe : « portait -Lean sous noyau python sans preuve de pilotage »). Mesure : les 7 cellules de code du carnet n'importent que `random` et n'appellent **ni `lake`, ni `lean`, ni `subprocess`** (0 occurrence dans le code) — le carnet ne pilote pas Lean, il expose le resultat de la preuve Lean. Le noyau est donc `Python`, **pas** `Lean-Python` (arbitrage #17784 : `-Lean-Python` = un carnet Python qui PILOTE Lean ; comparer `Lean/VERIF/VERIF-02-ERC20-Invariant-Lean-Python.ipynb`, qui pilote `lake build` et porte donc legitimately `-Lean-Python`). `Lean` est un mot de noyau : il doit quitter le titre, qui devient `ERC20-Invariant-Verification-Companion` — l'invariant `Σ balances = totalSupply` reste nomme dans le carnet et dans la serie. |
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argument_Analysis_Fallacy_Rules_Symboliques.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-12-Fallacy-Rules-Symboliques-Python.ipynb` | Python | Prefixe de serie : `Argumentation`, le prefixe que porte **deja** la serie (et le seul des deux qui soit dans la table des prefixes reserves). Numero : `12`, **ajoute en queue de serie** (la serie s'arrete a `11`) — aucun numero existant n'est deplace. Noyau `Python` (kernel `coursia-argumentanalysis`, `language_info.name = python`). Le carnet reste un module d'approfondissement, comme l'annonce la table « modules » du README de la serie. |
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argument_Analysis_Gouvernance_Multi_Agents.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb` | Python | Meme geste : prefixe `Argumentation`, numero `13` ajoute en queue de serie, noyau `Python`. |
+
+## Exemptions declarees (les 12 items de la liste de #31812 qui ne sont pas renommes)
+
+Exemption au sens de l'acceptance de #31812 : « renomme au canon, **ou** classe en exemption declaree avec son motif dans la table ». Le motif est donne ici, ligne par ligne.
+
+| Item | Exemption : motif |
+|---|---|
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive/Argument_Analysis_Agentic-0-init_agent.ipynb` | Archive : le carnet est dans `_archive/`, dossier que l'organe exclut par construction (`EXCLUDED_DIR_PARTS`). |
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive/Argument_Analysis_Agentic-1-informal_agent.ipynb` | Archive : meme motif. |
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive/Argument_Analysis_Agentic-2-pl_agent.ipynb` | Archive : meme motif. |
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive/Argument_Analysis_Agentic-3-orchestration_agent.ipynb` | Archive : meme motif. |
+| `MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/_archive/2026-07-04-Neurosymbolic-EML-precurseur-SL12/EML-NAND-Compose.ipynb` | Archive : carnet d'un precedeur EML, conserve dans `_archive/` comme temoin de la serie. |
+| `MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/_archive/2026-07-04-Neurosymbolic-EML-precurseur-SL12/EML-NAND-Explore.ipynb` | Archive : meme motif. |
+| `MyIA.AI.Notebooks/SymbolicAI/Planners/_archive/Fast-Downward-Legacy.ipynb` | Archive : carnet `Legacy`, conserve hors du parcours de lecture. |
+| `MyIA.AI.Notebooks/SymbolicAI/_archive/Tweety.ipynb` | Archive : carnet de la premiere version de la serie Tweety. |
+| `MyIA.AI.Notebooks/SymbolicAI/Tweety/_probes/Tweety-IKVM-Init-Probe.ipynb` | Sonde technique (`_probes/`) : elle teste l'initialisation du runtime IKVM, ce n'est pas un carnet de parcours ; elle est hors des numeros de la serie. |
+| `MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/RDF.Net-Legacy/RDF.Net.ipynb` | Carnet **monolithique DEPRECIE** — son propre en-tete annonce son remplacement par la serie SW (`SW-02-RDFBasics-*` a `SW-16-*`). Le renommer en canon donnerait l'apparence d'un carnet actif. |
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/groupe-I2-contre-arguments-aspic/I2_Contre_arguments_ASPIC.ipynb` | Module satellite de groupe (dossier `groupe-I2-contre-arguments-aspic/`) : le README de la serie le liste **a part** du parcours numerote, dans la table des modules d'approfondissement. Le nommer `Argumentation-NN-` le ferait passer pour une etape de la sequence. |
+| `MyIA.AI.Notebooks/SymbolicAI/OR-tools-Stiegler.ipynb` | Module satellite **a la racine** de `SymbolicAI/` (README racine, ligne 304) : il n'appartient a aucune serie numerotee de l'arbre ; il est le pendant C# du carnet `Planners-07-OR-Tools-Python` de la serie Planners. |
+
+## Tranches suivantes
+
+- **SMT (20 carnets)** : tranche **retenue par la PR #31846** (frappe des identifiants stables des 19 carnets `Z3-Linq2Z3`, en attente de merge). La porte de sequencement de l'etape 7 (« seule une PR ouverte qui touche un fichier du plan retient la tranche ») m'interdit d'ouvrir une seconde PR sur ces fichiers tant que #31846 vit. Sa table de mapping sera donc postee dans le fil **avant** sa PR de renommage, comme ici. Point a trancher a ce moment-la : le prefixe de la serie `Z3-Linq2Z3` (le prefixe `Z3` est deja porte par la serie Z3-API ; le patron `<Prefixe>-<NN>` interdit un prefixe a trait d'union).
+- **Les 7 carnets `Argumentation-Obs-*` / `Argumentation-Onto-*`** : ils ne figurent **pas** dans la liste des 38 de #31812 (la mesure de l'issue les compte comme conformes : `SERIES_NUM_RE` lit `Argumentation` + `Obs`, pas d'index). Ils sont hors perimetre de cette issue.
+- **Faux `A TRANCHER` de la serie ArgumentAnalysis** : les 34 carnets `Argumentation-NN-*-Python` portent le kernel personnalise `coursia-argumentanalysis`, que la table de l'organe ne connait pas -> verdict `noyau hors table` alors que `language_info.name` vaut `python` et que **leurs noms sont deja canoniques**. C'est une **lacune de la table des noyaux de l'organe**, pas un defaut de nommage : a corriger cote organe (issue d'organe soeur), sans renommage.
+
+## Ce que la tranche 1 ne fait pas
+
+Aucun changement de contenu de cellule, aucune re-execution (C.2 sans objet) : le geste est un `git mv` suivi de la reecriture des referents (README, navlinks, `twin_pairs.d`, traductions).
+
+--
+author:	jsboige
+association:	owner
+edited:	false
+status:	none
+--
+Grain: LIGHT/ledger — lane myia-po-2024:CoursIA-2 — prev: LIGHT/ledger #31878
+
+# Table de mapping — tranche 1 de la campagne canon (#31812)
+
+**Cette table remplace celle du commentaire precedent** (le motif de la ligne SC-07b y citait la mention de verdict de l'organe, token que le lecteur de table saute : la ligne etait donc invisible a l'outil, qui n'en retenait que 5 renommages sur 6). Les motifs sont ici rediges sans ce token.
+
+Table de mapping de la **tranche 1** (6 renommages), posteree **AVANT** la PR de renommage, comme l'exige l'etape 4 de la recette de #31812. Le geste ne change **ni numero ni lettre** : seuls le prefixe, le padding et le suffixe de noyau bougent — et, quand un mot de noyau doit quitter le titre, il part vers le suffixe.
+
+Les deux colonnes sont les colonnes `Actuel` et `Cible` du format attendu par `rename_notebooks.py --mapping issue:31812#<ce-commentaire>`.
+
+## Renommages de la tranche 1
+
+| Actuel | Cible | Noyau | Motif |
+|---|---|---|---|
+| `MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb` | CSharp | Le mot de noyau `CSharp` quitte le titre (canon : le noyau n'est nomme que par le suffixe, en dernier). Le resultat s'aligne sur le jumeau deja canonique `SW-11-KnowledgeGraphs-Rust.ipynb`. Kernel `.net-csharp`. |
+| `MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb` | Python | Meme geste sur le jumeau Python ; alignement sur `SW-11-KnowledgeGraphs-Rust.ipynb`. Kernel `python3`. |
+| `MyIA.AI.Notebooks/SymbolicAI/CLIPS/CLIPS-01-Regles-Exactes-Versus-Appartenance-Floue.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/CLIPS/CLIPS-01-Regles-Exactes-Versus-Appartenance-Floue-Python.ipynb` | Python | Le noyau est un kernel personnalise (`clipspy-31476`) dont `language_info.name` vaut `python` et `kernelspec.language` vaut `python` : le noyau est Python, il n'est simplement pas dans la table de l'organe. Le jumeau `CLIPS-02-Facteurs-De-Certitude-Python.ipynb` porte deja `-Python`. |
+| `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Lean-Verification-Companion.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Companion-Python.ipynb` | Python | **Ligne a trancher de l'organe** (« portait -Lean sous noyau python sans preuve de pilotage ») : la decision est ici, avec sa mesure. Mesure : les 7 cellules de code du carnet n'importent que `random` et n'appellent **ni `lake`, ni `lean`, ni `subprocess`** (0 occurrence dans le code) — le carnet ne pilote pas Lean, il expose le resultat de la preuve Lean. Le noyau est donc `Python`, **pas** `Lean-Python` (arbitrage #17784 : `-Lean-Python` = un carnet Python qui PILOTE Lean ; comparer `Lean/VERIF/VERIF-02-ERC20-Invariant-Lean-Python.ipynb`, qui pilote `lake build` et porte donc legitimately `-Lean-Python`). `Lean` est un mot de noyau : il doit quitter le titre, qui devient `ERC20-Invariant-Verification-Companion` — l'invariant `Σ balances = totalSupply` reste nomme dans le carnet et dans la serie. |
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argument_Analysis_Fallacy_Rules_Symboliques.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-12-Fallacy-Rules-Symboliques-Python.ipynb` | Python | Prefixe de serie : `Argumentation`, le prefixe que porte **deja** la serie (et le seul des deux qui soit dans la table des prefixes reserves). Numero : `12`, **ajoute en queue de serie** (la serie s'arrete a `11`) — aucun numero existant n'est deplace. Noyau `Python` (kernel `coursia-argumentanalysis`, `language_info.name = python`). Le carnet reste un module d'approfondissement, comme l'annonce la table « modules » du README de la serie. |
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argument_Analysis_Gouvernance_Multi_Agents.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-13-Gouvernance-Multi-Agents-Python.ipynb` | Python | Meme geste : prefixe `Argumentation`, numero `13` ajoute en queue de serie, noyau `Python`. |
+
+## Exemptions declarees (les 12 items de la liste de #31812 qui ne sont pas renommes)
+
+Exemption au sens de l'acceptance de #31812 : « renomme au canon, **ou** classe en exemption declaree avec son motif dans la table ». Le motif est donne ici, ligne par ligne.
+
+| Item | Exemption : motif |
+|---|---|
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive/Argument_Analysis_Agentic-0-init_agent.ipynb` | Archive : le carnet est dans `_archive/`, dossier que l'organe exclut par construction (`EXCLUDED_DIR_PARTS`). |
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive/Argument_Analysis_Agentic-1-informal_agent.ipynb` | Archive : meme motif. |
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive/Argument_Analysis_Agentic-2-pl_agent.ipynb` | Archive : meme motif. |
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/_archive/Argument_Analysis_Agentic-3-orchestration_agent.ipynb` | Archive : meme motif. |
+| `MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/_archive/2026-07-04-Neurosymbolic-EML-precurseur-SL12/EML-NAND-Compose.ipynb` | Archive : carnet d'un precedeur EML, conserve dans `_archive/` comme temoin de la serie. |
+| `MyIA.AI.Notebooks/SymbolicAI/SymbolicLearning/_archive/2026-07-04-Neurosymbolic-EML-precurseur-SL12/EML-NAND-Explore.ipynb` | Archive : meme motif. |
+| `MyIA.AI.Notebooks/SymbolicAI/Planners/_archive/Fast-Downward-Legacy.ipynb` | Archive : carnet `Legacy`, conserve hors du parcours de lecture. |
+| `MyIA.AI.Notebooks/SymbolicAI/_archive/Tweety.ipynb` | Archive : carnet de la premiere version de la serie Tweety. |
+| `MyIA.AI.Notebooks/SymbolicAI/Tweety/_probes/Tweety-IKVM-Init-Probe.ipynb` | Sonde technique (`_probes/`) : elle teste l'initialisation du runtime IKVM, ce n'est pas un carnet de parcours ; elle est hors des numeros de la serie. |
+| `MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/RDF.Net-Legacy/RDF.Net.ipynb` | Carnet **monolithique DEPRECIE** — son propre en-tete annonce son remplacement par la serie SW (`SW-02-RDFBasics-*` a `SW-16-*`). Le renommer en canon donnerait l'apparence d'un carnet actif. |
+| `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/groupe-I2-contre-arguments-aspic/I2_Contre_arguments_ASPIC.ipynb` | Module satellite de groupe (dossier `groupe-I2-contre-arguments-aspic/`) : le README de la serie le liste **a part** du parcours numerote, dans la table des modules d'approfondissement. Le nommer `Argumentation-NN-` le ferait passer pour une etape de la sequence. |
+| `MyIA.AI.Notebooks/SymbolicAI/OR-tools-Stiegler.ipynb` | Module satellite **a la racine** de `SymbolicAI/` (README racine, ligne 304) : il n'appartient a aucune serie numerotee de l'arbre ; il est le pendant C# du carnet `Planners-07-OR-Tools-Python` de la serie Planners. |
+
+## Tranches suivantes
+
+- **SMT (20 carnets)** : tranche **retenue par la PR #31846** (frappe des identifiants stables des 19 carnets `Z3-Linq2Z3`, en attente de merge). La porte de sequencement de l'etape 7 (« seule une PR ouverte qui touche un fichier du plan retient la tranche ») m'interdit d'ouvrir une seconde PR sur ces fichiers tant que #31846 vit. Sa table de mapping sera donc postee dans le fil **avant** sa PR de renommage, comme ici. Point a trancher a ce moment-la : le prefixe de la serie `Z3-Linq2Z3` (le prefixe `Z3` est deja porte par la serie Z3-API ; le patron `<Prefixe>-<NN>` interdit un prefixe a trait d'union).
+- **Les 7 carnets `Argumentation-Obs-*` / `Argumentation-Onto-*`** : ils ne figurent **pas** dans la liste des 38 de #31812 (la mesure de l'issue les compte comme conformes : `SERIES_NUM_RE` lit `Argumentation` + `Obs`, pas d'index). Ils sont hors perimetre de cette issue.
+- **Faux verdict « noyau hors table » de la serie ArgumentAnalysis** : les 34 carnets `Argumentation-NN-*-Python` portent le kernel personnalise `coursia-argumentanalysis`, que la table de l'organe ne connait pas -> verdict `noyau hors table` alors que `language_info.name` vaut `python` et que **leurs noms sont deja canoniques**. C'est une **lacune de la table des noyaux de l'organe**, pas un defaut de nommage : a corriger cote organe (issue d'organe soeur), sans renommage.
+
+## Ce que la tranche 1 ne fait pas
+
+Aucun changement de contenu de cellule, aucune re-execution (C.2 sans objet) : le geste est un `git mv` suivi de la reecriture des referents (README, navlinks, `twin_pairs.d`, traductions).
+
+--
+author:	jsboige
+association:	owner
+edited:	false
+status:	none
+--
+[DELIVERED] lane myia-po-2024:CoursIA-2 -- PR #31888 -- paths: ArgumentAnalysis/Argumentation-*.ipynb, SemanticWeb/SW-11-*.ipynb, SmartContracts/02-Solidity-Advanced/SC-07b-*.ipynb, CLIPS/CLIPS-*.ipynb
+--
+author:	myia-ai-01
+association:	collaborator
+edited:	false
+status:	none
+--
+[CLAIMED] lane myia-po-2024:CoursIA-2 -- servi au dispatch du coordinateur (tour c0385, 2026-12-20) : file enregistree au tapis, arc « Audit pedagogique et figures : campagne d'audit, derive des jumeaux, Infer.NET, vignettes, »
+
+(check_lane_claim #9774 -- server-stamped UTC; body timestamps are NOT authoritative. Release with `[RELEASED]` when your PR lands.)
+
+--
+author:	coursia-lane-po-2024
+association:	contributor
+edited:	false
+status:	none
+--
+Grain: LIGHT/ledger — lane myia-po-2024:CoursIA-2 — prev: MED/notebook-dotnet #33179
+
+[CLAIMED-AMEND] lane myia-po-2024:CoursIA-2 -- paths: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/01_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/02_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/03_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/04_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/13_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/15_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/16_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/17_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/18_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/19_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-*.ipynb
+
+Tranche 2 de la campagne canon (#31812), périmètre SMT. Le claim epic-wide du dispatch
+(c0385) est rescopé sur les fichiers réellement édités : les 18 carnets `Z3-Linq2Z3`
+hors `10_Witness_Generation_Automata` (tenu par la PR ouverte #32015 d'une autre
+lane) et `Z3-API/Z3-01b`. Les README (`SMT/README.md`, `Z3-Linq2Z3/README.md`,
+`SymbolicAI/README.md`) sont des **référents communs** : ils sont réécrits par
+l'organe et se résolvent au rafraîchissement (porte de séquencement, étape 7) —
+ils ne sont donc pas portés par la clause `paths:`.
+
+`check_lane_claim.py 31812 --lane myia-po-2024:CoursIA-2 --paths <19 globs>` ->
+CLEAR, 19 fichiers libres, aucune autre lane en collision.
+
+--
+author:	coursia-lane-po-2024
+association:	contributor
+edited:	false
+status:	none
+--
+## Table de mapping — tranche SMT (#31812, canon #16231)
+
+Décision de préfixe : **`Linq2Z3`**.
+
+Motif : le préfixe `Z3` est **déjà pris** (série sœur `Z3-API`, `Z3-01-Introduction-CSharp.ipynb` …) et la liste des préfixes pris de cette issue l'interdit. `Linq2Z3` est libre (aucun `Linq2Z3-*` dans l'arbre), tient en un seul token et ne porte aucun mot de noyau — la grammaire du canon (`naming_canon.SERIES_PREFIX_PATTERN`) l'accepte sans conflit. La série est le fil « Z3 par LINQ » (`Z3.Linq`), distinct de la série sœur « Z3 par appel direct d'API ». Le numéro et la lettre ne bougent pas : seuls le préfixe, le padding et le suffixe de noyau changent (recette, point 4).
+
+| Actuel | Cible | Noyau | Verdict | Preuve / note |
+|---|---|---|---|---|
+| `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/01_Linq2Z3_Intro.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb` | .net-csharp | RENOMMAGE | séparateur `_` → `-` ; le token `Linq2Z3` sort du titre : il devient le préfixe de série (le titre ne répète pas le préfixe) |
+| `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/02_Sudoku_Theorem_vs_Array.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb` | .net-csharp | RENOMMAGE | séparateur `_` → `-` ; padding 2 chiffres |
+| `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/03_Sudoku_Modes_Comparison.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb` | .net-csharp | RENOMMAGE | séparateur `_` → `-` ; padding 2 chiffres |
+| `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/04_Array_Theory.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb` | .net-csharp | RENOMMAGE | préfixe + suffixe de noyau ; padding 2 chiffres |
+| `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_Nested_Arrays_2D.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb` | .net-csharp | RENOMMAGE | `2D` conservé tel quel |
+| `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_Meal_Planner_Modelisation.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb` | .net-csharp | RENOMMAGE | séparateur `_` → `-` |
+| `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_Meal_Planner_Patient_Capstone.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb` | .net-csharp | RENOMMAGE | le n° 07 n'existe pas dans la série : le n° 08 est conservé tel quel |
+| `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_Meal_Planner_Convergence_Scale.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb` | .net-csharp | RENOMMAGE | séparateur `_` → `-` |
+| `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb` | .net-csharp | A TRANCHER | **exemption de tranche** : ce carnet est touché par la PR ouverte #32015 (lane `myia-po-2028:CoursIA-2`), qui y corrige un lien croisé vers `Search-10-SymbolicAutomata-Python.ipynb`. Une tranche ne renomme pas un fichier qu'une PR ouverte d'une autre lane touche (porte de séquencement, recette point 7). Renommage repris quand #32015 est mergée |
+| `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_Job_Shop_Scheduling.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb` | .net-csharp | RENOMMAGE | séparateur `_` → `-` |
+| `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_Graph_Coloring_Petersen.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb` | .net-csharp | RENOMMAGE | séparateur `_` → `-` |
+| `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/13_Cryptarithmetic_SMT.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-13-Cryptarithmetic-SMT-CSharp.ipynb` | .net-csharp | RENOMMAGE | `SMT` est un acronyme, pas un mot de noyau : le garde de mot de noyau en infixe ne le retient pas |
+| `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_Optimize_MaxSAT.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb` | .net-csharp | RENOMMAGE | séparateur `_` → `-` |
+| `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/15_BitVectors_Overflow.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-15-BitVectors-Overflow-CSharp.ipynb` | .net-csharp | RENOMMAGE | séparateur `_` → `-` |
+| `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/16_RealArithmetic.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-16-Real-Arithmetic-CSharp.ipynb` | .net-csharp | RENOMMAGE | `RealArithmetic` → `Real-Arithmetic` (la frontière de mot devient un tiret, comme dans la série sœur `Z3-12-Real-Arithmetic-CSharp.ipynb`) |
+| `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/17_UnsatCores.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb` | .net-csharp | RENOMMAGE | `UnsatCores` → `Unsat-Cores` (alignement sur la série sœur `Z3-13-Unsat-Cores-CSharp.ipynb`) |
+| `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/18_Einsteins_Riddle.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb` | .net-csharp | RENOMMAGE | séparateur `_` → `-` ; le titre n'est pas réécrit (pas de reformulation de contenu dans un geste de nommage) |
+| `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/19_Solver_Choice_And_Tactics.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb` | .net-csharp | RENOMMAGE | `And` → `and` : mot de liaison en minuscules dans le titre, comme `Z3-20-Machine-de-Goedel-CSharp.ipynb` |
+| `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_Theorem_Rewriters.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb` | .net-csharp | RENOMMAGE | séparateur `_` → `-` |
+| `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq.ipynb` | `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb` | python3 | RENOMMAGE | **pas de préfixe à choisir** : le carnet est déjà dans la forme `Z3-<NN><lettre>-<Titre>` ; il manque seulement le suffixe de noyau. `kernelspec` = `python3` ⇒ suffixe `-Python` |
+
+### Ce que ce geste ne touche pas
+
+- **Aucune cellule n'est modifiée.** Le renommage porte sur les noms de fichiers ; le contenu des carnets (cellules de code, sorties, markdown) est inchangé.
+- **Exposition C.2 mesurée à zéro** : balayage des 20 carnets SMT, les chemins de fichiers cités par les cellules de **code** sont **0** dans chacun des 20 carnets (les citations existent seulement en markdown : 1 à 6 par carnet, dans les blocs de navigation). Aucune re-exécution n'est donc requise par ce geste (recette, point 5).
+- **Identifiants stables** : `notebook_ids.py mint --series SymbolicAI/SMT/Z3-Linq2Z3` et `--series SymbolicAI/SMT/Z3-API` en dry-run rendent `count: 0, plan: []` — tous les carnets des deux séries portent déjà un identifiant. Aucune PR de frappe préalable n'est nécessaire (recette, point 2).
+- **Pas de jumeau touché** : aucun carnet de la série `Z3-Linq2Z3` n'a de jumeau Python/Rust dans `twin_pairs.d` ; aucune attestation de parité n'est à refaire.
+- **Aucune traduction touchée** : les deux séries ne sont pas couvertes par un CSV de traduction (aucun `cell_id` de ces carnets dans les CSV du dépôt).
+
+### Référents réécrits par l'organe (commit 2)
+
+`MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/README.md`, `MyIA.AI.Notebooks/SymbolicAI/SMT/README.md`, `MyIA.AI.Notebooks/SymbolicAI/README.md` et les navlinks de la série. Ce sont des **référents communs** : ils se résolvent au rafraîchissement (porte de séquencement, recette point 7). Le catalogue généré (`COURSE_CATALOG.generated.*`) n'est **pas** régénéré à la main sur la branche.
+
+--
+author:	coursia-lane-po-2024
+association:	contributor
+edited:	false
+status:	none
+--
+Grain: LIGHT/ledger — lane myia-po-2024:CoursIA-2 — prev: MED/notebook-dotnet #33179
+
+[DELIVERED] lane myia-po-2024:CoursIA-2 -- PR #33184 -- paths: MyIA.AI.Notebooks/SymbolicAI/OR-tools-Stiegler.ipynb, MyIA.AI.Notebooks/SymbolicAI/Planners/README.md, MyIA.AI.Notebooks/SymbolicAI/README.md, MyIA.AI.Notebooks/SymbolicAI/SMT/README.md, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/README.md, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-08-Ordonnancement-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-08-Ordonnancement-Python.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-Python.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-Rust.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-10-Cryptarithmetic-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-10-Cryptarithmetic-Python.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-Python.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-Rust.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-12-Real-Arithmetic-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-12-Real-Arithmetic-Python.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Python.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Rust.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-14-BitVectors-Overflow-Python.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-Python.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-Python.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16c-Meal-Planner-Patient-Capstone-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16c-Meal-Planner-Patient-Capstone-Python.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16d-Meal-Planner-Convergence-Scale-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16d-Meal-Planner-Convergence-Scale-Python.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16e-Meal-Planner-Optimize-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16e-Meal-Planner-Optimize-Python.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-17-Array-Theory-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-17-Array-Theory-Python.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-18-Sudoku-Modes-Python.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-19-Optimization-Lexicographic-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-13-Cryptarithmetic-SMT-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-14-Optimize-MaxSAT-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-15-BitVectors-Overflow-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-16-Real-Arithmetic-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/README.md, _quarto.yml, docs/reference/rename-ledger.d/2026-12-20-feature-31812-canon-smt.tsv, scripts/environment/z3-build-deploy.ps1, scripts/environment/z3-build-deploy.sh, scripts/notebook_tools/check_notebook_nav_chain.py, scripts/notebook_tools/check_prose_quantitative_claims.py, scripts/notebook_tools/pedagogy_density_baseline.json, scripts/notebook_tools/tests/test_check_identifier_regression.py, scripts/notebook_tools/tests/test_check_interp_positioning.py, scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py, scripts/notebook_tools/twin_pairs.d/z3-python-16d-meal-planner-convergence-scale.yaml, scripts/notebook_tools/z3_tactics_invariance.py, scripts/tests/baseline_census_reads_outside_filter.json, scripts/tests/baseline_nb_nav_coverage.json, scripts/tests/test_notebook_tools_check_notebook_nav_chain.py
+
+Tranche SMT de la campagne canon (#31812) livree : 19 carnets renommes au canon
+(prefixe `Linq2Z3`, suffixe `-CSharp` ; `Z3-01b` en `-Python`), referents reecrits par
+l'organe (69 fichiers), registre `docs/reference/rename-ledger.d/2026-12-20-feature-31812-canon-smt.tsv`.
+
+Table de mapping : https://github.com/jsboige/CoursIA/issues/31812#issuecomment-7885821041
+PR : https://github.com/jsboige/CoursIA/pull/33184
+
+**Residu nomme** : `Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb` n'est PAS renomme
+(PR ouverte #32015 d'une autre lane sur ce fichier) ; ses liens de navigation vers les freres
+renommes ont ete reecrits, sur des lignes disjointes de celles touchees par #32015. Son
+renommage reprend quand #32015 sera mergee.
+
+**Defaut d'organe signale** : `append_ledger` renvoie le chemin du registre avec les antislashs
+de Windows ; `git add` echoue sur ce pathspec (echappement) et le commit 2 de l'organe
+s'interrompt. Le registre a ete staginge a la main, chemin POSIX. Correctif a faire (lanes Windows).
+
+--
+author:	coursia-lane-po-2024
+association:	contributor
+edited:	false
+status:	none
+--
+Grain: MED/tooling — lane myia-po-2024:CoursIA-2 — prev: LIGHT/ledger #33184
+
+[CLAIMED-AMEND] lane myia-po-2024:CoursIA-2 -- paths: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/01_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/02_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/03_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/04_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/05_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/06_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/08_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/09_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/11_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/12_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/13_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/14_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/15_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/16_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/17_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/18_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/19_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/20_*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-*.ipynb, scripts/notebook_tools/rename_notebooks.py, scripts/notebook_tools/tests/test_rename_notebooks.py
+
+Deuxieme piece de la tranche #31812 : le **correctif de l'organe** lui-meme.
+
+`append_ledger` (`scripts/notebook_tools/rename_notebooks.py`) rendait le chemin du
+registre avec les separateurs du systeme ; sur Windows, `git add -- docseference\...`
+echoue (`\` lu comme echappement de pathspec) et le commit 2 de l'organe s'interrompt.
+Constate sur la tranche SMT (PR #33184), ou le registre a du etre staginge a la main.
+
+Le perimetre reste celui de #31812 ; les deux chemins d'outillage sont ajoutes a la clause
+`paths:` (le test de non-regression vit a cote de l'organe qu'il garde).
+
+`check_lane_claim.py 31812 --lane myia-po-2024:CoursIA-2 --paths scripts/notebook_tools/rename_notebooks.py`
+-> blocked=false, 0 lane en collision.
+
+--
+author:	coursia-lane-po-2024
+association:	contributor
+edited:	false
+status:	none
+--
+Grain: MED/tooling — lane myia-po-2024:CoursIA-2 — prev: LIGHT/ledger #33184
+
+[DELIVERED] lane myia-po-2024:CoursIA-2 -- PR #33185 -- paths: scripts/notebook_tools/rename_notebooks.py, scripts/notebook_tools/tests/test_rename_notebooks.py
+
+Correctif de l'organe lui-meme : `append_ledger` rend desormais un chemin POSIX
+(`PurePosixPath`). Sur Windows, le chemin du registre sortait sous la forme
+`docseferenceename-ledger.d\...tsv` ; `git add` y lisait le `\` comme un
+echappement de pathspec, refusait l'entree, et le commit 2 de l'organe s'interrompait
+(constate sur la tranche SMT de cette meme issue : le registre avait du etre stage
+a la main). Le test de non-regression est joint.
+
+PR : https://github.com/jsboige/CoursIA/pull/33185
+
+--
+author:	coursia-lane-po-2024
+association:	contributor
+edited:	false
+status:	none
+--
+[DELIVERED] lane myia-po-2024:CoursIA-2 -- PR #33184 -- paths: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/README.md, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/*.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/README.md, MyIA.AI.Notebooks/SymbolicAI/SMT/README.md, MyIA.AI.Notebooks/SymbolicAI/README.md, MyIA.AI.Notebooks/SymbolicAI/OR-tools-Stiegler.ipynb, MyIA.AI.Notebooks/SymbolicAI/Planners/README.md, MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-23-*.ipynb, MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb, _quarto.yml, docs/curriculum/*, docs/reference/exercise-key.md, docs/reference/pyodide-refus.tsv, docs/reference/rename-ledger.d/*, scripts/environment/*, scripts/notebook_tools/tests/*, scripts/notebook_tools/twin_pairs.d/*, scripts/notebook_tools/*, scripts/tests/*, slides/03-logique/slides.md, translations/search-applications/*, translations/smt/*, translations/sudoku/*
+
+Grain: LIGHT/ledger — lane myia-po-2024:CoursIA-2 — prev: MED/notebook-dotnet #33179
+
+104 chemins livrés (19 renommages + 67 consommateurs de référents + 1 registre de renommage + 17 attestations de parité re-baselined). Aucun contenu de cellule de code ni aucune sortie n'est modifié : aucune ré-exécution due (C.2 sans objet).
+
+See #31812
+
+--
+author:	jsboige
+association:	owner
+edited:	false
+status:	none
+--
+Grain: MED/notebook-dotnet — lane myia-po-2028:CoursIA-2 — prev: DEEP/research-code #34111
+[CLAIMED] lane myia-po-2028:CoursIA-2 — residuel nomme de #31812 : renommer `Z3-Linq2Z3/10_Witness_Generation_Automata.ipynb` -> `Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb` (#32015 fusionnee 2026-12-23T05:55:02Z, porte de sequencement levee) -- paths: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/**, MyIA.AI.Notebooks/SymbolicAI/SMT/README.md, _quarto.yml, docs/curriculum/**, docs/reference/rename-ledger.d/**, scripts/notebook_tools/**, scripts/environment/automata-build-deploy.*, MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-*.ipynb, MyIA.AI.Notebooks/Sudoku/Sudoku-13-*.ipynb
+
+--
+author:	jsboige
+association:	owner
+edited:	false
+status:	none
+--
+[DELIVERED] lane myia-po-2028:CoursIA-2 -- PR #34127 -- paths: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-CSharp.ipynb, MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb, MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb, MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-Python.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/README.md, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb, MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/README.md, _quarto.yml, docs/curriculum/ia-symbolique.md, docs/curriculum/prerequis.qmd, docs/curriculum/taxonomy/z3-linq2z3.json, docs/reference/rename-ledger.d/2026-12-23-31812-linq2z3-witness.tsv, scripts/environment/automata-build-deploy.ps1, scripts/environment/automata-build-deploy.sh, scripts/notebook_tools/pedagogy_density_baseline.json, scripts/notebook_tools/twin_pairs.d/search-10-symbolicautomata/0039-2026-12-23-myia-po-2028-CoursIA-2.yaml, scripts/notebook_tools/twin_pairs.d/sudoku-13-symbolicautomata/0043-2026-12-23-myia-po-2028-CoursIA-2.yaml, translations/search-part1/search-part1.csv, translations/smt/z3-linq2z3.csv, translations/sudoku/sudoku.csv
+
+Résiduel #31812 livré : `10_Witness_Generation_Automata.ipynb` renommé `Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb` via `rename_notebooks.py` (tête `ffcf7755d8`). Twin Search-10 et Sudoku-13 re-scellés (DRIFT introduit par les réécritures de référents, vérifiés OK=1 DRIFT=0). Les autres entrées de l'ancienne table mesurées firsthand le 23/12 : périmées ou hors périmètre explicite du fil (Obs/Onto, `_archive/`, groupe étudiant).
+
+--
+author:	myia-ai-01
+association:	collaborator
+edited:	false
+status:	none
+--
+Il reste dix carnets que l'organe strict compte encore hors canon alors que la table de cette issue les exempte. Le geste : une entrée `{"path_glob", "note"}` par chemin ou par dossier (`_archive`, `_probes`) dans `scripts/notebook_tools/naming_canon_exceptions.json`, avec le motif déjà écrit dans la table ; puis vérifier avec `inventory_notebook_names.py --strict --json` que les séries tombent à 0.
+--

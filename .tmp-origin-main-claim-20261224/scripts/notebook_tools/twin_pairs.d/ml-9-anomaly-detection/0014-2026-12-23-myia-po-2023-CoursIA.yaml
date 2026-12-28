@@ -1,0 +1,9 @@
+date: '2026-12-23'
+by: myia-po-2023:CoursIA
+python_sha: 9683a707b939e5909f9a7da6cb84b10b88d51e82
+csharp_sha: 04b48161162e336226a8a28c03400ac12d088374
+content_python_sha: 22d72d42d53184b7836df8d05cbd62edcdd7d44dd334edabf9010e936815b76a
+content_csharp_sha: baf65fe816c59b87b0658b1aa1d2c265ce60dfb299b8adfdbf41ea3b62a5716a
+reason: 'Jumeau C# relu cellule par cellule contre ses propres sorties : la phrase
+  corrigee cote Python n''y figure pas, ou y est corrigee dans la meme PR (#11601).'
+audit_kind: manual

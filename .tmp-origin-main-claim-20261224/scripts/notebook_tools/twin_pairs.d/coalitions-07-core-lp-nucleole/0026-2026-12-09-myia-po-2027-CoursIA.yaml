@@ -1,0 +1,11 @@
+date: '2026-12-09'
+by: myia-po-2027:CoursIA
+python_sha: b2a94660acd7df3f48bab044dd0f2e28af2d7bb3
+csharp_sha: dbc393dd05f5db66004f1ece294db645b5c55678
+content_python_sha: 5a89fb452e35407d2c6731e0e294c06b9a2dd0554565aaa667faa9b028c8c7d7
+content_csharp_sha: af387939a42a089ef2c1ea0dbe23fa146d594980f464adbe2adfa08b894ab590
+reason: 'Cote Python seul : l''enonce de l''exercice etait faux (Core annonce vide
+  pour v(N)=1.5, alors que x=(0.5,0.5,0.5) y est). Le C# portait deja v(N)=1 et la
+  demonstration correcte ; le Python rejoint le C#, le C# n''est pas modifie. Markdown
+  seul, aucune cellule de code ni sortie touchee.'
+audit_kind: manual

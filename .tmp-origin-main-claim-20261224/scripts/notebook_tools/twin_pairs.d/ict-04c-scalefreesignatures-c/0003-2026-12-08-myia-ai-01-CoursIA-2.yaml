@@ -1,0 +1,12 @@
+date: '2026-12-08'
+by: myia-ai-01:CoursIA-2
+python_sha: fe3e219e039e27e9e4fee18b837aa1bdcd7420bd
+csharp_sha: 10944bfe4ed9d97d10ece80b7aa44b2a9376dc94
+content_python_sha: 983fd9c10190e2bd34c15f2473ef27414ad2509bb688579f9aa8665f020dd41e
+content_csharp_sha: 0b326dbc776c76fca72bc36d94b2ceb47863479b26bdad0c2bfa67d018b3fe14
+reason: 'Troisieme attestation : le jumeau C# a recu les trois cellules markdown qui
+  lui manquaient (en-tete de section 2, description de la methode CSN, interpretation
+  du resultat) ; les 11 cellules code et leurs sorties sont inchangees (execution
+  integrale .net-csharp : 0 erreur, 0 avertissement). Les hashes portent les blobs
+  committes.'
+audit_kind: manual

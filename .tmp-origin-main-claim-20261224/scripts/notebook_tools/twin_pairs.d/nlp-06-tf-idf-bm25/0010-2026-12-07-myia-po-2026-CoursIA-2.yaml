@@ -1,0 +1,10 @@
+date: '2026-12-07'
+by: myia-po-2026:CoursIA-2
+python_sha: 30384c5bde5907221f8912bb07c23d090135fcf8
+csharp_sha: 7f152797e7d5c6cde6dade62b141174f7053e59e
+content_python_sha: b4d403fad33023699303023a01109ccc1dd43f7ba8bca184642686e11eba263d
+content_csharp_sha: 0efe6d7b787f7765759db3d963de2db2f70a6252c208fe1098c28484f9b1cb69
+reason: 'Relecture firsthand des deux versions 06 : explication IDF dans les cellules
+  de lecture ; les modifications des quatre carnets sont markdown uniquement, sorties
+  et cellules exécutables inchangées.'
+audit_kind: manual

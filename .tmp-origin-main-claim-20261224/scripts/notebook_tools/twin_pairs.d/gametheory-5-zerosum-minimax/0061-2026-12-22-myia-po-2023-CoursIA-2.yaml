@@ -1,0 +1,17 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA-2
+python_sha: a3acd986bb9f0ceafcf55ae0518315e1f5494933
+csharp_sha: b457b0a5683f9f2eadfc5e0bf9bd22e0090e071f
+content_python_sha: 48d8ad2eb63e0876ffe0c332e63ffef29c093754587892b7fc0e480665610f5e
+content_csharp_sha: f1701829d98fe12479c6eccfcdac2bd1c49da2101ae2ca94ca55545691b19bc1
+reason: 'Figure matplotlib de la somme nulle cote Python ; le jumeau C# charge Google.OrTools
+  par NuGet (#r "nuget: Google.OrTools, 9.15.6755") et ne dispose d aucune bibliotheque
+  de tracage : il ne peut donc pas produire la figure. Asymetrie de support visuel
+  declaree. La mention "BCL .NET pur, aucun NuGet" portee par l attestation 0060 etait
+  FAUSSE : elle est remplacee ici. Cote Python re-execute (papermill, kernel python3,
+  18/18 cellules de code, sequence 1..18, 0 erreur) apres correction des trois lectures
+  de la somme nulle (diagonale nulle par antisymetrie A^T = -A, marges a zero parce
+  que chaque action gagne une fois et perd une fois, equite dependante de la valeur
+  du jeu) ; le PNG de la cellule de figure est le seul image changee, les trois autres
+  figures restent byte-identiques. Algorithme de calcul inchange.'
+audit_kind: manual

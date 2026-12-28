@@ -1,0 +1,11 @@
+date: '2026-12-20'
+by: astra:CoursIA
+python_sha: 4c29718e3b78bf2bb1ea48a39af5736831cea6c4
+content_python_sha: 55e60e543157c1eeda2a71230f8e86302fdb322c9d73c6f55f4b76bdbcc11470
+csharp_sha: 3e4bf65de24047f5a5705a572839165e21e3e2f5
+content_csharp_sha: da85e37ec79a6ab5e5b8eb526e348d00b85ca8291cdf4b0c52074b8c98c0cc97
+reason: Navigation de ChoixSocial-02-Stable-Marriage-Gale-Shapley-CSharp vers ChoixSocial-02-Stable-Marriage-Gale-Shapley-Rust.ipynb,
+  cible vérifiée sur main à 703843dc83e6. Seul ce lien change dans la première cellule Markdown.
+  Les 9 cellules de code C#, leurs sorties et les métadonnées sont identiques à la base. Les
+  autres éditions restent intactes.
+audit_kind: manual

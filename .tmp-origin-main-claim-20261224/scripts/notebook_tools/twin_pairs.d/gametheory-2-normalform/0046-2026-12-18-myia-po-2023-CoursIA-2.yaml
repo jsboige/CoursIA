@@ -1,0 +1,11 @@
+date: '2026-12-18'
+by: myia-po-2023:CoursIA-2
+python_sha: 7a42e257636e4e0bfa1ea023cf9f9691e9c43eb1
+csharp_sha: 3f31737ccd64674fc7ef554d0bbd2a9ac03a17c5
+content_python_sha: d9aa503c36088636a8077d5730894166f7722581de2afb1c87d2ce4ffebef10f
+content_csharp_sha: 19616b98de72cc99022057eff4dc0390fa8b5c33337423305db8ee161400e064
+reason: 'PR #32692 (#32399) : retrait de la banniere discovery restante des sorties
+  C# (strip_probe_banner.py --apply --variant both ; 115 lignes de sortie, 0 ligne
+  de source, scan de revérification 0 banniere). Seul le cote C# bouge (Python inchangé)
+  ; rebaseline des SHAs csharp.'
+audit_kind: manual

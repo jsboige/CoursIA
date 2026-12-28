@@ -1,0 +1,17 @@
+date: '2026-12-08'
+by: myia-po-2026:CoursIA
+python_sha: cbd38efb346043e564a4f67c5a2cb8927db6b363
+csharp_sha: 56b3990b552fb4a2b06267fb8828f7a4664bddaa
+content_python_sha: 9e32f5cac873788f5ff79dd5288f1f4e3ef18ed9f0bf2d06ac9a9dfc8d1679da
+content_csharp_sha: d076cfb37846e4e9a47e869e0085f58b672f89889ffcff17dceca61cb84d8d1a
+reason: 'Relu les deux carnets. Cote C# : les cellules 2 a 8 (generateur xorshift64*,
+  classes de bandits, outils SVG, run_agent, quatre agents) sont deplacees a l''octet
+  dans le fichier voisin rl04_bandits.csx et chargees par une cellule #load ; la cellule
+  d''environnement est inchangee ; aucune cellule d''experience n''est modifiee. Re-execution
+  .net-csharp 13/13, 0 erreur : les 11 cellules d''experience conservees rendent des
+  sorties identiques a la tete d''origin/main (figures SVG comprises), comparees par
+  empreinte de source ; la cellule #load rend les sept confirmations des anciennes
+  cellules. Cote Python : aucun changement dans cette PR ; il charge deja son socle
+  depuis rl04_bandits.py, les deux cotes ont desormais la meme forme (capstone narratif,
+  accrétion qui charge une copie declaree).'
+audit_kind: manual

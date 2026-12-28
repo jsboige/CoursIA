@@ -1,0 +1,14 @@
+date: '2026-12-10'
+by: myia-ai-01:CoursIA-2
+python_sha: d92f846957fa3cb4561f133e221a7a41cefe3ab3
+csharp_sha: 217d808af2d61b2df634603b4d56d3e0bac36964
+content_python_sha: 5a34bc407c2ca9be23ab4ef807d1656cde21019c1e043ce622c5a714e3827dad
+content_csharp_sha: 004e16d1dcda244b3009d6f56ca096794aada654561fb8455e7c7a18abcc650c
+reason: 'Re-audit firsthand des deux cotes apres la reparation de schema des 19 cellules
+  markdown du jumeau C# (cles outputs/execution_count retirees, issue #20167, ratchet
+  #24090) : 28 cellules des deux cotes, ids de cellules identiques, 0 difference de
+  source, 0 difference de cellule de code, metadonnees de carnet identiques, cote
+  Python inchange et identique a l''attestation precedente. La derive etait strictement
+  de schema, sans portee pedagogique ; la source affichee et les 9 cellules de code
+  sont inchangees.'
+audit_kind: manual

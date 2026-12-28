@@ -1,0 +1,13 @@
+date: '2026-12-15'
+by: myia-po-2026:CoursIA-2
+python_sha: faa6274fe4ee3d48272c2a94f023e38144c8a063
+csharp_sha: a172d1b928bacdfcd37c1c6a6148e5a8e442df13
+content_python_sha: 210f566a5cf1796c1e3660c662ac35c553996e8d7db6a0a545375e823d8bb4e5
+content_csharp_sha: f64cb24895a97532ac8593fd02105fc2818a024679327e8ed8f0a373c91ca930
+reason: 'Audit firsthand des deux cotes sur la branche feature/30762-signalprocessing-pair
+  (tete 1d3fe7d8583b) : les deux carnets ont 33 cellules, dont 11 cellules code executees
+  avec sorties et sans erreur ; le jumeau C# porte des assertions executables AssertClose
+  sur les profils, tailles, ecarts de convolution, valeurs du spectre et pics frequentiels,
+  et rend ses figures en SVG via le formateur .NET ; la source Python utilise NumPy
+  et Matplotlib.'
+audit_kind: manual

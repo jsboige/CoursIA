@@ -1,0 +1,22 @@
+date: '2026-12-08'
+by: myia-po-2023:CoursIA
+python_sha: 859d0c2c6123737f0ae465061984cea7cb6e2fce
+csharp_sha: 8cec3ded4c161efbd67423caefaa0b0a53eb312e
+content_python_sha: cee44c367a4e3de56600edc04b1decdd0cc75daf5161de649ce09069088a7b45
+content_csharp_sha: 89d4fecd8aaa8d86a1156152157a638114ae05b5b0f91d39473fd61d50c33dc9
+reason: 'Reponse a la review NanoClaw 6234417211 : la phrase fausse de la cellule
+  Lecture est corrigee en independants marginalement (la somme relie les deux des
+  sans etre observee) ; les deux indices de l''exercice nomment la primitive reelle
+  (ObservedValue a la place de Variable.If, MaxDiff est une methode de Discrete et
+  la loi de comparaison se construit par Discrete.Uniform(6)) ; l''indice herite sur
+  Variable.If() est corrige. L''exercice de remplacement est verifie par une solution
+  de reference executee hors carnet : marginales 0 puis 0,2 sur les faces 2 a 6, P(de1=6
+  | total=8) = 0,2000, MaxDiff a la loi uniforme = 0,1667. Carnet reexecute de bout
+  en bout sous .net-csharp dans un repertoire propre apres retrait de trois fichiers
+  .gv residuels qui faisaient refuser le graphe de facteurs (defaut #25276) : 44 cellules,
+  13 de code, execution_count 1..13, 0 erreur. Par rapport a la tete precedente changent
+  quatre sources (trois markdown et la cellule d''exercice) et deux sorties : cellule
+  4 pour le port du noyau dans le contexte html de la sonde, cellule 23 pour le nom
+  horodate du fichier SVG affiche, le SVG etant identique. Cote Python (PyMC-01-Setup)
+  inchange.'
+audit_kind: manual

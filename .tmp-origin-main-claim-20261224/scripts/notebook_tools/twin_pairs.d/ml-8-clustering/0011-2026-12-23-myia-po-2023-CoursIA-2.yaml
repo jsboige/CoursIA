@@ -1,0 +1,11 @@
+date: '2026-12-23'
+by: myia-po-2023:CoursIA-2
+python_sha: e841d9d8e62b75ed33506d250a7bdc4fa2f36a0c
+csharp_sha: 562c32499eb90bc746113852f1b4eabd4cadd8a3
+content_python_sha: 74626c22557ce4105bfd36e0b108daf21a8370aaeb5bf831b07afee121fcc495
+content_csharp_sha: 65590698269d94c62668b7c8b7c6f5f3fcd783a3112315c85add3427b95c52a4
+reason: 'Correctif PR #33979 (commit 6e4ca47aab) : ML-08 commentaire seul de la cellule
+  23 du coude (re-executee, sorties identiques) ; ML-02 retrait du compteur en prose
+  dans la lecture du R2. Cote C# inchange (relecture firsthand : les cellules Python
+  commentees / prose sont propres a Python).'
+audit_kind: manual

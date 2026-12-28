@@ -1,0 +1,12 @@
+date: '2026-12-22'
+by: hors-flotte:cloud
+python_sha: d49961aa29235d8a11a246c574a294ba761883d1
+csharp_sha: 75d4d2b2402f594b3065b2b24b62868ae54f1d92
+content_python_sha: 4b3e893b903ff6ffae788837f9f1833606e0f87db004cf07811a70e901e9c91c
+content_csharp_sha: ca94d9dbbc001de927a2781b6ef87f377c217648b1d36b90242f983b0280ef33
+reason: 'Lecture des cellules Markdown modifiees des deux carnets : la verification
+  sur exemples (FP=0 sur un jeu fini) n''est plus presentee comme une preuve de correction
+  generale. Python : cellules 0, 2, 4, 11, 12, 18, 27, 35, 49, 53, 54 ; C# : cellules
+  49 et 54. Aucune cellule code ni sortie modifiee. La sortie de la cellule 50 des
+  deux carnets conserve une formulation sur la qualite du resultat, non reexecutee.'
+audit_kind: manual

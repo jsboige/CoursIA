@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA-2
+python_sha: 7cd1fa7a7fcef4d09cd4e58c31b71516b2def149
+csharp_sha: 8020320cc5dc563363114dcc115b3265eaa4cd9c
+content_python_sha: cca10cb59eea2d5123852087b62a0af6c9f3cadbab3e9da7e942e0551ba03f92
+content_csharp_sha: d28d62bb9d4d391b2956ee434b1c72bbfc8b394cddf08f0b57a66fefa392254f
+reason: 'Deplacement du bloc ''## References'' en fin de carnet (#33471 tranche 2,
+  classe ordre) : cote C# deplace (bloc de tete fusionne dans le bloc de fin), cote
+  Python inchange -- PR #33150 (myia-po-2024:CoursIA-2) occupe les carnets Python
+  de cette famille ; asymetrie declaree, cote Python a replacer au merge de #33150.'
+audit_kind: manual

@@ -1,0 +1,146 @@
+{
+ "graine": 1000,
+ "paliers": {
+  "pre_entrainement": [
+   {
+    "pas": 24000,
+    "val": 1.0,
+    "test": 1.0,
+    "identite_entites": 0.990278,
+    "identite_valeurs": 1.0
+   }
+  ],
+  "veille": [
+   {
+    "pas": 800,
+    "acquisition": [
+     0.708333,
+     0.958333,
+     0.979167
+    ]
+   },
+   {
+    "pas": 1600,
+    "acquisition": [
+     0.84375,
+     0.958333,
+     0.958333
+    ]
+   },
+   {
+    "pas": 2400,
+    "acquisition": [
+     0.947917,
+     0.979167,
+     1.0
+    ]
+   }
+  ],
+  "sommeil": [
+   {
+    "lr": 0.001,
+    "pas": 2400,
+    "acquisition": 1.0,
+    "retention": 0.760417
+   },
+   {
+    "lr": 0.003,
+    "pas": 2400,
+    "acquisition": 1.0,
+    "retention": 0.958333
+   }
+  ]
+ },
+ "interpretable": true,
+ "sommeil_porte_passee": true,
+ "retenue": {
+  "d_model": 64,
+  "n_layers": 2,
+  "n_heads": 4,
+  "d_ff": 128,
+  "max_len": 48,
+  "rank_fast": 16,
+  "rank_slow": 16,
+  "n_experts": 3,
+  "n_tasks": 3,
+  "entities_pre": 48,
+  "entities_task": 24,
+  "train_pre": 64,
+  "train_wake": 96,
+  "identity": 8,
+  "lr_pre": 0.001,
+  "lr_wake": 0.003,
+  "batch_pre": 128,
+  "batch_wake": 64,
+  "batch_sleep": 64,
+  "alpha": 0.5,
+  "lam": 0.5,
+  "dreams": 16,
+  "dream_top_k": 8,
+  "dream_random": 4,
+  "dream_isolated_steps": 5,
+  "dream_restem_steps": 20,
+  "lr_dream": 0.003,
+  "steps_pre": 24000,
+  "steps_wake": 2400,
+  "steps_sleep": 2400,
+  "lr_sleep": 0.003
+ },
+ "protocole_sha256": "6518baa6a944f0b73ae73de4c9e105d026925a1eb2a9446a3b0ecb67f3fac2d0",
+ "scellements": {
+  "v1": "37a6d65b33",
+  "v1.1": "39590dcad2",
+  "v1.2": "3f63555754",
+  "v1.3": "f4e33e4f95"
+ },
+ "torch": "2.14.0+cu126",
+ "fils": 2,
+ "cuda": false,
+ "parametres": {
+  "base": 83200,
+  "rapide": 4096,
+  "expert": 4096,
+  "experts": 12288
+ },
+ "memoire_crete_mib": 670.5,
+ "argv": [
+  "calibrate",
+  "--out",
+  "scripts/results/pt16-sleep-poids-2026-12-22",
+  "--threads",
+  "2"
+ ],
+ "config": {
+  "d_model": 64,
+  "n_layers": 2,
+  "n_heads": 4,
+  "d_ff": 128,
+  "max_len": 48,
+  "rank_fast": 16,
+  "rank_slow": 16,
+  "n_experts": 3,
+  "n_tasks": 3,
+  "entities_pre": 48,
+  "entities_task": 24,
+  "train_pre": 64,
+  "train_wake": 96,
+  "identity": 8,
+  "lr_pre": 0.001,
+  "lr_wake": 0.003,
+  "batch_pre": 128,
+  "batch_wake": 64,
+  "batch_sleep": 64,
+  "alpha": 0.5,
+  "lam": 0.5,
+  "dreams": 16,
+  "dream_top_k": 8,
+  "dream_random": 4,
+  "dream_isolated_steps": 5,
+  "dream_restem_steps": 20,
+  "lr_dream": 0.003,
+  "steps_pre": 24000,
+  "steps_wake": 2400,
+  "steps_sleep": 2400,
+  "lr_sleep": 0.003
+ }
+}

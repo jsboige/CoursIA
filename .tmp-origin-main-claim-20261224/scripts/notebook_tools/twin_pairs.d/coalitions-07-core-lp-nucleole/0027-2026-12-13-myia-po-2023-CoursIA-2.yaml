@@ -1,0 +1,10 @@
+date: '2026-12-13'
+by: myia-po-2023:CoursIA-2
+python_sha: 3c2107c570d1f7792b13b24e2b6543b7f0aa0729
+csharp_sha: e1f28271aaa705e589ec08561bb8d9dd968919e4
+content_python_sha: 9f00533d786579cbc748ba57b11fb1669a84e12375220a4ceefa862deeb62b8d
+content_csharp_sha: 75f20334bc2939c6a9990f660402e2e4b87f2fada091504bf7e6bcf454b6ffdc
+reason: 'Rebaseline post-descent: face C# re-executee (chemin #load .. /SvgChartHelper.cs)
+  + descent 15c -> Coalitions-07 (#30571 tranche 2). Blob SHA du C# changee, parite
+  semantique inchangée.'
+audit_kind: measured

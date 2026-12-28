@@ -1,0 +1,12 @@
+date: '2026-12-09'
+by: myia-po-2024:CoursIA-2
+python_sha: 8aba12cdc3dbbb6e670598adc50377e3f90a2629
+csharp_sha: ee890e73038a8d38e11dbe75b24109f82116308b
+content_python_sha: cd92ace40d4df1140d7a7e75954ba033ff7c392d5230f5419ba5932f2056de34
+content_csharp_sha: 86df687e4dd397b5c69b187497c672d69316b72b63ce1cdced1fbacf38c4af24
+reason: 'Relu apres l''alerte secretaire c0764 : cette PR ne modifie pas les carnets
+  de la paire (python inchange depuis l''attestation 0011 de po-2026, csharp non-structurel
+  selon l''organe) ; le re-scellement avance la reference a la tete de la branche
+  pour que la derniere attestation cesse d''etre orpheline ; l''ecart avec main est
+  pre-existant (DRIFT_PRE_EXISTING, non bloquant)'
+audit_kind: manual

@@ -1,0 +1,13 @@
+date: '2026-12-22'
+by: myia-po-2027:CoursIA
+python_sha: 46d060b5a4d904a5eeedc28f6080230752348b2a
+csharp_sha: 10f8eb51e2ed247049271086805e92f041340d21
+content_python_sha: e9e302f485db4f1af1ee411ac141aabff2c9281f6724f763d9941f6ecea7e88a
+content_csharp_sha: ac89810ba09657a3136c617f4ba27f506c92ecebe5c64e95b2e022a5568a9147
+reason: 'Reponse revue #32354 (edition markdown seule) : cellule 0 reformulee (pont
+  finance et bras LLM traites dans 05e-CSharp, duree revisee), pointeur de fin de
+  carnet fusionne dans la Conclusion en section Pour aller plus loin sans numero (41->40
+  cellules), mentions DEAP/PyGAD pointant vers 05c, registre en double -> version
+  anterieure + perte assumee de la lecture du verdict 5x5 ; code et sorties inchanges
+  ; re-attestation en derniere operation'
+audit_kind: manual

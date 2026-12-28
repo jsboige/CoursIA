@@ -1,0 +1,1392 @@
+# Conformité différentielle de GameTheory-11d-Raffinements-Sequentiels (portage Rust).
+#
+# Écrite à la livraison par la lane myia-po-2027:CoursIA depuis les sorties COMMITÉES
+# des trois carnets. Le portage Rust garde la structure de cellules du jumeau Python
+# d'avant sa vignette (39 cellules dont 16 de code, mêmes index : 1, 4, 5, 7, 9, 11,
+# 14, 17, 20, 22, 26, 28, 30, 33, 35, 37) ; depuis la fusion de #33150 (2026-12-22),
+# le jumeau Python porte une cellule raw de vignette en position 0 (40 cellules dont
+# 16 de code : 2, 5, 6, 8, 10, 12, 15, 18, 21, 23, 27, 29, 31, 34, 36, 38), d'où le
+# rang `cell` de son côté (index Rust + 1) ; le jumeau C# a le sien (38 cellules dont
+# 16 de code : 1, 4, 5, 7, 9, 11, 14, 17, 20, 22, 25, 27, 29, 32, 34, 36), d'où les
+# rangs propres de ses mesures (26 -> 25, 28 -> 27, 30 -> 29, 33 -> 32, 35 -> 34,
+# 37 -> 36). Dans les `description` des mesures, « Cellule NN » est cet index commun
+# Rust / C# (préfixe de l'id) ; l'index Python est NN + 1. Tolérance 0
+# sur les 86 mesures (82 de référence Python, 4 de référence Rust depuis la revue
+# #32835 du 2026-12-22, voir « Revue #32835 » plus bas), de type texte (motif propre
+# à chaque côté, jetons séparés par `\s+`, un groupe capturant comparé littéralement).
+#
+# Classes des 86 mesures (chiffrées sur ce fichier par la lane ; revues le 2026-12-22
+# après la revue #32835) :
+#   - 25 mesures dont la ligne se retrouve des trois côtés (cellules Python 5 : 1,
+#     10 : 1, 12 : 1, 15 : 1, 18 : 3, 27 : 7, 29 : 8, 31 : 3 ; côté C# cellules
+#     4, 9, 11, 14, 17, 25, 27, 29) ;
+#   - 61 mesures où le côté C# est déclaré `absent` (cellules C# 4 : 9, 5 : 1, 7 : 1,
+#     9 : 5, 11 : 2, 14 : 18, 17 : 6, 20 : 1, 22 : 2, 25 : 3, 27 : 5, 29 : 5, 32 : 1,
+#     34 : 1, 36 : 1), chacune avec la cellule C# jumelle et un motif dérivé de la
+#     référence : l'organe la rend `confirmed` quand le motif est bien absent de la
+#     cellule nommée ou quand la valeur diffère de la référence, `contradicted` s'il y
+#     figure. 60 de ces absences sont celles de la livraison (mises en forme propres au
+#     jumeau C# : noms, colonnes, libellés de tableaux, pas des résultats manquants) ;
+#     la 61e est c22_l02 (cellule 22), valeur DIFFÉRENTE de la référence Rust (libellé
+#     « 70 ordres possibles. » contre « 70 affectations de niveaux. »), voir « Revue
+#     #32835 » ci-dessous. Le socle (états, croyances, census WSE, suites de
+#     Kreps-Wilson, vérificateurs) est mesuré par les 25 lignes présentes des trois
+#     côtés.
+#
+# Revue #32835 (2026-12-22, myia-po-2027:CoursIA) — quatre mesures déclarent un écart
+# de valeur entre Rust et ses jumeaux (côté Python pour les quatre, côté C# en plus
+# pour c22_l02), le temps que la correction demandée par la revue (« dans les trois
+# jumeaux ») soit portée côté Python et C#, tenus par d'autres lanes (PR #33150 en
+# cours sur le jumeau Python). La référence de ces quatre mesures est le côté Rust :
+#   - c09_l01, c09_l04, c09_l05 (cellule Rust 9, Python 10) : le carnet Rust porte la correction
+#     mu_A (mu(racine)=1, mu(a)=mu(b)=1/2) ; Python imprime encore les anciennes
+#     valeurs (0.0) ; écart déclaré `absent` côté Python, référence = Rust ;
+#   - c22_l02 (cellule Rust 22, Python 23) : Rust imprime « 70 affectations de niveaux. » (revue
+#     #32835) ; Python et C# impriment encore « 70 ordres possibles. » ; écart
+#     déclaré `absent` des deux côtés, référence = Rust.
+# Ces quatre déclarations se retirent (référence Python et motif commun rétablis)
+# quand les jumeaux Python et C# auront reçu la correction.
+#
+# Fusion de #33150 (2026-12-23, myia-po-2027:CoursIA, PR #32835) : le jumeau Python a
+# gagné en position 0 une cellule raw de vignette (image de couverture, #27750), sans
+# changement de code ni de sortie. Les rangs `cell` du côté Python sont décalés de +1
+# sur les 86 mesures et dans les commentaires d'en-tête ; côtés Rust et C# inchangés.
+#
+# Témoins négatifs rejoués contre l'organe (script rejoue_temoins_11d.py, scratch de
+# la lane, avant livraison) : témoin positif 86/86 `OK` et 60 absences `confirmed` à
+# la livraison (65 absences ou différences `confirmed` après le 2026-12-22 : 61 côté
+# C# et 4 côté Python, voir « Revue #32835 ») ;
+# A. cellule 04 du Rust recopiée du C# 04 -> c04_l02 à c04_l10 en échec ;
+# B. cellule 07 du Rust, `payoff_espere,` renommé -> c07_l01 en échec ;
+# C. cellule 17 du Rust, `0.8       1.000e-02` -> `0.9       1.000e-02` -> c17_l02 ;
+# D. cellule 28 du Rust, `eps=0.1 ecart max = 0.289875` -> `0.289876` -> c28_l09 ;
+# E. cellule 11 du Rust, `2 equilibres` -> `3 equilibres` -> c11_l01 ;
+# F. cellule 33 du Rust recopiée du C# 32 -> c33_l01 en échec ;
+# G. côté C#, cellule 04, `16 historiques, 9 terminaux` -> `8 terminaux` -> c04_l01 ;
+# H. côté C#, cellule 27, `eps=0.1 ecart max = 0.289875` -> `0.289876` -> c28_l09 ;
+# I. côté C#, cellule 05 recopiée du Rust 05 -> absence démentie, c05_l01 en échec.
+# J. cellule 14 du Rust, bloc `sigma = cdf`, frontière `mu(be) = 1/3` ->
+#    `rationnel : True` basculé en `False` -> c14_l16 en échec (seule) ;
+# K. cellule 14 du Rust, bloc `sigma = cdf`, `mu(be) = 97/300` ->
+#    `rationnel : False` basculé en `True` -> c14_l17 en échec (seule) ;
+# L. cellule 14 du Rust, bloc `sigma = cdg`, frontière `mu(be) = 1/3` ->
+#    `rationnel : True` basculé en `False` -> c14_l18 en échec (seule) ;
+# M. cellule 14 du Rust, bloc `sigma = cdg`, `mu(be) = 97/300` ->
+#    `rationnel : True` basculé en `False` -> c14_l19 en échec (seule).
+# J et K sont les deux mutants signalés par la revue Hermes du 2026-12-18 (PR #32835) :
+# ces verdicts sont CALCULÉS (`seq_rationnel`), ce sont les lignes qui prouvent le seuil
+# `mu(be) >= 1/3` ; leurs motifs sont ancrés sur l'en-tête de bloc, parce que la ligne
+# de la frontière est textuellement identique dans les deux blocs.
+#
+# Cellules non comparées ligne à ligne (motif relevé à la livraison) :
+#   - cellule 01 du Rust (02 en Python) : configuration evcxr du portage Rust (`:timing on`, trois `:dep`,
+#     ligne de tête « Tete compilee : ... ») contre la ligne de version Python
+#     (numpy, matplotlib) : écart d'environnement déclaré, hors registre ;
+#   - cellule 05 du Rust (06 en Python ; figure de l'arbre, seule figure du carnet) : Python commet une image
+#     PNG en sortie `display_data` ; C# écrit une ligne de synthèse (« Figure SVG
+#     (arbre, payoffs, ensembles d'information) : 6466 caracteres, 72 lignes ») ; le
+#     portage Rust émet le SVG de `plotters` (900 x 500) dans une sortie `text/html`
+#     (34 éléments `<text>` : titre « Arbre du jeu (variante alpha) », 9 payoffs,
+#     J1/J2/J3, I2, I3). La ligne stdout de la cellule (dictionnaire des ensembles
+#     d'information) est, elle, mesurée. Contrôle structurel seul à la livraison, pas
+#     de comparaison de pixels ;
+#   - cellule 14 du Rust (15 en Python) : 19 lignes mesurées sur 48 (15 à la livraison, plus les quatre
+#     verdicts `rationnel : True/False` des lignes 27, 29, 33 et 35 de la sortie —
+#     seuil `mu(be) >= 1/3` et son miroir `mu(be) <= 1/3`, à la frontière et à
+#     1/100 sous le seuil — ajoutés le 2026-12-20 après la revue Hermes de la PR
+#     #32835). Hors registre : les tableaux et les
+#     lignes dont la mise en forme est propre à chaque langage (en-têtes à deux
+#     colonnes, séparateurs, arrondis d'affichage des répartitions). À la livraison,
+#     les 59 lignes stdout de la cellule Rust sont identiques au Python.
+#
+# `:timing on` est posé en cellule 01 : les 16 cellules de code Rust terminent donc leur
+# sortie par un bloc `text/html` du noyau (`Took ...ms`), et 14 d'entre elles affichent
+# en outre un `()` (valeur unité de l'expression finale). Sorties réelles du noyau
+# evcxr, laissées telles quelles.
+#
+# La page de spécification est l'issue #32577 (station 3b du lot #32246), qui porte le
+# registre complet et ses attendus testables.
+# À corriger À LA MAIN si une divergence est un écart d'API documenté : le fichier
+# n'est jamais réécrit par l'outil une fois présent.
+- name: "GameTheory-11d RaffinementsSequentiels"
+  family: GameTheory
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-11d-Raffinements-Sequentiels-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-11d-Raffinements-Sequentiels-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-11d-Raffinements-Sequentiels-Rust.ipynb
+  known_differences:
+    - "2026-12-20 (myia-po-2027:CoursIA, revue Hermes #32835) : la section « Lecture du dénombrement » (cellule markdown 24 côté Python, 23 côté Rust, titre « ### Lecture du denombrement ») existe côté Python et côté Rust, pas côté C# ; le portage Rust garde la structure de cellules du jumeau Python d'avant sa vignette (#33150 : cellule raw en position 0, côté Python seul). Écart hérité du 2026-12-03 (#18874, tranche 2), déjà déclaré dans twin_pairs.d/gametheory-11d-raffinements-sequentiels.yaml ; il est déclaré ici parce que check_twin_alignment.py lit la famille rust_conformance.d comme une famille à part. Aucune autre divergence de structure de sections entre Python et Rust."
+  measures:
+    - id: c04_l01
+      description: "Cellule 04, ligne 1 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: '(16\s+historiques,\s+9\s+terminaux)'
+        rust:
+          cell: 4
+          pattern: '(16\s+historiques,\s+9\s+terminaux)'
+        csharp:
+          cell: 4
+          pattern: '(16\s+historiques,\s+9\s+terminaux)'
+    - id: c04_l02
+      description: "Cellule 04, ligne 2 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: '(\(''c'',\)\s+\->\s+\(3,\s+0,\s+0\))'
+        rust:
+          cell: 4
+          pattern: '(\(''c'',\)\s+\->\s+\(3,\s+0,\s+0\))'
+        csharp:
+          cell: 4
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 4 (sortie de 362 caracteres contre 352 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c04_l03
+      description: "Cellule 04, ligne 3 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: '(\(''a'',\s+''d'',\s+''f''\)\s+\->\s+\(1,\s+2,\s+0\))'
+        rust:
+          cell: 4
+          pattern: '(\(''a'',\s+''d'',\s+''f''\)\s+\->\s+\(1,\s+2,\s+0\))'
+        csharp:
+          cell: 4
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 4 (sortie de 362 caracteres contre 352 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c04_l04
+      description: "Cellule 04, ligne 4 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: '(\(''a'',\s+''d'',\s+''g''\)\s+\->\s+\(0,\s+2,\s+2\))'
+        rust:
+          cell: 4
+          pattern: '(\(''a'',\s+''d'',\s+''g''\)\s+\->\s+\(0,\s+2,\s+2\))'
+        csharp:
+          cell: 4
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 4 (sortie de 362 caracteres contre 352 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c04_l05
+      description: "Cellule 04, ligne 5 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: '(\(''a'',\s+''e'',\s+''f''\)\s+\->\s+\(0,\s+1,\s+0\))'
+        rust:
+          cell: 4
+          pattern: '(\(''a'',\s+''e'',\s+''f''\)\s+\->\s+\(0,\s+1,\s+0\))'
+        csharp:
+          cell: 4
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 4 (sortie de 362 caracteres contre 352 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c04_l06
+      description: "Cellule 04, ligne 6 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: '(\(''a'',\s+''e'',\s+''g''\)\s+\->\s+\(0,\s+1,\s+2\))'
+        rust:
+          cell: 4
+          pattern: '(\(''a'',\s+''e'',\s+''g''\)\s+\->\s+\(0,\s+1,\s+2\))'
+        csharp:
+          cell: 4
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 4 (sortie de 362 caracteres contre 352 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c04_l07
+      description: "Cellule 04, ligne 7 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: '(\(''b'',\s+''d'',\s+''f''\)\s+\->\s+\(0,\s+2,\s+0\))'
+        rust:
+          cell: 4
+          pattern: '(\(''b'',\s+''d'',\s+''f''\)\s+\->\s+\(0,\s+2,\s+0\))'
+        csharp:
+          cell: 4
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 4 (sortie de 362 caracteres contre 352 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c04_l08
+      description: "Cellule 04, ligne 8 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: '(\(''b'',\s+''d'',\s+''g''\)\s+\->\s+\(0,\s+2,\s+2\))'
+        rust:
+          cell: 4
+          pattern: '(\(''b'',\s+''d'',\s+''g''\)\s+\->\s+\(0,\s+2,\s+2\))'
+        csharp:
+          cell: 4
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 4 (sortie de 362 caracteres contre 352 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c04_l09
+      description: "Cellule 04, ligne 9 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: '(\(''b'',\s+''e'',\s+''f''\)\s+\->\s+\(0,\s+1,\s+4\))'
+        rust:
+          cell: 4
+          pattern: '(\(''b'',\s+''e'',\s+''f''\)\s+\->\s+\(0,\s+1,\s+4\))'
+        csharp:
+          cell: 4
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 4 (sortie de 362 caracteres contre 352 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c04_l10
+      description: "Cellule 04, ligne 10 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: '(\(''b'',\s+''e'',\s+''g''\)\s+\->\s+\(0,\s+1,\s+0\))'
+        rust:
+          cell: 4
+          pattern: '(\(''b'',\s+''e'',\s+''g''\)\s+\->\s+\(0,\s+1,\s+0\))'
+        csharp:
+          cell: 4
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 4 (sortie de 362 caracteres contre 352 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c05_l01
+      description: "Cellule 05, ligne 1 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: '(Ensembles\s+d''information\s+:\s+\{''I1'':\s+\[\(\)\],\s+''I2'':\s+\[\(''a'',\),\s+\(''b'',\)\],\s+''I3'':\s+\[\(''a'',\s+''d''\),\s+\(''a'',\s+''e''\),\s+\(''b'',\s+''d''\),\s+\(''b'',\s+''e''\)\]\})'
+        rust:
+          cell: 5
+          pattern: '(Ensembles\s+d''information\s+:\s+\{''I1'':\s+\[\(\)\],\s+''I2'':\s+\[\(''a'',\),\s+\(''b'',\)\],\s+''I3'':\s+\[\(''a'',\s+''d''\),\s+\(''a'',\s+''e''\),\s+\(''b'',\s+''d''\),\s+\(''b'',\s+''e''\)\]\})'
+        csharp:
+          cell: 5
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 5 (sortie de 784 caracteres contre 119 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c07_l01
+      description: "Cellule 07, ligne 1 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: '(Moteur\s+charge\s+:\s+payoff_espere,\s+proba_atteinte,\s+croyances_bayesiennes,\s+seq_rationnel,\s+sigma_depuis)'
+        rust:
+          cell: 7
+          pattern: '(Moteur\s+charge\s+:\s+payoff_espere,\s+proba_atteinte,\s+croyances_bayesiennes,\s+seq_rationnel,\s+sigma_depuis)'
+        csharp:
+          cell: 7
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 7 (sortie de 258 caracteres contre 98 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c09_l01
+      description: "Cellule 09, ligne 1 de la sortie texte"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 10
+          pattern: '(Croyances\s+de\s+A\s+:\s+\{\(\):\s+0\.0,\s+\(''a'',\):\s+0\.0,\s+\(''b'',\):\s+0\.0,\s+\(''a'',\s+''d''\):\s+0\.0,\s+\(''a'',\s+''e''\):\s+0\.0,\s+\(''b'',\s+''d''\):\s+0\.0,\s+\(''b'',\s+''e''\):\s+1\.0\})'
+          absent: >-
+            Écart déclaré le 2026-12-22 (revue #32835) : le carnet Rust applique la correction demandée (mu_A : mu(racine)=1, mu(a)=mu(b)=1/2) ; le jumeau Python imprime encore les anciennes valeurs (0.0). Valeur différente de la référence Rust, vérifiée par l'organe ; à remettre en référence Python quand le jumeau Python aura reçu la même correction (la PR #33150, fusionnée le 2026-12-22, n'a pas porté cette correction : elle reste attendue côté Python).
+        rust:
+          cell: 9
+          pattern: '(Croyances\s+de\s+A\s+:\s+\{\(\):\s+1\.0,\s+\(''a'',\):\s+0\.5,\s+\(''b'',\):\s+0\.5,\s+\(''a'',\s+''d''\):\s+0\.0,\s+\(''a'',\s+''e''\):\s+0\.0,\s+\(''b'',\s+''d''\):\s+0\.0,\s+\(''b'',\s+''e''\):\s+1\.0\})'
+        csharp:
+          cell: 9
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 9 (sortie de 592 caracteres contre 464 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c09_l02
+      description: "Cellule 09, ligne 2 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: '(Bayes\s+sous\s+sigma_A\s+\(None\s+=\s+non\s+atteint\)\s+:\s+\{\(\):\s+1\.0,\s+\(''a'',\):\s+None,\s+\(''b'',\):\s+None,\s+\(''a'',\s+''d''\):\s+None,\s+\(''a'',\s+''e''\):\s+None,\s+\(''b'',\s+''d''\):\s+None,\s+\(''b'',\s+''e''\):\s+None\})'
+        rust:
+          cell: 9
+          pattern: '(Bayes\s+sous\s+sigma_A\s+\(None\s+=\s+non\s+atteint\)\s+:\s+\{\(\):\s+1\.0,\s+\(''a'',\):\s+None,\s+\(''b'',\):\s+None,\s+\(''a'',\s+''d''\):\s+None,\s+\(''a'',\s+''e''\):\s+None,\s+\(''b'',\s+''d''\):\s+None,\s+\(''b'',\s+''e''\):\s+None\})'
+        csharp:
+          cell: 9
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 9 (sortie de 592 caracteres contre 464 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c09_l03
+      description: "Cellule 09, ligne 3 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: '(Violations\s+de\s+rationalite\s+sequentielle\s+:\s+aucune)'
+        rust:
+          cell: 9
+          pattern: '(Violations\s+de\s+rationalite\s+sequentielle\s+:\s+aucune)'
+        csharp:
+          cell: 9
+          pattern: '(Violations\s+de\s+rationalite\s+sequentielle\s+:\s+aucune)'
+    - id: c09_l04
+      description: "Cellule 09, ligne 4 de la sortie texte"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 10
+          pattern: '(I1\s+\(J1\)\s+:\s+\{''a'':\s+0\.0,\s+''b'':\s+0\.0,\s+''c'':\s+0\.0\}\s+\->\s+joue\s+c)'
+          absent: >-
+            Écart déclaré le 2026-12-22 (revue #32835) : avec la correction de mu_A côté Rust (mu(racine)=1, mu(a)=mu(b)=1/2), la ligne devient {'a': 1.0, 'b': 0.0, 'c': 3.0} -> joue c ; le jumeau Python imprime encore les anciennes valeurs (0.0). Valeur différente de la référence Rust, vérifiée par l'organe ; à remettre en référence Python quand le jumeau Python aura reçu la même correction (la PR #33150, fusionnée le 2026-12-22, n'a pas porté cette correction : elle reste attendue côté Python).
+        rust:
+          cell: 9
+          pattern: '(I1\s+\(J1\)\s+:\s+\{''a'':\s+1\.0,\s+''b'':\s+0\.0,\s+''c'':\s+3\.0\}\s+\->\s+joue\s+c)'
+        csharp:
+          cell: 9
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 9 (sortie de 592 caracteres contre 464 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c09_l05
+      description: "Cellule 09, ligne 5 de la sortie texte"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 10
+          pattern: '(I2\s+\(J2\)\s+:\s+\{''d'':\s+0\.0,\s+''e'':\s+0\.0\}\s+\->\s+joue\s+d)'
+          absent: >-
+            Écart déclaré le 2026-12-22 (revue #32835) : avec la correction de mu_A côté Rust (mu(racine)=1, mu(a)=mu(b)=1/2), la ligne devient {'d': 2.0, 'e': 1.0} -> joue d ; le jumeau Python imprime encore les anciennes valeurs (0.0). Valeur différente de la référence Rust, vérifiée par l'organe ; à remettre en référence Python quand le jumeau Python aura reçu la même correction (la PR #33150, fusionnée le 2026-12-22, n'a pas porté cette correction : elle reste attendue côté Python).
+        rust:
+          cell: 9
+          pattern: '(I2\s+\(J2\)\s+:\s+\{''d'':\s+2\.0,\s+''e'':\s+1\.0\}\s+\->\s+joue\s+d)'
+        csharp:
+          cell: 9
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 9 (sortie de 592 caracteres contre 464 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c09_l06
+      description: "Cellule 09, ligne 6 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: '(I3\s+\(J3\)\s+:\s+\{''f'':\s+4\.0,\s+''g'':\s+0\.0\}\s+\->\s+joue\s+f)'
+        rust:
+          cell: 9
+          pattern: '(I3\s+\(J3\)\s+:\s+\{''f'':\s+4\.0,\s+''g'':\s+0\.0\}\s+\->\s+joue\s+f)'
+        csharp:
+          cell: 9
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 9 (sortie de 592 caracteres contre 464 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c11_l01
+      description: "Cellule 11, ligne 1 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: '(2\s+equilibres\s+sequentiels\s+faibles\s+purs\s+sur\s+12\s+profils\s+:)'
+        rust:
+          cell: 11
+          pattern: '(2\s+equilibres\s+sequentiels\s+faibles\s+purs\s+sur\s+12\s+profils\s+:)'
+        csharp:
+          cell: 11
+          pattern: '(2\s+equilibres\s+sequentiels\s+faibles\s+purs\s+sur\s+12\s+profils\s+:)'
+    - id: c11_l02
+      description: "Cellule 11, ligne 2 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: '(sigma\s+=\s+cdf\s+croyances\s+porteuses\s+:\s+\{\(\):\s+1\.0,\s+\(''b'',\):\s+1\.0,\s+\(''b'',\s+''e''\):\s+1\.0\})'
+        rust:
+          cell: 11
+          pattern: '(sigma\s+=\s+cdf\s+croyances\s+porteuses\s+:\s+\{\(\):\s+1\.0,\s+\(''b'',\):\s+1\.0,\s+\(''b'',\s+''e''\):\s+1\.0\})'
+        csharp:
+          cell: 11
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 11 (sortie de 227 caracteres contre 228 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c11_l03
+      description: "Cellule 11, ligne 3 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: '(sigma\s+=\s+cdg\s+croyances\s+porteuses\s+:\s+\{\(\):\s+1\.0,\s+\(''b'',\):\s+1\.0,\s+\(''b'',\s+''d''\):\s+0\.75,\s+\(''b'',\s+''e''\):\s+0\.25\})'
+        rust:
+          cell: 11
+          pattern: '(sigma\s+=\s+cdg\s+croyances\s+porteuses\s+:\s+\{\(\):\s+1\.0,\s+\(''b'',\):\s+1\.0,\s+\(''b'',\s+''d''\):\s+0\.75,\s+\(''b'',\s+''e''\):\s+0\.25\})'
+        csharp:
+          cell: 11
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 11 (sortie de 227 caracteres contre 228 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c14_l01
+      description: "Cellule 14, ligne 1 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(Census\s+EXACT\s+des\s+12\s+profils\s+purs\s+\(contraintes\s+en\s+rationnels\))'
+        rust:
+          cell: 14
+          pattern: '(Census\s+EXACT\s+des\s+12\s+profils\s+purs\s+\(contraintes\s+en\s+rationnels\))'
+        csharp:
+          cell: 14
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 14 (sortie de 5948 caracteres contre 3971 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c14_l02
+      description: "Cellule 14, ligne 2 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(sigma\s+=\s+cdf\s+WSE\s+I1\s+fixe\s+OK\s+\|\s+I2\s+libre\s+OK\s+\|\s+I3\s+libre\s+OK)'
+        rust:
+          cell: 14
+          pattern: '(sigma\s+=\s+cdf\s+WSE\s+I1\s+fixe\s+OK\s+\|\s+I2\s+libre\s+OK\s+\|\s+I3\s+libre\s+OK)'
+        csharp:
+          cell: 14
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 14 (sortie de 5948 caracteres contre 3971 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c14_l03
+      description: "Cellule 14, ligne 3 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(sigma\s+=\s+cdg\s+WSE\s+I1\s+fixe\s+OK\s+\|\s+I2\s+libre\s+OK\s+\|\s+I3\s+libre\s+OK)'
+        rust:
+          cell: 14
+          pattern: '(sigma\s+=\s+cdg\s+WSE\s+I1\s+fixe\s+OK\s+\|\s+I2\s+libre\s+OK\s+\|\s+I3\s+libre\s+OK)'
+        csharp:
+          cell: 14
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 14 (sortie de 5948 caracteres contre 3971 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c14_l04
+      description: "Cellule 14, ligne 4 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(WSE\s+purs\s+:\s+census\s+exact\s+\[''cdf'',\s+''cdg''\]\s+\|\s+grille\s+au\s+pas\s+1/4\s+\[''cdf'',\s+''cdg''\])'
+        rust:
+          cell: 14
+          pattern: '(WSE\s+purs\s+:\s+census\s+exact\s+\[''cdf'',\s+''cdg''\]\s+\|\s+grille\s+au\s+pas\s+1/4\s+\[''cdf'',\s+''cdg''\])'
+        csharp:
+          cell: 14
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 14 (sortie de 5948 caracteres contre 3971 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c14_l05
+      description: "Cellule 14, ligne 5 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(sigma\s+=\s+cdf\s+:\s+\-2\*mu\[\(''a'',\s+''d''\)\]\s+\-2\*mu\[\(''a'',\s+''e''\)\]\s+\-2\*mu\[\(''b'',\s+''d''\)\]\s+\+4\*mu\[\(''b'',\s+''e''\)\]\s+>=\s+0\s+<=>\s+mu\(be\)\s+>=\s+1/3)'
+        rust:
+          cell: 14
+          pattern: '(sigma\s+=\s+cdf\s+:\s+\-2\*mu\[\(''a'',\s+''d''\)\]\s+\-2\*mu\[\(''a'',\s+''e''\)\]\s+\-2\*mu\[\(''b'',\s+''d''\)\]\s+\+4\*mu\[\(''b'',\s+''e''\)\]\s+>=\s+0\s+<=>\s+mu\(be\)\s+>=\s+1/3)'
+        csharp:
+          cell: 14
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 14 (sortie de 5948 caracteres contre 3971 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c14_l06
+      description: "Cellule 14, ligne 6 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(sigma\s+=\s+cdg\s+:\s+\+2\*mu\[\(''a'',\s+''d''\)\]\s+\+2\*mu\[\(''a'',\s+''e''\)\]\s+\+2\*mu\[\(''b'',\s+''d''\)\]\s+\-4\*mu\[\(''b'',\s+''e''\)\]\s+>=\s+0\s+<=>\s+mu\(be\)\s+<=\s+1/3)'
+        rust:
+          cell: 14
+          pattern: '(sigma\s+=\s+cdg\s+:\s+\+2\*mu\[\(''a'',\s+''d''\)\]\s+\+2\*mu\[\(''a'',\s+''e''\)\]\s+\+2\*mu\[\(''b'',\s+''d''\)\]\s+\-4\*mu\[\(''b'',\s+''e''\)\]\s+>=\s+0\s+<=>\s+mu\(be\)\s+<=\s+1/3)'
+        csharp:
+          cell: 14
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 14 (sortie de 5948 caracteres contre 3971 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c14_l07
+      description: "Cellule 14, ligne 7 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(sigma\s+=\s+cdf\s+:\s+mu\(be\)\s+>=\s+1/3)'
+        rust:
+          cell: 14
+          pattern: '(sigma\s+=\s+cdf\s+:\s+mu\(be\)\s+>=\s+1/3)'
+        csharp:
+          cell: 14
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 14 (sortie de 5948 caracteres contre 3971 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c14_l08
+      description: "Cellule 14, ligne 8 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(sigma\s+=\s+cdg\s+:\s+mu\(be\)\s+<=\s+1/3)'
+        rust:
+          cell: 14
+          pattern: '(sigma\s+=\s+cdg\s+:\s+mu\(be\)\s+<=\s+1/3)'
+        csharp:
+          cell: 14
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 14 (sortie de 5948 caracteres contre 3971 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c14_l09
+      description: "Cellule 14, ligne 9 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(La\s+FACE\s+ou\s+les\s+deux\s+regions\s+se\s+rencontrent)'
+        rust:
+          cell: 14
+          pattern: '(La\s+FACE\s+ou\s+les\s+deux\s+regions\s+se\s+rencontrent)'
+        csharp:
+          cell: 14
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 14 (sortie de 5948 caracteres contre 3971 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c14_l10
+      description: "Cellule 14, ligne 10 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(mu\(be\)=1/3,\s+tout\s+sur\s+ad\s+\->\s+cdf:\s+rationnel\s+\|\s+cdg:\s+rationnel)'
+        rust:
+          cell: 14
+          pattern: '(mu\(be\)=1/3,\s+tout\s+sur\s+ad\s+\->\s+cdf:\s+rationnel\s+\|\s+cdg:\s+rationnel)'
+        csharp:
+          cell: 14
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 14 (sortie de 5948 caracteres contre 3971 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c14_l11
+      description: "Cellule 14, ligne 11 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(mu\(be\)=1/4\s+\(repartition\s+1/3\s+1/3\s+1/3\)\s+\->\s+cdf:\s+NON\s+rationnel\s+\|\s+cdg:\s+rationnel)'
+        rust:
+          cell: 14
+          pattern: '(mu\(be\)=1/4\s+\(repartition\s+1/3\s+1/3\s+1/3\)\s+\->\s+cdf:\s+NON\s+rationnel\s+\|\s+cdg:\s+rationnel)'
+        csharp:
+          cell: 14
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 14 (sortie de 5948 caracteres contre 3971 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c14_l12
+      description: "Cellule 14, ligne 12 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(mu\(be\)=1/2\s+\(repartition\s+1/3\s+1/3\s+1/3\)\s+\->\s+cdf:\s+rationnel\s+\|\s+cdg:\s+NON\s+rationnel)'
+        rust:
+          cell: 14
+          pattern: '(mu\(be\)=1/2\s+\(repartition\s+1/3\s+1/3\s+1/3\)\s+\->\s+cdf:\s+rationnel\s+\|\s+cdg:\s+NON\s+rationnel)'
+        csharp:
+          cell: 14
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 14 (sortie de 5948 caracteres contre 3971 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c14_l13
+      description: "Cellule 14, ligne 13 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(1/3\s+est\-il\s+un\s+multiple\s+de\s+1/4\s+\?\s+False)'
+        rust:
+          cell: 14
+          pattern: '(1/3\s+est\-il\s+un\s+multiple\s+de\s+1/4\s+\?\s+False)'
+        csharp:
+          cell: 14
+          pattern: '(1/3\s+est\-il\s+un\s+multiple\s+de\s+1/4\s+\?\s+False)'
+    - id: c14_l14
+      description: "Cellule 14, ligne 14 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(sigma\s+=\s+cdf,\s+mu\(be\)\s+=\s+0\s+:\s+rationnel\s+:\s+False)'
+        rust:
+          cell: 14
+          pattern: '(sigma\s+=\s+cdf,\s+mu\(be\)\s+=\s+0\s+:\s+rationnel\s+:\s+False)'
+        csharp:
+          cell: 14
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 14 (sortie de 5948 caracteres contre 3971 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c14_l15
+      description: "Cellule 14, ligne 15 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(violations\s+:\s+\[\(''I3'',\s+\{''f'':\s+0\.0,\s+''g'':\s+2\.0\},\s+2\.0\)\])'
+        rust:
+          cell: 14
+          pattern: '(violations\s+:\s+\[\(''I3'',\s+\{''f'':\s+0\.0,\s+''g'':\s+2\.0\},\s+2\.0\)\])'
+        csharp:
+          cell: 14
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 14 (sortie de 5948 caracteres contre 3971 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c14_l16
+      description: "Cellule 14, ligne 16 de la sortie texte : bloc sigma = cdf, frontiere mu(be) = 1/3, verdict de l'oracle seq_rationnel"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(?:sigma\s+=\s+cdf\s*:\s*mu\(be\)\s*>=\s+1/3\s+mu\(be\)\s+=\s+1/3\s+\(frontiere\s+\)\s*->\s*rationnel\s*:\s*)(True|False)'
+        rust:
+          cell: 14
+          pattern: '(?:sigma\s+=\s+cdf\s*:\s*mu\(be\)\s*>=\s+1/3\s+mu\(be\)\s+=\s+1/3\s+\(frontiere\s+\)\s*->\s*rationnel\s*:\s*)(True|False)'
+        csharp:
+          cell: 14
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 14 (sortie de 5948 caracteres contre 3971 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c14_l17
+      description: "Cellule 14, ligne 17 de la sortie texte : bloc sigma = cdf, mu(be) = 97/300 (seuil - 1/100), verdict de l'oracle seq_rationnel"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(?:sigma\s+=\s+cdf\s*:\s*mu\(be\)\s*>=\s+1/3(?:[^\n]*\n){3}\s*mu\(be\)\s+=\s+97/300\s+\(seuil\s+-\s+1/100\s*\)\s*->\s*rationnel\s*:\s*)(True|False)'
+        rust:
+          cell: 14
+          pattern: '(?:sigma\s+=\s+cdf\s*:\s*mu\(be\)\s*>=\s+1/3(?:[^\n]*\n){3}\s*mu\(be\)\s+=\s+97/300\s+\(seuil\s+-\s+1/100\s*\)\s*->\s*rationnel\s*:\s*)(True|False)'
+        csharp:
+          cell: 14
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 14 (sortie de 5948 caracteres contre 3971 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c14_l18
+      description: "Cellule 14, ligne 18 de la sortie texte : bloc sigma = cdg, frontiere mu(be) = 1/3, verdict de l'oracle seq_rationnel"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(?:sigma\s+=\s+cdg\s*:\s*mu\(be\)\s*<=\s+1/3\s+mu\(be\)\s+=\s+1/3\s+\(frontiere\s+\)\s*->\s*rationnel\s*:\s*)(True|False)'
+        rust:
+          cell: 14
+          pattern: '(?:sigma\s+=\s+cdg\s*:\s*mu\(be\)\s*<=\s+1/3\s+mu\(be\)\s+=\s+1/3\s+\(frontiere\s+\)\s*->\s*rationnel\s*:\s*)(True|False)'
+        csharp:
+          cell: 14
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 14 (sortie de 5948 caracteres contre 3971 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c14_l19
+      description: "Cellule 14, ligne 19 de la sortie texte : bloc sigma = cdg, mu(be) = 97/300 (seuil - 1/100), verdict de l'oracle seq_rationnel"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(?:sigma\s+=\s+cdg\s*:\s*mu\(be\)\s*<=\s+1/3(?:[^\n]*\n){3}\s*mu\(be\)\s+=\s+97/300\s+\(seuil\s+-\s+1/100\s*\)\s*->\s*rationnel\s*:\s*)(True|False)'
+        rust:
+          cell: 14
+          pattern: '(?:sigma\s+=\s+cdg\s*:\s*mu\(be\)\s*<=\s+1/3(?:[^\n]*\n){3}\s*mu\(be\)\s+=\s+97/300\s+\(seuil\s+-\s+1/100\s*\)\s*->\s*rationnel\s*:\s*)(True|False)'
+        csharp:
+          cell: 14
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 14 (sortie de 5948 caracteres contre 3971 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c17_l01
+      description: "Cellule 17, ligne 1 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(eps\s+sigma_a\s+sigma_b\s+sigma_c\s+P\(be\)\s+mu\(be\)\s+mu\(a\))'
+        rust:
+          cell: 17
+          pattern: '(eps\s+sigma_a\s+sigma_b\s+sigma_c\s+P\(be\)\s+mu\(be\)\s+mu\(a\))'
+        csharp:
+          cell: 17
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 17 (sortie de 716 caracteres contre 603 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c17_l02
+      description: "Cellule 17, ligne 2 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(0\.1\s+0\.1\s+0\.1\s+0\.8\s+1\.000e\-02\s+0\.050000\s+0\.500000)'
+        rust:
+          cell: 17
+          pattern: '(0\.1\s+0\.1\s+0\.1\s+0\.8\s+1\.000e\-02\s+0\.050000\s+0\.500000)'
+        csharp:
+          cell: 17
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 17 (sortie de 716 caracteres contre 603 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c17_l03
+      description: "Cellule 17, ligne 3 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(0\.01\s+0\.01\s+0\.01\s+0\.98\s+1\.000e\-04\s+0\.005000\s+0\.500000)'
+        rust:
+          cell: 17
+          pattern: '(0\.01\s+0\.01\s+0\.01\s+0\.98\s+1\.000e\-04\s+0\.005000\s+0\.500000)'
+        csharp:
+          cell: 17
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 17 (sortie de 716 caracteres contre 603 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c17_l04
+      description: "Cellule 17, ligne 4 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(0\.001\s+0\.001\s+0\.001\s+0\.998\s+1\.000e\-06\s+0\.000500\s+0\.500000)'
+        rust:
+          cell: 17
+          pattern: '(0\.001\s+0\.001\s+0\.001\s+0\.998\s+1\.000e\-06\s+0\.000500\s+0\.500000)'
+        csharp:
+          cell: 17
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 17 (sortie de 716 caracteres contre 603 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c17_l05
+      description: "Cellule 17, ligne 5 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(0\.0001\s+0\.0001\s+0\.0001\s+0\.9998\s+1\.000e\-08\s+0\.000050\s+0\.500000)'
+        rust:
+          cell: 17
+          pattern: '(0\.0001\s+0\.0001\s+0\.0001\s+0\.9998\s+1\.000e\-08\s+0\.000050\s+0\.500000)'
+        csharp:
+          cell: 17
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 17 (sortie de 716 caracteres contre 603 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c17_l06
+      description: "Cellule 17, ligne 6 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(1e\-06\s+1e\-06\s+1e\-06\s+0\.999998\s+1\.000e\-12\s+0\.000000\s+0\.500000)'
+        rust:
+          cell: 17
+          pattern: '(1e\-06\s+1e\-06\s+1e\-06\s+0\.999998\s+1\.000e\-12\s+0\.000000\s+0\.500000)'
+        csharp:
+          cell: 17
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 17 (sortie de 716 caracteres contre 603 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c17_l07
+      description: "Cellule 17, ligne 7 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(La\s+croyance\s+exigee\s+par\s+l''assessment\s+A\s+est\s+mu\(be\)\s+=\s+1\.)'
+        rust:
+          cell: 17
+          pattern: '(La\s+croyance\s+exigee\s+par\s+l''assessment\s+A\s+est\s+mu\(be\)\s+=\s+1\.)'
+        csharp:
+          cell: 17
+          pattern: '(La\s+croyance\s+exigee\s+par\s+l''assessment\s+A\s+est\s+mu\(be\)\s+=\s+1\.)'
+    - id: c17_l08
+      description: "Cellule 17, ligne 8 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(Le\s+long\s+de\s+TOUTE\s+suite\s+melangee\s+convergeant\s+vers\s+\(c,d,f\),\s+mu\(be\)\s+\->\s+0\.)'
+        rust:
+          cell: 17
+          pattern: '(Le\s+long\s+de\s+TOUTE\s+suite\s+melangee\s+convergeant\s+vers\s+\(c,d,f\),\s+mu\(be\)\s+\->\s+0\.)'
+        csharp:
+          cell: 17
+          pattern: '(Le\s+long\s+de\s+TOUTE\s+suite\s+melangee\s+convergeant\s+vers\s+\(c,d,f\),\s+mu\(be\)\s+\->\s+0\.)'
+    - id: c17_l09
+      description: "Cellule 17, ligne 9 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(=>\s+aucune\s+suite\s+ne\s+produit\s+la\s+croyance\s+de\s+A\s+:\s+A\s+n''est\s+pas\s+KW\-coherent,\s+donc\s+pas\s+SE\.)'
+        rust:
+          cell: 17
+          pattern: '(=>\s+aucune\s+suite\s+ne\s+produit\s+la\s+croyance\s+de\s+A\s+:\s+A\s+n''est\s+pas\s+KW\-coherent,\s+donc\s+pas\s+SE\.)'
+        csharp:
+          cell: 17
+          pattern: '(=>\s+aucune\s+suite\s+ne\s+produit\s+la\s+croyance\s+de\s+A\s+:\s+A\s+n''est\s+pas\s+KW\-coherent,\s+donc\s+pas\s+SE\.)'
+    - id: c20_l01
+      description: "Cellule 20, ligne 1 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: '(Verificateurs\s+charges\s+:\s+verifier_PL,\s+verifier_P,\s+verifier_B,\s+verdict_pbe)'
+        rust:
+          cell: 20
+          pattern: '(Verificateurs\s+charges\s+:\s+verifier_PL,\s+verifier_P,\s+verifier_B,\s+verdict_pbe)'
+        csharp:
+          cell: 20
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 20 (sortie de 70 caracteres contre 73 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c22_l01
+      description: "Cellule 22, ligne 1 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: '(Ordres\s+satisfaisant\s+P1\s+en\s+b\s+ET\s+P2\s+en\s+be\s+:\s+0)'
+        rust:
+          cell: 22
+          pattern: '(Ordres\s+satisfaisant\s+P1\s+en\s+b\s+ET\s+P2\s+en\s+be\s+:\s+0)'
+        csharp:
+          cell: 22
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 22 (sortie de 371 caracteres contre 114 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c22_l02
+      description: "Cellule 22, ligne 2 de la sortie texte"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 23
+          pattern: '(Temoin\s+positif\s+\(mu\(bd\)=1\s+au\s+lieu\s+de\s+mu\(be\)=1\)\s+:\s+70\s+ordres\s+possibles\.)'
+          absent: >-
+            Libellé non propagé (revue #32835, 2026-12-22) : Python imprime encore « 70 ordres possibles. » ; la revue demande « 70 affectations de niveaux » dans les trois jumeaux, Rust fait, Python différé (la PR #33150 a fusionné le 2026-12-22 sans ce libellé ; il reste attendu côté Python). Valeur différente de la référence Rust, vérifiée par l'organe.
+        rust:
+          cell: 22
+          pattern: '(Temoin\s+positif\s+\(mu\(bd\)=1\s+au\s+lieu\s+de\s+mu\(be\)=1\)\s+:\s+70\s+affectations\s+de\s+niveaux\.)'
+        csharp:
+          cell: 22
+          pattern: '(Temoin\s+positif\s+\(mu\(bd\)=1\s+au\s+lieu\s+de\s+mu\(be\)=1\)\s+:\s+70\s+ordres\s+possibles\.)'
+          absent: >-
+            Libellé non propagé (revue #32835, 2026-12-22) : le jumeau C# imprime encore « 70 ordres possibles. » ; la revue demande « 70 affectations de niveaux » dans les trois jumeaux, Rust fait, C# différé au lot C# (hors périmètre de cette PR). Valeur différente de la référence Rust, vérifiée par l'organe.
+    - id: c26_l01
+      description: "Cellule 26, ligne 1 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: '(Croyances\s+de\s+l''assessment\s+:\s+\{\(''a'',\):\s+0\.5,\s+\(''b'',\):\s+0\.5,\s+\(''a'',\s+''d''\):\s+0\.25,\s+\(''a'',\s+''e''\):\s+0\.25,\s+\(''b'',\s+''d''\):\s+0\.25,\s+\(''b'',\s+''e''\):\s+0\.25\})'
+        rust:
+          cell: 26
+          pattern: '(Croyances\s+de\s+l''assessment\s+:\s+\{\(''a'',\):\s+0\.5,\s+\(''b'',\):\s+0\.5,\s+\(''a'',\s+''d''\):\s+0\.25,\s+\(''a'',\s+''e''\):\s+0\.25,\s+\(''b'',\s+''d''\):\s+0\.25,\s+\(''b'',\s+''e''\):\s+0\.25\})'
+        csharp:
+          cell: 25
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 25 (sortie de 778 caracteres contre 711 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c26_l02
+      description: "Cellule 26, ligne 2 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: '(Bayes\s+sur\s+le\s+profil\s+pur\s+:\s+\{\(\):\s+1\.0,\s+\(''a'',\):\s+None,\s+\(''b'',\):\s+None,\s+\(''a'',\s+''d''\):\s+None,\s+\(''a'',\s+''e''\):\s+None,\s+\(''b'',\s+''d''\):\s+None,\s+\(''b'',\s+''e''\):\s+None\})'
+        rust:
+          cell: 26
+          pattern: '(Bayes\s+sur\s+le\s+profil\s+pur\s+:\s+\{\(\):\s+1\.0,\s+\(''a'',\):\s+None,\s+\(''b'',\):\s+None,\s+\(''a'',\s+''d''\):\s+None,\s+\(''a'',\s+''e''\):\s+None,\s+\(''b'',\s+''d''\):\s+None,\s+\(''b'',\s+''e''\):\s+None\})'
+        csharp:
+          cell: 25
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 25 (sortie de 778 caracteres contre 711 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c26_l03
+      description: "Cellule 26, ligne 3 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: '(\(None\s+=\s+ensemble\s+d''information\s+non\s+atteint\s+;\s+la\s+suite\s+bruitee\s+de\s+la\s+section\s+5\.1\s+les\s+atteint\))'
+        rust:
+          cell: 26
+          pattern: '(\(None\s+=\s+ensemble\s+d''information\s+non\s+atteint\s+;\s+la\s+suite\s+bruitee\s+de\s+la\s+section\s+5\.1\s+les\s+atteint\))'
+        csharp:
+          cell: 25
+          pattern: '(\(None\s+=\s+ensemble\s+d''information\s+non\s+atteint\s+;\s+la\s+suite\s+bruitee\s+de\s+la\s+section\s+5\.1\s+les\s+atteint\))'
+    - id: c26_l04
+      description: "Cellule 26, ligne 4 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: '(Violations\s+de\s+rationalite\s+sequentielle\s+:\s+aucune)'
+        rust:
+          cell: 26
+          pattern: '(Violations\s+de\s+rationalite\s+sequentielle\s+:\s+aucune)'
+        csharp:
+          cell: 25
+          pattern: '(Violations\s+de\s+rationalite\s+sequentielle\s+:\s+aucune)'
+    - id: c26_l05
+      description: "Cellule 26, ligne 5 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: '(sequentiel\s+:\s+OK)'
+        rust:
+          cell: 26
+          pattern: '(sequentiel\s+:\s+OK)'
+        csharp:
+          cell: 25
+          pattern: '(sequentiel\s+:\s+OK)'
+    - id: c26_l06
+      description: "Cellule 26, ligne 6 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: '(PL\s+:\s+OK)'
+        rust:
+          cell: 26
+          pattern: '(PL\s+:\s+OK)'
+        csharp:
+          cell: 25
+          pattern: '(PL\s+:\s+OK)'
+    - id: c26_l07
+      description: "Cellule 26, ligne 7 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: '(P\s+:\s+OK)'
+        rust:
+          cell: 26
+          pattern: '(P\s+:\s+OK)'
+        csharp:
+          cell: 25
+          pattern: '(P\s+:\s+OK)'
+    - id: c26_l08
+      description: "Cellule 26, ligne 8 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: '(B\s+:\s+OK)'
+        rust:
+          cell: 26
+          pattern: '(B\s+:\s+OK)'
+        csharp:
+          cell: 25
+          pattern: '(B\s+:\s+OK)'
+    - id: c26_l09
+      description: "Cellule 26, ligne 9 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: '(Temoin\s+du\s+verificateur\s+B\s+\(mu\(b\)=mu\(be\)=1/2\s+sous\s+sigma\(e\)=0\)\s+:)'
+        rust:
+          cell: 26
+          pattern: '(Temoin\s+du\s+verificateur\s+B\s+\(mu\(b\)=mu\(be\)=1/2\s+sous\s+sigma\(e\)=0\)\s+:)'
+        csharp:
+          cell: 25
+          pattern: '(Temoin\s+du\s+verificateur\s+B\s+\(mu\(b\)=mu\(be\)=1/2\s+sous\s+sigma\(e\)=0\)\s+:)'
+    - id: c26_l10
+      description: "Cellule 26, ligne 10 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: '(\["B2\s+infaisable\s+:\s+\(''b'',\)\s+\->\s+\(''b'',\s+''e''\)\s+traverse\s+une\s+action\s+de\s+probabilite\s+nulle",\s+"B3\s+:\s+\(''b'',\s+''e''\)\s+n''est\s+relie\s+a\s+aucune\s+autre\s+croyance\s+positive\s+de\s+sa\s+classe"\])'
+        rust:
+          cell: 26
+          pattern: '(\["B2\s+infaisable\s+:\s+\(''b'',\)\s+\->\s+\(''b'',\s+''e''\)\s+traverse\s+une\s+action\s+de\s+probabilite\s+nulle",\s+"B3\s+:\s+\(''b'',\s+''e''\)\s+n''est\s+relie\s+a\s+aucune\s+autre\s+croyance\s+positive\s+de\s+sa\s+classe"\])'
+        csharp:
+          cell: 25
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 25 (sortie de 778 caracteres contre 711 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c28_l01
+      description: "Cellule 28, ligne 1 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: '(eps\s+mu\(a\)\s+mu\(ad\)\s+mu\(ae\)\s+mu\(bd\)\s+mu\(be\)\s+\|\s+cible)'
+        rust:
+          cell: 28
+          pattern: '(eps\s+mu\(a\)\s+mu\(ad\)\s+mu\(ae\)\s+mu\(bd\)\s+mu\(be\)\s+\|\s+cible)'
+        csharp:
+          cell: 27
+          pattern: '(eps\s+mu\(a\)\s+mu\(ad\)\s+mu\(ae\)\s+mu\(bd\)\s+mu\(be\)\s+\|\s+cible)'
+    - id: c28_l02
+      description: "Cellule 28, ligne 2 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: '(0\.1\s+0\.500000\s+0\.225000\s+0\.275000\s+0\.225000\s+0\.275000\s+\|\s+1/2\s+puis\s+1/4)'
+        rust:
+          cell: 28
+          pattern: '(0\.1\s+0\.500000\s+0\.225000\s+0\.275000\s+0\.225000\s+0\.275000\s+\|\s+1/2\s+puis\s+1/4)'
+        csharp:
+          cell: 27
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 27 (sortie de 847 caracteres contre 855 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c28_l03
+      description: "Cellule 28, ligne 3 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: '(0\.01\s+0\.500000\s+0\.247500\s+0\.252500\s+0\.247500\s+0\.252500\s+\|\s+1/2\s+puis\s+1/4)'
+        rust:
+          cell: 28
+          pattern: '(0\.01\s+0\.500000\s+0\.247500\s+0\.252500\s+0\.247500\s+0\.252500\s+\|\s+1/2\s+puis\s+1/4)'
+        csharp:
+          cell: 27
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 27 (sortie de 847 caracteres contre 855 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c28_l04
+      description: "Cellule 28, ligne 4 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: '(0\.0001\s+0\.500000\s+0\.249975\s+0\.250025\s+0\.249975\s+0\.250025\s+\|\s+1/2\s+puis\s+1/4)'
+        rust:
+          cell: 28
+          pattern: '(0\.0001\s+0\.500000\s+0\.249975\s+0\.250025\s+0\.249975\s+0\.250025\s+\|\s+1/2\s+puis\s+1/4)'
+        csharp:
+          cell: 27
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 27 (sortie de 847 caracteres contre 855 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c28_l05
+      description: "Cellule 28, ligne 5 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: '(1e\-08\s+0\.500000\s+0\.250000\s+0\.250000\s+0\.250000\s+0\.250000\s+\|\s+1/2\s+puis\s+1/4)'
+        rust:
+          cell: 28
+          pattern: '(1e\-08\s+0\.500000\s+0\.250000\s+0\.250000\s+0\.250000\s+0\.250000\s+\|\s+1/2\s+puis\s+1/4)'
+        csharp:
+          cell: 27
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 27 (sortie de 847 caracteres contre 855 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c28_l06
+      description: "Cellule 28, ligne 6 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: '(Les\s+croyances\s+convergent\s+vers\s+\(1/2,\s+1/4,\s+1/4,\s+1/4,\s+1/4\)\s+:\s+gamma\s+est\s+KW\-coherent,)'
+        rust:
+          cell: 28
+          pattern: '(Les\s+croyances\s+convergent\s+vers\s+\(1/2,\s+1/4,\s+1/4,\s+1/4,\s+1/4\)\s+:\s+gamma\s+est\s+KW\-coherent,)'
+        csharp:
+          cell: 27
+          pattern: '(Les\s+croyances\s+convergent\s+vers\s+\(1/2,\s+1/4,\s+1/4,\s+1/4,\s+1/4\)\s+:\s+gamma\s+est\s+KW\-coherent,)'
+    - id: c28_l07
+      description: "Cellule 28, ligne 7 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: '(et\s+la\s+croyance\s+de\s+l''assessment\s+est\s+bien\s+celle\s+que\s+produit\s+le\s+jeu\s+bruite\.)'
+        rust:
+          cell: 28
+          pattern: '(et\s+la\s+croyance\s+de\s+l''assessment\s+est\s+bien\s+celle\s+que\s+produit\s+le\s+jeu\s+bruite\.)'
+        csharp:
+          cell: 27
+          pattern: '(et\s+la\s+croyance\s+de\s+l''assessment\s+est\s+bien\s+celle\s+que\s+produit\s+le\s+jeu\s+bruite\.)'
+    - id: c28_l08
+      description: "Cellule 28, ligne 8 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: '(Ecart\s+de\s+rationalite\s+sequentielle\s+le\s+long\s+de\s+la\s+suite\s+\(doit\s+tendre\s+vers\s+0\)\s+:)'
+        rust:
+          cell: 28
+          pattern: '(Ecart\s+de\s+rationalite\s+sequentielle\s+le\s+long\s+de\s+la\s+suite\s+\(doit\s+tendre\s+vers\s+0\)\s+:)'
+        csharp:
+          cell: 27
+          pattern: '(Ecart\s+de\s+rationalite\s+sequentielle\s+le\s+long\s+de\s+la\s+suite\s+\(doit\s+tendre\s+vers\s+0\)\s+:)'
+    - id: c28_l09
+      description: "Cellule 28, ligne 9 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: '(eps=0\.1\s+ecart\s+max\s+=\s+0\.289875)'
+        rust:
+          cell: 28
+          pattern: '(eps=0\.1\s+ecart\s+max\s+=\s+0\.289875)'
+        csharp:
+          cell: 27
+          pattern: '(eps=0\.1\s+ecart\s+max\s+=\s+0\.289875)'
+    - id: c28_l10
+      description: "Cellule 28, ligne 10 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: '(eps=0\.01\s+ecart\s+max\s+=\s+0\.028775)'
+        rust:
+          cell: 28
+          pattern: '(eps=0\.01\s+ecart\s+max\s+=\s+0\.028775)'
+        csharp:
+          cell: 27
+          pattern: '(eps=0\.01\s+ecart\s+max\s+=\s+0\.028775)'
+    - id: c28_l11
+      description: "Cellule 28, ligne 11 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: '(eps=0\.001\s+ecart\s+max\s+=\s+0\.002875)'
+        rust:
+          cell: 28
+          pattern: '(eps=0\.001\s+ecart\s+max\s+=\s+0\.002875)'
+        csharp:
+          cell: 27
+          pattern: '(eps=0\.001\s+ecart\s+max\s+=\s+0\.002875)'
+    - id: c28_l12
+      description: "Cellule 28, ligne 12 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: '(eps=1e\-06\s+ecart\s+max\s+=\s+0\.000003)'
+        rust:
+          cell: 28
+          pattern: '(eps=1e\-06\s+ecart\s+max\s+=\s+0\.000003)'
+        csharp:
+          cell: 27
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 27 (sortie de 847 caracteres contre 855 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c28_l13
+      description: "Cellule 28, ligne 13 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: '(Les\s+ecarts\s+s''eteignent\s+:\s+la\s+limite\s+est\s+sequentiellement\s+rationnelle\s+sous\s+la\s+croyance\s+limite\.)'
+        rust:
+          cell: 28
+          pattern: '(Les\s+ecarts\s+s''eteignent\s+:\s+la\s+limite\s+est\s+sequentiellement\s+rationnelle\s+sous\s+la\s+croyance\s+limite\.)'
+        csharp:
+          cell: 27
+          pattern: '(Les\s+ecarts\s+s''eteignent\s+:\s+la\s+limite\s+est\s+sequentiellement\s+rationnelle\s+sous\s+la\s+croyance\s+limite\.)'
+    - id: c30_l01
+      description: "Cellule 30, ligne 1 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: '(Assessment\s+jeu\s+WSE\s+SE\s+PBE)'
+        rust:
+          cell: 30
+          pattern: '(Assessment\s+jeu\s+WSE\s+SE\s+PBE)'
+        csharp:
+          cell: 29
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 29 (sortie de 815 caracteres contre 785 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c30_l02
+      description: "Cellule 30, ligne 2 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: '(A\s+:\s+\(c,d,f\),\s+mu\(be\)=1\s+alpha\s+oui\s+non\s+non)'
+        rust:
+          cell: 30
+          pattern: '(A\s+:\s+\(c,d,f\),\s+mu\(be\)=1\s+alpha\s+oui\s+non\s+non)'
+        csharp:
+          cell: 29
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 29 (sortie de 815 caracteres contre 785 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c30_l03
+      description: "Cellule 30, ligne 3 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: '(G\s+:\s+\(c,\s+1/2\s+d\s+1/2\s+e,\s+1/2\s+f\s+1/2\s+g\)\s+gamma\s+oui\s+oui\s+oui)'
+        rust:
+          cell: 30
+          pattern: '(G\s+:\s+\(c,\s+1/2\s+d\s+1/2\s+e,\s+1/2\s+f\s+1/2\s+g\)\s+gamma\s+oui\s+oui\s+oui)'
+        csharp:
+          cell: 29
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 29 (sortie de 815 caracteres contre 785 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c30_l04
+      description: "Cellule 30, ligne 4 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: '(Ecart\s+de\s+croyance\s+a\s+la\s+limite\s+\(eps=1e\-6\),\s+A\s+:\s+\[0\.95,\s+0\.9995,\s+1\.0\]\s+cible\s+mu\(be\)=1\s+\->\s+\{\(''b'',\s+''e''\):\s+0\.0\})'
+        rust:
+          cell: 30
+          pattern: '(Ecart\s+de\s+croyance\s+a\s+la\s+limite\s+\(eps=1e\-6\),\s+A\s+:\s+\[0\.95,\s+0\.9995,\s+1\.0\]\s+cible\s+mu\(be\)=1\s+\->\s+\{\(''b'',\s+''e''\):\s+0\.0\})'
+        csharp:
+          cell: 29
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 29 (sortie de 815 caracteres contre 785 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c30_l05
+      description: "Cellule 30, ligne 5 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: '(Ecart\s+de\s+croyance\s+a\s+la\s+limite\s+\(eps=1e\-6\),\s+G\s+:\s+\[0\.025,\s+0\.00025,\s+0\.0\]\s+cible\s+uniforme\s+\->\s+\{\(''a'',\):\s+0\.5,\s+\(''b'',\):\s+0\.5,\s+\(''a'',\s+''d''\):\s+0\.25,\s+\(''a'',\s+''e''\):\s+0\.25,\s+\(''b'',\s+''d''\):\s+0\.25,\s+\(''b'',\s+''e''\):\s+0\.25\})'
+        rust:
+          cell: 30
+          pattern: '(Ecart\s+de\s+croyance\s+a\s+la\s+limite\s+\(eps=1e\-6\),\s+G\s+:\s+\[0\.025,\s+0\.00025,\s+0\.0\]\s+cible\s+uniforme\s+\->\s+\{\(''a'',\):\s+0\.5,\s+\(''b'',\):\s+0\.5,\s+\(''a'',\s+''d''\):\s+0\.25,\s+\(''a'',\s+''e''\):\s+0\.25,\s+\(''b'',\s+''d''\):\s+0\.25,\s+\(''b'',\s+''e''\):\s+0\.25\})'
+        csharp:
+          cell: 29
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 29 (sortie de 815 caracteres contre 785 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c30_l06
+      description: "Cellule 30, ligne 6 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: '(Lecture\s+:\s+sur\s+cet\s+arbre,\s+l''ensemble\s+des\s+SE\s+est\s+strictement\s+contenu\s+dans\s+celui\s+des\s+WSE)'
+        rust:
+          cell: 30
+          pattern: '(Lecture\s+:\s+sur\s+cet\s+arbre,\s+l''ensemble\s+des\s+SE\s+est\s+strictement\s+contenu\s+dans\s+celui\s+des\s+WSE)'
+        csharp:
+          cell: 29
+          pattern: '(Lecture\s+:\s+sur\s+cet\s+arbre,\s+l''ensemble\s+des\s+SE\s+est\s+strictement\s+contenu\s+dans\s+celui\s+des\s+WSE)'
+    - id: c30_l07
+      description: "Cellule 30, ligne 7 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: '(\(A\s+est\s+l''un\s+et\s+pas\s+l''autre\)\s+;\s+le\s+PBE\s+refuse\s+A\s+pour\s+une\s+raison\s+differente\s+—\s+un\s+cycle)'
+        rust:
+          cell: 30
+          pattern: '(\(A\s+est\s+l''un\s+et\s+pas\s+l''autre\)\s+;\s+le\s+PBE\s+refuse\s+A\s+pour\s+une\s+raison\s+differente\s+—\s+un\s+cycle)'
+        csharp:
+          cell: 29
+          pattern: '(\(A\s+est\s+l''un\s+et\s+pas\s+l''autre\)\s+;\s+le\s+PBE\s+refuse\s+A\s+pour\s+une\s+raison\s+differente\s+—\s+un\s+cycle)'
+    - id: c30_l08
+      description: "Cellule 30, ligne 8 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: '(de\s+plausibilite,\s+pas\s+une\s+limite\s+inatteignable\s+—\s+et\s+accepte\s+G,\s+qui\s+est\s+aussi\s+SE\.)'
+        rust:
+          cell: 30
+          pattern: '(de\s+plausibilite,\s+pas\s+une\s+limite\s+inatteignable\s+—\s+et\s+accepte\s+G,\s+qui\s+est\s+aussi\s+SE\.)'
+        csharp:
+          cell: 29
+          pattern: '(de\s+plausibilite,\s+pas\s+une\s+limite\s+inatteignable\s+—\s+et\s+accepte\s+G,\s+qui\s+est\s+aussi\s+SE\.)'
+    - id: c33_l01
+      description: "Cellule 33, ligne 1 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: '(WSE\s+purs\s+sur\s+gamma\s+:\s+None)'
+        rust:
+          cell: 33
+          pattern: '(WSE\s+purs\s+sur\s+gamma\s+:\s+None)'
+        csharp:
+          cell: 32
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 32 (sortie de 187 caracteres contre 26 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c35_l01
+      description: "Cellule 35, ligne 1 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 36
+          pattern: '(Suite\s+:\s+None\s+\|\s+verdict\s+:\s+None)'
+        rust:
+          cell: 35
+          pattern: '(Suite\s+:\s+None\s+\|\s+verdict\s+:\s+None)'
+        csharp:
+          cell: 34
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 34 (sortie de 119 caracteres contre 30 en Python) : ligne absente ou mise en forme propre au jumeau C#.
+    - id: c37_l01
+      description: "Cellule 37, ligne 1 de la sortie texte"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: '(Ordre\s+a\s+construire\.)'
+        rust:
+          cell: 37
+          pattern: '(Ordre\s+a\s+construire\.)'
+        csharp:
+          cell: 36
+          absent: >-
+            Pas de correspondance egale dans la cellule C# 36 (sortie de 105 caracteres contre 20 en Python) : ligne absente ou mise en forme propre au jumeau C#.

@@ -1,0 +1,9 @@
+bibliotheque: automata
+cote: python
+cibles:
+  - type: réécriture
+    description: Automates finis, déterministes ou non, écrits dans la cellule.
+    amorce: 'fn eclosure(&self, s: &[usize]) -> Vec<usize> {'
+    preuve: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/Automata-01-AutomatesFinis-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+note: La crate `automata` 0.2.1 n'a pas été retenue.

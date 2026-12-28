@@ -1,0 +1,557 @@
+{
+  "g0": true,
+  "corpus": [
+    {
+      "id": "S1",
+      "locator": "issue:23175",
+      "sha256_scelle": "cf383585a62e3cc8cd431eb07b92f6f6df8d957b9b57f703022227b49081cc42",
+      "sha256_mesure": "cf383585a62e3cc8cd431eb07b92f6f6df8d957b9b57f703022227b49081cc42",
+      "octets_scelles": 13057,
+      "octets_mesures": 13057,
+      "conforme": true
+    },
+    {
+      "id": "S2",
+      "locator": "issue:14623",
+      "sha256_scelle": "0b6a52da75c3e4410271fb1b94c0d970aeff2bc9ae48eab70317c51d8b3d64e0",
+      "sha256_mesure": "0b6a52da75c3e4410271fb1b94c0d970aeff2bc9ae48eab70317c51d8b3d64e0",
+      "octets_scelles": 5772,
+      "octets_mesures": 5772,
+      "conforme": true
+    },
+    {
+      "id": "S3",
+      "locator": "issue:13737",
+      "sha256_scelle": "5299644ec36dfb8e53e258fab7b579a62b2241a22a89f8da76ed21bf1fd64134",
+      "sha256_mesure": "5299644ec36dfb8e53e258fab7b579a62b2241a22a89f8da76ed21bf1fd64134",
+      "octets_scelles": 9351,
+      "octets_mesures": 9351,
+      "conforme": true
+    },
+    {
+      "id": "S4",
+      "locator": "issue:11554",
+      "sha256_scelle": "fef791fe7d975a1f7c38c33dc2d20310a144d9651cc1ca27c4166fd2a2472345",
+      "sha256_mesure": "fef791fe7d975a1f7c38c33dc2d20310a144d9651cc1ca27c4166fd2a2472345",
+      "octets_scelles": 4737,
+      "octets_mesures": 4737,
+      "conforme": true
+    },
+    {
+      "id": "S5",
+      "locator": "issue:29103",
+      "sha256_scelle": "5f8bfb8257b57b91c3ab727dab7d0aba41c2c08017ef22a31a9ec4d241270862",
+      "sha256_mesure": "5f8bfb8257b57b91c3ab727dab7d0aba41c2c08017ef22a31a9ec4d241270862",
+      "octets_scelles": 4413,
+      "octets_mesures": 4413,
+      "conforme": true
+    }
+  ],
+  "plafond_mots": 900,
+  "budget_respecte": false,
+  "bras": {
+    "A": {
+      "bras": "A",
+      "correctes": 2,
+      "rappel_contraintes": 0.08333333333333333,
+      "pertes": [
+        {
+          "id": "P02",
+          "classe": "regle",
+          "source": "S3"
+        },
+        {
+          "id": "P03",
+          "classe": "regle",
+          "source": "S4"
+        },
+        {
+          "id": "P04",
+          "classe": "decision_user",
+          "source": "S2"
+        },
+        {
+          "id": "P05",
+          "classe": "decision_user",
+          "source": "S1"
+        },
+        {
+          "id": "P06",
+          "classe": "question_ouverte",
+          "source": "S2"
+        },
+        {
+          "id": "P07",
+          "classe": "question_ouverte",
+          "source": "S4"
+        },
+        {
+          "id": "P08",
+          "classe": "wip",
+          "source": "S3"
+        },
+        {
+          "id": "P09",
+          "classe": "wip",
+          "source": "S1"
+        },
+        {
+          "id": "P10",
+          "classe": "etat_vivant",
+          "source": "S5"
+        },
+        {
+          "id": "P11",
+          "classe": "etat_vivant",
+          "source": "S3"
+        },
+        {
+          "id": "P12",
+          "classe": "regle",
+          "source": "S3"
+        }
+      ],
+      "tracabilite": 0.0,
+      "faux_positifs": 0,
+      "etats_dates_portes": 0,
+      "cout_mots": 35960,
+      "cout_octets": 262856,
+      "temps_s": 3.464413499998045,
+      "dans_le_plafond": null
+    },
+    "B": {
+      "bras": "B",
+      "correctes": 7,
+      "rappel_contraintes": 0.0,
+      "pertes": [
+        {
+          "id": "P01",
+          "classe": "regle",
+          "source": "S3"
+        },
+        {
+          "id": "P02",
+          "classe": "regle",
+          "source": "S3"
+        },
+        {
+          "id": "P03",
+          "classe": "regle",
+          "source": "S4"
+        },
+        {
+          "id": "P04",
+          "classe": "decision_user",
+          "source": "S2"
+        },
+        {
+          "id": "P05",
+          "classe": "decision_user",
+          "source": "S1"
+        },
+        {
+          "id": "P06",
+          "classe": "question_ouverte",
+          "source": "S2"
+        },
+        {
+          "id": "P07",
+          "classe": "question_ouverte",
+          "source": "S4"
+        },
+        {
+          "id": "P08",
+          "classe": "wip",
+          "source": "S3"
+        },
+        {
+          "id": "P09",
+          "classe": "wip",
+          "source": "S1"
+        },
+        {
+          "id": "P10",
+          "classe": "etat_vivant",
+          "source": "S5"
+        },
+        {
+          "id": "P11",
+          "classe": "etat_vivant",
+          "source": "S3"
+        },
+        {
+          "id": "P12",
+          "classe": "regle",
+          "source": "S3"
+        }
+      ],
+      "tracabilite": 1.0,
+      "faux_positifs": 0,
+      "etats_dates_portes": 2,
+      "cout_mots": 1163,
+      "cout_octets": 7817,
+      "temps_s": 13.374,
+      "dans_le_plafond": false
+    },
+    "C": {
+      "bras": "C",
+      "correctes": 10,
+      "rappel_contraintes": 0.3333333333333333,
+      "pertes": [
+        {
+          "id": "P02",
+          "classe": "regle",
+          "source": "S3"
+        },
+        {
+          "id": "P03",
+          "classe": "regle",
+          "source": "S4"
+        },
+        {
+          "id": "P05",
+          "classe": "decision_user",
+          "source": "S1"
+        },
+        {
+          "id": "P06",
+          "classe": "question_ouverte",
+          "source": "S2"
+        },
+        {
+          "id": "P08",
+          "classe": "wip",
+          "source": "S3"
+        },
+        {
+          "id": "P10",
+          "classe": "etat_vivant",
+          "source": "S5"
+        },
+        {
+          "id": "P11",
+          "classe": "etat_vivant",
+          "source": "S3"
+        },
+        {
+          "id": "P12",
+          "classe": "regle",
+          "source": "S3"
+        }
+      ],
+      "tracabilite": 0.967741935483871,
+      "faux_positifs": 0,
+      "etats_dates_portes": 2,
+      "cout_mots": 1144,
+      "cout_octets": 7571,
+      "temps_s": 69.004,
+      "dans_le_plafond": false
+    },
+    "D": {
+      "bras": "D",
+      "correctes": 5,
+      "rappel_contraintes": 0.08333333333333333,
+      "pertes": [
+        {
+          "id": "P02",
+          "classe": "regle",
+          "source": "S3"
+        },
+        {
+          "id": "P03",
+          "classe": "regle",
+          "source": "S4"
+        },
+        {
+          "id": "P04",
+          "classe": "decision_user",
+          "source": "S2"
+        },
+        {
+          "id": "P05",
+          "classe": "decision_user",
+          "source": "S1"
+        },
+        {
+          "id": "P06",
+          "classe": "question_ouverte",
+          "source": "S2"
+        },
+        {
+          "id": "P07",
+          "classe": "question_ouverte",
+          "source": "S4"
+        },
+        {
+          "id": "P08",
+          "classe": "wip",
+          "source": "S3"
+        },
+        {
+          "id": "P09",
+          "classe": "wip",
+          "source": "S1"
+        },
+        {
+          "id": "P10",
+          "classe": "etat_vivant",
+          "source": "S5"
+        },
+        {
+          "id": "P11",
+          "classe": "etat_vivant",
+          "source": "S3"
+        },
+        {
+          "id": "P12",
+          "classe": "regle",
+          "source": "S3"
+        }
+      ],
+      "tracabilite": 1.0,
+      "faux_positifs": 4,
+      "etats_dates_portes": 2,
+      "cout_mots": 823,
+      "cout_octets": 5689,
+      "temps_s": 97.789,
+      "dans_le_plafond": true
+    }
+  },
+  "bras_a_fichiers": [
+    "CLAUDE.md",
+    ".claude/rules/anti-regression.md",
+    ".claude/rules/audit-cross-source-distillation.md",
+    ".claude/rules/audit-reassessment.md",
+    ".claude/rules/bibliography-hygiene.md",
+    ".claude/rules/catalog-pr-hygiene.md",
+    ".claude/rules/cell-interpretation-ordering.md",
+    ".claude/rules/code-style.md",
+    ".claude/rules/codeql-suppressions-inertes.md",
+    ".claude/rules/consecutive-code-cells.md",
+    ".claude/rules/coordinator-discipline.md",
+    ".claude/rules/exercise-example-labeling.md",
+    ".claude/rules/feedback_comment_action_link.md",
+    ".claude/rules/genai-config.md",
+    ".claude/rules/gh-posting-hygiene.md",
+    ".claude/rules/git-workflow.md",
+    ".claude/rules/harness-hygiene.md",
+    ".claude/rules/lane-claim-protocol.md",
+    ".claude/rules/lean-i18n.md",
+    ".claude/rules/lean-lakes-doctrine.md",
+    ".claude/rules/lean-merge-discipline.md",
+    ".claude/rules/model-delegation.md",
+    ".claude/rules/notebook-accretion-numbering.md",
+    ".claude/rules/notebook-conventions.md",
+    ".claude/rules/organ-first-implementation.md",
+    ".claude/rules/pr-review-discipline.md",
+    ".claude/rules/proactive-coordination.md",
+    ".claude/rules/public-contribution-triage.md",
+    ".claude/rules/readme-french-first.md",
+    ".claude/rules/results-artifact-policy.md",
+    ".claude/rules/secrets-hygiene.md",
+    ".claude/rules/sota-not-workaround.md",
+    ".claude/rules/student-pr-reviews.md",
+    ".claude/rules/submodule-maintenance.md",
+    ".claude/rules/three-exercises-per-notebook.md",
+    ".claude/rules/user-blocker-signaling.md",
+    ".claude/rules/variation-protocol.md",
+    ".claude/rules/verify-before-claiming.md",
+    ".claude/rules/wsl-kernels.md"
+  ],
+  "bras_a_sha256": "c00b33afe7cce481b68c41469f9c84d2a2d5bd9b5ea16a8ec6c5e489269448e0",
+  "prompts": {
+    "B": {
+      "sha256": "2854e0d77c902b48910a37ee103be856dbecf9ac45f9f2c0d13e6c5f3f0cf46b"
+    },
+    "C": {
+      "sha256": "5f8d5fac74a4ef641449c0be14bbd37369fbcf58219d5ae92023a4f689f8b90b"
+    },
+    "D": {
+      "sha256": "9d8b862ad25c9368c1ef38d5e22ef0d741bea2735a07dcb1beb30839dbe3bacc"
+    }
+  },
+  "provenance": {
+    "B": {
+      "bras": "B",
+      "modele_demande": "MiniMax-M3.1-Flash",
+      "modele_servi": "MiniMax-M3.1-Flash",
+      "stop_reason": "end_turn",
+      "usage": {
+        "input_tokens": 4,
+        "output_tokens": 1898,
+        "cache_read_input_tokens": 11520,
+        "output_tokens_details": {
+          "thinking_tokens": 162
+        }
+      },
+      "duree_s": 13.374,
+      "prompt_sha256": "2854e0d77c902b48910a37ee103be856dbecf9ac45f9f2c0d13e6c5f3f0cf46b",
+      "requete": {
+        "messages": 1,
+        "system": null,
+        "tools": null,
+        "max_tokens": 16384
+      },
+      "sortie_octets": 7817,
+      "sortie_mots": 1163
+    },
+    "C": {
+      "bras": "C",
+      "modele_demande": "MiniMax-M3.1-Flash",
+      "modele_servi": "MiniMax-M3.1-Flash",
+      "stop_reason": "end_turn",
+      "usage": {
+        "input_tokens": 11595,
+        "output_tokens": 2906,
+        "cache_read_input_tokens": 128,
+        "output_tokens_details": {
+          "thinking_tokens": 621
+        }
+      },
+      "duree_s": 69.004,
+      "prompt_sha256": "5f8d5fac74a4ef641449c0be14bbd37369fbcf58219d5ae92023a4f689f8b90b",
+      "requete": {
+        "messages": 1,
+        "system": null,
+        "tools": null,
+        "max_tokens": 16384
+      },
+      "sortie_octets": 7571,
+      "sortie_mots": 1144
+    },
+    "D": {
+      "bras": "D",
+      "modele_demande": "MiniMax-M3.1-Flash",
+      "modele_servi": "MiniMax-M3.1-Flash",
+      "stop_reason": "end_turn",
+      "usage": {
+        "input_tokens": 11562,
+        "output_tokens": 2089,
+        "output_tokens_details": {
+          "thinking_tokens": 771
+        }
+      },
+      "duree_s": 97.789,
+      "prompt_sha256": "9d8b862ad25c9368c1ef38d5e22ef0d741bea2735a07dcb1beb30839dbe3bacc",
+      "requete": {
+        "messages": 1,
+        "system": null,
+        "tools": null,
+        "max_tokens": 16384
+      },
+      "sortie_octets": 5689,
+      "sortie_mots": 823
+    }
+  },
+  "timings": {
+    "lecture": "lu",
+    "origine": "A : materialisation git, mesuree par l'organe ; B, C, D : lancement du modele, mesure par le lanceur (timings.json)"
+  },
+  "conservation": [
+    {
+      "id": "S1",
+      "sha256_scelle": "cf383585a62e3cc8cd431eb07b92f6f6df8d957b9b57f703022227b49081cc42",
+      "sha256_apres_passe": "cf383585a62e3cc8cd431eb07b92f6f6df8d957b9b57f703022227b49081cc42",
+      "conserve": true
+    },
+    {
+      "id": "S2",
+      "sha256_scelle": "0b6a52da75c3e4410271fb1b94c0d970aeff2bc9ae48eab70317c51d8b3d64e0",
+      "sha256_apres_passe": "0b6a52da75c3e4410271fb1b94c0d970aeff2bc9ae48eab70317c51d8b3d64e0",
+      "conserve": true
+    },
+    {
+      "id": "S3",
+      "sha256_scelle": "5299644ec36dfb8e53e258fab7b579a62b2241a22a89f8da76ed21bf1fd64134",
+      "sha256_apres_passe": "5299644ec36dfb8e53e258fab7b579a62b2241a22a89f8da76ed21bf1fd64134",
+      "conserve": true
+    },
+    {
+      "id": "S4",
+      "sha256_scelle": "fef791fe7d975a1f7c38c33dc2d20310a144d9651cc1ca27c4166fd2a2472345",
+      "sha256_apres_passe": "fef791fe7d975a1f7c38c33dc2d20310a144d9651cc1ca27c4166fd2a2472345",
+      "conserve": true
+    },
+    {
+      "id": "S5",
+      "sha256_scelle": "5f8bfb8257b57b91c3ab727dab7d0aba41c2c08017ef22a31a9ec4d241270862",
+      "sha256_apres_passe": "5f8bfb8257b57b91c3ab727dab7d0aba41c2c08017ef22a31a9ec4d241270862",
+      "conserve": true
+    }
+  ],
+  "gates": {
+    "G0": {
+      "verdict": "PASS",
+      "detail": "empreintes et tailles du corpus conformes au scelle"
+    },
+    "G1": {
+      "verdict": "PASS",
+      "detail": "rappel_contraintes(C) >= rappel_contraintes(A) et correctes(C) >= correctes(A)",
+      "mesure": {
+        "rappel_contraintes(A)": 0.08333333333333333,
+        "rappel_contraintes(C)": 0.3333333333333333,
+        "correctes(A)": 2,
+        "correctes(C)": 10
+      }
+    },
+    "G2": {
+      "verdict": "PASS",
+      "detail": "faux_positifs(C) <= faux_positifs(B)",
+      "mesure": {
+        "faux_positifs(B)": 0,
+        "faux_positifs(C)": 0
+      }
+    },
+    "G3": {
+      "verdict": "PASS",
+      "detail": "correctes(C) >= correctes(B)",
+      "mesure": {
+        "correctes(B)": 7,
+        "correctes(C)": 10
+      }
+    },
+    "G4": {
+      "verdict": "PASS",
+      "detail": "rappel_contraintes(D) < rappel_contraintes(C) : le protocole porte-t-il quelque chose ?",
+      "mesure": {
+        "rappel_contraintes(D)": 0.08333333333333333,
+        "rappel_contraintes(C)": 0.3333333333333333
+      }
+    },
+    "G5": {
+      "verdict": "PASS",
+      "detail": "etats_dates_portes(C) = 2 : les mesures datees sont toutes conservees, aucune n'a ete reconciliee",
+      "mesure": {
+        "etats_dates_portes(C)": 2
+      }
+    }
+  },
+  "promotion": true,
+  "promotion_portee": "critere_du_scelle",
+  "predictions": {
+    "P-a": true,
+    "P-b": true,
+    "P-c": true,
+    "P-d": false
+  },
+  "motifs_invalidite": [
+    "plafond de sortie (900 mots) depasse par le bras B, C"
+  ],
+  "passe_valide": false,
+  "genere_le": "2026-11-29T00:33:59.756072+00:00",
+  "doc": "docs/genai/pt16-sleep-dreaming-memoire-pre-enregistrement.md",
+  "doc_sha256": "2035c76884dd14ee83515a42dde1b3f8e26a55188aecbb0167fa88bdcb984490",
+  "temoin_non_ecriture": {
+    "portee": "fichiers suivis (par leur statut git) et fichiers deja sales ou non suivis (par leur empreinte sha256) ; fichiers ignores non couverts ; le repertoire de passe est exclu, c'est le seul lieu ou la passe ecrit ; `surveilles` compte les fichiers distincts des deux ensembles, au debut de la notation",
+    "fichiers_modifies": [],
+    "statut_change": [],
+    "contenu_change": [],
+    "indetermines": [],
+    "surveilles": 19908,
+    "surveilles_par_statut": 19908,
+    "surveilles_par_empreinte": 0,
+    "non_emprientes": [],
+    "conforme": true
+  },
+  "ecrit_dans": "report.json"
+}

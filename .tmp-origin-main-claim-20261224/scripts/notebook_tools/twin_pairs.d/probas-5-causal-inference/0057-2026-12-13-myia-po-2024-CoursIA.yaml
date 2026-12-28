@@ -1,0 +1,11 @@
+date: '2026-12-13'
+by: myia-po-2024:CoursIA
+python_sha: 9cf938fc131620dec81a57085f20afa2e067a572
+csharp_sha: 9beccc68d6befe424b2dd74f83a1efc9795433a1
+content_python_sha: 91bf16ffa09fc71ff0fcb55522fdb75e949db37cbdbfbb528f5d998b2985b2a2
+content_csharp_sha: 8e88784fd2d124a05bbd67ac42f91337ce693d968f22b4b0b7189120626bec45
+reason: 'Asymetrie relue : seul le cote Python a bouge, cellule 0 (markdown, navigation)
+  — le lien vers PyMC-05 recoit le suffixe -Python apres le renommage de la tranche
+  1b. Aucune cellule de code, aucune sortie, aucun execution_count ; delta structurel
+  nul (38 cellules Python, 40 C#) ; aucune re-execution due.'
+audit_kind: manual

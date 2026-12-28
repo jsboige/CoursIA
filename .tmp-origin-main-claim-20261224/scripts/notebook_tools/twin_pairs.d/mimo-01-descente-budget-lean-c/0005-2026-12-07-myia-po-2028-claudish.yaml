@@ -1,0 +1,19 @@
+date: '2026-12-07'
+by: myia-po-2028:claudish
+python_sha: b51eabd9a07135f69be29bcae01b02b1c11cddbf
+csharp_sha: c2ec0e8ffa6e905f2d07d42ac96b6250f815b2cf
+content_python_sha: 37d3e28586803f752d6a1d3c1eaa262962862b3116b2c4ba09aa0ecc3b724dec
+content_csharp_sha: b1e522432bcaa61e88ee1cd51ca33410cad09058681f4e025de9509e0190eaec
+reason: 'PR #31012 (#30801) : revision apres review myia-ai-01, cote C# seul -- les
+  cellules 8 et 9 calculent (File.ReadAllBytes + Regex sur Descent.lean ; Process.Start
+  vers scripts/lean/count_code_sorry.py --json) au lieu de citer la sortie du carnet
+  Python ; cellules 0, 7, 22, 23 : prose alignee ; lien Galois de la cellule 23 renomme
+  comme sur main (#30201). Branche rafraichie par fusion de main (555bb6aae9) : cote
+  Python, seul le lien jumeau de la cellule 0 vient de cette branche, le renommage
+  #30201 de la derniere cellule (markdown) vient de main ; aucune cellule de code
+  Python ne bouge. Mesure par la lane myia-po-2028:claudish (agent, execution reelle
+  et comparaison par empreinte -- pas une lecture humaine integrale) : noyau .net-csharp
+  neuf, 9 cellules de code, 0 erreur ; deux executions completes : flux identiques
+  aux sorties commitées ; texte calcule cellule 8 : 38301 caracteres, SHA-1 876e07d9
+  ; cellule 9 : 863 caracteres, SHA-1 a30945e3, ceux du jumeau Python.'
+audit_kind: manual

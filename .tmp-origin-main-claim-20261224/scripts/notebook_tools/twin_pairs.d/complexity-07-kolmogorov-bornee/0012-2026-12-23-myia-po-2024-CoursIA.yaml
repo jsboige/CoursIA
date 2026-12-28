@@ -1,0 +1,14 @@
+date: '2026-12-23'
+by: myia-po-2024:CoursIA
+python_sha: 08725d06d98a531a636928f85e2f4cc0dbece06a
+csharp_sha: 9278a8af8bd470cbdef660f1a4978ecea87a7362
+content_python_sha: 876cafd68123185e9ce95421bb3b42060a0ccab9ddddb059cd1635b9f616e343
+content_csharp_sha: e44cfabb8a33f2b9e4328b385af5a3ec12ff61c4edfacbdbda69861a5edea58e
+rust_sha: a568a3d7195e8ede0a689ce6cbac987b7e71fcce
+content_rust_sha: ca2a10ac8d5465b5343c64630a2169e94528a719e0a0d79d0472083654954daf
+reason: 'Pli 1 #32932 : cellule markdown ''La question predictive'' inseree avant
+  ''A retenir'' (index 32 Python/Rust, 35 C#), meme place dans les trois jumeaux ;
+  texte identique apres normalisation de la langue du lien vers Compression-06c (lien
+  Python/CSharp/Rust selon le jumeau). Aucune cellule de code ni sortie modifiee,
+  verifie contre origin/main. --update en DERNIERE operation.'
+audit_kind: manual

@@ -1,0 +1,14 @@
+date: '2026-12-08'
+by: myia-po-2027:CoursIA
+python_sha: eceddc551caf990023220e40479a83337a79e29b
+csharp_sha: b17eae9b88bdb7779f39222c4dae0107d3aef206
+content_python_sha: 97a84294332af953017f726d301f5d3fc2878eb28fc796931340895b045f14b4
+content_csharp_sha: c05736e0301ab333eaf4bdd82b1e8405dd6d8f40dad20ff6087f34f4651da3f7
+reason: 'Premiere attestation de la paire : le carnet C# est nouveau, aucun enregistrement
+  anterieur n''existe. Lecture des deux cotes : Python = sympy/mpmath sur le carnet
+  source ; C# = moteur symbolique minimal reimplemente en BCL, 13 cellules de code
+  toutes executees sans erreur, 61 assertions executable qui retrouvent les valeurs
+  affichees par la source. Parite semantique mesuree, pas supposee ; verdict de pont
+  RECOVERABLE-LOCAL (AngouriMath et MathNet.Symbolics existent sur NuGet et s''installent
+  depuis ce siege, non appeles par decision declaree).'
+audit_kind: manual

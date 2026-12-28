@@ -1,0 +1,11 @@
+date: '2026-12-18'
+by: myia-po-2023:CoursIA-2
+python_sha: 72c7c1972a942df055f17b339d4e2ef9b6956d32
+csharp_sha: f9e85a46d779d074715918b5351cdbc7557f1e90
+content_python_sha: cd1c79965fd2af96eec5538a7ad73ac013f568016f974e8e563967d128cb91cf
+content_csharp_sha: cf45ddd9afbe022d0f83fedc8262b72b1b1b52f3e42000695f047cbc799f7ac1
+reason: 'PR #32507 : fusion de main dans la branche. Le cote C# bouge par le sweep
+  discovery output-only du PR (retrait du bootstrap .NET discovery) PLUS un navlink
+  mis a jour par main (Lab1-PythonForDataScience -> AgD-01-PythonForDataScience-Python,
+  renommage canon). Delta firsthand verifie. Rebaseline a la nouvelle tete.'
+audit_kind: manual

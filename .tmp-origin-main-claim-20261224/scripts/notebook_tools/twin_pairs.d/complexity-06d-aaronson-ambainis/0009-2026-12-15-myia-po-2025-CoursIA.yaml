@@ -1,0 +1,10 @@
+date: '2026-12-15'
+by: myia-po-2025:CoursIA
+python_sha: 310d98d0cff20ca97d957c5637dab7e1680d8773
+csharp_sha: 97ff38d5f731b774a76c7d301b0193895f0b4060
+content_python_sha: 3a4a69e48233b5f8146e4602e2f08821ea6e02eb3b16d6642bb97694169eaf90
+content_csharp_sha: 133e0f510f0d182c6894215cdc48546476e2a8a3d34b59e860945c8e965e94bc
+reason: '#32363 : section 5 bis Python seule (tribus equilibrees, formules fermees
+  verifiees sur le cube, figure de la fenetre des exposants, lecture) ; portage C#
+  porte par #32365 ; ecart enregistre dans known_differences'
+audit_kind: manual

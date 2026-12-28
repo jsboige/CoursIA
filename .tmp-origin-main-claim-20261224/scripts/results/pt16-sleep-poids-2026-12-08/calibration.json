@@ -1,0 +1,50 @@
+{
+ "graine": 1000,
+ "paliers": {
+  "pre_entrainement": [
+   {
+    "pas": 400,
+    "val": 0.236111,
+    "test": 0.243056
+   },
+   {
+    "pas": 800,
+    "val": 0.253472,
+    "test": 0.263889
+   },
+   {
+    "pas": 1600,
+    "val": 0.236111,
+    "test": 0.298611
+   }
+  ],
+  "veille": [],
+  "sommeil": []
+ },
+ "interpretable": false,
+ "cause": "pre_entrainement",
+ "protocole_sha256": "fb56bd15eed27e9798941fb6c226755b15cfe2eda545619e1c5ff4981d7f467d",
+ "scellements": {
+  "v1": "37a6d65b33",
+  "v1.1": "39590dcad2",
+  "v1.2": "3f63555754"
+ },
+ "torch": "2.13.0+cpu",
+ "fils": 4,
+ "cuda": false,
+ "parametres": {
+  "base": 83200,
+  "rapide": 4096,
+  "expert": 4096,
+  "experts": 12288
+ },
+ "memoire_crete_mib": 313.0,
+ "argv": [
+  "calibrate",
+  "--out",
+  "scripts/results/pt16-sleep-poids-2026-12-08",
+  "--threads",
+  "4"
+ ],
+ "config_absente": "aucun palier interpretable : aucune configuration retenue ; les pas reellement joues sont dans `paliers`"
+}

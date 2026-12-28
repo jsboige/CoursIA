@@ -1,0 +1,11 @@
+date: '2026-12-23'
+by: myia-po-2024:CoursIA
+python_sha: d90ca1b5c50e5e55dce831dbf0f1f451add5003e
+csharp_sha: 64e20e1e72526a86a554c6999e13a1f14e67fcda
+content_python_sha: 3b27594ed00976285bd40422e255262eeb47b548e570bacdd85a919237710894
+content_csharp_sha: 7156e3c6adbfe2a3096e84989d0122edce126d28b1f16621d793832d2e481963
+rust_sha: ccaec15ece043bb27bdc7b1e00682a8b82112053
+content_rust_sha: 5840510066b7e42769359055b079c84f4aac2a4c5e93d2e41b14a27d5e4c6cf4
+reason: 'PR 34087: reponses 2 et 4 identiques dans les trois jumeaux, sans valeur
+  de tirage croisee ; code et sorties inchanges'
+audit_kind: manual

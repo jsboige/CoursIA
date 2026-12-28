@@ -1,0 +1,13 @@
+date: '2026-12-22'
+by: myia-po-2024:CoursIA-2
+python_sha: 78387502669ca3d88f32c74a09dfc0e62a95b8e4
+csharp_sha: 5476fc4f9340f1a295101b3a4e4f629d6ba58bf3
+content_python_sha: 69135fb8f839ef92711c3f29bfef423118a9a6bcd310224850cb50a68f20f46d
+content_csharp_sha: 90e041bdbaeee01a27dc1e90cd55283514beaa9a2d51ca0080d68ed60fb8887b
+rust_sha: bdaceaea85a34696d834478cff3fa9bc0584a9ad
+content_rust_sha: 4a644d052874b8c9f7ff09b01f9c83c90e316bb31b0d2bc00d0f5c26e5ff2eec
+reason: 'Vignette GameTheory ajoutee au cote Python (cellule raw de front matter image
+  + asset PNG) par-dessus l''edition de main (prose ~1,15 ancree, #33242/#33287) ;
+  C# et Rust inchanges ; combinaison des deux editions apres fusion, asymetrie de
+  vignette assumee, aucun recalcul.'
+audit_kind: manual

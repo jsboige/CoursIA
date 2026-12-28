@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: af0df9390d391ce8715a6e61a8ff659982e60bdd
+csharp_sha: c4b7b66dfaa7cc251521b23453d0e515206d6163
+content_python_sha: 432a04b9c316e5cf78119360294a8e1ef150fbf075cd7b26a720cc09a6e1f6c5
+content_csharp_sha: 126ca049b84c372705f17878c651d330691874573514591ca1f74e551e0eead8
+reason: Correction cote Python sur les trois arbres de decision de l exemple sinusoidal
+  (le classement se lit sur l erreur de test et non sur l ecart train test) ; le carnet
+  C# n a pas cet exemple, il compare deux reglages LightGbm sur leur RMSE de test.
+  Meme lecon sur le reglage de la capacite, jeux de donnees differents. Attestation
+  refaite apres fusion de main, sur les deux carnets fusionnes.
+audit_kind: manual

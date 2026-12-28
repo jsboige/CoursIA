@@ -1,0 +1,11 @@
+date: '2026-12-12'
+by: myia-po-2023:CoursIA-2
+python_sha: bf0a5ab1502e7d9cdab286d1cc691edd2cc79db7
+csharp_sha: dc43bac46bbf98b5cca2aa4fef9af6b41d1dd92e
+content_python_sha: 6e131bbb57b7f9d9e8a96a6b31f1c69183e76b71cb0cb2cca97fad53840ca834
+content_csharp_sha: 3e773c66949a7a43dbad917ad18ce086950efdbd33584dd6db382b6a94177841
+reason: 'Phase 3 #20250 / #31788 : edition markdown seule cote C# - la reference EPIC
+  #4667 quitte l''en-tete et descend en pied de carnet (fix_epic_refs.py). 0 cellule
+  de code touchee, sorties et execution_count byte-identiques (C.2/C.3). Jumeau Python
+  inchange (jamais #4667) ; axe de parite IKVM vs JPype inchange.'
+audit_kind: manual

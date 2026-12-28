@@ -1,0 +1,16 @@
+date: '2026-12-22'
+by: myia-ai-01:vllm
+python_sha: f5f7fe213ebfb6db91d8a8c75db8ee0e010bbb19
+csharp_sha: 4160fd0cc191461aec95f6039a5a116a89195030
+content_python_sha: 27d2ba87450bd0dfc6c553a4364a80af01cdff65e73dce1bb3ab1f26581b4d09
+content_csharp_sha: 1d13918ed9f0cd8a996f5e298e50a381ef4b2efead3e214d4f768a0c1d31d2f9
+rust_sha: 2091e970132102f60f9b89f189522587134cb74b
+content_rust_sha: a47fcad5ba4fb4a8850f49189d0e6914cccbc52fe8b9946c54022c79b991b1ee
+reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer+extended-nav-bar
+  de [RL-04-Bandits-Manchots-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb
+  (libellé « Version Rust, version Rust », cellules 0,54) ; comparée exactement au
+  blob attesté 25a365bb70b2 / contenu 4e96b5aea50c (attestation scripts/notebook_tools/twin_pairs.d/rl-04-bandits-manchots-c/0007-2026-12-19-myia-po-2024-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

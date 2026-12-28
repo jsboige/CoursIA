@@ -1,0 +1,12 @@
+date: '2026-12-22'
+by: myia-ai-01:vllm
+python_sha: 43c555618432baf72c8f8891b69875bf0db3b11c
+csharp_sha: 31eced5fd3f395e946cc7a69439fa7223319ae19
+content_python_sha: d01f406f5fe7c9934d750a2672e31c91d401893f06ca7edc2958a30c619bfaee
+content_csharp_sha: a6f9d6ee817b97e73182ec40c2e59155e747ba4ee8ecb3b4b0915c53d6b8cd1f
+rust_sha: c13ed2f98db8cbf0162a57c41b6417ee4a412338
+content_rust_sha: c5b9f81fd234d7ed9108b02fe5d9076c1d17a45d7369bd1155a636df73b29ff3
+reason: 'Regroupement des portages Rust de la serie : le carnet Rust et le carnet
+  C# ne changent pas ; le carnet Python ne change que par ses liens de navigation
+  ; conformite rejouee sur l''arbre fusionne.'
+audit_kind: manual

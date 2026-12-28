@@ -1,0 +1,10 @@
+date: '2026-12-09'
+by: myia-po-2026:CoursIA
+python_sha: 5d2b8335d441c804addc6e6631106acf13e82217
+content_python_sha: 0bf930b6627bbef646f7fc34fda53584c6c3815283859136aaca9e85a3c7f8ee
+rust_sha: 80cfffc6a5a9ca5436bb01b5899a0041d6d08964
+content_rust_sha: afbad74049586d20bd61106c73f30575dcb5bf50c399f749c12738efcef66c9d
+reason: 'enonce de la question 3 borne aux bases premieres a 561 (#31301, revue ai-01
+  du 09/12 12:47Z) : seul le cote Python change, une cellule markdown, aucune sortie
+  touchee ; carnet Rust inchange'
+audit_kind: measured

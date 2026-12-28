@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: e905e1211d27aea133ea8bf64e0d91d6fc85fa1b
+csharp_sha: fa0f333471da8bfaf78b449b3e7094053eb0a052
+content_python_sha: 2cd8b7be05a7ff0d62b76c65147f6f64548ebbf26a95beba0c8db9fa326b53bb
+content_csharp_sha: 265dd9eedb3fe2dd006d8e70f86de94276a2f236b0b6f07b3f9e71b54eebf5ad
+reason: Les deux cotes coupent la recursion GAE a chaque fin d episode en amorcant
+  seulement sur troncature, et disent que le clipping ne plafonne que la branche du
+  gain selon le signe de l avantage. Les trajectoires, medianes d ablation et scores
+  restent propres a chaque execution.
+audit_kind: manual

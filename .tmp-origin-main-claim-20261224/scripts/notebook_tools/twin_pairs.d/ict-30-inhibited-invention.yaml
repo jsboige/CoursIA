@@ -1,0 +1,12 @@
+- name: "ICT-30 Inhibited Invention"
+  family: IIT/ICT-Series
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30-InhibitedInvention-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30-InhibitedInvention-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Solver-free by design : le banc est un jeu Roth-Erev a invention et porte d'inhibition (moteur jouet du package ict, reecrit en C# sur la seule BCL). Aucun solveur externe canonique a brancher d'un cote ou de l'autre ; les deux cotes rejouent le meme moteur et recomptent les memes quatre verdicts."
+  known_differences:
+    - "Generateur pseudo-aleatoire : numpy PCG64 cote Python, xorshift64* seede cote C#. Les trajectoires ne sont pas bit-identiques et les valeurs numeriques different ; les quatre verdicts (rigidification, learned_helplessness, trap_persists_under_more_compute, no_inhibition_escapes) se reproduisent a l'identique (True/True/True/True) et les assertions C# les verifient a l'execution."
+    - "Echantillon de graines : le jumeau C# passe a 10 graines sur §1/§3/§4 au lieu de 3 cote Python, parce que le banc trap y est trimodal par graine (vocabulaire fige a 1, 2 ou 3, d'ou coordination 0.25 / 0.50 / 0.75). La decision est documentee dans la section 3 du carnet C# ; le seuil Python (< 0.5) est conserve tel quel, sans ajustement."
+    - "Rendu : pas de matplotlib sur le noyau .net-csharp — les deux figures du carnet Python (rigidification, trajectoire d'inhibition) deviennent des tableaux texte et des series echantillonnees tous les 500 tours. Les exercices 1 et 3 impriment ligne a ligne comme en Python."
+    - "Le jumeau C# ajoute des controles executables (Ict30.Check) sur les valeurs imprimees de chaque verdict : une valeur qui derive fait echouer la cellule au lieu de s'afficher. Le carnet Python imprime les memes verdicts sans lever."

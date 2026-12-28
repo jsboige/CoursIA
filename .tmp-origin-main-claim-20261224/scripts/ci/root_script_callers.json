@@ -1,0 +1,2393 @@
+{
+  "schema_version": 1,
+  "source_revision": "feabf68fd6df7d4396d3ad3e8bda2fb9602baec6",
+  "tracked_root_python_scripts": 50,
+  "limitations": [
+    "Une correspondance textuelle statique ne prouve pas qu'une commande s'exécute.",
+    "L'absence de correspondance ne prouve pas qu'un script est mort.",
+    "Les imports dynamiques, commandes générées, planificateurs externes et fichiers non suivis sont hors couverture.",
+    "Les exemples sont plafonnés par script ; les comptes couvrent toute l'analyse."
+  ],
+  "summary": {
+    "invocation-candidate": 36,
+    "reference-only": 14
+  },
+  "scripts": [
+    {
+      "path": "scripts/__init__.py",
+      "reference_count": 322,
+      "invocation_candidate_count": 0,
+      "surfaces": {
+        "configuration": 2,
+        "documentation": 27,
+        "other-text": 143,
+        "python-source": 73,
+        "test": 74,
+        "workflow": 3
+      },
+      "examples": [
+        {
+          "source": ".github/workflows/scripts-tests.yml",
+          "line": 837,
+          "match": "basename-only",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/scripts-tests.yml",
+          "line": 902,
+          "match": "basename-only",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/slow-lane.yml",
+          "line": 310,
+          "match": "basename-only",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".gitignore",
+          "line": 726,
+          "match": "basename-only",
+          "surface": "other-text",
+          "invocation_shaped": false
+        },
+        {
+          "source": "MyIA.AI.Notebooks/GameTheory/tests/test_kuhn_poker_cfr.py",
+          "line": 38,
+          "match": "basename-only",
+          "surface": "test",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "reference-only"
+    },
+    {
+      "path": "scripts/audit_consolidation_orphans.py",
+      "reference_count": 8,
+      "invocation_candidate_count": 3,
+      "surfaces": {
+        "documentation": 4,
+        "python-source": 3,
+        "test": 1
+      },
+      "examples": [
+        {
+          "source": "docs/ledgers/16473-consolidation-acceptance-2-log.md",
+          "line": 7,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/ledgers/16473-consolidation-acceptance-2-log.md",
+          "line": 186,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/ledgers/16473-consolidation-acceptance-2-log.md",
+          "line": 198,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/reference/scripts-reference.md",
+          "line": 371,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/audit_consolidation_orphans.py",
+          "line": 54,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": true
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/base_not_main.py",
+      "reference_count": 12,
+      "invocation_candidate_count": 5,
+      "surfaces": {
+        "python-source": 4,
+        "test": 3,
+        "workflow": 5
+      },
+      "examples": [
+        {
+          "source": ".github/workflows/always-on-guards-edited.yml",
+          "line": 222,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": ".github/workflows/always-on-metadata-guards.yml",
+          "line": 203,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/always-on-metadata-guards.yml",
+          "line": 220,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": ".github/workflows/base-not-main-advisory.yml",
+          "line": 30,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/base-not-main-advisory.yml",
+          "line": 73,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/candidate_delivered.py",
+      "reference_count": 40,
+      "invocation_candidate_count": 4,
+      "surfaces": {
+        "documentation": 7,
+        "python-source": 20,
+        "test": 9,
+        "workflow": 4
+      },
+      "examples": [
+        {
+          "source": ".claude/skills/adjoint-secretary/SKILL.md",
+          "line": 95,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/skills/coordinate/SKILL.md",
+          "line": 144,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/candidate-delivered-advisory.yml",
+          "line": 25,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/candidate-delivered-advisory.yml",
+          "line": 39,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/candidate-delivered-advisory.yml",
+          "line": 119,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/candidate_delivered_chemins.py",
+      "reference_count": 1,
+      "invocation_candidate_count": 0,
+      "surfaces": {
+        "workflow": 1
+      },
+      "examples": [
+        {
+          "source": ".github/workflows/candidate-delivered-advisory.yml",
+          "line": 128,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": false,
+      "static_status": "reference-only"
+    },
+    {
+      "path": "scripts/candidate_delivered_classify.py",
+      "reference_count": 4,
+      "invocation_candidate_count": 0,
+      "surfaces": {
+        "python-source": 1,
+        "test": 2,
+        "workflow": 1
+      },
+      "examples": [
+        {
+          "source": ".github/workflows/candidate-delivered-advisory.yml",
+          "line": 123,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/candidate_delivered.py",
+          "line": 110,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/tests/test_candidate_delivered_classify.py",
+          "line": 3,
+          "match": "explicit-root-path",
+          "surface": "test",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/tests/test_candidate_delivered_classify.py",
+          "line": 31,
+          "match": "basename-only",
+          "surface": "test",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": false,
+      "static_status": "reference-only"
+    },
+    {
+      "path": "scripts/check_adjoint_prevalidation.py",
+      "reference_count": 121,
+      "invocation_candidate_count": 0,
+      "surfaces": {
+        "configuration": 7,
+        "documentation": 37,
+        "python-source": 27,
+        "test": 47,
+        "workflow": 3
+      },
+      "examples": [
+        {
+          "source": ".claude/skills/adjoint-secretary/SKILL.md",
+          "line": 32,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/skills/adjoint-secretary/SKILL.md",
+          "line": 80,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/skills/adjoint-secretary/SKILL.md",
+          "line": 106,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/skills/adjoint-secretary/SKILL.md",
+          "line": 543,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/skills/adjoint-secretary/SKILL.md",
+          "line": 574,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "reference-only"
+    },
+    {
+      "path": "scripts/check_arxiv_attributions.py",
+      "reference_count": 17,
+      "invocation_candidate_count": 7,
+      "surfaces": {
+        "configuration": 2,
+        "documentation": 1,
+        "python-source": 7,
+        "test": 4,
+        "workflow": 3
+      },
+      "examples": [
+        {
+          "source": ".github/workflows/arxiv-attributions-guard.yml",
+          "line": 3,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/arxiv-attributions-guard.yml",
+          "line": 43,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/arxiv-attributions-guard.yml",
+          "line": 117,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": "docs/audit/workflow-path-filters/latest.json",
+          "line": 89,
+          "match": "explicit-root-path",
+          "surface": "configuration",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/reference/arxiv-attributions.md",
+          "line": 16,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/check_closure_dossier.py",
+      "reference_count": 24,
+      "invocation_candidate_count": 4,
+      "surfaces": {
+        "configuration": 1,
+        "documentation": 4,
+        "python-source": 13,
+        "test": 6
+      },
+      "examples": [
+        {
+          "source": ".claude/skills/adjoint-secretary/SKILL.md",
+          "line": 97,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/skills/adjoint-secretary/SKILL.md",
+          "line": 106,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/skills/coordinate-adjoint/SKILL.md",
+          "line": 43,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/skills/coordinate-adjoint/SKILL.md",
+          "line": 61,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/check_closure_dossier.py",
+          "line": 67,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": true
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/check_coordinator_identity.py",
+      "reference_count": 4,
+      "invocation_candidate_count": 0,
+      "surfaces": {
+        "documentation": 3,
+        "test": 1
+      },
+      "examples": [
+        {
+          "source": ".claude/skills/coordinate/coordinator-discipline.md",
+          "line": 24,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/reference/coordinator-discipline-detail.md",
+          "line": 38,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/reference/secrets-and-coord-detail.md",
+          "line": 369,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/tests/test_check_coordinator_identity.py",
+          "line": 2,
+          "match": "basename-only",
+          "surface": "test",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": false,
+      "static_status": "reference-only"
+    },
+    {
+      "path": "scripts/check_docs_links.py",
+      "reference_count": 68,
+      "invocation_candidate_count": 11,
+      "surfaces": {
+        "configuration": 4,
+        "documentation": 13,
+        "python-source": 28,
+        "test": 22,
+        "workflow": 1
+      },
+      "examples": [
+        {
+          "source": ".claude/rules/notebook-accretion-numbering.md",
+          "line": 127,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/docs-link-check.yml",
+          "line": 53,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": "MyIA.AI.Notebooks/QuantConnect/BOOK_MAPPING.md",
+          "line": 20,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/archive/ledgers-reviews/2026-07-11-d-tool-6114.md",
+          "line": 7,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/archive/ledgers-reviews/2026-07-11-h4-sweep-5994.md",
+          "line": 47,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/check_docs_reference_lane.py",
+      "reference_count": 18,
+      "invocation_candidate_count": 5,
+      "surfaces": {
+        "documentation": 9,
+        "python-source": 4,
+        "test": 2,
+        "workflow": 3
+      },
+      "examples": [
+        {
+          "source": ".github/workflows/docs-reference-guard.yml",
+          "line": 9,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/docs-reference-guard.yml",
+          "line": 39,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/docs-reference-guard.yml",
+          "line": 107,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": "docs/genai/pt16-sleep-dreaming-memoire-pre-enregistrement.md",
+          "line": 33,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/genai/pt16-sleep-dreaming-memoire-pre-enregistrement.md",
+          "line": 280,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/check_docs_transients_lane.py",
+      "reference_count": 21,
+      "invocation_candidate_count": 5,
+      "surfaces": {
+        "configuration": 1,
+        "documentation": 10,
+        "python-source": 6,
+        "test": 2,
+        "workflow": 2
+      },
+      "examples": [
+        {
+          "source": ".github/workflows/docs-transients-guard.yml",
+          "line": 23,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/docs-transients-guard.yml",
+          "line": 87,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": "docs/README.md",
+          "line": 573,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/genai/pt16-sleep-dreaming-memoire-pre-enregistrement.md",
+          "line": 33,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/genai/pt16-sleep-dreaming-memoire-pre-enregistrement.md",
+          "line": 280,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/check_epic_charter.py",
+      "reference_count": 15,
+      "invocation_candidate_count": 1,
+      "surfaces": {
+        "python-source": 1,
+        "test": 13,
+        "workflow": 1
+      },
+      "examples": [
+        {
+          "source": ".github/workflows/epic-charter-advisory.yml",
+          "line": 126,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": "scripts/audit/tests/test_scan_duplicate_test_ambiguity.py",
+          "line": 43,
+          "match": "explicit-root-path",
+          "surface": "test",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/audit/tests/test_scan_duplicate_test_ambiguity.py",
+          "line": 44,
+          "match": "basename-only",
+          "surface": "test",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/audit/tests/test_scan_duplicate_test_ambiguity.py",
+          "line": 48,
+          "match": "explicit-root-path",
+          "surface": "test",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/audit/tests/test_scan_duplicate_test_ambiguity.py",
+          "line": 49,
+          "match": "basename-only",
+          "surface": "test",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/check_factual_mislabel.py",
+      "reference_count": 11,
+      "invocation_candidate_count": 3,
+      "surfaces": {
+        "configuration": 2,
+        "python-source": 1,
+        "test": 4,
+        "workflow": 4
+      },
+      "examples": [
+        {
+          "source": ".github/workflows/markdown-claims-output-advisory.yml",
+          "line": 20,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/markdown-claims-output-advisory.yml",
+          "line": 55,
+          "match": "basename-only",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/markdown-claims-output-advisory.yml",
+          "line": 307,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": ".github/workflows/markdown-claims-output-advisory.yml",
+          "line": 346,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": "scripts/ci/fast_lane_commenters.py",
+          "line": 143,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": true
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/check_hooks_parity.py",
+      "reference_count": 18,
+      "invocation_candidate_count": 1,
+      "surfaces": {
+        "configuration": 2,
+        "pre-commit": 1,
+        "python-source": 4,
+        "test": 6,
+        "workflow": 5
+      },
+      "examples": [
+        {
+          "source": ".github/workflows/hooks-parity.yml",
+          "line": 16,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/hooks-parity.yml",
+          "line": 22,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/hooks-parity.yml",
+          "line": 59,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/hooks-parity.yml",
+          "line": 94,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/hooks-parity.yml",
+          "line": 106,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/check_lane_claim.py",
+      "reference_count": 389,
+      "invocation_candidate_count": 5,
+      "surfaces": {
+        "configuration": 9,
+        "documentation": 58,
+        "python-source": 94,
+        "test": 221,
+        "workflow": 7
+      },
+      "examples": [
+        {
+          "source": ".claude/agents/corrective-auditor.md",
+          "line": 82,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/agents/corrective-sweeper.md",
+          "line": 90,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/commands/continue.md",
+          "line": 36,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/commands/continue.md",
+          "line": 45,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/rules/lane-claim-protocol.md",
+          "line": 8,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/check_listing_coherence.py",
+      "reference_count": 12,
+      "invocation_candidate_count": 5,
+      "surfaces": {
+        "configuration": 2,
+        "python-source": 3,
+        "test": 4,
+        "workflow": 3
+      },
+      "examples": [
+        {
+          "source": ".github/workflows/markdown-claims-output-advisory.yml",
+          "line": 23,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/markdown-claims-output-advisory.yml",
+          "line": 373,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": ".github/workflows/markdown-claims-output-advisory.yml",
+          "line": 412,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": "scripts/check_listing_coherence.py",
+          "line": 46,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": true
+        },
+        {
+          "source": "scripts/check_listing_coherence.py",
+          "line": 47,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": true
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/check_markdown_claims_output.py",
+      "reference_count": 20,
+      "invocation_candidate_count": 2,
+      "surfaces": {
+        "configuration": 5,
+        "documentation": 1,
+        "python-source": 5,
+        "test": 6,
+        "workflow": 3
+      },
+      "examples": [
+        {
+          "source": ".github/workflows/markdown-claims-output-advisory.yml",
+          "line": 54,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/markdown-claims-output-advisory.yml",
+          "line": 156,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": ".github/workflows/markdown-claims-output-advisory.yml",
+          "line": 204,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": "docs/audit/workflow-path-filters/latest.json",
+          "line": 1567,
+          "match": "explicit-root-path",
+          "surface": "configuration",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/genai/model-mapping.md",
+          "line": 201,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/check_pr_path_collisions.py",
+      "reference_count": 14,
+      "invocation_candidate_count": 5,
+      "surfaces": {
+        "configuration": 2,
+        "python-source": 8,
+        "test": 2,
+        "workflow": 2
+      },
+      "examples": [
+        {
+          "source": ".github/workflows/pr-path-collision-advisory.yml",
+          "line": 119,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": ".github/workflows/pr-path-collision-advisory.yml",
+          "line": 127,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": "scripts/check_adjoint_prevalidation.py",
+          "line": 489,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/check_pr_path_collisions.py",
+          "line": 126,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": true
+        },
+        {
+          "source": "scripts/check_pr_path_collisions.py",
+          "line": 129,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": true
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/check_pr_perimeter.py",
+      "reference_count": 68,
+      "invocation_candidate_count": 5,
+      "surfaces": {
+        "configuration": 7,
+        "documentation": 3,
+        "python-source": 23,
+        "test": 32,
+        "workflow": 3
+      },
+      "examples": [
+        {
+          "source": ".claude/skills/coordinate-adjoint/SKILL.md",
+          "line": 155,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/skills/coordinate-adjoint/SKILL.md",
+          "line": 156,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/perimeter-review-guard.yml",
+          "line": 5,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/perimeter-review-guard.yml",
+          "line": 185,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/perimeter-review-guard.yml",
+          "line": 225,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/check_pr_repoll.py",
+      "reference_count": 9,
+      "invocation_candidate_count": 6,
+      "surfaces": {
+        "documentation": 2,
+        "python-source": 6,
+        "test": 1
+      },
+      "examples": [
+        {
+          "source": ".claude/skills/coordinate/SKILL.md",
+          "line": 38,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/reference/coordinate-skill-detail.md",
+          "line": 41,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/check_pr_repoll.py",
+          "line": 25,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": true
+        },
+        {
+          "source": "scripts/check_pr_repoll.py",
+          "line": 26,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": true
+        },
+        {
+          "source": "scripts/check_pr_repoll.py",
+          "line": 27,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": true
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/check_quantconnect_notebook_freshness.py",
+      "reference_count": 9,
+      "invocation_candidate_count": 1,
+      "surfaces": {
+        "configuration": 1,
+        "python-source": 4,
+        "test": 1,
+        "workflow": 3
+      },
+      "examples": [
+        {
+          "source": ".github/workflows/quantconnect-notebook-freshness.yml",
+          "line": 11,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/quantconnect-notebook-freshness.yml",
+          "line": 26,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/quantconnect-notebook-freshness.yml",
+          "line": 77,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": "docs/audit/workflow-path-filters/latest.json",
+          "line": 2165,
+          "match": "explicit-root-path",
+          "surface": "configuration",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/check_quantconnect_notebook_freshness.py",
+          "line": 35,
+          "match": "basename-only",
+          "surface": "python-source",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/check_run_state.py",
+      "reference_count": 21,
+      "invocation_candidate_count": 2,
+      "surfaces": {
+        "documentation": 6,
+        "python-source": 11,
+        "test": 3,
+        "workflow": 1
+      },
+      "examples": [
+        {
+          "source": ".claude/skills/pr-review/SKILL.md",
+          "line": 116,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/candidate-delivered-advisory.yml",
+          "line": 136,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/reference/agent-cloud-agnosticisme.md",
+          "line": 101,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/reference/github-access-policy.md",
+          "line": 27,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/reference/pr-review-context.md",
+          "line": 438,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/check_slidev_structure.py",
+      "reference_count": 12,
+      "invocation_candidate_count": 5,
+      "surfaces": {
+        "documentation": 4,
+        "python-source": 4,
+        "test": 2,
+        "workflow": 2
+      },
+      "examples": [
+        {
+          "source": ".claude/agents/slide-analyzer.md",
+          "line": 68,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/agents/slide-improver.md",
+          "line": 34,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/skills/analyze-slides/SKILL.md",
+          "line": 39,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/slides-build-advisory.yml",
+          "line": 204,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": ".github/workflows/slides-build-advisory.yml",
+          "line": 213,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/check_stale_claims.py",
+      "reference_count": 11,
+      "invocation_candidate_count": 3,
+      "surfaces": {
+        "configuration": 2,
+        "python-source": 1,
+        "test": 4,
+        "workflow": 4
+      },
+      "examples": [
+        {
+          "source": ".github/workflows/markdown-claims-output-advisory.yml",
+          "line": 15,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/markdown-claims-output-advisory.yml",
+          "line": 54,
+          "match": "basename-only",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/markdown-claims-output-advisory.yml",
+          "line": 240,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": ".github/workflows/markdown-claims-output-advisory.yml",
+          "line": 279,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": "scripts/ci/fast_lane_commenters.py",
+          "line": 123,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": true
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/check_stale_guard_reds.py",
+      "reference_count": 12,
+      "invocation_candidate_count": 5,
+      "surfaces": {
+        "python-source": 6,
+        "test": 2,
+        "workflow": 4
+      },
+      "examples": [
+        {
+          "source": ".github/workflows/stale-guard-red-sweep.yml",
+          "line": 25,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/stale-guard-red-sweep.yml",
+          "line": 105,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/stale-guard-red-sweep.yml",
+          "line": 115,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": ".github/workflows/stale-guard-red-sweep.yml",
+          "line": 121,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": "scripts/check_run_state.py",
+          "line": 41,
+          "match": "basename-only",
+          "surface": "python-source",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/check_testpaths_coverage.py",
+      "reference_count": 55,
+      "invocation_candidate_count": 4,
+      "surfaces": {
+        "configuration": 3,
+        "documentation": 2,
+        "python-source": 5,
+        "test": 33,
+        "workflow": 12
+      },
+      "examples": [
+        {
+          "source": ".github/workflows/gametheory-tests.yml",
+          "line": 9,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/gametheory-tests.yml",
+          "line": 46,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/geometry-tests.yml",
+          "line": 13,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/scripts-tests.yml",
+          "line": 896,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/secret-scan-controls.yml",
+          "line": 138,
+          "match": "basename-only",
+          "surface": "workflow",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/check_unaddressed_nits.py",
+      "reference_count": 152,
+      "invocation_candidate_count": 6,
+      "surfaces": {
+        "configuration": 9,
+        "documentation": 27,
+        "python-source": 36,
+        "test": 79,
+        "workflow": 1
+      },
+      "examples": [
+        {
+          "source": ".claude/skills/adjoint-secretary/SKILL.md",
+          "line": 33,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/skills/adjoint-secretary/SKILL.md",
+          "line": 563,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/skills/adjoint-secretary/SKILL.md",
+          "line": 583,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/skills/adjoint-secretary/SKILL.md",
+          "line": 625,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/skills/coordinate-adjoint/SKILL.md",
+          "line": 155,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/check_universal_claims_output.py",
+      "reference_count": 6,
+      "invocation_candidate_count": 2,
+      "surfaces": {
+        "python-source": 3,
+        "test": 3
+      },
+      "examples": [
+        {
+          "source": "scripts/check_universal_claims_output.py",
+          "line": 22,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": true
+        },
+        {
+          "source": "scripts/check_universal_claims_output.py",
+          "line": 23,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": true
+        },
+        {
+          "source": "scripts/ci/universal_claims.py",
+          "line": 18,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/tests/test_check_universal_claims_output.py",
+          "line": 382,
+          "match": "basename-only",
+          "surface": "test",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/tests/test_check_universal_claims_output.py",
+          "line": 387,
+          "match": "basename-only",
+          "surface": "test",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/check_workflow_label_paths.py",
+      "reference_count": 13,
+      "invocation_candidate_count": 4,
+      "surfaces": {
+        "configuration": 1,
+        "python-source": 3,
+        "test": 2,
+        "workflow": 7
+      },
+      "examples": [
+        {
+          "source": ".github/workflows/cjk-residue-advisory.yml",
+          "line": 23,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/harness-coauthor-guard.yml",
+          "line": 38,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/ict-tests-profile.yml",
+          "line": 34,
+          "match": "basename-only",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/label-paths-guard.yml",
+          "line": 30,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/label-paths-guard.yml",
+          "line": 85,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/epic_body_staleness.py",
+      "reference_count": 11,
+      "invocation_candidate_count": 1,
+      "surfaces": {
+        "documentation": 5,
+        "python-source": 1,
+        "test": 4,
+        "workflow": 1
+      },
+      "examples": [
+        {
+          "source": ".github/workflows/epic-neglect-sweep.yml",
+          "line": 127,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": "docs/genai/pt16-sleep-dreaming-memoire-pre-enregistrement.md",
+          "line": 34,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/genai/pt16-sleep-dreaming-memoire-pre-enregistrement.md",
+          "line": 280,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/ledgers/16473-consolidation-acceptance-2-log.md",
+          "line": 182,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/ledgers/16473-consolidation-acceptance-2-log.md",
+          "line": 188,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/epic_neglect_sweep.py",
+      "reference_count": 10,
+      "invocation_candidate_count": 6,
+      "surfaces": {
+        "python-source": 5,
+        "test": 3,
+        "workflow": 2
+      },
+      "examples": [
+        {
+          "source": ".github/workflows/epic-neglect-sweep.yml",
+          "line": 107,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": ".github/workflows/epic-neglect-sweep.yml",
+          "line": 115,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": "scripts/epic/epic_neglect_sweep.py",
+          "line": 52,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": true
+        },
+        {
+          "source": "scripts/epic/epic_neglect_sweep.py",
+          "line": 55,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": true
+        },
+        {
+          "source": "scripts/epic/epic_neglect_sweep.py",
+          "line": 58,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": true
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/extract_slidev_titles.py",
+      "reference_count": 12,
+      "invocation_candidate_count": 0,
+      "surfaces": {
+        "documentation": 4,
+        "python-source": 1,
+        "test": 7
+      },
+      "examples": [
+        {
+          "source": ".claude/agents/slide-analyzer.md",
+          "line": 65,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/skills/analyze-slides/SKILL.md",
+          "line": 38,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/reference/scripts-reference.md",
+          "line": 365,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/_archive/one_shots_post_463/README.md",
+          "line": 76,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/audit/tests/test_scan_duplicate_test_pairs.py",
+          "line": 62,
+          "match": "basename-only",
+          "surface": "test",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "reference-only"
+    },
+    {
+      "path": "scripts/grain_tag.py",
+      "reference_count": 76,
+      "invocation_candidate_count": 4,
+      "surfaces": {
+        "configuration": 1,
+        "documentation": 1,
+        "python-source": 13,
+        "test": 35,
+        "workflow": 26
+      },
+      "examples": [
+        {
+          "source": ".github/workflows/adjacency-stale-sweep.yml",
+          "line": 152,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/always-on-guards.yml",
+          "line": 333,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/always-on-guards.yml",
+          "line": 338,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": ".github/workflows/always-on-guards.yml",
+          "line": 565,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": ".github/workflows/candidate-delivered-advisory.yml",
+          "line": 139,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/pick_idle_grain.py",
+      "reference_count": 184,
+      "invocation_candidate_count": 10,
+      "surfaces": {
+        "configuration": 3,
+        "documentation": 34,
+        "python-source": 69,
+        "test": 75,
+        "workflow": 3
+      },
+      "examples": [
+        {
+          "source": ".claude/commands/continue.md",
+          "line": 45,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/commands/continue.md",
+          "line": 60,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/skills/adjoint-secretary/SKILL.md",
+          "line": 107,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/skills/coordinate-adjoint/SKILL.md",
+          "line": 64,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/skills/coordinate/SKILL.md",
+          "line": 77,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/post_bake_slides.py",
+      "reference_count": 9,
+      "invocation_candidate_count": 0,
+      "surfaces": {
+        "documentation": 2,
+        "python-source": 2,
+        "test": 5
+      },
+      "examples": [
+        {
+          "source": "docs/reference/scripts-reference.md",
+          "line": 367,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/reference/scripts-reference.md",
+          "line": 386,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/post_bake_slides.py",
+          "line": 6,
+          "match": "basename-only",
+          "surface": "python-source",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/slides/post_bake_slides.py",
+          "line": 14,
+          "match": "basename-only",
+          "surface": "python-source",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/tests/baseline_cited_paths.json",
+          "line": 1201,
+          "match": "basename-only",
+          "surface": "test",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "reference-only"
+    },
+    {
+      "path": "scripts/pr_catalogue.py",
+      "reference_count": 1,
+      "invocation_candidate_count": 0,
+      "surfaces": {
+        "configuration": 1
+      },
+      "examples": [
+        {
+          "source": "scripts/ci/script_size_ceilings.d/scripts+check_lane_claim.py.json",
+          "line": 4,
+          "match": "explicit-root-path",
+          "surface": "configuration",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": false,
+      "static_status": "reference-only"
+    },
+    {
+      "path": "scripts/pr_gate.py",
+      "reference_count": 267,
+      "invocation_candidate_count": 4,
+      "surfaces": {
+        "configuration": 10,
+        "documentation": 24,
+        "python-source": 44,
+        "test": 52,
+        "workflow": 137
+      },
+      "examples": [
+        {
+          "source": ".claude/skills/adjoint-secretary/SKILL.md",
+          "line": 283,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/skills/adjoint-secretary/SKILL.md",
+          "line": 461,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/skills/adjoint-secretary/SKILL.md",
+          "line": 523,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/skills/adjoint-secretary/SKILL.md",
+          "line": 529,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/skills/adjoint-secretary/SKILL.md",
+          "line": 538,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/pr_path_collisions_detect.py",
+      "reference_count": 4,
+      "invocation_candidate_count": 0,
+      "surfaces": {
+        "python-source": 2,
+        "test": 2
+      },
+      "examples": [
+        {
+          "source": "scripts/check_pr_path_collisions.py",
+          "line": 40,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/check_pr_path_collisions.py",
+          "line": 172,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/tests/test_pr_path_collisions_detect.py",
+          "line": 2,
+          "match": "explicit-root-path",
+          "surface": "test",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/tests/test_pr_path_collisions_detect.py",
+          "line": 26,
+          "match": "basename-only",
+          "surface": "test",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": false,
+      "static_status": "reference-only"
+    },
+    {
+      "path": "scripts/pr_provenance.py",
+      "reference_count": 7,
+      "invocation_candidate_count": 0,
+      "surfaces": {
+        "configuration": 2,
+        "python-source": 4,
+        "test": 1
+      },
+      "examples": [
+        {
+          "source": "scripts/check_lane_claim.py",
+          "line": 186,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/check_lane_claim.py",
+          "line": 2595,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/check_lane_claim.py",
+          "line": 2610,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/check_lane_claim.py",
+          "line": 2618,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/ci/script_size_ceilings.d/scripts+check_lane_claim.py.json",
+          "line": 4,
+          "match": "explicit-root-path",
+          "surface": "configuration",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "reference-only"
+    },
+    {
+      "path": "scripts/scan_student_forks.py",
+      "reference_count": 5,
+      "invocation_candidate_count": 0,
+      "surfaces": {
+        "documentation": 1,
+        "python-source": 3,
+        "test": 1
+      },
+      "examples": [
+        {
+          "source": "docs/reference/scripts-reference.md",
+          "line": 360,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/scan_student_forks.py",
+          "line": 10,
+          "match": "basename-only",
+          "surface": "python-source",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/scan_student_forks.py",
+          "line": 13,
+          "match": "basename-only",
+          "surface": "python-source",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/scan_student_forks.py",
+          "line": 16,
+          "match": "basename-only",
+          "surface": "python-source",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/tests/test_scan_student_forks.py",
+          "line": 1,
+          "match": "explicit-root-path",
+          "surface": "test",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": false,
+      "static_status": "reference-only"
+    },
+    {
+      "path": "scripts/series_progress_manager.py",
+      "reference_count": 11,
+      "invocation_candidate_count": 5,
+      "surfaces": {
+        "documentation": 1,
+        "python-source": 9,
+        "test": 1
+      },
+      "examples": [
+        {
+          "source": "docs/reference/scripts-reference.md",
+          "line": 361,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/series_progress_manager.py",
+          "line": 6,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": true
+        },
+        {
+          "source": "scripts/series_progress_manager.py",
+          "line": 7,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": true
+        },
+        {
+          "source": "scripts/series_progress_manager.py",
+          "line": 8,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": true
+        },
+        {
+          "source": "scripts/series_progress_manager.py",
+          "line": 9,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": true
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/setup_hooks.py",
+      "reference_count": 26,
+      "invocation_candidate_count": 9,
+      "surfaces": {
+        "configuration": 1,
+        "documentation": 3,
+        "pre-commit": 2,
+        "python-source": 10,
+        "test": 6,
+        "workflow": 4
+      },
+      "examples": [
+        {
+          "source": ".github/workflows/hooks-parity.yml",
+          "line": 17,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/hooks-parity.yml",
+          "line": 23,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/hooks-parity.yml",
+          "line": 95,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/hooks-parity.yml",
+          "line": 110,
+          "match": "explicit-root-path",
+          "surface": "workflow",
+          "invocation_shaped": true
+        },
+        {
+          "source": ".pre-commit-config.yaml",
+          "line": 2,
+          "match": "explicit-root-path",
+          "surface": "pre-commit",
+          "invocation_shaped": true
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/testpaths_inventory.py",
+      "reference_count": 4,
+      "invocation_candidate_count": 0,
+      "surfaces": {
+        "python-source": 1,
+        "test": 3
+      },
+      "examples": [
+        {
+          "source": "scripts/check_testpaths_coverage.py",
+          "line": 116,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/tests/baseline_cited_paths.json",
+          "line": 2034,
+          "match": "explicit-root-path",
+          "surface": "test",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/tests/test_testpaths_inventory.py",
+          "line": 8,
+          "match": "explicit-root-path",
+          "surface": "test",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/tests/test_testpaths_inventory.py",
+          "line": 38,
+          "match": "basename-only",
+          "surface": "test",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": false,
+      "static_status": "reference-only"
+    },
+    {
+      "path": "scripts/update_navigation.py",
+      "reference_count": 2,
+      "invocation_candidate_count": 0,
+      "surfaces": {
+        "documentation": 1,
+        "test": 1
+      },
+      "examples": [
+        {
+          "source": "docs/reference/scripts-reference.md",
+          "line": 364,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/tests/test_update_navigation.py",
+          "line": 1,
+          "match": "explicit-root-path",
+          "surface": "test",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": false,
+      "static_status": "reference-only"
+    },
+    {
+      "path": "scripts/validate_qc_projects.py",
+      "reference_count": 4,
+      "invocation_candidate_count": 1,
+      "surfaces": {
+        "documentation": 2,
+        "python-source": 1,
+        "test": 1
+      },
+      "examples": [
+        {
+          "source": "MyIA.AI.Notebooks/QuantConnect/docs/audit_consolidation_qc.md",
+          "line": 116,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/reference/scripts-reference.md",
+          "line": 362,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/tests/test_validate_qc_projects.py",
+          "line": 1,
+          "match": "explicit-root-path",
+          "surface": "test",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/validate_qc_projects.py",
+          "line": 5,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": true
+        }
+      ],
+      "examples_truncated": false,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/variation_light_cap.py",
+      "reference_count": 76,
+      "invocation_candidate_count": 4,
+      "surfaces": {
+        "configuration": 2,
+        "documentation": 17,
+        "other-text": 1,
+        "python-source": 10,
+        "test": 29,
+        "workflow": 17
+      },
+      "examples": [
+        {
+          "source": ".claude/skills/proactive-coordination/SKILL.md",
+          "line": 45,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/skills/variation-protocol/SKILL.md",
+          "line": 65,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/skills/variation-protocol/SKILL.md",
+          "line": 69,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/skills/variation-protocol/SKILL.md",
+          "line": 79,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/skills/variation-protocol/slim-29600-decisions.txt",
+          "line": 30,
+          "match": "basename-only",
+          "surface": "other-text",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/variation_signals.py",
+      "reference_count": 6,
+      "invocation_candidate_count": 0,
+      "surfaces": {
+        "configuration": 1,
+        "python-source": 3,
+        "test": 2
+      },
+      "examples": [
+        {
+          "source": "scripts/ci/script_size_ceilings.d/scripts+variation_signals.py.json",
+          "line": 2,
+          "match": "explicit-root-path",
+          "surface": "configuration",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/tests/test_variation_signals.py",
+          "line": 4,
+          "match": "explicit-root-path",
+          "surface": "test",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/tests/test_variation_signals.py",
+          "line": 34,
+          "match": "basename-only",
+          "surface": "test",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/variation_light_cap.py",
+          "line": 17,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/variation_light_cap.py",
+          "line": 104,
+          "match": "explicit-root-path",
+          "surface": "python-source",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "reference-only"
+    },
+    {
+      "path": "scripts/verifier_cleanup.py",
+      "reference_count": 15,
+      "invocation_candidate_count": 4,
+      "surfaces": {
+        "documentation": 3,
+        "python-source": 10,
+        "test": 2
+      },
+      "examples": [
+        {
+          "source": ".claude/skills/adjoint-secretary/SKILL.md",
+          "line": 95,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".claude/skills/coordinate/SKILL.md",
+          "line": 144,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/reference/coordinate-skill-detail.md",
+          "line": 188,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/candidate_delivered.py",
+          "line": 52,
+          "match": "basename-only",
+          "surface": "python-source",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/candidate_delivered_classify.py",
+          "line": 289,
+          "match": "basename-only",
+          "surface": "python-source",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    }
+  ]
+}

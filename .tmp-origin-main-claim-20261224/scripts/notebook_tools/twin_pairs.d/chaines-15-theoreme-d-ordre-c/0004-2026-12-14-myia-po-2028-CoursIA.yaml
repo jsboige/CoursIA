@@ -1,0 +1,12 @@
+date: '2026-12-14'
+by: myia-po-2028:CoursIA
+python_sha: 8c982719a4c72db221f930849882a4c60ee8591b
+csharp_sha: 7ae3c6cd67b4488c68b5e4537d260f8101fc5c8e
+content_python_sha: ad562e7fa3a33704c3173684a15ac1ec53de34195a2d066dcecdb73be7c32042
+content_csharp_sha: 2372cdeb62c996338223b4644dc63c9f3c6e32d83d6248e0a0f0b44c51adc56d
+reason: 'Barre de navigation du jumeau Python (cellule 0, markdown) : le lien pointe
+  desormais aussi vers le jumeau Rust Chaines-15-Theoreme-D-Ordre-Rust.ipynb (commit
+  8ee3b2c15f, PR #32120). Cote C# inchange (blob identique, pas de barre de navigation
+  dans ce carnet). 31 cellules des deux cotes, ids identiques, aucune cellule de code
+  ni sortie modifiee.'
+audit_kind: manual

@@ -1,0 +1,11 @@
+date: '2026-12-21'
+by: claude-cloud:hors-flotte
+python_sha: 052953678d244bd1fbcfeac4e4c16724d06bdefe
+csharp_sha: 71cc8b5cc5a77ad90d2f8880f524cabdb5f60ab7
+content_python_sha: 1933be563463f15ba7030fe7e22a25bf3295c50b99bdc86590c3ffc3398a274b
+content_csharp_sha: 6b0baa71fedaa43b6537a22b4e1979406787ac517e76d710230db2537c4a685b
+reason: 'Seul le côté C# bouge : l''amorce manuelle Z3_NATIVE_LIBRARY est remplacée
+  par le chargeur partagé Z3NativeLoader.cs et la prose qui la décrivait suit ; carnet
+  ré-exécuté sous Linux, sorties identiques à la ligne de version .NET près. Algorithmes,
+  exercices et témoins inchangés des deux côtés.'
+audit_kind: manual

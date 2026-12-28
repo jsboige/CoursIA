@@ -1,0 +1,1055 @@
+# Conformité différentielle de GameTheory-13f-Ataraxos-Patron (portage Rust).
+#
+# Écrite à la livraison par la lane myia-po-2027:CoursIA depuis les sorties exécutées
+# des trois carnets (le carnet Rust est commité avec ses sorties dans la même PR) :
+# correspondance par index de cellule (le portage garde la structure de cellules du
+# jumeau Python, 24 cellules dont 9 de code), tolérance 0 sur les 87 mesures.
+#
+# Classes des 87 mesures (chiffrées sur ce fichier par la lane) :
+#   - 22 mesures Python <-> Rust : 19 égalités de texte, 3 valeurs numériques
+#     comparées par transformation `float` (c14_l01_val_valeur,
+#     c14_l01_val_exploitabilite, c14_l02_val_nash : le jumeau C# imprime la
+#     virgule décimale) ;
+#   - 30 témoins négatifs `_ref` : la ligne Python de référence est déclarée ABSENTE
+#     côté Rust ; une ligne Rust égale à la référence signale une sortie recopiée ;
+#   - 35 lignes propres au Rust en `reference: rust` : c03_r01 et c03_r02 (bannière
+#     d'environnement : crate `rand`, `myia_nb`, hôte d'exécution, calcul sur `f64`
+#     écrit à la main), c06_r01..c06_r04 (description du réseau et poids initiaux),
+#     c07_r01..c07_r08 (cinq rounds d'auto-jeu et politique apprise),
+#     c10_r01..c10_r07 (entropie croisée finale et table de croyances),
+#     c13_r01..c13_r06 (comparaison des politiques et détail de la mise à jour),
+#     c15_r01..c15_r08 (tableau exploitabilité / valeur et valeurs croisées).
+# Côté C# : 8 mesures présentes (c03_l01, c10_l02, c13_l01, c15_l01, c15_l05 et les
+# 3 compagnons `float`), 44 déclarées absentes (motif introuvable dans ses sorties,
+# constat rendu par l'organe) ; côté Python : 35 mesures absentes (les lignes
+# propres au Rust n'ont pas de côté Python).
+#
+# Témoins négatifs rejoués contre l'organe sur le carnet Rust livré (script
+# rejoue_temoins_reels.py, scratch de la lane) : cellule 06
+# recopiée du Python -> c06_repr_ref, c06_l11_ref, c06_l12_ref, c06_l13_ref,
+# c06_r01..c06_r04 en échec ; cellule 15 recopiée du Python -> c15_l02_ref,
+# c15_l03_ref, c15_l06_ref..c15_l11_ref, c15_r01..c15_r08 en échec ; un chiffre
+# changé en cellule 13 -> c13_r04 ; un chiffre changé en cellule 03 -> c03_l01. La
+# page de spécification est l'issue #32919 (station 3b), qui porte le registre
+# complet.
+#
+# Cellules non comparées ligne à ligne (motif relevé à la livraison) :
+#   - c3 : bannière d'environnement. Le portage Rust imprime deux lignes propres
+#     (générateur `StdRng` graine 0, crate `myia_nb`, hôte ; calcul sur `f64` sans
+#     crate de calcul tensoriel ni d'apprentissage), en `reference: rust` ; la ligne
+#     d'infosets et les historiques sont comparés au Python.
+#   - c6, c7, c10, c13, c15 : les sorties dépendent de la réalisation du générateur
+#     de chaque côté (initialisation du réseau, tirages de l'auto-jeu, échantillons
+#     de la recherche au temps de test). Les lignes Python qui en dépendent sont des
+#     témoins négatifs `_ref` (déclarées absentes côté Rust) ; les lignes communes
+#     sont celles qui n'en dépendent pas ; les lignes Rust sont en `reference: rust`.
+#   - c14 : contrôle de la paire uniforme et référence Nash, mesurées des trois
+#     côtés (texte pour le portage, `float` pour le jumeau C#).
+#   - c18, c20 : énoncés des exercices (stubs sans erreur volontaire), identiques.
+# À corriger À LA MAIN si une divergence est un écart d'API documenté : le fichier
+# n'est jamais réécrit par l'outil une fois présent.
+- name: "GameTheory-13f Ataraxos Patron"
+  family: GameTheory
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-13f-Ataraxos-Patron-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/GameTheory-13f-Ataraxos-Patron-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-13f-Ataraxos-Patron-Rust.ipynb
+  measures:
+    - id: c03_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(Infosets\s+de\s+Kuhn\s+:\s+12)'
+        rust:
+          cell: 3
+          pattern: '(Infosets\s+de\s+Kuhn\s+:\s+12)'
+        csharp:
+          cell: 3
+          pattern: '(Infosets\s+de\s+Kuhn\s+:\s+12)'
+    - id: c03_l02
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(historique\s+''''\s+\->\s+joueur\s+1,\s+actions\s+legales\s+\[''p'',\s+''b''\])'
+        rust:
+          cell: 3
+          pattern: '(historique\s+''''\s+\->\s+joueur\s+1,\s+actions\s+legales\s+\[''p'',\s+''b''\])'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c03_l03
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(historique\s+''p''\s+\->\s+joueur\s+2,\s+actions\s+legales\s+\[''p'',\s+''b''\])'
+        rust:
+          cell: 3
+          pattern: '(historique\s+''p''\s+\->\s+joueur\s+2,\s+actions\s+legales\s+\[''p'',\s+''b''\])'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c03_l04
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(historique\s+''b''\s+\->\s+joueur\s+2,\s+actions\s+legales\s+\[''f'',\s+''c''\])'
+        rust:
+          cell: 3
+          pattern: '(historique\s+''b''\s+\->\s+joueur\s+2,\s+actions\s+legales\s+\[''f'',\s+''c''\])'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c03_l05
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: '(historique\s+''pb''\s+\->\s+joueur\s+1,\s+actions\s+legales\s+\[''f'',\s+''c''\])'
+        rust:
+          cell: 3
+          pattern: '(historique\s+''pb''\s+\->\s+joueur\s+1,\s+actions\s+legales\s+\[''f'',\s+''c''\])'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c03_r01
+      description: "Cellule 03 : ligne de configuration propre au jumeau Rust (generateur rand, myia_nb, hote)"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 3
+          pattern: '(rand\s+=0\.8\.8\s+:\s+StdRng,\s+graine\s+0\s+;\s+myia_nb\s+pour\s+l''affichage\s+Python\s+;\s+hote\s+linux\s+x86_64)'
+    - id: c03_r02
+      description: "Cellule 03 : ligne de configuration propre au jumeau Rust (generateur rand, myia_nb, hote)"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 3
+          pattern: '(f64\s+;\s+politique\-valeur,\s+croyances,\s+retropropagation\s+et\s+Adam\s+ecrits\s+a\s+la\s+main,\s+sans\s+crate\s+de\s+calcul\s+tensoriel\s+ni\s+d''apprentissage)'
+    - id: c06_repr_ref
+      description: "Cellule 06, lignes 1 a 9 : bloc print(NET) du jumeau Python (representation PyTorch), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: '(PolicyValueNet\(\s+\(trunk\):\s+Sequential\(\s+\(0\):\s+Linear\(in_features=7,\s+out_features=64,\s+bias=True\)\s+\(1\):\s+ReLU\(\)\s+\(2\):\s+Linear\(in_features=64,\s+out_features=64,\s+bias=True\)\s+\(3\):\s+ReLU\(\)\s+\)\s+\(policy_head\):\s+Linear\(in_features=64,\s+out_features=2,\s+bias=True\)\s+\(value_head\):\s+Linear\(in_features=64,\s+out_features=1,\s+bias=True\)\s+\))'
+        rust:
+          cell: 6
+          absent: >-
+            sortie d'initialisation du reseau (representation PyTorch `print(NET)` et poids initiaux tires par PyTorch) ; le portage Rust imprime sa propre description et ses propres poids initiaux (Uniform +-1/sqrt(fan_in) tires dans StdRng, graine 0). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c06_l10
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: '(Reseau\s+pret\.\s+Politique\s+initiale\s+\(proche\s+uniforme\s+attendue\)\s+sur\s+3\s+infosets\s+:)'
+        rust:
+          cell: 6
+          pattern: '(Reseau\s+pret\.\s+Politique\s+initiale\s+\(proche\s+uniforme\s+attendue\)\s+sur\s+3\s+infosets\s+:)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c06_l11_ref
+      description: "Cellule 06, ligne 11 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: '(infoset\s+0\s+\->\s+\[0\.508,\s+0\.492\])'
+        rust:
+          cell: 6
+          absent: >-
+            sortie d'initialisation du reseau (representation PyTorch `print(NET)` et poids initiaux tires par PyTorch) ; le portage Rust imprime sa propre description et ses propres poids initiaux (Uniform +-1/sqrt(fan_in) tires dans StdRng, graine 0). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c06_l12_ref
+      description: "Cellule 06, ligne 12 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: '(infoset\s+1\s+\->\s+\[0\.5074,\s+0\.4926\])'
+        rust:
+          cell: 6
+          absent: >-
+            sortie d'initialisation du reseau (representation PyTorch `print(NET)` et poids initiaux tires par PyTorch) ; le portage Rust imprime sa propre description et ses propres poids initiaux (Uniform +-1/sqrt(fan_in) tires dans StdRng, graine 0). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c06_l13_ref
+      description: "Cellule 06, ligne 13 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: '(infoset\s+6\s+\->\s+\[0\.5104,\s+0\.4896\])'
+        rust:
+          cell: 6
+          absent: >-
+            sortie d'initialisation du reseau (representation PyTorch `print(NET)` et poids initiaux tires par PyTorch) ; le portage Rust imprime sa propre description et ses propres poids initiaux (Uniform +-1/sqrt(fan_in) tires dans StdRng, graine 0). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c06_r01
+      description: "Cellule 06 : description du reseau propre au jumeau Rust (tronc, tetes, nombre de parametres)"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 6
+          pattern: '(PolicyValueNet\s+:\s+tronc\s+7\s+\->\s+64\s+\->\s+64\s+\(ReLU\),\s+tete\s+politique\s+64\s+\->\s+2,\s+tete\s+valeur\s+64\s+\->\s+1\s+;\s+4867\s+parametres)'
+    - id: c06_r02
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 6
+          pattern: '(infoset\s+0\s+\->\s+\[0\.469,\s+0\.531\])'
+    - id: c06_r03
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 6
+          pattern: '(infoset\s+1\s+\->\s+\[0\.4492,\s+0\.5508\])'
+    - id: c06_r04
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 6
+          pattern: '(infoset\s+6\s+\->\s+\[0\.4837,\s+0\.5163\])'
+    - id: c07_l01_ref
+      description: "Cellule 07, ligne 1 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: '(round\s+0:\s+gain\s+moyen\s+J1\s+=\s+\+0\.0664\s+\|\s+KL\(collecte,\s+apres\s+pas\)\s+=\s+0\.0008\s+\|\s+lambda\s+=\s+0\.800\s+\|\s+lr\s+=\s+3\.0e\-03)'
+        rust:
+          cell: 7
+          absent: >-
+            gain moyen, KL et politique de base dependent de l'initialisation PyTorch et de ses tirages ; le portage Rust mesure les siens (StdRng, graine 0). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c07_l02_ref
+      description: "Cellule 07, ligne 2 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: '(round\s+7:\s+gain\s+moyen\s+J1\s+=\s+\+0\.3125\s+\|\s+KL\(collecte,\s+apres\s+pas\)\s+=\s+0\.0012\s+\|\s+lambda\s+=\s+0\.606\s+\|\s+lr\s+=\s+2\.3e\-03)'
+        rust:
+          cell: 7
+          absent: >-
+            gain moyen, KL et politique de base dependent de l'initialisation PyTorch et de ses tirages ; le portage Rust mesure les siens (StdRng, graine 0). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c07_l03_ref
+      description: "Cellule 07, ligne 3 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: '(round\s+14:\s+gain\s+moyen\s+J1\s+=\s+\+0\.1367\s+\|\s+KL\(collecte,\s+apres\s+pas\)\s+=\s+0\.0008\s+\|\s+lambda\s+=\s+0\.411\s+\|\s+lr\s+=\s+1\.5e\-03)'
+        rust:
+          cell: 7
+          absent: >-
+            gain moyen, KL et politique de base dependent de l'initialisation PyTorch et de ses tirages ; le portage Rust mesure les siens (StdRng, graine 0). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c07_l04_ref
+      description: "Cellule 07, ligne 4 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: '(round\s+21:\s+gain\s+moyen\s+J1\s+=\s+\-0\.1133\s+\|\s+KL\(collecte,\s+apres\s+pas\)\s+=\s+0\.0002\s+\|\s+lambda\s+=\s+0\.217\s+\|\s+lr\s+=\s+8\.2e\-04)'
+        rust:
+          cell: 7
+          absent: >-
+            gain moyen, KL et politique de base dependent de l'initialisation PyTorch et de ses tirages ; le portage Rust mesure les siens (StdRng, graine 0). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c07_l05_ref
+      description: "Cellule 07, ligne 5 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: '(round\s+27:\s+gain\s+moyen\s+J1\s+=\s+\+0\.0430\s+\|\s+KL\(collecte,\s+apres\s+pas\)\s+=\s+0\.0000\s+\|\s+lambda\s+=\s+0\.050\s+\|\s+lr\s+=\s+2\.0e\-04)'
+        rust:
+          cell: 7
+          absent: >-
+            gain moyen, KL et politique de base dependent de l'initialisation PyTorch et de ses tirages ; le portage Rust mesure les siens (StdRng, graine 0). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c07_l06
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: '(Politique\s+base\s+apres\s+auto\-jeu\s+\(3\s+infosets\)\s+:)'
+        rust:
+          cell: 7
+          pattern: '(Politique\s+base\s+apres\s+auto\-jeu\s+\(3\s+infosets\)\s+:)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c07_l07_ref
+      description: "Cellule 07, ligne 7 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: '(infoset\s+0\s+\->\s+\[0\.1158,\s+0\.8842\])'
+        rust:
+          cell: 7
+          absent: >-
+            gain moyen, KL et politique de base dependent de l'initialisation PyTorch et de ses tirages ; le portage Rust mesure les siens (StdRng, graine 0). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c07_l08_ref
+      description: "Cellule 07, ligne 8 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: '(infoset\s+1\s+\->\s+\[0\.1336,\s+0\.8664\])'
+        rust:
+          cell: 7
+          absent: >-
+            gain moyen, KL et politique de base dependent de l'initialisation PyTorch et de ses tirages ; le portage Rust mesure les siens (StdRng, graine 0). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c07_l09_ref
+      description: "Cellule 07, ligne 9 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: '(infoset\s+6\s+\->\s+\[0\.1083,\s+0\.8917\])'
+        rust:
+          cell: 7
+          absent: >-
+            gain moyen, KL et politique de base dependent de l'initialisation PyTorch et de ses tirages ; le portage Rust mesure les siens (StdRng, graine 0). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c07_r01
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 7
+          pattern: '(round\s+0:\s+gain\s+moyen\s+J1\s+=\s+\+0\.0898\s+\|\s+KL\(collecte,\s+apres\s+pas\)\s+=\s+0\.0017\s+\|\s+lambda\s+=\s+0\.800\s+\|\s+lr\s+=\s+3\.0e\-03)'
+    - id: c07_r02
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 7
+          pattern: '(round\s+7:\s+gain\s+moyen\s+J1\s+=\s+\+0\.2148\s+\|\s+KL\(collecte,\s+apres\s+pas\)\s+=\s+0\.0014\s+\|\s+lambda\s+=\s+0\.606\s+\|\s+lr\s+=\s+2\.3e\-03)'
+    - id: c07_r03
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 7
+          pattern: '(round\s+14:\s+gain\s+moyen\s+J1\s+=\s+\+0\.1914\s+\|\s+KL\(collecte,\s+apres\s+pas\)\s+=\s+0\.0006\s+\|\s+lambda\s+=\s+0\.411\s+\|\s+lr\s+=\s+1\.5e\-03)'
+    - id: c07_r04
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 7
+          pattern: '(round\s+21:\s+gain\s+moyen\s+J1\s+=\s+\+0\.1289\s+\|\s+KL\(collecte,\s+apres\s+pas\)\s+=\s+0\.0001\s+\|\s+lambda\s+=\s+0\.217\s+\|\s+lr\s+=\s+8\.2e\-04)'
+    - id: c07_r05
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 7
+          pattern: '(round\s+27:\s+gain\s+moyen\s+J1\s+=\s+\+0\.0938\s+\|\s+KL\(collecte,\s+apres\s+pas\)\s+=\s+0\.0000\s+\|\s+lambda\s+=\s+0\.050\s+\|\s+lr\s+=\s+2\.0e\-04)'
+    - id: c07_r06
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 7
+          pattern: '(infoset\s+0\s+\->\s+\[0\.0973,\s+0\.9027\])'
+    - id: c07_r07
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 7
+          pattern: '(infoset\s+1\s+\->\s+\[0\.0795,\s+0\.9205\])'
+    - id: c07_r08
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 7
+          pattern: '(infoset\s+6\s+\->\s+\[0\.1283,\s+0\.8717\])'
+    - id: c10_l01_ref
+      description: "Cellule 10, ligne 1 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: '(Entropie\s+croisee\s+finale\s+du\s+reseau\s+de\s+croyances\s+:\s+0\.7042)'
+        rust:
+          cell: 10
+          absent: >-
+            entropie croisee et croyances dependent de l'entrainement du jumeau Python (initialisation PyTorch, tirages random du jumeau) ; le portage Rust mesure les siennes. Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c10_l02
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: '(\(reference\s+:\s+ln\s+2\s+=\s+0\.693\s+=\s+hasard\s+pur\s+entre\s+les\s+2\s+cartes\s+restantes\))'
+        rust:
+          cell: 10
+          pattern: '(\(reference\s+:\s+ln\s+2\s+=\s+0\.693\s+=\s+hasard\s+pur\s+entre\s+les\s+2\s+cartes\s+restantes\))'
+        csharp:
+          cell: 9
+          pattern: '(\(reference\s+:\s+ln\s+2\s+=\s+0\.693\s+=\s+hasard\s+pur\s+entre\s+les\s+2\s+cartes\s+restantes\))'
+    - id: c10_l03
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: '(Croyances\s+P\(carte\s+adverse\s+\|\s+infoset\)\s+pour\s+J1\s+a\s+l\s+ouverture\s+:)'
+        rust:
+          cell: 10
+          pattern: '(Croyances\s+P\(carte\s+adverse\s+\|\s+infoset\)\s+pour\s+J1\s+a\s+l\s+ouverture\s+:)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c10_l04_ref
+      description: "Cellule 10, ligne 4 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: '(J1\s+tient\s+Valet\s+\->\s+\{Valet=0\.000,\s+Dame=0\.485,\s+Roi=0\.515\})'
+        rust:
+          cell: 10
+          absent: >-
+            entropie croisee et croyances dependent de l'entrainement du jumeau Python (initialisation PyTorch, tirages random du jumeau) ; le portage Rust mesure les siennes. Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c10_l05_ref
+      description: "Cellule 10, ligne 5 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: '(J1\s+tient\s+Dame\s+\->\s+\{Valet=0\.487,\s+Dame=0\.000,\s+Roi=0\.513\})'
+        rust:
+          cell: 10
+          absent: >-
+            entropie croisee et croyances dependent de l'entrainement du jumeau Python (initialisation PyTorch, tirages random du jumeau) ; le portage Rust mesure les siennes. Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c10_l06_ref
+      description: "Cellule 10, ligne 6 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: '(J1\s+tient\s+Roi\s+\->\s+\{Valet=0\.507,\s+Dame=0\.493,\s+Roi=0\.000\})'
+        rust:
+          cell: 10
+          absent: >-
+            entropie croisee et croyances dependent de l'entrainement du jumeau Python (initialisation PyTorch, tirages random du jumeau) ; le portage Rust mesure les siennes. Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c10_l07
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: '(Croyances\s+sur\s+les\s+infosets\s+de\s+reponse\s+de\s+J2\s+\(J1\s+vient\s+d\s+encherir\)\s+:)'
+        rust:
+          cell: 10
+          pattern: '(Croyances\s+sur\s+les\s+infosets\s+de\s+reponse\s+de\s+J2\s+\(J1\s+vient\s+d\s+encherir\)\s+:)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c10_l08_ref
+      description: "Cellule 10, ligne 8 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: '(J2\s+tient\s+Valet\s+\->\s+\{Valet=0\.000,\s+Dame=0\.470,\s+Roi=0\.530\})'
+        rust:
+          cell: 10
+          absent: >-
+            entropie croisee et croyances dependent de l'entrainement du jumeau Python (initialisation PyTorch, tirages random du jumeau) ; le portage Rust mesure les siennes. Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c10_l09_ref
+      description: "Cellule 10, ligne 9 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: '(J2\s+tient\s+Dame\s+\->\s+\{Valet=0\.486,\s+Dame=0\.000,\s+Roi=0\.514\})'
+        rust:
+          cell: 10
+          absent: >-
+            entropie croisee et croyances dependent de l'entrainement du jumeau Python (initialisation PyTorch, tirages random du jumeau) ; le portage Rust mesure les siennes. Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c10_l10_ref
+      description: "Cellule 10, ligne 10 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: '(J2\s+tient\s+Roi\s+\->\s+\{Valet=0\.507,\s+Dame=0\.493,\s+Roi=0\.000\})'
+        rust:
+          cell: 10
+          absent: >-
+            entropie croisee et croyances dependent de l'entrainement du jumeau Python (initialisation PyTorch, tirages random du jumeau) ; le portage Rust mesure les siennes. Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c10_r01
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 10
+          pattern: '(Entropie\s+croisee\s+finale\s+du\s+reseau\s+de\s+croyances\s+:\s+0\.7032)'
+    - id: c10_r02
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 10
+          pattern: '(J1\s+tient\s+Valet\s+\->\s+\{Valet=0\.000,\s+Dame=0\.495,\s+Roi=0\.505\})'
+    - id: c10_r03
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 10
+          pattern: '(J1\s+tient\s+Dame\s+\->\s+\{Valet=0\.515,\s+Dame=0\.000,\s+Roi=0\.485\})'
+    - id: c10_r04
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 10
+          pattern: '(J1\s+tient\s+Roi\s+\->\s+\{Valet=0\.491,\s+Dame=0\.509,\s+Roi=0\.000\})'
+    - id: c10_r05
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 10
+          pattern: '(J2\s+tient\s+Valet\s+\->\s+\{Valet=0\.000,\s+Dame=0\.500,\s+Roi=0\.500\})'
+    - id: c10_r06
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 10
+          pattern: '(J2\s+tient\s+Dame\s+\->\s+\{Valet=0\.493,\s+Dame=0\.000,\s+Roi=0\.507\})'
+    - id: c10_r07
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 10
+          pattern: '(J2\s+tient\s+Roi\s+\->\s+\{Valet=0\.519,\s+Dame=0\.481,\s+Roi=0\.000\})'
+    - id: c13_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: '(Comparaison\s+sur\s+3\s+infosets\s+\(base\s+/\s+TTS\-update\s+/\s+temoin\-argmax\)\s+:)'
+        rust:
+          cell: 13
+          pattern: '(Comparaison\s+sur\s+3\s+infosets\s+\(base\s+/\s+TTS\-update\s+/\s+temoin\-argmax\)\s+:)'
+        csharp:
+          cell: 12
+          pattern: '(Comparaison\s+sur\s+3\s+infosets\s+\(base\s+/\s+TTS\-update\s+/\s+temoin\-argmax\)\s+:)'
+    - id: c13_l02_ref
+      description: "Cellule 13, ligne 2 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: '(infoset\s+0:\s+base=\[0\.116,\s+0\.884\]\s+tts=\[0\.11,\s+0\.89\]\s+greedy=\[0\.0,\s+1\.0\])'
+        rust:
+          cell: 13
+          absent: >-
+            politiques TTS et temoin dependent de la politique de base et des tirages du jumeau Python ; le portage Rust mesure les siennes (StdRng seme par infoset). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c13_l03_ref
+      description: "Cellule 13, ligne 3 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: '(infoset\s+1:\s+base=\[0\.134,\s+0\.866\]\s+tts=\[0\.421,\s+0\.579\]\s+greedy=\[1\.0,\s+0\.0\])'
+        rust:
+          cell: 13
+          absent: >-
+            politiques TTS et temoin dependent de la politique de base et des tirages du jumeau Python ; le portage Rust mesure les siennes (StdRng seme par infoset). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c13_l04_ref
+      description: "Cellule 13, ligne 4 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: '(infoset\s+6:\s+base=\[0\.108,\s+0\.892\]\s+tts=\[0\.338,\s+0\.662\]\s+greedy=\[1\.0,\s+0\.0\])'
+        rust:
+          cell: 13
+          absent: >-
+            politiques TTS et temoin dependent de la politique de base et des tirages du jumeau Python ; le portage Rust mesure les siennes (StdRng seme par infoset). Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c13_r01
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 13
+          pattern: '(infoset\s+0:\s+base=\[0\.097,\s+0\.903\]\s+tts=\[0\.092,\s+0\.908\]\s+greedy=\[0\.0,\s+1\.0\])'
+    - id: c13_r02
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 13
+          pattern: '(infoset\s+1:\s+base=\[0\.079,\s+0\.921\]\s+tts=\[0\.326,\s+0\.674\]\s+greedy=\[1\.0,\s+0\.0\])'
+    - id: c13_r03
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 13
+          pattern: '(infoset\s+6:\s+base=\[0\.128,\s+0\.872\]\s+tts=\[0\.405,\s+0\.595\]\s+greedy=\[1\.0,\s+0\.0\])'
+    - id: c13_r04
+      description: "Cellule 13 : ligne de detail propre au portage Rust (valeurs moyennes, avantages, pas de melange, KL finale)"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 13
+          pattern: '(detail\s+infoset\s+0:\s+valeurs\s+moyennes\s+\[\-1\.7969,\s+\-1\.7656\],\s+avantages\s+\[\-0\.0156,\s+\+0\.0156\],\s+pas\s+de\s+melange\s+1\.0000,\s+KL\s+finale\s+0\.0002)'
+    - id: c13_r05
+      description: "Cellule 13 : ligne de detail propre au portage Rust (valeurs moyennes, avantages, pas de melange, KL finale)"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 13
+          pattern: '(detail\s+infoset\s+1:\s+valeurs\s+moyennes\s+\[\-1\.0000,\s+\-2\.0000\],\s+avantages\s+\[\+0\.5000,\s+\-0\.5000\],\s+pas\s+de\s+melange\s+0\.8616,\s+KL\s+finale\s+0\.2500)'
+    - id: c13_r06
+      description: "Cellule 13 : ligne de detail propre au portage Rust (valeurs moyennes, avantages, pas de melange, KL finale)"
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 13
+          pattern: '(detail\s+infoset\s+6:\s+valeurs\s+moyennes\s+\[\-1\.0000,\s+\-1\.7656\],\s+avantages\s+\[\+0\.3828,\s+\-0\.3828\],\s+pas\s+de\s+melange\s+1\.0000,\s+KL\s+finale\s+0\.2383)'
+    - id: c14_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: '(controle\s+paire\s+uniforme\s+:\s+valeur\s+=\s+\+0\.125000\s+\(exacte\s+\+1/8\s+=\s+\+0\.125\),\s+exploitabilite\s+=\s+0\.458333\s+\(exacte\s+11/24\s+=\s+0\.458333\))'
+        rust:
+          cell: 14
+          pattern: '(controle\s+paire\s+uniforme\s+:\s+valeur\s+=\s+\+0\.125000\s+\(exacte\s+\+1/8\s+=\s+\+0\.125\),\s+exploitabilite\s+=\s+0\.458333\s+\(exacte\s+11/24\s+=\s+0\.458333\))'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c14_l02
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: '(Reference\s+Nash\s+\(cfr\s+carnet\s+13\)\s+:\s+valeur\s+du\s+jeu\s+=\s+\-0\.0556\s+pour\s+J1)'
+        rust:
+          cell: 14
+          pattern: '(Reference\s+Nash\s+\(cfr\s+carnet\s+13\)\s+:\s+valeur\s+du\s+jeu\s+=\s+\-0\.0556\s+pour\s+J1)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c14_l01_val_valeur
+      description: "Cellule 14 : valeur de la paire uniforme (+1/8 = 0.125) chez les trois jumeaux ; le jumeau C# l'imprime avec la virgule decimale"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: 'valeur\s*=\s*([+-]?0[.,]\d+)'
+          transform: float
+        rust:
+          cell: 14
+          pattern: 'valeur\s*=\s*([+-]?0[.,]\d+)'
+          transform: float
+        csharp:
+          cell: 13
+          pattern: 'valeur\s*=\s*([+-]?0[.,]\d+)'
+          transform: float
+    - id: c14_l01_val_exploitabilite
+      description: "Cellule 14 : exploitabilite de la paire uniforme (11/24 = 0.458333) chez les trois jumeaux ; le jumeau C# l'imprime avec la virgule decimale"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: 'exploitabilite\s*=\s*(0[.,]\d+)'
+          transform: float
+        rust:
+          cell: 14
+          pattern: 'exploitabilite\s*=\s*(0[.,]\d+)'
+          transform: float
+        csharp:
+          cell: 13
+          pattern: 'exploitabilite\s*=\s*(0[.,]\d+)'
+          transform: float
+    - id: c14_l02_val_nash
+      description: "Cellule 14 : reference Nash de la valeur du jeu (-1/18 = -0.0556) chez les trois jumeaux ; le jumeau C# l'imprime avec la virgule decimale"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: 'valeur\s+du\s+jeu\s*=\s*([+-]?0[.,]\d+)'
+          transform: float
+        rust:
+          cell: 14
+          pattern: 'valeur\s+du\s+jeu\s*=\s*([+-]?0[.,]\d+)'
+          transform: float
+        csharp:
+          cell: 13
+          pattern: 'valeur\s+du\s+jeu\s*=\s*([+-]?0[.,]\d+)'
+          transform: float
+    - id: c15_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(politique\s+exploitabilite\s+valeur\s+J1)'
+        rust:
+          cell: 15
+          pattern: '(politique\s+exploitabilite\s+valeur\s+J1)'
+        csharp:
+          cell: 14
+          pattern: '(politique\s+exploitabilite\s+valeur\s+J1)'
+    - id: c15_l02_ref
+      description: "Cellule 15, ligne 2 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(base\s+0\.3306\s+\+0\.0878)'
+        rust:
+          cell: 15
+          absent: >-
+            exploitabilites et face-a-face dependent des politiques apprises du jumeau Python ; le portage Rust mesure les siens. Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c15_l03_ref
+      description: "Cellule 15, ligne 3 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(tts\-update\-equiv\s+0\.2653\s+\-0\.1152)'
+        rust:
+          cell: 15
+          absent: >-
+            exploitabilites et face-a-face dependent des politiques apprises du jumeau Python ; le portage Rust mesure les siens. Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c15_l04
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(temoin\-argmax\s+0\.1667\s+\-0\.3333)'
+        rust:
+          cell: 15
+          pattern: '(temoin\-argmax\s+0\.1667\s+\-0\.3333)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c15_l05
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(Face\-a\-face\s+\(gain\s+moyen\s+J1\s+de\s+la\s+1re\s+politique\)\s+:)'
+        rust:
+          cell: 15
+          pattern: '(Face\-a\-face\s+\(gain\s+moyen\s+J1\s+de\s+la\s+1re\s+politique\)\s+:)'
+        csharp:
+          cell: 14
+          pattern: '(Face\-a\-face\s+\(gain\s+moyen\s+J1\s+de\s+la\s+1re\s+politique\)\s+:)'
+    - id: c15_l06_ref
+      description: "Cellule 15, ligne 6 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(base\s+\(J1\)\s+vs\s+tts\-update\-equiv\s+\(J2\)\s+:\s+\-0\.1349)'
+        rust:
+          cell: 15
+          absent: >-
+            exploitabilites et face-a-face dependent des politiques apprises du jumeau Python ; le portage Rust mesure les siens. Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c15_l07_ref
+      description: "Cellule 15, ligne 7 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(base\s+\(J1\)\s+vs\s+temoin\-argmax\s+\(J2\)\s+:\s+\-0\.3322)'
+        rust:
+          cell: 15
+          absent: >-
+            exploitabilites et face-a-face dependent des politiques apprises du jumeau Python ; le portage Rust mesure les siens. Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c15_l08_ref
+      description: "Cellule 15, ligne 8 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(tts\-update\-equiv\s+\(J1\)\s+vs\s+base\s+\(J2\)\s+:\s+\+0\.1113)'
+        rust:
+          cell: 15
+          absent: >-
+            exploitabilites et face-a-face dependent des politiques apprises du jumeau Python ; le portage Rust mesure les siens. Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c15_l09_ref
+      description: "Cellule 15, ligne 9 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(tts\-update\-equiv\s+\(J1\)\s+vs\s+temoin\-argmax\s+\(J2\)\s+:\s+\-0\.3176)'
+        rust:
+          cell: 15
+          absent: >-
+            exploitabilites et face-a-face dependent des politiques apprises du jumeau Python ; le portage Rust mesure les siens. Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c15_l10_ref
+      description: "Cellule 15, ligne 10 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(temoin\-argmax\s+\(J1\)\s+vs\s+base\s+\(J2\)\s+:\s+\+0\.1092)'
+        rust:
+          cell: 15
+          absent: >-
+            exploitabilites et face-a-face dependent des politiques apprises du jumeau Python ; le portage Rust mesure les siens. Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c15_l11_ref
+      description: "Cellule 15, ligne 11 : sortie divergente du jumeau Python (initialisation et generateurs distincts), temoin negatif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: '(temoin\-argmax\s+\(J1\)\s+vs\s+tts\-update\-equiv\s+\(J2\)\s+:\s+\-0\.1314)'
+        rust:
+          cell: 15
+          absent: >-
+            exploitabilites et face-a-face dependent des politiques apprises du jumeau Python ; le portage Rust mesure les siens. Temoin negatif : une ligne egale a la reference est une sortie recopiee.
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c15_r01
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 15
+          pattern: '(base\s+0\.3269\s+\+0\.0385)'
+    - id: c15_r02
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 15
+          pattern: '(tts\-update\-equiv\s+0\.2630\s+\-0\.1097)'
+    - id: c15_r03
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 15
+          pattern: '(base\s+\(J1\)\s+vs\s+tts\-update\-equiv\s+\(J2\)\s+:\s+\-0\.1204)'
+    - id: c15_r04
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 15
+          pattern: '(base\s+\(J1\)\s+vs\s+temoin\-argmax\s+\(J2\)\s+:\s+\-0\.3323)'
+    - id: c15_r05
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 15
+          pattern: '(tts\-update\-equiv\s+\(J1\)\s+vs\s+base\s+\(J2\)\s+:\s+\+0\.0497)'
+    - id: c15_r06
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 15
+          pattern: '(tts\-update\-equiv\s+\(J1\)\s+vs\s+temoin\-argmax\s+\(J2\)\s+:\s+\-0\.3232)'
+    - id: c15_r07
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 15
+          pattern: '(temoin\-argmax\s+\(J1\)\s+vs\s+base\s+\(J2\)\s+:\s+\+0\.0243)'
+    - id: c15_r08
+      tolerance: 0
+      reference: rust
+      sides:
+        rust:
+          cell: 15
+          pattern: '(temoin\-argmax\s+\(J1\)\s+vs\s+tts\-update\-equiv\s+\(J2\)\s+:\s+\-0\.1214)'
+    - id: c18_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: '(Exercice\s+1\s+a\s+completer\s+:\s+courbe\s+d\s+exploitabilite\s+vs\s+budget\s+K\s+de\s+la\s+recherche)'
+        rust:
+          cell: 18
+          pattern: '(Exercice\s+1\s+a\s+completer\s+:\s+courbe\s+d\s+exploitabilite\s+vs\s+budget\s+K\s+de\s+la\s+recherche)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c20_l01
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: '(Exercice\s+2\s+a\s+completer\s+:\s+amortissement\s+dynamique\s+inverse)'
+        rust:
+          cell: 20
+          pattern: '(Exercice\s+2\s+a\s+completer\s+:\s+amortissement\s+dynamique\s+inverse)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).
+    - id: c20_l02
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: '(Exercice\s+3\s+a\s+completer\s+:\s+croyances\s+apprises\s+vs\s+conditionnement\s+exact)'
+        rust:
+          cell: 20
+          pattern: '(Exercice\s+3\s+a\s+completer\s+:\s+croyances\s+apprises\s+vs\s+conditionnement\s+exact)'
+        csharp:
+          absent: >-
+            Aucune correspondance egale dans les sorties C# (structure, valeurs et mise en forme propres au jumeau).

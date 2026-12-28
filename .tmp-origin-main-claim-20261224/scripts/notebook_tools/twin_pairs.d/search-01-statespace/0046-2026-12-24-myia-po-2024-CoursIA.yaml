@@ -1,0 +1,11 @@
+date: '2026-12-24'
+by: myia-po-2024:CoursIA
+python_sha: 71792e9c8a2d8ed1d9bfba92d4f1f782c242b89b
+csharp_sha: 18b9244852e816e484e0a129fb2d9a790f98584b
+content_python_sha: 43ccb805558da582d34c0d5ed8df2cbabc642fc1f5fe9b1d0b04a34741763709
+content_csharp_sha: d873c196624d5220e1ff00c12a9630b8a1807e5ffb40abc2b711588393f77a9c
+rust_sha: d798ced1a0513e0a7c5676ca0cf1bc6d8ad2d0b0
+content_rust_sha: cdcf48c616814d12c17096a172390689c09217da71e71b5360a15c0d09c2d3e0
+reason: cellules reecrites (mesure par valeurs, route-viz) et re-executees ; blob
+  Python deplace
+audit_kind: manual

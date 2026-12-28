@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 2e8fdcbbcad14355222909d775de783ab9f91d67
+csharp_sha: b1ad6334971393716f76ec30616389266414ce1d
+content_python_sha: 2fb565c7fa6c07e4bcf2403bb45c36b71093c4c2ec128868936d92adc4851f71
+content_csharp_sha: 9b3f66009b290418380176563e65230014e299f01276ddcd2fe9996e6312599e
+reason: Le carnet Python appelle désormais tweety_init et s'arrête avec la commande
+  d'installation quand les JAR manquent ; carnet C# inchangé, même moteur TweetyProject.
+  Aucun changement de contenu calculé.
+audit_kind: manual

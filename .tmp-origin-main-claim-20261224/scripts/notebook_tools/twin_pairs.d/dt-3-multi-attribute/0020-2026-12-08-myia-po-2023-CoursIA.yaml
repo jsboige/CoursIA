@@ -1,0 +1,10 @@
+date: '2026-12-08'
+by: myia-po-2023:CoursIA
+python_sha: e13ee635e577ed786f5fb8490d3408d6ac47257e
+csharp_sha: 23097107298828dce5575f486f45ecf91f0cd180
+content_python_sha: de4fde50b593e6de8c98ab51a57c4b2b35b3febe5c012a4ba0d64a44855746b2
+content_csharp_sha: 472cdedc24674d8be6da1cf4748394850fbb8f59ed1eb7a3b4fe65ea3a7dc275
+reason: 'Integration du rendu TP3 #31036 : deux exercices convertis en exemples guides
+  credites et deux exercices de remplacement ; re-execution complete (74 cellules,
+  27 code, 0 null, 0 erreur). Jumeau C# DecInfer-03 inchange.'
+audit_kind: measured

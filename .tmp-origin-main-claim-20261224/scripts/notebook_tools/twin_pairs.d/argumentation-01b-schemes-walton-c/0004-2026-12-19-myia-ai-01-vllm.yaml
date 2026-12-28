@@ -1,0 +1,16 @@
+date: '2026-12-19'
+by: myia-ai-01:vllm
+python_sha: 7f8887261a43e67a93ea5409820094496d6cef26
+csharp_sha: 52fb3b9d1d7a0ec3dc2cdff1dd8cea404a8f0a65
+content_python_sha: 7184b56ef6e4df0ad38f045a857472d2a44336759d9d43a6581c6c248662572c
+content_csharp_sha: f4dd4aec2291fbfdfd1087e03c77fac675b8cbc748e0c7845854da82dd81b5f3
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Argumentation-01b-Schemes-Walton-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-01b-Schemes-Walton-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au jumeau du commit
+  parent (blob 5a1f137d913b, contenu identique au content_python_sha attesté 1c2dfff33927
+  — hors métadonnées de premier niveau, à canonicalisation près ; blob attesté 6391a8ce81a5
+  non relu) / contenu 1c2dfff33927 (attestation scripts/notebook_tools/twin_pairs.d/argumentation-01b-schemes-walton-c/0003-2026-11-26-myia-po-2028-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

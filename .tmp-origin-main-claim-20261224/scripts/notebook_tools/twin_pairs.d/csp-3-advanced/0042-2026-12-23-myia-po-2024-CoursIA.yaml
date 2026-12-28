@@ -1,0 +1,16 @@
+date: '2026-12-23'
+by: myia-po-2024:CoursIA
+python_sha: 9b7785d765e32c4dc4021bf83dea6ee462ebd3ac
+csharp_sha: 37bd7322577d890a276d540160fb772db8c72248
+content_python_sha: aea47d9cdf6ae78926d116a29e12466c146b9af78c0f97885b829052fba198f4
+content_csharp_sha: 0c0784fa1070160254f0ca08469761cc6b205a7b62b6d96fcc0b6533487caccf
+rust_sha: 756b2cf270ab575855d0dacf614fdf4dded34a29
+content_rust_sha: 70c95d43c9536b77f13aaf785dcd27f32a2022f532e2f7ec40e0352b730c10f5
+reason: 'Reparations de la review de #34077 appliquees aux deux jumeaux (518 verifications
+  CBJ bien ordonne, CBJ conclut dans les quatre cas, premiere contradiction apres
+  94 variables posees, fourchette 22-38 attribuee a la coupe minimale, deux formulations,
+  point-virgule final des cinq cellules Rust) : cellules aux memes index, sorties
+  concatenees et normalisees des cellules 90/93/96/99/101 identiques (re-execution
+  complete 39+39 cellules de code, 0 erreur) ; le jumeau C# (31 cellules) n''a pas
+  la section (comme les regions).'
+audit_kind: manual

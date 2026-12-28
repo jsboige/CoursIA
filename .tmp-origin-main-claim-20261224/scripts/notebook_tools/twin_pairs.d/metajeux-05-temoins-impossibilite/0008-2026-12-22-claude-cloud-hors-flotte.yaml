@@ -1,0 +1,9 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 683bf3da17b8a2fd60c268827c43ca018ca54194
+csharp_sha: 6a0f8d955d13d221c0bc3909488becefcd764593
+content_python_sha: c0cd7d120e2aa2532c50ccbd50ceb36f5230771bd226d3959caa683a18a6b904
+content_csharp_sha: 0ff22ff57fb1f26cd25328f403b6b18651cd4a59b02221cefe9c184d0a5414fc
+reason: Le texte Python de l'exercice sur l'echantillon stratifie dit maintenant,
+  comme les versions C# et Rust, comment completer un ordre en chambre.
+audit_kind: manual

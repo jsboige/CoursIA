@@ -1,0 +1,15 @@
+bibliotheque: networkx
+cote: python
+cibles:
+  - type: crate
+    description: Graphe orienté ou non, parcours et composantes, quand le graphe est un outil.
+    crate: petgraph
+    version: 0.8.3
+    amorce: :dep petgraph = "=0.8.3"
+    preuve: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+  - type: réécriture
+    description: Structure écrite dans la cellule, quand l'algorithme de graphe est le sujet.
+    amorce: 'fn build_swap_graph(games: &[OrdinalGame]) -> (usize, usize, Vec<OrdinalGame>) {'
+    preuve: MyIA.AI.Notebooks/GameTheory/GameTheory-03-Topology2x2-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md

@@ -1,0 +1,49 @@
+# TRANCHE32 -- genere depuis scripts/ci/fast_lane_registry.py (#28117), ne pas editer a la main sans relire le chargeur.
+#
+# Les deux gardes d'index et d'attestation orpheline qu portait cette tranche ont
+# ete RETIREES le 23/12/2026 (#33796) : elles absorbaient les memes organes que
+# les gardes de la tranche 61, sous d'autres noms.
+#
+# Pourquoi la tranche 61 garde la main, mesure a mesure :
+#
+# - le NOM : la garde absorbee porte le nom du job d'origine, a l'octet pres
+#   ("Twin index collision gate (#23208)", "Twin attestation orphan gate
+#   (#27969)") : c'est la cle du portail (`scripts/pr_gate.py`) et des organes
+#   qui lisent les noms de checks. Les noms d'ici etaient des noms natifs
+#   ("twin-index-collision-guard") qu'aucune protection de branche n'attendait ;
+# - la PORTEE : la porte d'index absorbee interroge les revendications des PR
+#   ouvertes (`--pr {pr_number}` -> `twin_open_claims.py`), c'est-a-dire la
+#   course entre deux PRs paralleles qui prennent le meme ordinal -- une classe
+#   de defaut que l'invocation native ne voyait pas du tout ;
+# - le VERDICT : pour les attestations orphelines, la porte absorbee lit le
+#   rapport JSON AVANT le code de sortie ; un rapport illisible (rc 2 sur une
+#   attestation malformee) est un ROUGE, alors que l'invocation native
+#   (`--gate` seul, `warn_rc: [2]`) repliait ce meme cas en neutre.
+#
+# La porte d'index native mesurait le meme defaut avec deux reperes de base
+# differents (`{base_ref}` contre `{base_sha}`) : deux lectures du meme travail.
+group: TRANCHE32
+guards:
+  -
+    # Heritage d'execution entre carnets jumeaux : l'artefact COPIE
+    # (#27992, decouvert sur la PR #27872). Un carnet qui porte les
+    # horodatages d'execution d'un autre carnet de sa famille n'a pas ete
+    # execute : il a ete copie, et ses sorties ne sont pas les siennes.
+    # Le verdict est un DELTA borne au diff (seules les familles touchees
+    # par la PR sont examinees) : un rouge ne peut pas heriter de `main`.
+    #
+    # Corps porte depuis `scripts/ci/fast_lane_twin_heritage.py` (main,
+    # #27995) : dans un registre en donnees, la specification d'une porte
+    # est une entree comme les autres ; le module qui la portait n'a plus
+    # de consommateur.
+    name: "twin-execution-heritage-guard"
+    source: "native"
+    paths: ["scripts/notebook_tools/twin_pairs.d/**", "scripts/notebook_tools/rust_conformance.d/**", "**/*.ipynb", "scripts/notebook_tools/check_twin_execution_heritage.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/**"]
+    argv: ["python", "scripts/notebook_tools/check_twin_execution_heritage.py", "--diff", "{base_ref}...HEAD", "--gate"]
+    blocking: true
+    absorbed: true
+    needs_base: true
+    diff_bounded: true
+    warn_rc:
+      -
+        2

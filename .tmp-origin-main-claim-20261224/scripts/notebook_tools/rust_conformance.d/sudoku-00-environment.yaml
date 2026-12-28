@@ -1,0 +1,75 @@
+# Conformite differentielle de Sudoku-00 Environment (portage Rust du jumeau C#).
+#
+# Cette page n'a PAS de jumeau Python : ni fichier `Sudoku-00-Environment-Python*`
+# dans le depot, ni entree `sudoku-00*` dans `twin_pairs.d/`. L'entree declare donc
+# deux cotes seulement -- `csharp:` et `rust:` -- avec `reference: csharp`.
+#
+# Les deux cotes ont la MEME structure de cellules (16 cellules, 5 cellules de code
+# aux memes index 1, 3, 6, 9, 12) : la correspondance est donc directe, par index.
+#
+# La page ne produit AUCUNE grandeur numerique : aucun solveur n'y est implemente,
+# le benchmark n'est donc pas lance, et les quatre sorties attendues sont des chaines
+# de definition. D'ou `transform: text_lf` (egalite stricte des chaines, fins de
+# ligne ramenees a LF : le carnet C# a ete execute sous Windows et ses sorties
+# sont stockees en CRLF) et une tolerance de 0.
+#
+# La cellule 1 (bloc `:dep`) n'est pas une grandeur : elle ne produit aucune sortie
+# des deux cotes. Son vide est verifie par l'absence de sortie du carnet Rust
+# lui-meme (aucun `:dep` ailleurs, aucune impression).
+- name: "Sudoku-00 Environment"
+  family: Sudoku
+  csharp: MyIA.AI.Notebooks/Sudoku/Sudoku-00-Environment-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/Sudoku/Sudoku-00-Environment-Rust.ipynb
+  measures:
+    - id: defini_sudokugrid
+      description: "Sortie de definition de la grille (cellule 3)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 3
+          pattern: '(SudokuGrid defini\.)'
+          transform: text_lf
+        rust:
+          cell: 3
+          pattern: '(SudokuGrid defini\.)'
+          transform: text_lf
+    - id: defini_isudokusolver
+      description: "Sortie de definition du contrat de solveur (cellule 6)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 6
+          pattern: '(ISudokuSolver defini\.)'
+          transform: text_lf
+        rust:
+          cell: 6
+          pattern: '(ISudokuSolver defini\.)'
+          transform: text_lf
+    - id: defini_sudokuhelper
+      description: "Sortie de definition de l'aide de mesure (cellule 9)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 9
+          pattern: '(SudokuHelper defini\.)'
+          transform: text_lf
+        rust:
+          cell: 9
+          pattern: '(SudokuHelper defini\.)'
+          transform: text_lf
+    - id: exercice_a_completer
+      description: "Sortie du stub d'exercice de validation (cellule 12)"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 12
+          pattern: '(Exercice a completer)'
+          transform: text_lf
+        rust:
+          cell: 12
+          pattern: '(Exercice a completer)'
+          transform: text_lf

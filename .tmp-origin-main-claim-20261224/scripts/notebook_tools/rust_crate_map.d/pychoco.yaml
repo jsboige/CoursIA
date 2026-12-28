@@ -1,0 +1,16 @@
+bibliotheque: pychoco
+cote: python
+cibles:
+  - type: réécriture
+    description: Retour arrière et propagation écrits dans la cellule.
+    amorce: 'fn queens_mrv_fc(n: usize) -> (Vec<usize>, u64) {'
+    preuve: MyIA.AI.Notebooks/Search/Part2-CSP/CSP-03-Advanced-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+  - type: crate
+    description: 'Quand le solveur n''est qu''un outil. Demande la bibliothèque OR-Tools sur la machine
+      : `ORTOOLS_PREFIX=/opt/ortools` et `RUSTFLAGS=''-Clink-arg=-lprotobuf''` sous WSL.'
+    crate: cp_sat
+    version: 0.4.1
+    amorce: :dep cp_sat = "0.4.1"
+    preuve: MyIA.AI.Notebooks/Search/Part2-CSP/CSP-04-Scheduling-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md

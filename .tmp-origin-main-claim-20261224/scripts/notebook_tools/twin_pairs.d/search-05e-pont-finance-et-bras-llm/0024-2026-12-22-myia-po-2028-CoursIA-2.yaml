@@ -1,0 +1,8 @@
+date: '2026-12-22'
+by: myia-po-2028:CoursIA-2
+python_sha: 8bf1f85f38b1e45b040843514248644452e303ea
+csharp_sha: 16c625f8dbbf04594fe345459d863cc9013bfd0b
+content_python_sha: d3d082b66d84c60ea5c91de887040372f5369396fad324f69c983722a2b8ff33
+content_csharp_sha: cde4adbdf6bcfa3ab0d47bc56dc473f01550f084a8a19a380c174805ec4960ca
+reason: pied de page Python pointe vers Search-06 (revue 6451939869)
+audit_kind: manual

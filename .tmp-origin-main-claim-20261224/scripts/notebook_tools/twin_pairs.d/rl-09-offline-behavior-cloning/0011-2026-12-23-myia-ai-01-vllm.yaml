@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: 282b06fdb5497f362f71f1edc22dcb4d26cd5223
+csharp_sha: e2ddfd461e6f4e1cbfdfc75bbeef4d6db43b6e7b
+content_python_sha: 26ca436cdb491d1a1be6e60b66f93c7e83389d747bd262c0cbf0409272871c43
+content_csharp_sha: d9e4a962521e8d652a2d5b9a947f1030a1e893f1d7b1ad74f04034c19a1e170f
+rust_sha: 42c08b06eb6beeebce43e4eaed7febdee3af97f8
+content_rust_sha: 9c90a76cde38f526e08307ec7e9e2acf7ca31ab130f31950879e0c7f67825d5f
+reason: 'Correction a la source (#33768) : le titre anglais de Rafailov et al. (2023)
+  portait un accent francais dans les carnets Python et C# ; le carnet Rust etait
+  deja juste. Une ligne de texte par carnet, aucune cellule de code ni sortie ne change.'
+audit_kind: manual

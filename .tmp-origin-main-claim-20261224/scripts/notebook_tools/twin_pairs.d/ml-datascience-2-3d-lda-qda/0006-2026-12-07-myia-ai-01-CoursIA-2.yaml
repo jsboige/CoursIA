@@ -1,0 +1,12 @@
+date: '2026-12-07'
+by: myia-ai-01:CoursIA-2
+python_sha: b154aa64dda720f01a75230e31c97730d372f50b
+csharp_sha: a2083c5a1aad528dd615eb7c4abf1f9d64a1865b
+content_python_sha: b0bfac258b0ee0d1841ea6903960257b1fc7144861e641bbd481f2179b0b7769
+content_csharp_sha: cc1a8d34e1eb3759f4d6e0d206a23018f04334011ed68489cd4547a40a390c9b
+reason: 'Re-audit firsthand des deux cotes a la tete courante : le carnet Python ne
+  differe de la version attestee que par la ligne de navigation de la cellule 0 (ajout
+  du lien Version Rust) ; le carnet C# est identique a la version attestee (blob inchange).
+  Le mouvement est asymetrique mais porte sur un ajout de navigation, pas sur le contenu
+  du carnet : la parite semantique est inchangee.'
+audit_kind: manual

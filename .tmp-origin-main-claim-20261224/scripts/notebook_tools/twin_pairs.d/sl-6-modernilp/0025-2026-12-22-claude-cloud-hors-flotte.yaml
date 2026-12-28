@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: bf4df1e1693b4dacaf82e575f5510ababfd80dbb
+csharp_sha: 8232cf51b743b3d2fb8cc4cafe9178393eba2e8d
+content_python_sha: d12b0cf840c5fdb957d03d46e39a6798bf320ddb5b637a84297df042b598ce7f
+content_csharp_sha: a291326e74e56db3972ed330e8199cd12d5c829847c95e5a182d1711004b26eb
+reason: 'Cote C# seul : recherche de clingo dans le PATH et depuis le dossier du carnet,
+  codes de retour du binaire acceptes, un seul resolveur dans SL-06 ; reexecute, memes
+  resultats. Pas de portage du cote Python, qui utilise le module clingo.'
+audit_kind: manual

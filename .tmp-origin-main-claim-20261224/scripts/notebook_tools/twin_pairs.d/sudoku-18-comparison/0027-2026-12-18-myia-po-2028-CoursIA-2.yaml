@@ -1,0 +1,15 @@
+date: '2026-12-18'
+by: myia-po-2028:CoursIA-2
+python_sha: a614631f0b6fbaba2a94a5c32704881a47b9dea5
+csharp_sha: fd8d326eb8c4c6df3b001b278cba345d04074c44
+content_python_sha: a9da1a6b937813eeb0f7296cb6af80cc60e6c454b26410ecfdf41abc585f4b9f
+content_csharp_sha: da57d2ce49b38860197a0ced710ea362ca2c8732a687c5ce9ad8025f09792cb2
+reason: 'Relecture firsthand : cote C# re-execute (re-execution seule, 0 cellule source
+  modifiee) pour la fournée SVG double-MIME #26783 ; les sorties SVG sont desormais
+  emises sous image/svg+xml (canonique) + text/html (compatibilite) ; detecteur detect_svg_html_only
+  : 0 hit. Jumeau Python inchange depuis la derniere attestation (non re-execute ;
+  figures Matplotlib, sans probleme MIME). Parite semantique inchangee : memes corpus,
+  memes experiences, memes solveurs. Asymetrie attendue et nommee : seul le cote C#
+  a bouge, motif documente (helper SvgChartHelper deja double-MIME sur main, sorties
+  commitees qui predateaient le fix).'
+audit_kind: manual

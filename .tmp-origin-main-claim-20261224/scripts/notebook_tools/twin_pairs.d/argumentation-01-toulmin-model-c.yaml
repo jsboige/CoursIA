@@ -1,0 +1,9 @@
+- name: "Argumentation-01-Toulmin-Model C#"
+  family: SymbolicAI/ArgumentAnalysis
+  python: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-01-Toulmin-Model-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-01-Toulmin-Model-CSharp.ipynb
+  parity_level: semantic
+  known_differences:
+    - "2026-11-30 (myia-ai-01:CoursIA, PR d'integration TP #29620) : edition unilaterale cote PYTHON SEUL -- integration du rendu de TP #28255 (credit au login ValentineH5) : l'Exercice 1 (diagnostiquer un argument incomplet) devient l'Exemple guide 1 credite (code etudiant conserve), suivi d'un Exercice 1 de remplacement (stub C.1-conforme). 19 -> 23 cellules, sequence 1..9 depuis 1, 0 erreur. Cote C# intact (csharp_sha inchange) : asymetrie pedagogique assumee, meme statut que les exemples guides credites des autres paires. Aucune cellule du socle commun touchee. Attestation, pas reparation (cf #8957)."
+    - "2026-11-25 (myia-po-2028:claudish) : parity_level corrige de native-both a semantic -- le niveau natif des deux cotes exige de nommer un moteur externe par cote (_schema.yaml) ; ici cote Python : aucun module tiers importe ; cote C# : aucune directive #r, aucun using hors System. Aucun verdict de pont n'est porte : il se juge sur le travail, pas sur l'inventaire des imports."
+    - "Enregistrement de livraison (myia-po-2028:claudish, harnais nb_coder stages 0-5) : portage C# de Argumentation-01-Toulmin-Model-Python.ipynb. Execution reelle sur kernel .net-csharp : 7 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957)."

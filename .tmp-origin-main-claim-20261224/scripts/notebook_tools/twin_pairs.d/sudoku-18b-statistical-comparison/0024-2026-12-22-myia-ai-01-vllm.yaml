@@ -1,0 +1,14 @@
+date: '2026-12-22'
+by: myia-ai-01:vllm
+python_sha: 94cf3b7acf1131775794f16362a3d90361048bc1
+csharp_sha: 65a0a81e42541ba679e2b51065e203fd8862f6dd
+content_python_sha: f99d9a48f45f4ca82aef7ddffe30e566a221379bc5a59a8470f284af84faff5a
+content_csharp_sha: 9603cccd19c44859ac73c3a569ca2b405bcd1d1dfa42560b8ac2ab26ce20d5ab
+rust_sha: 327d5ca723180156d0049b0021a7708ede5fd7a6
+content_rust_sha: 51b390b8b088999c1c639b591861ad170ebec40ce5014a28b6c8a15f6b9a4826
+reason: 'Relus les trois cotes : Python et C# inchanges. Carnet Rust sur la bibliotheque
+  standard seule (generateur NumPy reecrit : memes grilles que Python et C# ; figures
+  SVG ecrites a la main, plus aucune directive dep), rangs du test de Wilcoxon sur
+  les valeurs absolues. Reexecute en entier, 10 cellules de code sans erreur ; 12
+  mesures conformes, memes verdicts Wilcoxon et Bonferroni pour naif contre MRV.'
+audit_kind: manual

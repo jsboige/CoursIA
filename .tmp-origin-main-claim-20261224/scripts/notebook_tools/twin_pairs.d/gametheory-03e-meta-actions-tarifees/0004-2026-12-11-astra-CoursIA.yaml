@@ -1,0 +1,15 @@
+date: '2026-12-11'
+by: astra:CoursIA
+python_sha: 004dbe191026d63ac0d98b8134f6e078bfe761dd
+csharp_sha: a56c862e6847b74df9b8d24f4102c0f387aac365
+content_python_sha: 0fcf909c9a35544f089892b1d874b7d4f19d14e5d8daf4a92ec042cca3048da9
+content_csharp_sha: e0b58cfae46fd7ceb7b0dbfb3cb86566ae4ee86cad4004c3ec47a994e1aa18c9
+reason: La cellule 24 distingue les équilibres du jeu de base des méta-équilibres.
+  Dans le dilemme au coût 1, Ligne puis Colonne, le départ haut-droite fait passer
+  les gains de (R3, C3) de (3, 3) à (1, 1). Ce profil disparaît et quatre des cinq
+  méta-équilibres restent. Sur 576 jeux, 80 changent de nombre de méta-équilibres
+  et 572 en admettent au moins un pour chaque départ. La cellule 18 énumère les mêmes
+  16 profils avec un dict en Python, un Dictionary en C# et un BTreeMap en Rust. Les
+  27 sorties textuelles complètes concordent après concaténation des flux et normalisation
+  des fins de ligne. Le registre Python/Rust confirme les 27 grandeurs.
+audit_kind: manual

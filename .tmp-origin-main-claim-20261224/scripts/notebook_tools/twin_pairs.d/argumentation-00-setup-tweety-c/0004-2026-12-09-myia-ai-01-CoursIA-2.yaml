@@ -1,0 +1,17 @@
+date: '2026-12-09'
+by: myia-ai-01:CoursIA-2
+python_sha: e066286c7f643463137363e2f6095fbbe7a87628
+csharp_sha: 82550996f19c48441bb5cf80b404bcb5a3af9eaa
+content_python_sha: bff9942f42720cf3537a6348e55d500212abb9b9aa326e6ba21a04b4bf23fd91
+content_csharp_sha: 90586bb29ee85ba3a2edb43b372b8f04cab4dd402fbae4f18fe86b81a8dbac6f
+reason: 'Decoupage relu a la main des deux cotes. Cote C# : le complement BCL (parseur
+  + table de verite) a ete retire du jumeau et deplace dans l''accretion 00b, sans
+  jumeau Python ; le jumeau a ete re-execute apres ce retrait, ses controles negatifs
+  sont desormais poses au vrai SimplePlReasoner (sans le fait rain, wet n''est pas
+  entail ; la chaine rain => wet, wet => dry, rain entail dry), et l''identifiant
+  stable nb-dc022c5603 est conserve. Cote Python : blob e066286c inchange et relu
+  integralement -- le rung 0-init y mesure toujours le socle JVM (JPype, JDK portable,
+  JAR de Tweety) puis le meme smoke test sur {rain => wet, rain}. La parite native-both
+  tient : chaque cote interroge le meme moteur Java, par deux passerelles distinctes
+  (JPype-JVM d''un cote, IKVM-bytecode .NET de l''autre).'
+audit_kind: manual

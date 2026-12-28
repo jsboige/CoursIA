@@ -1,0 +1,13 @@
+date: '2026-12-22'
+by: myia-ai-01:vllm
+python_sha: c1b01c1ab0282c2befc3025a5b9dc47db0e01ffb
+csharp_sha: c72e457122f00f9a66624107cc8c773da3b00d20
+content_python_sha: dc3e308bc536c7e7142fd4076fefd0bf68aeed2fd6439cea6b5ae2eba74b8b34
+content_csharp_sha: 71d45ad70cc62b3ead17227ac756ea8d614b9bca917dd6d842c2f98a0cacd9a2
+rust_sha: d461eeb2ec7dc670d94a29f1ea92f8a92575e10b
+content_rust_sha: e5620c8d7b47c3610c51bde3467eff40e898a3fc5e927a9413c4c60a658f7880
+reason: 'Fusion de main dans la PR du portage Rust : le carnet Python porte maintenant
+  sa cellule raw de vignette (#33150), les autres cellules sont inchangees ; le carnet
+  Rust et le carnet C# ne changent pas ; index Python du registre de conformite decales
+  de 1, conformite rejouee sur l''arbre fusionne.'
+audit_kind: manual

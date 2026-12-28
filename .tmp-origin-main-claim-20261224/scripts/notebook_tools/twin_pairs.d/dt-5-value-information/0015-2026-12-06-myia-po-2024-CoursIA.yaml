@@ -1,0 +1,17 @@
+date: '2026-12-06'
+by: myia-po-2024:CoursIA
+python_sha: a2c2a8653c915f1db73ffc448a690d6bc8c31e17
+csharp_sha: bee37a170c71f0fcc18a8317ffdde2e37f323190
+content_python_sha: 1de0b12ce79a554a12be546220d831340968c756bc86ce3c6bc08a0b1c6f9e5d
+content_csharp_sha: 1974c39df557015b7384d4ac10a7e8acb035c65335c100d2bfffcde352e675dc
+reason: 'Relu les deux carnets a la tete de la PR. Cote Python (DecPyMC-05, 90 cellules
+  dont 31 de code, sections 1 a 10 + Annexes A-D) : il couvre les memes quatre applications
+  (forage petrolier, chasse au tresor au detecteur de metal, tests medicaux multiples,
+  maladie rare) et porte sa propre section ''## 10. Tableau recapitulatif'', sans
+  le tableau cote-a-cote ajoute cote C#. Cote C# (DecInfer-05) : la seule variation
+  est une cellule markdown neuve (id applications-05) inseree avant verifiez-05, aucune
+  cellule de code, aucun execution_count, aucune sortie ; les valeurs du tableau sont
+  celles que la cellule recapitulative C# imprime. Les deux recap ne sont pas alignes
+  ligne a ligne (moteurs d''inference distincts, doctrine #12933), donc l''asymetrie
+  est declaree, pas copiee.'
+audit_kind: manual

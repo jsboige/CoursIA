@@ -1,0 +1,12 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA-2
+python_sha: 1cdf3710c26aef82fe7ed156330d7b6c2e23f1c7
+csharp_sha: 6974c20ff960205fcd84897c77c0783961cb3cee
+content_python_sha: cee5789d052d528e566793ad1b96ae57e735a8786844a9b53d671cb7f8ae12c4
+content_csharp_sha: 36bd92e84c1f6fcbf8fbe9742312a5ea784de7cbb64e836c664bb9028555bd9d
+reason: 'Resolution du conflit avec main sur la section 6 (re-labelling exemples guides
+  / exercices) : carnet re-execute 13/13, 0 erreur ; les 3 solutions attribuees deviennent
+  des exemples guides (regle exercise-example-labeling, cas 1) ; le jumeau C# n''est
+  pas modifie et le jumeau Rust (hors paire enregistree) conserve ses 3 squelettes
+  non resolus.'
+audit_kind: manual

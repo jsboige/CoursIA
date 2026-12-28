@@ -1,0 +1,10 @@
+date: '2026-12-10'
+by: myia-po-2023:CoursIA-2
+python_sha: b4ad8349aed24502854302bd28d28d7fad2b52b3
+csharp_sha: c5ca4a79fadba88e2192b5dc06daadbd285dd110
+content_python_sha: b23261f725a3ea00b11ba65c8bd1be7c5559eaeefc9f6b1af93f25880ca6dbda
+content_csharp_sha: 6530325ebf825504e29dc3b1e96ee1056ae5fec1fc4b0dabfd350c50728e78e6
+reason: 'Comparaison du carnet Python et du run C# : trois restes nuls, cofacteurs
+  et reconstitution, reste non nul, ecart 75/16 et reste symbolique du cisaillement
+  ; lecture textuelle du module Lean, 7 cellules executees.'
+audit_kind: manual

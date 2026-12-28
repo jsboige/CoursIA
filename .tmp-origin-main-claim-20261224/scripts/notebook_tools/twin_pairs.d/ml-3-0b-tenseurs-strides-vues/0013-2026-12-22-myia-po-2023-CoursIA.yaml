@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA
+python_sha: 1e2d2189c50362a5fea6a047fe6f541247266b5e
+csharp_sha: 68f2b3fbf7d12095f8a2cbd9bc50b93f4df970ce
+content_python_sha: e1be1decbaf194e17d39c6f4b9b76a3c943edd861da186913a866eec043d7f75
+content_csharp_sha: 06484ab661fe7a58b1b83f9f17b816e23dce0de59749480b948e8dc0e724cfa2
+reason: 'Fusion de main dans #33413 : les deux cotes ne different de main (da40ce288d3)
+  que par les trois memes liens markdown repointes vers DL-00 et DL-01 (cellules 0
+  et 38) ; code, sorties et execution_count identiques, compares cellule par cellule.'
+audit_kind: manual

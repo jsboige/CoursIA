@@ -1,0 +1,19 @@
+date: '2026-12-09'
+by: myia-ai-01:CoursIA-2
+python_sha: e066286c7f643463137363e2f6095fbbe7a87628
+csharp_sha: e4543cf5d65d8fb21f212b0b49b6eba9a42afd7d
+content_python_sha: bff9942f42720cf3537a6348e55d500212abb9b9aa326e6ba21a04b4bf23fd91
+content_csharp_sha: f542b4771a269ebba10c1e3866915663e312f3be61c75c7643ca0909b7e77617
+reason: 'Reconstruction du jumeau C# du rung 0-init : le cote C# passe d''un entailleur
+  BCL (aucun runtime de solveur verifie) au pont IKVM qui interroge le vrai SimplePlReasoner
+  de TweetyProject (assemblage org.tweetyproject.tweety-pl v1.30.0.0) -- memes entrees,
+  memes verites que le source (wet entail, !wet n''entail pas, SMOKE_OK vrai), chacune
+  portee par une assertion executable ; l''entailleur BCL est conserve comme complement
+  pedagogique et contre-verification (les deux moteurs doivent concorder, exige par
+  assertion). Cote Python inchange (blob e066286c) et relu integralement dans cette
+  session : rung 0-init = verification du socle formel (JPype, JDK portable, JAR de
+  Tweety) suivie du meme smoke test sur le meme ensemble de croyances. Parity_level
+  portee de semantic a native-both (chaque cote interroge le meme moteur Java) et
+  bridge_verdict SOTA-OK. Lecture des deux cotes faite a la main : ce n''est pas une
+  mesure automatique du delta.'
+audit_kind: manual

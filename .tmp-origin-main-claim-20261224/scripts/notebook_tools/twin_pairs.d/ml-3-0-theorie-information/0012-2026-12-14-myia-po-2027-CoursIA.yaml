@@ -1,0 +1,13 @@
+date: '2026-12-14'
+by: myia-po-2027:CoursIA
+python_sha: fa862fb72296d3a2d402882111a1673671cf0754
+csharp_sha: 8f968706949fc96c327ebb16b768aeffc109c88d
+content_python_sha: efe1738806743b81ac93d74f61eaa753392588f35930adb35dcd6373986cc6e0
+content_csharp_sha: a797728e416d98b618e318967b3c58b1d47b0c263d7899916e9efb2bf126bd52
+reason: 'EDITION SYMETRIQUE des deux cotes, markdown seulement -- tranche 5 du renommage
+  #27170 (PR #32112) : dans la ligne de navigation de chaque carnet, le lien 2.8-Theorie-PAC.ipynb
+  devient MLC-08-Theorie-PAC-Python.ipynb ; une ligne par carnet, aucune cellule de
+  code, aucune sortie ni execution_count touches. Parite semantique inchangee. Rescelle
+  les blobs de la tranche 5 (fusion de la tranche 4, attestation 0011, dans la 5),
+  en derniere operation sur l arbre commite (cf #8957).'
+audit_kind: manual

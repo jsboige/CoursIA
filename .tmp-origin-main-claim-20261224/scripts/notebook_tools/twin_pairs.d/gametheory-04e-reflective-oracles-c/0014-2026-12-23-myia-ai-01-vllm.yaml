@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: 9cfbfd02ce2653e16c30a74eb5ca5383075a3a8b
+csharp_sha: 4f4a3f082db5fa208263b8241e62f790ff0523c2
+content_python_sha: baed96a657fcefc682f4080784a3c9b1207fbdb6ad08b69be0c8bcb63de1ee8f
+content_csharp_sha: 8ee4c38d9b08820bbbd69824b13913f7adffc9767a66e7e9efd1957296a2b52e
+rust_sha: e59adedf6ccb923f8c2ee3c0cd21b594a7251dea
+content_rust_sha: 543802a2cdd51adc20f0223200181050034d81c0400a4e691e2b9b499f4753ac
+reason: 'textes corrigés (liste de #33768) : prose, énoncés et commentaires seulement
+  ; sorties chiffrées inchangées après ré-exécution des carnets dont une cellule de
+  code a changé'
+audit_kind: manual

@@ -1,0 +1,10 @@
+date: '2026-12-09'
+by: myia-po-2023:CoursIA-2
+python_sha: fb7b3484ed1f897b9c99336d408c8cf488d261f1
+csharp_sha: 96f79a813826f38924980c0bdc1935a7f7af60bb
+content_python_sha: f6c307b61c8a7722ddebb99743095284f530f0bfd1f78db243463cad0a63b69c
+content_csharp_sha: 4c665b45e82fa5527b963b9ecba6d775bb444f3592a478d83ea37b3c07d4dbb8
+reason: 'Digestion TP #31269 : section 7 du cote Python devenue trois exemples guides
+  + un exercice neuf ; re-execution 13/13 cellules de code, 0 erreur ; jumeau C# byte-identique
+  (96f79a81) ; asymetrie declaree dans known_differences.'
+audit_kind: manual

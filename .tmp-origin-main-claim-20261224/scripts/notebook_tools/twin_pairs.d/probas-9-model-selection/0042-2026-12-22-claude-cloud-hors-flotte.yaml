@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: fab41dcdaba072eb80db080cd4f4752a118366c9
+csharp_sha: fbedc52b4b56274d1d93fb7dad32065eba4e3186
+content_python_sha: fb2a63caab4634183d2bbad7ba15bbd9d13f3571b59d67f6bfd58ba55efdd83b
+content_csharp_sha: 73973bc3d58555822ba7711fc2d0cd6dc5c6bdd4fb0330f049a6de76d093dcca
+reason: Les deux cotes disent que le Gamma(1,1) plafonne la moyenne de alpha a 1.5
+  et que l'extinction automatique demande un hyperprior vague. Le code Infer garde
+  un libelle de pertinence au-dela de 5 qui n'est jamais atteint.
+audit_kind: manual

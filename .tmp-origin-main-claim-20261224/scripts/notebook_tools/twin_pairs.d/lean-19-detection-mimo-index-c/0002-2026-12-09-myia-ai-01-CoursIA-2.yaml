@@ -1,0 +1,12 @@
+date: '2026-12-09'
+by: myia-ai-01:CoursIA-2
+python_sha: a8846143f3d26d1dd68b4e4cff3b66a075a24c8b
+csharp_sha: 7a233f857e439da47ab4ecdedd6faa71756e51a8
+content_python_sha: 40a2ade2e6f9c64558fbae6cfcb3cd481fb66270ad9f87a9218dba017e370f6d
+content_csharp_sha: 10cd33f04eadd70159490f271813f43203af507f2c41f10115bbf75fe99b87d4
+reason: 'Edition markdown de la tranche D-1 de #20844 (de-chronologisation) : le cote
+  Python a recu le retrait de « (PR #20371, mergee) » et « (PR #20371) » que le jumeau
+  C# ne portait pas -- les deux cotes convergent vers la meme formulation. Re-audit
+  firsthand : la parite native-both declaree reste inchangee ; aucune cellule code,
+  aucune sortie, aucun compteur touches.'
+audit_kind: manual

@@ -1,0 +1,1652 @@
+#!/usr/bin/env python3
+"""Generate a comprehensive catalog of all notebooks in CoursIA.
+
+Extends count_notebooks_by_series.py with per-notebook metadata:
+path, title, serie, sous-serie, kernel, status, deps, requirements.
+
+Output:
+    COURSE_CATALOG.generated.json  — machine-readable
+    COURSE_CATALOG.generated.md    — human-readable summary
+
+Usage:
+    python generate_catalog.py                      # Generate both files
+    python generate_catalog.py --json-only           # JSON only
+    python generate_catalog.py --series GenAI        # Single series
+    python generate_catalog.py --check               # Report status summary
+    python generate_catalog.py --status BROKEN       # Filter by status
+
+Status heuristics (B-2 from #623):
+    READY     — outputs present, 0 errors
+    DEMO      — outputs present, requires API/GPU/cloud
+    RESEARCH  — research/archive/examples path
+    BROKEN    — errors in outputs (non-pedagogical)
+"""
+
+import argparse
+import datetime as _dt
+import json
+import re
+import subprocess
+import sys
+import time
+import unicodedata
+from collections import Counter
+from functools import lru_cache
+from pathlib import Path
+
+if __package__:
+    from .catalog_technologies import technology_for, technology_summary_lines
+    from .capability_contract import contracts_for_entry
+    from .curriculum_qualification import load_manifest, qualification_for
+    from . import rename_ledger_io
+else:
+    from catalog_technologies import technology_for, technology_summary_lines
+    from capability_contract import contracts_for_entry
+    from curriculum_qualification import load_manifest, qualification_for
+    import rename_ledger_io
+
+# #26364 (tranche T7) : la COUCHE DE DECISION de la construction des
+# metadonnees Git (le raccord des renommages, les bornes d'incarnation, les
+# compteurs de diagnostic) sort dans `scripts/ci/catalog_git_metadata.py` :
+# l'organe ne doit pas grossir (cliquet de taille
+# `scripts/ci/script_size_ceilings.d/`).
+try:
+    import catalog_git_metadata as catalog_git
+except ImportError:  # meme shim que nit_markers (tests hors scripts/ci/)
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
+    import catalog_git_metadata as catalog_git
+
+# #26364 (tranche T7) : la COUCHE DE RENDU de la page Markdown du catalogue
+# sort dans `scripts/ci/catalog_markdown_report.py` : l'organe garde ce qui
+# parle au disque (l'existence des cibles des liens) et passe le reste au
+# module pur.
+try:
+    import catalog_markdown_report as catalog_md
+except ImportError:  # meme shim que catalog_git_metadata
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
+    import catalog_markdown_report as catalog_md
+
+# #26364 (tranche T7) : la COUCHE DE DECISION de la commande `main` sort
+# dans `scripts/ci/catalog_main.py` : l'organe garde la surface argv et les
+# effets (git, disque, sortie), le module pur decide (le rapport d'audit,
+# la politique de panne git, la fusion des metadonnees, la ligne de scan,
+# l'ordre et les filtres, le resume de statut, le plan de publication).
+try:
+    import catalog_main as catalog_cli
+except ImportError:  # meme shim que catalog_markdown_report
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
+    import catalog_main as catalog_cli
+
+# `truncate_at_word` vit desormais dans le module de rendu ; il est
+# reexporte ici parce que `generate_parcours.py` et ses tests l'importent
+# depuis cet organe.
+from catalog_markdown_report import truncate_at_word  # noqa: F401
+
+# #26364 (tranche T7) : la COUCHE DE DECISION de l'analyse d'un carnet sort
+# dans `scripts/ci/catalog_analyze.py` : l'organe garde la lecture du
+# carnet sur disque, la lecture des registres et la mesure des durees ; le
+# module pur decide le chemin, le statut, les trois axes de maturite, les
+# couts et l'entree publiee. Les symboles deplaces sont RELUS ici (une seule
+# definition, dans le module) -- ils sont reexportes parce que d'autres
+# scripts les importent depuis cet organe.
+try:
+    import catalog_analyze as catalog_analysis
+except ImportError:  # meme shim que catalog_main
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ci"))
+    import catalog_analyze as catalog_analysis
+
+from catalog_analyze import (  # noqa: F401
+    API_KEYWORDS,
+    CLOUD_KEYWORDS,
+    GPU_KEYWORDS,
+    WSL_KEYWORDS,
+    _EMOJI_RE,
+    _MARKDOWN_EMPHASIS_RE,
+    _NOTEBOOK_PREFIX_RE,
+    _normalize_text,
+    _sha_prefix_equal,
+    aggregate_maturity,
+    check_errors,
+    classify_editorial,
+    classify_reproducibility,
+    classify_scientific_review,
+    code_source_sha,
+    detect_kernel,
+    detect_requirements,
+    estimate_duration,
+    extract_title,
+    has_markdown_intro_conclusion,
+    sanitize_title,
+)
+
+# #26364 (tranche T7) : la COUCHE DE CLASSIFICATION des carnets sort dans
+# `scripts/notebook_tools/catalog_maturity.py` : l'organe garde la LECTURE (le
+# carnet sur disque, le document de production, les registres) et la MESURE
+# (l'introduction et la conclusion d'un carnet) ; le module pur rend les
+# VERDICTS (les cellules qui comptent, les marqueurs d'exercice, le niveau de
+# maturite, la signature du tampon de production).
+if __package__:
+    from . import catalog_maturity
+else:
+    import catalog_maturity
+
+# Les symboles deplaces sont RELUS ici : UNE SEULE definition, dans le module
+# pur. Ils sont reexportes parce que d'autres scripts (et leurs tests) les
+# importent depuis cet organe.
+_is_papermill_injected = catalog_maturity.is_papermill_injected
+_is_comment_only_cell = catalog_maturity.is_comment_only_cell
+_is_outputless_by_design = catalog_maturity.is_outputless_by_design
+_is_exercise_stub = catalog_maturity.is_exercise_stub
+_effective_code_cells = catalog_maturity.effective_code_cells
+count_todos = catalog_maturity.count_todos
+production_is_signed = catalog_maturity.production_is_signed
+
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+NOTEBOOKS_DIR = REPO_ROOT / "MyIA.AI.Notebooks"
+
+EXCLUDE_ALWAYS = {".ipynb_checkpoints", "obj", "bin", "__pycache__", ".git"}
+# ``_archive``/``_archives`` mirror ``archive`` (convention #9535 item 10): the
+# pedagogical exclusion below uses a substring match (so ``archive`` already
+# catches ``_archive``), but ``_is_research_path`` matches dir names EXACTLY --
+# listing them explicitly keeps the RESEARCH STATUS consistent with the count
+# exclusion and survives a future refactor of either match strategy.
+EXCLUDE_PEDAGOGICAL = {"research", "archive", "_archive", "_archives", "_output", "output", "partner-course", "examples"}
+RESEARCH_DIR_KEYWORDS = {"research", "archive", "_archive", "_archives", "examples", "partner-course"}
+
+SERIES_ORDER = [
+    "GenAI", "Search", "ML", "SymbolicAI", "QuantConnect",
+    "GameTheory", "Sudoku", "Probas", "Physique", "SciencesCalcul", "IIT",
+]
+# Pas d'entrée "EPF" : elle listait une série sans répertoire sous
+# MyIA.AI.Notebooks/ (mesuré #24994 -- aucun dossier EPF sur main). _serie_order
+# ne retient que les séries présentes dans les entrées, l'entrée était donc
+# inerte ; OWNER_MAP portait la même clé morte, retirée dans le même geste.
+# Même raison pour "RL" : la série est rangée sous
+# ML/ApprentissageParRenforcement (#17417, geste A). Ses carnets ont pour
+# série racine "ML" ; la clé "RL" ne correspondait plus à aucun segment
+# racine et OWNER_MAP portait la même clé morte. Leur propriétaire logique
+# devient celui de "ML".
+
+OWNER_MAP = {
+    "GenAI": "po-2025",
+    "Search": "po-2025",
+    "ML": "po-2023",
+    "SymbolicAI": "po-2024",
+    "QuantConnect": "po-2026",
+    "GameTheory": "po-2024",
+    "Sudoku": "po-2023",
+    "Probas": "po-2023",
+    "IIT": "po-2025",
+}
+# "Physique" is deliberately absent: the map is per-serie and this one is served
+# by three lanes on disjoint sub-trees (Jauge, Numerique, Integrales -- EPIC
+# #23161). Naming a single owner would credit one lane for another's notebooks,
+# which is exactly what owner_logique feeds (auto-review detection). It stays
+# empty until the EPIC names one owner for the whole serie.
+# "SciencesCalcul" is absent for the same reason: the serie is founded by a single
+# feuille (#28135) whose plis will be served by several lanes over time.
+
+
+# --- Consommation de ressources (champ `resource_cost`) ----------------------
+#
+# Deux couts, mesures separement parce qu'ils ne se substituent pas : ce que
+# le notebook coute a EXECUTER, et ce qu'il a coute a PRODUIRE.
+#
+# Le premier est reellement mesure. 92,5 % du corpus porte des horodatages
+# `metadata.execution` ecrits par nbclient/papermill (mesure du 2026-09-21 :
+# 1173 notebooks a timing complet, 90 partiel, 102 sans, 1 illisible), d'ou
+# des quartiles observes de 2,8 s / 9,4 s / 42,3 s et un maximum a 17 762 s.
+# Les seuils ci-dessous sont poses sur cette distribution.
+#
+# Le second est un PROXY, et il est declare comme tel plutot que maquille en
+# chiffre. Sur l'historique COMPLET (2309 notebooks dates, remontant a 2024),
+# les revisions se distribuent q1 2 / mediane 4 / q3 11 / p90 27 / p95 35 /
+# max 64 -- c'est cette distribution qui fixe les seuils ci-dessous. Les
+# auteurs distincts, eux, ne discriminent presque rien (mediane 1, max 4) :
+# ils sont rendus, ils ne classent pas.
+#
+# Ce que le proxy ne voit pas, et qu'il ne faut pas lui faire dire : le
+# squash-merge ecrase chaque PR en un commit, donc `revisions` compte les PRs,
+# pas les cycles ; et ni les cycles d'agent sans commit, ni les tokens brules,
+# ni le temps humain n'y figurent. Il separe « ecrit une fois, jamais
+# revisite » de « retravaille des dizaines de fois », et rien de plus fin.
+#
+# Ce que le champ NE mesure pas, et qu'il ne faut pas lui faire dire :
+# le temps de paroi d'un appel d'API est de la latence reseau, pas le calcul
+# brule a l'autre bout. Un notebook `requires_api` classe LIGHT est leger
+# **pour cette machine**, pas pour le monde. C'est pourquoi `external` est
+# rendu a cote de la classe sans la corriger : corriger la classe fabriquerait
+# un chiffre que rien ne mesure.
+
+# Bornes de plausibilite d'une cellule : un ecart negatif (horloge qui recule,
+# horodatage forge) ou superieur a 10 h n'est pas une mesure, c'est un artefact.
+# Il est ecarte du total et decompte de la couverture -- jamais additionne.
+CELL_SECONDS_MAX = 36000.0
+
+
+def _cell_seconds(cell: dict) -> float | None:
+    """Duree mesuree d'une cellule, ou None si elle n'est pas mesurable."""
+    execution = (cell.get("metadata") or {}).get("execution") or {}
+    start = execution.get("iopub.execute_input") or execution.get("iopub.status.busy")
+    end = execution.get("shell.execute_reply") or execution.get("iopub.status.idle")
+    if not start or not end:
+        return None
+    try:
+        began = _dt.datetime.fromisoformat(str(start).replace("Z", "+00:00"))
+        ended = _dt.datetime.fromisoformat(str(end).replace("Z", "+00:00"))
+    except (ValueError, TypeError):
+        return None
+    seconds = (ended - began).total_seconds()
+    if seconds < 0 or seconds > CELL_SECONDS_MAX:
+        return None
+    return seconds
+
+
+def timed_cell_seconds(code_cells: list) -> list[float]:
+    """Les durees mesurees des cellules, en secondes.
+
+    Les horodatages sont DEJA ECRITS dans le carnet (`metadata.execution`) :
+    l'organe les decode, le module pur ne fait que classer les durees qu'on
+    lui donne -- il ne lit pas l'heure.
+    """
+    return [d for d in (_cell_seconds(c) for c in code_cells) if d is not None]
+
+
+def measure_execution_cost(code_cells: list, requirements: dict) -> dict:
+    """Cout d'execution mesure sur les horodatages des cellules.
+
+    La MESURE reste ici (les horodatages sont decodes) ; la CLASSE -- classe,
+    couverture, dependances externes -- est decidee par le module pur.
+    """
+    return catalog_analysis.classify_execution_cost(
+        timed_cell_seconds(code_cells), len(code_cells), requirements)
+
+
+def creation_span_days(git_meta_entry: dict) -> int | None:
+    """L'ecart en jours entre la premiere revision et la derniere validation.
+
+    Les dates sont DECODEES ici : le module pur classe, il ne lit pas le
+    calendrier.
+    """
+    first, last = git_meta_entry.get("first_commit", ""), git_meta_entry.get("last_validation", "")
+    if not first or not last:
+        return None
+    try:
+        return (_dt.date.fromisoformat(last) - _dt.date.fromisoformat(first)).days
+    except ValueError:
+        return None
+
+
+def classify_creation_cost(git_meta_entry: dict | None) -> dict:
+    """Proxy du cout de production, derive de l'historique git.
+
+    Voir le commentaire de section : proxy faible et assume. Sans historique,
+    la classe est **UNKNOWN** -- un notebook dont on ignore l'histoire n'est
+    pas un notebook bon marche.
+
+    La MESURE de l'ecart en jours reste ici (les dates sont decodees) ; la
+    CLASSE est decidee par le module pur, qui ne demande la mesure que si
+    l'historique est COMPLETE -- l'ordre d'evaluation d'avant l'extraction.
+    """
+    gm = git_meta_entry or {}
+    return catalog_analysis.classify_creation_cost(
+        gm, span_days=lambda: creation_span_days(gm))
+
+
+# Plafond mesure, pas devine. Sur le pool `[self-hosted, coursia-ephemeral,
+# coursia-linux]` qui publie le catalogue (checkout `fetch-depth: 0`), sept runs
+# du 2026-09-13 rendent ce step entre 10 s et 64 s. Les trois runs sous 25 s
+# impriment `Preserved curated fields ... for 1 entries` (sain) ; les trois a
+# 40 s et plus impriment `... for 1094 entries` (degrade) -- ils ont brule
+# 30 s dans le delai, obtenu {} en silence, et publie un catalogue ou
+# `scientific_review` vaut UNREVIEWED partout. C'est #14831.
+#
+# `git log` ayant ete TUE a 30 s, ce qu'il lui fallait reellement n'a jamais ete
+# observe : le plafond est donc releve genereusement plutot qu'ajuste au plus
+# juste. L'echec bruyant ci-dessous reste la vraie garantie -- si meme ce plafond
+# se revelait insuffisant, la generation s'arrete en le disant au lieu de
+# publier un catalogue faux en concluant `success`.
+GIT_LOG_TIMEOUT_SECONDS = 180
+
+# Detection de renommages : EXACTEMENT identique au contenu.
+#
+# Le checkout de `catalog-cron.yml` est un clone PARTIEL (`actions/checkout@v4`
+# avec `filter: blob:none`) : le contenu des blobs est absent du runner et
+# recupere a la demande depuis le remote promisor. Or la detection de
+# renommages par defaut compare le CONTENU des blobs (similarite) -- la passe
+# `git log --name-only` devenait donc une commande liee au RESEAU, chaque blob
+# candidat etant recupere sur le fil. Le cout suivait la bande passante du
+# runner, pas son CPU, son disque ni son overlayfs : d'ou le facteur 50 mesure
+# entre runners (3,6 s -> 149 s) et le depassement de la borne de 180 s du
+# 2026-11-02 (#24230).
+#
+# Mesure du 2026-11-02, meme conteneur, meme overlayfs, meme disque, reseau
+# injoignable :
+#   defaut        -> rc=128 en 44 s ("fatal: could not fetch <sha> from promisor remote")
+#   -M100%       -> rc=0  en  2 s
+#   --no-renames -> rc=0  en  2 s
+# Cote clone local, `GIT_NO_LAZY_FETCH=1` : defaut 6 s / -M100% 1 s / --no-renames 2 s.
+#
+# `-M100%` garde la detection de renommages mais la restreint aux renommages
+# EXACTS (OID de blob identique), que les objets d'arbre repondent sans aucun
+# contenu de blob : la commande est donc hors-ligne et deterministe.
+#
+# Le choix de la variante est fait sur la SEMANTIQUE PUBLIEE, pas sur la
+# vitesse : comparees a travers le parseur de production sur les 1746 carnets
+# suivis, les deux variantes sans renommages different du comportement
+# actuel sur 10 carnets (`--no-renames`) et sur 5 (famille `--diff-filter=AM`),
+# la ou `-M100%` n'en differt qu'UN -- et cette difference est une
+# CORRECTION (voir le body de la PR).
+GIT_LOG_RENAME_FLAG = "-M100%"
+
+# Restreindre l'historique aux notebooks : c'est le seul sous-arbre que le
+# parser ci-dessous retient, et 40 % de la sortie de `git log` n'en releve pas.
+# Equivalence verifiee en passant les deux sorties par ce meme parser
+# (1335 notebooks dates de part et d'autre, aucune cle et aucun champ divergents,
+# 1,0 Mo -> 0,6 Mo). Allegement sur -- gain de temps NON demontre : en local les
+# deux formes mesurent 0,45 s contre 0,48 s, soit rien. Le remede de #14831 est
+# le plafond ci-dessus, pas cette ligne.
+GIT_LOG_PATHSPEC = "MyIA.AI.Notebooks"
+
+
+class GitMetadataUnavailable(RuntimeError):
+    """Raised when ``git log`` could not produce notebook history.
+
+    Returning ``{}`` instead is indistinguishable from "no notebook has any
+    history". That silence is the defect of #14831: every ``last_validator``
+    reads falsy, ``classify_scientific_review`` can open no gate and falls
+    through to UNREVIEWED, and ``_merge_curated_fields`` then restores
+    ``last_validation``/``last_validator`` from ``origin/main`` -- the two
+    fields that would have exposed the failure -- while ``scientific_review``,
+    absent from ``CURATED_GIT_FIELDS``, passes through untouched. The run
+    concludes ``success`` and publishes a catalog that is green and wrong.
+    """
+
+
+def shallow_boundaries() -> set[str] | None:
+    """SHA des commits ou l'historique local est GREFFE (clone shallow).
+
+    Determinant pour le cout de creation : au bord d'une greffe, `revisions`
+    ne compte pas les revisions d'un notebook, il compte celles **tombees dans
+    la fenetre du clone**. Mesure du 2026-09-21 sur le meme depot, avant et
+    apres approfondissement : la fenetre coupee au 2026-08-25 donnait une
+    mediane de 3 revisions pour un maximum de 13 ; l'historique complet donne
+    une mediane de 4, un q3 de 11, un p95 de 35 et un maximum de 64. Publier
+    les premiers chiffres comme un cout de production, c'est publier la
+    largeur du clone.
+
+    Pourquoi pas `git rev-parse --is-shallow-repository` : il repond pour le
+    DEPOT, pas pour les notebooks. Mesure sur ce meme depot approfondi -- il
+    rend `true` a cause de six greffes residuelles dont **aucune** n'est dans
+    l'historique de `MyIA.AI.Notebooks`, dont le plus vieux commit remonte a
+    2024 et porte un parent. S'y fier rendrait UNKNOWN partout precisement la
+    ou le champ fonctionne.
+
+    Rend None si la question n'a pas pu etre posee -- et l'appelant traite
+    None comme « coupe », jamais comme « complet ».
+    """
+    try:
+        result = subprocess.run(
+            ["git", "rev-parse", "--git-common-dir"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            cwd=str(REPO_ROOT), timeout=30,
+        )
+    except (subprocess.SubprocessError, OSError):
+        return None
+    if result.returncode != 0:
+        return None
+    common = Path(result.stdout.strip())
+    if not common.is_absolute():
+        common = REPO_ROOT / common
+    marker = common / "shallow"
+    if not marker.exists():
+        return set()            # aucune greffe : historique complet
+    try:
+        return {line.strip() for line in marker.read_text(encoding="utf-8").splitlines()
+                if line.strip()}
+    except OSError:
+        return None
+
+
+def _parse_name_status(stdout: str) -> list[dict]:
+    """Decoupe la sortie `git log --name-status` en commits.
+
+    Chaque commit porte ses chemins par statut : `added`, `modified`,
+    `deleted`, et `renames` (couples ancien -> nouveau). `--name-status` est ce
+    qui rend le renommage EXACT visible : `--name-only` ne rendait que le nom
+    nouveau, et l'ancien historique etait perdu (#25865).
+
+    La sortie est lue telle quelle, sans lecture de blob : c'est la propriete
+    qui permet a la passe de tourner sur le clone PARTIEL du catalogue
+    (#24230).
+    """
+    commits: list[dict] = []
+    current: dict | None = None
+    for line in stdout.split("\n"):
+        if line.startswith("COMMIT:"):
+            parts = line[7:].split("|", 3)
+            if len(parts) >= 4:
+                current = {
+                    "sha": parts[0],
+                    "date": parts[1][:10],
+                    "email": parts[2],
+                    "subject": parts[3],
+                    "added": [],
+                    "modified": [],
+                    "deleted": [],
+                    "renames": [],
+                }
+                commits.append(current)
+            else:
+                current = None
+            continue
+        if current is None or not line.strip():
+            continue
+        parts = line.split("\t")
+        status = parts[0].strip()
+        if status.startswith("R") and len(parts) >= 3:
+            current["renames"].append((parts[1].strip(), parts[2].strip()))
+        elif status == "A" and len(parts) >= 2:
+            current["added"].append(parts[1].strip())
+        elif status == "D" and len(parts) >= 2:
+            current["deleted"].append(parts[1].strip())
+        elif status in ("M", "T") and len(parts) >= 2:
+            current["modified"].append(parts[1].strip())
+    return commits
+
+
+def _load_rename_ledger_rows(repo_root: Path) -> list[tuple[str, str, str]]:
+    """Les lignes du registre des renommages : (ancien, nouveau, date).
+
+    Depuis #30717, le registre est en un fichier par deplacement : le
+    fichier gele `docs/reference/rename-ledger.tsv` puis
+    `docs/reference/rename-ledger.d/*.tsv`, lus par le module partage
+    `rename_ledger_io` (en-tete saute par sa forme, quel que soit le
+    fichier). Les chemins sont relatifs a la racine du depot, comme ceux que
+    rend `git log`. Un registre absent ou illisible rend une liste vide : la
+    passe reste alors celle d'avant, jamais une table a moitie lue.
+    """
+    lignes: list[tuple[str, str, str]] = []
+    try:
+        for row in rename_ledger_io.iter_rows(repo_root):
+            lignes.append((row.ancien, row.nouveau, row.date))
+    except (OSError, ValueError):
+        return []
+    return lignes
+
+
+def _run_git_log() -> tuple[list[dict], float]:
+    """`git log` du depot, decoupe en commits. Leve `GitMetadataUnavailable`.
+
+    La passe rend `--name-status` : c'est ce qui rend le renommage EXACT
+    visible (`R100`, compare par OID, sans lecture de blob). `--name-only` ne
+    rendait que le nom nouveau, et l'historique anterieur etait perdu (#25865).
+    """
+    started = time.monotonic()
+    try:
+        result = subprocess.run(
+            [
+                "git", "-c", "core.quotePath=false", "log", GIT_LOG_RENAME_FLAG,
+                "--name-status", "--format=COMMIT:%H|%ai|%ae|%s",
+                "--", GIT_LOG_PATHSPEC,
+            ],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            cwd=str(REPO_ROOT), timeout=GIT_LOG_TIMEOUT_SECONDS,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise GitMetadataUnavailable(
+            f"'git log' a depasse le delai de {GIT_LOG_TIMEOUT_SECONDS}s "
+            f"(cwd={REPO_ROOT})"
+        ) from exc
+    except FileNotFoundError as exc:
+        raise GitMetadataUnavailable(
+            f"executable 'git' introuvable (cwd={REPO_ROOT})"
+        ) from exc
+
+    elapsed = time.monotonic() - started
+    if result.returncode != 0:
+        stderr = (result.stderr or "").strip().replace("\n", " | ")[:500]
+        raise GitMetadataUnavailable(
+            f"'git log' a rendu rc={result.returncode} en {elapsed:.1f}s "
+            f"(cwd={REPO_ROOT}) -- stderr: {stderr or '(vide)'}"
+        )
+    return _parse_name_status(result.stdout), elapsed
+
+
+def audit_rename_reconnection() -> dict:
+    """Compte les carnets dont l'historique reste coupe par un renommage.
+
+    Deux mesures sur les memes cibles (les carnets du registre qui existent
+    encore) :
+
+    - **AVANT** : premiere revision sous le CHEMIN COURANT seul -- l'historique
+      anterieur au renommage est hors de portee ;
+    - **APRES** : premiere revision une fois l'historique raccorde a travers
+      les renommages connus.
+
+    Un carnet est coupe quand sa premiere revision est POSTERIEURE ou egale a
+    la date du renommage : la date mesuree est alors celle du renommage, pas
+    une date de creation.
+
+    La fonction rend aussi les renommages que rien n'explique, et ceux qui ne
+    sont rattaches a aucun carnet actuel (orphelins).
+    """
+    commits, _ = _run_git_log()
+    prefix = f"{GIT_LOG_PATHSPEC}/"
+
+    # Les cibles du registre : chemin nouveau -> date du renommage le plus
+    # ancien qui y aboutit (une chaine de renommages a plusieurs dates).
+    lignes_registre = _load_rename_ledger_rows(REPO_ROOT)
+    dates_renommage: dict[str, str] = {}
+    for _ancien, nouveau, date in lignes_registre:
+        if not nouveau.startswith(prefix):
+            continue
+        rel = nouveau[len(prefix):]
+        if rel not in dates_renommage or (date and date < dates_renommage[rel]):
+            dates_renommage[rel] = date
+
+    # L'historique BRUT : premiere revision de chaque chemin, sans raccord.
+    # `git log` rend du plus recent au plus ancien : la date retenue est
+    # la PLUS ANCIENNE -- celle que le catalogue annoncait avant le raccord.
+    premiere_brute: dict[str, str] = {}
+    for commit in commits:
+        for path in commit["added"] + commit["modified"]:
+            if not path.startswith(prefix) or not path.endswith(".ipynb"):
+                continue
+            rel = path[len(prefix):]
+            if rel not in premiere_brute or commit["date"] < premiere_brute[rel]:
+                premiere_brute[rel] = commit["date"]
+        for old, new in commit["renames"]:
+            # `--name-status` ne rend qu'une ligne `R` pour un renommage :
+            # les DEUX noms doivent etre remis dans l'historique brut,
+            # sinon le nom nouveau y serait absent.
+            for chemin in (old, new):
+                if not chemin.startswith(prefix) or not chemin.endswith(".ipynb"):
+                    continue
+                rel = chemin[len(prefix):]
+                if rel not in premiere_brute or commit["date"] < premiere_brute[rel]:
+                    premiere_brute[rel] = commit["date"]
+
+    metadata = build_git_metadata()
+
+    avant = apres = sans_revision = 0
+    for rel, date_renommage in dates_renommage.items():
+        if rel not in premiere_brute:
+            sans_revision += 1
+            continue
+        if date_renommage and premiere_brute[rel] >= date_renommage:
+            avant += 1
+        entry = metadata.get(rel)
+        if entry is None:
+            continue
+        if date_renommage and entry.get("first_commit", "") >= date_renommage:
+            apres += 1
+
+    aliases = catalog_git.alias_table(commits, lignes_registre)
+    alive = catalog_git.alive_paths(commits)
+    rattachements, orphelins = catalog_git.unresolved_renames(commits, aliases, alive)
+    return {
+        "cibles": len(dates_renommage),
+        "avant": avant,
+        "apres": apres,
+        "sans_revision": sans_revision,
+        "non_raccordes": sorted(rattachements),
+        "orphelins": sorted(orphelins),
+    }
+
+
+def build_git_metadata() -> dict[str, dict]:
+    """Build last-commit metadata for all notebooks via git log.
+
+    Returns dict keyed by relative path (forward slashes) with:
+        last_validation: ISO date of last commit touching the file
+        last_validator: email of last committer
+        issues_prs: list of '#NNN' references from commit messages
+        revisions: number of commits touching the file
+        authors: number of distinct committer emails
+        first_commit: ISO date of the OLDEST commit touching the file
+
+    Les trois derniers alimentent le proxy de cout de creation. Ils sont
+    accumules dans cette meme passe -- `git log` parcourt deja tout
+    l'historique pour ne retenir que le commit le plus recent, donc les
+    compter est gratuit ; les obtenir autrement couterait un second parcours.
+
+    L'historique est RACCORDE a travers les renommages : un carnet renomme
+    porte l'historique de ses noms anciens (registre des renommages +
+    renommages exacts vus par git). Sans ce raccord, le catalogue annonçait
+    une date de creation posterieure au renommage, et un historique coupe
+    qu'il declarait COMPLETE (#25865).
+
+    Raises:
+        GitMetadataUnavailable: git timed out, is missing, or exited non-zero.
+            Whether that aborts the run or degrades it is the caller's
+            decision (``--allow-degraded-git``) -- never this function's, and
+            never silent.
+    """
+    # Ce qui parle a git, au disque et a l'horloge reste ici ; ce qui se
+    # DECIDE vit dans `scripts/ci/catalog_git_metadata.py` (#26364, tranche
+    # T7) : le module pur ne parle a personne.
+    commits, elapsed = _run_git_log()
+
+    prefix = f"{GIT_LOG_PATHSPEC}/"
+
+    # Le registre des renommages : la seule entree du module pur qui ne vient
+    # pas de git. Il est lu UNE fois, ici.
+    lignes_registre = _load_rename_ledger_rows(REPO_ROOT)
+
+    report = catalog_git.build_metadata(
+        commits,
+        ledger_rows=lignes_registre,
+        grafts=shallow_boundaries(),
+        prefix=prefix,
+    )
+
+    if report.truncated_count:
+        print(f"Git metadata: {report.truncated_count} notebook(s) a historique COUPE "
+              "-- resource_cost.creation y rendra UNKNOWN/TRUNCATED")
+    if report.raccordes:
+        print(f"Git metadata: {report.raccordes} commit(s) raccorde(s) a travers un "
+              "renommage -- l'historique precede le carnet renomme")
+    if report.non_resolus:
+        print(f"Git metadata: {len(report.non_resolus)} notebook(s) ont un renommage "
+              "NON RACCORDE (absent du registre, non exact) -- "
+              "resource_cost.creation y rendra UNRESOLVED_RENAME")
+        if report.orphelins:
+            print(f"Git metadata: {len(report.orphelins)} de ces renommages sont ORPHELINS "
+                  "-- aucun carnet actuel n'est identifiable : le registre ne "
+                  "dit pas par quel nom le carnet a ete renomme")
+
+    # Emitted on every run so a healthy pass is legible too: a low
+    # "Preserved curated fields" count only means something next to the number
+    # of notebooks git actually dated here.
+    print(f"Git metadata: {len(report.metadata)} notebooks dates en {elapsed:.1f}s")
+    return report.metadata
+
+
+def get_head_sha() -> str:
+    """Return the current HEAD short SHA (7 chars hex) or '' if unavailable.
+
+    Used by classify_reproducibility() to decide whether a notebook is REPRODUCED
+    (its last_success_sha == HEAD) or merely EXECUTED. See docs/PARCOURS.md.
+    """
+    try:
+        result = subprocess.run(
+            ["git", "rev-parse", "--short=7", "HEAD"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=str(REPO_ROOT), timeout=10,
+        )
+        if result.returncode == 0:
+            # Largeur epinglee a 7 (#24860), miroir de forensic_scan.get_last_commit_sha :
+            # sans epinglage, l'abrege suit la taille du depot (9 puis 10 puis 9 mesures)
+            # et classify_reproducibility() compare deux resolutions independantes.
+            return result.stdout.strip()[:7]
+    except (subprocess.TimeoutExpired, FileNotFoundError):
+        pass
+    return ""
+
+
+def build_forensic_metadata() -> dict[str, dict]:
+    """Run the forensic scan and return per-notebook execution metadata.
+
+    Returns dict keyed by relative path (forward slashes, no 'MyIA.AI.Notebooks/'
+    prefix) with:
+        forensic_category : 'A_ALL_EXEC_OK' / 'B_PARTIAL_EXEC' / 'C_NEVER_EXECUTED' / ...
+        last_success_sha  : 7-char short SHA of the last commit touching the file
+        executed_at       : ISO date of the last commit touching the file
+
+    Empty dict if forensic scan is unavailable (e.g. CLI not on PATH). Caller must
+    handle the absence gracefully — `forensic_category == ''` is a legitimate state
+    (we still emit a catalog entry, just without reproducibility promotion).
+    """
+    try:
+        # Local import to avoid circulars at module load
+        import importlib.util as _ilu
+        here = Path(__file__).resolve().parent
+        spec = _ilu.spec_from_file_location("forensic_scan", here / "forensic_scan.py")
+        if spec is None or spec.loader is None:
+            return {}
+        mod = _ilu.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+    except Exception as e:  # noqa: BLE001
+        print(f"Warning: forensic_scan import failed ({e!r}); "
+              f"reproducibility will fall back to UNTESTED", file=sys.stderr)
+        return {}
+
+    notebooks_root = Path(__file__).resolve().parents[2] / "MyIA.AI.Notebooks"
+    if not notebooks_root.exists():
+        return {}
+
+    try:
+        meta: dict[str, dict] = {}
+        # Path('MyIA.AI.Notebooks') + .rglob('*.ipynb') = all notebooks
+        for nb_path in sorted(notebooks_root.rglob("*.ipynb")):
+            if mod.is_excluded(nb_path):
+                continue
+            info = mod.categorize_notebook(nb_path)
+            cat = info.get("category", "")
+            rel = str(nb_path.relative_to(notebooks_root)).replace("\\", "/")
+            entry: dict[str, str] = {"forensic_category": cat}
+
+            # Only attach SHA + date for files git knows about. The forensic
+            # scan itself is git-agnostic for the category classification, but
+            # last_success_sha / executed_at require a git-tracked file.
+            if cat in ("A_ALL_EXEC_OK", "B_PARTIAL_EXEC"):
+                repo_root = Path(__file__).resolve().parents[2]
+                sha = mod.get_last_commit_sha(nb_path, repo_root)
+                date = mod.get_last_commit_date(nb_path, repo_root)
+                entry["last_success_sha"] = sha or ""
+                entry["executed_at"] = date or ""
+            meta[rel] = entry
+        return meta
+    except Exception as e:  # noqa: BLE001
+        print(f"Warning: forensic_scan execution failed ({e!r}); "
+              f"reproducibility will fall back to UNTESTED", file=sys.stderr)
+        return {}
+
+
+def _is_research_path(nb_path: Path) -> bool:
+    """Check if notebook is in a research/archive/examples/partner-course directory."""
+    parts = nb_path.relative_to(NOTEBOOKS_DIR).parts
+    return any(part in RESEARCH_DIR_KEYWORDS for part in parts)
+
+
+def _requirements_for(notebook: dict, parts: tuple[str, ...]) -> dict:
+    """Les exigences du carnet : detection par mots-cles, reaffirmées par le repertoire.
+
+    Mesure cote organe (le carnet est lu ici), regle cote module de decision
+    (`series_requirements`) : une seule definition, pas de copie.
+    """
+    return catalog_analysis.series_requirements(
+        catalog_analysis.detect_requirements(notebook),
+        parts[0] if parts else "",
+        parts,
+    )
+
+
+def determine_status(
+    nb_path: Path,
+    notebook: dict,
+    code_cells: list,
+    requirements: dict,
+    pedagogical: bool,
+) -> str:
+    """Le statut du carnet, PRIS A L'ORGANE (#29415, criteres 2 et 3).
+
+    La regle qui partitionne la population n'est plus un HEURISTIC LOCAL qui
+    decide seul : elle vit dans l'organe
+    `scripts/notebook_tools/catalog_health.py` (`demonstrability`), qui la
+    resserre sur trois points -- cellule effective sans sortie, banniere de
+    repli, chemin machine. L'organe ne parle ni au disque ni a la hierarchie
+    des repertoires : RESEARCH reste decide ici, sur le chemin du carnet.
+
+    L'import est PARESSEUX : `catalog_health` importe le generateur, un
+    import de niveau module serait circulaire.
+    """
+    if _is_research_path(nb_path):
+        return "RESEARCH"
+    import catalog_health
+    verdict, _motifs = catalog_health.demonstrability(
+        notebook, code_cells=code_cells, requirements=requirements,
+    )
+    return verdict
+
+
+def classify_maturity(
+    notebook: dict,
+    code_cells: list,
+    kernel: str,
+    *,
+    is_template: bool = False,
+    requires_cloud: bool = False,
+) -> str:
+    """Classify notebook maturity level.
+
+    Heuristics (B-2 from #656):
+        TEMPLATE   — filename contains "template" (case-insensitive)
+        PRODUCTION — kernel defined, all outputs, <=3 TODO, intro+conclusion, structured
+        BETA       — outputs present, <5 TODO, markdown structure
+        ALPHA      — partial outputs OR 5-10 TODO
+        DRAFT      — no outputs OR >10 TODO OR no markdown cells
+
+    La DECISION est dans `scripts/notebook_tools/catalog_maturity.py` ; l'organe
+    garde la MESURE : c'est lui qui detecte l'introduction et la conclusion du
+    carnet, qu'il passe au module.
+    """
+    # Templates are always TEMPLATE regardless of content
+    if is_template:
+        return "TEMPLATE"
+    cells = notebook.get("cells", [])
+    has_intro, has_conclusion = has_markdown_intro_conclusion(cells)
+    return catalog_maturity.decide_maturity(
+        notebook=notebook,
+        code_cells=code_cells,
+        kernel=kernel,
+        is_template=is_template,
+        requires_cloud=requires_cloud,
+        has_intro=has_intro,
+        has_conclusion=has_conclusion,
+    )
+
+
+def analyze_notebook(
+    nb_path: Path, pedagogical: bool, git_meta: dict | None = None,
+    qualification_manifest: dict | None = None,
+) -> dict | None:
+    """Analyze a single notebook and return its catalog entry.
+
+    Ce qui parle au monde reste ici : la LECTURE du carnet sur disque, la
+    LECTURE des registres (revue scientifique, roles pedagogiques, tampon de
+    production, contrats de capacite), le manifeste de qualification et la
+    MESURE des durees deja ecrites dans le carnet.
+
+    Ce qui se DECIDE -- le chemin de la serie, le statut, les trois axes de
+    maturite, les couts et l'assemblage de l'entree -- vit dans
+    `scripts/ci/catalog_analyze.py`, qui ne parle a personne.
+
+    `pedagogical` ne change pas l'entree (le statut ne depend pas du mode) :
+    il reste dans la signature parce que le contrat de l'appelant existe.
+    """
+    try:
+        notebook = json.loads(nb_path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return None
+
+    cells = notebook.get("cells", [])
+    code_cells = [c for c in cells if c["cell_type"] == "code"]
+    effective = catalog_maturity.effective_code_cells(code_cells)
+    rel = nb_path.relative_to(NOTEBOOKS_DIR)
+    parts = rel.parts
+    rel_str = str(rel).replace("\\", "/")
+    gm = (git_meta or {}).get(rel_str, {})
+
+    # Les LECTURES des registres, dans l'ordre d'avant : le tampon de
+    # production parle sur stderr avant les roles pedagogiques.
+    qualification = qualification_for(
+        qualification_manifest or {}, f"{NOTEBOOKS_DIR.name}/{rel_str}"
+    )
+    rel_str_for_registry = str(rel)
+    sr_registry = _load_scientific_review_registry()
+    sr_curated = sr_registry.get(rel_str_for_registry) or sr_registry.get(rel_str_for_registry.replace("\\", "/")) or {}
+    production_signed = catalog_maturity.production_is_signed(
+        _production_scope(), rel_str_for_registry)
+    pedagogical_role = _load_pedagogical_roles_registry().get(rel_str, "")
+    capability_contracts = contracts_for_entry(rel_str)
+
+    # Les exigences et le statut sont des FAITS mesures ici : les exigences
+    # sont detectees puis reaffirmees par le repertoire qui porte le carnet,
+    # et le statut est le VERDICT de l'organe `catalog_health.demonstrability`
+    # (#29415). Le module de decision ne decide plus le statut seul.
+    requirements = _requirements_for(notebook, parts)
+    status = determine_status(nb_path, notebook, code_cells, requirements, pedagogical)
+
+    return catalog_analysis.build_entry(
+        catalog_analysis.NotebookFacts(
+            notebook=notebook,
+            code_cells=code_cells,
+            effective_cells=effective,
+            requirements=requirements,
+            status=status,
+            rel_path=rel_str,
+            rel_parts=tuple(parts),
+            stem=nb_path.stem,
+            is_research=_is_research_path(nb_path),
+            technology=technology_for(notebook),
+            git_entry=gm,
+            qualification=qualification,
+            scientific_review_curated=sr_curated,
+            production_signed=production_signed,
+            pedagogical_role=pedagogical_role,
+            capability_contracts=capability_contracts,
+            timed_cell_seconds=timed_cell_seconds(code_cells),
+            # #26364 (T7) : la MESURE passe par un appelable, elle n'est pas
+            # prise ici. L'organe d'avant l'extraction ne decodait les dates
+            # qu'APRES les retours sans classe (ABSENT, TRUNCATED,
+            # UNRESOLVED_RENAME) : un historique sans classe n'en decode
+            # aucune, quels qu'en soient les champs.
+            creation_span_days=lambda: creation_span_days(gm),
+            owner_map=OWNER_MAP,
+        )
+    )
+
+
+# Fields derived from git history that may be more up-to-date on origin/main
+# than on the current branch. These should be preserved from origin/main
+# for entries that were NOT modified on the current branch.
+CURATED_GIT_FIELDS = (
+    "last_validation", "last_validator", "issue_pr_associee",
+    "last_success_sha", "executed_at", "forensic_category",
+    "scientific_reviewed_by", "head_sha",
+)
+
+
+def _load_main_catalog() -> dict[str, dict]:
+    """Load the catalog from origin/main via git show.
+
+    Returns a dict keyed by notebook path with the full entry dict.
+    Returns empty dict if not in a git repo or file doesn't exist on main.
+    """
+    try:
+        result = subprocess.run(
+            ["git", "show", "origin/main:COURSE_CATALOG.generated.json"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=str(REPO_ROOT), timeout=15,
+        )
+        if result.returncode != 0:
+            return {}
+        import json as _json
+        data = _json.loads(result.stdout)
+        return {e["path"]: e for e in data if "path" in e}
+    except (subprocess.TimeoutExpired, FileNotFoundError, ValueError):
+        return {}
+
+
+# Registre curé `scientific_reviewed_by` (c.997, issue #14831 voie 1) — analogue
+# au pattern `editorial-review-registry.md` (c.764, axe 1). Le registre whitelist
+# YAML pose le signal canonique : sans signal, classify_scientific_review retombe
+# sur UNREVIEWED (design délibéré cf #8051). Le champ est dans CURATED_GIT_FIELDS
+# (l.949) donc préservable par _merge_curated_fields.
+def _registry_entry_is_usable(entry) -> bool:
+    """Une entree de registre porte-t-elle un signal exploitable ?
+
+    Depuis #14831, **`confidence` suffit** : une appreciation de risque n'est pas
+    une relecture, et les entrees qui en portent une n'ont pas de `reviewer` par
+    conception. Exiger `reviewer` jetait 77 entrees sur 80 (mesure du
+    2026-09-21) sans rien signaler -- le registre paraissait simplement vide.
+
+    `reviewer` reste accepte seul : les entrees anterieures a #14831 continuent
+    d'etre lues, et leur relecteur est rendu comme preuve a cote.
+
+    Les entrees gabarit (`<chemin ...>`) sont ecartees dans tous les cas.
+    """
+    if not entry or not entry.get("notebook_path"):
+        return False
+    for champ in ("notebook_path", "reviewer", "evidence_pr", "confidence"):
+        if "<" in (entry.get(champ) or ""):
+            return False
+    return bool(entry.get("confidence") or entry.get("reviewer"))
+
+
+def _load_scientific_review_registry() -> dict[str, dict]:
+    """Load the curated scientific review registry (cf scientific-review-registry.md).
+
+    Returns a dict keyed by notebook_path with the FULL entry as value (#14831,
+    sign-off user 2026-09-21) : l'axe a besoin de `confidence` et de
+    `reviewed_code_sha`, plus seulement du nom du relecteur.
+
+    Empty dict si le registre est absent ou malforme (fail-OPEN : ne lève pas,
+    retombe sur UNASSESSED — l'absence d'appreciation, pas un mauvais score).
+    """
+    registry_path = REPO_ROOT / "docs" / "notebook-metadata" / "scientific-review-registry.md"
+    if not registry_path.exists():
+        return {}
+    try:
+        text = registry_path.read_text(encoding="utf-8")
+        # Parse YAML fenced blocks (simplified — analogue à check_scientific_review.py).
+        import re as _re
+        yaml_blocks = _re.findall(r"```yaml\s*\n(.*?)```", text, _re.DOTALL)
+        registry = {}
+        for block in yaml_blocks:
+            current = None
+            for line in block.splitlines():
+                stripped = line.strip()
+                if not stripped or stripped.startswith("#"):
+                    continue
+                if stripped.startswith("- "):
+                    if _registry_entry_is_usable(current):
+                        registry[current["notebook_path"]] = dict(current)
+                    kv = stripped[2:]
+                    key, _, value = kv.partition(":")
+                    current = {key.strip(): value.strip().strip('"').strip("'")}
+                elif current is not None and ":" in stripped:
+                    key, _, value = stripped.partition(":")
+                    current[key.strip()] = value.strip().strip('"').strip("'")
+            if _registry_entry_is_usable(current):
+                registry[current["notebook_path"]] = dict(current)
+        return registry
+    except (UnicodeDecodeError, ValueError):
+        return {}
+
+
+# --- Registre des roles pedagogiques (#15080, critere 4) ----------------------
+#
+# Aucun champ du catalogue ne dit A QUOI SERT le notebook pour un etudiant.
+# `status: READY` signifie « s'execute proprement » et se lit a tort « pret a
+# etre confie a un etudiant » : un corrige entierement resolu est READY et
+# inutilisable comme sujet. Le role pedagogique est un jugement editorial --
+# pas derivable du fichier -- donc il vit dans un registre whitelist cure,
+# sur le pattern de scientific-review-registry.md (axe 3, c.997).
+PEDAGOGICAL_ROLES_REGISTRY_PATH = (
+    REPO_ROOT / "docs" / "notebook-metadata" / "pedagogical-roles-registry.md"
+)
+
+# Vocabulaire ferme (issue #15080 : « a minima : sujet ouvert / corrige /
+# demonstration de methode »). Valeurs machines anglaises, alignees sur le
+# vocabulaire du reste du catalogue (READY/DEMO/...).
+PEDAGOGICAL_ROLE_VOCAB = frozenset({"open_subject", "worked_solution", "method_demo"})
+
+
+@lru_cache(maxsize=1)
+def _load_pedagogical_roles_registry() -> dict[str, str]:
+    """Load the curated pedagogical-roles registry.
+
+    Returns a dict keyed by notebook path (POSIX, relative to
+    MyIA.AI.Notebooks/) with the role token as value. Fail-OPEN : registre
+    absent ou malforme -> dict vide (le champ vaut alors "" partout, comme
+    ``owner_logique`` sans mapping) ; une valeur hors vocabulaire est ecartee
+    avec un avertissement plutot que d'inventer un role non declare.
+    """
+    if not PEDAGOGICAL_ROLES_REGISTRY_PATH.exists():
+        return {}
+    entries: dict[str, str] = {}
+    try:
+        text = PEDAGOGICAL_ROLES_REGISTRY_PATH.read_text(encoding="utf-8")
+        for block in re.findall(r"```yaml\s*\n(.*?)```", text, re.DOTALL):
+            current: dict[str, str] = {}
+            for line in block.splitlines():
+                s = line.strip()
+                if not s or s.startswith("#"):
+                    continue
+                if s.startswith("- "):
+                    _flush_role_entry(current, entries)
+                    current = {}
+                    s = s[2:]
+                if ":" in s:
+                    key, _, value = s.partition(":")
+                    current[key.strip()] = value.strip().strip('"').strip("'")
+            _flush_role_entry(current, entries)
+        return entries
+    except (UnicodeDecodeError, ValueError) as exc:
+        print(f"Warning: pedagogical-roles registry illisible ({exc!r})", file=sys.stderr)
+        return {}
+
+
+def _flush_role_entry(current: dict[str, str], out: dict[str, str]) -> None:
+    """Valide une entree du registre des roles et l'ajoute si elle est saine.
+
+    Une entree sans ``notebook_path`` ou sans ``role``, ou dont le role sort du
+    vocabulaire ferme, est ecartee (avec avertissement pour le cas hors
+    vocabulaire) -- jamais devinee.
+    """
+    path = (current.get("notebook_path") or "").strip()
+    role = (current.get("role") or "").strip()
+    if not path or not role:
+        return
+    # Gabarit de schema (§2 du registre) : les placeholders <...> ne sont pas
+    # des entrees -- rejet silencieux, pattern de _registry_entry_is_usable.
+    if "<" in path or "<" in role:
+        return
+    if role not in PEDAGOGICAL_ROLE_VOCAB:
+        print(
+            f"Warning: pedagogical role hors vocabulaire ({role!r}) "
+            f"pour {path} -- entree ecartee",
+            file=sys.stderr,
+        )
+        return
+    out[path.replace("\\", "/")] = role
+
+
+# --- Tampon PRODUCTION (#14831, sign-off user 2026-09-21) --------------------
+#
+# PRODUCTION n'est pas une propriete du fichier : c'est la signature du
+# responsable pedagogique, qui juge le notebook finalise pour etre utilise en
+# cours PAR D'AUTRES. L'auteur enseigne lui-meme sur les beta et les beta-teste
+# avec ses etudiants -- « ca n'est pas forcement un probleme ». Un notebook non
+# tranche reste donc BETA, et c'est le verdict correct, pas un manque.
+#
+# La surface de decision est la colonne « Verdict » du tableau « La passe par
+# serie » de production-scope.md : 13 lignes, une reponse par ligne. La strate A
+# en dessous ENUMERE les 99 chemins signes par ces reponses.
+#
+# **Le join ligne -> chemins passe par le commentaire de groupe** de la strate A
+# (`<!-- MyIA.AI.Notebooks/... -->`), resolu via le notebook « Tete de serie ».
+# Deux autres joins ont ete mesures sur le document reel et rejetes :
+#   - par LIBELLE de serie : aucune correspondance dans le catalogue, devine ;
+#   - par REPERTOIRE de la tete : sous-signe (90/99) -- SmartContracts s'etale
+#     sur `00-Foundations` et `01-Solidity-Foundation`.
+# Le join retenu rend 13 groupes / 99 chemins, et resout 12 des 13 lignes avec
+# un N conforme a la table.
+PRODUCTION_SCOPE_PATH = REPO_ROOT / "docs" / "notebook-metadata" / "production-scope.md"
+
+
+
+_PRODUCTION_SCOPE_CACHE: dict = {}
+
+
+def _production_scope() -> dict:
+    """Scope memoise : sans ca le document serait relu 1124 fois."""
+    if "v" not in _PRODUCTION_SCOPE_CACHE:
+        scope = _load_production_scope()
+        for warn in scope.get("unresolved", []):
+            print("WARN production-scope: %s" % warn, file=sys.stderr)
+        _PRODUCTION_SCOPE_CACHE["v"] = scope
+    return _PRODUCTION_SCOPE_CACHE["v"]
+
+
+def _load_production_scope(scope_path=None) -> dict:
+    """Lit le tampon de production. Fail-CLOSED, et silencieux si le doc est absent.
+
+    Rend ``{"signed": set[str], "unresolved": list[str]}`` ou ``signed`` porte des
+    chemins de notebook **exacts**, tels qu'ecrits dans la strate A.
+
+    ``unresolved`` nomme les lignes qui signent mais dont la tete de serie ne
+    resout aucun groupe : elles ne signent alors RIEN, et l'appelant le dit. Une
+    ligne qui signe zero notebook en silence est la panne que ce champ existe
+    pour rendre impossible.
+
+    L'organe LIT le document ; le module pur LIT LE TEXTE qu'on lui donne.
+    """
+    path = Path(scope_path) if scope_path else PRODUCTION_SCOPE_PATH
+    out: dict = {"signed": set(), "unresolved": []}
+    if not path.exists():
+        return out
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return out
+    return catalog_maturity.parse_production_scope(text)
+
+
+def _merge_curated_fields(
+    entries: list[dict],
+    main_catalog: dict[str, dict],
+) -> list[dict]:
+    """Preserve curated git fields from origin/main for unchanged entries.
+
+    When running from a branch that is behind main, git log won't include
+    commits that landed on main after the branch diverged. This causes
+    last_validation/last_validator/issue_pr_associee to be blanked for
+    entries not touched on the current branch.
+
+    This function merges the curated fields from origin/main's catalog
+    into the freshly generated entries, preserving the more complete data.
+    """
+    if not main_catalog:
+        return entries
+
+    merged_count = 0
+    for entry in entries:
+        path = entry.get("path", "")
+        main_entry = main_catalog.get(path)
+        if not main_entry:
+            continue
+
+        cur_date = entry.get("last_validation", "") or ""
+        main_date = main_entry.get("last_validation", "") or ""
+        # origin/main is authoritative for curated git history. A branch behind main
+        # computes an OLDER (or empty) last_validation for notebooks it did not touch,
+        # because its `git log` is missing the commits that landed on main after the
+        # branch diverged. Writing that out silently reverts main's curated metadata
+        # on merge (stale-catalog-silent-revert). Take main's whole triple whenever
+        # main's date is more recent, or backfill fields the branch left empty.
+        # ISO YYYY-MM-DD compares lexicographically; a genuine re-validation committed
+        # on the branch carries the newest date, so it still wins.
+        prefer_main = bool(main_date) and (not cur_date or main_date > cur_date)
+        changed = False
+        for field in CURATED_GIT_FIELDS:
+            main_val = main_entry.get(field, "")
+            cur_val = entry.get(field, "")
+            if main_val and (prefer_main or not cur_val) and cur_val != main_val:
+                entry[field] = main_val
+                changed = True
+        if changed:
+            merged_count += 1
+
+    if merged_count:
+        print(f"Preserved curated fields from origin/main for {merged_count} entries")
+
+    return entries
+
+
+# --- Editorial-review registry promotion (issue #8051, c.763/c.764) -----------
+#
+# classify_editorial() never emits FINAL by design: a structural heuristic cannot
+# assert editorial maturity. A merged third-party review recorded in the curated
+# whitelist `docs/notebook-metadata/editorial-review-registry.md` is the human
+# signal that promotes FINAL. The validator `scripts/audit/check_editorial_review.py`
+# checks the registry's coherence; THIS function is the downstream "catalogue
+# patch" the classify_editorial() docstring refers to — it consumes the registry
+# and applies the promotion so whitelisted notebooks reach editorial=FINAL in the
+# generated catalogue (and propagate to the retro-compat `maturity` aggregate).
+
+EDITORIAL_REGISTRY_PATH = REPO_ROOT / "docs" / "notebook-metadata" / "editorial-review-registry.md"
+
+# review_scope values that warrant an editorial promotion to FINAL. Per registry
+# §3.2, typo/pedagogie alone do not guarantee technical truthfulness.
+PROMOTING_REVIEW_SCOPES = ("factual", "substance", "full")
+
+
+def _load_editorial_registry(registry_path=None):
+    """Parse the editorial-review whitelist YAML embedded in the registry markdown.
+
+    Returns a dict keyed by notebook_path -> {reviewer, review_date, evidence_pr,
+    review_scope, notes}. Returns {} if the file is missing or unparseable: the
+    registry is optional, and its absence leaves every entry at the structural
+    editorial classification emitted by classify_editorial().
+
+    The registry markdown embeds one or more fenced YAML blocks (schema example
+    in §2 + the curated pilot entries in §4). Only entries whose notebook_path
+    looks like a real relative path (ends with ``.ipynb`` and contains no ``<``)
+    are kept, so the §2 placeholder schema block is filtered out.
+    """
+    path = registry_path or EDITORIAL_REGISTRY_PATH
+    if not Path(path).exists():
+        return {}
+    import re
+    import yaml  # PyYAML — part of repo tooling (cf check_twin_parity.py, #8057)
+    text = Path(path).read_text(encoding="utf-8")
+    fence = "`" * 3
+    blocks = re.findall(fence + r"yaml\n(.*?)" + fence, text, re.DOTALL)
+    registry = {}
+    for block in blocks:
+        # Drop full-line comments (the pilot block carries a curation header).
+        lines = [ln for ln in block.split("\n") if not ln.lstrip().startswith("#")]
+        cleaned = "\n".join(lines).strip()
+        if not cleaned:
+            continue
+        try:
+            parsed = yaml.safe_load(cleaned)
+        except yaml.YAMLError:
+            continue
+        if not isinstance(parsed, list):
+            continue
+        for entry in parsed:
+            if not isinstance(entry, dict):
+                continue
+            nb_path = entry.get("notebook_path")
+            if (not isinstance(nb_path, str)
+                    or not nb_path.endswith(".ipynb")
+                    or "<" in nb_path):
+                continue
+            review_date = entry.get("review_date")
+            # PyYAML parses bare ISO dates (2026-07-22) as datetime.date, which
+            # json.dumps cannot serialize — coerce to its ISO string form.
+            if hasattr(review_date, "isoformat"):
+                review_date = review_date.isoformat()
+            registry[nb_path] = {
+                "reviewer": entry.get("reviewer"),
+                "review_date": review_date,
+                "evidence_pr": entry.get("evidence_pr"),
+                "review_scope": entry.get("review_scope"),
+                "notes": entry.get("notes"),
+            }
+    return registry
+
+
+def _apply_editorial_review_promotion(entries, registry=None):
+    """Promote whitelisted notebooks' editorial axis BETA -> FINAL (issue #8051).
+
+    Eligibility mirrors `editorial-review-registry.md` §3.1/§3.2:
+      - notebook_path is present in the registry;
+      - reviewer != owner_logique (no self-review promotion, §3.1 #4);
+      - review_scope in (factual, substance, full) (§3.2);
+      - the entry is not a TEMPLATE (templates keep their own axis).
+
+    On promotion: set ``editorial = FINAL``, populate ``editorial_reviewed_by``
+    (+ review_date / evidence_pr for traceability), and recompute the retro-compat
+    ``maturity`` aggregate so FINAL propagates (BETA -> PRODUCTION when repro and
+    review axes are sufficient).
+    """
+    if registry is None:
+        registry = _load_editorial_registry()
+    if not registry:
+        return entries
+
+    promoted = 0
+    for entry in entries:
+        if entry.get("maturity") == "TEMPLATE":
+            continue
+        review = registry.get(entry.get("path", ""))
+        if not review:
+            continue
+        reviewer = review.get("reviewer")
+        scope = review.get("review_scope")
+        if not reviewer or reviewer == entry.get("owner_logique"):
+            continue  # §3.1 #4 auto-review guard
+        if scope not in PROMOTING_REVIEW_SCOPES:
+            continue  # §3.2 scope guard
+        entry["editorial"] = "FINAL"
+        entry["editorial_reviewed_by"] = reviewer
+        if review.get("review_date"):
+            entry["editorial_review_date"] = review["review_date"]
+        if review.get("evidence_pr"):
+            entry["editorial_review_evidence_pr"] = review["evidence_pr"]
+        # Recompute retro-compat maturity so FINAL propagates downstream.
+        entry["maturity"] = aggregate_maturity(
+            entry["editorial"],
+            entry.get("reproducibility", "UNTESTED"),
+            entry.get("scientific_review", "UNASSESSED"),
+            is_template=False,
+            production_signed=bool(entry.get("production_signed")),
+        )
+        promoted += 1
+
+    if promoted:
+        print(f"Applied editorial-review promotion (BETA->FINAL) for {promoted} entries")
+    return entries
+
+
+def _git_tracked_files() -> set[str] | None:
+    """Return set of git-tracked relative paths, or None if not in a git repo."""
+    try:
+        result = subprocess.run(
+            ["git", "ls-files", "-z", "--", "MyIA.AI.Notebooks/"],
+            capture_output=True, text=False, cwd=str(REPO_ROOT),
+        )
+        if result.returncode != 0:
+            return None
+        return set(result.stdout.decode("utf-8").strip("\x00").split("\x00"))
+    except FileNotFoundError:
+        return None
+
+
+def scan_all_notebooks(
+    pedagogical: bool = True,
+    series_filter: str | None = None,
+    git_meta: dict | None = None,
+    git_tracked_only: bool = False,
+    exclusions: Counter[str] | None = None,
+) -> list[dict]:
+    """Scan all notebooks and return catalog entries.
+
+    Quand ``exclusions`` est fourni (un ``collections.Counter``), chaque
+    notebook écarté du catalogue y est compté sous son motif exact, dans
+    l'ordre de précédence réel des règles du scan — pour que l'écart
+    arbre/catalogue se réconcilie par construction et qu'aucune alarme
+    « catalogue incomplet » ne puisse confondre une exclusion voulue avec
+    un notebook oublié (#15606 point 2). La règle est documentée dans
+    scripts/notebook_tools/README.md (section Catalogue).
+    """
+    tracked = _git_tracked_files() if git_tracked_only else None
+    try:
+        qualification_manifest = load_manifest(REPO_ROOT / "docs/curriculum/qualification/manifest.json")
+    except FileNotFoundError:
+        # Un ancien checkout peut ne pas encore porter le manifeste.
+        qualification_manifest = {}
+    entries = []
+    dirs = sorted(NOTEBOOKS_DIR.iterdir()) if not series_filter else [
+        NOTEBOOKS_DIR / series_filter
+    ]
+
+    def _count(motif: str, nb_path: Path) -> None:
+        if exclusions is not None:
+            exclusions[motif] += 1
+
+    for series_dir in dirs:
+        if not series_dir.is_dir():
+            continue
+        if series_dir.name in EXCLUDE_ALWAYS or series_dir.name.startswith("."):
+            for nb_path in sorted(series_dir.rglob("*.ipynb")):
+                if tracked and str(nb_path.relative_to(REPO_ROOT)).replace("\\", "/") not in tracked:
+                    continue
+                _count(f"serie_exclue:{series_dir.name}", nb_path)
+            continue
+
+        for nb_path in sorted(series_dir.rglob("*.ipynb")):
+            if tracked and str(nb_path.relative_to(REPO_ROOT)).replace("\\", "/") not in tracked:
+                _count("git_non_tracke", nb_path)
+                continue
+            if pedagogical and nb_path.stem.endswith("_executed"):
+                _count("suffixe_executed", nb_path)
+                continue
+            parts = nb_path.relative_to(series_dir).parts
+            always_part = next(
+                (part for part in parts if part in EXCLUDE_ALWAYS), None
+            )
+            if always_part is not None:
+                _count(f"segment_exclu:{always_part}", nb_path)
+                continue
+            if pedagogical and any(
+                exc in str(nb_path.relative_to(series_dir))
+                for exc in EXCLUDE_PEDAGOGICAL
+            ):
+                motif = next(
+                    exc for exc in sorted(EXCLUDE_PEDAGOGICAL)
+                    if exc in str(nb_path.relative_to(series_dir))
+                )
+                _count(f"pedagogical:{motif}", nb_path)
+                continue
+            entry = analyze_notebook(
+                nb_path, pedagogical, git_meta=git_meta,
+                qualification_manifest=qualification_manifest,
+            )
+            if entry:
+                entries.append(entry)
+            else:
+                _count("json_illisible", nb_path)
+
+    # Le scan itère les RÉPERTOIRES de série : un .ipynb posé directement à la
+    # racine de MyIA.AI.Notebooks/ n'est jamais visité (#15606 — GradeBook.ipynb
+    # est l'instance vivante). Compté sous son propre motif pour que la
+    # réconciliation arbre/catalogue ne laisse aucun écart inexpliqué.
+    if exclusions is not None and not series_filter:
+        for nb_path in sorted(NOTEBOOKS_DIR.glob("*.ipynb")):
+            if tracked and str(nb_path.relative_to(REPO_ROOT)).replace("\\", "/") not in tracked:
+                continue
+            exclusions["racine_non_parcourue"] += 1
+
+    return entries
+
+
+def _existing_notebook_links(entries: list[dict], root: Path) -> set[str]:
+    """Les cibles de lien presentes sur le disque.
+
+    Ce qui parle au disque reste dans l'organe (#26364, tranche T7) : le
+    module pur ne regarde rien, il recoit la liste des cibles presentes et
+    decide de la mise en page. `root` est la racine sous laquelle les
+    cibles sont cherchees -- le depot, ou une racine de test.
+
+    Le prefixe des liens est celui du dossier des carnets
+    (`MyIA.AI.Notebooks/`) : les chemins d'entree sont relatifs a ce
+    dossier, l'artefact Markdown vit a la racine du depot.
+    """
+    presents: set[str] = set()
+    for e in entries:
+        path = e.get("path")
+        if not path:
+            continue
+        rel_link = catalog_md.notebook_rel_link(path, NOTEBOOKS_DIR.name)
+        if (root / rel_link).exists():
+            presents.add(rel_link)
+    return presents
+
+
+def generate_markdown_report(entries: list[dict], repo_root: Path | None = None) -> str:
+    """Generate the human-readable Markdown catalog page (#15490).
+
+    Deterministic: no wall-clock timestamp -- two generations at the same SHA
+    are byte-identical. Entries are re-sorted by path so the report does not
+    depend on the caller's ordering.
+
+    Structure:
+      - Status/Maturity summaries rendered from the DATA (any status or
+        maturity value present appears -- no closed list that would hide
+        NO_CODE or a future value);
+      - an aggregate table serie x sous-serie whose rows sum to the grand
+        total (reconciliation is asserted by tests);
+      - per-serie sections (SERIES_ORDER first, unknown series after),
+        each split into sous-serie buckets (root notebooks under Racine);
+      - one row per notebook: full canonical basename (clickable link to the
+        real path when the target exists under ``repo_root``, plain text +
+        ``(missing)`` marker otherwise) DISTINCT from the pedagogical title.
+
+    ``repo_root=None`` checks targets against the module's REPO_ROOT.
+
+    Ce qui se REND vit dans ``scripts/ci/catalog_markdown_report.py``
+    (#26364, tranche T7) : le module pur ne parle ni au disque, ni a
+    l'horloge, ni au journal. L'organe garde ce qui parle au disque --
+    l'existence des cibles des liens -- et passe le reste au module.
+    """
+    root = Path(repo_root) if repo_root is not None else REPO_ROOT
+
+    # Ce qui parle au disque reste ici ; ce qui se REND part dans le module
+    # pur. Les cibles presentes sont mesurees UNE fois, avant le rendu.
+    existing_links = _existing_notebook_links(entries, root)
+
+    # L'ordre de publication des entrees est une regle du module : il trie
+    # par chemin, donc la page ne depend pas de l'ordre de l'appelant. Les
+    # lignes « Technology Summary » sont rendues par le module pur
+    # `catalog_technologies` ; leur compte ne depend pas de l'ordre.
+    ordered = catalog_md.order_entries(entries)
+
+    return catalog_md.render_markdown_report(
+        ordered,
+        technology_lines=technology_summary_lines(ordered),
+        existing_links=existing_links,
+        series_order=SERIES_ORDER,
+        notebooks_dir_name=NOTEBOOKS_DIR.name,
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Generate CoursIA notebook catalog"
+    )
+    parser.add_argument(
+        "--json-only", action="store_true",
+        help="Output JSON only (no markdown)",
+    )
+    parser.add_argument(
+        "--md-only", action="store_true",
+        help="Output markdown only (no JSON)",
+    )
+    parser.add_argument(
+        "--series", type=str, default=None,
+        help="Scan only a specific series",
+    )
+    parser.add_argument(
+        "--check", action="store_true",
+        help="Print status summary and exit",
+    )
+    parser.add_argument(
+        "--audit-renommages", action="store_true",
+        help=(
+            "Compte les carnets dont l'historique reste coupe par un "
+            "renommage (avant / apres raccord), et les renommages que "
+            "rien n'explique. N'ecrit aucun catalogue."
+        ),
+    )
+    parser.add_argument(
+        "--status", type=str, default=None,
+        choices=list(catalog_cli.STATUS_VALUES),
+        help="Filter entries by status",
+    )
+    parser.add_argument(
+        "--maturity", type=str, default=None,
+        choices=list(catalog_cli.MATURITY_VALUES),
+        help="Filter entries by maturity level",
+    )
+    parser.add_argument(
+        "--all", action="store_true",
+        help="Include research, examples, and archive notebooks",
+    )
+    parser.add_argument(
+        "--output-dir", type=str, default=str(REPO_ROOT),
+        help="Output directory for generated files",
+    )
+    parser.add_argument(
+        "--git-tracked-only", action="store_true",
+        help="Only include notebooks tracked by git (for CI consistency)",
+    )
+    parser.add_argument(
+        "--allow-degraded-git", action="store_true",
+        help=(
+            "Generate even when 'git log' fails, leaving git metadata empty. "
+            "Without it a git failure aborts, rather than publishing a catalog "
+            "whose scientific_review silently reads UNREVIEWED (#14831)."
+        ),
+    )
+    args = parser.parse_args()
+
+    if args.audit_renommages:
+        try:
+            rapport = audit_rename_reconnection()
+        except GitMetadataUnavailable as exc:
+            decision = catalog_cli.audit_git_failure(str(exc))
+            for ligne in decision.stderr_lines:
+                print(ligne, file=sys.stderr)
+            raise SystemExit(decision.exit_code)
+        for ligne in catalog_cli.audit_report_lines(rapport):
+            print(ligne)
+        return
+
+    scan_exclusions: Counter[str] = Counter()
+    pedagogical = not args.all
+    try:
+        git_meta = build_git_metadata()
+    except GitMetadataUnavailable as exc:
+        decision = catalog_cli.catalog_git_failure(
+            str(exc), allow_degraded_git=args.allow_degraded_git)
+        for ligne in decision.stderr_lines:
+            print(ligne, file=sys.stderr)
+        if decision.exit_code is not None:
+            sys.exit(decision.exit_code)
+        git_meta = {}
+    forensic_meta = build_forensic_metadata()
+    head_sha = get_head_sha()
+    # Merge forensic metadata into git_meta (forensic wins on overlap for
+    # forensic-only keys), and attach the HEAD SHA to every entry (same git
+    # checkout). La fusion elle-meme est une DECISION : elle vit dans le
+    # module pur, qui rend un nouveau dict et ne touche pas aux recus.
+    git_meta = catalog_cli.merge_git_metadata(git_meta, forensic_meta, head_sha)
+    entries = scan_all_notebooks(
+        pedagogical=pedagogical, series_filter=args.series,
+        git_meta=git_meta, git_tracked_only=args.git_tracked_only,
+        exclusions=scan_exclusions,
+    )
+
+    # Compte des exclusions par motif (#15606 point 2) : la règle d'exclusion
+    # du scan est ÉMISE à chaque run pour que l'écart arbre/catalogue se
+    # réconcilie sans document humain — la réponse ne se périme pas.
+    for ligne in catalog_cli.scan_summary_lines(len(entries), scan_exclusions):
+        print(ligne)
+
+    # Preserve curated git fields from origin/main for entries not
+    # touched on the current branch (prevents stale-branch blanching)
+    main_catalog = _load_main_catalog()
+    entries = _merge_curated_fields(entries, main_catalog)
+
+    # Apply the editorial-review whitelist promotion (issue #8051): whitelisted
+    # notebooks reviewed by a third party get editorial BETA -> FINAL — the
+    # downstream "catalogue patch" classify_editorial() deliberately never emits.
+    entries = _apply_editorial_review_promotion(entries)
+
+    # Deterministic ordering by path. Filesystem iteration order (iterdir/rglob)
+    # differs between the Linux CI runner that owns main's catalog and the Windows
+    # agent machines that regenerate on feature branches, which otherwise produces
+    # massive spurious reorder diffs (~1300 lines) on every regen even when no entry
+    # changed. Sorting by path makes the output identical across platforms = the core
+    # of idempotent regeneration.
+    entries = catalog_cli.order_entries(entries)
+
+    entries = catalog_cli.filter_entries(
+        entries, status=args.status, maturity=args.maturity)
+
+    if args.check:
+        for ligne in catalog_cli.status_summary_lines(entries):
+            print(ligne)
+        return
+
+    out_dir = Path(args.output_dir)
+    json_path = out_dir / catalog_cli.JSON_FILENAME
+    md_path = out_dir / catalog_cli.MARKDOWN_FILENAME
+
+    # Le plan de publication est une DECISION (quels artefacts, dans quel
+    # ordre, et la ligne qui les nomme) ; l'ECRITURE reste ici.
+    for publication in catalog_cli.publication_plan(
+        json_path=str(json_path),
+        md_path=str(md_path),
+        json_only=args.json_only,
+        md_only=args.md_only,
+        entry_count=len(entries),
+    ):
+        if publication.kind == "json":
+            # write_bytes (not write_text): Path.write_text opens in text mode,
+            # which translates \n to os.linesep on Windows -> CRLF artifacts and
+            # guaranteed churn vs the Linux CI that owns main's catalog (#15490).
+            json_path.write_bytes(catalog_cli.catalog_json_bytes(entries))
+        else:
+            report = generate_markdown_report(entries)
+            md_path.write_bytes(report.encode("utf-8"))
+        print(publication.message)
+
+
+if __name__ == "__main__":
+    main()

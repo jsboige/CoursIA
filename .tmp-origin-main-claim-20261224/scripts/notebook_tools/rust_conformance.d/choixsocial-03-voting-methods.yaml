@@ -1,0 +1,513 @@
+- name: "ChoixSocial-03-Voting-Methods"
+  family: "GameTheory/SocialChoice"
+  python: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Rust.ipynb
+  measures:
+    - id: cell_2
+      description: "Cellule 2 : sortie entiere identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 2
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 2
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_4
+      description: "Cellule 4 : sortie entiere identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 4
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 4
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_8
+      description: "Cellule 8 : sortie entiere identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 8
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 8
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_11
+      description: "Cellule 11 : sortie entiere identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 11
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 11
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_14
+      description: "Cellule 14 : sortie entiere identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 14
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 14
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_17
+      description: "Cellule 17 : sortie entiere identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 17
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 17
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_20
+      description: "Cellule 20 : sortie entiere identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 20
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 20
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_23
+      description: "Cellule 23 : sortie entiere identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 23
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 23
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_26
+      description: "Cellule 26 : sortie entiere identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 26
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 26
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_28
+      description: "Cellule 28 : sortie entiere identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 28
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 28
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_30
+      description: "Cellule 30 : sortie entiere identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 30
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 30
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_31
+      description: "Cellule 31 : sortie entiere identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 31
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 31
+          pattern: "(?s)\\A\\s*(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_1_titre
+      description: "Cellule 1 : ligne de configuration, hors libelle de jumeau"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 1
+          pattern: "(Configuration OK : SocialChoice 03 - Methodes de Vote)"
+          transform: "text_lf"
+        rust:
+          cell: 1
+          pattern: "(Configuration OK : SocialChoice 03 - Methodes de Vote)"
+          transform: "text_lf"
+    - id: cell_32_debut
+      description: "Cellule 32 : sortie entiere jusqu'a la conclusion, identique au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 32
+          pattern: "(?s)\\A\\s*(.*?)ce twin "
+          transform: "text_lf"
+        rust:
+          cell: 32
+          pattern: "(?s)\\A\\s*(.*?)ce twin "
+          transform: "text_lf"
+    - id: cell_32_fin
+      description: "Cellule 32 : fin de la conclusion, hors nom du langage et renvoi de suivi du jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 32
+          pattern: "(?s)ce twin C# (execute les algorithmes from-scratch)"
+          transform: "text_lf"
+        rust:
+          cell: 32
+          pattern: "(?s)ce twin Rust (execute les algorithmes from-scratch)\\.?\\s*\\Z"
+          transform: "text_lf"
+    - id: cell_35_aretes_cycle
+      description: "Cellule 35 : aretes du profil de Condorcet, identiques au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 35
+          pattern: "Aretes : A->B, B->C, C->A  \\(3 aretes = cycle de longueur 3\\)"
+          transform: "text_lf"
+        rust:
+          cell: 35
+          pattern: "Aretes : A->B, B->C, C->A  \\(3 aretes = cycle de longueur 3\\)"
+          transform: "text_lf"
+    - id: cell_35_verdict_cycle
+      description: "Cellule 35 : verdict acyclique du profil de Condorcet, meme valeur des deux cotes"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 35
+          pattern: "IsDirectedAcyclicGraph : (False)  \\(false => cycle\\)"
+          transform: "text_lf"
+        rust:
+          cell: 35
+          pattern: "DAG : (False)  \\(false => cycle\\)"
+          transform: "text_lf"
+    - id: cell_35_verdict_gagnant
+      description: "Cellule 35 : verdict acyclique du profil avec gagnant, meme valeur des deux cotes"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 35
+          pattern: "IsDirectedAcyclicGraph : (True)  \\(true => acyclique\\)"
+          transform: "text_lf"
+        rust:
+          cell: 35
+          pattern: "DAG : (True)  \\(true => acyclique\\)"
+          transform: "text_lf"
+    - id: cell_35_condorcet_suite
+      description: "Cellule 35 : tri topologique, out-degres et verdict du profil de Condorcet, puis aretes du profil avec gagnant, identiques au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 35
+          pattern: "(?s)Tri topologique : CYCLIQUE \\(le tri topologique echoue\\)\\s*(.*?)\\s*IsDirectedAcyclicGraph : True"
+          transform: "text_lf"
+        rust:
+          cell: 35
+          pattern: "(?s)Tri topologique : CYCLIQUE \\(le tri topologique echoue\\)\\s*(.*?)\\s*DAG : True"
+          transform: "text_lf"
+    - id: cell_35_gagnant_copeland
+      description: "Cellule 35 : out-degres et gagnant du profil avec gagnant, puis scores Copeland du profil divergent, identiques au jumeau C#"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 35
+          pattern: "(?s)IsDirectedAcyclicGraph : True\\s*\\(true => acyclique\\)\\s*(.*?)\\s*Classement Copeland \\("
+          transform: "text_lf"
+        rust:
+          cell: 35
+          pattern: "(?s)DAG : True\\s*\\(true => acyclique\\)\\s*(.*?)\\s*Classement Copeland \\("
+          transform: "text_lf"
+    - id: cell_35_copeland
+      description: "Cellule 35 : classement Copeland par le graphe, hors nom de la bibliotheque"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 35
+          pattern: "Classement Copeland \\([^)]*\\) : (B > C > A)"
+          transform: "text_lf"
+        rust:
+          cell: 35
+          pattern: "Classement Copeland \\([^)]*\\) : (B > C > A)"
+          transform: "text_lf"
+    - id: cell_35_parite
+      description: "Cellule 35 : tableau de parite chiffree des tranches 1 et 2, hors nom de la bibliotheque dans l'en-tete"
+      tolerance: 0
+      reference: csharp
+      sides:
+        csharp:
+          cell: 35
+          pattern: "(?s)Tranche 2 \\([^)]*\\) *\\| Verdict\\r?\\n(.*?)\\s*\\Z"
+          transform: "text_lf"
+        rust:
+          cell: 35
+          pattern: "(?s)Tranche 2 \\([^)]*\\) *\\| Verdict\\r?\\n(.*?)\\s*\\Z"
+          transform: "text_lf"
+    - id: regles_py12_pluralite
+      description: "Python 12 contre Rust 11 : classement Pluralite sur le profil de Condorcet"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "Pluralite\\s*:\\s*(A > B > C)"
+          transform: "text_lf"
+        rust:
+          cell: 11
+          pattern: "Pluralite\\s*:\\s*(A > B > C)"
+          transform: "text_lf"
+    - id: regles_py12_borda
+      description: "Python 12 contre Rust 11 : classement Borda sur le profil de Condorcet"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "Borda\\s*:\\s*(A > B > C)"
+          transform: "text_lf"
+        rust:
+          cell: 11
+          pattern: "Borda\\s*:\\s*(A > B > C)"
+          transform: "text_lf"
+    - id: regles_py12_copeland
+      description: "Python 12 contre Rust 11 : classement Copeland sur le profil de Condorcet"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "Copeland\\s*:\\s*(A > B > C)"
+          transform: "text_lf"
+        rust:
+          cell: 11
+          pattern: "Copeland\\s*:\\s*(A > B > C)"
+          transform: "text_lf"
+    - id: divergents_py14_pluralite
+      description: "Python 14 contre Rust 14 : classement Pluralite sur le profil divergent"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "Pluralite\\s*:\\s*(A > C > B)"
+          transform: "text_lf"
+        rust:
+          cell: 14
+          pattern: "Pluralite\\s*:\\s*(A > C > B)"
+          transform: "text_lf"
+    - id: divergents_py14_borda
+      description: "Python 14 contre Rust 14 : classement Borda sur le profil divergent"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "Borda\\s*:\\s*(B > C > A)"
+          transform: "text_lf"
+        rust:
+          cell: 14
+          pattern: "Borda\\s*:\\s*(B > C > A)"
+          transform: "text_lf"
+    - id: divergents_py14_copeland
+      description: "Python 14 contre Rust 14 : classement Copeland sur le profil divergent"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "Copeland\\s*:\\s*(B > C > A)"
+          transform: "text_lf"
+        rust:
+          cell: 14
+          pattern: "Copeland\\s*:\\s*(B > C > A)"
+          transform: "text_lf"
+    - id: divergents_py14_profil
+      description: "Python 14 contre Rust 14 : classement du cinquieme votant du profil divergent"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "5: (C > B > A)"
+          transform: "text_lf"
+        rust:
+          cell: 14
+          pattern: "5: (C > B > A)"
+          transform: "text_lf"
+    - id: sen_py17_preferences
+      description: "Python 17 contre Rust 17 : preferences de Prude dans l'exemple de Lady Chatterley"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "Preferences Prude : (np > pr > lr)"
+          transform: "text_lf"
+        rust:
+          cell: 17
+          pattern: "Preferences Prude : (np > pr > lr)"
+          transform: "text_lf"
+    - id: sen_py17_lewd
+      description: "Python 17 contre Rust 17 : reponse de Lewd a la question de Pareto"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "Lewd\\s+prefere pr > lr \\? (True)"
+          transform: "text_lf"
+        rust:
+          cell: 17
+          pattern: "Lewd\\s+prefere pr > lr \\? (True)"
+          transform: "text_lf"
+    - id: sen_py17_transitivite
+      description: "Python 17 contre Rust 17 : premisse de la conclusion de transitivite"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(lr > np et np > pr)"
+          transform: "text_lf"
+        rust:
+          cell: 17
+          pattern: "(lr > np et np > pr)"
+          transform: "text_lf"
+    - id: sen_py17_conclusion
+      description: "Python 17 contre Rust 17 : conclusion de transitivite"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "=>\\s*(lr > pr)"
+          transform: "text_lf"
+        rust:
+          cell: 17
+          pattern: "=>\\s*(lr > pr)"
+          transform: "text_lf"
+    - id: sen_py17_pareto
+      description: "Python 17 contre Rust 17 : verdict de Pareto sur pr et lr"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "Pareto\\(pr, lr\\) = (True)"
+          transform: "text_lf"
+        rust:
+          cell: 17
+          pattern: "Pareto\\(pr, lr\\) = (True)"
+          transform: "text_lf"
+    - id: median_py28_alternatives
+      description: "Python 28 contre Rust 23 : alternatives du modele a electeur median"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "Alternatives : (\\[0, 2, 4, 6, 8, 10\\])"
+          transform: "text_lf"
+        rust:
+          cell: 23
+          pattern: "Alternatives : (\\[0, 2, 4, 6, 8, 10\\])"
+          transform: "text_lf"
+    - id: median_py28_pics
+      description: "Python 28 contre Rust 23 : pics des electeurs"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "Pics des electeurs : (\\[1, 3, 4, 5, 7, 8, 9\\])"
+          transform: "text_lf"
+        rust:
+          cell: 23
+          pattern: "Pics des electeurs : (\\[1, 3, 4, 5, 7, 8, 9\\])"
+          transform: "text_lf"
+    - id: median_py28_electeur4
+      description: "Python 28 contre Rust 23 : preference unimodale de l'electeur 4"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "Electeur 4 \\(pic=5\\): (\\[4, 6, 2, 8, 0, 10\\])"
+          transform: "text_lf"
+        rust:
+          cell: 23
+          pattern: "Electeur 4 \\(pic=5\\): (\\[4, 6, 2, 8, 0, 10\\])"
+          transform: "text_lf"
+    - id: median_py28_pic_median
+      description: "Python 28 contre Rust 23 : pic median"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "Electeur median : pic a (5)"
+          transform: "text_lf"
+        rust:
+          cell: 23
+          pattern: "Pic median : (5)"
+          transform: "text_lf"
+    - id: median_py28_condorcet
+      description: "Python 28 contre Rust 23 : gagnant de Condorcet a preferences unimodales"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "Gagnant de Condorcet[^:\\n]*: (4)"
+          transform: "text_lf"
+        rust:
+          cell: 23
+          pattern: "Gagnant de Condorcet[^:\\n]*: (4)"
+          transform: "text_lf"

@@ -1,0 +1,235 @@
+# Conformité différentielle de Neurones-03-Signaux-et-Complexite (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c2: bannière d'environnement (versions) côté Python, non mesurée
+#   - c4: figure côté Python, aucune ligne chiffrée à comparer
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c13_text : valeur non comparée, déclarée par la spec (#33896, Tolerances, cellule 13) : forme seulement ; forme seulement -- 6 morceaux mesurés
+#   - c16_text : valeur non comparée, déclarée par la spec (#33896, Tolerances, cellule 16) : forme seulement ; forme seulement -- 7 morceaux mesurés
+- name: "Neurones-03-Signaux-et-Complexite"
+  family: "SciencesCalcul/Biologie/Neurones"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Biologie/Neurones/Neurones-03-Signaux-et-Complexite-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Biologie/Neurones/Neurones-03-Signaux-et-Complexite-Rust.ipynb
+  measures:
+    - id: c7_text
+      description: "Sortie de la cellule 7, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c10_text
+      description: "Sortie de la cellule 10, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c13_text_l1p1
+      description: "Sortie de la cellule 13, ligne 1, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33896, Tolerances, cellule 13))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m:^(lisse\\ \\ \\ \\ \\ \\ D\\(spectre\\)\\ =\\ 2\\.23)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+beta\\ =\\ 0\\.5(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "(?m:^(lisse\\ \\ \\ \\ \\ \\ D\\(spectre\\)\\ =\\ 2\\.23)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+beta\\ =\\ 0\\.5(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c13_text_l1p2
+      description: "Sortie de la cellule 13, ligne 1, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33896, Tolerances, cellule 13))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m:^lisse\\ \\ \\ \\ \\ \\ D\\(spectre\\)\\ =\\ 2\\.23(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(beta\\ =\\ 0\\.5)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "(?m:^lisse\\ \\ \\ \\ \\ \\ D\\(spectre\\)\\ =\\ 2\\.23(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(beta\\ =\\ 0\\.5)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c13_text_l2
+      description: "Sortie de la cellule 13, ligne 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33896, Tolerances, cellule 13))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m:^(fbm07\\ \\ \\ \\ \\ \\ D\\(spectre\\)\\ =\\ 1\\.365\\ \\ \\ beta\\ =\\ 2\\.27)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "(?m:^(fbm07\\ \\ \\ \\ \\ \\ D\\(spectre\\)\\ =\\ 1\\.365\\ \\ \\ beta\\ =\\ 2\\.27)[ \\t]*\\r?$)"
+          transform: text
+    - id: c13_text_l3
+      description: "Sortie de la cellule 13, ligne 3 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33896, Tolerances, cellule 13))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m:^(brownien\\ \\ \\ D\\(spectre\\)\\ =\\ 1\\.606\\ \\ \\ beta\\ =\\ 1\\.79)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "(?m:^(brownien\\ \\ \\ D\\(spectre\\)\\ =\\ 1\\.606\\ \\ \\ beta\\ =\\ 1\\.79)[ \\t]*\\r?$)"
+          transform: text
+    - id: c13_text_l4
+      description: "Sortie de la cellule 13, ligne 4 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33896, Tolerances, cellule 13))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m:^(blanc\\ \\ \\ \\ \\ \\ D\\(spectre\\)\\ =\\ 2\\.530\\ \\ \\ beta\\ =\\ \\-0\\.06)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "(?m:^(blanc\\ \\ \\ \\ \\ \\ D\\(spectre\\)\\ =\\ 2\\.530\\ \\ \\ beta\\ =\\ \\-0\\.06)[ \\t]*\\r?$)"
+          transform: text
+    - id: c13_text_structure
+      description: "Sortie de la cellule 13 : ordre des lignes et des jetons identique au jumeau Python (tolérance « forme seulement ; forme seulement » (#33896, Tolerances, cellule 13) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\A\\s*\\s*(lisse)[ \\t\\f\\v]+D\\(spectre\\)[ \\t\\f\\v]+=[ \\t\\f\\v]+2\\.23(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+beta[ \\t\\f\\v]+=[ \\t\\f\\v]+0\\.5(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*\\r?\\n[ \\t]*fbm07[ \\t\\f\\v]+D\\(spectre\\)[ \\t\\f\\v]+=[ \\t\\f\\v]+1\\.365[ \\t\\f\\v]+beta[ \\t\\f\\v]+=[ \\t\\f\\v]+2\\.27[ \\t]*\\r?\\n[ \\t]*brownien[ \\t\\f\\v]+D\\(spectre\\)[ \\t\\f\\v]+=[ \\t\\f\\v]+1\\.606[ \\t\\f\\v]+beta[ \\t\\f\\v]+=[ \\t\\f\\v]+1\\.79[ \\t]*\\r?\\n[ \\t]*blanc[ \\t\\f\\v]+D\\(spectre\\)[ \\t\\f\\v]+=[ \\t\\f\\v]+2\\.530[ \\t\\f\\v]+beta[ \\t\\f\\v]+=[ \\t\\f\\v]+\\-0\\.06\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "\\A\\s*\\s*(lisse)[ \\t\\f\\v]+D\\(spectre\\)[ \\t\\f\\v]+=[ \\t\\f\\v]+2\\.23(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+beta[ \\t\\f\\v]+=[ \\t\\f\\v]+0\\.5(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*\\r?\\n[ \\t]*fbm07[ \\t\\f\\v]+D\\(spectre\\)[ \\t\\f\\v]+=[ \\t\\f\\v]+1\\.365[ \\t\\f\\v]+beta[ \\t\\f\\v]+=[ \\t\\f\\v]+2\\.27[ \\t]*\\r?\\n[ \\t]*brownien[ \\t\\f\\v]+D\\(spectre\\)[ \\t\\f\\v]+=[ \\t\\f\\v]+1\\.606[ \\t\\f\\v]+beta[ \\t\\f\\v]+=[ \\t\\f\\v]+1\\.79[ \\t]*\\r?\\n[ \\t]*blanc[ \\t\\f\\v]+D\\(spectre\\)[ \\t\\f\\v]+=[ \\t\\f\\v]+2\\.530[ \\t\\f\\v]+beta[ \\t\\f\\v]+=[ \\t\\f\\v]+\\-0\\.06\\s*\\s*\\Z"
+          transform: text
+    - id: c16_text_l1
+      description: "Sortie de la cellule 16, ligne 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33896, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(signal\\ \\ \\ \\ \\ D\\ vraie\\ \\ Higuchi\\ \\ spectre\\ \\ \\ \\ ecart)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(signal\\ \\ \\ \\ \\ D\\ vraie\\ \\ Higuchi\\ \\ spectre\\ \\ \\ \\ ecart)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l2p1
+      description: "Sortie de la cellule 16, ligne 2, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33896, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(lisse\\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.00\\ \\ \\ \\ 1\\.006\\ \\ \\ \\ 2\\.23)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+1\\.2(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(lisse\\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.00\\ \\ \\ \\ 1\\.006\\ \\ \\ \\ 2\\.23)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+1\\.2(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l2p2
+      description: "Sortie de la cellule 16, ligne 2, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33896, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^lisse\\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.00\\ \\ \\ \\ 1\\.006\\ \\ \\ \\ 2\\.23(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(1\\.2)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^lisse\\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.00\\ \\ \\ \\ 1\\.006\\ \\ \\ \\ 2\\.23(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+(1\\.2)(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l3
+      description: "Sortie de la cellule 16, ligne 3 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33896, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(fbm07\\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.30\\ \\ \\ \\ 1\\.302\\ \\ \\ \\ 1\\.365\\ \\ \\ \\ 0\\.064)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(fbm07\\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.30\\ \\ \\ \\ 1\\.302\\ \\ \\ \\ 1\\.365\\ \\ \\ \\ 0\\.064)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l4
+      description: "Sortie de la cellule 16, ligne 4 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33896, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(brownien\\ \\ \\ \\ \\ \\ 1\\.50\\ \\ \\ \\ 1\\.499\\ \\ \\ \\ 1\\.606\\ \\ \\ \\ 0\\.107)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(brownien\\ \\ \\ \\ \\ \\ 1\\.50\\ \\ \\ \\ 1\\.499\\ \\ \\ \\ 1\\.606\\ \\ \\ \\ 0\\.107)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_l5
+      description: "Sortie de la cellule 16, ligne 5 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement ; forme seulement » (#33896, Tolerances, cellule 16))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(blanc\\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\.00\\ \\ \\ \\ 2\\.007\\ \\ \\ \\ 2\\.530\\ \\ \\ \\ 0\\.523)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(blanc\\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\.00\\ \\ \\ \\ 2\\.007\\ \\ \\ \\ 2\\.530\\ \\ \\ \\ 0\\.523)[ \\t]*\\r?$)"
+          transform: text
+    - id: c16_text_structure
+      description: "Sortie de la cellule 16 : ordre des lignes et des jetons identique au jumeau Python (tolérance « forme seulement ; forme seulement » (#33896, Tolerances, cellule 16) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\A\\s*\\s*(signal)[ \\t\\f\\v]+D[ \\t\\f\\v]+vraie[ \\t\\f\\v]+Higuchi[ \\t\\f\\v]+spectre[ \\t\\f\\v]+ecart[ \\t]*\\r?\\n[ \\t]*lisse[ \\t\\f\\v]+1\\.00[ \\t\\f\\v]+1\\.006[ \\t\\f\\v]+2\\.23(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+1\\.2(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*\\r?\\n[ \\t]*fbm07[ \\t\\f\\v]+1\\.30[ \\t\\f\\v]+1\\.302[ \\t\\f\\v]+1\\.365[ \\t\\f\\v]+0\\.064[ \\t]*\\r?\\n[ \\t]*brownien[ \\t\\f\\v]+1\\.50[ \\t\\f\\v]+1\\.499[ \\t\\f\\v]+1\\.606[ \\t\\f\\v]+0\\.107[ \\t]*\\r?\\n[ \\t]*blanc[ \\t\\f\\v]+2\\.00[ \\t\\f\\v]+2\\.007[ \\t\\f\\v]+2\\.530[ \\t\\f\\v]+0\\.523\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "\\A\\s*\\s*(signal)[ \\t\\f\\v]+D[ \\t\\f\\v]+vraie[ \\t\\f\\v]+Higuchi[ \\t\\f\\v]+spectre[ \\t\\f\\v]+ecart[ \\t]*\\r?\\n[ \\t]*lisse[ \\t\\f\\v]+1\\.00[ \\t\\f\\v]+1\\.006[ \\t\\f\\v]+2\\.23(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+1\\.2(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*\\r?\\n[ \\t]*fbm07[ \\t\\f\\v]+1\\.30[ \\t\\f\\v]+1\\.302[ \\t\\f\\v]+1\\.365[ \\t\\f\\v]+0\\.064[ \\t]*\\r?\\n[ \\t]*brownien[ \\t\\f\\v]+1\\.50[ \\t\\f\\v]+1\\.499[ \\t\\f\\v]+1\\.606[ \\t\\f\\v]+0\\.107[ \\t]*\\r?\\n[ \\t]*blanc[ \\t\\f\\v]+2\\.00[ \\t\\f\\v]+2\\.007[ \\t\\f\\v]+2\\.530[ \\t\\f\\v]+0\\.523\\s*\\s*\\Z"
+          transform: text
+    - id: c20_text
+      description: "Sortie de la cellule 20, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

@@ -1,0 +1,12 @@
+date: '2026-12-07'
+by: myia-po-2023:CoursIA
+python_sha: aaf3dfe698beae31dfa1745bdb62185f241651e4
+csharp_sha: 9d100ec676ae723f8136abc1bf811c61a111491f
+content_python_sha: b82d9eeb00e3bdd04aadd68bc20b0ba93c535fd47b0f45f1540caea81a921ec5
+content_csharp_sha: a784de9840ef897bda08189c165413b434e0a66865f32a5a218a98dc8ce79e6c
+reason: 'Relu les deux cotes apres reparation de la chaine de navigation (#30959).
+  GameTheory-09-BackwardInduction : une ligne markdown Side tracks ajoutee de chaque
+  cote (lien vers 9b-Commitment-Stackelberg dans la langue de chaque jumeau). Les
+  18 cellules de code Python et les 12 cellules de code C# sont identiques a origin/main,
+  source et sorties comprises ; parite semantique inchangee.'
+audit_kind: manual

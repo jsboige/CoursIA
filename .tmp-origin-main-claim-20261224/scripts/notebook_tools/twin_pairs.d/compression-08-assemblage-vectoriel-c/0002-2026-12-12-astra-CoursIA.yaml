@@ -1,0 +1,13 @@
+date: '2026-12-12'
+by: astra:CoursIA
+python_sha: 78cad6a09f0609a3dcfa43a17b50e8710e980368
+csharp_sha: 2d1a045e6ec91ec05fcf56dba04b5d6cd79e46ad
+content_python_sha: 5ad12c1020b3c732bec04f84e155fc653c3de3116da253689fe467436e08d6a8
+content_csharp_sha: a3728a86f53c514facae3ba9b25c14a4ff853613579727433fa5233ac1471fd0
+reason: Lecture parallèle des jumeaux Compression-08 et rejeu de leurs dix cellules
+  sur Python et C#. Les deux sérialisations conservent les textes, leurs coordonnées
+  et leur ordre. Les styles sont portés par des attributs SVG standard dans la forme
+  naïve et par des classes CSS dans la forme assemblée. Sur les deux noyaux, les pages
+  PETIT et GRAND présentent des pixels identiques dans Chromium à 595 × 842 sur fond
+  blanc. Le retrait ou le déplacement d’un bloc visible est détecté.
+audit_kind: manual

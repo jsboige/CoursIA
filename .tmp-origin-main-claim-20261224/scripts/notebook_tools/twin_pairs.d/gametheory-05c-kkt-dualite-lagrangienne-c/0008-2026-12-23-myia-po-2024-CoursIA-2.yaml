@@ -1,0 +1,13 @@
+date: '2026-12-23'
+by: myia-po-2024:CoursIA-2
+python_sha: 97a04dadf2a5c762c8e5df65397ed476304c5bf9
+csharp_sha: e205e594e2451c75e49eeecbc53423e747d67f50
+content_python_sha: 227116c7ddfbf9591f4734ffc74a410d5209f1486664093f31fcff1cacfe00d1
+content_csharp_sha: 201c4a67b222b2ba5a64c0c18b10b8f807b48c7e92af4eb4f81d7824f0bd7329
+rust_sha: b730735a720e722d9626c71671075fb3aae0bb66
+content_rust_sha: 54f8b8a5d0caa91236d46ceb93f0a11310b1ca10ad01909bb96760028ed5a5b3
+reason: 'Reparation revue coordinateur 23/12 (PR #34165) : cell-015 restauree depuis
+  origin/main (49 lignes, 40 sorties) apres reexecution .net-csharp 9/9, banniere
+  probe retiree ; attestation 0007 retiree pour forcer une attestation neuve en dernier
+  commit'
+audit_kind: manual

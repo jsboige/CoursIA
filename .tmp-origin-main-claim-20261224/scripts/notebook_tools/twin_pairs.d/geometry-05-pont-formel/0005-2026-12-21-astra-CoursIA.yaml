@@ -1,0 +1,12 @@
+date: '2026-12-21'
+by: astra:CoursIA
+python_sha: 311fbae4ec81a76cc09b57aa9353e118fb8f2516
+csharp_sha: 18ff658d4f34b79aea45402a0ca8e2a376479699
+content_python_sha: 3699d904c554229d726071abd6be1c6863ebdd06b8bb39cf66b18a42aedd68f8
+content_csharp_sha: 0f81e871714de217327c8230b514d146d8c6877681fab0c305a7a362768ba2f1
+reason: Lecture croisée des deux carnets et rejeu Python. Les trois restes nuls et
+  les cofacteurs concordent. Même témoin négatif au §4 avec un écart de 75/16 et même
+  cisaillement à a = 1 avec MB² = 65/4 et MA² = 17/4. La lecture Python distingue
+  la spécialisation de la sortie symbolique et renvoie à l’exercice 3 pour le retrait
+  du milieu. Code et sorties inchangés.
+audit_kind: manual

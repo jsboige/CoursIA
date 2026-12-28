@@ -1,0 +1,14 @@
+date: '2026-12-23'
+by: myia-po-2026:CoursIA
+python_sha: 635560dc0adbefb1d20ce0c66d6e1bebbae9cff9
+csharp_sha: ff9337c1d2f1afefb633036222e4a26ecb312f98
+content_python_sha: e5842090484260db164a68285f026b86c3336a29a025ba9f2abca257fbde6972
+content_csharp_sha: 93f0c59f1faea15948cd79c810a2e66394ad091802a7fb81999816e84df94b0c
+rust_sha: 782b174bc196a81cc362e6bb71e8b0762dea9856
+content_rust_sha: eeb12a1089e6f6228a245fadb9f8a081e8e40d608a14318ddbd21fc38edac70d
+reason: 'Re-seal apres le commit 85de99f0d1 (#34059) : :dep declares une seule fois
+  dans la cellule 1 et commentaires // ajoutes dans les cellules 7, 9, 11, 14, 17.
+  Aucune valeur ni contrainte modifiee : meme grille 45 indices, 81 variables, 27
+  groupes all_different, meme solution 81 chiffres ; sorties re-executees. Parite
+  semantique inchangee, seules les empreintes de contenu et de blob cote Rust changent.'
+audit_kind: manual

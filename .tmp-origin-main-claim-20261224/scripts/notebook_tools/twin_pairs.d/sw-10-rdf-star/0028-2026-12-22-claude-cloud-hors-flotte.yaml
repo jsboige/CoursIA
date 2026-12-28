@@ -1,0 +1,13 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: 8c2a966d1703d311c6f6e595136ffd829d1bb269
+csharp_sha: 2d6e750ea3902121b614d6f770a3007e572e7cf2
+content_python_sha: 8349c612a404f1e0a7c21fe8f38ae2ee2688c67d788bcaaf5d7c9e97698acab6
+content_csharp_sha: ef4104810351c7b79e78cced9d186d95ba7184c6b46daa445e541a7e90cfa7a8
+reason: Memes corrections des deux cotes, << s p o >> vise a remplacer les quatre
+  triplets auxiliaires par un seul rdf-reifies par fait et non zero. Les autres retouches
+  Python (sens non asserte, graphe plat, graphes nommes, seuil 0,40, compte de quatre
+  millions) portent sur des phrases absentes du jumeau C#. Le recapitulatif Python
+  cite maintenant les 40 triplets de la sortie de provenance ; cette phrase est absente
+  du C#. Relecture des deux carnets ; aucune cellule de code modifiee dans cette passe.
+audit_kind: manual

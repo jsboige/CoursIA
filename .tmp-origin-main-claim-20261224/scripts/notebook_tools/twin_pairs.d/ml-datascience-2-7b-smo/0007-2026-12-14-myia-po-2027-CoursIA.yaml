@@ -1,0 +1,15 @@
+date: '2026-12-14'
+by: myia-po-2027:CoursIA
+python_sha: 1f069d602cdf8832d52ed2618e368275a55ef827
+csharp_sha: 9598a5c38cc99a85c84142d574032d6304a80c61
+content_python_sha: 7e87865d03efed9aa6be94ee3edcd16ea67373a0c14b5b25df9e6b0694a44ed6
+content_csharp_sha: 30e784d3b583ed7b56de6e29573089929ce69f923a1bc006b8df0843dad303ed
+reason: 'Realignment after tranche 1 of the canonical rename #27170 (02-ML-Cours notebooks
+  renamed to MLC-NN-<Title>-<Kernel>). Asymmetric by construction: only one side cites
+  the renamed notebooks, the other side is unchanged. Measured by myia-po-2027:CoursIA:
+  the content fingerprint at the tranche base (51e015cc) equals the previous attestation
+  on every side; the moved side differs from it only by mechanical notebook-name rewrites
+  in markdown cells and by metadata.papermill paths; no code cell, no output and no
+  cell count changes. This entry transfers the previous attestation; it does not re-establish
+  a reading of both sides beyond that measurement.'
+audit_kind: manual

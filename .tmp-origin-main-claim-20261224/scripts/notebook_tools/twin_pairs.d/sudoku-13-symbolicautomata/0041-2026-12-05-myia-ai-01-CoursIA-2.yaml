@@ -1,0 +1,14 @@
+date: '2026-12-05'
+by: myia-ai-01:CoursIA-2
+python_sha: eb168bb54cab235382bef7d7d0f9f639659251d7
+csharp_sha: 6db449d46ca36ed83e4c2c3bea8e4269c4e5a047
+content_python_sha: b556b08407032017cbfc4d613ac406ac949e0b283c9441c9000bb54ec5d93ff1
+content_csharp_sha: d317afd6fa3275c1e56714e148551b20d95fd1b7b8fe8c8f797451b3cfb48bdc
+reason: 'Annexe S12 ajoutee au jumeau C# (3 cellules avant la cellule de cloture)
+  : protocole identique a la section 27 du jumeau Python (meme corpus, meme echantillon
+  de douze grilles, meme mesure unique + mediane de trois). Cote Python byte-identique,
+  cote C# re-execute (21/21 cellules, 0 erreur). Parite semantique inchangee ; la
+  divergence QUALITATIVE de classement (naif premier sur les douze grilles en .NET,
+  Z3 premier sur cinq des douze en CPython, meme algorithme) est consignee dans known_differences
+  et lue dans les deux carnets.'
+audit_kind: manual

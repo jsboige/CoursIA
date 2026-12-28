@@ -1,0 +1,11 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: 3484ab9f24cb48379ca3c7dd23e0f726e56f0866
+csharp_sha: ba94145489378959291350040ec4a79899f2dfb0
+content_python_sha: 4fdde78dd6b0aa3ba0ce44e6f6f4f189879e0bcc39003b6e3b7a47b596306c4a
+content_csharp_sha: 9523c1bb86b7a0347da4fbfc7fe86c6f0959b19b75f35bf6943f3174bdd70429
+reason: Chargeur Python partagé à la place d'une initialisation propre au carnet ;
+  mêmes algorithmes, mêmes données et mêmes exercices que le jumeau Python ; carnet
+  ré-exécuté sous .NET 10.0.14 et CPython 3.13.16, sorties concordantes. Attestation
+  refaite apres fusion de main, sur les deux carnets fusionnes.
+audit_kind: manual

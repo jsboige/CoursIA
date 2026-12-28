@@ -1,0 +1,12 @@
+date: '2026-12-15'
+by: myia-ai-01:vllm
+python_sha: 007171b1c70e4c20de94d22236552919fcea4c6c
+csharp_sha: e74147c803332072303e0a3c384d3ed542dee017
+content_python_sha: e8e6a50b2c2eeb330899f3fbc3344edf487f58a8764ab173d0904b3efbd344ba
+content_csharp_sha: 2b7f015a196ad809313a42e0f69e962925108f4ff4024f998e157da3e5224d28
+reason: 'Lien jumeau Rust ajoute par l integration du grain #32262 a la ligne de Navigation
+  de la cellule markdown d ouverture (cellule 0) du carnet Python Dynamics-04 ; relu
+  cellule a cellule contre origin/main : 40 cellules, une seule source modifiee (markdown),
+  aucune cellule de code, sortie ni metadata touchee ; jumeau Rust ajoute dans la
+  meme PR ; contenu pedagogique inchange.'
+audit_kind: manual

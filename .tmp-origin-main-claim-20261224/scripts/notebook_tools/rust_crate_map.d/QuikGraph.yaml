@@ -1,0 +1,15 @@
+bibliotheque: QuikGraph
+cote: csharp
+cibles:
+  - type: crate
+    description: Graphe orienté ou non, parcours et composantes, quand le graphe est un outil.
+    crate: petgraph
+    version: 0.8.3
+    amorce: :dep petgraph = "=0.8.3"
+    preuve: MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md
+  - type: réécriture
+    description: Structure écrite dans la cellule, quand le parcours est le sujet.
+    amorce: 'struct GraphProblem { initial: String, goal: String, graph: Graph }'
+    preuve: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-02-Uninformed-Rust.ipynb
+    source: docs/reference/rust-ecosystem-map.md

@@ -1,0 +1,20 @@
+date: '2026-12-22'
+by: myia-ai-01:CoursIA
+python_sha: 0186b8c604cdea3f23f86d28e9beb4656e68a18a
+csharp_sha: 0f70874be1ad8609dcd7d377b80aac6219b16881
+content_python_sha: 4193c5931a8e84816abe9f4cc2ca4caf077b0c16518fe378bdfb164e452b520e
+content_csharp_sha: 1cbc4bf7e673473a7987f04f4697f79b33e17b167223664fc6a7a440fd3dfcaf
+reason: 'Reserve myia-ai-01 du 22/12 sur #32267 : cote C# seul modifie. Cellule 3
+  (Trace.Texte) : apostrophe fermante de transform=''rotate(...)'' ; les deux figures
+  SVG (cellules 6 et 20) se lisent en XML, titres verticaux et legende presents. Cellule
+  7 : vocabulaire a 3 graines C# 4.00, 4.00, 2.33, 1.33, 1.33, 1.00 contre 4.00, 4.00,
+  2.67, 1.67, 1.00, 1.00 du module Python (memes graines 0, 1, 2), ecart attribue
+  au generateur ; plage intermediaire 2,50 -> 1,30. Cellule 10 : ecart 0,431 a 0,548
+  entre deux echantillons de dix. Audit firsthand : cote Python inchange (source et
+  sorties identiques) ; cote C# re-execute 8/8, 0 erreur, 9,06 s, sorties texte identiques
+  a la tete 95fd25b85e ; verdicts des deux cotes True/True/True/True (rigidification,
+  learned_helplessness, trap_persists_under_more_compute, no_inhibition_escapes),
+  et final_vocab / final_coord du banc helplessness reproduits par execution du module
+  Python (2.00 / 0.501 a 3 graines). Validation de PR 2/2. strip_probe_banner --variant
+  both passe apres execution.'
+audit_kind: manual

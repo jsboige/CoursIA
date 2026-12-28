@@ -1,0 +1,14 @@
+date: '2026-12-08'
+by: myia-po-2026:CoursIA
+python_sha: 770fa90d424a0148060c01c2afd667b2e01f0c8f
+csharp_sha: 61f62d48cb525819ce5321707c4f79fe12d9baac
+content_python_sha: a15a49ba51352e8854b804c51fa37af90a891e5c1f917414648c06ca6b96bb55
+content_csharp_sha: 48c9a5a263cbeac5551679b539adf8af350cf1c7bc92aea2852da2d2695f7e4e
+reason: Seconde attestation de la meme PR, apres les corrections de lisibilite des
+  deux figures de la section 5 (legende degagee du titre, panneaux temporels restreints
+  a la fenetre affichee, panneau d'ecart a -0,6 / 0,6, titre du panneau haut rendu
+  vrai). Re-execution complete du jumeau 14 sur 14 cellules, 0 erreur ; valeurs imprimees
+  inchangees (raie 0,800, |H| 0,999 / 0,936 / 0,759 / 0,508 / 0,236, notch 100,00
+  %, moyenne 97,49 %). Figures relues au rendu PNG, les deux panneaux de chaque figure
+  dans leur cadre.
+audit_kind: manual

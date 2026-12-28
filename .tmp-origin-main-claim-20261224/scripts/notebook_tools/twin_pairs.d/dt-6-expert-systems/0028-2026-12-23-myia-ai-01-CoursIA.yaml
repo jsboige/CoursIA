@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: 99b827f5fb20d049ba690712a83dbd1f5c610d91
+csharp_sha: dd706b49ae50f9231ec785719059900f1e57bbaf
+content_python_sha: b3374e09b33fdd5386508d8ffb56312aea9cd205d97a27ea6e166b4b1c20b4b5
+content_csharp_sha: 447a573b48b99ab53eb85e49d3a088eeacd0aba870e4c7eb6cece0fa432a138f
+reason: Meme seuil de 38 % sur P(Recession), meme rappel qu'il tombe a 1/6 si tout
+  le reste va au scenario Stable. Le balayage de prior, la matrice de confusion et
+  les percentiles corriges en Python n'existent pas en C#. Les quatre booleens des
+  logs portent un nom dans la figure Infer.NET, sans changement de resultat ; le jumeau
+  Python n'a pas cette figure.
+audit_kind: manual

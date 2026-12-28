@@ -1,0 +1,18 @@
+date: '2026-12-22'
+by: myia-po-2026:CoursIA
+python_sha: 6f497978bcb49fd1fa136bb25d272dacb4041eb7
+csharp_sha: 788403170f0d6226cfe5832e40c09ce6f21502a1
+content_python_sha: 1b5e64797f28e54d7ce0c5a62d5ff9f0e392ffe0e0d9fab3b00768b24eefbfa2
+content_csharp_sha: 7123e93b040a5e05c1546ab141a6195cb762327bdfecb2ef1f5f7d2f8338d434
+reason: 'Lecture des deux carnets a la tete ffbbabb61a : cote C# (41 cellules, 18
+  de code, execution_count 1 a 18, 0 erreur, sorties du job a506c552) relu cellule
+  par cellule ; cote Python inchange depuis la base 7d99b871cb. Les six snippets Mathlib
+  compilent reellement par lake env lean dans le lac grothendieck_lean (toolchain
+  4.33.0 epinglee, Mathlib db584cd6d46c92f209a44c0f1c829460d327499d materialise, oleans
+  des 4 racines importees mesures) : cellules 8, 12, 16 et 29 code de retour 0 et
+  signatures affichees assertees au caractere pres contre les sorties du jumeau Python
+  ; cellules 31 et 33 code de retour 0, sortie vide assertee ; declaration uses sorry
+  rejetee par l assertion. Parite semantique inchangee, variation unilaterale C# declaree
+  (known_differences), le cote Python n a pas bouge. Atteste apres suppression du
+  bandeau .NET par le hook du depot et normalisation canonique.'
+audit_kind: manual

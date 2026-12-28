@@ -1,0 +1,5 @@
+{
+  "path": "scripts/ci/check_cited_paths.py",
+  "lines": 884,
+  "note": "Releve le 23/12 dans la PR #33901 (#31335) : la reconnaissance des chemins par segments ancrés à la racine ajoute la grammaire des ancres racine (RACINE / \"...\" / \"...\", Path(repo, ...) et Path.Combine) au scanner ; le module passe de 789 a 884 lignes mesurees sur l'arbre de la PR. Le plafond par defaut de 800 ne couvre pas cette croissance ; ce plafond est pose a la mesure. Dette : extraire la grammaire des ancres racine dans un module dedie quand la prochaine tranche de #31335 le justifie, et faire REDESCENDRE ce plafond."
+}

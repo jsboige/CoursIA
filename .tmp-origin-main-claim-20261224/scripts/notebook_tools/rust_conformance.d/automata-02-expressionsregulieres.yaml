@@ -1,0 +1,522 @@
+# Conformité différentielle de Automata-02-ExpressionsRegulieres (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : le fichier n'est jamais
+# réécrit par l'outil une fois présent.
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c7_text: valeur non comparée, déclarée par la spec (#32800, Tolerances, cellule 7) : écart déclaré : le contrôle est nommé `re :` côté Python et `mini-moteur :` côté Rust, 3 lignes concernées ; tout le reste de la cellule strict -- 12 morceaux mesurés
+#   - c10_text: valeur non comparée, déclarée par la spec (#32800, Tolerances, cellule 10) : écart déclaré : le contrôle est nommé `re.fullmatch` côté Python et `le mini-moteur` côté Rust, 2 lignes concernées ; tout le reste de la cellule strict -- 5 morceaux mesurés
+#   - c22_text: lignes déclarées par la spec (#32800, Tolerances, cellule 22) : réconciliation de séquences -- absent côté Rust : « chaine_ex2 = "..." # votre expression », « re.fullmatch exige » (2 ligne(s) retirée(s) côté Python) ; propres à Rust : « let chaine_ex2: Option<&str> = Some("..."); », « le mini-moteur exige » (2 ligne(s) retirée(s) côté Rust) ; 1 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : absentes côté Rust : la consigne Python montre une affectation Python et nomme une fonction qui n'existe pas en Rust ; la 3e ligne reste stricte ; propres à Rust : la même consigne, dans l'écriture du carnet Rust -- 1 mesure de séquence
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c7_text : valeur non comparée, déclarée par la spec (#32800, Tolerances, cellule 7) : écart déclaré : le contrôle est nommé `re :` côté Python et `mini-moteur :` côté Rust, 3 lignes concernées ; tout le reste de la cellule strict
+#   - c10_text : valeur non comparée, déclarée par la spec (#32800, Tolerances, cellule 10) : écart déclaré : le contrôle est nommé `re.fullmatch` côté Python et `le mini-moteur` côté Rust, 2 lignes concernées ; tout le reste de la cellule strict
+#   - c22_text : lignes déclarées par la spec (#32800, Tolerances, cellule 22) : réconciliation de séquences -- absent côté Rust : « chaine_ex2 = "..." # votre expression », « re.fullmatch exige » (2 ligne(s) retirée(s) côté Python) ; propres à Rust : « let chaine_ex2: Option<&str> = Some("..."); », « le mini-moteur exige » (2 ligne(s) retirée(s) côté Rust) ; 1 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : absentes côté Rust : la consigne Python montre une affectation Python et nomme une fonction qui n'existe pas en Rust ; la 3e ligne reste stricte ; propres à Rust : la même consigne, dans l'écriture du carnet Rust
+- name: "Automata-02-ExpressionsRegulieres"
+  family: "SciencesCalcul/Informatique/Automata"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/Automata-02-ExpressionsRegulieres-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/Automata-02-ExpressionsRegulieres-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/Automata-02-ExpressionsRegulieres-Rust.ipynb
+  measures:
+    - id: c2_text
+      description: "Sortie de la cellule 2, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 2 diffère du texte Python (ligne 4 : « …ot vide   motif=''  compile=oui  accepte=[''] » contre « …ot vide   motif=''        compile=oui  accepte=[''] » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_text
+      description: "Sortie de la cellule 5, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_a_b_abb
+      description: "« (a|b)*abb : » de la cellule 5, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^\\(a\\|b\\)\\*abb\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^\\(a\\|b\\)\\*abb\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^\\(a\\|b\\)\\*abb\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_un_seul_etat_final
+      description: "« un seul etat final : » de la cellule 5, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^un\\ seul\\ etat\\ final\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^un\\ seul\\ etat\\ final\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^un\\ seul\\ etat\\ final\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_arcs_etiquetes
+      description: "« arcs etiquetes : » de la cellule 5, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^arcs\\ etiquetes\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^arcs\\ etiquetes\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^arcs\\ etiquetes\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c7_text_l1p1
+      description: "Sortie de la cellule 7, ligne 1, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : le contrôle est nommé `re :` côté Python et `mini-moteur :` côté Rust, 3 lignes concernées ; tout le reste de la cellule strict » (#32800, Tolerances, cellule 7))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(?m:^(\\(a\\|b\\)\\*abb\\ \\ \\ \\ \\ \\ \\ \\ AFN\\ 20\\ etats\\ \\->\\ AFD\\ \\ 5\\ etats\\ ;\\ acceptes\\ \\ 127/1023\\ ;\\ divergences\\ AFN/)(?:(?:mini\\-moteur\\ :|re\\ :))[ \\t\\f\\v]+0\\ ;\\ AFN/AFD\\ :\\ 0[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "(?m:^(\\(a\\|b\\)\\*abb\\ \\ \\ \\ \\ \\ \\ \\ AFN\\ 20\\ etats\\ \\->\\ AFD\\ \\ 5\\ etats\\ ;\\ acceptes\\ \\ 127/1023\\ ;\\ divergences\\ AFN/)(?:(?:mini\\-moteur\\ :|re\\ :))[ \\t\\f\\v]+0\\ ;\\ AFN/AFD\\ :\\ 0[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 7 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c7_text_l1p2
+      description: "Sortie de la cellule 7, ligne 1, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : le contrôle est nommé `re :` côté Python et `mini-moteur :` côté Rust, 3 lignes concernées ; tout le reste de la cellule strict » (#32800, Tolerances, cellule 7))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(?m:^\\(a\\|b\\)\\*abb\\ \\ \\ \\ \\ \\ \\ \\ AFN\\ 20\\ etats\\ \\->\\ AFD\\ \\ 5\\ etats\\ ;\\ acceptes\\ \\ 127/1023\\ ;\\ divergences\\ AFN/(?:(?:mini\\-moteur\\ :|re\\ :))[ \\t\\f\\v]+(0\\ ;\\ AFN/AFD\\ :\\ 0)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "(?m:^\\(a\\|b\\)\\*abb\\ \\ \\ \\ \\ \\ \\ \\ AFN\\ 20\\ etats\\ \\->\\ AFD\\ \\ 5\\ etats\\ ;\\ acceptes\\ \\ 127/1023\\ ;\\ divergences\\ AFN/(?:(?:mini\\-moteur\\ :|re\\ :))[ \\t\\f\\v]+(0\\ ;\\ AFN/AFD\\ :\\ 0)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 7 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c7_text_l2p1
+      description: "Sortie de la cellule 7, ligne 2, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : le contrôle est nommé `re :` côté Python et `mini-moteur :` côté Rust, 3 lignes concernées ; tout le reste de la cellule strict » (#32800, Tolerances, cellule 7))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(?m:^(\\ \\ \\(AFN\\ 4\\ etats\\)\\ \\ acceptes\\ \\ 127/1023\\ ;\\ divergences\\ contre)[ \\t\\f\\v]+(?:(?:mini\\-moteur\\ :|re\\ :))[ \\t\\f\\v]+0[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "(?m:^(\\ \\ \\(AFN\\ 4\\ etats\\)\\ \\ acceptes\\ \\ 127/1023\\ ;\\ divergences\\ contre)[ \\t\\f\\v]+(?:(?:mini\\-moteur\\ :|re\\ :))[ \\t\\f\\v]+0[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 7 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c7_text_l2p2
+      description: "Sortie de la cellule 7, ligne 2, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : le contrôle est nommé `re :` côté Python et `mini-moteur :` côté Rust, 3 lignes concernées ; tout le reste de la cellule strict » (#32800, Tolerances, cellule 7))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(?m:^\\ \\ \\(AFN\\ 4\\ etats\\)\\ \\ acceptes\\ \\ 127/1023\\ ;\\ divergences\\ contre[ \\t\\f\\v]+(?:(?:mini\\-moteur\\ :|re\\ :))[ \\t\\f\\v]+(0)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "(?m:^\\ \\ \\(AFN\\ 4\\ etats\\)\\ \\ acceptes\\ \\ 127/1023\\ ;\\ divergences\\ contre[ \\t\\f\\v]+(?:(?:mini\\-moteur\\ :|re\\ :))[ \\t\\f\\v]+(0)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 7 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c7_text_l3p1
+      description: "Sortie de la cellule 7, ligne 3, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : le contrôle est nommé `re :` côté Python et `mini-moteur :` côté Rust, 3 lignes concernées ; tout le reste de la cellule strict » (#32800, Tolerances, cellule 7))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(?m:^(\\(a\\|b\\)\\*aba\\(a\\|b\\)\\*\\ \\ AFN\\ 30\\ etats\\ \\->\\ AFD\\ \\ 9\\ etats\\ ;\\ acceptes\\ \\ 560/1023\\ ;\\ divergences\\ AFN/)(?:(?:mini\\-moteur\\ :|re\\ :))[ \\t\\f\\v]+0\\ ;\\ AFN/AFD\\ :\\ 0[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "(?m:^(\\(a\\|b\\)\\*aba\\(a\\|b\\)\\*\\ \\ AFN\\ 30\\ etats\\ \\->\\ AFD\\ \\ 9\\ etats\\ ;\\ acceptes\\ \\ 560/1023\\ ;\\ divergences\\ AFN/)(?:(?:mini\\-moteur\\ :|re\\ :))[ \\t\\f\\v]+0\\ ;\\ AFN/AFD\\ :\\ 0[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 7 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c7_text_l3p2
+      description: "Sortie de la cellule 7, ligne 3, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : le contrôle est nommé `re :` côté Python et `mini-moteur :` côté Rust, 3 lignes concernées ; tout le reste de la cellule strict » (#32800, Tolerances, cellule 7))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(?m:^\\(a\\|b\\)\\*aba\\(a\\|b\\)\\*\\ \\ AFN\\ 30\\ etats\\ \\->\\ AFD\\ \\ 9\\ etats\\ ;\\ acceptes\\ \\ 560/1023\\ ;\\ divergences\\ AFN/(?:(?:mini\\-moteur\\ :|re\\ :))[ \\t\\f\\v]+(0\\ ;\\ AFN/AFD\\ :\\ 0)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "(?m:^\\(a\\|b\\)\\*aba\\(a\\|b\\)\\*\\ \\ AFN\\ 30\\ etats\\ \\->\\ AFD\\ \\ 9\\ etats\\ ;\\ acceptes\\ \\ 560/1023\\ ;\\ divergences\\ AFN/(?:(?:mini\\-moteur\\ :|re\\ :))[ \\t\\f\\v]+(0\\ ;\\ AFN/AFD\\ :\\ 0)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 7 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c7_text_l5
+      description: "Sortie de la cellule 7, ligne 5 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : le contrôle est nommé `re :` côté Python et `mini-moteur :` côté Rust, 3 lignes concernées ; tout le reste de la cellule strict » (#32800, Tolerances, cellule 7))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(?m:^(Etats\\ de\\ l'AFD\\ construit,\\ puis\\ classes\\ d'etats\\ equivalents\\ :)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "(?m:^(Etats\\ de\\ l'AFD\\ construit,\\ puis\\ classes\\ d'etats\\ equivalents\\ :)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 7
+          pattern: "(?m:^(Etats\\ de\\ l'AFD\\ construit,\\ puis\\ classes\\ d'etats\\ equivalents\\ :)[ \\t]*\\r?$)"
+          transform: text
+    - id: c7_text_l6
+      description: "Sortie de la cellule 7, ligne 6 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : le contrôle est nommé `re :` côté Python et `mini-moteur :` côté Rust, 3 lignes concernées ; tout le reste de la cellule strict » (#32800, Tolerances, cellule 7))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(?m:^(\\(a\\|b\\)\\*abb\\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\ etats\\ \\->\\ 4\\ classe\\(s\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "(?m:^(\\(a\\|b\\)\\*abb\\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\ etats\\ \\->\\ 4\\ classe\\(s\\))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 7
+          pattern: "(?m:^(\\(a\\|b\\)\\*abb\\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\ etats\\ \\->\\ 4\\ classe\\(s\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c7_text_l7
+      description: "Sortie de la cellule 7, ligne 7 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : le contrôle est nommé `re :` côté Python et `mini-moteur :` côté Rust, 3 lignes concernées ; tout le reste de la cellule strict » (#32800, Tolerances, cellule 7))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(?m:^(\\(a\\|b\\)\\*aba\\(a\\|b\\)\\*\\ \\ \\ 9\\ etats\\ \\->\\ 4\\ classe\\(s\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "(?m:^(\\(a\\|b\\)\\*aba\\(a\\|b\\)\\*\\ \\ \\ 9\\ etats\\ \\->\\ 4\\ classe\\(s\\))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 7
+          pattern: "(?m:^(\\(a\\|b\\)\\*aba\\(a\\|b\\)\\*\\ \\ \\ 9\\ etats\\ \\->\\ 4\\ classe\\(s\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c7_text_l8
+      description: "Sortie de la cellule 7, ligne 8 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : le contrôle est nommé `re :` côté Python et `mini-moteur :` côté Rust, 3 lignes concernées ; tout le reste de la cellule strict » (#32800, Tolerances, cellule 7))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(?m:^(a\\(b\\|c\\)\\*\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\ etats\\ \\->\\ 3\\ classe\\(s\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "(?m:^(a\\(b\\|c\\)\\*\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\ etats\\ \\->\\ 3\\ classe\\(s\\))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 7
+          pattern: "(?m:^(a\\(b\\|c\\)\\*\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 5\\ etats\\ \\->\\ 3\\ classe\\(s\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c7_text_l9
+      description: "Sortie de la cellule 7, ligne 9 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : le contrôle est nommé `re :` côté Python et `mini-moteur :` côté Rust, 3 lignes concernées ; tout le reste de la cellule strict » (#32800, Tolerances, cellule 7))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(?m:^(\\(ab\\)\\*\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ etats\\ \\->\\ 3\\ classe\\(s\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "(?m:^(\\(ab\\)\\*\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ etats\\ \\->\\ 3\\ classe\\(s\\))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 7
+          pattern: "(?m:^(\\(ab\\)\\*\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 4\\ etats\\ \\->\\ 3\\ classe\\(s\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c7_text_structure
+      description: "Sortie de la cellule 7 : ordre des lignes et des jetons identique au jumeau Python (tolérance « écart déclaré : le contrôle est nommé `re :` côté Python et `mini-moteur :` côté Rust, 3 lignes concernées ; tout le reste de la cellule strict » (#32800, Tolerances, cellule 7) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A\\s*\\s*(\\(a\\|b\\)\\*abb)[ \\t\\f\\v]+AFN[ \\t\\f\\v]+20[ \\t\\f\\v]+etats[ \\t\\f\\v]+\\->[ \\t\\f\\v]+AFD[ \\t\\f\\v]+5[ \\t\\f\\v]+etats[ \\t\\f\\v]+;[ \\t\\f\\v]+acceptes[ \\t\\f\\v]+127/1023[ \\t\\f\\v]+;[ \\t\\f\\v]+divergences[ \\t\\f\\v]+AFN/(?:(?:mini\\-moteur\\ :|re\\ :))[ \\t\\f\\v]+0[ \\t\\f\\v]+;[ \\t\\f\\v]+AFN/AFD[ \\t\\f\\v]+:[ \\t\\f\\v]+0[ \\t]*\\r?\\n[ \\t]*\\(AFN[ \\t\\f\\v]+4[ \\t\\f\\v]+etats\\)[ \\t\\f\\v]+acceptes[ \\t\\f\\v]+127/1023[ \\t\\f\\v]+;[ \\t\\f\\v]+divergences[ \\t\\f\\v]+contre[ \\t\\f\\v]+(?:(?:mini\\-moteur\\ :|re\\ :))[ \\t\\f\\v]+0[ \\t]*\\r?\\n[ \\t]*\\(a\\|b\\)\\*aba\\(a\\|b\\)\\*[ \\t\\f\\v]+AFN[ \\t\\f\\v]+30[ \\t\\f\\v]+etats[ \\t\\f\\v]+\\->[ \\t\\f\\v]+AFD[ \\t\\f\\v]+9[ \\t\\f\\v]+etats[ \\t\\f\\v]+;[ \\t\\f\\v]+acceptes[ \\t\\f\\v]+560/1023[ \\t\\f\\v]+;[ \\t\\f\\v]+divergences[ \\t\\f\\v]+AFN/(?:(?:mini\\-moteur\\ :|re\\ :))[ \\t\\f\\v]+0[ \\t\\f\\v]+;[ \\t\\f\\v]+AFN/AFD[ \\t\\f\\v]+:[ \\t\\f\\v]+0[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*Etats[ \\t\\f\\v]+de[ \\t\\f\\v]+l'AFD[ \\t\\f\\v]+construit,[ \\t\\f\\v]+puis[ \\t\\f\\v]+classes[ \\t\\f\\v]+d'etats[ \\t\\f\\v]+equivalents[ \\t\\f\\v]+:[ \\t]*\\r?\\n[ \\t]*\\(a\\|b\\)\\*abb[ \\t\\f\\v]+5[ \\t\\f\\v]+etats[ \\t\\f\\v]+\\->[ \\t\\f\\v]+4[ \\t\\f\\v]+classe\\(s\\)[ \\t]*\\r?\\n[ \\t]*\\(a\\|b\\)\\*aba\\(a\\|b\\)\\*[ \\t\\f\\v]+9[ \\t\\f\\v]+etats[ \\t\\f\\v]+\\->[ \\t\\f\\v]+4[ \\t\\f\\v]+classe\\(s\\)[ \\t]*\\r?\\n[ \\t]*a\\(b\\|c\\)\\*[ \\t\\f\\v]+5[ \\t\\f\\v]+etats[ \\t\\f\\v]+\\->[ \\t\\f\\v]+3[ \\t\\f\\v]+classe\\(s\\)[ \\t]*\\r?\\n[ \\t]*\\(ab\\)\\*[ \\t\\f\\v]+4[ \\t\\f\\v]+etats[ \\t\\f\\v]+\\->[ \\t\\f\\v]+3[ \\t\\f\\v]+classe\\(s\\)\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "\\A\\s*\\s*(\\(a\\|b\\)\\*abb)[ \\t\\f\\v]+AFN[ \\t\\f\\v]+20[ \\t\\f\\v]+etats[ \\t\\f\\v]+\\->[ \\t\\f\\v]+AFD[ \\t\\f\\v]+5[ \\t\\f\\v]+etats[ \\t\\f\\v]+;[ \\t\\f\\v]+acceptes[ \\t\\f\\v]+127/1023[ \\t\\f\\v]+;[ \\t\\f\\v]+divergences[ \\t\\f\\v]+AFN/(?:(?:mini\\-moteur\\ :|re\\ :))[ \\t\\f\\v]+0[ \\t\\f\\v]+;[ \\t\\f\\v]+AFN/AFD[ \\t\\f\\v]+:[ \\t\\f\\v]+0[ \\t]*\\r?\\n[ \\t]*\\(AFN[ \\t\\f\\v]+4[ \\t\\f\\v]+etats\\)[ \\t\\f\\v]+acceptes[ \\t\\f\\v]+127/1023[ \\t\\f\\v]+;[ \\t\\f\\v]+divergences[ \\t\\f\\v]+contre[ \\t\\f\\v]+(?:(?:mini\\-moteur\\ :|re\\ :))[ \\t\\f\\v]+0[ \\t]*\\r?\\n[ \\t]*\\(a\\|b\\)\\*aba\\(a\\|b\\)\\*[ \\t\\f\\v]+AFN[ \\t\\f\\v]+30[ \\t\\f\\v]+etats[ \\t\\f\\v]+\\->[ \\t\\f\\v]+AFD[ \\t\\f\\v]+9[ \\t\\f\\v]+etats[ \\t\\f\\v]+;[ \\t\\f\\v]+acceptes[ \\t\\f\\v]+560/1023[ \\t\\f\\v]+;[ \\t\\f\\v]+divergences[ \\t\\f\\v]+AFN/(?:(?:mini\\-moteur\\ :|re\\ :))[ \\t\\f\\v]+0[ \\t\\f\\v]+;[ \\t\\f\\v]+AFN/AFD[ \\t\\f\\v]+:[ \\t\\f\\v]+0[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*Etats[ \\t\\f\\v]+de[ \\t\\f\\v]+l'AFD[ \\t\\f\\v]+construit,[ \\t\\f\\v]+puis[ \\t\\f\\v]+classes[ \\t\\f\\v]+d'etats[ \\t\\f\\v]+equivalents[ \\t\\f\\v]+:[ \\t]*\\r?\\n[ \\t]*\\(a\\|b\\)\\*abb[ \\t\\f\\v]+5[ \\t\\f\\v]+etats[ \\t\\f\\v]+\\->[ \\t\\f\\v]+4[ \\t\\f\\v]+classe\\(s\\)[ \\t]*\\r?\\n[ \\t]*\\(a\\|b\\)\\*aba\\(a\\|b\\)\\*[ \\t\\f\\v]+9[ \\t\\f\\v]+etats[ \\t\\f\\v]+\\->[ \\t\\f\\v]+4[ \\t\\f\\v]+classe\\(s\\)[ \\t]*\\r?\\n[ \\t]*a\\(b\\|c\\)\\*[ \\t\\f\\v]+5[ \\t\\f\\v]+etats[ \\t\\f\\v]+\\->[ \\t\\f\\v]+3[ \\t\\f\\v]+classe\\(s\\)[ \\t]*\\r?\\n[ \\t]*\\(ab\\)\\*[ \\t\\f\\v]+4[ \\t\\f\\v]+etats[ \\t\\f\\v]+\\->[ \\t\\f\\v]+3[ \\t\\f\\v]+classe\\(s\\)\\s*\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 7 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_text_l1
+      description: "Sortie de la cellule 10, ligne 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : le contrôle est nommé `re.fullmatch` côté Python et `le mini-moteur` côté Rust, 2 lignes concernées ; tout le reste de la cellule strict » (#32800, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(parite\\ du\\ nombre\\ de\\ 1\\ :\\ '0\\*\\|0\\*1\\(0\\|10\\*1\\)\\*10\\*'\\ \\ \\(22\\ noeuds\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(parite\\ du\\ nombre\\ de\\ 1\\ :\\ '0\\*\\|0\\*1\\(0\\|10\\*1\\)\\*10\\*'\\ \\ \\(22\\ noeuds\\))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 10
+          pattern: "(?m:^(parite\\ du\\ nombre\\ de\\ 1\\ :\\ '0\\*\\|0\\*1\\(0\\|10\\*1\\)\\*10\\*'\\ \\ \\(22\\ noeuds\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_text_l2
+      description: "Sortie de la cellule 10, ligne 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : le contrôle est nommé `re.fullmatch` côté Python et `le mini-moteur` côté Rust, 2 lignes concernées ; tout le reste de la cellule strict » (#32800, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(contient\\ 01\\ :\\ '1\\*00\\*1\\(0\\|1\\)\\*'\\ \\ \\(14\\ noeuds\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(contient\\ 01\\ :\\ '1\\*00\\*1\\(0\\|1\\)\\*'\\ \\ \\(14\\ noeuds\\))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 10
+          pattern: "(?m:^(contient\\ 01\\ :\\ '1\\*00\\*1\\(0\\|1\\)\\*'\\ \\ \\(14\\ noeuds\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_text_l3
+      description: "Sortie de la cellule 10, ligne 3 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : le contrôle est nommé `re.fullmatch` côté Python et `le mini-moteur` côté Rust, 2 lignes concernées ; tout le reste de la cellule strict » (#32800, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(parite\\ \\ \\ \\ \\ \\ \\ 2047\\ mots\\ jusqu'a\\ la\\ longueur\\ 10\\ :\\ 0\\ divergence\\(s\\)\\ contre)[ \\t\\f\\v]+(?:(?:le\\ mini\\-moteur|re\\.fullmatch))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(parite\\ \\ \\ \\ \\ \\ \\ 2047\\ mots\\ jusqu'a\\ la\\ longueur\\ 10\\ :\\ 0\\ divergence\\(s\\)\\ contre)[ \\t\\f\\v]+(?:(?:le\\ mini\\-moteur|re\\.fullmatch))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 10 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_text_l4
+      description: "Sortie de la cellule 10, ligne 4 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré : le contrôle est nommé `re.fullmatch` côté Python et `le mini-moteur` côté Rust, 2 lignes concernées ; tout le reste de la cellule strict » (#32800, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(contient\\ 01\\ \\ 2047\\ mots\\ jusqu'a\\ la\\ longueur\\ 10\\ :\\ 0\\ divergence\\(s\\)\\ contre)[ \\t\\f\\v]+(?:(?:le\\ mini\\-moteur|re\\.fullmatch))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(contient\\ 01\\ \\ 2047\\ mots\\ jusqu'a\\ la\\ longueur\\ 10\\ :\\ 0\\ divergence\\(s\\)\\ contre)[ \\t\\f\\v]+(?:(?:le\\ mini\\-moteur|re\\.fullmatch))[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 10 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_text_structure
+      description: "Sortie de la cellule 10 : ordre des lignes et des jetons identique au jumeau Python (tolérance « écart déclaré : le contrôle est nommé `re.fullmatch` côté Python et `le mini-moteur` côté Rust, 2 lignes concernées ; tout le reste de la cellule strict » (#32800, Tolerances, cellule 10) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*\\s*(parite)[ \\t\\f\\v]+du[ \\t\\f\\v]+nombre[ \\t\\f\\v]+de[ \\t\\f\\v]+1[ \\t\\f\\v]+:[ \\t\\f\\v]+'0\\*\\|0\\*1\\(0\\|10\\*1\\)\\*10\\*'[ \\t\\f\\v]+\\(22[ \\t\\f\\v]+noeuds\\)[ \\t]*\\r?\\n[ \\t]*contient[ \\t\\f\\v]+01[ \\t\\f\\v]+:[ \\t\\f\\v]+'1\\*00\\*1\\(0\\|1\\)\\*'[ \\t\\f\\v]+\\(14[ \\t\\f\\v]+noeuds\\)[ \\t]*\\r?\\n[ \\t]*parite[ \\t\\f\\v]+2047[ \\t\\f\\v]+mots[ \\t\\f\\v]+jusqu'a[ \\t\\f\\v]+la[ \\t\\f\\v]+longueur[ \\t\\f\\v]+10[ \\t\\f\\v]+:[ \\t\\f\\v]+0[ \\t\\f\\v]+divergence\\(s\\)[ \\t\\f\\v]+contre[ \\t\\f\\v]+(?:(?:le\\ mini\\-moteur|re\\.fullmatch))[ \\t]*\\r?\\n[ \\t]*contient[ \\t\\f\\v]+01[ \\t\\f\\v]+2047[ \\t\\f\\v]+mots[ \\t\\f\\v]+jusqu'a[ \\t\\f\\v]+la[ \\t\\f\\v]+longueur[ \\t\\f\\v]+10[ \\t\\f\\v]+:[ \\t\\f\\v]+0[ \\t\\f\\v]+divergence\\(s\\)[ \\t\\f\\v]+contre[ \\t\\f\\v]+(?:(?:le\\ mini\\-moteur|re\\.fullmatch))\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "\\A\\s*\\s*(parite)[ \\t\\f\\v]+du[ \\t\\f\\v]+nombre[ \\t\\f\\v]+de[ \\t\\f\\v]+1[ \\t\\f\\v]+:[ \\t\\f\\v]+'0\\*\\|0\\*1\\(0\\|10\\*1\\)\\*10\\*'[ \\t\\f\\v]+\\(22[ \\t\\f\\v]+noeuds\\)[ \\t]*\\r?\\n[ \\t]*contient[ \\t\\f\\v]+01[ \\t\\f\\v]+:[ \\t\\f\\v]+'1\\*00\\*1\\(0\\|1\\)\\*'[ \\t\\f\\v]+\\(14[ \\t\\f\\v]+noeuds\\)[ \\t]*\\r?\\n[ \\t]*parite[ \\t\\f\\v]+2047[ \\t\\f\\v]+mots[ \\t\\f\\v]+jusqu'a[ \\t\\f\\v]+la[ \\t\\f\\v]+longueur[ \\t\\f\\v]+10[ \\t\\f\\v]+:[ \\t\\f\\v]+0[ \\t\\f\\v]+divergence\\(s\\)[ \\t\\f\\v]+contre[ \\t\\f\\v]+(?:(?:le\\ mini\\-moteur|re\\.fullmatch))[ \\t]*\\r?\\n[ \\t]*contient[ \\t\\f\\v]+01[ \\t\\f\\v]+2047[ \\t\\f\\v]+mots[ \\t\\f\\v]+jusqu'a[ \\t\\f\\v]+la[ \\t\\f\\v]+longueur[ \\t\\f\\v]+10[ \\t\\f\\v]+:[ \\t\\f\\v]+0[ \\t\\f\\v]+divergence\\(s\\)[ \\t\\f\\v]+contre[ \\t\\f\\v]+(?:(?:le\\ mini\\-moteur|re\\.fullmatch))\\s*\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 10 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_parite_du_nombre_de_1
+      description: "« parite du nombre de 1 : » de la cellule 10, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^parite\\ du\\ nombre\\ de\\ 1\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^parite\\ du\\ nombre\\ de\\ 1\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 10
+          pattern: "(?m:^parite\\ du\\ nombre\\ de\\ 1\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_contient_01
+      description: "« contient 01 : » de la cellule 10, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^contient\\ 01\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^contient\\ 01\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 10
+          pattern: "(?m:^contient\\ 01\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c12_text
+      description: "Sortie de la cellule 12, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 12 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c15_text
+      description: "Sortie de la cellule 15, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 15 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c15_determinisation
+      description: "« Determinisation : » de la cellule 15, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?m:^Determinisation\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "(?m:^Determinisation\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 15
+          pattern: "(?m:^Determinisation\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c15_elimination
+      description: "« Elimination : » de la cellule 15, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?m:^Elimination\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "(?m:^Elimination\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 15
+          pattern: "(?m:^Elimination\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c20_text
+      description: "Sortie de la cellule 20, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 diffère du texte Python (ligne 1 : « …ter : construisez rxEx1 (un arbre) puis relancez cette cellu… » contre « …ter : construisez rx_ex1 (un AST) puis relancez cette cellul… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c22_text
+      description: "Sortie de la cellule 22 : séquence identique au jumeau Python après réconciliation des lignes déclarées (1 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#32800, Tolerances, cellule 22))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "\\AExercice\\ a\\ completer\\ :\\ chaine_ex2\\ =\\ \"\\.\\.\\.\"\\ \\ \\#\\ votre\\ expression[ \\t]*(?:\\r\\n|\\r|\\n)Indication\\ :\\ re\\.fullmatch\\ exige\\ que\\ l'expression\\ decrive\\ le\\ mot\\ ENTIER,[ \\t]*(?:\\r\\n|\\r|\\n)(du\\ premier\\ caractere\\ au\\ dernier\\ ;\\ `01`\\ seul\\ ne\\ reconnait\\ que\\ le\\ mot\\ 01\\.)[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "\\AExercice\\ a\\ completer\\ :\\ let\\ chaine_ex2:\\ Option<\\&str>\\ =\\ Some\\(\"\\.\\.\\.\"\\);\\ \\ //\\ votre\\ expression[ \\t]*(?:\\r\\n|\\r|\\n)Indication\\ :\\ le\\ mini\\-moteur\\ exige\\ que\\ l'expression\\ decrive\\ le\\ mot\\ ENTIER,[ \\t]*(?:\\r\\n|\\r|\\n)(du\\ premier\\ caractere\\ au\\ dernier\\ ;\\ `01`\\ seul\\ ne\\ reconnait\\ que\\ le\\ mot\\ 01\\.)[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c24_text
+      description: "Sortie de la cellule 24, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

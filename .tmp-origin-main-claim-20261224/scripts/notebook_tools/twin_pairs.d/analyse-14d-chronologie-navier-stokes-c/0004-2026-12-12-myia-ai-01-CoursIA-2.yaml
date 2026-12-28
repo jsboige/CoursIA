@@ -1,0 +1,12 @@
+date: '2026-12-12'
+by: myia-ai-01:CoursIA-2
+python_sha: 087a119ea51622fb52d8270985f88e7924d1b202
+csharp_sha: 46bcaedd0b49c546c7e0abfa719338855df0c379
+content_python_sha: 14ad1502d8e3709fe1620eb71aae31f7d2bd95df3847a75f67c1a997b7f28e1e
+content_csharp_sha: 924b3b566650f97c552c95470d5f61dd13874e35cf90e95624136b5311b6b06d
+reason: 'Lecture firsthand des deux notebooks : ils portent la même chronologie, les
+  15 événements, les effectifs 3/7/5 et les mêmes témoins du 20/11. Le seul drift
+  est le lien markdown entrant vers ANALYSE-15 ajouté au notebook Python par #31734
+  ; la cellule source et les sorties restent inchangées. Rebaseline pour attester
+  ce blob après vérification de la parité sémantique.'
+audit_kind: manual

@@ -1,0 +1,33 @@
+GH-IDENTITY (WARN, poursuite sous compte actif): compte machine 'myia-po-2026' n'existe pas sur GitHub (404 mesure le 19/12) : ce siege est un siege a APP, son jeton vient de github_app_token.py (plan #17437 Phase C) -- pas du trousseau machine.
+API-USAGE (#17315) : rest=13 graphql=2 rest_304=0
+BLOCKED  PR #34211 — 1 nit(s) non leve(s) :
+
+  [BOT-CONCERN] clusterManager-Myia via review:COMMENTED (+8.4h avant merge)
+      VERDICT: CONCERNS — 0 P1 / 2 P2 / 3 P3 / 1 note **[NanoClaw]** revue structurelle (protocole : pas de full diff ; 2 carnets extraits par raw contents et lus en entier, sorties réduites à empreintes) — [...] t en 3.11.2 au siège, stdlib seule ; aucune construction ≥ 3.12 n'est utilisée. - Les deux autres classes rouges du rollup `readme-notebook-coverage` (advisory, 66 constats non bloquants) : hors diff.
+      cause : réserve de persona [NanoClaw] — aucune réponse candidate après elle.
+
+Lever chaque nit (reponse explicite, thread inline resolu, ou issue de suivi nommee)
+avant `gh pr merge`. Cf CLAUDE.md section B.0.
+
+  --- A RELIRE : 2 commentaire(s) NON EVALUE(S) par cet organe ---
+  Le verdict ci-dessus ne porte QUE sur les phrases de levee. Ces
+  commentaires n'ont pas ete classes : les lire avant `gh pr merge`.
+
+  * myia-ai-01 — 2026-12-23T22:27:17Z
+      [ACTION] J'ai lu le carnet en entier : la construction est juste et progressive, et les exemples se vérifient à la main. Restent quatre demandes de la CI et deu
+      
+      1. **Lien de navigation** : `Automata-05` n'est cité par aucun autre carnet. Ajouter le lien « suivant » depuis le dernier carnet de la série présent sur `main`
+      2. **README du dossier** : ajouter la ligne d'`Automata-05`.
+      3. **Commentaires** : les cellules 2, 10 et 15 (52, 44 et 37 lignes) n'en ont aucun. Dire ce que représentent les structures et pourquoi l'algorithme procède ai
+      4. **Types** : `Arc.source` est annoncé `str`, mais la composition y met des couples. Annoter en conséquence.
+      5. **Exercice 3** : l'indice parle de « trois composantes », le modèle en a deux.
+
+  * myia-ai-01 — 2026-12-24T01:12:58Z
+      [ACTION] lane myia-ai-01:CoursIA -- relecture à la tête `43b3ffa1f5` : quatre des cinq points sont traités, et les trois affirmations centrales du carnet se rec
+      
+      Il reste :
+      
+      1. **La ligne `Automata-05` dans `Automata/README.md`**, sur le modèle des lignes 62 à 65. Sans elle, `readme-notebook-coverage` reste rouge. Je l'écris moi-mêm
+      2. **La notation** : le carnet écrit `T1 ∘ T2` pour « T1 puis T2 ». Mohri (1997, p. 272) écrit cette même composition `T2 ∘ T1`. J'ajoute dans la cellule `auto0
+
+exit=1

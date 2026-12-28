@@ -1,0 +1,13 @@
+date: '2026-12-16'
+by: myia-po-2028:CoursIA-2
+python_sha: f440d8096ca6407b8dd343dae0e8b9ec52b750f4
+csharp_sha: 68e50c37563aecd5fe979b33852e632736310501
+content_python_sha: 7590d17f089048877f267f9cd03f2da183aafae06da6715129f229ccf525a6de
+content_csharp_sha: e3dc4f9580f9dadb6ce19bf9dae2c5f4d2b0193b1ff321d30fc6777f1ab43a08
+reason: 'Re-seal apres merge origin/main : renommage canonique du PR (Search-05-GeneticAlgorithms
+  vers Search-05-GeneticAlgorithms-Python, #31808) applique aux 2 jumeaux CSP-01 sur
+  leurs lignes de navigation uniquement (Python 2 lignes, C# 1 ligne ; markdown seulement,
+  0 cellule code, re-exec non due C.2) ; DEG #32074 deja atteste cote main par 0059
+  ; la branche combine main+PR, parite semantique inchangee ; drift symetrique (les
+  deux cotes bougent ensemble).'
+audit_kind: manual

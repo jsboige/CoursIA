@@ -1,0 +1,11 @@
+date: '2026-12-11'
+by: myia-ai-01:CoursIA-2
+python_sha: e3b857570c75ac098c170105c128a50aba044046
+csharp_sha: 698674aac2def409649d1615d7ff25d40f00523c
+content_python_sha: 33f24da3691f6a22c1e2c6192ee1879d00ef97cc8690b679fb6342ed1ef42242
+content_csharp_sha: e8c583981705b637ef222c752a02b1b55c64b61712f04bf2088395eca27da4b2
+reason: 'relecture du diff complet du jumeau C# : deux lignes de commentaire francais
+  ajoutees a la cellule 12 (garde Uncommented code), sorties re-executees sur .net-csharp
+  (13/13 cellules, 0 erreur) ; le carnet source Python est inchange, aucune autre
+  cellule du jumeau n''est touchee'
+audit_kind: manual

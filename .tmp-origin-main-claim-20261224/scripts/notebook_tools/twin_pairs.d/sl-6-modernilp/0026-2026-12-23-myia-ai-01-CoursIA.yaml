@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: 89f37ea60391e94d99f9a3ad7ef49d826e974cf8
+csharp_sha: 8232cf51b743b3d2fb8cc4cafe9178393eba2e8d
+content_python_sha: ce5ae35ce8574291c6e7c2816debcbacd9fcd43d7dd8aa4f8ad22ee8fed82a56
+content_csharp_sha: a291326e74e56db3972ed330e8199cd12d5c829847c95e5a182d1711004b26eb
+reason: 'relu sur main : cote Python, #33791 rend Aleph, Popper et dILP installables
+  sous Linux et macOS ; memes programmes appris, confiance globale dILP 0.9955 au
+  lieu de 0.9958, la parite tient'
+audit_kind: manual

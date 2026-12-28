@@ -1,0 +1,14 @@
+date: '2026-12-05'
+by: myia-po-2024:CoursIA
+python_sha: e8076b90e15724642dae91ffb02ff49d16ba1f89
+csharp_sha: c61c6bee7cda359baca21f8a26691bb988458f9b
+content_python_sha: 8d6a65f63ec6f4dec6d9d9ed392a3db34be7fec837b968ac74b1eb2639e51c74
+content_csharp_sha: 82b28a91ee646e2ef05ad308812c2153758e61d5e5c11dae5b44e4cd4ad22513
+rust_sha: c7de077b7bc0ed327f7ac469f9885d7db26f95ce
+content_rust_sha: 0e1995db31aba54cd3de27469e9e75c57a61b14d4249ca46c5b4e818e4675e2e
+reason: 'Relu les deux cotes: Python byte-identique a origin/main (git diff --quiet),
+  C# porteur seul du delta -- 2 cellules markdown, retrait d identifiants de lecon
+  internes (C146/C148) et du bloc Lecons cross-cycle; 0 cellule code, 0 sortie, 0
+  execution_count, 47/98 cellules-sorties inchangees. Delta non-structurel d un seul
+  cote, aucune rupture de parite.'
+audit_kind: manual

@@ -1,0 +1,4 @@
+GH-IDENTITY (WARN, poursuite sous compte actif): compte machine 'myia-po-2026' n'existe pas sur GitHub (404 mesure le 19/12) : ce siege est un siege a APP, son jeton vient de github_app_token.py (plan #17437 Phase C) -- pas du trousseau machine.
+API-USAGE (#17315) : rest=2 graphql=2 rest_304=0
+OK  PR #34351 — aucun nit non leve.
+exit=0

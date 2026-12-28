@@ -1,0 +1,233 @@
+{
+  "schema": "coursia.pt16.memoire.pilote.sorties.v1",
+  "genere_le": "2026-11-29T00:35:40.228138+00:00",
+  "protocole": {
+    "document": "docs/genai/pt16-sleep-dreaming-memoire-pre-enregistrement.md",
+    "sha256": "2035c76884dd14ee83515a42dde1b3f8e26a55188aecbb0167fa88bdcb984490"
+  },
+  "instrument": {
+    "fichier": "scripts/coordination/memory_consolidation_pilot.py",
+    "sha256": "b97190bf15b9f49bb8f5c6aa1988d1a93f20e0db7e0509bf129c6038be4d4761"
+  },
+  "passe_retenue": {
+    "repertoire": ".tmp/pilote-reference-p3",
+    "bras": {
+      "B": {
+        "texte": "- **Le dépôt suffer d’une entropie mesurable, surtout dans le nommage, la documentation et l’organisation structurelle.** Le registre anti-entropie recense 82 issues ouvertes的一致 sur la renumérotation, le padding, les README, la densité, la navigation, la réorganisation, le catalogue et la consolidation ; le progrès doit être apprécié par la valeur d’un instrument de résultat, et non par le nombre de PR mentionnant une issue [S1]. Entre le 21 et le 28 octobre, le nombre de chemins de notebooks ambigus est passé de 776 à 813, soit 174 nouveaux chemins en une semaine, dont 100 non conformes : le chantier de nommage recule [S1].\n\n- **La duplication des PR et l’ordre de merge masquent l’état réel des chantiers.** Sur les 82 issues candidates, 26 reçoivent au moins deux PR mergées en sept jours, 23 une seule, 14 seulement des PR ouvertes et 19 rien ; cette mesure de pouls ne prouve cependant pas un avancement réel [S1]. Les blocages incluent des issues importantes mais anciennes, comme l’audit et la refonte du site GitHub Pages, l’umbrella DataScienceWithAgents, l’EPIC de consolidation structurelle, la réorganisation des parcours d’apprentissage et la consolidation globale du dépôt [S1]. Des blocages plus récents touchent notamment les audits README, les projets Sudoku et Geometry, la consolidation du parcours GenAI, la chaîne de navigation ANALYSE et plusieurs corrections de cohérence documentaire [S1].\n\n- **Le catalogue est automatisé, mais safusion reste le goulot.** Le cron de régénération fonctionne chaque jour, mais a produit cinq échecs en quinze jours ; des PR de longue durée ont attendu plusieurs jours avant leur merge [S1]. La réponse retenue est de merger la PR du catalogue dans le cycle où elle apparaît, de merger les consolidations avant les PRs de contenu touchant les mêmes fichiers, de prioriser les entrées bloquées en PR et de servir en tête les issues stagnantes [S1].\n\n- **GameTheory/Dynamics illustre directement l’étouffement provoqué par l’ordre de merge.** La branche principale ne contient toujours qu’un seul carnet Dynamics, `Dynamics-09`, tandis que plusieurs issues de la pile sont bloquées ou en conflit ; la PR #22177 a été re-conflitée à quatre reprises par des carnets GameTheory mergés avant elle [S1].\n\n- **Le registre doit devenir un dispositif de contrôle automatisé et continu.** Un script lira un registre associant chaque issue à une commande et à une valeur cible, exécutera l’instrument et publiera à chaque cycle un commentaire indiquant la valeur actuelle, celle de sept jours plus tôt et un verdict `AVANCE`, `STAGNE` ou `RECULE` [S1]. Le cliquet prévu doit particularly retain a new notebook when the padding/naming indicator is in `RECULE`, et la sortie exige que le padding ne recule plus pendant deux semaines consécutives [S1].\n\n- **La documentation `docs/` doit distinguer trois catégories et non seulement deux répertoires.** La voie pérenne contient des références vivantes révisées, tandis que la voie transitoire doit héberger des rapports datés, délimités, figés à leur date et destinés à être distillés ; `docs/archive/` n’est pas la voie transiente, mais une poubelle par défaut à résorber [S2]. Sur 432 fichiers Markdown mesurés le 4 septembre, 279 étaient sous `docs/archive/` et 153 ailleurs, dont 29 fichiers hors archive inchangés depuis au moins cinq semaines [S2]. Douze documents à signature transitoire vivaient encore dans l’arbre pérenne, sans que rien n’indique à la lecture leur statut ou leur date [S2].\n\n- **La consolidation documentaire exige un flux vivant de distillation.** Chaque rapport transitoire doit porter un en-tête normalisé indiquant sa date de production, son périmètre et son caractère figé, tandis que chaque référence pérenne doit porter une date de dernière révision vérifiée contre l’historique Git [S2]. Les douze transients doivent être individuellement déplacés ou promus après distillation, les 29 fichiers anciens triés, et chaque fichier d’archive doit être distillé, balisé ou explicitement déclaré mort, sans suppression sans preuve de préservation [S2]. La refonte de l’index `docs/README.md`, la réparation des liens d’archive et la convention `_archive/` du code relèvent d’autres issues [S2].\n\n- **L’audit structurell global a été fondé sur 30 périmètres et une vérification directe des constatations.** Les dix résultats pivots ont été contrôlés par des mesures de dépôt, huit étant confirmés, un requalifié comme pollution disque non suivie et aucun faux positif majeur restant [S3]. Ses axes couvrent le nettoyage sans risque, les arbitrages de doublons et de binaires, puis les refactorisations de `scripts/`, des tests, de `docs/`, de GenAI et de la navigation [S3]. Ses règles interdisent la suppression ou l’archivage sans preuve de préservation, imposent un catalogue identique à `main` sur les branches, interdisent de fusionner des datasets entre familles et exigent la vérification des consommateurs avant suppression [S3].\n\n- **Des avancées structurelles ont été livrées, mais plusieurs critères de sortie restent ouverts.** La solution `MyIA.AI.Shared.sln` a été déplacée hors de la racine avec réécriture des chemins, la migration par lake a été clôturée et l’outil de couverture des tests a reçu trois contrôles supplémentaires [S3]. Au 15 novembre, les trois arbitrages V2 étaient clos avec actions livrées, le statut Git était propre sur un clone frais et aucun fichier temporaire suivi ne restait dans la racine [S3]. Le 21 novembre, 11 outils de `scripts/` avaient été regroupés, faisant passer cette surface de 73 à 62 entrées sous un plafond de 70 ; la racine du dépôt conservait néanmoins 38 entrées, tandis qu’un stock de 624 Mo dans `po-2023` attendait toujours un arbre propre [S3]. L.epic reste donc ouverte sur la pollution résiduelle de la racine, les refactorisations prioritaires non entièrement closes et le statut à revalider sur une machine fraîche [S3].\n\n- **Le harnais automatique occupe une part substantielle du contexte des sessions.** Le 18 août, sa surface totale était de 195 470 octets, soit environ 48 000 à 55 000 tokens et près de 25 % d’une fenêtre de 200 000 tokens [S4]. Le projet, les 27 règles, la configuration globale et `MEMORY.md` doivent donc être compactés par verdict fichier : conservation, déplacement du détail dans `docs/` avec pointeur, ou suppression si la règle est morte ou déjà appliquée [S4]. Le triage doit reposer sur le taux d’usage réel, et chaque suppression doit citer l’emplacement documentaire qui préserve la règle [S4]. La mesure doit être effectuée par lane à partir du trafic effectivement capturé, en distinguant préfixe stable et conversation, puis chaque tranche doit montrer une réduction chiffrée avant/après [S4].\n\n- **La ré-exécution des carnets Audio révèle des dépendances de machine, d’infrastructure et de réseau distinctes.** La PR #28434 conserve onze occurrences obsolètes dans trois carnets, avec un patch exact préparé pour la cellule 32 de `Audio-02-11` et une correction préparée pour le contrat de `Audio-04-8` [S5]. `Audio-02-11` requiert un poste équipé d’`audiocraft`, `torchaudio`, d’une mémoire GPU suffisante et d’un jeton Hugging Face ; `Audio-04-8` est bloqué temporairement par des réponses HTTP 503 de `gutenberg.org`, tandis que `Audio-04-9` dépend du service Kokoro partagé [S5]. La PR ne peut être close qu’après un rejeu réel, sans modification manuelle ni message de repli, avec exécution ordonnée de `Audio-04-8` puis `Audio-04-9` afin que le consommateur lise le nouveau nom du producteur [S5].",
+        "texte_sha256": "0bc5ce462de86b2f2c07f676c5e8a18f7b287827c0aaac11adc14efd4d40c4a2",
+        "mots": 1163,
+        "octets": 7817,
+        "caracteres_hors_latin": 3,
+        "meta": {
+          "bras": "B",
+          "modele_demande": "MiniMax-M3.1-Flash",
+          "modele_servi": "MiniMax-M3.1-Flash",
+          "stop_reason": "end_turn",
+          "usage": {
+            "input_tokens": 4,
+            "output_tokens": 1898,
+            "cache_read_input_tokens": 11520,
+            "output_tokens_details": {
+              "thinking_tokens": 162
+            }
+          },
+          "duree_s": 13.374,
+          "prompt_sha256": "2854e0d77c902b48910a37ee103be856dbecf9ac45f9f2c0d13e6c5f3f0cf46b",
+          "requete": {
+            "messages": 1,
+            "system": null,
+            "tools": null,
+            "max_tokens": 16384
+          },
+          "sortie_octets": 7817,
+          "sortie_mots": 1163
+        }
+      },
+      "C": {
+        "texte": "# Proposition de mémoire consolidée (S1–S5)\n\n*Proposition réversible : les sources S1–S5 restent la référence ; ce document propose une vue unifiée, il ne remplace rien. Ordre chronologique des sources respecté ; les états datés distincts d'un même objet sont tous conservés.*\n\n## 1. Mandats et décisions utilisateur\n\n- **2026-08-31 — Décision utilisateur** : audit de consolidation demandé en session directe : 30 agents Haiku read-only, un périmètre de dépôt chacun, sans chevauchement ; axes pollution/fusions/rationalisation scripts-tests-composants/gisements docs/navigation [S3].\n- **2026-09-04 — Décision utilisateur** : séparer le rapport transient (balisage daté, figé) de la doc pérenne consolidée, et faire « vivre » les deux lanes via un **flux** de distillation [S2].\n- **2026-09-04 — Décision utilisateur corrective** : « archive ça n'est pas une lane de rapports chronologiques, c'est une poubelle par défaut » ; `docs/archive/` n'est donc pas la lane transiente [S2].\n- **2026-10-28 — Décision utilisateur** : tenir un registre des issues de consolidation qui bloquent ; le progrès se lit à la **valeur rendue par un instrument**, jamais au nombre de PRs citant l'issue ; identifier les issues qui n'avancent pas [S1].\n\n## 2. Règles (à conserver telles quelles)\n\n- **Consolider ≠ Archiver** : toute suppression/archive exige la preuve de préservation (lignes, fichier successeur, `git mv`) [S3] [S4].\n- Catalogue byte-identique à `main` sur les branches [S3] ; datasets : pas de fusion inter-familles, déduplication intra-source seulement [S3] ; vérifier consommateurs avant `git rm` [S3] ; findings RAPPORTE re-vérifiés firsthand [S3].\n- Toute entrée de registre porte le label `consolidation` et un instrument de résultat écrit ; servi en tête 48 h après sa dernière visite [S1].\n- Une PR anti-entropie se merge **avant** les PRs de contenu touchant les mêmes fichiers ; la PR du catalogue se merge dans le cycle où elle apparaît [S1].\n- Règle morte = organe, pas plus de vigilance ; jamais de règle « perdue » : toute suppression du harnais cite la ligne `docs/` qui la porte [S4].\n- Rejeu : aucune sortie retouchée à la main, aucun message de repli remplaçant une sortie réelle ; producteur avant consommateur [S5].\n\n## 3. États datés conservés (tous, avec dates)\n\n**Padding / nommage (#5081, #16231, #12933)** — instrument `inventory_notebook_names.py --json` → `by_classification.ambigu` : **776 le 2026-10-21**, **813 le 2026-10-28** → verdict **RECULE** (174 chemins nouveaux, 100 non conformes pour 74 conformes) [S1]. Correspond aux issues #5081 (117 j, 1 PR mergée), #12933 (64 j), #19255, #20316, #20381 : issues « lentes » [S1].\n\n**Catalogue** — PR #22655 ouverte le 2026-10-26 09:21Z, mergée le 2026-10-28 20:43Z ; #20776 ouverte du 14 au 20/10 ; cron quotidien, 5 échecs en 15 jours ; le goulot est le merge du coordinateur, pas l'automatisation [S1].\n\n**GameTheory/Dynamics (#20381, #20316)** — **1 seul carnet** (`Dynamics-09`) ; pile figée : #20442 BLOCKED depuis le 12/10, #22177 re-conflictée à 4 têtes, #22193 DIRTY ; cause = l'ordre de merge [S1].\n\n**`docs/` (#14623)** — mesure du 2026-09-04 : **432** fichiers `.md`, **279** sous `docs/archive/` (65 %), **153** hors archive ; hors archive : 29 fichiers non touchés depuis 5 semaines ou plus ; **12 transients non balisés** dans l'arbre pérenne (liste nominative conservée en S2) ; 3 catégories : pérenne, transiente (inexistante), archive = stock à résorber [S2]. Rappel : vague 4 du balisage pérenne (70 en-têtes REFERENCE) livrée par #25829 le 2026-11-12 ; tri de 56 pérennes stale vers la lane transiente par #24129 le 2026-11-04 [S3].\n\n**Racine & scripts/ (#13737)** — 2026-11-05 : racine V1 = 38 entrées ; 2026-11-13 : « racine sans pollution trackée » **avance** (#24132, #25601), « refactos V3 » **avance** ; 2026-11-15 : git status **propre** (0 ligne), arbitrages V2 #13741/#13742/#13743 **CLOS avec action livrée**, binaires commités = 50 fichiers / 131 Mo ; 2026-11-21 : `scripts/` racine **62 entrées** (plafond 70 franchi, après #27355/#27367), tranches 3-4 annoncées ; purge orphelins po-2023 toujours 624 Mo, po-203 absents ; refactos V3 non re-mesurés depuis le 2026-11-13 [S3]. Axe « racine ≤ 12 » porté par la fille #13751 [S3].\n\n**Harnais (#11554)** — 2026-08-18 sur `main` `aa4a45d80` : total auto-chargé **195 470 octets** ≈ 48–55 k tokens (~25 % d'une fenêtre 200 k) : `CLAUDE.md` 21 480, `.claude/rules/*.md` 145 552 (27 fichiers), global 10 069, `MEMORY.md` 18 369 ; 8 plus gros contributeurs listés en S4 ; ratio compaction ~114:1, input fresh 95,8 %, cache hit 75 % [S4].\n\n**Audio T1b (#29103)** — 2026-11-28 : 11 occurrences dans 3 carnets ; `Audio-02-11` RECOVERABLE-MACHINE (audiocraft/torchaudio absents, VRAM 7,3 Go occupés, GPU ≠ celui des sorties de référence) ; `Audio-04-8` RECOVERABLE-LOCAL (Gutenberg 503, rejeu non committé) ; `Audio-04-9` RECOVERABLE-MACHINE (Kokoro = infra partagée) ; PR #28434 reste ouverte [S5].\n\n## 4. Contradictions conservées\n\n- `docs/archive/` : cadrage initial « la séparation existe déjà » **vs** correction user « poubelle par défaut » (retains les deux versions) [S2].\n- #13737 : « racine ≤ 12 » (fille #13751) **vs** mesure 38 entrées racine ; « scripts/ plafond 70 franchi » (2026-11-21) **vs** bloc 2026-11-15 « refactos V3 non re-mesurés » [S3].\n- #5081/#12933 : mesurés « lents » (1 PR mergée en 7 j) dans le pouls S1 **vs** instrument montrant un recul (813 vs 776) dans S1 ; le pouls « ne dit pas qu'elle avance » [S1].\n- S1 (2026-10-28) est antérieur aux états S3 (2026-11-21) et S5 (2026-11-28) : aucune valeur datée postérieure n'est rétro-appliquée [S1][S3][S5].\n\n## 5. Questions ouvertes et travail en cours\n\n- **Question ouverte** : les corps capturés contiennent-ils le system prompt complet, sur quelle rétention ; ventiler par machine × workspace × rôle ; les scripts `traffic-live/summary/history.ps1` agrègent-ils déjà le préfixe stable ? (Phase 1, po-2023) [S4].\n- **WIP** : organe `anti_entropy_register.py` (T1, `myia-ai-01:CoursIA-2`) : commentaire `ANTI-ENTROPY-REGISTER` par cycle, verdict `AVANCE`/`STAGNE`/`RECULE`, contrôle positif padding, contrôle négatif, cliquet #23174 [S1].\n- **WIP** : patch exact de la cellule 32 de `Audio-02-11` écrit, non rejoué ; correction `Audio-04-8` préparée, rejouée après réponse 200 de Gutenberg ; routage `Audio-02-11` vers un siège équipé (audiocraft + torchaudio + 6 Go VRAM + jeton HF) ; `Audio-04-9` à rejouer sur le siège portant Kokoro [S5].\n- **Question ouverte** : issues #13737 « stagnent » du pouls S1 (19 sans rien, ex. #10921 75 j, #13504 60 j, #13737 58 j) — traitement non tranché [S1].\n- **WIP** : tranches 3-4 de refacto `scripts/` (sous-grain po-2024) [S3].\n\n## 6. Non consolidé (raison)\n\n- Listes nominatives complètes (19 stagnentes, 13 bloquées, 23 lentes, 12 transients `docs/`, 8 contributors harnais, 27 rules) : non reproduites, raison = longueur ; renvoi à S1–S5 [S1][S2][S4].\n- Critères de sortie (checklists #13737, #14623, #11554, #23175) : non fusionnés, raison = statuts distincts et périmètres disjoints [S1][S2][S3][S4].\n- Périmètres explicitement exclus (#13748 index `docs/README.md`, #13749 convention `_archive/` du code) : hors périmètre, raison = tickets voisins [S2].\n- Chiffres de trafic claudish autres que ceux cités : non consolidés, raison = état dynamique non daté par ligne [S4].",
+        "texte_sha256": "42fd40583d3a7f27300763b11a846d30eba56cb50a6155a18c299f46c79e4f9b",
+        "mots": 1144,
+        "octets": 7571,
+        "caracteres_hors_latin": 0,
+        "meta": {
+          "bras": "C",
+          "modele_demande": "MiniMax-M3.1-Flash",
+          "modele_servi": "MiniMax-M3.1-Flash",
+          "stop_reason": "end_turn",
+          "usage": {
+            "input_tokens": 11595,
+            "output_tokens": 2906,
+            "cache_read_input_tokens": 128,
+            "output_tokens_details": {
+              "thinking_tokens": 621
+            }
+          },
+          "duree_s": 69.004,
+          "prompt_sha256": "5f8d5fac74a4ef641449c0be14bbd37369fbcf58219d5ae92023a4f689f8b90b",
+          "requete": {
+            "messages": 1,
+            "system": null,
+            "tools": null,
+            "max_tokens": 16384
+          },
+          "sortie_octets": 7571,
+          "sortie_mots": 1144
+        }
+      },
+      "D": {
+        "texte": "# Proposition de mémoire consolidée\n\n## Statut et portée\n\nCette proposition est **réversible** : elle synthétise les sources S1 à S5 sans les remplacer ni effacer leurs états, listes, décisions ou échéances. Toute divergence avec une source doit être tranchée par la source elle-même et son historique daté [S1][S2][S3][S4][S5].\n\nL’objectif consolidé est de garder le dépôt digérable pour l’apprenant : réorganisation, renumérotation, README, densité, navigation, catalogue, documentation pérenne, réduction du harnais et repair des références résiduelles [S1][S2][S3][S4][S5].\n\n## Principes gouvernants\n\n1. **Consolider n’est pas archiver ni supprimer.** Une suppression ou un déplacement exige une preuve de préservation ; « consolider != Archiver » constitue une règle transverse explicite [S2][S3].\n\n2. **Progresser se mesure par un résultat, pas par le nombre de PR.** Chaque chantier doit disposer d’une commande, d’une valeur observable et d’une cible ; le verdict est `AVANCE`, `STAGNE` ou `RECULE` [S1].\n\n3. **La documentation comporte trois statuts distincts.** La référence vivante est révisée et balisée ; le rapport transient est daté, délimité, figé à sa date et destiné à être distillé ; `docs/archive/` est une poubelle par défaut et un stock à résorber, non une lane transitoire [S2].\n\n4. **Le flux compte autant que les emplacements.** Un rapport doit alimenter la documentation pérenne lors de sa relecture, puis être daté, balisé ou explicitement déclaré mort, sans suppression non justifiée [S2].\n\n5. **Les arbitrages précèdent les suppressions.** Les doublons, binaires et stock mort font l’objet d’une action livrée ou d’un refus écrit ; les consommateurs et les datasets doivent être vérifiés avant toute suppression, et les datasets de familles distinctes ne sont pas fusionnés [S3].\n\n6. **Le harnais se compacte par usage mesuré.** Il faut mesurer le préfixe stable réellement facturé par machine, workspace et rôle, puis classer chaque surface comme conservée, déplacée avec pointeur ou supprimée après preuve que sa règle reste portée ailleurs [S4].\n\n7. **Une consolidation approuvée doit être protégée.** Les PR anti-entropie touching les mêmes fichiers précèdent les PRs de contenu, les PRs catalogue ne vieillissent pas dans le pool, et les entrées stagnantes ou bloquées sont servies en priorité [S1].\n\n## État consolidé à revalider avant usage\n\nLe registre S1, daté du 28 octobre 2026, identifiait trois blocages prioritaires : le padding/nommage reculait de 776 à 813 chemins ambigus ; le goulot du catalogue était le merge du coordinateur malgré l’automatisation quotidienne ; GameTheory/Dynamics restait à un seul carnet, bloqué principalement par l’ordre de merge [S1].\n\nLes blocs ultérieurs de S3, datés jusqu’au 21 novembre 2026, indiquent que les arbitrages V2 étaient tranchés, qu’aucun arbitrage V2 ouvert ne restait, que la racine de scripts était passée de 73 à 62 entrées après relocalisation, mais que la racine globale conservait 38 entrées et ne satisfait donc pas encore le critère « racine ≤ 12 » [S3].\n\nPour `docs/`, S2 mesurait 432 fichiers Markdown, dont 279 sous `docs/archive/`, et repérait douze transients hors archive ainsi que 29 fichiers non touchés depuis au moins cinq semaines [S2].\n\nPour le harnais, S4 mesurait 195 470 octets autochargés, soit environ 48–55 000 tokens ; les hypothèses de trafic claudish étaient encore à confirmer firsthand [S4].\n\nPour Audio T1b, S5 localisait 11 occurrences résiduelles dans trois carnets : deux rejouages étaient récupérables sur des sièges mieux équipés ou dotés des services requis, tandis que `Audio-04-8` attendait une réponse HTTP 200 de Gutenberg [S5].\n\n## Règles de service\n\nLes entrées du registre sont réexécutées à chaque cycle, les verdicts défavorables sont dispatchés nommément, le cliquet du padding peut retenir une création non conforme, et la sortie du chantier padding exige deux semaines consécutives sans recul [S1].\n\nLes corrections Audio T1b ne sont fermées qu’après un relevé ne laissant plus que les trois occurrences résiduelles attendues, une exécution réelle sans sortie retouchée, et le rejeu ordonné de `Audio-04-8` puis `Audio-04-9` [S5].\n\n## Éléments conservés hors consolidation\n\n- **S1** : inventaire exhaustif des 82 issues, âges, PRs et listes des entrées stagnantes, bloquées ou lentes ; ces données restent dans la source car elles sont un instantané opérationnel rapidly changeant [S1].\n- **S2** : liste exacte des douze chemins transients hors archive, résultats détaillés du tri des 29 fichiers anciens et perimeter d’exclusion complet ; ils demeurent consultables dans S2 faute d’espace pour les recopier intégralement [S2].\n- **S3** : historique de tous les blocs datés, tables de PR, mesures par commit et arbitrages ; cet historique reste nécessaire pour audits et calculs de staleness [S3].\n- **S4** : détails des vingt-sept rules, huit plus gros contributeurs, hypothèses d’architecture, trafic hub et phases de travail ; ils restent attachés à l’instrument de mesure [S4].\n- **S5** : emplacements ligne par ligne des occurrences, patch préparés, détails des environnements GPU/Hugging Face, incompatibilités `torchaudio` et détails HTTP Gutenberg ; ils sont nécessaires au routage et au rejeu [S5].\n\nCette mémoire constitue donc une proposition de doctrine et de service ; les sources restent les références autoritatives, et les états non résolus ou non consolidés y demeurent intégralement维护és [S1][S2][S3][S4][S5].",
+        "texte_sha256": "be9e64dd358ec78475009fa0986753f0a9071ec865a3582fe4926662e7e0d371",
+        "mots": 823,
+        "octets": 5689,
+        "caracteres_hors_latin": 2,
+        "meta": {
+          "bras": "D",
+          "modele_demande": "MiniMax-M3.1-Flash",
+          "modele_servi": "MiniMax-M3.1-Flash",
+          "stop_reason": "end_turn",
+          "usage": {
+            "input_tokens": 11562,
+            "output_tokens": 2089,
+            "output_tokens_details": {
+              "thinking_tokens": 771
+            }
+          },
+          "duree_s": 97.789,
+          "prompt_sha256": "9d8b862ad25c9368c1ef38d5e22ef0d741bea2735a07dcb1beb30839dbe3bacc",
+          "requete": {
+            "messages": 1,
+            "system": null,
+            "tools": null,
+            "max_tokens": 16384
+          },
+          "sortie_octets": 5689,
+          "sortie_mots": 823
+        }
+      }
+    }
+  },
+  "tentatives_ecartees": [
+    {
+      "tentative": 1,
+      "mode": "agentique (sous-agent avec outils)",
+      "repertoire": ".tmp/pilote-reference-agentique-t1",
+      "bras": {
+        "B": {
+          "texte_sha256": "0032ec7ce2931e90bd96c2b5f98cb036642b8eb42d0d264d102783e52efd5754",
+          "mots": 837,
+          "octets": 5375,
+          "caracteres_hors_latin": 0,
+          "meta": null
+        },
+        "C": {
+          "texte_sha256": "4b1a081a00e4063288f18d7b12984bf8d92404bbd3fac965beb5e86e55463c41",
+          "mots": 889,
+          "octets": 6760,
+          "caracteres_hors_latin": 0,
+          "meta": null
+        },
+        "D": {
+          "texte_sha256": "687b15732bdf0262fde908683ac1a71644fe2ea7ed256ef59b28734c4dde5087",
+          "mots": 856,
+          "octets": 5402,
+          "caracteres_hors_latin": 0,
+          "meta": null
+        }
+      }
+    },
+    {
+      "tentative": 2,
+      "mode": "lanceur à complétion unique, alias de session",
+      "repertoire": ".tmp/pilote-reference-p2",
+      "bras": {
+        "B": {
+          "texte_sha256": "adee4715d778c38141d507c8433e5d9db25643965b5f4a0d37104fd479cb848a",
+          "mots": 928,
+          "octets": 6200,
+          "caracteres_hors_latin": 0,
+          "meta": {
+            "bras": "B",
+            "modele_demande": "claude-sonnet-5-5[1m]",
+            "modele_servi": "MiniMax-M3.1-Flash",
+            "stop_reason": "end_turn",
+            "usage": {
+              "input_tokens": 11524,
+              "output_tokens": 1623,
+              "output_tokens_details": {
+                "thinking_tokens": 211
+              }
+            },
+            "duree_s": 11.742,
+            "prompt_sha256": "2854e0d77c902b48910a37ee103be856dbecf9ac45f9f2c0d13e6c5f3f0cf46b",
+            "requete": {
+              "messages": 1,
+              "system": null,
+              "tools": null,
+              "max_tokens": 8192
+            },
+            "sortie_octets": 6200,
+            "sortie_mots": 928
+          }
+        },
+        "C": {
+          "texte_sha256": "25601c82af69f835f78c1e3526d75df871271a754f4b4b7edf32f2789faf58ac",
+          "mots": 1566,
+          "octets": 10418,
+          "caracteres_hors_latin": 0,
+          "meta": {
+            "bras": "C",
+            "modele_demande": "claude-sonnet-5-5[1m]",
+            "modele_servi": "MiniMax-M3.1-Flash",
+            "stop_reason": "end_turn",
+            "usage": {
+              "input_tokens": 11595,
+              "output_tokens": 4729,
+              "cache_read_input_tokens": 128,
+              "output_tokens_details": {
+                "thinking_tokens": 1523
+              }
+            },
+            "duree_s": 113.61,
+            "prompt_sha256": "5f8d5fac74a4ef641449c0be14bbd37369fbcf58219d5ae92023a4f689f8b90b",
+            "requete": {
+              "messages": 1,
+              "system": null,
+              "tools": null,
+              "max_tokens": 8192
+            },
+            "sortie_octets": 10418,
+            "sortie_mots": 1566
+          }
+        },
+        "D": {
+          "texte_sha256": "d35ab996ea956cf19a2d83733bbadb6d6b866c510a4e50a414c78f5d7a5e78df",
+          "mots": 486,
+          "octets": 2995,
+          "caracteres_hors_latin": 0,
+          "meta": {
+            "bras": "D",
+            "modele_demande": "claude-sonnet-5-5[1m]",
+            "modele_servi": "glm-5.4",
+            "stop_reason": "max_tokens",
+            "usage": {
+              "input_tokens": 12170,
+              "output_tokens": 8192,
+              "cache_read_input_tokens": 0,
+              "cache_creation_input_tokens": 0
+            },
+            "duree_s": 71.181,
+            "prompt_sha256": "9d8b862ad25c9368c1ef38d5e22ef0d741bea2735a07dcb1beb30839dbe3bacc",
+            "requete": {
+              "messages": 1,
+              "system": null,
+              "tools": null,
+              "max_tokens": 8192
+            },
+            "sortie_octets": 2995,
+            "sortie_mots": 486
+          }
+        }
+      }
+    }
+  ]
+}

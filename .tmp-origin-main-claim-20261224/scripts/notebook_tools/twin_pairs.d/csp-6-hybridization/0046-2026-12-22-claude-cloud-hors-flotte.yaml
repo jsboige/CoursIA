@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: f60cdf79f224663520fc7b34622bbe5686731e05
+csharp_sha: 5e8d8a51d955db73ec7910b06bbd73516b4bf40e
+content_python_sha: 306687faa0a875b74f82ddc8d152b07231a7ff29cf19d03d7020e3c22e661a7f
+content_csharp_sha: 77b73a1c2d87d4e0469f92447fdbf079e8b3c3b0616dcca83589d28c248b85bd
+reason: 'Prose du carnet Python seul : tableaux de branches, de conflits et de temps
+  relus sur ses sorties, promesse chiffrée sans source retirée. Code et sorties inchangés
+  ; le jumeau C# ne porte pas cette promesse et cite ses propres mesures.'
+audit_kind: manual

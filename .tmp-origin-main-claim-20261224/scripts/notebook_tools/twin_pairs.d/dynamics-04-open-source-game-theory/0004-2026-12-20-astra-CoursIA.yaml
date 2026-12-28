@@ -1,0 +1,11 @@
+date: '2026-12-20'
+by: astra:CoursIA
+python_sha: 007171b1c70e4c20de94d22236552919fcea4c6c
+content_python_sha: e8e6a50b2c2eeb330899f3fbc3344edf487f58a8764ab173d0904b3efbd344ba
+csharp_sha: 5f223e02b0a9346ed1cf048d4dc644cc08dd2a60
+content_csharp_sha: 159abf2caec43547db0aa0fde7fede08101c799b01f1f7a6985c984cd872e150
+reason: Navigation de Dynamics-04-Open-Source-Game-Theory-CSharp vers Dynamics-04-Open-Source-Game-Theory-Rust.ipynb,
+  cible vérifiée sur main à 703843dc83e6. Seul ce lien change dans la première cellule Markdown.
+  Les 11 cellules de code C#, leurs sorties et les métadonnées sont identiques à la base.
+  Les autres éditions restent intactes.
+audit_kind: manual

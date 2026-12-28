@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: e86b7e124608e64e5e1e06e8e0a94bccde022c11
+csharp_sha: 67a1a85b466c60cb463113fd7bc7761159b0aa17
+content_python_sha: 52f0701bd2d86c1d277f903a3c719a165818d9bfe2b9209244196ce37033662c
+content_csharp_sha: 355d517c3f92516cab0842ed019a3a86eae9a8b0f8eefc077490f938230aa2f5
+reason: Seul le Python change, le C# enoncait deja la perte quantile sur la cible
+  moins la prediction (exercice 1) et la CVaR avec une fraction de la masse de l atome
+  frontiere (exercice 3). Les nombres revus du Python viennent de son propre entrainement,
+  que le C# ne cite pas.
+audit_kind: manual

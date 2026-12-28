@@ -1,0 +1,21 @@
+date: '2026-12-14'
+by: myia-po-2024:CoursIA-2
+python_sha: 69b4f03723959aca03c0eb3e938f992b771297dc
+csharp_sha: d1aeed5103a433c8e65a7b27f6f03c63c6c25446
+content_python_sha: 641450adaa181fa97f79971ef773bf4987b1c4415ae346163f58d238059ed535
+content_csharp_sha: 29b58b85c94c88356dd8951df62ae34cf6d05e692d2eb18b6b20e83ef4fbd1bc
+reason: '2026-12-14 (myia-po-2024:CoursIA-2, #30889, PR #32074) : section DEG ajoutee
+  aux DEUX jumeaux de la paire -- Python +2 cellules (code DEG + markdown de lecture,
+  inserees avant l''ancien index 59), C# +2 cellules (memes, avant l''ancien index
+  34). Le jumeau Rust (hors paire) recoit la meme section aux memes positions. Mapping
+  mesure par identifiant de cellule : 106 -> 108 cellules Python/Rust, 62 -> 64 C#,
+  0 supprimee. Registre de conformite Rust (rust_conformance.d/csp-01-fundamentals.yaml)
+  recale a la main : 35 index de cellules decales de +2 (python/rust >= 59, csharp
+  >= 34) ; l''organe rend 136 conformes / 0 divergence apres recalage (133/1 avant,
+  la divergence portant sur les index perimes). Re-execution : le commit de la PR
+  porte deja les re-executions des trois carnets (sorties commitees) ; ce scellement
+  suit le strip de 9 lignes de bannière probeAddresses dans le C# (strip_probe_banner.py
+  --apply, normalisation tolerée apres re-exec .NET, scan rescan 0 bannière) et le
+  recalage de config -- aucune cellule source modifiee, aucune re-execution nouvelle.
+  --update en DERNIERE operation (cf #8957).'
+audit_kind: manual

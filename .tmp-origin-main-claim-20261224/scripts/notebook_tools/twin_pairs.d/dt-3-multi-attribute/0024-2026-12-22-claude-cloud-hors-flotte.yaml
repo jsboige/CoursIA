@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 1afb6e8b90a59c1bc0e37b900a80d30efe1d90c4
+csharp_sha: 392140252ff102137ae0aa132b302d57082fcea7
+content_python_sha: b76406c414a9d0bf717812bf7f3efc858030e08737e0645764ec65dcb4190eb9
+content_csharp_sha: 555b0186416d0b9448b16b748511fc9aaf15957a32512cfbfaeae8776541b26f
+reason: Bascules a 17,9 % et 28,4 % identiques. Les deux cotes disent que cinq choix
+  ne permettent pas d'opposer poids declare et poids revele de la securite ; le Python
+  donne un intervalle a 89 %, le C# l'ecart-type de la Beta(4, 5).
+audit_kind: manual

@@ -1,0 +1,9 @@
+date: '2026-12-21'
+by: myia-po-2028:CoursIA-2
+python_sha: 4b064ee8e6dbb99970f5f920fd952a45685b65c3
+csharp_sha: a6677fb3539f39fc019bd3cf5eb10c6fdf764ecb
+content_python_sha: dc45bcd42cb0048cb6fa1db5ed4fed134816c6621b81e948048062fbe0127dc2
+content_csharp_sha: f6ac76a2a1ef64554dc4b982150565303e34446e8b15b3fc55f5f20f8db7ab11
+reason: Blocs de fin (Vérifiez votre compréhension + Pour aller plus loin) ajoutés
+  en lockstep Python et C# ; en-tête de navigation 05e C# alignée
+audit_kind: manual

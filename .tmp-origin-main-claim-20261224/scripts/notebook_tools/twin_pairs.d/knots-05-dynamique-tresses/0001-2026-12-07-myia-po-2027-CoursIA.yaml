@@ -1,0 +1,9 @@
+date: '2026-12-07'
+by: myia-po-2027:CoursIA
+python_sha: 713793f811a8b8713d1a2da0a033c9813063f18d
+csharp_sha: c8bb5a3ff15b7522932d4e8962d8570649c733d7
+content_python_sha: d14d7f610fb20beb23484c7a4c2910bbbc4fba436c2e9ea5905f647c45cc803a
+content_csharp_sha: 3e43478816327ef5e766f357d67a7f1a875afe1651abaf8a25064ee56c66b140
+reason: 'lecture des deux carnets le 2026-12-07 : 20 titres identiques dans le meme
+  ordre, exercices 1 a 3, numpy et math contre BCL seule'
+audit_kind: manual

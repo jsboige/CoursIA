@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA
+python_sha: 901ab0676f316652c2d7b573057014da20c6f5bc
+csharp_sha: ece0f5e0d862f4a338380f0729c319052cbe748f
+content_python_sha: adf43f62214be16ccea7a70494ac0715e140436292b72550b376be66747581b8
+content_csharp_sha: da5370083c1c9e595721be8d5830e9173d3b57e6b6ababc24419724d15e5c741
+reason: 'Libellés de renvois alignés sur les numéros des carnets (#28306) : cellules
+  de texte seules ; comparaison cellule par cellule avant et après, des deux côtés
+  : aucune cellule de code ni sortie modifiée.'
+audit_kind: measured

@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA
+python_sha: 342c3fedff7826e9c6107bd3bd16eec58442369c
+csharp_sha: b4d1c1eec2bcf9db91bbf6d7d8002231fdff8751
+content_python_sha: 1ab7b142002f67014664fb2efee92877d5d2ac6fd15eefd18ddecb2a4c983599
+content_csharp_sha: d1bf4be50fc821400a67e65f6965faaa831ee51a73c7d7fc4805b9bf38f2b147
+reason: 'Libellés de renvois alignés sur les numéros des carnets (#28306), côté Python
+  seulement, cellules de texte seules : aucune cellule de code ni sortie modifiée.
+  Le côté C# est dans la PR ouverte #32023.'
+audit_kind: measured

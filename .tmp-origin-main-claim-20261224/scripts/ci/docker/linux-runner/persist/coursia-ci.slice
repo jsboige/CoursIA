@@ -1,0 +1,202 @@
+# Budget AGREGE de toutes les familles de conteneurs runner (#15091 piece 4).
+#
+# CE QUE CETTE SLICE FERME
+# ------------------------
+# supervise.sh documente lui-meme le trou, dans cmd_lean :
+#
+#   « La somme des caps CPU des familles actives n'est gardee par RIEN --
+#     c'est l'operateur qui dimensionne. »
+#
+# Le garde `supervisor_pids()` ne matche que `supervise.sh start` : les
+# familles `start`, `waiters` et `lean` coexistent donc sans plafond commun.
+# Les caps `--cpus` / `--memory` de docker sont PAR CONTENEUR : 12 waiters a
+# 1 vCPU chacun sont conformes un par un et prennent 12 coeurs ensemble.
+#
+# Un plafond par conteneur ne peut pas borner une flotte. Un cgroup PARENT le
+# peut : les conteneurs y sont imbriques, et les limites du parent s'appliquent
+# a leur SOMME. C'est le seul endroit ou un budget inter-familles existe.
+#
+# COMMENT LES CONTENEURS Y ENTRENT
+# --------------------------------
+# Par le drapeau EXPLICITE --cgroup-parent pose par supervise.sh ; et, sur
+# le daemon docker-ce seulement, par le defaut de son daemon.json. Ce defaut
+# NE COUVRE PAS LA FLOTTE (#15157, mesure ai-01 2026-09-08) : les conteneurs
+# de la CI tournent sur un AUTRE daemon (Docker Desktop, pilote cgroupfs)
+# qui ne porte aucun cgroup-parent par defaut. Pour lui, l'entree depend
+# entierement du drapeau : un conteneur lance a la main pour un debug y
+# echappe. supervise.sh rend cette evasion visible -- report_slice_membership
+# (cmd_status) confronte les sous-groupes de la slice aux conteneurs
+# label=coursia-ci=1 et crie EVASION sur decalage.
+#
+# PIEGE DE RECOPIE : sous pilote systemd, "coursia-ci.slice" se resout en
+# slice imbriquee sous coursia.slice -- correct, et c'est pourquoi le defaut
+# ne pose aucun probleme sur docker-ce. Sous pilote CGROUPFS (Docker
+# Desktop), la meme chaine est un chemin LITTERAL : docker cree
+# /sys/fs/cgroup/coursia-ci.slice A PLAT, SANS AUCUN plafond -- un leurre
+# homonyme un niveau au-dessus du vrai mur. La valeur correcte pour un
+# daemon cgroupfs est le chemin imbrique complet :
+# "coursia.slice/coursia-ci.slice".
+#
+# systemd imbrique une slice sur son nom : `coursia-ci.slice` vit sous
+# `coursia.slice`. Le chemin cgroup reel est donc
+# /sys/fs/cgroup/coursia.slice/coursia-ci.slice/ -- c'est la qu'on lit io.max.
+#
+# MESURE (ai-01, 2026-09-07, controle apparie a trois conteneurs simultanes
+# ecrivant 400 Mio chacun en oflag=direct sur leur volume _work) :
+#
+#   sans la slice : 5,4 + 5,9 + 5,6 GB/s  =  16,9 GB/s cumules
+#   sous la slice :  77,6 + 72,0 + 71,5 MB/s = 221 MB/s cumules
+#
+# soit un facteur 76, pour un plafond declare a 209,7 MB/s (ecart 5,4 %, la
+# tolerance attendue du throttling cgroup v2 sur des rafales en direct I/O).
+# io.max relu sur le cgroup pendant la mesure :
+#   8:64 rbps=419430400 wbps=209715200 riops=max wiops=max
+# 8:64 est /dev/sde, le device qui porte /var/lib/docker du daemon docker-ce.
+#
+# POURQUOI PAS IOWriteBandwidthMax SUR LES UNITES DU SUPERVISEUR
+# --------------------------------------------------------------
+# Parce que ce serait un garde de facade. Le superviseur parle au daemon par
+# le socket : les conteneurs sont ses NEVEUX, pas ses enfants -- ils ne sont
+# pas dans son cgroup. Un plafond d'I/O pose sur coursia-runner.service ne
+# borne que ce que le superviseur ecrit lui-meme, c'est-a-dire ses journaux.
+# Les unites gardent IOAccounting + IOWeight, qui eux sont honnetes a cette
+# place ; le plafond dur vit ici, ou vivent les conteneurs.
+# ORDRE DE DEPLOIEMENT -- LA SLICE D'ABORD, LE SUPERVISEUR ENSUITE
+# ----------------------------------------------------------------
+# L'ordre n'est pas une preference de confort, il decide de ce que les gardes
+# voient. `running_ci_mb()` somme les conteneurs portant le label
+# `coursia-ci=1` ; un conteneur demarre AVANT que le daemon ne porte
+# `"cgroup-parent": "coursia-ci.slice"` garde son label mais reste HORS de la
+# slice. Il est donc compte par le garde userspace et ignore par le mur du
+# noyau -- l'ecart exact entre les deux qu'aucune des deux mesures ne signale.
+#
+# Sur une machine qui deploie la slice, dans cet ordre :
+#
+#   1. sudo cp coursia-ci.slice /etc/systemd/system/
+#      sudo cp daemon.json /etc/docker/daemon.json
+#   2. sudo systemctl daemon-reload && sudo systemctl start coursia-ci.slice
+#   3. sudo systemctl restart docker          # prend le cgroup-parent
+#   4. ./supervise.sh stop && ./supervise.sh start
+#      (etape 4 OBLIGATOIRE : les conteneurs deja en vie a l'etape 3 ne
+#       migrent PAS dans la slice -- seul un cycle de conteneur les y met)
+#   5. verification : le demarrage echo
+#      « [slice] mur agrege ACTIF : memory.high=... memory.max=... »
+#      Avec `COURSIA_REQUIRE_CI_SLICE=1`, son absence devient un refus de
+#      demarrer plutot qu'un avertissement.
+#
+# Sur une machine qui NE la deploie PAS, il n'y a rien a faire :
+# `CI_CGROUP_PARENT` reste vide, `--cgroup-parent` n'est pas passe, et le
+# superviseur avertit sans refuser (cf assert_ci_slice dans supervise.sh).
+#
+# po-2024 A DEPLOYE LA SIENNE LE 2026-10-08, et l'exemple que ce paragraphe
+# citait est donc tombe. Il nommait po-2024 comme LA machine sans slice ; ce
+# n'est plus vrai, et c'est precisement ce qui a ete corrige : cette machine a
+# une VM de 24 Go et sa composition declarait 27 648 Mo de caps, payes en swap
+# (104 GiB ecrits en moins de 11 h, DriveFS et RooSync emportes avec). Sa slice
+# n'est PAS une copie de celle-ci : elle porte `MemoryHigh=14G`,
+# `MemoryMax=16G`, `MemorySwapMax=0` (amendement J+7 du 2026-10-08 ; 20G/22G
+# au premier depot) -- des valeurs calibrees sur SA VM, et
+# aucun `CPUQuota`, parce que son axe CPU a son propre arbitrage en cours. La
+# copie de reference vit sous `po-2024/coursia-ci.slice`, et les deux ne
+# doivent jamais etre confondues : deployer celle-ci sur po-2024 poserait des
+# bornes calibrees pour une autre machine.
+#
+# La valeur de ce paragraphe n'est donc pas dans l'exemple mais dans la regle :
+# une machine sans slice n'a AUCUN mur kernel derriere son budget userspace, et
+# c'est un etat a corriger, pas un etat stable.
+#
+#
+[Unit]
+Description=CoursIA CI runner containers -- aggregate budget (all families)
+Documentation=https://github.com/jsboige/CoursIA/blob/main/docs/ci/self-hosted-runners.md
+Before=slices.target
+
+[Slice]
+CPUAccounting=yes
+# 8 coeurs sur les 16 de la machine. L'hote prime (clause en tete de
+# supervise.sh) : la workstation garde la moitie de ses coeurs quoi que fasse
+# la CI, meme si trois familles tournent ensemble.
+CPUQuota=800%
+
+IOAccounting=yes
+IOWeight=50
+# Plafond DUR, agrege, sur le device qui porte /var/lib/docker.
+#
+# 200 Mio/s en ecriture. Le point de comparaison est la mesure de la lane
+# roo-extensions pendant le gel du 2026-09-07 : une boucle a 96 Mo/s soutenus.
+# Ce plafond ne l'interdit pas -- il interdit qu'elle PASSE L'ECHELLE. Le
+# defaut qui a gele la machine deux fois n'etait pas un pic, c'etait un debit
+# soutenu sans borne superieure ; ici la borne existe, et l'hote garde de quoi
+# repondre a l'interactif et aux trainings GPU sur le meme disque.
+#
+# La valeur se re-mesure quand la charge change ; elle ne se devine pas. Le
+# controle est celui documente en tete : trois conteneurs, dd en direct I/O,
+# somme des debits comparee au plafond.
+IOWriteBandwidthMax=/var/lib/docker 209715200
+IOReadBandwidthMax=/var/lib/docker 419430400
+
+# ---------------------------------------------------------------------------
+# AXE MEMOIRE (ajoute 2026-09-07, mandat user apres le 4e redemarrage physique)
+# ---------------------------------------------------------------------------
+# Cette section fermait, jusqu'a ce jour, sur la seule ligne
+# `MemoryAccounting=yes`. Compter n'est pas plafonner : la slice bornait le CPU
+# (CPUQuota) et l'I/O (IOWriteBandwidthMax) et laissait la memoire libre. Le
+# 2026-09-07 le superviseur a porte 8 slots + 12 waiters sur ai-01 et la
+# machine a swappe jusqu'a devoir etre redemarree a la main -- la 4e fois de
+# la journee, chacune exigeant un deplacement physique jusqu'a la machine.
+#
+# LA CHAINE CAUSALE, telle que le user l'a nommee : RAM saturee -> le disque
+# swappe -> GDrive tombe -> ROOSYNC_SHARED_PATH devient inaccessible -> et
+# toute la coordination de la flotte avec lui. La perte du montage `G:` que
+# j'ai passe la journee a diagnostiquer comme une panne independante etait ma
+# propre consequence.
+#
+# TROIS TROUS MESURES, et ce que chaque ligne ci-dessous ferme :
+#
+#   1. `--memory` borne le cgroup d'UN conteneur, jamais la somme des familles.
+#      `start`, `waiters` et `lean` ont des prefixes distincts, donc le garde
+#      PPID de supervise.sh ne les voit pas l'une l'autre : 8x4g + 12x1g = 44 Go
+#      DECLARES pour ~70 Go OBSERVES par les autres agents.
+#      -> MemoryMax borne la somme, quoi que declarent les conteneurs.
+#
+#   2. `--memory` ne borne pas le PAGE CACHE que la VM WSL retient. En cgroup v2
+#      le cache est bien impute au cgroup qui le faute : c'est donc MemoryHigh,
+#      pas MemoryMax, qui est l'organe -- il declenche la RECUPERATION avant le
+#      mur, au lieu de tuer le job dessus.
+#      -> MemoryHigh met sous pression a 12 Go ; MemoryMax ne tue qu'a 16 Go.
+#
+#   3. Le swap des conteneurs est un FICHIER SUR LE DISQUE WINDOWS. Un seul
+#      slot Lean a `--memory-swap 24g` peut y pousser 16 Go -- litteralement le
+#      thrash. Le besoin est reel et mesure (Hashlife de conway_lean depasse
+#      16 Go au build a froid, exit 137 sous --memory 8g), donc on ne le
+#      supprime pas : on le borne a UN slot Lean a la fois.
+#      -> MemorySwapMax=16G plafonne le swap de TOUTE la CI, pas par conteneur.
+#
+# POURQUOI 12 / 16 ET PAS PLUS. La mesure qui fait autorite est celle de l'hote
+# Windows, jamais celle de /proc/meminfo dans la VM (cf. le meme raisonnement en
+# tete de supervise.sh, fonction host_free_gb) :
+#
+#   Total Windows ........................ 191,8 Go
+#   Libre, flotte CI ARMEE ................ 39,3 Go
+#   Libre, flotte CI DESARMEE ............ 120,6 Go
+#
+# LIRE CES DEUX LIGNES COMME UNE OBSERVATION, PAS COMME UNE MESURE D'EMPREINTE.
+# Un avant/apres est un plan a deux cellules : il n'attribue rien des lors que
+# plus d'une variable a bouge entre les deux releves. Ici, aucun controle n'a
+# ete pose sur les autres services de l'hote (~48 conteneurs Docker Desktop,
+# vLLM, qdrant, la workstation elle-meme), qui ont pu se deplacer dans le meme
+# intervalle. L'ecart de ~81 Go est donc ce qui a ete OBSERVE quand la flotte CI
+# a ete desarmee -- un majorant plausible de son empreinte, pas son empreinte
+# mesuree. La borne posee plus bas ne repose pas sur ce chiffre : elle repose
+# sur la regle « l'hote prime sur la CI », qui tient quel que soit le partage
+# exact. 16 Go de plafond dur laissent >100 Go a l'hote, qui porte ~80 % des
+# services de la flotte ET reste la workstation interactive du user. « Il y a
+# de la place pour tout le monde si on y fait attention. »
+#
+# CE PLAFOND EST UN CONTRAT AVEC LES AUTRES SERVICES, PAS UN REGLAGE DE PERF.
+# Le monter demande la meme chose que le poser : une mesure cote hote, et une
+# raison ecrite. Le baisser ne demande rien.
+MemoryAccounting=yes
+MemoryHigh=12G
+MemoryMax=16G
+MemorySwapMax=16G

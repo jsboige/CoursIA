@@ -1,0 +1,14 @@
+date: '2026-12-24'
+by: myia-po-2028:claudish
+python_sha: 7d9ca1ef19ea5b7b4bcfc1a0c7ca488e5f5c34af
+csharp_sha: 375fc59ab1d66e3738660e590fd87e26a5041f33
+content_python_sha: ec75d81713e61b3a5f3fedbbca7615f798f0293325fd6fe1ecb0e92b6ee9588f
+content_csharp_sha: d8717a3f5ddc1730b417485ec995761cb6803f25e8d29df0b7c6a8087535b90d
+rust_sha: 46723e94ea4159e6ac3f934afd5bba58502e51c7
+content_rust_sha: 79b5f044c738e03897dd09eac1589755653b8c93c2fd704b9f8e235b4673a53c
+reason: 'Correction de la définition de la représentation justifiée (#32523) : C#
+  (cellules 5, 25 et commentaire TODO de la cellule 26) et Rust (cellule 25) disent
+  que l''approbation simple élit {a, b}, qui satisfait JR, et que {c, d} est un comité
+  choisi à la main. Python (cellules 6 et 26) relu : définition déjà correcte, inchangé.
+  Carnet C# rejoué 11/11 sans erreur, sorties texte identiques ; Rust : markdown seul'
+audit_kind: manual

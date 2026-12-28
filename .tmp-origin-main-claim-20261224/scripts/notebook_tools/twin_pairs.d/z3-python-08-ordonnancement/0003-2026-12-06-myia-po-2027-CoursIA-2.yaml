@@ -1,0 +1,11 @@
+date: '2026-12-06'
+by: myia-po-2027:CoursIA-2
+python_sha: f4c3779253731bb3fa0b8def2473b2b7a33f700e
+csharp_sha: 9f090dc755827f235ff705ad35c1e6049ba00c3b
+content_python_sha: 130daa3c3a8375308bd5c09a42239db5ef2782ac0f30c3846a6ae3b1980fd8c4
+content_csharp_sha: 7e92d2ff09306b594affbe604bac066f9f24f92da103d0440d2ac44c38a3f21c
+rust_sha: db09a9166be34fce64dc4eb8533f7e2f88bf9c07
+content_rust_sha: a6696e29191cdadd15cdba0c3b456d5ad033717df497cb497d0ba98e256e6d39
+reason: 'rebaseline C# apres cell-autonomy #27721 : drift contenu 4a996f9c->7e92d2ff,
+  carnet propre des artefacts de normalisation'
+audit_kind: manual

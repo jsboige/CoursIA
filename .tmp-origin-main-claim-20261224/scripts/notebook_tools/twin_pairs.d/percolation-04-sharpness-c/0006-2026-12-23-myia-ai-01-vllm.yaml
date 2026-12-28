@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-ai-01:vllm
+python_sha: 55eb8c0c80b6a3f07cfac325ad9b4eebe4b1d0e4
+csharp_sha: b9e865fa817569819d18384387c47c3b9969e470
+content_python_sha: 4263b1bb6c8ee1ce7fe237b7728b3c405d3931d9ecb68fa08aa6f26bc6db7e27
+content_csharp_sha: 25ed8e725035fce39e9bffe6e3814071b7769d4bc911934efbb919ceca635353
+reason: 'Les deux carnets refaits ensemble : queue des amas finis, toutes les origines,
+  deux abscisses (n et racine de n). Le contenu est le même des deux côtés ; les tirages
+  diffèrent, les exposants mesurés s''écartent de 9 % au plus.'
+audit_kind: manual

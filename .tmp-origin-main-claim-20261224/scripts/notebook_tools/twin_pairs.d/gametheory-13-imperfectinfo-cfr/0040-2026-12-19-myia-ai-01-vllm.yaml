@@ -1,0 +1,14 @@
+date: '2026-12-19'
+by: myia-ai-01:vllm
+python_sha: 918505ec6ffe2adc35bfab7693b3a1955aff51bf
+csharp_sha: 2483478d9d916eeb2ece9efa29285df030c0b0f8
+content_python_sha: 5c36e980a7ec426da8dd979e1a55f1269163f859e8cdb8c6821b23715f1eb54b
+content_csharp_sha: 8158009c0cac0837b453209024acc5169a1c28ae041181b7f5cdd51a8ccbf65b
+reason: 'auto:nav_filter v1 — insertion canonique added-final-pointer+extended-nav-bar
+  de [GameTheory-13-ImperfectInfo-CFR-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/GameTheory/GameTheory-13-ImperfectInfo-CFR-Python.ipynb
+  (libellé « jumeau Rust », cellules 0,68,70) ; comparée exactement au blob attesté
+  3e1ef533cf5c / contenu f2ee9802cdc4 (attestation scripts/notebook_tools/twin_pairs.d/gametheory-13-imperfectinfo-cfr/0039-2026-11-29-myia-po-2024-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: dae5e8f160503a50e3f443ab07b37be8ece3e519
+csharp_sha: e78fff436f5d30fd6c2cd7a5093662b8e3f29e9b
+content_python_sha: 1b4afaa40ed920aba6f9b97097f0ce2b138d852bec2b0b3a1ab3c869e8910430
+content_csharp_sha: 1ed105dc6e3c2cffa0d86945b32c796d2bdc33e80c9fedab538839f1cbceb574
+rust_sha: aae77e6db402030b11b2d24fa36ee5a6f60128c4
+content_rust_sha: d1e9d9aa3cb5d48c640bf5f2915e2199be5cb1a4090ad82cf88cf00062cd4a42
+reason: 'Relu sur main : cotes Python et C#, lien et libelle de Search-03e mis au
+  nom Python du carnet dans deux cellules de texte ; aucune cellule de code ni sortie
+  ne change, la parite tient.'
+audit_kind: manual

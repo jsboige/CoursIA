@@ -1,0 +1,14 @@
+date: '2026-12-10'
+by: myia-po-2026:CoursIA
+python_sha: f3afc14f901e309822a3b10f16e9a0bbf8a7bd00
+csharp_sha: 7c3e452972c7578fbc6aaed95d15989e57ba123a
+content_python_sha: b8820469660da71829527b1acb5f6385666594f62f83b569e37b6126d9920e9c
+content_csharp_sha: 6998b4512753d3ae2a878348e6eeae0603b4246b3cc4c3846af2a6adfeb5b2ba
+reason: 'Re-execution complete du jumeau C# le 10/12 (batch_reexecute.py, 15/15 cellules,
+  0 erreur) puis normalisations tolerees (scrub_papermill_paths, strip_probe_banner
+  variantes probe et discovery) : 11 cellules de code sur 15 rendent des sorties identiques
+  au scellement precedent ; les 4 autres ne different que par les temps murs, le statut
+  de la sonde (19/24 OPTIMAL au lieu de 18/24, dependant de la limite de 10 s) et
+  le chemin de provenance desormais relatif. Valeurs certifiees relues contre la source
+  Python : 25/25 grille, 52/52 fronts, 22/24 sonde, 0 audit en echec.'
+audit_kind: measured

@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA
+python_sha: 9a461d1d2404b625a17b3ad50fc8efc935f7aba7
+csharp_sha: 82cd04145d5bf5648b331adce1a8e3c1e78e7d03
+content_python_sha: 9dcdf7727f7c4061444d52ac581c947f853351b91cf33fd1dbb4b55fb3e9dbfd
+content_csharp_sha: 141d45ed00c1f3188fa5961ac09e36a1b0b62e305148ed4b953db5b2e607a768
+reason: 'non-structurel : fusion de main dans la branche du renommage #31802 ; une
+  ligne de lien markdown repointee par carnet, sources de code, sorties et execution_count
+  identiques des deux cotes. Parite structurelle conservee.'
+audit_kind: measured

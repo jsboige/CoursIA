@@ -1,0 +1,13 @@
+date: '2026-12-09'
+by: myia-po-2027:CoursIA
+python_sha: d27ed108deb0ba44b5d7ab25a37bdc6a8b5e41ea
+csharp_sha: 1e09538eedba5187d799fb9f9264516d39c68b95
+content_python_sha: 1ed8742aa3ce0366df223cb75781b19efe1fbc4bd58338a0725a2e01c91c8ce0
+content_csharp_sha: 6db289b28951df6cbcfb0eb6c1f28a910e7ce1e406fa7e4aee345d04ee2c9225
+reason: 'Exercice 1 : les deux jumeaux renvoient a la tranche 1, qui definit deux
+  matrices de Bataille des Sexes differentes. Python (gains (3, 2) et (2, 3)) : enonce
+  faux (0.667, 0.333) corrige en (0.6, 0.4) cote Ligne et (0.4, 0.6) cote Colonne.
+  C# (gains (2, 1) et (1, 2)) : enonce correct, precise en (0.667, 0.333) cote Ligne
+  et (0.333, 0.667) cote Colonne. Chaque enonce cite sa matrice de reference ; valeurs
+  verifiees contre les sorties commitees de chaque tranche 1. Markdown seul.'
+audit_kind: manual

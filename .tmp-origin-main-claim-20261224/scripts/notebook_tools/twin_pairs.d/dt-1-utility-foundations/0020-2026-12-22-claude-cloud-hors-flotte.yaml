@@ -1,0 +1,11 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: e9b6110e870b78bece8448acf1408f171eacfb32
+csharp_sha: 13cee4696350f32467a1f0109287179ced5120d4
+content_python_sha: 6842b726a1a12619f4c8f71e6eeb3a3fd1e7f9af3c6b1df68b7224d8ac19bad4
+content_csharp_sha: f0358f1d3b2bd944231770cb620c1552dabcb3cc6444b9e68349dbe45036ebef
+reason: Les deux cotes separent la prime de risque de Pratt (esperance moins equivalent
+  certain) de la prime d assurance maximale, avec 3191 et 3691 EUR sur le meme exemple
+  de la voiture. La question de controle sur l ecart entre deux utilites est propre
+  au carnet Python.
+audit_kind: manual

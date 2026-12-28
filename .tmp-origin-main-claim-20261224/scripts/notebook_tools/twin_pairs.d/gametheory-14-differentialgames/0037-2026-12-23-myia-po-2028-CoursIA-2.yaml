@@ -1,0 +1,14 @@
+date: '2026-12-23'
+by: myia-po-2028:CoursIA-2
+python_sha: 751c39f42719f1fd72268a01af4d60e2cae86a68
+csharp_sha: a15bbba754be4efb7bb1c92949931ed6e6e06032
+content_python_sha: b9875fb30fb8e4146ab13428634bdc57e0d1957088f3fda5546071227f6ed418
+content_csharp_sha: 921188454516832c5b62a79b80d6e6bd3db41688403554ca63242667a31f35c4
+rust_sha: befb678081708767611f44dfe85b0c8bf45776bc
+content_rust_sha: 900ae7ea93efddbc4e148290dfc9590a403f13d2552e9bcfdccec5cd46d951bc
+reason: 'Lecture firsthand des deux cotes (#19274) : renommage de la cellule References
+  en Lectures en tete des deux jumeaux, corps inchange ; mesure par identifiants de
+  cellules : 0 cellule de code modifiee, 0 execution_count ni outputs touches des
+  deux cotes (diff markdown seul, titre de cellule). Contenu d''ancrage symetrique
+  entre les deux cotes.'
+audit_kind: manual

@@ -1,0 +1,11 @@
+date: '2026-12-05'
+by: myia-po-2027:CoursIA
+python_sha: c0458fa67cd699cd51146bd9d7b9cdce1195ce1b
+csharp_sha: 6e13ea5f8023f69ec59a0cbe72266907cb1f55fb
+content_python_sha: 4fa6ff3118467c1fdb4f66b58dfc7ff15fc954f3a5f9ca718b87190cd84a8895
+content_csharp_sha: 567bcf2fb52d222be4fa26ea962daf199fd8119d1d1d49e341307c2fdb3cda35
+reason: 'Identique a l''audit 0010, plus une reformulation de la cellule markdown
+  13 du C# : le compteur d''artefact « 6 cellules de code » retire de la prose (check_prose_quantitative_claims,
+  classe artifact), le predicat garde (zero erreur, duree). Cote Python inchange depuis
+  0010.'
+audit_kind: manual

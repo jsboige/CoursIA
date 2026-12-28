@@ -1,0 +1,11 @@
+date: '2026-12-23'
+by: myia-po-2028:CoursIA
+python_sha: f3211c96c0878b9102f147dd2b7af8014a03d4ba
+csharp_sha: 23433f42e456b322bea22aa1f9aa023e160f86b4
+content_python_sha: 830bbf31200c8c75fc2c4fce90098a3dff32d573e747317bc8d3c5082e3d225e
+content_csharp_sha: 317408180d3ae815b72da6680833b2f87112f2bbaf8cdb0256c4afdf6fa69ad8
+reason: 'Lecture des deux editions : tailles de recette et sorties vectorielles concordantes
+  ; memes limites de compressibilite et exercice hybride ouvert. La version Python
+  precise le contraste bitmap et la mesure zlib, dont le temoin est rapporte aussi
+  en C#.'
+audit_kind: manual

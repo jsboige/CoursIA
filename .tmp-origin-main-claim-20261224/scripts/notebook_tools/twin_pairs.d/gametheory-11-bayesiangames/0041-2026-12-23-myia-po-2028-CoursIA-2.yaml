@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-po-2028:CoursIA-2
+python_sha: 987a479d479e1887254cbac56e5c32062f306cf5
+csharp_sha: a225a3ab3dcd82ffb8afde58d75fff066e94addb
+content_python_sha: 16694e27e9da0d6d2e8b505005198a9e3d926fa6d31f9e88a9dbc778776c6a8f
+content_csharp_sha: 694801e7b129df7f119725ebe522bf2c7e9f56e2909e97e9b2b98a28c34def83
+rust_sha: 5162f87a2bc0afb9aa07a2116eb173b67202fe40
+content_rust_sha: 46a91fcd56782f17615eaabb0a1b7e7366b8aba0582a45e814877cf1ccaa43d9
+reason: Lectures fusionnee dans la cellule d'introduction existante, page 7.1.3 corrigee
+  en 61 (markdown seul, sources code identiques a 1e2d4cfc0e, verifie firsthand),
+  selon reserve coordinateur
+audit_kind: manual

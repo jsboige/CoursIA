@@ -1,0 +1,10 @@
+date: '2026-12-10'
+by: myia-po-2023:CoursIA-2
+python_sha: e8308d185d00f1a96a167dc7a45c7a2f582ee4ba
+csharp_sha: 45071d50f7b3cc3cab14d02e4a848af03ad11484
+content_python_sha: b6eed760dd90e11ff95e33a5ad6e19fad348c13057ac9b4dfb4b6e7c472ca110
+content_csharp_sha: 773e57dfd8e27f702424a4a231f1179cc83c7c63955a92a6e97549e5bdd46db1
+reason: Comparaison du masque, des encodages 2187/4374 et des récompenses avec PettingZoo
+  1.28.0 ; Papermill .net-csharp 11/11, trois séries SVG inspectées, invariants des
+  tirages et volumes vérifiés.
+audit_kind: manual

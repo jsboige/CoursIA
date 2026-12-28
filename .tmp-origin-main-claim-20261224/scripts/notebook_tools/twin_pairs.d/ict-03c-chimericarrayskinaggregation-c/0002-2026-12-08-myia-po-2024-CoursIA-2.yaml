@@ -1,0 +1,13 @@
+date: '2026-12-08'
+by: myia-po-2024:CoursIA-2
+python_sha: 54f5789fbd619aadc45bfb427394a3ea5f7ac2c1
+csharp_sha: 67da1d491ae8cf3dafa1b0520a4d7dd94516e24b
+content_python_sha: 7d7cca1c85782fe49003c501e80c40c92b0aedcf1d1def4cb0dd2e28303a1d5a
+content_csharp_sha: 1599599515ebaa545ee1b411e41a53e94728eabcdd199a31c58e21044106b5b3
+reason: 'relu les deux jumeaux : seuls les 4 cellules de rendu du jumeau C# ont change
+  (rendu en caracteres -> SVG reel via le formateur image/svg+xml, precedent ICT-28)
+  ; le jumeau Python est byte-inchange et les 4 cellules de gate G1/G2/G3/G4 produisent
+  des verdicts identiques des deux cotes (G1/G2/G3/G4 : PASSED ; reference G4 ''aleatoire
+  200 tirages : moyenne -0.0102 +- 0.1955'' byte-identique). Variation mesuree (csharp
+  non-structurel, python inchange) = rendu seul, pas de rupture de parite numerique.'
+audit_kind: manual

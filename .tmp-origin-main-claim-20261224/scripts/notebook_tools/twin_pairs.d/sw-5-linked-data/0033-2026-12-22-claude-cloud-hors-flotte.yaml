@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: 9e28e3455d247845f41a7705449b9454fe0116fa
+csharp_sha: f4e9ba497ad2ca1c48e5f02e760a5084d13347bc
+content_python_sha: f38703e088a9376e59b7d0e816426f48f6d45dcdd3ad2e458eb0fe65d0d425fe
+content_csharp_sha: 59bbf157fa70f94ce7cbd0e0e562850619a0efd239d595954ecaa4ad44671528
+reason: 'Le Python suit ses propres sorties (Grenoble, reponses 429, repli de langue)
+  et le sens fort de owl-sameAs, que le C# donnait deja. Le C# explique ses dix films
+  sans titre : le Python demande la langue mul a Wikidata, pas lui.'
+audit_kind: manual

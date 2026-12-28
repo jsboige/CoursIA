@@ -1,0 +1,17 @@
+date: '2026-12-08'
+by: myia-po-2023:CoursIA-2
+python_sha: 57893afde0abc01f1b73a0fcf804057bd332e304
+csharp_sha: 6b10a7a0f4d54160bc9b07eb85a8cee6315c39c8
+content_python_sha: 7e224f7c958a1ec0f3c8c70c358cc28924fef7ca4005d1b20db1b0e58eb0e1ee
+content_csharp_sha: 394f6bac108587941fd4fcf31e400f017c1d73e67b5fb374ebe18879a3bf3c94
+rust_sha: 97266e52075359fd2c62aacd9ce452fa70094927
+content_rust_sha: b370fdb2d241ddd9218bfb0764f16c739997e67f973b9042bb14565d3e21089b
+reason: 'Rupture de parite ecartee par lecture : le seul cote qui bouge est le jumeau
+  Rust (commit a990feb648, 10:46Z, correction du nom du crate SPARQL cite : oxlsparql
+  -> spareval/spargebra). Delta structurel mesure : 0 cellule de code, 0 sortie, 0
+  cellule markdown ajoutee ou retiree ; le diff du blob ne porte que la prose de deux
+  cellules markdown du Rust (paragraphe ''moteur SPARQL'' et references). Python et
+  C# inchanges (sha de contenu identiques a l''attestation 0004). Aucun code ni aucune
+  sortie modifie, donc la parite mesuree (289 triplets, 249 noeuds, 3 moteurs) de
+  l''audit 0004 (20f4504c3e, re-exec papermill 0 erreur) reste etablie.'
+audit_kind: manual

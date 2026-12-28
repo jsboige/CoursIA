@@ -1,0 +1,10 @@
+date: '2026-12-22'
+by: claude-cloud:hors-flotte
+python_sha: ba90502bb85655aec4c134cda6bdff7d5ebd9aac
+csharp_sha: 2f7dc08330fe1b848d9d7ae306b72f55488f29b9
+content_python_sha: f2d6e6ad3a4c2f9eb81cbe441851913bc69ff631d4c448fdf527be8699fbe40b
+content_csharp_sha: 4933b02397bd1907bd851e538b0c4b48e87b1ca1c69d6dac9a70d51c865b5f74
+reason: Les deux carnets donnent le meme graphe complet (arete Z vers M declaree),
+  le meme sens de X := 1 et la meme mise en garde sur l'unite Alice ; chaque texte
+  cite les nombres de sa propre sortie.
+audit_kind: manual

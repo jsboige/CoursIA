@@ -1,0 +1,12 @@
+date: '2026-12-15'
+by: myia-ai-01:vllm
+python_sha: 8ed69d6e6ceb7fe0e27f2ef818f38703bec8e204
+csharp_sha: 0139da49289d0d4a2c7aebb7291488df10dfd442
+content_python_sha: 2e0f64e782b23d1ea4a9505bcefb2aa9081443a511414bbf0a4cac44116ee0e1
+content_csharp_sha: a56bf3c55b6facf7b6f43f25a2773bbf7f0c17ca71d56f2a1de5aeb222c62e14
+reason: 'Liens jumeau Rust ajoutes par l integration du grain #32253 aux lignes de
+  Navigation des cellules markdown 1 (ouverture) et 32 (fin) du carnet Python ChoixSocial-12
+  ; relu cellule a cellule contre origin/main : 33 cellules, deux sources modifiees
+  (markdown), aucune cellule de code, sortie ni metadata touchee ; jumeau C# inchange
+  ; jumeau Rust ajoute dans la meme PR ; contenu pedagogique inchange.'
+audit_kind: manual

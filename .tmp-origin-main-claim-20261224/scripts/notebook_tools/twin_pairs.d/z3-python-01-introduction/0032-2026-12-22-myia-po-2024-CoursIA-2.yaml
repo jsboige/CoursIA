@@ -1,0 +1,15 @@
+date: '2026-12-22'
+by: myia-po-2024:CoursIA-2
+python_sha: 19e01145db6862ccd0e0f92fc3c70ce570fb39e0
+csharp_sha: eed89f6917b557fdfb157cd3eb8f3dd4e4fe20f5
+content_python_sha: 0675bad13dfb64dca4250a5133ba0b46178ee056c2799d441b0ac89de3da32c7
+content_csharp_sha: f8f625837bc6317e298d210c5ad9e7f465712f9c70c6552e2c4bd65cc7818501
+reason: '2026-12-22 (PR #33798, correction de la revue coordinateur) : lecture firsthand
+  des deux cotes. Le carnet Python compte 46 cellules, dont la variante Optimize de
+  l''exemple 1 (cellules 30-32) et la cellule de code des connecteurs (cellule 15)
+  ; le jumeau C# compte 23 cellules (sections 1 a 5 plus une section Exercices) et
+  ne contient ni la variante de l''exemple 1 ni la tranche C. La correction porte
+  sur la seule variante Python (minimize(c) et borne c <= 20, au lieu de maximize(c)
+  et c <= 10) : aucun changement structurel cote C#, asymetrie unilaterale assumee
+  par contenu, comme les tranches A et B de la meme serie.'
+audit_kind: manual

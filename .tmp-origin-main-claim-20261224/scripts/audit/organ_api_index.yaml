@@ -1,0 +1,295 @@
+version: 1
+# Index des API publiques caracteristiques des organes de series (#16776, fille de #13564).
+#
+# Regle servie : .claude/rules/organ-first-implementation.md (merge #16778) --
+# avant de reimplementer une semantique qu'une autre serie possede deja, la PR
+# doit nommer l'organe (5 questions) ou declarer une copie pedagogique.
+#
+# Source des symboles : MESURE sur l'arbre au cycle 41 (def/class publics des
+# .py des packages + cellules code des .ipynb par serie). Aucun symbole de
+# memoire. Les exemples illustratifs de la spec d'origine (`grounded_extension`,
+# `sparql_update`, `assert_expr`, `plan`...) ont ete mesures a 0 hit sur l'arbre
+# -- ils ne sont PAS dans l'index.
+#
+# Curation : symboles GENERIQUES exclus volontairement (solve, install, main,
+# Search, Marginal, download, benchmark, plot_dist, memoize...) : une collision
+# ne compte que sur un nom distinctif de l'organe. Une re-curation doit
+# re-mesurer (grep def/class par serie) avant d'ajouter un symbole.
+
+series:
+  Planners:
+    owner_path: MyIA.AI.Notebooks/SymbolicAI/Planners
+    organ: "moteur STRIPS + recherche classique planification (notebooks, lake planning_lean)"
+    symbols:
+      - Operateur
+      - ops_de_base
+      - ops_avec_radeau
+      - prop
+      - successeurs
+      - successeurs_relaxes
+      - h_max
+      - distances_relaxees
+      - astar_hmax
+      - iddfs
+      - reconstruire
+      - Action
+      - GridState
+      - GridWorld
+      - build_state_graph
+      - run_fast_downward_docker
+      - pull_fast_downward
+      - start_fd_container
+      - estimate_states
+    # Mesure : 37 notebooks, 66 symboles .ipynb (cellules code) + 0 .py.
+    # Controle positif Greffe2 : Operateur/ops_de_base/ops_avec_radeau/prop/
+    # successeurs copies dans ICT-Greffe2 (#13802, declare).
+
+  ArgumentAnalysis:
+    owner_path: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis
+    organ: "pont Tweety/JVM (argumentation_lib : AF, ADF, modal, FOL, dialogue)"
+    symbols:
+      - AFHandler
+      - ADFHandler
+      - TweetyBridge
+      - TweetyInitializer
+      - ModalHandler
+      - FOLHandler
+      - PLHandler
+      - ProbabilisticHandler
+      - BeliefRevisionHandler
+      - DialogueHandler
+      - RankingHandler
+      - RhetoricalAnalysisState
+      - TaxonomySophismDetector
+      - AnalysisRunner
+      - initialize_jvm
+      - is_jvm_started
+      - shutdown_jvm
+    # Mesure : argumentation_lib, 60 symboles publics .py.
+
+  CooperativeGames:
+    owner_path: MyIA.AI.Notebooks/GameTheory/cooperative_games
+    organ: "jeux cooperatifs -- Shapley, coeur, vote pondere"
+    symbols:
+      - VotingGame
+      - WeightedVotingGame
+      - ShapleyCalculator
+      - CoalitionGame
+      - AssistanceGame
+      - compute_core
+      - is_in_core
+      - core_constraints
+      - core_vertices_2d
+      - core_vertices_3d
+      - bondareva_shapley_condition
+      - marginal_contribution
+      - majority_game
+    # Mesure : cooperative_games, 44 symboles publics .py.
+
+  TrustSimulation:
+    owner_path: MyIA.AI.Notebooks/GameTheory/trust_simulation
+    organ: "dilemme du prisonnier itere + dynamique de replicateurs (Axelrod)"
+    symbols:
+      - TitForTat
+      - TitForTwoTats
+      - Grudger
+      - Copykitten
+      - Detective
+      - Pavlov
+      - AlwaysCooperate
+      - AlwaysDefect
+      - Tournament
+      - TournamentResults
+      - MatchResult
+      - play_match
+      - play_round
+      - replicator_dynamics
+      - run_axelrod_tournament
+      - ecological_simulation
+    # Mesure : trust_simulation, 24 symboles publics .py.
+
+  Sudoku:
+    owner_path: MyIA.AI.Notebooks/Sudoku
+    organ: "solveurs Sudoku (backtracking, MRV, annealing, graph coloring) + dataset ML"
+    symbols:
+      - SudokuGrid
+      - BacktrackingSolver
+      - MRVBacktrackingSolver
+      - SimulatedAnnealingSolver
+      - SimpleBacktracking
+      - SudokuDataset
+      - SmallCNNModel
+      - SmallDenseModel
+      - count_solutions
+      - load_puzzles
+      - puzzle_to_grid
+      - solve_graph_coloring
+      - find_hidden_pairs
+      - generate_sudoku_data
+      - train_one_epoch
+    # Mesure : 15 symboles publics .py (hors Test*) + 68 notebooks, 225 symboles
+    # .ipynb (top: load_puzzles, SudokuGrid, count_solutions, BacktrackingSolver...).
+
+  Probas:
+    owner_path: MyIA.AI.Notebooks/Probas
+    organ: "Infer.NET/PyMC -- RSA pragmatique, VaR/CVaR, causalite DoWhy"
+    symbols:
+      - HashingMarginal
+      - literal_listener
+      - pragmatic_listener
+      - speaker
+      - meaning
+      - state_prior
+      - utterance_prior
+      - compute_var
+      - compute_cvar
+      - analyse_portfolio
+      - bornes_rosenbaum
+      - biais_iv_vs_ols
+      - ResultatRR
+      - ResultatEValue
+      - DowhyBackdoorResult
+      - DowhyIvResult
+    # Mesure : 187 symboles publics .py (hors Test*) + 63 notebooks, 120 symboles
+    # .ipynb (top: HashingMarginal, literal_listener, pragmatic_listener...).
+    # Controle negatif : ICT-12e (consommateur Infer.NET+PyMC, 0 def/class) = 0 collision.
+
+  SMT:
+    owner_path: MyIA.AI.Notebooks/SymbolicAI/SMT
+    organ: "solveur Z3 -- pipelines de contraintes (taches, crypto, sudoku-SMT)"
+    symbols:
+      - compter_solutions
+      - trouver_triplet_pythagoricien
+      - ordonnancer_taches
+      - allocation_optimale
+      - resoudre_sudoku
+      - resoudre_sudoku_anti_diagonale
+      - pipeline_tactiques
+      - trouver_clef_xor
+      - reverse_bits_8
+      - verifier_commutativite_store
+      - generer_mot_de_passe_valide
+      - compter_indices
+    # Mesure : 43 notebooks, 50 symboles .ipynb (top: compter_solutions,
+    # trouver_triplet_pythagoricien, ordonnancer_taches...). Les 5 symboles .py
+    # (download*, main) sont generiques : exclus.
+
+  SemanticWeb:
+    owner_path: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb
+    organ: "RDF/SPARQL + GraphRAG (reification, sous-graphes, requetes LLM)"
+    symbols:
+      - reify
+      - to_uri_id
+      - extract_subgraph
+      - graphrag_query
+      - extract_entities_llm
+      - safe_llm_call
+      - add_score_claim
+      - slugify
+    # Mesure : 36 notebooks, 19 symboles .ipynb.
+
+submodules:
+  # Contrat de retour amont (#13902, item 4) : une collision avec un organe de
+  # cette section n'est PAS blanchie par la seule « copie declaree » -- le body
+  # doit porter la section « ce que cette extraction rend a l'amont » (ou
+  # declarer explicitement ne rien rendre). Ces depots sont des sous-modules =
+  # geste de perennite (mandat user 2026-09-01) : extraire leur ame sans nommer
+  # le contrat de retour est le mecanisme d'affaiblissement que l'EPIC interdit.
+  #
+  # Source des symboles : MESURE au 2026-10-23 sur les arbres GitHub des cinq
+  # depots AUX GITLINKS EPINGLES d'origin/main (git ls-tree), convention C# une
+  # classe publique par fichier, spot-checks Fallacy.cs (« public class
+  # Fallacy ») et VettingLevel.cs (« public enum VettingLevel »). Curation :
+  # noms distinctifs seulement -- les noms d'algorithmes standards (Differential
+  # Evolution, Simulated Annealing...) sont exclus : reimplementer un algorithme
+  # de manuel n'est pas extraire l'organe. Le parseur C# reconnait class,
+  # struct, record et enum en excluant commentaires et chaines. Borne connue :
+  # les types F# ajoutes hors du sous-module ne sont pas detectes.
+  semantic-fleet:
+    owner_path: MyIA.AI.Notebooks/GenAI/SemanticKernel/semantic-fleet
+    remote: MyIntelligenceAgency/semantic-fleet
+    pin: 2a9d48b4a899
+    organ: "Connectors.AI.MultiConnector (fork SK v0.34.3) -- vetting, analyse multi-completion, couts par appel"
+    symbols:
+      - MultiCompletionAnalysis
+      - MultiCompletionAnalysisSettings
+      - ConnectorPromptEvaluation
+      - VettingLevel
+      - CallRequestCostCreditor
+      - CompletionJob
+      - MultiConnectorConfiguration
+      - MultiOpenAICompatibleConnectorConfiguration
+
+  Argumentum:
+    owner_path: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentum
+    remote: ArgumentumGames/Argumentum
+    pin: e62787eaaecd
+    organ: "AssetConverter + entites du corpus (fallacies, vertus, scenarios) -- la surface C# mesuree au pin"
+    symbols:
+      - Fallacy
+      - Virtue
+      - ArgumentVirtue
+      - Scenario
+      - SexyContentData
+      - DatasetUpdater
+      - DatasetUpdaterRootConfig
+      - RecordsUpdater
+      - AssetConverterConfig
+      - BatchImageConverterConfig
+      - PromptExample
+
+  MetaGeneticSharp:
+    owner_path: MyIA.AI.Notebooks/Search/MetaGeneticSharp
+    remote: jsboige/MetaGeneticSharp
+    pin: 3a7d91e57b63
+    organ: "meta-genetique : MetaGeneticAlgorithm + crossovers geometriques (Domain)"
+    symbols:
+      - MetaGeneticAlgorithm
+      - EukaryoteChromosome
+      - GeometricCrossover
+      - GeometricConverter
+      - TypedGeometricConverter
+      - KendallTauEmbedding
+      - OrderedEmbedding
+      - InsertionEmbedding
+      - EdgeEmbedding
+      - IdentityEmbedding
+      - KnownCompoundMetaheuristics
+      - SubEvolutionContext
+
+  Z3.Linq:
+    owner_path: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq
+    remote: MyIntelligenceAgency/Z3.Linq
+    pin: 8a2562dba761
+    organ: "binding LINQ->Z3 : Theorem<S>, rewriters d'attributs, exemples Sudoku/RiverCrossing"
+    symbols:
+      - Theorem
+      - SudokuTheorem
+      - SudokuGridTheorem
+      - SudokuTheoremRewriter
+      - TheoremGlobalRewriterAttribute
+      - TheoremPredicateRewriterAttribute
+      - BitVecWidthAttribute
+      - SolverKind
+      - MissionariesAndCannibals
+
+  Automata:
+    owner_path: MyIA.AI.Notebooks/SymbolicAI/SMT/Automata
+    remote: MyIntelligenceAgency/Automata
+    pin: b1335eebafac
+    organ: "automates symboliques (Microsoft) : CharSetSolver, tree algebra, BDD algebras"
+    symbols:
+      - Automaton
+      - CharSetSolver
+      - TreeTheory
+      - TreeRule
+      - TreeTransducer
+      - BooleanAlgebraZ3
+      - Z3Provider
+      - RankedAlphabet
+      - ValueTerm
+      - BREX
+      - BREXManager
+      - BDDAlgebra
+      - ConditionalDerivative
+      - BasicCountingSet

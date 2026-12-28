@@ -1,0 +1,15 @@
+date: '2026-12-07'
+by: myia-po-2023:CoursIA
+python_sha: d65ce77550b94017604772b2d5b0fdc66049fb6c
+csharp_sha: cca3853b62d2332ea85272cc8dfb23cc1c6027cd
+content_python_sha: 30e7154168cb843242eaee4dfa53f5e83e766ea7f3205fb18d78faf05e1a989c
+content_csharp_sha: ec70c26edd54717c46601fd95053a3292124c76733f5a3d2af67f024bd27ed7e
+reason: 'Relu les deux cotes. Python DecPyMC-02 : trois exercices resolus par la PR
+  etudiante #31035 deviennent trois exemples guides credites, et trois exercices de
+  remplacement prennent leur place dans les memes sections (4 : coefficients d''Arrow-Pratt
+  ; 6 : dominance stochastique ; 10 : VaR et CVaR d''un portefeuille) ; la structure
+  des sections 1 a 11, 9bis compris, et la couverture d''exercices par section sont
+  inchangees : 12 sections numerotees avant et apres, un exercice dans chacune des
+  trois sections. Cote C# DecInfer-02 : byte-identique a main (aucune cellule touchee),
+  donc aucune variation de son cote.'
+audit_kind: manual

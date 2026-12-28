@@ -1,0 +1,9 @@
+date: '2026-12-23'
+by: myia-po-2027:CoursIA
+python_sha: fa6cbf0567b7988345cd5f6692c4ac46fe6262b2
+content_python_sha: c5cc2a5e74d35b19bc84980359d0fea3b81b26d6923bcacc34d27b503d6fd3d8
+rust_sha: 55920dea398213fb1196194f58e238574b0334ee
+content_rust_sha: 84ce8e8260ea59e9f6759cbcfc124a46e0a662b7e7c3d4b38b67ab9c711a4315
+reason: 'Jumeau Rust linfa 0.9.0 : 18/18 cellules re-executees (128.4 s), 40 mesures
+  conformes, 7 differences connues declarees'
+audit_kind: manual

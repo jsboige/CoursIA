@@ -1,0 +1,11 @@
+date: '2026-12-06'
+by: myia-ai-01:CoursIA-2
+python_sha: f39aefdab9cf98389e3adf4bf1a01a70345af1e6
+csharp_sha: f601e699e5f95875b2e9943a657d2aae6ac62fba
+content_python_sha: f063ec876ce1dc46b958719f4d59df0573f8fd265ce3059c38bf0148ec2f5c04
+content_csharp_sha: a5023e8d2bb7ada7188e1b1d1a80fb0ea180c9a8451ba4971d6ce9a438a0662d
+reason: 'Relu sur l''arbre de la branche (e829eb7) : les deux carnets de la paire
+  15, liste des cellules et sequence des titres de niveau 2 de part et d''autre ;
+  la derive ne porte que sur le markdown du jumeau C# (cellule 34), cote Python byte-identique
+  a main ; cliquet de schema markdown rejoue sur les quatre carnets 15 et 15f.'
+audit_kind: manual

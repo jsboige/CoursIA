@@ -1,0 +1,11 @@
+date: '2026-12-11'
+by: myia-ai-01:CoursIA
+python_sha: ba5e33a44276aceaa835b2c76b7dfaa55e522ff1
+csharp_sha: 4f560e139e24a7c9f5f5c0a10200e94425d60559
+content_python_sha: e5194c475d3b56edb01d3b58963a346a11d7519c3918920a5a9feb377fb97c45
+content_csharp_sha: 0e5fceeb9cbb1c47aeb2246b8bb9d9d72fcff6a74e06343c59ca06179a51341b
+reason: 'Retrait par strip_probe_banner.py --apply des neuf lignes de bannière probeAddresses
+  laissées dans les sorties du jumeau C# par la ré-exécution .NET ; aucune cellule
+  source ni autre sortie modifiée. Sources Python et C# relues : même heuristique
+  de retraits LIS par rangée et par colonne.'
+audit_kind: manual

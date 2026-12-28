@@ -1,0 +1,12 @@
+date: '2026-12-21'
+by: myia-po-2026:CoursIA
+python_sha: 4d7226a9d24b3d0af71cd6a97b946d0a81781cbf
+csharp_sha: 50ad791d3fccf8a0824497b15ffc545036b9ecef
+content_python_sha: 055d314c932f9692f2a77fe290e6ba8c766de9ce0542441d77c2a2e598ac0389
+content_csharp_sha: 8987e5f457a0ebb0a29aabe14b7543ae1af07d5135b1c737547d81364a18b11f
+reason: 'relecture des deux cotes : Python cellules 0 (Navigation) et 29 (Pour aller
+  plus loin) relues, 30 cellules / 11 de code, sorties et execution_count identiques
+  a main, jumeau C# byte-identique a main (46 cellules, cellules 0 et 45 relues, pas
+  de lien 03c) ; parite semantique inchangee, divergence unilaterale declaree dans
+  known_differences'
+audit_kind: manual

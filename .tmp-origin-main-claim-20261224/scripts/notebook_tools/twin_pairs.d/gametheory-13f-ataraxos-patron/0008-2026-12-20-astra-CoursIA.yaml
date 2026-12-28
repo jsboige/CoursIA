@@ -1,0 +1,12 @@
+date: '2026-12-20'
+by: astra:CoursIA
+python_sha: b752d05bdbe37d04057a7d4ef4a153215716bdb0
+content_python_sha: 9a69469287b0393ca10e5050304cd2559fa1357bc3a5c9c070ef27e9c0fe5abb
+csharp_sha: 0494734a130e1f3554d847ab846e664dd23b923d
+content_csharp_sha: b3102bde90f63a86af46503d1dbc3f4e8a0fe990e0dc1f5e97f0884075c00b92
+rust_sha: 0c0ebc4c99c5695af1e4b4bd5dc1a5aaaa45fb69
+content_rust_sha: c58851410689b3b6095fbc9f8211346eb81ec62a5d1081f82a1807a5b7190190
+reason: Prérequis en tête des trois éditions, même décision avec la dame face aux deux cartes
+  cachées possibles. Pour la paire uniforme, le contrôle du gain de 1/8 et de l’exploitabilité
+  de 11/24 est conservé. Aucun décalage des cellules du registre Rust.
+audit_kind: manual

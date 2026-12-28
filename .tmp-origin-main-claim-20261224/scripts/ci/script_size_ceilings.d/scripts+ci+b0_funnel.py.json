@@ -1,0 +1,5 @@
+{
+  "path": "scripts/ci/b0_funnel.py",
+  "lines": 491,
+  "note": "Funnel B.0 : threads inline pagines (#17437), bundle des surfaces typees + threads + join des dismissals en une requete GraphQL multi-curseurs (#22757), join REST historique des reviews. Module NEUF extrait de `scripts/check_unaddressed_nits.py` dans #27319 : il porte son propre plafond (491 lignes) pour que le funnel puisse grossir sans faire grossir l'organe (modele nit_markers #27882). Couplage : collaborateurs de l'organe (gh_json, _author_login, _typed_author_surfaces, LIFT_OVERRIDE_LOGINS) resolus au moment de l'appel via wire() — les monkeypatchs des tests passent."
+}

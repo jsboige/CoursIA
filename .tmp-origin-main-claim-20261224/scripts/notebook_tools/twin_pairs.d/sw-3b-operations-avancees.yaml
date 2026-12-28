@@ -1,0 +1,10 @@
+- name: "SW-3b Operations-Avancees"
+  family: SemanticWeb/dotNetRDF-rdflib
+  python: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-Rust.ipynb
+  parity_level: native-both
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Triplet lib-vs-lib-vs-lib (#29549) : C# = dotNetRDF 3.4.1 (NuGet officiel, version canonique de la serie C# SemanticWeb), Python = rdflib, Rust = oxigraph (crates oxrdf 0.3 + oxttl 0.2, le store RDF de production). Chaque cote porte les 7 operations (U1-U7) au moyen du moteur SOTA de son ecosysteme -- ni pont intermediaire (IKVM/PythonNet) ni reimplementation from-scratch. Aucune asymetrie de machinerie a corriger. Verifie firsthand : les 289 triplets de l'extrait DBpedia.ttl sont parses par les trois moteurs et les 7 operations concordent."
+  known_differences:
+    - "2026-12-07 (#29549, lane myia-po-2023:CoursIA-2) : jumeaux Python (rdflib) et Rust (oxigraph) crees depuis l'accretion C# SW-03b-Operations-Avancees-CSharp -- meme plan de 7 operations : U1 chargement d'une ressource distante par URI, U2 filtrage des triplets pendant le parse, U3 types de noeuds (IRI / nœud blanc / littéral), U4 littéraux typés (entier / booleen / flottant / date-temps), U5 requete SPARQL sur un endpoint, U6 persistance du graphe, U7 inspection d'une liste RDF. Chaque operation est portee par le moteur natif de son cote ; le temoin commun est l'extrait DBpedia.ttl (289 triplets)."

@@ -1,0 +1,9 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: f9e604de9c6767b26b842f22a58d74ae896554fe
+csharp_sha: 0664056b5d9b770986523b376529b4ca47ba621f
+content_python_sha: 4a87648b3e08ff738fc767b3b18699b3aeb5395ae9cc91577a748ef475273436
+content_csharp_sha: 88944c5f401e49648bfd3907708e87ca9a85f730361b2ac570840c4609ccb799
+reason: 'relu sur main : le cote Python recoit la seule cellule brute de vignette
+  (#33150) ; aucune autre cellule ni sortie ne change, la parite tient'
+audit_kind: manual

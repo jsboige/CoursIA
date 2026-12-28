@@ -1,0 +1,25 @@
+date: '2026-12-13'
+by: myia-ai-01:CoursIA-2
+python_sha: 8b4f08154d5f58b35c4698678e1c80bbb365c5dc
+csharp_sha: d9687dded28ddf8d4c79d31b97697f2b43b775ae
+content_python_sha: e7e5867662cfce86e5fe4e328f5c50c454dd588d3dda53393dc85a6eb705ac91
+content_csharp_sha: 4c95f6a9ce671c13a2587eb7be71923e25c5d2fecdf5fc54d7fb02f4ce0b1fb5
+reason: 'EDITION UNILATERALE COTE C# SEUL (relecture des deux cotes avant re-attestation).
+  Delta mesure entre le blob atteste 1fba83c249832dda132a7a56a5d905d769377769 et le
+  blob courant d9687dded28ddf8d4c79d31b97697f2b43b775ae (git diff des deux blobs)
+  : UNE SEULE cellule markdown -- l''enonce de l''exercice 2 (cellule d6f9e788), ligne
+  ''Sortie attendue'' : ''un tableau comparatif avec 3 lignes (manuel sans MRV, manuel
+  avec MRV, Choco) et 2 colonnes (assignations, temps)'' devient ''un tableau comparatif,
+  une ligne par methode (manuel sans MRV, manuel avec MRV, Choco), et deux colonnes
+  (assignations, temps)'' -- plus l''ajout du saut de ligne final du fichier par l''ecriture
+  MCP. Aucune cellule de code touchee, aucune sortie modifiee, aucun execution_count
+  change : c''est un correctif du garde prose-counts du CI (issue #9377, classe artefact
+  : un chiffre suivi d''un nom d''artefact dans une ligne de prose ajoutee), motive
+  par le check-run 150995932466 de la PR #31923, dont le refus ''3 lignes'' est reproduit
+  puis leve (exit 1 -> exit 0). Cote Python : blob 8b4f08154d5f58b35c4698678e1c80bbb365c5dc,
+  IDENTIQUE a l''attestation, non touche. Parite semantique du socle commun (classe
+  CSP, backtracking, MRV, LCV, section 5ter rupture de symetrie, section 6 Choco)
+  inchangee : c''est une attestation du deplacement du blob, pas une reparation. Re-attestation
+  manuelle exigee par le refus de variation asymetrique de l''organe (#22267), apres
+  lecture des deux cotes.'
+audit_kind: manual

@@ -1,0 +1,12 @@
+date: '2026-12-12'
+by: myia-po-2023:CoursIA-2
+python_sha: e1afe1bf4489eeaecb30850708445c4f0b2e5a59
+csharp_sha: 6cc459150724de8f08cba8113ba1e64f34b9b99a
+content_python_sha: 58b23d06f7739e46741d92cb44d7c335f45a4115e49b4ab70cbf94fb349789f0
+content_csharp_sha: a280f2dc912eab44afb84a06e25a7191f2bff69fff11f1f854d9ffae7e1b5f87
+reason: 'Re-lecture firsthand des deux cotes a la tete 75f18c23ee : la seule variation
+  depuis l''audit initial est une cellule markdown du cote Python (label du lien de
+  nav ''Version C#'' -> ''Jumeau C#'' + fleche, fix nav-chain) ; aucun code, aucune
+  sortie, aucun execution_count touche des deux cotes ; parite structurelle inchangee
+  (DRIFT=0, 12 cellules de code par cote) ; cote C# invariant (6cc45915).'
+audit_kind: manual

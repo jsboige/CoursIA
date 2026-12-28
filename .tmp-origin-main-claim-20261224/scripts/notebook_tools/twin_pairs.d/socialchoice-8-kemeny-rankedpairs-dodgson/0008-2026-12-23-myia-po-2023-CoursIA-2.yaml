@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-po-2023:CoursIA-2
+python_sha: 4c771e3d597458beda9192616301a99cacdc4e37
+csharp_sha: 4f24ef0b64bbe88378495c3e100922bcbbdd4ad3
+content_python_sha: f689e46baf7bfacd7b1057a3bbd7fd7515059b6817a441dfd08328a925a0d7b5
+content_csharp_sha: e85b4fef38909b3032a00146b26597c75c51c7337fc0b5a7e0684b7e683b96d9
+rust_sha: fcecfaed4812589ea4c07807f68a9d474393f10e
+content_rust_sha: 1cce0ec2b22132891f2ffc370edb45eb79c342e94e2d14245442837892e094c8
+reason: '#29868: figure du cycle de Condorcet ajoutee a la cellule 5 du jumeau Python
+  (avec lecture dans la cellule 6) ; jumeaux C# et Rust inchanges, asymetrie visuelle
+  declaree'
+audit_kind: manual

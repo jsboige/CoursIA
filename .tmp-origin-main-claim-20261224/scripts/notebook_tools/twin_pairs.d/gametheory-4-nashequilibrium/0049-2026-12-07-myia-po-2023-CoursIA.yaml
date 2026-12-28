@@ -1,0 +1,26 @@
+date: '2026-12-07'
+by: myia-po-2023:CoursIA
+python_sha: 9a3ad1a7b54f1b753922a07c29f31a1e6f814be0
+csharp_sha: f6a9758a1ffb8e45bbe978a73c49497cb2a01fb5
+content_python_sha: 28aea81709164c91ebe709d160b79b5114876a540bed977e3d309b0f4e406a01
+content_csharp_sha: 5ad6e5343412eb611385e2da01c2c1441a4a7b93f0e1e57f98e2dd3b12223fea
+reason: 'Re-attestation de la paire GameTheory-4 NashEquilibrium apres le correctif
+  demande par myia-ai-01:CoursIA avant approbation de la PR (See #28872) : lievre
+  est masculin. Cote Python seul, exercice 3 de remplacement de la section 10 : le
+  titre et l enonce passent de le gain de la lievre a le gain du lievre, l indice
+  de Chasser la lievre a Chasser le lievre, et le commentaire de la cellule de code
+  passe de gain de la lievre a gain du lievre. Les identifiants gain_lievre et exercice_3_stag_hunt_lievre
+  ne changent pas. Mesure par identifiants de cellules contre la tete a815ff5deea
+  : 54 cellules, 0 ajoutee, 0 retiree, 2 sources changees (cellule 48 markdown, cellule
+  49 code), 0 sortie changee sur les 21 cellules de code. Reexecution end-to-end par
+  Papermill (noyau python3) : 21 cellules code, 21 reussies, 0 erreur ; les deux chemins
+  Papermill reduits au basename par scrub_papermill_paths.py avant le commit du carnet.
+  Empreinte mesuree par --fingerprint : cote Python structurel (0 cellule, 0 exercice,
+  0 stub de plus ou de moins ; un seul titre change), cote C# inchange (blob f6a9758a1ffb,
+  contenu 5ad6e5343412, egaux a l attestation 0048). Variation asymetrique, Python-only
+  et assumee, declaree dans known_differences du fichier de paire, dont l entree du
+  2026-12-06 porte la meme correction du titre cite. Parite inchangee : le socle commun
+  et la section 7 d exercices du jumeau C# sont intacts. Attestation posee EN DERNIERE
+  operation (cf #8957) : apres le commit du carnet (9c24305a4f1), apres la fusion
+  de origin/main (ee624e7a788, 7bd4f0d711b), avant tout strip outille ulterieur.'
+audit_kind: manual

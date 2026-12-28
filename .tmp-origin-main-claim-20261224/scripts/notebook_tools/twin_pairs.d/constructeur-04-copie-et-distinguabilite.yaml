@@ -1,0 +1,7 @@
+- name: "Constructeur-04 Copie et distinguabilite"
+  family: SciencesCalcul/Physique/Constructeur
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-04-Copie-Distinguabilite-CSharp.ipynb
+  parity_level: semantic
+  known_differences:
+    - "La navigation vise le carnet préalable dans le même langage ; le produit tensoriel et les traces partielles sont numpy en Python, des boucles explicites sur des tableaux natifs en C#."

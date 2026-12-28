@@ -1,0 +1,15 @@
+date: '2026-12-06'
+by: myia-po-2023:CoursIA
+python_sha: 855dda824246e08de70f117a024283175eff7927
+csharp_sha: c35e6b271ca314515c30c766d77e3359a63393eb
+content_python_sha: 3bbe730ab27b25b8f089964400b30675e7d9f52a6661fdb347f378f440ffdf4b
+content_csharp_sha: 95cccf29f3d5003ca9ed7b9f7d2b4a5076bcf34bf9c8fe9454e4ed2716b60980
+reason: 'Attestation d apres `gh pr update-branch` (tete 69f284a751b, fusion de main
+  arrivee 147 commits plus loin). L entree 0008 attestait c15f25fb, l etat de la branche
+  avant la fusion ; le C# fusionne vaut c35e6b271ca3 et son contenu 95cccf29. La fusion
+  est un auto-merge textuel de JSON, verifie cellule par cellule avant attestation :
+  76 cellules, identifiants uniques, exactement l union attendue (les 76 cellules de
+  main avec les deux cellules cell-041/cell-042 de la branche substituées). Python
+  inchange (blob 855dda82, contenu 3bbe730a). Ecrit a la main : la paire est asymetrique,
+  --update refuse ce cas.'
+audit_kind: manual

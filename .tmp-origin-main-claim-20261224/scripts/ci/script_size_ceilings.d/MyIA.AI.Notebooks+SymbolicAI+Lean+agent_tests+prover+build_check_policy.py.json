@@ -1,0 +1,5 @@
+{
+  "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/build_check_policy.py",
+  "lines": 291,
+  "note": "Module NEUF de #26364 (tranche T7) : la COUCHE DE DECISION de l'organe de verification de build apres edition `TacticTools._build_check_or_revert`, extraite de `prover/tools.py` dans cette PR. Fonctions PURES -- ni reseau, ni horloge, ni systeme de fichiers, ni journal, ni import du verificateur (un test le verifie sur l'ARBRE SYNTAXTIQUE du module) -- dont les decisions sont testees sur les fixtures Lean reelles du harnais (`prover/session_state/reference_docs/stable_marriage/`) dans `tests/test_prover_build_check_policy.py`. Il porte son PROPRE plafond (291 lignes), sous le plafond des scripts neufs (800) : il est epingle ici, avec son motif, pour que le cliquet le fasse BAISSER a la tranche suivante (modele `compile_policy`, meme tranche). Un module propose, il ne fait pas autorite : ce module ne rend AUCUN verdict et n'ecrit AUCUN fichier ; `tools.TacticTools._build_check_or_revert` reste le seul point d'entree, et le seul a parler au disque, au verificateur et au journal."
+}

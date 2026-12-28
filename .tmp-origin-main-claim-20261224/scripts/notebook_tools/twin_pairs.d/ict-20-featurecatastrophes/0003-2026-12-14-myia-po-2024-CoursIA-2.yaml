@@ -1,0 +1,14 @@
+date: '2026-12-14'
+by: myia-po-2024:CoursIA-2
+python_sha: 6e99fe8d14c57941cc7271cc2e0e9cec32984ff1
+csharp_sha: 4f400265138d1e652a963dc22cb00aaf2c1b604d
+content_python_sha: 13630b6f6f7309cabe1fc149e969441b3726b3369d5e46408d55b8b6585ae36e
+content_csharp_sha: 037faf2b4baef4f490eb63407174bab3c6b3d28dd8b690e9bed775488cb0124e
+reason: 'Re-attestation apres la revue NanoClaw de la PR #31789 : cote C# seul modifie
+  -- Gate 14 retabli au critere de la source (>= 3/5) et verdict reel rendu (2/5,
+  partiellement robuste) ; Exp4 avec la borne absolue de la source en critere primaire
+  ; seuil de Lemire de Pcg64 calcule en 64 bits ; format signe corrige ; section Pourquoi
+  ce notebook existe portee du jumeau Python. Lecture firsthand des deux cotes ; re-execution
+  .net-csharp 13/13, 23 assertions OK ; sorties des cellules-temoins identiques a
+  l''octet pres. Jumeau Python inchange.'
+audit_kind: manual

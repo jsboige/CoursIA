@@ -1,0 +1,10 @@
+date: '2026-12-15'
+by: myia-ai-01:vllm
+python_sha: 223fda2780391619c1605ef358aff7c3f984fd67
+csharp_sha: 8c8b2d1dd2c0a0fb55d488f4bc47cd2e9d52c8e7
+content_python_sha: d2b50065a7d520ea2bb12ddff684e0fe38d55455fc4150bdc0f93f879e56bb0d
+content_csharp_sha: 966ce1b4d664c0290dff9fca7c7806d0f24ed16260c99ab9d88bd90ebe5d99da
+reason: 'Lien jumeau Rust ajoute a la barre de navigation du carnet Python par l''integration
+  du grain #32252 ; jumeau Rust ajoute dans la meme PR, contenu pedagogique Python
+  inchange.'
+audit_kind: manual

@@ -1,0 +1,56 @@
+# TRANCHE 63 -- deux charges autonomes absorbées dans la voie rapide (#22209).
+#
+# L'inventaire de la tranche 62 (`scripts/ci/fast_lane_gap_inventory.py`, PR
+# #33943) mesurait, sur `main` au 23/12/2026, **71 charges autonomes** (56
+# gardes, 15 suites) : des jobs de workflow qui réagissent encore a un
+# `pull_request` ou a un `push`, et dont le nom de check-run n'est dans aucun
+# registre de la voie rapide. Chacun paie sa place dans la file.
+#
+# Cette tranche en absorbe **deux**, les seules dont le geste est un **organe
+# Python en lecture** : ni appel a l'API GitHub, ni label, ni commentaire
+# sticky, ni etiquetage de la base, ni etiquetage de l'arbre. Les 69 autres
+# restent a qualifier une par une (les suites ont leurs propres contraintes de
+# memoire et de duree ; les gardes restants labelent ou commentent, ce que la
+# voie rapide ne sait pas encore reproduire).
+#
+# Regles suivies garde par garde (memes principes que la tranche 61) :
+# - `name` est le nom de check-run du job d'origine, a l'octet pres : c'est la
+#   cle du portail (`scripts/pr_gate.py`) et des organes qui lisent les noms de
+#   checks ;
+# - `blocking` reproduit l'effet du job d'origine, jamais plus souple ;
+# - `paths` reproduit le declencheur retire, plus l'enveloppe, le moteur et ce
+#   fichier : une PR qui change l'`argv` ou le `blocking` d'une garde la rejoue ;
+# - le declencheur `pull_request` du workflow d'origine est **retire** : la voie
+#   rapide REMPLACE le workflow, elle ne s'y ajoute pas.
+group: TRANCHE63
+guards:
+  -
+    # Derive du census Pyodide : l'organe regenere le census dans un repertoire
+    # temporaire et le compare aux fichiers commites ; en mode `--advisory` il
+    # NOMME la derive (le proprietaire est le bot de regeneration) et sort
+    # toujours 0 -- ce job ne peut donc pas rougir la PR.
+    # L'attribution (#28841) lit les commits PROPRES de la branche
+    # (`git log --no-merges <base>..HEAD`) : le verdict est un DELTA borne au
+    # diff, et `--base` en porte la preuve dans l'argv.
+    name: "Pyodide census freshness (read-only, advisory)"
+    argv: ["python", "scripts/ci/check_pyodide_census_fresh.py", "--base", "{base_ref}", "--advisory"]
+    source: "pyodide-census-freshness.yml"
+    paths: ["docs/reference/pyodide-eligibilite.md", "docs/reference/pyodide-refus.tsv", "docs/reference/pyodide-lock.json", "docs/reference/pyodide-wheel-cache.json", "scripts/notebook_tools/pyodide_eligibility.py", "scripts/notebook_tools/pyodide_target_stdlib.py", "scripts/ci/check_pyodide_census_fresh.py", "scripts/ci/freshness_attribution.py", "scripts/tests/test_check_pyodide_census_fresh.py", "scripts/tests/test_freshness_attribution.py", "scripts/tests/test_pyodide_census_freshness_workflow.py", ".github/workflows/pyodide-census-freshness.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche63.yaml"]
+    blocking: false
+    needs_base: true
+    diff_bounded: true
+    absorbed: true
+  -
+    # Parite entre `.pre-commit-config.yaml` et `scripts/setup_hooks.py` : le job
+    # d'origine etait `continue-on-error` et avalait le code de retour
+    # (`|| echo "PARITY_FAIL_RC=$?"`), donc il ne pouvait pas rougir la PR ; la
+    # voie rapide rend `neutral`, jamais `failure`.
+    # Le controle mesure un ETAT DU DEPOT (les hooks declares sont-ils
+    # installables ?), pas un delta : il ne compare pas la base -- d'ou ni
+    # `needs_base` ni `diff_bounded`.
+    name: "parity gate"
+    argv: ["python", "scripts/check_hooks_parity.py"]
+    source: "hooks-parity.yml"
+    paths: [".pre-commit-config.yaml", ".github/workflows/hooks-parity.yml", "scripts/check_hooks_parity.py", "scripts/setup_hooks.py", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche63.yaml"]
+    blocking: false
+    absorbed: true

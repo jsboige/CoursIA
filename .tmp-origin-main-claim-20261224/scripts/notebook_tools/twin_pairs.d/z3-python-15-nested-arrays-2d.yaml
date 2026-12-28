@@ -1,0 +1,10 @@
+- name: "Z3-Python-15 Nested Arrays 2D"
+  family: SMT/Z3-API
+  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-15-Nested-Arrays-2D-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-15-Nested-Arrays-2D-CSharp.ipynb
+  parity_level: native-both
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Les deux cotes resolvent les grilles (carre latin, Sudoku 4x4, carre magique, API brute Array de Array) nativement par le meme coeur C++ Z3 : pyz3 (`import z3`, `Solver()` x4 puis `.check()` x5 et `.model()` x4) et Microsoft.Z3 .NET (`#r nuget: Microsoft.Z3`, un `Context`, `MkSolver` x4 puis `.Check()` x5 et `.Model` x4) ; aucune recherche de grille ecrite a la main. Mesure du 2026-12-05 sur origin/main ec99c4a8d0e, comptages par expression reguliere sur les cellules de code."
+  known_differences:
+    - "2026-12-05 (myia-po-2025:CoursIA, #26081) : audit d'inscription, structurel et token-level ; les sorties numeriques n'ont PAS ete comparees cellule a cellule. Python : 22 cellules (8 code, 14 markdown), executees 8/8, 0 sortie error. C# : 22 cellules (8 code, 14 markdown), executees 8/8, 0 sortie error. Les 8 cellules de code correspondent une a une (meme commentaire d'entete)."
+    - "2026-12-05 (myia-po-2025:CoursIA, #26081) : cote Python les quatre modeles sont des fonctions fermeture sur un solveur de module (`def carre_latin_3():`), cote C# des methodes qui recoivent le contexte (`int[][] CarreLatin3(Context contexte)`). Sur 14 cellules markdown de chaque cote, 2 seulement sont identiques (source normalisee egale, appariement multiset) : les interpretations `### Interpretation 1` a `4` sont reformulees cote C#. Code : 119 lignes cote Python, 328 cote C# (somme des lignes des cellules de code)."

@@ -1,0 +1,7 @@
+date: '2026-12-03'
+by: astra:CoursIA
+python_sha: 27c59f6ca82f781e0ac825ba5470927c1c8de5e2
+csharp_sha: 0668849a12b2a99b048a737e2817e1e8ec0afaf3
+content_python_sha: 0b09b9a69a7b6330186d31a576fc86f98aa71ac92d043ce7a842d659501c4304
+content_csharp_sha: 4b7b1e9b90739518d83df706a4a006ab31b321d5f358823a782d4e2dfeba2c04
+reason: "Correction des lectures C# de K_n, Petersen et du banc apex, et du commentaire d'un exercice non résolu. Le jumeau Python reste inchangé ; les calculs ont été rejoués sous .NET C# avec Z3 5.1.0 et les sorties du banc restent 46 apex sur 48. La parité des exercices et des calculs est conservée."

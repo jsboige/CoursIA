@@ -1,0 +1,17 @@
+date: '2026-12-10'
+by: myia-ai-01:CoursIA-2
+python_sha: 271a6beb3b17b362d52e70f8c7be1a50cd4c8c98
+csharp_sha: 040ef328996361a2204c26100d4afd7d0c0aa891
+content_python_sha: a96e9b39d6dc3e75772545ca67675f2421049eb4fb914494b1404503c1466808
+content_csharp_sha: 67f88d01020736037d3ff3631a0da222009faf9d5ac617c0a3d77d37fe74e503
+reason: 'Portage C# du carnet GROTH-03-Atelier (issue #30815) : premier audit de la
+  paire. Le cote C# est nouveau (41 cellules / 18 code, noyau .net-csharp, 0 erreur,
+  sorties presentes sur les 18) ; le cote Python n''a pas bouge. Lecture des deux
+  cotes : meme plan de 41 cellules et memes index de cellules code (1, 3, 6, 8, 10,
+  12, 14, 16, 18, 21, 24, 26, 29, 31, 33, 35, 37, 39), meme selection de 23 modules
+  du lac, memes 3 exercices et memes 3 exemples guides. Le C# ajoute la compilation
+  pilotee depuis .NET (sonde reussie) et le recoupement du compte des sorry avec l''organe
+  canonique du depot (198 fichiers / 162 mentions / 0 sorry de code, concordance OUI).
+  Les differences (perimetre et instrument du compte des sorry, extraits Mathlib non
+  compilables sur ce poste) sont declarees dans known_differences.'
+audit_kind: manual

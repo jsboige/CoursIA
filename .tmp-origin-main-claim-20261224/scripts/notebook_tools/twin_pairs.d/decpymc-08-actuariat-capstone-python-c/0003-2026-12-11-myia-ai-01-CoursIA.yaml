@@ -1,0 +1,22 @@
+date: '2026-12-11'
+by: myia-ai-01:CoursIA
+python_sha: e2b7e1b0671fd4670c49c9d171523fa7f5de60e1
+csharp_sha: b08b034f508542d232bf638052e6a95092fc5d88
+content_python_sha: 92ec0500af876adefc55db0a3e05c1eaa87f8d2e734cb431f70c86a79b115e55
+content_csharp_sha: 7960ed7e8ed96a22a050bc5fffbd5c41bd000c264d88e7ffd10f130a2c73ee28
+reason: 'Relu des deux carnets apres la review de la PR #31430 (lane myia-ai-01:CoursIA).
+  Cote Python DecPyMC-08-Actuariat-Capstone.ipynb : 19 cellules, non modifie ; il
+  garde la formule dite ''chargement de variance'' (cap08-charniere, cap08-exemple),
+  l''exercice 2 sans controle exact (cap08-exo2-md), l''exercice 3 ''regenerer l''escalier''
+  (cap08-exo3-md) et ses cinq notices bibliographiques (cap08-references). Cote C#,
+  differences : cell-005 et cell-006 nomment le terme en racine carree ''chargement
+  a l''ecart-type'' (alpha x sigma(S), memes parametres lam = 0.3, P(200) = 0.50,
+  memes valeurs 208.50 / 31.27 / 66.01 / 305.79) ; exercice 2 (cell-010, cell-011)
+  demande la comparaison de P(ruine) pour u = 0, 1000, 2000 avec le controle exact
+  a u = 0, 1 - exp(-0,3) x (1 + 0,3 x 0,50) = 14,81 % ; exercice 3 (cell-012, cell-013)
+  demande le controle de la table T1-T5 ecrite a la main (lien, numero, titre) ; cell-014,
+  cell-015, cell-016 suivent le renommage ; cell-018 renvoie aux references du carnet
+  Python source au lieu de les recopier. Divergence volontaire, demandee par la review
+  : sections 1 a 3, exemple guide et exercice 1 restent en parite semantique. Reexecution
+  C# sur kernel .net-csharp le 2026-12-11 : 5 cellules, 0 erreur.'
+audit_kind: manual

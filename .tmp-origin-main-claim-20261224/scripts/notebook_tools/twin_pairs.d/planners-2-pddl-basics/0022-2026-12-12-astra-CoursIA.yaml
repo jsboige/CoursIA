@@ -1,0 +1,15 @@
+date: '2026-12-12'
+by: astra:CoursIA
+python_sha: 29452b8478cc4a4787123f74954bfbd887e9a4fe
+csharp_sha: 05c96814e272a3d97549a47bc9e4c02ba60d9030
+content_python_sha: 13653edb658b4b15c91e96ea7b9da01d359c2e0b3f4ab9b3525bf165c6e34e9f
+content_csharp_sha: e91c4bb7bac01d9cb9c7a70929161f17be26a255472b576701a22cda2b0df495
+rust_sha: f6a4b9af53212504c49d9fb3990ce8f0f26a0bc3
+content_rust_sha: e66062d1cf4227d1e36bc46cb9e8f10dd11bbeab5552114f18d80d08cbeee124
+reason: Lecture croisée des trois éditions. Les 13 cellules de code Python et les
+  15 cellules de code Rust ont été rejouées. Le parcours exhaustif des transitions
+  du PDDL Logistics atteint 45 états, dont 27 avec le camion vide et 18 avec un colis
+  à bord. Le plan Logistics a sept actions dans les deux sorties et un coût de sept
+  dans la sortie C# relue. Le plan Gripper a un coût de cinq en Rust et dans la sortie
+  C#.
+audit_kind: manual

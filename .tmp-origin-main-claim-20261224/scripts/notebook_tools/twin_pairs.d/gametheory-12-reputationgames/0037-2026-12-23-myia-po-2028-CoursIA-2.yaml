@@ -1,0 +1,12 @@
+date: '2026-12-23'
+by: myia-po-2028:CoursIA-2
+python_sha: e941f2a15c3793dcc1e0bebc7f2b4e60d982fc08
+csharp_sha: 85ffe562a26fa0c467f4e5197c219d4335b3e310
+content_python_sha: 9abd4a93c2db5d49a4f9f3d4926f561656db372084a7c8448fa75c9be3aa3bff
+content_csharp_sha: e659509058e6db9a98807f1273631dc723ebdf895d90cf066f2b79189b59e3e1
+reason: 'Lecture firsthand des deux cotes (#19274) : cellule Lectures ajoutee/renommee
+  en tete des deux jumeaux avec les memes ancres verifiees sur les PDF du gisement
+  ; mesure par identifiants de cellules : 0 cellule de code modifiee, 0 execution_count
+  ni outputs touches des deux cotes (diff markdown seul) ; contenu d''ancrage symetrique
+  entre les deux cotes'
+audit_kind: manual

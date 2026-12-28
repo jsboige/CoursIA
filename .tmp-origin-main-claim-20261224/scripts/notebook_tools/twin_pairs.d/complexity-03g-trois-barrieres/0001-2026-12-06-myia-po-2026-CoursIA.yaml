@@ -1,0 +1,12 @@
+date: '2026-12-06'
+by: myia-po-2026:CoursIA
+python_sha: 55a6f52ea9cc49b2bbfe42052d7fe3ed09f82a37
+csharp_sha: c0105d443522d03d84a254d39f25ac2ba08faa81
+content_python_sha: d27aecf6f1b0eb9f2c3e633e5572417117e5de9db79e3af24c3bef7f51d2980c
+content_csharp_sha: 425ba51ce88177eec71914c3e0c7bdd23cbac33f83fcb181b887ecdf5c1ca259
+reason: 'Premiere attestation de la paire, apres lecture complete des deux carnets
+  le 2026-12-06 : structure comparee (32/13 cellules cote Python, 33/14 cote C#),
+  les 19 intertitres identiques, les deux cotes executes sans erreur, une cellule
+  C# de controle de parite sans contrepartie. Le niveau semantic est justifie par
+  les mesures numpy cote Python contre BCL seule cote C#.'
+audit_kind: manual

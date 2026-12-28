@@ -1,0 +1,14 @@
+date: '2026-12-08'
+by: myia-ai-01:CoursIA-2
+python_sha: fe3e219e039e27e9e4fee18b837aa1bdcd7420bd
+csharp_sha: 10249954fda8544f8b9506dea5a60c69d33aa3f3
+content_python_sha: 983fd9c10190e2bd34c15f2473ef27414ad2509bb688579f9aa8665f020dd41e
+content_csharp_sha: f1933c63c071edbdec9798392254f0b6bcfddec92e28a4e2eacac7dfe9f2baad
+reason: 'Seconde attestation de la paire, apres l edition markdown du titre du
+  jumeau (H1 sans markdown inline, table de dependances comptee) : les hashes
+  portent les blobs committes. Premiere attestation : lecture des deux cotes, execution reelle
+  sur kernel .net-csharp (0 erreur, 0 avertissement), confrontation de chaque valeur
+  affichee par la source avec une assertion executable du jumeau (toutes conformes).
+  Attestation reecrite apres l edition markdown du titre du jumeau (H1 sans markdown
+  inline, table de dependances comptee) : les hashes portent les blobs committes.'
+audit_kind: manual

@@ -1,0 +1,15 @@
+date: '2026-12-24'
+by: myia-po-2024:CoursIA-3
+python_sha: c7a9528f0c71a54477ac9806d824dec06a684fcf
+csharp_sha: 13b432ca5f229d54b0af402de461b5e9fd715d03
+content_python_sha: 596484a08fb0e665d04eab5553bfc5c94096203ed4ea692df65a5e072fffb34e
+content_csharp_sha: 2bbf70bb37d912514b50cc2183b883fca30d5c9b2fae9eeacdc5c08ce6d0a791
+reason: 'Relecture des deux carnets et de leurs sorties apres reexecution sur une
+  chaine anvil neuve. Les memes corrections de fond sont portees des deux cotes :
+  string et bytes ont le meme encodage et le meme cout, payable(addr) existe depuis
+  Solidity 0.6, call envoie des ETH a toute adresse. L''exercice CounterEvents donne
+  le recu de la transaction dans les deux langages : transact_and_wait le rendait
+  deja cote Python, Write le rend maintenant cote C#. Le decodage suit l''API de chaque
+  bibliotheque (process_receipt en web3.py, DecodeAllEventsDefaultForEvent en Nethereum).
+  Les valeurs lues sur les contrats sont identiques a celles d''avant.'
+audit_kind: manual

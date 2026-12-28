@@ -1,0 +1,14 @@
+date: '2026-12-16'
+by: myia-po-2025:CoursIA
+python_sha: 310d98d0cff20ca97d957c5637dab7e1680d8773
+csharp_sha: f230f9c8e4602480eeb8925321e8e63828dedcc7
+content_python_sha: 3a4a69e48233b5f8146e4602e2f08821ea6e02eb3b16d6642bb97694169eaf90
+content_csharp_sha: 7e132211fc51325cbc37a6f8183619eeeceb81324081f74e2ae911f23c92f3ea
+reason: '#32365 : rattrapage C# du §5 bis Python (#32363), le cote Python reste inchange.
+  Relus : les deux carnets entiers (47 cellules dont 14 de code et 33 de markdown
+  chacun, §5 bis aux index 17-19 des deux cotes, markdown identique au Python plus
+  une phrase sur le pont Python.NET) ; les cinq lignes imprimees par la cellule C#
+  18 comparees a celles du Python, identiques au dernier chiffre affiche (accents
+  des libelles mis a part, ecart de forme deja consigne) ; la figure PNG a deux panneaux
+  relue a l''oeil. Re-execution C# entiere par Papermill, 14/14, 0 erreur.'
+audit_kind: manual

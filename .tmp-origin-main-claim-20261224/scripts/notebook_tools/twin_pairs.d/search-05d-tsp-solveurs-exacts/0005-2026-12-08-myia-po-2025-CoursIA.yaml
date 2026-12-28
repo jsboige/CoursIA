@@ -1,0 +1,11 @@
+date: '2026-12-08'
+by: myia-po-2025:CoursIA
+python_sha: c86b71ecbec2cf9def95702993c1dbc7d8a6cb4c
+csharp_sha: 4e02a5934fa1810fab9efce168f324c56e2c0922
+content_python_sha: dc45bcd42cb0048cb6fa1db5ed4fed134816c6621b81e948048062fbe0127dc2
+content_csharp_sha: f6ac76a2a1ef64554dc4b982150565303e34446e8b15b3fc55f5f20f8db7ab11
+reason: 'Modification symetrique Python et C# : solutions -1 de chaque cote ;
+  section renommee de interpretation ce que lencodage a change en ce que lencodage
+  change, sans variation du nombre de sections. Parite structurelle plausible ; cette
+  mesure ne compare ni la valeur des sorties ni le texte des cellules.'
+audit_kind: measured

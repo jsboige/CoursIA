@@ -1,0 +1,9 @@
+date: '2026-12-09'
+by: myia-po-2028:CoursIA-2
+python_sha: 5e671104dbf14c8ca4fcb2bd3c8ba6df29a04a4e
+csharp_sha: 7bd81ead1b68b8400c4081b2a4f95c0f1cb0c2c5
+content_python_sha: 5eea82413fc5973c755f14b9178ea15bdc2b5be13ab0e3b26d51bd12969e4bbd
+content_csharp_sha: c747da970684a755a15f7e712af3691f4db0d5e8506e36f0099b18433146fe5b
+reason: 'fig 2 python : deux regimes (amas hexagonal 1+6+12 / arc de bord contigu),
+  titres et cadrages corriges; jumeau C# inchange'
+audit_kind: manual

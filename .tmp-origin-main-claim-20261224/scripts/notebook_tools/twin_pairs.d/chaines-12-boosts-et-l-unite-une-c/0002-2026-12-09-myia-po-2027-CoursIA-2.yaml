@@ -1,0 +1,11 @@
+date: '2026-12-09'
+by: myia-po-2027:CoursIA-2
+python_sha: bcdaf7813dbcedcc3ac033860c777eb32a6feb01
+csharp_sha: 59886d17b5892a6ff7ce26f7d4de5be3d8d9e305
+content_python_sha: 6c4bd80d1e80e4f3d0922fb544fd85e63aa0de74803e5f34e2cbf8830de8e55f
+content_csharp_sha: 97bb1053aae20fa3b2a628f154e1faa7a198f0afcb7527848caf913596d3783f
+reason: 'Nav fix : la PR remplace la ligne de navigation du cote Python pour ajouter
+  le lien vers le jumeau Rust nouveau (1 ligne markdown) ; aucune cellule de code
+  ni sortie modifiee, le cote C# est intouché ; parite semantique Python-C# preservee.
+  Diff verifie : 1 ligne de nav.'
+audit_kind: manual

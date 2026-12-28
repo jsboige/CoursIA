@@ -1,0 +1,13 @@
+date: '2026-12-22'
+by: myia-po-2023:CoursIA-2
+python_sha: 64378dc3a3731a878f38d892f3f8c75aa57088a6
+csharp_sha: dd33a6b8e9ffb348b34b281bcde577b473778344
+content_python_sha: 3e92b93684c6055a71fc0c5a93545e4d1d0b764d4a0c50fbd7f4548c4773c9de
+content_csharp_sha: d5d387e474bf711eca0928f2d28a24143527e62167d2f12a5a8cbed444153491
+rust_sha: 5ef2b6acdb885d2e089223b320aef366b9568900
+content_rust_sha: ae1008132a0981eb0270180e5a45a2e7994b75638b571d5127dedcb9f81b421d
+reason: Accents des chaines matplotlib de la cellule 10, deplacement du paragraphe
+  'Lecture de la figure.' de la cellule 13 vers la cellule 11, et citation du verdict
+  True de la cellule 12 dans la reponse 3 de la cellule 25 ; cotes C# et Rust inchanges,
+  les trois figures restent une asymetrie de support visuel declaree cote Python.
+audit_kind: manual

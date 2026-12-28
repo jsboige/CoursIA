@@ -1,0 +1,11 @@
+date: '2026-12-13'
+by: myia-po-2024:CoursIA
+python_sha: a6dcfbe4da879dbb6c79fb2b7400e93c393c42d9
+csharp_sha: b4dbdc5bd3ae62498c8781c49c8eadaa76f00f3d
+content_python_sha: 2c8eced6c6e8e5557fa147232ef669b567885400317a05c404d6740cb664a3fa
+content_csharp_sha: 01c2b52820901efa2b2b38f11155c7c3d29498742fd4628044be5ff157db5b35
+reason: 'Asymetrie relue : seul le cote Python a bouge, cellule 65 (markdown) — deux
+  liens recoivent le suffixe -Python apres le renommage de la tranche 1b. Aucune cellule
+  de code, aucune sortie, aucun execution_count ; delta structurel nul (90 cellules
+  Python, 57 C#) ; aucune re-execution due.'
+audit_kind: manual

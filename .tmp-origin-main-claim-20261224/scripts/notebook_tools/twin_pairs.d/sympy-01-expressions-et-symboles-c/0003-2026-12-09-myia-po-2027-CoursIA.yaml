@@ -1,0 +1,12 @@
+date: '2026-12-09'
+by: myia-po-2027:CoursIA
+python_sha: eceddc551caf990023220e40479a83337a79e29b
+csharp_sha: 81b5e3de05a047b274c80717496af7e992883e99
+content_python_sha: 97a84294332af953017f726d301f5d3fc2878eb28fc796931340895b045f14b4
+content_csharp_sha: cc882db570e2d62a322bf762f8964f6bc13ab9717e0908b57e8e5e89880a6f1d
+reason: 'relecture des deux carnets le 2026-12-09 : cote Python inchange (38 cellules,
+  12 de code, note Version C# en cellule 0 intacte) ; cote C# relu, 40 cellules, 13
+  de code, 61 appels Moteur.Verifie ; seuls le commentaire d''indice (cellule 16)
+  et les cellules markdown 38 et 39 ont change ; 13/13 cellules executees sans erreur,
+  sorties identiques a la tete precedente apres strip_probe_banner --variant both'
+audit_kind: manual

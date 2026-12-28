@@ -1,0 +1,13 @@
+date: '2026-12-23'
+by: myia-ai-01:CoursIA
+python_sha: d530e2f4cae0a0ba9b482db9946ad7802c1fc1e4
+csharp_sha: 575f5f06cbbaf66e9e08a6d5734003a4f344339d
+content_python_sha: 4982cba5a2c21bb2a9429e2f7c75b9fc1553168b6d160328ce377b9a677679bc
+content_csharp_sha: 33f678752c644ef54cb257ff311ae16e59349daeb39d42e0320b3fe00b8e543a
+reason: Corrections cote PyMC (exemple des huit ecoles en entonnoir, divergences NUTS,
+  modele de l exercice final, argument draws) ; le carnet C# debogue avec EP et VMP,
+  son modele hierarchique sert au graphe de facteurs et son exercice 3 contient deja
+  le modele a trois erreurs. Attestation refaite apres fusion de main, sur les deux
+  carnets fusionnes. Attestation refaite apres fusion de main, sur les deux carnets
+  fusionnes.
+audit_kind: manual

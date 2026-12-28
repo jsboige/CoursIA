@@ -1,0 +1,11 @@
+date: '2026-12-09'
+by: myia-po-2023:CoursIA
+python_sha: 1d17e2c07eae6fa2d4bb591f241b24ae9fe32cda
+csharp_sha: 97ff38d5f731b774a76c7d301b0193895f0b4060
+content_python_sha: b7c51a6d590f81dd381601d9ba450478e5d3457da062601924d4ea398a35b074
+content_csharp_sha: 133e0f510f0d182c6894215cdc48546476e2a8a3d34b59e860945c8e965e94bc
+reason: 're-execution Papermill du jumeau C# au nouvel emplacement (descente sous
+  SciencesCalcul/Informatique, #31289) apres reancrage du #load du pont sur ../../../Config/PythonNetLoader.cs
+  : 13/13 cellules, 0 erreur ; cote Python non modifie depuis attestation 0007 (blob
+  identique) ; sorties textuelles C# identiques a la re-execution du matin'
+audit_kind: manual

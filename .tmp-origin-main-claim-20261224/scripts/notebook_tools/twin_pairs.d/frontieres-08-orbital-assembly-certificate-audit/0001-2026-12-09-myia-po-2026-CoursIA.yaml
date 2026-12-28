@@ -1,0 +1,10 @@
+date: '2026-12-09'
+by: myia-po-2026:CoursIA
+python_sha: bf8053b06b8f80cfc8d3ed0471827a154c57a28c
+csharp_sha: fa7a96e45aa17b47e98dfaa623488e9e10651475
+content_python_sha: bbd43e8bd04e450c316cc82fe11e8a9c1c361b71bbf560af4b54d9f768fabe64
+content_csharp_sha: 7cfafd4a895e0831094b27c5fc9fef8f2b4e80b49f56490bf2527bd25a800790
+reason: 'Portage C# du carnet Frontieres-08 : les deux cotes invoquent CP-SAT en natif
+  ; empreinte d''instance, grille 25/25, tests apparies et fronts d''echange reproduits
+  a l''identique.'
+audit_kind: manual

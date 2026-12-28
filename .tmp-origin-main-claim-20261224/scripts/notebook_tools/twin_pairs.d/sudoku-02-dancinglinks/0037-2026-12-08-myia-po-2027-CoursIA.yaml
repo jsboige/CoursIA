@@ -1,0 +1,25 @@
+date: '2026-12-08'
+by: myia-po-2027:CoursIA
+python_sha: fa1981269d0eea7bfcc95c9a4d4818836a7a76a5
+csharp_sha: e647a463fbd6f137a6e105accb05319a97a4c822
+content_python_sha: 3181bfda59d9387821512b096eda666887680c0253541be0317ddaf640406eb0
+content_csharp_sha: 44ec1f7d2e91afd800730ff9dba5b3ee6abb65cd4c349a931504f5cafe38b39a
+rust_sha: 86be603ce6261ff912e4480c2809851b48068a78
+content_rust_sha: 04e7d7c642ca5080eb3980827279f5d50d82052b6957701d97d35b8046736da2
+reason: 'Correction du plafond de solutions de DancingLinks.search (#31148), cote
+  PYTHON SEUL. Le compteur etait decremente par ligne essayee (max_count -= 1 dans
+  la boucle while row != col) au lieu d''etre compare au nombre de solutions collectees
+  : le plafond dependait donc de la profondeur de l''arbre, la recherche ne s''arretait
+  pas a dix solutions et solve() enumerait l''arbre entier avant de rendre la premiere.
+  Correction : arret sur len(solutions_found) >= max_count, valeur de retour = nombre
+  de solutions collectees. Mesure des trois tailles de l''issue avec un comptage independant
+  a masques de bits : 19 trous rend 8 solutions (7 avant), 27 trous rend 1728 (1678
+  avant), 31 trous rend 1920 (1870 avant) ; une grille a 51 trous rend la main en
+  quelques millisecondes au lieu de ne pas terminer en 300 000 appels a cover(). Les
+  deux notes de mesure (cellules 17 et 27) suivent : le temps affiche couvre la preuve
+  d''unicite sur un puzzle a solution unique, et s''arrete a la dixieme solution sur
+  une grille sous-contrainte. Re-execution Papermill complete apres correction (12
+  cellules de code, 0 erreur, sorties commitees). Les jumeaux n''ont pas le defaut
+  : le C# delegue a DlxLib sans parametre de plafond, et le Rust n''expose max_count
+  que dans l''enonce de l''exercice 2, ou la boucle s''arrete sur un compteur de solutions.'
+audit_kind: manual

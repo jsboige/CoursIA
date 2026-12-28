@@ -1,0 +1,10 @@
+{
+  "deficit": {
+    "GenAI/FallacyDetection": [
+      "GenAI/FallacyDetection/Fallacy-02-fallacy-datasets-landscape-Python.ipynb",
+      "GenAI/FallacyDetection/Fallacy-03-taxonomy-coverage-gap-Python.ipynb",
+      "GenAI/FallacyDetection/Fallacy-04-coverage-matrix-Python.ipynb",
+      "GenAI/FallacyDetection/Fallacy-05-dataset-builder-Python.ipynb"
+    ]
+  }
+}

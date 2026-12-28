@@ -1,0 +1,354 @@
+# Conformite DIFFERENTIELLE du triplet SignalProcessing-01 (Python + C# + Rust).
+#
+# Le carnet Rust est le portage evcxr du carnet Python (noyau standard seul :
+# nombres complexes, TFD radix-2 et chemin de Bluestein ecrits dans le
+# preambule, aucune crate). Le C# est un portage du meme canon.
+#
+# Correspondance des cellules : le Python a une cellule markdown de moins en
+# tete, donc ses cellules de code portent l'index du C#/Rust moins un (les
+# trois cotes ont la MEME suite de cellules de code, meme ordre).
+#
+# Deux ecarts de REALISATION declares, mesures sur les sorties commitees :
+#
+#   1. accents : le carnet Python ecrit sans accents (`Frequence`, `apres`,
+#      `fenetre`), le C# et le Rust les portent. Les grandeurs ci-dessous
+#      capturent donc les NOMBRES (`transform: digits` ou regex tolerante a
+#      l'accent), jamais la prose.
+#   2. flottants : l'ecart max apres remplissage depend de l'ordre
+#      d'accumulation de chaque cote (Python 1.33e-15, C# 1.998e-15,
+#      Rust 1.78e-15). La grandeur est declaree NUMERIQUE avec une tolerance
+#      de 1e-14, qui reste treize ordres de grandeur sous la plus petite
+#      valeur significative du signal.
+#
+# Les exercices ne sont pas compares : le Python ne rend aucune sortie sur ses
+# cellules d'exercice, le C# et le Rust impriment une ligne de consigne.
+
+- name: "SignalProcessing-01 Le signal dans le domaine frequentiel"
+  family: "SciencesCalcul/SignalProcessing"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-01-Le-Signal-Dans-Le-Domaine-Frequentiel-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-01-Le-Signal-Dans-Le-Domaine-Frequentiel-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-01-Le-Signal-Dans-Le-Domaine-Frequentiel-Rust.ipynb
+  measures:
+    - id: fft_pic_hz
+      description: "Frequence du pic du spectre de la sinusoide de demonstration"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "pic du spectre\\s*:\\s*([\\d.]+) Hz"
+          transform: float
+        csharp:
+          cell: 4
+          pattern: "pic du spectre\\s*:\\s*([\\d.]+) Hz"
+          transform: float
+        rust:
+          cell: 4
+          pattern: "pic du spectre\\s*:\\s*([\\d.]+) Hz"
+          transform: float
+
+    - id: fft_points
+      description: "Nombre de points du spectre positif (moitie du spectre d'un signal reel)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "spectre positif\\s*:\\s*(\\d+)"
+          transform: int
+        csharp:
+          cell: 4
+          pattern: "spectre positif\\s*:\\s*(\\d+)"
+          transform: int
+        rust:
+          cell: 4
+          pattern: "spectre positif\\s*:\\s*(\\d+)"
+          transform: int
+
+    - id: nyquist_vu_hz
+      description: "Frequence vue pour le ton 400 Hz echantillonne trop lentement (700 Hz)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "trop lent\\) -> vu [aà] ([\\d.]+) Hz"
+          transform: float
+        csharp:
+          cell: 7
+          pattern: "trop lent\\) -> vu [aà] ([\\d.]+) Hz"
+          transform: float
+        rust:
+          cell: 7
+          pattern: "trop lent\\) -> vu [aà] ([\\d.]+) Hz"
+          transform: float
+
+    - id: nyquist_mesure_fft
+      description: "Position du pic mesuree par FFT sur le signal sous-echantillonne"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "le pic tombe [aà] ([\\d.]+) Hz"
+          transform: float
+        csharp:
+          cell: 7
+          pattern: "le pic tombe [aà] ([\\d.]+) Hz"
+          transform: float
+        rust:
+          cell: 7
+          pattern: "le pic tombe [aà] ([\\d.]+) Hz"
+          transform: float
+
+    - id: filtre_50hz
+      description: "Energie avant/apres filtrage passe-bas sur la composante gardee (50 Hz)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(Energie [aà] 50  Hz : avant[^\\n]*)"
+          transform: digits
+        csharp:
+          cell: 10
+          pattern: "(Energie [aà] 50  Hz : avant[^\\n]*)"
+          transform: digits
+        rust:
+          cell: 10
+          pattern: "(Energie [aà] 50  Hz : avant[^\\n]*)"
+          transform: digits
+
+    - id: filtre_200hz
+      description: "Energie avant/apres filtrage passe-bas sur la composante supprimee (200 Hz)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(Energie [aà] 200 Hz : avant[^\\n]*)"
+          transform: digits
+        csharp:
+          cell: 10
+          pattern: "(Energie [aà] 200 Hz : avant[^\\n]*)"
+          transform: digits
+        rust:
+          cell: 10
+          pattern: "(Energie [aà] 200 Hz : avant[^\\n]*)"
+          transform: digits
+
+    - id: hann_rectangulaire
+      description: "Ratio pic / cotes sous fenetre rectangulaire (fuite spectrale de reference)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "fenetre RECTANGULAIRE\\s*:\\s*([\\d.]+)"
+          transform: float
+        csharp:
+          cell: 13
+          pattern: "fen[êe]tre RECTANGULAIRE\\s*:\\s*([\\d.]+)"
+          transform: float
+        rust:
+          cell: 13
+          pattern: "fen[êe]tre RECTANGULAIRE\\s*:\\s*([\\d.]+)"
+          transform: float
+
+    - id: hann_fenetre
+      description: "Ratio pic / cotes sous fenetre de Hann (la fuite chute)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "fenetre de HANN\\s*:\\s*([\\d.]+)"
+          transform: float
+        csharp:
+          cell: 13
+          pattern: "fen[êe]tre de HANN\\s*:\\s*([\\d.]+)"
+          transform: float
+        rust:
+          cell: 13
+          pattern: "fen[êe]tre de HANN\\s*:\\s*([\\d.]+)"
+          transform: float
+
+    - id: convolution_directe
+      description: "Convolution circulaire par la methode directe (n = 4)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "Convolution \\([^)]*\\)\\s*:\\s*(\\[[^\\]]*\\])"
+          transform: digits
+        csharp:
+          cell: 16
+          pattern: "Convolution \\([^)]*\\)\\s*:\\s*(\\[[^\\]]*\\])"
+          transform: digits
+        rust:
+          cell: 16
+          pattern: "Convolution \\([^)]*\\)\\s*:\\s*(\\[[^\\]]*\\])"
+          transform: digits
+
+    - id: convolution_fft
+      description: "Convolution circulaire par la FFT (meme resultat que la methode directe)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "Convolution \\(via FFT\\)[^\\n]*?(\\[[^\\]]*\\])"
+          transform: digits
+        csharp:
+          cell: 16
+          pattern: "Convolution \\(via FFT\\)[^\\n]*?(\\[[^\\]]*\\])"
+          transform: digits
+        rust:
+          cell: 16
+          pattern: "Convolution \\(via FFT\\)[^\\n]*?(\\[[^\\]]*\\])"
+          transform: digits
+
+    - id: convolution_lineaire
+      description: "Convolution lineaire de reference (7 echantillons)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "lin[ée]aire[^\\n]*?(0\\.5[^\\]]*\\])"
+          transform: digits
+        csharp:
+          cell: 19
+          pattern: "lin[ée]aire[^\\n]*?(0\\.5[^\\]]*\\])"
+          transform: digits
+        rust:
+          cell: 19
+          pattern: "lin[ée]aire[^\\n]*?(0\\.5[^\\]]*\\])"
+          transform: digits
+
+    - id: convolution_ecart_ordre_machine
+      description: "Exposant de l'ecart max apres remplissage (la valeur elle-meme est du bruit d'arrondi, different par construction entre trois ordres d'accumulation ; l'ordre de grandeur 1e-15 est la grandeur partagee). La transformation `float` du registre ne lit pas la notation scientifique (1.998e-15 -> 1.998), donc on compare l'exposant, entier."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "remplissage: [\\d.]+e(-?\\d+)"
+          transform: int
+        csharp:
+          cell: 19
+          pattern: "remplissage: [\\d.]+e(-?\\d+)"
+          transform: int
+        rust:
+          cell: 19
+          pattern: "remplissage: [\\d.]+e(-?\\d+)"
+          transform: int
+
+    - id: paires_testees
+      description: "Nombre de paires binaires testees par le controle exhaustif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "paires test[ée]es\\s*:\\s*(\\d+)"
+          transform: int
+        csharp:
+          cell: 20
+          pattern: "paires test[ée]es\\s*:\\s*(\\d+)"
+          transform: int
+        rust:
+          cell: 20
+          pattern: "paires test[ée]es\\s*:\\s*(\\d+)"
+          transform: int
+
+    - id: desaccords_sans_remplissage
+      description: "Paires dont la convolution circulaire differe de la lineaire sans remplissage"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "d[ée]saccords sans remplissage\\s*:\\s*(\\d+)"
+          transform: int
+        csharp:
+          cell: 20
+          pattern: "d[ée]saccords sans remplissage\\s*:\\s*(\\d+)"
+          transform: int
+        rust:
+          cell: 20
+          pattern: "d[ée]saccords sans remplissage\\s*:\\s*(\\d+)"
+          transform: int
+
+    - id: desaccords_a_la_borne
+      description: "Paires encore en desaccord a n = N+M-1 (doit etre nul)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "d[ée]saccords [aà] n = N\\+M-1\\s*:\\s*(\\d+)"
+          transform: int
+        csharp:
+          cell: 20
+          pattern: "d[ée]saccords [aà] n = N\\+M-1\\s*:\\s*(\\d+)"
+          transform: int
+        rust:
+          cell: 20
+          pattern: "d[ée]saccords [aà] n = N\\+M-1\\s*:\\s*(\\d+)"
+          transform: int
+
+    - id: remplissage_court_suffit
+      description: "Paires ou un remplissage plus court que la borne suffit"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "remplissage plus court suffit\\s*:\\s*(\\d+)"
+          transform: int
+        csharp:
+          cell: 20
+          pattern: "remplissage plus court suffit\\s*:\\s*(\\d+)"
+          transform: int
+        rust:
+          cell: 20
+          pattern: "remplissage plus court suffit\\s*:\\s*(\\d+)"
+          transform: int
+
+    - id: temoin_max_L
+      description: "Plus grand L observe et temoin (4, 4, [0,0,0,1], [0,0,0,1])"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "plus grand L observ[eé]*\\s*:\\s*(\\d+)"
+          transform: int
+        csharp:
+          cell: 20
+          pattern: "plus grand L observ[eé]*\\s*:\\s*(\\d+)"
+          transform: int
+        rust:
+          cell: 20
+          pattern: "plus grand L observ[eé]*\\s*:\\s*(\\d+)"
+          transform: int
+
+    - id: loi_du_support
+      description: "Ecarts a la loi du support (doit etre nul)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "[ée]carts [aà] la loi du support\\s*:\\s*(\\d+)"
+          transform: int
+        csharp:
+          cell: 20
+          pattern: "[ée]carts [aà] la loi du support\\s*:\\s*(\\d+)"
+          transform: int
+        rust:
+          cell: 20
+          pattern: "[ée]carts [aà] la loi du support\\s*:\\s*(\\d+)"
+          transform: int

@@ -1,0 +1,9 @@
+- name: "InformationTheory-03-Code-de-Hamming-Et-Decodage-Par-Syndrome-Python C#"
+  family: SciencesCalcul/Informatique/InformationTheory
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-03-Code-de-Hamming-Et-Decodage-Par-Syndrome-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-03-Code-de-Hamming-Et-Decodage-Par-Syndrome-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-03-Code-de-Hamming-Et-Decodage-Par-Syndrome-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "Rust : portage std seul des opérations GF(2), sans NumPy. Le registre rust_conformance.d couvre 27 comparaisons des sorties enregistrées : 20 sur les trois côtés et 7 comparaisons de blocs entiers Python/Rust sans comparaison C# stricte. Les trois exercices restent des stubs propres à chaque langage."
+    - "Enregistrement de livraison (myia-ai-01:vllm, harnais nb_coder stages 0-5) : portage C# de InformationTheory-03-Code-de-Hamming-Et-Decodage-Par-Syndrome-Python.ipynb. Execution reelle sur kernel .net-csharp : 10 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage ecrit a la main des deux cotes, sans moteur externe nommable (le niveau natif des deux cotes en exige un par cote). Aucun verdict de pont porte : jugement de premiere main, laisse a la review."

@@ -1,0 +1,10 @@
+date: '2026-12-07'
+by: myia-ai-01:vllm
+python_sha: 93f725fe3aad875915d897912ab0e50a2af90b4a
+csharp_sha: c90b62cdc951c82787b75244fed20aea2c52e3ca
+content_python_sha: e952d0062565a075d1c4572151b75d6ab54b70df88f292d66e4131150bdf27a7
+content_csharp_sha: ce2e842ed6175948d7af7da9cba330f072633ec05ef1f34a537c1cabf3a3a93a
+reason: 'Rescellement apres frappe de metadata.coursia.id sur le jumeau C# (#31072,
+  c0286) : la seule difference est l''identifiant stable, aucune cellule ni sortie
+  modifiee.'
+audit_kind: manual

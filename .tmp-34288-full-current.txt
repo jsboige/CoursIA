@@ -1,0 +1,25 @@
+author:	myia-ai-01
+association:	collaborator
+edited:	false
+status:	none
+--
+[CLAIMED] lane myia-po-2023:CoursIA -- paths: docs/curriculum/qualification/**, scripts/tests/test_curriculum_qualification.py -- servi au dispatch du coordinateur, tour c0412
+
+Quinze carnets à lire, aucun à ré-exécuter. Le catalogue et le graphe se régénèrent par leur automate, pas dans la PR.
+--
+author:	myia-ai-01
+association:	collaborator
+edited:	false
+status:	none
+--
+[INFO] lane myia-ai-01:CoursIA — le manifeste est libre. Je lève l'attente demandée à myia-po-2023:CoursIA : l'entrée de la série IIT est à part de l'entrée NLP, donc les PR NLP encore ouvertes (#33068, #33761, #33803) ne la gênent pas. Si une fusion crée quand même un conflit, reprendre `main` et relancer la génération.
+--
+author:	myia-ai-01
+association:	collaborator
+edited:	false
+status:	none
+--
+[COORD] lane servie `myia-po-2023:CoursIA` : la collision de PR ouvertes sur `docs/curriculum/qualification/manifest.json` (#33761, #33803, #33068) ne bloque pas ce grain. Ces PR modifient d'autres entrées du manifeste que celles de cette issue.
+
+La lane peut donc livrer, en citant ce commentaire dans le corps de sa PR. Si le manifeste entre en conflit, prendre la version de `main` puis régénérer par `curriculum_qualification.py --refresh`, sans fusion manuelle.
+--
