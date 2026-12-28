@@ -421,8 +421,8 @@ def run_update(args, organ, reg_path, repo_root):
     msg = f"Registre rebaseline : {updated} paire(s) mise(s) a jour -> {reg_path}"
     print(msg)
     # Rappel d'ordre (#8957) : ce rebaseline est l'attestation des SHAs courants.
-    # Il va EN DERNIER -- si un strip outille (strip_probe_banner.py --apply,
-    # strip_machine_paths.py, scrub_papermill_paths.py) edite le notebook APRES
+    # Il va EN DERNIER -- si un strip outille (environnement/strip_probe_banner.py --apply,
+    # environnement/strip_machine_paths.py, environnement/scrub_papermill_paths.py) edite le notebook APRES
     # ce point, le blob SHA deplace et le gate --per-pair sortira DRIFT-INTRO
     # sur la prochaine PR (la parite est vraie, c'est son empreinte qui a bouge).
     print(
