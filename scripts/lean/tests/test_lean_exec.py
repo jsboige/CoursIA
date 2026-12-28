@@ -1377,12 +1377,25 @@ def test_wsl_path_mangling_and_translation_form(monkeypatch):
         assert cmd[:4] == ["wsl.exe", "--cd", "/mnt/c/dev/proj", "--"]
         assert cmd[4:7] == ["bash", "-lc", cmd[6]]
         shell = cmd[6]
+        safe_directory = (
+            "export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory "
+            "GIT_CONFIG_VALUE_0='*';"
+        )
         assert shell.startswith("export LEAN_NUM_THREADS=3;"), shell
+        assert safe_directory in shell, shell
         assert "'a b.olean'" in shell, shell  # espace = shlex.quote
         assert shell.endswith("lake build --out 'a b.olean'"), shell
-        # Sans threads declares : pas d'export prepended.
+        # Sans threads, la parade Git reste limitée au shell de lancement.
         cmd2, _ = le.backend_command(["lake", "build"], "wsl", {})
-        assert cmd2[6] == "lake build", cmd2[6]
+        assert cmd2[6] == f"{safe_directory} lake build", cmd2[6]
+        # Les lanceurs autonomes WSL portent aussi la parade dans leur source.
+        lean_dir = Path(le.__file__).resolve().parent
+        for source in (
+            lean_dir / "setup_shared_mathlib.sh",
+            lean_dir / "setup_native_lean4_import.py",
+            lean_dir.parent / "notebook_tools" / "hopf_s6_reproduction.py",
+        ):
+            assert safe_directory[:-1] in source.read_text(encoding="utf-8"), str(source)
         # Backend natif : pas de traduction du tout.
         cmd3, env3 = le.backend_command(
             ["lake", "build"], "native", {"LEAN_NUM_THREADS": "3"})

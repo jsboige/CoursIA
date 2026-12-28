@@ -239,7 +239,8 @@ FULL_PROTOCOL = [
 
 
 def wsl(cmd: str, timeout: int = 120) -> str:
-    """Run a command inside the WSL distro (login shell for elan PATH)."""
+    """Run a command inside WSL with process-scoped Git safe.directory."""
+    cmd = f"export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0='*'; {cmd}"
     proc = subprocess.run(
         ["wsl", "-e", "bash", "-lc", cmd],
         capture_output=True, text=True, timeout=timeout, encoding="utf-8", errors="replace",
@@ -407,7 +408,8 @@ def cmd_full(dry_run: bool) -> int:
         print(f"\n$ {step}")
         # Pas de timeout court ici (wsl() en applique un de 120 s) : les builds
         # Challenge/Solution et le comparator durent bien plus longtemps.
-        proc = subprocess.run(["wsl", "-e", "bash", "-lc", step])
+        command = f"export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0='*'; {step}"
+        proc = subprocess.run(["wsl", "-e", "bash", "-lc", command])
         if proc.returncode != 0:
             print(f"\nStep failed (rc={proc.returncode}): {step}", file=sys.stderr)
             return proc.returncode

@@ -1158,6 +1158,7 @@ def backend_command(
                 "(backend wsl epingle, refus plutot que repli natif)"
             )
     joined = " ".join(shlex.quote(c) for c in cmd)
+    joined = f"export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0='*'; {joined}"
     threads = env.get("LEAN_NUM_THREADS")
     if threads:
         joined = (

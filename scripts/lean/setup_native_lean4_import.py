@@ -378,6 +378,7 @@ def _wsl(cmd, timeout=120):
     # la meme commande passe par un bash natif. `build-repl`, `status` et
     # `install` ne passaient que par wsl.exe, absent sous Linux (#24913).
     if os.name == "nt":
+        cmd = f"export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0='*'; {cmd}"
         full = ["wsl.exe", "-d", WSL_DISTRO, "--", "bash", "-lc", cmd]
     else:
         full = ["bash", "-lc", cmd]
