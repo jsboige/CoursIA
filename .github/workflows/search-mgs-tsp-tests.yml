@@ -1,44 +1,34 @@
 name: Search-MGS-TSP-Tests
 
-# Cablage CI du test du coeur/service TSP (pli 0 v2, #27218, point 4 de
-# l'acceptance) : test_mgs_tsp_core.py doit etre reference par un workflow.
+# Cablage CI des tests du service TSP de MGS-07-TSP-CSharp (#35056 tranche 8).
 # Meme pattern famille que search-automata-tests.yml (#26511 / #26518) -- trigger
 # path-reactif propre a la serie, floor de collecte, une famille par PR. Le
 # precedent de la serie Search est un workflow dedie, pas scripts-tests.yml
 # (monolithe des outils de scripts) : on suit ce precedent.
 #
-# Bornes mesurees firsthand (worktree CoursIA-mgs-tsp, 2026-11-18) :
-#   - `pytest --collect-only -q MyIA.AI.Notebooks/Search/Part4-Metaheuristics` =
-#     **22 tests collected** (test_mgs_tsp_core.py seul fichier de test du
-#     repertoire).
+# Bornes mesurees firsthand :
+#   - 2026-11-18 (worktree CoursIA-mgs-tsp) : `pytest --collect-only -q
+#     MyIA.AI.Notebooks/Search/Part4-Metaheuristics` = **22 tests collected**
+#     (test_mgs_tsp_core.py seul fichier de test du repertoire).
 #   - 2026-11-28 (worktree CoursIA-27071-tspcli, frontend CLI du meme coeur) :
 #     meme commande = **40 tests collected** (test_mgs_tsp_core.py 22 +
-#     test_mgs_tsp_gateway_driver.py 18). Le floor suit dans la PR qui introduit
-#     ces tests (convention d'ict-tests.yml, #15471 : sinon une suppression
-#     future jusqu'a l'ancien floor resterait verte).
-#   - 2026-12-04 (worktree CoursIA-30417, noyau executable des recettes de
-#     #30417) : meme commande = **80 tests collected** (les 40 precedents +
-#     test_recipe_kernel.py 40). Ses oracles sont suivis et sans dependance
-#     tierce : Sudoku/scripts/inference_trace.py, Sudoku/dlx_certificates.py
-#     (stdlib seuls) et quatre fichiers de Sudoku/Puzzles/. Le floor suit dans
-#     la PR qui introduit ces tests.
-#   - 2026-12-04, tranche 2 du meme grain (enumeration canonique) : meme
-#     commande = **102 tests collected** (les 80 precedents +
-#     test_recipe_search.py 22). Les memes oracles, plus l'enumeration de la
-#     grammaire declaree (aucune dependance nouvelle).
-#   - 2026-12-04, correctif de contrat du meme worktree (l'ecran de longueur 4
-#     levait sur une liaison non alignee) : meme commande = **104 tests
-#     collected** (les 102 precedents + deux tests de non-regression dans
-#     test_recipe_search.py). Aucune dependance nouvelle.
-#   - 2026-12-07 (worktree CoursIA-30417-demenagement, demenagement #30417) :
-#     test_recipe_kernel.py et test_recipe_search.py quittent ce repertoire
-#     pour la serie Sudoku (`Sudoku/tests/`, modules en `Sudoku/scripts/`),
-#     dont ils etaient l'objet : meme commande = **40 tests collected**
-#     (test_mgs_tsp_core.py 22 + test_mgs_tsp_gateway_driver.py 18). Ils sont
-#     joues par `sudoku-tests.yml` desormais ; rien ici ne les importait.
-#   - Deps reelles du test : le coeur est pur Python (stdlib math/random) ; la
-#     pile transport ajoute fastapi, httpx, uvicorn (loopback), pytest, pydantic
-#     (via fastapi). Aucun appel reseau externe -- le loopback couvre tout.
+#     test_mgs_tsp_gateway_driver.py 18).
+#   - 2026-12-04 (worktree CoursIA-30417) : 80, 102 puis 104 tests collected
+#     (test_recipe_kernel.py, test_recipe_search.py) ; retour a 40 le 2026-12-07
+#     apres leur demenagement dans `Sudoku/tests/` (joues par sudoku-tests.yml).
+#   - 2026-12-27 (worktree 35056-mgs-tsp, tranche 8 de #35056) : le port Python
+#     du service (mgs_tsp_core.py, mgs_tsp_service.py, test_mgs_tsp_core.py) est
+#     retire -- le service est le carnet C# lui-meme, servi par Kernel Gateway.
+#     Meme commande = **77 tests collected** : test_mgs_tsp_gateway_driver.py 28
+#     (contrat CLI contre un faux service local) + test_mgs_tsp_notebook_endpoint.py
+#     49 (structure du carnet ; transport reel par HTTP, saute en citant #35056
+#     la ou le noyau C# ou les DLL du sous-module manquent -- c'est le cas en
+#     CI, ou seuls les tests de structure tournent). Retrait INTENTIONNEL de
+#     22 tests : le floor suit a 77 dans la meme PR.
+#   - Deps reelles du test : jupyter-kernel-gateway>=3.0 (serveur notebook_http,
+#     import kernel_gateway ; installe par requirements-mgs-tsp.txt) et pytest.
+#     Le client CLI et les tests de structure n'utilisent que la stdlib. Aucun
+#     appel reseau externe -- la passerelle ecoute la boucle locale.
 
 on:
   push:
@@ -62,7 +52,7 @@ concurrency:
 
 jobs:
   search-mgs-tsp-tests:
-    name: Search MGS TSP pytest (40 collected)
+    name: Search MGS TSP pytest (77 collected)
     if: (github.event.action != 'edited' || github.event.changes.base != null)
     # Forme hybride de debordement (#22461 phase A) -- PR meme-depot ET
     # vars.CI_OVERFLOW_LOCAL == 'true' -> jambe Linux locale ; sinon ubuntu-latest.
@@ -71,15 +61,15 @@ jobs:
     env:
       # Floor mesure firsthand : 22 le 2026-11-18 (worktree CoursIA-mgs-tsp),
       # 40 le 2026-11-28 avec test_mgs_tsp_gateway_driver.py (worktree
-      # CoursIA-27071-tspcli), 80 le 2026-12-04 avec test_recipe_kernel.py puis
-      # 102 avec test_recipe_search.py, tranche 2 du meme grain, puis 104 avec
-      # ses deux tests de non-regression de la liaison non alignee (worktree
-      # CoursIA-30417), puis retour a 40 le 2026-12-07 : les deux tests de
-      # recettes (40 + 24) demenagent dans la serie Sudoku (#30417), retrait
-      # INTENTIONNEL. Quand des tests sont retires
+      # CoursIA-27071-tspcli), 80/102/104 en decembre avec les tests de recettes
+      # (worktree CoursIA-30417), retour a 40 le 2026-12-07 apres leur
+      # demenagement dans Sudoku/tests, puis 77 le 2026-12-27 (#35056 tranche 8) :
+      # le port Python du service (test_mgs_tsp_core.py, 22 tests) est retire et
+      # remplace par test_mgs_tsp_notebook_endpoint.py (49) + le client CLI
+      # reecrit (28), retrait INTENTIONNEL. Quand des tests sont retires
       # INTENTIONNELLEMENT, ajuster cette valeur dans la meme PR (le message
       # d'erreur du guard la nomme).
-      SEARCH_MGS_TSP_TEST_FLOOR: 40
+      SEARCH_MGS_TSP_TEST_FLOOR: 77
 
     steps:
       - uses: actions/checkout@v4
@@ -114,7 +104,7 @@ jobs:
       # Collection floor-guard (meme semantique que search-automata-tests.yml :
       # detecter pytest vert avec N tests silencieusement disparus du chemin
       # de collecte). Pas de `|| true` : le grep doit pouvoir echouer.
-      - name: Collection floor-guard (40)
+      - name: Collection floor-guard (77)
         if: always()
         run: |
           COLLECTED=$(pytest MyIA.AI.Notebooks/Search/Part4-Metaheuristics --collect-only -q 2>&1 | grep -oE '[0-9]+ tests? collected' | grep -oE '[0-9]+' | head -1)
