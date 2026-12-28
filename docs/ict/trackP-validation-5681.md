@@ -34,7 +34,7 @@
 * la validation du contrat de trace v1 (`ict/trace_contract.py`,
   `instrument="jlens_trackp"`).
 
-Le script `scripts/validate_trackP_traces.py` (ajouté le 2026-12-28)
+Le script `MyIA.AI.Notebooks/IIT/ICT-Series/scripts/validate_trackP_traces.py` (ajouté le 2026-12-28)
 **consomme** cet organe : il vérifie le schéma au-dessus de lui (personas
 annoncés, indexation des prompts, forme `(T, k)` des panneaux, ids dans le
 vocabulaire, vals décroissantes par rang, identité de lecture) et calcule le
@@ -47,13 +47,13 @@ python scripts/validate_trackP_traces.py \
 ```
 
 Code de sortie `0` si toutes les traces passent, `1` sinon. Les témoins sont
-dans `tests/test_validate_trackP_traces.py` (10 tests, GPU-free : positif sur
+dans `MyIA.AI.Notebooks/IIT/ICT-Series/tests/test_validate_trackP_traces.py` (10 tests, GPU-free : positif sur
 les deux traces committées, refus SAE, refus Track S, refus panneau incomplet,
 contrôle d'identité, témoin de différence).
 
 ## 3. Reproductibilité (mesurée le 2026-12-28, GPU 2 — RTX 4090)
 
-Rejeu de `scripts/extract_jlens_trackP_traces.py --stage full` sur les deux
+Rejeu de `MyIA.AI.Notebooks/IIT/ICT-Series/scripts/extract_jlens_trackP_traces.py --stage full` sur les deux
 variantes : **les tableaux sont identiques** aux `.npz` committés, clé par
 clé ; seul `__meta__` diffère, et uniquement par le champ `date`.
 
@@ -88,7 +88,7 @@ Mesuré par le script sur 1 002 positions appariées :
 
 **Ce que « control » est.** Ce n'est pas une autre variante de prompt :
 `--variant control` applique une **permutation seedée des lignes d'input
-embeddings** (`scripts/extract_jlens_trackP_traces.py:218-219` et `277-278`).
+embeddings** (`MyIA.AI.Notebooks/IIT/ICT-Series/scripts/extract_jlens_trackP_traces.py:218-219` et `277-278`).
 C'est un **contrôle nul**.
 
 **Lecture.** La permutation change **quels** tokens sont désignés (Jaccard
