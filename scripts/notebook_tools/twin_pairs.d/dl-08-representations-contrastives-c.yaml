@@ -1,0 +1,22 @@
+- name: "DL-08-Representations-Contrastives C#"
+  family: ML/DataScienceWithAgents/03-Deep-Learning
+  python: MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-08-Representations-Contrastives-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-08-Representations-Contrastives-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Le referentiel qualifie de la carte .NET est branche : MathNet.Numerics 5.0.0 (NuGet, version pinnee) remplace numpy.linalg.eigvalsh pour la decomposition spectrale du diagnostic d'effondrement, cote C# par Matrix<double>.Build.Dense(...).Evd(Symmetricity.Symmetric).EigenValues. Aucun moteur SOTA n'est saute : le reste du carnet (perte contrastive InfoNCE, projections aleatoires, politiques d'augmentation, corpus de phrases) est le sujet meme du carnet, ecrit a la main dans la source Python avec NumPy pour les tableaux et les tirages. ScottPlot n'est pas qualifie par la carte : la figure est tracee en SVG inline, sans paquet NuGet, et ses valeurs tracees sont imprimees puis affirmees. Parite semantic : meme progression, memes valeurs, memes trois exercices en stubs executables."
+  engines:
+    python:
+      engine: "NumPy et Matplotlib"
+      entry: "numpy.random.default_rng, operations matricielles NumPy, numpy.linalg.eigvalsh pour la decomposition spectrale, trace matplotlib de la figure"
+    csharp:
+      engine: "MathNet.Numerics 5.0.0 et code du carnet"
+      entry: "#r nuget MathNet.Numerics 5.0.0 ; Matrix<double>.Evd pour les valeurs propres du diagnostic d'effondrement ; classes Mat, Numpy et NumpyRng du carnet pour le reste ; trace SVG inline de la figure"
+  implementation_independence: distinct-engines
+  known_differences:
+    - "2026-12-28 (myia-po-2025:CoursIA, #30874) : jumeau C# cree depuis DL-08-Representations-Contrastives-Python.ipynb. Execution reelle sur le noyau .net-csharp : 13 cellules de code, 0 erreur, 50 assertions Parite. La comparaison de sortie est faite cellule par cellule contre les sorties de la source : chaque ligne affichee par la source se retrouve a l'identique et dans l'ordre dans la sortie du jumeau. Seule difference de sortie : la source rend la figure en PNG, le jumeau la rend en SVG inline ; le jumeau ajoute quatre lignes qui affichent les valeurs tracees de la figure, pour que la figure soit verifiable."
+    - "Generateur de nombres aleatoires : numpy.random.default_rng (PCG64 avec SeedSequence) est reimplemente dans le carnet (classe NumpyRng : entiers bornes de Lemire, melange et permutation par masquage-rejet, choix sans remplacement par Floyd, normale ziggurat). Les graines litterales de la source sont rejouees a l'identique et controles par assertion ; la sortie de la source se retrouve ligne pour ligne."
+    - "Valeurs propres : cote Python, la decomposition spectrale du diagnostic d'effondrement passe par numpy.linalg.eigvalsh (LAPACK) ; cote C#, par MathNet.Numerics 5.0.0 (Matrix<double>.Evd). Ce sont deux moteurs distincts pour la meme valeur comparee ; les valeurs propres cumulees sont affirmees a 1e-9 pres, la source etant la reference."
+    - "Figures : ScottPlot n'est pas qualifie par la carte de l'ecosysteme .NET (docs/reference/dotnet-ecosystem-map.md). La figure est donc tracee en SVG inline, sans paquet NuGet, et les valeurs tracees sont imprimees puis affirmees."
+    - "Avertissement CS1701 (unification System.Runtime.Numerics 6.0.0.0 vers 10.0.0.0 apportee par MathNet.Numerics) : avertissement d'assembly benin, deja porte par 75 carnets .ipynb committes du depot ; il n'affecte aucune valeur affichee."
+    - "Modification du carnet Python dans la meme livraison : ajout du lien entrant [Version C#] dans la cellule 0 (une seule ligne de markdown) ; aucune cellule de code du carnet Python n'est modifiee."
