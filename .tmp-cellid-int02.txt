@@ -1,0 +1,7 @@
+Hausse d'identifiants invalides détectée:
+  MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-Rust.ipynb
+Ratchet des ids de cellules (comptes par carnet)
+OK MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-CSharp.ipynb: 0 -> 0
+OK MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-Python.ipynb: 0 -> 0
+ÉCHEC MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-Rust.ipynb: 0 -> 1
+exit=1

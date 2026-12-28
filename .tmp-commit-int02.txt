@@ -1,0 +1,16 @@
+Secret scanner (gitleaks).....................................................................................Passed
+Strip .NET probeAddresses banner from staged notebooks........................................................Passed
+Strip .NET 'Loading extensions from <NuGet cache>' machine-username leak......................................Passed
+Scrub absolute papermill input/output paths from staged notebooks.............................................Passed
+Block double-encoding UTF-8/cp1252 artifacts in staged notebooks..............................................Passed
+Auto-fix decorative '---' cell openers (yaml_block_open_no_close).............................................Passed
+Block NEW oversized markdown-rendering defects (frontmatter / setext).........................................Passed
+Auto-fix source-list-missing-newlines defects in staged notebooks.............................................Passed
+H.3 — refuse un-executed notebooks (execution_count=null + outputs=[])........................................Passed
+Refuse NEW text=True without encoding= (subprocess, cp1252 crash).............................................Passed
+#13326 — refuse un-compilable cell source (markdown-typed-code or syntax error)...............................Passed
+#21007 — refuse stale Lean-path extractions in KNOTS notebooks (class 1)..................(no files to check)Skipped
+#20628 — list notebooks reading a changed vendored taxonomy (advisory)....................(no files to check)Skipped
+#21007 — refuse stale node identities and stale TODOs in KNOTS notebooks (classes 2, 3)...(no files to check)Skipped
+[feature/integrales02-rust-20261227 a48574b75e] fix(notebooks,#32251): Integrales-02 — maillons README/navigation vers le jumeau Rust et ecarts f64 mesurés
+ 4 files changed, 8 insertions(+), 6 deletions(-)

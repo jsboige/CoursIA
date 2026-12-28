@@ -1,0 +1,17 @@
+Secret scanner (gitleaks).....................................................................................Passed
+Strip .NET probeAddresses banner from staged notebooks....................................(no files to check)Skipped
+Strip .NET 'Loading extensions from <NuGet cache>' machine-username leak..................(no files to check)Skipped
+Scrub absolute papermill input/output paths from staged notebooks.........................(no files to check)Skipped
+Block double-encoding UTF-8/cp1252 artifacts in staged notebooks..........................(no files to check)Skipped
+Auto-fix decorative '---' cell openers (yaml_block_open_no_close).........................(no files to check)Skipped
+Block NEW oversized markdown-rendering defects (frontmatter / setext).....................(no files to check)Skipped
+Auto-fix source-list-missing-newlines defects in staged notebooks.........................(no files to check)Skipped
+H.3 — refuse un-executed notebooks (execution_count=null + outputs=[])....................(no files to check)Skipped
+Refuse NEW text=True without encoding= (subprocess, cp1252 crash).........................(no files to check)Skipped
+#13326 — refuse un-compilable cell source (markdown-typed-code or syntax error)...........(no files to check)Skipped
+#21007 — refuse stale Lean-path extractions in KNOTS notebooks (class 1)..................(no files to check)Skipped
+#20628 — list notebooks reading a changed vendored taxonomy (advisory)....................(no files to check)Skipped
+#21007 — refuse stale node identities and stale TODOs in KNOTS notebooks (classes 2, 3)...(no files to check)Skipped
+[feature/integrales02-rust-20261227 f646448f34] chore(notebooks,#32251): re-attestation Integrales-02 apres id cellule et commentaire
+ 1 file changed, 10 insertions(+)
+ create mode 100644 scripts/notebook_tools/twin_pairs.d/integrales-02-sunrise-masses-egales-c/0006-2026-12-27-myia-po-2026-CoursIA-2.yaml

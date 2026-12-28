@@ -1,0 +1,6 @@
+3 carnet(s) dans le perimetre | 1 cellule(s) signalee(s) dans 1 carnet(s)
+FLAGGED MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-Rust.ipynb  (carnet neuf)
+  cellule 19 : 8 lignes de code, 0 commentaire(s), docstring=non, compteur=rust
+
+Une cellule de 8 lignes ou plus sans un seul commentaire est difficile a lire. Ajoutez des commentaires -- ou, si la cellule est un stub d'exercice, laissez-lui son marqueur # TODO (regle C.1).
+exit=1

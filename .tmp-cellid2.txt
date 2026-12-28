@@ -1,0 +1,6 @@
+Ratchet des ids de cellules (comptes par carnet)
+OK MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-CSharp.ipynb: 0 -> 0
+OK MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-Python.ipynb: 0 -> 0
+OK MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-02-Sunrise-Masses-Egales-Rust.ipynb: 0 -> 0
+Aucune hausse sur 3 carnet(s) modifié(s).
+cellid exit=0

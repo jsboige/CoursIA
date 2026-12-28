@@ -1,0 +1,2 @@
+MyIA.AI.Notebooks\SciencesCalcul\Physique\Integrales\Integrales-02-Sunrise-Masses-Egales-Rust.ipynb: ids réparés
+exit=0
