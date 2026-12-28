@@ -1,0 +1,3 @@
+To https://github.com/jsboige/CoursIA.git
+   cda75051e2..1f69bb2c7f  HEAD -> feature/actuariat03-rust-20261227
+exit=0
