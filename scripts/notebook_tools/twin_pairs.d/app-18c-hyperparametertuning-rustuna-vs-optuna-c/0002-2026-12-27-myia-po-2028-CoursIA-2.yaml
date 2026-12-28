@@ -1,0 +1,10 @@
+date: '2026-12-27'
+by: myia-po-2028:CoursIA-2
+python_sha: 99a3231608c5afff361d54064dbf778227ea5caf
+csharp_sha: 05a89a4c1f12013c2b27d179bd5044b3c3a5de6b
+content_python_sha: 0173d19c65f081622ea412383fa34595b7f66cee6b2d3183517421476acbc0d2
+content_csharp_sha: c4edd8a897e6c456e2380624d11a20dafc854001df795f790c19f40f3665133d
+reason: 'Lecture des deux carnets : memes moteurs TPE, objectifs et budgets correspondants
+  ; donnees et harnais differents, Python Optuna 5.0.0 contre 5.1.0 en C#, pont Python.NET
+  et tell par numero en C#.'
+audit_kind: manual

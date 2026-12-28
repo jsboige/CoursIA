@@ -85,6 +85,12 @@ EXCLUDED_FILES = frozenset({
     "COURSE_CATALOG.generated.md",
     "COURSE_CATALOG.generated.json",
     "CURRICULUM.generated.ttl",
+    # Le manifeste de dependances et ses projections sont regeneres par le cron,
+    # jamais retouches comme effet de bord d'un deplacement de serie (#34971).
+    "docs/curriculum/manifeste-dependances.md",
+    "docs/curriculum/manifeste-dependances.json",
+    "docker-configurations/notebook-runner/requirements-learning.txt",
+    "docker-configurations/notebook-runner/requirements-learning.lock.txt",
     # L'organe et son test : leur exemple d'usage et leurs fixtures synthetiques
     # nomment un sous-arbre source qui doit le rester (mesure du deplacement de
     # Physique, #28764 : sans cette exclusion, l'organe reecrivait son propre test).

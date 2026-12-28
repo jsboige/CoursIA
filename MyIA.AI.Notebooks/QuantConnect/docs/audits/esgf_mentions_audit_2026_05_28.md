@@ -12,9 +12,9 @@ po-2024 Phase 2 (PR #1638 merged) renamed `ESGF-2026/` to `partner-course-quant-
 
 | File | Occurrences | Nature |
 |------|-------------|--------|
-| partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb | 1 | Cell output (project name) |
-| partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb | 1 | Cell output |
-| partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb | 1 | Cell output |
+| partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb | 1 | Cell output (project name) |
+| partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb | 1 | Cell output |
+| partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb | 1 | Cell output |
 | partner-course-quant-trading/examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python.ipynb | 2 | Cell output |
 | partner-course-quant-tracking/examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb | 2 | Cell output |
 

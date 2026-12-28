@@ -21,6 +21,7 @@ if _ROOT not in sys.path:
 
 from ict import reversibility_budget as rb  # noqa: E402
 from ict import time_arrow  # noqa: E402
+from ict.first_passage import measure_returns  # noqa: E402
 
 
 def _rng_for(seed: int) -> np.random.Generator:
@@ -132,6 +133,48 @@ def test_state_space_budget_decreases_with_perturbation_size():
         assert b <= a + 0.05, (
             f"budget doit decroitre avec le rayon, recu {curve}"
         )
+
+
+def test_state_space_budget_is_the_final_occupancy_of_its_trajectories():
+    """``B`` compte les trajectoires dans la consigne au dernier instant."""
+
+    def drift(x: np.ndarray) -> np.ndarray:
+        return 0.7 * x + 0.05
+
+    anchor = np.array([0.1, 0.1])
+    trajectories = rb.state_space_trajectories(
+        drift, anchor, radius=0.6, tau=5, n_samples=60, rng=_rng_for(6)
+    )
+    assert trajectories.shape == (60, 6, 2)
+    budget = rb.state_space_budget(
+        drift, anchor, radius=0.6, tau=5, n_samples=60, rng=_rng_for(6),
+        consigne_radius=0.15,
+    )
+    measures = measure_returns(trajectories, anchor, 0.15, include_initial=False)
+    assert budget == measures.occupancy[-1]
+
+
+def test_final_occupancy_is_not_first_passage(monkeypatch):
+    """#35086 : entree puis sortie = succes au premier passage, echec au budget."""
+    monkeypatch.setattr(
+        rb,
+        "sample_ball",
+        lambda radius, n_dims, n_samples, rng: np.full((n_samples, n_dims), 0.8),
+    )
+
+    def flip(x: np.ndarray) -> np.ndarray:
+        return np.where(x > 0.5, 0.0, 1.0)
+
+    anchor = np.array([0.0])
+    kwargs = dict(radius=1.0, n_samples=3, consigne_radius=0.1)
+    assert rb.state_space_budget(flip, anchor, tau=1, **kwargs) == 1.0
+    assert rb.state_space_budget(flip, anchor, tau=2, **kwargs) == 0.0
+    trajectories = rb.state_space_trajectories(
+        flip, anchor, radius=1.0, tau=2, n_samples=3
+    )
+    measures = measure_returns(trajectories, anchor, 0.1, include_initial=False)
+    assert measures.first_passage[-1] == 1.0
+    assert measures.maintained[-1] == 0.0
 
 
 # --------------------------------------------------------------------------- #
