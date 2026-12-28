@@ -1,0 +1,317 @@
+- name: "Actuariat-01 Prime pure et chargement"
+  family: Probas/DecisionTheory/Actuariat
+  python: MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement-Rust.ipynb
+  measures:
+    - id: prime_risque_crra
+      description: >-
+        Prime de risque décisionnelle CRRA (rho=0.5, W0=100 000 EUR) :
+        valeur analytique identique dans les trois jumeaux.
+      tolerance: 0.01
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: 'Prime de risque\s+=\s+([\d.]+) EUR'
+          transform: float
+        csharp:
+          cell: 4
+          pattern: 'prime de risque ([\d.]+) €'
+          transform: float
+        rust:
+          cell: 2
+          pattern: 'Prime de risque\s+=\s+([\d.]+) EUR'
+          transform: float
+    - id: es_a_auto
+      description: >-
+        Espérance de sévérité E[S] d'A_auto (médiane 1 200 EUR, sigma_log 0.9) :
+        exp(mu + sigma^2/2).
+      tolerance: 1
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: 'A_auto\s+0\.80\s+\d+\s+(\d+)\s+\d+'
+          transform: float
+        csharp:
+          cell: 7
+          pattern: 'E\[S\]\s+(\d+) €'
+          transform: float
+        rust:
+          cell: 5
+          pattern: 'A_auto\s+0\.80\s+\d+\s+(\d+)\s+\d+'
+          transform: float
+    - id: pi_b_rc_med
+      description: >-
+        Prime pure de B_rc_med (lambda 0.05, médiane 90 000 EUR, sigma_log 1.1) :
+        lambda x E[S].
+      tolerance: 1
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: 'B_rc_med\s+0\.05\s+\d+\s+\d+\s+(\d+)'
+          transform: float
+        csharp:
+          cell: 7
+          pattern: 'B_rc_med.*\| prime\s+(\d+) €'
+          transform: float
+        rust:
+          cell: 5
+          pattern: 'B_rc_med\s+0\.05\s+\d+\s+\d+\s+(\d+)'
+          transform: float
+    - id: proba_depasse_a_auto
+      description: >-
+        P(Y > pi) pour A_auto sur 20 000 assurés-années : grandeur stochastique,
+        tolérance large ; les trois générateurs s'accordent sur la fréquence
+        de dépassement (environ un tiers).
+      tolerance: 0.05
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: 'A_auto\s+P\(Y>pi\) = ([\d.]+)'
+          transform: float
+        csharp:
+          cell: 10
+          pattern: 'A_auto: \d+ assurés-années \| moyenne \d+ € \(ET Monte-Carlo \d+ €\) \| P\(Y>π\) ([\d.]+)'
+          transform: float
+        rust:
+          cell: 7
+          pattern: 'A_auto\s+P\(Y>pi\) = ([\d.]+)'
+          transform: float
+    - id: proba_depasse_b_rc_med
+      description: >-
+        P(Y > pi) pour B_rc_med : presque tout le dépassement vient des rares
+        sinistres lourds ; environ 5 % dans les trois jumeaux.
+      tolerance: 0.02
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: 'B_rc_med\s+P\(Y>pi\) = ([\d.]+)'
+          transform: float
+        csharp:
+          cell: 10
+          pattern: 'B_rc_med: .*P\(Y>π\) ([\d.]+)'
+          transform: float
+        rust:
+          cell: 7
+          pattern: 'B_rc_med\s+P\(Y>pi\) = ([\d.]+)'
+          transform: float
+    - id: ln_median_1e6
+      description: >-
+        Médiane des primes empiriques log-normales à n=1 000 000 assurés :
+        la loi des grands nombres plaque la médiane sur pi dans les trois jumeaux.
+      tolerance: 100
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: '1000000 \| +(\d+)'
+          transform: float
+        csharp:
+          cell: 13
+          pattern: 'n=1,000,000 \| lognormale médiane\s+(\d+) €'
+          transform: float
+        rust:
+          cell: 10
+          pattern: '1000000 \| +(\d+)'
+          transform: float
+    - id: ln_median_1e3
+      description: >-
+        Médiane des primes empiriques log-normales à n=1 000 assurés : déjà
+        proche de pi, dispersion Monte Carlo tolérée.
+      tolerance: 800
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: '1000 \| +(\d+)'
+          transform: float
+        csharp:
+          cell: 13
+          pattern: 'n=\s+1,000 \| lognormale médiane\s+(\d+) €'
+          transform: float
+        rust:
+          cell: 10
+          pattern: '1000 \| +(\d+)'
+          transform: float
+    - id: sinistres_jeune
+      description: >-
+        Nombre de sinistres observés sur 3 ans (60 assurés, lambda 0.05) :
+        grandeur stochastique d'ordre de grandeur, les trois générateurs
+        produisent une poignée de sinistres.
+      tolerance: 5
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'B_jeune\s+: 3 ans\s+\| comptages annuels \[[^\]]*\] \| (\d+) sinistres'
+          transform: float
+        csharp:
+          cell: 18
+          pattern: 'B_jeune: 3 ans \| (\d+) sinistres'
+          transform: float
+        rust:
+          cell: 15
+          pattern: 'B_jeune\s+: 3 ans\s+\| comptages annuels \[[^\]]*\] \| (\d+) sinistres'
+          transform: float
+    - id: lam_moyenne_jeune
+      description: >-
+        Moyenne postérieure de lambda pour B_jeune : forme Gamma–Poisson
+        2 + somme observée, taux 40 + 60 x années ; les trois inférences
+        (NUTS, Infer.NET, forme exacte) restent proches de 0.05.
+      tolerance: 0.015
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: 'B_jeune \(3 ans\)\s+lam\s+([\d.]+)'
+          transform: float
+        csharp:
+          cell: 21
+          pattern: 'B_jeune: Gamma\(forme=\d+, taux=\d+\) \| moyenne ([\d.]+)'
+          transform: float
+        rust:
+          cell: 17
+          pattern: 'B_jeune \(3 ans\)\s+lam : moyenne ([\d.]+)'
+          transform: float
+    - id: lam_moyenne_mature
+      description: >-
+        Moyenne postérieure de lambda pour B_mature (30 ans) : les trois
+        inférences s'accordent à quelques millièmes près.
+      tolerance: 0.01
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: 'B_mature \(30 ans\)\s+lam\s+([\d.]+)'
+          transform: float
+        csharp:
+          cell: 21
+          pattern: 'B_mature: Gamma\(forme=\d+, taux=\d+\) \| moyenne ([\d.]+)'
+          transform: float
+        rust:
+          cell: 17
+          pattern: 'B_mature \(30 ans\)\s+lam : moyenne ([\d.]+)'
+          transform: float
+    - id: lam_sd_jeune
+      description: >-
+        Écart-type postérieur de lambda pour B_jeune : l'incertitude reste
+        de l'ordre de 0.015 dans les trois inférences. Tolérance 0.005 :
+        les trois jumeaux tirent leurs comptages Poisson avec des générateurs
+        indépendants (graine 7, algorithmes différents) — les sommes observées
+        diffèrent (9 Python, 12 Rust) et l'écart-type exact Gamma(2+s, 220)
+        suit ; 0.002 ne mesurait que le hasard des tirages, pas l'inférence.
+      tolerance: 0.005
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: 'B_jeune \(3 ans\)\s+lam\s+[\d.]+\s+([\d.]+)'
+          transform: float
+        csharp:
+          cell: 21
+          pattern: 'B_jeune: Gamma\(forme=\d+, taux=\d+\) \| moyenne [\d.]+ \| écart-type ([\d.]+)'
+          transform: float
+        rust:
+          cell: 17
+          pattern: 'B_jeune \(3 ans\)\s+lam : moyenne [\d.]+ \| sd ([\d.]+)'
+          transform: float
+    - id: p_mult_a_auto
+      description: >-
+        Prime commerciale multiplicative de A_auto : pi / (1 - 0.10),
+        convention identique dans les trois jumeaux.
+      tolerance: 0.05
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: 'A_auto\s+[\d.]+\s+([\d.]+)'
+          transform: float
+        csharp:
+          cell: 30
+          pattern: 'A_auto: pure [\d.]+ € \| multiplicative ([\d.]+) €'
+          transform: float
+        rust:
+          cell: 24
+          pattern: 'A_auto\s+[\d.]+\s+([\d.]+)'
+          transform: float
+    - id: ecart_conventions_b
+      description: >-
+        Écart entre conventions multiplicative et additive pour B_rc_med :
+        valeur analytique identique dans les trois jumeaux.
+      tolerance: 0.05
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: 'B_rc_med\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+([\d.]+)'
+          transform: float
+        csharp:
+          cell: 30
+          pattern: 'B_rc_med: pure [\d.]+ € \| multiplicative [\d.]+ € \| additive [\d.]+ € \| écart ([\d.]+) €'
+          transform: float
+        rust:
+          cell: 24
+          pattern: 'B_rc_med\s+[\d.]+\s+[\d.]+\s+[\d.]+\s+([\d.]+)'
+          transform: float
+    - id: disposition_payer_bon
+      description: >-
+        Disposition à payer d'un bon risque (lambda 0.03 x E[S] x 1.25) :
+        valeur analytique identique dans les trois jumeaux.
+      tolerance: 1
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: 'Disposition à payer d.un bon risque : (\d+) EUR/an'
+          transform: float
+        csharp:
+          cell: 37
+          pattern: 'Disposition à payer d.un bon risque : (\d+) €'
+          transform: float
+        rust:
+          cell: 35
+          pattern: 'Disposition à payer d.un bon risque : (\d+) EUR/an'
+          transform: float
+    - id: pi_mixte_tour0
+      description: >-
+        Prime pure du mélange au premier tour de la spirale d'antisélection
+        (part de bons risques 0.50) : valeur analytique identique.
+      tolerance: 1
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: '0\s+0\.500\s+(\d+)\s+10988'
+          transform: float
+        csharp:
+          cell: 37
+          pattern: '1 \|.*?\|\s+(\d+)'
+          transform: float
+        rust:
+          cell: 35
+          pattern: '0\s+0\.500\s+(\d+)\s+10988'
+          transform: float
+    - id: stub_exercice_1
+      description: >-
+        Exercice 1 laissé à compléter dans les trois jumeaux : les trois
+        sorties annoncent l'exercice à compléter.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: '(compléter)'
+          transform: text
+        csharp:
+          cell: 16
+          pattern: '(compléter)'
+          transform: text
+        rust:
+          cell: 13
+          pattern: '(compléter)'
+          transform: text
