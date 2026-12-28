@@ -39,32 +39,35 @@
     {
       "id": "grpo-qwen3-8b-seed-0",
       "vram_gib": 20.0,
-      "est_minutes": 420,
+      "est_minutes": 355,
       "priority": 1,
       "issue": "jsboige/CoursIA#15293",
       "actor": "myia-ai-01:CoursIA-2",
-      "note": "Graine 0 du plan multi-seed (>= 4 graines parmi 0/1/7/42/99). Les graines 42 et 99 sont faites (journal du registre : fenetre du 2026-12-16 pour la 42, du 2026-12-24 pour la 99). Restent 0, 1 et 7.",
-      "source": "claim myia-ai-01:CoursIA-2 sur #15293 ; journal gpu-reservation myia-ai-01.jsonl"
+      "note": "Graine 0 du plan multi-seed (>= 4 graines parmi 0/1/7/42/99). Les graines 42 et 99 sont faites (journal du registre : fenetre du 2026-12-16 pour la 42, du 2026-12-24 pour la 99). Restent 0, 1 et 7. Duree mesuree : la graine 99 au meme seuil de protocole 20 a pris 21 254,3 s (354 min) sur le GPU 2 (journal du registre, 2026-12-25T04:46Z) ; l'estimation initiale de 420 min etait une valeur sans mesure. Commande relevee sur la graine 99 (meme seuil de protocole, comparabilite des graines exigee) ; le device est epingle par le plan.",
+      "source": "claim myia-ai-01:CoursIA-2 sur #15293 ; journal gpu-reservation myia-ai-01.jsonl ; duree : journal gpu-reservation myia-ai-01.jsonl (obs-1596deb7bac64820 / obs-97b1c4769ca25ff5)",
+      "cmd": "python -u MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/probe_15099_dapo_grpo.py run --model qwen3_8b --seed 0 --abort-if-no-signal 20"
     },
     {
       "id": "grpo-qwen3-8b-seed-1",
       "vram_gib": 20.0,
-      "est_minutes": 420,
+      "est_minutes": 355,
       "priority": 1,
       "issue": "jsboige/CoursIA#15293",
       "actor": "myia-ai-01:CoursIA-2",
-      "note": "Graine 1 du plan multi-seed. Meme source que la graine 0.",
-      "source": "claim myia-ai-01:CoursIA-2 sur #15293 ; journal gpu-reservation myia-ai-01.jsonl"
+      "note": "Graine 1 du plan multi-seed. Meme source que la graine 0. Duree mesuree : la graine 99 au meme seuil de protocole 20 a pris 21 254,3 s (354 min) sur le GPU 2 (journal du registre, 2026-12-25T04:46Z) ; l'estimation initiale de 420 min etait une valeur sans mesure. Commande relevee sur la graine 99 (meme seuil de protocole, comparabilite des graines exigee) ; le device est epingle par le plan.",
+      "source": "claim myia-ai-01:CoursIA-2 sur #15293 ; journal gpu-reservation myia-ai-01.jsonl ; duree : journal gpu-reservation myia-ai-01.jsonl (obs-1596deb7bac64820 / obs-97b1c4769ca25ff5)",
+      "cmd": "python -u MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/probe_15099_dapo_grpo.py run --model qwen3_8b --seed 1 --abort-if-no-signal 20"
     },
     {
       "id": "grpo-qwen3-8b-seed-7",
       "vram_gib": 20.0,
-      "est_minutes": 420,
+      "est_minutes": 355,
       "priority": 1,
       "issue": "jsboige/CoursIA#15293",
       "actor": "myia-ai-01:CoursIA-2",
-      "note": "Graine 7 du plan multi-seed. Meme source que la graine 0.",
-      "source": "claim myia-ai-01:CoursIA-2 sur #15293 ; journal gpu-reservation myia-ai-01.jsonl"
+      "note": "Graine 7 du plan multi-seed. Meme source que la graine 0. Duree mesuree : la graine 99 au meme seuil de protocole 20 a pris 21 254,3 s (354 min) sur le GPU 2 (journal du registre, 2026-12-25T04:46Z) ; l'estimation initiale de 420 min etait une valeur sans mesure. Commande relevee sur la graine 99 (meme seuil de protocole, comparabilite des graines exigee) ; le device est epingle par le plan.",
+      "source": "claim myia-ai-01:CoursIA-2 sur #15293 ; journal gpu-reservation myia-ai-01.jsonl ; duree : journal gpu-reservation myia-ai-01.jsonl (obs-1596deb7bac64820 / obs-97b1c4769ca25ff5)",
+      "cmd": "python -u MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/probe_15099_dapo_grpo.py run --model qwen3_8b --seed 7 --abort-if-no-signal 20"
     }
   ]
 }

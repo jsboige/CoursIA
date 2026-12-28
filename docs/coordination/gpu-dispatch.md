@@ -127,9 +127,25 @@ Le registre est un état **par machine** : la réservation d'un device qui n'est
 
 La lane propriétaire est déclarée dans `scripts/coordination/gpu_fleet.json` (`lane`), avec la ligne qui l'établit (`lane_source`) : c'est l'**actor** des observations publiées par cette machine.
 
+## La commande de lancement : le device est épinglé sur la commande
+
+Le plan rend, pour chaque job routé, les **deux** commandes : la réservation (avant le premier appel CUDA) et le lancement. Le lancement porte `CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=<n>` **sur la commande elle-même**, où `<n>` vient du device choisi par le plan — jamais d'un choix de l'exécutable.
+
+C'est une règle de la régie GPU, pas une commodité : les GPU 0/1 de `myia-ai-01` portent le vLLM de la flotte et ne se réservent pas. Un job lancé sans épinglage peut prendre la carte du vLLM au lieu de celle qui lui est réservée. Un job qui ne déclare pas de commande n'en reçoit pas : le plan n'invente pas.
+
+La commande des graines GRPO est celle **relevée** sur la graine 99 (même seuil de protocole `--abort-if-no-signal 20`, pour que les graines restent comparables) :
+
+```bash
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=2 python -u \
+  MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/probe_15099_dapo_grpo.py \
+  run --model qwen3_8b --seed 0 --abort-if-no-signal 20
+```
+
+Durée mesurée de cette graine au même seuil : **21 254,3 s (354 min)**. L'estimation de 420 min qu portait le fichier des jobs était une valeur sans mesure ; elle est remplacée par la mesure, avec sa provenance.
+
 Et il refuse, sur données réelles, le job ICT-25 du créneau du 29/12 :
 
-```
+```text
 | `ict25-v7-creneau-2912` | 20.0 Go | - | **NO_DEVICE** |
   myia-ai-01#gpu2 : porte de RAM de l'hote ORANGE (33 Go disponibles,
   vmmem WSL 162.2 Go engages) pour un besoin declare de 16.0 Go ;

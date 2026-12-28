@@ -45,6 +45,7 @@ class Assignment:
     verdict: str = "NO_DEVICE"
     reasons: list[str] = field(default_factory=list)
     reservation: str = ""
+    launch: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -56,6 +57,7 @@ class Assignment:
             "verdict": self.verdict,
             "reasons": self.reasons,
             "reservation": self.reservation,
+            "launch": self.launch,
         }
 
 
@@ -301,6 +303,7 @@ def plan_jobs(
         assignments.append(Assignment(
             job=job, device=chosen.device, verdict=VERDICT_ASSIGNED, reasons=reasons,
             reservation=reservation_command(chosen, job),
+            launch=launch_command(chosen, job),
         ))
     return assignments
 
@@ -348,6 +351,26 @@ def reservation_command(device: DeviceState, job: Job) -> str:
         f"--entity {device.device} --fields-json '{payload}' "
         f"--actor \"{owner}\" --confidence high --evidence \"{evidence}\" "
         "--json"
+    )
+
+
+def launch_command(device: DeviceState, job: Job) -> str:
+    """La commande de lancement, avec le device **epingle sur la commande**.
+
+    `CUDA_VISIBLE_DEVICES` n'est pas un detail d'environnement : c'est la
+    commande qui designe la carte. Un job lance sans epinglage risque de
+    prendre la carte du vLLM (GPU 0/1) au lieu de celle qui lui est
+    reservee. Le numero de device vient du device choisi par le plan, jamais
+    d'un choix de l'executable.
+
+    Une commande vide = un job qui ne declare pas de commande : le plan ne
+    l'invente pas.
+    """
+    if not job.cmd:
+        return ""
+    return (
+        f"CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES={device.gpu_index} "
+        f"{job.cmd}"
     )
 
 
@@ -409,4 +432,21 @@ def render_plan(assignments: Sequence[Assignment]) -> str:
             f"| `{assignment.job.job_id}` | {assignment.job.vram_gib} Go | "
             f"{assignment.device or '-'} | **{assignment.verdict}** | {motifs} |"
         )
+    commands = [a for a in assignments if a.verdict == VERDICT_ASSIGNED and a.reservation]
+    if commands:
+        lines += ["", "## Commandes (par job routé)", ""]
+        for assignment in commands:
+            lines += [
+                f"### `{assignment.job.job_id}` → {assignment.device}",
+                "",
+                "Réservation (avant le premier appel CUDA) :",
+                "",
+                "```bash",
+                assignment.reservation,
+                "```",
+                "",
+            ]
+            if assignment.launch:
+                lines += ["Lancement (device épinglé sur la commande) :", "",
+                          "```bash", assignment.launch, "```", ""]
     return "\n".join(lines)

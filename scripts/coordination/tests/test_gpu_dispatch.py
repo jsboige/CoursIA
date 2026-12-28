@@ -495,6 +495,35 @@ def test_le_plan_nomme_la_lane_pour_un_device_distant():
                for reason in assignments[0].reasons)
 
 
+def test_commande_de_lancement_epingle_le_device():
+    """TEMOIN : la commande porte le device, pas l'inverse.
+
+    `CUDA_VISIBLE_DEVICES` designe la carte : un job lance sans epinglage
+    peut prendre la carte du vLLM (GPU 0/1) au lieu de celle reservee.
+    """
+    device = gd.DeviceState(device="myia-ai-01#gpu2", machine="myia-ai-01", gpu_index=2)
+    job = gd.Job(job_id="grpo-seed-0", vram_gib=20.0,
+                 cmd="python -u probe_15099_dapo_grpo.py run --model qwen3_8b --seed 0")
+    command = gd.launch_command(device, job)
+    assert command.startswith("CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=2 ")
+    assert "--seed 0" in command
+    # un job sans commande declaree n'invente pas de commande.
+    assert gd.launch_command(device, gd.Job(job_id="vide")) == ""
+
+
+def test_le_plan_rend_la_commande_de_lancement_du_job_route():
+    states = _devices()
+    states[0].machine = "myia-ai-01"
+    states[0].evidence_age_h = 0.5
+    states[0].vram_gib = 24.0
+    job = gd.Job(job_id="grpo-seed-0", vram_gib=20.0,
+                 cmd="python -u probe_15099_dapo_grpo.py run --model qwen3_8b --seed 0")
+    assignments = gd.plan_jobs([job], states, max_evidence_age_h=24.0)
+    rendered = gd.render_plan(assignments)
+    assert "CUDA_VISIBLE_DEVICES=2" in rendered
+    assert "debt_ledger.py append" in rendered
+
+
 def test_jobs_sont_ordonnes_par_priorite_puis_par_taille():
     states = _devices()
     states[0].evidence_age_h = 0.5
