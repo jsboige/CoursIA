@@ -1,0 +1,13 @@
+date: '2026-12-27'
+by: myia-po-2026:CoursIA-2
+python_sha: 723d27f5824e8c65d225a322314e62b4bc66572e
+csharp_sha: acae2f16cc18b7acb294c34ab4c4309b2948b8ad
+content_python_sha: de21b7784b1d10184aa74235897b337a670928062dbf4a8cbcefab6bd2bf1076
+content_csharp_sha: c25aea765e582dbfd6c784bb987abad5845e4aeb918e94f3a0d78c2a4429a6a0
+rust_sha: 6f0d8d90f2bb8112559e9188ddf7decbfbf0ad5b
+content_rust_sha: 99f4411df9ec1591ab8ab5d31146509081f7fe415052f6911dbe48e7b858cc13
+reason: 'Firsthand : markdown-only edits — cells 24 and 30: Cheng-Wu vs simplex agreement
+  at s=9 controls the domain transformation, not the s-term coefficient (both routes
+  share the parametric formula and the same s*x1*x2*x3 term); no independent F reference
+  at s>0 claimed. No code cell changed, no re-execution needed (C.2).'
+audit_kind: manual
