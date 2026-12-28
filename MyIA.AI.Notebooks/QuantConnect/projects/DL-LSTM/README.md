@@ -5,7 +5,7 @@
 
 ## Description
 
-Stratégie LSTM de deep learning utilisant PyTorch. Prédit le prix normalisé de SPY à J+1 à partir d'une séquence de 20 prix normalisés (min-max scaling ajusté sur le train uniquement).
+Deep learning LSTM strategy using Keras. Predicts next-day returns from sequence of past returns and technical features.
 
 ## How to Run
 
@@ -16,10 +16,9 @@ Stratégie LSTM de deep learning utilisant PyTorch. Prédit le prix normalisé d
 
 | Metric | Value |
 |--------|-------|
-| Model | LSTM (PyTorch) |
+| Model | LSTM (Keras) |
 | Rebalance | Daily |
 
 ## Files
 
-- `main.py` - Stratégie (algorithme LEAN, modèle LSTM PyTorch embarqué, SPY daily)
-- `quantbook.ipynb` - Notebook de recherche QuantBook : entraînement du LSTM PyTorch sur les prix normalisés SPY, split train/test 80/20 avec évaluation sur le test set
+- main.py - Strategy
