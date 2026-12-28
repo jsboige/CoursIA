@@ -139,11 +139,13 @@ def test_load_genai_config_returns_false_when_no_env(tmp_path, monkeypatch):
 def test_validate_apis_all_absent(monkeypatch):
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.delenv("CLAUDISH_PROXY_KEY", raising=False)
     monkeypatch.delenv("DOCKER_ENABLED", raising=False)
     status = gh.validate_apis()
     assert status == {
         "openrouter": False,
         "openai": False,
+        "relais": False,
         "docker_enabled": False,
     }
 
@@ -151,11 +153,21 @@ def test_validate_apis_all_absent(monkeypatch):
 def test_validate_apis_keys_present(monkeypatch):
     monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or")
     monkeypatch.setenv("OPENAI_API_KEY", "sk-oai")
+    monkeypatch.delenv("CLAUDISH_PROXY_KEY", raising=False)
     monkeypatch.delenv("DOCKER_ENABLED", raising=False)
     status = gh.validate_apis()
     assert status["openrouter"] is True
     assert status["openai"] is True
+    assert status["relais"] is False
     assert status["docker_enabled"] is False
+
+
+def test_validate_apis_relais_present(monkeypatch):
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setenv("CLAUDISH_PROXY_KEY", "relay-test-key")
+    status = gh.validate_apis()
+    assert status["relais"] is True
 
 
 @pytest.mark.parametrize("val,expected", [
@@ -265,8 +277,8 @@ def test_all_exports_present():
 
 
 def _clear_key_env(monkeypatch):
-    for name in ("OPENAI_API_KEY", "OPENROUTER_API_KEY", "OPENAI_BASE_URL",
-                 "OPENAI_MODEL", "OPENAI_REASONING_MODEL"):
+    for name in ("OPENAI_API_KEY", "OPENROUTER_API_KEY", "CLAUDISH_PROXY_KEY",
+                 "OPENAI_BASE_URL", "OPENAI_MODEL", "OPENAI_REASONING_MODEL"):
         monkeypatch.delenv(name, raising=False)
 
 
@@ -375,16 +387,38 @@ def test_resolve_prefers_openai_key(monkeypatch):
     assert cfg.api_key == "sk-openai"
 
 
+def test_resolve_prefers_relais_over_openrouter_key(monkeypatch):
+    _no_colab(monkeypatch)
+    _clear_key_env(monkeypatch)
+    monkeypatch.setenv("CLAUDISH_PROXY_KEY", "relay-test-key")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or")
+    cfg = gh.resolve_openai_config()
+    assert cfg.provider == "relais"
+    assert cfg.base_url == gh.RELAIS_CLAUDISH_BASE_URL
+    assert cfg.key_source == "env:CLAUDISH_PROXY_KEY"
+    assert cfg.model == gh.DEFAULT_RELAIS_MODEL
+
+
+def test_resolve_relais_ignores_stale_openrouter_base_url(monkeypatch):
+    _no_colab(monkeypatch)
+    _clear_key_env(monkeypatch)
+    monkeypatch.setenv("CLAUDISH_PROXY_KEY", "relay-test-key")
+    monkeypatch.setenv("OPENAI_BASE_URL", gh.OPENROUTER_BASE_URL)
+    cfg = gh.resolve_openai_config()
+    assert cfg.provider == "relais"
+    assert cfg.base_url == gh.RELAIS_CLAUDISH_BASE_URL
+
+
 def test_resolve_falls_back_to_openrouter_key(monkeypatch):
     _no_colab(monkeypatch)
     _clear_key_env(monkeypatch)
+    monkeypatch.delenv("CLAUDISH_PROXY_KEY", raising=False)
     monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or")
     cfg = gh.resolve_openai_config()
     assert cfg.provider == "openrouter"
     assert cfg.base_url == gh.OPENROUTER_BASE_URL
     assert cfg.key_source == "env:OPENROUTER_API_KEY"
-    # Le modele par defaut est un modele ouvert sur la cle du module, jamais
-    # un modele OpenAI natif que cette cle ne dessert pas.
+    # Le modele par defaut est un modele ouvert, jamais un modele OpenAI natif.
     assert cfg.model == gh.DEFAULT_OPENROUTER_MODEL
     assert "qwen" in cfg.model or "deepseek" in cfg.model
 
@@ -458,6 +492,15 @@ def test_resolve_from_explicit_env_mapping(monkeypatch):
     assert cfg.provider == "openrouter"
 
 
+def test_resolve_relais_from_explicit_env_mapping(monkeypatch):
+    _no_colab(monkeypatch)
+    cfg = gh.resolve_openai_config(env={"CLAUDISH_PROXY_KEY": "relay-map-key"})
+    assert cfg.api_key == "relay-map-key"
+    assert cfg.provider == "relais"
+    assert cfg.base_url == gh.RELAIS_CLAUDISH_BASE_URL
+    assert cfg.key_source == "env:CLAUDISH_PROXY_KEY"
+
+
 def test_masked_key_never_reveals_the_whole_key():
     cfg = gh.OpenAIConfig(api_key=_FAKE_KEY, base_url=None,
                           model="m", reasoning_model="r", provider="openrouter",
@@ -508,6 +551,17 @@ def test_apply_openai_environment_never_overwrites_existing(monkeypatch):
     import os
     gh.apply_openai_environment()
     assert os.environ["OPENAI_API_KEY"] == "sk-explicit"
+
+
+def test_apply_openai_environment_replaces_stale_url_for_relais(monkeypatch):
+    _no_colab(monkeypatch)
+    _clear_key_env(monkeypatch)
+    monkeypatch.setenv("CLAUDISH_PROXY_KEY", "relay-test-key")
+    monkeypatch.setenv("OPENAI_BASE_URL", gh.OPENROUTER_BASE_URL)
+    import os
+    cfg = gh.apply_openai_environment()
+    assert cfg.provider == "relais"
+    assert os.environ["OPENAI_BASE_URL"] == gh.RELAIS_CLAUDISH_BASE_URL
 
 
 def test_apply_openai_environment_tolerates_missing_key(monkeypatch):

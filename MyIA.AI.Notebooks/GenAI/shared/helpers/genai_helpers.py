@@ -44,20 +44,22 @@ def validate_apis():
     status = {
         'openrouter': bool(os.getenv('OPENROUTER_API_KEY')),
         'openai': bool(os.getenv('OPENAI_API_KEY')),
+        'relais': bool(os.getenv('CLAUDISH_PROXY_KEY')),
         'docker_enabled': os.getenv('DOCKER_ENABLED', 'false').lower() == 'true'
     }
     return status
 
 
 # ---------------------------------------------------------------------------
-# Resolution de la configuration OpenAI / OpenRouter
+# Resolution de la configuration OpenAI, du relais Claudish et OpenRouter
 # ---------------------------------------------------------------------------
-# La cle du module est une cle OpenRouter : elle n'ouvre pas les services
-# OpenAI natifs, et le client `openai` doit pointer sur l'adresse OpenRouter.
-# Sous Colab il n'y a pas de fichier .env : la cle y est un Secret de notebook,
-# lu par `google.colab.userdata`.
+# La flotte utilise le relais Claudish par defaut ; une cle OpenRouter est
+# personnelle et reste disponible en dernier recours. Sous Colab les cles
+# peuvent etre lues depuis les Secrets via `google.colab.userdata`.
 
 OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1'
+RELAIS_CLAUDISH_BASE_URL = 'https://models.myia.io/v1'
+RELAIS_CLAUDISH_ENV_KEY = 'CLAUDISH_PROXY_KEY'
 
 # Modeles par defaut, par fournisseur. Ce ne sont pas des secrets : le nom du
 # modele se lit dans le code, la cle jamais. Les modeles OpenRouter listes sont
@@ -66,24 +68,25 @@ DEFAULT_OPENAI_MODEL = 'gpt-5-mini'
 DEFAULT_OPENAI_REASONING_MODEL = 'gpt-5.6-sol'
 DEFAULT_OPENROUTER_MODEL = 'qwen/qwen3.8-flash'
 DEFAULT_OPENROUTER_REASONING_MODEL = 'deepseek/deepseek-v4.1-flash'
+DEFAULT_RELAIS_MODEL = 'qwen3.6-35b-a3b'
+DEFAULT_RELAIS_REASONING_MODEL = 'qwen3.6-35b-a3b'
 
-# Noms de Secrets Colab a essayer, dans l'ordre.
-COLAB_SECRET_NAMES = ('OPENAI_API_KEY', 'OPENROUTER_API_KEY')
+# Noms de Secrets Colab a essayer, dans l'ordre de priorite.
+COLAB_SECRET_NAMES = ('OPENAI_API_KEY', 'CLAUDISH_PROXY_KEY', 'OPENROUTER_API_KEY')
 
 _MISSING_KEY_HELP = """Aucune cle d'API n'a ete trouvee.
 
-En local (Jupyter, VS Code) :
-  1. copiez MyIA.AI.Notebooks/GenAI/.env.example en .env, dans le dossier du
-     carnet ou dans un dossier parent ;
-  2. remplacez-y la valeur de OPENAI_API_KEY par la cle fournie en cours ;
-  3. relancez la cellule.
+La flotte ne fournit plus de cle OpenRouter. Par defaut, utilisez le relais
+Claudish avec CLAUDISH_PROXY_KEY et l'adresse https://models.myia.io/v1.
+Un appel direct a OpenRouter reste possible avec votre propre cle personnelle.
 
-Sous Google Colab, il n'y a pas de fichier .env : utilisez les Secrets du
-carnet (icone cle dans la barre de gauche, ou onglet Secrets) :
-  1. ajoutez un secret nomme OPENAI_API_KEY — ou OPENROUTER_API_KEY si la cle
-     qui vous a ete remise est une cle OpenRouter ;
-  2. basculez l'interrupteur « Acces au notebook » sur ON ;
-  3. relancez la cellule, sans redemarrer la session.
+En local (Jupyter, VS Code) : copiez MyIA.AI.Notebooks/GenAI/.env.example en
+.env dans le dossier du carnet ou dans un dossier parent, renseignez
+CLAUDISH_PROXY_KEY, puis relancez la cellule.
+
+Sous Google Colab, ajoutez CLAUDISH_PROXY_KEY dans les Secrets du carnet et
+activez « Acces au notebook ». Pour OpenAI natif, utilisez OPENAI_API_KEY ;
+pour OpenRouter direct, ajoutez votre cle personnelle OPENROUTER_API_KEY.
 
 Ne collez jamais une cle dans une cellule : le carnet partirait avec elle dans
 un commit, et le depot est public."""
@@ -101,7 +104,7 @@ class OpenAIConfig:
         base_url       : adresse a laquelle parler ; None = adresse OpenAI.
         model          : modele par defaut du carnet.
         reasoning_model: modele de raisonnement, quand le carnet en utilise un.
-        provider       : 'openai' ou 'openrouter'.
+        provider       : 'openai', 'relais' ou 'openrouter'.
         key_source     : d'ou vient la cle, pour diagnostiquer sans la montrer.
     """
 
@@ -179,9 +182,9 @@ def _read_key(name):
 def resolve_openai_config(required=True, env=None):
     """Resout la configuration du client `openai` selon la cle disponible.
 
-    Ordre : OPENAI_API_KEY (environnement, puis Secret Colab), puis
-    OPENROUTER_API_KEY (environnement, puis Secret Colab). Une cle OpenRouter
-    implique l'adresse OpenRouter et un modele ouvert sur cette cle.
+    Ordre : OPENAI_API_KEY, CLAUDISH_PROXY_KEY, puis OPENROUTER_API_KEY
+    (environnement, puis Secret Colab pour chaque). Le relais utilise l'adresse
+    Claudish ; une cle OpenRouter personnelle implique l'adresse OpenRouter.
 
     Args:
         required: si True, leve MissingApiKeyError quand aucune cle n'existe.
@@ -197,17 +200,25 @@ def resolve_openai_config(required=True, env=None):
         api_key = (env.get('OPENAI_API_KEY') or '').strip()
         source = 'env:OPENAI_API_KEY'
         if not api_key:
+            api_key = (env.get(RELAIS_CLAUDISH_ENV_KEY) or '').strip()
+            source = 'env:%s' % RELAIS_CLAUDISH_ENV_KEY
+        if not api_key:
             api_key = (env.get('OPENROUTER_API_KEY') or '').strip()
             source = 'env:OPENROUTER_API_KEY'
         if not api_key:
             api_key, source = None, None
         openrouter = source == 'env:OPENROUTER_API_KEY'
+        relais = source == 'env:%s' % RELAIS_CLAUDISH_ENV_KEY
         base_url = env.get('OPENAI_BASE_URL')
         model_env = env.get('OPENAI_MODEL')
         reasoning_env = env.get('OPENAI_REASONING_MODEL')
     else:
         api_key, source = _read_key('OPENAI_API_KEY')
+        relais = False
         openrouter = False
+        if not api_key:
+            api_key, source = _read_key(RELAIS_CLAUDISH_ENV_KEY)
+            relais = source is not None
         if not api_key:
             api_key, source = _read_key('OPENROUTER_API_KEY')
             openrouter = source is not None
@@ -220,11 +231,21 @@ def resolve_openai_config(required=True, env=None):
             raise MissingApiKeyError(_MISSING_KEY_HELP)
         return None
 
-    if base_url:
-        provider = 'openrouter' if 'openrouter' in base_url.lower() else 'openai'
+    # Une cle fournisseur-specifique ne doit pas etre envoyee a une autre
+    # adresse residuelle, par exemple OPENROUTER_BASE_URL avec une cle relais.
+    if relais:
+        base_url = RELAIS_CLAUDISH_BASE_URL
+        provider = 'relais'
     elif openrouter:
         base_url = OPENROUTER_BASE_URL
         provider = 'openrouter'
+    elif base_url:
+        if 'openrouter' in base_url.lower():
+            provider = 'openrouter'
+        elif 'models.myia.io' in base_url.lower():
+            provider = 'relais'
+        else:
+            provider = 'openai'
     else:
         base_url = None
         provider = 'openai'
@@ -232,6 +253,9 @@ def resolve_openai_config(required=True, env=None):
     if provider == 'openrouter':
         model_default = DEFAULT_OPENROUTER_MODEL
         reasoning_default = DEFAULT_OPENROUTER_REASONING_MODEL
+    elif provider == 'relais':
+        model_default = DEFAULT_RELAIS_MODEL
+        reasoning_default = DEFAULT_RELAIS_REASONING_MODEL
     else:
         model_default = DEFAULT_OPENAI_MODEL
         reasoning_default = DEFAULT_OPENAI_REASONING_MODEL
@@ -288,7 +312,8 @@ def apply_openai_environment(config=None, required=True):
             os.environ.setdefault(name, value)
 
     if config.base_url:
-        if explicit:
+        if explicit or config.provider in ('relais', 'openrouter'):
+            # Une URL residuelle ne doit pas recevoir une cle fournisseur-specific.
             os.environ['OPENAI_BASE_URL'] = config.base_url
         else:
             os.environ.setdefault('OPENAI_BASE_URL', config.base_url)
