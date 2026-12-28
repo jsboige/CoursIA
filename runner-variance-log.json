@@ -1,10 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-27T07:45:08.681788Z",
-   "runners": {}
-  },
-  {
    "ts": "2026-12-27T16:36:45.626348Z",
    "runners": {
     "myia-po-2028-linux-docker-2": {
@@ -89,6 +85,27 @@
        "job_id": 161426733059,
        "started_at": "2026-12-28T01:27:11Z",
        "completed_at": "2026-12-28T01:29:16Z"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "ts": "2026-12-28T08:51:34.183121Z",
+   "runners": {
+    "myia-po-2026-wsl-1": {
+     "host": "myia-po-2026-wsl",
+     "slow": [
+      {
+       "job": "Scripts & Notebook-Tools Tests :: Lot attribution tests",
+       "duration_minutes": 2.82,
+       "pool_median_minutes": 0.5,
+       "ratio": 5.63,
+       "conclusion": "success",
+       "run_id": 52257896040,
+       "job_id": 161604346969,
+       "started_at": "2026-12-28T08:35:13Z",
+       "completed_at": "2026-12-28T08:38:02Z"
       }
      ]
     }
