@@ -1,0 +1,4 @@
+  'Integrales-04-Sunrise-Courbe-Elliptique C#' : prefixe alloue au-dessus des PRs ouvertes (ordinal revendique le plus haut = 4)
+Registre rebaseline : 1 paire(s) mise(s) a jour -> D:\Dev\CoursIA-int04\scripts\notebook_tools\twin_pairs.d
+Rappel : cette attestation est celle du notebook TEL QU'IL EST MAINTENANT. Tout strip outille ulterieur deplace le blob SHA -- si vous devez normaliser (strip_probe_banner / strip_machine_paths / scrub_papermill), refaites --update en dernier, apres (cf #8957).
+exit=0

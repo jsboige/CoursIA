@@ -1,0 +1,273 @@
+[fast-lane] pas de base-sha : phase delta ignoree
+[fast-lane] 8 fichier(s) modifie(s) contre origin/main
+[fast-lane] hors de ce job (corps de la PR, `--body-lane` seulement) : perimeter review guard (#11268)
+[fast-lane] hors de ce job (corps de la PR, `--body-lane` seulement) : Kernel drift guard (base vs PR)
+[fast-lane] hors de ce job (corps de la PR, `--body-lane` seulement) : Identite d'ouverture de la PR (advisory)
+[fast-lane] hors de ce job (effets de bord PR, `--effects` seulement) : Markdown claims anchored to previous output (#11435 advisory)
+[fast-lane] hors de ce job (effets de bord PR, `--effects` seulement) : Organ-duplication advisory (non-blocking)
+[fast-lane] hors de ce job (effets de bord PR, `--effects` seulement) : scan_md_hierarchy drift (advisory)
+[fast-lane] hors de ce job (effets de bord PR, `--effects` seulement) : Detect notebook changes (outputs-required)
+[fast-lane] hors perimetre (filtre paths) : self-hosted-runner-policy
+[fast-lane] hors perimetre (filtre paths) : rename-ledger integrity (union merge guard)
+[fast-lane] hors perimetre (filtre paths) : QuantConnect ML notebook freshness guard (#11433)
+[fast-lane] hors perimetre (filtre paths) : GameTheory C# sibling-link gate (#30244)
+[fast-lane] hors perimetre (filtre paths) : arXiv attributions registry
+[fast-lane] hors perimetre (filtre paths) : MANIFEST.md description_visuelle field enforced on changed files
+[fast-lane] hors perimetre (filtre paths) : transients
+[fast-lane] hors perimetre (filtre paths) : reference
+[fast-lane] hors perimetre (filtre paths) : cycle_time
+[fast-lane] hors perimetre (filtre paths) : Slides image provenance
+[fast-lane] hors perimetre (filtre paths) : i18n sibling drift
+[fast-lane] hors perimetre (filtre paths) : Lean derived pages (generateur casse, bloquant)
+[fast-lane] hors perimetre (filtre paths) : Lean derived pages (read-only, advisory)
+[fast-lane] hors perimetre (filtre paths) : Assert secret egress guard (#17276)
+[fast-lane] hors perimetre (filtre paths) : Require unique rendered check-run names across PR workflows (#11869)
+[fast-lane] hors perimetre (filtre paths) : Label-poser workflows self-cover (blocking)
+[fast-lane] hors perimetre (filtre paths) : No writes to frozen aggregates (#30822)
+[fast-lane] hors perimetre (filtre paths) : Pyodide census freshness (read-only, advisory)
+[fast-lane] hors perimetre (filtre paths) : parity gate
+[fast-lane] hors perimetre (filtre paths) : Lean visibility drift (advisory label, non-blocking)
+[fast-lane] hors perimetre (filtre paths) : zero-pad guard (series declarees)
+[fast-lane] hors perimetre (filtre paths) : testpaths vs CI coverage
+[fast-lane] hors perimetre (filtre paths) : Smart-contract engine proof ratchet
+[fast-lane] hors perimetre (filtre paths) : Smart-contract standards and execution ratchet
+[fast-lane] hors perimetre (filtre paths) : lake-direct-invocation-guard
+[fast-lane] hors perimetre (filtre paths) : docs-index-guard
+[fast-lane] hors perimetre (filtre paths) : detect-python-nu-jobs
+[fast-lane] hors perimetre (filtre paths) : Translation duplicate keys (#21489)
+[fast-lane] hors perimetre (filtre paths) : lean-added-axioms-cliquet
+[fast-lane] hors perimetre (filtre paths) : dwell-narrative-pin
+[fast-lane] hors perimetre (filtre paths) : quant-doc-divergence advisory (non-blocking)
+[fast-lane] hors perimetre (filtre paths) : Harness autoloaded weight ratchet (base vs PR, bloquant)
+[fast-lane] hors perimetre (filtre paths) : Rule inventory invariant (base vs PR, bloquant)
+[fast-lane] hors perimetre (filtre paths) : pcm-single-source-guard
+[fast-lane] hors perimetre (filtre paths) : risk-kernel-copies-guard
+[fast-lane] hors perimetre (filtre paths) : curriculum-prereq-staleness-guard
+[fast-lane] hors perimetre (filtre paths) : curriculum-density-advisory
+[fast-lane] phase 1 probeAddresses banner guard (main-repo notebooks) : exit 0
+[fast-lane] phase 1 (HEAD) !pip install HIGH delta guard (#6314) : scan capture
+[fast-lane] phase 1 (HEAD) Solution-leak HIGH delta (advisory, WARN phase, #8053) : scan capture
+[fast-lane] phase 1 prose-counts : exit 0
+[fast-lane] phase 1 hr-substitution-guard : exit 2
+[fast-lane] phase 1 No bare cross-dir #load in changed notebooks (iter sur 3 fichier(s)) : exit 0
+[fast-lane] phase 1 check-navlinks : exit 0
+[fast-lane] phase 1 check-nav-chain : exit 0
+[fast-lane] phase 1 check-nav-coverage (advisory, #24224) : exit 0
+[fast-lane] phase 1 (HEAD) Audit README -> .ipynb links : scan capture
+[fast-lane] phase 1 check_interp_positioning.py : exit 0
+[fast-lane] phase 1 markdown-rendering guard (main-repo notebooks) : exit 0
+[fast-lane] phase 1 duplicate-notebook-index-guard : exit 0
+[fast-lane] phase 1 kernel-suffix-canon-guard : exit 0
+[fast-lane] phase 1 slot-reservation-guard : exit 0
+[fast-lane] phase 1 accretion-advisory : exit 0
+[fast-lane] phase 1 No machine-path leak (NuGet banner) in changed notebooks (iter sur 3 fichier(s)) : exit 0
+[fast-lane] phase 1 Prose-numbers vs outputs ratchet (base vs PR, advisory) : exit 0
+[fast-lane] phase 1 Exercises ratchet advisory (base vs PR, #32039) (iter sur 3 fichier(s)) : exit 0
+[fast-lane] phase 1 Palier advisory (base vs PR, #32039) (iter sur 3 fichier(s)) : exit 0
+[fast-lane] phase 1 Rust notebook contract (:dep head, C.1, C.2) : exit 0
+[fast-lane] phase 1 Twin parity talk (Rust and CSharp twins, advisory) : exit 1
+[fast-lane] phase 1 Dependency manifest freshness (advisory, non-blocking) : exit 1
+[fast-lane] phase 1 Cell-ordering MED advisory ratchet (base vs PR) (iter sur 3 fichier(s)) : exit 0
+[fast-lane] phase 1 End-block answers (per-notebook, advisory) : exit 1
+[fast-lane] phase 1 path-length ratchet (added paths <= 160 chars) : exit 0
+[fast-lane] phase 1 Rust conformance (grandeurs-pivots vs jumeaux) : exit 0
+[fast-lane] phase 1 Source-output ratchet (advisory) : exit 0
+[fast-lane] phase 1 Prose walls census (advisory, non-blocking) : exit 0
+[fast-lane] phase 1 Prose strata delta advisory : exit 0
+[fast-lane] phase 1 Density-anchor ratchet (base vs PR, advisory) (iter sur 3 fichier(s)) : exit 0
+[fast-lane] phase 1 Duplicate-sections ratchet (base vs PR, advisory) (iter sur 3 fichier(s)) : exit 0
+[fast-lane] phase 1 Extraction orphans (base vs PR) : exit 0
+[fast-lane] phase 1 validate-notebooks : exit 0
+[fast-lane] phase 1 Every PR-added notebook carries a stable id : exit 0
+[fast-lane] phase 1 Exec-sequence ratchet (base vs PR) : exit 0
+[fast-lane] phase 1 No enrich-quality regression in changed notebooks : exit 0
+[fast-lane] phase 1 Factor-graph default labels ratchet (base vs PR) : exit 0
+[fast-lane] phase 1 math-render : exit 2
+[fast-lane] phase 1 Pedagogy density baseline orphan guard (#13815, #16122) : exit 0
+[fast-lane] phase 1 Twin attestation orphan gate (#27969) : exit 2
+[fast-lane] phase 1 No twin_pairs.d component >150 chars (#15112) : exit 0
+[fast-lane] phase 1 Twin index collision gate (#23208) : exit 2
+[fast-lane] phase 1 _quarto.yml render list freshness (advisory) : exit 1
+[fast-lane] phase 1 Flat directories census (advisory) : exit 0
+[fast-lane] phase 1 Naming canon advisory (#31801, non-blocking) : exit 2
+[fast-lane] phase 1 Provenance des carnets neufs (advisory) : exit 2
+[fast-lane] phase 1 No local-path waiver bodies : exit 2
+[fast-lane] phase 1 Paragraph length > 2000 chars advisory (label, non-blocking) (iter sur 1 fichier(s)) : exit 0
+[fast-lane] phase 1 Twin alignment advisory (label, non-blocking) : exit 0
+[fast-lane] phase 1 check_notebook_link_render.py (advisory) : exit 0
+[fast-lane] phase 1 check-links : exit 0
+[fast-lane] phase 1 (HEAD) Exercice-solution HIGH delta guard (#8053) : scan capture
+[fast-lane] phase 1 Output-failure ratchet (base vs PR) : exit 0
+[fast-lane] phase 1 Output-flood ratchet (base vs PR) : exit 0
+[fast-lane] phase 1 Output-collapse ratchet (base vs PR) : exit 0
+[fast-lane] phase 1 No fabricated text output in changed notebooks (iter sur 3 fichier(s)) : exit 0
+[fast-lane] phase 1 No degenerate figure in changed notebooks (iter sur 3 fichier(s)) : exit 0
+[fast-lane] phase 1 Translation hot-drift (base vs PR, advisory) : exit 0
+[fast-lane] phase 1 No notebook health regression (iter sur 3 fichier(s)) : exit 0
+[fast-lane] phase 1 No SVG broken-geometry (negative-dim) defect in changed notebooks (iter sur 3 fichier(s)) : exit 0
+[fast-lane] phase 1 No SVG decimal-comma defect in changed notebooks (iter sur 3 fichier(s)) : exit 0
+[fast-lane] phase 1 No SVG empty-display defect in changed notebooks (iter sur 3 fichier(s)) : exit 0
+[fast-lane] phase 1 No offscreen-flat SVG in changed notebooks (iter sur 3 fichier(s)) : exit 0
+[fast-lane] phase 1 No markdown content loss in changed notebooks (iter sur 3 fichier(s)) : exit 0
+[fast-lane] phase 1 Markdown deaccent advisory (per-notebook, label, non-blocking) (iter sur 3 fichier(s)) : exit 0
+[fast-lane] phase 1 Repeated-prose advisory (per-notebook, non-blocking) (iter sur 3 fichier(s)) : exit 0
+[fast-lane] phase 1 interval-kind-consistency-guard : exit 0
+[fast-lane] phase 1 Notebook outputs required (H.4 schema) : exit 0
+[fast-lane] phase 1 Source-collapse ratchet (base vs PR, advisory) : exit 0
+[fast-lane] phase 1 Link-label agreement (per-notebook, advisory) : exit 1
+[fast-lane] phase 1 Reading-anchor advisory (lecture sans output, #16695) : exit 0
+[fast-lane] phase 1 Split-reading ratchet (base vs PR) : exit 0
+[fast-lane] phase 1 control-chars-in-cells-guard : exit 0
+[fast-lane] phase 1 twin-parity-guard : exit 0
+[fast-lane] phase 1 eol-blob-guard : exit 0
+[fast-lane] phase 1 Live-read freshness (committed output vs current source) : exit 0
+[fast-lane] phase 1 activity-leak : exit 0
+[fast-lane] phase 1 Markdown-cell schema ratchet (base vs PR, #24090) (iter sur 3 fichier(s)) : exit 0
+[fast-lane] phase 1 Verdict on invalid measurement (empty or HTTP-error response) : exit 0
+[fast-lane] phase 1 translation-golden-set-drift (advisory, non-blocking) : exit 1
+[fast-lane] phase 1 Consecutive code cells >= 2 advisory (label, non-blocking) (iter sur 3 fichier(s)) : exit 0
+[fast-lane] phase 1 Mermaid fill-without-color advisory (label, non-blocking) (iter sur 4 fichier(s)) : exit 0
+[fast-lane] phase 1 Markdown table syntax advisory (label, non-blocking) (iter sur 4 fichier(s)) : exit 0
+[fast-lane] phase 1 Obsolete chat model advisory (#22783) (iter sur 3 fichier(s)) : exit 0
+[fast-lane] phase 1 Obsolete chat model outputs advisory (#28606) (iter sur 3 fichier(s)) : exit 0
+[fast-lane] phase 1 Library versions guard (#23073) : exit 0
+[fast-lane] phase 1 twin-execution-heritage-guard : exit 0
+[fast-lane] phase 1 readme-notebook-coverage : exit 0
+[fast-lane] phase 1 encoding-corruption-guard : exit 0
+[fast-lane] phase 1 papermill machine paths (delta vs base) : exit 0
+[fast-lane] phase 1 Series-denominator advisory (denominateur d'en-tete, #23678) (iter sur 3 fichier(s)) : exit 0
+[fast-lane] phase 1 MD hierarchy HINT-AS-HEADING (base vs PR, bloquant) : exit 0
+[fast-lane] phase 1 No cell-ordering regression in changed notebooks (iter sur 3 fichier(s)) : exit 0
+[fast-lane] phase 1 cell-source-parses : exit 0
+[fast-lane] phase 1 Papermill ratchet (base vs PR) : exit 0
+[fast-lane] phase 1 Cell ID ratchet (base vs PR) : exit 0
+[fast-lane] phase 1 Companion coverage (ps1/sh + Setup bi-OS) : exit 0
+[fast-lane] phase 1 latex-control-chars : exit 0
+[fast-lane] phase 1 Translation drift (read-only, advisory) : exit 0
+[fast-lane] phase 1 No notebook plan loss in changed notebooks (iter sur 3 fichier(s)) : exit 0
+[fast-lane] phase 1 Render volume delta (#11656 advisory) : exit 0
+[fast-lane] phase 1 Uncommented code (#26690) : exit 0
+[fast-lane] phase 1 Comment-density ratchet (base vs PR) : exit 0
+[fast-lane] phase 1 Comment-density readability (advisory) : exit 0
+[fast-lane] phase 1 SVG html-only ratchet (base vs PR, advisory) : exit 0
+[fast-lane] phase 1 Rich output as text ratchet (base vs PR, advisory) : exit 0
+[fast-lane] phase 1 Figure rendering ratchet (base vs PR, advisory) (iter sur 3 fichier(s)) : exit 0
+[fast-lane] phase 1 H1 ordinal agreement (changed notebooks, advisory) (iter sur 3 fichier(s)) : exit 0
+[fast-lane] phase 1 H1 hygiene scan (changed notebooks, advisory) (iter sur 3 fichier(s)) : exit 0
+[fast-lane] phase 1 toplevel-series-guard : exit 0
+[fast-lane] phase 1 (HEAD) curriculum-prereq-gaps-advisory : scan capture
+[fast-lane][a-blanc] check-run 'probeAddresses banner guard (main-repo notebooks)' -> success (probeAddresses banner guard (main-repo notebooks) -- OK)
+[fast-lane][a-blanc] check-run '!pip install HIGH delta guard (#6314)' -> success (!pip install HIGH delta guard (#6314) -- OK)
+[fast-lane][a-blanc] check-run 'Solution-leak HIGH delta (advisory, WARN phase, #8053)' -> success (Solution-leak HIGH delta (advisory, WARN phase, #8053) -- OK)
+[fast-lane][a-blanc] check-run 'prose-counts' -> success (prose-counts -- OK)
+[fast-lane][a-blanc] check-run 'fast-lane (ombre): hr-substitution-guard' -> neutral (hr-substitution-guard -- verdict inconnu -- incident du garde, rien n'a ete analyse)
+[fast-lane][a-blanc] check-run 'No bare cross-dir #load in changed notebooks' -> success (No bare cross-dir #load in changed notebooks -- OK)
+[fast-lane][a-blanc] check-run 'check-navlinks' -> success (check-navlinks -- OK)
+[fast-lane][a-blanc] check-run 'check-nav-chain' -> success (check-nav-chain -- OK)
+[fast-lane][a-blanc] check-run 'check-nav-coverage (advisory, #24224)' -> success (check-nav-coverage (advisory, #24224) -- OK)
+[fast-lane][a-blanc] check-run 'Audit README -> .ipynb links' -> success (Audit README -> .ipynb links -- OK)
+[fast-lane][a-blanc] check-run 'check_interp_positioning.py' -> success (check_interp_positioning.py -- OK)
+[fast-lane][a-blanc] check-run 'markdown-rendering guard (main-repo notebooks)' -> success (markdown-rendering guard (main-repo notebooks) -- OK)
+[fast-lane][a-blanc] check-run 'fast-lane (ombre): duplicate-notebook-index-guard' -> success (duplicate-notebook-index-guard -- OK)
+[fast-lane][a-blanc] check-run 'fast-lane (ombre): kernel-suffix-canon-guard' -> success (kernel-suffix-canon-guard -- OK)
+[fast-lane][a-blanc] check-run 'fast-lane (ombre): slot-reservation-guard' -> success (slot-reservation-guard -- OK)
+[fast-lane][a-blanc] check-run 'fast-lane (ombre): accretion-advisory' -> success (accretion-advisory -- OK)
+[fast-lane][a-blanc] check-run 'No machine-path leak (NuGet banner) in changed notebooks' -> success (No machine-path leak (NuGet banner) in changed notebooks -- OK)
+[fast-lane][a-blanc] check-run 'fast-lane (ombre): Prose-numbers vs outputs ratchet (base vs PR, advisory)' -> success (Prose-numbers vs outputs ratchet (base vs PR, advisory) -- OK)
+[fast-lane][a-blanc] check-run 'fast-lane (ombre): Exercises ratchet advisory (base vs PR, #32039)' -> success (Exercises ratchet advisory (base vs PR, #32039) -- OK)
+[fast-lane][a-blanc] check-run 'fast-lane (ombre): Palier advisory (base vs PR, #32039)' -> success (Palier advisory (base vs PR, #32039) -- OK)
+[fast-lane][a-blanc] check-run 'Rust notebook contract (:dep head, C.1, C.2)' -> success (Rust notebook contract (:dep head, C.1, C.2) -- OK)
+[fast-lane][a-blanc] check-run 'Twin parity talk (Rust and CSharp twins, advisory)' -> neutral (Twin parity talk (Rust and CSharp twins, advisory) -- signale (advisory))
+[fast-lane][a-blanc] check-run 'fast-lane (ombre): Dependency manifest freshness (advisory, non-blocking)' -> neutral (Dependency manifest freshness (advisory, non-blocking) -- signale (advisory))
+[fast-lane][a-blanc] check-run 'fast-lane (ombre): Cell-ordering MED advisory ratchet (base vs PR)' -> success (Cell-ordering MED advisory ratchet (base vs PR) -- OK)
+[fast-lane][a-blanc] check-run 'End-block answers (per-notebook, advisory)' -> neutral (End-block answers (per-notebook, advisory) -- signale (advisory))
+[fast-lane][a-blanc] check-run 'path-length ratchet (added paths <= 160 chars)' -> success (path-length ratchet (added paths <= 160 chars) -- OK)
+[fast-lane][a-blanc] check-run 'Rust conformance (grandeurs-pivots vs jumeaux)' -> success (Rust conformance (grandeurs-pivots vs jumeaux) -- OK)
+[fast-lane][a-blanc] check-run 'Source-output ratchet (advisory)' -> success (Source-output ratchet (advisory) -- OK)
+[fast-lane][a-blanc] check-run 'fast-lane (ombre): Prose walls census (advisory, non-blocking)' -> success (Prose walls census (advisory, non-blocking) -- OK)
+[fast-lane][a-blanc] check-run 'fast-lane (ombre): Prose strata delta advisory' -> success (Prose strata delta advisory -- OK)
+[fast-lane][a-blanc] check-run 'Density-anchor ratchet (base vs PR, advisory)' -> success (Density-anchor ratchet (base vs PR, advisory) -- OK)
+[fast-lane][a-blanc] check-run 'Duplicate-sections ratchet (base vs PR, advisory)' -> success (Duplicate-sections ratchet (base vs PR, advisory) -- OK)
+[fast-lane][a-blanc] check-run 'Extraction orphans (base vs PR)' -> success (Extraction orphans (base vs PR) -- OK)
+[fast-lane][a-blanc] check-run 'validate-notebooks' -> success (validate-notebooks -- OK)
+[fast-lane][a-blanc] check-run 'Every PR-added notebook carries a stable id' -> success (Every PR-added notebook carries a stable id -- OK)
+[fast-lane][a-blanc] check-run 'Exec-sequence ratchet (base vs PR)' -> success (Exec-sequence ratchet (base vs PR) -- OK)
+[fast-lane][a-blanc] check-run 'No enrich-quality regression in changed notebooks' -> success (No enrich-quality regression in changed notebooks -- OK)
+[fast-lane][a-blanc] check-run 'Factor-graph default labels ratchet (base vs PR)' -> success (Factor-graph default labels ratchet (base vs PR) -- OK)
+[fast-lane][a-blanc] check-run 'math-render' -> failure (math-render -- echec)
+[fast-lane][a-blanc] check-run 'Pedagogy density baseline orphan guard (#13815, #16122)' -> success (Pedagogy density baseline orphan guard (#13815, #16122) -- OK)
+[fast-lane][a-blanc] check-run 'Twin attestation orphan gate (#27969)' -> failure (Twin attestation orphan gate (#27969) -- echec)
+[fast-lane][a-blanc] check-run 'No twin_pairs.d component >150 chars (#15112)' -> success (No twin_pairs.d component >150 chars (#15112) -- OK)
+[fast-lane][a-blanc] check-run 'Twin index collision gate (#23208)' -> failure (Twin index collision gate (#23208) -- echec)
+[fast-lane][a-blanc] check-run '_quarto.yml render list freshness (advisory)' -> neutral (_quarto.yml render list freshness (advisory) -- signale (advisory))
+[fast-lane][a-blanc] check-run 'Flat directories census (advisory)' -> success (Flat directories census (advisory) -- OK)
+[fast-lane][a-blanc] check-run 'Naming canon advisory (#31801, non-blocking)' -> neutral (Naming canon advisory (#31801, non-blocking) -- signale (advisory))
+[fast-lane][a-blanc] check-run 'Provenance des carnets neufs (advisory)' -> neutral (Provenance des carnets neufs (advisory) -- signale (advisory))
+[fast-lane][a-blanc] check-run 'No local-path waiver bodies' -> failure (No local-path waiver bodies -- echec)
+[fast-lane][a-blanc] check-run 'Paragraph length > 2000 chars advisory (label, non-blocking)' -> success (Paragraph length > 2000 chars advisory (label, non-blocking) -- OK)
+[fast-lane][a-blanc] check-run 'Twin alignment advisory (label, non-blocking)' -> success (Twin alignment advisory (label, non-blocking) -- OK)
+[fast-lane][a-blanc] check-run 'check_notebook_link_render.py (advisory)' -> success (check_notebook_link_render.py (advisory) -- OK)
+[fast-lane][a-blanc] check-run 'check-links' -> success (check-links -- OK)
+[fast-lane][a-blanc] check-run 'Exercice-solution HIGH delta guard (#8053)' -> success (Exercice-solution HIGH delta guard (#8053) -- OK)
+[fast-lane][a-blanc] check-run 'Output-failure ratchet (base vs PR)' -> success (Output-failure ratchet (base vs PR) -- OK)
+[fast-lane][a-blanc] check-run 'Output-flood ratchet (base vs PR)' -> success (Output-flood ratchet (base vs PR) -- OK)
+[fast-lane][a-blanc] check-run 'Output-collapse ratchet (base vs PR)' -> success (Output-collapse ratchet (base vs PR) -- OK)
+[fast-lane][a-blanc] check-run 'No fabricated text output in changed notebooks' -> success (No fabricated text output in changed notebooks -- OK)
+[fast-lane][a-blanc] check-run 'No degenerate figure in changed notebooks' -> success (No degenerate figure in changed notebooks -- OK)
+[fast-lane][a-blanc] check-run 'Translation hot-drift (base vs PR, advisory)' -> success (Translation hot-drift (base vs PR, advisory) -- OK)
+[fast-lane][a-blanc] check-run 'No notebook health regression' -> success (No notebook health regression -- OK)
+[fast-lane][a-blanc] check-run 'No SVG broken-geometry (negative-dim) defect in changed notebooks' -> success (No SVG broken-geometry (negative-dim) defect in changed notebooks -- OK)
+[fast-lane][a-blanc] check-run 'No SVG decimal-comma defect in changed notebooks' -> success (No SVG decimal-comma defect in changed notebooks -- OK)
+[fast-lane][a-blanc] check-run 'No SVG empty-display defect in changed notebooks' -> success (No SVG empty-display defect in changed notebooks -- OK)
+[fast-lane][a-blanc] check-run 'No offscreen-flat SVG in changed notebooks' -> success (No offscreen-flat SVG in changed notebooks -- OK)
+[fast-lane][a-blanc] check-run 'No markdown content loss in changed notebooks' -> success (No markdown content loss in changed notebooks -- OK)
+[fast-lane][a-blanc] check-run 'Markdown deaccent advisory (per-notebook, label, non-blocking)' -> success (Markdown deaccent advisory (per-notebook, label, non-blocking) -- OK)
+[fast-lane][a-blanc] check-run 'Repeated-prose advisory (per-notebook, non-blocking)' -> success (Repeated-prose advisory (per-notebook, non-blocking) -- OK)
+[fast-lane][a-blanc] check-run 'interval-kind-consistency-guard' -> success (interval-kind-consistency-guard -- OK)
+[fast-lane][a-blanc] check-run 'Notebook outputs required (H.4 schema)' -> success (Notebook outputs required (H.4 schema) -- OK)
+[fast-lane][a-blanc] check-run 'Source-collapse ratchet (base vs PR, advisory)' -> success (Source-collapse ratchet (base vs PR, advisory) -- OK)
+[fast-lane][a-blanc] check-run 'Link-label agreement (per-notebook, advisory)' -> neutral (Link-label agreement (per-notebook, advisory) -- signale (advisory))
+[fast-lane][a-blanc] check-run 'Reading-anchor advisory (lecture sans output, #16695)' -> success (Reading-anchor advisory (lecture sans output, #16695) -- OK)
+[fast-lane][a-blanc] check-run 'Split-reading ratchet (base vs PR)' -> success (Split-reading ratchet (base vs PR) -- OK)
+[fast-lane][a-blanc] check-run 'control-chars-in-cells-guard' -> success (control-chars-in-cells-guard -- OK)
+[fast-lane][a-blanc] check-run 'twin-parity-guard' -> success (twin-parity-guard -- OK)
+[fast-lane][a-blanc] check-run 'eol-blob-guard' -> success (eol-blob-guard -- OK)
+[fast-lane][a-blanc] check-run 'Live-read freshness (committed output vs current source)' -> success (Live-read freshness (committed output vs current source) -- OK)
+[fast-lane][a-blanc] check-run 'activity-leak' -> success (activity-leak -- OK)
+[fast-lane][a-blanc] check-run 'Markdown-cell schema ratchet (base vs PR, #24090)' -> success (Markdown-cell schema ratchet (base vs PR, #24090) -- OK)
+[fast-lane][a-blanc] check-run 'Verdict on invalid measurement (empty or HTTP-error response)' -> success (Verdict on invalid measurement (empty or HTTP-error response) -- OK)
+[fast-lane][a-blanc] check-run 'translation-golden-set-drift (advisory, non-blocking)' -> neutral (translation-golden-set-drift (advisory, non-blocking) -- signale (advisory))
+[fast-lane][a-blanc] check-run 'Consecutive code cells >= 2 advisory (label, non-blocking)' -> success (Consecutive code cells >= 2 advisory (label, non-blocking) -- OK)
+[fast-lane][a-blanc] check-run 'Mermaid fill-without-color advisory (label, non-blocking)' -> success (Mermaid fill-without-color advisory (label, non-blocking) -- OK)
+[fast-lane][a-blanc] check-run 'Markdown table syntax advisory (label, non-blocking)' -> success (Markdown table syntax advisory (label, non-blocking) -- OK)
+[fast-lane][a-blanc] check-run 'Obsolete chat model advisory (#22783)' -> success (Obsolete chat model advisory (#22783) -- OK)
+[fast-lane][a-blanc] check-run 'Obsolete chat model outputs advisory (#28606)' -> success (Obsolete chat model outputs advisory (#28606) -- OK)
+[fast-lane][a-blanc] check-run 'Library versions guard (#23073)' -> success (Library versions guard (#23073) -- OK)
+[fast-lane][a-blanc] check-run 'twin-execution-heritage-guard' -> success (twin-execution-heritage-guard -- OK)
+[fast-lane][a-blanc] check-run 'readme-notebook-coverage' -> success (readme-notebook-coverage -- OK)
+[fast-lane][a-blanc] check-run 'encoding-corruption-guard' -> success (encoding-corruption-guard -- OK)
+[fast-lane][a-blanc] check-run 'papermill machine paths (delta vs base)' -> success (papermill machine paths (delta vs base) -- OK)
+[fast-lane][a-blanc] check-run "Series-denominator advisory (denominateur d'en-tete, #23678)" -> success (Series-denominator advisory (denominateur d'en-tete, #23678) -- OK)
+[fast-lane][a-blanc] check-run 'MD hierarchy HINT-AS-HEADING (base vs PR, bloquant)' -> success (MD hierarchy HINT-AS-HEADING (base vs PR, bloquant) -- OK)
+[fast-lane][a-blanc] check-run 'No cell-ordering regression in changed notebooks' -> success (No cell-ordering regression in changed notebooks -- OK)
+[fast-lane][a-blanc] check-run 'cell-source-parses' -> success (cell-source-parses -- OK)
+[fast-lane][a-blanc] check-run 'Papermill ratchet (base vs PR)' -> success (Papermill ratchet (base vs PR) -- OK)
+[fast-lane][a-blanc] check-run 'Cell ID ratchet (base vs PR)' -> success (Cell ID ratchet (base vs PR) -- OK)
+[fast-lane][a-blanc] check-run 'Companion coverage (ps1/sh + Setup bi-OS)' -> success (Companion coverage (ps1/sh + Setup bi-OS) -- OK)
+[fast-lane][a-blanc] check-run 'latex-control-chars' -> success (latex-control-chars -- OK)
+[fast-lane][a-blanc] check-run 'Translation drift (read-only, advisory)' -> success (Translation drift (read-only, advisory) -- OK)
+[fast-lane][a-blanc] check-run 'No notebook plan loss in changed notebooks' -> success (No notebook plan loss in changed notebooks -- OK)
+[fast-lane][a-blanc] check-run 'Render volume delta (#11656 advisory)' -> success (Render volume delta (#11656 advisory) -- OK)
+[fast-lane][a-blanc] check-run 'Uncommented code (#26690)' -> success (Uncommented code (#26690) -- OK)
+[fast-lane][a-blanc] check-run 'Comment-density ratchet (base vs PR)' -> success (Comment-density ratchet (base vs PR) -- OK)
+[fast-lane][a-blanc] check-run 'Comment-density readability (advisory)' -> success (Comment-density readability (advisory) -- OK)
+[fast-lane][a-blanc] check-run 'SVG html-only ratchet (base vs PR, advisory)' -> success (SVG html-only ratchet (base vs PR, advisory) -- OK)
+[fast-lane][a-blanc] check-run 'Rich output as text ratchet (base vs PR, advisory)' -> success (Rich output as text ratchet (base vs PR, advisory) -- OK)
+[fast-lane][a-blanc] check-run 'Figure rendering ratchet (base vs PR, advisory)' -> success (Figure rendering ratchet (base vs PR, advisory) -- OK)
+[fast-lane][a-blanc] check-run 'fast-lane (ombre): H1 ordinal agreement (changed notebooks, advisory)' -> success (H1 ordinal agreement (changed notebooks, advisory) -- OK)
+[fast-lane][a-blanc] check-run 'fast-lane (ombre): H1 hygiene scan (changed notebooks, advisory)' -> success (H1 hygiene scan (changed notebooks, advisory) -- OK)
+[fast-lane][a-blanc] check-run 'toplevel-series-guard' -> success (toplevel-series-guard -- OK)
+[fast-lane][a-blanc] check-run 'fast-lane (ombre): curriculum-prereq-gaps-advisory' -> success (curriculum-prereq-gaps-advisory -- OK)
+[fast-lane] 112 garde(s) evalue(s), au moins un bloquant en echec
+[fast-lane] publications : 112 publiee(s), 0 identique(s) non republiee(s), 0 refusee(s)
+fastlane exit=1
