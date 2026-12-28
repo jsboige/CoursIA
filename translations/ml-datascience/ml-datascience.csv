@@ -91697,16 +91697,24 @@ print(""VRAM distante libre %.1f / %.1f GB"" % (dev0.get(""vram_free"", 0) / 1e9
 MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,73a6d158,markdown,fr,a633bb3819abf4a0,"## 11. Choisir le `denoise` : le balayage
 
 Le paramètre `denoise` du `KSampler` dit **quelle fraction du bruit initial est rejouée** : trop bas (0,30), le modèle retouche à peine le patch collé — le motif reste un rectangle superficiel, on n'a rien testé ; trop haut (0,90), le modèle régénère la scène entière et détruit la personne — on mesurerait le modèle, pas le transfert du motif. On balaye trois valeurs (0,45 / 0,60 / 0,75) sur **une seule image du sous-ensemble**, graine fixée, avant de figer la valeur pour l'évaluation complète.",,,,,,,,a633bb3819abf4a0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,63235845,code,fr,a9d0ba6ee9f6e33e,"rs_sub = np.random.RandomState(7)
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,63235845,code,fr,425681504c33e6bc,"# Balayage du denoise sur UNE image du sous-ensemble C/D : chaque valeur
+# demande un appel au service distant, on borne donc la mesure a trois.
+rs_sub = np.random.RandomState(7)
 SUB_IDX = np.sort(rs_sub.choice(EV.shape[0], size=8, replace=False)).astype(int)
 print(""sous-ensemble C/D (cap declare, RandomState(7)) :"", SUB_IDX.tolist(),
       ""-- A et B restent mesures sur les %d images"" % EV.shape[0])
 
+# Prompt C : le service doit integrer dans le tissu du vetement le motif
+# APPRIS sur le torse. Ce motif est une texture geometrique CONTRASTEE (la
+# perte n'impose ni le noir ni le blanc) : ""contraste"" dit ce qui est vrai,
+# sans sur-decrire un motif que la perte ne fixe pas.
 PROMPT_C = (""Conserve la personne, sa pose, la scene et l'arriere-plan exactement comme sur l'image. ""
             ""Transforme uniquement le tissu de ses vetements : integre le motif geometrique contraste ""
             ""present sur son torse comme texture meme du tissu du vetement, de facon realiste, en suivant ""
             ""les plis du tissu et les limites du vetement. Ne modifie rien d'autre."")
 
+# Trois valeurs de denoise, meme image (la premiere du sous-ensemble), meme
+# graine : seul le denoise varie, les rendus restent comparables.
 SWEEP_IMG = int(SUB_IDX[0])
 DENOISE_SWEEP = [0.45, 0.60, 0.75]
 sweep_out = {}
@@ -91718,6 +91726,8 @@ for d in DENOISE_SWEEP:
     print(""  denoise %.2f : %.0f s"" % (d, time.time() - td))
 print(""balayage : %d appels en %.0f s"" % (len(DENOISE_SWEEP), time.time() - t0))
 
+# Planche de lecture : A = original, B = patch colle (entree), C = les trois
+# rendus du balayage -- le denoise se juge a l'oeil, pas a un score.
 fig, axes = plt.subplots(1, 5, figsize=(21, 4.5))
 axes[0].imshow(to_pil(EV[SWEEP_IMG]));          axes[0].set_title(""A -- original"", fontsize=10)
 axes[1].imshow(to_pil(EVp[SWEEP_IMG]));         axes[1].set_title(""B -- patch colle (entree)"", fontsize=10)
@@ -91728,7 +91738,7 @@ for ax in axes:
     ax.axis(""off"")
 plt.suptitle(""Balayage de denoise sur l'image %d (graine 12345, prompt C)"" % SWEEP_IMG, fontsize=11)
 plt.tight_layout()
-plt.show()",,,,,,,,a9d0ba6ee9f6e33e,,,,,,,,,,,,,,,
+plt.show()",,,,,,,,425681504c33e6bc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,de6b21a8,markdown,fr,13a33318fd59fbd2,"### Le choix retenu, et sa nature de jugé
 
 La valeur retenue est `DENOISE_EVAL = 0.60`, ensuite **figée pour C comme pour D** — les deux conditions ne diffèrent que par l'image d'entrée (B contre A) et l'instruction de motif du prompt. Le critère est **pédagogique et déclaré**, pas métrique : le denoise le plus bas qui intègre le motif au tissu sans dénaturer la scène. Les trois rendus du balayage sont affichés ci-dessus précisément pour que ce jugement reste **vérifiable par le lecteur** — la fidélité du transfert est d'abord une question visuelle, et la section 14 y revient comme limite ; une métrique de remplacement (distance pixel entrée/sortie) est l'objet de l'exercice 3.
