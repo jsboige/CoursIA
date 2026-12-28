@@ -71,7 +71,7 @@ Vérification : le script est *fourni*, mais la recette qu'il encode a été **e
 | Étape | Mesure |
 |---|---|
 | `lake update -R` (dépendances du jeu) | 11 paquets récupérés, dont `mathlib`, `GameServer` (hhu-adam), `aesop`, `batteries` |
-| `lake exe cache get` | neuf mille cent dix-sept fichiers de cache Mathlib téléchargés |
+| `lake exe cache get` | cache Mathlib récupéré ; le nombre de fichiers dépend du manifeste et de l'état du cache local |
 | `lake build` | **Build completed successfully** ; `.lake/gamedata/` produit, dont les données `level__<Monde>__<n>.json` des mondes publiés |
 | `npm install` (client + serveur) | 443 paquets installés |
 | `npm start` (mode développement) | client sur `http://localhost:3000` (**HTTP 200**), API sur `http://localhost:8000` |
@@ -105,7 +105,7 @@ Sur le clone local de NNG4 (`lean-toolchain` : `leanprover/lean4:v4.36.0`, ident
 
 Le compte **96** se lit monde par monde : `Tutorial` 8, `Addition` 5, `Multiplication` 9, `Power` 10, `Implication` 11, `AdvAddition` 6, `LessOrEqual` **28**, `AdvMultiplication` 10, `Algorithm` 9. Le compte **79** est le nombre de ces fichiers qu'un monde importe effectivement ; l'écart de **17** est le bloc `LessOrEqual/Level_*.lean`, importé par aucun monde.
 
-> **Les dix-sept non publiés ne sont pas dix-sept placeholders vides.** `Level_1`, `Level_2` et `Level_3` portent un **énoncé réel** (`x ≤ 1 + x` avec la tactique `use` ; `x ≤ x` ; `a ≤ b → a ≤ succ b` démontré par `rcases` sur `⟨c, hc⟩`), ce sont des **niveaux en préparation**. La précision vaut sur la preuve aussi : `Level_2` est complet (`use 0` ; `rw [add_zero]` ; `rfl`), `Level_1` s'appuie sur un axiome local `TMP.add_comm`, `Level_3` se termine sur un `sorry`. Les quatorze autres (`Level_4` → `Level_17`) sont des stubs : `Statement : true := by trivial`.
+> **Les dix-sept non publiés ne sont pas dix-sept placeholders vides.** `Level_1`, `Level_2` et `Level_3` portent un **énoncé réel** (`x ≤ 1 + x` avec la tactique `use` ; `x ≤ x` ; `a ≤ b → a ≤ succ b`), ce sont des **niveaux en préparation**. La précision vaut sur la preuve aussi : `Level_2` est complet (`use 0` ; `rw [add_zero]` ; `rfl`), `Level_1` s'appuie sur un axiome local `TMP.add_comm`, et la preuve de `Level_3` reste incomplète (`sorry`). Les quatorze autres (`Level_4` → `Level_17`) sont des stubs : `Statement : true := by trivial`.
 
 > **Deux noms pour le même monde — `LessOrEqual` et `Inequality`.** Le monde s'appelle `LessOrEqual` **dans les sources** : `Game/Levels/LessOrEqual.lean` déclare `World "LessOrEqual"`, et les onze fichiers publiés `L01…L11` portent le même `World "LessOrEqual"`. Mais les dix-sept fichiers `Level_*.lean` de ce même dossier déclarent `World "Inequality"` — c'est le nom sous lequel le jeu expose ce monde dans l'API. Les deux noms coexistent donc dans le dépôt, pour le même monde. Toute reproduction doit le dire : la table de correspondance ci-dessous nomme le monde `LessOrEqual` (nom du fichier source), l'API répond sous `Inequality` pour les niveaux concernés. Le script d'installation, lui, interroge `/api/data/local/<id>/level/Tutorial/1` — le monde `Tutorial`, où la dualité ne se pose pas.
 
@@ -192,7 +192,7 @@ Lecture des colonnes : **ce que le joueur manipule** (le jeu, sans explication) 
 | `L07intro2` | intro practice | `x + 1 = y + 1 → x = y` | `Lean-05` §2.2 |
 | `L08ne` | ≠ | `h1 : x = y` et `h2 : x ≠ y` donnent `False` | `Lean-03` §5 — la négation est une implication vers `False` |
 | `L09zero_ne_succ` | zero_ne_succ | `0 ≠ 1` | `Lean-03` §5 |
-| `L10one_ne_zero` | 1 ≠ 0 | `symm` : renverser une égalité | `Lean-04` §6 — `symm` (notre série le présente dans le carnet des quantificateurs) |
+| `L10one_ne_zero` | 1 ≠ 0 | `symm` : renverser une égalité | `Lean-03` §7 et `Lean-04` §5.1 / §7.1 — `symm` |
 | `L11` | 2 + 2 ≠ 5 | combinaison : `intro`, `rw … at h`, `apply … at h` | `Lean-05` §2–§5 |
 
 ### 5.6 `AdvAddition` — l'annulation
@@ -331,6 +331,8 @@ Le veto carnets du 2026-11-03 bloque aujourd'hui la création du carnet. Sa stru
 # sous son nom API).
 # Game/Levels/ contient en outre des mondes NON jouables (Old*, WIP*) :
 # ils ne sont importés par aucun fichier de monde, donc absents du jeu.
+# Mesurer leur nombre dans une révision donnée avec :
+# find Game/Levels -type f -name '*.lean' | grep -E '/(Old|WIP)[^/]*/' | wc -l
 python - <<'PY'
 import re, pathlib
 worlds = ["Tutorial", "Addition", "Multiplication", "Power", "Implication",
