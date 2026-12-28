@@ -137,6 +137,13 @@ PARCOURS = {
         # relais.
         "series": ["Probas", "IIT", "RL", "GameTheory"],
         "sub_series": ["ML/ApprentissageParRenforcement"],
+        # #34557 : SignalProcessing vit sous SciencesCalcul/Informatique/ ;
+        # la cle de deux segments `SciencesCalcul/Informatique` attirerait
+        # aussi Complexity, Compression, Automata, InformationTheory et
+        # Cryptography. La sous-serie imbriquee est donc rattachee par
+        # prefixe de repertoire complet, les autres sous-series Informatique
+        # restant exclues.
+        "nested_sub_series": ["SciencesCalcul/Informatique/SignalProcessing"],
         "maturity_filter": ["PRODUCTION", "BETA", "ALPHA"],
         "icon": "research",
     },
@@ -258,25 +265,46 @@ def sub_series_key(path: str) -> str:
     return parts[0]
 
 
+def _dir_prefix(path: str) -> str:
+    """Prefixe de repertoire d'un chemin de carnet (tous les segments sauf le nom).
+
+    `SciencesCalcul/Informatique/SignalProcessing/SP-1.ipynb` donne
+    `SciencesCalcul/Informatique/SignalProcessing` : la profondeur complete
+    que `sub_series_key` (deux segments) ne peut pas exprimer.
+    """
+    parts = path.split("/")
+    return "/".join(parts[:-1]) if len(parts) > 1 else ""
+
+
+def _under_any_prefix(dir_prefix: str, prefixes) -> bool:
+    """True si `dir_prefix` est un prefixe (ou sous-prefixe) de `prefixes`."""
+    return any(dir_prefix == prefix or dir_prefix.startswith(prefix + "/")
+               for prefix in prefixes)
+
+
 def filter_for_parcours(entries: list[dict], parcours_id: str) -> list[dict]:
     """Filter catalog entries for a specific parcours.
 
-    Un carnet est retenu quand sa serie racine appartient a `series` ou que
-    sa cle `serie/sous-serie` appartient a `sub_series`, puis qu'il n'est pas
-    dans `excluded_sub_series` (l'exclusion l'emporte sur l'inclusion), sa
-    maturite etant admise et son statut non BROKEN.
+    Un carnet est retenu quand sa serie racine appartient a `series`, que sa
+    cle `serie/sous-serie` appartient a `sub_series`, ou que son prefixe de
+    repertoire complet est sous une entree de `nested_sub_series` (sous-serie
+    imbriquee, #34557), puis qu'il n'est pas dans `excluded_sub_series`
+    (l'exclusion l'emporte sur l'inclusion), sa maturite etant admise et son
+    statut non BROKEN.
     """
     config = PARCOURS[parcours_id]
     series_set = set(config["series"])
     maturity_set = set(config["maturity_filter"])
     sub_series_set = set(config.get("sub_series", []))
+    nested_set = config.get("nested_sub_series", [])
     excluded_set = set(config.get("excluded_sub_series", []))
     keywords = config.get("sous_series_keywords", [])
 
     filtered = []
     for entry in entries:
         key = sub_series_key(entry.get("path", ""))
-        if key.split("/")[0] not in series_set and key not in sub_series_set:
+        if (key.split("/")[0] not in series_set and key not in sub_series_set
+                and not _under_any_prefix(_dir_prefix(entry.get("path", "")), nested_set)):
             continue
         if key in excluded_set:
             continue

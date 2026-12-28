@@ -84,7 +84,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
-from naming_canon import strip_lang
+from nommage.naming_canon import strip_lang
 
 try:  # PyYAML est requis par le registre ; on l'importe via le module voisin.
     import yaml

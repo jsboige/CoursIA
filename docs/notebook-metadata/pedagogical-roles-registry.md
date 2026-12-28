@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-27
+> REFERENCE — vivante — dernière révision 2026-12-28
 
 # Registre des rôles pédagogiques — `pedagogical_role`
 
@@ -94,11 +94,11 @@ Les rôles ci-dessous couvrent le parcours principal en Python et ses jumeaux C#
   role: open_subject
   justification: "Exercices 1-3 : co-occurrence, PPMI et voisins cosinus ; stubs aux cellules 16, 18, 20, sans sortie de stub."
 
-- notebook_path: NLP/08-Word2Vec-CBOW-SkipGram.ipynb
+- notebook_path: NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb
   role: open_subject
   justification: "Exercices 1-3 : vérification du gradient skip-gram, échantillonnage négatif pondéré et stabilité des mots rares ; stubs aux cellules 15, 30, 36."
 
-- notebook_path: NLP/09-FastText-Subword-Vectors.ipynb
+- notebook_path: NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb
   role: open_subject
   justification: "Exercices 1-3 : gradient de sortie, couverture OOV et coût du vocabulaire de sous-mots ; stubs aux cellules 12, 20, 26."
 
@@ -130,11 +130,11 @@ Les rôles ci-dessous couvrent le parcours principal en Python et ses jumeaux C#
   role: open_subject
   justification: "Sections 3, 6 et 8 demandent co-occurrence, PPMI et classement de voisins ; stubs aux cellules 10, 18, 23, avec sorties de garde présentes."
 
-- notebook_path: NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb
+- notebook_path: NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb
   role: open_subject
   justification: "Exercices 1-3 : gradient skip-gram, échantillonnage pondéré et stabilité des mots rares ; stubs aux cellules 15, 30, 36."
 
-- notebook_path: NLP/09-FastText-Subword-Vectors-CSharp.ipynb
+- notebook_path: NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb
   role: open_subject
   justification: "Exercices 1-3 : gradient de sortie, couverture OOV et coût des sous-mots ; stubs aux cellules 12, 20, 26."
 
@@ -148,11 +148,11 @@ Les rôles ci-dessous couvrent le parcours principal en Python et ses jumeaux C#
 
 ```
 
-Les onze notebooks Python et les neuf jumeaux C# forment les **20 rôles du parcours principal** demandés par #30726. Le carnet `NLP/gateway/hmm-viterbi-service.ipynb` est un compagnon de service distinct, hors de ces 20 entrées : il expose la route HTTP et vérifie le cœur de service, sans exercice étudiant. Aucun rôle n’est inféré pour ce carnet hors périmètre.
+Les onze notebooks Python et les neuf jumeaux C# forment les **20 rôles du parcours principal** demandés par #30726. Le service HMM/Viterbi est porté par le carnet `NLP/03-HMM-Viterbi.ipynb` lui-même (section 10) : il expose la route HTTP et vérifie le cœur de service, sans exercice étudiant. Aucun rôle n'est inféré pour ce service, qui reste hors des 20 entrées.
 
-## 3b. Parcours principal ECE — GameTheory, paliers 01 à 17, côté Python — rôles relus firsthand (2026-12-27)
+## 3b. Parcours principal ECE — GameTheory, paliers 01 à 17, côté Python — rôles relus firsthand (2026-12-28)
 
-Les rôles ci-dessous couvrent les carnets du parcours principal ECE demandés par #29556 (fille #35050), lus firsthand : titres d’exercices, corps des cellules d’exercice et sorties de garde. Dix-huit entrées couvrent les paliers 01 à 17, le palier 02 en deux volets (une suite Part2 et le palier principal). Tous portent des exercices ouverts — l’étudiant a un travail à produire — d’où `open_subject`. Les index de cellules cités sont comptés à partir de 0 sur toutes les cellules du carnet à cette date. Une même cellule peut regrouper plusieurs exercices ; quatorze énoncés, répartis dans cinq carnets, n’ont pas de stub propre — le défaut est l’absence de support, pas l’absence de sujet. Les exemples guidés crédités à un auteur (04, 06, 08) sont des résolutions, lues comme telles et non comptées comme exercices ouverts.
+Les rôles ci-dessous couvrent les carnets du parcours principal ECE demandés par #29556 (fille #35050), lus firsthand : titres d’exercices, corps des cellules d’exercice et sorties de garde. Dix-huit entrées couvrent les paliers 01 à 17, le palier 02 en deux volets (une suite Part2 et le palier principal). Tous portent des exercices ouverts — l’étudiant a un travail à produire — d’où `open_subject`. Les index de cellules cités sont comptés à partir de 0 sur toutes les cellules du carnet à cette date. Depuis la fusion de #35073 et les éclatements d’énoncés de #35120 §1, chaque exercice dispose d’un énoncé propre dans sa propre cellule markdown ; les cellules de travail restent parfois partagées par plusieurs exercices (carnets 12, 13, 14, 16 et 17), et l’exercice 4 du carnet 12 reste énoncé sans cellule de travail propre. Les exemples guidés crédités à un auteur (04, 06, 08) sont des résolutions, lues comme telles et non comptées comme exercices ouverts.
 
 ```yaml
 - notebook_path: GameTheory/GameTheory-01-Setup-Python.ipynb
@@ -181,7 +181,7 @@ Les rôles ci-dessous couvrent les carnets du parcours principal ECE demandés p
 
 - notebook_path: GameTheory/GameTheory-06-EvolutionTrust-Python.ipynb
   role: open_subject
-  justification: "Exercices 1 et 2 (écart d’exploitabilité entre deux panels, seuil de coopération selon l’horizon) et exercices bonus de bruit uniforme et de Generous TitForTat ; stubs aux cellules 29, 53, 74 et 76 ; les exemples guidés 2 à 4 sont des résolutions créditées (PR #28609)."
+  justification: "Exercices 1 et 2 (écart d’exploitabilité entre deux panels, seuil de coopération selon l’horizon) et exercices bonus de bruit uniforme, de taille de population et de Generous TitForTat ; stubs aux cellules 29, 53, 74, 76 et 78 ; les exemples guidés 2 à 4 sont des résolutions créditées (PR #28609)."
 
 - notebook_path: GameTheory/GameTheory-07-ExtensiveForm-Python.ipynb
   role: open_subject
@@ -205,15 +205,15 @@ Les rôles ci-dessous couvrent les carnets du parcours principal ECE demandés p
 
 - notebook_path: GameTheory/GameTheory-12-ReputationGames-Python.ipynb
   role: open_subject
-  justification: "Exercices 1, 4 et 5 : jeu Beer-Quiche, paradoxe de la chaîne de magasins avec réputation et dilemme du prisonnier répété ; stubs aux cellules 28, 30 et 32 ; les exercices 2 et 3 sont énoncés sans stub propre."
+  justification: "Exercices 1, 2, 3 et 5 : jeu Beer-Quiche, réputation avec plusieurs adversaires simultanés, cheap talk avec vérification et dilemme du prisonnier répété ; stubs aux cellules 28, 31 (exercices 2 et 3 dans une même cellule) et 35 ; l’exercice 4 (paradoxe de la chaîne de magasins) est énoncé à la cellule 32 sans cellule de travail propre."
 
 - notebook_path: GameTheory/GameTheory-13-ImperfectInfo-CFR-Python.ipynb
   role: open_subject
-  justification: "Exercices 1-5 et 9 : distance L1 à l’équilibre de Nash, transformation affine, décomposition produit à quatre actions, composabilité du circuit CFR, CFR sur pierre-feuille-ciseaux et Kuhn poker ; stubs aux cellules 30, 55, 57, 59, 63 et 65 ; les exercices 6 à 8 sont énoncés sans stub propre."
+  justification: "Exercices 1-9 : distance L1 à l’équilibre de Nash, transformation affine, décomposition produit à quatre actions, composabilité du circuit CFR, CFR sur pierre-feuille-ciseaux, analyse de convergence, variantes MCCFR et jeu personnalisé, Kuhn poker ; stubs aux cellules 30, 55, 57, 59, 63, 67 (exercices 6 à 8 dans une même cellule) et 69."
 
 - notebook_path: GameTheory/GameTheory-14-DifferentialGames-Python.ipynb
   role: open_subject
-  justification: "Exercices 3, 5 et 6 : valeur de l’engagement (Stackelberg contre Cournot), jeu de poursuite-évasion et duopole dynamique linéaire-quadratique ; stubs aux cellules 45, 47 et 49 ; les exercices 1, 2 et 4 sont énoncés sans stub propre."
+  justification: "Exercices 1-6 : Stackelberg asymétrique, jeu LQ à somme nulle, valeur de l’engagement, Stackelberg à trois joueurs, jeu de poursuite-évasion et duopole dynamique linéaire-quadratique ; stubs aux cellules 48 (exercice 3), 49 (exercices 1, 2 et 4 dans une même cellule), 51 et 53."
 
 - notebook_path: GameTheory/GameTheory-15-CooperativeGames-Python.ipynb
   role: open_subject
@@ -221,11 +221,11 @@ Les rôles ci-dessous couvrent les carnets du parcours principal ECE demandés p
 
 - notebook_path: GameTheory/GameTheory-16-MechanismDesign-Python.ipynb
   role: open_subject
-  justification: "Exercices 1-3 : enchère tout-payer (en section 3, puis reprise en section 7) et comptage des paires bloquantes d’un matching ; stubs aux cellules 15, 41 et 53 ; les exercices 4 à 6 sont énoncés sans stub propre."
+  justification: "Exercices 1-6 : enchère tout-payer (en section 3, puis reprise en section 7), comptage des paires bloquantes d’un matching, VCG pour biens publics, manipulation dans Gale-Shapley et enchère combinatoire ; stubs aux cellules 15, 41 et 56 (exercices 3 à 6 dans une même cellule)."
 
 - notebook_path: GameTheory/GameTheory-17-MultiAgent-RL-Python.ipynb
   role: open_subject
-  justification: "Calcul d’exploitabilité, convergence du fictitious play sur matching pennies et PSRO appliqué à matching pennies (exercice 2 de la section 8) ; stubs aux cellules 14, 19 et 38 ; les exercices 1, 3 et 4 de la section 8 sont énoncés sans stub propre."
+  justification: "Calcul d’exploitabilité, convergence du fictitious play sur matching pennies et exercices de la section 8 (RPS biaisé, PSRO appliqué à matching pennies, Q-learning indépendant, suivi du win rate) ; stubs aux cellules 14, 19, 41 (exercice 2) et 42 (exercices 1, 3 et 4 dans une même cellule)."
 ```
 
 Ces entrées couvrent le seul parcours principal ECE en Python ; tout autre carnet de la série GameTheory reste hors du registre, son champ vide étant l’état honnête par défaut (§4). La difficulté ne se déclare pas ici : elle vient du manifeste de qualification (fille #35050, point 2).

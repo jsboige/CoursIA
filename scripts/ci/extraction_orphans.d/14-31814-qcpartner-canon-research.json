@@ -1,0 +1,14 @@
+{
+  "excluded_files": [],
+  "generic_mentions": [
+    {
+      "consumer": "scripts/notebook_tools/tests/test_check_readme_project_form.py",
+      "form": "basename",
+      "tokens": [
+        "research.ipynb"
+      ],
+      "reason": "#31814 : test a arbre synthetique du controleur de forme des README de projets QuantConnect. Ses fixtures sont des chaines de README et des depots temporaires ou les carnets jouets empruntent des noms reels (`- [research.ipynb](research.ipynb)`, `_project(..., notebooks=(\"quantbook.ipynb\", \"research.ipynb\"))`) : la cible de lien ne designe jamais un fichier du depot. Faux positif mesure sur la PR #34991, renommage des carnets `research.ipynb` du cours partenaire (forme `basename`, 4 constats, un par carnet renomme). Meme classe que `scripts/notebook_tools/tests/test_fix_nav_chain_orphans.py` dans 07-17417 : seul le jeton inscrit est neutralise, le fichier reste un consommateur vivant pour les formes `path`, `relpath` et `tail`."
+    }
+  ],
+  "reallocation_plans": []
+}
