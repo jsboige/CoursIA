@@ -43,7 +43,10 @@ from anthropic_provider import (
     batch_ended, cap_reached, create_batch, fetch_batch_results, get_batch, load_spend,
     record_usage, result_text_and_usage, save_spend,
 )
-from translate_prompts import markdown_messages, max_tokens_for
+from check_code_translation import (
+    compare_code_cell, detect_code_language, language_from_notebook,
+)
+from translate_prompts import max_tokens_for, messages_for
 from translate_rows import cell_hash, verbatim_copies, write_csv
 
 
@@ -66,7 +69,8 @@ def build_batch_requests(rows, plan, model=None, max_tokens_cap=8000, max_tokens
     requests = []
     for idx, lang in plan:
         fr = rows[idx]["text_fr"]
-        sys_msg, user_msg = markdown_messages(fr, lang)
+        sys_msg, user_msg = messages_for(rows[idx].get("cell_type", "markdown"),
+                                         fr, lang)
         requests.append({
             "custom_id": batch_custom_id(idx, lang),
             "params": {
@@ -259,6 +263,16 @@ def batch_collect(rows, state_path, out_path, key=None, base_url=None, spend_fil
                   file=sys.stderr)
             continue
         row = rows[idx]
+        if row.get("cell_type") == "code":
+            lang = language_from_notebook(row.get("notebook", "")) \
+                or detect_code_language(row.get("text_fr", ""))
+            ok, errors = compare_code_cell(lang, row.get("text_fr", ""), text.strip())
+            if not ok:
+                fails += 1
+                print(f"[guard] {str(req.get('notebook', '')).split('/')[-1]} "
+                      f"{str(req.get('cell_id', ''))[:8]} refusée: "
+                      f"{errors[0] if errors else 'écart inconnu'}", file=sys.stderr)
+                continue
         row[f"text_{req['lang']}"] = text.strip()
         row[f"hash_{req['lang']}"] = cell_hash(row[f"text_{req['lang']}"])
         row[f"src_hash_{req['lang']}"] = req["src_hash"]

@@ -74,3 +74,51 @@ def markdown_messages(fr_text: str, target_lang: str) -> tuple[str, str]:
         "whole output, no preamble.\n\n"
         f"FRENCH MARKDOWN TO TRANSLATE:\n{fr_text}")
     return sys_msg, user_msg
+
+
+def code_messages(code_text: str, target_lang: str) -> tuple[str, str]:
+    """Messages (system, user) d'une cellule de code, dans la langue cible.
+
+    Consigne propre aux cellules de code (étape 2 de #35372) : seuls les
+    commentaires et les chaînes affichées sont traduits ; la logique, les
+    identifiants, les clés de données et les directives restent intacts, et
+    le contrôle mécanique de ``check_code_translation`` vérifie la réponse.
+
+    CONTRAT : ces textes sont envoyés tels quels au modèle, par les deux
+    voies (passe unitaire et API Batch). Toute modification change la sortie
+    de toutes les passes suivantes ; les tests les épingle.
+    """
+    lang_name = LANG_NAMES[target_lang]
+    sys_msg = (
+        "You are a professional translator for CoursIA, a French educational repository "
+        "of AI notebooks (machine learning, symbolic AI, probabilistic programming). "
+        "You translate only the comments and user-facing strings of code cells "
+        "from French.")
+    user_msg = (
+        f"Translate the following French code cell into {lang_name}.\n"
+        "STRICT RULES:\n"
+        "- Translate ONLY comments and user-facing strings: arguments of "
+        "print/display/Console.WriteLine/println!/Console.Write, docstrings, "
+        "and similar display calls. Translate the text around interpolation "
+        "holes, never the holes themselves.\n"
+        "- NEVER change: the logic, identifiers (variable, function, class and "
+        "imported names), data keys (dict keys, DataFrame indexes, column "
+        "names), non-displayed strings (paths, keys, format specifiers), "
+        "directives (#r \"nuget: ...\", #load, #nullable, #! magics, import, "
+        "open), or interpolation holes {...} — keep them byte-identical.\n"
+        "- Keep the same number of string literals, the same structure, and "
+        "the same indentation as the source.\n"
+        "- Write in the target language's native script (Cyrillic for Russian, "
+        "CJK for Chinese, Arabic script for Arabic/Persian).\n"
+        "- Return ONLY the complete translated code. No explanation, no "
+        "fences around the whole output, no preamble.\n\n"
+        f"FRENCH CODE TO TRANSLATE:\n{code_text}")
+    return sys_msg, user_msg
+
+
+def messages_for(cell_type: str, fr_text: str, target_lang: str) -> tuple[str, str]:
+    """Consignes d'une cellule selon son type : ``"code"`` vers
+    ``code_messages``, tout le reste vers ``markdown_messages``."""
+    if cell_type == "code":
+        return code_messages(fr_text, target_lang)
+    return markdown_messages(fr_text, target_lang)

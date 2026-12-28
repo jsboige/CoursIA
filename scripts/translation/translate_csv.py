@@ -75,6 +75,9 @@ from pathlib import Path
 # ``sys.path`` when run as ``python scripts/translation/translate_csv.py``;
 # the explicit insert also covers ``python -m`` and pytest invocation.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from check_code_translation import (  # noqa: E402
+    compare_code_cell, detect_code_language, language_from_notebook,
+)
 from check_perimeter import TARGET_LANGS  # noqa: E402
 from anthropic_provider import (  # noqa: E402
     ANTHROPIC_BASE_URL, DEFAULT_MODEL as ANTHROPIC_DEFAULT_MODEL,
@@ -84,7 +87,9 @@ from anthropic_provider import (  # noqa: E402
 )
 from translate_batch import run_batch_cli  # noqa: E402
 # LANG_NAMES est réexporté : il restait l'API de ce module pour les noms affichés.
-from translate_prompts import LANG_NAMES, markdown_messages, max_tokens_for  # noqa: E402,F401
+from translate_prompts import (  # noqa: E402,F401
+    LANG_NAMES, code_messages, markdown_messages, max_tokens_for, messages_for,
+)
 # Contrat des lignes CSV (schéma, empreinte, I/O, lignes verbatim) : sorti de
 # ce module, réexporté.
 from translate_rows import (  # noqa: E402,F401
@@ -169,8 +174,27 @@ def call_chat(messages, model, key, base_url, max_tokens, reasoning_effort="low"
     return content, dt, rt
 
 
+def _check_code_cell(fr_text: str, out: str, cell_type: str, notebook: str = "") -> None:
+    """Garde mécanique des cellules de code (#35372, étape 2).
+
+    Lève ``ValueError`` avec le premier écart si la traduction change la
+    logique, les noms ou les clés de données : la cellule reste à traduire
+    et rien n'est écrit, comme pour une réponse tronquée. La langue vient
+    d'abord du suffixe de famille du carnet, puis de l'heuristique du texte.
+    """
+    if cell_type != "code":
+        return
+    lang = language_from_notebook(notebook) or detect_code_language(fr_text)
+    ok, errors = compare_code_cell(lang, fr_text, out)
+    if not ok:
+        raise ValueError(f"contrôle des cellules de code refusé : "
+                         f"{errors[0] if errors else 'écart inconnu'} "
+                         f"— cellule laissée à traduire")
+
+
 def translate_markdown(fr_text, target_lang, model, key, base_url,
-                       max_tokens_cap=8000, max_tokens_floor=1500):
+                       max_tokens_cap=8000, max_tokens_floor=1500,
+                       cell_type="markdown"):
     """Traduit une cellule markdown FR vers une langue cible. Retourne (html, dt, rt).
 
     Prompt adapté d'Argumentum (HTML prose) -> markdown pédagogique CoursIA :
@@ -180,13 +204,14 @@ def translate_markdown(fr_text, target_lang, model, key, base_url,
     Consignes et budget de sortie : `translate_prompts` (communs à l'API Batch).
     """
     max_tokens = max_tokens_for(fr_text, max_tokens_cap, max_tokens_floor)
-    sys_msg, user_msg = markdown_messages(fr_text, target_lang)
+    sys_msg, user_msg = messages_for(cell_type, fr_text, target_lang)
     msgs = [{"role": "system", "content": sys_msg}, {"role": "user", "content": user_msg}]
     return call_chat(msgs, model, key, base_url, max_tokens)
 
 
 def translate_markdown_anthropic(fr_text, target_lang, model=None, key=None, base_url=None,
-                                 max_tokens_cap=8000, max_tokens_floor=1500):
+                                 max_tokens_cap=8000, max_tokens_floor=1500,
+                                 cell_type="markdown"):
     """Traduit une cellule markdown FR par l'API Messages Anthropic. Retourne (texte, dt, usage).
 
     Mêmes consignes et même budget de sortie que ``translate_markdown``. Clé
@@ -199,7 +224,7 @@ def translate_markdown_anthropic(fr_text, target_lang, model=None, key=None, bas
     if not key:
         raise ValueError(KEY_MISSING)
     max_tokens = max_tokens_for(fr_text, max_tokens_cap, max_tokens_floor)
-    sys_msg, user_msg = markdown_messages(fr_text, target_lang)
+    sys_msg, user_msg = messages_for(cell_type, fr_text, target_lang)
     return call_messages(sys_msg, user_msg, model, key, max_tokens,
                          base_url or ANTHROPIC_BASE_URL)
 
@@ -437,7 +462,9 @@ def run_translations(rows, langs, include_code, out_path, smoke, limit=None, dri
         for attempt, (model, key, base) in enumerate(providers):
             try:
                 if provider == "anthropic":
-                    out, dt, usage = translate_markdown_anthropic(fr, lang, model, key, base)
+                    out, dt, usage = translate_markdown_anthropic(
+                        fr, lang, model, key, base,
+                        cell_type=rows[idx].get("cell_type", "markdown"))
                     rt = int(usage.get("output_tokens", 0) or 0)
                     if spend is not None:
                         record_usage(spend, usage, price_in, price_out)
@@ -447,7 +474,12 @@ def run_translations(rows, langs, include_code, out_path, smoke, limit=None, dri
                             f"réponse tronquée ou vide (stop_reason={usage.get('stop_reason')}) "
                             f": cellule laissée à traduire")
                 else:
-                    out, dt, rt = translate_markdown(fr, lang, model, key, base)
+                    out, dt, rt = translate_markdown(
+                        fr, lang, model, key, base,
+                        cell_type=rows[idx].get("cell_type", "markdown"))
+                _check_code_cell(fr, out.strip(),
+                                 rows[idx].get("cell_type", "markdown"),
+                                 rows[idx].get("notebook", ""))
                 rows[idx][f"text_{lang}"] = out.strip()
                 rows[idx][f"hash_{lang}"] = cell_hash(rows[idx][f"text_{lang}"])
                 if current_src_hash:

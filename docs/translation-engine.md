@@ -87,6 +87,18 @@ L'état d'un lot (`<csv>.batch-state.json`) et le compteur
 (`<csv>.spend.json`) s'écrivent à côté du CSV et sont ignorés par Git. Les
 tests de cette voie tournent sans réseau.
 
+## Cellules de code
+
+Avec `--include-code`, les cellules de code reçoivent une consigne dédiée
+(`code_messages`) : seuls les commentaires et les chaînes affichées sont
+traduits ; logique, identifiants, clés de données, chaînes non affichées,
+directives et trous d'interpolation restent intacts. Avant toute écriture
+dans le CSV, le contrôle mécanique de `check_code_translation.py` vérifie la
+traduction (arbre `ast` normalisé en Python, lexeur commentaires/chaînes en
+C#, Rust et Lean) ; un écart rejette la cellule, dans la passe unitaire
+comme à la relève d'un lot. Le contrôle se lance aussi en CLI sur deux
+notebooks ou sur le CSV pivot.
+
 ## Renvois
 
 - État mesuré du corpus : [`translations/README.md`](../translations/README.md)

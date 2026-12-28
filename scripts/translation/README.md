@@ -99,6 +99,7 @@ En phase POC (T1, seule la colonne pivot est remplie), le script ne remonte que 
 | `translate_rows.py` | contrat des lignes CSV : schéma, empreinte, lecture / écriture, lignes `verbatim` |
 | `translate_batch.py` | dépôt d'un lot API Batch, relève de ses résultats et pose sur le CSV |
 | `anthropic_provider.py` | transport Anthropic (Messages API, Batch API) et compteur de dépense |
+| `check_code_translation.py` | contrôle mécanique des cellules de code traduites (Python par `ast`, autres langages par lexeur) |
 
 Le contrat de `translate_csv.py` (schéma, empreinte, I/O, noms de langues) reste réexporté par lui : ses importateurs ne changent pas.
 
@@ -123,6 +124,19 @@ python scripts/translation/translate_csv.py --csv x.csv --batch collect         
 Limite connue : un plan vide ne dépose rien et n'écrit rien ; les lignes `verbatim` d'un CSV qui n'a plus aucune cellule à traduire reçoivent leurs copies par la passe unitaire (`--provider anthropic --apply`).
 
 Tests : `scripts/translation/tests/test_anthropic_provider.py` (fournisseur, compteur, passe unitaire) et `scripts/translation/tests/test_translate_batch.py` (lot), sans réseau.
+
+### Cellules de code (`--include-code`)
+
+Les cellules `cell_type == "code"` ne reçoivent plus la consigne du texte : `translate_prompts.code_messages` ne demande de traduire que les commentaires et les chaînes affichées (`print`, `display`, `Console.WriteLine`, `println!`, docstrings) et interdit de toucher à la logique, aux identifiants, aux clés de données, aux chaînes non affichées, aux directives (`#r "nuget: ..."`…) et aux trous d'interpolation. Le sélecteur `messages_for(cell_type, ...)` choisit la consigne, dans la passe unitaire comme au dépôt d'un lot.
+
+Avant toute écriture dans le CSV, la garde de `check_code_translation` vérifie la réponse : en Python, l'arbre `ast` normalisé (docstrings retirées, constantes chaîne blanchies) doit être identique et les constantes chaîne byte-identiques hors positions affichables ; en C#, Rust et Lean, un lexeur retire commentaires et chaînes (chaque chaîne devient le token `«S»`, trous re-lexés en code) et les lignes directives doivent rester byte-identiques. La langue de contrôle vient d'abord du suffixe de famille du carnet (`language_from_notebook` : `-Python`, `-CSharp`, `-Rust`, `-Lean`) ; `detect_code_language` n'est que le repli pour les carnets sans suffixe reconnu. Un écart rejette la cellule (passe unitaire : `ValueError`, comme une réponse tronquée ; relève de lot : ligne laissée vide, log `[guard]` sur `stderr`). La CLI du contrôle compare deux notebooks ou le CSV pivot :
+
+```bash
+python scripts/translation/check_code_translation.py --before avant.ipynb --after apres.ipynb
+python scripts/translation/check_code_translation.py --csv pivot.csv --lang auto --to en
+```
+
+Exit 0 si tout est conforme, 1 sinon, 2 si usage ou entrée invalide. Tests : `scripts/translation/tests/test_check_code_translation.py`, sans réseau.
 
 ## remap_renamed_notebooks.py (rattachement des carnets déplacés, #30716)
 
