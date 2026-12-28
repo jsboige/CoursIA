@@ -20,7 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "notebook_tools"))
 
-from naming_canon import parse_name  # noqa: E402
+from nommage.naming_canon import parse_name  # noqa: E402
 
 
 # --- #31801 / c0337 : prefixe de serie a tiret (79 carnets) ----------------

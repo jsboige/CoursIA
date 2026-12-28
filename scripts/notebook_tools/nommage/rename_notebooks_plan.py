@@ -27,7 +27,7 @@ import posixpath
 import re
 from dataclasses import dataclass, field
 
-from naming_canon import SERIES_NUM_RE, SERIES_PREFIX_PATTERN  # #31973 : fragment PARTAGE
+from nommage.naming_canon import SERIES_NUM_RE, SERIES_PREFIX_PATTERN  # #31973 : fragment PARTAGE
 
 # --- Grammaire ------------------------------------------------------
 

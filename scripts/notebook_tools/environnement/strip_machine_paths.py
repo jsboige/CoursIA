@@ -151,25 +151,48 @@ import sys
 # rien ne change pour les scripts qui l'importent (pre-commit, voie rapide,
 # tests).
 if __package__:
-    from . import machine_paths_redact as _redact
-    from .machine_paths_redact import (
-        ALL_KEYS,
-        DATA_KEYS,
-        MACHINE_PATH_TOKENS,
-        NUGET_CACHE_TOKEN,
-        REDACTED_PATH,
-        STREAM_KEY,
-        USERNAME_MARKERS,
-        field_value as _field_value,
-        find_data_list_bounds as _find_data_list_bounds,
-        hit_value_spans as _hit_value_spans,
-        is_nuget_extension_banner as _is_nuget_extension_banner,
-        normalize_bs as _normalize_bs,
-        normalize_runtime_pids as _normalize_runtime_pids,
-        redact_drop_strategy as _redact_drop_strategy,
-        redact_line as _redact_line,
-    )
+    try:
+        from .. import machine_paths_redact as _redact
+        from ..machine_paths_redact import (
+            ALL_KEYS,
+            DATA_KEYS,
+            MACHINE_PATH_TOKENS,
+            NUGET_CACHE_TOKEN,
+            REDACTED_PATH,
+            STREAM_KEY,
+            USERNAME_MARKERS,
+            field_value as _field_value,
+            find_data_list_bounds as _find_data_list_bounds,
+            hit_value_spans as _hit_value_spans,
+            is_nuget_extension_banner as _is_nuget_extension_banner,
+            normalize_bs as _normalize_bs,
+            normalize_runtime_pids as _normalize_runtime_pids,
+            redact_drop_strategy as _redact_drop_strategy,
+            redact_line as _redact_line,
+        )
+    except ImportError:  # racine environnement. : notebook_tools sur sys.path
+        import machine_paths_redact as _redact
+        from machine_paths_redact import (
+            ALL_KEYS,
+            DATA_KEYS,
+            MACHINE_PATH_TOKENS,
+            NUGET_CACHE_TOKEN,
+            REDACTED_PATH,
+            STREAM_KEY,
+            USERNAME_MARKERS,
+            field_value as _field_value,
+            find_data_list_bounds as _find_data_list_bounds,
+            hit_value_spans as _hit_value_spans,
+            is_nuget_extension_banner as _is_nuget_extension_banner,
+            normalize_bs as _normalize_bs,
+            normalize_runtime_pids as _normalize_runtime_pids,
+            redact_drop_strategy as _redact_drop_strategy,
+            redact_line as _redact_line,
+        )
 else:
+    # Invocation directe en script : le dossier du module est sur sys.path,
+    # pas son parent ; machine_paths_redact vit dans le dossier parent.
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     import machine_paths_redact as _redact
     from machine_paths_redact import (
         ALL_KEYS,
@@ -517,7 +540,7 @@ def main():
     else:
         ACTIVE_CATEGORIES = {args.category}
 
-    repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    repo_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
     nb_root = os.path.join(repo_root, "MyIA.AI.Notebooks")
 
     do_apply = args.apply is not None or args.apply_all

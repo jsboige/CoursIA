@@ -1119,7 +1119,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/README.en.md",
-   "sha1_fr": "5037cbb2641f96067a8da356bf5807d8f4f2811e",
+   "sha1_fr": "22e1a6a3b23950d9364a0b864fa6386aeaa2fb6a",
    "sha1_en": "89311a8fe4cbb1a925d63e49027cd6233d5822f7"
   },
   {
@@ -1133,10 +1133,10 @@
   },
   {
    "kind": "notebook",
-   "fr": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb",
-   "en": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_en.ipynb",
+   "fr": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb",
+   "en": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python_en.ipynb",
    "sha1_fr": "78953eaf824eb56c4e762923e7feb68eb59c0043",
-   "sha1_en": "d86263c5dfe6b9ed07c5e63b5d8d7c48fa71a75f",
+   "sha1_en": "b79c41490feebf6dc8b4246ce4fd8f329ffe3c9f",
    "sources_sha1_fr": "c9f812747e2de286c0a8d38e6231b1bf5a0bc83d",
    "sources_sha1_en": "704ca4f1affa062c9524238b67cdc220c5911c69"
   },
@@ -1160,8 +1160,8 @@
   },
   {
    "kind": "notebook",
-   "fr": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb",
-   "en": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research_en.ipynb",
+   "fr": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb",
+   "en": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python_en.ipynb",
    "sha1_fr": "8efaf013d8de0a3390f966f1f69ad356b85dc829",
    "sha1_en": "fe310775e3b32623430d1fcc0c1caac9c85d000d",
    "sources_sha1_fr": "f4d1c5cb911e7267db79d25abd2a98d8b7a78796",
@@ -1171,8 +1171,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/README.en.md",
-   "sha1_fr": "8d14ddea9a0157b9d270b7c583b9819e0ce589d4",
-   "sha1_en": "6ebf9432467f085be17cf85895eb1ca04b82ba58"
+   "sha1_fr": "eefc55cb0600aaed8cac37f514854d922986cc44",
+   "sha1_en": "b9375395d95f5f8f0a222015e5a8984b181dc21a"
   },
   {
    "kind": "readme",
