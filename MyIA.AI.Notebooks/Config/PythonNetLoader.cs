@@ -13,7 +13,8 @@
 //   2. le premier interpreteur qui importe le module demande, dans une version de CPython
 //      que la version chargee de pythonnet prend en charge. Les candidats sont les
 //      installations standard de Windows (C:\Python3xx puis %LOCALAPPDATA%\Programs\Python,
-//      la plus recente d'abord, puis conda), puis python3 et python du PATH. L'interpreteur
+//      la plus recente d'abord, puis conda), puis python3 et python du PATH, puis le lanceur
+//      py de Windows (installations connues du seul registre). L'interpreteur
 //      retenu donne sa bibliotheque partagee (libpython .so sous Linux, .dylib sous macOS,
 //      python3xx.dll sous Windows), son prefixe et son sys.path, environnement virtuel compris.
 //
@@ -126,7 +127,7 @@ public static class PythonNetLoader
         return info;
     }
 
-    // Installations standard de Windows d'abord, puis python3 et python du PATH.
+    // Installations standard de Windows d'abord, puis python3 et python du PATH, puis py.
     static IEnumerable<string> CandidateInterpreters()
     {
         if (OperatingSystem.IsWindows())
@@ -164,6 +165,7 @@ public static class PythonNetLoader
         }
         yield return "python3";
         yield return "python";
+        if (OperatingSystem.IsWindows()) yield return "py";   // registre : hors dossiers standard et hors PATH
     }
 
     // Dossiers Python3xx de `root`, la version la plus recente d'abord (Python313 avant Python39).
