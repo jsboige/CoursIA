@@ -9,11 +9,44 @@
     "exercise"
   ],
   "notebooks": [
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-01-Setup-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02-Basic-Logics-CSharp.ipynb",
     "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02-Basic-Logics-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02b-Semantics-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02c-FOL-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02d-FOL-Lab-Lean-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02e-Preuves-Hilbert-Gentzen-Lean-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02f-Modal-Zoo-Lean-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-CSharp.ipynb",
     "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Conditional-Logics-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Dung-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-ModalLogic-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-QBF-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03b-Modal-Lab-Lean-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Aspic-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-CSharp.ipynb",
     "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-CSharp.ipynb",
     "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
-    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-Python.ipynb"
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05b-Argumentation-Lean.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05d-Stable-Synthesis-Lean-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05e-Propositional-Lab-Lean-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07b-Ranking-Probabilistic-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07b-Ranking-Probabilistic-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-08-Agent-Dialogues-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-08-Agent-Dialogues-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-09-Preferences-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-09-Preferences-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-10-MLN-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-10-MLN-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb",
+    "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-12-Grounded-Via-TweetyProject-Python.ipynb"
   ],
   "notebook_tree": [
     {
@@ -32,43 +65,307 @@
     },
     {
       "level": "notebook",
-      "path": "SymbolicAI/Tweety/02",
+      "path": "SymbolicAI/Tweety/Tweety-01-Setup-Python",
       "decimal_path": "1.1.1",
       "depth": 2,
-      "label_fr": "Logiques de base",
+      "label_fr": "Installation et configuration Python",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-01-Setup-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/Tweety-02-Basic-Logics-CSharp",
+      "decimal_path": "1.1.2",
+      "depth": 2,
+      "label_fr": "Logiques de base en C#",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02-Basic-Logics-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/02",
+      "decimal_path": "1.1.3",
+      "depth": 2,
+      "label_fr": "Logiques de base en Python",
       "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02-Basic-Logics-Python.ipynb"
     },
     {
       "level": "notebook",
-      "path": "SymbolicAI/Tweety/03",
-      "decimal_path": "1.1.2",
+      "path": "SymbolicAI/Tweety/Tweety-02b-Semantics-CSharp",
+      "decimal_path": "1.1.4",
       "depth": 2,
-      "label_fr": "Logiques avancées",
+      "label_fr": "Sémantiques en C#",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02b-Semantics-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/Tweety-02c-FOL-CSharp",
+      "decimal_path": "1.1.5",
+      "depth": 2,
+      "label_fr": "Logique du premier ordre en C#",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02c-FOL-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/Tweety-02d-FOL-Lab-Lean-Python",
+      "decimal_path": "1.1.6",
+      "depth": 2,
+      "label_fr": "Atelier de logique du premier ordre avec Lean",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02d-FOL-Lab-Lean-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/Tweety-02e-Preuves-Hilbert-Gentzen-Lean-Python",
+      "decimal_path": "1.1.7",
+      "depth": 2,
+      "label_fr": "Preuves de Hilbert et Gentzen avec Lean",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02e-Preuves-Hilbert-Gentzen-Lean-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/Tweety-02f-Modal-Zoo-Lean-Python",
+      "decimal_path": "1.1.8",
+      "depth": 2,
+      "label_fr": "Panorama des logiques modales avec Lean",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02f-Modal-Zoo-Lean-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/Tweety-03-Advanced-Logics-CSharp",
+      "decimal_path": "1.1.9",
+      "depth": 2,
+      "label_fr": "Logiques avancées en C#",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/03",
+      "decimal_path": "1.1.10",
+      "depth": 2,
+      "label_fr": "Logiques avancées en Python",
       "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-Python.ipynb"
     },
     {
       "level": "notebook",
-      "path": "SymbolicAI/Tweety/04",
-      "decimal_path": "1.1.3",
+      "path": "SymbolicAI/Tweety/Tweety-03-Conditional-Logics-CSharp",
+      "decimal_path": "1.1.11",
       "depth": 2,
-      "label_fr": "Révision de croyances",
+      "label_fr": "Logiques conditionnelles en C#",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Conditional-Logics-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/Tweety-03-Dung-CSharp",
+      "decimal_path": "1.1.12",
+      "depth": 2,
+      "label_fr": "Cadres d’argumentation de Dung en C#",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Dung-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/Tweety-03-ModalLogic-CSharp",
+      "decimal_path": "1.1.13",
+      "depth": 2,
+      "label_fr": "Logique modale en C#",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-ModalLogic-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/Tweety-03-QBF-CSharp",
+      "decimal_path": "1.1.14",
+      "depth": 2,
+      "label_fr": "Formules booléennes quantifiées en C#",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-QBF-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/Tweety-03b-Modal-Lab-Lean-Python",
+      "decimal_path": "1.1.15",
+      "depth": 2,
+      "label_fr": "Atelier de logique modale avec Lean",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03b-Modal-Lab-Lean-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/Tweety-04-Aspic-CSharp",
+      "decimal_path": "1.1.16",
+      "depth": 2,
+      "label_fr": "Argumentation structurée ASPIC+ en C#",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Aspic-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/Tweety-04-Belief-Revision-CSharp",
+      "decimal_path": "1.1.17",
+      "depth": 2,
+      "label_fr": "Révision de croyances en C#",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/04",
+      "decimal_path": "1.1.18",
+      "depth": 2,
+      "label_fr": "Révision de croyances en Python",
       "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb"
     },
     {
       "level": "notebook",
-      "path": "SymbolicAI/Tweety/05",
-      "decimal_path": "1.1.4",
+      "path": "SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-CSharp",
+      "decimal_path": "1.1.19",
       "depth": 2,
-      "label_fr": "Argumentation abstraite",
+      "label_fr": "Argumentation abstraite en C#",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/05",
+      "decimal_path": "1.1.20",
+      "depth": 2,
+      "label_fr": "Argumentation abstraite en Python",
       "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb"
     },
     {
       "level": "notebook",
-      "path": "SymbolicAI/Tweety/06",
-      "decimal_path": "1.1.5",
+      "path": "SymbolicAI/Tweety/Tweety-05b-Argumentation-Lean",
+      "decimal_path": "1.1.21",
       "depth": 2,
-      "label_fr": "Argumentation structurée",
+      "label_fr": "Argumentation formelle avec Lean",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05b-Argumentation-Lean.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/Tweety-05d-Stable-Synthesis-Lean-Python",
+      "decimal_path": "1.1.22",
+      "depth": 2,
+      "label_fr": "Synthèse de cadres stables avec Lean",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05d-Stable-Synthesis-Lean-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/Tweety-05e-Propositional-Lab-Lean-Python",
+      "decimal_path": "1.1.23",
+      "depth": 2,
+      "label_fr": "Atelier de logique propositionnelle avec Lean",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05e-Propositional-Lab-Lean-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-CSharp",
+      "decimal_path": "1.1.24",
+      "depth": 2,
+      "label_fr": "Argumentation structurée en C#",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/06",
+      "decimal_path": "1.1.25",
+      "depth": 2,
+      "label_fr": "Argumentation structurée en Python",
       "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-CSharp",
+      "decimal_path": "1.1.26",
+      "depth": 2,
+      "label_fr": "Cadres d’argumentation étendus en C#",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-Python",
+      "decimal_path": "1.1.27",
+      "depth": 2,
+      "label_fr": "Cadres d’argumentation étendus en Python",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/Tweety-07b-Ranking-Probabilistic-CSharp",
+      "decimal_path": "1.1.28",
+      "depth": 2,
+      "label_fr": "Logique conditionnelle probabiliste classante en C#",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07b-Ranking-Probabilistic-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/Tweety-07b-Ranking-Probabilistic-Python",
+      "decimal_path": "1.1.29",
+      "depth": 2,
+      "label_fr": "Classement probabiliste des arguments en Python",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07b-Ranking-Probabilistic-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/Tweety-08-Agent-Dialogues-CSharp",
+      "decimal_path": "1.1.30",
+      "depth": 2,
+      "label_fr": "Dialogues entre agents en C#",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-08-Agent-Dialogues-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/Tweety-08-Agent-Dialogues-Python",
+      "decimal_path": "1.1.31",
+      "depth": 2,
+      "label_fr": "Dialogues entre agents en Python",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-08-Agent-Dialogues-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/Tweety-09-Preferences-CSharp",
+      "decimal_path": "1.1.32",
+      "depth": 2,
+      "label_fr": "Préférences en C#",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-09-Preferences-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/Tweety-09-Preferences-Python",
+      "decimal_path": "1.1.33",
+      "depth": 2,
+      "label_fr": "Préférences en Python",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-09-Preferences-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/Tweety-10-MLN-CSharp",
+      "decimal_path": "1.1.34",
+      "depth": 2,
+      "label_fr": "Réseaux logiques de Markov en C#",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-10-MLN-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/Tweety-10-MLN-Python",
+      "decimal_path": "1.1.35",
+      "depth": 2,
+      "label_fr": "Réseaux logiques de Markov en Python",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-10-MLN-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/Tweety-11-Causal-CSharp",
+      "decimal_path": "1.1.36",
+      "depth": 2,
+      "label_fr": "Raisonnement causal en C#",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/Tweety-11-Causal-Python",
+      "decimal_path": "1.1.37",
+      "depth": 2,
+      "label_fr": "Raisonnement causal en Python",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SymbolicAI/Tweety/Tweety-12-Grounded-Via-TweetyProject-Python",
+      "decimal_path": "1.1.38",
+      "depth": 2,
+      "label_fr": "Sémantique grounded avec TweetyProject en Python",
+      "repository_path": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-12-Grounded-Via-TweetyProject-Python.ipynb"
     }
   ],
   "concepts": [
@@ -85,6 +382,14 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02-Basic-Logics-Python.ipynb",
           "cell_id": "cd3ec64f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02-Basic-Logics-CSharp.ipynb",
+          "cell_id": "m58656"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05e-Propositional-Lab-Lean-Python.ipynb",
+          "cell_id": "cell-005"
         }
       ],
       "prerequisites": []
@@ -102,6 +407,14 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02-Basic-Logics-Python.ipynb",
           "cell_id": "3de93456"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02b-Semantics-CSharp.ipynb",
+          "cell_id": "c418284"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05e-Propositional-Lab-Lean-Python.ipynb",
+          "cell_id": "cell-013"
         }
       ],
       "prerequisites": [
@@ -121,6 +434,18 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02-Basic-Logics-Python.ipynb",
           "cell_id": "044f5ef1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05e-Propositional-Lab-Lean-Python.ipynb",
+          "cell_id": "cell-010"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-CSharp.ipynb",
+          "cell_id": "deff320b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-CSharp.ipynb",
+          "cell_id": "386f902e"
         }
       ],
       "prerequisites": [
@@ -140,6 +465,14 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02-Basic-Logics-Python.ipynb",
           "cell_id": "cfcbe2ff"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02c-FOL-CSharp.ipynb",
+          "cell_id": "m585777"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02d-FOL-Lab-Lean-Python.ipynb",
+          "cell_id": "cell-006"
         }
       ],
       "prerequisites": [
@@ -159,6 +492,10 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-Python.ipynb",
           "cell_id": "f1d9d39c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-CSharp.ipynb",
+          "cell_id": "a8c5e98f0a69"
         }
       ],
       "prerequisites": []
@@ -176,6 +513,18 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-Python.ipynb",
           "cell_id": "a86b50c4"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02f-Modal-Zoo-Lean-Python.ipynb",
+          "cell_id": "cell-002"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-ModalLogic-CSharp.ipynb",
+          "cell_id": "e70c6b66"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03b-Modal-Lab-Lean-Python.ipynb",
+          "cell_id": "c4-syntaxe"
         }
       ],
       "prerequisites": [
@@ -189,12 +538,20 @@
       "depth": 0,
       "label_fr": "Formules booléennes quantifiées",
       "label_en": "Quantified Boolean formulas",
-      "definition_fr": "Formules booléennes qui ajoutent des quantificateurs sur les variables au problème SAT.",
-      "definition_en": "Boolean formulas that add quantifiers over variables to the SAT problem.",
+      "definition_fr": "Formules booléennes qui ajoutent des quantificateurs existentiels et universels aux variables d’une formule SAT. L’ordre des quantificateurs détermine les stratégies de choix et peut changer la satisfaisabilité; les stratégies existentielles peuvent se représenter par des fonctions de Skolem.",
+      "definition_en": "Boolean formulas that add existential and universal quantifiers to SAT variables. Quantifier order determines choice strategies and can change satisfiability; existential strategies can be represented by Skolem functions.",
       "citations": [
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-Python.ipynb",
           "cell_id": "zcsjedqgqsn"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-Python.ipynb",
+          "cell_id": "j8peljtakkq"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-QBF-CSharp.ipynb",
+          "cell_id": "85a88ba5"
         }
       ],
       "prerequisites": [
@@ -214,6 +571,10 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-Python.ipynb",
           "cell_id": "bd272720"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Conditional-Logics-CSharp.ipynb",
+          "cell_id": "9b600e02"
         }
       ],
       "prerequisites": [
@@ -227,12 +588,20 @@
       "depth": 0,
       "label_fr": "Changement de croyances AGM",
       "label_en": "AGM belief change",
-      "definition_fr": "La théorie AGM encadre expansion, contraction et révision de croyances par des postulats de rationalité.",
-      "definition_en": "AGM theory constrains belief expansion, contraction and revision through rationality postulates.",
+      "definition_fr": "La théorie AGM encadre expansion, contraction et révision de croyances par des postulats de rationalité; les identités de Levi et de Harper expriment la construction de la révision à partir de la contraction et réciproquement.",
+      "definition_en": "AGM theory constrains belief expansion, contraction and revision through rationality postulates; the Levi and Harper identities express how revision can be constructed from contraction and vice versa.",
       "citations": [
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb",
           "cell_id": "3d22ebda"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-CSharp.ipynb",
+          "cell_id": "ab3c32f4"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-CSharp.ipynb",
+          "cell_id": "9d5bb045"
         }
       ],
       "prerequisites": [
@@ -290,6 +659,34 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
           "cell_id": "0772b0f0"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Dung-CSharp.ipynb",
+          "cell_id": "c646116"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05b-Argumentation-Lean.ipynb",
+          "cell_id": "6c9e3935"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05d-Stable-Synthesis-Lean-Python.ipynb",
+          "cell_id": "a242bd88"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Aspic-CSharp.ipynb",
+          "cell_id": "m305236"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-CSharp.ipynb",
+          "cell_id": "tw5c01"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-CSharp.ipynb",
+          "cell_id": "a3ea9a35"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-CSharp.ipynb",
+          "cell_id": "e5b98aaf"
         }
       ],
       "prerequisites": []
@@ -307,6 +704,18 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
           "cell_id": "0772b0f0"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05b-Argumentation-Lean.ipynb",
+          "cell_id": "65ba8e9b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-CSharp.ipynb",
+          "cell_id": "tw5c03"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-CSharp.ipynb",
+          "cell_id": "tw5c07"
         }
       ],
       "prerequisites": [
@@ -320,12 +729,32 @@
       "depth": 0,
       "label_fr": "Fonction caractéristique et grounded",
       "label_en": "Characteristic function and grounded semantics",
-      "definition_fr": "La fonction caractéristique associe à un ensemble les arguments qu’il défend ; son plus petit point fixe donne l’extension grounded.",
-      "definition_en": "The characteristic function maps a set to the arguments it defends; its least fixed point gives the grounded extension.",
+      "definition_fr": "La fonction caractéristique associe à un ensemble les arguments qu’il défend ; son plus petit point fixe donne l’extension grounded, unique et présentée comme une position sceptique.",
+      "definition_en": "The characteristic function maps a set to the arguments it defends; its least fixed point gives the unique grounded extension, presented as the skeptical position.",
       "citations": [
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
           "cell_id": "039ebaef"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05b-Argumentation-Lean.ipynb",
+          "cell_id": "73c8bb86"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Aspic-CSharp.ipynb",
+          "cell_id": "m350443"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-CSharp.ipynb",
+          "cell_id": "tw5c09"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-CSharp.ipynb",
+          "cell_id": "a3ea9a35"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-CSharp.ipynb",
+          "cell_id": "07a8453b"
         }
       ],
       "prerequisites": [
@@ -345,6 +774,14 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
           "cell_id": "6fd9e2eb"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-CSharp.ipynb",
+          "cell_id": "560f0ef2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
+          "cell_id": "d50d3062"
         }
       ],
       "prerequisites": [
@@ -358,12 +795,32 @@
       "depth": 0,
       "label_fr": "Argumentation structurée ASPIC+",
       "label_en": "ASPIC+ structured argumentation",
-      "definition_fr": "ASPIC+ construit des arguments à partir d’axiomes et de règles strictes ou défaisables, puis les convertit en cadre de Dung.",
-      "definition_en": "ASPIC+ builds arguments from axioms and strict or defeasible rules, then converts them into a Dung framework.",
+      "definition_fr": "ASPIC+ construit les arguments comme le plus petit point fixe de fermeture des prémisses sous les règles strictes et défaisables, puis les convertit en cadre de Dung. Les attaques structurées distinguent notamment le rebut (conclusions contradictoires) de l’undercut (mise en cause de l’applicabilité d’une règle défaisable); les prémisses peuvent aussi être undermined.",
+      "definition_en": "ASPIC+ constructs arguments as the least fixed point of closing premises under strict and defeasible rules, then converts them into a Dung framework. Structured attacks distinguish rebuttal (contradictory conclusions) from undercut (challenging the applicability of a defeasible rule); premises can also be undermined.",
       "citations": [
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-Python.ipynb",
           "cell_id": "675ee0f8"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-CSharp.ipynb",
+          "cell_id": "f2310947"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-CSharp.ipynb",
+          "cell_id": "9858e9a7"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Aspic-CSharp.ipynb",
+          "cell_id": "m572265"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Aspic-CSharp.ipynb",
+          "cell_id": "c510136"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Aspic-CSharp.ipynb",
+          "cell_id": "c776727"
         }
       ],
       "prerequisites": [
@@ -377,12 +834,16 @@
       "depth": 0,
       "label_fr": "Programmation logique défaisable",
       "label_en": "Defeasible logic programming",
-      "definition_fr": "DeLP combine règles strictes et défaisables et évalue les conclusions par une procédure dialectique.",
-      "definition_en": "DeLP combines strict and defeasible rules and evaluates conclusions through a dialectical procedure.",
+      "definition_fr": "DeLP combine règles strictes et défaisables, construit des arguments pour et contre une requête, puis l’évalue par un arbre dialectique. La spécificité généralisée départage les arguments conflictuels, de sorte qu’une exception plus spécifique peut prévaloir sur une règle générale; la réponse est justifiée, réfutée ou indéterminée.",
+      "definition_en": "DeLP combines strict and defeasible rules, builds arguments for and against a query, and evaluates it through a dialectical tree. Generalized specificity compares conflicting arguments so that a more specific exception can prevail over a general rule; the answer is warranted, defeated, or undecided.",
       "citations": [
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-Python.ipynb",
           "cell_id": "06220aec"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-Python.ipynb",
+          "cell_id": "sm8wtxr3nyi"
         }
       ],
       "prerequisites": []
@@ -413,8 +874,8 @@
       "depth": 0,
       "label_fr": "Programmation par ensembles réponses",
       "label_en": "Answer set programming",
-      "definition_fr": "La programmation par ensembles réponses modélise des problèmes par des règles et calcule des modèles stables avec négation par défaut.",
-      "definition_en": "Answer set programming models problems with rules and computes stable models with default negation.",
+      "definition_fr": "La programmation par ensembles réponses modélise des problèmes par des règles et calcule des modèles stables avec négation par défaut. La sémantique de Gelfond–Lifschitz construit, pour une interprétation candidate, un reduct en supprimant les règles dont un littéral négatif est satisfait par cette interprétation, puis en retirant les négations restantes; les modèles stables sont les modèles minimaux de ce reduct.",
+      "definition_en": "Answer set programming models problems with rules and computes stable models under default negation. The Gelfond–Lifschitz semantics forms, for a candidate interpretation, a reduct without rules defeated by negation; stable models are the minimal models of that reduct.",
       "citations": [
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-06-Structured-Argumentation-Python.ipynb",
@@ -436,6 +897,22 @@
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
           "cell_id": "0772b0f0"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05b-Argumentation-Lean.ipynb",
+          "cell_id": "65ba8e9b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05d-Stable-Synthesis-Lean-Python.ipynb",
+          "cell_id": "a242bd88"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Aspic-CSharp.ipynb",
+          "cell_id": "m350443"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-CSharp.ipynb",
+          "cell_id": "tw5c11"
         }
       ],
       "prerequisites": [
@@ -449,12 +926,24 @@
       "depth": 0,
       "label_fr": "Sémantique préférée",
       "label_en": "Preferred semantics",
-      "definition_fr": "Une extension préférée est un ensemble admissible maximal par inclusion.",
-      "definition_en": "A preferred extension is an inclusion-maximal admissible set.",
+      "definition_fr": "Une extension préférée est un ensemble admissible maximal par inclusion; la sémantique préférée est présentée comme une position crédule pouvant offrir plusieurs choix.",
+      "definition_en": "A preferred extension is an inclusion-maximal admissible set; preferred semantics is presented as a credulous position that may offer multiple alternatives.",
       "citations": [
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
           "cell_id": "0772b0f0"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05b-Argumentation-Lean.ipynb",
+          "cell_id": "65ba8e9b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Aspic-CSharp.ipynb",
+          "cell_id": "m350443"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-CSharp.ipynb",
+          "cell_id": "tw5c11"
         }
       ],
       "prerequisites": [
@@ -506,17 +995,29 @@
       "depth": 0,
       "label_fr": "Fonction d’incision",
       "label_en": "Incision function",
-      "definition_fr": "Fonction qui choisit au moins une formule dans chaque sous-ensemble inconsistant minimal afin de les retirer lors d’une contraction de croyances.",
-      "definition_en": "A function that selects at least one formula from each minimal inconsistent subset for removal during belief contraction.",
+      "definition_fr": "Dans les opérations par noyaux, une fonction d’incision choisit au moins une formule dans chaque noyau pertinent pour rompre l’implication de la cible ou rétablir la cohérence avec l’information ajoutée. Selon l’opération, un noyau est un sous-ensemble minimal de K qui implique la formule cible ou qui devient incohérent avec l’information reçue. Le choix peut garantir la propriété logique sans justifier épistémiquement quelle croyance sacrifier.",
+      "definition_en": "In kernel-based operations, an incision function selects at least one formula from each relevant kernel to break entailment of a target or restore consistency with added information. Depending on the operation, a kernel is a minimal subset of K that entails the target formula or becomes inconsistent with the incoming information. The choice may guarantee the logical property without epistemically justifying which belief to sacrifice.",
       "citations": [
         {
           "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb",
           "cell_id": "5bd4c0d4"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-CSharp.ipynb",
+          "cell_id": "0173a0e0"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-CSharp.ipynb",
+          "cell_id": "7110e117"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-CSharp.ipynb",
+          "cell_id": "2d4c0a34"
         }
       ],
       "prerequisites": [
         "20a5c550-7e1c-4f0e-af8e-b947f4f5aaed",
-        "87dd3f37-2068-42ff-b2fa-f44750b4e96d"
+        "3d49c55f-fca0-4d5e-99e9-0add7cc75b18"
       ]
     },
     {
@@ -555,6 +1056,1480 @@
       ],
       "prerequisites": [
         "b148be75-2e31-454a-84d0-5410b8119f14"
+      ]
+    },
+    {
+      "id": "3bd66335-4d93-4f4f-9f31-a665d7be92e1",
+      "path": "symbolicai/jpype-bridge",
+      "decimal_path": "27",
+      "depth": 0,
+      "label_fr": "Pont Java-Python avec JPype",
+      "label_en": "Java-Python bridge with JPype",
+      "definition_fr": "JPype démarre une JVM dans le processus Python et expose les classes Java de TweetyProject via un classpath de JARs.",
+      "definition_en": "JPype starts a JVM inside the Python process and exposes TweetyProject Java classes through a JAR classpath.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-01-Setup-Python.ipynb",
+          "cell_id": "2be324f0"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-01-Setup-Python.ipynb",
+          "cell_id": "84e8b5b3"
+        }
+      ],
+      "prerequisites": []
+    },
+    {
+      "id": "3bd66335-4d93-4f4f-9f31-a665d7be92e2",
+      "path": "symbolicai/hilbert-calculus",
+      "decimal_path": "28",
+      "depth": 0,
+      "label_fr": "Calcul de Hilbert et modus ponens",
+      "label_en": "Hilbert calculus and modus ponens",
+      "definition_fr": "Un calcul de Hilbert dérive des formules à partir de schémas d’axiomes et de règles d’inférence comme le modus ponens.",
+      "definition_en": "A Hilbert calculus derives formulas from axiom schemas and inference rules such as modus ponens.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02e-Preuves-Hilbert-Gentzen-Lean-Python.ipynb",
+          "cell_id": "175c6130"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02e-Preuves-Hilbert-Gentzen-Lean-Python.ipynb",
+          "cell_id": "981afb44"
+        }
+      ],
+      "prerequisites": [
+        "1bb584d1-6383-435d-9c6a-80e08c4a0c70"
+      ]
+    },
+    {
+      "id": "3bd66335-4d93-4f4f-9f31-a665d7be92e3",
+      "path": "symbolicai/sequent-calculus-lk",
+      "decimal_path": "29",
+      "depth": 0,
+      "label_fr": "Calcul des séquents LK de Gentzen",
+      "label_en": "Gentzen LK sequent calculus",
+      "definition_fr": "Le calcul LK représente les hypothèses et conclusions d’un raisonnement par un séquent Γ ⊢ Δ et le transforme au moyen de règles formelles.",
+      "definition_en": "LK represents the assumptions and conclusions of a reasoning step as a sequent Γ ⊢ Δ and transforms it using formal rules.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02e-Preuves-Hilbert-Gentzen-Lean-Python.ipynb",
+          "cell_id": "a3b53831"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02e-Preuves-Hilbert-Gentzen-Lean-Python.ipynb",
+          "cell_id": "c58c9bc0"
+        }
+      ],
+      "prerequisites": [
+        "1bb584d1-6383-435d-9c6a-80e08c4a0c70"
+      ]
+    },
+    {
+      "id": "3bd66335-4d93-4f4f-9f31-a665d7be92e4",
+      "path": "symbolicai/cut-elimination",
+      "decimal_path": "30",
+      "depth": 0,
+      "label_fr": "Élimination des coupures et Hauptsatz",
+      "label_en": "Cut elimination and Hauptsatz",
+      "definition_fr": "Le Hauptsatz établit qu’une dérivation avec coupures peut être transformée en dérivation sans coupure, avec un témoin formel vérifiable.",
+      "definition_en": "The Hauptsatz establishes that a derivation with cuts can be transformed into a cut-free derivation, with a formally checkable witness.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02e-Preuves-Hilbert-Gentzen-Lean-Python.ipynb",
+          "cell_id": "482b2495"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02e-Preuves-Hilbert-Gentzen-Lean-Python.ipynb",
+          "cell_id": "393090de"
+        }
+      ],
+      "prerequisites": [
+        "3bd66335-4d93-4f4f-9f31-a665d7be92e3"
+      ]
+    },
+    {
+      "id": "3bd66335-4d93-4f4f-9f31-a665d7be92e5",
+      "path": "symbolicai/kripke-semantics",
+      "decimal_path": "31",
+      "depth": 0,
+      "label_fr": "Sémantique de Kripke",
+      "label_en": "Kripke semantics",
+      "definition_fr": "La sémantique de Kripke évalue les formules modales sur des mondes munis d’une relation d’accessibilité et d’une valuation.",
+      "definition_en": "Kripke semantics evaluates modal formulas over worlds equipped with an accessibility relation and a valuation.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03b-Modal-Lab-Lean-Python.ipynb",
+          "cell_id": "c7-semantique"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03b-Modal-Lab-Lean-Python.ipynb",
+          "cell_id": "c8-moteur"
+        }
+      ],
+      "prerequisites": [
+        "647db870-710e-44f0-ad99-9d29dead4af5"
+      ]
+    },
+    {
+      "id": "3bd66335-4d93-4f4f-9f31-a665d7be92e6",
+      "path": "symbolicai/modal-frame-correspondence",
+      "decimal_path": "32",
+      "depth": 0,
+      "label_fr": "Correspondance entre axiomes modaux et cadres",
+      "label_en": "Correspondence between modal axioms and frames",
+      "definition_fr": "Les propriétés du cadre de Kripke expliquent la validité des axiomes modaux : T est relié à la réflexivité, 4 à la transitivité, 5 à l’euclidianité, tandis que K vaut sur tout cadre. Dans ce labo, le balayage exhaustif des cadres à trois mondes ne certifie ces correspondances qu’à cette borne; Lean prouve K sur tout cadre et vérifie des contre-modèles de T, 4 et 5, sans prétendre prouver toutes les directions de la correspondance.",
+      "definition_en": "Kripke-frame properties explain modal axiom validity: T is associated with reflexivity, 4 with transitivity, and 5 with euclideanness, while K holds on every frame. In this lab, exhaustive enumeration of three-world frames checks these correspondences only within that bound; Lean proves K for every frame and verifies countermodels for T, 4, and 5 without claiming to prove every direction of the correspondence.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03b-Modal-Lab-Lean-Python.ipynb",
+          "cell_id": "c10-temoins"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03b-Modal-Lab-Lean-Python.ipynb",
+          "cell_id": "c13-balayage"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03b-Modal-Lab-Lean-Python.ipynb",
+          "cell_id": "c14-lecture-balayage"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03b-Modal-Lab-Lean-Python.ipynb",
+          "cell_id": "c20-cert1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03b-Modal-Lab-Lean-Python.ipynb",
+          "cell_id": "c22-cert2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03b-Modal-Lab-Lean-Python.ipynb",
+          "cell_id": "c26-bilan"
+        }
+      ],
+      "prerequisites": [
+        "3bd66335-4d93-4f4f-9f31-a665d7be92e5"
+      ]
+    },
+    {
+      "id": "3bd66335-4d93-4f4f-9f31-a665d7be92e7",
+      "path": "symbolicai/stable-extension-synthesis",
+      "decimal_path": "33",
+      "depth": 0,
+      "label_fr": "Synthèse certifiée d’extensions stables",
+      "label_en": "Certified synthesis of stable extensions",
+      "definition_fr": "Un solveur construit une extension stable à partir d’un cadre d’argumentation, puis un vérificateur indépendant contrôle le témoin et un noyau Lean le certifie.",
+      "definition_en": "A solver constructs a stable extension from an argumentation framework, then an independent checker validates the witness and a Lean kernel certifies it.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05d-Stable-Synthesis-Lean-Python.ipynb",
+          "cell_id": "0385ae7b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05d-Stable-Synthesis-Lean-Python.ipynb",
+          "cell_id": "ac39a12e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05d-Stable-Synthesis-Lean-Python.ipynb",
+          "cell_id": "4ab87cd7"
+        }
+      ],
+      "prerequisites": [
+        "10a8a360-50a7-4a67-9b7e-ffe2ea180839"
+      ]
+    },
+    {
+      "id": "3bd66335-4d93-4f4f-9f31-a665d7be92e8",
+      "path": "symbolicai/tautology-validity",
+      "decimal_path": "34",
+      "depth": 0,
+      "label_fr": "Validité et tautologie propositionnelles",
+      "label_en": "Propositional validity and tautology",
+      "definition_fr": "Une formule est valide si elle est vraie dans toutes les valuations ; une tautologie est une formule propositionnelle valide. Un oracle sémantique peut établir ce verdict sans produire de preuve inspectable. L’échec d’une recherche de preuve bornée à dériver une formule valide ne réfute ni sa validité ni son statut de théorème : il peut révéler une limite structurelle de la procédure de recherche.",
+      "definition_en": "A formula is valid if it is true under every valuation; a tautology is a valid propositional formula. A semantic oracle can establish this verdict without producing an inspectable proof. A bounded proof search failing to derive a valid formula does not refute its validity or theoremhood; it may reveal a structural limitation of the search procedure.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05e-Propositional-Lab-Lean-Python.ipynb",
+          "cell_id": "cell-010"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05e-Propositional-Lab-Lean-Python.ipynb",
+          "cell_id": "cell-017"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02e-Preuves-Hilbert-Gentzen-Lean-Python.ipynb",
+          "cell_id": "7a60ef88"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02e-Preuves-Hilbert-Gentzen-Lean-Python.ipynb",
+          "cell_id": "a58dc99f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02e-Preuves-Hilbert-Gentzen-Lean-Python.ipynb",
+          "cell_id": "7ec1c931"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02e-Preuves-Hilbert-Gentzen-Lean-Python.ipynb",
+          "cell_id": "05394674"
+        }
+      ],
+      "prerequisites": [
+        "1bb584d1-6383-435d-9c6a-80e08c4a0c70"
+      ]
+    },
+    {
+      "id": "3bd66335-4d93-4f4f-9f31-a665d7be92e9",
+      "path": "symbolicai/countermodel",
+      "decimal_path": "35",
+      "depth": 0,
+      "label_fr": "Contre-modèle calculé et vérifié",
+      "label_en": "Computed and verified countermodel",
+      "definition_fr": "Un contre-modèle est une valuation ou une structure qui satisfait les prémisses mais falsifie la conclusion; son existence établit la non-conséquence et peut être vérifiée indépendamment. En logique du premier ordre, ne pas avoir KB ⊨ φ n’implique pas KB ⊨ ¬φ : d’autres modèles restent ouverts. Une énumération sur un domaine fini ne justifie que les conclusions relatives à ce domaine, tandis qu’un certificat formel peut vérifier le statut général.",
+      "definition_en": "A countermodel is a valuation or structure satisfying the premises while falsifying the conclusion; its existence establishes non-entailment and can be checked independently. In first-order logic, KB ⊭ φ does not imply KB ⊨ ¬φ: other models remain open. Enumeration over a finite domain justifies conclusions only relative to that domain, while a formal certificate can verify the general status.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05e-Propositional-Lab-Lean-Python.ipynb",
+          "cell_id": "cell-011"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05e-Propositional-Lab-Lean-Python.ipynb",
+          "cell_id": "cell-020"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02d-FOL-Lab-Lean-Python.ipynb",
+          "cell_id": "cell-012"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02d-FOL-Lab-Lean-Python.ipynb",
+          "cell_id": "cell-020"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02d-FOL-Lab-Lean-Python.ipynb",
+          "cell_id": "cell-021"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02d-FOL-Lab-Lean-Python.ipynb",
+          "cell_id": "cell-022"
+        }
+      ],
+      "prerequisites": [
+        "77418884-ef1c-48bb-9312-7fa614ace5c7"
+      ]
+    },
+    {
+      "id": "3bd66335-4d93-4f4f-9f31-a665d7be92ea",
+      "path": "symbolicai/formal-proof-certificate",
+      "decimal_path": "36",
+      "depth": 0,
+      "label_fr": "Certificat de preuve dans le noyau Lean",
+      "label_en": "Proof certificate checked by the Lean kernel",
+      "definition_fr": "Un certificat formalise une preuve ou la vérification d’un témoin sous forme d’un terme dont le noyau Lean contrôle le type.",
+      "definition_en": "A certificate formalizes a proof or witness check as a term whose type is checked by the Lean kernel.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05e-Propositional-Lab-Lean-Python.ipynb",
+          "cell_id": "cell-017"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05e-Propositional-Lab-Lean-Python.ipynb",
+          "cell_id": "cell-020"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05d-Stable-Synthesis-Lean-Python.ipynb",
+          "cell_id": "ac39a12e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05d-Stable-Synthesis-Lean-Python.ipynb",
+          "cell_id": "53e66c34"
+        }
+      ],
+      "prerequisites": []
+    },
+    {
+      "id": "c6beb2fc-38a8-4e34-a218-d9b52cdc35b2",
+      "path": "symbolicai/adf",
+      "decimal_path": "37",
+      "depth": 0,
+      "label_fr": "Cadre dialectique abstrait (ADF)",
+      "label_en": "Abstract dialectical framework (ADF)",
+      "definition_fr": "Un ADF associe à chaque argument une condition logique d’acceptation; les valeurs vrai, faux et indéterminé sont évaluées selon la logique trivaluée de Kleene. Ses liens peuvent être attaquants, supportants, dépendants des autres parents ou redondants. La sémantique grounded est obtenue par itération jusqu’au point fixe.",
+      "definition_en": "An ADF assigns each argument a logical acceptance condition; true, false, and undecided are evaluated using Kleene’s three-valued logic. Its links may be attacking, supporting, dependent on other parents, or redundant. Grounded semantics is obtained by iteration to a fixed point.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-CSharp.ipynb",
+          "cell_id": "5ff21056"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-CSharp.ipynb",
+          "cell_id": "07a8453b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-CSharp.ipynb",
+          "cell_id": "5a5d3b6c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-Python.ipynb",
+          "cell_id": "a0b22bec"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-Python.ipynb",
+          "cell_id": "pda436vgm7p"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-Python.ipynb",
+          "cell_id": "0f989794"
+        }
+      ],
+      "prerequisites": [
+        "73fcfc4c-db82-4c36-9576-c814a75909f3"
+      ]
+    },
+    {
+      "id": "6b7f0877-6c30-4ce1-acc0-cbdb287aaab5",
+      "path": "symbolicai/setaf",
+      "decimal_path": "38",
+      "depth": 0,
+      "label_fr": "Attaques d’ensembles (SetAF)",
+      "label_en": "Set-based attacks (SetAF)",
+      "definition_fr": "Dans un SetAF, un ensemble d’arguments attaque une cible lorsque tous les membres de la coalition sont acceptés.",
+      "definition_en": "In a SetAF, a set of arguments attacks a target when every member of the coalition is accepted.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-CSharp.ipynb",
+          "cell_id": "595e8fa5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-CSharp.ipynb",
+          "cell_id": "fb1d4fe0"
+        }
+      ],
+      "prerequisites": [
+        "73fcfc4c-db82-4c36-9576-c814a75909f3"
+      ]
+    },
+    {
+      "id": "b9221a4a-9e78-4db0-ae0c-dc62e3aa83d0",
+      "path": "symbolicai/eaf",
+      "decimal_path": "39",
+      "depth": 0,
+      "label_fr": "Attaques sur les attaques (EAF)",
+      "label_en": "Attacks on attacks (EAF)",
+      "definition_fr": "Un EAF permet à un argument d’attaquer une relation d’attaque, la révoquant et pouvant rétablir l’argument visé. Dans un framework étendu récursif (REAF), cette idée se prolonge aux attaques portant sur des méta-attaques, sur plusieurs niveaux.",
+      "definition_en": "An EAF allows an argument to attack an attack relation, revoking it and potentially reinstating its target. A recursive extended framework (REAF) extends this idea to attacks on meta-attacks, across multiple levels.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-CSharp.ipynb",
+          "cell_id": "a69a380a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-CSharp.ipynb",
+          "cell_id": "1ecfe85c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-Python.ipynb",
+          "cell_id": "3407f03c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-Python.ipynb",
+          "cell_id": "2jd9c6p5m2v"
+        }
+      ],
+      "prerequisites": [
+        "73fcfc4c-db82-4c36-9576-c814a75909f3"
+      ]
+    },
+    {
+      "id": "0ccb950a-b416-4f52-95ac-3fa98664f9d6",
+      "path": "symbolicai/vaf",
+      "decimal_path": "40",
+      "depth": 0,
+      "label_fr": "Argumentation fondée sur les valeurs (VAF)",
+      "label_en": "Value-based argumentation framework (VAF)",
+      "definition_fr": "Un VAF associe une valeur à chaque argument et rend la défaite conditionnelle à l’ordre de préférence entre valeurs.",
+      "definition_en": "A VAF assigns a value to each argument and makes defeat conditional on the preference order over values.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-CSharp.ipynb",
+          "cell_id": "a9d8f9ff"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-CSharp.ipynb",
+          "cell_id": "ffb5ff8c"
+        }
+      ],
+      "prerequisites": [
+        "73fcfc4c-db82-4c36-9576-c814a75909f3"
+      ]
+    },
+    {
+      "id": "3f07b78d-e1d2-441b-8918-c60e42a4851b",
+      "path": "symbolicai/ranking-probabilistic-conditional-logic",
+      "decimal_path": "41",
+      "depth": 0,
+      "label_fr": "Logique conditionnelle probabiliste classante (RP-CL)",
+      "label_en": "Ranking probabilistic conditional logic (RP-CL)",
+      "definition_fr": "RP-CL associe des probabilités aux conditionnels relationnels et permet, lorsque le solveur adapté est disponible, un raisonnement probabiliste par entropie maximale.",
+      "definition_en": "RP-CL assigns probabilities to relational conditionals and, when a suitable solver is available, supports maximum-entropy probabilistic reasoning.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07b-Ranking-Probabilistic-CSharp.ipynb",
+          "cell_id": "9597775b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07b-Ranking-Probabilistic-CSharp.ipynb",
+          "cell_id": "d381e518"
+        }
+      ],
+      "prerequisites": [
+        "0a62ebd8-445b-4cf8-a82e-e75ddda7829d"
+      ]
+    },
+    {
+      "id": "054769cd-63ae-42b3-ab35-28c36461ff8a",
+      "path": "symbolicai/argumentation-ranking-probabilistic",
+      "decimal_path": "42",
+      "depth": 0,
+      "label_fr": "Classement et argumentation probabiliste",
+      "label_en": "Ranking and probabilistic argumentation",
+      "definition_fr": "Les sémantiques de classement ordonnent les arguments au-delà d’une décision binaire. L’approche probabiliste par constellations modélise l’incertitude sur les sous-graphes d’un cadre fixe et en déduit des probabilités d’acceptation; elle se distingue de l’approche épistémique, qui conserve le graphe et représente la croyance sur les arguments. Une division (P,V) impose certains arguments IN et OUT; une loterie associe des probabilités à ces divisions et permet de comparer des décisions par utilité espérée.",
+      "definition_en": "Ranking semantics order arguments beyond a binary decision. The constellation approach models uncertainty over subgraphs of a fixed framework and derives acceptance probabilities; it differs from the epistemic approach, which keeps the graph fixed and represents belief about arguments. A division (P,V) requires designated arguments to be IN and OUT; a lottery assigns probabilities to such divisions and supports decision comparisons by expected utility.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07b-Ranking-Probabilistic-Python.ipynb",
+          "cell_id": "4988945f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07b-Ranking-Probabilistic-Python.ipynb",
+          "cell_id": "591daf12"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07b-Ranking-Probabilistic-Python.ipynb",
+          "cell_id": "3ec0ceec"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07b-Ranking-Probabilistic-Python.ipynb",
+          "cell_id": "0rci5yfhdkr"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-08-Agent-Dialogues-Python.ipynb",
+          "cell_id": "fe5818e5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-08-Agent-Dialogues-Python.ipynb",
+          "cell_id": "2ho4pzq4h4k"
+        }
+      ],
+      "prerequisites": [
+        "73fcfc4c-db82-4c36-9576-c814a75909f3"
+      ]
+    },
+    {
+      "id": "8cba770b-afff-4f67-ab47-aaf2e2c3c559",
+      "path": "symbolicai/argumentative-dialogue",
+      "decimal_path": "43",
+      "depth": 0,
+      "label_fr": "Dialogue argumentatif multi-agents",
+      "label_en": "Multi-agent argumentative dialogue",
+      "definition_fr": "Un dialogue argumentatif formalise les engagements de chaque agent et les coups de parole (par exemple assertion, défi, concession ou retrait) selon un protocole. Les modèles d’opposition peuvent représenter des croyances imbriquées T1/T2/T3; la simulation C# choisit une stratégie parmi les coups jouables, tandis que Tweety distingue le jeu grounded des simulations de traces avec locutions structurées. Le package `agents.dialogues.lotteries` expose aussi `AbstractLotteryAgent` et `LotteryGameSystem`, identifiés par introspection mais non exécutés dans cet exemple.",
+      "definition_en": "An argumentative dialogue formalizes each agent’s commitments and speech acts (such as assertion, challenge, concession, or retraction) under a protocol. Opponent models can represent nested T1/T2/T3 beliefs; the C# simulation selects among playable moves, while Tweety distinguishes the grounded game from simulations of traces with structured speech acts. The `agents.dialogues.lotteries` package also exposes `AbstractLotteryAgent` and `LotteryGameSystem`, identified by introspection but not executed in this example.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-08-Agent-Dialogues-CSharp.ipynb",
+          "cell_id": "e2a75520-bc8c-487d-9a1d-0500bb6bd5b3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-08-Agent-Dialogues-CSharp.ipynb",
+          "cell_id": "2d4f6cde-c12c-4c21-b22d-c0fe7af1215a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-08-Agent-Dialogues-Python.ipynb",
+          "cell_id": "a6c308e0"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-08-Agent-Dialogues-Python.ipynb",
+          "cell_id": "b7c61b93"
+        }
+      ],
+      "prerequisites": [
+        "73fcfc4c-db82-4c36-9576-c814a75909f3"
+      ]
+    },
+    {
+      "id": "e2c5bbd5-e61c-4141-84fe-347123db509b",
+      "path": "symbolicai/social-choice",
+      "decimal_path": "44",
+      "depth": 0,
+      "label_fr": "Agrégation des préférences et choix social",
+      "label_en": "Preference aggregation and social choice",
+      "definition_fr": "Le choix social agrège des ordres de préférence individuels — généralement totaux et transitifs — pour produire un classement ou un choix collectif. Le carnet présente Borda, la pluralité, Condorcet et Copeland dans le code; Kemeny–Young est mentionnée comme minimisant la distance aux préférences individuelles, sans être calculée dans l’exemple. Un gagnant de Condorcet bat chaque autre option en duel, mais il peut ne pas exister en présence d’un cycle; les règles peuvent diverger et, dans certains profils polarisés, le candidat élu par pluralité peut même perdre tous les duels. Une déclaration stratégique de préférences peut déplacer un gagnant; en particulier, un vainqueur de pluralité peut être un perdant de Condorcet. En cas d’égalité, la règle de départage peut elle-même changer l’issue. Comparer plusieurs distributions aide à distinguer un résultat propre à un profil d’une propriété robuste des règles.",
+      "definition_en": "Social choice aggregates individual preference orders—typically total and transitive—into a collective ranking or choice. The notebook presents Borda, plurality, Condorcet, and Copeland in code; Kemeny–Young is mentioned as minimizing distance to individual preferences but is not computed in the example. A Condorcet winner defeats every other option pairwise, but may fail to exist when preferences cycle; voting rules can disagree and, under some polarized profiles, the plurality winner can even lose every pairwise contest. Strategic preference reporting can change a winner; in particular, a plurality winner can be a Condorcet loser. When there is a tie, the tie-breaking rule can itself affect the outcome. Comparing preference distributions helps distinguish a profile-specific outcome from a robust property of the rules.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-09-Preferences-CSharp.ipynb",
+          "cell_id": "t9cs-md-72"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-09-Preferences-CSharp.ipynb",
+          "cell_id": "t9cs-code-72"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-09-Preferences-Python.ipynb",
+          "cell_id": "8803ac35"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-09-Preferences-Python.ipynb",
+          "cell_id": "3363d4c1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-09-Preferences-Python.ipynb",
+          "cell_id": "t9-d4-md"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-09-Preferences-Python.ipynb",
+          "cell_id": "t9-d4-code"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-09-Preferences-Python.ipynb",
+          "cell_id": "t9-d4-lecture"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-09-Preferences-CSharp.ipynb",
+          "cell_id": "t9cs-md-72"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-09-Preferences-CSharp.ipynb",
+          "cell_id": "t9cs-md-72-int"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-09-Preferences-CSharp.ipynb",
+          "cell_id": "t9cs-md-71"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-09-Preferences-Python.ipynb",
+          "cell_id": "0691749a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-09-Preferences-Python.ipynb",
+          "cell_id": "d36e667d"
+        }
+      ],
+      "prerequisites": []
+    },
+    {
+      "id": "a7651dc7-a095-4ac1-b444-6b87f5b98197",
+      "path": "symbolicai/markov-logic-network",
+      "decimal_path": "45",
+      "depth": 0,
+      "label_fr": "Réseau logique de Markov",
+      "label_en": "Markov logic network",
+      "definition_fr": "Un réseau logique de Markov associe des poids aux formules du premier ordre pour définir une distribution sur les mondes possibles : les formules pondérées expriment des tendances, tandis que les formules strictes imposent des contraintes dures. Il combine ainsi structure logique et inférence probabiliste.",
+      "definition_en": "A Markov logic network assigns weights to first-order formulas to define a distribution over possible worlds: weighted formulas express tendencies, while strict formulas impose hard constraints. It combines logical structure with probabilistic inference.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-10-MLN-CSharp.ipynb",
+          "cell_id": "feb426e7"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-10-MLN-CSharp.ipynb",
+          "cell_id": "061aa5d3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-10-MLN-Python.ipynb",
+          "cell_id": "c22c7095"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-10-MLN-Python.ipynb",
+          "cell_id": "94bba1d0"
+        }
+      ],
+      "prerequisites": [
+        "0a62ebd8-445b-4cf8-a82e-e75ddda7829d"
+      ]
+    },
+    {
+      "id": "e6540038-599f-411a-a19f-c49fdae54a54",
+      "path": "symbolicai/structural-causal-model",
+      "decimal_path": "46",
+      "depth": 0,
+      "label_fr": "Modèle causal structurel et opérateur do",
+      "label_en": "Structural causal model and do-operator",
+      "definition_fr": "Un modèle causal structurel représente un graphe causal par des équations structurelles; l’opérateur do remplace l’équation d’une variable, coupe ses flèches entrantes et réévalue le modèle pour séparer l’intervention de l’observation. Les effets se propagent vers les descendants de la variable manipulée, mais pas à rebours vers ses causes.",
+      "definition_en": "A structural causal model represents a causal graph with structural equations; the do-operator replaces a variable’s equation, cuts its incoming arrows, and reevaluates the model to distinguish intervention from observation. Effects propagate to descendants of the manipulated variable, not backward to its causes.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-CSharp.ipynb",
+          "cell_id": "613cd651"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-CSharp.ipynb",
+          "cell_id": "e3fc1ddb"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb",
+          "cell_id": "2ef2100c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb",
+          "cell_id": "177e8844"
+        }
+      ],
+      "prerequisites": [
+        "1bb584d1-6383-435d-9c6a-80e08c4a0c70"
+      ]
+    },
+    {
+      "id": "3a5767d1-be7a-4ead-9a30-f5dc73db811f",
+      "path": "symbolicai/knaster-tarski",
+      "decimal_path": "47",
+      "depth": 0,
+      "label_fr": "Théorème de Knaster–Tarski et plus petit point fixe",
+      "label_en": "Knaster–Tarski theorem and least fixed point",
+      "definition_fr": "Le théorème de Knaster–Tarski garantit l’existence d’un plus petit point fixe pour un opérateur monotone sur un treillis complet; en argumentation de Dung, l’itération depuis l’ensemble vide de la fonction caractéristique fondée sur la défense donne l’extension grounded. La monotonie d’une fonction ne suffit pas à en faire cette fonction caractéristique : remplacer la défense par « être attaqué par au moins un argument accepté » peut sur-accepter sans fondement.",
+      "definition_en": "The Knaster–Tarski theorem guarantees a least fixed point for a monotone operator on a complete lattice; in Dung argumentation, iterating the defence-based characteristic function from the empty set yields the grounded extension. Monotonicity alone does not make a function that characteristic function: replacing defence with “attacked by at least one accepted argument” can over-accept without justification.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-12-Grounded-Via-TweetyProject-Python.ipynb",
+          "cell_id": "cbfe801e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-12-Grounded-Via-TweetyProject-Python.ipynb",
+          "cell_id": "7e6db23c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-12-Grounded-Via-TweetyProject-Python.ipynb",
+          "cell_id": "7ace8bf3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
+          "cell_id": "039ebaef"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05b-Argumentation-Lean.ipynb",
+          "cell_id": "425870f8"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05b-Argumentation-Lean.ipynb",
+          "cell_id": "5cdab94e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05b-Argumentation-Lean.ipynb",
+          "cell_id": "35db6903"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05b-Argumentation-Lean.ipynb",
+          "cell_id": "9bf67aa5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-12-Grounded-Via-TweetyProject-Python.ipynb",
+          "cell_id": "0c91c06c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-12-Grounded-Via-TweetyProject-Python.ipynb",
+          "cell_id": "92373c6f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-12-Grounded-Via-TweetyProject-Python.ipynb",
+          "cell_id": "65dd7b42"
+        }
+      ],
+      "prerequisites": [
+        "8477b8d4-dc46-44f1-9705-317e17fbb919"
+      ]
+    },
+    {
+      "id": "8ad63f4b-4091-47de-b980-31d720d2ab56",
+      "path": "symbolicai/modal-system-order",
+      "decimal_path": "48",
+      "depth": 0,
+      "label_fr": "Ordre partiel des systèmes modaux",
+      "label_en": "Partial order of modal systems",
+      "definition_fr": "Les systèmes modaux normaux se comparent par inclusion de leurs profils d’axiomes; les couvertures donnent les relations immédiates et les paires incomparables montrent que ces systèmes ne forment pas un ordre total.",
+      "definition_en": "Normal modal systems are compared by inclusion of their axiom profiles; cover relations give immediate orderings, while incomparable pairs show that the systems do not form a total order.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02f-Modal-Zoo-Lean-Python.ipynb",
+          "cell_id": "cell-002"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02f-Modal-Zoo-Lean-Python.ipynb",
+          "cell_id": "cell-008"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02f-Modal-Zoo-Lean-Python.ipynb",
+          "cell_id": "cell-010"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02f-Modal-Zoo-Lean-Python.ipynb",
+          "cell_id": "cell-012"
+        }
+      ],
+      "prerequisites": [
+        "647db870-710e-44f0-ad99-9d29dead4af5"
+      ]
+    },
+    {
+      "id": "72f19a62-8c7d-4c0a-b3f1-5740cf82a19e",
+      "path": "symbolicai/complete-semantics",
+      "decimal_path": "49",
+      "depth": 0,
+      "label_fr": "Sémantique complète",
+      "label_en": "Complete semantics",
+      "definition_fr": "Une extension complète contient exactement les arguments qu’elle défend; elle est un point fixe de la fonction caractéristique de Dung. Elle généralise la sémantique grounded et sous-tend les extensions preferred.",
+      "definition_en": "A complete extension contains exactly the arguments it defends; it is a fixed point of Dung’s characteristic function. It generalizes grounded semantics and underlies preferred extensions.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
+          "cell_id": "039ebaef"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
+          "cell_id": "e0c07b2c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-CSharp.ipynb",
+          "cell_id": "tw5intp01"
+        }
+      ],
+      "prerequisites": [
+        "73fcfc4c-db82-4c36-9576-c814a75909f3",
+        "8477b8d4-dc46-44f1-9705-317e17fbb919"
+      ]
+    },
+    {
+      "id": "a5dc4e70-2171-4505-82d0-926503b8a37e",
+      "path": "symbolicai/three-valued-labeling",
+      "decimal_path": "50",
+      "depth": 0,
+      "label_fr": "Labellisation trivaluée des arguments",
+      "label_en": "Three-valued argument labelling",
+      "definition_fr": "Une labellisation partitionne les arguments entre acceptés (in), rejetés (out) et indécis (undec); elle rend explicite le statut d’acceptation et correspond aux extensions selon les sémantiques de Dung.",
+      "definition_en": "A labelling partitions arguments into accepted (in), rejected (out), and undecided (undec); it makes acceptance status explicit and corresponds to Dung extensions under the argumentation semantics.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
+          "cell_id": "8468e1ce"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-CSharp.ipynb",
+          "cell_id": "tw5c15"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-CSharp.ipynb",
+          "cell_id": "tw5c16"
+        }
+      ],
+      "prerequisites": [
+        "73fcfc4c-db82-4c36-9576-c814a75909f3"
+      ]
+    },
+    {
+      "id": "d1c5b0ea-8309-48e8-92c7-21b56eb74ec4",
+      "path": "symbolicai/system-p-klm",
+      "decimal_path": "51",
+      "depth": 0,
+      "label_fr": "Système P et règles KLM",
+      "label_en": "System P and KLM rules",
+      "definition_fr": "Le système P formalise le raisonnement conditionnel par six règles d’inférence, dont la réflexivité, la monotonie à gauche et le cut; un raisonneur fondé sur les règles dérive de nouveaux conditionnels à partir d’une théorie.",
+      "definition_en": "System P formalizes conditional reasoning through six inference rules, including reflexivity, left weakening, and cut; a rule-based reasoner derives new conditionals from a theory.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Conditional-Logics-CSharp.ipynb",
+          "cell_id": "e90dd24c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Conditional-Logics-CSharp.ipynb",
+          "cell_id": "8dc5db1f"
+        }
+      ],
+      "prerequisites": [
+        "bb92b853-ac49-4b0e-99ae-66d57382f5f7"
+      ]
+    },
+    {
+      "id": "53f204d0-2732-4c54-9865-c1134a66fa27",
+      "path": "symbolicai/multi-agent-belief-revision",
+      "decimal_path": "52",
+      "depth": 0,
+      "label_fr": "Révision de croyances multi-agents",
+      "label_en": "Multi-agent belief revision",
+      "definition_fr": "Une base multi-agents associe chaque information à sa source et peut ordonner les agents par crédibilité; les opérateurs de révision traitent les conflits en tenant compte de cet ordre, parfois au moyen d’une construction argumentative.",
+      "definition_en": "A multi-agent belief base associates each item of information with its source and may rank agents by credibility; revision operators handle conflicts using that order, sometimes through an argumentative construction.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb",
+          "cell_id": "e269ed08"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb",
+          "cell_id": "cfdde960"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb",
+          "cell_id": "1c9fda5e"
+        }
+      ],
+      "prerequisites": [
+        "20a5c550-7e1c-4f0e-af8e-b947f4f5aaed"
+      ]
+    },
+    {
+      "id": "b190857a-c7f2-4c16-b4b2-6d1b468824d2",
+      "path": "symbolicai/inconsistency-measures",
+      "decimal_path": "53",
+      "depth": 0,
+      "label_fr": "Mesures d’incohérence propositionnelle",
+      "label_en": "Propositional inconsistency measures",
+      "definition_fr": "Des mesures quantifient le degré d’incohérence d’une base propositionnelle selon différentes approches, notamment la contension, les distances de Dalal et les sous-ensembles minimalement insatisfaisables (MUS).",
+      "definition_en": "Measures quantify the degree of inconsistency in a propositional base using different approaches, including contension, Dalal distances, and minimal unsatisfiable subsets (MUS).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb",
+          "cell_id": "753da350"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb",
+          "cell_id": "e537j50uf4d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb",
+          "cell_id": "15d97aa3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb",
+          "cell_id": "pwj47kqto8q"
+        }
+      ],
+      "prerequisites": [
+        "1bb584d1-6383-435d-9c6a-80e08c4a0c70",
+        "87dd3f37-2068-42ff-b2fa-f44750b4e96d"
+      ]
+    },
+    {
+      "id": "0bd6e76b-ea43-4dd4-8e06-d9d5a4ec43b2",
+      "path": "symbolicai/dung-fundamental-lemma",
+      "decimal_path": "54",
+      "depth": 0,
+      "label_fr": "Lemme fondamental de Dung",
+      "label_en": "Dung’s fundamental lemma",
+      "definition_fr": "Si un ensemble admissible défend un argument, l’ajout de cet argument préserve l’admissibilité. Ce lemme permet d’étendre une position admissible défendable et fonde l’existence d’extensions préférées maximales.",
+      "definition_en": "If an admissible set defends an argument, adding that argument preserves admissibility. This lemma allows a defensible admissible position to be extended and underpins the existence of maximal preferred extensions.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
+          "cell_id": "039ebaef"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05b-Argumentation-Lean.ipynb",
+          "cell_id": "aef702ff"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05b-Argumentation-Lean.ipynb",
+          "cell_id": "0b86f3a7"
+        }
+      ],
+      "prerequisites": [
+        "6b5ae72c-f5f9-4ba5-8964-70d8ccbcbc45"
+      ]
+    },
+    {
+      "id": "772ab1c5-9380-4b19-98e0-1c51dc52fe63",
+      "path": "symbolicai/lean-axiom-audit",
+      "decimal_path": "55",
+      "depth": 0,
+      "label_fr": "Audit des axiomes d’une preuve Lean",
+      "label_en": "Lean proof axiom audit",
+      "definition_fr": "La commande `#print axioms` révèle les axiomes dont dépend un théorème Lean; l’inspection distingue une preuve construite sans axiome additionnel d’une preuve qui dépend des axiomes standards ou d’un axiome non prévu.",
+      "definition_en": "Lean’s `#print axioms` command reveals which axioms a theorem depends on; inspection distinguishes proofs using no additional axioms from proofs relying on standard or unexpected axioms.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03b-Modal-Lab-Lean-Python.ipynb",
+          "cell_id": "c20-cert1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05b-Argumentation-Lean.ipynb",
+          "cell_id": "0521d05a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05b-Argumentation-Lean.ipynb",
+          "cell_id": "c222dd71"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05d-Stable-Synthesis-Lean-Python.ipynb",
+          "cell_id": "53e66c34"
+        }
+      ],
+      "prerequisites": [
+        "3bd66335-4d93-4f4f-9f31-a665d7be92ea"
+      ]
+    },
+    {
+      "id": "56c2e7fe-1a19-4e8d-b6f4-5c0db542aef9",
+      "path": "symbolicai/conflict-free-semantics",
+      "decimal_path": "56",
+      "depth": 0,
+      "label_fr": "Sémantique sans conflit",
+      "label_en": "Conflict-free semantics",
+      "definition_fr": "Une extension sans conflit est un ensemble d’arguments dont aucun membre n’attaque un autre membre; cette condition constitue la base des sémantiques d’argumentation plus fortes.",
+      "definition_en": "A conflict-free extension is a set of arguments in which no member attacks another; this condition forms the basis of stronger argumentation semantics.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
+          "cell_id": "0772b0f0"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-CSharp.ipynb",
+          "cell_id": "tw5c07"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-CSharp.ipynb",
+          "cell_id": "tw5c08"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05b-Argumentation-Lean.ipynb",
+          "cell_id": "91f6d7f7"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05b-Argumentation-Lean.ipynb",
+          "cell_id": "6c9e3935"
+        }
+      ],
+      "prerequisites": [
+        "73fcfc4c-db82-4c36-9576-c814a75909f3"
+      ]
+    },
+    {
+      "id": "60068e9e-4dc5-4a2e-8e95-2abc235dff83",
+      "path": "symbolicai/argumentation-framework-equivalence",
+      "decimal_path": "57",
+      "depth": 0,
+      "label_fr": "Équivalence des cadres d’argumentation",
+      "label_en": "Argumentation framework equivalence",
+      "definition_fr": "Plusieurs notions comparent des cadres d’argumentation selon leur structure, leurs extensions ou leur comportement sous des ajouts et suppressions de contexte; deux cadres syntaxiquement différents peuvent être équivalents selon une sémantique donnée.",
+      "definition_en": "Several notions compare argumentation frameworks by structure, extensions, or behavior under contextual additions and deletions; syntactically different frameworks may be equivalent under a given semantics.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
+          "cell_id": "8da5f3ec"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
+          "cell_id": "6d2191e5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-CSharp.ipynb",
+          "cell_id": "f2f87e8c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-CSharp.ipynb",
+          "cell_id": "b8ab81af"
+        }
+      ],
+      "prerequisites": [
+        "73fcfc4c-db82-4c36-9576-c814a75909f3"
+      ]
+    },
+    {
+      "id": "de3b4ad3-4679-45f1-b316-3bd95ca81be2",
+      "path": "symbolicai/qdimacs",
+      "decimal_path": "58",
+      "depth": 0,
+      "label_fr": "Format QDIMACS",
+      "label_en": "QDIMACS format",
+      "definition_fr": "QDIMACS étend le format DIMACS CNF aux formules booléennes quantifiées en indiquant les variables universelles et existentielles par des lignes de préfixe avant les clauses CNF.",
+      "definition_en": "QDIMACS extends the DIMACS CNF format to quantified Boolean formulas by declaring universal and existential variables in prefix lines before the CNF clauses.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-QBF-CSharp.ipynb",
+          "cell_id": "85a88ba5"
+        }
+      ],
+      "prerequisites": [
+        "06e12ad9-d101-4d4d-aef2-6376ceeeb28b",
+        "6c6cf3ab-550d-42ea-81c6-b621f3e23dee"
+      ]
+    },
+    {
+      "id": "f202a2bb-a334-4750-9e45-adfc53eeb8d0",
+      "path": "symbolicai/semi-stable-ideal-semantics",
+      "decimal_path": "59",
+      "depth": 0,
+      "label_fr": "Sémantiques semi-stable et idéale",
+      "label_en": "Semi-stable and ideal semantics",
+      "definition_fr": "La sémantique semi-stable retient les extensions complètes qui maximisent l’ensemble des arguments acceptés et attaqués; l’extension idéale est le plus grand ensemble admissible inclus dans l’intersection des extensions préférées. Elles offrent des réponses alternatives lorsque les extensions stables n’existent pas.",
+      "definition_en": "Semi-stable semantics selects complete extensions maximizing the set of accepted and attacked arguments; the ideal extension is the largest admissible set contained in the intersection of preferred extensions. They provide alternative answers when stable extensions do not exist.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
+          "cell_id": "sol-ex2b-md"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
+          "cell_id": "sol-ex2b-code"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
+          "cell_id": "sol-ex2b-interp"
+        }
+      ],
+      "prerequisites": [
+        "6b5ae72c-f5f9-4ba5-8964-70d8ccbcbc45",
+        "2c26ac06-2721-4044-ba8d-d0508753bbc3"
+      ]
+    },
+    {
+      "id": "1a2e8c97-a54a-4bb7-9304-8481a006ab97",
+      "path": "symbolicai/argumentation-based-causal-reasoning",
+      "decimal_path": "60",
+      "depth": 0,
+      "label_fr": "Raisonnement causal par argumentation",
+      "label_en": "Argumentation-based causal reasoning",
+      "definition_fr": "Un raisonneur causal combine un modèle causal structurel, une base d’hypothèses et des observations, puis induit un cadre de Dung dont les arguments représentent des explications possibles et les attaques leurs incompatibilités.",
+      "definition_en": "A causal reasoner combines a structural causal model, assumptions, and observations, then induces a Dung framework whose arguments represent possible explanations and whose attacks represent incompatibilities.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
+          "cell_id": "234240e0"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
+          "cell_id": "40ece2d1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
+          "cell_id": "2037efdf"
+        }
+      ],
+      "prerequisites": [
+        "e6540038-599f-411a-a19f-c49fdae54a54",
+        "73fcfc4c-db82-4c36-9576-c814a75909f3"
+      ]
+    },
+    {
+      "id": "f33cbcd9-ab45-4dfb-90cd-5ad39c06d5fc",
+      "path": "symbolicai/argumentation-explanations",
+      "decimal_path": "61",
+      "depth": 0,
+      "label_fr": "Explications dans les cadres d’argumentation",
+      "label_en": "Explanations in argumentation frameworks",
+      "definition_fr": "Les explications suffisantes identifient les arguments pertinents pour le statut d’une cible; les explications séquentielles produisent une chaîne dialectique qui détaille les attaques et contre-attaques justifiant l’acceptation.",
+      "definition_en": "Sufficient explanations identify arguments relevant to a target’s status; sequential explanations produce a dialectical chain detailing the attacks and counterattacks that justify acceptance.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
+          "cell_id": "b49a8e54"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
+          "cell_id": "36144567"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
+          "cell_id": "3178e3a7"
+        }
+      ],
+      "prerequisites": [
+        "73fcfc4c-db82-4c36-9576-c814a75909f3"
+      ]
+    },
+    {
+      "id": "94a620aa-c508-4b6a-9df5-c772de5e6608",
+      "path": "symbolicai/mln-inference-methods",
+      "decimal_path": "62",
+      "depth": 0,
+      "label_fr": "Méthodes d’inférence pour les réseaux logiques de Markov",
+      "label_en": "Inference methods for Markov logic networks",
+      "definition_fr": "L’inférence dans un MLN peut parcourir les mondes possibles avec un budget, estimer les marginales par échantillonnage, ou déléguer au moteur externe Alchemy. L’énumération devient coûteuse à mesure que le nombre d’atomes augmente; l’échantillonnage est variable, et le choix dépend du domaine, de la précision et du coût. Le carnet compare les deux méthodes Java exécutées et présente Alchemy sans l’exécuter.",
+      "definition_en": "Inference in an MLN can enumerate possible worlds under a budget, estimate marginals by sampling, or delegate to the external Alchemy engine. Enumeration becomes costly as the number of atoms grows; sampling is variable, and the choice depends on domain, precision, and cost. The notebook compares the two Java methods it executes and describes Alchemy without running it.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-10-MLN-Python.ipynb",
+          "cell_id": "bf2ebbac"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-10-MLN-Python.ipynb",
+          "cell_id": "6350c0ea"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-10-MLN-Python.ipynb",
+          "cell_id": "f182b31e"
+        }
+      ],
+      "prerequisites": [
+        "a7651dc7-a095-4ac1-b444-6b87f5b98197"
+      ]
+    },
+    {
+      "id": "1a62196c-1875-4afe-b95e-83ec03de530d",
+      "path": "symbolicai/pearl-causal-ladder",
+      "decimal_path": "63",
+      "depth": 0,
+      "label_fr": "Échelle causale de Pearl",
+      "label_en": "Pearl’s causal ladder",
+      "definition_fr": "L’échelle causale distingue l’association (observer), l’intervention (agir avec do) et le contrefactuel (demander ce qui se serait passé autrement). Une requête contrefactuelle conserve les observations du monde réel dans un twin model, infère un état compatible, applique l’intervention au monde copié, puis évalue la conclusion contrefactuelle.",
+      "definition_en": "The causal ladder distinguishes association (observing), intervention (acting with do), and counterfactuals (asking what would have happened otherwise). A counterfactual query preserves real-world observations in a twin model, infers a compatible state, applies the intervention in the copied world, and evaluates the counterfactual conclusion.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb",
+          "cell_id": "13dd2ed6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb",
+          "cell_id": "e9415e3f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb",
+          "cell_id": "4674113b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb",
+          "cell_id": "f019fbe5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb",
+          "cell_id": "c445074c"
+        }
+      ],
+      "prerequisites": [
+        "e6540038-599f-411a-a19f-c49fdae54a54"
+      ]
+    },
+    {
+      "id": "2bcbf2f1-910b-41fd-9c2a-33242a78d510",
+      "path": "symbolicai/fol-soundness-completeness",
+      "decimal_path": "64",
+      "depth": 0,
+      "label_fr": "Correction et complétude en logique du premier ordre",
+      "label_en": "First-order soundness and completeness",
+      "definition_fr": "La correction relie la dérivabilité syntaxique à la conséquence sémantique (T ⊢ φ implique T ⊨ φ); la complétude donne la réciproque et, ensemble, elles caractérisent leur équivalence. Le notebook cite ces métathéorèmes Lean comme pont entre ses verdicts Tweety et les certificats formels, sans les redémontrer.",
+      "definition_en": "Soundness connects syntactic derivability to semantic consequence (T ⊢ φ implies T ⊨ φ); completeness gives the converse, together characterizing their equivalence. The notebook cites these Lean metatheorems as a bridge between Tweety verdicts and formal certificates without reproving them.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02d-FOL-Lab-Lean-Python.ipynb",
+          "cell_id": "cell-013"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02d-FOL-Lab-Lean-Python.ipynb",
+          "cell_id": "cell-022"
+        }
+      ],
+      "prerequisites": [
+        "0a62ebd8-445b-4cf8-a82e-e75ddda7829d",
+        "3bd66335-4d93-4f4f-9f31-a665d7be92ea"
+      ]
+    },
+    {
+      "id": "0e84f67e-434d-4ed1-bdf3-9235c3c0c6b7",
+      "path": "symbolicai/open-world-assumption",
+      "decimal_path": "65",
+      "depth": 0,
+      "label_fr": "Hypothèses du monde ouvert et du monde fermé",
+      "label_en": "Open-world and closed-world assumptions",
+      "definition_fr": "Sous l’hypothèse du monde ouvert en FOL, l’absence d’un fait dans les prémisses n’autorise pas à conclure sa négation; il peut rester inconnu, sauf s’il est dérivé d’autres prémisses. L’hypothèse du monde fermé des bases de données traite au contraire les faits absents comme faux.",
+      "definition_en": "Under the open-world assumption in first-order logic, a fact absent from the premises does not license concluding its negation; it may remain unknown unless derived from other premises. The closed-world assumption used by databases instead treats absent facts as false.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02c-FOL-CSharp.ipynb",
+          "cell_id": "2d54ec44"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02d-FOL-Lab-Lean-Python.ipynb",
+          "cell_id": "cell-021"
+        }
+      ],
+      "prerequisites": [
+        "0a62ebd8-445b-4cf8-a82e-e75ddda7829d"
+      ]
+    },
+    {
+      "id": "be495d13-03f1-4f4b-9a7f-d5a2c90b1c81",
+      "path": "symbolicai/fol-semi-decidability",
+      "decimal_path": "66",
+      "depth": 0,
+      "label_fr": "Semi-décidabilité de la validité en FOL",
+      "label_en": "Semi-decidability of first-order validity",
+      "definition_fr": "La validité en logique du premier ordre est semi-décidable : un calcul de preuve effectif, correct et complet termine en produisant une preuve pour toute formule valide, mais peut ne jamais terminer pour une formule non valide. L’absence de réponse n’est donc pas un verdict négatif général.",
+      "definition_en": "First-order validity is semi-decidable: an effective, sound and complete proof procedure terminates with a proof for every valid formula, but may never terminate for an invalid formula. Lack of an answer is therefore not a general negative verdict.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02c-FOL-CSharp.ipynb",
+          "cell_id": "2d54ec44"
+        }
+      ],
+      "prerequisites": [
+        "0a62ebd8-445b-4cf8-a82e-e75ddda7829d"
+      ]
+    },
+    {
+      "id": "fdc0987c-a0f8-4423-a0fa-553e73fbb2a8",
+      "path": "symbolicai/fol-unification",
+      "decimal_path": "67",
+      "depth": 0,
+      "label_fr": "Unification des termes en logique du premier ordre",
+      "label_en": "First-order term unification",
+      "definition_fr": "L’unification associe des termes compatibles, par exemple une variable à une constante, puis applique la substitution dans les formules d’une règle afin d’en déduire une instance correspondante. Elle sous-tend le raisonnement par règles en FOL.",
+      "definition_en": "Unification matches compatible terms, such as a variable with a constant, then applies the substitution throughout a rule’s formulas to derive a corresponding instance. It underlies rule-based first-order reasoning.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02c-FOL-CSharp.ipynb",
+          "cell_id": "m618654"
+        }
+      ],
+      "prerequisites": [
+        "0a62ebd8-445b-4cf8-a82e-e75ddda7829d"
+      ]
+    },
+    {
+      "id": "e0bfa57a-a6d2-4cf3-8322-86fa4537fb56",
+      "path": "symbolicai/herbrand-grounding",
+      "decimal_path": "68",
+      "depth": 0,
+      "label_fr": "Énumération de Herbrand et instanciation des atomes",
+      "label_en": "Herbrand grounding and atom enumeration",
+      "definition_fr": "L’énumération de Herbrand instancie les formules avec les constantes nommées pour raisonner sur des atomes ground. Le nombre d’interprétations croît exponentiellement avec le nombre d’atomes; une énumération sur les seuls individus nommés ne couvre pas tous les modèles FOL, notamment les domaines arbitraires ou infinis.",
+      "definition_en": "Herbrand enumeration grounds formulas over named constants to reason about ground atoms. The number of interpretations grows exponentially with the number of atoms; enumeration over named individuals alone does not cover all first-order models, including arbitrary or infinite domains.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02c-FOL-CSharp.ipynb",
+          "cell_id": "2d54ec44"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02d-FOL-Lab-Lean-Python.ipynb",
+          "cell_id": "cell-012"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-02d-FOL-Lab-Lean-Python.ipynb",
+          "cell_id": "cell-022"
+        }
+      ],
+      "prerequisites": [
+        "0a62ebd8-445b-4cf8-a82e-e75ddda7829d"
+      ]
+    },
+    {
+      "id": "f16a4569-114d-4c33-9d62-e1075076cc01",
+      "path": "symbolicai/weighted-argumentation-framework",
+      "decimal_path": "69",
+      "depth": 0,
+      "label_fr": "Cadre d’argumentation pondéré",
+      "label_en": "Weighted argumentation framework",
+      "definition_fr": "Un cadre d’argumentation pondéré associe une force à chaque attaque; un semi-anneau précise comment agréger et interpréter ces poids. Dans la relaxation (alpha, gamma), alpha borne le conflit interne toléré et gamma règle la défense pondérée, de sorte que l’acceptabilité dépend aussi du choix de ces seuils.",
+      "definition_en": "A weighted argumentation framework assigns a strength to each attack; a semiring specifies how to aggregate and interpret those weights. In the (alpha, gamma) relaxation, alpha bounds tolerated internal conflict and gamma governs weighted defence, so acceptability also depends on the chosen thresholds.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-Python.ipynb",
+          "cell_id": "09f8f5fd"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-Python.ipynb",
+          "cell_id": "c136e605"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-Python.ipynb",
+          "cell_id": "rerc46dcwsf"
+        }
+      ],
+      "prerequisites": [
+        "73fcfc4c-db82-4c36-9576-c814a75909f3"
+      ]
+    },
+    {
+      "id": "0de16e46-a01c-414c-961d-2061d33192aa",
+      "path": "symbolicai/social-argumentation-framework",
+      "decimal_path": "70",
+      "depth": 0,
+      "label_fr": "Cadre d’argumentation sociale",
+      "label_en": "Social argumentation framework",
+      "definition_fr": "Un cadre d’argumentation sociale associe des votes positifs ou négatifs aux arguments et combine cette approbation avec les attaques. La sémantique ISS propage itérativement ces informations pour attribuer un score d’acceptabilité, plutôt qu’une simple étiquette acceptée/rejetée.",
+      "definition_en": "A social argumentation framework associates positive or negative votes with arguments and combines this approval with attacks. ISS semantics iteratively propagates this information to assign an acceptability score rather than a simple accepted/rejected label.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-Python.ipynb",
+          "cell_id": "fb149f50"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-Python.ipynb",
+          "cell_id": "a7ceb801"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-Python.ipynb",
+          "cell_id": "8von1j6znx2"
+        }
+      ],
+      "prerequisites": [
+        "73fcfc4c-db82-4c36-9576-c814a75909f3"
+      ]
+    },
+    {
+      "id": "9e138d4f-47ce-4a63-a00b-85a2410df1f6",
+      "path": "symbolicai/bipolar-argumentation-framework",
+      "decimal_path": "71",
+      "depth": 0,
+      "label_fr": "Cadre d’argumentation bipolaire",
+      "label_en": "Bipolar argumentation framework",
+      "definition_fr": "Un cadre bipolaire représente à la fois les attaques et les relations de support. Les cadres evidential utilisent un support disjonctif — un supportant suffit — et peuvent inclure des arguments prima facie; les cadres necessity utilisent un support conjonctif — tous les supportants sont requis.",
+      "definition_en": "A bipolar framework represents both attacks and support relations. Evidential frameworks use disjunctive support—one supporter suffices—and can include prima facie arguments; necessity frameworks use conjunctive support—all supporters are required.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-Python.ipynb",
+          "cell_id": "76362013"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-Python.ipynb",
+          "cell_id": "0c760a5d"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-Python.ipynb",
+          "cell_id": "vz57o2jp61"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-Python.ipynb",
+          "cell_id": "fnu9u5k3w4"
+        }
+      ],
+      "prerequisites": [
+        "73fcfc4c-db82-4c36-9576-c814a75909f3"
+      ]
+    },
+    {
+      "id": "3f4acb5f-54ac-4d58-b21d-ef10bf1674de",
+      "path": "symbolicai/arrow-impossibility-theorem",
+      "decimal_path": "72",
+      "depth": 0,
+      "label_fr": "Théorème d’impossibilité d’Arrow",
+      "label_en": "Arrow’s impossibility theorem",
+      "definition_fr": "Pour au moins trois alternatives, aucune règle d’agrégation des préférences ne satisfait simultanément un domaine non restreint, le principe de Pareto, l’indépendance des alternatives non pertinentes et la non-dictature. Un profil de préférences particulier où plusieurs règles s’accordent ne réfute pas ce résultat général.",
+      "definition_en": "With at least three alternatives, no preference aggregation rule simultaneously satisfies an unrestricted domain, the Pareto principle, independence of irrelevant alternatives, and non-dictatorship. A particular preference profile on which several rules agree does not refute this general result.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-09-Preferences-CSharp.ipynb",
+          "cell_id": "t9cs-md-72"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-09-Preferences-CSharp.ipynb",
+          "cell_id": "t9cs-md-72-int"
+        }
+      ],
+      "prerequisites": [
+        "e2c5bbd5-e61c-4141-84fe-347123db509b"
+      ]
+    },
+    {
+      "id": "71aeb15e-4e2c-4afe-b99e-e2c3ad104864",
+      "path": "symbolicai/causal-confounding-and-collider-bias",
+      "decimal_path": "73",
+      "depth": 0,
+      "label_fr": "Confondeurs et biais de collisionneur",
+      "label_en": "Confounding and collider bias",
+      "definition_fr": "Un confondeur est une cause commune qui ouvre un chemin du dos (backdoor) non causal entre deux variables et peut faire confondre observation et effet causal; une intervention coupe les flèches entrantes de la variable manipulée. Un collisionneur est un effet commun de deux variables : conditionner sur cet effet peut créer artificiellement une dépendance entre ses causes.",
+      "definition_en": "A confounder is a common cause that opens a non-causal backdoor path between two variables and can make observation look like a causal effect; intervention cuts incoming arrows to the manipulated variable. A collider is a common effect of two variables: conditioning on that effect can create an artificial dependence between its causes.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-CSharp.ipynb",
+          "cell_id": "7f7d8cbd"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-CSharp.ipynb",
+          "cell_id": "fa30c257"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-CSharp.ipynb",
+          "cell_id": "3611b7a6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-11-Causal-CSharp.ipynb",
+          "cell_id": "a1b2c3d4"
+        }
+      ],
+      "prerequisites": [
+        "e6540038-599f-411a-a19f-c49fdae54a54"
+      ]
+    },
+    {
+      "id": "3d49c55f-fca0-4d5e-99e9-0add7cc75b18",
+      "path": "symbolicai/kernel-contraction",
+      "decimal_path": "74",
+      "depth": 0,
+      "label_fr": "Contraction par noyaux",
+      "label_en": "Kernel contraction",
+      "definition_fr": "Dans la forme mono-base illustrée, l’opérateur calcule les sous-ensembles minimaux de K qui entraînent une formule cible, puis en retire au moins un élément de chacun afin que la base contractée ne l’entraîne plus. La variante de révision multi-base traite les noyaux comme les sous-ensembles de K qui deviennent incohérents avec l’information ajoutée; l’incision en coupe chacun, puis l’expansion intègre l’information. Le résultat logique ne justifie pas à lui seul quelles croyances ont été sacrifiées.",
+      "definition_en": "In the illustrated single-base form, the operator computes minimal subsets of K that entail a target formula, then removes at least one element from each so the contracted base no longer entails it. The multiple-base revision variant treats kernels as subsets of K that become inconsistent with incoming information; incision cuts each one, then expansion incorporates the information. Logical success alone does not justify which beliefs were sacrificed.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-CSharp.ipynb",
+          "cell_id": "0173a0e0"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-CSharp.ipynb",
+          "cell_id": "7110e117"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-CSharp.ipynb",
+          "cell_id": "2d4c0a34"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Belief-Revision-Python.ipynb",
+          "cell_id": "5bd4c0d4"
+        }
+      ],
+      "prerequisites": [
+        "20a5c550-7e1c-4f0e-af8e-b947f4f5aaed"
+      ]
+    },
+    {
+      "id": "872e9518-5dec-4270-a3e2-d9260d1ef813",
+      "path": "symbolicai/random-argumentation-framework-generation",
+      "decimal_path": "75",
+      "depth": 0,
+      "label_fr": "Génération aléatoire de cadres d’argumentation",
+      "label_en": "Random argumentation framework generation",
+      "definition_fr": "Un modèle de génération aléatoire construit un cadre de Dung à partir d’un nombre d’arguments et d’une probabilité d’attaque dirigée sur les paires considérées par le générateur. Le traitement des auto-attaques dépend de l’implémentation : l’exemple C# les exclut, tandis que l’exemple Python laisse ce point au comportement par défaut du générateur. La probabilité paramètre la densité; des tirages répétés permettent d’étudier statistiquement la taille de l’extension grounded et la présence d’extensions stables. Les résultats d’un nombre fini de tirages décrivent l’échantillon, pas une loi universelle.",
+      "definition_en": "A random generation model constructs a Dung framework from a number of arguments and an attack probability for directed attacks on the pairs considered by the generator. Self-attack handling depends on the implementation: the C# example excludes self-attacks, while the Python example leaves this to the generator’s default behavior. The probability controls graph density; repeated samples support statistical study of grounded-extension size and the presence of stable extensions. Results from finitely many trials describe the sample, not a universal law.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
+          "cell_id": "3ec4a75c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
+          "cell_id": "e31064b3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
+          "cell_id": "ter3h5b8rjh"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-CSharp.ipynb",
+          "cell_id": "tw5c17"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-CSharp.ipynb",
+          "cell_id": "tw5c18"
+        }
+      ],
+      "prerequisites": [
+        "73fcfc4c-db82-4c36-9576-c814a75909f3"
+      ]
+    },
+    {
+      "id": "970bc9b9-8280-444f-b515-2926745e734a",
+      "path": "symbolicai/argumentation-framework-learning",
+      "decimal_path": "76",
+      "depth": 0,
+      "label_fr": "Apprentissage de cadres d’argumentation",
+      "label_en": "Argumentation framework learning",
+      "definition_fr": "L’apprentissage d’un cadre d’argumentation cherche à reconstruire un framework compatible avec des labellisations partielles (IN, OUT, UNDEC) fournies par un oracle. La section de Tweety-05 décrit l’élicitation de préférences et la construction de connaissances à partir d’exemples, mais son implémentation illustrative est commentée et non exécutable à cause d’une ClassCastException signalée dans Tweety; elle ne constitue donc pas une démonstration exécutée de l’apprenant.",
+      "definition_en": "Argumentation framework learning seeks to reconstruct a framework compatible with partial labelings (IN, OUT, UNDEC) supplied by an oracle. The Tweety-05 section describes preference elicitation and knowledge construction from examples, but its illustrative implementation is commented out and non-executable because of a reported Tweety ClassCastException; it therefore is not an executed demonstration of the learner.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
+          "cell_id": "9e17ce72"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb",
+          "cell_id": "aa9e02a1"
+        }
+      ],
+      "prerequisites": [
+        "73fcfc4c-db82-4c36-9576-c814a75909f3"
       ]
     }
   ]
