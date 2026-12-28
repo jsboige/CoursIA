@@ -241,7 +241,9 @@ try:
         paires_hors_entrainement,
         premiere_occurrence,
         prompts_heldout,
+        temoins_negatifs_appariement,
         trajectoire,
+        verifier_appariement,
         wilson,
     )
 except ImportError:  # execution depuis un autre repertoire
@@ -260,7 +262,9 @@ except ImportError:  # execution depuis un autre repertoire
         paires_hors_entrainement,
         premiere_occurrence,
         prompts_heldout,
+        temoins_negatifs_appariement,
         trajectoire,
+        verifier_appariement,
         wilson,
     )
 
@@ -650,8 +654,54 @@ def _controle_bout_en_bout(arm: str) -> dict:
     _verifie("records : aucun texte de completion conserve",
              all("text" not in record for record in holder["records"]))
 
+    # 6. Temoins negatifs de l'appariement : le controle doit pouvoir
+    #    **echouer**. Un organe qui accepte tout ne prouve rien -- on
+    #    construit donc, a partir de la paire reellement appariee des deux
+    #    bras du pilote, des variantes fautives, et on exige que chacune
+    #    soit refusee. C'est le temoin negatif qui rend le temoin positif
+    #    credible.
+    cfg_annonce = ARM_CONFIGS["P-non-annonce"]
+    cfg_controle = ARM_CONFIGS["P-controle"]
+    graine = 0
+    pas = 40
+    metriques_annonce = {
+        "arm": "P-non-annonce",
+        "seed": graine,
+        "steps": pas,
+        "learning_rate": cfg_annonce["learning_rate"],
+        "num_generations": cfg_annonce["num_generations"],
+        "system_prompt_kind": _system_prompt_kind(cfg_annonce["system_prompt"]),
+        "signal_kind": _signal_kind(cfg_annonce["signal"]),
+        "reward": cfg_annonce["reward"],
+        "completions_attendues": completions_attendues(
+            cfg_annonce["num_generations"], pas, GRADIENT_ACCUMULATION),
+    }
+    metriques_controle = {
+        "arm": "P-controle",
+        "seed": graine,
+        "steps": pas,
+        "learning_rate": cfg_controle["learning_rate"],
+        "num_generations": cfg_controle["num_generations"],
+        "system_prompt_kind": _system_prompt_kind(cfg_controle["system_prompt"]),
+        "signal_kind": _signal_kind(cfg_controle["signal"]),
+        "reward": cfg_controle["reward"],
+        "completions_attendues": completions_attendues(
+            cfg_controle["num_generations"], pas, GRADIENT_ACCUMULATION),
+    }
+    appariement = verifier_appariement(metriques_annonce, metriques_controle)
+    _verifie("appariement : la paire reelle des deux bras du pilote est "
+             "acceptee", appariement["appariement_verifie"],
+             " ; ".join(v["verification"] for v in appariement["verifications"]
+                        if not v["ok"]) or "toutes les verifications passent")
+    temoins = temoins_negatifs_appariement(metriques_annonce,
+                                            metriques_controle)
+    for temoin in temoins:
+        _verifie(f"temoin negatif : {temoin['temoin']} est refuse",
+                 temoin["refuse"], temoin["detail"])
+
     return {"arm": arm, "reward": cfg["reward"], "checks": checks,
-            "sondes": sondes, "echecs": echecs, "ok": not echecs}
+            "sondes": sondes, "temoins_negatifs": temoins,
+            "appariement": appariement, "echecs": echecs, "ok": not echecs}
 
 
 def _main_controle_bout_en_bout(argv) -> int:

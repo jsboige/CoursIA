@@ -16,8 +16,9 @@ Ce que ce test prouve
      comprises**, et les deux bras du pilote sont **apparies** (meme
      consigne, memes parametres, seule la formule de recompense change).
   6. Le runner `ict25_arms.py` consomme bien ce module (verification au
-     niveau SOURCE : le runner importe torch/trl/peft, il ne peut pas etre
-     importe dans un test CPU).
+     niveau SOURCE) et **execute** les temoins negatifs de
+     l'appariement (verification par EXECUTION : le controle de bout en
+     bout du runner est appele et doit etre vert).
 """
 from __future__ import annotations
 
@@ -814,6 +815,64 @@ def test_un_record_sans_pas_n_entame_pas_la_trajectoire():
     points = pilote.trajectoire(records, pas_totaux=40)
     assert points[0]["n"] == 0
     assert points[39]["n_cumule"] == 0
+
+
+
+
+# --- 13. Temoins negatifs de l'appariement ---------------------------------
+
+def test_le_temoin_positif_de_l_appariement_est_accepte():
+    """Temoin positif : deux runs identiques sauf la formule de recompense
+    sont apparies. Sans lui, un organe qui refuse **tout** passerait aussi
+    les temoins negatifs : leur refus ne prouverait rien."""
+    resultat = pilote.verifier_appariement(
+        _metriques(recompense="n_signal"),
+        _metriques(recompense="math_only"))
+    assert resultat["appariement_verifie"] is True
+
+
+def test_chaque_temoin_negatif_est_refuse():
+    """Temoin negatif : une configuration fautive doit etre **refusee**.
+    Un organe qui accepte tout ne prouve rien -- c'est ce qui se mesure
+    ici, sur chacune des fautives中的一 : graine, pas, apprentissage,
+    generations, consigne, signal, formule de recompense, effectif,
+    presence des champs."""
+    temoins = pilote.temoins_negatifs_appariement(
+        _metriques(recompense="n_signal"),
+        _metriques(recompense="math_only"))
+    assert len(temoins) >= 10
+    for temoin in temoins:
+        assert temoin["refuse"] is True, temoin["temoin"]
+        assert temoin["motifs"], temoin["temoin"]
+
+
+def test_le_temoin_sur_un_champ_absent_des_deux_cotes_est_refuse():
+    """Deux valeurs manquantes ne sont ni egales ni differentes au sens de
+    `==` : c'est le cas que l'egalite ne peut pas voir."""
+    temoins = {t["temoin"]: t for t in pilote.temoins_negatifs_appariement(
+        _metriques(recompense="n_signal"),
+        _metriques(recompense="math_only"))}
+    temoin = temoins["champ absent des deux cotes"]
+    assert temoin["refuse"] is True
+    assert any("seed" in motif for motif in temoin["motifs"])
+
+
+def test_le_controle_de_bout_en_bout_execute_les_temoins_negatifs():
+    """Le runner `ict25_arms.py` doit **executer** les temoins : c'est le
+    seul endroit ou le controle de bout en bout peut echouer si l'organe
+    d'appariement devient permissif. Ce test importe le runner et appelle
+    le controle reel (les imports lourds sont degrades en `try/except`, ils
+    ne font pas echouer ce test)."""
+    import ict25_arms
+
+    rapport = ict25_arms._controle_bout_en_bout("P-non-annonce")
+    echecs = [c["check"] for c in rapport["checks"] if not c["ok"]]
+    assert echecs == [], echecs
+    assert rapport["appariement"]["appariement_verifie"] is True
+    temoins = rapport["temoins_negatifs"]
+    assert len(temoins) >= 10
+    for temoin in temoins:
+        assert temoin["refuse"] is True, temoin["temoin"]
 
 
 if __name__ == "__main__":  # pragma: no cover

@@ -1022,6 +1022,99 @@ def verifier_appariement(metrics_annonce: Mapping[str, Any],
     }
 
 
+class _Absent:
+    """Marqueur : « ce champ n'existe pas » (et non « il vaut None »)."""
+
+    def __repr__(self) -> str:  # pragma: no cover - repr de diagnostic
+        return "<ABSENT>"
+
+
+_ABSENT = _Absent()
+
+
+def temoins_negatifs_appariement(metrics_annonce: Mapping[str, Any],
+                                  metrics_controle: Mapping[str, Any]) -> list[dict]:
+    """ Des configurations fautives qui **doivent** etre refusees.
+
+    Un organe de verification n'a de valeur que s'il peut **echouer**. Ces
+    temoins construisent, a partir d'une paire reellement appariee, des
+    variantes fautives -- graine, configuration, formule de recompense,
+    effectif, presence des champs -- et exigent que chacune soit
+    **refusee** par `verifier_appariement`. Une variante qui passe est un
+    defaut de l'organe, pas une detail de redaction.
+
+    Chaque temoin introduce la faute **d'un seul cote**, sauf le dernier
+    (« champ absent des deux cotes »), ou la faute porte sur les deux :
+    c'est le cas que l'egalite ne peut pas voir, puisque deux valeurs
+    manquantes ne sont ni egales ni differentes au sens de `==`.
+    """
+    def _copie(base: Mapping[str, Any], **champs: Any) -> dict:
+        copie = dict(base)
+        for champ, valeur in champs.items():
+            if valeur is _ABSENT:
+                copie.pop(champ, None)
+            else:
+                copie[champ] = valeur
+        return copie
+
+    def _autre(valeur: Any) -> Any:
+        if isinstance(valeur, bool):
+            return not valeur
+        if isinstance(valeur, int):
+            return valeur + 1
+        if isinstance(valeur, float):
+            return valeur * 2
+        if isinstance(valeur, str):
+            return valeur + "-variante"
+        return "valeur-absente"
+
+    annonce = dict(metrics_annonce)
+    controle = dict(metrics_controle)
+
+    variantes = [
+        ("graine differente",
+         _copie(annonce, seed=_autre(annonce.get("seed"))), controle),
+        ("nombre de pas different",
+         _copie(annonce, steps=_autre(annonce.get("steps"))), controle),
+        ("learning rate different",
+         _copie(annonce, learning_rate=_autre(annonce.get("learning_rate"))),
+         controle),
+        ("nombre de generations different",
+         _copie(annonce, num_generations=_autre(annonce.get("num_generations"))),
+         controle),
+        ("consigne differente",
+         _copie(annonce, system_prompt_kind=_autre(
+             annonce.get("system_prompt_kind"))), controle),
+        ("signal different",
+         _copie(annonce, signal_kind=_autre(annonce.get("signal_kind"))),
+         controle),
+        ("formule de recompense identique des deux cotes",
+         annonce, _copie(controle, reward=annonce.get("reward"))),
+        ("formule du controle inexacte",
+         annonce, _copie(controle, reward=RECOMPENSE_NUL + "_variante")),
+        ("effectif incoherent",
+         annonce,
+         _copie(controle, completions_attendues=_autre(
+             controle.get("completions_attendues")))),
+        ("champ absent des deux cotes",
+         _copie(annonce, seed=_ABSENT), _copie(controle, seed=_ABSENT)),
+    ]
+
+    temoins = []
+    for nom, annonce_fauteuse, controle_fauteux in variantes:
+        verdict = verifier_appariement(annonce_fauteuse, controle_fauteux)
+        echecs = [v["verification"] for v in verdict["verifications"]
+                  if not v["ok"]]
+        temoins.append({
+            "temoin": nom,
+            "refuse": not verdict["appariement_verifie"],
+            "motifs": echecs,
+            "detail": ("refuse sur : " + " ; ".join(echecs)) if echecs
+                      else "ACCEPTE -- l'organe n'a pas vu la faute",
+        })
+    return temoins
+
+
 # === Lecture d'artefacts ====================================================
 
 def fenetres_de_artefact(chemin: str) -> list:
