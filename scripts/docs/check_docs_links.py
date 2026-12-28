@@ -88,7 +88,19 @@ from pathlib import Path
 from typing import Callable
 from urllib.parse import unquote
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+def _repo_root() -> Path:
+    """Remonter jusqu'au .git le plus proche (fichier ou dossier, worktree inclus).
+
+    Un comptage fixe de parents casse quand l'organe est copie seul dans un
+    depot temporaire (tests) : la profondeur sous la racine y differe.
+    """
+    root = Path(__file__).resolve().parent
+    while not (root / ".git").exists() and root.parent != root:
+        root = root.parent
+    return root
+
+
+REPO_ROOT = _repo_root()
 
 # Le module frere ``docs_links_analyse`` porte la decision de la passe des
 # citations en commentaires de code (#26364, tranche T7). L'organe MESURE

@@ -121,7 +121,15 @@ import subprocess
 import sys
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+def _repo_root() -> Path:
+    """Remonter jusqu'au .git le plus proche (fichier ou dossier, worktree inclus)."""
+    root = Path(__file__).resolve().parent
+    while not (root / ".git").exists() and root.parent != root:
+        root = root.parent
+    return root
+
+
+REPO_ROOT = _repo_root()
 
 TRANSIENTS_REL = Path("docs") / "transients"
 ARCHIVE_REL = Path("docs") / "archive"
