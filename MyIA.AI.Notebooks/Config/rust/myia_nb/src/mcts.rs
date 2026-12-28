@@ -53,6 +53,16 @@ pub enum Joueur {
     Min,
 }
 
+impl std::fmt::Display for Joueur {
+    /// Meme ecriture que dans le carnet Python : `MAX` ou `MIN`.
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.pad(match self {
+            Joueur::Max => "MAX",
+            Joueur::Min => "MIN",
+        })
+    }
+}
+
 /// Interface d'un jeu a somme nulle a information parfaite.
 ///
 /// `Etat` et `Action` sont des types associes : chaque jeu choisit les siens,
@@ -81,6 +91,14 @@ pub trait JeuSommeNulle {
     /// L'utilite de la position pour un camp : `1.0` s'il gagne, `-1.0` s'il
     /// perd, `0.0` sur une nulle.
     fn utilite(&self, etat: &Self::Etat, joueur: Joueur) -> f64;
+
+    /// Rendu texte d'une position, pour l'affichage pedagogique.
+    ///
+    /// Le defaut montre l'etat par son `Debug` : un jeu qui veut une grille
+    /// lisible redefinit la methode dans son `impl JeuSommeNulle`.
+    fn afficher(&self, etat: &Self::Etat) -> String {
+        format!("{:?}", etat)
+    }
 }
 
 /// Noeud de l'arbre MCTS.
@@ -650,5 +668,36 @@ mod tests {
         // Le meme generateur, tire dans le meme ordre, rend le meme coup.
         let attendu = reference.randbelow(coups.len() as u64) as usize;
         assert_eq!(choisi, coups[attendu]);
+    }
+
+    #[test]
+    fn joueur_s_affiche_comme_dans_le_carnet_python() {
+        assert_eq!(format!("{}", Joueur::Max), "MAX");
+        assert_eq!(format!("{}", Joueur::Min), "MIN");
+    }
+
+    #[test]
+    fn afficher_par_defaut_montre_l_etat_en_debug() {
+        let jeu = TicTacToe;
+        let etat = jeu.etat_initial();
+        assert_eq!(jeu.afficher(&etat), format!("{:?}", etat));
+    }
+
+    #[test]
+    fn un_jeu_peut_redefinir_afficher() {
+        struct JeuAffiche(TicTacToe);
+        impl JeuSommeNulle for JeuAffiche {
+            type Etat = Grille;
+            type Action = usize;
+            fn etat_initial(&self) -> Grille { self.0.etat_initial() }
+            fn joueur(&self, etat: &Grille) -> Joueur { self.0.joueur(etat) }
+            fn actions(&self, etat: &Grille) -> Vec<usize> { self.0.actions(etat) }
+            fn resultat(&self, etat: &Grille, action: usize) -> Grille { self.0.resultat(etat, action) }
+            fn est_terminal(&self, etat: &Grille) -> bool { self.0.est_terminal(etat) }
+            fn utilite(&self, etat: &Grille, joueur: Joueur) -> f64 { self.0.utilite(etat, joueur) }
+            fn afficher(&self, _etat: &Grille) -> String { "grille".to_string() }
+        }
+        let jeu = JeuAffiche(TicTacToe);
+        assert_eq!(jeu.afficher(&jeu.etat_initial()), "grille");
     }
 }
