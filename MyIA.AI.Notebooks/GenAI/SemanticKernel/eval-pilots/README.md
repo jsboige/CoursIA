@@ -48,7 +48,7 @@ L’[extrait témoin](distill_charge_fixture.md) reprend les cellules 0 à 8 de 
 
 La première trace P1 annonce 4 487 caractères et trois appels par essai. La reprise en annonce 4 859 et cinq appels. P2 et P3 indiquent aussi 4 859 caractères. Le nom du fichier est resté le même. Avant d’attribuer l’écart à une modification du moteur, vérifiez l’entrée exacte.
 
-La [seconde charge](distill_charge_vraie.md) vient du [carnet ICT-14](../../../IIT/ICT-Series/ICT-14-FreeEnergySurprise-Python.ipynb). Les trois traces longues indiquent 18 916 caractères. Les essais utilisent un autre modèle, `qwen3.6-35b-a3b`, et un budget de génération porté à 3 000 jetons par appel. Les trois arbitres acceptent les textes dans les deux essais de chaque pilote. Avec aussi peu de répétitions, une différence de durée donne une piste à explorer.
+La [seconde charge](distill_charge_vraie.md) vient du [carnet ICT-14](../../../IIT/ICT-Series/ICT-10-FreeEnergySurprise-Python.ipynb). Les trois traces longues indiquent 18 916 caractères. Les essais utilisent un autre modèle, `qwen3.6-35b-a3b`, et un budget de génération porté à 3 000 jetons par appel. Les trois arbitres acceptent les textes dans les deux essais de chaque pilote. Avec aussi peu de répétitions, une différence de durée donne une piste à explorer.
 
 Depuis ce dossier, mesurez la taille des textes tels que les lisent les pilotes.
 
@@ -63,7 +63,7 @@ Les fichiers fournis ici donnent **4 886 et 18 991 caractères**. Le résultat d
 Le [constructeur](build_real_charge.py) reprend le texte et le code des cellules choisies. Il inclut au plus 2 000 caractères de sorties textuelles par cellule. Une figure ou la fin d’un long résultat peut donc manquer au lecteur chargé de résumer le cours.
 
 ```bash
-carnet=../../../IIT/ICT-Series/ICT-14-FreeEnergySurprise-Python.ipynb
+carnet=../../../IIT/ICT-Series/ICT-10-FreeEnergySurprise-Python.ipynb
 python build_real_charge.py --notebook "$carnet" --list
 essai=$(mktemp -d)
 python build_real_charge.py --notebook "$carnet" --from-cell 0 --to-cell 13 --out "$essai/charge.md"
