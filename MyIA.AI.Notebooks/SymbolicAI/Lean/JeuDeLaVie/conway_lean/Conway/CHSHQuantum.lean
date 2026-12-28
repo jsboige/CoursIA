@@ -68,7 +68,7 @@ séparée du chemin de découverte, et les deux sont lisibles ici.
 
 ### Raccords dans la série
 
-- `Lean-13-Kochen-Specker.ipynb` : autre obstruction à l'accord classique, mais
+- `Lean-13-Kochen-Specker-Lean-Python.ipynb` : autre obstruction à l'accord classique, mais
   de nature combinatoire (colorabilité des vecteurs) et non analytique comme la
   borne de Tsirelson.
 - `Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb` : le théorème du libre arbitre de

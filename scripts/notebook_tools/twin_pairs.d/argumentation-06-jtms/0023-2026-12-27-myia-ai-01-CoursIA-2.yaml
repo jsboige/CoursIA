@@ -1,0 +1,11 @@
+date: '2026-12-27'
+by: myia-ai-01:CoursIA-2
+python_sha: 7e1dcbc92266251e57c4b961d5d1c6b2472a61dd
+csharp_sha: 633028765713ffd817a4169097c61488bc419b04
+content_python_sha: 59ef6ab8a3a94105fa573be20e79a3826589c2c7f1bfb6fdaa7c896f01698d1d
+content_csharp_sha: fb775bc0ca5910063814452c23b3935f5e20d1bc896c55287ad55f45f48fe2f5
+rust_sha: 835694ed24e108b3c7de7b6c2c8705ad0d161fa8
+content_rust_sha: 4ff26473c0e6c1d3a9126c2c8efa7da8b030bf139cdeb74469d651f5e231c886
+reason: 'Lecture directe des versions Python, C# et Rust : seule la navigation Markdown
+  Python a changé; les calculs, sorties et implémentations des jumeaux sont inchangés.'
+audit_kind: manual

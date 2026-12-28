@@ -274,6 +274,36 @@ def test_renommage_non_atteste_toujours_rouge(tmp_path):
     assert rc == w.EXIT_FROZEN_WRITE, text
 
 
+def test_suppression_de_carnet_excuse_la_perte_de_sa_cle(tmp_path):
+    """Un carnet SUPPRIME (git rm) dont la cle est retiree de la baseline,
+    sans rien d'autre, est une suppression atteste par le diff : vert."""
+    nb_old = _make_rename_repo(tmp_path)
+    agg = tmp_path / "scripts" / "notebook_tools" / "pedagogy_density_baseline.json"
+    agg.write_text(json.dumps({}, indent=2), encoding="utf-8")
+    _git(tmp_path, "rm", "-q", str(nb_old))
+    _commit_pr(tmp_path)
+    text, rc = w.verdict("main", "pr", tmp_path)
+    assert rc == w.EXIT_CLEAN, text
+
+
+@pytest.mark.parametrize("supprime, cles", [(False, {}), (True, {"valeur": 999.0})],
+                         ids=["cle-retiree-carnet-garde", "carnet-supprime-valeur-changee"])
+def test_une_perte_de_cle_non_atteste_reste_rouge(tmp_path, supprime, cles):
+    """TEMOINS NEGATIFS : retirer la cle SANS supprimer le carnet, ou supprimer
+    le carnet en changeant sa valeur au lieu de la retirer. L'inversion doit
+    redonner EXACTEMENT la base."""
+    nb_old = _make_rename_repo(tmp_path)
+    agg = tmp_path / "scripts" / "notebook_tools" / "pedagogy_density_baseline.json"
+    cle = nb_old.relative_to(tmp_path).as_posix()
+    agg.write_text(json.dumps({"notebooks": {cle: v for v in cles.values()}}, indent=2),
+                   encoding="utf-8")
+    if supprime:
+        _git(tmp_path, "rm", "-q", str(nb_old))
+    _commit_pr(tmp_path)
+    text, rc = w.verdict("main", "pr", tmp_path)
+    assert rc == w.EXIT_FROZEN_WRITE, text
+
+
 # ---------------------------------------------------------------------------
 # FORMES de la baseline de navigation : entree et cle de dossier, relatives a
 # la racine des carnets (faux positifs mesures sur #31902 et 6dc3b89d6b5)

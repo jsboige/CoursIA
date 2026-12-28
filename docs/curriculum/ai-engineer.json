@@ -83,10 +83,10 @@
         "appel-et-controle"
       ],
       "notebooks": [
-        "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-1-Chatbots/configurer-chatbots-par-l-api.ipynb",
-        "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-1-Chatbots/donner-une-memoire-ephemere-au-chatbot-par-l-api.ipynb",
-        "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-1-Chatbots/obtenir-des-donnees-structurees-par-l-api.ipynb",
-        "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-1-Chatbots/mesurer-la-derive-dun-copilot.ipynb",
+        "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-1-Chatbots/AIEngine-02-Configurer-chatbots-par-l-API-Python.ipynb",
+        "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-1-Chatbots/AIEngine-10-Memoire-ephemere-du-chatbot-Python.ipynb",
+        "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-1-Chatbots/AIEngine-07-Obtenir-des-donnees-structurees-Python.ipynb",
+        "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-1-Chatbots/AIEngine-09b-Mesurer-la-derive-d-un-Copilot-Python.ipynb",
         "GenAI/Plateformes-Conversationnelles/differencier-les-assistants.ipynb"
       ]
     },
@@ -113,8 +113,8 @@
       "notebooks": [
         "GenAI/Texte/09b_Prompt_Security_RedTeam.ipynb",
         "GenAI/Security/Tooling/Security-09-Tooling-MCP-Attack-Surface-Python.ipynb",
-        "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-4-MCP-Server/auditer-un-serveur-mcp.ipynb",
-        "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-4-MCP-Server/consommer-vs-exposer-le-mcp.ipynb"
+        "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-4-MCP-Server/AIEngine-04b-Auditer-un-serveur-MCP-Python.ipynb",
+        "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-4-MCP-Server/AIEngine-08b-Consommer-vs-exposer-le-MCP-Python.ipynb"
       ]
     }
   ],
@@ -146,7 +146,7 @@
       "description": "Detour QA : parcours Playwright sur AI Engine et Open WebUI. Tester une application conversationnelle n'est pas tester une API : le detour montre la methode d'audit d'une plateforme deploiee, viewport par viewport.",
       "branch": "plateformes-copilots",
       "notebooks": [
-        "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/05-Playwright-AI-Engine/00-Parcours-QA-AI-Engine.ipynb",
+        "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/05-Playwright-AI-Engine/AIEngine-00-Parcours-QA-AI-Engine-Python.ipynb",
         "GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/01-decouverte/OWUI-01-Decouverte-QA-Python.ipynb",
         "GenAI/Plateformes-Conversationnelles/Open-WebUI/Playwright-OWUI/03-chat-streaming/OWUI-03-Chat-Streaming-QA-Python.ipynb"
       ]

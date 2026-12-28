@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "source_revision": "5575e40f1ffb3f67e79bc5c59f3ab57446acee19",
-  "tracked_root_python_scripts": 44,
+  "source_revision": "07f47019bf976777dfdf0cb10ba6a791ee738eb1",
+  "tracked_root_python_scripts": 43,
   "limitations": [
     "Une correspondance textuelle statique ne prouve pas qu'une commande s'exécute.",
     "L'absence de correspondance ne prouve pas qu'un script est mort.",
@@ -10,7 +10,7 @@
   ],
   "summary": {
     "invocation-candidate": 30,
-    "reference-only": 14
+    "reference-only": 13
   },
   "scripts": [
     {
@@ -28,14 +28,14 @@
       "examples": [
         {
           "source": ".github/workflows/scripts-tests.yml",
-          "line": 880,
+          "line": 883,
           "match": "basename-only",
           "surface": "workflow",
           "invocation_shaped": false
         },
         {
           "source": ".github/workflows/scripts-tests.yml",
-          "line": 945,
+          "line": 948,
           "match": "basename-only",
           "surface": "workflow",
           "invocation_shaped": false
@@ -598,7 +598,7 @@
         },
         {
           "source": "docs/README.md",
-          "line": 589,
+          "line": 591,
           "match": "explicit-root-path",
           "surface": "documentation",
           "invocation_shaped": false
@@ -1079,12 +1079,12 @@
     },
     {
       "path": "scripts/check_pr_perimeter.py",
-      "reference_count": 74,
+      "reference_count": 75,
       "invocation_candidate_count": 5,
       "surfaces": {
         "configuration": 7,
         "documentation": 5,
-        "python-source": 23,
+        "python-source": 24,
         "test": 36,
         "workflow": 3
       },
@@ -1537,7 +1537,7 @@
         },
         {
           "source": ".github/workflows/scripts-tests.yml",
-          "line": 939,
+          "line": 942,
           "match": "explicit-root-path",
           "surface": "workflow",
           "invocation_shaped": false
@@ -2610,33 +2610,6 @@
           "source": "scripts/tests/test_testpaths_inventory.py",
           "line": 38,
           "match": "basename-only",
-          "surface": "test",
-          "invocation_shaped": false
-        }
-      ],
-      "examples_truncated": false,
-      "static_status": "reference-only"
-    },
-    {
-      "path": "scripts/update_navigation.py",
-      "reference_count": 2,
-      "invocation_candidate_count": 0,
-      "surfaces": {
-        "documentation": 1,
-        "test": 1
-      },
-      "examples": [
-        {
-          "source": "docs/reference/scripts-reference.md",
-          "line": 401,
-          "match": "explicit-root-path",
-          "surface": "documentation",
-          "invocation_shaped": false
-        },
-        {
-          "source": "scripts/tests/test_update_navigation.py",
-          "line": 1,
-          "match": "explicit-root-path",
           "surface": "test",
           "invocation_shaped": false
         }

@@ -179,16 +179,16 @@ on:
       # manifeste. Le wrapper declarait aussi lakefile.toml : le lake n'en a
       # pas (mesure au repertoire), le pattern mort n'est pas reporte.
       # lean_server.py / lean_utils.py sont self-cover globaux ci-dessous.)
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/formal_groups_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/formal_groups_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/formal_groups_lean/lean-toolchain'
       # gkdim_lean (lac dedie de l'EPIC #27589 : premier jalon formel de la
       # dimension de Gelfand-Kirillov -- 0 sorry de naissance, axiom
       # target-modules "*" -- parametres au manifeste)
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/lean-toolchain'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/gkdim_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/gkdim_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/gkdim_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/gkdim_lean/lake-manifest.json'
       # sensitivity_lean (herite du wrapper lean-sensitivity.yml supprime, #13751 :
       # 0 sorry verifie, axiom target-modules "*" + allow-axioms vide,
       # fail-on-sorry true par defaut -- parametres reportes au manifeste)
@@ -306,10 +306,10 @@ on:
       # reste un declencheur (#8712) : un depin de Mathlib doit rejouer le
       # lake. lean_server.py / lean_utils.py restent des entrees de gate du
       # lac au manifeste, comme formal_groups.)
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/lean-toolchain'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/lake-manifest.json'
       # knot_lean (herite du wrapper lean-knot.yml supprime, #13751 : 35e lake.
       # sorry-baseline "8" = compte reel distinct_code_sorry mesure au
       # commit (l'instrument fait foi ; le recit par declaration vit dans
@@ -545,16 +545,16 @@ on:
       # manifeste. Le wrapper declarait aussi lakefile.toml : le lake n'en a
       # pas (mesure au repertoire), le pattern mort n'est pas reporte.
       # lean_server.py / lean_utils.py sont self-cover globaux ci-dessous.)
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/formal_groups_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/formal_groups_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/formal_groups_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/formal_groups_lean/lean-toolchain'
       # gkdim_lean (lac dedie de l'EPIC #27589 : premier jalon formel de la
       # dimension de Gelfand-Kirillov -- 0 sorry de naissance, axiom
       # target-modules "*" -- parametres au manifeste)
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/lean-toolchain'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/gkdim_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/gkdim_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/gkdim_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/gkdim_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/gkdim_lean/lake-manifest.json'
       # sensitivity_lean (herite du wrapper lean-sensitivity.yml supprime, #13751 :
       # 0 sorry verifie, axiom target-modules "*" + allow-axioms vide,
       # fail-on-sorry true par defaut -- parametres reportes au manifeste)
@@ -672,10 +672,10 @@ on:
       # reste un declencheur (#8712) : un depin de Mathlib doit rejouer le
       # lake. lean_server.py / lean_utils.py restent des entrees de gate du
       # lac au manifeste, comme formal_groups.)
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/lean-toolchain'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/lake-manifest.json'
       # knot_lean (herite du wrapper lean-knot.yml supprime, #13751 : 35e lake.
       # sorry-baseline "8" = compte reel distinct_code_sorry mesure au
       # commit (l'instrument fait foi ; le recit par declaration vit dans

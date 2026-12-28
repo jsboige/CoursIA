@@ -478,7 +478,7 @@ Search/search_lean
 Sudoku/sudoku_lean
 SymbolicAI/Lean/calibration_lean
 SymbolicAI/Lean/JeuDeLaVie/conway_lean
-SymbolicAI/Lean/Grothendieck/grothendieck_lean
+SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean
 SciencesCalcul/Mathematiques/Noeuds/knot_lean
 SymbolicAI/Lean/mathlib_examples
 SymbolicAI/Lean/sensitivity_lean

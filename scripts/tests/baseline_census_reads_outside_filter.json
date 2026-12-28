@@ -333,12 +333,12 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_detect_fabricated_verbatim.py",
-      "path": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures.ipynb",
+      "path": "MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/notebook_tools/tests/test_detect_link_target_regression.py",
-      "path": "MyIA.AI.Notebooks/Probas/Infer/Infer-10-Topic-Models.ipynb",
+      "path": "MyIA.AI.Notebooks/Probas/Infer/Infer-10-Topic-Models-CSharp.ipynb",
       "resolution": "racine"
     },
     {
@@ -1003,12 +1003,12 @@
     },
     {
       "test": "scripts/tests/test_curriculum_qualification.py",
-      "path": "MyIA.AI.Notebooks/NLP/11-Classement-Texte-RegressionLogistique-FromScratch.ipynb",
+      "path": "MyIA.AI.Notebooks/NLP/NLP-11-Classement-Texte-RegressionLogistique-FromScratch-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/tests/test_curriculum_qualification.py",
-      "path": "MyIA.AI.Notebooks/NLP/12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/NLP/NLP-12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -1128,6 +1128,16 @@
     },
     {
       "test": "scripts/tests/test_extraction_orphans_coverage.py",
+      "path": "docs/curriculum/manifeste-dependances.json",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_extraction_orphans_coverage.py",
+      "path": "docs/curriculum/manifeste-dependances.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_extraction_orphans_coverage.py",
       "path": "docs/curriculum/recherche.md",
       "resolution": "racine"
     },
@@ -1188,7 +1198,7 @@
     },
     {
       "test": "scripts/tests/test_fast_lane_rust_conformance_paths.py",
-      "path": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup.ipynb",
+      "path": "MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb",
       "resolution": "racine"
     },
     {
@@ -1378,7 +1388,7 @@
     },
     {
       "test": "scripts/tests/test_regen_quarto_render.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-12-Sensitivity-Theorem.ipynb",
+      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-12-Sensitivity-Theorem-Lean-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -1499,6 +1509,41 @@
     {
       "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
       "path": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-08-LandscapeExplorer.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_move_subtree.py",
+      "path": "docker-configurations/notebook-runner/requirements-learning.lock.txt",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_move_subtree.py",
+      "path": "docker-configurations/notebook-runner/requirements-learning.txt",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_move_subtree.py",
+      "path": "docs/curriculum/manifeste-dependances.json",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_move_subtree.py",
+      "path": "docs/curriculum/manifeste-dependances.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_catalog_cron_workflow.py",
+      "path": "docker-configurations/notebook-runner/requirements-learning.lock.txt",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_catalog_cron_workflow.py",
+      "path": "docker-configurations/notebook-runner/requirements-learning.txt",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_catalog_cron_workflow.py",
+      "path": "docs/curriculum/manifeste-dependances.json",
       "resolution": "racine"
     }
   ]

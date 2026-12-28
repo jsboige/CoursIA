@@ -9,7 +9,7 @@
 Le socle [`02-ML-Cours`](../02-ML-Cours/README.md) laisse un chaînon ouvert. La descente de
 gradient y est ouverte à la main ([2.2](../02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb)) — mais
 sur **une droite** ; le premier réseau de neurones de la formation
-([2.9](../02-ML-Cours/2.9-Grokking-Generalisation.ipynb)) est entraîné en PyTorch **boîte
+([2.9](../02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb)) est entraîné en PyTorch **boîte
 noire** : `loss.backward()` et tout suit. Entre les deux, personne n'a écrit la
 **rétropropagation** à la main — l'étape où l'on comprend réellement *pourquoi* un réseau apprend.
 
@@ -144,6 +144,8 @@ Les étiquettes s'effacent : la structure du texte apprend la représentation.
 
 **3.8** — [3.8 — Représentations contrastives](DL-08-Representations-Contrastives-Python.ipynb) — **Apprendre des représentations sans étiquettes** : deux vues d'une même phrase attirent leurs embeddings, les autres phrases les repoussent. *Mesures dans le carnet* : sonde linéaire 0,432 (chance 1/7 = 0,143 ; aléatoire gelé 0,161 ; skip-gram BoW 0,154 ; supervisé from scratch 0,368) ; contre-témoin de collapse mesuré (verdict NON) ; ablations température × augmentations × graines avec écart-type inter-graines ; 3 exercices.
 
+L'accrétion [3.8a — Représentations contrastives from scratch en C#](DL-08a-Representations-Contrastives-From-Scratch-CSharp.ipynb) réécrit l'encodeur et InfoNCE avec la BCL, sans autograd. Ce travail indépendant n'est pas un jumeau du carnet 3.8 et ne revendique pas de parité de mesures.
+
 Les carnets suivants approfondissent ce palier.
 
 - **3.8b** — [3.8b — Effondrement des représentations JEPA](DL-08b-JEPA-Collapse-Python.ipynb) — **Comprendre l'effondrement des représentations JEPA** : séparer la variation entre exemples d'un décalage partagé par le lot, montrer qu'une normalisation par lot ne voit pas un décalage commun (sortie et gradient mesurés), puis suivre la fraction de variation, le rang effectif et la norme moyenne du lot. Un objectif jouet sur la sortie projetée est comparé à une contrainte directe sur la représentation avant projecteur, sur plusieurs graines avec une classification inspirée de SADL v1 et ses cas synthétiques de contrôle. *Prérequis en plus* : après 3.8 ; le carnet déclare aussi ses liens vers 3.9 et vers JEPA — prédiction latente, Système 1.
@@ -206,7 +208,7 @@ Le socle feedforward se referme sur le diagnostic : reconnaître lequel des méc
 - [02-ML-Cours](../02-ML-Cours/README.md) en entier — en particulier [2.2 (descente de
   gradient)](../02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb), [2.8 (théorie PAC, la borne que
   ce notebook confronte)](../02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb) et
-  [2.9 (le grokking boîte noire que le 3.5 rouvre à la main)](../02-ML-Cours/2.9-Grokking-Generalisation.ipynb)
+  [2.9 (le grokking boîte noire que le 3.5 rouvre à la main)](../02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb)
 - NumPy niveau [1.2](../../PythonDonnees/notebooks/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb)
   (produits matriciels, broadcast)
 

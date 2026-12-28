@@ -17,8 +17,8 @@ from scripts_root_ceiling import (  # noqa: E402
 
 def test_plafond_t3_correspond_a_la_mesure_main() -> None:
     """Le plafond est le cardinal mesure, pas un nombre arrondi ou declare."""
-    assert MAX_ROOT_SCRIPTS == 44
-    assert count_root_python_scripts(Path(__file__).resolve().parents[1]) == 44
+    assert MAX_ROOT_SCRIPTS == 43
+    assert count_root_python_scripts(Path(__file__).resolve().parents[1]) == 43
 
 
 def test_compte_uniquement_les_scripts_python_de_premier_niveau(tmp_path: Path) -> None:

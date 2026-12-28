@@ -1,0 +1,9 @@
+date: '2026-12-25'
+by: myia-po-2026:CoursIA-2
+python_sha: e0dcd13c5222a9a6634636b7ef03455813e673b8
+csharp_sha: 11a8d5d9886c5ccbb78b561c6198689f4906c9f8
+content_python_sha: c8a2384e8114e5f57c8b70bbefe58a4c7be26280f932332be6cd4e35031268c2
+content_csharp_sha: a071ca93af16eaf4a1ed6495f76e78e92b3cddcb5ae7089fbac4f6fd7c7d2415
+reason: 'Re-attestation apres reecriture des references (noms canoniques -CSharp)
+  par 1ca096b9c9 ; diff firsthand : seules des lignes de references, pas de contenu'
+audit_kind: manual

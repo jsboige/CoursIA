@@ -107,7 +107,9 @@ class TestNuspec:
 
     def test_un_nom_de_fichier_de_licence_n_est_pas_une_licence(self):
         texte = NUSPEC_MONO.replace("<license>MIT</license>", "<license>LICENSE.md</license>")
-        assert dpq.analyser_nuspec(texte)["licence"] == ""
+        analyse = dpq.analyser_nuspec(texte)
+        assert analyse["licence"] == ""
+        assert analyse["licence_fichier"] == "LICENSE.md"
 
     def test_un_nuspec_sans_dependances_rend_des_listes_vides(self):
         texte = NUSPEC_MONO.replace(
@@ -180,6 +182,13 @@ class TestMesureComplete:
         chargeurs = self._chargeurs(["1.2.3"], {"version": "1.2.3"}, NUSPEC_MONO)
         mesure = dpq.mesurer(dpq.PaquetDemande("Exemple"), *chargeurs)
         assert mesure.licence == "MIT"
+
+    def test_un_nom_de_fichier_de_licence_s_affiche_a_lire(self):
+        source = "<license>MIT</license>"
+        nuspec = NUSPEC_MONO.replace(source, "<license>LICENSE</license>")
+        chargeurs = self._chargeurs(["1.2.3"], {"version": "1.2.3"}, nuspec)
+        mesure = dpq.mesurer(dpq.PaquetDemande("Exemple"), *chargeurs)
+        assert mesure.licence == "fichier LICENSE, à lire"
 
     def test_aucune_stable_ne_rend_aucune_mesure(self):
         chargeurs = self._chargeurs(["2.0.0-beta1"], {}, "")
@@ -301,6 +310,47 @@ class TestCoeurNonNumerique:
 
     def test_deux_segments_alpha_se_comparent_lexicalement(self):
         assert dpq._cle_version("1.0.b") > dpq._cle_version("1.0.a")
+
+
+class TestNonMesurable:
+    """Un delai depasse ou une charge non JSON ne sortent pas en erreur brute."""
+
+    def test_http_json_delai_depasse_leve_non_mesurable(self, monkeypatch):
+        import urllib.error
+
+        monkeypatch.setattr(
+            dpq, "_http", lambda url: (_ for _ in ()).throw(urllib.error.URLError("timeout"))
+        )
+        with pytest.raises(dpq.NonMesurable):
+            dpq.http_json("https://api.nuget.org/v3-flatcontainer/exemple/index.json")
+
+    def test_http_json_charge_non_json_leve_non_mesurable(self, monkeypatch):
+        monkeypatch.setattr(dpq, "_http", lambda url: b"<html>bad gateway</html>")
+        with pytest.raises(dpq.NonMesurable):
+            dpq.http_json("https://api.nuget.org/v3-flatcontainer/exemple/index.json")
+
+    def test_http_texte_delai_depasse_leve_non_mesurable(self, monkeypatch):
+        monkeypatch.setattr(dpq, "_http", lambda url: (_ for _ in ()).throw(TimeoutError("timed out")))
+        with pytest.raises(dpq.NonMesurable):
+            dpq.http_texte("https://api.nuget.org/v3-flatcontainer/exemple/1.0.0/exemple.nuspec")
+
+    def test_http_json_404_reste_une_charge_vide(self, monkeypatch):
+        import urllib.error
+
+        def _leve(url):
+            raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+
+        monkeypatch.setattr(dpq, "_http", _leve)
+        assert dpq.http_json("https://api.nuget.org/v3-flatcontainer/absent/index.json") == {}
+
+    def test_non_mesurable_rend_le_code_3(self, monkeypatch, capsys):
+        def _leve(demande):
+            raise dpq.NonMesurable("reponse non mesurable")
+
+        monkeypatch.setattr(dpq, "mesurer", _leve)
+        assert dpq.main(["--paquets", "Exemple", "--sans-demande"]) == 3
+        erreur = capsys.readouterr().err
+        assert erreur.count("\n") == 1 and "non mesurable" in erreur
 
 
 class TestPointEntree:

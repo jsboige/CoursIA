@@ -87,6 +87,7 @@ on:
 permissions:
   contents: write
   pull-requests: write   # open/update the refresh PR via github-script
+  issues: write         # open/update a dependency-projection issue when needed
   actions: write         # approve the runs this push parks (see "Release the
                          # parked runs" below -- without this the delivery PR
                          # stays BLOCKED forever)
@@ -165,6 +166,7 @@ jobs:
         run: pip install pyyaml "rdflib>=7.0.0,<8.0.0" "pyshacl>=0.27.0"
 
       - name: Regenerate catalog (.json + .md) + README markers
+        id: catalog-regen
         run: |
           set -euo pipefail
           BRANCH="chore/catalog-refresh-pending"
@@ -196,7 +198,62 @@ jobs:
             # any merge that adds or removes a pair. The per-PR guard is
             # ADVISORY (TRANCHE26), freshness is owned here.
             python scripts/translation/build_golden_set.py
+
+            # Dependency manifest (#34971): rename PRs do not own these four
+            # artifacts. Keep the prior group intact if the image projection
+            # changes; resolving a changed dependency set needs a separate PR.
+            local manifest_json="docs/curriculum/manifeste-dependances.json"
+            local manifest_md="docs/curriculum/manifeste-dependances.md"
+            local requirements="docker-configurations/notebook-runner/requirements-learning.txt"
+            local lock="docker-configurations/notebook-runner/requirements-learning.lock.txt"
+            local temp_dir="$RUNNER_TEMP/dependency-manifest"
+            mkdir -p "$temp_dir"
+            cp "$manifest_json" "$temp_dir/manifest.json.before"
+            cp "$manifest_md" "$temp_dir/manifest.md.before"
+            cp "$requirements" "$temp_dir/requirements.txt.before"
+            cp "$lock" "$temp_dir/requirements.lock.before"
+
+            python scripts/notebook_tools/dependances/dependency_manifest.py \
+              --out-dir docs/curriculum --write
+            python scripts/notebook_tools/curriculum/emit_learning_requirements.py \
+              --write --uv-input "$temp_dir/req-uv.txt"
+            if ! cmp -s "$temp_dir/requirements.txt.before" "$requirements"; then
+              cp "$requirements" "$temp_dir/requirements.txt.after"
+              diff -u "$temp_dir/requirements.txt.before" \
+                "$temp_dir/requirements.txt.after" > "$temp_dir/projection.diff" || true
+              cp "$temp_dir/manifest.json.before" "$manifest_json"
+              cp "$temp_dir/manifest.md.before" "$manifest_md"
+              cp "$temp_dir/requirements.txt.before" "$requirements"
+              cp "$temp_dir/requirements.lock.before" "$lock"
+              dependency_projection_changed=true
+              echo "::warning title=Learning dependency projection::projection changed; restored all four artifacts and left the lock untouched"
+            else
+              python - <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          import re
+
+          lock = Path("docker-configurations/notebook-runner/requirements-learning.lock.txt")
+          sources = {
+              "manifeste-dependances.json": Path("docs/curriculum/manifeste-dependances.json"),
+              "requirements-learning.txt": Path("docker-configurations/notebook-runner/requirements-learning.txt"),
           }
+          text = lock.read_text(encoding="utf-8")
+          for name, path in sources.items():
+              digest = sha256(path.read_bytes()).hexdigest()
+              pattern = re.compile(rf"(?m)^(#\s*{re.escape(name)}\s+sha256 : )[0-9a-f]{{64}}$")
+              text, replaced = pattern.subn(rf"\g<1>{digest}", text)
+              if replaced != 1:
+                  raise SystemExit(f"empreinte absente ou ambigue pour {name}: {replaced}")
+          lock.write_text(text, encoding="utf-8", newline="\n")
+          PY
+              python scripts/notebook_tools/dependances/dependency_manifest.py --check
+              python scripts/notebook_tools/curriculum/emit_learning_requirements.py --check
+              python scripts/ci/check_learning_lock_constraints.py
+            fi
+          }
+
+          dependency_projection_changed=false
 
           # Re-root guard (#28962). The job spends tens of minutes between the
           # Prepare step and the push (runner queue, full checkout, pip). If
@@ -294,6 +351,49 @@ jobs:
               exit 1
             fi
           done
+          echo "dependency_projection_changed=$dependency_projection_changed" >> "$GITHUB_OUTPUT"
+
+      - name: Report a changed learning dependency projection
+        if: steps.catalog-regen.outputs.dependency_projection_changed == 'true'
+        uses: actions/github-script@v7
+        env:
+          PROJECTION_DIFF_PATH: ${{ runner.temp }}/dependency-manifest/projection.diff
+        with:
+          script: |
+            const fs = require('fs');
+            const title = 'Projection des dépendances de l’image d’apprentissage modifiée';
+            const diff = fs.existsSync(process.env.PROJECTION_DIFF_PATH)
+              ? fs.readFileSync(process.env.PROJECTION_DIFF_PATH, 'utf8')
+              : '(diff indisponible : voir les logs du run)';
+            const capped = diff.length > 20000
+              ? `${diff.slice(0, 20000)}\n\n[diff tronqué]`
+              : diff;
+            const body = [
+              'Le manifeste de dépendances produit une projection différente pour `requirements-learning.txt`.',
+              '',
+              'Le cron a restauré les quatre artefacts versionnés et **n’a pas réécrit le verrou**. Une PR de dépendances doit examiner cette variation, puis régénérer le groupe complet.',
+              '',
+              `Run : https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
+              '',
+              '```diff',
+              capped,
+              '```',
+            ].join('\n');
+            const open = await github.paginate(github.rest.issues.listForRepo, {
+              ...context.repo, state: 'open', per_page: 100,
+            });
+            const existing = open.find(issue => !issue.pull_request && issue.title === title);
+            if (existing) {
+              await github.rest.issues.update({
+                ...context.repo, issue_number: existing.number, body,
+              });
+              core.info(`Updated dependency projection issue #${existing.number}`);
+            } else {
+              const created = await github.rest.issues.create({
+                ...context.repo, title, body,
+              });
+              core.info(`Created dependency projection issue #${created.data.number}`);
+            }
 
       # Le graphe du cursus est un artefact dérivé du catalogue, validé par
       # SHACL. Étape à part : un export refusé par les formes est nommé dans
@@ -355,7 +455,13 @@ jobs:
         run: |
           set -euo pipefail
           BRANCH="chore/catalog-refresh-pending"
-          git add COURSE_CATALOG.generated.json COURSE_CATALOG.generated.md CURRICULUM.generated.ttl docs/archive/reference/HEALTH_DASHBOARD.md _quarto.yml translations/translation_golden_set.json
+          git add \
+            COURSE_CATALOG.generated.json COURSE_CATALOG.generated.md \
+            CURRICULUM.generated.ttl docs/archive/reference/HEALTH_DASHBOARD.md \
+            _quarto.yml translations/translation_golden_set.json \
+            docs/curriculum/manifeste-dependances.json \
+            docker-configurations/notebook-runner/requirements-learning.txt \
+            docker-configurations/notebook-runner/requirements-learning.lock.txt
           # Stage the 5 generated curriculum (parcours) pages if they drifted.
           mapfile -t changed_parcours < <(git ls-files -m -- 'docs/curriculum/*.md')
           if [ "${#changed_parcours[@]}" -gt 0 ]; then
