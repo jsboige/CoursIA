@@ -185,6 +185,7 @@ def test_sigterm_sort_en_143_et_arrete_anvil(experience, tmp_path):
         [sys.executable, "-B", "-c", PILOTE_SIGTERM,
          str(Path(__file__).parent), str(experience.PORT)],
         stdout=subprocess.PIPE, text=True)
+    pid_anvil = None
     try:
         pid_anvil = int(pilote.stdout.readline())
         pilote.send_signal(signal.SIGTERM)
@@ -195,6 +196,11 @@ def test_sigterm_sort_en_143_et_arrete_anvil(experience, tmp_path):
         pilote.kill()
         pilote.wait()
         pilote.stdout.close()
+        if pid_anvil is not None:
+            try:
+                os.kill(pid_anvil, signal.SIGKILL)  # seulement si l'assertion a echoue
+            except ProcessLookupError:
+                pass
 
 
 @posix
