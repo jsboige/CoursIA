@@ -232,6 +232,13 @@ def test_python3_dll_relay_is_ignored():
     assert 'Equals("python3.dll", StringComparison.OrdinalIgnoreCase)' in _cs_source()
 
 
+def test_timed_out_process_is_drained():
+    """Aucun arret de processus ne laisse ses lectures en vol : tout passe par KillAndDrain."""
+    source = _cs_source()
+    assert source.count("process.Kill(") == 1
+    assert source.count("{ KillAndDrain(process, stdout, stderr); return ") == 2
+
+
 def test_legacy_per_user_still_works():
     """C:\\Python39/python.exe (per-user top-level) still probed."""
     with tempfile.TemporaryDirectory() as td:

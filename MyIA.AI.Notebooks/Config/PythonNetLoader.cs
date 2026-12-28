@@ -35,6 +35,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 
 public static class PythonNetLoader
 {
@@ -119,7 +120,8 @@ public static class PythonNetLoader
     }
 
     // Charge le CPython retenu dans pythonnet. Sans effet si le moteur tourne deja
-    // (cellule re-executee) : renvoie alors null.
+    // (cellule re-executee) : renvoie alors null, meme si `module` differe du premier appel.
+    // Un noyau ne charge qu'un seul Python : demander au premier appel tous les modules utiles.
     public static PythonRuntimeInfo? Initialize(Assembly pythonnet, string module)
     {
         var engine = pythonnet.GetType("Python.Runtime.PythonEngine", throwOnError: true)!;
@@ -203,11 +205,20 @@ public static class PythonNetLoader
             using var process = Process.Start(psi);
             if (process == null) return Array.Empty<string>();
             var stdout = process.StandardOutput.ReadToEndAsync();
-            _ = process.StandardError.ReadToEndAsync();
-            if (!process.WaitForExit(15_000)) { process.Kill(entireProcessTree: true); return Array.Empty<string>(); }
+            var stderr = process.StandardError.ReadToEndAsync();
+            if (!process.WaitForExit(15_000)) { KillAndDrain(process, stdout, stderr); return Array.Empty<string>(); }
             return ParseLauncherList(stdout.Result);
         }
         catch (System.ComponentModel.Win32Exception) { return Array.Empty<string>(); }
+    }
+
+    // Arrete un processus trop long, puis attend la fin de ses lectures : la mort du processus
+    // ferme ses flux. L'attente est bornee, un petit-fils detache pouvant garder un flux ouvert.
+    static void KillAndDrain(Process process, params Task[] reads)
+    {
+        process.Kill(entireProcessTree: true);
+        try { Task.WaitAll(reads, 5_000); }
+        catch (AggregateException) { }   // flux ferme pendant la lecture : sa sortie n'est pas utilisee
     }
 
     static IEnumerable<string> ParseLauncherList(string output) =>
@@ -248,8 +259,8 @@ public static class PythonNetLoader
             if (process == null) return null;
             // Lectures asynchrones : un interpreteur bloque ne doit pas bloquer la cellule.
             var stdout = process.StandardOutput.ReadToEndAsync();
-            _ = process.StandardError.ReadToEndAsync();   // draine stderr sans le lire
-            if (!process.WaitForExit(120_000)) { process.Kill(entireProcessTree: true); return null; }
+            var stderr = process.StandardError.ReadToEndAsync();   // draine stderr sans le lire
+            if (!process.WaitForExit(120_000)) { KillAndDrain(process, stdout, stderr); return null; }
             if (process.ExitCode != 0) return null;
 
             var json = JsonDocument.Parse(stdout.Result).RootElement;
