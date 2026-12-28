@@ -12,6 +12,17 @@
 # d'une PR suit les révisions du carnet).
 #
 # Empreinte des lignes de tolérance lues à la génération : 44136fa355b3678a
+#
+# Côté Rust (evcxr) : bibliothèque standard et crate locale `myia_nb`
+# (chemin `../../../Config/rust/myia_nb`).
+# Qualification : le seul composant importé est `myia_nb::pyrandom::PyRandom`,
+# qui rejoue le module `random` de CPython (MT19937 amorcé par init_by_array,
+# coeur `skforest::Mt19937` réemployé) ; parité CPython 3.13.16 couverte par
+# les tests de la crate `pyrandom.rs`. Graine 42, même ordre de tirages que
+# le jumeau Python (`choice` puis `randrange`). Déclaration dans l'inventaire
+# des copies MT19937 : ce carnet n'ajoute aucune copie, il importe la copie
+# partagée `myia_nb` (l'inventaire `scripts/notebook_tools/mt19937_inventaire.py`
+# recense les copies C#).
 - name: "SERRE-11-corps-quadratiques-reciprocite-quadratique"
   family: "SciencesCalcul/Mathematiques/Serre100"
   python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-11-corps-quadratiques-reciprocite-quadratique-Python.ipynb
