@@ -1,38 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-27T16:36:45.626348Z",
-   "runners": {
-    "myia-po-2028-linux-docker-2": {
-     "host": "myia-po-2028-linux-docker",
-     "slow": [
-      {
-       "job": "Always-on guards -- edited :: Always-on guards -- metadata + body",
-       "duration_minutes": 8.15,
-       "pool_median_minutes": 1.6,
-       "ratio": 5.09,
-       "conclusion": "success",
-       "run_id": 52134584223,
-       "job_id": 161209061138,
-       "started_at": "2026-12-27T16:03:33Z",
-       "completed_at": "2026-12-27T16:11:42Z"
-      },
-      {
-       "job": "Notebook outputs required (H.4 schema) :: Detect notebook changes (outputs-required)",
-       "duration_minutes": 2.78,
-       "pool_median_minutes": 0.82,
-       "ratio": 3.41,
-       "conclusion": "success",
-       "run_id": 52133245504,
-       "job_id": 161204923843,
-       "started_at": "2026-12-27T15:53:00Z",
-       "completed_at": "2026-12-27T15:55:47Z"
-      }
-     ]
-    }
-   }
-  },
-  {
    "ts": "2026-12-27T21:34:46.375027Z",
    "runners": {
     "myia-ai-01-wsl-1": {
@@ -106,6 +74,86 @@
        "job_id": 161604346969,
        "started_at": "2026-12-28T08:35:13Z",
        "completed_at": "2026-12-28T08:38:02Z"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "ts": "2026-12-28T20:17:58.120866Z",
+   "runners": {
+    "myia-po-2027-linux-docker-1": {
+     "host": "myia-po-2027-linux-docker",
+     "slow": [
+      {
+       "job": "Scripts & Notebook-Tools Tests :: Lot attribution tests",
+       "duration_minutes": 1.65,
+       "pool_median_minutes": 0.5,
+       "ratio": 3.3,
+       "conclusion": "success",
+       "run_id": 52376171867,
+       "job_id": 162004639099,
+       "started_at": "2026-12-28T20:12:53Z",
+       "completed_at": "2026-12-28T20:14:32Z"
+      }
+     ]
+    },
+    "myia-po-2026-wsl-3": {
+     "host": "myia-po-2026-wsl",
+     "slow": [
+      {
+       "job": "Notebook Execution Required :: Detect notebook changes",
+       "duration_minutes": 3.07,
+       "pool_median_minutes": 0.62,
+       "ratio": 4.97,
+       "conclusion": "success",
+       "run_id": 52372240772,
+       "job_id": 161991159871,
+       "started_at": "2026-12-28T19:48:35Z",
+       "completed_at": "2026-12-28T19:51:39Z"
+      },
+      {
+       "job": "GameTheory-Tests :: GameTheory pytest (600 collected)",
+       "duration_minutes": 6.88,
+       "pool_median_minutes": 1.75,
+       "ratio": 3.93,
+       "conclusion": "success",
+       "run_id": 52375952884,
+       "job_id": 162003899073,
+       "started_at": "2026-12-28T20:09:56Z",
+       "completed_at": "2026-12-28T20:16:49Z"
+      }
+     ]
+    },
+    "myia-po-2026-wsl-2": {
+     "host": "myia-po-2026-wsl",
+     "slow": [
+      {
+       "job": "Notebook Execution Required :: Detect notebook changes",
+       "duration_minutes": 5.72,
+       "pool_median_minutes": 0.62,
+       "ratio": 9.27,
+       "conclusion": "success",
+       "run_id": 52376039661,
+       "job_id": 162004194707,
+       "started_at": "2026-12-28T20:10:25Z",
+       "completed_at": "2026-12-28T20:16:08Z"
+      }
+     ]
+    },
+    "myia-po-2028-linux-docker-2": {
+     "host": "myia-po-2028-linux-docker",
+     "slow": [
+      {
+       "job": "Notebook Execution Required :: Static validation (H.1/H.3/C.1)",
+       "duration_minutes": 4.85,
+       "pool_median_minutes": 0.9,
+       "ratio": 5.39,
+       "conclusion": "success",
+       "run_id": 52368194393,
+       "job_id": 161977648384,
+       "started_at": "2026-12-28T19:25:49Z",
+       "completed_at": "2026-12-28T19:30:40Z"
       }
      ]
     }
