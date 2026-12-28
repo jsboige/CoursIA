@@ -1,0 +1,13 @@
+date: '2026-12-21'
+by: myia-po-2023:CoursIA-2
+python_sha: aebda9a6239530dc6e05aba1c6646abde6ff453e
+csharp_sha: 292defaa5ac7886d3c1adf590501aed67e9a5f1a
+content_python_sha: 94476d8bbf7e1c7e9ca263525bbbef492a85a890e856f17b79cbe90f3a9d835f
+content_csharp_sha: 4959ac8175725c5ec0e402133c2101de53f35935e73684cb102c7fc1bd436b22
+reason: 'Lecture firsthand des 3 carnets : la fournee 2 convertit les credits markdown-only
+  (noms reels Yasmine Nehad, Adam Benlaha -> login GitHub mesure nehadyasmine-creator)
+  de facon identique cote Python, C# et Rust (commit e0ac48d41b). Le drapeau ''python=structurel''
+  vient du commit main c41b3c132c (#32802, pont exercice 3 -> Complexity-03g, fusionne
+  apres l''audit du 2026-12-18) et non de cette fournee ; aucun code ni aucune sortie
+  touche.'
+audit_kind: manual

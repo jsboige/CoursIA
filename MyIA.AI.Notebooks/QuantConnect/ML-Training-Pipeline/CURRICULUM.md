@@ -56,7 +56,7 @@ Scripts for building multi-asset datasets.
 |--------|-------|--------|--------|
 | `stitch_crypto.py` | Bitstamp + Binance + yfinance | BTC/USD 1h continuous (2013-2024) | Done (~101K rows) |
 | `build_panier_anti_bias.py` | yfinance (26 symbols) | Multi-asset panier CSVs | Done (26/26 OK) |
-| `dezip_forex.py` | FXCM/Oanda zip archives | Forex bid/ask OHLCV | Done (16 files) |
+| `dezip_forex.py` | FXCM/Oanda zip archives | Forex bid/ask OHLCV | Done (all archives) |
 
 Data locations:
 - `datasets/yfinance/SPY_2015-01-01_2026-05-01.csv` — SPY daily baseline

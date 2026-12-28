@@ -13,14 +13,15 @@ echo "Racine du projet: $PROJECT_ROOT"
 
 # Charger les variables d'environnement depuis le fichier .env
 if [ -f "$PROJECT_ROOT/.env" ]; then
-    export $(grep -v '^#' "$PROJECT_ROOT/.env" | xargs)
+    source "$SCRIPT_DIR/_env.sh"
+    load_env_file "$PROJECT_ROOT/.env"
 else
     echo "ERREUR: Le fichier .env est introuvable à la racine du projet."
     exit 1
 fi
 
 # Chemin vers l'exécutable Python de l'environnement virtuel (lu depuis .env)
-VENV_PYTHON=$VENV_PYTHON_PATH
+VENV_PYTHON="${VENV_PYTHON_PATH:-}"
 echo "Environnement virtuel cible: $VENV_PYTHON"
 
 # Chemin vers le fichier requirements.txt
@@ -42,11 +43,11 @@ fi
 echo "Installation des dépendances depuis '$REQUIREMENTS_FILE'..."
 echo "---------------------------------------------------------"
 
-$VENV_PYTHON -m pip install -r "$REQUIREMENTS_FILE"
+"$VENV_PYTHON" -m pip install -r "$REQUIREMENTS_FILE"
 
 # Installation des navigateurs pour Playwright
 echo "Installation des navigateurs pour Playwright..."
-$VENV_PYTHON -m playwright install
+"$VENV_PYTHON" -m playwright install
 
 echo "---------------------------------------------------------"
 echo "Installation terminée."

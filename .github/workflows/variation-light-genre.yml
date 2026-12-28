@@ -103,6 +103,7 @@ jobs:
           sparse-checkout: |
             scripts/variation_light_cap.py
             scripts/grain_tag.py
+            scripts/grain_tag_parse.py
       - name: G-VAR-2/3 by GENRE (TIER-INFLATION, GENRE-RUN, CAP-EXCEEDED, GENRE-MISMATCH)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

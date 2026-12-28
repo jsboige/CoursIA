@@ -188,7 +188,7 @@ families:
 
   RL:
     kernel: python3
-    path: MyIA.AI.Notebooks/RL
+    path: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement
     strategy: papermill
     timeout: 300
     acceptance:

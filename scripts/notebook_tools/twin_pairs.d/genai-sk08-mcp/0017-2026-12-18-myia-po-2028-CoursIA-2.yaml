@@ -1,0 +1,10 @@
+date: '2026-12-18'
+by: myia-po-2028:CoursIA-2
+python_sha: 208b0396255654c0020472a65ce0cdf081736086
+csharp_sha: 9e5e65837304b95d4256d8e3dcf92e6901dc14d0
+content_python_sha: 87778176e91a18b94201d37db2e718d1ff6df004f394ce828a5a1ea0163f6899
+content_csharp_sha: a4c88750897ed29e8a697bc61d8e4e98bf2a76999486a9e827b069c77f58f18c
+reason: 'Re-baseline apres re-execution du jumeau Python (convergence kernel #23384)
+  : jumeau C# byte-identique a main, parite native-both intacte ; attestation, pas
+  reparation ; --update en DERNIERE operation (cf #8957)'
+audit_kind: manual

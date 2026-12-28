@@ -1,0 +1,12 @@
+date: '2026-12-19'
+by: myia-po-2025:CoursIA
+python_sha: bec11a63cea5170748b5325daa21caa0fc79d173
+csharp_sha: b36a625db1b5c988d81ea2a98fa6860d0826f102
+content_python_sha: d37868f6da5c9fbeb83b58c82ada9a146820cbb86baa2d6e4c338f600ab3e4f7
+content_csharp_sha: e437fd49d8b5a3a41947f76182895fcc5fa8d4445e299fdda93ea87911e97108
+reason: 'Lecture des sources Python et C# : objectifs et instances differents ; Python
+  minimise apres-midi et paires enseignant-jour, C# ajoute retour arriere borne et
+  CP-SAT apres-midi. Corrections Markdown Python explicites, sans modification du
+  modele ; images non examinees. Presentation C# d optimalite du retour arriere reste
+  a corriger sous #33046.'
+audit_kind: manual

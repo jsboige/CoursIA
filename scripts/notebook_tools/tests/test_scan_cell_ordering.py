@@ -17,6 +17,7 @@ from scan_cell_ordering import (  # noqa: E402
     _lines,
     scan_section_order,
     scan_exercise_order,
+    scan_partie_order,
     scan_enchainement,
     scan_consecutive_code,
     scan_interp_output_anchor,
@@ -165,6 +166,65 @@ class TestExerciseOrder:
             _md("### Exercice 2 : todo"),
         ]
         assert scan_exercise_order(cells) == []
+
+
+# ---------------------------------------------------------------------------
+# scan_partie_order
+# ---------------------------------------------------------------------------
+
+class TestPartieOrder:
+    def test_clean_ascending(self):
+        cells = [_md("## Partie 1 : A"), _md("## Partie 2 : B"), _md("## Partie 3 : C")]
+        assert scan_partie_order(cells) == []
+
+    def test_backwards_flagged_high(self):
+        # QC-Py-28 pattern: Partie 7 -> 6 -> 5 (global reversal).
+        cells = [_md("## Partie 7 : A"), _md("## Partie 6 : B"), _md("## Partie 5 : C")]
+        findings = scan_partie_order(cells)
+        assert len(findings) == 2
+        assert all(f["category"] == "PARTIE_ORDER" for f in findings)
+        assert all(f["severity"] == "HIGH" for f in findings)
+
+    def test_first_backwards_finding_message(self):
+        cells = [_md("## Partie 3 : A"), _md("## Partie 2 : B")]
+        findings = scan_partie_order(cells)
+        assert len(findings) == 1
+        assert findings[0]["cell_index"] == 1
+        assert "Partie 2 appears after Partie 3" in findings[0]["message"]
+
+    def test_reset_to_one_is_new_group(self):
+        # A second numbering block restarting at 1 is legitimate, not a regression.
+        cells = [
+            _md("## Partie 1 : A"),
+            _md("## Partie 2 : B"),
+            _md("## Partie 1 : C"),
+            _md("## Partie 2 : D"),
+        ]
+        assert scan_partie_order(cells) == []
+
+    def test_prose_mention_not_counted(self):
+        # A "Partie 3" in prose (not a header) must NOT set the running max,
+        # or a later legitimate "Partie 2" would be falsely flagged.
+        cells = [
+            _md("## Partie 1 : A"),
+            _md("Comme vu precedemment, la Partie 3 fait reference a ceci."),
+            _md("## Partie 2 : B"),
+        ]
+        assert scan_partie_order(cells) == []
+
+    def test_star_rule_prefix_header_matched(self):
+        # QC-Py-28 pattern: "***\n\n## Partie N" -- header on the 3rd line.
+        cells = [_md("***\n\n## Partie 7 : A"), _md("***\n\n## Partie 6 : B")]
+        findings = scan_partie_order(cells)
+        assert len(findings) == 1
+        assert findings[0]["cell_index"] == 1
+
+    def test_fenced_code_not_a_header(self):
+        cells = [
+            _md("## Partie 1 : A\n```python\n# Partie 5 : fake\n```"),
+            _md("## Partie 2 : B"),
+        ]
+        assert scan_partie_order(cells) == []
 
 
 # ---------------------------------------------------------------------------

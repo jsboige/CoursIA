@@ -1,7 +1,7 @@
 - name: "RL-04b-Bandits-Terrain-Collectif C#"
-  family: RL
-  python: MyIA.AI.Notebooks/RL/RL-04b-Bandits-Terrain-Collectif-Python.ipynb
-  csharp: MyIA.AI.Notebooks/RL/RL-04b-Bandits-Terrain-Collectif-CSharp.ipynb
+  family: ML/ApprentissageParRenforcement
+  python: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04b-Bandits-Terrain-Collectif-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04b-Bandits-Terrain-Collectif-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: |
@@ -18,6 +18,7 @@
     grandeurs stochastiques sont les resultats PROPRES du jumeau, nommes «
     Note de parite » en prose, jamais assertees contre numpy.
   known_differences:
+    - "Re-baseline 2026-12-19 (myia-po-2024:CoursIA, geste A #17417) : déplacement de la série RL vers ML/ApprentissageParRenforcement. Les deux carnets sont déplacés ; leur cellule md 27 porte trois liens réécrits. La cellule de code 2 du jumeau Python désigne le dossier de la série sous son nouveau nom (`ML` / `ApprentissageParRenforcement`) et ce carnet est ré-exécuté les 2026-12-18 et 2026-12-19 (0 erreur), sorties identiques à celles de main ; le jumeau C# n'a aucune cellule de code changée et n'est pas ré-exécuté. Les écarts de la paire listés ci-dessous sont inchangés."
     - "Socle sorti du carnet (2026-12-08, myia-po-2026:CoursIA, #30042) : les cellules 2 a 8 (generateur xorshift64*, classes de bandits, outils SVG, run_agent, quatre agents) sont deplacees a l'octet dans le fichier voisin rl04_bandits.csx, homologue de rl04_bandits.py cote Python, et chargees par une cellule #load « rl04_bandits.csx » -- premiere utilisation de #load dans un carnet du depot. Le carnet passe de 38 a 33 cellules (13 cellules de code) et de 17 848 a 13 604 de charge. Re-execution .net-csharp : 13/13, 0 erreur ; les 11 cellules d'experience conservees rendent des sorties identiques a la tete precedente, figures SVG comprises ; la cellule #load rend les sept confirmations des anciennes cellules. Un fichier charge par #load ne transmet pas ses using aux cellules suivantes (erreur CS0103) : la cellule d'environnement garde les siens, inchangee."
     - "Enregistrement de livraison (2026-12-07, myia-po-2024:CoursIA-2, #30786) : jumeau C# de RL-04b-Bandits-Terrain-Collectif-Python.ipynb, execution reelle de bout en bout sur le noyau .net-csharp (38 cellules : 19 cellules de code executees, 0 erreur, 3 exercices en stub compilable, 2 figures SVG a la main). Premiere attestation ecrite par check_twin_parity --update, en DERNIERE operation."
     - "Decoupe C# (l'objet de cette PR) : avant cette PR, le carnet C# RL-04-Bandits-Manchots-CSharp.ipynb portait le parcours complet des deux cotes Python sur un seul carnet de 79 cellules (capstone + accretion) ; sa decoupe etait signalee en attente dans la paire RL-04 (known_differences, issue fille #30042). Elle est faite des deux cotes ici : le capstone C# passe de 79 a 55 cellules (31 a 21 de code) et ne garde que le terrain stationnaire, et ce jumeau porte la couche « terrains non stationnaires + collectif » en un carnet autonome (38 cellules a sa creation, 33 apres le #load decrit ci-dessus), aligne sur la decoupe Python deja sur main (RL-04 capstone + RL-04b accretion). Les cellules sont portees cellule a cellule depuis le carnet jumeau 79 cellules (socle, classes de base, agents, figures, terrains, collectif) ; les numeros d'exercice de la couche collective sont renumeres (MCL et essaim reprennent la suite des exercices du capstone : 5 et 6)."

@@ -4,33 +4,16 @@
 
 set -euo pipefail
 
-# Fonction pour charger les variables d'environnement depuis un fichier .env
-load_env_variables() {
-    local path="${1:-.env}"
-    if [ -f "$path" ]; then
-        while IFS= read -r line || [ -n "$line" ]; do
-            line="$(echo "$line" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
-            case "$line" in
-                ""|\#*) continue ;;
-            esac
-            key="${line%%=*}"
-            value="${line#*=}"
-            if [ "$key" != "$line" ]; then
-                key="$(echo "$key" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
-                value="$(echo "$value" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | sed 's/^"//;s/"$//')"
-                export "$key=$value"
-            fi
-        done < "$path"
-    fi
-}
-
 # Definir le chemin de base du projet
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 project_root="$(dirname "$script_dir")"
 echo "Racine du projet: $project_root"
 
-# Charger les variables du fichier .env
-load_env_variables "$project_root/.env"
+# Charger les variables du fichier .env (s'il existe)
+source "$script_dir/_env.sh"
+if [ -f "$project_root/.env" ]; then
+    load_env_file "$project_root/.env"
+fi
 
 # Chemin vers l'environnement virtuel Python (lu depuis .env)
 venv_path="${VENV_PYTHON_PATH:-}"

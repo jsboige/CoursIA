@@ -451,7 +451,10 @@ def build_graph(
     if taxonomy is not None:
         taxonomy_uri = URIRef(BASE + "taxonomy/" + quote(taxonomy, safe=""))
         graph.add((taxonomy_uri, RDF.type, VOCAB.Taxonomy))
-        graph.add((taxonomy_uri, RDFS.label, Literal(taxonomy)))
+        # Le libellé est le nom français de la taxonomie (nom du fichier, que
+        # `query_curriculum._taxonomy_of` affiche) : il porte sa langue comme
+        # les autres rdfs:label de l'export (#32111).
+        graph.add((taxonomy_uri, RDFS.label, Literal(taxonomy, lang="fr")))
 
     if emit_structure:
         series_uri = URIRef(BASE + "serie/" + quote(data["series"], safe=""))

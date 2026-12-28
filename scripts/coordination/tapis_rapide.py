@@ -33,7 +33,7 @@ from coordination.tapis_marqueurs import (
     _FENCE_RE, _MARQUEUR_RE, Evt, _age, _dt, _iso, _rouverte,
     claims_ouverts, evenements, lane_de_pr)
 from coordination.tapis_hors_flotte import ecart_hors_flotte
-from coordination.tapis_labels import ecart_label
+from coordination.tapis_labels import ecart_label, ecarts_doublons
 from coordination.tapis_service import texte  # sortie texte, aussi lue par les tests
 from coordination.tapis_visites import evenements_info
 # Le predicat du plafond hebdomadaire des EPICs (#30488) : le MEME module que
@@ -51,7 +51,7 @@ LABEL_CONSOLIDATION = "consolidation"
 # Login partage : la lane habilitee a degeler se lit dans le marqueur, pas dans l'auteur.
 LANES_DEGEL = frozenset({"myia-ai-01:CoursIA", "myia-po-2025:CoursIA-2"})
 # EPAISSE, SATURE : barrieres de FOND d'un CONTENEUR (#26973) ; PAUSE : [RELEASED] conditionnelle (#27726).
-CODES = ("HORSFLOTTE", "LABEL", "GEL", "EPAISSE", "PAUSE", "LIVREE", "MERGEE",
+CODES = ("HORSFLOTTE", "LABEL", "DOUBLON", "GEL", "EPAISSE", "PAUSE", "LIVREE", "MERGEE",
          "COUVERTE", "PLAFOND", "ORIGAMI", "RECLAMEE", "SATURE")
 
 _CITE_RE = re.compile(r"#(\d+)\b")
@@ -205,6 +205,7 @@ def _decider(e: Etat, it: dict, evts: list[Evt], ancetres: list[int], ctx: dict)
         # LABEL : les exclusions posees en DONNEES (un label) -- l'urne de
         # cloture et la pause (#28114) ; la table est dans `tapis_labels`.
         ("LABEL", lambda: ecart_label(e.labels)),
+        ("DOUBLON", lambda: ctx["doublons"].get(e.numero)),
         ("GEL", lambda: _gel(e.numero, it.get("body") or "", evts, ancetres)),
         ("EPAISSE", lambda: tapis_sature.epuise(e, it.get("comments") or [])),
         # LIVREE se tait pendant la REPRISE : la preuve a retire l'ecart, les
@@ -254,7 +255,8 @@ def _contexte(lecture: gh_bulk.Lecture, lane: str, maintenant: datetime,
            # Les numeros encore ouverts (issues ET PRs) : la levee d'une pause
            # se mesure sur l'etat de la cible citee (#27726).
            "ouverts": set(ouvertes) | {pr["number"] for pr in lecture.prs
-                                       if pr.get("number")}}
+                                       if pr.get("number")},
+           "doublons": ecarts_doublons(lecture.issues)}
     return ouvertes, parents, filles, ctx
 
 

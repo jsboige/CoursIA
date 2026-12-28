@@ -1,0 +1,12 @@
+date: '2026-12-18'
+by: myia-po-2025:CoursIA
+python_sha: 01149d397c051a9aef7523b0607b47f56b31e57b
+csharp_sha: 586d33460f5fbd2e1ee2ee10666ede3b7473a9bb
+content_python_sha: 9554b2e05200b4ba497d8b5ee0e5a71c32fafd09e9cefe145eade656aa7e76c9
+content_csharp_sha: 6c8c2f1711576151b39c66f50564075ea24185c6d759a6ddd4dc8c964e019ef0
+rust_sha: 5e46b82ecc732000a8f17006370a7522632778b8
+content_rust_sha: 96d7c2e99a61004171bd7fcd48d691ca8ca0036c88c8e818754b02a358b2f585
+reason: 'Lecture des trois conclusions et du diff : correction commune de la portee
+  des profils manipulables, deux hypotheses explicitement bornees dans la section
+  Python ; code et sorties inchanges.'
+audit_kind: manual

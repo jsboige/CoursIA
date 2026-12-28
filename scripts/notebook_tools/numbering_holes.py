@@ -74,7 +74,7 @@ REFERENCE_ROOTS = (
     "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques",
     "MyIA.AI.Notebooks/SymbolicAI/Lean",
     "MyIA.AI.Notebooks/GameTheory",
-    "MyIA.AI.Notebooks/RL",
+    "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement",
     "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer",
     "MyIA.AI.Notebooks/Probas/PyMC",
     "MyIA.AI.Notebooks/Probas/Infer",

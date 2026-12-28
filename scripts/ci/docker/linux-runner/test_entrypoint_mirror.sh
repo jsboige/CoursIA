@@ -111,7 +111,10 @@ echo "Test 2 : slot froid -- clone --shared du miroir, alternates, origin HTTPS"
     ko "T2 alternates absent/faux : $(cat "$R/.git/objects/info/alternates" 2>/dev/null)"
   fi
   url="$(git -C "$R" remote get-url origin 2>/dev/null)"
-  if [ "$url" = "$REMOTE" ]; then
+  # #26468 : l'origin attendu est l'URL SANS `.git` -- celle que
+  # actions/checkout@v4 compare (src/url-helper.ts l.20). Avec le suffixe,
+  # l'action juge l'origin different, repond `remove` et detruit le semis.
+  if [ "$url" = "${REMOTE%.git}" ]; then
     ok "T2 origin remis sur HTTPS ($url)"
   else
     ko "T2 origin laisse sur '$url' -- les jobs fetcheraient un depot local"

@@ -59,6 +59,10 @@ Le compagnon C# utilise .NET Interactive `.net-csharp`, .NET 9 et la BCL. Les li
 
 [01b — Kraft–McMillan et Huffman en Lean](Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb) accompagne les codes préfixes et le décodage de 01–02. Il expose les définitions, les théorèmes et leurs hypothèses, jusqu'à l'optimalité de Huffman. Il suppose la lecture d'arbres binaires, des raisonnements par induction et un noyau Lean préparé avec le projet [Compression_lean](Compression_lean/README.md).
 
+### Autour de 03 — LZMA et LZMA2 (Recherche)
+
+[03b — LZMA et LZMA2 : un codeur à portée guidé par un modèle](Compression-03b-LZMA-LZMA2-Python.ipynb) prolonge le 03 en remplaçant les champs de largeur fixe par un codeur à portée et des compteurs de probabilité, comme dans un codec réel. Le carnet réécrit depuis la spécification le codeur à portée, les arbres de longueur et de distance, les répétitions, la machine à 12 états puis l'encapsulation LZMA2 en chunks ; il vérifie l'aller-retour octet pour octet contre la bibliothèque `lzma` de Python et mesure sur un extrait du Horla ce que chaque ingrédient apporte.
+
 ### Autour de 04 — choisir un codec (Recherche)
 
 [04b — Codecs et front de Pareto](Compression-04b-CodecsSOTA-Pareto-Python.ipynb) · [jumeau C#](Compression-04b-CodecsSOTA-Pareto-CSharp.ipynb) compare les bibliothèques présentes sur des textes, des données structurées et des octets aléatoires. Après 03–04, on apprend à lire un front de Pareto : un codec est dominé si un autre est à la fois plus rapide et plus économe sur le banc choisi. Le front d'encodage peut différer de celui de décodage. Les niveaux d'un même codec déplacent aussi ce compromis.

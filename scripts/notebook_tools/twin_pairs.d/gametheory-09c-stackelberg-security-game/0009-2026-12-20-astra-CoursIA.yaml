@@ -1,0 +1,13 @@
+date: '2026-12-20'
+by: astra:CoursIA
+python_sha: ba8f5c1f09a3315c2066431626aa741f99fc00d9
+content_python_sha: c14b2519064dfad5eb8d702b187e631343ffaca152d092d0e2e037927e5b3249
+csharp_sha: f80e4807f42d0ffb9fad761e83f0a9dd3d7ad749
+content_csharp_sha: c603b6acc13378527573af6a2226149e152930b203cc240f7d9b718d20330c1e
+rust_sha: d0f4e05e6911ae250447ef3b9cea742395adbd62
+content_rust_sha: a1864479f9092e26c8bea06f7e4b7af4887cfe91997d5da4777f3fb914c5e594
+reason: Navigation de GameTheory-09c-Stackelberg-SecurityGame-CSharp vers GameTheory-09c-Stackelberg-SecurityGame-Rust.ipynb,
+  cible vérifiée sur main à 703843dc83e6. Seul ce lien change dans la première cellule Markdown.
+  Les 10 cellules de code C#, leurs sorties et les métadonnées sont identiques à la base.
+  Les autres éditions restent intactes.
+audit_kind: manual

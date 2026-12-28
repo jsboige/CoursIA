@@ -1,0 +1,13 @@
+date: '2026-12-21'
+by: myia-po-2023:CoursIA-2
+python_sha: 10799f1ac53c0ea8a813fe07c47edb158a0d2da7
+csharp_sha: c82a0abf83826d29af4323ff1c90d9a936e42d68
+content_python_sha: aad1e090ca3ec992f3115d320c63465908fc5b2690cd974f578907fe7c5c2b46
+content_csharp_sha: 973f3821471acdbaf24935e16e51c384c34707d51036a8e21fdbe1db18140f2e
+reason: 'Lecture firsthand des 2 carnets : la fournee 3 convertit les credits markdown-only
+  (nom reel Tristan Dhersin -> login GitHub mesure TristanBrouille) de facon identique
+  cote Python et C# (commit ac6f9e8f2f). Le drapeau ''csharp=structurel'' vient des
+  enrichissements main 713d4e78da (#31852), 1d46ecbada (#30141) et c4be23056c (#30011),
+  fusionnes apres l''audit du 2026-12-03, et non de cette fournee ; aucun code ni
+  aucune sortie touche.'
+audit_kind: manual

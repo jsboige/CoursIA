@@ -153,13 +153,15 @@ def test_rollup_names_reads_both_shapes():
 
 
 def _candidate(number, mergeable_state="clean", base_changed_at=None,
-               last_pr_run_at=None, subject="feat: x", author="jsboige"):
+               last_pr_run_at=None, subject="feat: x", author="jsboige",
+               body=""):
     return {
         "number": number,
         "mergeable_state": mergeable_state,
         "base_changed_at": base_changed_at,
         "last_pr_run_at": last_pr_run_at,
         "head_subject": subject,
+        "head_body": body,
         "author_login": author,
     }
 
@@ -218,6 +220,30 @@ def test_skip_ci_token_in_head_subject():
     assert cause == "skip_ci"
     assert "[skip ci]" in detail
     assert "un nouveau push" in remediation_for(cause, detail)
+
+
+def test_skip_ci_token_in_head_body():
+    # #32688 : le marqueur agit sur le MESSAGE complet -- un marqueur cite
+    # dans le CORPS eteint les workflows de la PR aussi (mesure du 2026-12-17,
+    # PR #32498 : 0 run cree avec le marqueur dans le corps, 16 runs apres un
+    # amend du message seul). La cause doit etre reconnue, et le detail doit
+    # nommer la POSITION.
+    pr = _candidate(32688, subject="fix(ci,#32498): le temoin de la promesse",
+                    body="la forme ` on main [skip ci]` est mesuree sur main")
+    cause, detail = prescribe(pr)
+    assert cause == "skip_ci"
+    assert "(corps)" in detail
+    assert "[skip ci]" in detail
+    assert "amend" in remediation_for(cause, detail)
+
+
+def test_un_message_sans_marqueur_ne_tombe_pas_en_skip_ci():
+    # Le contre-temoin : un corps qui PARLE du marqueur sans le porter
+    # (ecrit avec un espace) ne doit pas etre lu comme la cause.
+    pr = _candidate(32688, subject="fix(ci): le temoin",
+                    body="la forme on main skip ci est mesuree sur main")
+    cause, _ = prescribe(pr)
+    assert cause == "unknown"
 
 
 def test_bot_pr_is_structural():

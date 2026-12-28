@@ -46,6 +46,23 @@ def test_build_graph_splits_internal_and_external(tmp_path) -> None:
     assert data["external"] == {"Mathlib": 2}
 
 
+def test_build_graph_pose_les_cles_du_graphe_dans_lordre_trie(tmp_path) -> None:
+    """Les cles du graphe sont posees dans l'ordre TRIE : charge utile stable.
+
+    Les cles naissaient de l'iteration d'un `set` -- donc d'un ordre qui
+    depend du germe de hachage. Deux executions de la meme mesure donnaient
+    deux JSON differents, et un `max(..., key=len)` tranchait au hasard
+    entre deux chaines de meme longueur.
+    """
+    mod = _load()
+    for index in range(12):
+        chemin = tmp_path / f"Conway/M{index:02d}.lean"
+        chemin.parent.mkdir(parents=True, exist_ok=True)
+        chemin.write_text("", encoding="utf-8")
+    data = mod.build_graph(tmp_path)
+    assert list(data["graph"]) == sorted(data["graph"])
+
+
 def test_build_graph_excludes_lake_build_dirs(tmp_path) -> None:
     """.lake/ (deps vendorisees) et build/ ne sont pas des modules du lake."""
     mod = _load()

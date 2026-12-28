@@ -1,0 +1,12 @@
+date: '2026-12-17'
+by: myia-po-2024:CoursIA-2
+python_sha: 3a0441381396707762ffe28204b4b7621b2b68af
+csharp_sha: d7839e5eb501673ca5aba2e98ed6cb69c4362fdf
+content_python_sha: 630172f56ae9614a96154217ed5a8e857c6ecca631feb44b1a68e90201036101
+content_csharp_sha: 8b018ea89b7e9c731d96fb89c9b5c336f8e3bb8a2740f3ff7d1c071376e65e68
+reason: 'Cote Python : audit pedagogique #32488 (grille G1-G9) - cellule 0 (retrait
+  puce prerequis G1 + bloc ### References en tete G2) et cellule 25 (reference pendulaire
+  8.3/8.4 G6-b), markdown seul, 0 cellule de code / 0 sortie modifiee. Cote C# : blob
+  inchange (== origin/main == audit precedent), aucune de ces structures (Prerequis,
+  References, 8.3/8.4, Ressources) ; diff vide. Asymetrie assumee : correctifs Python-only.'
+audit_kind: manual

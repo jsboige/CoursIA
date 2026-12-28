@@ -94,7 +94,7 @@ _BOT_RE = re.compile(r"\bNanoClaw\b|\bHermes\b|\bclusterManager(?:-Myia)?\b")
 # Le mot seul n'est pas un verdict : un carnet de recherche legitime
 # emploie « Axe 2 » comme STRUCTURE de travail (« ### Axe 2 :
 # sophistication structurelle (OLS augmente) », carnet
-# `m5_hmm_regime_research.ipynb`, mesure du 2026-11-09 : passage dense par
+# `QCPipeline-12-M5-HMM-Regime-Research-Python.ipynb`, mesure du 2026-11-09 : passage dense par
 # le SEUL marqueur `verdict`, score 2, densite 37).
 #
 # Les deux conditions sont necessaires, chacune pour un cas mesure :

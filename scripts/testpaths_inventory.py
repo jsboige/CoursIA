@@ -541,10 +541,8 @@ def verify_test_cwd_verdict(
 
     Une entrée de `WORKFLOW_TEST_CWD` est valide si le workflow porte un
     `test-cwd: <dir>` égal au périmètre, ou un couple `test-cwd: <dir>` /
-    `test-args: <arg>` dont la jointure normalisée donne le périmètre. Le
-    produit cartésien des valeurs du fichier est volontairement large : toute
-    jointure acceptée est réellement écrite dans le fichier, et un chemin qui
-    n'y figure pas rougit — c'est la dérive que ce contrôle doit attraper.
+    `test-args: <arg>` de la même entrée de liste dont la jointure normalisée
+    donne le périmètre. Les entrées distinctes ne sont jamais croisées.
 
     L'appelant a déjà MESURÉ : `workflow_texts` associe à chaque workflow
     déclaré le TEXTE de son fichier (`None` si le fichier est absent). Le
@@ -559,13 +557,36 @@ def verify_test_cwd_verdict(
         if text is None:
             problems.append(f"workflow déclaré introuvable: {wf_rel}")
             continue
-        cwds = re.findall(r"test-cwd:\s*(\S+)", text)
-        # `test-args` peut porter des drapeaux (`-n $XDIST_N`) : seule la
-        # première valeur non vide compte, et un drapeau ne produira jamais une
-        # jointure égale à un périmètre réel.
-        args = re.findall(r"test-args:\s*\"?([^\s\"]+)", text) or ["."]
-        joints = {posixpath.normpath(c) for c in cwds}
-        joints |= {posixpath.normpath(f"{c}/{a}") for c in cwds for a in args}
+        joints: set[str] = set()
+        entry_indent: int | None = None
+        fields: dict[str, str] = {}
+
+        def flush_entry() -> None:
+            cwd = fields.get("test-cwd")
+            if cwd:
+                joints.add(posixpath.normpath(cwd))
+                arg = fields.get("test-args", "").split()
+                if arg and not arg[0].startswith("-"):
+                    joints.add(posixpath.normpath(f"{cwd}/{arg[0]}"))
+
+        for line in text.splitlines():
+            stripped = line.lstrip(" ")
+            if not stripped or stripped.startswith("#"):
+                continue
+            indent = len(line) - len(stripped)
+            if entry_indent is not None and indent <= entry_indent:
+                flush_entry()
+                fields = {}
+                entry_indent = None
+            if stripped.startswith("- "):
+                entry_indent = indent
+                stripped = stripped[2:]
+            elif entry_indent is None or indent != entry_indent + 2:
+                continue
+            match = re.fullmatch(r"(test-cwd|test-args):\s*(.*?)\s*", stripped)
+            if match:
+                fields[match.group(1)] = match.group(2).strip("\"'")
+        flush_entry()
         for perim in perimeters:
             if posixpath.normpath(perim) not in joints:
                 problems.append(

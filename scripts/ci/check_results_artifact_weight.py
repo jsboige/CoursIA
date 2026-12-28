@@ -63,7 +63,7 @@ def _repo() -> Path:
 
 def _git(args: list[str]) -> subprocess.CompletedProcess[bytes]:
     return subprocess.run(
-        ["git", *args], cwd=_repo(), capture_output=True,
+        ["git", "-c", "core.quotePath=false", *args], cwd=_repo(), capture_output=True,
     )
 
 

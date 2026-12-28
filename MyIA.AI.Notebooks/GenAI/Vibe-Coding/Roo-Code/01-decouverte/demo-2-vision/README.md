@@ -23,13 +23,16 @@ Claude, le modèle qui alimente Roo, possède des capacités multimodales qui lu
 
 ### 1. Préparation de l'environnement
 
-1. Assurez-vous que le contenu du répertoire workspace est initialisé :
+1. Depuis `Roo-Code/`, préparez votre espace de travail :
+   ```powershell
+   ./Scripts/prepare-workspaces.ps1 -UserName "VotreNom"    # Windows
    ```
-   ./prepare-workspaces.ps1 -UserName "VotreNom"   # Windows
+   ```bash
+   ./Scripts/prepare-workspaces.sh --user-name "VotreNom"   # Linux / macOS
    ```
    Remplacez "VotreNom" par votre nom d'utilisateur souhaité.
 
-2. Dans l'explorateur de fichiers VSCode, naviguez jusqu'au dossier `01-decouverte/demo-2-vision/workspace`
+2. Dans l'explorateur de fichiers VSCode, naviguez jusqu'au dossier `workspaces/VotreNom/01-decouverte/demo-2-vision`
 
 3. Ouvrez le panneau Roo en cliquant sur l'icône Roo dans la barre latérale
 

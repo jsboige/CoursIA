@@ -25,11 +25,11 @@ Trois principes.
 
 Ce que le module ne fait pas (declare, et verifie par les tests)
 ---------------------------------------------------------------
-- Il n'execute pas tout le langage v2. Le vocabulaire descriptif de #26242
-  porte 35 symboles (mesure sur la tete ``e94c4d66be`` de la PR #30423) ; 18
-  ont une semantique ici, et les 17 autres sont nommes un par un dans
-  ``NON_EXECUTABLE`` : ce sont les primitives des cas bornes, des chaines et de
-  l'unicite, elles viendront avec les recettes qui les emploient. Un test
+- Il n'execute pas tout le langage descriptif de #26242. La mesure historique
+  sur la tete ``e94c4d66be`` comptait 35 symboles ; la version 3 ajoute deux
+  predicats BUG+1. Les symboles sans semantique ici sont nommes un par un dans
+  ``NON_EXECUTABLE`` : ce sont des primitives des cas bornes, des chaines et de
+  l'unicite. Un test
   verifie que les deux ensembles partitionnent ``VOCABULARY`` quand le module
   descriptif est disponible.
 - Il ne fait aucune recherche, aucun retour arriere : ``solve`` n'applique que
@@ -249,7 +249,8 @@ EXECUTABLE_VOCABULARY: Mapping[str, str] = {
 NON_EXECUTABLE: frozenset[str] = frozenset({
     "P", "K", "SHARE", "RECT", "DIAG", "EMPTY", "SOLVED",
     "S", "W", "ALT", "PATH", "COLOR", "CONFLICT", "OUT",
-    "NEQ", "HYP_UNIQUE", "UNKNOWN",
+    "NEQ", "HYP_UNIQUE", "BUG_BIVALUES", "BUG_TWICE", "UNKNOWN",
+    "XOR_CANDIDATES", "OPPOSITE_CONFLICTS",
 })
 
 

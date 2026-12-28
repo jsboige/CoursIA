@@ -1,0 +1,11 @@
+date: '2026-12-20'
+by: astra:CoursIA
+python_sha: c071e487938d76e0b503a6a50d53c3e4619c5cc4
+content_python_sha: ceeee32fe0bc2df649caebb0af221cdb138c6e6dc3a1a804d01165a0eb3f4332
+csharp_sha: cc46a990404d77705760d2268ce099df556a17d6
+content_csharp_sha: d5a8dfc837bbd4ce844b8765089888f82b8ca83f75ba6b0ec5928f37b1dd6080
+reason: Navigation de GameTheory-16j-Screening-Loyer-Information-CSharp vers GameTheory-16j-Screening-Loyer-Information-Rust.ipynb,
+  cible vérifiée sur main à 703843dc83e6. Seul ce lien change dans la première cellule Markdown.
+  Les 8 cellules de code C#, leurs sorties et les métadonnées sont identiques à la base. Les
+  autres éditions restent intactes.
+audit_kind: manual

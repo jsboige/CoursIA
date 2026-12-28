@@ -45,6 +45,7 @@ __all__ = [
     "agreement_report",
     "chance_kappa_distribution",
     "cohen_kappa",
+    "ordinal_cohen_kappa",
     "group_by_annotator",
     "interpret_kappa",
     "pairwise_agreement",
@@ -155,6 +156,58 @@ def cohen_kappa(
         "marginals": {"a": marg_a, "b": marg_b},
         "undefined_reason": reason,
         "interpretation": interpret_kappa(kappa),
+    }
+
+
+def ordinal_cohen_kappa(
+    labels_a: Sequence[Any],
+    labels_b: Sequence[Any],
+    *,
+    categories: Sequence[Any],
+    weights: str = "linear",
+) -> dict[str, Any]:
+    """Kappa ordinal : penalise les desaccords selon la distance entre rangs.
+
+    ``categories`` donne l'ordre complet, y compris les niveaux non observes :
+    les niveaux sont supposes equidistants. ``weights`` vaut ``linear`` ou
+    ``quadratic``. Le resultat mesure un accord, pas une validite contre une
+    reference humaine ; il ne remplace pas un seuil defini pour le kappa nominal.
+    Les desaccords observe et attendu sont normalises entre 0 et 1.
+    """
+    cats = list(categories)
+    if len(cats) < 2 or len(set(cats)) != len(cats):
+        raise ValueError("deux categories distinctes au moins sont requises")
+    if weights not in {"linear", "quadratic"}:
+        raise ValueError("weights doit valoir 'linear' ou 'quadratic'")
+
+    nominal = cohen_kappa(labels_a, labels_b, categories=cats)
+    confusion = nominal["confusion"]
+    marg_a = nominal["marginals"]["a"]
+    marg_b = nominal["marginals"]["b"]
+    exponent = 1 if weights == "linear" else 2
+    distances = {
+        (a, b): (abs(i - j) / (len(cats) - 1)) ** exponent
+        for i, a in enumerate(cats)
+        for j, b in enumerate(cats)
+    }
+    observed = sum(
+        distances[a, b] * confusion[a][b] / nominal["n"]
+        for a in cats for b in cats
+    )
+    expected = sum(
+        distances[a, b] * marg_a[a] * marg_b[b]
+        for a in cats for b in cats
+    )
+    return {
+        "kappa": None if expected == 0 else 1 - observed / expected,
+        "n": nominal["n"],
+        "categories": cats,
+        "weights": weights,
+        "observed_disagreement": observed,
+        "expected_disagreement": expected,
+        "confusion": confusion,
+        "marginals": nominal["marginals"],
+        "undefined_reason": "desaccord attendu nul" if expected == 0 else None,
     }
 
 

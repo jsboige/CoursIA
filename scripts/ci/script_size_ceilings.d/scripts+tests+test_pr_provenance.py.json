@@ -1,5 +1,5 @@
 {
   "path": "scripts/tests/test_pr_provenance.py",
-  "lines": 823,
-  "note": "Test du lecteur de provenance Git des tetes de PR (`scripts/pr_provenance.py`, extrait de `check_lane_claim.py` par la PR de #21436) : epingle au passage du plafond des scripts neufs (800). Le module couvre deux surfaces -- le calcul sur des depots reels (tmp_path) et les sorties illisibles, traitees par fail-CLOSED sur des processus remplaces -- qui partagent un seul jeu de fixtures (`_Repo`, `_proc`, `_Calls`). Scinder le fichier dupliquerait ces fixtures ; la taille mesuree est epinglee, le plafond ne fait que retrecir."
+  "lines": 835,
+  "note": "Test du lecteur de provenance Git des tetes de PR (`scripts/pr_provenance.py`, extrait de `check_lane_claim.py` par la PR de #21436) : epingle au passage du plafond des scripts neufs (800). Le module couvre deux surfaces -- le calcul sur des depots reels (tmp_path) et les sorties illisibles, traitees par fail-CLOSED sur des processus remplaces -- qui partagent un seul jeu de fixtures (`_Repo`, `_proc`, `_Calls`). Scinder le fichier dupliquerait ces fixtures ; la taille mesuree est epinglee, le plafond ne fait que retrecir. Plafond releve de 823 a 835 dans #32957/#32907 : l'invariant `core.quotePath` ajoute un prefixe de configuration a l'argv que `pr_provenance` lance, donc les epingles qui lisaient `cmd[1]` doivent lire la sous-commande apres ce prefixe, et les commandes attendues sont desormais construites par un constructeur unique (`_avec_cite`). +12 lignes, dont la regle elle-meme."
 }

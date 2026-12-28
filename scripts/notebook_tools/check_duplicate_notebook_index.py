@@ -143,7 +143,7 @@ from naming_canon import SERIES_NUM_RE, index_key, strip_lang  # noqa: E402
 
 def _git(args):
     env = dict(os.environ, MSYS_NO_PATHCONV="1")
-    r = subprocess.run(["git"] + args, capture_output=True, text=True,
+    r = subprocess.run(["git", "-c", "core.quotePath=false"] + args, capture_output=True, text=True,
                        encoding="utf-8", errors="replace", env=env)
     if r.returncode != 0:
         raise RuntimeError("git %s -> %s" % (" ".join(args), (r.stderr or "").strip()[:200]))
@@ -284,7 +284,7 @@ def perimeter_line(per):
 _CASES = [
     ("3.1-Retropropagation.ipynb", "3.1"),
     ("3.1-Retropropagation-From-Scratch.ipynb", "3.1"),
-    ("Audio-04-13-Audiobook-FishAudio-S2Pro-Python.ipynb", "4.13"),
+    ("Audio-04-13-Audiobook-Agentique-Python.ipynb", "4.13"),
     ("Audio-04-01-Educational-Audio-Content-Python.ipynb", "4.1"),
     ("22_Evaluating_Generated_Text.ipynb", "22"),
     ("22_TensorSharp_DotNet_Inference.ipynb", "22"),

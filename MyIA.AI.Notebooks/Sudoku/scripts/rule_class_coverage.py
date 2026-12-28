@@ -98,7 +98,7 @@ CLASS_LABELS: Dict[str, str] = {
     "unicite": "Unicite",
 }
 
-# Partition complete des 28 regles nommees de ``InferenceSolver.RULE_ORDER``.
+# Partition complete des 30 regles nommees de ``InferenceSolver.RULE_ORDER``.
 # Le critere de chaque affectation est cite dans la docstring du module.
 RULE_CLASSES: Dict[str, str] = {
     # Denombrement et intersections : aucune hypothese, aucun cas examine.
@@ -119,6 +119,7 @@ RULE_CLASSES: Dict[str, str] = {
     "x_chain": "chaine",
     "remote_pairs": "chaine",
     "simple_coloring": "chaine",
+    "xor_coloring": "chaine",
     "skyscraper": "chaine",
     "two_string_kite": "chaine",
     # Cas bornes : deux ou trois cas examines explicitement, sans essai.
@@ -137,6 +138,7 @@ RULE_CLASSES: Dict[str, str] = {
     "unique_rectangle": "unicite",
     "hidden_rectangle": "unicite",
     "avoidable_rectangle": "unicite",
+    "bug_plus_one": "unicite",
 }
 
 # Comptes cumulatifs demandes par le tour de recette du 04/12.

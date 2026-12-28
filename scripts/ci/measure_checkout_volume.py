@@ -155,7 +155,7 @@ def _git_env(hermetique: bool = True) -> dict[str, str]:
 def _git(repo: Path, *args: str, hermetique: bool = True) -> str:
     try:
         proc = subprocess.run(
-            ["git", "-c", "safe.directory=*", "-C", str(repo), *args],
+            ["git", "-c", "core.quotePath=false", "-c", "safe.directory=*", "-C", str(repo), *args],
             capture_output=True,
             text=True,
             check=False,

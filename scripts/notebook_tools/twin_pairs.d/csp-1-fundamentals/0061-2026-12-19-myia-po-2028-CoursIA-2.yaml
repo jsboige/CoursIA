@@ -1,0 +1,15 @@
+date: '2026-12-19'
+by: myia-po-2028:CoursIA-2
+python_sha: 826a0e38b8d29d39b839ceb608e666d9445eec61
+csharp_sha: 05e947116f644573e47ab96f0266655d77cafc00
+content_python_sha: e6e01af8af8da03a4ce90ff237dca84c2ba62550b7d725397ce75e4609b4f2f5
+content_csharp_sha: 61bc73a4e6956673fb39be1789931822203271f8e1cd08886e05005ab56dfd75
+reason: 'Relecture des 3 carnets (python, csharp, rust) : python et rust portent la
+  representation canonique ConstraintGraph et degree_table (issue 30890, tableau des
+  degres cite par MRV et DEG) ; csharp byte-identique a l''audit (blob 05e947116f,
+  content 61bc73a4), degres calcules en ligne (WA deg 2, SA deg 5) sans methode canonique
+  ; la representation canonique C# et la citation MRV/DEG sont un suivi declare (PR
+  32962, carnet stampe 13.0 vs siege 12.0, regle F) ; deg_text identique sur les 3
+  jumeaux (check_rust_conformance 0 divergence). Asymetrie volontaire declaree, pas
+  une rupture de parite.'
+audit_kind: manual

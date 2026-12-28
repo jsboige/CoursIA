@@ -5,7 +5,10 @@ Lecture seule : interroge GitHub, les organes locaux et le journal merge_ready.
 Les résultats sont des volumes observés, pas des taux de qualité causaux : une
 absence de trace signée ne prouve pas l'absence de revue ou de correction.
 
-Usage : python scripts/coordination/defect_stages.py --days 14 [--json]
+Usage : python scripts/coordination/defect_stages.py [--days N] [--json]
+La fenêtre par défaut couvre sept jours. Pour que les premières fusions
+aient sept jours de recul, choisir une fenêtre plus longue, par exemple
+--days 14. Les reprises déjà visibles restent listées quel que soit le recul.
 """
 from __future__ import annotations
 
@@ -357,7 +360,7 @@ def format_relation(relation: dict[str, Any]) -> str:
 
 def correlate_corrections(records: list[dict[str, Any]], now: datetime,
                           window_days: int = CORRECTION_WINDOW_DAYS) -> dict[str, Any]:
-    """Correler les PRs correctives avec les PRs d'origine, par FICHE.
+    """Corréler les PR correctives avec les PR d’origine par fichier.
 
     Une relation existe quand une PR corrective fusionnee TOUCHE un fichier
     d'une PR fusionnee anterieure, dans la fenetre de `window_days`.
@@ -365,8 +368,8 @@ def correlate_corrections(records: list[dict[str, Any]], now: datetime,
     Deux exclusions, qui ne sont pas la meme chose :
 
     - une **fenetre censuree** : l'origine est fusionnee trop recemment pour
-      que sa fenetre soit complete a la date de reference -- elle ne peut
-      pas encore avoir de correction observee, elle sort du denominateur ;
+      que sa fenetre soit complete a la date de reference -- elle
+      peut avoir des corrections provisoires, mais sort du denominateur ;
     - un **jeu de fichiers inconnu** : l'origine (ou la corrective) n'a pas
       de jeu de fichiers complet (absent, ou tronque par la limite de
       l'API) -- une correlation y serait un faux positif, elle sort aussi.
@@ -376,22 +379,25 @@ def correlate_corrections(records: list[dict[str, Any]], now: datetime,
     reprise par deux correctives compte UNE fois dans le denominateur.
     """
     window = timedelta(days=window_days)
-    fusionnees = [r for r in records if r.get("merged_at")]
+    fusionnees = [r for r in records if r.get("merged_at") and r["merged_at"] <= now]
     origines = [r for r in fusionnees if not r.get("is_correction")]
     correctives = [r for r in fusionnees if r.get("is_correction")]
 
-    fenetres_censurees: list[int] = []
+    fenetres_censurees: set[int] = set()
     jeux_inconnus: list[int] = []
-    observees: list[dict[str, Any]] = []
+    origines_connues: list[dict[str, Any]] = []
+    observees = 0
     for origine in origines:
-        if origine["merged_at"] + window > now:
-            fenetres_censurees.append(origine["number"])
-            continue
+        censuree = origine["merged_at"] + window > now
+        if censuree:
+            fenetres_censurees.add(origine["number"])
         fichiers = origine.get("files")
         if not fichiers or origine.get("files_truncated"):
             jeux_inconnus.append(origine["number"])
             continue
-        observees.append(origine)
+        origines_connues.append(origine)
+        if not censuree:
+            observees += 1
 
     correctives_utilisables: list[dict[str, Any]] = []
     for corrective in correctives:
@@ -402,31 +408,39 @@ def correlate_corrections(records: list[dict[str, Any]], now: datetime,
         correctives_utilisables.append(corrective)
 
     relations: list[dict[str, Any]] = []
+    censored_relations: list[dict[str, Any]] = []
     reprises: set[int] = set()
-    for origine in observees:
+    for origine in origines_connues:
+        censuree = origine["number"] in fenetres_censurees
+        cible = censored_relations if censuree else relations
+        fichiers_origine = set(origine["files"])
         for corrective in correctives_utilisables:
             ecart = corrective["merged_at"] - origine["merged_at"]
             if ecart <= timedelta(0) or ecart > window:
                 continue
-            communs = sorted(set(origine["files"]) & set(corrective["files"]))
+            communs = sorted(fichiers_origine.intersection(corrective["files"]))
             if not communs:
                 continue
-            relations.append({
+            cible.append({
                 "origin": origine["number"],
                 "correction": corrective["number"],
                 "files": communs,
                 "days": ecart.days,
             })
-            reprises.add(origine["number"])
+            if not censuree:
+                reprises.add(origine["number"])
 
-    relations.sort(key=lambda relation: (relation["origin"], relation["correction"]))
+    for groupe in (relations, censored_relations):
+        groupe.sort(key=lambda relation: (relation["origin"], relation["correction"]))
     return {
         "window_days": window_days,
         "relations": relations,
         "lines": [format_relation(relation) for relation in relations],
-        "originals_observed": len(observees),
+        "censored_relations": censored_relations,
+        "censored_lines": [format_relation(relation) for relation in censored_relations],
+        "originals_observed": observees,
         "originals_reworked": len(reprises),
-        "fraction": (len(reprises) / len(observees)) if observees else None,
+        "fraction": (len(reprises) / observees) if observees else None,
         "censored_windows": sorted(fenetres_censurees),
         "unknown_file_sets": sorted(jeux_inconnus),
     }
@@ -452,7 +466,11 @@ _CURRENT_ENV: dict[str, str] = {}
 
 def _args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--days", type=int, default=14)
+    parser.add_argument(
+        "--days", type=int, default=7,
+        help="fenêtre de mesure en jours UTC (par défaut %(default)s, de 1 à 90). "
+             "Utiliser --days 14 pour inclure des fusions ayant sept jours de recul.",
+    )
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--journal", type=Path, default=merge_ready.default_journal_path())
     return parser.parse_args(argv)
@@ -498,6 +516,25 @@ def _read_seat_production(days: int, env: dict[str, str]) -> dict[str, Any]:
                 return {"error": str(exc), "complete": False}
             time.sleep(SEARCH_RETRY_PAUSE_SECONDS)
     return {"error": "lecteur de production par siege injoignable", "complete": False}
+
+
+def format_summary(days: int, stages: Counter[str], correlation: dict[str, Any],
+                   infra_excluded: int | None) -> str:
+    """Ligne du rapport de cycle. Une origine compte une fois par suivi."""
+    provisoires = len({r["origin"] for r in correlation["censored_relations"]})
+    reprises = correlation["originals_reworked"]
+    observees = correlation["originals_observed"]
+    taux = f"{reprises}/{observees}" if observees else "indisponible"
+    organes = (f"organes {stages['organes']} (infra exclue {infra_excluded})"
+               if infra_excluded is not None else "organes non mesurés (journal absent)")
+    return (
+        f"Défauts par étage ({days} j UTC) — bots {stages['bot']}, adjoint {stages['adjoint']}, "
+        f"coordinateur {stages['coordinateur']}, {organes} · "
+        f"PR reprises après fusion {reprises + provisoires} dont {provisoires} à suivi incomplet · "
+        f"taux à {correlation['window_days']} j {taux} · "
+        f"fenêtres censurées {len(correlation['censored_windows'])}, "
+        f"jeux de fichiers inconnus {len(correlation['unknown_file_sets'])}"
+    )
 
 
 def measure(days: int, journal: Path, now: datetime | None = None) -> dict[str, Any]:
@@ -567,7 +604,9 @@ def measure(days: int, journal: Path, now: datetime | None = None) -> dict[str, 
     for row in results:
         live_stages.update(row["live_defects_by_stage"])
 
-    return {"repo": REPO, "window_utc": {"since": since, "until": until, "days": days},
+    synthese = format_summary(days, stages, correlation,
+                              None if journal_rows["journal_absent"] else infra_excluded)
+    return {"summary_line": synthese, "repo": REPO, "window_utc": {"since": since, "until": until, "days": days},
             "definitions": {
                 "stage_signals": "nombre de reviews/commentaires signalant une réserve; pas une attribution causale ni un dénominateur de défauts",
                 "live_defects": "signaux non levés : une levée écrite après le signal, sans signal ultérieur, l'annule",
@@ -575,6 +614,8 @@ def measure(days: int, journal: Path, now: datetime | None = None) -> dict[str, 
                 "organes": "PRs dont le passage merge_ready a vu un rouge de CONTENU (`combined-tree-red`); le rouge d'infra est exclu, le hold hérité de `main` est compté à part",
                 "post_merge_rework": "merged PR avec commentaire après fusion signalant une réserve; proxy strict, sous-compte les corrections portées par une PR distincte",
                 "post_merge_correction": "PR corrective (fix/revert) qui TOUCHE un fichier d'une PR fusionnée, dans les 7 jours qui suivent la fusion; les fenêtres censurées (fusion trop récente) et les jeux de fichiers inconnus (absents ou tronqués à 100) sortent du dénominateur",
+                "censored_relations": "relations provisoires pour les origines à suivi incomplet. Les lignes de censored_lines les nomment. Elles sont exclues du taux",
+                "summary_line": "synthèse des signaux et des origines uniques reprises, distincte du proxy par commentaire",
                 "merge_ready_journal": "comptes des verdicts observés dans le journal local de ce siège; journal non partagé, zéro ne signifie pas zéro évaluation",
                 "current_pool_verdicts": "état actuel du pool ouvert, pas limité à la fenêtre historique",
             },
@@ -603,6 +644,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
+        print(result["summary_line"])
         print(f"Fenêtre UTC : {result['window_utc']['since']} → {result['window_utc']['until']}")
         print(f"PR fusionnées: {result['merged_prs']}")
         print("Signaux par étage (réserves signalées) :")
@@ -617,13 +659,20 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Reprise post-fusion: {rm['count']}/{rm['denominator']} (proxy strict; fraction={rm['fraction']})")
         print(f"  PRs: {rm['prs']}")
         corr = result['post_merge_correction']
-        print(f"Reprise par PR corrective (fenêtre {corr['window_days']} j, corrélation par fichier): "
-              f"{corr['originals_reworked']}/{corr['originals_observed']} "
-              f"(fraction={corr['fraction']})")
+        if corr['fraction'] is None:
+            print(f"Reprise par PR corrective : taux à {corr['window_days']} j indisponible")
+        else:
+            print(f"Reprise par PR corrective (fenêtre {corr['window_days']} j, corrélation par fichier): "
+                  f"{corr['originals_reworked']}/{corr['originals_observed']} "
+                  f"(fraction={corr['fraction']})")
         print(f"  fenêtres censurées: {len(corr['censored_windows'])}; "
               f"jeux de fichiers inconnus: {len(corr['unknown_file_sets'])}")
         for ligne in corr['lines']:
             print(f"  {ligne}")
+        if corr['censored_lines']:
+            print("  Correctifs provisoires (suivi incomplet) :")
+            for ligne in corr['censored_lines']:
+                print(f"  {ligne}")
         print(f"Rouge d'infra exclu de l'étage organes: {result['organ_infra_excluded']}; "
               f"holds hérités de `main` comptés à part: {result['main_red_inherited_holds']}")
         print(f"Verdicts du pool ouvert courant: {result['current_open_pool_verdicts']}")

@@ -4,4 +4,5 @@
   csharp: MyIA.AI.Notebooks/cross-series/AgentSystems/AgentSystems-01-Perception-Vers-Action-CSharp.ipynb
   parity_level: native-both
   known_differences:
+    - "2026-12-16 (myia-po-2027:CoursIA, PR #32466, issue #31299) : cote Python, cellule markdown 36 (\"Pour aller plus loin\") -- ajout d'une puce de lien vers SW-08b (carnet Python-only) ; 0 cellule de code, 0 sortie, 0 execution_count touchee ; cote C# inchange. Edition de prose seule, parite native-both preservee ; attestation --audit-kind manual (0009) posee sur les blobs committes."
     - "Enregistrement de livraison (myia-po-2028:claudish, harnais nb_coder stages 0-5) : portage C# de AgentSystems-01-Perception-Vers-Action-Python.ipynb. Execution reelle sur kernel .net-csharp : 14 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957)."

@@ -448,3 +448,91 @@ def test_other_agents_are_not_touched_by_the_guard():
     assert sent.next_agent == "tactic"
     assert sent.content == "submit_tactic fait"
     assert "search_cap_escalation" not in trace.roles()
+
+
+# --- Point 3 (revue NanoClaw, #32761) : le chemin complet compile() -------------
+
+
+class _FakeVerifier:
+    """Verificateur hors ligne : rend le verdict de build demande."""
+
+    def __init__(self, success: bool, raw_output: str = ""):
+        self._success = success
+        self._raw_output = raw_output
+        self.calls = 0
+
+    def verify_project_file(self, relative_path, force=False):
+        self.calls += 1
+        return {"success": self._success, "raw_output": self._raw_output,
+                "cached": False}
+
+
+@pytest.mark.parametrize("success,raw_output", [
+    (True, ""),
+    (False, "error: unknown identifier 'foo'"),
+])
+def test_compile_resets_the_search_budget(tmp_path, monkeypatch, success,
+                                          raw_output):
+    """TacticTools.compile() rouvre le budget, succes ou echec compris.
+
+    Chemin complet : compile() est appele sur un TacticTools construit
+    normalement, avec un verificateur hors ligne ; aucun site interne
+    (reset_stagnation, _record_sorry_count, _bump_compile_fail) n'est appele
+    directement.
+    """
+    import prover.tools as tools_mod
+    import prover.verifier as verifier_mod
+
+    state = ProofState(theorem_statement="t")
+    state.searches_since_compile = SEARCH_CAP_PER_COMPILE
+    target = tmp_path / "T.lean"
+    target.write_text("theorem t : True := by\n  sorry\n", encoding="utf-8")
+
+    monkeypatch.setattr(tools_mod, "resolve_lake_module",
+                        lambda filepath: (str(tmp_path), "T"))
+    fake = _FakeVerifier(success, raw_output)
+    monkeypatch.setattr(verifier_mod, "get_verifier",
+                        lambda project_dir: fake)
+
+    tools = TacticTools(state, str(target), trace=_Trace())
+    payload = json.loads(tools.compile())
+
+    assert fake.calls == 1
+    assert payload["level_1_build"] is success
+    assert state.searches_since_compile == 0
+
+
+# --- Point 1 (revue NanoClaw, #32761) : source unique du routage -----------------
+
+
+@pytest.mark.parametrize("next_agent,expected", [
+    ("tactic", "tactic"),
+    ("coordinator", "coordinator"),
+    ("search", "search"),
+    ("director", "search"),  # Critic n'a pas d'arete director -> Default
+    ("", "search"),
+])
+def test_critic_route_is_the_switch_case_table(next_agent, expected):
+    from prover.workflow import _critic_route
+
+    msg = ProofMessage(content="x", next_agent=next_agent)
+
+    assert _critic_route(msg) == expected
+
+
+@pytest.mark.parametrize("has_director,calls,next_agent,expected", [
+    (True, 0, "director", "director"),
+    (True, 2, "director", "director"),
+    (True, 3, "director", "search"),  # budget epuise -> Default
+    (False, 0, "director", "search"),  # pas d'arete director -> Default
+    (True, 0, "tactic", "tactic"),
+    (True, 0, "search", "search"),
+])
+def test_coordinator_route_is_the_switch_case_table(has_director, calls,
+                                                    next_agent, expected):
+    from prover.workflow import _coordinator_route
+
+    msg = ProofMessage(content="x", next_agent=next_agent)
+    msg.director_calls = calls
+
+    assert _coordinator_route(msg, has_director, 3) == expected

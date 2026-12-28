@@ -1,0 +1,15 @@
+date: '2026-12-16'
+by: myia-po-2025:CoursIA
+python_sha: 073822f46bf53de08e0dd9667747b438a7c088a1
+csharp_sha: 5979bcfd893a735a2c696cb374bd367ef02798c5
+content_python_sha: 4dce9ccac094ee97c9848ff2b05ad266e3cdda60901d452d2d93950e7665a192
+content_csharp_sha: 2a53de7ad6cb325ae9b99eca23b6d4c75260ccfddcfe62f7239c024478c84f6c
+rust_sha: 3e2a2827178816438a8d3caf456ae169ebb838eb
+content_rust_sha: 54d41ece734987a776a0deeefa2b0f7981fcca9382263e65e93f997d91dd8481
+reason: 'relu : carnet Python, section 5 ajoutee (2 cellules de code, 5 markdown :
+  regle constante hors surjectivite, mediane des pics hors domaine universel) et conclusion
+  corrigee ; jumeaux C# et Rust relus, meme correction markdown de la phrase Limites
+  du modele (exemple faux du vote majoritaire a deux tours remplace par la mediane
+  des pics), sections 1-4 inchangees dans les trois langages ; la section 5 reste
+  propre au carnet Python, known_differences a declarer apres la migration #32023'
+audit_kind: manual

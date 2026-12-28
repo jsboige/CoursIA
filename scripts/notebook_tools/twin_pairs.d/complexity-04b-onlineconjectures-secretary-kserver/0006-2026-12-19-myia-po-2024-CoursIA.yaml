@@ -1,0 +1,12 @@
+date: '2026-12-19'
+by: myia-po-2024:CoursIA
+python_sha: a464016913999dfa7604306cdfa9dc3028c54247
+csharp_sha: 89af7ff3bebba873e2cb07b31a8cf91c042c3053
+content_python_sha: ab4873c6eb47553cc7447f4ad493a6be51e3b6323ea49dcfc933a08330c374a6
+content_csharp_sha: 3da528508246199b37dfb9b376d635590edbf184bae3602273a2252b82201528
+reason: 'Re-baseline 2026-12-19 (myia-po-2024:CoursIA, geste A #17417) : déplacement
+  de la série RL vers ML/ApprentissageParRenforcement. Seuls des liens de prose vers
+  RL-16 changent, vers le nouveau dossier (Python cellules md 26 et 29 ; C# cellules
+  md 31 et 34) ; aucune cellule de code, aucune sortie. Les écarts de la paire listés
+  ci-dessous sont inchangés.'
+audit_kind: manual

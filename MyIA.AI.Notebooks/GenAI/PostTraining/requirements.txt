@@ -11,6 +11,5 @@ matplotlib
 ipywidgets
 z3-solver
 sympy
-# rewardspy absent de PyPI ; installer depuis GitHub :
-#   pip install git+https://github.com/AvAdiii/rewardspy.git
-rewardspy
+# rewardspy n'est pas publie sur PyPI : pip le prend dans son depot (git requis).
+rewardspy @ git+https://github.com/AvAdiii/rewardspy.git

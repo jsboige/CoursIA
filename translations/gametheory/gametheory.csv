@@ -57249,7 +57249,7 @@ MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-CSharp
 
 BigInteger U2 = uMax;  // TODO etudiant : choisir U2 dans [uMax, M - vMax], distinct de uMax
 Console.WriteLine($""Exercice a completer : deuxieme point du coeur pour U2 dans [6, 9] (U2 = {U2} pour l'instant)"");",,,,,,,,6d11262d55c316dc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-CSharp.ipynb,7f59456a,markdown,fr,0ef181e09348a846,"## 7. Conclusion
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-CSharp.ipynb,7f59456a,markdown,fr,97053a09f88ca9a9,"## 7. Conclusion
 
 Ce notebook a suivi le fil d'un seul théorème — la dualité du problème d'affectation — à travers
 trois lectures :
@@ -57267,6 +57267,13 @@ l'imputation, la valeur est épuisée. La formalisation Lean vit dans `assignmen
 Et la comparaison Gale-Shapley / Kuhn-Munkres rappelle que « bon matching » n'a pas un sens
 unique : stabilité et optimalité pondérée sont des propriétés logiquement indépendantes.
 
+**Le même objet, dans une autre série** : le graphe de Heawood, témoin de borne de circuit dans
+[Complexity-03g — Les trois barrières](../../SciencesCalcul/Informatique/Complexity/Complexity-03g-Trois-Barrieres-CSharp.ipynb),
+y sert aussi de graphe d'affectation : la taille d'un couplage maximum de ce graphe y est
+calculée par recherche exhaustive, là où ce carnet résout une affectation pondérée par
+Kuhn-Munkres. Le même objet combinatoire, trois régimes : compter (la permanente, `Complexity-05`
+et `05b`), optimiser (ce carnet), borner (`03g`).
+
 ## Références
 
 - Kuhn, H. W. (1955). « The Hungarian Method for the Assignment Problem ». *Naval Research
@@ -57277,10 +57284,10 @@ unique : stabilité et optimalité pondérée sont des propriétés logiquement 
   Journal of Game Theory* 1:111–130.
 - `scipy.optimize.linear_sum_assignment` — la référence SOTA du jumeau Python
   (Jonker-Volgenant) ; le jumeau C# confronte la force brute interne, exacte par construction.
-- Hommage : James R. Munkres (1932–2026) — voir l'en-tête du carnet.",,,,,,,,0ef181e09348a846,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb,ddb9d829,markdown,fr,be206b3164e96fe5,"# Coalitions-04 — L'algorithme de Kuhn-Munkres : affectation optimale et dualité
+- Hommage : James R. Munkres (1932–2026) — voir l'en-tête du carnet.",,,,,,,,97053a09f88ca9a9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb,ddb9d829,markdown,fr,885db3a2940f96e3,"# Coalitions-04 — L'algorithme de Kuhn-Munkres : affectation optimale et dualité
 
-**Navigation** : [<< Coalitions-03 Echange-de-Reins](Coalitions-03-Echange-de-Reins-Lean-Python.ipynb) | [Index](../README.md) | [Coalitions-05 Lean-Affectation >>](Coalitions-05-Lean-Affectation-Lean.ipynb) | [Version C#](Coalitions-04-Munkres-Affectation-CSharp.ipynb)
+**Navigation** : [<< Coalitions-03 Echange-de-Reins](Coalitions-03-Echange-de-Reins-Lean-Python.ipynb) | [Index](../README.md) | [Coalitions-05 Lean-Affectation >>](Coalitions-05-Lean-Affectation-Lean.ipynb) | [Version C#](Coalitions-04-Munkres-Affectation-CSharp.ipynb) | [jumeau Rust](Coalitions-04-Munkres-Affectation-Rust.ipynb)
 
 > **Hommage.** James R. Munkres, professeur émérite au MIT, s'est éteint le 30 juillet 2026 à 95 ans.
 > Si son nom est familier des générations d'étudiants par son manuel de topologie (*Topology*,
@@ -57291,7 +57298,7 @@ MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python
 > **Écho dans le dépôt.** La méthode tourne en production pédagogique dans
 > [Sudoku-15 — Solveurs probabilistes (C#)](../../Sudoku/Sudoku-15-Infer-CSharp.ipynb) :
 > le solveur v4 (max-product sur facteurs AllDiff d'arité 9) appelle Kuhn-Munkres (`Hungarian`)
-> pour extraire son affectation à chaque message.",,,,,,,,be206b3164e96fe5,,,,,,,,,,,,,,,
+> pour extraire son affectation à chaque message.",,,,,,,,885db3a2940f96e3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb,52338cdd,markdown,fr,5935eee040db96f6,"## 1. Le problème d'affectation
 
 $n$ agents, $n$ tâches, une matrice de coûts $c_{ij}$ (le coût pour que l'agent $i$ fasse la tâche $j$).
@@ -57724,7 +57731,7 @@ MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python
 
 # TODO etudiant
 print(""Exercice a completer"")",,,,,,,,3bf2f358ce31cc91,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb,5bc5c553,markdown,fr,f62e580bfef8eb53,"## 7. Conclusion
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb,5bc5c553,markdown,fr,60ca73353be68450,"## 7. Conclusion
 
 Ce notebook a suivi le fil d'un seul théorème — la dualité du problème d'affectation — à travers
 trois lectures :
@@ -57741,6 +57748,13 @@ trois lectures :
 Et la comparaison Gale-Shapley / Kuhn-Munkres rappelle que « bon matching » n'a pas un sens
 unique : stabilité et optimalité pondérée sont des propriétés logiquement indépendantes.
 
+**Le même objet, dans une autre série** : le graphe de Heawood, témoin de borne de circuit dans
+[Complexity-03g — Les trois barrières](../../SciencesCalcul/Informatique/Complexity/Complexity-03g-Trois-Barrieres-Python.ipynb),
+y sert aussi de graphe d'affectation : la taille d'un couplage maximum de ce graphe y est
+calculée par recherche exhaustive, là où ce carnet résout une affectation pondérée par
+Kuhn-Munkres. Le même objet combinatoire, trois régimes : compter (la permanente, `Complexity-05`
+et `05b`), optimiser (ce carnet), borner (`03g`).
+
 ## Références
 
 - Kuhn, H. W. (1955). « The Hungarian Method for the Assignment Problem ». *Naval Research
@@ -57754,7 +57768,7 @@ unique : stabilité et optimalité pondérée sont des propriétés logiquement 
 
 **Navigation série** : [Metajeux-04](../Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) ·
 [GOL-08](../../SymbolicAI/Lean/JeuDeLaVie/GOL-08-Loi-II-Translateur-Life.ipynb) ·
-[GameTheory-6i](../GameTheory-06i-Ensembles-Limites-Poincare-Bendixson-Python.ipynb) · **GT-23**",,,,,,,,f62e580bfef8eb53,,,,,,,,,,,,,,,
+[GameTheory-6i](../GameTheory-06i-Ensembles-Limites-Poincare-Bendixson-Python.ipynb) · **GT-23**",,,,,,,,60ca73353be68450,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb,8e4fb8ab,markdown,fr,d8df9879d29dd088,"# Coalitions-05 — Le lake `assignment_lean` par son certificat (compagnon natif)
 
 **Navigation** : [<< Coalitions-04 Munkres-Affectation (track principal)](Coalitions-04-Munkres-Affectation-Python.ipynb) | [Index](../README.md) | [`assignment_lean/`](../assignment_lean/)
@@ -201703,11 +201717,11 @@ Les sources de ce carnet sont déjà citées en fin de carnet : le chapitre 6 du
 
 Deux suites sont ouvertes et décrites par le carnet lui-même : encoder la même question de déviation gagnante pour les quatre autres règles, et mesurer le coût de la recherche de manipulation sur des profils plus grands — c'est-à-dire quantifier la barrière de calcul. Les trois exercices du carnet — satisfaction moyenne d'un comité, robustesse comparée de deux règles, déviations d'un votant — s'y rattachent.
 ",,,,,,,,47402ff8a60a8323,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-CSharp.ipynb,22cfda62,markdown,fr,65e860fdda8cd69e,"# ChoixSocial-11 — Vote par approbation : un bulletin qui n'est pas un classement
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-CSharp.ipynb,22cfda62,markdown,fr,739fd2a0bd7b3513,"# ChoixSocial-11 — Vote par approbation : un bulletin qui n'est pas un classement
 
 **Série GameTheory / SocialChoice** · C# (.NET Interactive) · BCL seul pour les algorithmes (0 NuGet) · Figure ScottPlot 5
 
-**Navigation** : [<< ChoixSocial-10 (précédent)](ChoixSocial-10-Manipulation-Strategique-MultiWinner-CSharp.ipynb) | [Index](README.md) | [ChoixSocial-12 >>](ChoixSocial-12-Repartition-Des-Sieges-Europeennes-2024-Python.ipynb)
+**Navigation** : [<< ChoixSocial-10 (précédent)](ChoixSocial-10-Manipulation-Strategique-MultiWinner-CSharp.ipynb) | [Index](README.md) | [ChoixSocial-12 >>](ChoixSocial-12-Repartition-Des-Sieges-Europeennes-2024-Python.ipynb) | [Twin Rust](ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb)
 
 Le carnet **01** (Arrow) a établi qu'*aucune* règle de vote à au moins trois candidats ne
 satisfait à la fois la propriété de Pareto, l'indépendance des alternatives superflues (IIA) et
@@ -201725,7 +201739,7 @@ le non-dictatorat. Ce carnet prend le contre-pied : au lieu de chercher une règ
    C'est la partie qui surprend : sur ses propres bulletins, l'approbation ne montre **aucune**
    violation.
 4. Quatre exercices jalonnent le parcours, dont un sur la dominance.
-",,,,,,,,65e860fdda8cd69e,,,,,,,,,,,,,,,
+",,,,,,,,739fd2a0bd7b3513,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-CSharp.ipynb,392e4f2f,code,fr,f9c9ddc0f3c9bbe6,"using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -203651,3 +203665,2900 @@ individuelles sont synthétiques (seedé, reproductible). Le jeu de données est
 chaque exécution non couverte par le cache ; les effectifs peuvent donc évoluer d'une session
 à l'autre si le jeu de données amont est mis à jour. La cellule de la tranche signale tout
 écart au repère de calibrage (21 formations, 2 220 places, 25 785 vœux, 2 222 admis).*",,,,,,,,a36dc2efb9125ca4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,f1863c52,markdown,fr,68224ce094cab6b7,"# ChoixSocial-11 — Vote par approbation : un bulletin qui n'est pas un classement
+
+**Série GameTheory / SocialChoice** · Rust (kernel evcxr) · Bibliothèque standard seule pour les algorithmes · Figure plotters
+
+**Navigation** : [<< ChoixSocial-10 (précédent)](ChoixSocial-10-Manipulation-Strategique-MultiWinner-Rust.ipynb) | [Twin C#](ChoixSocial-11-Vote-Par-Approbation-CSharp.ipynb) | [Index](README.md) | [ChoixSocial-12 >>](ChoixSocial-12-Repartition-Des-Sieges-Europeennes-2024-Rust.ipynb)
+
+**Jumeau de référence** : [le jumeau C#](ChoixSocial-11-Vote-Par-Approbation-CSharp.ipynb), dont ce carnet reprend le découpage cellule à cellule ; ses sorties sont confrontées aux siennes par l'organe de conformité du dépôt. La page n'a pas de carnet Python.
+
+Le carnet **01** (Arrow) a établi qu'*aucune* règle de vote à au moins trois candidats ne
+satisfait à la fois la propriété de Pareto, l'indépendance des alternatives superflues (IIA) et
+le non-dictatorat. Ce carnet prend le contre-pied : au lieu de chercher une règle impossible, on
+étudie une règle **réelle** — le **vote par approbation** — et on mesure **ce qu'elle abandonne**
+(le classement complet) contre **ce qu'elle change** (le prix d'un bulletin stratégique).
+
+**Le fil du carnet.**
+
+1. On écrit trois règles from scratch — pluralité, Borda, approbation — et on cherche un profil
+   où elles ne donnent pas le même gagnant.
+2. On fait tenter un calculateur, seul puis à plusieurs, et on demande quels bulletins un électeur
+   peut déposer sans jamais le regretter.
+3. On passe l'axiome d'indépendance (IIA) au compteur, comme le carnet 01 l'a fait pour Borda.
+   C'est la partie qui surprend : sur ses propres bulletins, l'approbation ne montre **aucune**
+   violation.
+4. Quatre exercices jalonnent le parcours, dont un sur la dominance.
+",,,,,,,,68224ce094cab6b7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,3d7e1261,code,fr,cb0e318a361319bf,"// Rust / evcxr -- std seule pour les algorithmes. La figure utilise plotters, comme les jumeaux Rust de la serie.
+// Convention evcxr du depot : tous les :dep en tete du premier bloc de code, une seule fois.
+:dep myia_nb = { path = ""../../Config/rust/myia_nb"" }
+:dep plotters = { version = ""0.3.7"", default-features = false, features = [""evcxr""] }
+
+// La ligne du jumeau C# est "".NET "" + Environment.Version ; la std de Rust ne lit pas la
+// version du compilateur a l'execution : la ligne porte la cible compilee.
+println!(""Rust/evcxr -- cible {}-{}"", std::env::consts::ARCH, std::env::consts::OS);
+println!(""ChoixSocial-11 — Vote par approbation"");",,,,,,,,cb0e318a361319bf,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,97243c3f,markdown,fr,3800d33a576806d5,"## Que change le vote par approbation ?
+
+Les règles de **classement** (pluralité, Borda, IRV) obligent chaque votant à **hiérarchiser**
+les candidats. Le vote par approbation casse cette contrainte :
+
+- chaque votant **approuve un sous-ensemble** de candidats (aucun, un, plusieurs, tous) ;
+- le **score** d'un candidat est le nombre de votants qui l'approuvent ;
+- le **gagnant** est le candidat au score d'approbation le plus élevé.
+
+Un bulletin d'approbation est donc une *ligne de partage*, pas un ordre. Avec trois candidats
+`A`, `B`, `C`, un électeur peut déposer huit bulletins différents, de l'ensemble vide à
+l'ensemble complet, là où il n'existe que six classements stricts. Les huit ne disent pas la même
+chose que les six : le bulletin `{A, B}` affirme que `A` et `B` sont approuvés, sans dire lequel
+est préféré.
+
+Autrement dit, un bulletin est un classement à **deux niveaux** — approuvés, non approuvés — et
+sans ordre à l'intérieur de chaque niveau.
+
+- **Ce que la règle entend** : approuvé, ou non approuvé.
+- **Ce qu'elle n'entend pas** : qui est en tête. Un candidat approuvé par tous comme second choix
+  marque le score maximal, comme le ferait un candidat classé premier par tous.
+
+Ce qu'on abandonne est donc clair : l'ordre complet. Ce carnet mesure ce que coûte cet abandon —
+d'abord le prix d'un bulletin calculé, puis le sort de l'axiome d'indépendance d'Arrow.
+",,,,,,,,3800d33a576806d5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,f62bfcf0,code,fr,926b104a1fd34f98,"// Les trois règles, from scratch sur la bibliothèque standard (0 crate). Un bulletin d'approbation
+// est un ensemble de candidats ; un bulletin de classement est une liste ordonnée.
+use std::collections::{BTreeMap, BTreeSet};
+
+// Score d'approbation : nombre de votants qui approuvent chaque candidat.
+// Un candidat approuve hors de `cands` n'est pas compte (garde ContainsKey du C#) : aucun
+// profil du carnet ne contient un tel candidat.
+fn scores_approbation11(bulletins: &[BTreeSet<&'static str>], cands: &[&'static str]) -> BTreeMap<&'static str, i64> {
+    let mut scores: BTreeMap<&'static str, i64> = cands.iter().map(|c| (*c, 0)).collect();
+    for b in bulletins {
+        for c in b {
+            if let Some(s) = scores.get_mut(c) {
+                *s += 1;
+            }
+        }
+    }
+    scores
+}
+
+// Gagnant par approbation (ex-aequo : premier alphabétiquement, pour rester déterministe).
+fn gagnant_approbation11(bulletins: &[BTreeSet<&'static str>], cands: &[&'static str]) -> &'static str {
+    let scores = scores_approbation11(bulletins, cands);
+    cands.iter()
+        .copied()
+        .min_by_key(|c| (std::cmp::Reverse(scores[*c]), *c))
+        .unwrap_or("""")
+}
+
+// Pluralité : une voix pour le premier de chaque bulletin de classement.
+fn scores_pluralite11(classements: &[Vec<&'static str>], cands: &[&'static str]) -> BTreeMap<&'static str, i64> {
+    let mut scores: BTreeMap<&'static str, i64> = cands.iter().map(|c| (*c, 0)).collect();
+    for cl in classements {
+        if !cl.is_empty() {
+            if let Some(s) = scores.get_mut(cl[0]) {
+                *s += 1;
+            }
+        }
+    }
+    scores
+}
+
+fn gagnant_pluralite11(classements: &[Vec<&'static str>], cands: &[&'static str]) -> &'static str {
+    let scores = scores_pluralite11(classements, cands);
+    cands.iter()
+        .copied()
+        .min_by_key(|c| (std::cmp::Reverse(scores[*c]), *c))
+        .unwrap_or("""")
+}
+
+// Borda : n-1, n-2, ... points décroissants.
+fn scores_borda11(classements: &[Vec<&'static str>], cands: &[&'static str]) -> BTreeMap<&'static str, i64> {
+    let n = cands.len();
+    let mut scores: BTreeMap<&'static str, i64> = cands.iter().map(|c| (*c, 0)).collect();
+    for cl in classements {
+        for (i, c) in cl.iter().enumerate() {
+            if i < n {
+                if let Some(s) = scores.get_mut(c) {
+                    *s += (n - 1 - i) as i64;
+                }
+            }
+        }
+    }
+    scores
+}
+
+fn gagnant_borda11(classements: &[Vec<&'static str>], cands: &[&'static str]) -> &'static str {
+    let scores = scores_borda11(classements, cands);
+    cands.iter()
+        .copied()
+        .min_by_key(|c| (std::cmp::Reverse(scores[*c]), *c))
+        .unwrap_or("""")
+}
+
+const NOM_REGLES11: &str = ""C11""; // le typeof(C11).Name du C# : ici le nom de l'ensemble de regles
+
+println!(""Règles chargées : {}"", NOM_REGLES11);",,,,,,,,926b104a1fd34f98,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,a803fd41,markdown,fr,73c67eee3e93194c,"## L'expérience : trois règles, deux réponses
+
+On construit un petit profil où les règles **divergent** : un électorat divisé entre deux camps,
+avec un **candidat de compromis** que les deux camps classent en second. Trois couples de
+fonctions sont à lire dans la cellule — chacun un score, un gagnant.
+
+- **Pluralité** : `scores_pluralite11` ne compte que le premier de chaque classement (`cl[0]`).
+- **Borda** : `scores_borda11` attribue `n - 1 - i` points au candidat en position `i` — deux, un,
+  zéro avec trois candidats.
+- **Approbation** : `scores_approbation11` parcourt les bulletins une fois ; le score de `A`
+  additionne les bulletins qui contiennent `A`, sans regarder qui d'autre s'y trouve.
+
+Le gagnant est le score le plus élevé, les ex-æquo étant départagés par ordre alphabétique. Ce
+départage est arbitraire, mais déterministe — et il n'est pas neutre : le carnet montrera qu'un
+calcul peut ne payer que par l'égalité qu'il crée.
+
+**Le profil.** Quatre électeurs du camp `A` classent `A > B > C`, deux du camp `C` classent
+`C > B > A`. Les bulletins d'approbation approuvent chacun son candidat **et** le compromis `B`.
+On attend que la pluralité élise le favori du plus grand camp, que Borda tienne compte des
+seconds choix — sans inverser le résultat ici —, et que l'approbation élise le candidat que le
+plus de monde accepte. Le « bon » résultat dépend de ce que l'on veut préserver — c'est la
+tension d'Arrow, rendue arithmétique.
+",,,,,,,,73c67eee3e93194c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,88e68701,code,fr,33511d76615f993e,"// 6 votants, 3 candidats : A (candidat du camp 1), B (compromis), C (candidat du camp 2).
+// 4 votants du camp A (A > B > C), 2 du camp C (C > B > A). B est le consensus des deux camps.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+let cands11: [&'static str; 3] = [""A"", ""B"", ""C""];
+
+// Bulletins de classement (pour la pluralité et Borda).
+let classements11: Vec<Vec<&'static str>> = vec![
+    vec![""A"", ""B"", ""C""],
+    vec![""A"", ""B"", ""C""],
+    vec![""A"", ""B"", ""C""],
+    vec![""A"", ""B"", ""C""],
+    vec![""C"", ""B"", ""A""],
+    vec![""C"", ""B"", ""A""],
+];
+
+// Bulletins d'approbation : chacun approuve SON premier choix ET le compromis B.
+// -> B récolte 6 approbations, A et C seulement 4 et 2.
+let approval11: Vec<BTreeSet<&'static str>> = vec![
+    BTreeSet::from([""A"", ""B""]),
+    BTreeSet::from([""A"", ""B""]),
+    BTreeSet::from([""A"", ""B""]),
+    BTreeSet::from([""A"", ""B""]),
+    BTreeSet::from([""C"", ""B""]),
+    BTreeSet::from([""C"", ""B""]),
+];
+
+// Score d'approbation : nombre de votants qui approuvent chaque candidat.
+// Un candidat approuve hors de `cands` n'est pas compte (garde ContainsKey du C#) : aucun
+// profil du carnet ne contient un tel candidat.
+fn scores_approbation11(bulletins: &[BTreeSet<&'static str>], cands: &[&'static str]) -> BTreeMap<&'static str, i64> {
+    let mut scores: BTreeMap<&'static str, i64> = cands.iter().map(|c| (*c, 0)).collect();
+    for b in bulletins {
+        for c in b {
+            if let Some(s) = scores.get_mut(c) {
+                *s += 1;
+            }
+        }
+    }
+    scores
+}
+
+// Gagnant par approbation (ex-aequo : premier alphabétiquement, pour rester déterministe).
+fn gagnant_approbation11(bulletins: &[BTreeSet<&'static str>], cands: &[&'static str]) -> &'static str {
+    let scores = scores_approbation11(bulletins, cands);
+    cands.iter()
+        .copied()
+        .min_by_key(|c| (std::cmp::Reverse(scores[*c]), *c))
+        .unwrap_or("""")
+}
+
+// Pluralité : une voix pour le premier de chaque bulletin de classement.
+fn scores_pluralite11(classements: &[Vec<&'static str>], cands: &[&'static str]) -> BTreeMap<&'static str, i64> {
+    let mut scores: BTreeMap<&'static str, i64> = cands.iter().map(|c| (*c, 0)).collect();
+    for cl in classements {
+        if !cl.is_empty() {
+            if let Some(s) = scores.get_mut(cl[0]) {
+                *s += 1;
+            }
+        }
+    }
+    scores
+}
+
+fn gagnant_pluralite11(classements: &[Vec<&'static str>], cands: &[&'static str]) -> &'static str {
+    let scores = scores_pluralite11(classements, cands);
+    cands.iter()
+        .copied()
+        .min_by_key(|c| (std::cmp::Reverse(scores[*c]), *c))
+        .unwrap_or("""")
+}
+
+// Borda : n-1, n-2, ... points décroissants.
+fn scores_borda11(classements: &[Vec<&'static str>], cands: &[&'static str]) -> BTreeMap<&'static str, i64> {
+    let n = cands.len();
+    let mut scores: BTreeMap<&'static str, i64> = cands.iter().map(|c| (*c, 0)).collect();
+    for cl in classements {
+        for (i, c) in cl.iter().enumerate() {
+            if i < n {
+                if let Some(s) = scores.get_mut(c) {
+                    *s += (n - 1 - i) as i64;
+                }
+            }
+        }
+    }
+    scores
+}
+
+fn gagnant_borda11(classements: &[Vec<&'static str>], cands: &[&'static str]) -> &'static str {
+    let scores = scores_borda11(classements, cands);
+    cands.iter()
+        .copied()
+        .min_by_key(|c| (std::cmp::Reverse(scores[*c]), *c))
+        .unwrap_or("""")
+}
+
+// Scores affiches dans l'ordre de la liste des candidats : ""A=4, B=0, C=2""
+// (le string.Join du C# enumere le dictionnaire dans l'ordre d'insertion de ses cles).
+fn fmt_scores11(scores: &BTreeMap<&'static str, i64>, cands: &[&'static str]) -> String {
+    cands.iter()
+        .map(|c| format!(""{}={}"", c, scores[*c]))
+        .collect::<Vec<_>>()
+        .join("", "")
+}
+
+println!(""Pluralité   -> {}   ({})"", gagnant_pluralite11(&classements11, &cands11), fmt_scores11(&scores_pluralite11(&classements11, &cands11), &cands11));
+println!(""Borda       -> {}   ({})"", gagnant_borda11(&classements11, &cands11), fmt_scores11(&scores_borda11(&classements11, &cands11), &cands11));
+println!(""Approbation -> {}   ({})"", gagnant_approbation11(&approval11, &cands11), fmt_scores11(&scores_approbation11(&approval11, &cands11), &cands11));",,,,,,,,33511d76615f993e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,60f7ca09,markdown,fr,2bcf3812271d0b1a,"## Le résultat central : un bulletin ne pèse que d'un point
+
+L'approbation a élu `B` ; la pluralité aurait élu `A`. Les quatre électeurs du camp `A`, qui
+préfèrent `A` à `B`, auraient donc intérêt à ce que `B` perde. La règle autorise-elle ce calcul ?
+Un bulletin d'approbation ne pèse que d'**un point** par candidat : retirer son approbation de
+`B` ne retire à `B` qu'un point, le sien. Pour faire basculer un résultat, un calculateur doit
+donc combler tout l'écart de points — un point si l'écart est d'un point, davantage sinon — ou
+agir à plusieurs.
+
+**L'expérience.** On isole un duel : cinq votants, trois du camp `A` et deux du camp `C`, tous
+approuvant le compromis `B`. Trois scrutins sont comparés — le scrutin sincère, puis le retrait
+de l'approbation de `B` par **un** électeur du camp `A`, puis par **deux**. Le bulletin `{A}` est
+sincère au même titre que `{A, B}` : l'un dit « j'accepte `B` », l'autre non.
+",,,,,,,,2bcf3812271d0b1a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,27e23791,code,fr,928b9cb528deb2d5,"// Duel A vs C, B marginal. 5 votants : 3 du camp A, 2 du camp C, tous approuvant aussi B.
+use std::collections::{BTreeMap, BTreeSet};
+
+// Score d'approbation : nombre de votants qui approuvent chaque candidat.
+// Un candidat approuve hors de `cands` n'est pas compte (garde ContainsKey du C#) : aucun
+// profil du carnet ne contient un tel candidat.
+fn scores_approbation11(bulletins: &[BTreeSet<&'static str>], cands: &[&'static str]) -> BTreeMap<&'static str, i64> {
+    let mut scores: BTreeMap<&'static str, i64> = cands.iter().map(|c| (*c, 0)).collect();
+    for b in bulletins {
+        for c in b {
+            if let Some(s) = scores.get_mut(c) {
+                *s += 1;
+            }
+        }
+    }
+    scores
+}
+
+// Gagnant par approbation (ex-aequo : premier alphabétiquement, pour rester déterministe).
+fn gagnant_approbation11(bulletins: &[BTreeSet<&'static str>], cands: &[&'static str]) -> &'static str {
+    let scores = scores_approbation11(bulletins, cands);
+    cands.iter()
+        .copied()
+        .min_by_key(|c| (std::cmp::Reverse(scores[*c]), *c))
+        .unwrap_or("""")
+}
+
+// Scores affiches dans l'ordre de la liste des candidats : ""A=4, B=0, C=2""
+// (le string.Join du C# enumere le dictionnaire dans l'ordre d'insertion de ses cles).
+fn fmt_scores11(scores: &BTreeMap<&'static str, i64>, cands: &[&'static str]) -> String {
+    cands.iter()
+        .map(|c| format!(""{}={}"", c, scores[*c]))
+        .collect::<Vec<_>>()
+        .join("", "")
+}
+
+// La fonction locale du C# capture duelCands ; ici la liste des candidats est un parametre.
+fn ligne_duel11(libelle: &str, bulletins: &[BTreeSet<&'static str>], cands: &[&'static str]) -> String {
+    format!(
+        ""{:<22}-> {}   ({})"",
+        libelle,
+        gagnant_approbation11(bulletins, cands),
+        fmt_scores11(&scores_approbation11(bulletins, cands), cands)
+    )
+}
+
+let duel_cands: [&'static str; 3] = [""A"", ""B"", ""C""];
+let duel11: Vec<BTreeSet<&'static str>> = vec![
+    BTreeSet::from([""A"", ""B""]),
+    BTreeSet::from([""A"", ""B""]),
+    BTreeSet::from([""A"", ""B""]),
+    BTreeSet::from([""C"", ""B""]),
+    BTreeSet::from([""C"", ""B""]),
+];
+
+println!(""{}"", ligne_duel11(""Sincère"", &duel11, &duel_cands));
+
+// Un électeur du camp A retire son approbation de B : il dépose {A} au lieu de {A, B}.
+let mut duel11un = duel11.clone();
+duel11un[0] = BTreeSet::from([""A""]);
+println!(""{}"", ligne_duel11(""1 retrait (camp A)"", &duel11un, &duel_cands));
+
+// Deux électeurs du camp A font de même.
+let mut duel11deux = duel11.clone();
+duel11deux[0] = BTreeSet::from([""A""]);
+duel11deux[1] = BTreeSet::from([""A""]);
+println!(""{}"", ligne_duel11(""2 retraits (camp A)"", &duel11deux, &duel_cands));",,,,,,,,928b9cb528deb2d5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,248e5899,markdown,fr,cdf301ec8bf5f0a5,"**Lecture de la sortie.** Le scrutin sincère donne `B` avec cinq approbations, devant `A` (trois)
+et `C` (deux). Un électeur du camp `A` qui retire le compromis le fait tomber de cinq à quatre :
+**le gagnant ne change pas**. Deux électeurs qui le retirent ensemble l'amènent à trois, à égalité
+avec `A` — et le départage alphabétique élît `A`. Sur ce profil, le calcul paie donc à condition
+d'être **au moins deux** : il faut retirer autant d'approbations que l'écart de points — deux ici,
+parce que le départage alphabétique joue pour `A`. La règle ne rend pas le calcul impossible ; elle
+en fixe le prix.
+
+## Qui peut calculer ? Les bulletins qu'on ne regrette pas
+
+Le duel ne prouve rien de général : il porte sur un profil, avec un départage particulier. Pour
+sortir du cas particulier, on demande quels bulletins un électeur peut déposer **sans jamais le
+regretter**, quel que soit le vote des autres. C'est la notion de **dominance** : le bulletin `b`
+*domine* le bulletin `s` si, dans **toutes** les situations possibles des autres votants, `b` donne
+à l'électeur un gagnant au moins aussi bon que celui de `s`, et strictement meilleur dans **au
+moins une**. Un bulletin qu'aucun autre ne domine est dit **non dominé** : aucun autre bulletin ne
+fait toujours au moins aussi bien, et strictement mieux quelque part.
+
+**L'expérience.** L'électeur préfère `A > B > C`. La cellule construit ses huit bulletins
+possibles, puis toutes les situations à deux autres votants — soixante-quatre, puisque chacun a
+aussi huit bulletins. Elle affiche, pour chaque bulletin, la liste de ceux qui le dominent. Elle
+refait ensuite le calcul à un et trois autres votants, puis pour les six ordres de préférence
+possibles sur trois candidats.
+",,,,,,,,cdf301ec8bf5f0a5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,c9b7dded,code,fr,f2b6da7403cadd8b,"// Dominance. L'électeur préfère A > B > C et dépose un bulletin b ; les autres votants déposent
+// ce qu'ils veulent. b « domine » s si, dans toutes les situations, b donne à l'électeur un
+// gagnant au moins aussi bon que s, et strictement meilleur dans au moins une.
+use std::collections::{BTreeMap, BTreeSet};
+
+// Position 0-indexee d'un candidat dans une liste ; -1 s'il est absent (IndexOf en C#).
+fn position11(liste: &[&'static str], c: &str) -> isize {
+    liste.iter().position(|a| *a == c).map_or(-1, |p| p as isize)
+}
+
+// Score d'approbation : nombre de votants qui approuvent chaque candidat.
+// Un candidat approuve hors de `cands` n'est pas compte (garde ContainsKey du C#) : aucun
+// profil du carnet ne contient un tel candidat.
+fn scores_approbation11(bulletins: &[BTreeSet<&'static str>], cands: &[&'static str]) -> BTreeMap<&'static str, i64> {
+    let mut scores: BTreeMap<&'static str, i64> = cands.iter().map(|c| (*c, 0)).collect();
+    for b in bulletins {
+        for c in b {
+            if let Some(s) = scores.get_mut(c) {
+                *s += 1;
+            }
+        }
+    }
+    scores
+}
+
+// Gagnant par approbation (ex-aequo : premier alphabétiquement, pour rester déterministe).
+fn gagnant_approbation11(bulletins: &[BTreeSet<&'static str>], cands: &[&'static str]) -> &'static str {
+    let scores = scores_approbation11(bulletins, cands);
+    cands.iter()
+        .copied()
+        .min_by_key(|c| (std::cmp::Reverse(scores[*c]), *c))
+        .unwrap_or("""")
+}
+
+// Les sous-ensembles de candidats, dans l'ordre des masques binaires : {}, {A}, {B}, {A, B}, ...
+fn tous_bulletins11(alts: &[&'static str]) -> Vec<BTreeSet<&'static str>> {
+    let mut res: Vec<BTreeSet<&'static str>> = Vec::new();
+    for mask in 0..(1usize << alts.len()) {
+        let mut b: BTreeSet<&'static str> = BTreeSet::new();
+        for (i, a) in alts.iter().enumerate() {
+            if (mask >> i) & 1 == 1 {
+                b.insert(*a);
+            }
+        }
+        res.push(b);
+    }
+    res
+}
+
+// Tous les classements stricts, meilleur -> dernier (même ordre que la source).
+fn tous_classements11(alts: &[&'static str]) -> Vec<Vec<&'static str>> {
+    fn rec(prefixe: &mut Vec<&'static str>, reste: &mut Vec<&'static str>, res: &mut Vec<Vec<&'static str>>) {
+        if reste.is_empty() {
+            res.push(prefixe.clone());
+            return;
+        }
+        for i in 0..reste.len() {
+            let tete = reste.remove(i);
+            prefixe.push(tete);
+            rec(prefixe, reste, res);
+            prefixe.pop();
+            reste.insert(i, tete);
+        }
+    }
+    let mut res: Vec<Vec<&'static str>> = Vec::new();
+    rec(&mut Vec::new(), &mut alts.to_vec(), &mut res);
+    res
+}
+
+// Toutes les listes de n elements pris dans la liste donnee, avec repetition.
+fn produit11<T: Clone>(elements: &[T], n: usize) -> Vec<Vec<T>> {
+    let mut res: Vec<Vec<T>> = vec![Vec::new()];
+    for _ in 0..n {
+        let mut suite: Vec<Vec<T>> = Vec::new();
+        for debut in &res {
+            for e in elements {
+                let mut l = debut.clone();
+                l.push(e.clone());
+                suite.push(l);
+            }
+        }
+        res = suite;
+    }
+    res
+}
+
+// b domine s s'il n'est jamais plus mauvais pour l'electeur, quel que soit le vote des
+// autres, et strictement meilleur dans au moins une situation. prefs : preferences de
+// l'electeur, la meilleure en tete.
+fn domine11(
+    b: &BTreeSet<&'static str>,
+    s: &BTreeSet<&'static str>,
+    prefs: &[&'static str],
+    situations: &[Vec<BTreeSet<&'static str>>],
+) -> bool {
+    let mut strict = false;
+    for autres in situations {
+        let mut avec_b: Vec<BTreeSet<&'static str>> = vec![b.clone()];
+        avec_b.extend(autres.iter().cloned());
+        let mut avec_s: Vec<BTreeSet<&'static str>> = vec![s.clone()];
+        avec_s.extend(autres.iter().cloned());
+        let gb = position11(prefs, gagnant_approbation11(&avec_b, prefs));
+        let gs = position11(prefs, gagnant_approbation11(&avec_s, prefs));
+        if gs < gb {
+            return false; // ici, b est moins bon que s
+        }
+        if gb < gs {
+            strict = true; // ici, b est strictement meilleur que s
+        }
+    }
+    strict
+}
+
+// ""{}"" pour l'ensemble vide, sinon ""{A, B}"" : les candidats tries.
+fn fmt_dom11(b: &BTreeSet<&'static str>) -> String {
+    if b.is_empty() {
+        ""{}"".to_string()
+    } else {
+        format!(""{{{}}}"", b.iter().map(|x| x.to_string()).collect::<Vec<_>>().join("", ""))
+    }
+}
+
+// Les bulletins qu'aucun autre ne domine, pour un electeur aux preferences `prefs` face a
+// `n_autres` votants.
+fn non_domines11(prefs: &[&'static str], n_autres: usize) -> Vec<String> {
+    let bulletins = tous_bulletins11(prefs);
+    let situations = produit11(&bulletins, n_autres);
+    let mut res: Vec<String> = Vec::new();
+    for s in &bulletins {
+        let mut est_domine = false;
+        for b in &bulletins {
+            if b != s && domine11(b, s, prefs, &situations) {
+                est_domine = true;
+            }
+        }
+        if !est_domine {
+            res.push(fmt_dom11(s));
+        }
+    }
+    res
+}
+
+let prefs_dom11: Vec<&'static str> = vec![""A"", ""B"", ""C""]; // la meilleure en tête
+let bulletins_dom11 = tous_bulletins11(&prefs_dom11);
+let situations_dom11 = produit11(&bulletins_dom11, 2); // 8 x 8 = 64 situations
+
+println!(""Électeur : {} ; autres votants : 2 ; situations parcourues : {}"", prefs_dom11.join("" > ""), situations_dom11.len());
+println!();
+println!(""Bulletin     | dominé par"");
+for s in &bulletins_dom11 {
+    let mut dominateurs: Vec<String> = Vec::new();
+    for b in &bulletins_dom11 {
+        if b != s && domine11(b, s, &prefs_dom11, &situations_dom11) {
+            dominateurs.push(fmt_dom11(b));
+        }
+    }
+    let texte = if dominateurs.is_empty() { ""aucun"".to_string() } else { dominateurs.join("", "") };
+    println!(""{:<13}| {}"", fmt_dom11(s), texte);
+}
+
+println!();
+for n_autres in 1..=3 {
+    println!(
+        ""Avec {} autre(s) votant(s) ({} situations) : non dominés -> {}"",
+        n_autres,
+        produit11(&bulletins_dom11, n_autres).len(),
+        non_domines11(&prefs_dom11, n_autres).join("", "")
+    );
+}
+
+println!();
+println!(""Les six ordres de préférence (2 autres votants) :"");
+for ordre in tous_classements11(&prefs_dom11) {
+    println!(""  {} : {}"", ordre.join("" > ""), non_domines11(&ordre, 2).join("", ""));
+}
+// Le point-virgule final supprime l'execute_result ""()"" que produirait le for sans lui.
+;",,,,,,,,f2b6da7403cadd8b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,56bee022,markdown,fr,c7969306d38285a4,"**Lecture de la matrice.** Deux bulletins ne sont dominés par aucun autre : `{A}` et `{A, B}`.
+Trois leçons à lire dans le tableau.
+
+- **Omettre son candidat préféré est toujours une erreur.** Tout bulletin sans `A` est dominé par
+  un bulletin qui l'ajoute : approuver `A` ne peut pas nuire à un électeur qui le préfère.
+- **Approuver son candidat le moins aimé ne sert jamais.** Tout bulletin qui contient `C` est
+  dominé par le même bulletin sans `C` : ajouter `C` ne peut changer le résultat qu'en faisant
+  élire `C`.
+- **Le candidat du milieu est le vrai choix.** `{A}` et `{A, B}` ne se dominent pas l'un l'autre.
+  Selon le vote des autres, approuver `B` peut aider `B` à battre `A` — ou aider `B` à battre `C`.
+  Aucun des deux n'est « le » bulletin sincère : le bulletin `{A}` est sincère au même titre que
+  `{A, B}`.
+
+La réponse est **stable** : dès deux autres votants, elle ne change plus. Avec un seul autre
+votant, elle est plus pauvre — `{A}` seul — car `{A, B}` ne trouve aucune situation où il fait
+mieux que `{A}`. Et elle ne dépend pas de l'ordre des préférences : pour chacun des six ordres
+stricts, sous ce départage, les bulletins non dominés sont le candidat préféré seul, et le
+candidat préféré accompagné du second.
+
+**Retour au duel.** Les électeurs du camp `A` hésitaient entre `{A}` et `{A, B}` : ce sont
+précisément les deux bulletins non dominés d'un électeur qui préfère `A > B > C`. Le calcul n'est
+donc pas une exception : c'est l'un des deux bulletins qu'on ne peut pas reprocher à son auteur.
+",,,,,,,,c7969306d38285a4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,90f19569,markdown,fr,d84a5317481eed89,"### Exercice 1 — D'autres préférences, d'autres bulletins non dominés
+
+La matrice porte sur un électeur qui préfère `A > B > C`. Reprenez le calcul pour un électeur qui
+préfère `C > B > A`, face à deux autres votants.
+
+- **Objectif** : trouver les bulletins qu'aucun autre ne domine, puis exhiber **une** situation
+  des deux autres votants où le bulletin qui approuve deux candidats donne à l'électeur un
+  gagnant **strictement meilleur** que celui qui n'en approuve qu'un.
+- **Indice** : `tous_bulletins11(&prefs)` construit les huit bulletins,
+  `produit11(&bulletins, 2)` les soixante-quatre situations à deux autres votants, et
+  `domine11(&b, &s, &prefs, &situations)` dit si `b` domine `s`. La matrice du carnet a utilisé
+  `prefs_dom11 = vec![""A"", ""B"", ""C""]` : même outil, autre ordre.
+",,,,,,,,d84a5317481eed89,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,a918e49a,code,fr,9a26dbbc279433e4,"// Exercice 1 — D'autres préférences, d'autres bulletins non dominés
+// Objectif : pour un électeur qui préfère C > B > A, les bulletins non dominés à deux autres
+//   votants, puis une situation où approuver deux candidats fait strictement mieux que d'en
+//   approuver un seul.
+// Indice : la matrice du carnet a utilisé prefs = { ""A"", ""B"", ""C"" } ; même outil, autre ordre.
+// (Cellule autonome : l'outil de la matrice est recopie ici -- tous_bulletins11, produit11,
+// domine11 et la regle d'approbation qu'il emploie.)
+use std::collections::{BTreeMap, BTreeSet};
+
+// Position 0-indexee d'un candidat dans une liste ; -1 s'il est absent (IndexOf en C#).
+fn position11(liste: &[&'static str], c: &str) -> isize {
+    liste.iter().position(|a| *a == c).map_or(-1, |p| p as isize)
+}
+
+// Score d'approbation : nombre de votants qui approuvent chaque candidat.
+// Un candidat approuve hors de `cands` n'est pas compte (garde ContainsKey du C#) : aucun
+// profil du carnet ne contient un tel candidat.
+fn scores_approbation11(bulletins: &[BTreeSet<&'static str>], cands: &[&'static str]) -> BTreeMap<&'static str, i64> {
+    let mut scores: BTreeMap<&'static str, i64> = cands.iter().map(|c| (*c, 0)).collect();
+    for b in bulletins {
+        for c in b {
+            if let Some(s) = scores.get_mut(c) {
+                *s += 1;
+            }
+        }
+    }
+    scores
+}
+
+// Gagnant par approbation (ex-aequo : premier alphabétiquement, pour rester déterministe).
+fn gagnant_approbation11(bulletins: &[BTreeSet<&'static str>], cands: &[&'static str]) -> &'static str {
+    let scores = scores_approbation11(bulletins, cands);
+    cands.iter()
+        .copied()
+        .min_by_key(|c| (std::cmp::Reverse(scores[*c]), *c))
+        .unwrap_or("""")
+}
+
+// Les sous-ensembles de candidats, dans l'ordre des masques binaires : {}, {A}, {B}, {A, B}, ...
+fn tous_bulletins11(alts: &[&'static str]) -> Vec<BTreeSet<&'static str>> {
+    let mut res: Vec<BTreeSet<&'static str>> = Vec::new();
+    for mask in 0..(1usize << alts.len()) {
+        let mut b: BTreeSet<&'static str> = BTreeSet::new();
+        for (i, a) in alts.iter().enumerate() {
+            if (mask >> i) & 1 == 1 {
+                b.insert(*a);
+            }
+        }
+        res.push(b);
+    }
+    res
+}
+
+// Toutes les listes de n elements pris dans la liste donnee, avec repetition.
+fn produit11<T: Clone>(elements: &[T], n: usize) -> Vec<Vec<T>> {
+    let mut res: Vec<Vec<T>> = vec![Vec::new()];
+    for _ in 0..n {
+        let mut suite: Vec<Vec<T>> = Vec::new();
+        for debut in &res {
+            for e in elements {
+                let mut l = debut.clone();
+                l.push(e.clone());
+                suite.push(l);
+            }
+        }
+        res = suite;
+    }
+    res
+}
+
+// b domine s s'il n'est jamais plus mauvais pour l'electeur, quel que soit le vote des
+// autres, et strictement meilleur dans au moins une situation. prefs : preferences de
+// l'electeur, la meilleure en tete.
+fn domine11(
+    b: &BTreeSet<&'static str>,
+    s: &BTreeSet<&'static str>,
+    prefs: &[&'static str],
+    situations: &[Vec<BTreeSet<&'static str>>],
+) -> bool {
+    let mut strict = false;
+    for autres in situations {
+        let mut avec_b: Vec<BTreeSet<&'static str>> = vec![b.clone()];
+        avec_b.extend(autres.iter().cloned());
+        let mut avec_s: Vec<BTreeSet<&'static str>> = vec![s.clone()];
+        avec_s.extend(autres.iter().cloned());
+        let gb = position11(prefs, gagnant_approbation11(&avec_b, prefs));
+        let gs = position11(prefs, gagnant_approbation11(&avec_s, prefs));
+        if gs < gb {
+            return false; // ici, b est moins bon que s
+        }
+        if gb < gs {
+            strict = true; // ici, b est strictement meilleur que s
+        }
+    }
+    strict
+}
+
+let prefs_ex11a: Vec<&'static str> = vec![""C"", ""B"", ""A""]; // la meilleure en tête
+// let bulletins_ex11a = tous_bulletins11(&prefs_ex11a);
+// let situations_ex11a = produit11(&bulletins_ex11a, 2);
+// TODO etudiant : parcourez les bulletins et testez domine11(b, s, &prefs_ex11a, &situations_ex11a)
+println!(""Exercice 1 à compléter"");",,,,,,,,9a26dbbc279433e4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,d86acc90,markdown,fr,420db506fcf9a6fe,"## Le coût : approbation peut élire le « second choix »
+
+Le calcul a son prix ; le bulletin a aussi le sien. La règle n'entend que « approuvé / non
+approuvé » : elle ne sait pas distinguer un candidat approuvé comme **premier choix** d'un
+candidat approuvé comme **second choix accepté**. Un candidat que tout le monde classe deuxième
+reçoit l'approbation de tous — le score maximal. C'est le risque d'**élire un consensus de
+repli**, et l'expérience l'a déjà produit sans qu'on y prête attention : le gagnant `B` n'est le
+premier choix de personne.
+
+La cellule compte les premiers choix, puis relit le gagnant par approbation.
+",,,,,,,,420db506fcf9a6fe,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,0aaa799b,code,fr,c5bb108a1553f315,"// Le coût, chiffré : B gagne l'approbation alors qu'aucun votant ne le met en TÊTE, et qu'A
+// est le premier choix de la majorité (4 sur 6).
+use std::collections::{BTreeMap, BTreeSet};
+
+// 6 votants, 3 candidats : A (candidat du camp 1), B (compromis), C (candidat du camp 2).
+// 4 votants du camp A (A > B > C), 2 du camp C (C > B > A). B est le consensus des deux camps.
+
+let cands11: [&'static str; 3] = [""A"", ""B"", ""C""];
+
+// Bulletins de classement (pour la pluralité et Borda).
+let classements11: Vec<Vec<&'static str>> = vec![
+    vec![""A"", ""B"", ""C""],
+    vec![""A"", ""B"", ""C""],
+    vec![""A"", ""B"", ""C""],
+    vec![""A"", ""B"", ""C""],
+    vec![""C"", ""B"", ""A""],
+    vec![""C"", ""B"", ""A""],
+];
+
+// Bulletins d'approbation : chacun approuve SON premier choix ET le compromis B.
+// -> B récolte 6 approbations, A et C seulement 4 et 2.
+let approval11: Vec<BTreeSet<&'static str>> = vec![
+    BTreeSet::from([""A"", ""B""]),
+    BTreeSet::from([""A"", ""B""]),
+    BTreeSet::from([""A"", ""B""]),
+    BTreeSet::from([""A"", ""B""]),
+    BTreeSet::from([""C"", ""B""]),
+    BTreeSet::from([""C"", ""B""]),
+];
+
+// Score d'approbation : nombre de votants qui approuvent chaque candidat.
+// Un candidat approuve hors de `cands` n'est pas compte (garde ContainsKey du C#) : aucun
+// profil du carnet ne contient un tel candidat.
+fn scores_approbation11(bulletins: &[BTreeSet<&'static str>], cands: &[&'static str]) -> BTreeMap<&'static str, i64> {
+    let mut scores: BTreeMap<&'static str, i64> = cands.iter().map(|c| (*c, 0)).collect();
+    for b in bulletins {
+        for c in b {
+            if let Some(s) = scores.get_mut(c) {
+                *s += 1;
+            }
+        }
+    }
+    scores
+}
+
+// Gagnant par approbation (ex-aequo : premier alphabétiquement, pour rester déterministe).
+fn gagnant_approbation11(bulletins: &[BTreeSet<&'static str>], cands: &[&'static str]) -> &'static str {
+    let scores = scores_approbation11(bulletins, cands);
+    cands.iter()
+        .copied()
+        .min_by_key(|c| (std::cmp::Reverse(scores[*c]), *c))
+        .unwrap_or("""")
+}
+
+// Scores affiches dans l'ordre de la liste des candidats : ""A=4, B=0, C=2""
+// (le string.Join du C# enumere le dictionnaire dans l'ordre d'insertion de ses cles).
+fn fmt_scores11(scores: &BTreeMap<&'static str, i64>, cands: &[&'static str]) -> String {
+    cands.iter()
+        .map(|c| format!(""{}={}"", c, scores[*c]))
+        .collect::<Vec<_>>()
+        .join("", "")
+}
+
+let premiers11 = classements11.iter().filter(|cl| cl[0] == ""B"").count();
+let premiers_a11 = classements11.iter().filter(|cl| cl[0] == ""A"").count();
+
+println!(""Premiers choix : A={}/6, B={}/6"", premiers_a11, premiers11);
+println!(""Scores d'approbation : {}"", fmt_scores11(&scores_approbation11(&approval11, &cands11), &cands11));
+println!(""Gagnant par approbation : {}"", gagnant_approbation11(&approval11, &cands11));
+println!(""{}"", if premiers11 == 0 {
+    ""-> un candidat à 0 premier choix devance le favori de la majorité : le coût de l'approbation.""
+} else {
+    ""-> (ce profil ne manifeste pas le coût)""
+});",,,,,,,,c5bb108a1553f315,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,8b945740,markdown,fr,2285d4eb9e5da0c6,"**Lecture de la sortie.** Quatre électeurs sur six classent `A` en tête, aucun ne classe `B`.
+Pourtant l'approbation élit `B`, avec six approbations contre quatre à `A`. Ce n'est pas une
+erreur de calcul : chacun approuve son candidat *et* le compromis. Mais le bulletin a effacé une
+information que le classement portait — la différence entre « premier choix » et « choix
+accepté » — et le résultat s'en ressent. Ce risque d'élire un **consensus de repli** est le coût
+propre de la règle.
+
+## L'axiome d'indépendance, passé au compteur
+
+Reste la question d'Arrow. Le carnet **01** énonçait l'axiome ainsi : le classement social entre
+`x` et `y` ne doit dépendre que des préférences individuelles entre `x` et `y`. Il comptait, sur
+tous les couples de profils qui s'accordent votant par votant sur `x`-vs-`y`, ceux où le verdict
+social bascule : 1 656 violations pour Borda, 3 312 pour la pluralité. L'approbation échappe-t-elle
+à ce comptage ? Tout dépend de ce qu'on lui donne à compter.
+
+**Premier terrain : des classements.** On reprend les 216 profils de trois votants et trois
+candidats du carnet 01, et on convertit chaque classement en bulletin — « approuver son premier
+choix », ou « approuver ses deux premiers ». La cellule applique aux bulletins le compteur du
+carnet 01, avec le départage alphabétique que ce carnet donne à Borda. Borda sert de **contrôle** :
+le compteur doit retrouver son total.
+
+Trois détails de méthode. Les couples de profils sont parcourus dans les deux sens (`P1`-vs-`P2`,
+puis `P2`-vs-`P1`) : un couple et son inverse sont deux comparaisons. Seuls les couples qui
+s'accordent sur `x`-vs-`y` sont comparés — la cellule affiche combien, pour que « zéro violation »
+ne puisse pas venir d'un compteur qui n'aurait rien comparé. Enfin « approuver les 3 candidats »
+figure dans la liste comme **témoin négatif** : tous les candidats reçoivent alors le même score,
+la règle ne dit plus rien, et le compteur doit rendre zéro.
+",,,,,,,,2285d4eb9e5da0c6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,7cd78222,code,fr,1bc56302c4471769,"// L'axiome d'indépendance (IIA), tel que le carnet 01 le compte : le classement social entre x
+// et y ne doit dépendre que des préférences individuelles entre x et y. On parcourt tous les
+// couples de profils qui s'accordent votant par votant sur x-vs-y, et on compare les verdicts.
+use std::collections::{BTreeMap, BTreeSet};
+
+// Position 0-indexee d'un candidat dans une liste ; -1 s'il est absent (IndexOf en C#).
+fn position11(liste: &[&'static str], c: &str) -> isize {
+    liste.iter().position(|a| *a == c).map_or(-1, |p| p as isize)
+}
+
+// Score d'approbation : nombre de votants qui approuvent chaque candidat.
+// Un candidat approuve hors de `cands` n'est pas compte (garde ContainsKey du C#) : aucun
+// profil du carnet ne contient un tel candidat.
+fn scores_approbation11(bulletins: &[BTreeSet<&'static str>], cands: &[&'static str]) -> BTreeMap<&'static str, i64> {
+    let mut scores: BTreeMap<&'static str, i64> = cands.iter().map(|c| (*c, 0)).collect();
+    for b in bulletins {
+        for c in b {
+            if let Some(s) = scores.get_mut(c) {
+                *s += 1;
+            }
+        }
+    }
+    scores
+}
+
+// Borda : n-1, n-2, ... points décroissants.
+fn scores_borda11(classements: &[Vec<&'static str>], cands: &[&'static str]) -> BTreeMap<&'static str, i64> {
+    let n = cands.len();
+    let mut scores: BTreeMap<&'static str, i64> = cands.iter().map(|c| (*c, 0)).collect();
+    for cl in classements {
+        for (i, c) in cl.iter().enumerate() {
+            if i < n {
+                if let Some(s) = scores.get_mut(c) {
+                    *s += (n - 1 - i) as i64;
+                }
+            }
+        }
+    }
+    scores
+}
+
+// Tous les classements stricts, meilleur -> dernier (même ordre que la source).
+fn tous_classements11(alts: &[&'static str]) -> Vec<Vec<&'static str>> {
+    fn rec(prefixe: &mut Vec<&'static str>, reste: &mut Vec<&'static str>, res: &mut Vec<Vec<&'static str>>) {
+        if reste.is_empty() {
+            res.push(prefixe.clone());
+            return;
+        }
+        for i in 0..reste.len() {
+            let tete = reste.remove(i);
+            prefixe.push(tete);
+            rec(prefixe, reste, res);
+            prefixe.pop();
+            reste.insert(i, tete);
+        }
+    }
+    let mut res: Vec<Vec<&'static str>> = Vec::new();
+    rec(&mut Vec::new(), &mut alts.to_vec(), &mut res);
+    res
+}
+
+// Toutes les listes de n elements pris dans la liste donnee, avec repetition.
+fn produit11<T: Clone>(elements: &[T], n: usize) -> Vec<Vec<T>> {
+    let mut res: Vec<Vec<T>> = vec![Vec::new()];
+    for _ in 0..n {
+        let mut suite: Vec<Vec<T>> = Vec::new();
+        for debut in &res {
+            for e in elements {
+                let mut l = debut.clone();
+                l.push(e.clone());
+                suite.push(l);
+            }
+        }
+        res = suite;
+    }
+    res
+}
+
+// Classement social strict : score decroissant, ex-aequo par ordre alphabetique.
+fn classement11(scores: &BTreeMap<&'static str, i64>) -> Vec<&'static str> {
+    let mut ordre: Vec<(&'static str, i64)> = scores.iter().map(|(&c, &s)| (c, s)).collect();
+    ordre.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));
+    ordre.into_iter().map(|(c, _)| c).collect()
+}
+
+// Accord individuel sur x-vs-y entre deux classements.
+fn accord_classement11(o1: &[&'static str], o2: &[&'static str], x: &str, y: &str) -> bool {
+    (position11(o1, x) < position11(o1, y)) == (position11(o2, x) < position11(o2, y))
+}
+
+// Pour chaque couple de profils et chaque paire {x, y} : si les deux profils s'accordent
+// votant par votant sur x-vs-y, on compare les classements sociaux. Renvoie le nombre de
+// violations, le nombre de comparaisons effectuees et le premier exemple trouve.
+fn compte11<T>(
+    profils: &[Vec<T>],
+    alts: &[&'static str],
+    regle: impl Fn(&[T]) -> Vec<&'static str>,
+    accord: impl Fn(&T, &T, &str, &str) -> bool,
+) -> (usize, usize, String) {
+    let classements: Vec<Vec<&'static str>> = profils.iter().map(|p| regle(p)).collect();
+    let mut violations = 0;
+    let mut comparees = 0;
+    let mut premier = String::from(""(aucune)"");
+    for a in 0..profils.len() {
+        for b in 0..profils.len() {
+            for i in 0..alts.len() {
+                for j in i + 1..alts.len() {
+                    let mut memes = true;
+                    for v in 0..profils[a].len() {
+                        if !memes {
+                            break;
+                        }
+                        memes = accord(&profils[a][v], &profils[b][v], alts[i], alts[j]);
+                    }
+                    if !memes {
+                        continue;
+                    }
+                    comparees += 1;
+                    let s1 = position11(&classements[a], alts[i]) < position11(&classements[a], alts[j]);
+                    let s2 = position11(&classements[b], alts[i]) < position11(&classements[b], alts[j]);
+                    if s1 == s2 {
+                        continue;
+                    }
+                    violations += 1;
+                    if premier == ""(aucune)"" {
+                        premier = format!(
+                            ""x={} y={} : P1 social {} vs P2 social {}"",
+                            alts[i],
+                            alts[j],
+                            if s1 { format!(""{}>{}"", alts[i], alts[j]) } else { format!(""{}>{}"", alts[j], alts[i]) },
+                            if s2 { format!(""{}>{}"", alts[i], alts[j]) } else { format!(""{}>{}"", alts[j], alts[i]) }
+                        );
+                    }
+                }
+            }
+        }
+    }
+    (violations, comparees, premier)
+}
+
+let alts_iia: [&'static str; 3] = [""A"", ""B"", ""C""];
+let classements_iia = tous_classements11(&alts_iia);
+let profils_iia = produit11(&classements_iia, 3); // 6 x 6 x 6 = 216 profils
+let examines_iia = profils_iia.len() * profils_iia.len() * alts_iia.len();
+println!(""Classements stricts : {} ; profils de 3 votants : {} ; couples de profils x paires de candidats : {}"", classements_iia.len(), profils_iia.len(), examines_iia);
+
+// Contrôle : Borda, avec le départage alphabétique du carnet 01.
+let borda_iia = compte11(
+    &profils_iia,
+    &alts_iia,
+    |p: &[Vec<&'static str>]| classement11(&scores_borda11(p, &alts_iia)),
+    |o1: &Vec<&'static str>, o2: &Vec<&'static str>, x, y| accord_classement11(o1, o2, x, y),
+);
+println!();
+println!(""Borda (contrôle, carnet 01) : {} violations sur {} comparaisons"", borda_iia.0, borda_iia.1);
+
+// Des classements, on fabrique des bulletins : approuver ses k premiers choix.
+let seuils_iia = [""son 1er choix       "", ""ses 2 premiers choix"", ""les 3 candidats     ""];
+for k in 1..=3 {
+    let res_iia = compte11(
+        &profils_iia,
+        &alts_iia,
+        |p: &[Vec<&'static str>]| {
+            let bulletins: Vec<BTreeSet<&'static str>> = p
+                .iter()
+                .map(|cl| cl.iter().take(k).copied().collect::<BTreeSet<&'static str>>())
+                .collect();
+            classement11(&scores_approbation11(&bulletins, &alts_iia))
+        },
+        |o1: &Vec<&'static str>, o2: &Vec<&'static str>, x, y| accord_classement11(o1, o2, x, y),
+    );
+    println!(""Approuver {} : {} violations sur {} comparaisons"", seuils_iia[k - 1], res_iia.0, res_iia.1);
+    println!(""    premier exemple : {}"", res_iia.2);
+}
+// Le point-virgule final supprime l'execute_result ""()"" que produirait le for sans lui.
+;",,,,,,,,1bc56302c4471769,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,0b72830f,markdown,fr,45bc5e99079c28be,"**Lecture de la sortie.** Le contrôle passe : le compteur retrouve les **1 656** violations de
+Borda annoncées par le carnet 01. C'est bien le même instrument. Voici ce qu'il dit des bulletins
+fabriqués depuis un classement :
+
+| Bulletin fabriqué | Violations | Comparaisons |
+|---|---|---|
+| approuver son 1er choix | 4 224 | 17 496 |
+| approuver ses 2 premiers choix | 4 224 | 17 496 |
+| approuver les 3 candidats | 0 | 17 496 |
+
+Trois remarques.
+
+- **Les deux premiers seuils violent l'axiome**, et davantage que Borda. Fabriquer un bulletin à
+  partir d'un rang ne rend pas l'indépendance : le rang d'un candidat dépend de tous les autres,
+  donc le bulletin aussi.
+- **Le témoin négatif est bon** : avec trois approbations par électeur, la règle ne dépend plus
+  d'aucun classement, et le compteur rend zéro. Il sait donc rendre zéro quand zéro est vrai.
+- **Un même score, deux totaux.** « Approuver son 1er choix » calcule exactement le score de la
+  pluralité, que le carnet 01 crédite de 3 312 violations. L'écart avec les 4 224 d'ici ne vient
+  pas des scores mais du **départage des ex-æquo** : ordre alphabétique ici, ordre d'apparition
+  là. Le compteur mesure une règle *et* sa façon de départager — raison de plus de ne pas
+  comparer deux totaux sans avoir regardé la règle entière.
+
+Les nombres comptent plus que la table. Sur 139 968 triplets (« couple de profils », « paire de
+candidats »), 17 496 seulement satisfont l'accord individuel sur `x`-vs-`y` et sont comparés. La
+cellule suivante extrait du tas **un** couple de profils, pour voir la bascule à l'œil.
+",,,,,,,,45bc5e99079c28be,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,c5a2cb96,code,fr,2fe76972c735fcd0,"// Deux profils de 6 votants. De l'un à l'autre, personne ne change d'avis sur A-vs-B : les
+// quatre électeurs du camp A préfèrent toujours A à B, les deux du camp C toujours B à A.
+// Seule la place de C change. Le profil 1 est celui de l'expérience.
+use myia_nb::py_bool;
+use std::collections::{BTreeMap, BTreeSet};
+
+// Position 0-indexee d'un candidat dans une liste ; -1 s'il est absent (IndexOf en C#).
+fn position11(liste: &[&'static str], c: &str) -> isize {
+    liste.iter().position(|a| *a == c).map_or(-1, |p| p as isize)
+}
+
+// Score d'approbation : nombre de votants qui approuvent chaque candidat.
+// Un candidat approuve hors de `cands` n'est pas compte (garde ContainsKey du C#) : aucun
+// profil du carnet ne contient un tel candidat.
+fn scores_approbation11(bulletins: &[BTreeSet<&'static str>], cands: &[&'static str]) -> BTreeMap<&'static str, i64> {
+    let mut scores: BTreeMap<&'static str, i64> = cands.iter().map(|c| (*c, 0)).collect();
+    for b in bulletins {
+        for c in b {
+            if let Some(s) = scores.get_mut(c) {
+                *s += 1;
+            }
+        }
+    }
+    scores
+}
+
+// Scores affiches dans l'ordre de la liste des candidats : ""A=4, B=0, C=2""
+// (le string.Join du C# enumere le dictionnaire dans l'ordre d'insertion de ses cles).
+fn fmt_scores11(scores: &BTreeMap<&'static str, i64>, cands: &[&'static str]) -> String {
+    cands.iter()
+        .map(|c| format!(""{}={}"", c, scores[*c]))
+        .collect::<Vec<_>>()
+        .join("", "")
+}
+
+// Classement social strict : score decroissant, ex-aequo par ordre alphabetique.
+fn classement11(scores: &BTreeMap<&'static str, i64>) -> Vec<&'static str> {
+    let mut ordre: Vec<(&'static str, i64)> = scores.iter().map(|(&c, &s)| (c, s)).collect();
+    ordre.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));
+    ordre.into_iter().map(|(c, _)| c).collect()
+}
+
+// Accord individuel sur x-vs-y entre deux classements.
+fn accord_classement11(o1: &[&'static str], o2: &[&'static str], x: &str, y: &str) -> bool {
+    (position11(o1, x) < position11(o1, y)) == (position11(o2, x) < position11(o2, y))
+}
+
+// Les trois fonctions locales du C# (RepeterIia, ScoresSeuilIia, VerdictIia). La seconde capture
+// altsDeuxIia la-bas : ici la liste des candidats est un parametre.
+fn repeter_iia11(ordre: &[&'static str], fois: usize) -> Vec<Vec<&'static str>> {
+    (0..fois).map(|_| ordre.to_vec()).collect()
+}
+
+// Scores d'approbation du profil lorsque chaque électeur approuve ses `prise` premiers choix.
+fn scores_seuil_iia11(profil: &[Vec<&'static str>], prise: usize, alts: &[&'static str]) -> BTreeMap<&'static str, i64> {
+    let bulletins: Vec<BTreeSet<&'static str>> = profil.iter().map(|cl| cl.iter().take(prise).copied().collect()).collect();
+    scores_approbation11(&bulletins, alts)
+}
+
+fn verdict_iia11(classement: &[&'static str], x: &str, y: &str) -> String {
+    if position11(classement, x) < position11(classement, y) {
+        format!(""{}>{}"", x, y)
+    } else {
+        format!(""{}>{}"", y, x)
+    }
+}
+
+let alts_deux_iia: [&'static str; 3] = [""A"", ""B"", ""C""];
+let seuils_deux_iia = [""son 1er choix  "", ""ses 2 premiers ""];
+let prises_deux_iia = [1, 2];
+
+let mut p1_iia = repeter_iia11(&[""A"", ""B"", ""C""], 4);
+p1_iia.extend(repeter_iia11(&[""C"", ""B"", ""A""], 2));
+let mut p2_iia = repeter_iia11(&[""A"", ""C"", ""B""], 4);
+p2_iia.extend(repeter_iia11(&[""B"", ""C"", ""A""], 2));
+
+let titres_deux_iia = [""4 x A>B>C, 2 x C>B>A"", ""4 x A>C>B, 2 x B>C>A""];
+for num_profil in 1..=2 {
+    let profil_iia = if num_profil == 1 { &p1_iia } else { &p2_iia };
+    println!(""Profil {} : {}"", num_profil, titres_deux_iia[num_profil - 1]);
+    for t in 0..prises_deux_iia.len() {
+        let scores_iia = scores_seuil_iia11(profil_iia, prises_deux_iia[t], &alts_deux_iia);
+        println!(
+            ""  approuver {}: {:<15} -> {}"",
+            seuils_deux_iia[t],
+            fmt_scores11(&scores_iia, &alts_deux_iia),
+            classement11(&scores_iia).join("" > "")
+        );
+    }
+}
+
+println!();
+let accord_ab_iia = p1_iia.iter().zip(p2_iia.iter()).all(|(o1, o2)| accord_classement11(o1, o2, ""A"", ""B""));
+println!(""Préférences individuelles A-vs-B identiques entre les deux profils ? {}"", py_bool(accord_ab_iia));
+for t in 0..prises_deux_iia.len() {
+    let v1 = verdict_iia11(&classement11(&scores_seuil_iia11(&p1_iia, prises_deux_iia[t], &alts_deux_iia)), ""A"", ""B"");
+    let v2 = verdict_iia11(&classement11(&scores_seuil_iia11(&p2_iia, prises_deux_iia[t], &alts_deux_iia)), ""A"", ""B"");
+    let mention = if v1 == v2 { ""  -> inchangé sur cette paire"" } else { ""  -> IIA violée"" };
+    println!(""A-vs-B social en approuvant {} : profil 1 = {}, profil 2 = {}{}"", seuils_deux_iia[t].trim(), v1, v2, mention);
+}
+// Le point-virgule final supprime l'execute_result ""()"" que produirait le for sans lui.
+;",,,,,,,,2fe76972c735fcd0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,df6ba656,markdown,fr,87a8cbf4d7da6ef3,"**Lecture de la sortie.** Le profil 1 est celui de l'expérience ; le profil 2 s'en distingue
+d'une seule manière : le candidat `C` change de place dans chaque classement. Sur la paire
+`A`-vs-`B`, rien ne bouge — la sortie le confirme — et pourtant :
+
+| Bulletin fabriqué | Profil 1 : scores | Classement | Profil 2 : scores | Classement | Verdict `A`-vs-`B` |
+|---|---|---|---|---|---|
+| son 1er choix | `A=4, B=0, C=2` | `A > C > B` | `A=4, B=2, C=0` | `A > B > C` | inchangé |
+| ses 2 premiers | `A=4, B=6, C=2` | `B > A > C` | `A=4, B=2, C=6` | `C > A > B` | **bascule** |
+
+**L'arithmétique de la bascule.** Avec deux approbations par électeur, `B` vaut six au profil 1 :
+quatre voix venant du camp `A` (`A > B > C` : `B` est approuvé comme second) et deux du camp `C`
+(`C > B > A`). Au profil 2, `C` est passé devant `B` chez les électeurs du camp `A`, et devant
+`A` chez ceux du camp `C`. `B` n'est donc plus approuvé que par ces derniers : il tombe de six à
+deux, pendant que `C` monte de deux à six. Aucun électeur n'a changé d'avis sur `A`-vs-`B` ;
+c'est la place de `C` qui a déplacé le verdict.
+
+La ligne du bas résume le tout : le seuil à **un** ne bouge pas sur cette paire, le seuil à
+**deux** viole l'axiome. C'est la leçon du carnet 01 — chez Borda, une tierce alternative
+redistribue les points — transposée au seuil : ici, c'est lui qui décide quels seconds choix pèsent.
+",,,,,,,,87a8cbf4d7da6ef3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,6de019c7,code,fr,d84828a2cba55234,"// Second terrain : les bulletins d'approbation eux-mêmes. Chaque votant approuve n'importe quel
+// sous-ensemble de candidats : 8 bulletins, donc 8 x 8 x 8 = 512 profils de 3 votants.
+use std::collections::{BTreeMap, BTreeSet};
+
+// Position 0-indexee d'un candidat dans une liste ; -1 s'il est absent (IndexOf en C#).
+fn position11(liste: &[&'static str], c: &str) -> isize {
+    liste.iter().position(|a| *a == c).map_or(-1, |p| p as isize)
+}
+
+// Score d'approbation : nombre de votants qui approuvent chaque candidat.
+// Un candidat approuve hors de `cands` n'est pas compte (garde ContainsKey du C#) : aucun
+// profil du carnet ne contient un tel candidat.
+fn scores_approbation11(bulletins: &[BTreeSet<&'static str>], cands: &[&'static str]) -> BTreeMap<&'static str, i64> {
+    let mut scores: BTreeMap<&'static str, i64> = cands.iter().map(|c| (*c, 0)).collect();
+    for b in bulletins {
+        for c in b {
+            if let Some(s) = scores.get_mut(c) {
+                *s += 1;
+            }
+        }
+    }
+    scores
+}
+
+// Les sous-ensembles de candidats, dans l'ordre des masques binaires : {}, {A}, {B}, {A, B}, ...
+fn tous_bulletins11(alts: &[&'static str]) -> Vec<BTreeSet<&'static str>> {
+    let mut res: Vec<BTreeSet<&'static str>> = Vec::new();
+    for mask in 0..(1usize << alts.len()) {
+        let mut b: BTreeSet<&'static str> = BTreeSet::new();
+        for (i, a) in alts.iter().enumerate() {
+            if (mask >> i) & 1 == 1 {
+                b.insert(*a);
+            }
+        }
+        res.push(b);
+    }
+    res
+}
+
+// Toutes les listes de n elements pris dans la liste donnee, avec repetition.
+fn produit11<T: Clone>(elements: &[T], n: usize) -> Vec<Vec<T>> {
+    let mut res: Vec<Vec<T>> = vec![Vec::new()];
+    for _ in 0..n {
+        let mut suite: Vec<Vec<T>> = Vec::new();
+        for debut in &res {
+            for e in elements {
+                let mut l = debut.clone();
+                l.push(e.clone());
+                suite.push(l);
+            }
+        }
+        res = suite;
+    }
+    res
+}
+
+// Classement social strict : score decroissant, ex-aequo par ordre alphabetique.
+fn classement11(scores: &BTreeMap<&'static str, i64>) -> Vec<&'static str> {
+    let mut ordre: Vec<(&'static str, i64)> = scores.iter().map(|(&c, &s)| (c, s)).collect();
+    ordre.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));
+    ordre.into_iter().map(|(c, _)| c).collect()
+}
+
+// Accord entre deux bulletins d'approbation : memes decisions sur x et sur y.
+fn accord_approbation11(b1: &BTreeSet<&'static str>, b2: &BTreeSet<&'static str>, x: &str, y: &str) -> bool {
+    (b1.contains(x) == b2.contains(x)) && (b1.contains(y) == b2.contains(y))
+}
+
+// Pour chaque couple de profils et chaque paire {x, y} : si les deux profils s'accordent
+// votant par votant sur x-vs-y, on compare les classements sociaux. Renvoie le nombre de
+// violations, le nombre de comparaisons effectuees et le premier exemple trouve.
+fn compte11<T>(
+    profils: &[Vec<T>],
+    alts: &[&'static str],
+    regle: impl Fn(&[T]) -> Vec<&'static str>,
+    accord: impl Fn(&T, &T, &str, &str) -> bool,
+) -> (usize, usize, String) {
+    let classements: Vec<Vec<&'static str>> = profils.iter().map(|p| regle(p)).collect();
+    let mut violations = 0;
+    let mut comparees = 0;
+    let mut premier = String::from(""(aucune)"");
+    for a in 0..profils.len() {
+        for b in 0..profils.len() {
+            for i in 0..alts.len() {
+                for j in i + 1..alts.len() {
+                    let mut memes = true;
+                    for v in 0..profils[a].len() {
+                        if !memes {
+                            break;
+                        }
+                        memes = accord(&profils[a][v], &profils[b][v], alts[i], alts[j]);
+                    }
+                    if !memes {
+                        continue;
+                    }
+                    comparees += 1;
+                    let s1 = position11(&classements[a], alts[i]) < position11(&classements[a], alts[j]);
+                    let s2 = position11(&classements[b], alts[i]) < position11(&classements[b], alts[j]);
+                    if s1 == s2 {
+                        continue;
+                    }
+                    violations += 1;
+                    if premier == ""(aucune)"" {
+                        premier = format!(
+                            ""x={} y={} : P1 social {} vs P2 social {}"",
+                            alts[i],
+                            alts[j],
+                            if s1 { format!(""{}>{}"", alts[i], alts[j]) } else { format!(""{}>{}"", alts[j], alts[i]) },
+                            if s2 { format!(""{}>{}"", alts[i], alts[j]) } else { format!(""{}>{}"", alts[j], alts[i]) }
+                        );
+                    }
+                }
+            }
+        }
+    }
+    (violations, comparees, premier)
+}
+
+let alts_iia: [&'static str; 3] = [""A"", ""B"", ""C""];
+let bulletins_iia = tous_bulletins11(&alts_iia);
+let profils_app_iia = produit11(&bulletins_iia, 3);
+println!(""Bulletins possibles : {} ; profils de 3 votants : {} ; couples de profils : {}"", bulletins_iia.len(), profils_app_iia.len(), profils_app_iia.len() * profils_app_iia.len());
+
+// Ici, l'information d'un bulletin sur {x, y} est la paire de décisions « approuve x ? /
+// approuve y ? ». Le score de x ne lit que les approbations de x : on attend zéro violation.
+let appr_iia = compte11(
+    &profils_app_iia,
+    &alts_iia,
+    |p: &[BTreeSet<&'static str>]| classement11(&scores_approbation11(p, &alts_iia)),
+    |b1: &BTreeSet<&'static str>, b2: &BTreeSet<&'static str>, x, y| accord_approbation11(b1, b2, x, y),
+);
+println!(""Couples s'accordant votant par votant sur x-vs-y : {} (sur {} examinés)"", appr_iia.1, profils_app_iia.len() * profils_app_iia.len() * 3);
+println!(""Approbation, sur ses propres bulletins : {} violation(s)"", appr_iia.0);
+println!(""Premier exemple : {}"", appr_iia.2);",,,,,,,,d84828a2cba55234,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,34f61add,markdown,fr,2ef68b8baad7239a,"**Lecture de la sortie.** Sur les 512 profils de bulletins, le compteur a trouvé 12 288 couples
+s'accordant sur une paire `x`, `y` — de quoi voir du monde — et **aucune** violation. Le résultat
+n'est pas un hasard : c'est une propriété de construction. Le score de `x` ne compte que les
+bulletins qui contiennent `x` : aucun autre renseignement n'entre dans son calcul. Deux profils
+qui s'accordent votant par votant sur « approuve `x` ? approuve `y` ? » donnent donc exactement
+les mêmes scores à `x` et à `y`, et le classement social ne peut pas les départager autrement.
+
+**Ce que cela dit — et ne dit pas.** L'approbation n'échappe pas au théorème d'Arrow en violant
+l'axiome d'indépendance : elle en sort **par le domaine**. Le théorème parle de règles qui
+reçoivent des classements complets ; l'approbation reçoit des bulletins qui n'en sont pas — un
+bulletin est un classement à deux niveaux seulement, approuvés et non approuvés, sans ordre à
+l'intérieur de chaque niveau. Sur son propre terrain, l'axiome tient par construction. Dès qu'on
+revient sur le terrain d'Arrow en fabriquant les bulletins depuis un classement — « ses deux
+premiers choix » —, l'axiome casse : le compteur l'a mesuré.
+
+**Le prix de la sortie.** Un bulletin est moins informatif qu'un classement, et le manque se paie
+deux fois, comme les sections précédentes l'ont montré. D'abord le **seuil** : « approuver ses
+deux premiers » est un choix, et ce choix est stratégique — la matrice de dominance l'a dit.
+Ensuite le **coût propre** : la règle n'entend pas « premier choix », donc peut élire un candidat
+que personne ne met en tête. Le carnet 01 montrait qu'aucune règle à au moins trois candidats ne
+transforme des classements individuels en classement social en satisfaisant à la fois Pareto,
+l'indépendance et le non-dictatorat. Ce carnet ajoute ceci : on peut quitter le classement, mais
+on ne quitte pas l'arithmétique — on en change seulement les termes.
+",,,,,,,,2ef68b8baad7239a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,a1a091cf,markdown,fr,a0e95bc4d9db1286,"## En figure
+
+Les scores d'approbation du profil de l'expérience. La figure place trois barres — une par
+candidat, dans l'ordre `A`, `B`, `C` — à la hauteur du score de chacun : quatre, six, deux. La
+barre du compromis `B` domine, bien qu'aucun votant ne l'ait classé en tête.
+
+C'est l'image du coût propre de la règle : la hauteur d'une barre mesure combien de votants
+*acceptent* un candidat, pas combien le *préfèrent*. Une règle de classement aurait dessiné une
+autre figure, parce qu'elle aurait lu un autre bulletin.
+",,,,,,,,a0e95bc4d9db1286,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,97006868,code,fr,566a18badb88b558,"// Figure : scores d'approbation (A, B, C) du profil de l'expérience.
+// plotters est charge en tete de carnet (directives :dep de la cellule d'identification).
+use plotters::prelude::*;
+use std::collections::{BTreeMap, BTreeSet};
+
+// 6 votants, 3 candidats : A (candidat du camp 1), B (compromis), C (candidat du camp 2).
+// 4 votants du camp A (A > B > C), 2 du camp C (C > B > A). B est le consensus des deux camps.
+
+let cands11: [&'static str; 3] = [""A"", ""B"", ""C""];
+
+// Bulletins de classement (pour la pluralité et Borda).
+let classements11: Vec<Vec<&'static str>> = vec![
+    vec![""A"", ""B"", ""C""],
+    vec![""A"", ""B"", ""C""],
+    vec![""A"", ""B"", ""C""],
+    vec![""A"", ""B"", ""C""],
+    vec![""C"", ""B"", ""A""],
+    vec![""C"", ""B"", ""A""],
+];
+
+// Bulletins d'approbation : chacun approuve SON premier choix ET le compromis B.
+// -> B récolte 6 approbations, A et C seulement 4 et 2.
+let approval11: Vec<BTreeSet<&'static str>> = vec![
+    BTreeSet::from([""A"", ""B""]),
+    BTreeSet::from([""A"", ""B""]),
+    BTreeSet::from([""A"", ""B""]),
+    BTreeSet::from([""A"", ""B""]),
+    BTreeSet::from([""C"", ""B""]),
+    BTreeSet::from([""C"", ""B""]),
+];
+
+// Score d'approbation : nombre de votants qui approuvent chaque candidat.
+// Un candidat approuve hors de `cands` n'est pas compte (garde ContainsKey du C#) : aucun
+// profil du carnet ne contient un tel candidat.
+fn scores_approbation11(bulletins: &[BTreeSet<&'static str>], cands: &[&'static str]) -> BTreeMap<&'static str, i64> {
+    let mut scores: BTreeMap<&'static str, i64> = cands.iter().map(|c| (*c, 0)).collect();
+    for b in bulletins {
+        for c in b {
+            if let Some(s) = scores.get_mut(c) {
+                *s += 1;
+            }
+        }
+    }
+    scores
+}
+
+let app_scores11 = scores_approbation11(&approval11, &cands11);
+let xs11 = [0.0f64, 1.0, 2.0];
+let ys11: [f64; 3] = [app_scores11[""A""] as f64, app_scores11[""B""] as f64, app_scores11[""C""] as f64];
+
+// plotters est sans texte (feature ttf desactivee, gabarit et precedent ChoixSocial-05) : le
+// titre du jumeau C# est porte par une ligne de texte, puis par la cellule de texte qui suit.
+println!(""Approvals (x : A, B, C) — A={}, B={}, C={} — B gagne"", app_scores11[""A""], app_scores11[""B""], app_scores11[""C""]);
+
+// Meme cadre que le jumeau : trois barres a x = 0, 1, 2, limites x de -0,5 a 2,5 et y de 0 a 7,
+// et une seule emission SVG pour toute la figure (un present() ferme le document).
+let mut svg = String::new();
+{
+    let root = SVGBackend::with_string(&mut svg, (560, 360)).into_drawing_area();
+    root.fill(&RGBColor(0xff, 0xff, 0xff))?;
+    let mut chart = ChartBuilder::on(&root)
+        .margin(20)
+        .build_cartesian_2d(-0.5f64..2.5f64, 0.0f64..7.0f64)?;
+    chart.configure_mesh().disable_axes().draw()?;
+    for (i, &y) in ys11.iter().enumerate() {
+        let x = xs11[i];
+        chart.draw_series(std::iter::once(Rectangle::new(
+            [(x - 0.4, 0.0), (x + 0.4, y)],
+            BLUE.filled(),
+        )))?;
+    }
+    root.present()?;
+}
+println!(""EVCXR_BEGIN_CONTENT image/svg+xml\n{}\nEVCXR_END_CONTENT"", svg);",,,,,,,,566a18badb88b558,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,ed212f10,markdown,fr,97ab5844194b87af,"## À retenir
+
+- Le vote par **approbation** remplace le classement par un bulletin : approuvés, non approuvés,
+  et rien entre les deux. Ce n'est pas l'axiome d'indépendance qui tombe — sur ses propres
+  bulletins, le compteur n'en trouve **aucune** violation. C'est le **domaine** qui change : la
+  règle ne reçoit plus les classements complets que le théorème d'Arrow suppose.
+- **Aucun bulletin n'est dominant.** Pour un électeur qui préfère `A > B > C`, seuls `{A}` et
+  `{A, B}` ne sont dominés par aucun autre bulletin, et aucun des deux ne domine l'autre :
+  approuver ou non le candidat du milieu est un choix, qui dépend du vote des autres.
+- Un bulletin ne pèse que d'**un point**. Sur le duel, un électeur isolé ne change rien ; deux
+  suffisent, parce que l'égalité qu'ils créent est départagée en leur faveur.
+- Dès qu'on fabrique les bulletins depuis un classement (« ses deux premiers choix »), on revient
+  sur le terrain d'Arrow : l'axiome casse, et le compteur le mesure — 4 224 violations.
+- Le seuil reste un choix **stratégique**, et la règle a un **coût propre** : le risque d'élire un
+  **consensus de repli** que personne ne met en tête, devant le favori de la majorité.
+
+Changer de bulletin, c'est changer de réponse — et déplacer la question : le théorème d'Arrow
+n'a plus prise, mais le calcul et le seuil restent.
+",,,,,,,,97ab5844194b87af,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,279de10b,markdown,fr,3670369151d7774e,"## Exercices (suite)
+
+L'exercice 1 accompagnait la matrice de dominance. Trois autres prolongent le carnet.
+
+### Exercice 2 — Ex-aequo d'approbation
+
+La règle départage les ex-æquo par ordre alphabétique. Construisez un profil de deux bulletins
+sur trois candidats qui laisse **deux candidats au même score** d'approbation, et observez
+comment le départage tranche.
+
+- **Indice** : un profil où chacun des deux candidats est approuvé une fois suffit.
+",,,,,,,,3670369151d7774e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,07173706,code,fr,adb4f7b613531f21,"// Exercice 2 — Ex-aequo d'approbation
+// Objectif : 2 bulletins sur 3 candidats, deux candidats à score ÉGAUX.
+// Indice : un profil où chacun des deux est approuvé une fois.
+// (Cellule autonome : la regle est recopiee de la cellule des regles.)
+use std::collections::{BTreeMap, BTreeSet};
+
+// Score d'approbation : nombre de votants qui approuvent chaque candidat.
+// Un candidat approuve hors de `cands` n'est pas compte (garde ContainsKey du C#) : aucun
+// profil du carnet ne contient un tel candidat.
+fn scores_approbation11(bulletins: &[BTreeSet<&'static str>], cands: &[&'static str]) -> BTreeMap<&'static str, i64> {
+    let mut scores: BTreeMap<&'static str, i64> = cands.iter().map(|c| (*c, 0)).collect();
+    for b in bulletins {
+        for c in b {
+            if let Some(s) = scores.get_mut(c) {
+                *s += 1;
+            }
+        }
+    }
+    scores
+}
+
+// Gagnant par approbation (ex-aequo : premier alphabétiquement, pour rester déterministe).
+fn gagnant_approbation11(bulletins: &[BTreeSet<&'static str>], cands: &[&'static str]) -> &'static str {
+    let scores = scores_approbation11(bulletins, cands);
+    cands.iter()
+        .copied()
+        .min_by_key(|c| (std::cmp::Reverse(scores[*c]), *c))
+        .unwrap_or("""")
+}
+
+let ex11b: Vec<BTreeSet<&'static str>> = Vec::new(); // TODO etudiant : remplissez les deux bulletins
+// let ex11b_g = gagnant_approbation11(&ex11b, &[""A"", ""B"", ""C""]);
+// println!(""Gagnant (tie-break alpha) : {}"", ex11b_g);
+println!(""Exercice 2 à compléter"");",,,,,,,,adb4f7b613531f21,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,d2cba4b1,markdown,fr,b8bc6da7c160abd9,"### Exercice 3 — Regret du votant
+
+Pour chaque bulletin du profil `approval11`, calculez la différence entre le score d'approbation
+du candidat que le votant met **en tête** (son 1er choix) et le score du gagnant.
+
+- **Indice** : `scores_approbation11()` donne tous les scores (la cellule de l'exercice recopie la règle) ; le 1er choix est le 1er élément
+  du classement correspondant (`classements11`).
+",,,,,,,,b8bc6da7c160abd9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,07a27dba,code,fr,70dc15d8aebf58bb,"// Exercice 3 — Regret du votant
+// Objectif : pour CHAQUE bulletin de approval11, la différence entre le score du 1er choix
+//   du votant et le score du gagnant par approbation.
+// Indice : scores_approbation11() donne tous les scores ; le 1er choix est le 1er element
+//   du classement correspondant (classements11).
+// (Cellule autonome : le profil de l'experience est recopie de la cellule de l'experience.)
+use std::collections::{BTreeMap, BTreeSet};
+
+// 6 votants, 3 candidats : A (candidat du camp 1), B (compromis), C (candidat du camp 2).
+// 4 votants du camp A (A > B > C), 2 du camp C (C > B > A). B est le consensus des deux camps.
+
+let cands11: [&'static str; 3] = [""A"", ""B"", ""C""];
+
+// Bulletins de classement (pour la pluralité et Borda).
+let classements11: Vec<Vec<&'static str>> = vec![
+    vec![""A"", ""B"", ""C""],
+    vec![""A"", ""B"", ""C""],
+    vec![""A"", ""B"", ""C""],
+    vec![""A"", ""B"", ""C""],
+    vec![""C"", ""B"", ""A""],
+    vec![""C"", ""B"", ""A""],
+];
+
+// Bulletins d'approbation : chacun approuve SON premier choix ET le compromis B.
+// -> B récolte 6 approbations, A et C seulement 4 et 2.
+let approval11: Vec<BTreeSet<&'static str>> = vec![
+    BTreeSet::from([""A"", ""B""]),
+    BTreeSet::from([""A"", ""B""]),
+    BTreeSet::from([""A"", ""B""]),
+    BTreeSet::from([""A"", ""B""]),
+    BTreeSet::from([""C"", ""B""]),
+    BTreeSet::from([""C"", ""B""]),
+];
+
+// Score d'approbation : nombre de votants qui approuvent chaque candidat.
+// Un candidat approuve hors de `cands` n'est pas compte (garde ContainsKey du C#) : aucun
+// profil du carnet ne contient un tel candidat.
+fn scores_approbation11(bulletins: &[BTreeSet<&'static str>], cands: &[&'static str]) -> BTreeMap<&'static str, i64> {
+    let mut scores: BTreeMap<&'static str, i64> = cands.iter().map(|c| (*c, 0)).collect();
+    for b in bulletins {
+        for c in b {
+            if let Some(s) = scores.get_mut(c) {
+                *s += 1;
+            }
+        }
+    }
+    scores
+}
+
+let regrets11 = [0.0f64; 6]; // TODO etudiant : remplissez
+let texte: Vec<String> = regrets11.iter().map(|r| format!(""{}"", r)).collect();
+println!(""Exercice 3 à compléter — regrets : {}"", texte.join("", ""));",,,,,,,,70dc15d8aebf58bb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,68090596,markdown,fr,ecf2927106f64df1,"### Exercice 4 — Le consensus sans premier choix
+
+L'expérience du carnet a élu un candidat que personne ne classe en tête. Généralisez : construisez
+un autre profil d'au moins 4 votants où le gagnant par approbation est mis en **1re place par
+zéro** votant.
+",,,,,,,,ecf2927106f64df1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,9ae460c0,code,fr,bcc76fc240fd7582,"// Exercice 4 — Le consensus sans premier choix
+// Objectif : un profil (>= 4 votants) dont le gagnant par approbation est mis en 1re place
+//   par ZÉRO votant. L'expérience du carnet en est un ; généralisez-la.
+// (Cellule autonome : la regle est recopiee de la cellule des regles.)
+use std::collections::{BTreeMap, BTreeSet};
+
+// Score d'approbation : nombre de votants qui approuvent chaque candidat.
+// Un candidat approuve hors de `cands` n'est pas compte (garde ContainsKey du C#) : aucun
+// profil du carnet ne contient un tel candidat.
+fn scores_approbation11(bulletins: &[BTreeSet<&'static str>], cands: &[&'static str]) -> BTreeMap<&'static str, i64> {
+    let mut scores: BTreeMap<&'static str, i64> = cands.iter().map(|c| (*c, 0)).collect();
+    for b in bulletins {
+        for c in b {
+            if let Some(s) = scores.get_mut(c) {
+                *s += 1;
+            }
+        }
+    }
+    scores
+}
+
+// Gagnant par approbation (ex-aequo : premier alphabétiquement, pour rester déterministe).
+fn gagnant_approbation11(bulletins: &[BTreeSet<&'static str>], cands: &[&'static str]) -> &'static str {
+    let scores = scores_approbation11(bulletins, cands);
+    cands.iter()
+        .copied()
+        .min_by_key(|c| (std::cmp::Reverse(scores[*c]), *c))
+        .unwrap_or("""")
+}
+
+let ex11d: Vec<BTreeSet<&'static str>> = Vec::new(); // a remplir par l'etudiant
+// let ex11d_ok = ...;   // TODO etudiant
+println!(""Exercice 4 à compléter"");",,,,,,,,bcc76fc240fd7582,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-11-Vote-Par-Approbation-Rust.ipynb,38372acf,markdown,fr,b1a8d65c4afe6d5f,"## Pour aller plus loin
+
+- **ChoixSocial-01** — le théorème d'Arrow et son compteur d'indépendance, que ce carnet réutilise.
+- **ChoixSocial-05** — Gibbard-Satterthwaite : le stratégisme sur les classements, formalisé.
+- **ChoixSocial-07** — l'approbation transposée aux **comités** (core, approbation multipartite).
+- **Ce que ce carnet ne dit pas.** Il a mesuré l'approbation à trois candidats et trois à six
+  votants, avec un départage alphabétique. La matrice de dominance donne la même réponse à deux
+  et trois autres votants — et une réponse plus pauvre à un seul. Le compteur d'indépendance, lui,
+  n'a été mené que sur un seul électorat : ses totaux valent pour ce qui a été compté.
+- **En pratique (à documenter)** : le vote par approbation sert dans des scrutins réels. Ce
+  carnet n'en cite aucun exemple de source : qui veut en citer un cherche d'abord le texte
+  fondateur (règlement, loi électorale) et le motif annoncé, plutôt que la réputation de la règle.
+",,,,,,,,b1a8d65c4afe6d5f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,48d30ea8,markdown,fr,93ac6253ee64a091,"# Coalitions-04 — L'algorithme de Kuhn-Munkres : affectation optimale et dualité (jumeau Rust)
+
+**Navigation** : [<< Coalitions-03 Echange-de-Reins](Coalitions-03-Echange-de-Reins-Lean-Python.ipynb) | [Index](../README.md) | [Coalitions-05 Lean-Affectation >>](Coalitions-05-Lean-Affectation-Lean.ipynb) | [Version C#](Coalitions-04-Munkres-Affectation-CSharp.ipynb) | [jumeau Python](Coalitions-04-Munkres-Affectation-Python.ipynb)
+
+**Kernel** : Rust (evcxr)
+
+> **Hommage.** James R. Munkres, professeur émérite au MIT, s'est éteint le 30 juillet 2026 à 95 ans.
+> Si son nom est familier des générations d'étudiants par son manuel de topologie (*Topology*,
+> 1975 — le « Munkres » des cours 18.901), il est pour nous le co-éponyme de l'**algorithme de
+> Kuhn-Munkres** — la méthode hongroise pour le problème d'affectation, dont il a établi en 1957
+> la première analyse de complexité *fortement polynomiale*. Ce notebook travaille son théorème.
+
+> **Écho dans le dépôt.** La méthode tourne en production pédagogique dans
+> [Sudoku-15 — Solveurs probabilistes (C#)](../../Sudoku/Sudoku-15-Infer-CSharp.ipynb) :
+> le solveur v4 (max-product sur facteurs AllDiff d'arité 9) appelle Kuhn-Munkres (`Hungarian`)
+> pour extraire son affectation à chaque message.",,,,,,,,93ac6253ee64a091,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,a053b84a,markdown,fr,c4544e5ef2a17d24,"## 1. Le problème d'affectation
+
+$n$ agents, $n$ tâches, une matrice de coûts $c_{ij}$ (le coût pour que l'agent $i$ fasse la tâche $j$).
+Une **affectation** (matching parfait) $\sigma$ est une permutation : chaque agent reçoit exactement
+une tâche, chaque tâche exactement un agent. Le problème :
+
+$$\min_{\sigma \in S_n} \sum_{i=1}^{n} c_{i,\sigma(i)}$$
+
+L'énumération est hors de question : $|S_n| = n!$ — à $n = 12$ cela dépasse déjà 479 millions de
+permutations. L'algorithme de Kuhn-Munkres résout le problème en $O(n^3)$.
+
+**Fil conducteur du notebook** : nous implémentons l'algorithme *from scratch* (labels, graphe
+d'égalité, arbres hongrois), le confrontons à l'énumération exhaustive des permutations — référence
+exacte par construction ; le jumeau Python, lui, appelle SciPy — puis nous lisons le résultat par la **dualité linéaire** — et cette lecture ouvre la porte à la
+théorie des jeux : le **jeu d'affectation de Shapley-Shubik**, dont le cœur coïncide exactement
+avec les solutions duales optimales.",,,,,,,,c4544e5ef2a17d24,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,a44bd291,code,fr,08df42ea17b7c597,":dep rand = ""=0.9.2""
+
+use rand::rngs::StdRng;
+use rand::{Rng, SeedableRng};
+
+// Jumeau Rust du carnet Coalitions-04-Munkres-Affectation : le meme exemple fil rouge,
+// la meme force brute, le meme Kuhn-Munkres pedagogique (entiers exacts), la meme
+// lecture par dualite, le meme jeu d'affectation de Shapley-Shubik, le meme Gale-Shapley.
+//
+// Le carnet Python confronte Kuhn-Munkres a scipy.optimize.linear_sum_assignment ; ce
+// portage, comme le jumeau C#, confronte l'algorithme a l'enumeration exacte des
+// permutations (force brute) : reference exacte par construction aux tailles du carnet.
+
+fn matrice_c04() -> Vec<Vec<i64>> {
+    vec![
+        vec![9, 2, 7, 8],
+        vec![6, 4, 3, 7],
+        vec![5, 8, 1, 8],
+        vec![7, 6, 9, 4],
+    ]
+}
+
+fn factorial_c04(k: usize) -> u64 {
+    (1..=k as u64).product()
+}
+
+fn imprime_matrice_c04(c: &[Vec<i64>]) {
+    print!(""["");
+    for (i, row) in c.iter().enumerate() {
+        if i > 0 {
+            print!("" "");
+        }
+        print!(""["");
+        for (j, v) in row.iter().enumerate() {
+            if j > 0 {
+                print!("" "");
+            }
+            print!(""{}."", v);
+        }
+        print!(""]"");
+        if i + 1 < c.len() {
+            println!();
+        }
+    }
+    println!(""]"");
+}
+
+let c = matrice_c04();
+let n = c.len();
+println!(""Matrice de couts C :"");
+imprime_matrice_c04(&c);
+println!();
+println!(""Taille de l'espace de recherche : {}! = {} permutations"", n, factorial_c04(n));
+
+assert_eq!(n, 4, ""la matrice fil rouge est 4x4"");
+assert_eq!(factorial_c04(n), 24, ""4! = 24 permutations"");",,,,,,,,08df42ea17b7c597,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,02868f88,markdown,fr,ab09ae0448cd2fbb,"### Lecture de l'exemple
+
+La matrice $C$ dit par exemple que l'agent 0 fait la tâche 1 pour 2 (bon marché) mais la tâche 0
+pour 9 (cher). Une heuristique gloutonne — prendre à chaque ligne son minimum — donnerait
+2 + 3 + 1 + 4 = 10, mais les colonnes 1 et 2 seraient disputées : le glouton ne produit pas une
+permutation. Le vrai problème est de trouver l'équilibre entre les lignes. Vérifions d'abord par
+force brute (possible à $n=4$), pour avoir une vérité de référence.",,,,,,,,ab09ae0448cd2fbb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,dfe232b5,code,fr,a4ec7f35fdffbbcb,"// Force brute : toutes les permutations (n=4 seulement !)
+
+fn matrice_c04() -> Vec<Vec<i64>> {
+    vec![
+        vec![9, 2, 7, 8],
+        vec![6, 4, 3, 7],
+        vec![5, 8, 1, 8],
+        vec![7, 6, 9, 4],
+    ]
+}
+
+fn valeur_brute_c04(m: &[Vec<i64>], sigma: &[usize]) -> i64 {
+    sigma.iter().enumerate().map(|(i, &j)| m[i][j]).sum()
+}
+
+fn permutations_c04(k: usize) -> Vec<Vec<usize>> {
+    let mut p: Vec<usize> = (0..k).collect();
+    let mut out: Vec<Vec<usize>> = Vec::new();
+    loop {
+        out.push(p.clone());
+        let mut i = k as i64 - 2;
+        while i >= 0 && p[i as usize] >= p[i as usize + 1] {
+            i -= 1;
+        }
+        if i < 0 {
+            break;
+        }
+        let mut j = k - 1;
+        while p[j] <= p[i as usize] {
+            j -= 1;
+        }
+        p.swap(i as usize, j);
+        p[i as usize + 1..].reverse();
+    }
+    out
+}
+
+fn optimum_brute_c04(m: &[Vec<i64>]) -> (i64, Vec<usize>) {
+    let mut meilleur_v = i64::MAX;
+    let mut meilleure_p: Vec<usize> = Vec::new();
+    for p in &permutations_c04(m.len()) {
+        let v = valeur_brute_c04(m, p);
+        if meilleur_v == i64::MAX || v < meilleur_v {
+            meilleur_v = v;
+            meilleure_p = p.clone();
+        }
+    }
+    (meilleur_v, meilleure_p)
+}
+
+let c = matrice_c04();
+let (meilleur_v, meilleure_p) = optimum_brute_c04(&c);
+println!(""Optimum par force brute : {}  (permutation {:?})"", meilleur_v, meilleure_p);
+println!(""Permutations testees : {}"", permutations_c04(c.len()).len());
+
+assert_eq!(meilleur_v, 13, ""optimum force brute == 13"");
+assert_eq!(meilleure_p, vec![1, 0, 2, 3], ""permutation optimale == [1, 0, 2, 3]"");
+assert_eq!(permutations_c04(c.len()).len(), 24, ""24 permutations testees"");",,,,,,,,a4ec7f35fdffbbcb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,941269b6,markdown,fr,a34f87eb407f1d10,"## 2. L'implémentation pédagogique de Kuhn-Munkres
+
+L'algorithme maintient des **potentiels duaux** (les « labels ») $u_i$ pour les lignes et $v_j$
+pour les colonnes, avec la contrainte de **réalisabilité duale** :
+
+$$u_i + v_j \le c_{ij} \quad \text{pour tout } (i, j)$$
+
+Le **graphe d'égalité** est le sous-graphe des arêtes *saturées* : $u_i + v_j = c_{ij}$.
+Un matching n'utilisant que des arêtes d'égalité et couvrant tout le monde est **optimal** —
+c'est le théorème de dualité (le matching est une solution primale réalisable, les potentiels
+une solution duale réalisable, et ils ont la même valeur : aucun gap).
+
+Tant qu'un matching parfait n'existe pas dans le graphe d'égalité, l'algorithme construit un
+**arbre hongrois** (alternant depuis une ligne non appariée) et **resserre** les labels du
+montant minimal $\delta$ qui fait apparaître une nouvelle arête d'égalité. C'est ce $\delta$
+qui garantit la terminaison et le temps polynomial.",,,,,,,,a34f87eb407f1d10,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,385e1be8,code,fr,bef39fff95eb8d7e,"// Algorithme de Kuhn-Munkres (methode hongroise), version pedagogique -- port du Python.
+// Travaille en ARITHMETIQUE ENTIERS EXACTE (i64) : les resserrements successifs de labels
+// accumuleraient en flottants une erreur d'arrondi qui casse le test d'egalite u_i + v_j == c_ij
+// -- et avec lui la terminaison. Sur entiers, l'egalite est exacte et l'algorithme termine.
+
+fn matrice_c04() -> Vec<Vec<i64>> {
+    vec![
+        vec![9, 2, 7, 8],
+        vec![6, 4, 3, 7],
+        vec![5, 8, 1, 8],
+        vec![7, 6, 9, 4],
+    ]
+}
+
+fn kuhn_munkres_c04(c: &[Vec<i64>]) -> (i64, Vec<usize>, Vec<i64>, Vec<i64>) {
+    let n = c.len();
+    let mut u: Vec<i64> = (0..n).map(|i| *c[i].iter().min().unwrap()).collect();
+    let mut v = vec![0i64; n];
+    let mut match_col = vec![-1i64; n];
+    let mut match_row = vec![-1i64; n];
+
+    for i0 in 0..n {
+        while match_row[i0] == -1 {
+            // BFS alternant depuis i0 dans le graphe d'egalite.
+            let mut dec_j = vec![-1i64; n];
+            let mut lignes = vec![false; n];
+            let mut colonnes = vec![false; n];
+            let mut file: std::collections::VecDeque<usize> = std::collections::VecDeque::new();
+            lignes[i0] = true;
+            file.push_back(i0);
+            let mut j_libre: i64 = -1;
+            while let Some(i) = file.pop_front() {
+                if j_libre != -1 {
+                    break;
+                }
+                for j in 0..n {
+                    if colonnes[j] || u[i] + v[j] != c[i][j] {
+                        continue;
+                    }
+                    dec_j[j] = i as i64;
+                    colonnes[j] = true;
+                    if match_col[j] == -1 {
+                        j_libre = j as i64;
+                        break;
+                    }
+                    let i2 = match_col[j] as usize;
+                    if !lignes[i2] {
+                        lignes[i2] = true;
+                        file.push_back(i2);
+                    }
+                }
+            }
+            if j_libre >= 0 {
+                // Remonter le chemin augmentant : colonne libre <- dec_j -> ligne appariee
+                // <- match_row -> colonne ... jusqu'a i0.
+                let mut j = j_libre as usize;
+                let mut i = dec_j[j] as usize;
+                loop {
+                    let j_suiv = match_row[i];
+                    match_col[j] = i as i64;
+                    match_row[i] = j as i64;
+                    if i == i0 {
+                        break;
+                    }
+                    j = j_suiv as usize;
+                    i = dec_j[j] as usize;
+                }
+            } else {
+                // Arbre bloque : resserrement par delta, la plus petite marge sur les
+                // aretes sortantes (ligne dans l'arbre, colonne hors arbre).
+                let mut delta = i64::MAX;
+                for i in 0..n {
+                    if !lignes[i] {
+                        continue;
+                    }
+                    for j in 0..n {
+                        if colonnes[j] {
+                            continue;
+                        }
+                        let marge = c[i][j] - u[i] - v[j];
+                        if marge < delta {
+                            delta = marge;
+                        }
+                    }
+                }
+                assert!(delta != i64::MAX, ""l'arbre bloque doit offrir au moins une arete sortante"");
+                for i in 0..n {
+                    if lignes[i] {
+                        u[i] += delta;
+                    }
+                }
+                for j in 0..n {
+                    if colonnes[j] {
+                        v[j] -= delta;
+                    }
+                }
+            }
+        }
+    }
+    let mut trie: Vec<i64> = match_row.clone();
+    trie.sort();
+    assert!(trie.iter().enumerate().all(|(t, &r)| r == t as i64), ""pas un matching parfait"");
+    let valeur: i64 = (0..n).map(|i| c[i][match_row[i] as usize]).sum();
+    (valeur, match_row.iter().map(|&x| x as usize).collect(), u, v)
+}
+
+let c = matrice_c04();
+let (val_km, assign_km, u, v) = kuhn_munkres_c04(&c);
+println!(""Kuhn-Munkres from scratch : valeur = {}, affectation = {:?}"", val_km, assign_km);
+
+assert_eq!(val_km, 13, ""valeur Kuhn-Munkres == 13"");
+assert_eq!(assign_km, vec![1, 0, 2, 3], ""affectation Kuhn-Munkres == [1, 0, 2, 3]"");
+assert_eq!(u, vec![4, 6, 4, 4], ""potentiels u du fil rouge (reproduits du jumeau Python)"");
+assert_eq!(v, vec![0, -2, -3, 0], ""potentiels v du fil rouge (reproduits du jumeau Python)"");",,,,,,,,bef39fff95eb8d7e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,a20174de,code,fr,cd99a2909fefe070,"// Confrontation a la reference : la FORCE BRUTE INTERNE (enumeration exacte).
+// Le carnet Python confronte scipy.optimize.linear_sum_assignment (Jonker-Volgenant) ;
+// le jumeau Rust, sans appel externe, confronte l'enumeration des permutations -- une
+// reference exacte par construction sur ces tailles.
+
+use rand::rngs::StdRng;
+use rand::{Rng, SeedableRng};
+
+fn matrice_c04() -> Vec<Vec<i64>> {
+    vec![
+        vec![9, 2, 7, 8],
+        vec![6, 4, 3, 7],
+        vec![5, 8, 1, 8],
+        vec![7, 6, 9, 4],
+    ]
+}
+
+fn valeur_brute_c04(m: &[Vec<i64>], sigma: &[usize]) -> i64 {
+    sigma.iter().enumerate().map(|(i, &j)| m[i][j]).sum()
+}
+
+fn permutations_c04(k: usize) -> Vec<Vec<usize>> {
+    let mut p: Vec<usize> = (0..k).collect();
+    let mut out: Vec<Vec<usize>> = Vec::new();
+    loop {
+        out.push(p.clone());
+        let mut i = k as i64 - 2;
+        while i >= 0 && p[i as usize] >= p[i as usize + 1] {
+            i -= 1;
+        }
+        if i < 0 {
+            break;
+        }
+        let mut j = k - 1;
+        while p[j] <= p[i as usize] {
+            j -= 1;
+        }
+        p.swap(i as usize, j);
+        p[i as usize + 1..].reverse();
+    }
+    out
+}
+
+fn optimum_brute_c04(m: &[Vec<i64>]) -> (i64, Vec<usize>) {
+    let mut meilleur_v = i64::MAX;
+    let mut meilleure_p: Vec<usize> = Vec::new();
+    for p in &permutations_c04(m.len()) {
+        let v = valeur_brute_c04(m, p);
+        if meilleur_v == i64::MAX || v < meilleur_v {
+            meilleur_v = v;
+            meilleure_p = p.clone();
+        }
+    }
+    (meilleur_v, meilleure_p)
+}
+
+fn kuhn_munkres_c04(c: &[Vec<i64>]) -> (i64, Vec<usize>, Vec<i64>, Vec<i64>) {
+    let n = c.len();
+    let mut u: Vec<i64> = (0..n).map(|i| *c[i].iter().min().unwrap()).collect();
+    let mut v = vec![0i64; n];
+    let mut match_col = vec![-1i64; n];
+    let mut match_row = vec![-1i64; n];
+
+    for i0 in 0..n {
+        while match_row[i0] == -1 {
+            // BFS alternant depuis i0 dans le graphe d'egalite.
+            let mut dec_j = vec![-1i64; n];
+            let mut lignes = vec![false; n];
+            let mut colonnes = vec![false; n];
+            let mut file: std::collections::VecDeque<usize> = std::collections::VecDeque::new();
+            lignes[i0] = true;
+            file.push_back(i0);
+            let mut j_libre: i64 = -1;
+            while let Some(i) = file.pop_front() {
+                if j_libre != -1 {
+                    break;
+                }
+                for j in 0..n {
+                    if colonnes[j] || u[i] + v[j] != c[i][j] {
+                        continue;
+                    }
+                    dec_j[j] = i as i64;
+                    colonnes[j] = true;
+                    if match_col[j] == -1 {
+                        j_libre = j as i64;
+                        break;
+                    }
+                    let i2 = match_col[j] as usize;
+                    if !lignes[i2] {
+                        lignes[i2] = true;
+                        file.push_back(i2);
+                    }
+                }
+            }
+            if j_libre >= 0 {
+                // Remonter le chemin augmentant : colonne libre <- dec_j -> ligne appariee
+                // <- match_row -> colonne ... jusqu'a i0.
+                let mut j = j_libre as usize;
+                let mut i = dec_j[j] as usize;
+                loop {
+                    let j_suiv = match_row[i];
+                    match_col[j] = i as i64;
+                    match_row[i] = j as i64;
+                    if i == i0 {
+                        break;
+                    }
+                    j = j_suiv as usize;
+                    i = dec_j[j] as usize;
+                }
+            } else {
+                // Arbre bloque : resserrement par delta, la plus petite marge sur les
+                // aretes sortantes (ligne dans l'arbre, colonne hors arbre).
+                let mut delta = i64::MAX;
+                for i in 0..n {
+                    if !lignes[i] {
+                        continue;
+                    }
+                    for j in 0..n {
+                        if colonnes[j] {
+                            continue;
+                        }
+                        let marge = c[i][j] - u[i] - v[j];
+                        if marge < delta {
+                            delta = marge;
+                        }
+                    }
+                }
+                assert!(delta != i64::MAX, ""l'arbre bloque doit offrir au moins une arete sortante"");
+                for i in 0..n {
+                    if lignes[i] {
+                        u[i] += delta;
+                    }
+                }
+                for j in 0..n {
+                    if colonnes[j] {
+                        v[j] -= delta;
+                    }
+                }
+            }
+        }
+    }
+    let mut trie: Vec<i64> = match_row.clone();
+    trie.sort();
+    assert!(trie.iter().enumerate().all(|(t, &r)| r == t as i64), ""pas un matching parfait"");
+    let valeur: i64 = (0..n).map(|i| c[i][match_row[i] as usize]).sum();
+    (valeur, match_row.iter().map(|&x| x as usize).collect(), u, v)
+}
+
+let c = matrice_c04();
+let (val_km, assign_km, _, _) = kuhn_munkres_c04(&c);
+let (val_brute, arg_brute) = optimum_brute_c04(&c);
+println!(""Force brute (reference)    : valeur = {}, affectation = {:?}"", val_brute, arg_brute);
+let coincidence = val_km == val_brute && assign_km == arg_brute;
+println!(""Coincidence from scratch == reference : {}"", if coincidence { ""True"" } else { ""False"" });
+
+// Verification multi-instances (deterministe, graine fixee) : 50 matrices 6x6
+let mut rng = StdRng::seed_from_u64(42);
+let mut max_ecart: i64 = 0;
+for _k in 0..50 {
+    let mut m = vec![vec![0i64; 6]; 6];
+    for i in 0..6 {
+        for j in 0..6 {
+            m[i][j] = rng.random_range(0..50i64);
+        }
+    }
+    let (vk, _ak, _, _) = kuhn_munkres_c04(&m);
+    let (v_brute, _) = optimum_brute_c04(&m);
+    max_ecart = max_ecart.max((vk - v_brute).abs());
+}
+println!(""50 instances aleatoires 6x6 : max |KM - brute| = {:.1}"", max_ecart as f64);
+
+assert!(coincidence, ""KM == force brute (valeur et affectation) sur le fil rouge"");
+assert_eq!(max_ecart, 0, ""max |KM - brute| == 0 sur 50 instances 6x6"");",,,,,,,,cd99a2909fefe070,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,18ff0cbe,markdown,fr,92033654fd299af5,"### Lecture du résultat
+
+Sur le fil rouge, KM from scratch et la force brute retournent **la même valeur (13) et la même
+affectation [1, 0, 2, 3]** — coïncidence exacte. Sur 50 instances aléatoires 6×6 (`StdRng`,
+graine 42, coûts entiers) : **max |KM − brute| = 0.0** — cinquante accords parfaits. L'accord
+porte sur la valeur ; plusieurs affectations peuvent atteindre 13 sur d'autres instances, ici
+même la permutation coïncide.
+",,,,,,,,92033654fd299af5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,dd4096fc,markdown,fr,48413fbb92346727,"### Ce que la confrontation établit
+
+Sur l'exemple fil rouge comme sur 50 instances aléatoires, l'implémentation pédagogique et la
+référence par énumération exhaustive coïncident exactement — même valeur, même affectation. Ce
+n'est pas surprenant : parcourir les $n!$ permutations donne l'optimum **exact par
+construction** — même verdict que la routine SciPy du jumeau Python (une variante jonction-flots
+de la même idée algorithmique, l'algorithme de Jonker-Volgenant), au prix d'un coût factoriel qui
+limite cette référence aux petites tailles du carnet. Le point pédagogique est ailleurs :
+**notre version expose les potentiels duaux $(u, v)$**, que la force brute ne fournit pas — et
+ce sont eux qui portent toute la suite du carnet.
+",,,,,,,,48413fbb92346727,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,96fb6b72,markdown,fr,76a29f277a113d22,"## 3. La lecture par dualité linéaire
+
+Le problème d'affectation est un programme linéaire (en variables $x_{ij} \in \{0,1\}$,
+relaxé en $[0,1]$ — l'intégralité est automatique car la matrice est unimodulaire) :
+
+$$\min \sum_{ij} c_{ij} x_{ij} \quad \text{s.c.} \quad \sum_j x_{ij} = 1 \ \forall i, \quad \sum_i x_{ij} = 1 \ \forall j$$
+
+Son **dual** a exactement la forme de nos potentiels :
+
+$$\max \sum_i u_i + \sum_j v_j \quad \text{s.c.} \quad u_i + v_j \le c_{ij} \ \forall (i,j)$$
+
+La théorie LP promet : toute solution primale réalisable et toute solution duale réalisable
+avec **valeurs égales** sont toutes deux **optimales** (dualité faible + gap nul). Vérifions
+numériquement que notre run le réalise.",,,,,,,,76a29f277a113d22,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,a83d9a52,code,fr,48de813731226d8d,"// Verifications de dualite sur le run precedent
+
+fn matrice_c04() -> Vec<Vec<i64>> {
+    vec![
+        vec![9, 2, 7, 8],
+        vec![6, 4, 3, 7],
+        vec![5, 8, 1, 8],
+        vec![7, 6, 9, 4],
+    ]
+}
+
+fn kuhn_munkres_c04(c: &[Vec<i64>]) -> (i64, Vec<usize>, Vec<i64>, Vec<i64>) {
+    let n = c.len();
+    let mut u: Vec<i64> = (0..n).map(|i| *c[i].iter().min().unwrap()).collect();
+    let mut v = vec![0i64; n];
+    let mut match_col = vec![-1i64; n];
+    let mut match_row = vec![-1i64; n];
+
+    for i0 in 0..n {
+        while match_row[i0] == -1 {
+            // BFS alternant depuis i0 dans le graphe d'egalite.
+            let mut dec_j = vec![-1i64; n];
+            let mut lignes = vec![false; n];
+            let mut colonnes = vec![false; n];
+            let mut file: std::collections::VecDeque<usize> = std::collections::VecDeque::new();
+            lignes[i0] = true;
+            file.push_back(i0);
+            let mut j_libre: i64 = -1;
+            while let Some(i) = file.pop_front() {
+                if j_libre != -1 {
+                    break;
+                }
+                for j in 0..n {
+                    if colonnes[j] || u[i] + v[j] != c[i][j] {
+                        continue;
+                    }
+                    dec_j[j] = i as i64;
+                    colonnes[j] = true;
+                    if match_col[j] == -1 {
+                        j_libre = j as i64;
+                        break;
+                    }
+                    let i2 = match_col[j] as usize;
+                    if !lignes[i2] {
+                        lignes[i2] = true;
+                        file.push_back(i2);
+                    }
+                }
+            }
+            if j_libre >= 0 {
+                // Remonter le chemin augmentant : colonne libre <- dec_j -> ligne appariee
+                // <- match_row -> colonne ... jusqu'a i0.
+                let mut j = j_libre as usize;
+                let mut i = dec_j[j] as usize;
+                loop {
+                    let j_suiv = match_row[i];
+                    match_col[j] = i as i64;
+                    match_row[i] = j as i64;
+                    if i == i0 {
+                        break;
+                    }
+                    j = j_suiv as usize;
+                    i = dec_j[j] as usize;
+                }
+            } else {
+                // Arbre bloque : resserrement par delta, la plus petite marge sur les
+                // aretes sortantes (ligne dans l'arbre, colonne hors arbre).
+                let mut delta = i64::MAX;
+                for i in 0..n {
+                    if !lignes[i] {
+                        continue;
+                    }
+                    for j in 0..n {
+                        if colonnes[j] {
+                            continue;
+                        }
+                        let marge = c[i][j] - u[i] - v[j];
+                        if marge < delta {
+                            delta = marge;
+                        }
+                    }
+                }
+                assert!(delta != i64::MAX, ""l'arbre bloque doit offrir au moins une arete sortante"");
+                for i in 0..n {
+                    if lignes[i] {
+                        u[i] += delta;
+                    }
+                }
+                for j in 0..n {
+                    if colonnes[j] {
+                        v[j] -= delta;
+                    }
+                }
+            }
+        }
+    }
+    let mut trie: Vec<i64> = match_row.clone();
+    trie.sort();
+    assert!(trie.iter().enumerate().all(|(t, &r)| r == t as i64), ""pas un matching parfait"");
+    let valeur: i64 = (0..n).map(|i| c[i][match_row[i] as usize]).sum();
+    (valeur, match_row.iter().map(|&x| x as usize).collect(), u, v)
+}
+
+fn sci2_c04(x: f64) -> String {
+    let s = format!(""{:.2e}"", x);
+    let (mant, exp) = s.split_once('e').unwrap();
+    let e: i32 = exp.parse().unwrap();
+    let signe = if e < 0 { '-' } else { '+' };
+    format!(""{}e{}{:02}"", mant, signe, e.abs())
+}
+
+let c = matrice_c04();
+let n = c.len();
+let (val_km, assign_km, u, v) = kuhn_munkres_c04(&c);
+
+// (1) realisabilite duale : u_i + v_j <= c_ij partout
+let mut max_viol: i64 = i64::MIN;
+for i in 0..n {
+    for j in 0..n {
+        let viol = u[i] + v[j] - c[i][j];
+        if viol > max_viol {
+            max_viol = viol;
+        }
+    }
+}
+let max_viol_pos = 0i64.max(max_viol);
+println!(""(1) Realisabilite duale  : max(u_i + v_j - c_ij) = {} (<= 0 attendu)"", sci2_c04(max_viol_pos as f64));
+
+// (2) egalite primale-duale : somme des potentiels == valeur du matching
+let val_dual: i64 = u.iter().sum::<i64>() + v.iter().sum::<i64>();
+println!(""(2) Valeur primale (matching) = {}"", val_km);
+println!(""    Valeur duale  (u.sum + v.sum) = {}"", val_dual);
+let gap = (val_km - val_dual).abs();
+println!(""    Gap de dualite = {} (0 attendu)"", sci2_c04(gap as f64));
+
+// (3) les aretes du matching sont toutes des aretes d'egalite
+let sur_eg = (0..n).all(|i| u[i] + v[assign_km[i]] == c[i][assign_km[i]]);
+println!(""(3) Toutes les aretes du matching sont d'egalite : {}"", if sur_eg { ""True"" } else { ""False"" });
+
+assert!(max_viol_pos <= 0, ""realisabilite duale : max(u_i + v_j - c_ij) <= 0"");
+assert_eq!(val_km, 13, ""valeur primale == 13"");
+assert_eq!(val_dual, 13, ""valeur duale == 13"");
+assert_eq!(gap, 0, ""gap de dualite nul"");
+assert!(sur_eg, ""toutes les aretes du matching sont des aretes d'egalite"");",,,,,,,,48de813731226d8d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,b1933985,markdown,fr,f4867a81990bcae0,"### Lecture du résultat
+
+Le triple test LP est **vert** : (1) faisabilité duale exacte — la plus grande violation de
+$u_i + v_j \le c_{ij}$ est **0** ; (2) valeur primale = valeur duale = **13**, gap de
+dualité **0** ; (3) les 4 arêtes du matching sont toutes des arêtes d'égalité. Par la dualité
+forte, ce couple (matching, potentiels) est **certifié optimal** : aucun solveur extérieur ne
+peut faire mieux que 13 — et nous le savons sans lui faire confiance, le certificat vit dans
+le notebook.",,,,,,,,f4867a81990bcae0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,5d7ab410,markdown,fr,a99c47bc8b6a3991,"## 4. Le pont théorie des jeux : le jeu d'affectation de Shapley-Shubik
+
+Le théorème de Shapley-Shubik (1971) vit sur un jeu de **surplus**. On convertit les coûts en
+valeurs : $\alpha_{ij} = M - c_{ij}$ avec $M = \max C$. Maximiser le surplus total revient à
+minimiser le coût total (la même permutation est optimale) — le surplus optimal vaut $nM - 13$.
+
+Le jeu coopératif : chaque agent $i$ et chaque vendeur de tâche $j$ (le joueur $n + j$) sont des
+joueurs ; une paire $(i, j)$ laissée seule génère un surplus $\alpha_{ij}$. La **valeur** d'une
+coalition $S$ est le meilleur surplus que $S$ réalise en interne : l'affectation optimale dans
+le rectangle agents($S$) × vendeurs($S$). Une **imputation** répartit le surplus optimal entre
+les $2n$ joueurs ; elle est dans le **cœur** si elle est *efficiente* ($\sum = $ valeur de la
+grande coalition) et si **aucune coalition ne peut faire mieux seule** : part($S$) $\ge$
+valeur($S$) pour tout $S$.
+
+Le théorème : **le cœur du jeu d'affectation coïncide avec l'ensemble des solutions duales
+optimales** du LP de surplus. Concrètement, nos potentiels KM $(u, v)$ — qui satisfont
+$u_i + v_j \le c_{ij}$ — donnent une imputation de cœur par translation :
+$\mathrm{alloc}_i = U - u_i$ et $\mathrm{alloc}_{n+j} = (M - U) - v_j$, pour n'importe quel
+$U \in [\max u,\ M - \max v]$ (l'intervalle garantit des parts non négatives). Chaque
+inégalité de paire du cœur se lit alors $\mathrm{alloc}_i + \mathrm{alloc}_{n+j} \ge
+\alpha_{ij}$ — la réalisabilité duale, mot pour mot.
+
+C'est l'un des résultats les plus beaux de la théorie coopérative : une brique purement
+combinatoire (le cœur, défini par une exponentielle d'inégalités de coalition) se révèle être
+un objet LP (le polytope dual, fini et calculable). Le vérifier numériquement.",,,,,,,,a99c47bc8b6a3991,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,45b3ef4e,code,fr,69ec64e795f91fcc,"// Le jeu d'affectation de Shapley-Shubik sur notre exemple, en version surplus.
+// alpha_ij = M - c_ij : maximiser le surplus = minimiser le cout (meme optimum).
+// Joueurs : n agents + n vendeurs (proprietaires des taches).
+// Valeur d'une coalition S = meilleur surplus interne : affectation optimale
+// dans le rectangle agents(S) x vendeurs(S).
+// Coeur : part(S) >= valeur(S) pour toute coalition S (aucune ne peut bloquer).
+
+fn matrice_c04() -> Vec<Vec<i64>> {
+    vec![
+        vec![9, 2, 7, 8],
+        vec![6, 4, 3, 7],
+        vec![5, 8, 1, 8],
+        vec![7, 6, 9, 4],
+    ]
+}
+
+fn valeur_brute_c04(m: &[Vec<i64>], sigma: &[usize]) -> i64 {
+    sigma.iter().enumerate().map(|(i, &j)| m[i][j]).sum()
+}
+
+fn permutations_c04(k: usize) -> Vec<Vec<usize>> {
+    let mut p: Vec<usize> = (0..k).collect();
+    let mut out: Vec<Vec<usize>> = Vec::new();
+    loop {
+        out.push(p.clone());
+        let mut i = k as i64 - 2;
+        while i >= 0 && p[i as usize] >= p[i as usize + 1] {
+            i -= 1;
+        }
+        if i < 0 {
+            break;
+        }
+        let mut j = k - 1;
+        while p[j] <= p[i as usize] {
+            j -= 1;
+        }
+        p.swap(i as usize, j);
+        p[i as usize + 1..].reverse();
+    }
+    out
+}
+
+fn optimum_brute_c04(m: &[Vec<i64>]) -> (i64, Vec<usize>) {
+    let mut meilleur_v = i64::MAX;
+    let mut meilleure_p: Vec<usize> = Vec::new();
+    for p in &permutations_c04(m.len()) {
+        let v = valeur_brute_c04(m, p);
+        if meilleur_v == i64::MAX || v < meilleur_v {
+            meilleur_v = v;
+            meilleure_p = p.clone();
+        }
+    }
+    (meilleur_v, meilleure_p)
+}
+
+fn kuhn_munkres_c04(c: &[Vec<i64>]) -> (i64, Vec<usize>, Vec<i64>, Vec<i64>) {
+    let n = c.len();
+    let mut u: Vec<i64> = (0..n).map(|i| *c[i].iter().min().unwrap()).collect();
+    let mut v = vec![0i64; n];
+    let mut match_col = vec![-1i64; n];
+    let mut match_row = vec![-1i64; n];
+
+    for i0 in 0..n {
+        while match_row[i0] == -1 {
+            // BFS alternant depuis i0 dans le graphe d'egalite.
+            let mut dec_j = vec![-1i64; n];
+            let mut lignes = vec![false; n];
+            let mut colonnes = vec![false; n];
+            let mut file: std::collections::VecDeque<usize> = std::collections::VecDeque::new();
+            lignes[i0] = true;
+            file.push_back(i0);
+            let mut j_libre: i64 = -1;
+            while let Some(i) = file.pop_front() {
+                if j_libre != -1 {
+                    break;
+                }
+                for j in 0..n {
+                    if colonnes[j] || u[i] + v[j] != c[i][j] {
+                        continue;
+                    }
+                    dec_j[j] = i as i64;
+                    colonnes[j] = true;
+                    if match_col[j] == -1 {
+                        j_libre = j as i64;
+                        break;
+                    }
+                    let i2 = match_col[j] as usize;
+                    if !lignes[i2] {
+                        lignes[i2] = true;
+                        file.push_back(i2);
+                    }
+                }
+            }
+            if j_libre >= 0 {
+                // Remonter le chemin augmentant : colonne libre <- dec_j -> ligne appariee
+                // <- match_row -> colonne ... jusqu'a i0.
+                let mut j = j_libre as usize;
+                let mut i = dec_j[j] as usize;
+                loop {
+                    let j_suiv = match_row[i];
+                    match_col[j] = i as i64;
+                    match_row[i] = j as i64;
+                    if i == i0 {
+                        break;
+                    }
+                    j = j_suiv as usize;
+                    i = dec_j[j] as usize;
+                }
+            } else {
+                // Arbre bloque : resserrement par delta, la plus petite marge sur les
+                // aretes sortantes (ligne dans l'arbre, colonne hors arbre).
+                let mut delta = i64::MAX;
+                for i in 0..n {
+                    if !lignes[i] {
+                        continue;
+                    }
+                    for j in 0..n {
+                        if colonnes[j] {
+                            continue;
+                        }
+                        let marge = c[i][j] - u[i] - v[j];
+                        if marge < delta {
+                            delta = marge;
+                        }
+                    }
+                }
+                assert!(delta != i64::MAX, ""l'arbre bloque doit offrir au moins une arete sortante"");
+                for i in 0..n {
+                    if lignes[i] {
+                        u[i] += delta;
+                    }
+                }
+                for j in 0..n {
+                    if colonnes[j] {
+                        v[j] -= delta;
+                    }
+                }
+            }
+        }
+    }
+    let mut trie: Vec<i64> = match_row.clone();
+    trie.sort();
+    assert!(trie.iter().enumerate().all(|(t, &r)| r == t as i64), ""pas un matching parfait"");
+    let valeur: i64 = (0..n).map(|i| c[i][match_row[i] as usize]).sum();
+    (valeur, match_row.iter().map(|&x| x as usize).collect(), u, v)
+}
+
+fn combinaisons_c04(items: &[usize], k: usize) -> Vec<Vec<usize>> {
+    let m = items.len();
+    let mut idx: Vec<usize> = (0..k).collect();
+    let mut out: Vec<Vec<usize>> = Vec::new();
+    loop {
+        out.push(idx.iter().map(|&t| items[t]).collect());
+        let mut i = k as i64 - 1;
+        while i >= 0 && idx[i as usize] == m - k + i as usize {
+            i -= 1;
+        }
+        if i < 0 {
+            break;
+        }
+        idx[i as usize] += 1;
+        for j in (i as usize + 1)..k {
+            idx[j] = idx[j - 1] + 1;
+        }
+    }
+    out
+}
+
+fn valeur_coalition_c04(s: &[usize], alpha: &[Vec<i64>], n: usize) -> i64 {
+    let a: Vec<usize> = s.iter().copied().filter(|&p| p < n).collect();
+    let b: Vec<usize> = s.iter().copied().filter(|&p| p >= n).map(|p| p - n).collect();
+    if a.is_empty() || b.is_empty() {
+        return 0;
+    }
+    fn rec(
+        i: usize,
+        acc: i64,
+        a: &[usize],
+        b: &[usize],
+        alpha: &[Vec<i64>],
+        utilises: &mut Vec<bool>,
+        best: &mut i64,
+    ) {
+        if i == a.len() {
+            if acc > *best {
+                *best = acc;
+            }
+            return;
+        }
+        rec(i + 1, acc, a, b, alpha, utilises, best);
+        for j in 0..b.len() {
+            if utilises[j] {
+                continue;
+            }
+            utilises[j] = true;
+            rec(i + 1, acc + alpha[a[i]][b[j]], a, b, alpha, utilises, best);
+            utilises[j] = false;
+        }
+    }
+    let mut best = 0i64;
+    let mut utilises = vec![false; b.len()];
+    rec(0, 0, &a, &b, alpha, &mut utilises, &mut best);
+    best
+}
+
+let c = matrice_c04();
+let n = c.len();
+let (_val_km, _assign_km, u, v) = kuhn_munkres_c04(&c);
+
+let mut m: i64 = 0;
+for i in 0..n {
+    for j in 0..n {
+        if c[i][j] > m {
+            m = c[i][j];
+        }
+    }
+}
+let alpha: Vec<Vec<i64>> = (0..n).map(|i| (0..n).map(|j| m - c[i][j]).collect()).collect();
+
+// Surplus optimal : max sur les permutations de la somme des alpha (force brute).
+let mut v_surplus: i64 = i64::MIN;
+for p in &permutations_c04(n) {
+    let s: i64 = (0..n).map(|i| alpha[i][p[i]]).sum();
+    if s > v_surplus {
+        v_surplus = s;
+    }
+}
+println!(""Surplus optimal : {}  (= n*M - 13 = {})"", v_surplus, n as i64 * m - 13);
+
+// Imputation de coeur derivee des potentiels KM (u, v) : translation par U.
+let u_max = *u.iter().max().unwrap();
+let v_max = *v.iter().max().unwrap();
+let uu = u_max;
+println!(""Parts non negatives pour tout U dans [{}, {}] ; on prend U = {}"", u_max, m - v_max, uu);
+let mut alloc: Vec<i64> = vec![0i64; 2 * n];
+for i in 0..n {
+    alloc[i] = uu - u[i];
+}
+for j in 0..n {
+    alloc[n + j] = (m - uu) - v[j];
+}
+
+let joueurs: Vec<usize> = (0..2 * n).collect();
+let mut coalitions_testees = 0usize;
+let mut violations = 0usize;
+for taille in 1..(2 * n) {
+    for s in combinaisons_c04(&joueurs, taille) {
+        coalitions_testees += 1;
+        let part: i64 = s.iter().map(|&p| alloc[p]).sum();
+        let vs = valeur_coalition_c04(&s, &alpha, n);
+        if part < vs {
+            violations += 1;
+        }
+    }
+}
+println!(""Coalitions testees : {}"", (1i64 << (2 * n)) - 2);
+println!(""Violations du coeur par l'imputation KM : {}"", violations);
+let somme: i64 = alloc.iter().sum();
+println!(
+    ""Efficacite : somme des parts = {} == surplus grand coalition = {} ? {}"",
+    somme,
+    v_surplus,
+    if somme == v_surplus { ""True"" } else { ""False"" }
+);
+
+assert_eq!(v_surplus, 23, ""surplus optimal == 23 (= 4*9 - 13)"");
+assert_eq!(u_max, 6, ""max(u) == 6 : translation valide a partir de U = 6"");
+assert_eq!(m - v_max, 9, ""M - max(v) == 9 : borne superieure de l'intervalle de translation"");
+assert_eq!(coalitions_testees, 254, ""254 coalitions testees (2^8 - 2)"");
+assert_eq!(violations, 0, ""aucune violation du coeur"");
+assert_eq!(somme, 23, ""efficacite : somme des parts == 23"");
+assert_eq!(somme, v_surplus, ""efficacite : somme des parts == surplus optimal"");",,,,,,,,69ec64e795f91fcc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,ca2b685c,markdown,fr,9343c3c7fdc7c995,"### Lecture du résultat
+
+Surplus optimal **23 = 4·9 − 13** ; translation valide pour tout **U ∈ [6, 9]** (parts non
+négatives) ; sur les **254 coalitions** ($2^{2n} - 2$), **0 violations** ; efficacité
+exacte : la somme des parts (23) égale le surplus de la grande coalition. L'imputation dérivée
+des potentiels KM est un point du cœur — le théorème de Shapley-Shubik, vérifié
+exhaustivement sur cette instance.",,,,,,,,9343c3c7fdc7c995,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,39b6b3f7,markdown,fr,fde4e8f1489f8642,"### Ce que la vérification dit — et ne dit pas
+
+L'imputation dérivée des potentiels $(u, v)$ de Kuhn-Munkres viole **aucune** des $2^{2n} - 2$
+inégalités de coalition : elle est dans le cœur, et l'efficacité est réalisée. Ce que le test
+numérique ne prouve pas, c'est la réciproque (tout le cœur est de cette forme) — c'est le
+théorème de Shapley-Shubik, dont la formalisation Lean est livrée dans le lake compagnon
+`assignment_lean/` (`Assignment/Optimality.lean`). Le lien LP ↔ cœur n'est pas une coïncidence :
+c'est la **complémentarité primale-duale** qui, réinterprétée en langage de coalitions, dit
+exactement qu'aucune coalition ne peut bloquer.",,,,,,,,fde4e8f1489f8642,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,04512b95,markdown,fr,3271c43a1b216b55,"## 5. Gale-Shapley contre Kuhn-Munkres : deux notions d'optimum
+
+Le dépôt contient déjà `game_theory_lean/StableMarriage/GaleShapley.lean` — le mariage stable
+de Gale-Shapley. Les deux algorithmes répondent à des questions **différentes** sur le même type
+d'objet (un matching) :
+
+| | Gale-Shapley | Kuhn-Munkres |
+|---|---|---|
+| Données | préférences ordinales (rang) | coûts cardinaux |
+| Objectif | **stabilité** (pas de paire bloquante) | **optimalité pondérée** (valeur min/max) |
+| Garantie | stable, optimal pour le côté proposant | optimal en valeur, dualité certifiée |
+| Complexité | $O(n^2)$ | $O(n^3)$ |
+
+Sur notre matrice de coûts, Gale-Shapley ne s'applique pas tel quel (il veut des rangs) — mais
+nous pouvons convertir les coûts en préférences et observer que le matching **stable** peut être
+**plus cher** que l'optimum : stabilité et optimalité pondérée sont des propriétés indépendantes.",,,,,,,,3271c43a1b216b55,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,41bc8bde,code,fr,83b378b2e50dfe02,"// Stabilite vs optimalite : Gale-Shapley sur preferences derivees des couts
+
+use rand::rngs::StdRng;
+use rand::{Rng, SeedableRng};
+
+fn matrice_c04() -> Vec<Vec<i64>> {
+    vec![
+        vec![9, 2, 7, 8],
+        vec![6, 4, 3, 7],
+        vec![5, 8, 1, 8],
+        vec![7, 6, 9, 4],
+    ]
+}
+
+fn valeur_brute_c04(m: &[Vec<i64>], sigma: &[usize]) -> i64 {
+    sigma.iter().enumerate().map(|(i, &j)| m[i][j]).sum()
+}
+
+fn permutations_c04(k: usize) -> Vec<Vec<usize>> {
+    let mut p: Vec<usize> = (0..k).collect();
+    let mut out: Vec<Vec<usize>> = Vec::new();
+    loop {
+        out.push(p.clone());
+        let mut i = k as i64 - 2;
+        while i >= 0 && p[i as usize] >= p[i as usize + 1] {
+            i -= 1;
+        }
+        if i < 0 {
+            break;
+        }
+        let mut j = k - 1;
+        while p[j] <= p[i as usize] {
+            j -= 1;
+        }
+        p.swap(i as usize, j);
+        p[i as usize + 1..].reverse();
+    }
+    out
+}
+
+fn optimum_brute_c04(m: &[Vec<i64>]) -> (i64, Vec<usize>) {
+    let mut meilleur_v = i64::MAX;
+    let mut meilleure_p: Vec<usize> = Vec::new();
+    for p in &permutations_c04(m.len()) {
+        let v = valeur_brute_c04(m, p);
+        if meilleur_v == i64::MAX || v < meilleur_v {
+            meilleur_v = v;
+            meilleure_p = p.clone();
+        }
+    }
+    (meilleur_v, meilleure_p)
+}
+
+fn kuhn_munkres_c04(c: &[Vec<i64>]) -> (i64, Vec<usize>, Vec<i64>, Vec<i64>) {
+    let n = c.len();
+    let mut u: Vec<i64> = (0..n).map(|i| *c[i].iter().min().unwrap()).collect();
+    let mut v = vec![0i64; n];
+    let mut match_col = vec![-1i64; n];
+    let mut match_row = vec![-1i64; n];
+
+    for i0 in 0..n {
+        while match_row[i0] == -1 {
+            // BFS alternant depuis i0 dans le graphe d'egalite.
+            let mut dec_j = vec![-1i64; n];
+            let mut lignes = vec![false; n];
+            let mut colonnes = vec![false; n];
+            let mut file: std::collections::VecDeque<usize> = std::collections::VecDeque::new();
+            lignes[i0] = true;
+            file.push_back(i0);
+            let mut j_libre: i64 = -1;
+            while let Some(i) = file.pop_front() {
+                if j_libre != -1 {
+                    break;
+                }
+                for j in 0..n {
+                    if colonnes[j] || u[i] + v[j] != c[i][j] {
+                        continue;
+                    }
+                    dec_j[j] = i as i64;
+                    colonnes[j] = true;
+                    if match_col[j] == -1 {
+                        j_libre = j as i64;
+                        break;
+                    }
+                    let i2 = match_col[j] as usize;
+                    if !lignes[i2] {
+                        lignes[i2] = true;
+                        file.push_back(i2);
+                    }
+                }
+            }
+            if j_libre >= 0 {
+                // Remonter le chemin augmentant : colonne libre <- dec_j -> ligne appariee
+                // <- match_row -> colonne ... jusqu'a i0.
+                let mut j = j_libre as usize;
+                let mut i = dec_j[j] as usize;
+                loop {
+                    let j_suiv = match_row[i];
+                    match_col[j] = i as i64;
+                    match_row[i] = j as i64;
+                    if i == i0 {
+                        break;
+                    }
+                    j = j_suiv as usize;
+                    i = dec_j[j] as usize;
+                }
+            } else {
+                // Arbre bloque : resserrement par delta, la plus petite marge sur les
+                // aretes sortantes (ligne dans l'arbre, colonne hors arbre).
+                let mut delta = i64::MAX;
+                for i in 0..n {
+                    if !lignes[i] {
+                        continue;
+                    }
+                    for j in 0..n {
+                        if colonnes[j] {
+                            continue;
+                        }
+                        let marge = c[i][j] - u[i] - v[j];
+                        if marge < delta {
+                            delta = marge;
+                        }
+                    }
+                }
+                assert!(delta != i64::MAX, ""l'arbre bloque doit offrir au moins une arete sortante"");
+                for i in 0..n {
+                    if lignes[i] {
+                        u[i] += delta;
+                    }
+                }
+                for j in 0..n {
+                    if colonnes[j] {
+                        v[j] -= delta;
+                    }
+                }
+            }
+        }
+    }
+    let mut trie: Vec<i64> = match_row.clone();
+    trie.sort();
+    assert!(trie.iter().enumerate().all(|(t, &r)| r == t as i64), ""pas un matching parfait"");
+    let valeur: i64 = (0..n).map(|i| c[i][match_row[i] as usize]).sum();
+    (valeur, match_row.iter().map(|&x| x as usize).collect(), u, v)
+}
+
+fn prefs_lignes_c04(m: &[Vec<i64>]) -> Vec<Vec<usize>> {
+    m.iter()
+        .map(|row| {
+            let mut idx: Vec<usize> = (0..row.len()).collect();
+            idx.sort_by(|&a, &b| row[a].cmp(&row[b]).then(a.cmp(&b)));
+            idx
+        })
+        .collect()
+}
+
+fn prefs_colonnes_c04(m: &[Vec<i64>]) -> Vec<Vec<usize>> {
+    let n = m.len();
+    (0..n)
+        .map(|j| {
+            let mut idx: Vec<usize> = (0..n).collect();
+            idx.sort_by(|&a, &b| m[a][j].cmp(&m[b][j]).then(a.cmp(&b)));
+            idx
+        })
+        .collect()
+}
+
+fn gale_shapley_c04(prefs_agents: &[Vec<usize>], prefs_taches: &[Vec<usize>]) -> Vec<usize> {
+    let n = prefs_agents.len();
+    let mut libre: std::collections::VecDeque<usize> = (0..n).collect();
+    let mut prop_de = vec![0usize; n];
+    let mut tenue = vec![-1i64; n];
+    let mut rang_tache = vec![vec![0usize; n]; n];
+    for j in 0..n {
+        for (r, &t) in prefs_taches[j].iter().enumerate() {
+            rang_tache[j][t] = r;
+        }
+    }
+    while let Some(i) = libre.pop_front() {
+        let j = prefs_agents[i][prop_de[i]];
+        prop_de[i] += 1;
+        if tenue[j] == -1 {
+            tenue[j] = i as i64;
+        } else if rang_tache[j][i] < rang_tache[j][tenue[j] as usize] {
+            let evince = tenue[j] as usize;
+            tenue[j] = i as i64;
+            libre.push_back(evince);
+        } else if prop_de[i] < n {
+            libre.push_back(i);
+        }
+    }
+    let mut resultat = vec![0usize; n];
+    for j in 0..n {
+        resultat[tenue[j] as usize] = j;
+    }
+    resultat
+}
+
+fn imprime_matrice_entiere_c04(m: &[Vec<i64>]) {
+    print!(""["");
+    for (i, row) in m.iter().enumerate() {
+        if i > 0 {
+            print!("" "");
+        }
+        print!(""["");
+        for (j, v) in row.iter().enumerate() {
+            if j > 0 {
+                print!("" "");
+            }
+            print!(""{}"", v);
+        }
+        print!(""]"");
+        if i + 1 < m.len() {
+            println!();
+        }
+    }
+    println!(""]"");
+}
+
+let c = matrice_c04();
+let (val_km, assign_km, _, _) = kuhn_munkres_c04(&c);
+let prefs_agents = prefs_lignes_c04(&c);
+let prefs_taches = prefs_colonnes_c04(&c);
+let assign_gs = gale_shapley_c04(&prefs_agents, &prefs_taches);
+let val_gs = valeur_brute_c04(&c, &assign_gs);
+println!(""Gale-Shapley (stable)   : valeur = {}, affectation = {:?}"", val_gs, assign_gs);
+println!(""Kuhn-Munkres (optimal)  : valeur = {}, affectation = {:?}"", val_km, assign_km);
+println!(""Ecart sur l'exemple fil rouge : {}"", val_gs - val_km);
+
+assert_eq!(val_gs, 13, ""Gale-Shapley == 13 sur le fil rouge"");
+assert_eq!(val_gs, val_km, ""GS et KM coincident sur le fil rouge (ecart 0)"");
+
+// Instance divergente du jumeau Python (graine 7, essai 1) : DONNEE CITEE, rejouee telle quelle.
+let m_div: Vec<Vec<i64>> = vec![
+    vec![1, 7, 1, 4],
+    vec![7, 2, 3, 2],
+    vec![6, 2, 8, 4],
+    vec![4, 4, 5, 4],
+];
+let gs_div = gale_shapley_c04(&prefs_lignes_c04(&m_div), &prefs_colonnes_c04(&m_div));
+let val_gs_div = valeur_brute_c04(&m_div, &gs_div);
+let (val_km_div, _, _, _) = kuhn_munkres_c04(&m_div);
+println!(""Instance divergente citee (essai 1, Python) : GS stable = {}, KM optimal = {}"", val_gs_div, val_km_div);
+println!(""Matrice :"");
+imprime_matrice_entiere_c04(&m_div);
+println!(""La stabilite se paie : +{} par rapport a l'optimum"", val_gs_div - val_km_div);
+
+assert_eq!(val_km_div, 9, ""KM optimal == 9 sur l'instance citee"");
+assert_eq!(val_gs_div, 12, ""GS stable == 12 sur l'instance citee"");
+assert_eq!(val_gs_div - val_km_div, 3, ""la stabilite se paie +3 sur l'instance citee"");
+
+// Scan du jumeau Rust (StdRng, graine 7) : cherche une autre instance ou la stabilite se paie.
+let mut rng2 = StdRng::seed_from_u64(7);
+let mut trouve = false;
+for essai in 0..500usize {
+    let mut ms = vec![vec![0i64; 4]; 4];
+    for i in 0..4 {
+        for j in 0..4 {
+            ms[i][j] = rng2.random_range(0..9i64);
+        }
+    }
+    let gs = gale_shapley_c04(&prefs_lignes_c04(&ms), &prefs_colonnes_c04(&ms));
+    let v_gs = valeur_brute_c04(&ms, &gs);
+    let (v_opt, _) = optimum_brute_c04(&ms);
+    assert!(v_gs >= v_opt, ""un matching stable ne peut pas battre l'optimum"");
+    if v_gs > v_opt {
+        println!(""Instance divergente (essai {}) : GS stable = {}, KM optimal = {}"", essai, v_gs, v_opt);
+        println!(""Matrice :"");
+        imprime_matrice_entiere_c04(&ms);
+        println!(""La stabilite se paie : +{} par rapport a l'optimum"", v_gs - v_opt);
+        trouve = true;
+        break;
+    }
+}
+if !trouve {
+    println!(""Aucune divergence trouvee en 500 essais -- rapporter honnetement"");
+};",,,,,,,,83b378b2e50dfe02,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,db3d27e5,markdown,fr,debb047ef08e78e1,"### Lecture du résultat
+
+Sur le fil rouge, GS et KM **coïncident** (écart 0) — c'est possible, jamais garanti. L'instance
+divergente rapportée par le jumeau Python (graine 7, essai 1) est rejouée telle quelle sur sa
+matrice : le matching stable GS coûte **12** contre un optimum KM de **9** — la stabilité se paie
+**+3**, soit 33 % au-dessus de l'optimum. Le scan propre au carnet (`StdRng`, même graine 7,
+générateur différent de celui de NumPy) en trouve une autre dès l'**essai 0** : la stabilité se
+paie **+1**. Stabilité ordinale et optimalité cardinale sont des propriétés **indépendantes** :
+exiger l'une ne donne pas l'autre.
+",,,,,,,,debb047ef08e78e1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,a741ed01,markdown,fr,65bbe1b1345aaa52,"## 6. Exercices
+
+Trois exercices pour s'approprier l'algorithme. Les stubs s'exécutent sans erreur (le notebook
+reste exécutable de bout en bout) — à vous de les compléter.",,,,,,,,65bbe1b1345aaa52,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,001a56d5,markdown,fr,9ca6d1aac468a910,"### Exercice 1 — Détecter les affectations non optimales
+
+Écrivez `est_optimal_c04(&c, &affectation)` (le squelette est fourni, `c` est la matrice du fil
+rouge) qui vérifie (par comparaison à la force brute, possible pour $n \le 6$) si une affectation
+donnée est optimale. Testez-la sur l'affectation identité de la matrice `c` du notebook — elle
+n'est probablement pas optimale.
+",,,,,,,,9ca6d1aac468a910,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,204c782a,code,fr,c633f6730e7c9934,"// Exercice 1 : detecteur d'optimalite par force brute
+// TODO etudiant
+// Indice : reutiliser valeur_brute_c04 et permutations_c04 ; n <= 6
+// Etape 1 : calculer la valeur de l'affectation donnee
+// Etape 2 : calculer l'optimum par force brute
+// Etape 3 : comparer
+fn est_optimal_c04(_m: &[Vec<i64>], _assignment: &[usize]) -> Option<bool> {
+    // TODO etudiant : true ssi assignment atteint l'optimum
+    None
+}
+
+println!(""Exercice a completer"");",,,,,,,,c633f6730e7c9934,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,ab6fe6d7,markdown,fr,016a1bc97368c45e,"### Exercice 2 — Le crédit partial du glouton
+
+Le glouton ligne-par-ligne (chaque agent prend sa tâche la moins chère disponible) produit une
+affectation **réalisable** mais sous-optimale sur certaines matrices. Implémentez le glouton,
+trouvez (par recherche aléatoire seedée) une matrice 4×4 où il échoue, et mesurez l'écart à
+l'optimum. Combien vaut le pire rapport valeur_glouton / valeur_optimale que vous observez ?",,,,,,,,016a1bc97368c45e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,056a3326,code,fr,39372732b0128559,"// Exercice 2 : glouton ligne-par-ligne et son pire cas
+// TODO etudiant
+// Indice : pour chaque ligne dans l'ordre, prendre la colonne libre la moins chere
+// Etape 1 : implementer glouton_c04(m) -> affectation realisable
+// Etape 2 : balayer des matrices aleatoires seedees pour trouver glouton != optimum
+// Etape 3 : mesurer le rapport valeur_glouton / valeur_optimale
+fn glouton_c04(_m: &[Vec<i64>]) -> Option<Vec<usize>> {
+    // TODO etudiant : une affectation realisable (une colonne libre par ligne)
+    None
+}
+
+println!(""Exercice a completer"");",,,,,,,,39372732b0128559,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,c9043a59,markdown,fr,763b31842f61944f,"### Exercice 3 — Un deuxième point du cœur
+
+Le cœur du jeu d'affectation est un **polytope**, pas un point : l'imputation de la section 4
+dépend du choix de $U$ dans l'intervalle $[\max u,\ M - \max v]$. Choisissez un autre $U$,
+vérifiez que la nouvelle imputation satisfait encore toutes les inégalités de coalition mais
+donne des parts **différentes** à certains joueurs. Deux points du cœur = deux partages
+équilibrés du même surplus optimal.",,,,,,,,763b31842f61944f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,eff7cc8c,code,fr,b9e82d16cebb52ef,"// Exercice 3 : un deuxieme point du coeur
+// TODO etudiant
+// Indice : reprendre la cellule de la section 4 avec un autre U, par exemple U2 = M - max(v)
+// Etape 1 : construire alloc2 par la translation alloc2_i = U2 - u_i, alloc2_{n+j} = (M - U2) - v_j
+// Etape 2 : verifier part2(S) >= valeur_coalition_c04(S) pour toutes les coalitions
+// Etape 3 : comparer alloc et alloc2 joueur par joueur (certaines parts changent, la somme non)
+
+println!(""Exercice a completer"");",,,,,,,,b9e82d16cebb52ef,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb,8df7eec3,markdown,fr,30048676d38efe4a,"## 7. Conclusion
+
+Ce notebook a suivi le fil d'un seul théorème — la dualité du problème d'affectation — à travers
+trois lectures :
+
+1. **Algorithmique** : Kuhn-Munkres from scratch, labels et arbres hongrois, confronté à
+   l'énumération exacte des permutations — coïncidence exacte sur l'exemple et 50
+   instances aléatoires.
+2. **Optimisation linéaire** : les potentiels de l'algorithme sont une solution duale optimale,
+   le gap de dualité est nul, toutes les arêtes du matching sont des arêtes d'égalité —
+   c'est le certificat d'optimalité.
+3. **Théorie des jeux** : le théorème de Shapley-Shubik — le cœur du jeu d'affectation est
+   exactement le polytope dual optimal. Vérifié numériquement : aucune coalition ne bloque
+   l'imputation, la valeur est épuisé. La formalisation Lean vit dans `assignment_lean/`.
+
+Et la comparaison Gale-Shapley / Kuhn-Munkres rappelle que « bon matching » n'a pas un sens
+unique : stabilité et optimalité pondérée sont des propriétés logiquement indépendantes.
+
+**Le même objet, dans une autre série** : le graphe de Heawood, témoin de borne de circuit dans
+[Complexity-03g — Les trois barrières](../../SciencesCalcul/Informatique/Complexity/Complexity-03g-Trois-Barrieres-Python.ipynb),
+y sert aussi de graphe d'affectation : la taille d'un couplage maximum de ce graphe y est
+calculée par recherche exhaustive, là où ce carnet résout une affectation pondérée par
+Kuhn-Munkres. Le même objet combinatoire, trois régimes : compter (la permanente, `Complexity-05`
+et `05b`), optimiser (ce carnet), borner (`03g`).
+
+## Références
+
+- Kuhn, H. W. (1955). « The Hungarian Method for the Assignment Problem ». *Naval Research
+  Logistics Quarterly* 2:83–97.
+- Munkres, J. R. (1957). « Algorithms for the Assignment and Transportation Problems ».
+  *J. SIAM* 5(1):32–38 — l'analyse de complexité fortement polynomiale.
+- Shapley, L. S. & Shubik, M. (1971). « The Assignment Game I: The Core ». *International
+  Journal of Game Theory* 1:111–130.
+- `scipy.optimize.linear_sum_assignment` — la référence SOTA (Jonker-Volgenant) : oracle de
+  confrontation du jumeau Python ; ce carnet Rust lui substitue l'énumération exacte des
+  permutations.
+- Hommage MIT News (13 août 2026) : « James Munkres, mathematician, musician and gardener ».
+
+**Navigation série** : [Metajeux-04](../Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) ·
+[GOL-08](../../SymbolicAI/Lean/JeuDeLaVie/GOL-08-Loi-II-Translateur-Life.ipynb) ·
+[GameTheory-6i](../GameTheory-06i-Ensembles-Limites-Poincare-Bendixson-Python.ipynb) · **GT-23**",,,,,,,,30048676d38efe4a,,,,,,,,,,,,,,,

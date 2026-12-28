@@ -493,18 +493,36 @@ def collect_hosted(
         job_read_budget=job_budget,
         in_progress_sample=job_budget,
     )
-    if not starv.complete:
-        return HostedSample(
-            complete=False,
-            reason=(
-                f"lecture de la file hebergee incomplete "
-                f"({len(starv.listing_failed)} listing(s) en echec, "
-                f"{starv.stats.failed} appel(s) en echec)"
-            ),
-        )
     rows = [row for row in starv.starved if row.age_min is not None]
     old = [row for row in rows if row.age_min > saturation_minutes]
     oldest = max((row.age_min for row in rows), default=0.0)
+    if not starv.complete:
+        # La lecture a ECHOUE (listing ou appel), mais les jobs LUS restent
+        # des BORNES INFERIEURES : une affirmation POSITIVE (« au moins N
+        # jobs affames ») reste etablie, une NEGATIVE (« l'offre hebergee
+        # n'attend pas ») ne l'est pas.
+        #
+        # Rendre `UNREADABLE` ici et IGNORER les compteurs lus faisait
+        # echouer le controleur au moment ou il devait agir : le 18/12
+        # 22:58Z, pendant l'inondation, le verdict a ete `UNREADABLE` et la
+        # variable est restee a `false` de 21:29Z a 00:32Z, pendant que la
+        # file debordait et que le parc local avait des slots libres.
+        return HostedSample(
+            queued=len(rows),
+            old=len(old),
+            oldest_age_min=oldest,
+            complete=False,
+            partial=bool(starv.starved or starv.in_progress),
+            in_progress=len(starv.in_progress),
+            in_progress_unread=starv.in_progress_unread,
+            reason=(
+                f"lecture de la file hebergee incomplete "
+                f"({len(starv.listing_failed)} listing(s) en echec, "
+                f"{starv.stats.failed} appel(s) en echec) -- les compteurs lus "
+                f"({len(old)} job(s) de plus de {saturation_minutes:.0f} min) "
+                f"sont des BORNES INFERIEURES"
+            ),
+        )
     reason = ""
     if starv.truncated:
         reason = (
@@ -1136,7 +1154,8 @@ def render_summary(report: dict, rc: int) -> str:
         f"{thresholds.get('saturation_minutes', 0):.0f} min, "
         f"marge {report.get('hosted_margin')} "
         f"(plafond {thresholds.get('hosted_cap')})"
-        + (" [LECTURE TRONQUEE]" if hosted.get("truncated") else ""),
+        + (" [LECTURE TRONQUEE]" if hosted.get("truncated") else "")
+        + (" [LECTURE PARTIELLE]" if hosted.get("partial") else ""),
         f"- local : {local.get('online')} slot(s) en ligne, "
         f"{local.get('free')} libre(s), {local.get('starved')} affame(s)"
         + (" [LECTURE TRONQUEE]" if local.get("truncated") else "")
@@ -1665,6 +1684,10 @@ def main(argv: list[str] | None = None) -> int:
             "oldest_age_min": round(hosted.oldest_age_min, 1),
             "complete": hosted.complete,
             "truncated": hosted.truncated,
+            # Lecture PARTIELLE par ECHEC (listing ou appel) : les compteurs
+            # lus restent des bornes inferieures. L'operateur doit le lire
+            # dans le rapport, pas le deduire du motif.
+            "partial": hosted.partial,
             "in_progress": hosted.in_progress,
             "in_progress_unread": hosted.in_progress_unread,
             "reason": hosted.reason,

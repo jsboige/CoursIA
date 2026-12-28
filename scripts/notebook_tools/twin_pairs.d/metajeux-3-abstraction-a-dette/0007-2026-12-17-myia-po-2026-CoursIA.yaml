@@ -1,0 +1,18 @@
+date: '2026-12-17'
+by: myia-po-2026:CoursIA
+python_sha: ed80e95bcf9e0e0b8fed18681d0280e082e408d4
+csharp_sha: ec7617ab6ddc7bb8129822a7ca87f3228295c9ab
+content_python_sha: 5c185baae504ab163f632a2c3379207af7ec8cb2dce2c2b8d4aa4dde1dd8239e
+content_csharp_sha: dc8ddc57aa59e87dc8e29fc747d48a2bf39f704d20662c090402f4c1ca578c63
+rust_sha: dac121280d8b685c9710d36efc03090fed0498c1
+content_rust_sha: 72c20deffed202ef75aea225560b819aaa7354f7a051cd0331e6d3a52b4984c7
+reason: 'Correctif markdown apres livraison (#32246, station 3c) : Metajeux-03-Abstraction-a-Dette-Rust.ipynb,
+  fences des blocs-diagrammes typees text dans les deux jumeaux, aucune cellule de
+  code touche. Référence : sorties commitées du Python ; les duels aléatoires sont
+  cités tels quels en Rust. Le témoin Lean est élaboré dans les deux carnets ; les
+  mesures comparent les textes concaténés. Cote Python : le lien `Version Rust` de
+  la navigation est ajouté et trois blocs-diagrammes des cellules 0 et 21 sont typés
+  `text` (fence nue auparavant) — markdown seul, 0 cellule de code, 0 sortie, 0 execution_count
+  touché ; ce typage lève un finding `PHANTOM_IN_FENCE` que le jumeau Python portait
+  déjà (`epsilon`, notation mathématique lue comme un appel). Cote C# inchange.'
+audit_kind: measured

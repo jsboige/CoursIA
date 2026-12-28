@@ -1,0 +1,14 @@
+date: '2026-12-19'
+by: myia-ai-01:vllm
+python_sha: 33968d79529590dd97a0ea4f9c4ba165c0dd2e28
+csharp_sha: 82550996f19c48441bb5cf80b404bcb5a3af9eaa
+content_python_sha: 2d5af10dbce12ddb6ec27db3acad20bec8cc065ae6b13c071ba6b6f0543ea0bb
+content_csharp_sha: 90586bb29ee85ba3a2edb43b372b8f04cab4dd402fbae4f18fe86b81a8dbac6f
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Argumentation-00-Setup-Tweety-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-00-Setup-Tweety-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté e066286c7f64
+  / contenu bff9942f4272 (attestation scripts/notebook_tools/twin_pairs.d/argumentation-00-setup-tweety-c/0004-2026-12-09-myia-ai-01-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

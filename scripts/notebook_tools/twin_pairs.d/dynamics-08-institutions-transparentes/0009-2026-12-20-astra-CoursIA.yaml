@@ -1,0 +1,11 @@
+date: '2026-12-20'
+by: astra:CoursIA
+python_sha: 5c0c720749e2e42edd09eea89f550890c8031a41
+content_python_sha: c61ccdf2f8efd320d6a1408c7f92e1c1a06ea5a5956bee13da1dfb5620cefa24
+csharp_sha: fd0b8036cdd3b238f0e20f6e3a872ba73bdd682b
+content_csharp_sha: 0687337626e69b97c21ce22a1728e2549e6e6aeab9126ffe7a4be8b401e9b433
+reason: Navigation de Dynamics-08-Institutions-Transparentes-CSharp vers Dynamics-08-Institutions-Transparentes-Rust.ipynb,
+  cible vérifiée sur main à 703843dc83e6. Seul ce lien change dans la première cellule Markdown.
+  Les 16 cellules de code C#, leurs sorties et les métadonnées sont identiques à la base.
+  Les autres éditions restent intactes.
+audit_kind: manual

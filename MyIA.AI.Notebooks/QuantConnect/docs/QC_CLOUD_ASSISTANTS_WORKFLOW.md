@@ -44,8 +44,8 @@ Avant de basculer le cluster vers les assistants de manière systématique, **me
 
 1. **Snapshot balance avant** : UI `Organization Settings > Billing > Credits`
 2. **3 deployments calibrage** :
-   - **Leger** : Research Assistant — re-executer 5-10 cells existantes (cible : QC-Py-* simple)
-   - **Moyen** : Research Assistant — reconstruction 15-25 cells avec feature engineering (cote : ML-* moyen)
+   - **Leger** : Research Assistant — re-executer les cells existantes (cible : QC-Py-* simple)
+   - **Moyen** : Research Assistant — reconstruction avec feature engineering (cote : ML-* moyen)
    - **Lourd** : Research Assistant — strategy from scratch (cf Portfolio Phase 1 = 105 features)
 3. **Snapshot balance après** : delta = coût
 4. **Reporter** : `catégorie | nb_cells | nb_features | balance_avant | balance_apres | delta_QCC | durée | quality`

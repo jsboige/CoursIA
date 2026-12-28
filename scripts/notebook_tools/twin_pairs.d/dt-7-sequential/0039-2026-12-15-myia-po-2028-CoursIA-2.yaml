@@ -1,0 +1,8 @@
+date: '2026-12-15'
+by: myia-po-2028:CoursIA-2
+python_sha: 90425360c4e05e44d012ba20312d16419074fdf8
+csharp_sha: a59a9ecf3da79676c93ab6143f34e4a257f1e139
+content_python_sha: 6b1b55e0224e130ff7b2dbb86c180f878553b9047a5f60b55ed8d0c2218c3226
+content_csharp_sha: ecdeed659658540d5193b3f668c7835bb19fa308f30ac127fd154601f330002a
+reason: 'Re-audit firsthand 2026-12-15 (lane myia-po-2028:CoursIA-2, PR #32264) : cote C# re-execute apres nomination des variables des factor graphs via .Named(...) (1 a 9 lignes de source par carnet selon les libelles par defaut remplaces, mesure sur le diff origin/main...HEAD) ; modele et semantique inchanges (noms de variables de rendu uniquement), cote Python inchange par la PR ; derive 1-ULP de repr float documentee dans la section Diagnostic derive du body (exemption C.4). Parite semantique inchangee.'
+audit_kind: manual

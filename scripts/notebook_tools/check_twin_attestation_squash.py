@@ -133,7 +133,7 @@ def _git(repo: Path, args: list[str], timeout: int = GIT_TIMEOUT) -> str:
     """Execute une lecture git ; leve `Unreadable` si elle echoue."""
     try:
         proc = subprocess.run(
-            ["git", "-C", str(repo), *args],
+            ["git", "-c", "core.quotePath=false", "-C", str(repo), *args],
             capture_output=True,
             text=True,
             encoding="utf-8",

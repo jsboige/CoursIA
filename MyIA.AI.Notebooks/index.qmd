@@ -37,7 +37,7 @@ Classification, régression, clustering, séries temporelles, ML.NET tutorials.
 :::
 
 ::: {.series-card}
-### [RL](RL/README.md) — Reinforcement Learning
+### [RL](ML/ApprentissageParRenforcement/README.md) — Reinforcement Learning
 
 PPO, DQN, Stable Baselines3, Decision Transformer, LSTM-RL, mamba, PatchTST, iTransformer.
 

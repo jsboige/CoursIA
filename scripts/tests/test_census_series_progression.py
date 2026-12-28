@@ -310,14 +310,43 @@ def test_registre_des_formes_classe_les_sous_series_connues() -> None:
     assert forme_de("Probas/DecisionTheory") == FORME_A
     assert forme_de("MyIA.AI.Notebooks/Probas/DecisionTheory") == FORME_A
     assert forme_de("MyIA.AI.Notebooks/Probas/Causalite") == FORME_A
-    assert forme_de("MyIA.AI.Notebooks/RL/PostTraining") == FORME_A
+    assert forme_de("MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining") == FORME_A
     assert forme_de("MyIA.AI.Notebooks/Probas/Applications") == FORME_MIXTE
     assert forme_de("MyIA.AI.Notebooks/Probas/Applications/Percolation") == FORME_B
 
 
 def test_une_sous_serie_inconnue_nest_pas_classee() -> None:
     assert forme_de("Alpha/Deep") is None
-    assert forme_de("MyIA.AI.Notebooks/GameTheory/SocialChoice") is None
+    # Une serie racine qui n'est pas encore classee (les lectures de C1 se
+    # font serie par serie) garde la lecture par defaut et reste signalee.
+    assert forme_de("MyIA.AI.Notebooks/GenAI/FineTuning") is None
+
+
+def test_registre_des_formes_tranche_du_19_12() -> None:
+    # Tranche 1 de l'analyse etendue (livrable 1 de #29933, commentaire du
+    # 19/12) : GameTheory, les deux sous-series de Probas restees et
+    # IIT/ICT-Series.
+    assert forme_de("MyIA.AI.Notebooks/GameTheory/SocialChoice") == FORME_A
+    assert forme_de("MyIA.AI.Notebooks/GameTheory/Coalitions") == FORME_MIXTE
+    assert forme_de("MyIA.AI.Notebooks/GameTheory/Dynamics") == FORME_A
+    assert forme_de("MyIA.AI.Notebooks/GameTheory/Metajeux") == FORME_B
+    assert forme_de("MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL") \
+        == FORME_MIXTE
+    assert forme_de("MyIA.AI.Notebooks/Probas/PyMC") == FORME_A
+    assert forme_de("MyIA.AI.Notebooks/Probas/Infer") == FORME_A
+    assert forme_de("MyIA.AI.Notebooks/IIT/ICT-Series") == FORME_B
+
+
+def test_la_cle_la_plus_specifique_prime_entre_les_dossiers_d_ict() -> None:
+    # `IIT/ICT-Series` et ses sous-dossiers portent tous des cles : la plus
+    # longue doit l'emporper (suffixe de segment entier, pas de prefixe).
+    assert forme_de("MyIA.AI.Notebooks/IIT/ICT-Series/lentilles") == FORME_MIXTE
+    assert forme_de(
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats"
+    ) == FORME_A
+    assert forme_de(
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity"
+    ) == FORME_B
 
 
 def test_la_cle_la_plus_specifique_prime_entre_deux_cles_qui_correspondent(

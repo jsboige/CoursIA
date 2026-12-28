@@ -1,5 +1,7 @@
 # Doublons entre lacs Lean : triage des paires de l'organe
 
+> REFERENCE — vivante — dernière révision 2026-12-18
+
 L'organe `scripts/lean/lean_theorem_duplicates.py` (tranche T0 de #24183) publie ses paires dans
 [`docs/reference/lean-theorem-duplicates.md`](../reference/lean-theorem-duplicates.md), une page
 **generee** : elle liste un signal, elle ne tranche pas. Ce document porte la moitie qui manquait —

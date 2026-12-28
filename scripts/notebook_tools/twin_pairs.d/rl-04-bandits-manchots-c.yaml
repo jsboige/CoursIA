@@ -1,7 +1,7 @@
 - name: "RL-04-Bandits-Manchots C#"
-  family: RL
-  python: MyIA.AI.Notebooks/RL/RL-04-Bandits-Manchots-Python.ipynb
-  csharp: MyIA.AI.Notebooks/RL/RL-04-Bandits-Manchots-CSharp.ipynb
+  family: ML/ApprentissageParRenforcement
+  python: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: |
@@ -16,6 +16,7 @@
     assertees identiques des deux cotes et les grandeurs stochastiques sont les
     resultats propres du jumeau, nommes « Note de parite » en prose.
   known_differences:
+    - "Re-baseline 2026-12-19 (myia-po-2024:CoursIA, geste A #17417) : déplacement de la série RL vers ML/ApprentissageParRenforcement. les deux carnets sont déplacés (git mv) et ne changent que par des liens de prose réécrits (cellule md 54 de chacun : le libellé du lien vers le README) ; aucune cellule de code, aucune sortie, aucune métadonnée de cellule."
     - "Enregistrement de livraison (2026-12-02, myia-po-2023:CoursIA-2, #29148) : jumeau C# de RL-04-Bandits-Manchots-Python.ipynb, porte cellule a cellule (31 cellules de code et 8 figures SVG a cette date ; la decoupe du 2026-12-08 ramene le capstone a 21 cellules de code, 3 exercices en stub compilable et 6 figures, le reste vivant dans la paire RL-04b). Execution reelle sur le noyau .net-csharp. Premiere attestation ecrite par check_twin_parity --update, en DERNIERE operation (cf #8957)."
     - "Generateur aleatoire : le carnet Python seme PCG64 (numpy) ; le jumeau seme xorshift64* (convention du depot) avec les memes graines. Les grandeurs stochastiques sont les resultats PROPRES du jumeau, nommes « Note de parite » en prose et jamais assertees contre numpy (regle ALEA) : l'ecart aux valeurs numpy attendues est signale comme alea, non comme defaut."
     - "Decalage de graine du flux de recompense : le flux C# de recompense applique un decalage de graine de 7919 par rapport a la source ; la difference de protocole est signalee dans le carnet."

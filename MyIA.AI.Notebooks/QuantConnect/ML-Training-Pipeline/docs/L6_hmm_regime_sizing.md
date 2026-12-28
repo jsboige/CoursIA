@@ -144,7 +144,7 @@ négatif multi-axes documenté, sans invention d'un L7 ad hoc.
 
 ## Données
 
-- 11 symboles (SPY, TLT, 9 ETF sectoriels), ~2373 lignes, 2017-01-03 → 2026-06-11
+- 11 symboles (SPY, TLT, 9 ETF sectoriels), 2017-01-03 → 2026-06-11
   (yfinance daily close, data-source-to-convert AUTORISÉ).
 - Observations OOS : 1975 par seed, 5-fold expanding, re-fit HMM tous les 22j.
 - Coûts : `TX_COST_BPS = 5` appliqué au turnover des stratégies actives

@@ -61,7 +61,11 @@ from .agents import (
 )
 from .p6_routing import _validate_provider_override
 from .workflow import ProofWorkflowBuilder, ProofMessage
-from .instructions import AUTONOMOUS_PROVER_INSTRUCTIONS, augment_instructions
+from .instructions import (
+    AUTONOMOUS_PROVER_INSTRUCTIONS,
+    augment_instructions,
+    autonomous_prover_instructions,
+)
 from .config import create_client, HONEST_SORRIES
 from . import attempt_history
 from .knowledge import ProofKnowledgeBase
@@ -1839,7 +1843,7 @@ class AutonomousProver:
         agent = Agent(
             client=client,
             instructions=augment_instructions(
-                AUTONOMOUS_PROVER_INSTRUCTIONS, goal=goal_state or ""
+                autonomous_prover_instructions(), goal=goal_state or ""
             ),
             tools=agent_tools,
             name="AutonomousProver",

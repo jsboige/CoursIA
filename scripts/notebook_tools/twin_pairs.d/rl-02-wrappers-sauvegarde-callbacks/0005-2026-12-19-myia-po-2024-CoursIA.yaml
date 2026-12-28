@@ -1,0 +1,16 @@
+date: '2026-12-19'
+by: myia-po-2024:CoursIA
+python_sha: 93325026a9db8201ae91db4c6e017d365606e33b
+csharp_sha: 0fb6f0f3f38ae543950ac80b34282aab557f1812
+content_python_sha: 7047473cbfedcf2711eec6b20535e892979d7a6899f5fee8d7f9f2b6cad88911
+content_csharp_sha: cd85ecf31ee9c8d83d2fef3112d90d9e02383b4f4bb5e0d73d025dfd91e3c7e0
+reason: 'Re-baseline 2026-12-19 (myia-po-2024:CoursIA, geste A #17417) : déplacement
+  de la série RL vers ML/ApprentissageParRenforcement. Le jumeau Python est déplacé,
+  sans autre changement. Le jumeau C# est déplacé ; sa prose d''amorçage (cellule
+  md 1) et sa cellule 2 portent `#load ../../Config/PythonNetLoader.cs`, et il est
+  ré-exécuté le 2026-12-18 (0 erreur) : la cellule 4 affiche 22 pas et `terminated=True`
+  (épisode terminé avant la limite), là où main affichait 25 pas et `truncated=True`,
+  l''état initial du CartPole n''étant pas germé ; la garde (25 pas au plus tard)
+  et la lecture de la cellule md 5 couvrent les deux issues. Les écarts de la paire
+  listés ci-dessous sont inchangés.'
+audit_kind: manual

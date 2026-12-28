@@ -1,5 +1,7 @@
 # SOTA in Automated Lean 4 Proving (May 2026)
 
+> REFERENCE — vivante — dernière révision 2026-12-18
+
 Synthesis of the current landscape in automated theorem proving for Lean 4, with focus on actionable insights for our multi-agent prover harness.
 
 > **Update — July 2026.** The external SOTA landscape below was synthesised in May 2026 (papers up to Seed-Prover 1.5, Dec 2025) and is preserved verbatim; the frontier has since moved but a full re-survey is out of scope here. What **has** changed is the **internal harness status** referenced in §4, §5 (matrix) and §6.2: (a) the agent roster grew from the 5-agent design to a **6-role** configuration (Search / Tactic / Critic / Coordinator / Director / **Diagnosis**) with **per-role provider routing** (OpenRouter GPT-5.5 workhorse + local Qwen + Leanstral/Mistral), see #7477; (b) the harness robustness pathologies P1-P6 catalogued in the #7477 forensic are **all delivered** (typed-timeout transient handling, structural-edits tracking, heartbeat-budget classification, canonical result-kind classifier); (c) the GameTheory Lean lakes have been **consolidated** post-#4365 into `game_theory_lean/` (CooperativeGames + StableMarriage + SocialChoice + RepeatedGames aggregated under one lake), now **bilingual FR/EN** under the #4980 sibling-pair convention (21 `_en.lean` files). The internal-relevance paragraphs below are annotated inline where they now lag.

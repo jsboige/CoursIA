@@ -5,7 +5,7 @@ import Mathlib
 
 Sous-module de `GradientFlow` (digestion #13106, forme formalisation — cf pilote
 CHSH #14858) : une pile de `n` blocs **sans raccourci** (« plain », l'empilement
-d'études du notebook `4.2-ConvNet-Profonde-Residuelles`) est la composition
+d'études du notebook `CV-02-ConvNet-Profonde-Residuelles-Python`) est la composition
 `f_{n-1} ∘ … ∘ f_0`. Si chaque bloc contracte la dérivée (`|f'_k| ≤ c`), la
 règle de chaîne et une induction sur la profondeur donnent
 
@@ -77,7 +77,7 @@ theorem plainStack_gradient_vanishes (hc : 0 ≤ c) (h1 : c < 1) :
     Filter.Tendsto (fun n => c ^ n) Filter.atTop (nhds 0) :=
   tendsto_pow_atTop_nhds_zero_of_abs_lt_one (by rwa [abs_of_nonneg hc])
 
-/-- **Ancre numérique du cours** (notebook `4.2-ConvNet-Profonde-Residuelles`,
+/-- **Ancre numérique du cours** (notebook `CV-02-ConvNet-Profonde-Residuelles-Python`,
 §3) : à facteur `0,4` par bloc, 20 blocs laissent passer moins d'un
 dix-millionième du gradient — `0,4 ^ 20 ≈ 1,1e-8 < 1e-7`. -/
 theorem two_fifths_pow_twenty_lt : (2 / 5 : ℝ) ^ 20 < 1 / 10 ^ 7 := by norm_num

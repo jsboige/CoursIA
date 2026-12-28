@@ -1,5 +1,7 @@
 # Cadrage — Core d'approbation (Becker-Greger-Peters 2026)
 
+> REFERENCE — vivante — dernière révision 2026-12-18
+
 **Statut :** document de design, précède la livraison `.lean` (Tranches 1-3 de #17988).
 **Issue :** #17988.
 **Lane :** myia-po-2024:CoursIA-2.

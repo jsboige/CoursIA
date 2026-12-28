@@ -95,7 +95,7 @@ def _root() -> str:
 def _git(*args: str, timeout: int, data: bytes | None = None,
          ) -> subprocess.CompletedProcess:
     return subprocess.run(
-        ["git", *args], capture_output=True, check=False, input=data,
+        ["git", "-c", "core.quotePath=false", *args], capture_output=True, check=False, input=data,
         timeout=timeout,
     )
 

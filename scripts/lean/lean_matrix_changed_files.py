@@ -139,7 +139,7 @@ def _gh_api(args: list[str]) -> str:
 
 def _git(args: list[str]) -> str:
     proc = subprocess.run(
-        ["git", *args],
+        ["git", "-c", "core.quotePath=false", *args],
         capture_output=True,
         text=True,
         encoding="utf-8",

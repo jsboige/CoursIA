@@ -111,7 +111,7 @@ class GitError(RuntimeError):
 
 def _git(repo: Path, *args: str) -> str:
     proc = subprocess.run(
-        ["git", "-C", str(repo), *args],
+        ["git", "-c", "core.quotePath=false", "-C", str(repo), *args],
         capture_output=True, text=True,
         encoding="utf-8", errors="replace",
     )

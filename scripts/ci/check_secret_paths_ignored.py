@@ -88,7 +88,7 @@ class MesureImpossible(RuntimeError):
 def _git(args: list[str], cwd: Path) -> subprocess.CompletedProcess:
     try:
         return subprocess.run(
-            ["git", *args], cwd=str(cwd), capture_output=True, text=True, encoding="utf-8"
+            ["git", "-c", "core.quotePath=false", *args], cwd=str(cwd), capture_output=True, text=True, encoding="utf-8"
         )
     except OSError as exc:  # git absent du PATH
         raise MesureImpossible(f"git injoignable : {exc}") from exc

@@ -31,7 +31,7 @@ suivant, position long/short selon le signe de la variation prédite.
 - **`lstm_results.png`** (76 KB) : figure de résultat d'entraînement
   local — confirme que le modèle a été entraîné en local sur
   données de prix, mais pas backtest QC.
-- **quantbook.ipynb** : 2/12 cellules non-exécutées — substance
+- **quantbook.ipynb** : cellules non-exécutées — substance
   pédagogique préservée dans `main.py` + `lstm_results.png` + `README.md`.
 
 ## Verdict
@@ -69,7 +69,7 @@ documenté).
 
 - `main.py` (6.7 KB) — `LSTMModel` + driver `MyLstmStrategy`
 - `lstm_results.png` (76 KB) — figure entraînement local
-- `quantbook.ipynb` (87 KB) — exploration QuantBook (2/12 cells unexec)
+- `quantbook.ipynb` (87 KB) — exploration QuantBook (cells unexec)
 - `README.md` — Description minimale (jamais déployé)
 
 ## References

@@ -1,0 +1,13 @@
+date: '2026-12-20'
+by: myia-po-2024:CoursIA
+python_sha: 90425360c4e05e44d012ba20312d16419074fdf8
+csharp_sha: b923b21f340b9cb5ee32813d77da8894a0060f54
+content_python_sha: 6b1b55e0224e130ff7b2dbb86c180f878553b9047a5f60b55ed8d0c2218c3226
+content_csharp_sha: b21b31ffc33590513ef214d442a2a13be003c2c294c078c6be8838a92a2c1c9a
+reason: 'Neuvieme passage de origin/main (f3b3d6dcfaa) : cote C# seul bouge depuis
+  l''attestation 0040 -- le carnet vaut le main de ce passage (reexecution #32264,
+  .Named(...) sur 9 lignes de source) plus mes deux chemins de prose des cellules
+  md 55 et 58 ; relu cellule par cellule contre les deux parents de la fusion (59
+  cellules) : main -> merge = mes changements seuls, merge -> branche = les changements
+  de main seuls ; cote Python inchange. Parite semantique inchangee.'
+audit_kind: manual

@@ -1,0 +1,11 @@
+date: '2026-12-19'
+by: myia-po-2024:CoursIA
+python_sha: 4cb371ea31d40a9503296daa79b0f33f8195867a
+csharp_sha: ef12ce9a5ed9333e57c1bdabbb8d01ebcc0f71fe
+content_python_sha: 450a5a735df975c626669335ef990d6519887eae9722056bf0e642bea764c835
+content_csharp_sha: 8ff6b65cb20ed4299af725558f4e36faa57a64803dea67dd82a244a50be2ce37
+reason: 'Re-baseline 2026-12-19 (myia-po-2024:CoursIA, geste A #17417) : déplacement
+  de la série RL vers ML/ApprentissageParRenforcement. Les deux jumeaux changent par
+  le même lien vers le README de la série RL (cellule md 28 de chacun) ; aucune cellule
+  de code, aucune sortie. Les écarts de la paire listés ci-dessous sont inchangés.'
+audit_kind: manual

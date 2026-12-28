@@ -377,6 +377,10 @@ def _main(monkeypatch, tmp_path, *, tampons: dict, journal: list[dict], projet, 
                         lambda *a, **k: ([], {"hasNextPage": False, "endCursor": None}))
     monkeypatch.setattr(ts, "lister_prs_ouvertes_gh", list)
     monkeypatch.setattr(ts, "lister_parents", dict)
+    # T4-b : le tirage lit les claims en groupe par defaut ; hermetique, ce
+    # harness injecte le resultat vide (claims lus, aucun actif).
+    monkeypatch.setattr(ts, "lire_claims_gh", lambda numeros: {"claims": [],
+                                                              "claims_avec_avancee": []})
     monkeypatch.setattr(ts.tapis_tampon, "decisions_gh", lambda *a, **k: (tampons, journal))
 
 

@@ -1,0 +1,14 @@
+date: '2026-12-19'
+by: myia-po-2027:CoursIA-2
+python_sha: 4a40323683084eeb69ebf57d015be121e554f7b7
+csharp_sha: 50ad791d3fccf8a0824497b15ffc545036b9ecef
+content_python_sha: e96f64b30811973650281e88043f03b2d174105b53ebfea399e234ce390ec015
+content_csharp_sha: 8987e5f457a0ebb0a29aabe14b7543ae1af07d5135b1c737547d81364a18b11f
+reason: 'Lu firsthand le 2026-12-19 par myia-po-2027:CoursIA-2 : jumeau C# Compression-03-LZ77-CSharp.ipynb
+  relu (structure verifiee : 46 cellules, 3 exercices Exercice 1/2/3, ZLibStream et
+  references a la distance presents) et carnet Python Compression-03-LZ77-Python.ipynb
+  relu (30 cellules, 4 exercices apres ajout de l''Exercice 4 distance de compression,
+  PR #32993). Variation asymetrique attendue et documentee : Exercice 4 ajoute cote
+  Python uniquement, grain borne Python (EPIC #29605) ; divergence inscrite dans known_differences
+  du registre.'
+audit_kind: manual

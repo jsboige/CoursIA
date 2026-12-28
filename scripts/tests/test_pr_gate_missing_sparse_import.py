@@ -25,6 +25,12 @@ test AVANT de casser le cron.
 La liste des fichiers ne se recopie pas a la main : elle se LIT dans le
 workflow, au sein du bloc ``sparse-checkout:``. Si le workflow gagne ou perd un
 fichier, ce test le suit.
+
+#32688 : un TROISIEME module voisin a rejoint le detecteur --
+``pr_gate_skip_token``, la detection PURE du marqueur de saut de CI (sujet OU
+corps du message de tete). Le meme contrat s'applique : une ligne oubliee dans
+le sparse-checkout arrete la jambe gate-absent sur un ``ImportError`` lu comme
+un simple warning.
 """
 
 import re
@@ -38,6 +44,8 @@ REPO = Path(__file__).resolve().parents[2]
 WORKFLOW = REPO / ".github" / "workflows" / "pr-gate-stale-sweep.yml"
 DETECTOR = "scripts/ci/pr_gate_missing.py"
 TEXTS = "scripts/ci/pr_gate_missing_texts.py"
+SKIP_TOKEN = "scripts/ci/pr_gate_skip_token.py"
+CAUSES = "scripts/ci/pr_gate_missing_causes.py"
 TIR = "scripts/ci/pr_gate_stale_sweep_tir.py"
 
 # Temoin comportamental : un verdict vert POSTe (cree par l'API Checks) se
@@ -97,7 +105,7 @@ def _run(args: list[str], cwd: str) -> subprocess.CompletedProcess[str]:
 
 def test_le_workflow_declare_les_modules_du_balayage() -> None:
     files = sparse_checkout_files()
-    for required in (DETECTOR, TEXTS, TIR):
+    for required in (DETECTOR, CAUSES, TEXTS, SKIP_TOKEN, TIR):
         assert required in files, f"{required} absent du sparse-checkout"
 
 
@@ -109,7 +117,7 @@ def test_l_organe_demarre_depuis_le_seul_sparse_checkout() -> None:
         # Mode script : seul le dossier du script entre sur sys.path, comme
         # sous ``python3 scripts/ci/pr_gate_missing.py`` dans le workflow.
         proc = _run(["-E", "-s", "-B", str(root / DETECTOR), "--help"], tmp)
-    assert len([f for f in files if f.endswith(".py")]) == 3, files
+    assert len([f for f in files if f.endswith(".py")]) == 5, files
     assert proc.returncode == 0, proc.stderr[-600:]
     assert "usage:" in proc.stdout
 

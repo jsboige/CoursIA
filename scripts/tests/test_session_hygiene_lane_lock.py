@@ -7,8 +7,10 @@ comme une reprise legitime (#14323), il ne peut pas voir ce cas.
 
 Ces tests pinnent :
 
-* controle positif : un PID VIVANT different du sien -> ROUGE nomme, remede
-  CronList/CronDelete dans la session qui porte le doublon, verrou NON repris ;
+* controle positif : un PID VIVANT different du sien -> constat AMBER nomme
+  `session-double` (une information, pas un blocage depuis #33188), la session
+  courante sauvegarde le verrou, le prend et continue ; aucun remede ne
+  demande de supprimer un cron ;
 * controle NEGATIF : premiere session -> verrou pose, vert ; PID mort ->
   reprise silencieuse, vert (robustesse exigee) ; numero reutilise par un
   autre processus -> reprise, vert ;
@@ -113,23 +115,24 @@ def test_meme_processus_reprend_son_verrou_sans_recrire(tmp_path):
 # --- controle positif : PID vivant different ---------------------------------
 
 
-def test_pid_vivant_different_donne_un_rouge_nomme(tmp_path):
-    """L'incident : un AUTRE processus vivant sous la meme lane -> ROUGE.
+def test_pid_vivant_different_donne_un_amber_et_une_prise(tmp_path):
+    """L'incident : un AUTRE processus vivant sous la meme lane -> AMBER + prise.
 
-    Le verrou n'est PAS repris (le porteur vit) et le remede est celui de la
-    regle de flotte : CronList puis CronDelete dans la session qui porte le
-    doublon.
+    #33188 : le doublon est une INFORMATION, pas une interdiction d'ecrire.
+    La session courante sauvegarde le verrou, le remplace et continue ; le
+    remede ne demande plus de supprimer un cron (un doute de role ne fait
+    jamais supprimer un cron).
     """
     _poser_verrou(tmp_path, LANE, pid=200, debut_proc=1.0)
     checks = session_hygiene.check_lane_lock(
         tmp_path, LANE, pid=100, etat_pid=_etat_par_pid({200: (True, 1.0)}))
-    assert checks[0].level == session_hygiene.RED
+    assert checks[0].level == session_hygiene.AMBER
     assert checks[0].name == "session-double"
-    assert "200" in checks[0].detail and "SECONDE session" in checks[0].detail
-    assert "CronList" in checks[0].fix and "CronDelete" in checks[0].fix
-    assert checks[0].data == {"lane": LANE, "autre_pid": 200}
+    assert "200" in checks[0].detail and "AUTRE session" in checks[0].detail
+    assert "CronDelete" not in checks[0].fix
+    assert checks[0].data["autre_pid"] == 200
     apres = json.loads((tmp_path / VERROU).read_text(encoding="utf-8"))[LANE]
-    assert apres["pid"] == 200, "le verrou du porteur vivant ne se reprend pas"
+    assert apres["pid"] == 100, "la session courante prend le verrou"
 
 
 # --- controle NEGATIF : PID mort, numero reutilise ---------------------------
@@ -158,13 +161,13 @@ def test_numero_reutilise_pas_un_doublon(tmp_path):
     assert entree["pid"] == 100
 
 
-def test_creation_inconnue_le_pid_vivant_reste_rouge(tmp_path):
+def test_creation_inconnue_le_pid_vivant_reste_amber(tmp_path):
     """Sans heure de creation (POSIX, ou sonde eloignee), la vivance seule tranche."""
     _poser_verrou(tmp_path, LANE, pid=500, debut_proc=None)
     checks = session_hygiene.check_lane_lock(
         tmp_path, LANE, pid=100, etat_pid=_etat_par_pid({500: (True, None)}),
         table_proc=lambda: {500: (1, "svchost.exe")})
-    assert checks[0].level == session_hygiene.RED
+    assert checks[0].level == session_hygiene.AMBER
 
 
 def test_pid_recycle_par_un_autre_nom_sans_heure_de_creation_reprend(tmp_path):
@@ -186,10 +189,10 @@ def test_pid_recycle_par_un_autre_nom_sans_heure_de_creation_reprend(tmp_path):
     assert entree["pid"] == 100, "le verrou du porteur mort est repris"
 
 
-def test_pid_non_sondable_de_meme_nom_reste_rouge(tmp_path):
+def test_pid_non_sondable_de_meme_nom_reste_amber(tmp_path):
     """Fail-closed conserve : heure illisible et MEME nom d'image (un second
-    harnais de la lane a pris le numero, ou le porteur vit vraiment) -> ROUGE,
-    et le verrou du porteur n'est pas repris."""
+    harnais de la lane a pris le numero, ou le porteur vit vraiment) -> le
+    constat est AMBER et le verrou est pris (#33188)."""
     _poser_verrou(tmp_path, LANE, pid=700, debut_proc=1796681324.78)
     path = tmp_path / VERROU
     verrous = json.loads(path.read_text(encoding="utf-8"))
@@ -198,15 +201,15 @@ def test_pid_non_sondable_de_meme_nom_reste_rouge(tmp_path):
     checks = session_hygiene.check_lane_lock(
         tmp_path, LANE, pid=100, etat_pid=_etat_par_pid({700: (True, None)}),
         table_proc=lambda: {700: (43972, "CLAUDE.exe")})
-    assert checks[0].level == session_hygiene.RED
-    assert "SECONDE session" in checks[0].detail
+    assert checks[0].level == session_hygiene.AMBER
+    assert "AUTRE session" in checks[0].detail
     entree = json.loads(path.read_text(encoding="utf-8"))[LANE]
-    assert entree["pid"] == 700
+    assert entree["pid"] == 100, "la session courante prend le verrou"
 
 
-def test_pid_non_sondable_sans_nom_lisible_reste_rouge(tmp_path):
+def test_pid_non_sondable_sans_nom_lisible_reste_amber(tmp_path):
     """Fail-closed conserve : heure illisible et nom absent de la table -> le
-    discriminateur ne sait rien, la vivance seule tranche."""
+    discriminateur ne sait rien, la vivance seule tranche -- AMBER + prise."""
     _poser_verrou(tmp_path, LANE, pid=800, debut_proc=1796681324.78)
     path = tmp_path / VERROU
     verrous = json.loads(path.read_text(encoding="utf-8"))
@@ -215,9 +218,9 @@ def test_pid_non_sondable_sans_nom_lisible_reste_rouge(tmp_path):
     checks = session_hygiene.check_lane_lock(
         tmp_path, LANE, pid=100, etat_pid=_etat_par_pid({800: (True, None)}),
         table_proc=lambda: {})
-    assert checks[0].level == session_hygiene.RED
+    assert checks[0].level == session_hygiene.AMBER
     entree = json.loads(path.read_text(encoding="utf-8"))[LANE]
-    assert entree["pid"] == 800
+    assert entree["pid"] == 100
 
 
 @pytest.mark.skipif(os.name != "nt", reason="semantique des handles de processus Windows")
@@ -336,14 +339,15 @@ def test_pid_windows_sortie_259_termine_est_mort():
 # --- cas reel de la review 5908186749 : ancetre de session vs PID de script ---
 
 
-def test_deux_sessions_sous_ancetres_differents_rougit(tmp_path):
+def test_deux_sessions_sous_ancetres_differents_donne_un_amber(tmp_path):
     """Le cas mesure : deux executions du script, PID de script differents et
-    MORTS, sous deux processus de session VIVANTS (A puis B) -> ROUGE.
+    MORTS, sous deux processus de session VIVANTS (A puis B) -> AMBER + prise.
 
     Avant le fix, le verrou portait le PID du script : mort au cycle suivant,
     donc reprise silencieuse et doublon invisible. Ici le verrou porte
     l'ancetre A (vivant) ; la seconde execution tourne sous l'ancetre B
-    (vivant) avec un PID de script 222 mort -> `session-double`.
+    (vivant) avec un PID de script 222 mort -> `session-double`, constate
+    AMBER depuis #33188, et le verrou est pris (sauvegarde ecrite avant).
     """
     etat = _etat_par_pid({111: (True, 1.0), 112: (True, 2.0), 222: (False, None)})
     premier = session_hygiene.check_lane_lock(
@@ -357,12 +361,14 @@ def test_deux_sessions_sous_ancetres_differents_rougit(tmp_path):
     second = session_hygiene.check_lane_lock(
         tmp_path, LANE, session_id="sess-B", etat_pid=etat,
         session_proc=lambda: (112, "claude.exe"))
-    assert second[0].level == session_hygiene.RED
+    assert second[0].level == session_hygiene.AMBER
     assert second[0].name == "session-double"
-    assert "111" in second[0].detail and "SECONDE session" in second[0].detail
+    assert "111" in second[0].detail and "AUTRE session" in second[0].detail
     assert "sess-A" in second[0].detail and "sess-B" in second[0].detail
     apres = json.loads((tmp_path / VERROU).read_text(encoding="utf-8"))[LANE]
-    assert apres["pid"] == 111, "le verrou du porteur vivant ne se reprend pas"
+    assert apres["pid"] == 112, "la session courante prend le verrou"
+    sauvegardes = list(tmp_path.glob(".tmp/lane-session.json.bak-*"))
+    assert len(sauvegardes) == 1, "la copie de sauvegarde precede la reprise"
 
 
 def test_meme_ancetre_reste_vert(tmp_path):
@@ -500,8 +506,9 @@ def test_main_sans_ancetre_rend_amber_sans_ecrire(tmp_path, monkeypatch, capsys)
     assert not (tmp_path / VERROU).exists()
 
 
-def test_main_rougit_sur_un_vrai_processus_vivant(tmp_path, monkeypatch, capsys):
-    """Bout en bout : un VRAI processus vivant dans le verrou -> ROUGE, sortie 1.
+def test_main_donne_un_amber_sur_un_vrai_processus_vivant(tmp_path, monkeypatch, capsys):
+    """Bout en bout : un VRAI processus vivant dans le verrou -> AMBER, la
+    session continue (sortie 1 reservee aux ROUGES, #33188).
 
     Adapte au fix : l'ancetre de session est injecte (celui du processus de
     test, vivant), la ou `main()` enregistrait auparavant `os.getpid()`.
@@ -518,11 +525,13 @@ def test_main_rougit_sur_un_vrai_processus_vivant(tmp_path, monkeypatch, capsys)
         rc = session_hygiene.main(["--json", "--lane", LANE])
         donnees = json.loads(capsys.readouterr().out)
         verrou = next(c for c in donnees["checks"] if c["name"] == "session-double")
-        assert verrou["level"] == "RED" and str(enfant.pid) in verrou["detail"]
-        assert rc == 1, "un ROUGE de session double doit rendre la sortie 1"
-        # le verrou du porteur vivant n'a pas ete repris
+        assert verrou["level"] == "AMBER" and str(enfant.pid) in verrou["detail"]
+        assert rc == (1 if donnees["red"] else 0), "seul un ROUGE rend la sortie 1"
+        # la session courante prend le verrou, apres copie de sauvegarde
         apres = json.loads((tmp_path / VERROU).read_text(encoding="utf-8"))[LANE]
-        assert apres["pid"] == enfant.pid
+        assert apres["pid"] == os.getpid()
+        sauvegardes = list(tmp_path.glob(".tmp/lane-session.json.bak-*"))
+        assert len(sauvegardes) == 1
     finally:
         enfant.terminate()
         enfant.wait(timeout=30)

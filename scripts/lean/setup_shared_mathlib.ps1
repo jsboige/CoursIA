@@ -35,8 +35,19 @@
     membres dont la jonction pointe vers le cache du groupe y survivent -- un
     membre rollbacke par -Build n'est plus reintroduit par la fusion avec l'etat
     anterieur. Il est consigne dans `rolledBack`, marque needsProvision quand le
-    rollback a laisse .lake/packages/mathlib ABSENT (a re-approvisionner par le
+    rollback a laissé .lake/packages/mathlib ABSENT (a re-approvisionner par le
     prochain lake build).
+
+    Reversibilite du rollback (#13962) : un membre SANS backup physique peut
+    avoir detenu une JONCTION (cache etranger, cible perimee) avant l'Apply.
+    L'Apply a.repointe cette jonction vers le cache du groupe ; le rollback la
+    rebranche sur sa cible d'origine au lieu de laisser
+    .lake/packages/mathlib ABSENT (incident mesure le 15/12 sur ai-01 : rollback
+    de knot_lean SANS backup, mathlib absent apres le geste). La cible
+    d'origine est consignes dans `previousTarget` -- une jonction qui visait DEJA
+    le cache du groupe n'est pas restituable : ce membre etait mutualise avant
+    l'Apply, et un membre rollbacke ne doit pas rester declare mutualise
+    (#21454).
 
     Desambiguation de groupId (#13962) : deux groupes de manifests distincts
     (graphs de dependances differents) peuvent partager le MEME couple
@@ -601,7 +612,7 @@ function Remove-DirRobust([string]$Path) {
     }
 }
 
-function Restore-Member([object]$Member) {
+function Restore-Member([object]$Member, [string]$PreviousTarget = '') {
     # Retire la junction (lien seul) et restaure le backup physique si present.
     if (Test-IsJunction $Member.MathlibDir) {
         & cmd /c rmdir "$($Member.MathlibDir)"
@@ -609,7 +620,21 @@ function Restore-Member([object]$Member) {
     $bak = "$($Member.MathlibDir)$BackupSuffix"
     if (Test-Path -LiteralPath $bak) {
         Move-Item -LiteralPath $bak -Destination $Member.MathlibDir
+        return $true
     }
+    # (#13962) Un membre sans backup physique n'est pas un membre sans etat
+    # anterieur : il pouvait detenir une JONCTION vers une autre cible (cache
+    # etranger, cible perimee) que l'Apply a repointee vers le cache du groupe.
+    # Sans ce cas, le rollback enlevait la jonction et laissait
+    # .lake/packages/mathlib ABSENT : le membre casse, a re-approvisionner.
+    # Incident mesure le 15/12 sur ai-01 -- rollback de knot_lean SANS backup,
+    # `.lake/packages/mathlib` absent apres le geste.
+    if ($PreviousTarget -and (Test-Path -LiteralPath $PreviousTarget)) {
+        New-Item -ItemType Junction -Path $Member.MathlibDir -Target $PreviousTarget | Out-Null
+        Write-Host "  jonction d'origine restauree : $PreviousTarget"
+        return $true
+    }
+    return $false
 }
 
 function Register-RollbackMember {
@@ -622,7 +647,8 @@ function Register-RollbackMember {
         [object]$Member,
         [string]$Reason,
         [ref]$StateMembers,
-        [ref]$RolledBack
+        [ref]$RolledBack,
+        [bool]$Restored = $false
     )
     $entry = @($StateMembers.Value | Where-Object { $_.relPath -eq $Member.RelPath })
     $hadBackup = [bool]($entry.Count -and $entry[-1].hadBackup)
@@ -631,9 +657,9 @@ function Register-RollbackMember {
         mathlibDir     = $Member.MathlibDir
         reason         = $Reason
         at             = (Get-Date -Format 'o')
-        needsProvision = (-not $hadBackup)
+        needsProvision = (-not $hadBackup -and -not $Restored)
     }
-    if (-not $hadBackup) {
+    if (-not $hadBackup -and -not $Restored) {
         Write-Warning "$($Member.RelPath) : rollback SANS backup -- .lake/packages/mathlib ABSENT, membre a re-approvisionner (le prochain lake build re-telechargera Mathlib)."
     }
     $StateMembers.Value = @($StateMembers.Value | Where-Object { $_.relPath -ne $Member.RelPath })
@@ -773,6 +799,17 @@ function Invoke-Apply {
                 $hadBackup = Test-Path -LiteralPath "$($m.MathlibDir)$BackupSuffix"
                 $prev = $existing | Where-Object { $_.relPath -eq $m.RelPath }
                 $isDonor = [bool]($prev -and $prev.isDonor)
+                # (#13962) Cible d'origine du membre : c'est l'etat anterieur
+                # REEL (une jonction), pas le backup physique. Le rollback la
+                # restitue quand le membre n'a pas de backup -- sinon il laissait
+                # .lake/packages/mathlib ABSENT (incident 15/12, ai-01).
+                #
+                # ATTENTION : une jonction qui visait DEJA le cache de ce groupe
+                # n'est PAS restituable. Le membre etait mutualise avant l'Apply ;
+                # si son build echoue, il doit sortir de l'etat (#21454 : un membre
+                # rollbacke ne doit pas rester declare mutualise). Seul le cas
+                # "jonction vers un cache ETRANGER" est restitue.
+                $previousTarget = ''
                 if (Test-JunctionPointsTo $m.MathlibDir $cacheMathlib) {
                     Write-Host "  junction existante : $($m.RelPath) $(if ($hadBackup) { '(backup conserve)' })"
                 } else {
@@ -780,7 +817,8 @@ function Invoke-Apply {
                     # cache etranger (autre groupe) ou disparu, et le membre restait casse a
                     # travers l'Apply. `rmdir` ne retire QUE le lien -- la cible n'est jamais
                     # touchee, meme absente (cf en-tete du script, mode Rollback).
-                    $staleTarget = Get-JunctionTarget $m.MathlibDir
+                    $previousTarget = Get-JunctionTarget $m.MathlibDir
+                    $staleTarget = $previousTarget
                     & cmd /c rmdir "$($m.MathlibDir)"
                     New-Item -ItemType Junction -Path $m.MathlibDir -Target $cacheMathlib | Out-Null
                     Write-Host "  junction REPOINTEE : $($m.RelPath)"
@@ -788,6 +826,8 @@ function Invoke-Apply {
                     Write-Host "     nouvelle cible : $cacheMathlib"
                 }
             } else {
+                # Checkout physique : l'etat anterieur est le backup, pas une jonction.
+                $previousTarget = ''
                 if (Test-Path -LiteralPath $m.MathlibDir) {
                     $bak = "$($m.MathlibDir)$BackupSuffix"
                     if (Test-Path -LiteralPath $bak) {
@@ -806,10 +846,11 @@ function Invoke-Apply {
                 Write-Host "  junction : $($m.RelPath) -> $groupId $(if ($hadBackup) { '(backup conserve)' })"
             }
             $stateMembers += [ordered]@{
-                relPath    = $m.RelPath
-                mathlibDir = $m.MathlibDir
-                hadBackup  = $hadBackup
-                isDonor    = $isDonor
+                relPath       = $m.RelPath
+                mathlibDir    = $m.MathlibDir
+                hadBackup     = $hadBackup
+                isDonor       = $isDonor
+                previousTarget = $previousTarget
             }
 
             # 3. Verification optionnelle : lake build a travers la junction.
@@ -819,9 +860,9 @@ function Invoke-Apply {
                 # et mute l'arbre du depot. On refuse de lancer lake dans ce cas.
                 if (-not (Test-Path -LiteralPath (Join-Path $m.MathlibDir '.git'))) {
                     Write-Host " FAILED — pas de .git dans $($m.MathlibDir) : lake build refuse (isolation git, #18584), rollback de ce membre"
-                    Restore-Member $m
+                    $restored = Restore-Member $m -PreviousTarget $previousTarget
                     Register-RollbackMember -Member $m -Reason 'pas de .git dans le checkout partage (isolation #18584)' `
-                        -StateMembers ([ref]$stateMembers) -RolledBack ([ref]$rolledBack)
+                        -StateMembers ([ref]$stateMembers) -RolledBack ([ref]$rolledBack) -Restored $restored
                     # Persistance immediate (#21454) : le `continue` court-circuite
                     # la sauvegarde de fin d'iteration.
                     Save-ShareState -StatePath $statePath -GroupId $groupId -GroupFirst $g.Group[0] `
@@ -844,9 +885,9 @@ function Invoke-Apply {
                 } else {
                     Write-Host " FAILED — rollback de ce membre"
                     ($out | Select-Object -Last 15) | ForEach-Object { Write-Host "    $_" }
-                    Restore-Member $m
+                    $restored = Restore-Member $m -PreviousTarget $previousTarget
                     Register-RollbackMember -Member $m -Reason 'lake build FAILED a travers la jonction' `
-                        -StateMembers ([ref]$stateMembers) -RolledBack ([ref]$rolledBack)
+                        -StateMembers ([ref]$stateMembers) -RolledBack ([ref]$rolledBack) -Restored $restored
                     # @(...) obligatoire (applique dans Register-RollbackMember) : un pipeline
                     # a 0/1 element degraderait $stateMembers en $null/scalaire.
                 }
@@ -984,7 +1025,21 @@ function Invoke-Rollback {
                     Move-Item -LiteralPath $bak -Destination $m.mathlibDir
                     Write-Host "  restaure (backup) : $($m.relPath)"
                 } elseif (-not $m.hadBackup) {
-                    Write-Host "  junction retiree (pas de checkout initial) : $($m.relPath)"
+                    # (#13962) Membre sans backup physique mais AVEC une jonction
+                    # d'origine : le rollback la rebranche sur sa cible
+                    # precedente, au lieu de laisser .lake/packages/mathlib
+                    # ABSENT (incident 15/12 sur ai-01 : rollback de knot_lean
+                    # SANS backup, mathlib absent apres le geste).
+                    $prevTarget = ''
+                    if ($m.PSObject.Properties.Name -contains 'previousTarget') {
+                        $prevTarget = [string]$m.previousTarget
+                    }
+                    if ($prevTarget -and (Test-Path -LiteralPath $prevTarget)) {
+                        New-Item -ItemType Junction -Path $m.mathlibDir -Target $prevTarget | Out-Null
+                        Write-Host "  jonction d'origine restauree : $($m.relPath) -> $prevTarget"
+                    } else {
+                        Write-Host "  junction retiree (pas de checkout initial) : $($m.relPath)"
+                    }
                 } else {
                     Write-Warning "$($m.relPath) : backup attendu mais introuvable ($bak). Copier depuis le cache : Copy-Item '$cacheMathlib' '$($m.mathlibDir)' -Recurse"
                     $remaining += $m

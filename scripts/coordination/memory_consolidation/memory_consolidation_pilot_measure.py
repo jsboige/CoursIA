@@ -33,7 +33,7 @@ from memory_consolidation_pilot_protocol import (
 def _git(racine: pathlib.Path, *args: str) -> str:
     """Sortie d'une commande git, octets exacts (pas de traduction de fin de
     ligne : le bras A est mesure en octets charges)."""
-    resultat = subprocess.run(["git", "-C", str(racine), *args], capture_output=True)
+    resultat = subprocess.run(["git", "-c", "core.quotePath=false", "-C", str(racine), *args], capture_output=True)
     if resultat.returncode != 0:
         raise ErreurPilote(
             "git a echoue : " + " ".join(args) + " :: "

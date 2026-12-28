@@ -30,7 +30,7 @@ tourne a ~780 runs/h mesures (cf runner-coresidence-advisory.yml) : une
 fenetre 24 h en un run = ~19 000 appels jobs, quintuple le plafond. Chaque
 run de la garde mesure donc une fenetre D'UNE HEURE (le maximum qui tient
 sous le plafond, meme discipline que l'organe de co-residence), et le
-criterium « 2 fois sur 24 h » se joue sur un LOG ACCUMULE.
+criterium « 2 fois sur 24 h sur un MEME JOB » se joue sur un LOG ACCUMULE.
 
 OU EST LA DECISION
 ------------------
@@ -154,11 +154,12 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(f"runs mesures: {verdict['runs_measured']} | runners lents (fenetre): "
               f"{len(verdict['window_slow_runners'])} | signaux "
-              f"(>= {args.min_hits} hits/24 h): {len(verdict['all_signals'])} "
+              f"(>= {args.min_hits} hits sur un meme job/24 h): "
+              f"{len(verdict['all_signals'])} "
               f"dont nouveaux: {len(verdict['signals'])}")
         for signal in verdict["signals"]:
             print(f"  SIGNAL {signal['runner']} (hote {signal['host']}) : "
-                  f"{signal['hit_count']} instances lentes")
+                  f"{signal['hit_count']} instances lentes sur un meme job")
     return 0
 
 

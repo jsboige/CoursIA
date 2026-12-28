@@ -6,6 +6,29 @@ organisés par métier (section suivante). Cinq autres pages listent les noteboo
 par domaine thématique ; ce sont des **vues du catalogue**, pas des parcours
 d'apprentissage, et elles sont régénérées chaque jour par `catalog-cron.yml`.
 
+## Commencer par un objectif
+
+Que souhaitez-vous savoir faire à la fin de votre visite ? Notez une action
+concrète, puis choisissez ci-dessous un parcours dont la sortie s'en rapproche.
+Ouvrez sa section « Public visé » et vérifiez les prérequis avant de commencer.
+Pour une première séance, retenez une étape et prévoyez de montrer ou d'expliquer
+le résultat obtenu ; les durées des parcours complets ne sont pas celles d'une
+séance unique.
+
+Vous pouvez aussi copier cette amorce dans l'assistant de votre choix :
+
+> Je souhaite être capable de [objectif]. Je dispose de [temps, matériel et
+> budget] ; mes acquis sont [à préciser]. À partir du guide public des parcours
+> de CoursIA, propose une première activité, ses prérequis, son coût éventuel
+> et un résultat observable. Laisse-moi essayer avant de donner la solution.
+> Distingue ce que tu as vérifié dans les sources de ce qui reste à vérifier.
+> Guide : https://github.com/jsboige/CoursIA/blob/main/PARCOURS.md
+
+Si l'assistant ne peut pas ouvrir le lien, fournissez-lui les extraits publics
+pertinents : il ne doit pas prétendre avoir lu le guide. Ne transmettez ni
+secret ni donnée personnelle ; la consultation ne l'autorise pas à modifier des
+fichiers ou à engager une dépense.
+
 ## Parcours narratifs
 
 | # | Parcours | Public | Durée | Sortie |

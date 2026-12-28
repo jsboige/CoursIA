@@ -1,0 +1,12 @@
+date: '2026-12-19'
+by: myia-po-2025:CoursIA
+python_sha: 89ab15d9aed9a6f76d544c87b08604d02aa2181d
+csharp_sha: 8f26a8947968889585a7d8ef5345f286ebf36e5e
+content_python_sha: b0cd2466a872c61ed0259b3eb4179155bcaaf85f90e5b8be940dc3bf1c91c2cc
+content_csharp_sha: 6319be973228a2d9f5740fc045fa152aeb25941969d5bd07ce5ee31964fe4104
+reason: 'Lecture des sources Python et C# : meme verification empirique FP=0 sur exemples
+  finis, generateur Python avec appel LLM possible et C# limite au repli deterministe.
+  Corrections Markdown C# seules ; Python conserve des formulations trop fortes sur
+  la garantie de correction et des sorties C# ne sont pas corrigees. Cette attestation
+  decrit ces limites, pas une preuve de generalisation ; sorties graphiques non inspectees.'
+audit_kind: manual

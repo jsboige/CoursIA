@@ -1,12 +1,13 @@
 - name: RL-20 Capstone Post-Training
-  family: RL
-  python: MyIA.AI.Notebooks/RL/RL-20-Capstone-PostTraining-Python.ipynb
-  csharp: MyIA.AI.Notebooks/RL/RL-20-Capstone-PostTraining-CSharp.ipynb
+  family: ML/ApprentissageParRenforcement
+  python: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-20-Capstone-PostTraining-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-20-Capstone-PostTraining-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: |
     Capstone de lecture : les deux carnets ne ré-entraînent rien. Ils lisent les sorties committées des onze carnets RLPT-* de la sous-série PostTraining (JSON via `json` côté Python, `System.Text.Json` côté C#), extraient les nombres par recherche de libellé (regex Python `re` contre `System.Text.RegularExpressions`), normalisent les accents (`unicodedata.NFD` + filtrage `Mn` contre `String.Normalize(FormD)` + `CharUnicodeInfo.GetUnicodeCategory == NonSpacingMark`), puis calculent les mêmes statistiques (moyenne, écart-type d'échantillon n-1, z combiné, t apparié, part du plafond de Bayes, coût par point de gain). Aucun moteur RL tiers n'est invoqué de part ni d'autre : le contenu pédagogique est la discipline de mesure, pas un modèle.
   known_differences:
+    - "Re-baseline 2026-12-19 (myia-po-2024:CoursIA, geste A #17417) : déplacement de la série RL vers ML/ApprentissageParRenforcement. Les deux carnets sont déplacés ; leur cellule de code 3 désigne le dossier de la série sous son nouveau nom (`MyIA.AI.Notebooks/ML/ApprentissageParRenforcement`), dans le jumeau Python comme dans le jumeau C#. Les deux sont ré-exécutés les 2026-12-18 et 2026-12-19 (0 erreur) ; côté Python, la cellule 13 affiche les mêmes lignes que sur main, en un seul flux au lieu de deux. Les écarts de la paire listés ci-dessous sont inchangés."
     - "Socle commun : les onze carnets sources, les libellés d'ancrage, les quatre comparaisons (z sur une barre contre z sur deux barres, t apparié maison contre TRL, résolution d'un item sur 48, écart-type de récompense contre exactitude), le plafond de Bayes, le seuil analytique du reward hacking, le coût par point de gain, et les trois exercices (z_combine, part_du_plafond + marge_en_points, t_apparie)."
     - "Différences de calcul : Python invoque `re`, `unicodedata`, `json`, `math`, `pathlib` ; C# invoque les équivalents BCL .NET 9. Les deux utilisent la même formule d'écart-type d'échantillon (n-1)."
     - "Différences d'arrondi à mi-chemin : .NET `ToString(\"0.000\")` arrondit half-away-from-zero ; Python `f'{v:.3f}'` arrondit half-even. Le seul point mesuré où les deux divergent est la moyenne d'accuracy RLPT-00d (0.6695 exactement à mi-chemin, arrondi 0.670 côté C# contre 0.669 côté Python) — sans incidence sur les conclusions statistiques."

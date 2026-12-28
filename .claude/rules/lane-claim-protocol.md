@@ -13,7 +13,7 @@ S'applique à tous les agents du cluster CoursIA (workers `po-*` + coordinateur 
 
 ## Prémisse d'identité — une lane = un agent actif (HARD, #14323)
 
-Le protocole suppose **un seul agent actif par couple `machine:workspace`** : un second processus sous la même lane est indiscernable du premier. `CLEAR` ne prouve que **« aucune autre lane ne bloque ce grain ou ces chemins »** — ni qu'aucun autre processus travaille, ni qu'aucun travail de ma propre lane n'est en cours. **Avant de démarrer une seconde session sous la même lane, arrêter ou laisser finir la première** ; chevauchement découvert → ne pas éditer, coordonner et garder un seul propriétaire actif. Alternatives écartées : [détail](../../docs/reference/lane-claim-detail.md#identité-de-lane-et-collisions-intra-lane-14323).
+Le protocole suppose **un seul agent actif par couple `machine:workspace`** : un second processus sous la même lane est indiscernable du premier. `CLEAR` ne prouve que **« aucune autre lane ne bloque ce grain ou ces chemins »**. Chevauchement découvert → **le verrou de l'autre session est une INFORMATION, pas une interdiction d'éditer** : la session le **sauvegarde** (`.bak-<stamp>`), le **remplace** et **continue** (constat `AMBER`, jamais `RED` — #33188) ; **un doute de rôle ne fait jamais supprimer un cron**. Le détail : [détail](../../docs/reference/lane-claim-detail.md#identité-de-lane-et-collisions-intra-lane-14323).
 
 ## Règle HARD — côté coordinateur (ai-01)
 

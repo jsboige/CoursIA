@@ -1,0 +1,11 @@
+date: '2026-12-18'
+by: myia-po-2026:CoursIA
+python_sha: 81c94c61fefc8452ad786d739a58307e75fab5c3
+csharp_sha: ce07018e48d2c97571856e2cc5862098c3946bab
+content_python_sha: 3973b96f630dd3a71130cdec1179f41a39ffb16f6e4d6e1c45e8101fa5a63f53
+content_csharp_sha: 5b9ce5eedb08f9dd05bea359deb90ec8b3dbf6da35130d47363340320efe2c04
+reason: 'Correctif du 18/12 (review ai-01 6410638518, PR #32702) : cellule markdown
+  14 du jumeau Python -- nomme le bulletin de chaque swap de Dodgson et le profil
+  resultant ; temoin C B>C>A -> C>B>A. Markdown seul, cellules de code et sorties
+  inchangees ; jumeau C# gele, ecart declare.'
+audit_kind: manual

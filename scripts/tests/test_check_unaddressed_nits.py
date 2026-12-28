@@ -4463,6 +4463,55 @@ def test_13635_negation_apres_masculin_exclue():
     assert not mod.has_live_lift("Le concern est levé non acquis.")
 
 
+# --- Passe compose a la 1re personne (PR #32649, 2026-12-20) : l'auteur de la
+# reserve ecrit « Je confirme que j'ai levé ma réserve. » et l'organe rendait
+# AUCUNE-LEVEE, seul le present « je lève » etant connu.
+
+def test_passe_compose_premiere_personne_reconnu():
+    assert mod.has_live_lift("Je confirme que j'ai levé ma réserve.")
+    assert mod.has_live_lift("J'ai levé ma réserve.")
+    # apostrophe typographique et forme sans accent
+    assert mod.has_live_lift("Je confirme que j’ai levé ma réserve.")
+    assert mod.has_live_lift("j'ai leve mon concern")
+
+
+def test_passe_compose_negation_reste_exclue():
+    assert not mod.has_live_lift("Je n'ai pas levé ma réserve.")
+    assert not mod.has_live_lift("je n’ai pas encore levé ce point")
+
+
+def test_passe_compose_rescape_la_consequence_annoncee():
+    """Comme « Je lève ma réserve et je merge » (#12074) : une levee accomplie
+    qui precede « et je merge » n'est pas une condition."""
+    assert mod.has_live_lift("J'ai levé ma réserve et je merge.")
+
+
+def test_passe_compose_subordonne_ne_leve_pas():
+    """Revue soeur #33258 : conditionnelle et temporelle ne levent rien."""
+    assert not mod.has_live_lift("Si j'ai levé ma réserve, le merge peut partir.")
+    assert not mod.has_live_lift("Avant que j'ai levé ma réserve, rien ne part.")
+    assert not mod.has_live_lift("Quand j'ai levé ma réserve, prévenez-moi.")
+    # seconde revue soeur (issuecomment-7899429096) : hypothetique et temporelle
+    assert not mod.has_live_lift("Au cas où j'ai levé ma réserve, on merge.")
+    assert not mod.has_live_lift("Au cas ou j'ai leve ma reserve, on merge.")
+    assert not mod.has_live_lift("Depuis que j'ai levé ma réserve, la PR est verte.")
+    # la completive seule reste une levee (forme fondatrice, PR #32649)
+    assert mod.has_live_lift("Je confirme que j'ai levé ma réserve.")
+    assert mod.has_live_lift("Ainsi j'ai levé ma réserve.")
+
+
+def test_passe_compose_cite_entre_guillemets_ne_leve_pas():
+    """Revue soeur #33258 : l'exemple cite n'est pas une emission."""
+    assert not mod.has_live_lift('Exemple de phrase : "J\'ai levé ma réserve."')
+    assert not mod.has_live_lift("Ecrire 'j'ai levé ma réserve' quand c'est fait")
+    assert not mod.has_live_lift("La forme \u201cj'ai levé ma réserve\u201d suffit")
+    # guillemets francais et citation Markdown : deja neutralises en amont
+    assert not mod.has_live_lift("La forme « j'ai levé ma réserve » suffit")
+    assert not mod.has_live_lift("> J'ai levé ma réserve.")
+    # une citation fermee AVANT le hit ne le neutralise pas
+    assert mod.has_live_lift('Vu "le point 2" : j\'ai levé ma réserve.')
+
+
 def test_13635_conditionnel_feminin_nest_pas_annule_par_le_correctif():
     """Control 2 (#13635) : le correctif n'ouvre PAS de porte conditionnelle
     du cote masculin qui serait fermee du cote feminin.

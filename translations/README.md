@@ -50,7 +50,7 @@ Convention : `translations/<famille>/<série>.csv`, une ligne par cellule de not
 | IIT / ICT | `iit/iit.csv` | 776 | `IIT/ICT-Series/` |
 | ML.NET | `mlnet/mlnet.csv` | 599 | `ML/ML.Net/` |
 | ML — Data Science with Agents | `ml-datascience/ml-datascience.csv` | 708 | `ML/DataScienceWithAgents/` |
-| RL | `rl/rl.csv` | 514 | `RL/` |
+| RL | `rl/rl.csv` | 514 | `ML/ApprentissageParRenforcement/` |
 | Sudoku | `sudoku/sudoku.csv` | 1337 | `Sudoku/` |
 | GameTheory | `gametheory/gametheory.csv` | 1897 | `GameTheory/` |
 | Complexity | `complexity/complexity.csv` | 242 | `Complexity/` |

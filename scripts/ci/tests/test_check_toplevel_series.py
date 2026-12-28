@@ -7,6 +7,8 @@ La garde doit :
 - **laisser vert** une PR qui ajoute le dossier ET sa ligne d'autorisation
   (c'est la voie du GO cite) ;
 - **rougir** un renommage dont la DESTINATION est un dossier nouveau ;
+- **rougir** une ligne morte de la liste d'autorisation : dossier absent du
+  premier niveau et sans GO cite (#31335) ;
 - **ne jamais compter vert** quand l'instrument est en panne (diff illisible,
   liste introuvable) : rc 2.
 
@@ -155,6 +157,46 @@ def test_un_deplacement_vers_un_dossier_autorise_reste_vert(tmp_path):
     allowlist = _allowlist(tmp_path, "GenAI\n")
     rc, report = cts.check("HEAD~1...HEAD", allowlist, cwd=repo)
     assert rc == 0, report
+
+
+# --- lignes mortes de la liste (#31335) ----------------------------------------
+
+
+def test_une_ligne_morte_rougit(tmp_path):
+    """Ligne sans citation dont le dossier n'est plus au premier niveau :
+    morte. Le controle est orthogonal au diff (range vide ici) : la liste est
+    jugee sur l'arbre de la tete, pas sur ce que la PR a changee."""
+    repo = _repo(tmp_path)
+    allowlist = _allowlist(tmp_path, "GenAI\nCodingTheory\n")
+    rc, report = cts.check("HEAD...HEAD", allowlist, cwd=repo)
+    assert rc == 1
+    assert report["dead_lines"] == ["CodingTheory"]
+    assert report["new_series"] == []
+
+
+def test_une_ligne_citee_go_reste_vert_meme_absente(tmp_path):
+    """La voie du GO ecrit : une ligne portee par une citation n'est jamais
+    morte, meme si le dossier n'est pas encore sur main."""
+    repo = _repo(tmp_path)
+    allowlist = _allowlist(tmp_path, "GenAI\nNeuf   # GO du mainteneur : #28764\n")
+    rc, report = cts.check("HEAD...HEAD", allowlist, cwd=repo)
+    assert rc == 0, report
+    assert report["dead_lines"] == []
+
+
+def test_ligne_morte_et_dossier_neuf_combines(tmp_path):
+    """Les deux categories tiennent dans le meme rapport, chacune nommee."""
+    repo = _repo(tmp_path)
+    new_dir = repo / "MyIA.AI.Notebooks" / "Nouveau"
+    new_dir.mkdir()
+    (new_dir / "b.ipynb").write_text("{}", encoding="utf-8")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "dossier nouveau")
+    allowlist = _allowlist(tmp_path, "GenAI\nAncien\n")
+    rc, report = cts.check("HEAD~1...HEAD", allowlist, cwd=repo)
+    assert rc == 1
+    assert report["new_series"] == ["Nouveau"]
+    assert report["dead_lines"] == ["Ancien"]
 
 
 # --- fail-CLOSED --------------------------------------------------------------

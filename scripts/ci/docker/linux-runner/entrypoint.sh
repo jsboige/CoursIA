@@ -372,7 +372,10 @@ mirror_seed_work() {
   if git clone --quiet --shared --no-checkout "$MIRROR_PATH" "$repo" 2>/dev/null; then
     # origin doit revenir sur HTTPS : un origin laisse sur le miroir ferait
     # fetcher et pousser les jobs contre un depot local, hors du remote reel.
-    git -C "$repo" remote set-url origin "$MIRROR_REMOTE" 2>/dev/null || true
+    # #26468 : sans le suffixe `.git`, l'URL est celle que checkout@v4
+    # compare (src/url-helper.ts l.20) -- l'action conserve alors le semis
+    # et son `alternates` vers le miroir, au lieu de le detruire.
+    git -C "$repo" remote set-url origin "${MIRROR_REMOTE%.git}" 2>/dev/null || true
     echo "entrypoint: _work seme depuis le miroir (checkout@v4 -> fetch quasi nul)"
   else
     # Echec du semis = slot froid integral, exactement l'etat d'avant #18225.

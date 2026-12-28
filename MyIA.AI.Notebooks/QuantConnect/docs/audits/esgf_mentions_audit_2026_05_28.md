@@ -2,7 +2,7 @@
 
 **Scope**: All files under `MyIA.AI.Notebooks/QuantConnect/` containing "ESGF".
 **Source**: Epic #1621, sub-issue #1625.
-**Total**: 165 occurrences across 55 files.
+**Total**: 165 occurrences across the files in scope.
 
 ## Classification
 
@@ -26,7 +26,7 @@ Each QC-Py-XX notebook has 1 mention of ESGF in a context like "Ce notebook est 
 
 | Files | Count | Nature |
 |-------|-------|--------|
-| QC-Py-01 through QC-Py-17 (14 notebooks) | 14 | Single mention each, pedagogical context |
+| QC-Py-01 through QC-Py-17 | 14 | Single mention each, pedagogical context |
 
 **Action**: No action needed — these are factual references to a course that uses the material. Could optionally replace with generic "ce cours" if user mandates full debranding.
 
@@ -44,7 +44,7 @@ Technical documentation referencing ESGF-derived strategies (HAR-RV-Kelly, ensem
 | ML-Training-Pipeline/docs/M11f_TX_COST_SWEEP.md | 2 | Strategy context |
 | ML-Training-Pipeline/docs/M11g_FEE_AWARE_KELLY.md | 1 | Strategy context |
 | ML-Training-Pipeline/docs/M12_M11EF_QC_MIGRATION_PLAN.md | 1 | Migration plan reference |
-| ML-Training-Pipeline/research_what_dl_can_predict.ipynb | 2 | Research notebook output |
+| ML-Training-Pipeline/QCPipeline-03-What-DL-Can-Predict-Python.ipynb | 2 | Research notebook output |
 
 **Action**: Replace "ESGF" with generic context in docs (8 .md files). Research notebook outputs can be refreshed on next execution.
 

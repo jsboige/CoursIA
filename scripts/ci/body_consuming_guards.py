@@ -718,6 +718,20 @@ REFERENCE: dict[str, dict[str, dict]] = {
             },
         },
     },
+    "scripts/notebook_tools/rust_twin_delivery.py": {
+        "channels": {
+            "api-gh": {
+                "cabled_in": [],
+                "uncabled_reason": (
+                    "outil de livraison de la chaine jumeau Rust (#32246) : "
+                    "relit le corps publie par `gh pr view --json body` apres "
+                    "`gh pr edit --body-file` (garde post-POST) et lit les "
+                    "commentaires par `gh api ... --jq .body` ; outil de "
+                    "session sous l'App de la lane, aucun workflow ne le cable."
+                ),
+            },
+        },
+    },
     "scripts/verifier_cleanup.py": {
         "channels": {
             "api-gh": {

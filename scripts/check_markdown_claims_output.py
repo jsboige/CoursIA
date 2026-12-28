@@ -294,19 +294,9 @@ def _lit_marker_pos(source: str) -> int:
     This avoids false positives like a Markdown link whose anchor happens to read
     '...see sources for...' mid-sentence.
     """
-    s_lower = source.lower()
-    best = -1
-    for marker in _LIT_MARKERS:
-        i = 0
-        while True:
-            j = s_lower.find(marker, i)
-            if j < 0:
-                break
-            at_line_start = (j == 0) or s_lower[j - 1] == "\n"
-            if at_line_start and (best < 0 or j < best):
-                best = j
-            i = j + 1
-    return best
+    titles = "|".join(re.escape(marker[3:]) for marker in _LIT_MARKERS)
+    heading = re.search(rf"^#{{1,6}}[ \t]+(?:{titles})", source, re.IGNORECASE | re.MULTILINE)
+    return heading.start() if heading else -1
 
 
 def _lit_skip(source: str) -> bool:
@@ -1800,20 +1790,30 @@ def check_notebook(path: Path, window: int = WINDOW) -> dict:
             )
         )
 
-        # The literature heuristic suppresses only NOISY numeric extraction in
-        # cells that ARE bibliography blocks. A pedagogical cell that ends with
-        # a `## Sources` tail (#17830) still needs its prose scanned -- c.290-
-        # style false negatives hide there. We scan only the pre-bibliography
-        # region and skip the cell only when the marker opens it within the
-        # first 200 chars of stripped content.
-        scan_src = src
-        lit_pos = _lit_marker_pos(src)
-        if lit_pos >= 0:
-            head = src[:lit_pos].strip()
-            if len(head) < 200:
-                skipped_lit += 1
-                continue
-            scan_src = src[:lit_pos]
+        # Exclure la section bibliographique, pas la prose qui l'entoure :
+        # une affirmation courte avant les références ou une section sœur après
+        # celles-ci doit rester vérifiable (#17830).
+        # Retirer d'abord les blocs de code : leurs faux titres ne doivent pas
+        # masquer la prose qui les suit ni terminer une bibliographie.
+        remaining = _strip_fenced_blocks(src)
+        parts = []
+        found_literature = False
+        while (lit_pos := _lit_marker_pos(remaining)) >= 0:
+            found_literature = True
+            parts.append(remaining[:lit_pos])
+            level = len(re.match(r"#+", remaining[lit_pos:]).group())
+            following = re.search(
+                rf"^#{{1,{level}}}[ \t]+", remaining[lit_pos + level:], re.MULTILINE
+            )
+            if following is None:
+                remaining = ""
+                break
+            remaining = remaining[lit_pos + level + following.start():]
+        parts.append(remaining)
+        scan_src = "\n".join(parts)
+        if found_literature and not scan_src.strip():
+            skipped_lit += 1
+            continue
         # Drop heading lines + table-headers + code fences from the prose
         # we scan (structurals are not quantitative claims).
         prose = CLAIM_CHECK_RE.sub("", _strip_md_structure(scan_src))

@@ -17,6 +17,17 @@ constantes ci-dessous (3x, 2 hits, 24 h) et les garde-fous (pool d'au moins
 4 instances, mediane d'au moins 30 s) sont ceux de l'implementation
 d'origine : les toucher change le contrat de la garde, pas son rendu.
 
+LE COMPTE SE FAIT PAR CLE DE JOB, PAS PAR RUNNER
+-------------------------------------------------
+« un MEME job ... au moins 2 fois » : les instances se cumulent par CLE DE
+JOB (`workflow :: job`), comme la mediane dont on les compare. Un runner
+lent sur deux jobs differents n'a pas franchi le seuil : il a ete lent sur
+deux jobs, ce qui est la normalite d'un runner partage. Cumuler les hits
+par RUNNER produisait des signaux que le contrat ne couvre pas -- deux
+faux positifs mesures sur le log reel le 2026-12-20 (#33193 : #33167 et
+#33168). Le temoin qui porte ce contrat est
+`scripts/tests/test_runner_variance_meme_job.py`.
+
 CE QUE LE MODULE NE FAIT PAS
 -----------------------------
 Il ne parle a aucune issue : la recherche d'issue par titre et l'ouverture
@@ -200,19 +211,47 @@ def merge_log(
 
 
 def evaluate_signals(log: list[dict], min_hits: int = DEFAULT_MIN_HITS) -> list[dict]:
-    """Un runner est signale s'il cumule >= min_hits instances lentes sur la fenetre du log."""
+    """Un runner est signale quand UN MEME job y franchit le seuil min_hits fois.
+
+    L'arbitrage c.5916600342 (point 4) compte les instances PAR CLE DE JOB
+    (`workflow :: job`), comme la mediane dont on les compare : deux
+    instances lentes sur deux jobs differents ne sont pas un signal. Le
+    cumule par runner d'origine franchissait le seuil sur ce seul fait --
+    deux faux positifs mesures sur le log reel le 2026-12-20 (#33193).
+
+    Le signal porte les instances des SEULES cles qui ont franchi le
+    seuil : la preuve du signal est la ou le compte a ete fait.
+    `hit_count` est le compte de la cle la plus forte -- le nombre de fois
+    que le MEME job a franchi le seuil -- et non le total des instances du
+    runner : un total melangerait des jobs et afficherait « 4 fois » la ou
+    le contrat dit « 2 fois sur un meme job ».
+    """
     per_runner: dict[str, dict] = {}
     for entry in log:
         for runner, payload in (entry.get("runners") or {}).items():
             record = per_runner.setdefault(runner, {
-                "runner": runner, "host": payload.get("host"), "hits": [],
+                "runner": runner, "host": payload.get("host"), "by_job": {},
             })
             for instance in payload.get("slow", []):
-                record["hits"].append({"ts": entry.get("ts"), **instance})
-    signals = [r for r in per_runner.values() if len(r["hits"]) >= min_hits]
-    signals.sort(key=lambda r: (-len(r["hits"]), r["runner"]))
-    for signal in signals:
-        signal["hit_count"] = len(signal["hits"])
+                job = str(instance.get("job") or "?")
+                record["by_job"].setdefault(job, []).append(
+                    {"ts": entry.get("ts"), **instance})
+
+    signals: list[dict] = []
+    for record in per_runner.values():
+        franchies = {job: hits for job, hits in record["by_job"].items()
+                     if len(hits) >= min_hits}
+        if not franchies:
+            continue
+        signals.append({
+            "runner": record["runner"],
+            "host": record["host"],
+            "hits": [hit for job_hits in franchies.values() for hit in job_hits],
+            "job_counts": {job: len(job_hits)
+                           for job, job_hits in sorted(franchies.items())},
+            "hit_count": max(len(job_hits) for job_hits in franchies.values()),
+        })
+    signals.sort(key=lambda r: (-r["hit_count"], r["runner"]))
     return signals
 
 
@@ -235,7 +274,9 @@ def classify_new_signals(
       commentaire sur elle.
 
     Le filtre par COMPTE reste le contrat de l'arbitrage : un runner dont le
-    compte ne bouge pas n'est ni re-signal ni re-commente.
+    compte ne bouge pas n'est ni re-signal ni re-commente. Le compte est
+    celui du job qui a franchi le seuil (le nombre de fois que le MEME job
+    a depasse 3x sa mediane), pas le total des instances du runner.
     """
     ouverture: list[dict] = []
     croissance: list[dict] = []
@@ -294,24 +335,44 @@ def issue_title(signal: dict) -> str:
             f"(hote {signal['host']})")
 
 
+def _hits_par_job(signal: dict) -> dict[str, list[dict]]:
+    """Les instances du signal, groupees par cle de job.
+
+    Le groupe vient des instances elles-memes : le rendu ne depend d'aucun
+    champ derive, et reste correct meme sur un signal construit a la main.
+    """
+    par_job: dict[str, list[dict]] = {}
+    for hit in signal.get("hits", []):
+        par_job.setdefault(str(hit.get("job") or "?"), []).append(hit)
+    return par_job
+
+
 def render_issue_body(signal: dict) -> str:
     """Rend le corps de l'issue de signal : runner, hote et extrait du log.
 
     L'extrait du log est la liste des instances lentes qui ont franchi le
-    seuil (horodatage, job, duree, mediane du pool, ratio, conclusion).
+    seuil (horodatage, job, duree, mediane du pool, ratio, conclusion), groupe
+    par cle de job : le compte porte sur UN job, le corps le dit.
     """
+    par_job = _hits_par_job(signal)
     lines = [
         f"## SIGNAL {signal['runner']} (hote {signal['host']})",
         "",
-        f"{signal['hit_count']} instances >= 3x la mediane du pool sur 24 h :",
+        f"Seuil franchi : {signal['hit_count']} instance(s) sur un MEME job "
+        f"(>= 3x la mediane du pool pour ce job) sur 24 h.",
+        "",
     ]
-    for hit in signal.get("hits", []):
-        lines.append(
-            f"- {hit.get('ts')} -- {hit.get('job')} : "
-            f"{hit.get('duration_minutes')} min vs mediane "
-            f"{hit.get('pool_median_minutes')} min "
-            f"(x{hit.get('ratio')}, conclusion: {hit.get('conclusion')})"
-        )
+    for job, hits in sorted(par_job.items()):
+        lines.append(f"- job `{job}` : {len(hits)} instance(s)")
+    lines.append("")
+    for job, hits in sorted(par_job.items()):
+        for hit in hits:
+            lines.append(
+                f"- {hit.get('ts')} -- {job} : "
+                f"{hit.get('duration_minutes')} min vs mediane "
+                f"{hit.get('pool_median_minutes')} min "
+                f"(x{hit.get('ratio')}, conclusion: {hit.get('conclusion')})"
+            )
     lines += [
         "",
         "Garde advisory (#15574 item 4) : aucun retrait automatique -- le "
@@ -330,20 +391,25 @@ def render_comment_body(signal: dict, previous_count: int) -> str:
     croissance du compte se dit DEDANS, en commentaire, pas dans une issue
     neuve -- une issue neuve par croissance remplissait l'urne (#31033).
     """
+    par_job = _hits_par_job(signal)
     lines = [
         f"## CROISSANCE {signal['runner']} (hote {signal['host']})",
         "",
         f"Le compte passe de {previous_count} a {signal['hit_count']} instances "
-        f">= 3x la mediane du pool sur 24 h.",
+        f"sur un MEME job (>= 3x la mediane du pool pour ce job) sur 24 h.",
         "",
     ]
-    for hit in signal.get("hits", []):
-        lines.append(
-            f"- {hit.get('ts')} -- {hit.get('job')} : "
-            f"{hit.get('duration_minutes')} min vs mediane "
-            f"{hit.get('pool_median_minutes')} min "
-            f"(x{hit.get('ratio')}, conclusion: {hit.get('conclusion')})"
-        )
+    for job, hits in sorted(par_job.items()):
+        lines.append(f"- job `{job}` : {len(hits)} instance(s)")
+    lines.append("")
+    for job, hits in sorted(par_job.items()):
+        for hit in hits:
+            lines.append(
+                f"- {hit.get('ts')} -- {job} : "
+                f"{hit.get('duration_minutes')} min vs mediane "
+                f"{hit.get('pool_median_minutes')} min "
+                f"(x{hit.get('ratio')}, conclusion: {hit.get('conclusion')})"
+            )
     lines += [
         "",
         "Le signal est deja ouvert : cette croissance se dit ici, elle n'ouvre "

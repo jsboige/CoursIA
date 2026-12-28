@@ -29,9 +29,9 @@ probabilités sentiment → agrégation signal → position long/short/cash.
   project to run."
 - **Dépendance NLP** : le `main.py` documente l'usage de news via
   Quandl (`Quandl()`) ou une source interne simulée. Le module de
-  sentiment simulé dans `quantbook.ipynb` (10/14 cells unexec) n'a
+  sentiment simulé dans `quantbook.ipynb` (cells unexec) n'a
   pas de source NLP réelle branchée.
-- **quantbook.ipynb** : 10/14 cellules non-exécutées — substance
+- **quantbook.ipynb** : cellules non-exécutées — substance
   pédagogique préservée dans `main.py` (8.5 KB, `MLTextClassificationAlgorithm`)
   + `README.md`.
 
@@ -71,7 +71,7 @@ live** (sentiment simulé, pas déployé, pas backtesté).
 ## Fichiers
 
 - `main.py` (8.5 KB) — `MLTextClassificationAlgorithm`
-- `quantbook.ipynb` (38 KB) — exploration QuantBook (10/14 cells unexec)
+- `quantbook.ipynb` (38 KB) — exploration QuantBook (cells unexec)
 - `README.md` — Description + avertissement "Not yet deployed"
 
 ## References

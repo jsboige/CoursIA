@@ -3,9 +3,17 @@
 
 Unlike the PR scope checker, a deployed site reuses the previous site's HTML.
 Only document-local edits can therefore be scoped. Project configuration,
-workflow/preprocessing changes, deletions, unknown paths, and changed pages with
+render-pipeline changes, deletions, unknown paths, and changed pages with
 inbound anchor references force a clean full render. A missing, invalid, or
 non-ancestor cache base also forces a full render.
+
+CI machinery the deploy job never executes cannot alter the rendered site:
+scripts outside RENDER_PIPELINE_SCRIPTS (and their local-import closure) and
+workflows other than the deploy workflow are classified non-rendering instead
+of forcing a full render (#31958). The sync test
+scripts/tests/test_quarto_incremental_pipeline_sync.py keeps the pipeline set
+exhaustive against the workflow's invocations and imports, so a new wiring
+change fails closed until the set is updated.
 """
 from __future__ import annotations
 
@@ -40,6 +48,23 @@ GLOBAL_SCOPE_PATHS = {
     "scripts/ci/regen_quarto_render.py",
     "styles.css",
     "favicon.ico",
+}
+# Scripts the deploy job executes (workflow run: invocations) plus their local
+# import closure. A change to any of these can transform every rendered
+# document, so it forces a full render. Everything else under scripts/ is CI
+# tooling the deploy job never runs: no rendering effect. This set is kept
+# exhaustive by scripts/tests/test_quarto_incremental_pipeline_sync.py, which
+# re-derives it from the workflow's invocations and the scripts' imports.
+RENDER_PIPELINE_SCRIPTS = {
+    "scripts/ci/quarto_render_timing.py",
+    "scripts/curriculum/generate_prereq_map.py",
+    "scripts/curriculum/prereq_map_derive.py",
+    "scripts/notebook_tools/build_jupyterlite_site.py",
+    "scripts/notebook_tools/launch_buttons.py",
+    "scripts/notebook_tools/pyodide_eligibility.py",
+    "scripts/notebook_tools/pyodide_eligibility_report.py",
+    "scripts/notebook_tools/pyodide_suffisance.py",
+    "scripts/notebook_tools/pyodide_target_stdlib.py",
 }
 
 
@@ -90,8 +115,16 @@ def force_full_for_rows(rows: list[tuple[str, ...]]) -> str | None:
             continue
         if path.startswith(SAFE_NON_RENDER_PREFIXES):
             continue
-        if path.startswith(("scripts/", ".github/")):
-            return f"{path} is unclassified CI machinery"
+        if path.startswith("scripts/"):
+            if path in RENDER_PIPELINE_SCRIPTS:
+                return f"{path} changed (render-pipeline input)"
+            # CI tooling the deploy job never executes: no rendering effect.
+            # Exhaustiveness of this split is enforced by the sync test.
+            continue
+        if path.startswith(".github/"):
+            # Only the deploy workflow (GLOBAL_SCOPE_PATHS) affects rendering;
+            # other workflows never write _site nor preprocess documents.
+            continue
         if status == "D":
             # Even a path currently outside the render list may be linked from
             # a rendered page; do not retain a stale cached output on deletion.

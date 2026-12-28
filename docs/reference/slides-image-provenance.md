@@ -102,7 +102,7 @@ grande majorité, et c'est la mesure, pas un oubli.
 | Deck | Images référencées | Origine non établie | Origine déclarée, licence non établie | Hors EPIC | Porteurs | PPTX | Médias PPTX non montrés | Sur disque, non référencées |
 |---|---|---|---|---|---|---|---|---|
 | 01-introduction | 38 | 38 | 0 | 0 | PPTX-media 34, PPTX-rendu 4 | partiel (38/40) | 4 | 43 |
-| 02-resolution-problemes | 52 | 48 | 0 | 4 | PPTX-media 46, genere 4, nomme 2 | partiel (55/56) | 9 | 105 |
+| 02-resolution-problemes | 52 | 48 | 0 | 4 | PPTX-media 46, genere 4, nomme 2 | partiel (55/56) | 9 | 106 |
 | 03-logique | 40 | 36 | 0 | 4 | PPTX-media 38, nomme 2 | partiel (39/45) | 1 | 67 |
 | 04-probabilites | 64 | 64 | 0 | 0 | PPTX-media 64 | partiel (64/110) | 0 | 98 |
 | 05-theorie-des-jeux | 47 | 47 | 0 | 0 | PPTX-media 47 | certifié | 7 | 36 |
@@ -112,10 +112,10 @@ grande majorité, et c'est la mesure, pas un oubli.
 | 09-traitement-automatique-langues | 0 | 0 | 0 | 0 | — | — | — | 6 |
 | S1-argumentation | 20 | 19 | 0 | 1 | PPTX-media 9, nomme 11 | certifié | 0 | 30 |
 | S2-ia-exploratoire-symbolique | 54 | 54 | 0 | 0 | PPTX-media 54 | certifié | 0 | 54 |
-| S3-acculturation | 124 | 118 | 3 | 3 | PPTX-media 120, genere 1, nomme 3 | partiel (123/135) | 3 | 66 |
+| S3-acculturation | 125 | 118 | 3 | 4 | PPTX-media 120, genere 1, nomme 4 | partiel (123/135) | 3 | 66 |
 | S4-trading-algorithmique | 0 | 0 | 0 | 0 | — | — | — | 243 |
 
-**578 images référencées** : 553 d'origine non établie, 12 d'origine déclarée sans licence
+**579 images référencées** : 553 d'origine non établie, 12 d'origine déclarée sans licence
 établie, hors EPIC. Les fichiers d'image qu'aucun `slides.md` ne montre sont hors du census,
 comptés par deck dans la dernière colonne du tableau.
 
@@ -226,8 +226,9 @@ Ces images sortent de l'EPIC : leur origine est déclarée et leur licence est �
 
 - `images/argumentum_qrcode.png` — QR code encodant https://www.argumentum.games/fallacies_fr.html ; remplaçable : nc
 
-### S3-acculturation — 3 image(s)
+### S3-acculturation — 4 image(s)
 
+- `images/france_csp_ours.png` — figure generee par slides/S3-acculturation/images/gen_france_csp.py : memes villes et routes que gen_france_map.py (noeuds OpenStreetMap 2026-12-05, (c) OpenStreetMap contributors, ODbL 1.0) ; coloration 3 couleurs resolue par MRV/LCV/AC3 par le script ; remplaçable : nc
 - `images/france_map_ours.png` — figure generee par slides/S3-acculturation/images/gen_france_map.py : positions des villes = noeuds OpenStreetMap extraits le 2026-12-05 par l'API Overpass, distances routieres = table du routeur OSRM de demonstration (router.project-osrm.org) lue le 2026-12-05, (c) OpenStreetMap contributors, ODbL 1.0 ; dessin et plus court chemin calcules par le script ; remplaçable : nc
 - `images/img_101.png` — figure generee par slides/S3-acculturation/images/gen_img_101.py ; remplaçable : nc
 - `images/romania_map_ours.png` — figure generee par slides/S3-acculturation/images/gen_romania_map.py : villes et distances routieres d'AIMA (chapitre 3), dessin et plus court chemin calcules par le script ; remplaçable : nc

@@ -418,7 +418,7 @@ class TestResolveRepoPath:
         assert resolved.name == "demo.ipynb"
 
     def test_repo_relative_when_exists(self, tmp_path: Path):
-        rel_path = "MyIA.AI.Notebooks/RL/demo.ipynb"
+        rel_path = "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/demo.ipynb"
         full = tmp_path / rel_path
         full.parent.mkdir(parents=True, exist_ok=True)
         full.write_text("{}")
@@ -427,7 +427,7 @@ class TestResolveRepoPath:
 
     def test_serie_relative_prefixed_when_repo_relative_missing(self, tmp_path: Path):
         # Caller passes "RL/demo.ipynb" — repo-root/RL/demo.ipynb does NOT exist
-        # but repo-root/MyIA.AI.Notebooks/RL/demo.ipynb does.
+        # but repo-root/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/demo.ipynb does.
         full = tmp_path / "MyIA.AI.Notebooks" / "RL" / "demo.ipynb"
         full.parent.mkdir(parents=True, exist_ok=True)
         full.write_text("{}")

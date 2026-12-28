@@ -1,0 +1,14 @@
+date: '2026-12-18'
+by: myia-ai-01:vllm
+python_sha: bc370af354e936da0a258d26bb0de2bc8c6f3b26
+csharp_sha: b78379c1196b90df3b5fc53d96465d62cd18ae91
+content_python_sha: 6fc705c28665fad344a2710a87a824403cb9484fb3ddd4d3d99387aba69d9f2c
+content_csharp_sha: 2a70c6e81e2d098ef111c321382be26e39caa952a0f5594a2781cfb8b7bc8073
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [Automata-01-AutomatesFinis-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/Automata-01-AutomatesFinis-Python.ipynb
+  (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté 26262dce2607
+  / contenu 17ae01dae5ea (attestation scripts/notebook_tools/twin_pairs.d/automata-01-automatesfinis/0006-2026-12-04-myia-po-2025-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

@@ -176,7 +176,7 @@ Pour Python, utiliser un environnement 3.12 ou plus récent et, depuis la racine
 
 **Formalisations Lean.** L'[inventaire des preuves](LEAN_INVENTORY.md) distingue les résultats formalisés de ce qui reste ouvert. Les compagnons de [l'utilité espérée](DecisionTheory/DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb), de [la cohérence des préférences](DecisionTheory/DecInfer/DecInfer-01c-Coherence-Lean.ipynb) et de [l'escompte dans les bandits](DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb) précisent quelles hypothèses portent le calcul. En [percolation](Applications/Percolation/README.md), lire les preuves d'inégalités à côté des expériences, non comme une preuve du seuil estimé.
 
-**Décision séquentielle.** Le [parcours décisionnel](DecisionTheory/README.md) distingue le choix d'une action, l'apprentissage d'une politique par [renforcement](../RL/README.md) et la prise en compte des choix d'autrui en [théorie des jeux](../GameTheory/README.md). Pour comparer des règles de décision plutôt que des moteurs, commencer par [le cas du prédicteur](DecisionTheory/ReglesDeDecision-01-EDT-CDT-CCDT-UDT-Python.ipynb).
+**Décision séquentielle.** Le [parcours décisionnel](DecisionTheory/README.md) distingue le choix d'une action, l'apprentissage d'une politique par [renforcement](../ML/ApprentissageParRenforcement/README.md) et la prise en compte des choix d'autrui en [théorie des jeux](../GameTheory/README.md). Pour comparer des règles de décision plutôt que des moteurs, commencer par [le cas du prédicteur](DecisionTheory/ReglesDeDecision-01-EDT-CDT-CCDT-UDT-Python.ipynb).
 
 ## Ressources — tous niveaux
 

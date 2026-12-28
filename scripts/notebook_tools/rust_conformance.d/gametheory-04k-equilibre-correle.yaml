@@ -1,0 +1,142 @@
+- name: "GameTheory-04k Equilibre-Correle"
+  family: "GameTheory"
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-04k-Equilibre-Correle-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-04k-Equilibre-Correle-Rust.ipynb
+  measures:
+    - id: cellule_2
+      description: "Cellule 2 : matrices des payoffs M et J identiques (sortie entière)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 2
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: cellule_5
+      description: "Cellule 5 : compte des inégalités de non-déviation identique (sortie entière)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 5
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: statut_lp
+      description: "Cellule 7 : statut optimal du LP (code 0 de scipy ; la crate highs écrit Optimal, libellé différent déclaré)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "Statut LP : (\\d+) - "
+          transform: "int"
+        rust:
+          cell: 7
+          pattern: "statut (\\d+) de scipy"
+          transform: "int"
+    - id: lp_social_suite
+      description: "Cellule 7 : matrice du CE à payoff social maximal, support et payoff social maximal (sortie à partir de la deuxième ligne)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(?s)CE a payoff social maximal : .*"
+          transform: "text"
+        rust:
+          cell: 7
+          pattern: "(?s)CE a payoff social maximal : .*"
+          transform: "text"
+    - id: mediateur
+      description: "Cellule 9 : médiateur (1/2 F-F, 1/2 O-O) CE et payoff (2.000, 2.000) identiques"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 9
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: nash_mixte
+      description: "Cellule 12 : Nash mixte asymétrique et distribution jointe identiques"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: appartenance
+      description: "Cellule 15 : Nash purs, Nash mixte et distribution uniforme (contrôle négatif) identiques"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 15
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: exercice_1
+      description: "Cellule 18 : message du squelette de l'exercice 1 (is_ce_custom), propre au Rust"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "Le squelette Python ne produit aucune sortie."
+        rust:
+          cell: 18
+          pattern: "(Exercice a completer : is_ce_custom[^\\n]*)"
+          transform: "text"
+    - id: exercice_2
+      description: "Cellule 19 : message du squelette de l'exercice 2 (max_welfare_ce), propre au Rust"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "Le squelette Python ne produit aucune sortie."
+        rust:
+          cell: 19
+          pattern: "(Exercice a completer : max_welfare_ce[^\\n]*)"
+          transform: "text"
+    - id: exercice_3
+      description: "Cellule 20 : message du squelette de l'exercice 3 (ce_verdict), propre au Rust"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          absent: "Le squelette Python ne produit aucune sortie."
+        rust:
+          cell: 20
+          pattern: "(Exercice a completer : ce_verdict[^\\n]*)"
+          transform: "text"
+    - id: polytope_exact
+      description: "Cellule 22 : polytope exact (5 sommets, LP de directions, Nash exact, médiateur, maximin, unicité) — sortie entière"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 22
+          pattern: "(?s)^(.*)"
+          transform: "text"

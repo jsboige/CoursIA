@@ -228,6 +228,61 @@ def test_fixture_f_todo_stub_marker_counts(tmp_path):
     assert nb.count == 1, f"expected 1 (TODO+pass canonical stub), got {nb.count}"
 
 
+# --- #33091 : Rust skeletons (println! display + { None } body) --------------
+
+
+def test_rust_skeleton_counts_three(tmp_path):
+    """#33091 : a Rust exercise skeleton -- ``fn ... -> Option<T> { None }``
+    plus ``println!("Exercice N a completer")`` -- is a stub. Before the fix
+    STUB_PATTERNS knew no Rust form, so GameTheory-04j-Rationalisabilite-Rust
+    rendered 0 exercises for its 3 ``### Exercice N`` headers (the issue's
+    measurement). The cell source below is the issue's verbatim skeleton."""
+    cells = [
+        {"cell_type": "markdown", "source": ["### Exercice 1 : IDSDS cardinal"], "metadata": {}},
+        {"cell_type": "code", "source": [
+            "// Exercice 1 : squelette IDSDS cardinal, sans erreur volontaire.\n",
+            "fn exercice_1_idscds_512() -> Option<Vec<String>> { None }\n",
+            "println!(\"Exercice 1 à compléter\");\n",
+        ], "metadata": {}, "outputs": [], "execution_count": 1},
+        {"cell_type": "markdown", "source": ["### Exercice 2 : mixtures"], "metadata": {}},
+        {"cell_type": "code", "source": [
+            "// Exercice 2 : squelette.\n",
+            "fn exercice_2() -> Option<Vec<String>> { None }\n",
+            "println!(\"Exercice 2 à compléter\");\n",
+        ], "metadata": {}, "outputs": [], "execution_count": 2},
+        {"cell_type": "markdown", "source": ["### Exercice 3 : croyance corrélée"], "metadata": {}},
+        {"cell_type": "code", "source": [
+            "// Exercice 3 : squelette.\n",
+            "fn exercice_3() -> Option<Vec<String>> { None }\n",
+            "println!(\"Exercice 3 à compléter\");\n",
+        ], "metadata": {}, "outputs": [], "execution_count": 3},
+    ]
+    p = _write_notebook(tmp_path, "rust_skeleton.ipynb", cells)
+    nb = count_exercises_in_notebook(p)
+    assert nb.count == 3, f"expected 3 (Rust skeletons), got {nb.count}"
+
+
+def test_rust_solution_not_counted(tmp_path):
+    """#33091 : a worked Rust solution is NOT a stub. The ``println!`` pattern
+    requires the ``a completer`` tail (println! is general-purpose, unlike the
+    C#/.NET ``display`` marker), so a solution printing the exercise statement
+    or ``"Exercice N resolu"`` does not count; and ``fn ... { Some(...) }`` is
+    a real body, not ``{ None }``."""
+    cells = [
+        {"cell_type": "markdown", "source": ["### Exercice 1 : solution"], "metadata": {}},
+        {"cell_type": "code", "source": [
+            "fn solve() -> Option<Vec<String>> {\n",
+            "    Some(vec![String::from(\"a\")])\n",
+            "}\n",
+            "let r = solve();\n",
+            "println!(\"Exercice 1 resolu: {:?}\", r);\n",
+        ], "metadata": {}, "outputs": [], "execution_count": 1},
+    ]
+    p = _write_notebook(tmp_path, "rust_solution.ipynb", cells)
+    nb = count_exercises_in_notebook(p)
+    assert nb.count == 0, f"expected 0 (worked solution), got {nb.count}"
+
+
 # --- non-regression on the corpus --------------------------------------------
 
 

@@ -72,9 +72,52 @@ def parse_rows(text: str) -> list[Row]:
     return rows
 
 
+def _decite(path: str) -> str:
+    """Decode le citement C de `git` quand le chemin en porte un.
+
+    `git` cite un chemin non ASCII quand `core.quotePath` vaut `true` :
+    `"MyIA.AI.Notebooks/Cr\\303\\251ateur.ipynb"`. Le chemin cite n'existe pas
+    sur le disque et, surtout, il n'est comparable a aucun chemin lu dans
+    une autre convention. Les **deux cotes** du filtre (le diff recu sur
+    stdin, les chemins que `git` produit) doivent donc etre compares dans la
+    **meme** convention : on decode les deux, et la ligne rendue garde les
+    octets recus (le filtre est transparent).
+
+    Les echappements octaux de `git` sont des **octets UTF-8**, pas des
+    caracteres : `\\303\\251` est `e` accent, pas deux caracteres Latin-1.
+    """
+    if len(path) < 2 or not path.startswith('"') or not path.endswith('"'):
+        return path
+    corps = path[1:-1]
+    morceaux: list[bytes] = []
+    i = 0
+    while i < len(corps):
+        c = corps[i]
+        if c == "\\" and i + 1 < len(corps):
+            suivant = corps[i + 1]
+            if suivant in "01234567" and len(corps) >= i + 4 and corps[i + 1:i + 4].isdigit():
+                morceaux.append(bytes([int(corps[i + 1:i + 4], 8)]))
+                i += 4
+                continue
+            if suivant == "n":
+                morceaux.append(b"\n")
+            elif suivant == "t":
+                morceaux.append(b"\t")
+            elif suivant == "r":
+                morceaux.append(b"\r")
+            else:
+                morceaux.append(suivant.encode("utf-8"))
+            i += 2
+            continue
+        morceaux.append(c.encode("utf-8"))
+        i += 1
+    return b"".join(morceaux).decode("utf-8", errors="replace")
+
+
 def _head_path(row: Row) -> str:
+    """Le chemin de la ligne, decode : convention unique de comparaison."""
     status, base, head = row
-    return head or base
+    return _decite(head or base)
 
 
 def filter_rows(
@@ -117,7 +160,7 @@ def _git(*args: str) -> "str | None":
     """Sortie de `git <args>`, ou None si la commande echoue."""
     try:
         proc = subprocess.run(
-            ["git", *args],
+            ["git", "-c", "core.quotePath=false", *args],
             capture_output=True,
             text=True,
             encoding="utf-8",

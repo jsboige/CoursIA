@@ -145,13 +145,25 @@ def calls(monkeypatch) -> _Calls:
     return seen
 
 
+# `pr_provenance` lance ses Git avec `core.quotePath=false` : les chemins
+# sortent en UTF-8, sans citement C. Les commandes attendues portent donc le
+# prefixe de configuration, et les verbs le lisent apres ce prefixe.
+CITE = ("-c", "core.quotePath=false")
+
+
+def _avec_cite(*args: str) -> tuple[str, ...]:
+    """La commande `git` attendue, prefixe de configuration compris."""
+    return ("git", *CITE, *args)
+
+
 def _verbs(calls: list[tuple[str, ...]]) -> list[str]:
-    return [cmd[1] for cmd in calls]
+    """Le sous-commande de chaque appel, prefixe de configuration retire."""
+    return [cmd[3] if cmd[1:3] == CITE else cmd[1] for cmd in calls]
 
 
 # Cle `diff.renames` non posee : la plomberie recoit l'option de la porcelaine.
-CONFIG = ("git", "config", "--get", "diff.renames")
-DIFF_TREE = ("git", "diff-tree", "-M", "-r", "--name-status", "-z", "--stdin")
+CONFIG = _avec_cite("config", "--get", "diff.renames")
+DIFF_TREE = _avec_cite("diff-tree", "-M", "-r", "--name-status", "-z", "--stdin")
 WITH_MERGES = ["rev-parse", "log", "rev-list", "config", "diff-tree"]
 
 
@@ -170,9 +182,9 @@ def test_merge_free_branch_costs_two_git_processes(tmp_path, monkeypatch, calls)
     assert pp.files_against_main({"number": 1, "headRefOid": head}) == [
         "b.txt", "own/a.txt"]
     assert calls == [
-        ("git", "rev-parse", "--verify", "origin/main"),
-        ("git", "log", "--first-parent", "--format=%x01%H%x02%P", "--name-only",
-         "-z", f"origin/main..{head}", "--"),
+        _avec_cite("rev-parse", "--verify", "origin/main"),
+        _avec_cite("log", "--first-parent", "--format=%x01%H%x02%P", "--name-only",
+                   "-z", f"origin/main..{head}", "--"),
     ]
 
 
@@ -387,8 +399,8 @@ def test_a_merge_contribution_reads_like_the_isolated_diff_whatever_the_config(
     assert isolated, "le renommage est un changement apporte par la fusion"
     assert "main.txt" not in isolated, "importe de main, pas apporte"
     assert set(pp.files_against_main({"number": 1, "headRefOid": head})) == isolated
-    assert calls[-1] == ("git", "diff-tree", option, "-r", "--name-status", "-z",
-                         "--stdin")
+    assert calls[-1] == _avec_cite("diff-tree", option, "-r", "--name-status", "-z",
+                                   "--stdin")
 
 
 def test_files_changed_against_main_is_the_three_dot_diff(

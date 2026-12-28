@@ -129,11 +129,13 @@ def test_porteur_vivant_au_transcript_muet_donne_un_amber_residuel(tmp_path, mon
     assert entree["pid"] == 54920, "le verrou du porteur muet n'est pas repris"
 
 
-def test_session_muette_mais_recent_reste_un_rouge_session_double(tmp_path, monkeypatch):
+def test_session_muette_mais_recent_reste_un_amber_session_double(tmp_path, monkeypatch):
     """Fail-closed : un transcript ecrit il y a 10 min ne prouve aucun mutisme.
 
-    Un doublon reel (deux sessions qui ecrivent) doit rester un ROUGE : la
-    degradee ne vaut que pour un porteur dont l'activite est PROUVEE nulle.
+    Un doublon reel (deux sessions qui ecrivent) n'est pas CONFONDU avec un
+    porteur muet : le constat garde le nom `session-double`. Depuis #33188 il
+    est AMBER -- la degradee (nom `session-residuelle`) ne vaut que pour un
+    porteur dont l'activite est PROUVEE nulle.
     """
     base = _projets(tmp_path, monkeypatch)
     slug = session_hygiene.slug_projet(tmp_path)
@@ -145,11 +147,11 @@ def test_session_muette_mais_recent_reste_un_rouge_session_double(tmp_path, monk
         etat_pid=_etat_par_pid({54920: (True, 1.0)}))
 
     assert checks[0].name == "session-double"
-    assert checks[0].level == session_hygiene.RED
+    assert checks[0].level == session_hygiene.AMBER
 
 
-def test_session_sans_transcript_reste_un_rouge_session_double(tmp_path, monkeypatch):
-    """Fail-closed : pas de transcript = aucune preuve de mutisme -> ROUGE.
+def test_session_sans_transcript_reste_un_amber_session_double(tmp_path, monkeypatch):
+    """Fail-closed : pas de transcript = aucune preuve de mutisme -> AMBER.
 
     Le disque des transcripts peut etre purge, le projet renomme, ou la
     session venir d'un autre poste : dans ces cas l'organe ne degrade rien.
@@ -162,10 +164,10 @@ def test_session_sans_transcript_reste_un_rouge_session_double(tmp_path, monkeyp
         etat_pid=_etat_par_pid({54920: (True, 1.0)}))
 
     assert checks[0].name == "session-double"
-    assert checks[0].level == session_hygiene.RED
+    assert checks[0].level == session_hygiene.AMBER
 
 
-def test_verrou_sans_session_reste_un_rouge_session_double(tmp_path, monkeypatch):
+def test_verrou_sans_session_reste_un_amber_session_double(tmp_path, monkeypatch):
     """Un verrou ancien, dont le champ `session` est vide, n'est PAS degrade.
 
     C'est le cas mesure du 06/12 (PID 54920, session vide) : sans la session,
@@ -183,7 +185,7 @@ def test_verrou_sans_session_reste_un_rouge_session_double(tmp_path, monkeypatch
         etat_pid=_etat_par_pid({54920: (True, 1.0)}))
 
     assert checks[0].name == "session-double"
-    assert checks[0].level == session_hygiene.RED
+    assert checks[0].level == session_hygiene.AMBER
 
 
 # --- l'option de reprise explicite -------------------------------------------
@@ -255,8 +257,9 @@ def test_echec_copie_refuse_la_reprise_et_preserve_le_verrou(tmp_path, monkeypat
     assert not list(path.parent.glob("lane-session.json.bak-*"))
 
 
-def test_reprise_explicite_ne_s_applique_pas_a_un_vrai_doublon(tmp_path, monkeypatch):
-    """L'option ne degrade JAMAIS un doublon reel : un ROUGE reste un ROUGE."""
+def test_reprise_explicite_ne_degrade_pas_un_vrai_doublon(tmp_path, monkeypatch):
+    """L'option ne degrade JAMAIS un doublon reel : le constat garde le nom
+    `session-double` (AMBER depuis #33188), jamais `session-residuelle`."""
     base = _projets(tmp_path, monkeypatch)
     slug = session_hygiene.slug_projet(tmp_path)
     _ecrire_transcript(base, slug, "sess-active", HEURE - 600.0)
@@ -267,9 +270,9 @@ def test_reprise_explicite_ne_s_applique_pas_a_un_vrai_doublon(tmp_path, monkeyp
         etat_pid=_etat_par_pid({54920: (True, 1.0)}), reprendre=True)
 
     assert checks[0].name == "session-double"
-    assert checks[0].level == session_hygiene.RED
+    assert checks[0].level == session_hygiene.AMBER
     entree = json.loads((tmp_path / VERROU).read_text(encoding="utf-8"))[LANE]
-    assert entree["pid"] == 54920, "un vrai doublon n'est jamais repris"
+    assert entree["pid"] == 100, "la session courante prend le verrou (#33188)"
 
 
 # --- le champ `session` du verrou --------------------------------------------
@@ -377,4 +380,4 @@ def test_un_transcript_illisible_ne_prouve_aucun_mutisme(tmp_path, monkeypatch):
         tmp_path, LANE, pid=100, session_id="sess-moi", maintenant=HEURE,
         etat_pid=_etat_par_pid({54920: (True, 1.0)}))
     assert checks[0].name == "session-double"
-    assert checks[0].level == session_hygiene.RED
+    assert checks[0].level == session_hygiene.AMBER

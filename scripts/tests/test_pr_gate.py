@@ -1769,6 +1769,83 @@ def test_canary_fires_when_only_non_always_on_checks_ran():
     assert pr_gate.platform_delivered(checks, _CANARY) is False
 
 
+# --- #32688 : le canary NOMME la cause quand le message de tete la porte ---
+#
+# GitHub n'a cree AUCUN workflow pour la PR #32498 parce que le marqueur de
+# saut de CI etait cite en clair dans le CORPS du message du commit de tete
+# (mesure du 2026-12-17 : 0 run sur la tete fautive, 16 runs sur la tete
+# precedente de la meme branche, dont le message ne portait pas le marqueur).
+# Sans cause nommee, ce rouge de PLATE-FORME se lit comme un defaut de fond de
+# la PR -- et le lecteur va chercher un defaut de code qui n'existe pas.
+
+
+def test_canary_names_the_skip_token_cause_found_in_the_head_body():
+    """Le marqueur dans le CORPS du message de tete : le verdict le nomme."""
+    message = (
+        "fix(ci,#32498): le temoin de la promesse quotidienne\n\n"
+        "la forme ` on main [skip ci]` est mesuree sur origin/main"
+    )
+    code, msg = pr_gate.wait_and_decide(
+        "o/r", "sha", "PR gate", timeout_min=1, poll_sec=0, settle_polls=1,
+        always_on_jobs=_CANARY,
+        sleep=lambda _s: None, fetch=lambda _r, _s: [], now=lambda: 0.0,
+        fetch_message=lambda _r, _s: message,
+    )
+    assert code == 1, msg
+    assert "did not deliver" in msg
+    assert "CAUSE ETABLIE" in msg
+    assert "corps" in msg
+
+
+def test_canary_keeps_its_text_when_no_cause_is_read():
+    """Pas de message lu -> pas de cause deduite : le texte reste celui d'avant."""
+    code, msg = pr_gate.wait_and_decide(
+        "o/r", "sha", "PR gate", timeout_min=1, poll_sec=0, settle_polls=1,
+        always_on_jobs=_CANARY,
+        sleep=lambda _s: None, fetch=lambda _r, _s: [], now=lambda: 0.0,
+        fetch_message=lambda _r, _s: "",
+    )
+    assert code == 1, msg
+    assert "did not deliver" in msg
+    assert "CAUSE ETABLIE" not in msg
+
+
+def test_an_unreadable_head_message_does_not_change_the_verdict():
+    """Une lecture impossible laisse le verdict intact (la cause est un bonus)."""
+
+    def boom(_repo, _sha):
+        raise OSError("reseau indisponible")
+
+    code, msg = pr_gate.wait_and_decide(
+        "o/r", "sha", "PR gate", timeout_min=1, poll_sec=0, settle_polls=1,
+        always_on_jobs=_CANARY,
+        sleep=lambda _s: None, fetch=lambda _r, _s: [], now=lambda: 0.0,
+        fetch_message=boom,
+    )
+    assert code == 1, msg
+    assert "CAUSE ETABLIE" not in msg
+
+
+def test_the_head_message_is_not_read_while_the_canary_does_not_fire():
+    """Le chemin nominal ne paie aucune lecture supplementaire."""
+    calls = []
+
+    def spy(_repo, _sha):
+        calls.append(1)
+        return "sujet\n\ncorps [skip ci]"
+
+    code, msg = pr_gate.wait_and_decide(
+        "o/r", "sha", "PR gate", timeout_min=1, poll_sec=0, settle_polls=1,
+        always_on_jobs=_CANARY,
+        sleep=lambda _s: None,
+        fetch=lambda _r, _s: [run("No notebook health regression", "success", rid=1)],
+        now=lambda: 0.0,
+        fetch_message=spy,
+    )
+    assert code == 0, msg
+    assert calls == []
+
+
 def test_canary_is_disabled_when_roster_is_empty():
     """An unreadable/empty roster must not block every PR (safe-open).
 

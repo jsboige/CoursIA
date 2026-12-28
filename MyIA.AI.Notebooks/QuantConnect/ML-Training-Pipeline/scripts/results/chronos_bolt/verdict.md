@@ -90,7 +90,7 @@ ne peut être tranché que sur un terrain commun — out-of-scope ce cycle.
 
 ## Données
 
-- SPY 2515 lignes (2015-2024), TLT/GLD 2765 lignes (2015-2025), yfinance daily close
+- SPY (2015-2024), TLT/GLD (2015-2025), yfinance daily close
   (data-source-to-convert AUTORISÉ). `data_utils.load_data` depuis `datasets/yfinance/`.
 - Zero-shot : aucun entraînement sur le panier (modèle HF `amazon/chronos-bolt-base` figé,
   cache 784 MB). Device GPU (RTX 3070 8GB, `CUDA_VISIBLE_DEVICES=0`).

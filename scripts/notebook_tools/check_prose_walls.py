@@ -518,7 +518,7 @@ def strata_inversions(headings: list[dict]) -> list[dict]:
 
 def _git(root: Path, *args: str) -> bytes:
     """Lit Git sans interprétation par un shell."""
-    return subprocess.run(["git", *args], cwd=root, check=True,
+    return subprocess.run(["git", "-c", "core.quotePath=false", *args], cwd=root, check=True,
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout
 
 

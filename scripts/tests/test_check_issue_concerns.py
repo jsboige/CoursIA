@@ -1552,7 +1552,7 @@ class AskAnalysisTests(unittest.TestCase):
                   "demande a ai-01 -- souleve par la review Hermes de #23320."),
                 c(81, "2026-11-03T23:46:24Z",
                   "[CLAIMED] lane myia-po-2028:CoursIA -- paths: "
-                  "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/08-KernelMemory-Hybrid-Search.ipynb"),
+                  "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-08-KernelMemory-Hybrid-Search-Python.ipynb"),
             ],
             classes=("ask-unanswered",),
         )

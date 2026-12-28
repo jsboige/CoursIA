@@ -5,6 +5,8 @@ Verifient les estimateurs du scope ICT-16 :
     ``_tpm_line_bits``)
   - ``tpm_description_length`` (codelength d'une TPM empirique)
   - ``two_part_code`` (modele + residu sur split apprentissage / held-out)
+  - ``two_part_code_episodes`` (code par episodes : frontieres, appariement
+    leave-one-episode-out, bits par transition ; issue #30915)
   - ``fit_markov_order`` (selection d'ordre MDL + controle NLL held-out)
   - ``entropy_rate_estimate`` (plug-in par entropies de bloc)
   - ``complexity_entropy_sweep`` (bosse complexite-entropie)
@@ -479,3 +481,142 @@ def test_mapping_valide_permutation_preserve_scores():
     for x, y in zip(a["rows"], b["rows"]):
         assert x["mdl_bits"] == pytest.approx(y["mdl_bits"])
         assert x["nll_heldout"] == pytest.approx(y["nll_heldout"])
+
+
+# --------------------------------------------------------------------------- #
+#  Code deux parties par episodes (issue #30915)                               #
+# --------------------------------------------------------------------------- #
+
+
+def _episodes_toy():
+    """Six episodes sur l'alphabet {0, 1, 2}, motifs differents par episode."""
+    return [
+        [0, 1, 0, 1, 0],
+        [1, 2, 1, 2],
+        [0, 0, 1, 0, 2, 0],
+        [2, 2, 2, 1],
+        [0, 1, 1, 2, 0, 1],
+        [1, 0, 2, 2, 0],
+    ]
+
+
+def test_two_part_code_episodes_permutation_invariance():
+    """(i) Le resultat ne depend pas de l'ordre des blocs d'episodes.
+
+    Temoin du contraste : sur la concatenation aplatie, ``two_part_code`` donne
+    un total different selon l'ordre des memes blocs -- c'est l'artefact du
+    capstone d'argumentation (K de 3195.43 a 3604.68 bits sur les retraits).
+    """
+    episodes = _episodes_toy()
+    ref = M.two_part_code_episodes(episodes)
+    rng = np.random.default_rng(30915)
+    orders = [list(reversed(range(len(episodes))))]
+    orders += [list(rng.permutation(len(episodes))) for _ in range(8)]
+    for order in orders:
+        out = M.two_part_code_episodes([episodes[i] for i in order])
+        assert out["total_bits"] == pytest.approx(ref["total_bits"], abs=1e-9)
+        assert out["bits_per_transition"] == pytest.approx(
+            ref["bits_per_transition"], abs=1e-9)
+        assert out["n_transitions"] == ref["n_transitions"]
+    flat = [s for ep in episodes for s in ep]
+    flat_rev = [s for ep in reversed(episodes) for s in ep]
+    assert M.two_part_code(flat, split=0.5)["total_bits"] != pytest.approx(
+        M.two_part_code(flat_rev, split=0.5)["total_bits"])
+
+
+def test_two_part_code_episodes_boundary_reset_positive_witness():
+    """(ii) Temoin positif : la frontiere d'episode change reellement le compte.
+
+    Deux episodes sur des etats disjoints : la frontiere n'est jamais sautee.
+    Le meme contenu lu comme UN episode code une transition (0 -> 1) que
+    les deux episodes separees ne codent pas.
+    """
+    split = M.two_part_code_episodes([[0, 0, 0], [1, 1, 1]])
+    assert split["n_transitions"] == 4
+    merged = M.two_part_code_episodes([[0, 0, 0, 1, 1, 1]])
+    assert merged["n_transitions"] == 5
+    assert split["total_bits"] != pytest.approx(merged["total_bits"])
+
+
+def test_two_part_code_episodes_single_episode_is_pure_sequential_kt():
+    """(ii) Temoin negatif : sans frontiere, le reset est inerte.
+
+    Un seul episode : le modele apparie est vide et le residuel est le cout
+    adaptatif KT pur de l'episode, egal par la regle de la chaine a la
+    codelength KT de ses comptes (identite verifiee plus haut contre la
+    reference rationnelle exacte). Rien n'est remis a zero, rien ne change.
+    """
+    ep = [0, 1, 0, 1, 2, 1, 0]
+    out = M.two_part_code_episodes([ep])
+    counts = np.zeros((3, 3))
+    for a, b in zip(ep[:-1], ep[1:]):
+        counts[a, b] += 1
+    # Identite de la regle de la chaine, par LIGNE de comptes : le cout
+    # adaptatif KT d'une trajectoire est la somme des codelengths KT des
+    # lignes (chaque ligne = une multinomiale), pas la codelength de la
+    # matrice aplatie.
+    sequential = sum(M.kt_codelength(counts[i]) for i in range(3))
+    assert out["residual_bits"] == pytest.approx(sequential, abs=1e-12)
+    assert out["model_bits"] == pytest.approx(
+        M.tpm_description_length(counts), abs=1e-12)
+
+
+def test_two_part_code_episodes_hand_computed_bits_per_transition():
+    """(iii) Bits par transition = total / transitions, sur un exemple a la main.
+
+    Un seul episode [0, 1, 0, 1] (k = 2, 3 transitions), modele apparie vide :
+      residuel adaptatif  (0,1) p = 1/2 ; (1,0) p = 1/2 ; (0,1) p = 3/4 ;
+      modele              KT([0, 2]) + KT([1, 0]) + log2(2).
+    """
+    out = M.two_part_code_episodes([[0, 1, 0, 1]])
+    residual = 1.0 + 1.0 - math.log2(0.75)
+    model = (-math.log2(_exact_kt_probability([0, 2]))
+             - math.log2(_exact_kt_probability([1, 0])) + 1.0)
+    assert out["n_transitions"] == 3
+    assert out["residual_bits"] == pytest.approx(residual, abs=1e-12)
+    assert out["model_bits"] == pytest.approx(model, abs=1e-12)
+    assert out["total_bits"] == pytest.approx(model + residual, abs=1e-12)
+    assert out["bits_per_transition"] == pytest.approx(
+        (model + residual) / 3.0, abs=1e-12)
+
+
+def test_two_part_code_episodes_leave_one_out_pairing_hand_computed():
+    """Appariement leave-one-episode-out : chaque episode est code sous l'AUTRE.
+
+    Deux episodes identiques [0, 1, 0, 1] : pour chacun, le modele apparie est
+    les comptes de l'autre, [[0, 2], [1, 0]] ; le code accumule ensuite a
+    l'interieur de l'episode :
+      (0,1) : (2 + 1/2) / (2 + 1) ; (1,0) : (1 + 1/2) / (1 + 1) ;
+      (0,1) : (2 + 1 + 1/2) / (2 + 1 + 1).
+    Un codage dans l'echantillon (prior poole [[0, 4], [2, 0]]) donnerait
+    4.5/5 sur la premiere transition : le test distingue les deux.
+    """
+    cost = (-math.log2(2.5 / 3.0) - math.log2(1.5 / 2.0)
+            - math.log2(3.5 / 4.0))
+    out = M.two_part_code_episodes([[0, 1, 0, 1], [0, 1, 0, 1]])
+    model = (-math.log2(_exact_kt_probability([0, 4]))
+             - math.log2(_exact_kt_probability([2, 0])) + 1.0)
+    assert out["residual_bits"] == pytest.approx(2.0 * cost, abs=1e-12)
+    assert out["model_bits"] == pytest.approx(model, abs=1e-12)
+    assert out["n_transitions"] == 6
+    assert out["bits_per_transition"] == pytest.approx(
+        (model + 2.0 * cost) / 6.0, abs=1e-12)
+
+
+def test_two_part_code_episodes_escape_and_degenerate_cases():
+    """Symbole hors alphabet injecte, episodes sans transition, liste vide."""
+    out = M.two_part_code_episodes(
+        [[0, 1, 0], [1, 7, 1]], states_to_index={0: 0, 1: 1})
+    # Les deux transitions de l'episode 2 portent le symbole inconnu : echappement
+    # de two_part_code (2 * log2(k + 1) chacune) ; l'episode 1, code sous un
+    # modele apparie vide, paie 1 bit par transition equiprobable.
+    assert out["n_escaped"] == 2
+    assert out["n_covered"] == 2
+    assert out["residual_bits"] == pytest.approx(
+        2.0 + 2.0 * 2.0 * math.log2(3.0), abs=1e-12)
+    bare = M.two_part_code_episodes([[0], [1]])
+    assert bare["n_transitions"] == 0
+    assert bare["total_bits"] == pytest.approx(1.0)  # seule la declaration log2(2)
+    assert math.isnan(bare["bits_per_transition"])
+    with pytest.raises(ValueError):
+        M.two_part_code_episodes([])

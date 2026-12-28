@@ -105,7 +105,7 @@
     },
     {
       "series": "RL",
-      "dir": "MyIA.AI.Notebooks/RL",
+      "dir": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement",
       "note": "Admise le 24/11 (dispatch c0030, point 5). Mesure du jour : zero violation rendue par l'organe, 20 fichiers a zero de tete. Compteur du 11/09 (1 violation -- 'a UN fichier pres') perime : la famille a ete migree depuis."
     },
     {

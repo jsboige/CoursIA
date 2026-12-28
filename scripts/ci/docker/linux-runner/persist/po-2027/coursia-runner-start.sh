@@ -67,6 +67,8 @@ export COURSIA_RUNNER_TOOLCACHE_VOLUME="coursia-runner-toolcache"
 #     4 slots x 4 Go   = 16 384 Mo                -> COURSIA_RUNNER_BUDGET_GB=16
 #     4 slots x 2 vCPU = 8 vCPU sur 20 (40 %)     -> COURSIA_RUNNER_CPU_BUDGET=10
 #     slice : MemoryHigh=16G, MemoryMax=18G, MemorySwapMax=0 (mur kernel)
+#   MAJ 2026-10-25 13:45 : N=5 (5 x 4 Go = 20 480 Mo -> BUDGET_GB=20 ;
+#   5 x 2 vCPU = 10 sur 20 = plafond exact de la garde c1843 ; slice 20G/22G).
 # La VM WSL est plafonnee a 32 Go (.wslconfig) et l'hote a 63,6 Go : 18 Go de
 # CI laissent 13 Go dans la VM aux lanes interactives, et >= 45 Go a Windows.
 #
@@ -79,7 +81,7 @@ export COURSIA_RUNNER_TOOLCACHE_VOLUME="coursia-runner-toolcache"
 # Aucune jambe coursia-waiter n'est installee sur cette machine (dispatch
 # ai-01 du 2026-10-24) : la famine se traite par des slots d'execution, pas
 # par des places dans la file.
-export COURSIA_RUNNER_BUDGET_GB=16
+export COURSIA_RUNNER_BUDGET_GB=20
 export COURSIA_RUNNER_CPU_BUDGET=10
 export COURSIA_RUNNER_CPUS=2
 export COURSIA_RUNNER_MEMORY=4g
@@ -101,6 +103,30 @@ export COURSIA_RUNNER_DEVICE_READ_BPS=83886080
 # PATH explicite : l'unite systemd ne charge pas de profil de shell, et le CLI
 # GitHub installe par apt vit sous /usr/bin.
 export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+# --- POWERSHELL 5.1 POUR LA PORTE ET LA VEILLE (#33203) -- DEBUT ---
+# La porte de lien (plus bas) et la veille qu'elle lance appellent la sonde
+# Windows par `command -v powershell.exe`. Un PATH qui exclut son dossier les
+# rend UNKNOWN reason=powershell-5.1-missing : refus ferme (aucune fuite), mais
+# aucun runner ne redemarre, meme sur lien libre. Mesure po-2027 du
+# 2026-12-21 (#33203) : une tentative refusee toutes les 5 minutes, de 01:06Z
+# a 03:46Z au moins, pendant que le contrat rendait UNBILLED. Le PATH reste
+# EXPLICITE et restreint : on y ajoute le seul dossier requis, a son emplacement standard ;
+# jamais le PATH herite. Le lecteur corrige par #33224 le cherche aussi de
+# lui-meme, mais il n'est lu qu'apres une mise a jour du checkout -- ce bloc,
+# lui, vit dans le wrapper installe.
+COURSIA_POWERSHELL_DIR=""
+for candidat in /mnt/[a-zA-Z]/[Ww][Ii][Nn][Dd][Oo][Ww][Ss]/[Ss]ystem32/WindowsPowerShell/v1.0/powershell.exe; do
+  if [ -f "$candidat" ]; then
+    COURSIA_POWERSHELL_DIR="$(dirname "$candidat")"
+    break
+  fi
+done
+if [ -n "$COURSIA_POWERSHELL_DIR" ]; then
+  PATH="$PATH:$COURSIA_POWERSHELL_DIR"
+  export PATH
+fi
+# --- POWERSHELL 5.1 POUR LA PORTE ET LA VEILLE (#33203) -- FIN ---
 
 # #15095 : echec immediat si le demon du socket epingle ne repond pas --
 # AVANT tout demarrage de slot et tout fetch de registration token (gh).

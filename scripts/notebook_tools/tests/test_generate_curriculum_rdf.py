@@ -18,7 +18,7 @@ from generate_curriculum_rdf import (
 
 def test_catalogue_fixture_builds_and_passes_shacl():
     entries = [
-        {"path": "SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb",
+        {"path": "SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb",
          "title": "Knowledge Graphs", "serie": "SymbolicAI",
          "sous_serie": "SemanticWeb", "requires_api": False,
          "requires_gpu": True, "requires_cloud": False, "requires_wsl": False,
@@ -37,7 +37,7 @@ def test_catalogue_fixture_builds_and_passes_shacl():
     # Les propriétés doivent suivre chaque carnet exact, pas seulement conserver
     # les mêmes compteurs si leur attribution ou leur polarité dérive.
     api = URIRef("https://github.com/jsboige/CoursIA/cursus/notebook/SymbolicAI%2FSemanticWeb%2FSW-8-Python-SHACL.ipynb")
-    no_api = URIRef("https://github.com/jsboige/CoursIA/cursus/notebook/SymbolicAI%2FSemanticWeb%2FSW-11-Python-KnowledgeGraphs.ipynb")
+    no_api = URIRef("https://github.com/jsboige/CoursIA/cursus/notebook/SymbolicAI%2FSemanticWeb%2FSW-11-KnowledgeGraphs-Python.ipynb")
     assert (api, VOCAB.requiresAPI, Literal(True)) in graph
     assert (no_api, VOCAB.requiresAPI, Literal(False)) in graph
     assert (api, VOCAB.requiresGPU, Literal(False)) in graph

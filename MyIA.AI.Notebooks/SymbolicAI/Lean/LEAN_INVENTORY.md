@@ -117,13 +117,13 @@ du code de production, donc *sorry (production) = 0*.
 faisceaux, topologie dense, foncteur constant, lemme d'Yoneda, conservativité).
 
 - **Toolchain** : `leanprover/lean4:v4.33.0` · **Dépendance** : Mathlib4
-- **`.lean` files** : 118 (vs 23 modules déclarés dans l'inventaire 2026-07-15 — la
+- **`.lean` files** : 118 (vs modules déclarés dans l'inventaire 2026-07-15 — la
   mesure instrument brute inclut les sous-modules d'`umbrella` + les EN-siblings ;
-  23 modules = umbrella + 22 sous-modules)
+  l'inventaire 2026-07-15 ne détaillait que l'umbrella et ses sous-modules)
 - **sorry (production)** : **0** — entièrement prouvé à la création. Build SUCCESS.
-- **Notebook câblé** : 4 notebooks (série SymbolicAI/Lean).
+- **Notebook câblé** : série SymbolicAI/Lean (cf. colonne du Résumé).
 - **Suivi** : Epic #1646, #2159 (Phase 6-8).
-- **i18n** : 23/25 modules EN-siblings livrés (92 %, type-B EN-canoniques basse
+- **i18n** : majorité de modules EN-siblings livrés (type-B EN-canoniques basse
   priorité). Cf. `I18N_INVENTORY.md §1.10`.
 
 ### 2. conway_lean — PEDAGOGIQUE (hommage Conway)
@@ -132,14 +132,14 @@ faisceaux, topologie dense, foncteur constant, lemme d'Yoneda, conservativité).
 Game of Life / Hashlife, Free Will Theorem (Kochen-Specker 18-vecteurs).
 
 - **Toolchain** : `leanprover/lean4:v4.33.0` · **Dépendance** : Mathlib4
-- **`.lean` files** : 72 (vs 23 modules déclarés 2026-07-15 — cf. note ¹ du Résumé)
+- **`.lean` files** : 72 (vs modules déclarés 2026-07-15 — cf. note ¹ du Résumé)
 - **sorry (production)** : **1 distinct** (cible prover dans `HashlifeCorrectness.lean`,
   le reste du Life est prouvé ; Doomsday/FRACTRAN/FreeWillTheorem/Look-and-Say/Nim
   prouvés 0 sorry).
-- **Notebook câblé** : 23 notebooks (série Conway la plus câblée, vs 24 déclarés —
-  différence = 1 notebook dual FR/EN compté double).
+- **Notebook câblé** : série Conway (la plus câblée du parc ; écart avec
+  l'inventaire 2026-07-15 : notebook dual FR/EN compté double).
 - **Suivi** : Epic #1453, #1651 ; Conway P5 (#2162) = research-HOLD.
-- **i18n** : 26/27 modules EN-siblings (96 %) — `HashlifeCorrectness.lean` (3790 L) reste
+- **i18n** : quasi-totalité de modules EN-siblings livrés — `HashlifeCorrectness.lean` (3790 L) reste
   sans sibling (cible prover, pas un grain i18n). 5 grains type-C clean restants
   (Doomsday/Fractran/FreeWillTheorem/LookAndSay/Nim — bilingue inline à splitter, sous
   greenlight #4980).
@@ -150,7 +150,7 @@ Game of Life / Hashlife, Free Will Theorem (Kochen-Specker 18-vecteurs).
 théorème de Conway.
 
 - **Toolchain** : `leanprover/lean4:v4.33.0` (migration #14773/#15829) · **Dépendance** : Mathlib4
-- **`.lean` files** : 15 (vs 6 modules déclarés 2026-07-15 — cf. EN-siblings comptés
+- **`.lean` files** : 15 (vs modules déclarés 2026-07-15 — cf. EN-siblings comptés
   dans la mesure brute)
 - **sorry (production)** : **8 distincts** (16 code_sorry bruts = 8 FR + 8 EN,
   dédoublonnés via `count_code_sorry.py distinct_code_sorry`) — recherche-HOLD,
@@ -158,11 +158,11 @@ théorème de Conway.
   canonique post-#11211/#11227) → 10 (2026-09-09, #15082) → **8** (2026-09-13,
   #15440, les deux bornes d'Alexander de `Conway.lean`). Majorité = `:= sorry`
   sur définitions non définies.
-- **Notebook câblé** : 3 notebooks (`Lean-17a/17b/17c`, mesuré 2026-09-14 :
+- **Notebook câblé** : `Lean-17a/17b/17c` (mesuré 2026-09-14 :
   `grep -rl knot_lean --include=*.ipynb` → 17a/17b/17c câblés, `Lean-24`/`Lean-26`
   ne citent le lake qu'en prose ; aucun notebook EN-sibling n'existe).
 - **Suivi** : #2874 (mandate-C trio MERGED #3997/#3999/#4003), #3003 (Path B GF(3) SHIPPED).
-- **i18n** : 7/7 modules EN-siblings (100 %, livré #6429/#6440 par po-2025).
+- **i18n** : tous les modules EN-siblings livrés (#6429/#6440 par po-2025).
 
 ### 4. finiteness_lean — PEDAGOGIQUE (autonome, sans Mathlib)
 
@@ -171,12 +171,12 @@ la terminaison et complexité linéaire des reconnaisseurs modernes non-backtrac
 
 - **Toolchain** : `leanprover/lean4:v4.33.0` · **Dépendance** : **Lean core seul
   (sans Mathlib)**
-- **`.lean` files** : 4 (vs 1 module umbrella déclaré 2026-07-15 — 1 umbrella + 2
-  modules substance + 1 EN-sibling comptés)
+- **`.lean` files** : 4 (vs module umbrella déclaré 2026-07-15 — umbrella + modules
+  substance + EN-sibling comptés)
 - **sorry (production)** : **0** — tout est prouvé ou illustré par `#eval`. Build SUCCESS.
-- **Notebook câblé** : 4 notebooks (vs 2 déclarés — cf. note conway).
+- **Notebook câblé** : écart avec la déclaration 2026-07-15 (cf. note conway).
 - **Suivi** : Epic #2978 (livrable C), PR #3018, MERGED.
-- **i18n** : 1/2 modules EN-siblings (50 %, `Basic_en.lean` livré, `Finiteness.lean`
+- **i18n** : couverture partielle en modules EN-siblings (`Basic_en.lean` livré, `Finiteness.lean`
   root umbrella aglistique). Couverture mixte : agrégateur bilingue inline `Finiteness.lean`
   (Option B historique pré-#4980) + sibling pair substance `Finiteness/Basic.lean` ↔
   `Finiteness/Basic_en.lean` (Option A post-#4980).
@@ -188,9 +188,9 @@ la terminaison et complexité linéaire des reconnaisseurs modernes non-backtrac
 **Objectif** : analyse de sensibilité / calibration (proche de la famille calibration).
 
 - **Toolchain** : `leanprover/lean4:v4.33.0` · **Dépendance** : Mathlib4
-- **`.lean` files** : 11 (vs 4 modules déclarés 2026-07-15)
+- **`.lean` files** : 11 (vs modules déclarés 2026-07-15)
 - **sorry (production)** : **0**. Build SUCCESS.
-- **Notebook câblé** : 5 notebooks (vs 2 déclarés).
+- **Notebook câblé** : supérieur à la déclaration 2026-07-15.
 - **Suivi** : famille calibration.
 
 ### 6. mimo_lean — PEDAGOGIQUE / REFERENCE (NOUVEAU inventaire)
@@ -205,7 +205,7 @@ coût d'un flip).
   (Phase 2, Mathlib) + `Lmmse.lean` (Phase 3a, LMMSE) + `Converse.lean` (Phase 3b,
   lean-stat-learning-theory) + EN-siblings.
 - **sorry (production)** : **0** — Proposition 9.1 forme abstraite prouvée.
-- **Notebook câblé** : 3 notebooks (cf. `MyIA.AI.Notebooks/ML/lean_mimo_*`).
+- **Notebook câblé** : cf. `MyIA.AI.Notebooks/ML/lean_mimo_*`.
 - **Suivi** : #10984 (issue), #10986 (migration toolchain).
 - **i18n** : convention i18n #4980 (docstrings FR par défaut, sibling `_en` namespace
   `Mimo_en` anti-collision). EN-sibling à confirmer via `check_i18n_siblings.py --all`.
@@ -241,10 +241,10 @@ pour l'identification `23T5 = M23` que la couche proof-assistant ne reproduit pa
 prover, déplacé depuis GameTheory).
 
 - **Toolchain** : `leanprover/lean4:v4.33.0` · **Dépendance** : Mathlib4
-- **`.lean` files** : 9 (vs 3 modules déclarés 2026-07-15)
+- **`.lean` files** : 9 (vs modules déclarés 2026-07-15)
 - **sorry (production)** : **0** (les `· sorry` inline sont un fixture de test intentionnel,
   voir note ³ du Résumé).
-- **Notebook câblé** : 1 notebook (cible de calibration). 0 pédagogique.
+- **Notebook câblé** : cible de calibration (cf. colonne du Résumé). 0 pédagogique.
 - **Suivi** : #1764.
 
 ### 9. mathlib_examples — REFERENCE
@@ -252,11 +252,11 @@ prover, déplacé depuis GameTheory).
 **Objectif** : exemples de référence illustrant l'usage de Mathlib.
 
 - **Toolchain** : `leanprover/lean4:v4.33.0` · **Dépendance** : Mathlib4
-- **`.lean` files** : 4 (vs 1 module déclaré 2026-07-15)
+- **`.lean` files** : 4 (vs module déclaré 2026-07-15)
 - **sorry (production)** : **0**.
 - **Notebook câblé** : 0 (référence).
 - **Suivi** : référence (pas d'issue dédiée).
-- **i18n** : 1/2 modules EN-siblings (50 %, `Basic_en.lean` livré #6664 ; umbrella
+- **i18n** : couverture partielle en modules EN-siblings (`Basic_en.lean` livré #6664 ; umbrella
   `MathLibExamples.lean` aglistique).
 
 ---

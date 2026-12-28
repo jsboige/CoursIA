@@ -286,8 +286,8 @@ SORTIE_PREFIXES = (
 
 # Inventaire externe : les documents transients qui declarent l'inventaire
 # d'un depot tiers portent en en-tete le marqueur `inventaire externe
-# #<campagne>` (campagne #18220 du 2026-12-07 : `docs/transients/
-# 2026-12-07-18220-*`). Leurs jetons sont **relatifs au repertoire
+# #<campagne>` (campagne #18220 du 2026-12-07 ; documents retires le
+# 2026-12-18). Leurs jetons sont **relatifs au repertoire
 # d'execution du depot externe** — les commandes qu'ils decrivent tournent
 # la-bas — et l'organe resout depuis le document qui cite : ces jetons ne
 # peuvent pas resoudre contre notre arbre, et les « corriger » fabriquerait

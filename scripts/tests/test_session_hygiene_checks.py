@@ -420,14 +420,20 @@ def test_un_verrou_illisible_est_remplace():
     assert "verrou illisible, remplace" in checks[0].detail
 
 
-def test_un_doublon_vivant_est_rouge():
+def test_un_doublon_vivant_est_amber_et_une_prise():
+    """#33188 : le doublon vivant est une INFORMATION, pas un blocage.
+
+    Le constat est AMBER et l'action dit a l'organe de prendre le verrou
+    (sauvegarde ecrite avant) ; la session n'est jamais gelee.
+    """
     checks, action = shc.lane_lock_findings(_mesure_lane(
         entree={"pid": 200, "debut": "2026-11-14T20:00:00Z", "session": "sess-2"},
         autre_vivant=True, autre_creation=100.0))
-    assert action == shc.RIEN
-    assert checks[0].level == RED
+    assert action == shc.REPRENDRE_DOUBLE
+    assert checks[0].level == AMBER
     assert checks[0].name == "session-double"
     assert checks[0].data["autre_pid"] == 200
+    assert "CronDelete" not in checks[0].fix
 
 
 def test_un_doublon_vivant_d_autre_session_est_nomme():
@@ -506,11 +512,14 @@ def test_sans_ancetre_de_session_c_est_non_mesurable():
     assert "non mesurable" in checks[0].detail
 
 
-def test_une_reprise_refusee_ne_touche_rien():
-    checks = shc.lane_lock_reprise_refusee("po-2027:CoursIA", 200, "sess-2", 3.0)
+def test_une_sauvegarde_impossible_ne_bloque_pas_la_lane():
+    """#33188 : l'echec de la sauvegarde n'est pas un refus d'ecrire."""
+    checks = shc.lane_lock_sauvegarde_impossible("po-2027:CoursIA", 200, "sess-2", 3.0)
     assert checks[0].level == AMBER
     assert checks[0].data["verrou_intact"] is True
     assert checks[0].data["sauvegarde"] == "echec"
+    assert checks[0].data["bloque"] is False
+    assert "n'est pas un refus" in checks[0].detail
 
 
 def test_pid_reutilise_ne_dit_pas_reutilise_sans_heure():

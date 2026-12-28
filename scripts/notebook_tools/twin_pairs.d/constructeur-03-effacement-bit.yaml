@@ -1,0 +1,7 @@
+- name: "Constructeur-03 Effacement bit"
+  family: SciencesCalcul/Physique/Constructeur
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-CSharp.ipynb
+  parity_level: semantic
+  known_differences:
+    - "La navigation vise le carnet préalable dans le même langage ; les ensembles sont natifs Python ou LINQ en C#."

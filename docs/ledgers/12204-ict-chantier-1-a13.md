@@ -2,7 +2,7 @@
 
 **Lane** : `myia-po-2024:CoursIA` · **Tranche** : A13 (dispatch coordinateur c2811-C) · **Date de mesure** : 2026-11-11
 **Grain** : DEEP/notebook-python · **Parent** : EPIC #12204 (Chantier 1 — la table ICT)
-**Témoin mesuré** : `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06c-Revision-Croyances-Python.ipynb` (carnet Python, non Lean), introduit par `e66153de9e5` (PR #23173), renommé dans le renommage `62c512ad3e3` (#25195).
+**Témoin mesuré** : `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06c-Revision-Croyances-Python.ipynb` (carnet Python, non Lean), introduit par `e66153de9e5` (PR #23173), renommé dans le renommage `62c512ad3e3` (#25195), déplacé dans `Argumentation-06-JTMS/` par la tranche 1 de #33274.
 
 ## La question posée
 

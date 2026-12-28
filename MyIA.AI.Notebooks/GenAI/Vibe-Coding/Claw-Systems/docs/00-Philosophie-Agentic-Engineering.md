@@ -49,11 +49,11 @@ C'est ici que ce cours prend tout son sens : les Claw systems sont la **réponse
 
 Steinberger insiste sur un point souvent oublié : quand le code source est consommé par des agents plutôt que par des humains, **les conventions changent**.
 
-Un humain qui lit un fichier de 1500 lignes scrolle, scanne les sections, repère un titre, ouvre un IDE pour le « Go to definition », etc. Un agent (LLM) qui lit le même fichier le voit en bloc, dans sa fenêtre de contexte limitée, sans la possibilité de « zoomer ». Pour un agent, **la structure visible compte plus que l'élégance**. Conséquences directes observées sur le terrain dans `roo-extensions` et dans le fork Hermes :
+Un humain qui lit un fichier fleuve scrolle, scanne les sections, repère un titre, ouvre un IDE pour le « Go to definition », etc. Un agent (LLM) qui lit le même fichier le voit en bloc, dans sa fenêtre de contexte limitée, sans la possibilité de « zoomer ». Pour un agent, **la structure visible compte plus que l'élégance**. Conséquences directes observées sur le terrain dans `roo-extensions` et dans le fork Hermes :
 
 - **Tableaux Markdown plutôt que prose** pour résumer un protocole (l'agent les lit comme du JSON tabulaire).
 - **En-têtes explicites** (`## Gotchas`, `## Configuration`) plutôt que titres élégants (`## Subtilités`, `## Réglages`) — parce que les recherches sémantiques de l'agent sont guidées par le vocabulaire courant.
-- **Repetition controlled** : un fait critique répété 3 fois dans 3 fichiers proches (`CLAUDE.md`, `MEMORY.md`, rule file) augmente la probabilité qu'il survive à la compaction de contexte.
+- **Repetition controlled** : un fait critique répété dans plusieurs fichiers proches (`CLAUDE.md`, `MEMORY.md`, rule file) augmente la probabilité qu'il survive à la compaction de contexte.
 - **Pas de fichiers d'intermédiaires** (plans temporaires, brouillons de coordination) : ils polluent les résultats `grep` que l'agent fera dans 3 sessions, et personne ne les nettoie.
 
 Cette dernière règle est codifiée dans la gouvernance du cluster CoursIA : « rapports = dashboard, **pas** dans le repo ». Steinberger n'utilise pas notre vocabulaire, mais il pointe le même phénomène : le code de l'humain et le code de l'agent ne se lisent pas pareil, donc ne s'écrivent pas pareil.

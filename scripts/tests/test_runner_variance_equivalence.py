@@ -7,16 +7,32 @@ module pur la rend, l'organe l'applique). Le SEUIL, lui, est un CONTRAT :
 un runner est signale quand un meme job y depasse 3x la mediane du pool,
 au moins 2 fois sur 24 h.
 
-Ce fichier est le temoin : il CONTIENT une copie figee du calcul d'origine
-(scripts/ci/check_runner_variance.py a la base 0f245c44dd) et le compare,
-scenario par scenario, au module pur qui le remplace. Meme log, meme mesure,
-meme signal -- compares au CARACTERE pres : le document de log ecrit, les
-signaux de la fenetre, et les signaux nouveaux du passage.
+Ce fichier est le temoin : il CONTIENT une copie figee du calcul de
+reference et le compare, scenario par scenario, au module pur qui le
+remplace. Meme log, meme mesure, meme signal -- compares au CARACTERE pres :
+le document de log ecrit, les signaux de la fenetre, et les signaux nouveaux
+du passage.
 
 La copie figee est verifiee par son empreinte : un temoin qui derive du
 code vivant ne peut plus valider un ecart. Ses constantes lui sont
 propres : si le module pur change le seuil, la comparaison le dit au lieu
 de suivre le changement.
+
+LA COPIE FIGEE A ETE RE-ELEVEE LE 2026-12-20 (#33193)
+------------------------------------------------------
+Sa premiere version reproduisait le calcul de `scripts/ci/check_runner_variance.py`
+a la base 0f245c44dd, qui CUMULAIT les instances lentes par RUNNER. Ce
+compte contredisait l'arbitrage c.5916600342 (point 4) -- « un **meme job**
+... au moins **2 fois sur 24 h** » -- et produisait des signaux que le
+contrat ne couvre pas : #33167 et #33168, ouverts le 2026-12-20T09:47Z sur
+des hotes d'autres lanes pour des runners lents UNE fois par job (mesure
+sur le log reel de la branche de donnees, citee dans
+`scripts/tests/test_runner_variance_meme_job.py`).
+
+La copie porte donc desormais la reference CONFORME AU CONTRAT (compte par
+cle de job) et son empreinte est re-epinglee. Ce n'est pas un accident :
+c'est la decision de changer le calcul que le fichier documente, et le
+temoin neuf porte la preuve que le calcul respecte l'arbitrage.
 
 CE QUI N'EST PAS COMPARABLE
 ----------------------------
@@ -53,11 +69,14 @@ LOG_WINDOW_HOURS = 24.0
 
 # Empreinte de la copie figee ci-dessous. Toute retouche du temoin doit
 # passer par une decision de changer le calcul, jamais par un accident.
-EMPREINTE_FIGEE = "e8ac2edef63e2e0c6abb060ded4b6afb44ad51c12a086c62c4d60a5fed6bdb4c"
+# Re-epinglee le 2026-12-20 : la copie conforme au contrat (#33193).
+EMPREINTE_FIGEE = "b2bb3f4cae1c6ccc4293137944645610ef0bfe747287ab42a1b9473d847003fe"
 
-# --- COPIE FIGEE DU CALCUL D'ORIGINE (0f245c44dd) ---------------------------
+# --- COPIE FIGEE DU CALCUL DE REFERENCE (0f245c44dd, re-elevee #33193) ----
 # Ce bloc est l'IMPLEMENTATION DE REFERENCE : il ne doit plus changer. Il est
-# ecrit tel quel, extrait de l'organe avant la migration du log.
+# ecrit tel quel, extrait de l'organe avant la migration du log -- puis
+# re-eleve le 2026-12-20 pour compter les instances par cle de job, comme
+# l'arbitrage c.5916600342 (point 4) l'ecrit.
 # >>> DEBUT COPIE FIGEE
 def _duration_minutes(job: dict) -> float | None:
     started = job.get("started_at")
@@ -184,19 +203,38 @@ def merge_log(
 
 
 def evaluate_signals(log: list[dict], min_hits: int = DEFAULT_MIN_HITS) -> list[dict]:
-    """Un runner est signale s'il cumule >= min_hits instances lentes sur la fenetre du log."""
+    """Un runner est signale quand UN MEME job y franchit le seuil min_hits fois.
+
+    Le compte se fait PAR CLE DE JOB, comme l'arbitrage c.5916600342
+    (point 4) l'ecrit : « un runner est signale quand un meme job y depasse
+    3x la mediane du pool pour ce job, au moins 2 fois sur 24 h ».
+    """
     per_runner: dict[str, dict] = {}
     for entry in log:
         for runner, payload in (entry.get("runners") or {}).items():
             record = per_runner.setdefault(runner, {
-                "runner": runner, "host": payload.get("host"), "hits": [],
+                "runner": runner, "host": payload.get("host"), "by_job": {},
             })
             for instance in payload.get("slow", []):
-                record["hits"].append({"ts": entry.get("ts"), **instance})
-    signals = [r for r in per_runner.values() if len(r["hits"]) >= min_hits]
-    signals.sort(key=lambda r: (-len(r["hits"]), r["runner"]))
-    for signal in signals:
-        signal["hit_count"] = len(signal["hits"])
+                job = str(instance.get("job") or "?")
+                record["by_job"].setdefault(job, []).append(
+                    {"ts": entry.get("ts"), **instance})
+
+    signals: list[dict] = []
+    for record in per_runner.values():
+        franchies = {job: hits for job, hits in record["by_job"].items()
+                     if len(hits) >= min_hits}
+        if not franchies:
+            continue
+        signals.append({
+            "runner": record["runner"],
+            "host": record["host"],
+            "hits": [hit for job_hits in franchies.values() for hit in job_hits],
+            "job_counts": {job: len(job_hits)
+                           for job, job_hits in sorted(franchies.items())},
+            "hit_count": max(len(job_hits) for job_hits in franchies.values()),
+        })
+    signals.sort(key=lambda r: (-r["hit_count"], r["runner"]))
     return signals
 
 

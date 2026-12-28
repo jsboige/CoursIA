@@ -537,3 +537,50 @@ RÈGLES:
 - Propose VITE, même si incertain. L'essai coûte moins cher que la réflexion.
 - UTILISE le contexte d'historique pour ne pas répéter les erreurs
 """
+
+# #31453 (arbitrage coordinateur 12/12/2026, point 1): descriptif contre
+# prescriptif, deux prompts pour la meme cible. Le prompt descriptif est
+# l'hypothese Freehand (arXiv 2612.02442, Figure 5 p.10): sur les modeles
+# lower-tier un harnais prescriptif bat un prompt descriptif; sur les modeles
+# frontier l'inverse. La mesure A/B exige que les deux prompts existent et que
+# le defaut (prescriptif) reste INCHANGE: sans drapeau explicite, le harnais
+# se comporte exactement comme aujourd'hui (le meme texte est envoye).
+AUTONOMOUS_PROVER_INSTRUCTIONS_DESCRIPTIVE = """Prouveur autonome.
+
+But: remplacer le(s) sorry du fichier cible par une preuve complete, sans
+casser le reste du fichier. Le fichier doit compiler (lake build) et le
+nombre de sorry doit diminuer ou rester nul.
+
+Methodes a ta disposition:
+- Editer le fichier directement (file_replace_sorry remplace la ligne du
+  sorry; file_replace_lines remplace une plage).
+- Compiler pour verifier (compile(), compile_probe_goal(line) pour sonder un
+  but sans editer).
+- Lire le contexte: find_sorry_lines(), get_available_hypotheses(),
+  get_proof_state(), generate_tactics() pour des candidats de tactiques.
+
+Le choix des tactiques, la decomposition et l'ordre des essais sont a ta
+discression: observe le but, explore, propose, verifie. Un essai qui echoue
+est une information, pas une erreur.
+"""
+
+
+def autonomous_prover_instructions(mode: str | None = None) -> str:
+    """Return the autonomous-prover instructions for ``mode``.
+
+    ``mode=None`` reads the environment: ``PROVER_PROMPT_MODE`` with values
+    ``prescriptive`` (default) or ``descriptive``. An unrecognized value or an
+    empty env var falls back to the prescriptive prompt — the harness behaves
+    EXACTLY as before when the flag is absent (#31453, arbitration point 1:
+    "sans le drapeau, le harnais se comporte exactement comme aujourd'hui").
+
+    The prescriptive prompt is ``AUTONOMOUS_PROVER_INSTRUCTIONS``; the
+    descriptive one is ``AUTONOMOUS_PROVER_INSTRUCTIONS_DESCRIPTIVE``.
+    """
+    import os
+
+    if mode is None:
+        mode = os.environ.get("PROVER_PROMPT_MODE", "prescriptive")
+    if mode == "descriptive":
+        return AUTONOMOUS_PROVER_INSTRUCTIONS_DESCRIPTIVE
+    return AUTONOMOUS_PROVER_INSTRUCTIONS

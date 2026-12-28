@@ -1,7 +1,7 @@
 - name: "RL-05 MDP-Q-Learning C#"
-  family: RL
-  python: MyIA.AI.Notebooks/RL/RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb
-  csharp: MyIA.AI.Notebooks/RL/RL-05-MDP-Programmation-Dynamique-Q-Learning-CSharp.ipynb
+  family: ML/ApprentissageParRenforcement
+  python: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-05-MDP-Programmation-Dynamique-Q-Learning-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les deux cotes sont des implementations pedagogiques tabulaires from-scratch des MEMES algorithmes : iteration de valeur, iteration de politique, Q-Learning, SARSA, Expected SARSA et n-step TD sont ecrits a la main des deux cotes, et aucun moteur d'apprentissage par renforcement n'est disponible ni omis (ni Stable Baselines3, ni Torch/SB3, ni PPO sur ce sujet). Cote Python, gymnasium ne fournit que les DEUX environnements de reference (FrozenLake-v1, CliffWalking-v1) et matplotlib les figures ; le carnet Python utilise `gymnasium.make` pour ces deux mondes, sans appel a un moteur d'algorithmes. Cote C#, le BCL .NET seul (aucun NuGet, aucune directive #r) reconstruit les deux grilles a la main et les figures sont des SVG inline. L'absence de gymnasium du cote C# n'est donc pas l'omission d'un outil meilleur : c'est l'objet du carnet, et la reconstruction est verifiee contre l'environnement de reference (iteration de valeur sur sa table de transitions : V*(depart) = 0,542 en 324 balayages avec un delta final de 9,69e-09, a gamma = 0,99). parity_level semantic : meme contenu conceptuel et meme protocole, API idiomatiques differentes."

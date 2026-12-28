@@ -1,0 +1,12 @@
+date: '2026-12-19'
+by: myia-po-2024:CoursIA
+python_sha: a966301ca5e539f1439be890670746794d32e842
+csharp_sha: 67a1a85b466c60cb463113fd7bc7761159b0aa17
+content_python_sha: 3f49a9a2da8b86fd0388c9187313dc209e13d56aed3ac24a3b2b55208c9623fa
+content_csharp_sha: 355d517c3f92516cab0842ed019a3a86eae9a8b0f8eefc077490f938230aa2f5
+reason: 'Re-baseline 2026-12-19 (myia-po-2024:CoursIA, geste A #17417) : déplacement
+  de la série RL vers ML/ApprentissageParRenforcement. les deux carnets sont déplacés
+  (git mv) et ne changent que par des liens de prose réécrits (Python cellule md 34
+  ; le jumeau C# ne porte pas ce lien) ; aucune cellule de code, aucune sortie, aucune
+  métadonnée de cellule.'
+audit_kind: manual

@@ -53,9 +53,9 @@ from pathlib import Path
 SHARED_LOGIN = "jsboige"
 
 # Comptes machine mesures le 2026-09-22 (#17418) : ai-01, po-2023 et Web1
-# existent ; po-2024..2027 sont 404 jusqu'a la Phase B. Ils figurent deja ici
-# pour que la Phase C ne demande AUCUN changement de code : des que le jeton
-# est dans le trousseau, les organes l'epinglent.
+# existent ; po-2024..2027 repondent 404 (mesure du 19/12, API GitHub --
+# voir le commentaire de la table). La Phase C (#17437) leur creera un
+# compte ; jusqu'a la, ils n'ont pas de jeton propre et passent par leur App.
 #
 # Roster de la flotte = FLEET_ROSTER dans ``scripts/secrets/agent_keyring.py``
 # (9 machines au 2026-10-20, roster RooSync propage le meme jour -- #21687).
@@ -64,16 +64,52 @@ SHARED_LOGIN = "jsboige"
 HOST_ACCOUNTS = {
     "myia-ai-01": "myia-ai-01",
     "myia-po-2023": "myia-po-2023",
-    "myia-po-2024": "myia-po-2024",
-    "myia-po-2025": "myia-po-2025",
-    "myia-po-2026": "myia-po-2026",
-    "myia-po-2027": "myia-po-2027",
     "myia-web1": "MyIA-Web1",
-    # Compte GitHub a creer aupres du siege concerne : myia-po-2028 et
-    # myia-web2 n'ont pas encore de login mesure (gh api users -> 404 le
-    # 2026-10-20). Ils restent hors de cette table tant que le login n'existe
-    # pas -- la table n'accepte que des comptes reels, sinon le message
-    # d'erreur en cite de faux.
+    # La table n'accepte que des comptes REELS : un login cite par un siege
+    # qui n'existe pas fait que le siege se croit en mode « compte » et
+    # ecrit sous une identite fantome. Mesure du 19/12 (API GitHub) :
+    # `users/myia-po-2024`, `users/myia-po-2025`, `users/myia-po-2026` et
+    # `users/myia-po-2027` repondent **404**, en anonyme comme en
+    # authentifie, et ne sont pas des Apps non plus (`apps/<login>` ->
+    # 404) ; les vrais slugs d'App suivent `coursia-lane-<lane>`
+    # (`APP_DOSSIER_LANES`).
+    #
+    # Ces quatre sieges sont donc des sieges a App, comme `myia-po-2028` et
+    # `myia-web2` qui n'ont pas de login mesure : la regle « compte absent
+    # de la table -> siege a App » les y place par construction, et non par
+    # l'etat local du trousseau. Le nom des machines en attente est porte
+    # par le test croise des rosters (`scripts/tests/test_fleet_roster.py`),
+    # qui exige que l'ecart soit fini, nomme et borne.
+}
+
+# --- Comptes NOMINAUX de siege ---------------------------------------------
+#
+# `HOST_ACCOUNTS` repond a une question de JETON (« quel compte resout le
+# token de ce siege ? ») : elle n'accepte que des comptes REELS, et c'est
+# bien ainsi qu'elle doit se lire.
+#
+# L'IDENTITE d'une PR est une autre question (« le compte qui a ouvert cette
+# PR est-il celui de la lane ? »), et elle ne depend pas de l'existence du
+# compte : la garde `check_lane_pr_identity.py` doit reconnaitre le compte
+# d'un siege comme identite de la lane, que ce compte existe aujourd'hui
+# (mesure 404) ou non -- le plan #17437 Phase C le cree pour chaque siege.
+#
+# Sans cette separation, un siege sans compte reel perdait son identite : la
+# garde classait IDENTITE-INCONNUE une PR ouverte sous le compte de son
+# siege (regression mesuree le 19/12 sur #33013 : 3 tests rouges).
+#
+# `SIEGES_SANS_COMPTE_REEL` nomme les sieges dont le login a ete mesure
+# ABSENT ; le login NOMINAL d'un siege est son nom (convention portee par
+# `HOST_ACCOUNTS` : `myia-po-2025` -> `myia-po-2025`).
+SIEGES_SANS_COMPTE_REEL = (
+    "myia-po-2024",
+    "myia-po-2025",
+    "myia-po-2026",
+    "myia-po-2027",
+)
+NOMINAL_SEAT_ACCOUNTS = {
+    **HOST_ACCOUNTS,
+    **{siege: siege for siege in SIEGES_SANS_COMPTE_REEL},
 }
 
 # --- Identites d'auteur des dossiers (#17437) -------------------------------
@@ -261,7 +297,14 @@ def machine_hostname() -> str:
 
 
 def machine_account(hostname: str | None = None) -> str:
-    """Compte GitHub de la machine locale.
+    """Compte GitHub de la machine locale — CARTOGRAPHIE d'identite du siege.
+
+    La table lue est ``NOMINAL_SEAT_ACCOUNTS`` : elle porte l'IDENTITE d'un
+    siege (le siege EST son compte nominal, que la Phase C l'ait cree ou
+    non — la cartographie existe deja pour tous les sieges). La table
+    ``HOST_ACCOUNTS``, elle, ne porte que des comptes REELS et sert a la
+    question du JETON : « ce siege peut-il resoudre un jeton machine ? »
+    (``gh_seat_config.py``).
 
     ``COURSIA_GH_ACCOUNT`` est une configuration EXPLICITE (tests, machines au
     nom hors convention) — pas un repli : elle ne masque rien, elle designe.
@@ -271,11 +314,11 @@ def machine_account(hostname: str | None = None) -> str:
         return explicit
     host = (hostname if hostname is not None else machine_hostname()).lower()
     try:
-        return HOST_ACCOUNTS[host]
+        return NOMINAL_SEAT_ACCOUNTS[host]
     except KeyError:
         raise GhIdentityError(
             f"hostname '{host}' n'a pas de compte machine connu. "
-            f"Comptes mappees : {', '.join(sorted(HOST_ACCOUNTS))}. "
+            f"Comptes mappees : {', '.join(sorted(NOMINAL_SEAT_ACCOUNTS))}. "
             "Poser COURSIA_GH_ACCOUNT=<compte> si cette machine doit en "
             "utiliser un, ou COURSIA_GH_PINNING=off pendant la transition "
             "vers les identites App (#17437)."
@@ -295,6 +338,14 @@ def resolve_gh_token() -> str:
     if existing:
         return existing
     account = machine_account()
+    if (not os.environ.get("COURSIA_GH_ACCOUNT")
+            and account not in set(HOST_ACCOUNTS.values())):
+        raise GhIdentityError(
+            f"compte machine '{account}' n'existe pas sur GitHub (404 mesure "
+            f"le 19/12) : ce siege est un siege a APP, son jeton vient de "
+            f"github_app_token.py (plan #17437 Phase C) -- pas du trousseau "
+            f"machine."
+        )
     try:
         proc = subprocess.run(
             ["gh", "auth", "token", "--user", account],

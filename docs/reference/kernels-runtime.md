@@ -1,6 +1,6 @@
 # Kernels & Runtime — Cluster CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-12-16
+> REFERENCE — vivante — dernière révision 2026-12-20
 
 Document de référence détaillant l'inventaire kernels obligatoire sur toute machine du cluster (cf CLAUDE.md règle H.2).
 
@@ -1198,6 +1198,17 @@ python scripts/notebook_tools/check_kernelspec_temp_paths.py --json    # sortie 
 
 Il ne mesure que les `argv[0]` **absolus** : les commandes nues (`dotnet`, `wsl`, `python`) se résolvent par `PATH` et ne vivent sous aucun temporaire. `--check-exists` ajoute les interpréteurs absents, `MISSING_INTERPRETER` n'étant jamais confondu avec `TEMP_ROOT` (deux causes, deux remèdes).
 
+**Enregistrer ou réenregistrer un noyau Python** passe par l'organe du dépôt, et non par un `ipykernel install` lancé depuis un scratchpad de session — c'est ainsi que `coursia-canonical` a pris un `argv[0]` mortel (#23997) :
+
+```bash
+python scripts/notebook_tools/register_python_kernelspec.py coursia-canonical "%USERPROFILE%\.conda\envs\coursia-canonical\python.exe"
+python scripts/notebook_tools/register_python_kernelspec.py coursia-canonical "<interpréteur durable>" --dry-run   # dit ce qui serait écrit
+```
+
+Il écrit `<nom>/kernel.json` dans le dossier utilisateur de Jupyter (la cible de `jupyter kernelspec install --user`), sauvegarde octet pour octet une définition Python précédente (`kernel.json.bak-<horodatage>`) et refuse (rc 1, rien écrit) tout interpréteur sous un temporaire, un scratchpad de session ou un `.tmp` de dépôt — le prédicat du détecteur, mesuré sur le poste qui enregistre. Un interpréteur absent, nu (`python`), sans `ipykernel` (sonde mesurée) ou une définition existante d'un autre langage sont des incidents (rc 2, rien écrit).
+
 ## Si un kernel manque
 
 Cf règle F (CLAUDE.md) : réparer plutôt que contourner. Installer le kernel manquant, ne pas déléguer. Pour kernels privilégiés (UAC), demander au user.
+
+Un noyau Python s'enregistre par `register_python_kernelspec.py` (cf « Verification rapide » ci-dessus) : il refuse un `argv[0]` éphémère au moment du geste, au lieu de laisser le détecteur le trouver après le premier nettoyage (#23997).

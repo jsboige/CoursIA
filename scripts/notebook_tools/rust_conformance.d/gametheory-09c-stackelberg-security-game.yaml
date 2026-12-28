@@ -1,0 +1,135 @@
+- name: "GameTheory-09c Stackelberg Security Game"
+  family: "GameTheory"
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-09c-Stackelberg-SecurityGame-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-09c-Stackelberg-SecurityGame-Rust.ipynb
+  measures:
+    - id: initialisation
+      description: "Cellule 1 : motif commun des messages d'initialisation (MILP possible si >|T|)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: "(MILP possible si >\\|T\\|)"
+          transform: "text"
+        rust:
+          cell: 1
+          pattern: "(MILP possible si >\\|T\\|)"
+          transform: "text"
+    - id: instance
+      description: "Cellule 3 : bloc Instance (cibles, R, V_D, V_A, capteur, réaction), sortie entière identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 3
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: politique_paiements
+      description: "Cellule 5 : politique de réaction et tableau des paiements par scénario, sortie entière identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 5
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: strategies
+      description: "Cellule 8 : table des quatre stratégies (alloc, t*, ex æquo, U_A, U_D) et commentaires, sortie entière identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 8
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: exercice_1
+      description: "Cellule 11 : message du squelette de l'exercice 1 (ressources du défenseur), sortie entière identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 11
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: sweep_pfn
+      description: "Cellule 13 : sweep p_fn sur 10 points et critère Bondi, sortie entière identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: exercice_2
+      description: "Cellule 16 : message du squelette de l'exercice 2 (mélange uniforme), sortie entière identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 16
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: sensibilite_va_t1
+      description: "Cellule 18 : sensibilité V_A[T1] pour 2, 4 et 6, sortie entière identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: exercice_3
+      description: "Cellule 21 : message du squelette de l'exercice 3 (cibles indifférentes), sortie entière identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 21
+          pattern: "(?s)^(.*)"
+          transform: "text"
+    - id: synthese
+      description: "Cellule 24 : synthèse finale (instance, UNC-OPT, sweep, sensibilité), sortie entière identique"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?s)^(.*)"
+          transform: "text"
+        rust:
+          cell: 24
+          pattern: "(?s)^(.*)"
+          transform: "text"
