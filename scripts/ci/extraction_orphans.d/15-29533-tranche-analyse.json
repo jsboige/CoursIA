@@ -1,0 +1,14 @@
+{
+  "excluded_files": [],
+  "generic_mentions": [
+    {
+      "consumer": "docs/ledgers/12204-ict-chantier-1-a11.md",
+      "form": "path",
+      "tokens": [
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb"
+      ],
+      "reason": "#29533 tranche Analyse : ce ledger date du 2026-11-02 (base 60cad4a59386, lane myia-po-2028:CoursIA) porte une attestation d'execution d'ANALYSE-04 sous le chemin de l'epoque, alors que la serie vivait encore sous SymbolicAI/Lean/Analyse/. Le chemin cite est l'ETAT DATE de la mesure, pas une reference vivante : le reecrire vers SciencesCalcul/Mathematiques/Analyse/ ferait mentir le recit de la statuation. Declaration etroite a ce consommateur, cette forme et ce jeton."
+    }
+  ],
+  "reallocation_plans": []
+}
