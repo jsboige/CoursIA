@@ -12,6 +12,11 @@
 # d'une PR suit les révisions du carnet).
 #
 # Empreinte des lignes de tolérance lues à la génération : 44136fa355b3678a
+#
+# Portage sans crate (précisé par la lane à la livraison) : le rang exact est une élimination
+# de Gauss sur des fractions `i128` de la bibliothèque standard, en lieu et place de
+# `sympy.Matrix.rref()`. La cellule 2 (définitions) n'imprime rien, d'un côté comme de
+# l'autre : elle n'a donc pas de mesure.
 - name: "Coalitions-06-Topologie-Jeux-Simples"
   family: "GameTheory/Coalitions"
   python: MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-06-Topologie-Jeux-Simples-Python.ipynb
