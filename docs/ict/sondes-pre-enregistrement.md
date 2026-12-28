@@ -72,7 +72,7 @@ concourantes, et la plus petite taille qui les satisfait toutes :
    `Qwen3-0.6B` existe bien avec sa version de base, mais **aucun SAE n'est
    publié** pour lui : la contrainte 2 est celle qui fixe la taille.
 3. **L'instrument natif doit déjà savoir mesurer cette paire.**
-   `scripts/extract_sae_fidelity.py` a pour défaut `Qwen/Qwen3-1.7B-Base` et
+   [organe de fidélité](../../MyIA.AI.Notebooks/IIT/ICT-Series/scripts/extract_sae_fidelity.py) a pour défaut `Qwen/Qwen3-1.7B-Base` et
    `Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50` : les défauts de l'organe
    pointent déjà sur le couple.
 
@@ -94,7 +94,7 @@ conversationnel) et `eos_token_id` (151643 contre 151645).
 | SAE | `Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50` | `d_model` 2048, `d_sae` 32768, `k` 50, `num_layers` 28, `hook_point` `resid_post` |
 | Couche de lecture | **14 / 28** (`resid_post`) | la trace de référence du dépôt est à cette couche |
 | Précision | bf16 | les SAE sont appris en pleine précision (`assert_bf16_readout`) |
-| Textes | `PROMPT_SETS` (5 jeux) de `scripts/extract_sae_traces.py` | batterie canonique, **identique** pour les deux modèles |
+| Textes | `PROMPT_SETS` (5 jeux) de [organe des traces](../../MyIA.AI.Notebooks/IIT/ICT-Series/scripts/extract_sae_traces.py) | batterie canonique, **identique** pour les deux modèles |
 | Graines | aucune (mesures déterministes, pas d'échantillonnage) | le FVU, le contraste de features et la relecture ne sont pas des tirages |
 
 ### 2.1 Le piège : `d_model` ne distingue pas les familles
@@ -176,7 +176,7 @@ meta de M1.
 
 ### 4.1 M1 — fidélité de la reconstruction
 
-- **Instrument** : `scripts/extract_sae_fidelity.py` (organe natif, aucun
+- **Instrument** : [organe de fidélité](../../MyIA.AI.Notebooks/IIT/ICT-Series/scripts/extract_sae_fidelity.py) (organe natif, aucun
   calcul dupliqué) et `ict/sae_calibration.py` pour les métriques (FVU, MSE,
   L0, features mortes), numpy-only.
 - **Ce qui est confondu** : le texte. Les deux modèles reçoivent **les mêmes
@@ -205,7 +205,7 @@ meta de M1.
 
 ### 4.2 M2 — la réponse connue d'avance
 
-- **Instrument** : `scripts/extract_sae_traces.py` (traces sparse), puis
+- **Instrument** : [organe des traces](../../MyIA.AI.Notebooks/IIT/ICT-Series/scripts/extract_sae_traces.py) (traces sparse), puis
   `ict/sae_traces.mean_activation_by_set` / `differential_features`, et
   `ict/reread_metrics.signed_contrast` / `permutation_null_spearman`.
 - **La réponse connue d'avance** : le **panneau de 64 features** sélectionnées
@@ -235,7 +235,7 @@ meta de M1.
 
 ### 4.3 M3 — le contrôle de relecture
 
-- **Instrument** : `scripts/reread_control.py` (nouveau ; `ict/reread_metrics.py`
+- **Instrument** : [organe de relecture](../../MyIA.AI.Notebooks/IIT/ICT-Series/scripts/reread_control.py) (nouveau ; `ict/reread_metrics.py`
   pour les métriques). Le serveur produit un texte en greedy ; le moteur qui
   expose les états le relit en teacher forcing, position par position ; on
   compte la part des positions où le moteur **choisit un autre mot** que
@@ -378,7 +378,7 @@ leur conséquence.
    comme l'exige #35181 (« chaque prolongement est un nouveau carnet ; le
    carnet jouet reste en place »), avec ses sorties committées ;
 2. Les artefacts de M1, M2, M3 et de leurs témoins ;
-3. Une **fiche de résultat** `docs/ict/sondes-resultats.md`, écrite après la
+3. Une **fiche de résultats dédiée**, écrite après la
    mesure, avec le verdict par critère et la liste des issues affaiblissantes
    qui se sont déclenchées ;
 4. Un **commentaire sur #35181** qui renvoie à la fiche de résultat, y compris
