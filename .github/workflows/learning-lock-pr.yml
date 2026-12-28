@@ -56,21 +56,21 @@ jobs:
           set -u
           if [ -d "$GITHUB_WORKSPACE/.git" ]; then
             if ! dirty=$(git -C "$GITHUB_WORKSPACE" -c safe.directory="$GITHUB_WORKSPACE" status --porcelain 2>/dev/null); then
-              echo "::warning::[heal-worktree] probe git status muet -- état de l'arbre inconnu, reset appliqué quand même (#22722)"
+              echo "::warning::[heal-worktree] probe git status muet -- etat de l'arbre inconnu, reset applique quand meme (#22722)"
               dirty=""
             fi
             untracked=$(printf '%s\n' "$dirty" | grep -c '^??' || true)
             first_dirty=$(printf '%s\n' "$dirty" | head -n 1)
             if ! git -C "$GITHUB_WORKSPACE" -c safe.directory="$GITHUB_WORKSPACE" reset --hard --quiet; then
-              echo "::warning::[heal-worktree] reset --hard a échoué -- le rétrécissement sparse peut refuser (#22722)"
+              echo "::warning::[heal-worktree] reset --hard a echoue -- le retrecissement sparse peut refuser (#22722)"
             elif [ -n "$dirty" ]; then
-              echo "::notice::[heal-worktree] reset --hard effectué -- le job précédent avait laissé un état sale (${first_dirty}) -- ${untracked} entrée(s) non suivie(s)"
+              echo "::notice::[heal-worktree] reset --hard effectue -- le job precedent avait laisse un etat sale (${first_dirty}) -- ${untracked} entree(s) non suivie(s) laissee(s) en place -- le retrecissement sparse passe (#22722)"
             fi
           fi
-      # En mode non-cône, les chemins se listent SANS slash initial. Les deux
-      # organes sont en stdlib et ne lisent que le manifeste, la politique,
-      # la projection et le verrou, plus leurs modules voisins sous scripts/.
       - name: Checkout manifeste, image d'apprentissage et organes
+        # En mode non-cône, les chemins se listent SANS slash initial. Les deux
+        # organes sont en stdlib et ne lisent que le manifeste, la politique,
+        # la projection et le verrou, plus leurs modules voisins sous scripts/.
         uses: actions/checkout@v4
         with:
           filter: blob:none
