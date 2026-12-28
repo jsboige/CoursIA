@@ -5,5 +5,5 @@ csharp_sha: bd378e1864da6760b802b0b65bc2aa4bf15d0e46
 content_python_sha: 6197a494c7788ce3c5a23f9628e3955cb60ab8cdf251832af0475dcb4a4fd897
 content_csharp_sha: a18687e235583ecb5d63c2bdd7d6c1cc9469d5ea5e65d367d9fd62a9f72b09d4
 reason: 'SL-06-C# : barre de navigation realignee vers SL-07-Python (P2-2 de la revue
-  Hermes) ; markdown seul'
+  NanoClaw) ; markdown seul'
 audit_kind: manual
