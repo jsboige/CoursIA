@@ -158,7 +158,9 @@ curl http://localhost:8090/health
 curl http://localhost:8090/services
 
 # Test connexion ComfyUI
-python scripts/genai-stack/genai.py validate --auth-only   # depuis la racine du dépôt
+# Depuis la racine du dépôt. Pour viser le service local et non l'URL publiée,
+# définir COMFYUI_API_URL=http://localhost:8188 dans le .env GenAI
+python scripts/genai-stack/genai.py validate --auth-only
 ```
 
 ### Points d'Attention

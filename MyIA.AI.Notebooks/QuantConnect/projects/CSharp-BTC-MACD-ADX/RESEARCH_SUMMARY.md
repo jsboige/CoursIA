@@ -276,10 +276,12 @@ else if (emaFast < emaSlow && Portfolio.Invested) {
 
 ### Prerequis
 
+Utilisez `python3` si la commande `python` n'existe pas. Sous Linux et macOS, activez avec `source venv/bin/activate`.
+
 ```bash
 cd MyIA.AI.Notebooks/QuantConnect
-python -m venv venv          # python3 si la commande python n'existe pas
-venv\Scripts\activate        # Windows ; Linux/macOS : source venv/bin/activate
+python -m venv venv
+venv\Scripts\activate
 pip install pandas numpy yfinance matplotlib seaborn scipy jupyter
 ```
 

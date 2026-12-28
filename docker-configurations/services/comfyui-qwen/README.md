@@ -31,7 +31,7 @@ dérive `device_ids`, `CUDA_VISIBLE_DEVICES` et `NVIDIA_VISIBLE_DEVICES` de
 
 ### 1. Workspace ComfyUI
 
-Le workspace est le dossier `workspace/`, à côté de ce fichier (variable `COMFYUI_WORKSPACE_PATH`). Le conteneur y clone ComfyUI et y crée le venv au premier démarrage. La commande est la même sous Windows et sous Linux.
+Le workspace est le dossier `workspace/`, à côté de ce fichier (variable `COMFYUI_WORKSPACE_PATH`). Le conteneur y clone ComfyUI et y crée le venv au premier démarrage.
 
 ```text
 workspace/
@@ -81,9 +81,9 @@ Graphe, réglages et différences entre les deux usages : [genai-services.md](..
 ### 4. Custom Nodes
 
 #### A. Qwen Image-Edit (Principal)
-- **Nom**: ComfyUI-QwenImageWanBridge
-- **Repository**: https://github.com/gokayfem/ComfyUI-QwenImageWanBridge
-- **Emplacement**: `custom_nodes/ComfyUI-QwenImageWanBridge/`
+- **Nom**: ComfyUI_QwenImageWanBridge
+- **Repository**: https://github.com/wanfuzhizun/ComfyUI_QwenImageWanBridge
+- **Emplacement**: `custom_nodes/ComfyUI_QwenImageWanBridge/`
 
 #### B. Z-Image Turbo (Nouveau - Phase 39)
 - **Nom**: ComfyUI-Lumina-Next-SFT-DiffusersWrapper
@@ -153,7 +153,7 @@ GPU: NVIDIA GeForce RTX 3090
 Verifying Qwen model...
 Qwen model found: models/checkpoints/Qwen-Image-Edit-2509-FP8
 Verifying custom node...
-Qwen custom node found: custom_nodes/ComfyUI-QwenImageWanBridge
+Qwen custom node found: custom_nodes/ComfyUI_QwenImageWanBridge
 === Starting ComfyUI on port 8188 ===
 GPU: RTX 3090 (GPU_PCI_INDEX=1, CUDA_DEVICE_ORDER=PCI_BUS_ID)
 URL: http://localhost:8188
@@ -308,20 +308,24 @@ Voir `../../archive/2025-11-26/comfyui-workflows/` pour exemples de workflows Qw
 ### Backup Configuration
 
 ```bash
-# Backup du workspace (sans modèles), depuis ce répertoire
-tar -czf comfyui-backup.tar.gz \
+# Backup du workspace (sans modèles ni identifiants), depuis ce répertoire
+tar -czf ~/comfyui-backup.tar.gz \
   --exclude='workspace/models' \
   --exclude='workspace/venv' \
+  --exclude='workspace/login' \
+  --exclude='workspace/.secrets' \
   workspace
 ```
 
 ### Mise à jour ComfyUI
 
+Les deux mises à jour ci-dessous demandent un premier démarrage du conteneur : avant lui, `workspace/` n'a pas de `.git` et `git` agirait sur le dépôt CoursIA. Sous Linux, les fichiers clonés appartiennent à l'uid 1000.
+
 ```bash
 # Depuis ce répertoire
 git -C workspace pull
 
-# Redémarrer le container : il réinstalle requirements.txt dans le venv
+# Redémarrer le container : il rejoue `pip install -r requirements.txt` dans le venv
 docker-compose restart
 ```
 
