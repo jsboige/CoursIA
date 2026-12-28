@@ -1,0 +1,7 @@
+remote: 
+remote: Create a pull request for 'feature/c0431-nav-lot11-20261228' on GitHub by visiting:        
+remote:      https://github.com/jsboige/CoursIA/pull/new/feature/c0431-nav-lot11-20261228        
+remote: 
+To https://github.com/jsboige/CoursIA.git
+ * [new branch]              HEAD -> feature/c0431-nav-lot11-20261228
+exit=0

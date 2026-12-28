@@ -1,0 +1,2092 @@
+WARN: glob sans correspondance : "MyIA.AI.Notebooks/ML/SocleApprentissage/**" (lane myia-po-2027:CoursIA-2)
+WARN: glob suspect (prose avalée ?) : "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/presenter-ai-engine-par-son-api.ipynb" (lane myia-po-2026:CoursIA-2)
+INFO: glob resolu : "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/presenter-ai-engine-par-son-api.ipynb" -> MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/AIEngine-01-Presenter-AI-Engine-Python.ipynb (lane myia-po-2026:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+WARN: glob suspect (prose avalée ?) : "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/presenter-ai-engine-par-son-api.ipynb" (lane myia-po-2026:CoursIA-2)
+INFO: glob resolu : "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/presenter-ai-engine-par-son-api.ipynb" -> MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/AIEngine-01-Presenter-AI-Engine-Python.ipynb (lane myia-po-2026:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+WARN: glob suspect (prose avalée ?) : "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/eval-choisir-son-modele.ipynb" (lane myia-po-2026:CoursIA-2)
+INFO: glob resolu : "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/eval-choisir-son-modele.ipynb" -> MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/AIEngine-05b-Eval-choisir-son-modele-Python.ipynb (lane myia-po-2026:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+WARN: glob suspect (prose avalée ?) : "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/presenter-ai-engine-par-son-api.ipynb" (lane myia-po-2026:CoursIA-2)
+INFO: glob resolu : "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/presenter-ai-engine-par-son-api.ipynb" -> MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/AIEngine-01-Presenter-AI-Engine-Python.ipynb (lane myia-po-2026:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+WARN: glob suspect (prose avalée ?) : "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/eval-choisir-son-modele.ipynb" (lane myia-po-2026:CoursIA-2)
+INFO: glob resolu : "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/eval-choisir-son-modele.ipynb" -> MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/AIEngine-05b-Eval-choisir-son-modele-Python.ipynb (lane myia-po-2026:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+WARN: glob suspect (prose avalée ?) : "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/brancher-plusieurs-providers-par-l-api.ipynb" (lane myia-po-2026:CoursIA-2)
+INFO: glob resolu : "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/brancher-plusieurs-providers-par-l-api.ipynb" -> MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/AIEngine-05-Brancher-des-providers-Python.ipynb (lane myia-po-2026:CoursIA-2, rename-ledger) -- l'organe resout ce perimetre ; le WARN porte sur le glob DECLARE, qui ne matche toujours rien (#26657).
+WARN: glob suspect (prose avalée ?) : "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-CSharp.ipynb" (lane myia-po-2024:CoursIA-2)
+WARN: glob suspect (prose avalée ?) : "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb" (lane myia-po-2024:CoursIA-2)
+WARN: glob suspect (prose avalée ?) : "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Rust.ipynb" (lane myia-po-2024:CoursIA-2)
+WARN: glob suspect (prose avalée ?) : "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-CSharp.ipynb" (lane myia-po-2024:CoursIA-2)
+WARN: glob suspect (prose avalée ?) : "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb" (lane myia-po-2024:CoursIA-2)
+WARN: glob suspect (prose avalée ?) : "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-05-Intrication-Liee-Bases-Produit-Inextensibles-Python.ipynb" (lane myia-po-2024:CoursIA-2)
+WARN: glob suspect (prose avalée ?) : "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-CSharp.ipynb" (lane myia-po-2024:CoursIA-2)
+WARN: glob suspect (prose avalée ?) : "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb" (lane myia-po-2024:CoursIA-2)
+WARN: glob suspect (prose avalée ?) : "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Rust.ipynb" (lane myia-po-2024:CoursIA-2)
+WARN: glob suspect (prose avalée ?) : "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-CSharp.ipynb" (lane myia-po-2024:CoursIA-2)
+WARN: glob suspect (prose avalée ?) : "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb" (lane myia-po-2024:CoursIA-2)
+WARN: glob suspect (prose avalée ?) : "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-05-Intrication-Liee-Bases-Produit-Inextensibles-Python.ipynb" (lane myia-po-2024:CoursIA-2)
+INFO: 8 glob(s) mort(s) porte(s) par des marqueurs NON ACTIFS, non signale(s) (7 superseded, 1 sans claim actif) -- le WARN ne parle que sur le claim actif de sa lane (#28669). Par lane : myia-po-2024:CoursIA: 1, myia-po-2026:CoursIA-2: 6, myia-po-2028:CoursIA-2: 1.
+{
+  "issue": 34916,
+  "title": "[consolidation] Avant les traductions de janvier : quatorze lots, une lane par lot",
+  "my_lane": "myia-po-2026:CoursIA-2",
+  "my_active_claim": true,
+  "blocking_lanes": [
+    "myia-ai-01:CoursIA-2",
+    "myia-po-2024:CoursIA",
+    "myia-po-2024:CoursIA-2",
+    "myia-po-2024:CoursIA-3",
+    "myia-po-2027:CoursIA",
+    "myia-po-2027:CoursIA-2",
+    "myia-po-2028:CoursIA"
+  ],
+  "occupied_paths": {},
+  "stale_claims": [],
+  "revived_claims": [],
+  "stale_detection": "active",
+  "is_umbrella": false,
+  "epic_wide_on_umbrella": false,
+  "active_claims": {
+    "myia-ai-01:CoursIA-2": {
+      "claimed_at": "2026-12-26T07:43:27Z",
+      "by": "myia-ai-01",
+      "marker": "CLAIMED",
+      "url": "https://github.com/jsboige/CoursIA/issues/34916#issuecomment-8087879192",
+      "paths": [
+        "MyIA.AI.Notebooks/IIT/ICT-Series/**"
+      ],
+      "scope_intersection_paths": [
+        "MyIA.AI.Notebooks/IIT/ICT-Series/.env.example",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-0-Annexe-IntegratedComplexityTheory.md",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-0-Framing.md",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-PhiTrajectories-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-PhiTrajectories-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03-SelfSortingMorphogenesis-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03-SelfSortingMorphogenesis-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03b-RobustnessDelayedGratification-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03b-RobustnessDelayedGratification-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03c-ChimericArraysKinAggregation-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03c-ChimericArraysKinAggregation-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04-CausalEmergence-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04b-SortingToTPM-CausalEmergence-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04c-ScaleFreeSignatures-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04c-ScaleFreeSignatures-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05-AttractorLandscapesEWS-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05-AttractorLandscapesEWS-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05b-AgencyRegeneration-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05c-AnalogCognitionWaves-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06-CatastropheGrammar-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06b-Dissociation-PhatSelfReference-From-Scratch-CSharp.ipynb"
+      ],
+      "scope_intersection_truncated": true,
+      "scope_intersection_size": 25,
+      "pr_ref": null,
+      "pr_state": null,
+      "locked": false,
+      "unparseable_scope": [],
+      "lane_scope_residue": [],
+      "empty_scope": [],
+      "scope_resolution": [],
+      "live_paths": [
+        "MyIA.AI.Notebooks/IIT/ICT-Series/**"
+      ],
+      "scope_declared_off_marker": []
+    },
+    "myia-po-2024:CoursIA": {
+      "claimed_at": "2026-12-27T19:26:48Z",
+      "by": "coursia-lane-po-2024",
+      "marker": "CLAIMED-AMEND",
+      "url": "https://github.com/jsboige/CoursIA/issues/34916#issuecomment-8128560402",
+      "paths": [
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/**",
+        "MyIA.AI.Notebooks/ML/Vision/**",
+        "MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-02-MoE-SOTA-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/**",
+        "MyIA.AI.Notebooks/ML/PythonDonnees/**",
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents/**"
+      ],
+      "scope_intersection_paths": [
+        "MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-02-MoE-SOTA-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/README.md",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/appel_offre.txt",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0b-Tenseurs-Strides-Vues-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0b-Tenseurs-Strides-Vues-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0c-Le-Neurone-Formel-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0c-Le-Neurone-Formel-Rust.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.10-Modeles-Generatifs-Diffusion-SOTA.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.11-Budget-Memoire-Entrainement.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.12-Les-Collectives.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.13-Decouper-le-Modele-DDP-ZeRO-FSDP.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.13b-Deux-Cartes-Reelles-DDP-FSDP-nccl.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.14-Debug-Entrainement-N-Apprend-Pas-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.15-Reseau-Recurrent-a-la-Main.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4-Attention-Transformer-From-Scratch.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4c-MoE-from-scratch.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4e-Initialisations-Apprises-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6b-Modeles-Generatifs-PyTorch.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6c-Modeles-Generatifs-Diffusion-from-scratch.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6d-Modeles-Generatifs-Score-SDE-from-scratch.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6e-Modeles-Generatifs-Conditionnels-from-scratch.ipynb"
+      ],
+      "scope_intersection_truncated": true,
+      "scope_intersection_size": 25,
+      "pr_ref": null,
+      "pr_state": null,
+      "locked": false,
+      "unparseable_scope": [],
+      "lane_scope_residue": [],
+      "empty_scope": [],
+      "scope_resolution": [],
+      "live_paths": [
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/**",
+        "MyIA.AI.Notebooks/ML/Vision/**",
+        "MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-02-MoE-SOTA-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/**",
+        "MyIA.AI.Notebooks/ML/PythonDonnees/**",
+        "MyIA.AI.Notebooks/ML/OrchestrationAgents/**"
+      ],
+      "scope_declared_off_marker": []
+    },
+    "myia-po-2024:CoursIA-2": {
+      "claimed_at": "2026-12-27T06:52:36Z",
+      "by": "jsboige",
+      "marker": "CLAIMED-AMEND",
+      "url": "https://github.com/jsboige/CoursIA/issues/34916#issuecomment-8114254316",
+      "paths": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-05-Intrication-Liee-Bases-Produit-Inextensibles-Python.ipynb",
+        "scripts/notebook_tools/twin_pairs.d/infoquant-01-intrication-werner-ppt-distillation-c.yaml",
+        "scripts/notebook_tools/twin_pairs.d/infoquant-02-trois-copies-de-werner.yaml"
+      ],
+      "scope_intersection_paths": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-05-Intrication-Liee-Bases-Produit-Inextensibles-Python.ipynb"
+      ],
+      "scope_intersection_truncated": false,
+      "scope_intersection_size": 6,
+      "pr_ref": null,
+      "pr_state": null,
+      "locked": false,
+      "unparseable_scope": [],
+      "lane_scope_residue": [],
+      "empty_scope": [],
+      "scope_resolution": [],
+      "live_paths": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-05-Intrication-Liee-Bases-Produit-Inextensibles-Python.ipynb",
+        "scripts/notebook_tools/twin_pairs.d/infoquant-01-intrication-werner-ppt-distillation-c.yaml",
+        "scripts/notebook_tools/twin_pairs.d/infoquant-02-trois-copies-de-werner.yaml"
+      ],
+      "scope_declared_off_marker": []
+    },
+    "myia-po-2024:CoursIA-3": {
+      "claimed_at": "2026-12-26T07:43:34Z",
+      "by": "myia-ai-01",
+      "marker": "CLAIMED",
+      "url": "https://github.com/jsboige/CoursIA/issues/34916#issuecomment-8087881272",
+      "paths": [
+        "MyIA.AI.Notebooks/GameTheory/**"
+      ],
+      "scope_intersection_paths": [
+        "MyIA.AI.Notebooks/GameTheory/.env.example",
+        "MyIA.AI.Notebooks/GameTheory/.gitignore",
+        "MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-01-Pouvoir-Coalitionnel-SMT-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-01-Pouvoir-Coalitionnel-SMT-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-02-Assistance-Games-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-02-Assistance-Games-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-02-Assistance-Games-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-03-Echange-de-Reins-Lean-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-06-Topologie-Jeux-Simples-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/Coalitions/GameTheory-15g-AssistanceGames-2026-bench.png",
+        "MyIA.AI.Notebooks/GameTheory/Coalitions/README.md",
+        "MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-02-Jeux-Repetes-Lean-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-03-Sympathie-vs-Engagement-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-03-Sympathie-vs-Engagement-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-03-Sympathie-vs-Engagement-Rust.ipynb"
+      ],
+      "scope_intersection_truncated": true,
+      "scope_intersection_size": 25,
+      "pr_ref": null,
+      "pr_state": null,
+      "locked": false,
+      "unparseable_scope": [],
+      "lane_scope_residue": [],
+      "empty_scope": [],
+      "scope_resolution": [],
+      "live_paths": [
+        "MyIA.AI.Notebooks/GameTheory/**"
+      ],
+      "scope_declared_off_marker": []
+    },
+    "myia-po-2026:CoursIA-2": {
+      "claimed_at": "2026-12-26T23:53:20Z",
+      "by": "coursia-lane-po-2026",
+      "marker": "DELIVERED",
+      "url": "https://github.com/jsboige/CoursIA/issues/34916#issuecomment-8106821522",
+      "paths": [
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05b-AgencyRegeneration-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-12-Distributional-RL-C51-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-16-Dream-RSI-Rust.ipynb",
+        "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb"
+      ],
+      "scope_intersection_paths": [],
+      "scope_intersection_truncated": false,
+      "scope_intersection_size": 0,
+      "pr_ref": 35021,
+      "pr_state": "OPEN",
+      "locked": false,
+      "unparseable_scope": [],
+      "lane_scope_residue": [],
+      "empty_scope": [],
+      "scope_resolution": [],
+      "live_paths": [
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05b-AgencyRegeneration-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-12-Distributional-RL-C51-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-16-Dream-RSI-Rust.ipynb",
+        "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb"
+      ],
+      "scope_declared_off_marker": []
+    },
+    "myia-po-2027:CoursIA": {
+      "claimed_at": "2026-12-26T09:07:06Z",
+      "by": "coursia-lane-po-2027",
+      "marker": "CLAIMED-AMEND",
+      "url": "https://github.com/jsboige/CoursIA/issues/34916#issuecomment-8089342520",
+      "paths": [
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/**",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/**"
+      ],
+      "scope_intersection_paths": [
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/BACKTEST_INSTRUCTIONS.md",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/README.en.md",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/README.md",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python_en.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/README.md",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/channel_helpers.py",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/channel_mixin.py",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/config.json",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/fix_ipynb_quotes.py",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/main.py",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_en.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/CustomImmediateExecutionModel.py",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/DualMomentumAlphaModel.py",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/FredRate.py",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/MyPcm.py",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python_en.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python_en.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/README.md",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/main.py",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/recommendations_robustness.json",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Trend-Following/README.md"
+      ],
+      "scope_intersection_truncated": true,
+      "scope_intersection_size": 25,
+      "pr_ref": null,
+      "pr_state": null,
+      "locked": false,
+      "unparseable_scope": [],
+      "lane_scope_residue": [],
+      "empty_scope": [],
+      "scope_resolution": [],
+      "live_paths": [
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/**",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/**"
+      ],
+      "scope_declared_off_marker": []
+    },
+    "myia-po-2027:CoursIA-2": {
+      "claimed_at": "2026-12-26T07:43:12Z",
+      "by": "myia-ai-01",
+      "marker": "CLAIMED",
+      "url": "https://github.com/jsboige/CoursIA/issues/34916#issuecomment-8087874721",
+      "paths": [
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/**",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/README.md",
+        "MyIA.AI.Notebooks/ML/SocleApprentissage/**"
+      ],
+      "scope_intersection_paths": [
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.10-Optimisation-Hyperparametres.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11b-Proximal-Operators-From-Scratch-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11b-Proximal-Operators-From-Scratch.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11c-Lasso-SOTA-Comparison.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11d-Optimisation-ADMM-From-Scratch-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11d-Optimisation-ADMM-From-Scratch.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11f-Comparaison-Optimisation-Convexe.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.12-Donnees-Desequilibrees.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.14b-XAI-Shap-Attribution-Causal-Bridge.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.15-Donnee-Comme-Responsabilite-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.16-FGD-Representations-Adaptatives-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Rust.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Rust.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-Python.ipynb"
+      ],
+      "scope_intersection_truncated": true,
+      "scope_intersection_size": 25,
+      "pr_ref": null,
+      "pr_state": null,
+      "locked": false,
+      "unparseable_scope": [],
+      "lane_scope_residue": [],
+      "empty_scope": [
+        "MyIA.AI.Notebooks/ML/SocleApprentissage/**"
+      ],
+      "scope_resolution": [],
+      "live_paths": [
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/**",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/README.md",
+        "MyIA.AI.Notebooks/ML/SocleApprentissage/**"
+      ],
+      "scope_declared_off_marker": []
+    },
+    "myia-po-2028:CoursIA": {
+      "claimed_at": "2026-12-26T07:43:22Z",
+      "by": "myia-ai-01",
+      "marker": "CLAIMED",
+      "url": "https://github.com/jsboige/CoursIA/issues/34916#issuecomment-8087877730",
+      "paths": [
+        "MyIA.AI.Notebooks/GenAI/Image/**",
+        "MyIA.AI.Notebooks/GenAI/Texte/09b*",
+        "MyIA.AI.Notebooks/GenAI/FineTuning/**",
+        "MyIA.AI.Notebooks/GenAI/Vibe-Coding/**"
+      ],
+      "scope_intersection_paths": [
+        "MyIA.AI.Notebooks/GenAI/FineTuning/FT-00a-LoRA-from-scratch-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FineTuning/FT-00a-LoRA-from-scratch-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FineTuning/FT-00a-LoRA-from-scratch-Python_en.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python_en.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-fashion-indices.json",
+        "MyIA.AI.Notebooks/GenAI/FineTuning/FT-00c-LoRA-SOTA-Comparison-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FineTuning/FT-00c-LoRA-SOTA-Comparison-Python_en.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FineTuning/FT-01-Introduction-FineTuning-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FineTuning/FT-01-Introduction-FineTuning-Python_en.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python_en.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FineTuning/FT-03-Supervised-FineTuning-SFT-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FineTuning/FT-03-Supervised-FineTuning-SFT-Python_en.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python_en.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python_en.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FineTuning/FT-06-Vision-Language-LoRA-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FineTuning/FT-06-Vision-Language-LoRA-Python_en.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FineTuning/FT-07-Anatomie-Memoire-Entrainement-Parallelismes-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FineTuning/README.md",
+        "MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-1-Generation-Image-Texte-API-Python.ipynb"
+      ],
+      "scope_intersection_truncated": true,
+      "scope_intersection_size": 25,
+      "pr_ref": null,
+      "pr_state": null,
+      "locked": false,
+      "unparseable_scope": [],
+      "lane_scope_residue": [],
+      "empty_scope": [],
+      "scope_resolution": [],
+      "live_paths": [
+        "MyIA.AI.Notebooks/GenAI/Image/**",
+        "MyIA.AI.Notebooks/GenAI/Texte/09b*",
+        "MyIA.AI.Notebooks/GenAI/FineTuning/**",
+        "MyIA.AI.Notebooks/GenAI/Vibe-Coding/**"
+      ],
+      "scope_declared_off_marker": []
+    }
+  },
+  "delivered_claims": [
+    34918,
+    34922,
+    34934,
+    34957,
+    34994,
+    35021,
+    35024,
+    35027,
+    35028,
+    35048
+  ],
+  "delivered_claims_pr_states": {
+    "34918": "MERGED",
+    "34922": "MERGED",
+    "34934": "MERGED",
+    "34957": "MERGED",
+    "34994": "OPEN",
+    "35021": "OPEN",
+    "35024": "MERGED",
+    "35028": "MERGED",
+    "35027": "MERGED",
+    "35048": "MERGED"
+  },
+  "unattributed_markers": 0,
+  "malformed_markers": 0,
+  "malformed_marker_lines": [],
+  "suspected_typo_markers": 0,
+  "suspected_typo_marker_lines": [],
+  "composite_single_line_markers": 0,
+  "composite_single_line_marker_lines": [],
+  "blocked": true,
+  "epic_visit_cap": null,
+  "epic_visit_cap_epic": null,
+  "epic_visit_cap_calls": null,
+  "epic_visit_cap_error": null,
+  "epic_visit_cap_skipped": "another lane already blocks -- verdict is exit 1 without the cap",
+  "epic_visit_cap_dispatch": null,
+  "free_paths": [
+    "MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/README.md",
+    "MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/data/demandes_credit.csv",
+    "MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/data/generer_demandes_credit.py",
+    "MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb",
+    "MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/README.md",
+    "MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb",
+    "MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/README.md",
+    "MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/subject.md",
+    "MyIA.AI.Notebooks/CaseStudies/BoucleRevisable.cs",
+    "MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-CSharp.ipynb",
+    "MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-Python.ipynb",
+    "MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/README.md",
+    "MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/data/patients.csv",
+    "MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution/CaseStudy-02-Diagnostic-Medical-Python.ipynb",
+    "MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution/README.md",
+    "MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb",
+    "MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/README.md",
+    "MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/subject.md",
+    "MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/README.md",
+    "MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/data/patients_oncology.csv",
+    "MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/CaseStudy-03-Planification-Oncologie-Python.ipynb",
+    "MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/README.md",
+    "MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb",
+    "MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/README.md",
+    "MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/subject.md"
+  ],
+  "free_paths_size": 25,
+  "free_paths_truncated": true,
+  "intersection_summary": "156 fichiers bloques / 25 libres dans le scope",
+  "query_scope": "PATH_SCOPED",
+  "caller_empty_scope": [],
+  "creation_scope_globs": [],
+  "dead_scope_globs": {
+    "myia-po-2024:CoursIA": [
+      "MyIA.AI.Notebooks/ML/ApprentissageProfond/**"
+    ],
+    "myia-po-2027:CoursIA-2": [
+      "MyIA.AI.Notebooks/ML/SocleApprentissage/**"
+    ],
+    "myia-po-2028:CoursIA-2": [
+      "MyIA.AI.Notebooks/Probas/Recommenders/**"
+    ]
+  },
+  "open_pr_collisions": [
+    {
+      "number": 31589,
+      "title": "tp(09b) — les trois exercices de prompt security (groupe-avengers)",
+      "headRefName": "tp-msapp3in08-09b-exercices",
+      "lane": null,
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/GenAI/Texte/09b_Prompt_Security_RedTeam.ipynb"
+      ]
+    },
+    {
+      "number": 34976,
+      "title": "docs(lean): actualiser le statut du panel Gittins",
+      "headRefName": "fix/34905-gittins-panel-header",
+      "lane": "myia-po-2025:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/Probas/DecisionTheory/decision_theory_lean/Gittins/Panel.lean",
+        "MyIA.AI.Notebooks/Probas/DecisionTheory/decision_theory_lean/Gittins/Panel_en.lean"
+      ]
+    },
+    {
+      "number": 35112,
+      "title": "feat(physiqueml,#35037): nouveau carnet 16 — torchdiffeq, BoTorch et FilterPy",
+      "headRefName": "feature/35037-physiqueml-16",
+      "lane": "myia-po-2024:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-16-Outils-Production-TorchDiffEq-BoTorch-UKF-Python.ipynb"
+      ]
+    },
+    {
+      "number": 35107,
+      "title": "fix(mlc-02,#35075): cellule 34 — citer les valeurs affichees par la cellule 33",
+      "headRefName": "fix/35075-mlc02-cell34",
+      "lane": "myia-po-2024:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Rust.ipynb"
+      ]
+    },
+    {
+      "number": 34867,
+      "title": "docs(symbolicai,#34019): porter sur main les README de scripts, SymPy, Resharp et de la passerelle Z3, faits relus",
+      "headRefName": "feature/34019-readme-symbolicai",
+      "lane": "myia-po-2028:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Resharp/README.md",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/README.md",
+        "MyIA.AI.Notebooks/SymbolicAI/SymPy/README.md",
+        "MyIA.AI.Notebooks/SymbolicAI/scripts/README.md"
+      ]
+    },
+    {
+      "number": 34968,
+      "title": "feat(search,#30813): jumeau C# App-18c avec Optuna et Rustuna via Python.NET",
+      "headRefName": "feature/30813-app18c-csharp",
+      "lane": "myia-po-2028:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-18c-HyperparameterTuning-Rustuna-vs-Optuna-CSharp.ipynb",
+        "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb",
+        "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/README.md"
+      ]
+    },
+    {
+      "number": 35091,
+      "title": "feat(search,#35056): tranche 7 — le coeur automata vit dans Search-10, endpoint Kernel Gateway reel",
+      "headRefName": "feature/35056-t7-search10",
+      "lane": "myia-po-2024:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/Search/Part1-Foundations/README.md",
+        "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-10-SymbolicAutomata-Python.ipynb",
+        "MyIA.AI.Notebooks/Search/Part1-Foundations/automata_core.py",
+        "MyIA.AI.Notebooks/Search/Part1-Foundations/automata_service.py",
+        "MyIA.AI.Notebooks/Search/Part1-Foundations/requirements-automata.txt",
+        "MyIA.AI.Notebooks/Search/Part1-Foundations/test_automata_core.py",
+        "MyIA.AI.Notebooks/Search/Part1-Foundations/test_automata_notebook_endpoint.py"
+      ]
+    },
+    {
+      "number": 32225,
+      "title": "Rename(probas,#28540): les jumeaux Recommendeurs migrent vers Probas/Recommenders/",
+      "headRefName": "feature/28540-recommenders",
+      "lane": "myia-po-2028:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/ML.Net/ML-07c-Sona-Recommandeur-Generatif-Python.ipynb",
+        "MyIA.AI.Notebooks/Probas/Infer/Infer-13-Sequences.ipynb",
+        "MyIA.AI.Notebooks/Probas/Infer/Infer-15-Sparse-Gaussian-Process.ipynb",
+        "MyIA.AI.Notebooks/Probas/Infer/README.md",
+        "MyIA.AI.Notebooks/Probas/Infer/scripts/test_notebooks.py",
+        "MyIA.AI.Notebooks/Probas/Infer/tests/check_factor_graph_ownership.py",
+        "MyIA.AI.Notebooks/Probas/PyMC/PyMC-13-Sequences.ipynb",
+        "MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process-CSharp.ipynb",
+        "MyIA.AI.Notebooks/Probas/PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb",
+        "MyIA.AI.Notebooks/Probas/PyMC/README.md",
+        "MyIA.AI.Notebooks/Probas/PyMC/assets/readme/MANIFEST.md",
+        "MyIA.AI.Notebooks/Probas/README.md",
+        "MyIA.AI.Notebooks/Probas/Recommenders/Infer-14-Recommenders-CSharp.ipynb",
+        "MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb",
+        "MyIA.AI.Notebooks/Probas/Recommenders/README.md",
+        "MyIA.AI.Notebooks/Probas/Infer/Infer-14-Recommenders.ipynb",
+        "MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb"
+      ]
+    },
+    {
+      "number": 32401,
+      "title": "Refactor(lean,#29533): tranche MIMO — deplacement vers InformationTheory",
+      "headRefName": "fix/lean-mimo-realloc",
+      "lane": "myia-po-2027:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/ML/learning_theory_lean/PacLearning/PacFiniteBound.lean",
+        "MyIA.AI.Notebooks/ML/learning_theory_lean/PacLearning/PacFiniteBound_en.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-08-Theorie-De-L-Information-Des-Reseaux-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/README.md",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Bridge.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Bridge_en.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Converse.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Converse_en.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Descent.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Descent_en.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Lmmse.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Lmmse_en.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/NormTails.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/NormTails_en.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Objective.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Objective_en.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/README.md",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/lake-manifest.json",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/lakefile.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/lean-toolchain",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/README.md",
+        "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03b-PatternDatabases-Python.ipynb",
+        "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03b-PatternDatabases-Rust.ipynb",
+        "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11d-Descente-Sous-Budget-Python.ipynb",
+        "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-11d-Descente-Sous-Budget-Rust.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-05-KLS-Lean-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/README.md",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19-Detection-MIMO-Index-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19b-Borne-Chernoff-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19b-Borne-Chernoff-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-21-Capstone-MIMO-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/README.md",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/README.md",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-02-ERC20-Invariant-Lean-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/README.md",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/mimo_lean/Bridge.lean",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/mimo_lean/Bridge_en.lean",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/mimo_lean/Converse.lean",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/mimo_lean/Converse_en.lean",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/mimo_lean/Descent.lean",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/mimo_lean/Descent_en.lean",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/mimo_lean/Lmmse.lean",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/mimo_lean/Lmmse_en.lean",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/mimo_lean/NormTails.lean",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/mimo_lean/NormTails_en.lean",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/mimo_lean/Objective.lean",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/mimo_lean/Objective_en.lean",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/mimo_lean/README.md",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/mimo_lean/lake-manifest.json",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/mimo_lean/lakefile.lean",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/mimo_lean/lean-toolchain"
+      ]
+    },
+    {
+      "number": 35010,
+      "title": "feat(gametheory,#34962): modèle de microstructure à deux valeurs",
+      "headRefName": "feature/34962-microstructure-two-value",
+      "lane": "myia-ai-01:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-11f-Jeux-Globaux-Selection-Equilibre-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-11g-Microstructure-Ordres-Informes-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/README.md"
+      ]
+    },
+    {
+      "number": 34991,
+      "title": "rename(#31814): cours partenaire — six carnets research au canon QCPartner",
+      "headRefName": "feature/31814-qcpartner-canon",
+      "lane": "myia-po-2027:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/QuantConnect/docs/audits/esgf_mentions_audit_2026_05_28.md",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/README.md",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python_en.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/README.md",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python_en.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/README.en.md",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/README.md",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_en.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/01-ML-RandomForest/research.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/02-ML-XGBoost/research_en.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/03-Framework-Composite/research.ipynb"
+      ]
+    },
+    {
+      "number": 35025,
+      "title": "feat(physiqueml,#31341): PhysiqueML-09 — GP et optimisation bayésienne",
+      "headRefName": "feature/31341-physiqueml-09-gp-bayesopt",
+      "lane": "myia-po-2024:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-08-Operateurs-Neuronaux-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-09-Processus-Gaussiens-Optimisation-Bayesienne-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/README.md"
+      ]
+    },
+    {
+      "number": 35063,
+      "title": "feat(notebooks): jumeau C# de MLC-04b -- AdaBoost from scratch (lot 29, #34984)",
+      "headRefName": "nbcoder/auto-34984-mlc-04b-adaboost-from-scratch-csharp-86d767",
+      "lane": "myia-ai-01:vllm",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04b-AdaBoost-From-Scratch-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04b-AdaBoost-From-Scratch-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04b-AdaBoost-From-Scratch-Rust.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/README.md"
+      ]
+    },
+    {
+      "number": 35065,
+      "title": "feat(notebooks): jumeau C# de MLC-04 -- arbres, forets, ensembles (lot 29, #34983)",
+      "headRefName": "nbcoder/auto-34983-mlc-04-arbres-forets-ensembles-csharp-8afb01",
+      "lane": "myia-ai-01:vllm",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Rust.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/README.md"
+      ]
+    },
+    {
+      "number": 35067,
+      "title": "feat(notebooks): jumeau C# de MLC-03 -- regression lineaire et logistique (lot 29, #34982)",
+      "headRefName": "nbcoder/auto-34982-mlc-03-regression-lineaire-logistique-cs-be0ab0",
+      "lane": "myia-ai-01:vllm",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Rust.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/README.md"
+      ]
+    },
+    {
+      "number": 35073,
+      "title": "fix(gametheory,#35053): cellule de travail par énoncé dans les sept carnets GameTheory du parcours principal",
+      "headRefName": "fix/35053-gametheory-exercices",
+      "lane": "myia-po-2024:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-06-EvolutionTrust-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-07-ExtensiveForm-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-12-ReputationGames-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-13-ImperfectInfo-CFR-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-Python.ipynb"
+      ]
+    },
+    {
+      "number": 35122,
+      "title": "fix(search,#35103): Frontieres-03 C# — la cellule 22 appelle MapfOracle",
+      "headRefName": "fix/35103-mapforacle-cell22",
+      "lane": "myia-po-2024:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-03-MAPF-Guarantee-Audit-CSharp.ipynb"
+      ]
+    },
+    {
+      "number": 35168,
+      "title": "feat(tweety,#31611): carnet 07c, argumentation à revendications (CAF)",
+      "headRefName": "feature/31611-claim-augmented",
+      "lane": "myia-po-2025:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SymbolicAI/Tweety/README.md",
+        "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07-Extended-Frameworks-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-07c-Claim-Augmented-Python.ipynb"
+      ]
+    },
+    {
+      "number": 35136,
+      "title": "feat(ict,#35130): terrain 2 argumentation -- fiche pré-enregistrée et instrument",
+      "headRefName": "feat/35130-fiche-type-attaque",
+      "lane": "myia-po-2025:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ict/argumentation_type_attaque.py",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests/test_argumentation_type_attaque.py"
+      ]
+    },
+    {
+      "number": 35160,
+      "title": "Fix(lean,#1453): terrain P3 du panel — preuve trouvée par le harnais, rejetée à tort par sa garde, reprise de la trace",
+      "headRefName": "feature/1453-pass36-panel-tendsto",
+      "lane": "myia-po-2026:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-02-Jeux-Repetes-Lean-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/README.md",
+        "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames/Panel.lean",
+        "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames/Panel_en.lean",
+        "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/lakefile.lean",
+        "MyIA.AI.Notebooks/GameTheory/LEAN_INVENTORY.md"
+      ]
+    },
+    {
+      "number": 35156,
+      "title": "docs(probas,#13410): six lectures précisées dans probas-fondations (CLT et MCMC C#)",
+      "headRefName": "wt/vibe-relay-series-probas-fondations",
+      "lane": "myia-po-2025:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/Probas/Fondations/Probas-01-CLT-Theoreme-Central-Limite-CSharp.ipynb",
+        "MyIA.AI.Notebooks/Probas/Fondations/Probas-02-MCMC-Echantillonnage-Metropolis-CSharp.ipynb"
+      ]
+    },
+    {
+      "number": 35177,
+      "title": "feat(sudoku,#11703): Sudoku-19 montre le rejeu de trace et l'arrêt des règles",
+      "headRefName": "feature/11703-sudoku-stalled",
+      "lane": "myia-po-2025:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/Sudoku/Sudoku-19-Lean-Propagation-Lean.ipynb"
+      ]
+    },
+    {
+      "number": 35182,
+      "title": "feat(gametheory,#35178): Dynamics-09b, marchandage entre deux groupes et Red King culturel",
+      "headRefName": "feature/dyn09b-red-king",
+      "lane": "myia-po-2025:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-09b-Marchandage-Deux-Populations-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/Dynamics/README.md"
+      ]
+    },
+    {
+      "number": 35184,
+      "title": "docs(sciences,#34360): énoncer le contrat des cinq points dans le hub et le relier depuis les séries",
+      "headRefName": "feature/34360-contrat-cinq-points",
+      "lane": "myia-po-2025:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Biologie/README.md",
+        "MyIA.AI.Notebooks/SciencesCalcul/Geographie/README.md",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/README.md",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/README.md",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/README.md",
+        "MyIA.AI.Notebooks/SciencesCalcul/README.md"
+      ]
+    },
+    {
+      "number": 34772,
+      "title": "fix(34401): SocialChoice lot 2 — H1 identity token ChoixSocial (28 notebooks)",
+      "headRefName": "fix/34401-lot2-socialchoice-titre",
+      "lane": "myia-po-2027:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01b-Lean-SocialChoice-Formal-Lean.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-02-Stable-Marriage-Gale-Shapley-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-03-Voting-Methods-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-04-Computational-Aggregation-SAT-Z3-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-05-Gibbard-Satterthwaite-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-05-Gibbard-Satterthwaite-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-05-Gibbard-Satterthwaite-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-06-Mobius-Aggregation-Pouvoir-Manipulation-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-06-Mobius-Aggregation-Pouvoir-Manipulation-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-06-Mobius-Aggregation-Pouvoir-Manipulation-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-06b-Mobius-Coalitions-Lean-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-06b-Mobius-Coalitions-Lean-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-06b-Mobius-Coalitions-Lean-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-08-Kemeny-RankedPairs-Dodgson-Rust.ipynb"
+      ]
+    },
+    {
+      "number": 35158,
+      "title": "feat(notebooks): jumeaux C# de Droit-02, Droit-04 et Droit-05 -- lot 30 (#35080)",
+      "headRefName": "ai01-vllm/lot30-droit-csharp",
+      "lane": "myia-ai-01:vllm",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-02-Contournements-Fiscaux-Regle-Trou-Plafond-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-02-Contournements-Fiscaux-Regle-Trou-Plafond-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-02-Contournements-Fiscaux-Regle-Trou-Plafond-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-04-Reouverture-Revision-Probatoire-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-04-Reouverture-Revision-Probatoire-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-04-Reouverture-Revision-Probatoire-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-05-Prescription-Extinctive-Compter-Des-Delais-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-05-Prescription-Extinctive-Compter-Des-Delais-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Droit/Droit-05-Prescription-Extinctive-Compter-Des-Delais-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Droit/README.md"
+      ]
+    },
+    {
+      "number": 34334,
+      "title": "fix(audio,#22642): P4 consomme character_id et fishaudio_text de P3",
+      "headRefName": "feature/22642-p4-contract",
+      "lane": "myia-po-2023:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-10-Annotation-Prosodique-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb"
+      ]
+    },
+    {
+      "number": 35173,
+      "title": "docs(info,#34209): références publiques à la place des chemins privés (53 carnets)",
+      "headRefName": "docs/34209-info",
+      "lane": "myia-po-2025:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/Automata-02-ExpressionsRegulieres-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/Automata-02-ExpressionsRegulieres-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/Automata-02-ExpressionsRegulieres-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03e-Barrieres-Exposants-WordRAM-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03g-Trois-Barrieres-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03h-ExposantProduitMatriciel-NineQuarts-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03h-ExposantProduitMatriciel-NineQuarts-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03h-ExposantProduitMatriciel-NineQuarts-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03i-ExposantLogarithmique-Fourier-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-04b-OnlineConjectures-Secretary-KServer-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-04b-OnlineConjectures-Secretary-KServer-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-ClassicalAtHeart-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-ClassicalAtHeart-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-ClassicalAtHeart-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07c-LeBilanMathocalypse-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07c-LeBilanMathocalypse-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07c-LeBilanMathocalypse-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07d-ProgrammationLineaire-FortementPolynomiale-Smale9-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08-WolframRule30Aleatoire-Rule110Universelle-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08-WolframRule30Aleatoire-Rule110Universelle-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08b-CombinateursSKI-TagDePost-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08b-CombinateursSKI-TagDePost-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08b-CombinateursSKI-TagDePost-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08g-Regle110AG-Compression-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04c-CodageArithmetique-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-04c-CodageArithmetique-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06c-Prior-Universel-Melange-Bayesien-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06c-Prior-Universel-Melange-Bayesien-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06c-Prior-Universel-Melange-Bayesien-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-10-Tait-PlusCourtProgramme-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-10-Tait-PlusCourtProgramme-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-10-Tait-PlusCourtProgramme-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-04-Le-Signal-Dans-Le-Canal-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-04-Le-Signal-Dans-Le-Canal-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-04-Le-Signal-Dans-Le-Canal-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05-Temps-Frequence-Spectrogramme-Ondelettes-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05-Temps-Frequence-Spectrogramme-Ondelettes-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-05-Temps-Frequence-Spectrogramme-Ondelettes-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06-Le-Signal-Multidimensionnel-Image-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06-Le-Signal-Multidimensionnel-Image-Python.ipynb"
+      ]
+    },
+    {
+      "number": 35187,
+      "title": "docs(sciencescalcul,#34019): réécritures d'Integrales, Numerique et SignalProcessing reprises des branches astra, faits de main gardés",
+      "headRefName": "feature/34019-readme-sciences-calcul",
+      "lane": "myia-po-2028:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/README.md",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/assets/readme/MANIFEST.md",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/assets/readme/bords.png",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/assets/readme/filtrage.png",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/assets/readme/spectrogramme.png",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/README.md",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/assets/readme/MANIFEST.md",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/assets/readme/triangle.png",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/README.md",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/assets/readme/MANIFEST.md",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/assets/readme/champ.png",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/assets/readme/choc.png",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/assets/readme/ordre.png"
+      ]
+    },
+    {
+      "number": 35175,
+      "title": "docs(lean,#34209): références publiques à la place des chemins privés (24 carnets)",
+      "headRefName": "docs/34209-lean",
+      "lane": "myia-po-2025:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-02-Tao-Lean-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-05b-KLS-Song-Zhang-O1-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-10-Reflexion-Thurston-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-10-Reflexion-Thurston-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-15-Pisot-Substitution-Conjecture-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-17-Digestion-Preuve-Generee-IA-Sous-Espace-Invariant-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-10-Fractran-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-12-Hypergraphe-Physique-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-13-Metamathematique-Empirique-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-02-Dependent-Types-Lean.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-06-Mathlib-Essentials-Lean.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13f-Correlation-Bell-Vide-Lean-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13g-CGLMP-Mesures-Optimales-Lean-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13h-Maps-PPT-Borne-Lean-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13i-JeuxNonLocaux-I3322-Lean-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-26-Munkres-Tribute-Lean.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-46-Conjecture-De-Vaught-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-47-Ultrafiltres-Tao-Sheydvasser-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-01c-Verisoftbench-Banc-Depots-Reels-Lean-Python.ipynb"
+      ]
+    },
+    {
+      "number": 35151,
+      "title": "Docs(notebooks,#13410): densite pedagogique sciencescalcul-informatique-automata -- fournee par sous-serie (2 carnets)",
+      "headRefName": "wt/vibe-relay-series-sciencescalcul-informatique-automata",
+      "lane": "myia-po-2025:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/Automata-01-AutomatesFinis-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/Automata-01-AutomatesFinis-Rust.ipynb"
+      ]
+    },
+    {
+      "number": 35153,
+      "title": "Docs(notebooks,#13410): densite pedagogique sciencescalcul-informatique-compressio -- fournee par sous-serie (2 carnets)",
+      "headRefName": "wt/vibe-relay-series-sciencescalcul-informatique-compressio",
+      "lane": "myia-po-2025:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-02-HuffmanCanonique-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-03-LZ77-CSharp.ipynb"
+      ]
+    },
+    {
+      "number": 35150,
+      "title": "Docs(notebooks,#13410): densite pedagogique symbolicai-smt -- fournee par sous-serie (4 carnets)",
+      "headRefName": "wt/vibe-relay-series-symbolicai-smt",
+      "lane": "myia-po-2025:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-10-Cryptarithmetic-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-10-Cryptarithmetic-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-10-Cryptarithmetic-Rust.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13b-UnsatCores-MUS-CSharp.ipynb"
+      ]
+    },
+    {
+      "number": 35171,
+      "title": "Docs(notebooks,#13410): densite pedagogique symbolicai-semanticweb -- fournee par sous-serie (3 carnets)",
+      "headRefName": "wt/vibe-relay-series-symbolicai-semanticweb",
+      "lane": "myia-po-2025:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-03b-Operations-Avancees-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-14-Coup-Ontologique-CSharp.ipynb"
+      ]
+    },
+    {
+      "number": 35138,
+      "title": "docs(prose,#34647): corriger les phrases fausses des carnets Riemann200 04, 06, 07 et 09",
+      "headRefName": "fix/34647-riemann200-prose",
+      "lane": "myia-po-2025:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/04-integrale-riemann.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/06-surface-riemann.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/07-geometrie-riemannienne.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/09-riemann-lebesgue-fourier.ipynb"
+      ]
+    },
+    {
+      "number": 35123,
+      "title": "docs(biologie,#28135): index de la série — sections Évolution et Neurones, listes de carnets à jour",
+      "headRefName": "docs/28135-index-biologie",
+      "lane": "myia-po-2025:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Biologie/index.qmd"
+      ]
+    },
+    {
+      "number": 35155,
+      "title": "docs(complexity,#19297): blocs de fin de sept carnets Complexity (127/128)",
+      "headRefName": "feature/19297-complexity-blocs-de-fin",
+      "lane": "myia-po-2027:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03j-QIP-Deux-Messages-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08d-IndependanceProuvee-BusyBeaver-Covering-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08d-IndependanceProuvee-BusyBeaver-Covering-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08d-IndependanceProuvee-BusyBeaver-Covering-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08e-NF-MachinesCompteARebours-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08e-NF-MachinesCompteARebours-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08e-NF-MachinesCompteARebours-Rust.ipynb"
+      ]
+    },
+    {
+      "number": 35167,
+      "title": "docs(smt,#34209): référence publique à la place du chemin privé dans la série Z3 (60 carnets)",
+      "headRefName": "docs/34209-smt",
+      "lane": "myia-po-2025:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-02-Sudoku-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-03-Tactics-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-03-Tactics-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-04-Strings-Regex-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-04-Strings-Regex-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-05-Quantifiers-Proofs-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-05-Quantifiers-Proofs-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-06-Advanced-Optimization-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-06-Advanced-Optimization-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-08-Ordonnancement-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-08-Ordonnancement-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-08-Ordonnancement-Rust.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-Rust.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-11-Graph-Coloring-Rust.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-12-Real-Arithmetic-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-12-Real-Arithmetic-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Rust.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13b-UnsatCores-MUS-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13b-UnsatCores-MUS-Rust.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-14-BitVectors-Overflow-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-14-BitVectors-Overflow-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-15-Nested-Arrays-2D-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-15-Nested-Arrays-2D-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16-Meal-Planner-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16c-Meal-Planner-Patient-Capstone-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16c-Meal-Planner-Patient-Capstone-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16d-Meal-Planner-Convergence-Scale-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16d-Meal-Planner-Convergence-Scale-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16e-Meal-Planner-Optimize-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16e-Meal-Planner-Optimize-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-17-Array-Theory-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-17-Array-Theory-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-17-Array-Theory-Rust.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-18-Sudoku-Modes-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-18-Sudoku-Modes-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-18-Sudoku-Modes-Rust.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-03-Sudoku-Modes-Comparison-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-04-Array-Theory-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-06-Meal-Planner-Modelisation-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-10-Witness-Generation-Automata-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-12-Graph-Coloring-Petersen-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-17-Unsat-Cores-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-18-Einsteins-Riddle-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.ipynb"
+      ]
+    },
+    {
+      "number": 35169,
+      "title": "docs(gametheory,#34209): références publiques à la place des chemins privés (59 carnets)",
+      "headRefName": "docs/34209-gametheory",
+      "lane": "myia-po-2025:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-02-Assistance-Games-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-02-Assistance-Games-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-02-Assistance-Games-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-06-Preuves-Bornees-Cout-du-Raisonnement-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-06-Preuves-Bornees-Cout-du-Raisonnement-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-06-Preuves-Bornees-Cout-du-Raisonnement-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-01-Setup-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-02-NormalForm-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-02-NormalForm-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-02-NormalForm-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-02e-IESDS-Rationalisation-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-02e-IESDS-Rationalisation-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-02e-IESDS-Rationalisation-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-04-NashEquilibrium-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-04-NashEquilibrium-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-04e-Reflective-Oracles-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-04i-Utilite-Esperee-Risque-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-04j-Rationalisabilite-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-04j-Rationalisabilite-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-04l-Complexite-PPAD-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-05-ZeroSum-Minimax-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-05-ZeroSum-Minimax-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-05c-KKT-Dualite-Lagrangienne-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-05c-KKT-Dualite-Lagrangienne-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-05c-KKT-Dualite-Lagrangienne-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-06-EvolutionTrust-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-06i-Ensembles-Limites-Poincare-Bendixson-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-06i-Ensembles-Limites-Poincare-Bendixson-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-07-ExtensiveForm-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-08-CombinatorialGames-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-08-CombinatorialGames-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-08-CombinatorialGames-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-09-BackwardInduction-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-09-BackwardInduction-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-09d-Stackelberg-PPO-Co-Design-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-09d-Stackelberg-PPO-Co-Design-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-10-ForwardInduction-SPE-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-10-ForwardInduction-SPE-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-10-ForwardInduction-SPE-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-11-BayesianGames-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-11-BayesianGames-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-11-BayesianGames-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-12-ReputationGames-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-12-ReputationGames-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-13-ImperfectInfo-CFR-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-13-ImperfectInfo-CFR-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-14-DifferentialGames-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-14c-Jeux-Spatiaux-Cooperation-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-14c-Jeux-Spatiaux-Cooperation-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-15-CooperativeGames-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-15-CooperativeGames-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-16-MechanismDesign-Rust.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-16h-Cooperation-LLM-Rust.ipynb"
+      ]
+    },
+    {
+      "number": 35154,
+      "title": "feat(gametheory,#34575): 04l PPAD — accrétion from scratch C# (BCL seule) reprise sur main",
+      "headRefName": "feature/34575-04l-csharp-twin",
+      "lane": "myia-po-2024:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-04k-Equilibre-Correle-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-04l-Complexite-PPAD-From-Scratch-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-05-ZeroSum-Minimax-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/README.md"
+      ]
+    },
+    {
+      "number": 34707,
+      "title": "fix(notebook,#34401): lot 1 — H1 GameTheory-04k des jumeaux 04k",
+      "headRefName": "fix/34401-lot1-gametheory-04k-titre",
+      "lane": "myia-po-2027:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-04k-Equilibre-Correle-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-04k-Equilibre-Correle-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-04k-Equilibre-Correle-Rust.ipynb"
+      ]
+    },
+    {
+      "number": 35043,
+      "title": "feat(physiqueml,#35036): add PhysicsNeMo Darcy operator notebook",
+      "headRefName": "feature/31341-physiqueml-14-physicsnemo",
+      "lane": "myia-po-2024:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-13-DeepXDE-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-14-PhysicsNeMo-NeuralOperator-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/README.md"
+      ]
+    },
+    {
+      "number": 35074,
+      "title": "fix(#34920): le chargeur Python.NET expose la version de CPython, les ponts l'impriment",
+      "headRefName": "fix/34920-pythonnet-loader-version",
+      "lane": "myia-po-2023:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/Config/PythonNetLoader.cs",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19-EnjeuBattery-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35b-HumorCausalPairs-SAE-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-CSharp.ipynb"
+      ]
+    },
+    {
+      "number": 35159,
+      "title": "feat(notebooks): jumeaux C# de Echelles-02 a 06 -- lot 32 (#35139)",
+      "headRefName": "ai01-vllm/lot32-echelles-csharp",
+      "lane": "myia-ai-01:vllm",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-02-Echelles-Temps-Physique-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-03-Masses-Energies-Proton-Astrophysiques-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-04-Unites-Naturelles-Constantes-Fondamentales-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-05-Nombres-Sans-Dimension-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-05-Nombres-Sans-Dimension-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-05-Nombres-Sans-Dimension-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-06-Analyse-Dimensionnelle-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/README.md"
+      ]
+    },
+    {
+      "number": 35149,
+      "title": "feat(notebooks): jumeau Rust de SL-01 -- apprentissage logique (lot 31, #35116)",
+      "headRefName": "nbcoder/auto-35116-sl-01-logicallearning-rust-90676c",
+      "lane": "myia-ai-01:vllm",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/README.md",
+        "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-01-LogicalLearning-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-01-LogicalLearning-Rust.ipynb"
+      ]
+    },
+    {
+      "number": 35137,
+      "title": "feat(sciences-calcul,#34725): jumeaux Rust des carnets Serre100 20, 20b et 20c",
+      "headRefName": "nbcoder/lot5-34725-serre-b",
+      "lane": "myia-po-2025:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/README.md",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-20-sylow-p-sous-groupes-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-20-sylow-p-sous-groupes-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-20b-groupes-abeliens-finis-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-20b-groupes-abeliens-finis-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-20c-cohomologie-groupe-calculee-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-20c-cohomologie-groupe-calculee-Rust.ipynb"
+      ]
+    },
+    {
+      "number": 35179,
+      "title": "docs(notebooks,#34209): références publiques à la place des chemins privés — IA générative, probabilités, ICT, QuantConnect, ML, recherche, jeux (65 carnets)",
+      "headRefName": "docs/34209-autres-2",
+      "lane": "myia-po-2025:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-17-MultiAgent-RL-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-18c-Humour-Banc-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-10-Manipulation-Strategique-MultiWinner-Python.ipynb",
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-10-Manipulation-Strategique-MultiWinner-Rust.ipynb",
+        "MyIA.AI.Notebooks/GenAI/3D/Gen3D-07-Flow-Matching-Voxel-Joint-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/3D/Gen3D-13-Jouet-64-Voxels-GPU-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-13-Dialogue-Audio-LLM-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Audio/02-Advanced/Audio-02-14-Transcription-Audio-ASR-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Musique/Audio-04-20-Separation-Avancee-Qualite-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/04-Voix/Audio-04-19-Evaluation-MOS-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FineTuning/FT-07-Anatomie-Memoire-Entrainement-Parallelismes-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Image/04-Applications/Image-04-6-AesCode-Visual-Documents-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0c-Low-Complexity-Art-CSharp.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0c-Low-Complexity-Art-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-1-GANs-Portraits-Moment-NFT-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-2-DiscoDiffusion-CLIP-Guided-Diffusion-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-3-CLIPasso-Semantic-Sketching-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/PostTraining/PT-15b-geometrie_features_sae-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Security/Oversight/Security-02-Oversight-Scaling-Laws-Analytics-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Security/Oversight/Security-06-Backdoor-Dormant-Neurons-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Security/Oversight/Security-07-Backdoor-Detection-Spectral-Clustering-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Security/Tooling/Security-10-Tooling-MCP-Audit-DataGouv-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Texte/Texte-22b-Profil_Cognitif_CHC-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Texte/Texte-24-Generative_Agents_MiniMonde-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-05-ModelesBoucles-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-06-WhiteMatter-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-16b-ModeleLePlusSimple-MDL-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35-HumorCausalProbe-Pilot-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35d-HumorTypologyBreakdown-SAE-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36f-FLens-SpecParam-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-38-SLens-SelfLocation-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-SAE-JLens-TeteATete-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/PostTraining/RLPT-03-Reward-Hacking-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-17-Reward-Tampering-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-17-Reward-Tampering-Rust.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.14b-XAI-Shap-Attribution-Causal-Bridge.ipynb",
+        "MyIA.AI.Notebooks/Probas/Applications/BoTorch-01-Optimisation-Bayesienne-Python.ipynb",
+        "MyIA.AI.Notebooks/Probas/Applications/Drake-01-Propagation-Incertitude-CSharp.ipynb",
+        "MyIA.AI.Notebooks/Probas/Applications/Drake-01-Propagation-Incertitude-Python.ipynb",
+        "MyIA.AI.Notebooks/Probas/Applications/Marches/Marches-01-Retour-Polya-Watson-CSharp.ipynb",
+        "MyIA.AI.Notebooks/Probas/Applications/Marches/Marches-01-Retour-Polya-Watson-Python.ipynb",
+        "MyIA.AI.Notebooks/Probas/Causalite/Causalite-01-Calcul-Do-CSharp.ipynb",
+        "MyIA.AI.Notebooks/Probas/Causalite/Causalite-06-Quasi-Experimentales-CSharp.ipynb",
+        "MyIA.AI.Notebooks/Probas/Causalite/Causalite-06-Quasi-Experimentales-Python.ipynb",
+        "MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01-EDT-CDT-CCDT-UDT-Python.ipynb",
+        "MyIA.AI.Notebooks/Probas/Fondations/Probas-03-Coherence-Pari-Hollandais-Python.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-03-What-DL-Can-Predict-Python.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-20c-Regression-Canonical-Anchoring-Python.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-23c-TimesFM-Foundation-Models-Python.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-42-Alpha-Mining-Evolution-Python.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-43-Diffusion-Series-Synthetiques-Python.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-46-External-Etalon-FinanceBench-Python.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-47-Ecologie-Marche-Python.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/research/QCResearch-13-IV-Rank-Strike-Clusters-Python.ipynb",
+        "MyIA.AI.Notebooks/Search/Part1-Foundations/Search-05b-NaturalEvolutionStrategies-Python.ipynb",
+        "MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-02-Factorio-Balancer-CSharp.ipynb",
+        "MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-02-Factorio-Balancer-Python.ipynb",
+        "MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-10-NeuralDiving-Coloration-Python.ipynb",
+        "MyIA.AI.Notebooks/Sudoku/Sudoku-23-AlexNot-ProgramSearch-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-05d-Quatre-Bras-LLM-Solveur-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Clips/CLIPS-02-Facteurs-De-Certitude-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-ModalLogic-CSharp.ipynb"
+      ]
+    },
+    {
+      "number": 35135,
+      "title": "feat(sciences-calcul,#34725): jumeaux Rust des carnets Serre100 13, 17, 18 et 26",
+      "headRefName": "nbcoder/lot5-34725-serre-a",
+      "lane": "myia-po-2025:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/README.md",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-13-jacobi-kronecker-reciprocite-II-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-13-jacobi-kronecker-reciprocite-II-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-17-chebotarev-frobenius-types-cycles-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-17-chebotarev-frobenius-types-cycles-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-18-discriminant-ramification-critere-dedekind-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-18-discriminant-ramification-critere-dedekind-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-26-trois-carres-legendre-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-26-trois-carres-legendre-Rust.ipynb"
+      ]
+    },
+    {
+      "number": 35126,
+      "title": "feat(sciences-calcul,#35124): Dynamiques-03, deux figures pour la fonction de carte et la fiabilité de l'ordre",
+      "headRefName": "feature/29868-figure-cartes-geniques",
+      "lane": "myia-po-2025:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Dynamiques/Dynamiques-03-Mendel-Sturtevant-Cartes-Geniques-Python.ipynb"
+      ]
+    },
+    {
+      "number": 35146,
+      "title": "feat(ict,#35086): nommer « occupation finale » la courbe B et publier premier passage et maintien",
+      "headRefName": "feat/35086-occupation-finale",
+      "lane": "myia-po-2025:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ict/first_passage.py",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ict/reversibility_budget.py",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ict/strate6_s1_trois_mesures.py",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests/test_first_passage.py",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests/test_reversibility_budget.py",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests/test_strate6_s1_trois_mesures.py"
+      ]
+    },
+    {
+      "number": 35118,
+      "title": "rename(#16231,#31811): NLP 08/09 au canon + re-execution SW-11d",
+      "headRefName": "feature/31811-nlp-08-09",
+      "lane": "myia-po-2028:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-CSharp.ipynb",
+        "MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb",
+        "MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb",
+        "MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb",
+        "MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb",
+        "MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb",
+        "MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-CSharp.ipynb",
+        "MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb",
+        "MyIA.AI.Notebooks/NLP/NLP-12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb",
+        "MyIA.AI.Notebooks/NLP/README.md",
+        "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11d-CurriculumGraph-Python.ipynb",
+        "MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb",
+        "MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb",
+        "MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb",
+        "MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb"
+      ]
+    },
+    {
+      "number": 35145,
+      "title": "feat(ict,#32077): organe Ruzsa à loi de groupe déclarée et étalonnage du tore 3×3",
+      "headRefName": "feat/32077-etalon-tore-ruzsa",
+      "lane": "myia-po-2025:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ict/etalon_tore_ruzsa.py",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ict/results/etalon_tore_ruzsa.json",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests/test_etalon_tore_ruzsa.py",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ruzsa.py"
+      ]
+    },
+    {
+      "number": 34989,
+      "title": "rename(ml,#27170): tranche 2.10-2.16 -> MLC-10..MLC-16 (17 carnets)",
+      "headRefName": "feature/27170-mlc-lot2",
+      "lane": "myia-po-2027:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/ML/AgentsDonnees/README.md",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05d-Derive-Distribution-Deploiement-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07c-SVM-SOTA-Comparison-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09b-GenEFT-Theorie-Effective-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09c-Grokking-Diagrammes-Phases-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09d-Features-Circulaires-Helice-Nombres-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09f-Grokking-Theorie-Effective-Lean.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-10-Optimisation-Hyperparametres-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-11-Regularisation-Sparse-LASSO-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-11b-Proximal-Operators-From-Scratch-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-11b-Proximal-Operators-From-Scratch-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-11c-Lasso-SOTA-Comparison-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-11d-Optimisation-ADMM-From-Scratch-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-11d-Optimisation-ADMM-From-Scratch-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-11e-CVXPY-Optimisation-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-11e-CVXPY-Optimisation-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-11f-Comparaison-Optimisation-Convexe-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-12-Donnees-Desequilibrees-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-13-Analyse-Erreurs-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-13-Analyse-Erreurs-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-14-Explicabilite-SHAP-LIME-Contrefactuels-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-14b-XAI-Shap-Attribution-Causal-Bridge-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-15-Donnee-Comme-Responsabilite-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-16-FGD-Representations-Adaptatives-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/README.md",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/requirements.txt",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.14-Debug-Entrainement-N-Apprend-Pas-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ML.Net/ML-04-Evaluation-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/README.md",
+        "MyIA.AI.Notebooks/Probas/Causalite/Causalite-01-Calcul-Do-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.10-Optimisation-Hyperparametres.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11b-Proximal-Operators-From-Scratch-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11b-Proximal-Operators-From-Scratch.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11c-Lasso-SOTA-Comparison.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11d-Optimisation-ADMM-From-Scratch-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11d-Optimisation-ADMM-From-Scratch.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11f-Comparaison-Optimisation-Convexe.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.12-Donnees-Desequilibrees.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.14b-XAI-Shap-Attribution-Causal-Bridge.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.15-Donnee-Comme-Responsabilite-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.16-FGD-Representations-Adaptatives-Python.ipynb"
+      ]
+    },
+    {
+      "number": 34718,
+      "title": "feat(dl-08a,#30874): accretion C# from scratch, representations contrastives",
+      "headRefName": "feature/30874-dl08-csharp",
+      "lane": "myia-po-2024:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-08-Representations-Contrastives-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-08a-Representations-Contrastives-From-Scratch-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/README.md"
+      ]
+    },
+    {
+      "number": 35119,
+      "title": "feat(complexity,#35093): Complexity-03q — Strassen est une dualité conique, le pont 03h ↔ 03n",
+      "headRefName": "feature/complexity-03q-tensor-geometry",
+      "lane": "myia-po-2024:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03p-TroisCorps-PSPACE-ReductionTQBF-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03q-Strassen-Dualite-Conique-Tripode-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/README.md"
+      ]
+    },
+    {
+      "number": 35051,
+      "title": "fix(notebook,#34920): InfoQuant-03 — F(T) = r(T) pour le point defini par la coupure, plus de borne inferieure",
+      "headRefName": "fix/34920-infoquant03-borne",
+      "lane": "myia-po-2023:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Rust.ipynb"
+      ]
+    },
+    {
+      "number": 35108,
+      "title": "feat(z3,#35056): tranche 2 — le coeur Sudoku vit dans Z3-02, module retire",
+      "headRefName": "feature/35056-tranche-2-z3-02",
+      "lane": "myia-po-2023:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/README.md",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-02-Sudoku-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/README.md",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/run_gateway.py",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_02_notebook_endpoint.py",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_sudoku_core.py",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/z3_sudoku_core.py",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_flagship_endpoint.py"
+      ]
+    },
+    {
+      "number": 35157,
+      "title": "feat(search,#35056): tranche 8 — le service TSP habite MGS-07-TSP-CSharp sous Kernel Gateway",
+      "headRefName": "feature/35056-mgs-tsp-gateway",
+      "lane": "myia-po-2028:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/MGS-07-TSP-CSharp.ipynb",
+        "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/README.md",
+        "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/mgs_tsp_core.py",
+        "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/mgs_tsp_gateway_driver.py",
+        "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/mgs_tsp_service.py",
+        "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/requirements-mgs-tsp.txt",
+        "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/test_mgs_tsp_core.py",
+        "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/test_mgs_tsp_gateway_driver.py",
+        "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/test_mgs_tsp_notebook_endpoint.py",
+        "MyIA.AI.Notebooks/Sudoku/scripts/recipe_evolution.py",
+        "MyIA.AI.Notebooks/Sudoku/tests/test_recipe_kernel.py"
+      ]
+    },
+    {
+      "number": 34189,
+      "title": "rename(#28195): G4 — renumérotation de la bande ICT 10–15 (42 carnets, dossier ICT-11-Capstone-PhiFK)",
+      "headRefName": "feature/28195-g4-band-10-15",
+      "lane": "myia-po-2023:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/GenAI/SemanticKernel/eval-pilots/README.md",
+        "MyIA.AI.Notebooks/GenAI/SemanticKernel/eval-pilots/distill_charge_vraie.md",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-0-Framing.md",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-PhiTrajectories-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05c-AnalogCognitionWaves-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08d-InhibitedActionAnimat-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/README.md",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-09b-DecroisementDynamiqueObservable-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-10-FreeEnergySurprise-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-10-FreeEnergySurprise-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-10b-ActiveInferenceEFE-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-10c-DouleurComplexiteNonCapturee-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15-IntegratedComplexity-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15-IntegratedComplexity-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15b-SensitivityCanonicity-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15c-MetaProxyObstruction-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15c-MetaProxyObstruction-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15c-obstruction-heatmap.png",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15d-CechObstruction-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15d-CechObstruction-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15d-cech-verdict.png",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15e-Bridge2-RecoverabilityAgency-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15e-Bridge2-RecoverabilityAgency-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15f-Bridge1bis-DecoupledFamily-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15f-Bridge1bis-DecoupledFamily-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15g-EmpiricalHuangExploitation-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15h-Bridge1bis-AsymmetricFamily-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15h-Bridge1bis-AsymmetricFamily-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15i-Bridge1bis-2DLandscape-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15i-Bridge1bis-2DLandscape-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15j-NerveDiscriminant-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15j-NerveDiscriminant-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15j-ceb1-by-substrat.png",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15k-RecollementMacroCells-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15k-RecollementMacroCells-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15k-RecollementMacroCells-Rust.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15l-IndependanceGenerateur-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15l-IndependanceGenerateur-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-Annexe-ProxyContextuality-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-Annexe-ProxyContextuality-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/README.md",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11b-BancRecollementLectures-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11b-BancRecollementLectures-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12-MDLTwoPartCode-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-12b-ModeleLePlusSimple-MDL-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13d-MUHFibreTegmark-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14-ArrowOfTimeReversibilization-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14-fleches-comparaison.png",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ReversibilityBudget-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ReversibilityBudget-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14d-WolframClasses-ThermoSignature-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-EnjeuBattery-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15b-EnjeuBattery-Raffinement-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15b-EnjeuBattery-Raffinement-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18-ArrowOfTimeReversibilization-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19-EnjeuBattery-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19c-EnjeuBattery-From-Scratch-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-34-BancRecollementLectures-Rust.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-35e-HumorCompression-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Argumentation-BeliefTrajectories-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/README.md",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/assets/readme/MANIFEST.md",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ict/measure_15k_native.py",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ict/recollement_15k.py",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ict/results/ict15k_native_aggregate.json",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ict/strate6_s1_adoption.py",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ict/tests/test_recollement_15k.py",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ict/wolfram_step.py",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-20-FeatureCatastrophes-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-20-FeatureCatastrophes-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42b-InoculationBifurcation-9B-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-42b-InoculationBifurcation-9B-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-47-PainAxisDistillation-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/results/ict16/axe3_non_jouet.json",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/scripts/ict16_axe3_non_jouet.py",
+        "MyIA.AI.Notebooks/IIT/README.md",
+        "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-16-ModelesMinimaux-ReseauxDeRegles-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-17-ModelesMinimaux-EvolutionAdaptative-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03p-TroisCorps-PSPACE-ReductionTQBF-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-03p-TroisCorps-PSPACE-ReductionTQBF-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08c-MachinesDeGoedel-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08c-MachinesDeGoedel-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08c-MachinesDeGoedel-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-01-Echelle-Longueurs-Planck-Univers-Observable-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Obs-04-Recollement-Strate6-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-03-PFR-Lean.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-05-Coherence-et-Temoin-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-05-Coherence-et-Temoin-Rust.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14-FreeEnergySurprise-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14-FreeEnergySurprise-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ActiveInferenceEFE-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14c-DouleurComplexiteNonCapturee-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15b-SensitivityCanonicity-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15c-MetaProxyObstruction-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15c-MetaProxyObstruction-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15c-obstruction-heatmap.png",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15d-CechObstruction-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15d-CechObstruction-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15d-cech-verdict.png",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15e-Bridge2-RecoverabilityAgency-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15e-Bridge2-RecoverabilityAgency-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15f-Bridge1bis-DecoupledFamily-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15f-Bridge1bis-DecoupledFamily-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15g-EmpiricalHuangExploitation-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15h-Bridge1bis-AsymmetricFamily-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15h-Bridge1bis-AsymmetricFamily-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15i-Bridge1bis-2DLandscape-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15i-Bridge1bis-2DLandscape-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15j-NerveDiscriminant-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15j-NerveDiscriminant-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15j-ceb1-by-substrat.png",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15k-RecollementMacroCells-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15k-RecollementMacroCells-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15k-RecollementMacroCells-Rust.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15l-IndependanceGenerateur-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15l-IndependanceGenerateur-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Annexe-ProxyContextuality-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Annexe-ProxyContextuality-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/README.md",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-34-BancRecollementLectures-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-34-BancRecollementLectures-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-16-MDLTwoPartCode-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-16b-ModeleLePlusSimple-MDL-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-MUH-FibreTegmark-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18-ArrowOfTimeReversibilization-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18-fleches-comparaison.png",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18b-ReversibilityBudget-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18b-ReversibilityBudget-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-48-WolframClasses-ThermoSignature-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19-EnjeuBattery-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19b-EnjeuBattery-Raffinement-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19b-EnjeuBattery-Raffinement-Python.ipynb"
+      ]
+    },
+    {
+      "number": 35190,
+      "title": "docs(search,#34883): garanties et coûts conditionnels des trois familles",
+      "headRefName": "docs/34883-search-garanties",
+      "lane": "myia-po-2028:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/Search/README.md"
+      ]
+    },
+    {
+      "number": 35191,
+      "title": "feat(sciences-calcul,#35132): jumeaux Rust std des carnets Serre100 02, 07, 09 et 16",
+      "headRefName": "nbcoder/lot6-35132-serre-a",
+      "lane": null,
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/README.md",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-02-valeurs-zeta-multiples-finies-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-02-valeurs-zeta-multiples-finies-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-07-zeros-fonctions-l-gaps-gue-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-07-zeros-fonctions-l-gaps-gue-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-16-fonctions-l-dirichlet-progression-premiers-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-16-fonctions-l-dirichlet-progression-premiers-Rust.ipynb"
+      ]
+    },
+    {
+      "number": 35193,
+      "title": "feat(sciences-calcul,#35132): jumeaux Rust std des carnets Serre100 03 et 31",
+      "headRefName": "nbcoder/lot6-35132-serre-c",
+      "lane": null,
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/README.md",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-03-cohomologie-cech-espaces-finis-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-03-cohomologie-cech-espaces-finis-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-31-squelette-soule-sl3-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-31-squelette-soule-sl3-Rust.ipynb"
+      ]
+    },
+    {
+      "number": 34895,
+      "title": "docs(lean,#34836): carnet ANALYSE-20 — distillation Novikov (papier/defi/bibliotheque)",
+      "headRefName": "feature/34836-novikov-analyse19",
+      "lane": "myia-po-2027:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-18-PaperLib-Schwarz-Domain-Decomposition-Lean-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-20-Novikov-Conjecture-Python.ipynb",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/README.md"
+      ]
+    },
+    {
+      "number": 35185,
+      "title": "feat(riemann200,#35094): carnet 19 — paquet réciprocité de Langlands + GRH",
+      "headRefName": "feature/35094-riemann200-19",
+      "lane": "myia-po-2024:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/18-deux-annonces-familles-383-384.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/19-baez-post-millennium-1.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/README.md"
+      ]
+    },
+    {
+      "number": 35194,
+      "title": "fix(prover,#35186): purger les attributs du paquet prover liés pendant la fenêtre de stubs",
+      "headRefName": "feature/35186-prover-attrs",
+      "lane": "myia-po-2024:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_provider_gate_18709.py"
+      ]
+    },
+    {
+      "number": 35101,
+      "title": "feat(genai): intégrer Structured Outputs au carnet d'origine",
+      "headRefName": "feature/35056-texte03-gateway",
+      "lane": "myia-po-2028:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/GenAI/Texte/README.md",
+        "MyIA.AI.Notebooks/GenAI/Texte/Texte-03-Structured_Outputs-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Texte/structured_outputs_core.py",
+        "MyIA.AI.Notebooks/GenAI/Texte/structured_outputs_service.py",
+        "MyIA.AI.Notebooks/GenAI/Texte/test_structured_outputs_core.py"
+      ]
+    },
+    {
+      "number": 35176,
+      "title": "docs(physique-bio,#34209): références publiques à la place des chemins privés (30 carnets)",
+      "headRefName": "docs/34209-physique-bio",
+      "lane": "myia-po-2025:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Evolution/Evolution-01-Theorie-Assemblage-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Evolution/Evolution-02-Equation-Selection-Echelle-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Evolution/Evolution-03-Avantage-Sexe-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Evolution/Evolution-03-Avantage-Sexe-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Neurones/Neurones-01-Le-Neurone-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Neurones/Neurones-02-Populations-et-Motifs-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Neurones/Neurones-04-Information-entre-Regions-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Sequences/Sequences-01b-Alignement-Sans-Cadre-Comptage-Inserts-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Biologie/Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02b-Regle-Born-Coherence-Croyances-Ami-Wigner-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-09-Horizons-Cosmologiques-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-04-Theoreme-Hudson-Spherique-Noyau-Auto-Dual-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-05-Intrication-Liee-Bases-Produit-Inextensibles-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-01-Theoreme-Noether-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-01-Theoreme-Noether-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-02-Invariance-Jauge-U1-SU2-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-03-Action-Wilson-Confinement-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-03-Action-Wilson-Confinement-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-03b-Transition-U1-Compact-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-03b-Transition-U1-Compact-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-04-EDO-Neurales-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-05-EDO-Universelles-Python.ipynb"
+      ]
+    },
+    {
+      "number": 32023,
+      "title": "Refactor(twin-registry,#31742): migrer twin_pairs.d en arborescence miroir",
+      "headRefName": "feature/31742-twin-pairs-mirror",
+      "lane": "myia-po-2023:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15c-MetaProxyObstruction-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15d-CechObstruction-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19b-EnjeuBattery-Raffinement-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30-InhibitedInvention-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-39-CompositionRegards-CSharp.ipynb",
+        "MyIA.AI.Notebooks/PARITY-INVENTORY-SERIES-PARALLELES.md",
+        "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
+        "MyIA.AI.Notebooks/Probas/DecisionTheory/PARITY-INVENTORY.md",
+        "MyIA.AI.Notebooks/Probas/PARITY-INVENTORY.md",
+        "MyIA.AI.Notebooks/QuantConnect/CSharp/QC-12b-Validite-Backtests-CSharp.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/CSharp/README.md",
+        "MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-10-Portfolio-CSharp.ipynb",
+        "MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb"
+      ]
+    },
+    {
+      "number": 35195,
+      "title": "fix(lean,#1453): file_replace_sorry compte comme preuve vérifiée, arrêt du flot multi-agent à zéro sorry",
+      "headRefName": "fix/1453-passe36-file-replace-sorry",
+      "lane": "myia-po-2026:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/p4_final_verify.py",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/prover_gates.py",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/provers.py",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/state.py",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/tools.py",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/workflow.py",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_passe36_file_replace_sorry.py"
+      ]
+    },
+    {
+      "number": 35106,
+      "title": "feat(nlp,#35056): tranche 5 — le service HMM/Viterbi habite 03-HMM-Viterbi",
+      "headRefName": "feat/35056-tranche5-hmm",
+      "lane": "myia-po-2023:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb",
+        "MyIA.AI.Notebooks/NLP/README.md",
+        "MyIA.AI.Notebooks/NLP/gateway/README.md",
+        "MyIA.AI.Notebooks/NLP/gateway/hmm-viterbi-service.ipynb",
+        "MyIA.AI.Notebooks/NLP/gateway/hmm_viterbi_core.py",
+        "MyIA.AI.Notebooks/NLP/gateway/test_hmm_viterbi_core.py",
+        "MyIA.AI.Notebooks/NLP/gateway/test_hmm_viterbi_notebook_endpoint.py"
+      ]
+    },
+    {
+      "number": 35192,
+      "title": "feat(sciences-calcul,#35132): jumeaux Rust std des carnets Serre100 21 et 25",
+      "headRefName": "nbcoder/lot6-35132-serre-b",
+      "lane": null,
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/README.md",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-21-operateurs-hecke-formes-modulaires-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-21-operateurs-hecke-formes-modulaires-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-25-groupe-galois-calcule-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-25-groupe-galois-calcule-Rust.ipynb"
+      ]
+    },
+    {
+      "number": 35174,
+      "title": "docs(maths,#34209): références publiques à la place des chemins privés (33 carnets)",
+      "headRefName": "docs/34209-maths",
+      "lane": "myia-po-2025:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-02-From-Equation-To-Proof-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-03b-Ritt-Decomposition-From-Scratch-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04b-IMO-AG-30-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/Geometry-04b-IMO-AG-30-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-02-Tribut-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-04-Companion-Lean.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-09-Sites-Topologies-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-10-SheavesOnSpaces-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-11-Metamathematique-Empirique-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-01-formes-modulaires-sl2z-hecke-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-02-monstrous-moonshine-invariant-j-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-02-Invariants-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-09-Geometries-Thurston-Orbifoldes-CSharp.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-09-Geometries-Thurston-Orbifoldes-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Rust.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/01-zeta-1859.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/12-zeros-simples-ligne-critique.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/13-bernoulli-zeta-negatifs-todd.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/15-espace-tangent-par-les-courbes.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/16-ce-que-lean-enonce-vraiment.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/17-l-autre-hypothese-de-riemann.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-01-corps-finis-borne-hasse-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-30b-identites-rogers-ramanujan-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-31-squelette-soule-sl3-Python.ipynb"
+      ]
+    },
+    {
+      "number": 35127,
+      "title": "feat(langlands,#35109): LANGLANDS-09 — écho de la famille 387, ordre de L en s = 1",
+      "headRefName": "feature/35109-langlands-09-bsd-complete",
+      "lane": "myia-po-2024:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/LANGLANDS-09-bsd-complete-varietes-abeliennes-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/README.md"
+      ]
+    }
+  ],
+  "open_pr_scope": [
+    "MyIA.AI.Notebooks/**"
+  ],
+  "open_pr_wide_scope": [
+    "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-CSharp.ipynb",
+    "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05b-AgencyRegeneration-Python.ipynb",
+    "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb",
+    "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb",
+    "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb",
+    "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-12-Distributional-RL-C51-CSharp.ipynb",
+    "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-16-Dream-RSI-Rust.ipynb",
+    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb"
+  ],
+  "open_pr_wide_collisions": [
+    {
+      "number": 34772,
+      "title": "fix(34401): SocialChoice lot 2 — H1 identity token ChoixSocial (28 notebooks)",
+      "headRefName": "fix/34401-lot2-socialchoice-titre",
+      "lane": "myia-po-2027:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-CSharp.ipynb"
+      ]
+    }
+  ],
+  "implicit_occupation": [],
+  "implicit_occupation_measured": false
+}
+BLOCKED: another lane holds an active claim on #34916: myia-ai-01:CoursIA-2 (@myia-ai-01, 2026-12-26 07:43:27 UTC), myia-po-2024:CoursIA (@coursia-lane-po-2024, 2026-12-27 19:26:48 UTC), myia-po-2024:CoursIA-2 (@jsboige, 2026-12-27 06:52:36 UTC), myia-po-2024:CoursIA-3 (@myia-ai-01, 2026-12-26 07:43:34 UTC), myia-po-2027:CoursIA (@coursia-lane-po-2027, 2026-12-26 09:07:06 UTC), myia-po-2027:CoursIA-2 (@myia-ai-01, 2026-12-26 07:43:12 UTC), myia-po-2028:CoursIA (@myia-ai-01, 2026-12-26 07:43:22 UTC).
+Claimed scopes (marker-line excerpts -- #10395 Variante 2):
+  - myia-ai-01:CoursIA-2: lane myia-ai-01:CoursIA-2 -- paths: MyIA.AI.Notebooks/IIT/ICT-Series/**
+  - myia-po-2024:CoursIA: lane myia-po-2024:CoursIA -- paths: MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/**, MyIA.AI.Notebooks/ML…
+  - myia-po-2024:CoursIA-2: lane myia-po-2024:CoursIA-2 -- paths: MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intric…
+  - myia-po-2024:CoursIA-3: lane myia-po-2024:CoursIA-3 -- paths: MyIA.AI.Notebooks/GameTheory/**
+  - myia-po-2027:CoursIA: lane myia-po-2027:CoursIA -- paths: MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/**, MyIA.AI.Notebooks/Qu…
+  - myia-po-2027:CoursIA-2: lane myia-po-2027:CoursIA-2 -- paths: MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/**, MyIA.AI.Notebooks/ML/Da…
+  - myia-po-2028:CoursIA: lane myia-po-2028:CoursIA -- paths: MyIA.AI.Notebooks/GenAI/Image/**, MyIA.AI.Notebooks/GenAI/Texte/09b*, MyIA.AI.Notebo…
+  - myia-po-2024:CoursIA: scope_intersection_paths = ['MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-02-MoE-SOTA-Python.ipynb', 'MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb', 'MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/README.md', 'MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/appel_offre.txt', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0b-Tenseurs-Strides-Vues-CSharp.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0b-Tenseurs-Strides-Vues-Python.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0c-Le-Neurone-Formel-Python.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0c-Le-Neurone-Formel-Rust.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.10-Modeles-Generatifs-Diffusion-SOTA.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.11-Budget-Memoire-Entrainement.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.12-Les-Collectives.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.13-Decouper-le-Modele-DDP-ZeRO-FSDP.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.13b-Deux-Cartes-Reelles-DDP-FSDP-nccl.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.14-Debug-Entrainement-N-Apprend-Pas-Python.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.15-Reseau-Recurrent-a-la-Main.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4-Attention-Transformer-From-Scratch.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4c-MoE-from-scratch.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-CSharp.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4e-Initialisations-Apprises-Python.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6b-Modeles-Generatifs-PyTorch.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6c-Modeles-Generatifs-Diffusion-from-scratch.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6d-Modeles-Generatifs-Score-SDE-from-scratch.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6e-Modeles-Generatifs-Conditionnels-from-scratch.ipynb', '...(truncated)']
+  - myia-po-2027:CoursIA-2: scope_intersection_paths = ['MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.10-Optimisation-Hyperparametres.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11b-Proximal-Operators-From-Scratch-CSharp.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11b-Proximal-Operators-From-Scratch.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11c-Lasso-SOTA-Comparison.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11d-Optimisation-ADMM-From-Scratch-CSharp.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11d-Optimisation-ADMM-From-Scratch.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation-CSharp.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11f-Comparaison-Optimisation-Convexe.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.12-Donnees-Desequilibrees.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs-CSharp.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.14b-XAI-Shap-Attribution-Causal-Bridge.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.15-Donnee-Comme-Responsabilite-Python.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.16-FGD-Representations-Adaptatives-Python.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-CSharp.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Rust.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Rust.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-CSharp.ipynb', 'MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-Python.ipynb', '...(truncated)']
+  - myia-po-2028:CoursIA: scope_intersection_paths = ['MyIA.AI.Notebooks/GenAI/FineTuning/FT-00a-LoRA-from-scratch-CSharp.ipynb', 'MyIA.AI.Notebooks/GenAI/FineTuning/FT-00a-LoRA-from-scratch-Python.ipynb', 'MyIA.AI.Notebooks/GenAI/FineTuning/FT-00a-LoRA-from-scratch-Python_en.ipynb', 'MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-CSharp.ipynb', 'MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python.ipynb', 'MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-LoRA-Hyperparams-from-scratch-Python_en.ipynb', 'MyIA.AI.Notebooks/GenAI/FineTuning/FT-00b-fashion-indices.json', 'MyIA.AI.Notebooks/GenAI/FineTuning/FT-00c-LoRA-SOTA-Comparison-Python.ipynb', 'MyIA.AI.Notebooks/GenAI/FineTuning/FT-00c-LoRA-SOTA-Comparison-Python_en.ipynb', 'MyIA.AI.Notebooks/GenAI/FineTuning/FT-00d-LoRA-QLoRA-SOTA-Comparison-Python.ipynb', 'MyIA.AI.Notebooks/GenAI/FineTuning/FT-01-Introduction-FineTuning-Python.ipynb', 'MyIA.AI.Notebooks/GenAI/FineTuning/FT-01-Introduction-FineTuning-Python_en.ipynb', 'MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python.ipynb', 'MyIA.AI.Notebooks/GenAI/FineTuning/FT-02-QLoRA-Quantization-Python_en.ipynb', 'MyIA.AI.Notebooks/GenAI/FineTuning/FT-03-Supervised-FineTuning-SFT-Python.ipynb', 'MyIA.AI.Notebooks/GenAI/FineTuning/FT-03-Supervised-FineTuning-SFT-Python_en.ipynb', 'MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python.ipynb', 'MyIA.AI.Notebooks/GenAI/FineTuning/FT-04-RLHF-DPO-Python_en.ipynb', 'MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python.ipynb', 'MyIA.AI.Notebooks/GenAI/FineTuning/FT-05-ModelMerging-Routing-Python_en.ipynb', 'MyIA.AI.Notebooks/GenAI/FineTuning/FT-06-Vision-Language-LoRA-Python.ipynb', 'MyIA.AI.Notebooks/GenAI/FineTuning/FT-06-Vision-Language-LoRA-Python_en.ipynb', 'MyIA.AI.Notebooks/GenAI/FineTuning/FT-07-Anatomie-Memoire-Entrainement-Parallelismes-Python.ipynb', 'MyIA.AI.Notebooks/GenAI/FineTuning/README.md', 'MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-1-Generation-Image-Texte-API-Python.ipynb', '...(truncated)']
+  - myia-ai-01:CoursIA-2: scope_intersection_paths = ['MyIA.AI.Notebooks/IIT/ICT-Series/.env.example', 'MyIA.AI.Notebooks/IIT/ICT-Series/ICT-0-Annexe-IntegratedComplexityTheory.md', 'MyIA.AI.Notebooks/IIT/ICT-Series/ICT-0-Framing.md', 'MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb', 'MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb', 'MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-PhiTrajectories-CSharp.ipynb', 'MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-PhiTrajectories-Python.ipynb', 'MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03-SelfSortingMorphogenesis-CSharp.ipynb', 'MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03-SelfSortingMorphogenesis-Python.ipynb', 'MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03b-RobustnessDelayedGratification-CSharp.ipynb', 'MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03b-RobustnessDelayedGratification-Python.ipynb', 'MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03c-ChimericArraysKinAggregation-CSharp.ipynb', 'MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03c-ChimericArraysKinAggregation-Python.ipynb', 'MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04-CausalEmergence-CSharp.ipynb', 'MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb', 'MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04b-SortingToTPM-CausalEmergence-CSharp.ipynb', 'MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb', 'MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04c-ScaleFreeSignatures-CSharp.ipynb', 'MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04c-ScaleFreeSignatures-Python.ipynb', 'MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05-AttractorLandscapesEWS-CSharp.ipynb', 'MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05-AttractorLandscapesEWS-Python.ipynb', 'MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05b-AgencyRegeneration-Python.ipynb', 'MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05c-AnalogCognitionWaves-Python.ipynb', 'MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06-CatastropheGrammar-Python.ipynb', 'MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06b-Dissociation-PhatSelfReference-From-Scratch-CSharp.ipynb', '...(truncated)']
+  - myia-po-2027:CoursIA: scope_intersection_paths = ['MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/BACKTEST_INSTRUCTIONS.md', 'MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/README.en.md', 'MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/README.md', 'MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb', 'MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python_en.ipynb', 'MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/README.md', 'MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/channel_helpers.py', 'MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/channel_mixin.py', 'MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/config.json', 'MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/fix_ipynb_quotes.py', 'MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/main.py', 'MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research.ipynb', 'MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Crypto-MultiCanal/research_en.ipynb', 'MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/CustomImmediateExecutionModel.py', 'MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/DualMomentumAlphaModel.py', 'MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/FredRate.py', 'MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/MyPcm.py', 'MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb', 'MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python_en.ipynb', 'MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python.ipynb', 'MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python_en.ipynb', 'MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/README.md', 'MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/main.py', 'MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Sector-Momentum/recommendations_robustness.json', 'MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/examples/Trend-Following/README.md', '...(truncated)']
+  - myia-po-2024:CoursIA-3: scope_intersection_paths = ['MyIA.AI.Notebooks/GameTheory/.env.example', 'MyIA.AI.Notebooks/GameTheory/.gitignore', 'MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-01-Pouvoir-Coalitionnel-SMT-Python.ipynb', 'MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-01-Pouvoir-Coalitionnel-SMT-Rust.ipynb', 'MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-02-Assistance-Games-CSharp.ipynb', 'MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-02-Assistance-Games-Python.ipynb', 'MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-02-Assistance-Games-Rust.ipynb', 'MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-03-Echange-de-Reins-Lean-Python.ipynb', 'MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-CSharp.ipynb', 'MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb', 'MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Rust.ipynb', 'MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb', 'MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-06-Topologie-Jeux-Simples-Python.ipynb', 'MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-CSharp.ipynb', 'MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Python.ipynb', 'MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-07-Core-LP-Nucleole-Rust.ipynb', 'MyIA.AI.Notebooks/GameTheory/Coalitions/GameTheory-15g-AssistanceGames-2026-bench.png', 'MyIA.AI.Notebooks/GameTheory/Coalitions/README.md', 'MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-CSharp.ipynb', 'MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-Python.ipynb', 'MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-01-Jeux-Repetes-Folk-Theorem-Rust.ipynb', 'MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-02-Jeux-Repetes-Lean-Python.ipynb', 'MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-03-Sympathie-vs-Engagement-CSharp.ipynb', 'MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-03-Sympathie-vs-Engagement-Python.ipynb', 'MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-03-Sympathie-vs-Engagement-Rust.ipynb', '...(truncated)']
+  - myia-po-2024:CoursIA-2: scope_intersection_paths = ['MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-CSharp.ipynb', 'MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb', 'MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Rust.ipynb', 'MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-CSharp.ipynb', 'MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb', 'MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-05-Intrication-Liee-Bases-Produit-Inextensibles-Python.ipynb']
+
+  Scope intersection: 156 fichier(s) conteste(s) sur l'ensemble du scope. Fichiers libres du scope (hors blockers): ['MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/README.md', 'MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/data/demandes_credit.csv', 'MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/data/generer_demandes_credit.py', 'MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/CaseStudy-01-Audit-Algorithme-Python.ipynb', 'MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution/README.md', 'MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/CaseStudy-01-Audit-Algorithme-Python.ipynb', 'MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/student/README.md', 'MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/subject.md', 'MyIA.AI.Notebooks/CaseStudies/BoucleRevisable.cs', 'MyIA.AI.Notebooks/CaseStudies/CaseStudy-05-Boucle-Revisable-CSharp.ipynb']... (truncated at 25)
+Do not start -- pick another grain, post a scope-narrowing `[CLAIMED] paths: ...`, or wait for release.
+
+exit=1

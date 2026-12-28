@@ -1,0 +1,26 @@
+[ok]    fetch: origin/main a jour
+[ok]    session-double: verrou deja pose par ce processus (meme session, pid 32636, claude.exe)
+[AMBER] branche: sur 'feature/reprise-pool-refresh-20261217' — 2024 commits de retard
+          -> git checkout main && git pull --ff-only
+[RED]   main-otage: 'main' est detenu par le worktree secondaire D:/Dev/CoursIA-2/.tmp/repair-34211/.tmp/31809-pymc — un `git checkout main` dans l'arbre principal ECHOUE, et son message se perd dans le bruit
+          -> lui faire quitter main (git -C D:/Dev/CoursIA-2/.tmp/repair-34211/.tmp/31809-pymc checkout <branche>) ou, s'il est propre et inutile, git worktree remove D:/Dev/CoursIA-2/.tmp/repair-34211/.tmp/31809-pymc
+[RED]   worktrees: 118 worktrees enregistres — inflation. ATTENTION : ce compte ne dit PAS qu'il y a quelque chose a purger (mesure du 18/09 : 59 enregistres, removable=0, tous legitimement detenus). Seul le script tranche.
+          -> python scripts/ci/prune_merged_worktrees.py  (puis --apply)
+[RED]   organe:check_unaddressed_nits.py: diverge de origin/main (294+/79-) — toute mesure publiee avec lui est celle de CETTE branche, pas celle du gate
+          -> git show origin/main:scripts/check_unaddressed_nits.py > "$SCRATCH/organ/check_unaddressed_nits.py"
+[RED]   organe:check_lane_claim.py: diverge de origin/main (936+/657-) — toute mesure publiee avec lui est celle de CETTE branche, pas celle du gate
+          -> git show origin/main:scripts/check_lane_claim.py > "$SCRATCH/organ/check_lane_claim.py"
+[ok]    organe:pick_idle_grain.py: conforme a origin/main
+[ok]    secrets-non-ignores: aucun fichier sensible expose
+[AMBER] stash: 15 entrees de stash — du travail y dort peut-etre depuis des semaines
+          -> git stash list --date=relative  puis trier
+[ok]    organe-planifie:merge_ready: non installe sur cette machine
+
+Non mesurable ici — a faire a la main :
+  . inbox: roosync_messages(action:"inbox", status:"unread")
+  . dashboards: roosync_dashboard(action:"list") PUIS read section:"all" sur chaque cle pertinente — ENUMERER, jamais une liste apprise
+  . memoires: MEMORY.md + coordinator-handover.md : remplacer ce qui est consomme
+  . ledgers: scripts/coordination/debt_ledger.py — etat des ledgers partages
+
+4 point(s) ROUGE(s). Un vert de ce script ne vaut que pour ce qu'il teste.
+exit=1

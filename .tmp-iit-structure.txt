@@ -1,0 +1,90 @@
+==================== IIT-01-IntroToPyPhi-CSharp.ipynb | cells: 39
+  [0] # IIT - Introduction à PyPhi et Integrated Information Theory **Navigation** : [↑ Série IIT](./README.md) | [V
+  [11] ### 4.2. États inaccessibles et validation (`StateUnreachableError`) C'est une erreur fréquente rencontrée dan
+  [15] ### Interprétation : pourquoi ces trois états donnent-ils le même $\Phi$ ? Vous venez de calculer $\Phi$ pour 
+  [16] ### Démonstration : une asymétrie de la TPM brise l'invariance de $\Phi$ L'interprétation précédente énonçait 
+  [18] ### Interprétation : la symétrie, condition de l'invariance de $\Phi$ Le verdict du moteur est net et confirme
+  [19] ### Le complexe majeur : la recherche de frontière intégrée Jusqu'ici, **nous** avons choisi la frontière : ch
+  [21] ### Exercice 1 : Phi d'un sous-système partiel Le calcul de Phi ci-dessus utilise les 3 noeuds (0,1,2). Que se
+  [25] ### 5.1. Analyse d'un concept spécifique Chaque concept est défini par un mécanisme (un ensemble de nœuds) et 
+  [27] ### Exercice 2 : Comparer les concepts de la CES Le premier concept analysé (mécanisme {A,B}) a un petit phi d
+  [29] ### Interprétation : structure causale du premier concept Le mécanisme {A, B} (noeuds 0 et 1) produit un conce
+  [32] ### Interprétation : liens causaux de la transition (1,1,1) vers (0,0,0) L'analyse revele **10 liens causaux i
+  [33] ### 6.1bis Causalite evenementielle sur un reseau probabiliste (discrimination) Pour voir la causalite eveneme
+  [35] ### Interprétation : la causalite evenementielle discrimine Contrairement au reseau XOR (ou alpha = 1.0 pour t
+  [36] ## À retenir Ce notebook a introduit l'**Integrated Information Theory** (IIT) et son moteur de calcul, en sui
+==================== IIT-02-AdvancedTopics-CSharp.ipynb | cells: 51
+  [0] # IIT - Sujets Avances : Partitionnement, Repertoires Cause-Effet et Reseaux Elargis ## Navigation **Précédent
+  [8] ### 2.2. Interpretation de la MIP La MIP nous dit **ou le système est le plus faiblement integre**. Dans notre
+  [14] ### Interpretation : un mécanisme qui ne specifie aucune information Les deux repertoires sont **uniformes** (
+  [15] ### 3.2. Repertoire non-perturbe (unconstrained) Le repertoire **non-perturbe** est la distribution uniforme -
+  [18] ### Exercice 1 : Explorer les repertoires d'un mécanisme différent Calculez les repertoires cause et effet pou
+  [24] ### 4.2. Interpretation des MICE Chaque concept decrit une **unite d'information cause-effet** : - Le **mécani
+  [28] ### Exercice 2 : Comparer Phi pour deux etats du reseau Calculez le big Phi et la CES pour le reseau XOR dans 
+  [31] ### 6.1. Reseau recurrent non-lineaire (4 noeuds) Nous construisons un reseau a 4 noeuds en anneau ou chaque n
+  [33] ### Lecture du reseau 4 noeuds : un anneau NON-LINEAIRE La matrice de connectivite decrit un **anneau a 4 noeu
+  [36] ### 6.2. Interpreter les résultats **Lecture.** Le réseau : « Reseau 4 noeuds en anneau (portes AND/OR, non-li
+  [37] ### Lecture : non-lineaire OUI, mais faiblement integre Les trois cellules ci-dessus livrent un resultat **con
+  [41] ### Lecture : pourquoi on mesure des comptes (et non un simple chronometre) La cellule precedente illustre le 
+  [42] ### 7.2. Implications pour la recherche en neuroscience Cette complexite computationnelle a des implications d
+  [45] ### Lecture : le meme subsystem, deux schemas de coupe — un rapport exact de 3:1 Les deux nombres committes me
+  [46] ### Exercice 3 : Explorer un reseau feed-forward Construisez un reseau feed-forward a 3 noeuds (A -> B -> C) e
+  [48] ### 8.2. Limites et debats L'IIT est une théorie active et debattue : - **Lettre ouverte de 2023** : ~120 sign
+==================== IIT-03-CoarseGrainingMacroPhi-CSharp.ipynb | cells: 23
+  [0] # IIT-3. Coarse-graining, blackboxing et l'échelle du $\Phi$ — le module `pyphi.macro` ## Navigation **Précéde
+  [2] ## 0. Setup — chargement du moteur Le moteur PyPhi 1.2.0 est porté en C# dans un fichier **partagé par toute l
+  [4] ## 1. L'échelle micro : information efficace et $\Phi$ On reprend un petit réseau toy (3 nœuds logiques) et on
+  [6] ### Interprétation Sur ce réseau toy déterministe (les trois nœuds copient le même état), on observe : - **EI*
+  [7] ## 2. La méthode du coarse-graining **Coarse-grainer** = regrouper plusieurs éléments micro en un seul élément
+  [10] ## 3. L'échelle macro : exemple canonique de `pyphi` Plutôt que de reconstruire manuellement une TPM macro (ve
+  [13] ### Interprétation honnête Le sous-système canonique n'est **pas** un sous-système coarse-grained : c'est le s
+  [14] ## À retenir On a démontré la **méthode** du coarse-graining en IIT : - le module `pyphi.macro` expose `effect
+  [15] ### Exercice 1 : information efficace d'un réseau AND Construire un réseau toy 3-nœuds où chaque nœud calcule 
+  [17] ### Exercice 2 : énumérer les regroupements d'un réseau à 4 nœuds Sur un réseau à 4 nœuds (ex. l'exemple canon
+  [19] ### Exercice 3 (ouvert) : tester une hypothèse d'emergence Sur le réseau copy 3-nœuds du §1, on a vu $\Phi$ mi
+  [22] ## Pour aller plus loin - Hoel, E. P. (2017). *When the Map Is Better Than the Territory*, Entropy 19(5), 188,
+==================== IIT-05-Lentilles-et-Dissociations-CSharp.ipynb | cells: 25
+  [0] # IIT-5. Les lentilles de conscience comme bancs de dissociation — pas comme galerie de portraits **Navigation
+  [1] ## Cadre — la discipline des cinq champs Pour qu'une lentille soit admissible dans la serie, elle porte dans s
+  [2] ## Les six lentilles retenues Six modeles, six disciplines differentes, et une question partagee : **qu'est-ce
+  [3] ### Ce qu'une lentille satisfaite ne prouve pas Les six lentilles ci-dessus sont six formalismes concurrents p
+  [4] ### Cadrage executable -- les six lentilles sous forme de donnees On formalise les six lentilles comme des rec
+  [6] ### Le substrat abstrait — un graphe dynamique minimal Pour faire travailler les lentilles, on definit un **su
+  [8] ## Exemple guide 1 -- Dissociation acces (broadcast) vs autoreference (boucle meta) **Question** : peut-on avo
+  [10] ### Interprétation -- ce que la dissociation executee dit **Resultat attendu** : GWT (broadcast_score) > 0.3, 
+  [11] ## Exercice 1 -- Dissociation DANS la famille acces : GWT oui, GNW non **Question** : l'Exemple guide 1 dissoc
+  [13] ## Exemple guide 2 -- Deux lentilles sur le meme substrat : Graziano vs Metzinger **Question** : les lentilles
+  [15] ### Interprétation -- AST et SMT mesurent-elles la meme chose ? **Mesure cle** : la correlation entre la trace
+  [16] ### Deux langues, pas deux résolutions La mesure ci-dessus établit que les deux traces sont non-corrélées, et 
+  [17] ## Exercice 2 -- Le seuil de HOT : le verdict depend-il de l'echelle du self-model ? **Question** : la contre-
+  [19] ## Exemple guide 3 -- Un contre-claim execute : la lentille FEP sort de son domaine **Rappel du contre-claim F
+  [21] ## Exercice 3 -- Robustesse des verdicts : le banc 1 tient-il sous d'autres seeds ? **Question** : l'Exemple g
+  [23] ## À retenir _Des lentilles, un même substrat, et des verdicts qui ne s'accordent pas : ce que ce carnet établ
+  [24] ## Pour aller plus loin - Baars, B. J. (1988). *A Cognitive Theory of Consciousness*. Cambridge University Pre
+==================== IIT-05-Lentilles-et-Dissociations-Rust.ipynb | cells: 25
+  [0] # IIT-5. Les lentilles de conscience comme bancs de dissociation — pas comme galerie de portraits **Navigation
+  [1] ## Cadre — la discipline des cinq champs Pour qu'une lentille soit admissible dans la serie, elle porte dans s
+  [2] ## Les six lentilles retenues Six modeles, six disciplines differentes, et une question partagee : **qu'est-ce
+  [3] ### Ce qu'une lentille satisfaite ne prouve pas Les six lentilles ci-dessus sont six formalismes concurrents p
+  [4] ### Cadrage executable -- les six lentilles sous forme de donnees On formalise les six lentilles comme des str
+  [6] ### Le substrat abstrait -- un graphe dynamique minimal Pour faire travailler les lentilles, on definit un **s
+  [8] ## Exemple guide 1 -- Dissociation acces (broadcast) vs autoreference (boucle meta) **Question** : peut-on avo
+  [10] ### Interprétation -- ce que la dissociation executee dit **Resultat attendu** : GWT (broadcast_score) > 0.3, 
+  [11] ## Exercice 1 -- Dissociation DANS la famille acces : GWT oui, GNW non **Question** : l'Exemple guide 1 dissoc
+  [13] ## Exemple guide 2 -- Deux lentilles sur le meme substrat : Graziano vs Metzinger **Question** : les lentilles
+  [15] ### Interprétation -- AST et SMT mesurent-elles la meme chose ? **Mesure cle** : le profil temporel des traces
+  [16] ### Deux langues, pas deux résolutions L'entretien auquel cette greffe se rattache propose de l'écart entre AS
+  [17] ## Exercice 2 -- Le seuil de HOT : le verdict depend-il de l'echelle du self-model ? **Question** : la contre-
+  [19] ## Exemple guide 3 -- Un contre-claim execute : la lentille FEP sort de son domaine **Rappel du contre-claim F
+  [21] ## Exercice 3 -- Robustesse des verdicts : le banc 1 tient-il sous d'autres seeds ? **Question** : l'Exemple g
+  [23] ## À retenir _Des lentilles, un même substrat, et des verdicts qui ne s'accordent pas : ce que ce carnet établ
+  [24] ## Pour aller plus loin - Baars, B. J. (1988). *A Cognitive Theory of Consciousness*. Cambridge University Pre
+==================== IIT-10-ModeleBoucle-PhiSubstratVsDeroule-Python.ipynb | cells: 33
+  [0] # IIT-10 — Modèle bouclé : Φ du substrat récurrent vs du calcul déplié **Public : Recherche** · Série [IIT](RE
+  [1] ## Navigation **Série** : [IIT](./README.md) · **Partie** : modèles bouclés (brique 1 de l'issue #29816) **Pré
+  [16] ### 4.1. Et ça tient quand on déplie plus loin (T = 3)
+  [21] ### 5.1. Pourquoi ce contraste est le vrai problème pour les LLM bouclés
+  [25] ### Exercice 1 : le Φ du substrat est-il stable sur l'état ? Le Φ > 0 du substrat devrait tenir sur **tout** l
+  [27] ### Exercice 2 : prouver qu'un graphe est feed-forward Un graphe est **feed-forward** (DAG) s'il ne contient *
+  [29] ### Exercice 3 : le témoin négatif — une chaîne A→B→C Reproduisez le **témoin négatif** de la famille : un pet
+exit=0

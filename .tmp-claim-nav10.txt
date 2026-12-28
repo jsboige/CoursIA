@@ -1,0 +1,737 @@
+WARN: glob sans correspondance : "MyIA.AI.Notebooks/ML/ApprentissageProfond/**" (lane myia-po-2024:CoursIA)
+WARN: glob sans correspondance : "MyIA.AI.Notebooks/ML/Vision/**" (lane myia-po-2024:CoursIA)
+WARN: glob sans correspondance : "MyIA.AI.Notebooks/ML/SocleApprentissage/**" (lane myia-po-2027:CoursIA-2)
+WARN: glob sans correspondance : "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/**" (lane myia-po-2026:CoursIA)
+WARN: glob suspect (prose avalée ?) : "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/presenter-ai-engine-par-son-api.ipynb" (lane myia-po-2026:CoursIA-2)
+WARN: glob suspect (prose avalée ?) : "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/presenter-ai-engine-par-son-api.ipynb" (lane myia-po-2026:CoursIA-2)
+WARN: glob suspect (prose avalée ?) : "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/eval-choisir-son-modele.ipynb" (lane myia-po-2026:CoursIA-2)
+WARN: glob suspect (prose avalée ?) : "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/presenter-ai-engine-par-son-api.ipynb" (lane myia-po-2026:CoursIA-2)
+WARN: glob suspect (prose avalée ?) : "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/eval-choisir-son-modele.ipynb" (lane myia-po-2026:CoursIA-2)
+WARN: glob suspect (prose avalée ?) : "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/brancher-plusieurs-providers-par-l-api.ipynb" (lane myia-po-2026:CoursIA-2)
+INFO: 1 glob(s) mort(s) porte(s) par des marqueurs NON ACTIFS, non signale(s) (0 superseded, 1 sans claim actif) -- le WARN ne parle que sur le claim actif de sa lane (#28669). Par lane : myia-po-2028:CoursIA-2: 1.
+{
+  "issue": 34916,
+  "title": "[consolidation] Avant les traductions de janvier : quatorze lots, une lane par lot",
+  "my_lane": "myia-po-2026:CoursIA-2",
+  "my_active_claim": true,
+  "blocking_lanes": [
+    "myia-ai-01:CoursIA-2",
+    "myia-ai-01:vllm",
+    "myia-po-2024:CoursIA-3"
+  ],
+  "occupied_paths": {},
+  "stale_claims": [],
+  "revived_claims": [],
+  "stale_detection": "active",
+  "is_umbrella": false,
+  "epic_wide_on_umbrella": false,
+  "active_claims": {
+    "myia-ai-01:CoursIA-2": {
+      "claimed_at": "2026-12-26T07:43:27Z",
+      "by": "myia-ai-01",
+      "marker": "CLAIMED",
+      "url": "https://github.com/jsboige/CoursIA/issues/34916#issuecomment-8087879192",
+      "paths": [
+        "MyIA.AI.Notebooks/IIT/ICT-Series/**"
+      ],
+      "scope_intersection_paths": [
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05b-AgencyRegeneration-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb",
+        "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb"
+      ],
+      "scope_intersection_truncated": false,
+      "scope_intersection_size": 4,
+      "pr_ref": null,
+      "pr_state": null,
+      "locked": false,
+      "unparseable_scope": [],
+      "lane_scope_residue": [],
+      "empty_scope": [],
+      "scope_resolution": [],
+      "live_paths": [
+        "MyIA.AI.Notebooks/IIT/ICT-Series/**"
+      ],
+      "scope_declared_off_marker": []
+    },
+    "myia-ai-01:vllm": {
+      "claimed_at": "2026-12-26T12:30:20Z",
+      "by": "coursia-lane-ai-01",
+      "marker": "DELIVERED",
+      "url": "https://github.com/jsboige/CoursIA/issues/34916#issuecomment-8093001910",
+      "paths": null,
+      "scope_intersection_paths": [],
+      "scope_intersection_truncated": false,
+      "scope_intersection_size": 0,
+      "pr_ref": 34957,
+      "pr_state": "OPEN",
+      "locked": false,
+      "unparseable_scope": [],
+      "lane_scope_residue": [],
+      "empty_scope": [],
+      "scope_resolution": [],
+      "live_paths": [],
+      "scope_declared_off_marker": []
+    },
+    "myia-po-2024:CoursIA": {
+      "claimed_at": "2026-12-26T07:43:10Z",
+      "by": "myia-ai-01",
+      "marker": "CLAIMED",
+      "url": "https://github.com/jsboige/CoursIA/issues/34916#issuecomment-8087874020",
+      "paths": [
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/**",
+        "MyIA.AI.Notebooks/ML/ApprentissageProfond/**",
+        "MyIA.AI.Notebooks/ML/Vision/**"
+      ],
+      "scope_intersection_paths": [],
+      "scope_intersection_truncated": false,
+      "scope_intersection_size": 0,
+      "pr_ref": null,
+      "pr_state": null,
+      "locked": false,
+      "unparseable_scope": [],
+      "lane_scope_residue": [],
+      "empty_scope": [
+        "MyIA.AI.Notebooks/ML/ApprentissageProfond/**",
+        "MyIA.AI.Notebooks/ML/Vision/**"
+      ],
+      "scope_resolution": [],
+      "live_paths": [
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/**",
+        "MyIA.AI.Notebooks/ML/ApprentissageProfond/**",
+        "MyIA.AI.Notebooks/ML/Vision/**"
+      ],
+      "scope_declared_off_marker": []
+    },
+    "myia-po-2024:CoursIA-2": {
+      "claimed_at": "2026-12-26T09:23:54Z",
+      "by": "jsboige",
+      "marker": "DELIVERED",
+      "url": "https://github.com/jsboige/CoursIA/issues/34916#issuecomment-8089644869",
+      "paths": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Geographie/SIG-01-Projections-Systemes-Reference-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Geographie/SIG-02-Vecteur-Jointure-Choroplethe-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Geographie/SIG-04-Raster-Relief-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Geographie/SIG-05-Diffusion-Web-Mercator-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Geographie/SIG-06-Prix-Immobilier-Regression-Spatiale-Python.ipynb"
+      ],
+      "scope_intersection_paths": [],
+      "scope_intersection_truncated": false,
+      "scope_intersection_size": 0,
+      "pr_ref": 34934,
+      "pr_state": "MERGED",
+      "locked": true,
+      "unparseable_scope": [],
+      "lane_scope_residue": [],
+      "empty_scope": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Geographie/SIG-04-Raster-Relief-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Geographie/SIG-05-Diffusion-Web-Mercator-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Geographie/SIG-06-Prix-Immobilier-Regression-Spatiale-Python.ipynb"
+      ],
+      "scope_resolution": [],
+      "live_paths": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Geographie/SIG-01-Projections-Systemes-Reference-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Geographie/SIG-02-Vecteur-Jointure-Choroplethe-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Geographie/SIG-04-Raster-Relief-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Geographie/SIG-05-Diffusion-Web-Mercator-Python.ipynb",
+        "MyIA.AI.Notebooks/SciencesCalcul/Geographie/SIG-06-Prix-Immobilier-Regression-Spatiale-Python.ipynb"
+      ],
+      "scope_declared_off_marker": []
+    },
+    "myia-po-2024:CoursIA-3": {
+      "claimed_at": "2026-12-26T07:43:34Z",
+      "by": "myia-ai-01",
+      "marker": "CLAIMED",
+      "url": "https://github.com/jsboige/CoursIA/issues/34916#issuecomment-8087881272",
+      "paths": [
+        "MyIA.AI.Notebooks/GameTheory/**"
+      ],
+      "scope_intersection_paths": [
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-CSharp.ipynb"
+      ],
+      "scope_intersection_truncated": false,
+      "scope_intersection_size": 1,
+      "pr_ref": null,
+      "pr_state": null,
+      "locked": false,
+      "unparseable_scope": [],
+      "lane_scope_residue": [],
+      "empty_scope": [],
+      "scope_resolution": [],
+      "live_paths": [
+        "MyIA.AI.Notebooks/GameTheory/**"
+      ],
+      "scope_declared_off_marker": []
+    },
+    "myia-po-2025:CoursIA": {
+      "claimed_at": "2026-12-26T07:43:24Z",
+      "by": "myia-ai-01",
+      "marker": "CLAIMED",
+      "url": "https://github.com/jsboige/CoursIA/issues/34916#issuecomment-8087878481",
+      "paths": [
+        "MyIA.AI.Notebooks/NLP/**"
+      ],
+      "scope_intersection_paths": [],
+      "scope_intersection_truncated": false,
+      "scope_intersection_size": 0,
+      "pr_ref": null,
+      "pr_state": null,
+      "locked": false,
+      "unparseable_scope": [],
+      "lane_scope_residue": [],
+      "empty_scope": [],
+      "scope_resolution": [],
+      "live_paths": [
+        "MyIA.AI.Notebooks/NLP/**"
+      ],
+      "scope_declared_off_marker": []
+    },
+    "myia-po-2026:CoursIA": {
+      "claimed_at": "2026-12-26T07:43:15Z",
+      "by": "myia-ai-01",
+      "marker": "CLAIMED",
+      "url": "https://github.com/jsboige/CoursIA/issues/34916#issuecomment-8087875417",
+      "paths": [
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/**",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/**",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/**"
+      ],
+      "scope_intersection_paths": [],
+      "scope_intersection_truncated": false,
+      "scope_intersection_size": 0,
+      "pr_ref": null,
+      "pr_state": null,
+      "locked": false,
+      "unparseable_scope": [],
+      "lane_scope_residue": [],
+      "empty_scope": [
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/**"
+      ],
+      "scope_resolution": [],
+      "live_paths": [
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/**",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/**",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/**"
+      ],
+      "scope_declared_off_marker": []
+    },
+    "myia-po-2026:CoursIA-2": {
+      "claimed_at": "2026-12-26T16:33:51Z",
+      "by": "coursia-lane-po-2026",
+      "marker": "DELIVERED",
+      "url": "https://github.com/jsboige/CoursIA/issues/34916#issuecomment-8097899623",
+      "paths": [
+        "MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-02-fallacy-datasets-landscape-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-03-taxonomy-coverage-gap-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-04-coverage-matrix-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-05-dataset-builder-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/HumorDetection/Humor-01-humor-intro-Rust.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/brancher-plusieurs-providers-par-l-api.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/eval-choisir-son-modele.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/presenter-ai-engine-par-son-api.ipynb",
+        "MyIA.AI.Notebooks/GenAI/_research/Research-01-RAG04-BPE-Parite-Natif-vs-Qwen-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01-Premiers-Pas-Stable-Baselines3-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06b-Actor-Critic-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-10-Reward-Shaping-Curriculum-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-12-Distributional-RL-C51-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-16-Dream-RSI-Rust.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-17-Reward-Tampering-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-03-RelevanceLearning-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-04-InductiveLogicProgramming-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-05-InverseResolution-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-06-ModernILP-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12-DifferentiableLogicGateNetworks-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12c-PavlovDLS-Reproduction-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12c-PavlovDLS-Reproduction-output-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-14-AIFeynman-Discover-Equations-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ML.Net/ML-01-Introduction-Python.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-05-MLP-Forecasting-Python.ipynb",
+        "scripts/notebook_tools/twin_pairs.d/ml-1-introduction/0029-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+        "scripts/notebook_tools/twin_pairs.d/rl-01-premiers-pas-stable-baselines3/0006-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+        "scripts/notebook_tools/twin_pairs.d/rl-06b-actor-critic/0011-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+        "scripts/notebook_tools/twin_pairs.d/rl-06c-ppo-depuis-zero/0010-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+        "scripts/notebook_tools/twin_pairs.d/rl-10-reward-shaping-curriculum/0017-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+        "scripts/notebook_tools/twin_pairs.d/rl-12-distributional-rl-c51/0008-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+        "scripts/notebook_tools/twin_pairs.d/rl-16-dream-rsi-c/0007-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+        "scripts/notebook_tools/twin_pairs.d/rl-17-reward-tampering/0015-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+        "scripts/notebook_tools/twin_pairs.d/sl-3-relevancelearning/0022-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+        "scripts/notebook_tools/twin_pairs.d/sl-4-inductivelogicprogramming/0030-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+        "scripts/notebook_tools/twin_pairs.d/sl-5-inverseresolution/0024-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+        "scripts/notebook_tools/twin_pairs.d/sl-6-modernilp/0028-2026-12-26-myia-po-2026-CoursIA-2.yaml"
+      ],
+      "scope_intersection_paths": [],
+      "scope_intersection_truncated": false,
+      "scope_intersection_size": 0,
+      "pr_ref": 34994,
+      "pr_state": "OPEN",
+      "locked": false,
+      "unparseable_scope": [],
+      "lane_scope_residue": [],
+      "empty_scope": [],
+      "scope_resolution": [
+        {
+          "glob": "MyIA.AI.Notebooks/GenAI/HumorDetection/Humor-01-humor-intro-Rust.ipynb",
+          "resolved_to": [
+            "MyIA.AI.Notebooks/GenAI/HumorDetection/Humor-01-humor-intro-Rust.ipynb"
+          ],
+          "how": "pr-en-cours"
+        },
+        {
+          "glob": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01-Premiers-Pas-Stable-Baselines3-CSharp.ipynb",
+          "resolved_to": [
+            "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01-Premiers-Pas-Stable-Baselines3-CSharp.ipynb"
+          ],
+          "how": "pr-en-cours"
+        },
+        {
+          "glob": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06b-Actor-Critic-CSharp.ipynb",
+          "resolved_to": [
+            "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06b-Actor-Critic-CSharp.ipynb"
+          ],
+          "how": "pr-en-cours"
+        },
+        {
+          "glob": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-CSharp.ipynb",
+          "resolved_to": [
+            "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-CSharp.ipynb"
+          ],
+          "how": "pr-en-cours"
+        },
+        {
+          "glob": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-10-Reward-Shaping-Curriculum-CSharp.ipynb",
+          "resolved_to": [
+            "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-10-Reward-Shaping-Curriculum-CSharp.ipynb"
+          ],
+          "how": "pr-en-cours"
+        },
+        {
+          "glob": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-12-Distributional-RL-C51-CSharp.ipynb",
+          "resolved_to": [
+            "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-12-Distributional-RL-C51-CSharp.ipynb"
+          ],
+          "how": "pr-en-cours"
+        },
+        {
+          "glob": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-16-Dream-RSI-Rust.ipynb",
+          "resolved_to": [
+            "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-16-Dream-RSI-Rust.ipynb"
+          ],
+          "how": "pr-en-cours"
+        },
+        {
+          "glob": "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-17-Reward-Tampering-CSharp.ipynb",
+          "resolved_to": [
+            "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-17-Reward-Tampering-CSharp.ipynb"
+          ],
+          "how": "pr-en-cours"
+        },
+        {
+          "glob": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-03-RelevanceLearning-CSharp.ipynb",
+          "resolved_to": [
+            "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-03-RelevanceLearning-CSharp.ipynb"
+          ],
+          "how": "pr-en-cours"
+        },
+        {
+          "glob": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-04-InductiveLogicProgramming-CSharp.ipynb",
+          "resolved_to": [
+            "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-04-InductiveLogicProgramming-CSharp.ipynb"
+          ],
+          "how": "pr-en-cours"
+        },
+        {
+          "glob": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-05-InverseResolution-CSharp.ipynb",
+          "resolved_to": [
+            "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-05-InverseResolution-CSharp.ipynb"
+          ],
+          "how": "pr-en-cours"
+        },
+        {
+          "glob": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-06-ModernILP-CSharp.ipynb",
+          "resolved_to": [
+            "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-06-ModernILP-CSharp.ipynb"
+          ],
+          "how": "pr-en-cours"
+        },
+        {
+          "glob": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12-DifferentiableLogicGateNetworks-Python.ipynb",
+          "resolved_to": [
+            "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12-DifferentiableLogicGateNetworks-Python.ipynb"
+          ],
+          "how": "pr-en-cours"
+        },
+        {
+          "glob": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12c-PavlovDLS-Reproduction-Python.ipynb",
+          "resolved_to": [
+            "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12c-PavlovDLS-Reproduction-Python.ipynb"
+          ],
+          "how": "pr-en-cours"
+        },
+        {
+          "glob": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12c-PavlovDLS-Reproduction-output-Python.ipynb",
+          "resolved_to": [
+            "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12c-PavlovDLS-Reproduction-output-Python.ipynb"
+          ],
+          "how": "pr-en-cours"
+        },
+        {
+          "glob": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-14-AIFeynman-Discover-Equations-Python.ipynb",
+          "resolved_to": [
+            "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-14-AIFeynman-Discover-Equations-Python.ipynb"
+          ],
+          "how": "pr-en-cours"
+        },
+        {
+          "glob": "scripts/notebook_tools/twin_pairs.d/ml-1-introduction/0029-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+          "resolved_to": [
+            "scripts/notebook_tools/twin_pairs.d/ml-1-introduction/0029-2026-12-26-myia-po-2026-CoursIA-2.yaml"
+          ],
+          "how": "pr-en-cours"
+        },
+        {
+          "glob": "scripts/notebook_tools/twin_pairs.d/rl-01-premiers-pas-stable-baselines3/0006-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+          "resolved_to": [
+            "scripts/notebook_tools/twin_pairs.d/rl-01-premiers-pas-stable-baselines3/0006-2026-12-26-myia-po-2026-CoursIA-2.yaml"
+          ],
+          "how": "pr-en-cours"
+        },
+        {
+          "glob": "scripts/notebook_tools/twin_pairs.d/rl-06b-actor-critic/0011-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+          "resolved_to": [
+            "scripts/notebook_tools/twin_pairs.d/rl-06b-actor-critic/0011-2026-12-26-myia-po-2026-CoursIA-2.yaml"
+          ],
+          "how": "pr-en-cours"
+        },
+        {
+          "glob": "scripts/notebook_tools/twin_pairs.d/rl-06c-ppo-depuis-zero/0010-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+          "resolved_to": [
+            "scripts/notebook_tools/twin_pairs.d/rl-06c-ppo-depuis-zero/0010-2026-12-26-myia-po-2026-CoursIA-2.yaml"
+          ],
+          "how": "pr-en-cours"
+        },
+        {
+          "glob": "scripts/notebook_tools/twin_pairs.d/rl-10-reward-shaping-curriculum/0017-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+          "resolved_to": [
+            "scripts/notebook_tools/twin_pairs.d/rl-10-reward-shaping-curriculum/0017-2026-12-26-myia-po-2026-CoursIA-2.yaml"
+          ],
+          "how": "pr-en-cours"
+        },
+        {
+          "glob": "scripts/notebook_tools/twin_pairs.d/rl-12-distributional-rl-c51/0008-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+          "resolved_to": [
+            "scripts/notebook_tools/twin_pairs.d/rl-12-distributional-rl-c51/0008-2026-12-26-myia-po-2026-CoursIA-2.yaml"
+          ],
+          "how": "pr-en-cours"
+        },
+        {
+          "glob": "scripts/notebook_tools/twin_pairs.d/rl-16-dream-rsi-c/0007-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+          "resolved_to": [
+            "scripts/notebook_tools/twin_pairs.d/rl-16-dream-rsi-c/0007-2026-12-26-myia-po-2026-CoursIA-2.yaml"
+          ],
+          "how": "pr-en-cours"
+        },
+        {
+          "glob": "scripts/notebook_tools/twin_pairs.d/rl-17-reward-tampering/0015-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+          "resolved_to": [
+            "scripts/notebook_tools/twin_pairs.d/rl-17-reward-tampering/0015-2026-12-26-myia-po-2026-CoursIA-2.yaml"
+          ],
+          "how": "pr-en-cours"
+        },
+        {
+          "glob": "scripts/notebook_tools/twin_pairs.d/sl-3-relevancelearning/0022-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+          "resolved_to": [
+            "scripts/notebook_tools/twin_pairs.d/sl-3-relevancelearning/0022-2026-12-26-myia-po-2026-CoursIA-2.yaml"
+          ],
+          "how": "pr-en-cours"
+        },
+        {
+          "glob": "scripts/notebook_tools/twin_pairs.d/sl-4-inductivelogicprogramming/0030-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+          "resolved_to": [
+            "scripts/notebook_tools/twin_pairs.d/sl-4-inductivelogicprogramming/0030-2026-12-26-myia-po-2026-CoursIA-2.yaml"
+          ],
+          "how": "pr-en-cours"
+        },
+        {
+          "glob": "scripts/notebook_tools/twin_pairs.d/sl-5-inverseresolution/0024-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+          "resolved_to": [
+            "scripts/notebook_tools/twin_pairs.d/sl-5-inverseresolution/0024-2026-12-26-myia-po-2026-CoursIA-2.yaml"
+          ],
+          "how": "pr-en-cours"
+        },
+        {
+          "glob": "scripts/notebook_tools/twin_pairs.d/sl-6-modernilp/0028-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+          "resolved_to": [
+            "scripts/notebook_tools/twin_pairs.d/sl-6-modernilp/0028-2026-12-26-myia-po-2026-CoursIA-2.yaml"
+          ],
+          "how": "pr-en-cours"
+        }
+      ],
+      "live_paths": [
+        "MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-02-fallacy-datasets-landscape-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-03-taxonomy-coverage-gap-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-04-coverage-matrix-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-05-dataset-builder-Python.ipynb",
+        "MyIA.AI.Notebooks/GenAI/HumorDetection/Humor-01-humor-intro-Rust.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/brancher-plusieurs-providers-par-l-api.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/eval-choisir-son-modele.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/presenter-ai-engine-par-son-api.ipynb",
+        "MyIA.AI.Notebooks/GenAI/_research/Research-01-RAG04-BPE-Parite-Natif-vs-Qwen-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01-Premiers-Pas-Stable-Baselines3-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06b-Actor-Critic-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-10-Reward-Shaping-Curriculum-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-12-Distributional-RL-C51-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-16-Dream-RSI-Rust.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-17-Reward-Tampering-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-03-RelevanceLearning-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-04-InductiveLogicProgramming-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-05-InverseResolution-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-06-ModernILP-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12-DifferentiableLogicGateNetworks-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12c-PavlovDLS-Reproduction-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12c-PavlovDLS-Reproduction-output-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-14-AIFeynman-Discover-Equations-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ML.Net/ML-01-Introduction-Python.ipynb",
+        "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-05-MLP-Forecasting-Python.ipynb",
+        "scripts/notebook_tools/twin_pairs.d/ml-1-introduction/0029-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+        "scripts/notebook_tools/twin_pairs.d/rl-01-premiers-pas-stable-baselines3/0006-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+        "scripts/notebook_tools/twin_pairs.d/rl-06b-actor-critic/0011-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+        "scripts/notebook_tools/twin_pairs.d/rl-06c-ppo-depuis-zero/0010-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+        "scripts/notebook_tools/twin_pairs.d/rl-10-reward-shaping-curriculum/0017-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+        "scripts/notebook_tools/twin_pairs.d/rl-12-distributional-rl-c51/0008-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+        "scripts/notebook_tools/twin_pairs.d/rl-16-dream-rsi-c/0007-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+        "scripts/notebook_tools/twin_pairs.d/rl-17-reward-tampering/0015-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+        "scripts/notebook_tools/twin_pairs.d/sl-3-relevancelearning/0022-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+        "scripts/notebook_tools/twin_pairs.d/sl-4-inductivelogicprogramming/0030-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+        "scripts/notebook_tools/twin_pairs.d/sl-5-inverseresolution/0024-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+        "scripts/notebook_tools/twin_pairs.d/sl-6-modernilp/0028-2026-12-26-myia-po-2026-CoursIA-2.yaml"
+      ],
+      "scope_declared_off_marker": []
+    },
+    "myia-po-2027:CoursIA": {
+      "claimed_at": "2026-12-26T09:07:06Z",
+      "by": "coursia-lane-po-2027",
+      "marker": "CLAIMED-AMEND",
+      "url": "https://github.com/jsboige/CoursIA/issues/34916#issuecomment-8089342520",
+      "paths": [
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/**",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/**"
+      ],
+      "scope_intersection_paths": [],
+      "scope_intersection_truncated": false,
+      "scope_intersection_size": 0,
+      "pr_ref": null,
+      "pr_state": null,
+      "locked": false,
+      "unparseable_scope": [],
+      "lane_scope_residue": [],
+      "empty_scope": [],
+      "scope_resolution": [],
+      "live_paths": [
+        "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/**",
+        "MyIA.AI.Notebooks/QuantConnect/projects/Research-Executor/**"
+      ],
+      "scope_declared_off_marker": []
+    },
+    "myia-po-2027:CoursIA-2": {
+      "claimed_at": "2026-12-26T07:43:12Z",
+      "by": "myia-ai-01",
+      "marker": "CLAIMED",
+      "url": "https://github.com/jsboige/CoursIA/issues/34916#issuecomment-8087874721",
+      "paths": [
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/**",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/README.md",
+        "MyIA.AI.Notebooks/ML/SocleApprentissage/**"
+      ],
+      "scope_intersection_paths": [],
+      "scope_intersection_truncated": false,
+      "scope_intersection_size": 0,
+      "pr_ref": null,
+      "pr_state": null,
+      "locked": false,
+      "unparseable_scope": [],
+      "lane_scope_residue": [],
+      "empty_scope": [
+        "MyIA.AI.Notebooks/ML/SocleApprentissage/**"
+      ],
+      "scope_resolution": [],
+      "live_paths": [
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/**",
+        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/README.md",
+        "MyIA.AI.Notebooks/ML/SocleApprentissage/**"
+      ],
+      "scope_declared_off_marker": []
+    },
+    "myia-po-2028:CoursIA": {
+      "claimed_at": "2026-12-26T07:43:22Z",
+      "by": "myia-ai-01",
+      "marker": "CLAIMED",
+      "url": "https://github.com/jsboige/CoursIA/issues/34916#issuecomment-8087877730",
+      "paths": [
+        "MyIA.AI.Notebooks/GenAI/Image/**",
+        "MyIA.AI.Notebooks/GenAI/Texte/09b*",
+        "MyIA.AI.Notebooks/GenAI/FineTuning/**",
+        "MyIA.AI.Notebooks/GenAI/Vibe-Coding/**"
+      ],
+      "scope_intersection_paths": [],
+      "scope_intersection_truncated": false,
+      "scope_intersection_size": 0,
+      "pr_ref": null,
+      "pr_state": null,
+      "locked": false,
+      "unparseable_scope": [],
+      "lane_scope_residue": [],
+      "empty_scope": [],
+      "scope_resolution": [],
+      "live_paths": [
+        "MyIA.AI.Notebooks/GenAI/Image/**",
+        "MyIA.AI.Notebooks/GenAI/Texte/09b*",
+        "MyIA.AI.Notebooks/GenAI/FineTuning/**",
+        "MyIA.AI.Notebooks/GenAI/Vibe-Coding/**"
+      ],
+      "scope_declared_off_marker": []
+    }
+  },
+  "delivered_claims": [
+    34918,
+    34922,
+    34934,
+    34957,
+    34994
+  ],
+  "delivered_claims_pr_states": {
+    "34918": "MERGED",
+    "34922": "MERGED",
+    "34934": "MERGED",
+    "34957": "OPEN",
+    "34994": "OPEN"
+  },
+  "unattributed_markers": 0,
+  "malformed_markers": 0,
+  "malformed_marker_lines": [],
+  "suspected_typo_markers": 0,
+  "suspected_typo_marker_lines": [],
+  "composite_single_line_markers": 0,
+  "composite_single_line_marker_lines": [],
+  "blocked": true,
+  "epic_visit_cap": null,
+  "epic_visit_cap_epic": null,
+  "epic_visit_cap_calls": null,
+  "epic_visit_cap_error": null,
+  "epic_visit_cap_skipped": "another lane already blocks -- verdict is exit 1 without the cap",
+  "epic_visit_cap_dispatch": null,
+  "free_paths": [],
+  "free_paths_size": 0,
+  "free_paths_truncated": false,
+  "intersection_summary": "5 fichiers bloques / 0 libres dans le scope",
+  "query_scope": "PATH_SCOPED",
+  "caller_empty_scope": [],
+  "creation_scope_globs": [],
+  "dead_scope_globs": {
+    "myia-po-2024:CoursIA": [
+      "MyIA.AI.Notebooks/ML/ApprentissageProfond/**",
+      "MyIA.AI.Notebooks/ML/Vision/**"
+    ],
+    "myia-po-2027:CoursIA-2": [
+      "MyIA.AI.Notebooks/ML/SocleApprentissage/**"
+    ],
+    "myia-po-2026:CoursIA": [
+      "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/**"
+    ],
+    "myia-po-2028:CoursIA-2": [
+      "MyIA.AI.Notebooks/Probas/Recommenders/**"
+    ],
+    "myia-po-2024:CoursIA-2": [
+      "MyIA.AI.Notebooks/SciencesCalcul/Geographie/SIG-04-Raster-Relief-Python.ipynb",
+      "MyIA.AI.Notebooks/SciencesCalcul/Geographie/SIG-05-Diffusion-Web-Mercator-Python.ipynb",
+      "MyIA.AI.Notebooks/SciencesCalcul/Geographie/SIG-06-Prix-Immobilier-Regression-Spatiale-Python.ipynb"
+    ]
+  },
+  "open_pr_collisions": [
+    {
+      "number": 34772,
+      "title": "fix(34401): SocialChoice lot 2 — H1 identity token ChoixSocial (28 notebooks)",
+      "headRefName": "fix/34401-lot2-socialchoice-titre",
+      "lane": "myia-po-2027:CoursIA-2",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-CSharp.ipynb"
+      ]
+    }
+  ],
+  "open_pr_scope": [
+    "MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-CSharp.ipynb",
+    "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05b-AgencyRegeneration-Python.ipynb",
+    "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb",
+    "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb",
+    "MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb",
+    "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-12-Distributional-RL-C51-CSharp.ipynb",
+    "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-16-Dream-RSI-Rust.ipynb",
+    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb"
+  ],
+  "open_pr_wide_scope": [
+    "MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-02-fallacy-datasets-landscape-Python.ipynb",
+    "MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-03-taxonomy-coverage-gap-Python.ipynb",
+    "MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-04-coverage-matrix-Python.ipynb",
+    "MyIA.AI.Notebooks/GenAI/FallacyDetection/Fallacy-05-dataset-builder-Python.ipynb",
+    "MyIA.AI.Notebooks/GenAI/HumorDetection/Humor-01-humor-intro-Rust.ipynb",
+    "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/brancher-plusieurs-providers-par-l-api.ipynb",
+    "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/eval-choisir-son-modele.ipynb",
+    "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/presenter-ai-engine-par-son-api.ipynb",
+    "MyIA.AI.Notebooks/GenAI/_research/Research-01-RAG04-BPE-Parite-Natif-vs-Qwen-CSharp.ipynb",
+    "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01-Premiers-Pas-Stable-Baselines3-CSharp.ipynb",
+    "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06b-Actor-Critic-CSharp.ipynb",
+    "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-CSharp.ipynb",
+    "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-10-Reward-Shaping-Curriculum-CSharp.ipynb",
+    "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-17-Reward-Tampering-CSharp.ipynb",
+    "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-03-RelevanceLearning-CSharp.ipynb",
+    "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-04-InductiveLogicProgramming-CSharp.ipynb",
+    "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-05-InverseResolution-CSharp.ipynb",
+    "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-06-ModernILP-CSharp.ipynb",
+    "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12-DifferentiableLogicGateNetworks-Python.ipynb",
+    "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12c-PavlovDLS-Reproduction-Python.ipynb",
+    "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-12c-PavlovDLS-Reproduction-output-Python.ipynb",
+    "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/SL-14-AIFeynman-Discover-Equations-Python.ipynb",
+    "MyIA.AI.Notebooks/ML/ML.Net/ML-01-Introduction-Python.ipynb",
+    "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-05-MLP-Forecasting-Python.ipynb",
+    "scripts/notebook_tools/twin_pairs.d/ml-1-introduction/0029-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+    "scripts/notebook_tools/twin_pairs.d/rl-01-premiers-pas-stable-baselines3/0006-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+    "scripts/notebook_tools/twin_pairs.d/rl-06b-actor-critic/0011-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+    "scripts/notebook_tools/twin_pairs.d/rl-06c-ppo-depuis-zero/0010-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+    "scripts/notebook_tools/twin_pairs.d/rl-10-reward-shaping-curriculum/0017-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+    "scripts/notebook_tools/twin_pairs.d/rl-12-distributional-rl-c51/0008-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+    "scripts/notebook_tools/twin_pairs.d/rl-16-dream-rsi-c/0007-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+    "scripts/notebook_tools/twin_pairs.d/rl-17-reward-tampering/0015-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+    "scripts/notebook_tools/twin_pairs.d/sl-3-relevancelearning/0022-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+    "scripts/notebook_tools/twin_pairs.d/sl-4-inductivelogicprogramming/0030-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+    "scripts/notebook_tools/twin_pairs.d/sl-5-inverseresolution/0024-2026-12-26-myia-po-2026-CoursIA-2.yaml",
+    "scripts/notebook_tools/twin_pairs.d/sl-6-modernilp/0028-2026-12-26-myia-po-2026-CoursIA-2.yaml"
+  ],
+  "open_pr_wide_collisions": [
+    {
+      "number": 34735,
+      "title": "rename(genai,#31806): forme canonique AIEngine-NN-Titre-Python pour les 20 carnets AI-Engine-WordPress",
+      "headRefName": "feature/31806-ai-engine-canon",
+      "lane": "myia-po-2028:CoursIA",
+      "files_intersecting": [
+        "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/presenter-ai-engine-par-son-api.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/brancher-plusieurs-providers-par-l-api.ipynb",
+        "MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/eval-choisir-son-modele.ipynb"
+      ]
+    }
+  ],
+  "implicit_occupation": [],
+  "implicit_occupation_measured": false
+}
+BLOCKED: another lane holds an active claim on #34916: myia-ai-01:CoursIA-2 (@myia-ai-01, 2026-12-26 07:43:27 UTC), myia-ai-01:vllm (@coursia-lane-ai-01, 2026-12-26 12:30:20 UTC), myia-po-2024:CoursIA-3 (@myia-ai-01, 2026-12-26 07:43:34 UTC).
+Claimed scopes (marker-line excerpts -- #10395 Variante 2):
+  - myia-ai-01:CoursIA-2: lane myia-ai-01:CoursIA-2 -- paths: MyIA.AI.Notebooks/IIT/ICT-Series/**
+  - myia-ai-01:vllm: lane myia-ai-01:vllm -- PR #34957
+  - myia-po-2024:CoursIA-3: lane myia-po-2024:CoursIA-3 -- paths: MyIA.AI.Notebooks/GameTheory/**
+  - myia-ai-01:CoursIA-2: scope_intersection_paths = ['MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05b-AgencyRegeneration-Python.ipynb', 'MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb', 'MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb', 'MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb']
+  - myia-po-2024:CoursIA-3: scope_intersection_paths = ['MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01c-Paradoxe-NonParticipation-NoShow-CSharp.ipynb']
+
+  Scope intersection: 5 fichier(s) conteste(s) sur l'ensemble du scope. Fichiers libres du scope (hors blockers): []
+Do not start -- pick another grain, post a scope-narrowing `[CLAIMED] paths: ...`, or wait for release.
+
+exit=1

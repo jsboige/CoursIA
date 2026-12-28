@@ -1,0 +1,31 @@
+Densité des taxonomies (min, médiane, max : concepts par carnet déclaré)
+à zéro : carnets qu'aucun concept ne cite ; 1 citation : concepts cités une seule fois ; 1 carnet : concepts cités dans un seul carnet
+taxonomie                                      série           carnets  concepts  citations  min  médiane  max  à zéro  1 citation  1 carnet
+biomedecine                                    BioMedecine           3        47        131   15       15   17       0           2        47
+compression                                    Compression          23       142        234    7       10   12       0          74        78
+gametheory                                     GameTheory           57       194        567    5        8   14       0          14        28
+iit                                            IIT                  16        67        111    3      6,5   10       0          41        44
+planners                                       Planners             26       111        569    5        9   15       0           1        44
+probas                                         Probas               34       135        587    3       10   15       0           4        10
+sciencescalcul-mathematiques-algebre-lineaire  SciencesCalcul        2        22         64   11     11,5   12       0           1        21
+sciencescalcul-mathematiques-galois            SciencesCalcul        5        41         92    8        9   17       0           6        30
+sciencescalcul-mathematiques-geometry          SciencesCalcul       14        84        253    7        8   10       0           0        55
+sciencescalcul-mathematiques-langlands         SciencesCalcul        8        59        188    5      7,5    9       0           2        59
+sciencescalcul-mathematiques-nombres           SciencesCalcul        3        27         77   11       13   14       0           0        16
+sciencescalcul-mathematiques                   SciencesCalcul        3        25         68   11       11   14       0           0        14
+sciencescalcul-physique-constructeur           SciencesCalcul       12        46        215    8       10   17       0           1         1
+sciencescalcul-physique-echelles               SciencesCalcul       10        64        221    7        8   16       0           3        41
+sciencescalcul-physique-information-quantique  SciencesCalcul        6        29         68    5      7,5    8       0           5        15
+sciencescalcul-physique-integrales             SciencesCalcul        9        49        150    8        8   11       0           0        16
+sciencescalcul-physique-jauge                  SciencesCalcul        7        37         37    4        5    6       0          37        37
+sciencescalcul-physique-numerique              SciencesCalcul        5        24         73    7        8    8       0           0         9
+sciencescalcul-physique-physiqueml             SciencesCalcul        7        50        133    5        7    9       0           3        50
+sciencescalcul-physique                        SciencesCalcul       16        85         86    4        5    7       0          84        85
+search                                         Search               26       121        639    5        8   19       0          25        43
+semanticweb                                    SymbolicAI            8        47         47    5        5    9       0          47        47
+tweety                                         SymbolicAI            5        26         26    5        5    6       0          26        26
+z3-linq2z3                                     Z3-Linq2Z3           20       227        356   10       12   12       0         124       226
+TOTAL                                                              325      1759       4992    3        8   19       0         500      1042
+Carnets déclarés sans aucun concept : aucun
+Densite : aucun carnet declare sans concept ; 0 taxonomie(s) sous la mediane cible de 5
+exit=0

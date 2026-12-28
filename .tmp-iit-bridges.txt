@@ -1,0 +1,146 @@
+Ponts entre taxonomies (24 taxonomies lues)
+Concepts cités par des carnets de deux taxonomies ou plus : 1
+  Recherche en largeur (BFS) [search] a40b3351-6571-49e4-9f27-c6165158dedf -- carnets de planners, search
+Prérequis franchissant une frontière de taxonomie : 3
+  Conversion probabiliste par mesure [sciencescalcul-physique-information-quantique] 30ea443e-290e-574a-93c3-f45f2a9af892 requiert Règle de Born [sciencescalcul-physique] ee736992-8e8f-5db4-95e7-25c29e1e4dad
+  Wigner sphérique du spin un demi [sciencescalcul-physique-information-quantique] 65a69568-e083-58ce-b877-4228fb7e4ad0 requiert Fonction de Wigner [sciencescalcul-physique] 2b66f046-7fd5-5d0d-84c3-344392001197
+  Cône nul et spineur [sciencescalcul-physique-jauge] 9eeb5f41-8369-59a6-af52-20cc92938ad3 requiert Plan du boost et directions nulles [sciencescalcul-physique] f0955eac-d35f-5a69-8e7c-3f94438dc0af
+Alignements déclarés : 24 exact, 76 close
+  exact : Contraintes globales [search] 0231500b-53f9-4e0a-8b55-1958f854f36d = Contraintes globales [planners] 23d93818-4eaa-454e-b226-c81d0f4067b7
+  exact : Ordonnancement d'atelier (Job-Shop) [search] 042fe40f-8e5a-4672-b5db-cbd7a2a6f3ee = Ordonnancement d'atelier (Job-Shop) [planners] 3fcd56b2-112b-406e-8202-de042268aecd
+  close : Ordonnancement d'atelier (Job-Shop) [search] 042fe40f-8e5a-4672-b5db-cbd7a2a6f3ee = Ordonnancement d'atelier (job shop) [z3-linq2z3] b038674c-e6bc-451a-93ce-cc5bd922d10d
+  close : Preuve par réfutation [z3-linq2z3] 06c6748d-6edd-48b8-941b-def102c63907 = Contrat radiciel [sciencescalcul-mathematiques-geometry] 384324c9-1d16-55f2-81cc-0b6650091dac
+  close : Preuve par réfutation [z3-linq2z3] 06c6748d-6edd-48b8-941b-def102c63907 = Vérification indépendante par Gröbner saturé [sciencescalcul-mathematiques-geometry] 4dbc1919-aacc-5009-8a90-4092491a548b
+  close : Preuve par réfutation [z3-linq2z3] 06c6748d-6edd-48b8-941b-def102c63907 = Décision réelle par Z3 et témoin produit [sciencescalcul-mathematiques-geometry] 62a55cf9-7786-5d33-a92c-9200c7685bba
+  close : Preuve par réfutation [z3-linq2z3] 06c6748d-6edd-48b8-941b-def102c63907 = Témoin négatif : le test sait dire non [sciencescalcul-mathematiques-geometry] f0d9d453-29e2-562f-ba3b-1b8bb8d7d223
+  close : Proposer sans être cru [compression] 0780027f-821e-40fb-942b-9ef85b851bf5 = Proposeur neuronal à échelle de jouet : proposer puis vérifier [sciencescalcul-mathematiques-geometry] 49837516-6926-5959-acae-f5e6c254637d
+  close : Inverse modulaire [sciencescalcul-mathematiques-nombres] 0808301f-790f-5cc4-bcb9-966e0a3b05dd = Inverse modulaire et rang sur F_p [iit] 4e4eed8b-954c-5d85-bc4a-fff5d5ccd61c
+  exact : Relations d'Allen entre intervalles [planners] 0a2f7896-a8ae-4535-9fb7-f64092976bab = Relations d'Allen entre intervalles [search] 1abb9107-8323-4a7e-9d4c-c6cacdd56cb2
+  close : Fichier amont épinglé, mesuré sans retouche [sciencescalcul-physique-numerique] 0db072f0-577f-5830-8f33-9d9814a4570e = Certification par empreinte du round-trip [compression] 72002d88-7e24-4978-93a3-b6d9edcc9df9
+  exact : Recherche informée [planners] 0f0d77aa-0d25-48af-8408-4e3c258ea0e3 = Recherche informée [search] afd3b74a-f1dd-443b-abd9-064217a34a95
+  close : Première route, Kummer : la factorialité des corps cyclotomiques [sciencescalcul-mathematiques-langlands] 10201040-b8ba-5163-a0fc-7a3ea323dbb1 = Cas cyclique : Q(ζ₅)/Q et exposants dans (Z/n)* [sciencescalcul-mathematiques-galois] d6286b17-a2ff-567d-99a5-50e5ae6d6c98
+  close : Certificat : cofacteurs et remultiplication [sciencescalcul-mathematiques-geometry] 105843bb-5f3b-5933-9572-ffb6f8a02eb7 = Vérification indépendante hors solveur [z3-linq2z3] e05aa302-9f51-45d4-a3cb-5fd9fc93a247
+  close : Portée de « certifié » et arithmétique du jumeau C# [sciencescalcul-physique-integrales] 13dc5975-ce0b-50b5-9543-f27a3e152a86 = Statut d'un résultat [biomedecine] c7a1e934-6b52-4d18-9f30-2e7b4c8d1a55
+  close : Sans localisation, la RMSE reste au niveau du climat [sciencescalcul-physique-physiqueml] 15c1853d-cde0-5173-a978-0862a4909ff3 = Contre-témoin [biomedecine] 8b2d6c14-3a7f-4e69-b0d2-5c9e7f1a4b28
+  close : Trois pannes de l'EKF : faux et sûr de lui [sciencescalcul-physique-physiqueml] 15d164f7-d064-540d-b11e-62608c900594 = Contre-témoin [biomedecine] 8b2d6c14-3a7f-4e69-b0d2-5c9e7f1a4b28
+  close : Conservation de Noether relue comme tâche impossible [sciencescalcul-physique-constructeur] 15d5c8bb-400f-5a61-9bf2-d5fbfcbe28e0 = Théorème de Noether [sciencescalcul-physique-jauge] 39f76912-6909-5fac-9849-e4e6deed6d71
+  close : Absence de racine réelle prouvée [z3-linq2z3] 15efa0fa-dfcd-41c9-9e18-8fb4780ba4ed = Réels contre complexes : discriminant d'une conique [sciencescalcul-mathematiques-geometry] 46abaf42-3797-5b35-a773-01de8c85c271
+  exact : Validation d'une implémentation pédagogique par un moteur de référence [planners] 183e40af-8feb-4d6b-96e4-4ec848701a25 = Validation d'une implémentation pédagogique par un moteur de référence [search] ad129b4b-247d-4bca-ba4e-adcb628de78c
+  close : Validation d'une implémentation pédagogique par un moteur de référence [planners] 183e40af-8feb-4d6b-96e4-4ec848701a25 = Contrôle par témoins indépendants et valeur publiée [sciencescalcul-mathematiques-nombres] e55332c1-c266-5b02-b7b0-508d6f2f2681
+  close : Les boules prouvent des différences, jamais des égalités [sciencescalcul-physique-integrales] 187ad4b7-5a84-5878-b934-3a3dc7c55370 = Statut d'un résultat [biomedecine] c7a1e934-6b52-4d18-9f30-2e7b4c8d1a55
+  exact : Propagation de contraintes et retour arrière [search] 1a69b240-1c71-46aa-b577-65fa3f809ee3 = Propagation de contraintes et retour arrière [planners] 4aae8886-1c27-4720-a07c-a2fec104f589
+  exact : Prime de risque [gametheory] 1bae8416-7f3c-4bbb-988a-8d4a3266a44b = Prime de risque [probas] fc660b16-3aa4-4134-8af0-8e8ac13e1dd2
+  close : q-expansions : séries formelles à coefficients entiers [sciencescalcul-mathematiques-langlands] 1e88a47c-b872-507d-aa1f-ee80ba1ec384 = Paramètre modulaire τ(s) non constant et module naïf du carnet 02 [sciencescalcul-physique-integrales] e3d01c35-61b4-57f2-a312-796ddf85d864
+  exact : Recherche à coût uniforme (UCS) [planners] 2a45c995-4c38-46f3-ae59-ef59e17e08dc = Recherche à coût uniforme (UCS) [search] 2a4c60bc-1d3c-4352-9fad-65843d2e6911
+  close : Témoin non dégénéré après saturation [sciencescalcul-mathematiques-geometry] 2bf772e9-53ac-50b1-b956-9e6d5c278936 = Arithmétique réelle exacte [z3-linq2z3] aa48c612-0a6f-41ed-b374-866eb8a65c82
+  close : Matrice de coefficients et état réduit [sciencescalcul-physique] 2daf196a-fed0-5c15-8a49-8cdb5da6390d = Décomposition de Schmidt et spectre de l'état réduit [sciencescalcul-physique-information-quantique] 7c510c6b-2f89-5c84-8126-db5a3dc85775
+  exact : Recherche gloutonne (Best-First) [search] 31c60797-84b2-4c28-beb8-f83af7dce7e0 = Recherche gloutonne (Best-First) [planners] 9c4eebff-d62f-4daf-aeac-2f606a9eb1d2
+  exact : Problème des N-Reines [search] 379fa1d3-ced5-4891-83f7-de001c41646a = Problème des N-Reines [planners] bda1016d-3fc6-43f8-a778-da27e1f81cc3
+  close : Tenseur tripartite et rang de Schmidt [sciencescalcul-physique-information-quantique] 3926e8d4-c747-57e8-950c-264fd544a342 = Rang de Schmidt et bipartition [sciencescalcul-physique] 4038d669-9d09-57a1-bfe1-1e9ccc60a8df
+  close : Ordonnancement d'atelier (Job-Shop) [planners] 3fcd56b2-112b-406e-8202-de042268aecd = Ordonnancement d'atelier (job shop) [z3-linq2z3] b038674c-e6bc-451a-93ce-cc5bd922d10d
+  close : Aut(K/Q) mesuré par deux voies indépendantes [sciencescalcul-mathematiques-galois] 40750d9b-0d46-5474-9e3a-d78c4d67f3d4 = Contrôle indépendant [biomedecine] 4f1c9a02-7d3e-4b55-9e21-1a8c0d5b7e13
+  close : Contre-témoin float64 : seize chiffres au mieux [sciencescalcul-mathematiques] 418642d5-3f4c-5ab3-afd0-63c9231a72eb = Contre-témoin [biomedecine] 8b2d6c14-3a7f-4e69-b0d2-5c9e7f1a4b28
+  close : Test indépendant et contre-témoin sans interaction [sciencescalcul-physique-physiqueml] 438cdc1d-dc26-52aa-907a-c894b0fb5d10 = Contre-témoin [biomedecine] 8b2d6c14-3a7f-4e69-b0d2-5c9e7f1a4b28
+  exact : Admissibilité et consistance des heuristiques [planners] 47d6c65e-5adf-4af5-9b0b-20ba2f24a62e = Admissibilité et consistance des heuristiques [search] fdaf1cad-6b10-4a0a-90a4-eb1266f204b9
+  close : Simulation BMV : la négativité, de 0,500 à 0,000 [sciencescalcul-physique-constructeur] 4b3e5f91-b9bd-50a9-a95f-e4389e8f5fee = Critère PPT (transposée partielle) [sciencescalcul-physique-information-quantique] e3cc9dbb-8b3f-5f5c-b12d-edc424deb75c
+  exact : Modèle CSP : variables, domaines, contraintes [search] 4ee7c80e-d9f5-419b-adaa-f8bf74627a89 = Modèle CSP : variables, domaines, contraintes [planners] eb72e575-0784-4249-896f-af818cb93c4e
+  close : Contrôle indépendant [biomedecine] 4f1c9a02-7d3e-4b55-9e21-1a8c0d5b7e13 = Chaleur directe : témoin analytique indépendant [sciencescalcul-physique-physiqueml] 613d5e4a-8618-54ca-bce2-76efc7040122
+  close : Contrôle indépendant [biomedecine] 4f1c9a02-7d3e-4b55-9e21-1a8c0d5b7e13 = Confronter à la formule des trois angles [sciencescalcul-physique-integrales] 71730c43-dfb8-52c5-a46a-ccbb07e89d75
+  close : Contrôle indépendant [biomedecine] 4f1c9a02-7d3e-4b55-9e21-1a8c0d5b7e13 = Ancre s = 0 : planted truth [sciencescalcul-physique-integrales] 9f3f6aa5-178d-5ae5-9019-e83fbad4a4c5
+  close : Contrôle indépendant [biomedecine] 4f1c9a02-7d3e-4b55-9e21-1a8c0d5b7e13 = Exposant local : dérivée en log et différence finie [sciencescalcul-physique-echelles] a70c85d9-acc4-523d-99f3-5d5143c7bffb
+  close : Contrôle indépendant [biomedecine] 4f1c9a02-7d3e-4b55-9e21-1a8c0d5b7e13 = Contre-témoin PyMC : l'EnKF n'est pas une autre méthode [sciencescalcul-physique-physiqueml] a7bc5d33-8eb0-5205-baa3-718fea34f920
+  close : Contrôle indépendant [biomedecine] 4f1c9a02-7d3e-4b55-9e21-1a8c0d5b7e13 = Choisir le seuil sans consulter le test [sciencescalcul-physique-physiqueml] b60db2ab-b06d-558f-bd90-29ef8d9ff750
+  close : Contrôle indépendant [biomedecine] 4f1c9a02-7d3e-4b55-9e21-1a8c0d5b7e13 = Burgers visqueuse : problème et témoin de Cole–Hopf [sciencescalcul-physique-physiqueml] c89d4823-f140-5ba8-8fe4-58094b26ed9c
+  close : Contrôle indépendant [biomedecine] 4f1c9a02-7d3e-4b55-9e21-1a8c0d5b7e13 = Contre-témoin MCMC : Kalman contre NUTS [sciencescalcul-physique-physiqueml] dd193598-7c12-5ce3-94e8-c884b931ef36
+  close : Contrôle indépendant [biomedecine] 4f1c9a02-7d3e-4b55-9e21-1a8c0d5b7e13 = Témoin croisé avec le corpus AxiomMath/CFSG [sciencescalcul-mathematiques-galois] e79f7976-d0d1-52ef-a13a-774e0008bfed
+  close : Contrôle indépendant [biomedecine] 4f1c9a02-7d3e-4b55-9e21-1a8c0d5b7e13 = Indépendance des voies et portée de l'accord [sciencescalcul-physique-integrales] f3e3c441-b677-514f-bc13-d6c263449a0d
+  close : Contrôle indépendant [biomedecine] 4f1c9a02-7d3e-4b55-9e21-1a8c0d5b7e13 = Contrôle indépendant par la transformée de Laplace [sciencescalcul-mathematiques] fbc4fc41-28f1-5e43-b571-4245dd76f8ee
+  close : Dépendance au contour et convergence vers la borne −∞ [sciencescalcul-mathematiques] 54c5f31f-a2b5-5fb5-8ee1-058d88a46a55 = Ordre de convergence [biomedecine] 6f0b9d13-8a45-4c92-b7e1-0d5a3f8c2b94
+  close : Témoin négatif : écart exhibé ou relais sans écart [sciencescalcul-physique-echelles] 5822cea8-95b5-5c5b-910a-02dfc4307ede = Contre-témoin [biomedecine] 8b2d6c14-3a7f-4e69-b0d2-5c9e7f1a4b28
+  exact : Audit des axiomes d'une preuve [planners] 5b9e9c79-e926-46ee-ab0c-fc3890fbbebc = Audit d'intégrité d'une preuve Lean : #print axioms [sciencescalcul-mathematiques-galois] ac98b975-5d80-5d26-954b-09f141f66ebe
+  exact : Audit des axiomes d'une preuve [planners] 5b9e9c79-e926-46ee-ab0c-fc3890fbbebc = Empreinte des axiomes d'une preuve [sciencescalcul-mathematiques-algebre-lineaire] bba660c7-b9b9-5972-a0f0-d163b41b90b9
+  close : Audit des axiomes d'une preuve [planners] 5b9e9c79-e926-46ee-ab0c-fc3890fbbebc = Marche 5 : la preuve, garantie par le noyau [sciencescalcul-mathematiques-geometry] caf11051-7a61-5e33-85ed-e1f449e1fde6
+  close : Le pont : compter les points de la courbe elliptique 11a1 [sciencescalcul-mathematiques-langlands] 5ed58310-d181-5a62-be6f-be9c3c50a0a3 = La courbe elliptique du sunrise : quartique de genre 1 [sciencescalcul-physique-integrales] 86354aff-612a-5237-b209-9309070898a0
+  close : Décision réelle par Z3 et témoin produit [sciencescalcul-mathematiques-geometry] 62a55cf9-7786-5d33-a92c-9200c7685bba = Arithmétique réelle exacte [z3-linq2z3] aa48c612-0a6f-41ed-b374-866eb8a65c82
+  close : Décision réelle par Z3 et témoin produit [sciencescalcul-mathematiques-geometry] 62a55cf9-7786-5d33-a92c-9200c7685bba = Vérification indépendante hors solveur [z3-linq2z3] e05aa302-9f51-45d4-a3cb-5fd9fc93a247
+  close : Témoin négatif : la fonction qui refuse de confronter [sciencescalcul-physique-echelles] 68c3ca85-ad03-534c-858c-224d96ff0fb7 = Contre-témoin [biomedecine] 8b2d6c14-3a7f-4e69-b0d2-5c9e7f1a4b28
+  close : Ordre de convergence atteint par la droite [sciencescalcul-physique-numerique] 6a8b6d2e-7c84-5056-aab7-ee2cb0c713a9 = Ordre de convergence [biomedecine] 6f0b9d13-8a45-4c92-b7e1-0d5a3f8c2b94
+  exact : Recherche non informée [search] 6d84ffac-0823-4304-a360-e3198f4677f6 = Recherche non informée [planners] d04350f7-bfb1-46b3-bcc9-7cec0274897f
+  close : Ordre de convergence [biomedecine] 6f0b9d13-8a45-4c92-b7e1-0d5a3f8c2b94 = Taux de convergence L1 par régression log-log [sciencescalcul-physique-numerique] 7dd213f3-88e8-5146-8b79-ba6c1f87538c
+  close : Quatre méthodes, quatre garanties [sciencescalcul-mathematiques-geometry] 728c7ea8-b16d-54d0-9bff-adebc817fdd7 = Preuve formelle contre simulation [gametheory] ba0eb1e7-e2ba-46e1-b2ae-4985354e01c4
+  close : Validation de l'instrument avant la mesure [sciencescalcul-physique-numerique] 7a70b3b3-9f17-5c25-9a50-9bc583bb8092 = Contre-témoin [biomedecine] 8b2d6c14-3a7f-4e69-b0d2-5c9e7f1a4b28
+  close : Validation de l'instrument avant la mesure [sciencescalcul-physique-numerique] 7a70b3b3-9f17-5c25-9a50-9bc583bb8092 = Régler Q et R : couverture et NIS [sciencescalcul-physique-physiqueml] f79a91f9-6897-5131-910a-39b25fcbc8f3
+  close : Témoin négatif : la confrontation refusée [sciencescalcul-physique-echelles] 7b76d8a4-c0e4-53a4-9c1a-58a2c71e9728 = Contre-témoin [biomedecine] 8b2d6c14-3a7f-4e69-b0d2-5c9e7f1a4b28
+  exact : Aversion au risque [probas] 7bc6b422-0818-4b3e-a827-7217eaa4fba0 = Aversion au risque [gametheory] 88c3c1ce-c7f6-46eb-a46d-efa94c573f10
+  close : Décomposition de Schmidt et spectre de l'état réduit [sciencescalcul-physique-information-quantique] 7c510c6b-2f89-5c84-8126-db5a3dc85775 = Trace partielle : l'état réduit d'un registre [sciencescalcul-physique-constructeur] ca77e3bc-c3b8-5ef4-a5b3-84ceab0d96f9
+  close : Limite du test numérique : le tirage biaisé [sciencescalcul-mathematiques-geometry] 80f3f736-3dc2-51d5-9f91-0adc490d78ea = Preuve formelle contre simulation [gametheory] ba0eb1e7-e2ba-46e1-b2ae-4985354e01c4
+  close : Comparaison de configurations de recherche [planners] 87659bd0-e974-493b-9d5d-036755e04c69 = Comparaison de configurations de recherche [search] ec064e64-4a5b-410a-8b24-33ecbcc89804
+  close : Contre-témoin [biomedecine] 8b2d6c14-3a7f-4e69-b0d2-5c9e7f1a4b28 = Contre-témoins : deux endroits où le contrôle doit échouer [sciencescalcul-mathematiques] aec438fc-4095-5a92-995c-dd874b7b6995
+  close : Contre-témoin [biomedecine] 8b2d6c14-3a7f-4e69-b0d2-5c9e7f1a4b28 = Séparable, normale : le témoin négatif Q(∜2)/Q [sciencescalcul-mathematiques-galois] b148978f-34ec-5748-8448-26bb8ba752e5
+  close : Contre-témoin [biomedecine] 8b2d6c14-3a7f-4e69-b0d2-5c9e7f1a4b28 = Résidus structurés : le contrôle qui sait échouer [sciencescalcul-physique-echelles] cc2e61c9-90c6-53f7-8c30-99a053473e8e
+  close : Contre-témoin [biomedecine] 8b2d6c14-3a7f-4e69-b0d2-5c9e7f1a4b28 = Un contrôle qui ne peut pas échouer n'est pas un contrôle [sciencescalcul-physique-integrales] e9946e58-1fe1-53c2-8577-3b97160c1b18
+  close : Contre-témoin [biomedecine] 8b2d6c14-3a7f-4e69-b0d2-5c9e7f1a4b28 = Contrôle négatif qui mord, et point aveugle [sciencescalcul-physique-integrales] ec0659c2-a7aa-5668-adc9-d118bd5e7ec2
+  close : Frontière de la preuve : table des lacunes [sciencescalcul-physique-numerique] 8b3636b5-f2b5-5958-878f-fbd7cb9bd63a = Preuve formelle contre simulation [gametheory] ba0eb1e7-e2ba-46e1-b2ae-4985354e01c4
+  close : Frontière de la preuve : table des lacunes [sciencescalcul-physique-numerique] 8b3636b5-f2b5-5958-878f-fbd7cb9bd63a = Statut d'un résultat [biomedecine] c7a1e934-6b52-4d18-9f30-2e7b4c8d1a55
+  close : Limites : bibliothèque, unités, excitation [sciencescalcul-physique-physiqueml] 91dee5d8-9cc0-5795-a846-574576006b02 = Statut d'un résultat [biomedecine] c7a1e934-6b52-4d18-9f30-2e7b4c8d1a55
+  exact : Problème dégénéré et banc d'essai significatif [planners] 92d1110a-8a7d-4847-96ed-d90e15e6cfc6 = Problème dégénéré et banc d'essai significatif [search] ac09b856-0f9f-4ef1-9d62-55291e8a0e9f
+  exact : Recherche en largeur (BFS) [planners] 93058ae7-a5f0-4408-9ac0-9452b288e5f9 = Recherche en largeur (BFS) [search] a40b3351-6571-49e4-9f27-c6165158dedf
+  close : Où le PINN sous-performe : l'erreur contre le solveur [sciencescalcul-physique-physiqueml] 937c31c7-a323-5a02-bcda-562438e4266c = Statut d'un résultat [biomedecine] c7a1e934-6b52-4d18-9f30-2e7b4c8d1a55
+  close : Pseudo-reste et pseudo-division [sciencescalcul-mathematiques-geometry] 941704d6-b16e-5443-a128-3ce23c50f2b9 = Validation d'une implémentation pédagogique par un moteur de référence [search] ad129b4b-247d-4bca-ba4e-adcb628de78c
+  close : Décidabilité des réels (Tarski) [z3-linq2z3] a18e18ce-402a-4ee2-bcfa-890ed9f6252e = La méthode de Wu [sciencescalcul-mathematiques-geometry] fd35c4a8-ad39-530c-a6b9-5de370da58ed
+  close : Famille I(s) : refus d'une forme fermée [sciencescalcul-physique-integrales] a7044e48-18e1-528c-b4a1-30ed8f753658 = Statut d'un résultat [biomedecine] c7a1e934-6b52-4d18-9f30-2e7b4c8d1a55
+  close : Largeur des entiers fixes et débordement arithmétique [sciencescalcul-mathematiques-nombres] a7e4e52a-2f69-57d9-9de5-7503430a5387 = Bit-vectors et débordement arithmétique [z3-linq2z3] d775e417-9f97-4a71-8a0f-e23ba8e27761
+  close : Validation d'une implémentation pédagogique par un moteur de référence [search] ad129b4b-247d-4bca-ba4e-adcb628de78c = Contrôle par témoins indépendants et valeur publiée [sciencescalcul-mathematiques-nombres] e55332c1-c266-5b02-b7b0-508d6f2f2681
+  close : Ce que l'inversion récupère : λ₁ proche, λ₂ surestimée [sciencescalcul-physique-physiqueml] ad84e5fc-b357-5f2f-b260-7b6d1042a593 = Statut d'un résultat [biomedecine] c7a1e934-6b52-4d18-9f30-2e7b4c8d1a55
+  close : Statuts des affirmations et lacune centrale [sciencescalcul-physique-numerique] b5bdbd71-952f-5b65-b93e-56ab2333e382 = Statut d'un résultat [biomedecine] c7a1e934-6b52-4d18-9f30-2e7b4c8d1a55
+  close : Débit mesuré et chiffres cités [compression] b805c574-f9e4-43b9-a533-57feb7e024d4 = Constantes nommées et sourcées [sciencescalcul-physique-echelles] dd51e135-d58a-5c33-abc5-e2d2325bfb65
+  exact : Recherche A* [planners] bc67b8ba-1221-46ab-bcad-d7a0600b19d6 = A* Search [search] f0d143ec-b541-4ac9-81a5-97d3bf6eb03f
+  close : Action de groupe et orbites de jeux [gametheory] bd0c621c-a721-4b4a-a189-d998cbce43c1 = Action de M₂₃ sur les heptades [sciencescalcul-mathematiques-galois] eb4be7ab-ce5e-51ad-a5e4-9d9690b80df4
+  close : Deux énoncés à ne jamais confondre : prouvé et cité [sciencescalcul-mathematiques-galois] c0ca2e6e-c9ae-509f-952e-79707b85edb9 = Statut d'un résultat [biomedecine] c7a1e934-6b52-4d18-9f30-2e7b4c8d1a55
+  close : Statut d'un résultat : mesuré, cité, ouvert [sciencescalcul-mathematiques] c3807361-b836-5d5a-a4e3-2e981ce1e497 = Statut d'un résultat [biomedecine] c7a1e934-6b52-4d18-9f30-2e7b4c8d1a55
+  exact : Jeu a somme nulle [search] c5e91892-ea04-4ec2-9338-0830f3f8b1ec = Jeu à somme nulle [gametheory] db683fb0-55ab-4fdd-88f0-448532b6fa93
+  close : Statut d'un résultat [biomedecine] c7a1e934-6b52-4d18-9f30-2e7b4c8d1a55 = Inverse : apprendre la diffusivité avec cinq capteurs [sciencescalcul-physique-physiqueml] d1a529df-caa2-50f4-90c8-c752b0aa9c88
+  close : Statut d'un résultat [biomedecine] c7a1e934-6b52-4d18-9f30-2e7b4c8d1a55 = Statuts établi, cité et ouvert [sciencescalcul-mathematiques] db0f0c57-c053-5462-9679-d91e32da0613
+  close : Statut d'un résultat [biomedecine] c7a1e934-6b52-4d18-9f30-2e7b4c8d1a55 = Ce que chaque instrument établit, et ce qu'il n'établit pas [sciencescalcul-physique-echelles] ff2a453e-f220-5586-bd57-fa6298523eea
+  exact : Solveur CP-SAT (OR-Tools) [search] d58ce95c-1658-41b6-94f8-c5cac0062ce5 = Solveur CP-SAT (OR-Tools) [planners] fa03681a-a338-4b9c-9192-72f6e2e44e12
+  exact : Équivalent certain [probas] d761e31a-d164-4207-a8b5-e0740d6916f5 = Équivalent certain [gametheory] dab405b7-edd3-4888-b3eb-63d518a6df5a
+  exact : Recherche en profondeur (DFS) [planners] df58fc1f-69ec-4858-9e0b-d749187dbf0c = Recherche en profondeur (DFS) [search] f5112120-6584-4b55-b261-c28eb4865fd1
+  exact : Insatisfiabilité comme preuve d'impossibilité [gametheory] f4e576d9-8dc9-4826-9da0-7ea9cd4f4f54 = Insatisfiabilité comme preuve d'impossibilité [z3-linq2z3] fef53498-ed70-41a7-beec-b0ca90783434
+Ponts candidats (même libellé normalisé ou même définition sous deux identifiants, non alignés) : 0
+Doublons à l'intérieur d'une même taxonomie (même libellé ou même définition) : 0
+Par paire de taxonomies :
+  biomedecine <-> sciencescalcul-mathematiques : partagés 0, prérequis 0, exact 0, close 6, candidats 0
+  biomedecine <-> sciencescalcul-mathematiques-galois : partagés 0, prérequis 0, exact 0, close 4, candidats 0
+  biomedecine <-> sciencescalcul-physique-echelles : partagés 0, prérequis 0, exact 0, close 6, candidats 0
+  biomedecine <-> sciencescalcul-physique-integrales : partagés 0, prérequis 0, exact 0, close 8, candidats 0
+  biomedecine <-> sciencescalcul-physique-numerique : partagés 0, prérequis 0, exact 0, close 5, candidats 0
+  biomedecine <-> sciencescalcul-physique-physiqueml : partagés 0, prérequis 0, exact 0, close 12, candidats 0
+  compression <-> sciencescalcul-mathematiques-geometry : partagés 0, prérequis 0, exact 0, close 1, candidats 0
+  compression <-> sciencescalcul-physique-echelles : partagés 0, prérequis 0, exact 0, close 1, candidats 0
+  compression <-> sciencescalcul-physique-numerique : partagés 0, prérequis 0, exact 0, close 1, candidats 0
+  gametheory <-> probas : partagés 0, prérequis 0, exact 3, close 0, candidats 0
+  gametheory <-> sciencescalcul-mathematiques-galois : partagés 0, prérequis 0, exact 0, close 1, candidats 0
+  gametheory <-> sciencescalcul-mathematiques-geometry : partagés 0, prérequis 0, exact 0, close 2, candidats 0
+  gametheory <-> sciencescalcul-physique-numerique : partagés 0, prérequis 0, exact 0, close 1, candidats 0
+  gametheory <-> search : partagés 0, prérequis 0, exact 1, close 0, candidats 0
+  gametheory <-> z3-linq2z3 : partagés 0, prérequis 0, exact 1, close 0, candidats 0
+  iit <-> sciencescalcul-mathematiques-nombres : partagés 0, prérequis 0, exact 0, close 1, candidats 0
+  planners <-> sciencescalcul-mathematiques-algebre-lineaire : partagés 0, prérequis 0, exact 1, close 0, candidats 0
+  planners <-> sciencescalcul-mathematiques-galois : partagés 0, prérequis 0, exact 1, close 0, candidats 0
+  planners <-> sciencescalcul-mathematiques-geometry : partagés 0, prérequis 0, exact 0, close 1, candidats 0
+  planners <-> sciencescalcul-mathematiques-nombres : partagés 0, prérequis 0, exact 0, close 1, candidats 0
+  planners <-> search : partagés 1, prérequis 0, exact 17, close 1, candidats 0
+  planners <-> z3-linq2z3 : partagés 0, prérequis 0, exact 0, close 1, candidats 0
+  sciencescalcul-mathematiques-galois <-> sciencescalcul-mathematiques-langlands : partagés 0, prérequis 0, exact 0, close 1, candidats 0
+  sciencescalcul-mathematiques-geometry <-> search : partagés 0, prérequis 0, exact 0, close 1, candidats 0
+  sciencescalcul-mathematiques-geometry <-> z3-linq2z3 : partagés 0, prérequis 0, exact 0, close 10, candidats 0
+  sciencescalcul-mathematiques-langlands <-> sciencescalcul-physique-integrales : partagés 0, prérequis 0, exact 0, close 2, candidats 0
+  sciencescalcul-mathematiques-nombres <-> search : partagés 0, prérequis 0, exact 0, close 1, candidats 0
+  sciencescalcul-mathematiques-nombres <-> z3-linq2z3 : partagés 0, prérequis 0, exact 0, close 1, candidats 0
+  sciencescalcul-physique <-> sciencescalcul-physique-information-quantique : partagés 0, prérequis 2, exact 0, close 2, candidats 0
+  sciencescalcul-physique <-> sciencescalcul-physique-jauge : partagés 0, prérequis 1, exact 0, close 0, candidats 0
+  sciencescalcul-physique-constructeur <-> sciencescalcul-physique-information-quantique : partagés 0, prérequis 0, exact 0, close 2, candidats 0
+  sciencescalcul-physique-constructeur <-> sciencescalcul-physique-jauge : partagés 0, prérequis 0, exact 0, close 1, candidats 0
+  sciencescalcul-physique-numerique <-> sciencescalcul-physique-physiqueml : partagés 0, prérequis 0, exact 0, close 1, candidats 0
+  search <-> z3-linq2z3 : partagés 0, prérequis 0, exact 0, close 1, candidats 0
+exit=0

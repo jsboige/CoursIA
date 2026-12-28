@@ -1,0 +1,2 @@
+OK: 0 NEW broken navlink vs baseline (0 connus, 3048 notebook(s) scanne(s)).
+exit=0

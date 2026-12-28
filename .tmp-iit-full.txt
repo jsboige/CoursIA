@@ -1,0 +1,7 @@
+usage: curriculum_taxonomy.py [-h] [--data DATA] [--all] [--density]
+                              [--bridges] [--coverage] [--check-density]
+                              [--json] [--skos-output SKOS_OUTPUT]
+                              [--owl-output OWL_OUTPUT]
+                              [--repo-root REPO_ROOT]
+curriculum_taxonomy.py: error: --skos-output et --owl-output sont requis (sauf avec --all, --density, --bridges ou --coverage)
+exit=2

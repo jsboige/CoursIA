@@ -1,0 +1,378 @@
+=============== IIT-01-Py
+[0] mark id=3653fac8 :: # IIT - Introduction à PyPhi et Integrated Information Theory |  | ## Navigation | **Série** : [IIT](./README.
+[1] mark id=ict-bridge-cadrage :: **Cadre.** Ce notebook établit le calcul opérationnel de $\Phi$ (petite *phi*) sur un réseau *toy* avec PyPhi 
+[2] code id=903f487f :: import warnings | # pyemd (importe par pyphi) emet un avertissement de deprecation pkg_resources qui fuite le 
+[3] mark id=75ba5ca1 :: Une fois PyPhi installe, importons la librairie et verifions la version disponible.
+[4] code id=058309e0 :: import warnings | # pyemd (importe par pyphi) emet un avertissement de deprecation pkg_resources qui fuite le 
+[5] mark id=91886d72 :: <a id="sec3"></a> | ## 3. Création d’un réseau simple (Network) |  | ### 3.1. Structure d’un réseau |  | Un **
+[6] code id=5e296ce8 :: import numpy as np | import pyphi |  | # Exemple d'un petit réseau XOR | # 3 noeuds : A, B, C | # On utilise u
+[7] mark id=eb86b36c :: **Comment ça marche ?**   | - `pyphi.examples.xor_network()` renvoie un réseau (Network) de taille 3, où chaqu
+[8] code id=62301b90 :: import pyphi.convert |  | sbn_tpm = network.tpm | print("TPM (state-by-node) shape:", sbn_tpm.shape) |  | # Po
+[9] mark id=7a35fb70 :: <a id="sec4"></a> | ## 4. Définition d’un Subsystem et calcul de $\Phi$ |  | ### 4.1. Sous-système (Subsystem)
+[10] mark id=phi-def-intuitive :: ### Le Calcul de $\Phi$ : Définition Intuitive |  | $\Phi$ mesure à quel point le système est "plus que la som
+[11] code id=cfb3a7f7 :: # État de départ | state = (0, 0, 0) |  | # Créons un Subsystem pour l’ensemble des nœuds (0, 1, 2) | subsyste
+[12] mark id=388d4d94 :: ### 4.2. States inaccessibles et validation (`StateUnreachableError`) |  | C'est une erreur fréquente rencontr
+[13] code id=1748a54f :: # Configurer PyPhi pour ignorer les inaccessibilités d’états | pyphi.config.VALIDATE_SUBSYSTEM_STATES = False 
+[14] mark id=d1e8755b :: On peut également calculer $\Phi$ pour d'autres états accessibles:
+[15] code id=8be318a7 :: # Exemple d'états stables pour éviter StateUnreachableError | for s in [(0,0,0), (0,1,1), (1,1,0)]: |     subs
+[16] mark id=1645edeb :: ### Interprétation : pourquoi ces trois états donnent-ils le même $\Phi$ ? |  | Vous venez de calculer $\Phi$ 
+[17] mark id=iit1-asym-lead :: ### Démonstration : une asymétrie de la TPM brise l'invariance de $\Phi$ |  | L'interprétation précédente énon
+[18] code id=iit1-asym-code :: # Démonstration : une asymétrie de la TPM brise l'invariance de Phi | # Le réseau XOR canonique (cellule précé
+[19] mark id=iit1-asym-interp :: ### Interprétation : la symétrie, condition de l'invariance de $\Phi$ |  | Le verdict de PyPhi est net et conf
+[20] mark id=ff2b833b :: ### Le complexe majeur : la recherche de frontière intégrée |  | Jusqu'ici, **nous** avons choisi la frontière
+[21] code id=b45ade57 :: # --- Le moteur tranche lui-meme : recherche du complexe majeur sur le reseau XOR --- | pyphi.config.PROGRESS_
+[22] mark id=c91e98c8 :: ### Exercice 1 : Phi d'un sous-système partiel |  | Le calcul de Phi ci-dessus utilise les 3 noeuds (0,1,2). Q
+[23] code id=42dafeb5 :: # Exercice 1 : Phi d'un sous-systeme partiel (noeuds 0 et 1 uniquement) | # TODO etudiant : creer un sous-syst
+[24] mark id=63af95b4 :: <a id="sec5"></a> | ## 5. Concepts, mécanismes, et structure cause-effet (CES) |  | PyPhi peut également détai
+[25] code id=57501e53 :: ces = pyphi.compute.ces(subsystem) | print("Nombre de concepts dans la CES :", len(ces)) | print("Liste des mé
+[26] mark id=560d96b0 :: ### 5.1. Analyse d’un concept spécifique |  | Chaque concept est défini par un mécanisme (un ensemble de nœuds
+[27] code id=1083ab9d :: # Prenons le premier concept dans la CES | first_concept = ces[0] | print("Mécanisme:", first_concept.mechanis
+[28] mark id=a9a149d4 :: ### Exercice 2 : Comparer les concepts de la CES |  | Le premier concept analysé (mécanisme {A,B}) a un petit 
+[29] code id=5658a6b5 :: # Exercice 2 : Analyser le deuxieme concept de la CES (mecanisme {A,C}) | # TODO etudiant : acceder a ces[1] e
+[30] mark id=50f14939 :: ### Interpretation : structure causale du premier concept |  | Le mécanisme {A, B} (noeuds 0 et 1) produit un 
+[31] mark id=5d067a10 ::  | <a id="sec6"></a> | ## 6. Exemple avancé : analyse de causalité et macro-subsystems |  | ### 6.1 Actual Cau
+[32] code id=e55f113d :: import pyphi | import pyphi.actual |  | pyphi.config.VALIDATE_SUBSYSTEM_STATES = False |  | before_state = (1,
+[33] mark id=0f04c796 :: ### Interpretation : liens causaux de la transition (1,1,1) vers (0,0,0) |  | L'analyse revele **10 liens caus
+[34] mark id=57023831 :: ### 6.1bis Causalite evenementielle sur un reseau probabiliste (discrimination) |  | Pour voir la causalite ev
+[35] code id=e45e368c :: import numpy as np | import pyphi.actual |  | pyphi.config.VALIDATE_SUBSYSTEM_STATES = False |  | # Reseau noi
+[36] mark id=13e02a02 :: ### Interpretation : la causalite evenementielle discrimine |  | Contrairement au reseau XOR (ou alpha = 1.0 p
+[37] mark id=ad58565a :: ### 6.2 Macro-subsystems (coarse-graining, blackboxing) |  | Le module `pyphi.macro` permet d'agréger des nœud
+[38] mark id=0b0d592b :: ## À retenir |  | Ce notebook a introduit l'**Integrated Information Theory** (IIT) et son implementation de r
+[39] code id=53ad8dc0 :: # Exercice - Exploration de la structure cause-effet | # 1. Créer un réseau AND et comparer Φ avec XOR | # 2. 
+[40] mark id=ict-bridge-transition :: **Où va la suite.** [IIT-2](IIT-02-AdvancedTopics-Python.ipynb) approfondit le partitionnement (MIP/SIA), les 
+[41] mark id=d0948bcb :: <a id="sec7"></a> | ## Pour aller plus loin |  | - [Documentation PyPhi](https://pyphi.readthedocs.io/en/stabl
+=============== IIT-02-Py
+[0] mark id=3cab92ae :: # IIT - Sujets Avances : Partitionnement, Repertoires Cause-Effet et Reseaux Elargis |  | ## Navigation |  | *
+[1] mark id=ict-bridge-cadrage :: **Cadre.** Ce notebook approfondit l'analyse : partitionnement du sous-système (MIP, SIA — system irreducibili
+[2] mark id=bb121255 :: <a id="sec1"></a> | ## 1. Rappels et configuration |  | Dans le notebook précédent, nous avons vu : |  | - **R
+[3] code id=00e5af6c :: import warnings | warnings.filterwarnings("ignore", message=".*pkg_resources is deprecated.*", category=UserWa
+[4] code id=a81c90c7 :: # Creation du reseau XOR (3 noeuds) - identique au notebook 1 | network = pyphi.examples.xor_network() | state
+[5] mark id=eb6681b7 :: **Lecture.** Le réseau XOR à 3 nœuds (A, B, C) est configuré avec une matrice de connectivité complète, chaque
+[6] mark id=d0b16bff :: <a id="sec2"></a> | ## 2. Partitionnement et MIP (Minimum Information Partition) |  | Le coeur du calcul de $\
+[7] code id=4daea783 :: # Calculer l'analyse d'irreductibilite du systeme (SIA) | sia = pyphi.compute.sia(subsystem) |  | print("=== S
+[8] mark id=5f61aeeb :: ### 2.2. Interpretation de la MIP |  | La MIP nous dit **ou le système est le plus faiblement integre**. Dans 
+[9] code id=2b5a3aa3 :: # Enumerer toutes les bipartitions possibles du sous-systeme | from pyphi.partition import bipartition |  | no
+[10] mark id=60ba5ffa :: **Lecture.** Pour 3 nœuds, il existe 4 bipartitions possibles, et le nombre de Bell pour le nombre total de pa
+[11] mark id=68b8975d :: <a id="sec3"></a> | ## 3. Repertoires cause-effet |  | Les **repertoires cause et effet** sont les distributio
+[12] code id=57384b10 :: # Calculer le repertoire cause pour le mecanisme {A, B} et le purview {A} | mechanism = (0, 1) | purview = (0,
+[13] code id=fcf92c26 :: # Calculer le repertoire effet pour le meme mecanisme | effect_rep = subsystem.effect_repertoire(mechanism, pu
+[14] mark id=2f73fae8 :: ### Interpretation : un mécanisme qui ne specifie aucune information |  | Les deux repertoires sont **uniforme
+[15] mark id=657313aa :: ### 3.2. Repertoire non-perturbe (unconstrained) |  | Le repertoire **non-perturbe** est la distribution unifo
+[16] code id=df6b5078 :: # Repertoire non-perturbe (uniforme) | unconstrained = subsystem.unconstrained_cause_repertoire(purview) | pri
+[17] mark id=d443317b :: **Lecture.** « Distance EMD (cause contrainte vs non-perturbe): 0.0000 » — répertoire contraint [0.5 0.5] et n
+[18] mark id=37ab70b5 :: ### Exercice 1 : Explorer les repertoires d'un mécanisme différent |  | Calculez les repertoires cause et effe
+[19] code id=d2e2ca39 :: # Exercice 1 : Repertoires cause-effet pour le mecanisme {A, C} et purview {B, C} | # TODO etudiant : remplace
+[20] mark id=794af9b1 :: <a id="sec4"></a> | ## 4. MICE et Concepts |  | Un **MICE** (Maximally Irreducible Cause or Effect) est un cou
+[21] code id=db338713 :: # Trouver le MICE (cause et effet) pour le mecanisme {A, B} | mechanism = (0, 1) |  | mice_cause = subsystem.f
+[22] mark id=1a7b96e5 :: **Lecture.** Le MICE Cause pour {A, B} couvre tout le système comme purview avec Φ=0.5, tandis que le MICE Eff
+[23] code id=75240176 :: # Construire les concepts a partir de la CES | ces = pyphi.compute.ces(subsystem) | print(f"Nombre total de co
+[24] mark id=65b3f11e :: ### 4.2. Interpretation des MICE |  | Chaque concept decrit une **unite d'information cause-effet** : | - Le *
+[25] mark id=05b9d9f3 :: <a id="sec5"></a> | ## 5. Big Phi vs Small Phi |  | La distinction entre **big Phi** ($\Phi$) et **small phi**
+[26] code id=ff8235a8 :: # Comparaison Big Phi vs Small Phi | print("=== Big Phi (niveau systeme) ===") | print(f"  Phi du systeme (SIA
+[27] mark id=6f240932 :: **Lecture.** La sortie corrige l’intuition elle-même : « Big Phi (1.8750) != somme des small phi (1.5000) » pu
+[28] mark id=66feddff :: ### Exercice 2 : Comparer Phi pour deux etats du reseau |  | Calculez le big Phi et la CES pour le reseau XOR 
+[29] code id=061f5587 :: # Exercice 2 : Comparer Phi pour deux etats | # TODO etudiant : remplacez les valeurs None par votre code |  |
+[30] mark id=iit2-md-section-06 :: <a id="sec6"></a> | ## 6. Reseaux elargis : le reseau recurrent non lineaire |  | Apres le reseau XOR lineaire
+[31] mark id=f7ad96c3 :: ### 6.1. Reseau recurrent non-lineaire (4 noeuds) |  | Nous construisons un reseau a 4 noeuds en anneau ou cha
+[32] code id=7c3636e5 :: # Reseau 4 noeuds en anneau avec portes NON-LINEAIRES (AND/OR). | # NB : un anneau purement XOR serait lineair
+[33] mark id=iit2-md-ring-lecture :: ### Lecture du reseau 4 noeuds : un anneau NON-LINEAIRE |  | La matrice de connectivite decrit un **anneau a 4
+[34] code id=6a77f701 :: # Analyser le reseau 4 noeuds. On choisit un etat NON fixe (1, 1, 0, 0) : | # au pas suivant le reseau evolue 
+[35] code id=8d85f950 :: # Big Phi pour le reseau 4 noeuds | sia_4 = pyphi.compute.sia(sub_4) | print(f"Big Phi (4 noeuds): {sia_4.phi:
+[36] mark id=3b319dc9 :: ### 6.2. Interpreter les résultats |  | **Lecture.** Le réseau : « Reseau 4 noeuds en anneau (portes AND/OR, n
+[37] mark id=iit2-md-interpretation-62 :: ### Lecture : non-lineaire OUI, mais faiblement integre |  | Les trois cellules ci-dessus livrent un resultat 
+[38] mark id=cb35e6b0 :: <a id="sec7"></a> | ## 7. Performance et coarse-graining |  | Le calcul exact de $\Phi$ croit de maniere **sup
+[39] code id=9b87e0b1 :: # Demonstration du module macro | print("=== Module pyphi.macro ===") | print("Le module macro offre des outil
+[40] code id=cb65035f :: # Pourquoi le calcul exact de Phi est-il si couteux ? Explosion combinatoire. | # | # Le calcul de la CES (Cau
+[41] mark id=5b8188fe :: ### Lecture : pourquoi on mesure des comptes (et non un simple chronometre) |  | La cellule precedente illustr
+[42] mark id=ef98cea9 :: ### 7.2. Implications pour la recherche en neuroscience |  | Cette complexite computationnelle a des implicati
+[43] mark id=3c659a56 :: <a id="sec8"></a> | ## 8. Vers IIT 4.0 |  | ### 8.1. D'IIT 3.0 a IIT 4.0 |  | | Aspect | IIT 3.0 (PyPhi) | IIT
+[44] code id=0a3f0486 :: # Apercu : le concept-style (vers IIT 4.0) | try: |     cs_sia = pyphi.compute.sia_concept_style(subsystem) | 
+[45] mark id=iit2-md-lecture-concept-style :: ### Lecture : le meme subsystem, deux schemas de coupe — un rapport exact de 3:1 |  | Les deux nombres committ
+[46] mark id=c27d7dde :: ### Exercice 3 : Explorer un reseau feed-forward |  | Construisez un reseau feed-forward a 3 noeuds (A -> B ->
+[47] code id=49e7ee5e :: # Exercice 3 : Reseau feed-forward (Phi attendu = 0) | # TODO etudiant : construisez le reseau et verifiez Phi
+[48] mark id=887aaea8 :: ### 8.2. Limites et debats |  | L'IIT est une théorie active et debattue : |  | - **Lettre ouverte de 2023** :
+[49] mark id=3363b7ca :: *** |  | ## À retenir |  | _Cinq éléments sur un même objet : le partitionnement MIP, les répertoires cause-ef
+[50] mark id=ict-bridge-transition :: **Où va la suite.** [IIT-3](IIT-03-CoarseGrainingMacroPhi-Python.ipynb) passe à l'échelle : coarse-graining, b
+=============== IIT-03-Py
+[0] mark id=title :: # IIT-3. Coarse-graining, blackboxing et l'échelle du $\Phi$ — le module `pyphi.macro` |  | ## Navigation |  |
+[1] mark id=ict-bridge-cadrage :: **Cadre.** Ce notebook est le pont vers l'échelle : coarse-graining (regroupement de nœuds micro en macro-nœud
+[2] mark id=setup-md :: ## 0. Setup — configuration de `pyphi` |  | Le module `pyphi.macro` peut lancer des calculs parallèles. En not
+[3] code id=setup-code :: import warnings | # pyemd (dependance de pyphi) emet un UserWarning de deprecation pkg_resources | # sur Pytho
+[4] mark id=micro-md :: ## 1. L'échelle micro : information efficace et $\Phi$ |  | On reprend un petit réseau toy (3 nœuds logiques) 
+[5] code id=micro-code :: # Reseau micro toy : 3 noeuds, chacun copie l'etat du noeud 0 (reseau redondant deterministe) | # TPM state-by
+[6] mark id=micro-interp :: ### Interprétation |  | Sur ce réseau toy déterministe (chaque nœud copie le nœud 0), on observe : |  | - **EI
+[7] mark id=grain-md :: ## 2. La méthode du coarse-graining |  | **Coarse-grainer** = regrouper plusieurs éléments micro en un seul él
+[8] code id=grain-code :: # Enumerer les partitions (regroupements de noeuds) possibles pour 3 noeuds | partitions = list(pyphi.macro.al
+[9] mark id=grain-interp :: Chaque tuple ci-dessus est un **particionnement** des nœuds micro : `((0, 1), (2,))` signifie "les nœuds 0 et 
+[10] mark id=macro-md :: ## 3. L'échelle macro : exemple canonique de `pyphi` |  | Plutôt que de reconstruire manuellement une TPM macr
+[11] code id=macro-code :: # Exemple canonique du module macro (concu par les auteurs de pyphi). | # NOTE : macro_network() est un reseau
+[12] code id=compare-code :: # Verification de coherence : examples.macro_subsystem() et Subsystem(macro_network) | # sont le MEME sous-sys
+[13] mark id=compare-interp :: ### Interprétation honnête |  | `pyphi.examples.macro_subsystem()` n'est **pas** un sous-système coarse-graine
+[14] mark id=exo-md :: ## À retenir |  | On a démontré la **méthode** du coarse-graining en IIT : |  | - le module `pyphi.macro` expo
+[15] mark id=exo1-md :: ### Exercice 1 : information efficace d'un réseau AND |  | Construire un réseau toy 3-nœuds où chaque nœud cal
+[16] code id=exo1-code :: # TODO etudiant : reseau AND 3-noeuds, mesurer EI et Phi | # Indices ci-dessus. | def tpm_and3(): |     return
+[17] mark id=exo2-md :: ### Exercice 2 : énumérer les regroupements d'un réseau à 4 nœuds |  | Sur un réseau à 4 nœuds (ex. l'exemple 
+[18] code id=exo2-code :: # TODO etudiant : numerer les regroupements d'un reseau 4-noeuds | def regroupements_4noeuds(): |     return N
+[19] mark id=exo3-md :: ### Exercice 3 (ouvert) : tester une hypothèse d'emergence |  | Sur le réseau copy 3-nœuds du §1, on a vu $\Ph
+[20] code id=exo3-code :: # TODO etudiant : tester l'hypothese d'emergence sur le copy-network coarse-graine | def phi_macro_copy(): |  
+[21] mark id=ict-bridge-transition :: **Où va la suite côté ICT.** Les calculs PyPhi s'arrêtent ici ; le fil ICT continue dans la documentation. Ent
+[22] mark id=refs-md :: ## Pour aller plus loin |  | - Hoel, E. P. (2017). *When the Map Is Better Than the Territory*, Entropy 19(5),
+=============== IIT-04-Py
+[0] mark id=0e07d473 :: # IIT-4. Le problème de frontière — qui décide où sont les bords ? |  | **Précédent** : [IIT-3 : Coarse-graini
+[1] mark id=0f7339ea :: ## 0. Setup — configuration de `pyphi` |  | Conventions de la série (cf. IIT-3) : mono-cœur pour des exécution
+[2] code id=09d95c41 :: import warnings | warnings.filterwarnings("ignore", message="pkg_resources is deprecated") |  | import itertoo
+[3] mark id=2cafa7ea :: ## 1. Le substrat — un réseau 4 nœuds, le même pour tout le notebook |  | Quatre nœuds logiques $A, B, C, D$ o
+[4] code id=b13bfadb :: def tpm_deux_paires(): |     """TPM 4-noeuds : A<->B et C<->D s'echangeant leurs etats.""" |     tpm = np.zero
+[5] mark id=dac7ac3c :: ## 2. La frontière est un choix — l'énumérer |  | `pyphi.Subsystem(network, state, nodes)` matérialise une fro
+[6] code id=c97c49f2 :: NOMS = "ABCD" | combos = [c for r in (2, 3, 4) for c in itertools.combinations(range(4), r)] | frontieres = ["
+[7] mark id=fee240bc :: ## 3. Faire varier la frontière — ce qui change, ce qui reste |  | Pour chaque frontière, deux mesures sont ca
+[8] code id=17470d5b :: def phi_frontiere(noeuds_idx): |     """Phi IIT 3.0 du sous-systeme delimite par noeuds_idx, dans ETAT.""" |  
+[9] mark id=f5307c43 :: **Ce qui change** : les deux colonnes — la frontière n'est pas une valeur neutre, elle | détermine ce qu'on vo
+[10] mark id=c1599ef8 :: ## 4. La frontière qui maximise |  | L'**exclusion** est le postulat qui répond au problème de frontière en II
+[11] code id=dfc7b72f :: col_phi = "Phi (IIT 3.0, etat fixe)" | col_ei = "EI induit (Hoel)" |  | meilleur_phi = table[col_phi].max() | 
+[12] mark id=cc36ab02 :: ## 4bis. Le complexe majeur — quand PyPhi départage |  | Le § 4 a mesuré l'ex æquo et l'a enregistré comme un 
+[13] code id=99247918 :: # --- Le moteur tranche : recherche du complexe majeur sur le MEME substrat, MEME ETAT --- | complexe_majeur =
+[14] code id=20ffceec :: # --- Confrontation programmatique : notre table (sec. 3-4) vs la recherche du moteur --- | complexes_table = 
+[15] mark id=b7b101e5 :: ### Lecture : l'exclusion à l'œuvre — et son arbitrage |  | Trois faits, par ordre d'importance : |  | 1. **Le
+[16] mark id=b3092a6f :: ## 5. Le désaccord — deux mesures, deux bords ? |  | Deux mesures, deux verdicts possibles sur la **même** que
+[17] code id=9d7e4b17 :: if set(gagnants_phi) & set(gagnants_ei): |     if set(gagnants_phi) == set(gagnants_ei): |         verdict = f
+[18] mark id=09631787 :: Le verdict de ce substrat est une **double dissociation**, et c'est le résultat le plus | instructif du notebo
+[19] mark id=1839fa47 :: ## À retenir |  | | Question | Réponse de ce notebook | Où | | |---|---|---| | | Qui décide des bords ? | La f
+[20] mark id=e98f6fd5 :: ### Exercice 1 — Faire varier la frontière, sur votre substrat |  | Construire un autre réseau 4 nœuds (autre 
+[21] code id=04471cbc :: # Exercice 1 : votre substrat | # Etape 1 : definir tpm_votre() (4 noeuds, autre logique que majoritaire+suive
+[22] mark id=75d299c7 :: ### Exercice 2 — La frontière qui maximise, sur votre substrat |  | Sur votre substrat : quelles frontières ma
+[23] code id=2d221b36 :: # Exercice 2 : le maximiseur | # Etape 1 : reprendre votre table et extraire argmax(Phi) comme la section 4. |
+[24] mark id=f5542d1a :: ### Exercice 3 — Le désaccord, verdict explicite |  | Sur votre substrat : $\Phi$ et EI induit privilégient-il
+[25] code id=567a13ed :: # Exercice 3 : le verdict | # Etape 1 : extraire gagnants_phi et gagnants_ei de VOTRE table (section 4). | # E
+[26] mark id=8e359a34 :: ### Exercice 4 — Le complexe majeur, sur votre substrat |  | Le § 4bis a laissé le moteur chercher le complexe
+[27] code id=7852faf3 :: # Exercice 4 : complexe majeur sur VOTRE substrat (celui de l'Exercice 1) | # TODO etudiant : predire le maxim
+[28] mark id=ccd6e5bb :: ## Pour aller plus loin |  | - Mayner WGP, Marshall W, Albantakis L, Findlay G, Marchman R, Tononi G. (2018). 
+=============== IIT-05-Py
+[0] mark id=9581c328 :: # IIT-5. Les lentilles de conscience comme bancs de dissociation — pas comme galerie de portraits |  | Le risq
+[1] mark id=d3dcbde6 :: ## Cadre — la discipline des cinq champs |  | Pour qu'une lentille soit admissible dans la serie, elle porte d
+[2] mark id=734f9cf0 :: ## Les six lentilles retenues |  | Six modeles, six disciplines differentes, et une question partagee : **qu'e
+[3] mark id=69b2e4f0 :: ### Ce qu'une lentille satisfaite ne prouve pas |  | Les six lentilles ci-dessus sont six formalismes concurre
+[4] mark id=925d46c3 :: ### Cadrage executable -- les six lentilles sous forme de donnees |  | On formalise les six lentilles comme de
+[5] code id=58e25f4e :: from dataclasses import dataclass, field | from typing import Callable, Any |  | @dataclass | class Lentille: 
+[6] mark id=2cb060e0 :: ### Le substrat abstrait -- un graphe dynamique minimal |  | Pour faire travailler les lentilles, on definit u
+[7] code id=55317b4f :: import warnings | warnings.filterwarnings("ignore", message="invalid value encountered in divide", category=Ru
+[8] mark id=bf4d2944 :: ## Exemple guide 1 -- Dissociation acces (broadcast) vs autoreference (boucle meta) |  | **Question** : peut-o
+[9] code id=exo1-fixed :: # Exo 1 : dissociation acces vs autoreference | # Iteration sur le substrat pour stabiliser les mesures (avant
+[10] mark id=9a4a9262 :: ### Interprétation -- ce que la dissociation executee dit |  | **Resultat attendu** : GWT (broadcast_score) > 
+[11] mark id=bf233c60 :: ## Exercice 1 -- Dissociation DANS la famille acces : GWT oui, GNW non |  | **Question** : l'Exemple guide 1 d
+[12] code id=4a827028 :: # Exercice 1 : GWT oui, GNW non -- dissociation intra-famille acces | # Etape 1 : construire Substrat(n_periph
+[13] mark id=ecb2c1e3 :: ## Exemple guide 2 -- Deux lentilles sur le meme substrat : Graziano vs Metzinger |  | **Question** : les lent
+[14] code id=exo2-fixed :: # Exo 2 : Graziano (AST) vs Metzinger (SMT) | # Regenerer le substrat et le faire tourner (stabilisation) | rn
+[15] mark id=de0737fc :: ### Interprétation -- AST et SMT mesurent-elles la meme chose ? |  | **Mesure cle** : la correlation entre la 
+[16] mark id=254199d4 :: ### Deux langues, pas deux résolutions |  | La mesure ci-dessus établit que les deux traces sont non-corrélées
+[17] mark id=123f462f :: ## Exercice 2 -- Le seuil de HOT : le verdict depend-il de l'echelle du self-model ? |  | **Question** : la co
+[18] code id=d5028d16 :: # Exercice 2 : seuil de HOT sous mise a l'echelle du self-model | # Etape 1 : construire un substrat has_meta=
+[19] mark id=d6ee2cc5 :: ## Exemple guide 3 -- Un contre-claim execute : la lentille FEP sort de son domaine |  | **Rappel du contre-cl
+[20] code id=exo3-fixed :: # Exo 3 : contre-claim execute | class SubstratPrecisionMax(Substrat): |     '''Substrat specialise : integrat
+[21] mark id=59820269 :: ## Exercice 3 -- Robustesse des verdicts : le banc 1 tient-il sous d'autres seeds ? |  | **Question** : l'Exem
+[22] code id=d6e38376 :: # Exercice 3 : robustesse des verdicts du banc broadcast-only sous 20 seeds | # Etape 1 : pour seed in range(2
+[23] mark id=25f9a9c3 :: ## À retenir |  | _Des lentilles, un même substrat, et des verdicts qui ne s'accordent pas : ce que ce carnet 
+[24] mark id=d046143c :: ## Pour aller plus loin |  | - Baars, B. J. (1988). *A Cognitive Theory of Consciousness*. Cambridge Universit
+=============== IIT-01-C#
+[0] mark id=9018d456 :: # IIT - Introduction à PyPhi et Integrated Information Theory |  | **Navigation** : [↑ Série IIT](./README.md)
+[1] mark id=22c87ea8 :: **Cadre.** Ce notebook établit le calcul opérationnel de $\Phi$ (petite *phi*) sur un réseau *toy* avec le mot
+[2] mark id=0c08ae0b :: <a id="sec1"></a> | ## 1. Introduction à l'IIT |  | **Objectif** : l'**Integrated Information Theory** (IIT), 
+[3] mark id=fb77557f :: <a id="sec2"></a> | ## 2. Le moteur |  | > **Remarque** : côté Python, PyPhi 1.2.0 s'installe via `pip` dans u
+[4] code id=3cfdfbce :: #load "ICT-Series/PyPhiBcl.cs" | #load "ICT-Series/PyPhiActual.cs" |  | #nullable enable | using System; | usi
+[5] mark id=6da7e189 :: <a id="sec3"></a> | ## 3. Création d'un réseau simple |  | ### 3.1. Structure d'un réseau |  | Un réseau dans 
+[6] code id=541c62fd :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[7] mark id=bfe5355f :: **Comment ça marche ?**   | - Le réseau XOR canonique est un réseau de taille 3 où chaque nœud est un XOR à de
+[8] code id=a724c894 :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[9] mark id=24b2f626 :: <a id="sec4"></a> | ## 4. Définition d'un sous-système et calcul de $\Phi$ |  | ### 4.1. Sous-système (Subsyst
+[10] code id=d9614ebc :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[11] mark id=3e429378 :: ### 4.2. États inaccessibles et validation (`StateUnreachableError`) |  | C'est une erreur fréquente rencontré
+[12] code id=772d892e :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[13] mark id=8a68370f :: On peut également calculer $\Phi$ pour d'autres états accessibles :
+[14] code id=c3de130c :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[15] mark id=dd607e74 :: ### Interprétation : pourquoi ces trois états donnent-ils le même $\Phi$ ? |  | Vous venez de calculer $\Phi$ 
+[16] mark id=0cc3a56c :: ### Démonstration : une asymétrie de la TPM brise l'invariance de $\Phi$ |  | L'interprétation précédente énon
+[17] code id=bd17861b :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[18] mark id=158ca877 :: ### Interprétation : la symétrie, condition de l'invariance de $\Phi$ |  | Le verdict du moteur est net et con
+[19] mark id=cfc8d592 :: ### Le complexe majeur : la recherche de frontière intégrée |  | Jusqu'ici, **nous** avons choisi la frontière
+[20] code id=70be3ff4 :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[21] mark id=1419c354 :: ### Exercice 1 : Phi d'un sous-système partiel |  | Le calcul de Phi ci-dessus utilise les 3 noeuds (0,1,2). Q
+[22] code id=49b551a0 :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[23] mark id=2f4c8cbe :: <a id="sec5"></a> | ## 5. Concepts, mécanismes, et structure cause-effet (CES) |  | Le moteur peut également d
+[24] code id=3cc72b0e :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[25] mark id=6da602dd :: ### 5.1. Analyse d'un concept spécifique |  | Chaque concept est défini par un mécanisme (un ensemble de nœuds
+[26] code id=44bfe2c9 :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[27] mark id=ca2fbd0b :: ### Exercice 2 : Comparer les concepts de la CES |  | Le premier concept analysé (mécanisme {A,B}) a un petit 
+[28] code id=38ebe8e6 :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[29] mark id=df520d38 :: ### Interprétation : structure causale du premier concept |  | Le mécanisme {A, B} (noeuds 0 et 1) produit un 
+[30] mark id=92361ec8 :: <a id="sec6"></a> | ## 6. Exemple avancé : analyse de causalité et macro-subsystems |  | ### 6.1 Actual Causat
+[31] code id=71fd3ae2 :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[32] mark id=e2ab9bfc :: ### Interprétation : liens causaux de la transition (1,1,1) vers (0,0,0) |  | L'analyse revele **10 liens caus
+[33] mark id=ec9625da :: ### 6.1bis Causalite evenementielle sur un reseau probabiliste (discrimination) |  | Pour voir la causalite ev
+[34] code id=5e72b918 :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[35] mark id=fc2a97ea :: ### Interprétation : la causalite evenementielle discrimine |  | Contrairement au reseau XOR (ou alpha = 1.0 p
+[36] mark id=6bce8d17 :: ## À retenir |  | Ce notebook a introduit l'**Integrated Information Theory** (IIT) et son moteur de calcul, e
+[37] code id=944e2ac2 :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[38] mark id=4be54602 :: **Où va la suite.** [IIT-2](IIT-02-AdvancedTopics-Python.ipynb) approfondit le partitionnement (MIP/SIA), les 
+=============== IIT-02-C#
+[0] mark id=16d7f765 :: # IIT - Sujets Avances : Partitionnement, Repertoires Cause-Effet et Reseaux Elargis |  | ## Navigation |  | *
+[1] mark id=2473b3a6 :: **Cadre.** Ce notebook approfondit l'analyse : partitionnement du sous-système (MIP, SIA — system irreducibili
+[2] mark id=9e7794b3 :: <a id="sec1"></a> | ## 1. Rappels et configuration |  | Dans le notebook précédent, nous avons vu : |  | - **R
+[3] code id=23913b11 :: #load "ICT-Series/PyPhiBcl.cs" |  | #nullable enable | using System; | using System.Collections.Generic; | usi
+[4] code id=def8e076 :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[5] mark id=b8dfbfeb :: **Lecture.** Le réseau XOR à 3 nœuds (A, B, C) est configuré avec une matrice de connectivité complète, chaque
+[6] mark id=930aca1e :: <a id="sec2"></a> | ## 2. Partitionnement et MIP (Minimum Information Partition) |  | Le coeur du calcul de $\
+[7] code id=3dc1b694 :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[8] mark id=543992bf :: ### 2.2. Interpretation de la MIP |  | La MIP nous dit **ou le système est le plus faiblement integre**. Dans 
+[9] code id=74e682b0 :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[10] mark id=64d3dec2 :: **Lecture.** Pour 3 nœuds, il existe 4 bipartitions possibles, et le nombre de Bell pour le nombre total de pa
+[11] mark id=a5500f72 :: <a id="sec3"></a> | ## 3. Repertoires cause-effet |  | Les **repertoires cause et effet** sont les distributio
+[12] code id=205964e2 :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[13] code id=fd225479 :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[14] mark id=fc5f01f1 :: ### Interpretation : un mécanisme qui ne specifie aucune information |  | Les deux repertoires sont **uniforme
+[15] mark id=74f56d4a :: ### 3.2. Repertoire non-perturbe (unconstrained) |  | Le repertoire **non-perturbe** est la distribution unifo
+[16] code id=45e44df7 :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[17] mark id=a7d7c0de :: **Lecture.** « Distance EMD (cause contrainte vs non-perturbe): 0.0000 » — répertoire contraint [0.5 0.5] et n
+[18] mark id=190f0432 :: ### Exercice 1 : Explorer les repertoires d'un mécanisme différent |  | Calculez les repertoires cause et effe
+[19] code id=0b68833d :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[20] mark id=4713fba1 :: <a id="sec4"></a> | ## 4. MICE et Concepts |  | Un **MICE** (Maximally Irreducible Cause or Effect) est un cou
+[21] code id=cc779d44 :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[22] mark id=8877d37e :: **Lecture.** Le MICE Cause pour {A, B} couvre tout le système comme purview avec Φ=0.5, tandis que le MICE Eff
+[23] code id=bf96b4a7 :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[24] mark id=56169f71 :: ### 4.2. Interpretation des MICE |  | Chaque concept decrit une **unite d'information cause-effet** : | - Le *
+[25] mark id=d84ec1f2 :: <a id="sec5"></a> | ## 5. Big Phi vs Small Phi |  | La distinction entre **big Phi** ($\Phi$) et **small phi**
+[26] code id=0729a16b :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[27] mark id=6ebc4619 :: **Lecture.** La sortie corrige l’intuition elle-même : « Big Phi (1.8750) != somme des small phi (1.5000) » pu
+[28] mark id=7e3de230 :: ### Exercice 2 : Comparer Phi pour deux etats du reseau |  | Calculez le big Phi et la CES pour le reseau XOR 
+[29] code id=d1fd7d7e :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[30] mark id=a091c065 :: <a id="sec6"></a> | ## 6. Reseaux elargis : le reseau recurrent non lineaire |  | Apres le reseau XOR lineaire
+[31] mark id=36febeba :: ### 6.1. Reseau recurrent non-lineaire (4 noeuds) |  | Nous construisons un reseau a 4 noeuds en anneau ou cha
+[32] code id=677420ec :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[33] mark id=1db17c06 :: ### Lecture du reseau 4 noeuds : un anneau NON-LINEAIRE |  | La matrice de connectivite decrit un **anneau a 4
+[34] code id=9afc07e5 :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[35] code id=0b6ae173 :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[36] mark id=b060bf19 :: ### 6.2. Interpreter les résultats |  | **Lecture.** Le réseau : « Reseau 4 noeuds en anneau (portes AND/OR, n
+[37] mark id=4b9cd8b3 :: ### Lecture : non-lineaire OUI, mais faiblement integre |  | Les trois cellules ci-dessus livrent un resultat 
+[38] mark id=5787eb63 :: <a id="sec7"></a> | ## 7. Performance et coarse-graining |  | Le calcul exact de $\Phi$ croit de maniere **sup
+[39] code id=298e5292 :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[40] code id=f8db28de :: #nullable enable | using System; | using System.Collections.Generic; | using System.Diagnostics; | using Syste
+[41] mark id=35e8c2d8 :: ### Lecture : pourquoi on mesure des comptes (et non un simple chronometre) |  | La cellule precedente illustr
+[42] mark id=83bb4776 :: ### 7.2. Implications pour la recherche en neuroscience |  | Cette complexite computationnelle a des implicati
+[43] mark id=ced5de5b :: <a id="sec8"></a> | ## 8. Vers IIT 4.0 |  | ### 8.1. D'IIT 3.0 a IIT 4.0 |  | | Aspect | IIT 3.0 (PyPhi) | IIT
+[44] code id=969e8d72 :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[45] mark id=b5906e99 :: ### Lecture : le meme subsystem, deux schemas de coupe — un rapport exact de 3:1 |  | Les deux nombres committ
+[46] mark id=82e63045 :: ### Exercice 3 : Explorer un reseau feed-forward |  | Construisez un reseau feed-forward a 3 noeuds (A -> B ->
+[47] code id=260ccf67 :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[48] mark id=fb43d149 :: ### 8.2. Limites et debats |  | L'IIT est une théorie active et debattue : |  | - **Lettre ouverte de 2023** :
+[49] mark id=373389b9 :: *** |  | ## À retenir |  | _Cinq éléments sur un même objet : le partitionnement MIP, les répertoires cause-ef
+[50] mark id=e10e2e74 :: **Où va la suite.** [IIT-3](IIT-03-CoarseGrainingMacroPhi-Python.ipynb) passe à l'échelle : coarse-graining, b
+=============== IIT-03-C#
+[0] mark id=67a192ea :: # IIT-3. Coarse-graining, blackboxing et l'échelle du $\Phi$ — le module `pyphi.macro` |  | ## Navigation |  |
+[1] mark id=90d795f8 :: **Cadre.** Ce notebook est le pont vers l'échelle : coarse-graining (regroupement de nœuds micro en macro-nœud
+[2] mark id=14d31d5e :: ## 0. Setup — chargement du moteur |  | Le moteur PyPhi 1.2.0 est porté en C# dans un fichier **partagé par to
+[3] code id=907d333c :: #load "ICT-Series/PyPhiBcl.cs" |  | #nullable enable | using System; | using System.Globalization; | using Sys
+[4] mark id=631c867a :: ## 1. L'échelle micro : information efficace et $\Phi$ |  | On reprend un petit réseau toy (3 nœuds logiques) 
+[5] code id=bef30e53 :: #nullable enable | // --------------------------------------------------------------------------- | //  Reseau
+[6] mark id=82934883 :: ### Interprétation |  | Sur ce réseau toy déterministe (les trois nœuds copient le même état), on observe : | 
+[7] mark id=382fe812 :: ## 2. La méthode du coarse-graining |  | **Coarse-grainer** = regrouper plusieurs éléments micro en un seul él
+[8] code id=5d63ba5d :: #nullable enable | // Enumerer les partitions (regroupements de noeuds) possibles pour 3 noeuds. | // Conventi
+[9] mark id=4a2bdc54 :: Chaque tuple ci-dessus est un **partitionnement** des nœuds micro : `((0, 1), (2,))` signifie « les nœuds 0 et
+[10] mark id=84cf8a41 :: ## 3. L'échelle macro : exemple canonique de `pyphi` |  | Plutôt que de reconstruire manuellement une TPM macr
+[11] code id=68b6fddd :: #nullable enable | // Exemple canonique du module macro (concu par les auteurs de pyphi) : | // `pyphi.example
+[12] code id=b1f40c77 :: #nullable enable | // Verification de coherence : le sous-systeme canonique (tous les noeuds, etat | // (0,0,0
+[13] mark id=1e4e85b9 :: ### Interprétation honnête |  | Le sous-système canonique n'est **pas** un sous-système coarse-grained : c'est
+[14] mark id=59a030d5 :: ## À retenir |  | On a démontré la **méthode** du coarse-graining en IIT : |  | - le module `pyphi.macro` expo
+[15] mark id=0aa11926 :: ### Exercice 1 : information efficace d'un réseau AND |  | Construire un réseau toy 3-nœuds où chaque nœud cal
+[16] code id=b1db0067 :: #nullable enable | // TODO etudiant : reseau AND 3-noeuds, mesurer EI et Phi | // Indices ci-dessus. | double[
+[17] mark id=df1f6869 :: ### Exercice 2 : énumérer les regroupements d'un réseau à 4 nœuds |  | Sur un réseau à 4 nœuds (ex. l'exemple 
+[18] code id=f1761e38 :: #nullable enable | // TODO etudiant : numerer les regroupements d'un reseau 4-noeuds | (int? NombreTotal, int[
+[19] mark id=8bf5a969 :: ### Exercice 3 (ouvert) : tester une hypothèse d'emergence |  | Sur le réseau copy 3-nœuds du §1, on a vu $\Ph
+[20] code id=a9ea5a2f :: #nullable enable | // TODO etudiant : tester l'hypothese d'emergence sur le copy-network coarse-graine | doubl
+[21] mark id=34862aa8 :: **Où va la suite côté ICT.** Les calculs PyPhi s'arrêtent ici ; le fil ICT continue dans la documentation. Ent
+[22] mark id=7059ea06 :: ## Pour aller plus loin |  | - Hoel, E. P. (2017). *When the Map Is Better Than the Territory*, Entropy 19(5),
+=============== IIT-05-C#
+[0] mark id=cell-000 :: # IIT-5. Les lentilles de conscience comme bancs de dissociation — pas comme galerie de portraits |  | **Navig
+[1] mark id=cell-001 :: ## Cadre — la discipline des cinq champs |  | Pour qu'une lentille soit admissible dans la serie, elle porte d
+[2] mark id=cell-002 :: ## Les six lentilles retenues |  | Six modeles, six disciplines differentes, et une question partagee : **qu'e
+[3] mark id=cell-003 :: ### Ce qu'une lentille satisfaite ne prouve pas |  | Les six lentilles ci-dessus sont six formalismes concurre
+[4] mark id=cell-004 :: ### Cadrage executable -- les six lentilles sous forme de donnees |  | On formalise les six lentilles comme de
+[5] code id=cell-005 :: #nullable enable | using System; | using System.Collections.Generic; | using System.Globalization; | using Sys
+[6] mark id=cell-006 :: ### Le substrat abstrait — un graphe dynamique minimal |  | Pour faire travailler les lentilles, on definit un
+[7] code id=cell-007 :: #nullable enable | // RNG xorshift64* (convention jumeau ICT-15h) — equivalent de np.random.default_rng | clas
+[8] mark id=cell-008 :: ## Exemple guide 1 -- Dissociation acces (broadcast) vs autoreference (boucle meta) |  | **Question** : peut-o
+[9] code id=cell-009 :: // Exo 1 : dissociation acces vs autoreference | // Iteration sur le substrat pour stabiliser les mesures (ava
+[10] mark id=cell-010 :: ### Interprétation -- ce que la dissociation executee dit |  | **Resultat attendu** : GWT (broadcast_score) > 
+[11] mark id=cell-011 :: ## Exercice 1 -- Dissociation DANS la famille acces : GWT oui, GNW non |  | **Question** : l'Exemple guide 1 d
+[12] code id=cell-012 :: #nullable enable | // Exercice 1 : GWT oui, GNW non -- dissociation intra-famille acces | // Etape 1 : constru
+[13] mark id=cell-013 :: ## Exemple guide 2 -- Deux lentilles sur le meme substrat : Graziano vs Metzinger |  | **Question** : les lent
+[14] code id=cell-014 :: // Exo 2 : Graziano (AST) vs Metzinger (SMT) | // Regenerer le substrat et le faire tourner (stabilisation) | 
+[15] mark id=cell-015 :: ### Interprétation -- AST et SMT mesurent-elles la meme chose ? |  | **Mesure cle** : la correlation entre la 
+[16] mark id=cell-016 :: ### Deux langues, pas deux résolutions |  | La mesure ci-dessus établit que les deux traces sont non-corrélées
+[17] mark id=cell-017 :: ## Exercice 2 -- Le seuil de HOT : le verdict depend-il de l'echelle du self-model ? |  | **Question** : la co
+[18] code id=cell-018 :: #nullable enable | // Exercice 2 : seuil de HOT sous mise a l'echelle du self-model | // Etape 1 : construire 
+[19] mark id=cell-019 :: ## Exemple guide 3 -- Un contre-claim execute : la lentille FEP sort de son domaine |  | **Rappel du contre-cl
+[20] code id=cell-020 :: #nullable enable | // Exo 3 : contre-claim execute | // Substrat specialise : integration = moyenne des periph
+[21] mark id=cell-021 :: ## Exercice 3 -- Robustesse des verdicts : le banc 1 tient-il sous d'autres seeds ? |  | **Question** : l'Exem
+[22] code id=cell-022 :: #nullable enable | // Exercice 3 : robustesse des verdicts du banc broadcast-only sous 20 seeds | // Etape 1 :
+[23] mark id=cell-023 :: ## À retenir |  | _Des lentilles, un même substrat, et des verdicts qui ne s'accordent pas : ce que ce carnet 
+[24] mark id=cell-024 :: ## Pour aller plus loin |  | - Baars, B. J. (1988). *A Cognitive Theory of Consciousness*. Cambridge Universit
+=============== IIT-05-Rs
+[0] mark id=cell-000 :: # IIT-5. Les lentilles de conscience comme bancs de dissociation — pas comme galerie de portraits |  | **Navig
+[1] mark id=cell-001 :: ## Cadre — la discipline des cinq champs |  | Pour qu'une lentille soit admissible dans la serie, elle porte d
+[2] mark id=cell-002 :: ## Les six lentilles retenues |  | Six modeles, six disciplines differentes, et une question partagee : **qu'e
+[3] mark id=cell-003 :: ### Ce qu'une lentille satisfaite ne prouve pas |  | Les six lentilles ci-dessus sont six formalismes concurre
+[4] mark id=cell-004 :: ### Cadrage executable -- les six lentilles sous forme de donnees |  | On formalise les six lentilles comme de
+[5] code id=cell-005 :: // `np.random.default_rng(graine)` en std : SeedSequence -> PCG64 (XSL-RR 128/64), 0 <= graine < 2^32. | struc
+[6] mark id=cell-006 :: ### Le substrat abstrait -- un graphe dynamique minimal |  | Pour faire travailler les lentilles, on definit u
+[7] code id=cell-007 :: // Graphe dynamique jouet : n_periph noeuds peripheriques, n_integ noeuds d'integration, meta (opt). | struct 
+[8] mark id=cell-008 :: ## Exemple guide 1 -- Dissociation acces (broadcast) vs autoreference (boucle meta) |  | **Question** : peut-o
+[9] code id=cell-009 :: // Exo 1 : dissociation acces vs autoreference | // Iteration sur le substrat pour stabiliser les mesures (ava
+[10] mark id=cell-010 :: ### Interprétation -- ce que la dissociation executee dit |  | **Resultat attendu** : GWT (broadcast_score) > 
+[11] mark id=cell-011 :: ## Exercice 1 -- Dissociation DANS la famille acces : GWT oui, GNW non |  | **Question** : l'Exemple guide 1 d
+[12] code id=cell-012 :: // Exercice 1 : GWT oui, GNW non -- dissociation intra-famille acces | // Etape 1 : construire Substrat(n_peri
+[13] mark id=cell-013 :: ## Exemple guide 2 -- Deux lentilles sur le meme substrat : Graziano vs Metzinger |  | **Question** : les lent
+[14] code id=cell-014 :: // Exo 2 : Graziano (AST) vs Metzinger (SMT) | // Regenerer le substrat et le faire tourner (stabilisation) | 
+[15] mark id=cell-015 :: ### Interprétation -- AST et SMT mesurent-elles la meme chose ? |  | **Mesure cle** : le profil temporel des t
+[16] mark id=cell-016 :: ### Deux langues, pas deux résolutions |  | L'entretien auquel cette greffe se rattache propose de l'écart ent
+[17] mark id=cell-017 :: ## Exercice 2 -- Le seuil de HOT : le verdict depend-il de l'echelle du self-model ? |  | **Question** : la co
+[18] code id=cell-018 :: // Exercice 2 : seuil de HOT sous mise a l'echelle du self-model | // Etape 1 : construire un substrat has_met
+[19] mark id=cell-019 :: ## Exemple guide 3 -- Un contre-claim execute : la lentille FEP sort de son domaine |  | **Rappel du contre-cl
+[20] code id=cell-020 :: // Exo 3 : contre-claim execute | // Substrat specialise : integration = moyenne des peripheriques. | // integ
+[21] mark id=cell-021 :: ## Exercice 3 -- Robustesse des verdicts : le banc 1 tient-il sous d'autres seeds ? |  | **Question** : l'Exem
+[22] code id=cell-022 :: // Exercice 3 : robustesse des verdicts du banc broadcast-only sous 20 seeds | // Etape 1 : pour seed in 0..20
+[23] mark id=cell-023 :: ## À retenir |  | _Des lentilles, un même substrat, et des verdicts qui ne s'accordent pas : ce que ce carnet 
+[24] mark id=cell-024 :: ## Pour aller plus loin |  | - Baars, B. J. (1988). *A Cognitive Theory of Consciousness*. Cambridge Universit
+=============== IIT-10-Py
+[0] mark id=059701c3 :: # IIT-10 — Modèle bouclé : Φ du substrat récurrent vs du calcul déplié |  | **Public : Recherche** · Série [II
+[1] mark id=57e42c84 :: ## Navigation |  | **Série** : [IIT](./README.md) · **Partie** : modèles bouclés (brique 1 de l'issue #29816) 
+[2] mark id=5e66f1a2 :: **Cadre.** Un modèle « bouclé » (looped) réutilise une même couche pour produire T états | successifs : le cal
+[3] mark id=5cfde816 :: <a id="sec1"></a> | ## 1. Le bloc jouet : un anneau récurrent non-linéaire | 
+[4] code id=7922af38 :: import warnings; warnings.filterwarnings("ignore", message=".*pkg_resources.*") | import os; os.environ['PYPHI
+[5] mark id=6c00bcb7 :: **Lecture.** La matrice `cm` n'est pas nulle sur un cycle : A lit B et C, B lit A et D, | C lit A et D, D lit 
+[6] mark id=35b3aa59 :: <a id="sec2"></a> | ## 2. Le substrat récurrent : Φ > 0 | 
+[7] code id=85bae95c :: # Big Phi du SUBSTRAT (le bloc en boucle, cycle ferme). | state0 = (1, 1, 0, 1)          # etat de depart (att
+[8] mark id=b25b5b79 :: **Lecture.** Le substrat récurrent a **Φ > 0** : les portes non-linéaires AND/OR mêlent | l'information entre 
+[9] mark id=63316744 :: <a id="sec3"></a> | ## 3. Le dépliage : écrire le même bloc comme graphe feed-forward | 
+[10] mark id=416a3627 :: Le **dépliage** (*unfolding*) écrit la dynamique récurrente **dans le temps** : à la | place d'un bloc qui se 
+[11] code id=73457a60 :: # Depliage en T copies : chaque copie t+1 lit la copie t (memes portes), | # aucune arrete ne remonte le temps
+[12] mark id=77f5cf47 :: **Lecture.** Regardez la matrice : les 4 nœuds de la passe 2 (indices 4-7) ne lisent que | les 4 nœuds de la p
+[13] mark id=7ebad56f :: <a id="sec4"></a> | ## 4. Le calcul déplié : Φ = 0 | 
+[14] code id=0b12a07a :: # Etat du reseau deplie = la TRAJECTOIRE reelle du bloc sur T passes depuis state0. | def simulate(T, s0): |  
+[15] mark id=876f68d6 :: **Lecture.** Le calcul déplié a **Φ = 0**. Ce n'est pas un accident numérique : c'est une | **propriété struct
+[16] mark id=2f5e7c78 :: ### 4.1. Et ça tient quand on déplie plus loin (T = 3) | 
+[17] code id=b406a952 :: # Et le zero tient a T = 3 (12 noeuds) : le calcul reste feed-forward, quel que soit | # le nombre de passes d
+[18] mark id=1410f6e9 :: <a id="sec5"></a> | ## 5. Le contraste, mesuré | 
+[19] code id=45e32a91 :: # Le meme bloc jouet, deux objets, mesures par le meme organe (PyPhi.sia). | print("MEME BLOC JOUET — deux obj
+[20] mark id=94bcad7c :: **Lecture.** Un seul et même bloc jouet, un seul et même organe (PyPhi) : **récurrent → | Φ > 0**, **déplié → 
+[21] mark id=465cccc1 :: ### 5.1. Pourquoi ce contraste est le vrai problème pour les LLM bouclés | 
+[22] mark id=3679d9ee :: Dans un LLM bouclé (le genre de modèle que [issue #29816](https://github.com/jsboige/CoursIA/issues/29816) | v
+[23] mark id=9714c262 :: <a id="sec6"></a> | ## 6. Limites et honnêteté des mesures | 
+[24] mark id=602d7449 :: - **`sia` est un proxy.** `pyphi.compute.sia` calcule un Big Φ (IIT 3.x) par le |   partitionnement minimal d'
+[25] mark id=63e5201c :: ### Exercice 1 : le Φ du substrat est-il stable sur l'état ? |  | Le Φ > 0 du substrat devrait tenir sur **tou
+[26] code id=aa3ace02 :: # Exercice 1 : Big Phi du substrat sur un AUTRE etat de depart. | etat_autre = (0, 1, 1, 0) | phi_substrat_aut
+[27] mark id=af7aa6a5 :: ### Exercice 2 : prouver qu'un graphe est feed-forward |  | Un graphe est **feed-forward** (DAG) s'il ne conti
+[28] code id=a2b4f4e6 :: # Exercice 2 : detecter un cycle oriente dans une matrice de connectivite. | def a_cycle_oriente(cm): |     # 
+[29] mark id=fbe15cd5 :: ### Exercice 3 : le témoin négatif — une chaîne A→B→C |  | Reproduisez le **témoin négatif** de la famille : u
+[30] code id=c6b4a515 :: # Exercice 3 : reseau feed-forward A->B->C (Phi attendu = 0). | tpm_ff = None  # TODO etudiant : TPM a 3 noeud
+[31] mark id=4090e7a9 :: *** | 
+[32] mark id=b7d28da7 :: **Où va la suite.** Ce carnet a mesuré le *principe* : un bloc, récurrent ou déplié, ne | donne pas le même Φ.
+exit=0

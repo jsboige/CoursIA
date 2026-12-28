@@ -1,0 +1,128 @@
+1 | iit/reseau-causal | Réseau causal binaire
+    -> IIT-01-IntroToPyPhi-Python.ipynb # 91886d72
+1.1 | iit/reseau-causal/tpm | Matrice de transition (TPM)
+    -> IIT-01-IntroToPyPhi-Python.ipynb # eb86b36c
+2 | iit/phi | Phi (big Φ)
+    -> IIT-01-IntroToPyPhi-Python.ipynb # 7a35fb70
+    -> IIT-01-IntroToPyPhi-Python.ipynb # phi-def-intuitive
+2.1 | iit/phi/etats-inaccessibles | États inaccessibles
+    -> IIT-01-IntroToPyPhi-Python.ipynb # 388d4d94
+3 | iit/ces | Structure cause-effet (CES)
+    -> IIT-01-IntroToPyPhi-Python.ipynb # 63af95b4
+3.1 | iit/ces/concept | Concept (mécanisme)
+    -> IIT-01-IntroToPyPhi-Python.ipynb # 560d96b0
+4 | iit/complexe-majeur | Complexe majeur (postulat d'exclusion)
+    -> IIT-01-IntroToPyPhi-Python.ipynb # ff2b833b
+    -> IIT-04-Le-Probleme-de-Frontiere-Python.ipynb # cc36ab02
+5 | iit/coarse-graining | Coarse-graining (échelle du Φ)
+    -> IIT-03-CoarseGrainingMacroPhi-Python.ipynb # grain-md
+5.1 | iit/coarse-graining/information-efficace | Information efficace (EI)
+    -> IIT-03-CoarseGrainingMacroPhi-Python.ipynb # micro-md
+5.2 | iit/coarse-graining/emergence-causale | Causal emergence
+    -> IIT-03-CoarseGrainingMacroPhi-Python.ipynb # compare-interp
+6 | iit/frontiere | Problème de frontière
+    -> IIT-04-Le-Probleme-de-Frontiere-Python.ipynb # dac7ac3c
+6.1 | iit/frontiere/double-dissociation | Double dissociation Φ / EI
+    -> IIT-04-Le-Probleme-de-Frontiere-Python.ipynb # 09631787
+7 | iit/lentilles | Lentilles de conscience
+    -> IIT-05-Lentilles-et-Dissociations-Python.ipynb # 734f9cf0
+7.1 | iit/lentilles/dissociation-acces | Dissociation accès / autoréférence
+    -> IIT-05-Lentilles-et-Dissociations-Python.ipynb # bf4d2944
+7.2 | iit/lentilles/discipline-cinq-champs | Discipline des cinq champs
+    -> IIT-05-Lentilles-et-Dissociations-Python.ipynb # d3dcbde6
+7.3 | iit/lentilles/verdict-satisfait | Verdict satisfait (ce qu'il ne prouve pas)
+    -> IIT-05-Lentilles-et-Dissociations-Python.ipynb # 69b2e4f0
+7.4 | iit/lentilles/substrat-jouet | Substrat jouet (graphe dynamique)
+    -> IIT-05-Lentilles-et-Dissociations-Python.ipynb # 2cb060e0
+7.5 | iit/lentilles/dissociation-intra-famille | Dissociation intra-famille de l'acces
+    -> IIT-05-Lentilles-et-Dissociations-Python.ipynb # bf233c60
+7.6 | iit/lentilles/ast-vs-smt | AST et SMT : deux langues, pas deux resolutions
+    -> IIT-05-Lentilles-et-Dissociations-Python.ipynb # 254199d4
+7.7 | iit/lentilles/seuil-hot | Seuil de HOT (magnitude du self-model)
+    -> IIT-05-Lentilles-et-Dissociations-Python.ipynb # 123f462f
+7.8 | iit/lentilles/robustesse-seeds | Robustesse des verdicts sous seeds
+    -> IIT-05-Lentilles-et-Dissociations-Python.ipynb # 59820269
+8 | iit/objection-aaronson | L'objection d'Aaronson
+    -> IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb # b5326637
+8.1 | iit/objection-aaronson/vandermonde | Vandermonde (Φ indéfini)
+    -> IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb # 1dd9959c
+8.2 | iit/objection-aaronson/hack-w | Le hack W (Φ = moitié du contenu)
+    -> IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb # 47ab169a
+8.3 | iit/objection-aaronson/inverse-modulaire | Inverse modulaire et rang sur F_p
+    -> IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb # 249c7a03
+8.4 | iit/objection-aaronson/information-efficace-modulaire | Information efficace sur F_p
+    -> IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb # e0d496f9
+8.5 | iit/objection-aaronson/grade-phi-dm | Grade de la jambe Phi_DM
+    -> IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb # 358ad073
+8.6 | iit/objection-aaronson/detecteur-phi-iit3 | Phi d'IIT 3.0 mesure par PyPhi
+    -> IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb # 3d8d73c9
+8.7 | iit/objection-aaronson/familles-line-ring-grid | Familles ligne, anneau, grille
+    -> IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb # 7dacea0c
+8.8 | iit/objection-aaronson/corde-et-mur | La corde et le mur (fermer la boucle)
+    -> IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb # fe727bba
+8.9 | iit/objection-aaronson/grille-bruitee | Grille bruitee (le determinisme est-il necessaire ?)
+    -> IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb # 12753003
+9 | iit/lean | Formalisation Lean (iit_lean)
+    -> IIT-07-Integration-Par-Coupes-Lean.ipynb # cell-00
+9.1 | iit/lean/coupe-verdict | Coupe et verdict (cutIndep)
+    -> IIT-07-Integration-Par-Coupes-Lean.ipynb # cell-10
+9.2 | iit/lean/theoreme-a | Théorème A (côtés indépendants)
+    -> IIT-07-Integration-Par-Coupes-Lean.ipynb # cell-13
+9.3 | iit/lean/parite-broadcast | Parité et broadcast
+    -> IIT-08-Parite-De-Bout-En-Bout-Lean.ipynb # 3e50ae54
+    -> IIT-08-Parite-De-Bout-En-Bout-Lean.ipynb # e04dc2c3
+9.4 | iit/lean/theoreme-b | Théorème B (intégré pour toute coupe)
+    -> IIT-08b-Parite-et-Broadcast-Lean.ipynb # 8a08347a
+9.5 | iit/lean/theoreme-c | Théorème C (dynamique triviale)
+    -> IIT-08b-Parite-et-Broadcast-Lean.ipynb # a034a3d5
+9.6 | iit/lean/defaut-cardinal | Défaut cardinal (capstone)
+    -> IIT-09-Capstone-Integre-et-Trivial-Lean.ipynb # 4add3279
+9.7 | iit/lean/systeme-fonction | Systeme comme fonction (State, System)
+    -> IIT-07-Integration-Par-Coupes-Lean.ipynb # cell-04
+9.8 | iit/lean/motifs-proj | Coupe et motifs (projT / projF)
+    -> IIT-07-Integration-Par-Coupes-Lean.ipynb # cell-07
+9.9 | iit/lean/decomposable-vs-integrated | Decomposable vs integre (verdict binaire)
+    -> IIT-07-Integration-Par-Coupes-Lean.ipynb # cell-12
+9.10 | iit/lean/produit-decomposable | product_decomposable (alias fige)
+    -> IIT-07-Integration-Par-Coupes-Lean.ipynb # cell-15
+9.11 | iit/lean/grade-proxy | Grade du proxy cutIndep
+    -> IIT-07-Integration-Par-Coupes-Lean.ipynb # cell-26
+9.12 | iit/lean/parite-recurrence | Parite par recurrence
+    -> IIT-08-Parite-De-Bout-En-Bout-Lean.ipynb # 4c1a719a
+9.13 | iit/lean/tout-faux-tout-vrai | Tout-faux et tout-vrai
+    -> IIT-08-Parite-De-Bout-En-Bout-Lean.ipynb # 898fe6f5
+9.14 | iit/lean/bit-unique | Bit unique et hypothese 0 < n
+    -> IIT-08-Parite-De-Bout-En-Bout-Lean.ipynb # d51d1d06
+9.15 | iit/lean/parite-constante | parity_const (etat constant)
+    -> IIT-08-Parite-De-Bout-En-Bout-Lean.ipynb # 1058c16d
+9.16 | iit/lean/orbite-broadcast | Orbite du broadcast
+    -> IIT-08-Parite-De-Bout-En-Bout-Lean.ipynb # 2f9f4867
+9.17 | iit/lean/caisse-outils-parite | La caisse a outils parite
+    -> IIT-08b-Parite-et-Broadcast-Lean.ipynb # a33f7d14
+9.18 | iit/lean/oracle-enumeration | Oracle par enumeration exhaustive
+    -> IIT-08b-Parite-et-Broadcast-Lean.ipynb # aee504e3
+9.19 | iit/lean/points-fixes-selon-taille | Points fixes selon la parite de la taille
+    -> IIT-08b-Parite-et-Broadcast-Lean.ipynb # 6e7d9d41
+9.20 | iit/lean/dependances-axiomes | Dependances axiomatiques de B et C
+    -> IIT-08b-Parite-et-Broadcast-Lean.ipynb # 7db197ca
+9.21 | iit/lean/contraste-theoremes | Contraste A / B dans un meme vocabulaire
+    -> IIT-08b-Parite-et-Broadcast-Lean.ipynb # c05eb711
+9.22 | iit/lean/images-partielles | Images partielles d'une coupe
+    -> IIT-09-Capstone-Integre-et-Trivial-Lean.ipynb # 46de9cce
+9.23 | iit/lean/invariance-par-coupe | Invariance du defaut par la coupe
+    -> IIT-09-Capstone-Integre-et-Trivial-Lean.ipynb # 9ddb1831
+9.24 | iit/lean/identite-decomposable | L'identite rendue par les nombres
+    -> IIT-09-Capstone-Integre-et-Trivial-Lean.ipynb # 35d2e995
+9.25 | iit/lean/mise-en-regard-phi | Mise en regard des Phi d'IIT-06
+    -> IIT-09-Capstone-Integre-et-Trivial-Lean.ipynb # 75050ebf
+9.26 | iit/lean/grade-honnete | Grade honnete du proxy (capstone)
+    -> IIT-09-Capstone-Integre-et-Trivial-Lean.ipynb # 84348c8e
+10 | iit/partition-mip | Partition minimale d'information (MIP)
+    -> IIT-02-AdvancedTopics-Python.ipynb # d0b16bff
+10.1 | iit/partition-mip/repertoire-cause-effet | Répertoires cause et effet
+    -> IIT-02-AdvancedTopics-Python.ipynb # 68b8975d
+10.2 | iit/partition-mip/mice | MICE (cause/effet maximalement irréductibles)
+    -> IIT-02-AdvancedTopics-Python.ipynb # 794af9b1
+10.3 | iit/partition-mip/small-phi | Small phi (small Φ)
+    -> IIT-02-AdvancedTopics-Python.ipynb # 05b9d9f3
+exit=0

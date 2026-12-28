@@ -1,0 +1,79 @@
+INFO: marqueur CLAIMED epic-wide SUPERSEDED (lane myia-po-2026:CoursIA-2) -- un claim actif ulterieur de la meme lane tient le verrou (scope: epic-wide). Sans effet sur le verdict. Hygiene: `[RELEASED]` l'ancien marqueur (cf. #12327).
+INFO: marqueur CLAIMED epic-wide SUPERSEDED (lane myia-po-2026:CoursIA-2) -- un claim actif ulterieur de la meme lane tient le verrou (scope: epic-wide). Sans effet sur le verdict. Hygiene: `[RELEASED]` l'ancien marqueur (cf. #12327).
+INFO: marqueur CLAIMED epic-wide SUPERSEDED (lane myia-po-2026:CoursIA-2) -- un claim actif ulterieur de la meme lane tient le verrou (scope: epic-wide). Sans effet sur le verdict. Hygiene: `[RELEASED]` l'ancien marqueur (cf. #12327).
+INFO: marqueur CLAIMED epic-wide (lane myia-po-2028:CoursIA) -- SANS effet sur #31047 (claim de la lane filtre par scope ou re-poste depuis). Forme attendue : `[CLAIMED] lane <machine:workspace> -- paths: <g1>, <g2>` (cf. #11755).
+INFO: marqueur CLAIMED epic-wide (lane myia-po-2028:CoursIA-2) -- SANS effet sur #31047 (claim de la lane filtre par scope ou re-poste depuis). Forme attendue : `[CLAIMED] lane <machine:workspace> -- paths: <g1>, <g2>` (cf. #11755).
+INFO: marqueur CLAIMED epic-wide (pas de clause paths:) -- il bloque toutes les autres lanes sur #31047 (lane myia-po-2026:CoursIA-2). Forme attendue : `[CLAIMED] lane <machine:workspace> -- paths: <g1>, <g2>` (cf. #11755).
+{
+  "issue": 31047,
+  "title": "Argumentation : re-vendoriser argumentation_lib sur un pin EPITA unique et résolvable, et corriger trois en-têtes de provenance",
+  "my_lane": "myia-po-2026:CoursIA-2",
+  "my_active_claim": true,
+  "blocking_lanes": [],
+  "occupied_paths": {},
+  "stale_claims": [],
+  "revived_claims": [],
+  "stale_detection": "active",
+  "is_umbrella": false,
+  "epic_wide_on_umbrella": false,
+  "active_claims": {
+    "myia-po-2026:CoursIA-2": {
+      "claimed_at": "2026-12-22T02:19:39Z",
+      "by": "myia-ai-01",
+      "marker": "CLAIMED",
+      "url": "https://github.com/jsboige/CoursIA/issues/31047#issuecomment-7934206158",
+      "paths": null,
+      "scope_intersection_paths": [],
+      "scope_intersection_truncated": false,
+      "scope_intersection_size": 0,
+      "pr_ref": null,
+      "pr_state": null,
+      "locked": false,
+      "unparseable_scope": [],
+      "lane_scope_residue": [],
+      "empty_scope": [],
+      "scope_resolution": [],
+      "live_paths": [],
+      "scope_declared_off_marker": []
+    }
+  },
+  "delivered_claims": [
+    31060,
+    32447
+  ],
+  "delivered_claims_pr_states": {
+    "31060": "MERGED",
+    "32447": "MERGED"
+  },
+  "unattributed_markers": 0,
+  "malformed_markers": 0,
+  "malformed_marker_lines": [],
+  "suspected_typo_markers": 0,
+  "suspected_typo_marker_lines": [],
+  "composite_single_line_markers": 0,
+  "composite_single_line_marker_lines": [],
+  "blocked": false,
+  "epic_visit_cap": null,
+  "epic_visit_cap_epic": null,
+  "epic_visit_cap_calls": null,
+  "epic_visit_cap_error": null,
+  "epic_visit_cap_skipped": "calling lane already holds an active claim on this issue -- resuming an open claim is not a new umbrella visit",
+  "epic_visit_cap_dispatch": null,
+  "free_paths": [],
+  "free_paths_size": 0,
+  "free_paths_truncated": false,
+  "intersection_summary": "",
+  "query_scope": "PATH_SCOPED",
+  "caller_empty_scope": [],
+  "creation_scope_globs": [],
+  "dead_scope_globs": {},
+  "open_pr_collisions": [],
+  "open_pr_scope": null,
+  "open_pr_wide_scope": null,
+  "open_pr_wide_collisions": [],
+  "implicit_occupation": [],
+  "implicit_occupation_measured": true
+}
+
+CLEAR: no other lane claims #31047 (resuming your own active claim).
+exit=0
