@@ -154,19 +154,19 @@ NOTEBOOK_MAP: dict[str, str] = {
     "03-Deep-Learning/3.14-Debug-Entrainement-N-Apprend-Pas-Python.ipynb": "03-Apprentissage-Profond/DL-14-Debug-Entrainement-N-Apprend-Pas-Python.ipynb",
     "04-Vision/CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb": "04-Vision/Vision-01-Conv-NumPy-Torch-Allclose-Python.ipynb",
     "04-Vision/CV-02-ConvNet-Profonde-Residuelles-Python.ipynb": "04-Vision/Vision-02-ConvNet-Profonde-Residuelles-Python.ipynb",
-    "04-Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb": "04-Vision/Vision-02b-Lean-GradientFlow-Vanishing-Lean.ipynb",
+    "04-Vision/CV-02b-Lean-GradientFlow-Vanishing-Lean.ipynb": "04-Vision/Vision-02b-Lean-GradientFlow-Vanishing-Lean.ipynb",
     "04-Vision/CV-03-TransferLearning-ResNet-Python.ipynb": "04-Vision/Vision-03-TransferLearning-ResNet-Python.ipynb",
     # T2-a -- les 10 carnets de 04-Vision que le dry-run refusait (fail-closed mesure
     # c.2294). Les blocs Detection 4.2c..4.2k ont ete renumerotes 4.4/4.5/4.6 par
     # #19468 (renum 04-Vision, preuve git log --diff-filter=R) : les sept entrees
     # 4.2c..4.2i de la table pointaient des fichiers disparus et sont retirees ici.
-    "04-Vision/4.4-Detection-Anchor-From-Scratch.ipynb": "04-Vision/Vision-04-Detection-Anchor-From-Scratch-Python.ipynb",
+    "04-Vision/CV-04-Detection-Anchor-From-Scratch-Python.ipynb": "04-Vision/Vision-04-Detection-Anchor-From-Scratch-Python.ipynb",
     "04-Vision/CV-04b-Detection-AnchorFree-From-Scratch-Python.ipynb": "04-Vision/Vision-04b-Detection-AnchorFree-From-Scratch-Python.ipynb",
     "04-Vision/CV-04c-Detection-FocalLoss-From-Scratch-Python.ipynb": "04-Vision/Vision-04c-Detection-FocalLoss-From-Scratch-Python.ipynb",
-    "04-Vision/4.5-Detection-SOTA-Torchvision.ipynb": "04-Vision/Vision-05-Detection-SOTA-Torchvision-Python.ipynb",
-    "04-Vision/4.5b-Detection-SOTA-Ultralytics.ipynb": "04-Vision/Vision-05b-Detection-SOTA-Ultralytics-Python.ipynb",
+    "04-Vision/CV-05-Detection-SOTA-Torchvision-Python.ipynb": "04-Vision/Vision-05-Detection-SOTA-Torchvision-Python.ipynb",
+    "04-Vision/CV-05b-Detection-SOTA-Ultralytics-Python.ipynb": "04-Vision/Vision-05b-Detection-SOTA-Ultralytics-Python.ipynb",
     "04-Vision/CV-05c-YOLOv5-Bench-Ultralytics-Python.ipynb": "04-Vision/Vision-05c-YOLOv5-Bench-Ultralytics-Python.ipynb",
-    "04-Vision/4.5d-Detection-SOTA-LibreYOLO.ipynb": "04-Vision/Vision-05d-Detection-SOTA-LibreYOLO-Python.ipynb",
+    "04-Vision/CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb": "04-Vision/Vision-05d-Detection-SOTA-LibreYOLO-Python.ipynb",
     "04-Vision/CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb": "04-Vision/Vision-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb",
     "04-Vision/4.6b-Detection-Adversarial-Camouflage.ipynb": "04-Vision/Vision-06b-Detection-Adversarial-Camouflage-Python.ipynb",
     "04-Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb": "04-Vision/Vision-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb",

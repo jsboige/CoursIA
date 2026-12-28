@@ -1,0 +1,16 @@
+date: '2026-12-28'
+by: myia-ai-01:vllm
+python_sha: beaf1b7f5e223ceed415fe59a40b54582568b960
+csharp_sha: 27368bff4c70b36cffc9d03c2ebdd0a1d6f3a0ab
+content_python_sha: b15c58f3779cc7d513dda06e54bd17a1560af06c18e4994da4db7123f6b903be
+content_csharp_sha: 86fa8d714c1770e79ba028873a2acc67b818cc653c4f1128599972498a1c381b
+reason: 'Lot 30 (#35080), PR #35158: Droit-02 C# -- (1) navigation label [Version
+  Python] -> [jumeau Python] in cell 0 markdown (Hermes P3-2); (2) reason text corrected
+  (Hermes P3-1): the earlier attestation said 10/10 outputs equal the Python twin,
+  the true count is 9/10, the tenth being the exercise-1 message aligned on the C#
+  name (PlafondAtteignable vs plafond_atteignable). Earlier lane commit unchanged:
+  exercise statements and exercise-2 comment rewritten in C# syntax (PlafondAtteignable,
+  PotentielTronque, Dictionary<string, int>), exercise-1 message aligned on the C#
+  name. Parity re-measured on the seat over the committed outputs: 9/10 code cells
+  identical up to blank lines, 0 error. No code-cell logic changed.'
+audit_kind: manual

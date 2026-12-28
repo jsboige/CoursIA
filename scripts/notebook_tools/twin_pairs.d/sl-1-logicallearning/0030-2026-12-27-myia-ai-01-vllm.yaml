@@ -1,0 +1,13 @@
+date: '2026-12-27'
+by: myia-ai-01:vllm
+python_sha: 9872ef365ce2ba145894ef56c353b9c962eca657
+csharp_sha: f1f7a4395865caccbf645f7d11282ff82de15587
+content_python_sha: fc356dc2e5953f95af8a1427cc9dbd0e47c4812b71b0be44831a0db0a44b4853
+content_csharp_sha: a34215b0b19d1002f9b5bb06cedb58391b077df1b652b87f1c4086931938a4a0
+rust_sha: ae72b9f0d545181988a85544884ea818866a2bb3
+content_rust_sha: 0fb1c87dec41b9aa09823e17423bc44e8b71a48d84d32611ecd0dfc0f4851416
+reason: 'Cellule 33 (markdown seul) du jumeau Rust : la prose citait `rng.shuffle(&mut
+  shuffled)` pour le mélange interne à la recherche AIMA, qui porte sur `hypotheses`
+  (cellule 32). Constat mineur du vérificateur indépendant (approbation du 27/12 18:02Z).
+  Aucune cellule de code, aucune sortie, aucun id touchés ; relecture de la lane myia-ai-01:vllm.'
+audit_kind: manual
