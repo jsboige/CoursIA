@@ -1,0 +1,273 @@
+- name: "Actuariat-02 Fréquence sévérité hiérarchique"
+  family: Probas/DecisionTheory/Actuariat
+  python: MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique-Rust.ipynb
+  measures:
+    - id: ratio_primes_vraies
+      description: >-
+        Étendue des primes vraies (ratio max/min) sur le portefeuille généré.
+        Les trois jumeaux tirent avec des générateurs différents (NumPy, MathNet,
+        XorShift64*) : seul l'ordre de grandeur est comparable.
+      tolerance: 0.85
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: 'ratio (\d+\.\d+)x'
+          transform: float
+        rust:
+          cell: 6
+          pattern: 'ratio (\d+\.\d+)x'
+          transform: float
+        csharp:
+          absent:
+            pattern: 'ratio (\d+\.\d+)x'
+    - id: rmse_no_pooling
+      description: >-
+        RMSE relatif no-pooling (MLE par segment, sigma vrai en oracle) sur le
+        portefeuille principal. Tirage propre à chaque jumeau.
+      tolerance: 0.15
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: 'no-pooling\s+=\s+(\d+\.\d+)'
+          transform: float
+        csharp:
+          cell: 7
+          pattern: 'séparée (\d+\.\d+)'
+          transform: float
+        rust:
+          cell: 8
+          pattern: 'no-pooling\s+=\s+(\d+\.\d+)'
+          transform: float
+    - id: rmse_full_pooling
+      description: >-
+        RMSE relatif full-pooling (une prime commune) sur le portefeuille
+        principal. Tirage propre à chaque jumeau.
+      tolerance: 0.2
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: 'full-pooling=\s+(\d+\.\d+)'
+          transform: float
+        csharp:
+          cell: 7
+          pattern: 'commune (\d+\.\d+)'
+          transform: float
+        rust:
+          cell: 8
+          pattern: 'full-pooling=\s+(\d+\.\d+)'
+          transform: float
+    - id: rmse_partial_tous
+      description: >-
+        RMSE relatif partial pooling sur l'ensemble des segments : Python et C#
+        (NUTS, 2 chaînes de 1 500 draws) et Rust (Metropolis-Hastings maison,
+        6 400 draws). L'inférence diffère, l'ordre de grandeur coïncide.
+      tolerance: 0.08
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: 'partial=(\d+\.\d+)'
+          transform: float
+        csharp:
+          cell: 16
+          pattern: 'Partielle=(\d+\.\d+)'
+          transform: float
+        rust:
+          cell: 16
+          pattern: 'partial=(\d+\.\d+)'
+          transform: float
+    - id: rmse_partial_gros
+      description: >-
+        RMSE relatif partial pooling sur les gros segments (n >= 150) : le
+        partial pooling y est nettement meilleur que le no-pooling dans les
+        trois jumeaux.
+      tolerance: 0.06
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: 'GROS\(>=150\):.*partial=(\d+\.\d+)'
+          transform: float
+        csharp:
+          cell: 16
+          pattern: 'Grands : n≥150.*Partielle=(\d+\.\d+)'
+          transform: float
+        rust:
+          cell: 16
+          pattern: 'GROS\(>=150\):.*partial=(\d+\.\d+)'
+          transform: float
+    - id: correlation_taille_shrinkage
+      description: >-
+        Corrélation entre taille d'exposition et indice de shrinkage s_k :
+        le lissage suit la taille dans les trois jumeaux.
+      tolerance: 0.1
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: 'Correlation taille\(x\) vs shrinkage\(y\) = (\d+\.\d+)'
+          transform: float
+        csharp:
+          cell: 21
+          pattern: 'Corrélation de Pearson taille–indice s : (\d+\.\d+)'
+          transform: float
+        rust:
+          cell: 18
+          pattern: 'Correlation taille\(x\) vs shrinkage\(y\) = (\d+\.\d+)'
+          transform: float
+    - id: log_lam0_posterior
+      description: >-
+        Moyenne postérieure de log_lam0 (niveau collectif de fréquence).
+        NUTS (Python/C#) contre Metropolis-Hastings (Rust) : tolérance large,
+        l'identification est bonne mais le mélange diffère.
+      tolerance: 0.2
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: 'log_lam0\s+(-?\d+\.\d+)'
+          transform: float
+        csharp:
+          cell: 13
+          pattern: 'log_lam0\s+(-?\d+\.\d+)'
+          transform: float
+        rust:
+          cell: 14
+          pattern: 'log_lam0\s+(-?\d+\.\d+)'
+          transform: float
+    - id: tau_lam_posterior
+      description: >-
+        Moyenne postérieure de tau_lam (hétérogénéité de fréquence apprise).
+      tolerance: 0.15
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: 'tau_lam\s+(\d+\.\d+)'
+          transform: float
+        csharp:
+          cell: 13
+          pattern: 'tau_lam\s+(\d+\.\d+)'
+          transform: float
+        rust:
+          cell: 14
+          pattern: 'tau_lam\s+(\d+\.\d+)'
+          transform: float
+    - id: mu_posterior
+      description: >-
+        Moyenne postérieure de mu (niveau collectif de log-sévérité).
+      tolerance: 0.1
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: 'mu\s+(\d+\.\d+)'
+          transform: float
+        csharp:
+          cell: 13
+          pattern: 'mu\s+(\d+\.\d+)'
+          transform: float
+        rust:
+          cell: 14
+          pattern: 'mu\s+(\d+\.\d+)'
+          transform: float
+    - id: tau_posterior
+      description: >-
+        Moyenne postérieure de tau (hétérogénéité de sévérité apprise).
+      tolerance: 0.12
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: '\ntau\s+(\d+\.\d+)'
+          transform: float
+        csharp:
+          cell: 13
+          pattern: '\ntau\s+(\d+\.\d+)'
+          transform: float
+        rust:
+          cell: 14
+          pattern: '\ntau\s+(\d+\.\d+)'
+          transform: float
+    - id: sigma_posterior
+      description: >-
+        Moyenne postérieure de sigma (forme lognormale commune, faiblement
+        identifiée dans les trois jumeaux, intervalle large).
+      tolerance: 0.1
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: 'sigma\s+(\d+\.\d+)'
+          transform: float
+        csharp:
+          cell: 13
+          pattern: 'sigma\s+(\d+\.\d+)'
+          transform: float
+        rust:
+          cell: 14
+          pattern: 'sigma\s+(\d+\.\d+)'
+          transform: float
+    - id: tau_appris_005
+      description: >-
+        Sensibilité : tau appris par le modèle quand le tau réel vaut 0.05
+        (refabrication avec la même graine). Sous-estimation attendue dans les
+        trois jumeaux.
+      tolerance: 0.15
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: 'tau=0\.05\s+\|\s+(\d+\.\d+)'
+          transform: float
+        csharp:
+          cell: 29
+          pattern: 'τ réel 0\.05 \| τ appris (\d+\.\d+)'
+          transform: float
+        rust:
+          cell: 24
+          pattern: 'tau=0\.05\s+\|\s+(\d+\.\d+)'
+          transform: float
+    - id: tau_appris_025
+      description: >-
+        Sensibilité : tau appris par le modèle quand le tau réel vaut 0.25.
+      tolerance: 0.12
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: 'tau=0\.25\s+\|\s+(\d+\.\d+)'
+          transform: float
+        csharp:
+          cell: 29
+          pattern: 'τ réel 0\.25 \| τ appris (\d+\.\d+)'
+          transform: float
+        rust:
+          cell: 24
+          pattern: 'tau=0\.25\s+\|\s+(\d+\.\d+)'
+          transform: float
+    - id: tau_appris_060
+      description: >-
+        Sensibilité : tau appris par le modèle quand le tau réel vaut 0.60.
+        Le Metropolis-Hastings Rust, à budget réduit (20 000 balayages), peut
+        surestimer là où NUTS sous-estime : tolérance large.
+      tolerance: 0.25
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: 'tau=0\.60\s+\|\s+(\d+\.\d+)'
+          transform: float
+        csharp:
+          cell: 29
+          pattern: 'τ réel 0\.60 \| τ appris (\d+\.\d+)'
+          transform: float
+        rust:
+          cell: 24
+          pattern: 'tau=0\.60\s+\|\s+(\d+\.\d+)'
+          transform: float

@@ -312,6 +312,47 @@ class TestCoeurNonNumerique:
         assert dpq._cle_version("1.0.b") > dpq._cle_version("1.0.a")
 
 
+class TestNonMesurable:
+    """Un delai depasse ou une charge non JSON ne sortent pas en erreur brute."""
+
+    def test_http_json_delai_depasse_leve_non_mesurable(self, monkeypatch):
+        import urllib.error
+
+        monkeypatch.setattr(
+            dpq, "_http", lambda url: (_ for _ in ()).throw(urllib.error.URLError("timeout"))
+        )
+        with pytest.raises(dpq.NonMesurable):
+            dpq.http_json("https://api.nuget.org/v3-flatcontainer/exemple/index.json")
+
+    def test_http_json_charge_non_json_leve_non_mesurable(self, monkeypatch):
+        monkeypatch.setattr(dpq, "_http", lambda url: b"<html>bad gateway</html>")
+        with pytest.raises(dpq.NonMesurable):
+            dpq.http_json("https://api.nuget.org/v3-flatcontainer/exemple/index.json")
+
+    def test_http_texte_delai_depasse_leve_non_mesurable(self, monkeypatch):
+        monkeypatch.setattr(dpq, "_http", lambda url: (_ for _ in ()).throw(TimeoutError("timed out")))
+        with pytest.raises(dpq.NonMesurable):
+            dpq.http_texte("https://api.nuget.org/v3-flatcontainer/exemple/1.0.0/exemple.nuspec")
+
+    def test_http_json_404_reste_une_charge_vide(self, monkeypatch):
+        import urllib.error
+
+        def _leve(url):
+            raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+
+        monkeypatch.setattr(dpq, "_http", _leve)
+        assert dpq.http_json("https://api.nuget.org/v3-flatcontainer/absent/index.json") == {}
+
+    def test_non_mesurable_rend_le_code_3(self, monkeypatch, capsys):
+        def _leve(demande):
+            raise dpq.NonMesurable("reponse non mesurable")
+
+        monkeypatch.setattr(dpq, "mesurer", _leve)
+        assert dpq.main(["--paquets", "Exemple", "--sans-demande"]) == 3
+        erreur = capsys.readouterr().err
+        assert erreur.count("\n") == 1 and "non mesurable" in erreur
+
+
 class TestPointEntree:
     """`main()` distingue un registre injoignable d'une mesure faite."""
 

@@ -4,13 +4,13 @@ La série **Geometry** applique le raisonnement symbolique aux théorèmes de g�
 
 Le programme est **gradué** : chaque notebook principal ne suppose que ce qui le précède, un même théorème fil rouge (le milieu de l'hypoténuse équidistant des trois sommets) est traversé par les méthodes successives, et les résultats de recherche restent dans les accrétions `b` — le chemin principal se lit sans ouvrir de lettre. Cadre complet : Epic #17544.
 
-**Escalier depuis la série principale** : [Lean-38 — Capstone Geometry](Lean-38-Capstone-Geometry-Lean-Python.ipynb) présente la sous-série et en monte une première marche complète — de la figure numérique jusqu'à la preuve formelle du fil rouge dans le lac companion [`geometry_lean`](geometry_lean/).
+**Escalier depuis la série principale** : [Lean-38 — Capstone Geometry](Lean-38-Capstone-Geometry-Lean-Python.ipynb) présente la sous-série et en monte une première marche complète — de la figure numérique jusqu'à la preuve formelle du fil rouge dans le lac companion [`geometry_lean`](geometry_lean/) ; jumeau C# : [Lean-38 — Capstone Geometry](Lean-38-Capstone-Geometry-Lean-CSharp.ipynb).
 
 ## Le programme
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 00 | [Lean-38 — L'escalier d'entrée](Lean-38-Capstone-Geometry-Lean-Python.ipynb) | De la figure au noyau : la montée Python ⟹ Lean relie les méthodes de la série jusqu'à la preuve formelle du fil rouge dans le lac companion. C'est le carnet de la série parente, livré. | Découverte | — |
+| 00 | [Lean-38 — L'escalier d'entrée](Lean-38-Capstone-Geometry-Lean-Python.ipynb) · [jumeau C#](Lean-38-Capstone-Geometry-Lean-CSharp.ipynb) | De la figure au noyau : la montée Python ⟹ Lean relie les méthodes de la série jusqu'à la preuve formelle du fil rouge dans le lac companion. C'est le carnet de la série parente, livré. | Découverte | — |
 | 01 | [Geometry-01-From-Figure-To-Equation-Python.ipynb](Geometry-01-From-Figure-To-Equation-Python.ipynb) | Coordonnées, hypothèses et conclusion en polynômes ; vérification numérique sur des figures aléatoires, ses limites comme preuve, Schwartz–Zippel et la preuve probabiliste. Livré. | Découverte | — |
 | 02 | [Geometry-02-From-Equation-To-Proof-Python.ipynb](Geometry-02-From-Equation-To-Proof-Python.ipynb) | Idéal engendré par les hypothèses, appartenance, bases de Gröbner (`sympy.groebner`) et conditions de non-dégénérescence. Livré (#17588). | Licence | [02b](#autour-de-02) |
 | 03 | [Geometry-03-Wu-Method-Python.ipynb](Geometry-03-Wu-Method-Python.ipynb) · [jumeau C# BCL-only](Geometry-03-Wu-Method-CSharp.ipynb) | Pseudo-division, ensemble caractéristique (basic-set de Chou), test de Wu, non-dégénérescences auto-générées ; vérification croisée Gröbner (Rabinowitsch), fil rouge (milieu de l'hypoténuse), Ceva et témoin négatif (un énoncé faux rejeté). Le jumeau C# réimplémente ces calculs avec rationnels exacts et polynômes creux BCL, puis exécute les mêmes assertions géométriques. Python livré (#17511) ; jumeau C# ajouté par #30817. | Licence | [03b](#autour-de-03) |

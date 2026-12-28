@@ -1,0 +1,11 @@
+date: '2026-12-27'
+by: myia-po-2023:CoursIA-2
+python_sha: fbe9c372a3e8453209ece5716ca33fcec4f5308d
+csharp_sha: 32112a8cc532e2e7a0ff180951c8fc62ac79ae65
+content_python_sha: 5cd7da3706afc7da5d23c6234fbafae13cd7d67bd9aa385aed1a5aad567c2921
+content_csharp_sha: 6d5e2c121dafa3f8ad46dc88d923603fba43e31a5afc0d5bd429bcb976cbf8d6
+reason: 'Cote C# relu : deux corrections fusionnees (#35085 : ''pred''->''pred'',''meme
+  graine (0)'' ; #35074 : pont?.Dll->pont?.Version), carnet re-execute 13/13. Cote
+  Python lu : inchange (meme module ict.salience_valence_dissociation, graines et
+  constantes identiques).'
+audit_kind: manual

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tests de la couche de PLAN du renommage (#26364, tranche T7).
 
-Le module `scripts/notebook_tools/rename_notebooks_plan.py` est PUR : il ne
+Le module `scripts/notebook_tools/nommage/rename_notebooks_plan.py` est PUR : il ne
 lit aucun fichier, n'ecrit rien, ne rend aucun code de sortie et ne lit pas
 l'horloge. Ces tests couvrent :
 
@@ -26,10 +26,10 @@ if str(_OUTILS) not in sys.path:
     sys.path.insert(0, str(_OUTILS))
 
 import rename_notebooks as rn  # noqa: E402
-import rename_notebooks_plan as plan  # noqa: E402
-import naming_canon as nc  # noqa: E402
+from nommage import rename_notebooks_plan as plan  # noqa: E402
+from nommage import naming_canon as nc  # noqa: E402
 
-MODULE_PATH = _OUTILS / "rename_notebooks_plan.py"
+MODULE_PATH = _OUTILS / "nommage" / "rename_notebooks_plan.py"
 
 
 def _nb(kernelspec: str = "python3", cells: list | None = None) -> dict:
