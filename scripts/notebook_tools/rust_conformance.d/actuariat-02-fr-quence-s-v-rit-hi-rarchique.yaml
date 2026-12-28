@@ -227,7 +227,7 @@
           transform: float
         csharp:
           cell: 29
-          pattern: 'τ réel 0\.05 \| τ appris (\d+\.\d+)'
+          pattern: 'tau=0\.05\s+\|\s+(\d+\.\d+)'
           transform: float
         rust:
           cell: 24
@@ -245,7 +245,7 @@
           transform: float
         csharp:
           cell: 29
-          pattern: 'τ réel 0\.25 \| τ appris (\d+\.\d+)'
+          pattern: 'tau=0\.25\s+\|\s+(\d+\.\d+)'
           transform: float
         rust:
           cell: 24
@@ -265,7 +265,7 @@
           transform: float
         csharp:
           cell: 29
-          pattern: 'τ réel 0\.60 \| τ appris (\d+\.\d+)'
+          pattern: 'tau=0\.60\s+\|\s+(\d+\.\d+)'
           transform: float
         rust:
           cell: 24
