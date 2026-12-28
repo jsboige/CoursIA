@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "notebook_tools"))
 
 import generate_catalog as catalog  # noqa: E402
-import rename_ledger_io as ledger  # noqa: E402
+from nommage import rename_ledger_io as ledger  # noqa: E402
 
 OLD = "MyIA.AI.Notebooks/InformationCalcul/Complexity"
 NEW = "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity"

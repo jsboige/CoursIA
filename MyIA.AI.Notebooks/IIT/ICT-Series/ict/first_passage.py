@@ -12,11 +12,21 @@ class ReturnMeasurements:
 
     Les tableaux de fractions sont indexés par le temps, de 0 à l'horizon.
     Une valeur -1 dans ``first_hit`` signifie qu'aucune entrée n'a été observée.
+
+    Trois mesures à ne pas confondre, à l'instant h :
+
+    - ``first_passage[h]`` : fraction déjà entrée au moins une fois (croissante) ;
+    - ``occupancy[h]`` : fraction dans la boule **à cet instant** (occupation,
+      qui peut redescendre après un passage suivi d'une sortie) ;
+    - ``maintained[h]`` : fraction entrée et jamais ressortie depuis, jusqu'à h.
+      Une sortie après la première entrée retire définitivement la trajectoire,
+      même si elle revient ensuite.
     """
 
     first_hit: NDArray[np.int64]
     first_passage: NDArray[np.float64]
     occupancy: NDArray[np.float64]
+    maintained: NDArray[np.float64]
 
 
 def measure_returns(
@@ -26,7 +36,7 @@ def measure_returns(
     *,
     include_initial: bool = True,
 ) -> ReturnMeasurements:
-    """Comparer premier passage et occupation d'une boule fermée.
+    """Comparer premier passage, occupation et maintien dans une boule fermée.
 
     ``trajectories`` a la forme (nombre de trajectoires, instants, dimensions),
     avec l'état initial à l'indice 0. La boule euclidienne inclut sa frontière.
@@ -56,8 +66,10 @@ def measure_returns(
         eligible[:, 0] = False
     ever = np.maximum.accumulate(eligible, axis=1)
     first_hit = np.where(ever[:, -1], eligible.argmax(axis=1), -1)
+    exited = np.maximum.accumulate(ever & ~inside, axis=1)
     return ReturnMeasurements(
         first_hit=first_hit,
         first_passage=ever.mean(axis=0),
         occupancy=inside.mean(axis=0),
+        maintained=(ever & ~exited).mean(axis=0),
     )
