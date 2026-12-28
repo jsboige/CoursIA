@@ -1,0 +1,1305 @@
+- name: "Search-07 MCTS-And-Beyond"
+  family: "Search/Part1-Foundations"
+  python: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond-Python.ipynb
+  rust: MyIA.AI.Notebooks/Search/Part1-Foundations/Search-07-MCTS-And-Beyond-Rust.ipynb
+  measures:
+    - id: c01_l01
+      description: "Environnement pret pour MCTS."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: "(?m)^.*?(Environnement\\ pret\\ pour\\ MCTS\\.)\\s*$"
+          transform: "text"
+        rust:
+          cell: 1
+          pattern: "(?m)^.*?(Environnement\\ pret\\ pour\\ MCTS\\.)\\s*$"
+          transform: "text"
+    - id: c09_l01
+      description: "MCTS (1000 iterations): action=4, valeur=0.371"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m)^.*?(MCTS\\ \\(1000\\ iterations\\):\\ action=4,\\ valeur=0\\.371), temps=[\\d.]+s\\s*$"
+          transform: "text"
+        rust:
+          cell: 9
+          pattern: "(?m)^.*?(MCTS\\ \\(1000\\ iterations\\):\\ action=4,\\ valeur=0\\.371), temps=[\\d.]+s\\s*$"
+          transform: "text"
+    - id: c09_l02
+      description: "Stats: {'selections': 1000, 'expansions': 1000, 'simulations': 1000, 'backprops': 1000}"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m)^.*?(Stats:\\ \\{'selections':\\ 1000,\\ 'expansions':\\ 1000,\\ 'simulations':\\ 1000,\\ 'backprops':\\ 1000\\})\\s*$"
+          transform: "text"
+        rust:
+          cell: 9
+          pattern: "(?m)^.*?(Stats:\\ \\{'selections':\\ 1000,\\ 'expansions':\\ 1000,\\ 'simulations':\\ 1000,\\ 'backprops':\\ 1000\\})\\s*$"
+          transform: "text"
+    - id: c15_l01
+      description: "== MIN à la racine (O joue) =="
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?m)^.*?(==\\ MIN\\ à\\ la\\ racine\\ \\(O\\ joue\\)\\ ==)\\s*$"
+          transform: "text"
+        rust:
+          cell: 15
+          pattern: "(?m)^.*?(==\\ MIN\\ à\\ la\\ racine\\ \\(O\\ joue\\)\\ ==)\\s*$"
+          transform: "text"
+    - id: c15_l02
+      description: "minimax exhaustif (vue du joueur racine) : +0"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?m)^.*?(minimax\\ exhaustif\\ \\(vue\\ du\\ joueur\\ racine\\)\\ :\\ \\+0)\\s*$"
+          transform: "text"
+        rust:
+          cell: 15
+          pattern: "(?m)^.*?(minimax\\ exhaustif\\ \\(vue\\ du\\ joueur\\ racine\\)\\ :\\ \\+0)\\s*$"
+          transform: "text"
+    - id: c15_l03
+      description: "MCTS  100 : action=8, valeur=+0.000"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?m)^.*?(MCTS\\ \\ 100\\ :\\ action=8,\\ valeur=\\+0\\.000)\\s*$"
+          transform: "text"
+        rust:
+          cell: 15
+          pattern: "(?m)^.*?(MCTS\\ \\ 100\\ :\\ action=8,\\ valeur=\\+0\\.000)\\s*$"
+          transform: "text"
+    - id: c15_l04
+      description: "MCTS  500 : action=8, valeur=+0.000"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?m)^.*?(MCTS\\ \\ 500\\ :\\ action=8,\\ valeur=\\+0\\.000)\\s*$"
+          transform: "text"
+        rust:
+          cell: 15
+          pattern: "(?m)^.*?(MCTS\\ \\ 500\\ :\\ action=8,\\ valeur=\\+0\\.000)\\s*$"
+          transform: "text"
+    - id: c15_l05
+      description: "MCTS 1000 : action=8, valeur=+0.000"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?m)^.*?(MCTS\\ 1000\\ :\\ action=8,\\ valeur=\\+0\\.000)\\s*$"
+          transform: "text"
+        rust:
+          cell: 15
+          pattern: "(?m)^.*?(MCTS\\ 1000\\ :\\ action=8,\\ valeur=\\+0\\.000)\\s*$"
+          transform: "text"
+    - id: c15_l06
+      description: "== MAX à la racine (X joue) =="
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?m)^.*?(==\\ MAX\\ à\\ la\\ racine\\ \\(X\\ joue\\)\\ ==)\\s*$"
+          transform: "text"
+        rust:
+          cell: 15
+          pattern: "(?m)^.*?(==\\ MAX\\ à\\ la\\ racine\\ \\(X\\ joue\\)\\ ==)\\s*$"
+          transform: "text"
+    - id: c15_l07
+      description: "minimax exhaustif (vue du joueur racine) : +1"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?m)^.*?(minimax\\ exhaustif\\ \\(vue\\ du\\ joueur\\ racine\\)\\ :\\ \\+1)\\s*$"
+          transform: "text"
+        rust:
+          cell: 15
+          pattern: "(?m)^.*?(minimax\\ exhaustif\\ \\(vue\\ du\\ joueur\\ racine\\)\\ :\\ \\+1)\\s*$"
+          transform: "text"
+    - id: c15_l08
+      description: "MCTS  100 : action=6, valeur=+1.000"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?m)^.*?(MCTS\\ \\ 100\\ :\\ action=6,\\ valeur=\\+1\\.000)\\s*$"
+          transform: "text"
+        rust:
+          cell: 15
+          pattern: "(?m)^.*?(MCTS\\ \\ 100\\ :\\ action=6,\\ valeur=\\+1\\.000)\\s*$"
+          transform: "text"
+    - id: c15_l09
+      description: "MCTS  500 : action=6, valeur=+1.000"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?m)^.*?(MCTS\\ \\ 500\\ :\\ action=6,\\ valeur=\\+1\\.000)\\s*$"
+          transform: "text"
+        rust:
+          cell: 15
+          pattern: "(?m)^.*?(MCTS\\ \\ 500\\ :\\ action=6,\\ valeur=\\+1\\.000)\\s*$"
+          transform: "text"
+    - id: c15_l10
+      description: "MCTS 1000 : action=6, valeur=+1.000"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?m)^.*?(MCTS\\ 1000\\ :\\ action=6,\\ valeur=\\+1\\.000)\\s*$"
+          transform: "text"
+        rust:
+          cell: 15
+          pattern: "(?m)^.*?(MCTS\\ 1000\\ :\\ action=6,\\ valeur=\\+1\\.000)\\s*$"
+          transform: "text"
+    - id: c18_l01
+      description: "Jeu: tic_tac_toe()"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m)^.*?(Jeu:\\ tic_tac_toe\\(\\))\\s*$"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "(?m)^.*?(Jeu:\\ tic_tac_toe\\(\\))\\s*$"
+          transform: "text"
+    - id: c18_l02
+      description: "Etat initial: ..."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m)^.*?(Etat\\ initial:\\ \\.\\.\\.)\\s*$"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "(?m)^.*?(Etat\\ initial:\\ \\.\\.\\.)\\s*$"
+          transform: "text"
+    - id: c18_l03
+      description: "..."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m)^.*?Etat\\ initial:\\ \\.\\.\\.\\s*\\n\\s*(\\.\\.\\.)\\s*$"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "(?m)^.*?Etat\\ initial:\\ \\.\\.\\.\\s*\\n\\s*(\\.\\.\\.)\\s*$"
+          transform: "text"
+    - id: c18_l04
+      description: "..."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m)^.*?Etat\\ initial:\\ \\.\\.\\.\\s*\\n\\s*\\.\\.\\.\\s*\\n\\s*(\\.\\.\\.)\\s*$"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "(?m)^.*?Etat\\ initial:\\ \\.\\.\\.\\s*\\n\\s*\\.\\.\\.\\s*\\n\\s*(\\.\\.\\.)\\s*$"
+          transform: "text"
+    - id: c18_l05
+      description: "Action MCTS (OpenSpiel, seed=42, 1000 sim, c=sqrt(2)): 4"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m)^.*?(Action\\ MCTS\\ \\(OpenSpiel,\\ seed=42,\\ 1000\\ sim,\\ c=sqrt\\(2\\)\\):\\ 4)\\s*$"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "(?m)^.*?(Action\\ MCTS\\ \\(OpenSpiel,\\ seed=42,\\ 1000\\ sim,\\ c=sqrt\\(2\\)\\):\\ 4)\\s*$"
+          transform: "text"
+    - id: c21_l01
+      description: "Sketch AlphaZero implemente (conceptuel)."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "(?m)^.*?(Sketch\\ AlphaZero\\ implemente\\ \\(conceptuel\\)\\.)\\s*$"
+          transform: "text"
+        rust:
+          cell: 21
+          pattern: "(?m)^.*?(Sketch\\ AlphaZero\\ implemente\\ \\(conceptuel\\)\\.)\\s*$"
+          transform: "text"
+    - id: c28_l01
+      description: "Grille vide : valeur minimax 0, actions optimales [0, 1, 2, 3, 4, 5, 6, 7, 8] sur 9 coups legaux, choix uniforme 100.0 %"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^.*?(Grille\\ vide\\ :\\ valeur\\ minimax\\ 0,\\ actions\\ optimales\\ \\[0,\\ 1,\\ 2,\\ 3,\\ 4,\\ 5,\\ 6,\\ 7,\\ 8\\]\\ sur\\ 9\\ coups\\ legaux,\\ choix\\ uniforme\\ 100\\.0\\ %)\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^.*?(Grille\\ vide\\ :\\ valeur\\ minimax\\ 0,\\ actions\\ optimales\\ \\[0,\\ 1,\\ 2,\\ 3,\\ 4,\\ 5,\\ 6,\\ 7,\\ 8\\]\\ sur\\ 9\\ coups\\ legaux,\\ choix\\ uniforme\\ 100\\.0\\ %)\\s*$"
+          transform: "text"
+    - id: c28_l02
+      description: "Gain immediat (milieu de partie) : valeur minimax 1, actions optimales [2] sur 3 coups legaux, choix uniforme 33.3 %"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^.*?(Gain\\ immediat\\ \\(milieu\\ de\\ partie\\)\\ :\\ valeur\\ minimax\\ 1,\\ actions\\ optimales\\ \\[2\\]\\ sur\\ 3\\ coups\\ legaux,\\ choix\\ uniforme\\ 33\\.3\\ %)\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^.*?(Gain\\ immediat\\ \\(milieu\\ de\\ partie\\)\\ :\\ valeur\\ minimax\\ 1,\\ actions\\ optimales\\ \\[2\\]\\ sur\\ 3\\ coups\\ legaux,\\ choix\\ uniforme\\ 33\\.3\\ %)\\s*$"
+          transform: "text"
+    - id: c28_l03
+      description: "Blocage force (milieu de partie) : valeur minimax 0, actions optimales [6] sur 3 coups legaux, choix uniforme 33.3 %"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^.*?(Blocage\\ force\\ \\(milieu\\ de\\ partie\\)\\ :\\ valeur\\ minimax\\ 0,\\ actions\\ optimales\\ \\[6\\]\\ sur\\ 3\\ coups\\ legaux,\\ choix\\ uniforme\\ 33\\.3\\ %)\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^.*?(Blocage\\ force\\ \\(milieu\\ de\\ partie\\)\\ :\\ valeur\\ minimax\\ 0,\\ actions\\ optimales\\ \\[6\\]\\ sur\\ 3\\ coups\\ legaux,\\ choix\\ uniforme\\ 33\\.3\\ %)\\s*$"
+          transform: "text"
+    - id: c31_l01
+      description: "Nim(15) - MCTS(2000 iter): prendre 3, valeur=0.699"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m)^.*?(Nim\\(15\\)\\ \\-\\ MCTS\\(2000\\ iter\\):\\ prendre\\ 3,\\ valeur=0\\.699)\\s*$"
+          transform: "text"
+        rust:
+          cell: 31
+          pattern: "(?m)^.*?(Nim\\(15\\)\\ \\-\\ MCTS\\(2000\\ iter\\):\\ prendre\\ 3,\\ valeur=0\\.699)\\s*$"
+          transform: "text"
+    - id: c31_l02
+      description: "Nim(15) - Strategie optimale: prendre 3"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m)^.*?(Nim\\(15\\)\\ \\-\\ Strategie\\ optimale:\\ prendre\\ 3)\\s*$"
+          transform: "text"
+        rust:
+          cell: 31
+          pattern: "(?m)^.*?(Nim\\(15\\)\\ \\-\\ Strategie\\ optimale:\\ prendre\\ 3)\\s*$"
+          transform: "text"
+    - id: c31_l03
+      description: "Optimal atteint: True"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m)^.*?(Optimal\\ atteint:\\ True)\\s*$"
+          transform: "text"
+        rust:
+          cell: 31
+          pattern: "(?m)^.*?(Optimal\\ atteint:\\ True)\\s*$"
+          transform: "text"
+    - id: c31_l04
+      description: "Tournoi MCTS(500 iter) vs Strategie optimale (50 parties):"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m)^.*?(Tournoi\\ MCTS\\(500\\ iter\\)\\ vs\\ Strategie\\ optimale\\ \\(50\\ parties\\):)\\s*$"
+          transform: "text"
+        rust:
+          cell: 31
+          pattern: "(?m)^.*?(Tournoi\\ MCTS\\(500\\ iter\\)\\ vs\\ Strategie\\ optimale\\ \\(50\\ parties\\):)\\s*$"
+          transform: "text"
+    - id: c31_l05
+      description: "Victoires MCTS: 11/50"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m)^.*?(Victoires\\ MCTS:\\ 11/50)\\s*$"
+          transform: "text"
+        rust:
+          cell: 31
+          pattern: "(?m)^.*?(Victoires\\ MCTS:\\ 11/50)\\s*$"
+          transform: "text"
+    - id: c31_l06
+      description: "Nulles: 0/50"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m)^.*?(Nulles:\\ 0/50)\\s*$"
+          transform: "text"
+        rust:
+          cell: 31
+          pattern: "(?m)^.*?(Nulles:\\ 0/50)\\s*$"
+          transform: "text"
+    - id: c31_l07
+      description: "Victoires strategie optimale: 39/50"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m)^.*?(Victoires\\ strategie\\ optimale:\\ 39/50)\\s*$"
+          transform: "text"
+        rust:
+          cell: 31
+          pattern: "(?m)^.*?(Victoires\\ strategie\\ optimale:\\ 39/50)\\s*$"
+          transform: "text"
+    - id: c31_l08
+      description: "Nim normal / misère : contrôle minimax exact (n de 1 à 16)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m)^.*?(Nim\\ normal\\ /\\ misère\\ :\\ contrôle\\ minimax\\ exact\\ \\(n\\ de\\ 1\\ à\\ 16\\))\\s*$"
+          transform: "text"
+        rust:
+          cell: 31
+          pattern: "(?m)^.*?(Nim\\ normal\\ /\\ misère\\ :\\ contrôle\\ minimax\\ exact\\ \\(n\\ de\\ 1\\ à\\ 16\\))\\s*$"
+          transform: "text"
+    - id: c31_l09
+      description: "n= 7 : normale perdante=False, misère perdante=False, coups minimax=[2], coup MCTS=2, optimal=True"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m)^.*?(n=\\ 7\\ :\\ normale\\ perdante=False,\\ misère\\ perdante=False,\\ coups\\ minimax=\\[2\\],\\ coup\\ MCTS=2,\\ optimal=True)\\s*$"
+          transform: "text"
+        rust:
+          cell: 31
+          pattern: "(?m)^.*?(n=\\ 7\\ :\\ normale\\ perdante=False,\\ misère\\ perdante=False,\\ coups\\ minimax=\\[2\\],\\ coup\\ MCTS=2,\\ optimal=True)\\s*$"
+          transform: "text"
+    - id: c31_l10
+      description: "n= 9 : normale perdante=False, misère perdante=True, coups minimax=[1, 2, 3], coup MCTS=1, optimal=True"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m)^.*?(n=\\ 9\\ :\\ normale\\ perdante=False,\\ misère\\ perdante=True,\\ coups\\ minimax=\\[1,\\ 2,\\ 3\\],\\ coup\\ MCTS=1,\\ optimal=True)\\s*$"
+          transform: "text"
+        rust:
+          cell: 31
+          pattern: "(?m)^.*?(n=\\ 9\\ :\\ normale\\ perdante=False,\\ misère\\ perdante=True,\\ coups\\ minimax=\\[1,\\ 2,\\ 3\\],\\ coup\\ MCTS=1,\\ optimal=True)\\s*$"
+          transform: "text"
+    - id: c31_l11
+      description: "n=11 : normale perdante=False, misère perdante=False, coups minimax=[2], coup MCTS=2, optimal=True"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m)^.*?(n=11\\ :\\ normale\\ perdante=False,\\ misère\\ perdante=False,\\ coups\\ minimax=\\[2\\],\\ coup\\ MCTS=2,\\ optimal=True)\\s*$"
+          transform: "text"
+        rust:
+          cell: 31
+          pattern: "(?m)^.*?(n=11\\ :\\ normale\\ perdante=False,\\ misère\\ perdante=False,\\ coups\\ minimax=\\[2\\],\\ coup\\ MCTS=2,\\ optimal=True)\\s*$"
+          transform: "text"
+    - id: c31_l12
+      description: "n=13 : normale perdante=False, misère perdante=True, coups minimax=[1, 2, 3], coup MCTS=2, optimal=True"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(?m)^.*?(n=13\\ :\\ normale\\ perdante=False,\\ misère\\ perdante=True,\\ coups\\ minimax=\\[1,\\ 2,\\ 3\\],\\ coup\\ MCTS=2,\\ optimal=True)\\s*$"
+          transform: "text"
+        rust:
+          cell: 31
+          pattern: "(?m)^.*?(n=13\\ :\\ normale\\ perdante=False,\\ misère\\ perdante=True,\\ coups\\ minimax=\\[1,\\ 2,\\ 3\\],\\ coup\\ MCTS=2,\\ optimal=True)\\s*$"
+          transform: "text"
+    - id: c34_l01
+      description: "Exercice charge - completez le code puis decommentez les tests."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m)^.*?(Exercice\\ charge\\ \\-\\ completez\\ le\\ code\\ puis\\ decommentez\\ les\\ tests\\.)\\s*$"
+          transform: "text"
+        rust:
+          cell: 34
+          pattern: "(?m)^.*?(Exercice\\ charge\\ \\-\\ completez\\ le\\ code\\ puis\\ decommentez\\ les\\ tests\\.)\\s*$"
+          transform: "text"
+    - id: c36_l01
+      description: "Exercice charge - completez le code puis decommentez les tests."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 36
+          pattern: "(?m)^.*?(Exercice\\ charge\\ \\-\\ completez\\ le\\ code\\ puis\\ decommentez\\ les\\ tests\\.)\\s*$"
+          transform: "text"
+        rust:
+          cell: 36
+          pattern: "(?m)^.*?(Exercice\\ charge\\ \\-\\ completez\\ le\\ code\\ puis\\ decommentez\\ les\\ tests\\.)\\s*$"
+          transform: "text"
+    - id: c38_l01
+      description: "Exercice charge - completez le code puis decommentez les tests."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(?m)^.*?(Exercice\\ charge\\ \\-\\ completez\\ le\\ code\\ puis\\ decommentez\\ les\\ tests\\.)\\s*$"
+          transform: "text"
+        rust:
+          cell: 38
+          pattern: "(?m)^.*?(Exercice\\ charge\\ \\-\\ completez\\ le\\ code\\ puis\\ decommentez\\ les\\ tests\\.)\\s*$"
+          transform: "text"
+    - id: c40_l01
+      description: "Exercice charge - completez le code puis decommentez les tests."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: "(?m)^.*?(Exercice\\ charge\\ \\-\\ completez\\ le\\ code\\ puis\\ decommentez\\ les\\ tests\\.)\\s*$"
+          transform: "text"
+        rust:
+          cell: 40
+          pattern: "(?m)^.*?(Exercice\\ charge\\ \\-\\ completez\\ le\\ code\\ puis\\ decommentez\\ les\\ tests\\.)\\s*$"
+          transform: "text"
+    - id: c42_l01
+      description: "taux_victoire  temps_moyen  visites_moyennes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 42
+          pattern: "(?m)^.*?(taux_victoire\\ \\ temps_moyen\\ \\ visites_moyennes)\\s*$"
+          transform: "text"
+        rust:
+          cell: 42
+          pattern: "(?m)^.*?(taux_victoire\\ \\ temps_moyen\\ \\ visites_moyennes)\\s*$"
+          transform: "text"
+    - id: c42_l02
+      description: "c"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 42
+          pattern: "(?m)^.*?(c)\\s*$"
+          transform: "text"
+        rust:
+          cell: 42
+          pattern: "(?m)^.*?(c)\\s*$"
+          transform: "text"
+    - id: c42_l03
+      description: "0.50 : taux 1.0, visites 729.625000"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 42
+          pattern: "(?m)^.*?0\\.50\\s+(1\\.0)\\s+[\\d.]+\\s+729\\.625000\\s*$"
+          transform: "text"
+        rust:
+          cell: 42
+          pattern: "(?m)^.*?0\\.50\\s+(1\\.0)\\s+[\\d.]+\\s+729\\.625000\\s*$"
+          transform: "text"
+    - id: c42_l04
+      description: "1.00 : taux 1.0, visites 519.400000"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 42
+          pattern: "(?m)^.*?1\\.00\\s+(1\\.0)\\s+[\\d.]+\\s+519\\.400000\\s*$"
+          transform: "text"
+        rust:
+          cell: 42
+          pattern: "(?m)^.*?1\\.00\\s+(1\\.0)\\s+[\\d.]+\\s+519\\.400000\\s*$"
+          transform: "text"
+    - id: c42_l05
+      description: "1.41 : taux 1.0, visites 426.941667"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 42
+          pattern: "(?m)^.*?1\\.41\\s+(1\\.0)\\s+[\\d.]+\\s+426\\.941667\\s*$"
+          transform: "text"
+        rust:
+          cell: 42
+          pattern: "(?m)^.*?1\\.41\\s+(1\\.0)\\s+[\\d.]+\\s+426\\.941667\\s*$"
+          transform: "text"
+    - id: c42_l06
+      description: "2.00 : taux 1.0, visites 385.986667"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 42
+          pattern: "(?m)^.*?2\\.00\\s+(1\\.0)\\s+[\\d.]+\\s+385\\.986667\\s*$"
+          transform: "text"
+        rust:
+          cell: 42
+          pattern: "(?m)^.*?2\\.00\\s+(1\\.0)\\s+[\\d.]+\\s+385\\.986667\\s*$"
+          transform: "text"
+    - id: c44_l01
+      description: "Exercice charge - completez la classe ConnectFour puis decommentez les tests."
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 44
+          pattern: "(?m)^.*?(Exercice\\ charge\\ \\-\\ completez\\ la\\ classe\\ ConnectFour\\ puis\\ decommentez\\ les\\ tests\\.)\\s*$"
+          transform: "text"
+        rust:
+          cell: 44
+          pattern: "(?m)^.*?(Exercice\\ charge\\ \\-\\ completez\\ la\\ classe\\ ConnectFour\\ puis\\ decommentez\\ les\\ tests\\.)\\s*$"
+          transform: "text"
+    - id: c04_def
+      description: "Noeud MCTS defini : UCB1, selection, expansion"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m)^.*?[Dd]efinie? \\((UCB1, selection, expansion)\\)\\s*$"
+          transform: "text"
+        rust:
+          cell: 4
+          pattern: "(?m)^.*?[Dd]efinie? \\((UCB1, selection, expansion)\\)\\s*$"
+          transform: "text"
+    - id: c06_def
+      description: "MCTS defini : selection, expansion, simulation, backpropagation"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m)^.*?[Dd]efinie? \\((selection, expansion, simulation, backpropagation)\\)\\s*$"
+          transform: "text"
+        rust:
+          cell: 6
+          pattern: "(?m)^.*?[Dd]efinie? \\((selection, expansion, simulation, backpropagation)\\)\\s*$"
+          transform: "text"
+    - id: c24_msg
+      description: "Parallelisation : message de fin (la suite differe : executee cote Rust)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?m)^(MCTS parallele implemente) \\([^\\n]*\\)\\.\\s*$"
+          transform: "text"
+        rust:
+          cell: 24
+          pattern: "(?m)^(MCTS parallele implemente) \\([^\\n]*\\)\\.\\s*$"
+          transform: "text"
+    - id: c12_Minimax_v
+      description: "Comparaison Minimax : valeur estimee 0.000000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m)^.*?Minimax\\s+(?:\\|\\s*)?[\\d.]+\\s+\\|?\\s+(0\\.000000)\\s+\\|?\\s+\\d\\s*$"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "(?m)^.*?Minimax\\s+(?:\\|\\s*)?[\\d.]+\\s+\\|?\\s+(0\\.000000)\\s+\\|?\\s+\\d\\s*$"
+          transform: "text"
+    - id: c12_Minimax_a
+      description: "Comparaison Minimax : action 0 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m)^.*?Minimax\\s+(?:\\|\\s*)?[\\d.]+\\s+\\|?\\s+[\\d.]+\\s+\\|?\\s+(0)\\s*$"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "(?m)^.*?Minimax\\s+(?:\\|\\s*)?[\\d.]+\\s+\\|?\\s+[\\d.]+\\s+\\|?\\s+(0)\\s*$"
+          transform: "text"
+    - id: c12_MCTS_100_v
+      description: "Comparaison MCTS (100) : valeur estimee 0.735294 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m)^.*?MCTS\\ \\(100\\)\\s+(?:\\|\\s*)?[\\d.]+\\s+\\|?\\s+(0\\.735294)\\s+\\|?\\s+\\d\\s*$"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "(?m)^.*?MCTS\\ \\(100\\)\\s+(?:\\|\\s*)?[\\d.]+\\s+\\|?\\s+(0\\.735294)\\s+\\|?\\s+\\d\\s*$"
+          transform: "text"
+    - id: c12_MCTS_100_a
+      description: "Comparaison MCTS (100) : action 4 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m)^.*?MCTS\\ \\(100\\)\\s+(?:\\|\\s*)?[\\d.]+\\s+\\|?\\s+[\\d.]+\\s+\\|?\\s+(4)\\s*$"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "(?m)^.*?MCTS\\ \\(100\\)\\s+(?:\\|\\s*)?[\\d.]+\\s+\\|?\\s+[\\d.]+\\s+\\|?\\s+(4)\\s*$"
+          transform: "text"
+    - id: c12_MCTS_500_v
+      description: "Comparaison MCTS (500) : valeur estimee 0.528455 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m)^.*?MCTS\\ \\(500\\)\\s+(?:\\|\\s*)?[\\d.]+\\s+\\|?\\s+(0\\.528455)\\s+\\|?\\s+\\d\\s*$"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "(?m)^.*?MCTS\\ \\(500\\)\\s+(?:\\|\\s*)?[\\d.]+\\s+\\|?\\s+(0\\.528455)\\s+\\|?\\s+\\d\\s*$"
+          transform: "text"
+    - id: c12_MCTS_500_a
+      description: "Comparaison MCTS (500) : action 4 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m)^.*?MCTS\\ \\(500\\)\\s+(?:\\|\\s*)?[\\d.]+\\s+\\|?\\s+[\\d.]+\\s+\\|?\\s+(4)\\s*$"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "(?m)^.*?MCTS\\ \\(500\\)\\s+(?:\\|\\s*)?[\\d.]+\\s+\\|?\\s+[\\d.]+\\s+\\|?\\s+(4)\\s*$"
+          transform: "text"
+    - id: c12_MCTS_1000_v
+      description: "Comparaison MCTS (1000) : valeur estimee 0.350515 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m)^.*?MCTS\\ \\(1000\\)\\s+(?:\\|\\s*)?[\\d.]+\\s+\\|?\\s+(0\\.350515)\\s+\\|?\\s+\\d\\s*$"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "(?m)^.*?MCTS\\ \\(1000\\)\\s+(?:\\|\\s*)?[\\d.]+\\s+\\|?\\s+(0\\.350515)\\s+\\|?\\s+\\d\\s*$"
+          transform: "text"
+    - id: c12_MCTS_1000_a
+      description: "Comparaison MCTS (1000) : action 0 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m)^.*?MCTS\\ \\(1000\\)\\s+(?:\\|\\s*)?[\\d.]+\\s+\\|?\\s+[\\d.]+\\s+\\|?\\s+(0)\\s*$"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "(?m)^.*?MCTS\\ \\(1000\\)\\s+(?:\\|\\s*)?[\\d.]+\\s+\\|?\\s+[\\d.]+\\s+\\|?\\s+(0)\\s*$"
+          transform: "text"
+    - id: c12_MCTS_5000_v
+      description: "Comparaison MCTS (5000) : valeur estimee 0.500405 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m)^.*?MCTS\\ \\(5000\\)\\s+(?:\\|\\s*)?[\\d.]+\\s+\\|?\\s+(0\\.500405)\\s+\\|?\\s+\\d\\s*$"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "(?m)^.*?MCTS\\ \\(5000\\)\\s+(?:\\|\\s*)?[\\d.]+\\s+\\|?\\s+(0\\.500405)\\s+\\|?\\s+\\d\\s*$"
+          transform: "text"
+    - id: c12_MCTS_5000_a
+      description: "Comparaison MCTS (5000) : action 4 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m)^.*?MCTS\\ \\(5000\\)\\s+(?:\\|\\s*)?[\\d.]+\\s+\\|?\\s+[\\d.]+\\s+\\|?\\s+(4)\\s*$"
+          transform: "text"
+        rust:
+          cell: 12
+          pattern: "(?m)^.*?MCTS\\ \\(5000\\)\\s+(?:\\|\\s*)?[\\d.]+\\s+\\|?\\s+[\\d.]+\\s+\\|?\\s+(4)\\s*$"
+          transform: "text"
+    - id: c28_00_t
+      description: "Convergence, Grille vide, 2 iterations : taux de choix optimal 100.000000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^0\\s+Grille\\ vide\\s+2\\s+(100\\.000000)\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Grille\\ vide\\s+2\\s+(100\\.000000)\\s+-?[\\d.]+\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_00_v
+      description: "Convergence, Grille vide, 2 iterations : valeur moyenne estimee 0.133333 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^0\\s+(0\\.133333)\\s+[\\d.]+\\s*(?:<[^\\n]*)?$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Grille\\ vide\\s+2\\s+[\\d.]+\\s+(0\\.133333)\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_01_t
+      description: "Convergence, Grille vide, 5 iterations : taux de choix optimal 100.000000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^1\\s+Grille\\ vide\\s+5\\s+(100\\.000000)\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Grille\\ vide\\s+5\\s+(100\\.000000)\\s+-?[\\d.]+\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_01_v
+      description: "Convergence, Grille vide, 5 iterations : valeur moyenne estimee 0.133333 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^1\\s+(0\\.133333)\\s+[\\d.]+\\s*(?:<[^\\n]*)?$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Grille\\ vide\\s+5\\s+[\\d.]+\\s+(0\\.133333)\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_02_t
+      description: "Convergence, Grille vide, 10 iterations : taux de choix optimal 100.000000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^2\\s+Grille\\ vide\\s+10\\s+(100\\.000000)\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Grille\\ vide\\s+10\\s+(100\\.000000)\\s+-?[\\d.]+\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_02_v
+      description: "Convergence, Grille vide, 10 iterations : valeur moyenne estimee 0.750000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^2\\s+(0\\.750000)\\s+[\\d.]+\\s*(?:<[^\\n]*)?$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Grille\\ vide\\s+10\\s+[\\d.]+\\s+(0\\.750000)\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_03_t
+      description: "Convergence, Grille vide, 20 iterations : taux de choix optimal 100.000000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^3\\s+Grille\\ vide\\s+20\\s+(100\\.000000)\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Grille\\ vide\\s+20\\s+(100\\.000000)\\s+-?[\\d.]+\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_03_v
+      description: "Convergence, Grille vide, 20 iterations : valeur moyenne estimee 0.741032 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^3\\s+(0\\.741032)\\s+[\\d.]+\\s*(?:<[^\\n]*)?$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Grille\\ vide\\s+20\\s+[\\d.]+\\s+(0\\.741032)\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_04_t
+      description: "Convergence, Grille vide, 50 iterations : taux de choix optimal 100.000000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^4\\s+Grille\\ vide\\s+50\\s+(100\\.000000)\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Grille\\ vide\\s+50\\s+(100\\.000000)\\s+-?[\\d.]+\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_04_v
+      description: "Convergence, Grille vide, 50 iterations : valeur moyenne estimee 0.651901 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^4\\s+(0\\.651901)\\s+[\\d.]+\\s*(?:<[^\\n]*)?$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Grille\\ vide\\s+50\\s+[\\d.]+\\s+(0\\.651901)\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_05_t
+      description: "Convergence, Grille vide, 100 iterations : taux de choix optimal 100.000000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^5\\s+Grille\\ vide\\s+100\\s+(100\\.000000)\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Grille\\ vide\\s+100\\s+(100\\.000000)\\s+-?[\\d.]+\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_05_v
+      description: "Convergence, Grille vide, 100 iterations : valeur moyenne estimee 0.538260 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^5\\s+(0\\.538260)\\s+[\\d.]+\\s*(?:<[^\\n]*)?$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Grille\\ vide\\s+100\\s+[\\d.]+\\s+(0\\.538260)\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_06_t
+      description: "Convergence, Grille vide, 500 iterations : taux de choix optimal 100.000000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^6\\s+Grille\\ vide\\s+500\\s+(100\\.000000)\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Grille\\ vide\\s+500\\s+(100\\.000000)\\s+-?[\\d.]+\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_06_v
+      description: "Convergence, Grille vide, 500 iterations : valeur moyenne estimee 0.511441 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^6\\s+(0\\.511441)\\s+[\\d.]+\\s*(?:<[^\\n]*)?$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Grille\\ vide\\s+500\\s+[\\d.]+\\s+(0\\.511441)\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_07_t
+      description: "Convergence, Gain immediat (milieu de partie), 2 iterations : taux de choix optimal 0.000000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^7\\s+Gain\\ immediat\\ \\(milieu\\ de\\ partie\\)\\s+2\\s+(0\\.000000)\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Gain\\ immediat\\ \\(milieu\\ de\\ partie\\)\\s+2\\s+(0\\.000000)\\s+-?[\\d.]+\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_07_v
+      description: "Convergence, Gain immediat (milieu de partie), 2 iterations : valeur moyenne estimee 0.400000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^7\\s+(0\\.400000)\\s+[\\d.]+\\s*(?:<[^\\n]*)?$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Gain\\ immediat\\ \\(milieu\\ de\\ partie\\)\\s+2\\s+[\\d.]+\\s+(0\\.400000)\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_08_t
+      description: "Convergence, Gain immediat (milieu de partie), 5 iterations : taux de choix optimal 30.000000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^8\\s+Gain\\ immediat\\ \\(milieu\\ de\\ partie\\)\\s+5\\s+(30\\.000000)\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Gain\\ immediat\\ \\(milieu\\ de\\ partie\\)\\s+5\\s+(30\\.000000)\\s+-?[\\d.]+\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_08_v
+      description: "Convergence, Gain immediat (milieu de partie), 5 iterations : valeur moyenne estimee 1.000000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^8\\s+(1\\.000000)\\s+[\\d.]+\\s*(?:<[^\\n]*)?$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Gain\\ immediat\\ \\(milieu\\ de\\ partie\\)\\s+5\\s+[\\d.]+\\s+(1\\.000000)\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_09_t
+      description: "Convergence, Gain immediat (milieu de partie), 10 iterations : taux de choix optimal 100.000000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^9\\s+Gain\\ immediat\\ \\(milieu\\ de\\ partie\\)\\s+10\\s+(100\\.000000)\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Gain\\ immediat\\ \\(milieu\\ de\\ partie\\)\\s+10\\s+(100\\.000000)\\s+-?[\\d.]+\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_09_v
+      description: "Convergence, Gain immediat (milieu de partie), 10 iterations : valeur moyenne estimee 1.000000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^9\\s+(1\\.000000)\\s+[\\d.]+\\s*(?:<[^\\n]*)?$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Gain\\ immediat\\ \\(milieu\\ de\\ partie\\)\\s+10\\s+[\\d.]+\\s+(1\\.000000)\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_10_t
+      description: "Convergence, Gain immediat (milieu de partie), 20 iterations : taux de choix optimal 100.000000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^10\\s+Gain\\ immediat\\ \\(milieu\\ de\\ partie\\)\\s+20\\s+(100\\.000000)\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Gain\\ immediat\\ \\(milieu\\ de\\ partie\\)\\s+20\\s+(100\\.000000)\\s+-?[\\d.]+\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_10_v
+      description: "Convergence, Gain immediat (milieu de partie), 20 iterations : valeur moyenne estimee 1.000000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^10\\s+(1\\.000000)\\s+[\\d.]+\\s*(?:<[^\\n]*)?$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Gain\\ immediat\\ \\(milieu\\ de\\ partie\\)\\s+20\\s+[\\d.]+\\s+(1\\.000000)\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_11_t
+      description: "Convergence, Gain immediat (milieu de partie), 50 iterations : taux de choix optimal 100.000000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^11\\s+Gain\\ immediat\\ \\(milieu\\ de\\ partie\\)\\s+50\\s+(100\\.000000)\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Gain\\ immediat\\ \\(milieu\\ de\\ partie\\)\\s+50\\s+(100\\.000000)\\s+-?[\\d.]+\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_11_v
+      description: "Convergence, Gain immediat (milieu de partie), 50 iterations : valeur moyenne estimee 1.000000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^11\\s+(1\\.000000)\\s+[\\d.]+\\s*(?:<[^\\n]*)?$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Gain\\ immediat\\ \\(milieu\\ de\\ partie\\)\\s+50\\s+[\\d.]+\\s+(1\\.000000)\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_12_t
+      description: "Convergence, Gain immediat (milieu de partie), 100 iterations : taux de choix optimal 100.000000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^12\\s+Gain\\ immediat\\ \\(milieu\\ de\\ partie\\)\\s+100\\s+(100\\.000000)\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Gain\\ immediat\\ \\(milieu\\ de\\ partie\\)\\s+100\\s+(100\\.000000)\\s+-?[\\d.]+\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_12_v
+      description: "Convergence, Gain immediat (milieu de partie), 100 iterations : valeur moyenne estimee 1.000000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^12\\s+(1\\.000000)\\s+[\\d.]+\\s*(?:<[^\\n]*)?$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Gain\\ immediat\\ \\(milieu\\ de\\ partie\\)\\s+100\\s+[\\d.]+\\s+(1\\.000000)\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_13_t
+      description: "Convergence, Gain immediat (milieu de partie), 500 iterations : taux de choix optimal 100.000000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^13\\s+Gain\\ immediat\\ \\(milieu\\ de\\ partie\\)\\s+500\\s+(100\\.000000)\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Gain\\ immediat\\ \\(milieu\\ de\\ partie\\)\\s+500\\s+(100\\.000000)\\s+-?[\\d.]+\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_13_v
+      description: "Convergence, Gain immediat (milieu de partie), 500 iterations : valeur moyenne estimee 1.000000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^13\\s+(1\\.000000)\\s+[\\d.]+\\s*(?:<[^\\n]*)?$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Gain\\ immediat\\ \\(milieu\\ de\\ partie\\)\\s+500\\s+[\\d.]+\\s+(1\\.000000)\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_14_t
+      description: "Convergence, Blocage force (milieu de partie), 2 iterations : taux de choix optimal 0.000000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^14\\s+Blocage\\ force\\ \\(milieu\\ de\\ partie\\)\\s+2\\s+(0\\.000000)\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Blocage\\ force\\ \\(milieu\\ de\\ partie\\)\\s+2\\s+(0\\.000000)\\s+-?[\\d.]+\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_14_v
+      description: "Convergence, Blocage force (milieu de partie), 2 iterations : valeur moyenne estimee -0.700000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^14\\s+(\\-0\\.700000)\\s+[\\d.]+\\s*(?:<[^\\n]*)?$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Blocage\\ force\\ \\(milieu\\ de\\ partie\\)\\s+2\\s+[\\d.]+\\s+(\\-0\\.700000)\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_15_t
+      description: "Convergence, Blocage force (milieu de partie), 5 iterations : taux de choix optimal 63.333333 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^15\\s+Blocage\\ force\\ \\(milieu\\ de\\ partie\\)\\s+5\\s+(63\\.333333)\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Blocage\\ force\\ \\(milieu\\ de\\ partie\\)\\s+5\\s+(63\\.333333)\\s+-?[\\d.]+\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_15_v
+      description: "Convergence, Blocage force (milieu de partie), 5 iterations : valeur moyenne estimee 0.538889 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^15\\s+(0\\.538889)\\s+[\\d.]+\\s*(?:<[^\\n]*)?$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Blocage\\ force\\ \\(milieu\\ de\\ partie\\)\\s+5\\s+[\\d.]+\\s+(0\\.538889)\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_16_t
+      description: "Convergence, Blocage force (milieu de partie), 10 iterations : taux de choix optimal 100.000000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^16\\s+Blocage\\ force\\ \\(milieu\\ de\\ partie\\)\\s+10\\s+(100\\.000000)\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Blocage\\ force\\ \\(milieu\\ de\\ partie\\)\\s+10\\s+(100\\.000000)\\s+-?[\\d.]+\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_16_v
+      description: "Convergence, Blocage force (milieu de partie), 10 iterations : valeur moyenne estimee 0.280635 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^16\\s+(0\\.280635)\\s+[\\d.]+\\s*(?:<[^\\n]*)?$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Blocage\\ force\\ \\(milieu\\ de\\ partie\\)\\s+10\\s+[\\d.]+\\s+(0\\.280635)\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_17_t
+      description: "Convergence, Blocage force (milieu de partie), 20 iterations : taux de choix optimal 100.000000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^17\\s+Blocage\\ force\\ \\(milieu\\ de\\ partie\\)\\s+20\\s+(100\\.000000)\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Blocage\\ force\\ \\(milieu\\ de\\ partie\\)\\s+20\\s+(100\\.000000)\\s+-?[\\d.]+\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_17_v
+      description: "Convergence, Blocage force (milieu de partie), 20 iterations : valeur moyenne estimee 0.203405 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^17\\s+(0\\.203405)\\s+[\\d.]+\\s*(?:<[^\\n]*)?$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Blocage\\ force\\ \\(milieu\\ de\\ partie\\)\\s+20\\s+[\\d.]+\\s+(0\\.203405)\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_18_t
+      description: "Convergence, Blocage force (milieu de partie), 50 iterations : taux de choix optimal 100.000000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^18\\s+Blocage\\ force\\ \\(milieu\\ de\\ partie\\)\\s+50\\s+(100\\.000000)\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Blocage\\ force\\ \\(milieu\\ de\\ partie\\)\\s+50\\s+(100\\.000000)\\s+-?[\\d.]+\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_18_v
+      description: "Convergence, Blocage force (milieu de partie), 50 iterations : valeur moyenne estimee 0.121609 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^18\\s+(0\\.121609)\\s+[\\d.]+\\s*(?:<[^\\n]*)?$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Blocage\\ force\\ \\(milieu\\ de\\ partie\\)\\s+50\\s+[\\d.]+\\s+(0\\.121609)\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_19_t
+      description: "Convergence, Blocage force (milieu de partie), 100 iterations : taux de choix optimal 100.000000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^19\\s+Blocage\\ force\\ \\(milieu\\ de\\ partie\\)\\s+100\\s+(100\\.000000)\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Blocage\\ force\\ \\(milieu\\ de\\ partie\\)\\s+100\\s+(100\\.000000)\\s+-?[\\d.]+\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_19_v
+      description: "Convergence, Blocage force (milieu de partie), 100 iterations : valeur moyenne estimee 0.066682 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^19\\s+(0\\.066682)\\s+[\\d.]+\\s*(?:<[^\\n]*)?$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Blocage\\ force\\ \\(milieu\\ de\\ partie\\)\\s+100\\s+[\\d.]+\\s+(0\\.066682)\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_20_t
+      description: "Convergence, Blocage force (milieu de partie), 500 iterations : taux de choix optimal 100.000000 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^20\\s+Blocage\\ force\\ \\(milieu\\ de\\ partie\\)\\s+500\\s+(100\\.000000)\\s*$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Blocage\\ force\\ \\(milieu\\ de\\ partie\\)\\s+500\\s+(100\\.000000)\\s+-?[\\d.]+\\s+[\\d.]+\\s*$"
+          transform: "text"
+    - id: c28_20_v
+      description: "Convergence, Blocage force (milieu de partie), 500 iterations : valeur moyenne estimee 0.022306 (duree libre)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(?m)^20\\s+(0\\.022306)\\s+[\\d.]+\\s*(?:<[^\\n]*)?$"
+          transform: "text"
+        rust:
+          cell: 28
+          pattern: "(?m)^Blocage\\ force\\ \\(milieu\\ de\\ partie\\)\\s+500\\s+[\\d.]+\\s+(0\\.022306)\\s+[\\d.]+\\s*$"
+          transform: "text"
