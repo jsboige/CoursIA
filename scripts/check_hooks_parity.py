@@ -15,7 +15,7 @@ entry that actually belongs to it. The result, measured first-hand on
 this machine:
 
     $ python scripts/setup_hooks.py --check-parity | grep gitleaks
-      gitleaks                         -> scripts/notebook_tools/strip_probe_banner.py [EXISTS]
+      gitleaks                         -> scripts/notebook_tools/environnement/strip_probe_banner.py [EXISTS]
 
 ``gitleaks`` is an external hook (no ``entry`` field of its own); the
 regex falsely attaches it to ``strip_probe_banner.py`` (the first
@@ -196,7 +196,7 @@ def _entry_script(entry: str) -> str | None:
     """Extract the first ``*.py`` path from a hook entry string.
 
     Entry strings are like:
-        "python scripts/notebook_tools/strip_probe_banner.py --apply"
+        "python scripts/notebook_tools/environnement/strip_probe_banner.py --apply"
         "python scripts/notebook_tools/check_null_exec.py"
     Returns the path component (or None if no .py found).
     """

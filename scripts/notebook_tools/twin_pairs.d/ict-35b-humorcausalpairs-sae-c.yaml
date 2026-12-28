@@ -51,9 +51,10 @@
       bras, pas une propriete d'un bras seul. Les deux appels sont deterministes
       (graine 42), le second ne fait que rejouer le premier.
     - >-
-      La source trace une figure matplotlib de la distribution des z ; le jumeau
-      C# n'a pas de bibliotheque graphique : il affiche les memes nombres, sans
-      la figure.
+      La source ne trace aucune figure : elle n'affiche que des nombres et des
+      tableaux (aucun appel matplotlib). Le jumeau C# affiche les memes
+      nombres : il les rejoue a travers le pont et les verifie par assertions
+      executables (tolerance = demi-unite d'affichage de la source).
     - >-
       Les trois exercices (delta par paire, zone reduite au dernier token,
       stabilite des top features) sont des stubs C# (`S1Step`, `S3Step`,

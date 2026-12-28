@@ -1,17 +1,17 @@
 {
   "schema_version": 2,
-  "generated_from": "5babb56c13719927187411ba67684bb3232a3363",
+  "generated_from": "ed4df2d2061baa13c8a98f9be38921defd7516c3",
   "policy": "scripts/notebook_tools/dependency_manifest_policy.json",
   "counts": {
-    "tracked_files": 27359,
+    "tracked_files": 27292,
     "notebooks": 3077,
     "dependency_files": 69,
     "curriculum_dependency_files": 61,
     "infra_dependency_files": 8,
-    "groups": 310,
+    "groups": 311,
     "series": 13,
-    "included": 80,
-    "conflicts": 58,
+    "included": 81,
+    "conflicts": 56,
     "version_normalization_fallbacks": 0
   },
   "groups": [
@@ -20611,18 +20611,15 @@
       "kernel_families": [
         ".NET",
         "Python",
-        "Rust",
-        "autre"
+        "Rust"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 3,
-        "lean4-wsl": 4,
-        "python3": 13,
-        "python3-lean": 2,
-        "rust": 6
+        "python3": 5,
+        "rust": 5
       },
-      "notebook_count": 28,
+      "notebook_count": 13,
       "dependency_files": [],
       "package_count": 15,
       "requires_python": "",
@@ -20634,22 +20631,13 @@
         "api_key_count": 0,
         "network_services": [],
         "local_endpoints": [],
-        "service_call_count": 4,
-        "dynamic_service_calls": 4,
-        "companion_files": [
-          "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/scripts/hashlife.py",
-          "MyIA.AI.Notebooks/SymbolicAI/Lean/lean_notebook_utils.py"
-        ]
+        "service_call_count": 0,
+        "dynamic_service_calls": 0,
+        "companion_files": []
       },
       "verdict": "inclus",
       "service_optionnel": false,
-      "motifs": [
-        {
-          "origin": "mesure",
-          "policy": "dynamic_service_calls",
-          "text": "appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 4"
-        }
-      ],
+      "motifs": [],
       "gaps": [],
       "packages": [
         "brotli",
@@ -22183,7 +22171,7 @@
       "dependency_files": [
         "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/requirements-mgs-tsp.txt"
       ],
-      "package_count": 27,
+      "package_count": 24,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -22196,10 +22184,7 @@
         "service_call_count": 0,
         "dynamic_service_calls": 0,
         "companion_files": [
-          "MyIA.AI.Notebooks/Probas/Infer/SvgChartHelper.cs",
-          "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/mgs_tsp_core.py",
-          "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/mgs_tsp_gateway_driver.py",
-          "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/mgs_tsp_service.py"
+          "MyIA.AI.Notebooks/Probas/Infer/SvgChartHelper.cs"
         ]
       },
       "verdict": "inclus",
@@ -22210,15 +22195,13 @@
         "automata-lib",
         "cvxpy",
         "deap",
-        "fastapi",
         "graphviz",
-        "httpx",
         "ipywidgets",
+        "jupyter-kernel-gateway",
         "matplotlib",
         "mealpy",
         "networkx",
         "numpy",
-        "opentelemetry-api",
         "optuna",
         "ortools",
         "pandas",
@@ -22232,7 +22215,6 @@
         "rustuna",
         "scikit-learn",
         "scipy",
-        "uvicorn",
         "z3-solver"
       ]
     },
@@ -22251,7 +22233,7 @@
       },
       "notebook_count": 17,
       "dependency_files": [],
-      "package_count": 27,
+      "package_count": 24,
       "requires_python": "",
       "requires_python_source": "",
       "requires_python_constraints": [],
@@ -22282,15 +22264,13 @@
         "automata-lib",
         "cvxpy",
         "deap",
-        "fastapi",
         "graphviz",
-        "httpx",
         "ipywidgets",
+        "jupyter-kernel-gateway",
         "matplotlib",
         "mealpy",
         "networkx",
         "numpy",
-        "opentelemetry-api",
         "optuna",
         "ortools",
         "pandas",
@@ -22304,7 +22284,6 @@
         "rustuna",
         "scikit-learn",
         "scipy",
-        "uvicorn",
         "z3-solver"
       ]
     },
@@ -23110,6 +23089,71 @@
       "verdict": "inclus",
       "service_optionnel": false,
       "motifs": [],
+      "gaps": [],
+      "packages": [
+        "anthropic",
+        "flipper",
+        "jpype1",
+        "lean-interact",
+        "matplotlib",
+        "mpmath",
+        "nest-asyncio",
+        "networkx",
+        "numpy",
+        "openai",
+        "pandas",
+        "python-dotenv",
+        "scipy",
+        "semantic-kernel",
+        "setreplace",
+        "snappy",
+        "sympy"
+      ]
+    },
+    {
+      "group": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
+      "series": "SymbolicAI",
+      "subseries": "Lean",
+      "kernel_families": [
+        "Python",
+        "autre",
+        "Rust"
+      ],
+      "kernel_families_source": "direct",
+      "kernelspecs": {
+        "lean4-wsl": 4,
+        "python3": 8,
+        "python3-lean": 2,
+        "rust": 1
+      },
+      "notebook_count": 15,
+      "dependency_files": [],
+      "package_count": 17,
+      "requires_python": "",
+      "requires_python_source": "",
+      "requires_python_constraints": [],
+      "needs": {
+        "gpu": false,
+        "gpu_notebooks": [],
+        "api_key_count": 0,
+        "network_services": [],
+        "local_endpoints": [],
+        "service_call_count": 4,
+        "dynamic_service_calls": 4,
+        "companion_files": [
+          "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/scripts/hashlife.py",
+          "MyIA.AI.Notebooks/SymbolicAI/Lean/lean_notebook_utils.py"
+        ]
+      },
+      "verdict": "inclus",
+      "service_optionnel": false,
+      "motifs": [
+        {
+          "origin": "mesure",
+          "policy": "dynamic_service_calls",
+          "text": "appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 4"
+        }
+      ],
       "gaps": [],
       "packages": [
         "anthropic",
@@ -25003,7 +25047,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/requirements.txt",
           "series": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois",
-          "occurrences": 12
+          "occurrences": 13
         },
         {
           "spec": ">=0.21.0",
@@ -25348,39 +25392,6 @@
       }
     },
     {
-      "package": "fastapi",
-      "class": "specifier_divergent",
-      "specifiers": [
-        "==0.165.1",
-        ">=0.115,<1"
-      ],
-      "sources": [
-        {
-          "spec": "==0.165.1",
-          "equivalent_spellings": [
-            "==0.165.1"
-          ],
-          "file": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/requirements-mgs-tsp.txt",
-          "series": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics",
-          "occurrences": 2
-        },
-        {
-          "spec": ">=0.115,<1",
-          "equivalent_spellings": [
-            ">=0.115,<1"
-          ],
-          "file": "MyIA.AI.Notebooks/GenAI/Texte/requirements-structured-outputs.txt",
-          "series": "MyIA.AI.Notebooks/GenAI/Texte",
-          "occurrences": 3
-        }
-      ],
-      "resolution": {
-        "policy": "retenir l'intersection des bornes (la plus stricte)",
-        "version": ">=0.115,<1",
-        "note": "bornes communes : lower=0.115 upper=1"
-      }
-    },
-    {
       "package": "faster-whisper",
       "class": "specifier_divergent",
       "specifiers": [
@@ -25624,7 +25635,7 @@
           ],
           "file": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/requirements.txt",
           "series": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois",
-          "occurrences": 15
+          "occurrences": 16
         }
       ],
       "resolution": {
@@ -25655,9 +25666,9 @@
           "equivalent_spellings": [
             ">=3.0,<4"
           ],
-          "file": "MyIA.AI.Notebooks/Probas/Infer/gateway/requirements.txt",
-          "series": "MyIA.AI.Notebooks/Probas/Infer/gateway",
-          "occurrences": 2
+          "file": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/requirements-mgs-tsp.txt",
+          "series": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics",
+          "occurrences": 4
         }
       ],
       "resolution": {
@@ -25853,7 +25864,7 @@
           ],
           "file": "MyIA.AI.Notebooks/ML/OrchestrationAgents/requirements.txt",
           "series": "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day4-Foundations",
-          "occurrences": 17
+          "occurrences": 18
         }
       ],
       "resolution": {
@@ -25888,7 +25899,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GameTheory/requirements.txt",
           "series": "MyIA.AI.Notebooks/GameTheory/Coalitions",
-          "occurrences": 38
+          "occurrences": 39
         },
         {
           "spec": ">=3.1",
@@ -25941,7 +25952,7 @@
           ],
           "file": "MyIA.AI.Notebooks/CaseStudies/requirements.txt",
           "series": "MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution",
-          "occurrences": 80
+          "occurrences": 81
         },
         {
           "spec": ">=1.24,<2.5",
@@ -26057,39 +26068,6 @@
       }
     },
     {
-      "package": "opentelemetry-api",
-      "class": "specifier_divergent",
-      "specifiers": [
-        "<1.46",
-        "==1.45.2"
-      ],
-      "sources": [
-        {
-          "spec": "<1.46",
-          "equivalent_spellings": [
-            "<1.46"
-          ],
-          "file": "MyIA.AI.Notebooks/GenAI/Texte/requirements-structured-outputs.txt",
-          "series": "MyIA.AI.Notebooks/GenAI/Texte",
-          "occurrences": 3
-        },
-        {
-          "spec": "==1.45.2",
-          "equivalent_spellings": [
-            "==1.45.2"
-          ],
-          "file": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics/requirements-mgs-tsp.txt",
-          "series": "MyIA.AI.Notebooks/Search/Part4-Metaheuristics",
-          "occurrences": 2
-        }
-      ],
-      "resolution": {
-        "policy": "retenir l'intersection des bornes (la plus stricte)",
-        "version": "<1.46",
-        "note": "bornes communes : lower=- upper=1.46"
-      }
-    },
-    {
       "package": "optuna",
       "class": "specifier_divergent",
       "specifiers": [
@@ -26180,7 +26158,7 @@
           ],
           "file": "MyIA.AI.Notebooks/CaseStudies/requirements.txt",
           "series": "MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution",
-          "occurrences": 68
+          "occurrences": 69
         }
       ],
       "resolution": {
@@ -26693,7 +26671,7 @@
           ],
           "file": "MyIA.AI.Notebooks/CaseStudies/requirements.txt",
           "series": "MyIA.AI.Notebooks/CaseStudies/Audit-Algorithme/solution",
-          "occurrences": 55
+          "occurrences": 56
         },
         {
           "spec": ">=1.11,<1.19",
@@ -26854,7 +26832,7 @@
           ],
           "file": "MyIA.AI.Notebooks/GameTheory/requirements.txt",
           "series": "MyIA.AI.Notebooks/GameTheory/Coalitions",
-          "occurrences": 19
+          "occurrences": 20
         },
         {
           "spec": ">=1.14",
@@ -27292,6 +27270,7 @@
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb",
@@ -27506,17 +27485,6 @@
       "conflict": false
     },
     {
-      "package": "fastapi",
-      "version": "0.165.1",
-      "specs": [
-        "==0.165.1"
-      ],
-      "groups": [
-        "MyIA.AI.Notebooks/Search/Part4-Metaheuristics"
-      ],
-      "conflict": true
-    },
-    {
       "package": "flask",
       "version": "",
       "specs": [],
@@ -27540,6 +27508,7 @@
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
@@ -27689,7 +27658,6 @@
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing",
-        "MyIA.AI.Notebooks/Search/Part4-Metaheuristics",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique"
       ],
       "conflict": true
@@ -27775,6 +27743,7 @@
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SymbolicAI/Tweety",
@@ -27811,6 +27780,7 @@
       "groups": [
         "MyIA.AI.Notebooks/GameTheory/gateway",
         "MyIA.AI.Notebooks/NLP/gateway",
+        "MyIA.AI.Notebooks/Search/Part4-Metaheuristics",
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway"
       ],
       "conflict": true
@@ -27974,6 +27944,7 @@
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
@@ -28103,6 +28074,7 @@
         "MyIA.AI.Notebooks/Search/Part5-Frontieres",
         "MyIA.AI.Notebooks/Search/_archive",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API",
@@ -28167,6 +28139,7 @@
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
@@ -28222,6 +28195,7 @@
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/ML/OrchestrationAgents",
@@ -28257,6 +28231,7 @@
         "MyIA.AI.Notebooks/Search/Part5-Frontieres",
         "MyIA.AI.Notebooks/Search/_archive",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb",
@@ -28326,6 +28301,7 @@
         "MyIA.AI.Notebooks/Search/Part5-Frontieres",
         "MyIA.AI.Notebooks/Search/_archive",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/00-Foundations",
@@ -28407,6 +28383,7 @@
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb",
@@ -28420,17 +28397,6 @@
         "MyIA.AI.Notebooks/ML/OrchestrationAgents",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
-      ],
-      "conflict": true
-    },
-    {
-      "package": "opentelemetry-api",
-      "version": "1.45.2",
-      "specs": [
-        "==1.45.2"
-      ],
-      "groups": [
-        "MyIA.AI.Notebooks/Search/Part4-Metaheuristics"
       ],
       "conflict": true
     },
@@ -28560,6 +28526,7 @@
         "MyIA.AI.Notebooks/Search/Part5-Frontieres",
         "MyIA.AI.Notebooks/Search/_archive",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb",
@@ -28996,6 +28963,7 @@
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb",
@@ -29225,6 +29193,7 @@
         "MyIA.AI.Notebooks/Search/Part5-Frontieres",
         "MyIA.AI.Notebooks/Search/_archive",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SciencesCalcul/Informatique",
@@ -29280,6 +29249,7 @@
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/cross-series/matching-cv",
@@ -29315,6 +29285,7 @@
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
@@ -29381,6 +29352,7 @@
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
@@ -29472,6 +29444,7 @@
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Verif",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests"
@@ -29565,15 +29538,6 @@
         "MyIA.AI.Notebooks/SymbolicAI/Tweety"
       ],
       "conflict": true
-    },
-    {
-      "package": "uvicorn",
-      "version": "",
-      "specs": [],
-      "groups": [
-        "MyIA.AI.Notebooks/Search/Part4-Metaheuristics"
-      ],
-      "conflict": false
     },
     {
       "package": "vyper",

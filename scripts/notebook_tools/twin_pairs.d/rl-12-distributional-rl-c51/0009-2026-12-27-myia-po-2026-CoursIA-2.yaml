@@ -1,0 +1,10 @@
+date: '2026-12-27'
+by: myia-po-2026:CoursIA-2
+python_sha: e86b7e124608e64e5e1e06e8e0a94bccde022c11
+csharp_sha: 963c33d06b12b51b63fa555af685ae160db34679
+content_python_sha: 52f0701bd2d86c1d277f903a3c719a165818d9bfe2b9209244196ce37033662c
+content_csharp_sha: b583429823437d55865d8a88cc799b403a5c7069d1200f174724123bd794e98c
+reason: 'Rescellage apres insertion d''une barre de navigation (lot 10, #35021) :
+  seule la cellule 0 gagne la barre, aucune cellule de code ni sortie ; drift attendu
+  et rescellé en dernier geste.'
+audit_kind: manual

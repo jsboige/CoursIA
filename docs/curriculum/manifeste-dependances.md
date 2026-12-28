@@ -1,8 +1,8 @@
 # Manifeste des dependances du cursus
 
-Fichier genere par `scripts/notebook_tools/dependances/dependency_manifest.py` (#27544) sur `5babb56c13719927187411ba67684bb3232a3363`, sans reseau. Politique : `scripts/notebook_tools/dependency_manifest_policy.json`. Ne pas editer a la main : la sortie est regeneree a chaque execution de l'organe.
+Fichier genere par `scripts/notebook_tools/dependances/dependency_manifest.py` (#27544) sur `ed4df2d2061baa13c8a98f9be38921defd7516c3`, sans reseau. Politique : `scripts/notebook_tools/dependency_manifest_policy.json`. Ne pas editer a la main : la sortie est regeneree a chaque execution de l'organe.
 
-Mesure : 3077 carnets, fichiers de dependances du cursus et hors cursus, 13 series, 310 groupes de repertoires, 80 groupes inclus dans l'image CPU, 58 conflits de versions.
+Mesure : 3077 carnets, fichiers de dependances du cursus et hors cursus, 13 series, 311 groupes de repertoires, 81 groupes inclus dans l'image CPU, 56 conflits de versions.
 
 **Origine des motifs** : `mesure` = deduit d'une lecture du depot ; `declaration` = regle ecrite dans la politique versionnee, contestable.
 
@@ -244,7 +244,7 @@ Mesure : 3077 carnets, fichiers de dependances du cursus et hors cursus, 13 seri
 | `MyIA.AI.Notebooks/SciencesCalcul/Droit` | SciencesCalcul | Droit | .NET, Python, Rust | aucun | 10 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Geographie` | SciencesCalcul | Geographie | Python | MyIA.AI.Notebooks/SciencesCalcul/Geographie/requirements.txt | 6 | non | - | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 12 | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique` | SciencesCalcul | Informatique | .NET, Python, Rust, autre | MyIA.AI.Notebooks/SciencesCalcul/Informatique/requirements.txt | 0 | non | - | - | **inclus** | non | - | - |
-| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata` | SciencesCalcul | Informatique | .NET, Python, Rust, autre | aucun | 28 | non | - | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 4 | - |
+| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata` | SciencesCalcul | Informatique | .NET, Python, Rust | aucun | 13 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity` | SciencesCalcul | Informatique | .NET, Python, Rust | aucun | 128 | non | - | - | **inclus** | non | - | torch |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression` | SciencesCalcul | Informatique | .NET, Python, Rust, autre | aucun | 44 | non | - | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 12 | torch |
 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean` | SciencesCalcul | Informatique | autre | aucun | 2 | non | - | - | **exclu** | non | mesure : noyau non-Python (autre) : hors image CPU Python | - |
@@ -288,6 +288,7 @@ Mesure : 3077 carnets, fichiers de dependances du cursus et hors cursus, 13 seri
 | `MyIA.AI.Notebooks/SymbolicAI/Clips` | SymbolicAI | Clips | autre | aucun | 2 | non | - | - | **exclu** | non | mesure : noyau non-Python (autre) : hors image CPU Python | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean` | SymbolicAI | Lean | Python, autre, .NET, Rust | MyIA.AI.Notebooks/SymbolicAI/Lean/requirements.txt | 73 | oui | 4 | orchestrateur GenAI / TTS | **exclu** | oui | mesure : GPU requis : marqueur mesure dans 1 carnet(s) de la serie ; declaration : service conteneurise requis (patron Planners) : orchestrateur GenAI / TTS ; mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 3 | torch |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse` | SymbolicAI | Lean | Python, .NET, Rust, autre | aucun | 47 | non | - | - | **inclus** | non | - | - |
+| `MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie` | SymbolicAI | Lean | Python, autre, Rust | aucun | 15 | non | - | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 4 | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO` | SymbolicAI | Lean | .NET, Python, autre | aucun | 6 | non | - | - | **inclus** | non | - | - |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/Verif` | SymbolicAI | Lean | autre, Python, Rust | aucun | 11 | non | 1 | - | **inclus** | non | mesure : appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 8 | z3-solver |
 | `MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests` | SymbolicAI | Lean | - | MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/requirements.txt | 0 | non | - | - | **inclus** | non | declaration : aucun carnet dans ce groupe ni dans ses sous-repertoires : famille de noyau non mesurable ; l'absence de mesure n'exclut pas le groupe | - |
@@ -336,7 +337,6 @@ Mesure : 3077 carnets, fichiers de dependances du cursus et hors cursus, 13 seri
 | `datasets` | specifier_divergent | >=2.14.0, >=3.0.0, >=5.0 | >=2.14.0 (MyIA.AI.Notebooks/GenAI/requirements.txt); >=3.0.0 (MyIA.AI.Notebooks/GenAI/PostTraining/requirements.txt); >=5.0 (MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=5.0 |
 | `demucs` | specifier_divergent | >=4.0.0, >=4.0.1 | >=4.0.0 (MyIA.AI.Notebooks/GenAI/requirements.txt); >=4.0.1 (MyIA.AI.Notebooks/GenAI/requirements-audio.txt) | retenir l'intersection des bornes (la plus stricte) -> >=4.0.1 |
 | `diffusers` | specifier_divergent | >=0.24.0, >=0.30.0 | >=0.24.0 (MyIA.AI.Notebooks/GenAI/requirements.txt); >=0.30.0 (MyIA.AI.Notebooks/GenAI/requirements-video.txt) | retenir l'intersection des bornes (la plus stricte) -> >=0.30.0 |
-| `fastapi` | specifier_divergent | ==0.165.1, >=0.115,<1 | ==0.165.1 (MyIA.AI.Notebooks/Search/Part4-Metaheuristics/requirements-mgs-tsp.txt); >=0.115,<1 (MyIA.AI.Notebooks/GenAI/Texte/requirements-structured-outputs.txt) | retenir l'intersection des bornes (la plus stricte) -> >=0.115,<1 |
 | `faster-whisper` | specifier_divergent | >=0.10.0, >=1.0.0 | >=0.10.0 (MyIA.AI.Notebooks/GenAI/requirements.txt); >=1.0.0 (MyIA.AI.Notebooks/GenAI/requirements-audio.txt) | retenir l'intersection des bornes (la plus stricte) -> >=1.0.0 |
 | `flake8` | specifier_divergent | >=6.0.0, >=7.0.0 | >=6.0.0 (MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/01-decouverte/demo-2-references-contexte/ressources/projet-exemple/requirements.txt); >=7.0.0 (MyIA.AI.Notebooks/QuantConnect/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=7.0.0 |
 | `gpytorch` | specifier_divergent | ==1.15.2, >=1.15 | ==1.15.2 (MyIA.AI.Notebooks/Probas/requirements.txt); >=1.15 (MyIA.AI.Notebooks/Probas/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=1.15 |
@@ -344,7 +344,7 @@ Mesure : 3077 carnets, fichiers de dependances du cursus et hors cursus, 13 seri
 | `ipykernel` | specifier_divergent | ==7.4.0, >=6.0, >=6.29.0 | ==7.4.0 (MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt); >=6.0 (MyIA.AI.Notebooks/ML/ML.Net/requirements.txt); >=6.29.0 (MyIA.AI.Notebooks/QuantConnect/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=6.29.0 |
 | `ipywidgets` | specifier_divergent | ==8.1.9, >=8.0.0, >=8.1 | ==8.1.9 (MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt); >=8.0.0 (MyIA.AI.Notebooks/GameTheory/requirements.txt); >=8.1 (MyIA.AI.Notebooks/Search/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=8.1 |
 | `jpype1` | specifier_divergent | ==1.8.1, >=1.4 | ==1.8.1 (MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt); >=1.4 (MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=1.4 |
-| `jupyter-kernel-gateway` | specifier_divergent | >=3.0, >=3.0,<4 | >=3.0 (MyIA.AI.Notebooks/GameTheory/gateway/requirements.txt); >=3.0,<4 (MyIA.AI.Notebooks/Probas/Infer/gateway/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=3.0,<4 |
+| `jupyter-kernel-gateway` | specifier_divergent | >=3.0, >=3.0,<4 | >=3.0 (MyIA.AI.Notebooks/GameTheory/gateway/requirements.txt); >=3.0,<4 (MyIA.AI.Notebooks/Search/Part4-Metaheuristics/requirements-mgs-tsp.txt) | retenir l'intersection des bornes (la plus stricte) -> >=3.0,<4 |
 | `langchain` | specifier_divergent | >=0.1.0, >=0.3.0 | >=0.1.0 (MyIA.AI.Notebooks/QuantConnect/requirements.txt); >=0.3.0 (MyIA.AI.Notebooks/ML/AgentsDonnees/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=0.3.0 |
 | `langchain-openai` | specifier_divergent | >=0.0.5, >=0.2.0 | >=0.0.5 (MyIA.AI.Notebooks/QuantConnect/requirements.txt); >=0.2.0 (MyIA.AI.Notebooks/ML/AgentsDonnees/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=0.2.0 |
 | `matplotlib` | specifier_divergent | ==3.10.9, >=3.5, >=3.7, >=3.7,<3.11, >=3.8 | ==3.10.9 (MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt); >=3.5 (MyIA.AI.Notebooks/SymbolicAI/SmartContracts/requirements.txt); >=3.7 (MyIA.AI.Notebooks/CaseStudies/requirements.txt); >=3.7,<3.11 (MyIA.AI.Notebooks/ML/ApprentissageSymbolique/requirements.txt); >=3.8 (MyIA.AI.Notebooks/SciencesCalcul/Geographie/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=3.8,<3.11 |
@@ -354,7 +354,6 @@ Mesure : 3077 carnets, fichiers de dependances du cursus et hors cursus, 13 seri
 | `numpy` | specifier_divergent | >=1.21,<2.0, >=1.24, >=1.24,<2.5 | >=1.21,<2.0 (MyIA.AI.Notebooks/IIT/requirements.txt); >=1.24 (MyIA.AI.Notebooks/CaseStudies/requirements.txt); >=1.24,<2.5 (MyIA.AI.Notebooks/ML/ApprentissageSymbolique/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=1.24,<2.0 |
 | `open-spiel` | specifier_divergent | >=1.4, >=2.0 | >=1.4 (MyIA.AI.Notebooks/GameTheory/requirements.txt); >=2.0 (MyIA.AI.Notebooks/GameTheory/gateway/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=2.0 |
 | `openai` | specifier_divergent | ==2.54.0, >=1.0, >=1.12.0, >=1.55,<3, >=2.0.0 | ==2.54.0 (MyIA.AI.Notebooks/ML/OrchestrationAgents/requirements.txt); >=1.0 (MyIA.AI.Notebooks/ML/ApprentissageSymbolique/requirements.txt); >=1.12.0 (MyIA.AI.Notebooks/GenAI/requirements.txt); >=1.55,<3 (MyIA.AI.Notebooks/GenAI/Texte/requirements-structured-outputs.txt); >=2.0.0 (MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=2.0.0,<3 |
-| `opentelemetry-api` | specifier_divergent | <1.46, ==1.45.2 | <1.46 (MyIA.AI.Notebooks/GenAI/Texte/requirements-structured-outputs.txt); ==1.45.2 (MyIA.AI.Notebooks/Search/Part4-Metaheuristics/requirements-mgs-tsp.txt) | retenir l'intersection des bornes (la plus stricte) -> <1.46 |
 | `optuna` | specifier_divergent | >=3.0, >=3.5.0 | >=3.0 (MyIA.AI.Notebooks/Search/requirements.txt); >=3.5.0 (MyIA.AI.Notebooks/ML/OrchestrationAgents/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=3.5.0 |
 | `ortools` | specifier_divergent | >=9.11, >=9.8 | >=9.11 (MyIA.AI.Notebooks/GameTheory/requirements.txt); >=9.8 (MyIA.AI.Notebooks/CaseStudies/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=9.11 |
 | `pandas` | specifier_divergent | ==3.0.6, >=2.0 | ==3.0.6 (MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/requirements.txt); >=2.0 (MyIA.AI.Notebooks/CaseStudies/requirements.txt) | retenir l'intersection des bornes (la plus stricte) -> >=2.0 |
@@ -390,7 +389,7 @@ Mesure : 3077 carnets, fichiers de dependances du cursus et hors cursus, 13 seri
 |---|---|---|---|
 | `agent-framework-core` | 1.26.0 | 1 | non |
 | `agent-framework-openai` | 1.18.2 | 1 | non |
-| `anthropic` | a resoudre | 12 | oui |
+| `anthropic` | a resoudre | 13 | oui |
 | `antropy` | a resoudre | 3 | non |
 | `automata-lib` | a resoudre | 6 | oui |
 | `axelrod` | a resoudre | 7 | non |
@@ -405,9 +404,8 @@ Mesure : 3077 carnets, fichiers de dependances du cursus et hors cursus, 13 seri
 | `eth-account` | a resoudre | 7 | non |
 | `eth-tester` | a resoudre | 7 | non |
 | `eth-utils` | a resoudre | 7 | non |
-| `fastapi` | 0.165.1 | 1 | oui |
 | `flask` | a resoudre | 1 | non |
-| `flipper` | a resoudre | 11 | non |
+| `flipper` | a resoudre | 12 | non |
 | `folium` | a resoudre | 1 | non |
 | `fooof` | a resoudre | 3 | non |
 | `geopandas` | a resoudre | 1 | non |
@@ -418,13 +416,13 @@ Mesure : 3077 carnets, fichiers de dependances du cursus et hors cursus, 13 seri
 | `graphviz` | a resoudre | 13 | non |
 | `gymnasium` | a resoudre | 7 | non |
 | `hmmlearn` | a resoudre | 2 | non |
-| `httpx` | a resoudre | 7 | oui |
+| `httpx` | a resoudre | 6 | oui |
 | `ipykernel` | a resoudre | 18 | oui |
 | `ipywidgets` | a resoudre | 13 | oui |
 | `joblib` | a resoudre | 3 | non |
-| `jpype1` | a resoudre | 12 | oui |
+| `jpype1` | a resoudre | 13 | oui |
 | `jupyter` | a resoudre | 9 | non |
-| `jupyter-kernel-gateway` | a resoudre | 3 | oui |
+| `jupyter-kernel-gateway` | a resoudre | 4 | oui |
 | `jupyterlab` | a resoudre | 1 | non |
 | `kaggle` | a resoudre | 1 | non |
 | `kglab` | a resoudre | 1 | non |
@@ -434,34 +432,33 @@ Mesure : 3077 carnets, fichiers de dependances du cursus et hors cursus, 13 seri
 | `langchain-experimental` | a resoudre | 9 | non |
 | `langchain-openai` | a resoudre | 9 | oui |
 | `langgraph` | a resoudre | 8 | non |
-| `lean-interact` | a resoudre | 11 | non |
+| `lean-interact` | a resoudre | 12 | non |
 | `libpysal` | a resoudre | 1 | non |
 | `litellm` | 1.109.0 | 1 | non |
 | `lxml` | a resoudre | 6 | non |
 | `lz4` | a resoudre | 6 | non |
 | `mapclassify` | a resoudre | 1 | non |
 | `matching` | a resoudre | 1 | non |
-| `matplotlib` | a resoudre | 57 | oui |
+| `matplotlib` | a resoudre | 58 | oui |
 | `mealpy` | a resoudre | 6 | non |
 | `mlflow` | a resoudre | 1 | non |
-| `mpmath` | a resoudre | 11 | non |
+| `mpmath` | a resoudre | 12 | non |
 | `mpyc` | a resoudre | 7 | non |
 | `nashpy` | a resoudre | 7 | non |
-| `nest-asyncio` | a resoudre | 12 | oui |
-| `networkx` | a resoudre | 26 | oui |
+| `nest-asyncio` | a resoudre | 13 | oui |
+| `networkx` | a resoudre | 27 | oui |
 | `nltk` | a resoudre | 2 | non |
-| `numpy` | a resoudre | 54 | oui |
+| `numpy` | a resoudre | 55 | oui |
 | `onnx` | a resoudre | 1 | non |
 | `onnxruntime` | a resoudre | 1 | non |
 | `open-spiel` | a resoudre | 7 | oui |
-| `openai` | 2.54.0 | 26 | oui |
-| `opentelemetry-api` | 1.45.2 | 1 | oui |
+| `openai` | 2.54.0 | 27 | oui |
 | `opentelemetry-sdk` | a resoudre | 1 | non |
 | `optuna` | a resoudre | 7 | oui |
 | `ortools` | a resoudre | 14 | oui |
 | `owlready2` | a resoudre | 1 | non |
 | `owlrl` | a resoudre | 4 | non |
-| `pandas` | a resoudre | 55 | oui |
+| `pandas` | a resoudre | 56 | oui |
 | `papermill` | a resoudre | 6 | non |
 | `pettingzoo` | a resoudre | 7 | non |
 | `phe` | a resoudre | 7 | non |
@@ -488,7 +485,7 @@ Mesure : 3077 carnets, fichiers de dependances du cursus et hors cursus, 13 seri
 | `pytest-playwright` | a resoudre | 1 | non |
 | `python-bitcoinlib` | a resoudre | 7 | non |
 | `python-constraint` | a resoudre | 6 | non |
-| `python-dotenv` | a resoudre | 28 | oui |
+| `python-dotenv` | a resoudre | 29 | oui |
 | `python-sat` | a resoudre | 14 | oui |
 | `pyvis` | a resoudre | 1 | non |
 | `rasterio` | a resoudre | 1 | non |
@@ -498,29 +495,28 @@ Mesure : 3077 carnets, fichiers de dependances du cursus et hors cursus, 13 seri
 | `requests` | a resoudre | 17 | oui |
 | `rustuna` | 0.3.1 | 6 | non |
 | `scikit-learn` | a resoudre | 31 | oui |
-| `scipy` | a resoudre | 35 | oui |
+| `scipy` | a resoudre | 36 | oui |
 | `seaborn` | a resoudre | 16 | non |
-| `semantic-kernel` | a resoudre | 18 | oui |
+| `semantic-kernel` | a resoudre | 19 | oui |
 | `seqeval` | a resoudre | 2 | non |
-| `setreplace` | a resoudre | 11 | non |
+| `setreplace` | a resoudre | 12 | non |
 | `shap` | a resoudre | 1 | non |
 | `shapely` | a resoudre | 1 | non |
 | `skl2onnx` | a resoudre | 1 | non |
 | `sklearn-crfsuite` | a resoudre | 2 | non |
-| `snappy` | a resoudre | 11 | non |
+| `snappy` | a resoudre | 12 | non |
 | `spacy` | a resoudre | 2 | oui |
 | `sparqlwrapper` | a resoudre | 1 | non |
 | `statsmodels` | a resoudre | 2 | non |
 | `stim` | a resoudre | 6 | non |
 | `stumpy` | a resoudre | 1 | non |
-| `sympy` | a resoudre | 18 | oui |
+| `sympy` | a resoudre | 19 | oui |
 | `tabulate` | a resoudre | 7 | non |
 | `tavily-python` | a resoudre | 1 | non |
 | `tenseal` | a resoudre | 7 | non |
 | `tokenizers` | a resoudre | 1 | oui |
 | `torchlens` | 3.0.3 | 2 | non |
 | `tqdm` | a resoudre | 9 | oui |
-| `uvicorn` | a resoudre | 1 | non |
 | `vyper` | a resoudre | 7 | non |
 | `web3` | a resoudre | 7 | non |
 | `werkzeug` | a resoudre | 1 | non |

@@ -142,8 +142,8 @@ def test_local_hook_pairs_pyyaml_not_regex(tmp_path, monkeypatch):
 def test_local_hook_pairs_extracts_script_path(tmp_path, monkeypatch):
     """_entry_script() extracts the first *.py path from an entry string."""
     mod = _load(CHECK_HOOKS_PARITY)
-    assert mod._entry_script("python scripts/notebook_tools/strip_probe_banner.py --apply") \
-        == "scripts/notebook_tools/strip_probe_banner.py"
+    assert mod._entry_script("python scripts/notebook_tools/environnement/strip_probe_banner.py --apply") \
+        == "scripts/notebook_tools/environnement/strip_probe_banner.py"
     assert mod._entry_script("python scripts/x.py") == "scripts/x.py"
     assert mod._entry_script("python scripts/x.py --opt val") == "scripts/x.py"
     assert mod._entry_script("python something") is None  # no .py

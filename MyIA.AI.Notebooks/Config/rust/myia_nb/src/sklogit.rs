@@ -159,6 +159,7 @@ impl Logit {
     }
 
     /// Ajuste avec la force de regularisation `c` (inverse de C) et au plus `max_iter` iterations.
+    /// Retourne une erreur si les etiquettes ne sont pas binaires ou si une classe manque.
     pub fn fit_c(
         x: &[f64],
         n_features: usize,
@@ -177,6 +178,12 @@ impl Logit {
         }
         if !(c > 0.0) || !c.is_finite() {
             return Err("C doit etre strictement positif".to_string());
+        }
+        if y.iter().any(|&classe| classe > 1) {
+            return Err("les etiquettes doivent valoir 0 ou 1".to_string());
+        }
+        if !y.contains(&0) || !y.contains(&1) {
+            return Err("les deux classes 0 et 1 doivent etre presentes".to_string());
         }
         let n = y.len();
         let l2 = 1.0 / (c * n as f64);
@@ -839,6 +846,16 @@ mod tests {
         assert!(Logit::fit(&x, 2, &y, 10).is_err());
         assert!(Logit::fit(&x, 0, &y, 10).is_err());
         assert!(Logit::fit_c(&x, 3, &y, 0.0, 10).is_err());
+    }
+
+    #[test]
+    fn logit_refuse_classes_non_binaires_ou_absentes() {
+        assert!(Logit::fit(&[], 1, &[], 100).is_err());
+        assert!(Logit::fit(&[0.0, 1.0], 1, &[0, 0], 100).is_err());
+        assert!(Logit::fit(&[0.0, 1.0], 1, &[1, 1], 100).is_err());
+        assert!(Logit::fit(&[0.0, 1.0], 1, &[0, 2], 100).is_err());
+        assert!(Logit::fit_c(&[0.0, 1.0], 1, &[1, 2], 1.0, 100).is_err());
+        assert!(Logit::fit(&[0.0, 1.0], 1, &[0, 1], 100).is_ok());
     }
 
     #[test]
