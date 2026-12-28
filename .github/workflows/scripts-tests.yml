@@ -1104,9 +1104,8 @@ jobs:
             MyIA.AI.Notebooks/GameTheory/gateway/test_gt13_cfr_notebook_endpoint.py \
             MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_policy_iteration_core.py \
             MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_value_iteration_core.py \
-            MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_sudoku_core.py \
+            MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_02_notebook_endpoint.py \
             MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py \
-            MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_flagship_endpoint.py \
             MyIA.AI.Notebooks/QuantConnect/projects/Cloud-MeanReversion-Sectors/test_daily_scan.py \
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/test_target_guard.py \
             MyIA.AI.Notebooks/SymbolicAI/Tweety/scripts/test_validate_syntax.py \

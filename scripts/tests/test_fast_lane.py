@@ -2206,8 +2206,15 @@ def test_tranche25_cliquet_detector_rougit_toute_ancre_non_declaree_meme_en_exam
                     "[LEAN-ANCHOR-DECLARED] " + d for d in declared) + chr(10),
                 encoding="utf-8")
             cmd += ["--body-file", str(body_path)]
+        # Le job fast-lane exporte LEAN_CLIQUET_PR_BODY (corps de la PR en
+        # cours) et le detecteur le privilegie sur --body-file : sans
+        # effacement, le test lit le corps ambiant au lieu du sien et echoue
+        # en CI alors qu'il passe en local (#35108).
+        env = {k: v for k, v in __import__("os").environ.items()
+               if k != "LEAN_CLIQUET_PR_BODY"}
         return subprocess.run(
             cmd, cwd=repo, capture_output=True, text=True, encoding="utf-8",
+            env=env,
         ).returncode
 
     # 1. ancre dans une declaration NOMMEE, non declaree -> rc=1 (rouge)
