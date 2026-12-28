@@ -28,6 +28,8 @@ demo-roo-code/
 │   ├── prepare-workspaces.ps1 / .sh   # Préparation des workspaces
 │   └── clean-workspaces.ps1 / .sh     # Nettoyage des workspaces
 ├── docs/                         # Documentation
+│   ├── INSTALLATION-ROO.md       # Guide d'installation
+│   ├── ROO-GUIDED-PATH.md        # Parcours guidé
 │   └── demo-maintenance.md       # Ce guide de maintenance
 ├── 01-decouverte/                # Répertoire thématique 1
 │   ├── README.md
