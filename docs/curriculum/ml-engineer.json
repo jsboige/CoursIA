@@ -78,12 +78,12 @@
         "evaluation-validation"
       ],
       "notebooks": [
-        "ML/DataScienceWithAgents/03-Deep-Learning/DL-01-Retropropagation-Python.ipynb",
-        "ML/DataScienceWithAgents/03-Deep-Learning/DL-02-Optimisateurs-Python.ipynb",
-        "ML/DataScienceWithAgents/03-Deep-Learning/DL-03-Regularisation-Python.ipynb",
-        "ML/DataScienceWithAgents/03-Deep-Learning/DL-04-Attention-Transformer-From-Scratch-Python.ipynb",
-        "ML/DataScienceWithAgents/03-Deep-Learning/DL-11-Budget-Memoire-Entrainement-Python.ipynb",
-        "ML/DataScienceWithAgents/03-Deep-Learning/DL-13-Decouper-le-Modele-DDP-ZeRO-FSDP-Python.ipynb"
+        "ML/ApprentissageProfond/DL-01-Retropropagation-Python.ipynb",
+        "ML/ApprentissageProfond/DL-02-Optimisateurs-Python.ipynb",
+        "ML/ApprentissageProfond/DL-03-Regularisation-Python.ipynb",
+        "ML/ApprentissageProfond/DL-04-Attention-Transformer-From-Scratch-Python.ipynb",
+        "ML/ApprentissageProfond/DL-11-Budget-Memoire-Entrainement-Python.ipynb",
+        "ML/ApprentissageProfond/DL-13-Decouper-le-Modele-DDP-ZeRO-FSDP-Python.ipynb"
       ]
     }
   ],
@@ -107,11 +107,11 @@
       "description": "Detour mise en service : compression (quantization INT8, FP, pruning), distillation maitre-eleve. Le ML Engineer qui doit deployer sur du materiel contraint (mobile, edge) ou reduire le cout d'inference utilise ces techniques ; elles ne sont pas au coeur du parcours.",
       "branch": "deep-learning-budget",
       "notebooks": [
-        "ML/DataScienceWithAgents/03-Deep-Learning/DL-09-Compression-Quantization-FP-Python.ipynb",
-        "ML/DataScienceWithAgents/03-Deep-Learning/DL-09b-Compression-Pruning-from-scratch-Python.ipynb",
-        "ML/DataScienceWithAgents/03-Deep-Learning/DL-09c-Pruning-From-Scratch-Python.ipynb",
-        "ML/DataScienceWithAgents/03-Deep-Learning/DL-09e-Compression-SOTA-Python.ipynb",
-        "ML/DataScienceWithAgents/03-Deep-Learning/DL-07-Distillation-Maitre-Eleve-Python.ipynb"
+        "ML/ApprentissageProfond/DL-09-Compression-Quantization-FP-Python.ipynb",
+        "ML/ApprentissageProfond/DL-09b-Compression-Pruning-from-scratch-Python.ipynb",
+        "ML/ApprentissageProfond/DL-09c-Pruning-From-Scratch-Python.ipynb",
+        "ML/ApprentissageProfond/DL-09e-Compression-SOTA-Python.ipynb",
+        "ML/ApprentissageProfond/DL-07-Distillation-Maitre-Eleve-Python.ipynb"
       ]
     },
     {
@@ -120,9 +120,9 @@
       "branch": "evaluation-validation",
       "notebooks": [
         "ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Python.ipynb",
-        "ML/DataScienceWithAgents/03-Deep-Learning/DL-08-Representations-Contrastives-Python.ipynb",
-        "ML/DataScienceWithAgents/03-Deep-Learning/DL-10-Modeles-Generatifs-Diffusion-SOTA-Python.ipynb",
-        "ML/DataScienceWithAgents/03-Deep-Learning/DL-06-Modeles-Generatifs-Python.ipynb"
+        "ML/ApprentissageProfond/DL-08-Representations-Contrastives-Python.ipynb",
+        "ML/ApprentissageProfond/DL-10-Modeles-Generatifs-Diffusion-SOTA-Python.ipynb",
+        "ML/ApprentissageProfond/DL-06-Modeles-Generatifs-Python.ipynb"
       ]
     },
     {

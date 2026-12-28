@@ -3550,7 +3550,7 @@ chiffres absurdes se lisent, ils ne se publient pas.
 
 > *Provenance : sous-série `Compression`, carnet 4b, pli 6 de l'EPIC [#18706](https://github.com/jsboige/CoursIA/issues/18706).*
 ",,,,,,,,d18ed0d260ab537b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,bbce893d,markdown,fr,da8a9b50a0757330,"# Compression-05 — Compression des modèles : quantifier, élaguer, distiller
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,bbce893d,markdown,fr,542f5a697e4a0ac7,"# Compression-05 — Compression des modèles : quantifier, élaguer, distiller
 
 **Navigation** : [Index de la série](README.md) | [Compression-04b — Codecs SOTA](Compression-04b-CodecsSOTA-Pareto-Python.ipynb) | [Compression-05b — recettes neuro-symboliques](Compression-05b-NeuroSymbolic-Recipe-Python.ipynb) | [Compression-06 — MDL](Compression-06-MDL-Kolmogorov-Python.ipynb)
 
@@ -3569,12 +3569,12 @@ modèle plus petit ?* :
   le copier.
 
 Ce carnet est une **vue d'ensemble** : il emprunte l'essentiel des cellules des carnets `3.9-*` de la série
-[03-Deep-Learning](../../../ML/DataScienceWithAgents/03-Deep-Learning/README.md)
+[03-Deep-Learning](../../../ML/ApprentissageProfond/README.md)
 (leurs versions complètes entraînent un ResNet-20 sur CIFAR-10) et les
 recompose sur un **terrain synthétique léger**, exécutable sur CPU en moins
 de deux minutes. Chaque technique est mesurée **avant/après** sur le même
 référence, puis renvoyée vers sa source.
-",,,,,,,,da8a9b50a0757330,,,,,,,,,,,,,,,
+",,,,,,,,542f5a697e4a0ac7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,135fadfd,markdown,fr,97225934c5e53274,"## Le contrat de ce carnet
 
 - **Un geste, une mesure, un renvoi** : chaque famille est présentée par sa
@@ -4283,22 +4283,22 @@ codage monétise la sparsité obtenue (section 3).
 Les sorties adoucies (température) du grand réseau — pas ses poids
 (section 4 ; la température fait l'objet de l'exercice 3).
 ",,,,,,,,bcb924775f9283c0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,01bbca3b,markdown,fr,8db76b5e1f27fcd4,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,01bbca3b,markdown,fr,0be7dab92344424a,"## Pour aller plus loin
 
 - **Les versions complètes du trio** (ResNet-20 / CIFAR-10, from scratch puis
   écosystème) : `3.9` (quantization from scratch, deux parties), `3.9b`
   (élagage from scratch), `3.9c` (son compagnon CPU), `3.9e` (écosystème),
   `3.9g` (comparatif A/B) — série
-  [03-Deep-Learning](../../../ML/DataScienceWithAgents/03-Deep-Learning/README.md).
+  [03-Deep-Learning](../../../ML/ApprentissageProfond/README.md).
 - **La distillation vérifiée strictement** (5 folds × 4 graines, Diebold-
   Mariano) : `DL-07-Distillation-Maitre-Eleve-Python` de la même série.
 - **Le compression-progress** (apprendre = compresser, norme ‖w‖², pli de
-  Thom) : [ICT-17b](../../../IIT/ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipynb)
+  Thom) : [ICT-13b](../../../IIT/ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipynb)
   de la série ICT.
 - **Le codage de la sparsité** : les codecs de cette même série — Huffman
   canonique (Compression-02) et ANS (Compression-04) — appliqués au flux des
   poids élagués.
-",,,,,,,,8db76b5e1f27fcd4,,,,,,,,,,,,,,,
+",,,,,,,,0be7dab92344424a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_00,markdown,fr,c41736e939dedba6,"# Compression-06 — MDL : décrire le modèle autant que les données
 
 **Navigation** : [Index de la série](README.md) | [Version C#](Compression-06-MDL-Kolmogorov-CSharp.ipynb) | [Compression-05b — recettes neuro-symboliques](Compression-05b-NeuroSymbolic-Recipe-Python.ipynb) | [Compression-10 — le plus court programme](Compression-10-Tait-PlusCourtProgramme-Python.ipynb) | [Compression-06c — le prior universel, calculé](Compression-06c-Prior-Universel-Melange-Bayesien-Python.ipynb)
