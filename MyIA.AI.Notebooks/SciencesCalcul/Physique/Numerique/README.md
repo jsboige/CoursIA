@@ -55,11 +55,11 @@ Que compare-t-on dans une cellule traversée par le choc ? Le solveur en conserv
 
 ### Autour de 02 — Suivre une impulsion sur un cercle
 
-Revenons à l’impulsion du début sur un domaine périodique à une dimension. On choisit $D_y=cB_z$ pour isoler l’onde qui se propage vers la droite. Pour $N=128$, après 103 pas, la vitesse mesurée vaut 1 et l’écart maximal à cette relation s’affiche à zéro. L’intégrale de $D_y$ varie d’environ $10^{-13}$. Regardez maintenant le sommet.
+Revenons à l’impulsion du début sur un domaine périodique à une dimension. On choisit $D_y=cB_z$ pour isoler l’onde qui se propage vers la droite. Pour $N=128$, après 103 pas, le déplacement mesuré égale le déplacement attendu à la précision affichée : le centre de l’impulsion est où on l’attend. La vitesse mesurée vaut 1 et l’écart maximal à cette relation s’affiche à zéro. L’intégrale de $D_y$ varie d’environ $10^{-13}$. Regardez maintenant le sommet.
 
 ![Pour N = 128, l’impulsion numérique de Maxwell est plus large et plus basse que l’impulsion exacte au même instant.](assets/readme/champ.png)
 
-Son amplitude tombe de 1 à 0,783298. Le profil s’étale sous l’effet de la diffusion numérique. Quand on affine le maillage de $N=64$ à $N=1\,024$, le maximum remonte de 0,659254 à 0,963009. Chaque grille est comparée à la translation exacte au temps effectivement atteint. Les ordres locaux en norme $L^1$ progressent de 0,745 à 0,948, avec une pente ajustée de 0,8611 sur l’ensemble.
+Son amplitude tombe de 1 à 0,783298 : le sommet a perdu plus d’un cinquième de sa hauteur. Le profil s’étale sous l’effet de la diffusion numérique. Quand on affine le maillage de $N=64$ à $N=1\,024$, le maximum remonte de 0,659254 à 0,963009. Chaque grille est comparée à la translation exacte au temps effectivement atteint. Les ordres locaux en norme $L^1$ progressent de 0,745 à 0,948, avec une pente ajustée de 0,8611 sur l’ensemble.
 
 Pour comprendre le rôle du flux de Lax–Friedrichs, examinez le calcul des vitesses avec un décalage $\beta_x=0{,}3$. Les vitesses caractéristiques sont −1,3 et 0,7. Le flux utilise les bornes symétriques −1,3 et 1,3. Les vitesses d’onde du schéma valent $\pm(\alpha c+\lvert\beta_x\rvert)$, quel que soit le sens réel de propagation. Le terme de diffusion du flux de Lax–Friedrichs, proportionnel à $\lambda=\alpha c+\lvert\beta_x\rvert$, est présent même quand $\lambda$ est la vitesse exacte, et il augmente avec $\lvert\beta_x\rvert$. L’onde droite subit ainsi la dissipation associée à la plus grande vitesse en valeur absolue.
 

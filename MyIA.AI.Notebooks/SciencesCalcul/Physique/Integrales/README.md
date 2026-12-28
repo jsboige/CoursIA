@@ -98,7 +98,7 @@ python -m pip install jupyterlab ipykernel mpmath numpy matplotlib pandas jinja2
 jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-Python.ipynb
 ```
 
-Pour les jumeaux, installez le SDK .NET et enregistrez une fois le noyau `.net-csharp` dans l’environnement Jupyter. Les carnets emploient la bibliothèque de base de .NET.
+Pour les jumeaux C#, installez le SDK .NET et enregistrez une fois le noyau `.net-csharp` dans l’environnement Jupyter. Les carnets emploient la bibliothèque de base de .NET. Les quatre carnets ont aussi un jumeau Rust, à ouvrir avec le noyau `rust`.
 
 ```bash
 dotnet tool install --global Microsoft.dotnet-interactive
@@ -106,7 +106,7 @@ dotnet interactive jupyter install
 jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales/Integrales-01-Triangle-Scalaire-CSharp.ipynb
 ```
 
-Chaque jumeau termine par une attestation de parité. Celles des carnets 01, 03 et 04 relèvent les écarts mesurés aux références du carnet Python, section par section ; celle du carnet 02 décrit le portage et déclare ses références.
+Chaque jumeau C# termine par une attestation de parité. Celles des carnets 01, 03 et 04 relèvent les écarts mesurés aux références du carnet Python, section par section ; celle du carnet 02 décrit le portage et déclare ses références.
 
 Les carnets sont déterministes : aucun tirage aléatoire. L’environnement commun aux sous-séries est décrit dans la section « Installation » de [Physique](../README.md).
 
