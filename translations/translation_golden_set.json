@@ -1014,8 +1014,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/Probas/DecisionTheory/decision_theory_lean/README.md",
    "en": "MyIA.AI.Notebooks/Probas/DecisionTheory/decision_theory_lean/README.en.md",
-   "sha1_fr": "ee82d8b8cf1b5af03203b740f05a7202f0cb697a",
-   "sha1_en": "2c6e056c5a7f6d48b5e1cf71798c9c6505c29e48"
+   "sha1_fr": "09ecd3b0985c2a5831d810510f4ccd5b61bd62ad",
+   "sha1_en": "7235672a6671fa7d34ba40efce06503b69722853"
   },
   {
    "kind": "lean",
