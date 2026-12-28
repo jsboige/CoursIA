@@ -43,6 +43,16 @@ L'IA générative a transformé la création de contenu en 2024-2026. Un dévelo
 | 14 | 3D - Neural rendering : NeRF et ses limites | [README complet](3D/README.md) | ~3h | NeRF from scratch + cinq limitations mesurées (Pli 2 Epic #18605) |
 | 15 | AgentFramework - La série Semantic Kernel portée sur Microsoft Agent Framework | [README complet](AgentFramework/README.md) | (durée libre) | Même mécanique de jeu, orchestrateur suivant : `Agent` + `GroupChatBuilder` |
 
+## Gradation des techniques et modèle comme paramètre d'exécution
+
+Les titres de cette série nomment la **technique**, jamais le modèle : le modèle est un **paramètre d'exécution**, pas un sujet de cours. Un titre dit ce que l'on apprend à faire (« génération d'image par API », « inférence LLM locale », « séparation de sources audio ») ; le modèle réellement exécuté se lit dans la prose du carnet, ses paramètres et ses sorties commises, et son état de référence (OBS/CUR/PED) vit dans [docs/genai/model-mapping.md](../../docs/genai/model-mapping.md).
+
+Chaque sous-série (Image, Audio, Video, Texte) suit une **gradation** : Foundation, Advanced, Orchestration, Applications — un étage par palier de difficulté. Suivre le SOTA ne change donc jamais un titre ni la structure : on met à jour la ligne du modèle dans la table de correspondance, puis on ré-exécute le carnet.
+
+**Où ranger une présentation ciblée neuve** : dans l'étage de gradation qui lui correspond (par exemple une capacité d'édition d'image par prompt se range dans l'étage « édition d'image » de `Image/01-Foundation/`, pas dans un carnet nommé d'après le modèle). Une présentation ciblée peut citer le modèle en prose et dans les sorties commises, pas dans le nom de fichier. Le nom du modèle n'apparaît dans un titre que lorsque le modèle **est** le sujet (bake-off, comparaison de familles, onboarding explicitement demandé) : c'est le carve-out déclaré, écrit en prose dans le carnet.
+
+La convention complète, telle qu'appliquée aux carnets d'image, est documentée dans le README [Image/01-Foundation](Image/01-Foundation/README.md#convention-de-titre) ; elle vient de l'issue #25845.
+
 ## Activités de cours
 
 Les activités pédagogiques des cours d'IA — vulgarisation (exploration, contraintes, probabilités, théorie des jeux…) et TP d'IA générative avec leur corrigé — vivent dans [activites/](activites/README.md). Elles étaient auparavant enfouies dans `Vibe-Coding/docs/` et une partie n'existait que sur le Drive (#18223).
