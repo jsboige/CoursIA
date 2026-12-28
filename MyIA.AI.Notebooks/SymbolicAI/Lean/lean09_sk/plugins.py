@@ -14,14 +14,15 @@ from typing import Any, Dict, List, Optional
 # sur `sys.path`.
 from .state import ProofState, ProofStrategy
 
-# `lean_runner.py` est une dependance DURE du paquet, importee sans garde
-# ici comme dans `agents.py` : sans lui, `import lean09_sk` echoue en
-# `ModuleNotFoundError` de toute facon (`agents.py` est importe avant
-# `plugins.py` par `__init__.py`). Le `try/except ImportError` qui vivait ici
-# laissait croire a un repli qui n'existait pas (review Hermes #29450, delta
-# du 03/12 : code mort). Le choix d'une dependance dure est celui assume le
-# 01/12 -- le paquet n'a pas de sens sans son runner.
-from lean_runner import LeanRunner, LeanResult
+# `lean_runner.py` reste une dependance DURE du paquet, importee sans garde
+# par `agents.py` et `lean_interact_runner.py` (type `LeanResult`) : sans lui,
+# `import lean09_sk` echoue en `ModuleNotFoundError`. Le `try/except
+# ImportError` qui vivait ici laissait croire a un repli qui n'existait pas
+# (review Hermes #29450, delta du 03/12 : code mort).
+# Les verifications Lean passent par `LeanInteractRunner` (#31056) : REPL
+# vivant, messages types et buts restants rendus par le REPL (sorries,
+# ProofStep.goals) au lieu d'une sortie texte relue.
+from .lean_interact_runner import LeanInteractRunner
 
 # Import sans effet de bord : sur un poste sans `semantic_kernel`, le paquet
 # s'importe quand meme et `kernel_function` devient un decorateur neutre.
@@ -94,7 +95,7 @@ class ProofStateManagerPlugin:
         """Enregistre un résultat de vérification."""
         verif_id = self._state.add_verification(
             attempt_id, success, output, errors,
-            remaining_goals if remaining_goals else None, exec_time_ms, "subprocess"
+            remaining_goals if remaining_goals else None, exec_time_ms, "lean_interact"
         )
         status = "OK" if success else "ECHEC"
         return f"Verification {verif_id}: {status}"
@@ -142,10 +143,10 @@ class ProofStateManagerPlugin:
 class LeanSearchPlugin:
     """
     Plugin pour la recherche de lemmes dans Mathlib.
-    Utilise des patterns connus + vérification #check via lean_runner.
+    Utilise des patterns connus + vérification #check via LeanInteractRunner.
     """
 
-    def __init__(self, runner: LeanRunner):
+    def __init__(self, runner: LeanInteractRunner):
         self._runner = runner
         # Base de lemmes connus (extensible)
         self._known_lemmas = {
@@ -423,10 +424,14 @@ class LeanTacticPlugin:
 
 class LeanVerificationPlugin:
     """
-    Plugin pour la vérification des preuves avec lean_runner.
+    Plugin pour la vérification des preuves via LeanInteract (REPL Lean vivant).
+
+    Les verdicts viennent de l'etat de preuve type du REPL : messages
+    (severite, texte), buts restants (`sorries` d'une commande, `goals`
+    d'un `ProofStep`), plus de relecture d'une sortie texte.
     """
 
-    def __init__(self, runner: LeanRunner):
+    def __init__(self, runner: LeanInteractRunner):
         self._runner = runner
 
     @kernel_function(
@@ -442,10 +447,8 @@ class LeanVerificationPlugin:
             proof_tactics: La preuve (ex: "exact Nat.add_zero n")
 
         Returns:
-            JSON {success, output, errors, exec_time_ms, backend}
+            JSON {success, output, errors, remaining_goals, messages, exit_code, exec_time_ms, backend, code}
         """
-        import time
-
         # Construire le code complet
         if "by" not in proof_tactics and ":=" not in proof_tactics:
             code = f"{theorem_statement} := by {proof_tactics}"
@@ -454,17 +457,17 @@ class LeanVerificationPlugin:
         else:
             code = f"{theorem_statement} := {proof_tactics}"
 
-        start = time.time()
-        result = self._runner.run(code)
-        exec_time = (time.time() - start) * 1000
+        etat = self._runner.verify(code)
 
         return json.dumps({
-            "success": result.success,
-            "output": result.output,
-            "errors": result.errors,
-            "exit_code": result.exit_code,
-            "exec_time_ms": round(exec_time, 2),
-            "backend": result.backend,
+            "success": etat.success,
+            "output": etat.sortie,
+            "errors": "\n".join(etat.erreurs),
+            "remaining_goals": etat.buts_restants,
+            "messages": [{"severity": m.severity, "data": m.data} for m in etat.messages],
+            "exit_code": 0 if etat.success else 1,
+            "exec_time_ms": etat.exec_time_ms,
+            "backend": "lean_interact",
             "code": code
         }, indent=2, ensure_ascii=False)
 
@@ -484,32 +487,27 @@ class LeanVerificationPlugin:
             theorem_statement: L'enonce du théorème
 
         Returns:
-            JSON {tactic_valid, remaining_goals, error, exec_time_ms}
+            JSON {tactic_valid, proof_status, remaining_goals, messages, error, exec_time_ms, applied_tactics, backend}
         """
-        import time
+        # Chaque tactique est un pas de preuve (ProofStep) sur l'etat courant
+        tactiques = [t.strip() for t in (partial_proof or "").split(";") if t.strip()]
+        tactiques += [t.strip() for t in next_tactic.split(";") if t.strip()]
 
-        # Combiner les tactiques
-        if partial_proof:
-            all_tactics = f"{partial_proof}; {next_tactic}"
-        else:
-            all_tactics = next_tactic
-
-        code = f"{theorem_statement} := by {all_tactics}"
-
-        start = time.time()
-        result = self._runner.run(code)
-        exec_time = (time.time() - start) * 1000
-
-        # Analyser les goals restants
-        remaining_goals = None
-        if "unsolved goals" in result.errors.lower():
-            # Extraire les goals du message d'erreur
-            remaining_goals = result.errors
-
+        etapes = self._runner.verify_tactic(theorem_statement, tactiques)
+        echec = next((e for e in etapes if not e.valide), None)
+        derniere = etapes[-1]
+        goals = []
+        for etape in etapes:
+            if etape.valide:
+                goals = etape.goals
+        messages = derniere.messages if derniere.valide else (echec.messages if echec else [])
         return json.dumps({
-            "tactic_valid": result.success or "unsolved goals" not in result.errors.lower(),
-            "remaining_goals": remaining_goals,
-            "error": result.errors if not result.success else None,
-            "exec_time_ms": round(exec_time, 2),
-            "applied_tactics": all_tactics
+            "tactic_valid": echec is None,
+            "proof_status": derniere.proof_status if echec is None else "Error",
+            "remaining_goals": goals,
+            "messages": [{"severity": m.severity, "data": m.data} for m in messages],
+            "error": echec.erreur if echec is not None else None,
+            "exec_time_ms": round(sum(e.exec_time_ms for e in etapes), 2),
+            "applied_tactics": "; ".join(tactiques),
+            "backend": "lean_interact"
         }, indent=2, ensure_ascii=False)
