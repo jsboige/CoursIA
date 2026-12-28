@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 798f4ca32e582cf41faf9f231a7b87b8332315ff
+csharp_sha: cdc1270bb2a785732fe01e699b2a8277ce8e739a
+content_python_sha: 87e5847a7a8051dd8de69b8479352957f250a57d92b252dfb56c963cf7eed90d
+content_csharp_sha: 8ea4d5d930a16c7e04527d2d08dedf4cba4528394251f93c123f49c955f87e51
+rust_sha: 7c88ff5b10864f7dd1fbd9a3a07ca9f0ce5d373a
+content_rust_sha: 167ebf581c63758fa2520cce6536f4e6a0f3cb5c3fb2977aa5fbdbcad7355170
+reason: 'auto:nav_filter v1 — insertion canonique extended-nav-bar de [ICT-03-SelfSortingMorphogenesis-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03-SelfSortingMorphogenesis-Python.ipynb
+  (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté 7737c6e0d56e
+  / contenu 958bfc60feb1 (attestation scripts/notebook_tools/twin_pairs.d/ict-03-selfsortingmorphogenesis-c/0004-2026-12-22-myia-po-2023-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
