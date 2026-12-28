@@ -175,10 +175,24 @@ Couverture par notebook des sources fondatrices de la programmation par contrain
 | CSP-1 à 6 | Tsang, E. (1993) — *Foundations of Constraint Satisfaction*. Academic Press. La référence classique sur le modèle CSP et les algorithmes de résolution. |
 | CSP-1, CSP-2 | Russell, S., & Norvig, P. — *Artificial Intelligence: A Modern Approach* (4e éd., 2021), ch. « Constraint Satisfaction Problems ». Formalisation (X, D, C) et backtracking avec MRV/LCV. |
 | CSP-2 (Consistency) | Mackworth, A. K. (1977) — « Consistency in Networks of Relations », *Artificial Intelligence* 8(1). Origine de l'arc-consistency (AC-3). |
+| CSP-2, CSP-3, CSP-8 | Dechter, R. (2003) — *Constraint Processing*. Morgan Kaufmann. **Ancre thématique à confirmer** *(dossier de suivi dans l'issue de coordination, pas dans le materiel du depot)*. L'ouvrage couvre consistance (ch. 3-4), algorithmes de recherche (ch. 5-6), recherche locale (ch. 7), et hybridation (ch. 10). |
 | CSP-3 (Advanced) | Régin, J.-C. (1994) — « A filtering algorithm for constraints of difference in CSPs », *AAAI-94*. Le propagateur global AllDifferent. |
+| CSP-3 à CSP-9 (Handbook) | Rossi, F., van Beek, P. & Walsh, T. (dir., 2006) — *Handbook of Constraint Programming*. Elsevier. **Ancre à confirmer** *(dossier de suivi dans l'issue de coordination, pas dans le materiel du depot)*. Couverture par chapitre — consistance, scheduling, soft constraints, temporel — selon la table des matières de l'ouvrage (la série suit ce découpage). |
+| CSP-3 à CSP-8 (CP-SAT Primer) | Perron, L. & Didier, F. (Google, 2023) — *The CP-SAT Primer: Using and Understanding Google OR-Tools' CP-SAT Solver*. **Ancre à confirmer** *(dossier de suivi dans l'issue de coordination, pas dans le materiel du depot)*. Ouvrage pratique sur le solveur CP-SAT, aval de la série. |
 | CSP-6 (Hybridization) | Ohrimenko, I., Stuckey, P. J., & Codish, M. (2009) — « Propagation via Lazy Clause Generation », *Constraints* 14(3). Origine de la Lazy Clause Generation. |
+| CSP-9 (Distributed) | Yokoo, M. (2001) — *Distributed Constraint Satisfaction: Foundations of Cooperation in Multi-agent Systems*. Springer. L'ouvrage fondateur de DisCSP. Le carnet Python `CSP-9-Distributed.ipynb` cite Yokoo 1992/1995/2001 et Faltings 2005. |
+| CSP-9 (Distributed, DCOP) | Fioretto, F., Pontelli, E. & Yeoh, W. (dir., 2018) — *Distributed Constraint Processing* (lectures). **Ancre à confirmer** *(dossier de suivi dans l'issue de coordination, pas dans le materiel du depot)*. DCOP moderne et intégration avec l'apprentissage. |
 
----
+## Au-delà de CP — pont CP↔SAT↔SMT
+
+La série Part2-CSP illustre le paradigme déclaratif sous l'angle de la programmation par contraintes. Elle est bordée par deux familles voisines du dépôt, qui relèvent d'autres angles du même paradigme :
+
+- **SAT** (boolean satisfiability) — solveur DPLL/CDCL, sans théorie
+- **SMT** (SAT Modulo Theories) — SAT + théories (arithmétique, tableaux, bit-vectors, chaînes) ; résolu par Z3 (cf. séries [`SymbolicAI/SMT/Z3-Linq2Z3`](../../SymbolicAI/SMT/Z3-Linq2Z3/README.md) et [`SymbolicAI/SMT/Z3-API`](../../SymbolicAI/SMT/Z3-API/README.md))
+
+Le **Dagstuhl Seminar 19062, *Bringing CP, SAT and SMT together*** (DagRep 9.2.27, 2019, Bardin, Bjørner, Cadar, Ganesh) est la **référence commune** qui pose ce pont en termes académiques. C'est un rapport de séminaire Dagstuhl, ni un tutoriel ni un article de recherche classique — sa fonction est justement d'identifier les confluences et les angles morts entre les trois communautés. **Ancre à confirmer** *(dossier de suivi dans l'issue de coordination, pas dans le materiel du depot)*. Le titre et l'année sont des métadonnées de référence (numéro de rapport DagRep), vérifiables indépendamment du PDF.
+
+**Pourquoi cette section ici, dans Part2-CSP** : la série Part2-CSP culmine sur `CSP-6` (Hybridization) et `CSP-7` (Soft Constraints) — précisément les zones de confluence CP↔SAT. Un étudiant qui termine la série est invité à poursuivre vers Z3 (`SymbolicAI/SMT/Z3-Linq2Z3/`) et CP-SAT (`CSP-Solver/`) en gardant à l'esprit que les trois paradigmes ne sont pas étanches (cf. Dagstuhl 2019).
 
 ## Conclusion / Prochaines étapes
 
