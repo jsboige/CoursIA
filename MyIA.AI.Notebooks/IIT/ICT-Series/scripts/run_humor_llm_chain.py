@@ -686,6 +686,19 @@ def _campagne(args: argparse.Namespace, out_dir: Path, garde: GardeCommit | None
     records_cc0: list[dict[str, Any]] = []
     records_cc0_p2: list[dict[str, Any]] = []
 
+    # Journal au fil de l'eau : la chaine n'ecrit son JSON qu'en fin de
+    # script, donc un palier interrompu ne laisse **rien** (constat du
+    # 28/12/2026 : 49 minutes de service perdues). Ce journal ecrit chaque
+    # enregistrement des qu'il est produit ; une campagne interrompue laisse
+    # un fichier partiel relisible par l'instrument d'accord. Son nom est
+    # distinct de l'artefact de campagne : la garde exige qu'un arret ne
+    # laisse rien qui se lise comme une campagne terminee.
+    journal = (
+        None
+        if args.reuse_annotations
+        else chain.JournalEnregistrements(out_dir / "annotations.partial.jsonl")
+    )
+
     if args.reuse_annotations:
         # Re-analyse hors ligne : le rapport est recalcule a partir des
         # enregistrements deja produits, sans rappeler le modele. Les
@@ -732,6 +745,7 @@ def _campagne(args: argparse.Namespace, out_dir: Path, garde: GardeCommit | None
             corpus="humour_banc",
             label_of=lambda item: str(item["label"]),
             workers=args.workers,
+            journal=journal,
         )
         print(f"bras A : {len(records_p1)} items etiquetes")
 
@@ -750,6 +764,7 @@ def _campagne(args: argparse.Namespace, out_dir: Path, garde: GardeCommit | None
             variant="controle",
             corpus="humour_banc",
             workers=args.workers,
+            journal=journal,
         )
         print(f"bras B : {len(records_p2)} items relus (controle)")
 
@@ -762,6 +777,7 @@ def _campagne(args: argparse.Namespace, out_dir: Path, garde: GardeCommit | None
             annotator_name=name_aug,
             corpus="humour_banc",
             workers=args.workers,
+            journal=journal,
         )
         print(f"bras C : {len(records_aug)} paraphrases (augmentees)")
 
@@ -779,6 +795,7 @@ def _campagne(args: argparse.Namespace, out_dir: Path, garde: GardeCommit | None
                 corpus=CC0_DATASET,
                 in_evaluation_set=False,
                 workers=args.workers,
+                journal=journal,
             )
             cc0_control = cc0_items[: args.cc0_control_size]
             _avant_passe(garde, "bras D (controle CC0)")
@@ -790,6 +807,7 @@ def _campagne(args: argparse.Namespace, out_dir: Path, garde: GardeCommit | None
                 corpus=CC0_DATASET,
                 in_evaluation_set=False,
                 workers=args.workers,
+                journal=journal,
             )
             all_records += records_cc0 + records_cc0_p2
             print(f"bras D : {len(records_cc0)} items CC0 (dont {len(records_cc0_p2)} relus)")
@@ -813,6 +831,16 @@ def _campagne(args: argparse.Namespace, out_dir: Path, garde: GardeCommit | None
         written = chain.write_campaign(all_records, jsonl_path)
         reread = read_annotations_jsonl(jsonl_path)
         print(f"annotations : {written} ecrits, {len(reread)} relus par l'instrument")
+        if journal is not None:
+            # La campagne est complete : le fichier partiel cede la place a
+            # l'artefact canonique. Le compte compare le journal (ecriture au
+            # fil de l'eau) a la reecriture : ils doivent porter le meme
+            # nombre, sinon une partie des enregistrements a ete perdue.
+            print(
+                f"journal : {journal.n_ecrits} enregistrements ecrits au fil de l'eau"
+                f" ({written} a la reecriture)"
+            )
+            journal.terminer(complet=True)
         if cc0_provenance is not None:
             (out_dir / "dataset.provenance.json").write_text(
                 json.dumps(cc0_provenance, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
