@@ -1573,7 +1573,7 @@ class MultiAgentSorryProver:
             # FX-12 (#6790 pathology 3): count of build-verified *structural*
             # edits (file_replace_lines / file_insert_lines whose build_check
             # passed; since passe 36 (#1453) also a file_replace_sorry whose
-            # build check reached a new sorry-count low). Distinct from
+            # build check passed and lowered the sorry count). Distinct from
             # ``structural_progress`` (a boolean
             # success-gate decision) and from ``iterations``/``attempts``
             # (tactic-submission turns): a run that aborted after 1 build-
@@ -2633,7 +2633,7 @@ class AutonomousProver:
             # FX-12 (#6790 pathology 3): count of build-verified *structural*
             # edits (file_replace_lines / file_insert_lines whose build_check
             # passed; since passe 36 (#1453) also a file_replace_sorry whose
-            # build check reached a new sorry-count low). Distinct from
+            # build check passed and lowered the sorry count). Distinct from
             # ``structural_progress`` (boolean success
             # gate) and ``iterations``/``attempts`` (tactic-submission turns):
             # a run that aborted after a build-verified structural edit reports

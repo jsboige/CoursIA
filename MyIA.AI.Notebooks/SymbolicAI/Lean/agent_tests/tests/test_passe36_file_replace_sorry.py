@@ -418,7 +418,7 @@ def test_les_entrees_sont_celles_de_la_passe_36():
 # --- l'organe : compteur FX-12 et verrou « zéro sorry » -------------------
 
 
-def test_file_replace_sorry_compte_un_nouveau_bas_et_verrouille_zero(
+def test_file_replace_sorry_compte_une_baisse_et_verrouille_zero(
         tmp_path, monkeypatch):
     trace = _Recorder()
     target, state, tools, verifier = _scene(tmp_path, monkeypatch, trace=trace)
@@ -439,7 +439,8 @@ def test_file_replace_sorry_compte_un_nouveau_bas_et_verrouille_zero(
     assert trace.roles("TacticTools").count("zero_sorry_reached") == 1
 
 
-def test_le_compteur_ne_bouge_pas_sans_nouveau_bas(tmp_path, monkeypatch):
+def test_chaque_baisse_verifiee_compte_comme_auteur_candidat(
+        tmp_path, monkeypatch):
     target, _state, tools, _verifier = _scene(tmp_path, monkeypatch)
 
     tools.file_replace_sorry(SORRY_LINE, PASS36_PROOF)            # 1 -> 0
@@ -451,10 +452,26 @@ def test_le_compteur_ne_bouge_pas_sans_nouveau_bas(tmp_path, monkeypatch):
 
     again = json.loads(tools.file_replace_sorry(SORRY_LINE, PASS36_PROOF))
 
-    # 1 -> 0 une seconde fois : le bas de 0 est déjà connu, rien ne compte.
+    # 1 -> 0 une seconde fois : la baisse compte à nouveau. Le compteur dit
+    # qu'une baisse a un auteur ; c'est la porte FX-13 qui juge la preuve.
     assert again["build_check"] == "passed"
     assert _text(target) == _delivered()
-    assert tools._structural_edits_verified == 2
+    assert tools._structural_edits_verified == 3
+
+
+def test_un_build_propre_sans_baisse_ne_compte_pas(tmp_path, monkeypatch):
+    target, _state, tools, _verifier = _scene(tmp_path, monkeypatch)
+    # Le remplacement garde un sorry : le build passe, le compte ne baisse pas.
+    keeps_a_sorry = "  have hne : δ ≠ 1 := ne_of_lt h1\n  sorry"
+
+    out = json.loads(tools.file_replace_sorry(SORRY_LINE, keeps_a_sorry))
+
+    assert "error" not in out
+    assert out["build_check"] == "passed"
+    assert out["new_sorry_count"] == 1
+    assert count_real_sorries(_text(target)) == 1
+    assert tools._structural_edits_verified == 0
+    assert tools._zero_sorry_reached is False
 
 
 def test_un_build_rompu_ne_compte_pas_et_remet_le_fichier(
