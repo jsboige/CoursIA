@@ -569,12 +569,15 @@ def test_un_fichier_porteur_d_une_mention_generique_reste_vivant(consommateur):
     assert not cov.is_derived(consommateur)
 
 
-def test_les_formes_path_et_relpath_ne_s_inscrivent_jamais():
-    """Seules `tail` (queue partagee) et `basename` (carnets jouets d'un test)
-    peuvent porter une mention neutralisee : un chemin complet qui ne resout
-    pas est un orphelin."""
+def test_un_chemin_a_etages_ne_s_inscrit_jamais():
+    """Seuls une queue partagee, un nom nu ou le nom d'un voisin (relpath sans
+    barre) peuvent porter une mention neutralisee : un chemin complet qui ne
+    resout pas est un orphelin."""
     for formes in REGISTRES.generic_mentions.values():
-        assert set(formes) <= {"tail", "basename"}
+        assert set(formes) <= {"tail", "basename", "relpath"}
+        # Un consommateur voisin du fichier retire : son chemin relatif EST le
+        # nom nu. Seul ce cas s'inscrit ; un relpath a etages reste un orphelin.
+        assert all("/" not in j for j in formes.get("relpath", ()))
         for jetons in formes.values():
             assert jetons and len(set(jetons)) == len(jetons)
 
