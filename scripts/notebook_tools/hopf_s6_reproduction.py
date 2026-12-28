@@ -73,6 +73,11 @@ def shell_argv() -> list[str]:
     return ["bash", "-c"]
 
 
+def shell_name() -> str:
+    """Nom du shell lance, pour les messages : WSL sous Windows, bash ailleurs."""
+    return "WSL" if sys.platform == "win32" else shell_argv()[0]
+
+
 def shell_env() -> dict:
     """Arguments d'environnement de subprocess.run pour ``shell_argv``.
 
@@ -279,7 +284,8 @@ def wsl(cmd: str, timeout: int = 120) -> str:
         **shell_env(),
     )
     if proc.returncode != 0:
-        raise RuntimeError(f"WSL command failed (rc={proc.returncode}): {cmd}\n{proc.stderr}")
+        raise RuntimeError(
+            f"{shell_name()} command failed (rc={proc.returncode}): {cmd}\n{proc.stderr}")
     return proc.stdout.strip()
 
 
@@ -434,6 +440,11 @@ def cmd_check() -> int:
 
 
 def cmd_full(dry_run: bool) -> int:
+    if not dry_run and sys.platform not in ("win32", "linux"):
+        print("refus: full demande Linux (sous Windows : WSL), le bac a sable Landrun "
+              "n'existant que sous Linux. full --dry-run affiche le protocole.",
+              file=sys.stderr)
+        return 2
     print("Full reproduction protocol (see docstring for hardware notes):")
     for step in FULL_PROTOCOL:
         print(f"  $ {step}")
@@ -445,7 +456,13 @@ def cmd_full(dry_run: bool) -> int:
         print(f"\n$ {step}")
         # Pas de timeout court ici (wsl() en applique un de 120 s) : les builds
         # Challenge/Solution et le comparator durent bien plus longtemps.
-        proc = subprocess.run([*shell_argv(), step], **shell_env())
+        try:
+            proc = subprocess.run([*shell_argv(), step], **shell_env())
+        except FileNotFoundError:
+            print(f"\nrefus: {shell_name()} introuvable (commande '{shell_argv()[0]}' "
+                  "absente du PATH) : rien n'a ete execute pour cette etape.",
+                  file=sys.stderr)
+            return 127
         if proc.returncode != 0:
             print(f"\nStep failed (rc={proc.returncode}): {step}", file=sys.stderr)
             return proc.returncode

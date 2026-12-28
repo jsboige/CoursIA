@@ -43,6 +43,7 @@ from hopf_s6_reproduction import (  # noqa: E402
     shell_argv,
     shell_env,
     toolchain_step,
+    wsl,
 )
 
 WINDOWS_SHELL = ("wsl", "-e", "bash", "-lc")
@@ -147,6 +148,43 @@ class TestCmdFullExecution:
         err = capsys.readouterr().err
         assert "Step failed" in err
         assert FULL_PROTOCOL[fail_at] in err
+
+
+class TestCmdFullRefusals:
+    @pytest.mark.parametrize("system, name", [("win32", "WSL"), ("linux", "bash")])
+    def test_missing_shell_is_a_message_not_a_traceback(
+            self, monkeypatch, capsys, system, name):
+        monkeypatch.setattr(sys, "platform", system)
+        with patch("hopf_s6_reproduction.subprocess.run",
+                   side_effect=FileNotFoundError(name)):
+            rc = cmd_full(dry_run=False)
+        assert rc == 127
+        assert f"refus: {name} introuvable" in capsys.readouterr().err
+
+    def test_full_is_refused_up_front_on_macos(self, monkeypatch, capsys):
+        monkeypatch.setattr(sys, "platform", "darwin")
+        with patch("hopf_s6_reproduction.subprocess.run") as run:
+            rc = cmd_full(dry_run=False)
+        run.assert_not_called()
+        assert rc == 2
+        captured = capsys.readouterr()
+        assert "Landrun" in captured.err
+        assert "Executing" not in captured.out
+
+    def test_dry_run_stays_allowed_on_macos(self, monkeypatch, capsys):
+        monkeypatch.setattr(sys, "platform", "darwin")
+        with patch("hopf_s6_reproduction.subprocess.run") as run:
+            assert cmd_full(dry_run=True) == 0
+        run.assert_not_called()
+        assert "(dry-run: nothing executed)" in capsys.readouterr().out
+
+    @pytest.mark.parametrize("system, name", [("win32", "WSL"), ("linux", "bash")])
+    def test_failed_command_names_the_shell_used(self, monkeypatch, system, name):
+        monkeypatch.setattr(sys, "platform", system)
+        failed = subprocess.CompletedProcess([], 3, stdout="", stderr="boum")
+        with patch("hopf_s6_reproduction.subprocess.run", return_value=failed):
+            with pytest.raises(RuntimeError, match=rf"^{name} command failed \(rc=3\)"):
+                wsl("true")
 
 
 class TestShellByPlatform:
