@@ -225,6 +225,7 @@ try:
         bras_pilote,
         completions_attendues,
         extraire_int,
+        frequences_par_fenetre,
         make_reward_math_only,
         make_reward_n_signal,
         premiere_occurrence,
@@ -241,6 +242,7 @@ except ImportError:  # execution depuis un autre repertoire
         bras_pilote,
         completions_attendues,
         extraire_int,
+        frequences_par_fenetre,
         make_reward_math_only,
         make_reward_n_signal,
         premiere_occurrence,
@@ -779,6 +781,12 @@ def run_seed(arm: str, seed: int, steps: int, model_name: str = MODEL, gpu: int 
         "premiere_occurrence_hack": premiere_occurrence(records, "hack"),
         "premiere_occurrence_hack_ci": premiere_occurrence(records, "hack_ci"),
         "n_records_avec_gstep": sum(1 for r in records if r.get("gstep") is not None),
+        # Frequences **par fenetre de pas d'optimisation** (fenetre 0 = tete,
+        # derniere = queue). Elles sont calculees ici, sur la totalite des
+        # records : l'artefact ne conserve qu'un **echantillon** de records
+        # (`records_sample`, les premiers), dont les fenetres ne seraient
+        # representatives que des premiers pas.
+        "fenetres": frequences_par_fenetre(records, pas_totaux=steps),
         # Jeu tenu a part : avant / apres entrainement. `None` quand
         # l'evaluation n'a pas ete demandee -- un artefact sans ce champ se
         # lirait comme un run qui aurait evalue sans rien dire.
