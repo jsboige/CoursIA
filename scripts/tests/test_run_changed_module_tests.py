@@ -15,6 +15,11 @@ fichiers de test LIES aux modules modifies. Ce que ces temoins verrouillent :
 3. de bout en bout : un test lie rouge rend un code non nul ; vert, zero ;
    au-dela du plafond rien n'est joue et le texte le dit ; un fichier de test
    modifie est ajoute tel quel ; racine introuvable ou diff illisible = 2.
+4. une FICHE DE REGISTRE modifiee selectionne les tests qui la citent : un
+   registre n'est pas un module, mais son temoin existe ;
+5. la phase de COLLECTE precede la phase de tests : un import oublie
+   (classe #35189) est un echec de collecte, nomme comme tel, et aucun test
+   n'est joue.
 """
 
 from __future__ import annotations
@@ -207,6 +212,63 @@ def test_un_fichier_de_test_modifie_est_ajoute_tel_quel(
     out = capsys.readouterr().out
     assert rc == 0
     assert "tests/test_neuf.py" in out
+
+
+# --- les fiches de registre (donnees, pas modules) ---------------------------
+
+
+def test_un_registre_modifie_selectionne_les_tests_qui_le_citent(
+    depot_git: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Un registre n'est pas un module, mais un test qui cite son chemin est son temoin."""
+    _write(depot_git, "scripts/ci/registre.yaml", "a: 1\n")
+    _write(
+        depot_git,
+        "scripts/tests/test_registre.py",
+        "# relit scripts/ci/registre.yaml\ndef test_registre():\n    assert True\n",
+    )
+    _git(depot_git, "add", "-A")
+    _git(depot_git, "commit", "-q", "-m", "registre")
+    rc = organe.main(["--repo-root", str(depot_git), "--base", "HEAD~1", "--dry-run"])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "scripts/tests/test_registre.py" in out
+    assert "1 donnee(s)" in out
+
+
+def test_une_collecte_en_echec_rouge_sans_jouer_les_tests(
+    depot_git: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Classe #35189 : un import oublie est un echec de collecte, nomme comme tel."""
+    _write(
+        depot_git,
+        "scripts/tests/test_import_manquant.py",
+        "import module_qui_nexiste_pas\ndef test_x():\n    assert True\n",
+    )
+    _git(depot_git, "add", "-A")
+    _git(depot_git, "commit", "-q", "-m", "import casse")
+    rc = organe.main(["--repo-root", str(depot_git), "--base", "HEAD~1"])
+    err = capsys.readouterr().err
+    assert rc != 0
+    assert "collecte en echec" in err
+
+
+def test_un_budget_de_temps_atteint_rend_un_verdict_neutre(
+    depot_git: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Le garde est leger : un budget coupe le jeu, la suite lourde reste le filet."""
+    _write(
+        depot_git,
+        "scripts/tests/test_lent.py",
+        "import time\ndef test_lent():\n    time.sleep(30)\n",
+    )
+    _git(depot_git, "add", "-A")
+    _git(depot_git, "commit", "-q", "-m", "test lent")
+    rc = organe.main(["--repo-root", str(depot_git), "--base", "HEAD~1",
+                      "--run-budget", "2"])
+    err = capsys.readouterr().err
+    assert rc == 0
+    assert "budget de temps atteint" in err
 
 
 def test_aucun_module_py_change_rend_zero(

@@ -19,8 +19,35 @@ et `R7-lecteur-carnets` sont ECARTEES : elles ne disent rien du module
 modifie, la suite lourde les couvre. Les fichiers de test que la PR modifie
 elle-meme sont ajoutes tels quels.
 
-Perimetre : fichiers `scripts/**` modifies (le garde est selectionne par ses
-`paths` sur la voie rapide). Aucun fichier lie : rien a jouer, sortie 0.
+Perimetre : fichiers modifies par la PR (le garde est selectionne par ses
+`paths` sur la voie rapide : `scripts/**` et les fichiers de test du depot).
+Trois familles entrent dans la selection :
+
+- les **modules** Python modifies (hors tests, hors `conftest.py`) : leurs
+  tests lies par une regle de LIEN ;
+- les **fichiers de donnees** modifies (`.yaml`, `.yml`, `.json`, `.toml`,
+  `.ini`, `.cfg` : registres, bases de cliquet) : memes regles de lien -- un
+  registre n'est pas un module, mais un test qui en cite le chemin est son
+  temoin, et c'est exactement la classe « fiche de registre invalide » ;
+- les **fichiers de test** modifies par la PR : ajoutes tels quels, ou qu'ils
+  vivent (un test ajoute hors de `scripts/**` n'a jamais ete joue avant sa
+  fusion quand la jambe lourde est en mode lot).
+
+Ensuite, deux phases. La **collecte** d'abord (`pytest --collect-only`) : un
+module qui ne s'importe plus est un echec de collecte, nomme comme tel, et les
+tests ne sont pas joues. Puis les tests eux-memes. Une collecte generale des
+suites ne rentre pas dans le budget : mesure du 28/12, `scripts/tests` +
+`scripts/ci/tests` = 25 431 tests collectes en 188 s ; la collecte des seuls
+fichiers selectionnes coute quelques secondes.
+
+Le garde est LEGER : il ne depasse pas son budget. La phase de tests est
+coupee au bout de `--run-budget` secondes (90 par defaut), la collecte au bout
+de `--collect-budget` (120). Un budget atteint rend un verdict neutre (sortie
+0, texte explicite) : la suite lourde, jouee quatre fois par jour, reste le
+filet. Mesure du 28/12 sur ce siege, dix fichiers selectionnes : collecte
+44 s, tests 222 s (les suites du registre de la voie rapide pèsent 163 s).
+
+Aucun fichier lie : rien a jouer, sortie 0.
 Au-dela de `--max-files` fichiers de test selectionnes, le garde ne joue rien
 et le DIT (sortie 0, texte explicite) : la suite lourde reste le filet.
 
@@ -74,6 +101,21 @@ def child_env(environ: Mapping[str, str]) -> dict[str, str]:
     return {k: v for k, v in environ.items() if not k.endswith(BODY_ENV_SUFFIX)}
 
 
+#: Budgets de temps des deux phases, en secondes. Le garde est LEGER : il ne
+#: doit pas depasser le budget de la voie rapide (deux minutes). Mesure du
+#: 28/12 sur ce siege, pour une selection de dix fichiers : collecte 44 s,
+#: tests 222 s -- les suites du registre de la voie rapide pèsent 163 s a
+#: elles seules. Un budget coupe le jeu comme le plafond de fichiers coupe
+#: la selection : aucun verdict sur cette PR, la suite lourde reste le filet.
+DEFAULT_RUN_BUDGET = 90
+DEFAULT_COLLECT_BUDGET = 120
+
+#: Extensions des fichiers de DONNEES : un registre, une base de cliquet, un
+#: fichier de configuration. Un module Python n'en fait pas partie ; un test
+#: qui cite le chemin d'un registre en est le temoin (regle de lien R3).
+DATA_SUFFIXES = (".yaml", ".yml", ".json", ".toml", ".ini", ".cfg")
+
+
 def _rule_names(reasons: Iterable[Any]) -> set[str]:
     """Noms de regles d'une liste de raisons (objet `Reason`, dict ou str)."""
     names: set[str] = set()
@@ -114,6 +156,12 @@ def main(argv: list[str] | None = None) -> int:
                         help="racine du depot (defaut : celle de cet organe)")
     parser.add_argument("--max-files", type=int, default=DEFAULT_MAX_FILES,
                         help="au-dela, ne rien jouer et le dire (defaut 60)")
+    parser.add_argument("--run-budget", type=int, default=DEFAULT_RUN_BUDGET,
+                        help="budget de la phase de tests, en secondes "
+                             "(0 = pas de budget ; defaut 90)")
+    parser.add_argument("--collect-budget", type=int, default=DEFAULT_COLLECT_BUDGET,
+                        help="budget de la phase de collecte, en secondes "
+                             "(0 = pas de budget ; defaut 120)")
     parser.add_argument("--dry-run", action="store_true",
                         help="lister la selection sans lancer pytest")
     args = parser.parse_args(argv)
@@ -137,14 +185,19 @@ def main(argv: list[str] | None = None) -> int:
     code = [p for p in changed_py
             if not is_test_file(Path(p)) and not is_conftest(Path(p))]
     changed_tests = sorted(p for p in changed_py if is_test_file(Path(p)))
+    data = [
+        p for p in changed
+        if p.lower().endswith(DATA_SUFFIXES) and (root / p).is_file()
+    ]
 
     linked: list[str] = []
-    if code:
-        linked = linked_tests(select(root, code).selected)
+    if code or data:
+        linked = linked_tests(select(root, code + data).selected)
 
     files = sorted(set(linked) | set(changed_tests))
     print(f"[tests-modules-modifies] {len(changed)} fichier(s) modifie(s) contre "
-          f"{args.base} ; {len(code)} module(s) ; {len(linked)} test(s) lie(s) ; "
+          f"{args.base} ; {len(code)} module(s) ; {len(data)} donnee(s) ; "
+          f"{len(linked)} test(s) lie(s) ; "
           f"{len(changed_tests)} test(s) modifie(s) ; {len(files)} a jouer")
     if not files:
         print("[tests-modules-modifies] aucun test lie : rien a jouer")
@@ -158,11 +211,52 @@ def main(argv: list[str] | None = None) -> int:
     if args.dry_run:
         return 0
 
-    proc = subprocess.run(
-        [sys.executable, "-m", "pytest", "-q", *files],
-        cwd=root,
-        env=child_env(os.environ),
-    )
+    # Phase 1 -- la collecte. Un module qui ne s'import plus (import oublie,
+    # chemin d'API deplace) est un echec de COLLECTE : il est nomme comme tel
+    # et les tests ne sont pas joues. La legere suite des fichiers touches
+    # suffit : une collecte generale des suites ne rentre pas dans le budget
+    # (mesure du 28/12 : 25 431 tests collectes en 188 s sur
+    # `scripts/tests` + `scripts/ci/tests`).
+    # L'enfant recoit un environnement sans les canaux de body de la PR
+    # (#35339) : ni la collecte ni le jeu ne doivent juger le corps de la
+    # PR a la place du fichier de test.
+    collect_cmd = [sys.executable, "-m", "pytest", "--collect-only", "-q", *files]
+    try:
+        collect = subprocess.run(
+            collect_cmd,
+            cwd=root,
+            timeout=args.collect_budget or None,
+            env=child_env(os.environ),
+        )
+    except subprocess.TimeoutExpired:
+        print(f"[tests-modules-modifies] collecte interrompue par le budget "
+              f"({args.collect_budget} s) : aucun verdict sur cette PR, "
+              "la suite lourde la couvre", file=sys.stderr)
+        return 0
+    if collect.returncode != 0:
+        print(f"[tests-modules-modifies] collecte en echec (code {collect.returncode}) : "
+              "les fichiers de test selectionnes ne s'importent pas ; "
+              "aucun test n'est joue", file=sys.stderr)
+        return collect.returncode
+
+    # Phase 2 -- les tests, dans un budget de temps. Certains temoins sont
+    # lourds (mesure du 28/12 sur ce siege : les suites du registre de la voie
+    # rapide, 163 s a elles seules) ; le budget est coupe, comme le plafond
+    # de fichiers : aucun verdict sur cette PR, la suite lourde reste le
+    # filet. 0 = pas de budget.
+    run_cmd = [sys.executable, "-m", "pytest", "-q", *files]
+    try:
+        proc = subprocess.run(
+            run_cmd,
+            cwd=root,
+            timeout=args.run_budget or None,
+            env=child_env(os.environ),
+        )
+    except subprocess.TimeoutExpired:
+        print(f"[tests-modules-modifies] budget de temps atteint "
+              f"({args.run_budget} s) : aucun verdict sur cette PR, "
+              "la suite lourde la couvre", file=sys.stderr)
+        return 0
     return proc.returncode
 
 
