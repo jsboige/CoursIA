@@ -1,0 +1,512 @@
+# Conformité différentielle de Complexity-06d-AaronsonAmbainis-VariableInfluente (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c18: figure côté Python, 5 ligne(s) de son texte mesurée(s)
+#     Complété à la main le 2026-12-28 (PR #35207, point P3-2 de la review) : le jumeau Rust imprime
+#     2 lignes de plus dans cette cellule, le commentaire de sa figure (a), que le jumeau Python
+#     trace par matplotlib sans l'imprimer (lignes 6 et 7 : échantillon et extrêmes de la courbe de
+#     majorité, puis borne PSI). Elles n'ont pas d'oracle croisé : c18_fig6 et c18_fig7 les mesurent
+#     côté Rust seul (référence rust, côtés Python et C# déclarés absents dans la même cellule).
+#     C'est une garde de régression sur des valeurs écrites en dur dans le motif, pas une conformité
+#     entre jumeaux ; ces valeurs ont été recalculées une fois indépendamment en Python avant d'être
+#     écrites (78 = 80 points de la grille moins 2 doublons d'arrondi ; maxInf par le binôme central,
+#     contrôlé par 1/sqrt(pi k) ; c_PM/d^6 ; sortie du cadre à 1e-12).
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c12_text : valeur non comparée, déclarée par la spec (#34588 comment 8054583834, Tolerances, cellule 12) : forme seulement : les deux valeurs du milieu sont des résidus d'arrondi -- 12 morceaux mesurés
+- name: "Complexity-06d-AaronsonAmbainis-VariableInfluente"
+  family: "SciencesCalcul/Informatique/Complexity"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-Rust.ipynb
+  measures:
+    - id: c3_text
+      description: "Sortie de la cellule 3, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 3 diffère du texte Python (ligne 1 : « c_AA=0.002545, c_PM=7.952E-005, ratio minimal=1.3029, hypoth… » contre « c_AA = 8*sqrt(15)/(125*pi^4) = 0.002545 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c6_text
+      description: "Sortie de la cellule 6, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 6 diffère du texte Python (ligne 1 : « Parseval vérifié ; tribus degré=6, somme influences=1.688 » contre « Controle Parseval : Inf_i[p] = 4 * sum_{S contient i} p_hat(… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c9_text
+      description: "Sortie de la cellule 9, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 9 diffère du texte Python (ligne 1 : « famille | d | variance | max influence | somme influences | … » contre « famille         d      Var   maxInf SommeInf  c V^2.5/d^6   … » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c12_text_l1p1
+      description: "Sortie de la cellule 12, ligne 1, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : les deux valeurs du milieu sont des résidus d'arrondi » (#34588 comment 8054583834, Tolerances, cellule 12))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m:^(p\\(x\\)\\ apres\\ une\\ requete\\ :\\ \\[1\\.00000000e\\+00)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+1\\.00000000e\\+00\\]\\ \\ \\-\\-\\ 1\\ si\\ bits\\ egaux,\\ 0\\ sinon[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "(?m:^(p\\(x\\)\\ apres\\ une\\ requete\\ :\\ \\[1\\.00000000e\\+00)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+1\\.00000000e\\+00\\]\\ \\ \\-\\-\\ 1\\ si\\ bits\\ egaux,\\ 0\\ sinon[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 12 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c12_text_l1p2
+      description: "Sortie de la cellule 12, ligne 1, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : les deux valeurs du milieu sont des résidus d'arrondi » (#34588 comment 8054583834, Tolerances, cellule 12))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m:^p\\(x\\)\\ apres\\ une\\ requete\\ :\\ \\[1\\.00000000e\\+00[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(1\\.00000000e\\+00\\]\\ \\ \\-\\-\\ 1\\ si\\ bits\\ egaux,\\ 0\\ sinon)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "(?m:^p\\(x\\)\\ apres\\ une\\ requete\\ :\\ \\[1\\.00000000e\\+00[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(1\\.00000000e\\+00\\]\\ \\ \\-\\-\\ 1\\ si\\ bits\\ egaux,\\ 0\\ sinon)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 12 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c12_text_l2
+      description: "Sortie de la cellule 12, ligne 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : les deux valeurs du milieu sont des résidus d'arrondi » (#34588 comment 8054583834, Tolerances, cellule 12))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m:^(degre\\ =\\ 2\\ \\(=\\ 2T\\ avec\\ T=1\\)\\ ;\\ Var\\ =\\ 0\\.250\\ ;\\ Inf\\ =\\ \\[1\\.\\ 1\\.\\])[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "(?m:^(degre\\ =\\ 2\\ \\(=\\ 2T\\ avec\\ T=1\\)\\ ;\\ Var\\ =\\ 0\\.250\\ ;\\ Inf\\ =\\ \\[1\\.\\ 1\\.\\])[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 12 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c12_text_l3
+      description: "Sortie de la cellule 12, ligne 3 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : les deux valeurs du milieu sont des résidus d'arrondi » (#34588 comment 8054583834, Tolerances, cellule 12))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m:^(meme\\ circuit,\\ acceptation\\ trop\\ large\\ \\(tout\\ le\\ secteur\\ w=0\\)\\ :\\ p\\ =\\ \\[1\\.\\ 1\\.\\ 1\\.\\ 1\\.\\]\\ \\ \\-\\-\\ ne\\ voit\\ rien)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "(?m:^(meme\\ circuit,\\ acceptation\\ trop\\ large\\ \\(tout\\ le\\ secteur\\ w=0\\)\\ :\\ p\\ =\\ \\[1\\.\\ 1\\.\\ 1\\.\\ 1\\.\\]\\ \\ \\-\\-\\ ne\\ voit\\ rien)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 12 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c12_text_l4
+      description: "Sortie de la cellule 12, ligne 4 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : les deux valeurs du milieu sont des résidus d'arrondi » (#34588 comment 8054583834, Tolerances, cellule 12))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m:^(meilleur\\ arbre\\ classique\\ a\\ 1\\ requete\\ :\\ exactitude\\ 0\\.500\\ \\-\\-\\ le\\ quantique\\ :\\ 1\\.000)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "(?m:^(meilleur\\ arbre\\ classique\\ a\\ 1\\ requete\\ :\\ exactitude\\ 0\\.500\\ \\-\\-\\ le\\ quantique\\ :\\ 1\\.000)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 12 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c12_text_l5
+      description: "Sortie de la cellule 12, ligne 5 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : les deux valeurs du milieu sont des résidus d'arrondi » (#34588 comment 8054583834, Tolerances, cellule 12))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m:^(T=1\\ essai\\ 0:\\ degre=2\\ \\(borne\\ 2T=2\\)\\ ;\\ Var=1\\.38e\\-02\\ ;\\ maxInf=2\\.78e\\-02)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "(?m:^(T=1\\ essai\\ 0:\\ degre=2\\ \\(borne\\ 2T=2\\)\\ ;\\ Var=1\\.38e\\-02\\ ;\\ maxInf=2\\.78e\\-02)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 12 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c12_text_l6
+      description: "Sortie de la cellule 12, ligne 6 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : les deux valeurs du milieu sont des résidus d'arrondi » (#34588 comment 8054583834, Tolerances, cellule 12))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m:^(T=1\\ essai\\ 1:\\ degre=2\\ \\(borne\\ 2T=2\\)\\ ;\\ Var=1\\.01e\\-02\\ ;\\ maxInf=1\\.85e\\-02)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "(?m:^(T=1\\ essai\\ 1:\\ degre=2\\ \\(borne\\ 2T=2\\)\\ ;\\ Var=1\\.01e\\-02\\ ;\\ maxInf=1\\.85e\\-02)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 12 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c12_text_l7
+      description: "Sortie de la cellule 12, ligne 7 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : les deux valeurs du milieu sont des résidus d'arrondi » (#34588 comment 8054583834, Tolerances, cellule 12))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m:^(T=2\\ essai\\ 0:\\ degre=4\\ \\(borne\\ 2T=4\\)\\ ;\\ Var=1\\.45e\\-02\\ ;\\ maxInf=2\\.60e\\-02)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "(?m:^(T=2\\ essai\\ 0:\\ degre=4\\ \\(borne\\ 2T=4\\)\\ ;\\ Var=1\\.45e\\-02\\ ;\\ maxInf=2\\.60e\\-02)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 12 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c12_text_l8
+      description: "Sortie de la cellule 12, ligne 8 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : les deux valeurs du milieu sont des résidus d'arrondi » (#34588 comment 8054583834, Tolerances, cellule 12))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m:^(T=2\\ essai\\ 1:\\ degre=4\\ \\(borne\\ 2T=4\\)\\ ;\\ Var=1\\.26e\\-02\\ ;\\ maxInf=2\\.57e\\-02)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "(?m:^(T=2\\ essai\\ 1:\\ degre=4\\ \\(borne\\ 2T=4\\)\\ ;\\ Var=1\\.26e\\-02\\ ;\\ maxInf=2\\.57e\\-02)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 12 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c12_text_l9
+      description: "Sortie de la cellule 12, ligne 9 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : les deux valeurs du milieu sont des résidus d'arrondi » (#34588 comment 8054583834, Tolerances, cellule 12))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m:^(T=3\\ essai\\ 0:\\ degre=6\\ \\(borne\\ 2T=6\\)\\ ;\\ Var=1\\.26e\\-02\\ ;\\ maxInf=2\\.44e\\-02)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "(?m:^(T=3\\ essai\\ 0:\\ degre=6\\ \\(borne\\ 2T=6\\)\\ ;\\ Var=1\\.26e\\-02\\ ;\\ maxInf=2\\.44e\\-02)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 12 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c12_text_l10
+      description: "Sortie de la cellule 12, ligne 10 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : les deux valeurs du milieu sont des résidus d'arrondi » (#34588 comment 8054583834, Tolerances, cellule 12))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m:^(T=3\\ essai\\ 1:\\ degre=6\\ \\(borne\\ 2T=6\\)\\ ;\\ Var=1\\.32e\\-02\\ ;\\ maxInf=2\\.50e\\-02)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "(?m:^(T=3\\ essai\\ 1:\\ degre=6\\ \\(borne\\ 2T=6\\)\\ ;\\ Var=1\\.32e\\-02\\ ;\\ maxInf=2\\.50e\\-02)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 12 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c12_text_structure
+      description: "Sortie de la cellule 12 : ordre des lignes et des jetons identique au jumeau Python (tolérance « forme seulement : les deux valeurs du milieu sont des résidus d'arrondi » (#34588 comment 8054583834, Tolerances, cellule 12) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\A\\s*\\s*(p\\(x\\))[ \\t\\f\\v]+apres[ \\t\\f\\v]+une[ \\t\\f\\v]+requete[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[1\\.00000000e\\+00[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+1\\.00000000e\\+00\\][ \\t\\f\\v]+\\-\\-[ \\t\\f\\v]+1[ \\t\\f\\v]+si[ \\t\\f\\v]+bits[ \\t\\f\\v]+egaux,[ \\t\\f\\v]+0[ \\t\\f\\v]+sinon[ \\t]*\\r?\\n[ \\t]*degre[ \\t\\f\\v]+=[ \\t\\f\\v]+2[ \\t\\f\\v]+\\(=[ \\t\\f\\v]+2T[ \\t\\f\\v]+avec[ \\t\\f\\v]+T=1\\)[ \\t\\f\\v]+;[ \\t\\f\\v]+Var[ \\t\\f\\v]+=[ \\t\\f\\v]+0\\.250[ \\t\\f\\v]+;[ \\t\\f\\v]+Inf[ \\t\\f\\v]+=[ \\t\\f\\v]+\\[1\\.[ \\t\\f\\v]+1\\.\\][ \\t]*\\r?\\n[ \\t]*meme[ \\t\\f\\v]+circuit,[ \\t\\f\\v]+acceptation[ \\t\\f\\v]+trop[ \\t\\f\\v]+large[ \\t\\f\\v]+\\(tout[ \\t\\f\\v]+le[ \\t\\f\\v]+secteur[ \\t\\f\\v]+w=0\\)[ \\t\\f\\v]+:[ \\t\\f\\v]+p[ \\t\\f\\v]+=[ \\t\\f\\v]+\\[1\\.[ \\t\\f\\v]+1\\.[ \\t\\f\\v]+1\\.[ \\t\\f\\v]+1\\.\\][ \\t\\f\\v]+\\-\\-[ \\t\\f\\v]+ne[ \\t\\f\\v]+voit[ \\t\\f\\v]+rien[ \\t]*\\r?\\n[ \\t]*meilleur[ \\t\\f\\v]+arbre[ \\t\\f\\v]+classique[ \\t\\f\\v]+a[ \\t\\f\\v]+1[ \\t\\f\\v]+requete[ \\t\\f\\v]+:[ \\t\\f\\v]+exactitude[ \\t\\f\\v]+0\\.500[ \\t\\f\\v]+\\-\\-[ \\t\\f\\v]+le[ \\t\\f\\v]+quantique[ \\t\\f\\v]+:[ \\t\\f\\v]+1\\.000[ \\t]*\\r?\\n[ \\t]*T=1[ \\t\\f\\v]+essai[ \\t\\f\\v]+0:[ \\t\\f\\v]+degre=2[ \\t\\f\\v]+\\(borne[ \\t\\f\\v]+2T=2\\)[ \\t\\f\\v]+;[ \\t\\f\\v]+Var=1\\.38e\\-02[ \\t\\f\\v]+;[ \\t\\f\\v]+maxInf=2\\.78e\\-02[ \\t]*\\r?\\n[ \\t]*T=1[ \\t\\f\\v]+essai[ \\t\\f\\v]+1:[ \\t\\f\\v]+degre=2[ \\t\\f\\v]+\\(borne[ \\t\\f\\v]+2T=2\\)[ \\t\\f\\v]+;[ \\t\\f\\v]+Var=1\\.01e\\-02[ \\t\\f\\v]+;[ \\t\\f\\v]+maxInf=1\\.85e\\-02[ \\t]*\\r?\\n[ \\t]*T=2[ \\t\\f\\v]+essai[ \\t\\f\\v]+0:[ \\t\\f\\v]+degre=4[ \\t\\f\\v]+\\(borne[ \\t\\f\\v]+2T=4\\)[ \\t\\f\\v]+;[ \\t\\f\\v]+Var=1\\.45e\\-02[ \\t\\f\\v]+;[ \\t\\f\\v]+maxInf=2\\.60e\\-02[ \\t]*\\r?\\n[ \\t]*T=2[ \\t\\f\\v]+essai[ \\t\\f\\v]+1:[ \\t\\f\\v]+degre=4[ \\t\\f\\v]+\\(borne[ \\t\\f\\v]+2T=4\\)[ \\t\\f\\v]+;[ \\t\\f\\v]+Var=1\\.26e\\-02[ \\t\\f\\v]+;[ \\t\\f\\v]+maxInf=2\\.57e\\-02[ \\t]*\\r?\\n[ \\t]*T=3[ \\t\\f\\v]+essai[ \\t\\f\\v]+0:[ \\t\\f\\v]+degre=6[ \\t\\f\\v]+\\(borne[ \\t\\f\\v]+2T=6\\)[ \\t\\f\\v]+;[ \\t\\f\\v]+Var=1\\.26e\\-02[ \\t\\f\\v]+;[ \\t\\f\\v]+maxInf=2\\.44e\\-02[ \\t]*\\r?\\n[ \\t]*T=3[ \\t\\f\\v]+essai[ \\t\\f\\v]+1:[ \\t\\f\\v]+degre=6[ \\t\\f\\v]+\\(borne[ \\t\\f\\v]+2T=6\\)[ \\t\\f\\v]+;[ \\t\\f\\v]+Var=1\\.32e\\-02[ \\t\\f\\v]+;[ \\t\\f\\v]+maxInf=2\\.50e\\-02\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "\\A\\s*\\s*(p\\(x\\))[ \\t\\f\\v]+apres[ \\t\\f\\v]+une[ \\t\\f\\v]+requete[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[1\\.00000000e\\+00[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)[ \\t\\f\\v]+1\\.00000000e\\+00\\][ \\t\\f\\v]+\\-\\-[ \\t\\f\\v]+1[ \\t\\f\\v]+si[ \\t\\f\\v]+bits[ \\t\\f\\v]+egaux,[ \\t\\f\\v]+0[ \\t\\f\\v]+sinon[ \\t]*\\r?\\n[ \\t]*degre[ \\t\\f\\v]+=[ \\t\\f\\v]+2[ \\t\\f\\v]+\\(=[ \\t\\f\\v]+2T[ \\t\\f\\v]+avec[ \\t\\f\\v]+T=1\\)[ \\t\\f\\v]+;[ \\t\\f\\v]+Var[ \\t\\f\\v]+=[ \\t\\f\\v]+0\\.250[ \\t\\f\\v]+;[ \\t\\f\\v]+Inf[ \\t\\f\\v]+=[ \\t\\f\\v]+\\[1\\.[ \\t\\f\\v]+1\\.\\][ \\t]*\\r?\\n[ \\t]*meme[ \\t\\f\\v]+circuit,[ \\t\\f\\v]+acceptation[ \\t\\f\\v]+trop[ \\t\\f\\v]+large[ \\t\\f\\v]+\\(tout[ \\t\\f\\v]+le[ \\t\\f\\v]+secteur[ \\t\\f\\v]+w=0\\)[ \\t\\f\\v]+:[ \\t\\f\\v]+p[ \\t\\f\\v]+=[ \\t\\f\\v]+\\[1\\.[ \\t\\f\\v]+1\\.[ \\t\\f\\v]+1\\.[ \\t\\f\\v]+1\\.\\][ \\t\\f\\v]+\\-\\-[ \\t\\f\\v]+ne[ \\t\\f\\v]+voit[ \\t\\f\\v]+rien[ \\t]*\\r?\\n[ \\t]*meilleur[ \\t\\f\\v]+arbre[ \\t\\f\\v]+classique[ \\t\\f\\v]+a[ \\t\\f\\v]+1[ \\t\\f\\v]+requete[ \\t\\f\\v]+:[ \\t\\f\\v]+exactitude[ \\t\\f\\v]+0\\.500[ \\t\\f\\v]+\\-\\-[ \\t\\f\\v]+le[ \\t\\f\\v]+quantique[ \\t\\f\\v]+:[ \\t\\f\\v]+1\\.000[ \\t]*\\r?\\n[ \\t]*T=1[ \\t\\f\\v]+essai[ \\t\\f\\v]+0:[ \\t\\f\\v]+degre=2[ \\t\\f\\v]+\\(borne[ \\t\\f\\v]+2T=2\\)[ \\t\\f\\v]+;[ \\t\\f\\v]+Var=1\\.38e\\-02[ \\t\\f\\v]+;[ \\t\\f\\v]+maxInf=2\\.78e\\-02[ \\t]*\\r?\\n[ \\t]*T=1[ \\t\\f\\v]+essai[ \\t\\f\\v]+1:[ \\t\\f\\v]+degre=2[ \\t\\f\\v]+\\(borne[ \\t\\f\\v]+2T=2\\)[ \\t\\f\\v]+;[ \\t\\f\\v]+Var=1\\.01e\\-02[ \\t\\f\\v]+;[ \\t\\f\\v]+maxInf=1\\.85e\\-02[ \\t]*\\r?\\n[ \\t]*T=2[ \\t\\f\\v]+essai[ \\t\\f\\v]+0:[ \\t\\f\\v]+degre=4[ \\t\\f\\v]+\\(borne[ \\t\\f\\v]+2T=4\\)[ \\t\\f\\v]+;[ \\t\\f\\v]+Var=1\\.45e\\-02[ \\t\\f\\v]+;[ \\t\\f\\v]+maxInf=2\\.60e\\-02[ \\t]*\\r?\\n[ \\t]*T=2[ \\t\\f\\v]+essai[ \\t\\f\\v]+1:[ \\t\\f\\v]+degre=4[ \\t\\f\\v]+\\(borne[ \\t\\f\\v]+2T=4\\)[ \\t\\f\\v]+;[ \\t\\f\\v]+Var=1\\.26e\\-02[ \\t\\f\\v]+;[ \\t\\f\\v]+maxInf=2\\.57e\\-02[ \\t]*\\r?\\n[ \\t]*T=3[ \\t\\f\\v]+essai[ \\t\\f\\v]+0:[ \\t\\f\\v]+degre=6[ \\t\\f\\v]+\\(borne[ \\t\\f\\v]+2T=6\\)[ \\t\\f\\v]+;[ \\t\\f\\v]+Var=1\\.26e\\-02[ \\t\\f\\v]+;[ \\t\\f\\v]+maxInf=2\\.44e\\-02[ \\t]*\\r?\\n[ \\t]*T=3[ \\t\\f\\v]+essai[ \\t\\f\\v]+1:[ \\t\\f\\v]+degre=6[ \\t\\f\\v]+\\(borne[ \\t\\f\\v]+2T=6\\)[ \\t\\f\\v]+;[ \\t\\f\\v]+Var=1\\.32e\\-02[ \\t\\f\\v]+;[ \\t\\f\\v]+maxInf=2\\.50e\\-02\\s*\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 12 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c15_text
+      description: "Sortie de la cellule 15, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 15 diffère du texte Python (ligne 1 : « Degré un : moyenne, égalité maxInf=Var² » contre « degre 1 -- f = moyenne des x_i (echelle +-1) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c18_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 18"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(tribus\\ :\\ Var,\\ maxInf\\ et\\ degre\\ en\\ formule\\ fermee\\ =\\ calcul\\ direct\\ sur\\ le\\ cube,\\ 7\\ tailles\\ \\(n\\ de\\ 4\\ a\\ 15\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(tribus\\ :\\ Var,\\ maxInf\\ et\\ degre\\ en\\ formule\\ fermee\\ =\\ calcul\\ direct\\ sur\\ le\\ cube,\\ 7\\ tailles\\ \\(n\\ de\\ 4\\ a\\ 15\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 18 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c18_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 18"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(tribus\\ equilibrees\\ :\\ Var\\ entre\\ 0\\.9756\\ et\\ 1\\.0000\\ ;\\ d\\ de\\ 6\\ a\\ 2\\.23e\\+10)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(tribus\\ equilibrees\\ :\\ Var\\ entre\\ 0\\.9756\\ et\\ 1\\.0000\\ ;\\ d\\ de\\ 6\\ a\\ 2\\.23e\\+10)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 18 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c18_fig3
+      description: "Ligne 3 du texte imprimé avec la figure de la cellule 18"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(pente\\ de\\ log\\ maxInf\\ en\\ log\\ d\\ \\(d\\ >\\ 10\\^3\\)\\ :\\ majorite\\ \\-0\\.5000\\ ;\\ tribus\\ \\-0\\.9236\\ ;\\ tribus,\\ maxInf\\ /\\ ln\\ d\\ :\\ \\-0\\.9924)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(pente\\ de\\ log\\ maxInf\\ en\\ log\\ d\\ \\(d\\ >\\ 10\\^3\\)\\ :\\ majorite\\ \\-0\\.5000\\ ;\\ tribus\\ \\-0\\.9236\\ ;\\ tribus,\\ maxInf\\ /\\ ln\\ d\\ :\\ \\-0\\.9924)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 18 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c18_fig4
+      description: "Ligne 4 du texte imprimé avec la figure de la cellule 18"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(tribus\\ :\\ maxInf\\ \\*\\ d\\ /\\ ln\\ d\\ entre\\ 0\\.766\\ et\\ 0\\.873\\ \\(d\\ >\\ 10\\^3\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(tribus\\ :\\ maxInf\\ \\*\\ d\\ /\\ ln\\ d\\ entre\\ 0\\.766\\ et\\ 0\\.873\\ \\(d\\ >\\ 10\\^3\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(tribus\\ :\\ maxInf\\ \\*\\ d\\ /\\ ln\\ d\\ entre\\ 0\\.766\\ et\\ 0\\.873\\ \\(d\\ >\\ 10\\^3\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c18_fig5
+      description: "Ligne 5 du texte imprimé avec la figure de la cellule 18"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(tribus\\ :\\ maxInf\\ /\\ borne\\ PSI\\ entre\\ 1\\.8e\\+08\\ et\\ 1\\.5e\\+57)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(tribus\\ :\\ maxInf\\ /\\ borne\\ PSI\\ entre\\ 1\\.8e\\+08\\ et\\ 1\\.5e\\+57)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(tribus\\ :\\ maxInf\\ /\\ borne\\ PSI\\ entre\\ 1\\.8e\\+08\\ et\\ 1\\.5e\\+57)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c18_fig6
+      description: "Ligne 6 du texte imprimé par la cellule 18, propre au jumeau Rust : nombre de points, extrêmes et échantillon de la courbe de majorité de la figure (a), que le jumeau Python trace par matplotlib sans imprimer ce commentaire ; mesure d'un seul côté (garde de régression sur des valeurs écrites en dur dans le motif), l'écart est déclaré, pas comparé"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 18
+          absent: "la cellule 18 du jumeau Python n'imprime aucune ligne « figure (a) » : sa figure est tracée par matplotlib ; côté déclaré absent, mesuré à la main le 2026-12-28"
+          pattern: "figure \\(a\\) - majorite : [^\\n]*"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(?m:^[ \\t]*(figure\\ \\(a\\)\\ \\-\\ majorite\\ :\\ 78\\ points\\ traces,\\ d\\ de\\ 3e\\+00\\ a\\ 2\\.00e\\+10,\\ maxInf\\ de\\ 5\\.00e\\-01\\ a\\ 5\\.64e\\-06\\ ;\\ echantillon\\ d=3e\\+00\\ :\\ maxInf=5\\.000e\\-01,\\ d=3e\\+05\\ :\\ maxInf=1\\.434e\\-03)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 18
+          absent: "la cellule 18 du jumeau CSharp n'imprime aucune ligne « figure (a) » : sa figure est tracée par matplotlib ; côté déclaré absent, mesuré à la main le 2026-12-28"
+          pattern: "figure \\(a\\) - majorite : [^\\n]*"
+          transform: text
+    - id: c18_fig7
+      description: "Ligne 7 du texte imprimé par la cellule 18, propre au jumeau Rust : valeurs de la borne PSI c_PM/d^6 portée sur la figure (a) et degré où elle sort du cadre ; mesure d'un seul côté (garde de régression sur des valeurs écrites en dur dans le motif), l'écart est déclaré, pas comparé"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 18
+          absent: "la cellule 18 du jumeau Python n'imprime aucune ligne « figure (a) » : sa figure est tracée par matplotlib ; côté déclaré absent, mesuré à la main le 2026-12-28"
+          pattern: "figure \\(a\\) - borne PSI[^\\n]*"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(?m:^[ \\t]*(figure\\ \\(a\\)\\ \\-\\ borne\\ PSI\\ c_PM/d\\^6\\ :\\ d=1\\ \\->\\ 7\\.95e\\-05,\\ d=10\\ \\->\\ 7\\.95e\\-11,\\ d=100\\ \\->\\ 7\\.95e\\-17\\ ;\\ elle\\ sort\\ du\\ cadre\\ vers\\ d=21\\ et\\ vaut\\ 8e\\-65\\ a\\ d\\ =\\ 1e10)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 18
+          absent: "la cellule 18 du jumeau CSharp n'imprime aucune ligne « figure (a) » : sa figure est tracée par matplotlib ; côté déclaré absent, mesuré à la main le 2026-12-28"
+          pattern: "figure \\(a\\) - borne PSI[^\\n]*"
+          transform: text
+    - id: c21_text
+      description: "Sortie de la cellule 21, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 21 diffère du texte Python (ligne 1 : « famille d K* π²d² sens 4d² L L<=K Lj/borne 3e/borne infl/bor… » contre « famille         d      K*   pi2d2 somme|df|  4d2      L  L<=… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c24_text
+      description: "Sortie de la cellule 24, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 24 diffère du texte Python (ligne 1 : « d=1, n=4: degré=1, K*=2.000, borne exacte=2.000, 2d²=2, π²d²… » contre « d=1 n=4: degre=1 ; K*=2.000 ; n(1-T_d(1-2/n))=2.000 ; 2d^2=2… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c27_text
+      description: "Sortie de la cellule 27, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 27 diffère du texte Python (ligne 1 : « dictateur        min||l||=1.000, 4E+E-=1.0000, maxInf=1.0000… » contre « dictateur      min||l||=1.000 ; 4*E[.]E[.]=1.0000 <= maxInf=… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c30_text
+      description: "Sortie de la cellule 30, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 30 diffère du texte Python (ligne 1 : « Seuil de variance : 0.00050 » contre « seuil d'arret de l'algorithme C : Var <= eps^2*delta/2 = 0.0… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c33_text
+      description: "Sortie de la cellule 33, texte identique au jumeau Python (segment 1/1 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "\\A\\s*(.*?)\\s*(?m:^adresse_2\\+\\d+(?:[.,]\\d+)?\\ \\ \\ \\ s=3\\ ;\\ s\\^2=9\\ ;\\ deg=3\\ ;\\ sensibilite\\ moyenne=2\\.000\\r?$)"
+          transform: text
+        rust:
+          cell: 33
+          pattern: "\\A\\s*(.*?)\\s*(?m:^adresse_2\\+\\d+(?:[.,]\\d+)?\\ \\ \\ \\ s=3\\ ;\\ s\\^2=9\\ ;\\ deg=3\\ ;\\ sensibilite\\ moyenne=2\\.000\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 33 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_text
+      description: "Sortie de la cellule 38, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 38 diffère du texte Python (ligne 1 : « Exercice 1 à compléter » contre « Exercice 1 a completer : implementer vers_pm » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c40_text
+      description: "Sortie de la cellule 40, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 40
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 40 diffère du texte Python (ligne 1 : « Exercice 2 à compléter » contre « Exercice 2 a completer : implementer ratio_minimal » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c42_text
+      description: "Sortie de la cellule 42, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 42
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 42
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 42 diffère du texte Python (ligne 1 : « Exercice 3 à compléter » contre « Exercice 3 a completer : implementer rangee_ou_en_zero » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
