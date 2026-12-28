@@ -1,6 +1,6 @@
 # Kernels & Runtime — Cluster CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-12-24
+> REFERENCE — vivante — dernière révision 2026-12-28
 
 Document de référence détaillant l'inventaire kernels obligatoire sur toute machine du cluster (cf CLAUDE.md règle H.2).
 
@@ -290,21 +290,24 @@ La plupart des carnets Rust ne demandent rien de plus : leurs crates se téléch
 
 | Crate, dans la ligne `:dep` | Carnets | Ce qu'il faut | Message si cela manque |
 |---|---|---|---|
-| `z3` sans option | `Z3-08`, `09`, `12` (crate 0.25.0, non essayée avec cette recette), `13`, `13b`, `17`, `18`, `19`, `Sudoku-12` | la bibliothèque du paquet Python `z3-solver`, ci-dessous | ``linking with `cc` failed`` |
+| `z3` sans option | `Z3-01b`, `03`, `08`, `09`, `10`, `12`, `13`, `13b`, `14`, `15`, `17`, `18`, `19`, `Sudoku-12` | la bibliothèque du paquet Python `z3-solver`, ci-dessous | ``linking with `cc` failed`` |
 | `z3` avec `features = ["gh-release"]` | `Z3-11`, `CSP-10`, `Coalitions-01`, `GameTheory-13e`, `ChoixSocial-04`, `08`, `09`, `10` | rien à installer, mais un accès à `api.github.com` à chaque démarrage du noyau : la crate y cherche l'archive de Z3 | ``failed to run custom build command for `z3-sys` `` |
 | `cp_sat` | `CSP-04`, `App-01`, `Sudoku-10` | OR-Tools C++, ci-dessous | `OR-Tools installation not found` |
 | `highs` | `Coalitions-07`, `GameTheory-04j`, `04k`, `05c`, `17e`, `App-17` | `sudo apt install build-essential cmake libclang-dev` : HiGHS est compilé depuis ses sources par la première cellule, et un carnet complet a pris de cinq à sept minutes sur une machine de quatre cœurs déjà occupée | erreur de `cmake`, ou `libclang` introuvable (messages non mesurés) |
 | `plotters` avec ses options par défaut | `Sudoku-18`, `18b` | `sudo apt install pkg-config libfontconfig1-dev` | ``The system library `fontconfig` required by crate `yeslogic-fontconfig-sys` was not found`` |
-| `j4rs` | `Argumentation-00-Setup-Tweety-Rust`, `Tweety-11-Causal-Rust` | Java et les JAR de Tweety, que le dépôt ne suit pas : le carnet `Tweety-01-Setup-Python` les télécharge ([README de la série](../../MyIA.AI.Notebooks/SymbolicAI/Tweety/README.md)) | la cellule qui démarre la JVM affiche l'erreur (non mesuré) |
+| `j4rs` | `Argumentation-00-Setup-Tweety-Rust`, `Tweety-11-Causal-Rust` | Java et les JAR de Tweety, que le dépôt ne suit pas : le carnet `Tweety-01-Setup-Python` les télécharge ([README de la série](../../MyIA.AI.Notebooks/SymbolicAI/Tweety/README.md)) | le noyau s'arrête sur la cellule qui démarre la JVM : `signal 6 (SIGABRT)` (mesuré sur `Tweety-11`) |
 
-**Z3.** Le paquet `libz3-dev` d'Ubuntu 24.04 porte la version 4.8.12, et la crate demande au moins 4.13.3. Le paquet Python `z3-solver` contient une version récente de la même bibliothèque ; deux variables suffisent à la désigner, dans le terminal qui lance ensuite Jupyter :
+**Z3.** Le paquet Python `z3-solver` contient une version récente de la bibliothèque ; trois variables suffisent à la désigner, dans le terminal qui lance ensuite Jupyter :
 
 ```bash
 pip install z3-solver
 export Z3_LIBRARY_PATH_OVERRIDE="$(python -c 'import pathlib, z3; print(pathlib.Path(z3.__file__).parent / "lib")')"
+export Z3_NO_PKG_CONFIG=1   # sinon un libz3-dev déjà installé passe devant
 export LD_LIBRARY_PATH="$Z3_LIBRARY_PATH_OVERRIDE:$LD_LIBRARY_PATH"   # macOS : DYLD_LIBRARY_PATH (non mesuré)
 jupyter lab
 ```
+
+Mesuré le 2026-12-28 avec `z3-solver` 5.5.0 : les quatorze carnets du tableau s'exécutent en entier. Le paquet `libz3-dev` d'Ubuntu 24.04, resté à la version 4.8.12, ne le remplace pas : treize carnets s'exécutent, certains avec d'autres résultats affichés que ceux du dépôt, et `Z3-12` s'arrête sur `dlopen failed`, parce que la fonction `Z3_mk_real_int64` manque à cette version.
 
 **OR-Tools (`cp_sat`).** L'archive officielle se décompacte où l'on veut ; choisir celle de sa distribution sur la [page de la version 9.15](https://github.com/google/or-tools/releases/tag/v9.15) :
 
