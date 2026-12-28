@@ -59,7 +59,36 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--check-align", type=Path, default=None,
                    help="trace SAE/J-Lens de référence : l'égalité exacte des "
                         "__tokens par prompt est exigée avant l'écriture.")
+    p.add_argument("--prompts-file", type=Path, default=None,
+                   help="jeu de prompts externe (JSON : {nom_de_set: [prompt, "
+                        "...]}) ; remplace le jeu de référence "
+                        "extract_sae_traces.PROMPT_SETS. Sert aux lectures "
+                        "d'état sur un corpus propre (ex. historiques de jeu).")
     return p.parse_args()
+
+
+def load_prompt_sets(path: Path) -> dict[str, list[str]]:
+    """Charge un jeu de prompts externe.
+
+    Contrat : JSON objet non vide, chaque valeur est une liste non vide de
+    chaines non vides ; le nom du set devient le préfixe des clés de trace
+    (``<set>__<i>__tokens`` / ``__resid``).
+    """
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        sys.exit(f"ERREUR: jeu de prompts illisible ({path}) : {exc}")
+    if not isinstance(payload, dict) or not payload:
+        sys.exit(f"ERREUR: {path} doit contenir un objet JSON non vide "
+                 "de la forme {nom_de_set: [prompt, ...]}.")
+    sets: dict[str, list[str]] = {}
+    for name, prompts in payload.items():
+        if (not isinstance(prompts, list) or not prompts
+                or not all(isinstance(p, str) and p.strip() for p in prompts)):
+            sys.exit(f"ERREUR: set '{name}' de {path} : liste non vide de "
+                     "chaînes non vides attendue.")
+        sets[str(name)] = list(prompts)
+    return sets
 
 
 def make_control_permutation(embedding: torch.Tensor,
@@ -111,7 +140,11 @@ def main() -> None:
     handle = layers[args.layer].register_forward_hook(capture)
 
     sets: dict[str, list[str]] = dict(PROMPT_SETS)
-    if args.stage == "smoke":
+    if args.prompts_file is not None:
+        sets = load_prompt_sets(args.prompts_file)
+        if args.stage == "smoke":
+            sets = {name: prompts[:1] for name, prompts in sets.items()}
+    elif args.stage == "smoke":
         sets = {"code_python": PROMPT_SETS["code_python"][:1],
                 "prose_fr": PROMPT_SETS["prose_fr"][:1]}
 
@@ -182,6 +215,8 @@ def main() -> None:
         "control_convention": ("permutation seedée des lignes d'input "
                                "embeddings (variant control)"),
         "prompt_sets": {k: len(v) for k, v in sets.items()},
+        "prompt_source": (str(args.prompts_file) if args.prompts_file is not None
+                          else "extract_sae_traces.PROMPT_SETS"),
         "n_tokens_total": tok_total,
         "aligns_with": ["ict21_sae_layer16_trained.npz",
                         "ict24_jlens_layer16_trained.npz"],
