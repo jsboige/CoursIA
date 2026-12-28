@@ -99500,9 +99500,9 @@ MyIA.AI.Notebooks/ML/Vision/Scattering/WS-03-Synthese-Scattering-vs-ResNet-Pytho
 - **Exercices du carnet** : où l'invariance du ResNet s'installe (layer3), concaténer construit et appris, la courbe de rareté des données.
 - **Lecture** : Bruna & Mallat (2013) et Mallat (2012) sont cités dans le « Pour aller plus loin » de WS-00c — la théorie de la stabilité qui court sur tout le bloc.
 - **La feuille de route** : l'issue fondatrice du bloc porte le parcours complet ; le README de la sous-série en donne la navigation.",,,,,,,,240f0bba36e5d7e8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb,835f4a3b,markdown,fr,2d393cdc4732e5ba,"# Lab 1 - Les Bases de la Data Science en Python
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb,835f4a3b,markdown,fr,9e41ca46b57e7dc7,"# Lab 1 - Les Bases de la Data Science en Python
 
-**Navigation** : [Index](../../README.md) | [Suivant >>](../../Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb)
+**Navigation** : [Index](../../README.md) | [Suivant >>](../../Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb)
 
 ## Objectifs d'apprentissage
 
@@ -99518,7 +99518,7 @@ A la fin de ce laboratoire, vous saurez :
 - Bibliothèques : pandas, matplotlib, scikit-learn
 - Aucune expérience préalable en Data Science requise
 
-### Durée estimée : 30-40 minutes",,,,,,,,2d393cdc4732e5ba,,,,,,,,,,,,,,,
+### Durée estimée : 30-40 minutes",,,,,,,,9e41ca46b57e7dc7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb,15325427,markdown,fr,431f9804fc92496e,"## Introduction à Pandas
 
 Pandas est la bibliothèque de référence pour la manipulation de données en Python. Elle introduit
@@ -99873,7 +99873,7 @@ if prediction_a is not None and prediction_b is not None:
 else:
     print(""Exercice à compléter : filtrez les DataFrames et entraînez les modèles"")
 ",,,,,,,,b687ec4065786169,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb,c90eacd2,markdown,fr,07aa4353324fecc3,"## Conclusion : De la Data aux Agents IA
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb,c90eacd2,markdown,fr,5446d0ab7efccadc,"## Conclusion : De la Data aux Agents IA
 
 Félicitations ! Vous avez exploré les briques fondamentales de la Data Science en Python : charger et manipuler des données avec Pandas, les visualiser, et même faire une prédiction simple avec un modèle de Machine Learning.
 
@@ -99888,13 +99888,13 @@ Ce laboratoire constitue la base technique essentielle pour construire des syst�
 
 ***
 
-**Navigation** : [Index](../../README.md) | [Suivant >> Lab 2 - RFP Analysis](../../Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb)",,,,,,,,07aa4353324fecc3,,,,,,,,,,,,,,,
+**Navigation** : [Index](../../README.md) | [Suivant >> Lab 2 - RFP Analysis](../../Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb)",,,,,,,,5446d0ab7efccadc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb,cell-99ebb962,markdown,fr,456ed9abcf66aa68,"## References
 
 - Pedregosa, F., Varoquaux, G., Gramfort, A., et al. (2011). *Scikit-learn: Machine Learning in Python*. Journal of Machine Learning Research 12, pp. 2825-2830. arXiv:1201.0490. https://arxiv.org/abs/1201.0490
 - McKinney, W. (2010). *Data Structures for Statistical Computing in Python*. SciPy 2010 proceedings, pp. 51-56.
 - Harris, C.R., Millman, K.J., et al. (2020). *Array programming with NumPy*. Nature 585, pp. 357-362.",,,,,,,,456ed9abcf66aa68,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,d6923f62,markdown,fr,4b97c18737adb515,"# Lab 2 - Analyser un Appel d'Offre avec l'IA
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,d6923f62,markdown,fr,4b97c18737adb515,"# Lab 2 - Analyser un Appel d'Offre avec l'IA
 
 **Navigation** : [Lab 1 <<](../../../Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb) | [Index](../../README.md) | [>> Lab 3](../Lab3-CV-Screening/AgD-03-CV-Screening-Python.ipynb)
 
@@ -99912,7 +99912,7 @@ MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/L
 - Connaissance de base de LangChain
 
 ### Durée estimée : 45-60 minutes",,,,,,,,4b97c18737adb515,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,41e8e92d,markdown,fr,535a939591a54cd4,"## Cas d'usage
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,41e8e92d,markdown,fr,535a939591a54cd4,"## Cas d'usage
 
 Dans le monde de l'avant-vente, la réactivité et la pertinence sont des facteurs clés de succès. Répondre à un appel d'offre (RFP - Request for Proposal) est un processus chronophage qui demande de bien cerner les besoins du client pour proposer une solution adaptée. 
 
@@ -99921,9 +99921,9 @@ Ce laboratoire démontre comment une IA agentique simple peut accélérer drasti
 1.  Lire et comprendre un appel d'offre.
 2.  En extraire les informations stratégiques.
 3.  Générer une première ébauche de proposition technique.",,,,,,,,535a939591a54cd4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,d04128bc,markdown,fr,b971a6387a85a02e,"- **Étape 1 :** Charger le document d'appel d'offre
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,d04128bc,markdown,fr,b971a6387a85a02e,"- **Étape 1 :** Charger le document d'appel d'offre
 ",,,,,,,,b971a6387a85a02e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,cce8d28f,code,fr,10ae22426fa103a4,"import warnings
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,cce8d28f,code,fr,10ae22426fa103a4,"import warnings
 warnings.filterwarnings('ignore', category=DeprecationWarning)
 from langchain_community.document_loaders import TextLoader
 
@@ -99932,7 +99932,7 @@ loader = TextLoader('./appel_offre.txt', encoding='utf-8')
 document = loader.load()
 
 print(document[0].page_content)",,,,,,,,10ae22426fa103a4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,ae09d1c0,markdown,fr,afc50e675f43ea0d,"### Lecture du résultat
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,ae09d1c0,markdown,fr,afc50e675f43ea0d,"### Lecture du résultat
 
 La sortie imprime le texte brut de l'appel d'offre : l'entreprise « Global Retail » y recherche un prestataire pour développer un système de prévision des ventes de ses produits phares, avec des modèles de Machine Learning (séries temporelles) et la livraison d'un dashboard interactif, à livrer avant la fin du T4 2025, afin de réduire les surplus de stocks de 15 %.
 
@@ -99943,7 +99943,7 @@ Nous allons définir un `PromptTemplate` qui guidera le LLM pour qu'il identifie
 #### LCEL — LangChain Expression Language
 
 La chaîne est assemblée avec **LCEL** (*LangChain Expression Language*), la syntaxe déclarative introduite par LangChain en 2023 pour composer des briques (prompt, modèle, parseur) via l'opérateur tube `|`. Chaque brique implémente l'interface `Runnable`, ce qui rend la chaîne homogène et lui donne *de facto* le support du *batch*, de l'asynchrone et du *streaming*. LCEL remplace l'ancienne classe `LLMChain` : on écrit désormais `prompt | llm` plutôt qu'un objet `LLMChain(prompt, llm)`. C'est exactement ce pattern (`extraction_prompt | llm`) que nous utilisons ci-dessous. Pour le cadre général LangChain (chaînes, *tools*, mémoire), voir la référence bibliographique du Lab 8 (H. Chase, 2022).",,,,,,,,afc50e675f43ea0d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,cbce3c96,code,fr,5ad2465c10bf5550,"from langchain_core.prompts import ChatPromptTemplate
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,cbce3c96,code,fr,5ad2465c10bf5550,"from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
 
 # Initialiser le modèle
@@ -99976,13 +99976,13 @@ extraction_prompt = ChatPromptTemplate.from_template(extraction_template)
 extraction_chain = extraction_prompt | llm
 
 print(""Chaîne d'extraction créée."")",,,,,,,,5ad2465c10bf5550,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,aaa2262f,markdown,fr,070166fd420b86df,"### Lecture du résultat
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,aaa2262f,markdown,fr,070166fd420b86df,"### Lecture du résultat
 
 La sortie confirme que l'assemblage LCEL `extraction_prompt | llm` est opérationnel : la chaîne attend le texte du document pour être invoquée.
 
 - **Étape 3 :** Exécuter la chaîne et extraire les points clés
 ",,,,,,,,070166fd420b86df,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,63d887da,code,fr,1be823e2c47d285a,"import json
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,63d887da,code,fr,1be823e2c47d285a,"import json
 
 # Utiliser invoke() au lieu de run() et extraire le contenu
 response = extraction_chain.invoke({""document_text"": document[0].page_content})
@@ -99991,13 +99991,13 @@ extracted_data = json.loads(raw_result)
 
 print(""Informations extraites de l'appel d'offre :\n"")
 print(json.dumps(extracted_data, indent=2, ensure_ascii=False))",,,,,,,,1be823e2c47d285a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,a860ab14,markdown,fr,76787492ef1f3f33,"### Lecture du résultat
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,a860ab14,markdown,fr,76787492ef1f3f33,"### Lecture du résultat
 
 La sortie présente les informations extraites sous forme de JSON. Vérifiez que les champs attendus sont remplis et que l'objectif, les exigences et la date correspondent au texte de l'appel d'offres : leur contenu peut varier selon la réponse du modèle.
 
 - **Étape 4 :** Créer une chaîne de génération de proposition
 ",,,,,,,,76787492ef1f3f33,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,b01c6b1f,code,fr,f14e3a7e6eef46c4,"# Créer le template de prompt pour la génération avec ChatPromptTemplate (API moderne)
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,b01c6b1f,code,fr,f14e3a7e6eef46c4,"# Créer le template de prompt pour la génération avec ChatPromptTemplate (API moderne)
 generation_template = """"""
 Agis en tant qu'architecte de solutions IA. En te basant sur les informations extraites de l'appel d'offre, rédige une ébauche de proposition technique en 3 points clairs et concis.
 
@@ -100020,23 +100020,23 @@ generation_prompt = ChatPromptTemplate.from_template(generation_template)
 generation_chain = generation_prompt | llm
 
 print(""Chaîne de génération créée."")",,,,,,,,f14e3a7e6eef46c4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,73c7309b,markdown,fr,5f898e43f6dee7eb,"### Lecture du résultat
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,73c7309b,markdown,fr,5f898e43f6dee7eb,"### Lecture du résultat
 
 La sortie confirme l'assemblage `generation_prompt | llm` : la chaîne de génération est prête à recevoir les champs extraits à l'étape précédente.
 
 - **Étape 5 :** Exécution de la génération
 
 Maintenant que notre chaîne de génération est configurée, nous allons l'exécuter avec les données extraites précédemment. Le LLM va synthétiser une proposition structurée en trois volets (approche, technologies, livrables) adaptée aux besoins spécifiques du client.",,,,,,,,5f898e43f6dee7eb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,59d16d6f,code,fr,fe85ae0402c7f6a7,"# Exécuter la chaîne de génération avec invoke() et extraire le contenu
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,59d16d6f,code,fr,fe85ae0402c7f6a7,"# Exécuter la chaîne de génération avec invoke() et extraire le contenu
 response = generation_chain.invoke(extracted_data)
 proposition = response.content
 
 print(""--- ÉBAUCHE DE PROPOSITION TECHNIQUE ---\n"")
 print(proposition)",,,,,,,,fe85ae0402c7f6a7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,e9ed79ea,markdown,fr,6db28d6434d6274b,"### Lecture du résultat
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,e9ed79ea,markdown,fr,6db28d6434d6274b,"### Lecture du résultat
 
 La sortie présente une ébauche selon les volets demandés par le prompt. Vérifiez que l'approche, les technologies et les livrables répondent aux exigences extraites et que l'objectif proposé reprend celui de l'appel d'offres ; une génération n'est pas une validation de faisabilité.",,,,,,,,6db28d6434d6274b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,8e833adf,markdown,fr,f83f3e657fe44880,"### Exercice 1 : Générer une estimation de budget
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,8e833adf,markdown,fr,f83f3e657fe44880,"### Exercice 1 : Générer une estimation de budget
 
 Dans cet exercice, vous allez créer une chaîne LangChain qui estime le budget d'un projet à partir des informations extraites de l'appel d'offre. L'objectif est de faire raisonner le LLM sur les coûts probables (développement, infrastructure, maintenance).
 
@@ -100046,7 +100046,7 @@ Dans cet exercice, vous allez créer une chaîne LangChain qui estime le budget 
 - Définissez un template qui demande au LLM d'estimer un budget en Jours-Homme et en euros
 - Utilisez `ChatPromptTemplate.from_template()` puis l'opérateur `|` pour créer la chaîne
 - Invoquez la chaîne avec les données de `extracted_data`",,,,,,,,f83f3e657fe44880,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,917e216a,code,fr,e0ba22872c4c9e20,"# Exercice 1 : Estimation de budget
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,917e216a,code,fr,e0ba22872c4c9e20,"# Exercice 1 : Estimation de budget
 # Creez une chaine LangChain qui estime le budget du projet
 
 # Etape 1: Definissez le template de prompt
@@ -100063,7 +100063,7 @@ budget_chain = None
 # response_budget = ...
 
 print(""Exercice 1 a completer : estimation de budget avec LangChain"")",,,,,,,,e0ba22872c4c9e20,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,52182217,markdown,fr,3f9fa4d437403e7c,"### Exercice 2 : Comparer deux appels d'offres
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,52182217,markdown,fr,3f9fa4d437403e7c,"### Exercice 2 : Comparer deux appels d'offres
 
 Dans un contexte réel, un avant-vente doit souvent comparer plusieurs opportunités. Cet exercice vous demande de créer une chaîne qui compare l'appel d'offre existant avec un second document fictif, et produit une synthèse comparative.
 
@@ -100073,7 +100073,7 @@ Dans un contexte réel, un avant-vente doit souvent comparer plusieurs opportuni
 - Définissez un template avec deux variables : `{offre_1}` et `{offre_2}`
 - Le format JSON de sortie pourrait contenir : `critere`, `offre_1_valeur`, `offre_2_valeur`, `recommandation`
 - Créez un second texte d'appel d'offre fictif dans une variable `offre_2_texte`",,,,,,,,3f9fa4d437403e7c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,42e66402,code,fr,30cf362a6c874378,"# Exercice 2 : Comparaison de deux appels d'offres
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,42e66402,code,fr,30cf362a6c874378,"# Exercice 2 : Comparaison de deux appels d'offres
 
 # Etape 1: Definissez un second appel d'offre fictif
 # Indice: ecrivez un texte similaire a l'appel d'offre original avec des exigences differentes
@@ -100092,10 +100092,10 @@ comparaison_chain = None
 # Indice: comparaison_chain.invoke({""offre_1"": document[0].page_content, ""offre_2"": offre_2_texte})
 
 print(""Exercice 2 a completer : comparaison de deux appels d'offres"")",,,,,,,,30cf362a6c874378,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,26c0e0e2,markdown,fr,0a24fbebce6d8325,"### Exercice 3 : Créer une chaîne d'extraction personnalisée
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,26c0e0e2,markdown,fr,0a24fbebce6d8325,"### Exercice 3 : Créer une chaîne d'extraction personnalisée
 
 Créez votre propre chaîne LangChain en modifiant le template d'extraction pour extraire des informations différentes du document d'appel d'offre (client, budget, technologies).",,,,,,,,0a24fbebce6d8325,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,216fa782,code,fr,ca4bd596001b0c66,"# Exercice 3 : Creez votre propre chaine LangChain
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,216fa782,code,fr,ca4bd596001b0c66,"# Exercice 3 : Creez votre propre chaine LangChain
 # Modifiez le template pour extraire differentes informations d'un document
 
 # Etape 1: Definissez un nouveau template d'extraction
@@ -100119,7 +100119,7 @@ extraction_chain_exo = None   # Remplacez None
 # print(response_exo.content)
 
 print(""Exercice 3 a completer : chaine d'extraction personnalisee"")",,,,,,,,ca4bd596001b0c66,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,5d4552c9,markdown,fr,da39904f355cb232,"## Conclusion
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,5d4552c9,markdown,fr,da39904f355cb232,"## Conclusion
 
 En quelques minutes, nous avons automatisé une partie significative du travail d'analyse d'un appel d'offre et de rédaction d'une proposition. Les gains sont multiples :
 
@@ -100132,14 +100132,14 @@ Dans un vrai projet, cet agent pourrait être enrichi avec des **outils** (`tool
 *   Une recherche web pour se renseigner sur l'entreprise cliente.
 *   Une base de connaissances interne (via RAG) pour réutiliser des briques de projets précédents.
 *   Un outil de pricing pour estimer le coût du projet.",,,,,,,,da39904f355cb232,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,cell-4eb0b399,markdown,fr,b354879bada5d513,"## References
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,cell-4eb0b399,markdown,fr,b354879bada5d513,"## References
 
 1. LangChain, *LangChain Expression Language (LCEL)*, 2023, `python.langchain.com/docs/concepts/lcel`. Syntaxe déclarative de composition de chaînes via l'opérateur tube `|` ; chaque composant implémente l'interface `Runnable` (*batch*, asynchrone, *streaming*). Primitive centrale de ce laboratoire (`extraction_prompt | llm`).
 2. H. Chase, *LangChain*, octobre 2022, `github.com/langchain-ai/langchain`. Framework modulaire open-source pour applications LLM — chaînes composables, *tools*, mémoire. Référence bibliographique détaillée au Lab 8 (ADK Introduction).
 ",,,,,,,,b354879bada5d513,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab3-CV-Screening/AgD-03-CV-Screening-Python.ipynb,15ead243,markdown,fr,8702c6dcafa7bd27,"# Lab 3 - Pré-qualifier des Candidats avec l'IA
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab3-CV-Screening/AgD-03-CV-Screening-Python.ipynb,15ead243,markdown,fr,3aa465c5f35621a5,"# Lab 3 - Pré-qualifier des Candidats avec l'IA
 
-**Navigation** : [Lab 2 <<](../Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb) | [Index](../../README.md) | [>> Lab 4](../../../Day3-Data-Agents/Labs/Lab4-DataWrangling/AgD-04-DataWrangling-Python.ipynb)
+**Navigation** : [Lab 2 <<](../Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb) | [Index](../../README.md) | [>> Lab 4](../../../Day3-Data-Agents/Labs/Lab4-DataWrangling/AgD-04-DataWrangling-Python.ipynb)
 
 ## Objectifs d'apprentissage
 
@@ -100156,7 +100156,7 @@ MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab3-CV-Screening/A
 
 ### Durée estimée : 30-40 minutes
 
-***",,,,,,,,8702c6dcafa7bd27,,,,,,,,,,,,,,,
+***",,,,,,,,3aa465c5f35621a5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab3-CV-Screening/AgD-03-CV-Screening-Python.ipynb,e834dff6,markdown,fr,8907401440e5e2b2,"Ce notebook démontre comment utiliser un agent d'IA pour automatiser la pré-qualification de CVs. L'objectif est de comparer des CVs à une offre d'emploi, d'extraire les informations pertinentes, de noter l'adéquation et de fournir un résumé pour aider les recruteurs à se concentrer sur les candidats les plus prometteurs.
 
 Le laboratoire suit trois étapes : charger les documents bruts, assembler une chaîne d'extraction structurée (prompt + LLM), puis invoquer cette chaîne sur chaque CV pour obtenir un JSON exploitable et un jugement d'adéquation.",,,,,,,,8907401440e5e2b2,,,,,,,,,,,,,,,
