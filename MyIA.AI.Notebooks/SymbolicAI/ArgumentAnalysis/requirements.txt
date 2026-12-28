@@ -53,6 +53,12 @@ jpype1==1.8.0
 # Search/requirements.txt.
 python-sat==1.9.dev25
 
+# CPU stack used by the MNIST judge in Argumentation-11.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.14.0+cpu
+torchvision==0.29.0+cpu
+matplotlib==3.10.9
+
 # Utilities
 python-dotenv==1.2.4           # .env file loading
 nest-asyncio==1.6.0            # Async in Jupyter
