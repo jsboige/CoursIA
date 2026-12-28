@@ -240,7 +240,7 @@ def test_19638_six_image_carnets_no_longer_rougied():
         "GenAI/Image/01-Foundation/Image-01-2-Generation-Image-API-Python.ipynb",
         "GenAI/Image/01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb",
         "GenAI/Image/02-Advanced/Image-02-5-Bonsai-Image-Ternary-Python.ipynb",
-        "GenAI/Image/03-Orchestration/03-3-Performance-Optimization.ipynb",
+        "GenAI/Image/03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb",
     )
     for rel in listed:
         path = REPO / "MyIA.AI.Notebooks" / rel

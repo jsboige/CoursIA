@@ -161,7 +161,7 @@ dans le dossier du 28/11).
 | `GenAI/Audio/02-Advanced/Audio-02-11-Text-to-Audio-Bruitages-Python.ipynb` | 3.10.22 | GPU | `torch` cuda |
 | `GenAI/CaseStudies/Medical-Chatbot/medical_chatbot.ipynb` | 3.10.18 | API externe | modèle `gpt-5-mini` par clé |
 | `GenAI/CaseStudies/Medical-Chatbot/medical_chatbot_en.ipynb` | 3.10.18 | API externe | idem |
-| `GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb` | 3.10.20 | GPU | `torch` cuda |
+| `GenAI/Image/02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb` | 3.10.20 | GPU | `torch` cuda |
 | `GenAI/Image/02-Advanced/Image-02-5-Bonsai-Image-Ternary-Python.ipynb` | 3.10.11 | sans barrière | génération d'image, à vérifier à l'exécution |
 | `GenAI/Image/examples/Image-science-diagrams-Python.ipynb` | 3.10.18 | API externe | tracé de diagrammes par LLM |
 | `GenAI/Security/Tooling/Tooling-MCP-Audit-DataGouv.ipynb` | 3.8.0 | API externe | Python 3.8 : hors des versions que le dépôt supporte |

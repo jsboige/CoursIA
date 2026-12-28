@@ -88,7 +88,7 @@ Le porte-drapeau de ce niveau pour la **qualité** est FLUX.1 ([02-2](02-Advance
 |----------|---------|---------|
 | [Image-01-5b-Edition-Image-Prompt-Iterations-Python](01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb) | Édition itérative par prompt (Qwen Image Edit 2509) | ComfyUI |
 | [Image-02-2-Generation-Image-Haute-Qualite-Python](02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb) | Génération FLUX | ComfyUI |
-| [02-3-Generation-Image-MMDiT](02-Advanced/02-3-Generation-Image-MMDiT.ipynb) | SD 3.5 | ComfyUI |
+| [Image-02-3-Generation-Image-MMDiT-Python](02-Advanced/Image-02-3-Generation-Image-MMDiT-Python.ipynb) | SD 3.5 | ComfyUI |
 | [Image-02-4-Z-Image-Lumina2-Python](02-Advanced/Image-02-4-Z-Image-Lumina2-Python.ipynb) | Z-Image/Lumina | ComfyUI |
 | [Image-02-5-Bonsai-Image-Ternary-Python](02-Advanced/Image-02-5-Bonsai-Image-Ternary-Python.ipynb) | Bonsai-Image 4B, quantization ternaire 1.58-bit | ComfyUI |
 | [Image-02-6-Few-Step-Generative-Models-IMM-TVM-Python](02-Advanced/Image-02-6-Few-Step-Generative-Models-IMM-TVM-Python.ipynb) | Few-step : IMM (CIFAR-10) et TVM (ImageNet-256), compromis évaluations / qualité / latence **mesuré** | Code officiel des dépôts clonés |
@@ -115,7 +115,7 @@ En production, un seul modèle ne suffit pas toujours. Ce niveau compare les mod
 |----------|---------|
 | [Image-03-1-Multi-Model-Comparison-Python](03-Orchestration/Image-03-1-Multi-Model-Comparison-Python.ipynb) | Comparaison multi-modèles |
 | [Image-03-2-Workflow-Orchestration-Python](03-Orchestration/Image-03-2-Workflow-Orchestration-Python.ipynb) | Orchestration de workflows |
-| [03-3-Performance-Optimization](03-Orchestration/03-3-Performance-Optimization.ipynb) | Optimisation performance |
+| [Image-03-3-Performance-Optimization-Python](03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb) | Optimisation performance |
 | [Image-03-4-VLM-Character-Design-Workflow-Python](03-Orchestration/Image-03-4-VLM-Character-Design-Workflow-Python.ipynb) | Boucle VLM in-graph (workflow embarqué dans un PNG) |
 
 [README 03-Orchestration](03-Orchestration/README.md)
@@ -309,7 +309,7 @@ Les modèles image sont gourmands en VRAM. Allocation typique :
 
 Stratégies si OOM :
 
-- Utiliser les quantizations Nunchaku INT4 ou FP8 pour réduire la VRAM (notebook [03-3](03-Orchestration/03-3-Performance-Optimization.ipynb)).
+- Utiliser les quantizations Nunchaku INT4 ou FP8 pour réduire la VRAM (notebook [03-3](03-Orchestration/Image-03-3-Performance-Optimization-Python.ipynb)).
 - Fermer les autres notebooks GPU avant une génération lourde.
 - Vérifier avec `nvidia-smi` et libérer avec `torch.cuda.empty_cache()`.
 

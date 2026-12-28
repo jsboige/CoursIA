@@ -50,7 +50,7 @@
 | `Audio-03-1-Multi-Model-Audio-Comparison-Python.ipynb` | 0 | 0 | 2 | 1 |
 | `Audio-04-03-Music-Composition-Workflow-Python.ipynb` | 1 | 1 | 0 | 4 |
 | `Audio-04-07-TTS-Voice-Benchmark-Python.ipynb` | 2 | 0 | 0 | 0 |
-| `03-3-Performance-Optimization.ipynb` | 0 | 0 | 2 | 0 |
+| `Image-03-3-Performance-Optimization-Python.ipynb` | 0 | 0 | 2 | 0 |
 | `OWUI-03-Chat-Streaming-QA-Python.ipynb` | 0 | 2 | 0 | 0 |
 
 ## Synthese executoire
