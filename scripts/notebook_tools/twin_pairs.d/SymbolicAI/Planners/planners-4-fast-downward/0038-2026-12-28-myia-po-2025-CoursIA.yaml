@@ -1,0 +1,10 @@
+date: '2026-12-28'
+by: myia-po-2025:CoursIA
+python_sha: 1fc852ad40dee425fd52450ae6c8abc65bcd7b4a
+csharp_sha: 53f50119b3ad5cf29d0bd0127f853a54cee86c29
+content_python_sha: c922fe4ec8a4a2db7ccfc7279955c7cd109b22585e08b42cb63ad9df267dfd0d
+content_csharp_sha: c4882eb25012902ed1cafd7061c3bc9219370ddf01a9af7014c3665d08c0cda2
+reason: '#20844 : renvoi de navigation vers le twin App-19 WFC restaure dans la cellule
+  0 du jumeau C# (markdown seul, aucune cellule de code ni sortie touchee) ; reattestation
+  apres le commit 0ad08d7522999'
+audit_kind: manual
