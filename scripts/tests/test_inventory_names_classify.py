@@ -241,6 +241,12 @@ def test_le_prefixe_le_plus_long_gagne():
     assert inc.kernel_family(".net-csharp") == "csharp"
     assert inc.kernel_family(".net-fsharp") == "fsharp"
     assert inc.kernel_family("rust") == "rust"
+    # Noyaux d'environnement declares apres la mesure du 24/12 (#5081) :
+    # `language_info.name` lu dans les carnets porteurs, nom publie dans
+    # docs/reference/kernels-runtime.md.
+    assert inc.kernel_family("acestep") == "python"
+    assert inc.kernel_family("clipspy-31476") == "python"
+    assert inc.kernel_family("coursia-maf") == "python"
 
 
 def test_un_noyau_hors_table_est_inconnu():

@@ -155,11 +155,14 @@ KERNEL_FAMILY_PREFIXES = (
 # par `lean` : le plus long prefixe gagne, il n'est plus range a tort
 # dans la famille Lean.
 KERNEL_LOCAL = (
+    ("acestep", "python", "docs/reference/kernels-runtime.md"),
     ("arviz110", "python", "docs/reference/kernels-runtime.md"),
     ("basicpitch-t4", "python", "COURSE_CATALOG.generated.json"),
+    ("clipspy-31476", "python", "docs/reference/kernels-runtime.md"),
     ("coursia-argumentanalysis", "python", "docs/reference/kernels-runtime.md"),
     ("coursia-drift", "python", "docs/reference/kernels-runtime.md"),
-    ("coursia-genai-audio", "python", "COURSE_CATALOG.generated.json"),
+    ("coursia-genai-audio", "python", "docs/reference/kernels-runtime.md"),
+    ("coursia-maf", "python", "docs/reference/kernels-runtime.md"),
     ("coursia-ml-training", "python", "docs/reference/kernels-runtime.md"),
     ("coursia-py313", "python", "docs/reference/kernels-runtime.md"),
     ("dia-tts", "python", "docs/reference/kernels-runtime.md"),

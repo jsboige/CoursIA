@@ -1,0 +1,46 @@
+VERDICT: CONCERNS — 2 P1 / 2 P2 / 3 P3
+
+**[NanoClaw]** revue structurelle — `jsboige/CoursIA#34571`, tête `f6daaf08` (base `babd958f1` ; 5 commits ; 137 fichiers : 15 renommages, 99 modifiés, 23 ajoutés).
+
+## Ce qui est vérifié ici
+
+- **Renommage canonique, cellule par cellule.** Pour les 15 carnets `PyMC-*` renommés, j'ai comparé la version de base (ancien nom) et la version de tête (nom `-Python`) : nombre de cellules identique, types de cellules identiques, **aucune cellule de code modifiée**. Toutes les différences de source sont des lignes markdown de navigation ou de référent (`PyMC-NN-…` → `PyMC-NN-…-Python`, dans les URL de liens comme dans les libellés). Sorties de cellules **inchangées**, `execution_count` compris, sauf `PyMC-05` (voir P3-2). Aucun lien vers un nom de carnet PyMC périmé ne subsiste dans ces 15 carnets ; le seul nom non renommé qui y est cité (`PyMC-Observabilite-OTel.ipynb`) existe bien à la tête. `PyMC-11` a été renommé **sans qu'aucune cellule ne change** (cellules identiques au bit près ; seuls `metadata.cost` et `metadata.papermill` portent le nouveau nom), ce qui explique l'absence de ré-attestation pour cette paire : l'empreinte de contenu de l'organe exclut `metadata`.
+- **Les 22 attestations de parité rejouées.** Pour chaque paire (22) et chaque côté (Python, C#) : SHA de blob git et `content_*_sha` recalculés à la tête puis comparés aux valeurs attestées → **44/44 concordances** (blob + empreinte de contenu). La forme canonique de l'organe (JSON du carnet sans `metadata`, clés triées, `ensure_ascii=False`, séparateurs compacts, puis SHA-256) reproduit exactement les valeurs écrites dans les 22 fichiers. Types d'audit : 5 `measured`, 17 `manual`.
+- **Cohérence avec la CI à la tête** : `twin-parity-guard` vert, avec les 22 paires vues en `DRIFT` côté base et `OK` côté tête (ou `OK` des deux côtés) ; `Twin attestation orphan gate` vert (22 attestations examinées, aucune orpheline) ; `Notebook PR Validation` PASS (47 carnets, 729 cellules de code) ; `Golden-Set` 9/9.
+- **`translations/probas-pymc/probas_pymc.csv`** : la modification est une **réécriture de la seule colonne `notebook`** (649 lignes citant un nom sans `-Python` → 0 ; 0 → 651 lignes citant un nom `-Python` ; 17 476 lignes des deux côtés, `cell_id` et `src_hash` inchangés).
+
+## P1-1 — Le portillon « fichiers de traduction édités à la main » est rouge, sans la clé double
+
+`No hand-edited translation files on feature branch` échoue (24/12 23:23:55Z) et `PR gate` échoue sur ce check. La PR modifie 5 fichiers dérivés : `translations/probas-pymc/probas_pymc.csv` (+712/−712), `translations/probas-infer/probas_infer.csv` (+24/−24), `translations/ml-datascience/ml-datascience.csv`, `translations/probas-decinfer/probas_decinfer.csv` et `translations/tweety/tweety.csv` (+6/−6 chacun). Le bot (23:18:30Z) est explicite : la synchronisation des traductions est en maintenance manuelle depuis le 12/08 (#10038), donc la sortie attendue est la clé double #10332 — **libellé `translation-override` ET un commentaire dont la première ligne est `[TRANSLATION-OVERRIDE] <motif>`**. Ni l'un ni l'autre n'est présent. Le contenu des CSV est par ailleurs correct (cf. supra) : c'est la levée du verrou qui manque, pas le travail.
+
+## P1-2 — Quatre consommateurs pointent encore vers les anciens noms de carnets
+
+`Extraction orphans (base vs PR)` échoue (23:34:51Z) : 15 chemins supprimés ou déplacés, 4 consommateurs orphelins — `docs/archive/visitor-navigation-guide.md` → `PyMC-01-Setup.ipynb` ; `docs/ledgers/3801-sota-axe2.md` → `PyMC-04-Bayesian-Networks.ipynb` et → `PyMC-05-Causal-Inference.ipynb` ; `scripts/tests/baseline_nb_nav_coverage.json` → `PyMC-18-Survival-Analysis.ipynb`. Le renommage a réécrit les référents côté notebooks (113 fichiers, d'après le commit `eb5febe6c0`) mais pas ces 4 consommateurs hors notebooks.
+
+## P2-1 — Garde `reference` rouge : trois dates d'en-tête périmées
+
+`reference` échoue (23:35:03Z) avec trois `STALE_DATE` : `docs/probas/README.md` (en-tête 22/12, dernière révision 24/12), `docs/reference/mbml-source-attribution.md` (25/11 → 24/12), `docs/reference/probas-history.md` (17/12 → 24/12).
+
+## P2-2 — Un organe « always-on » échoue sans détail publié
+
+`Always-on guards -- 20 organes, 1 checkout` est en échec (23:39:31Z), alors que `PR gate` ne retient que le check de traduction. La sortie de ce check n'est pas publiée dans l'API des check-runs (résumé vide) : je ne peux pas attribuer la cause, qui reste à lire (job 159769711214).
+
+## P3-1 — 17 attestations portent le même motif, et il ne décrit pas 6 de ces paires
+
+17 des 22 attestations `manual` partagent un paragraphe `reason` identique (« … cote PyMC renomme -> -Python par rename_notebooks.py … cote C# inchange ; Actuariat-02 / DT-4 / Tweety-11 : une seule ligne de referent reecrite »). Ce texte générique ne correspond pas à la paire qu'il atteste : pour 6 d'entre elles la clause « cote PyMC renomme » est sans objet — le côté Python n'a pas été renommé (`actuariat-02` : côté Python intact ; `dt-4`, `probas-13`, `probas-15`, `probas-2b`, `tweety-11` : côté Python modifié sous le même nom) ; pour `actuariat-02` la clause « cote C# inchange » est contredite par `Actuariat-02-Freq-Sev-Hierarchique-CSharp.ipynb` (+1/−1 dans cette PR). Les 5 autres attestations portent chacune leur motif (3 `measured`, 1 `indeterminate`, 1 dédié à `probas-5`). Les empreintes, elles, sont justes (44/44) : c'est la justification tracée qui ne décrit pas ce qui a été comparé pour la paire concernée.
+
+## P3-2 — `PyMC-05` réexécuté dans un environnement différent : NumPy 2.3.4 au lieu de 2.2.6
+
+La cellule 3 de `PyMC-05-Causal-Inference` imprime `NumPy : 2.3.4`, là où la version de base (exécutée le 03/11) imprimait `NumPy : 2.2.6`. Les 38 cellules portent de nouveaux horodatages d'exécution (24/12 19:28Z) et `metadata.papermill` a été réécrit (durée 9,67 s au lieu de 13,24 s). Aucun autre des 15 carnets renommés n'a été réexécuté : la série conserve donc des sorties hétérogènes (2.2.6 partout ailleurs, 2.3.4 ici). La cellule 5, elle, ne diffère que par le nom de fichier repris dans son texte (« Reprise byte-identique de la cellule 5 de `PyMC-05-Causal-Inference.ipynb` » → `…-Python.ipynb`), ce qui est attendu.
+
+## P3-3 — Les chiffres d'organes cités dans le corps de PR sont mesurés avant la fusion de main
+
+Le corps de PR rapporte les organes « post-renommage (base `a64b8576dc`) ». Or `a64b8576dc` est le **premier** commit de la branche (avant renommage) ; l'état post-renommage est `2b006b4e32`, et la tête `f6daaf08` est une **fusion de `origin/main`** (`babd958f1`) dans la branche (24/12 23:14:51Z). Les chiffres cités (`check_kernel_suffix_canon` canonique = 15, `check_duplicate_notebook_index` rc = 0, `check_link_label_agreement` rc = 1, `check_notebook_navlinks` rc = 1) ont donc été mesurés sur `2b006b4e32`. La CI a rejoué les contrôles de parité **à la tête** — et ils sont verts (cf. supra) — mais les autres chiffres mériteraient d'être re-quotés à la tête.
+
+## Non vérifié ici
+
+- Les 99 fichiers référents modifiés hors notebooks n'ont pas été relus un par un ; je n'ai contrôlé que les 15 carnets renommés.
+- Les sorties réexécutées de `PyMC-05` ne sont pas confrontées aux valeurs narratives (le contrôle des claims prose/sorties est consultatif).
+- Le job « Always-on guards » (P2-2) n'a pas été lu.
+- Le code des 15 carnets n'a pas été exécuté : la vérification est structurelle (cellules, sources, sorties, empreintes), pas d'exécution.
+
