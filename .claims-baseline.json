@@ -1,0 +1,270 @@
+[
+  {
+    "path": "D:\\Dev\\CoursIA-2\\.tmp\\34071-republish-20261224\\.claims-baseline\\0-App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb",
+    "verdict": "FABRICATION_DETECTED",
+    "window_size": 3,
+    "findings": [
+      {
+        "markdown_cell": 4,
+        "code_cell": 3,
+        "window": [
+          3
+        ],
+        "raw": "0.700",
+        "normalized": "0.700",
+        "context": " atteint une accuracy CV de **0.700** sur les deux amas chevauchants, et un"
+      },
+      {
+        "markdown_cell": 9,
+        "code_cell": 8,
+        "window": [
+          8,
+          6,
+          3
+        ],
+        "raw": "45.29",
+        "normalized": "45.29",
+        "context": "(`best_trial` arbitraire : **-45.29** au trial `number=3`, quand le max vau"
+      },
+      {
+        "markdown_cell": 9,
+        "code_cell": 8,
+        "window": [
+          8,
+          6,
+          3
+        ],
+        "raw": "0.0010",
+        "normalized": "0.0010",
+        "context": "it donner : `best_value` = **-0.0010**, exactement le max sur trials."
+      },
+      {
+        "markdown_cell": 19,
+        "code_cell": 18,
+        "window": [
+          18,
+          15,
+          14
+        ],
+        "raw": "3,5 ms",
+        "normalized": "3.5",
+        "context": "tion réunies prennent environ 3,5 ms par trial (7,0 s pour 2 000 ; l'objecti"
+      },
+      {
+        "markdown_cell": 22,
+        "code_cell": 21,
+        "window": [
+          21,
+          18,
+          15
+        ],
+        "raw": "3,5 ms",
+        "normalized": "3.5",
+        "context": " ms à ~77 ms pour Optuna, de ~3,5 ms à ~15–20 ms pour Rustuna. L'avantage de"
+      },
+      {
+        "markdown_cell": 22,
+        "code_cell": 21,
+        "window": [
+          21,
+          18,
+          15
+        ],
+        "raw": "6,7 min",
+        "normalized": "6.7",
+        "context": " : ~25 min Optuna contre ~5 à 6,7 min Rustuna par seed de 20 000 trials sur c"
+      },
+      {
+        "markdown_cell": 22,
+        "code_cell": 21,
+        "window": [
+          21,
+          18,
+          15
+        ],
+        "raw": "3.13",
+        "normalized": "3.13",
+        "context": "ls sur cette machine (CPython 3.13, processeur partagé avec d'autres calcu"
+      },
+      {
+        "markdown_cell": 30,
+        "code_cell": 29,
+        "window": [
+          29,
+          27,
+          24
+        ],
+        "raw": "0.05 ms",
+        "normalized": "0.05",
+        "context": " autour d'un calcul trivial, ~0.05 ms à ~50 ms par éval). Tracez `temps_rustu"
+      }
+    ],
+    "derived_claims": [],
+    "relational_claims": [],
+    "stats": {
+      "skipped_literature": 0,
+      "skipped_no_prev_code": 3,
+      "skipped_no_output": 0,
+      "relational_claims": {
+        "SUPPORTED": 0,
+        "CONTRADICTED": 0,
+        "UNPROVEN": 0
+      },
+      "derived_claims_unproven": 0
+    }
+  },
+  {
+    "path": "D:\\Dev\\CoursIA-2\\.tmp\\34071-republish-20261224\\.claims-baseline\\1-App-20-SudokuBenchmark-Python.ipynb",
+    "verdict": "CLEAN",
+    "window_size": 3,
+    "findings": [],
+    "derived_claims": [],
+    "relational_claims": [],
+    "stats": {
+      "skipped_literature": 0,
+      "skipped_no_prev_code": 2,
+      "skipped_no_output": 0,
+      "relational_claims": {
+        "SUPPORTED": 0,
+        "CONTRADICTED": 0,
+        "UNPROVEN": 0
+      },
+      "derived_claims_unproven": 0
+    }
+  },
+  {
+    "path": "D:\\Dev\\CoursIA-2\\.tmp\\34071-republish-20261224\\.claims-baseline\\2-App-24-Sparse-Index-Tracking-Walk-Forward-Python.ipynb",
+    "verdict": "FABRICATION_DETECTED",
+    "window_size": 3,
+    "findings": [
+      {
+        "markdown_cell": 27,
+        "code_cell": 26,
+        "window": [
+          26,
+          23,
+          20
+        ],
+        "raw": "0,455 %",
+        "normalized": "0.455",
+        "context": "se produit une RMSE active de 0,455 % par jour, une TE annualisée de 7,22 % e"
+      },
+      {
+        "markdown_cell": 27,
+        "code_cell": 26,
+        "window": [
+          26,
+          23,
+          20
+        ],
+        "raw": "7,22 %",
+        "normalized": "7.22",
+        "context": "ar jour, une TE annualisée de 7,22 % et 139,5 bps de frais cumulés, contre 0"
+      },
+      {
+        "markdown_cell": 27,
+        "code_cell": 26,
+        "window": [
+          26,
+          23,
+          20
+        ],
+        "raw": "139,5",
+        "normalized": "139.5",
+        "context": "ne TE annualisée de 7,22 % et 139,5 bps de frais cumulés, contre 0,202 %, 3"
+      },
+      {
+        "markdown_cell": 27,
+        "code_cell": 26,
+        "window": [
+          26,
+          23,
+          20
+        ],
+        "raw": "0,202 %",
+        "normalized": "0.202",
+        "context": " bps de frais cumulés, contre 0,202 %, 3,20 % et 58,0 bps pour full. La cardi"
+      },
+      {
+        "markdown_cell": 27,
+        "code_cell": 26,
+        "window": [
+          26,
+          23,
+          20
+        ],
+        "raw": "3,20 %",
+        "normalized": "3.20",
+        "context": "rais cumulés, contre 0,202 %, 3,20 % et 58,0 bps pour full. La cardinalité m"
+      },
+      {
+        "markdown_cell": 27,
+        "code_cell": 26,
+        "window": [
+          26,
+          23,
+          20
+        ],
+        "raw": "58,0",
+        "normalized": "58.0",
+        "context": "és, contre 0,202 %, 3,20 % et 58,0 bps pour full. La cardinalité moyenne e"
+      },
+      {
+        "markdown_cell": 27,
+        "code_cell": 26,
+        "window": [
+          26,
+          23,
+          20
+        ],
+        "raw": "9,2",
+        "normalized": "9.2",
+        "context": "l. La cardinalité moyenne est 9,2 contre 32,1 actifs.  ### Verdict : moin"
+      },
+      {
+        "markdown_cell": 27,
+        "code_cell": 26,
+        "window": [
+          26,
+          23,
+          20
+        ],
+        "raw": "32,1",
+        "normalized": "32.1",
+        "context": "nalité moyenne est 9,2 contre 32,1 actifs.  ### Verdict : moins d'ordres n"
+      }
+    ],
+    "derived_claims": [],
+    "relational_claims": [],
+    "stats": {
+      "skipped_literature": 1,
+      "skipped_no_prev_code": 2,
+      "skipped_no_output": 0,
+      "relational_claims": {
+        "SUPPORTED": 0,
+        "CONTRADICTED": 0,
+        "UNPROVEN": 0
+      },
+      "derived_claims_unproven": 0
+    }
+  },
+  {
+    "path": "D:\\Dev\\CoursIA-2\\.tmp\\34071-republish-20261224\\.claims-baseline\\3-App-25-RushHour-Admissible-Astar-Python.ipynb",
+    "verdict": "CLEAN",
+    "window_size": 3,
+    "findings": [],
+    "derived_claims": [],
+    "relational_claims": [],
+    "stats": {
+      "skipped_literature": 0,
+      "skipped_no_prev_code": 1,
+      "skipped_no_output": 1,
+      "relational_claims": {
+        "SUPPORTED": 0,
+        "CONTRADICTED": 0,
+        "UNPROVEN": 0
+      },
+      "derived_claims_unproven": 0
+    }
+  }
+]
