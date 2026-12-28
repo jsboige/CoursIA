@@ -1720,6 +1720,60 @@
    "sha1_en": "3e5f535dd39dd7bdc8158e69f877f9fbddf11660"
   },
   {
+   "kind": "notebook",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python_en.ipynb",
+   "sha1_fr": "1027f01aeb589edf97072096f6edcd75c57ba820",
+   "sha1_en": "70b7a6cf4ffcda7d065c9573bb268a6e66a72d68",
+   "sources_sha1_fr": "f2c4556009c66955d90e412dfc1094b00567f2c8",
+   "sources_sha1_en": "7d760f38eaeb784a2a9aabbf120bbd78fdad25ee"
+  },
+  {
+   "kind": "notebook",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06b-Sensibilite-2026-Lean.ipynb",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06b-Sensibilite-2026-Lean_en.ipynb",
+   "sha1_fr": "645d66e320d9307d5c613daf6794da42fe3e7479",
+   "sha1_en": "14fdead2586bbb86d4f5c94bdbba69e587db955c",
+   "sources_sha1_fr": "fd4d224cd5991225d6b315ecf6721812bab5fa41",
+   "sources_sha1_en": "88df54d1cd018716c6151566cb8398b986357f12"
+  },
+  {
+   "kind": "notebook",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-07-Percolation-Critique-Lean.ipynb",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-07-Percolation-Critique-Lean_en.ipynb",
+   "sha1_fr": "3a65418bc4875bdf6209f2b9fa507117d7e65b66",
+   "sha1_en": "97b64d4b9879bde275092fd15707b9b9702d2700",
+   "sources_sha1_fr": "c86eda61356e354c5da6f0834e38572e6eff7009",
+   "sources_sha1_en": "18c9ca5139a8247948ed25121f9e0a74fabfc782"
+  },
+  {
+   "kind": "notebook",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python.ipynb",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python_en.ipynb",
+   "sha1_fr": "f2058114985ac550798203247d627e879e404962",
+   "sha1_en": "207206b133956af689ce7a382d5c3432f5ed4866",
+   "sources_sha1_fr": "8711428eb636092e7233a3abcedbb92f0400f230",
+   "sources_sha1_en": "32b07615dc42149da6e2bf90264dc85cce9ed1db"
+  },
+  {
+   "kind": "notebook",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python_en.ipynb",
+   "sha1_fr": "a31477e5bdbfe9d898e5bca84bf549f6a37bcaf1",
+   "sha1_en": "92888f0913fbc672a99c203d126eeb9dd42551d2",
+   "sources_sha1_fr": "63e0f3e18075e02b39841f445029a51b81151a99",
+   "sources_sha1_en": "af1c198cd98378978b0f454ec8f461a646d4ec74"
+  },
+  {
+   "kind": "notebook",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python.ipynb",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python_en.ipynb",
+   "sha1_fr": "db64639b6c63971a4ce272b54d36a6c86730bdf1",
+   "sha1_en": "e8d390158d9c04e6627a3f1f6aa0f05d3e767541",
+   "sources_sha1_fr": "fa989971eb226a761448f1f49bdc5105cd28aaa0",
+   "sources_sha1_en": "85c597fb82d29296ef678f40525e4caa3f205038"
+  },
+  {
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/AdicCompletionLocalRing.lean",
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/AdicCompletionLocalRing_en.lean",
@@ -3160,60 +3214,6 @@
    "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Wings_en.lean",
    "sha1_fr": "45b44911d5ff99e835e8ba505981a017af37e87d",
    "sha1_en": "4cb1d35ceb6053a5f1e11636cfd4a57fcc4babbd"
-  },
-  {
-   "kind": "notebook",
-   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb",
-   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python_en.ipynb",
-   "sha1_fr": "744f1ec84d1857323e0e649c8ce16755e236c29f",
-   "sha1_en": "59905aff98347fa4b194d5310b649e2ed8b7497c",
-   "sources_sha1_fr": "3490d5b943c683d7d283d4afef4426b45823075b",
-   "sources_sha1_en": "266429e3134f72b678f969745b1a56680794b955"
-  },
-  {
-   "kind": "notebook",
-   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06b-Sensibilite-2026-Lean.ipynb",
-   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06b-Sensibilite-2026-Lean_en.ipynb",
-   "sha1_fr": "b3a969c9aa42f0c844e09c85b3b2a16016d1e17d",
-   "sha1_en": "706ca20fd7320a6ce2b961b31aad46bf352f0723",
-   "sources_sha1_fr": "af152c083434cc491d8041c162c16a6ae119e89b",
-   "sources_sha1_en": "d44c487f4cfbcefefab98e3a536cbc2f2b429208"
-  },
-  {
-   "kind": "notebook",
-   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-07-Percolation-Critique-Lean.ipynb",
-   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-07-Percolation-Critique-Lean_en.ipynb",
-   "sha1_fr": "3a65418bc4875bdf6209f2b9fa507117d7e65b66",
-   "sha1_en": "97b64d4b9879bde275092fd15707b9b9702d2700",
-   "sources_sha1_fr": "c86eda61356e354c5da6f0834e38572e6eff7009",
-   "sources_sha1_en": "18c9ca5139a8247948ed25121f9e0a74fabfc782"
-  },
-  {
-   "kind": "notebook",
-   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python.ipynb",
-   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python_en.ipynb",
-   "sha1_fr": "fafc545ece444e4dd5759b86331b281c7594b774",
-   "sha1_en": "1ef3d6107a342bd673d29ea548b3c602d2a159f5",
-   "sources_sha1_fr": "0d76f52304fa169131babc3788ae49333bf760d5",
-   "sources_sha1_en": "4d3ff5dc70fd98e08fe6ec70eacf48a8ac75cd52"
-  },
-  {
-   "kind": "notebook",
-   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb",
-   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python_en.ipynb",
-   "sha1_fr": "ed091df780af3b7577923aebd1195c7cde72e3d0",
-   "sha1_en": "a012be10d90e24e402622b233907ab2163d68b4e",
-   "sources_sha1_fr": "ba5c626408f991820390de772a33f30e417f9231",
-   "sources_sha1_en": "21125a758d6cc063dd4920dfbd45c933fab8db98"
-  },
-  {
-   "kind": "notebook",
-   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python.ipynb",
-   "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python_en.ipynb",
-   "sha1_fr": "db64639b6c63971a4ce272b54d36a6c86730bdf1",
-   "sha1_en": "e8d390158d9c04e6627a3f1f6aa0f05d3e767541",
-   "sources_sha1_fr": "fa989971eb226a761448f1f49bdc5105cd28aaa0",
-   "sources_sha1_en": "85c597fb82d29296ef678f40525e4caa3f205038"
   },
   {
    "kind": "lean",
