@@ -78,6 +78,8 @@ iit = [
                              # et antropy >=0.2.0 exige >=3.10 -- sans borne, pip
                              # resout 0.1.9 et la version validee diverge (cf.
                              # ../../requirements.txt, meme borne)
+    "gudhi>=3.6.0",          # nerf simplicial de ict/nerve_discriminant.py, charge
+                             # par ICT-09, ICT-09b, ICT-11, ICT-15j et ICT-15l
 ]
 # Strates LLM/SAE (ICT-21/22/24, ICT-SAE-JLens) -- GPU requis, optionnelles.
 # Note : `sae_traces` et `jlens_traces` sont des modules INTERNES du package

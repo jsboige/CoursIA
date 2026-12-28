@@ -73,6 +73,7 @@ import os
 import re
 import shutil
 import sys
+import zlib
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterator
@@ -203,9 +204,14 @@ def journal_parts(journal_path: Path) -> list[Path]:
 def _iter_lines(partie: Path) -> Iterator[str]:
     """Les lignes brutes d'une piece (texte avec le retour a la ligne)."""
     if partie.name.endswith(ARCHIVE_SUFFIX):
-        with gzip.open(partie, "rt", encoding="utf-8", errors="replace") as handle:
-            for ligne in handle:
-                yield ligne
+        try:
+            if partie.stat().st_size == 0:
+                raise OSError("archive gzip de zero octet")
+            with gzip.open(partie, "rt", encoding="utf-8", errors="replace") as handle:
+                for ligne in handle:
+                    yield ligne
+        except (OSError, EOFError, zlib.error) as exc:
+            raise OSError(f"archive illisible {partie} : {exc}") from exc
     else:
         with partie.open("r", encoding="utf-8", errors="replace") as handle:
             for ligne in handle:
@@ -271,6 +277,8 @@ def _tail_lignes(partie: Path, limit: int, budget: int) -> list[str]:
     """Les dernieres lignes non vides d'une piece (lecture bornee)."""
     try:
         if partie.name.endswith(ARCHIVE_SUFFIX):
+            if partie.stat().st_size == 0:
+                raise OSError("archive gzip de zero octet")
             with gzip.open(partie, "rb") as handle:
                 handle.seek(0, os.SEEK_END)
                 taille = handle.tell()
@@ -282,7 +290,9 @@ def _tail_lignes(partie: Path, limit: int, budget: int) -> list[str]:
                 taille = handle.tell()
                 handle.seek(max(0, taille - budget))
                 brut = handle.read(budget)
-    except (OSError, EOFError):
+    except (OSError, EOFError, zlib.error) as exc:
+        if partie.name.endswith(ARCHIVE_SUFFIX):
+            print(f"queue partielle : archive illisible {partie} : {exc}", file=sys.stderr)
         return []
     return [ligne.strip() for ligne in brut.decode("utf-8", errors="replace").splitlines() if ligne.strip()][-limit:]
 

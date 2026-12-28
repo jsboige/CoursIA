@@ -24,7 +24,7 @@ DEFAULT_NOTEBOOKS = [
     "SW-08-SHACL-Python.ipynb",
     "SW-09-JSONLD-Python.ipynb",
     "SW-10-RDFStar-Python.ipynb",
-    "SW-11-Python-KnowledgeGraphs.ipynb",
+    "SW-11-KnowledgeGraphs-Python.ipynb",
     "SW-12-GraphRAG-Python.ipynb",
     "SW-13-Reasoners-Python.ipynb",
 ]

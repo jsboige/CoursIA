@@ -58,7 +58,8 @@ basicsr>=1.4.2
 
 # Speech & TTS
 faster-whisper>=0.10.0
-TTS>=0.22.0
+# TTS (Coqui, XTTS v2, carnet Audio-02-02) s'installe dans un environnement separe :
+# le paquet exige pandas<2.0 et Python<3.12, incompatibles avec ce fichier.
 elevenlabs>=0.2.0
 bark>=0.1.0
 

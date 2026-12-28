@@ -1,86 +1,68 @@
-# Partie 2 — Planification Classique
+# Planification classique — deux pinces, trois balles et un trajet de trop
 
-[← Partie 1 — Fondations](../01-Foundation/README.md) | [↑ Planification](../README.md) | [Partie 3 — Avancée →](../03-Advanced/README.md)
+[← Fondations](../01-Foundation/README.md) · [↑ Planification](../README.md) · [Contraintes, temps et hiérarchie →](../03-Advanced/README.md)
 
-## Ouverture — ce que cette partie enseigne (Découverte)
+Le robot du [carnet 06](Planners-06-Domains-Python.ipynb) a livré toutes les balles. Pourtant, à la lecture des onze actions du plan, un détail surprend. Il n'a utilisé que sa pince gauche. À quel moment aurait-il fallu lui faire prendre la deuxième balle ?
 
-Cette partie est le **cœur technique** de la série : on y résout les problèmes modélisés en PDDL. Le cycle « décrire un problème (partie 1) → trouver un plan » se ferme ici avec un planificateur industriel, **Fast Downward**, et la théorie des heuristiques qui le rend efficace. On y voit qu'un plan n'est pas une prédiction mais une *séquence d'actions justifiée par une structure de coût*, et qu'une bonne heuristique fait la différence entre un solveur qui termine et un solveur qui explose.
+Chaque balle impose une prise et un dépôt. Ces six gestes sont incompressibles. En prenant deux balles au premier voyage, le robot peut se contenter de deux allers et d'un retour. **Neuf actions suffisent, et on vient d'expliquer pourquoi on ne peut pas faire mieux.** Comment demander à une machine de trouver un tel plan et de justifier son coût quand on ne voit plus aussi facilement ce qui est indispensable ?
 
-Le fil conducteur : le notebook 3 (partie 1) a montré que la recherche aveugle explose ; cette partie introduit les deux réponses classiques — un planificateur de référence (Fast Downward) et des heuristiques admissibles (A*, LM-cut) qui guident la recherche vers le but.
+## Comment lire ce README — Découverte
 
-**À qui elle s'adresse.** Un lecteur qui a suivi la partie 1 — modélisation PDDL, espace d'états — et qui veut comprendre *comment* un planificateur industriel résout ces problèmes de façon (sous-)optimale. Les prérequis exacts sont en [Installation](#installation).
+Après les [fondations de la planification](../01-Foundation/README.md), vous savez décrire un état, les actions possibles et le but. Suivez les [vitesses de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) en partant de **04** pour observer le moteur, puis de **05** pour reconstruire son raisonnement. Revenez en **06** aux deux pinces. Pour explorer une situation où aucun plan n'existe, rejoignez directement [la traversée en radeau](#une-rivière-sans-pont).
 
-## Les idées fortes de la partie (Découverte)
+### Objectifs d'apprentissage
 
-Chaque leçon de la partie est adossée à une sortie imprimée par un carnet ; les quatre qui portent l'arc :
+1. **Configurer** une recherche en séparant la stratégie d'exploration de l'estimation du coût restant.
+2. **Justifier** une borne inférieure sur le coût et construire un contre-exemple lorsqu'une estimation le dépasse.
+3. **Distinguer** une recherche interrompue, un but inaccessible et une solution dont il reste à établir l'optimalité.
 
-- **L'heuristique se paie en nœuds, pas en longueur de plan.** Sur le même petit problème de Blocks World, A* avec `blind`, `hmax`, `ff`, `add` et `lmcut` rendent tous le plan optimal de coût 4 ; ce qui change est le nombre de nœuds évalués, de 21 sans guidage à 10 avec LM-cut. Le jumeau C# 5 le confirme sur le moteur de production : `lmcut` évalue 10 nœuds, `h^FF` et `h^add` 11, `h^max` 13, pour le même coût 4. Sur une chaîne semée de leurres (but de longueur 3, seize chaînes leurres), la recherche à coût uniforme développe 172 nœuds contre 4 pour les variantes guidées.
-- **Admissible ou non, la différence se démontre sur un contre-exemple.** Avec une précondition partagée, `h^add` compte deux fois le coût d'une action de préparation qui ne s'exécute qu'une fois : il rend 4 quand le coût optimal vaut 3, alors que `h^max` reste à 2. C'est la frontière entre une heuristique qui garantit l'optimalité et une heuristique qui accélère.
-- **Le *satisficing* ne coûte rien sur les petites instances, puis il coûte.** Sur la tour de trois blocs, la recherche gloutonne rend le même coût 4 qu'A*. Sur Logistics agrandi, l'écart apparaît et grandit : 7 actions contre 6 sur l'instance à 48 états, 11 contre 9 sur celle à 500 états, avec moins de nœuds développés côté glouton. Choisir entre les deux régimes est une décision d'ingénierie (temps réel ou coût du plan), pas une question de goût. L'*Enforced Hill Climbing*, lui, est incomplet : il échoue là où la recherche gloutonne réussit.
-- **Prouver qu'un but est inatteignable n'est pas chercher plus fort.** Le palier 5c le mesure : sur un but atteignable, A* avec `h^max` ne développe que 4 états là où BFS en énumère 36 ; sur un but inatteignable, BFS et A* épuisent le même espace de 36 états. Aucune heuristique n'indique un chemin qui n'existe pas ; seule une nouvelle primitive, nommée et mesurée, change le verdict.
-
-## Comment lire ce README (Découverte)
-
-Un README de série se lit à plusieurs vitesses : le parcours principal par les numéros nus, l'approfondissement par les lettres, la recherche en cours par la section « Pour aller plus loin ». Le principe est exposé à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
-
-- **Vous suivez le cœur de la partie** : la table du parcours principal, de haut en bas (les numéros 4, 5, 6).
-- **Vous creusez un palier** : la section [Approfondissements](#approfondissements-découverte) porte les lettres 5b et 5c, qui accrochent au numéro 5 un cas formel en Lean et un protocole de mesure.
-- **Vous cherchez la recherche en cours** : allez directement à [« Pour aller plus loin »](#pour-aller-plus-loin--niveau-recherche) et aux formalisations Lean.
-
-## Parcours principal (Découverte)
+## Parcours principal — Licence
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 4 | [Planners-04-Fast-Downward-Python](Planners-04-Fast-Downward-Python.ipynb) — jumeau [C#](Planners-04-Fast-Downward-CSharp.ipynb) | Architecture 3 étapes (translator PDDL→SAS+, preprocessor, search) ; A*, GBFS, EHC sur Blocks World et Logistics, par le service Docker ou le plugin local. Le jumeau C# refait un planificateur SAS+ *from-scratch* (prevail/pre/eff, h^max/h^FF par RPG, domaines Ferry + Logistics) puis branche Fast Downward par [`FastDownwardBackend.cs`](../FastDownwardBackend.cs). Le carnet Python pose la distinction *satisficing* / optimal (§5.5), la mesure sur deux instances Logistics dimensionnées pour faire apparaître l'écart (§7.2), puis déroule le flux complet sur un exemple guidé Ferry (3 voitures, plan optimal de 11 actions). L'interface `unified-planning` y est testée sur un même problème : `pyperplan` et Fast Downward rendent tous deux un plan de 4 actions (`SOLVED_SATISFICING`), et c'est la passe A* + LM-cut qui en certifie le coût | Découverte | — |
-| 5 | [Planners-05-Heuristics-Python](Planners-05-Heuristics-Python.ipynb) — jumeau [C#](Planners-05-Heuristics-CSharp.ipynb) | Classification admissible/non-admissible ($h^{add}$, $h^{max}$, $h^{FF}$, LM-cut) ; comparaison expérimentale du nombre de nœuds expansés. Le jumeau C# dérive h-max/h-add/h-FF/landmarks *from-scratch* (démo de non-admissibilité de h^add) puis valide h* = 4 sur Blocks World par Fast Downward, port 8200, avec la comparaison LM-cut. Chaque leçon du jumeau se termine par la mesure qui la fonde : h^max et h^add qui divergent sur trois interrupteurs indépendants, le contre-exemple d'inadmissibilité de h^add, le plan relaxé compté par FF, les landmarks vérifiés par garde, l'ordre `lmcut` < `h^FF` = `h^add` < `h^max` en nœuds évalués | Découverte | [Paliers 5b / 5c](#approfondissements-découverte) |
-| 6 | [Planners-06-Domains-Python](Planners-06-Domains-Python.ipynb) — jumeau [C#](Planners-06-Domains-CSharp.ipynb) | Domaines IPC standards (Blocks World, Logistics, Gripper, Ferry, Hanoï) de complexité croissante. Le jumeau C# modélise Atom/Action/State et un BFS forward + anti-cycle *from-scratch* sur Block World, Hanoï et Gripper, puis branche Fast Downward par [`FastDownwardBackend.cs`](../FastDownwardBackend.cs). Le carnet Python lit la structure de chaque domaine dans la forme de son plan (4 actions pour la tour de Blocks World, 6 pour Logistics, $2^n - 1$ mouvements pour Hanoï) et résout Gripper de bout en bout en exemple guidé : 3 balles, 2 pinces, 11 actions | Découverte | [Partie 3 — Avancée](../03-Advanced/README.md) |
+| 04 | [Fast Downward en Python](Planners-04-Fast-Downward-Python.ipynb) · [C#](Planners-04-Fast-Downward-CSharp.ipynb) | Suivre la traduction du domaine PDDL en variables à domaines finis, puis modifier la recherche à problème constant. Le C# commence par construire un petit modèle SAS+. | Après l'espace d'états | [Coût de la recherche et coût du plan](#deux-coûts-à-lire-séparément) |
+| 05 | [Heuristiques en Python](Planners-05-Heuristics-Python.ipynb) · [C#](Planners-05-Heuristics-CSharp.ipynb) | Estimer le travail restant à partir des préconditions, extraire un plan simplifié et repérer les faits par lesquels toute solution doit passer. | Graphes et logique | [05b et 05c · preuve et expérience](#approfondissements-découverte) |
+| 06 | [Domaines classiques en Python](Planners-06-Domains-Python.ipynb) · [C#](Planners-06-Domains-CSharp.ipynb) | Lire dans un plan les contraintes d'une tour de blocs, d'une livraison ou d'un transport par ferry. Comparer les capacités des pinces et les déplacements imposés aux disques de Hanoï. | Après 04 et 05 | [Les deux pinces](#changer-une-seule-hypothèse) |
 
-Les jumeaux partagent la ligne de leur numéro : même arc, deux langages. Le C# se lit seul — sa première tranche (from-scratch, .NET 9) ne demande ni service ni Python — et sa seconde tranche suppose l'environnement décrit en [Installation](#installation).
+### Deux coûts à lire séparément
 
-**Ce que vous saurez faire à l'issue de cette partie :**
+Dans **04**, la tour de trois blocs demande quatre actions. Avec la même recherche A*, Fast Downward évalue 21 états sans indication utile sur la distance au but et 10 avec LM-cut. Le robot travaille autant dans les deux cas. C'est le planificateur qui a moins de possibilités à examiner.
 
-1. **Configurer** un planificateur optimal (Fast Downward, service Docker ou plugin local, + unified-planning) ;
-2. **Choisir** l'heuristique adéquate (LM-cut pour l'optimalité, h-FF pour la vitesse) ;
-3. **Modéliser** n'importe quel domaine IPC classique en PDDL ;
-4. **Distinguer** heuristiques admissibles (garantie d'optimalité) et non-admissibles (rapidité) ;
-5. **Arbitrer** entre plan optimal et plan *satisficing* selon la taille de l'instance et la contrainte de temps, en mesurant l'écart plutôt qu'en le supposant ;
-6. **Mesurer** ce qu'une nouvelle primitive rend possible — différentiel d'atteignabilité vs approfondissement de recherche (palier [5c](#approfondissements-découverte)).
+Sur un problème de livraison plus grand, la recherche gloutonne choisit d'abord l'état qui semble le plus près du but. Elle développe douze états et propose onze actions. A* avec LM-cut en développe seize et ramène le trajet à neuf actions. Le temps de calcul et le coût d'exécution peuvent donc orienter le choix en sens opposés. Attention aux intitulés des colonnes. Évaluer un état consiste à lui attribuer une estimation. Le développer demande d'en produire les successeurs.
+
+### Une préparation commune
+
+Pour atteindre deux objectifs, il faut préparer un outil, puis s'en servir une fois pour chacun. Toutes les actions coûtent une unité. Dans **05**, l'estimation additive `h_add` additionne deux chemins de coût deux. Elle facture deux fois la préparation et annonce quatre pour un optimum de trois. Un seul tel exemple suffit à réfuter l'admissibilité de cette estimation, c'est-à-dire la garantie de ne jamais dépasser le coût optimal restant.
+
+`h_max` retient le plus cher des deux chemins et donne deux. L'heuristique FF extrait ici un plan de coût trois. Pour savoir ce que cette coïncidence permet de conclure, il faut distinguer le meilleur plan du problème simplifié de celui que l'algorithme y a effectivement trouvé.
 
 ## Approfondissements (Découverte)
 
 ### Autour de 05
 
-Cette partie porte **deux paliers lettrés**, tous deux accrochés au numéro 5. Chaque lettre ajoute une dimension au notebook 5 et suppose un prérequis en plus du parcours principal :
-
-| Lettre | Notebook | Ce qu'elle ajoute | Prérequis en plus |
+| Palier | Notebook | Ce qu'on examine | Prérequis |
 |---|---|---|---|
-| 5b | [Planners-05b-Lean-Relaxation-Lean](Planners-05b-Lean-Relaxation-Lean.ipynb) | Companion **natif** kernel Lean 4 : preuve formelle 0-sorry de $h^{+} \leq h^{*}$ dans le lake `planning_lean` | kernel Lean 4 (via WSL) |
-| 5c | [Planners-05c-Differentiel-Atteignabilite-Python](Planners-05c-Differentiel-Atteignabilite-Python.ipynb) · [jumeau C#](Planners-05c-Differentiel-Atteignabilite-CSharp.ipynb) · [jumeau Rust](Planners-05c-Differentiel-Atteignabilite-Rust.ipynb) | Différentiel d'atteignabilité (strate 7) : protocole 4 pas — inatteignabilité prouvée, contrôle d'effort, primitive nommée et payante, delta mesuré ; consomme les théorèmes du lake `planning_lean`. Les jumeaux C# et Rust rejouent les quatre pas sur le même espace d'états, le Rust avec la seule bibliothèque standard ; leurs comptes d'états coïncident avec ceux du carnet Python | Python stdlib pur (sans Docker) ; .NET 9 ou noyau Rust pour les jumeaux |
+| 05b | [Relaxation en Lean](Planners-05b-Lean-Relaxation-Lean.ipynb) | Suivre un même plan dans deux sémantiques et voir pourquoi les faits utiles restent disponibles dans la plus permissive. | Induction sur une liste, Lean 4 |
+| 05c | [Atteignabilité en Python](Planners-05c-Differentiel-Atteignabilite-Python.ipynb) · [C#](Planners-05c-Differentiel-Atteignabilite-CSharp.ipynb) · [Rust](Planners-05c-Differentiel-Atteignabilite-Rust.ipynb) | Épuiser un espace fini, augmenter l'effort de recherche, puis ajouter une traversée déclinée en trois actions et compter les nouveaux états accessibles. | Recherche en largeur |
 
-Les jumeaux C# ne sont pas des approfondissements : ce sont les mêmes numéros dans un autre langage, ils figurent donc sur la ligne de leur numéro dans la table du parcours principal. Le détail de leurs deux tranches (from-scratch, puis moteur SOTA) est décrit dans la colonne « Ce qu'on y apprend ».
+**Licence avancée.** Dans le modèle de **05b**, on conserve les ajouts de faits et on ignore leurs suppressions. Le [théorème de relaxation](../planning_lean/Planning/Admissibility.lean) établit qu'un plan réel qui atteint le but l'atteint encore dans ce modèle simplifié. La même liste d'actions sert de témoin. Lorsqu'un plan réel existe, la longueur minimale dans le modèle relaxé ne peut donc pas dépasser la longueur minimale réelle. Cette borne porte sur les optima. Le choix d'une procédure pour les estimer demande son propre argument.
 
-## Sous-séries (Découverte)
+### Une rivière sans pont
 
-Cette partie n'en contient pas. Elle est elle-même une **sous-série** de [Planification](../README.md), dont le README porte la vue d'ensemble de l'arc et l'escalier entre les parties.
+La clé se trouve sur la rive de départ. Le trésor et la balise sont sur l'autre rive. Pour la clé, **05c** compare les 36 états développés par la recherche en largeur exhaustive aux quatre que développe A* guidé par `h_max`. Pour les deux autres buts, l'énumération a une vertu particulière. Elle a visité **tous** les états accessibles et aucun ne permet d'atteindre l'autre rive. Même en conservant les faits que les actions effacent, la propagation ne l'atteint jamais. C'est une seconde façon de certifier l'impasse.
+
+Ajoutez la possibilité de franchir la rivière en consommant une planche. Les versions Python, C# et Rust retrouvent 60 états accessibles. Il faut sept actions pour atteindre la balise, six pour prendre le trésor et toujours trois pour obtenir la clé. Cette dernière mesure sert de témoin.
+
+### Changer une seule hypothèse
+
+**Exercice.** La version C# de **06** fait passer deux balles en cinq actions. La version Python en transporte trois. Ramenez les deux modèles au même nombre de balles et vérifiez que les mêmes actions sont permises. Interdisez ensuite la pince droite. Quel terme de la borne calculée en ouverture faut-il modifier ?
 
 ## Installation
 
-- **Partie 1** maîtrisée : modélisation PDDL, espace d'états (notebooks 1-3).
-- **Fast Downward** : le notebook 4 et les jumeaux C# 4-6 l'appellent par le serveur HTTP (`jsboige/coursia-fast-downward`, port 8200) s'il répond, sinon par le pilote local du paquet `up-fast-downward` de `requirements.txt` — le module `fast_downward_backend.py` côté Python, `FastDownwardBackend.cs` côté C#. Docker n'est donc pas requis. Les notebooks 5 et 6 passent par pyperplan, 5b et 5c n'appellent pas de moteur (5b : kernel Lean via WSL ; 5c : stdlib pur). La tranche 1 des jumeaux C# est from-scratch (.NET 9).
-- **Algorithmique** : A*, recherche heuristique dans les graphes.
-- **.NET 9 (jumeaux C# uniquement)** : les notebooks `-Csharp` s'exécutent sous .NET Interactive ; leur première tranche ne demande ni service ni Python.
-
-Sans service Docker ni paquet `up-fast-downward`, le notebook 4 saute ses exécutions de planification, et la cellule de tranche 2 des jumeaux C# échoue en nommant la commande d'installation ; la tranche 1 reste exécutable.
+- **Python.** Partez du [carnet de configuration](../00-Environment/Planners-00-Setup-Python.ipynb) et des [dépendances de la série](../requirements.txt). Les exemples de 05 et 06 utilisent notamment `pyperplan`. Pour 04, le [module Python](../fast_downward_backend.py) cherche le service Fast Downward sur le port 8200 puis le pilote local fourni par `up-fast-downward`.
+- **C#.** Les premières implémentations fonctionnent dans .NET Interactive avec .NET 9. Les comparaisons avec le moteur passent par [le composant C# partagé](../FastDownwardBackend.cs). Sans service ni pilote, elles ne peuvent pas aboutir.
+- **05b et 05c.** Prévoyez le noyau Lean 4 et le [projet de formalisation](../planning_lean/) pour 05b. Les implémentations de 05c utilisent les bibliothèques standard de leurs langages et se lisent sans lancer Lean. Pour Rust, utilisez le noyau `evcxr`.
 
 ## Pour aller plus loin — niveau Recherche
 
-**Formalisations Lean.** La série porte un lake, `planning_lean`, qui formalise l'admissibilité de la relaxation sans-delete. Les paliers 5b et 5c **le consomment** : 5b y dépose la preuve 0-sorry de $h^{+} \leq h^{*}$, et 5c y consomme les théorèmes pour mesurer un différentiel d'atteignabilité. Modules, pins et mesure de `sorry` vivent dans l'inventaire de la série, [`LEAN_INVENTORY.md`](../LEAN_INVENTORY.md), qui n'est pas recopié ici.
-
-**Le fil de recherche.** La limite que cette partie révèle — l'explosion combinatoire sur les grands domaines — est précisément ce que la partie 3 contourne en changeant de paradigme (contraintes, temporel, hiérarchie). Les statuts de maturité et les notes techniques de la série sont tenus dans le README parent.
-
-## Ressources
-
-- [Partie 1 — Fondations](../01-Foundation/README.md) : le vocabulaire formel, PDDL, espace d'états.
-- [Planification — README de la série](../README.md) : l'arc complet, l'inventaire Lean.
-- [Partie 3 — Approches avancées](../03-Advanced/README.md) : CP-SAT (OR-Tools), planification temporelle, HTN.
-- [Choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) : le principe des parcours à plusieurs vitesses, à la racine du dépôt.
+Un fait qui apparaît dans le premier plan trouvé est-il indispensable ? Dans **05**, repérez deux manières de produire le même but. Si une seule passe par ce fait, la seconde fournit un contre-exemple. Si les deux passent par lui, il reste à vérifier que l'on a recensé toutes les possibilités. L'[inventaire Lean](../LEAN_INVENTORY.md) précise les résultats déjà formalisés. Le [banc d'essai sur une tour de quatre blocs](../03-Advanced/Planners-13-Mesure-Qualite-Plans-Python.ipynb) permet ensuite de confronter plusieurs estimations à un optimum calculé indépendamment.

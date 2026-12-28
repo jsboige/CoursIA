@@ -13,6 +13,10 @@ deck 02 (issue #25773). For each paired slide the tool:
 
 The deck server is NOT started by the tool: give it ``--base-url``.
 
+A read is accepted only once the slide is mounted (frame sized, layout present,
+images loaded, web fonts settled): a cold dev server that mounts the deck
+progressively is waited for, never measured as an empty page (#29716).
+
 Usage::
 
     python scripts/slides/measure_deck_parity.py --deck slides/02-resolution-problemes \\
@@ -99,8 +103,13 @@ JS = r"""
     if (outside(r, pr)) frame_out.push({ tag, cls, rect: R(r) });
     if (lr && lay.contains(el) && el !== lay && outside(r, lr)) layout_out.push({ tag, cls, rect: R(r) });
   }
+  const allImgs = [...pg.querySelectorAll('img')].filter((im) => !skip(im));
+  const img_total = allImgs.length;
+  const img_loaded = allImgs.filter((im) => im.complete && im.naturalWidth > 0).length;
+  const fonts = (document.fonts && document.fonts.status) || 'loaded';
   return { no, present: true, frame: R(pr), layout: lr ? R(lr) : null, imgs, lines,
-           frame_out, layout_out, overflowY: getComputedStyle(pg).overflowY };
+           frame_out, layout_out, overflowY: getComputedStyle(pg).overflowY,
+           img_total, img_loaded, fonts };
 }
 """
 
@@ -130,22 +139,56 @@ class ReferenceRenders:
         return self._cache
 
 
+def measure_ready(m: dict) -> bool:
+    """True once a DOM read is a measure: frame sized, layout mounted, images loaded, fonts settled.
+
+    A cold Slidev dev server mounts the deck progressively: before its turn a page sits in the
+    DOM with a zero-size frame and no layout container, and every read returns imgs=[], lines=[]
+    -- a *stable* empty signature. Such a read is not a measure (#29716, measured 2026-12-21:
+    slide 46 read ``layout None``, imgs=0, NON MESURE, then DEFAUT with 3 images once mounted).
+    """
+    if not m.get("present"):
+        return False
+    frame = m.get("frame") or {}
+    if not frame.get("w") or not frame.get("h"):
+        return False
+    if m.get("layout") is None:
+        return False
+    if m.get("fonts", "loaded") != "loaded":
+        return False
+    if m.get("img_loaded", m.get("img_total", 0)) != m.get("img_total", 0):
+        return False
+    return all((im.get("nat") or [0, 0])[0] > 0 and (im.get("nat") or [0, 0])[1] > 0
+               for im in m.get("imgs", []))
+
+
+def _signature(m: dict) -> str:
+    return json.dumps([[round(v[k], 1) for k in "xywh"] for v in
+                       [i["rect"] for i in m.get("imgs", [])] + [l["rect"] for l in m.get("lines", [])]])
+
+
 def _stable_measure(page, no: int, wait_ms: int, timeout_s: float = 20.0) -> dict:
-    """Navigate to slide ``no`` and read the DOM until two reads agree."""
+    """Navigate to slide ``no`` and read the DOM until two ready reads agree.
+
+    Only a ready read (``measure_ready``) enters the stability signature: an unmounted page on
+    a cold server is waited for up to ``timeout_s``. The returned measure carries ``ready``.
+    """
     page.evaluate(f"() => window.__slidev__.nav.go({no})")
     page.wait_for_timeout(wait_ms)
     t0 = time.time()
     prev, stable, m = None, 0, {}
     while time.time() - t0 < timeout_s:
         m = page.evaluate(JS, no)
-        sig = json.dumps([[round(v[k], 1) for k in "xywh"] for v in
-                          [i["rect"] for i in m.get("imgs", [])] + [l["rect"] for l in m.get("lines", [])]])
-        stable = stable + 1 if sig == prev else 0
+        ready = measure_ready(m)
+        sig = _signature(m) if ready else None
+        stable = stable + 1 if ready and sig == prev else 0
         prev = sig
         if stable >= 2:
             break
         page.wait_for_timeout(500)
-    return m
+    out = dict(m)
+    out["ready"] = measure_ready(m)
+    return out
 
 
 def figure_gray(page, path: Path):
@@ -193,6 +236,11 @@ def measure_deck(base_url: str, deck: Path, pairs: dict[int, int], out_dir: Path
             m = _stable_measure(page, no, wait_ms)
             if not m.get("present"):
                 incomplete.append(f"slide {no}: page absent from the DOM")
+                results.append(core.analyze_pair(no, pptx_no, None, [], {}, {}, []))
+                continue
+            if not m.get("ready"):
+                incomplete.append(f"slide {no}: not ready after the read timeout "
+                                  "(frame, layout, images or fonts missing): no verdict")
                 results.append(core.analyze_pair(no, pptx_no, None, [], {}, {}, []))
                 continue
             shot = page.locator(f'.slidev-page[data-slidev-no="{no}"]').screenshot()

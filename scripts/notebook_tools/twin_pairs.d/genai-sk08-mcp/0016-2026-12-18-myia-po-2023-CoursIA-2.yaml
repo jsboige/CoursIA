@@ -1,0 +1,13 @@
+date: '2026-12-18'
+by: myia-po-2023:CoursIA-2
+python_sha: 1e3bdb11c1611cd36f757420542fca36905b04d1
+csharp_sha: 9e5e65837304b95d4256d8e3dcf92e6901dc14d0
+content_python_sha: ab4f71959d833eddb29d3bf04e6dec7db372c484e2c14b6e9a06987ec0bb82ca
+content_csharp_sha: a4c88750897ed29e8a697bc61d8e4e98bf2a76999486a9e827b069c77f58f18c
+reason: 'Relecture firsthand des deux cotes. Cote Python SK08 : seule modification
+  = la reference markdown de navigation, desormais sur le nom canonique Security-09-Tooling-MCP-Attack-Surface-Python
+  (delta non-structurel, aucune cellule de code ni sortie modifiee). Cote C# SK08
+  : aucune reference Security dans le carnet (grep vide), donc rien a mettre a jour
+  ; la PR ne touche pas ce fichier. Asymetrie = renommage de cote unique, pas une
+  rupture de parite.'
+audit_kind: manual

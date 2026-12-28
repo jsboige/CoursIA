@@ -1,0 +1,13 @@
+date: '2026-12-21'
+by: myia-po-2024:CoursIA
+python_sha: c10336d586848fb541ffa142f16db7e1341b7790
+csharp_sha: 1d7bcb1220104c740c5472d0358e9bfc1b24daca
+content_python_sha: b556b72d4d913858003fe6c61baf251652eea784a5ec4280818d3c3d12225e31
+content_csharp_sha: 7619074aa98a00c02d5a6436e9f28ea08b6d40d08b35bb5fb2d3dea119350b68
+reason: 'tranche 1 #33274 : relecture premiere main des deux cotes apres descente
+  dans Argumentation-06-JTMS/ ; 06b Python cellule 2 et C# cellule 1 = seule adaptation
+  de code : recherche ascendante de argumentation_lib (Python, remplace BASE = Path.cwd())
+  et #load ../../../Config/PythonNetLoader.cs avec boot.Exec de remontee (C#), symetrique
+  des deux cotes ; autres cellules modifiees = liens markdown rebases (Python 0,1,42,44
+  ; C# 0,41) ; sorties, execution_count et structure inchanges'
+audit_kind: measured

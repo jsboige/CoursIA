@@ -864,8 +864,8 @@ python scripts/notebook_tools/query_curriculum.py --graph /tmp/cursus.ttl list -
 python scripts/notebook_tools/query_curriculum.py --graph /tmp/cursus.ttl resources api --limit 10
 python scripts/notebook_tools/query_curriculum.py --graph /tmp/cursus.ttl resources cloud --state not-required --limit 10
 python scripts/notebook_tools/query_curriculum.py --graph /tmp/cursus.ttl --graph /tmp/taxonomie.ttl concepts --query graphe
-python scripts/notebook_tools/query_curriculum.py --graph /tmp/cursus.ttl show SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb
-python scripts/notebook_tools/query_curriculum.py --graph /tmp/cursus.ttl prerequisites SymbolicAI/SemanticWeb/SW-11-Python-KnowledgeGraphs.ipynb
+python scripts/notebook_tools/query_curriculum.py --graph /tmp/cursus.ttl show SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb
+python scripts/notebook_tools/query_curriculum.py --graph /tmp/cursus.ttl prerequisites SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb
 ```
 
 Les chemins de parcours reflètent la structure disponible (série, sous-série,

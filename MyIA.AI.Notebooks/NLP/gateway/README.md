@@ -1,156 +1,114 @@
-# Service Kernel Gateway — HMM / Viterbi
+# Décodage de Viterbi — quelle confiance accorder au meilleur chemin ?
 
-Exposition REST du **decodage de Viterbi** (et de l'algorithme de l'avant) du
-carnet phare [03-HMM-Viterbi.ipynb](../03-HMM-Viterbi.ipynb) — raisonnement
-probabiliste sur la duree, ch. 14 d'AIMA.
+[↑ Traitement du langage](../README.md) · [Modèles de Markov cachés en Python](../03-HMM-Viterbi.ipynb) · [Version C#](../03-HMM-Viterbi-CSharp.ipynb)
 
-Feuille de service du **pli 1** de l'Epic AIMA-Gateway [#19571](https://github.com/jsboige/CoursIA/issues/19571).
-Le carnet pedagogique n'est **pas modifie** : ce dossier `gateway/` ajoute un
-carnet de service a cote, sur le meme motif que les pilotes `GameTheory/gateway/`,
-`Probas/gateway/` et `Z3-API/gateway/`.
+Une promenade, un passage au magasin, du ménage. Vous connaissez les activités de trois journées, mais vous n'avez pas vu le ciel. Dans le carnet, la suite de temps qui explique le mieux ces observations est **soleil, soleil, pluie**. Seriez-vous prêt à parier qu'elle est plus probable que toutes les autres réunies ?
 
-## Contrat
+Le même problème se pose lorsqu'il faut retrouver une suite de catégories grammaticales à partir des mots d'une phrase. Une étiquette plausible aujourd'hui change les chances de celle qui suit. Pour juger de la solidité de votre lecture, il vous faut à la fois un chemin et une mesure du poids de ses concurrents.
 
-`POST /nlp/viterbi`
+## Comment lire ce README — Découverte
 
-Corps (JSON) :
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Commencez par les deux scores du carnet. Si vous connaissez les probabilités conditionnelles, [refaites le calcul avec deux nouvelles distributions d'émission](#poids-du-chemin-gagnant). Pour utiliser le code, l'[exemple Python](#installation--pratique) fonctionne sans serveur.
+
+## Parcours principal — Licence
+
+| # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
+|---|---|---|---|---|
+| 01 | [Décoder trois journées d'observations](hmm-viterbi-service.ipynb) | Reconstruire les états cachés, comparer deux façons de compter les chemins et reconnaître un modèle mal formé. | Licence, probabilités et Python | [Interpréter les scores](#des-poids-aux-probabilités) |
+
+Au premier jour, on dispose d'un poids pour chaque état possible du ciel. Pour avancer d'un jour, il faut tenir compte de la transition depuis la veille et de la compatibilité de l'activité observée avec le temps du jour.
+
+Pour chaque état d'arrivée, **Viterbi** garde la meilleure provenance et en mémorise la trace. Au dernier jour, il peut remonter jusqu'au premier. L'**algorithme de l'avant** additionne au contraire les contributions de toutes les provenances. Dans le [module Python](hmm_viterbi_core.py), les deux calculs travaillent en logarithmes naturels pour éviter que les produits de nombreux petits nombres ne deviennent indiscernables de zéro.
+
+## Approfondissements — Licence avancée
+
+### Des poids aux probabilités
+
+Dans la sortie enregistrée, `best_path` vaut `["EnSoleil", "EnSoleil", "Pluie"]`. Le logarithme du poids de ce chemin (`best_path_log_prob`) vaut environ −3,8553. Celui du poids total des observations (`observation_log_prob`) vaut −2,9004. La somme inclut le chemin gagnant, ce qui explique pourquoi le second score est supérieur ou égal au premier.
+
+Avant de parler de probabilités, additionnez les poids d'émission de chaque état dans le carnet. Pour `EnSoleil`, on obtient 0,7 + 0,4 + 0,1 = **1,2**. Pour `Pluie`, la somme vaut **1,1**. Le calcul accepte ces poids. Les noms des deux champs en `log_prob` ne suffisent donc pas à leur donner une interprétation probabiliste.
+
+### Poids du chemin gagnant
+
+L'expérience ci-dessous conserve les observations, la distribution initiale et les transitions du carnet. Elle remplace les émissions par deux distributions de somme 1. Le chemin gagnant reste le même. Les scores passent à −4,2971 et −3,3259.
+
+Le premier est maintenant le logarithme de la probabilité **conjointe** du chemin et des observations. Le second correspond aux observations seules. Soustraire le second au premier puis prendre l'exponentielle revient à diviser les deux probabilités. **Sachant les trois activités, le meilleur chemin ne rassemble qu'environ 37,9 % de la probabilité.** Les sept autres chemins se partagent le reste.
+
+## Installation — Pratique
+
+### Calculer sans serveur
+
+Depuis `MyIA.AI.Notebooks/NLP/gateway`, enregistrez le modèle suivant dans `meteo.json`. Le module de calcul utilise la bibliothèque standard de Python.
 
 ```json
 {
-  "states":       ["EnSoleil", "Pluie"],
+  "states": ["EnSoleil", "Pluie"],
   "observations": ["promenade", "magasin", "nettoyage"],
-  "pi":           [0.6, 0.4],
-  "A":            [[0.7, 0.3], [0.4, 0.6]],
-  "B":            {"EnSoleil": {"promenade": 0.7, "magasin": 0.4, "nettoyage": 0.1},
-                   "Pluie":    {"promenade": 0.1, "magasin": 0.4, "nettoyage": 0.6}}
+  "pi": [0.6, 0.4],
+  "A": [[0.7, 0.3], [0.4, 0.6]],
+  "B": {
+    "EnSoleil": {"promenade": 0.6, "magasin": 0.3, "nettoyage": 0.1},
+    "Pluie": {"promenade": 0.1, "magasin": 0.3, "nettoyage": 0.6}
+  }
 }
 ```
 
-- `states` : liste de noms d'etats (non vide, sans doublon).
-- `observations` : liste de symboles observes (non vide).
-- `pi` : distribution initiale (longueur = nombre d'etats, somme ≈ 1).
-- `A` : matrice de transition n×n, entrees ≥ 0.
-- `B` : emissions par etat, `B[etat][symbole] = probabilite` (≥ 0).
+```python
+import json
+import math
+from pathlib import Path
+from hmm_viterbi_core import run
 
-Reponse (JSON, HTTP 200) :
-
-```json
-{
-  "status": "ok",
-  "best_path": ["EnSoleil", "EnSoleil", "Pluie"],
-  "best_path_log_prob": -3.855264671609537,
-  "observation_log_prob": -2.900422093749666,
-  "n_states": 2,
-  "n_observations": 3
-}
+modele = json.loads(Path("meteo.json").read_text(encoding="utf-8"))
+resultat = run(modele)
+if resultat["status"] == "ok":
+    ecart = resultat["best_path_log_prob"] - resultat["observation_log_prob"]
+    print(resultat["best_path"], f"{math.exp(ecart):.1%}")
+else:
+    print(resultat["error"])
+print(run({**modele, "pi": [0.6, 0.4, 0.0]}))
 ```
 
-- `best_path` : suite d'etats maximisant la probabilite jointe (decodage de Viterbi).
-- `best_path_log_prob` : log de la probabilite de ce meilleur chemin.
-- `observation_log_prob` : log de `P(observations | modele)` (algorithme de l'avant) —
-  elle **majorise** `best_path_log_prob`, car elle somme sur **toutes** les trajectoires.
+Le dernier appel demande une troisième probabilité initiale pour deux états. Il reproduit le refus du carnet, `{"status":"invalid","error":"pi: liste de 2 probabilites attendue"}`.
 
-Un symbole absent de `B[etat]` vaut une emission plafonnee a `EPS` (floor), pas une
-erreur. Entree hors contrat (cles manquantes, longueurs incoherentes, probabilites
-negatives) : `{"status": "invalid", "error": ...}` — **le service ne leve jamais
-d'exception**.
+### Vérifier le modèle
 
-## Fichiers
-
-| Fichier | Role |
+| Champ | Convention |
 |---|---|
-| `hmm_viterbi_core.py` | Cœur du service : Viterbi + avant en espace des log, validation du modèle, `run()`. Testable hors kernel. |
-| `hmm-viterbi-service.ipynb` | Carnet de service : cellule d'entree `# POST /nlp/viterbi`, demarrage dans le kernel du gateway. |
-| `test_hmm_viterbi_core.py` | 18 tests du coeur (contrat ok / invalid, determinisme, floor, majoration avant ≥ Viterbi). |
-| `requirements.txt` | `jupyter_kernel_gateway`. |
+| `states` et `observations` | Deux listes non vides. Les états ont des noms distincts. L'ordre des observations est chronologique. |
+| `pi` | Un poids non négatif par état, dans l'ordre de `states`. Le module vérifie la somme à 10⁻⁶ près. |
+| `A` | Matrice carrée de poids non négatifs. La ligne désigne l'état de départ, la colonne celui d'arrivée. |
+| `B` | Un dictionnaire de poids non négatifs par état, indexé par symbole observé. |
 
-## Demarrage
+Le module laisse à l'appelant le contrôle de la somme des lignes de `A` et de `B`. Avant de prendre les logarithmes, il ramène tout poids inférieur à 10⁻⁹ à ce seuil, y compris les zéros et les émissions inconnues. Ce lissage peut donc redonner du poids à un chemin que le modèle excluait. Vérifiez aussi `n_states` et `n_observations` dans la réponse pour retrouver les dimensions de l'expérience.
+
+### Vérifier la route HTTP
+
+Les [tests du calcul](test_hmm_viterbi_core.py) s'exécutent en dehors du noyau. Pour essayer également la route, installez les [dépendances du serveur](requirements.txt) et un noyau `python3` dans le même environnement.
 
 ```bash
+python -m pip install pytest ipykernel -r requirements.txt
+python -m pytest -q test_hmm_viterbi_core.py
 python -m kernel_gateway \
   --KernelGatewayApp.api=kernel_gateway.notebook_http \
   --KernelGatewayApp.seed_uri=hmm-viterbi-service.ipynb \
-  --KernelGatewayApp.port=8991 \
-  --JupyterWebsocketPersonality.list_kernels=True
+  --KernelGatewayApp.ip=127.0.0.1 --KernelGatewayApp.port=8991
 ```
 
-Le kernel demarre **dans ce dossier** : la cellule de preparation charge le coeur par
-chemin relatif (`hmm_viterbi_core.py`). Le carnet s'execute aussi **hors gateway**
-(`papermill` / `jupyter nbconvert --execute`) : `kernel_gateway` n'est alors pas
-importe et la cellule d'entree degrade proprement en mode demo.
-
-## Exemples mesures
-
-Exeques le 2026-11-24 via papermill (kernel `python3`), hors gateway — les sorties
-ci-dessous sont **reelles**, produites par `run()` dans les cellules de demonstration
-du carnet de service. En mode gateway, le meme corps passe par `curl` et recoit la
-meme reponse.
-
-Payload valide (exemple meteo du carnet phare) :
+Dans un second terminal ouvert sur ce dossier, envoyez le même fichier.
 
 ```bash
-curl -s -X POST http://localhost:8991/nlp/viterbi \
-  -H "Content-Type: application/json" \
-  -d '{
-    "states": ["EnSoleil", "Pluie"],
-    "observations": ["promenade", "magasin", "nettoyage"],
-    "pi": [0.6, 0.4],
-    "A": [[0.7, 0.3], [0.4, 0.6]],
-    "B": {"EnSoleil": {"promenade": 0.7, "magasin": 0.4, "nettoyage": 0.1},
-          "Pluie": {"promenade": 0.1, "magasin": 0.4, "nettoyage": 0.6}}
-  }'
+curl -i -H 'Content-Type: application/json' --data-binary @meteo.json \
+  http://127.0.0.1:8991/nlp/viterbi
 ```
 
-Reponse (reelle) :
+**Limite de la route sous Kernel Gateway 3.0.1.** La cellule `# POST /nlp/viterbi` définit `http_server` puis imprime son mode d'exécution. Lors de l'essai, HTTP 200 s'accompagne du texte `Mode gateway : non (demo hors gateway)`. La cellule n'a pas transmis le modèle à `run()`. Utilisez l'appel Python ci-dessus pour obtenir les scores.
 
-```json
-{
-  "status": "ok",
-  "best_path": ["EnSoleil", "EnSoleil", "Pluie"],
-  "best_path_log_prob": -3.855264671609537,
-  "observation_log_prob": -2.900422093749666,
-  "n_states": 2,
-  "n_observations": 3
-}
-```
+## Pour aller plus loin — Recherche
 
-Entrée hors contrat (`pi` de 3 valeurs pour 2 états) — reponse reelle :
+Ajoutez une activité inconnue au milieu de la séquence. Le plancher lui donne le même poids dans chaque état. Le chemin retrouvé pour les journées voisines reste-t-il identique ? Comparez avec la suppression pure et simple de cette journée, qui change aussi le nombre de transitions.
 
-```json
-{"status": "invalid", "error": "pi: liste de 2 probabilites attendue"}
-```
+## Ressources
 
-## Tests
-
-18 tests, tous verts. Le test charge le coeur **par chemin de fichier**
-(`importlib` + `Path(__file__)`) : la suite partagee `scripts-tests.yml` tourne en
-`--import-mode importlib` (`pytest.ini`) et le dossier du test n'est pas ajoute a
-`sys.path`, un import par nom echouerait.
-
-```bash
-pytest MyIA.AI.Notebooks/NLP/gateway/test_hmm_viterbi_core.py -v
-```
-
-## Verdict SOTA
-
-**SOTA-OK.** Le service expose le decodage Viterbi / avant du carnet phare —
-l'**organe natif** de la serie NLP pour cet algorithme (construit a la main dans le
-carnet, ch. 14 AIMA). La reprise est **auto-contenue et fidele** au carnet : meme
-algorithme, en **espace des logarithmes** pour la stabilite numerique (un symbole
-inconnu est plafonne a `EPS`, jamais `log(0) = -inf`).
-
-Copie pedagogique declaree : le carnet **enseigne precisement** l'algorithme que le
-service expose, il n'y a pas d'outil externe que le service pretendrait utiliser sans
-le faire. `hmmlearn` existe comme alternative externe, mais le point d'un service de
-cette serie pedagogique est d'exposer l'**implementation de reference du carnet**,
-pas de la deleger a une bibliotheque.
-
-## Notes
-
-- **Espace des log** : `best_path_log_prob` et `observation_log_prob` sont des
-  log-probabilites (nombres negatifs), pas des probabilites brutes — la
-  normalisation par la base du log est la meme partout.
-- **Majoration** : `observation_log_prob >= best_path_log_prob` par construction
-  (l'avant somme sur toutes les trajectoires) ; verifie par un test dedie.
-- **Mono-kernel** : une feuille = un kernel ; un serveur `kernel_gateway` sert
-  `POST /nlp/viterbi` seul.
+- [La construction du modèle caché](../03-HMM-Viterbi.ipynb) détaille les récurrences reprises dans le module de service.
+- [Mode HTTP de Kernel Gateway](https://jupyter-kernel-gateway.readthedocs.io/en/latest/http-mode.html) pour le traitement des cellules annotées.

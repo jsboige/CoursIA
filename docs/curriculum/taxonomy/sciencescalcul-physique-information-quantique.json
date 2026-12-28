@@ -1,0 +1,768 @@
+{
+  "schema_version": 1,
+  "series": "SciencesCalcul",
+  "hierarchy": [
+    "series",
+    "subseries",
+    "notebook",
+    "example",
+    "exercise"
+  ],
+  "notebooks": [
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Python.ipynb"
+  ],
+  "notebook_tree": [
+    {
+      "level": "series",
+      "path": "SciencesCalcul",
+      "decimal_path": "1",
+      "depth": 0,
+      "label_fr": "Sciences du calcul"
+    },
+    {
+      "level": "subseries",
+      "path": "SciencesCalcul/Physique",
+      "decimal_path": "1.1",
+      "depth": 1,
+      "label_fr": "Physique"
+    },
+    {
+      "level": "subseries",
+      "path": "SciencesCalcul/Physique/InformationQuantique",
+      "decimal_path": "1.1.5",
+      "depth": 2,
+      "label_fr": "Information quantique — tester l'intrication d'états mixtes par le calcul"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/InformationQuantique/01",
+      "decimal_path": "1.1.5.1",
+      "depth": 3,
+      "label_fr": "Intrication quantique : états mixtes, Werner, PPT, distillabilité — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/InformationQuantique/01-CSharp",
+      "decimal_path": "1.1.5.2",
+      "depth": 3,
+      "label_fr": "Intrication quantique : états mixtes, Werner, PPT, distillabilité — C#",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/InformationQuantique/02",
+      "decimal_path": "1.1.5.3",
+      "depth": 3,
+      "label_fr": "Trois copies de Werner : la frontière de distillabilité — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/InformationQuantique/02-CSharp",
+      "decimal_path": "1.1.5.4",
+      "depth": 3,
+      "label_fr": "Trois copies de Werner : la frontière de distillabilité — C#",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-CSharp.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Physique/InformationQuantique/03",
+      "decimal_path": "1.1.5.5",
+      "depth": 3,
+      "label_fr": "Le spectre asymptotique des tenseurs lu par l'intrication — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Python.ipynb"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "96a92b35-f50f-5aac-82d1-239214620185",
+      "path": "sciencescalcul/intrication-etats-mixtes-werner-ppt-distillabilite",
+      "decimal_path": "1",
+      "depth": 0,
+      "label_fr": "Intrication quantique : états mixtes, Werner, PPT, distillabilité",
+      "label_en": "Quantum entanglement: mixed states, Werner, PPT, distillability",
+      "definition_fr": "Le carnet introduit, chacune avec un exemple calculé, six notions de l'information quantique, autour d'une définition opératoire : un état séparable s'écrit comme mélange de produits ρ'_A ⊗ ρ''_A, et tout état qui n'admet pas une telle décomposition est intriqué.",
+      "definition_en": "The notebook introduces six notions of quantum information, each with a computed example, around an operative definition: a separable state is a mixture of products ρ'_A ⊗ ρ''_A, and any state that admits no such decomposition is entangled.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb",
+          "cell_id": "4de41215"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb",
+          "cell_id": "44ec83ca"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-CSharp.ipynb",
+          "cell_id": "cell-000"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "ef85e18b-0af1-59b1-8fd3-599b42a476ab",
+      "path": "sciencescalcul/intrication-etats-mixtes-werner-ppt-distillabilite/intrication-etats-mixtes-purifications",
+      "decimal_path": "1.1",
+      "depth": 1,
+      "label_fr": "États mixtes, pureté et purification",
+      "label_en": "Mixed states, purity and purification",
+      "definition_fr": "Un état mixte modélise l'ignorance : ρ = Σ w_A ρ_A, mélange d'états purs de poids positifs ou nuls de somme un ; sa pureté tr(ρ²) vaut 1 si et seulement si l'état est pur. Une purification est un état pur |Ψ⟩ = Σ √w_k |a_k⟩ ⊗ |k⟩, construit sur la décomposition spectrale, dont la trace partielle sur l'ancille redonne ρ.",
+      "definition_en": "A mixed state models ignorance: ρ = Σ w_A ρ_A, a mixture of pure states with non-negative weights summing to one; its purity tr(ρ²) equals 1 if and only if the state is pure. A purification is a pure state |Ψ⟩ = Σ √w_k |a_k⟩ ⊗ |k⟩, built on the spectral decomposition, whose partial trace over the ancilla gives back ρ.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb",
+          "cell_id": "7cb00812"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb",
+          "cell_id": "df78c7a0"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-CSharp.ipynb",
+          "cell_id": "cell-003"
+        }
+      ],
+      "prerequisites": [
+        "96a92b35-f50f-5aac-82d1-239214620185"
+      ],
+      "matches": []
+    },
+    {
+      "id": "7c510c6b-2f89-5c84-8126-db5a3dc85775",
+      "path": "sciencescalcul/intrication-etats-mixtes-werner-ppt-distillabilite/intrication-decomposition-schmidt",
+      "decimal_path": "1.2",
+      "depth": 1,
+      "label_fr": "Décomposition de Schmidt et spectre de l'état réduit",
+      "label_en": "Schmidt decomposition and the reduced-state spectrum",
+      "definition_fr": "Les coefficients de Schmidt d'un état pur sont les valeurs singulières de sa matrice de coefficients : |ψ⟩ = Σ s_k |u_k⟩|v_k⟩. L'état est produit si et seulement si son rang de Schmidt vaut 1 ; les carrés s_k² sont les valeurs propres de l'état réduit : spectre plat, intrication maximale ; pic en 1, état produit.",
+      "definition_en": "The Schmidt coefficients of a pure state are the singular values of its coefficient matrix: |ψ⟩ = Σ s_k |u_k⟩|v_k⟩. The state is a product state if and only if its Schmidt rank is 1; the squares s_k² are the eigenvalues of the reduced state: flat spectrum, maximal entanglement; peak at 1, product state.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb",
+          "cell_id": "41da09a6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb",
+          "cell_id": "cd4cb576"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-CSharp.ipynb",
+          "cell_id": "cell-008"
+        }
+      ],
+      "prerequisites": [
+        "96a92b35-f50f-5aac-82d1-239214620185",
+        "ef85e18b-0af1-59b1-8fd3-599b42a476ab"
+      ],
+      "matches": [
+        {
+          "concept": "2daf196a-fed0-5c15-8a49-8cdb5da6390d",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "4a7334f5-675d-5373-9e97-001875aa88d9",
+      "path": "sciencescalcul/intrication-etats-mixtes-werner-ppt-distillabilite/werner-etats",
+      "decimal_path": "1.3",
+      "depth": 1,
+      "label_fr": "États de Werner et poids antisymétrique",
+      "label_en": "Werner states and antisymmetric weight",
+      "definition_fr": "Deux paramétrisations d'une même famille : à deux qubits un mélange de singulet et d'état maximalement mélangé, ρ(p) = p |ψ⁻⟩⟨ψ⁻| + (1-p) I/4 ; en dimension d ⊗ d, W(λ) mélange les projecteurs symétrique et antisymétrique, de poids antisymétrique λ. L'état est séparable si et seulement si λ ≤ 1/2, en toute dimension.",
+      "definition_en": "Two parametrizations of one family: for two qubits a mixture of singlet and maximally mixed state, ρ(p) = p |ψ⁻⟩⟨ψ⁻| + (1-p) I/4; in dimension d ⊗ d, W(λ) mixes the symmetric and antisymmetric projectors, λ being the antisymmetric weight. For this family, separable is equivalent to λ ≤ 1/2, in every dimension.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb",
+          "cell_id": "53018cfb"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb",
+          "cell_id": "72411faa"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-CSharp.ipynb",
+          "cell_id": "cell-011"
+        }
+      ],
+      "prerequisites": [
+        "96a92b35-f50f-5aac-82d1-239214620185",
+        "ef85e18b-0af1-59b1-8fd3-599b42a476ab",
+        "7c510c6b-2f89-5c84-8126-db5a3dc85775"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e3cc9dbb-8b3f-5f5c-b12d-edc424deb75c",
+      "path": "sciencescalcul/intrication-etats-mixtes-werner-ppt-distillabilite/ppt-critere-transposee-partielle",
+      "decimal_path": "1.4",
+      "depth": 1,
+      "label_fr": "Critère PPT (transposée partielle)",
+      "label_en": "PPT criterion (partial transpose)",
+      "definition_fr": "Si ρ est séparable, sa transposée partielle ρ^Γ_B est encore un mélange de matrices positives : une valeur propre négative de ρ^Γ_B certifie donc l'intrication (critère de Peres, 1996). La réciproque n'est vraie qu'en dimensions 2×2 et 2×3 ; au-delà existent des états PPT intriqués, dits à enchevêtrement lié.",
+      "definition_en": "If ρ is separable, its partial transpose ρ^Γ_B is again a mixture of positive matrices: a negative eigenvalue of ρ^Γ_B therefore certifies entanglement (Peres' criterion, 1996). The converse holds only in dimensions 2×2 and 2×3; beyond them exist PPT entangled states, called bound entangled.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb",
+          "cell_id": "4d5f861a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb",
+          "cell_id": "f6b77e82"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-CSharp.ipynb",
+          "cell_id": "cell-016"
+        }
+      ],
+      "prerequisites": [
+        "96a92b35-f50f-5aac-82d1-239214620185",
+        "ef85e18b-0af1-59b1-8fd3-599b42a476ab"
+      ],
+      "matches": []
+    },
+    {
+      "id": "8585cd73-5ca2-5728-90d2-addff559f18a",
+      "path": "sciencescalcul/intrication-etats-mixtes-werner-ppt-distillabilite/distillabilite-critere-schmidt-rang-deux",
+      "decimal_path": "1.5",
+      "depth": 1,
+      "label_fr": "Distillabilité et critère à rang de Schmidt deux",
+      "label_en": "Distillability and the Schmidt-rank-two criterion",
+      "definition_fr": "Un état est distillable si des singulets presque purs s'en extraient par LOCC (communication classique) d'assez nombreuses copies ; le critère : un |ψ⟩ de rang de Schmidt 2 avec ⟨ψ|(ρ^⊗n)^Γ|ψ⟩ < 0. Dès la dimension 3, un trou subsiste pour les états de Werner, entre le seuil PPT et celui de distillabilité à une copie.",
+      "definition_en": "A state is distillable if two parties communicating only classically (LOCC) extract almost pure singlets from enough copies; the criterion is a vector |ψ⟩ of Schmidt rank 2 with ⟨ψ|(ρ^⊗n)^Γ|ψ⟩ < 0. For Werner states a gap remains from dimension 3 on, between the PPT threshold and the one-copy distillability threshold.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb",
+          "cell_id": "3c5dc6b8"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb",
+          "cell_id": "71a6bd10"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-CSharp.ipynb",
+          "cell_id": "cell-019"
+        }
+      ],
+      "prerequisites": [
+        "96a92b35-f50f-5aac-82d1-239214620185",
+        "7c510c6b-2f89-5c84-8126-db5a3dc85775",
+        "4a7334f5-675d-5373-9e97-001875aa88d9",
+        "e3cc9dbb-8b3f-5f5c-b12d-edc424deb75c"
+      ],
+      "matches": []
+    },
+    {
+      "id": "cf82cfb1-061f-50a3-82fe-057bc60d2cfd",
+      "path": "sciencescalcul/intrication-etats-mixtes-werner-ppt-distillabilite/distillabilite-recursion-copies-werner",
+      "decimal_path": "1.6",
+      "depth": 1,
+      "label_fr": "Récursion des copies d'un état de Werner",
+      "label_en": "Recursion for copies of a Werner state",
+      "definition_fr": "Le carnet calcule la récursion de Dür et al. (2000) sur le poids antisymétrique des copies d'un état de Werner : λ_N = (1 - (1 - 2λ)^N)/2, d'où λ_N ≤ λ_1 — prendre des copies n'aggrave pas l'intrication détectable. En revanche, PPT entraîne non-distillable pour tout nombre de copies : c'est l'enchevêtrement lié.",
+      "definition_en": "The notebook computes the recursion of Dür et al. (2000) on the antisymmetric weight of copies of a Werner state: λ_N = (1 - (1 - 2λ)^N)/2, hence λ_N ≤ λ_1 — taking copies does not aggravate the detectable entanglement. By contrast, PPT implies non-distillability for any number of copies: bound entanglement.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb",
+          "cell_id": "536a619a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb",
+          "cell_id": "571e79b5"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-CSharp.ipynb",
+          "cell_id": "cell-023"
+        }
+      ],
+      "prerequisites": [
+        "96a92b35-f50f-5aac-82d1-239214620185",
+        "4a7334f5-675d-5373-9e97-001875aa88d9",
+        "e3cc9dbb-8b3f-5f5c-b12d-edc424deb75c",
+        "8585cd73-5ca2-5728-90d2-addff559f18a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "6ab2d209-fda9-5137-b01d-f07eef131e0e",
+      "path": "sciencescalcul/intrication-etats-mixtes-werner-ppt-distillabilite/canaux-entanglement-breaking-indice-eb",
+      "decimal_path": "1.7",
+      "depth": 1,
+      "label_fr": "Canaux entanglement-breaking et indice EB",
+      "label_en": "Entanglement-breaking channels and EB index",
+      "definition_fr": "Un canal est entanglement-breaking (EB) si (I ⊗ Φ)(Γ) est séparable pour tout Γ ; il se caractérise par la forme de Holevo (mesure-puis-prépare) et par une matrice de Choi séparable. Son indice EB est le plus petit nombre d'applications en série rendant le canal EB ; le dépolarisant est EB dès que p ≥ d/(d+1).",
+      "definition_en": "A channel is entanglement-breaking (EB) if (I ⊗ Φ)(Γ) is separable for every state Γ; it is characterized by the Holevo form (measure-then-prepare) and by a separable Choi matrix. Its EB index is the smallest number of serial applications making the channel EB; the depolarizing channel is EB as soon as p ≥ d/(d+1).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb",
+          "cell_id": "7160b8fe"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb",
+          "cell_id": "1c9c59ca"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-CSharp.ipynb",
+          "cell_id": "cell-028"
+        }
+      ],
+      "prerequisites": [
+        "96a92b35-f50f-5aac-82d1-239214620185",
+        "e3cc9dbb-8b3f-5f5c-b12d-edc424deb75c"
+      ],
+      "matches": []
+    },
+    {
+      "id": "04e072c8-8c8c-54de-9c75-3d6b71eb68e5",
+      "path": "sciencescalcul/trois-copies-werner-frontiere-distillabilite",
+      "decimal_path": "2",
+      "depth": 0,
+      "label_fr": "Trois copies de Werner : la frontière de distillabilité",
+      "label_en": "Three copies of Werner: the distillability frontier",
+      "definition_fr": "Le carnet met en marche, sur des matrices explicites, un résultat de MacCormack et Bao (preprint non relu) : en dimensions 3 et 4, le minimum de la forme à trois copies sur les matrices unité de rang au plus deux vaut (1-2α)(1-α)², et trois copies ne suffisent jamais dès que α ≤ 37/80, en toute dimension d ≥ 3.",
+      "definition_en": "The notebook runs, on explicit matrices, a result of MacCormack and Bao (unreviewed preprint): in dimensions 3 and 4 the minimum of the three-copy form over unit-norm matrices of rank at most two equals (1-2α)(1-α)², and three copies never suffice as soon as α ≤ 37/80, in every dimension d ≥ 3.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb",
+          "cell_id": "21f03da2"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-CSharp.ipynb",
+          "cell_id": "intro"
+        }
+      ],
+      "prerequisites": [
+        "4a7334f5-675d-5373-9e97-001875aa88d9",
+        "e3cc9dbb-8b3f-5f5c-b12d-edc424deb75c",
+        "8585cd73-5ca2-5728-90d2-addff559f18a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "1f6d0c27-1b28-526c-87ab-c910184f3edb",
+      "path": "sciencescalcul/trois-copies-werner-frontiere-distillabilite/werner-parametrisation-alpha-pont-lambda",
+      "decimal_path": "2.1",
+      "depth": 1,
+      "label_fr": "Paramétrisation α d'un état de Werner et pont avec λ",
+      "label_en": "α parametrization of a Werner state and bridge to λ",
+      "definition_fr": "Le papier écrit l'état de Werner ρ_α = (I - αF)/(d(d-α)), F étant l'opérateur de retournement : même famille que le W(λ) du carnet précédent, autre échelle, car le poids antisymétrique vaut λ(α) = (1+α)(d-1)/(2(d-α)). Le seuil de séparabilité λ = 1/2 correspond à α = 1/d, celui de distillabilité à une copie à α = 1/2.",
+      "definition_en": "The paper writes the Werner state as ρ_α = (I - αF)/(d(d-α)), F the swap operator: the family of the previous notebook's W(λ) on another scale, the antisymmetric weight being λ(α) = (1+α)(d-1)/(2(d-α)). The separability threshold λ = 1/2 corresponds to α = 1/d, the one-copy distillability threshold to α = 1/2.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb",
+          "cell_id": "f4839ce0"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb",
+          "cell_id": "3f7e039c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-CSharp.ipynb",
+          "cell_id": "werner"
+        }
+      ],
+      "prerequisites": [
+        "04e072c8-8c8c-54de-9c75-3d6b71eb68e5",
+        "4a7334f5-675d-5373-9e97-001875aa88d9",
+        "e3cc9dbb-8b3f-5f5c-b12d-edc424deb75c",
+        "8585cd73-5ca2-5728-90d2-addff559f18a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "acadc7a1-0717-54ee-a7ff-8bc0c47b85d3",
+      "path": "sciencescalcul/trois-copies-werner-frontiere-distillabilite/trois-copies-bande-npt-portee-resultat",
+      "decimal_path": "2.2",
+      "depth": 1,
+      "label_fr": "Bande NPT et portée du résultat à trois copies",
+      "label_en": "NPT band and scope of the three-copy result",
+      "definition_fr": "L'état de Werner ρ_α est NPT dès que α > 1/d et distillable à une copie dès que α > 1/2 : la bande 1/d < α ≤ 1/2 entre les deux est le terrain de la question ouverte. Trois copies n'y suffisent jamais en dimensions 3 et 4 ; le résultat ne dit rien sur quatre copies ou plus, ni sur les états non invariants par échange.",
+      "definition_en": "The Werner state ρ_α is NPT as soon as α > 1/d and one-copy distillable as soon as α > 1/2: the band 1/d < α ≤ 1/2 in between is the ground of the open question. Three copies never suffice there in dimensions 3 and 4; the result says nothing about four or more copies, nor about states not invariant under exchange.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb",
+          "cell_id": "520ef920"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb",
+          "cell_id": "2333bfde"
+        }
+      ],
+      "prerequisites": [
+        "04e072c8-8c8c-54de-9c75-3d6b71eb68e5",
+        "1f6d0c27-1b28-526c-87ab-c910184f3edb",
+        "8585cd73-5ca2-5728-90d2-addff559f18a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "304f6a2e-40f0-592a-9f37-8f97e4cc272d",
+      "path": "sciencescalcul/trois-copies-werner-frontiere-distillabilite/distillabilite-forme-trois-copies-q-alpha",
+      "decimal_path": "2.3",
+      "depth": 1,
+      "label_fr": "Forme à trois copies q_α",
+      "label_en": "Three-copy form q_α",
+      "definition_fr": "Le critère de distillabilité s'écrit sur une matrice C (d³ × d³), opérateur sur trois sites : q_α(C) = Σ_S (-α)^|S| ‖Tr_S C‖² (proposition 2.1), Tr_S étant la trace partielle non normalisée sur S. Trois copies de ρ_α suffisent si et seulement si un C de rang au plus deux, de norme un, a q_α(C) < 0.",
+      "definition_en": "The distillability criterion is rewritten on a matrix C (d³ × d³), an operator on three sites: q_α(C) = Σ_S (-α)^|S| ‖Tr_S C‖² (Proposition 2.1), Tr_S being the unnormalized partial trace over S. Three copies of ρ_α suffice if and only if some C of rank at most two and norm one has q_α(C) < 0.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb",
+          "cell_id": "17ef0062"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb",
+          "cell_id": "be083813"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-CSharp.ipynb",
+          "cell_id": "trace-md"
+        }
+      ],
+      "prerequisites": [
+        "04e072c8-8c8c-54de-9c75-3d6b71eb68e5",
+        "1f6d0c27-1b28-526c-87ab-c910184f3edb",
+        "e3cc9dbb-8b3f-5f5c-b12d-edc424deb75c",
+        "8585cd73-5ca2-5728-90d2-addff559f18a"
+      ],
+      "matches": []
+    },
+    {
+      "id": "8cf85a0a-6123-50a9-9407-d7958855ec5d",
+      "path": "sciencescalcul/trois-copies-werner-frontiere-distillabilite/distillabilite-courbe-exacte-minimiseur",
+      "decimal_path": "2.4",
+      "depth": 1,
+      "label_fr": "Courbe exacte (1-2α)(1-α)² et minimiseur",
+      "label_en": "Exact curve (1-2α)(1-α)² and minimizer",
+      "definition_fr": "Le carnet pose le théorème 1.2 du papier : pour des dimensions locales 2 ≤ d_i ≤ 4 et 0 ≤ α ≤ 1/2, le minimum de q_α sur les matrices de norme un et de rang au plus deux vaut (1-2α)(1-α)², atteint par 2^(-1/2) P_E ⊗ |u⟩⟨u| ⊗ |v⟩⟨v|. Le seuil de distillabilité à trois copies est donc exactement α = 1/2.",
+      "definition_en": "The notebook states Theorem 1.2 of the paper: for local dimensions 2 ≤ d_i ≤ 4 and 0 ≤ α ≤ 1/2, the minimum of q_α over norm-one matrices of rank at most two equals (1-2α)(1-α)², attained by 2^(-1/2) P_E ⊗ |u⟩⟨u| ⊗ |v⟩⟨v|. The three-copy distillability threshold is therefore exactly α = 1/2.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb",
+          "cell_id": "f9537726"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb",
+          "cell_id": "57356495"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-CSharp.ipynb",
+          "cell_id": "product-md"
+        }
+      ],
+      "prerequisites": [
+        "04e072c8-8c8c-54de-9c75-3d6b71eb68e5",
+        "7c510c6b-2f89-5c84-8126-db5a3dc85775",
+        "304f6a2e-40f0-592a-9f37-8f97e4cc272d"
+      ],
+      "matches": []
+    },
+    {
+      "id": "27ff30c7-caae-54f6-bd5c-328a7fec59d8",
+      "path": "sciencescalcul/trois-copies-werner-frontiere-distillabilite/distillabilite-joueur-echantillonnage-rang-deux",
+      "decimal_path": "2.5",
+      "depth": 1,
+      "label_fr": "Joueur : échantillonner à rang deux, recherche et preuve",
+      "label_en": "Player: sampling at rank two, search versus proof",
+      "definition_fr": "Pour « torturer » le théorème, le carnet tire au hasard des matrices C = XY† de rang au plus deux, normalisées, et mesure le minimum observé de q_α : il reste au-dessus de la courbe. Cet échantillonnage ne démontre pas la borne universelle ; en retour, une matrice valide de marge négative serait un contre-exemple.",
+      "definition_en": "To 'torture' the theorem, the notebook draws matrices C = XY† of rank at most two at random, normalizes them and measures the lowest observed value of q_α: it stays above the curve. This sampling does not prove the universal bound; conversely, a valid matrix with negative margin would be a counterexample.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb",
+          "cell_id": "c534aea4"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb",
+          "cell_id": "2df170a9"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-CSharp.ipynb",
+          "cell_id": "sample-md"
+        }
+      ],
+      "prerequisites": [
+        "04e072c8-8c8c-54de-9c75-3d6b71eb68e5",
+        "304f6a2e-40f0-592a-9f37-8f97e4cc272d",
+        "8cf85a0a-6123-50a9-9407-d7958855ec5d"
+      ],
+      "matches": []
+    },
+    {
+      "id": "dae028ca-96b3-54b5-a4cc-12e8442a7542",
+      "path": "sciencescalcul/trois-copies-werner-frontiere-distillabilite/distillabilite-borne-37-80-toute-dimension",
+      "decimal_path": "2.6",
+      "depth": 1,
+      "label_fr": "Borne 37/80 en toute dimension",
+      "label_en": "The 37/80 bound in every dimension",
+      "definition_fr": "Le carnet cite le théorème 1.3 du papier : en toute dimension d ≥ 3, trois copies de ρ_α ne distillent pas dès que α ≤ 37/80, par un certificat rationnel dimension-uniforme. Des états de Werner NPT survivant à trois copies existent donc dans toute dimension ; entre 37/80 et 1/2, la question reste ouverte pour d ≥ 5.",
+      "definition_en": "The notebook quotes Theorem 1.3 of the paper: in every dimension d ≥ 3, three copies of ρ_α are not distillable as soon as α ≤ 37/80, through a dimension-uniform rational certificate. NPT Werner states surviving three copies therefore exist in every dimension; between 37/80 and 1/2 the question stays open for d ≥ 5.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb",
+          "cell_id": "513d3b2a"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb",
+          "cell_id": "cca81546"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-CSharp.ipynb",
+          "cell_id": "five-md"
+        }
+      ],
+      "prerequisites": [
+        "04e072c8-8c8c-54de-9c75-3d6b71eb68e5",
+        "acadc7a1-0717-54ee-a7ff-8bc0c47b85d3",
+        "304f6a2e-40f0-592a-9f37-8f97e4cc272d",
+        "8cf85a0a-6123-50a9-9407-d7958855ec5d"
+      ],
+      "matches": []
+    },
+    {
+      "id": "795da801-3324-5103-99c6-1a3aabe15b85",
+      "path": "sciencescalcul/trois-copies-werner-frontiere-distillabilite/distillabilite-calcul-rationnel-exact-csharp",
+      "decimal_path": "2.7",
+      "depth": 1,
+      "label_fr": "Calcul rationnel exact (jumeau C#)",
+      "label_en": "Exact rational computation (C# twin)",
+      "definition_fr": "Le jumeau C# calcule sans prendre de racine : évaluer la forme sur C/‖C‖_F revient à diviser par ‖C‖_F², d'où des résultats rationnels exacts sur des matrices à coefficients entiers. Les minima échantillonnés ne se comparent pas terme à terme à ceux du carnet Python, la loi des tirages étant différente ; les décimales ne servent qu'à afficher.",
+      "definition_en": "The C# twin computes without taking roots: evaluating the form on C/‖C‖_F amounts to dividing by ‖C‖_F², giving exact rational results on matrices with integer entries. The sampled minima are not comparable term by term with those of the Python notebook (different sampling law); decimals only serve for display.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-CSharp.ipynb",
+          "cell_id": "exact"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-CSharp.ipynb",
+          "cell_id": "2a054986"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-CSharp.ipynb",
+          "cell_id": "conclusion"
+        }
+      ],
+      "prerequisites": [
+        "04e072c8-8c8c-54de-9c75-3d6b71eb68e5",
+        "304f6a2e-40f0-592a-9f37-8f97e4cc272d"
+      ],
+      "matches": []
+    },
+    {
+      "id": "8ce201af-79d5-55df-be27-f6929f7e8703",
+      "path": "sciencescalcul/spectre-asymptotique-tenseurs-intrication",
+      "decimal_path": "3",
+      "depth": 0,
+      "label_fr": "Le spectre asymptotique des tenseurs lu par l'intrication",
+      "label_en": "The asymptotic spectrum of tensors read through entanglement",
+      "definition_fr": "Le carnet relie deux mondes par un objet : un tenseur à trois indices est un état tripartite. Il y lit des états, le prix H = log₂ F d'un point spectral confronté au rang d'aplatissement, la conversion par LOCC et le critère PPT — mais le prix ne transmet à l'intrication que le rang.",
+      "definition_en": "The notebook links two worlds through one object: a tensor with three indices is a tripartite state. It reads states there, the price H = log₂ F of a spectral point set against the flattening rank, LOCC conversion and the PPT criterion — but the price transmits only the rank to entanglement.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Python.ipynb",
+          "cell_id": "8fbe36ac"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Python.ipynb",
+          "cell_id": "aafd4dae"
+        }
+      ],
+      "prerequisites": [
+        "7c510c6b-2f89-5c84-8126-db5a3dc85775",
+        "e3cc9dbb-8b3f-5f5c-b12d-edc424deb75c"
+      ],
+      "matches": []
+    },
+    {
+      "id": "3926e8d4-c747-57e8-950c-264fd544a342",
+      "path": "sciencescalcul/spectre-asymptotique-tenseurs-intrication/spectre-tenseur-tripartite-rang-schmidt",
+      "decimal_path": "3.1",
+      "depth": 1,
+      "label_fr": "Tenseur tripartite et rang de Schmidt",
+      "label_en": "Tripartite tensor and Schmidt rank",
+      "definition_fr": "Un tenseur à trois indices sur C est, à normalisation près, l'état pur d'un système à trois sites : même objet, deux structures, tensorielle (invariants : des rangs) et quantique (invariant : le spectre de Schmidt). Le pont : le rang d'aplatissement à travers une coupure est le rang de Schmidt ; les spectres, eux, distinguent GHZ de W.",
+      "definition_en": "A three-index tensor over C is, up to normalization, the pure state of a three-site system: one object, two structures, tensor (invariants: ranks) and quantum (invariant: the Schmidt spectrum). The bridge: the flattening rank across a cut is the Schmidt rank; spectra, for their part, tell GHZ from W.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Python.ipynb",
+          "cell_id": "fefd4cad"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Python.ipynb",
+          "cell_id": "f1cfdfdd"
+        }
+      ],
+      "prerequisites": [
+        "8ce201af-79d5-55df-be27-f6929f7e8703",
+        "7c510c6b-2f89-5c84-8126-db5a3dc85775"
+      ],
+      "matches": [
+        {
+          "concept": "4038d669-9d09-57a1-bfe1-1e9ccc60a8df",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "27d97285-c39e-571c-98cd-11e844d913e3",
+      "path": "sciencescalcul/spectre-asymptotique-tenseurs-intrication/spectre-point-spectral-prix-log2",
+      "decimal_path": "3.2",
+      "depth": 1,
+      "label_fr": "Point spectral et prix en bits",
+      "label_en": "Spectral point and price in bits",
+      "definition_fr": "Un point spectral F associe à chaque tenseur un réel positif, préserve 0 et 1, est monotone sous restriction, et vérifie F(X ⊗ Y) = F(X)F(Y) et F(X ⊕ Y) = F(X) + F(Y) ; le prix H(T) = log₂ F(T) s'ajoute donc sur les produits tensoriels, pas sur les sommes directes : une alternative est un choix, pas une somme.",
+      "definition_en": "A spectral point F maps each tensor to a positive real, preserves 0 and 1, is monotone under restriction, and satisfies F(X ⊗ Y) = F(X)F(Y) and F(X ⊕ Y) = F(X) + F(Y); the price H(T) = log₂ F(T) therefore adds over tensor products, not over direct sums: an alternative is a choice, not a sum.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Python.ipynb",
+          "cell_id": "cd141ed3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Python.ipynb",
+          "cell_id": "08d5d1ad"
+        }
+      ],
+      "prerequisites": [
+        "8ce201af-79d5-55df-be27-f6929f7e8703",
+        "3926e8d4-c747-57e8-950c-264fd544a342"
+      ],
+      "matches": []
+    },
+    {
+      "id": "abd72357-3798-5c31-8927-a34bb637d1c2",
+      "path": "sciencescalcul/spectre-asymptotique-tenseurs-intrication/spectre-encadrement-rang-prix",
+      "decimal_path": "3.3",
+      "depth": 1,
+      "label_fr": "Point spectral borné par les rangs du tenseur",
+      "label_en": "Spectral point bounded by the ranks of the tensor",
+      "definition_fr": "Pour tout point spectral, tout tenseur non nul de rang R(T) vérifie 1 ≤ F(T) ≤ R(T) ; le rang d'aplatissement r(T) étant lui-même un point spectral, F(T) ≥ r(T). Le rang du tenseur, majorant, n'est pas toujours fixé par le calcul (2 ≤ R(W) ≤ 3) ; le rang d'aplatissement, minorant, est le rang de Schmidt.",
+      "definition_en": "For every spectral point, every nonzero tensor of rank R(T) satisfies 1 ≤ F(T) ≤ R(T); since the flattening rank r(T) is itself a spectral point, F(T) ≥ r(T). The tensor rank, an upper bound, is not always fixed by the computation (2 ≤ R(W) ≤ 3); the flattening rank is the Schmidt rank.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Python.ipynb",
+          "cell_id": "cd141ed3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Python.ipynb",
+          "cell_id": "8fd8c847"
+        }
+      ],
+      "prerequisites": [
+        "8ce201af-79d5-55df-be27-f6929f7e8703",
+        "27d97285-c39e-571c-98cd-11e844d913e3",
+        "3926e8d4-c747-57e8-950c-264fd544a342"
+      ],
+      "matches": []
+    },
+    {
+      "id": "76d0ed57-1256-5658-a375-76ed6769d338",
+      "path": "sciencescalcul/spectre-asymptotique-tenseurs-intrication/spectre-figure1-bit-partage-ghz",
+      "decimal_path": "3.4",
+      "depth": 1,
+      "label_fr": "Figure 1 : bit partagé, état GHZ et prix euclidiens",
+      "label_en": "Figure 1: shared bit, GHZ state and Euclidean prices",
+      "definition_fr": "La figure 1 de l'archive oppose le tenseur porté par les triplets (i, i, i) — le bit partagé, à P/2 — au produit de trois fils indépendants, à P. Le premier est √2 fois l'état GHZ, le second un état produit ; P/2 et P sont des prix euclidiens, des longueurs, sans conversion vers les bits du point spectral.",
+      "definition_en": "Figure 1 opposes the tensor carried by the triplets (i, i, i) — the shared bit, costing P/2 — to the product of three independent wires, costing P. The first is √2 times the GHZ state, the second a product state; P/2 and P are Euclidean prices, lengths that do not convert into the bits of the spectral point.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Python.ipynb",
+          "cell_id": "0bb45998"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Python.ipynb",
+          "cell_id": "a9c7ba8d"
+        }
+      ],
+      "prerequisites": [
+        "8ce201af-79d5-55df-be27-f6929f7e8703",
+        "3926e8d4-c747-57e8-950c-264fd544a342",
+        "27d97285-c39e-571c-98cd-11e844d913e3"
+      ],
+      "matches": []
+    },
+    {
+      "id": "49127176-dd87-569e-8c3d-bc600245c44f",
+      "path": "sciencescalcul/spectre-asymptotique-tenseurs-intrication/spectre-conversion-locc-critere-nielsen",
+      "decimal_path": "3.5",
+      "depth": 1,
+      "label_fr": "Conversion par LOCC et critère de Nielsen",
+      "label_en": "LOCC conversion and Nielsen's criterion",
+      "definition_fr": "Un état ρ se convertit en σ par LOCC déterministe si et seulement si les carrés de ses coefficients de Schmidt sont majorés par ceux de σ (totaux égaux, sommes partielles décroissantes) : c'est le critère de Nielsen. Biparti, il ne dit rien d'une coupure à l'autre ; GHZ se convertit en W, non l'inverse.",
+      "definition_en": "A state ρ converts to σ by deterministic LOCC if and only if the squares of the Schmidt coefficients of ρ are majorized by those of σ (equal totals, decreasing partial sums): Nielsen's criterion. It is bipartite: a verdict on one cut says nothing about the others; GHZ converts to W, not the converse.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Python.ipynb",
+          "cell_id": "91fcba21"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Python.ipynb",
+          "cell_id": "7af1ef99"
+        }
+      ],
+      "prerequisites": [
+        "8ce201af-79d5-55df-be27-f6929f7e8703",
+        "3926e8d4-c747-57e8-950c-264fd544a342"
+      ],
+      "matches": []
+    },
+    {
+      "id": "30ea443e-290e-574a-93c3-f45f2a9af892",
+      "path": "sciencescalcul/spectre-asymptotique-tenseurs-intrication/spectre-conversion-probabiliste-mesure",
+      "decimal_path": "3.6",
+      "depth": 1,
+      "label_fr": "Conversion probabiliste par mesure",
+      "label_en": "Probabilistic conversion by measurement",
+      "definition_fr": "Mesurer en base Z le site 3 de l'état de Bell à trois sites donne deux issues de probabilité 1/2, chacune laissant un état produit : l'issue |000⟩ n'est obtenue qu'avec probabilité 1/2 (l'autre issue donne |111⟩). Conversion possible et conversion avec certitude sont distinctes : le critère de majorisation ne tranche que la seconde.",
+      "definition_en": "Measuring site 3 in the Z basis on the three-site Bell state gives two outcomes of probability 1/2 each, and each leaves a product state: the outcome |000⟩ is obtained only with probability 1/2 (the other outcome gives |111⟩). Possible conversion and conversion with certainty are distinct: the majorization criterion settles only the latter.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Python.ipynb",
+          "cell_id": "6e2f3d61"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Python.ipynb",
+          "cell_id": "91fcba21"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Python.ipynb",
+          "cell_id": "5aaf06bd"
+        }
+      ],
+      "prerequisites": [
+        "8ce201af-79d5-55df-be27-f6929f7e8703",
+        "49127176-dd87-569e-8c3d-bc600245c44f",
+        "ee736992-8e8f-5db4-95e7-25c29e1e4dad"
+      ],
+      "matches": []
+    },
+    {
+      "id": "44e0276a-d1e6-57ae-bc4e-fc175cec542d",
+      "path": "sciencescalcul/spectre-asymptotique-tenseurs-intrication/spectre-ppt-tenseur-tripartite",
+      "decimal_path": "3.7",
+      "depth": 1,
+      "label_fr": "Critère PPT sur un tenseur tripartite",
+      "label_en": "PPT criterion on a tripartite tensor",
+      "definition_fr": "Le critère de Peres se transpose au tenseur : on transpose l'état tripartite sur un seul site et une valeur propre négative certifie l'intrication. Le critère est unidirectionnel — une transposée positive ne prouve rien — et transposer deux sites ne change pas le spectre : la transposée partielle du troisième, composée avec la transposée totale, donne le même verdict.",
+      "definition_en": "Peres' criterion carries over to the tensor: the tripartite state is transposed on one site only, and a negative eigenvalue certifies entanglement. The criterion is one-directional — a positive transpose proves nothing — and transposing two sites does not change the spectrum: the partial transpose of the third site, composed with the total transpose, gives the same verdict.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Python.ipynb",
+          "cell_id": "d340b621"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/InfoQuant-03-Spectre-Asymptotique-Tenseurs-Intrication-Python.ipynb",
+          "cell_id": "af601db2"
+        }
+      ],
+      "prerequisites": [
+        "8ce201af-79d5-55df-be27-f6929f7e8703",
+        "3926e8d4-c747-57e8-950c-264fd544a342",
+        "e3cc9dbb-8b3f-5f5c-b12d-edc424deb75c"
+      ],
+      "matches": []
+    }
+  ]
+}

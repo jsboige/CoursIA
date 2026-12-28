@@ -1,0 +1,855 @@
+{
+  "schema_version": 1,
+  "series": "SciencesCalcul",
+  "hierarchy": [
+    "series",
+    "subseries",
+    "notebook",
+    "example",
+    "exercise"
+  ],
+  "notebooks": [
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb"
+  ],
+  "notebook_tree": [
+    {
+      "level": "series",
+      "path": "SciencesCalcul",
+      "decimal_path": "1",
+      "depth": 0,
+      "label_fr": "Sciences du calcul"
+    },
+    {
+      "level": "subseries",
+      "path": "SciencesCalcul/Mathematiques",
+      "decimal_path": "1.2",
+      "depth": 1,
+      "label_fr": "Mathématiques"
+    },
+    {
+      "level": "subseries",
+      "path": "SciencesCalcul/Mathematiques/Nombres",
+      "decimal_path": "1.2.4",
+      "depth": 2,
+      "label_fr": "Nombres — la branche élémentaire de la théorie des nombres"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Nombres/01",
+      "decimal_path": "1.2.4.1",
+      "depth": 3,
+      "label_fr": "Divisibilité, pgcd, Euclide et primalité — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Nombres/01-Rust",
+      "decimal_path": "1.2.4.2",
+      "depth": 3,
+      "label_fr": "Divisibilité, pgcd, Euclide et primalité — Rust",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb"
+    },
+    {
+      "level": "notebook",
+      "path": "SciencesCalcul/Mathematiques/Nombres/02",
+      "decimal_path": "1.2.4.3",
+      "depth": 3,
+      "label_fr": "Approximation diophantienne — de Liouville aux énoncés explicites de Roth et Ridout — Python",
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "3d50b0c4-5ea6-5893-90c9-37be2c7d0add",
+      "path": "sciencescalcul/divisibilite-pgcd-primalite",
+      "decimal_path": "1",
+      "depth": 0,
+      "label_fr": "Divisibilité, pgcd, Euclide et primalité",
+      "label_en": "Divisibility, gcd, Euclid and primality",
+      "definition_fr": "Palier P0 de la branche élémentaire de la théorie des nombres : le carnet construit, mesure et vérifie la division euclidienne, l'algorithme d'Euclide, la relation de Bézout et l'inverse modulaire, puis la primalité par trois voies indépendantes (crible, division, Miller–Rabin) et ses témoins négatifs.",
+      "definition_en": "Level P0 of the elementary branch of number theory: the notebook builds, measures and verifies Euclidean division, Euclid's algorithm, Bézout's identity and the modular inverse, then primality through three independent routes (sieve, division, Miller–Rabin) and its negative witnesses.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb",
+          "cell_id": "676aa6d7"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb",
+          "cell_id": "2fac037f"
+        }
+      ],
+      "prerequisites": [],
+      "matches": []
+    },
+    {
+      "id": "8abfdc0c-76f2-5612-8d6d-0fc64cded5f2",
+      "path": "sciencescalcul/divisibilite-pgcd-primalite/division-euclidienne",
+      "decimal_path": "1.1",
+      "depth": 1,
+      "label_fr": "Division euclidienne",
+      "label_en": "Euclidean division",
+      "definition_fr": "Pour tout couple (a, b) avec b non nul, il existe un unique couple d'entiers (q, r) tel que a = b*q + r et 0 <= r < |b| ; le carnet vérifie cet invariant sur des cas choisis pour le casser et normalise le reste que divmod (Python) ou % (Rust) rend négatif.",
+      "definition_en": "For every pair (a, b) with b nonzero there is a unique pair of integers (q, r) with a = b*q + r and 0 <= r < |b|; the notebook checks this invariant on cases chosen to break it and normalizes the remainder that divmod (Python) or % (Rust) returns negative.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb",
+          "cell_id": "1eda33be"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb",
+          "cell_id": "5170c8fe"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb",
+          "cell_id": "095e090e"
+        }
+      ],
+      "prerequisites": [
+        "3d50b0c4-5ea6-5893-90c9-37be2c7d0add"
+      ],
+      "matches": []
+    },
+    {
+      "id": "16ba560e-3f54-5f76-8b6f-d750ae17de71",
+      "path": "sciencescalcul/divisibilite-pgcd-primalite/algorithme-euclide",
+      "decimal_path": "1.2",
+      "depth": 1,
+      "label_fr": "Algorithme d'Euclide et théorème de Lamé",
+      "label_en": "Euclid's algorithm and Lamé's theorem",
+      "definition_fr": "Le pgcd de deux entiers est le dernier reste non nul de la suite des divisions euclidiennes ; le carnet écrit cette boucle à la main, la contrôle et compte ses divisions — présenter d'abord le plus grand en économise une — et pose le théorème de Lamé (1844) : au plus cinq fois les chiffres décimaux du plus petit.",
+      "definition_en": "The gcd of two integers is the last nonzero remainder of the sequence of Euclidean divisions; the notebook writes this loop by hand, checks it and counts its divisions — presenting the larger number first saves one — and states Lamé's theorem (1844): at most five times the decimal digits of the smaller.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb",
+          "cell_id": "e8d4262b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb",
+          "cell_id": "5ee201dc"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb",
+          "cell_id": "95db6a14"
+        }
+      ],
+      "prerequisites": [
+        "3d50b0c4-5ea6-5893-90c9-37be2c7d0add",
+        "8abfdc0c-76f2-5612-8d6d-0fc64cded5f2"
+      ],
+      "matches": []
+    },
+    {
+      "id": "b57b5463-df5e-561c-93c5-18f0b050fbb2",
+      "path": "sciencescalcul/divisibilite-pgcd-primalite/pgcd-binaire-stein",
+      "decimal_path": "1.3",
+      "depth": 1,
+      "label_fr": "Pgcd binaire (algorithme de Stein)",
+      "label_en": "Binary gcd (Stein's algorithm)",
+      "definition_fr": "Second algorithme du pgcd, que Brent et Zimmermann (2010) attribuent à Stein (1967) : il évite les divisions, hormis les divisions par deux, qui sont des décalages de bits ; sans ligne de calcul commune avec l'algorithme d'Euclide, il sert de contrôle là où la bibliothèque standard n'a pas de pgcd.",
+      "definition_en": "A second gcd algorithm, which Brent and Zimmermann (2010) attribute to Stein (1967): it avoids divisions except division by two, which is a bit shift; sharing no line of computation with Euclid's algorithm, it serves as a check where the standard library has no gcd.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb",
+          "cell_id": "a6a9d009"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb",
+          "cell_id": "6e955719"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb",
+          "cell_id": "35a44a58"
+        }
+      ],
+      "prerequisites": [
+        "3d50b0c4-5ea6-5893-90c9-37be2c7d0add",
+        "16ba560e-3f54-5f76-8b6f-d750ae17de71"
+      ],
+      "matches": []
+    },
+    {
+      "id": "7d4f6666-9414-5080-8271-a31fc49fb094",
+      "path": "sciencescalcul/divisibilite-pgcd-primalite/identite-bezout-euclide-etendu",
+      "decimal_path": "1.4",
+      "depth": 1,
+      "label_fr": "Identité de Bézout et algorithme d'Euclide étendu",
+      "label_en": "Bézout's identity and the extended Euclidean algorithm",
+      "definition_fr": "Le pgcd de a et b est le plus petit entier strictement positif de la forme a*u + b*v ; ses coefficients se lisent en remontant les restes de l'algorithme d'Euclide, et le vrai test de la remontée est le recalcul de a*u + b*v, qui montre aussi que g est le plus grand diviseur commun.",
+      "definition_en": "The gcd of a and b is the smallest strictly positive integer of the form a*u + b*v; its coefficients are read by climbing back through the remainders of Euclid's algorithm, and the real test of the climb is recomputing a*u + b*v, which also shows that g is the greatest common divisor.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb",
+          "cell_id": "0373f01e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb",
+          "cell_id": "bdabb74e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb",
+          "cell_id": "ccfc494d"
+        }
+      ],
+      "prerequisites": [
+        "3d50b0c4-5ea6-5893-90c9-37be2c7d0add",
+        "16ba560e-3f54-5f76-8b6f-d750ae17de71"
+      ],
+      "matches": []
+    },
+    {
+      "id": "0808301f-790f-5cc4-bcb9-966e0a3b05dd",
+      "path": "sciencescalcul/divisibilite-pgcd-primalite/inverse-modulaire",
+      "decimal_path": "1.5",
+      "depth": 1,
+      "label_fr": "Inverse modulaire",
+      "label_en": "Modular inverse",
+      "definition_fr": "a est inversible modulo n exactement quand pgcd(a, n) = 1, et l'inverse est alors le coefficient de Bézout u pris modulo n ; sinon la fonction refuse explicitement, par une ValueError en Python, par une valeur de type Result en Rust.",
+      "definition_en": "a is invertible modulo n exactly when gcd(a, n) = 1, and the inverse is then the Bézout coefficient u taken modulo n; otherwise the function refuses explicitly, by a ValueError in Python, by a Result value in Rust.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb",
+          "cell_id": "0373f01e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb",
+          "cell_id": "2bc37a8b"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb",
+          "cell_id": "2ae9121c"
+        }
+      ],
+      "prerequisites": [
+        "3d50b0c4-5ea6-5893-90c9-37be2c7d0add",
+        "7d4f6666-9414-5080-8271-a31fc49fb094"
+      ],
+      "matches": [
+        {
+          "concept": "4e4eed8b-954c-5d85-bc4a-fff5d5ccd61c",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "d0bd407e-29e7-5b29-8a76-f37496b88edb",
+      "path": "sciencescalcul/divisibilite-pgcd-primalite/crible-eratosthene",
+      "decimal_path": "1.6",
+      "depth": 1,
+      "label_fr": "Crible d'Ératosthène",
+      "label_en": "Sieve of Eratosthenes",
+      "definition_fr": "Rayer les multiples de chaque premier jusqu'à N, à partir de p*p, puis lire les survivants : le crible produit la liste de tous les premiers jusqu'à N en O(N log log N), mais ne décide pas d'un nombre isolé.",
+      "definition_en": "Strike out the multiples of each prime up to N, starting from p*p, then read the survivors: the sieve produces the list of all primes up to N in O(N log log N), but does not decide a single number.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb",
+          "cell_id": "a53c1454"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb",
+          "cell_id": "34b5056e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb",
+          "cell_id": "0512a745"
+        }
+      ],
+      "prerequisites": [
+        "3d50b0c4-5ea6-5893-90c9-37be2c7d0add"
+      ],
+      "matches": []
+    },
+    {
+      "id": "19104cb2-bf4b-5997-8269-87a2ffb09477",
+      "path": "sciencescalcul/divisibilite-pgcd-primalite/test-primalite-division",
+      "decimal_path": "1.7",
+      "depth": 1,
+      "label_fr": "Test de primalité par division",
+      "label_en": "Primality test by trial division",
+      "definition_fr": "Un nombre est premier s'il n'a aucun diviseur autre que 1 et lui-même ; le test par division tente 2, puis tous les impairs, jusqu'à sqrt(n), sans lire le crible — ce qui rend cette voie indépendante de lui — pour un coût en O(sqrt(n)) par nombre testé.",
+      "definition_en": "A number is prime if it has no divisor other than 1 and itself; the test by division tries 2, then every odd number, up to sqrt(n), without reading the sieve — which makes this route independent of it — at a cost of O(sqrt(n)) per number tested.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb",
+          "cell_id": "a53c1454"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb",
+          "cell_id": "9b2eb4d6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb",
+          "cell_id": "e0949a19"
+        }
+      ],
+      "prerequisites": [
+        "3d50b0c4-5ea6-5893-90c9-37be2c7d0add",
+        "8abfdc0c-76f2-5612-8d6d-0fc64cded5f2"
+      ],
+      "matches": []
+    },
+    {
+      "id": "f80a7929-ad68-59b3-aa9d-29622523a977",
+      "path": "sciencescalcul/divisibilite-pgcd-primalite/test-miller-rabin",
+      "decimal_path": "1.8",
+      "depth": 1,
+      "label_fr": "Test de primalité de Miller–Rabin",
+      "label_en": "Miller–Rabin primality test",
+      "definition_fr": "Test probabiliste : il écrit n - 1 en d*2^s et enchaîne, pour k témoins fixés, des puissances modulaires ; t tirages indépendants laissent passer un composé avec une probabilité d'au plus 1/4^t, et aucun composé plus petit que 341 550 071 728 321 ne passe les sept témoins 2, 3, 5, 7, 11, 13, 17.",
+      "definition_en": "A probabilistic test: it writes n - 1 as d*2^s and runs modular powers for k fixed witnesses; t independent draws let a composite through with probability at most 1/4^t, and no composite smaller than 341 550 071 728 321 passes the seven witnesses 2, 3, 5, 7, 11, 13, 17.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb",
+          "cell_id": "a53c1454"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb",
+          "cell_id": "9b2eb4d6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb",
+          "cell_id": "5e132949"
+        }
+      ],
+      "prerequisites": [
+        "3d50b0c4-5ea6-5893-90c9-37be2c7d0add",
+        "8abfdc0c-76f2-5612-8d6d-0fc64cded5f2"
+      ],
+      "matches": []
+    },
+    {
+      "id": "87ad3062-9999-5d05-8048-e82504853787",
+      "path": "sciencescalcul/divisibilite-pgcd-primalite/temoins-negatifs-pseudo-premiers-carmichael",
+      "decimal_path": "1.9",
+      "depth": 1,
+      "label_fr": "Témoins négatifs : pseudo-premiers de Fermat et nombres de Carmichael",
+      "label_en": "Negative witnesses: Fermat pseudoprimes and Carmichael numbers",
+      "definition_fr": "Le composé 341 passe le test de Fermat en base 2 — un pseudo-premier de Fermat — et les nombres de Carmichael 561 et 1105 passent pour toute base première à eux ; Miller–Rabin les rejette tous les trois, mais a aussi son témoin négatif : 341 550 071 728 321, plus petit composé qui passe les sept témoins.",
+      "definition_en": "The composite 341 passes the Fermat test in base 2 — a Fermat pseudoprime — and the Carmichael numbers 561 and 1105 pass for every base coprime to them; Miller–Rabin rejects all three, but has a negative witness of its own: 341 550 071 728 321, the smallest composite that passes the seven witnesses.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb",
+          "cell_id": "9037ea3e"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb",
+          "cell_id": "9e42bc76"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb",
+          "cell_id": "1eb64c55"
+        }
+      ],
+      "prerequisites": [
+        "3d50b0c4-5ea6-5893-90c9-37be2c7d0add",
+        "f80a7929-ad68-59b3-aa9d-29622523a977"
+      ],
+      "matches": []
+    },
+    {
+      "id": "e55332c1-c266-5b02-b7b0-508d6f2f2681",
+      "path": "sciencescalcul/divisibilite-pgcd-primalite/controle-temoins-independants",
+      "decimal_path": "1.10",
+      "depth": 1,
+      "label_fr": "Contrôle par témoins indépendants et valeur publiée",
+      "label_en": "Check by independent witnesses and a published value",
+      "definition_fr": "Une affirmation ne vaut que par la mesure qui la contredit : un calcul écrit à la main est confronté à des implémentations indépendantes (math.gcd et sympy.gcd, ou sans bibliothèque un second algorithme sans ligne commune) et le compte des premiers π(10^n) à une valeur extérieure au carnet, A006880 de l'OEIS.",
+      "definition_en": "A claim holds only through the measurement that contradicts it: a hand-written computation is confronted with independent implementations (math.gcd and sympy.gcd, or, without a library, a second algorithm sharing no line) and the prime count π(10^n) with a value external to the notebook, OEIS A006880.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb",
+          "cell_id": "676aa6d7"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb",
+          "cell_id": "d64a8b62"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb",
+          "cell_id": "35a44a58"
+        }
+      ],
+      "prerequisites": [
+        "3d50b0c4-5ea6-5893-90c9-37be2c7d0add",
+        "16ba560e-3f54-5f76-8b6f-d750ae17de71",
+        "d0bd407e-29e7-5b29-8a76-f37496b88edb",
+        "19104cb2-bf4b-5997-8269-87a2ffb09477",
+        "f80a7929-ad68-59b3-aa9d-29622523a977",
+        "b57b5463-df5e-561c-93c5-18f0b050fbb2",
+        "7d4f6666-9414-5080-8271-a31fc49fb094"
+      ],
+      "matches": [
+        {
+          "concept": "ad129b4b-247d-4bca-ba4e-adcb628de78c",
+          "kind": "close"
+        },
+        {
+          "concept": "183e40af-8feb-4d6b-96e4-4ec848701a25",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "cb1c776c-03b3-5837-9eb4-c2d8716e3158",
+      "path": "sciencescalcul/divisibilite-pgcd-primalite/theoreme-fondamental-arithmetique",
+      "decimal_path": "1.11",
+      "depth": 1,
+      "label_fr": "Théorème fondamental de l'arithmétique et coût de la factorisation",
+      "label_en": "Fundamental theorem of arithmetic and the cost of factoring",
+      "definition_fr": "Tout entier n >= 2 s'écrit de façon unique comme produit de puissances de premiers ; le carnet vérifie la décomposition écrite à la main en remultipliant, puis mesure que factoriser par division est lent — 5 335 027 divisions tentées pour 341 550 071 728 321 — là où tester la primalité est rapide.",
+      "definition_en": "Every integer n >= 2 can be written uniquely as a product of prime powers; the notebook checks the hand-written factorization by multiplying back, then measures that factoring by division is slow — 5 335 027 divisions tried for 341 550 071 728 321 — where testing primality is fast.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb",
+          "cell_id": "a8b39562"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Python.ipynb",
+          "cell_id": "804daea6"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb",
+          "cell_id": "1225c271"
+        }
+      ],
+      "prerequisites": [
+        "3d50b0c4-5ea6-5893-90c9-37be2c7d0add",
+        "19104cb2-bf4b-5997-8269-87a2ffb09477",
+        "f80a7929-ad68-59b3-aa9d-29622523a977"
+      ],
+      "matches": []
+    },
+    {
+      "id": "a7e4e52a-2f69-57d9-9de5-7503430a5387",
+      "path": "sciencescalcul/divisibilite-pgcd-primalite/debordement-entiers-fixes",
+      "decimal_path": "1.12",
+      "depth": 1,
+      "label_fr": "Largeur des entiers fixes et débordement arithmétique",
+      "label_en": "Fixed-width integers and arithmetic overflow",
+      "definition_fr": "La largeur des entiers fixes (i64, u64, u128) décide des débordements possibles : le produit de deux restes u64 est donc calculé en u128 ; en mode débogage un débordement arithmétique arrête le calcul, en mode publication il enveloppe silencieusement le résultat.",
+      "definition_en": "The width of fixed-size integers (i64, u64, u128) decides which overflows are possible: the product of two u64 remainders is therefore computed in u128; in debug mode an arithmetic overflow stops the computation, in release mode it silently wraps the result.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb",
+          "cell_id": "6a4bc491"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb",
+          "cell_id": "e0949a19"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-01-Divisibilite-Pgcd-Euclide-Primalite-Rust.ipynb",
+          "cell_id": "5e132949"
+        }
+      ],
+      "prerequisites": [
+        "3d50b0c4-5ea6-5893-90c9-37be2c7d0add"
+      ],
+      "matches": [
+        {
+          "concept": "d775e417-9f97-4a71-8a0f-e23ba8e27761",
+          "kind": "close"
+        }
+      ]
+    },
+    {
+      "id": "901545cf-49ae-587f-a800-d29603de5810",
+      "path": "sciencescalcul/approximation-diophantienne",
+      "decimal_path": "2",
+      "depth": 0,
+      "label_fr": "Approximation diophantienne : de Liouville aux énoncés explicites de Roth et Ridout",
+      "label_en": "Diophantine approximation: from Liouville to the explicit statements of Roth and Ridout",
+      "definition_fr": "Palier P2 de la branche élémentaire : mesurer par un exposant la qualité de l'approximation rationnelle d'un irrationnel, démontrer l'inégalité de Liouville, en déduire la transcendance de la constante de Liouville, borner le facteur p-adique d'un énoncé récent, lire quatre énoncés formels annoncés, pas établis ici.",
+      "definition_en": "Level P2 of the elementary branch: measure by an exponent the quality of a rational approximation of an irrational, prove Liouville's inequality, deduce the transcendence of Liouville's constant, bound the p-adic factor of a recent statement, read four formal statements, announced, not established here.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "c8b0aefb"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "47148c07"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "c53476ab"
+        }
+      ],
+      "prerequisites": [
+        "3d50b0c4-5ea6-5893-90c9-37be2c7d0add",
+        "e55332c1-c266-5b02-b7b0-508d6f2f2681"
+      ],
+      "matches": []
+    },
+    {
+      "id": "62b48e18-e8d1-5e78-a8f7-7f85431e73d1",
+      "path": "sciencescalcul/approximation-diophantienne/approx-exposant-qualite",
+      "decimal_path": "2.1",
+      "depth": 1,
+      "label_fr": "Exposant de qualité d'une approximation rationnelle",
+      "label_en": "Quality exponent of a rational approximation",
+      "definition_fr": "Pour une fraction p/q approchant un irrationnel α, on rapporte l'erreur au dénominateur en écrivant |α - p/q| = q^(-μ) : l'exposant de qualité est μ = -ln|α - p/q| / ln(q). Une erreur de l'ordre de 1/q^2 signifie μ voisin de 2 ; plus μ est grand, meilleure est l'approximation à dénominateur donné.",
+      "definition_en": "For a fraction p/q approaching an irrational α, the error is related to the denominator by writing |α - p/q| = q^(-μ): the quality exponent is μ = -ln|α - p/q| / ln(q). An error of order 1/q^2 means μ close to 2; the larger μ, the better the approximation at a given denominator.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "be17f2f8"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "7d5182e3"
+        }
+      ],
+      "prerequisites": [
+        "901545cf-49ae-587f-a800-d29603de5810"
+      ],
+      "matches": []
+    },
+    {
+      "id": "f637e8eb-551f-5f78-b725-3f91ff1433c3",
+      "path": "sciencescalcul/approximation-diophantienne/approx-fraction-continue-reduites",
+      "decimal_path": "2.2",
+      "depth": 1,
+      "label_fr": "Fraction continue : quotients complets et réduites",
+      "label_en": "Continued fraction: complete quotients and convergents",
+      "definition_fr": "Le développement en fraction continue de α est [a_0 ; a_1, a_2, ...], avec a_0 la partie entière et a_k >= 1 pour k >= 1 : les quotients complets. Ses réduites p_k/q_k = [a_0 ; a_1, ..., a_k] suivent la récurrence p_k = a_k p_{k-1} + p_{k-2}, q_k = a_k q_{k-1} + q_{k-2}.",
+      "definition_en": "The continued fraction expansion of α is [a_0; a_1, a_2, ...], with a_0 the integer part and a_k >= 1 for k >= 1: the complete quotients. Its convergents p_k/q_k = [a_0; a_1, ..., a_k] follow the recurrence p_k = a_k p_{k-1} + p_{k-2}, q_k = a_k q_{k-1} + q_{k-2}.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "7da2a65f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "020b1779"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "5f6646d2"
+        }
+      ],
+      "prerequisites": [
+        "901545cf-49ae-587f-a800-d29603de5810",
+        "3d50b0c4-5ea6-5893-90c9-37be2c7d0add"
+      ],
+      "matches": []
+    },
+    {
+      "id": "0557a6db-cb45-5d98-a5f3-4aa596167561",
+      "path": "sciencescalcul/approximation-diophantienne/approx-quotients-arithmetique-entiere",
+      "decimal_path": "2.3",
+      "depth": 1,
+      "label_fr": "Quotients complets en arithmétique entière exacte",
+      "label_en": "Complete quotients in exact integer arithmetic",
+      "definition_fr": "Pour un irrationnel quadratique écrit (P + √D)/Q, les quotients complets se calculent en arithmétique entière exacte : P_{k+1} = a_k Q_k - P_k et Q_{k+1} = (D - P_{k+1}^2)/Q_k. La partie entière s'obtient en comparant des carrés d'entiers ; π, non quadratique, exige une arithmétique décimale à précision fixée.",
+      "definition_en": "For a quadratic irrational written (P + √D)/Q, the complete quotients are computed in exact integer arithmetic: P_{k+1} = a_k Q_k - P_k and Q_{k+1} = (D - P_{k+1}^2)/Q_k. The integer part is obtained by comparing squares of integers; π, which is not quadratic, requires fixed-precision decimal arithmetic.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "7da2a65f"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "256e1119"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "020b1779"
+        }
+      ],
+      "prerequisites": [
+        "901545cf-49ae-587f-a800-d29603de5810",
+        "f637e8eb-551f-5f78-b725-3f91ff1433c3",
+        "8abfdc0c-76f2-5612-8d6d-0fc64cded5f2"
+      ],
+      "matches": []
+    },
+    {
+      "id": "093d1b69-8a09-5bab-a502-b71c99ab5b3a",
+      "path": "sciencescalcul/approximation-diophantienne/approx-erreur-reduite",
+      "decimal_path": "2.4",
+      "depth": 1,
+      "label_fr": "Erreur d'une réduite : encadrement et records",
+      "label_en": "Error of a convergent: bounds and records",
+      "definition_fr": "Le carnet pose que 1/(q_k (q_k + q_{k+1})) < |α - p_k/q_k| < 1/(q_k q_{k+1}) : l'erreur d'une réduite est de l'ordre de 1/(q_k q_{k+1}). Le carnet observe, sans le démontrer (q <= 10^4, sur trois irrationnels), que les records — la meilleure approximation pour q <= Q — sont des réduites ; un grand quotient (292 dans π) précipite l'erreur, d'où un exposant supérieur à 2 sur une réduite isolée.",
+      "definition_en": "The notebook states that 1/(q_k (q_k + q_{k+1})) < |α - p_k/q_k| < 1/(q_k q_{k+1}): the error of a convergent is of order 1/(q_k q_{k+1}). The notebook observes, without proving it (q <= 10^4, on three irrationals), that the records — the best approximation for q <= Q — are convergents; a large quotient (292 in π) abruptly lowers the error, hence an exponent above 2 on an isolated convergent.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "ec4daad1"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "62c12554"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "be17f2f8"
+        }
+      ],
+      "prerequisites": [
+        "901545cf-49ae-587f-a800-d29603de5810",
+        "62b48e18-e8d1-5e78-a8f7-7f85431e73d1",
+        "f637e8eb-551f-5f78-b725-3f91ff1433c3"
+      ],
+      "matches": []
+    },
+    {
+      "id": "9b193dae-5622-5bf3-b704-8971dd4802a5",
+      "path": "sciencescalcul/approximation-diophantienne/approx-inegalite-liouville",
+      "decimal_path": "2.5",
+      "depth": 1,
+      "label_fr": "Inégalité de Liouville et constante explicite pour √2",
+      "label_en": "Liouville's inequality and the explicit constant for √2",
+      "definition_fr": "Pour α algébrique de degré d >= 2, de polynôme minimal f sur ℤ, irréductible sur ℚ, il existe c(α) > 0 avec |α - p/q| >= c(α)/q^d pour toute fraction p/q. Deux arguments — q^d f(p/q) est un entier non nul, f' est bornée par M sur [α - 1, α + 1] — donnent c(α) = min(1, 1/M) ; pour √2, |√2 - p/q| > 1/(5 q^2).",
+      "definition_en": "For α algebraic of degree d >= 2, with minimal polynomial f over ℤ irreducible over ℚ, there exists c(α) > 0 with |α - p/q| >= c(α)/q^d for every fraction p/q. Two arguments — q^d f(p/q) is a nonzero integer, f' is bounded by M on [α - 1, α + 1] — give c(α) = min(1, 1/M); for √2, |√2 - p/q| > 1/(5 q^2).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "7009e15c"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "809c04d3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "66081014"
+        }
+      ],
+      "prerequisites": [
+        "901545cf-49ae-587f-a800-d29603de5810"
+      ],
+      "matches": []
+    },
+    {
+      "id": "2e00ca41-c244-5b49-a8e5-bbe2a81a55c9",
+      "path": "sciencescalcul/approximation-diophantienne/approx-constante-liouville",
+      "decimal_path": "2.6",
+      "depth": 1,
+      "label_fr": "Constante de Liouville : sommes partielles et queue majorée",
+      "label_en": "Liouville's constant: partial sums and bounded tail",
+      "definition_fr": "La constante de Liouville est la série L = Σ 10^(-k!) : son développement décimal porte un 1 à chaque position k!, k >= 1. Sa somme partielle L_n = p_n/q_n irréductible a pour dénominateur q_n = 10^(n!) car k! divise n! pour k <= n ; sa queue est majorée par une série géométrique : 0 < L - L_n < 2/q_n^(n+1).",
+      "definition_en": "Liouville's constant is the series L = Σ 10^(-k!): its decimal expansion carries a 1 at every position k!, k >= 1. Its partial sum L_n = p_n/q_n in lowest terms has denominator q_n = 10^(n!) because k! divides n! for k <= n; its tail is bounded by a geometric series: 0 < L - L_n < 2/q_n^(n+1).",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "56ffa430"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "cadd98ef"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "ff130723"
+        }
+      ],
+      "prerequisites": [
+        "901545cf-49ae-587f-a800-d29603de5810"
+      ],
+      "matches": []
+    },
+    {
+      "id": "02420b28-9e58-5cc1-9e6b-e287e600cdc3",
+      "path": "sciencescalcul/approximation-diophantienne/approx-transcendance-constante-liouville",
+      "decimal_path": "2.7",
+      "depth": 1,
+      "label_fr": "Transcendance de la constante de Liouville",
+      "label_en": "Transcendence of Liouville's constant",
+      "definition_fr": "L'exposant de qualité des troncatures de L n'est pas borné : au rang n, il est voisin de n + 1, par en dessous (au-dessus de n + 1 - ln 2 / ln q_n). L n'est pas rationnel (les trous de zéros entre deux 1 croissent sans borne) ni algébrique de degré d >= 2 (Liouville et la queue < 2/q_n^(n+1) exigeraient q_n^(n+1-d) < 2/c) : la constante de Liouville est transcendante.",
+      "definition_en": "The quality exponent of the truncations of L is not bounded: at rank n it is close to n + 1, from below (above n + 1 - ln 2 / ln q_n). L is not rational (the runs of zeros between two 1s grow without bound) nor algebraic of degree d >= 2 (Liouville and the tail < 2/q_n^(n+1) would force q_n^(n+1-d) < 2/c): Liouville's constant is transcendental.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "a6825dd8"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "10217764"
+        }
+      ],
+      "prerequisites": [
+        "901545cf-49ae-587f-a800-d29603de5810",
+        "62b48e18-e8d1-5e78-a8f7-7f85431e73d1",
+        "2e00ca41-c244-5b49-a8e5-bbe2a81a55c9",
+        "9b193dae-5622-5bf3-b704-8971dd4802a5"
+      ],
+      "matches": []
+    },
+    {
+      "id": "ce8a4029-c435-51c0-bcfc-7d214a1ed2e6",
+      "path": "sciencescalcul/approximation-diophantienne/approx-norme-p-adique",
+      "decimal_path": "2.8",
+      "depth": 1,
+      "label_fr": "Norme p-adique d'un rationnel",
+      "label_en": "p-adic norm of a rational number",
+      "definition_fr": "Pour un nombre premier ℓ et x = ℓ^k · a/b avec a et b premiers à ℓ et x non nul, la norme p-adique est |x|_ℓ = ℓ^(-k), et |0|_ℓ = 0 ; l'exposant k est la valuation ℓ-adique v_ℓ(x) = v_ℓ(a) - v_ℓ(b). La norme est petite quand x est très divisible par ℓ : l'inverse de l'intuition archimédienne.",
+      "definition_en": "For a prime ℓ and x = ℓ^k · a/b with a and b coprime to ℓ and x nonzero, the p-adic norm is |x|_ℓ = ℓ^(-k), and |0|_ℓ = 0; the exponent k is the ℓ-adic valuation v_ℓ(x) = v_ℓ(a) - v_ℓ(b). The norm is small when x is highly divisible by ℓ: the reverse of the Archimedean intuition.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "134dfbbb"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "a38b59aa"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "bbd42405"
+        }
+      ],
+      "prerequisites": [
+        "901545cf-49ae-587f-a800-d29603de5810",
+        "cb1c776c-03b3-5837-9eb4-c2d8716e3158"
+      ],
+      "matches": []
+    },
+    {
+      "id": "50d558cc-1461-56df-902e-b1351847c34b",
+      "path": "sciencescalcul/approximation-diophantienne/approx-produit-normes-premiers-entre-eux",
+      "decimal_path": "2.9",
+      "depth": 1,
+      "label_fr": "Produit des normes ℓ-adiques d'entiers premiers entre eux",
+      "label_en": "Product of the ℓ-adic norms of coprime integers",
+      "definition_fr": "Pour ℓ premier et x, y des entiers, |x|_ℓ <= 1 et |y|_ℓ <= 1, donc |x|_ℓ · |y|_ℓ <= 1. Si de plus x et y sont non nuls et premiers entre eux, un seul des deux facteurs peut être < 1, et le produit est le plus petit des deux : ℓ ne peut diviser les deux, car il diviserait leur pgcd.",
+      "definition_en": "For a prime ℓ and integers x, y, |x|_ℓ <= 1 and |y|_ℓ <= 1, hence |x|_ℓ · |y|_ℓ <= 1. If moreover x and y are nonzero and coprime, only one of the two factors can be < 1, and the product is the smaller of the two: ℓ cannot divide both, for it would divide their gcd.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "134dfbbb"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "a38b59aa"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "bbd42405"
+        }
+      ],
+      "prerequisites": [
+        "901545cf-49ae-587f-a800-d29603de5810",
+        "ce8a4029-c435-51c0-bcfc-7d214a1ed2e6",
+        "3d50b0c4-5ea6-5893-90c9-37be2c7d0add"
+      ],
+      "matches": []
+    },
+    {
+      "id": "3f10212a-14cb-537e-9aa3-d590a717d993",
+      "path": "sciencescalcul/approximation-diophantienne/approx-lecture-declaration-lean",
+      "decimal_path": "2.10",
+      "depth": 1,
+      "label_fr": "Lire une déclaration Lean ligne à ligne",
+      "label_en": "Reading a Lean declaration line by line",
+      "definition_fr": "L'archive ne contient que des énoncés (`sorry`) : le carnet cite chaque déclaration, la traduit (paramètres, hypothèses, conclusion) et évalue ses bornes sans construire les entiers nommés. Ses conventions se mesurent : `Nat.log 2` est le logarithme entier en base 2 ; dans la tour `2 ^ ((A ^ B + 2) ^ 16000)`, le `+ 2` s'ajoute à la tour `A ^ B` avant l'élévation à la puissance 16000 ; le paramètre n de `singleBound` reçoit r.",
+      "definition_en": "The archive holds only statements, closed by `sorry`: the notebook quotes each declaration, translates it (parameters, hypotheses, conclusion) and evaluates its bounds without building those integers. Conventions are measured: `Nat.log 2` is the base-2 integer logarithm; in the tower `2 ^ ((A ^ B + 2) ^ 16000)`, the `+ 2` is added to the tower `A ^ B` before raising to the power 16000; the parameter n of `singleBound` receives r.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "b2563d26"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "47148c07"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "0f2b51ac"
+        }
+      ],
+      "prerequisites": [
+        "901545cf-49ae-587f-a800-d29603de5810"
+      ],
+      "matches": []
+    },
+    {
+      "id": "be343970-64a9-5234-9489-c32402fd65e2",
+      "path": "sciencescalcul/approximation-diophantienne/approx-seuil-explicite-roth",
+      "decimal_path": "2.11",
+      "depth": 1,
+      "label_fr": "Seuil explicite de l'énoncé de Roth",
+      "label_en": "Explicit threshold of the Roth statement",
+      "definition_fr": "Énoncé cité, non prouvé : pour tout entier n et tout polynôme f à coefficients entiers, de degré au moins 2 et irréductible sur ℚ, si α en est une racine réelle et si x, y sont des entiers (y > 0) dont le dénominateur est assez grand — ln y domine le seuil multiplié par 1 + ln(somme des modules des coefficients de f) —, alors y^(-2 - 1/(n+1)) < |α - x/y|. Ce seuil, rothExplicitThreshold e n, est 2^E, avec E = 2^64 · (n+1)^6 · (Nat.log 2 (e (n+1)) + 2)^5 ; dans l'énoncé, e reçoit le degré de f.",
+      "definition_en": "Quoted, not proved: for every integer n and every polynomial f with integer coefficients, of degree at least 2 and irreducible over ℚ, if α is a real root and x, y are integers (y > 0) whose denominator is large enough — ln y dominates the threshold times 1 + ln(sum of the moduli of the coefficients of f) —, then y^(-2 - 1/(n+1)) < |α - x/y|. This threshold, rothExplicitThreshold e n, is 2^E, with E = 2^64 · (n+1)^6 · (Nat.log 2 (e (n+1)) + 2)^5; in the statement, e receives the degree of f.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "b2563d26"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "05da5ba3"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "be43e07c"
+        }
+      ],
+      "prerequisites": [
+        "901545cf-49ae-587f-a800-d29603de5810",
+        "3f10212a-14cb-537e-9aa3-d590a717d993"
+      ],
+      "matches": []
+    },
+    {
+      "id": "6595850a-c5c8-5701-b486-f87b50486fe8",
+      "path": "sciencescalcul/approximation-diophantienne/approx-enonce-effectif",
+      "decimal_path": "2.12",
+      "depth": 1,
+      "label_fr": "Énoncé effectif : exposant indépendant du degré et seuil explicite",
+      "label_en": "Effective statement: degree-independent exponent and explicit threshold",
+      "definition_fr": "Liouville donne c(α)/q^d (exposant égal au degré, constante qui dépend de α) ; l'énoncé de Roth a un exposant 2 + 1/(n+1), indépendant du degré, et aucune constante devant : le prix est reporté dans le seuil sur y. « Effectif » veut dire seuil explicite, pas constante d'existence ; il ne veut pas dire atteignable.",
+      "definition_en": "Liouville gives c(α)/q^d (exponent equal to the degree, constant depending on α); Roth's statement has exponent 2 + 1/(n+1), independent of the degree, and no constant in front: the price moves into the threshold on y. \"Effective\" means an explicit threshold, not a constant of existence; it does not mean reachable.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "b2563d26"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "be43e07c"
+        }
+      ],
+      "prerequisites": [
+        "901545cf-49ae-587f-a800-d29603de5810",
+        "be343970-64a9-5234-9489-c32402fd65e2",
+        "9b193dae-5622-5bf3-b704-8971dd4802a5"
+      ],
+      "matches": []
+    },
+    {
+      "id": "b330c6aa-2458-5f2e-a60f-60c9caa83bf1",
+      "path": "sciencescalcul/approximation-diophantienne/approx-enonce-ridout-p-adique",
+      "decimal_path": "2.13",
+      "depth": 1,
+      "label_fr": "Énoncé p-adique de Ridout",
+      "label_en": "Ridout's p-adic statement",
+      "definition_fr": "Énoncé cité, non prouvé : pour tout polynôme f de degré d >= 2, irréductible sur ℚ, toute racine réelle α, tout ensemble S de nombres premiers et des entiers x non nul, y > 0, premiers entre eux, si le dénominateur est assez grand — C · (1 + ln(somme des modules des coefficients de f) + somme des ln des éléments de S) <= ln y —, l'erreur |α - x/y| multipliée par le produit des normes |x|_ℓ · |y|_ℓ sur les premiers ℓ de S dépasse y^(-2-ε). Ce produit est au plus 1 (section 5) : l'énoncé p-adique, qui demande à erreur × produit de dépasser y^(-2-ε), est plus fort que le même sans le produit. RidoutWith prend ε = 1/(t+1) pour tous d >= 2 et t, avec la constante ridoutExplicit d t.",
+      "definition_en": "Statement quoted, not proved: for every polynomial f of degree d >= 2, irreducible over ℚ, every real root α, every set S of prime numbers and integers x nonzero, y > 0, coprime, if the denominator is large enough — C · (1 + ln(sum of the moduli of the coefficients of f) + sum of the logs of the elements of S) <= ln y —, the error |α - x/y| times the product of the norms |x|_ℓ · |y|_ℓ over the primes ℓ of S exceeds y^(-2-ε). This product is at most 1 (section 5): the p-adic statement, which requires error times product to exceed y^(-2-ε), is stronger than the same without it. RidoutWith takes ε = 1/(t+1) for all d >= 2 and t, with the constant ridoutExplicit d t.",
+      "citations": [
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "1bd9a538"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "8e310eea"
+        },
+        {
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Nombres/NOMBRES-02-Approximation-Diophantienne-Liouville-Roth-Ridout-Python.ipynb",
+          "cell_id": "78c4f630"
+        }
+      ],
+      "prerequisites": [
+        "901545cf-49ae-587f-a800-d29603de5810",
+        "3f10212a-14cb-537e-9aa3-d590a717d993",
+        "be343970-64a9-5234-9489-c32402fd65e2",
+        "50d558cc-1461-56df-902e-b1351847c34b"
+      ],
+      "matches": []
+    }
+  ]
+}

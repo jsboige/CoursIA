@@ -113,4 +113,4 @@ Audit of 4 non-canonical sources vs `projects/` (108 dirs, 99 with main.py):
 ### Phase E — Post-cleanup
 - README.md QC section: regenerate maturity table
 - Convention: DRAFT/BETA/ALPHA entries need open issue or get deleted
-- Validator extension: `scripts/validate_qc_projects.py`
+- Validator extension: `scripts/quantconnect/validate_qc_projects.py`

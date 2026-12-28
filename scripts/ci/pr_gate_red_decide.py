@@ -80,29 +80,49 @@ def collect_red_legs(
 
 
 def apply_replay(classification: list[dict], replay: dict[str, list[str]]) -> None:
-    """Ce que le rejeu sur la base change au verdict d'un test.
-
-    Le rejeu est **presomptif** : il ne dit pas qu'un test echoue, il dit
-    qu'un test echoue **deja sans la PR**. Un test dont le rejeu reproduit
-    l'echec devient `herite_de_la_base` ; un test candidat dont le rejeu ne
-    reproduit rien voit sa raison changee.
-
-    La modification est faite **en place** sur les lignes de classement.
-    """
+    """Applique uniquement les conclusions appuyees par le rejeu."""
+    preuves = getattr(replay, "preuves", {})
     for row in classification:
-        if row["verdict"] == "herite_de_la_base":
+        if row["verdict"] == "herite_de_la_base" or row.get("kind") != "test":
             continue
-        if row.get("kind") != "test":
-            # Un check n'a pas de fichier de test a rejouer : le rejeu ne
-            # peut rien dire de lui (il est tranche par la lecture du gate).
-            continue
-        base_failures = replay.get(row["test"].split("::", 1)[0], [])
-        if row["test"] in base_failures:
+        nodeid = row["test"]
+        fichier = nodeid.split("::", 1)[0]
+        preuve = preuves.get(fichier, {})
+        if not preuve.get("erreur") and nodeid in replay.get(fichier, []):
             row["verdict"] = "herite_de_la_base"
             row["raison"] = "le rejeu sur la base reproduit le meme echec"
             row["remede"] = REMEDES["herite_de_la_base"]
-        elif row["verdict"] == "candidat_introduit_par_la_pr":
-            row["raison"] = (
-                "le rejeu sur la base ne reproduit pas l'echec : le test "
-                "echoue seulement avec la PR"
-            )
+            continue
+        rapports = preuve.get("rapports")
+        phases = rapports.get(nodeid, []) if isinstance(rapports, dict) else []
+        # Une execution complete exige exactement une phase de chaque type.
+        if not preuve.get("erreur") and phases == [
+            ["setup", "passed", False],
+            ["call", "passed", False],
+            ["teardown", "passed", False],
+        ]:
+            row["verdict"] = "candidat_introduit_par_la_pr"
+            row["raison"] = "le rejeu sur la base a execute le test entierement avec succes"
+            row["remede"] = REMEDES["candidat_introduit_par_la_pr"]
+            continue
+        row["verdict"] = "inconnu"
+        if preuve.get("erreur"):
+            motif = preuve["erreur"]
+        elif not isinstance(rapports, dict):
+            motif = "preuve du rejeu indisponible"
+        elif nodeid not in rapports:
+            motif = "identifiant absent du rejeu"
+        elif any(p == ["call", "passed", True] for p in phases):
+            motif = "succes inattendu du corps du test (XPASS non strict) lors du rejeu"
+        elif any(p == ["call", "failed", True] for p in phases):
+            motif = "succes inattendu du corps du test (XPASS strict) lors du rejeu"
+        elif any(p[2] for p in phases):
+            motif = "echec attendu (XFAIL) lors du rejeu"
+        elif any(p[1] == "skipped" for p in phases):
+            motif = "test ignore lors du rejeu"
+        elif any(p[0] != "call" and p[1] == "failed" for p in phases):
+            motif = "erreur de fixture lors du rejeu"
+        else:
+            motif = "preuve du rejeu incomplete ou ambigue"
+        row["raison"] = motif
+        row["remede"] = "Verifier le rejeu sur la base et ses journaux, puis relancer le test concerne."

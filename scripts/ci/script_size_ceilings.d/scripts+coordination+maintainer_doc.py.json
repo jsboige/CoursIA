@@ -1,5 +1,5 @@
 {
   "path": "scripts/coordination/maintainer_doc.py",
-  "lines": 973,
-  "note": "Releve du 20/12 dans cette PR (#32324) : la commande `insert-section` (inserer une section dans un Doc tiers sans ecraser le reste : export, fusion dans le corps exporte, republication, re-export de verification ; trois gardes sur le squelette des titres et la presence de chaque bloc) fait passer le module de 787 a 973 lignes ; la logique pure (recolte, diff, rendu) reste dans `maintainer_doc_core.py` (271 -> 472 lignes dans la meme PR). 973 lignes mesurees (convention splitlines) sur l'arbre de la branche."
+  "lines": 991,
+  "note": "Releve du 21/12 dans cette PR (garde de publication du registre mainteneur) : publier un registre legitimement vide (le mainteneur a repondu a tout) exige la preuve de la recolte du Doc courant -- la commande `harvest` inscrit desormais cette preuve dans l'etat local et `publish` la transmet a la garde ; la logique pure reste dans `maintainer_doc_core.py` (472 -> 568 lignes dans la meme PR). 973 -> 991 lignes mesurees (convention splitlines) sur l'arbre de la branche."
 }

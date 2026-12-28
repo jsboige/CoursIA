@@ -26,7 +26,7 @@
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-14-P-C-T-Et-CPT-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-15-Theoreme-D-Ordre-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb",
-    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-04b-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-01-Theoreme-Noether-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-02-Invariance-Jauge-U1-SU2-Python.ipynb",
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-03-Action-Wilson-Confinement-Python.ipynb",
@@ -198,7 +198,7 @@
       "decimal_path": "1.1.1.18",
       "depth": 3,
       "label_fr": "Le cône nul comme point de départ : une quantification algébrique de la gravité",
-      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-04b-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb"
     },
     {
       "level": "subseries",
@@ -2037,7 +2037,7 @@
       "definition_en": "A point on the light cone is represented by a zero-determinant Hermitian matrix constructed from a spinor.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-04b-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb",
           "cell_id": "c17-geo"
         }
       ],
@@ -2058,7 +2058,7 @@
       "definition_en": "The cited preprint constructs a Hilbert-space representation in which boundary observables generate a type I factor.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-04b-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb",
           "cell_id": "c17-typeI"
         }
       ],
@@ -2076,7 +2076,7 @@
       "definition_en": "For q equal to 257/302, the calculation gives 257/90 and then 106/45 after subtracting one half; the inverse relation recovers q.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-04b-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb",
           "cell_id": "c17-lident"
         }
       ],
@@ -2094,7 +2094,7 @@
       "definition_en": "The notebook compares 212/45 with Sen’s cited local coefficient and obtains 106/45 after a factor of one half; it presents the difference as an open question.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb",
+          "notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-04b-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb",
           "cell_id": "c17-lsen"
         }
       ],

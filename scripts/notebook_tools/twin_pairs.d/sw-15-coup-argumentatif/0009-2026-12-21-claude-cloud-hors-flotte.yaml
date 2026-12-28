@@ -1,0 +1,11 @@
+date: '2026-12-21'
+by: claude-cloud:hors-flotte
+python_sha: cc15019d04f637ac2cf75661bf51a2406a848762
+csharp_sha: 5f078fabebdbd322b7a1dd3c1d96fa246f5c764e
+content_python_sha: 2841a9502c089b670ae49ed44a1b0002dc5346018b2134a4741139f26de12627
+content_csharp_sha: a09a98decd0850af4a626cc4a1af489b5e917b9aa8b92144edbafa7a513f8a43
+reason: 'Seul le côté C# bouge : l''amorce manuelle PYTHONNET_PYDLL est remplacée
+  par le chargeur partagé PythonNetLoader.cs ; carnet ré-exécuté sous Linux, sorties
+  texte identiques. Graphes, contraintes SHACL, fermeture owlrl et exercices inchangés
+  des deux côtés.'
+audit_kind: manual

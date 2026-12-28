@@ -261,7 +261,7 @@ NOTEBOOK_SERVICE_MAP = {
     # --- Video ---
     "video_api": [
         "Video-01-2-Comprehension-Video-API-Python.ipynb",
-        "Video-04-3-Sora-API-Cloud-Video-Python.ipynb",
+        "Video-04-3-Generation-Video-Cloud-API-Python.ipynb",
     ],
     "video_local": [
         "Video-01-1-Video-Operations-Basics-Python.ipynb",
@@ -274,7 +274,7 @@ NOTEBOOK_SERVICE_MAP = {
     ],
     "video_diffusion_light": [
         "Video-02-2-Generation-Video-Legere-Python.ipynb",
-        "Video-02-3-Wan-Video-Generation-Python.ipynb",
+        "Video-02-3-Generation-Video-Multilingue-Python.ipynb",
         "Video-02-4-Image-to-Video-Diffusion-Python.ipynb",
     ],
     "video_diffusion_heavy": [

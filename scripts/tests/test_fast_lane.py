@@ -40,6 +40,25 @@ from fast_lane_registry import (  # noqa: E402
 )
 import fast_lane_registry  # noqa: E402
 
+
+@pytest.fixture(autouse=True)
+def _isolate_verdict_cache(monkeypatch, tmp_path):
+    """Chaque test recoit un `RUNNER_TEMP` neuf : le cache de verdicts
+    (#27012 point 2b) ne doit jamais fuir d'un test a l'autre.
+
+    Les cles de cache sont derivees d'un `git` mocke qui rend une constante
+    (`"sha"` / `"deadbeef"`), donc deux tests different peuvent produire la
+    MEME cle ; un PASS mis en cache par l'un serait reutilise par l'autre et
+    ferait passer un garde qui doit echouer (mesure : `canonique-bloquant`
+    rendu `success` au lieu de `failure` dans
+    `test_mixed_emission_absorbed_is_canonical_and_blocking`, et
+    `cmd-scan` jamais appelle dans `test_pre_argv_success_chains_into_the_scan`).
+    En CI comme en local, `RUNNER_TEMP` est partagé par tous les tests d'un
+    meme job : l'isolation doit donc etre PAR TEST, pas par job.
+    """
+    monkeypatch.setenv("RUNNER_TEMP", str(tmp_path))
+
+
 # Lot PILOTE absorbe a l'etape 3 de #12856 (programme #12567) : comparaison
 # conclue pour ces neuf gardes -- job renomme byte-identique au `guard.name`
 # + declencheur `pull_request` retire du workflow source dans le meme commit.

@@ -1,0 +1,14 @@
+date: '2026-12-20'
+by: myia-po-2024:CoursIA
+python_sha: 44814d53dd9c84a314e16080f68de3c0c51b25bc
+csharp_sha: 223223c4aa1ea9fb16c5685e4be5f86aaa718ebd
+content_python_sha: ba031cd670e9cdbda790903319d05a539bd11463d0a04840443b2bdbca06b6ed
+content_csharp_sha: 06e319ff3b926c3b235b914054d4a336b782ce03295f711aed90651216d5084f
+reason: 'Deplacement #28905 Chaines-17 -> Jauge/Jauge-04b (decision du 20/12, commentaire
+  7878170455). Cellules markdown 0 a 2 retouchees a l identique dans les editions
+  Python et C# (titre Jauge-04b, liens entre editions, renvois vers ../Chaines/Chaines-11,
+  liens vers Jauge-04) ; cellules de code et sorties inchangees ; reexecution reelle
+  a la nouvelle adresse (python3 et .net-csharp : 0 erreur, sorties identiques hors
+  numero de port du residu de bootstrap discovery .NET) ; metadata.coursia.id frappe
+  (notebook_ids.py). Parite Python-C# preservee.'
+audit_kind: manual

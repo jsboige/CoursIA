@@ -23,7 +23,11 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 
 ## Approfondissements — Licence et Master
 
-La sous-série n'a pas de palier lettré. Ses approfondissements sont dans le carnet lui-même.
+### Constructeur-03 — Effacer un bit : logique et chaleur
+
+[Python](Constructeur-03-Effacement-Bit-Python.ipynb) · [C#](Constructeur-03-Effacement-Bit-CSharp.ipynb) · [Rust](Constructeur-03-Effacement-Bit-Rust.ipynb)
+
+Après le chapitre 01, comparez le retournement d'un bit, sa remise à zéro et l'échange avec une mémoire auxiliaire. L'expérience numérique distingue la perte d'information sur le registre de la borne thermique, qui dépend de la distribution des entrées et du modèle physique.
 
 ### Autour de 01 : le témoin de non-classicité
 

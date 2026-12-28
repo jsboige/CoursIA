@@ -907,13 +907,22 @@ fonction REPRODUCTION(x, y) retourne un individu
    777px mesurés. Emprise au DOM (?clicks=99, viewport 1400) : image en
    (210 ; 75,7) 480x150, bord droit a 690px du canvas. */
 .slidev-layout img { height: 150px !important; width: auto !important; }
-/* Trois figures depuis l'ajout de « Le but » : 190px etait mesure pour DEUX
-   (380px de figures). A trois, 160+160+110 = 430px tient le canvas a 720px ;
-   190x3 le depassait (encre 14,6 % au bas de la diapo, mesuree au scanner).
-   Re-mesurer au scanner slidev_overflow avant toute remontee.
-    2026-12-01 : 160 -> 150 px, la diapo debordait de 18 px du cadre
-    (scripts/slides/measure_deck_parity.py, garde de debordement). */
-.slidev-layout img.but-solution { height: 110px !important; }
+/* « Le but » (img_ga_8queens_solution.png, 706x795) : troisieme figure, ajoutee au
+   deck (#23223) et absente du PPTX. Empilee sous les deux autres, elle tenait a
+   110px au plus (190px etait mesure pour DEUX figures ; 160+160+110 = 430px
+   tenait le canvas a 720px, 190x3 le depassait ; 2026-12-01 : 160 -> 150 px, la
+   diapo debordait de 18 px du cadre), et sa legende incrustee etait illisible
+   (regard du 2026-12-04 sur #29716 : 0,20x de l'asset, aucune taille ne la sauve
+   dans cet empilement).
+    2026-12-21 : la figure quitte le flux et prend la colonne de droite, sur la
+   place libre a droite des deux rangees (figures jusqu'a 690px du canvas, filet
+   du titre jusqu'a 932px). Les deux rangees de 150px ne bougent pas. Bloc en
+   (732 ; 74) 200px de large, image 225px de haut (0,28x de l'asset), bord bas
+   a 328px du canvas ; la puce « Diagramme » reste en flux sous la rangée
+   « Phenotype ». Mesure au DOM (?clicks=99, viewport 1440), l'instrument
+   comparant cette figure a l'echiquier de gauche de la figure du phenotype :
+   H 40,8 % / W 20,4 % du cadre, ratios 1,20 / 1,20. */
+.slidev-layout img.but-solution { height: 225px !important; }
 h2 { margin-top: 0.2em !important; margin-bottom: 0.1em !important; }
 </style>
 
@@ -931,8 +940,8 @@ h2 { margin-top: 0.2em !important; margin-bottom: 0.1em !important; }
 
 - Diagramme: 3 échiquiers (addition de deux, résultat)
 
-<div style="display:grid; grid-template-columns:150px 1fr; gap:12px; align-items:center; margin:2px 0;">
-<span style="font-weight:600; font-size:1.15em;">Le but</span>
+<div style="position:absolute; top:74px; right:48px; width:200px;">
+<div style="font-weight:600; font-size:1.15em; margin-bottom:6px;">Le but</div>
 <img src="./images/img_ga_8queens_solution.png" class="but-solution" alt="Solution du problème des 8 reines : huit reines dont aucune ne se menace" />
 </div>
 

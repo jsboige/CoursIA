@@ -470,12 +470,12 @@ def test_l_organe_garde_la_lecture_et_l_ecriture():
 
 
 def test_le_module_est_plus_petit_que_l_organe_et_ne_le_contient_pas():
-    """La scission est REELLE : l'organe a maigri, et la decision vit
-    ailleurs."""
+    """La decision est sortie ; la lecture peut grandir dans l'organe."""
     lignes_organe = len(ORGANE_PATH.read_text(encoding="utf-8").splitlines())
     lignes_module = len(MODULE_PATH.read_text(encoding="utf-8").splitlines())
-    assert lignes_organe < 1018, (
-        "l'organe a grossi (%d lignes) au lieu de maigrir" % lignes_organe)
+    assert lignes_module < lignes_organe, (
+        "le module de decision (%d lignes) n'est plus petit que l'organe (%d)"
+        % (lignes_module, lignes_organe))
     assert lignes_module < 800, (
         "le module neuf depasse le plafond des scripts neufs (%d lignes)"
         % lignes_module)

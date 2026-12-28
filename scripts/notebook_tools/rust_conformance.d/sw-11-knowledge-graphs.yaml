@@ -33,7 +33,7 @@
 # - les exercices : leurs cellules n'impriment que la consigne.
 - name: "SW-11 Knowledge Graphs"
   family: SemanticWeb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-CSharp-KnowledgeGraphs.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-CSharp.ipynb
   rust: MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Rust.ipynb
   measures:
     # --- le graphe construit (cellule 7) -----------------------------------

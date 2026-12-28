@@ -99,12 +99,12 @@ Il est donc **descriptif sur la licence** (architecture + raisonnement de confor
 |----------|---------|---------|------|
 | [Video-02-1-Generation-Video-Locale-Python](02-Advanced/Video-02-1-Generation-Video-Locale-Python.ipynb) | HunyuanVideo, quantization 24GB | Local GPU | ~18 GB |
 | [Video-02-2-Generation-Video-Legere-Python](02-Advanced/Video-02-2-Generation-Video-Legere-Python.ipynb) | LTX-Video, génération rapide | Local GPU | 16 GB (pic mesuré : 14.1 GB) |
-| [Video-02-3-Wan-Video-Generation-Python](02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb) | Wan 2.1/2.2, prompts FR/EN | Local GPU | ~10 GB |
+| [Video-02-3-Generation-Video-Multilingue-Python](02-Advanced/Video-02-3-Generation-Video-Multilingue-Python.ipynb) | Wan 2.1/2.2, prompts FR/EN | Local GPU | ~10 GB |
 | [Video-02-4-Image-to-Video-Diffusion-Python](02-Advanced/Video-02-4-Image-to-Video-Diffusion-Python.ipynb) | Stable Video Diffusion, animation | Local GPU | ~10 GB |
 | [Video-02-5-Video-Audio-Conjoint-Python](02-Advanced/Video-02-5-Video-Audio-Conjoint-Python.ipynb) | LTX-2 (Lightricks 22B), vidéo + audio conjoint | Local GPU | ~16-24 GB |
 | [Video-02-6-Video-Architecture-Licensing-Python](02-Advanced/Video-02-6-Video-Architecture-Licensing-Python.ipynb) | MiniMax H3 : licence poids (INTRINSIC UE) + service cloud Hailuo (ouvert UE), loader idempotent | Local (analyse + squelette service key-gated) | 0 |
 | [Video-02-7-Text-to-Video-Poids-Ouverts-Python](02-Advanced/Video-02-7-Text-to-Video-Poids-Ouverts-Python.ipynb) | CogVideoX-2b (Apache-2.0), open-weights propre, num_frames=49 natif | Local GPU | ~16 GB |
-| [Video-02-8-PAN2-Modele-du-Monde-GLP-Python](02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb) | PAN 2 / GLP : la technique du modèle du monde (5 dimensions de design, JEPA dégénéré vs GLP, factorisation `p_h . p_f . p_g`) | CPU (formalisation exécutable, pas les poids) | 0 |
+| [Video-02-8-Modele-du-Monde-GLP-Python](02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb) | PAN 2 / GLP : la technique du modèle du monde (5 dimensions de design, JEPA dégénéré vs GLP, factorisation `p_h . p_f . p_g`) | CPU (formalisation exécutable, pas les poids) | 0 |
 
 ### 03-Orchestration - Combiner les modèles dans des pipelines
 
@@ -126,15 +126,15 @@ Les trois derniers notebooks et le notebook de synchronisation audio-vidéo conc
 </p>
 
 <p align="center">
-  <a href="04-Applications/Video-04-3-Sora-API-Cloud-Video-Python.ipynb"><img src="assets/readme/video-sora-cost.png" width="560" alt="« Analyse comparative : Sora API vs Generation Video Locale » — 2 panneaux (coût mensuel Cloud vs Local avec seuil rentabilité ~375 vid/mois, comparatif qualitatif sur 5 critères : Qualité, Cohérence temporelle, Durée max, Latence, Facilité setup)."></a><br>
-  <em>Sortie du notebook <a href="04-Applications/Video-04-3-Sora-API-Cloud-Video-Python.ipynb">04-3</a> : <strong>analyse comparative Sora API vs Génération Vidéo Locale (2 panneaux)</strong> — gauche : coût mensuel Cloud (Sora linéaire 0→250 $) vs Local (constant ~95 $), seuil de rentabilité à 375 vidéos/mois. Droite : comparatif qualitatif sur 5 critères (Qualité / Cohérence temporelle / Durée max / Latence / Facilité setup) où Sora gagne partout sauf « Facilité setup » (Local 4 vs Sora 10).</em>
+  <a href="04-Applications/Video-04-3-Generation-Video-Cloud-API-Python.ipynb"><img src="assets/readme/video-sora-cost.png" width="560" alt="« Analyse comparative : Sora API vs Generation Video Locale » — 2 panneaux (coût mensuel Cloud vs Local avec seuil rentabilité ~375 vid/mois, comparatif qualitatif sur 5 critères : Qualité, Cohérence temporelle, Durée max, Latence, Facilité setup)."></a><br>
+  <em>Sortie du notebook <a href="04-Applications/Video-04-3-Generation-Video-Cloud-API-Python.ipynb">04-3</a> : <strong>analyse comparative Sora API vs Génération Vidéo Locale (2 panneaux)</strong> — gauche : coût mensuel Cloud (Sora linéaire 0→250 $) vs Local (constant ~95 $), seuil de rentabilité à 375 vidéos/mois. Droite : comparatif qualitatif sur 5 critères (Qualité / Cohérence temporelle / Durée max / Latence / Facilité setup) où Sora gagne partout sauf « Facilité setup » (Local 4 vs Sora 10).</em>
 </p>
 
 | Notebook | Contenu | Service | VRAM |
 |----------|---------|---------|------|
 | [Video-04-1-Educational-Video-Generation-Python](04-Applications/Video-04-1-Educational-Video-Generation-Python.ipynb) | Vidéo éducative automatique | Mixed | ~12 GB |
 | [Video-04-2-Creative-Video-Workflows-Python](04-Applications/Video-04-2-Creative-Video-Workflows-Python.ipynb) | Style transfer, music video | Mixed | ~16 GB |
-| [Video-04-3-Sora-API-Cloud-Video-Python](04-Applications/Video-04-3-Sora-API-Cloud-Video-Python.ipynb) | Sora 2 API, cloud vs local | OpenAI API | 0 |
+| [Video-04-3-Generation-Video-Cloud-API-Python](04-Applications/Video-04-3-Generation-Video-Cloud-API-Python.ipynb) | Sora 2 API, cloud vs local | OpenAI API | 0 |
 | [Video-04-4-Production-Video-Pipeline-Python](04-Applications/Video-04-4-Production-Video-Pipeline-Python.ipynb) | Pipeline complet bout-en-bout | Mixed | ~18 GB |
 | [Video-04-5-Video-Cloud-API-Python](04-Applications/Video-04-5-Video-Cloud-API-Python.ipynb) | Hailuo API, HD/2K + audio natif, key-gated | MiniMax API | 0 |
 | [Video-04-5b-Video-Cloud-API-v1-Python](04-Applications/Video-04-5b-Video-Cloud-API-v1-Python.ipynb) | Hailuo API v1, video muette plan-couvert UE, sonde non-brûlante | MiniMax API | 0 |
@@ -145,7 +145,7 @@ Le fil rouge de cette série est la création d'un pipeline de vidéo pédagogiq
 
 1. **01-Foundation** (compréhension vidéo) : [01-1](01-Foundation/Video-01-1-Video-Operations-Basics-Python.ipynb) donne les bases techniques (ffmpeg, moviepy). [01-2](01-Foundation/Video-01-2-Comprehension-Video-API-Python.ipynb) et [01-3](01-Foundation/Video-01-3-Comprehension-Video-Locale-Python.ipynb) couvrent la compréhension vidéo (décomposition en scènes, Q&A). [01-4](01-Foundation/Video-01-4-Video-Enhancement-Python.ipynb) améliore la qualité. À la fin, vous savez analyser et manipuler une vidéo existante.
 
-2. **02-Advanced** (génération vidéo) : [02-1](02-Advanced/Video-02-1-Generation-Video-Locale-Python.ipynb) génère des vidéos haute qualité. [02-3](02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb) offre une alternative rapide avec support multilingue. [02-4](02-Advanced/Video-02-4-Image-to-Video-Diffusion-Python.ipynb) anime une image existante (utile pour transformer un diagramme en animation). [02-5](02-Advanced/Video-02-5-Video-Audio-Conjoint-Python.ipynb) est le seul à produire vidéo **et audio synchronisés** en une passe (LTX-2 22B, le plus exigeant en VRAM). [02-6](02-Advanced/Video-02-6-Video-Architecture-Licensing-Python.ipynb) étudie MiniMax H3 (modèle omni-modal #1) sous l'angle de sa **bifurcation juridique** — un cas d'école de conformité : pourquoi ce modèle ne peut pas être *auto-hébergé* en UE (licence des poids) mais reste invocable via le *service cloud* Hailuo (ToS sans exclusion UE), avec un loader idempotent Section 7 pour la génération réelle quand `MINIMAX_GENAI_API_KEY` est fournie. [02-7](02-Advanced/Video-02-7-Text-to-Video-Poids-Ouverts-Python.ipynb) démontre la voie **exécutive** : CogVideoX-2b (THUDM, Apache-2.0) — modèle *text-to-video* open-weights que la famille peut effectivement faire tourner quand la licence est permissive. Le couple 02-6 + 02-7 (descriptif INTRINSIC vs exécutif SOTA-OK) illustre la méthode de raisonnement qui doit précéder tout déploiement. [02-8](02-Advanced/Video-02-8-PAN2-Modele-du-Monde-GLP-Python.ipynb) passe à la **technique** du modèle du monde : PAN 2 (GLP) — la thèse, les cinq dimensions de design, la différence entre JEPA (dégénéré) et GLP (boucle fermée avec décodeur-diagnostic), la factorisation `p_h . p_f . p_g` — rejouable sur CPU, sans GPU ni poids.
+2. **02-Advanced** (génération vidéo) : [02-1](02-Advanced/Video-02-1-Generation-Video-Locale-Python.ipynb) génère des vidéos haute qualité. [02-3](02-Advanced/Video-02-3-Generation-Video-Multilingue-Python.ipynb) offre une alternative rapide avec support multilingue. [02-4](02-Advanced/Video-02-4-Image-to-Video-Diffusion-Python.ipynb) anime une image existante (utile pour transformer un diagramme en animation). [02-5](02-Advanced/Video-02-5-Video-Audio-Conjoint-Python.ipynb) est le seul à produire vidéo **et audio synchronisés** en une passe (LTX-2 22B, le plus exigeant en VRAM). [02-6](02-Advanced/Video-02-6-Video-Architecture-Licensing-Python.ipynb) étudie MiniMax H3 (modèle omni-modal #1) sous l'angle de sa **bifurcation juridique** — un cas d'école de conformité : pourquoi ce modèle ne peut pas être *auto-hébergé* en UE (licence des poids) mais reste invocable via le *service cloud* Hailuo (ToS sans exclusion UE), avec un loader idempotent Section 7 pour la génération réelle quand `MINIMAX_GENAI_API_KEY` est fournie. [02-7](02-Advanced/Video-02-7-Text-to-Video-Poids-Ouverts-Python.ipynb) démontre la voie **exécutive** : CogVideoX-2b (THUDM, Apache-2.0) — modèle *text-to-video* open-weights que la famille peut effectivement faire tourner quand la licence est permissive. Le couple 02-6 + 02-7 (descriptif INTRINSIC vs exécutif SOTA-OK) illustre la méthode de raisonnement qui doit précéder tout déploiement. [02-8](02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb) passe à la **technique** du modèle du monde : PAN 2 (GLP) — la thèse, les cinq dimensions de design, la différence entre JEPA (dégénéré) et GLP (boucle fermée avec décodeur-diagnostic), la factorisation `p_h . p_f . p_g` — rejouable sur CPU, sans GPU ni poids.
 
 3. **03-Orchestration** (assemblage) : [03-1](03-Orchestration/Video-03-1-Multi-Model-Video-Comparison-Python.ipynb) compare les modèles pour choisir le bon. [03-2](03-Orchestration/Video-03-2-Video-Workflow-Orchestration-Python.ipynb) construit le pipeline text-to-image-to-video. [03-3](03-Orchestration/Video-03-3-ComfyUI-Video-Workflows-Python.ipynb) utilise ComfyUI pour des workflows natifs.
 
@@ -225,7 +225,7 @@ HunyuanVideo (notebook [02-1](02-Advanced/Video-02-1-Generation-Video-Locale-Pyt
 
 - Utiliser la quantization intégrée au notebook pour réduire à ~18 GB.
 - Générer des clips courts (2-3 secondes) plutôt que des séquences longues.
-- Si votre GPU a 12 GB ou moins, utiliser **Wan** (notebook [02-3](02-Advanced/Video-02-3-Wan-Video-Generation-Python.ipynb), ~10 GB) comme alternative légère. **LTX-Video** ([02-2](02-Advanced/Video-02-2-Generation-Video-Legere-Python.ipynb)) n'entre pas dans cette catégorie : son pic mesuré est de 14.1 GB et sa cellule de chargement bascule en offload CPU sous 16 GB.
+- Si votre GPU a 12 GB ou moins, utiliser **Wan** (notebook [02-3](02-Advanced/Video-02-3-Generation-Video-Multilingue-Python.ipynb), ~10 GB) comme alternative légère. **LTX-Video** ([02-2](02-Advanced/Video-02-2-Generation-Video-Legere-Python.ipynb)) n'entre pas dans cette catégorie : son pic mesuré est de 14.1 GB et sa cellule de chargement bascule en offload CPU sous 16 GB.
 - Fermer tous les autres processus GPU avant la génération (`nvidia-smi` pour vérifier).
 
 ### FFmpeg non trouvé ou erreurs de codec
@@ -257,7 +257,7 @@ ffmpeg_path = imageio_ffmpeg.get_ffmpeg_exe()
 | **VRAM** | 0 (API) | ~18-24 GB | ~10 GB | ~16 GB (pic mesuré : 14.1 GB) |
 | **Latence** | 30s-2min | 1-5min | 30s-2min | 10-30s |
 
-Pour du prototypage ou des résultats rapides, Sora 2 (notebook [04-3](04-Applications/Video-04-3-Sora-API-Cloud-Video-Python.ipynb)) est idéal. Pour un contrôle fin, une production répétitive, ou des données sensibles, les modèles locaux sont indispensables.
+Pour du prototypage ou des résultats rapides, Sora 2 (notebook [04-3](04-Applications/Video-04-3-Generation-Video-Cloud-API-Python.ipynb)) est idéal. Pour un contrôle fin, une production répétitive, ou des données sensibles, les modèles locaux sont indispensables.
 
 ### Pourquoi le notebook MiniMax H3 (02-6) n'auto-héberge-t-il pas le modèle ?
 

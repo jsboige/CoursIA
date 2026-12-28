@@ -107,6 +107,25 @@ def answered_docx(path: Path) -> Path:
     )
 
 
+def drained_docx(path: Path) -> Path:
+    """Un Doc synthétique : deux fiches, deux réponses remplies, aucune orpheline.
+
+    C'est l'état du Doc quand le mainteneur a répondu à tout : le registre
+    peut alors être vidé sans rien perdre.
+    """
+    return make_docx(
+        path,
+        [
+            (None, "Écris ton choix sur la ligne « Ta réponse » de la fiche."),
+            ("Heading2", "A — Section"),
+            ("Heading3", "Lane Q1 — Première question"),
+            (None, "Ta réponse : a"),
+            ("Heading3", "Lane Q2 — Seconde question"),
+            (None, "Ta réponse : b"),
+        ],
+    )
+
+
 class Clock:
     """Horloge réglable de l'organe : 10 s avancent à chaque lecture."""
 
@@ -177,6 +196,24 @@ def test_recolte_extrait_une_reponse_par_fiche_et_normalise_les_espaces(tmp_path
         {"question": "Lane Q1 — Première question", "answer": "oui, choix a"},
         {"question": "Lane Q3 — Troisième question", "answer": "b"},
     ]
+
+
+def test_preuve_de_recolte_compte_les_fiches_les_reponses_et_les_pertes(tmp_path):
+    """La preuve mesure le Doc : fiches, réponses, ce qui n'est pas récolté."""
+    xml = core.docx_document(answered_docx(tmp_path / "a.docx").read_bytes())
+    assert core.doc_evidence(xml) == {
+        "fiches": 3,
+        "reponses": 3,
+        "fiches_sans_reponse": 1,
+        "reponses_non_recoltees": 1,
+    }
+    xml = core.docx_document(drained_docx(tmp_path / "b.docx").read_bytes())
+    assert core.doc_evidence(xml) == {
+        "fiches": 2,
+        "reponses": 2,
+        "fiches_sans_reponse": 0,
+        "reponses_non_recoltees": 0,
+    }
 
 
 def _fake_docx(kind: str) -> bytes:
@@ -585,6 +622,114 @@ def test_publish_refuse_une_feuille_sans_section_ni_question_avant_tout_appel(
     assert "registre vide" in capsys.readouterr().err
     apres = json.loads(_state(cfg, env).read_text(encoding="utf-8"))
     assert "last_publish_at" not in apres and "history" not in apres  # rien à inscrire
+
+
+def _etat_avec_preuve(cfg: str, env: dict[str, str], preuve: dict[str, int]) -> None:
+    """Un état local où la garde autorise, avec la preuve de la récolte."""
+    state = {
+        "last_export_at": "2026-12-15T10:00:00Z",
+        "last_harvest_at": "2026-12-15T10:05:00Z",
+        "last_harvest_evidence": preuve,
+    }
+    _state(cfg, env).parent.mkdir(parents=True, exist_ok=True)
+    _state(cfg, env).write_text(json.dumps(state), encoding="utf-8")
+
+
+def _feuille_videe(tmp_path: Path) -> str:
+    """Une feuille de registre : des sections, plus aucune fiche."""
+    path = tmp_path / "feuille-videe.md"
+    path.write_text(
+        "## A — Première section\n\nIntro.\n\n## Z — Nouvelles questions\n",
+        encoding="utf-8",
+    )
+    return str(path)
+
+
+def test_harvest_inscrit_la_preuve_de_la_recolte_dans_l_etat(cfg, env, tmp_path):
+    docx = drained_docx(tmp_path / "a.docx")
+    assert mod.main(["harvest", str(docx), "--out", str(tmp_path / "h.jsonl"),
+                     "--config", cfg], environ=env) == 0
+    state = json.loads(_state(cfg, env).read_text(encoding="utf-8"))
+    assert state["last_harvest_evidence"] == {
+        "fiches": 2,
+        "reponses": 2,
+        "fiches_sans_reponse": 0,
+        "reponses_non_recoltees": 0,
+    }
+
+
+def test_publish_publie_un_registre_legitimement_vide(cfg, env, tmp_path, capsys):
+    """Toutes les questions sont répondues : vider le registre ne perd rien."""
+    export = tmp_path / "export.docx"
+    source = drained_docx(tmp_path / "source.docx")
+    drive = FakeDrive(
+        text=f"File downloaded successfully!\nSaved to: {source}\nOK\n"
+             "Successfully updated file: registre"
+    )
+    assert mod.main(["--config", cfg, "export", "--out", str(export)],
+                    call_tool=drive, environ=env) == 0
+    assert mod.main(["harvest", str(export), "--out", str(tmp_path / "h.jsonl"),
+                     "--config", cfg], environ=env) == 0
+    preuve = json.loads(_state(cfg, env).read_text(encoding="utf-8"))["last_harvest_evidence"]
+    assert preuve == {"fiches": 2, "reponses": 2, "fiches_sans_reponse": 0,
+                      "reponses_non_recoltees": 0}
+    assert mod.main(["publish", "--sheet", _feuille_videe(tmp_path), "--config", cfg],
+                    call_tool=drive, environ=env) == mod.EXIT_OK
+    contenu = drive.calls[-1][1]["content"]
+    assert "0 question ouverte." in contenu
+    assert "questions ouvertes." not in contenu
+
+
+@pytest.mark.parametrize(
+    "preuve, motif",
+    [
+        ({"fiches": 2, "reponses": 3, "fiches_sans_reponse": 0,
+          "reponses_non_recoltees": 1}, "perd 1 réponse(s)"),
+        ({"fiches": 2, "reponses": 1, "fiches_sans_reponse": 1,
+          "reponses_non_recoltees": 0}, "1 fiche(s) sans réponse"),
+    ],
+)
+def test_publish_refuse_un_registre_vide_que_la_recolte_ne_sauvegarde_pas(
+    preuve, motif, cfg, env, tmp_path, capsys
+):
+    """Une réponse non récoltée, une question encore ouverte : on ne publie pas."""
+    _etat_avec_preuve(cfg, env, preuve)
+    fake = FakeDrive(text="Successfully updated file: registre")
+    argv = ["publish", "--sheet", _feuille_videe(tmp_path), "--config", cfg]
+    for options in ([], ["--force"], ["--dry-run"]):
+        assert mod.main(argv + options, call_tool=fake, environ=env) == mod.EXIT_ERROR
+    assert fake.calls == []
+    err = capsys.readouterr().err
+    assert "registre vide" in err and motif in err
+
+
+def test_publish_refuse_un_registre_vide_sans_preuve_de_recolte(cfg, env, tmp_path, capsys):
+    """Une récolte qui n'inscrit pas de preuve ne vaut pas autorisation."""
+    _etat_recolte_fraiche(cfg, env)
+    fake = FakeDrive(text="Successfully updated file: registre")
+    argv = ["publish", "--sheet", _feuille_videe(tmp_path), "--config", cfg]
+    assert mod.main(argv, call_tool=fake, environ=env) == mod.EXIT_ERROR
+    assert fake.calls == []
+    assert "registre vide" in capsys.readouterr().err
+
+
+def test_publish_refuse_une_feuille_sans_section_meme_avec_une_preuve(cfg, env, tmp_path, capsys):
+    """Zéro section = feuille mal lue : le refus ne dépend pas de la preuve.
+
+    La preuve de récolte autorise un registre légitimement vide ; elle ne
+    rend pas publiable une feuille dont les titres `## ` n'ont pas été lus.
+    """
+    _etat_avec_preuve(cfg, env, {"fiches": 2, "reponses": 2, "fiches_sans_reponse": 0,
+                                 "reponses_non_recoltees": 0})
+    path = tmp_path / "feuille-sans-section.md"
+    path.write_text("# Feuille vide\n\nAucune section, aucune fiche.\n", encoding="utf-8")
+    fake = FakeDrive(text="Successfully updated file: registre")
+    argv = ["publish", "--sheet", str(path), "--config", cfg]
+    assert mod.main(argv, call_tool=fake, environ=env) == mod.EXIT_ERROR
+    assert fake.calls == []
+    err = capsys.readouterr().err
+    assert "0 section(s)" in err
+    assert "publier remplacerait le Doc par un registre vide" in err
 
 
 def test_publish_lit_une_feuille_avec_bom_comme_sans_bom(cfg, env, tmp_path, capsys):

@@ -73,7 +73,7 @@ Un scaffold d'exercice **commente** (bloc `-- TODO etudiant`, indice) ne contien
 - **#1336** : rootcause de #1214 documente.
 - **#1343** : revert redondant ferme (ne pas re-reverter des relabels deja valides).
 - **EPIC #1344** : Planners de-leak (convention appliquee : stub = objectif + squelette, PAS verbatim/solution).
-- **#15042** : la regle prescrivait deux gestes opposes sur le meme objet — "NE JAMAIS stubber" (classification par contenu) contre "stubber le code" (cas 1). Signale par l'audit Astra #3 sur `RAG-et-Memoire-Semantique/05-Stockage-Vectoriel.ipynb` c30/c32/c34. Tranche par le user le 2026-09-07 en faveur de la digestion.
+- **#15042** : la regle prescrivait deux gestes opposes sur le meme objet — "NE JAMAIS stubber" (classification par contenu) contre "stubber le code" (cas 1). Signale par l'audit Astra #3 sur `RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-Python.ipynb` (nomme `05-Stockage-Vectoriel` a l'epoque) c30/c32/c34. Tranche par le user le 2026-09-07 en faveur de la digestion.
 
 ## Voir aussi
 
