@@ -88700,7 +88700,8 @@ Le [4.4](CV-04-Detection-Anchor-From-Scratch-Python.ipynb) a construit un détec
 - l'évaluation réutilise **tel quel** le `ap_voc` du 4.4 (VOC07 11-point et VOC10 all-point) et son matching glouton IoU ≥ 0,5 ;
 - un **comparatif final** qui inclut la ligne AnchorNet, **lue** dans les sorties committées du 4.4 : paramètres, mAP, latence, budget d'entraînement.
 
-La question n'est pas « qui gagne » — c'est *que vaut le pré-entraînement ImageNet sur un terrain gris synthétique qu'il n'a jamais vu, et à quel prix en paramètres*.",,,,,,,,a0da6516b1b3efff,,,,,,,,,,,,,,,
+La question n'est pas « qui gagne » — c'est *que vaut le pré-entraînement ImageNet sur un terrain gris synthétique qu'il n'a jamais vu, et à quel prix en paramètres*.
+",,,,,,,,a0da6516b1b3efff,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/Vision/CV-05-Detection-SOTA-Torchvision-Python.ipynb,be2111ef,markdown,fr,83a4e8296327d9c0,"## 1. Position : why not from scratch ?
 
 Trois raisons de savoir fine-tuner plutôt que (seulement) coder :
@@ -89078,6 +89079,7 @@ La ligne AnchorNet est **lue** dans la sortie committée du [4.4](CV-04-Detectio
 **Lire plutôt que recopier.** La cellule suivante n'écrit aucun nombre du 4.4 : elle ouvre le carnet 4.4 committé, relit dans ses sorties le nombre de paramètres, les deux mAP et la durée d'entraînement, et imprime ce qu'elle a lu avant le tableau. Une ré-exécution du 4.4 déplace donc sa ligne ici au prochain passage de ce carnet, sans retouche de prose. L'ordre d'exécution qui garde la série cohérente est 4.4, puis ce carnet.
 
 **Où l'exécuter.** Ce carnet se lance depuis le dossier `ML/Vision/` de la série : le module partagé `dswa_amont.py`, qui porte les lectures des sorties d'amont, y vit à côté des carnets. Les chemins des carnets amont sont ensuite résolus par ce module et non par le répertoire courant — la lecture ne dépend donc pas du dossier de lancement. Chaque mesure d'amont est lue dans la cellule qui la produit (identifiant de cellule) : une ligne ajoutée ailleurs dans le carnet amont ne déplace pas la mesure, et une mesure absente ou en double est signalée en nommant le carnet amont et le geste attendu.
+
 ",,,,,,,,fbcfc13eac642331,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/Vision/CV-05-Detection-SOTA-Torchvision-Python.ipynb,3984d42c,code,fr,eeec06ebbc877f73,"# --- Module partage de la serie (dswa_amont.py) ---------------------------
 # Les lectures des sorties d'amont sont definies UNE SEULE FOIS pour la serie
@@ -89163,6 +89165,7 @@ print(f""{'modele':32s} {'params':>11s} {'VOC07':>6s} {'VOC10':>6s} ""
 for r in rows:
     lat = f""{r[4]:7.1f}"" if r[4] is not None else ""     n.r""
     print(f""{r[0]:32s} {r[1]:>11,} {r[2]:6.3f} {r[3]:6.3f} {lat}  {r[5]}"")
+
 ",,,,,,,,eeec06ebbc877f73,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/Vision/CV-05-Detection-SOTA-Torchvision-Python.ipynb,1e714c42,markdown,fr,ff82de8bc35f0bd6,"### Lecture du comparatif
 
@@ -89327,7 +89330,8 @@ MyIA.AI.Notebooks/ML/Vision/CV-05-Detection-SOTA-Torchvision-Python.ipynb,24d762
 
 - **Les deux colonnes du trade-off, à lire ensemble** : [CV-04-Detection-Anchor-From-Scratch-Python.ipynb](CV-04-Detection-Anchor-From-Scratch-Python.ipynb) (75 k paramètres, appris de zéro) et ce carnet (modèles d'usine pré-entraînés) chiffrent le même terrain avec les mêmes 817 objets de validation — la série ne tranche pas à votre place, elle donne les deux côtés du prix.
 - **Carnet suivant** : [CV-05b-Detection-SOTA-Ultralytics-Python.ipynb](CV-05b-Detection-SOTA-Ultralytics-Python.ipynb) — le même appel de haut niveau, chez un autre fournisseur ; puis [CV-05c-YOLOv5-Bench-Ultralytics-Python.ipynb](CV-05c-YOLOv5-Bench-Ultralytics-Python.ipynb) enchaîne la famille complète sur le même protocole.
-- **Les références d'usine** restent celles de la conclusion : Ren et al. 2015 (Faster R-CNN), Lin et al. 2017 (RetinaNet), Tian et al. 2019 (FCOS) — le protocole d'évaluation, encore Everingham et al. (VOC).",,,,,,,,355845c2c113fb8c,,,,,,,,,,,,,,,
+- **Les références d'usine** restent celles de la conclusion : Ren et al. 2015 (Faster R-CNN), Lin et al. 2017 (RetinaNet), Tian et al. 2019 (FCOS) — le protocole d'évaluation, encore Everingham et al. (VOC).
+",,,,,,,,355845c2c113fb8c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/Vision/CV-05b-Detection-SOTA-Ultralytics-Python.ipynb,f2248a92,markdown,fr,67165712c20f9a7d,"# 4.5b — Détection SOTA : YOLO sous ultralytics, la quatrième famille
 
 [← Vision (04)](README.md) | [4.4 — Détection from scratch](CV-04-Detection-Anchor-From-Scratch-Python.ipynb) | [4.5 — Détection SOTA torchvision](CV-05-Detection-SOTA-Torchvision-Python.ipynb) | [4.5c — Bench YOLOv5 →](CV-05c-YOLOv5-Bench-Ultralytics-Python.ipynb)
@@ -89887,7 +89891,7 @@ MyIA.AI.Notebooks/ML/Vision/CV-05b-Detection-SOTA-Ultralytics-Python.ipynb,ce008
 - **La même famille en série longue** : [CV-05c-YOLOv5-Bench-Ultralytics-Python.ipynb](CV-05c-YOLOv5-Bench-Ultralytics-Python.ipynb) isole YOLOv5 et l'exécute sur plusieurs tailles au même protocole — la question des tailles, que ce terrain de mille images ne tranche pas de façon reproductible, y est posée sur toute la gamme.
 - **L'autre fournisseur** : [CV-05-Detection-SOTA-Torchvision-Python.ipynb](CV-05-Detection-SOTA-Torchvision-Python.ipynb) tient les trois familles torch (Faster R-CNN, RetinaNet, FCOS) — les deux carnets partagent le budget commun (1 000 images x 6 époques) et le même terrain de 817 objets.
 - **Sans wrapper du tout** : [CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb](CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb) pousse la question un cran plus loin — le même YOLO, chargé sans le harnais ultralytics.",,,,,,,,3c61b662a6ddba00,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb,a9fe95ed,markdown,fr,07aff206923281f4,"# 4.5d — Détection SOTA : un second wrapper, LibreYOLO, et la leçon comparative
+MyIA.AI.Notebooks/ML/Vision/CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb,a9fe95ed,markdown,fr,66974fdcd5c1dfea,"# 4.5d — Détection SOTA : un second wrapper, LibreYOLO, et la leçon comparative
 
 [← Vision (04)](README.md) | [4.5b — YOLO sous ultralytics](CV-05b-Detection-SOTA-Ultralytics-Python.ipynb) | [4.6 — scènes difficiles →](CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb) | [4.6b — le renversement : camouflage adversarial →](4.6b-Detection-Adversarial-Camouflage.ipynb)
 
@@ -89898,7 +89902,8 @@ Le [4.5b](CV-05b-Detection-SOTA-Ultralytics-Python.ipynb) a mesuré ce qu'achèt
 - l'évaluation **à notre protocole maison** (`ap_voc` du 4.4 repris verbatim) — jamais le mAP auto-rapporté comme seule mesure ;
 - le **tableau final étendu** : les lignes des carnets précédents plus les deux nouvelles, avec une colonne inédite — **la licence du code et celle des checkpoints**. Le choix d'un modèle est aussi un choix juridique, et il se lit à la source avant usage ;
 - trois exercices qui percent le wrapper : seuil de confiance, carré de l'`imgsz`, et le confronter à notre propre bâton de mesure.
-",,,,,,,,07aff206923281f4,,,,,,,,,,,,,,,
+
+",,,,,,,,66974fdcd5c1dfea,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/Vision/CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb,2a4390fe,markdown,fr,9532e1c99a20798d,"## 1. Position : un modèle, mais surtout une seconde enseigne
 
 Un wrapper de vision embarque un modèle, un format de données, une boucle d'entraînement et des mesures auto-rapportées. Le 4.5b en a disséqué un ; la question de ce carnet est ce qui **change** et ce qui **ne change pas** quand on en prend un deuxième :
@@ -91128,12 +91133,12 @@ MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,a6851170
 4. À 0,10, une part des porteurs produit des boîtes **sous** ce seuil (recall 0,600) : pour les rattraper il faudrait descendre encore, au prix d'accepter des détections parasites sur les témoins. Le seuil **déplace** le problème (quelles fausses alertes accepter ?), il ne le résout pas.
 
 </details>",,,,,,,,8444e8181a9c4192,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,0ef2d5c6,markdown,fr,15c1ac9de4a343e9,"## Pour aller plus loin
+MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,0ef2d5c6,markdown,fr,04969332c9a599ec,"## Pour aller plus loin
 
 - **Le stress subi, avant l'attaque conçue** : [CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb](CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb) — mêmes modèles, terrain hostile non adversarial : les deltas s'y lisent comme référence de ce que le seul terrain difficile coûte, sans optimisation hostile.
 - **Le patch devient un vêtement** : [4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb](4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb) — le motif optimisé ici sert d'**ancre répliquée** (condition B) pour mesurer ce que le voyage vers le tissu coûte à l'attaque.
 - **EOT, la robustesse au monde physique** : l'exercice 2 demande la boucle réduite (rotations aléatoires pendant l'optimisation) ; la cellule Références ci-dessous porte l'article fondateur (Brown et al. 2017) et le protocole complet.
-- **Les extensions** : l'exercice 1 balaye la taille du patch, l'exercice 3 attaque le fine-tuning adversarial (dataset YOLO, budget réduit) — l'issue #16337 trace les scénarios futurs du socle Penn-Fudan.",,,,,,,,15c1ac9de4a343e9,,,,,,,,,,,,,,,
+- **Les extensions** : l'exercice 1 balaye la taille du patch, l'exercice 3 attaque le fine-tuning adversarial (dataset YOLO, budget réduit) — l'issue #16337 trace les scénarios futurs du socle Penn-Fudan.",,,,,,,,04969332c9a599ec,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,afc9e8e2,markdown,fr,69b89a0b447dcca7,"## Références
 
 - Brown, T. B., et al. (2017). *Adversarial Patch*. arXiv:1712.09665.
@@ -91149,7 +91154,7 @@ MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,afc9e8e2
   [4.5d](CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb) ; la stance computationnelle :
   `SmartContracts/04-Privacy-Cryptography` (SC-15/16/17).
 ",,,,,,,,69b89a0b447dcca7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,bf05aaff,markdown,fr,3fbadc2427fb828a,"# 4.6c — Du patch collé au vêtement porté : le dazzle passe-t-il l'épreuve du style génératif ?
+MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,bf05aaff,markdown,fr,2f4644321934c509,"# 4.6c — Du patch collé au vêtement porté : le dazzle passe-t-il l'épreuve du style génératif ?
 
 **Navigation** : [Index](README.md) | [<< 4.6b — Camouflage adversarial](4.6b-Detection-Adversarial-Camouflage.ipynb)
 
@@ -91171,8 +91176,8 @@ MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,bf
 ### Durée estimée : 25 minutes de lecture, plus le temps machine
 
 (à l'exécution committée : 163 s de boucle adverse sur GPU et ~45 min d'appels génératifs distants — 19 éditions, de 112 à 227 s chacune ; cette durée suit surtout la charge du service partagé)
-",,,,,,,,3fbadc2427fb828a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,ad698a6a,markdown,fr,80e6f398667acb42,"## 1. Position dans la série : l'objection physique au patch numérique
+",,,,,,,,2f4644321934c509,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,ad698a6a,markdown,fr,84e276bb37a5e6b1,"## 1. Position dans la série : l'objection physique au patch numérique
 
 [4.6b](4.6b-Detection-Adversarial-Camouflage.ipynb) a produit un patch adversarial **collé numériquement** : un `grid_sample` differentiable applique un carré de 96 × 96 pixels appris directement sur l'image, et le porteur échappe au détecteur sur une large part des images de mesure (la chute du recall cible se lit dans la sortie de la mesure de 4.6b, que la section 9 ci-dessous relit). C'est une démonstration complète — à une objection près, la même que celle qui sépare l'attaque numérique de l'attaque physique :
 
@@ -91180,7 +91185,7 @@ MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,ad
 
 Ce notebook interroge l'étape intermédiaire : **si l'on demande à un modèle d'édition génératif SOTA d'intégrer le motif comme texture même du vêtement** — en suivant les plis du tissu, avec un rendu photoréaliste — l'attaque survit-elle ? Le transfert de style génératif est un proxy imparfait mais **mesurable** du passage au physique : il applique au motif exactement les déformations qu'un collage ne fait pas (re-render global, déformation au tissu, cohérence d'éclairage), sans exiger de coudre un t-shirt.
 
-La question n'est donc pas « le patch colle-t-il » (4.6b y a répondu) mais : **le motif adversarial est-il robuste au fait de devenir un vêtement ?**",,,,,,,,80e6f398667acb42,,,,,,,,,,,,,,,
+La question n'est donc pas « le patch colle-t-il » (4.6b y a répondu) mais : **le motif adversarial est-il robuste au fait de devenir un vêtement ?**",,,,,,,,84e276bb37a5e6b1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,38cf4aad,markdown,fr,64fc54050ea2b83c,"## 2. Le protocole : quatre conditions, une seule question
 
 Toutes les conditions s'évaluent avec le même oracle (`yolov5nu` gelé, COCO) sur le même terrain (Penn-Fudan, cible = plus grand piéton, témoins = les autres) et les mêmes métriques que 4.6b : **recall cible** (IoU ≥ 0,5) et **confiance maximale moyenne dans la boîte cible** (`inbox_conf`).
@@ -91497,7 +91502,7 @@ Le patch régénéré est collé exactement comme dans la mesure de référence 
 
 **Lecture ancrée.** La lecture passe par le module partagé `dswa_amont.py` de la série : la mesure est lue dans la cellule de 4.6b qui la produit (identifiant de cellule), et une lecture en échec nomme le carnet amont et le geste attendu. Ce carnet se lance depuis le dossier `ML/Vision/` de la série ; les chemins des carnets amont sont résolus par le module et non par le répertoire courant.
 ",,,,,,,,8932f46139cefaa1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,12218d52,code,fr,3c0e186583c77ee8,"# --- Module partage de la serie (dswa_amont.py) ---------------------------
+MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,12218d52,code,fr,a16c8d1554d979e6,"# --- Module partage de la serie (dswa_amont.py) ---------------------------
 # Les lectures des sorties d'amont sont definies UNE SEULE FOIS pour la serie
 # 04-Vision (4.5, 4.5b, 4.5d, 4.6c) : ce carnet ne fait que les appeler.
 # Le module est cherche dans le repertoire courant puis dans ses parents, et
@@ -91554,7 +91559,7 @@ ANC_CONF = float(dswa_amont.mesure_amont(
 print(""ancre lue dans %s (sortie committee) :"" % NB_46B)
 print(""  recall CIBLE %.3f | recall TEMOINS %.3f | confiance %.3f"" % (ANC_REC, ANC_OTH, ANC_CONF))
 print(""  ecart 4.6c - 4.6b : recall CIBLE %+.3f | recall TEMOINS %+.3f | confiance %+.3f""
-      % (REC_B - ANC_REC, OTH_B - ANC_OTH, CONF_B - ANC_CONF))",,,,,,,,3c0e186583c77ee8,,,,,,,,,,,,,,,
+      % (REC_B - ANC_REC, OTH_B - ANC_OTH, CONF_B - ANC_CONF))",,,,,,,,a16c8d1554d979e6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,2b77047e,markdown,fr,01397703382f7fe7,"### Interprétation : le profil est reproduit, pas sa magnitude
 
 **Sortie obtenue** : recall cible 1,000 → 0,254, témoins 0,952 → 0,881, confiance in-box 0,783 → 0,199 — contre l'ancre lue dans les sorties committées de 4.6b (0,525 / 0,929 / 0,350), soit un écart de −0,271 / −0,048 / −0,151.
@@ -91993,13 +91998,13 @@ MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,ef
 
 </details>
 ",,,,,,,,69105870bf16c0d4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,7831f886,markdown,fr,46eba63fd702aec5,"## Pour aller plus loin
+MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,7831f886,markdown,fr,1e78b0fc065c0080,"## Pour aller plus loin
 
 - **Le patch carré, avant le vêtement** : [4.6b-Detection-Adversarial-Camouflage.ipynb](4.6b-Detection-Adversarial-Camouflage.ipynb) — c'est son patch optimisé qui sert d'ancre (condition B) ; les mesures d'attaque complètes s'y lisent sur les 59 images du lot de mesure.
 - **Le stress subi, pour situer le stress conçu** : [CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb](CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb) — occlusions et multi-échelle non adversariales : le degré zéro de la difficulté, avant l'optimisation hostile.
 - **Les exercices prolongent l'attribution** : balayage du seuil de confiance sur les quatre conditions (exercice 1), corrélation par image entre patch collé et vêtement stylé (exercice 2), fidélité du transfert contre coût de détection (exercice 3) — chacun resserre un lien que la mesure agrégée laisse ouvert.
 - **Le médium de l'édition** : le re-render passe par le service distant d'édition d'images (qwen-image-edit, VRAM distante 24,3 / 25,8 Go) — c'est lui que la condition D isole, au même prix que le style : à l'exécution committée, huit éditions en 1140 s pour C et 975 s pour D, de 112 à 227 s l'édition. La durée suit la charge du service partagé, pas l'image : la même image 15 prend 197 s en style et 112 s en re-render.
-",,,,,,,,46eba63fd702aec5,,,,,,,,,,,,,,,
+",,,,,,,,1e78b0fc065c0080,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-CSharp.ipynb,bb13ed10,markdown,fr,054890e259cf9b2a,"# 4.1 — Le neurone convolutif from scratch : kernel C#, puis Conv2d TorchSharp, parité numérique
 
 **Navigation** : [← ML (famille parente)](../README.md) | [03-Deep-Learning (prérequis)](../DataScienceWithAgents/03-Deep-Learning/README.md) | [4.2 — ConvNet profonde : pourquoi les résiduelles →](CV-02-ConvNet-Profonde-Residuelles-Python.ipynb) | [Scattering (05) — la théorie de l'invariance →](Scattering/README.md)
@@ -97339,13 +97344,13 @@ MyIA.AI.Notebooks/ML/Vision/CV-05c-YOLOv5-Bench-Ultralytics-Python.ipynb,077d088
 - **La fratrie complète** : [CV-05b-Detection-SOTA-Ultralytics-Python.ipynb](CV-05b-Detection-SOTA-Ultralytics-Python.ipynb) fine-tune et mesure les trois autres modèles (`yolo11n`, `yolo11s`, `yolov8s`) au même protocole — le tableau final ci-dessus reprend ses nombres, ce carnet y ajoute l'échelle IoU complète.
 - **Sans le harnais** : [CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb](CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb) charge le même YOLO hors wrapper ultralytics — ce que le harnais apporte (et coûte) se lit entre les deux carnets.
 - **Le protocole d'évaluation** reste celui de 4.4 (mAP VOC07/VOC10 sur les 817 objets de validation) — Everingham et al., *The PASCAL VOC Challenge* (IJCV 2010).",,,,,,,,0258e6503e06a75e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb,aa00f31b,markdown,fr,86e26164711e6fdb,"# 4.6 — Détection SOTA : YOLO sous ultralytics, scènes difficiles
+MyIA.AI.Notebooks/ML/Vision/CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb,aa00f31b,markdown,fr,1e5695893cafd941,"# 4.6 — Détection SOTA : YOLO sous ultralytics, scènes difficiles
 
 [← Vision (04)](README.md) | [4.5d — LibreYOLO](CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb) | [4.6b — camouflage adversarial →](4.6b-Detection-Adversarial-Camouflage.ipynb)
 
 Le 4.5b mesure YOLO sur des objets séparés et de taille proche. Ici, on observe comment trois modèles (YOLOv5nu, YOLOv8s, YOLO11m) réagissent à deux difficultés rencontrées dans des scènes plus variées : les occlusions partielles et la coexistence de petits et de gros objets.
 
-**Pourquoi ce notebook existe** : le terrain du 4.5b place 1 à 3 objets **bien séparés**, **taille unique** ~14-44 px, **pas d'occlusion**. C'est un cas *facile*. Sur des scènes réalistes (rue, usine, médical), on trouve des objets **partiellement cachés** et des **tailles très différentes** dans la même image. Ce notebook reproduit ces deux stresseurs et observe l'évolution des métriques par rapport au terrain de référence.",,,,,,,,86e26164711e6fdb,,,,,,,,,,,,,,,
+**Pourquoi ce notebook existe** : le terrain du 4.5b place 1 à 3 objets **bien séparés**, **taille unique** ~14-44 px, **pas d'occlusion**. C'est un cas *facile*. Sur des scènes réalistes (rue, usine, médical), on trouve des objets **partiellement cachés** et des **tailles très différentes** dans la même image. Ce notebook reproduit ces deux stresseurs et observe l'évolution des métriques par rapport au terrain de référence.",,,,,,,,1e5695893cafd941,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/Vision/CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb,88a573f7,markdown,fr,ae997b7c8e47dfd8,"## 1. Position dans la série
 
 | Notebook | Terrain | Modèles | Métrique centrale |
@@ -97945,11 +97950,11 @@ MyIA.AI.Notebooks/ML/Vision/CV-06-Detection-Ultralytics-Difficult-Scenes-Python.
 4. Il paierait plus cher en latence (17,57 contre 9,46 ms, presque le double) pour le **pire** mAP50-95 des trois (0,716) : plus de capacité, plus de temps, moins de robustesse — la signature du surapprentissage quand le terrain dévie. Sauf besoin précis (classes nombreuses, résolution supérieure hors de ce protocole), le choix se défend mal sur ces chiffres.
 
 </details>",,,,,,,,c6ca4ecec9173fe5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb,38da46fe,markdown,fr,d463edb574d2e137,"## Pour aller plus loin
+MyIA.AI.Notebooks/ML/Vision/CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb,38da46fe,markdown,fr,2bf132cb6f7cf7f2,"## Pour aller plus loin
 
 - **Le terrain facile, mêmes modèles** : [CV-05b-Detection-SOTA-Ultralytics-Python.ipynb](CV-05b-Detection-SOTA-Ultralytics-Python.ipynb) — les deltas de mAP50-95 de ce carnet se lisent contre sa colonne de référence ; l'écart de budget entre les deux (1 000 x 6 contre 600 x 4) est documenté au §8, pas masqué.
 - **Carnets suivants** : [4.6b-Detection-Adversarial-Camouflage.ipynb](4.6b-Detection-Adversarial-Camouflage.ipynb) (le stress devient **adversarial** — conçu, plus subi) puis [4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb](4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb) (le camouflage devient un vêtement).
-- **Le générateur de scènes hostiles** (occlusions + multi-échelle) est réutilisable : les exercices s'en servent pour composer d'autres stresseurs — la conclusion renvoie à l'issue #16337 qui a cadré le scénario.",,,,,,,,d463edb574d2e137,,,,,,,,,,,,,,,
+- **Le générateur de scènes hostiles** (occlusions + multi-échelle) est réutilisable : les exercices s'en servent pour composer d'autres stresseurs — la conclusion renvoie à l'issue #16337 qui a cadré le scénario.",,,,,,,,2bf132cb6f7cf7f2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00c-Scattering-from-scratch-Python.ipynb,853401cb,markdown,fr,a7e5f88d6cd5b2cc,"# WS-00c — Scattering 2D *from scratch* : le module rend la moyenne invariante
 
 [← Retour à la sous-série](README.md) · Précédent : [06b — Ondelettes 2D (ex WS-00b)](../../../SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb)
