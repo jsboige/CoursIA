@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-27
+> REFERENCE — vivante — dernière révision 2026-12-28
 
 # Registre des rôles pédagogiques — `pedagogical_role`
 
