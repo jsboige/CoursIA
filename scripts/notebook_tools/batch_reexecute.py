@@ -65,7 +65,7 @@ def _normalize_kernel_paths(nb_path: Path) -> int:
         here = str(Path(__file__).resolve().parent)
         if here not in sys.path:
             sys.path.insert(0, here)
-        from strip_machine_paths import strip_in_place
+        from environnement.strip_machine_paths import strip_in_place
     except ImportError:
         return 0
     try:

@@ -84,7 +84,7 @@
     - >-
       Metadonnees : le carnet C# porte metadata.coursia.id ; aucun bloc
       papermill n'est present. La banniere probeAddresses du noyau .NET est
-      retiree par l'outil canonique scripts/notebook_tools/strip_probe_banner.py
+      retiree par l'outil canonique scripts/notebook_tools/environnement/strip_probe_banner.py
       apres execution (normalisation toleree, pas une retouche de sortie).
     - >-
       Livraison (lane myia-po-2023:CoursIA-2, 2026-12-11, issue #30800) :

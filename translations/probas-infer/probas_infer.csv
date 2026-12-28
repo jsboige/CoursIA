@@ -208,12 +208,11 @@ Console.WriteLine($""  - Microsoft.ML.Probabilistic.Distributions : Gaussian, Be
 Console.WriteLine($""  - Microsoft.ML.Probabilistic.Algorithms : EP, VMP, Gibbs"");
 Console.WriteLine($""  - Microsoft.ML.Probabilistic.Compiler : Compilation Roslyn des modeles"");",,,,,,,,59130f9dc2d8ace7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb,7a9110ca,markdown,fr,0d35df980368841a,Chargement du helper de visualisation des graphes de facteurs.,,,,,,,,0d35df980368841a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb,cs20ulzhlng,code,fr,cc549940df88f1c9,"// Chargement du helper pour la visualisation des factor graphs
-// (Une version inline est aussi definie plus bas dans ce notebook)
+MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb,cs20ulzhlng,code,fr,0d19d7253a262ea5,"// Chargement du helper pour la visualisation des factor graphs
 #load ""FactorGraphHelper.cs""
 
 Console.WriteLine(""FactorGraphHelper.cs charge depuis le fichier externe !"");
-Console.WriteLine(""Usage: moteur.ShowFactorGraph = true; puis FactorGraphHelper.GetLatestFactorGraphDisplay().Display()"");",,,,,,,,cc549940df88f1c9,,,,,,,,,,,,,,,
+Console.WriteLine(""Usage: FactorGraphHelper.ConfigureEngine(moteur, \""portee\"") ; puis FactorGraphHelper.GetLatestFactorGraphDisplay(modelScope: \""portee\"").Display()"");",,,,,,,,0d19d7253a262ea5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb,dp1aijv9ox7,markdown,fr,8343312ac22d2f8c,"### Espaces de noms Infer.NET charges
 
 La cellule précédente a importe les espaces de noms essentiels. Voici leur rôle :
@@ -380,8 +379,9 @@ Console.WriteLine($""Distribution a posteriori du biais : {biaisPosterieur}"");
 Console.WriteLine($""Moyenne estimee du biais : {biaisPosterieur.GetMean():F3}"");
 Console.WriteLine($""Intervalle de confiance (ecart-type) : +/- {Math.Sqrt(biaisPosterieur.GetVariance()):F3}"");",,,,,,,,4f1ac5982cd0f128,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb,12e14487,markdown,fr,b2c6429dc54c6be8,Visualisation du graphe de facteurs du modèle de biais de pièce.,,,,,,,,b2c6429dc54c6be8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb,1j3d7ypvqqb,code,fr,8de775710eae6d95,"// Visualisation du factor graph pour le modèle de piece biaisée
-// Recreons le modèle avec ShowFactorGraph = true
+MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb,1j3d7ypvqqb,code,fr,8bc40e61b7c99e98,"// Visualisation du factor graph pour le modèle de pièce biaisée
+// Recreons le modèle avec un moteur configuré pour le factor graph :
+// le graphe de CE moteur est écrit dans GeneratedSource/Infer-01-piece-biaisee/
 
 Variable<double> biaisViz = Variable.Beta(1, 1).Named(""biais"");
 int nLancers = 10;
@@ -395,38 +395,40 @@ resultatsViz.ObservedValue = new bool[] { true, true, true, true, true, true, tr
 
 InferenceEngine moteurViz = new InferenceEngine();
 moteurViz.Compiler.CompilerChoice = CompilerChoice.Roslyn;
-moteurViz.ShowFactorGraph = true;
+FactorGraphHelper.ConfigureEngine(moteurViz, ""Infer-01-piece-biaisee"");
 
 Beta biaisPost = moteurViz.Infer<Beta>(biaisViz);
 Console.WriteLine($""Biais estime: {biaisPost}"");
 
-// Afficher le factor graph
-FactorGraphHelper.GetLatestFactorGraphDisplay().Display();",,,,,,,,8de775710eae6d95,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb,blaktc15im5,markdown,fr,9891ef79a848f228,"### Factor Graph : Modèle de Pièce Biaisée
+// Afficher le factor graph : la portée désigne le graphe de ce moteur, le titre nomme le modèle
+FactorGraphHelper.GetLatestFactorGraphDisplay(modelScope: ""Infer-01-piece-biaisee"", caption: ""Pièce biaisée : prior plat, dix lancers"").Display();",,,,,,,,8bc40e61b7c99e98,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb,blaktc15im5,markdown,fr,fe0298bdd771ff46,"### Factor Graph : Modèle de Pièce Biaisée
 
-Le graphe de facteurs ci-dessus illustre la structure du modèle bayesien :
+Le graphe de facteurs ci-dessus illustre la structure du modèle bayésien. Sa légende est **dans le SVG** (groupe `fg-legend`, sous le dessin) ; ce qu'on y lit :
 
-**Legende du graphe** :
-- **Rectangles** : Facteurs (distributions de probabilité)
-- **Ellipses** : Variables aléatoires
-- **Fleches** : Connexions entre facteurs et variables
+**Légende du graphe** :
+- **Rectangles noirs** : Facteurs — ici `Random` (le tirage dans le prior Beta) et `Bernoulli`
+- **Ellipses, texte bleu** : Variables aléatoires du modèle — `biais` et `resultats[lancers]` ; un texte noir désigne une variable en lecture seule
+- **Flèches** : Connexions entre facteurs et variables — ce n'est **pas** un flux de messages
+- **Étiquettes grises** sur une arête : l'**argument** du facteur auquel la variable est liée — `dist` pour le prior, `probTrue` pour Bernoulli
+- **Sans contour** : un nœud affiché par sa valeur plutôt que par un nom — ici le prior `Beta(1,1)[mean=0,5]` ; c'est aussi la forme prise par une variable observée scalaire (voir la figure du moteur de débogage)
 
 **Structure du modèle** :
 ```
-[Beta(1,1)] --> (biais) --> [Bernoulli] --> (résultats[0..9]) <-- [Observed: T,T,T,T,T,T,T,F,F,F]
+[Beta(1,1)] --> (biais) --> [Bernoulli] --> (resultats[lancers]), observé : T,T,T,T,T,T,T,F,F,F
 ```
 
 **Interprétation** :
 1. Le **prior Beta(1,1)** initialise notre croyance sur le biais de la pièce (uniforme)
 2. La variable **biais** est partagee par tous les facteurs Bernoulli (conjugaison)
-3. Chaque **résultat[i]** est génère indépendamment par `Bernoulli(biais)`
-4. Les **observations** (7 faces, 3 piles) contraignent le modèle
+3. Chaque **résultat[i]** est généré indépendamment par `Bernoulli(biais)` — la boucle est rendue par l'indice `[lancers]` porté par la variable, pas par dix nœuds distincts
+4. Les **observations** (7 faces, 3 piles) contraignent le modèle ; la variable observée est un tableau, elle reste dessinée par son nom
 
-**Flux des messages** :
+**Flux des messages** (au moment de l'inférence, pas dessiné par les arêtes) :
 - Durant l'inférence, les messages de vraisemblance remontent des observations vers le biais
 - Le facteur Beta combine ces messages avec le prior pour produire le posterior Beta(8,4)
 
-> **Rendu Graphviz** : Graphviz est détecté dans le `PATH` du kernel et le helper convertit le fichier `.gv` généré par Infer.NET en SVG affiché directement dans la sortie précédente. Si `dot` est absent sur une autre plateforme, le fichier `.gv` reste visualisable sur [viz-js.com](https://viz-js.com/) ou [edotor.net](https://edotor.net/).",,,,,,,,9891ef79a848f228,,,,,,,,,,,,,,,
+> **Rendu Graphviz** : Graphviz est détecté dans le `PATH` du kernel et le helper convertit le fichier `.gv` généré par Infer.NET (`GeneratedSource/Infer-01-piece-biaisee/Model.gv`) en SVG affiché directement dans la sortie précédente. Le titre de la figure est la `caption` passée à l'appel ; le `<title>Model</title>` interne reste celui du DOT généré par Infer.NET. Si `dot` est absent sur une autre plateforme, le fichier `.gv` reste visualisable sur [viz-js.com](https://viz-js.com/) ou [edotor.net](https://edotor.net/).",,,,,,,,fe0298bdd771ff46,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb,c23c8e87,markdown,fr,8a6b6ae98971c665,"### Analyse detaillee du résultat
 
 **Sortie obtenue** : `Beta(8,4)[mean=0,6667]`
@@ -549,7 +551,7 @@ moteur.Algorithm = new GibbsSampling();
 ```
 
 > **Note** : La configuration de Graphviz a ete effectuee en section 3. Les fichiers `.gv` generes peuvent être visualises sur [viz-js.com](https://viz-js.com/) si Graphviz n'est pas installe.",,,,,,,,15a778f2b6415753,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb,5r5yxxb87f9,code,fr,dc4436456b8f4860,"// Inspection du code genere et du factor graph
+MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb,5r5yxxb87f9,code,fr,11de7001817cda99,"// Inspection du code genere et du factor graph
 
 Console.WriteLine(""=== Options de Debug Infer.NET ===\n"");
 
@@ -599,15 +601,16 @@ moteurDebug.Compiler.CompilerChoice = CompilerChoice.Roslyn;
 moteurDebug.ShowSchedule = true;
 Console.WriteLine(""1. ShowSchedule = true : Affiche l'ordre des calculs de messages\n"");
 
-// Option 2 : Afficher le factor graph (genere .gv et .svg si Graphviz disponible)
-moteurDebug.ShowFactorGraph = true;
-Console.WriteLine(""2. ShowFactorGraph = true : Genere fichier DOT"" + 
+// Option 2 : Generer le factor graph (fichier .gv ; le SVG vient de sa conversion par Graphviz)
+// Pas de drapeau a poser : ConfigureEngine route le graphe de CE moteur vers
+// GeneratedSource/Infer-01-moteur-debug/. Le drapeau ShowFactorGraph du moteur, lui, ecrirait
+// un fichier Model_<date> au repertoire courant et demanderait au systeme d'ouvrir le SVG.
+FactorGraphHelper.ConfigureEngine(moteurDebug, ""Infer-01-moteur-debug"");
+Console.WriteLine(""2. ConfigureEngine(moteur, portee) : Genere le fichier DOT dans GeneratedSource/Infer-01-moteur-debug/"" + 
     (graphvizInstalle ? "" + SVG"" : "" (SVG si Graphviz disponible)"") + ""\n"");
 
-// Option 3 : Sauvegarder le code genere
-moteurDebug.Compiler.WriteSourceFiles = true;
-moteurDebug.Compiler.GeneratedSourceFolder = ""GeneratedSource"";
-Console.WriteLine(""3. WriteSourceFiles = true : Sauvegarde le code C# genere dans GeneratedSource/\n"");
+// Option 3 : Sauvegarder le code genere (deja demande par ConfigureEngine, dans le dossier de la portee)
+Console.WriteLine(""3. WriteSourceFiles = true : Sauvegarde le code C# genere dans GeneratedSource/Infer-01-moteur-debug/\n"");
 
 // Option 4 : Montrer les avertissements de compilation
 moteurDebug.Compiler.ShowWarnings = true;
@@ -618,10 +621,9 @@ Console.WriteLine(""--- Execution avec options debug ---\n"");
 var xPost = moteurDebug.Infer<Gaussian>(x);
 Console.WriteLine($""\nResultat : x ~ {xPost}"");
 
-// Note : Le FactorGraphHelper est défini plus bas dans ce notebook.
-// Une fois charge, utilisez : FactorGraphHelper.GetLatestFactorGraphDisplay().Display()
+// Afficher le factor graph du moteur de debug, lu par sa portee
 Console.WriteLine(""\n--- Factor Graph ---"");
-Console.WriteLine(""Fichiers .gv generes. Voir section FactorGraphHelper ci-dessous pour l'affichage inline."");",,,,,,,,dc4436456b8f4860,,,,,,,,,,,,,,,
+FactorGraphHelper.GetLatestFactorGraphDisplay(modelScope: ""Infer-01-moteur-debug"", caption: ""Modèle gaussien à deux variables, moteur de débogage"").Display();",,,,,,,,11de7001817cda99,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb,q2l9lsexdsl,markdown,fr,7df130f1ff1d2005,"### Interprétation du résultat d'inférence en mode debug
 
 **Sortie obtenue** : `x ~ Gaussian(1, 0.5)`
@@ -644,48 +646,51 @@ Le posterior est ""tire"" vers l'observation (moyenne passe de 0 a 1) tout en re
 > **Formule analytique** (cas gaussien) :  
 > La moyenne posterieure = (prior_precision × prior_mean + likelihood_precision × observation) / (prior_precision + likelihood_precision)  
 > Soit : (1×0 + 1×2) / (1+1) = 1",,,,,,,,7df130f1ff1d2005,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb,1ks1d2mjbd3,markdown,fr,3b38a5bd091cbcb8,"### Utilisation des Options de Debug
+MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb,1ks1d2mjbd3,markdown,fr,dd68afa4a1540b80,"### Utilisation des Options de Debug
 
 **Quand utiliser chaque option** :
 
 | Option | Utilite |
 |--------|---------|
 | `ShowSchedule` | Comprendre l'ordre des messages, identifier les boucles infinies |
-| `ShowFactorGraph` | Visualiser le modèle, vérifier les connections |
 | `WriteSourceFiles` | Inspecter le code génère, optimiser manuellement |
 | `ShowWarnings` | Détecter les approximations, opérateurs experimentaux |
 
-**Fichiers generes** :
+`ShowFactorGraph` n'est **pas** une option à poser ici : c'est une branche indépendante du moteur, qui écrit `Model_<date>.gv` au **répertoire courant** (sans identité de modèle) et demande au système d'ouvrir le SVG. Deux moteurs d'un même carnet y laissent des fichiers indiscernables. `FactorGraphHelper.ConfigureEngine(moteur, ""portee"")` pose `WriteSourceFiles` et `SaveFactorGraphToFolder` — la branche qui **écrit dans un dossier de portée** — et laisse ce drapeau à `false`.
 
-Le dossier `GeneratedSource/` contient :
-- `Model_EP.cs` : Code d'inférence pour EP
-- `Model_VMP.cs` : Code d'inférence pour VMP
-- Ces fichiers sont du C# pur, compilable et executable
+**Fichiers générés** (observés à la ré-exécution de ce carnet) :
+
+Le dossier `GeneratedSource/Infer-01-moteur-debug/` contient :
+- `Model.gv` / `Model.svg` : le graphe de facteurs du modèle gaussien, et sa conversion
+- `Model3_EP.cs` : le code d'inférence généré pour l'algorithme EP
+- `Model.dgml` : une seconde représentation du graphe (format Visual Studio)
+
+Ces fichiers sont du C# pur ou du DOT : lisibles, compilables, et **propres à la portée** — relancer un autre modèle dans une autre portée n'écrase rien.
 
 ### Visualisation des Factor Graphs
 
-Lorsque `ShowFactorGraph = true` est active, Infer.NET génère des fichiers `.gv` (format DOT Graphviz) decrivant la structure du modèle.
+Le rendu ci-dessus ne vient pas du drapeau du moteur : il est produit par `FactorGraphHelper.GetLatestFactorGraphDisplay(modelScope: ..., caption: ...)`, qui lit le `.gv` du dossier de portée, le convertit en SVG via Graphviz, et **injecte la légende dans le SVG**.
 
-**Avec Graphviz installe** : La conversion en SVG est automatique.
+**Avec Graphviz installé** : la conversion en SVG est automatique (le helper détecte `dot`).
 
-**Sans Graphviz** : Les fichiers `.gv` peuvent être visualises sur [viz-js.com](https://viz-js.com/) ou [edotor.net](https://edotor.net/).
+**Sans Graphviz** : les fichiers `.gv` peuvent être visualisés sur [viz-js.com](https://viz-js.com/) ou [edotor.net](https://edotor.net/).
 
-**Structure d'un Factor Graph** :
+**Structure d'un Factor Graph** (ce qu'on lit dans la figure du moteur de débogage) :
 
-```
-[Prior N(0,1)] ----> (Variable x) ----> [GaussianFromMeanAndPrecision] ----> (Variable y = 2.0 observe)
-```
+- Les **rectangles noirs** représentent les facteurs : ici l'opérateur `GaussianFromMeanAndPrecision`, affiché sous son nom court `Gaussian`
+- Les **ellipses** représentent les variables du modèle, en texte bleu : `x` est une variable latente
+- Un nœud **sans contour** est affiché par sa valeur : les constantes `0` et `1` en noir, et la variable observée `y` en bleu, sous la forme `2`
+- Les **arêtes** relient une variable à un facteur — ce n'est **pas** un flux de messages orienté : les messages (EP/VMP) circulent dans les deux sens sur ces mêmes liens, dans l'ordre donné par `ShowSchedule`
+- L'**étiquette grise** sur une arête nomme l'**argument** du facteur auquel la variable est liée (`mean`, `precision`) ; un indice **`[i]`** dans le nom d'une variable désigne une boucle (voir `resultats[lancers]` dans la figure de la pièce biaisée)
 
-Dans ce graphe :
-- Les **rectangles** représentent les facteurs (distributions)
-- Les **cercles** représentent les variables aléatoires
-- Les **fleches** indiquent le flux de messages entre facteurs et variables",,,,,,,,3b38a5bd091cbcb8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb,3olme3xdb2s,markdown,fr,8010aef75b2d25a7,"### Helper : Affichage inline des Factor Graphs
+Le titre de la figure est la `caption` passée à l'appel — sans elle, le helper prend la portée (`modelScope`) comme titre. Un titre lisible distingue d'un regard deux graphes dans un même carnet.",,,,,,,,dd68afa4a1540b80,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb,3olme3xdb2s,markdown,fr,994b37907b496c98,"### Helper : Affichage inline des Factor Graphs
 
-Le code suivant définit un helper `FactorGraphHelper` pour afficher les graphes de facteurs directement dans les cellules du notebook. Ce helper :
-- Detecte automatiquement les fichiers `.gv` generes par Infer.NET
-- Les convertit en SVG via Graphviz
-- Les affiche inline dans la sortie de la cellule",,,,,,,,8010aef75b2d25a7,,,,,,,,,,,,,,,
+Le helper `FactorGraphHelper` est chargé en début de notebook depuis le fichier partagé `FactorGraphHelper.cs`, situé dans le dossier de la série ; il n'est pas redéfini ici. Ce helper :
+- écrit le factor graph de chaque moteur dans `GeneratedSource/<portee>/` (`ConfigureEngine`)
+- sélectionne le graphe **par portée** (`modelScope`), jamais « le fichier le plus récent du répertoire »
+- le convertit en SVG via Graphviz, avec un titre et une légende
+- l'affiche inline dans la sortie de la cellule",,,,,,,,994b37907b496c98,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb,nmjji4dj15m,code,fr,e0c955370119687a,"// Helper pour afficher les graphes de facteurs (SVG) inline dans le notebook
 
 using System.IO;
@@ -858,27 +863,31 @@ public static class FactorGraphHelper
 Console.WriteLine(""FactorGraphHelper charge !"");
 Console.WriteLine(""  - FactorGraphHelper.GetLatestFactorGraphDisplay().Display() : affiche le dernier graphe"");
 Console.WriteLine(""  - FactorGraphHelper.CleanupGeneratedFiles() : nettoie les fichiers generes"");",,,,,,,,e0c955370119687a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb,s86z9cewud,markdown,fr,731c575ef05e4a89,"### Utilisation du FactorGraphHelper
+MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb,s86z9cewud,markdown,fr,e58e175a317dde02,"### Utilisation du FactorGraphHelper
 
-Une fois la cellule précédente executee, vous pouvez afficher les graphes de facteurs directement dans le notebook :
+Deux appels suffisent, comme dans les cellules de visualisation de ce notebook :
 
 ```csharp
-// Afficher le dernier graphe génère
-FactorGraphHelper.GetLatestFactorGraphDisplay().Display();
+// 1. Configurer le moteur : le factor graph est écrit dans GeneratedSource/<portee>/
+FactorGraphHelper.ConfigureEngine(moteur, ""Infer-01-piece-biaisee"");
 
-// Nettoyer les fichiers temporaires
-FactorGraphHelper.CleanupGeneratedFiles();
+// 2. Afficher le graphe de cette portée, avec un titre lisible et une légende
+FactorGraphHelper.GetLatestFactorGraphDisplay(modelScope: ""Infer-01-piece-biaisee"", caption: ""Pièce biaisée"").Display();
+
+// Nettoyer les fichiers générés pour une portée
+FactorGraphHelper.CleanupGeneratedFiles(""Infer-01-piece-biaisee"");
 ```
 
-**Méthodes disponibles** :
+**Méthodes disponibles** (fichier partagé `FactorGraphHelper.cs`) :
 
 | Méthode | Description |
 |---------|-------------|
-| `GetLatestFactorGraphDisplay()` | Affiche le dernier graphe SVG inline |
-| `GetSvgFileHtml(path)` | Affiche un fichier SVG spécifique |
-| `ConvertAndGetGvHtml(path)` | Convertit un `.gv` en SVG et l'affiche |
-| `CleanupGeneratedFiles()` | Supprime les fichiers `.gv` et `.svg` generes |
-| `IsGraphvizAvailable()` | Verifie si Graphviz est installe |",,,,,,,,731c575ef05e4a89,,,,,,,,,,,,,,,
+| `ConfigureEngine(moteur, portee)` | Prépare le moteur à écrire son factor graph dans `GeneratedSource/<portee>/` |
+| `GetLatestFactorGraphDisplay(modelScope, caption)` | Rend le graphe de la portée, en SVG et en HTML, avec son titre et sa légende |
+| `GetSvgFileHtml(path, caption)` | Affiche un fichier SVG spécifique |
+| `ConvertAndGetGvHtml(path, caption)` | Convertit un `.gv` en SVG et l'affiche |
+| `CleanupGeneratedFiles(portee)` | Supprime les fichiers `.gv` et `.svg` générés pour la portée donnée |
+| `IsGraphvizAvailable()` | Vérifie si Graphviz est installé |",,,,,,,,e58e175a317dde02,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb,aaf08fae,markdown,fr,4e35a7b86d1b3a53,"## 9. Resume
 
 Dans ce notebook, vous avez appris :
@@ -1032,7 +1041,7 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb,nb-31005-ex-code,code
 //   la face 6 correspond a l'indice 5.
 
 Console.WriteLine(""Exercice a completer"");",,,,,,,,786f99587c64ffa3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb,d78060c4,markdown,fr,52e92eba73638625,"## Conclusion
+MyIA.AI.Notebooks/Probas/Infer/Infer-01-Setup-CSharp.ipynb,d78060c4,markdown,fr,9ec4b6fe6bd428bb,"## Conclusion
 
 Ce notebook d'introduction a pose les fondements de la programmation probabiliste avec Infer.NET :
 
@@ -1043,9 +1052,9 @@ Ce notebook d'introduction a pose les fondements de la programmation probabilist
 | **Flux bayesien** | Prior + Vraisemblance + Observations = Posterior |
 | **Conjugaison** | Prior Beta + vraisemblance Bernoulli = posterior Beta analytique |
 | **Factor graphs** | Visualisation de la structure du modèle via Graphviz |
-| **Debugging** | ShowFactorGraph, ShowSchedule, WriteSourceFiles |
+| **Debugging** | ShowSchedule, WriteSourceFiles, factor graph via `ConfigureEngine` |
 
-> **Point clé** : Infer.NET retourne toujours des distributions complètes (Gaussian, Beta, Bernoulli), jamais de simples valeurs ponctuelles, ce qui permet de propager l'incertitude a travers tout le modèle.",,,,,,,,52e92eba73638625,,,,,,,,,,,,,,,
+> **Point clé** : Infer.NET retourne toujours des distributions complètes (Gaussian, Beta, Bernoulli), jamais de simples valeurs ponctuelles, ce qui permet de propager l'incertitude a travers tout le modèle.",,,,,,,,9ec4b6fe6bd428bb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles-CSharp.ipynb,83957ee5,markdown,fr,793a2f7b01e6df74,"# Infer-1b : Introduction a Infer.NET
 
 **Série** : Programmation Probabiliste avec Infer.NET  
@@ -2277,11 +2286,13 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb,0b71b238,
 |-----------|--------|
 | [Infer-01b-Premiers-Modèles](Infer-01b-Premiers-Modeles-CSharp.ipynb) | [Infer-02b-Debugging-Bonnes-Pratiques-CSharp](Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb) |
 
-***",,,,,,,,1703ea2460acc15b,,,,,,,,,,,,,,,
+***
+",,,,,,,,1703ea2460acc15b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb,371477d5,markdown,fr,357c703c8e862e31,"## 1. Configuration
 
 Comme pour chaque notebook de cette série, nous commencons par charger les packages Infer.NET et importer les espaces de noms necessaires. Cette étape standardisee garantit que tous les exemples sont reproductibles et que les distributions, algorithmes et outils de modélisation sont disponibles.",,,,,,,,357c703c8e862e31,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb,352e055d,code,fr,2870aa26008d04e7,"#r ""nuget: Microsoft.ML.Probabilistic""
+MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb,352e055d,code,fr,d0e2d17deab183e6,"// Configuration : packages Infer.NET, helper de graphe de facteurs et espaces de noms.
+#r ""nuget: Microsoft.ML.Probabilistic""
 #r ""nuget: Microsoft.ML.Probabilistic.Compiler""
 
 #load ""FactorGraphHelper.cs""
@@ -2295,7 +2306,7 @@ using Microsoft.ML.Probabilistic.Algorithms;
 using Microsoft.ML.Probabilistic.Compiler;
 
 Console.WriteLine(""Infer.NET pret !"");
-Console.WriteLine($""Graphviz disponible : {FactorGraphHelper.IsGraphvizAvailable()}"");",,,,,,,,2870aa26008d04e7,,,,,,,,,,,,,,,
+Console.WriteLine($""Graphviz disponible : {FactorGraphHelper.IsGraphvizAvailable()}"");",,,,,,,,d0e2d17deab183e6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb,b3e128fc,markdown,fr,ad9aee157fe4fea5,"## 2. Scénario : Le Cycliste
 
 ### Contexte
@@ -2718,8 +2729,7 @@ public class CyclisteBase
     }
 }
 
-Console.WriteLine(""Classe CyclisteBase definie."");
-",,,,,,,,5e3b9ce4ba5b6d04,,,,,,,,,,,,,,,
+Console.WriteLine(""Classe CyclisteBase definie."");",,,,,,,,5e3b9ce4ba5b6d04,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb,kfwunewlw9,markdown,fr,bebea73c9db7d27a,"### Implémentation : Classes d'entraînement et de prediction
 
 Deux classes héritent de `CyclisteBase` :
@@ -3092,8 +3102,7 @@ public class CyclisteBaseMixte
     }
 }
 
-Console.WriteLine(""Classe CyclisteBaseMixte definie."");
-",,,,,,,,830c983f0ab04394,,,,,,,,,,,,,,,
+Console.WriteLine(""Classe CyclisteBaseMixte definie."");",,,,,,,,830c983f0ab04394,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-02-Gaussian-Mixtures-CSharp.ipynb,umwfz1ze02,markdown,fr,7f1184a00f49594d,"### Classe d'entraînement pour le melange
 
 La classe `EntrainementCyclisteMixte` introduit une **variable latente discrete** : l'assignation de chaque observation a une composante.
@@ -4146,14 +4155,13 @@ Les deux algorithmes estiment la moyenne autour de 2.05 (proche de la moyenne em
 - La prise de decision sous incertitude
 - Les intervalles de prediction
 - La propagation de l'incertitude dans des modèles hiérarchiques",,,,,,,,9a945418c9774a2d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb,a8595e01,markdown,fr,7623af9bfe6c925e,"### Quand EP devient-elle vraiment instable ? Le cas non-conjugué
+MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb,a8595e01,markdown,fr,698c8a83cb758b49,"### Exemple guidé — EP oscille, VMP progresse : le cas non-conjugué
 
 L'exemple conjugué ci-dessus (estimation d'une moyenne gaussienne) est un régime **trop favorable** pour EP : la vraisemblance est gaussienne, donc le marginal exact est lui-même gaussien et EP le retrouve directement — aucune instabilité n'est possible. La ligne « **Peut diverger** » du tableau du §3 ne s'y manifeste pas, et c'est ce qui rend la comparaison ci-dessus trompeuse quant à la faiblesse réelle d'EP.
 
 Pour observer le comportement distinctif d'EP, il faut un modèle **non-conjugué** : une vraisemblance dont le marginal n'a pas de forme fermée gaussienne, forçant EP à *approcher* chaque message factor→variable. Le cas d'école est la **régression logistique bayésienne**, dont la vraisemblance `BernoulliFromLogOdds(w·x)` n'est conjuguée à aucun prior gaussien. C'est exactement le régime que le notebook Infer-4 cite comme motivation pour surveiller la convergence d'EP.
 
-La cellule suivante construit un tel modèle (2 features, 8 observations linéairement séparables) et mesure la moyenne postérieure du vecteur de poids `w` au fil des itérations, pour EP et VMP. On cherche à voir **comment** EP se comporte quand elle doit approximer : divergence franche (NaN/Inf) ? oscillation ? convergence monotone ?
-",,,,,,,,7623af9bfe6c925e,,,,,,,,,,,,,,,
+La cellule suivante construit un tel modèle (2 features, 8 observations linéairement séparables) et mesure la moyenne postérieure du vecteur de poids `w` au fil des itérations, pour EP et VMP. On cherche à voir **comment** EP se comporte quand elle doit approximer : divergence franche (NaN/Inf) ? oscillation ? convergence monotone ?",,,,,,,,698c8a83cb758b49,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb,b8595c02,code,fr,4d9c1173f3ebaa47,"// Modèle NON-CONJUGUÉ : régression logistique bayésienne.
 // Vraisemblance BernoulliFromLogOdds(w.x) : EP doit approcher chaque message,
 // c'est ici que son instabilité (vs le cas conjugué du §3) devient observable.
@@ -4213,8 +4221,7 @@ Deux faits honnêtes, **mesurés dans la cellule précédente** :
 
 2. **EP oscille fortement avant de converger** : à l'itération 1, le message sur-corrige (poids à +30,5, soit ~20× la valeur finale) ; à l'itération 2, le poids **change de signe** (−7,5 : il prédit momentanément la classe opposée). C'est l'instabilité réelle de la propagation de messages non-conjuguée : chaque message approximatif déplace trop la gaussienne, et la correction suivante la rejette de l'autre côté. VMP, qui propage des moments (moyenne/variance) plutôt que des messages factoriels naturels, est monotone dès la première itération.
 
-> **Leçon de debugging** : face à un résultat EP surprenant, **augmentez `NumberOfIterations` et observez la trajectoire** plutôt que le seul point final. Une oscillation précoce qui se stabilise (EP ici) se distingue d'une divergence franche (valeurs NaN/Inf, ou croissance monotone non bornée). Le réflexe « EP = instable » est juste mais doit être **diagnostiqué, jamais présupposé** : sur modèle conjugué EP est impeccable (cf. §3 ci-dessus), sur modèle non-conjugué elle oscille mais converge si le modèle est bien posé. C'est cette nuance que la simple ligne de tableau ne pouvait pas capturer.
-",,,,,,,,032e3e0f2ba306d0,,,,,,,,,,,,,,,
+> **Leçon de debugging** : face à un résultat EP surprenant, **augmentez `NumberOfIterations` et observez la trajectoire** plutôt que le seul point final. Une oscillation précoce qui se stabilise (EP ici) se distingue d'une divergence franche (valeurs NaN/Inf, ou croissance monotone non bornée). Le réflexe « EP = instable » est juste mais doit être **diagnostiqué, jamais présupposé** : sur modèle conjugué EP est impeccable (cf. §3 ci-dessus), sur modèle non-conjugué elle oscille mais converge si le modèle est bien posé. C'est cette nuance que la simple ligne de tableau ne pouvait pas capturer.",,,,,,,,032e3e0f2ba306d0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb,c3138f24,markdown,fr,ea5a70ffcf96dc2a,"## Exercice 1 : Diagnostic d'un modèle de melange gaussien
 
 **Objectif** : Identifiez et corrigez les problèmes dans un modèle de melange gaussien a 2 composantes.
@@ -4898,11 +4905,13 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb,ab0e007e,mark
 |-----------|--------|
 | [Infer-02b-Debugging-Bonnes-Pratiques-CSharp](Infer-02b-Debugging-Bonnes-Pratiques-CSharp.ipynb) | [Infer-04-Bayesian-Networks-CSharp](Infer-04-Bayesian-Networks-CSharp.ipynb) |
 
-***",,,,,,,,12f17a62dc5a3b5a,,,,,,,,,,,,,,,
+***
+",,,,,,,,12f17a62dc5a3b5a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb,77cadd70,markdown,fr,5e384d76a7a0cc4a,"## 1. Configuration
 
 Nous chargeons les packages Infer.NET necessaires pour ce notebook. L'utilisation du compilateur Roslyn (`CompilerChoice.Roslyn`) est indispensable dans l'environnement .NET Interactive pour permettre la compilation dynamique des modèles probabilistes.",,,,,,,,5e384d76a7a0cc4a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb,b5c8f2aa,code,fr,fd31f5683405067d,"#r ""nuget: Microsoft.ML.Probabilistic""
+MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb,b5c8f2aa,code,fr,e1d29bf35d315737,"// Configuration : packages Infer.NET et espaces de noms (graphes de facteurs).
+#r ""nuget: Microsoft.ML.Probabilistic""
 #r ""nuget: Microsoft.ML.Probabilistic.Compiler""
 
 using Microsoft.ML.Probabilistic;
@@ -4913,7 +4922,7 @@ using Microsoft.ML.Probabilistic.Models;
 using Microsoft.ML.Probabilistic.Algorithms;
 using Microsoft.ML.Probabilistic.Compiler;
 
-Console.WriteLine(""Infer.NET pret !"");",,,,,,,,fd31f5683405067d,,,,,,,,,,,,,,,
+Console.WriteLine(""Infer.NET pret !"");",,,,,,,,e1d29bf35d315737,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb,miyi1of7ve,markdown,fr,813077b98365f77c,"**Note technique : CompilerChoice.Roslyn**
 
 L'option `CompilerChoice.Roslyn` est **obligatoire** dans l'environnement .NET Interactive (Jupyter). Infer.NET compile dynamiquement le code d'inference, et Roslyn est le seul compilateur compatible avec l'exécution interactive.
@@ -5126,7 +5135,7 @@ Bernoulli posteriorMeurtrier3 = moteur3.Infer<Bernoulli>(meurtrier3);
 Console.WriteLine(""=== Modele 3 : Prior + Arme (revolver) + Cheveu (gris) ==="");
 Console.WriteLine($""P(Auburn coupable | arme=revolver, cheveu=gris) = {posteriorMeurtrier3.GetProbTrue():F3}"");
 Console.WriteLine($""P(Grey coupable | arme=revolver, cheveu=gris) = {1 - posteriorMeurtrier3.GetProbTrue():F3}"");",,,,,,,,60861b4d77b5309e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb,e2ab7aa6,markdown,fr,5247f47c159e9699,"### Analyse des evidences contradictoires
+MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb,e2ab7aa6,markdown,fr,9527017cdafeda56,"### Analyse des evidences contradictoires
 
 **Résultat** : P(Auburn | revolver, cheveu gris) = 0.700 — retour au prior !
 
@@ -5143,8 +5152,8 @@ Quand le produit des rapports de vraisemblance vaut 1, les indices sont **parfai
 
 > **Leçon** : L'inférence bayésienne combine **tous** les indices de manière cohérente, même quand ils pointent dans des directions opposées. C'est une propriété fondamentale : aucun indice n'est ignoré, mais leur impact relatif dépend de leur force discriminante.
 
-> **Référence** : La compensation exacte des indices (produit des LR ≈ 1) illustre la structure en V (collider) du Murder Mystery : l'arme et le cheveu sont deux effets d'une cause commune (le meurtrier), conditionnellement indépendants sachant cette cause. Pearl (1988), *Probabilistic Reasoning in Intelligent Systems* (Morgan Kaufmann), §3.3, formalise cette propagation de l'information dans les réseaux bayésiens (structures en chaîne, fourche et collider).
-",,,,,,,,5247f47c159e9699,,,,,,,,,,,,,,,
+> **Référence** : La compensation exacte des indices (produit des LR ≈ 1) illustre la structure en fourche du Murder Mystery : l'arme et le cheveu sont deux effets d'une cause commune (le meurtrier), conditionnellement indépendants sachant cette cause. Chaîne, fourche et collider sont les trois structures élémentaires d'un réseau bayésien. Pour aller plus loin : Pearl (1988), *Probabilistic Reasoning in Intelligent Systems* (Morgan Kaufmann).
+",,,,,,,,9527017cdafeda56,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-03-Factor-Graphs-CSharp.ipynb,z0rfo6ik1qh,markdown,fr,4f13b6f7d6bd7388,"### Visualisation du Factor Graph
 
 Le modèle Murder Mystery peut être visualise comme un graphe de facteurs. Activons `ShowFactorGraph` pour generer et afficher le graphe.
@@ -6745,11 +6754,9 @@ Donc il fait probablement beau (ensoleille), et :
 $$P(\text{Rain} | S=T) \approx P(R|C) \cdot P(C|S) + P(R|\neg C) \cdot P(\neg C|S) = 0.8 \times 0.167 + 0.2 \times 0.833 \approx 0.30$$
 
 > **Point cle** : Dans un fork, les variables enfants sont indépendantes **conditionnellement au parent**, pas marginalement. L'information ""passe"" par la cause commune.",,,,,,,,ca9cf4378fb2245d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb,je9xkz3uh8j,markdown,fr,b16858f1e6d9d9f6,"***
+MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb,je9xkz3uh8j,markdown,fr,792d24f66fd31eac,"### Exemple guidé — D-separation dans le fork : indépendance conditionnelle sachant Cloudy
 
-### Vérification de l'indépendance conditionnelle
-
-Pour vérifier la D-separation, testons ce qui se passe quand on **observe Cloudy** en plus de Sprinkler. Si la théorie est correcte, Rain ne devrait plus changer.",,,,,,,,b16858f1e6d9d9f6,,,,,,,,,,,,,,,
+Pour vérifier la D-separation, testons ce qui se passe quand on **observe Cloudy** en plus de Sprinkler. Si la théorie est correcte, Rain ne devrait plus changer.",,,,,,,,792d24f66fd31eac,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb,vpa8u5ynn6,code,fr,c4bb98c9eaaa2183,"// Test 2 : D-separation avec Cloudy observe
 // Si on conditionne sur Cloudy, S et R deviennent independants
 
@@ -6784,21 +6791,22 @@ Sprinkler et Rain sont **conditionnellement independants** sachant Cloudy. C'est
 |------|----------|----------------|
 | P(R \| S) = 0.30 | != P(R) = 0.50 | S et R dependants marginalement |
 | P(R \| S, C) = 0.20 | = P(R \| C) = 0.20 | S et R independants sachant C |",,,,,,,,5ec747888621bec1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb,0ced45f5,markdown,fr,63f10f37b3a91b30,"### Exercice : Verifier le Collider avec Explaining Away
+MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb,0ced45f5,markdown,fr,18102ca4b878fb75,"### Exercice : Verifier le Collider avec Explaining Away
 
-Dans le réseau Wet Grass, la structure Sprinkler -> WetGrass <- Rain forme un **collider**. La théorie de la D-separation predit que Sprinkler et Rain sont independants marginalement, mais deviennent dependants quand WetGrass est observe.
+Dans le réseau Wet Grass, la structure Sprinkler -> WetGrass <- Rain forme un **collider**. Par ce seul chemin, Sprinkler et Rain sont indépendants tant que WetGrass n'est pas observé, et deviennent dépendants quand il l'est. Mais ils partagent aussi la cause commune Cloudy, et ce second chemin est ouvert : le test 1 ci-dessus l'a montré. Pour isoler l'effet du collider, il faut donc fermer la fourche en observant Cloudy.
 
 **Objectif** : Verifiez experimentalement cette prediction en implementant les deux tests.
 
 **étapes** :
-1. Sans observation sur WetGrass : calculez P(Sprinkler) et P(Sprinkler | Rain=True). Sont-ils egaux ?
-2. Avec observation WetGrass=True : calculez P(Sprinkler | WetGrass=True) et P(Sprinkler | Rain=True, WetGrass=True). Sont-ils egaux ?
-3. Concluez sur la (in)dépendance conditionnelle
+1. Sans observation sur WetGrass : calculez P(Sprinkler) et P(Sprinkler | Rain=True). Sont-ils égaux ?
+2. Avec l'observation WetGrass=True : calculez P(Sprinkler | WetGrass=True) et P(Sprinkler | Rain=True, WetGrass=True). Sont-ils égaux ?
+3. Refaites les deux tests en observant aussi Cloudy=False. Lequel des deux écarts disparaît ?
+4. Concluez : quel écart vient de la fourche, lequel vient du collider ?
 
 **Indices** :
 - Pour le test 1, créez le modèle sans ObservedValue sur WetGrass et comparez avec Rain=True observe
 - Pour le test 2, ajoutez WetGrass.ObservedValue = true
-- La différence entre les deux résultats quantifie l'effet ""explaining away""",,,,,,,,63f10f37b3a91b30,,,,,,,,,,,,,,,
+- La différence entre les deux résultats quantifie l'effet ""explaining away""",,,,,,,,18102ca4b878fb75,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-04-Bayesian-Networks-CSharp.ipynb,da19f7c3,code,fr,0393eafaa9cfef1d,"// Exercice : Verifier le Collider avec Explaining Away
 // TODO: Test 1 - Sans observer WetGrass, calculez P(Sprinkler) et P(Sprinkler | Rain=True)
 // Indice: Creez le reseau WetGrass complet SANS ObservedValue sur wetGrass
@@ -7406,7 +7414,7 @@ Ce notebook a couvert les réseaux bayesiens : structure DAG, CPT, D-separation,
 | Gamma | Priors sur precisions |
 
 > **Apport des réseaux bayesiens** : Ils permettent le raisonnement abductif (des effets vers les causes), essentiel pour le diagnostic medical, le debogage et l'analyse causale. La distinction observation vs intervention (do-calculus de Pearl) est fondamentale pour la science des données.",,,,,,,,957cd71f9e99ac42,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb,1a12413d2cab,markdown,fr,7e9ee7af31b7699e,"# Infer-05-Causal-Inference-CSharp : Inférence Causale et do-calculus
+MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb,1a12413d2cab,markdown,fr,117a6a08fda61e6e,"# Infer-05-Causal-Inference-CSharp : Inférence Causale et do-calculus
 
 **Série** : Programmation Probabiliste avec Infer.NET (5/18)
 **Durée estimee** : 65 minutes
@@ -7429,8 +7437,8 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb,1a12413d2c
 |-----------|---------|
 | [Infer-04-Bayesian-Networks-CSharp](Infer-04-Bayesian-Networks-CSharp.ipynb) | [Infer-06-Skills-IRT-CSharp](Infer-06-Skills-IRT-CSharp.ipynb) |
 
-> **Pont inter-series (constellation causale)** : le do-calculus de Pearl se decline en **plusieurs paradigmes** dans ce dépôt, et ce notebook en est le versant **probabiliste distributionnel** (.NET/Infer.NET) -- les effets causaux y sont **calcules** par mutilation de graphe. Le jumeau **Python/PyMC** porte les mêmes exemples (barometre, Sprinkler) via l'opérateur natif `pm.do` : voir [PyMC-05-Causal-Inference](../PyMC/PyMC-05-Causal-Inference.ipynb), ainsi que la demo historique `P(Cloudy|do(Rain))` dans [PyMC-04-Bayesian-Networks](../PyMC/PyMC-04-Bayesian-Networks.ipynb). Enfin, le traitement **symbolique** (Java/Tweety, raisonneur contrefactuel propositionnel) est dans [Tweety-11-Causal-Python](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb). La section **Constellation causale** en fin de notebook cartographie ces quatre implementations (y compris l'emergence causale a l'échelle, [ICT-04](../../IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb)).
-",,,,,,,,7e9ee7af31b7699e,,,,,,,,,,,,,,,
+> **Pont inter-series (constellation causale)** : le do-calculus de Pearl se decline en **plusieurs paradigmes** dans ce dépôt, et ce notebook en est le versant **probabiliste distributionnel** (.NET/Infer.NET) -- les effets causaux y sont **calcules** par mutilation de graphe. Le jumeau **Python/PyMC** porte les mêmes exemples (barometre, Sprinkler) via l'opérateur natif `pm.do` : voir [PyMC-05-Causal-Inference-Python](../PyMC/PyMC-05-Causal-Inference-Python.ipynb), ainsi que la demo historique `P(Cloudy|do(Rain))` dans [PyMC-04-Bayesian-Networks-Python](../PyMC/PyMC-04-Bayesian-Networks-Python.ipynb). Enfin, le traitement **symbolique** (Java/Tweety, raisonneur contrefactuel propositionnel) est dans [Tweety-11-Causal-Python](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb). La section **Constellation causale** en fin de notebook cartographie ces quatre implementations (y compris l'emergence causale a l'échelle, [ICT-04](../../IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb)).
+",,,,,,,,117a6a08fda61e6e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb,1a5627132eb9,markdown,fr,0bb1f2c3ea13a488,"## 1. Pourquoi la causalite ? — L'échelle de Pearl
 
 La probabilité seule répond aux questions d'**association**. Mais de nombreuses questions pratiques sont **causales** :
@@ -7550,9 +7558,9 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb,f66599cbb5
 
 > **Prong-B (non-trivialite)** : ce résultat n'est pas une lecture triviale de CPT. Un réseau bayesien observationnel calcule `P(Storm|Barometre baisse)` mais ne sait **pas** calculer `do(Barometre baisse)` seul — il a fallu **mutiler le graphe** (couper l'arc entrant). Les deux quantites **différent visiblement**, ce qui prouve que le `do()` fait un travail réel.
 ",,,,,,,,b20307d07706a7b5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb,71768407d142,markdown,fr,6e62b7c7804914da,"## 4. Réseau Sprinkler — cross-check avec PyMC-4
+MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb,71768407d142,markdown,fr,e6c12a5fc98f050d,"## 4. Réseau Sprinkler — cross-check avec PyMC-4
 
-Verifions sur le réseau canonique de Pearl (Cloudy -> {Sprinkler, Rain} -> WetGrass, déjà construit en [Infer-4](Infer-04-Bayesian-Networks-CSharp.ipynb)) que nos valeurs Infer.NET recoupent le jumeau Python/PyMC. La requête `P(Cloudy | Rain=True)` vs `P(Cloudy | do(Rain=True))` vaut **0.800 vs 0.500** dans [PyMC-4](../PyMC/PyMC-04-Bayesian-Networks.ipynb) (section 8).",,,,,,,,6e62b7c7804914da,,,,,,,,,,,,,,,
+Verifions sur le réseau canonique de Pearl (Cloudy -> {Sprinkler, Rain} -> WetGrass, déjà construit en [Infer-4](Infer-04-Bayesian-Networks-CSharp.ipynb)) que nos valeurs Infer.NET recoupent le jumeau Python/PyMC. La requête `P(Cloudy | Rain=True)` vs `P(Cloudy | do(Rain=True))` vaut **0.800 vs 0.500** dans [PyMC-4](../PyMC/) (section 8).",,,,,,,,e6c12a5fc98f050d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb,6ce1d6953d77,code,fr,4e86b4c85d4bc366,"// Reseau Sprinkler (Pearl 4 noeuds) — meme structure qu'Infer-4
 Variable<bool> cloudySpr = Variable.Bernoulli(0.5).Named(""cloudySpr"");
 Variable<bool> sprinklerSpr = Variable.New<bool>().Named(""sprinklerSpr"");
@@ -8001,14 +8009,14 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb,1f39b5a055
 // Etape 2 : coder des CPT produisant un renversement
 // Etape 3 : montrer P(Y|X) agrege != P(Y|do(X)) et expliquer le mecanisme
 Console.WriteLine(""Exercice 4 a completer : concevoir un paradoxe de Simpson (renversement agrege vs conditionnel)."");",,,,,,,,0a1082939dc996ba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb,infer22-constell-bridge,markdown,fr,f48764f48b5a1815,"## Constellation causale -- le do-calculus en quatre paradigmes
+MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb,infer22-constell-bridge,markdown,fr,6a8efdc063860816,"## Constellation causale -- le do-calculus en quatre paradigmes
 
 Le do-calculus de Pearl (1995, 2000) est un **calcul formel indépendant du langage** : les trois règles d'identification d'un effet causal ne dependent pas de l'implementation. Ce dépôt le met en oeuvre dans **quatre paradigmes** distincts, qui choisissent chacun ce qu'ils **calculent** versus ce sur quoi ils **raisonnent**.
 
 | Paradigme | Moteur / langage | Idiome du `do(X)` | Notebook | Ce qu'il apporte |
 |-----------|------------------|-------------------|----------|------------------|
 | **Probabiliste distributionnel** | Infer.NET (C#) | **Mutilation de graphe** : `Variable.Bernoulli(1.0)` force la valeur et coupe l'arc parent | ce notebook | Effet causal **calcule** par message passing déterministe (EP/VMP) sur le graphe mutile |
-| **Probabiliste (transformation)** | PyMC (Python) | Opérateur natif `pm.do` : l'intervention est une **transformation de modèle de première classe** | [PyMC-5](../PyMC/PyMC-05-Causal-Inference.ipynb) | `do` rebranche comme un opérateur du langage probabiliste |
+| **Probabiliste (transformation)** | PyMC (Python) | Opérateur natif `pm.do` : l'intervention est une **transformation de modèle de première classe** | [PyMC-5](../PyMC/PyMC-05-Causal-Inference-Python.ipynb) | `do` rebranche comme un opérateur du langage probabiliste |
 | **Symbolique propositionnel** | Tweety (Java) | **Raisonneur contrefactuel** : logique classique, preuves argumentatives (pas de probabilités) | [Tweety-11](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb) | Raisonnement **qualitatif** : ""X cause-t-il Y ?"" sans chiffres |
 | **Emergence causale (échelle)** | PyPhi (Python) | **Intervention sur la partition** : `do_coarse_grain` / `do_blackbox` force une échelle macro et mesure l'information effective (EI) | [ICT-04-CausalEmergence-Python](../../IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb) | Le `do` s'applique a l'**échelle** : quelle description (micro vs macro) est causalement la plus forte (Hoel 2013, Jansma & Hoel 2025) |
 
@@ -8019,12 +8027,12 @@ Le do-calculus de Pearl (1995, 2000) est un **calcul formel indépendant du lang
 | `P(Storm \| Barometre baisse)` (observation) | **0,656** | **0,656** |
 | `P(Storm \| do(Barometre baisse))` (intervention) | **0,310** | **0,310** |
 
-L'effondrement de la correlation (`0,656 -> 0,310`) lorsqu'on passe de l'observation a l'intervention est le **signal que le moteur fait un vrai travail causal** (mutilation, pas une simple lecture de CPT) -- et les deux moteurs, malgre leurs idiomes différents (mutilation Infer.NET vs `pm.do` PyMC), convergent vers les mêmes valeurs. Sur le réseau Sprinkler, `P(Cloudy|Rain)=0,800` vs `P(Cloudy|do(Rain))=0,500` (sec 4 ici, et [PyMC-4](../PyMC/PyMC-04-Bayesian-Networks.ipynb) sec 8).
+L'effondrement de la correlation (`0,656 -> 0,310`) lorsqu'on passe de l'observation a l'intervention est le **signal que le moteur fait un vrai travail causal** (mutilation, pas une simple lecture de CPT) -- et les deux moteurs, malgre leurs idiomes différents (mutilation Infer.NET vs `pm.do` PyMC), convergent vers les mêmes valeurs. Sur le réseau Sprinkler, `P(Cloudy|Rain)=0,800` vs `P(Cloudy|do(Rain))=0,500` (sec 4 ici, et [PyMC-4](../PyMC/PyMC-04-Bayesian-Networks-Python.ipynb) sec 8).
 
 **L'angle ICT (emergence causale).** Le quatrieme paradigme, [ICT-04-CausalEmergence-Python](../../IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb), deplace la question : au lieu d'intervenir sur une **variable** (`do(X=x)`), il intervient sur l'**échelle de description** (`do_coarse_grain`) et mesure quelle partition (micro vs macro) maximise l'**information effective**. C'est le même opérateur d'intervention de Pearl, applique a la granularite du modèle plutot qu'a la valeur d'un noeud -- d'ou l'expression *emergence causale* (la macro peut être causalement plus forte que la micro).
 
-**Ce qu'il faut retenir.** Quatre implementations, **un seul do-calculus**. Le paradigme Infer.NET met l'accent sur la **structure** (mutiler le graphe = une opération que le moteur d'inference execute) ; PyMC met l'accent sur la **composabilite** (`do` comme transformation de modèle) ; Tweety met l'accent sur le **raisonnement** (causalite sans nombres) ; ICT (PyPhi) met l'accent sur l'**échelle** (intervenir sur la partition, pas sur la variable). Choisir l'un ou l'autre, c'est choisir ce que l'on veut : des probabilités déterministes (message passing), du sampling flexible, des preuves qualitatives, ou identifier la bonne échelle de description.",,,,,,,,f48764f48b5a1815,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb,41d4daeba16c,markdown,fr,15820cc664aafefa,"## 12. Synthese
+**Ce qu'il faut retenir.** Quatre implementations, **un seul do-calculus**. Le paradigme Infer.NET met l'accent sur la **structure** (mutiler le graphe = une opération que le moteur d'inference execute) ; PyMC met l'accent sur la **composabilite** (`do` comme transformation de modèle) ; Tweety met l'accent sur le **raisonnement** (causalite sans nombres) ; ICT (PyPhi) met l'accent sur l'**échelle** (intervenir sur la partition, pas sur la variable). Choisir l'un ou l'autre, c'est choisir ce que l'on veut : des probabilités déterministes (message passing), du sampling flexible, des preuves qualitatives, ou identifier la bonne échelle de description.",,,,,,,,6a8efdc063860816,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb,41d4daeba16c,markdown,fr,d9b4c89b6c0ee950,"## 12. Synthese
 
 | Niveau | Question | Opérateur | Méthode Infer.NET |
 |--------|----------|-----------|-------------------|
@@ -8047,13 +8055,13 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-05-Causal-Inference-CSharp.ipynb,41d4daeba1
 - **[Notebook-pont — du graphe causal au do-calculus](../Causalite/Causalite-01-Calcul-Do-Python.ipynb)** : l'armature formelle unifiée de Pearl (échelle + 3 règles) exécutée sur l'outil de référence `dowhy` (identification backdoor/front-door + estimation + réfutation), qui relie cette série à Tweety-11, PyMC-5 et ICT-5.
 
 - **Pont symbolique** : [Tweety-11-Causal-Python](../../SymbolicAI/Tweety/Tweety-11-Causal-Python.ipynb) traite le `do()` et les contrefactuels en **Java/Tweety** (raisonnement propositionnel) — même échelle de Pearl, paradigme différent.
-- **Pont Python** : [PyMC-04-Bayesian-Networks](../PyMC/PyMC-04-Bayesian-Networks.ipynb) demontre la même distinction `P(Cloudy|Rain)` vs `P(Cloudy|do(Rain))` en MCMC.
+- **Pont Python** : [PyMC-04-Bayesian-Networks-Python](../PyMC/PyMC-04-Bayesian-Networks-Python.ipynb) demontre la même distinction `P(Cloudy|Rain)` vs `P(Cloudy|do(Rain))` en MCMC.
 - **Références** : Pearl (2000) *Causality* ; Pearl, Glymour & Jewell (2016) *Causal Inference in Statistics : A Primer* ; Shpitser & Pearl (2006) *Identification of Conditional Interventional Effects*.
 
 ***
 
 [← DecInfer-08-Thompson-Sampling](../DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb) | [Retour a la série](README.md)
-",,,,,,,,15820cc664aafefa,,,,,,,,,,,,,,,
+",,,,,,,,d9b4c89b6c0ee950,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT-CSharp.ipynb,acede045,markdown,fr,3922c8b80d0c3ece,"# Infer-06-Skills-IRT-CSharp : Évaluation de Competences et Psychometrie
 
 **Série** : Programmation Probabiliste avec Infer.NET (6/18)  
@@ -8330,7 +8338,7 @@ Une **courbe ROC** (Receiver Operating Characteristic) permet d'évaluer la qual
 | **AUC** | Aire sous la courbe ROC | 0.5 = aléatoire, 1.0 = parfait |
 | **TPR** | TP / (TP + FN) | Taux de vrais positifs (sensibilité) |
 | **FPR** | FP / (FP + TN) | Taux de faux positifs (1 - spécificité) |",,,,,,,,cb437469f3cfac37,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT-CSharp.ipynb,46lkoyw14mo,markdown,fr,ae3c0ef721372883,"### Calcul de la courbe ROC
+MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT-CSharp.ipynb,46lkoyw14mo,markdown,fr,3fcf1a5efeccc68f,"### Exemple guidé — Interprétation de la courbe ROC du modèle IRT
 
 Le code suivant calcule la courbe ROC en :
 1. **Calculant P(correct)** pour chaque paire (etudiant, question) selon le modèle
@@ -8338,7 +8346,7 @@ Le code suivant calcule la courbe ROC en :
 3. **Calculant TPR/FPR** pour chaque seuil de classification
 4. **Integrant** l'aire sous la courbe (AUC) par la méthode des trapezes
 
-> **Approximation probit-logit** : Le modèle utilise une fonction probit, mais nous approximons avec une logistique (facteur 1.7) pour simplifier le calcul.",,,,,,,,ae3c0ef721372883,,,,,,,,,,,,,,,
+> **Approximation probit-logit** : Le modèle utilise une fonction probit, mais nous approximons avec une logistique (facteur 1.7) pour simplifier le calcul.",,,,,,,,3fcf1a5efeccc68f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT-CSharp.ipynb,e4imjob0vqj,code,fr,2741109178c50caa,"// Calcul de la courbe ROC pour le modele IRT
 
 Console.WriteLine(""=== Evaluation ROC du modele IRT ===\n"");
@@ -8407,9 +8415,7 @@ foreach (double seuil in seuils)
     double fprS = (double)fpS / totalNeg;
     Console.WriteLine($""| {seuil:F1}   | {fprS:F2} | {tprS:F2} |"");
 }",,,,,,,,2741109178c50caa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT-CSharp.ipynb,i17w6q3o1nj,markdown,fr,02de06987fa39462,"### Interprétation de la Courbe ROC
-
-**AUC (Area Under Curve)** mesure la capacité discriminante du modèle :
+MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT-CSharp.ipynb,i17w6q3o1nj,markdown,fr,364efbc11d49d1e7,"**AUC (Area Under Curve)** mesure la capacité discriminante du modèle :
 
 | AUC | Interprétation | Action suggérée |
 |-----|----------------|-----------------|
@@ -8430,7 +8436,7 @@ Le modèle IRT devrait avoir une AUC élevée car :
 2. Il tient compte de la **difficulté** de chaque question
 3. La prédiction P(correct) = f(capacité - difficulté) est bien calibrée
 
-> **Note** : Avec seulement 50 observations (10 étudiants × 5 questions), l'AUC peut être bruitée. Un test plus grand donnerait une estimation plus stable.",,,,,,,,02de06987fa39462,,,,,,,,,,,,,,,
+> **Note** : Avec seulement 50 observations (10 étudiants × 5 questions), l'AUC peut être bruitée. Un test plus grand donnerait une estimation plus stable.",,,,,,,,364efbc11d49d1e7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT-CSharp.ipynb,ul9hjtw90cc,markdown,fr,4f145136f2ce2f70,"***
 
 **Transition** : La courbe ROC nous montre que le modèle IRT capture bien la structure des données. Cependant, l'IRT suppose une **capacité unidimensionnelle**. Pour des tests evaluant des competences distinctes, nous avons besoin du modèle **DINA** presente dans la section suivante.",,,,,,,,4f145136f2ce2f70,,,,,,,,,,,,,,,
@@ -9373,7 +9379,8 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill-CSharp.ipynb,579661f9,markdown
 MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill-CSharp.ipynb,47689868,markdown,fr,cece67b5efac6cb8,"## 1. Configuration
 
 Nous chargeons Infer.NET pour implementer le système TrueSkill, developpe par Microsoft Research pour Xbox Live. Ce système de classement bayesien estime les competences des joueurs a partir des résultats de matchs, tout en quantifiant l'incertitude sur ces estimations.",,,,,,,,cece67b5efac6cb8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill-CSharp.ipynb,7515ffba,code,fr,fd31f5683405067d,"#r ""nuget: Microsoft.ML.Probabilistic""
+MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill-CSharp.ipynb,7515ffba,code,fr,241bbe685308ca22,"// Configuration : packages Infer.NET et espaces de noms (TrueSkill).
+#r ""nuget: Microsoft.ML.Probabilistic""
 #r ""nuget: Microsoft.ML.Probabilistic.Compiler""
 
 using Microsoft.ML.Probabilistic;
@@ -9384,7 +9391,7 @@ using Microsoft.ML.Probabilistic.Models;
 using Microsoft.ML.Probabilistic.Algorithms;
 using Microsoft.ML.Probabilistic.Compiler;
 
-Console.WriteLine(""Infer.NET pret !"");",,,,,,,,fd31f5683405067d,,,,,,,,,,,,,,,
+Console.WriteLine(""Infer.NET pret !"");",,,,,,,,241bbe685308ca22,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill-CSharp.ipynb,9ed34a0f,markdown,fr,0d35df980368841a,Chargement du helper de visualisation des graphes de facteurs.,,,,,,,,0d35df980368841a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill-CSharp.ipynb,0lw5pp1r99q,code,fr,0dd3e6b8d2575143,"// Chargement du helper pour visualiser les graphes de facteurs
 #load ""FactorGraphHelper.cs""
@@ -9578,8 +9585,7 @@ Console.WriteLine($""  Skill2 = N({skill2Post.GetMean():F2}, {Math.Sqrt(skill2Po
 
 Console.WriteLine($""\nChangement de skill :"");
 Console.WriteLine($""  Joueur 1 : +{skill1Post.GetMean() - muInitial:F2}"");
-Console.WriteLine($""  Joueur 2 : {skill2Post.GetMean() - muInitial:F2}"");
-",,,,,,,,78dfe8eef0fcafe7,,,,,,,,,,,,,,,
+Console.WriteLine($""  Joueur 2 : {skill2Post.GetMean() - muInitial:F2}"");",,,,,,,,78dfe8eef0fcafe7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill-CSharp.ipynb,07c124d3,markdown,fr,217264d484d9fb4a,"### Analyse détaillée du résultat
 
 **Avant le match** : Les deux joueurs sont identiques N(25, 8.33)
@@ -9673,8 +9679,7 @@ Console.WriteLine($""\nSkillA = N({skillAPostNul.GetMean():F2}, {Math.Sqrt(skill
 Console.WriteLine($""SkillB = N({skillBPostNul.GetMean():F2}, {Math.Sqrt(skillBPostNul.GetVariance()):F2})"");
 
 Console.WriteLine($""\n=> Les deux joueurs gardent le meme skill moyen"");
-Console.WriteLine($""   mais l'incertitude diminue (on sait qu'ils sont proches)"");
-",,,,,,,,c68af46c331ea56d,,,,,,,,,,,,,,,
+Console.WriteLine($""   mais l'incertitude diminue (on sait qu'ils sont proches)"");",,,,,,,,c68af46c331ea56d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill-CSharp.ipynb,kuhmzxafjd,markdown,fr,47a3b0d56fdbff90,"### Analyse du match nul
 
 **Résultat** : Les deux joueurs gardent mu=25.00 mais sigma baisse de 8.33 à **6.46**
@@ -9963,8 +9968,7 @@ Console.WriteLine($""Skill B apres : {moteurEquipe.Infer<Gaussian>(skillB2).GetM
 Console.WriteLine($""Skill C apres : {moteurEquipe.Infer<Gaussian>(skillC).GetMean():F2}"");
 Console.WriteLine($""Skill D apres : {moteurEquipe.Infer<Gaussian>(skillD).GetMean():F2}"");
 
-Console.WriteLine(""\n=> Tous les membres de l'equipe gagnante voient leur skill augmenter"");
-",,,,,,,,fa152d6155980943,,,,,,,,,,,,,,,
+Console.WriteLine(""\n=> Tous les membres de l'equipe gagnante voient leur skill augmenter"");",,,,,,,,fa152d6155980943,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill-CSharp.ipynb,dyauxp8p19,markdown,fr,2ad21e0e21ef1da0,"### Analyse du match par équipes
 
 **Résultats** :
@@ -10066,8 +10070,7 @@ for (int i = 0; i < 4; i++)
 {
     Gaussian post = moteurMulti.Infer<Gaussian>(skillsMulti[i]);
     Console.WriteLine($""Joueur {i+1} (position {i+1}) : mu={post.GetMean():F2}, sigma={Math.Sqrt(post.GetVariance()):F2}"");
-}
-",,,,,,,,44d0e2699d7d5ede,,,,,,,,,,,,,,,
+}",,,,,,,,44d0e2699d7d5ede,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill-CSharp.ipynb,shtyclc3of,markdown,fr,5214444c75e62b58,"### Analyse du mode multi-joueurs
 
 **Résultats de la course** :
@@ -10626,11 +10629,11 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb
 
 - **TrueSkill** — Herbrich, R., Minka, T. & Graepel, T. (2006). *TrueSkill(TM): A Bayesian Skill Rating System*. **NIPS 19** (2006), actes parus en 2007 chez MIT Press, p. 569-576. La matière première de cette lettre : les formes fermées V(t), W(t) de la mise à jour à 2 joueurs.
 ",,,,,,,,ecdd08bd46ffad1e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb,infer8b-intro,markdown,fr,2e558965a0878308,"## 1. La vraie contribution algorithmique du papier TrueSkill
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb,infer8b-intro,markdown,fr,e1ae6e75cbe4689c,"## 1. La vraie contribution algorithmique du papier TrueSkill
 
 Tout au long d'[Infer-07-TrueSkill-CSharp](Infer-07-TrueSkill-CSharp.ipynb), nous avons laissé le **moteur d'Expectation Propagation (EP)** d'Infer.NET calculer les postérieurs des skills. C'est rigoureux, mais cela masque **la vraie contribution algorithmique du papier TrueSkill** : dans le cas à 2 joueurs, la mise à jour admet une **forme fermée exacte** — O(1) par match, sans aucune inférence itérative. C'est ce qui rend TrueSkill déployable en production sur des millions de joueurs (Xbox Live), où relancer EP à chaque match serait prohibitif.
 
-> **Source primaire** : Herbrich, Minka & Graepel, *TrueSkill(TM): A Bayesian Skill Rating System*, **NIPS 19 (2006)**, actes parus en 2007 chez MIT Press (p. 569-576). Le jumeau [PyMC-07-TrueSkill](../PyMC/PyMC-07-TrueSkill.ipynb) expose la même dérivation (section 7 bis).
+> **Source primaire** : Herbrich, Minka & Graepel, *TrueSkill(TM): A Bayesian Skill Rating System*, **NIPS 19 (2006)**, actes parus en 2007 chez MIT Press (p. 569-576). Le jumeau [PyMC-07-TrueSkill-Python](../PyMC/PyMC-07-TrueSkill-Python.ipynb) expose la même dérivation (section 7 bis).
 
 ### Le problème : une vraisemblance « inégale » non-Gaussienne
 
@@ -10657,7 +10660,7 @@ $$(\sigma_w^2)' = \sigma_w^2\!\left(1 - \frac{\sigma_w^2}{c^2}\,W(t)\right), \qq
 ### La dynamique entre les matchs : le terme $\tau^2$
 
 En production, TrueSkill **ajoute** du bruit au skill avant chaque match : $\sigma^2 \leftarrow \sigma^2 + \tau^2$. L'incertitude ne décroît donc pas indéfiniment — elle atteint un équilibre entre la contraction (information du match) et la regrowth ($\tau^2$). Un joueur inactif voit son incertitude **augmenter**, ce qui justifie de repondérer rapidement ses premiers matchs de retour. La section 5 d'Infer-07 constate cette limite (les skills y restent fixes) et renvoie sur ce point à la section 3.5 du *Model-Based Machine Learning* : $\tau^2$ n'y est pas mis en oeuvre, et ne l'est pas davantage ici.
-",,,,,,,,2e558965a0878308,,,,,,,,,,,,,,,
+",,,,,,,,e1ae6e75cbe4689c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb,8704a102,code,fr,47d3e0b0cc418e8c,"#r ""nuget: MathNet.Numerics""
 ",,,,,,,,47d3e0b0cc418e8c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb,8704a103,code,fr,b9c5e590234aa207,"// Demonstration numerique : la mise a jour closed-form EP (V(t), W(t)) que le moteur
@@ -10934,7 +10937,7 @@ Le moteur EP redevient l'outil général dès que le modèle s'écarte du cas ca
 
 
 Les sections 3 et 4 étendent la lettre aux matchs couplés : EP doit alors itérer vers un point fixe — que le diagnostic rapproche du postérieur exact (quadrature 1D) à ~0,06 % près sur ce scénario, la skewness du marginal exact étant la seule signature que la projection gaussienne ne peut pas reproduire —, et l'ordonnancement des messages — séquentiel ou parallèle — fixe la vitesse de convergence sans changer la limite.",,,,,,,,be6696cae4e6df32,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,ae5c9dbe,markdown,fr,a394be00fadfe4a5,"# Infer.NET 07b (Python) — TrueSkill : formules fermées, du cours au service web
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,ae5c9dbe,markdown,fr,58d439abb091db9f,"# Infer.NET 07b (Python) — TrueSkill : formules fermées, du cours au service web
 
 **Série** : Programmation Probabiliste avec Infer.NET (7b/19)  
 **Durée estimée** : 30 minutes  
@@ -10950,7 +10953,7 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb
 
 **Jumeau Python de `Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb`** et compagnon de `Infer-07-TrueSkill-CSharp.ipynb`.
 
-**Carnet voisin, autre régime d'inférence** : [PyMC-07-TrueSkill](../PyMC/PyMC-07-TrueSkill.ipynb) traite le **même modèle** de compétences par **échantillonnage MCMC** (NUTS, un `pm.Potential` par contrainte), là où ce carnet dérive les **formules fermées EP** — sa section 7 compare les deux régimes et sa section 7 bis introduit le noyau EP que ce carnet déroule intégralement.
+**Carnet voisin, autre régime d'inférence** : [PyMC-07-TrueSkill-Python](../PyMC/PyMC-07-TrueSkill-Python.ipynb) traite le **même modèle** de compétences par **échantillonnage MCMC** (NUTS, un `pm.Potential` par contrainte), là où ce carnet dérive les **formules fermées EP** — sa section 7 compare les deux régimes et sa section 7 bis introduit le noyau EP que ce carnet déroule intégralement.
 
 Ce carnet porte les **formules fermées EP** de TrueSkill (Herbrich, Minka, Graepel — *TrueSkill(TM): A Bayesian Skill Rating System*, NIPS 19 / 2006) en Python pur (`math.erf`), puis les expose comme un **service web** via Jupyter Kernel Gateway, sur le modèle du précédent `Z3-02-Sudoku-Python` (Epic #19571, pli 0 v2).
 
@@ -10960,7 +10963,7 @@ Objectifs pédagogiques :
 3. Traiter le **match nul** (troncature bilatérale, marge de nul).
 4. Exposer le modèle comme un **endpoint REST** (`POST /probas/trueskill`), un seul fichier pour deux usages : le carnet qu'on lit et le service qu'on appelle.
 
-L'organe natif du calcul est la **forme fermée EP**, implémentée ici en Python ; la bibliothèque publique `trueskill` (Heungsub Lee) sert **uniquement de vérification indépendante** dans les tests, jamais d'organe de calcul (règle *organ-first*).",,,,,,,,a394be00fadfe4a5,,,,,,,,,,,,,,,
+L'organe natif du calcul est la **forme fermée EP**, implémentée ici en Python ; la bibliothèque publique `trueskill` (Heungsub Lee) sert **uniquement de vérification indépendante** dans les tests, jamais d'organe de calcul (règle *organ-first*).",,,,,,,,58d439abb091db9f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,ae819f4e,code,fr,2133fb7cb2e36eb5,"# Imports
 import json
 import math
@@ -11351,17 +11354,17 @@ curl -X POST http://localhost:PORT/probas/trueskill \
      -d '{""games"": [{""teams"": [[""A""],[""B""]], ""ranks"": [1,2]}]}'
 ```
 ",,,,,,,,3c645ccdb259ed4c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,562ae999,markdown,fr,16bab6dc293879ba,"## Recapitulatif
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,562ae999,markdown,fr,779460f09be6935f,"## Recapitulatif
 
 - **Formules fermées EP** (`V`, `W`, `match_update`) : en 1v1 elles donnent **exactement les moments gaussiens** de la mise à jour EP (appariement de moments), identiques à Infer-07 et au jumeau C# ; la loi postérieure complète, elle, n'a pas de forme fermée.
 - **Apprentissage en ligne** : équipes = sommes, répartition proportionnelle à la variance ; free-for-all par paires de rangs consécutifs.
 - **Match nul** : troncature bilatérale, marge de nul, rapprochement des compétences. La section 4 l'**illustre** par une mise à jour à troncature réduite ; la marge de nul exacte (`V_draw`, `W_draw`) vit dans le cœur du service (section 5), vérifiée par les tests.
 - **Service web** : `POST /probas/trueskill`, un seul fichier pour le carnet et le service, cœur partagé `trueskill_core.py` vérifié contre la référence indépendante `trueskill`.
-- **Autre régime d'inférence** : [PyMC-07-TrueSkill](../PyMC/PyMC-07-TrueSkill.ipynb) échantillonne la loi postérieure complète par MCMC (NUTS) ; ce carnet calcule ses moments par mise à jour analytique — sa section 7 compare les deux.
+- **Autre régime d'inférence** : [PyMC-07-TrueSkill-Python](../PyMC/PyMC-07-TrueSkill-Python.ipynb) échantillonne la loi postérieure complète par MCMC (NUTS) ; ce carnet calcule ses moments par mise à jour analytique — sa section 7 compare les deux.
 
 **Provenance** : jumeau Python de `Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb` ; formules de Herbrich-Minka-Graepel (NIPS 19 / 2006) ; pattern de service repris de `Z3-02-Sudoku-Python` (Epic #19571).
-",,,,,,,,16bab6dc293879ba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification-CSharp.ipynb,7a615707,markdown,fr,9df66aab8f5debea,"# Infer-08-Classification-CSharp : Classification Bayesienne
+",,,,,,,,779460f09be6935f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification-CSharp.ipynb,7a615707,markdown,fr,a0e03506411d17df,"# Infer-08-Classification-CSharp : Classification Bayesienne
 
 **Série** : Programmation Probabiliste avec Infer.NET (8/18)  
 **Durée estimee** : 50 minutes  
@@ -11384,7 +11387,7 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification-CSharp.ipynb,7a615707,mar
 |-----------|--------|
 | [Infer-07b-TrueSkill-Formules-Fermees-CSharp](Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb) | [Infer-09-Model-Sélection](Infer-09-Model-Selection-CSharp.ipynb) |
 
-**Variante jumelle** : [PyMC-08-Classification](../PyMC/PyMC-08-Classification.ipynb) — correspondance : équivalence vérifiée · noyau : `.net-csharp` (Infer.NET) · différence utile : les deux jumeaux mesurent la calibration hors échantillon (AUC, Brier) ; le jumeau Python ajoute la **recalibration** (Exercice 3 : température scaling du contre-témoin) et échantillonne la frontière de décision depuis le posterior ; l'apprentissage des poids y est un exercice, alors qu'il est traité ici.
+**Variante jumelle** : [PyMC-08-Classification-Python](../PyMC/PyMC-08-Classification-Python.ipynb) — correspondance : équivalence vérifiée · noyau : `.net-csharp` (Infer.NET) · différence utile : les deux jumeaux mesurent la calibration hors échantillon (AUC, Brier) ; le jumeau Python ajoute la **recalibration** (Exercice 3 : température scaling du contre-témoin) et échantillonne la frontière de décision depuis le posterior ; l'apprentissage des poids y est un exercice, alors qu'il est traité ici.
 
 ***
 
@@ -11395,7 +11398,7 @@ Ce notebook est distillé des sources fondatrices suivantes (audit fidélité, v
 - **Bayes Point Machine** — Herbrich, R., Graepel, T. & Campbell, C. (2001). *Bayes Point Machines*. Journal of Machine Learning Research, 1:245–279. DOI: 10.1162/153244301753683717. Papier fondateur : le BPM approxime la prédiction bayésienne complète par un unique point représentatif (le « Bayes point »), estimé par Expectation Propagation.
 - **Régression logistique bayésienne (probit, EP)** — Bishop, C. M. (2006). *Pattern Recognition and Machine Learning*. Springer. §4.3 (Probit Regression), §4.5 (Bayesian Logistic Regression).
 - **Exemple de référence Infer.NET** — dépôt [`dotnet/infer`](https://github.com/dotnet/infer), dossier `Examples` (Bayes Point Machine, classification). Implémentation canonique C# dont ce notebook est dérivé.
-",,,,,,,,9df66aab8f5debea,,,,,,,,,,,,,,,
+",,,,,,,,a0e03506411d17df,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification-CSharp.ipynb,24ba6ecc,markdown,fr,6700c19a924e98cd,"## 1. Configuration
 
 Cette section prepare l'environnement pour les modèles de classification bayesienne. Contrairement aux classifieurs déterministes, l'approche bayesienne fournit non seulement une prediction mais aussi une mesure de confiance via des distributions de probabilité.",,,,,,,,6700c19a924e98cd,,,,,,,,,,,,,,,
@@ -11555,7 +11558,9 @@ Le graphe ci-dessus montre la structure du modèle de classification probit :
 La boucle `ForEach` créé une ""plate"" (repetition) sur les n echantillons. Chaque observation partage les mêmes paramètres `poids` et `seuil`, ce qui permet l'apprentissage a partir de plusieurs exemples.
 
 > **Flux d'inference EP** : Les messages passent entre facteurs et variables jusqu'a convergence. Les posterieurs sur `poids` et `seuil` integrent l'information de toutes les observations.",,,,,,,,ae9db0058cca2639,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification-CSharp.ipynb,7c4008e7,markdown,fr,901d2fe57253c6b0,## 4. Prediction avec Incertitude,,,,,,,,901d2fe57253c6b0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification-CSharp.ipynb,7c4008e7,markdown,fr,5863118a7580459b,"## 4. Prediction avec Incertitude
+
+### Exemple guidé — Prédictions avec incertitude",,,,,,,,5863118a7580459b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification-CSharp.ipynb,e198be0d,code,fr,756554f0114db725,"// Prediction pour de nouvelles valeurs
 double[] nouveauxX = { 2.5, 4.5, 6.5, 9.0 };
 
@@ -11582,7 +11587,7 @@ foreach (double x in nouveauxX)
     Bernoulli prediction = moteurPred.Infer<Bernoulli>(predLabel);
     Console.WriteLine($""x = {x:F1} : P(classe=1) = {prediction.GetProbTrue():F3}"");
 }",,,,,,,,756554f0114db725,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification-CSharp.ipynb,6za36pa8yso,markdown,fr,9b9cf1f987384993,"### Interprétation des predictions probabilistes
+MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification-CSharp.ipynb,6za36pa8yso,markdown,fr,cd3e8f53373239c2,"### Interprétation des predictions probabilistes
 
 | Feature (x) | P(classe=1) | Interprétation |
 |-------------|-------------|----------------|
@@ -11599,7 +11604,7 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification-CSharp.ipynb,6za36pa8yso,
 
 3. **Propagation de l'incertitude** : Ces probabilités ne sont pas juste `sigmoid(w*x - b)` avec des paramètres fixes. Elles integrent l'incertitude sur w et b apprise pendant l'entraînement.
 
-> **différence avec la classification déterministe** : Un classifieur classique donnerait une prediction binaire (0 ou 1). Ici, nous obtenons une probabilité calibree qui reflette notre confiance réelle basee sur les données disponibles.",,,,,,,,9b9cf1f987384993,,,,,,,,,,,,,,,
+> **différence avec la classification déterministe** : Un classifieur classique donnerait une prediction binaire (0 ou 1). Ici, nous obtenons une probabilité calibree qui reflete notre confiance réelle basee sur les données disponibles.",,,,,,,,cd3e8f53373239c2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification-CSharp.ipynb,c6af3de6,markdown,fr,069d3e43d1ca294e,"### Exercice : Influence du prior sur la frontière de decision
 
 Le modèle de regression logistique bayesienne utilise des priors Gaussiens sur les poids. Le choix du prior (variance) influence la frontière de decision apprise.
@@ -11927,22 +11932,24 @@ Le graphe du BPM encapsule la classe `SimpleBPM` et montre :
 
 **Marginalisation** :
 Le nom ""Bayes Point Machine"" vient du fait que la prediction marginalise sur l'ensemble des hyperplans separateurs possibles, ponderes par leur probabilité a posteriori. Le graphe encode cette structure de marginalisation via les connexions entre variables et facteurs.",,,,,,,,a547889b462f87c9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification-CSharp.ipynb,i9-cal-intro,markdown,fr,5bd38bd5db069a41,"### Calibration hors echantillon du BPM : du claim a la mesure (exemple execute)
+MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification-CSharp.ipynb,i9-cal-intro,markdown,fr,267169b8e7edc910,"### Calibration hors echantillon du BPM : du claim a la mesure (exemple execute)
 
 La section 6 affiche des probabilités « calibrees » sur des points choisis a la main -- une
 affirmation, pas une mesure. Le jumeau PyMC-8 etendait la même question en exercice non resolu.
-Les deux twins mesurent desormais la propriété **hors echantillon**, avec le même protocole :
+Les deux twins mesurent la propriété **hors echantillon**, avec le même protocole, sur des échantillons différents :
 
 1. jeu 2 features, 2 classes **chevauchantes** (N = 400, 200 par classe), decoupe 75/25
-   stratifiee -- les etiquettes de test ne servent **jamais** pendant l'inference ;
+   **aléatoire** (permutation des 400 points, graine 42), sans stratification -- les etiquettes de test ne servent **jamais** pendant l'inference ;
 2. le `SimpleBPM` ci-dessus, entraine **sur le train seul** (300 points) ;
 3. probabilités sur le test (100 points) via `Predire`, qui propage l'incertitude posterieure
    des poids dans la CDF normale ;
 4. **Brier score** et **AUC** (discrimination seule) ;
 5. **diagramme de fiabilite** : 10 bins de même largeur, avec effectifs ;
 6. un **contre-témoin mal calibre** : q = p^5/(p^5 + (1-p)^5), transformation strictement
-   croissante -- l'AUC ne bouge pas, la calibration est detruite (surconfiance).",,,,,,,,5bd38bd5db069a41,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification-CSharp.ipynb,i9-cal-data,code,fr,5b9a508876a4ada1,"// --- Jeu 2D chevauchant + split train/test stratifie (protocole commun avec PyMC-8) ---
+   croissante -- l'AUC ne bouge pas, la calibration est detruite (surconfiance).
+
+Les priors diffèrent entre les jumeaux : le `SimpleBPM` donne aux poids et au seuil une variance de 1, le modèle PyMC un écart-type de 2.",,,,,,,,267169b8e7edc910,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification-CSharp.ipynb,i9-cal-data,code,fr,4cc651a40aa449ac,"// --- Jeu 2D chevauchant + split train/test aleatoire, sans stratification (meme protocole que PyMC-8) ---
 var rndCal = new Random(42);
 (int Npc, int TestPc, double sd) = (200, 50, 1.1);
 double[] mu0 = { 2.0, 2.0 }, mu1 = { 3.5, 3.5 };
@@ -11968,7 +11975,7 @@ Console.WriteLine($""Train : {nTrain} ({ytr.Count(v => v)} positifs) | Test : {2
                   + $""({yte.Count(v => v)} positifs) -- etiquettes de test inertes pendant l'inference"");
 
 var bpmCal = new SimpleBPM(2);
-bpmCal.Entrainer(Xtr, ytr);   // EP sur le train SEUL -- le SimpleBPM de la section 6, tel quel",,,,,,,,5b9a508876a4ada1,,,,,,,,,,,,,,,
+bpmCal.Entrainer(Xtr, ytr);   // EP sur le train SEUL -- le SimpleBPM de la section 6, tel quel",,,,,,,,4cc651a40aa449ac,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification-CSharp.ipynb,i9-cal-metrics,code,fr,a8d540e665a6f3dc,"// --- Probabilites sur le test + metriques + contre-temoin ---
 double[] ProbsOf(double[,] X)
     => Enumerable.Range(0, X.GetLength(0))
@@ -12024,11 +12031,12 @@ SvgChartHelper.Overlay(
         new SvgSeries(""contre-temoin p^5"", rowsCtm.Select(r => r.Pp).ToArray(), rowsCtm.Select(r => r.Fo).ToArray(),
             TraceStyle.LineMarkers, ""#e41a1c""),
     })",,,,,,,,a2955898414c4dca,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification-CSharp.ipynb,i9-cal-lecture,markdown,fr,eb4670da6f86979f,"### Lecture : ce que la mesure etablit
+MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification-CSharp.ipynb,i9-cal-lecture,markdown,fr,45580ee57f1227cf,"### Lecture : ce que la mesure etablit
 
 - **Le BPM EP est proche de la diagonale** sur les bins peuples : la calibration affirmee plus
   haut est desormais **mesuree** hors echantillon. Avec 100 points de test, chaque bin attend
-  ~10 événements -- les extremites peu peuplees ne portent pas de conclusion forte.
+  ~10 points : les extremites sont les plus peuplees (13, 16 et 20), les bins du milieu n'en
+  comptent que 4 a 10. Un ecart sur un seul bin ne porte pas de conclusion forte.
 - **Le contre-témoin garde l'AUC et perd le Brier** : reordonner les scores ne change rien a la
   discrimination, mais pousser les probabilités vers 0 et 1 créé un modèle **surconfiant** dont
   les probabilités mentent des qu'on les utilise comme des risques (seuil metier, coût attendu).
@@ -12038,7 +12046,7 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification-CSharp.ipynb,i9-cal-lectu
   de modèle et d’intégration ; il ne les isole pas à lui seul.
 - **Ce qu'il faut retenir** : une bonne discrimination (AUC) ne suffit pas ; la calibration est
   une propriété **separee**, et elle se mesure sur des données **retenues**, jamais sur
-  l'ajustement.",,,,,,,,eb4670da6f86979f,,,,,,,,,,,,,,,
+  l'ajustement.",,,,,,,,45580ee57f1227cf,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification-CSharp.ipynb,ff6c157e,markdown,fr,6105bc1bf7372378,"## 7. Test Clinique Bayesien (A/B Testing)
 
 ### Contexte
@@ -12571,7 +12579,7 @@ Le graphe montre la structure du modèle a une gaussienne :
 - **Noeuds gris** : observations (`obs_0` a `obs_6`)
 
 La variable `evidence1` (Bernoulli) englobe tout le modèle via `Variable.If()`. Les 7 observations partagent la même `moyenne` et `precision`, ce qui represente l'hypothèse i.i.d. (indépendantes et identiquement distribuees).",,,,,,,,f084a2e4ae28e160,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,tg7grrjd7g,markdown,fr,98b27ec55248a48c,"### Implementation : Modèle 2 - Melange de deux gaussiennes
+MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,tg7grrjd7g,markdown,fr,20cbc3c401f3c188,"### Implementation : Modèle 2 - Melange de deux gaussiennes
 
 Le **modèle de melange** (mixture model) suppose que chaque observation provient de l'une ou l'autre de deux gaussiennes, avec une probabilité $\pi$ pour la première et $1-\pi$ pour la seconde.
 
@@ -12582,7 +12590,7 @@ Le **modèle de melange** (mixture model) suppose que chaque observation provien
 
 **Code** : Pour chaque observation, on tire d'abord `composante ~ Bernoulli(pi)`, puis on observe depuis la gaussienne correspondante.
 
-> **Note algorithmique** : Nous utilisons `VariationalMessagePassing` car les melanges de gaussiennes sont plus stables avec VMP qu'avec EP pour le calcul d'evidence.",,,,,,,,98b27ec55248a48c,,,,,,,,,,,,,,,
+> **Note algorithmique** : ce carnet infère le mélange avec `VariationalMessagePassing` (VMP). La valeur d'évidence que VMP renvoie est une **borne inférieure** de la vraie évidence, alors que le modèle 1 est évalué avec EP, une autre approximation. Les deux nombres ne se soustraient donc pas pour former un facteur de Bayes : la section 4 calcule les deux évidences exactement.",,,,,,,,20cbc3c401f3c188,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,15ad48f2,code,fr,9290bc7fa7ff2011,"// MODELE 2 : Melange de deux gaussiennes
 Variable<bool> evidence2 = Variable.Bernoulli(0.5).Named(""evidence2"");
 
@@ -12630,7 +12638,7 @@ Le graphe du modèle de melange est plus complexe :
 - **obs2_i** : observations, chacune connectee aux deux moyennes via sa variable de composante
 
 La structure en ""gateway"" (Variable.If/IfNot) créé des branchements conditionnels visibles dans le graphe. Chaque observation peut provenir de l'une ou l'autre gaussienne selon `comp_i`.",,,,,,,,31afb829a52521dd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,35652b62,markdown,fr,c183ac4f04801d64,"## 4. Facteur de Bayes
+MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,35652b62,markdown,fr,38b8ea3035739f76,"## 4. Facteur de Bayes
 
 ### Définition
 
@@ -12640,37 +12648,86 @@ $$BF_{12} = \frac{P(D|M_1)}{P(D|M_2)} = \exp(\log E_1 - \log E_2)$$
 
 | log(BF) | BF | Evidence pour M1 |
 |---------|----|-----------------|
-| 0-1 | 1-3 | Negligeable |
-| 1-2 | 3-10 | Substantielle |
-| 2-3 | 10-30 | Forte |
-| 3-5 | 30-150 | Très forte |
-| >5 | >150 | Decisive |
+| 0 à 1.1 | 1-3 | Negligeable |
+| 1.1 à 2.3 | 3-10 | Substantielle |
+| 2.3 à 3.4 | 10-30 | Forte |
+| 3.4 à 5.0 | 30-150 | Très forte |
+| > 5.0 | > 150 | Decisive |
 
-> **Référence.** Kass & Raftery (1995), *Bayes Factors*, JASA 90(430):773–795. Le tableau ci-dessus est l'échelle de Jeffreys (1961, *Theory of Probability*) telle que consolidée par Kass & Raftery. À noter : les seuils originels de Jeffreys (1–3 / 3–10 / 10–30 / 30–150 / >150 en $\log$) diffèrent légèrement des seuils alternatifs (3 / 20 / 150) utilisés ailleurs dans la littérature — le notebook suit la convention de Jeffreys, ce qui est un choix légitime à documenter explicitement.
-",,,,,,,,c183ac4f04801d64,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,0918883d,code,fr,3e06a4cfdca38eee,"// Facteur de Bayes
-double logBF = logEvidence1 - logEvidence2;
+> **Référence.** Les paliers 3 / 10 / 30 / 150 portent sur le BF ; la première colonne en donne le logarithme naturel. Ils dérivent de l'échelle de Jeffreys (1961, *Theory of Probability*). Les seuils varient d'un auteur à l'autre : Kass & Raftery (1995), *Bayes Factors*, JASA 90(430):773–795, proposent par exemple 3 / 20 / 150. Le choix d'une échelle est une convention, à annoncer.
+",,,,,,,,38b8ea3035739f76,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,0918883d,code,fr,9ffeab709ffda187,"// Facteur de Bayes
+// Les deux valeurs d'Infer.NET ne se comparent pas : le modele 1 est evalue avec EP,
+// le modele 2 avec VMP, qui ne renvoie qu'une borne inferieure de l'evidence.
+Console.WriteLine($""Infer.NET : M1 = {logEvidence1:F2} (EP), M2 = {logEvidence2:F2} (VMP)\n""
+    + $""Leur ecart ({logEvidence1 - logEvidence2:F2}) n'est pas un log(BF)."");
+
+// Calcul exact des deux evidences, avec les memes priors :
+// - a precision tau fixee, chaque moyenne s'integre par une formule fermee ;
+// - tau (prior Gamma(2, 0.5)) s'integre sur une grille logarithmique ;
+// - pour le melange, on somme sur les 2^7 = 128 affectations des points aux composantes.
+int nTau = 2000;
+double logTauMin = Math.Log(1e-4);
+double pas = (Math.Log(60) - logTauMin) / (nTau - 1);
+
+// log p(points | tau), la moyenne mu ~ N(m0, precision p0) etant integree
+double LogMarginale(double[] pts, double tau, double m0, double p0)
+{
+    double s = pts.Sum(), q = pts.Sum(v => v * v);
+    double pn = p0 + pts.Length * tau;
+    double mn = (p0 * m0 + tau * s) / pn;
+    return 0.5 * pts.Length * Math.Log(tau / (2 * Math.PI)) + 0.5 * Math.Log(p0 / pn)
+           - 0.5 * (tau * q + p0 * m0 * m0 - pn * mn * mn);
+}
+
+double logExact1 = double.NegativeInfinity, logExact2 = double.NegativeInfinity;
+for (int k = 0; k < nTau; k++)
+{
+    double tau = Math.Exp(logTauMin + k * pas);
+    double logPoids = Gamma.FromShapeAndScale(2, 0.5).GetLogProb(tau) + Math.Log(tau * pas);
+
+    logExact1 = MMath.LogSumExp(logExact1, logPoids + LogMarginale(observations, tau, 15, 0.01));
+
+    for (int masque = 0; masque < (1 << n); masque++)
+    {
+        double[] groupeA = observations.Where((v, i) => (masque & (1 << i)) != 0).ToArray();
+        double[] groupeB = observations.Where((v, i) => (masque & (1 << i)) == 0).ToArray();
+        // probabilite de cette affectation, le poids du melange (Beta(1,1)) etant integre
+        double logAffectation = MMath.GammaLn(groupeA.Length + 1) + MMath.GammaLn(groupeB.Length + 1)
+                                - MMath.GammaLn(n + 2);
+        logExact2 = MMath.LogSumExp(logExact2, logPoids + logAffectation
+                                    + LogMarginale(groupeA, tau, 10, 0.01)
+                                    + LogMarginale(groupeB, tau, 20, 0.01));
+    }
+}
+
+double logBF = logExact1 - logExact2;
 double BF = Math.Exp(logBF);
 
-Console.WriteLine(""=== Facteur de Bayes ==="");
-Console.WriteLine($""\nlog(BF) = {logBF:F2}"");
-Console.WriteLine($""BF = {BF:F2}"");
+Console.WriteLine(""\n=== Facteur de Bayes (calcul exact) ===\n""
+    + $""log evidence : M1 = {logExact1:F2}, M2 = {logExact2:F2}\n""
+    + $""log(BF) = {logBF:F2}\nBF = {BF:F2}"");
 
+// Paliers du tableau ci-dessus, appliques au BF du modele favori
+double force = Math.Max(BF, 1 / BF);
 string interpretation;
-if (Math.Abs(logBF) < 1) interpretation = ""Evidence negligeable"";
-else if (Math.Abs(logBF) < 2) interpretation = ""Evidence substantielle"";
-else if (Math.Abs(logBF) < 3) interpretation = ""Evidence forte"";
-else interpretation = ""Evidence tres forte/decisive"";
+if (force < 3) interpretation = ""Evidence negligeable"";
+else if (force < 10) interpretation = ""Evidence substantielle"";
+else if (force < 30) interpretation = ""Evidence forte"";
+else if (force < 150) interpretation = ""Evidence tres forte"";
+else interpretation = ""Evidence decisive"";
 
 string favori = logBF > 0 ? ""Modele 1 (1 gaussienne)"" : ""Modele 2 (melange)"";
-Console.WriteLine($""\n{interpretation} en faveur de : {favori}"");",,,,,,,,3e06a4cfdca38eee,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,2zz6zocoea7,markdown,fr,4c8bdd06ca560d37,"### Interprétation du facteur de Bayes
+Console.WriteLine($""\n{interpretation} en faveur de : {favori}"");",,,,,,,,9ffeab709ffda187,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,2zz6zocoea7,markdown,fr,818e6596b5171a5e,"### Interprétation du facteur de Bayes
 
-**Résultat** : log(BF) = 3.14, BF ≈ 23
+**Résultat** (calcul exact) : log(BF) = 0.62, BF ≈ 1.9
 
-Selon l'échelle de Jeffreys, un BF de 23 représente une **evidence forte** (entre 10 et 30) en faveur du modèle 1.
+Un BF de 1.9 se situe entre 1 et 3 : l'évidence est **négligeable**. Le modèle 1 n'est que légèrement préféré, et ces sept points ne suffisent pas à trancher.
 
-**Pourquoi le modèle simple gagne-t-il ?**
+**Pourquoi ne pas soustraire les valeurs d'Infer.NET ?** La valeur EP du modèle 1 (-16.98) est proche de l'exacte (-17.07). La valeur VMP du modèle 2 (-20.12) est une borne inférieure, située 2.4 unités sous l'exacte (-17.69). L'écart de 3.14 vient surtout de cette borne, pas des données.
+
+**Pourquoi le modèle simple garde-t-il un léger avantage ?**
 
 Les données {13, 15, 17, 14, 16, 15, 18} sont **unimodales** avec moyenne ~15.3. Le modèle à 2 gaussiennes :
 1. Introduit des paramètres inutiles (2 moyennes, poids du mélange)
@@ -12679,7 +12736,7 @@ Les données {13, 15, 17, 14, 16, 15, 18} sont **unimodales** avec moyenne ~15.3
 
 C'est le **rasoir d'Occam bayésien** en action : à ajustement égal, le modèle simple est préféré car il fait des prédictions plus ""concentrées"".
 
-> **Formule intuitive** : Evidence ≈ (vraisemblance) × (volume du prior utilisé) / (volume total du prior)",,,,,,,,4c8bdd06ca560d37,,,,,,,,,,,,,,,
+> **Formule intuitive** : Evidence ≈ (vraisemblance) × (volume du prior utilisé) / (volume total du prior)",,,,,,,,818e6596b5171a5e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,c8ddb475,markdown,fr,17332674d950a308,"## 5. Sélection du Nombre de Composantes
 
 ### Application
@@ -12751,7 +12808,7 @@ Console.WriteLine($""2 composantes : log evidence = {logEvidences[1]:F2}"");
 // Meilleur modèle
 int meilleur = logEvidences[0] > logEvidences[1] ? 1 : 2;
 Console.WriteLine($""\n=> Le modele a {meilleur} composante(s) est prefere"");",,,,,,,,e870113a827dbab1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,8z4v08m86qg,markdown,fr,bfee815d3e2ceead,"### Analyse des résultats : données bimodales
+MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,8z4v08m86qg,markdown,fr,83657bb2b18d88c6,"### Analyse des résultats : données bimodales
 
 **Données** : deux groupes distincts autour de 6 et 15
 
@@ -12762,10 +12819,10 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,8z4v08m86qg
 
 **Différence** : log(BF) = -31.35 - (-45.89) = 14.54
 
-Un facteur de Bayes $e^{14.54} \approx 2 \times 10^6$ en faveur du modèle a 2 composantes constitue une evidence **decisive**.
+Un facteur de Bayes $e^{14.54} \approx 2 \times 10^6$ en faveur du modèle a 2 composantes constitue une evidence **decisive**. Ces deux valeurs viennent elles aussi d'EP et de VMP, mais le calcul exact de la section 4, appliqué hors carnet à ces données avec les priors de la cellule précédente, donne un écart de 14.7 : la conclusion est la même.
 
-> **Leçon cle** : Le facteur de Bayes detecte automatiquement la structure des données. Il prefere le modèle simple quand les données sont simples (section 3-4) et le modèle complexe quand les données l'exigent (ici).",,,,,,,,bfee815d3e2ceead,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,4abedeba,markdown,fr,ecc826bad14a281a,"## 6. Automatic Relevance Determination (ARD)
+> **Leçon cle** : Le facteur de Bayes detecte automatiquement la structure des données. Il prefere le modèle complexe quand les données l'exigent (ici) ; sur les données unimodales des sections 3-4, sa préférence pour le modèle simple reste faible.",,,,,,,,83657bb2b18d88c6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,4abedeba,markdown,fr,36b470b16d425a82,"## 6. Automatic Relevance Determination (ARD)
 
 ### Principe
 
@@ -12778,8 +12835,8 @@ $$w_f \sim \mathcal{N}(0, \alpha_f^{-1})$$
 
 Si $\alpha_f$ devient grand, le poids $w_f$ est contraint pres de 0 -> feature non pertinente.
 
-> **Fidélité à la source (Tipping 2001 ; Bishop PRML §6.4.4 et §7.2).** Le mécanisme d'ARD est le cœur du *Sparse Bayesian Learning* de Tipping : le prior hiérarchique $\alpha_f \sim \text{Gamma}$ agit comme une « précision » apprise par inférence. Pour une feature non pertinente, les données ne contraignent pas $w_f$, le posterior de $\alpha_f$ croît vers de grandes valeurs, et le prior $w_f \sim \mathcal{N}(0, \alpha_f^{-1})$ rétrécit le poids vers zéro — la feature est ainsi **automatiquement désactivée** par le modèle lui-même, sans seuillage manuel. C'est exactement le principe exploité par le Relevance Vector Machine (RVM), qui n'en retient qu'un petit sous-ensemble de « relevance vectors ».
-",,,,,,,,ecc826bad14a281a,,,,,,,,,,,,,,,
+> **Fidélité à la source (Tipping 2001 ; Bishop PRML §6.4.4 et §7.2).** Le mécanisme d'ARD est le cœur du *Sparse Bayesian Learning* de Tipping : le prior hiérarchique $\alpha_f \sim \text{Gamma}$ agit comme une « précision » apprise par inférence. Pour une feature non pertinente, les données poussent $w_f$ vers zéro ; avec un hyperprior **vague** (petits $a$ et $b$), le posterior de $\alpha_f$ croît alors vers de grandes valeurs, et le prior $w_f \sim \mathcal{N}(0, \alpha_f^{-1})$ rétrécit encore le poids — la feature est ainsi **automatiquement désactivée** par le modèle lui-même, sans seuillage manuel. C'est exactement le principe exploité par le Relevance Vector Machine (RVM), qui n'en retient qu'un petit sous-ensemble de « relevance vectors ». Le code ci-dessous prend `Gamma(1, 1)` : la moyenne de $\alpha_f$ ne peut alors pas dépasser 1.5. Elle classe les features sans en éteindre aucune, et c'est le poids estimé qui montre laquelle ne sert à rien.
+",,,,,,,,36b470b16d425a82,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,byqokwwe3av,markdown,fr,cf2b8c70796fe67f,"### Transition : de la comparaison de modèles a la sélection de features
 
 Jusqu'ici, nous avons compare des **modèles entiers** (1 vs 2 gaussiennes, linéaire vs quadratique). Mais en pratique, on veut souvent repondre a une question plus fine :
@@ -12819,7 +12876,7 @@ for (int i = 0; i < nSamples; i++)
 
 Console.WriteLine(""=== ARD : Automatic Relevance Determination ==="");
 Console.WriteLine($""\nVrais poids : w1={vraisPoids[0]}, w2={vraisPoids[1]} (non pertinent), w3={vraisPoids[2]}"");",,,,,,,,35cd897d3b450900,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,h9z45ebt0u,markdown,fr,36ea697669882e4c,"### Construction du modèle ARD hiérarchique
+MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,h9z45ebt0u,markdown,fr,95ae621160b79ffc,"### Construction du modèle ARD hiérarchique
 
 Le modèle ARD introduit un **hyperparametre de precision** $\alpha_f$ pour chaque feature $f$ :
 
@@ -12827,9 +12884,9 @@ $$w_f \sim \mathcal{N}(0, \alpha_f^{-1})$$
 
 **Interprétation** :
 - Si $\alpha_f$ est petit (ex: 0.3), la variance $1/\alpha_f$ est grande, donc $w_f$ peut prendre des valeurs significatives
-- Si $\alpha_f$ devient grand (ex: 10), la variance est petite, $w_f$ est ""pousse"" vers 0
+- Si $\alpha_f$ est plus grand, la variance est plus petite, $w_f$ est ""pousse"" vers 0 (avec le prior `Gamma(1, 1)`, la moyenne de $\alpha_f$ ne dépasse pas 1.5)
 
-Les $\alpha_f$ sont eux-mêmes des variables aléatoires avec prior `Gamma(1, 1)`. L'inference determine simultanément les poids et leur pertinence.",,,,,,,,36ea697669882e4c,,,,,,,,,,,,,,,
+Les $\alpha_f$ sont eux-mêmes des variables aléatoires avec prior `Gamma(1, 1)`. L'inference determine simultanément les poids et leur pertinence.",,,,,,,,95ae621160b79ffc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,f5337822,code,fr,48c607a32b373d44,"// Modèle ARD
 Range sampleRange = new Range(nSamples).Named(""sample"");
 Range featureRange = new Range(nFeatures).Named(""feature"");
@@ -12885,7 +12942,7 @@ for (int f = 0; f < nFeatures; f++)
 }
 
 Console.WriteLine(""\n=> Les features avec alpha eleve sont considerees non pertinentes"");",,,,,,,,48c607a32b373d44,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,xdkmdixf5b,markdown,fr,07ea08d83aa1cd0e,"### Analyse des résultats ARD
+MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,xdkmdixf5b,markdown,fr,9b63dc982f6af432,"### Analyse des résultats ARD
 
 **Comparaison vrais poids vs estimations** :
 
@@ -12897,13 +12954,13 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,xdkmdixf5b,
 
 **Interprétation des hyperparamètres α** :
 - **α petit** (< 1) → le prior sur w est large → w peut prendre des valeurs significatives → feature pertinente
-- **α grand** (> 1) → le prior sur w est concentré autour de 0 → w contraint à ~0 → feature non pertinente
+- **α proche de 1.5** (le maximum avec ce prior) → le poids est proche de 0 → feature non pertinente. Un tel α resserre peu le prior : c'est le poids estimé qui montre que la feature ne sert à rien
 
 **Pourquoi Feature 2 n'a pas α très élevé ?**
 
-Avec seulement 20 échantillons, le modèle reste incertain. α = 1.49 indique une pertinence ""moyenne"" plutôt que clairement nulle. Plus de données augmenteraient α pour cette feature.
+Parce que le prior `Gamma(1, 1)` le lui interdit. Chaque `alpha` n'est renseigné que par un seul poids : sa mise à jour est `Gamma(1.5, 1 + E[w^2] / 2)`, de moyenne au plus 1.5, quel que soit le nombre d'échantillons. La valeur 1.49 est donc presque ce maximum : la feature 2 est bien traitée comme non pertinente. Pour que `alpha` monte beaucoup plus haut, il faudrait un hyperprior vague, par exemple `Gamma(0.001, 0.001)`.
 
-> **Application pratique** : ARD est utilisé en machine learning pour la **sélection automatique de features** sans validation croisée explicite.",,,,,,,,07ea08d83aa1cd0e,,,,,,,,,,,,,,,
+> **Application pratique** : ARD est utilisé en machine learning pour la **sélection automatique de features** sans validation croisée explicite.",,,,,,,,9b63dc982f6af432,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,b5f97e90,markdown,fr,8354d03f2ea36ba3,Visualisation du graphe de facteurs du modèle ARD.,,,,,,,,8354d03f2ea36ba3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,gwxh8zq2zlr,code,fr,2895c2cde728b86e,"// Visualisation du graphe de facteurs - Modèle ARD
 FactorGraphHelper.GetLatestFactorGraphDisplay(modelScope: ""Infer-09-Model-Selection-moteurARD"").Display();",,,,,,,,2895c2cde728b86e,,,,,,,,,,,,,,,
@@ -12925,7 +12982,7 @@ Le graphe ARD illustre la structure hiérarchique a deux niveaux :
 - **noise** : precision du bruit (infere)
 
 La structure ""plate notation"" avec `ForEach` créé des repetitions sur les ranges `sample` et `feature`, representees par des boites dans le graphe.",,,,,,,,0ded4ee286fbf910,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,ca7ba69f,markdown,fr,4c4d0079cf1b8080,"## Exercice : ARD avec 5 features -- quelles features sont pertinentes ?
+MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,ca7ba69f,markdown,fr,9b2c92c11144d80a,"## Exercice : ARD avec 5 features -- quelles features sont pertinentes ?
 
 L'exemple précédent montrait l'ARD avec 3 features (dont 1 non pertinente). Dans cet exercice, vous allez appliquer l'ARD a un problème plus realiste avec **5 features**, dont seulement **2 sont reellement informatives**.
 
@@ -12944,7 +13001,7 @@ Seules les features 1 et 4 contribuent a la prediction. Les features 2, 3 et 5 s
 4. Identifiez quelles features sont selectionnees (alpha faible = pertinente)
 5. Comparez les poids estimes avec les vrais poids : {1.5, 0.0, 0.0, 2.5, 0.0}
 
-> **Indice** : Avec plus de features (5 vs 3) et plus de données (30 vs 20), les alpha des features non pertinentes devraient être plus eleves qu'avec 3 features, car le modèle a plus d'information pour distinguer le signal du bruit. Utilisez le même prior `Gamma(1, 1)` sur les alpha et `ExpectationPropagation` pour l'inference.",,,,,,,,4c4d0079cf1b8080,,,,,,,,,,,,,,,
+> **Indice** : Avec plus de features (5 vs 3) et plus de données (30 vs 20), les alpha des features non pertinentes devraient approcher 1.5, le maximum que permet le prior `Gamma(1, 1)`, et ceux des features pertinentes rester nettement plus bas. Utilisez le même prior `Gamma(1, 1)` sur les alpha et `ExpectationPropagation` pour l'inference.",,,,,,,,9b2c92c11144d80a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,708fb9d2,code,fr,61abab5d7b036547,"// Exercice : ARD avec 5 features
 
 // TODO: Étape 1 - Generer les données synthetiques
@@ -13105,9 +13162,9 @@ Console.WriteLine(""\n=== Comparaison LOO ==="");
 // Est-ce coherent avec le facteur de Bayes de la section 5 (2 composantes preferees) ?
 
 Console.WriteLine(""Exercice a completer"");",,,,,,,,24fdb7ba21c7ea0f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,3c3ea47c,markdown,fr,5ebedde0d6aa9979,"## Exercice : Comparer les critères BIC et evidence approximee
+MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,3c3ea47c,markdown,fr,f9414258d1bf7b33,"## Exercice : Comparer les critères BIC et evidence approximee
 
-Dans les sections précédentes, nous avons utilise l'evidence exacte (marginal likelihood) calculee par Infer.NET pour comparer des modèles. En pratique, l'evidence exacte est souvent incalculable et on utilise des **approximations** comme le BIC (Bayesian Information Criterion).
+Dans les sections précédentes, nous avons compare des modèles par leur evidence (marginal likelihood) : approchee quand Infer.NET la calcule, exacte à la section 4. En pratique, l'evidence exacte est souvent incalculable et on utilise des **approximations** comme le BIC (Bayesian Information Criterion).
 
 ### Enonce
 
@@ -13128,7 +13185,7 @@ double[] dataBIC = { 5, 6, 7, 5.5, 6.5, 15, 16, 17, 14, 15.5, 16.5, 6, 15 };
 3. Comparez les classements BIC vs facteur de Bayes : les deux méthodes selectionnent-elles le même modèle ?
 4. Affichez un tableau comparatif : `| Critere | Modèle 1 | Modèle 2 | Gagnant |`
 
-> **Indice** : Pour le BIC du modèle a 1 gaussienne, $k=2$ (mu + tau). La log-vraisemblance se calcule en sommant `Gaussian.FromMeanAndPrecision(mu_hat, tau_hat).GetLogProb(dataBIC[i])` pour chaque point. Pour le modèle a 2 gaussiennes, $k=5$ (mu1, mu2, tau, poids + variance commune). Le BIC penalise davantage les modèles complexes que le facteur de Bayes -- observez si la penalite change le gagnant.",,,,,,,,5ebedde0d6aa9979,,,,,,,,,,,,,,,
+> **Indice** : Pour le BIC du modèle a 1 gaussienne, $k=2$ (mu + tau). La log-vraisemblance se calcule en sommant `Gaussian.FromMeanAndPrecision(mu_hat, tau_hat).GetLogProb(dataBIC[i])` pour chaque point. Pour le modèle a 2 gaussiennes, $k=5$ (mu1, mu2, tau, poids + variance commune). Le BIC penalise davantage les modèles complexes que le facteur de Bayes -- observez si la penalite change le gagnant.",,,,,,,,f9414258d1bf7b33,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,c38f2060,code,fr,e01e058bf6ab0a48,"// Exercice : Comparer les criteres BIC et evidence approximee
 
 double[] dataBIC = { 5, 6, 7, 5.5, 6.5, 15, 16, 17, 14, 15.5, 16.5, 6, 15 };
@@ -13191,7 +13248,7 @@ Les données sont generees selon $y = 2x + 1 + \epsilon$ (relation linéaire).
 Le modèle quadratique peut representer la relation linéaire (avec $a \approx 0$), mais paie un ""coût de complexité"" pour ce paramètre inutile.
 
 > **Hint** : Pour ajouter un modèle cubique, il suffirait d'ajouter un terme $d \times x^3$. Le même raisonnement s'applique : plus de paramètres = plus de penalite si ils ne sont pas necessaires.",,,,,,,,ce1756523a2a455e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,2e5bf6cf,code,fr,afc8e3fd1e3d0579,"// Exemple guide : Comparaison de modèles polynomiaux
+MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,2e5bf6cf,code,fr,067f207575341ee2,"// Exemple guide : Comparaison de modèles polynomiaux
 
 // Données lineaires : y = 2*x + 1 + bruit
 double[] xPoly = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 };
@@ -13249,21 +13306,66 @@ engQuad.ShowFactorGraph = true;  // Activation de la visualisation
 double logEvQuad = engQuad.Infer<Bernoulli>(evQuad).LogOdds;
 Console.WriteLine($""Modele quadratique : log evidence = {logEvQuad:F2}"");
 
-// Meilleur modèle
-string meilleurMod = logEvLin > logEvQuad ? ""Lineaire"" : ""Quadratique"";
-Console.WriteLine($""\n=> Le modele {meilleurMod} est prefere (rasoir d'Occam)"");",,,,,,,,afc8e3fd1e3d0579,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,h3advals0x,markdown,fr,f40f1596ff67b524,"### Analyse de l'exercice polynomes
+// Les valeurs ci-dessus sont des approximations EP. Calcul exact, avec les memes priors :
+// a precision tau fixee, les coefficients (variance a priori 10) s'integrent par une
+// formule fermee ; tau s'integre sur la grille logarithmique de la section 4.
+double LogEvidenceExacte(int degre)
+{
+    int p = degre + 1;                       // nombre de coefficients
+    var xtx = new double[p, p];              // X'X, ou X[i, j] = x_i^j
+    var xty = new double[p];                 // X'y
+    for (int i = 0; i < nPoly; i++)
+        for (int j = 0; j < p; j++)
+        {
+            xty[j] += Math.Pow(xPoly[i], j) * yPoly[i];
+            for (int k = 0; k < p; k++) xtx[j, k] += Math.Pow(xPoly[i], j + k);
+        }
+    double yty = yPoly.Sum(v => v * v);
+
+    double total = double.NegativeInfinity;
+    for (int g = 0; g < nTau; g++)
+    {
+        double tau = Math.Exp(logTauMin + g * pas);
+        // precision a posteriori des coefficients : I/10 + tau X'X
+        var lambda = new PositiveDefiniteMatrix(p, p);
+        var b = Vector.Zero(p);
+        for (int j = 0; j < p; j++)
+        {
+            b[j] = tau * xty[j];
+            for (int k = 0; k < p; k++) lambda[j, k] = tau * xtx[j, k] + (j == k ? 0.1 : 0.0);
+        }
+        Vector moyenne = Vector.Zero(p);
+        moyenne.SetToProduct(lambda.Inverse(), b);
+        double logLik = 0.5 * nPoly * Math.Log(tau / (2 * Math.PI)) - 0.5 * p * Math.Log(10)
+                        - 0.5 * lambda.LogDeterminant() - 0.5 * (tau * yty - b.Inner(moyenne));
+        double logPoids = Gamma.FromShapeAndScale(2, 0.5).GetLogProb(tau) + Math.Log(tau * pas);
+        total = MMath.LogSumExp(total, logPoids + logLik);
+    }
+    return total;
+}
+
+double exactLin = LogEvidenceExacte(1), exactQuad = LogEvidenceExacte(2);
+double bfPoly = Math.Exp(exactLin - exactQuad);
+// Meilleur modele et palier du tableau de la section 4
+double forcePoly = Math.Max(bfPoly, 1 / bfPoly);
+string palier = forcePoly < 3 ? ""negligeable"" : forcePoly < 10 ? ""substantielle""
+              : forcePoly < 30 ? ""forte"" : forcePoly < 150 ? ""tres forte"" : ""decisive"";
+string meilleurMod = exactLin > exactQuad ? ""Lineaire"" : ""Quadratique"";
+Console.WriteLine($""\nCalcul exact : lineaire = {exactLin:F2}, quadratique = {exactQuad:F2}\n""
+    + $""log(BF) = {exactLin - exactQuad:F2}, BF = {bfPoly:F0}\n""
+    + $""\n=> Le modele {meilleurMod} est prefere, evidence {palier} (rasoir d'Occam)"");",,,,,,,,067f207575341ee2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,h3advals0x,markdown,fr,e471d1c5c2781261,"### Analyse de l'exercice polynomes
 
 **Résultats** :
 
-| Modèle | Paramètres | Log evidence |
-|--------|------------|--------------|
-| Linéaire | a, b (2) | -14.03 |
-| Quadratique | a, b, c (3) | -20.28 |
+| Modèle | Paramètres | Log evidence (exacte) | Log evidence (EP) |
+|--------|------------|-----------------------|-------------------|
+| Linéaire | a, b (2) | -13.42 | -14.03 |
+| Quadratique | a, b, c (3) | -18.12 | -20.28 |
 
-**Facteur de Bayes** : $\exp(-14.03 - (-20.28)) = \exp(6.25) \approx 518$
+**Facteur de Bayes** (calcul exact) : log(BF) = 4.70, BF ≈ 110
 
-Le modèle linéaire est **decisement** prefere (BF > 150).
+Le modèle linéaire est préféré, avec une évidence **très forte** (BF entre 30 et 150). Les valeurs EP donneraient BF ≈ 518 : l'approximation EP se trompe davantage sur le modèle quadratique (2.16 unités) que sur le linéaire (0.61), ce qui gonfle le rapport.
 
 **Pourquoi le modèle quadratique perd-il ?**
 
@@ -13271,7 +13373,7 @@ Le modèle linéaire est **decisement** prefere (BF > 150).
 2. **Coefficient quadratique inutile** : le paramètre $a$ (coefficient de $x^2$) n'apporte rien
 3. **Penalite de complexité** : le prior sur $a$ ""dilue"" la vraisemblance
 
-> **Exercice supplementaire** : Que se passerait-il si les données etaient generees par y = 0.1*x^2 + 2*x + 1 ? Le terme quadratique est present mais faible. Le modèle linéaire pourrait encore gagner si le signal quadratique est noye dans le bruit - c'est la balance ajustement vs complexité en action.",,,,,,,,f40f1596ff67b524,,,,,,,,,,,,,,,
+> **Exercice supplementaire** : Que se passerait-il si les données etaient generees par y = 0.1*x^2 + 2*x + 1 ? Le terme quadratique est present mais faible. Le modèle linéaire pourrait encore gagner si le signal quadratique est noye dans le bruit - c'est la balance ajustement vs complexité en action.",,,,,,,,e471d1c5c2781261,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,a10ac5c7,markdown,fr,ab828d63f26d8745,Visualisation du graphe de facteurs du modèle polynomial.,,,,,,,,ab828d63f26d8745,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb,07c3mhq0k60l,code,fr,fc4980734474b09b,"// Visualisation du graphe de facteurs - Modèle quadratique (dernier compile)
 FactorGraphHelper.GetLatestFactorGraphDisplay(modelScope: ""Infer-09-Model-Selection-engQuad"").Display();",,,,,,,,fc4980734474b09b,,,,,,,,,,,,,,,
@@ -15092,7 +15194,7 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-11-Modeles-Hierarchiques-CSharp.ipynb,fixed
 | Gelman (2006), *Technometrics* 48:241-255 | — | ""Prior distributions for variance parameters in hierarchical models"" — choix de priors sur σ, τ |
 
 > **Note pedagogique** : l'exemple ""8 écoles"" de Rubin (1981) est repris tel quel dans BDA3 (Gelman et al.) §5.5. C'est le test canonique pour comprendre pooling/no-pooling/partial-pooling dans un cadre hiérarchique.",,,,,,,,505afa5fb6ec36db,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,9df317ec,markdown,fr,1c383b1d754e9f5b,"# Infer-12-Crowdsourcing-CSharp : Agregation de Labels et Fiabilite
+MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,9df317ec,markdown,fr,732a2695be798430,"# Infer-12-Crowdsourcing-CSharp : Agregation de Labels et Fiabilite
 
 **Serie** : Programmation Probabiliste avec Infer.NET (12/18)  
 **Duree estimee** : 55 minutes  
@@ -15126,14 +15228,14 @@ Ce notebook s'inscrit dans la tradition de l'inférence par maximum de vraisembl
 | Dawid & Skene, *Maximum likelihood estimation of observer error-rates using the EM algorithm*, JRSS-A 142(3):257-286 | 1979 | Inspire les modèles de matrice de confusion par worker (Honest Worker, Biased Worker) |
 | Whitehill, Wu, Bergsma, Barber & Moors, *Whose Vote Should Count More: Optimal Integration of Labels from Labelers of Unknown Expertise*, NIPS | 2009 | GLAD : ajoute la difficulté par item (mentionné dans section Comparative) |
 | Raykar, Yu, Zhao, Valadez, Florin, Bogoni, Moy, *Learning from Crowds*, JMLR 11:1297-1332 | 2010 | Formalisation bayésienne du prior sur la matrice de confusion, inspire Biased Worker |
-| Karger, Oh & Shah, *Iterative Learning from Crowds*, NIPS Workshop on Crowdsourcing | 2011 | Algorithme itératif pour l'apprentissage actif avec convergence garantie |
+| Karger, Oh & Shah, *Iterative Learning for Reliable Crowdsourcing Systems*, NIPS 24 | 2011 | Attribution non adaptative des tâches et inférence itérative (tâches binaires) |
 | Kim & Ghahramani, *Bayesian Classifier Combination*, ICML | 2012 | BCC = version bayésienne de Dawid-Skene (mentionné dans Comparative) |
 | Settles, *Active Learning Literature Survey*, Computer Sciences TR 1648, U. Wisconsin-Madison | 2010 (rev 2012) | Cadre général de l'apprentissage actif (uncertainty sampling, information gain) |
 | MBML Book, *Crowdsourcing* (Chap. 7 sub-page) | en ligne | Présentation pédagogique d'ensemble sur mbmlbook.com |
 
-> **Note de fidélité** : Le notebook développe les formalismes avec Infer.NET (VMP / EP), pas avec les algorithmes EM historiques. Les **équations** sont alignées sur Dawid-Skene 1979 et Raykar 2010 ; les **choix d'architecture** (Beta prior, Dirichlet confusion matrix, hiérarchie Community) reflètent la pratique probabiliste moderne issue de Raykar 2010 et Karger 2011.
+> **Note de fidélité** : Le notebook développe les formalismes avec Infer.NET (VMP / EP), pas avec les algorithmes EM historiques. Les **équations** sont alignées sur Dawid-Skene 1979 et Raykar 2010 ; les **choix d'architecture** (Beta prior, Dirichlet confusion matrix, hiérarchie Community) reflètent la pratique probabiliste moderne ; le prior Beta suit Raykar 2010.
 
-",,,,,,,,1c383b1d754e9f5b,,,,,,,,,,,,,,,
+",,,,,,,,732a2695be798430,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,8976057b,markdown,fr,92e37b20f3145a35,"## 1. Configuration
 
 Nous chargeons les packages pour les modèles de crowdsourcing. Ces modèles probabilistes permettent d'agreger des annotations provenant de multiples travailleurs de fiabilites variables, tout en estimant simultanement la verite latente et la qualite de chaque annotateur.",,,,,,,,92e37b20f3145a35,,,,,,,,,,,,,,,
@@ -15589,14 +15691,14 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,qga3lp8occ,ma
 4. **Données manquantes** : Annotations incomplètes gérées naturellement
 
 **Note** : La vraie valeur des modèles de crowdsourcing apparaît sur de grands datasets avec workers hétérogènes.",,,,,,,,921930ad16db34e8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,0f09415d,markdown,fr,cbe97bddc4fcb83f,"### Quand Dawid-Skene surpasse-t-il VRAIMENT le vote majoritaire ?
+MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,0f09415d,markdown,fr,a01e62247d022c94,"### Exemple guidé — Dawid-Skene récupère ce que le vote majoritaire rate
 
 Sur le jeu de données ci-dessus (§5), le vote majoritaire atteint **100 %** de précision (5/5) : les quatre *workers* sont fiables, le problème est trop facile pour que le modèle **Biased Worker** (Dawid-Skene) montre sa valeur. L'analyse ci-dessus l'admet elle-même (« *La vraie valeur des modèles de crowdsourcing apparaît sur de grands datasets avec workers hétérogènes* »).
 
 Pour rendre la capacité distinctive de Dawid-Skene **visible dans les nombres**, il faut un problème où le vote majoritaire a quelque chose à **perdre** : un jeu de données contaminé par des *workers biaisés*. C'est précisément la situation omniprésente dans le vrai crowdsourcing (annotateurs inattentifs, bots, spammeurs). Construisons ce cas : **3 workers fiables** (avec quelques erreurs honnêtes) + **2 « spammers »** qui votent toujours 1.
 
 La cellule suivante implémente **from-scratch** l'algorithme EM de Dawid-Skene (Dawid & Skene, 1979) en C# pur, sans Infer.NET : chaque *worker* est modélisé par sa propre **matrice de confusion** $\pi_j[k,l] = P(\text{pred}=l \mid \text{vrai}=k)$, estimée par EM. Les variables sont préfixées `ds` (Dawid-Skene) pour éviter toute collision de portée avec le §5 (`nItems`, `labels`, `vraisLabels`…).
-",,,,,,,,cbe97bddc4fcb83f,,,,,,,,,,,,,,,
+",,,,,,,,a01e62247d022c94,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,e00aca9e,code,fr,47b6332fa429dbc2,"// --- Cas discriminant : workers biaisés (le vote majoritaire échoue) ---
 // Sur le jeu de données précédent (section 5), le vote majoritaire et
 // Dawid-Skene atteignent tous les deux 100 % : les quatre workers sont
@@ -15727,14 +15829,11 @@ for (int w = 0; w < dsWorkers; w++)
 }
 Console.Write(dsSbConf.ToString());
 ",,,,,,,,47b6332fa429dbc2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,d5daeaca,markdown,fr,3485e67cfceea658,"### Lecture — Dawid-Skene récupère ce que le vote majoritaire rate
-
-Le contraste est net : sur les 8 items, le vote majoritaire tombe à **75 %** (il se trompe sur les items 3 et 7, où les 2 spammers + une erreur honnête d'un worker fiable font basculer la majorité vers 1 alors que le vrai label est 0), tandis que Dawid-Skene **retrouve les 8 vrais labels (100 %)** — soit **+2 items récupérés**.
+MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,d5daeaca,markdown,fr,0b85e9f763606b0a,"Le contraste est net : sur les 8 items, le vote majoritaire tombe à **75 %** (il se trompe sur les items 3 et 7, où les 2 spammers + une erreur honnête d'un worker fiable font basculer la majorité vers 1 alors que le vrai label est 0), tandis que Dawid-Skene **retrouve les 8 vrais labels (100 %)** — soit **+2 items récupérés**.
 
 Le mécanisme est lisible dans les **matrices de confusion estimées** : le modèle a reconnu que W4 et W5 votent *toujours* 1, indépendamment de la vérité ($P(\text{pred}=1 \mid \text{vrai}=0) = 1{,}0$ **et** $P(\text{pred}=1 \mid \text{vrai}=1) = 1{,}0$ — un vote qui ne transporte **aucune information** sur le vrai label). Dawid-Skene *déprécie* donc ces workers (leurs votes ne pèsent plus dans l'estimation) et s'appuie sur les workers fiables W1–W3 pour reconstruire la vérité. Le vote majoritaire, lui, traite tous les votes à parts égales — il est aveugle au biais.
 
-C'est la raison d'être du modèle de Dawid-Skene : ce n'est pas sur les données propres qu'il surpasse la baseline, mais **sur les données bruitées et biaisées** — exactement ce que l'on rencontre en production (étiquetage humain à grande échelle, annotation médicale multi-experts, modération de contenu). C'est aussi ce que le modèle **Community** (§6) généralise en regroupant les workers par profil de fiabilité, et ce que l'**apprentissage actif** (§7) exploite pour cibler les items où annoter davantage apporterait le plus d'information.
-",,,,,,,,3485e67cfceea658,,,,,,,,,,,,,,,
+C'est la raison d'être du modèle de Dawid-Skene : ce n'est pas sur les données propres qu'il surpasse la baseline, mais **sur les données bruitées et biaisées** — exactement ce que l'on rencontre en production (étiquetage humain à grande échelle, annotation médicale multi-experts, modération de contenu). C'est aussi ce que le modèle **Community** (§6) généralise en regroupant les workers par profil de fiabilité, et ce que l'**apprentissage actif** (§7) exploite pour cibler les items où annoter davantage apporterait le plus d'information.",,,,,,,,0b85e9f763606b0a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,9d838173,markdown,fr,e2b6244b332ef7aa,"## 5bis. Exercice : Detection de Workers Contradictoires par Matrice d'Accord
 
 ### Contexte
@@ -15766,7 +15865,7 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,22f720ce,code
 // TODO: Etape 4 - Comparer les deux workers divergents avec les vrais labels
 // Pour determiner lequel est le plus fiable
 Console.WriteLine(""Exercice a completer"");",,,,,,,,3f47bbb4cc8c9a6a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,813c411a,markdown,fr,6fc9e62512fa6faa,"## 6. modèle Community (hiérarchique)
+MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,813c411a,markdown,fr,d43464edec50361f,"## 6. modèle Community (hiérarchique)
 
 ### Idee
 
@@ -15785,16 +15884,16 @@ Label[w,i] : genere selon confusion[z[w]]
 ```
 ### Origine du formalisme
 
-Le modèle Community s'inscrit dans la lignée des modèles hiérarchiques bayésiens introduits pour le crowdsourcing par **Raykar et al. (2010)**, qui montrent comment un prior partagé entre workers similaires régularise les estimations sur les nouveaux annotateurs (cold-start). L'idée de regrouper les workers en communautés avec des paramètres partagés est un cas particulier de *partial pooling* hiérarchique, sur le même principe que les modèles à effets aléatoires (Gelman & Hill, *Data Analysis Using Regression and Multilevel/Hierarchical Models*, 2007).
+Le modèle Community est un modèle hiérarchique : des paramètres partagés régularisent les estimations sur les nouveaux annotateurs (cold-start). L'idée de regrouper les workers en communautés est un cas particulier de *partial pooling*, sur le même principe que les modèles à effets aléatoires (Gelman & Hill, *Data Analysis Using Regression and Multilevel/Hierarchical Models*, 2007).
 
-L'algorithme d'inference iteratif de **Karger, Oh & Shah (2011)** (NIPS Workshop on Crowdsourcing) formalise précisément ce type de modèle et montre comment des mises à jour alternées item-worker-item convergent en $O(1/n)$ vers le bon label ; la structure ci-dessus en est une spécialisation à deux communautés.
-",,,,,,,,6fc9e62512fa6faa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,1fhq2eah4f5,markdown,fr,29475957391dd7f2,"### Implementation du modèle Community
+**Karger, Oh & Shah** (NIPS 2011) infèrent les réponses de tâches binaires par des messages alternés entre tâches et workers ; sur des graphes réguliers aléatoires, l'erreur décroît exponentiellement avec la redondance.
+",,,,,,,,d43464edec50361f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,1fhq2eah4f5,markdown,fr,b161770cf71a15fb,"### Implementation du modèle Community
 
 Nous definissons la structure de base d'un modèle hiérarchique avec deux communautes (Experts et Spammeurs). En pratique, ce modèle necessite plus de données pour estimer correctement les paramètres des communautes.
 
-> **Note** : L'implementation complete avec inference sur tous les items est plus complexe et necessite une specification soigneuse des dependances entre variables.",,,,,,,,29475957391dd7f2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,a1b1439c,code,fr,fcbd467e513952de,"// Modele Community simplifie
+> **Note** : L'implementation complete avec inference sur tous les items est plus complexe et necessite une specification soigneuse des dependances entre variables. La cellule suivante **déclare** les variables, sans lancer d'inférence.",,,,,,,,b161770cf71a15fb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,a1b1439c,code,fr,67039098f2f33e1a,"// Modele Community simplifie
 
 // Simulons 2 communautes :
 // - Experts (haute precision)
@@ -15818,7 +15917,7 @@ workerCommunity[workerRange3] = Variable.Discrete(pCommunity).ForEach(workerRang
 
 Console.WriteLine(""=== Modele Community ==="");
 Console.WriteLine(""\nHypothese : 2 communautes (Experts / Spammeurs)"");
-Console.WriteLine(""\nLe modele infere l'appartenance de chaque worker."");",,,,,,,,fcbd467e513952de,,,,,,,,,,,,,,,
+Console.WriteLine(""\nModele declare, non infere : aucun moteur d'inference n'est lance ici."");",,,,,,,,67039098f2f33e1a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,s35swlefpcf,markdown,fr,ea81a8057eab2516,"### Structure hiérarchique du modèle Community
 
 Le modèle Community introduit un niveau de hiérarchie supplementaire :
@@ -15856,7 +15955,7 @@ Choisir **quels items** faire annoter et par **quels workers** pour maximiser l'
 | **Uncertainty sampling** | Annoter les items les plus incertains |
 | **Worker évaluation** | Tester les workers sur des items connus |
 | **Information gain** | Maximiser la reduction d'entropie |",,,,,,,,bceed683606310f6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,14nzxw2dqhx,markdown,fr,9cb83bd394b8ebc9,"### Formulation mathematique de l'apprentissage actif
+MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,14nzxw2dqhx,markdown,fr,a17f59cffb63c48e,"### Formulation mathematique de l'apprentissage actif
 
 L'objectif est de sélectionner la paire (item, worker) qui maximise le gain d'information :
 
@@ -15880,10 +15979,10 @@ $$H(p) = -p \log_2(p) - (1-p) \log_2(1-p)$$
 | 0.99 | 0.08 | Quasi-certain |
 ### Origine du critere information gain
 
-L'apprentissage actif dans le crowdsourcing a été formalisé par **Karger, Oh & Shah (2011)** dans leur algorithme iteratif qui choisit la paire (item, worker) maximisant la reduction d'entropie sur la posterior des labels. Le critere d'information gain $H(t_i) - \mathbb{E}_{l_{w,i}}[H(t_i | l_{w,i})]$ ci-dessus est exactement leur fonction objectif.
+Ce critère de gain d'information est un critère classique d'apprentissage actif. Karger, Oh & Shah (2011), eux, attribuent les tâches sans adaptation.
 
 Le cadre plus général de l'*active learning* (avant crowdsourcing) est posé par **Settles (2010, rev. 2012)** dans sa synthèse *Active Learning Literature Survey* : uncertainty sampling, information density, expected error reduction. Notre démarche d'entropie binaire $H(p)$ relève directement de la famille **uncertainty sampling** (p. 12-15) de Settles, appliquée à un problème de classification binaire.
-",,,,,,,,9cb83bd394b8ebc9,,,,,,,,,,,,,,,
+",,,,,,,,a17f59cffb63c48e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,jy4ls15db6,markdown,fr,29d023fe98198c8c,"### Implementation de l'uncertainty sampling
 
 Nous calculons l'entropie pour chaque item afin d'identifier ceux qui beneficieraient le plus d'annotations supplementaires. L'entropie est maximale (1.0) quand la distribution est 50/50, et nulle quand il y a consensus parfait.",,,,,,,,29d023fe98198c8c,,,,,,,,,,,,,,,
@@ -15918,20 +16017,22 @@ for (int i = 0; i < nItems; i++)
 
 var prioritaire = incertitudes.OrderByDescending(x => x.entropie).First();
 Console.WriteLine($""\n=> Item {prioritaire.item} devrait etre annote en priorite (entropie max)"");",,,,,,,,62be4f8f95d457ea,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,1uydzcj0s2j,markdown,fr,d545cd132d0b8424,"### Analyse de l'apprentissage actif
+MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,1uydzcj0s2j,markdown,fr,6232c62acd1b987f,"### Analyse de l'apprentissage actif
 
 **Résultats d'entropie** :
 
-| Item | Votes (0:1) | Entropie | Incertitude |
+| Item | Votes (0:1) | Entropie des votes | Désaccord des annotateurs |
 |------|-------------|----------|-------------|
-| 1 | 4:0 | 0.000 | **Nulle** (consensus total) |
-| 0, 2, 3, 4 | 1:3 ou 3:1 | 0.811 | **Égale** (même distribution 75/25) |
+| 1 | 4:0 | 0.000 | **Nul** (consensus total) |
+| 0, 2, 3, 4 | 1:3 ou 3:1 | 0.811 | **Égal** (même distribution 75/25) |
 
 **Observations** :
 
-1. **Item 1 exclu** : Consensus parfait → pas besoin d'annotation supplémentaire
-2. **Items 0, 2, 3, 4 équivalents** : Même niveau d'incertitude (1 dissident sur 4)
+1. **Item 1 en dernier** : Consensus parfait, c'est l'item le moins urgent à réannoter
+2. **Items 0, 2, 3, 4 à égalité** : Même désaccord entre annotateurs (1 dissident sur 4)
 3. **Choix arbitraire** : L'algorithme sélectionne Item 0 (premier dans l'ordre)
+
+**Ce que cette entropie ne mesure pas** : elle compte les votes sans regarder qui les a émis. L'incertitude du modèle est l'entropie **postérieure**, où chaque vote pèse selon la capacité de son auteur. Le jumeau PyMC la calcule sur les mêmes labels : 0.398 bit pour les items 0 et 2, 0.173 bit pour les items 3 et 4. Les quatre items ne sont donc pas équivalents, et ce sont les items 0 et 2 qu'il faudrait annoter en priorité.
 
 **Stratégies d'amélioration** :
 
@@ -15942,7 +16043,7 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,1uydzcj0s2j,m
 | **Diversité workers** | Solliciter des workers différents |
 | **Gold questions** | Mélanger des items connus pour évaluer les workers |
 
-**Note** : Avec une entropie max de 1.0 (50/50), une entropie de 0.811 correspond à une distribution 75/25 (1 dissident sur 4), soit 25% de désaccord.",,,,,,,,d545cd132d0b8424,,,,,,,,,,,,,,,
+**Note** : Avec une entropie max de 1.0 (50/50), une entropie de 0.811 correspond à une distribution 75/25 (1 dissident sur 4), soit 25% de désaccord.",,,,,,,,6232c62acd1b987f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,38d86fc6,markdown,fr,f302433c57937e47,"## 8. Exemple guide : Crowdsourcing d'Images
 
 ### Enonce
@@ -16049,7 +16150,7 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,bxehgfxq8di,m
 - Ne détecte pas les **biais corrélés** entre workers
 - Nécessite des **gold questions** (items de vérité connue) pour calibrer
 - Un modèle Honest Worker donnerait des estimations plus conservatrices",,,,,,,,ab80705b46d3cb42,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,51d165a2,markdown,fr,15aeda20abfe1c42,"## 9. Resume et Guide de Choix
+MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,51d165a2,markdown,fr,c20d43c68224f0a5,"## 9. Resume et Guide de Choix
 
 ### Comparaison des modèles
 
@@ -16057,9 +16158,11 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,51d165a2,mark
 |---------|------------------|---------------|---------------|-----------|
 | **Simplicite** | très simple | Simple | Moyen | Complexe |
 | **Annotations requises** | Quelques | ~5/item | ~10/item | ~20/item |
-| **Biais detectes** | Non | Non | Oui | Oui |
+| **Biais detectes** | Non | Non | Oui | Non testé ici |
 | **Nouveaux workers** | - | Cold start | Cold start | Via communaute |
 | **Scalabilite** | Excellente | Bonne | Moyenne | Moyenne |
+
+La colonne Community renvoie au modèle de la section 6, déclaré mais non inféré. Avec une seule capacité par communauté, il ne décrit pas un biais par classe : il faudrait une matrice de confusion par communauté.
 
 ### Concepts clés
 
@@ -16086,8 +16189,8 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,51d165a2,mark
 
 ## Prochaine étape
 
-Dans [Infer-13-Sequences](Infer-13-Sequences.ipynb), nous explorerons les Hidden Markov Models (HMM), l'algorithme de Viterbi, et l'application au motif finding en bioinformatique.",,,,,,,,15aeda20abfe1c42,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,936ismvm29v,markdown,fr,f439cd3b980e8a46,"## References completes et sources canoniques
+Dans [Infer-13-Sequences](Infer-13-Sequences.ipynb), nous explorerons les Hidden Markov Models (HMM), l'algorithme de Viterbi, et l'application au motif finding en bioinformatique.",,,,,,,,c20d43c68224f0a5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,936ismvm29v,markdown,fr,6659a7c98ff25183,"## References completes et sources canoniques
 
 Les modèles présentés dans ce notebook s'inscrivent dans une lignée bien identifiée de la littérature sur l'agrégation de labels bruités. Les **sources primaires** et **syntheses pedagogiques** utilisees comme reference sont les suivantes.
 
@@ -16096,8 +16199,8 @@ Les modèles présentés dans ce notebook s'inscrivent dans une lignée bien ide
 | Reference | Annee | Contribution |
 |-----------|-------|--------------|
 | Dawid & Skene, *Maximum likelihood estimation of observer error-rates using the EM algorithm*, **Journal of the Royal Statistical Society, Series A** 142(3):257-286 | 1979 | Première formulation EM de l'agrégation de labels avec matrice de confusion par worker. Inspire directement le modèle **Honest Worker** et le modèle **Biased Worker**. |
-| Raykar, Yu, Zhao, Valadez, Florin, Bogoni & Moy, *Learning from Crowds*, **Journal of Machine Learning Research** 11:1297-1332 | 2010 | Formalisation bayésienne avec prior Beta sur la matrice de confusion. Justifie le choix de `Variable.Beta(2,1)` et `Variable.Dirichlet(10,1)` dans ce notebook. |
-| Karger, Oh & Shah, *Iterative Learning from Crowds*, **NIPS Workshop on Computational Social Science and the Wisdom of Crowds** | 2011 | Algorithme itératif à garantie de convergence pour l'agrégation ; inspire la structure **modèle Community** et le critère information gain de la section 7. |
+| Raykar, Yu, Zhao, Valadez, Florin, Bogoni & Moy, *Learning from Crowds*, **Journal of Machine Learning Research** 11:1297-1332 | 2010 | Formalisation probabiliste avec des priors Beta sur la sensibilité et la spécificité des annotateurs. |
+| Karger, Oh & Shah, *Iterative Learning for Reliable Crowdsourcing Systems*, **NIPS 24** | 2011 | Attribution non adaptative des tâches et inférence itérative par messages (tâches binaires). |
 | Whitehill, Wu, Bergsma, Barber & Moors, *Whose Vote Should Count More: Optimal Integration of Labels from Labelers of Unknown Expertise*, **NIPS** | 2009 | Modèle **GLAD** combinant capacité du worker et difficulté de l'item. Mentionné comme extension dans la section Comparative. |
 | Kim & Ghahramani, *Bayesian Classifier Combination*, **Proceedings of ICML** | 2012 | Modèle **BCC** = version bayésienne de Dawid-Skene avec hiérarchie sur les hyper-paramètres. Mentionné dans la section Comparative. |
 
@@ -16121,8 +16224,8 @@ Les modèles de ce notebook sont déployés à grande échelle dans l'industrie 
 | **Moderation** | Filtrage de contenu | Spam, contenu inapproprié (réseaux sociaux) |
 | **IA generative** | **RLHF** (Reinforcement Learning from Human Feedback) | Alignement de LLMs (Ouyang et al. 2022, *Training language models to follow instructions with human feedback*, arXiv:2203.02155) |
 
-> **Fidélité aux sources** : Les équations et les choix de prior (Beta(2,1), Dirichlet(10,1), structure hiérarchique Community) sont alignés sur **Dawid-Skene 1979** et **Raykar 2010**. La structure du critère information gain suit **Karger 2011**. Les applications ci-dessus sont données pour le contexte industriel (et non comme références mathématiques).
-",,,,,,,,f439cd3b980e8a46,,,,,,,,,,,,,,,
+> **Fidélité aux sources** : Les matrices de confusion suivent **Dawid-Skene 1979**, et l'usage d'un prior Beta suit **Raykar 2010**. Les valeurs Beta(2,1) et Dirichlet(10,1) et la structure Community sont des choix de ce notebook. Les applications ci-dessus sont données pour le contexte industriel (et non comme références mathématiques).
+",,,,,,,,6659a7c98ff25183,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-12-Crowdsourcing-CSharp.ipynb,b17cc710,markdown,fr,4f26cc0637b3d6e7,"## 10. Exercice : Crowdsourcing avec Annotateurs d'Expertise Variable
 
 ### Enonce
@@ -21648,7 +21751,7 @@ des vraisemblances maximisées pénalisées du nombre de paramètres (BIC : chaq
 supplémentaire doit payer sa flexibilité, c'est le rasoir d'Occam rendu comptable). Le **Bayes
 factor**, qui donne la version en vraisemblance marginale de ce même arbitrage, est l'objet
 d'[Infer-09](Infer-09-Model-Selection-CSharp.ipynb).",,,,,,,,6be1dc86e7f59bad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-17-Change-Point-CSharp.ipynb,388b1f4b,code,fr,93224c9420e4747a,"// Entropie (bits) du postérieur de cp sur la serie AVEC rupture
+MyIA.AI.Notebooks/Probas/Infer/Infer-17-Change-Point-CSharp.ipynb,388b1f4b,code,fr,4c0c6f0c849f7e9d,"// Entropie (bits) du postérieur de cp sur la serie AVEC rupture
 double Hcp = 0.0, HmaxReel = Math.Log(N, 2);
 for (int i = 0; i < N; i++) { double p = cpPost[i]; if (p > 1e-12) Hcp -= p * Math.Log(p, 2); }
 
@@ -21681,8 +21784,8 @@ Console.WriteLine($""Serie AVEC rupture   : H(cp) = {Hcp,6:F3} bits / {HmaxReel:
 Console.WriteLine($""Controle SANS rupture : H(cp) = {Hctrl,6:F3} bits / {HmaxCtrl:F3}  =>  information = {HmaxCtrl - Hctrl,5:F3} bits"");
 Console.WriteLine();
 Console.WriteLine(""=> Vraie rupture : H -> 0 (localisation quasi certaine)."");
-Console.WriteLine(""=> Pur bruit    : H reste BAS mais non nul -- le modele SURAJUSTE une coupure spurieuse."");
-Console.WriteLine(""=> Test decisif (vraie rupture vs bruit) : Bayes factor (cf. Infer-09), pas la seule entropie."");",,,,,,,,93224c9420e4747a,,,,,,,,,,,,,,,
+Console.WriteLine(""=> Pur bruit    : H tres bas ici, mais c'est l'approximation EP qui se resserre (le posterieur exact est presque plat)."");
+Console.WriteLine(""=> Test decisif (vraie rupture vs bruit) : Bayes factor (cf. Infer-09), pas la seule entropie."");",,,,,,,,4c0c6f0c849f7e9d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-17-Change-Point-CSharp.ipynb,17e51e19,code,fr,5e2da55dc2b0394e,"// --- Comparaison explicite : baseline triviale (aucun point) contre le modele a rupture ---
 // Critere de selection : vraisemblance maximale penalisee par le nombre de parametres (BIC).
 //   BIC = -2 ln L + k ln n        Delta = BIC(trivial) - BIC(rupture)
@@ -21757,7 +21860,7 @@ foreach (double d in decalages) {
     Array.Sort(vals);
     Console.WriteLine($""{d,12:F2}{somme / reps,16:F2}{vals[reps / 2],10:F2}{100.0 * gagne / reps,12:F1} %"");
 }",,,,,,,,5e2da55dc2b0394e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-17-Change-Point-CSharp.ipynb,d1a4682a,markdown,fr,8d9a1baa999fa011,"**Lecture.** Le tableau ci-dessus classe les deux séries, et il ne les classe pas de la même
+MyIA.AI.Notebooks/Probas/Infer/Infer-17-Change-Point-CSharp.ipynb,d1a4682a,markdown,fr,fa961bb5375547ac,"**Lecture.** Le tableau ci-dessus classe les deux séries, et il ne les classe pas de la même
 façon. Sur la série **avec** rupture, le modèle à deux régimes l'emporte largement : la coupe
 retrouvée tombe au voisinage du point réel, et le gain de vraisemblance dépasse de très loin la
 pénalité de paramètres. Sur le **contrôle** (pur bruit), c'est la baseline triviale qui passe
@@ -21765,9 +21868,11 @@ devant — d'une marge étroite, mais devant : la vraisemblance du modèle à ru
 et c'est la pénalité BIC qui renverse le verdict.
 
 C'est le résultat à retenir, et il est plus serré que le titre de la section ne le laissait
-attendre. Une entropie basse sur du bruit (~0,7 bit contre ~0,02 sur la vraie rupture) ne dit donc
-pas qu'une rupture existe : elle dit que le modèle a placé sa coupe quelque part, ce qu'il fait de
-toute façon quand on le lui demande. Ce qui discrimine n'est pas la concentration du postérieur,
+attendre. L'entropie basse affichée sur le bruit (~0,7 bit contre ~0,02 sur la vraie rupture) vient de
+l'**approximation EP** : le postérieur exact de ce modèle, calculé sur ces mêmes données par
+intégration numérique, est presque plat. EP remplace des lois compliquées par des lois simples et
+peut ainsi se resserrer à tort quand la position de la coupe est très incertaine. Une concentration
+affichée ne prouve donc pas qu'une rupture existe. Ce qui discrimine n'est pas la concentration du postérieur,
 mais l'arbitrage entre gain de vraisemblance et paramètres supplémentaires — ici quatre pour le
 modèle à rupture (deux moyennes, une **variance partagée** par les deux régimes, et la
 localisation) contre deux pour la baseline.
@@ -21783,7 +21888,7 @@ que la forme de la série.
 
 Le mécanisme est celui étudié dans [Infer-09 (Sélection de modèles)](Infer-09-Model-Selection-CSharp.ipynb),
 qui en donne la version en vraisemblance marginale (Bayes factor) là où l'on compare ici des
-vraisemblances maximisées pénalisées.",,,,,,,,8d9a1baa999fa011,,,,,,,,,,,,,,,
+vraisemblances maximisées pénalisées.",,,,,,,,fa961bb5375547ac,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-17-Change-Point-CSharp.ipynb,9d45bf2f,markdown,fr,ebb961959a70d531,"## 5. Exercices
 
 Les trois exercices ci-dessous exploitent le même idiome `DiscreteUniform` + `If/IfNot` sur une
@@ -21835,7 +21940,7 @@ fort ou une longue série le resserre. Quantifiez la transition.",,,,,,,,3c5b9a1
 MyIA.AI.Notebooks/Probas/Infer/Infer-17-Change-Point-CSharp.ipynb,8fdbb0ca,code,fr,2393154e51b45c31,"// Exercice 3 : robustesse au signal et a N (a completer)
 // TODO etudiant : boucler sur delta dans {1, 2, 4}, mesurer H(cp) a chaque fois.
 Console.WriteLine(""Exercice 3 a completer : robustesse du posterieur au signal et a la taille."");",,,,,,,,2393154e51b45c31,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-17-Change-Point-CSharp.ipynb,40705fce,markdown,fr,de96ef55b2e98411,"## Conclusion
+MyIA.AI.Notebooks/Probas/Infer/Infer-17-Change-Point-CSharp.ipynb,40705fce,markdown,fr,aa273a0c50ce8941,"## Conclusion
 
 Le **point de rupture** complète la famille des séquences temporelles du corpus :
 
@@ -21851,7 +21956,7 @@ que n'exploite aucun autre notebook de l'arc. C'est aussi le chaînon naturel ve
 [Infer-5 (Causal)](Infer-05-Causal-Inference-CSharp.ipynb) : un point de rupture est un changement de
 **mécanisme générateur**, exactement ce que l'inférence causale cherche à détecter (rupture dans
 $p(Y \mid do(X))$), et vers la sélection de modèles ([Infer-09](Infer-09-Model-Selection-CSharp.ipynb)),
-où la concentration du postérieur joue le rôle d'un Bayes factor.
+où un Bayes factor tranche ce que la concentration du postérieur ne permet pas de trancher.
 
 **Pour aller plus loin.** Plusieurs ruptures (exercice 1) ; ruptures de variance (exercice 2) ;
 nombre de ruptures inconnu — Barry & Hartigan (Barry, D. & Hartigan, J. A., 1993, « A Bayesian Analysis
@@ -21880,8 +21985,8 @@ exact et efficace pour un nombre quelconque de ruptures ; ou la **détection en 
 - Murphy, K. P. (2012), *Machine Learning: A Probabilistic Perspective*, MIT Press, chap. 18 « Continuous Latent Variables » — pour la conjugaison gaussienne et la structure de message-passing.
 - Relation à la série : [Infer-5 (Causal)](Infer-05-Causal-Inference-CSharp.ipynb) (rupture de mécanisme générateur),
   [Infer-09 (Model Sélection)](Infer-09-Model-Selection-CSharp.ipynb) (Bayes factor pour trancher vraie rupture vs surajustement),
-  [Infer-13 (HMM)](Infer-13-Sequences.ipynb) et [Infer-16 (Kalman)](Infer-16-Kalman-Filter-CSharp.ipynb) (états récurrents).",,,,,,,,de96ef55b2e98411,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-18-Survival-Analysis-CSharp.ipynb,62712df6,markdown,fr,a6f6d28c45aa7e40,"# Infer-18 — Analyse de survie / fiabilite bayesienne : inferer le temps jusqu'a un événement
+  [Infer-13 (HMM)](Infer-13-Sequences.ipynb) et [Infer-16 (Kalman)](Infer-16-Kalman-Filter-CSharp.ipynb) (états récurrents).",,,,,,,,aa273a0c50ce8941,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-18-Survival-Analysis-CSharp.ipynb,62712df6,markdown,fr,b3aa530ede6b4a53,"# Infer-18 — Analyse de survie / fiabilite bayesienne : inferer le temps jusqu'a un événement
 
 > **Corpus bayesien Infer.NET.** Ce notebook (18e du corpus) ouvre la famille des
 > **modèles de duree** (time-to-event) : la quantite centrale n'est plus une moyenne ou un compte,
@@ -21890,6 +21995,12 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-18-Survival-Analysis-CSharp.ipynb,62712df6,
 > ([Infer-13 HMM](Infer-13-Sequences.ipynb), [Infer-16 Kalman](Infer-16-Kalman-Filter-CSharp.ipynb),
 > [Infer-17 Change-Point](Infer-17-Change-Point-CSharp.ipynb)) par le cas ou l'observation n'est pas un
 > etat recurrent mais un **delai unique** avant événement.
+>
+> **Variante Python** : [PyMC-18 — Analyse de survie](../PyMC/PyMC-18-Survival-Analysis-Python.ipynb).
+> Les deux notebooks partagent le terrain de comparaison (temps de survie, lois exponentielle
+> et Weibull), mais pas exactement les mêmes inférences : Infer.NET traite la forme Weibull par
+> transformation et balayage, tandis que PyMC estime directement `k` par NUTS et compare les
+> modèles par LOO. Consultez chaque notebook pour le détail de sa méthode.
 
 **Plan.** (1) Pourquoi un modèle dedie aux durees. (2) Le modèle exponentiel (cas conjugue).
 (3) Fonction de survie predictive en forme fermee. (4) Le modèle de Weibull via une astuce de
@@ -21902,7 +22013,7 @@ comparaison de modèles).
 | [Infer-17-Change-Point-CSharp](Infer-17-Change-Point-CSharp.ipynb) | - |
 
 ***
-",,,,,,,,a6f6d28c45aa7e40,,,,,,,,,,,,,,,
+",,,,,,,,b3aa530ede6b4a53,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-18-Survival-Analysis-CSharp.ipynb,25f729d4,markdown,fr,e5e426e9e2e68cf3,"## 1. Motivation : pourquoi pas une gaussienne ?
 
 Un ingenieur fiabilite observe les **durees de vie** (en heures) de `N` composants identiques
@@ -22117,20 +22228,20 @@ reflete cette même surestimation de `eta`. Ce n'est pas un defaut de la méthod
 d'echantillonnage a `N = 60` ; l'apport pedagogique est ailleurs : **toute la richesse de Weibull
 (usure, rodage) est accessible sans payer le cout d'une inference EP sur la forme**, des lors que
 l'on fixe `k` (ou qu'on le choisit par balayage, section suivante).",,,,,,,,c02ff855ea182680,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-18-Survival-Analysis-CSharp.ipynb,876c6bfc,markdown,fr,1e9d98b13407f054,"## 6. Sélection de la forme k : balayage par log-vraisemblance predictive
+MyIA.AI.Notebooks/Probas/Infer/Infer-18-Survival-Analysis-CSharp.ipynb,876c6bfc,markdown,fr,c3d9fc52d71aa9da,"## 6. Sélection de la forme k : balayage par log-vraisemblance
 
 Comment choisir `k` sans payer le cout d'une inference EP sur la forme ? On **balaye** `k` sur
-une grille et, pour chaque `k`, on calcule la **log-vraisemblance predictive** (leave-one-out
-approchee) du jeu observe : pour chaque duree `T_i`, la densite Weibull evaluee avec le postieur
-entraene sur les autres. Le `k` qui maximise cette score est le meilleur compromis biais/variance.
+une grille et, pour chaque `k`, on calcule la **log-vraisemblance sur les données d'ajustement** :
+le postérieur est estimé sur toutes les durées, puis la densité Weibull est évaluée sur ces mêmes durées.
+Ce n'est pas un leave-one-out. Le `k` qui maximise ce score est celui qui ajuste le mieux le jeu observé.
 
 Sur le jeu exponentiel (taux constant), `k ≈ 1` doit gagner ; sur le jeu Weibull `k = 1.8`,
-c'est `k ≈ 1.8` qui doit gagner. C'est un test de coherence interne.",,,,,,,,1e9d98b13407f054,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-18-Survival-Analysis-CSharp.ipynb,71468adb,code,fr,32abd54a42700315,"// Balayage de k : pour chaque k, log-vraisemblance predictive (LOO approchee).
+c'est `k ≈ 1.8` qui doit gagner. C'est un test de coherence interne.",,,,,,,,c3d9fc52d71aa9da,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-18-Survival-Analysis-CSharp.ipynb,71468adb,code,fr,e8df1b53fb5000b2,"// Balayage de k : pour chaque k, log-vraisemblance sur les donnees d'ajustement.
 double ShapeScore(double k, double[] data)
 {
     // Posterieur du taux transforme r sur TOUT le jeu, densite Weibull evaluee en chaque point.
-    // (approximation LOO : le postieur est peu sensible a un seul point quand N est grand.)
+    // (Ce n'est pas un leave-one-out : chaque point evalue a aussi servi a estimer r.)
     double rMean = InferWeibullRate(k, data, out Gamma rPost);
     double A_ = rPost.Shape, B_ = rPost.Rate;
     // Densite de T_i sous Weibull(k, eta) avec eta = r^{-1/k}, r ~ Gamma(A,B).
@@ -22146,7 +22257,7 @@ double ShapeScore(double k, double[] data)
     return lp;
 }
 
-Console.WriteLine(""=== Selection de la forme k (log-vraisemblance predictive) ==="");
+Console.WriteLine(""=== Selection de la forme k (log-vraisemblance sur les donnees d'ajustement) ==="");
 Console.WriteLine($""{""k"",5}  {""score Exp"",12}  {""score Weibull"",14}"");
 var ks = new[] { 0.8, 1.0, 1.2, 1.5, 1.8, 2.0, 2.5 };
 double bestExp = double.NegativeInfinity, bestWei = double.NegativeInfinity;
@@ -22160,7 +22271,7 @@ foreach (var k in ks)
     if (sw > bestWei) { bestWei = sw; kWei = k; }
 }
 Console.WriteLine($""\n  k* (jeu exponentiel) = {kExp:F1}  (attendu ~1.0)"");
-Console.WriteLine($""  k* (jeu Weibull)     = {kWei:F1}  (attendu ~1.8)"");",,,,,,,,32abd54a42700315,,,,,,,,,,,,,,,
+Console.WriteLine($""  k* (jeu Weibull)     = {kWei:F1}  (attendu ~1.8)"");",,,,,,,,e8df1b53fb5000b2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-18-Survival-Analysis-CSharp.ipynb,bb31ff41,markdown,fr,c1e6303c7f0e67e1,"### Lecture : le balayage recupere la vraie forme et distingue les deux regimes
 
 Le test de coherence reussit sur les deux jeux :
@@ -22356,23 +22467,22 @@ est-il prefere de facon decisive (`log BF > 5`) ?",,,,,,,,e2da36542098cbc2,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-18-Survival-Analysis-CSharp.ipynb,8f861db9,code,fr,b51d07967dd6b5ff,"// Exercice 2 : facteur de Bayes exponentiel vs Weibull (a completer)
 // TODO etudiant : vraisemblance marginale par k, rapport BF, seuil en N.
 Console.WriteLine(""Exercice 2 a completer : facteur de Bayes exponentiel vs Weibull."");",,,,,,,,b51d07967dd6b5ff,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-18-Survival-Analysis-CSharp.ipynb,i19-exo3-md,markdown,fr,40aeb84280eda996,"### Exercice 3 — Sensibilite au taux de censure
+MyIA.AI.Notebooks/Probas/Infer/Infer-18-Survival-Analysis-CSharp.ipynb,i19-exo3-md,markdown,fr,a101683c63c2bd01,"### Exercice 3 — Sensibilite au taux de censure
 
 L'exemple de la section 7 fixe `c* = 800` h (~45 % de censures). Refaites tourner le trio
 naif / censure / Kaplan–Meier pour `c*` dans {600, 1000, 1400} h et rapportez le biais relatif du
 naif, `S_naif(1500) / S_verite(1500)`, en fonction de la fraction censurée.
 
 - **Indice :** seul `cStar` change — encapsulez la construction du jeu et les deux modèles dans
-  une méthode `ComparerCensure(double cStar)` et bouclez. A `c* = 1400` h, peu de censures
-  subsistent et le biais naif devient petit : le phenomene est *non lineaire* en la fraction
-  censurée.
+  une méthode `ComparerCensure(double cStar)` et bouclez. Plus `c*` recule, moins il reste de durées censurées et plus le biais naïf se
+  réduit : relevez ce qu'il en reste à 1400 h avant de le juger négligeable.
 - **Étape 1 :** ecrire la boucle sur les trois valeurs de `c*`.
-- **Étape 2 :** rapporter fraction censurée et biais relatif pour chaque `c*`.",,,,,,,,40aeb84280eda996,,,,,,,,,,,,,,,
+- **Étape 2 :** rapporter fraction censurée et biais relatif pour chaque `c*`.",,,,,,,,a101683c63c2bd01,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-18-Survival-Analysis-CSharp.ipynb,i19-exo3-stub,code,fr,aba5cbc694c53363,"// Exercice 3 : sensibilite du biais naif au taux de censure (a completer)
 // TODO etudiant : boucler sur cStar in {600, 1000, 1400}, recalculer lambda_naif / lambda_censure
 // et le biais relatif S_naif(1500)/S_verite(1500) en fonction de la fraction censurée.
 Console.WriteLine(""Exercice 3 a completer : sensibilite du biais naif au taux de censure."");",,,,,,,,aba5cbc694c53363,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-18-Survival-Analysis-CSharp.ipynb,2c52015b,markdown,fr,a8a0aaf1d101d547,"## Conclusion
+MyIA.AI.Notebooks/Probas/Infer/Infer-18-Survival-Analysis-CSharp.ipynb,2c52015b,markdown,fr,6eb5b0a29ff9ab4e,"## Conclusion
 
 L'analyse de survie complete la famille des modèles temporels du corpus Infer :
 
@@ -22391,7 +22501,7 @@ L'analyse de survie complete la famille des modèles temporels du corpus Infer :
   predictive se ramene a une **forme fermée** `(B/(B+t))^A` (transformee de Laplace du Gamma).
 - Le cas **Weibull** se ramene a l'exponentiel par **transformee** `U = T^k` des que `k` est fixe,
   evitant la fragilite de EP sur la forme. On choisit `k` par balayage (log-vraisemblance
-  predictive), non par inference directe.
+  sur les données d'ajustement), non par inference directe.
 - La censure, la regression AFT et la sélection par facteur de Bayes sont les prolongements
   naturels (exercices).
 
@@ -22419,7 +22529,7 @@ classiques au-dela de ce notebook.
   l'exponentielle), `Variable.Weibull`.
 - Relation a la serie : [Infer-11](Infer-11-Modeles-Hierarchiques-CSharp.ipynb) (modèles hiérarchiques),
   [Infer-17](Infer-17-Change-Point-CSharp.ipynb) (rupture — ou le taux change brusquement).
-",,,,,,,,a8a0aaf1d101d547,,,,,,,,,,,,,,,
+",,,,,,,,6eb5b0a29ff9ab4e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet-CSharp.ipynb,91b2356d,markdown,fr,67fe509cc306b4ea,"La sortie confirme la génération de la trajectoire et affiche les cinq premières observations : elles oscillent largement autour de zéro, bien au-delà de la dérive de 0,3 par pas. C’est le bruit du capteur, grand devant le bruit de dynamique, qui domine ici — et c’est précisément contre lui que le filtre devra faire mieux que la mesure brute.",,,,,,,,67fe509cc306b4ea,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet-CSharp.ipynb,567f4d95,markdown,fr,1ba0753cb3952408,"Le moteur EP a inféré toute la trajectoire sans lever la moindre exception, et sa variance postérieure finale reste nettement inférieure au bruit du capteur : le filtre a extrait de l’information de chaque observation bruitée. C’est exactement le résultat que l’oracle indépendant doit retrouver.",,,,,,,,1ba0753cb3952408,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet-CSharp.ipynb,55382595,markdown,fr,204b1a92121758cf,"L’oracle en forme fermée, qui ne partage aucun code avec Infer.NET, aboutit aux mêmes variances postérieures que le moteur EP : premier indice que les deux moteurs coïncident sur ce modèle conjugué, avant la comparaison pas à pas du paragraphe suivant.",,,,,,,,204b1a92121758cf,,,,,,,,,,,,,,,

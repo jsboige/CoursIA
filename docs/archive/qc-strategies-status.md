@@ -199,12 +199,12 @@ Full classification table in [Python/README.md](../MyIA.AI.Notebooks/QuantConnec
 
 | Notebook | Topic | Source |
 |----------|-------|--------|
-| `examples/Crypto-MultiCanal/research.ipynb` | Crypto MultiCanal analysis | QC project |
+| `examples/Crypto-MultiCanal/QCPartner-02-Research-Canaux-Multi-Echelles-Python.ipynb` | Crypto MultiCanal analysis | QC project |
 | `examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb` | Sector momentum deep research | QC project |
 | `examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python.ipynb` | Sector momentum robustness | QC project |
-| `kit-transitoire/01-ML-RandomForest/research.ipynb` | ML RF course example | QC project |
-| `kit-transitoire/02-ML-XGBoost/research.ipynb` | XGBoost course example | QC project |
-| `kit-transitoire/03-Framework-Composite/research.ipynb` | Composite framework example | QC project |
+| `kit-transitoire/01-ML-RandomForest/QCPartner-01-Research-ML-RandomForest-Python.ipynb` | ML RF course example | QC project |
+| `kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb` | XGBoost course example | QC project |
+| `kit-transitoire/03-Framework-Composite/QCPartner-01-Research-Framework-Composite-Python.ipynb` | Composite framework example | QC project |
 | `examples/Crypto-MultiCanal/QCPartner-01-Research-Archive-Python.ipynb` | Archive | QC project |
 
 ---
