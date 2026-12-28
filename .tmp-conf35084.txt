@@ -1,0 +1,18 @@
+== integrales-01-triangle-scalaire-c (integrales-01-triangle-scalaire-c.yaml)
+   OK         ja_demo: csharp=1.3427652838373603, python=1.3427652838373603, rust=1.342765283837337
+   OK         c0_demo: csharp=0.00850316049452, python=0.00850316049452, rust=0.008503160495
+   OK         jb_demo: csharp=1.3427652838373603, python=1.3427652838373603, rust=1.342765283837333
+   OK         jc_demo: csharp=1.3427652838373603, python=1.3427652838373603, rust=1.342765283837363
+   OK         iv_analytique: csharp=0.8692986025622281, python=0.8692986025622281, rust=0.8692986025622281
+   OK         table_1_1_3_voie_a: csharp=1.5626048257929726, python=1.5626048257929726, rust=1.5626048257929457
+   OK         permutation_1_2_3: csharp=1.2541386674114372, python=1.2541386674114372, rust=1.2541386674114352
+   OK         cl2_value: csharp=0.915965594177219, rust=0.9159655941772191 | absent pattern_not_found: python (Cl2 = 0.9159655941772190150546; motif de reference absent des sorties non vides ; autre forme possible)
+   OK         famille_90_j: csharp=1.831931188354438, python=1.831931188354438, rust=1.831931188354439
+   OK         famille_60_forme: csharp=2.343907238689459, python=2.343907238689459, rust=2.343907238689459
+   OK         special_60_forme: csharp=2.343907238689459, python=2.343907238689459, rust=2.3439072386894595
+   OK         special_90_forme: csharp=1.831931188354438, python=1.831931188354438, rust=1.8319311883544376
+   OK         controle_negatif_60: csharp=0.3333, python=0.3333, rust=0.3333
+   OK         controle_negatif_120: csharp=0.5, python=0.5, rust=0.5
+
+1 conforme(s), 0 divergence(s)
+exit=0

@@ -1,0 +1,81 @@
+===== CELL 0
+# L'intégrale triangle scalaire à une boucle — trois voies, contrôles et reconnaissance de constantes
+
+Ce carnet calcule **une** intégrale de Feynman : le *triangle scalaire* à une boucle (propagateurs internes sans masse), en dimension 4 euclidienne. C'est l'une des briques de base des corrections radiatives — et l'un des objets de la famille « 30 intégrales de Feynman » du harnais [BootLoops](https://github.com/BootLoops-ai/bootloops) (MIT), rapportée par Matthew Schwartz dans *Claude-shaped science* (2026). Il est la **veine V3** de la distillation [issue #20428](https://github.com/jsboige/CoursIA/issues/20428), après le carnet de marches ([Marches-01](../../../Probas/Applications/Marches/Marches-01-Retour-Polya-Watson-Python.ipynb), veine V1).
+
+Fil directeur, en trois gestes — les mêmes protocoles que le carnet V1, appliqués à un objet différent :
+
+1. **Trois voies de calcul** du même objet, chacune vérifiable : paramètres de Feynman (quadrature 2D), substitution homogène (rectangle), intégration analytique d'une variable (quadrature 1D) ;
+2. **Des contrôles qui mordent** : micro-contrôle de l'intégrale analytique, contrôle négatif qui *doit* échouer, point aveugle du contrôle identifié ;
+3. **Une reconnaissance de constantes** à anneau **déclaré avant la recherche** (protocole *constant-recognition*) : sur la famille isocèle, la forme fermée est identifiée puis certifiée à ~38 chiffres sur six angles — sans jamais inventer de constante.
+
+**Ce que ce carnet n'est pas** : une preuve. La certification est **numérique haute précision**, croisée sur des routes indépendantes — le §7 dit exactement ce que cela prouve, et ce que cela ne prouve pas.
+
+**Version Rust.** Ce jumeau reprend les trois voies (quadratures tanh–sinh en `f64`, primitive logarithmique sans annulation) et la famille isocèle, sans bibliothèque externe : `Cl2` est calculée par sa représentation intégrale et la constante de Catalan par la transformation d'Euler de la série de Leibniz. La précision est celle du `f64` (~15 chiffres décimaux significatifs) : la certification du carnet Python à ~38 chiffres (`dps = 40`) n'est pas reproduite ici ; les écarts affichés sont ceux de la précision de travail `f64`.
+
+**Prérequis** : le noyau `rust` (evcxr). Aucun bagage en théorie quantique des champs n'est requis : la dérivation de la représentation intégrale est faite au §1.
+
+===== CELL 8
+**Lecture.** La voie A rend $J(1, 2, 2{,}5) \approx 1{,}3427652838373603$ en quelques secondes : c'est la **référence** du carnet, mais aussi la plus lente — chaque point coûte une quadrature imbriquée. Les voies B et C devront reproduire ces mêmes chiffres, plus vite.
+
+===== CELL 26
+## 8. Exercices
+
+Trois exercices, du calcul guidé au protocole complet. Les cellules sont des squelettes : elles s'exécutent telles quelles (elles s'arrêtent proprement), à vous de les compléter.
+
+### Exercice 1 — Cauchy–Schwarz et réalisabilité euclidienne
+
+(a) *Sur papier* : à partir de $p_3 = -(p_1+p_2)$, montrez que $\gamma = |p_1+p_2|^2$ vérifie $(\sqrt{\alpha}-\sqrt{\beta})^2 \leq \gamma \leq (\sqrt{\alpha}+\sqrt{\beta})^2$ (indice : Cauchy–Schwarz sur $p_1 \cdot p_2$).
+
+(b) *Sur machine* : choisissez une cinématique **neuve** (hors des tables), vérifiez sa réalisabilité avec `triangle_reel`, puis calculez J par les trois voies à `dps = 30`. Attendu : trois valeurs identiques à la précision de travail.
+
+===== CELL 30
+### Exercice 3 — Le protocole complet : ré-identifier la constante 2
+
+Refaites, en miniature, la démarche du §6 — mais en **résolvant** au lieu de constater :
+
+1. Calculez $J(\psi_i)$ par la voie C sur six angles $\psi_i$ de votre choix (`dps = 40`) ;
+2. posez $b_i = J(\psi_i)\,\sin\psi_i$ et résolvez le système linéaire
+$$b_i \;=\; c_1\,\mathrm{Cl}_2(\psi_i) \;+\; c_2\,\mathrm{Cl}_2(2\psi_i) \;+\; c_3 \cdot 1$$
+sur les trois premiers angles (`mp.lu_solve`) ;
+3. les coefficients certifient-ils $(2, 0, 0)$ ? Vérifiez les **résidus** sur les trois angles restants, au niveau $10^{-35}$ ou mieux ; dans le cas contraire, appliquez la discipline : **refusez** (pas de constante inventée).
+
+===== CELL 32
+## À retenir
+
+Trois gestes, chacun vérifié dans ce carnet :
+
+1. **Définir l'objet** (§1) : la paramétrisation de Feynman du triangle scalaire donne $C_0 = J/16\pi^2$ avec $\Delta = \alpha x_1x_2 + \gamma x_1x_3 + \beta x_2x_3$.
+2. **Trois voies, contrôlées** (§2–§5) : quadrature 2D imbriquée, rectangle $(u,v)$, intégrale exacte en $v$ — accord à ~13 chiffres sur quatre cinématiques (dont un point de stress et un point non isocèle), micro-contrôle point par point, contrôle négatif mordant, symétrie de permutation vérifiée — et le **périmètre honnête** de ce que l'accord A/B/C prouve.
+3. **Une forme fermée** (§6) : $J(1,1,2-2\cos\psi) = 2\,\mathrm{Cl}_2(\psi)/\sin\psi$, certifiée à ~38 chiffres sur six angles, avec les cas exacts $2G$ et $\frac{4}{\sqrt{3}}\,\mathrm{Cl}_2(\pi/3)$ — identifiée dans un anneau **déclaré avant** la recherche, jamais devinée.
+
+Prolongements naturels : la **dérivation** analytique de cette forme fermée (§7, ouverte), et — côté série — la jonction avec le carnet de marches ([Marches-01](../../../Probas/Applications/Marches/Marches-01-Retour-Polya-Watson-Python.ipynb)) : l'un calcule une fonction de Green sur $\mathbb{Z}^d$ discret, l'autre sur une boucle continue ; les mêmes protocoles les traversent.
+
+===== CELL 33
+## Vérifiez votre compréhension
+
+1. Le carnet affiche $|J_A - J_B| = 0$ et $|J_A - J_C| = 0$. Qu'est-ce que cet accord prouve, et qu'est-ce qu'il ne prouve pas ?
+
+<details><summary>Réponse</summary>
+
+Il prouve que les trois voies (quadrature 2D imbriquée, rectangle $(u,v)$, intégrale exacte en $v$) calculent **le même objet** à la précision de travail (`f64`) — une erreur commune aux trois voies resterait invisible. Ce n'est **pas** une preuve formelle de la valeur de $J$ : le périmètre honnête du §5 et le §7 le disent explicitement — l'accord numérique certifie l'implémentation, pas l'identité mathématique.
+
+</details>
+
+2. Dans la famille isocèle, que vaut $J$ pour $\psi = 60°$ ($\gamma = 1$), et quelle est la forme fermée générale ?
+
+<details><summary>Réponse</summary>
+
+$J = 2.3439072386894589$, identifié au cas exact $\frac{4}{\sqrt{3}}\,\mathrm{Cl}_2(\pi/3)$ (affiché au §6). La forme fermée générale est $J(1,1,2-2\cos\psi) = 2\,\mathrm{Cl}_2(\psi)/\sin\psi$, certifiée à ~38 chiffres sur six angles ; le cas $\psi = \pi/2$ redonne $2G$, où $G$ est la constante de Catalan — le contrôle `clsin(2, pi/2) - G = 0` du §6.
+
+</details>
+
+3. Pourquoi l'anneau des constantes est-il **déclaré avant** la recherche d'identification ?
+
+<details><summary>Réponse</summary>
+
+Parce qu'une constante reconnue après coup n'a aucune valeur probante : avec assez de constantes dans l'anneau, toute valeur numérique s'approche d'une combinaison. Déclarer l'anneau d'abord (protocole *constant-recognition* de BootLoops, pratiqué au §6) transforme la reconnaissance $2G$ ou $\frac{4}{\sqrt{3}}\mathrm{Cl}_2(\pi/3)$ en un test falsifiable — c'est ce que le §7 appelle « certifié ».
+
+</details>
+
+

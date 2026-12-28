@@ -1,0 +1,46 @@
+WARN: 20 carnet(s) en deficit nouveau(s) HORS diff (non imputables a cette PR, ne bloquent pas) :
+  GenAI/HumorDetection/Humor-01-humor-intro-Rust.ipynb
+  IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15e-Bridge2-RecoverabilityAgency-CSharp.ipynb
+  ML/ApprentissageParRenforcement/RL-12-Distributional-RL-C51-CSharp.ipynb
+  ML/ApprentissageParRenforcement/RL-16-Dream-RSI-Rust.ipynb
+  Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb
+  Probas/Infer/Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet.ipynb
+  SciencesCalcul/Informatique/Cryptography/Cryptography-02-Du-Canal-Bruite-au-Canal-Adversarial-CSharp.ipynb
+  SciencesCalcul/Informatique/Cryptography/Cryptography-05-Logarithme-Discret-Courbes-Elliptiques-CSharp.ipynb
+Couverture de la barre de navigation -- 288 dossier(s), 2774 carnet(s) avec barre, 270 sans
+  dossiers utilisant la convention : 173  (dont 33 en deficit)
+  dossiers sans convention (hors mesure) : 115
+
+DEFICIT NOUVEAU -- 20 carnet(s) dans 11 dossier(s) :
+  GenAI/HumorDetection  (1 avec barre / 1 sans)
+    - GenAI/HumorDetection/Humor-01-humor-intro-Rust.ipynb
+  IIT/ICT-Series/ICT-15-IntegratedComplexity  (17 avec barre / 6 sans)
+    - IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15e-Bridge2-RecoverabilityAgency-CSharp.ipynb
+  ML/ApprentissageParRenforcement  (53 avec barre / 7 sans)
+    - ML/ApprentissageParRenforcement/RL-12-Distributional-RL-C51-CSharp.ipynb
+    - ML/ApprentissageParRenforcement/RL-16-Dream-RSI-Rust.ipynb
+  Probas/DecisionTheory/DecPyMC  (10 avec barre / 3 sans)
+    - Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb
+  Probas/Infer  (22 avec barre / 1 sans)
+    - Probas/Infer/Infer-16b-Modeles-Bayesiens-Dynamiques-DotNet.ipynb
+  SciencesCalcul/Informatique/Cryptography  (1 avec barre / 4 sans)
+    - SciencesCalcul/Informatique/Cryptography/Cryptography-02-Du-Canal-Bruite-au-Canal-Adversarial-CSharp.ipynb
+    - SciencesCalcul/Informatique/Cryptography/Cryptography-05-Logarithme-Discret-Courbes-Elliptiques-CSharp.ipynb
+  SciencesCalcul/Mathematiques/Geometry  (16 avec barre / 1 sans)
+    - SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-CSharp.ipynb
+  SciencesCalcul/Physique/Constructeur  (9 avec barre / 3 sans)
+    - SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-CSharp.ipynb
+    - SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Python.ipynb
+    - SciencesCalcul/Physique/Constructeur/Constructeur-03-Effacement-Bit-Rust.ipynb
+  SciencesCalcul/Physique/InformationQuantique  (3 avec barre / 6 sans)
+    - SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-CSharp.ipynb
+    - SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Python.ipynb
+    - SciencesCalcul/Physique/InformationQuantique/InfoQuant-01-Intrication-Werner-PPT-Distillation-Rust.ipynb
+    - SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-CSharp.ipynb
+    - SciencesCalcul/Physique/InformationQuantique/InfoQuant-02-Trois-Copies-Werner-Distillabilite-Python.ipynb
+    - SciencesCalcul/Physique/InformationQuantique/InfoQuant-05-Intrication-Liee-Bases-Produit-Inextensibles-Python.ipynb
+  SymbolicAI/Clips  (1 avec barre / 1 sans)
+    - SymbolicAI/Clips/CLIPS-01-Regles-Exactes-Versus-Appartenance-Floue-Python.ipynb
+  cross-series/AgentSystems  (8 avec barre / 2 sans)
+    - cross-series/AgentSystems/AgentSystems-02b-Perception-Active-Deux-Etapes-Python.ipynb
+exit=0

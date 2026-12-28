@@ -1,0 +1,3 @@
+FAIL: 1 NEW finding(s) vs baseline (imputables au diff):
+  [independent_chain] MyIA.AI.Notebooks/SciencesCalcul/Physique/Integrales
+exit=1

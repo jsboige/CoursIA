@@ -1,0 +1,5 @@
+Aucune paire pour la famille 'integrales'.
+Aucune paire pour la famille 'integrales'.
+Registre rebaseline : 0 paire(s) mise(s) a jour -> D:\Dev\CoursIA-int01\scripts\notebook_tools\twin_pairs.d
+Rappel : cette attestation est celle du notebook TEL QU'IL EST MAINTENANT. Tout strip outille ulterieur deplace le blob SHA -- si vous devez normaliser (strip_probe_banner / strip_machine_paths / scrub_papermill), refaites --update en dernier, apres (cf #8957).
+exit=0

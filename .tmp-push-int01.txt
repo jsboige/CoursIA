@@ -1,0 +1,7 @@
+remote: 
+remote: GitHub found 24 vulnerabilities on jsboige/CoursIA's default branch (3 critical, 8 high, 7 moderate, 6 low). To find out more, visit:        
+remote:      https://github.com/jsboige/CoursIA/security/dependabot        
+remote: 
+To https://github.com/jsboige/CoursIA.git
+   041b6aedf3..fc53232d4d  feature/integrales01-rust-20261227 -> feature/integrales01-rust-20261227
+exit=0
