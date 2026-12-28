@@ -4541,23 +4541,21 @@ theorem hashlife_correct_margin_of_static_frame (c : MacroCell) (k : Nat)
   hashlife_correct_margin_of_hcap c k h_central
     (fun t _ => hcap_of_static_frame _ (canonical_sortDedup _) hwin t)
 
-/-! ## Tranche 25 — L3 clos pour l'union de deux trajectoires apériodiques confinées
+/-! ## Tranche 25 — hcap et L3 de l'union de deux grilles apériodiques confinées
 
-Premier cas **composé apériodique** de la chaîne de #13483. L'union `g₁ ++ g₂` de deux
-parties dont les trajectoires restent **3-séparées** (`hsep`) est une grille unique :
-sa capture à tout instant est celle de la classe apériodique confinée
-(`hcap_of_static_frame`) appliquée à cette grille. La 3-séparation est la propriété
-définissante de la classe — c'est elle qui, au maillon suivant, autorisera à dériver le
-confinement de l'union du confinement des deux parties. Miroir apériodique de
-`hcap_of_union_periodic` (le maillon 2), sans l'hypothèse de période : la capture ne
-passe plus par la périodicité de l'union mais par le confinement statique de sa grille. -/
+Spécialisation de `hcap_of_static_frame` à une union `g₁ ++ g₂` : le confinement est
+supposé directement sur la grille union (`hwinU`), la canonicalité de l'union (`hcan`)
+aussi. Aucune hypothèse de séparation n'est utilisée ici — dériver le cadre de l'union
+des cadres des deux parties, par la 3-séparation et `mem_evolve_union_sep`, est le
+maillon 11 annoncé en Tranche 27. Objet jumeau de `hcap_of_union_periodic` (le
+maillon 2), sans son hypothèse de période ni la séparation qui porte sa preuve. -/
 
-/-- **hcap de l'union de deux trajectoires apériodiques confinées — le maillon 8.**
+/-- **hcap de l'union de deux grilles apériodiques — le maillon 8, cas spécialisé.**
     L'union `g₁ ++ g₂` est une grille ; `hcap_of_union_static` est la capture
-    `hcap_of_static_frame` de cette grille, portée par la structure de la classe
-    (3-séparation `hsep` + canonicalité de l'union `hcan`). -/
+    `hcap_of_static_frame` de cette grille, confinement de l'union supposé (`hwinU`)
+    et canonicalité de l'union (`hcan`) ; la 3-séparation des parties n'est pas une
+    hypothèse de ce théorème (dériver le cadre de l'union est le maillon 11). -/
 theorem hcap_of_union_static (g₁ g₂ : Grid)
-    (hsep : ∀ s, ∀ p ∈ evolve s g₁, ∀ r ∈ evolve s g₂, 3 ≤ chebDist p r)
     (hcan : Canonical (g₁ ++ g₂)) (t : Nat)
     (hwinU : ∀ r i : Nat, ∀ p ∈ evolve i (evolve r (g₁ ++ g₂)),
       (gridToMacroCellWithOffset (evolve r (g₁ ++ g₂))).1.1
@@ -4571,17 +4569,16 @@ theorem hcap_of_union_static (g₁ g₂ : Grid)
     jumpCapturedF (gridToMacroCellWithOffset (evolve t (g₁ ++ g₂))).2 = true :=
   hcap_of_static_frame (g₁ ++ g₂) hcan hwinU t
 
-/-- **L3 clos pour l'union de deux trajectoires apériodiques confinées : correction
-    Hashlife des unions apériodiques 3-séparées.** Corollaire d'assemblage miroir de
-    `hashlife_correct_margin_of_static_frame` : une MacroCell dont la grille rendue à
-    l'origine se scinde en deux parties 3-séparées, confinées dans un cadre statique,
-    est corrigée par `evolveHashlifeFast` sur tout horizon `2^k` sous `centralCorrect`.
-    Premier cas L3 **composé apériodique** de la chaîne (l'analogue apériodique de
-    `hashlife_correct_margin_of_union_periodic`, le maillon 2). -/
+/-- **L3 pour l'union de deux grilles apériodiques : correction Hashlife d'une union
+    confinée.** Corollaire d'assemblage de `hashlife_correct_margin_of_static_frame` :
+    une MacroCell dont la grille rendue à l'origine se scinde en deux parties
+    `g₁ ++ g₂`, avec confinement supposé sur l'union (`hwinU`) et canonicalité de
+    l'union (`hcan`), est corrigée par `evolveHashlifeFast` sur tout horizon `2^k`
+    sous `centralCorrect`. Aucune séparation des parties n'est supposée ; le cadre de
+    l'union dérivé des cadres des parties est le maillon 11. -/
 theorem hashlife_correct_margin_of_union_static (c : MacroCell) (k : Nat)
     (h_central : centralCorrect c k)
     (g₁ g₂ : Grid) (hsplit : c.toGrid (0, 0) = g₁ ++ g₂)
-    (hsep : ∀ s, ∀ p ∈ evolve s g₁, ∀ r ∈ evolve s g₂, 3 ≤ chebDist p r)
     (hcan : Canonical (g₁ ++ g₂))
     (hwinU : ∀ r i : Nat, ∀ p ∈ evolve i (evolve r (g₁ ++ g₂)),
       (gridToMacroCellWithOffset (evolve r (g₁ ++ g₂))).1.1
@@ -4596,7 +4593,7 @@ theorem hashlife_correct_margin_of_union_static (c : MacroCell) (k : Nat)
   refine hashlife_correct_margin_of_hcap c k h_central ?_
   intro t _
   rw [hsplit]
-  exact hcap_of_union_static g₁ g₂ hsep hcan t hwinU
+  exact hcap_of_union_static g₁ g₂ hcan t hwinU
 
 /-! ## Tranche 27 — décharge par boîte statique du cadre apériodique
 
