@@ -1,0 +1,13 @@
+date: '2026-12-28'
+by: myia-po-2024:CoursIA
+python_sha: 3a14d6e6e240f2ca2ea9c4a9f0c4842206df8b4f
+csharp_sha: f148b33a56a1cb1cb07e4f97970766347bc0f9f4
+content_python_sha: 77bf2d5df79659c602233a5094efaa43af100699d24fed44952304f925c7b33f
+content_csharp_sha: 7d21522658217727adaa5558790a18859397450f684585feff8a0a50284d0457
+reason: 'PR #35073 : reconciliation apres #35111 -- carnet 13 repris depuis main (coeur
+  CFR OpenSpiel dans le carnet, section 11), cellule de travail des exercices 6/7/8
+  reinseree, enonce section 10 renvoie vers les trois cellules de travail ; reexecution
+  complete C.2 dans WSL (noyau gametheory-wsl, env coursia-wsl) 31/31 cellules 0 erreur
+  173,3 s, chemins papermill normalises par scrub_papermill_paths.py --stale-renames
+  ; cote C# byte-identique, parite semantic inchangee'
+audit_kind: manual
