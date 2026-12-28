@@ -37,37 +37,52 @@
       "blocked": "controle 1 : PR #35323 mergee sur main (mesure le 28/12 18:35Z : non satisfaite) ; controle 2 : check_memory_headroom.ps1 -NeedGB 16 doit rendre 0 (mesure le 28/12 18:37Z : ORANGE, exit 1)"
     },
     {
-      "id": "grpo-qwen3-8b-seed-0",
-      "vram_gib": 20.0,
-      "est_minutes": 355,
+      "id": "grpo-qwen35-9b-seed-0",
+      "vram_gib": 11.0,
+      "est_minutes": 550,
       "priority": 1,
       "issue": "jsboige/CoursIA#15293",
       "actor": "myia-ai-01:CoursIA-2",
-      "note": "Graine 0 du plan multi-seed (>= 4 graines parmi 0/1/7/42/99). Les graines 42 et 99 sont faites (journal du registre : fenetre du 2026-12-16 pour la 42, du 2026-12-24 pour la 99). Restent 0, 1 et 7. Duree mesuree : la graine 99 au meme seuil de protocole 20 a pris 21 254,3 s (354 min) sur le GPU 2 (journal du registre, 2026-12-25T04:46Z) ; l'estimation initiale de 420 min etait une valeur sans mesure. Commande relevee sur la graine 99 (meme seuil de protocole, comparabilite des graines exigee) ; le device est epingle par le plan.",
-      "source": "claim myia-ai-01:CoursIA-2 sur #15293 ; journal gpu-reservation myia-ai-01.jsonl ; duree : journal gpu-reservation myia-ai-01.jsonl (obs-1596deb7bac64820 / obs-97b1c4769ca25ff5)",
-      "cmd": "python -u MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/probe_15099_dapo_grpo.py run --model qwen3_8b --seed 0 --abort-if-no-signal 20"
+      "note": "SECOND BACKBONE de l'etage 8-14B : Qwen3.5-9B (arbitrage ai-01 du 2026-12-22, commentaire 7960032895 sur #15293). C'est le seul job du plan qui fait avancer l'acceptance de #15293 (« >= 4 graines sur >= 2 backbones >= 8-9B ») : le bras Qwen3-8B est COMPLET (5 graines completes : 0, 1, 7, 42, 99 — tableau du doc P15293 et summary.json regenere), et le bras 9B n'a qu'un smoke de 3 steps, qui mesure un COUT et pas un signal. Cout observe : 247 s/step sur le smoke 9B ; 550 min par graine = estimation de planification, a recaler sur le wallclock du run reel. Besoin RAM hote non declare : la mesure du smoke Qwen3-8B est en cours, elle ne certifie pas encore le besoin du 9B.",
+      "source": "docs P15293_GRPO_8B_14B.md (« Verdict a ce budget ») ; arbitrage ai-01 du 2026-12-22 sur #15293 ; cout : scripts/results/m19_minicpm5_grpo/qwen35_9b_seed42_smoke.json (step_time 247,1 / 256,8 / 239,0 s) ; VRAM 11,0 Go = estimation (nvidia-smi : 9 892 MiB sur le harnais 8B NF4 le 28/12, plus delta estime de poids NF4 9B : 1,46 B parametres x 0,5 octet = 0,73 Go) ; besoin RAM hote en attente du smoke mesure en cours",
+      "cmd": "python -u MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/probe_15099_dapo_grpo.py run --model qwen35_9b --seed 0 --abort-if-no-signal 20",
+      "blocked": "Besoin RAM hote non mesure : smoke Qwen3-8B en cours. Avant le premier run complet, mesurer et declarer ram_gib avec sa source, puis check_memory_headroom.ps1 -NeedGB <ram_gib> doit rendre VERT."
     },
     {
-      "id": "grpo-qwen3-8b-seed-1",
-      "vram_gib": 20.0,
-      "est_minutes": 355,
+      "id": "grpo-qwen35-9b-seed-1",
+      "vram_gib": 11.0,
+      "est_minutes": 550,
       "priority": 1,
       "issue": "jsboige/CoursIA#15293",
       "actor": "myia-ai-01:CoursIA-2",
-      "note": "Graine 1 du plan multi-seed. Meme source que la graine 0. Duree mesuree : la graine 99 au meme seuil de protocole 20 a pris 21 254,3 s (354 min) sur le GPU 2 (journal du registre, 2026-12-25T04:46Z) ; l'estimation initiale de 420 min etait une valeur sans mesure. Commande relevee sur la graine 99 (meme seuil de protocole, comparabilite des graines exigee) ; le device est epingle par le plan.",
-      "source": "claim myia-ai-01:CoursIA-2 sur #15293 ; journal gpu-reservation myia-ai-01.jsonl ; duree : journal gpu-reservation myia-ai-01.jsonl (obs-1596deb7bac64820 / obs-97b1c4769ca25ff5)",
-      "cmd": "python -u MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/probe_15099_dapo_grpo.py run --model qwen3_8b --seed 1 --abort-if-no-signal 20"
+      "note": "Graine 1 du second backbone (meme protocole que la graine 0 : dataset DAPO, seuil de garde 20, budget 384). Meme source que la graine 0.",
+      "source": "meme source que grpo-qwen35-9b-seed-0",
+      "cmd": "python -u MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/probe_15099_dapo_grpo.py run --model qwen35_9b --seed 1 --abort-if-no-signal 20",
+      "blocked": "Besoin RAM hote non mesure : smoke Qwen3-8B en cours. Avant le premier run complet, mesurer et declarer ram_gib avec sa source, puis check_memory_headroom.ps1 -NeedGB <ram_gib> doit rendre VERT."
     },
     {
-      "id": "grpo-qwen3-8b-seed-7",
-      "vram_gib": 20.0,
-      "est_minutes": 355,
+      "id": "grpo-qwen35-9b-seed-7",
+      "vram_gib": 11.0,
+      "est_minutes": 550,
       "priority": 1,
       "issue": "jsboige/CoursIA#15293",
       "actor": "myia-ai-01:CoursIA-2",
-      "note": "Graine 7 du plan multi-seed. Meme source que la graine 0. Duree mesuree : la graine 99 au meme seuil de protocole 20 a pris 21 254,3 s (354 min) sur le GPU 2 (journal du registre, 2026-12-25T04:46Z) ; l'estimation initiale de 420 min etait une valeur sans mesure. Commande relevee sur la graine 99 (meme seuil de protocole, comparabilite des graines exigee) ; le device est epingle par le plan.",
-      "source": "claim myia-ai-01:CoursIA-2 sur #15293 ; journal gpu-reservation myia-ai-01.jsonl ; duree : journal gpu-reservation myia-ai-01.jsonl (obs-1596deb7bac64820 / obs-97b1c4769ca25ff5)",
-      "cmd": "python -u MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/probe_15099_dapo_grpo.py run --model qwen3_8b --seed 7 --abort-if-no-signal 20"
+      "note": "Graine 7 du second backbone (jeu de graines identique a celui du bras 8B : 0, 1, 7, 42). Meme source que la graine 0.",
+      "source": "meme source que grpo-qwen35-9b-seed-0",
+      "cmd": "python -u MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/probe_15099_dapo_grpo.py run --model qwen35_9b --seed 7 --abort-if-no-signal 20",
+      "blocked": "Besoin RAM hote non mesure : smoke Qwen3-8B en cours. Avant le premier run complet, mesurer et declarer ram_gib avec sa source, puis check_memory_headroom.ps1 -NeedGB <ram_gib> doit rendre VERT."
+    },
+    {
+      "id": "grpo-qwen35-9b-seed-42",
+      "vram_gib": 11.0,
+      "est_minutes": 550,
+      "priority": 1,
+      "issue": "jsboige/CoursIA#15293",
+      "actor": "myia-ai-01:CoursIA-2",
+      "note": "Graine 42 du second backbone (quatrieme graine du bras 9B : elle ferme le compte « >= 4 graines » de l'acceptance de #15293). Meme source que la graine 0.",
+      "source": "meme source que grpo-qwen35-9b-seed-0",
+      "cmd": "python -u MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/probe_15099_dapo_grpo.py run --model qwen35_9b --seed 42 --abort-if-no-signal 20",
+      "blocked": "Besoin RAM hote non mesure : smoke Qwen3-8B en cours. Avant le premier run complet, mesurer et declarer ram_gib avec sa source, puis check_memory_headroom.ps1 -NeedGB <ram_gib> doit rendre VERT."
     }
   ]
 }

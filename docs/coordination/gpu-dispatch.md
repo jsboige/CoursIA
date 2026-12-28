@@ -100,7 +100,31 @@ Le plan de dispatch du 28/12 route **les six jobs déclarés vers `myia-ai-01#gp
 | `sondes-m1-m2-fidelite` | 6 Go | `myia-po-2024#gpu0` | ASSIGNED — « reservation a publier par myia-po-2024:CoursIA » |
 | `grpo-qwen3-8b-seed-{0,1,7}` | 20 Go | `myia-ai-01#gpu2` | ASSIGNED — 8 Go < 20 Go demandés sur po-2024 |
 
+Le tableau ci-dessus est l'état du plan **à 20:27Z**, quand la demande GPU déclarait encore trois graines du bras 8B. La section suivante explique pourquoi ces trois entrées ont été remplacées le jour même.
+
 C'est la **visible dans la durée** que la mandature demande : une carte de 8 Go qui publie chaque jour devient une cible, et le plan y route le petit ; les 20 Go restent sur la grosse. Une observation par machine et par jour suffit à faire bouger le routage — mesuré, pas supposé.
+
+### Le job que le plan attendait : le second backbone de #15293
+
+Le plan lisait trois jobs « graines GRPO Qwen3-8B » (`grpo-qwen3-8b-seed-{0,1,7}`), et leur note affirmait : « Les graines 42 et 99 sont faites […] Restent 0, 1 et 7. » **Cette note était périmée** : le bras 8B est **complet**, avec **cinq graines complètes** (0, 1, 7, 42, 99 — tableau du doc `P15293_GRPO_8B_14B.md` et `summary.json` régénéré, Δ moyen +0,0462 ± 0,0239). Relancer ces trois graines aurait :
+
+- **écrasé trois agrégats committés** (`scripts/results/m19_minicpm5_grpo/c384/qwen3_8b_seed{0,1,7}.json`) — donc détruit une preuve existante ;
+- **consommé ~18 h de GPU** pour reproduire un résultat déjà établi ;
+- **et n'aurait pas fait avancer l'acceptance** : « ≥ 4 graines sur ≥ 2 backbones ≥ 8-9B » (issue #15293) demande un **second backbone**, pas plus de graines du premier.
+
+Ce qui manque est mesuré, pas supposé : le second backbone arbitré par ai-01 le 22/12 (commentaire 7960032895 sur #15293) est **`Qwen/Qwen3.5-9B`** ; il n'a qu'un **smoke de 3 steps** (`qwen35_9b_seed42_smoke.json`), qui mesure un **coût** (247,1 / 256,8 / 239,0 s par step) et pas un signal.
+
+Les trois entrées `grpo-qwen3-8b-seed-*` sont donc **remplacées** par quatre entrées `grpo-qwen35-9b-seed-{0,1,7,42}` — le même jeu de graines que le bras 8B, pour que les deux bras se comparent. Chacune est marquée `blocked` jusqu'à la mesure du besoin RAM, sa déclaration dans `ram_gib` avec la source et un verdict VERT de la porte `check_memory_headroom.ps1 -NeedGB <ram_gib>`.
+
+| mesure | valeur | source |
+|---|---|---|
+| VRAM du harnais 8B (NF4) | 9 892 MiB | `nvidia-smi` sur le GPU 2 pendant le smoke du 28/12 |
+| VRAM prévue pour le 9B | 11,0 Go (**estimation**, pas mesure) | 9,59 Go mesurés sur le 8B + 0,73 Go de poids NF4 supplémentaires (1,46 B paramètres × 0,5 octet), marge incluse |
+| durée d'une graine 9B | ~550 min (**estimation**) | `step_time` du smoke 9B (247,1 / 256,8 / 239,0 s) ; à recalibrer sur le wallclock du run complet |
+
+**RAM hôte : mesure en cours**, donc pas de `ram_gib` déclaré pour les graines 9B. Le smoke Qwen3-8B démarré le 28/12 à 20:35Z est échantillonné toutes les 2 s (pic RSS de son arbre de processus et disponibilité hôte). À 20:53Z, le processus était encore en cours ; les valeurs provisoires (pic RSS ~5,2 Go, disponibilité hôte 40,7 → 29,4 Go) ne sont **pas** une mesure finale du besoin du job et incluent la variation de charge du reste de l'hôte. La porte `check_memory_headroom.ps1 -NeedGB N` ne sera interrogée pour le lancement complet qu'après un besoin mesuré ; pas d'admission sur une estimation présentée comme une mesure.
+
+La capacité GPU n'est pas le facteur unique : la porte mémoire de l'hôte décide selon la marge restante, et reste à vérifier avec le besoin réel.
 
 ### L'occupation dans la durée, jour par jour
 
