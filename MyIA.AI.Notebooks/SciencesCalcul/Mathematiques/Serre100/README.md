@@ -40,6 +40,16 @@ Le geste « distillation » : prendre un énoncé ou une construction centrale d
 | 30 | [SERRE-30-fonction-partition-nombres-pentagonaux-Python.ipynb](SERRE-30-fonction-partition-nombres-pentagonaux-Python.ipynb) | La fonction de partition p(n) par le théorème des nombres pentagonaux d'Euler | Fonction de partition p(n) — théorème des nombres pentagonaux généralisés d'Euler : récurrence exacte, contrôle croisé avec la programmation dynamique (0 désaccord sur n ≤ 120), asymptotique de Hardy–Ramanujan mesurée (écart 6.5 % → 3.2 %) | Python stdlib + matplotlib | | [30b](#autour-de-30)
 | 31 | [SERRE-31-squelette-soule-sl3-Python.ipynb](SERRE-31-squelette-soule-sl3-Python.ipynb) | Le squelette de Soulé pour SL₃(ℤ) : le rétracte, sa dimension et son quotient compact | Le squelette de Soulé pour SL₃(ℤ) — théorème 1.2.1 de la thèse (1978) : rétracte `X_n`, dimension `n(n−1)/2`, quotient compact ; ordres finis de SL₂/SL₃ mesurés (le jeu annoncé pour SL₂ était incomplet), pont de Bernoulli, graphe d'incidence de `F_q^3` (rang cyclomatique `q³` pour q = 2, 3, 5), réseau A₃ (12 vecteurs minimaux, rang 3, stabilisateur 48) ; H*(SL₃(ℤ)) complet cité, non recalculé | Python stdlib + matplotlib | |
 
+Le jumeau [SERRE-17 en C#](SERRE-17-chebotarev-frobenius-types-cycles-CSharp.ipynb) suit le même parcours sous le kernel `.net-csharp` (.NET Interactive), avec la seule bibliothèque standard .NET : ses onze cellules de code rendent les mêmes sorties que la version Python, aux lignes vides près.
+
+Le jumeau [SERRE-18 en C#](SERRE-18-discriminant-ramification-critere-dedekind-CSharp.ipynb) suit le même parcours sous le kernel `.net-csharp` (.NET Interactive), avec la seule bibliothèque standard .NET : ses douze cellules de code rendent les mêmes sorties que la version Python, aux lignes vides près.
+
+Le jumeau [SERRE-20 en C#](SERRE-20-sylow-p-sous-groupes-CSharp.ipynb) suit le même parcours sous le kernel `.net-csharp` (.NET Interactive), avec la seule bibliothèque standard .NET : ses onze cellules de code rendent les mêmes sorties que la version Python, aux lignes vides près.
+
+Le jumeau [SERRE-20b en C#](SERRE-20b-groupes-abeliens-finis-CSharp.ipynb) suit le même parcours sous le kernel `.net-csharp` (.NET Interactive), avec la seule bibliothèque standard .NET : ses onze cellules de code rendent les mêmes sorties que la version Python, aux lignes vides près.
+
+Le jumeau [SERRE-20c en C#](SERRE-20c-cohomologie-groupe-calculee-CSharp.ipynb) suit le même parcours sous le kernel `.net-csharp` (.NET Interactive), avec la seule bibliothèque standard .NET : ses treize cellules de code rendent les mêmes sorties que la version Python, aux lignes vides près.
+
 ## Comment lire ce README
 
 La série est une **distillation** : chaque carnet prend un énoncé de Serre et le rend calculé. L'ordre des numéros suit les œuvres, pas une dépendance — on n'a donc pas à lire la suite, on choisit son point d'entrée.

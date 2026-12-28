@@ -5,3 +5,7 @@
   parity_level: semantic
   known_differences:
     - "Enregistrement de livraison (myia-ai-01:vllm, harnais nb_coder stages 0-5) : portage C# de SERRE-17-chebotarev-frobenius-types-cycles-Python.ipynb. Execution reelle sur kernel .net-csharp : 11 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage ecrit a la main des deux cotes, sans moteur externe nommable (le niveau natif des deux cotes en exige un par cote). Aucun verdict de pont porte : jugement de premiere main, laisse a la review."
+  engines:
+    python: {engine: "code du carnet", entry: "bibliotheque standard Python (math) et matplotlib pour les figures"}
+    csharp: {engine: "code du carnet", entry: "bibliotheque standard .NET seule (System.Globalization, System.Linq, System.Text)"}
+  implementation_independence: independent-rewrite
