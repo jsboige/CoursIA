@@ -11624,9 +11624,9 @@ Ce notebook a parcouru ce panorama puis **exécute les preuves Lean réelles** d
 - L. Piccirillo, ""The Conway knot is not slice"", *Annals of Mathematics*, 2020.
 - S. Roberts, *Genius at Play: The Curious Mind of John Horton Conway*, 2015.
 - V. Hernandez Palacios, [`vihdzp/combinatorial-games`](https://github.com/vihdzp/combinatorial-games), 2025-2026.",,,,,,,,9a2b98f5f6071350,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-01-Regles-Vie-Lean-Python.ipynb,intro-title,markdown,fr,3179adc95d871c2d,"# GOL-01 : Hommage a John Conway — Game of Life as Computation
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-01-Regles-Vie-Lean-Python.ipynb,intro-title,markdown,fr,7d78520c8e8c62bf,"# GOL-01 : Hommage a John Conway — Game of Life as Computation
 
-**Navigation** : [<< Lean-16 Conway, l'homme et l'oeuvre](../../../SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb) | [Index](../../../SymbolicAI/Lean/README.md) | [GOL-02 Compagnon Golly >>](GOL-02-Golly-Python.ipynb)
+**Navigation** : [<< Lean-16 Conway, l'homme et l'oeuvre](../../../SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb) | [Index](../../../SymbolicAI/Lean/README.md) | [GOL-02 Compagnon Golly >>](GOL-02-Golly-Python.ipynb) | [Série hôte — Automata : Automates à pile](Automata-03-AutomatesPile-Python.ipynb)
 
 **Kernel** : `python3-lean` — CPython 3.13 canonique serie Lean (#17476) + Lean 4 via WSL (source de verite formelle, sections 6-7 et annexes D-G)
 
@@ -11667,7 +11667,7 @@ Quatre exercices jalonnent le notebook : compter les voisins de Moore (section 1
 - Notebooks Lean-1 a Lean-7 pour les aspects formels (recommande)
 - Lean-12 pour le pattern Lake build + WSL
 
-### Duree estimée : 60 minutes",,,,,,,,3179adc95d871c2d,,,,,,,,,,,,,,,
+### Duree estimée : 60 minutes",,,,,,,,7d78520c8e8c62bf,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-01-Regles-Vie-Lean-Python.ipynb,section-1-phase1-recap,markdown,fr,4e592358d42d890c,"### Annexe A — Rappel Phase 1 : les noix de Conway déjà portees
 
 Cinq résultats moins celebres mais élégants de John Conway ont ete portes en Lean 4 : Doomsday, Look-and-Say, FRACTRAN, Nim et l'ange. Tous vivent dans `conway_lean/Conway/`, sans sorry de production. Voici un rapide `#check` de chacun.
