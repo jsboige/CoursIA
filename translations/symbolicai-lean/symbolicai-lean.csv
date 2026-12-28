@@ -30856,7 +30856,7 @@ Ce notebook a présenté la formalisation complète de l'invariant de conservati
 3. **Pont SmartContract × erc20_lean** (section 3) — la même propriété encodée en Solidity (`SC-7`) et en Lean (`erc20_lean`), une triple vérification : spec EIP-20 / runtime anvil / preuve mécanique.
 
 **Le livrable n'est pas un algorithme**, c'est une preuve : la garantie que la propriété foncière d'un jeton fongible (les tokens ne sont ni créés ni détruits par les transferts) tient **sur n'importe quelle exécution atteignable**. C'est la valeur ajoutée des méthodes formelles au-delà du testing : on n'a pas observé 10 000 cas, on a **démontré tous les cas** par induction sur la trace.",,,,,,,,6180be1dcc9dc8ff,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-02-ERC20-Invariant-Lean-Python.ipynb,5e1ba4e1,markdown,fr,ff7857204a4293ab,"## Références
+MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-02-ERC20-Invariant-Lean-Python.ipynb,5e1ba4e1,markdown,fr,6f6321874ec1d184,"## Références
 
 - **Issue #4047** — source du lake `erc20_lean` (scaffolding, modèle, transitions gardées, préservation de l'invariant, absence de `sorry`).
 - **EIP-20** (F. Vogelsteller, V. Buterin, 2015) — *ERC-20 Token Standard*, Ethereum.
@@ -30865,8 +30865,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-02-ERC20-Invariant-Lean-Python.ipy
 - **Lake `erc20_lean`** (`MyIA.AI.Notebooks/SymbolicAI/SmartContracts/erc20_lean/`) — la version Lean 4 + Mathlib : `ERC20/State.lean` (modèle), `ERC20/Ops.lean` (transitions), `ERC20/Invariant.lean` (préservation).
 - **EPIC #4980** — convention i18n Lean (aggrégateur bilingue inline FR-EN dans `ERC20.lean`, sibling pair dans `ERC20_en.lean`).
 - **Rule C.6** (mandat user 2026-08-19) — préférence pour un compagnon kernel `lean4-wsl` à côté du notebook Python ; le pattern actuel (subprocess `lake env lean`) reste mergeable, le kernel Lean natif est une suite à explorer.
-- Notebooks associés : `[Lean-22 (Galois)](../../../SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb)`, `[Lean-21 (MIMO)](../MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb)`, `[Lean-20 (PFR)](../../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-03-PFR-Lean.ipynb)`, `[Lean-13 (Kochen-Specker)](../Lean-13-Kochen-Specker-Lean-Python.ipynb)`, `[A* Optimalite (Search-03e)](../../../Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb)`.
-",,,,,,,,ff7857204a4293ab,,,,,,,,,,,,,,,
+- Notebooks associés : `[Lean-22 (Galois)](../../../SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb)`, `[Lean-21 (MIMO)](../../../SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb)`, `[Lean-20 (PFR)](../../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-03-PFR-Lean.ipynb)`, `[Lean-13 (Kochen-Specker)](../Lean-13-Kochen-Specker-Lean-Python.ipynb)`, `[A* Optimalite (Search-03e)](../../../Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb)`.",,,,,,,,6f6321874ec1d184,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-06-Mathlib-Essentials-Lean.ipynb,enr6_01,markdown,fr,1aeee3c42aa30e4f,"### Pourquoi ces imports ouvrent toute la bibliothèque
 
 Le bloc de gauche **documente** les espaces de noms qu'un projet Mathlib importerait : `Mathlib.Tactic` (les tactiques `ring`, `linarith`, `field_simp`...), `Mathlib.Data.Nat.Basic` (lemmes sur `Nat`), `Mathlib.Algebra` (structures algébriques). **Ce notebook-ci ne les importe pas** : il tourne sous `lean4_jupyter` sans Mathlib, et les exemples Mathlib n'y sont que documentés. En Lean 4, **un import n'est pas un `#include` C** : c'est la déclaration qu'on veut accéder à un module compilé. Dans un projet Lake équipé, `ring` n'existe pas sans `Mathlib.Tactic`, et des lemmes comme `Nat.add_comm` doivent être prouvés à la main sans `Mathlib.Data.Nat`.
@@ -32216,18 +32215,18 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-03-PFR-Lean.ipynb
 #check @tau_strictly_decreases
 #check @entropic_PFR_conjecture
 #print axioms entropic_PFR_conjecture",,,,,,,,591f0d1152bc518f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-03-PFR-Lean.ipynb,cell-14,markdown,fr,0c4e3b33f476bdb9,"## 7. Pont vers la série ICT — l'entropie comme monnaie commune
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-03-PFR-Lean.ipynb,cell-14,markdown,fr,ebea4a8ea7dfe9aa,"## 7. Pont vers la série ICT — l'entropie comme monnaie commune
 
 La série [ICT](../../../IIT/ICT-Series/) (information et calcul) manipule l'entropie dans des contextes très différents de la combinatoire additive. PFR s'y rattache directement :
 
 | Notebook ICT | Rôle de l'entropie | Lien avec PFR |
 |---|---|---|
-| [ICT-16 — MDL](../../../IIT/ICT-Series/ICT-16-MDLTwoPartCode-Python.ipynb) | longueur de code minimale = entropie | `binEntropy` est la longueur du code optimal d'un bit biaisé (section 5) |
+| [ICT-12 — MDL](../../../IIT/ICT-Series/ICT-12-MDLTwoPartCode-Python.ipynb) | longueur de code minimale = entropie | `binEntropy` est la longueur du code optimal d'un bit biaisé (section 5) |
 | [ICT-13 — Epsilon-machine](../../../IIT/ICT-Series/ICT-13-EpsilonMachine-Python.ipynb) | entropie des états causaux, complexité statistique | « structure = compressibilité » : mesurer l'entropie pour révéler la machine cachée |
-| [ICT-14 — Free energy](../../../IIT/ICT-Series/ICT-14-FreeEnergySurprise-Python.ipynb) | surprise, bornes informationnelles | l'information comme borne sur le comportement d'un système |
+| [ICT-10 — Free energy](../../../IIT/ICT-Series/ICT-10-FreeEnergySurprise-Python.ipynb) | surprise, bornes informationnelles | l'information comme borne sur le comportement d'un système |
 
 Le slogan commun : **l'information mesure la structure**. En ICT, une faible complexité statistique révèle une machine à états petite ; en théorie additive, une **petite duplication** (peu d'entropie dans X + X′) force une **structure algébrique** — le sous-espace H de la conjecture de Marton. PFR est un théorème de « compression ⟹ structure », et il est prouvé par la théorie de l'information elle-même.
-",,,,,,,,0c4e3b33f476bdb9,,,,,,,,,,,,,,,
+",,,,,,,,ebea4a8ea7dfe9aa,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-03-PFR-Lean.ipynb,cell-lean21-friction-8,markdown,fr,fce17823ae2106f7,"## 8. Friction et chemin de decouverte
 
 Cette section comble les **items 6 et 7** de la grille de digestion definie par l'EPIC #13106 (« Digestion et canonicalisation des mathematiques assistees par IA »). Elle n'aborde pas la preuve de PFR elle-meme - pour cela, les sections 3-6 et leurs `#check` Lean suffisent - mais le **metabolisme** qui rend la preuve difficile : ou ca coince, pourquoi l'heuristique naive echoue, et ce que chaque auteur connu a du abandonner en route. La distinction est centrale : un certificat `#check @PFR.Main` atteste la *validite formelle* du theoreme, pas sa *digestibilite* dans un corpus enseignable.
@@ -32308,7 +32307,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-03-PFR-Lean.ipynb
 -- TODO etudiant
 
 #eval (sumset [1, 2, 4, 8, 16, 32]).length   -- amorce : |A+A| pour les 6 bases",,,,,,,,4309364bd0b0037a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-03-PFR-Lean.ipynb,cell-20,markdown,fr,34c907ef8222c806,"### Exercice 3 — Le maximum de l'entropie binaire
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-03-PFR-Lean.ipynb,cell-20,markdown,fr,d71ab02974bf973c,"### Exercice 3 — Le maximum de l'entropie binaire
 
 En combinant `Real.binEntropy_le_log_two` et `Real.binEntropy_eq_log_two`, montrer que H₂ atteint son maximum sur [0, 1] **exactement** en p = 1/2, avec valeur log 2. Décrire ensuite les cas dégénérés avec `binEntropy_eq_zero`.
 
@@ -32317,7 +32316,7 @@ En combinant `Real.binEntropy_le_log_two` et `Real.binEntropy_eq_log_two`, montr
 2. Le cas d'égalité est caractérisé par `binEntropy_eq_log_two` : H₂(p) = log 2 ⟺ p = 1/2.
 3. Avec `binEntropy_eq_zero` : H₂(p) = 0 ⟺ p ∈ {0, 1} — une pièce parfaitement déterminée n'a aucune incertitude.
 
-**Conclusion attendue** : le bit le plus imprévisible possible est un bit **équilibré** — pont direct vers [ICT-16](../../../IIT/ICT-Series/ICT-16-MDLTwoPartCode-Python.ipynb) : le code le plus court pour un bit est celui d'une pièce honnête.",,,,,,,,34c907ef8222c806,,,,,,,,,,,,,,,
+**Conclusion attendue** : le bit le plus imprévisible possible est un bit **équilibré** — pont direct vers [ICT-12](../../../IIT/ICT-Series/ICT-12-MDLTwoPartCode-Python.ipynb) : le code le plus court pour un bit est celui d'une pièce honnête.",,,,,,,,d71ab02974bf973c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-03-PFR-Lean.ipynb,cell-21,code,fr,6848243ea62d97b9,"-- Exercice 3 - Maximum de l'entropie binaire
 -- Étape 1 : binEntropy_le_log_two donne le plafond.
 -- Étape 2 : binEntropy_eq_log_two caracterise l'egalite (p = 1/2).
@@ -35151,7 +35150,7 @@ Pour ICT, la primitive la plus pertinente est **probablement la 2** (décomposit
 
 See #12214 — ce notebook est le livrable du grain.
 ",,,,,,,,9d4ca608bea9d489,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-05-KLS-Lean-Python.ipynb,eada4013,markdown,fr,ae8bc204b42cbfff,"# ANALYSE-05 : La conjecture KLS démontrée — digérer Bizeul–Klartag–Lehec, du socle Lean aux expériences
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-05-KLS-Lean-Python.ipynb,eada4013,markdown,fr,a0f0b7d6be628db5,"# ANALYSE-05 : La conjecture KLS démontrée — digérer Bizeul–Klartag–Lehec, du socle Lean aux expériences
 
 
 ## Navigation
@@ -35160,7 +35159,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-05-KLS-Lean-Pytho
 |---|---|
 | [ANALYSE-04 - PFR Primitives](ANALYSE-04-PFR-Primitives-Python.ipynb) | [ANALYSE-05b - KLS constant O(1)](ANALYSE-05b-KLS-Song-Zhang-O1-Python.ipynb) |
 
-Pont inter-series conserve : [MIMO-02 - Detection MIMO par flips](../../../SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb) -- le carnet suivant de la serie est desormais 05b, ce lien garde la porte vers MIMO.
+Pont inter-series conserve : [MIMO-02 - Detection MIMO par flips](../../../SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb) -- le carnet suivant de la serie est desormais 05b, ce lien garde la porte vers MIMO.
 
 ***
 
@@ -35168,7 +35167,7 @@ Pont inter-series conserve : [MIMO-02 - Detection MIMO par flips](../../../Symbo
 
 **Prérequis.** Le tutoriel de la série principale (numéros 1 à 6). Une familiarité avec [ANALYSE-03](ANALYSE-03-PFR-Lean.ipynb) (un lac externe compilé depuis un carnet) aide mais n'est pas requise.
 
-**Plan.** §1 énonce la conjecture et ses trois faces. §2 raconte la chaîne de la preuve. §3 construit et vérifie le lac local `kls_lean` (audit Mathlib, `#check` réels, axiomes). §4 explique honnêtement ce que le lac ne contient pas. §5–6 expérimentent : thin-shell et constante de Poincaré en Monte-Carlo, en miroir exact des définitions du lac. §6bis ajoute la constante de Cheeger au sens de Minkowski — la version qui vit pour les mesures continues, avec ses valeurs exactes 1-D. §6ter dresse le pont spectral discret↔continu : de KKL sur l'hypercube (lac sensitivity_lean) à KLS. §7–8 friction, ponts, exercices.",,,,,,,,ae8bc204b42cbfff,,,,,,,,,,,,,,,
+**Plan.** §1 énonce la conjecture et ses trois faces. §2 raconte la chaîne de la preuve. §3 construit et vérifie le lac local `kls_lean` (audit Mathlib, `#check` réels, axiomes). §4 explique honnêtement ce que le lac ne contient pas. §5–6 expérimentent : thin-shell et constante de Poincaré en Monte-Carlo, en miroir exact des définitions du lac. §6bis ajoute la constante de Cheeger au sens de Minkowski — la version qui vit pour les mesures continues, avec ses valeurs exactes 1-D. §6ter dresse le pont spectral discret↔continu : de KKL sur l'hypercube (lac sensitivity_lean) à KLS. §7–8 friction, ponts, exercices.",,,,,,,,a0f0b7d6be628db5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-05-KLS-Lean-Python.ipynb,bb1b52de,markdown,fr,edcdc62089b9ad21,"## 1. Énoncé — la conjecture de Kannan–Lovász–Simonovits (1995)
 
 ### 1.1 L'objet : une mesure log-concave isotrope
@@ -49193,7 +49192,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19d-Inference-Bayesian-Beta-Binomial-Pyth
     # Indice : le HDI s'elargit avec le niveau, le rapport suit -- regarder le sens de variation
     pass
 ",,,,,,,,736ce67a8822a77c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,3ec1fd35,markdown,fr,a07b01da072c7d9d,"# Lean-20 : Capstone — digérer le travail formel de Tao (sous-série ANALYSE)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,3ec1fd35,markdown,fr,9250cc0d5bcab553,"# Lean-20 : Capstone — digérer le travail formel de Tao (sous-série ANALYSE)
 
 **Série** : [SymbolicAI / Lean](README.md) — escalier vers la sous-série [**ANALYSE**](../../SciencesCalcul/Mathematiques/Analyse/README.md)
 
@@ -49201,7 +49200,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,3
 
 | Notebook précédent | Notebook suivant |
 |---|---|
-| [Lean-17c - Knots Companion Formel](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb) | [ANALYSE-01 - Sendov](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb) pour entrer dans la sous-série, ou [MIMO-01 - Descente Budget](MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb) pour poursuivre le parcours principal |
+| [Lean-17c - Knots Companion Formel](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb) | [ANALYSE-01 - Sendov](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb) pour entrer dans la sous-série, ou [MIMO-01 - Descente Budget](../../SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb) pour poursuivre le parcours principal |
 
 ***
 
@@ -49212,7 +49211,7 @@ Ce capstone est **l'escalier** de la série Lean vers sa sous-série [**ANALYSE*
 **Prérequis** : le tutoriel de la série (numéros 1 à 6). **Durée** : 25 min. **Kernel** : `python3`, bibliothèque standard seule.
 
 **Jumeau C#** : [Lean-20-Capstone-Digestions-Tao-CSharp](Lean-20-Capstone-Digestions-Tao-CSharp.ipynb)
-",,,,,,,,a07b01da072c7d9d,,,,,,,,,,,,,,,
+",,,,,,,,9250cc0d5bcab553,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,cc97422f,markdown,fr,441f3608d0a36e3c,"## 1. Le geste : digérer, pas seulement vérifier
 
 Tao distingue trois usages de l'IA sur les preuves : les **générer**, les **vérifier**, et les **digérer**, c'est-à-dire en tirer une compréhension. Sa déclaration *A Severe Misalignment of AI in Mathematics* (11 septembre 2026, DOI [10.5281/zenodo.22737750](https://doi.org/10.5281/zenodo.22737750)) rappelle la hiérarchie : *« Solving problems is only a tool and proxy for achieving the primary goal of conceptual understanding and insight. »*
@@ -49487,14 +49486,14 @@ def titres_en_ecart(fiches):
 
 resultat = titres_en_ecart(fiches)
 print(""Exercice 3 a completer"" if resultat is None else resultat)",,,,,,,,268dc73c5084225f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,f0e2fdf2,markdown,fr,6b32bf5061c27a89,"## 7. Conclusion — ce que ce capstone laisse au lecteur
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb,f0e2fdf2,markdown,fr,72e2f74d24bad67d,"## 7. Conclusion — ce que ce capstone laisse au lecteur
 
 1. **Un point d'entrée.** La sous-série [ANALYSE](../../SciencesCalcul/Mathematiques/Analyse/README.md) digère le travail formel de Tao en quatre carnets. Deux chemins la traversent : apprendre à lire un lac (01, 02), et digérer une preuve jusqu'à ses primitives (03, 04).
 2. **Un résultat formel cité.** Les déclarations nommées en section 3 existent dans les lacs `teorth/sendov` et `teorth/pfr`. ANALYSE-03 les fait passer par un noyau Lean réel.
 3. **Une marche montée.** La règle de chaîne et la distance de Ruzsa, calculées sur F₂³, suffisent pour lire l'énoncé entropique de PFR : une distance nulle est une structure, et une petite distance est une structure approchée.
 4. **Une surface mesurée, avec ses défauts.** Les titres, les exercices d'ANALYSE-04 et le nom du dossier sont suivis dans [#18408](https://github.com/jsboige/CoursIA/issues/18408).
 
-**Suite.** Entrer par [ANALYSE-01](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb), ou poursuivre le parcours principal avec [MIMO-01](MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb). Ce dernier reprend les deux registres de la sous-série : des illustrations numériques, puis des `#check` réels sur un lac compilé. Les primitives entropiques de PFR ont aussi vocation à être greffées dans la série ICT ([#18405](https://github.com/jsboige/CoursIA/issues/18405)).",,,,,,,,6b32bf5061c27a89,,,,,,,,,,,,,,,
+**Suite.** Entrer par [ANALYSE-01](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb), ou poursuivre le parcours principal avec [MIMO-01](../../SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb). Ce dernier reprend les deux registres de la sous-série : des illustrations numériques, puis des `#check` réels sur un lac compilé. Les primitives entropiques de PFR ont aussi vocation à être greffées dans la série ICT ([#18405](https://github.com/jsboige/CoursIA/issues/18405)).",,,,,,,,72e2f74d24bad67d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-03-ERC20-Invariant-Lean.ipynb,3740cb6d,markdown,fr,ce79c10b3cec72e4,"# Lean-23b — ERC-20 natif : l'invariant de conservation évalué sous le kernel Lean
 
 Compagnon **natif** du lake `erc20_lean` (`MyIA.AI.Notebooks/SymbolicAI/SmartContracts/erc20_lean`), exécuté sous le kernel `lean4-wsl`. Il vient **à côté** du compagnon Python [`VERIF-02-ERC20-Invariant-Lean-Python.ipynb`](VERIF-02-ERC20-Invariant-Lean-Python.ipynb), qui lit les mêmes sources en statique — les deux formes coexistent par design.
@@ -57417,9 +57416,9 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-21-Capstone-MIMO-Python.ipynb,64eca5b6,ma
 
 **Exercice 3 — l'écart 56 / 57 par caractère non-ASCII en position quelconque** : combien de déclarations du lac ont un nom **contenant** un caractère non-ASCII (pas seulement en début) ? Écrire un script qui les liste, et vérifier que la liste contient bien `B_ρ` (ρ en 3ᵉ position, `Lmmse.lean:84`, déclaré `noncomputable def`). *Indice* : un simple `not c.isascii()` sur les caractères du nom suffit — `unicodedata.category(c)[0] != 'L'` ne marche pas ici, parce que `category('ρ') = 'Ll'` (lettre minuscule) passerait le test comme une lettre ASCII.
 ",,,,,,,,8349dda7175a8f6c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb,497a5842,markdown,fr,c81ccfde6d0b785e,"# MIMO-01 : Le budget de descente - quand la decroissance borne le nombre de flips
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,497a5842,markdown,fr,de417cb1aeea85e2,"# MIMO-01 : Le budget de descente - quand la decroissance borne le nombre de flips
 
-**Navigation** : [Index](README.md) | [<< Lean-20 (Capstone Tao)](../Lean-20-Capstone-Digestions-Tao-Python.ipynb) | [MIMO-02 (Detection Flips) >>](MIMO-02-Detection-Flips-Lean-Python.ipynb) | [jumeau C#](MIMO-01-Descente-Budget-Lean-CSharp.ipynb)
+**Navigation** : [Index](README.md) | [<< Lean-20 (Capstone Tao)](../../../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb) | [MIMO-02 (Detection Flips) >>](MIMO-02-Detection-Flips-Lean-Python.ipynb) | [jumeau C#](MIMO-01-Descente-Budget-Lean-CSharp.ipynb)
 
 Ce notebook presente le lake **`mimo_lean`** sur un theoreme sous-estime : `descent_target_before_ceiling` (fichier `Descent.lean`). Sous trois hypotheses tres explicites - *decroissance stricte du cout*, *confinement dans une barriere*, *absence de point bloquant hors cible* - toute trajectoire terminale **atteint sa cible avant un plafond `M_N` de flips**. Ce n'est pas un theoreme d'optimalite ; c'est une **garantie de terminaison**.
 
@@ -57429,8 +57428,8 @@ La valeur pedagogique du theoreme n'est pas dans le contexte MIMO (detection de 
 |---|---|
 | `Descent.lean` | `Run`, `lastState`, lemmes 1-3 (`run_tail_cost_lt`, `run_nodup`, `run_length_le_cost`), barriere (`descent_flips_le_barrier`), theoreme phare `descent_target_before_ceiling` |
 
-Comme dans les notebooks Lean-20, MIMO-02 et Lean-23, nous procedons en deux registres : une **simulation Python** qui illustre le patron sur trois substrats, puis une **lecture directe des `.lean` sources** (regex balanced sur les mots-cles `theorem|lemma|def|inductive`) - la signature de chaque declaration est extraite **a la source**, identique en substance a ce qu'imprimerait `#check`. La commande `lake env lean` reste disponible comme option pour les rebuilds locaux.",,,,,,,,c81ccfde6d0b785e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb,576f40eb,markdown,fr,a5c3a2cf8bc4b4e9,"## 1. Le theoreme fondateur, en prose
+Comme dans les notebooks Lean-20, MIMO-02 et Lean-23, nous procedons en deux registres : une **simulation Python** qui illustre le patron sur trois substrats, puis une **lecture directe des `.lean` sources** (regex balanced sur les mots-cles `theorem|lemma|def|inductive`) - la signature de chaque declaration est extraite **a la source**, identique en substance a ce qu'imprimerait `#check`. La commande `lake env lean` reste disponible comme option pour les rebuilds locaux.",,,,,,,,de417cb1aeea85e2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,576f40eb,markdown,fr,a5c3a2cf8bc4b4e9,"## 1. Le theoreme fondateur, en prose
 
 Soit un espace d'etats `sigma`, un predicat `target sigma` (l'ensemble a atteindre), une fonction de cout `cost : sigma -> Nat`, et une relation `accept : sigma -> sigma -> Prop` (un flip accepte fait passer d'un etat au suivant). Considerons un **run** : une liste d'etats `[s0, s1, ...]` ou chaque paire consecutive satisfait `accept`. Le theoreme `descent_target_before_ceiling` dit :
 
@@ -57449,7 +57448,7 @@ Trois ingredients de la preuve, chacun interessant :
 - `run_length_le_cost` - la longueur d'un run demarrant en `s0` est **majoree par `cost s0`** : c'est le **budget de descente**.
 
 Ces trois lemmes sont combines en `descent_flips_le_barrier` (qui majore le nombre de flips par la barriere), puis en `descent_target_before_ceiling` (qui conjoint cette borne avec l'absence de blocage et le plafond `M_N > B`). Le theoreme complet est la forme abstraite de la **Proposition 9.1** du papier Papailiopoulos, 2026.",,,,,,,,a5c3a2cf8bc4b4e9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb,aa18ddec,code,fr,951048a7dce6380f,"# Code 1.1 - Trois substrats, un seul patron : trajectoire, cout, budget.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,aa18ddec,code,fr,951048a7dce6380f,"# Code 1.1 - Trois substrats, un seul patron : trajectoire, cout, budget.
 #
 # On simule trois substrats distincts instanciant les hypotheses du theoreme
 # descent_target_before_ceiling (Lake mimo_lean / Descent.lean). Chaque
@@ -57589,7 +57588,7 @@ print('  - in_B valide hbarrier (cout confine sous B)')
 print('  - no_revisit valide run_nodup (la decroissance stricte sur Nat interdit la revisite)')
 print('  - reaches? AND over_bud valid(nt) descent_target_before_ceiling (cible avant M_N)')
 print('  - len <= cost(init) decoule immediatement (Lemme 3 = budget de descente)')",,,,,,,,951048a7dce6380f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb,2d81e8e5,markdown,fr,1606d8d9c2c67a5d,"**Ce que montre le tableau.** Les trois substrats illustrent trois ingredients separement : deux relevent du theoreme, un non -
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,2d81e8e5,markdown,fr,1606d8d9c2c67a5d,"**Ce que montre le tableau.** Les trois substrats illustrent trois ingredients separement : deux relevent du theoreme, un non -
 
 - **Substrat A (recherche de temoin)** - le run atteint la cible en `len = 3` flips, mais la colonne `stric. decr. = False` dit l'essentiel : `hstrict` **ne tient pas** sur ce substrat. Les couts `2 -> 3 -> 4 -> 5` croissent vers la cible `a` par construction (`rafinement_cost = {a:5, b:4, c:3, d:2}`). Le theoreme `descent_target_before_ceiling` ne s'applique donc **pas** au run A : confronter son observation a la borne `rest.length <= cost s0` n'a pas de sens - quand l'hypothese tombe, la garantie tombe avec elle (la section 2 fait de ces violations son sujet). Le run atteit malgre tout sa cible : une **dissociation positive** - l'atteinte sans garantie, comme la variante 2 du code 2.1.
 
@@ -57598,12 +57597,12 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb
 - **Substrat C (persona)** - long run de 50 flips, budget initial `cost((50,50)) = 50 + 50 = 100`, `len = 50 <= 100` budgetairement, et la cible `(100, 0)` atteinte exactement au bout. Le plafond `M_N = 200` n'est pas sature.
 
 La **note technique** : seule la colonne `stric. decr.` du tableau decide quelles lignes relevent du theoreme. A ne releve pas de `descent_target_before_ceiling` (`hstrict` violee par construction) ; B et C satisfont les hypotheses et leurs longueurs tiennent dans le budget (`4 <= 4`, `50 <= 100`).",,,,,,,,1606d8d9c2c67a5d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb,512ddda2,markdown,fr,25cf3c15a8bf84f3,"## 2. La case << decroissance refutee >> - dissociation par echec d'hypothese
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,512ddda2,markdown,fr,25cf3c15a8bf84f3,"## 2. La case << decroissance refutee >> - dissociation par echec d'hypothese
 
 L'**hypothese `hstrict`** (cout strictement decroissant a chaque flip) est le pivot du theoreme. Quand elle **tombe**, le run peut revisiter un etat, stagner, ou diverger. Ce n'est pas un echec de l'experience : c'est une **dissociation a enregistrer**, parce que la structure du substrat dit alors quelque chose que l'instance nominale ne dit pas.
 
 Construisons trois variantes qui violent `hstrict` de manieres differentes et observons les symptomes :",,,,,,,,25cf3c15a8bf84f3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb,16b08cd3,code,fr,893dcff5e766fb5b,"# Code 2.1 - Trois variantes ou hstrict est REFUTE, et dissociation enregistree.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,16b08cd3,code,fr,893dcff5e766fb5b,"# Code 2.1 - Trois variantes ou hstrict est REFUTE, et dissociation enregistree.
 #
 # On observe la nature de chaque defaillance : boucle, stagnation, divergence.
 # Aucune ne rate l'experience : la defaillance est DOCUMENTEE, et c'est
@@ -57702,7 +57701,7 @@ print('   quand hstrict tombe, le run peut revisiter (variante 1), stagner')
 print('   sans borne (variante 2), ou diverger (variante 3). Le cas VIDE de')
 print('   cible atteinte par hasard (variante 2) est DISSOCIATION POSITIVE :')
 print('   le substrat n est pas prouve, mais l algorithme s arrete quand meme.')",,,,,,,,893dcff5e766fb5b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb,5ccf1314,markdown,fr,7d3b7e1025e4d7f6,"**Lecture des trois variantes.** Chacune illustre une **modalite de dissociation** :
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,5ccf1314,markdown,fr,7d3b7e1025e4d7f6,"**Lecture des trois variantes.** Chacune illustre une **modalite de dissociation** :
 
 | Variante | `hstrict` | `hbarrier` | Symptome | Cible atteinte ? |
 |---|---|---|---|---|
@@ -57711,10 +57710,10 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb
 | 3 (cout croissant) | violee | **violee** | divergence du cout : 0 -> 18 en 6 pas | **NON** au cap 6 - le cout saute de 9 a 12, la valeur cible `s = 10` n'est jamais visitee |
 
 Le theoreme de `Descent.lean` **ne s'applique pas** sur ces variantes : ses hypotheses sont precisement les conditions sous lesquelles la garantie de terminaison tient. Quand elles tombent, **l'absence de garantie est elle-meme informative** - c'est l'essence de la dissociation ICT : *<< la structure du substrat dit quelque chose que l'instance nominale ne dit pas >>*. Le cas 2, ou la cible est atteinte << par hasard >>, est un signal interessant : sans hypothese, on ne peut pas distinguer l'atteinte structurelle de la chance pure.",,,,,,,,7d3b7e1025e4d7f6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb,e5860463,markdown,fr,2986905e88dd48ff,"## 3. La formalisation en Lean 4 - lectures des sources
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,e5860463,markdown,fr,2986905e88dd48ff,"## 3. La formalisation en Lean 4 - lectures des sources
 
 Le theoreme de `Descent.lean` est **verifie** dans le lake (le README de `mimo_lean` l'annonce sans `sorry` formel ; ici on reverra cette annonce par lecture directe des sources et du compte `distinct_code_sorry`). La cellule 3.1 localise le lake et lit les `.lean` ; la cellule 3.2 verifie la proprete axiomatique des theoremes phares ; la cellule 3.3 valide empiriquement la Proposition 9.1 sur une grille de scenarios aux bornes explicites.",,,,,,,,2986905e88dd48ff,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb,76f422f8,code,fr,3115f8b9b81e5543,"# Code 3.1 - Lecture REELLE du lac mimo_lean : strategy regex source.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,76f422f8,code,fr,adcdb99d3bb93637,"# Code 3.1 - Lecture REELLE du lac mimo_lean : strategy regex source.
 #
 # Les 5 theoremes phares + leurs lemmes sont stampes dans Descent.lean.
 # La lecture directe par regex balanced est LA source de verite, identique
@@ -57727,10 +57726,18 @@ from pathlib import Path
 
 def find_mimo_lean():
     # Localise le lac mimo_lean a proximite de ce notebook.
+    # Apres le deplacement vers InformationTheory, le lac est un dossier
+    # FRERE du carnet (InformationTheory/mimo_lean) ; l'ancien chemin
+    # SymbolicAI/Lean/mimo_lean reste couvert pour les worktrees non deplaces.
     cwd = Path.cwd()
     for ancestor in [cwd, *cwd.parents]:
+        if (ancestor / 'Descent.lean').exists() and (ancestor / 'lakefile.lean').exists():
+            return ancestor  # le cwd est le dossier du lac lui-meme
+        sibling = ancestor / 'mimo_lean'
+        if (sibling / 'lakefile.lean').exists():
+            return sibling
         if (ancestor / 'lakefile.lean').exists():
-            for sub in ('Lean', 'SymbolicAI/Lean', 'SymbolicAI'):
+            for sub in ('SciencesCalcul/Informatique/InformationTheory', 'SymbolicAI/Lean'):
                 cand = ancestor / 'MyIA.AI.Notebooks' / sub / 'mimo_lean'
                 if cand.exists():
                     return cand
@@ -57760,7 +57767,7 @@ if LAKE_DIR is None:
     raise RuntimeError(
         'Lac mimo_lean introuvable. Definir MIMO_LEAN_PATH ou placer ce notebook '
         'dans un worktree ou le lac est present '
-        '(structure : .../Lean/mimo_lean avec lakefile.lean et Descent.lean).'
+        '(structure : .../InformationTheory/mimo_lean avec lakefile.lean et Descent.lean).'
     )
 
 print('[setup] lac {} : OK (chemin resolu)'.format(LAKE_DIR.name))
@@ -57788,8 +57795,8 @@ print()
 print('(source : lecture directe des .lean. Pour la version #check du compilateur,')
 print(' lancer lake env lean Descent.lean localement sur ces memes imports ;)')
 print(' le contenu imprime sera identique -- ce sont les memes declarations')
-print(' tapees par l auteur du lac.)')",,,,,,,,3115f8b9b81e5543,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb,39cccd7d,code,fr,ed156dbeec404bc3,"# Code 3.2 - Proprete axiomatique des 5 theoremes + dynamic_code_sorry du lac.
+print(' tapees par l auteur du lac.)')",,,,,,,,adcdb99d3bb93637,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,39cccd7d,code,fr,ba317993a16808bf,"# Code 3.2 - Proprete axiomatique des 5 theoremes + dynamic_code_sorry du lac.
 #
 # Trois verifications directes sur Descent.lean :
 # (a) aucun sorry (ou sorryAx transitif) dans les blocs de preuve ;
@@ -57854,7 +57861,7 @@ print()
 print('--- compte canonique distinct_code_sorry du lac mimo_lean ---')
 
 # Resolution robuste du chemin absolu du script count_code_sorry.py : le cwd du
-# kernel est le dossier du carnet (SymbolicAI/Lean/), d'ou 'scripts/...' relatif
+# kernel est le dossier du carnet (InformationTheory/), d'ou 'scripts/...' relatif
 # n'aboutit pas. On remonte l'arbre depuis Path.cwd() jusqu'au repo root, en
 # detectant soit .git/ (gitlink) soit la presence directe du script (worktree
 # isole ou archive). Meme pattern que find_mimo_lean() en cell 8.
@@ -57920,8 +57927,8 @@ else:
         print('  count_code_sorry : timeout (>300 s) -- mesure non concluable ici.')
     except Exception as e:
         print('  count_code_sorry non executable ici : {}'.format(type(e).__name__))
-print('(reference : python scripts/lean/count_code_sorry.py --json, JAMAIS grep -c sorry)')",,,,,,,,ed156dbeec404bc3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb,6d49cb5c,code,fr,68b31a1524a899ec,"# Code 3.3 - Grille de validation de la Proposition 9.1 : cas nominaux + bord.
+print('(reference : python scripts/lean/count_code_sorry.py --json, JAMAIS grep -c sorry)')",,,,,,,,ba317993a16808bf,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,6d49cb5c,code,fr,68b31a1524a899ec,"# Code 3.3 - Grille de validation de la Proposition 9.1 : cas nominaux + bord.
 #
 # On demontre empiriquement, sur 4 scenarios, l enonce complet de
 # descent_target_before_ceiling : sous les 3 hypotheses + terminalite + B < M_N,
@@ -57996,10 +58003,10 @@ print('=> Cas S1, S2, S3, S4 : prop. 9.1 TENUE. Le theoreme borne n_flips < M_N'
 print('   strictement, et la grille couvre 4 cas de scenarios dont 1 a plafond serre.')
 print('   Le cas S3 illustre le caractere STRICT de la borne : n_flips < M_N = 10')
 print('   avec n_flips = 9, exactement M_N - 1 -- l enonce tient a la limite.')",,,,,,,,68b31a1524a899ec,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb,f7186db1,markdown,fr,52d16539ef6d1714,"**Lecture de la grille.** Les 4 scenarios demontrent l'enonce **complet** de `descent_target_before_ceiling` : sous les trois hypotheses (`hstrict`, `hbarrier`) + terminalite (`hnostall` implicite) + `B < M_N`, la **conjonction** `target(last)` ET `n_flips < M_N` tient. Le cas S3 (plafond serre a `n_flips = M_N - 1`) illustre le caractere **strict** de la borne : `n_flips < M_N`, pas `<=`, et c'est exactement la garantie du papier Papailiopoulos, 2026.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,f7186db1,markdown,fr,52d16539ef6d1714,"**Lecture de la grille.** Les 4 scenarios demontrent l'enonce **complet** de `descent_target_before_ceiling` : sous les trois hypotheses (`hstrict`, `hbarrier`) + terminalite (`hnostall` implicite) + `B < M_N`, la **conjonction** `target(last)` ET `n_flips < M_N` tient. Le cas S3 (plafond serre a `n_flips = M_N - 1`) illustre le caractere **strict** de la borne : `n_flips < M_N`, pas `<=`, et c'est exactement la garantie du papier Papailiopoulos, 2026.
 
 **Note technique.** Le theoreme borne le nombre de flips par la barriere `B` (donc indirectement par `cost s0` via le Lemme 3), **et** le plafond `M_N` borne le nombre total de flips accessibles : tant que `B < M_N`, le run s'arrete sur la cible **avant** l'epuisement du plafond. C'est la garantie de **complexite** : l'algorithme s'execute en `O(B)` pire cas, jamais `O(M_N)`.",,,,,,,,52d16539ef6d1714,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb,b5bd5f79,markdown,fr,1bf120a52a3e4a3d,"## 4. Pont cross-domain : ou retrouve-t-on ce patron ?
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,b5bd5f79,markdown,fr,1bf120a52a3e4a3d,"## 4. Pont cross-domain : ou retrouve-t-on ce patron ?
 
 L'attrait du teoreme `descent_target_before_ceiling` est sa **transversalite**. Le patron `ressource_initiale -> plafond_de_pas -> atteinte_ou_blocage` n'est pas propre a la detection MIMO. On le retrouve des qu'une grandeur strictement decroissante borne le nombre de transformations :
 
@@ -58012,17 +58019,17 @@ L'attrait du teoreme `descent_target_before_ceiling` est sa **transversalite**. 
 | Persona / animat (exo C) | `stress + (100 - energie)` | `cost init` | `(100, 0)` |
 
 Le theoreme est la **forme commune** de ces substrats, degagee par abstraction : on lit le papier MIMO comme l'**instance particuliere** d'un patron transversal. La valeur pedagogique de `Descent.lean` n'est pas dans son contexte d'origine mais dans ce qu'il **transporte** : un **patron de garantie de terminaison sous decroissance stricte**.",,,,,,,,1bf120a52a3e4a3d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb,c56f223e,markdown,fr,4aac9503f7d9d5a7,"## Exercices
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,c56f223e,markdown,fr,4aac9503f7d9d5a7,"## Exercices
 
 Les exercices suivants portent sur les trois substrats du notebook (recherche de temoin, revision argumentative, persona) avec un 4ieme exercice sur l'instrumentation `count_code_sorry.py` du depot. Chaque stub s'execute sans erreur et affiche un message d'attente (regle C.1 : pas de `raise NotImplementedError` en cellule pedagogique).",,,,,,,,4aac9503f7d9d5a7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb,ff81b035,markdown,fr,379295c983ce52d2,"### Exercice 1 : trajectoire et budget sur le substrat recherche de temoin (5 etats)
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,ff81b035,markdown,fr,379295c983ce52d2,"### Exercice 1 : trajectoire et budget sur le substrat recherche de temoin (5 etats)
 
 Reprendre le substrat A du code 1.1 et mesurer, sur **100 trajectoires** generees par perturbations aleatoires (modification de l'ordre des etats, ou introduction d'un saut non monotone), **combien de runs respectent `hstrict`** et **combien atteignent la cible** dans le budget `cost(s0)`.
 
 **Indice 1 (RNG)** : `numpy.random.default_rng(7)` pour la reproductibilite ; les perturbations peuvent etre (a) une permutation des transitions (autre ordre `d -> b -> c -> a`), ou (b) un saut qui augmente le score (`d -> a` direct) qui viole `hstrict`.
 
 **Indice 2 (mesures)** : `result = {""n_runs"": 100, ""n_hstrict"": ..., ""n_target_atteinte"": ..., ""ratio_hstrict_a_target"": ..., ""longueur_moyenne_run"": ...}`. Attendu : `n_hstrict = 0` - le cout du substrat A **croit vers la cible par construction** (`{a:5, b:4, c:3, d:2}`, la cible etant `a` ; le tableau du code 1.1 affiche `stric. decr. = False` pour le run de reference), aucune permutation ne peut rendre la marche strictement decroissante. La mesure qui discrimine est l'autre colonne : `n_target_atteinte` proche de 100 signifierait que la cible est atteinte *malgre* la violation d'hstrict (dissociation positive, comme la variante 2 du code 2.1) ; si un saut non monotone pousse des runs hors de la barriere, ce taux baisse - c'est cela que tes 100 trajectoires mesurent.",,,,,,,,379295c983ce52d2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb,7fd92681,code,fr,92e56d73dabbf4e2,"# Exercice 1 : 100 trajectoires sur substrat recherche de temoin, mesure hstrict / cible.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,7fd92681,code,fr,92e56d73dabbf4e2,"# Exercice 1 : 100 trajectoires sur substrat recherche de temoin, mesure hstrict / cible.
 # TODO etudiant : generer 100 trajectoires par perturbation du substrat A
 # (permutations ou sauts non monotones), compter hstrict + cible atteinte,
 # retourner le dict `result` avec n_hstrict / n_target / ratio.
@@ -58030,21 +58037,21 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb
 result = None  # TODO etudiant : remplacer par votre dict
 
 print('Exercice a completer : 100 trajectoires sur substrat recherche de temoin (5 etats).')",,,,,,,,92e56d73dabbf4e2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb,c10e40c2,markdown,fr,09a16edbae85675e,"### Exercice 2 : revision argumentative sur 1000 desaccords initiaux
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,c10e40c2,markdown,fr,09a16edbae85675e,"### Exercice 2 : revision argumentative sur 1000 desaccords initiaux
 
 Le substrat B (revision argumentative) se prete a une **Monte-Carlo** : 1000 desaccords initiaux tires uniformement dans `[1, 100]`. Mesurer (a) la distribution du **budget observe** vs **budget theorique** (rapport `len / cost(s0)`), (b) le **pire cas** de longueur de run, (c) la **proportion** de runs qui terminent sur la cible (qui devrait etre 100 pourcent si `hstrict` et `hbarrier` tiennent).
 
 **Indice 1 (grille)** : `for s0 in rng.integers(1, 101, size=1000): ...` ; chaque run est trivial (`accept(s) = s - 1` jusqu'a 0), donc on peut vectoriser.
 
 **Indice 2 (resume)** : `result = {""n_trials"": 1000, ""runs_atteignent_cible"": 1000, ""longueur_max"": ..., ""ratio_len_over_cost_moyen"": 1.0, ""cas_budget_serre"": ...}`. Le cas ou `n == B` exactement est le **frontiere** (budget sature sans depassement) - compter ces cas separement.",,,,,,,,09a16edbae85675e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb,66ec2a40,code,fr,8411d5ac6039b430,"# Exercice 2 : Monte-Carlo 1000 desaccords sur substrat revision argumentative.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,66ec2a40,code,fr,8411d5ac6039b430,"# Exercice 2 : Monte-Carlo 1000 desaccords sur substrat revision argumentative.
 # TODO etudiant : 1000 s_0 dans [1, 100], runs triviaux s -> s - 1,
 # mesurer distribution longueur/cout init, pire cas, taux d atteinte cible.
 
 result = None  # TODO etudiant : remplacer par votre dict
 
 print('Exercice a completer : Monte-Carlo 1000 desaccords sur substrat revision argumentative.')",,,,,,,,8411d5ac6039b430,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb,82e591f7,markdown,fr,890cce9a9679b23c,"### Exercice 3 : propagation de la decroissance sur le substrat persona (energie, stress)
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,82e591f7,markdown,fr,890cce9a9679b23c,"### Exercice 3 : propagation de la decroissance sur le substrat persona (energie, stress)
 
 Le substrat C (persona `(energie, stress)`) a une propriete remarquable : la **fonction de cout** `cost((e, st)) = st + (100 - e)` est strictement decroissante tant que `st > 0` (chaque flip deplace 1 unite de stress vers energie). Mais elle **n'est pas decroissante** quand l'animat **perd** de l'energie sans gagner de stress - par exemple si `accept` est modifie pour drainer l'energie au lieu de drainer le stress.
 
@@ -58053,14 +58060,14 @@ Ecrire une variante `accept_variant(s)` qui **viole** `hstrict` au bout de N pas
 **Indice 1 (variante)** : `accept(s) = (s[0] - 1, s[1])` (drain energie) au lieu de `(s[0] + 1, s[1] - 1)` (transfert stress vers energie).
 
 **Indice 2 (mesures)** : `result = {""first_violation_step"": ..., ""len_at_violation"": ..., ""cible_atteinte"": ..., ""dissociation"": ""...""}`. La dissociation a enregistrer : *<< le teoreme ne s'applique plus apres le 1er pas ou `cout(t) >= cout(s)` >>*.",,,,,,,,890cce9a9679b23c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb,b8080f6e,code,fr,a6e52275f1f7a581,"# Exercice 3 : violation hstrict sur substrat persona, mesure de dissociation.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,b8080f6e,code,fr,a6e52275f1f7a581,"# Exercice 3 : violation hstrict sur substrat persona, mesure de dissociation.
 # TODO etudiant : variante accept(s) = (s[0]-1, s[1]) (drain energie),
 # detecter le 1er pas ou cout(t) >= cout(s), mesurer dissociation.
 
 result = None  # TODO etudiant : remplacer par votre dict
 
 print('Exercice a completer : violation hstrict et dissociation documentee.')",,,,,,,,a6e52275f1f7a581,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb,0eedd8d9,markdown,fr,df1f0191dd2879d7,"### Exercice 4 (Bonus) : instrumentation canonique `count_code_sorry.py` du depot
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,0eedd8d9,markdown,fr,df1f0191dd2879d7,"### Exercice 4 (Bonus) : instrumentation canonique `count_code_sorry.py` du depot
 
 L'instrumentation canonique pour compter les `sorry` reels d'un lake Lean est `python scripts/lean/count_code_sorry.py --json` (champ `distinct_code_sorry`). **JAMAIS `grep -c sorry`** : il compte la prose, pas le code (incidents fondateurs sur 21 lakes : 484 naifs pour 21 reels, dont 9 lakes a 0 reel).
 
@@ -58069,14 +58076,14 @@ Executer l'instrument sur le lake `mimo_lean` et verifier qu'il rapporte un comp
 **Indice 1 (commande)** : `subprocess.run([sys.executable, ""scripts/lean/count_code_sorry.py"", ""--json""], cwd=ROOT_DIR, capture_output=True, text=True, timeout=30)`.
 
 **Indice 2 (parsing)** : la sortie est JSON ; chercher la clef `""mimo_lean""` ou filtrer sur le module cible. Le resultat attendu : `{""name"": ""mimo_lean"", ""distinct_code_sorry"": 0, ""total"": ...}`.",,,,,,,,df1f0191dd2879d7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb,0fb95897,code,fr,207a87840f5ed923,"# Exercice 4 (Bonus) : instrumentation canonique count_code_sorry sur mimo_lean.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,0fb95897,code,fr,207a87840f5ed923,"# Exercice 4 (Bonus) : instrumentation canonique count_code_sorry sur mimo_lean.
 # TODO etudiant : executer python scripts/lean/count_code_sorry.py --json,
 # filtrer sur le module mimo_lean, retourner le compte distinct_code_sorry.
 
 result = None  # TODO etudiant : {""module"": ""mimo_lean"", ""distinct_code_sorry"": ...}
 
 print('Exercice a completer : instrument count_code_sorry sur mimo_lean.')",,,,,,,,207a87840f5ed923,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb,56772037,markdown,fr,b48d52ed176ca26d,"## Resume
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,56772037,markdown,fr,b48d52ed176ca26d,"## Resume
 
 Ce notebook a presente `Descent.lean` du lake `mimo_lean`, le theoreme abstrait `descent_target_before_ceiling` (Proposition 9.1 du papier Papailiopoulos, 2026) :
 
@@ -58084,18 +58091,18 @@ Ce notebook a presente `Descent.lean` du lake `mimo_lean`, le theoreme abstrait 
 2. **Dissociation par echec d'hypothese** (section 2, code 2.1) - quand `hstrict` ou `hbarrier` **tombent**, le teoreme ne s'applique plus. Trois variantes demonstrent les symptomes (boucle, stagnation, divergence) et documentent la **dissociation** entre la garantie structurelle et l'atteinte par hasard.
 3. **Formalisation et proprete axiomatique** (section 3, codes 3.1-3.3) - lecture directe des `.lean` sources (regex balanced), signature des theoremes phares imprimees verbatim, verification anti-regression (aucun `sorry`, aucun `sorryAx`, aucun `native_decide`, aucun `axiom NAME := ...` global), et compte canonique `distinct_code_sorry` via `scripts/lean/count_code_sorry.py --json`.
 4. **Pont cross-domain** (section 4) - le patron `ressource_initiale -> plafond_de_pas -> atteinte_ou_blocage` se retrouve au-dela du contexte MIMO : SMT/proveur Lean (cloture de goals), recherche de temoin, revision argumentative, persona. C'est cette **transversalite** qui fait la valeur pedagogique du teoreme : ce n'est pas un resultat d'algorithme specifique, c'est un patron structurel de garantie de terminaison sous decroissance stricte, et `Descent.lean` est sa formalisation canonique.",,,,,,,,b48d52ed176ca26d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb,c4696803,markdown,fr,09ae234d5111ecef,"## References
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb,c4696803,markdown,fr,ade12cc44cb9e2d8,"## References
 
 - **Issue #12219** - Parent `Lean-21c`: << Le budget de descente : une ressource initiale borne le nombre de transformations, et ses echecs sont des dissociations >> (issue-source de ce notebook, scope du grain DEEP/notebook-lean).
 - **Issue #12204** - EPIC parent (Chantier 1 - table des operations, algebre des transformations atteste, 3 lois, temoins et dettes).
 - **D. Papailiopoulos** (2026) - *Detection MIMO by coordinate flips : Proposition 9.1* (papier source des theoremes `Descent.lean`).
-- **`Descent.lean`** (`MyIA.AI.Notebooks/SymbolicAI/Lean/mimo_lean/`) - la formalisation : `Run` (inductif sur List sigma), `lastState`, lemmes 1-3 (`run_tail_cost_lt`, `run_nodup`, `run_length_le_cost`), `descent_flips_le_barrier`, `descent_target_before_ceiling`. Aucun `sorry`, aucun `axiom NAME := ...` global, aucun `native_decide`.
+- **`Descent.lean`** (`MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/`) - la formalisation : `Run` (inductif sur List sigma), `lastState`, lemmes 1-3 (`run_tail_cost_lt`, `run_nodup`, `run_length_le_cost`), `descent_flips_le_barrier`, `descent_target_before_ceiling`. Aucun `sorry`, aucun `axiom NAME := ...` global, aucun `native_decide`.
 - **`lean4-wsl` kernel** - Repare c.380, valide c.426, reutilise pour ce notebook (le pattern << lecture directe des sources >> permet l'execution Python portable sans `lake env lean`).
-- **Notebooks Lean associes** : `[Lean-24 (Calibration)](../Verif/VERIF-04-Calibration-Lean.ipynb)`, `[Lean-23 (ERC-20)](../Verif/VERIF-02-ERC20-Invariant-Lean-Python.ipynb)`, `[Lean-22 (Galois)](../../../SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb)`, `[MIMO-02 (Detection Flips)](MIMO-02-Detection-Flips-Lean-Python.ipynb)`, `[Lean-20 (PFR)](../../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-03-PFR-Lean.ipynb)`.
+- **Notebooks Lean associes** : `[Lean-24 (Calibration)](../../../SymbolicAI/Lean/Verif/VERIF-04-Calibration-Lean.ipynb)`, `[Lean-23 (ERC-20)](../../../SymbolicAI/Lean/Verif/VERIF-02-ERC20-Invariant-Lean-Python.ipynb)`, `[Lean-22 (Galois)](../../../SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb)`, `[MIMO-02 (Detection Flips)](MIMO-02-Detection-Flips-Lean-Python.ipynb)`, `[Lean-20 (PFR)](../../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-03-PFR-Lean.ipynb)`.
 - **EPIC #4980** - convention i18n Lean (lac `mimo_lean` est FR-only ; un sibling pair `_en.lean` est une suite a explorer mais hors scope de ce notebook).
 - **Regle C.1** - pas d'erreur volontaire dans les cellules d'exercice (stub `pass` ou `print(""Exercice a completer"")`).
-- **Regle C.7 (count_code_sorry)** - l'instrument canonique `scripts/lean/count_code_sorry.py --json` (champ `distinct_code_sorry`), jamais `grep -c sorry`. Cf [anti-regression.md](../../../../.claude/rules/anti-regression.md).",,,,,,,,09ae234d5111ecef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,70952654,markdown,fr,b02c85aac6b81e74,"# MIMO-02 : Detection MIMO par flips -- le seuil 2 log N sous preuve Lean
+- **Regle C.7 (count_code_sorry)** - l'instrument canonique `scripts/lean/count_code_sorry.py --json` (champ `distinct_code_sorry`), jamais `grep -c sorry`. Cf [anti-regression.md](../../../../.claude/rules/anti-regression.md).",,,,,,,,ade12cc44cb9e2d8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,70952654,markdown,fr,b02c85aac6b81e74,"# MIMO-02 : Detection MIMO par flips -- le seuil 2 log N sous preuve Lean
 
 **Navigation** : [Index](README.md) | [<< MIMO-01 (Descente-Budget)](MIMO-01-Descente-Budget-Lean-Python.ipynb) | [MIMO-03 (Converse-Native) >>](MIMO-03-Converse-Native-Lean.ipynb)
 
@@ -58125,7 +58132,7 @@ registres : des **illustrations numeriques** (Python) qui montrent les phenomene
 puis des **`#check` reels** executes par `lake env lean` sur le lac compile --
 les enonces affiches sont ceux que le compilateur Lean 4 a verifies, pas des
 paraphrases.",,,,,,,,b02c85aac6b81e74,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,c5f10467,markdown,fr,25240c3c339885ff,"## Une question laissée en friche pendant vingt-cinq ans
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,c5f10467,markdown,fr,25240c3c339885ff,"## Une question laissée en friche pendant vingt-cinq ans
 
 Le résultat formalisé ici clôt une question que la communauté des communications sans fil a intensivement travaillée de 2000 à la fin des années 2010, avant de passer à autre chose. L'auteur raconte cette histoire dans un article de vulgarisation (août 2026) qui mérite d'être lu en entier ; en voici la colonne vertébrale :
 
@@ -58139,7 +58146,7 @@ Le résultat formalisé ici clôt une question que la communauté des communicat
 | 2026 | Théorème 2.1 : LMMSE signé puis flips gloutons réussit dès **2 log N**, en temps polynomial. L'écart entre ce que ML atteint et ce qu'un algorithme polynomial peut prouver est refermé. |
 
 Pendant ce temps, le champ avait déménagé. L'auteur le dit sans amertume : des pans entiers de la littérature restent « ouverts et seuls », non parce qu'ils sont impossibles, mais parce que les gens ont lentement arrêté de s'en soucier. Ce que ce théorème aurait valu vers 2010 -- un best paper ISIT ou IT Society, des entretiens à MIT, Berkeley, Stanford -- vaut aujourd'hui un préprint et un article sur X : la question n'a pas changé, son audience a disparu.",,,,,,,,25240c3c339885ff,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,d23c3fa4,markdown,fr,3a894acaab2b251f,"## 1. Le modele MIMO et le detecteur a flips
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,d23c3fa4,markdown,fr,3a894acaab2b251f,"## 1. Le modele MIMO et le detecteur a flips
 
 Une transmission MIMO a `N` antennes emisuelles et `M` recepteurs se modelise par
 
@@ -58157,7 +58164,7 @@ cout : la descente ne peut pas revisiter un etat et son nombre de pas est
 majore par le cout initial (Phase 1). Le Lemme 11.1 (Phase 2) donne la forme
 fermee du cout d'un flip : accepter la coordonnee `i` equivaut a tester le signe
 de `s·‖h_i‖² + √s·⟪h_i, w⟫`.",,,,,,,,3a894acaab2b251f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,5fe45a9f,code,fr,848ce1a6eb6bad21,"# Code 1.1 - Descente a flips sur un canal MIMO simule
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,5fe45a9f,code,fr,848ce1a6eb6bad21,"# Code 1.1 - Descente a flips sur un canal MIMO simule
 #
 # On simule y = Hx + w en BPSK (x_i = ±1), puis on execute le detecteur :
 # partir d'une initialisation (filtre apparie), retourner iterativement la
@@ -58208,14 +58215,14 @@ M_N = 2 * np.log(N)                           # echelle du seuil du papier
 print(f""N = {N} antennes, seuil indicatif M_N ~ 2 log N = {M_N:.2f}"")
 print(f""flips acceptes par la descente : {n_flips} (plafond theorique : strictement < M_N sous les hypotheses)"")
 print(f""erreurs de detection          : {int(np.sum(x_hat != x_true))} / {N} symboles"")",,,,,,,,848ce1a6eb6bad21,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,7265b4ad,markdown,fr,305f6d3625f1bc5f,"**Ce que montre la sortie.** La descente s'arrete d'elle-meme (aucun flip
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,7265b4ad,markdown,fr,305f6d3625f1bc5f,"**Ce que montre la sortie.** La descente s'arrete d'elle-meme (aucun flip
 n'ameliore plus l'objectif) : c'est le **run terminal** de la Proposition 9.1.
 Le nombre de flips est petit devant `N` -- la Phase 1 prouve qu'il est
 strictement majore par `M_N` des que le cout initial est confine sous une
 barriere `B < M_N`. Notez aussi que la descente peut echouer (symboles errones) :
 c'est exactement la question du seuil -- sous `2·log N` (bruit fort / canal
 defavorable), aucune methode ne recupere le message (converse, Phase 3b).",,,,,,,,305f6d3625f1bc5f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,1992087b,code,fr,7878ba464c6825c2,"# Code 1.2 - Probabilite d'echappement du bruit (brique du converse)
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,1992087b,code,fr,7878ba464c6825c2,"# Code 1.2 - Probabilite d'echappement du bruit (brique du converse)
 #
 # Le coeur du converse §11 : le recepteur ne peut distinguer le bon symbole x
 # d'un voisin x' que si le bruit w ne tombe PAS dans l'union des ""intervalles
@@ -58256,13 +58263,13 @@ print(f""produit exact (1-m)^n      : {prod_exact:.5f}"")
 print(f""chaine (1-m)^n <= (1-p)^n  : {prod_exact:.5f} <= {bound_pow:.5f} : {prod_exact <= bound_pow}"")
 print(f""chaine (1-p)^n <= e^(-n p) : {bound_pow:.5f} <= {bound_exp:.5f} : {bound_pow <= bound_exp}"")
 print(""(les bornes en p = masse MINIMALE sont valides mais laches quand eps est petit)"")",,,,,,,,7878ba464c6825c2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,12d3c789,markdown,fr,2fc231a958f8b9b7,"**Ce que montre la sortie.** L'echantillon Monte-Carlo coincide avec le produit
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,12d3c789,markdown,fr,2fc231a958f8b9b7,"**Ce que montre la sortie.** L'echantillon Monte-Carlo coincide avec le produit
 exact `∏(1−m_i)` (independance des coordonnees du bruit -- c'est
 `Measure.pi_pi` dans le lac), et la chaine d'inegalites de la Brique 2 est
 verifiee numeriquement. C'est le **mecanisme du seuil** : quand `n` grandit,
 `e^{−np}` decroit exponentiellement -- echapper a tous les intervalles devient
 impossible, et avec lui toute methode de detection fiable sous le seuil.",,,,,,,,2fc231a958f8b9b7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,b9d3df9c,markdown,fr,04f5b1a82111aadf,"## Comment cette preuve a été trouvée
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,b9d3df9c,markdown,fr,04f5b1a82111aadf,"## Comment cette preuve a été trouvée
 
 C'est la partie la plus vivante de l'histoire, et la plus proche des pratiques de ce cours. Motivé par les succès des modèles de frontière sur les mathématiques dures, l'auteur est retourné aux problèmes qui l'avaient hanté en début de thèse et leur a -- ses mots -- « pointé l'Étoile de la Mort dessus ». Il a posé la question à GPT-5.6 et Claude Fable 5 : *quand la détection ML peut-elle être résolue en temps polynomial ?*
 
@@ -58275,14 +58282,14 @@ Sa conclusion, qui condense tout le rapport preuve/vérification :
 > Proving the thing took 30 minutes and making it verifiable by me took 5ish days.
 
 La division du travail n'est pas « l'IA trouve, l'humain approuve ». C'est la **contrainte de vérification humaine** qui a façonné l'exposition finale : une preuve longue mais élémentaire, composée d'étapes qu'il décrit comme digestibles « par un vieux dinosaure à l'attention courte ». C'est aussi le workflow de ce dépôt : le livrable est produit par des agents, vérifié par le compilateur Lean, puis relu par l'humain -- et l'exigence de relecture humaine façonne ce qu'on accepte de merger.",,,,,,,,04f5b1a82111aadf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,1e6685ce,markdown,fr,b40c15a61cb5f396,"## 2. La formalisation en quatre phases
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,1e6685ce,markdown,fr,b40c15a61cb5f396,"## 2. La formalisation en quatre phases
 
 Le lac `mimo_lean` vit dans ce depot, a cote du notebook. Nous executons
 maintenant de vrais `#check` contre le lac compile : les enonces ci-dessous
 sont imprimes par Lean 4 depuis les `.olean` construits par `lake build`.
 La premiere cellule localise le lac (et le construit s'il n'est pas encore
 compile -- long la premiere fois, cache ensuite).",,,,,,,,b40c15a61cb5f396,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,c4310610,code,fr,508b3bdd52362d9b,"# Code 2.1 - Localisation du lac + #check des quatre theoremes phases
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,c4310610,code,fr,508b3bdd52362d9b,"# Code 2.1 - Localisation du lac + #check des quatre theoremes phases
 #
 # Mecanique identique a Lean-19 : subprocess `lake env lean` sur un snippet
 # qui importe les modules du lac et interroge les declarations reelles.
@@ -58368,7 +58375,7 @@ print(""--- lake env lean : les quatre theoremes phases (chargement de l'environ
 run_lean_snippet(SNIPPET_PHASES, ""phases"")
 print(""Sortie ci-dessus : declarations RELLES du lac mimo_lean (compilation locale)."")
 ",,,,,,,,508b3bdd52362d9b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,28f1611c,markdown,fr,7c2742edef1a6601,"**Lecture des enonces.** Chaque `#check` imprime la signature complete :
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,28f1611c,markdown,fr,7c2742edef1a6601,"**Lecture des enonces.** Chaque `#check` imprime la signature complete :
 
 - `Mimo.descent_target_before_ceiling` (Phase 1) : sous `hstrict` (chaque flip
   accepte decroit strictement le cout), `hnostall` (tout point bloque est dans
@@ -58383,7 +58390,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb
 - `Mimo.gaussian_coordinate_escape_bound` (Phase 3b) : la probabilite que le
   bruit s'echappe des `n` intervalles est majoree par `e^{−np}` avec
   `p = ε·φ(2)` -- le squelette complet de l'impossibilite sous le seuil.",,,,,,,,7c2742edef1a6601,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,f6286096,code,fr,dc2dd7d88ff9c75a,"# Code 2.2 - Zoom sur la boucle de controle + propretes formelles
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,f6286096,code,fr,dc2dd7d88ff9c75a,"# Code 2.2 - Zoom sur la boucle de controle + propretes formelles
 #
 # flip_accepted_iff fait le pont entre les deux phases : le critere d'acceptation
 # (score strictement negatif) EST l'hypothesse hstrict que consomme la
@@ -58422,7 +58429,7 @@ import Converse
 print(""--- lake env lean : boucle de controle, lemmes, axiomes ---"")
 run_lean_snippet(SNIPPET_CONTROL, ""control"")
 print(""Attendu : propext/Classical.choice/Quot.sound (Phase 1 : propext, Quot.sound seulement) -- aucun sorryAx."")",,,,,,,,dc2dd7d88ff9c75a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,4b799252,markdown,fr,90666aa3ecaea16c,"**Proprete formelle.** Les quatre theoremes ne reposent que sur les axiomes
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,4b799252,markdown,fr,90666aa3ecaea16c,"**Proprete formelle.** Les quatre theoremes ne reposent que sur les axiomes
 standard de Mathlib (`propext`, `Classical.choice`, `Quot.sound` -- la Phase 1,
 sans Mathlib, n'utilise que `propext` et `Quot.sound`) :
 aucun `sorryAx`, aucun axiome ajoute. La Phase 3b s'appuie sur le lake externe
@@ -58430,7 +58437,7 @@ aucun `sorryAx`, aucun axiome ajoute. La Phase 3b s'appuie sur le lake externe
 (ICML 2026, Apache 2.0, lui-meme sorry-free) pour la brique Hanson-Wright --
 l'inegalite de concentration des formes quadratiques gaussiennes, absente de
 Mathlib.",,,,,,,,90666aa3ecaea16c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,a9c66539,markdown,fr,7347b454205c7e12,"## Le pont : quand la quatrième phase touche l'objectif ML
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,a9c66539,markdown,fr,7347b454205c7e12,"## Le pont : quand la quatrième phase touche l'objectif ML
 
 Les quatre théorèmes ci-dessus racontent la mécanique de la descente et la
 structure du bruit ; il leur manquait, à la fin de la phase 3b, la jonction
@@ -58453,7 +58460,7 @@ avec l'objectif : aucun énoncé du lac ne disait encore « donc le ML échoue �
    explicite, portée par la brique gaussienne de la phase 3b. C'est le premier
    énoncé du lac qui parle de l'objectif ML sous le bruit — la brique de base
    d'un futur `P(ML échoue) ≥ c > 0` sous le seuil.",,,,,,,,7347b454205c7e12,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,66bb5c2f,code,fr,6be8fdaa5eb4fc6b,"# Code 2.3 - Le pont vers l'objectif ML : les declarations de Bridge.lean (phase 4)
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,66bb5c2f,code,fr,6be8fdaa5eb4fc6b,"# Code 2.3 - Le pont vers l'objectif ML : les declarations de Bridge.lean (phase 4)
 #
 # Mecanique identique a Code 2.1 : subprocess `lake env lean` sur un snippet
 # qui importe le module et interroge les declarations reelles.
@@ -58479,7 +58486,7 @@ SNIPPET_BRIDGE = """"""import Bridge
 print(""--- lake env lean : les cinq declarations du pont (Bridge.lean, phase 4) ---"")
 run_lean_snippet(SNIPPET_BRIDGE, ""bridge"")
 print(""Sortie ci-dessus : declarations RELLES de Bridge.lean (compilation locale)."")",,,,,,,,6be8fdaa5eb4fc6b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,18f7ee57,markdown,fr,55a404a9cadf315e,"**Lecture des énoncés du pont.** Les signatures confirment les trois
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,18f7ee57,markdown,fr,55a404a9cadf315e,"**Lecture des énoncés du pont.** Les signatures confirment les trois
 gestes, dans l'ordre où le notebook les raconte :
 
 - `Mimo.mimoObj_sub_mimoObj` : pour **deux configurations quelconques**
@@ -58507,7 +58514,7 @@ interroge l'énoncé terminal `ml_error_prob_ge_threshold`, qui pousse la
 chaîne jusqu'à `P(erreur ML) ≥ 1 − exp(−(2·log N − log log N))` sous
 couverture diagonale. Le pont n'est plus la première marche : c'est le
 palier d'où l'escalier a été construit.",,,,,,,,55a404a9cadf315e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,00f09991,code,fr,d221fc9bdc8ba353,"# Code 2.4 - Le converse complet : echec global, reduction, assemblage
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,00f09991,code,fr,d221fc9bdc8ba353,"# Code 2.4 - Le converse complet : echec global, reduction, assemblage
 #
 # Trois maillons : la borne de l'echec global, la reduction du flip a l'erreur,
 # puis l'assemblage qui en tire l'enonce terminal du Thm 2.1.
@@ -58533,7 +58540,7 @@ SNIPPET_CONVERSE = """"""import Bridge
 print(""--- lake env lean : le converse complet (Bridge.lean, trois maillons) ---"")
 run_lean_snippet(SNIPPET_CONVERSE, ""converse"")
 print(""Attendu : [propext, Classical.choice, Quot.sound] -- aucun sorryAx."")",,,,,,,,d221fc9bdc8ba353,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,fix-11790-code25,code,fr,c3ebf21624c059df,"# Code 2.5 - Le sixieme module : queues de normes (NormTails.lean)
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,fix-11790-code25,code,fr,c3ebf21624c059df,"# Code 2.5 - Le sixieme module : queues de normes (NormTails.lean)
 #
 # Ce module etait le module invisible du lac : aucune de ses declarations
 # n'etait citee par un notebook (mesure #11703). On l'interroge comme les
@@ -58563,7 +58570,7 @@ print(""--- lake env lean : les six declarations de NormTails (module invisible 
 run_lean_snippet(SNIPPET_NORMTAILS, ""normtails"")
 print(""Sortie ci-dessus : declarations REELLES de NormTails.lean."")
 ",,,,,,,,c3ebf21624c059df,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,534105cf,markdown,fr,182b67c4555279ba,"**Lecture des énoncés du converse.** La chaîne complète, maillon par maillon :
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,534105cf,markdown,fr,182b67c4555279ba,"**Lecture des énoncés du converse.** La chaîne complète, maillon par maillon :
 
 - `Mimo.no_flip_beats_prob_le` : sous la **couverture diagonale** `hcover` (si
   une coordonnée du bruit reste dans l'intervalle d'ambiguïté `I(c, ε)`, alors
@@ -58585,7 +58592,7 @@ Les trois maillons reposent uniquement sur les axiomes standard
 ouvert**, honnêtement : le raffinement `− s_N` du seuil exact et le lien
 quantitatif `SNR ↔ ε` qui rend la couverture diagonale vraie pour un canal
 donné — la suite du §11.",,,,,,,,182b67c4555279ba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,a3c04a64,markdown,fr,4960840fff21203a,"## « Je ne veux pas de Lean » -- l'objection de Papailiopoulos
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,a3c04a64,markdown,fr,4960840fff21203a,"## « Je ne veux pas de Lean » -- l'objection de Papailiopoulos
 
 Détail savoureux pour une série Lean : Papailiopoulos, l'auteur du papier
 que ce notebook formalise, a explicitement **refusé** la vérification formelle
@@ -58600,7 +58607,7 @@ L'objection est sérieuse, et ce notebook en est le banc d'essai idéal :
 - **Là où l'objection marque la frontière du lac.** Le bras probabiliste du converse (concentration gaussienne, Hanson-Wright) repose sur des outils « exotiques » que l'auteur ne voulait pas vérifier à la main ; la Phase 3b les délègue à un lac externe (`lean-stat-learning-theory`, voir section « Une dépendance externe »), et la vérification de ces briques dans le notebook reste numérique (codes 1.2 et 3.1). Là où l'humain ne peut plus suivre à la main, la chaîne de confiance s'allonge par **composition vérifiée de lakes** plutôt que par délégation à un compilateur interne.
 
 Les deux positions défendent en fait la même valeur -- la **vérifiabilité** -- et tranchent son coût différemment : vérifier soi-même des étapes élémentaires en relisant le manuscrit (Papailiopoulos), ou raccourcir la chaîne en déléguant au compilateur et en relisant la traduction des énoncés (ce dépôt). C'est un débat de conception légitime, et il est exactement à sa place dans un cours : le lecteur peut ici lire les deux postures à voix haute et se faire la sienne.",,,,,,,,4960840fff21203a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,1ccdcf28,markdown,fr,e13a0593ae6db3f9,"## 3. Pourquoi un seuil en 2 log N
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,1ccdcf28,markdown,fr,e13a0593ae6db3f9,"## 3. Pourquoi un seuil en 2 log N
 
 Les deux moities du resultat se rejoignent :
 
@@ -58615,7 +58622,7 @@ Les deux moities du resultat se rejoignent :
 La cellule suivante trace la decroissance exponentielle des trois expressions
 du converse : le produit exact, la borne en puissance, et la borne
 exponentielle.",,,,,,,,e13a0593ae6db3f9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,fff8c4d1,code,fr,098e9477447f5803,"# Code 3.1 - Les trois courbes du converse : prod(1-m_i), (1-p)^n, e^{-np}
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,fff8c4d1,code,fr,098e9477447f5803,"# Code 3.1 - Les trois courbes du converse : prod(1-m_i), (1-p)^n, e^{-np}
 #
 # Pour une masse d'intervalle fixee, la probabilite d'echappement total
 # s'effondre exponentiellement avec n -- c'est le bras ""impossibilite"" du seuil.
@@ -58649,7 +58656,7 @@ n_star = int(np.ceil(np.log(1e-6) / np.log(1 - m)))
 print(f""avec m = {m} : produit exact (1-m)^n < 1e-6 des n >= {n_star}"")
 print(""Au-dela, il devient statistiquement impossible que TOUTES les coordonnees"")
 print(""du bruit s'echappent simultanement des intervalles."")",,,,,,,,098e9477447f5803,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,e24177d3,markdown,fr,fe9bf076a1697088,"## NormTails : la concentration de la norme du bruit
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,e24177d3,markdown,fr,fe9bf076a1697088,"## NormTails : la concentration de la norme du bruit
 
 La Phase 3b du converse tient en deux pas : la **Brique 1** borne la masse d'un
 intervalle d'ambiguïté par `ε·φ(2)`, et la **Brique 2** élève cette borne au
@@ -58676,7 +58683,7 @@ Monte-Carlo de la borne `noise_norm_tail` : on tire `M` coordonnées gaussiennes
 standard, on mesure l'écart de la queue empirique `P(‖w‖ ≥ t)` à la borne
 `exp(−Mt²/2)`, et on vérifie que la queue empirique reste **sous** la borne
 (c'est un **upper bound**, la forme directement exploitée par le seuil).",,,,,,,,fe9bf076a1697088,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,795fd561,markdown,fr,0a671f66510170a0,"## Code 3.2 -- NormTails : la borne de concentration et sa confrontation Monte-Carlo
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,795fd561,markdown,fr,0a671f66510170a0,"## Code 3.2 -- NormTails : la borne de concentration et sa confrontation Monte-Carlo
 
 Les six déclarations du module `NormTails` ont été interrogées en Code 2.5 :
 leurs signatures réelles y sont imprimées par `#check` (du certificat Lipschitz
@@ -58717,7 +58724,7 @@ moyenne est un phénomène sans dimension, exactement ce que dit le théorème.
 **Statut de la cellule suivante** : implémentation pure numpy, sans Lean ni
 lac local — les signatures sont celles de Code 2.5, la confrontation est
 autonome.",,,,,,,,0a671f66510170a0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,fix-11790-mc-normtails,code,fr,23f4d9189af636d4,"# Code 3.2 (verification MC) - Borne de queue de la norme d'un vecteur gaussien
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,fix-11790-mc-normtails,code,fr,23f4d9189af636d4,"# Code 3.2 (verification MC) - Borne de queue de la norme d'un vecteur gaussien
 #
 # Cette verification Monte-Carlo est une EXPERIENCE DE SANTE conforme au
 # theoreme Mimo.noise_norm_tail ci-dessus (inserre avant Code 3.1) :
@@ -58762,7 +58769,7 @@ for M in M_values:
     probs = np.array([np.mean(deviation > t) for t in t_values])
     ratios = probs / borne
     print(f'M={M:>4} : max ratio = {ratios.max():.3f}  (devrait etre <= 1.0)')",,,,,,,,23f4d9189af636d4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,c673a71d,markdown,fr,96e63635e073c88a,"## Une dépendance externe : le lake `lean-stat-learning-theory` (SLT)
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,c673a71d,markdown,fr,96e63635e073c88a,"## Une dépendance externe : le lake `lean-stat-learning-theory` (SLT)
 
 La Phase 3b — concentration Hanson-Wright — ne repose pas seulement sur
 Mathlib : elle emprunte une pièce entière à un **lake Lean externe**,
@@ -58789,7 +58796,7 @@ du lakefile tel qu'il est posé sur disque (SHA `d0f506f0`), puis on `#check`
 une déclaration de SLT importée via `Converse.lean`. Le lecteur voit où passe
 la ligne entre ce qu'on a **prouvé** localement (`Mimo.*`) et ce qu'on a
 **emprunté** à un tiers (`SLT.*`).",,,,,,,,96e63635e073c88a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,708586fc,markdown,fr,91c4b70208352d38,"## Code 3.3 -- Frontière SLT : `require slt` + `#check` d'une déclaration importée
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,708586fc,markdown,fr,91c4b70208352d38,"## Code 3.3 -- Frontière SLT : `require slt` + `#check` d'une déclaration importée
 
 Cette section documente la frontière entre preuve locale et preuve empruntée
 sans l'exécuter dans ce notebook -- le cold cache lake (Mathlib + SLT, ~10 min)
@@ -58820,7 +58827,7 @@ Sur la machine du lecteur, ce snippet vérifie que le pin SHA `d0f506f0` du
 empruntées. C'est le geste qui **ferme la frontière** : la chaîne de confiance
 « qu'est-ce qui est prouvé où » est vérifiable localement, pas seulement
 affirmée en prose.",,,,,,,,91c4b70208352d38,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,f320f15e,markdown,fr,151b7396bb97c5ed,"## Hanson–Wright sous preuve formelle : lemmes de glue et propreté axiomatique
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,f320f15e,markdown,fr,151b7396bb97c5ed,"## Hanson–Wright sous preuve formelle : lemmes de glue et propreté axiomatique
 
 `hanson_wright_noise` (Phase 3b) est le théorème qui ferme la réciproque : la concentration
 Hanson–Wright dit que pour une forme quadratique `w ↦ w^T A w` sous gaussienne standard,
@@ -58833,7 +58840,7 @@ quatre lemmes sont la **colle compositionnelle** qui rend le théorème externe 
 dans le lac. La cellule suivante les `#check` tous les quatre, illustre la forme quadratique
 identité numériquement, et imprime les axiomes de `hanson_wright_noise` pour vérifier que
 la preuve n'introduit aucun `sorryAx` (règle anti-régression du dépôt).",,,,,,,,151b7396bb97c5ed,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,46c68ecf,markdown,fr,5345927cf15c0b91,"## Code 3.4 -- Hanson-Wright : les 4 lemmes de glue + propreté axiomatique
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,46c68ecf,markdown,fr,5345927cf15c0b91,"## Code 3.4 -- Hanson-Wright : les 4 lemmes de glue + propreté axiomatique
 
 Cette section documente les quatre lemmes de glue sans les exécuter dans le
 notebook (cf. Code 3.4 en markdown, honnêteté structurelle D.5 — le cold cache
@@ -58877,13 +58884,13 @@ l'identité, elles, sont exactes et déterministes : `‖1‖_F² = 4` ;
 `‖1‖_F = 2` ; `‖1‖_op = 1`. Les énoncés `quadraticForm_one`,
 `frobeniusNormSq_one`, `frobeniusNorm_one_sq`, `operatorNorm_one` portent ces
 identités.",,,,,,,,5345927cf15c0b91,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,2f75ee39,markdown,fr,eb7884a87e56a6d9,"## Exercices
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,2f75ee39,markdown,fr,eb7884a87e56a6d9,"## Exercices
 
 Les exercices suivants approfondissent les trois registres du notebook :
 simulation de la descente, verification numerique des bornes du converse, et
 interrogation directe du lac Lean. Ils sont a completer -- chaque stub
 s'execute sans erreur et affiche un message d'attente.",,,,,,,,eb7884a87e56a6d9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,82fcc55e,markdown,fr,67700c6f4ae7966c,"### Exercice 1 : comptage de flips et barriere
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,82fcc55e,markdown,fr,67700c6f4ae7966c,"### Exercice 1 : comptage de flips et barriere
 
 Le code 1.1 mesure le nombre de flips pour **un** canal. Ecrivez une etude
 Monte-Carlo : pour 200 canaux aleatoires a SNR fixee, collectez le nombre de
@@ -58894,7 +58901,7 @@ augmente).
 **Indices** : reutilisez `flip_descent` telle quelle ; faites varier
 l'ecart-type du bruit `sigma_w` sur une grille `[0.4, 0.8, 1.2]` ;
 `M_N = 2 * log(N)`.",,,,,,,,67700c6f4ae7966c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,653ff8c8,code,fr,121e92522321bf63,"# Exercice 1 : etude Monte-Carlo des flips vs barriere M_N
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,653ff8c8,code,fr,121e92522321bf63,"# Exercice 1 : etude Monte-Carlo des flips vs barriere M_N
 # TODO etudiant : boucle sur 200 tirages de canal, collecte des n_flips,
 # comparaison a M_N = 2*log(N), affichage du taux de depassement par sigma_w.
 
@@ -58905,7 +58912,7 @@ result = None  # TODO etudiant : dataframe ou dict {sigma_w: taux_de_depassement
 # Etape 3 : comparer chaque run a M_N et afficher le taux.
 
 print(""Exercice a completer : Monte-Carlo flips vs M_N"")",,,,,,,,121e92522321bf63,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,5e0bf875,markdown,fr,a34df9a208a0e7f9,"### Exercice 2 : borne de Brique 1 sur une grille
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,5e0bf875,markdown,fr,a34df9a208a0e7f9,"### Exercice 2 : borne de Brique 1 sur une grille
 
 La Brique 1 dit que tout intervalle de largeur `eps` inclus dans `[-2, 2]`
 porte une masse `>= eps * phi(2)`. Verifiez numeriquement : pour une grille
@@ -58916,7 +58923,7 @@ echoue.
 
 **Indices** : `masse(c, eps) = Phi(c+eps/2) - Phi(c-eps/2)` avec
 `Phi(t) = 0.5*(1+erf(t/sqrt(2)))` ; l'incondition est `|c| + eps/2 <= 2`.",,,,,,,,a34df9a208a0e7f9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,c5cf7bf8,code,fr,2e2428e0e11e0aea,"# Exercice 2 : verification numerique de la Brique 1
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,c5cf7bf8,code,fr,2e2428e0e11e0aea,"# Exercice 2 : verification numerique de la Brique 1
 # TODO etudiant : grille de (c, eps), test masse >= eps*phi(2) sous inclusion,
 # et recherche d'un contre-exemple hors inclusion.
 
@@ -58927,7 +58934,7 @@ result = None  # TODO etudiant : (nb_violations_sous_inclusion, contre_exemple_h
 # Etape 3 : compter les violations quand |c|+eps/2 <= 2 (attendu : 0).
 
 print(""Exercice a completer : Brique 1 vs masses exactes"")",,,,,,,,2e2428e0e11e0aea,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,c905a0bc,markdown,fr,d20968eed510c741,"### Exercice 3 : interroger le lac vous-meme
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,c905a0bc,markdown,fr,d20968eed510c741,"### Exercice 3 : interroger le lac vous-meme
 
 En utilisant la fonction `run_lean_snippet` du code 2.1, ecrivez un snippet
 Lean qui `#check` les deux lemmes de queue de la Phase 1
@@ -58938,7 +58945,7 @@ par declaration.
 **Indices** : les imports necessaires sont deja dans les snippets precedents ;
 la sortie attendue liste les signatures puis `[propext, Classical.choice,
 Quot.sound]`.",,,,,,,,d20968eed510c741,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,d06ba7b8,code,fr,87a6c410413986eb,"# Exercice 3 : snippet Lean personnel contre le lac mimo_lean
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,d06ba7b8,code,fr,87a6c410413986eb,"# Exercice 3 : snippet Lean personnel contre le lac mimo_lean
 # TODO etudiant : construire le snippet (str) et l'executer via run_lean_snippet.
 
 snippet = None  # TODO etudiant : ""import Descent\nimport Converse\n#check ...""
@@ -58948,7 +58955,7 @@ snippet = None  # TODO etudiant : ""import Descent\nimport Converse\n#check ..."
 # Etape 3 : verifier que les axiomes imprimes ne contiennent pas sorryAx.
 
 print(""Exercice a completer : #check des lemmes de queue + axiomes"")",,,,,,,,87a6c410413986eb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,ba28ed73,markdown,fr,73e1db782737d6f0,"### Exercice 4 : verifier la borne `noise_norm_tail` numeriquement
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,ba28ed73,markdown,fr,73e1db782737d6f0,"### Exercice 4 : verifier la borne `noise_norm_tail` numeriquement
 
 La cellule Code 3.2 ci-dessus confronte `noise_norm_tail` : `P(|‖w‖ − E‖w‖| ≥ t) ≤
 2·exp(−t²/2)` pour `w ~ N(0, I_M)`. C'est la brique qui rend l'union bound du
@@ -58970,7 +58977,7 @@ dimension, et la raison pour laquelle elle n'est pas perdante.
 `np.linalg.norm(w, axis=1)` pour la norme par vecteur ; `E‖w‖` s'estime par
 la moyenne empirique des normes ; un seul plot `ax.plot(t, ratio)` — le ratio
 reste dans `[0, 1]`, pas besoin d'echelle log.",,,,,,,,73e1db782737d6f0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,9ec4b0cd,code,fr,8eafaa8e3bf1d850,"# Exercice 4 : verification numerique de la borne noise_norm_tail
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,9ec4b0cd,code,fr,8eafaa8e3bf1d850,"# Exercice 4 : verification numerique de la borne noise_norm_tail
 # TODO etudiant : pour M=200, 50000 tirages, t dans [0.5, 2.5], tracer
 # le ratio P_empirique / exp(-M*t^2/2). On attend ratio <= 1 partout.
 
@@ -58984,7 +58991,7 @@ result = None  # TODO etudiant : figure matplotlib du ratio vs t
 #          tous les ratio <= 1.
 
 print(""Exercice a completer : verification numerique de noise_norm_tail"")",,,,,,,,8eafaa8e3bf1d850,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,d7a4dd6d,markdown,fr,871a4e0e5b5b8299,"## Épilogue : aucune nouvelle mathématique
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,d7a4dd6d,markdown,fr,871a4e0e5b5b8299,"## Épilogue : aucune nouvelle mathématique
 
 L'addendum de l'article mérite une cellule à lui seul, car il dit quelque chose d'important sur la nature de ce résultat :
 
@@ -58993,7 +59000,7 @@ L'addendum de l'article mérite une cellule à lui seul, car il dit quelque chos
 La difficulté n'est pas conceptuelle mais **compositionnelle** : vingt pages d'étapes standard, qu'il faut assembler « à la bonne granularité et au bon moment pour qu'elles s'emboîtent parfaitement ». D'où sa thèse : il existe une classe de problèmes dont la solution n'exige aucune idée nouvelle -- seulement l'assemblage d'idées connues, maintenu ensemble par des chaînes de tokens plus longues que ce que quiconque avait jamais voulu dépenser. « Personne n'a essayé les choses connues assez longtemps » décrirait plus de problèmes ouverts qu'on ne le croit.
 
 Sa spéculation finale fait écho aux thèmes de ce cours sur l'apprentissage par renforcement : un modèle entraîné uniquement sur des données d'avant 2005 aurait-il trouvé ? Peut-être pas -- non par manque de capacité, mais parce que l'attraction vers les bonnes idées que le modèle « sent » dépend de la popularité enregistrée des méthodes dans ses données d'entraînement. Les modèles seraient « des distillations de nos instincts accumulés, aiguisés par le RL ». Quant aux problèmes abandonnés, ils « attendent tranquillement, sans défense, dans un coin reculé de l'univers de la littérature, que l'Étoile de la Mort tire -- pour 200 \$ par mois ».",,,,,,,,871a4e0e5b5b8299,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,674c5a05,markdown,fr,4c4b9587b87e1cb6,"## Resume
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,674c5a05,markdown,fr,4c4b9587b87e1cb6,"## Resume
 
 Ce notebook a presente la formalisation complete du detecteur MIMO a flips de
 Papailiopoulos (2026) dans le lake `mimo_lean` de ce depot :
@@ -59016,7 +59023,7 @@ Papailiopoulos (2026) dans le lake `mimo_lean` de ce depot :
 
 Le lac suit la convention i18n du depot (docstrings FR par defaut, twins `_en`
 a namespace `Mimo_en`, code byte-identique hors docstrings).",,,,,,,,4c4b9587b87e1cb6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb,58f270da,markdown,fr,6fc2269f9ff4f244,"## References
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb,58f270da,markdown,fr,fa286ddb4dbd7837,"## References
 
 - **Papailiopoulos, 2026** -- *Polynomial-Time MIMO Detection at the
   Maximum-Likelihood Threshold* (préprint 2026, preuves assistées GPT-5.6 +
@@ -59030,10 +59037,10 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb
 - **YuanheZ/lean-stat-learning-theory** (ICML 2026, Apache 2.0) :
   Hanson-Wright, mesures gaussiennes -- dependance externe de la Phase 3b.
 - **Mathlib 4** : `MeasureTheory`, `ProbabilityTheory`, espaces de Hilbert.
-- Notebooks associes : [Lean-20 (PFR)](../../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-03-PFR-Lean.ipynb),
+- Notebooks associes : [ANALYSE-03 (PFR)](../../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-03-PFR-Lean.ipynb),
   [A* Optimalite (Search-03e)](../../../Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb),
-  [Lean-6 (Mathlib)](../Lean-06-Mathlib-Essentials-Lean.ipynb).",,,,,,,,6fc2269f9ff4f244,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c0,markdown,fr,c930eb688ef61a3f,"# MIMO-03 : le lake `mimo_lean` par ses énoncés — compagnon formel natif
+  [Lean-6 (Mathlib)](../../../SymbolicAI/Lean/Lean-06-Mathlib-Essentials-Lean.ipynb).",,,,,,,,fa286ddb4dbd7837,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c0,markdown,fr,c930eb688ef61a3f,"# MIMO-03 : le lake `mimo_lean` par ses énoncés — compagnon formel natif
 
 **Navigation** : [Index](README.md) | [<< MIMO-02 (Detection-Flips)](MIMO-02-Detection-Flips-Lean-Python.ipynb) | [MIMO-04 (Capstone) >>](MIMO-04-Capstone-Digestion-Python.ipynb)
 
@@ -59065,7 +59072,7 @@ contient les modules : `Descent`, `Objective`, `Lmmse`, `Converse`, `Bridge`,
 
 **Coût global** : ~10 secondes (import du lac + interrogations `#check` / `#print
 axioms` sur les déclarations).",,,,,,,,c930eb688ef61a3f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c1,markdown,fr,79db51aefc7e233c,"## 1. Le lake et sa dépendance externe SLT
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c1,markdown,fr,79db51aefc7e233c,"## 1. Le lake et sa dépendance externe SLT
 
 `mimo_lean` ne vit pas seul : il **compose** avec un lake externe vérifié,
 [`YuanheZ/lean-stat-learning-theory`](https://github.com/YuanheZ/lean-stat-learning-theory)
@@ -59103,7 +59110,7 @@ modules du lac, et un commentaire `require` listant les dépendances externes
 (Mathlib + SLT).
 
 **Coût** : < 1 seconde (lecture de lakefile.lean, pas d'exécution de code).",,,,,,,,79db51aefc7e233c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c2,code,fr,7cc5e5c5a091a2f0,"-- Extrait de mimo_lean/lakefile.lean — la frontière entre prouvé et emprunté :
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c2,code,fr,7cc5e5c5a091a2f0,"-- Extrait de mimo_lean/lakefile.lean — la frontière entre prouvé et emprunté :
 --   require slt from git
 --     ""https://github.com/jsboige/lean-stat-learning-theory.git"" @ ""0b1020a4771037b89d0b3809913608d177c09a14""
 --   require mathlib from git
@@ -59117,7 +59124,7 @@ import Lmmse
 import Converse
 import Bridge
 import NormTails",,,,,,,,7cc5e5c5a091a2f0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c3,markdown,fr,f1886a1f033aad07,"### 1.1 Ce que SLT fournit — la partie empruntée
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c3,markdown,fr,f1886a1f033aad07,"### 1.1 Ce que SLT fournit — la partie empruntée
 
 Deux théorèmes SLT sont consommés par le lake. Le premier (concentration de Lipschitz) alimente `NormTails` ; le second (Hanson–Wright) alimente le converse de `Converse.lean`. Décommenter mentalement les `open` : ils reflètent les `open` des fichiers sources.
 
@@ -59181,20 +59188,20 @@ l'utilise pour sommer les queues sur les `N` colonnes du canal.
 **Sortie attendue** (cellules code[1]–[2]) : 4 `#check` produisant les signatures des théorèmes empruntés, sans erreur (les théorèmes sont définis dans SLT, donc `#check` rend leur type complet).
 
 **Coût** : ~1 seconde (résolution `open` + `#check`).",,,,,,,,f1886a1f033aad07,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c4,code,fr,e620203778063568,"-- Le theoreme de concentration derriere NormTails (SLT.GaussianLipConcen) :
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c4,code,fr,e620203778063568,"-- Le theoreme de concentration derriere NormTails (SLT.GaussianLipConcen) :
 open GaussianLipConcen in
 #check gaussian_lipschitz_concentration
 
 open GaussianLipConcen in
 #check gaussian_lipschitz_concentration_one_sided",,,,,,,,e620203778063568,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c5,code,fr,42ffe7a68e93af69,"-- L'inegalite de Hanson-Wright derriere le converse (SLT.HansonWright) :
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c5,code,fr,42ffe7a68e93af69,"-- L'inegalite de Hanson-Wright derriere le converse (SLT.HansonWright) :
 open HansonWright in
 #check hanson_wright_inequality
 
 -- et le certificat d'independance des coordonnees que Converse lui passe :
 open GaussianMeasure in
 #check iIndepFun_eval_stdGaussianPi",,,,,,,,42ffe7a68e93af69,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c6,markdown,fr,749bec4b15267b5f,"Tout le reste de ce notebook visite ce que `mimo_lean` **ajoute** par-dessus ses imports : la spécialisation MIMO de la concentration (`NormTails`), le converse quantitatif (`Converse`) et son pont vers le décodeur ML (`Bridge`).
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c6,markdown,fr,749bec4b15267b5f,"Tout le reste de ce notebook visite ce que `mimo_lean` **ajoute** par-dessus ses imports : la spécialisation MIMO de la concentration (`NormTails`), le converse quantitatif (`Converse`) et son pont vers le décodeur ML (`Bridge`).
 
 **Modules porteurs + modules utilitaires** :
 
@@ -59229,7 +59236,7 @@ hiérarchie naturelle — théorie statistique (SLT) → spécialisation MIMO
 vérification formelle : *chaque module a une responsabilité unique*.
 
 **Coût** : pas de cellule code associée — c'est un paragraphe de transition.",,,,,,,,749bec4b15267b5f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c7,markdown,fr,3adbb3be958d1b64,"## 2. `NormTails` — le module noir
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c7,markdown,fr,3adbb3be958d1b64,"## 2. `NormTails` — le module noir
 
 La question physique du §11 du papier (Papailiopoulos 2026) : **de combien la
 norme du bruit `‖w‖` peut-elle dévier de sa moyenne, et à quelle probabilité ?**
@@ -59271,11 +59278,11 @@ les `#print axioms`, montrant que les preuves reposent uniquement sur les
 axiomes standards.
 
 **Coût** : ~3 secondes (`#check` + `#print axioms` + impression).",,,,,,,,3adbb3be958d1b64,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c8,code,fr,82b4a413c25c8e6c,"-- Brique A : la norme euclidienne est 1-Lipschitz — le certificat que SLT consomme.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c8,code,fr,82b4a413c25c8e6c,"-- Brique A : la norme euclidienne est 1-Lipschitz — le certificat que SLT consomme.
 -- LipschitzWith 1 (fun x : EuclideanSpace R (Fin n) => ||x||)
 open Mimo in
 #check norm_lipschitz_one",,,,,,,,82b4a413c25c8e6c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,3985c14f,markdown,fr,60e6a00c1c4de77b,"**Lecture du lakefile et des modules** (cellule code[0], ouverture de la section 1) :
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,3985c14f,markdown,fr,60e6a00c1c4de77b,"**Lecture du lakefile et des modules** (cellule code[0], ouverture de la section 1) :
 
 La cellule code[0], en ouverture de la section 1, est un *commentaire* Lean qui simule le contenu du
 `lakefile.lean`. La structure typique d'un lakefile Lean 4 est :
@@ -59310,7 +59317,7 @@ dépend de `Converse`, `NormTails` est le dernier module (Phase 3b la plus
 exigeante).
 
 **Coût** : < 1 seconde (lecture de lakefile.lean).",,,,,,,,60e6a00c1c4de77b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c9,code,fr,bcba21ff387cc8a1,"-- Briques B : les theoremes abstraits — concentration de ||X|| autour de sa moyenne
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c9,code,fr,bcba21ff387cc8a1,"-- Briques B : les theoremes abstraits — concentration de ||X|| autour de sa moyenne
 -- pour X gaussien standard de dimension n (instances directes de SLT avec L = 1).
 open Mimo in
 #check norm_concentration_one_sided
@@ -59320,7 +59327,7 @@ open Mimo in
 
 -- Premiere lecture « preuve propre » : uniquement les axiomes standards de Lean.
 #print axioms Mimo.norm_concentration",,,,,,,,bcba21ff387cc8a1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c10,code,fr,b95a8c4d9002e118,"-- Brique C : instantiation MIMO — la queue de la norme du bruit ||w|| (M antennes).
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c10,code,fr,b95a8c4d9002e118,"-- Brique C : instantiation MIMO — la queue de la norme du bruit ||w|| (M antennes).
 -- Brique D : instantiation MIMO — la queue de la norme d'une colonne ||h_i|| du canal.
 open Mimo in
 #check noise_norm_tail_one_sided
@@ -59332,7 +59339,7 @@ open Mimo in
 #check column_norm_tail
 
 #print axioms Mimo.column_norm_tail",,,,,,,,b95a8c4d9002e118,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c11,markdown,fr,f24f17594fbd393d,"### 2.1 La borne en chiffres
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c11,markdown,fr,f24f17594fbd393d,"### 2.1 La borne en chiffres
 
 La queue `2·exp(−t²/2)` décroît très vite. La cellule suivante l'évalue sur les premiers écarts-types, par quatre `#eval` consécutifs sur `t = 1, 2, 3, 4` (la vérification Monte-Carlo empirique — la queue simulée sous la courbe — vit dans le notebook Python [Lean-21](MIMO-02-Detection-Flips-Lean-Python.ipynb)).
 
@@ -59367,12 +59374,12 @@ exactes. Lean évalue l'expression `2 * Float.exp (-(t:Float) ^ 2 / 2)` et
 imprime la valeur avec une précision arbitraire.
 
 **Coût** : < 0.5 seconde (4 évaluations `Float.exp`).",,,,,,,,f24f17594fbd393d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c12,code,fr,3377a543718c5855,"-- La borne 2*exp(-t^2/2) aux ecarts-types t = 1, 2, 3, 4 :
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c12,code,fr,3377a543718c5855,"-- La borne 2*exp(-t^2/2) aux ecarts-types t = 1, 2, 3, 4 :
 #eval 2 * Float.exp (-(1:Float) ^ 2 / 2)
 #eval 2 * Float.exp (-(2:Float) ^ 2 / 2)
 #eval 2 * Float.exp (-(3:Float) ^ 2 / 2)
 #eval 2 * Float.exp (-(4:Float) ^ 2 / 2)",,,,,,,,3377a543718c5855,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,b169162a,markdown,fr,acf758e334d7efa9,"### Lecture des evaluations `Float.exp` (ancre sur code[6])
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,b169162a,markdown,fr,acf758e334d7efa9,"### Lecture des evaluations `Float.exp` (ancre sur code[6])
 
 La sortie verbatim de code[6] montre quatre `#eval` consecutifs, avec un badge `─────▶` pour chaque resultat :
 
@@ -59420,7 +59427,7 @@ petite. C'est ce que `Bridge.lean` capture formellement.
 **Transition vers la section 3** : la borne de Lipschitz borne la **norme** `‖w‖`, qui apparait lineairement dans le score de flip. Pour la **forme quadratique** `wᵀAw` (qui apparait quand on ecrit l'erreur ML au carre), il faut une borne de Hanson-Wright, qui est le sujet de la section suivante — la frontiere entre les deux routes est tracee dans la documentation du module `Converse`.
 
 **Coût** : pas de cellule code — c'est une interprétation.",,,,,,,,acf758e334d7efa9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c14,markdown,fr,d18f130beb687843,"## 3. `Converse` — Hanson–Wright, le cœur quantitatif du converse
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c14,markdown,fr,d18f130beb687843,"## 3. `Converse` — Hanson–Wright, le cœur quantitatif du converse
 
 La route lourde du §11 : au lieu de borner la **norme** (Lipschitz), on borne la **forme quadratique** `wᵀAw`. L'inégalité de Hanson–Wright (empruntée à SLT) donne une queue en `min(t²/‖A‖_F², t/‖A‖_op)` — le cas `A = 1` (identité) redonne la queue chi-carré de `‖w‖²`, avec `E‖w‖² = n`. C'est la brique « queues chi-squared » de la formalisation #11152 — χ² étant absent de Mathlib au pin courant (v4.33.0), elle est construite via Hanson–Wright plutôt que par une loi χ² dédiée.
 
@@ -59463,14 +59470,14 @@ important par rapport à une borne « uniforme » en `exp(-t)` ou
 **Sortie attendue** (les trois cellules de code ci-dessous) : `#check` pour les théorèmes de glue (`hanson_wright_noise`, `quadraticForm_one`, `frobeniusNormSq_one`, `frobeniusNorm_one_sq`, `operatorNorm_one`) + `#check` pour la chaîne chi-carré (`hasSubgaussianMGF_eval_stdGaussianPi`, `integral_sq_eval_stdGaussianPi`, `integral_sqnorm_stdGaussianPi`, `chisq_norm_concentration`, `gaussian_coordinate_escape_bound`).
 
 **Coût** : ~2 secondes (10 `#check` + 2 `#print axioms`).",,,,,,,,d18f130beb687843,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c15,code,fr,3ba5ff20c309892a,"-- Le coeur : Hanson-Wright pour le bruit gaussien standard. Quatre conditions de
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c15,code,fr,3ba5ff20c309892a,"-- Le coeur : Hanson-Wright pour le bruit gaussien standard. Quatre conditions de
 -- taille sur la constante C, deux normes de A strictement positives, queue en
 -- min(t^2/Frobenius^2, t/operatorNorm).
 open Mimo in
 #check hanson_wright_noise
 
 #print axioms Mimo.hanson_wright_noise",,,,,,,,3ba5ff20c309892a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,d1898a08,markdown,fr,c39e80a898f0a2ee,"**Lecture des théorèmes SLT empruntés** (cellules code[1]–[2], section 1.1) :
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,d1898a08,markdown,fr,c39e80a898f0a2ee,"**Lecture des théorèmes SLT empruntés** (cellules code[1]–[2], section 1.1) :
 
 Les 4 `#check` — exécutés en section 1.1, en tête du carnet — rendent les *signatures* des théorèmes SLT consommés par le lac (les signatures complètes, verbatim, y sont commentées).
 
@@ -59483,7 +59490,7 @@ Les 4 `#check` — exécutés en section 1.1, en tête du carnet — rendent les
 **`iIndepFun_eval_stdGaussianPi`** (de `GaussianMeasure`) : un théorème *technique* qui certifie que les coordonnées d'un vecteur gaussien standard sont indépendantes (en tant que `iIndepFun`). Le `Converse.lean` l'utilise pour sommer les queues sur les `N` colonnes du canal MIMO.
 
 **Coût** : ~1 seconde (résolution `open` + `#check`).",,,,,,,,c39e80a898f0a2ee,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c16,code,fr,ede45877af1cb65f,"-- Les quatre lemmes de glue : le cas A = 1 (identite) qui redescend Hanson-Wright
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c16,code,fr,ede45877af1cb65f,"-- Les quatre lemmes de glue : le cas A = 1 (identite) qui redescend Hanson-Wright
 -- vers la forme quadratique euclidienne somme des w_i^2.
 open Mimo in
 #check quadraticForm_one
@@ -59496,7 +59503,7 @@ open Mimo in
 
 open Mimo in
 #check operatorNorm_one",,,,,,,,ede45877af1cb65f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c17,code,fr,b27506485c15de63,"-- La chaine chi-carré : certificat sous-gaussien des coordonnees, second moment,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c17,code,fr,b27506485c15de63,"-- La chaine chi-carré : certificat sous-gaussien des coordonnees, second moment,
 -- E||w||^2 = n, puis la concentration chi-carré de ||w||^2 (A = 1).
 open Mimo in
 #check hasSubgaussianMGF_eval_stdGaussianPi
@@ -59514,7 +59521,7 @@ open Mimo in
 #check gaussian_coordinate_escape_bound
 
 #print axioms Mimo.chisq_norm_concentration",,,,,,,,b27506485c15de63,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,63f04a63,markdown,fr,3d2a315408927215,"**Lecture de `norm_concentration` et ses axiomes** (cellule code[4]) :
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,63f04a63,markdown,fr,3d2a315408927215,"**Lecture de `norm_concentration` et ses axiomes** (cellule code[4]) :
 
 La cellule code[4] (section 2, Briques B) inclut un `#print axioms Mimo.norm_concentration` — un
 *audit formel* des axiomes utilisés par ce théorème.
@@ -59548,7 +59555,7 @@ audit pour l'instanciation MIMO. Le résultat attendu est identique
 spécialisation MIMO n'introduit pas d'axiome exotique.
 
 **Coût** : < 1 seconde (`#print axioms` ne fait que lister).",,,,,,,,3d2a315408927215,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c18,markdown,fr,4db4738e9c9c0898,"### 3.1 Masse gaussienne et union bound
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c18,markdown,fr,4db4738e9c9c0898,"### 3.1 Masse gaussienne et union bound
 
 Les briques techniques qui précèdent : minorer la masse d'un gaussien sur un intervalle (pour que l'échappement d'une coordonnée ait un coût mesurable), et l'union bound exponentielle `(1−p)ⁿ ≤ e^{−np}` qui combine les `N` colonnes.
 
@@ -59582,7 +59589,7 @@ fréquent*. Les théorèmes `gaussianPDFReal_lower_abs`, `gaussianPDFReal_lower_
 **Sortie attendue** (cellule code[10]) : `#check` pour les théorèmes de minoration + `#check` pour l'union bound exponentielle.
 
 **Coût** : ~1 seconde (7 `#check`).",,,,,,,,4db4738e9c9c0898,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c19,code,fr,58b2a1e4ecd6abbb,"-- Minorations de la densite gaussienne (pres de 0, puis parametree) :
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c19,code,fr,58b2a1e4ecd6abbb,"-- Minorations de la densite gaussienne (pres de 0, puis parametree) :
 open Mimo in
 #check gaussianPDFReal_lower_abs
 
@@ -59601,7 +59608,7 @@ open Mimo in
 -- Union bound exponentielle : (1 - p)^n <= exp(-n*p) :
 open Mimo in
 #check one_sub_pow_le_exp_mul",,,,,,,,58b2a1e4ecd6abbb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c20,markdown,fr,5dbca2fbe21e21cb,"### Lecture des minorations de la densite gaussienne (ancre sur code[10])
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c20,markdown,fr,5dbca2fbe21e21cb,"### Lecture des minorations de la densite gaussienne (ancre sur code[10])
 
 La sortie verbatim de code[10] enumere les declarations. Certaines d'entre elles portent la substance :
 
@@ -59626,7 +59633,7 @@ Les quatre autres sont `gaussianPDFReal_lower_two`, `gaussian_interval_mass_lowe
 **Composition dans le lake** : ces briques se retrouvent dans la borne `ml_error_prob_ge_threshold` (cf. section 4, `ml_error_prob_ge_threshold`), dont le membre de gauche `1 - exp(-(2·log N - log log N))` a exactement la forme produite par `one_sub_pow_le_exp_mul` une fois `p` instancie par la minoration de masse.
 
 **Pourquoi `Real` plutot que `Float`** : les minorations de queues sont des inegalites **continues**, pas des evaluations ponctuelles. On les prouve une fois pour toutes et elles valent pour tout `x` reel. La precision flottante n'est pas requise pour la preuve -- seulement pour l'evaluation (cf. `Float.exp` en section 2.1).",,,,,,,,5dbca2fbe21e21cb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,b500bc33,markdown,fr,684cddde3509a761,"## 4. `Bridge` — ce que le converse dit du décodeur ML
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,b500bc33,markdown,fr,684cddde3509a761,"## 4. `Bridge` — ce que le converse dit du décodeur ML
 
 La Phase 4 : relier la mécanique des flips (Phases 1–2, `Descent`/`Objective`) à la **performance du décodeur ML**. Le résultat final dit : si un flip « bat » le point de départ, alors l'erreur ML est dans la boîte de déviation `{0, 2}^N` — et la probabilité que l'erreur ML dépasse un seuil a une borne explicite, via les queues de `NormTails` et `Converse`.
 
@@ -59679,7 +59686,7 @@ socle), *ce qui se passe* (la face ML), et *à quelle fréquence* (les bornes).
 C'est la triade classique *définition → conséquence → quantification*.
 
 **Le théorème final de `Bridge`** : `ml_error_prob_ge_threshold` *minore* la probabilité d'erreur ML par une quantité de forme `1 - exp(…)` (signatures verbatim ci-dessus). C'est exactement ce qu'un converse doit produire — une limite inférieure, dérivée des queues de `NormTails` et `Converse`, qu'aucun décodeur ne peut dépasser.",,,,,,,,684cddde3509a761,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c21,code,fr,ff7bc62ad3ddf768,"-- Le socle : difference de cout d'un flip, soustraction mimoObj, residu a zero :
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c21,code,fr,ff7bc62ad3ddf768,"-- Le socle : difference de cout d'un flip, soustraction mimoObj, residu a zero :
 open Mimo in
 #check cost_diff
 
@@ -59701,7 +59708,7 @@ open Mimo in
 
 open Mimo in
 #check gaussian_interval_mass_lower_open",,,,,,,,ff7bc62ad3ddf768,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c22,code,fr,4953dea0e0f1ccf3,"-- La face ML : boite de deviation {0,2}^N, erreur ML, et la chaine flip -> erreur :
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c22,code,fr,4953dea0e0f1ccf3,"-- La face ML : boite de deviation {0,2}^N, erreur ML, et la chaine flip -> erreur :
 open Mimo in
 #check DeviationBox
 
@@ -59719,13 +59726,13 @@ open Mimo in
 
 open Mimo in
 #check ml_error_prob_ge_threshold",,,,,,,,4953dea0e0f1ccf3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c23,code,fr,93c535dca0f0f020,"-- Les bornes de probabilite qui ferment le converse :
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c23,code,fr,93c535dca0f0f020,"-- Les bornes de probabilite qui ferment le converse :
 open Mimo in
 #check flip_bat_prob_lower
 
 open Mimo in
 #check no_flip_beats_prob_le",,,,,,,,93c535dca0f0f020,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c24,markdown,fr,97168180e39a66e8,"## 5. Exercices
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c24,markdown,fr,97168180e39a66e8,"## 5. Exercices
 
 Chaque exercice se traite en décommentant le `#check` (ou le `#print axioms`) et en lisant la signature rendue par le compilateur. Les indices sont dans les commentaires.
 
@@ -59744,7 +59751,7 @@ Pour traiter le premier exercice, l'etudiant decommente son `#check` et compare 
 **Transition vers la section 6** : apres les exercices, le compagnon visite les briques utilitaires `Lmmse` (trace gaussienne) et `Objective` (Pythagore reel), qui sont les complements logistiques des modules porteurs.
 
 **Barème indicatif** (Exercice 1) : 5-10 minutes (lecture du source SLT + identification de l'instance).",,,,,,,,97168180e39a66e8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c25,code,fr,7e5bae21c2c116ad,"-- Exercice 1 : quel theoreme SLT se cache derriere norm_concentration ?
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c25,code,fr,7e5bae21c2c116ad,"-- Exercice 1 : quel theoreme SLT se cache derriere norm_concentration ?
 -- (indice : il est importe par SLT.GaussianLipConcen, avec une constante L)
 -- open GaussianLipConcen in
 -- #check gaussian_lipschitz_concentration
@@ -59777,7 +59784,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c25,co
 -- et rencontre l'EOF). Decommentez les exercices ci-dessus pour les activer.
 #check 1 + 1
 ",,,,,,,,7e5bae21c2c116ad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c27,markdown,fr,1b5efc6dd8c0cb43,"## 6. Les briques utilitaires : `Lmmse` et `Objective`
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c27,markdown,fr,1b5efc6dd8c0cb43,"## 6. Les briques utilitaires : `Lmmse` et `Objective`
 
 Les sections précédentes visitaient `NormTails`, `Converse` et `Bridge`. Il reste des modules utilitaires que l'instrument de visibilité de l'EPIC [#11703](https://github.com/jsboige/CoursIA/issues/11703) signalait comme partiellement invisibles : chacun porte une brique prouvée que le corpus ne citait nulle part. Ce sont des lemmes de service — mais ils ont un contenu propre : le premier dit *pourquoi* le second moment d'un vecteur gaussien se lit sur la diagonale de sa covariance ; le second est le Pythagore réel du coût de flip, redérivé pas à pas plutôt qu'invoqué.
 
@@ -59805,7 +59812,7 @@ expression arithmétique. Sa formalisation est triviale — c'est juste une
 *définition* (avec le mot-clé `def`). Ce qui est *difficile* c'est *d'analyser*
 cette fonction (monotonicité, convexité, comportement asymptotique) — mais
 c'est le travail de `Converse.lean` et `Bridge.lean`, pas d'`Objective.lean`.",,,,,,,,1b5efc6dd8c0cb43,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c28,code,fr,11b878e2f73aa81d,"-- Brique Lmmse : la formule de la trace gaussienne -- pour une gaussienne
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c28,code,fr,11b878e2f73aa81d,"-- Brique Lmmse : la formule de la trace gaussienne -- pour une gaussienne
 -- centree de covariance B, E[||x||^2] = tr B : chaque coordonnee contribue
 -- sa variance B i i (la moyenne etant nulle). PosSemidef n'est pas decoratif :
 -- il porte l'existence meme de la mesure gaussienne.
@@ -59824,7 +59831,7 @@ open Mimo in
 open Mimo in
 #print axioms norm_add_sq_two
 ",,,,,,,,11b878e2f73aa81d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c29,markdown,fr,54a1d34bdb89eaa6,"Le compilateur a rendu les deux signatures, et elles méritent une lecture attentive.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c29,markdown,fr,54a1d34bdb89eaa6,"Le compilateur a rendu les deux signatures, et elles méritent une lecture attentive.
 
 **La trace gaussienne (`Lmmse`).** L'énoncé dit exactement : *pour une matrice `B` semi-définie positive, l'intégrale de `‖x‖²` contre la gaussienne multivariée de moyenne `0` et de covariance `B` égale `B.trace`*. Chaque coordonnée contribue sa variance `B i i` — la moyenne étant nulle, il ne reste que le second moment, et la géométrie euclidienne le lit sur la diagonale. L'hypothèse `B.PosSemidef` n'est pas décorative : c'est elle qui garantit l'existence même de la mesure gaussienne (une covariance doit être semi-définie positive pour définir une loi). C'est la brique que l'estimateur MMSE du compagnon Python mobilise quand il évalue la qualité d'une reconstruction : l'erreur résiduelle se lit elle aussi comme une trace.
 
@@ -59836,7 +59843,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c29,ma
 implicites (`positive_semidef`, `s ≥ 0`, ...) explicitement. C'est ce qui rend
 la formalisation *vérifiable* — chaque contrainte est soit prouvée, soit
 évidente par construction.",,,,,,,,54a1d34bdb89eaa6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb,c26,markdown,fr,62702152b9d9ebb6,"## Conclusion
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-03-Converse-Native-Lean.ipynb,c26,markdown,fr,62702152b9d9ebb6,"## Conclusion
 
 Le compagnon a visité **les déclarations des modules porteurs du converse** — `NormTails` (l'ancien point noir), `Converse` et `Bridge` — chacune interrogée par `#check` avec sa signature réelle, et sondée par `#print axioms` sur les théorèmes clés : uniquement les trois axiomes standards de Lean (`propext`, `Classical.choice`, `Quot.sound`), aucun `sorry`.
 
@@ -59883,7 +59890,7 @@ calculées.
 
 **Coût global du notebook** : ~10 secondes (lecture du lakefile +
 `#check` + `#print axioms` + `#eval Float`).",,,,,,,,62702152b9d9ebb6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb,1b83a2b6,markdown,fr,70eb224bfa0f1f64,"# MIMO-04 : Capstone — digérer la détection MIMO par flips
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,1b83a2b6,markdown,fr,70eb224bfa0f1f64,"# MIMO-04 : Capstone — digérer la détection MIMO par flips
 
 **Navigation** : [Index](README.md) | [<< MIMO-03 (Converse-Native)](MIMO-03-Converse-Native-Lean.ipynb) | [Lean-22 (Galois) >>](../../../SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb) | [jumeau C#](MIMO-04-Capstone-Digestion-CSharp.ipynb)
 
@@ -59897,7 +59904,7 @@ principale : le même geste de digestion, un autre objet.
 Il est **exécutable seul** : noyau Python, aucune dépendance au lake, aucune
 commande Lean.
 ",,,,,,,,70eb224bfa0f1f64,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb,fd396938,markdown,fr,7677c132c87fc551,"## 1. Le geste : digérer, pas seulement vérifier
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,fd396938,markdown,fr,7677c132c87fc551,"## 1. Le geste : digérer, pas seulement vérifier
 
 Les trois marches de la sous-série remplissent trois fonctions distinctes :
 **lire** un théorème et ses hypothèses (MIMO-01), **simuler** le détecteur réel
@@ -59915,7 +59922,7 @@ C'est ce que ce carnet fait, sur deux énoncés qui portent tout le résultat :
 Le carnet ne redémontre rien : il **relie** un énoncé à un nombre. Là où
 l'expérience ne peut pas décider, il le dit.
 ",,,,,,,,7677c132c87fc551,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb,396e80cf,markdown,fr,413a29c6e938d565,"## 2. Où entrer : les trois marches
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,396e80cf,markdown,fr,413a29c6e938d565,"## 2. Où entrer : les trois marches
 
 | Marche | Carnet | Geste | Prérequis |
 |---|---|---|---|
@@ -59926,7 +59933,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb,3
 La progression est **monotone en prérequis** : c'est le contrat d'un escalier.
 Ce carnet se place **après** les trois, et n'exige que le noyau Python.
 ",,,,,,,,413a29c6e938d565,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb,08dd1cbf,markdown,fr,e743d3ae1bc472d9,"## 3. La marche faite à la main : la descente à flips
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,08dd1cbf,markdown,fr,e743d3ae1bc472d9,"## 3. La marche faite à la main : la descente à flips
 
 `Descent.lean` prouve la Proposition 9.1 sur un espace d'états **abstrait** :
 `accept : σ → σ → Prop`, `cost : σ → ℕ`, et quatre faits enchaînés —
@@ -59944,7 +59951,7 @@ Le flip `x_i → −x_i` a pour variation de coût `4·x_i·(rᵀh_i) + 4·‖h_
 `r = y − Hx` : le flip est accepté si cette quantité est **strictement**
 négative.
 ",,,,,,,,e743d3ae1bc472d9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb,a11ca8e1,code,fr,7d30d6e28b6f9184,"# La descente a flips, telle que `Descent.lean` la formalise : on ne suppose
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,a11ca8e1,code,fr,7d30d6e28b6f9184,"# La descente a flips, telle que `Descent.lean` la formalise : on ne suppose
 # rien, on mesure. Instance MIMO jouet, entierement deterministe (graine fixe).
 import numpy as np
 from itertools import product
@@ -60012,7 +60019,7 @@ print()
 print(""flips acceptes : %d"" % (len(run) - 1))
 print(""aucun flip n'ameliore l'etat final : %s""
       % bool(np.all(gains_de_flip(run[-1]) >= 0.0)))",,,,,,,,7d30d6e28b6f9184,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb,decb7a6d,markdown,fr,9b84d3660c6c31a9,"### Lecture du résultat
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,decb7a6d,markdown,fr,9b84d3660c6c31a9,"### Lecture du résultat
 
 La trajectoire descend de `cost = 721` à `cost = 0` en **4 flips acceptés**. Le
 coût entier décroît strictement à chaque pas, ce qui est le contenu de
@@ -60025,7 +60032,7 @@ dit que le run y arrive en moins de `M_N` flips. Ici il se trouve que le rang
 final vaut `0`, donc que la descente a atteint l'optimum global — c'est une
 observation sur cette instance, pas une conséquence de la Proposition 9.1.
 ",,,,,,,,9b84d3660c6c31a9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb,527c6bb2,code,fr,76caea54dcd105f2,"# Les quatre faits de `Descent.lean`, verifies sur le run qui vient d'etre
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,527c6bb2,code,fr,76caea54dcd105f2,"# Les quatre faits de `Descent.lean`, verifies sur le run qui vient d'etre
 # calcule. Chacun est un theoreme du module ; on les confronte un par un.
 distincts = len(set(index[tuple(x)] for x in run))
 B = cout_nat[0]        # barriere de confinement : le cout ne remonte jamais
@@ -60050,7 +60057,7 @@ for libelle, verdict in faits:
 print()
 print(""B = %d, M_N = %d, flips = %d, etats distincts = %d sur %d pas""
       % (B, M_N, n_flips, distincts, len(run)))",,,,,,,,76caea54dcd105f2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb,2a1a564d,markdown,fr,822f99355aad6123,"### Lecture du résultat
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,2a1a564d,markdown,fr,822f99355aad6123,"### Lecture du résultat
 
 Les cinq lignes sont les cinq énoncés du module, sans exception. Le fait le plus
 intéressant est `run_length_le_cost` : **`4 ≤ 721`**, une borne vraie mais
@@ -60060,7 +60067,7 @@ la géométrie du problème. C'est la barrière `B` de la Phase 2 (`Objective.le
 qui resserre la borne ; ici on a pris `B = cost(s₀)`, le cas dégénéré où la
 barrière ne contraint rien.
 ",,,,,,,,822f99355aad6123,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb,39707a96,markdown,fr,a51eb08dafb18d5c,"## 4. Le défaut comme dissociation : le témoin d'échec
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,39707a96,markdown,fr,a51eb08dafb18d5c,"## 4. Le défaut comme dissociation : le témoin d'échec
 
 La suite du module ne fait pas que prouver : elle **donne un nom au défaut**.
 `DescentFailure` est un témoin — une paire d'états consécutifs dont le flip est
@@ -60073,7 +60080,7 @@ On construit ici le témoin **exactement**, sans flottement : un canal identité
 sans bruit rend l'objectif `‖y − Hx‖² = ‖x‖² = M` **constant**. Tous les gains
 de flip valent alors `0` — l'égalité, pas l'approximation.
 ",,,,,,,,a51eb08dafb18d5c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb,10f0b44b,code,fr,2ba5ac7947d63ca3,"# Temoin exact : objectif constant, donc variation de flip nulle partout.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,10f0b44b,code,fr,2ba5ac7947d63ca3,"# Temoin exact : objectif constant, donc variation de flip nulle partout.
 H_sym = np.eye(M)
 y_sym = np.zeros(M)
 
@@ -60117,7 +60124,7 @@ print(""temoin : accept(s, u) = %s et cost(u) < cost(s) = %s  -> DescentFailure.
       % (accepte, decroit))
 print(""donc 'pour tout flip accepte, le cout decroit strictement' est FAUX : %s""
       % (accepte and not decroit))",,,,,,,,2ba5ac7947d63ca3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb,037e2e1d,markdown,fr,6946940a33f85a5a,"### Lecture du résultat
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,037e2e1d,markdown,fr,6946940a33f85a5a,"### Lecture du résultat
 
 Le témoin est exhibé, et il fait exactement ce que le module annonce : il
 **paie** l'hypothèse de stricte décroissance. Sous la règle relâchée, le run
@@ -60130,7 +60137,7 @@ nécessaire », on **produit l'objet** qui la rend nécessaire. Le fichier ne
 prouve pas seulement `descent_target_before_ceiling` sous `hstrict`, il montre
 ce qui arrive quand `hstrict` tombe.
 ",,,,,,,,6946940a33f85a5a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb,adc97922,markdown,fr,b3f079a82a0f2f35,"## 5. La borne de queue et le seuil `2·log N`
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,adc97922,markdown,fr,b3f079a82a0f2f35,"## 5. La borne de queue et le seuil `2·log N`
 
 `NormTails.lean` ne prouve pas directement le seuil : il prouve une **queue de
 norme**. Le bruit `w` et chaque colonne `hᵢ` du canal sont des vecteurs
@@ -60147,7 +60154,7 @@ probabilité qu'*une* colonne sorte de l'intervalle est majorée par
 
 On vérifie la borne d'abord, on en dérive le seuil ensuite.
 ",,,,,,,,b3f079a82a0f2f35,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb,e6735307,code,fr,ed395a970fceddc8,"# La queue de norme, confrontee a l'experience. K tirages par dimension,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,e6735307,code,fr,ed395a970fceddc8,"# La queue de norme, confrontee a l'experience. K tirages par dimension,
 # plusieurs seuils t, et la borne `2*exp(-t^2/2)` du module.
 K = 20000
 gen = np.random.default_rng(7)
@@ -60168,7 +60175,7 @@ for m in (4, 16, 64, 256):
 print()
 print(""violations de norm_concentration / noise_norm_tail / column_norm_tail : %d""
       % violations)",,,,,,,,ed395a970fceddc8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb,8b6bcbeb,markdown,fr,6bcbcb5141e5d215,"### Du union bound au seuil
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,8b6bcbeb,markdown,fr,6bcbcb5141e5d215,"### Du union bound au seuil
 
 Une colonne qui sort de l'intervalle ne suffit pas à faire échouer le détecteur :
 il faut qu'**aucune** des `N` colonnes n'en sorte. Le passage de « une » à
@@ -60177,7 +60184,7 @@ il faut qu'**aucune** des `N` colonnes n'en sorte. Le passage de « une » à
 remplace un produit de `N` termes par une exponentielle. On vérifie les deux
 ensemble.
 ",,,,,,,,6bcbcb5141e5d215,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb,6df875c9,code,fr,147ed228d3990e23,"# Du union bound sur les N colonnes au seuil `2 log N`, puis verification
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,6df875c9,code,fr,147ed228d3990e23,"# Du union bound sur les N colonnes au seuil `2 log N`, puis verification
 # de la colle du module : `one_sub_pow_le_exp_mul`, (1-p)^n <= exp(-n p).
 epsilon = 0.05
 print(""N     | t requis (union bound) | sqrt(2 log N) | N*2exp(-t2/2)"")
@@ -60203,7 +60210,7 @@ print(""a N=1000 le seuil vaut %.2f contre %.2f a N=10 (x%.1f pour x%d de colonn
          np.sqrt(2 * np.log(2 * 10 / epsilon)),
          np.sqrt(2 * np.log(2 * 1000 / epsilon)) / np.sqrt(2 * np.log(2 * 10 / epsilon)),
          100))",,,,,,,,147ed228d3990e23,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb,9ccd82ae,markdown,fr,5857cd39a3639815,"### Lecture du résultat
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,9ccd82ae,markdown,fr,5857cd39a3639815,"### Lecture du résultat
 
 La borne tient sur les douze couples `(M, t)` testés : la queue de norme du
 module est **vérifiée numériquement**, pas seulement énoncée. On lit aussi que
@@ -60220,7 +60227,7 @@ La colle `one_sub_pow_le_exp_mul` est vérifiée à part : c'est elle qui fait
 passer du produit des `N` événements indépendants à l'exponentielle, sans quoi
 le union bound ne se refermerait pas.
 ",,,,,,,,5857cd39a3639815,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb,f16b41ad,markdown,fr,2ba826978864c074,"## 6. Mesurer la surface du lake — et relire l'instrument
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,f16b41ad,markdown,fr,2ba826978864c074,"## 6. Mesurer la surface du lake — et relire l'instrument
 
 Un théorème n'existe, pour un lecteur, que si un carnet le montre. La mesure de
 cette exposition se fait d'ordinaire avec l'organe canonique
@@ -60231,7 +60238,7 @@ compte.
 Deux chiffres vont apparaître, et l'écart entre les deux est le vrai résultat de
 cette section.
 ",,,,,,,,2ba826978864c074,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb,8635385e,code,fr,cecde3b6c2d2bb72,"# La surface de `mimo_lean`, comptee depuis les sources, en francais
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,8635385e,code,fr,cecde3b6c2d2bb72,"# La surface de `mimo_lean`, comptee depuis les sources, en francais
 # (les jumeaux `_en.lean` portent la meme substance : convention i18n #4980).
 import json
 import pathlib
@@ -60446,7 +60453,7 @@ for nom in sorted(descent):
     print(""%-38s | %-6s | %s"" % (nom, src, out))
 print()
 print(""visibles seulement en sortie : %s"" % (muettes or ""aucune""))",,,,,,,,cecde3b6c2d2bb72,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb,174be6de,markdown,fr,c6986171b61cb049,"### Lecture du résultat
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,174be6de,markdown,fr,c6986171b61cb049,"### Lecture du résultat
 
 L'écart est net et il est **localisé** : l'organe rend `56` là où les sources en
 portent `57`. La déclaration qu'il perd est nommée — `B_ρ`, dans `Lmmse.lean` —
@@ -60488,7 +60495,7 @@ Une précaution compte ici autant que le chiffre : **le carnet s'exclut de son
 propre balayage**. Il nomme les déclarations qu'il mesure ; s'il se comptait, la
 mesure serait vraie par construction et ne dirait rien.
 ",,,,,,,,c6986171b61cb049,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb,faab2884,markdown,fr,bc6ff92c53d572cb,"## 7. Exercices
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,faab2884,markdown,fr,bc6ff92c53d572cb,"## 7. Exercices
 
 ### Exercice 1 — resserrer la barrière `B`
 
@@ -60497,22 +60504,22 @@ lâche possible. Prenez `B` = le coût du **meilleur** état de l'instance, et
 vérifiez que `descent_flips_le_barrier` tient toujours — puis expliquez pourquoi
 `run_length_le_cost` ne peut pas, elle, se resserrer sans changer d'hypothèse.
 ",,,,,,,,bc6ff92c53d572cb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb,62d01e68,code,fr,1ad1ac47888b0c9d,"# Exercice 1 : reprendre la barriere de la section 3.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,62d01e68,code,fr,1ad1ac47888b0c9d,"# Exercice 1 : reprendre la barriere de la section 3.
 # Indice : `hbarrier` exige que le cout de TOUT etat du run reste sous B.
 B_resserre = None   # TODO etudiant : le cout du meilleur etat de l'instance
 print(""Exercice a completer : resserrer la barriere B et reverifier le fait."")",,,,,,,,1ad1ac47888b0c9d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb,422d6701,markdown,fr,8a85f687f53779b7,"### Exercice 2 — rendre le plafond `M_N` serré
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,422d6701,markdown,fr,8a85f687f53779b7,"### Exercice 2 — rendre le plafond `M_N` serré
 
 `descent_target_before_ceiling` conclut `rest.length < M_N` dès que `B < M_N`.
 Sur l'instance de la section 3 le run ne fait que 4 flips, très loin de la
 borne. Construisez un état de départ dont le run consomme **exactement** `B`
 flips — ou montrez que sur cette instance un tel départ n'existe pas.
 ",,,,,,,,8a85f687f53779b7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb,eaacc30e,code,fr,dc2affe9a7aaf99b,"# Exercice 2 : chercher un depart dont le run epuise la barriere.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,eaacc30e,code,fr,dc2affe9a7aaf99b,"# Exercice 2 : chercher un depart dont le run epuise la barriere.
 # Indice : parcourir les 2^N etats et garder celui dont le run est le plus long.
 plus_long = None   # TODO etudiant : (etat de depart, nombre de flips)
 print(""Exercice a completer : chercher un depart dont le run atteint B flips."")",,,,,,,,dc2affe9a7aaf99b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb,a3b5e273,markdown,fr,efead69d6f6d4b56,"### Exercice 3 — mesurer le seuil au lieu de le dériver
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,a3b5e273,markdown,fr,efead69d6f6d4b56,"### Exercice 3 — mesurer le seuil au lieu de le dériver
 
 La section 5 **dérive** `t ≥ √(2·log(2N/ε))` du union bound. Mesurez-le : pour
 `N` colonnes simulées, estimez par Monte-Carlo la plus petite valeur de `t` telle
@@ -60520,11 +60527,11 @@ que la probabilité qu'**une** colonne sorte de l'intervalle passe sous `ε`, et
 comparez au seuil dérivé. L'écart attendu est-il un défaut de la borne, ou son
 caractère majorant ?
 ",,,,,,,,efead69d6f6d4b56,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb,2f8b85f5,code,fr,4be23b72101ff6b3,"# Exercice 3 : confronter le seuil derive a un seuil mesure.
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,2f8b85f5,code,fr,4be23b72101ff6b3,"# Exercice 3 : confronter le seuil derive a un seuil mesure.
 # Indice : N colonnes = N vecteurs gaussiens de dimension M, un par experience.
 seuil_mesure = None   # TODO etudiant : plus petit t tel que P(une colonne sorte) < eps
 print(""Exercice a completer : mesurer le seuil par Monte-Carlo et le comparer."")",,,,,,,,4be23b72101ff6b3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb,31489a75,markdown,fr,48f8880eab0ec858,"## 8. Conclusion — ce que ce capstone laisse au lecteur
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb,31489a75,markdown,fr,48f8880eab0ec858,"## 8. Conclusion — ce que ce capstone laisse au lecteur
 
 Trois choses, dans l'ordre où elles se sont présentées :
 
@@ -100033,7 +100040,7 @@ Dictionary<double, double> SweepCredLevelsExo(double priorAlpha, double priorBet
 // Surcharge avec les niveaux de crédibilité par défaut.
 Dictionary<double, double> SweepCredLevelsExo(double priorAlpha, double priorBeta, int n, double p) =>
     SweepCredLevelsExo(priorAlpha, priorBeta, n, p, new[] { 0.80, 0.90, 0.95, 0.99 });",,,,,,,,d5ea46a3232835f9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-000,markdown,fr,4a08f33bc229e4d2,"# Lean-20 : Capstone — digérer le travail formel de Tao (sous-série ANALYSE)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-000,markdown,fr,9e84e599dfb8f13d,"# Lean-20 : Capstone — digérer le travail formel de Tao (sous-série ANALYSE)
 
 **Série** : [SymbolicAI / Lean](README.md) — escalier vers la sous-série [**ANALYSE**](../../SciencesCalcul/Mathematiques/Analyse/README.md)
 
@@ -100041,7 +100048,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,c
 
 | Notebook précédent | Notebook suivant |
 |---|---|
-| [Lean-17c - Knots Companion Formel](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb) | [ANALYSE-01 - Sendov](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb) pour entrer dans la sous-série, ou [MIMO-01 - Descente Budget](MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb) pour poursuivre le parcours principal |
+| [Lean-17c - Knots Companion Formel](../../SciencesCalcul/Mathematiques/Noeuds/KNOTS-03-Companion-Formel-Lean-Python.ipynb) | [ANALYSE-01 - Sendov](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb) pour entrer dans la sous-série, ou [MIMO-01 - Descente Budget](../../SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb) pour poursuivre le parcours principal |
 
 [Version Python](Lean-20-Capstone-Digestions-Tao-Python.ipynb)
 
@@ -100051,7 +100058,7 @@ Ce capstone est **l'escalier** de la série Lean vers sa sous-série [**ANALYSE*
 
 **Le fil de la sous-série n'est pas l'analyse, c'est la digestion.** Ses quatre carnets digèrent le travail formel de Terence Tao : la preuve de la conjecture de Sendov (L. Mazur, 2026), qu'il a digérée et formalisée ; son manuel *Analysis I*, écrit en Lean ; la conjecture PFR, prouvée avec T. Gowers, B. Green et F. Manners. Les deux premiers relèvent de l'analyse, pas les deux derniers : PFR est un théorème de combinatoire additive, prouvé par une méthode entropique. Les carnets se rangent d'ailleurs eux-mêmes sous « Digestions de résultats profonds », un nom plus juste que celui du dossier.
 
-**Prérequis** : le tutoriel de la série (numéros 1 à 6). **Durée** : 25 min. **Kernel** : `.net-csharp`, bibliothèque standard .NET seule.",,,,,,,,4a08f33bc229e4d2,,,,,,,,,,,,,,,
+**Prérequis** : le tutoriel de la série (numéros 1 à 6). **Durée** : 25 min. **Kernel** : `.net-csharp`, bibliothèque standard .NET seule.",,,,,,,,9e84e599dfb8f13d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-001,markdown,fr,441f3608d0a36e3c,"## 1. Le geste : digérer, pas seulement vérifier
 
 Tao distingue trois usages de l'IA sur les preuves : les **générer**, les **vérifier**, et les **digérer**, c'est-à-dire en tirer une compréhension. Sa déclaration *A Severe Misalignment of AI in Mathematics* (11 septembre 2026, DOI [10.5281/zenodo.22737750](https://doi.org/10.5281/zenodo.22737750)) rappelle la hiérarchie : *« Solving problems is only a tool and proxy for achieving the primary goal of conceptual understanding and insight. »*
@@ -100596,16 +100603,16 @@ IReadOnlyList<(string Carnet, string Titre)> titres_en_ecart(
 var resultatTitres = titres_en_ecart(fiches);
 if (resultatTitres is null)
     Console.WriteLine(""Exercice 3 a completer"");",,,,,,,,71a29eb88767f31b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-017,markdown,fr,c333ff9beb2af1b1,"## 7. Conclusion — ce que ce capstone laisse au lecteur
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb,cell-017,markdown,fr,360875b9fd08d100,"## 7. Conclusion — ce que ce capstone laisse au lecteur
 
 1. **Un point d'entrée.** La sous-série [ANALYSE](../../SciencesCalcul/Mathematiques/Analyse/README.md) digère le travail formel de Tao en quatre carnets. Deux chemins la traversent : apprendre à lire un lac (01, 02), et digérer une preuve jusqu'à ses primitives (03, 04).
 2. **Un résultat formel cité.** Les déclarations nommées en section 3 existent dans les lacs `teorth/sendov` et `teorth/pfr`. ANALYSE-03 les fait passer par un noyau Lean réel.
 3. **Une marche montée.** La règle de chaîne et la distance de Ruzsa, calculées sur F₂³, suffisent pour lire l'énoncé entropique de PFR : une distance nulle est une structure, et une petite distance est une structure approchée.
 4. **Une surface mesurée.** La section 5 affiche l'inventaire du dossier courant, puis le bilan des comparaisons : référence Python citée pour les deux primitives et contre-lecture locale pour l'inventaire.
 
-**Suite.** Entrer par [ANALYSE-01](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb), ou poursuivre le parcours principal avec [MIMO-01](MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb). Ce dernier reprend les deux registres de la sous-série : des illustrations numériques, puis des `#check` réels sur un lac compilé. Les primitives entropiques de PFR ont aussi vocation à être greffées dans la série ICT.
+**Suite.** Entrer par [ANALYSE-01](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb), ou poursuivre le parcours principal avec [MIMO-01](../../SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb). Ce dernier reprend les deux registres de la sous-série : des illustrations numériques, puis des `#check` réels sur un lac compilé. Les primitives entropiques de PFR ont aussi vocation à être greffées dans la série ICT.
 
-> Adapté du [carnet Python](Lean-20-Capstone-Digestions-Tao-Python.ipynb).",,,,,,,,c333ff9beb2af1b1,,,,,,,,,,,,,,,
+> Adapté du [carnet Python](Lean-20-Capstone-Digestions-Tao-Python.ipynb).",,,,,,,,360875b9fd08d100,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-27-EdgeColoring-Tutte-Lean.ipynb,c053047b,markdown,fr,3e50b2a08c2351ca,"### Exercice 1 — un graphe cubique colorable
 
 Le **prisme triangulaire** a six sommets `0` à `5` : deux triangles (`0, 1, 2` et `3, 4, 5`) reliés par trois arêtes (`0`–`3`, `1`–`4`, `2`–`5`). Il est cubique, et il est 3-arête-colorable.
