@@ -125,7 +125,7 @@ Les [pilotes d’évaluation](eval-pilots/README.md) apprennent enfin à disting
 
 ```bash
 # Environnement recommandé
-python -m venv venv
+python -m venv venv   # python3 si la commande python n'existe pas
 source venv/bin/activate  # Linux/macOS
 venv\Scripts\activate     # Windows
 

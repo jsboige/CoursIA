@@ -577,7 +577,7 @@ git clone https://github.com/jsboige/CoursIA.git
 cd CoursIA
 
 # 2. Environnement Python (un venv suffit pour la majorité des séries)
-python -m venv venv
+python -m venv venv            # python3 si la commande python n'existe pas
 venv\Scripts\activate          # Windows ; sous Linux/WSL : source venv/bin/activate
 pip install jupyter ipykernel python-dotenv
 

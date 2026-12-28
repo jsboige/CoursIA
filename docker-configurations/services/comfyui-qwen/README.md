@@ -29,16 +29,12 @@ dérive `device_ids`, `CUDA_VISIBLE_DEVICES` et `NVIDIA_VISIBLE_DEVICES` de
 
 ## Prérequis
 
-### 1. Installation ComfyUI en WSL
+### 1. Workspace ComfyUI
 
-ComfyUI doit être installé et configuré dans WSL Ubuntu:
+Le workspace est le dossier `workspace/`, à côté de ce fichier (variable `COMFYUI_WORKSPACE_PATH`). Le conteneur y clone ComfyUI et y crée le venv au premier démarrage. La commande est la même sous Windows et sous Linux.
 
-```bash
-# Workspace par défaut
-/home/jesse/SD/workspace/comfyui-qwen/ComfyUI
-
-# Structure requise:
-ComfyUI/
+```text
+workspace/
 ├── venv/                              # Virtual environment Python
 ├── models/                            # Monté depuis ../../shared/models
 │   ├── diffusion_models/              # Édition 2511 (GGUF), génération 2509
@@ -47,7 +43,7 @@ ComfyUI/
 │   └── vae/                           # VAE Qwen-Image, 16 canaux
 ├── custom_nodes/
 │   ├── ComfyUI-GGUF/                  # Chargeur UnetLoaderGGUF
-│   └── ComfyUI-QwenImageWanBridge/    # Custom node Qwen
+│   └── ComfyUI_QwenImageWanBridge/    # Custom node Qwen
 └── main.py                            # Point d'entrée ComfyUI
 
 **Note**: Avec la nouvelle structure, les modèles sont maintenant partagés via `../shared/models/`
@@ -121,10 +117,7 @@ GPU_PCI_INDEX=1
 # Port ComfyUI
 COMFYUI_PORT=8188
 
-# Chemin workspace WSL (ancienne configuration)
-# COMFYUI_WORKSPACE_PATH=\\wsl.localhost\Ubuntu\home\jesse\SD\workspace\comfyui-qwen\ComfyUI
-
-# Nouvelle configuration avec volumes partagés
+# Workspace ComfyUI
 COMFYUI_WORKSPACE_PATH=./workspace
 
 # Timezone
@@ -221,14 +214,14 @@ curl http://localhost:8188/system_stats
 
 ### Le container ne démarre pas
 
-1. **Vérifier que venv existe dans WSL**:
+1. **Vérifier que le venv existe** (depuis ce répertoire) :
 ```bash
-wsl ls -la /home/jesse/SD/workspace/comfyui-qwen/ComfyUI/venv
+ls -la workspace/venv
 ```
 
 2. **Vérifier que le modèle Qwen est présent**:
 ```bash
-wsl ls -la /home/jesse/SD/workspace/comfyui-qwen/ComfyUI/models/checkpoints/
+ls -la ../../shared/models/diffusion_models/
 ```
 
 3. **Vérifier les logs Docker**:
@@ -315,32 +308,28 @@ Voir `../../archive/2025-11-26/comfyui-workflows/` pour exemples de workflows Qw
 ### Backup Configuration
 
 ```bash
-# Backup du workspace (sans modèles)
-wsl tar -czf comfyui-backup.tar.gz \
-  --exclude='models/checkpoints' \
-  --exclude='venv' \
-  /home/jesse/SD/workspace/comfyui-qwen/ComfyUI
+# Backup du workspace (sans modèles), depuis ce répertoire
+tar -czf comfyui-backup.tar.gz \
+  --exclude='workspace/models' \
+  --exclude='workspace/venv' \
+  workspace
 ```
 
 ### Mise à jour ComfyUI
 
 ```bash
-# Dans WSL
-cd /home/jesse/SD/workspace/comfyui-qwen/ComfyUI
-git pull
-source venv/bin/activate
-pip install -r requirements.txt
+# Depuis ce répertoire
+git -C workspace pull
 
-# Redémarrer container
+# Redémarrer le container : il réinstalle requirements.txt dans le venv
 docker-compose restart
 ```
 
 ### Mise à jour Custom Node
 
 ```bash
-# Dans WSL
-cd /home/jesse/SD/workspace/comfyui-qwen/ComfyUI/custom_nodes/ComfyUI-QwenImageWanBridge
-git pull
+# Depuis ce répertoire
+git -C workspace/custom_nodes/ComfyUI_QwenImageWanBridge pull
 
 # Redémarrer container
 docker-compose restart
@@ -358,11 +347,11 @@ docker-compose restart
 
 ### Volumes
 
-- **Type**: Bind mount (accès direct au workspace WSL)
-- **Source**: WSL Ubuntu filesystem
+- **Type**: Bind mount (accès direct au workspace depuis l'hôte)
+- **Source**: `workspace/` (variable `COMFYUI_WORKSPACE_PATH`)
 - **Target**: `/workspace/ComfyUI` dans container
 - **Avantages**: 
-  - Modifications directes dans WSL
+  - Modifications directes depuis l'hôte
   - Pas de duplication de données
   - Partage workspace entre standalone et Docker
 
@@ -391,7 +380,7 @@ docker-compose restart
 Pour questions ou problèmes:
 1. Consulter les logs: `docker-compose logs`
 2. Vérifier GPU: `docker exec comfyui-qwen nvidia-smi`
-3. Tester standalone dans WSL pour isoler problème
+3. Tester ComfyUI hors Docker pour isoler le problème
 4. Consulter checkpoints sémantiques pour configuration validée
 
 ---

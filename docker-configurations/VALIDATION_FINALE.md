@@ -158,7 +158,7 @@ curl http://localhost:8090/health
 curl http://localhost:8090/services
 
 # Test connexion ComfyUI
-cd scripts/genai-auth/tests && python test_simple_connection.py
+python scripts/genai-stack/genai.py validate --auth-only   # depuis la racine du dépôt
 ```
 
 ### Points d'Attention

@@ -3278,8 +3278,8 @@ python verify_all_tweety.py --check-env
 curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh
 elan default leanprover/lean4:stable
 
-# 2. WSL (Windows) : conda + lean4_jupyter
-wsl -d Ubuntu
+# 2. conda + lean4_jupyter
+wsl -d Ubuntu   # Windows seulement
 conda create -n lean4-jupyter python=3.10
 conda activate lean4-jupyter
 pip install lean4_jupyter
