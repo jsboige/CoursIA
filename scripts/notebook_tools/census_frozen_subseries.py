@@ -93,7 +93,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from naming_canon import parse_name, strip_lang  # noqa: E402
+from nommage.naming_canon import parse_name, strip_lang  # noqa: E402
 from notebook_walk import NOTEBOOKS_ROOT, REPO_ROOT, iter_notebooks  # noqa: E402
 
 import census_plan as _plan  # noqa: E402

@@ -3,9 +3,9 @@ group: PILOT
 guards:
   -
     name: "probeAddresses banner guard (main-repo notebooks)"
-    argv: ["python", "scripts/notebook_tools/strip_probe_banner.py", "--scan-all", "--check", "--exclude-submodules"]
+    argv: ["python", "scripts/notebook_tools/environnement/strip_probe_banner.py", "--scan-all", "--check", "--exclude-submodules"]
     source: "banner-guard.yml"
-    paths: ["$notebook_globs", "scripts/notebook_tools/strip_probe_banner.py", ".github/workflows/banner-guard.yml"]
+    paths: ["$notebook_globs", "scripts/notebook_tools/environnement/strip_probe_banner.py", ".github/workflows/banner-guard.yml"]
     blocking: true
     absorbed: true
   # Les trois motifs non-ipynb viennent du declencheur `pull_request`
@@ -280,7 +280,7 @@ guards:
     name: "duplicate-notebook-index-guard"
     argv: ["python", "scripts/notebook_tools/check_duplicate_notebook_index.py", "--base", "{base_ref}", "--head", "HEAD"]
     source: "native"
-    paths: ["$notebook_globs", "scripts/notebook_tools/check_duplicate_notebook_index.py", "scripts/notebook_tools/naming_canon.py"]
+    paths: ["$notebook_globs", "scripts/notebook_tools/check_duplicate_notebook_index.py", "scripts/notebook_tools/nommage/naming_canon.py"]
     blocking: true
     needs_base: true
     shadow_reason: "$pilot_shadow_natif"
@@ -322,7 +322,7 @@ guards:
     name: "kernel-suffix-canon-guard"
     argv: ["python", "scripts/notebook_tools/check_kernel_suffix_canon.py", "--base", "{base_ref}", "--head", "HEAD"]
     source: "native"
-    paths: ["$notebook_globs", "scripts/notebook_tools/check_kernel_suffix_canon.py", "scripts/notebook_tools/kernel_suffix_canon.json", "scripts/notebook_tools/naming_canon.py"]
+    paths: ["$notebook_globs", "scripts/notebook_tools/check_kernel_suffix_canon.py", "scripts/notebook_tools/kernel_suffix_canon.json", "scripts/notebook_tools/nommage/naming_canon.py"]
     blocking: true
     needs_base: true
     shadow_reason: "$pilot_shadow_natif"
@@ -348,7 +348,7 @@ guards:
     name: "slot-reservation-guard"
     argv: ["python", "scripts/notebook_tools/check_slot_reservation.py", "--base", "{base_ref}", "--head", "HEAD", "--offline"]
     source: "native"
-    paths: ["$notebook_globs", "scripts/notebook_tools/check_slot_reservation.py", "scripts/notebook_tools/slot_reservations.json", "scripts/notebook_tools/naming_canon.py"]
+    paths: ["$notebook_globs", "scripts/notebook_tools/check_slot_reservation.py", "scripts/notebook_tools/slot_reservations.json", "scripts/notebook_tools/nommage/naming_canon.py"]
     blocking: true
     needs_base: true
     shadow_reason: "$pilot_shadow_natif"
@@ -369,7 +369,7 @@ guards:
     name: "accretion-advisory"
     argv: ["python", "scripts/notebook_tools/check_slot_reservation.py", "--base", "{base_ref}", "--head", "HEAD", "--offline", "--accretion-only"]
     source: "native"
-    paths: ["$notebook_globs", "scripts/notebook_tools/check_slot_reservation.py", "scripts/notebook_tools/slot_reservations.json", "scripts/notebook_tools/naming_canon.py"]
+    paths: ["$notebook_globs", "scripts/notebook_tools/check_slot_reservation.py", "scripts/notebook_tools/slot_reservations.json", "scripts/notebook_tools/nommage/naming_canon.py"]
     blocking: false
     needs_base: true
   # L'ecrivain du ledger : changer son format change la grammaire
@@ -389,7 +389,7 @@ guards:
     name: "rename-ledger integrity (union merge guard)"
     argv: ["python", "scripts/notebook_tools/check_rename_ledger.py"]
     source: "native"
-    paths: ["docs/reference/rename-ledger.tsv", "docs/reference/rename-ledger.d/**", "scripts/notebook_tools/check_rename_ledger.py", "scripts/notebook_tools/rename_ledger_io.py", "scripts/notebook_tools/tests/test_check_rename_ledger.py", "scripts/notebook_tools/tests/test_rename_ledger_io.py", "scripts/notebook_tools/rename_notebooks.py", ".gitattributes"]
+    paths: ["docs/reference/rename-ledger.tsv", "docs/reference/rename-ledger.d/**", "scripts/notebook_tools/check_rename_ledger.py", "scripts/notebook_tools/nommage/rename_ledger_io.py", "scripts/notebook_tools/tests/test_check_rename_ledger.py", "scripts/notebook_tools/tests/test_rename_ledger_io.py", "scripts/notebook_tools/rename_notebooks.py", ".gitattributes"]
     blocking: true
     needs_base: false
     absorbed: true

@@ -87,7 +87,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 _here = str(Path(__file__).resolve().parent)
 if _here not in sys.path:
     sys.path.insert(0, _here)
-from naming_canon import parse_name  # noqa: E402
+from nommage.naming_canon import parse_name  # noqa: E402
 
 #: Registre des series ayant adopte le zero-pad. Vit a cote de l'organe : le
 #: registre et le garde qui le lit ne doivent pas pouvoir deriver l'un de
