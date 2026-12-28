@@ -8,5 +8,5 @@
     - "Banniere de runtime (28/12, lane myia-ai-01:vllm) : la cellule 2 -- celle qui declare les types, enregistre le Formatter SVG et pose la fermeture par largeur -- affiche desormais la banniere du runtime .NET (BCL 10.0.16 | .NET Interactive C#). Le jumeau Python n'ecrit rien dans cette cellule : l'ecart est une difference d'environnement, comme dans les autres paires .NET de la flotte (ICT-01), pas une difference de resultat. Raison de l'ajout : le noyau .NET injecte une banniere probeAddresses dans la premiere cellule de code, que l'outil du depot supprime ; cette cellule se retrouvait donc sans aucune sortie, et la presence de PlotSvg dans sa source la faisait lire comme une figure blanche par le detecteur (#6927/#6971). Le carnet a ete RE-EXECUTE sur le noyau .net-csharp (5 s) ; aucune sortie n'a ete editee a la main."
   engines:
     python: {engine: "code du carnet", entry: "matplotlib pour les figures"}
-    csharp: {engine: "code du carnet", entry: "bibliotheque standard .NET seule (System.Globalization, System.Text)"}
+    csharp: {engine: "code du carnet", entry: "bibliotheque standard .NET (System.Globalization, System.Text) + namespaces du noyau .NET Interactive pour le rendu SVG des figures (Microsoft.DotNet.Interactive, Microsoft.DotNet.Interactive.Formatting)"}
   implementation_independence: independent-rewrite
