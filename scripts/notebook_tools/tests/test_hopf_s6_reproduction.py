@@ -9,6 +9,7 @@ pas par ces tests.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -34,11 +35,19 @@ from hopf_s6_reproduction import (  # noqa: E402
     captured_step,
     cmd_check,
     cmd_full,
+    default_hopf_dir,
     landrun_probe,
     prepare_checkout_step,
     rotate_if_present,
+    sh,
+    shell_argv,
+    shell_env,
     toolchain_step,
 )
+
+WINDOWS_SHELL = ("wsl", "-e", "bash", "-lc")
+# Systeme simule -> argv attendu devant chaque etape.
+SHELLS = [("win32", WINDOWS_SHELL), ("linux", ("bash", "-c"))]
 
 EXPORTER_PATH = (
     f"{HOPF_DIR}/.lake/packages/lean4export/.lake/build/bin/lean4export"
@@ -97,7 +106,10 @@ class TestCmdFullDryRun:
 
 
 class TestCmdFullExecution:
-    def test_success_runs_every_step_in_order_and_returns_zero(self):
+    @pytest.mark.parametrize("system, shell", SHELLS)
+    def test_success_runs_every_step_in_order_and_returns_zero(
+            self, monkeypatch, system, shell):
+        monkeypatch.setattr(sys, "platform", system)
         calls = []
         with patch(
             "hopf_s6_reproduction.subprocess.run",
@@ -106,16 +118,20 @@ class TestCmdFullExecution:
             rc = cmd_full(dry_run=False)
         assert rc == 0
         assert [cmd for cmd, _ in calls] == [
-            ("wsl", "-e", "bash", "-lc", step) for step in FULL_PROTOCOL
+            (*shell, step) for step in FULL_PROTOCOL
         ]
         # Execution adaptee aux builds longs : jamais le timeout borne de wsl().
         for _, kwargs in calls:
             assert kwargs.get("timeout") is None
+            # Windows : appel inchange, sans environnement impose.
+            assert ("env" in kwargs) == (system != "win32")
 
     @pytest.mark.parametrize("fail_at", [0, 3, len(FULL_PROTOCOL) - 1])
+    @pytest.mark.parametrize("system, shell", SHELLS)
     def test_first_failure_stops_protocol_and_propagates_rc(
-        self, fail_at, capsys
+        self, monkeypatch, system, shell, fail_at, capsys
     ):
+        monkeypatch.setattr(sys, "platform", system)
         calls = []
         with patch(
             "hopf_s6_reproduction.subprocess.run",
@@ -125,12 +141,43 @@ class TestCmdFullExecution:
         assert rc == 7
         assert len(calls) == fail_at + 1
         assert [cmd for cmd, _ in calls] == [
-            ("wsl", "-e", "bash", "-lc", step)
+            (*shell, step)
             for step in FULL_PROTOCOL[: fail_at + 1]
         ]
         err = capsys.readouterr().err
         assert "Step failed" in err
         assert FULL_PROTOCOL[fail_at] in err
+
+
+class TestShellByPlatform:
+    def test_windows_keeps_wsl_login_shell_and_checkout(self, monkeypatch):
+        monkeypatch.setattr(sys, "platform", "win32")
+        assert tuple(shell_argv()) == WINDOWS_SHELL
+        assert shell_env() == {}
+        assert default_hopf_dir() == "/home/jesse/HopfProblem"
+
+    @pytest.mark.parametrize("system", ["linux", "darwin"])
+    def test_native_uses_local_bash_with_elan_on_path(self, monkeypatch, system):
+        monkeypatch.setattr(sys, "platform", system)
+        assert shell_argv() == ["bash", "-c"]
+        elan_bin = str(Path.home() / ".elan" / "bin")
+        assert shell_env()["env"]["PATH"].startswith(elan_bin)
+        assert default_hopf_dir() == str(Path.home() / "HopfProblem")
+
+    @pytest.mark.parametrize("system, shell", SHELLS)
+    def test_probe_argv(self, monkeypatch, system, shell):
+        monkeypatch.setattr(sys, "platform", system)
+        calls = []
+        with patch("hopf_s6_reproduction.subprocess.run",
+                   side_effect=lambda cmd, **kw: calls.append(tuple(cmd))
+                   or subprocess.CompletedProcess(cmd, 0, "ok\n", "")):
+            assert sh("echo ok") == "ok"
+        assert calls == [(*shell, "echo ok")]
+
+    def test_missing_shell_yields_default_not_traceback(self):
+        with patch("hopf_s6_reproduction.subprocess.run",
+                   side_effect=FileNotFoundError("wsl")):
+            assert sh("echo ok", default="absent") == "absent"
 
 
 class TestRotationClause:
@@ -180,13 +227,13 @@ class TestFullProtocolLogCapture:
     def test_challenge_step_preserves_previous_build_log(self):
         step = FULL_PROTOCOL[-3]
         assert rotate_if_present(BUILD_LOG) in step
-        assert "lake build Challenge 2>&1 | tee /home/jesse/HopfProblem/build.log" in step
+        assert f"lake build Challenge 2>&1 | tee {HOPF_DIR}/build.log" in step
         assert "tee -a" not in step
 
     def test_solution_step_appends_to_same_build_log_without_rotation(self):
         step = FULL_PROTOCOL[-2]
         assert rotate_if_present(BUILD_LOG) not in step
-        assert "lake build Solution 2>&1 | tee -a /home/jesse/HopfProblem/build.log" in step
+        assert f"lake build Solution 2>&1 | tee -a {HOPF_DIR}/build.log" in step
 
     def test_comparator_step_rotates_own_log_then_tees(self):
         step = FULL_PROTOCOL[-1]
@@ -229,7 +276,7 @@ class TestPreparationSteps:
     def test_prepare_step_clones_or_refuses_explicitly(self):
         step = prepare_checkout_step()
         assert f"git clone {HOPF_URL} {HOPF_DIR}" in step
-        assert "refus: /home/jesse/HopfProblem existe sans etre un depot git" in step
+        assert f"refus: {HOPF_DIR} existe sans etre un depot git" in step
         assert "refus: pas de remote origin" in step
         assert "refus: origin inattendu: $origin" in step
         assert "refus: lecture de l'etat du depot impossible" in step
@@ -482,18 +529,20 @@ class TestLandrunBinaryVerified:
         assert out["landrun_type"] == "elf64-x86-64"
 
 
-# --- Tests bash REELS (WSL) -------------------------------------------------
+# --- Tests bash REELS (WSL, ou bash local sous Linux) -------------------------------------------------
 # Repertoire jetable sous /tmp du WSL (jamais le checkout Hopf), producteurs
 # echo/bash uniquement : aucun build, aucun clone, aucun reseau.
 
-WSL_AVAILABLE = shutil.which("wsl") is not None
+# macOS exclu : le protocole exige GNU coreutils (mv --backup, stat -c).
+WSL_AVAILABLE = (sys.platform != "darwin"
+                 and shutil.which(shell_argv()[0]) is not None)
 
 
 def wsl_bash(cmd: str, timeout: int = 60) -> subprocess.CompletedProcess:
     return subprocess.run(
-        ["wsl", "-e", "bash", "-lc", cmd],
+        [*shell_argv(), cmd],
         capture_output=True, text=True, timeout=timeout, encoding="utf-8",
-        errors="replace",
+        errors="replace", **shell_env(),
     )
 
 
@@ -523,7 +572,7 @@ class TestRealBashCapture:
     def test_bash_n_accepts_every_full_protocol_step(self):
         for step in FULL_PROTOCOL:
             proc = subprocess.run(
-                ["wsl", "-e", "bash", "-n", "-c", step],
+                [*shell_argv()[:-1], "-n", "-c", step],
                 capture_output=True, text=True, timeout=60,
                 encoding="utf-8", errors="replace",
             )
@@ -591,6 +640,8 @@ class TestRealBashCapture:
         assert proc.returncode == 7, (proc.returncode, proc.stdout, proc.stderr)
         assert "boom" in wsl_bash(f"cat {log}").stdout
 
+    @pytest.mark.skipif(getattr(os, "geteuid", lambda: 1)() == 0,
+                        reason="root ignore chmod 555 : mv ne peut pas echouer")
     def test_failed_rotation_never_truncates_existing_log(self, wsl_tmp):
         log = f"{wsl_tmp}/build.log"
         assert wsl_bash(f"echo PRECIOUS > {log}").returncode == 0
