@@ -32,15 +32,15 @@ lettre d'accrétion et le suffixe de langue.
 
 Usage:
     # census : le tableau de référence de #26707 (9 racines)
-    python scripts/notebook_tools/numbering_holes.py
+    python scripts/notebook_tools/nommage/numbering_holes.py
     # une racine (mode principal, général)
-    python scripts/notebook_tools/numbering_holes.py MyIA.AI.Notebooks/GameTheory
+    python scripts/notebook_tools/nommage/numbering_holes.py MyIA.AI.Notebooks/GameTheory
     # plusieurs racines, sortie machine
-    python scripts/notebook_tools/numbering_holes.py A B C --base origin/main --json
+    python scripts/notebook_tools/nommage/numbering_holes.py A B C --base origin/main --json
     # préfixe explicite (une seule racine, ex. série à numérotation croisée)
-    python scripts/notebook_tools/numbering_holes.py MyIA.AI.Notebooks/SmartContracts --prefix SC
+    python scripts/notebook_tools/nommage/numbering_holes.py MyIA.AI.Notebooks/SmartContracts --prefix SC
     # contrôles positifs / négatifs sur fixtures synthétiques
-    python scripts/notebook_tools/numbering_holes.py --self-test
+    python scripts/notebook_tools/nommage/numbering_holes.py --self-test
 
 Sortie : 0 = mesure produite ; 2 = erreur d'invocation ; self-test : 1 si échec.
 """
@@ -54,12 +54,12 @@ import subprocess
 import sys
 from collections import Counter
 
-_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 if _REPO_ROOT not in sys.path:
     sys.path.insert(0, _REPO_ROOT)
 
 try:
-    from scripts.notebook_tools.naming_canon import lang_of, parse_name
+    from scripts.notebook_tools.nommage.naming_canon import lang_of, parse_name
 except ImportError as e:  # pragma: no cover - garde d'invocation
     sys.stderr.write(
         "error: numbering_holes.py depends on naming_canon.parse_name. "

@@ -524,6 +524,47 @@ REGISTRE: tuple[Entree, ...] = (
                             # : c'est le CODE de l'instrument qui sera pose
                             # sur `main`, pas le sha de sa branche.
                             #
+                            # SEPTIEME rebasage (2026-12-25, PR #34140, lane
+                            # myia-po-2027:CoursIA-2) : l'instrument change de
+                            # code pour la huitieme fois, et pour la meme
+                            # raison que les precedents -- la reference porte
+                            # l'IDENTITE et l'EMPREINTE de l'instrument qui
+                            # l'a produite, et sans rebasage la comparaison
+                            # tombe sur « reference transverse refusee » et le
+                            # verdict DISPARAIT.
+                            #
+                            # Ce que la PR change dans l'instrument : le
+                            # canon de nommage passe sous `nommage/`, donc
+                            # l'instrument et ses voisins (classification,
+                            # mode strict) importent le canon par son NOUVEL
+                            # chemin ; le CODE de la grammaire est le MEME
+                            # (sha256 du blob identique des deux cotes :
+                            # 88f69d331d86f8ead9728e40773f19e33f64325d sur
+                            # main et sur la fusion). C'est un ACCES au
+                            # contenu, pas sa lecture ni sa classification.
+                            #
+                            # La GRANDEUR, elle, ne change pas -- et c'est
+                            # MESURE, pas suppose : sur le meme arbre
+                            # (`origin/main` a 9ad9a8218a483, la meme commande,
+                            # `--base origin/main`), l'instrument de `main` et
+                            # celui de la fusion rendent le MEME inventaire --
+                            # 2 999 entrees, `ambigu` = 6, `conforme` = 2 871,
+                            # `exception` = 122, `rename_proposed` = 0,
+                            # denominateur 2 999 -- et les 2 999 entrees sont
+                            # identiques cle par cle (empreinte SHA-256 de la
+                            # liste des entrees :
+                            # 041d02f838a17e90bc7ba1456492629adacb64aaa6c0fdb132c18930c25f6e8f
+                            # dans les DEUX sorties) ; le SEUL bloc qui differe
+                            # est `instrument` (chemin, blob, commit, dirty) et
+                            # le chemin du `grammar` qui nomme le canon.
+                            #
+                            # La valeur de reference est donc CONSERVEE
+                            # (0.0, point du 2026-12-08) : l'ecart 0 -> 6 vient
+                            # de l'ARBRE (des carnets ont ete ajoutes ou
+                            # renommes sur `main` depuis le 08/12), pas de
+                            # l'instrument -- exactement le cas documente au
+                            # huitieme rebasage.
+                            #
                             # SEIZIEME rebasage (2026-12-21, PR #33213, lane
                             # myia-ai-01:CoursIA-2) : la fusion de `main` dans
                             # la branche reunit DEUX rebasages distincts --
@@ -572,9 +613,9 @@ REGISTRE: tuple[Entree, ...] = (
                             # documente au huitieme rebasage.
                             instrument=("scripts/notebook_tools/"
                                         "inventory_notebook_names.py"
-                                        "@09de59a2071b0ad1258ee91ccf5a2891598562f2"),
-                            empreinte=("d16471bf7f211f66d61eb8b88d529bffe"
-                                       "46a9e5d430b09564b3368e20d94a989")),
+                                        "@f169e0311817d1240365e582d2c4a075db17ad26"),
+                            empreinte=("fb47e6501290eb83984e721f7202fe9a"
+                                       "60619ef34c383317f1bff85c72579136")),
         # Les points anterieurs de la serie, avec leur SOURCE et
         # l'IDENTITE de l'instrument qui les a produits. L'identite
         # declaree est celle du PRODUISANT : c'est elle qui fait le

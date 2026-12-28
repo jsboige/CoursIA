@@ -153,8 +153,6 @@ WATCH_OVERRIDES: dict[str, tuple[str, ...]] = {
     f"{V4}/tests/test_qwen_tts_client.py": (f"{V4}/",),
     f"{V4}/tests/test_p2_segment_dedup.py": (f"{V4}/",),
     f"{V4}/tests/test_narration.py": (f"{V4}/",),
-    "MyIA.AI.Notebooks/GameTheory/gateway/test_openspiel_cfr_core.py": (
-        "MyIA.AI.Notebooks/GameTheory/",),
     "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py": (
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/",),
     # #25366 T4 : quatre cibles-FICHIER cables dans le bloc pytest partage
