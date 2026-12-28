@@ -60,8 +60,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames/Panel.lean",
    "en": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames/Panel_en.lean",
-   "sha1_fr": "4078ed3662bd81bbd6ba80941c8ac5bfac31b53e",
-   "sha1_en": "6fd2e1b2313fab2be6e37dc9d1fa54b9118a0326"
+   "sha1_fr": "0ca168e9a64dc10b6a97046605e352ec9a0fd74f",
+   "sha1_en": "071898e518427c1eb7352eb9486bb00c425564e8"
   },
   {
    "kind": "lean",
@@ -116,8 +116,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/MechanismDesign.lean",
    "en": "MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/MechanismDesign_en.lean",
-   "sha1_fr": "f4df3e0ccbcb97da7197408136550b38e7780ad8",
-   "sha1_en": "caf9e90e192de4b323a53c17c46bbc1f350f9484"
+   "sha1_fr": "5e4abaceb1958b2b0b681d1be31311afc36ddd63",
+   "sha1_en": "092c53da7462ac1c39c130e0a742e46e143d0248"
   },
   {
    "kind": "lean",
@@ -818,8 +818,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/ML/learning_theory_lean/PacLearning/PacFiniteBound.lean",
    "en": "MyIA.AI.Notebooks/ML/learning_theory_lean/PacLearning/PacFiniteBound_en.lean",
-   "sha1_fr": "6ea476dc09784e6d3f9d04b4c7d6754a871ce22a",
-   "sha1_en": "aabf6021ad1fb272c73d4d78f81bfe29232dd581"
+   "sha1_fr": "09a56f1d2f0ab1e01b0eba48fc4f307d40d042a3",
+   "sha1_en": "c034ec72040fa594691084eed57eb403f263c3b0"
   },
   {
    "kind": "lean",
@@ -1007,8 +1007,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Probas/DecisionTheory/decision_theory_lean/Gittins/Panel.lean",
    "en": "MyIA.AI.Notebooks/Probas/DecisionTheory/decision_theory_lean/Gittins/Panel_en.lean",
-   "sha1_fr": "d559b5588170e2caea798d63e378a60e73cd874c",
-   "sha1_en": "ad1bd62dddb22df71965963d729761902f78514d"
+   "sha1_fr": "772baf9d917f7726b23d5a95be34c307220ce671",
+   "sha1_en": "1e5ac7747d0c73c7b78a534a6843e4e1b89ef947"
   },
   {
    "kind": "readme",
@@ -2026,6 +2026,48 @@
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression_lean/SymbolCodec_en.lean",
    "sha1_fr": "d7571f3b5082ddf236204a17ea537c6812c19c34",
    "sha1_en": "3e5f535dd39dd7bdc8158e69f877f9fbddf11660"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Bridge.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Bridge_en.lean",
+   "sha1_fr": "a5e85e65ffe1a1376ab0aa5e473502c9a68a3ed8",
+   "sha1_en": "91aef4a2219c76c81ac90f185f5be8925dad647b"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Converse.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Converse_en.lean",
+   "sha1_fr": "f4a1b32d1ca3a2e979a87400a60e12f46e9ddba1",
+   "sha1_en": "d8c071b83e48f189923229c9cf7cd2ba6edcffee"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Descent.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Descent_en.lean",
+   "sha1_fr": "5b134e67de8c92cc0e563f2355adea3c9027ea9f",
+   "sha1_en": "ef618141b429dd54ab6d7cddd0f72257b7b05e29"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Lmmse.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Lmmse_en.lean",
+   "sha1_fr": "3ff5797e854a26b320ebfd3f37b818cf004c22cc",
+   "sha1_en": "633bb15d92e85fe5bff200ddc25b064c157c647c"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/NormTails.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/NormTails_en.lean",
+   "sha1_fr": "ac0b632c51743bb95cc796b2b3fb1ce397931b79",
+   "sha1_en": "dd21554b8416ceeeee14e266965352e1230023e5"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Objective.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Objective_en.lean",
+   "sha1_fr": "a61ce29466a6a998928ecaa51b5b707ad2acb1dc",
+   "sha1_en": "eaff4d0221f1486084534928cf059b18de9e5a14"
   },
   {
    "kind": "lean",
@@ -3500,9 +3542,9 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python.ipynb",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python_en.ipynb",
-   "sha1_fr": "fafc545ece444e4dd5759b86331b281c7594b774",
+   "sha1_fr": "7d2966ecbcf8b0272d38b63ccfe49eb9ff06faa6",
    "sha1_en": "1ef3d6107a342bd673d29ea548b3c602d2a159f5",
-   "sources_sha1_fr": "0d76f52304fa169131babc3788ae49333bf760d5",
+   "sources_sha1_fr": "928d4e6ed55640fee84e41d97aa5caa108f4db9b",
    "sources_sha1_en": "4d3ff5dc70fd98e08fe6ec70eacf48a8ac75cd52"
   },
   {
@@ -3518,9 +3560,9 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python.ipynb",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python_en.ipynb",
-   "sha1_fr": "db64639b6c63971a4ce272b54d36a6c86730bdf1",
+   "sha1_fr": "1892c208c4174f204af2998b336018253ce2cb7b",
    "sha1_en": "e8d390158d9c04e6627a3f1f6aa0f05d3e767541",
-   "sources_sha1_fr": "fa989971eb226a761448f1f49bdc5105cd28aaa0",
+   "sources_sha1_fr": "9875d82ebf01e43d2428919ef928090867e89c5f",
    "sources_sha1_en": "85c597fb82d29296ef678f40525e4caa3f205038"
   },
   {
@@ -3732,48 +3774,6 @@
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples/README.en.md",
    "sha1_fr": "39a8c9744cf154be1402dafa4974d756bdc2860c",
    "sha1_en": "39403f58eee15043c5d1bfb1b6b13d5bef748ac2"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Bridge.lean",
-   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Bridge_en.lean",
-   "sha1_fr": "a5e85e65ffe1a1376ab0aa5e473502c9a68a3ed8",
-   "sha1_en": "91aef4a2219c76c81ac90f185f5be8925dad647b"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Converse.lean",
-   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Converse_en.lean",
-   "sha1_fr": "f4a1b32d1ca3a2e979a87400a60e12f46e9ddba1",
-   "sha1_en": "d8c071b83e48f189923229c9cf7cd2ba6edcffee"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Descent.lean",
-   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Descent_en.lean",
-   "sha1_fr": "5b134e67de8c92cc0e563f2355adea3c9027ea9f",
-   "sha1_en": "ef618141b429dd54ab6d7cddd0f72257b7b05e29"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Lmmse.lean",
-   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Lmmse_en.lean",
-   "sha1_fr": "3ff5797e854a26b320ebfd3f37b818cf004c22cc",
-   "sha1_en": "633bb15d92e85fe5bff200ddc25b064c157c647c"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/NormTails.lean",
-   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/NormTails_en.lean",
-   "sha1_fr": "ac0b632c51743bb95cc796b2b3fb1ce397931b79",
-   "sha1_en": "dd21554b8416ceeeee14e266965352e1230023e5"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Objective.lean",
-   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Objective_en.lean",
-   "sha1_fr": "a61ce29466a6a998928ecaa51b5b707ad2acb1dc",
-   "sha1_en": "eaff4d0221f1486084534928cf059b18de9e5a14"
   },
   {
    "kind": "readme",
