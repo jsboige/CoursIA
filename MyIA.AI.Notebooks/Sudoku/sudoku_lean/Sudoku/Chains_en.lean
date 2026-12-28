@@ -7,10 +7,11 @@ import Sudoku.Singles_en
 /-!
 # Sudoku.Chains — the inference chains
 
-T5f of #31021 (part 4 of EPIC #26242), sub-issue of #29197.
+T5f and one part of T5g (`xy_chain`) of #31021 (part 4 of EPIC #26242),
+sub-issue of #29197.
 
 This module treats the "chain" family rules of `inference_trace.py`:
-`x_chain`, `skyscraper`, `two_string_kite`, `remote_pairs` and `simple_coloring`.
+`xy_chain`, `x_chain`, `skyscraper`, `two_string_kite`, `remote_pairs` and `simple_coloring`.
 
 ## The strong link
 
@@ -271,6 +272,77 @@ theorem twostringkite_elim_justified {scopes : Scopes ι} {st : State ι V} {v :
 def Bivalue (scopes : Scopes ι) (st : State ι V) (c : ι) (a b : V) : Prop :=
   st c = none ∧ a ≠ b ∧ State.Candidate scopes st c a ∧ State.Candidate scopes st c b ∧
     ∀ w, State.Candidate scopes st c w → w = a ∨ w = b
+
+/-- A compatible solution carries one of the two values of a bivalue cell. -/
+theorem bivalue_solution_cases {scopes : Scopes ι} {st : State ι V} {c : ι} {a b : V}
+    (h : Bivalue scopes st c a b) (σ : Solution ι V)
+    (hσ : State.Compatible scopes st σ) : σ c = a ∨ σ c = b := by
+  obtain ⟨hfree, _, _, _, hconf⟩ := h
+  have hcand : State.Candidate scopes st c (σ c) :=
+    State.candidate_of_compatible hσ hfree
+  exact hconf (σ c) hcand
+
+/-! ## XY-chain paths
+
+A bivalue cell carries the two endpoints of one link. Consecutive cells share the link
+value and are peers. The path starts with `a` and ends with `b`: if the first cell does
+not carry `a`, each link forces the opposite value up to the final cell, which carries `b`.
+The Python solver keeps only simple paths of at least three cells; this Lean abstraction
+imposes neither filter, since neither is needed for the soundness proof.
+-/
+inductive XYChainPath (scopes : Scopes ι) (st : State ι V) : ι → V → V → ι → Prop where
+  | single {c : ι} {a b : V} (hc : Bivalue scopes st c a b) :
+      XYChainPath scopes st c a b c
+  | extend {start last next : ι} {a mid new : V}
+      (p : XYChainPath scopes st start a mid last)
+      (hpeer : IsPeer scopes last next)
+      (hn : Bivalue scopes st next mid new) :
+      XYChainPath scopes st start a new next
+
+/-- In an XY-chain path, excluding the first value forces the last one. -/
+theorem xyChainPath_endpoint {scopes : Scopes ι} {st : State ι V}
+    {start finish : ι} {a b : V} (p : XYChainPath scopes st start a b finish) :
+    ∀ (σ : Solution ι V), State.Compatible scopes st σ → σ start ≠ a → σ finish = b := by
+  induction p with
+  | single hc =>
+      intro σ hσ hstart
+      rcases bivalue_solution_cases hc σ hσ with hleft | hright
+      · exact False.elim (hstart hleft)
+      · exact hright
+  | @extend start last a mid new p hpeer hn ih =>
+      intro σ hσ hstart
+      have hlast : σ last = mid := ih σ hσ hstart
+      have hnext_ne : σ finish ≠ mid := by
+        intro hnext
+        obtain ⟨hne, s, hs, hlast_mem, hnext_mem⟩ := hpeer
+        exact hne (hσ.1 s hs hlast_mem hnext_mem (hlast.trans hnext.symm))
+      rcases bivalue_solution_cases hn σ hσ with hmid | hnew
+      · exact False.elim (hnext_ne hmid)
+      · exact hnew
+
+/-- **XY-chain**: if a cell sees both endpoints of a bivalue path whose ends each carry
+    `z` among their two values, it cannot carry `z`. -/
+theorem xychain_elim {scopes : Scopes ι} {st : State ι V} {z : V}
+    {start finish t : ι} (hchain : XYChainPath scopes st start z z finish)
+    (ht0 : IsPeer scopes t start) (ht1 : IsPeer scopes t finish)
+    (σ : Solution ι V) (hσ : State.Compatible scopes st σ) : σ t ≠ z := by
+  intro ht
+  have hstart : σ start ≠ z := by
+    intro hvalue
+    obtain ⟨hne, s, hs, htm, hstart_mem⟩ := ht0
+    exact hne (hσ.1 s hs htm hstart_mem (ht.trans hvalue.symm))
+  have hfinish : σ finish = z := xyChainPath_endpoint hchain σ hσ hstart
+  obtain ⟨hne, s, hs, htm, hfinish_mem⟩ := ht1
+  exact hne (hσ.1 s hs htm hfinish_mem (ht.trans hfinish.symm))
+
+/-- A justified xy_chain elimination on the candidate board. -/
+theorem xychain_elim_justified {scopes : Scopes ι} {st : State ι V} {z : V}
+    {start finish t : ι} (hchain : XYChainPath scopes st start z z finish)
+    (ht0 : IsPeer scopes t start) (ht1 : IsPeer scopes t finish) :
+    Justified scopes (candidateBoard scopes st) (Effect.elim t z) :=
+  Justified.elim (fun σ hb =>
+    xychain_elim hchain ht0 ht1 σ
+      (compatible_candidateBoard_iff scopes st σ |>.mp hb))
 
 /-- **Bivalue chain** (`remote_pairs`): a list of cells all bivalue for `{a, b}`, two by
     two consecutive ones being peers. The index `c` is the head of the list; the number of
@@ -937,5 +1009,78 @@ theorem witness_coloring_fires :
   refine ⟨Or.inr (by simp only [State.Candidate, IsPeer]; decide), ?_⟩
   exact coloring_double_visibility_justified colWPath (by decide) (by decide)
     (by simp only [IsPeer]; decide) (by simp only [IsPeer]; decide)
+
+/-! ## XY-chain witness -/
+
+/-- Witness scopes: three bivalue cells in a chain, both endpoints visible from target
+    `3`, plus one clue per cell to exclude its third candidate. -/
+def xyChainWScopes : Scopes (Fin 7) :=
+  {({0, 1} : Finset (Fin 7)), {1, 2}, {0, 4}, {1, 5}, {2, 6}, {0, 3}, {2, 3}}
+
+/-- Cells `4`, `5`, and `6` are fixed to `2`, `0`, and `1`, respectively. -/
+def xyChainWState : State (Fin 7) (Fin 3) := fun c =>
+  if c = 4 then some 2 else if c = 5 then some 0 else if c = 6 then some 1 else none
+
+/-- A compatible solution for the XY-chain witness. -/
+def xyChainWSolution : Solution (Fin 7) (Fin 3) := fun c =>
+  if c = 0 then 0 else if c = 1 then 1 else if c = 2 then 2 else
+    if c = 3 then 1 else if c = 4 then 2 else if c = 5 then 0 else 1
+
+set_option maxRecDepth 2000 in
+/-- The XY-chain witness solution respects the scopes and clues. -/
+theorem xyChainW_compatible :
+    State.Compatible xyChainWScopes xyChainWState xyChainWSolution := by
+  simp only [State.Compatible, IsSolution, AgreesWith, AllDistinctOn]; decide
+
+/-- The witness cells carry the pairs `{0, 1}`, `{1, 2}`, and `{2, 0}`. -/
+theorem xyChainW_biv0 : Bivalue xyChainWScopes xyChainWState 0 0 1 := by
+  simp only [Bivalue, State.Candidate, IsPeer]; decide
+
+theorem xyChainW_biv1 : Bivalue xyChainWScopes xyChainWState 1 1 2 := by
+  simp only [Bivalue, State.Candidate, IsPeer]; decide
+
+theorem xyChainW_biv2 : Bivalue xyChainWScopes xyChainWState 2 2 0 := by
+  simp only [Bivalue, State.Candidate, IsPeer]; decide
+
+/-- The XY-chain path `0 → 1 → 2`, with `0` at both endpoints. -/
+theorem xyChainWPath : XYChainPath xyChainWScopes xyChainWState 0 0 0 2 :=
+  XYChainPath.extend
+    (XYChainPath.extend (XYChainPath.single xyChainW_biv0)
+      (by simp only [IsPeer]; decide) xyChainW_biv1)
+    (by simp only [IsPeer]; decide) xyChainW_biv2
+
+/-- The XY-chain witness eliminates `0` at `3`, where it is still a candidate. -/
+theorem witness_xy_chain_fires :
+    (candidateBoard xyChainWScopes xyChainWState).cands 3 0 ∧
+      Justified xyChainWScopes (candidateBoard xyChainWScopes xyChainWState)
+        (Effect.elim 3 0) := by
+  refine ⟨Or.inr (by simp only [State.Candidate, IsPeer]; decide), ?_⟩
+  exact xychain_elim_justified xyChainWPath
+    (by simp only [IsPeer]; decide) (by simp only [IsPeer]; decide)
+
+/-- Without target visibility from the second endpoint, the elimination fails. -/
+def xyChainCScopes : Scopes (Fin 7) :=
+  {({0, 1} : Finset (Fin 7)), {1, 2}, {0, 4}, {1, 5}, {2, 6}, {0, 3}}
+
+def xyChainCState : State (Fin 7) (Fin 3) := xyChainWState
+
+/-- The solution carries `0` at target `3` when it does not see the second endpoint `2`. -/
+def xyChainCSolution : Solution (Fin 7) (Fin 3) := fun c =>
+  if c = 0 then 1 else if c = 1 then 2 else if c = 2 then 0 else
+    if c = 3 then 0 else if c = 4 then 2 else if c = 5 then 0 else 1
+
+set_option maxRecDepth 2000 in
+theorem xyChainC_compatible :
+    State.Compatible xyChainCScopes xyChainCState xyChainCSolution := by
+  simp only [State.Compatible, IsSolution, AgreesWith, AllDistinctOn]; decide
+
+/-- The target remains a candidate but the elimination is unjustified without visibility
+    of both endpoints. -/
+theorem witness_xy_chain_not_justified :
+    (candidateBoard xyChainCScopes xyChainCState).cands 3 0 ∧
+      ¬ Justified xyChainCScopes (candidateBoard xyChainCScopes xyChainCState)
+        (Effect.elim 3 0) :=
+  ⟨Or.inr (by simp only [State.Candidate, IsPeer]; decide),
+    chains_not_justified_of_solution xyChainC_compatible (by decide)⟩
 
 end Sudoku_en

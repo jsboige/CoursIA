@@ -122,20 +122,23 @@ OR-Tools, .NET). See issue #4055 (Lean roadmap #4038).
   second wing (`counterexample_xy_wing_target_blind_to_wing₂`) nor the pivot
   (`counterexample_xyz_wing_target_blind_to_pivot`) the elimination is no longer
   justified.
-- `Sudoku.Chains`: the **chain rules** (T5f of #29197) — the **strong link** (two
+- `Sudoku.Chains`: the **chain rules** (T5f, then `xy_chain` from T5g of #31021) — the **strong link** (two
   cells of a scope, the only candidates of a value that must appear there: one or the
   other carries it, never together), the alternating chain `ChainS` (strong link /
-  pair) and its endpoint lemma `chainS_endpoint`, then the five rules of the
+  pair) and its endpoint lemma `chainS_endpoint`, then six rules of the
   "chain" family of the Python solver: `xchain_elim`, `skyscraper_elim`,
   `twostringkite_elim` (three-link chains, proved by dichotomy), `remote_pairs`
-  (bivalue chain, parity induction) and `simple_coloring` (strong-link path,
-  alternation), each with its `Justified` version, 0 `sorry`. Witnesses bound the
-  statement: each rule applies on a small board (`witness_x_chain_fires`,
-  `witness_skyscraper_fires`, `witness_two_string_kite_fires`,
-  `witness_remote_pairs_fires`), and five counterexamples show the structural
+  (bivalue chain, parity induction), `simple_coloring` (strong-link path,
+  alternation) and `xychain_elim` (bivalue chain with varying candidates,
+  propagated by induction), each with its `Justified` version, 0 `sorry`.
+  Witnesses bound the statement: each rule applies on a small board
+  (`witness_x_chain_fires`, `witness_skyscraper_fires`,
+  `witness_two_string_kite_fires`, `witness_remote_pairs_fires`,
+  `witness_xy_chain_fires`), and six counterexamples show the structural
   hypotheses are not free (`witness_x_chain_not_justified`,
   `witness_skyscraper_not_justified`, `witness_two_string_kite_not_justified`,
-  `witness_remote_pairs_not_justified`, `witness_coloring_not_justified`).
+  `witness_remote_pairs_not_justified`, `witness_coloring_not_justified`,
+  `witness_xy_chain_not_justified`).
 
 ## Status
 - Proved without `sorry`: (1) the soundness of the naked/hidden single rules
