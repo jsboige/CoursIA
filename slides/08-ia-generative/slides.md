@@ -1231,7 +1231,7 @@ class: nb-map nb-k110
 
 <div class="nb-card"><p class="nb-step">Tester</p><p class="nb-what">Tests d’intégration sur une vraie base, avec retour arrière transactionnel.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-05-Tests-Integration-CSharp.ipynb" target="_blank" rel="noopener">Aspire-05-Tests-Integration-CSharp</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Garde-fous</p><p class="nb-what">Des analyseurs dans la compilation ; l’asynchrone aux frontières du code natif.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-06-GardeFous-Roslyn-CSharp.ipynb" target="_blank" rel="noopener">06</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/08-Aspire-AsyncFFI-Dotnet.ipynb" target="_blank" rel="noopener">08</a></p></div>
+<div class="nb-card"><p class="nb-step">Garde-fous</p><p class="nb-what">Des analyseurs dans la compilation ; l’asynchrone aux frontières du code natif.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-06-GardeFous-Roslyn-CSharp.ipynb" target="_blank" rel="noopener">06</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-08-AsyncFFI-Dotnet-CSharp.ipynb" target="_blank" rel="noopener">08</a></p></div>
 
 <div class="nb-card"><p class="nb-step">Router et brancher</p><p class="nb-what">Un routeur multi-connecteurs tracé ; le SDK GitHub Copilot en C#.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-07-SemanticFleet-MultiConnector-CSharp.ipynb" target="_blank" rel="noopener">07</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-09-Harness-CopilotSdk-CSharp.ipynb" target="_blank" rel="noopener">09</a> · <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Integrations-DotNet/CopilotSDK/CopilotSDK-01-GitHub-Binding-CSharp.ipynb" target="_blank" rel="noopener">SDK</a></p></div>
 
@@ -1408,7 +1408,7 @@ class: nb-concept nb-center nb-k106
 
 <p class="nb-foot"><strong>À observer.</strong> Deux assistants dont les prompts n’ont presque aucun mot commun sont pris systématiquement l’un pour l’autre : deux étiquettes, un seul assistant. On n’audite pas un catalogue en relisant ses prompts, il faut le faire parler.</p>
 
-<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/differencier-les-assistants.ipynb" target="_blank" rel="noopener">differencier-les-assistants</a>.</p>
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/Plateformes-04-Differencier-les-assistants-Python.ipynb" target="_blank" rel="noopener">differencier-les-assistants</a>.</p>
 
 ---
 class: nb-concept nb-center nb-k98
