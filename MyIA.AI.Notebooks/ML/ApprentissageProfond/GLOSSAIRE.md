@@ -3,7 +3,7 @@
 > **Volet** : module 03-Deep-Learning de la série DataScienceWithAgents/ML.
 > **Carnets couverts** : `DL-00-Theorie-Information-Python.ipynb`, `DL-01-Retropropagation-Python.ipynb`,
 > `DL-02-Optimisateurs-Python.ipynb`, `DL-03-Regularisation-Python.ipynb`,
-> `3.4-Attention-Transformer-From-Scratch.ipynb`. Les autres carnets du module
+> `DL-04-Attention-Transformer-From-Scratch-Python.ipynb`. Les autres carnets du module
 > (3.4c, 3.4d, 3.5 et suivants) ne sont pas couverts par cette note.
 > **Statut** : référentiel de termes tel qu'employé dans les carnets ;
 > chaque entrée cite son ou ses carnets sources.

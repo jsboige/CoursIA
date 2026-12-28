@@ -23,7 +23,7 @@ L'objectif fil rouge de la série est de **comprendre NeRF de l'intérieur** —
 
 À l'issue de la série, l'apprenant sait :
 
-- **Écrire un pipeline NeRF complet** : encodage positionnel $\gamma$ (pont avec les Fourier features de [`3.4d`](../../ML/ApprentissageProfond/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb)), MLP à sauts de connexion, échantillonnage stratifié le long des rayons, compositing alpha différentiable, quadrature de l'équation de rendu.
+- **Écrire un pipeline NeRF complet** : encodage positionnel $\gamma$ (pont avec les Fourier features de [`3.4d`](../../ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-Python.ipynb)), MLP à sauts de connexion, échantillonnage stratifié le long des rayons, compositing alpha différentiable, quadrature de l'équation de rendu.
 - **Relier représentation continue et biais spectral** : pourquoi un MLP brut ne peut pas apprendre les hautes fréquences d'une scène, et ce que l'encodage positionnel change.
 - **Mesurer les limites d'une architecture** : temps d'entraînement par scène, effondrement sans Fourier features, sensibilité aux poses, échelle unique du rayon, coût de l'échantillonnage volumique.
 - **Situer les successeurs** : Mip-NeRF (frustum conique), Instant-NGP (tables de hachage), 3DGS (gaussiennes explicites) — et pourquoi chaque correctif change de représentation plutôt que de régler le MLP.
@@ -58,7 +58,7 @@ Les carnets passent de `Gen3D-05` à `Gen3D-07` : le n°6 est tenu par l'annexe 
 
 ## Prérequis et exécution
 
-- **Prérequis conceptuel** : biais spectral et Fourier features ([`3.4d-Fourier-Features`](../../ML/ApprentissageProfond/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb), Pli 1 de l'Epic #18605).
+- **Prérequis conceptuel** : biais spectral et Fourier features ([`3.4d-Fourier-Features`](../../ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-Python.ipynb), Pli 1 de l'Epic #18605).
 - **Exécution** : PyTorch (CPU jouable pour la scène jouet ; GPU recommandé — ~2-3 min pour 3D-01, ~10-12 min pour 3D-02 sur RTX 3090). Les seeds sont fixés : les résultats sont reproductibles.
 - **Pli 3 (3D-04, 3D-05)** : GPU requis, kernel conda `gsplat310` (Python 3.10, torch 2.4.1+cu124, roue officielle gsplat +pt24cu124) ; moteur épinglé sur la version `v1.5.3` de `nerfstudio-project/gsplat` (SHA `937e29912570c372bed6747a5c9bf85fed877bae`, roue `gsplat-1.5.3+pt24cu124-cp310-cp310-win_amd64.whl`) ; 3D-03 est jouable CPU. À taille de nuage fixe, l'ordre flottant des atomiques CUDA varie légèrement les trajectoires entre exécutions — les conclusions citent les statistiques robustes (perte, moyennes), pas les extrema. 3D-06 est une lecture guidée, sans exécution.
 - **Pli 4 (3D-07)** : CPU seul, environ 70 s dont 51 s d'entraînement (mesuré sur le kernel `python3` de l'environnement `mcp-jupyter`, torch 2.14 CPU). Graines fixées : deux exécutions successives donnent exactement les mêmes chiffres.
@@ -68,7 +68,7 @@ Les carnets passent de `Gen3D-05` à `Gen3D-07` : le n°6 est tenu par l'annexe 
 
 ## Les plis de la série (Epic #18605)
 
-- **Pli 1 — Fourier features** : [`3.4d-Fourier-Features-Biais-Spectral-Python`](../../ML/ApprentissageProfond/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb) (ML/DataScienceWithAgents) — le socle spectral commun.
+- **Pli 1 — Fourier features** : [`DL-04d-Fourier-Features-Biais-Spectral-Python`](../../ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-Python.ipynb) (ML/DataScienceWithAgents) — le socle spectral commun.
 - **Pli 2 — NeRF from scratch** : 3D-01 (pipeline complet), 3D-02 (limitations mesurées).
 - **Pli 3 — R-gsplat** : la transition NeRF → 3D Gaussian Splatting (Kerbl et al., SIGGRAPH 2023) avec `nerfstudio-project/gsplat` comme moteur CUDA — concepts et tri (3D-03), entraînement from scratch (3D-04), leviers d'optimisation (3D-05), annexe application réelle (3D-06).
 - **Pli 4 — génération voxel** : 3D-07, flow matching discret joint sur une hiérarchie 4³ → 8³ → 16³ (JoVox, Tang et al. 2026). Le carnet n'implémente que le cœur algorithmique et mesure une seule chose — l'information fine disponible au moment des décisions grossières — sans prétendre reproduire les gains de l'article. **Complément** : 3D-12 démontre pourquoi la cross-entropy standard échoue sur les cibles clairsemées (grille vide) et corrige par perte pondérée — le mécanisme qui fait s'effondrer le jouet 64³ mesuré hors dépôt. 3D-13 descend ce jouet à l'échelle 64³ sur GPU et mesure, à capacité constante (perceptron, non transformer), l'effet de l'objectif sur l'effondrement : la pondération de classe sort du vide en grédon, la focale rapproche la référence en échantillonné.

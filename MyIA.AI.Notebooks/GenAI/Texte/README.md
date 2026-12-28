@@ -120,7 +120,7 @@ Fixer un plafond de tours borne le travail autorisé. Pour savoir si l’agent p
 
 ### TransformerVariants — variantes modernes du Transformer
 
-La sous-série part du notebook [TV-00a — RoPE from scratch](TransformerVariants/TV-00a-RoPE-from-scratch-Python.ipynb), puis confronte les variantes codées à la main aux modèles industriels. Son [README](TransformerVariants/README.md) donne le parcours détaillé, les prérequis d’exécution et les résultats mesurés. Le notebook MoE du parcours initial a été livré dans la série [DataScienceWithAgents](../../ML/ApprentissageProfond/3.4c-MoE-from-scratch.ipynb), comme le documente le README de la sous-série.
+La sous-série part du notebook [TV-00a — RoPE from scratch](TransformerVariants/TV-00a-RoPE-from-scratch-Python.ipynb), puis confronte les variantes codées à la main aux modèles industriels. Son [README](TransformerVariants/README.md) donne le parcours détaillé, les prérequis d’exécution et les résultats mesurés. Le notebook MoE du parcours initial a été livré dans la série [DataScienceWithAgents](../../ML/ApprentissageProfond/DL-04c-MoE-from-scratch-Python.ipynb), comme le documente le README de la sous-série.
 
 | # | Notebook | Ce qu’on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|

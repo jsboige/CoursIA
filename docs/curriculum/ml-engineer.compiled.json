@@ -346,7 +346,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/03-Deep-Learning/3.4-Attention-Transformer-From-Scratch.ipynb",
+          "path": "ML/DataScienceWithAgents/03-Deep-Learning/DL-04-Attention-Transformer-From-Scratch-Python.ipynb",
           "title": "3.4 — Attention et Transformer from scratch : jusqu'au mini-GPT",
           "duration_minutes": 45,
           "kernel": "Python 3 (coursia2)",
@@ -359,7 +359,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/03-Deep-Learning/3.11-Budget-Memoire-Entrainement.ipynb",
+          "path": "ML/DataScienceWithAgents/03-Deep-Learning/DL-11-Budget-Memoire-Entrainement-Python.ipynb",
           "title": "3.11 — Le budget mémoire d'un entraînement : quatre postes, calculés puis mesurés",
           "duration_minutes": 60,
           "kernel": "Python 3",
@@ -372,7 +372,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/03-Deep-Learning/3.13-Decouper-le-Modele-DDP-ZeRO-FSDP.ipynb",
+          "path": "ML/DataScienceWithAgents/03-Deep-Learning/DL-13-Decouper-le-Modele-DDP-ZeRO-FSDP-Python.ipynb",
           "title": "3.13 — Découper le modèle : DDP, ZeRO, FSDP — et ce que le pipeline change",
           "duration_minutes": 45,
           "kernel": "Python 3 (coursia-ml-training)",
@@ -494,7 +494,7 @@
       ],
       "notebooks": [
         {
-          "path": "ML/DataScienceWithAgents/03-Deep-Learning/3.9-Compression-Quantization-FP.ipynb",
+          "path": "ML/DataScienceWithAgents/03-Deep-Learning/DL-09-Compression-Quantization-FP-Python.ipynb",
           "title": "3.9 — Quantization from scratch : du flottant réduit à l'entier",
           "duration_minutes": 90,
           "kernel": "coursia-ml-training",
@@ -507,7 +507,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/03-Deep-Learning/3.9b-Compression-Pruning-from-scratch.ipynb",
+          "path": "ML/DataScienceWithAgents/03-Deep-Learning/DL-09b-Compression-Pruning-from-scratch-Python.ipynb",
           "title": "3.9b — Compression par élagage : le réseau amputé qui tient",
           "duration_minutes": 60,
           "kernel": "Python 3",
@@ -520,7 +520,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/03-Deep-Learning/3.9c-Pruning-From-Scratch.ipynb",
+          "path": "ML/DataScienceWithAgents/03-Deep-Learning/DL-09c-Pruning-From-Scratch-Python.ipynb",
           "title": "3.9c — Pruning from scratch sur CPU : le compagnon léger de 3.9b",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -533,7 +533,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/03-Deep-Learning/3.9e-Compression-SOTA.ipynb",
+          "path": "ML/DataScienceWithAgents/03-Deep-Learning/DL-09e-Compression-SOTA-Python.ipynb",
           "title": "3.9e — Compression SOTA : quantization et élagage par l'écosystème PyTorch",
           "duration_minutes": 60,
           "kernel": "Python 3",
@@ -546,7 +546,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/03-Deep-Learning/3.7-Distillation-Maitre-Eleve.ipynb",
+          "path": "ML/DataScienceWithAgents/03-Deep-Learning/DL-07-Distillation-Maitre-Eleve-Python.ipynb",
           "title": "3.7 — Distillation maître-élève : transférer le savoir, pas les poids",
           "duration_minutes": 60,
           "kernel": "Python 3 (coursia-ml-training)",
@@ -594,7 +594,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/03-Deep-Learning/3.10-Modeles-Generatifs-Diffusion-SOTA.ipynb",
+          "path": "ML/DataScienceWithAgents/03-Deep-Learning/DL-10-Modeles-Generatifs-Diffusion-SOTA-Python.ipynb",
           "title": "3.10 — Le pendant SOTA : la bibliothèque diffusers (DDPM et DDIM outillés)",
           "duration_minutes": 45,
           "kernel": "Python 3",
@@ -607,7 +607,7 @@
           }
         },
         {
-          "path": "ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb",
+          "path": "ML/DataScienceWithAgents/03-Deep-Learning/DL-06-Modeles-Generatifs-Python.ipynb",
           "title": "3.6 — Modèles génératifs : trois objectifs, trois échecs — VAE, GAN et diffusion sur une distribution multimodale bornée",
           "duration_minutes": 30,
           "kernel": "Python 3",

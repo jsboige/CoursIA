@@ -30402,7 +30402,7 @@ def verdict_feature_freeze(burn_rate):
 resultat_ex3 = verdict_feature_freeze(burn_rate)",,,,,,,,1b22fe04fd2bc8d1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/Texte-09e-Production_Exploitation-Python.ipynb,3901bfe8,markdown,fr,fcada4c5f4f4e837,"***
 **Série GenAI Texte** | Précédent : [9d — Production Caches](Texte-09d-Production_Caches-Python.ipynb) | Suivant : [9f — Tatouage des textes générés](Texte-09f-Tatouage_Textes_Generes-Python.ipynb) | [↑ Sommaire série](README.md)",,,,,,,,fcada4c5f4f4e837,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-09f-Tatouage_Textes_Generes-Python.ipynb,cell-00,markdown,fr,2a220088a5117510,"# 9f — Tatouage des textes générés : prouver l'origine sans lire le texte
+MyIA.AI.Notebooks/GenAI/Texte/Texte-09f-Tatouage_Textes_Generes-Python.ipynb,cell-00,markdown,fr,853afe2cf0d66e5f,"# 9f — Tatouage des textes générés : prouver l'origine sans lire le texte
 
 Les volets 9c/9d/9e ont traité la production côté service : quel modèle servir, comment éviter
 de payer deux fois la même requête, combien coûte l'exploitation. Ce volet ajoute la question de
@@ -30427,12 +30427,12 @@ texte, avec pour seul instrument la clé.
 7. Exercices, limites et prolongements.
 
 **Prérequis** : aucun volet 9 obligatoire ; le jumeau d'origine du moteur est
-[3.4 — Attention : Transformer de zéro](../../ML/DataScienceWithAgents/03-Deep-Learning/3.4-Attention-Transformer-From-Scratch.ipynb),
+[3.4 — Attention : Transformer de zéro](../../ML/DataScienceWithAgents/03-Deep-Learning/DL-04-Attention-Transformer-From-Scratch-Python.ipynb),
 dont ce carnet reprend le corpus et l'architecture à titre de **copie pédagogique déclarée**.
 
 > **Positionnement série** : 9b attaquait la pile par ses entrées (injections, jailbreaks) ; 9f
 > s'attaque à sa sortie — la traçabilité. Les deux partagent une même posture : la sécurité se
-> démontre en attaquant, pas en affirmant.",,,,,,,,2a220088a5117510,,,,,,,,,,,,,,,
+> démontre en attaquant, pas en affirmant.",,,,,,,,853afe2cf0d66e5f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/Texte-09f-Tatouage_Textes_Generes-Python.ipynb,cell-01,code,fr,74747756f2c1221d,"# Carnet autonome : un Mini-LM mot a mot entraine sur Le Horla (domaine public),
 # puis un tatouage vert/rouge de Kirchenbauer applique a la generation.
 # Tout tourne sur CPU ; les graines sont fixees pour que les chiffres soient reproductibles.
@@ -31618,15 +31618,15 @@ lisent directement sur les courbes de ce carnet.
 Pour la suite de la série : 10 — LocalLlama déploie l'inférence locale ; côté traçabilité des
 contenus multimodaux, le jumeau d'application 04-4 (Image) traite le tatouage des images générées
 par diffusion.",,,,,,,,23fe467555282006,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/Texte-09f-Tatouage_Textes_Generes-Python.ipynb,cell-38,markdown,fr,3dc929223301f4f6,"## Références
+MyIA.AI.Notebooks/GenAI/Texte/Texte-09f-Tatouage_Textes_Generes-Python.ipynb,cell-38,markdown,fr,816133133fff06f7,"## Références
 
 - Kirchenbauer, J., Geiping, J., Wen, Y., Katz, J., Miers, I., & Goldstein, T. (2023).
   *A Watermark for Large Language Models*. arXiv:2301.10226.
 - Kuditipudi, R., Thickstun, J., Hashimoto, T., & Liang, P. (2023). *Robust Distortion-free
   Watermarks for Language Models*. arXiv:2307.15593 (cité pour la robustesse à la paraphrase/distillation).
 - Maupassant, G. de (1887). *Le Horla* — corpus du moteur, embarqué dans le carnet.
-- Le jumeau d'origine du moteur : [3.4 — Attention : Transformer de zéro](../../ML/DataScienceWithAgents/03-Deep-Learning/3.4-Attention-Transformer-From-Scratch.ipynb)
-  (série ML DataScience with Agents), dont ce carnet est une copie pédagogique déclarée.",,,,,,,,3dc929223301f4f6,,,,,,,,,,,,,,,
+- Le jumeau d'origine du moteur : [3.4 — Attention : Transformer de zéro](../../ML/DataScienceWithAgents/03-Deep-Learning/DL-04-Attention-Transformer-From-Scratch-Python.ipynb)
+  (série ML DataScience with Agents), dont ce carnet est une copie pédagogique déclarée.",,,,,,,,816133133fff06f7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/Texte-09f-Tatouage_Textes_Generes-Python.ipynb,cell-39,markdown,fr,cf60639b503618fd,"***
 **Série GenAI Texte** | Précédent : [9e — Production Exploitation](Texte-09e-Production_Exploitation-Python.ipynb) | Suivant : [10 — LocalLlama](Texte-10-LocalLlama-Python.ipynb) | [↑ Sommaire série](README.md)",,,,,,,,cf60639b503618fd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/Texte-10b-Inference_Mechanics-Python.ipynb,4fd631c9,markdown,fr,b18a1911b5c9f76f,"**Navigation** : [Index](README.md) | [<< Précédent](Texte-10-LocalLlama-Python.ipynb) | [Suivant >>](Texte-10c-Long_Context_Strategies-Python.ipynb)
@@ -48269,12 +48269,12 @@ Navigation : [TV-00a](TV-00a-RoPE-from-scratch-Python.ipynb) ← **TV-00b** — 
 **Navigation** : [TV-00d — Encodeurs (suite)](TV-00d-Encodeurs-from-scratch-Python.ipynb)
 
 > **Provenance de la série.** Ce carnet appartient à l’epic « Variantes Transformer modernes » ([#16058](https://github.com/jsboige/CoursIA/issues/16058)).",,,,,,,,73796d3dddf4b2fc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-00d-Encodeurs-from-scratch-Python.ipynb,tv00d-00,markdown,fr,5e1ca6a175cd5fc0,"# TV-00d — Encodeur seul et encodeur-décodeur : les deux autres familles Transformer
+MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-00d-Encodeurs-from-scratch-Python.ipynb,tv00d-00,markdown,fr,246245a7457c53a6,"# TV-00d — Encodeur seul et encodeur-décodeur : les deux autres familles Transformer
 
 Série **TransformerVariants**, née de l'epic [#16058](https://github.com/jsboige/CoursIA/issues/16058) ; ce carnet livre la ligne « encodeur seul et encodeur-décodeur from scratch » de l'EPIC [#18220](https://github.com/jsboige/CoursIA/issues/18220) (issue [#22699](https://github.com/jsboige/CoursIA/issues/22699)).
 
 Le corpus de la série couvre le **décodeur seul** : l'architecture canonique dans
-`3.4-Attention-Transformer-From-Scratch`, le positionnement RoPE dans
+`DL-04-Attention-Transformer-From-Scratch-Python`, le positionnement RoPE dans
 [TV-00a](TV-00a-RoPE-from-scratch-Python.ipynb), les variantes d'attention MHA/MQA/GQA/SWA dans
 [TV-00b](TV-00b-Attention-Variants-from-scratch-Python.ipynb) (la mixture d'experts TV-00c est livrée
 comme 3.4c dans la série 03-Deep-Learning). Il manque les **deux autres familles** de
@@ -48294,7 +48294,7 @@ trois familles n'est ni les paramètres ni la tête : c'est le **masque**.
 Tout tourne sur CPU, en PyTorch seul : aucun `transformers`, aucun téléchargement.
 Les briques d'attention viennent de l'organe `tv/model.py` (extrait de TV-00b, étendu
 pour ce carnet) — l'attention multi-tête de base n'est pas re-dérivée ici.
-",,,,,,,,5e1ca6a175cd5fc0,,,,,,,,,,,,,,,
+",,,,,,,,246245a7457c53a6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-00d-Encodeurs-from-scratch-Python.ipynb,tv00d-01,markdown,fr,55b51f16da74f29a,"## Sommaire
 
 1. Trois familles, trois masques
@@ -49176,7 +49176,7 @@ généralisent pas au-delà du micro-langage et des 500 dates de test. Le
 pendant industriel de ces deux familles (un vrai encodeur et un vrai
 seq2seq chargés via `transformers`) reste ouvert côté bloc B. Les valeurs numériques sont de plus propres au couple torch épinglé (2.13.0+cu126) et à la graine : rejoué sous un autre bâtiment de torch, des cellules individuelles bougent — jusqu’à plusieurs points sur les colonnes fines, notamment le témoin causal ré-entraîné — alors que les classements directionnels tiennent.
 ",,,,,,,,8a9e0fc943195aee,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-00d-Encodeurs-from-scratch-Python.ipynb,tv00d-36,markdown,fr,d6af379a9d6d412b,"***
+MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-00d-Encodeurs-from-scratch-Python.ipynb,tv00d-36,markdown,fr,68a8cfaf9c6dcde0,"***
 Références (paraphrasées, aucun texte recopié) :
 
 - Vaswani et al., *Attention Is All You Need*, 2017 (arXiv 1706.03762) —
@@ -49189,8 +49189,8 @@ Références (paraphrasées, aucun texte recopié) :
 
 Retour : [README de la série](README.md) · notebook précédent (bloc A) :
 [TV-00b — Variantes d'attention](TV-00b-Attention-Variants-from-scratch-Python.ipynb) ·
-le décodeur seul : `3.4-Attention-Transformer-From-Scratch` (série 03-Deep-Learning).
-",,,,,,,,d6af379a9d6d412b,,,,,,,,,,,,,,,
+le décodeur seul : `DL-04-Attention-Transformer-From-Scratch-Python` (série 03-Deep-Learning).
+",,,,,,,,68a8cfaf9c6dcde0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-01-Attention-Variants-SOTA-Python.ipynb,b95e7b36,markdown,fr,85ce0b249e7a8f2a,"# TV-01 — La boîte ouverte côté industrie : Mistral-7B chargé en 4 bits
 
 Le [TV-00b](TV-00b-Attention-Variants-from-scratch-Python.ipynb) avait calculé, **sur la configuration publiée** de Mistral 7B, que le cache KV à 32 768 jetons passe de 16,00 Gio (MHA hypothétique) à 4,00 Gio (GQA) — avec des formules et des jouets, sans modèle réel. Ce notebook charge **le vrai modèle** — 7 milliards de paramètres, 32 couches, GQA 8/32, RoPE et fenêtre glissante 4096 — quantifié en 4 bits, puis vérifie chaque constante depuis l’intérieur :
@@ -49620,9 +49620,9 @@ voyage pour le routage d'experts.
 Navigation : [TV-00b](TV-00b-Attention-Variants-from-scratch-Python.ipynb) ← **TV-01** — les variantes d'attention passent au SOTA industriel.
 
 > **Provenance de la série.** Ce carnet appartient à l’epic « Variantes Transformer modernes » ([#16058](https://github.com/jsboige/CoursIA/issues/16058)).",,,,,,,,69cf97974467cb84,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-02-MoE-SOTA-Python.ipynb,e7530ec8,markdown,fr,9a41ab253cd27512,"# TV-02 — MoE SOTA : le routage réel d’OLMoE-1B-7B
+MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-02-MoE-SOTA-Python.ipynb,e7530ec8,markdown,fr,98f71f602f061ab8,"# TV-02 — MoE SOTA : le routage réel d’OLMoE-1B-7B
 
-Après le routage jouet du 3.4c-MoE-from-scratch, ce notebook ouvre la boîte d’un **véritable MoE entraîné de zéro** : **OLMoE-1B-7B** (AllenAI, release 0125, Apache-2.0). Le modèle contient 64 experts, en active 8 par jeton, et compte environ 6,9 milliards de paramètres dont **1,28 milliard actifs par jeton**. Il est chargé en bf16 plein via `transformers` sur GPU ; le §1 mesure pourquoi le 4 bits ne s’applique pas ici.
+Après le routage jouet du DL-04c-MoE-from-scratch-Python, ce notebook ouvre la boîte d’un **véritable MoE entraîné de zéro** : **OLMoE-1B-7B** (AllenAI, release 0125, Apache-2.0). Le modèle contient 64 experts, en active 8 par jeton, et compte environ 6,9 milliards de paramètres dont **1,28 milliard actifs par jeton**. Il est chargé en bf16 plein via `transformers` sur GPU ; le §1 mesure pourquoi le 4 bits ne s’applique pas ici.
 
 Les mesures portent sur le routage **réel** :
 
@@ -49634,7 +49634,7 @@ Les mesures portent sur le routage **réel** :
 
 **Exécution :** GPU CUDA requis pour le bf16 plein ; le §1 mesure la VRAM allouée sur la configuration utilisée. Un équivalent CPU reste exécutable, mais prendrait beaucoup plus de temps. Prérequis : TV-00b (variantes d’attention), 3.4c (MoE from scratch) et TV-01 (chargement SOTA en 4 bits).
 
-Chaque mesure a sa cellule de code, sa sortie brute et sa **lecture** dans la cellule qui suit. Les valeurs citées dans une lecture viennent de la sortie immédiatement au-dessus ; les introductions de section restent en prospective, avant la mesure. Le jouet du 3.4c pose les briques ; chaque section les reprend sur le vrai modèle et montre ce que change l’échelle.",,,,,,,,9a41ab253cd27512,,,,,,,,,,,,,,,
+Chaque mesure a sa cellule de code, sa sortie brute et sa **lecture** dans la cellule qui suit. Les valeurs citées dans une lecture viennent de la sortie immédiatement au-dessus ; les introductions de section restent en prospective, avant la mesure. Le jouet du 3.4c pose les briques ; chaque section les reprend sur le vrai modèle et montre ce que change l’échelle.",,,,,,,,98f71f602f061ab8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-02-MoE-SOTA-Python.ipynb,6287d3bf,markdown,fr,0ed11446dada7aae,"## 1. Chargement — et une leçon de quantification mesurée
 
 Le TV-01 chargeait son Mistral-7B en NF4 depuis un mirror pré-quantifié. Ici, la même idée se heurte à la réalité, **mesurée à chaque étape** :
@@ -49969,7 +49969,7 @@ MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-02-MoE-SOTA-Python.ipynb,11
 Item 7 de l'epic, étendu au MoE. Les constantes 3.4c (hors volume de code) sont les nombres committés de la [PR #16152](https://github.com/jsboige/CoursIA/pull/16152) ; les colonnes TV-02 sont mesurées dans ce notebook.
 
 Comment la lire : la colonne du milieu est le jouet (constantes commitees de la PR #16152), celle de droite est mesuree ici. La ligne **LOC** est la seule à ne pas être une constante : les deux volumes de code sont **relus sur le disque au moment de l'exécution** (organe `tv.loc`), donc la table décrit les carnets réellement exécutés au lieu de dériver (#24421). Les lignes ne sont pas un classement — le jouet n'est pas « moins bon » — mais un inventaire de ce qui **survit** au passage a l'echelle (le mécanisme) et de ce qui **change** (les choix d'ingenierie : capacité, equilibrage, nature de la ppl).",,,,,,,,e9e7219cd7ea6abf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-02-MoE-SOTA-Python.ipynb,66c571a2,code,fr,8ca3d26e4e97dabd,"import inspect
+MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-02-MoE-SOTA-Python.ipynb,66c571a2,code,fr,8d920c6e9a6117fc,"import inspect
 import pathlib
 import sys
 
@@ -49992,7 +49992,7 @@ sys.path.insert(0, str(SERIE))
 from tv.loc import DEPOT, carnet, carnet_index  # noqa: E402
 
 LOC_34C = carnet(""MyIA.AI.Notebooks/ML/ApprentissageProfond/""
-                 ""3.4c-MoE-from-scratch.ipynb"", base=DEPOT)
+                 ""DL-04c-MoE-from-scratch-Python.ipynb"", base=DEPOT)
 LOC_SOI = carnet_index(""TV-02"")
 src_path = pathlib.Path(inspect.getsourcefile(type(model)))
 LOC_INDUSTRIE = len(src_path.read_text(encoding=""utf-8"").splitlines())
@@ -50010,7 +50010,7 @@ print(f""{'mesure':28s} | {'3.4c from scratch':34s} | TV-02 industriel (mesure i
 print(""-"" * 110)
 for a, b, c in lignes:
     print(f""{a:28s} | {b:34s} | {c}"")
-print(f""\ncote industrie : {src_path.name} seul = {LOC_INDUSTRIE} lignes (hors quantification, generation, noyaux fused)"")",,,,,,,,8ca3d26e4e97dabd,,,,,,,,,,,,,,,
+print(f""\ncote industrie : {src_path.name} seul = {LOC_INDUSTRIE} lignes (hors quantification, generation, noyaux fused)"")",,,,,,,,8d920c6e9a6117fc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Texte/TransformerVariants/TV-02-MoE-SOTA-Python.ipynb,25161ff8,markdown,fr,3fc6c78498f2c96d,"### Lecture du tableau — le jouet a construit les pieces, l'echelle change les choix
 
 Ligne par ligne, le 3.4c a bien **reproduit les pieces du mécanisme** — routeur, top-k, perte d'equilibrage, filet de capacité : c'est exactement pourquoi il precede celui-ci. Mais trois lignes montrent des **choix** qui divergent avec l'echelle, pas des mesures qui s'ameliorent :

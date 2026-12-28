@@ -1338,7 +1338,7 @@ layout: two-cols
 <img src="./images/img_073.png" alt="Stable Diffusion : encodeur de texte, créateur d'information d'image, décodeur" style="display:block; margin:0 auto 12px; max-width:86%;">
 <img src="./images/img_074.png" alt="Diffusion latente : espace latent, U-Net débruiteur, conditionnement par attention croisée" style="display:block; margin:0 auto; max-width:62%;">
 
-<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageProfond/3.6c-Modeles-Generatifs-Diffusion-from-scratch.ipynb">3.6c-Modeles-Generatifs-Diffusion-from-scratch.ipynb</a> (DDPM), <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageProfond/3.10-Modeles-Generatifs-Diffusion-SOTA.ipynb">3.10-Modeles-Generatifs-Diffusion-SOTA.ipynb</a>.</p>
+<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-06c-Modeles-Generatifs-Diffusion-from-scratch-Python.ipynb">DL-06c-Modeles-Generatifs-Diffusion-from-scratch-Python.ipynb</a> (DDPM), <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-10-Modeles-Generatifs-Diffusion-SOTA-Python.ipynb">DL-10-Modeles-Generatifs-Diffusion-SOTA-Python.ipynb</a>.</p>
 
 <style scoped>
 :deep(ul) { font-size: 0.86em; }

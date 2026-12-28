@@ -4283,7 +4283,7 @@ codage monétise la sparsité obtenue (section 3).
 Les sorties adoucies (température) du grand réseau — pas ses poids
 (section 4 ; la température fait l'objet de l'exercice 3).
 ",,,,,,,,bcb924775f9283c0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,01bbca3b,markdown,fr,7cee3374bb8f0593,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompression-Python.ipynb,01bbca3b,markdown,fr,8db76b5e1f27fcd4,"## Pour aller plus loin
 
 - **Les versions complètes du trio** (ResNet-20 / CIFAR-10, from scratch puis
   écosystème) : `3.9` (quantization from scratch, deux parties), `3.9b`
@@ -4291,14 +4291,14 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-05-MLCompr
   `3.9g` (comparatif A/B) — série
   [03-Deep-Learning](../../../ML/DataScienceWithAgents/03-Deep-Learning/README.md).
 - **La distillation vérifiée strictement** (5 folds × 4 graines, Diebold-
-  Mariano) : `3.7-Distillation-Maitre-Eleve` de la même série.
+  Mariano) : `DL-07-Distillation-Maitre-Eleve-Python` de la même série.
 - **Le compression-progress** (apprendre = compresser, norme ‖w‖², pli de
   Thom) : [ICT-17b](../../../IIT/ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipynb)
   de la série ICT.
 - **Le codage de la sparsité** : les codecs de cette même série — Huffman
   canonique (Compression-02) et ANS (Compression-04) — appliqués au flux des
   poids élagués.
-",,,,,,,,7cee3374bb8f0593,,,,,,,,,,,,,,,
+",,,,,,,,8db76b5e1f27fcd4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/Compression-06-MDL-Kolmogorov-Python.ipynb,c06_00,markdown,fr,c41736e939dedba6,"# Compression-06 — MDL : décrire le modèle autant que les données
 
 **Navigation** : [Index de la série](README.md) | [Version C#](Compression-06-MDL-Kolmogorov-CSharp.ipynb) | [Compression-05b — recettes neuro-symboliques](Compression-05b-NeuroSymbolic-Recipe-Python.ipynb) | [Compression-10 — le plus court programme](Compression-10-Tait-PlusCourtProgramme-Python.ipynb) | [Compression-06c — le prior universel, calculé](Compression-06c-Prior-Universel-Melange-Bayesien-Python.ipynb)

@@ -62,7 +62,7 @@ C'est la même arithmétique que le run 0,8 B GRPO+QLoRA (95,7 %) : le pionnier 
 
 ## Le Pli 1 (Fourier) : la comparaison demandée tranche autrement
 
-L'issue demandait de comparer le profil des deux plis sur la même carte 8 Go — « est-ce compatible avec un **même run conjoint**, ou faut-il enchaîner les deux ? ». La mesure répond, mais pas par un chiffre de VRAM : le harnais du Pli 1 (`3.4d-Fourier-Features-Biais-Spectral-Python.ipynb`) est **CPU-borné en NumPy pur** — Adam et le gradient sont écrits à la main dans le carnet, et son propre verdict indique « sur CPU, en NumPy pur, en ~30 secondes ». Il n'importe ni `torch` ni aucun moteur CUDA.
+L'issue demandait de comparer le profil des deux plis sur la même carte 8 Go — « est-ce compatible avec un **même run conjoint**, ou faut-il enchaîner les deux ? ». La mesure répond, mais pas par un chiffre de VRAM : le harnais du Pli 1 (`DL-04d-Fourier-Features-Biais-Spectral-Python.ipynb`) est **CPU-borné en NumPy pur** — Adam et le gradient sont écrits à la main dans le carnet, et son propre verdict indique « sur CPU, en NumPy pur, en ~30 secondes ». Il n'importe ni `torch` ni aucun moteur CUDA.
 
 | Mesure | Valeur |
 |---|---|

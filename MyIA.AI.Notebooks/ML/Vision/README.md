@@ -54,7 +54,7 @@ La primitive en main, la profondeur pose sa question : pourquoi le gradient s'ef
 **4.2** — [4.2 — ConvNet profonde : pourquoi les résiduelles](CV-02-ConvNet-Profonde-Residuelles-Python.ipynb)
 
 - *Périmètre* : 20 conv2d empilées nues (effondrement du gradient), skip naïf (gradient réparé mais passe avant qui dérive), bloc pré-norme (les deux réparés), même protocole transposé à 20 blocs d'attention, puis accuracy CIFAR-10 sur 3 graines.
-- *Concept-phare* : **Le skip-connection n'est pas un détail architectural** : c'est le mécanisme qui rend les réseaux profonds entraînables. **C'est le même bloc que l'attention pré-norme dans [3.4](../ApprentissageProfond/3.4-Attention-Transformer-From-Scratch.ipynb)**.
+- *Concept-phare* : **Le skip-connection n'est pas un détail architectural** : c'est le mécanisme qui rend les réseaux profonds entraînables. **C'est le même bloc que l'attention pré-norme dans [3.4](../ApprentissageProfond/DL-04-Attention-Transformer-From-Scratch-Python.ipynb)**.
 - *Mesures dans le carnet* : rapport de gradients `g_0/g_19` : `plain` 2,16e-08 contre `prenorm` 1,01 ; effondrement exponentiel en la profondeur (D = 4 → 28 : 1,47e-01 → 2,02e-12) ; `res_naif` répare le gradient mais `\|h\|` dérive d'un facteur 88 et la perte initiale monte à 17,4 au lieu de `ln 5` ; attention nue : rapport **plat** (0,92) alors que `\|h\|` est divisé par 2,1e+07 ; CIFAR-10 (5 classes, 3 graines) : `prenorm` 62,0 % ± 2,8 contre `plain` 34,0 % ± 10,0, soit +28,0 points pour un bruit de ±10,4 (rapport 2,7).
 
 Les carnets suivants approfondissent ce palier.
@@ -167,7 +167,7 @@ Les carnets suivants approfondissent ce palier.
 
 ## Prérequis — découverte
 
-- [`03-Deep-Learning`](../ApprentissageProfond/README.md) en entier — en particulier [3.4 (Attention-Transformer from scratch)](../ApprentissageProfond/3.4-Attention-Transformer-From-Scratch.ipynb) qui partage le mécanisme résiduel.
+- [`03-Deep-Learning`](../ApprentissageProfond/README.md) en entier — en particulier [3.4 (Attention-Transformer from scratch)](../ApprentissageProfond/DL-04-Attention-Transformer-From-Scratch-Python.ipynb) qui partage le mécanisme résiduel.
 - NumPy niveau [PythonDonnees (01), carnet 1.2](../PythonDonnees/notebooks/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb) (broadcast, produits matriciels).
 - PyTorch CPU (installé via `pip install torch torchvision`).
 
