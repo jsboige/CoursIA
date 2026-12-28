@@ -462,7 +462,7 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 | 12 | [MiniMax H3 (Hailuo 3.0) — Architecture, capacités… et…](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-6-Video-Architecture-Licensing-Python.ipynb) | BETA | Non |
 | 13 | [MiniMax H3 (Hailuo 3.0) — Architecture, capacités… et…](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-6-Video-Architecture-Licensing-Rust.ipynb) | BETA | Non |
 | 14 | [CogVideoX - Génération Vidéo depuis Texte (Open…](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-7-Text-to-Video-Poids-Ouverts-Python.ipynb) | BETA | Non |
-| 15 | [Modèle du monde et raisonnement simulatif avec PAN 2…](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb) | BETA | Non |
+| 15 | [Modèle du monde et raisonnement simulatif avec PAN 2…](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb) | BETA | Non |
 | 16 | [Comparaison Multi-Modèles de Generation Video](../../MyIA.AI.Notebooks/GenAI/Video/03-Orchestration/Video-03-1-Multi-Model-Video-Comparison-Python.ipynb) | BETA | Non |
 | 17 | [Orchestration de Pipelines Video](../../MyIA.AI.Notebooks/GenAI/Video/03-Orchestration/Video-03-2-Video-Workflow-Orchestration-Python.ipynb) | ALPHA | Non |
 | 18 | [ComfyUI - Workflows Video via API](../../MyIA.AI.Notebooks/GenAI/Video/03-Orchestration/Video-03-3-ComfyUI-Video-Workflows-Python.ipynb) | BETA | Non |

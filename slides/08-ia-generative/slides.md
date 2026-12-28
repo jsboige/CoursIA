@@ -2073,7 +2073,7 @@ class: nb-map nb-k104
 
 <div class="nb-card"><p class="nb-step">Architecture et licence</p><p class="nb-what">MiniMax H3 : ce que le modèle sait faire, et ce que sa licence permet.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-6-Video-Architecture-Licensing-Python.ipynb" target="_blank" rel="noopener">Video-02-6-Video-Architecture-Licensing-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Modèle du monde</p><p class="nb-what">PAN 2 : simuler la suite d’une scène pour raisonner dessus.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb" target="_blank" rel="noopener">Video-02-8-Modele-du-Monde-GLP-Python</a></p></div>
+<div class="nb-card"><p class="nb-step">Modèle du monde</p><p class="nb-what">PAN 2 : simuler la suite d’une scène pour raisonner dessus.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb" target="_blank" rel="noopener">Video-02-8-Modele-du-Monde-Python</a></p></div>
 
 </div>
 
