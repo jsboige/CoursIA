@@ -1,0 +1,7037 @@
+{
+  "0704.0646": {
+    "authors": [
+      "Max Tegmark"
+    ],
+    "published": "2007-04-05T14:47:46Z",
+    "title": "The Mathematical Universe",
+    "verdict": "ok"
+  },
+  "0704.1147": {
+    "authors": [
+      "Giulio Ruffini"
+    ],
+    "published": "2007-04-09T20:17:39Z",
+    "title": "Information, complexity, brains and reality (Kolmogorov Manifesto)",
+    "verdict": "ok"
+  },
+  "0704.1503": {
+    "authors": [
+      "Kim Morrison"
+    ],
+    "published": "2007-04-12T00:13:21Z",
+    "title": "A Diagrammatic Category for the Representation Theory of U_q(sl_n)",
+    "verdict": "ok"
+  },
+  "0704.1678": {
+    "authors": [
+      "Xi Chen",
+      "Xiaotie Deng",
+      "Shang-Hua Teng"
+    ],
+    "published": "2007-04-12T23:54:30Z",
+    "title": "Settling the Complexity of Computing Two-Player Nash Equilibria",
+    "verdict": "ok"
+  },
+  "0710.3742": {
+    "authors": [
+      "Ryan Prescott Adams",
+      "David J. C. MacKay"
+    ],
+    "published": "2007-10-19T17:18:30Z",
+    "title": "Bayesian Online Changepoint Detection",
+    "verdict": "ok"
+  },
+  "0712.3329": {
+    "authors": [
+      "Shane Legg",
+      "Marcus Hutter"
+    ],
+    "published": "2007-12-20T05:50:54Z",
+    "title": "Universal Intelligence: A Definition of Machine Intelligence",
+    "verdict": "ok"
+  },
+  "0801.0976": {
+    "authors": [
+      "Yann Rebille"
+    ],
+    "published": "2008-01-07T13:42:59Z",
+    "title": "Laws of Large Numbers for Continuous Belief Measures on Compact Spaces",
+    "verdict": "ok"
+  },
+  "0807.3286": {
+    "authors": [
+      "John Conway",
+      "Simon Kochen"
+    ],
+    "published": "2008-07-21T15:40:18Z",
+    "title": "The Strong Free Will Theorem",
+    "verdict": "ok"
+  },
+  "0812.4360": {
+    "authors": [
+      "Juergen Schmidhuber"
+    ],
+    "published": "2008-12-23T10:14:18Z",
+    "title": "Driven by Compression Progress: A Simple Principle Explains Essential Aspects of Subjective Beauty, Novelty, Surprise, Interestingness, Attention, Curiosity, Creativity, Art, Science, Music, Jokes",
+    "verdict": "ok"
+  },
+  "0902.0271": {
+    "authors": [
+      "Jarek Duda"
+    ],
+    "published": "2009-02-02T16:07:06Z",
+    "title": "Asymmetric numeral systems",
+    "verdict": "ok"
+  },
+  "0906.4387": {
+    "authors": [
+      "Terence Tao"
+    ],
+    "published": "2009-06-24T01:15:30Z",
+    "title": "Sumset and inverse sumset theorems for Shannon entropy",
+    "verdict": "ok"
+  },
+  "0907.4737": {
+    "authors": [
+      "Rahul Jain",
+      "Zhengfeng Ji",
+      "Sarvagya Upadhyay",
+      "John Watrous"
+    ],
+    "published": "2009-07-27T19:21:18Z",
+    "title": "QIP = PSPACE",
+    "verdict": "ok"
+  },
+  "0908.1555": {
+    "authors": [
+      "Stefan Thurner",
+      "J. Doyne Farmer",
+      "John Geanakoplos"
+    ],
+    "published": "2009-08-11T18:31:16Z",
+    "title": "Leverage Causes Fat Tails and Clustered Volatility",
+    "verdict": "ok"
+  },
+  "0911.0996": {
+    "authors": [
+      "Scott Aaronson",
+      "Andris Ambainis"
+    ],
+    "published": "2009-11-05T09:10:42Z",
+    "title": "The Need for Structure in Quantum Speedups",
+    "verdict": "ok"
+  },
+  "1001.3404": {
+    "authors": [
+      "Abbas El Gamal",
+      "Young-Han Kim"
+    ],
+    "published": "2010-01-20T18:33:23Z",
+    "title": "Lecture Notes on Network Information Theory",
+    "verdict": "ok"
+  },
+  "1002.0168": {
+    "authors": [
+      "Kim Morrison",
+      "Noah Snyder"
+    ],
+    "published": "2010-02-01T01:17:10Z",
+    "title": "Non-cyclotomic fusion categories",
+    "verdict": "ok"
+  },
+  "1003.2898": {
+    "authors": [
+      "Shigeki Akiyama",
+      "Jeong-Yup Lee"
+    ],
+    "published": "2010-03-15T11:34:50Z",
+    "title": "Algorithm for determining pure pointedness of self-affine tilings",
+    "verdict": "ok"
+  },
+  "1004.2515": {
+    "authors": [
+      "Paul L. Williams",
+      "Randall D. Beer"
+    ],
+    "published": "2010-04-14T22:12:52Z",
+    "title": "Nonnegative Decomposition of Multivariate Information",
+    "verdict": "ok"
+  },
+  "1006.3032": {
+    "authors": [
+      "K. F. Pál",
+      "T. Vértesi"
+    ],
+    "published": "2010-06-15T17:08:03Z",
+    "title": "Maximal violation of the I3322 inequality using infinite dimensional quantum systems",
+    "verdict": "ok"
+  },
+  "1009.3764": {
+    "authors": [
+      "D. R. Heath-Brown"
+    ],
+    "published": "2010-09-20T10:41:28Z",
+    "title": "A Note on the Chevalley--Warning Theorems",
+    "verdict": "ok"
+  },
+  "1009.4039": {
+    "authors": [
+      "Rainer Hempel",
+      "Martin Kohlmann"
+    ],
+    "published": "2010-09-21T10:12:34Z",
+    "title": "Spectral Properties of Grain Boundaries at Small Angles of Rotation",
+    "verdict": "ok"
+  },
+  "1011.0354": {
+    "authors": [
+      "Pooya Hatami",
+      "Raghav Kulkarni",
+      "Denis Pankratov"
+    ],
+    "published": "2010-11-01T15:44:49Z",
+    "title": "Variations on the Sensitivity Conjecture",
+    "verdict": "ok"
+  },
+  "1011.3245": {
+    "authors": [
+      "Scott Aaronson",
+      "Alex Arkhipov"
+    ],
+    "published": "2010-11-14T18:36:44Z",
+    "title": "The Computational Complexity of Linear Optics",
+    "verdict": "ok"
+  },
+  "1102.3445": {
+    "authors": [
+      "K. Kechedzhi",
+      "L. Faoro",
+      "L. B. Ioffe"
+    ],
+    "published": "2011-02-16T22:17:35Z",
+    "title": "Fractal spin structures as origin of 1/f magnetic noise in superconducting circuits",
+    "verdict": "ok"
+  },
+  "1105.1186": {
+    "authors": [
+      "Sertac Karaman",
+      "Emilio Frazzoli"
+    ],
+    "published": "2011-05-05T22:25:22Z",
+    "title": "Sampling-based Algorithms for Optimal Motion Planning",
+    "verdict": "ok"
+  },
+  "1106.4561": {
+    "authors": [
+      "M. Fox",
+      "D. Long"
+    ],
+    "published": "2011-06-22T20:20:10Z",
+    "title": "PDDL2.1: An Extension to PDDL for Expressing Temporal Planning Domains",
+    "verdict": "ok"
+  },
+  "1108.1791": {
+    "authors": [
+      "Scott Aaronson"
+    ],
+    "published": "2011-08-08T19:59:11Z",
+    "title": "Why Philosophers Should Care About Computational Complexity",
+    "verdict": "ok"
+  },
+  "1109.0134": {
+    "authors": [
+      "Cédric Lecouvey"
+    ],
+    "published": "2011-09-01T09:17:39Z",
+    "title": "Plünnecke and Kneser type theorems for dimension estimates",
+    "verdict": "ok"
+  },
+  "1111.11111": {
+    "authors": [],
+    "published": null,
+    "title": null,
+    "verdict": "notfound"
+  },
+  "1201.0490": {
+    "authors": [
+      "Fabian Pedregosa",
+      "Gaël Varoquaux",
+      "Alexandre Gramfort",
+      "Vincent Michel",
+      "Bertrand Thirion",
+      "Olivier Grisel",
+      "Mathieu Blondel",
+      "Andreas Müller",
+      "Joel Nothman",
+      "Gilles Louppe",
+      "Peter Prettenhofer",
+      "Ron Weiss",
+      "Vincent Dubourg",
+      "Jake Vanderplas",
+      "Alexandre Passos",
+      "David Cournapeau",
+      "Matthieu Brucher",
+      "Matthieu Perrot",
+      "Édouard Duchesnay"
+    ],
+    "published": "2012-01-02T16:42:40Z",
+    "title": "Scikit-learn: Machine Learning in Python",
+    "verdict": "ok"
+  },
+  "1205.0971": {
+    "authors": [
+      "Ashoke Sen"
+    ],
+    "published": "2012-05-04T14:57:08Z",
+    "title": "Logarithmic Corrections to Schwarzschild and Other Non-extremal Black Hole Entropy in Different Dimensions",
+    "verdict": "ok"
+  },
+  "1209.5068": {
+    "authors": [
+      "Yukinao Akamatsu"
+    ],
+    "published": "2012-09-23T14:37:55Z",
+    "title": "Real-time quantum dynamics of heavy quark systems at high temperature",
+    "verdict": "ok"
+  },
+  "1210.7439": {
+    "authors": [
+      "David Deutsch"
+    ],
+    "published": "2012-10-28T11:09:05Z",
+    "title": "Constructor Theory",
+    "verdict": "ok"
+  },
+  "1211.5063": {
+    "authors": [
+      "Razvan Pascanu",
+      "Tomas Mikolov",
+      "Yoshua Bengio"
+    ],
+    "published": "2012-11-21T15:40:11Z",
+    "title": "On the difficulty of training Recurrent Neural Networks",
+    "verdict": "ok"
+  },
+  "1302.7004": {
+    "authors": [
+      "Luise Adams",
+      "Christian Bogner",
+      "Stefan Weinzierl"
+    ],
+    "published": "2013-02-27T21:07:32Z",
+    "title": "The two-loop sunrise graph with arbitrary masses",
+    "verdict": "ok"
+  },
+  "1304.5813": {
+    "authors": [
+      "R. Hascoet",
+      "A. M. Beloborodov",
+      "F. Daigne",
+      "R. Mochkovitch"
+    ],
+    "published": "2013-04-22T00:20:00Z",
+    "title": "Estimates for Lorentz factors of gamma-ray bursts from early optical afterglow observations",
+    "verdict": "ok"
+  },
+  "1306.2333": {
+    "authors": [
+      "S. Sciortino",
+      "G. Rauw",
+      "M. Audard",
+      "C. Argiroffi",
+      "Y. -H. Chu",
+      "M. De Becker",
+      "J. Drake",
+      "E. Feigelson",
+      "E. Gosset",
+      "N. Grosso",
+      "M. Güdel",
+      "M. Guerrero",
+      "A. Hervé",
+      "J. Kastner",
+      "R. Montez",
+      "Y. Nazé",
+      "L. Oskinova",
+      "B. Stelzer",
+      "A. ud-Doula"
+    ],
+    "published": "2013-06-10T20:02:05Z",
+    "title": "The Hot and Energetic Universe: Star formation and evolution",
+    "verdict": "ok"
+  },
+  "1311.2540": {
+    "authors": [
+      "Jarek Duda"
+    ],
+    "published": "2013-11-11T19:21:53Z",
+    "title": "Asymmetric numeral systems: entropy coding combining speed of Huffman coding with compression rate of arithmetic coding",
+    "verdict": "ok"
+  },
+  "1311.5253": {
+    "authors": [
+      "Christopher A. Fuchs",
+      "N. David Mermin",
+      "Ruediger Schack"
+    ],
+    "published": "2013-11-20T22:42:09Z",
+    "title": "An Introduction to QBism with an Application to the Locality of Quantum Mechanics",
+    "verdict": "ok"
+  },
+  "1311.7668": {
+    "authors": [
+      "María J. Martín",
+      "Eric T. Sawyer",
+      "Ignacio Uriarte-Tuero",
+      "Dragan Vukotić"
+    ],
+    "published": "2013-11-29T19:08:10Z",
+    "title": "The Krzyż conjecture revisited",
+    "verdict": "ok"
+  },
+  "1312.0906": {
+    "authors": [
+      "M. J. Betancourt",
+      "Mark Girolami"
+    ],
+    "published": "2013-12-03T19:08:11Z",
+    "title": "Hamiltonian Monte Carlo for Hierarchical Models",
+    "verdict": "ok"
+  },
+  "1312.6114": {
+    "authors": [
+      "Diederik P Kingma",
+      "Max Welling"
+    ],
+    "published": "2013-12-20T20:58:10Z",
+    "title": "Auto-Encoding Variational Bayes",
+    "verdict": "ok"
+  },
+  "1401.1219": {
+    "authors": [
+      "Max Tegmark"
+    ],
+    "published": "2014-01-06T21:00:11Z",
+    "title": "Consciousness as a State of Matter",
+    "verdict": "ok"
+  },
+  "1401.5577": {
+    "authors": [
+      "Mihaly Barasz",
+      "Paul Christiano",
+      "Benja Fallenstein",
+      "Marcello Herreshoff",
+      "Patrick LaVictoire",
+      "Eliezer Yudkowsky"
+    ],
+    "published": "2014-01-22T07:39:52Z",
+    "title": "Robust Cooperation in the Prisoner's Dilemma: Program Equilibrium via Provability Logic",
+    "verdict": "ok"
+  },
+  "1402.2002": {
+    "authors": [
+      "Milton Minervino",
+      "Jörg Thuswaldner"
+    ],
+    "published": "2014-02-09T23:08:03Z",
+    "title": "The geometry of non-unit Pisot substitutions",
+    "verdict": "ok"
+  },
+  "1402.3392": {
+    "authors": [
+      "Fabian Giesen"
+    ],
+    "published": "2014-02-14T07:52:50Z",
+    "title": "Interleaved entropy coders",
+    "verdict": "ok"
+  },
+  "1405.5563": {
+    "authors": [
+      "David Deutsch",
+      "Chiara Marletto"
+    ],
+    "published": "2014-05-21T21:51:34Z",
+    "title": "Constructor Theory of Information",
+    "verdict": "ok"
+  },
+  "1405.5640": {
+    "authors": [
+      "Luise Adams",
+      "Christian Bogner",
+      "Stefan Weinzierl"
+    ],
+    "published": "2014-05-22T07:19:51Z",
+    "title": "The two-loop sunrise graph in two space-time dimensions with arbitrary masses in terms of elliptic dilogarithms",
+    "verdict": "ok"
+  },
+  "1406.2661": {
+    "authors": [
+      "Ian J. Goodfellow",
+      "Jean Pouget-Abadie",
+      "Mehdi Mirza",
+      "Bing Xu",
+      "David Warde-Farley",
+      "Sherjil Ozair",
+      "Aaron Courville",
+      "Yoshua Bengio"
+    ],
+    "published": "2014-06-10T18:58:17Z",
+    "title": "Generative Adversarial Networks",
+    "verdict": "ok"
+  },
+  "1406.3399": {
+    "authors": [
+      "Olaf Hartig",
+      "Bryan Thompson"
+    ],
+    "published": "2014-06-13T01:07:50Z",
+    "title": "Foundations of an Alternative Approach to Reification in RDF",
+    "verdict": "ok"
+  },
+  "1409.0473": {
+    "authors": [
+      "Dzmitry Bahdanau",
+      "Kyunghyun Cho",
+      "Yoshua Bengio"
+    ],
+    "published": "2014-09-01T16:33:02Z",
+    "title": "Neural Machine Translation by Jointly Learning to Align and Translate",
+    "verdict": "ok"
+  },
+  "1411.2517": {
+    "authors": [
+      "Ludovico Lami",
+      "Vittorio Giovannetti"
+    ],
+    "published": "2014-11-10T18:02:17Z",
+    "title": "Entanglement-Breaking Indices",
+    "verdict": "ok"
+  },
+  "1412.5429": {
+    "authors": [
+      "Ramón Flores",
+      "Elisenda Molina",
+      "Juan Tejada"
+    ],
+    "published": "2014-12-17T15:11:06Z",
+    "title": "The Shapley group value",
+    "verdict": "ok"
+  },
+  "1412.6980": {
+    "authors": [
+      "Diederik P. Kingma",
+      "Jimmy Ba"
+    ],
+    "published": "2014-12-22T13:54:29Z",
+    "title": "Adam: A Method for Stochastic Optimization",
+    "verdict": "ok"
+  },
+  "1501.06869": {
+    "authors": [
+      "Kim Morrison",
+      "Emily Peters",
+      "Noah Snyder"
+    ],
+    "published": "2015-01-27T18:51:28Z",
+    "title": "Categories generated by a trivalent vertex",
+    "verdict": "ok"
+  },
+  "1502.01555": {
+    "authors": [
+      "Atsushi Takimoto"
+    ],
+    "published": "2015-02-05T14:04:41Z",
+    "title": "$L^2$-Betti numbers and costs in the framework of discrete groupoids",
+    "verdict": "ok"
+  },
+  "1502.05477": {
+    "authors": [
+      "John Schulman",
+      "Sergey Levine",
+      "Philipp Moritz",
+      "Michael I. Jordan",
+      "Pieter Abbeel"
+    ],
+    "published": "2015-02-19T06:44:25Z",
+    "title": "Trust Region Policy Optimization",
+    "verdict": "ok"
+  },
+  "1503.04069": {
+    "authors": [
+      "Klaus Greff",
+      "Rupesh Kumar Srivastava",
+      "Jan Koutník",
+      "Bas R. Steunebrink",
+      "Jürgen Schmidhuber"
+    ],
+    "published": "2015-03-13T14:01:38Z",
+    "title": "LSTM: A Search Space Odyssey",
+    "verdict": "ok"
+  },
+  "1505.04322": {
+    "authors": [
+      "Huan Wang"
+    ],
+    "published": "2015-05-16T20:26:13Z",
+    "title": "On the growth of von Neumann dimension of harmonic spaces of semipositive line bundles over covering manifolds",
+    "verdict": "ok"
+  },
+  "1506.02438": {
+    "authors": [
+      "John Schulman",
+      "Philipp Moritz",
+      "Sergey Levine",
+      "Michael Jordan",
+      "Pieter Abbeel"
+    ],
+    "published": "2015-06-08T11:12:48Z",
+    "title": "High-Dimensional Continuous Control Using Generalized Advantage Estimation",
+    "verdict": "ok"
+  },
+  "1506.07503": {
+    "authors": [
+      "Jan Chorowski",
+      "Dzmitry Bahdanau",
+      "Dmitriy Serdyuk",
+      "Kyunghyun Cho",
+      "Yoshua Bengio"
+    ],
+    "published": "2015-06-24T19:10:33Z",
+    "title": "Attention-Based Models for Speech Recognition",
+    "verdict": "ok"
+  },
+  "1508.04145": {
+    "authors": [
+      "Benja Fallenstein",
+      "Jessica Taylor",
+      "Paul F. Christiano"
+    ],
+    "published": "2015-08-17T20:08:37Z",
+    "title": "Reflective Oracles: A Foundation for Classical Game Theory",
+    "verdict": "ok"
+  },
+  "1508.04395": {
+    "authors": [
+      "Dzmitry Bahdanau",
+      "Jan Chorowski",
+      "Dmitriy Serdyuk",
+      "Philemon Brakel",
+      "Yoshua Bengio"
+    ],
+    "published": "2015-08-18T17:40:00Z",
+    "title": "End-to-End Attention-based Large Vocabulary Speech Recognition",
+    "verdict": "ok"
+  },
+  "1509.00864": {
+    "authors": [
+      "Jonathan P. Sorenson",
+      "Jonathan Webster"
+    ],
+    "published": "2015-09-02T20:23:07Z",
+    "title": "Strong Pseudoprimes to Twelve Prime Bases",
+    "verdict": "ok"
+  },
+  "1509.02971": {
+    "authors": [
+      "Timothy P. Lillicrap",
+      "Jonathan J. Hunt",
+      "Alexander Pritzel",
+      "Nicolas Heess",
+      "Tom Erez",
+      "Yuval Tassa",
+      "David Silver",
+      "Daan Wierstra"
+    ],
+    "published": "2015-09-09T23:01:36Z",
+    "title": "Continuous control with deep reinforcement learning",
+    "verdict": "ok"
+  },
+  "1509.03580": {
+    "authors": [
+      "Steven L. Brunton",
+      "Joshua L. Proctor",
+      "J. Nathan Kutz"
+    ],
+    "published": "2015-09-11T16:43:06Z",
+    "title": "Discovering governing equations from data: Sparse identification of nonlinear dynamical systems",
+    "verdict": "ok"
+  },
+  "1509.06461": {
+    "authors": [
+      "Hado van Hasselt",
+      "Arthur Guez",
+      "David Silver"
+    ],
+    "published": "2015-09-22T04:40:22Z",
+    "title": "Deep Reinforcement Learning with Double Q-learning",
+    "verdict": "ok"
+  },
+  "1509.09169": {
+    "authors": [
+      "Wessel N. van Wieringen"
+    ],
+    "published": "2015-09-30T13:38:31Z",
+    "title": "Lecture notes on ridge regression",
+    "verdict": "ok"
+  },
+  "1510.07528": {
+    "authors": [
+      "Horst F. Niemeyer",
+      "Alice C. Niemeyer"
+    ],
+    "published": "2015-10-23T08:31:40Z",
+    "title": "Apportionment methods",
+    "verdict": "ok"
+  },
+  "1510.08837": {
+    "authors": [
+      "Adam Frank",
+      "W. T. Sullivan"
+    ],
+    "published": "2015-10-19T14:30:01Z",
+    "title": "A New Empirical Constraint on the Prevalence of Technological Species in the Universe",
+    "verdict": "ok"
+  },
+  "1511.06434": {
+    "authors": [
+      "Alec Radford",
+      "Luke Metz",
+      "Soumith Chintala"
+    ],
+    "published": "2015-11-19T22:50:32Z",
+    "title": "Unsupervised Representation Learning with Deep Convolutional Generative Adversarial Networks",
+    "verdict": "ok"
+  },
+  "1511.06581": {
+    "authors": [
+      "Ziyu Wang",
+      "Tom Schaul",
+      "Matteo Hessel",
+      "Hado van Hasselt",
+      "Marc Lanctot",
+      "Nando de Freitas"
+    ],
+    "published": "2015-11-20T13:07:54Z",
+    "title": "Dueling Network Architectures for Deep Reinforcement Learning",
+    "verdict": "ok"
+  },
+  "1512.03385": {
+    "authors": [
+      "Kaiming He",
+      "Xiangyu Zhang",
+      "Shaoqing Ren",
+      "Jian Sun"
+    ],
+    "published": "2015-12-10T19:51:55Z",
+    "title": "Deep Residual Learning for Image Recognition",
+    "verdict": "ok"
+  },
+  "1512.06808": {
+    "authors": [
+      "Giacomo Bonanno"
+    ],
+    "published": "2015-12-21T20:31:49Z",
+    "title": "Game Theory (Open Access textbook with 165 solved exercises)",
+    "verdict": "ok"
+  },
+  "1601.07834": {
+    "authors": [
+      "Michael J. Schlosser",
+      "Meesue Yoo"
+    ],
+    "published": "2016-01-28T17:07:55Z",
+    "title": "An elliptic extension of the general product formula for augmented rook boards",
+    "verdict": "ok"
+  },
+  "1602.01783": {
+    "authors": [
+      "Volodymyr Mnih",
+      "Adrià Puigdomènech Badia",
+      "Mehdi Mirza",
+      "Alex Graves",
+      "Timothy P. Lillicrap",
+      "Tim Harley",
+      "David Silver",
+      "Koray Kavukcuoglu"
+    ],
+    "published": "2016-02-04T18:38:41Z",
+    "title": "Asynchronous Methods for Deep Reinforcement Learning",
+    "verdict": "ok"
+  },
+  "1602.04184": {
+    "authors": [
+      "Andrew Critch"
+    ],
+    "published": "2016-02-12T19:51:54Z",
+    "title": "Parametric Bounded Löb's Theorem and Robust Cooperation of Bounded Agents",
+    "verdict": "ok"
+  },
+  "1603.01121": {
+    "authors": [
+      "Johannes Heinrich",
+      "David Silver"
+    ],
+    "published": "2016-03-03T15:01:54Z",
+    "title": "Deep Reinforcement Learning from Self-Play in Imperfect-Information Games",
+    "verdict": "ok"
+  },
+  "1603.02754": {
+    "authors": [
+      "Tianqi Chen",
+      "Carlos Guestrin"
+    ],
+    "published": "2016-03-09T01:11:51Z",
+    "title": "XGBoost: A Scalable Tree Boosting System",
+    "verdict": "ok"
+  },
+  "1603.04246": {
+    "authors": [
+      "Maryna Viazovska"
+    ],
+    "published": "2016-03-14T13:00:35Z",
+    "title": "The sphere packing problem in dimension 8",
+    "verdict": "ok"
+  },
+  "1603.04641": {
+    "authors": [
+      "Neil Ghani",
+      "Jules Hedges",
+      "Viktor Winschel",
+      "Philipp Zahn"
+    ],
+    "published": "2016-03-15T11:23:35Z",
+    "title": "Compositional game theory",
+    "verdict": "ok"
+  },
+  "1603.06518": {
+    "authors": [
+      "Henry Cohn",
+      "Abhinav Kumar",
+      "Stephen D. Miller",
+      "Danylo Radchenko",
+      "Maryna Viazovska"
+    ],
+    "published": "2016-03-21T17:57:05Z",
+    "title": "The sphere packing problem in dimension 24",
+    "verdict": "ok"
+  },
+  "1604.00772": {
+    "authors": [
+      "Nikolaus Hansen"
+    ],
+    "published": "2016-04-04T08:16:12Z",
+    "title": "The CMA Evolution Strategy: A Tutorial",
+    "verdict": "ok"
+  },
+  "1605.03661": {
+    "authors": [
+      "Fredrik D. Johansson",
+      "Uri Shalit",
+      "David Sontag"
+    ],
+    "published": "2016-05-12T02:59:40Z",
+    "title": "Learning Representations for Counterfactual Inference",
+    "verdict": "ok"
+  },
+  "1605.04343": {
+    "authors": [
+      "Adam Yedidia",
+      "Scott Aaronson"
+    ],
+    "published": "2016-05-13T22:05:58Z",
+    "title": "A Relatively Small Turing Machine Whose Behavior Is Independent of Set Theory",
+    "verdict": "ok"
+  },
+  "1605.06431": {
+    "authors": [
+      "Andreas Veit",
+      "Michael Wilber",
+      "Serge Belongie"
+    ],
+    "published": "2016-05-20T16:44:03Z",
+    "title": "Residual Networks Behave Like Ensembles of Relatively Shallow Networks",
+    "verdict": "ok"
+  },
+  "1605.08803": {
+    "authors": [
+      "Laurent Dinh",
+      "Jascha Sohl-Dickstein",
+      "Samy Bengio"
+    ],
+    "published": "2016-05-27T21:24:32Z",
+    "title": "Density estimation using Real NVP",
+    "verdict": "ok"
+  },
+  "1606.03976": {
+    "authors": [
+      "Uri Shalit",
+      "Fredrik D. Johansson",
+      "David Sontag"
+    ],
+    "published": "2016-06-13T14:40:57Z",
+    "title": "Estimating individual treatment effect: generalization bounds and algorithms",
+    "verdict": "ok"
+  },
+  "1606.08415": {
+    "authors": [
+      "Dan Hendrycks",
+      "Kevin Gimpel"
+    ],
+    "published": "2016-06-27T19:20:40Z",
+    "title": "Gaussian Error Linear Units (GELUs)",
+    "verdict": "ok"
+  },
+  "1608.03983": {
+    "authors": [
+      "Ilya Loshchilov",
+      "Frank Hutter"
+    ],
+    "published": "2016-08-13T13:46:05Z",
+    "title": "SGDR: Stochastic Gradient Descent with Warm Restarts",
+    "verdict": "ok"
+  },
+  "1609.07229": {
+    "authors": [
+      "Abhishek Halder",
+      "Xinbo Geng",
+      "Fernando A. C. C. Fontes",
+      "P. R. Kumar",
+      "Le Xie"
+    ],
+    "published": "2016-09-23T04:41:50Z",
+    "title": "Optimal Power Consumption for Demand Response of Thermostatically Controlled Loads",
+    "verdict": "ok"
+  },
+  "1610.03146": {
+    "authors": [
+      "Kentaro Nakaishi"
+    ],
+    "published": "2016-10-11T00:54:20Z",
+    "title": "Pisot conjecture and Rauzy fractals",
+    "verdict": "ok"
+  },
+  "1610.04222": {
+    "authors": [
+      "CMS Collaboration"
+    ],
+    "published": "2016-10-13T19:58:33Z",
+    "title": "Measurements of differential cross sections for associated production of a W boson and jets in proton-proton collisions at sqrt(s) = 8 TeV",
+    "verdict": "ok"
+  },
+  "1611.03530": {
+    "authors": [
+      "Chiyuan Zhang",
+      "Samy Bengio",
+      "Moritz Hardt",
+      "Benjamin Recht",
+      "Oriol Vinyals"
+    ],
+    "published": "2016-11-10T22:02:36Z",
+    "title": "Understanding deep learning requires rethinking generalization",
+    "verdict": "ok"
+  },
+  "1611.08219": {
+    "authors": [
+      "Dylan Hadfield-Menell",
+      "Anca Dragan",
+      "Pieter Abbeel",
+      "Stuart Russell"
+    ],
+    "published": "2016-11-24T15:23:48Z",
+    "title": "The Off-Switch Game",
+    "verdict": "ok"
+  },
+  "1701.02434": {
+    "authors": [
+      "Michael Betancourt"
+    ],
+    "published": "2017-01-10T04:26:06Z",
+    "title": "A Conceptual Introduction to Hamiltonian Monte Carlo",
+    "verdict": "ok"
+  },
+  "1702.08565": {
+    "authors": [
+      "Sarah E. Marzen",
+      "James P. Crutchfield"
+    ],
+    "published": "2017-02-27T22:29:11Z",
+    "title": "Nearly Maximally Predictive Features and Their Dimensions",
+    "verdict": "ok"
+  },
+  "1703.03400": {
+    "authors": [
+      "Chelsea Finn",
+      "Pieter Abbeel",
+      "Sergey Levine"
+    ],
+    "published": "2017-03-09T18:58:03Z",
+    "title": "Model-Agnostic Meta-Learning for Fast Adaptation of Deep Networks",
+    "verdict": "ok"
+  },
+  "1703.06907": {
+    "authors": [
+      "Josh Tobin",
+      "Rachel Fong",
+      "Alex Ray",
+      "Jonas Schneider",
+      "Wojciech Zaremba",
+      "Pieter Abbeel"
+    ],
+    "published": "2017-03-20T18:17:25Z",
+    "title": "Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World",
+    "verdict": "ok"
+  },
+  "1704.02230": {
+    "authors": [
+      "Jules Hedges"
+    ],
+    "published": "2017-04-07T13:43:42Z",
+    "title": "Coherence for lenses and open games",
+    "verdict": "ok"
+  },
+  "1705.02955": {
+    "authors": [
+      "Noam Brown",
+      "Tuomas Sandholm"
+    ],
+    "published": "2017-05-08T16:27:48Z",
+    "title": "Safe and Nested Subgame Solving for Imperfect-Information Games",
+    "verdict": "ok"
+  },
+  "1705.03483": {
+    "authors": [
+      "Christopher A. Fuchs"
+    ],
+    "published": "2017-05-09T18:24:56Z",
+    "title": "Notwithstanding Bohr, the Reasons for QBism",
+    "verdict": "ok"
+  },
+  "1705.07874": {
+    "authors": [
+      "Scott Lundberg",
+      "Su-In Lee"
+    ],
+    "published": "2017-05-22T17:38:10Z",
+    "title": "A Unified Approach to Interpreting Model Predictions",
+    "verdict": "ok"
+  },
+  "1705.08821": {
+    "authors": [
+      "Christos Louizos",
+      "Uri Shalit",
+      "Joris Mooij",
+      "David Sontag",
+      "Richard Zemel",
+      "Max Welling"
+    ],
+    "published": "2017-05-24T15:33:48Z",
+    "title": "Causal Effect Inference with Deep Latent-Variable Models",
+    "verdict": "ok"
+  },
+  "1706.00883": {
+    "authors": [
+      "Paul M. Riechers",
+      "James P. Crutchfield"
+    ],
+    "published": "2017-06-03T01:37:02Z",
+    "title": "Spectral Simplicity of Apparent Complexity, Part II: Exact Complexities and Complexity Spectra",
+    "verdict": "ok"
+  },
+  "1706.03741": {
+    "authors": [
+      "Paul Christiano",
+      "Jan Leike",
+      "Tom B. Brown",
+      "Miljan Martic",
+      "Shane Legg",
+      "Dario Amodei"
+    ],
+    "published": "2017-06-12T17:23:59Z",
+    "title": "Deep reinforcement learning from human preferences",
+    "verdict": "ok"
+  },
+  "1706.03762": {
+    "authors": [
+      "Ashish Vaswani",
+      "Noam Shazeer",
+      "Niki Parmar",
+      "Jakob Uszkoreit",
+      "Llion Jones",
+      "Aidan N. Gomez",
+      "Lukasz Kaiser",
+      "Illia Polosukhin"
+    ],
+    "published": "2017-06-12T17:57:34Z",
+    "title": "Attention Is All You Need",
+    "verdict": "ok"
+  },
+  "1706.04599": {
+    "authors": [
+      "Chuan Guo",
+      "Geoff Pleiss",
+      "Yu Sun",
+      "Kilian Q. Weinberger"
+    ],
+    "published": "2017-06-14T17:33:50Z",
+    "title": "On Calibration of Modern Neural Networks",
+    "verdict": "ok"
+  },
+  "1706.06060": {
+    "authors": [
+      "Scott M. Lundberg",
+      "Su-In Lee"
+    ],
+    "published": "2017-06-19T17:03:46Z",
+    "title": "Consistent feature attribution for tree ensembles",
+    "verdict": "ok"
+  },
+  "1707.01495": {
+    "authors": [
+      "Marcin Andrychowicz",
+      "Filip Wolski",
+      "Alex Ray",
+      "Jonas Schneider",
+      "Rachel Fong",
+      "Peter Welinder",
+      "Bob McGrew",
+      "Josh Tobin",
+      "Pieter Abbeel",
+      "Wojciech Zaremba"
+    ],
+    "published": "2017-07-05T17:55:53Z",
+    "title": "Hindsight Experience Replay",
+    "verdict": "ok"
+  },
+  "1707.06347": {
+    "authors": [
+      "John Schulman",
+      "Filip Wolski",
+      "Prafulla Dhariwal",
+      "Alec Radford",
+      "Oleg Klimov"
+    ],
+    "published": "2017-07-20T02:32:33Z",
+    "title": "Proximal Policy Optimization Algorithms",
+    "verdict": "ok"
+  },
+  "1707.06887": {
+    "authors": [
+      "Marc G. Bellemare",
+      "Will Dabney",
+      "Rémi Munos"
+    ],
+    "published": "2017-07-21T13:21:54Z",
+    "title": "A Distributional Perspective on Reinforcement Learning",
+    "verdict": "ok"
+  },
+  "1708.06733": {
+    "authors": [
+      "Tianyu Gu",
+      "Brendan Dolan-Gavitt",
+      "Siddharth Garg"
+    ],
+    "published": "2017-08-22T17:31:54Z",
+    "title": "BadNets: Identifying Vulnerabilities in the Machine Learning Model Supply Chain",
+    "verdict": "ok"
+  },
+  "1709.05699": {
+    "authors": [
+      "Ioulia N. Baoulina",
+      "Anurag Bishnoi",
+      "Pete L. Clark"
+    ],
+    "published": "2017-09-17T17:52:06Z",
+    "title": "A generalization of the theorems of Chevalley-Warning and Ax-Katz via polynomial substitutions",
+    "verdict": "ok"
+  },
+  "1710.03667": {
+    "authors": [
+      "Madhu S. Advani",
+      "Andrew M. Saxe"
+    ],
+    "published": "2017-10-10T15:48:12Z",
+    "title": "High-dimensional dynamics of generalization error in neural networks",
+    "verdict": "ok"
+  },
+  "1710.05060": {
+    "authors": [
+      "Eliezer Yudkowsky",
+      "Nate Soares"
+    ],
+    "published": "2017-10-13T19:51:38Z",
+    "title": "Functional Decision Theory: A New Theory of Instrumental Rationality",
+    "verdict": "ok"
+  },
+  "1710.06537": {
+    "authors": [
+      "Xue Bin Peng",
+      "Marcin Andrychowicz",
+      "Wojciech Zaremba",
+      "Pieter Abbeel"
+    ],
+    "published": "2017-10-18T00:36:11Z",
+    "title": "Sim-to-Real Transfer of Robotic Control with Dynamics Randomization",
+    "verdict": "ok"
+  },
+  "1711.04574": {
+    "authors": [
+      "Richard Evans",
+      "Edward Grefenstette"
+    ],
+    "published": "2017-11-13T13:30:39Z",
+    "title": "Learning Explanatory Rules from Noisy Data",
+    "verdict": "ok"
+  },
+  "1711.05101": {
+    "authors": [
+      "Ilya Loshchilov",
+      "Frank Hutter"
+    ],
+    "published": "2017-11-14T14:24:06Z",
+    "title": "Decoupled Weight Decay Regularization",
+    "verdict": "ok"
+  },
+  "1711.08028": {
+    "authors": [
+      "Rasmus Berg Palm",
+      "Ulrich Paquet",
+      "Ole Winther"
+    ],
+    "published": "2017-11-21T20:34:48Z",
+    "title": "Recurrent Relational Networks",
+    "verdict": "ok"
+  },
+  "1712.01815": {
+    "authors": [
+      "David Silver",
+      "Thomas Hubert",
+      "Julian Schrittwieser",
+      "Ioannis Antonoglou",
+      "Matthew Lai",
+      "Arthur Guez",
+      "Marc Lanctot",
+      "Laurent Sifre",
+      "Dharshan Kumaran",
+      "Thore Graepel",
+      "Timothy Lillicrap",
+      "Karen Simonyan",
+      "Demis Hassabis"
+    ],
+    "published": "2017-12-05T18:45:38Z",
+    "title": "Mastering Chess and Shogi by Self-Play with a General Reinforcement Learning Algorithm",
+    "verdict": "ok"
+  },
+  "1712.09665": {
+    "authors": [
+      "Tom B. Brown",
+      "Dandelion Mané",
+      "Aurko Roy",
+      "Martín Abadi",
+      "Justin Gilmer"
+    ],
+    "published": "2017-12-27T20:03:51Z",
+    "title": "Adversarial Patch",
+    "verdict": "ok"
+  },
+  "1801.01290": {
+    "authors": [
+      "Tuomas Haarnoja",
+      "Aurick Zhou",
+      "Pieter Abbeel",
+      "Sergey Levine"
+    ],
+    "published": "2018-01-04T09:50:50Z",
+    "title": "Soft Actor-Critic: Off-Policy Maximum Entropy Deep Reinforcement Learning with a Stochastic Actor",
+    "verdict": "ok"
+  },
+  "1802.03426": {
+    "authors": [
+      "Leland McInnes",
+      "John Healy",
+      "James Melville"
+    ],
+    "published": "2018-02-09T19:39:33Z",
+    "title": "UMAP: Uniform Manifold Approximation and Projection for Dimension Reduction",
+    "verdict": "ok"
+  },
+  "1802.03888": {
+    "authors": [
+      "Scott M. Lundberg",
+      "Gabriel G. Erion",
+      "Su-In Lee"
+    ],
+    "published": "2018-02-12T04:23:03Z",
+    "title": "Consistent Individualized Feature Attribution for Tree Ensembles",
+    "verdict": "ok"
+  },
+  "1802.07942": {
+    "authors": [
+      "Fredrik Johansson"
+    ],
+    "published": "2018-02-22T08:46:14Z",
+    "title": "Numerical integration in arbitrary-precision ball arithmetic",
+    "verdict": "ok"
+  },
+  "1803.02999": {
+    "authors": [
+      "Alex Nichol",
+      "Joshua Achiam",
+      "John Schulman"
+    ],
+    "published": "2018-03-08T08:29:38Z",
+    "title": "On First-Order Meta-Learning Algorithms",
+    "verdict": "ok"
+  },
+  "1803.03635": {
+    "authors": [
+      "Jonathan Frankle",
+      "Michael Carbin"
+    ],
+    "published": "2018-03-09T18:51:28Z",
+    "title": "The Lottery Ticket Hypothesis: Finding Sparse, Trainable Neural Networks",
+    "verdict": "ok"
+  },
+  "1803.10122": {
+    "authors": [
+      "David Ha",
+      "Jürgen Schmidhuber"
+    ],
+    "published": "2018-03-27T15:08:55Z",
+    "title": "World Models",
+    "verdict": "ok"
+  },
+  "1805.00899": {
+    "authors": [
+      "Geoffrey Irving",
+      "Paul Christiano",
+      "Dario Amodei"
+    ],
+    "published": "2018-05-02T16:27:32Z",
+    "title": "AI safety via debate",
+    "verdict": "ok"
+  },
+  "1806.07366": {
+    "authors": [
+      "Ricky T. Q. Chen",
+      "Yulia Rubanova",
+      "Jesse Bettencourt",
+      "David Duvenaud"
+    ],
+    "published": "2018-06-19T17:50:12Z",
+    "title": "Neural Ordinary Differential Equations",
+    "verdict": "ok"
+  },
+  "1806.07572": {
+    "authors": [
+      "Arthur Jacot",
+      "Franck Gabriel",
+      "Clément Hongler"
+    ],
+    "published": "2018-06-20T06:35:46Z",
+    "title": "Neural Tangent Kernel: Convergence and Generalization in Neural Networks",
+    "verdict": "ok"
+  },
+  "1806.08049": {
+    "authors": [
+      "David Alvarez-Melis",
+      "Tommi S. Jaakkola"
+    ],
+    "published": "2018-06-21T02:33:44Z",
+    "title": "On the Robustness of Interpretability Methods",
+    "verdict": "ok"
+  },
+  "1806.08734": {
+    "authors": [
+      "Nasim Rahaman",
+      "Aristide Baratin",
+      "Devansh Arpit",
+      "Felix Draxler",
+      "Min Lin",
+      "Fred A. Hamprecht",
+      "Yoshua Bengio",
+      "Aaron Courville"
+    ],
+    "published": "2018-06-22T15:39:05Z",
+    "title": "On the Spectral Bias of Neural Networks",
+    "verdict": "ok"
+  },
+  "1808.02923": {
+    "authors": [
+      "Lisa Piccirillo"
+    ],
+    "published": "2018-08-08T19:58:01Z",
+    "title": "The Conway knot is not slice",
+    "verdict": "ok"
+  },
+  "1809.00738": {
+    "authors": [
+      "Mitchell Riley"
+    ],
+    "published": "2018-09-03T22:30:12Z",
+    "title": "Categories of Optics",
+    "verdict": "ok"
+  },
+  "1809.08887": {
+    "authors": [
+      "Tao Yu",
+      "Rui Zhang",
+      "Kai Yang",
+      "Michihiro Yasunaga",
+      "Dongxu Wang",
+      "Zifan Li",
+      "James Ma",
+      "Irene Li",
+      "Qingning Yao",
+      "Shanelle Roman",
+      "Zilin Zhang",
+      "Dragomir Radev"
+    ],
+    "published": "2018-09-24T13:03:13Z",
+    "title": "Spider: A Large-Scale Human-Labeled Dataset for Complex and Cross-Domain Semantic Parsing and Text-to-SQL Task",
+    "verdict": "ok"
+  },
+  "1809.10756": {
+    "authors": [
+      "Jan-Willem van de Meent",
+      "Brooks Paige",
+      "Hongseok Yang",
+      "Frank Wood"
+    ],
+    "published": "2018-09-27T20:44:23Z",
+    "title": "An Introduction to Probabilistic Programming",
+    "verdict": "ok"
+  },
+  "1809.11165": {
+    "authors": [
+      "Jacob R. Gardner",
+      "Geoff Pleiss",
+      "David Bindel",
+      "Kilian Q. Weinberger",
+      "Andrew Gordon Wilson"
+    ],
+    "published": "2018-09-28T17:55:16Z",
+    "title": "GPyTorch: Blackbox Matrix-Matrix Gaussian Process Inference with GPU Acceleration",
+    "verdict": "ok"
+  },
+  "1810.04805": {
+    "authors": [
+      "Jacob Devlin",
+      "Ming-Wei Chang",
+      "Kenton Lee",
+      "Kristina Toutanova"
+    ],
+    "published": "2018-10-11T00:50:01Z",
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+    "verdict": "ok"
+  },
+  "1810.08473": {
+    "authors": [
+      "Vincent Traag",
+      "Ludo Waltman",
+      "Nees Jan van Eck"
+    ],
+    "published": "2018-10-19T12:48:33Z",
+    "title": "From Louvain to Leiden: guaranteeing well-connected communities",
+    "verdict": "ok"
+  },
+  "1810.12894": {
+    "authors": [
+      "Yuri Burda",
+      "Harrison Edwards",
+      "Amos Storkey",
+      "Oleg Klimov"
+    ],
+    "published": "2018-10-30T17:44:42Z",
+    "title": "Exploration by Random Network Distillation",
+    "verdict": "ok"
+  },
+  "1811.00164": {
+    "authors": [
+      "Noam Brown",
+      "Adam Lerer",
+      "Sam Gross",
+      "Tuomas Sandholm"
+    ],
+    "published": "2018-11-01T00:07:02Z",
+    "title": "Deep Counterfactual Regret Minimization",
+    "verdict": "ok"
+  },
+  "1811.00636": {
+    "authors": [
+      "Brandon Tran",
+      "Jerry Li",
+      "Aleksander Madry"
+    ],
+    "published": "2018-11-01T21:12:01Z",
+    "title": "Spectral Signatures in Backdoor Attacks",
+    "verdict": "ok"
+  },
+  "1811.02540": {
+    "authors": [
+      "Gabriele Farina",
+      "Christian Kroer",
+      "Tuomas Sandholm"
+    ],
+    "published": "2018-11-06T18:30:27Z",
+    "title": "Regret Circuits: Composability of Regret Minimizers",
+    "verdict": "ok"
+  },
+  "1811.03711": {
+    "authors": [
+      "Qiang Zhang",
+      "Rui Luo",
+      "Yaodong Yang",
+      "Yuanyuan Liu"
+    ],
+    "published": "2018-11-08T23:11:38Z",
+    "title": "Benchmarking Deep Sequential Models on Volatility Predictions for Financial Time Series",
+    "verdict": "ok"
+  },
+  "1811.03728": {
+    "authors": [
+      "Bryant Chen",
+      "Wilka Carvalho",
+      "Nathalie Baracaldo",
+      "Heiko Ludwig",
+      "Benjamin Edwards",
+      "Taesung Lee",
+      "Ian Molloy",
+      "Biplav Srivastava"
+    ],
+    "published": "2018-11-09T01:08:00Z",
+    "title": "Detecting Backdoor Attacks on Deep Neural Networks by Activation Clustering",
+    "verdict": "ok"
+  },
+  "1811.11512": {
+    "authors": [
+      "Matias D. Cattaneo",
+      "Michael Jansson",
+      "Xinwei Ma"
+    ],
+    "published": "2018-11-28T11:55:10Z",
+    "title": "Simple Local Polynomial Density Estimators",
+    "verdict": "ok"
+  },
+  "1811.12359": {
+    "authors": [
+      "Francesco Locatello",
+      "Stefan Bauer",
+      "Mario Lucic",
+      "Gunnar Rätsch",
+      "Sylvain Gelly",
+      "Bernhard Schölkopf",
+      "Olivier Bachem"
+    ],
+    "published": "2018-11-29T18:10:40Z",
+    "title": "Challenging Common Assumptions in the Unsupervised Learning of Disentangled Representations",
+    "verdict": "ok"
+  },
+  "1812.01729": {
+    "authors": [
+      "Frank Noé",
+      "Simon Olsson",
+      "Jonas Köhler",
+      "Hao Wu"
+    ],
+    "published": "2018-12-04T22:41:33Z",
+    "title": "Boltzmann Generators -- Sampling Equilibrium States of Many-Body Systems with Deep Learning",
+    "verdict": "ok"
+  },
+  "1812.05905": {
+    "authors": [
+      "Tuomas Haarnoja",
+      "Aurick Zhou",
+      "Kristian Hartikainen",
+      "George Tucker",
+      "Sehoon Ha",
+      "Jie Tan",
+      "Vikash Kumar",
+      "Henry Zhu",
+      "Abhishek Gupta",
+      "Pieter Abbeel",
+      "Sergey Levine"
+    ],
+    "published": "2018-12-13T04:44:29Z",
+    "title": "Soft Actor-Critic Algorithms and Applications",
+    "verdict": "ok"
+  },
+  "1812.11118": {
+    "authors": [
+      "Mikhail Belkin",
+      "Daniel Hsu",
+      "Siyuan Ma",
+      "Soumik Mandal"
+    ],
+    "published": "2018-12-28T17:15:38Z",
+    "title": "Reconciling modern machine learning practice and the bias-variance trade-off",
+    "verdict": "ok"
+  },
+  "1901.04866": {
+    "authors": [
+      "James Townsend",
+      "Tom Bird",
+      "David Barber"
+    ],
+    "published": "2019-01-15T14:45:47Z",
+    "title": "Practical Lossless Compression with Latent Variables using Bits Back Coding",
+    "verdict": "ok"
+  },
+  "1901.08644": {
+    "authors": [
+      "Richard Meyes",
+      "Melanie Lu",
+      "Constantin Waubert de Puiseau",
+      "Tobias Meisen"
+    ],
+    "published": "2019-01-24T21:11:59Z",
+    "title": "Ablation Studies in Artificial Neural Networks",
+    "verdict": "ok"
+  },
+  "1902.07321": {
+    "authors": [
+      "Michael Griffin",
+      "Ken Ono",
+      "Larry Rolen",
+      "Don Zagier"
+    ],
+    "published": "2019-02-19T22:15:49Z",
+    "title": "Jensen polynomials for the Riemann zeta function and other sequences",
+    "verdict": "ok"
+  },
+  "1904.08653": {
+    "authors": [
+      "Simen Thys",
+      "Wiebe Van Ranst",
+      "Toon Goedemé"
+    ],
+    "published": "2019-04-18T09:46:03Z",
+    "title": "Fooling automated surveillance cameras: adversarial patches to attack person detection",
+    "verdict": "ok"
+  },
+  "1905.03222": {
+    "authors": [
+      "Yaniv Romano",
+      "Evan Patterson",
+      "Emmanuel J. Candès"
+    ],
+    "published": "2019-05-08T17:21:11Z",
+    "title": "Conformalized Quantile Regression",
+    "verdict": "ok"
+  },
+  "1905.04610": {
+    "authors": [
+      "Scott M. Lundberg",
+      "Gabriel Erion",
+      "Hugh Chen",
+      "Alex DeGrave",
+      "Jordan M. Prutkin",
+      "Bala Nair",
+      "Ronit Katz",
+      "Jonathan Himmelfarb",
+      "Nisha Bansal",
+      "Su-In Lee"
+    ],
+    "published": "2019-05-11T23:36:59Z",
+    "title": "Explainable AI for Trees: From Local Explanations to Global Understanding",
+    "verdict": "ok"
+  },
+  "1905.11481": {
+    "authors": [
+      "Silviu-Marian Udrescu",
+      "Max Tegmark"
+    ],
+    "published": "2019-05-27T20:03:57Z",
+    "title": "AI Feynman: a Physics-Inspired Method for Symbolic Regression",
+    "verdict": "ok"
+  },
+  "1906.01563": {
+    "authors": [
+      "Sam Greydanus",
+      "Misko Dzamba",
+      "Jason Yosinski"
+    ],
+    "published": "2019-06-04T16:27:55Z",
+    "title": "Hamiltonian Neural Networks",
+    "verdict": "ok"
+  },
+  "1906.02120": {
+    "authors": [
+      "Claudia Shi",
+      "David M. Blei",
+      "Victor Veitch"
+    ],
+    "published": "2019-06-05T16:47:13Z",
+    "title": "Adapting Neural Networks for the Estimation of Treatment Effects",
+    "verdict": "ok"
+  },
+  "1907.00847": {
+    "authors": [
+      "Hao Huang"
+    ],
+    "published": "2019-07-01T15:14:42Z",
+    "title": "Induced subgraphs of hypercubes and a proof of the Sensitivity Conjecture",
+    "verdict": "ok"
+  },
+  "1907.03712": {
+    "authors": [
+      "Eric Mazumdar",
+      "Lillian J. Ratliff",
+      "Michael I. Jordan",
+      "S. Shankar Sastry"
+    ],
+    "published": "2019-07-08T16:35:03Z",
+    "title": "Policy-Gradient Algorithms Have No Guarantees of Convergence in Linear Quadratic Games",
+    "verdict": "ok"
+  },
+  "1908.04734": {
+    "authors": [
+      "Tom Everitt",
+      "Marcus Hutter",
+      "Ramana Kumar",
+      "Victoria Krakovna"
+    ],
+    "published": "2019-08-13T16:50:00Z",
+    "title": "Reward Tampering Problems and Solutions in Reinforcement Learning: A Causal Influence Diagram Perspective",
+    "verdict": "ok"
+  },
+  "1908.09453": {
+    "authors": [
+      "Marc Lanctot",
+      "Edward Lockhart",
+      "Jean-Baptiste Lespiau",
+      "Vinicius Zambaldi",
+      "Satyaki Upadhyay",
+      "Julien Pérolat",
+      "Sriram Srinivasan",
+      "Finbarr Timbers",
+      "Karl Tuyls",
+      "Shayegan Omidshafiei",
+      "Daniel Hennes",
+      "Dustin Morrill",
+      "Paul Muller",
+      "Timo Ewalds",
+      "Ryan Faulkner",
+      "János Kramár",
+      "Bart De Vylder",
+      "Brennan Saeta",
+      "James Bradbury",
+      "David Ding",
+      "Sebastian Borgeaud",
+      "Matthew Lai",
+      "Julian Schrittwieser",
+      "Thomas Anthony",
+      "Edward Hughes",
+      "Ivo Danihelka",
+      "Jonah Ryan-Davis"
+    ],
+    "published": "2019-08-26T03:31:35Z",
+    "title": "OpenSpiel: A Framework for Reinforcement Learning in Games",
+    "verdict": "ok"
+  },
+  "1908.10063": {
+    "authors": [
+      "Dogu Araci"
+    ],
+    "published": "2019-08-27T07:40:48Z",
+    "title": "FinBERT: Financial Sentiment Analysis with Pre-trained Language Models",
+    "verdict": "ok"
+  },
+  "1908.10084": {
+    "authors": [
+      "Nils Reimers",
+      "Iryna Gurevych"
+    ],
+    "published": "2019-08-27T08:50:17Z",
+    "title": "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks",
+    "verdict": "ok"
+  },
+  "1909.03562": {
+    "authors": [
+      "Terence Tao"
+    ],
+    "published": "2019-09-08T23:15:50Z",
+    "title": "Almost all orbits of the Collatz map attain almost bounded values",
+    "verdict": "ok"
+  },
+  "1909.11830": {
+    "authors": [
+      "Vitaly Kurin",
+      "Saad Godil",
+      "Shimon Whiteson",
+      "Bryan Catanzaro"
+    ],
+    "published": "2019-09-26T00:44:40Z",
+    "title": "Can $Q$-Learning with Graph Networks Learn a Generalizable Branching Heuristic for a SAT Solver?",
+    "verdict": "ok"
+  },
+  "1910.03193": {
+    "authors": [
+      "Lu Lu",
+      "Pengzhan Jin",
+      "George Em Karniadakis"
+    ],
+    "published": "2019-10-08T03:21:14Z",
+    "title": "DeepONet: Learning nonlinear operators for identifying differential equations based on the universal approximation theorem of operators",
+    "verdict": "ok"
+  },
+  "1910.03656": {
+    "authors": [
+      "Joe Bolt",
+      "Jules Hedges",
+      "Philipp Zahn"
+    ],
+    "published": "2019-10-08T19:25:43Z",
+    "title": "Bayesian open games",
+    "verdict": "ok"
+  },
+  "1910.06379": {
+    "authors": [
+      "Yi Luo",
+      "Zhuo Chen",
+      "Takuya Yoshioka"
+    ],
+    "published": "2019-10-14T18:52:49Z",
+    "title": "Dual-path RNN: efficient long sequence modeling for time-domain single-channel speech separation",
+    "verdict": "ok"
+  },
+  "1910.06403": {
+    "authors": [
+      "Maximilian Balandat",
+      "Brian Karrer",
+      "Daniel R. Jiang",
+      "Samuel Daulton",
+      "Benjamin Letham",
+      "Andrew Gordon Wilson",
+      "Eytan Bakshy"
+    ],
+    "published": "2019-10-14T20:11:30Z",
+    "title": "BoTorch: A Framework for Efficient Monte-Carlo Bayesian Optimization",
+    "verdict": "ok"
+  },
+  "1910.07113": {
+    "authors": [
+      "OpenAI",
+      "Ilge Akkaya",
+      "Marcin Andrychowicz",
+      "Maciek Chociej",
+      "Mateusz Litwin",
+      "Bob McGrew",
+      "Arthur Petron",
+      "Alex Paino",
+      "Matthias Plappert",
+      "Glenn Powell",
+      "Raphael Ribas",
+      "Jonas Schneider",
+      "Nikolas Tezak",
+      "Jerry Tworek",
+      "Peter Welinder",
+      "Lilian Weng",
+      "Qiming Yuan",
+      "Wojciech Zaremba",
+      "Lei Zhang"
+    ],
+    "published": "2019-10-16T00:59:05Z",
+    "title": "Solving Rubik's Cube with a Robot Hand",
+    "verdict": "ok"
+  },
+  "1910.09436": {
+    "authors": [
+      "Guillaume Ferriere"
+    ],
+    "published": "2019-10-21T15:13:43Z",
+    "title": "The focusing logarithmic Schrödinger equation: analysis of breathers and nonlinear superposition",
+    "verdict": "ok"
+  },
+  "1910.10683": {
+    "authors": [
+      "Colin Raffel",
+      "Noam Shazeer",
+      "Adam Roberts",
+      "Katherine Lee",
+      "Sharan Narang",
+      "Michael Matena",
+      "Yanqi Zhou",
+      "Wei Li",
+      "Peter J. Liu"
+    ],
+    "published": "2019-10-23T17:37:36Z",
+    "title": "Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer",
+    "verdict": "ok"
+  },
+  "1910.13413": {
+    "authors": [
+      "Dominik Janzing",
+      "Lenon Minorics",
+      "Patrick Blöbaum"
+    ],
+    "published": "2019-10-29T17:18:39Z",
+    "title": "Feature relevance quantification in explainable AI: A causal problem",
+    "verdict": "ok"
+  },
+  "1911.08265": {
+    "authors": [
+      "Julian Schrittwieser",
+      "Ioannis Antonoglou",
+      "Thomas Hubert",
+      "Karen Simonyan",
+      "Laurent Sifre",
+      "Simon Schmitt",
+      "Arthur Guez",
+      "Edward Lockhart",
+      "Demis Hassabis",
+      "Thore Graepel",
+      "Timothy Lillicrap",
+      "David Silver"
+    ],
+    "published": "2019-11-19T13:58:52Z",
+    "title": "Mastering Atari, Go, Chess and Shogi by Planning with a Learned Model",
+    "verdict": "ok"
+  },
+  "1911.11408": {
+    "authors": [
+      "Shai Gretz",
+      "Roni Friedman",
+      "Edo Cohen-Karlik",
+      "Assaf Toledo",
+      "Dan Lahav",
+      "Ranit Aharonov",
+      "Noam Slonim"
+    ],
+    "published": "2019-11-26T08:53:12Z",
+    "title": "A Large-scale Dataset for Argument Quality Ranking: Construction and Analysis",
+    "verdict": "ok"
+  },
+  "1912.02292": {
+    "authors": [
+      "Preetum Nakkiran",
+      "Gal Kaplun",
+      "Yamini Bansal",
+      "Tristan Yang",
+      "Boaz Barak",
+      "Ilya Sutskever"
+    ],
+    "published": "2019-12-04T22:47:31Z",
+    "title": "Deep Double Descent: Where Bigger Models and More Data Hurt",
+    "verdict": "ok"
+  },
+  "2001.04385": {
+    "authors": [
+      "Christopher Rackauckas",
+      "Yingbo Ma",
+      "Julius Martensen",
+      "Collin Warner",
+      "Kirill Zubov",
+      "Rohit Supekar",
+      "Dominic Skinner",
+      "Ali Ramadhan",
+      "Alan Edelman"
+    ],
+    "published": "2020-01-13T16:40:35Z",
+    "title": "Universal Differential Equations for Scientific Machine Learning",
+    "verdict": "ok"
+  },
+  "2002.05202": {
+    "authors": [
+      "Noam Shazeer"
+    ],
+    "published": "2020-02-12T19:57:13Z",
+    "title": "GLU Variants Improve Transformer",
+    "verdict": "ok"
+  },
+  "2003.01826": {
+    "authors": [
+      "Ricard Durall",
+      "Margret Keuper",
+      "Janis Keuper"
+    ],
+    "published": "2020-03-03T23:04:33Z",
+    "title": "Watch your Up-Convolution: CNN Based Generative Deep Neural Networks are Failing to Reproduce Spectral Distributions",
+    "verdict": "ok"
+  },
+  "2003.08934": {
+    "authors": [
+      "Ben Mildenhall",
+      "Pratul P. Srinivasan",
+      "Matthew Tancik",
+      "Jonathan T. Barron",
+      "Ravi Ramamoorthi",
+      "Ren Ng"
+    ],
+    "published": "2020-03-19T17:57:23Z",
+    "title": "NeRF: Representing Scenes as Neural Radiance Fields for View Synthesis",
+    "verdict": "ok"
+  },
+  "2004.03819": {
+    "authors": [
+      "Yuya Sugie",
+      "Yuki Yoshida",
+      "Normann Mertig",
+      "Takashi Takemoto",
+      "Hiroshi Teramoto",
+      "Atsuyoshi Nakamura",
+      "Ichigaku Takigawa",
+      "Shin-ichi Minato",
+      "Masanao Yamaoka",
+      "Tamiki Komatsuzaki"
+    ],
+    "published": "2020-04-08T05:30:43Z",
+    "title": "Minor-embedding heuristics for large-scale annealing processors with sparse hardware graphs of up to 102,400 nodes",
+    "verdict": "ok"
+  },
+  "2004.04906": {
+    "authors": [
+      "Vladimir Karpukhin",
+      "Barlas Oğuz",
+      "Sewon Min",
+      "Patrick Lewis",
+      "Ledell Wu",
+      "Sergey Edunov",
+      "Danqi Chen",
+      "Wen-tau Yih"
+    ],
+    "published": "2020-04-10T04:53:17Z",
+    "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+    "verdict": "ok"
+  },
+  "2004.05150": {
+    "authors": [
+      "Iz Beltagy",
+      "Matthew E. Peters",
+      "Arman Cohan"
+    ],
+    "published": "2020-04-10T17:54:09Z",
+    "title": "Longformer: The Long-Document Transformer",
+    "verdict": "ok"
+  },
+  "2004.12765": {
+    "authors": [
+      "Issa Annamoradnejad",
+      "Gohar Zoghi"
+    ],
+    "published": "2020-04-27T13:10:11Z",
+    "title": "ColBERT: Using BERT Sentence Embedding in Parallel Neural Networks for Computational Humor",
+    "verdict": "ok"
+  },
+  "2005.01643": {
+    "authors": [
+      "Sergey Levine",
+      "Aviral Kumar",
+      "George Tucker",
+      "Justin Fu"
+    ],
+    "published": "2020-05-04T17:00:15Z",
+    "title": "Offline Reinforcement Learning: Tutorial, Review, and Perspectives on Open Problems",
+    "verdict": "ok"
+  },
+  "2005.09535": {
+    "authors": [
+      "Marc Ohm",
+      "Henrik Plate",
+      "Arnold Sykosch",
+      "Michael Meier"
+    ],
+    "published": "2020-05-19T15:49:23Z",
+    "title": "Backstabber's Knife Collection: A Review of Open Source Software Supply Chain Attacks",
+    "verdict": "ok"
+  },
+  "2005.11401": {
+    "authors": [
+      "Patrick Lewis",
+      "Ethan Perez",
+      "Aleksandra Piktus",
+      "Fabio Petroni",
+      "Vladimir Karpukhin",
+      "Naman Goyal",
+      "Heinrich Küttler",
+      "Mike Lewis",
+      "Wen-tau Yih",
+      "Tim Rocktäschel",
+      "Sebastian Riedel",
+      "Douwe Kiela"
+    ],
+    "published": "2020-05-22T21:34:34Z",
+    "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+    "verdict": "ok"
+  },
+  "2005.14165": {
+    "authors": [
+      "Tom B. Brown",
+      "Benjamin Mann",
+      "Nick Ryder",
+      "Melanie Subbiah",
+      "Jared Kaplan",
+      "Prafulla Dhariwal",
+      "Arvind Neelakantan",
+      "Pranav Shyam",
+      "Girish Sastry",
+      "Amanda Askell",
+      "Sandhini Agarwal",
+      "Ariel Herbert-Voss",
+      "Gretchen Krueger",
+      "Tom Henighan",
+      "Rewon Child",
+      "Aditya Ramesh",
+      "Daniel M. Ziegler",
+      "Jeffrey Wu",
+      "Clemens Winter",
+      "Christopher Hesse",
+      "Mark Chen",
+      "Eric Sigler",
+      "Mateusz Litwin",
+      "Scott Gray",
+      "Benjamin Chess",
+      "Jack Clark",
+      "Christopher Berner",
+      "Sam McCandlish",
+      "Alec Radford",
+      "Ilya Sutskever",
+      "Dario Amodei"
+    ],
+    "published": "2020-05-28T17:29:03Z",
+    "title": "Language Models are Few-Shot Learners",
+    "verdict": "ok"
+  },
+  "2006.10739": {
+    "authors": [
+      "Matthew Tancik",
+      "Pratul P. Srinivasan",
+      "Ben Mildenhall",
+      "Sara Fridovich-Keil",
+      "Nithin Raghavan",
+      "Utkarsh Singhal",
+      "Ravi Ramamoorthi",
+      "Jonathan T. Barron",
+      "Ren Ng"
+    ],
+    "published": "2020-06-18T17:59:11Z",
+    "title": "Fourier Features Let Networks Learn High Frequency Functions in Low Dimensional Domains",
+    "verdict": "ok"
+  },
+  "2006.10782": {
+    "authors": [
+      "Silviu-Marian Udrescu",
+      "Andrew Tan",
+      "Jiahai Feng",
+      "Orisvaldo Neto",
+      "Tailin Wu",
+      "Max Tegmark"
+    ],
+    "published": "2020-06-18T18:01:19Z",
+    "title": "AI Feynman 2.0: Pareto-optimal symbolic regression exploiting graph modularity",
+    "verdict": "ok"
+  },
+  "2006.11239": {
+    "authors": [
+      "Jonathan Ho",
+      "Ajay Jain",
+      "Pieter Abbeel"
+    ],
+    "published": "2020-06-19T17:24:44Z",
+    "title": "Denoising Diffusion Probabilistic Models",
+    "verdict": "ok"
+  },
+  "2008.03572": {
+    "authors": [
+      "John B. DeBrota",
+      "Christopher A. Fuchs",
+      "Ruediger Schack"
+    ],
+    "published": "2020-08-08T18:33:04Z",
+    "title": "Respecting One's Fellow: QBism's Analysis of Wigner's Friend",
+    "verdict": "ok"
+  },
+  "2008.07206": {
+    "authors": [
+      "David W. Farmer"
+    ],
+    "published": "2020-08-17T10:38:16Z",
+    "title": "Jensen polynomials are not a plausible route to proving the Riemann Hypothesis",
+    "verdict": "ok"
+  },
+  "2008.07669": {
+    "authors": [
+      "Albert Gu",
+      "Tri Dao",
+      "Stefano Ermon",
+      "Atri Rudra",
+      "Christopher Re"
+    ],
+    "published": "2020-08-17T23:39:33Z",
+    "title": "HiPPO: Recurrent Memory with Optimal Polynomial Projections",
+    "verdict": "ok"
+  },
+  "2009.01325": {
+    "authors": [
+      "Nisan Stiennon",
+      "Long Ouyang",
+      "Jeff Wu",
+      "Daniel M. Ziegler",
+      "Ryan Lowe",
+      "Chelsea Voss",
+      "Alec Radford",
+      "Dario Amodei",
+      "Paul Christiano"
+    ],
+    "published": "2020-09-02T19:54:41Z",
+    "title": "Learning to summarize from human feedback",
+    "verdict": "ok"
+  },
+  "2009.09454": {
+    "authors": [
+      "Maarten P. Scholl",
+      "Anisoara Calinescu",
+      "J. Doyne Farmer"
+    ],
+    "published": "2020-09-20T15:17:54Z",
+    "title": "How Market Ecology Explains Market Malfunction",
+    "verdict": "ok"
+  },
+  "2009.13807": {
+    "authors": [
+      "Renjie Wu",
+      "Eamonn J. Keogh"
+    ],
+    "published": "2020-09-29T06:29:04Z",
+    "title": "Current Time Series Anomaly Detection Benchmarks are Flawed and are Creating the Illusion of Progress",
+    "verdict": "ok"
+  },
+  "2009.14794": {
+    "authors": [
+      "Krzysztof Choromanski",
+      "Valerii Likhosherstov",
+      "David Dohan",
+      "Xingyou Song",
+      "Andreea Gane",
+      "Tamas Sarlos",
+      "Peter Hawkins",
+      "Jared Davis",
+      "Afroz Mohiuddin",
+      "Lukasz Kaiser",
+      "David Belanger",
+      "Lucy Colwell",
+      "Adrian Weller"
+    ],
+    "published": "2020-09-30T17:09:09Z",
+    "title": "Rethinking Attention with Performers",
+    "verdict": "ok"
+  },
+  "2010.03409": {
+    "authors": [
+      "Tobias Pfaff",
+      "Meire Fortunato",
+      "Alvaro Sanchez-Gonzalez",
+      "Peter W. Battaglia"
+    ],
+    "published": "2020-10-07T13:34:49Z",
+    "title": "Learning Mesh-Based Simulation with Graph Networks",
+    "verdict": "ok"
+  },
+  "2010.05646": {
+    "authors": [
+      "Jungil Kong",
+      "Jaehyeon Kim",
+      "Jaekyoung Bae"
+    ],
+    "published": "2020-10-12T12:33:43Z",
+    "title": "HiFi-GAN: Generative Adversarial Networks for Efficient and High Fidelity Speech Synthesis",
+    "verdict": "ok"
+  },
+  "2010.08895": {
+    "authors": [
+      "Zongyi Li",
+      "Nikola Kovachki",
+      "Kamyar Azizzadenesheli",
+      "Burigede Liu",
+      "Kaushik Bhattacharya",
+      "Andrew Stuart",
+      "Anima Anandkumar"
+    ],
+    "published": "2020-10-18T00:34:21Z",
+    "title": "Fourier Neural Operator for Parametric Partial Differential Equations",
+    "verdict": "ok"
+  },
+  "2011.01625": {
+    "authors": [
+      "Tom Heskes",
+      "Evi Sijben",
+      "Ioan Gabriel Bucur",
+      "Tom Claassen"
+    ],
+    "published": "2020-11-03T11:11:36Z",
+    "title": "Causal Shapley Values: Exploiting Causal Knowledge to Explain Individual Predictions of Complex Models",
+    "verdict": "ok"
+  },
+  "2011.01808": {
+    "authors": [
+      "Andrew Gelman",
+      "Aki Vehtari",
+      "Daniel Simpson",
+      "Charles C. Margossian",
+      "Bob Carpenter",
+      "Yuling Yao",
+      "Lauren Kennedy",
+      "Jonah Gabry",
+      "Paul-Christian Bürkner",
+      "Martin Modrák"
+    ],
+    "published": "2020-11-03T15:59:50Z",
+    "title": "Bayesian Workflow",
+    "verdict": "ok"
+  },
+  "2011.04006": {
+    "authors": [
+      "Yi Tay",
+      "Mostafa Dehghani",
+      "Samira Abnar",
+      "Yikang Shen",
+      "Dara Bahri",
+      "Philip Pham",
+      "Jinfeng Rao",
+      "Liu Yang",
+      "Sebastian Ruder",
+      "Donald Metzler"
+    ],
+    "published": "2020-11-08T15:53:56Z",
+    "title": "Long Range Arena: A Benchmark for Efficient Transformers",
+    "verdict": "ok"
+  },
+  "2011.07030": {
+    "authors": [
+      "Lucy D'Agostino McGowan",
+      "Robert A. Greevy,"
+    ],
+    "published": "2020-11-13T17:37:34Z",
+    "title": "Contextualizing E-values for Interpretable Sensitivity to Unmeasured Confounding Analyses",
+    "verdict": "ok"
+  },
+  "2011.12174": {
+    "authors": [
+      "Jonathan Gorard"
+    ],
+    "published": "2020-11-23T16:54:30Z",
+    "title": "Algorithmic Causal Sets and the Wolfram Model",
+    "verdict": "ok"
+  },
+  "2012.02189": {
+    "authors": [
+      "Matthew Tancik",
+      "Ben Mildenhall",
+      "Terrance Wang",
+      "Divi Schmidt",
+      "Pratul P. Srinivasan",
+      "Jonathan T. Barron",
+      "Ren Ng"
+    ],
+    "published": "2020-12-03T18:59:52Z",
+    "title": "Learned Initializations for Optimizing Coordinate-Based Neural Representations",
+    "verdict": "ok"
+  },
+  "2012.13349": {
+    "authors": [
+      "Vinod Nair",
+      "Sergey Bartunov",
+      "Felix Gimeno",
+      "Ingrid von Glehn",
+      "Pawel Lichocki",
+      "Ivan Lobov",
+      "Brendan O'Donoghue",
+      "Nicolas Sonnerat",
+      "Christian Tjandraatmadja",
+      "Pengming Wang",
+      "Ravichandra Addanki",
+      "Tharindi Hapuarachchi",
+      "Thomas Keck",
+      "James Keeling",
+      "Pushmeet Kohli",
+      "Ira Ktena",
+      "Yujia Li",
+      "Oriol Vinyals",
+      "Yori Zwols"
+    ],
+    "published": "2020-12-23T09:33:11Z",
+    "title": "Solving Mixed Integer Programs Using Neural Networks",
+    "verdict": "ok"
+  },
+  "2017.00060": {
+    "authors": [],
+    "published": null,
+    "title": null,
+    "verdict": "notfound"
+  },
+  "2102.00053": {
+    "authors": [
+      "Aleksander Czechowski",
+      "Georgios Piliouras"
+    ],
+    "published": "2021-01-29T20:32:25Z",
+    "title": "Poincaré-Bendixson Limit Sets in Multi-Agent Learning",
+    "verdict": "ok"
+  },
+  "2102.09363": {
+    "authors": [
+      "Jonathan Gorard"
+    ],
+    "published": "2021-02-15T01:32:18Z",
+    "title": "Hypergraph Discretization of the Cauchy Problem in General Relativity via Wolfram Model Evolution",
+    "verdict": "ok"
+  },
+  "2102.09544": {
+    "authors": [
+      "Quentin Cappart",
+      "Didier Chételat",
+      "Elias Khalil",
+      "Andrea Lodi",
+      "Christopher Morris",
+      "Petar Veličković"
+    ],
+    "published": "2021-02-18T18:47:20Z",
+    "title": "Combinatorial optimization and reasoning with graph neural networks",
+    "verdict": "ok"
+  },
+  "2102.10487": {
+    "authors": [
+      "Alexandra M. Jurgens",
+      "James P. Crutchfield"
+    ],
+    "published": "2021-02-21T00:58:09Z",
+    "title": "Divergent Predictive States: The Statistical Complexity Dimension of Stationary, Ergodic Hidden Markov Processes",
+    "verdict": "ok"
+  },
+  "2102.11107": {
+    "authors": [
+      "Bernhard Schölkopf",
+      "Francesco Locatello",
+      "Stefan Bauer",
+      "Nan Rosemary Ke",
+      "Nal Kalchbrenner",
+      "Anirudh Goyal",
+      "Yoshua Bengio"
+    ],
+    "published": "2021-02-22T15:26:57Z",
+    "title": "Towards Causal Representation Learning",
+    "verdict": "ok"
+  },
+  "2102.12092": {
+    "authors": [
+      "Aditya Ramesh",
+      "Mikhail Pavlov",
+      "Gabriel Goh",
+      "Scott Gray",
+      "Chelsea Voss",
+      "Alec Radford",
+      "Mark Chen",
+      "Ilya Sutskever"
+    ],
+    "published": "2021-02-24T06:42:31Z",
+    "title": "Zero-Shot Text-to-Image Generation",
+    "verdict": "ok"
+  },
+  "2103.00020": {
+    "authors": [
+      "Alec Radford",
+      "Jong Wook Kim",
+      "Chris Hallacy",
+      "Aditya Ramesh",
+      "Gabriel Goh",
+      "Sandhini Agarwal",
+      "Girish Sastry",
+      "Amanda Askell",
+      "Pamela Mishkin",
+      "Jack Clark",
+      "Gretchen Krueger",
+      "Ilya Sutskever"
+    ],
+    "published": "2021-02-26T19:04:58Z",
+    "title": "Learning Transferable Visual Models From Natural Language Supervision",
+    "verdict": "ok"
+  },
+  "2103.00065": {
+    "authors": [
+      "Jeremy M. Cohen",
+      "Simran Kaur",
+      "Yuanzhi Li",
+      "J. Zico Kolter",
+      "Ameet Talwalkar"
+    ],
+    "published": "2021-02-26T22:08:19Z",
+    "title": "Gradient Descent on Neural Networks Typically Occurs at the Edge of Stability",
+    "verdict": "ok"
+  },
+  "2103.00349": {
+    "authors": [
+      "David Eriksson",
+      "Martin Jankowiak"
+    ],
+    "published": "2021-02-27T23:06:24Z",
+    "title": "High-Dimensional Bayesian Optimization with Sparse Axis-Aligned Subspaces",
+    "verdict": "ok"
+  },
+  "2103.13415": {
+    "authors": [
+      "Jonathan T. Barron",
+      "Ben Mildenhall",
+      "Matthew Tancik",
+      "Peter Hedman",
+      "Ricardo Martin-Brualla",
+      "Pratul P. Srinivasan"
+    ],
+    "published": "2021-03-24T18:02:11Z",
+    "title": "Mip-NeRF: A Multiscale Representation for Anti-Aliasing Neural Radiance Fields",
+    "verdict": "ok"
+  },
+  "2104.05099": {
+    "authors": [
+      "Peter Woit"
+    ],
+    "published": "2021-04-11T20:44:10Z",
+    "title": "Euclidean Twistor Unification",
+    "verdict": "ok"
+  },
+  "2104.09864": {
+    "authors": [
+      "Jianlin Su",
+      "Yu Lu",
+      "Shengfeng Pan",
+      "Ahmed Murtadha",
+      "Bo Wen",
+      "Yunfeng Liu"
+    ],
+    "published": "2021-04-20T09:54:06Z",
+    "title": "RoFormer: Enhanced Transformer with Rotary Position Embedding",
+    "verdict": "ok"
+  },
+  "2105.05233": {
+    "authors": [
+      "Prafulla Dhariwal",
+      "Alex Nichol"
+    ],
+    "published": "2021-05-11T17:50:24Z",
+    "title": "Diffusion Models Beat GANs on Image Synthesis",
+    "verdict": "ok"
+  },
+  "2105.09938": {
+    "authors": [
+      "Dan Hendrycks",
+      "Steven Basart",
+      "Saurav Kadavath",
+      "Mantas Mazeika",
+      "Akul Arora",
+      "Ethan Guo",
+      "Collin Burns",
+      "Samir Puranik",
+      "Horace He",
+      "Dawn Song",
+      "Jacob Steinhardt"
+    ],
+    "published": "2021-05-20T17:58:42Z",
+    "title": "Measuring Coding Challenge Competence With APPS",
+    "verdict": "ok"
+  },
+  "2106.00170": {
+    "authors": [
+      "Isaac Gibbs",
+      "Emmanuel Candès"
+    ],
+    "published": "2021-06-01T01:37:32Z",
+    "title": "Adaptive Conformal Inference Under Distribution Shift",
+    "verdict": "ok"
+  },
+  "2106.01345": {
+    "authors": [
+      "Lili Chen",
+      "Kevin Lu",
+      "Aravind Rajeswaran",
+      "Kimin Lee",
+      "Aditya Grover",
+      "Michael Laskin",
+      "Pieter Abbeel",
+      "Aravind Srinivas",
+      "Igor Mordatch"
+    ],
+    "published": "2021-06-02T17:53:39Z",
+    "title": "Decision Transformer: Reinforcement Learning via Sequence Modeling",
+    "verdict": "ok"
+  },
+  "2106.04028": {
+    "authors": [
+      "Jorge Guijarro-Ordonez",
+      "Markus Pelger",
+      "Greg Zanotti"
+    ],
+    "published": "2021-06-08T00:48:25Z",
+    "title": "Deep Learning Statistical Arbitrage",
+    "verdict": "ok"
+  },
+  "2106.09685": {
+    "authors": [
+      "Edward J. Hu",
+      "Yelong Shen",
+      "Phillip Wallis",
+      "Zeyuan Allen-Zhu",
+      "Yuanzhi Li",
+      "Shean Wang",
+      "Lu Wang",
+      "Weizhu Chen"
+    ],
+    "published": "2021-06-17T17:37:18Z",
+    "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+    "verdict": "ok"
+  },
+  "2106.11729": {
+    "authors": [
+      "Stephen Wolfram"
+    ],
+    "published": "2021-06-17T20:46:26Z",
+    "title": "A Bibliography of Combinators",
+    "verdict": "ok"
+  },
+  "2107.03374": {
+    "authors": [
+      "Mark Chen",
+      "Jerry Tworek",
+      "Heewoo Jun",
+      "Qiming Yuan",
+      "Henrique Ponde de Oliveira Pinto",
+      "Jared Kaplan",
+      "Harri Edwards",
+      "Yuri Burda",
+      "Nicholas Joseph",
+      "Greg Brockman",
+      "Alex Ray",
+      "Raul Puri",
+      "Gretchen Krueger",
+      "Michael Petrov",
+      "Heidy Khlaaf",
+      "Girish Sastry",
+      "Pamela Mishkin",
+      "Brooke Chan",
+      "Scott Gray",
+      "Nick Ryder",
+      "Mikhail Pavlov",
+      "Alethea Power",
+      "Lukasz Kaiser",
+      "Mohammad Bavarian",
+      "Clemens Winter",
+      "Philippe Tillet",
+      "Felipe Petroski Such",
+      "Dave Cummings",
+      "Matthias Plappert",
+      "Fotios Chantzis",
+      "Elizabeth Barnes",
+      "Ariel Herbert-Voss",
+      "William Hebgen Guss",
+      "Alex Nichol",
+      "Alex Paino",
+      "Nikolas Tezak",
+      "Jie Tang",
+      "Igor Babuschkin",
+      "Suchir Balaji",
+      "Shantanu Jain",
+      "William Saunders",
+      "Christopher Hesse",
+      "Andrew N. Carr",
+      "Jan Leike",
+      "Josh Achiam",
+      "Vedant Misra",
+      "Evan Morikawa",
+      "Alec Radford",
+      "Matthew Knight",
+      "Miles Brundage",
+      "Mira Murati",
+      "Katie Mayer",
+      "Peter Welinder",
+      "Bob McGrew",
+      "Dario Amodei",
+      "Sam McCandlish",
+      "Ilya Sutskever",
+      "Wojciech Zaremba"
+    ],
+    "published": "2021-07-07T17:41:24Z",
+    "title": "Evaluating Large Language Models Trained on Code",
+    "verdict": "ok"
+  },
+  "2107.07337": {
+    "authors": [
+      "Stephen Wolfram"
+    ],
+    "published": "2021-06-15T15:51:04Z",
+    "title": "The Empirical Metamathematics of Euclid and Beyond",
+    "verdict": "ok"
+  },
+  "2110.14168": {
+    "authors": [
+      "Karl Cobbe",
+      "Vineet Kosaraju",
+      "Mohammad Bavarian",
+      "Mark Chen",
+      "Heewoo Jun",
+      "Lukasz Kaiser",
+      "Matthias Plappert",
+      "Jerry Tworek",
+      "Jacob Hilton",
+      "Reiichiro Nakano",
+      "Christopher Hesse",
+      "John Schulman"
+    ],
+    "published": "2021-10-27T04:49:45Z",
+    "title": "Training Verifiers to Solve Math Word Problems",
+    "verdict": "ok"
+  },
+  "2111.00396": {
+    "authors": [
+      "Albert Gu",
+      "Karan Goel",
+      "Christopher Ré"
+    ],
+    "published": "2021-10-31T03:32:18Z",
+    "title": "Efficiently Modeling Long Sequences with Structured State Spaces",
+    "verdict": "ok"
+  },
+  "2111.03794": {
+    "authors": [
+      "Zongyi Li",
+      "Hongkai Zheng",
+      "Nikola Kovachki",
+      "David Jin",
+      "Haoxuan Chen",
+      "Burigede Liu",
+      "Kamyar Azizzadenesheli",
+      "Anima Anandkumar"
+    ],
+    "published": "2021-11-06T03:41:34Z",
+    "title": "Physics-Informed Neural Operator for Learning Partial Differential Equations",
+    "verdict": "ok"
+  },
+  "2112.10752": {
+    "authors": [
+      "Robin Rombach",
+      "Andreas Blattmann",
+      "Dominik Lorenz",
+      "Patrick Esser",
+      "Björn Ommer"
+    ],
+    "published": "2021-12-20T18:55:25Z",
+    "title": "High-Resolution Image Synthesis with Latent Diffusion Models",
+    "verdict": "ok"
+  },
+  "2201.02177": {
+    "authors": [
+      "Alethea Power",
+      "Yuri Burda",
+      "Harri Edwards",
+      "Igor Babuschkin",
+      "Vedant Misra"
+    ],
+    "published": "2022-01-06T18:43:37Z",
+    "title": "Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets",
+    "verdict": "ok"
+  },
+  "2201.11903": {
+    "authors": [
+      "Jason Wei",
+      "Xuezhi Wang",
+      "Dale Schuurmans",
+      "Maarten Bosma",
+      "Brian Ichter",
+      "Fei Xia",
+      "Ed Chi",
+      "Quoc Le",
+      "Denny Zhou"
+    ],
+    "published": "2022-01-28T02:33:07Z",
+    "title": "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models",
+    "verdict": "ok"
+  },
+  "2201.12740": {
+    "authors": [
+      "Tian Zhou",
+      "Ziqing Ma",
+      "Qingsong Wen",
+      "Xue Wang",
+      "Liang Sun",
+      "Rong Jin"
+    ],
+    "published": "2022-01-30T06:24:25Z",
+    "title": "FEDformer: Frequency Enhanced Decomposed Transformer for Long-term Series Forecasting",
+    "verdict": "ok"
+  },
+  "2202.01691": {
+    "authors": [
+      "Tong Mu",
+      "Stephan Zheng",
+      "Alexander Trott"
+    ],
+    "published": "2022-01-18T20:54:00Z",
+    "title": "Solving Dynamic Principal-Agent Problems with a Rationally Inattentive Principal",
+    "verdict": "ok"
+  },
+  "2202.01854": {
+    "authors": [
+      "Renzo Comolatti",
+      "Erik Hoel"
+    ],
+    "published": "2022-02-03T21:26:53Z",
+    "title": "Causal emergence is widespread across measures of causation",
+    "verdict": "ok"
+  },
+  "2202.03629": {
+    "authors": [
+      "Ziwei Ji",
+      "Nayeon Lee",
+      "Rita Frieske",
+      "Tiezheng Yu",
+      "Dan Su",
+      "Yan Xu",
+      "Etsuko Ishii",
+      "Yejin Bang",
+      "Delong Chen",
+      "Wenliang Dai",
+      "Ho Shu Chan",
+      "Andrea Madotto",
+      "Pascale Fung"
+    ],
+    "published": "2022-02-08T03:55:01Z",
+    "title": "Survey of Hallucination in Natural Language Generation",
+    "verdict": "ok"
+  },
+  "2202.05262": {
+    "authors": [
+      "Kevin Meng",
+      "David Bau",
+      "Alex Andonian",
+      "Yonatan Belinkov"
+    ],
+    "published": "2022-02-10T18:59:54Z",
+    "title": "Locating and Editing Factual Associations in GPT",
+    "verdict": "ok"
+  },
+  "2202.05822": {
+    "authors": [
+      "Yael Vinker",
+      "Ehsan Pajouheshgar",
+      "Jessica Y. Bo",
+      "Roman Christian Bachmann",
+      "Amit Haim Bermano",
+      "Daniel Cohen-Or",
+      "Amir Zamir",
+      "Ariel Shamir"
+    ],
+    "published": "2022-02-11T18:35:25Z",
+    "title": "CLIPasso: Semantically-Aware Object Sketching",
+    "verdict": "ok"
+  },
+  "2202.13758": {
+    "authors": [
+      "Zhijing Jin",
+      "Abhinav Lalwani",
+      "Tejas Vaidhya",
+      "Xiaoyu Shen",
+      "Yiwen Ding",
+      "Zhiheng Lyu",
+      "Mrinmaya Sachan",
+      "Rada Mihalcea",
+      "Bernhard Schölkopf"
+    ],
+    "published": "2022-02-28T13:18:26Z",
+    "title": "Logical Fallacy Detection",
+    "verdict": "ok"
+  },
+  "2203.02155": {
+    "authors": [
+      "Long Ouyang",
+      "Jeff Wu",
+      "Xu Jiang",
+      "Diogo Almeida",
+      "Carroll L. Wainwright",
+      "Pamela Mishkin",
+      "Chong Zhang",
+      "Sandhini Agarwal",
+      "Katarina Slama",
+      "Alex Ray",
+      "John Schulman",
+      "Jacob Hilton",
+      "Fraser Kelton",
+      "Luke Miller",
+      "Maddie Simens",
+      "Amanda Askell",
+      "Peter Welinder",
+      "Paul Christiano",
+      "Jan Leike",
+      "Ryan Lowe"
+    ],
+    "published": "2022-03-04T07:04:42Z",
+    "title": "Training language models to follow instructions with human feedback",
+    "verdict": "ok"
+  },
+  "2203.11171": {
+    "authors": [
+      "Xuezhi Wang",
+      "Jason Wei",
+      "Dale Schuurmans",
+      "Quoc Le",
+      "Ed Chi",
+      "Sharan Narang",
+      "Aakanksha Chowdhery",
+      "Denny Zhou"
+    ],
+    "published": "2022-03-21T17:48:52Z",
+    "title": "Self-Consistency Improves Chain of Thought Reasoning in Language Models",
+    "verdict": "ok"
+  },
+  "2203.15556": {
+    "authors": [
+      "Jordan Hoffmann",
+      "Sebastian Borgeaud",
+      "Arthur Mensch",
+      "Elena Buchatskaya",
+      "Trevor Cai",
+      "Eliza Rutherford",
+      "Diego de Las Casas",
+      "Lisa Anne Hendricks",
+      "Johannes Welbl",
+      "Aidan Clark",
+      "Tom Hennigan",
+      "Eric Noland",
+      "Katie Millican",
+      "George van den Driessche",
+      "Bogdan Damoc",
+      "Aurelia Guy",
+      "Simon Osindero",
+      "Karen Simonyan",
+      "Erich Elsen",
+      "Jack W. Rae",
+      "Oriol Vinyals",
+      "Laurent Sifre"
+    ],
+    "published": "2022-03-29T13:38:03Z",
+    "title": "Training Compute-Optimal Large Language Models",
+    "verdict": "ok"
+  },
+  "2204.06125": {
+    "authors": [
+      "Aditya Ramesh",
+      "Prafulla Dhariwal",
+      "Alex Nichol",
+      "Casey Chu",
+      "Mark Chen"
+    ],
+    "published": "2022-04-13T01:10:33Z",
+    "title": "Hierarchical Text-Conditional Image Generation with CLIP Latents",
+    "verdict": "ok"
+  },
+  "2204.14198": {
+    "authors": [
+      "Jean-Baptiste Alayrac",
+      "Jeff Donahue",
+      "Pauline Luc",
+      "Antoine Miech",
+      "Iain Barr",
+      "Yana Hasson",
+      "Karel Lenc",
+      "Arthur Mensch",
+      "Katie Millican",
+      "Malcolm Reynolds",
+      "Roman Ring",
+      "Eliza Rutherford",
+      "Serkan Cabi",
+      "Tengda Han",
+      "Zhitao Gong",
+      "Sina Samangooei",
+      "Marianne Monteiro",
+      "Jacob Menick",
+      "Sebastian Borgeaud",
+      "Andrew Brock",
+      "Aida Nematzadeh",
+      "Sahand Sharifzadeh",
+      "Mikolaj Binkowski",
+      "Ricardo Barreira",
+      "Oriol Vinyals",
+      "Andrew Zisserman",
+      "Karen Simonyan"
+    ],
+    "published": "2022-04-29T16:29:01Z",
+    "title": "Flamingo: a Visual Language Model for Few-Shot Learning",
+    "verdict": "ok"
+  },
+  "2205.10343": {
+    "authors": [
+      "Ziming Liu",
+      "Ouail Kitouni",
+      "Niklas Nolte",
+      "Eric J. Michaud",
+      "Max Tegmark",
+      "Mike Williams"
+    ],
+    "published": "2022-05-20T17:56:17Z",
+    "title": "Towards Understanding Grokking: An Effective Theory of Representation Learning",
+    "verdict": "ok"
+  },
+  "2205.13504": {
+    "authors": [
+      "Ailing Zeng",
+      "Muxi Chen",
+      "Lei Zhang",
+      "Qiang Xu"
+    ],
+    "published": "2022-05-26T17:17:08Z",
+    "title": "Are Transformers Effective for Time Series Forecasting?",
+    "verdict": "ok"
+  },
+  "2206.06821": {
+    "authors": [
+      "Patrick Blöbaum",
+      "Peter Götz",
+      "Kailash Budhathoki",
+      "Atalanti A. Mastakouri",
+      "Dominik Janzing"
+    ],
+    "published": "2022-06-14T13:13:19Z",
+    "title": "DoWhy-GCM: An extension of DoWhy for causal inference in graphical causal models",
+    "verdict": "ok"
+  },
+  "2207.07605": {
+    "authors": [
+      "Hugh Chen",
+      "Ian C. Covert",
+      "Scott M. Lundberg",
+      "Su-In Lee"
+    ],
+    "published": "2022-07-15T17:04:41Z",
+    "title": "Algorithms to estimate Shapley value feature attributions",
+    "verdict": "ok"
+  },
+  "2207.12598": {
+    "authors": [
+      "Jonathan Ho",
+      "Tim Salimans"
+    ],
+    "published": "2022-07-26T01:42:07Z",
+    "title": "Classifier-Free Diffusion Guidance",
+    "verdict": "ok"
+  },
+  "2208.07006": {
+    "authors": [
+      "Andrew Critch",
+      "Michael Dennis",
+      "Stuart Russell"
+    ],
+    "published": "2022-08-15T04:56:06Z",
+    "title": "Cooperative and uncooperative institution designs: Surprises and problems in open-source game theory",
+    "verdict": "ok"
+  },
+  "2208.07653": {
+    "authors": [
+      "Robert Penner"
+    ],
+    "published": "2022-08-16T10:27:00Z",
+    "title": "Protein Geometry, Function and Mutation",
+    "verdict": "ok"
+  },
+  "2209.15352": {
+    "authors": [
+      "Felix Kreuk",
+      "Gabriel Synnaeve",
+      "Adam Polyak",
+      "Uriel Singer",
+      "Alexandre Défossez",
+      "Jade Copet",
+      "Devi Parikh",
+      "Yaniv Taigman",
+      "Yossi Adi"
+    ],
+    "published": "2022-09-30T10:17:05Z",
+    "title": "AudioGen: Textually Guided Audio Generation",
+    "verdict": "ok"
+  },
+  "2209.15430": {
+    "authors": [
+      "Luca Moschella",
+      "Valentino Maiorca",
+      "Marco Fumero",
+      "Antonio Norelli",
+      "Francesco Locatello",
+      "Emanuele Rodolà"
+    ],
+    "published": "2022-09-30T12:37:03Z",
+    "title": "Relative representations enable zero-shot latent space communication",
+    "verdict": "ok"
+  },
+  "2210.02747": {
+    "authors": [
+      "Yaron Lipman",
+      "Ricky T. Q. Chen",
+      "Heli Ben-Hamu",
+      "Maximilian Nickel",
+      "Matt Le"
+    ],
+    "published": "2022-10-06T08:32:20Z",
+    "title": "Flow Matching for Generative Modeling",
+    "verdict": "ok"
+  },
+  "2210.03629": {
+    "authors": [
+      "Shunyu Yao",
+      "Jeffrey Zhao",
+      "Dian Yu",
+      "Nan Du",
+      "Izhak Shafran",
+      "Karthik Narasimhan",
+      "Yuan Cao"
+    ],
+    "published": "2022-10-06T01:00:32Z",
+    "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+    "verdict": "ok"
+  },
+  "2210.07229": {
+    "authors": [
+      "Kevin Meng",
+      "Arnab Sen Sharma",
+      "Alex Andonian",
+      "Yonatan Belinkov",
+      "David Bau"
+    ],
+    "published": "2022-10-13T17:55:53Z",
+    "title": "Mass-Editing Memory in a Transformer",
+    "verdict": "ok"
+  },
+  "2210.08277": {
+    "authors": [
+      "Felix Petersen",
+      "Christian Borgelt",
+      "Hilde Kuehne",
+      "Oliver Deussen"
+    ],
+    "published": "2022-10-15T12:50:04Z",
+    "title": "Deep Differentiable Logic Gate Networks",
+    "verdict": "ok"
+  },
+  "2210.09771": {
+    "authors": [
+      "Anastasia Brooks",
+      "Franjo Sarcevic",
+      "Ismar Volic"
+    ],
+    "published": "2022-10-18T11:35:08Z",
+    "title": "Weighted simple games and the topology of simplicial complexes",
+    "verdict": "ok"
+  },
+  "2210.17323": {
+    "authors": [
+      "Elias Frantar",
+      "Saleh Ashkboos",
+      "Torsten Hoefler",
+      "Dan Alistarh"
+    ],
+    "published": "2022-10-31T13:42:40Z",
+    "title": "GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers",
+    "verdict": "ok"
+  },
+  "2211.08553": {
+    "authors": [
+      "Simon Rouard",
+      "Francisco Massa",
+      "Alexandre Défossez"
+    ],
+    "published": "2022-11-15T22:48:16Z",
+    "title": "Hybrid Transformers for Music Source Separation",
+    "verdict": "ok"
+  },
+  "2211.10435": {
+    "authors": [
+      "Luyu Gao",
+      "Aman Madaan",
+      "Shuyan Zhou",
+      "Uri Alon",
+      "Pengfei Liu",
+      "Yiming Yang",
+      "Jamie Callan",
+      "Graham Neubig"
+    ],
+    "published": "2022-11-18T18:56:13Z",
+    "title": "PAL: Program-aided Language Models",
+    "verdict": "ok"
+  },
+  "2211.12423": {
+    "authors": [
+      "Dylan R. Ashley",
+      "Vincent Herrmann",
+      "Zachary Friggstad",
+      "Jürgen Schmidhuber"
+    ],
+    "published": "2022-11-22T17:30:36Z",
+    "title": "On Narrative Information and the Distillation of Stories",
+    "verdict": "ok"
+  },
+  "2211.14730": {
+    "authors": [
+      "Yuqi Nie",
+      "Nam H. Nguyen",
+      "Phanwadee Sinthong",
+      "Jayant Kalagnanam"
+    ],
+    "published": "2022-11-27T05:15:42Z",
+    "title": "A Time Series is Worth 64 Words: Long-term Forecasting with Transformers",
+    "verdict": "ok"
+  },
+  "2211.17192": {
+    "authors": [
+      "Yaniv Leviathan",
+      "Matan Kalman",
+      "Yossi Matias"
+    ],
+    "published": "2022-11-30T17:33:28Z",
+    "title": "Fast Inference from Transformers via Speculative Decoding",
+    "verdict": "ok"
+  },
+  "2212.04089": {
+    "authors": [
+      "Gabriel Ilharco",
+      "Marco Tulio Ribeiro",
+      "Mitchell Wortsman",
+      "Suchin Gururangan",
+      "Ludwig Schmidt",
+      "Hannaneh Hajishirzi",
+      "Ali Farhadi"
+    ],
+    "published": "2022-12-08T05:50:53Z",
+    "title": "Editing Models with Task Arithmetic",
+    "verdict": "ok"
+  },
+  "2212.09251": {
+    "authors": [
+      "Ethan Perez",
+      "Sam Ringer",
+      "Kamilė Lukošiūtė",
+      "Karina Nguyen",
+      "Edwin Chen",
+      "Scott Heiner",
+      "Craig Pettit",
+      "Catherine Olsson",
+      "Sandipan Kundu",
+      "Saurav Kadavath",
+      "Andy Jones",
+      "Anna Chen",
+      "Ben Mann",
+      "Brian Israel",
+      "Bryan Seethor",
+      "Cameron McKinnon",
+      "Christopher Olah",
+      "Da Yan",
+      "Daniela Amodei",
+      "Dario Amodei",
+      "Dawn Drain",
+      "Dustin Li",
+      "Eli Tran-Johnson",
+      "Guro Khundadze",
+      "Jackson Kernion",
+      "James Landis",
+      "Jamie Kerr",
+      "Jared Mueller",
+      "Jeeyoon Hyun",
+      "Joshua Landau",
+      "Kamal Ndousse",
+      "Landon Goldberg",
+      "Liane Lovitt",
+      "Martin Lucas",
+      "Michael Sellitto",
+      "Miranda Zhang",
+      "Neerav Kingsland",
+      "Nelson Elhage",
+      "Nicholas Joseph",
+      "Noemí Mercado",
+      "Nova DasSarma",
+      "Oliver Rausch",
+      "Robin Larson",
+      "Sam McCandlish",
+      "Scott Johnston",
+      "Shauna Kravec",
+      "Sheer El Showk",
+      "Tamera Lanham",
+      "Timothy Telleen-Lawton",
+      "Tom Brown",
+      "Tom Henighan",
+      "Tristan Hume",
+      "Yuntao Bai",
+      "Zac Hatfield-Dodds",
+      "Jack Clark",
+      "Samuel R. Bowman",
+      "Amanda Askell",
+      "Roger Grosse",
+      "Danny Hernandez",
+      "Deep Ganguli",
+      "Evan Hubinger",
+      "Nicholas Schiefer",
+      "Jared Kaplan"
+    ],
+    "published": "2022-12-19T05:13:52Z",
+    "title": "Discovering Language Model Behaviors with Model-Written Evaluations",
+    "verdict": "ok"
+  },
+  "2212.09748": {
+    "authors": [
+      "William Peebles",
+      "Saining Xie"
+    ],
+    "published": "2022-12-19T18:59:58Z",
+    "title": "Scalable Diffusion Models with Transformers",
+    "verdict": "ok"
+  },
+  "2301.05217": {
+    "authors": [
+      "Neel Nanda",
+      "Lawrence Chan",
+      "Tom Lieberum",
+      "Jess Smith",
+      "Jacob Steinhardt"
+    ],
+    "published": "2023-01-12T18:56:49Z",
+    "title": "Progress measures for grokking via mechanistic interpretability",
+    "verdict": "ok"
+  },
+  "2301.10226": {
+    "authors": [
+      "John Kirchenbauer",
+      "Jonas Geiping",
+      "Yuxin Wen",
+      "Jonathan Katz",
+      "Ian Miers",
+      "Tom Goldstein"
+    ],
+    "published": "2023-01-24T18:52:59Z",
+    "title": "A Watermark for Large Language Models",
+    "verdict": "ok"
+  },
+  "2301.12345": {
+    "authors": [
+      "Hongbo Zhao",
+      "Andrej Košmrlj",
+      "Sujit S. Datta"
+    ],
+    "published": "2023-01-29T03:59:33Z",
+    "title": "Chemotactic motility-induced phase separation",
+    "verdict": "ok"
+  },
+  "2302.01318": {
+    "authors": [
+      "Charlie Chen",
+      "Sebastian Borgeaud",
+      "Geoffrey Irving",
+      "Jean-Baptiste Lespiau",
+      "Laurent Sifre",
+      "John Jumper"
+    ],
+    "published": "2023-02-02T18:44:11Z",
+    "title": "Accelerating Large Language Model Decoding with Speculative Sampling",
+    "verdict": "ok"
+  },
+  "2302.04761": {
+    "authors": [
+      "Timo Schick",
+      "Jane Dwivedi-Yu",
+      "Roberto Dessì",
+      "Roberta Raileanu",
+      "Maria Lomeli",
+      "Luke Zettlemoyer",
+      "Nicola Cancedda",
+      "Thomas Scialom"
+    ],
+    "published": "2023-02-09T16:49:57Z",
+    "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+    "verdict": "ok"
+  },
+  "2302.12173": {
+    "authors": [
+      "Kai Greshake",
+      "Sahar Abdelnabi",
+      "Shailesh Mishra",
+      "Christoph Endres",
+      "Thorsten Holz",
+      "Mario Fritz"
+    ],
+    "published": "2023-02-23T17:14:38Z",
+    "title": "Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection",
+    "verdict": "ok"
+  },
+  "2303.11366": {
+    "authors": [
+      "Noah Shinn",
+      "Federico Cassano",
+      "Edward Berman",
+      "Ashwin Gopinath",
+      "Karthik Narasimhan",
+      "Shunyu Yao"
+    ],
+    "published": "2023-03-20T18:08:50Z",
+    "title": "Reflexion: Language Agents with Verbal Reinforcement Learning",
+    "verdict": "ok"
+  },
+  "2303.17651": {
+    "authors": [
+      "Aman Madaan",
+      "Niket Tandon",
+      "Prakhar Gupta",
+      "Skyler Hallinan",
+      "Luyu Gao",
+      "Sarah Wiegreffe",
+      "Uri Alon",
+      "Nouha Dziri",
+      "Shrimai Prabhumoye",
+      "Yiming Yang",
+      "Shashank Gupta",
+      "Bodhisattwa Prasad Majumder",
+      "Katherine Hermann",
+      "Sean Welleck",
+      "Amir Yazdanbakhsh",
+      "Peter Clark"
+    ],
+    "published": "2023-03-30T18:30:01Z",
+    "title": "Self-Refine: Iterative Refinement with Self-Feedback",
+    "verdict": "ok"
+  },
+  "2304.03442": {
+    "authors": [
+      "Joon Sung Park",
+      "Joseph C. O'Brien",
+      "Carrie J. Cai",
+      "Meredith Ringel Morris",
+      "Percy Liang",
+      "Michael S. Bernstein"
+    ],
+    "published": "2023-04-07T01:55:19Z",
+    "title": "Generative Agents: Interactive Simulacra of Human Behavior",
+    "verdict": "ok"
+  },
+  "2305.00050": {
+    "authors": [
+      "Emre Kıcıman",
+      "Robert Ness",
+      "Amit Sharma",
+      "Chenhao Tan"
+    ],
+    "published": "2023-04-28T19:00:43Z",
+    "title": "Causal Reasoning and Large Language Models: Opening a New Frontier for Causality",
+    "verdict": "ok"
+  },
+  "2305.01582": {
+    "authors": [
+      "Miles Cranmer"
+    ],
+    "published": "2023-05-02T16:31:35Z",
+    "title": "Interpretable Machine Learning for Science with PySR and SymbolicRegression.jl",
+    "verdict": "ok"
+  },
+  "2305.10601": {
+    "authors": [
+      "Shunyu Yao",
+      "Dian Yu",
+      "Jeffrey Zhao",
+      "Izhak Shafran",
+      "Thomas L. Griffiths",
+      "Yuan Cao",
+      "Karthik Narasimhan"
+    ],
+    "published": "2023-05-17T23:16:17Z",
+    "title": "Tree of Thoughts: Deliberate Problem Solving with Large Language Models",
+    "verdict": "ok"
+  },
+  "2305.12295": {
+    "authors": [
+      "Liangming Pan",
+      "Alon Albalak",
+      "Xinyi Wang",
+      "William Yang Wang"
+    ],
+    "published": "2023-05-20T22:25:38Z",
+    "title": "Logic-LM: Empowering Large Language Models with Symbolic Solvers for Faithful Logical Reasoning",
+    "verdict": "ok"
+  },
+  "2305.13245": {
+    "authors": [
+      "Joshua Ainslie",
+      "James Lee-Thorp",
+      "Michiel de Jong",
+      "Yury Zemlyanskiy",
+      "Federico Lebrón",
+      "Sumit Sanghai"
+    ],
+    "published": "2023-05-22T17:16:38Z",
+    "title": "GQA: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints",
+    "verdict": "ok"
+  },
+  "2305.14314": {
+    "authors": [
+      "Tim Dettmers",
+      "Artidoro Pagnoni",
+      "Ari Holtzman",
+      "Luke Zettlemoyer"
+    ],
+    "published": "2023-05-23T17:50:33Z",
+    "title": "QLoRA: Efficient Finetuning of Quantized LLMs",
+    "verdict": "ok"
+  },
+  "2305.18290": {
+    "authors": [
+      "Rafael Rafailov",
+      "Archit Sharma",
+      "Eric Mitchell",
+      "Stefano Ermon",
+      "Christopher D. Manning",
+      "Chelsea Finn"
+    ],
+    "published": "2023-05-29T17:57:46Z",
+    "title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model",
+    "verdict": "ok"
+  },
+  "2305.20050": {
+    "authors": [
+      "Hunter Lightman",
+      "Vineet Kosaraju",
+      "Yura Burda",
+      "Harri Edwards",
+      "Bowen Baker",
+      "Teddy Lee",
+      "Jan Leike",
+      "John Schulman",
+      "Ilya Sutskever",
+      "Karl Cobbe"
+    ],
+    "published": "2023-05-31T17:24:00Z",
+    "title": "Let's Verify Step by Step",
+    "verdict": "ok"
+  },
+  "2306.00978": {
+    "authors": [
+      "Ji Lin",
+      "Jiaming Tang",
+      "Haotian Tang",
+      "Shang Yang",
+      "Wei-Ming Chen",
+      "Wei-Chen Wang",
+      "Guangxuan Xiao",
+      "Xingyu Dang",
+      "Chuang Gan",
+      "Song Han"
+    ],
+    "published": "2023-06-01T17:59:10Z",
+    "title": "AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration",
+    "verdict": "ok"
+  },
+  "2306.01708": {
+    "authors": [
+      "Prateek Yadav",
+      "Derek Tam",
+      "Leshem Choshen",
+      "Colin Raffel",
+      "Mohit Bansal"
+    ],
+    "published": "2023-06-02T17:31:32Z",
+    "title": "TIES-Merging: Resolving Interference When Merging Models",
+    "verdict": "ok"
+  },
+  "2306.05685": {
+    "authors": [
+      "Lianmin Zheng",
+      "Wei-Lin Chiang",
+      "Ying Sheng",
+      "Siyuan Zhuang",
+      "Zhanghao Wu",
+      "Yonghao Zhuang",
+      "Zi Lin",
+      "Zhuohan Li",
+      "Dacheng Li",
+      "Eric P. Xing",
+      "Hao Zhang",
+      "Joseph E. Gonzalez",
+      "Ion Stoica"
+    ],
+    "published": "2023-06-09T05:55:52Z",
+    "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+    "verdict": "ok"
+  },
+  "2306.15626": {
+    "authors": [
+      "Kaiyu Yang",
+      "Aidan M. Swope",
+      "Alex Gu",
+      "Rahul Chalamala",
+      "Peiyang Song",
+      "Shixing Yu",
+      "Saad Godil",
+      "Ryan Prenger",
+      "Anima Anandkumar"
+    ],
+    "published": "2023-06-27T17:05:32Z",
+    "title": "LeanDojo: Theorem Proving with Retrieval-Augmented Language Models",
+    "verdict": "ok"
+  },
+  "2307.01952": {
+    "authors": [
+      "Dustin Podell",
+      "Zion English",
+      "Kyle Lacey",
+      "Andreas Blattmann",
+      "Tim Dockhorn",
+      "Jonas Müller",
+      "Joe Penna",
+      "Robin Rombach"
+    ],
+    "published": "2023-07-04T23:04:57Z",
+    "title": "SDXL: Improving Latent Diffusion Models for High-Resolution Image Synthesis",
+    "verdict": "ok"
+  },
+  "2307.02483": {
+    "authors": [
+      "Alexander Wei",
+      "Nika Haghtalab",
+      "Jacob Steinhardt"
+    ],
+    "published": "2023-07-05T17:58:10Z",
+    "title": "Jailbroken: How Does LLM Safety Training Fail?",
+    "verdict": "ok"
+  },
+  "2307.09141": {
+    "authors": [
+      "Mikhail Shirokikh",
+      "Ilya Shenbin",
+      "Anton Alekseev",
+      "Sergey Nikolenko"
+    ],
+    "published": "2023-07-18T10:46:28Z",
+    "title": "Machine Learning for SAT: Restricted Heuristics and New Graph Representations",
+    "verdict": "ok"
+  },
+  "2307.15593": {
+    "authors": [
+      "Rohith Kuditipudi",
+      "John Thickstun",
+      "Tatsunori Hashimoto",
+      "Percy Liang"
+    ],
+    "published": "2023-07-28T14:52:08Z",
+    "title": "Robust Distortion-free Watermarks for Language Models",
+    "verdict": "ok"
+  },
+  "2308.03825": {
+    "authors": [
+      "Xinyue Shen",
+      "Zeyuan Chen",
+      "Michael Backes",
+      "Yun Shen",
+      "Yang Zhang"
+    ],
+    "published": "2023-08-07T16:55:20Z",
+    "title": "\"Do Anything Now\": Characterizing and Evaluating In-The-Wild Jailbreak Prompts on Large Language Models",
+    "verdict": "ok"
+  },
+  "2308.04079": {
+    "authors": [
+      "Bernhard Kerbl",
+      "Georgios Kopanas",
+      "Thomas Leimkühler",
+      "George Drettakis"
+    ],
+    "published": "2023-08-08T06:37:06Z",
+    "title": "3D Gaussian Splatting for Real-Time Radiance Field Rendering",
+    "verdict": "ok"
+  },
+  "2308.08708": {
+    "authors": [
+      "Patrick Butlin",
+      "Robert Long",
+      "Eric Elmoznino",
+      "Yoshua Bengio",
+      "Jonathan Birch",
+      "Axel Constant",
+      "George Deane",
+      "Stephen M. Fleming",
+      "Chris Frith",
+      "Xu Ji",
+      "Ryota Kanai",
+      "Colin Klein",
+      "Grace Lindsay",
+      "Matthias Michel",
+      "Liad Mudrik",
+      "Megan A. K. Peters",
+      "Eric Schwitzgebel",
+      "Jonathan Simon",
+      "Rufin VanRullen"
+    ],
+    "published": "2023-08-17T00:10:16Z",
+    "title": "Consciousness in Artificial Intelligence: Insights from the Science of Consciousness",
+    "verdict": "ok"
+  },
+  "2308.10248": {
+    "authors": [
+      "Alexander Matt Turner",
+      "Lisa Thiergart",
+      "Gavin Leech",
+      "David Udell",
+      "Juan J. Vazquez",
+      "Ulisse Mini",
+      "Monte MacDiarmid"
+    ],
+    "published": "2023-08-20T12:21:05Z",
+    "title": "Steering Language Models With Activation Engineering",
+    "verdict": "ok"
+  },
+  "2308.12966": {
+    "authors": [
+      "Jinze Bai",
+      "Shuai Bai",
+      "Shusheng Yang",
+      "Shijie Wang",
+      "Sinan Tan",
+      "Peng Wang",
+      "Junyang Lin",
+      "Chang Zhou",
+      "Jingren Zhou"
+    ],
+    "published": "2023-08-24T17:59:17Z",
+    "title": "Qwen-VL: A Versatile Vision-Language Model for Understanding, Localization, Text Reading, and Beyond",
+    "verdict": "ok"
+  },
+  "2309.01472": {
+    "authors": [
+      "Timur Sattarov",
+      "Marco Schreyer",
+      "Damian Borth"
+    ],
+    "published": "2023-09-04T09:30:15Z",
+    "title": "FinDiff: Diffusion Models for Financial Tabular Data Generation",
+    "verdict": "ok"
+  },
+  "2309.06180": {
+    "authors": [
+      "Woosuk Kwon",
+      "Zhuohan Li",
+      "Siyuan Zhuang",
+      "Ying Sheng",
+      "Lianmin Zheng",
+      "Cody Hao Yu",
+      "Joseph E. Gonzalez",
+      "Hao Zhang",
+      "Ion Stoica"
+    ],
+    "published": "2023-09-12T12:50:04Z",
+    "title": "Efficient Memory Management for Large Language Model Serving with PagedAttention",
+    "verdict": "ok"
+  },
+  "2309.07864": {
+    "authors": [
+      "Zhiheng Xi",
+      "Wenxiang Chen",
+      "Xin Guo",
+      "Wei He",
+      "Yiwen Ding",
+      "Boyang Hong",
+      "Ming Zhang",
+      "Junzhe Wang",
+      "Senjie Jin",
+      "Enyu Zhou",
+      "Rui Zheng",
+      "Xiaoran Fan",
+      "Xiao Wang",
+      "Limao Xiong",
+      "Yuhao Zhou",
+      "Weiran Wang",
+      "Changhao Jiang",
+      "Yicheng Zou",
+      "Xiangyang Liu",
+      "Zhangyue Yin",
+      "Shihan Dou",
+      "Rongxiang Weng",
+      "Wensen Cheng",
+      "Qi Zhang",
+      "Wenjuan Qin",
+      "Yongyan Zheng",
+      "Xipeng Qiu",
+      "Xuanjing Huang",
+      "Tao Gui"
+    ],
+    "published": "2023-09-14T17:12:03Z",
+    "title": "The Rise and Potential of Large Language Model Based Agents: A Survey",
+    "verdict": "ok"
+  },
+  "2309.08600": {
+    "authors": [
+      "Hoagy Cunningham",
+      "Aidan Ewart",
+      "Logan Riggs",
+      "Robert Huben",
+      "Lee Sharkey"
+    ],
+    "published": "2023-09-15T17:56:55Z",
+    "title": "Sparse Autoencoders Find Highly Interpretable Features in Language Models",
+    "verdict": "ok"
+  },
+  "2309.15217": {
+    "authors": [
+      "Shahul Es",
+      "Jithin James",
+      "Luis Espinosa-Anke",
+      "Steven Schockaert"
+    ],
+    "published": "2023-09-26T19:23:54Z",
+    "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+    "verdict": "ok"
+  },
+  "2310.06625": {
+    "authors": [
+      "Yong Liu",
+      "Tengge Hu",
+      "Haoran Zhang",
+      "Haixu Wu",
+      "Shiyu Wang",
+      "Lintao Ma",
+      "Mingsheng Long"
+    ],
+    "published": "2023-10-10T13:44:09Z",
+    "title": "iTransformer: Inverted Transformers Are Effective for Time Series Forecasting",
+    "verdict": "ok"
+  },
+  "2310.06824": {
+    "authors": [
+      "Samuel Marks",
+      "Max Tegmark"
+    ],
+    "published": "2023-10-10T17:54:39Z",
+    "title": "The Geometry of Truth: Emergent Linear Structure in Large Language Model Representations of True/False Datasets",
+    "verdict": "ok"
+  },
+  "2310.13548": {
+    "authors": [
+      "Mrinank Sharma",
+      "Meg Tong",
+      "Tomasz Korbak",
+      "David Duvenaud",
+      "Amanda Askell",
+      "Samuel R. Bowman",
+      "Newton Cheng",
+      "Esin Durmus",
+      "Zac Hatfield-Dodds",
+      "Scott R. Johnston",
+      "Shauna Kravec",
+      "Timothy Maxwell",
+      "Sam McCandlish",
+      "Kamal Ndousse",
+      "Oliver Rausch",
+      "Nicholas Schiefer",
+      "Da Yan",
+      "Miranda Zhang",
+      "Ethan Perez"
+    ],
+    "published": "2023-10-20T14:46:48Z",
+    "title": "Towards Understanding Sycophancy in Language Models",
+    "verdict": "ok"
+  },
+  "2310.16399": {
+    "authors": [
+      "Samit Dasgupta",
+      "Mahesh Kakde",
+      "Jesse Silliman",
+      "Jiuya Wang"
+    ],
+    "published": "2023-10-25T06:34:53Z",
+    "title": "The Brumer--Stark Conjecture over Z",
+    "verdict": "ok"
+  },
+  "2310.20624": {
+    "authors": [
+      "Simon Lermen",
+      "Charlie Rogers-Smith",
+      "Jeffrey Ladish"
+    ],
+    "published": "2023-10-31T16:55:06Z",
+    "title": "LoRA Fine-tuning Efficiently Undoes Safety Training in Llama 2-Chat 70B",
+    "verdict": "ok"
+  },
+  "2311.00117": {
+    "authors": [
+      "Pranav Gade",
+      "Simon Lermen",
+      "Charlie Rogers-Smith",
+      "Jeffrey Ladish"
+    ],
+    "published": "2023-10-31T19:45:15Z",
+    "title": "BadLlama: cheaply removing safety fine-tuning from Llama 2-Chat 13B",
+    "verdict": "ok"
+  },
+  "2311.03099": {
+    "authors": [
+      "Le Yu",
+      "Bowen Yu",
+      "Haiyang Yu",
+      "Fei Huang",
+      "Yongbin Li"
+    ],
+    "published": "2023-11-06T13:43:07Z",
+    "title": "Language Models are Super Mario: Absorbing Abilities from Homologous Models as a Free Lunch",
+    "verdict": "ok"
+  },
+  "2311.05762": {
+    "authors": [
+      "W. T. Gowers",
+      "Ben Green",
+      "Freddie Manners",
+      "Terence Tao"
+    ],
+    "published": "2023-11-09T22:00:17Z",
+    "title": "On a conjecture of Marton",
+    "verdict": "ok"
+  },
+  "2311.08596": {
+    "authors": [
+      "Philippe Laban",
+      "Lidiya Murakhovs'ka",
+      "Caiming Xiong",
+      "Chien-Sheng Wu"
+    ],
+    "published": "2023-11-14T23:40:22Z",
+    "title": "Are You Sure? Challenging LLMs Leads to Performance Drops in The FlipFlop Experiment",
+    "verdict": "ok"
+  },
+  "2311.09761": {
+    "authors": [
+      "Chadi Helwe",
+      "Tom Calamai",
+      "Pierre-Henri Paris",
+      "Chloé Clavel",
+      "Fabian Suchanek"
+    ],
+    "published": "2023-11-16T10:35:11Z",
+    "title": "MAFALDA: A Benchmark and Comprehensive Study of Fallacy Detection and Classification",
+    "verdict": "ok"
+  },
+  "2311.11944": {
+    "authors": [
+      "Pranab Islam",
+      "Anand Kannappan",
+      "Douwe Kiela",
+      "Rebecca Qian",
+      "Nino Scherrer",
+      "Bertie Vidgen"
+    ],
+    "published": "2023-11-20T17:28:02Z",
+    "title": "FinanceBench: A New Benchmark for Financial Question Answering",
+    "verdict": "ok"
+  },
+  "2311.14455": {
+    "authors": [
+      "Javier Rando",
+      "Florian Tramèr"
+    ],
+    "published": "2023-11-24T13:09:34Z",
+    "title": "Universal Jailbreak Backdoors from Poisoned Human Feedback",
+    "verdict": "ok"
+  },
+  "2311.17042": {
+    "authors": [
+      "Axel Sauer",
+      "Dominik Lorenz",
+      "Andreas Blattmann",
+      "Robin Rombach"
+    ],
+    "published": "2023-11-28T18:53:24Z",
+    "title": "Adversarial Diffusion Distillation",
+    "verdict": "ok"
+  },
+  "2312.00752": {
+    "authors": [
+      "Albert Gu",
+      "Tri Dao"
+    ],
+    "published": "2023-12-01T18:01:34Z",
+    "title": "Mamba: Linear-Time Sequence Modeling with Selective State Spaces",
+    "verdict": "ok"
+  },
+  "2312.09241": {
+    "authors": [
+      "Bingbin Liu",
+      "Sebastien Bubeck",
+      "Ronen Eldan",
+      "Janardhan Kulkarni",
+      "Yuanzhi Li",
+      "Anh Nguyen",
+      "Rachel Ward",
+      "Yi Zhang"
+    ],
+    "published": "2023-12-14T18:58:28Z",
+    "title": "TinyGSM: achieving >80% on GSM8k with small language models",
+    "verdict": "ok"
+  },
+  "2401.05375": {
+    "authors": [
+      "Taining Zhang",
+      "Adam Goldstein",
+      "Michael Levin"
+    ],
+    "published": "2023-12-15T20:11:16Z",
+    "title": "Classical Sorting Algorithms as a Model of Morphogenesis: self-sorting arrays reveal unexpected competencies in a minimal model of basal intelligence",
+    "verdict": "ok"
+  },
+  "2402.0103": {
+    "authors": [],
+    "published": null,
+    "title": null,
+    "verdict": "notfound"
+  },
+  "2402.01030": {
+    "authors": [
+      "Xingyao Wang",
+      "Yangyi Chen",
+      "Lifan Yuan",
+      "Yizhe Zhang",
+      "Yunzhu Li",
+      "Hao Peng",
+      "Heng Ji"
+    ],
+    "published": "2024-02-01T21:38:58Z",
+    "title": "Executable Code Actions Elicit Better LLM Agents",
+    "verdict": "ok"
+  },
+  "2402.01831": {
+    "authors": [
+      "Zhifeng Kong",
+      "Arushi Goel",
+      "Rohan Badlani",
+      "Wei Ping",
+      "Rafael Valle",
+      "Bryan Catanzaro"
+    ],
+    "published": "2024-02-02T18:58:34Z",
+    "title": "Audio Flamingo: A Novel Audio Language Model with Few-Shot Learning and Dialogue Abilities",
+    "verdict": "ok"
+  },
+  "2402.03300": {
+    "authors": [
+      "Zhihong Shao",
+      "Peiyi Wang",
+      "Qihao Zhu",
+      "Runxin Xu",
+      "Junxiao Song",
+      "Xiao Bi",
+      "Haowei Zhang",
+      "Mingchuan Zhang",
+      "Y. K. Li",
+      "Y. Wu",
+      "Daya Guo"
+    ],
+    "published": "2024-02-05T18:55:32Z",
+    "title": "DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models",
+    "verdict": "ok"
+  },
+  "2402.03637": {
+    "authors": [
+      "Kim Morrison",
+      "Noah Snyder",
+      "Dylan P. Thurston"
+    ],
+    "published": "2024-02-06T02:29:48Z",
+    "title": "Towards the quantum exceptional series",
+    "verdict": "ok"
+  },
+  "2402.05110": {
+    "authors": [
+      "Eric J. Michaud",
+      "Isaac Liao",
+      "Vedang Lad",
+      "Ziming Liu",
+      "Anish Mudide",
+      "Chloe Loughridge",
+      "Zifan Carl Guo",
+      "Tara Rezaei Kheirkhah",
+      "Mateja Vukelić",
+      "Max Tegmark"
+    ],
+    "published": "2024-02-07T18:59:12Z",
+    "title": "Opening the AI black box: program synthesis via mechanistic interpretability",
+    "verdict": "ok"
+  },
+  "2402.05916": {
+    "authors": [
+      "David D. Baek",
+      "Ziming Liu",
+      "Max Tegmark"
+    ],
+    "published": "2024-02-08T18:51:55Z",
+    "title": "GenEFT: Understanding Statics and Dynamics of Model Generalization via Effective Theory",
+    "verdict": "ok"
+  },
+  "2402.06633": {
+    "authors": [
+      "Hao Qian",
+      "Hongting Zhou",
+      "Qian Zhao",
+      "Hao Chen",
+      "Hongxiang Yao",
+      "Jingwei Wang",
+      "Ziqi Liu",
+      "Fei Yu",
+      "Zhiqiang Zhang",
+      "Jun Zhou"
+    ],
+    "published": "2024-01-19T02:51:29Z",
+    "title": "MDGNN: Multi-Relational Dynamic Graph Neural Network for Comprehensive and Dynamic Stock Investment Prediction",
+    "verdict": "ok"
+  },
+  "2402.07867": {
+    "authors": [
+      "Wei Zou",
+      "Runpeng Geng",
+      "Binghui Wang",
+      "Jinyuan Jia"
+    ],
+    "published": "2024-02-12T18:28:36Z",
+    "title": "PoisonedRAG: Knowledge Corruption Attacks to Retrieval-Augmented Generation of Large Language Models",
+    "verdict": "ok"
+  },
+  "2402.08787": {
+    "authors": [
+      "Sijia Liu",
+      "Yuanshun Yao",
+      "Jinghan Jia",
+      "Stephen Casper",
+      "Nathalie Baracaldo",
+      "Peter Hase",
+      "Yuguang Yao",
+      "Chris Yuhao Liu",
+      "Xiaojun Xu",
+      "Hang Li",
+      "Kush R. Varshney",
+      "Mohit Bansal",
+      "Sanmi Koyejo",
+      "Yang Liu"
+    ],
+    "published": "2024-02-13T20:51:58Z",
+    "title": "Rethinking Machine Unlearning for Large Language Models",
+    "verdict": "ok"
+  },
+  "2402.11243": {
+    "authors": [
+      "Deniz Gorur",
+      "Antonio Rago",
+      "Francesca Toni"
+    ],
+    "published": "2024-02-17T10:37:51Z",
+    "title": "Can Large Language Models perform Relation-based Argument Mining?",
+    "verdict": "ok"
+  },
+  "2402.14207": {
+    "authors": [
+      "Yijia Shao",
+      "Yucheng Jiang",
+      "Theodore A. Kanell",
+      "Peter Xu",
+      "Omar Khattab",
+      "Monica S. Lam"
+    ],
+    "published": "2024-02-22T01:20:17Z",
+    "title": "Assisting in Writing Wikipedia-like Articles From Scratch with Large Language Models",
+    "verdict": "ok"
+  },
+  "2402.14740": {
+    "authors": [
+      "Arash Ahmadian",
+      "Chris Cremer",
+      "Matthias Gallé",
+      "Marzieh Fadaee",
+      "Julia Kreutzer",
+      "Olivier Pietquin",
+      "Ahmet Üstün",
+      "Sara Hooker"
+    ],
+    "published": "2024-02-22T17:52:34Z",
+    "title": "Back to Basics: Revisiting REINFORCE Style Optimization for Learning from Human Feedback in LLMs",
+    "verdict": "ok"
+  },
+  "2402.15555": {
+    "authors": [
+      "Ahmed Imtiaz Humayun",
+      "Randall Balestriero",
+      "Richard Baraniuk"
+    ],
+    "published": "2024-02-23T18:59:31Z",
+    "title": "Deep Networks Always Grok and Here is Why",
+    "verdict": "ok"
+  },
+  "2402.17701": {
+    "authors": [
+      "Satvik Venkatesh",
+      "Arthur Benilov",
+      "Philip Coleman",
+      "Frederic Roskam"
+    ],
+    "published": "2024-02-27T17:26:33Z",
+    "title": "Real-time Low-latency Music Source Separation using Hybrid Spectrogram-TasNet",
+    "verdict": "ok"
+  },
+  "2403.03206": {
+    "authors": [
+      "Patrick Esser",
+      "Sumith Kulal",
+      "Andreas Blattmann",
+      "Rahim Entezari",
+      "Jonas Müller",
+      "Harry Saini",
+      "Yam Levi",
+      "Dominik Lorenz",
+      "Axel Sauer",
+      "Frederic Boesel",
+      "Dustin Podell",
+      "Tim Dockhorn",
+      "Zion English",
+      "Kyle Lacey",
+      "Alex Goodwin",
+      "Yannik Marek",
+      "Robin Rombach"
+    ],
+    "published": "2024-03-05T18:45:39Z",
+    "title": "Scaling Rectified Flow Transformers for High-Resolution Image Synthesis",
+    "verdict": "ok"
+  },
+  "2403.06629": {
+    "authors": [
+      "Felipe S. Abrahão",
+      "Santiago Hernández-Orozco",
+      "Narsis A. Kiani",
+      "Jesper Tegnér",
+      "Hector Zenil"
+    ],
+    "published": "2024-03-11T11:39:08Z",
+    "title": "Assembly Theory is an approximation to algorithmic complexity based on LZ compression that does not explain selection or evolution",
+    "verdict": "ok"
+  },
+  "2404.02244": {
+    "authors": [
+      "W. T. Gowers",
+      "Ben Green",
+      "Freddie Manners",
+      "Terence Tao"
+    ],
+    "published": "2024-04-02T19:03:51Z",
+    "title": "Marton's Conjecture in abelian groups with bounded torsion",
+    "verdict": "ok"
+  },
+  "2404.04116": {
+    "authors": [
+      "Valérie Berthé",
+      "Reem Yassawi"
+    ],
+    "published": "2024-04-05T14:16:37Z",
+    "title": "Meyer sets, Pisot numbers, and self-similarity in symbolic dynamical systems",
+    "verdict": "ok"
+  },
+  "2404.06405": {
+    "authors": [
+      "Shiven Sinha",
+      "Ameya Prabhu",
+      "Ponnurangam Kumaraguru",
+      "Siddharth Bhat",
+      "Matthias Bethge"
+    ],
+    "published": "2024-04-09T15:54:00Z",
+    "title": "Wu's Method can Boost Symbolic AI to Rival Silver Medalists and AlphaGeometry to Outperform Gold Medalists at IMO Geometry",
+    "verdict": "ok"
+  },
+  "2404.11794": {
+    "authors": [
+      "Benjamin S. Manning",
+      "Kehang Zhu",
+      "John J. Horton"
+    ],
+    "published": "2024-04-17T23:02:43Z",
+    "title": "Automated Social Science: Language Models as Scientist and Subjects",
+    "verdict": "ok"
+  },
+  "2404.12534": {
+    "authors": [
+      "Peiyang Song",
+      "Kaiyu Yang",
+      "Anima Anandkumar"
+    ],
+    "published": "2024-04-18T22:54:08Z",
+    "title": "Lean Copilot: Large Language Models as Copilots for Theorem Proving in Lean",
+    "verdict": "ok"
+  },
+  "2404.16130": {
+    "authors": [
+      "Darren Edge",
+      "Ha Trinh",
+      "Newman Cheng",
+      "Joshua Bradley",
+      "Alex Chao",
+      "Apurva Mody",
+      "Steven Truitt",
+      "Dasha Metropolitansky",
+      "Robert Osazuwa Ness",
+      "Jonathan Larson"
+    ],
+    "published": "2024-04-24T18:38:11Z",
+    "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+    "verdict": "ok"
+  },
+  "2405.05945": {
+    "authors": [
+      "Peng Gao",
+      "Le Zhuo",
+      "Dongyang Liu",
+      "Ruoyi Du",
+      "Xu Luo",
+      "Longtian Qiu",
+      "Yuhang Zhang",
+      "Chen Lin",
+      "Rongjie Huang",
+      "Shijie Geng",
+      "Renrui Zhang",
+      "Junlin Xi",
+      "Wenqi Shao",
+      "Zhengkai Jiang",
+      "Tianshuo Yang",
+      "Weicai Ye",
+      "He Tong",
+      "Jingwen He",
+      "Yu Qiao",
+      "Hongsheng Li"
+    ],
+    "published": "2024-05-09T17:35:16Z",
+    "title": "Lumina-T2X: Transforming Text into Any Modality, Resolution, and Duration via Flow-based Large Diffusion Transformers",
+    "verdict": "ok"
+  },
+  "2405.06624": {
+    "authors": [
+      "David \"davidad\" Dalrymple",
+      "Joar Skalse",
+      "Yoshua Bengio",
+      "Stuart Russell",
+      "Max Tegmark",
+      "Sanjit Seshia",
+      "Steve Omohundro",
+      "Christian Szegedy",
+      "Ben Goldhaber",
+      "Nora Ammann",
+      "Alessandro Abate",
+      "Joe Halpern",
+      "Clark Barrett",
+      "Ding Zhao",
+      "Tan Zhi-Xuan",
+      "Jeannette Wing",
+      "Joshua Tenenbaum"
+    ],
+    "published": "2024-05-10T17:38:32Z",
+    "title": "Towards Guaranteed Safe AI: A Framework for Ensuring Robust and Reliable AI Systems",
+    "verdict": "ok"
+  },
+  "2405.07987": {
+    "authors": [
+      "Minyoung Huh",
+      "Brian Cheung",
+      "Tongzhou Wang",
+      "Phillip Isola"
+    ],
+    "published": "2024-05-13T17:58:30Z",
+    "title": "The Platonic Representation Hypothesis",
+    "verdict": "ok"
+  },
+  "2405.10637": {
+    "authors": [
+      "Haoyi Wu",
+      "Kewei Tu"
+    ],
+    "published": "2024-05-17T08:59:46Z",
+    "title": "Layer-Condensed KV Cache for Efficient Inference of Large Language Models",
+    "verdict": "ok"
+  },
+  "2405.14616": {
+    "authors": [
+      "Shiyu Wang",
+      "Haixu Wu",
+      "Xiaoming Shi",
+      "Tengge Hu",
+      "Huakun Luo",
+      "Lintao Ma",
+      "James Y. Zhang",
+      "Jun Zhou"
+    ],
+    "published": "2024-05-23T14:27:07Z",
+    "title": "TimeMixer: Decomposable Multiscale Mixing for Time Series Forecasting",
+    "verdict": "ok"
+  },
+  "2405.14860": {
+    "authors": [
+      "Joshua Engels",
+      "Eric J. Michaud",
+      "Isaac Liao",
+      "Wes Gurnee",
+      "Max Tegmark"
+    ],
+    "published": "2024-05-23T17:59:04Z",
+    "title": "Not All Language Model Features Are One-Dimensionally Linear",
+    "verdict": "ok"
+  },
+  "2405.15943": {
+    "authors": [
+      "Adam S. Shai",
+      "Sarah E. Marzen",
+      "Lucas Teixeira",
+      "Alexander Gietelink Oldenziel",
+      "Paul M. Riechers"
+    ],
+    "published": "2024-05-24T21:14:10Z",
+    "title": "Transformers represent belief state geometry in their residual stream",
+    "verdict": "ok"
+  },
+  "2406.11717": {
+    "authors": [
+      "Andy Arditi",
+      "Oscar Obeso",
+      "Aaquib Syed",
+      "Daniel Paleka",
+      "Nina Panickssery",
+      "Wes Gurnee",
+      "Neel Nanda"
+    ],
+    "published": "2024-06-17T16:36:12Z",
+    "title": "Refusal in Language Models Is Mediated by a Single Direction",
+    "verdict": "ok"
+  },
+  "2406.13352": {
+    "authors": [
+      "Edoardo Debenedetti",
+      "Jie Zhang",
+      "Mislav Balunović",
+      "Luca Beurer-Kellner",
+      "Marc Fischer",
+      "Florian Tramèr"
+    ],
+    "published": "2024-06-19T08:55:56Z",
+    "title": "AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents",
+    "verdict": "ok"
+  },
+  "2406.13564": {
+    "authors": [
+      "Vedaant Jain",
+      "Felipe dos Santos Alves Feitosa",
+      "Gabriel Kreiman"
+    ],
+    "published": "2024-06-19T13:51:40Z",
+    "title": "HumorDB: Can AI understand graphical humor?",
+    "verdict": "ok"
+  },
+  "2406.17557": {
+    "authors": [
+      "Guilherme Penedo",
+      "Hynek Kydlíček",
+      "Loubna Ben allal",
+      "Anton Lozhkov",
+      "Margaret Mitchell",
+      "Colin Raffel",
+      "Leandro Von Werra",
+      "Thomas Wolf"
+    ],
+    "published": "2024-06-25T13:50:56Z",
+    "title": "The FineWeb Datasets: Decanting the Web for the Finest Text Data at Scale",
+    "verdict": "ok"
+  },
+  "2406.18518": {
+    "authors": [
+      "Zuxin Liu",
+      "Thai Hoang",
+      "Jianguo Zhang",
+      "Ming Zhu",
+      "Tian Lan",
+      "Shirley Kokane",
+      "Juntao Tan",
+      "Weiran Yao",
+      "Zhiwei Liu",
+      "Yihao Feng",
+      "Rithesh Murthy",
+      "Liangwei Yang",
+      "Silvio Savarese",
+      "Juan Carlos Niebles",
+      "Huan Wang",
+      "Shelby Heinecke",
+      "Caiming Xiong"
+    ],
+    "published": "2024-06-26T17:49:11Z",
+    "title": "APIGen: Automated Pipeline for Generating Verifiable and Diverse Function-Calling Datasets",
+    "verdict": "ok"
+  },
+  "2406.18583": {
+    "authors": [
+      "Le Zhuo",
+      "Ruoyi Du",
+      "Han Xiao",
+      "Yangguang Li",
+      "Dongyang Liu",
+      "Rongjie Huang",
+      "Wenze Liu",
+      "Lirui Zhao",
+      "Fu-Yun Wang",
+      "Zhanyu Ma",
+      "Xu Luo",
+      "Zehan Wang",
+      "Kaipeng Zhang",
+      "Xiangyang Zhu",
+      "Si Liu",
+      "Xiangyu Yue",
+      "Dingning Liu",
+      "Wanli Ouyang",
+      "Ziwei Liu",
+      "Yu Qiao",
+      "Hongsheng Li",
+      "Peng Gao"
+    ],
+    "published": "2024-06-05T17:53:26Z",
+    "title": "Lumina-Next: Making Lumina-T2X Stronger and Faster with Next-DiT",
+    "verdict": "ok"
+  },
+  "2407.10759": {
+    "authors": [
+      "Yunfei Chu",
+      "Jin Xu",
+      "Qian Yang",
+      "Haojie Wei",
+      "Xipin Wei",
+      "Zhifang Guo",
+      "Yichong Leng",
+      "Yuanjun Lv",
+      "Jinzheng He",
+      "Junyang Lin",
+      "Chang Zhou",
+      "Jingren Zhou"
+    ],
+    "published": "2024-07-15T14:38:09Z",
+    "title": "Qwen2-Audio Technical Report",
+    "verdict": "ok"
+  },
+  "2407.16780": {
+    "authors": [
+      "Natalia Roszyk",
+      "Robert Ślepaczuk"
+    ],
+    "published": "2024-07-23T18:28:16Z",
+    "title": "The Hybrid Forecast of S&P 500 Volatility ensembled from VIX, GARCH and LSTM models",
+    "verdict": "ok"
+  },
+  "2407.20479": {
+    "authors": [
+      "Ian Erik Varatalu",
+      "Margus Veanes",
+      "Juhan-Peep Ernits"
+    ],
+    "published": "2024-07-30T00:51:03Z",
+    "title": "RE#: High Performance Derivative-Based Regex Matching with Intersection, Complement and Lookarounds",
+    "verdict": "ok"
+  },
+  "2408.03314": {
+    "authors": [
+      "Charlie Snell",
+      "Jaehoon Lee",
+      "Kelvin Xu",
+      "Aviral Kumar"
+    ],
+    "published": "2024-08-06T17:35:05Z",
+    "title": "Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters",
+    "verdict": "ok"
+  },
+  "2408.15232": {
+    "authors": [
+      "Yucheng Jiang",
+      "Yijia Shao",
+      "Dekun Ma",
+      "Sina J. Semnani",
+      "Monica S. Lam"
+    ],
+    "published": "2024-08-27T17:50:03Z",
+    "title": "Into the Unknown Unknowns: Engaged Human Learning through Participation in Language Model Agent Conversations",
+    "verdict": "ok"
+  },
+  "2409.09298": {
+    "authors": [
+      "Chin-Chia Michael Yeh",
+      "Audrey Der",
+      "Uday Singh Saini",
+      "Vivian Lai",
+      "Yan Zheng",
+      "Junpeng Wang",
+      "Xin Dai",
+      "Zhongfang Zhuang",
+      "Yujie Fan",
+      "Huiyuan Chen",
+      "Prince Osei Aboagye",
+      "Liang Wang",
+      "Wei Zhang",
+      "Eamonn Keogh"
+    ],
+    "published": "2024-09-14T04:22:45Z",
+    "title": "Matrix Profile for Anomaly Detection on Multidimensional Time Series",
+    "verdict": "ok"
+  },
+  "2410.05258": {
+    "authors": [
+      "Tianzhu Ye",
+      "Li Dong",
+      "Yuqing Xia",
+      "Yutao Sun",
+      "Yi Zhu",
+      "Gao Huang",
+      "Furu Wei"
+    ],
+    "published": "2024-10-07T17:57:38Z",
+    "title": "Differential Transformer",
+    "verdict": "ok"
+  },
+  "2410.07095": {
+    "authors": [
+      "Jun Shern Chan",
+      "Neil Chowdhury",
+      "Oliver Jaffe",
+      "James Aung",
+      "Dane Sherburn",
+      "Evan Mays",
+      "Giulio Starace",
+      "Kevin Liu",
+      "Leon Maksin",
+      "Tejal Patwardhan",
+      "Lilian Weng",
+      "Aleksander Mądry"
+    ],
+    "published": "2024-10-09T17:34:27Z",
+    "title": "MLE-bench: Evaluating Machine Learning Agents on Machine Learning Engineering",
+    "verdict": "ok"
+  },
+  "2410.17517": {
+    "authors": [
+      "Karthik Soma",
+      "Yann Bouteiller",
+      "Heiko Hamann",
+      "Giovanni Beltrame"
+    ],
+    "published": "2024-10-23T02:49:37Z",
+    "title": "The Hive Mind is a Single Reinforcement Learning Agent",
+    "verdict": "ok"
+  },
+  "2410.19062": {
+    "authors": [
+      "Avantika Agarwal",
+      "Shalev Ben-David"
+    ],
+    "published": "2024-10-24T18:12:03Z",
+    "title": "Oracle Separations for the Quantum-Classical Polynomial Hierarchy",
+    "verdict": "ok"
+  },
+  "2410.19278": {
+    "authors": [
+      "Eoin Farrell",
+      "Yeu-Tong Lau",
+      "Arthur Conmy"
+    ],
+    "published": "2024-10-25T03:21:14Z",
+    "title": "Applying sparse autoencoders to unlearn knowledge in language models",
+    "verdict": "ok"
+  },
+  "2410.19750": {
+    "authors": [
+      "Yuxiao Li",
+      "Eric J. Michaud",
+      "David D. Baek",
+      "Joshua Engels",
+      "Xiaoqing Sun",
+      "Max Tegmark"
+    ],
+    "published": "2024-10-10T17:58:47Z",
+    "title": "The Geometry of Concepts: Sparse Autoencoder Feature Structure",
+    "verdict": "ok"
+  },
+  "2410.22706": {
+    "authors": [
+      "Zhengyang Chi",
+      "Junbin Gao",
+      "Chao Wang"
+    ],
+    "published": "2024-10-30T05:34:46Z",
+    "title": "Graph Signal Processing for Global Stock Market Realized Volatility Forecasting",
+    "verdict": "ok"
+  },
+  "2411.15124": {
+    "authors": [
+      "Nathan Lambert",
+      "Jacob Morrison",
+      "Valentina Pyatkin",
+      "Shengyi Huang",
+      "Hamish Ivison",
+      "Faeze Brahman",
+      "Lester James V. Miranda",
+      "Alisa Liu",
+      "Nouha Dziri",
+      "Shane Lyu",
+      "Yuling Gu",
+      "Saumya Malik",
+      "Victoria Graf",
+      "Jena D. Hwang",
+      "Jiangjiang Yang",
+      "Ronan Le Bras",
+      "Oyvind Tafjord",
+      "Chris Wilhelm",
+      "Luca Soldaini",
+      "Noah A. Smith",
+      "Yizhong Wang",
+      "Pradeep Dasigi",
+      "Hannaneh Hajishirzi"
+    ],
+    "published": "2024-11-22T18:44:04Z",
+    "title": "Tulu 3: Pushing Frontiers in Open Language Model Post-Training",
+    "verdict": "ok"
+  },
+  "2411.15803": {
+    "authors": [
+      "Thang Pang Ern",
+      "Devandhira Wijaya Wangsa"
+    ],
+    "published": "2024-11-24T12:15:27Z",
+    "title": "A Proof of Ramanujan's Classic $π$ Formula",
+    "verdict": "ok"
+  },
+  "2411.17900": {
+    "authors": [
+      "Suyeol Yun"
+    ],
+    "published": "2024-11-26T21:31:58Z",
+    "title": "Pretrained LLM Adapted with LoRA as a Decision Transformer for Offline RL in Quantitative Trading",
+    "verdict": "ok"
+  },
+  "2412.14570": {
+    "authors": [
+      "Emery Cooper",
+      "Caspar Oesterheld",
+      "Vincent Conitzer"
+    ],
+    "published": "2024-12-19T06:41:06Z",
+    "title": "Characterising Simulation-Based Program Equilibria",
+    "verdict": "ok"
+  },
+  "2412.17729": {
+    "authors": [
+      "Ruiqi He",
+      "Yushu He",
+      "Longju Bai",
+      "Jiarui Liu",
+      "Zhenjie Sun",
+      "Zenghao Tang",
+      "He Wang",
+      "Hanchen Xia",
+      "Rada Mihalcea",
+      "Naihao Deng"
+    ],
+    "published": "2024-12-23T17:19:58Z",
+    "title": "Chumor 2.0: Towards Benchmarking Chinese Humor Understanding",
+    "verdict": "ok"
+  },
+  "2412.20138": {
+    "authors": [
+      "Yijia Xiao",
+      "Edward Sun",
+      "Di Luo",
+      "Wei Wang"
+    ],
+    "published": "2024-12-28T12:54:06Z",
+    "title": "TradingAgents: Multi-Agents LLM Financial Trading Framework",
+    "verdict": "ok"
+  },
+  "2501.12948": {
+    "authors": [
+      "DeepSeek-AI",
+      "Daya Guo",
+      "Dejian Yang",
+      "Haowei Zhang",
+      "Junxiao Song",
+      "Peiyi Wang",
+      "Qihao Zhu",
+      "Runxin Xu",
+      "Ruoyu Zhang",
+      "Shirong Ma",
+      "Xiao Bi",
+      "Xiaokang Zhang",
+      "Xingkai Yu",
+      "Yu Wu",
+      "Z. F. Wu",
+      "Zhibin Gou",
+      "Zhihong Shao",
+      "Zhuoshu Li",
+      "Ziyi Gao",
+      "Aixin Liu",
+      "Bing Xue",
+      "Bingxuan Wang",
+      "Bochao Wu",
+      "Bei Feng",
+      "Chengda Lu",
+      "Chenggang Zhao",
+      "Chengqi Deng",
+      "Chenyu Zhang",
+      "Chong Ruan",
+      "Damai Dai",
+      "Deli Chen",
+      "Dongjie Ji",
+      "Erhang Li",
+      "Fangyun Lin",
+      "Fucong Dai",
+      "Fuli Luo",
+      "Guangbo Hao",
+      "Guanting Chen",
+      "Guowei Li",
+      "H. Zhang",
+      "Han Bao",
+      "Hanwei Xu",
+      "Haocheng Wang",
+      "Honghui Ding",
+      "Huajian Xin",
+      "Huazuo Gao",
+      "Hui Qu",
+      "Hui Li",
+      "Jianzhong Guo",
+      "Jiashi Li",
+      "Jiawei Wang",
+      "Jingchang Chen",
+      "Jingyang Yuan",
+      "Junjie Qiu",
+      "Junlong Li",
+      "J. L. Cai",
+      "Jiaqi Ni",
+      "Jian Liang",
+      "Jin Chen",
+      "Kai Dong",
+      "Kai Hu",
+      "Kaige Gao",
+      "Kang Guan",
+      "Kexin Huang",
+      "Kuai Yu",
+      "Lean Wang",
+      "Lecong Zhang",
+      "Liang Zhao",
+      "Litong Wang",
+      "Liyue Zhang",
+      "Lei Xu",
+      "Leyi Xia",
+      "Mingchuan Zhang",
+      "Minghua Zhang",
+      "Minghui Tang",
+      "Meng Li",
+      "Miaojun Wang",
+      "Mingming Li",
+      "Ning Tian",
+      "Panpan Huang",
+      "Peng Zhang",
+      "Qiancheng Wang",
+      "Qinyu Chen",
+      "Qiushi Du",
+      "Ruiqi Ge",
+      "Ruisong Zhang",
+      "Ruizhe Pan",
+      "Runji Wang",
+      "R. J. Chen",
+      "R. L. Jin",
+      "Ruyi Chen",
+      "Shanghao Lu",
+      "Shangyan Zhou",
+      "Shanhuang Chen",
+      "Shengfeng Ye",
+      "Shiyu Wang",
+      "Shuiping Yu",
+      "Shunfeng Zhou",
+      "Shuting Pan",
+      "S. S. Li",
+      "Shuang Zhou",
+      "Shaoqing Wu",
+      "Shengfeng Ye",
+      "Tao Yun",
+      "Tian Pei",
+      "Tianyu Sun",
+      "T. Wang",
+      "Wangding Zeng",
+      "Wanjia Zhao",
+      "Wen Liu",
+      "Wenfeng Liang",
+      "Wenjun Gao",
+      "Wenqin Yu",
+      "Wentao Zhang",
+      "W. L. Xiao",
+      "Wei An",
+      "Xiaodong Liu",
+      "Xiaohan Wang",
+      "Xiaokang Chen",
+      "Xiaotao Nie",
+      "Xin Cheng",
+      "Xin Liu",
+      "Xin Xie",
+      "Xingchao Liu",
+      "Xinyu Yang",
+      "Xinyuan Li",
+      "Xuecheng Su",
+      "Xuheng Lin",
+      "X. Q. Li",
+      "Xiangyue Jin",
+      "Xiaojin Shen",
+      "Xiaosha Chen",
+      "Xiaowen Sun",
+      "Xiaoxiang Wang",
+      "Xinnan Song",
+      "Xinyi Zhou",
+      "Xianzu Wang",
+      "Xinxia Shan",
+      "Y. K. Li",
+      "Y. Q. Wang",
+      "Y. X. Wei",
+      "Yang Zhang",
+      "Yanhong Xu",
+      "Yao Li",
+      "Yao Zhao",
+      "Yaofeng Sun",
+      "Yaohui Wang",
+      "Yi Yu",
+      "Yichao Zhang",
+      "Yifan Shi",
+      "Yiliang Xiong",
+      "Ying He",
+      "Yishi Piao",
+      "Yisong Wang",
+      "Yixuan Tan",
+      "Yiyang Ma",
+      "Yiyuan Liu",
+      "Yongqiang Guo",
+      "Yuan Ou",
+      "Yuduan Wang",
+      "Yue Gong",
+      "Yuheng Zou",
+      "Yujia He",
+      "Yunfan Xiong",
+      "Yuxiang Luo",
+      "Yuxiang You",
+      "Yuxuan Liu",
+      "Yuyang Zhou",
+      "Y. X. Zhu",
+      "Yanhong Xu",
+      "Yanping Huang",
+      "Yaohui Li",
+      "Yi Zheng",
+      "Yuchen Zhu",
+      "Yunxian Ma",
+      "Ying Tang",
+      "Yukun Zha",
+      "Yuting Yan",
+      "Z. Z. Ren",
+      "Zehui Ren",
+      "Zhangli Sha",
+      "Zhe Fu",
+      "Zhean Xu",
+      "Zhenda Xie",
+      "Zhengyan Zhang",
+      "Zhewen Hao",
+      "Zhicheng Ma",
+      "Zhigang Yan",
+      "Zhiyu Wu",
+      "Zihui Gu",
+      "Zijia Zhu",
+      "Zijun Liu",
+      "Zilin Li",
+      "Ziwei Xie",
+      "Ziyang Song",
+      "Zizheng Pan",
+      "Zhen Huang",
+      "Zhipeng Xu",
+      "Zhongyu Zhang",
+      "Zhen Zhang"
+    ],
+    "published": "2025-01-22T15:19:35Z",
+    "title": "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning",
+    "verdict": "ok"
+  },
+  "2501.16496": {
+    "authors": [
+      "Lee Sharkey",
+      "Bilal Chughtai",
+      "Joshua Batson",
+      "Jack Lindsey",
+      "Jeff Wu",
+      "Lucius Bushnaq",
+      "Nicholas Goldowsky-Dill",
+      "Stefan Heimersheim",
+      "Alejandro Ortega",
+      "Joseph Bloom",
+      "Stella Biderman",
+      "Adria Garriga-Alonso",
+      "Arthur Conmy",
+      "Neel Nanda",
+      "Jessica Rumbelow",
+      "Martin Wattenberg",
+      "Nandi Schoots",
+      "Joseph Miller",
+      "Eric J. Michaud",
+      "Stephen Casper",
+      "Max Tegmark",
+      "William Saunders",
+      "David Bau",
+      "Eric Todd",
+      "Atticus Geiger",
+      "Mor Geva",
+      "Jesse Hoogland",
+      "Daniel Murfet",
+      "Tom McGrath"
+    ],
+    "published": "2025-01-27T20:57:18Z",
+    "title": "Open Problems in Mechanistic Interpretability",
+    "verdict": "ok"
+  },
+  "2502.00731": {
+    "authors": [
+      "Shivani Goel",
+      "Rashi Lunia",
+      "Anwesh Ray"
+    ],
+    "published": "2025-02-02T09:32:21Z",
+    "title": "Diophantine approximation and the subspace theorem",
+    "verdict": "ok"
+  },
+  "2502.00873": {
+    "authors": [
+      "Subhash Kantamneni",
+      "Max Tegmark"
+    ],
+    "published": "2025-02-02T18:55:26Z",
+    "title": "Language Models Use Trigonometry to Do Addition",
+    "verdict": "ok"
+  },
+  "2502.03438": {
+    "authors": [
+      "Ran Xin",
+      "Chenguang Xi",
+      "Jie Yang",
+      "Feng Chen",
+      "Hang Wu",
+      "Xia Xiao",
+      "Yifan Sun",
+      "Shen Zheng",
+      "Kai Shen"
+    ],
+    "published": "2025-02-05T18:33:36Z",
+    "title": "BFS-Prover: Scalable Best-First Tree Search for LLM-based Automatic Theorem Proving",
+    "verdict": "ok"
+  },
+  "2502.07640": {
+    "authors": [
+      "Yong Lin",
+      "Shange Tang",
+      "Bohan Lyu",
+      "Jiayun Wu",
+      "Hongzhou Lin",
+      "Kaiyu Yang",
+      "Jia Li",
+      "Mengzhou Xia",
+      "Danqi Chen",
+      "Sanjeev Arora",
+      "Chi Jin"
+    ],
+    "published": "2025-02-11T15:27:35Z",
+    "title": "Goedel-Prover: A Frontier Model for Open-Source Automated Theorem Proving",
+    "verdict": "ok"
+  },
+  "2502.13923": {
+    "authors": [
+      "Shuai Bai",
+      "Keqin Chen",
+      "Xuejing Liu",
+      "Jialin Wang",
+      "Wenbin Ge",
+      "Sibo Song",
+      "Kai Dang",
+      "Peng Wang",
+      "Shijie Wang",
+      "Jun Tang",
+      "Humen Zhong",
+      "Yuanzhi Zhu",
+      "Mingkun Yang",
+      "Zhaohai Li",
+      "Jianqiang Wan",
+      "Pengfei Wang",
+      "Wei Ding",
+      "Zheren Fu",
+      "Yiheng Xu",
+      "Jiabo Ye",
+      "Xi Zhang",
+      "Tianbao Xie",
+      "Zesen Cheng",
+      "Hang Zhang",
+      "Zhibo Yang",
+      "Haiyang Xu",
+      "Junyang Lin"
+    ],
+    "published": "2025-02-19T18:00:14Z",
+    "title": "Qwen2.5-VL Technical Report",
+    "verdict": "ok"
+  },
+  "2502.16982": {
+    "authors": [
+      "Jingyuan Liu",
+      "Jianlin Su",
+      "Xingcheng Yao",
+      "Zhejun Jiang",
+      "Guokun Lai",
+      "Yulun Du",
+      "Yidao Qin",
+      "Weixin Xu",
+      "Enzhe Lu",
+      "Junjie Yan",
+      "Yanru Chen",
+      "Huabin Zheng",
+      "Yibo Liu",
+      "Shaowei Liu",
+      "Bohong Yin",
+      "Weiran He",
+      "Han Zhu",
+      "Yuzhi Wang",
+      "Jianzhou Wang",
+      "Mengnan Dong",
+      "Zheng Zhang",
+      "Yongsheng Kang",
+      "Hao Zhang",
+      "Xinran Xu",
+      "Yutao Zhang",
+      "Yuxin Wu",
+      "Xinyu Zhou",
+      "Zhilin Yang"
+    ],
+    "published": "2025-02-24T09:12:29Z",
+    "title": "Muon is Scalable for LLM Training",
+    "verdict": "ok"
+  },
+  "2502.18834": {
+    "authors": [
+      "Yifan Hu",
+      "Yuante Li",
+      "Peiyuan Liu",
+      "Yuxia Zhu",
+      "Naiqi Li",
+      "Tao Dai",
+      "Shu-tao Xia",
+      "Dawei Cheng",
+      "Changjun Jiang"
+    ],
+    "published": "2025-02-26T05:19:16Z",
+    "title": "FinTSB: A Comprehensive and Practical Benchmark for Financial Time Series Forecasting",
+    "verdict": "ok"
+  },
+  "2503.03205": {
+    "authors": [
+      "Ruida Wang",
+      "Rui Pan",
+      "Yuxin Li",
+      "Jipeng Zhang",
+      "Yizhen Jia",
+      "Shizhe Diao",
+      "Renjie Pi",
+      "Junjie Hu",
+      "Tong Zhang"
+    ],
+    "published": "2025-03-05T05:50:31Z",
+    "title": "MA-LoT: Model-Collaboration Lean-based Long Chain-of-Thought Reasoning enhances Formal Theorem Proving",
+    "verdict": "ok"
+  },
+  "2503.03730": {
+    "authors": [
+      "David D. Baek",
+      "Max Tegmark"
+    ],
+    "published": "2025-03-05T18:40:19Z",
+    "title": "Towards Understanding Distilled Reasoning Models: A Representational Approach",
+    "verdict": "ok"
+  },
+  "2503.06928": {
+    "authors": [
+      "Yanlong Wang",
+      "Jian Xu",
+      "Tiantian Gao",
+      "Hongkang Zhang",
+      "Shao-Lun Huang",
+      "Danny Dongning Sun",
+      "Xiao-Ping Zhang"
+    ],
+    "published": "2025-03-10T05:19:13Z",
+    "title": "FinTSBridge: A New Evaluation Suite for Real-world Financial Prediction with Advanced Time Series Models",
+    "verdict": "ok"
+  },
+  "2503.07565": {
+    "authors": [
+      "Linqi Zhou",
+      "Stefano Ermon",
+      "Jiaming Song"
+    ],
+    "published": "2025-03-10T17:37:39Z",
+    "title": "Inductive Moment Matching",
+    "verdict": "ok"
+  },
+  "2503.13395": {
+    "authors": [
+      "Erik Hoel"
+    ],
+    "published": "2025-03-17T17:28:46Z",
+    "title": "Causal Emergence 2.0: Quantifying emergent complexity",
+    "verdict": "ok"
+  },
+  "2503.18813": {
+    "authors": [
+      "Edoardo Debenedetti",
+      "Ilia Shumailov",
+      "Tianqi Fan",
+      "Jamie Hayes",
+      "Nicholas Carlini",
+      "Daniel Fabian",
+      "Christoph Kern",
+      "Chongyang Shi",
+      "Andreas Terzis",
+      "Florian Tramèr"
+    ],
+    "published": "2025-03-24T15:54:10Z",
+    "title": "Defeating Prompt Injections by Design",
+    "verdict": "ok"
+  },
+  "2503.23278": {
+    "authors": [
+      "Xinyi Hou",
+      "Yanjie Zhao",
+      "Shenao Wang",
+      "Haoyu Wang"
+    ],
+    "published": "2025-03-30T01:58:22Z",
+    "title": "Model Context Protocol (MCP): Landscape, Security Threats, and Future Research Directions",
+    "verdict": "ok"
+  },
+  "2503.23303": {
+    "authors": [
+      "Nandakishor M"
+    ],
+    "published": "2025-03-30T03:56:26Z",
+    "title": "SalesRLAgent: A Reinforcement Learning Approach for Real-Time Sales Conversion Prediction and Optimization",
+    "verdict": "ok"
+  },
+  "2504.09380": {
+    "authors": [
+      "Jingyi Wei",
+      "Steve Yang",
+      "Zhenyu Cui"
+    ],
+    "published": "2025-04-13T00:04:15Z",
+    "title": "Unified GARCH-Recurrent Neural Network in Financial Volatility Forecasting",
+    "verdict": "ok"
+  },
+  "2504.11354": {
+    "authors": [
+      "Haiming Wang",
+      "Mert Unsal",
+      "Xiaohan Lin",
+      "Mantas Baksys",
+      "Junqi Liu",
+      "Marco Dos Santos",
+      "Flood Sung",
+      "Marina Vinyes",
+      "Zhenzhe Ying",
+      "Zekai Zhu",
+      "Jianqiao Lu",
+      "Hugues de Saxcé",
+      "Bolton Bailey",
+      "Chendong Song",
+      "Chenjun Xiao",
+      "Dehao Zhang",
+      "Ebony Zhang",
+      "Frederick Pu",
+      "Han Zhu",
+      "Jiawei Liu",
+      "Jonas Bayer",
+      "Julien Michel",
+      "Longhui Yu",
+      "Léo Dreyfus-Schmidt",
+      "Lewis Tunstall",
+      "Luigi Pagani",
+      "Moreira Machado",
+      "Pauline Bourigault",
+      "Ran Wang",
+      "Stanislas Polu",
+      "Thibaut Barroyer",
+      "Wen-Ding Li",
+      "Yazhe Niu",
+      "Yann Fleureau",
+      "Yangyang Hu",
+      "Zhouliang Yu",
+      "Zihan Wang",
+      "Zhilin Yang",
+      "Zhengying Liu",
+      "Jia Li"
+    ],
+    "published": "2025-04-15T16:23:44Z",
+    "title": "Kimina-Prover Preview: Towards Large Formal Reasoning Models with Reinforcement Learning",
+    "verdict": "ok"
+  },
+  "2504.18530": {
+    "authors": [
+      "Joshua Engels",
+      "David D. Baek",
+      "Subhash Kantamneni",
+      "Max Tegmark"
+    ],
+    "published": "2025-04-25T17:54:27Z",
+    "title": "Scaling Laws For Scalable Oversight",
+    "verdict": "ok"
+  },
+  "2504.21801": {
+    "authors": [
+      "Z. Z. Ren",
+      "Zhihong Shao",
+      "Junxiao Song",
+      "Huajian Xin",
+      "Haocheng Wang",
+      "Wanjia Zhao",
+      "Liyue Zhang",
+      "Zhe Fu",
+      "Qihao Zhu",
+      "Dejian Yang",
+      "Z. F. Wu",
+      "Zhibin Gou",
+      "Shirong Ma",
+      "Hongxuan Tang",
+      "Yuxuan Liu",
+      "Wenjun Gao",
+      "Daya Guo",
+      "Chong Ruan"
+    ],
+    "published": "2025-04-30T16:57:48Z",
+    "title": "DeepSeek-Prover-V2: Advancing Formal Mathematical Reasoning via Reinforcement Learning for Subgoal Decomposition",
+    "verdict": "ok"
+  },
+  "2505.05758": {
+    "authors": [
+      "Azim Ospanov",
+      "Farzan Farnia",
+      "Roozbeh Yousefzadeh"
+    ],
+    "published": "2025-05-09T03:38:31Z",
+    "title": "APOLLO: Automated LLM and Lean Collaboration for Advanced Formal Reasoning",
+    "verdict": "ok"
+  },
+  "2505.10559": {
+    "authors": [
+      "Ziming Liu",
+      "Yizhou Liu",
+      "Jeff Gore",
+      "Max Tegmark"
+    ],
+    "published": "2025-05-15T17:59:22Z",
+    "title": "Neural Thermodynamic Laws for Large Language Model Training",
+    "verdict": "ok"
+  },
+  "2505.11163": {
+    "authors": [
+      "Anubha Goel",
+      "Puneet Pasricha",
+      "Martin Magris",
+      "Juho Kanniainen"
+    ],
+    "published": "2025-05-16T12:07:17Z",
+    "title": "Foundation Time-Series AI Model for Realized Volatility Forecasting",
+    "verdict": "ok"
+  },
+  "2505.15155": {
+    "authors": [
+      "Yuante Li",
+      "Xu Yang",
+      "Xiao Yang",
+      "Minrui Xu",
+      "Xisen Wang",
+      "Weiqing Liu",
+      "Jiang Bian"
+    ],
+    "published": "2025-05-21T06:20:56Z",
+    "title": "R&D-Agent-Quant: A Multi-Agent Framework for Data-Centric Factors and Model Joint Optimization",
+    "verdict": "ok"
+  },
+  "2505.18903": {
+    "authors": [
+      "Valentin Barriere",
+      "Nahuel Gomez",
+      "Leo Hemamou",
+      "Sofia Callejas",
+      "Brian Ravenet"
+    ],
+    "published": "2025-05-24T23:31:52Z",
+    "title": "StandUp4AI: A New Multilingual Dataset for Humor Detection in Stand-up Comedy Videos",
+    "verdict": "ok"
+  },
+  "2506.15679": {
+    "authors": [
+      "Xiaoqing Sun",
+      "Alessandro Stolfo",
+      "Joshua Engels",
+      "Ben Wu",
+      "Senthooran Rajamanoharan",
+      "Mrinmaya Sachan",
+      "Max Tegmark"
+    ],
+    "published": "2025-06-18T17:59:35Z",
+    "title": "Dense SAE Latents Are Features, Not Bugs",
+    "verdict": "ok"
+  },
+  "2506.15692": {
+    "authors": [
+      "Jaehyun Nam",
+      "Jinsung Yoon",
+      "Jiefeng Chen",
+      "Jinwoo Shin",
+      "Sercan Ö. Arık",
+      "Tomas Pfister"
+    ],
+    "published": "2025-05-27T18:11:25Z",
+    "title": "MLE-STAR: Machine Learning Engineering Agent via Search and Targeted Refinement",
+    "verdict": "ok"
+  },
+  "2506.15740": {
+    "authors": [
+      "Jonathan Kutasov",
+      "Yuqi Sun",
+      "Paul Colognese",
+      "Teun van der Weij",
+      "Linda Petrini",
+      "Chen Bo Calvin Zhang",
+      "John Hughes",
+      "Xiang Deng",
+      "Henry Sleight",
+      "Tyler Tracy",
+      "Buck Shlegeris",
+      "Joe Benton"
+    ],
+    "published": "2025-06-17T15:46:15Z",
+    "title": "SHADE-Arena: Evaluating Sabotage and Monitoring in LLM Agents",
+    "verdict": "ok"
+  },
+  "2506.19823": {
+    "authors": [
+      "Miles Wang",
+      "Tom Dupré la Tour",
+      "Olivia Watkins",
+      "Alex Makelov",
+      "Ryan A. Chi",
+      "Samuel Miserendino",
+      "Jeffrey Wang",
+      "Achyuta Rajaram",
+      "Johannes Heidecke",
+      "Tejal Patwardhan",
+      "Dan Mossing"
+    ],
+    "published": "2025-06-24T17:38:21Z",
+    "title": "Persona Features Control Emergent Misalignment",
+    "verdict": "ok"
+  },
+  "2507.05169": {
+    "authors": [
+      "Eric Xing",
+      "Mingkai Deng",
+      "Jinyu Hou"
+    ],
+    "published": "2025-07-07T16:23:46Z",
+    "title": "Critique of World Model",
+    "verdict": "ok"
+  },
+  "2507.08649": {
+    "authors": [
+      "Xingguang Ji",
+      "Yahui Liu",
+      "Qi Wang",
+      "Jingyuan Zhang",
+      "Yang Yue",
+      "Rui Shi",
+      "Chenxi Sun",
+      "Fuzheng Zhang",
+      "Guorui Zhou",
+      "Kun Gai"
+    ],
+    "published": "2025-07-11T14:53:14Z",
+    "title": "Leanabell-Prover-V2: Verifier-integrated Reasoning for Formal Theorem Proving via Reinforcement Learning",
+    "verdict": "ok"
+  },
+  "2507.15225": {
+    "authors": [
+      "Yichi Zhou",
+      "Jianqiu Zhao",
+      "Yongxin Zhang",
+      "Bohan Wang",
+      "Siran Wang",
+      "Luoxin Chen",
+      "Jiahui Wang",
+      "Haowei Chen",
+      "Allan Jie",
+      "Xinbo Zhang",
+      "Haocheng Wang",
+      "Luong Trung",
+      "Rong Ye",
+      "Phan Nhat Hoang",
+      "Huishuai Zhang",
+      "Peng Sun",
+      "Hang Li"
+    ],
+    "published": "2025-07-21T03:56:35Z",
+    "title": "Solving Formal Math Problems by Decomposition and Iterative Reflection",
+    "verdict": "ok"
+  },
+  "2507.21476": {
+    "authors": [
+      "Reuben Narad",
+      "Siddharth Suresh",
+      "Jiayi Chen",
+      "Pine S. L. Dysart-Bricken",
+      "Bob Mankoff",
+      "Robert Nowak",
+      "Jifan Zhang",
+      "Lalit Jain"
+    ],
+    "published": "2025-07-29T03:44:43Z",
+    "title": "Which LLMs Get the Joke? Probing Non-STEM Reasoning Abilities with HumorBench",
+    "verdict": "ok"
+  },
+  "2508.02324": {
+    "authors": [
+      "Chenfei Wu",
+      "Jiahao Li",
+      "Jingren Zhou",
+      "Junyang Lin",
+      "Kaiyuan Gao",
+      "Kun Yan",
+      "Sheng-ming Yin",
+      "Shuai Bai",
+      "Xiao Xu",
+      "Yilei Chen",
+      "Yuxiang Chen",
+      "Zecheng Tang",
+      "Zekai Zhang",
+      "Zhengyi Wang",
+      "An Yang",
+      "Bowen Yu",
+      "Chen Cheng",
+      "Dayiheng Liu",
+      "Deqing Li",
+      "Hang Zhang",
+      "Hao Meng",
+      "Hu Wei",
+      "Jingyuan Ni",
+      "Kai Chen",
+      "Kuan Cao",
+      "Liang Peng",
+      "Lin Qu",
+      "Minggang Wu",
+      "Peng Wang",
+      "Shuting Yu",
+      "Tingkun Wen",
+      "Wensen Feng",
+      "Xiaoxiao Xu",
+      "Yi Wang",
+      "Yichang Zhang",
+      "Yongqiang Zhu",
+      "Yujia Wu",
+      "Yuxuan Cai",
+      "Zenan Liu"
+    ],
+    "published": "2025-08-04T11:49:20Z",
+    "title": "Qwen-Image Technical Report",
+    "verdict": "ok"
+  },
+  "2508.03961": {
+    "authors": [
+      "Nikhil Bansal",
+      "Haotian Jiang"
+    ],
+    "published": "2025-08-05T22:54:28Z",
+    "title": "Decoupling via Affine Spectral-Independence: Beck-Fiala and Komlós Bounds Beyond Banaszczyk",
+    "verdict": "ok"
+  },
+  "2509.06493": {
+    "authors": [
+      "Ran Xin",
+      "Zeyu Zheng",
+      "Yanchen Nie",
+      "Kun Yuan",
+      "Xia Xiao"
+    ],
+    "published": "2025-09-08T09:54:18Z",
+    "title": "Scaling up Multi-Turn Off-Policy RL and Multi-Agent Tree Search for LLM Step-Provers",
+    "verdict": "ok"
+  },
+  "2509.14185": {
+    "authors": [
+      "Yongji Wang",
+      "Mehdi Bennani",
+      "James Martens",
+      "Sébastien Racanière",
+      "Sam Blackwell",
+      "Alex Matthews",
+      "Stanislav Nikolov",
+      "Gonzalo Cao-Labora",
+      "Daniel S. Park",
+      "Martin Arjovsky",
+      "Daniel Worrall",
+      "Chongli Qin",
+      "Ferran Alet",
+      "Borislav Kozlovskii",
+      "Nenad Tomašev",
+      "Alex Davies",
+      "Pushmeet Kohli",
+      "Tristan Buckmaster",
+      "Bogdan Georgiev",
+      "Javier Gómez-Serrano",
+      "Ray Jiang",
+      "Ching-Yao Lai"
+    ],
+    "published": "2025-09-17T17:18:10Z",
+    "title": "Discovery of Unstable Singularities",
+    "verdict": "ok"
+  },
+  "2509.17765": {
+    "authors": [
+      "Jin Xu",
+      "Zhifang Guo",
+      "Hangrui Hu",
+      "Yunfei Chu",
+      "Xiong Wang",
+      "Jinzheng He",
+      "Yuxuan Wang",
+      "Xian Shi",
+      "Ting He",
+      "Xinfa Zhu",
+      "Yuanjun Lv",
+      "Yongqi Wang",
+      "Dake Guo",
+      "He Wang",
+      "Linhan Ma",
+      "Pei Zhang",
+      "Xinyu Zhang",
+      "Hongkun Hao",
+      "Zishan Guo",
+      "Baosong Yang",
+      "Bin Zhang",
+      "Ziyang Ma",
+      "Xipin Wei",
+      "Shuai Bai",
+      "Keqin Chen",
+      "Xuejing Liu",
+      "Peng Wang",
+      "Mingkun Yang",
+      "Dayiheng Liu",
+      "Xingzhang Ren",
+      "Bo Zheng",
+      "Rui Men",
+      "Fan Zhou",
+      "Bowen Yu",
+      "Jianxin Yang",
+      "Le Yu",
+      "Jingren Zhou",
+      "Junyang Lin"
+    ],
+    "published": "2025-09-22T13:26:24Z",
+    "title": "Qwen3-Omni Technical Report",
+    "verdict": "ok"
+  },
+  "2509.21825": {
+    "authors": [
+      "Jaehyun Nam",
+      "Jinsung Yoon",
+      "Jiefeng Chen",
+      "Raj Sinha",
+      "Jinwoo Shin",
+      "Tomas Pfister"
+    ],
+    "published": "2025-09-26T03:38:12Z",
+    "title": "DS-STAR: Data Science Agent for Solving Diverse Tasks across Heterogeneous Formats and Open-Ended Queries",
+    "verdict": "ok"
+  },
+  "2509.22908": {
+    "authors": [
+      "Sergiu Bursuc",
+      "Theodore Ehrenborg",
+      "Shaowei Lin",
+      "Lacramioara Astefanoaei",
+      "Ionel Emilian Chiosa",
+      "Jure Kukovec",
+      "Alok Singh",
+      "Oliver Butterley",
+      "Adem Bizid",
+      "Quinn Dougherty",
+      "Miranda Zhao",
+      "Max Tan",
+      "Max Tegmark"
+    ],
+    "published": "2025-09-26T20:36:20Z",
+    "title": "A benchmark for vericoding: formally verified program synthesis",
+    "verdict": "ok"
+  },
+  "2509.26507": {
+    "authors": [
+      "Adrian Kosowski",
+      "Przemysław Uznański",
+      "Jan Chorowski",
+      "Zuzanna Stamirowska",
+      "Michał Bartoszkiewicz"
+    ],
+    "published": "2025-09-30T16:49:01Z",
+    "title": "The Dragon Hatchling: The Missing Link between the Transformer and Models of the Brain",
+    "verdict": "ok"
+  },
+  "2510.01237": {
+    "authors": [
+      "Nandakishor M"
+    ],
+    "published": "2025-09-23T18:34:20Z",
+    "title": "Confidence-Aware Routing for Large Language Model Reliability Enhancement: A Multi-Signal Approach to Pre-Generation Hallucination Mitigation",
+    "verdict": "ok"
+  },
+  "2510.01346": {
+    "authors": [
+      "Tudor Achim",
+      "Alex Best",
+      "Alberto Bietti",
+      "Kevin Der",
+      "Mathïs Fédérico",
+      "Sergei Gukov",
+      "Daniel Halpern-Leistner",
+      "Kirsten Henningsgard",
+      "Yury Kudryashov",
+      "Alexander Meiburg",
+      "Martin Michelsen",
+      "Riley Patterson",
+      "Eric Rodriguez",
+      "Laura Scharff",
+      "Vikram Shanker",
+      "Vladmir Sicca",
+      "Hari Sowrirajan",
+      "Aidan Swope",
+      "Matyas Tamas",
+      "Vlad Tenev",
+      "Jonathan Thomm",
+      "Harold Williams",
+      "Lawrence Wu"
+    ],
+    "published": "2025-10-01T18:21:13Z",
+    "title": "Aristotle: IMO-level Automated Theorem Proving",
+    "verdict": "ok"
+  },
+  "2510.02649": {
+    "authors": [
+      "Abel Jansma",
+      "Erik Hoel"
+    ],
+    "published": "2025-10-03T01:05:05Z",
+    "title": "Engineering Emergence",
+    "verdict": "ok"
+  },
+  "2510.18212": {
+    "authors": [
+      "Dan Hendrycks",
+      "Dawn Song",
+      "Christian Szegedy",
+      "Honglak Lee",
+      "Yarin Gal",
+      "Erik Brynjolfsson",
+      "Sharon Li",
+      "Andy Zou",
+      "Lionel Levine",
+      "Bo Han",
+      "Jie Fu",
+      "Ziwei Liu",
+      "Jinwoo Shin",
+      "Kimin Lee",
+      "Mantas Mazeika",
+      "Long Phan",
+      "George Ingebretsen",
+      "Adam Khoja",
+      "Cihang Xie",
+      "Olawale Salaudeen",
+      "Matthias Hein",
+      "Kevin Zhao",
+      "Alexander Pan",
+      "David Duvenaud",
+      "Bo Li",
+      "Steve Omohundro",
+      "Gabriel Alfour",
+      "Max Tegmark",
+      "Kevin McGrew",
+      "Gary Marcus",
+      "Jaan Tallinn",
+      "Eric Schmidt",
+      "Yoshua Bengio"
+    ],
+    "published": "2025-10-21T01:28:35Z",
+    "title": "A Definition of AGI",
+    "verdict": "ok"
+  },
+  "2510.21890": {
+    "authors": [
+      "Chieh-Hsin Lai",
+      "Yang Song",
+      "Dongjun Kim",
+      "Yuki Mitsufuji",
+      "Stefano Ermon"
+    ],
+    "published": "2025-10-24T02:29:02Z",
+    "title": "The Principles of Diffusion Models",
+    "verdict": "ok"
+  },
+  "2511.07312": {
+    "authors": [
+      "Samuel Sokota",
+      "Eugene Vinitsky",
+      "Hengyuan Hu",
+      "Zhiyuan Fan",
+      "J. Zico Kolter",
+      "Gabriele Farina"
+    ],
+    "published": "2025-11-10T17:13:41Z",
+    "title": "Scalable Decision Making for Games of Imperfect Information",
+    "verdict": "ok"
+  },
+  "2511.18397": {
+    "authors": [
+      "Monte MacDiarmid",
+      "Benjamin Wright",
+      "Jonathan Uesato",
+      "Joe Benton",
+      "Jon Kutasov",
+      "Sara Price",
+      "Naia Bouscal",
+      "Sam Bowman",
+      "Trenton Bricken",
+      "Alex Cloud",
+      "Carson Denison",
+      "Johannes Gasteiger",
+      "Ryan Greenblatt",
+      "Jan Leike",
+      "Jack Lindsey",
+      "Vlad Mikulik",
+      "Ethan Perez",
+      "Alex Rodrigues",
+      "Drake Thomas",
+      "Albert Webson",
+      "Daniel Ziegler",
+      "Evan Hubinger"
+    ],
+    "published": "2025-11-23T10:50:02Z",
+    "title": "Natural Emergent Misalignment from Reward Hacking in Production RL",
+    "verdict": "ok"
+  },
+  "2511.19797": {
+    "authors": [
+      "Linqi Zhou",
+      "Mathias Parger",
+      "Ayaan Haque",
+      "Jiaming Song"
+    ],
+    "published": "2025-11-24T23:55:45Z",
+    "title": "Terminal Velocity Matching",
+    "verdict": "ok"
+  },
+  "2512.17260": {
+    "authors": [
+      "Jiangjie Chen",
+      "Wenxiang Chen",
+      "Jiacheng Du",
+      "Jinyi Hu",
+      "Zhicheng Jiang",
+      "Allan Jie",
+      "Xiaoran Jin",
+      "Xing Jin",
+      "Chenggang Li",
+      "Wenlei Shi",
+      "Zhihong Wang",
+      "Mingxuan Wang",
+      "Chenrui Wei",
+      "Shufa Wei",
+      "Huajian Xin",
+      "Fan Yang",
+      "Weihao Gao",
+      "Zheng Yuan",
+      "Tianyang Zhan",
+      "Zeyu Zheng",
+      "Tianxi Zhou",
+      "Thomas Hanwen Zhu"
+    ],
+    "published": "2025-12-19T06:19:55Z",
+    "title": "Seed-Prover 1.5: Mastering Undergraduate-Level Theorem Proving via Learning from Experience",
+    "verdict": "ok"
+  },
+  "2601.02484": {
+    "authors": [
+      "Matthew D. Schwartz"
+    ],
+    "published": "2026-01-05T19:00:10Z",
+    "title": "Resummation of the C-Parameter Sudakov Shoulder Using Effective Field Theory",
+    "verdict": "ok"
+  },
+  "2601.04602": {
+    "authors": [
+      "Jack Fanshawe",
+      "Rumi Masih",
+      "Alexander Cameron"
+    ],
+    "published": "2026-01-08T05:16:06Z",
+    "title": "Forecasting Equity Correlations with Hybrid Transformer Graph Neural Network",
+    "verdict": "ok"
+  },
+  "2601.13953": {
+    "authors": [
+      "Gorgi Pavlov"
+    ],
+    "published": "2026-01-20T13:26:52Z",
+    "title": "Differentiable Logic Synthesis: Spectral Coefficient Selection via Sinkhorn-Constrained Composition",
+    "verdict": "ok"
+  },
+  "2601.21337": {
+    "authors": [
+      "Xian Shi",
+      "Xiong Wang",
+      "Zhifang Guo",
+      "Yongqi Wang",
+      "Pei Zhang",
+      "Xinyu Zhang",
+      "Zishan Guo",
+      "Hongkun Hao",
+      "Yu Xi",
+      "Baosong Yang",
+      "Jin Xu",
+      "Jingren Zhou",
+      "Junyang Lin"
+    ],
+    "published": "2026-01-29T06:58:13Z",
+    "title": "Qwen3-ASR Technical Report",
+    "verdict": "ok"
+  },
+  "2602.02385": {
+    "authors": [
+      "Adam Shai",
+      "Loren Amdahl-Culleton",
+      "Casper L. Christensen",
+      "Henry R. Bigelow",
+      "Fernando E. Rosas",
+      "Alexander B. Boyd",
+      "Eric A. Alt",
+      "Kyle J. Ray",
+      "Paul M. Riechers"
+    ],
+    "published": "2026-02-02T17:49:06Z",
+    "title": "Transformers learn factored representations",
+    "verdict": "ok"
+  },
+  "2602.05095": {
+    "authors": [
+      "Evan Chen",
+      "Chris Cummins",
+      "Ben Eltschig",
+      "Dejan Grubisic",
+      "Leopold Haller",
+      "Letong Hong",
+      "Andranik Kurghinyan",
+      "Kenny Lau",
+      "Hugh Leather",
+      "Seewoo Lee",
+      "Aram Markosyan",
+      "Ken Ono",
+      "Manooshree Patel",
+      "Gaurang Pendharkar",
+      "Vedant Rathi",
+      "Alex Schneidman",
+      "Volker Seeker",
+      "Shubho Sengupta",
+      "Ishan Sinha",
+      "Jimmy Xin",
+      "Jujian Zhang"
+    ],
+    "published": "2026-02-04T22:27:01Z",
+    "title": "Dead ends in square-free digit walks",
+    "verdict": "ok"
+  },
+  "2602.18307": {
+    "authors": [
+      "Yutong Xin",
+      "Qiaochu Chen",
+      "Greg Durrett",
+      "Işil Dillig"
+    ],
+    "published": "2026-02-20T16:05:06Z",
+    "title": "VeriSoftBench: Repository-Scale Formal Verification Benchmarks for Lean",
+    "verdict": "ok"
+  },
+  "2602.21012": {
+    "authors": [
+      "Yoshua Bengio",
+      "Stephen Clare",
+      "Carina Prunkl",
+      "Maksym Andriushchenko",
+      "Ben Bucknall",
+      "Malcolm Murray",
+      "Rishi Bommasani",
+      "Stephen Casper",
+      "Tom Davidson",
+      "Raymond Douglas",
+      "David Duvenaud",
+      "Philip Fox",
+      "Usman Gohar",
+      "Rose Hadshar",
+      "Anson Ho",
+      "Tiancheng Hu",
+      "Cameron Jones",
+      "Sayash Kapoor",
+      "Atoosa Kasirzadeh",
+      "Sam Manning",
+      "Nestor Maslej",
+      "Vasilios Mavroudis",
+      "Conor McGlynn",
+      "Richard Moulange",
+      "Jessica Newman",
+      "Kwan Yee Ng",
+      "Patricia Paskov",
+      "Shalaleh Rismani",
+      "Girish Sastry",
+      "Elizabeth Seger",
+      "Scott Singer",
+      "Charlotte Stix",
+      "Lucia Velasco",
+      "Nicole Wheeler",
+      "Daron Acemoglu",
+      "Vincent Conitzer",
+      "Thomas G. Dietterich",
+      "Fredrik Heintz",
+      "Geoffrey Hinton",
+      "Nick Jennings",
+      "Susan Leavy",
+      "Teresa Ludermir",
+      "Vidushi Marda",
+      "Helen Margetts",
+      "John McDermid",
+      "Jane Munga",
+      "Arvind Narayanan",
+      "Alondra Nelson",
+      "Clara Neppel",
+      "Sarvapali D. Ramchurn",
+      "Stuart Russell",
+      "Marietje Schaake",
+      "Bernhard Schölkopf",
+      "Alvaro Soto",
+      "Lee Tiedrich",
+      "Gaël Varoquaux",
+      "Andrew Yao",
+      "Ya-Qin Zhang",
+      "Leandro Angelo Aguirre",
+      "Olubunmi Ajala",
+      "Fahad Albalawi",
+      "Noora AlMalek",
+      "Christian Busch",
+      "Jonathan Collas",
+      "André Carlos Ponce de Leon Ferreira de Carvalho",
+      "Amandeep Gill",
+      "Ahmet Halit Hatip",
+      "Juha Heikkilä",
+      "Chris Johnson",
+      "Gill Jolly",
+      "Ziv Katzir",
+      "Mary N. Kerema",
+      "Hiroaki Kitano",
+      "Antonio Krüger",
+      "Kyoung Mu Lee",
+      "José Ramón López Portillo",
+      "Aoife McLysaght",
+      "Oleksii Molchanovskyi",
+      "Andrea Monti",
+      "Mona Nemer",
+      "Nuria Oliver",
+      "Raquel Pezoa",
+      "Audrey Plonk",
+      "Balaraman Ravindran",
+      "Hammam Riza",
+      "Crystal Rugege",
+      "Haroon Sheikh",
+      "Denise Wong",
+      "Yi Zeng",
+      "Liming Zhu",
+      "Daniel Privitera",
+      "Sören Mindermann"
+    ],
+    "published": "2026-02-24T15:30:29Z",
+    "title": "International AI Safety Report 2026",
+    "verdict": "ok"
+  },
+  "2603.03257": {
+    "authors": [
+      "Sahar Diskin",
+      "Philip Easo",
+      "Ritvik Ramanan Radhakrishnan",
+      "Benny Sudakov",
+      "Vincent Tassion"
+    ],
+    "published": "2026-03-03T18:50:46Z",
+    "title": "Supercritical sharpness of percolation",
+    "verdict": "ok"
+  },
+  "2603.09078": {
+    "authors": [
+      "Shuangfei Zhai"
+    ],
+    "published": "2026-03-10T01:39:31Z",
+    "title": "Exclusive Self Attention",
+    "verdict": "ok"
+  },
+  "2603.15388": {
+    "authors": [
+      "Yanning Dai",
+      "Yuhui Wang",
+      "Dylan R. Ashley",
+      "Jürgen Schmidhuber"
+    ],
+    "published": "2026-03-16T15:03:57Z",
+    "title": "Efficient Morphology-Control Co-Design via Stackelberg Proximal Policy Optimization",
+    "verdict": "ok"
+  },
+  "2603.15506": {
+    "authors": [
+      "Raeid Saqur",
+      "Christoph Bergmeir",
+      "Blanka Horvath",
+      "Daniel Schmidt",
+      "Frank Rudzicz",
+      "Terry Lyons"
+    ],
+    "published": "2026-03-16T16:34:26Z",
+    "title": "Seeking SOTA: Time-Series Forecasting Must Adopt Taxonomy-Specific Evaluation to Dispel Illusory Gains",
+    "verdict": "ok"
+  },
+  "2603.17759": {
+    "authors": [
+      "Ahmed Sharshar",
+      "Hosam Elgendy",
+      "Saad El Dine Ahmed",
+      "Yasser Rohaim",
+      "Yuxia Wang"
+    ],
+    "published": "2026-03-18T14:21:10Z",
+    "title": "Harm or Humor: A Multimodal, Multilingual Benchmark for Overt and Covert Harmful Humor",
+    "verdict": "ok"
+  },
+  "2604.05984": {
+    "authors": [
+      "Scott Armstrong",
+      "Julia Kempe"
+    ],
+    "published": "2026-04-07T15:12:20Z",
+    "title": "Formalization of De Giorgi--Nash--Moser Theory in Lean",
+    "verdict": "ok"
+  },
+  "2604.11791": {
+    "authors": [
+      "Hugh Blayney",
+      "Álvaro Arroyo",
+      "Johan Obando-Ceron",
+      "Pablo Samuel Castro",
+      "Aaron Courville",
+      "Michael M. Bronstein",
+      "Xiaowen Dong"
+    ],
+    "published": "2026-04-13T17:55:36Z",
+    "title": "A Mechanistic Analysis of Looped Reasoning Language Models",
+    "verdict": "ok"
+  },
+  "2605.09184": {
+    "authors": [
+      "Fabio Rovai"
+    ],
+    "published": "2026-05-09T21:49:21Z",
+    "title": "Open Ontologies: Tool-Augmented Ontology Engineering with Stable Matching Alignment",
+    "verdict": "ok"
+  },
+  "2605.11887": {
+    "authors": [
+      "Boyi Deng",
+      "Xu Wang",
+      "Yaoning Wang",
+      "Yu Wan",
+      "Yubo Ma",
+      "Baosong Yang",
+      "Haoran Wei",
+      "Jialong Tang",
+      "Huan Lin",
+      "Ruize Gao",
+      "Tianhao Li",
+      "Qian Cao",
+      "Xuancheng Ren",
+      "Xiaodong Deng",
+      "An Yang",
+      "Fei Huang",
+      "Dayiheng Liu",
+      "Jingren Zhou"
+    ],
+    "published": "2026-05-12T10:01:06Z",
+    "title": "Qwen-Scope: Turning Sparse Features into Development Tools for Large Language Models",
+    "verdict": "ok"
+  },
+  "2605.13171": {
+    "authors": [
+      "Moritz Firsching",
+      "Paul Lezeau",
+      "Salvatore Mercuri",
+      "Miklós Z. Horváth",
+      "Yaël Dillies",
+      "Calle Sönne",
+      "Eric Wieser",
+      "Fred Zhang",
+      "Thomas Hubert",
+      "Blaise Agüera y Arcas",
+      "Pushmeet Kohli"
+    ],
+    "published": "2026-05-13T08:33:15Z",
+    "title": "Formal Conjectures: An Open and Evolving Benchmark for Verified Discovery in Mathematics",
+    "verdict": "ok"
+  },
+  "2605.22763": {
+    "authors": [
+      "George Tsoukalas",
+      "Anton Kovsharov",
+      "Sergey Shirobokov",
+      "Anja Surina",
+      "Moritz Firsching",
+      "Gergely Bérczi",
+      "Francisco J. R. Ruiz",
+      "Arun Suggala",
+      "Adam Zsolt Wagner",
+      "Eric Wieser",
+      "Lei Yu",
+      "Aja Huang",
+      "Miklós Z. Horváth",
+      "Andrew Ferraiuolo",
+      "Henryk Michalewski",
+      "Edward Lockhart",
+      "Codrut Grosu",
+      "Thomas Hubert",
+      "Matej Balog",
+      "Pushmeet Kohli",
+      "Swarat Chaudhuri"
+    ],
+    "published": "2026-05-21T17:24:57Z",
+    "title": "Advancing Mathematics Research with AI-Driven Formal Proof Search",
+    "verdict": "ok"
+  },
+  "2605.28600": {
+    "authors": [
+      "Yixiao Huang",
+      "Hanlin Zhu",
+      "Zixuan Wang",
+      "Jiantao Jiao",
+      "Stuart Russell",
+      "Somayeh Sojoudi",
+      "Song Mei"
+    ],
+    "published": "2026-05-27T15:17:06Z",
+    "title": "Transformers Provably Learn to Internalize Chain-of-Thought",
+    "verdict": "ok"
+  },
+  "2606.03979": {
+    "authors": [
+      "Ali Behrouz",
+      "Farnoosh Hashemi",
+      "Adel Javanmard",
+      "Vahab Mirrokni"
+    ],
+    "published": "2026-06-02T17:56:55Z",
+    "title": "Language Models Need Sleep: Learning to Self-Modify and Consolidate Memories",
+    "verdict": "ok"
+  },
+  "2606.07352": {
+    "authors": [
+      "Chiara Marletto",
+      "David Deutsch",
+      "Vlatko Vedral"
+    ],
+    "published": "2026-06-05T15:02:12Z",
+    "title": "Tests of constructor theory",
+    "verdict": "ok"
+  },
+  "2606.12431": {
+    "authors": [
+      "Tye Lidman"
+    ],
+    "published": "2026-05-15T14:44:09Z",
+    "title": "The unknotting number of 11n102 is 2",
+    "verdict": "ok"
+  },
+  "2606.16926": {
+    "authors": [
+      "Daniel Csillag",
+      "Rodrigo Schuller",
+      "Pedro Dall'Antonia",
+      "Leonidas Guibas",
+      "Luiz Velho",
+      "Tiago Novello"
+    ],
+    "published": "2026-06-15T16:27:25Z",
+    "title": "Functional Gradient Descent with Adaptive Representations",
+    "verdict": "ok"
+  },
+  "2606.23179": {
+    "authors": [
+      "Joe Germany",
+      "Elie Abdo",
+      "Joseph Bakarji"
+    ],
+    "published": "2026-06-22T11:17:09Z",
+    "title": "EML Trees Are Universal Approximators",
+    "verdict": "ok"
+  },
+  "2607.00341": {
+    "authors": [
+      "Hengyu Fu",
+      "Tianyu Guo",
+      "Zixuan Wang",
+      "Hanlin Zhu",
+      "Jason D. Lee",
+      "Jiantao Jiao",
+      "Stuart Russell",
+      "Song Mei"
+    ],
+    "published": "2026-07-01T02:32:02Z",
+    "title": "DiscoLoop: Looping Discrete Embeddings and Continuous Hidden States for Multi-hop Reasoning",
+    "verdict": "ok"
+  },
+  "2607.01544": {
+    "authors": [
+      "Kenny Lau",
+      "Seewoo Lee",
+      "Ken Ono"
+    ],
+    "published": "2026-07-01T23:45:41Z",
+    "title": "Formalized $q$-series: The Rogers-Ramanujan Identities and Beyond",
+    "verdict": "ok"
+  },
+  "2607.05291": {
+    "authors": [
+      "Alessio Brini"
+    ],
+    "published": "2026-07-06T16:30:41Z",
+    "title": "Forecasting Realized Volatility with Time Series Foundation Models: A Comparison with Econometric Benchmarks",
+    "verdict": "ok"
+  },
+  "2607.08012": {
+    "authors": [
+      "Nivasini Ananthakrishnan",
+      "Mark Bedaywi",
+      "Michael I. Jordan",
+      "Stuart Russell",
+      "Nika Haghtalab"
+    ],
+    "published": "2026-07-09T00:38:42Z",
+    "title": "Provably Optimal Learning Algorithms for Assistance Games",
+    "verdict": "ok"
+  },
+  "2607.15459": {
+    "authors": [
+      "Eduardo C. Garrido-Merchán"
+    ],
+    "published": "2026-07-16T21:10:27Z",
+    "title": "From Black Box to Executable Logic: Explainable Reinforcement Learning through Prolog Expert Systems",
+    "verdict": "ok"
+  },
+  "2607.21367": {
+    "authors": [
+      "Jinshi Fu",
+      "Li Gao",
+      "Sang-Jun Park"
+    ],
+    "published": "2026-07-23T14:31:25Z",
+    "title": "A solution to 2-copy distillability of Werner states",
+    "verdict": "ok"
+  },
+  "2607.23307": {
+    "authors": [
+      "Yuansi Chen",
+      "Boaz Klartag"
+    ],
+    "published": "2026-07-25T17:48:30Z",
+    "title": "Digesting the proof of the sharp thin-shell inequality",
+    "verdict": "ok"
+  },
+  "2607.24164": {
+    "authors": [
+      "Brayden Letwin"
+    ],
+    "published": "2026-07-27T08:45:35Z",
+    "title": "The KLS constant is $O(\\log^{1/4} n)$",
+    "verdict": "ok"
+  },
+  "2607.24309": {
+    "authors": [
+      "Thomas C. Fraser",
+      "Felix Huber",
+      "Balázs Pozsgay",
+      "István Vona"
+    ],
+    "published": "2026-07-27T11:51:18Z",
+    "title": "On the two-copy distillability of Werner states and a new partial trace inequality",
+    "verdict": "ok"
+  },
+  "2607.24479": {
+    "authors": [
+      "Kishor Bharti",
+      "Rishikesh Gajjala",
+      "Tobias Haug"
+    ],
+    "published": "2026-07-27T14:14:26Z",
+    "title": "Two-copy nondistillability of Werner states: sharp partial-trace inequalities and finite-copy extensions",
+    "verdict": "ok"
+  },
+  "2608.08538": {
+    "authors": [
+      "Xiaoyu Huang",
+      "Blake Jackson",
+      "Kyu-Hwan Lee",
+      "Bjorn Poonen",
+      "Rachel Pries",
+      "Shaowu Zhang"
+    ],
+    "published": "2026-08-09T07:27:22Z",
+    "title": "The Mathieu group $M_{23}$ is a Galois group over $\\mathbb{Q}$",
+    "verdict": "ok"
+  },
+  "2608.09888": {
+    "authors": [
+      "Björn Engdahl",
+      "Adrian Kosowski",
+      "Jan Chorowski",
+      "Zuzanna Stamirowska",
+      "Przemysław Uznański",
+      "Junlin Jiang",
+      "Rohan Phadke",
+      "Remigiusz Kinas",
+      "Richard Zhong"
+    ],
+    "published": "2026-08-10T17:39:16Z",
+    "title": "BDH-CQ: In-Context Learning with Recurrent Latent Reasoning",
+    "verdict": "ok"
+  },
+  "2608.11015": {
+    "authors": [
+      "Sona Team",
+      "Alexandr Udeneev",
+      "Aleksei Krasilnikov",
+      "Alexey Nadtochiy",
+      "Andrey Semenov",
+      "Andrey Tsyrkunov",
+      "Anna Krivonos",
+      "Anna Lipkina",
+      "Artem Matveev",
+      "Daniil Burlakov",
+      "Daniil Leshchev",
+      "Daria Tikhonovich",
+      "Denis Burshtein",
+      "Ekaterina Dmitrieva",
+      "Eugene Krofto",
+      "Grigorii Khlystov",
+      "Ilya Murzin",
+      "Kirill Golovko",
+      "Ksenia Sycheva",
+      "Leonid Dmitriev",
+      "Mariia Rozaeva",
+      "Mariia Ulianova",
+      "Mikhail Sandul",
+      "Nikolai Savushkin",
+      "Oleg Sorokin",
+      "Roman Odobesku",
+      "Semyon Panenko",
+      "Sergei Liamaev",
+      "Sergei Makeev",
+      "Vadim Shilov",
+      "Veronika Ivanova",
+      "Viktor Yanush",
+      "Vladimir Baikalov",
+      "Vladislav Dodonov",
+      "Vladislav Tytskiy"
+    ],
+    "published": "2026-08-11T14:58:26Z",
+    "title": "Sona Technical Report",
+    "verdict": "ok"
+  },
+  "2608.13522": {
+    "authors": [
+      "Zhe Ye",
+      "Hantao Lou",
+      "Yuechun Sun",
+      "Peiyang Song",
+      "Zhengxu Yan",
+      "Timothe Kasriel",
+      "Qingyang Zhang",
+      "Kaiyu Yang",
+      "Soonho Kong",
+      "Jingxuan He",
+      "Dawn Song"
+    ],
+    "published": "2026-08-13T17:41:27Z",
+    "title": "Vero: Can AI Agents Build Formally Verified Software Repositories?",
+    "verdict": "ok"
+  },
+  "2608.13637": {
+    "authors": [
+      "Levent Alpöge",
+      "Ralph Furman"
+    ],
+    "published": "2026-08-13T17:44:42Z",
+    "title": "More than two thirds of the zeta zeros are simple and on the critical line",
+    "verdict": "ok"
+  },
+  "2608.14611": {
+    "authors": [
+      "Stephen Casper",
+      "Oskar Galeev",
+      "Yoshua Bengio",
+      "Mohan Kankanhalli",
+      "Lee Wan Sie",
+      "Tegan Maharaj",
+      "Chris Meserole",
+      "Luke Ong",
+      "Stuart Russell",
+      "Dawn Song",
+      "Max Tegmark",
+      "Brian Tse",
+      "Xue Lan",
+      "Andrew Yao",
+      "Zhang Ya-Qin",
+      "Zhou Bowen",
+      "Imane Bello",
+      "Kwan Yee Ng",
+      "Vanessa Wilfred",
+      "Erica Liaw",
+      "Lee Chein Inn",
+      "Lin Wanxuan",
+      "Ng En Qi",
+      "Jonathan Lee",
+      "José Villalobos",
+      "Abhishek Aggarwal",
+      "Adam Gleave",
+      "Alan Chan",
+      "Alex Leung",
+      "Alvin Kwock",
+      "Anthony Tung",
+      "Arisa Siong",
+      "Arthur Tea",
+      "Ben Bucknall",
+      "Benjamin Weinstein-Raun",
+      "He Bing Sheng",
+      "Liu Bo",
+      "Bryan Kian Hsiang Low",
+      "Chris Ngo",
+      "Clement Neo",
+      "Cyrus Hodes",
+      "Dan Hendrycks",
+      "Daniel Ross",
+      "Liu Dapeng",
+      "Denise Wong",
+      "Djordje Zikelic",
+      "Elham Tabassi",
+      "Fabien Le Voyer",
+      "Fazl Barez",
+      "Gabriel Nicholas",
+      "Henry Papadatos",
+      "Jaan Tallinn",
+      "James Petrie",
+      "Xu Jia",
+      "Shao Jing",
+      "Jonathan Barry",
+      "Julia Chen",
+      "Sun Jun",
+      "Karson Elmgren",
+      "Kat Lyness",
+      "Katherine Lee",
+      "Kristy Loke",
+      "Lee Kwee Geak",
+      "Leslie Teo",
+      "Meng Ling Yu",
+      "Lisa Soder",
+      "Madhulika Srikumar",
+      "Malcolm Murray",
+      "Mark Brakel",
+      "Mark Nitzberg",
+      "Mary Phuong",
+      "Matthew Jagielski",
+      "Max Fenkell",
+      "Miro Plueckebaum",
+      "Kim Myuhng Joo",
+      "Hu Naying",
+      "Neil Davison",
+      "Nicolas Miailhe",
+      "Niki Iliadis",
+      "Nur Syahidah Sahrom",
+      "Ong Chen Hui",
+      "Pradeep Varakantham",
+      "Rebecca Finlay",
+      "Renata Dwan",
+      "Robert Opp",
+      "Rumman Chowdhury",
+      "Saad Siddiqui",
+      "Sabina Nong",
+      "Sam Ramadori",
+      "Sami Jawhar",
+      "Samuel Boger",
+      "Sara Hooker",
+      "Ying Shao Wei",
+      "Sebastian Hallensleben",
+      "Shinyuk Kang",
+      "Sophie Toura",
+      "Sreejith Balakrishnan",
+      "Stephanie Kasaon",
+      "Stephen Clare",
+      "Summer Yue",
+      "Sunny Yuqing Sun",
+      "Supheakmungkol Sarin",
+      "Tian Tian",
+      "Tim Schreier",
+      "Tori Westerhoff",
+      "Urvashi Aneja",
+      "Wayne Tee",
+      "Lu Wei",
+      "Xu Wei",
+      "Zhang Wenxuan",
+      "Hu Xia",
+      "Yang Xiaofang",
+      "Pan Xudong",
+      "Xiao Yajun",
+      "Yifan Jia",
+      "Tan Yong Khiam",
+      "Yuejin Du",
+      "Yuma Kurihara",
+      "Tan Zhi Xuan",
+      "Sören Mindermann"
+    ],
+    "published": "2026-07-09T03:00:37Z",
+    "title": "The 2026 Singapore Consensus on Global AI Safety Research Priorities",
+    "verdict": "ok"
+  },
+  "2608.16753": {
+    "authors": [
+      "Terence Tao"
+    ],
+    "published": "2026-08-17T15:59:47Z",
+    "title": "Mathematics in the age of AI",
+    "verdict": "ok"
+  },
+  "2608.18486": {
+    "authors": [
+      "Wenbo Zhang",
+      "Xiang Ren"
+    ],
+    "published": "2026-08-19T03:24:51Z",
+    "title": "WhiteMatter: All-to-All Cross-Layer Connections via KV Source Mixing",
+    "verdict": "ok"
+  },
+  "2608.22870": {
+    "authors": [
+      "Yuta Inoue",
+      "Ken-ichi Kawarabayashi",
+      "Rintaro Matsuo",
+      "Atsuyuki Miyashita",
+      "Bojan Mohar",
+      "Tomohiro Sonobe"
+    ],
+    "published": "2026-08-24T06:56:24Z",
+    "title": "Three-edge-coloring apex cubic graphs",
+    "verdict": "ok"
+  },
+  "2608.29530": {
+    "authors": [
+      "R. Thomas McCoy",
+      "Paul Soulos",
+      "Tal Linzen",
+      "Paul Smolensky"
+    ],
+    "published": "2026-08-30T03:32:13Z",
+    "title": "The Emergent Symbolic Structure of Artificial Neural Networks",
+    "verdict": "ok"
+  },
+  "2609.02882": {
+    "authors": [
+      "Youness Lamzouri"
+    ],
+    "published": "2026-09-02T17:56:49Z",
+    "title": "A new proof that more than $2/3$ of the zeros of the Riemann zeta function are simple and on the critical line",
+    "verdict": "ok"
+  },
+  "2609.11189": {
+    "authors": [
+      "Shengtao Guo",
+      "Ethan X. Fang",
+      "Junwei Lu"
+    ],
+    "published": "2026-09-10T07:54:44Z",
+    "title": "Vector Balancing via Directional Total Variation",
+    "verdict": "ok"
+  },
+  "2609.11801": {
+    "authors": [
+      "Ayhan Suleymanzade",
+      "Chanhyuk Lee",
+      "Floor Eijkelboom",
+      "Nicholas M. Boffi",
+      "İsmail İlkan Ceylan",
+      "Jinwoo Kim"
+    ],
+    "published": "2026-09-10T16:52:54Z",
+    "title": "Thinking with Looped Flows",
+    "verdict": "ok"
+  },
+  "2609.11912": {
+    "authors": [
+      "Patrick Becker",
+      "Matthias Greger",
+      "Dominik Peters"
+    ],
+    "published": "2026-09-10T17:57:06Z",
+    "title": "Existence of the Core in Approval-Based Committee Elections",
+    "verdict": "ok"
+  },
+  "2609.14555": {
+    "authors": [
+      "Sahil Singla"
+    ],
+    "published": "2026-09-13T14:44:34Z",
+    "title": "The Matroid Secretary Conjecture is True",
+    "verdict": "ok"
+  },
+  "2609.14858": {
+    "authors": [
+      "Tong Zheng",
+      "Xidong Wu",
+      "Zheng Zhang",
+      "Zhankui He",
+      "Chaoyi Zhang",
+      "Benjamin Coleman",
+      "Ruoqiao Wei",
+      "Di Bai",
+      "Haolin Liu",
+      "Rui Liu",
+      "Xue Wang",
+      "Yue Zhuan",
+      "Wang-Cheng Kang",
+      "Renkai Xiang",
+      "Heng Huang",
+      "Xinwu Cheng",
+      "Yunsong Guo"
+    ],
+    "published": "2026-09-14T00:10:47Z",
+    "title": "Dream-RSI: Recursive Self-Improvement through Evolving Worlds",
+    "verdict": "ok"
+  },
+  "2609.15979": {
+    "authors": [
+      "Christian Coester",
+      "Elias Koutsoupias",
+      "Marek Zbysiński"
+    ],
+    "published": "2026-09-14T17:58:11Z",
+    "title": "The $k$-server conjecture is true",
+    "verdict": "ok"
+  },
+  "2609.16247": {
+    "authors": [
+      "Valen Tagliabue",
+      "Leonard Dung",
+      "Cameron Berg"
+    ],
+    "published": "2026-09-14T19:13:30Z",
+    "title": "The Pain Axis: LLMs Represent Self-Directed Harm and Act on It",
+    "verdict": "ok"
+  },
+  "2609.17390": {
+    "authors": [
+      "Hector Pasten"
+    ],
+    "published": "2026-09-15T16:27:32Z",
+    "title": "Improved bounds for Szpiro's conjecture",
+    "verdict": "ok"
+  },
+  "2609.20979": {
+    "authors": [
+      "Sankeerth Rao Karingula",
+      "Shachar Lovett"
+    ],
+    "published": "2026-09-17T18:33:03Z",
+    "title": "An elementary proof of the Komlós conjecture",
+    "verdict": "ok"
+  },
+  "2610.01447": {
+    "authors": [
+      "Zhao Song",
+      "Xinzhi Zhang"
+    ],
+    "published": "2026-10-01T10:43:04Z",
+    "title": "An $O(1)$ Bound for the KLS Constant",
+    "verdict": "ok"
+  },
+  "2610.05474": {
+    "authors": [
+      "Pierre Bizeul",
+      "Boaz Klartag",
+      "Joseph Lehec"
+    ],
+    "published": "2026-10-04T19:30:34Z",
+    "title": "Presenting a proof of the Kannan-Lovasz-Simonovits conjecture",
+    "verdict": "ok"
+  },
+  "2610.06783": {
+    "authors": [
+      "Josh Alman",
+      "Virginia Vassilevska Williams"
+    ],
+    "published": "2026-10-05T17:44:29Z",
+    "title": "Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs",
+    "verdict": "ok"
+  },
+  "2610.13793": {
+    "authors": [
+      "Nibedita Ghosh"
+    ],
+    "published": "2026-10-09T16:07:16Z",
+    "title": "Analysis of an inexact Schwarz domain decomposition method in 3D",
+    "verdict": "ok"
+  },
+  "2610.15217": {
+    "authors": [
+      "Nathanael L. Ackerman",
+      "Cameron E. Freer",
+      "Robin W. Knight"
+    ],
+    "published": "2026-10-10T23:12:39Z",
+    "title": "A counterexample to Vaught's Conjecture for $L_{ω_1,ω}$",
+    "verdict": "ok"
+  },
+  "2610.15496": {
+    "authors": [
+      "Simon Josef Durstewitz",
+      "Denis Buehler"
+    ],
+    "published": "2026-10-11T09:52:42Z",
+    "title": "Concept Representations in Vector Space: Quantifying Sharedness and Idiosyncrasy of Meaning",
+    "verdict": "ok"
+  },
+  "2610.18860": {
+    "authors": [
+      "Xin Gao",
+      "Yifan Yang",
+      "Xin Li",
+      "Pan Wang",
+      "Yan Li",
+      "Muzhao Tian",
+      "Mingxi Cheng",
+      "Bei Liu",
+      "Kai Qiu",
+      "Qi Dai",
+      "Dong Chen",
+      "Yue Dong",
+      "Leandros Tassiulas",
+      "Rex Ying",
+      "Ji Li",
+      "Chong Luo"
+    ],
+    "published": "2026-10-13T17:59:31Z",
+    "title": "AesCode: Aesthetic Code Generation with Decoupled Cross-Modal Rewards",
+    "verdict": "ok"
+  },
+  "2610.25184": {
+    "authors": [
+      "Simon Josef Durstewitz"
+    ],
+    "published": "2026-10-18T11:12:23Z",
+    "title": "Concept Representations in Vector Space: Toward an Interdisciplinary Study of Meaning Variation",
+    "verdict": "ok"
+  },
+  "2610.30557": {
+    "authors": [
+      "Yebo Feng",
+      "Jingyang Dai",
+      "Liangrui Pan",
+      "Nelson Lau",
+      "Jiahua Xu",
+      "Yang Liu"
+    ],
+    "published": "2026-10-22T00:22:47Z",
+    "title": "Governed Self-Evolution for Autonomous Investing: A Multi-Agent LLM System with an Invariant Core",
+    "verdict": "ok"
+  },
+  "2610.38870": {
+    "authors": [
+      "Ken Ono"
+    ],
+    "published": "2026-10-28T20:40:35Z",
+    "title": "An asymptotic Jensen-Polya criterion for GRH",
+    "verdict": "ok"
+  },
+  "2610.40682": {
+    "authors": [
+      "David McCune"
+    ],
+    "published": "2026-10-26T13:47:13Z",
+    "title": "A Geometric View of Some Apportionment Paradoxes, Revisited",
+    "verdict": "ok"
+  },
+  "2611.03636": {
+    "authors": [
+      "Radu Curticapean"
+    ],
+    "published": "2026-11-02T18:57:52Z",
+    "title": "Get Permanent Results Faster by Counting Stars",
+    "verdict": "ok"
+  },
+  "2611.10690": {
+    "authors": [
+      "Xiangjun Tang",
+      "Jianqi Chen",
+      "Peter Wonka"
+    ],
+    "published": "2026-11-07T12:21:25Z",
+    "title": "JoVox: Joint Hierarchical Flow Matching for Lightweight Voxel Generation",
+    "verdict": "ok"
+  },
+  "2611.18218": {
+    "authors": [
+      "Sa'ar Zehavi"
+    ],
+    "published": "2026-11-13T14:21:08Z",
+    "title": "The Chabauty--Kim dimension inequality via noncommutative Iwasawa theory",
+    "verdict": "ok"
+  },
+  "2611.21596": {
+    "authors": [
+      "Junhan Sun",
+      "Yigui Feng",
+      "Mingzhe Liu",
+      "Haoyan Xu",
+      "Lei Ye",
+      "Ziqi Han",
+      "Hanru Bai",
+      "Yanzhao Zhang",
+      "Hao Zhao",
+      "Guofeng Zhang"
+    ],
+    "published": "2026-11-16T18:58:03Z",
+    "title": "SADL: On the Demand-Supply Geometry of Representation Collapse",
+    "verdict": "ok"
+  },
+  "2611.31236": {
+    "authors": [
+      "Yupan Liu"
+    ],
+    "published": "2026-11-23T18:59:31Z",
+    "title": "Two messages suffice for quantum interactive proof systems",
+    "verdict": "ok"
+  },
+  "2611.34924": {
+    "authors": [
+      "Venkatesa Chandrasekaran"
+    ],
+    "published": "2026-11-25T18:58:55Z",
+    "title": "An algebraic quantization of gravity from the null cone",
+    "verdict": "ok"
+  },
+  "2612.02442": {
+    "authors": [
+      "Zezi Zeng",
+      "Yuke Zhao",
+      "Muzhao Tian",
+      "Yifan Yang",
+      "Qi Dai",
+      "Bei Liu",
+      "Kai Qiu",
+      "Zhaoxin Luo",
+      "Ji Li",
+      "Rao Fu",
+      "Carlos Castro",
+      "Shengyu Fu",
+      "Bohan Zhuang",
+      "Jihua Zhu",
+      "Chong Luo"
+    ],
+    "published": "2026-12-01T18:59:11Z",
+    "title": "Freehand: The Bitter Lesson Comes to Agent Harnesses",
+    "verdict": "ok"
+  },
+  "2612.06726": {
+    "authors": [
+      "Chi Liu",
+      "Xin Chen",
+      "Yuchuan Weng",
+      "Fangbo Tu",
+      "Srinivasan Manoharan"
+    ],
+    "published": "2026-12-04T02:31:21Z",
+    "title": "AWE-bench: Evaluating How Reliably LLM Agents Edit Language Model Weights",
+    "verdict": "ok"
+  },
+  "2612.07467": {
+    "authors": [
+      "Leo Brunswic",
+      "Jinhua Wang",
+      "Prajakt Tagalpallewar",
+      "Biswa Sengupta"
+    ],
+    "published": "2026-12-04T13:34:56Z",
+    "title": "Lean-Blockchain Agentic Coding: Certifying Existing Python in Lean 4",
+    "verdict": "ok"
+  },
+  "2612.09805": {
+    "authors": [
+      "Alberto Verjovsky"
+    ],
+    "published": "2026-12-06T15:15:52Z",
+    "title": "Conditional consequences of the proposed exotic four-spheres for four-manifolds and solenoids",
+    "verdict": "ok"
+  },
+  "2612.21477": {
+    "authors": [
+      "Terence Tao"
+    ],
+    "published": "2026-12-14T04:41:28Z",
+    "title": "A motivated explanation of the negative solution to the invariant subspace problem",
+    "verdict": "ok"
+  },
+  "2612.22767": {
+    "authors": [
+      "Ilan Doron-Arad",
+      "Elchanan Mossel"
+    ],
+    "published": "2026-12-14T17:40:07Z",
+    "title": "The Three-Body Problem is Computationally Hard",
+    "verdict": "ok"
+  },
+  "2612.29437": {
+    "authors": [
+      "Andreas Bjerregaard",
+      "Ole Winther"
+    ],
+    "published": "2026-12-17T18:59:35Z",
+    "title": "Joint Discrete Diffusion",
+    "verdict": "ok"
+  },
+  "2612.36019": {
+    "authors": [
+      "Alejandro Poveda"
+    ],
+    "published": "2026-12-21T23:42:44Z",
+    "title": "The failure of the Ultimate-L conjecture",
+    "verdict": "ok"
+  },
+  "8888.88888": {
+    "authors": [],
+    "published": null,
+    "title": null,
+    "verdict": "notfound"
+  },
+  "9999.99999": {
+    "authors": [],
+    "published": null,
+    "title": null,
+    "verdict": "notfound"
+  }
+}
