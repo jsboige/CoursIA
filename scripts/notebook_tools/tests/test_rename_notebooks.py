@@ -1019,6 +1019,40 @@ class TestNoyauGsplat310(unittest.TestCase):
             self.assertIn("cible non canonique", table)
 
 
+class TestNoyauPy310Gpu(unittest.TestCase):
+    """#31802 : `py310-gpu` etait un NOYAU HORS TABLE, comme `gsplat310`
+    (#31805) et `dia-tts` (#31009). Le carnet `ML/Vision/4.6c` qui le porte
+    tombait en « A TRANCHER - noyau hors table » : le suffixe `-Python` ne se
+    decidiait pas. Le kernelspec mesure dans l'arbre :
+    `{"display_name": "Py310-Gpu", "language": "py310-gpu",
+    "name": "py310-gpu"}`."""
+
+    def test_le_noyau_py310_gpu_est_reconnu(self):
+        self.assertEqual(rn.kernel_to_suffix("py310-gpu"), "python")
+        self.assertEqual(rn.kernel_to_suffix("PY310-GPU"), "python")
+
+    def test_la_cible_canonique_est_determinee(self):
+        # Le prefixe `CV` vient de la table explicite de l'issue, jamais de
+        # l'organe : on mesure ici que le SUFFIXE se decide et que la cible
+        # complete satisfait la grammaire.
+        self.assertEqual(
+            rn.canonical_target("CV-06c-Detection-Dazzle-Garment-StyleTransfer.ipynb",
+                                "python", pad_ordinal=True),
+            "CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb")
+        self.assertIsNone(
+            rn.target_violation(
+                "CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb"))
+
+    def test_propose_ne_tombe_pas_en_noyau_hors_table(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_nb(repo, "MyIA.AI.Notebooks/ML/Vision/"
+                            "4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb",
+                      _nb([_md("Base.")], kernelspec="py310-gpu"))
+            table = rn.propose("MyIA.AI.Notebooks/ML/Vision", repo)
+            self.assertNotIn("noyau hors table", table)
+
+
 class TestCodeCellNeverRewritten(unittest.TestCase):
     """Defaut 6 : une reference dans une CELLULE DE CODE avait ete reecrite,
     forgeant une source que plus personne n'a executee (C.2). Invariant I2 :

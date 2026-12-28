@@ -23830,7 +23830,6 @@
         "companion_files": [
           "MyIA.AI.Notebooks/Probas/Infer/SvgChartHelper.cs",
           "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs",
-          "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/z3_sudoku_core.py",
           "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/download_meal_data.py"
         ]
       },

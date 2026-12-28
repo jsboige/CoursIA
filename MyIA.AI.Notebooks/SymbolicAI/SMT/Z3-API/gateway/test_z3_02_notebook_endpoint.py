@@ -1,21 +1,24 @@
 # -*- coding: utf-8 -*-
-"""Tests de l'endpoint porte par le carnet phare (acceptation v2 de #21100).
+"""Tests du service Z3 Sudoku porte par le carnet phare (tranche 2 de #35056).
 
-Le service n'a plus de carnet dedie : la cellule annotee ``# POST /sudoku/solve``
-vit dans ``../Z3-02-Sudoku-Python.ipynb``, celui du cours. Ces tests verifient
-les deux moities du contrat :
+Le service n'a plus de module dedie : le coeur (``parse_puzzle``,
+``solve_grid``, ``solve_request``) et la cellule annotee
+``# POST /sudoku/solve`` vivent dans ``../Z3-02-Sudoku-Python.ipynb``,
+section 4. Ces tests verifient les trois parties du contrat :
 
-1. **Structure** : le carnet phare porte exactement une cellule annotee, et son
-   annotation est ``# POST /sudoku/solve`` ;
-2. **Fonction** : cette cellule, executee telle quelle avec les formes de
-   ``REQUEST`` que Kernel Gateway injecte (chaine JSON, dict, corps stringifie,
-   enveloppe surnumeraire), rend le JSON attendu sur le puzzle facile.
+1. **Structure** : le carnet porte exactement une annotation HTTP, et la
+   cellule de coeur qui la precede definit ``solve_request`` dans le carnet
+   (aucun import de ``z3_sudoku_core``) ;
+2. **Coeur** : les cas de ``test_z3_sudoku_core.py`` (module retire) sont
+   rejoues contre les fonctions extraites du carnet ;
+3. **Endpoint** : cette cellule, executee telle quelle avec les formes de
+   ``REQUEST`` que Kernel Gateway injecte (chaine JSON, dict, corps
+   stringifie, enveloppe surnumeraire), rend le JSON attendu.
 
 Aucun reseau, aucun service : les cellules sont executees dans un espace de
 noms neuf, exactement comme le kernel les executerait apres le seed.
 
-Cable dans ``.github/workflows/scripts-tests.yml`` a cote de
-``test_z3_sudoku_core.py`` et ``test_run_gateway.py``.
+Cable dans ``.github/workflows/scripts-tests.yml``.
 """
 import io
 import json
@@ -32,10 +35,38 @@ NOTEBOOK = (GATEWAY_DIR / ".." / "Z3-02-Sudoku-Python.ipynb").resolve()
 
 ANNOTATION = "# POST /sudoku/solve"
 PUZZLE_FACILE = (
-    "530070000600195000098000060800060003400803001700020006060000280000419005000080079"
+    "530070000"
+    "600195000"
+    "098000060"
+    "800060003"
+    "400803001"
+    "700020006"
+    "060000280"
+    "000419005"
+    "000080079"
 )
 SOLUTION_FACILE = (
-    "534678912672195348198342567859761423426853791713924856961537284287419635345286179"
+    "534678912"
+    "672195348"
+    "198342567"
+    "859761423"
+    "426853791"
+    "713924856"
+    "961537284"
+    "287419635"
+    "345286179"
+)
+# Puzzle contradictoire : deux 5 sur la premiere ligne -> insatisfiable.
+PUZZLE_UNSAT = (
+    "550070000"
+    "600195000"
+    "098000060"
+    "800060003"
+    "400803001"
+    "700020006"
+    "060000280"
+    "000419005"
+    "000080079"
 )
 
 
@@ -65,6 +96,15 @@ def endpoint_indices(cells):
     return found
 
 
+def core_cell_source(cells, endpoint_index):
+    """Source de la cellule de coeur : celle qui precede l'endpoint et qui
+    definit ``solve_request`` dans le carnet."""
+    for cell in cells[:endpoint_index]:
+        if cell["cell_type"] == "code" and "def solve_request(" in source_of(cell):
+            return source_of(cell)
+    raise AssertionError("cellule de coeur introuvable avant l'endpoint")
+
+
 class TestEndpointStructure(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -91,16 +131,98 @@ class TestEndpointStructure(unittest.TestCase):
             "le recapitulatif doit rester la derniere section du carnet",
         )
 
-    def test_preparation_cell_precedes_the_endpoint(self):
-        """Une cellule de preparation charge le coeur avant la premiere requete."""
+    def test_core_lives_in_the_notebook_before_the_endpoint(self):
+        """Le coeur est defini dans le carnet, pas importe d'un module."""
         index = endpoint_indices(self.cells)[0][0]
-        preparations = [
-            source_of(c)
-            for c in self.cells[:index]
-            if c["cell_type"] == "code"
-            and "from z3_sudoku_core import solve_request" in source_of(c)
-        ]
-        self.assertEqual(len(preparations), 1, "cellule de preparation introuvable")
+        core = core_cell_source(self.cells, index)
+        for definition in ("def parse_puzzle(", "def solve_grid(", "def solve_request("):
+            self.assertIn(definition, core)
+        self.assertNotIn("from z3_sudoku_core import", core)
+        self.assertNotIn("import z3_sudoku_core", core)
+
+    def test_no_module_core_remains(self):
+        """Le module retire par la tranche 2 ne doit pas revenir."""
+        self.assertFalse((GATEWAY_DIR / "z3_sudoku_core.py").exists())
+
+
+class TestCore(unittest.TestCase):
+    """Cas de l'ancien test_z3_sudoku_core.py, rejoues sur le carnet."""
+
+    @classmethod
+    def setUpClass(cls):
+        cells = load_cells()
+        index = endpoint_indices(cells)[0][0]
+        cls.namespace = {}
+        with redirect_stdout(io.StringIO()):
+            exec(
+                compile(core_cell_source(cells, index), "<coeur>", "exec"),
+                cls.namespace,
+            )
+        # staticmethod : sans lui, l'acces via self injecte la classe comme
+        # premier argument (les fonctions extraites sont des fonctions libres).
+        cls.parse_puzzle = staticmethod(cls.namespace["parse_puzzle"])
+        cls.solve_grid = staticmethod(cls.namespace["solve_grid"])
+        cls.solve_request = staticmethod(cls.namespace["solve_request"])
+
+    def test_grille_valide(self):
+        grille = self.parse_puzzle(PUZZLE_FACILE)
+        self.assertIsNotNone(grille)
+        self.assertEqual(len(grille), 9)
+        self.assertEqual(grille[0][:3], [5, 3, 0])
+        self.assertEqual(grille[8][8], 9)
+
+    def test_points_comme_vides(self):
+        self.assertEqual(
+            self.parse_puzzle(PUZZLE_FACILE.replace("0", ".")),
+            self.parse_puzzle(PUZZLE_FACILE),
+        )
+
+    def test_separateurs_ignores(self):
+        formate = "\n".join(PUZZLE_FACILE[i * 9 : (i + 1) * 9] for i in range(9))
+        self.assertEqual(self.parse_puzzle(formate), self.parse_puzzle(PUZZLE_FACILE))
+
+    def test_longueur_invalide(self):
+        self.assertIsNone(self.parse_puzzle(PUZZLE_FACILE[:-1]))
+        self.assertIsNone(self.parse_puzzle(PUZZLE_FACILE + "0"))
+        self.assertIsNone(self.parse_puzzle(""))
+
+    def test_caractere_invalide(self):
+        self.assertIsNone(self.parse_puzzle(PUZZLE_FACILE[:-1] + "x"))
+
+    def test_entree_non_chaine(self):
+        self.assertIsNone(self.parse_puzzle(None))
+        self.assertIsNone(self.parse_puzzle(42))
+
+    def test_resolution_facile(self):
+        solution = self.solve_grid(self.parse_puzzle(PUZZLE_FACILE))
+        self.assertIsNotNone(solution)
+        compact = "".join(str(v) for ligne in solution for v in ligne)
+        self.assertEqual(compact, SOLUTION_FACILE)
+
+    def test_insatisfiable(self):
+        self.assertIsNone(self.solve_grid(self.parse_puzzle(PUZZLE_UNSAT)))
+
+    def test_sat(self):
+        reponse = self.solve_request(PUZZLE_FACILE)
+        self.assertEqual(reponse["status"], "sat")
+        self.assertEqual(reponse["solution"], SOLUTION_FACILE)
+        self.assertGreaterEqual(reponse["time_ms"], 0.0)
+
+    def test_unsat(self):
+        reponse = self.solve_request(PUZZLE_UNSAT)
+        self.assertEqual(reponse["status"], "unsat")
+        self.assertIsNone(reponse["solution"])
+
+    def test_invalid(self):
+        reponse = self.solve_request("trop court")
+        self.assertEqual(reponse["status"], "invalid")
+        self.assertIsNone(reponse["solution"])
+
+    def test_la_solution_respecte_les_indices(self):
+        reponse = self.solve_request(PUZZLE_FACILE)
+        for i, ch in enumerate(PUZZLE_FACILE):
+            if ch != "0":
+                self.assertEqual(reponse["solution"][i], ch, f"case {i} alteree")
 
 
 class TestEndpointBehaviour(unittest.TestCase):
@@ -110,16 +232,13 @@ class TestEndpointBehaviour(unittest.TestCase):
     def setUpClass(cls):
         cells = load_cells()
         index = endpoint_indices(cells)[0][0]
-        preparation = [
-            source_of(c)
-            for c in cells[:index]
-            if c["cell_type"] == "code"
-            and "from z3_sudoku_core import solve_request" in source_of(c)
-        ][0]
         cls.endpoint_source = source_of(cells[index])
         cls.namespace = {}
         with redirect_stdout(io.StringIO()):
-            exec(compile(preparation, "<preparation>", "exec"), cls.namespace)
+            exec(
+                compile(core_cell_source(cells, index), "<coeur>", "exec"),
+                cls.namespace,
+            )
 
     def run_endpoint(self, request, extra=None):
         """Execute la cellule d'endpoint avec la forme de REQUEST demandee.
@@ -194,17 +313,10 @@ class TestEndpointBehaviour(unittest.TestCase):
         self.assertIsNone(response["solution"])
         self.assertNotEqual(response["status"], "sat")
 
-    def test_missing_core_returns_a_structured_error(self):
-        """Un coeur indisponible ne laisse pas le client expirer (#22439)."""
-        namespace = dict(self.namespace)
-        namespace["CORE_IMPORT_ERROR"] = "module introuvable (test)"
-        namespace["REQUEST"] = {"body": {"puzzle": PUZZLE_FACILE}}
-        buffer = io.StringIO()
-        with redirect_stdout(buffer):
-            exec(compile(self.endpoint_source, "<endpoint>", "exec"), namespace)
-        response = json.loads(buffer.getvalue().splitlines()[0])
-        self.assertEqual(response["status"], "error", response)
-        self.assertIn("module introuvable (test)", response["detail"])
+    def test_unsat_input_is_reported(self):
+        response, _ = self.run_endpoint({"body": {"puzzle": PUZZLE_UNSAT}})
+        self.assertEqual(response["status"], "unsat", response)
+        self.assertIsNone(response["solution"])
 
 
 if __name__ == "__main__":
