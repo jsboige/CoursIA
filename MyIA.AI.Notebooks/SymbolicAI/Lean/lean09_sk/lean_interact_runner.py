@@ -193,8 +193,18 @@ class LeanInteractRunner:
         Le theoreme est pose avec une preuve `sorry`, dont le REPL rend le
         `proof_state` ; chaque tactique y est appliquee par un `ProofStep`,
         qui rend les buts restants typés (`goals`) ou un `LeanError`.
-        La premiere tactique invalide arrete la chaine.
+        La premiere tactique invalide arrete la chaine. Une liste vide ne pose
+        rien : elle rend une unique etape en erreur, sans demarrer le REPL.
         """
+        if not tactiques:
+            return [
+                EtapeTactique(
+                    tactique="",
+                    valide=False,
+                    proof_status="Error",
+                    erreur="aucune tactique fournie",
+                )
+            ]
         # `_get_server()` d'abord : c'est lui qui importe `lean_interact`
         # sous filtre (les imports ci-dessous ne font que le relire).
         serveur = self._get_server()

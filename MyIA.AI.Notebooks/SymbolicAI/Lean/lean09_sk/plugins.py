@@ -488,10 +488,11 @@ class LeanVerificationPlugin:
 
         Returns:
             JSON {tactic_valid, proof_status, remaining_goals, messages, error, exec_time_ms, applied_tactics, backend}
+            (sans tactique fournie : tactic_valid false, error "aucune tactique fournie")
         """
         # Chaque tactique est un pas de preuve (ProofStep) sur l'etat courant
         tactiques = [t.strip() for t in (partial_proof or "").split(";") if t.strip()]
-        tactiques += [t.strip() for t in next_tactic.split(";") if t.strip()]
+        tactiques += [t.strip() for t in (next_tactic or "").split(";") if t.strip()]
 
         etapes = self._runner.verify_tactic(theorem_statement, tactiques)
         echec = next((e for e in etapes if not e.valide), None)
