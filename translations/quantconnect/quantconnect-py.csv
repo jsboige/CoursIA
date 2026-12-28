@@ -43427,9 +43427,9 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-35-RL-Portfolio-Construction-Python.
 print(""Exercice a completer -- implementez un agent DQN pour N actifs"")
 print(""Inspirez-vous de QC-Py-32 (DQN Dueling) et de la classe PortfolioEnv ci-dessus."")
 print(""Tickers QC disponibles : SPY, QQQ, AAPL, GOOGL, IWM"")",,,,,,,,fb3764fe524514bb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-27b-PaperTrading-Binance-Python.ipynb,0bfe4aa3,markdown,fr,3164fab575487361,"[<< Sommaire QC](../README.md) | [Précédent : QC-Py-35-RL-Portfolio-Construction-Python <<](./QC-Py-35-RL-Portfolio-Construction-Python.ipynb) | [Suivant : QC-Py-27c-PaperTrading-IBKR-Python >>](./QC-Py-27c-PaperTrading-IBKR-Python.ipynb)
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-27b-PaperTrading-Binance-Python.ipynb,0bfe4aa3,markdown,fr,7bc05c91e84fbc60,"[<< Sommaire QC](../README.md) | [Précédent : QC-Py-35-RL-Portfolio-Construction-Python <<](./QC-Py-35-RL-Portfolio-Construction-Python.ipynb) | [Suivant : QC-Py-27c-PaperTrading-IBKR-Python >>](./QC-Py-27c-PaperTrading-IBKR-Python.ipynb)
 
-# QC-Py-40 : Paper Trading Binance - Mean Reversion Crypto
+# QC-Py-27b : Paper Trading Binance - Mean Reversion Crypto
 
 > **Objectif** : Demontrer le workflow complet backtest -> paper trading deploy sur crypto via Binance.
 
@@ -43445,7 +43445,7 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-27b-PaperTrading-Binance-Python.ipyn
 4. Analyse des résultats
 5. Deploy en paper trading via MCP QC
 6. Monitoring : lire les stats live
-7. Exercice : adapter les paramètres BB",,,,,,,,3164fab575487361,,,,,,,,,,,,,,,
+7. Exercice : adapter les paramètres BB",,,,,,,,7bc05c91e84fbc60,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-27b-PaperTrading-Binance-Python.ipynb,7cf1a8c4,code,fr,9521b0eefbba58bf,"import os
 import json
 import time
@@ -44205,7 +44205,7 @@ for k, v in ecarts_analysis.items():
         print(f""  {k}: {v}"")
     else:
         print(f""  {k}: [A completer]"")",,,,,,,,bd65363ee064e001,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-27b-PaperTrading-Binance-Python.ipynb,0c381dd6,markdown,fr,0ba16e5dfeb35b21,"## Conclusion
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-27b-PaperTrading-Binance-Python.ipynb,0c381dd6,markdown,fr,9f33efb70610eff1,"## Conclusion
 
 Ce notebook a couvert le workflow complet :
 
@@ -44218,7 +44218,7 @@ Ce notebook a couvert le workflow complet :
 
 ### Prochaines étapes
 - **Buy & hold à exposition égale** (suite de la Phase H, issue #26317) : BTC et ETH à poids constant égal à l'exposition moyenne de la stratégie Daily, sur la même fenêtre -- le seul run qui sépare le signal de l'exposition
-- QC-Py-41 : Paper Trading IBKR (equities via Interactive Brokers)
+- QC-Py-27c : Paper Trading IBKR (equities via Interactive Brokers)
 - Comparer les résultats paper avec le backtest sur la même période
 - Document `PAPER_TO_LIVE_TRANSITION.md` pour la transition vers le live
 
@@ -44229,10 +44229,10 @@ Ce notebook a couvert le workflow complet :
 3. Binance paper est le simulateur le plus simple à mettre en route (testnet gratuit, zero prérequis) ; son point faible est l'absence de mises à jour d'ordre, compensée par un monitoring par interrogation.
 4. Le passage paper-to-live se gate sur des seuils quantitatifs (checklist de la section 6), jamais sur des impressions.
 
-**Et après** : QC-Py-41 transpose le même workflow chez Interactive Brokers (multi-asset, order updates, TWS) -- la comparaison des deux simulateurs est le fil rouge de la paire.",,,,,,,,0ba16e5dfeb35b21,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-27c-PaperTrading-IBKR-Python.ipynb,e6874973,markdown,fr,04035f9c289cbf56,"[<< Sommaire QC](../README.md) | [Précédent : QC-Py-27b-PaperTrading-Binance-Python <<](./QC-Py-27b-PaperTrading-Binance-Python.ipynb) | [Suivant : QC-Py-26b-Alpha-Mining-Evolution-Python >>](./QC-Py-26b-Alpha-Mining-Evolution-Python.ipynb)
+**Et après** : QC-Py-27c transpose le même workflow chez Interactive Brokers (multi-asset, order updates, TWS) -- la comparaison des deux simulateurs est le fil rouge de la paire.",,,,,,,,9f33efb70610eff1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-27c-PaperTrading-IBKR-Python.ipynb,e6874973,markdown,fr,0589abb1c8e1bfc5,"[<< Sommaire QC](../README.md) | [Précédent : QC-Py-27b-PaperTrading-Binance-Python <<](./QC-Py-27b-PaperTrading-Binance-Python.ipynb) | [Suivant : QC-Py-26b-Alpha-Mining-Evolution-Python >>](./QC-Py-26b-Alpha-Mining-Evolution-Python.ipynb)
 
-# QC-Py-41 : Paper Trading IBKR - SP500 Momentum
+# QC-Py-27c : Paper Trading IBKR - SP500 Momentum
 
 > **Objectif** : Workflow backtest -> paper trading sur equities via Interactive Brokers.
 
@@ -44240,7 +44240,7 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-27c-PaperTrading-IBKR-Python.ipynb,e
 - QC-Py-09 (Order Types) : types d'ordres et leur exécution
 - QC-Py-12 (Backtesting Analysis) : lecture de résultats de backtest
 - QC-Py-27 (Production Deployment) : workflow de deploiement live
-- QC-Py-40 (Paper Trading Binance) : concepts du paper trading
+- QC-Py-27b (Paper Trading Binance) : concepts du paper trading
 
 ## Plan du notebook
 1. Interactive Brokers comme broker multi-asset
@@ -44249,7 +44249,7 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-27c-PaperTrading-IBKR-Python.ipynb,e
 4. Configuration IBKR et prérequis TWS
 5. Deploy en paper trading
 6. Monitoring
-7. Exercice : ajouter un filtre de volatilite",,,,,,,,04035f9c289cbf56,,,,,,,,,,,,,,,
+7. Exercice : ajouter un filtre de volatilite",,,,,,,,0589abb1c8e1bfc5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-27c-PaperTrading-IBKR-Python.ipynb,8e8c6681,code,fr,9e2d475f9ead33a4,"import os
 import json
 import time
@@ -45816,11 +45816,11 @@ Le graphique inférieur ramène chaque valeur au sommet déjà atteint par le m�
 
 Ces courbes décrivent des politiques différentes sur la même validation historique ; elles n'isolent pas l'effet du seul algorithme de l'exposition, du turnover et de la trajectoire d'apprentissage. Aucune courbe DQN ou PPO n'est reconstruite ici à partir de leurs seules métriques historiques. Le résultat pédagogique est la liaison entre apprentissage suivi, choix des poids et portefeuille final ; une répétition multi-graines et une période de test indépendante resteraient nécessaires pour juger sa robustesse.
 ",,,,,,,,8a8982c4a8d7fde0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-27b-PaperTrading-Binance-Python.ipynb,qcpy40-density-config,markdown,fr,f2ac0ac9c0ac7a83,"
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-27b-PaperTrading-Binance-Python.ipynb,qcpy40-density-config,markdown,fr,53ff0f05ef81843d,"
 
 ### Lecture de la configuration
 
-Quatre champs structurent le simulateur Binance. Le **noeud L-MICRO** est le plus petit noeud live QC — suffisant pour deux actifs et une stratégie qui tourne sur barres minutes. La **résolution Minute** aligne le paper sur la frequence du backtest (une barre minute par pas de simulation). Les **frais 0.1% maker/taker (VIP Level 0)** sont le tarif public Binance sans volume — au taux le plus bas possible, un aller-retour coute 0.2%, ce qui plafonne la frequence viable des trades. Enfin, **`order_updates: False`** est la contrainte majeure du simulateur : pas d'événement de cycle de vie d'ordre (soumis/rempli/annule) — le monitoring devra interroger l'état plutot que recevoir des notifications. C'est l'asymetrie structurelle avec un broker multi-asset type IBKR (voir QC-Py-41), qui, lui, les fournit.",,,,,,,,f2ac0ac9c0ac7a83,,,,,,,,,,,,,,,
+Quatre champs structurent le simulateur Binance. Le **noeud L-MICRO** est le plus petit noeud live QC — suffisant pour deux actifs et une stratégie qui tourne sur barres minutes. La **résolution Minute** aligne le paper sur la frequence du backtest (une barre minute par pas de simulation). Les **frais 0.1% maker/taker (VIP Level 0)** sont le tarif public Binance sans volume — au taux le plus bas possible, un aller-retour coute 0.2%, ce qui plafonne la frequence viable des trades. Enfin, **`order_updates: False`** est la contrainte majeure du simulateur : pas d'événement de cycle de vie d'ordre (soumis/rempli/annule) — le monitoring devra interroger l'état plutot que recevoir des notifications. C'est l'asymetrie structurelle avec un broker multi-asset type IBKR (voir QC-Py-27c), qui, lui, les fournit.",,,,,,,,53ff0f05ef81843d,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-27b-PaperTrading-Binance-Python.ipynb,qcpy40-density-backtest,markdown,fr,572e74b7f21dc19d,"### Lecture du résultat : backtest Re-Phase C INCONCLUSIVE
 
 La cellule précédente affiche le verdict **INCONCLUSIVE** issu de 4 exécutions reelles sur QC Cloud (v3-v6), pas de placeholders. Chaque tentative a compile et execute sur le moteur LEAN, mais **aucune n'a produit un seul trade rempli** :
@@ -64807,9 +64807,9 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-33-RL-PPO-Trading-Python.ipynb,b3208
 
 Le couplage entre la tete acteur et la tete critic par la base partagee se règle en pratique par un hyperparametre : `value_coef`, qui pondere la perte du critique dans la perte totale. Une valeur trop haute gele l'apprentissage de la politique au profit du critique ; trop basse, le critique devient bruyant et destabilise la politique. Sa definition complete apparait dans la section ""Agent PPO avec GAE"", quelques cellules plus loin.
 ",,,,,,,,a970873f10932514,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26b-Alpha-Mining-Evolution-Python.ipynb,6e14756c,markdown,fr,2be0b97f95567fc1,"[<< Sommaire QC](../README.md) | [Précédent : QC-Py-27c-PaperTrading-IBKR-Python <<](./QC-Py-27c-PaperTrading-IBKR-Python.ipynb)
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26b-Alpha-Mining-Evolution-Python.ipynb,6e14756c,markdown,fr,418cf678e80437fe,"[<< Sommaire QC](../README.md) | [Précédent : QC-Py-27c-PaperTrading-IBKR-Python <<](./QC-Py-27c-PaperTrading-IBKR-Python.ipynb)
 
-# QC-Py-42 - Alpha mining par evolution
+# QC-Py-26b - Alpha mining par evolution
 
 **Boucle from-scratch d'evolution d'expressions alpha**, et pont entre la série `Search/`
 (algorithmes evolutionnaires) et la série `QuantConnect` (validation financiere).
@@ -64817,8 +64817,8 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26b-Alpha-Mining-Evolution-Python.ip
 ## Pourquoi ce carnet
 
 Le dépôt mine ses alphas **a la main**. La littérature recente automatise cette étape par
-**evolution d'expressions** : R&D-Agent(Q), Microsoft Research Asia, arXiv:2505.15155, archive au
-gisement bibliographique `Trading/`. Le dépôt enseigne déjà les algorithmes evolutionnaires
+**evolution d'expressions** : R&D-Agent(Q), Microsoft Research Asia, arXiv:2505.15155, référence publique en fin de carnet
+(https://arxiv.org/abs/2505.15155). Le dépôt enseigne déjà les algorithmes evolutionnaires
 (`deap`, `Search-05-GeneticAlgorithms-Python.ipynb`) mais ne les a **jamais** appliques a la finance.
 
 Mesure de l'angle mort au 2026-10-09, grep prose (`*.py` / `*.md` / `*.yml` / `*.cs`, sorties
@@ -64846,7 +64846,7 @@ Mesure de l'angle mort au 2026-10-09, grep prose (`*.py` / `*.md` / `*.yml` / `*
 
 **Durée d'exécution** : quelques minutes sur CPU (population et générations volontairement
 bornees pour un carnet pédagogique) ; le bras LLM ajoute quelques minutes d'appels modèle
-(une centaine d'appels, budget borne).",,,,,,,,2be0b97f95567fc1,,,,,,,,,,,,,,,
+(une centaine d'appels, budget borne).",,,,,,,,418cf678e80437fe,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26b-Alpha-Mining-Evolution-Python.ipynb,342bf6c7,markdown,fr,f45c2fe00c8feee0,"## 1. Chargement du panier
 
 Les données viennent du dépôt (`QuantConnect/datasets/yfinance/crypto_panier/`). On ne fait
@@ -66017,9 +66017,9 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26b-Alpha-Mining-Evolution-Python.ip
   **conjonction avec le signe**. Le carnet applique §C ; il ne pretend pas faire plus.
 
 Issue de suivi : #20041 (Part of #19306).",,,,,,,,83d12553ad85930f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-24b-Diffusion-Series-Synthetiques-Python.ipynb,0e59c0e1,markdown,fr,febf0e70b0ec1455,"[<< Sommaire QC](../README.md) | [Précédent : QC-Py-27c-PaperTrading-IBKR-Python <<](./QC-Py-27c-PaperTrading-IBKR-Python.ipynb) | [Suivant : QC-Py-26c-Agent-Trading-Multi-LLM-Python >>](./QC-Py-26c-Agent-Trading-Multi-LLM-Python.ipynb)
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-24b-Diffusion-Series-Synthetiques-Python.ipynb,0e59c0e1,markdown,fr,b65d9f8d078e4a96,"[<< Sommaire QC](../README.md) | [Précédent : QC-Py-27c-PaperTrading-IBKR-Python <<](./QC-Py-27c-PaperTrading-IBKR-Python.ipynb) | [Suivant : QC-Py-26c-Agent-Trading-Multi-LLM-Python >>](./QC-Py-26c-Agent-Trading-Multi-LLM-Python.ipynb)
 
-# QC-Py-43 — Données financières synthétiques par diffusion
+# QC-Py-24b — Données financières synthétiques par diffusion
 
 **Série QuantConnect / Python — volet P3**
 
@@ -66044,7 +66044,7 @@ l'autocorrélation forte et lentement décroissante des *carrés* des rendements
 Aucune stratégie de trading n'est proposée : la mesure d'augmentation porte sur la
 **qualité de prédiction** (RMSE hors échantillon sur la volatilité du lendemain), pas sur
 un P&L. Les coûts de transaction ne s'appliquent donc pas ici — c'est une limite assumée,
-écrite au §5, pas un oubli.",,,,,,,,febf0e70b0ec1455,,,,,,,,,,,,,,,
+écrite au §5, pas un oubli.",,,,,,,,b65d9f8d078e4a96,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-24b-Diffusion-Series-Synthetiques-Python.ipynb,8026c3b3,markdown,fr,957801ef19a42e99,"## 1. Environnement et graine
 
 Toutes les sources d'aléa **internes** sont seedées : le bruit du DDPM, l'initialisation des
@@ -66627,9 +66627,9 @@ La copie de FinDiff est archivée au gisement partagé, conformément à la règ
 
 > Carnet issu de l'EPIC #19306.
 ",,,,,,,,d5b1f18007c87471,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26c-Agent-Trading-Multi-LLM-Python.ipynb,cf307b9a,markdown,fr,f8dfba850ecfa1e8,"[<< Sommaire QC](../README.md) | [Précédent : QC-Py-24b-Diffusion-Series-Synthetiques-Python <<](./QC-Py-24b-Diffusion-Series-Synthetiques-Python.ipynb) | [Suivant : QC-Py-26d-Noyau-Risque-Deterministe-Python >>](./QC-Py-26d-Noyau-Risque-Deterministe-Python.ipynb)
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26c-Agent-Trading-Multi-LLM-Python.ipynb,cf307b9a,markdown,fr,bb7ea04923ecdf96,"[<< Sommaire QC](../README.md) | [Précédent : QC-Py-24b-Diffusion-Series-Synthetiques-Python <<](./QC-Py-24b-Diffusion-Series-Synthetiques-Python.ipynb) | [Suivant : QC-Py-26d-Noyau-Risque-Deterministe-Python >>](./QC-Py-26d-Noyau-Risque-Deterministe-Python.ipynb)
 
-# QC-Py-44 — Agent de trading multi-LLM : analystes, débat et mémoire
+# QC-Py-26c — Agent de trading multi-LLM : analystes, débat et mémoire
 
 **Série QuantConnect / Python — volet P2**
 
@@ -66663,8 +66663,8 @@ un gestionnaire de portefeuille multi-actifs, et il est évalué sur des actions
 Ici, deux analystes travaillent **les mêmes chiffres** sous deux lentilles différentes
 (momentum et risque), sur **un seul actif** liquide, sans données textuelles. La conclusion
 transférable est méthodologique : ce qui se mesure, c'est l'effet du protocole de délibération
-et de la mémoire — pas la performance d'un système de production.",,,,,,,,f8dfba850ecfa1e8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26c-Agent-Trading-Multi-LLM-Python.ipynb,966f0786,markdown,fr,5b020bad295c2f62,"## 1. Le cadre, les rôles, et les organes natifs du dépôt
+et de la mémoire — pas la performance d'un système de production.",,,,,,,,bb7ea04923ecdf96,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26c-Agent-Trading-Multi-LLM-Python.ipynb,966f0786,markdown,fr,7c4ef8fd4f943c07,"## 1. Le cadre, les rôles, et les organes natifs du dépôt
 
 | Rôle | Ce qu'il reçoit | Ce qu'il rend |
 |---|---|---|
@@ -66677,13 +66677,13 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26c-Agent-Trading-Multi-LLM-Python.i
 **Organes natifs (règle organ-first).** Le débat n'est pas réécrit ici : il passe par
 `AgentGroupChat` de la série `GenAI/SemanticKernel/SemanticKernel-03-Agents-Python.ipynb`, avec une
 stratégie de sélection séquentielle et une borne de deux tours. Les rôles hors débat sont des
-appels de complétion simples, comme dans `QC-Py-42`. Le **règlement** ne dépend d'aucune
+appels de complétion simples, comme dans `QC-Py-26b`. Le **règlement** ne dépend d'aucune
 opinion du modèle : il se fait sur les rendements réalisés du panier local, et le
-Diebold-Mariano est le même code que celui de `QC-Py-42`.
+Diebold-Mariano est le même code que celui de `QC-Py-26b`.
 
 **La question falsifiable.** Le cadre vaut-il mieux qu'un appel unique au même modèle sur le
 même contexte ? Si le débat et la mémoire n'apportent rien, l'écart de perte entre les deux
-bras doit être indistinguishable de zéro — et le verdict doit le dire.",,,,,,,,5b020bad295c2f62,,,,,,,,,,,,,,,
+bras doit être indistinguishable de zéro — et le verdict doit le dire.",,,,,,,,7c4ef8fd4f943c07,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26c-Agent-Trading-Multi-LLM-Python.ipynb,c3d95041,code,fr,6ee55aadf570a4fa,"import os, json, re, time, math, warnings
 from dataclasses import dataclass, field
 import numpy as np
@@ -67595,9 +67595,9 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26c-Agent-Trading-Multi-LLM-Python.i
 
 > Carnet issu de l'EPIC #19306.
 ",,,,,,,,06e46b48cc797197,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26d-Noyau-Risque-Deterministe-Python.ipynb,qc45-00,markdown,fr,6acd98274d3cb0f0,"[<< Sommaire QC](../README.md) | [Précédent : QC-Py-26c-Agent-Trading-Multi-LLM-Python <<](./QC-Py-26c-Agent-Trading-Multi-LLM-Python.ipynb) | [Suivant : QC-Py-26e-External-Etalon-FinanceBench-Python >>](./QC-Py-26e-External-Etalon-FinanceBench-Python.ipynb)
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26d-Noyau-Risque-Deterministe-Python.ipynb,qc45-00,markdown,fr,1d851da4fc942568,"[<< Sommaire QC](../README.md) | [Précédent : QC-Py-26c-Agent-Trading-Multi-LLM-Python <<](./QC-Py-26c-Agent-Trading-Multi-LLM-Python.ipynb) | [Suivant : QC-Py-26e-External-Etalon-FinanceBench-Python >>](./QC-Py-26e-External-Etalon-FinanceBench-Python.ipynb)
 
-# QC-Py-45 — Noyau de risque déterministe : stops, plafonds et coupe-circuit
+# QC-Py-26d — Noyau de risque déterministe : stops, plafonds et coupe-circuit
 
 **Série QuantConnect / Python — recherche, issue #24698 (étape 1).**
 
@@ -67614,7 +67614,7 @@ Ce carnet reprend **cette ablation seule**, sans aucun LLM, sur un univers de 23
 ## Ce que ce carnet n'est pas
 
 Ce n'est pas une réplication de Steward. L'article travaille sur les 80 actions américaines de son univers, et son noyau garde une couche d'agents qui décide des positions. Ici, l'univers est un panier d'ETF diversifiés, les entrées sont fixées par une règle (momentum ou hasard), et aucun modèle de langage n'intervient. Les ordres de grandeur ne sont donc pas comparables à ceux de l'article ; les **sens** des effets le sont.
-",,,,,,,,6acd98274d3cb0f0,,,,,,,,,,,,,,,
+",,,,,,,,1d851da4fc942568,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26d-Noyau-Risque-Deterministe-Python.ipynb,qc45-01,markdown,fr,4326d107f770aa02,"## 1. Univers et données
 
 23 ETF américains cotés depuis au moins 2014, répartis en quatre groupes ; le plafond de 40 % s'applique par groupe (le papier l'applique par secteur GICS).
@@ -68113,11 +68113,11 @@ Dans LEAN, ces règles relèvent des modèles de risque du cadre algorithmique (
 
 [<< Sommaire QC](../README.md) | [Précédent : QC-Py-26c-Agent-Trading-Multi-LLM-Python <<](./QC-Py-26c-Agent-Trading-Multi-LLM-Python.ipynb) | [Suivant : QC-Py-26e-External-Etalon-FinanceBench-Python >>](./QC-Py-26e-External-Etalon-FinanceBench-Python.ipynb)
 ",,,,,,,,472fb5bd187e2c99,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26e-External-Etalon-FinanceBench-Python.ipynb,ff12ca13,markdown,fr,c32838d4d362a7be,"[<< Sommaire QC](../README.md) | [Précédent : QC-Py-26d-Noyau-Risque-Deterministe-Python <<](./QC-Py-26d-Noyau-Risque-Deterministe-Python.ipynb)
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26e-External-Etalon-FinanceBench-Python.ipynb,ff12ca13,markdown,fr,6df9ea03cbc3b23a,"[<< Sommaire QC](../README.md) | [Précédent : QC-Py-26d-Noyau-Risque-Deterministe-Python <<](./QC-Py-26d-Noyau-Risque-Deterministe-Python.ipynb) | [Suivant : QC-Py-14c-Ecologie-Marche-Python >>](./QC-Py-14c-Ecologie-Marche-Python.ipynb)
 
-# QC-Py-46 — FinanceBench : étalon externe pour les LLM de la série
+# QC-Py-26e — FinanceBench : étalon externe pour les LLM de la série
 
-Les carnets **QC-Py-26** (LLM → signaux de trading) et **QC-Py-44** (agents multi-LLM)
+Les carnets **QC-Py-26** (LLM → signaux de trading) et **QC-Py-26c** (agents multi-LLM)
 évaluent leurs LLM **intérieurement** : signaux, mémoire de décisions soldées,
 Diebold-Mariano sur leurs propres points de décision. Leur compétence « financier »
 n'est étayée que par cet usage interne, jamais par un **étalon indépendant**
@@ -68139,7 +68139,7 @@ pas une réimplémentation.
 
 **Témoin négatif** : la même campagne rejouée avec un prompt **naïf** (ni rôle
 d'analyste, ni contexte, ni format) doit scorer nettement plus bas — sinon
-l'étalon ne mesure rien.",,,,,,,,c32838d4d362a7be,,,,,,,,,,,,,,,
+l'étalon ne mesure rien.",,,,,,,,6df9ea03cbc3b23a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26e-External-Etalon-FinanceBench-Python.ipynb,04af2e50,markdown,fr,f402986e7f7d933f,"## Provenance et licence
 
 | Élément | Valeur |
@@ -68399,7 +68399,7 @@ if ""sonnet-plein"" in bras:
     sp = recap(bras[""sonnet-plein""])
     print(f""cross-LLM (luna vs sonnet, bras plein) : {lp['score']} % vs {sp['score']} %"")
 ",,,,,,,,83fc969cfec8d05f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26e-External-Etalon-FinanceBench-Python.ipynb,cfd33a11,markdown,fr,a17346b254b24ece,"### Lecture des résultats
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26e-External-Etalon-FinanceBench-Python.ipynb,cfd33a11,markdown,fr,6cd9e43df1edd1c8,"### Lecture des résultats
 
 La strate numérique intégrale (50 items, sans échantillonnage) donne, à
 l'exécution du 2026-11-14 :
@@ -68425,7 +68425,7 @@ une question de 10-K posée à nu ne se laisse pas répondre.
 
 **Cross-LLM.** À protocole identique, `claude-sonnet-5-5` score 42 % à taux plein
 (47,7 % conditionnel) contre 70 % (92,1 % conditionnel) pour `gpt-5.6-luna`. Pour
-l'ensemble multi-LLM de QC-Py-44, c'est un repère **mesuré** de pondération des
+l'ensemble multi-LLM de QC-Py-26c, c'est un repère **mesuré** de pondération des
 jambes : sur l'extraction numérique de 10-K, luna est ~1,7× plus efficace que
 sonnet à taux plein (70 % vs 42 %).
 
@@ -68439,7 +68439,7 @@ conditionnel) sur la strate numérique intégrale de FinanceBench, là où le t�
 naïf tombe à 2 % — un écart de 68 pts qui signe la contribution du pipeline.
 L'étalon ne mesure pas la capacité trading-signal propre des carnets (section
 « Limites »).
-",,,,,,,,a17346b254b24ece,,,,,,,,,,,,,,,
+",,,,,,,,6cd9e43df1edd1c8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26e-External-Etalon-FinanceBench-Python.ipynb,82e6c5f4,markdown,fr,9f7ed9bb3bd7b66c,"## Limites (déclarées, conformément au body de #26308)
 
 - **Anglophone vs usage FR** : les items sont en anglais ; les carnets de la série
@@ -75859,12 +75859,12 @@ Dans ce notebook, nous avons couvert :
    - Le verdict exige une conjonction : edge >= 2 sigma inter-graines **et** `p` DM < 0,05
    - Un **contrôle négatif** qui doit echouer vaut autant qu'un contrôle positif
    - Les coûts ne reordonnent les modèles que si leurs turnovers différent assez : a 5 jours et 5 bps, le classement brut et le classement net restent identiques (QC-Py-20b et ci-dessus)",,,,,,,,83006b2877875323,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-20c-Regression-Canonical-Anchoring-Python.ipynb,cell-420599f6,markdown,fr,cd7c177fcc24dccc,"### Prochaines Étapes
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-20c-Regression-Canonical-Anchoring-Python.ipynb,cell-420599f6,markdown,fr,e805e4dbdc7f6ba6,"### Prochaines Étapes
 
 | Notebook | Contenu |
 |----------|---------|
 | **QC-Py-21** | Optimisation de portefeuille par ML |
-| **QC-Py-42** | Alpha mining évolutionnaire : la même méthode de validation (walk-forward, plusieurs graines, coûts, Diebold-Mariano) appliquée à des facteurs générés |
+| **QC-Py-26b** | Alpha mining évolutionnaire : la même méthode de validation (walk-forward, plusieurs graines, coûts, Diebold-Mariano) appliquée à des facteurs générés |
 
 ### References academiques
 
@@ -75872,7 +75872,7 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-20c-Regression-Canonical-Anchoring-P
 
 ***
 
-**Notebook complete. Suite : [QC-Py-21-Portfolio-Optimization-ML-Python](./QC-Py-21-Portfolio-Optimization-ML-Python.ipynb), l'optimisation de portefeuille par ML.**",,,,,,,,cd7c177fcc24dccc,,,,,,,,,,,,,,,
+**Notebook complete. Suite : [QC-Py-21-Portfolio-Optimization-ML-Python](./QC-Py-21-Portfolio-Optimization-ML-Python.ipynb), l'optimisation de portefeuille par ML.**",,,,,,,,e805e4dbdc7f6ba6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-22-Deep-Learning-LSTM-Python.ipynb,cell-39436be2,markdown,fr,ca83232144735815,"**Modalité d'exécution** : ce carnet contient du **code PyTorch** qui s'exécute entièrement en local (CPU ou GPU). Il ne contient pas de code QuantConnect : l'intégration des modèles dans un algorithme QC (sauvegarde dans l'ObjectStore, alpha model qui charge les poids) est dans [QC-Py-22b-TimeMixer-Benchmark-Deployment-Python](./QC-Py-22b-TimeMixer-Benchmark-Deployment-Python.ipynb).
 
 **Sur la machine de l'étudiant** : `jupyter notebook` puis *Run All*. PyTorch détecte automatiquement CUDA s'il est disponible (sortie de la cellule 9). Sur CPU uniquement, l'entraînement est sensiblement plus long (durée dépendant de la machine) ; un GPU est recommandé.
@@ -79692,13 +79692,13 @@ MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-31-Transformer-Training-Python.ipynb
 ***
 
 [< Retour au sommaire](../README.md) | [Suivant : DQN Trading >](QC-Py-32-RL-DQN-Trading-Python.ipynb)",,,,,,,,affc6bd8e04c94fb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26c-Agent-Trading-Multi-LLM-Python.ipynb,66941589,markdown,fr,e30a5e0a51a614a1,"## 10. Journal, rejeu et noyau de risque
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26c-Agent-Trading-Multi-LLM-Python.ipynb,66941589,markdown,fr,74fb6d79eedc6491,"## 10. Journal, rejeu et noyau de risque
 
 La campagne de la section 7 se paie en appels au modèle. Trois questions viennent ensuite, et aucune ne devrait coûter une seconde campagne.
 
 1. **Le résultat se reproduit-il sans le modèle ?** Chaque appel de la campagne est inscrit, au moment où il part, dans un journal JSONL écrit hors du dépôt : rôle, empreinte du contenu exact envoyé, graine, réponse brute, et les champs que le code en a tirés (décision, prévision, réponse parsée ou non). Le **rejeu strict** relit ce seul fichier et refait toute la campagne — analystes, débat, PM, baseline, réflexion, mémoire — sans aucun appel. Une clé absente l'arrête : il ne devine jamais.
 2. **Que change une phrase de consigne ?** Le **rejeu mixte** sert ce que le journal connaît et n'appelle le modèle que pour ce qui diffère. On modifie une seule consigne, celle du Bear, qui doit désormais *nommer le niveau de prix qui invaliderait son scénario*. Ce qui est en amont (analystes, baseline, premier message du Bull) reste servi par le journal ; ce qui est en aval (la suite du débat, le PM, la réflexion, puis, par la mémoire, les décisions suivantes) part au modèle. Plafond annoncé : 5 rappels par point, soit 160 pour la campagne.
-3. **Que vaut la position implicite une fois passée par un noyau de risque ?** Le PM décide d'une direction, pas d'une taille (section 12). On greffe sur ses décisions, sans aucun appel, le noyau déterministe de `QC-Py-45` :
+3. **Que vaut la position implicite une fois passée par un noyau de risque ?** Le PM décide d'une direction, pas d'une taille (section 12). On greffe sur ses décisions, sans aucun appel, le noyau déterministe de `QC-Py-26d` :
 
 | Bras | `LONG` | `SHORT` | Stop à 2 ATR(14) | Coupe-circuit à −3 % |
 |---|---|---|---|---|
@@ -79710,7 +79710,7 @@ La campagne de la section 7 se paie en appels au modèle. Trois questions vienne
 
 La position est prise à la clôture du point de décision et soldée à la clôture cinq séances plus tard. Le stop est posé à `clôture − 2 × ATR(14)` ; touché par le plus bas d'une séance, il est exécuté au plus bas de l'ouverture et du stop, et la position reste plate jusqu'à l'horizon. Le coupe-circuit liquide à la clôture une séance de portefeuille à −3 % ou pire, et la position est reprise à l'ouverture suivante si l'horizon n'est pas atteint. Les frais restent de 10 points de base par côté, sur le notionnel échangé. Pas de vente à découvert : le noyau n'emprunte pas.
 
-Le verdict compare **Noyau complet** à **Sans noyau** avec la règle §C de la section 8, sur la perte `−pnl`. Tout ce protocole — nombre d'appels, consigne modifiée, correspondance décision → poids, cinq bras, critère — a été fixé avant la première mesure.",,,,,,,,e30a5e0a51a614a1,,,,,,,,,,,,,,,
+Le verdict compare **Noyau complet** à **Sans noyau** avec la règle §C de la section 8, sur la perte `−pnl`. Tout ce protocole — nombre d'appels, consigne modifiée, correspondance décision → poids, cinq bras, critère — a été fixé avant la première mesure.",,,,,,,,74fb6d79eedc6491,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26c-Agent-Trading-Multi-LLM-Python.ipynb,15e09a7e,code,fr,1e532eb06e0205a4,"# A. Rejeu strict : toute la campagne refaite depuis le seul fichier journal, sans appel.
 lignes_j = [json.loads(l) for l in FICHIER_JOURNAL.read_text(encoding=""utf-8"").splitlines()
             if l.strip()]
@@ -79946,7 +79946,7 @@ for nom, poids, _, _ in (BRAS[0], BRAS[-1]):
     print(""  %-14s : exposition nette %+.3f | pnl %+.3f%% | d moyen %+.3f pt""
           % (nom, expo.mean(), SORTIES[nom].mean() * 100,
              0.0 if nom == ""Sans noyau"" else d_noyau.mean() * 100))",,,,,,,,6680e80b9419eb41,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26c-Agent-Trading-Multi-LLM-Python.ipynb,55c708ac,markdown,fr,12e75ae37023ab53,"### Lecture — le verdict du noyau : un effet descriptif, aucune preuve
+MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26c-Agent-Trading-Multi-LLM-Python.ipynb,55c708ac,markdown,fr,276933bd73a59ca7,"### Lecture — le verdict du noyau : un effet descriptif, aucune preuve
 
 La sortie applique au noyau la même règle que la section 8, sur la perte `−pnl` appariée décision par décision :
 
@@ -79954,7 +79954,7 @@ La sortie applique au noyau la même règle que la section 8, sur la perte `−p
 2. **`edge +0.0489, sigma 0.4442` → `edge/sigma +0.11`**, et **`Diebold-Mariano stat -0.168, p = 0.8662`**. Le signe va dans le sens du noyau, l'ampleur est un dixième de la dispersion : `VERDICT NOYAU : INCONCLUSIVE`.
 3. **Le rapport de biais dit d'où vient l'effet.** L'exposition nette moyenne passe de `+0.219` à `+0.366` et la perte moyenne baisse de `0.049` pt : c'est le retrait des positions courtes, visible dans le tableau des bras, pas le stop ni le coupe-circuit, qui ne se sont déclenchés qu'une fois chacun sur 32 décisions.
 
-Ce résultat est attendu, et il est instructif. Un noyau de risque agit sur les **queues** de la distribution — séances violentes, enchaînements de pertes — et huit dates en visitent très peu : sur cet échantillon, sa valeur n'est pas mesurable, ni dans un sens ni dans l'autre. Le ratio ne se stabilise pas davantage d'une exécution à l'autre : sur trois exécutions de la campagne, le greffon a donné +0,57, −0,78 puis +0,11, toujours INCONCLUSIVE. Juger un noyau de risque demande un backtest long sur des données de marché, ce que fait `QC-Py-45` ; ici, il sert à montrer qu'une décision de direction ne devient une position qu'après une règle de taille, et que cette règle se teste séparément, à coût nul, sur des décisions déjà journalisées.",,,,,,,,12e75ae37023ab53,,,,,,,,,,,,,,,
+Ce résultat est attendu, et il est instructif. Un noyau de risque agit sur les **queues** de la distribution — séances violentes, enchaînements de pertes — et huit dates en visitent très peu : sur cet échantillon, sa valeur n'est pas mesurable, ni dans un sens ni dans l'autre. Le ratio ne se stabilise pas davantage d'une exécution à l'autre : sur trois exécutions de la campagne, le greffon a donné +0,57, −0,78 puis +0,11, toujours INCONCLUSIVE. Juger un noyau de risque demande un backtest long sur des données de marché, ce que fait `QC-Py-26d` ; ici, il sert à montrer qu'une décision de direction ne devient une position qu'après une règle de taille, et que cette règle se teste séparément, à coût nul, sur des décisions déjà journalisées.",,,,,,,,276933bd73a59ca7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-13-Alpha-Models-Python.ipynb,8a72bfb1,markdown,fr,68d7fa6f79f25728,"[<< Sommaire QC](../README.md) | [Précédent : QC-Py-12b-Backtest-Validity-Python <<](./QC-Py-12b-Backtest-Validity-Python.ipynb) | [Suivant : QC-Py-14-Portfolio-Construction-Execution-Python >>](./QC-Py-14-Portfolio-Construction-Execution-Python.ipynb)
 
 # QC-Py-13 - Alpha Models et Algorithm Framework

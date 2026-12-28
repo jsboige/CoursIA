@@ -138,8 +138,8 @@ contenu — et sa durée catalogue.
 
 ### Bloc 3 — Le LLM comme moteur de recherche (série QuantConnect/Python)
 
-8. **[QC-Py-42 — Alpha mining par évolution et LLM](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26b-Alpha-Mining-Evolution-Python.ipynb)**
-   (`QC-Py-42`, 45 min)
+8. **[QC-Py-26b — Alpha mining par évolution et LLM](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26b-Alpha-Mining-Evolution-Python.ipynb)**
+   (`QC-Py-26b`, 45 min)
    - **Apporte** : l'hybride par la génération — un LLM propose des expressions alpha dans
      une grammaire contrainte, au même budget d'évaluations qu'une évolution `deap`, et la
      conjonction §C (edge ≥ 2σ ET Diebold-Mariano directionnel, Sharpe nets de coûts de
@@ -155,7 +155,7 @@ contenu — et sa durée catalogue.
   couture. ArgumentAnalysis est le pont le plus court et le plus complet (extraction LLM →
   SAT → orchestration SK) ; SocialChoice montre le vérificateur **sans** LLM — il faut avoir
   vu ce que la machine prouve seule pour mesurer ce que le LLM ajoute et ce qu'il ne peut
-  pas ; QC-Py-42 retourne le sens du pont (le LLM devient le *générateur*, la conjonction
+  pas ; QC-Py-26b retourne le sens du pont (le LLM devient le *générateur*, la conjonction
   statistique le vérificateur).
 - Le critère de succès de l'EPIC — « un apprenant qui suit le parcours dans l'ordre peut
   compléter chacun des notebooks référencés avec ses prérequis satisfaits » — a été vérifié
@@ -182,7 +182,7 @@ contenu — et sa durée catalogue.
   règles de sophismes symboliques.
 - **GameTheory/SocialChoice** — Arrow par preuve Lean (01b), manipulation et pouvoir
   (05-06), comités et noyau (07-09). Cf [README SocialChoice](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/README.md).
-- **QuantConnect/Python** — les carnets de validation financière qui prolongent QC-Py-42
+- **QuantConnect/Python** — les carnets de validation financière qui prolongent QC-Py-26b
   (ML, paper trading), cf [README de la série](../../MyIA.AI.Notebooks/QuantConnect/Python/README.md).
 
 ## Sources
