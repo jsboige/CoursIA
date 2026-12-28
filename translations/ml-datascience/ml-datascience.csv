@@ -134449,16 +134449,15 @@ Console.WriteLine(""valeurs manquantes conservees : "" + (manquantesMesures + ma
 Controle.Verifier(manchots.Rows.Count == 344, ""le fichier compte 344 lignes"");
 Controle.Verifier(manchots.Columns.Count == 8, ""le fichier compte 8 colonnes"");
 Controle.Verifier(manquantesMesures + manquantesSexe == 19, ""19 valeurs manquantes, conservees telles quelles"");",,,,,,,,0a4316352bd0ff9d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,6fb4d051,markdown,fr,160198964d7a50a6,"### Lecture — ce que le chargement expose
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,6fb4d051,markdown,fr,626e6a030e20816b,"### Lecture — ce que le chargement expose
 
-Le fichier compte **344 individus et 8 colonnes** : l'identité de l'oiseau (`species`, `island`, `sex`), les mesures physiques (`bill_length_mm`, `bill_depth_mm`, `flipper_length_mm`, `body_mass_g`) et l'année de collecte (`year`). Deux détails méritent l'arrêt.
+Le fichier compte **344 lignes de données, soit 344 individus, et 8 colonnes** : l'identité de l'oiseau (`species`, `island`, `sex`), les mesures physiques (`bill_length_mm`, `bill_depth_mm`, `flipper_length_mm`, `body_mass_g`) et l'année de collecte (`year`). Deux détails méritent l'arrêt.
 
 D'abord les **valeurs manquantes** : le fichier porte `NA` là où une mesure manque, et la lecture ne les transforme pas en nombre — il faut les convertir soi-même, sinon la conversion échoue sur une chaîne. C'est le pendant exact du `NaN` de pandas : la donnée manquante n'est pas nulle, elle est **absente de la série numérique**. Ce carnet compte **19 valeurs manquantes** conservées telles quelles, dont onze sur le sexe. Toute la suite composera avec elles : les histogrammes et les nuages écarteront les lignes incomplètes, silencieusement, comme le fait pandas.
 
 Ensuite un piège de lecture : les cinq premières lignes ne montrent que des manchots Adelie de l'île Torgersen, tous de 2007 — c'est le début du fichier, pas un échantillon représentatif des trois espèces et trois îles du jeu.
 
-Le nombre de lignes réellement utilisées change donc avec la question : un graphique de masse exclut les masses absentes, un croisement avec le sexe exclut aussi les sexes manquants. Comparer des hauteurs entre ces vues sans noter leurs effectifs peut confondre un changement d'échantillon avec un changement de relation.
-",,,,,,,,160198964d7a50a6,,,,,,,,,,,,,,,
+Le nombre de lignes réellement utilisées change donc avec la question : un graphique de masse exclut les masses absentes, un croisement avec le sexe exclut aussi les sexes manquants. Comparer des hauteurs entre ces vues sans noter leurs effectifs peut confondre un changement d'échantillon avec un changement de relation.",,,,,,,,626e6a030e20816b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,a5109594,markdown,fr,4bfb88e7c3edbfb3,"## 1. Le canevas : une figure, des panneaux
 
 En Python, la bibliothèque de tracé donne deux objets : la **figure** (la toile) et les **axes** (un système de coordonnées). Ici, rien de tout cela n'existe : la bibliothèque de référence .NET pour les tableaux de données, `Microsoft.Data.Analysis`, ne sait que ranger des colonnes. Le canevas, il faut l'écrire.
@@ -135261,8 +135260,8 @@ MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Se
 - [README de la famille ML](../../README.md) — la place de la filière Python et agents dans le parcours d'apprentissage machine.
 
 La suite logique : [1.5 Exploration et nettoyage](PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb) — le jeu *brut* de terrain de ces mêmes manchots, ses cases vides et ses catégories bavardes, et le journal des décisions de nettoyage. Le paradoxe du signe du bec se reprend en [1.6 Statistiques descriptives](PyDS-06-Statistiques_Descriptives-CSharp.ipynb).",,,,,,,,bed37eb160b7d30f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,ca9c99d6,markdown,fr,ebe3232f75be4c8a,"## Références
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,ca9c99d6,markdown,fr,afb49d4830b2b4ce,"## Références
 
 1. Gorman K. B., Williams T. D., Fraser W. R. (2014), « Ecological sexual dimorphism and environmental variability within a community of Antarctic penguins (genus Pygoscelis) », *PLoS ONE* 9(3):e90081, doi:10.1371/journal.pone.0090081 — le jeu de données de la station Palmer ; provenance et licence dans `data/PROVENANCE.md`.
-2. Paquet NuGet `Microsoft.Data.Analysis` 0.24.0 (licence MIT) — la bibliothèque de référence du domaine, chargée dans la cellule de tête ; c'est elle qui lit le fichier CSV.
-3. [PyDS-04 (Python)](PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb) — le jumeau Python de ce carnet : même données, mêmes valeurs, et les références de sa bibliothèque de tracé. Le présent carnet n'utilise pas cette bibliothèque : son outil de tracé est écrit ici, en SVG.",,,,,,,,ebe3232f75be4c8a,,,,,,,,,,,,,,,
+2. Paquet NuGet `Microsoft.Data.Analysis` 0.24.0 (licence MIT) — la bibliothèque de référence du domaine, chargée dans la cellule de tête : elle fournit les types `DataFrame` et les colonnes que le carnet manipule. Le fichier CSV, lui, n'est pas lu par le paquet : la cellule de tête le lit ligne à ligne (`File.ReadAllLines`), découpe chaque ligne sur la virgule (`Split(',')`), puis construit les colonnes à la main à partir de ces morceaux.
+3. [PyDS-04 (Python)](PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb) — le jumeau Python de ce carnet : mêmes données, mêmes valeurs, et les références de sa bibliothèque de tracé. Le présent carnet n'utilise pas cette bibliothèque : son outil de tracé est écrit ici, en SVG.",,,,,,,,afb49d4830b2b4ce,,,,,,,,,,,,,,,
