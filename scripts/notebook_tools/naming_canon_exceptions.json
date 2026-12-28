@@ -132,6 +132,10 @@
     {
       "path_glob": "MyIA.AI.Notebooks/ML/ApprentissageSymbolique/_archive/*",
       "note": "Archive de la serie ApprentissageSymbolique : les deux carnets EML-NAND-* sont les deux etapes d'une enquete precurseur du lot archivé le 4 juillet 2026, conservees comme temoins devant la serie actuelle (SL-12) (MyIA.AI.Notebooks/ML/ApprentissageSymbolique/_archive/README.md, « Lot archivé le 4 juillet 2026 »). Hors parcours numerote : ni prefixe de serie ni suffixe de noyau n'y ont de sens. Table de #31812."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/GenAI/Image/examples/*",
+      "note": "Exemples d'usage autonomes de la serie GenAI/Image, sans ordinal : les trois carnets (Image-history-geography, Image-literature-visual, Image-science-diagrams) ont recu par la table v3 de #31805 (commentaire du 2026-12-14, « forme autonome sans ordinal ») la forme Image-<titre>-Python, que le README du dossier presente (MyIA.AI.Notebooks/GenAI/Image/examples/README.md, tableau « Notebooks par domaine »). L'organe strict ne lit un prefixe de serie que suivi d'un numero : aucun index n'existe pour ces trois exemples independants et l'inventer ferait naitre une fausse position de parcours. Table de #31805 ; lot 5 de #34916."
     }
   ]
 }

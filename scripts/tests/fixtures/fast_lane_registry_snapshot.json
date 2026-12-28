@@ -5555,6 +5555,100 @@
    "pre_argv": [],
    "commenters": [],
    "body_lane": true
+  },
+  {
+   "name": "script-size-ratchet (#26364)",
+   "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-q",
+    "scripts/tests/test_script_size_ratchet.py"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "scripts/**",
+    "pytest.ini",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "census-test-reads-outside-filter (#31204)",
+   "argv": [
+    "python",
+    "scripts/ci/census_test_reads_outside_filter.py",
+    "--repo-root",
+    ".",
+    "--ref",
+    "HEAD",
+    "--baseline",
+    "scripts/tests/baseline_census_reads_outside_filter.json"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "scripts/**",
+    ".github/workflows/scripts-tests.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "tests des modules modifies (scripts/**)",
+   "argv": [
+    "python",
+    "scripts/ci/run_changed_module_tests.py",
+    "--base",
+    "{base_ref}"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "scripts/**"
+   ],
+   "blocking": true,
+   "needs_base": true,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE63": [

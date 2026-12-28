@@ -148,7 +148,7 @@ Les rôles ci-dessous couvrent le parcours principal en Python et ses jumeaux C#
 
 ```
 
-Les onze notebooks Python et les neuf jumeaux C# forment les **20 rôles du parcours principal** demandés par #30726. Le carnet `NLP/gateway/hmm-viterbi-service.ipynb` est un compagnon de service distinct, hors de ces 20 entrées : il expose la route HTTP et vérifie le cœur de service, sans exercice étudiant. Aucun rôle n’est inféré pour ce carnet hors périmètre.
+Les onze notebooks Python et les neuf jumeaux C# forment les **20 rôles du parcours principal** demandés par #30726. Le service HMM/Viterbi est porté par le carnet `NLP/03-HMM-Viterbi.ipynb` lui-même (section 10) : il expose la route HTTP et vérifie le cœur de service, sans exercice étudiant. Aucun rôle n'est inféré pour ce service, qui reste hors des 20 entrées.
 
 ## 3b. Parcours principal ECE — GameTheory, paliers 01 à 17, côté Python — rôles relus firsthand (2026-12-27)
 

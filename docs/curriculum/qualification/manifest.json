@@ -122,14 +122,14 @@
           "justification": "Les probabilités, le lissage et le carnet 02 sont requis ; HMM et Viterbi sont enseignés ici (P2). L'exercice 'backward et décodage marginal' demande d'implémenter la récurrence et le décodage, puis les activités varient le lissage et étendent le train (A3). 'Le contexte renverse' et l'analyse d'erreurs confrontent le modèle à une baseline token indépendante sans imposer la direction de toutes les variations (R2). hmmlearn et NLTK sont réellement employés comme deux témoins (O2).",
           "mesures": {
             "exercices": 3,
-            "cellules_code": 16,
-            "cellules_md": 30,
-            "prose_chars": 30315,
-            "densite": 1894,
+            "cellules_code": 19,
+            "cellules_md": 33,
+            "prose_chars": 36600,
+            "densite": 1926,
             "densite_plancher": 1200,
             "kernel": "Python 3 (ipykernel)",
             "exigences": {
-              "api": false,
+              "api": true,
               "gpu": false,
               "cloud": false,
               "wsl": false
