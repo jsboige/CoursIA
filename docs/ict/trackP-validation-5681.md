@@ -3,7 +3,7 @@
 > **Objet.** Les deux traces J-Lens Track P committées dans la série ICT
 > (`MyIA.AI.Notebooks/IIT/ICT-Series/traces/ict_trackP_jlens_layer16_{trained,control}.npz`),
 > leur conformité au contrat de schéma, leur reproductibilité, et ce que leur
-> comparaison measure exactement.
+> comparaison mesure exactement.
 >
 > **Issue de rattachement.** #5681 (ICT-24, axe persona Track P).
 > **Statut.** Document de contrôle — il décrit des mesures reproductibles, il

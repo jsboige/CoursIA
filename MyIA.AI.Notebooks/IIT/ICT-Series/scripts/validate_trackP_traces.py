@@ -68,7 +68,7 @@ def verifier_trace(chemin: str | Path) -> dict:
 
     Retourne un dict ``{"chemin", "ok", "controles", "erreur"}``. ``ok`` est
     vrai si **tous** les contrôles passent ; ``erreur`` porte le message
-   LEVé par l'organe quand le chargement est refusé.
+    levé par l'organe quand le chargement est refusé.
     """
     chemin = Path(chemin)
     controles: list[dict] = []
