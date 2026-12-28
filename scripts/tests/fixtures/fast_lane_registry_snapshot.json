@@ -1727,6 +1727,33 @@
    "pre_argv": [],
    "commenters": [],
    "body_lane": false
+  },
+  {
+   "name": "portability ratchet (new Windows-only sites)",
+   "argv": [
+    "python",
+    "scripts/ci/check_portabilite.py",
+    "--base",
+    "{base_ref}"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [],
+   "blocking": true,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [
+    2
+   ],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE18": [
