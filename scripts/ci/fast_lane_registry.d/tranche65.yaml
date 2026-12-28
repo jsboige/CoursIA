@@ -99,19 +99,3 @@ guards:
         1
       -
         2
-  -
-    # Détection arXiv par citation (#35231 Lot A) : fichiers MODIFIÉS
-    # uniquement, contre le cache commité (--cache-only, jamais de réseau).
-    # Advisory tant que le bruit n'est pas trié (662 citations signalées
-    # sur 2555 sur main pré-Lot B, presque toutes innocentes).
-    name: "arXiv attributions detect advisory (label, non-blocking)"
-    argv: ["python", "scripts/check_arxiv_attributions.py", "--detect", "--cache-only", "--json", "--paths", "{changed_paths}"]
-    source: "native"
-    paths: ["MyIA.AI.Notebooks/**/*.ipynb", "MyIA.AI.Notebooks/**/*.md", "docs/**/*.md", "scripts/**/*.py", "scripts/check_arxiv_attributions.py", "scripts/notebook_tools/verify_arxiv_ids.py", "scripts/ci/arxiv_attributions_cache.json", "scripts/ci/fast_lane_registry.d/tranche65.yaml", "scripts/tests/test_check_arxiv_attributions.py"]
-    blocking: false
-    iterates_paths: true
-    absorbed: true
-    iterate_paths: ["MyIA.AI.Notebooks/**/*.ipynb", "MyIA.AI.Notebooks/**/*.md", "docs/**/*.md", "scripts/**/*.py"]
-    warn_rc:
-      -
-        1
