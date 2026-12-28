@@ -1,0 +1,34 @@
+0 markdown 916 # Actuariat-02 — Fréquence × sévérité hiérarchique en C# |  | **Navigation** · [Sommaire de l’
+1 code 5537 #r "nuget: MathNet.Numerics,5.0.0" | #r "nuget: pythonnet,3.1.0" | #load "../../../Config/Pyth
+2 markdown 390 ### Lecture de l’amorçage |  | Les versions de PyMC et d’ArviZ sont lues côté Python (`PyVersi
+3 markdown 586 ## 1. Le portefeuille et la vérité générative |  | La fréquence moyenne vaut $0{,}12$ sinistre
+4 code 1943 int[] insured = [20,150,35,300,25,120,18,250,40,90,22,180,30,100,15,200,28,80,45,60]; | cons
+5 markdown 448 ### Lecture du portefeuille simulé |  | Chaque ligne donne, pour un segment, le nombre de poli
+6 markdown 351 ## 2. Deux références |  | Le **no-pooling** donne à chaque segment son propre taux et sa prop
+7 code 1460 static (double[] Separate, double[] Common) ReferencePremia(Observation sample, double sig
+8 markdown 310 ### Lecture des deux références |  | La prime commune réduit la variance mais gomme les différ
+9 markdown 682 ## 3. Modèle non centré |  | On décrit les taux par $\lambda_k=\exp(\log\lambda_0+\tau_\lambda
+10 code 3585 record HierarchyPosterior(double[][] Frequency, double[][] Premium, double[] TauFrequency,
+11 markdown 464 ### Lecture du graphe |  | Cette cellule n’échantillonne rien : elle définit le modèle PyMC, s
+12 markdown 251 ## 4. Échantillonnage et diagnostics |  | Le modèle principal utilise deux chaînes de 1 500 ti
+13 code 531 var posterior = FitHierarchy(observed, meanFrequency, meanLogSeverity, 1_500, 2, seed); | Co
+14 markdown 784 ### Lecture des diagnostics |  | Les agrégats de log-sévérité renseignent directement leurs mo
+15 markdown 306 ## 5. Primes postérieures et erreur par taille |  | La prime du segment dépend à la fois de $\
+16 code 1320 static double[] PremiumMeans(HierarchyPosterior fit, int dimensions) => |     Enumerable.Ran
+17 markdown 508 ### Lecture du compromis |  | Sur ce tirage, l’estimateur séparé, auquel on donne l’écart-type
+18 markdown 303 ## Exercice 1 — Un petit segment attiré vers le collectif |  | Pour B5, qui porte 25 polices, 
+19 code 631 static double? ÉcartRelatifDePrime(double tarifSéparé, double tarifPartiel) | { |     // TODO 
+20 markdown 420 ## 6. De la taille à la précision de la fréquence |  | On compare la variance a posteriori de 
+21 code 914 // L’indice compare la variance intra-segment à l’échelle entre segments. | double tauSquare
+22 markdown 373 ### Lecture de la précision par taille |  | La corrélation de Pearson entre la taille et l’ind
+23 markdown 250 ## Exercice 2 — Sensibilité au collectif |  | Réutilisez le modèle avec un a priori centré sur
+24 code 801 #nullable enable | static double[]? MesurerSensibilitéATarif(Observation données, double fré
+25 markdown 233 ## 7. Conséquences tarifaires |  | L’erreur absolue moyenne mesure la taille des écarts et le 
+26 code 1368 foreach (var m in methods) | { |     // Le masque partagé donne les mêmes dénominateurs. |     d
+27 markdown 280 ### Lecture du prix de l’uniformité |  | Une prime commune peut bien décrire le portefeuille a
+28 markdown 355 ## 8. Trois régimes d’hétérogénéité |  | On reprend les fréquences génératives et on change l’
+29 code 1658 static Observation SensitivityObservation(double spread, int seed, int[] exposure, double[
+30 markdown 513 ### Lecture des régimes |  | La dispersion entre segments indique à quel point une moyenne com
+31 markdown 307 ## Exercice 3 — Le coût d’une mutualisation aveugle |  | Identifiez le plus grand écart relati
+32 code 810 static (int Segment, double Seuil)? DiagnostiquerMutualisation(double[] vrai, double[] com
+33 markdown 1266 ## À retenir |  | - Les références séparée et commune tirent des conséquences opposées de l’hé

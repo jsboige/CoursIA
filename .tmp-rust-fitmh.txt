@@ -1,0 +1,112 @@
+===== cell 11 (markdown) =====
+## 5. Échantillonnage NUTS
+
+Dans le jumeau Python, on tire 2 chaînes de 1 500 draws (1 500 de warmup) avec NUTS. Ici, un **Metropolis–Hastings** balaye les 45 paramètres latents (2 hyperparamètres de fréquence, 20 effets `eta`, 2 hyperparamètres de sévérité, 20 effets `u`, `sigma`) bloc par bloc : 40 000 balayages, 8 000 de warmup, conservation tous les 5 balayages.
+
+Les échelles $\tau_\lambda$, $\tau$ et $\sigma$ sont proposées en **échelle logarithmique** (avec le terme jacobien) pour rester positives ; la paramétrisation **non centrée** de la section précédente évite l'entonnoir géométrique. Les écarts de pas sont fixes : la section suivante signale l'identification faible de $\sigma$ (même diagnostic que dans les jumeaux PyMC, où l'ess_bulk de $\sigma$ restait bas).
+===== cell 12 (code) =====
+// --- Metropolis-Hastings : balayage bloc par bloc, ecarts de pas fixes ---
+// Les trois echelles (tau_lam, tau, sigma) sont proposees en log (Jacobien ajoute).
+struct Draw { log_lam0: f64, tau_lam: f64, mu: f64, tau: f64, sigma: f64, lam: Vec<f64>, pi: Vec<f64> }
+struct Fit { draws: Vec<Draw>, accept: Vec<usize>, trials: Vec<usize> }
+fn log_norm_pdf(x: f64, m: f64, s: f64) -> f64 { -0.5 * ((x - m) / s).powi(2) - s.ln() - 0.5 * (2.0 * std::f64::consts::PI).ln() }
+fn log_half_norm(x: f64, s: f64) -> f64 { if x <= 0.0 { f64::NEG_INFINITY } else { -0.5 * (x / s).powi(2) - s.ln() - 0.5 * (2.0 * std::f64::consts::PI).ln() } }
+fn log_posterior(log_lam0: f64, log_tau_lam: f64, eta: &[f64], mu: f64, log_tau: f64, u: &[f64], log_sigma: f64,
+                 expo: &[usize], n_k: &[usize], sum_log: &[Option<f64>]) -> f64 {
+    let (tau_lam, tau, sigma) = (log_tau_lam.exp(), log_tau.exp(), log_sigma.exp());
+    let mut lp = log_norm_pdf(log_lam0, LAMBDA_TOTAL.ln(), 0.5)
+        + log_half_norm(tau_lam, 0.5) + log_tau_lam
+        + log_norm_pdf(mu, MU_LOG, 0.5)
+        + log_half_norm(tau, 0.5) + log_tau
+        + log_half_norm(sigma, 0.5) + log_sigma;
+    for &e in eta { lp += log_norm_pdf(e, 0.0, 1.0); }
+    for &v in u { lp += log_norm_pdf(v, 0.0, 1.0); }
+    for k in 0..expo.len() {
+        let lam = (log_lam0 + tau_lam * eta[k]).exp();
+        lp += n_k[k] as f64 * lam.ln() - expo[k] as f64 * lam; // Poisson, constante en N omise
+        if let Some(s) = sum_log[k] {
+            let m_k = mu + tau * u[k];
+            let sd = sigma * (n_k[k] as f64).sqrt();
+            lp += log_norm_pdf(s, n_k[k] as f64 * m_k, sd);
+        }
+    }
+    lp
+}
+fn fit_mh(expo: &[usize], n_k: &[usize], sum_log: &[Option<f64>], seed: u64,
+          sweeps: usize, burn: usize, thin: usize) -> Fit {
+    let mut r = Rng(seed);
+    let mut state = (LAMBDA_TOTAL.ln(), (0.3f64).ln(), vec![0.0; K], MU_LOG, (0.3f64).ln(), vec![0.0; K], (0.4f64).ln());
+    let mut cur = log_posterior(state.0, state.1, &state.2, state.3, state.4, &state.5, state.6, expo, n_k, sum_log);
+    let steps = [0.08f64, 0.15, 0.25, 0.08, 0.15, 0.25, 0.15];
+    let mut accept = vec![0usize; 7];
+    let mut trials = vec![0usize; 7];
+    let mut draws = Vec::new();
+    for sweep in 0..sweeps {
+        // (indice du bloc, proposition) : balayage complet, un pas gaussien par bloc.
+        let propose = |r: &mut Rng, idx: usize, cur_val: f64| cur_val + r.normal() * steps[idx];
+        // log_lam0
+        trials[0] += 1;
+        let prop = propose(&mut r, 0, state.0);
+        let lp = log_posterior(prop, state.1, &state.2, state.3, state.4, &state.5, state.6, expo, n_k, sum_log);
+        if r.uniform().ln() < lp - cur { state.0 = prop; cur = lp; accept[0] += 1; }
+        // log tau_lam
+        trials[1] += 1;
+        let prop = propose(&mut r, 1, state.1);
+        let lp = log_posterior(state.0, prop, &state.2, state.3, state.4, &state.5, state.6, expo, n_k, sum_log);
+        if r.uniform().ln() < lp - cur { state.1 = prop; cur = lp; accept[1] += 1; }
+        // eta_k
+        for k in 0..K {
+            trials[2] += 1;
+            let mut eta2 = state.2.clone();
+            eta2[k] = propose(&mut r, 2, state.2[k]);
+            let lp = log_posterior(state.0, state.1, &eta2, state.3, state.4, &state.5, state.6, expo, n_k, sum_log);
+            if r.uniform().ln() < lp - cur { state.2 = eta2; cur = lp; accept[2] += 1; }
+        }
+        // mu
+        trials[3] += 1;
+        let prop = propose(&mut r, 3, state.3);
+        let lp = log_posterior(state.0, state.1, &state.2, prop, state.4, &state.5, state.6, expo, n_k, sum_log);
+        if r.uniform().ln() < lp - cur { state.3 = prop; cur = lp; accept[3] += 1; }
+        // log tau
+        trials[4] += 1;
+        let prop = propose(&mut r, 4, state.4);
+        let lp = log_posterior(state.0, state.1, &state.2, state.3, prop, &state.5, state.6, expo, n_k, sum_log);
+        if r.uniform().ln() < lp - cur { state.4 = prop; cur = lp; accept[4] += 1; }
+        // u_k
+        for k in 0..K {
+            trials[5] += 1;
+            let mut u2 = state.5.clone();
+            u2[k] = propose(&mut r, 5, state.5[k]);
+            let lp = log_posterior(state.0, state.1, &state.2, state.3, state.4, &u2, state.6, expo, n_k, sum_log);
+            if r.uniform().ln() < lp - cur { state.5 = u2; cur = lp; accept[5] += 1; }
+        }
+        // log sigma
+        trials[6] += 1;
+        let prop = propose(&mut r, 6, state.6);
+        let lp = log_posterior(state.0, state.1, &state.2, state.3, state.4, &state.5, prop, expo, n_k, sum_log);
+        if r.uniform().ln() < lp - cur { state.6 = prop; cur = lp; accept[6] += 1; }
+        if sweep >= burn && (sweep - burn) % thin == 0 {
+            let (tau_lam, tau, sigma) = (state.1.exp(), state.4.exp(), state.6.exp());
+            let lam: Vec<f64> = (0..K).map(|k| (state.0 + tau_lam * state.2[k]).exp()).collect();
+            let pi: Vec<f64> = (0..K).map(|k| lam[k] * (state.3 + tau * state.5[k] + sigma * sigma / 2.0).exp()).collect();
+            draws.push(Draw { log_lam0: state.0, tau_lam, mu: state.3, tau, sigma, lam, pi });
+        }
+    }
+    Fit { draws, accept, trials }
+}
+let expo: Vec<usize> = N_INSURED.iter().map(|&n| n * T).collect();
+let fit = fit_mh(&expo, &n_k, &sum_logs, 20260825, 40_000, 8_000, 5);
+println!("Echantillonnage termine : draws = {} (chaînes = 1, Metropolis-Hastings)", fit.draws.len());
+let bloc_nom = ["log_lam0", "log tau_lam", "eta_k", "mu", "log tau", "u_k", "log sigma"];
+for b in 0..7 {
+    println!("  acceptation {} : {:.1} %", bloc_nom[b], 100.0 * accept_rate(&fit, b));
+}
+fn accept_rate(f: &Fit, b: usize) -> f64 { f.accept[b] as f64 / f.trials[b] as f64 }
+===== cell 13 (markdown) =====
+## 6. Diagnostics de convergence
+
+On regarde deux indicateurs : les **taux d'acceptation par bloc** (ni trop bas, ni trop haut) et la **largeur des intervalles de crédibilité 89 %** — un paramètre à intervalle très large n'est pas forcément mal échantillonné, il est **mal identifié** : les données ne portent quasiment pas d'information sur lui.
+
+Ces deux indicateurs **ne démontrent pas la convergence ni le mélange** de la chaîne, et ils **ne remplacent pas r-hat ni ESS** : une chaîne unique (ici 1 chaîne de 40 000 balayages) ne permet même pas de calculer r-hat, qui exige plusieurs chaînes indépendantes. Un taux d'acceptation raisonnable dit seulement que les propositions ne sont ni rejetées en masse ni acceptées aveuglément ; il ne dit rien sur la longueur de corrélation ni sur le fait que la chaîne a visité toute la masse postérieure. Ce que l'on peut affirmer ici, c'est donc limité : les propositions sont acceptées à un rythme plausible et les paramètres bien identifiés ont des intervalles étroits. La convergence au sens strict resterait à établir avec plusieurs chaînes, r-hat et ESS — comme dans le jumeau Python (NUTS, 2 chaînes).
+
+Le paramètre à surveiller est $\sigma$ : avec des agrégats $\sum \log S_k$, les données informent directement les moyennes mais très peu la dispersion individuelle. Distinguer un défaut de mélange (taux d'acceptation) d'une faible identification change la réponse : le premier se soigne (pas, plus de balayages) ; le second ne se soigne pas, il se documente — et l'on vérifie alors que la quantité finale d'intérêt ($\pi_k$) reste bien estimée malgré tout (section 7).

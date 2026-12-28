@@ -1,0 +1,15 @@
+Initializing NUTS using jitter+adapt_diag...
+Sequential sampling (1 chains in 1 job)
+NUTS: [l0, tl, et, mu2, t2, uk, sg]
+Sampling 1 chain for 400 tune and 400 draw iterations (400 + 400 draws total) took 3 seconds.
+tau=0.05  t2_learn=0.068  sg_learn=0.574 (vrai 0.7)  no=0.3794 full=0.4097 partial=0.3642
+Initializing NUTS using jitter+adapt_diag...
+Sequential sampling (1 chains in 1 job)
+NUTS: [l0, tl, et, mu2, t2, uk, sg]
+Sampling 1 chain for 400 tune and 400 draw iterations (400 + 400 draws total) took 10 seconds.
+tau=0.25  t2_learn=0.197  sg_learn=0.261 (vrai 0.7)  no=0.3794 full=0.9585 partial=0.6374
+Initializing NUTS using jitter+adapt_diag...
+Sequential sampling (1 chains in 1 job)
+NUTS: [l0, tl, et, mu2, t2, uk, sg]
+Sampling 1 chain for 400 tune and 400 draw iterations (400 + 400 draws total) took 14 seconds.
+tau=0.60  t2_learn=0.474  sg_learn=0.635 (vrai 0.7)  no=0.3794 full=3.3831 partial=1.4686

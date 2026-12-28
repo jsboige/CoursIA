@@ -1,0 +1,254 @@
+===== CELL 1 =====
+#r "nuget: MathNet.Numerics,5.0.0"
+#r "nuget: pythonnet,3.1.0"
+#load "../../../Config/PythonNetLoader.cs"
+
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Security;
+using System.Text;
+using System.Text.Json;
+using MathNet.Numerics.Distributions;
+using Microsoft.DotNet.Interactive.Formatting;
+using Python.Runtime;
+
+CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+record ActuFigure(string Markup);
+Formatter.Register<ActuFigure>((figure, writer) => writer.Write(figure.Markup), "image/svg+xml");
+Formatter.SetPreferredMimeTypesFor(typeof(ActuFigure), "image/svg+xml");
+
+static void RequireActu(bool condition, string explanation)
+{
+    if (!condition) throw new InvalidOperationException(explanation);
+}
+
+// Le quantile linéaire NumPy correspond à une interpolation entre deux statistiques d'ordre.
+static double QuantileActu(IEnumerable<double> values, double probability)
+{
+    var sorted = values.Order().ToArray();
+    double index = probability * (sorted.Length - 1);
+    int lower = (int)Math.Floor(index);
+    int upper = Math.Min(lower + 1, sorted.Length - 1);
+    return sorted[lower] + (index - lower) * (sorted[upper] - sorted[lower]);
+}
+
+// Le dénominateur n convient aux tirages qui constituent la distribution représentée.
+static double StdActu(IReadOnlyCollection<double> values)
+{
+    double mean = values.Average();
+    return Math.Sqrt(values.Sum(value => Math.Pow(value - mean, 2)) / values.Count);
+}
+
+// Le petit contrat JSON ne transfère que les paramètres du graphe et les résultats de l'inférence.
+static T InferenceActu<T>(string program, object request)
+{
+    using var gil = Py.GIL();
+    using var scope = Py.CreateScope();
+    using var data = new PyString(JsonSerializer.Serialize(request));
+    scope.Set("request_json", data);
+    scope.Exec(program);
+    return JsonSerializer.Deserialize<T>(scope.Get<string>("response_json"))
+        ?? throw new InvalidOperationException("Le moteur n’a pas renvoyé de posterior.");
+}
+
+static string PyVersionActu(string package)
+{
+    using var gil = Py.GIL();
+    using var module = Py.Import(package);
+    using var version = module.GetAttr("__version__");
+    return version.As<string>();
+}
+
+record ActuSeries(string Name, string Color, double[] X, double[] Y, bool Scatter = false);
+
+static void PlotActu(string title, string xLabel, string yLabel, params ActuSeries[] series)
+{
+    // Les limites suivent les données plutôt que les résultats d'un run de référence.
+    const int left = 82, top = 52, width = 660, height = 240;
+    double xMin = series.SelectMany(s => s.X).Min(), xMax = series.SelectMany(s => s.X).Max();
+    double yMin = series.SelectMany(s => s.Y).Min(), yMax = series.SelectMany(s => s.Y).Max();
+    if (xMin == xMax) xMax += 1;
+    if (yMin == yMax) yMax += 1;
+    static string F(double v) => v.ToString("G5", CultureInfo.InvariantCulture);
+    static string E(string v) => SecurityElement.Escape(v)!;
+    double X(double v) => left + width * (v - xMin) / (xMax - xMin);
+    double Y(double v) => top + height * (yMax - v) / (yMax - yMin);
+    var svg = new StringBuilder();
+    svg.Append($"<svg xmlns='http://www.w3.org/2000/svg' role='img' aria-label='{E(title)}' viewBox='0 0 790 410' width='790'><rect width='100%' height='100%' fill='white'/>");
+    svg.Append($"<g font-family='system-ui,sans-serif' fill='#172742' font-size='13'><text x='{left}' y='28' font-size='17' font-weight='bold'>{E(title)}</text>");
+    for (int tick = 0; tick <= 5; tick++)
+    {
+        double part = tick / 5.0, zx = left + width * part, zy = top + height * (1 - part);
+        svg.Append($"<path d='M{left} {F(zy)}H{left + width}' stroke='#d9e1e8'/><text x='{left - 8}' y='{F(zy + 4)}' text-anchor='end'>{F(yMin + part * (yMax - yMin))}</text>");
+        svg.Append($"<text x='{F(zx)}' y='{top + height + 20}' text-anchor='middle'>{F(xMin + part * (xMax - xMin))}</text>");
+    }
+    svg.Append($"<path d='M{left} {top}V{top + height}H{left + width}' stroke='#526479' fill='none'/><text x='{left + width / 2}' y='340' text-anchor='middle'>{E(xLabel)}</text><text x='22' y='175' transform='rotate(-90 22 175)' text-anchor='middle'>{E(yLabel)}</text>");
+    for (int i = 0; i < series.Length; i++)
+    {
+        var s = series[i];
+        // Les séries catégorielles gardent leurs points individuels, même lorsque deux taux se confondent.
+        var points = s.X.Zip(s.Y, (x, y) => (X: X(x), Y: Y(y))).ToArray();
+        if (!s.Scatter)
+        {
+            string path = string.Join(" ", points.Select(p => $"{F(p.X)},{F(p.Y)}"));
+            svg.Append($"<polyline points='{path}' fill='none' stroke='{s.Color}' stroke-width='2.4'/>");
+        }
+        else
+        {
+            foreach (var point in points)
+                svg.Append($"<circle cx='{F(point.X)}' cy='{F(point.Y)}' r='3.2' fill='{s.Color}'/>");
+        }
+        int keyX = left + i % 2 * 320, keyY = 365 + i / 2 * 20;
+        svg.Append($"<rect x='{keyX}' y='{keyY - 9}' width='18' height='8' fill='{s.Color}'/><text x='{keyX + 25}' y='{keyY}'>{E(s.Name)}</text>");
+    }
+    svg.Append("</g></svg>");
+    display(new ActuFigure(svg.ToString()));
+}
+
+// On libère le GIL après l'amorçage pour que les cellules suivantes puissent le réacquérir.
+if (PythonNetLoader.Initialize(typeof(PythonEngine).Assembly, "pymc") is not null)
+    PythonEngine.BeginAllowThreads();
+Console.WriteLine($".NET {Environment.Version} | MathNet 5.0.0 | PyMC {PyVersionActu("pymc")} | ArviZ {PyVersionActu("arviz")}");
+===== CELL 4 =====
+int[] insured = [20,150,35,300,25,120,18,250,40,90,22,180,30,100,15,200,28,80,45,60];
+const double meanFrequency = .12, frequencySpread = .25, severitySpread = .25, trueSigma = .70;
+double meanLogSeverity = Math.Log(3_000);
+const int years = 3, seed = 20260825;
+var segments = Enumerable.Range(1, insured.Length).Select(k => $"B{k}").ToArray();
+int[] exposure = insured.Select(n => n * years).ToArray();
+
+record Observation(int[] Exposure, int[] Count, double[] SumLog, double[] TruePremium);
+static Observation Observe(int[] exposure, double[] frequency, double[] logSeverity, double sigma, Random random)
+{
+    int[] count = exposure.Zip(frequency, (e, rate) => Poisson.Sample(random, e * rate)).ToArray();
+    // Une case sans sinistre n'apporte aucune mesure de sévérité. Le masque sera appliqué à l'inférence.
+    double[] sumLog = count.Zip(logSeverity, (n, mu) =>
+        n == 0 ? 0.0 : Normal.Sample(random, n * mu, sigma * Math.Sqrt(n))).ToArray();
+    double[] premium = frequency.Zip(logSeverity, (rate, mu) => rate * Math.Exp(mu + sigma * sigma / 2)).ToArray();
+    return new Observation(exposure, count, sumLog, premium);
+}
+
+var fresh = new Random(seed);
+// Le décalage -s²/2 maintient E[exp(s η - s²/2)] à un.
+double[] trueFrequency = insured.Select(_ => meanFrequency * Math.Exp(
+    Normal.Sample(fresh, 0, frequencySpread) - frequencySpread * frequencySpread / 2)).ToArray();
+double[] trueLogSeverity = insured.Select(_ => Normal.Sample(fresh, meanLogSeverity, severitySpread)).ToArray();
+var observed = Observe(exposure, trueFrequency, trueLogSeverity, trueSigma, fresh);
+Console.WriteLine($"{insured.Length} segments sur {years} ans, {observed.Count.Sum()} sinistres observés.");
+for (int k = 0; k < segments.Length; k++)
+    Console.WriteLine($"{segments[k],3} | polices {insured[k],3} | N {observed.Count[k],3} | λ {trueFrequency[k]:F4} | log-sévérité {trueLogSeverity[k]:F3} | π vraie {observed.TruePremium[k],7:F0} €");
+===== CELL 7 =====
+static (double[] Separate, double[] Common) ReferencePremia(Observation sample, double sigma)
+{
+    double shift = sigma * sigma / 2;
+    // La prime séparée est indisponible lorsque le segment ne donne aucune sévérité.
+    double[] separate = sample.Exposure.Select((e, k) =>
+        sample.Count[k] == 0 ? double.NaN
+        : sample.Count[k] / (double)e * Math.Exp(sample.SumLog[k] / sample.Count[k] + shift)).ToArray();
+    int total = sample.Count.Sum();
+    double common = total / (double)sample.Exposure.Sum() * Math.Exp(sample.SumLog.Sum() / total + shift);
+    return (separate, Enumerable.Repeat(common, sample.Count.Length).ToArray());
+}
+
+static double RelativeRmse(double[] estimated, double[] truth, IEnumerable<int> positions)
+{
+    return Math.Sqrt(positions.Average(k => Math.Pow((estimated[k] - truth[k]) / truth[k], 2)));
+}
+var benchmark = ReferencePremia(observed, trueSigma);
+var all = Enumerable.Range(0, insured.Length).ToArray();
+var comparable = all.Where(k => double.IsFinite(benchmark.Separate[k])).ToArray();
+foreach (int k in all)
+    Console.WriteLine($"{segments[k],3} : vraie {observed.TruePremium[k],6:F0} € | séparée {benchmark.Separate[k],6:F0} € | commune {benchmark.Common[k],6:F0} €");
+Console.WriteLine($"rRMSE sur {comparable.Length} segments comparables : séparée {RelativeRmse(benchmark.Separate, observed.TruePremium, comparable):F4} | commune {RelativeRmse(benchmark.Common, observed.TruePremium, comparable):F4}.");
+===== CELL 10 =====
+record HierarchyPosterior(double[][] Frequency, double[][] Premium, double[] TauFrequency, double[] TauSeverity,
+    double[] Sigma, int Chains, int Draws, int Divergences, string Diagnostics);
+
+const string hierarchyModel = """
+    import json, pymc as pm, arviz as az, numpy as np
+
+    request = json.loads(request_json)
+    exposure = np.asarray(request["Exposure"])
+    counts = np.asarray(request["Count"])
+    sum_log = np.asarray(request["SumLog"])
+    active = counts > 0
+    k = counts.size
+    with pm.Model() as model:
+        log_lam0 = pm.Normal("log_lam0", np.log(request["PriorFrequency"]), 0.5)
+        tau_lam = pm.HalfNormal("tau_lam", 0.5)
+        eta_lam = pm.Normal("eta_lam", 0, 1, shape=k)
+        lam_k = pm.Deterministic("lam_k", pm.math.exp(log_lam0 + tau_lam * eta_lam))
+        mu = pm.Normal("mu", request["PriorMeanLog"], 0.5)
+        tau = pm.HalfNormal("tau", 0.5)
+        u_k = pm.Normal("u_k", 0, 1, shape=k)
+        m_k = mu + tau * u_k
+        sigma = pm.HalfNormal("sigma", 0.5)
+        pm.Poisson("obs_N", exposure * lam_k, observed=counts)
+        pm.Normal("obs_sumlog", counts[active] * m_k[active],
+                  sigma * np.sqrt(counts[active]), observed=sum_log[active])
+        pm.Deterministic("pi_k", lam_k * pm.math.exp(m_k + sigma**2 / 2))
+        trace = pm.sample(request["Draws"], tune=request["Draws"], target_accept=0.9,
+                          chains=request["Chains"], cores=1,
+                          compute_convergence_checks=False, progressbar=False,
+                          random_seed=request["Seed"])
+    posterior = trace.posterior
+    result = {
+        "Frequency": posterior["lam_k"].values.reshape(-1, k).tolist(),
+        "Premium": posterior["pi_k"].values.reshape(-1, k).tolist(),
+        "TauFrequency": posterior["tau_lam"].values.ravel().tolist(),
+        "TauSeverity": posterior["tau"].values.ravel().tolist(),
+        "Sigma": posterior["sigma"].values.ravel().tolist(),
+        "Chains": posterior.sizes["chain"], "Draws": posterior.sizes["draw"],
+        "Divergences": int(trace.sample_stats["diverging"].sum().item()),
+        "Diagnostics": az.summary(trace, var_names=["log_lam0", "tau_lam", "mu", "tau", "sigma"]).to_string()
+                       if request["Chains"] > 1 else "",
+    }
+    response_json = json.dumps(result)
+    """;
+
+static HierarchyPosterior FitHierarchy(Observation sample, double priorFrequency, double priorMeanLog,
+    int draws, int chains, int seed)
+{
+    // Le masque de sévérité est calculé à partir des mêmes comptages que la vraisemblance Poisson.
+    var result = InferenceActu<HierarchyPosterior>(hierarchyModel, new {
+        sample.Exposure, sample.Count, sample.SumLog, PriorFrequency = priorFrequency, PriorMeanLog = priorMeanLog,
+        Draws = draws, Chains = chains, Seed = seed
+    });
+    int total = chains * draws;
+    int segments = sample.Count.Length;
+    RequireActu(result.Chains == chains && result.Draws == draws &&
+        result.Frequency.Length == total && result.Premium.Length == total &&
+        result.Frequency.All(row => row.Length == segments && row.All(v => v > 0 && double.IsFinite(v))) &&
+        result.Premium.All(row => row.Length == segments && row.All(v => v > 0 && double.IsFinite(v))) &&
+        result.TauFrequency.Length == total && result.TauSeverity.Length == total && result.Sigma.Length == total,
+        "Dimensions ou valeurs du posterior incompatibles.");
+    return result;
+}
+
+Console.WriteLine("Graphe NUTS : deux hiérarchies non centrées, vraisemblances Poisson et normales conditionnelles, prime jointe.");
+===== CELL 16 =====
+static double[] PremiumMeans(HierarchyPosterior fit, int dimensions) =>
+    Enumerable.Range(0, dimensions).Select(k => fit.Premium.Average(row => row[k])).ToArray();
+
+double[] partial = PremiumMeans(posterior, insured.Length);
+// Chaque colonne de la matrice posterior conserve les tirages du même segment.
+double[] partialStd = all.Select(k => StdActu(posterior.Premium.Select(row => row[k]).ToArray())).ToArray();
+foreach (int k in all)
+    Console.WriteLine($"{segments[k],3} | n={insured[k],3} | vraie {observed.TruePremium[k],6:F0} | séparée {benchmark.Separate[k],6:F0} | commune {benchmark.Common[k],6:F0} | partielle {partial[k],6:F0} ± {partialStd[k],6:F0} €");
+
+var methods = new (string Name, double[] Price)[] {
+    ("Séparée", benchmark.Separate), ("Commune", benchmark.Common), ("Partielle", partial)
+};
+var cohorts = new (string Label, int[] Indices)[] {
+    ("Observables", comparable),
+    ("Petits : n<60", comparable.Where(k => insured[k] < 60).ToArray()),
+    ("Grands : n≥150", comparable.Where(k => insured[k] >= 150).ToArray())
+};
+foreach (var cohort in cohorts)
+{
+    var scores = methods.Select(m => $"{m.Name}={RelativeRmse(m.Price, observed.TruePremium, cohort.Indices):F4}");
+    Console.WriteLine($"rRMSE {cohort.Label} ({cohort.Indices.Length} segments) | {string.Join(" | ", scores)}");
+}

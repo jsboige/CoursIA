@@ -1,0 +1,11 @@
+[ACTION] lane myia-po-2026:CoursIA-2 — section 11 / section 8 rejouee a armes egales dans les trois jumeaux, commits c51c627b34a + attestation 05471a3c7ea.
+
+Diagnostic confirme firsthand : sur les seules sommes par segment, sigma appris s'effondrait (0,43-0,44 en moyenne sur les replications, 0,26 a tau=0,25 dans la replication exacte des cellules Python) alors que les deux references recevaient sigma=0,70 en oracle. Les deux relectures suppriment cette asymetrie : mode A sigma gele pour les trois strategies ; mode B sigma appris pour les trois, sur les montants individuels. 20 replicats par tau in {0,05 ; 0,25 ; 0,60}.
+
+Resultats mesures (moyennes de 20 replicats, partiel en premier) :
+- Python (draws=150) : A — partial 0,2582 / 0,3103 / 0,3728 contre no 0,3395 et full 0,3465 / 0,4369 / 0,8962 ; B — partial 0,2669 / 0,3199 / 0,3755 contre no 0,3423 et full 0,3509 / 0,4570 / 1,0799 ; sigma appris B : 0,705-0,706.
+- Rust (MH maison, 12 000 balayages) : A — partial 0,2271 / 0,2778 / 0,3232 contre no 0,3149 et full 0,3410 / 0,4656 / 0,9524 ; B — partial 0,2295 / 0,2812 / 0,3260 contre no 0,3157 et full 0,3451 / 0,4916 / 1,2216 ; sigma appris B : 0,708-0,709.
+- C# (NUTS PyMC, 150 draws) : A — partiel 0,1808 / 0,2361 / 0,2819 contre separe 0,3027 et commun 0,2145 / 0,3475 / 0,8251 ; B — partiel 0,1806 / 0,2384 / 0,2791 contre separe 0,3033 et commun 0,2152 / 0,3619 / 1,0393 ; sigma appris B : 0,698-0,700.
+
+Le pooling partiel gagne partout dans les deux regimes ; tau est appris fidèlement (ex. C# B : 0,072 / 0,251 / 0,591). Verifications : check_twin_parity --check OK=1 ; check_rust_conformance 1 conforme, 0 divergence (motifs tau_appris C# alignes sur le nouveau format d'impression).
+

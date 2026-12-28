@@ -1,0 +1,18 @@
+== Actuariat-02 Fréquence sévérité hiérarchique (actuariat-02-fr-quence-s-v-rit-hi-rarchique.yaml)
+   OK         ratio_primes_vraies: python=4.4, rust=3.6 | absent pattern_not_found: csharp ({'pattern': 'ratio (\\d+\\.\\d+)x'}; motif de reference absent des sorties non vides ; autre forme possible)
+   OK         rmse_no_pooling: csharp=0.2067, python=0.3058, rust=0.293
+   OK         rmse_full_pooling: csharp=0.3575, python=0.5276, rust=0.3951
+   OK         rmse_partial_tous: csharp=0.2659, python=0.2493, rust=0.3031
+   OK         rmse_partial_gros: csharp=0.1367, python=0.1158, rust=0.169
+   OK         correlation_taille_shrinkage: csharp=0.843, python=0.903, rust=0.915
+   OK         log_lam0_posterior: csharp=-2.217, python=-2.123, rust=-2.292
+   OK         tau_lam_posterior: csharp=0.088, python=0.207, rust=0.155
+   OK         mu_posterior: csharp=8.006, python=8.042, rust=7.984
+   OK         tau_posterior: csharp=0.259, python=0.31, rust=0.216
+   OK         sigma_posterior: csharp=0.42, python=0.44, rust=0.425
+   OK         tau_appris_005: csharp=0.071, python=0.066, rust=0.075
+   OK         tau_appris_025: csharp=0.242, python=0.244, rust=0.25
+   OK         tau_appris_060: csharp=0.589, python=0.567, rust=0.574
+
+1 conforme(s), 0 divergence(s)
+exit=0
