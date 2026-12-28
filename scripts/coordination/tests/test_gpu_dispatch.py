@@ -303,6 +303,71 @@ def test_plan_refuse_le_device_local_si_la_vram_libre_manque():
     assert any("Go libres" in reason for reason in assignments[0].reasons)
 
 
+def test_plan_refuse_le_device_local_si_la_porte_de_ram_est_orange():
+    """Mesure du 28/12 : commit a 67 % (sous le plafond) mais RAM ORANGE.
+
+    La porte de RAM est celle du workspace Maintenance ; le commit sous le
+    plafond ne suffit pas : c'est la place **restante** qui decide.
+    """
+    states = _devices()
+    states[0].machine = "myia-ai-01"
+    states[0].evidence_age_h = 0.5
+    states[0].vram_gib = 24.0
+    job = gd.Job(job_id="j1", vram_gib=4.0, ram_gib=16.0)
+    local = {
+        "machine": "myia-ai-01", "blocked": False, "reason": "",
+        "commit_pct": 67.0, "free_gib": 23.9,
+        "memory": {"level": "ORANGE", "available_gb": 33,
+                   "vmmem_wsl_commit_gb": 162.2, "commit_pct": 67.1},
+    }
+    assignments = gd.plan_jobs([job], states, max_evidence_age_h=24.0,
+                                local_admission=local)
+    assert assignments[0].verdict == gd.VERDICT_NO_DEVICE
+    assert any("RAM" in reason for reason in assignments[0].reasons)
+
+
+def test_porte_de_ram_n_invente_pas_de_seuil_pour_un_job_sans_besoin_declare():
+    """Un job qui ne declare pas de besoin de RAM n'est pas refuse : le verdict
+    est rapporte, pas converti en seuil."""
+    states = _devices()
+    states[0].machine = "myia-ai-01"
+    states[0].evidence_age_h = 0.5
+    states[0].vram_gib = 24.0
+    job = gd.Job(job_id="leger", vram_gib=4.0)
+    local = {
+        "machine": "myia-ai-01", "blocked": False, "reason": "",
+        "commit_pct": 67.0, "free_gib": 23.9,
+        "memory": {"level": "ORANGE", "available_gb": 33,
+                   "vmmem_wsl_commit_gb": 162.2, "commit_pct": 67.1},
+    }
+    assignments = gd.plan_jobs([job], states, max_evidence_age_h=24.0,
+                                local_admission=local)
+    assert assignments[0].verdict == gd.VERDICT_ASSIGNED
+    assert any("RAM ORANGE" in reason for reason in assignments[0].reasons)
+
+
+def test_porte_de_ram_par_lot_prime_sur_le_verdict_general():
+    """Le verdict general est VERT, celui du lot de 16 Go est ORANGE : c'est le
+    second qui tranche (c'est lui qui est interroge avec `-NeedGB`)."""
+    states = _devices()
+    states[0].machine = "myia-ai-01"
+    states[0].evidence_age_h = 0.5
+    states[0].vram_gib = 24.0
+    job = gd.Job(job_id="j1", vram_gib=4.0, ram_gib=16.0)
+    local = {
+        "machine": "myia-ai-01", "blocked": False, "reason": "",
+        "commit_pct": 67.0, "free_gib": 23.9,
+        "memory": {"level": "VERT", "available_gb": 33, "commit_pct": 67.1},
+    }
+    gates = {"j1": {"level": "ORANGE", "available_gb": 33,
+                    "vmmem_wsl_commit_gb": 162.2, "commit_pct": 67.1,
+                    "reason": "un lot de 16 Go laisserait 17 Go, plancher 24.9"}}
+    assignments = gd.plan_jobs([job], states, max_evidence_age_h=24.0,
+                                local_admission=local, memory_gates=gates)
+    assert assignments[0].verdict == gd.VERDICT_NO_DEVICE
+    assert any("RAM de l'hote ORANGE" in reason for reason in assignments[0].reasons)
+
+
 def test_commande_de_reservation_nome_le_device_et_le_job():
     device = gd.DeviceState(device="myia-ai-01#gpu2", machine="myia-ai-01", gpu_index=2)
     job = gd.Job(job_id="relecture-sondes", vram_gib=6.0, issue="jsboige/CoursIA#35181")

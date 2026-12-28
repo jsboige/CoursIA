@@ -48,7 +48,27 @@ Sorties : `plan` rend 0 si au moins un job a trouvé un device, 1 sinon (aucun d
 1. **état** — le device doit être `released` ; `held` (tenu) et `stale` (réservation périmée) écartent ;
 2. **fraîcheur** — l'observation du device doit dater de moins de `--max-evidence-age-hours` ; sinon `EVIDENCE_STALE` ;
 3. **capacité** — la VRAM du device doit couvrir le besoin du job ; sinon `TOO_SMALL` ;
-4. **admission locale** — pour le device de cette machine : charge de commit de l'hôte sous 90 % (plafond) et VRAM libre suffisante ; sinon le device est écarté.
+4. **admission locale** — pour le device de cette machine : charge de commit de l'hôte sous 90 % (plafond) et VRAM libre suffisante ; sinon le device est écarté ;
+5. **RAM de l'hôte** — la porte du workspace Maintenance (`monitoring/memory/check_memory_headroom.ps1`) est interrogée **avec le besoin du lot** (`-NeedGB`) ; si elle n'est pas VERT et que le job déclare un besoin de RAM, le device est écarté (`MEMORY_GATE`).
+
+### La porte de RAM : le facteur limitant n'est pas la carte
+
+C'est la mesure qui change la lecture de l'occupation. Le 28/12 à 18:37Z :
+
+```json
+{"level":"ORANGE","availableGB":33,"ramGB":191.8,"availablePct":17.2,"commitPct":67.1,
+ "vmmemWslCommitGB":162.2,"heavyJobsAllowed":false,
+ "reason":"un lot de 16 Go laisserait 17 Go, plancher 24.9","ageMinutes":2.7}
+```
+
+La charge de commit est à 67 % — **sous** le plafond de 90 % — et la machine est tout de même ORANGE pour un lot de 16 Go : ce qui compte est la place **restante**, pas la charge. La cause est mesurée : `vmmemWslCommitGB` vaut 162,2 Go, engagés par les runners CI de la flotte (`Runner.Listener` ×6, `Runner.Worker` ×2, un `pytest` en vol) qui partagent l'hôte avec la carte. C'est transitoire — une passe CI qui se termine rend la place.
+
+Deux conséquences, à tenir ensemble :
+
+- **le facteur limitant de l'occupation GPU est la RAM de l'hôte**, pas la carte : le taux de 18,9 % de `myia-ai-01#gpu2` et la saturation mémoire ont la même cause ;
+- la porte doit être interrogée **par lot**. Sans `-NeedGB`, elle ne verrait que l'état courant de la machine (VERT à 33 Go disponibles) et laisserait passer un lot de 16 Go qui ne tient pas.
+
+Un job qui ne déclare **pas** de besoin de RAM n'est pas refusé sur cette porte : le verdict est rapporté, jamais converti en seuil inventé.
 
 Le choix, quand plusieurs devices sont admissibles : la **préférence explicite** du job d'abord, sinon le device **le moins chargé** sur la fenêtre mesurée (on décharge la carte déjà la plus chargée), à occupation égale le plus de marge VRAM.
 
@@ -69,6 +89,16 @@ Le choix, quand plusieurs devices sont admissibles : la **préférence explicite
 | `myia-po-2024#gpu0` | 3 | 649 h | 0,1 h |
 
 Le plan de dispatch du 28/12 routes **les six jobs déclarés vers `myia-ai-01#gpu2`**, parce que les deux autres machines sont écartées par la porte de fraîcheur. C'est le blocage mesuré du routage inter-machines : **les GPU de la flotte existent, ils ne sont pas visibles**. Une observation publiée par machine et par jour les rendrait cibles.
+
+Et il refuse, sur données réelles, le job ICT-25 du créneau du 29/12 :
+
+```
+| `ict25-v7-creneau-2912` | 20.0 Go | - | **NO_DEVICE** |
+  myia-ai-01#gpu2 : porte de RAM de l'hote ORANGE (33 Go disponibles,
+  vmmem WSL 162.2 Go engages) pour un besoin declare de 16.0 Go ;
+  myia-po-2023#gpu1 : preuve d'etat perimee (614.2 h > 24 h) ;
+  myia-po-2024#gpu0 : preuve d'etat perimee (649.1 h > 24 h) |
+```
 
 ## Ce que l'organe ne fait pas
 

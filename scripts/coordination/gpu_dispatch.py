@@ -85,6 +85,17 @@ DEFAULT_MAX_EVIDENCE_AGE_H = 24.0
 #: la seule ou l'admission locale est mesurable (`gpu_register.py`).
 LOCAL_MACHINE = "myia-ai-01"
 
+#: La porte de **RAM** de l'hote, qui vit dans le workspace Maintenance (pas
+#: dans le clone CoursIA) : c'est elle qui dit si un lot lourd peut tourner.
+#:
+#: Mesure du 28/12 : `check_memory_headroom.ps1 -NeedGB 16` rend ORANGE alors
+#: que la charge de commit est a 67 % (sous le plafond de 90 %) -- la RAM
+#: disponible ne laisse pas la place du lot. La cause : `vmmemWslCommitGB` a
+#: 162,2 Go engages par les runners CI de la flotte, qui partagent l'hote avec
+#: la carte. **Le facteur limitant de l'occupation GPU est la RAM de l'hote**,
+#: pas la carte.
+MEMORY_GATE_DEFAULT = r"D:\Maintenance\monitoring\memory\check_memory_headroom.ps1"
+
 #: Grace au-dela de laquelle une liberation publiee tardivement est traitee
 #: comme une **correction** : la fenetre se ferme a la fin annoncee
 #: (`expected_end`), pas a l'horodatage de publication.
@@ -499,6 +510,7 @@ class Job:
 
     job_id: str
     vram_gib: float = 0.0
+    ram_gib: float = 0.0
     est_minutes: int = 0
     priority: int = 0
     issue: str = ""
@@ -539,6 +551,7 @@ VERDICT_HELD = "HELD"
 VERDICT_STALE = "STALE"
 VERDICT_EVIDENCE_STALE = "EVIDENCE_STALE"
 VERDICT_TOO_SMALL = "TOO_SMALL"
+VERDICT_MEMORY = "MEMORY_GATE"
 
 
 def _device_admissibility(
@@ -546,6 +559,7 @@ def _device_admissibility(
     job: Job,
     max_evidence_age_h: float,
     local_admission: dict[str, Any] | None,
+    memory_gate: dict[str, Any] | None = None,
 ) -> tuple[bool, str, list[str]]:
     """Les portes d'admission d'un device pour un job : (ok, motif, raisons)."""
     reasons: list[str] = []
@@ -579,6 +593,26 @@ def _device_admissibility(
             return False, VERDICT_TOO_SMALL, [
                 f"{device.device} : {free_gib:.1f} Go libres < {job.vram_gib} Go demandes"
             ]
+        # La porte de RAM : elle ne bloque que les jobs qui declarent un besoin
+        # de RAM, et elle est interrogee **avec ce besoin** (`-NeedGB`) : sans
+        # lui, la porte ne verrait que l'etat courant de la machine, pas la
+        # place qui resterait apres le lot. Un job sans besoin declare n'est
+        # pas refuse sur un seuil invente -- le verdict est **rapporte**.
+        memory = memory_gate or local_admission.get("memory")
+        if memory:
+            level = str(memory.get("level") or "UNKNOWN")
+            if job.ram_gib and level != "VERT":
+                return False, VERDICT_MEMORY, [
+                    f"{device.device} : porte de RAM de l'hote {level} "
+                    f"({memory.get('available_gb')} Go disponibles, "
+                    f"vmmem WSL {memory.get('vmmem_wsl_commit_gb')} Go engages) "
+                    f"pour un besoin declare de {job.ram_gib} Go"
+                ]
+            reasons.append(
+                f"{device.device} : porte de RAM {level} "
+                f"({memory.get('available_gb')} Go disponibles, "
+                f"charge {memory.get('commit_pct')} %)"
+            )
         reasons.append(
             f"{device.device} : admission locale mesuree "
             f"(charge hote {local_admission.get('commit_pct')} %, "
@@ -590,7 +624,11 @@ def _device_admissibility(
     return True, "", reasons
 
 
-def measure_local_admission(gpu_index: int, repo: Path) -> dict[str, Any] | None:
+def measure_local_admission(
+    gpu_index: int,
+    repo: Path,
+    memory_gate: dict[str, Any] | None = None,
+) -> dict[str, Any] | None:
     """L'admission **locale**, mesuree par l'organe de mesure de la machine.
 
     Elle est reprise telle quelle (`scripts/ci/gpu_register.py`) : cet organe
@@ -629,6 +667,52 @@ def measure_local_admission(gpu_index: int, repo: Path) -> dict[str, Any] | None
         "disk_free_gib": payload.get("disk_free_gib"),
         "blocked": blocked,
         "reason": reason,
+        "memory": memory_gate,
+    }
+
+
+def measure_memory_gate(
+    path: str | Path = MEMORY_GATE_DEFAULT,
+    need_gb: float = 0.0,
+) -> dict[str, Any] | None:
+    """Le verdict de la porte de **RAM** de l'hote.
+
+    L'instrument est celui du workspace Maintenance
+    (`monitoring/memory/check_memory_headroom.ps1`) : il lit un verdict ecrit
+    toutes les 5 minutes, et rend `0` VERT, `1` ORANGE, `2` ROUGE, `3` non
+    mesure. Cet organe ne le reimplemente pas -- il l'**invoque** et lit son
+    JSON. Un instrument absent rend `None` : aucune porte, pas une porte
+    inventee.
+    """
+    script = Path(path)
+    if not script.exists():
+        return None
+    command = [
+        "powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
+        "-File", str(script), "-Json",
+    ]
+    if need_gb:
+        command += ["-NeedGB", str(need_gb)]
+    completed = subprocess.run(
+        command, capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    stdout = (completed.stdout or "").strip()
+    start = stdout.find("{")
+    if start < 0:
+        return None
+    try:
+        payload = json.loads(stdout[start:])
+    except json.JSONDecodeError:
+        return None
+    return {
+        "level": str(payload.get("level") or "UNKNOWN"),
+        "available_gb": payload.get("availableGB"),
+        "commit_pct": payload.get("commitPct"),
+        "vmmem_wsl_commit_gb": payload.get("vmmemWslCommitGB"),
+        "age_minutes": payload.get("ageMinutes"),
+        "heavy_allowed": bool(payload.get("heavyJobsAllowed")),
+        "reason": str(payload.get("reason") or ""),
+        "exit_code": completed.returncode,
     }
 
 
@@ -638,6 +722,7 @@ def plan_jobs(
     *,
     max_evidence_age_h: float = DEFAULT_MAX_EVIDENCE_AGE_H,
     local_admission: dict[str, Any] | None = None,
+    memory_gates: dict[str, dict[str, Any]] | None = None,
 ) -> list[Assignment]:
     """Associe chaque job a un device admissible.
 
@@ -664,7 +749,8 @@ def plan_jobs(
                 )
                 continue
             ok, verdict, reasons = _device_admissibility(
-                device, job, max_evidence_age_h, local_admission
+                device, job, max_evidence_age_h, local_admission,
+                (memory_gates or {}).get(job.job_id),
             )
             if ok:
                 admissible.append((device, reasons))
@@ -791,6 +877,7 @@ def _load_jobs(path: Path) -> list[Job]:
         jobs.append(Job(
             job_id=str(entry.get("id") or entry.get("job") or ""),
             vram_gib=float(entry.get("vram_gib") or 0.0),
+            ram_gib=float(entry.get("ram_gib") or 0.0),
             est_minutes=int(entry.get("est_minutes") or 0),
             priority=int(entry.get("priority") or 0),
             issue=str(entry.get("issue") or ""),
@@ -848,6 +935,11 @@ def main(argv: list[str] | None = None) -> int:
                       help="mesure l'admission de la machine locale (gpu_register.py) et "
                            "l'applique comme porte sur le device local")
     plan.add_argument("--local-gpu", type=int, default=2, help="index du GPU local")
+    plan.add_argument("--memory-gate", default=MEMORY_GATE_DEFAULT,
+                      help="porte de RAM de l'hote (workspace Maintenance)")
+    plan.add_argument("--no-memory-gate", action="store_true",
+                      help="n'invoque pas la porte de RAM (elle est alors absente, "
+                           "pas verte)")
 
     args = parser.parse_args(argv)
 
@@ -907,13 +999,26 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "plan":
         jobs = _load_jobs(Path(args.jobs))
         local_admission = None
+        memory_gates: dict[str, dict[str, Any]] = {}
         if args.local_admission:
             repo = Path(args.repo) if args.repo else REPO_ROOT
-            local_admission = measure_local_admission(args.local_gpu, repo)
+            memory_gate = None
+            if not args.no_memory_gate:
+                memory_gate = measure_memory_gate(args.memory_gate)
+                # La porte est interrogee **par lot** : c'est le besoin declare
+                # qui la fait basculer (un lot de 16 Go laisse 17 Go, sous le
+                # plancher de 24,9 Go, alors que l'etat courant est VERT).
+                for job in jobs:
+                    if job.ram_gib:
+                        verdict = measure_memory_gate(args.memory_gate, job.ram_gib)
+                        if verdict is not None:
+                            memory_gates[job.job_id] = verdict
+            local_admission = measure_local_admission(args.local_gpu, repo, memory_gate)
         assignments = plan_jobs(
             jobs, states,
             max_evidence_age_h=args.max_evidence_age_hours,
             local_admission=local_admission,
+            memory_gates=memory_gates,
         )
         if args.json:
             print(json.dumps(

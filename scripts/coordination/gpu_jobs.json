@@ -27,13 +27,14 @@
     {
       "id": "ict25-v7-creneau-2912",
       "vram_gib": 20.0,
+      "ram_gib": 16.0,
       "est_minutes": 270,
       "priority": 3,
       "issue": "jsboige/CoursIA#1454",
       "actor": "myia-ai-01:CoursIA-2",
-      "note": "ICT-25 v7 dans le creneau annonce par le coordinateur (29/12 07:45Z-12:15Z). CONTROLE 1 NON SATISFAIT a ce jour : la PR #35323 doit etre mergee sur main avant le lancement.",
-      "source": "DM du coordinateur myia-ai-01:CoursIA du 28/12 ; issue #1454",
-      "blocked": "controle 1 : PR #35323 mergée sur main (mesure le 28/12 : non satisfaite)"
+      "note": "ICT-25 v7 dans le creneau annonce par le coordinateur (29/12 07:45Z-12:15Z). CONTROLE 1 NON SATISFAIT a ce jour : la PR #35323 doit etre mergee sur main avant le lancement. CONTROLE 2 (porte de RAM de l'hote) mesure ORANGE le 28/12 a 18:37Z : 33 Go disponibles, un lot de 16 Go en laisserait 17, sous le plancher de 24,9 Go ; cause : 162,2 Go engages par le WSL des runners CI. Besoin RAM de 16 Go declare d'apres la consigne du coordinateur (« arret sous 16 Go libres »).",
+      "source": "DM du coordinateur myia-ai-01:CoursIA du 28/12 ; issue #1454 ; porte de RAM : D:\\Maintenance\\monitoring\\memory\\check_memory_headroom.ps1",
+      "blocked": "controle 1 : PR #35323 mergee sur main (mesure le 28/12 18:35Z : non satisfaite) ; controle 2 : check_memory_headroom.ps1 -NeedGB 16 doit rendre 0 (mesure le 28/12 18:37Z : ORANGE, exit 1)"
     },
     {
       "id": "grpo-qwen3-8b-seed-0",
