@@ -1,4 +1,4 @@
-"""Tests du module pur scripts/notebook_tools/solution_leaks_detect.py.
+"""Tests du module pur scripts/notebook_tools/curriculum/solution_leaks_detect.py.
 
 Le module est PUR : il recoit du texte ou des structures deja lues et rend des
 structures. Les tests ci-dessous couvrent les cas nominaux, les bords (source
@@ -24,7 +24,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from solution_leaks_detect import (  # noqa: E402
+from curriculum.solution_leaks_detect import (  # noqa: E402
     _numbered_subsection_header_between,
     commented_template_stub,
     exercise_with_run_lean_snippet,
@@ -34,7 +34,7 @@ from solution_leaks_detect import (  # noqa: E402
     skeleton_with_instructions_stub,
 )
 
-MODULE = Path(__file__).resolve().parent.parent / "solution_leaks_detect.py"
+MODULE = Path(__file__).resolve().parent.parent / "curriculum" / "solution_leaks_detect.py"
 
 
 # --- helpers ------------------------------------------------------------------
@@ -648,8 +648,8 @@ def test_purete_le_module_n_importe_pas_l_organe():
 # et les modes d'entree de l'organe (script isole, ``-m`` depuis la racine,
 # chargement par son chemin).
 
-ORGANE = MODULE.parent / "detect_solution_leaks.py"
-RACINE = MODULE.parents[2]
+ORGANE = MODULE.parent.parent / "detect_solution_leaks.py"
+RACINE = MODULE.parents[3]
 
 
 def _charge_organe(nom):
@@ -669,19 +669,21 @@ def test_organe_ne_touche_pas_sys_path_quand_le_module_est_importable():
     assert sys.path == avant
     # Identite unique : l'organe re-exporte le module DEJA importe par cette
     # suite, pas une seconde copie chargee par un autre chemin.
-    assert organe.scan_cells is sys.modules["solution_leaks_detect"].scan_cells
+    assert organe.scan_cells is sys.modules["curriculum.solution_leaks_detect"].scan_cells
     assert organe.scan_cells([], "x.ipynb") == []
 
 
 def test_organe_insere_son_dossier_seulement_sur_l_echec_de_l_import(monkeypatch):
-    outils = str(MODULE.parent)
-    # On masque le dossier des outils et on oublie le module deja importe :
+    # L'organe insere le dossier notebook_tools (son propre dossier, un
+    # cran au-dessus de `curriculum/`) pour rendre le paquet importable.
+    outils = str(MODULE.parent.parent)
+    # On masque ce dossier et on oublie le module deja importe :
     # l'import propre doit echouer, l'organe doit alors inserer son dossier.
     # Une COPIE : l'organe insere dans la liste qu'il reçoit, qui est celle-ci.
     masque = [p for p in sys.path if str(Path(p).resolve()) != str(Path(outils).resolve())]
     avant = list(masque)
     monkeypatch.setattr(sys, "path", masque)
-    monkeypatch.delitem(sys.modules, "solution_leaks_detect", raising=False)
+    monkeypatch.delitem(sys.modules, "curriculum.solution_leaks_detect", raising=False)
     organe = _charge_organe("detect_solution_leaks_sondes")
     ajoutes = [p for p in sys.path if p not in avant]
     assert len(ajoutes) == 1
@@ -689,7 +691,7 @@ def test_organe_insere_son_dossier_seulement_sur_l_echec_de_l_import(monkeypatch
     assert callable(organe.scan_cells)
     assert organe.scan_cells([], "x.ipynb") == []
     # Le module charge par le shim est bien le module du dossier, pas un autre.
-    assert Path(sys.modules["solution_leaks_detect"].__file__).resolve() == Path(MODULE).resolve()
+    assert Path(sys.modules["curriculum.solution_leaks_detect"].__file__).resolve() == Path(MODULE).resolve()
 
 
 def _carnet_soumis(cible):
@@ -742,8 +744,8 @@ def test_organe_charge_par_chemin_sous_python_isole_fonctionne(tmp_path):
         "m = importlib.util.module_from_spec(spec)\n"
         "spec.loader.exec_module(m)\n"
         "assert m.scan_cells([], 'x.ipynb') == []\n"
-        "print('MODULE', sys.modules['solution_leaks_detect'].__name__)\n"
+        "print('MODULE', sys.modules['curriculum.solution_leaks_detect'].__name__)\n"
     )
     r = _run_python(["-I", "-c", sonde], tmp_path)
     assert r.returncode == 0, r.stderr
-    assert "MODULE solution_leaks_detect" in r.stdout
+    assert "MODULE curriculum.solution_leaks_detect" in r.stdout

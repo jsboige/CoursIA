@@ -1,7 +1,7 @@
 ---
 title: "Bio & Médecine — les mathématiques et les algorithmes du vivant"
 subtitle: "Série pédagogique — modéliser le vivant, puis soumettre le calcul à une voie indépendante : populations, épidémies, séquences, évolution, réseaux de gènes, neurones, structures moléculaires"
-description: "Série Bio & Médecine du dépôt CoursIA — croissance logistique contrôlée par sa solution exacte, Lotka-Volterra contrôlé par son intégrale première, SIR contrôlé par l'équation transcendante de sa taille finale, et, dans le pli Structures, un squelette protéique construit pas à pas dont la liaison hydrogène et la carte des angles diédraux sont mesurées, avec contre-témoins qui doivent échouer, puis une chaîne de résidus sur réseau carré dont l'espace des conformations est énuméré en entier et la marche qui cherche le pli résolue exactement. Le même geste que la série Physique, appliqué aux objets du vivant."
+description: "Série Bio & Médecine du dépôt CoursIA — populations et épidémies contrôlées par leurs solutions exactes ou leurs invariants ; squelette protéique, repliement sur réseau et ARN circulaire ; alignement de séquences et recherche de motif ; indice d'assemblage et avantage du sexe ; du modèle d'une impulsion nerveuse au décodage d'un enregistrement réel. Chaque calcul est confronté à une voie indépendante et à un contre-témoin qui doit échouer."
 listing:
   - id: dynamiques
     contents: "Dynamiques/*.ipynb"
@@ -18,6 +18,16 @@ listing:
     type: grid
     sort: "filename"
     page-size: 24
+  - id: evolution
+    contents: "Evolution/*.ipynb"
+    type: grid
+    sort: "filename"
+    page-size: 24
+  - id: neurones
+    contents: "Neurones/*.ipynb"
+    type: grid
+    sort: "filename"
+    page-size: 24
 ---
 
 ::: {.series-banner}
@@ -31,24 +41,24 @@ cas où il doit échouer.
 
 ## Vue d'ensemble
 
-Sept plis, un même contrat de méthode. Cinq sont ouverts à ce jour : **Dynamiques**, où la série prend son départ, **Structures**, qui compte trois feuilles, **Séquences**, qui compare deux séquences sans les énumérer, **Évolution**, qui mesure ce qu'un objet coûte à construire, et **Neurones**, qui calibre un instrument de mesure sur des signaux à complexité connue.
+Sept plis, un même contrat de méthode. Cinq sont ouverts à ce jour : **Dynamiques**, où la série prend son départ, **Structures**, du squelette protéique à l'ARN circulaire, **Séquences**, qui compare deux séquences sans les énumérer puis y cherche un motif, **Évolution**, qui mesure ce qu'un objet coûte à construire, et **Neurones**, qui va du modèle d'une impulsion à un enregistrement réel.
 
 | Pli | Objet | Ce qui sert de vérité | État |
 |-----|-------|-----------------------|------|
-| **Dynamiques** | Populations et épidémies : logistique, Lotka-Volterra, SIR et $R_0$ ; puis génétique mendélienne : règle de Mendel, équilibre de Hardy-Weinberg, recombinaison et carte génétique ; naissances aléatoires ; choix entre deux lois de croissance | La solution exacte de la logistique ; l'intégrale première de Lotka-Volterra ; l'équation transcendante de la taille finale de l'épidémie ; puis l'énumération des quatre issues de Mendel, le point fixe de Hardy-Weinberg et l'entropie de l'équilibre de Robbins-Geiringer ; l'espérance analytique du processus de naissance ; la loi simulée, connue, face à deux lois ajustées | **Livré** : [Dynamiques-01](Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb), [Dynamiques-02](Dynamiques/Dynamiques-02-Epidemies-sur-Reseau-Python.ipynb), [Dynamiques-03](Dynamiques/Dynamiques-03-Mendel-Sturtevant-Cartes-Geniques-Python.ipynb), [Dynamiques-04](Dynamiques/Dynamiques-04-Croissance-Stochastique-Python.ipynb) et [Dynamiques-05](Dynamiques/Dynamiques-05-Quelles-Donnees-Departagent-Python.ipynb) |
-| **Séquences** | Alignements global et local à brèches affines, matrices de substitution, motifs | L'énumération exhaustive de tous les alignements, puis le score calculé par une bibliothèque de référence sur des protéines publiques ; le motif planté retrouvé, dans la feuille suivante | **Livré** : [Séquences-01](Sequences/Sequences-01-Alignement-Programmation-Dynamique-Python.ipynb) |
-| [**Évolution**](Evolution/README.md) | L'indice d'assemblage : ce qu'un objet coûte à construire et ce que ses copies révèlent ; sa borne démontrée, l'équation de sélection à l'échelle, l'avantage du sexe et l'alphabet chimique | Trois écritures indépendantes du même indice qui doivent donner le même nombre ; la borne $a_i \le 2c - s - 1$ démontrée puis vérifiée ; l'espérance neutre de l'équation de sélection, vérifiée par énumération exhaustive et par Monte Carlo | **Livré** : [Evolution-01](Evolution/Evolution-01-Theorie-Assemblage-Python.ipynb), [Evolution-02](Evolution/Evolution-02-Equation-Selection-Echelle-Python.ipynb), [Evolution-03](Evolution/Evolution-03-Avantage-Sexe-Python.ipynb) et son jumeau [C#](Evolution/Evolution-03-Avantage-Sexe-CSharp.ipynb), [Evolution-04](Evolution/Evolution-04-Alphabet-Chimique-Python.ipynb) |
+| **Dynamiques** | Populations et épidémies : logistique, Lotka-Volterra, SIR et $R_0$ ; puis génétique mendélienne : règle de Mendel, équilibre de Hardy-Weinberg, recombinaison et carte génétique ; naissances aléatoires ; choix entre deux lois de croissance | La solution exacte de la logistique ; l'intégrale première de Lotka-Volterra ; l'équation transcendante de la taille finale de l'épidémie ; puis l'énumération des quatre issues de Mendel, le point fixe de Hardy-Weinberg et l'entropie de l'équilibre de Robbins-Geiringer ; l'espérance analytique du processus de naissance ; la loi simulée, connue, face à deux lois ajustées | **Livré** : [Dynamiques-01](Dynamiques/Dynamiques-01-Populations-et-Epidemies-Python.ipynb), [Dynamiques-02](Dynamiques/Dynamiques-02-Epidemies-sur-Reseau-Python.ipynb), [Dynamiques-03](Dynamiques/Dynamiques-03-Mendel-Sturtevant-Cartes-Geniques-Python.ipynb), [Dynamiques-04](Dynamiques/Dynamiques-04-Croissance-Stochastique-Python.ipynb) et [Dynamiques-05](Dynamiques/Dynamiques-05-Quelles-Donnees-Departagent-Python.ipynb) ; les trois premières ont des jumeaux C# et Rust |
+| [**Séquences**](Sequences/README.md) | Alignements global et local à brèches affines, matrices de substitution, comptage d'inserts, recherche de motif | L'énumération exhaustive de tous les alignements, puis le score calculé par une bibliothèque de référence sur des protéines publiques ; un insert déjà annoté dans le génome du phage T4 ; le motif planté dans des séquences simulées, recalculé par `Bio.motifs` | **Livré** : [Séquences-01](Sequences/Sequences-01-Alignement-Programmation-Dynamique-Python.ipynb), [Séquences-01b](Sequences/Sequences-01b-Alignement-Sans-Cadre-Comptage-Inserts-Python.ipynb) et [Séquences-02](Sequences/Sequences-02-Recherche-Motif-Poids-Positionnel-Python.ipynb) avec son jumeau [C#](Sequences/Sequences-02-Recherche-Motif-Poids-Positionnel-CSharp.ipynb) |
+| [**Évolution**](Evolution/README.md) | L'indice d'assemblage : ce qu'un objet coûte à construire et ce que ses copies révèlent ; sa borne démontrée, l'équation de sélection à l'échelle, l'avantage du sexe et l'alphabet chimique | Trois écritures indépendantes du même indice qui doivent donner le même nombre ; la borne $a_i \le 2c - s - 1$ démontrée puis vérifiée ; l'espérance neutre de l'équation de sélection, vérifiée par énumération exhaustive et par Monte Carlo | **Livré** : [Evolution-01](Evolution/Evolution-01-Theorie-Assemblage-Python.ipynb), [Evolution-02](Evolution/Evolution-02-Equation-Selection-Echelle-Python.ipynb), [Evolution-03](Evolution/Evolution-03-Avantage-Sexe-Python.ipynb) avec ses jumeaux [C#](Evolution/Evolution-03-Avantage-Sexe-CSharp.ipynb) et [Rust](Evolution/Evolution-03-Avantage-Sexe-Rust.ipynb), [Evolution-04](Evolution/Evolution-04-Alphabet-Chimique-Python.ipynb) |
 | **Réseaux du vivant** | Cinétique enzymatique, interrupteurs bistables, répressilateur, motifs de Turing | L'approximation quasi stationnaire contre la cinétique complète ; la bifurcation localisée analytiquement puis numériquement | À venir |
-| [**Neurones**](Neurones/README.md) | Du neurone au cerveau entier : populations, signaux, information échangée entre régions, cartes corticales ; la première feuille calibre la mesure de la richesse d'un signal | Deux estimateurs indépendants de la dimension fractale — Higuchi et pente du spectre — sur des signaux simulés dont la complexité est connue par construction ; l'écart entre eux rapporté, non moyenné | **Livré** : [Neurones-03](Neurones/Neurones-03-Signaux-et-Complexite-Python.ipynb) |
-| **Structures** | Squelette peptidique et liaison hydrogène, carte des angles diédraux ; puis une chaîne de résidus sur réseau carré, son espace de conformations, ses bornes et le paysage de son énergie ; puis l'ARN circulaire et le comptage des paires | La vis analytique et la rotation du repère peptidique, contre les vis mesurées ; puis le dénombrement par deux algorithmes indépendants, et la formule fermée de la loi stationnaire contre la résolution du système ; puis l'énumération exhaustive et un programme linéaire en nombres entiers | **Livré** : [Structures-01](Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb), [Structures-02](Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb) et [Structures-03](Structures/Structures-03-ARN-Circulaire-Repliement-Paires-Python.ipynb) |
+| [**Neurones**](Neurones/README.md) | Du neurone isolé à l'enregistrement réel : impulsions, populations et motifs, complexité des signaux, criticité, information échangée entre régions, décodage d'une magnétoencéphalographie | La longueur d'onde prédite contre celle du motif simulé ; des signaux dont la dimension est connue par construction ; des lois exactes pour la décomposition de l'information ; un réseau aux poids tirés au hasard et des étiquettes mélangées pour le décodage | **Livré** : [Neurones-01](Neurones/Neurones-01-Le-Neurone-Python.ipynb), [Neurones-02](Neurones/Neurones-02-Populations-et-Motifs-Python.ipynb), [Neurones-03](Neurones/Neurones-03-Signaux-et-Complexite-Python.ipynb) avec son jumeau [Rust](Neurones/Neurones-03-Signaux-et-Complexite-Rust.ipynb), [Neurones-03b](Neurones/Neurones-03b-Spectre-Aperiodique-et-Criticite-Python.ipynb), [Neurones-04](Neurones/Neurones-04-Information-entre-Regions-Python.ipynb) et [Neurones-10](Neurones/Neurones-10-Representations-et-Decodage-Python.ipynb) |
+| **Structures** | Squelette peptidique et liaison hydrogène, carte des angles diédraux ; puis une chaîne de résidus sur réseau carré, son espace de conformations, ses bornes et le paysage de son énergie ; puis l'ARN circulaire et le comptage des paires | La vis analytique et la rotation du repère peptidique, contre les vis mesurées ; puis le dénombrement par deux algorithmes indépendants, et la formule fermée de la loi stationnaire contre la résolution du système ; puis l'énumération exhaustive et un programme linéaire en nombres entiers | **Livré** : [Structures-01](Structures/Structures-01-Liaisons-Hydrogene-Squelette-Proteique-Python.ipynb), [Structures-02](Structures/Structures-02-Repliement-Reseau-Energie-Isoperimetrie-Python.ipynb) et [Structures-03](Structures/Structures-03-ARN-Circulaire-Repliement-Paires-Python.ipynb) ; chacune a un jumeau Rust, et la deuxième un jumeau C# |
 | **Mesure médicale** | Transformée de Radon et rétroprojection filtrée, pharmacocinétique, tests imparfaits, survie | Le fantôme reconstruit contre l'original ; la solution analytique du modèle à un compartiment | À venir |
 
-**Kernels** : `python3`, plus `.net-csharp` pour le jumeau C# d'Évolution-03 · **GPU** : non requis · **Prérequis** : Python scientifique et
+**Kernels** : `python3` ; les jumeaux demandent `.net-csharp` ou le noyau Rust · **GPU** : non requis · **Prérequis** : Python scientifique et
 équations différentielles ordinaires pour Dynamiques, géométrie dans l'espace,
 algorithmique et marche aléatoire sur un graphe pour Structures, programmation dynamique
-et probabilités élémentaires pour Séquences, probabilités élémentaires pour Évolution et
-analyse de signaux pour Neurones ; chaque pli indique ses prérequis propres
-dans le README de la série.
+et probabilités élémentaires pour Séquences, probabilités élémentaires pour Évolution,
+systèmes dynamiques et séries temporelles pour Neurones ; chaque pli indique ses prérequis
+propres dans son README.
 
 ## Le contrat des cinq points
 
@@ -91,6 +101,8 @@ Le carnet dit aussi ce qu'un tel critère ne peut pas. Il est achiral, et son co
 
 Le second carnet passe au pli lui-même, sur le plus petit modèle qui se calcule en entier : une chaîne de résidus hydrophobes et polaires sur un réseau carré, dont l'énergie compte les contacts entre hydrophobes. Il énumère l'espace des conformations — `4067` à dix résidus, `30 073` à douze, par deux algorithmes indépendants — démontre deux bornes sur le nombre de contacts et les éprouve sur les `1024` séquences de dix résidus, puis résout exactement la loi de long terme de la marche biaisée qui cherche le pli. Cette loi n'est pas celle de Gibbs, et un contre-témoin à énergie nulle en montre la cause.
 
+Le troisième referme le brin sur lui-même : un ARN circulaire dont les appariements sont des cordes qui ne se croisent pas. Le maximum de paires ne dépend pas du point où l'on coupe le cercle pour le calculer, et un programme en nombres entiers sert de contrôle extérieur à la récurrence. Compter les solutions réserve une surprise : à neuf positions sur un alphabet de deux lettres, avec la séparation minimale retenue, aucun des mots qui admettent une paire n'a de solution unique.
+
 ::: {#structures}
 :::
 
@@ -100,7 +112,29 @@ Le pli Séquences commence par l'opération qui rend toutes les autres possibles
 
 La matrice de substitution n'est pas une table choisie : le carnet la construit depuis un modèle de mutation déclaré, vérifie son score moyen contre l'information mutuelle calculée, et mesure ce qu'un modèle à un paramètre ne peut pas reproduire de BLOSUM62. La simulation à vérité connue, sur cinq jeux par distance, donne la part des sites homologues que l'alignement retrouve — de `0,996` à `0,592` — et le carnet écrit le résultat inattendu de la matrice dite « bien ajustée », qui récupère moins bien qu'une matrice plus plate. Ses contre-témoins font leur travail : un glouton s'écarte de l'optimum sur `97` paires sur `100`, une récurrence fautive est relevée deux fois, et le contrôle de vérité échoue à grande distance.
 
+Deux carnets prolongent ce premier. Le carnet d'accrétion reprend le même score sans contrainte de cadre de lecture pour compter des inserts. Il retrouve celui du gène 60 du phage T4, déjà annoté, et montre que sa frontière n'est pas unique : plusieurs placements sont également exacts. Le second cherche un motif avec une matrice de poids positionnelle. Sur des séquences où le site a été planté, il atteint une précision de `0,989` pour un rappel de `0,440` — plus de la moitié des sites échappe au seuil, et c'est le résultat.
+
 ::: {#sequences}
+:::
+
+## Évolution : compter les jonctions, puis les copies
+
+Le pli Évolution part d'une question de construction : combien de jonctions faut-il pour écrire un mot, quand tout morceau déjà construit peut resservir ? Le premier carnet calcule cet *indice d'assemblage* par des écritures indépendantes qui doivent donner le même nombre, démontre une borne tirée de la factorisation LZ78, et montre deux mots que l'entropie, le codage de Huffman, `zlib` et LZ78 confondent alors que l'indice les sépare.
+
+Le second passe de l'objet à la collection. Sa référence est l'espérance de la mesure d'assemblage sous un tirage uniforme, vérifiée par énumération sur un petit cas. Son piège est instructif : étendre mécaniquement la somme aux types jamais observés rend une valeur négative. Le troisième suit des populations simulées au fil des générations : sans recombinaison ni mutation inverse, la charge minimale ne peut que monter — c'est le cliquet —, et l'écart entre les deux régimes se resserre quand l'effectif grandit. Le quatrième change les noms des lettres, ce qui conserve l'indice, puis additionne des poids, ce qui perd l'ordre.
+
+::: {#evolution}
+:::
+
+## Neurones : ce que l'on voit dépend de la façon de regarder
+
+Au courant `0,3`, le neurone simulé n'a pas franchi le seuil de détection au bout de `400` ms. La même simulation, prolongée, le franchit à `734,34` ms. La perte de stabilité de l'équilibre, elle, se calcule près de `I = 0,29666` : détecter une décharge et localiser un seuil sont deux opérations différentes.
+
+La suite change d'échelle. Aux populations excitatrices et inhibitrices, on observe une hystérésis, des oscillations, et des motifs spatiaux dont la longueur d'onde est prédite avant d'être mesurée ; sur un anneau, une bosse d'activité se dissipe quand on mélange les connexions en conservant les degrés. Deux mesures de complexité sont ensuite étalonnées sur des signaux à dimension connue, et leur désaccord est rapporté au lieu d'être moyenné. Observer un réseau ne suffit pas à le dire critique : une population sans aucune connexion rend presque les mêmes nombres, et seule une intervention les sépare. Entre deux régions, la décomposition de l'information distingue ce qui est partagé, ce qui est propre à une source et ce qui n'apparaît qu'en les réunissant.
+
+Le dernier carnet quitte la simulation : une seconde de magnétoencéphalographie publique (OpenNeuro `ds000117`, un participant), décodée sur une acquisition tenue à l'écart. Le signal brut fait mieux que les jetons d'un modèle de fondation aux poids figés, et ces jetons ne font pas mieux que ceux du même réseau tiré au hasard. Aucune donnée de patient n'intervient et rien n'a de portée clinique.
+
+::: {#neurones}
 :::
 
 ## Démarrage rapide
@@ -111,6 +145,8 @@ source .venv/bin/activate     # ou .venv\Scripts\activate sous Windows
 pip install numpy scipy matplotlib biopython jupyterlab
 jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/
 ```
+
+Certains plis demandent des paquets supplémentaires, dont le module de la série ICT ; ils sont listés dans le README de chaque pli ([Évolution](Evolution/README.md), [Neurones](Neurones/README.md)).
 
 ## Ressources complémentaires
 
@@ -123,6 +159,7 @@ jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/
 
 ## Note sur le rendu Quarto
 
-Les carnets de la série sont en Python natif et sont rendus à partir de leurs sorties
-committées (règle C.2), sans ré-exécution par Quarto. Pour exécuter localement :
-kernel `python3` et les bibliothèques ci-dessus.
+Les carnets de la série, en Python, C# et Rust, sont rendus à partir de leurs sorties
+committées (règle C.2), sans ré-exécution par Quarto. Pour exécuter localement un carnet
+Python : kernel `python3` et les bibliothèques ci-dessus ; les jumeaux demandent
+.NET Interactive ou le noyau Rust (evcxr).

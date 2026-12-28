@@ -1,0 +1,9 @@
+date: '2026-12-25'
+by: myia-ai-01:CoursIA
+python_sha: a0b12fbc7221845ac96923123b1fa8e01904ea8a
+csharp_sha: 867b32a3de12335d2bc6663e28a9239ae332b52a
+content_python_sha: 147cd5e97fd6fcff4b1fc71d64b64634761802d3fc4311654eaaf861cb8b1857
+content_csharp_sha: f0b06e48a7540f5b9b5bdbb66be2d3cc77c06dc8b8ca387321880b88de54bca4
+reason: Lectures ré-ancrées sur l'exécution courante, figure ajoutée ; le protocole
+  walk-forward reste celui du C#.
+audit_kind: manual

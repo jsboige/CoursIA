@@ -36,7 +36,7 @@ import yaml
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import check_twin_parity as ctp  # noqa: E402
-import twin_parity_fingerprint as tpf  # noqa: E402
+from jumeaux import twin_parity_fingerprint as tpf  # noqa: E402
 
 
 # --- fixtures ----------------------------------------------------------------

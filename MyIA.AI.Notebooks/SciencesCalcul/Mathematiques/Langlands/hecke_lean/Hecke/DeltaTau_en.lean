@@ -26,7 +26,7 @@ It delivers the "q-coefficient of Δ" of grain 5 of the Langlands Epic
   here the kernel checks what the theory predicts.
 
 **Bridges to the notebooks**: τ and the lacunarity of powers of η are
-computed in `SciencesCalcul/Mathematiques/Serre100/09-congruences-tau-lacunarite-delta.ipynb`;
+computed in `SciencesCalcul/Mathematiques/Serre100/SERRE-09-congruences-tau-lacunarite-delta-Python.ipynb`;
 the modular forms → Hecke → Moonshine path lives in
 `SciencesCalcul/Mathematiques/Langlands/` (01 and 02). This module is its formal
 counterpart: same numbers, kernel-proved.

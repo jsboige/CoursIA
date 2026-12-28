@@ -1,0 +1,11 @@
+date: '2026-12-24'
+by: myia-po-2028:CoursIA-2
+python_sha: e32602370d457a857283d74250ff400a147eade1
+csharp_sha: 7aba57b3b891107d69b270f849784752ce682f75
+content_python_sha: f5d5202a287de3ced3efc0d9bb5e7d999048c72ae175120bd5bb7a69a4956448
+content_csharp_sha: 4f5dc894d97a4ae1ac84f4da9e4ae69db5cf9d29b6bc6727e5388bac1db0bfea
+rust_sha: 91ec6763753d250147f26d3a73cd67a4ec23978f
+content_rust_sha: d41b9ffcd359331e8bd0b4caa9fb07d684cf478c16a1af0ad7c6296a7b31d12c
+reason: 'relecture #34509 : Exemple guide 4 restaure + renumerotation 06 Python, reprise
+  de main'
+audit_kind: measured

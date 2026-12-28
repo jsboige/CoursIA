@@ -1,6 +1,6 @@
 # Module 01 - Découverte de Playwright & Open WebUI
 
-> **Format** : Ce module combine deux artefacts. Le fichier `01-decouverte.spec.ts` est le **moteur de test** (TypeScript, exécuté par Playwright) : il contient les tests commentés qui servent d'exercices pratiques. Le notebook `01-Decouverte-QA-OWUI.ipynb` en est la **couche pédagogique** (voir la section ci-dessous). Ouvrez le `.spec.ts` dans VS Code, lisez les commentaires, puis lancez les tests pour les voir s'exécuter.
+> **Format** : Ce module combine deux artefacts. Le fichier `01-decouverte.spec.ts` est le **moteur de test** (TypeScript, exécuté par Playwright) : il contient les tests commentés qui servent d'exercices pratiques. Le notebook `OWUI-01-Decouverte-QA-Python.ipynb` en est la **couche pédagogique** (voir la section ci-dessous). Ouvrez le `.spec.ts` dans VS Code, lisez les commentaires, puis lancez les tests pour les voir s'exécuter.
 
 ## Objectifs pédagogiques
 
@@ -68,7 +68,7 @@ Le fichier `01-decouverte.spec.ts` contient 4 exercices progressifs :
 
 ## Couche pédagogique (notebook)
 
-Le notebook [`01-Decouverte-QA-OWUI.ipynb`](01-Decouverte-QA-OWUI.ipynb) est la première étape de la mission « QA Engineer d'une flotte GenAI multi-tenant ». Le notebook chapeau [`00-Parcours-QA-OWUI.ipynb`](../00-Parcours-QA-OWUI.ipynb) en donne le fil rouge. Il présente l'architecture d'un projet Playwright, explique comment Playwright observe la page (auto-wait, sélecteurs), lit le fichier `01-decouverte.spec.ts` et en dresse l'inventaire. Il appelle `npx playwright test --list` seulement si les dépendances Node sont installées, et ne lance aucun test. Il propose ensuite des exercices en Python : classer un sélecteur, relier un test à son concept, écrire une assertion de titre. Ses cellules tournent sans navigateur ni instance Open WebUI ; leurs sorties committées viennent d'une exécution complète sur le noyau Python 3.13 de la série. Sa note de reproductibilité finale rappelle que l'exécution live des tests est différée au capstone et que la suite a depuis été revalidée sur la flotte v0.11.0 (campagne #9854), dont les pièges mesurés sont consignés dans [`WHATS-NEW-v0.11.md`](../WHATS-NEW-v0.11.md).
+Le notebook [`OWUI-01-Decouverte-QA-Python.ipynb`](OWUI-01-Decouverte-QA-Python.ipynb) est la première étape de la mission « QA Engineer d'une flotte GenAI multi-tenant ». Le notebook chapeau [`OWUI-00-Parcours-QA-Python.ipynb`](../OWUI-00-Parcours-QA-Python.ipynb) en donne le fil rouge. Il présente l'architecture d'un projet Playwright, explique comment Playwright observe la page (auto-wait, sélecteurs), lit le fichier `01-decouverte.spec.ts` et en dresse l'inventaire. Il appelle `npx playwright test --list` seulement si les dépendances Node sont installées, et ne lance aucun test. Il propose ensuite des exercices en Python : classer un sélecteur, relier un test à son concept, écrire une assertion de titre. Ses cellules tournent sans navigateur ni instance Open WebUI ; leurs sorties committées viennent d'une exécution complète sur le noyau Python 3.13 de la série. Sa note de reproductibilité finale rappelle que l'exécution live des tests est différée au capstone et que la suite a depuis été revalidée sur la flotte v0.11.0 (campagne #9854), dont les pièges mesurés sont consignés dans [`WHATS-NEW-v0.11.md`](../WHATS-NEW-v0.11.md).
 
 ## Commandes
 

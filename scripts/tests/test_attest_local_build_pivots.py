@@ -23,12 +23,19 @@ Le correctif :
 
 Ces tests sont les temoins : ils rougissent sur le code casse (pivot fige,
 motif indistinct, manifeste de `main`) et restent verts sur le code corrige.
+
+Ajout #34976 : `resolve_cache_pivot` ne retient plus un cache chaud de graphe
+incompatible -- il rend le motif distinct `no-compatible-warm-cache`, avec la
+raison de chaque ecarte. Les POSITIFS de ce fichier declarent donc le graphe
+des deux cotes (`_meme_graphe`), et le NEGATIF jumeau verifie qu'un cache
+chaud sans manifeste n'est pas un pivot.
 """
 
 from __future__ import annotations
 
 import base64
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -93,20 +100,55 @@ def _manifest_de_paquets(lake: Path, packages: list[str]) -> Path:
     return manifest
 
 
+def _meme_graphe(lake: Path, pivot: Path) -> Path:
+    """Donne au pivot le `lake-manifest.json` du lake : les deux decrivent le
+    meme graphe de paquets (#25370).
+
+    Depuis #34976, `resolve_cache_pivot` ne retient QUE les pivots chauds de
+    meme toolchain ET de meme graphe : un POSITIF de resolution declare donc
+    le graphe des deux cotes. Un cache chaud sans manifeste a un graphe
+    illisible -- il n'est pas un pivot (temoin negatif :
+    `test_un_cache_chaud_sans_manifeste_n_est_pas_un_pivot`).
+    """
+    shutil.copyfile(lake / "lake-manifest.json", pivot / "lake-manifest.json")
+    return pivot
+
+
 # --- 1. la resolution du pivot ---------------------------------------------
 
 
 def test_pivot_de_meme_toolchain_est_resolu(tmp_path):
-    """POSITIF : un lake dont la toolchain a un cache chaud trouve son pivot."""
+    """POSITIF : un lake dont la toolchain a un cache chaud de meme graphe
+    trouve son pivot."""
     lake = _with_mathlib(_lake(tmp_path / "lakes", "formal_logic", V4331))
     pivot = _lake(tmp_path / "pivots", "warm", V4331, warm=True, packages=["mathlib"])
     (pivot / ".lake" / "packages" / "mathlib" / ".lake" / "build").mkdir(parents=True)
+    _meme_graphe(lake, pivot)
 
     verdict = alb.resolve_cache_pivot(lake, [pivot])
 
     assert verdict["ok"] is True
     assert Path(verdict["pivot"]) == pivot
     assert verdict["toolchain"] == V4331.strip()
+
+
+def test_un_cache_chaud_sans_manifeste_n_est_pas_un_pivot(tmp_path):
+    """NEGATIF : chaud, de la meme toolchain, mais sans `lake-manifest.json`.
+    Le graphe du cache ne se lit pas, il ne peut pas servir : le motif est
+    DISTINCT de `no-warm-cache-for-toolchain` et nomme l'ecart (#34976)."""
+    lake = _with_mathlib(_lake(tmp_path / "lakes", "formal_logic", V4331))
+    pivot = _lake(tmp_path / "pivots", "warm", V4331, warm=True, packages=["mathlib"])
+    (pivot / ".lake" / "packages" / "mathlib" / ".lake" / "build").mkdir(parents=True)
+
+    verdict = alb.resolve_cache_pivot(lake, [pivot])
+
+    assert verdict["ok"] is False
+    assert verdict["reason"] == alb.NO_COMPATIBLE_WARM_CACHE
+    assert verdict["toolchain"] == V4331.strip()
+    assert any(
+        "warm ecarte : lake-manifest.json absent du cache" in r
+        for r in verdict["rejects"]
+    ), verdict["rejects"]
 
 
 def test_toolchain_sans_cache_chaud_rend_le_motif_distinct(tmp_path):
@@ -163,6 +205,7 @@ def test_cas_v4330_inchange(tmp_path):
     lake = _with_mathlib(_lake(tmp_path / "lakes", "conway", V4330))
     pivot = _lake(tmp_path / "pivots", "conway_lean", V4330, warm=True, packages=["mathlib"])
     (pivot / ".lake" / "packages" / "mathlib" / ".lake" / "build").mkdir(parents=True)
+    _meme_graphe(lake, pivot)
 
     verdict = alb.resolve_cache_pivot(lake, [pivot])
 
@@ -238,9 +281,11 @@ def test_mathlib_sans_build_est_refuse(tmp_path):
 
 
 def test_le_pivot_complet_et_resolu_est_retenu(tmp_path):
-    """POSITIF : le pivot declare `mathlib` et `batteries`, les deux sont
-    materialises, Mathlib est compile -> le pivot est retenu."""
-    lake = _with_mathlib(_lake(tmp_path / "lakes", "formal_logic", V4331))
+    """POSITIF : le lake declare `mathlib` et `batteries`, le pivot decrit le
+    meme graphe, les deux sont materialises, Mathlib est compile -> le pivot
+    est retenu."""
+    lake = _lake(tmp_path / "lakes", "formal_logic", V4331)
+    _manifest_de_paquets(lake, ["batteries", "mathlib"])
     pivot = _lake(tmp_path / "pivots", "complet", V4331, warm=True,
                   packages=["batteries", "mathlib"])
     _manifest_de_paquets(pivot, ["batteries", "mathlib"])
@@ -599,6 +644,7 @@ def test_un_paquet_cite_par_lake_est_servi_par_le_pivot(tmp_path):
         tmp_path / "pivots", "warm", V4331, warm=True,
         packages=["batteries", "axiom-audit"],
     )
+    _meme_graphe(lake, pivot)
 
     verdict = alb.resolve_cache_pivot(lake, [pivot])
 
@@ -691,6 +737,7 @@ def test_un_paquet_path_present_a_son_dir_est_servi(tmp_path):
     served = pivot / ".lake" / "packages" / "pa196" / "PA196" / "vendor" / "Foundation"
     served.mkdir(parents=True)
     (served / "lakefile.toml").write_text("", encoding="utf-8")
+    _meme_graphe(lake, pivot)
 
     verdict = alb.resolve_cache_pivot(lake, [pivot])
 
@@ -726,11 +773,18 @@ def test_un_paquet_path_hors_packages_est_servi_par_son_proprietaire(tmp_path):
     frere = tmp_path / "lakes" / "lean_game_defs_ext"
     frere.mkdir(parents=True)
     (frere / "lakefile.lean").write_text("", encoding="utf-8")
+    frere_du_pivot = tmp_path / "pivots" / "lean_game_defs_ext"
+    frere_du_pivot.mkdir()
+    (frere_du_pivot / "lakefile.lean").write_text("", encoding="utf-8")
+    _meme_graphe(lake, pivot)
 
     verdict = alb.resolve_cache_pivot(lake, [pivot])
 
     assert verdict["ok"] is True
     assert Path(verdict["pivot"]) == pivot
+    # Le paquet du lake est servi par SON proprietaire, pas par le pivot : le
+    # repertoire du cote lake est le seul qui compte pour le lake.
+    assert not (pivot / ".lake" / "packages" / "lean_game_defs_ext").exists()
 
 
 def test_un_paquet_git_absent_reste_refuse(tmp_path):
@@ -749,7 +803,7 @@ def test_un_paquet_git_absent_reste_refuse(tmp_path):
     assert alb._package_dir_name("  batteries  ") == "batteries"
 
 
-# --- le pivot de meme graphe passe en tete (22/11) --------------------------
+# --- le pivot de meme graphe est le seul retenu (22/11, #34976) --------------
 
 
 def test_le_pivot_de_meme_graphe_passe_devant_un_pivot_plus_large(tmp_path):
@@ -757,7 +811,8 @@ def test_le_pivot_de_meme_graphe_passe_devant_un_pivot_plus_large(tmp_path):
     l'ordre du manifeste sert un paquet de plus que le lake n'en declare,
     le second decrit le meme graphe. Le second est retenu -- mesure du
     22/11 : `knot` etait resolu sur `discrepancy_lean` (qui porte
-    `learning_theory_lean`) alors que deux pivots compatibles existaient."""
+    `learning_theory_lean`) alors que deux pivots compatibles existaient.
+    Depuis #34976, le plus large n'est plus classe derriere : il est ecarte."""
     lake = _lake(tmp_path / "lakes", "knot", V4331)
     _manifest_de_paquets(lake, ["batteries"])
     large = _lake(tmp_path / "pivots", "discrepancy", V4331, warm=True,
@@ -771,15 +826,18 @@ def test_le_pivot_de_meme_graphe_passe_devant_un_pivot_plus_large(tmp_path):
 
     assert verdict["ok"] is True
     assert Path(verdict["pivot"]) == meme
-    assert [Path(p) for p in verdict["pivots"]] == [meme, large]
+    assert [Path(p) for p in verdict["pivots"]] == [meme]
     assert alb.check_cache_compatibility(lake, Path(verdict["pivot"]))["ok"]
+    assert alb.check_cache_compatibility(lake, large)["ok"] is False
 
 
-def test_sans_pivot_de_meme_graphe_l_ordre_est_inchange(tmp_path):
-    """NEGATIF : aucun pivot chaud ne decrit le graphe du lake. L'ordre du
-    manifeste est garde, et le verdict d'incompatibilite du premier reste
-    celui que `check_cache_compatibility` rend -- la correction ne blanchit
-    aucun cache."""
+def test_sans_pivot_de_meme_graphe_aucun_n_est_retenu(tmp_path):
+    """NEGATIF : aucun pivot chaud ne decrit le graphe du lake. Aucun n'est
+    retenu : le motif DISTINCT `no-compatible-warm-cache` est rendu, et chaque
+    candidat est nomme avec le verdict d'incompatibilite que
+    `check_cache_compatibility` rend -- la correction ne blanchit aucun
+    cache, et un cache inutilisable n'est plus choisi pour echouer plus loin
+    (#34976)."""
     lake = _lake(tmp_path / "lakes", "knot", V4331)
     _manifest_de_paquets(lake, ["batteries"])
     premier = _lake(tmp_path / "pivots", "a", V4331, warm=True,
@@ -791,8 +849,14 @@ def test_sans_pivot_de_meme_graphe_l_ordre_est_inchange(tmp_path):
 
     verdict = alb.resolve_cache_pivot(lake, [premier, second])
 
-    assert verdict["ok"] is True
-    assert Path(verdict["pivot"]) == premier
-    compat = alb.check_cache_compatibility(lake, Path(verdict["pivot"]))
-    assert compat["ok"] is False
-    assert "extra_a" in compat["reason"]
+    assert verdict["ok"] is False
+    assert verdict["reason"] == alb.NO_COMPATIBLE_WARM_CACHE
+    assert verdict["toolchain"] == V4331.strip()
+    assert "pivot" not in verdict
+    assert "pivots" not in verdict
+    for candidat in (premier, second):
+        compat = alb.check_cache_compatibility(lake, candidat)
+        assert compat["ok"] is False
+        assert "{} ecarte : {}".format(candidat.name, compat["reason"]) in verdict["rejects"]
+    assert "extra_a" in verdict["detail"]
+    assert "extra_b" in verdict["detail"]

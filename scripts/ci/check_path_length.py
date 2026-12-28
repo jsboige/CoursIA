@@ -60,7 +60,6 @@ DEFAULT_LIMIT = 160
 PREFIX_LIMITS: tuple[tuple[str, int], ...] = (
     ("scripts/notebook_tools/twin_pairs.d/", 200),
 )
-
 # Statuts git qui introduisent un chemin NOUVEL dans l'arbre de la tete.
 # `A` = ajout, `R` = renommage (le chemin nouveau est juge), `C` = copie.
 # `M` et `D` ne changent pas la longueur d'un chemin deja present.

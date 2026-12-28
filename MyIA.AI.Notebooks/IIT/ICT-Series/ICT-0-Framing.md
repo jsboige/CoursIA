@@ -538,7 +538,7 @@ n'apparaissait jusqu'ici dans aucune des deux cartes. Leur nature se lit pourtan
 | [ICT-32-StratificationCausaleLife-Python](ICT-32-StratificationCausaleLife-Python.ipynb) | apportionment de Hoel **sur** ce substrat | vertical — substrat |
 | [ICT-33-SoupCollisions-Python](ICT-33-SoupCollisions-Python.ipynb) | ensembles ouverts et bruit macro **sur** ce substrat | vertical — substrat |
 | [ICT-31-ContrasteTroisSubstrats-Python](ICT-31-ContrasteTroisSubstrats-Python.ipynb) | contraste mesuré **entre** bistable, Gray-Scott et GOL | transverse — cross-substrat |
-| [ICT-34-BancRecollementLectures-Python](ICT-34-BancRecollementLectures-Python.ipynb) | banc de recollement de quatre lectures, un seul verdict | transverse — cross-substrat |
+| [ICT-11b-BancRecollementLectures-Python](ICT-11b-BancRecollementLectures-Python.ipynb) | banc de recollement de quatre lectures, un seul verdict | transverse — cross-substrat |
 
 **Les deux derniers sont des pattes**, par le critère même de la divergence 3 : ils portent sur
 plusieurs substrats à la fois. **Les trois premiers appellent un barreau**, et ce barreau n'est
@@ -630,9 +630,9 @@ qu'au vu de ce qu'une expérience explicite en mesure.
 La batterie de l'**ENJEU** — auto-maintien / retour au bassin attracteur `B` après une
 perturbation contrefactuelle `do(·)` (Pearl, fil rouge causalité ICT-5), fusionnée à la batterie
 MOYEN d'ICT-18 sur le banc de substrats S1-S5 de l'ICT-Synthèse (S5 = *pur dissipateur* = contrôle
-négatif **obligatoire**) — est **livrée** : [ICT-19](ICT-19-EnjeuBattery-Python.ipynb) (#5489, cadrage B
+négatif **obligatoire**) — est **livrée** : [ICT-15](ICT-15-EnjeuBattery-Python.ipynb) (#5489, cadrage B
 verrouillé user 2026-07-06) puis raffinée par
-[ICT-19b](ICT-19b-EnjeuBattery-Raffinement-Python.ipynb) (#5728, mesure S4 en espace de champ ; renommée
+[ICT-15b](ICT-15b-EnjeuBattery-Raffinement-Python.ipynb) (#5728, mesure S4 en espace de champ ; renommée
 **ICT-19b**, #7260). Le livrable est la **paire** `{I_thermo, I_stake}` (jamais un indice agrégé),
 séparée par les gates falsifiables ENJEU-1 / ENJEU-2, sur la **distinction sémantique** :
 réversibilité *thermodynamique* (detailed balance, `σ=0` — le MOYEN que `I_thermo` mesure) ↔
@@ -643,7 +643,7 @@ poursuit). Spec de cadrage complète : **#5483** ; reframe parent triade moyen /
 ## Voir aussi
 
 - [README de la série IIT](README.md) — fondations PyPhi (TPM, $\Phi$, CES, coarse-graining).
-- [Distillation Thom 1991 Sémiophysique](thom-synthese-distillation.md) — socle théorique pour strates 6/7 (universalisme linguistique, valence Tesnière, opérations catastrophistes, prototype / hypergenre).
+- [Socle théorique transverse — lire Thom (1991) avec la série](README.md#socle-théorique-transverse--lire-thom-1991-avec-la-série) — socle théorique pour strates 6/7 (universalisme linguistique, valence Tesnière, opérations catastrophistes, prototype / hypergenre) : la lecture de la *Sémiophysique* est versée dans le README de la série, chapitre par chapitre, avec ses pages.
 - Epic **#4588** — registre des livrables ICT.
 - **Matrice de dissociations** (notebook × claim × proxy × contrôle × seeds × verdict × portée, ossaturée par la factorisation 4-objets `s, q, π, W`) : [`docs/ict/dissociations-matrix.md`](../../../docs/ict/dissociations-matrix.md) ([#7734](https://github.com/jsboige/CoursIA/issues/7734)). Lit chaque claim de la série dans l'espace `s_t` (saillance) / `q_t(z)` (représentation prédictive) / `π_t(z)` (prégnance-valence) / `W_t` (workspace), avec verdict sobre et portée explicite. **Complémentaire** de la grille 3-régimes ([`docs/ict/synthese-invariants-dissociations-obstructions.md`](../../../docs/ict/synthese-invariants-dissociations-obstructions.md), #7399) — la grille est conceptuelle et transversale ; la matrice est opérationnelle et par-claim.
 - **Dette de rigueur audit #4** ([#7733](https://github.com/jsboige/CoursIA/issues/7733)) — 5 corrections A1-A5 propagées (PR #7889) : `p̂` ≠ prégnance thomienne, `H¹ ≠ 0` *candidat* (pas érigé en impossibilité sauf Kochen-Specker / Arrow), MGS = banc collectif Fil-A en aval strate 6, SAE = gamme Qwen complète (jalon 9B), pont pédagogique Axelrod → LLM → argumentation explicité.

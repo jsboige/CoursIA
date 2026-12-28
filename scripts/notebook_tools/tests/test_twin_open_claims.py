@@ -27,9 +27,9 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import twin_open_claims as toc  # noqa: E402
+from jumeaux import twin_open_claims as toc  # noqa: E402
 from check_twin_index_collisions import open_pr_reasons  # noqa: E402
-from twin_open_claims import (  # noqa: E402
+from jumeaux.twin_open_claims import (  # noqa: E402
     claims_from_files,
     collisions_by_ordinal,
     parse_claim,

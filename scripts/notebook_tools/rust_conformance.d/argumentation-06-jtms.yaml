@@ -11,9 +11,9 @@
 # réécrit par l'outil une fois présent.
 - name: "Argumentation-06-JTMS"
   family: "SymbolicAI/ArgumentAnalysis"
-  python: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS-Rust.ipynb
+  python: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Rust.ipynb
   measures:
     - id: c3_text
       description: "Sortie de la cellule 3, texte identique au jumeau Python"

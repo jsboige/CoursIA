@@ -101,7 +101,7 @@ SOLVER_FREE_PATTERN = re.compile(
 def load_entries():
     """Charge toutes les entrees du registre. Chaque yaml = liste de 1 dict."""
     from pathlib import Path
-    from twin_pairs_layout import discover_fiches
+    from jumeaux.twin_pairs_layout import discover_fiches
     # discover_fiches (#31742) : registre plat ou arborescence miroir, meme
     # regle de decouverte (fiche = `*.yaml` hors dossier d'attestation).
     entries = []

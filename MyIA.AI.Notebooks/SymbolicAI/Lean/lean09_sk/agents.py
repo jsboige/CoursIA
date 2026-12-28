@@ -170,6 +170,42 @@ try:
 except ImportError:
     ANTHROPIC_AVAILABLE = False
 
+# Apres son dernier tour d'outils autorise, Semantic Kernel refait un appel sans
+# outils. Le modele recoit alors un historique qui finit sur un resultat d'outil,
+# et swift-1.5-27b derriere la facade Claudish rend souvent une reponse vide
+# (requete rejouee telle quelle : 2 vides sur 6 ; avec ce message : 0 sur 6).
+TOOL_ROUND_CLOSED = (
+    "Le tour d'outils est clos : aucun outil n'est plus disponible. Réponds "
+    "maintenant en texte : ce que tu as essayé, le résultat et la suite proposée."
+)
+
+
+def close_tool_round(chat_history, settings):
+    """Rend l'historique a envoyer au modele.
+
+    Il est rendu tel quel, sauf quand la requete part sans outils alors que le
+    dernier message est un resultat d'outil : une copie est alors completee du
+    message de cloture. L'historique partage n'est pas modifie.
+    """
+    messages = chat_history.messages
+    if settings.tools or not messages or messages[-1].role != "tool":
+        return chat_history
+    closed = type(chat_history)(messages=list(messages))
+    closed.add_user_message(TOOL_ROUND_CLOSED)
+    return closed
+
+
+if SK_AVAILABLE:
+
+    class ClosingChatCompletion(OpenAIChatCompletion):
+        """``OpenAIChatCompletion`` qui clot explicitement le tour d'outils."""
+
+        async def _inner_get_chat_message_contents(self, chat_history, settings):
+            return await super()._inner_get_chat_message_contents(
+                close_tool_round(chat_history, settings), settings
+            )
+
+
 # --- cellule 21 ---
 
 # =============================================================================
@@ -855,11 +891,13 @@ def _create_llm_service(service_name: str):
         if not api_key:
             raise ValueError("CLAUDISH_PROXY_KEY not set in environment")
         base_url = os.getenv("CLAUDISH_BASE_URL", "https://models.myia.io/v1")
-        model = os.getenv("CLAUDISH_CHAT_MODEL_ID", "glm-5.3")
+        # Le defaut est un modele auto-heberge que la cle des carnets peut appeler ;
+        # CLAUDISH_CHAT_MODEL_ID le remplace pour une cle aux droits plus larges.
+        model = os.getenv("CLAUDISH_CHAT_MODEL_ID", "swift-1.5-27b")
         print(f"[LLM Provider] Claudish - Model: {model} - Base URL: {base_url}")
         from openai import AsyncOpenAI
         client = AsyncOpenAI(api_key=api_key, base_url=base_url)
-        service = OpenAIChatCompletion(
+        service = ClosingChatCompletion(
             service_id="claudish",
             ai_model_id=model,
             async_client=client

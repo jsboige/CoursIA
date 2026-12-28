@@ -36,7 +36,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 6
+          cell: 5
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -51,7 +51,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 8
+          cell: 7
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -66,7 +66,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 12
+          cell: 11
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -81,7 +81,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 14
+          cell: 13
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -96,7 +96,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 17
+          cell: 16
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -111,7 +111,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 20
+          cell: 19
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -126,7 +126,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 22
+          cell: 21
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -141,7 +141,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 24
+          cell: 23
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -156,7 +156,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 28
+          cell: 27
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -171,7 +171,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 38
+          cell: 37
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -186,7 +186,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 43
+          cell: 42
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -201,7 +201,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 45
+          cell: 44
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -216,7 +216,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 51
+          cell: 50
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -231,7 +231,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 54
+          cell: 53
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -246,7 +246,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 57
+          cell: 56
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -261,7 +261,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 60
+          cell: 59
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -276,7 +276,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 63
+          cell: 62
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -291,7 +291,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 67
+          cell: 66
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -306,7 +306,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 69
+          cell: 68
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -321,7 +321,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 72
+          cell: 71
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -336,7 +336,7 @@
           pattern: "(nom -> \\(classe, signature\\))"
           transform: text
         rust:
-          cell: 74
+          cell: 73
           pattern: "(nom -> \\(classe, signature\\))"
           transform: text
         csharp:
@@ -351,7 +351,7 @@
           pattern: "(sur un echantillon \\(ou la limite exacte\\))"
           transform: text
         rust:
-          cell: 76
+          cell: 75
           pattern: "(sur un echantillon \\(ou la limite exacte\\))"
           transform: text
         csharp:
@@ -366,7 +366,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 80
+          cell: 79
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:

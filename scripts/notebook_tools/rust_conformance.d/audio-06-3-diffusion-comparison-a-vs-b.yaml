@@ -1,0 +1,43 @@
+# Conformité différentielle de Audio-06-3-Diffusion-Comparison-A-vs-B (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+- name: "Audio-06-3-Diffusion-Comparison-A-vs-B"
+  family: "GenAI/Audio/06-Diffusion-SOTA"
+  python: MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-3-Diffusion-Comparison-A-vs-B-Python.ipynb
+  rust: MyIA.AI.Notebooks/GenAI/Audio/06-Diffusion-SOTA/Audio-06-3-Diffusion-Comparison-A-vs-B-Rust.ipynb
+  measures:
+    - id: c8_seg1
+      description: "Sortie de la cellule 8, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*(?m:^latence\\ inference\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ selon\\ subset\\ \\(entrain\\.\\ \\d+(?:[.,]\\d+)?\\ ms\\ chaud\\ \\(B\\.5\\)\\ \\ \\ \\ \\ \\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*(?m:^latence\\ inference\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ selon\\ subset\\ \\(entrain\\.\\ \\d+(?:[.,]\\d+)?\\ ms\\ chaud\\ \\(B\\.5\\)\\ \\ \\ \\ \\ \\r?$)"
+          transform: text
+    - id: c8_seg2
+      description: "Sortie de la cellule 8, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A(?:.*?)(?m:^latence\\ inference\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ selon\\ subset\\ \\(entrain\\.\\ \\d+(?:[.,]\\d+)?\\ ms\\ chaud\\ \\(B\\.5\\)\\ \\ \\ \\ \\ \\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A(?:.*?)(?m:^latence\\ inference\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ selon\\ subset\\ \\(entrain\\.\\ \\d+(?:[.,]\\d+)?\\ ms\\ chaud\\ \\(B\\.5\\)\\ \\ \\ \\ \\ \\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text

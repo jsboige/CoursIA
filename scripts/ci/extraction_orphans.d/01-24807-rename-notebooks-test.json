@@ -1,0 +1,10 @@
+{
+  "excluded_files": [
+    {
+      "path": "scripts/notebook_tools/tests/test_rename_notebooks.py",
+      "reason": "Le test de l'outil de renommage, et lui seul (l'outil reste un consommateur vivant) : ses fixtures ecrivent, dans un depot temporaire, des carnets qui n'ont jamais existe dans le depot (D2, #24807), par ex. `MyIA.AI.Notebooks/DecInfer/DecInfer-01b-Lean-ExpectedUtility.ipynb`. Faux positif mesure sur #31902 (forme `tail`, 1 constat)."
+    }
+  ],
+  "generic_mentions": [],
+  "reallocation_plans": []
+}

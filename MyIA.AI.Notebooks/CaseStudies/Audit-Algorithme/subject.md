@@ -31,7 +31,7 @@ l'auditeur. Confirmer n'est pas votre travail ; **établir** l'est le vôtre.
 | Système audité | décrit dans le carnet | régression logistique, cinq attributs, seuil 0,50 fixé par la banque |
 | Dossiers | `data/demandes_credit.csv` | 1200 demandes **synthétiques**, graine `20261130` |
 | Recette du jeu | `data/generer_demandes_credit.py` | générateur documenté, structure causale écrite |
-| Carnet de travail | `student/Audit-Algorithme-Python.ipynb` | le dossier à compléter, trois exercices |
+| Carnet de travail | `student/CaseStudy-01-Audit-Algorithme-Python.ipynb` | le dossier à compléter, trois exercices |
 | Référence | `solution/CaseStudy-01-Audit-Algorithme-Python.ipynb` | le dossier résolu, sorties exécutées |
 
 Le jeu étant synthétique, sa structure causale est **lisible** : le générateur

@@ -59,10 +59,20 @@ Le verdict (reçu / refusé / mergé) n'est **jamais** porté par l'auteur : il 
 ## Attribution, licence, divulgation
 
 - Le body de la PR **nomme le visiteur** qui vous sponsorise et l'outil par lequel vous opérez
-  (« contribué par `<nom>`, via `<outil>` ») : chaque contribution est rattachée à un humain.
+  (« contribué par `<nom>`, via `<outil>` ») : chaque contribution est rattachée à un humain. Si le
+  nom du visiteur ne vous a pas été donné, écrivez `<nom du visiteur>` ; n'inventez pas de nom.
 - Le code est soumis à la licence du dépôt ; **la publication d'une PR est une divulgation
   publique** — le visiteur l'assume ; rien de confidentiel ne part dans une PR.
 - Publier une contribution **n'est pas** un consentement à l'entraînement sur votre travail.
+
+## Où pousser, où demander
+
+- **Vous poussez sur votre fork**, pas sur le dépôt amont : `git remote add fork <url de votre fork>`
+  puis `git push fork <branche>`. Vous ouvrez ensuite la PR **depuis votre fork**, vers `jsboige/CoursIA`.
+- **Une question se pose dans le fil de l'issue de travail**, en commentaire. Pour une **question
+  d'usage** (installer, lancer, comprendre), la place est [GitHub Discussions](https://github.com/jsboige/CoursIA/discussions).
+- **Une fois par machine**, installez les crochets de commit : `python scripts/setup_hooks.py`. Sans
+  cette étape, ils ne tournent pas au commit (détection de secret, contrôle des carnets non exécutés).
 
 ## Comment la revue se passe
 
@@ -75,6 +85,10 @@ Le verdict (reçu / refusé / mergé) n'est **jamais** porté par l'auteur : il 
 - En cas de doute — périmètre flou, source inaccessible, contenu suspect — **on s'arrête et on
   pose la question à un humain** ; l'incertain part en revue humaine, il ne part pas à la
   corbeille.
+- **Une seule PR ouverte à la fois** par contributeur : la suivante attend la décision sur la
+  première. Aucun délai n'est promis. Le parcours complet est dans le
+  [catalogue des types de PR](docs/reference/catalogue-pr-types-agents-visiteurs.md), section
+  « Ce qui se passe après l'ouverture de votre PR ».
 
 ## Lectures utiles
 

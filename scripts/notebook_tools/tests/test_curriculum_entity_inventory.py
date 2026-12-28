@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from curriculum_entity_inventory import inventory
+from curriculum.curriculum_entity_inventory import inventory
 
 
 def write_nb(tmp_path, cells):
@@ -30,7 +30,13 @@ def test_grouped_exercises_and_credited_examples(tmp_path):
     ])
     result = inventory(path, "serie/carnet.ipynb")
     assert result["notebook"] == "serie/carnet.ipynb"
-    assert result["exercises"] == [{"cell_index": 0, "cell_id": "groupe", "detected_by": "markdown_header", "count": 2}]
+    # (#33822) L'instance 1 appariee a son stub de code (cellule 1) porte le
+    # constat sur la cellule d'enonce ; l'instance 2 n'a pas de stub apparie
+    # (la cellule 3 est un exemple credite) et reste sur l'en-tete (cellule 0).
+    assert result["exercises"] == [
+        {"cell_index": 0, "cell_id": "groupe", "detected_by": "markdown_header", "count": 1},
+        {"cell_index": 1, "cell_id": None, "detected_by": "code_cell_comment", "count": 1},
+    ]
     assert result["credited_examples"] == [{"cell_index": 2, "cell_id": "exemple"}]
     assert result["schema_version"] == 1
 
@@ -53,15 +59,16 @@ def test_invalid_input_fails(tmp_path):
 
 
 @pytest.mark.parametrize("entrypoint", [
-    ["-m", "scripts.notebook_tools.curriculum_entity_inventory"],
-    ["scripts/notebook_tools/curriculum_entity_inventory.py"],
+    ["-m", "scripts.notebook_tools.curriculum.curriculum_entity_inventory"],
+    ["scripts/notebook_tools/curriculum/curriculum_entity_inventory.py"],
 ])
 def test_cli_entrypoints_from_repo_root(tmp_path, entrypoint):
     path = write_nb(tmp_path, [cell("code", "# Exercice 1\npass\n")])
     repo = Path(__file__).resolve().parents[3]
     run = subprocess.run(
         [sys.executable, *entrypoint, str(path)], cwd=repo,
-        check=True, capture_output=True, text=True,
+        check=True, capture_output=True, text=True, encoding="utf-8",
+        errors="replace",
     )
     result = json.loads(run.stdout)
     assert result["notebook"] == path.as_posix()

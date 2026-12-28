@@ -1,0 +1,9 @@
+date: '2026-12-26'
+by: myia-po-2028:CoursIA-2
+python_sha: b361fb4e682d3e182b32353b51c168d1240560e9
+csharp_sha: cd88a315ce64bf24597cb4225ef437a9e1f1a097
+content_python_sha: fd81873b304ce384776ae059a6ba98bb3f29ee5a13d31919b068a6eaec1b28a5
+content_csharp_sha: 952a1ada57d1d5a76ab89ca1ed8c4d67f62c795e8e514141a9867b20a4893dd6
+reason: 'Lecture des cellules modifiées et de leurs sorties C# comparées au jumeau
+  Python : pentes et marge propres au C#, aucune cellule code ni sortie modifiée.'
+audit_kind: manual

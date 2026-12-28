@@ -3,9 +3,9 @@
 `cursus:estimatedDuration` reste le libellé français (`rdf:langString`) ; la
 même durée est portée en minutes entières par
 `cursus:estimatedDurationMinutes` (`xsd:integer`) pour qu'un `ORDER BY` ou un
-filtre compare des nombres. Les formes SHACL contraignent la propriété sans
-imposer sa présence : le TTL committé est régénéré par le bot, et la passerelle
-le revalide au chargement.
+filtre compare des nombres. Les formes SHACL lient les deux propriétés
+(`sh:xone`, #33370) : un carnet porte le libellé et les minutes, ou ni l'un ni
+l'autre ; le TTL committé comme le graphe généré les portent ensemble.
 """
 
 import json
@@ -219,7 +219,8 @@ def test_parcours_organ_and_export_agree_on_every_catalogue_duration():
 # --- Formes SHACL --------------------------------------------------------------
 
 
-def test_shapes_constrain_the_minutes_without_requiring_them():
+def test_shapes_require_minutes_exactly_when_the_label_is_emitted():
+    """#33370 : les deux propriétés vont ensemble (libellé <=> minutes)."""
     graph = build_graph([
         {"path": "A/avec.ipynb", "title": "Avec", "serie": "A", "duree_estimee": "45 min"},
         {"path": "A/sans.ipynb", "title": "Sans", "serie": "A"},
@@ -228,13 +229,25 @@ def test_shapes_constrain_the_minutes_without_requiring_them():
     assert conforms, report
 
     shapes = Graph().parse(DEFAULT_SHAPES, format="turtle")
+    assert shapes.value(VOCAB.NotebookShape, SH.xone) is not None
     constraint = next(shapes.subjects(SH.path, VOCAB.estimatedDurationMinutes))
     assert shapes.value(constraint, SH.maxCount).toPython() == 1
     assert str(shapes.value(constraint, SH.datatype)) == str(XSD.integer)
     assert shapes.value(constraint, SH.minInclusive).toPython() == 1
-    # Le TTL committé ne porte pas encore les minutes : les exiger now rendrait
-    # l'export servi non conforme au chargement de la passerelle.
-    assert shapes.value(constraint, SH.minCount) is None
+
+    # Un libellé sans minutes est non conforme.
+    graph, notebook = _one_notebook()
+    graph.remove((notebook, VOCAB.estimatedDurationMinutes, None))
+    conforms, report = validate_graph(graph)
+    assert not conforms
+    assert "estimatedDuration" in report
+
+    # Des minutes sans libellé sont non conformes.
+    graph, notebook = _one_notebook()
+    graph.remove((notebook, VOCAB.estimatedDuration, None))
+    conforms, report = validate_graph(graph)
+    assert not conforms
+    assert "estimatedDuration" in report
 
 
 def test_label_stays_the_french_reading_of_the_duration():
@@ -273,8 +286,9 @@ def test_shacl_refuses_a_zero_duration():
 
 
 def test_committed_export_still_conforms_to_the_shapes():
-    """La passerelle revalide le TTL committé au chargement : il ne porte pas
-    encore les minutes, les formes ne doivent donc pas l'exiger."""
+    """La passerelle revalide le TTL committé au chargement : depuis la
+    régénération du bot (#32823), chaque libellé porte ses minutes — les formes
+    exigent donc les deux ensemble sans casser l'export servi."""
     graph = Graph().parse(COMMITTED_EXPORT, format="turtle")
     conforms, report = validate_graph(graph)
     assert conforms, report

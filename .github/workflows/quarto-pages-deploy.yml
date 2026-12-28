@@ -843,7 +843,7 @@ jobs:
         id: boutons
         continue-on-error: true
         run: |
-          python3 scripts/notebook_tools/launch_buttons.py \
+          python3 scripts/notebook_tools/curriculum/launch_buttons.py \
             --site-dir _site \
             --repo-root . \
             --rapport "$RUNNER_TEMP/launch-buttons.json"

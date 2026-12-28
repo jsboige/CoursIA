@@ -786,17 +786,17 @@
       "target": "scripts/pisot_monolith.sh"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck.lean",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck.lean",
       "surface": "code-comment",
       "target": "scripts/lean/tests/test_grothendieck_umbrella.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/README.en.md",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/README.en.md",
       "surface": "md-prose",
       "target": "scripts/lean/tests/test_grothendieck_umbrella.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/README.md",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/README.md",
       "surface": "md-prose",
       "target": "scripts/lean/tests/test_grothendieck_umbrella.py"
     },
@@ -831,17 +831,17 @@
       "target": "scripts/lean/extract_decls.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL.ipynb",
+      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/axis_orthogonality_probe.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL.ipynb",
+      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/hashlife.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL.ipynb",
+      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb",
       "surface": "notebook",
       "target": "scripts/novelty_probe.py"
     },
@@ -856,32 +856,32 @@
       "target": "scripts/check.sh"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Invariant.lean",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Invariant.lean",
       "surface": "code-comment",
       "target": "scripts/tmp_backward_probe_v2.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Invariant.lean",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Invariant.lean",
       "surface": "code-comment",
       "target": "scripts/tmp_backward_probe_v3.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Invariant.lean",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Invariant.lean",
       "surface": "code-comment",
       "target": "scripts/tmp_backward_probe_v4.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Invariant_en.lean",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Invariant_en.lean",
       "surface": "code-comment",
       "target": "scripts/tmp_backward_probe_v2.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Invariant_en.lean",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Invariant_en.lean",
       "surface": "code-comment",
       "target": "scripts/tmp_backward_probe_v3.py"
     },
     {
-      "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/knot_lean/Knots/Invariant_en.lean",
+      "source": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Invariant_en.lean",
       "surface": "code-comment",
       "target": "scripts/tmp_backward_probe_v4.py"
     },
@@ -1576,7 +1576,7 @@
       "target": "scripts/tests/test_extract_titles.py"
     },
     {
-      "source": "scripts/base_not_main.py",
+      "source": "scripts/ci/base_not_main.py",
       "surface": "code-comment",
       "target": "scripts/a/b.py"
     },
@@ -1726,7 +1726,7 @@
       "target": "scripts/notebook_tools/_fix_gt15b_compilation.py"
     },
     {
-      "source": "scripts/notebook_tools/add_vignettes.py",
+      "source": "scripts/notebook_tools/prose/add_vignettes.py",
       "surface": "code-comment",
       "target": "MyIA.AI.Notebooks/GameTheory/SocialChoice/x.ipynb"
     },
@@ -1806,7 +1806,7 @@
       "target": "docs/reference/dotnet-restore-rfc-17361.md"
     },
     {
-      "source": "scripts/notebook_tools/rename_notebooks_plan.py",
+      "source": "scripts/notebook_tools/nommage/rename_notebooks_plan.py",
       "surface": "code-comment",
       "target": "../../prefix/OldName.ipynb"
     },

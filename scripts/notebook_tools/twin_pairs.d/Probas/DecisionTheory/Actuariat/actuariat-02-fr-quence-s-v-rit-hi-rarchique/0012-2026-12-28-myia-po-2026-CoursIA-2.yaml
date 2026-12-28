@@ -1,0 +1,14 @@
+date: '2026-12-28'
+by: myia-po-2026:CoursIA-2
+python_sha: dfff24430edd88f6dd9d9c22b9179f6818dcd857
+csharp_sha: 1f06c648ba5a897cd501f2640f3ed6170e2997f4
+content_python_sha: c41f871e820d0c696797d35f03bbc92f57a9638e014a02f77e10dcdcfd9f206f
+content_csharp_sha: c0db9b3171131aef3f6ebd2712fb1cee59624a8cdaf31ab7b71ac8c0a4e67a48
+rust_sha: 7b5900912ef15fabf26f046cb3a2b8f80be8a4a7
+content_rust_sha: ba852ba0432fee8bf028e369d90f4888e1cf38ce132eb7fc26d870e90deb7749
+reason: 'Relecture first-hand des variantes Python, C# et Rust après corrections :
+  les RMSE et le sens du shrinkage Python concordent avec les sorties; les mesures
+  Rust citées correspondent à ses sorties propres; le C# conserve ses diagnostics
+  et ses mesures distinctes. Le décompte Rust est de 45 paramètres (1+1+20+1+1+20+1).
+  Les écarts de simulation restent explicitement documentés.'
+audit_kind: manual

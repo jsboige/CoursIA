@@ -1,0 +1,9 @@
+date: '2026-12-25'
+by: myia-po-2024:CoursIA-3
+python_sha: 562573609aa93fb55e19b51ddae6d3c5426d9ae4
+content_python_sha: 8206f85cd732690092903daafb86458f6b2586fd1b197035bae194bde2e4c5ea
+rust_sha: e6c5b257f9e18b7f1eb9c602968a0da163d9d86a
+content_rust_sha: 71e17278b8a4eea87920bfd5ede50f09c8ff0e83311fe3ee825a1013d2032c20
+reason: 'Relecture des deux côtés pour #17692. Cellule 18, Python et Rust : le renvoi
+  vers la validation croisée nomme MLC-05. Aucune sortie ni valeur modifiée.'
+audit_kind: manual

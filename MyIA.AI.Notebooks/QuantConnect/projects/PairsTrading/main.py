@@ -29,9 +29,19 @@ class PairsTrading(QCAlgorithm):
     - Long the underperformer, short the overperformer
     - Equal dollar-neutral positions
     - Rolling 60-day window for z-score
+    - Spread is the log price ratio: no hedge ratio is estimated
+      (the coefficient is fixed at 1 by construction)
 
-    Backtest: 2010-2026
-    Expected Sharpe: 0.5-1.0 (depends on cointegration stability)
+    Measured result (delivered version, QC Cloud):
+    - Window: 2015-01-01 to 2024-12-31, 2,516 tradable dates
+    - Sharpe -0.323, CAGR 1.234%, Max Drawdown 11.300%,
+      net gain +13.058% (+$15,019.88), PSR 0.000%, 496 orders
+    - Project 41588496, run 774046a861d016e219fff9211c4e5b7c
+    - Verdict: BROKEN - counter-example. The cointegration hypothesis
+      does not hold on this window; the spread is not stationary.
+      Superseded figures (-0.361, -0.280) came from an undelivered v2
+      (OLS hedge ratio + Engle-Granger filter) and are not reproducible
+      from this file.
     """
 
     def initialize(self):

@@ -57,7 +57,7 @@ La decision sortie du fichier
 -----------------------------
 #26364 (tranche T7) : la **DECISION** -- quels ecarts existent, et si chacun
 est declare par le registre -- vit desormais dans un module NEUF et PUR,
-`scripts/notebook_tools/twin_alignment_gaps.py`. L'organe garde la LECTURE
+`scripts/notebook_tools/jumeaux/twin_alignment_gaps.py`. L'organe garde la LECTURE
 (les carnets, les registres, l'arbre git) et les EFFETS (le rapport, l'ecriture
 sur stdout) : il lit les carnets, en tire les signatures, puis demande la
 decision au module. La frontiere est un contrat, verifie sur l'arbre
@@ -101,9 +101,9 @@ from count_exercises import count_exercises_in_notebook  # noqa: E402
 from check_interp_positioning import INTERP_HEADER_RE  # noqa: E402
 
 # #26364 tranche T7 : la DECISION des ecarts d'alignement sort dans un module
-# PUR (`twin_alignment_gaps.py`) -- l'organe garde la lecture des carnets et
+# PUR (`jumeaux/twin_alignment_gaps.py`) -- l'organe garde la lecture des carnets et
 # des registres, et les effets (le rapport). Le module ne lit rien.
-import twin_alignment_gaps as _gaps  # noqa: E402
+from jumeaux import twin_alignment_gaps as _gaps  # noqa: E402
 
 # Les deux registres de familles : une paire Python/C# du registre de parite,
 # un triplet Python/C#/Rust du registre de conformance Rust.
@@ -328,7 +328,7 @@ def _entries(repo: Path, registry_rel: str) -> list[tuple[str, dict[str, Any]]]:
     registry = repo / registry_rel
     if not registry.is_dir():
         return []
-    from twin_pairs_layout import discover_fiches  # noqa: E402
+    from jumeaux.twin_pairs_layout import discover_fiches  # noqa: E402
     found: list[tuple[str, dict[str, Any]]] = []
     # discover_fiches (#31742) : lit le registre plat OU l'arborescence miroir
     # avec la meme regle (fiche = `*.yaml` dont le parent n'est pas un dossier
@@ -390,7 +390,7 @@ def touched_families(repo: Path, base: str, head: str) -> list[dict[str, Any]]:
     for family in families(repo):
         members = set(family["membres"].values())
         # La fiche elle-meme changee (#31742) : chemin relatif reel du
-        # fichier, plat ou miroir — pas de prefixe reconstruit.
+        # fichier, plat ou miroir -- pas de prefixe reconstruit.
         if members & changed or family["fiche"] in changed:
             touched.append(family)
     return touched
@@ -443,7 +443,7 @@ def alignment_gaps(repo: Path, family: dict[str, Any]) -> list[dict[str, Any]]:
     findings.
 
     L'organe lit les carnets ; la DECISION (quels ecarts, et quel statut)
-    est dans `scripts/notebook_tools/twin_alignment_gaps.py`.
+    est dans `scripts/notebook_tools/jumeaux/twin_alignment_gaps.py`.
     """
     return _gaps.family_gaps(
         family, _signatures(repo, family), vocabulaire=_vocabulaire())

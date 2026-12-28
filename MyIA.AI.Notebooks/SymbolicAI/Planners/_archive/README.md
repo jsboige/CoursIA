@@ -1,78 +1,48 @@
-# Notebook Planners archivé : Fast-Downward-Legacy
+# Archive de Planners — du premier appel à Fast Downward à la comparaison des plans
 
-Ce dossier conserve l'unique notebook archivé de la série Planners : la version
-monolithique d'origine du cours Fast Downward (kernel `.NET (C#)`, dominante
-markdown), remplacée le 4 mars 2026 par la série renumérotée
-`Planners-0` à `Planners-12`. Le notebook archivé n'est ni modifié ni
-réexécuté : il est préservé byte-exact comme provenance historique.
+[↑ Planification](../README.md) · [Prendre en main le moteur](../02-Classical/Planners-04-Fast-Downward-Python.ipynb) · [Construire la recherche en C#](../02-Classical/Planners-04-Fast-Downward-CSharp.ipynb)
 
-## Registre de disposition
+Un robot a deux pinces. Pour transporter des balles entre deux pièces, il peut très bien n’en utiliser qu’une. Il atteindra le but. Combien de traversées aurait-il pu économiser ? Avec cet exemple de *Gripper*, on passe de la question « le plan fonctionne-t-il ? » à deux autres questions. Quel prix paie le robot pour l’exécuter ? Combien d’états le planificateur a-t-il dû examiner pour le trouver ?
 
-| Notebook | Verdict | Superseded by | Verdict recorded in |
+Le premier cours réunissait la compilation du solveur, le choix des options et la lecture du plan dans un carnet C#. La série actuelle permet de changer un de ces éléments à la fois. L’archive reste utile lorsqu’une option de la ligne de commande explique un ancien résultat.
+
+## Comment lire ce README — Découverte
+
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Pour étudier le robot, allez directement au [plan valide avec une seule pince](../02-Classical/Planners-06-Domains-Python.ipynb). Pour interpréter une trace de recherche, comparez [les deux expériences en C#](#deux-expériences-en-c). Le registre indique où poursuivre chaque manipulation. Les sorties de l’archive se consultent sur place, sans relancer son installateur.
+
+## Registre
+
+| Carnet archivé | Verdict daté | Successeur | Décision |
 |---|---|---|---|
-| `Fast-Downward-Legacy.ipynb` | OBSOLETE (2026-03-04) — monolithe découpé en série pédagogique | [`../02-Classical/Planners-04-Fast-Downward-Python.ipynb`](../02-Classical/Planners-04-Fast-Downward-Python.ipynb) pour le cœur Fast Downward, et la série complète livrée dans le même commit (cf. disposition par section) | Commit `83b88a320` (« Split monolithic Fast-Downward.ipynb into 13 pedagogical notebooks », copie d'archivage C100 dans le même commit) ; cellule 0 du notebook (navigation `[<< Planners-4]`, PR #1487) ; ce registre |
+| [Fast-Downward-Legacy.ipynb](Fast-Downward-Legacy.ipynb) | OBSOLETE le 2026-03-04, cours réparti en série | [04 · Fast Downward en Python](../02-Classical/Planners-04-Fast-Downward-Python.ipynb) pour l’appel au solveur | [Découpage et copie initiale](https://github.com/jsboige/CoursIA/commit/83b88a320b56b78e1e3107373185686d79941426) |
 
-## Disposition par section
+## Approfondissements — Licence et Master
 
-La convention exige un en-tête de disposition par fonction pour chaque fichier
-`.py` archivé. Pour un notebook archivé non modifiable, la disposition
-équivalente vit dans cette section : chaque bloc de contenu du monolithe est
-relié à son devenir, preuve à l'appui.
+### Deux expériences en C#
 
-| Section du monolithe (cellules) | Devenue | Preuve |
+Le [carnet 04 en C#](../02-Classical/Planners-04-Fast-Downward-CSharp.ipynb) n’est pas un portage du carnet archivé. Son premier domaine est un bac qui transporte des voitures. On écrit directement les variables à plusieurs valeurs de SAS+, les conditions d’application des opérateurs et leurs effets. Sur ce même problème, A* guidé par `hmax` et la recherche gloutonne guidée par `hFF` rendent tous deux un plan de coût 11. Leurs sorties indiquent respectivement 37 et 12 nœuds développés. Comme la stratégie **et** l’heuristique changent, l’écart ne mesure pas à lui seul l’effet de l’heuristique.
+
+Plus loin, le carnet confie un autre problème, écrit en PDDL, au service Fast Downward 24.06.1. Le moteur traduit le domaine, instancie les actions et lance A* avec LM-cut. La sortie affiche deux actions pour un coût de 2. Comparer ce 2 au 11 du bac reviendrait à changer de problème au milieu de l’expérience. Le [carnet 13 sur la qualité des plans](../03-Advanced/Planners-13-Mesure-Qualite-Plans-Python.ipynb) fournit un tableau pour examiner ensemble succès, longueur, coût, états évalués et temps.
+
+### Comment lire la trace de compilation
+
+Dans la cellule 2 de l’archive, les sources sont déjà présentes. La compilation s’arrête avec le code 1, car le système ne trouve pas `cmake` dans le `PATH`. La dernière ligne annonce pourtant que le programme de lancement est initialisé. Les cellules 6 et 10 en donnent la clé. La commande peut être construite, mais l’exécutable `release` manque. Ces sorties renseignent sur la préparation de la recherche. Elles ne permettent pas de départager les heuristiques.
+
+### Retrouver une section du premier cours
+
+| Cellules de l’archive | Ce qu'on y apprend | Où poursuivre |
 |---|---|---|
-| Présentation des technologies — Fast Downward, OR-Tools (md 0-1) | [`../01-Foundation/Planners-01-Introduction-Python.ipynb`](../01-Foundation/Planners-01-Introduction-Python.ipynb) pour la planification classique ; OR-Tools est traité par [`../03-Advanced/Planners-07-OR-Tools-Python.ipynb`](../03-Advanced/Planners-07-OR-Tools-Python.ipynb) | Série créée dans le même commit `83b88a320` |
-| `FastDownwardRunner` C# : auto-téléchargement de la release 24.06.1, compilation, invocation CLI (code 2) | Remplacé par l'image Docker `jsboige/coursia-fast-downward` (serveur HTTP) — mise en place dans [`../00-Environment/Planners-00-Setup-Python.ipynb`](../00-Environment/Planners-00-Setup-Python.ipynb), invoquée dans [`../02-Classical/Planners-04-Fast-Downward-Python.ipynb`](../02-Classical/Planners-04-Fast-Downward-Python.ipynb) | `Planners-4` : « Fast Downward est execute via l'image Docker `jsboige/coursia-fast-downward` » ; 53 mentions fast-downward dans `Planners-0-Setup` |
-| Syntaxe CLI : options translate/search, alias, limites temps/mémoire, benchmark `gripper` (md 4-15, code 6/10/13/19/25) | [`../02-Classical/Planners-04-Fast-Downward-Python.ipynb`](../02-Classical/Planners-04-Fast-Downward-Python.ipynb) (kernel Python) — architecture 3 étapes, benchmark `gripper` conservé | README de la série (apport pédagogique Planners-4) ; 10 occurrences `gripper` dans Planners-4 |
-| Validation de plan (md 21) | Traitée dans la série courante | grep `validation` : Planners-6-Domains ×2, Planners-0/5 |
-| Panorama des heuristiques via options FD-CLI : blind, goalcount, add, cea, cg, ff, h^m, hmax, lmcut, merge-and-shrink, iPDB, landmark cost partitioning (md 17-44 et 47-57) | [`../02-Classical/Planners-05-Heuristics-Python.ipynb`](../02-Classical/Planners-05-Heuristics-Python.ipynb) couvre h^add, h^max, h^FF, LM-cut (réimplémentations + comparaison expérimentale) ; le balayage exhaustif des options CLI (cea, cg, iPDB, operator-counting, post-hoc) reste sans équivalent dédié — conservé comme référence | README de la série (apport Planners-5) ; grep série : `operator-counting` 0, `post-hoc` 0 ; `cea`/`cg`/`pdb` 0 dans Planners-5 |
-| Options avancées : portfolios (md 23, 59), adaptation des coûts (md 61), optimisation post-hoc (md 63), réduction des étiquettes (md 65), collections de motifs (md 67), compétitions (md 68) | Conservé comme référence — aucune section dédiée dans la série courante | grep sur l'ensemble de la série courante : `portfolio` ×1 (mention de passage, Planners-1), réduction d'étiquettes 0 |
-| Exercices stub `Console.WriteLine("Exercice a completer")` (code 46, 58) | Stubs historiques conformes C.1, jamais complétés — aucune reprise | `execution_count` 11 et 17, sorties d'origine |
+| 0–1, planification et optimisation | Décrire une action par ses préconditions et ses effets, puis choisir ce que l’on cherche à minimiser. | [01 · STRIPS](../01-Foundation/Planners-01-Introduction-Python.ipynb) et [07 · ordonnancement avec OR-Tools](../03-Advanced/Planners-07-OR-Tools-Python.ipynb) |
+| 2, `FastDownwardRunner` | Le programme C# prévoit de télécharger la version 24.06.1 si nécessaire, de la compiler puis de lancer une commande. | [00 · préparer l’environnement](../00-Environment/Planners-00-Setup-Python.ipynb) et [04 · interroger le service HTTP](../02-Classical/Planners-04-Fast-Downward-Python.ipynb), fourni par l’image Docker `jsboige/coursia-fast-downward` |
+| 4–15, 19, 21 et 25, commandes et validation | Distinguer traduction, recherche et contrôle du plan. Les alias et limites de temps ou de mémoire expliquent la forme des anciennes commandes. | [04 · configurations de recherche](../02-Classical/Planners-04-Fast-Downward-Python.ipynb) et [06 · domaines et validité](../02-Classical/Planners-06-Domains-Python.ipynb) pour les exemples |
+| 17–44 et 47–57, heuristiques | Estimer ce qui reste à faire à partir d’un problème simplifié. | [05 · heuristiques](../02-Classical/Planners-05-Heuristics-Python.ipynb) reprend notamment `hadd`, `hmax`, FF et LM-cut. Le [carnet 04](../02-Classical/Planners-04-Fast-Downward-Python.ipynb) lance aussi une recherche avec `cg` et situe `cea` et *merge-and-shrink* dans un tableau. iPDB, l’*operator counting* et l’optimisation *post hoc* n’apparaissent dans aucun carnet actuel de la série. |
+| 23, 59, 61, 63, 65, 67 et 68, configurations avancées | Combiner des recherches en portfolios, adapter les coûts, optimiser *post hoc*, réduire les étiquettes et choisir des collections de motifs. | Référence historique pour ces réglages et le contexte des compétitions, sans chapitre équivalent dédié. |
+| 46 et 58, exercices | Les deux sorties invitent encore à compléter le code. | Amorces conservées sans corrigé ni reprise directe. |
 
-Le twin C# [`../02-Classical/Planners-04-Fast-Downward-CSharp.ipynb`](../02-Classical/Planners-04-Fast-Downward-CSharp.ipynb)
-(PR #5591, 2026-07-07) n'est pas un port du monolithe : il conçoit son propre
-translateur SAS+ (A*/GBFS/EHC, h-FF) au lieu d'invoquer le vrai Fast Downward —
-approche distincte du runner auto-téléchargeur du monolithe.
+### Lire les dates du fichier
 
-## Historique (preuves Git)
+Le [premier support du 24 mai 2024](https://github.com/jsboige/CoursIA/commit/0da5e56a98eb6f62c703bed0f6a2b06f9dde76c0), `Fast-Downward.ipynb`, a [rejoint SymbolicAI le 31 janvier 2025](https://github.com/jsboige/CoursIA/commit/a7848f07540744b9eccfb9f5bd8077ccb9fe0f6b). Le 4 mars 2026 est la date d’auteur du découpage. Git enregistre le 10 mars comme date de validation de cette même révision. Le [retrait du fichier du cours initial](https://github.com/jsboige/CoursIA/commit/a10fb3bc53a89860ef3def900ff0bd3391286f5c) est daté du 5 mars.
 
-| Date | Commit | Événement |
-|---|---|---|
-| 2024-05-24 | `0da5e56a9` | Création `MyIA.AI.Notebooks/Planners/Fast-Downward.ipynb` (« Ajout Fast-downward ») |
-| 2025-01-31 | `a7848f075` | Déplacement vers `MyIA.AI.Notebooks/SymbolicAI/Planners/Fast-Downward.ipynb` (« Changement de repertoires ») |
-| 2026-03-04 | `83b88a320` | Découpage du monolithe en série pédagogique + copie d'archivage intégrale (C100) vers `Planners/archive/Fast-Downward-Legacy.ipynb`, dans le même commit |
-| 2026-03-05 | `a10fb3bc5` | Suppression de l'original `Planners/Fast-Downward.ipynb` du vivant |
-| 2026-05-23 | `817cd1b0d` (PR #1487) | En-tête de navigation de la cellule 0, pointant le successeur (`[<< Planners-4]`) |
-| 2026-08-06 | `928147688` (PR #9724) | Renommage `archive/` → `_archive/` (issue #9535) |
-| 2026-09-05 | `5064187dd` (PR #14716) | Normalisation mécanique source str→liste — dernière modification du fichier |
+La copie était intégrale lors du découpage. Une [réexécution au printemps](https://github.com/jsboige/CoursIA/pull/384) a été suivie d’une [autre passe](https://github.com/jsboige/CoursIA/pull/542), de [l’ajout d’un lien le 23 mai](https://github.com/jsboige/CoursIA/pull/1487) et d’une [nouvelle exécution le 3 juin](https://github.com/jsboige/CoursIA/pull/2204). Le [nettoyage des chemins](https://github.com/jsboige/CoursIA/pull/3487) a été [complété](https://github.com/jsboige/CoursIA/pull/3891) avant la [correction des accents](https://github.com/jsboige/CoursIA/pull/7261). Le dossier a [pris le nom `_archive` le 6 août](https://github.com/jsboige/CoursIA/pull/9724). Les normalisations des [5](https://github.com/jsboige/CoursIA/pull/14716) et [15 septembre](https://github.com/jsboige/CoursIA/pull/15958) ont encore modifié sa représentation.
 
-Après son archivage, le notebook a reçu les passes mécaniques globales de la
-série (re-exécution PR #2204 — dernière exécution, 2026-06-03 ; scrubbing de
-chemins PR #3487/#3891 ; bandeau probeAddresses PR #2733 ; accents PR #7261) :
-il reste l'exécutable d'origine, `execution_count` 1 à 21 présents.
-
-## État et références résiduelles
-
-- Exclu du catalogue pédagogique : 0 occurrence dans `COURSE_CATALOG.generated.md` et `.json` ; compté « hors compteur pédagogique » dans le README de la série.
-- Références résiduelles, toutes en qualité d'archivé :
-  - `MyIA.AI.Notebooks/SymbolicAI/Planners/README.md` (arborescence de la série) ;
-  - `docs/ledgers/3801-sota-axe2.md` (exclusion explicite du scan PDDL) ;
-  - `docs/archive/reference/notebook-counts-reconciliation.md` (EXCLUDE_PEDAGOGICAL) ;
-  - `translations/planners/planners.csv` (au chemin `Planners/archive/`, antérieur au renommage de 2026-08 — registre de traduction historique).
-
-## Pourquoi le conserver
-
-La suppression ferait perdre la provenance exacte du premier support Fast
-Downward du dépôt (2024) : le runner C# auto-téléchargeur, le balayage complet
-des heuristiques FD-CLI et les sections sans successeur dédié (validation de
-plan détaillée, coûts, portfolios, compétitions) n'existent plus qu'ici.
-L'archive locale au domaine garde cette référence consultable sans présenter le
-monolithe comme un notebook de la série : toute évolution du cours modifie les
-notebooks `Planners-0` à `Planners-12`, jamais celui-ci.
-
-## Références
-
-- Convention appliquée : `docs/reference/_archive-convention.md`
-- Umbrella de standardisation : #13749
-- Découpage d'origine : commit `83b88a320`
-- Renommage `archive/` → `_archive/` : PR #9724, issue #9535
+Le [registre des traductions](../../../../translations/planners/planners.csv) suit le carnet sous son chemin actuel, dans `_archive/`. Le [relevé PDDL](../../../../docs/ledgers/3801-sota-axe2.md) et le [rapprochement des décomptes](../../../../docs/archive/reference/notebook-counts-reconciliation.md) explicitent son exclusion du parcours. Les évolutions pédagogiques se poursuivent dans la série, selon la [convention d’archivage](../../../../docs/reference/_archive-convention.md).

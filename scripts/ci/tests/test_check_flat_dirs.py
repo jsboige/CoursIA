@@ -116,6 +116,20 @@ def test_les_politiques_exclues_ne_rougissent_jamais():
     assert C.findings([], ajouts) == []
 
 
+def test_une_fiche_de_paire_a_plat_est_signalee_mais_pas_sous_une_famille():
+    """`twin_pairs.d` est structure (#31742) : une fiche neuve se pose
+    sous `<famille>/`, jamais a plat. Le cliquet le rend rouge."""
+    base = ["scripts/notebook_tools/twin_pairs.d/famille/existante.yaml"]
+    a_plat = base + ["scripts/notebook_tools/twin_pairs.d/ajout.yaml"]
+    lignes = C.findings(base, a_plat)
+    assert len(lignes) == 1
+    assert lignes[0]["path"] == "scripts/notebook_tools/twin_pairs.d"
+    assert lignes[0]["added"] == ["scripts/notebook_tools/twin_pairs.d/ajout.yaml"]
+    sous_famille = base + [
+        "scripts/notebook_tools/twin_pairs.d/famille/autre.yaml"]
+    assert C.findings(base, sous_famille) == []
+
+
 def test_un_repertoire_structure_non_touche_ne_produit_pas_de_finding():
     lignes = C.findings(ARBRES, ARBRES)
     assert lignes == []

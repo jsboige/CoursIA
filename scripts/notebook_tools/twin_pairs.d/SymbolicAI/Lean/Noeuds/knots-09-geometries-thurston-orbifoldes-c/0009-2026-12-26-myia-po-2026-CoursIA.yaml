@@ -1,0 +1,12 @@
+date: '2026-12-26'
+by: myia-po-2026:CoursIA
+python_sha: f55a794861ed4e03ee4504e291c594ba8a0fff49
+csharp_sha: caefbbb82f5f010e0cd19571f29955195789b46b
+content_python_sha: de996e0726bbe2158dd0898ca3321085b2cb307e4065e7b9a72fdad58f0ee1a6
+content_csharp_sha: 6e6e6c9cd83cabbc7fe5d30a484146e3e81b2b85ce9904c4d93bf0a105f832da
+reason: 'Fusion d''origin/main 6c8246164f dans la branche : sur le cote C#, une ligne
+  de la section References (entree [A98]) est reprise de main par #34678, retrait
+  des chemins du disque prive. Aucune cellule de code ne change (40 cellules ; sources
+  de code, sorties et execution_count identiques a 86d55a9a84) ; le jumeau Python
+  est inchange. Relu cote a cote, atteste manuellement.'
+audit_kind: manual

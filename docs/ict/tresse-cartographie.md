@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-09
+> REFERENCE — vivante — dernière révision 2026-12-26
 
 # ICT — Cartographie de la tresse (Thom / Grothendieck / Schmidhuber / Friston) + hiérarchie de sobriété + deux ponts Conway
 
@@ -33,7 +33,7 @@ Quatre opérations, chacune avec son ancrage dans le dépôt, ses aboutissants o
 
 **Ancrage dépôt.**
 - [`docs/cadrage/grothendieckian-lens.md`](../cadrage/grothendieckian-lens.md) — la lentille, ses 6 sections (recollement, faisceau, Čech, gerbe, etc.), re-groundée par PR [#8189](https://github.com/jsboige/CoursIA/pull/8189) + [#8382](https://github.com/jsboige/CoursIA/pull/8382) sur le repo (GT 6→2 lakes, ICT strates/tresse/Schreiber).
-- Lake [`grothendieck_lean`](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/) — module [`Grothendieck/SheafCohomology/Basic.lean`](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SheafCohomology/Basic.lean), `H0_equiv_global_sections` (zéro `sorry` de production), [`MayerVietoris.lean`](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SheafCohomology/MayerVietoris.lean) exact.
+- Lake [`grothendieck_lean`](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/) — module [`Grothendieck/SheafCohomology/Basic.lean`](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SheafCohomology/Basic.lean), `H0_equiv_global_sections` (zéro `sorry` de production), [`MayerVietoris.lean`](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SheafCohomology/MayerVietoris.lean) exact.
 - Le **premier** document [`synthese-invariants-dissociations-obstructions.md`](synthese-invariants-dissociations-obstructions.md) cite explicitement cette ancre dans sa section « Pourquoi cette grille » : « En langue grothendieckienne, ce sont les sections globales — `H⁰`, le cran où le local se globalise sans reste ».
 
 **Aboutissants opérationnels dans la série ICT.**
@@ -82,7 +82,7 @@ Quatre opérations, chacune avec son ancrage dans le dépôt, ses aboutissants o
 
 **Ancrage dépôt.**
 - [ICT-13b-Grokking-CompressionProgress-Python.ipynb](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipynb) — la compression progressive lue comme transition de phase, avec bosse Crutchfield-Feldman sur `model_bits + résiduel` (cf. [`dissolution-scalaires.md`](dissolution-scalaires.md) palier 5 : K bipolaire puis tri-polaire, la bosse force deux dimensions).
-- [ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-Python.ipynb](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15-IntegratedComplexity-Python.ipynb) — la convergence Φ/F/K comme *signature* conjointe, dont le resserrement signale une compression effective.
+- [ICT-15-IntegratedComplexity-Python.ipynb](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15-IntegratedComplexity-Python.ipynb) — la convergence Φ/F/K comme *signature* conjointe, dont le resserrement signale une compression effective.
 
 **Aboutissants opérationnels dans la série ICT.**
 - La dissociation est *portée* par un proxy (ICT-17b cell [13] interprétation honnête : `K_compression_progress` positif sur grokking, `K_rang_effectif` négatif, `K_fisher_md` saute — *choisir K = déclarer un proxy*, cf. [`dissolution-scalaires.md`](dissolution-scalaires.md) palier 6).
@@ -97,7 +97,7 @@ Quatre opérations, chacune avec son ancrage dans le dépôt, ses aboutissants o
 **L'opération.** *Ce qui se forme* — la singularité qualitative d'un paysage dynamique (pli, fronce, cusp) et la prégnance associée (forme stable qui retient l'attention). Thom est **catégoriel** : il classe les morphologies, sans les quantifier en un scalaire unique.
 
 **Ancrage dépôt.**
-- [`MyIA.AI.Notebooks/IIT/ICT-Series/thom-synthese-distillation.md`](../../MyIA.AI.Notebooks/IIT/ICT-Series/thom-synthese-distillation.md) — distillation PR [#9534](https://github.com/jsboige/CoursIA/pull/9534) MERGED 2026-08-05T01:55:30Z par jsboige, distillation Ch.1 à Ch.8 de *Sémiophysique* (1991) pour le **socle transverse** des strates hautes (langage / circulation de prégnances, genres comme espaces de possibles extensibles) — un socle de lecture, **pas un barreau** de l'axe vertical (divergence 2 de [#13908](https://github.com/jsboige/CoursIA/issues/13908)).
+- [`MyIA.AI.Notebooks/IIT/ICT-Series/README.md`](../../MyIA.AI.Notebooks/IIT/ICT-Series/README.md#socle-théorique-transverse--lire-thom-1991-avec-la-série) — **socle transverse** : la lecture Ch.1 à Ch.8 de la *Sémiophysique* (1991) est versée dans le README de la série, chapitre par chapitre et avec ses pages (distillation d'origine : PR [#9534](https://github.com/jsboige/CoursIA/pull/9534) MERGED 2026-08-05T01:55:30Z par jsboige), pour le **socle transverse** des strates hautes (langage / circulation de prégnances, genres comme espaces de possibles extensibles) — un socle de lecture, **pas un barreau** de l'axe vertical (divergence 2 de [#13908](https://github.com/jsboige/CoursIA/issues/13908)).
 - [ICT-06-CatastropheGrammar-Python.ipynb](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06-CatastropheGrammar-Python.ipynb) — la catastrophe fronce, le métathéorème, le lacet de prédation (cycle d'hystérésis à 2 catastrophes avec perception J et capture K, aire signée non nulle, représentant interne `p̂`).
 - [ICT-08a-ValenceFieldsAndAnimats-Python.ipynb](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08a-ValenceFieldsAndAnimats-Python.ipynb) — prolonge ICT-10 en mesurant les rôles actantiels (capture, évasion, irréversibilité, switching). L'animat anticipateur `p̂` y gagne en balistique, perd en erratique.
 
@@ -114,8 +114,8 @@ Quatre opérations, chacune avec son ancrage dans le dépôt, ses aboutissants o
 **L'opération.** *Ce qui se met à jour* — la surprise d'une observation sous un modèle génératif, régularisée par la complexité KL entre prédiction et prior. L'énergie libre variationnelle est une borne supérieure stricte de la surprise ; sa décomposition *accuracy + complexity* la rend *opérationnellement mesurable* sur des bancs où le modèle génératif est gaussien ou en famille exponentielle connue.
 
 **Ancrage dépôt.**
-- [ICT-14-FreeEnergySurprise-Python.ipynb](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14-FreeEnergySurprise-Python.ipynb) — la jambe énergie-libre attachée au représentant interne `p̂` d'ICT-10. Thèse cell-anchored : « la jambe énergie-libre restait non attachée, alors que le banc expérimental la préparait sans le dire ». Trois *gates* falsifiables (précision fixe → MSE habillage ? précision adaptative → divergence du classement MSE ? bistable → marquage du franchissement du pli ?).
-- [ICT-14b-ActiveInferenceEFE-Python.ipynb](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14b-ActiveInferenceEFE-Python.ipynb) — livré par PR [#9545](https://github.com/jsboige/CoursIA/pull/9545) (MERGED, issue [#9532](https://github.com/jsboige/CoursIA/issues/9532) CLOSED) — banc d'inférence active : l'expected free energy pilote l'action.
+- [ICT-10-FreeEnergySurprise-Python.ipynb](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-10-FreeEnergySurprise-Python.ipynb) — la jambe énergie-libre attachée au représentant interne `p̂` d'ICT-10. Thèse cell-anchored : « la jambe énergie-libre restait non attachée, alors que le banc expérimental la préparait sans le dire ». Trois *gates* falsifiables (précision fixe → MSE habillage ? précision adaptative → divergence du classement MSE ? bistable → marquage du franchissement du pli ?).
+- [ICT-10b-ActiveInferenceEFE-Python.ipynb](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-10b-ActiveInferenceEFE-Python.ipynb) — livré par PR [#9545](https://github.com/jsboige/CoursIA/pull/9545) (MERGED, issue [#9532](https://github.com/jsboige/CoursIA/issues/9532) CLOSED) — banc d'inférence active : l'expected free energy pilote l'action.
 
 **Aboutissants opérationnels dans la série ICT.**
 - La **décomposition** *accuracy + complexity* est mesurée directement sur banc gaussien : c'est l'énergie libre variationnelle en famille fermée, sans approximation.
@@ -272,7 +272,7 @@ Le terme « Conway » recouvre ici **deux** ponts distincts, de natures très di
 **Pourquoi c'est un pont.** Le zoo de proxys de la série ICT (cf. [`dissolution-scalaires.md`](dissolution-scalaires.md) spec-sheet — 13 proxys documentés pour Φ/F/K) est en situation *analogue* à un zoo d'observables : chaque proxy mesure « quelque chose », mais le **désaccord** entre proxys peut-il être *interprété* comme une obstruction de structure (testable en CSP : existe-t-il une assignation non-contextuelle ?) ou bien comme du *bruit* (variabilité stochastique irrelevante) ? Si le **pont** est valide, la contextualité Kochen-Specker devient un **outil de diagnostic** : un désaccord persistant entre proxys *après étalonnage* signale une obstruction de structure, pas un artefact.
 
 **Statut honnête.**
-- Les notebooks afférents existent déjà : [`Lean-13-Kochen-Specker.ipynb`](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker.ipynb) et [`Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb`](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb).
+- Les notebooks afférents existent déjà : [`Lean-13-Kochen-Specker-Lean-Python.ipynb`](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker-Lean-Python.ipynb) et [`Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb`](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb).
 - Intégration ICT = **#7290** — **spéculatif**, **basse priorité**. Aucun des deux notebooks n'a, à ce jour, été formellement *raccordé* à la spec-sheet des 13 proxys ICT. Le pont reste **une direction de recherche**, pas un résultat acquis.
 - Le **risque de glissement** est ici important : la proximité lexicale (« Conway ») entre Hashlife (3.1) et Kochen-Specker (3.2) peut inciter à les fusionner — c'est **interdit**. Les deux ponts sont *orthogonaux* : (a) porte sur le **recollement**, (b) porte sur la **contextualité**. Une unification prématurée des deux effacerait la distinction qui les rend utiles.
 
@@ -312,8 +312,8 @@ Sans (a), la prose ICT risque de glisser d'opérationnellement valide à formell
 **Ancres dépôt** :
 - [`MyIA.AI.Notebooks/IIT/ICT-Series/ICT-0-Framing.md`](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-0-Framing.md) — cadrage ICT-0, **source de vérité unique des strates** (§ « Deux axes de lecture : strates verticales × tresse transverse », arbitrage [#13908](https://github.com/jsboige/CoursIA/issues/13908)) : c'est la carte que §1.6 consomme et sur laquelle les corrections d'axe de ce document sont alignées.
 - [`docs/cadrage/grothendieckian-lens.md`](../cadrage/grothendieckian-lens.md) — la lentille Grothendieck, re-groundée PR [#8189](https://github.com/jsboige/CoursIA/pull/8189) + [#8382](https://github.com/jsboige/CoursIA/pull/8382).
-- [`MyIA.AI.Notebooks/IIT/ICT-Series/thom-synthese-distillation.md`](../../MyIA.AI.Notebooks/IIT/ICT-Series/thom-synthese-distillation.md) — distillation Thom Ch.1-8, PR [#9534](https://github.com/jsboige/CoursIA/pull/9534) MERGED 2026-08-05.
-- Lake [`grothendieck_lean`](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/), modules [`SheafCohomology/Basic.lean`](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SheafCohomology/Basic.lean) et [`MayerVietoris.lean`](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Grothendieck/grothendieck_lean/Grothendieck/SheafCohomology/MayerVietoris.lean).
+- [`MyIA.AI.Notebooks/IIT/ICT-Series/README.md`](../../MyIA.AI.Notebooks/IIT/ICT-Series/README.md#socle-théorique-transverse--lire-thom-1991-avec-la-série) — socle transverse Thom Ch.1-8, versé dans le README de la série (distillation d'origine : PR [#9534](https://github.com/jsboige/CoursIA/pull/9534) MERGED 2026-08-05).
+- Lake [`grothendieck_lean`](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/), modules [`SheafCohomology/Basic.lean`](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SheafCohomology/Basic.lean) et [`MayerVietoris.lean`](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck/SheafCohomology/MayerVietoris.lean).
 - Notebooks ICT ancres : ICT-10, ICT-12, ICT-14, ICT-14b (PR [#9545](https://github.com/jsboige/CoursIA/pull/9545) MERGED, [#9532](https://github.com/jsboige/CoursIA/issues/9532) CLOSED), ICT-15, ICT-15b/c/d, ICT-17, ICT-17b, ICT-21, ICT-22.
 
 **Issues-mères** :

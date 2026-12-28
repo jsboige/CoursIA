@@ -13,9 +13,9 @@ hors `_en` ; bascule #11688 — historiquement `standalone-tactic` ; les mention
 
 | Lake | Toolchain | sorry (production) | Modules | Notebook câblé | Classe | Suivi |
 |------|-----------|--------------------:|--------:|---------------:|--------|-------|
-| `search_lean` | v4.33.0 | 0 | 5 | 1¹ | PEDA/REF | #4048, #4038, #3801 |
+| `search_lean` | v4.33.0 | 0 | 7 | 1¹ | PEDA/REF | #4048, #4038, #3801, #34880 |
 | `discrepancy_lean` | v4.33.0 | 0 | 8 | 1² | PEDA/REF | #12823 |
-| **Total** | — | **0** | **13** | **2** | — | — |
+| **Total** | — | **0** | **15** | **2** | — | — |
 
 ¹ Notebook câblé : **Search-03e-AStar-Optimality-Lean-Python.ipynb**
 (`Search/Part1-Foundations/`, descente tranche 1 #13662 depuis
@@ -50,7 +50,8 @@ borne 2k−1 ; la direction du noyau et l'oracle exact (Z3) y sont deux exercice
 - **Toolchain** : v4.33.0 · **Dépendance** : Mathlib4
 - **lib** : `Astar` (`globs := #[.submodules \`Astar]`)
 - **Modules** : `Astar/Graph.lean`, `Astar/Heuristic.lean`, `Astar/Optimality.lean`,
-  `Astar/Consistency.lean` + umbrella `Astar.lean`
+  `Astar/OptimalCost.lean`, `Astar/Consistency.lean`, `Astar/Examples.lean` + umbrella
+  `Astar.lean` (chaque module a son jumeau `_en.lean`, #4980 ; racine `Astar_en.lean`)
 - **sorry (production)** : **0** (real-mode). CI verte sur main
   (`lean-ci-matrix.yml`, clé `search`).
 
@@ -63,18 +64,32 @@ borne 2k−1 ; la direction du noyau et l'oracle exact (Z3) y sont deux exercice
 - **`consistent_implies_path_bound`** / **`consistent_implies_admissible_bound`** (phase-2) :
   consistance ⟹ admissibilité par téléscopage.
 - **`consistent_implies_f_monotone`** (phase-3) : consistance ⟹ la fonction d'évaluation
-  `f = g + h` est non-décroissante (pas de re-expansion de nœuds).
+  `f = g + h` est non-décroissante le long des **arcs existants** (`harc : G.HasArc n n'`).
+- **`admissible_prefix_bound`** (`Optimality.lean`), **`consistent_prefix_bound`**,
+  **`consistent_le_optimalCost`** (`Consistency.lean`, #34880) : borne complète en `g + h`
+  (`pathCost(pre) + h(x) ≤ pathCost(pre ++ x :: suf)`), `g` = coût du préfixe parcouru.
+- **`optimalCost`** (`OptimalCost.lean`, #34880) : coût optimal comme borne inférieure des
+  coûts des chemins **valides**, **atteint** sur `Fintype V` (`exists_optimal_pathFrom`),
+  `optimal_suffix_le`, `exists_nodup_pathFrom` (suppression des boucles),
+  `isTrueRemainingCost_iff` (une borne inférieure arbitraire n'est pas un coût :
+  `zero_isTrueRemainingCost`).
+- **`Astar/Examples.lean`** (#34880) : témoins sur `u --0--> v --2--> w` — arc absent
+  rejeté (`exGraph_path_uw_invalid`), arc de poids nul accepté (`exGraph_path_uv_valid`),
+  chaîne valide, but inatteignable (`exGraph_not_reaches_wu`), consistance restreinte aux
+  arcs existants (`exHeuristic_consistent`, `exHeuristic_not_unrestricted`).
 - `admissible_head_bound` (borne en `f` au départ), `suffix_pathFrom` (un suffixe
   d'un chemin allant au but va encore au but), lemmes de support sur `head?`/`getLast?`.
 
 #### Honnêteté du périmètre (G.3/G.9)
 
-La **correction sous admissibilité et consistance** est prouvée 0 sorry. Ce qui reste
-**OPEN (non sorry-backed)**, documenté honnêtement :
+La **correction sous admissibilité et consistance** est prouvée 0 sorry, et le **coût
+optimal** est désormais **construit et atteint** (#34880). Ce qui reste **OPEN (non
+sorry-backed)**, documenté honnêtement :
 
-- **Atteignabilité effective de `h*`** (coût réel optimal) sur graphe fini — la
-  modélisation suppose l'existence du coût optimal, ne le calcule pas (problème
-  computationnel, pas un théorème laissé en `sorry`).
+- **Optimalité opérationnelle de l'algorithme** — « A* renvoie un chemin de coût
+  optimal » : exige la sélection dans la file de priorité, la gestion des sommets
+  fermés, la condition d'arrêt, et la variante de recherche (arborescente vs graphe,
+  avec ou sans réouverture). Le lac n'en modélise aucune (cf #14824).
 - **Phase-4 : modélisation de la priority-queue** (le « no-re-expansion » lui-même comme
   invariant opérationnel) — différée.
 

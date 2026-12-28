@@ -120,7 +120,7 @@ def _entries(repo: Path, registry_rel: str) -> list[tuple[str, dict[str, Any]]]:
     registry = repo / registry_rel
     if not registry.is_dir():
         return []
-    from twin_pairs_layout import discover_fiches  # noqa: E402
+    from jumeaux.twin_pairs_layout import discover_fiches  # noqa: E402
     found: list[tuple[str, dict[str, Any]]] = []
     # discover_fiches (#31742) : registre plat OU arborescence miroir, meme
     # regle que `check_twin_alignment._entries`. La fiche est rendue par son
@@ -176,7 +176,7 @@ def touched_families(repo: Path, base: str, head: str) -> list[dict[str, Any]]:
     for family in families(repo):
         members = set(family["membres"].values())
         # La fiche elle-meme changee (#31742) : chemin relatif reel, plat ou
-        # miroir — pas de chemin reconstruit.
+        # miroir -- pas de chemin reconstruit.
         if members & changed or family["fiche"] in changed:
             touched.append(family)
     return touched

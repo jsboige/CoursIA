@@ -1,0 +1,16 @@
+date: '2026-12-26'
+by: myia-po-2026:CoursIA
+python_sha: 4314393c9872692a44ae331248eae57eddd83bf7
+csharp_sha: 1f21f1425040edeb2fe0f1bc793deccd879b2d4e
+content_python_sha: ca843f88a6e2e8db30b59508c6f214373a351293e1404fef2d072f6115690c30
+content_csharp_sha: 39440162b6a69df6ae76a366038592b4f0f8974d7221e24184ca8e6ee04727c7
+rust_sha: 6ba4cbc01d01ebe4b0eaf08b1e4dd38e9bd743b3
+content_rust_sha: a9470d929be8573bdf9520fd305046598db8b42a9a1c4e3849c5c60c9fe8590b
+reason: 'Deplacement de la sous-serie Grothendieck (SymbolicAI/Lean/Grothendieck ->
+  SciencesCalcul/Mathematiques/Grothendieck, #29533), apres la deuxieme fusion de
+  main (bbb7c26ed1). Mesure par comparaison de chaque cellule aux blobs d''origin/main
+  : Python, C# et Rust, 42 cellules chacun ; cellules 0 et 41 markdown differentes,
+  le lien vers le README de la serie Lean passant de ../README.md a ../../../SymbolicAI/Lean/README.md
+  ; 13 cellules de code identiques des trois cotes ; sorties, execution_count et metadata
+  identiques ; 0 lien relatif sans cible.'
+audit_kind: measured

@@ -39,15 +39,19 @@ def _stub_llm_stack_if_absent() -> tuple:
     suffisent. Si la vraie stack est presente (machine de dev), elle est
     utilisee telle quelle -- le stub ne s'active que sur ImportError.
 
-    Retourne ``(saved, pre_existing)``. ``saved`` porte les entrees
-    ``sys.modules`` precedentes des deux paquets stubbe. ``pre_existing``
-    porte l'ensemble des modules ``prover*`` deja charges AVANT le stub, ou
-    ``None`` quand rien n'a ete stubbe -- et ce ``None`` n'est pas
-    cosmetique : avec ``set()`` la purge prendrait *tous* les ``prover.*``
-    de la session pour des modules neufs et les retirerait sur une machine
-    de dev ou la vraie stack est presente.
+    Retourne ``(saved, pre_existing, pre_attrs)``. ``saved`` porte les
+    entrees ``sys.modules`` precedentes des deux paquets stubbe.
+    ``pre_existing`` porte l'ensemble des modules ``prover*`` deja charges
+    AVANT le stub, ou ``None`` quand rien n'a ete stubbe -- et ce ``None``
+    n'est pas cosmetique : avec ``set()`` la purge prendrait *tous* les
+    ``prover.*`` de la session pour des modules neufs et les retirerait sur
+    une machine de dev ou la vraie stack est presente. ``pre_attrs`` est
+    l'empreinte de ``vars(prover)`` prise avant la fenetre (``None`` quand
+    rien n'a ete stubbe) : retirer les modules de ``sys.modules`` ne
+    debinde pas les attributs du paquet (#35186), et ``from prover import
+    <sous-module>`` lirait l'attribut perime sans erreur d'import.
 
-    Les deux sont necessaires parce que deux fuites distinctes se
+    Les trois sont necessaires parce que trois fuites distinctes se
     succedent (#21331, mesurees sur ``python:3.11-slim``) :
 
     1. les placeholders eux-memes. Laisses en place, ils font echouer les
@@ -64,9 +68,16 @@ def _stub_llm_stack_if_absent() -> tuple:
     """
     try:
         import agent_framework  # noqa: F401
-        return {}, None  # vraie stack disponible : rien a stubber
+        return {}, None, None  # vraie stack disponible : rien a stubber
     except ImportError:
         pass
+
+    # Empreinte des attributs du paquet avant la fenetre. ``import prover``
+    # seul ne tire que trace/state (stdlib, cf. prover/__init__.py) : il est
+    # sur sans la stack. Jamais ``getattr`` ni ``dir`` ici : ils declenchent
+    # le ``__getattr__`` paresseux (PEP 562) et masqueraient l'etat initial.
+    import prover as _prover_pkg
+    pre_attrs = set(vars(_prover_pkg))
 
     class _Placeholder:
         def __init__(self, *args, **kwargs):
@@ -104,15 +115,21 @@ def _stub_llm_stack_if_absent() -> tuple:
                     if name == "prover" or name.startswith("prover.")}
     sys.modules["agent_framework"] = af
     sys.modules["agent_framework_openai"] = afo
-    return saved, pre_existing
+    return saved, pre_existing, pre_attrs
 
 
-def _restore_stack_modules(saved: dict, pre_existing: set) -> None:
+def _restore_stack_modules(saved: dict, pre_existing: set,
+                           pre_attrs: set | None = None) -> None:
     """Retire les placeholders installes par ``_stub_llm_stack_if_absent``.
 
     Purge aussi les sous-modules ``prover.*`` apparus depuis ``pre_existing``
     : ce sont eux qui gardent les classes definies sur les bases de stub
-    (cf. point 2 de la docstring du helper).
+    (cf. point 2 de la docstring du helper). Retire enfin, du paquet
+    ``prover``, les attributs lies pendant la fenetre et absents de
+    ``pre_attrs`` : la purge de ``sys.modules`` ne les debinde pas, et
+    ``from prover import <sous-module>`` lirait alors le module perime
+    charge sur les stubs (#35186). ``vars(prover)`` seulement : jamais
+    ``getattr`` ni ``dir``, qui declenchent le ``__getattr__`` paresseux.
     """
     for key, previous in saved.items():
         if previous is None:
@@ -125,9 +142,14 @@ def _restore_stack_modules(saved: dict, pre_existing: set) -> None:
                  if (n == "prover" or n.startswith("prover."))
                  and n not in pre_existing]:
         del sys.modules[name]
+    if pre_attrs is not None and "prover" in sys.modules:
+        pkg = sys.modules["prover"]
+        for attr in [a for a in vars(pkg) if a not in pre_attrs]:
+            del vars(pkg)[attr]
 
 
-_SAVED_STACK, _PRE_EXISTING_PROVER = _stub_llm_stack_if_absent()
+_SAVED_STACK, _PRE_EXISTING_PROVER, _PRE_ATTRS = \
+    _stub_llm_stack_if_absent()
 
 from prover import run_prover_bg as inner  # noqa: E402
 from prover.provider_gate import (  # noqa: E402
@@ -135,7 +157,7 @@ from prover.provider_gate import (  # noqa: E402
     validate_provider_credentials,
 )
 
-_restore_stack_modules(_SAVED_STACK, _PRE_EXISTING_PROVER)
+_restore_stack_modules(_SAVED_STACK, _PRE_EXISTING_PROVER, _PRE_ATTRS)
 
 
 @pytest.fixture(autouse=True, scope="module")
@@ -149,9 +171,9 @@ def _llm_stack_stub_scope():
     ``prover.*`` charges pendant la fenetre, sinon les classes de stub y
     restent en cache pour toute la suite de la session pytest.
     """
-    saved, pre_existing = _stub_llm_stack_if_absent()
+    saved, pre_existing, pre_attrs = _stub_llm_stack_if_absent()
     yield
-    _restore_stack_modules(saved, pre_existing)
+    _restore_stack_modules(saved, pre_existing, pre_attrs)
 
 # Fixture providers : zai distant sans cle (le cas fondateur), local
 # keyless-by-design sur localhost, openrouter distant avec cle.

@@ -1,99 +1,102 @@
-# RiskKernel — module canonique du noyau de risque déterministe
+# RiskKernel — suivre une position du signal à la sortie
 
-`risk_kernel.py` porte `RiskKernel`, le noyau de risque déterministe de Steward (arXiv 2610.30557) tel que l'appliquent deux stratégies du dépôt :
+[↑ Projets QuantConnect](../README.md) · [Allocation sur six fonds](../HAR-RV-Kelly/README.md) · [Ciblage de volatilité](../Cloud-VolTargeting/README.md)
 
-| Projet | Lignes | Rééquilibrage | Paramètre |
-|---|---|---|---|
-| `HAR-RV-Kelly` | six ETF | chaque lundi | `kernel` |
-| `Cloud-VolTargeting` | SPY seul (variante v1) | mensuel | `kernel`, plus `reentry` |
+Une stratégie demande 80 % du capital sur un fonds et 40 % sur un autre. Le portefeuille ne doit engager que 90 %. Faut-il sacrifier une ligne, ou réduire les deux ? Le module [`risk_kernel.py`](risk_kernel.py) conserve le rapport entre les deux propositions. Il ramène les cibles à **60 % et 30 %**. La stratégie garde sa préférence pour le premier fonds.
 
-Avant l'extraction (#24698), chaque projet portait sa propre copie du noyau dans `main.py`. Les deux copies faisaient la même chose sur tous les chemins que les backtests empruntent ; elles différaient sur des chemins sans effet, par exemple un stop qu'on annule alors qu'aucun n'est posé, ou la liquidation d'une ligne déjà à plat. Le module reprend la version de `HAR-RV-Kelly`, qui gère plusieurs lignes. Les deux stratégies l'importent désormais.
+C’est la première des trois décisions que ce noyau peut prendre. À l’entrée, il peut aussi protéger chaque ligne par un seuil de vente. À la clôture, il peut décider de sortir du portefeuille entier. Ces décisions interviennent à des instants différents. Pour en mesurer les effets, il faut pouvoir les activer séparément.
 
-Le projet `DeterministicRiskKernel-QC` (#25221) garde son propre portage, écrit depuis le carnet de recherche, sur dix ETF : il n'est pas concerné par ce module.
+## Comment lire ce README — Découverte
 
-## Les trois protections
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Commencez par [choisir les protections](#objectif--isoler-les-protections). Pour intégrer le module, [suivez les appels de la stratégie](#utilisation-dans-une-stratégie). Pour contrôler une modification, [comparez les fichiers et les ordres](#fichiers-et-contrôles).
 
-Le paramètre `kernel` de la stratégie choisit les protections actives. Avec la valeur par défaut, `off`, le noyau ne passe aucun ordre et la stratégie se comporte comme sans lui.
+## Objectif — isoler les protections
 
-| `kernel` | Plafond d'exposition à 90 % | Stop à 2 ATR(14) | Coupe-circuit à −3 % |
-|---|---|---|---|
-| `off` (défaut) | non | non | non |
-| `cap90` | oui | non | non |
-| `kernel_nocb` | oui | oui | non |
-| `kernel` | oui | oui | oui |
+Le paramètre `kernel` sélectionne une des quatre combinaisons de `MODES`. Les deux stratégies démarrent en mode `off`.
 
-- **Plafond** : l'exposition brute ne dépasse pas 90 %, sans levier. Les poids cibles sont réduits en proportion.
-- **Stop** : chaque ordre d'entrée porte un stop à 2 ATR(14) sous le prix de l'ordre. Une ligne stoppée reste hors marché jusqu'au rééquilibrage suivant.
-- **Coupe-circuit** : après une séance close à −3 % ou pire, liquidation à l'ouverture suivante, une séance à plat, puis re-entrée sur les cibles du dernier rééquilibrage. En données journalières la clôture n'est connue qu'après coup : c'est pourquoi la liquidation attend l'ouverture.
+| Valeur | Cibles plafonnées | Stop par ligne | Coupe-circuit | Ce qu'on y apprend |
+|---|---|---|---|---|
+| `off` | Non | Non | Non | Retrouver les ordres de la stratégie seule. |
+| `cap90` | Oui | Non | Non | Mesurer ce qu’apporte une exposition plus faible. |
+| `kernel_nocb` | Oui | Oui | Non | Observer les sorties individuelles et le temps hors du marché. |
+| `kernel` | Oui | Oui | Oui | Isoler le coût ou le bénéfice d’une interruption générale après une forte perte. |
 
-## Utilisation dans une stratégie
+**Le plafond porte sur les cibles.** Dans `cap`, le calcul additionne les poids avec leur signe. Avec des positions acheteuses, cette somme mesure l’exposition brute visée. Avec +80 % et −40 %, elle vaudrait 40 % pour une exposition brute de 120 %. La règle est conçue pour les allocations acheteuses de ces projets. Même dans ce cadre, les prix peuvent ensuite déplacer l’exposition au-delà de la cible.
 
-La stratégie garde ses signaux et son calendrier ; le noyau ne décide que de l'exécution.
+**Le stop porte sur une ligne.** Avant de demander le changement de position, `enter` retranche du prix courant deux fois l’amplitude vraie moyenne sur quatorze séances, ou ATR(14). À un prix de 100 et pour un ATR de 2, le seuil vaut 96. L’indicateur doit être prêt, le niveau positif et des titres effectivement détenus. Le prix d’entrée exécuté peut différer du prix observé. Le stop au marché peut lui aussi être exécuté au-delà du seuil.
+
+**Le coupe-circuit porte sur le portefeuille.** Si la valeur à la clôture passe de 1 000 à 970 et que le portefeuille détient encore des titres, la perte atteint le seuil de 3 %. Le noyau annule les stops et demande la liquidation à l’ouverture suivante. Il laisse passer une séance à plat, puis reprend les dernières cibles trente minutes après l’ouverture de la séance suivante. Une baisse nocturne reste possible entre la décision et la vente. Le seuil, `CB_THRESHOLD`, vaut −3 %. En données journalières la clôture n’est connue qu’après coup : c’est pourquoi la liquidation attend l’ouverture suivante.
+
+L’extraction du module date de #24698. Avant, chaque projet portait sa propre copie du noyau dans `main.py`. Les deux copies faisaient la même chose sur tous les chemins que les backtests empruntent ; elles différaient sur des chemins sans effet, par exemple un stop qu’on annule alors qu’aucun n’est posé, ou la liquidation d’une ligne déjà à plat. Le module reprend la version de `HAR-RV-Kelly`, qui gère plusieurs lignes.
+
+## Approfondissements — Licence et Master
+
+### Utilisation dans une stratégie
+
+La stratégie calcule ses signaux et fixe ses dates de rééquilibrage. Enregistrez d’abord ce calendrier. La construction de `RiskKernel` peut ajouter une tâche quotidienne au même horaire. Le jour où les deux coïncident, les nouvelles cibles doivent être connues avant une éventuelle reprise.
+
+Dans `initialize`, après avoir ajouté les titres et programmé le rééquilibrage, le [projet sur six fonds](../HAR-RV-Kelly/main.py) construit le noyau selon ce principe.
 
 ```python
 from risk_kernel import RiskKernel, check_mode
 
-# dans initialize, APRES avoir enregistre le reequilibrage de la strategie
+self.kernel = self.get_parameter("kernel", "off")
 check_mode(self.kernel)
-self.risk = RiskKernel(self, self.kernel, {"SPY": self.symbol("SPY")}, self.symbol("SPY"))
-
-# au reequilibrage
-weights = self.risk.cap(weights)
-if self.risk.rebalance(weights):
-    return              # le noyau a passe les ordres (modes avec stop ou coupe-circuit)
-# sinon (off, cap90) : la strategie passe ses ordres comme avant
-
-# a chaque seance close :            self.risk.on_close()
-# dans on_order_event(self, event) : self.risk.on_order_event(event)
-# en fin de backtest :               for k, v in self.risk.statistics().items(): self.set_runtime_statistic(k, v)
+symboles = {t: self.symbols[t] for t in self.tickers}
+self.risk = RiskKernel(self, self.kernel, symboles, self.symbols["SPY"])
 ```
 
-Deux contraintes :
+Au rééquilibrage, conservez l’ordre du dictionnaire des symboles `{ticker: Symbol}`. Il détermine la séquence des ordres et peut changer les quantités exécutées.
 
-- **Ordre de construction.** `RiskKernel` enregistre sa tâche quotidienne du coupe-circuit à sa construction. Il doit être construit après l'enregistrement du rééquilibrage de la stratégie : le jour du rééquilibrage, celui-ci passe alors en premier.
-- **Ordre des lignes.** L'ordre du dictionnaire `{ticker: Symbol}` est l'ordre de passage des ordres. Le changer change la séquence des ordres, donc les remplissages.
+```python
+weights = self.risk.cap(weights)
+if self.risk.rebalance(weights):
+    return
+# En modes off et cap90, la stratégie passe elle-même les ordres.
+```
 
-`reopen_stopped()` est une variante diagnostique : branchée sur un calendrier hebdomadaire (paramètre `reentry=week` de `Cloud-VolTargeting`), elle fait revenir les lignes stoppées sur les cibles du dernier rééquilibrage sans attendre le suivant.
+Un retour vrai signifie que le noyau prend la décision en charge. Pendant une coupure, il peut mémoriser les poids sans passer immédiatement d’ordre. Transmettez ensuite chaque clôture à `self.risk.on_close()` et les événements d’ordre à `self.risk.on_order_event(event)`. Un stop exécuté suspend la ligne jusqu’au rééquilibrage suivant.
 
-`statistics()` rend six statistiques d'exécution : `Noyau`, `Stops`, `Coupures`, `Ordres invalides`, `Exposition max`, `Seances a plat`. Toutes les valeurs sont des chaînes (`str`), directement utilisables par `set_runtime_statistic`. Pour un calcul ou un tracé numérique, convertir explicitement la valeur concernée ; `Seances a plat` est un rapport textuel sous la forme `nombre/total`.
+Dans [la variante à un seul fonds](../Cloud-VolTargeting/main.py), seule la version 1 accepte le noyau. Le plafond agit directement sur `max_allocation`. Le rééquilibrage est mensuel. Avec un mode qui active le stop, `reentry=week` appelle `reopen_stopped()` en début de semaine pour retrouver la dernière cible sans attendre le mois suivant.
 
-## Des copies identiques, vérifiées par une garde
+### Mesures — que faut-il comparer ?
 
-QuantConnect n'importe que les fichiers du projet qu'il exécute. Chaque projet qui utilise le noyau porte donc une **copie identique à l'octet** de ce fichier, à côté de son `main.py`. Ce dossier en garde la version canonique.
+`statistics()` fournit six valeurs textuelles pour `set_runtime_statistic`. `Noyau` identifie la variante. `Stops`, `Coupures` et `Ordres invalides` comptent les événements. `Exposition max` mesure la valeur absolue des lignes détenues rapportée à la valeur du portefeuille aux clôtures observées. `Seances a plat` s’écrit `nombre/total`. Séparez ces deux nombres avant tout calcul. Toutes les valeurs sont des chaînes, directement utilisables par `set_runtime_statistic` ; pour un tracé numérique, convertissez explicitement la valeur concernée.
 
-On aurait pu attacher ce dossier comme bibliothèque de projet QC, comme `SharedPCM`. Ce n'est pas le choix fait ici, pour deux raisons. L'attachement est un geste manuel dans l'éditeur QC, à refaire pour chaque projet consommateur. Et un projet dont la bibliothèque manque compile quand même : l'erreur n'apparaît qu'au lancement du backtest, dans `Initialize()`. Une copie se téléverse avec le projet, et une garde CI vérifie qu'elle n'a pas divergé. Passer à une bibliothèque reste possible plus tard, si le nombre de projets consommateurs le justifie.
+Les résultats du noyau par stratégie (statistiques, coût, lecture) sont dans la section « Noyau de risque déterministe » du README de chaque projet : [HAR-RV-Kelly](../HAR-RV-Kelly/README.md#noyau-de-risque-déterministe-24698), [Cloud-VolTargeting](../Cloud-VolTargeting/README.md#noyau-de-risque-déterministe-24698).
 
-La garde `scripts/quantconnect/check_risk_kernel_copies.py` cherche tous les fichiers `risk_kernel.py` sous `projects/` et les compare à la copie canonique (fins de ligne normalisées). Elle signale :
+La comparaison publiée le 16 novembre 2026 sur QuantConnect Cloud concerne le passage du code intégré à la bibliothèque partagée. L’extraction ne change aucun ordre. Les ordres et les statistiques sont rapportés identiques sur les six paires suivantes.
 
-| Code | Cas |
-|---|---|
-| `COPY_DRIFT` | une copie diffère de la version canonique |
-| `COPY_MISSING` | un fichier `.py` importe `risk_kernel` sans copie dans son dossier |
-| `CANONICAL_MISSING` | la version canonique est absente |
+| Stratégie | Fenêtre | Variantes comparées avant et après extraction |
+|---|---|---|
+| [HAR-RV-Kelly](../HAR-RV-Kelly/README.md) · six fonds, le lundi | 2015–2024 | `off`, `cap90`, `kernel` |
+| [Cloud-VolTargeting](../Cloud-VolTargeting/README.md) · SPY, en début de mois | 2018–2024 | `off`, `kernel`, `kernel` avec `reentry=week` |
 
-Elle tourne en CI dans la voie rapide (`risk-kernel-copies-guard`, bloquante) dès qu'un fichier Python sous `projects/` change.
+Ce rapprochement contrôle la fidélité de l’extraction. Pour estimer l’effet des protections, comparez les modes d’une même stratégie à période constante. Le [portage sur dix fonds](../DeterministicRiskKernel-QC/README.md), `DeterministicRiskKernel-QC` (#25221), poursuit cette question avec un plafond par groupe et sa propre implémentation : il n’est pas concerné par ce module.
 
-Pour modifier le noyau :
+### Fichiers et contrôles
+
+Le projet Cloud doit disposer du module au lancement. Chaque stratégie embarque une copie à côté de son `main.py`, ce qui évite de dépendre d’un rattachement manuel de bibliothèque. Le fichier de référence est [`RiskKernel/risk_kernel.py`](risk_kernel.py). On y trouve également `check_mode` et les constantes qui définissent les seuils : `MODES`, `EXPOSURE_CAP` (0,90), `STOP_ATR` (2,0), `ATR_PERIOD` (14), `CB_THRESHOLD` (−0,03) et `MIN_WEIGHT` (0,001) ; sous ce dernier poids, la ligne est soldée.
+
+On aurait pu attacher ce dossier comme bibliothèque de projet QC, à l’exemple de `SharedPCM`. Ce n’est pas le choix fait ici. L’attachement est un geste manuel dans l’éditeur QC, à refaire pour chaque projet consommateur. Et un projet dont la bibliothèque manque compile quand même : l’erreur n’apparaît qu’au lancement du backtest, dans `Initialize()`. Passer à une bibliothèque reste possible plus tard, si le nombre de projets consommateurs le justifie.
+
+Après une modification de la source, vérifiez les écarts locaux avant de reporter la même modification dans les copies [HAR-RV-Kelly](../HAR-RV-Kelly/risk_kernel.py) et [Cloud-VolTargeting](../Cloud-VolTargeting/risk_kernel.py). À la racine du dépôt, lancez le [contrôle des copies](../../../../scripts/quantconnect/check_risk_kernel_copies.py).
 
 ```bash
-# 1. editer projects/RiskKernel/risk_kernel.py
-# 2. recopier vers chaque projet consommateur
-cp MyIA.AI.Notebooks/QuantConnect/projects/RiskKernel/risk_kernel.py MyIA.AI.Notebooks/QuantConnect/projects/HAR-RV-Kelly/
-cp MyIA.AI.Notebooks/QuantConnect/projects/RiskKernel/risk_kernel.py MyIA.AI.Notebooks/QuantConnect/projects/Cloud-VolTargeting/
-# 3. verifier
 python scripts/quantconnect/check_risk_kernel_copies.py
 ```
 
-Une modification du noyau change les ordres des deux stratégies : elle se mesure par un backtest de chacune, avant et après.
+La modification se reporte ensuite dans les deux copies, depuis la racine du dépôt :
 
-## Mesures
+```bash
+cp MyIA.AI.Notebooks/QuantConnect/projects/RiskKernel/risk_kernel.py MyIA.AI.Notebooks/QuantConnect/projects/HAR-RV-Kelly/
+cp MyIA.AI.Notebooks/QuantConnect/projects/RiskKernel/risk_kernel.py MyIA.AI.Notebooks/QuantConnect/projects/Cloud-VolTargeting/
+```
 
-Les résultats du noyau par stratégie (statistiques, coût, lecture) sont dans le README de chaque projet : [HAR-RV-Kelly](../HAR-RV-Kelly/README.md#noyau-de-risque-déterministe-24698), [Cloud-VolTargeting](../Cloud-VolTargeting/README.md#noyau-de-risque-déterministe-24698).
+Le contrôle normalise les fins de ligne. Il signale une divergence (`COPY_DRIFT`), un import sans fichier local (`COPY_MISSING`) ou une source absente (`CANONICAL_MISSING`). Ses [tests](../../../../scripts/quantconnect/tests/test_check_risk_kernel_copies.py) illustrent ces trois cas. Pour vérifier le comportement, comparez ensuite pour chaque stratégie les horaires, titres, quantités, types, étiquettes et prix d’exécution avant et après modification.
 
-L'extraction ne change aucun ordre. Le 16/11/2026, sur QuantConnect Cloud, le code d'avant (noyau en ligne) et le code extrait ont été lancés avec les mêmes paramètres : HAR-RV-Kelly en `off`, `cap90` et `kernel` (2015-2024), Cloud-VolTargeting en `off`, `kernel` et `kernel` + `reentry=week` (2018-2024). Sur les six paires, les ordres lus par l'API (horodatage, titre, quantité, type, étiquette, prix d'exécution) et les statistiques, y compris celles du noyau, sont identiques.
+La garde cherche tous les fichiers `risk_kernel.py` sous `projects/` et les compare à la copie canonique. En CI, elle s’appelle `risk-kernel-copies-guard` : elle tourne dans la voie rapide, elle est bloquante, et elle part dès qu’un fichier Python sous `projects/` change.
 
-## Fichiers
+### Références
 
-| Fichier | Description |
-|---|---|
-| `risk_kernel.py` | Version canonique du noyau : `RiskKernel`, `check_mode`, constantes `MODES`, `EXPOSURE_CAP`, `STOP_ATR`, `ATR_PERIOD`, `CB_THRESHOLD`, `MIN_WEIGHT` |
+Le modèle de référence est [Steward](https://arxiv.org/abs/2610.30557) (arXiv 2610.30557). Le code de ce dossier précise quelles règles sont appliquées ici.

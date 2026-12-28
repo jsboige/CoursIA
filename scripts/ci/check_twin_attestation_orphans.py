@@ -189,7 +189,8 @@ def _is_attestation_path(rel_paths: set[str], sub: str) -> bool:
     parts = sub.split("/")
     if len(parts) < 2 or not parts[-1].endswith(".yaml"):
         return False
-    return f"{'/'.join(parts[:-1])}.yaml" in rel_paths
+    parent = "/".join(parts[:-1])
+    return f"{parent}.yaml" in rel_paths
 
 
 def changed_attestations(repo: Path, base: str, head: str) -> list[str]:

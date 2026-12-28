@@ -31,7 +31,7 @@ from test_check_twin_parity_rust_side import (  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import check_twin_parity as ctp  # noqa: E402 -- organe en processus (modes CLI)
-import twin_parity_base as tpb  # noqa: E402 -- cotes declares d'une entree
+from jumeaux import twin_parity_base as tpb  # noqa: E402 -- cotes declares d'une entree
 from check_twin_parity import (  # noqa: E402
     _content_sha,
     _git_blob_sha,

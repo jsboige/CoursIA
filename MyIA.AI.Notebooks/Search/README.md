@@ -4,9 +4,9 @@ pagetitle: "Search - Algorithmes de Recherche et Programmation par Contraintes"
 
 <!-- CATALOG-STATUS
 series: Search
-pedagogical_count: 255
-breakdown: Part1-Foundations=83, Part3-Cas-pratiques=67, Part4-Metaheuristics=46, Part5-Frontieres=30, Part2-CSP=29
-maturity: BETA=251, ALPHA=4
+pedagogical_count: 258
+breakdown: Part1-Foundations=86, Part3-Cas-pratiques=67, Part4-Metaheuristics=46, Part5-Frontieres=30, Part2-CSP=29
+maturity: BETA=253, ALPHA=5
 -->
 
 # Search — algorithmes de recherche et programmation par contraintes
@@ -77,15 +77,15 @@ La série juxtapose délibérément trois moyens de réduire un espace de recher
 | Aspect | Exploration systématique | Programmation par contraintes | Métaheuristiques |
 |--------|--------------------------|-------------------------------|------------------|
 | **Philosophie** | Énumérer méthodiquement | Réduire les domaines impossibles | S'inspirer de la nature, composer des primitives |
-| **Garantie** | Solution optimale (si le temps le permet) | Solution optimale (si le problème se modélise) | Aucune garantie |
+| **Garantie** | Optimale seulement sous hypothèses : énumération exhaustive (BFS, branch-and-bound) ou A\* admissible, avec réouverture si graph-search ; sinon borne ou solution, jamais optimale par défaut | Preuve seulement au statut du solveur : CP-SAT `OPTIMAL` (ou `INFEASIBLE` pour l'impossibilité) ; `FEASIBLE` = solution sans preuve, `UNKNOWN` = rien d'établi sous la limite de temps. La modélisation seule ne garantit rien | Aucune garantie d'optimalité ; certaines variantes portent des garanties conditionnelles (convergence asymptotique sous budget infini, bornes probabilistes) — à citer par méthode et budget, pas en général |
 | **Modélisation** | Espace d'états `(S, s₀, A, T, G)` | Variables, domaines, contraintes `(X, D, C)` | Fonction objectif, voisinage |
-| **Complexité** | Exponentielle (mais heuristiques) | Exponentielle (mais propagation) | Polynomiale par itération |
-| **Quand l'utiliser** | Problème bien défini, heuristique connue | Contraintes claires, domaine discret | Grands espaces, approximation acceptable |
+| **Complexité** | Pire cas exponentiel en l'espace des états ; la taille réelle dépend du facteur de branchement et de la profondeur atteinte | Pire cas exponentiel ; la propagation réduit la recherche, sans borne polynomiale générale | Par itération : population × coût d'évaluation, plus le coût du voisinage (et d'une éventuelle réparation) ; le total dépend du budget d'itérations choisi |
+| **Quand l'utiliser** | Espace borné ou heuristique admissible ; optimalité requise et budget suffisant | Contraintes claires, domaine discret ; preuve d'optimalité requise quand le statut le permet | Grands espaces, approximation acceptable, budget borné |
 | **Où la série l'enseigne** | Partie 1 | Partie 2 | Parties 1 et 4 |
 
 Un quatrième cas échappe au tableau : quand un adversaire riposte, la recherche devient un jeu — Minimax et élagage alpha-bêta, puis Monte Carlo Tree Search. La partie 1 les traite, et [App-12](Part3-Cas-pratiques/App-12-ConnectFour-Python.ipynb) les fait s'affronter.
 
-Le choix, en pratique : espace d'états petit et solution optimale requise, A\* avec heuristique admissible ; contraintes complexes sur un domaine discret, CP-SAT ; grands espaces où l'approximation est acceptable, métaheuristiques ; problème NP-difficile sous limite de temps, recherche à grand voisinage dans CP-SAT.
+Le choix, en pratique : espace d'états petit et solution optimale requise, A\* avec heuristique admissible — variante tree-search, ou graph-search **avec réouverture** (l'admissibilité seule ne suffit pas sans réouverture) ; contraintes complexes sur un domaine discret, CP-SAT (optimalité seulement au statut `OPTIMAL`) ; grands espaces où l'approximation est acceptable, métaheuristiques ; problème NP-difficile sous limite de temps, recherche à grand voisinage dans CP-SAT.
 
 ### Preuves formelles — les lacs Lean 4
 
@@ -93,10 +93,10 @@ Deux lacs accompagnent la série ; leur inventaire tenu à jour est [LEAN_INVENT
 
 | Lac | Ce qu'il formalise | Carnet câblé |
 |-----|--------------------|--------------|
-| [`search_lean`](search_lean/README.md) | Le cœur mathématique de l'optimalité de A\* : la borne en `f` sous heuristique admissible, la consistance et les bornes de complexité, sur des graphes à coût uniforme puis pondéré. | [Search-03e-AStar-Optimality-Lean-Python](Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb) |
+| [`search_lean`](search_lean/README.md) | Le cœur mathématique de l'optimalité de A\* : le lemme de chemin (`h` bornée par le coût du suffixe), la borne en `g + h` sur un préfixe, la consistance (télescopage) et le coût optimal construit et atteint sur type de sommets fini — sur des graphes à arcs validés (`Option`). L'optimalité **opérationnelle** de l'algorithme (file de priorité, sommets fermés, arrêt) n'y est pas démontrée. | [Search-03e-AStar-Optimality-Lean-Python](Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb) |
 | [`discrepancy_lean`](discrepancy_lean/README.md) | La discrépance combinatoire : colorer en ±1 les éléments d'un système d'ensembles en minimisant la pire somme colorée (Beck–Fiala, Komlós, Bansal–Jiang 2025). | [Search-09e-Komlos-Lean](Part1-Foundations/Search-09e-Komlos-Lean.ipynb) |
 
-La double culture, simulation et preuve, se lit ainsi : les carnets Python montrent qu'une heuristique admissible *conduit* à l'optimum sur les instances essayées ; le lac formalise la borne en `f` qui rend cette garantie rigoureuse. [Search-09d-BeckFiala-Lean-Python](Part1-Foundations/Search-09d-BeckFiala-Lean-Python.ipynb) est le pont Python vers `discrepancy_lean`, avec CP-SAT en oracle exact.
+La double culture, simulation et preuve, se lit ainsi : les carnets Python montrent qu'une heuristique admissible *conduit* à l'optimum sur les instances essayées ; le lac formalise les bornes sur les chemins qui fondent cet argument — `h` bornée par le coût du suffixe, borne en `g + h` sur un préfixe, coût optimal atteint sur un type de sommets fini. Ni la borne en `g + h` ni l'optimalité opérationnelle (A\* renvoie un chemin optimal) ne se déduisent du seul lemme de suffixe : ce sont des énoncés distincts, le dernier n'est pas démontré par le lac. [Search-09d-BeckFiala-Lean-Python](Part1-Foundations/Search-09d-BeckFiala-Lean-Python.ipynb) est le pont Python vers `discrepancy_lean`, avec CP-SAT en oracle exact.
 
 La cartographie inter-familles — un théorème-phare par série, avec son lac et le carnet qui l'enseigne — vit au hub central, dans [« Pont vers les Preuves Formelles »](../README.md#lean) ; cette page ne la recopie pas.
 

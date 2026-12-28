@@ -43,6 +43,12 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "scripts" / "ci"))
 
 import extraction_orphans_coverage as cov  # noqa: E402
+import extraction_orphans_data  # noqa: E402
+
+# Les REGISTRES d'exemptions vivent dans le dossier `extraction_orphans.d/`
+# (#34505) : le module pur ne lit aucun fichier, l'organe les charge et les
+# lui passe. Ce test les charge par le meme chemin que l'organe.
+REGISTRES = extraction_orphans_data.load_registries()
 
 
 # --- fixtures ENREGISTREES --------------------------------------------------
@@ -364,13 +370,17 @@ def test_le_deplacement_solidaire_ne_rend_pas_de_basename():
     "docs/reference/lean-theorem-duplicates.md",
     "docs/reference/lean-material-map.md",
     "docs/reference/lean-notebook-lake-map.md",
+    "scripts/notebook_tools/pedagogy_density_baseline.json",
+    "docs/curriculum/manifeste-dependances.json",
+    "docs/curriculum/manifeste-dependances.md",
 ], ids=[
     "prefixe-repertoire", "prefixe-basename-catalogue", "prefixe-basename-curriculum",
     "basename-exact-quarto", "chemin-exact-genai", "chemin-exact-ia-classique",
     "chemin-exact-ia-symbolique", "chemin-exact-recherche", "chemin-exact-trading",
     "census-pyodide-md", "census-pyodide-tsv",
     "page-lean-theorem-duplicates", "page-lean-material-map",
-    "page-lean-notebook-lake-map",
+    "page-lean-notebook-lake-map", "agregat-density-gele-30822",
+    "manifeste-dependances-json", "manifeste-dependances-md",
 ])
 def test_un_artefact_derive_est_exclu(chemin):
     """Les artefacts regeneres par l'automatisation au merge ne sont pas des
@@ -410,7 +420,7 @@ def test_un_consommateur_vivant_nest_pas_un_derive(chemin):
     "scripts/notebook_tools/tests/test_rename_notebooks.py",
     "scripts/ci/extraction_orphans_coverage.py",
     "scripts/tests/baseline_cited_paths.json",
-    "scripts/notebook_tools/migrate_dsa_mlpython.py",
+    "scripts/notebook_tools/nommage/migrate_dsa_mlpython.py",
     "scripts/notebook_tools/tests/test_migrate_dsa_gating.py",
 ], ids=[
     "rename-ledger", "rename-ledger-d", "snapshot-fixtures", "plan-lean",
@@ -421,7 +431,7 @@ def test_un_consommateur_vivant_nest_pas_un_derive(chemin):
 def test_un_registre_d_historique_nest_pas_un_consommateur_vivant(chemin):
     """Un registre d'historique porte par DEFINITION des chemins passes : le
     signaler bloquerait tout deplacement (faux positif mesure sur #27119)."""
-    assert cov.is_historical_record(chemin, AUJOURDHUI)
+    assert cov.is_historical_record(chemin, AUJOURDHUI, REGISTRES)
 
 
 @pytest.mark.parametrize("chemin", [
@@ -452,7 +462,7 @@ def test_un_consommateur_vivant_nest_pas_un_registre(chemin):
     """TEMOIN NEGATIF : l'exemption est BORNEE (chemin exact pour le plan,
     prefixe `scripts/results/` pour l'artefact date) -- un consommateur
     vivant reste signale."""
-    assert not cov.is_historical_record(chemin, AUJOURDHUI)
+    assert not cov.is_historical_record(chemin, AUJOURDHUI, REGISTRES)
 
 
 # --- 6 ter. les REFERENCES D'HISTORIQUE voulues de #33709 --------------------
@@ -549,22 +559,25 @@ def test_un_contrat_illisible_reste_inchange():
 # --- 6 bis. les MENTIONS GENERIQUES d'une queue partagee (revue #32518) -----
 
 
-@pytest.mark.parametrize("consommateur", sorted(cov.GENERIC_MENTIONS))
+@pytest.mark.parametrize("consommateur", sorted(REGISTRES.generic_mentions))
 def test_un_fichier_porteur_d_une_mention_generique_reste_vivant(consommateur):
     """TEMOIN NEGATIF (revue #32518) : un fichier qui cite une queue partagee
     sans designer le fichier deplace est un consommateur VIVANT -- seule
     l'occurrence est neutralisee. Une premiere version evincait 24 fichiers
     entiers, `MyIA.AI.Notebooks/README.md` compris."""
-    assert not cov.is_historical_record(consommateur, AUJOURDHUI)
+    assert not cov.is_historical_record(consommateur, AUJOURDHUI, REGISTRES)
     assert not cov.is_derived(consommateur)
 
 
-def test_les_formes_path_et_relpath_ne_s_inscrivent_jamais():
-    """Seules `tail` (queue partagee) et `basename` (carnets jouets d'un test)
-    peuvent porter une mention neutralisee : un chemin complet qui ne resout
-    pas est un orphelin."""
-    for formes in cov.GENERIC_MENTIONS.values():
-        assert set(formes) <= {"tail", "basename"}
+def test_un_chemin_a_etages_ne_s_inscrit_jamais():
+    """Seuls une queue partagee, un nom nu ou le nom d'un voisin (relpath sans
+    barre) peuvent porter une mention neutralisee : un chemin complet qui ne
+    resout pas est un orphelin."""
+    for formes in REGISTRES.generic_mentions.values():
+        assert set(formes) <= {"tail", "basename", "relpath"}
+        # Un consommateur voisin du fichier retire : son chemin relatif EST le
+        # nom nu. Seul ce cas s'inscrit ; un relpath a etages reste un orphelin.
+        assert all("/" not in j for j in formes.get("relpath", ()))
         for jetons in formes.values():
             assert jetons and len(set(jetons)) == len(jetons)
 
@@ -573,7 +586,7 @@ def test_chaque_inscription_est_un_n_uplet_de_jetons_de_chemin():
     """Une valeur qui serait une CHAINE (concatenation sans virgule finale)
     se reduirait, par `frozenset`, a des caracteres isoles : plus aucune
     mention ne serait neutralisee. Constat mesure sur la revue #32518."""
-    for formes in cov.GENERIC_MENTIONS.values():
+    for formes in REGISTRES.generic_mentions.values():
         for forme, jetons in formes.items():
             assert isinstance(jetons, tuple)
             for jeton in jetons:
@@ -587,13 +600,15 @@ def test_chaque_inscription_est_un_n_uplet_de_jetons_de_chemin():
 def test_la_neutralisation_est_bornee_au_consommateur_et_a_la_forme():
     """Le jeton inscrit ne neutralise que SA forme, dans SON fichier."""
     lecture = "scripts/tests/test_extraction_orphans_coverage.py"
-    assert "readme/MANIFEST.md" in cov.neutralised_mentions(lecture, "tail")
+    assert "readme/MANIFEST.md" in cov.neutralised_mentions(
+        lecture, "tail", REGISTRES)
     for autre in ("path", "relpath", "basename"):
-        assert not cov.neutralised_mentions(lecture, autre)
-    assert not cov.neutralised_mentions("docs/curriculum/README.md", "tail")
+        assert not cov.neutralised_mentions(lecture, autre, REGISTRES)
+    assert not cov.neutralised_mentions(
+        "docs/curriculum/README.md", "tail", REGISTRES)
     jouets = "scripts/notebook_tools/tests/test_fix_nav_chain_orphans.py"
-    assert cov.neutralised_mentions(jouets, "basename")
-    assert not cov.neutralised_mentions(jouets, "tail")
+    assert cov.neutralised_mentions(jouets, "basename", REGISTRES)
+    assert not cov.neutralised_mentions(jouets, "tail", REGISTRES)
 
 
 def test_temoin_mixte_mention_neutralisee_et_lien_complet_vers_la_cible_retiree():
@@ -823,7 +838,8 @@ def test_le_module_est_deterministe():
         "voir x.txt", "x.txt", "a/b", ARBRE) == cov.occurrence_uncovered(
         "voir x.txt", "x.txt", "a/b", ARBRE)
     assert cov.is_historical_record(
-        PLAN_LEAN, AUJOURDHUI) == cov.is_historical_record(PLAN_LEAN, AUJOURDHUI)
+        PLAN_LEAN, AUJOURDHUI, REGISTRES) == cov.is_historical_record(
+            PLAN_LEAN, AUJOURDHUI, REGISTRES)
 
 
 def test_le_jour_injecte_change_le_verdict_de_l_artefact_date():
@@ -833,8 +849,9 @@ def test_le_jour_injecte_change_le_verdict_de_l_artefact_date():
     poste.
     """
     chemin = "scripts/results/scan_2026-12-20.json"
-    assert not cov.is_historical_record(chemin, AUJOURDHUI)
-    assert cov.is_historical_record(chemin, datetime.date(2026, 12, 21))
+    assert not cov.is_historical_record(chemin, AUJOURDHUI, REGISTRES)
+    assert cov.is_historical_record(
+        chemin, datetime.date(2026, 12, 21), REGISTRES)
 
 
 def test_le_module_ne_rend_aucun_code_de_sortie():

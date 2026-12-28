@@ -125,7 +125,7 @@ def _twin_of(path: Path) -> tuple[str, str]:
         if tp.exists():
             note = ""
             if TWIN_REGISTRY.exists():
-                from twin_pairs_layout import discover_fiches  # noqa: E402
+                from jumeaux.twin_pairs_layout import discover_fiches  # noqa: E402
                 # discover_fiches (#31742) : plat ou arborescence miroir.
                 for yml in discover_fiches(TWIN_REGISTRY):
                     body = yml.read_text(encoding="utf-8")

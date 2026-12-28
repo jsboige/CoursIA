@@ -1,16 +1,16 @@
 """Scellement de la comparaison des recherches (#30417, tranches 4-5).
 
 Meme discipline que les tests voisins : les proprietes de l'instrument sont
-verifiees **avant** toute mesure, et les valeurs publiees de la tranche 3
-(plancher 14/186 a 400 evals, evolution 49/186 a 69 evals, ecart +35) sont
-rejouees par la ligne de commande sur le corpus complet, pas fixees ici.
+verifiees **avant** toute mesure, et la mesure annoncee de la tranche 3
+(plancher 14/186 a 400 evals, evolution 51/186 a 104 evals, ecart +37) est
+rejouee par la ligne de commande sur le corpus complet, pas fixee ici.
 
 Ce que ces tests prouvent, dans l'ordre :
 
 1. le protocole par defaut est celui de la mesure publiee (budget 400, fitness
    sur 8 grilles par recette, graine 42) ;
-2. les limites declarees couvrent les cinq points du plan et l'etat de la
-   confrontation ILP est declare ``not_run``, sans resultat invente ;
+2. les limites declarees couvrent les cinq points du plan et la confrontation
+   ILP est la **mesure publiee** de ``recipe_ilp`` (faite, pas supposee) ;
 3. la resolution par jeu de recettes et la couverture incrementale des jeux
    emboites rendent exactement les memes comptes que ``recipe_search.coverage``
    et que ``recipe_evolution.reference_enumeration`` a budget egal ;
@@ -43,6 +43,7 @@ sys.path.insert(0, str(SUDOKU / "scripts"))
 
 import recipe_compare as rc                                      # noqa: E402
 import recipe_evolution as re                                    # noqa: E402
+import recipe_ilp as ril                                         # noqa: E402
 import recipe_kernel as rk                                       # noqa: E402
 import recipe_search as rs                                       # noqa: E402
 from dlx_certificates import solve_certificate                   # noqa: E402
@@ -92,7 +93,7 @@ def tables() -> re.GeneTables:
 # --------------------------------------------------------------------------- #
 
 def test_protocol_defaults_are_the_published_ones() -> None:
-    """Le protocole par defaut est celui de la tranche 3 publiee."""
+    """Le protocole par defaut est celui de la tranche 3 annoncee."""
     assert rc.DEFAULT_SEED == 42
     assert rc.PUBLISHED_BUDGET == 400
     assert rc.PUBLISHED_FITNESS_GRIDS == 8
@@ -102,9 +103,31 @@ def test_protocol_defaults_are_the_published_ones() -> None:
     assert target["grids"] == 186
     assert target["reference_evaluations"] == 400
     assert target["reference_solved"] == 14
-    assert target["evolution_evaluations"] == 69
-    assert target["evolution_solved"] == 49
-    assert target["gap"] == target["evolution_solved"] - target["reference_solved"] == 35
+    assert target["evolution_evaluations"] == 104
+    assert target["evolution_solved"] == 51
+    assert target["gap"] == target["evolution_solved"] - target["reference_solved"] == 37
+
+
+def test_announced_measure_is_the_replayed_one_and_keeps_the_former() -> None:
+    """La mesure annoncee est celle du code actuel ; l'ancienne reste lisible.
+
+    La mesure de #32206 (evolution 49/186 a 69 evals) datait d'avant la
+    canonicalisation #32473. Le commentaire coordinateur du 2026-12-24
+    09:06Z sur #30417 demande d'annoncer celle du code actuel : elle est la
+    valeur principale, l'ancienne est conservee comme provenance, et le
+    plancher n'a pas bouge entre les deux.
+    """
+    target = rc.PUBLISHED_TARGET
+    former = target["superseded"]
+    assert isinstance(former, dict)
+    assert former["evolution_evaluations"] == 69
+    assert former["evolution_solved"] == 49
+    assert former["gap"] == 35
+    assert target["evolution_solved"] > former["evolution_solved"]
+    assert target["evolution_evaluations"] > former["evolution_evaluations"]
+    assert target["evolution_evaluations"] < target["budget"]
+    assert target["reference_solved"] == former["reference_solved"]
+    assert target["reference_evaluations"] == former["reference_evaluations"]
 
 
 def test_normalise_budgets_sorts_dedups_and_rejects_bad_input() -> None:
@@ -130,29 +153,32 @@ def test_limits_declare_the_required_points() -> None:
     assert "optimalite" in limits["ce_que_k_ne_dit_pas"]
 
 
-def test_ilp_confrontation_is_declared_not_run() -> None:
-    """La confrontation ILP est declaree absente, sans aucun resultat invente."""
-    confrontation = rc.ILP_CONFRONTATION
-    assert confrontation["status"] == "not_run"
-    assert confrontation["required"]
-    assert "janus_swi" in " ".join(confrontation["required"])
-    assert confrontation["reason"].strip()
-    assert "result" not in confrontation
-    assert "solved" not in confrontation
-    assert "NON FAITE" in rc.LIMITS["ilp"]
+def test_ilp_confrontation_is_the_published_measurement() -> None:
+    """La confrontation ILP est faite : le module en est le seul proprietaire.
 
-
-def test_ilp_confrontation_engine_path_exists() -> None:
-    """Le chemin du moteur ILP cite est un chemin vivant du depot.
-
-    Revue ai-01 du 2026-12-22 : le chemin etait mort depuis le deplacement de
-    ``SymbolicAI/SymbolicLearning`` vers ``ML/ApprentissageSymbolique``, sans
-    qu'aucun test ne le remarque. Le chemin cite doit designer un carnet
-    suivi, sinon l'etat declare pointe vers rien.
+    ``recipe_compare`` ne fait que surfacer la mesure publiee de
+    ``recipe_ilp`` : les deux dict sont egaux, le statut est ``run`` et la
+    limite declaree le dit.
     """
-    engine = rc.ILP_CONFRONTATION["engine"]
-    assert isinstance(engine, str) and engine.endswith(".ipynb")
-    assert (SUDOKU.parents[1] / engine).is_file(), engine
+    confrontation = rc.ILP_CONFRONTATION
+    assert confrontation == ril.PUBLISHED_MEASUREMENT
+    assert confrontation["status"] == "run"
+    tasks = confrontation["tasks"]
+    assert isinstance(tasks, list) and len(tasks) == len(ril.TASKS)
+    assert "FAITE" in rc.LIMITS["ilp"]
+
+
+def test_ilp_confrontation_module_path_exists() -> None:
+    """Le module de la confrontation cite est un fichier vivant de la serie.
+
+    Revue ai-01 du 2026-12-22 : l'ancien etat citait le chemin d'un carnet,
+    mort depuis un deplacement, sans qu'aucun test ne le remarque. Le chemin
+    cite doit designer un fichier suivi, sinon la mesure publiee pointe vers
+    rien.
+    """
+    module = rc.ILP_CONFRONTATION["module"]
+    assert isinstance(module, str) and module.endswith(".py")
+    assert (SUDOKU.parents[1] / module).is_file(), module
 
 
 # --------------------------------------------------------------------------- #
@@ -389,7 +415,12 @@ def test_render_markdown_lists_curves_disagreement_limits_and_ilp(
     assert "Desaccord mesure" in text
     assert "Limites declarees" in text
     assert "Confrontation ILP" in text
-    assert "not_run" in text
+    assert "Statut : run" in text
+    assert "Mesure annoncee" in text
+    # La ligne de la mesure annoncee est derivee de ``PUBLISHED_TARGET`` : les
+    # chiffres ne sont jamais ecrits deux fois.
+    assert "plancher 14/186 a 400 evals ; evolution 51/186 a 104 evals ; ecart +37." in text
+    assert "49/186" not in text
     assert f"{len(subset)}" in text
 
 
@@ -403,7 +434,8 @@ def test_module_imports_no_clock_and_no_network() -> None:
         elif isinstance(node, ast.ImportFrom) and node.module:
             imported.add(node.module.split(".")[0])
     allowed = {"__future__", "argparse", "json", "sys", "pathlib",
-               "typing", "recipe_evolution", "recipe_kernel", "recipe_search"}
+               "typing", "recipe_evolution", "recipe_ilp", "recipe_kernel",
+               "recipe_search"}
     assert imported <= allowed, sorted(imported - allowed)
     forbidden = {"time", "datetime", "socket", "urllib", "http", "requests",
                  "subprocess", "random", "secrets", "os"}
@@ -432,7 +464,7 @@ def test_cli_runs_on_a_bounded_corpus(tmp_path: Path) -> None:
     assert data["corpus_dir"] == "Puzzles"
     assert data["grids"] == 2
     assert data["protocol"]["budgets"] == [2, 4]
-    assert data["ilp_confrontation"]["status"] == "not_run"
+    assert data["ilp_confrontation"]["status"] == "run"
 
 
 def test_run_does_not_report_external_corpus_path(

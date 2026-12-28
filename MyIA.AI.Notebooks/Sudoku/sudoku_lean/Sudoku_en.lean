@@ -12,7 +12,9 @@ import Sudoku.LockedCandidates_en
 import Sudoku.Wings_en
 import Sudoku.Fish_en
 import Sudoku.Chains_en
+import Sudoku.CaseBounded_en
 import Sudoku.TraceCheck_en
+import Sudoku.Stalled_en
 
 /-!
 # Sudoku — soundness of propagation + exact-cover reduction (Lean 4)
@@ -137,6 +139,16 @@ OR-Tools, .NET). See issue #4055 (Lean roadmap #4038).
   hypotheses are not free (`witness_x_chain_not_justified`,
   `witness_skyscraper_not_justified`, `witness_two_string_kite_not_justified`,
   `witness_remote_pairs_not_justified`, `witness_coloring_not_justified`).
+- `Sudoku.CaseBounded`: the **bounded-case rules** (T5g of #31021) — `xy_chain_elim`
+  (XY-chain by induction on the derivation, closed on `z`), `w_wing_elim_justified`
+  and `empty_rectangle_elim_justified` (solution-level premises, dichotomy), each
+  with its exact-preservation version, 0 `sorry`. Witnesses bound the statement:
+  each rule does fire its elimination (`witness_xy_chain_fires`,
+  `witness_w_wing_fires`, `witness_empty_rectangle_fires`), and three
+  counterexamples show the target's geometry is essential
+  (`counterexample_xy_chain_target_blind_to_last`,
+  `counterexample_w_wing_target_blind_to_wing₂`,
+  `counterexample_empty_rectangle_pivot_blind_to_row`).
 - `Sudoku.TraceCheck`: the **computable checker of the premises of a step and the
   replay of a trace** (T6 of #29197) — the geometry of the 9×9 as indexed scopes
   (`Scope9`), the pair and the candidate derived from the state (`isPeer9`, `candB`)
@@ -147,6 +159,14 @@ OR-Tools, .NET). See issue #4055 (Lean roadmap #4038).
   the kernel: the real 52-step trace of an Easy51 grid is accepted
   (`trace_corpus_acceptee`), its replayed grid is complete (`trace_corpus_complete`),
   and two false traces are rejected (`trace_faussee_valeur`, `trace_faussee_portee`).
+- `Sudoku.Stalled`: the **witness of a state where the rules stop** (T7 of #29197) —
+  a single scope of two cells, the empty state: two distinct compatible solutions
+  (`stalled_two_solutions`), no `Justified` effect, neither placement nor elimination
+  (`stalled_system_stops`, `stalled_no_place`, `stalled_no_elim`), eight
+  `stalled_no_*` wrappers refuting the premises of the fifteen rules counted by
+  `rule_class_coverage.py`, and `stalled_not_unique`. Acknowledged limit: the witness
+  has two solutions; the question of a stop on a state with a unique solution remains
+  open.
 
 ## Status
 - Proved without `sorry`: (1) the soundness of the naked/hidden single rules
@@ -157,7 +177,8 @@ OR-Tools, .NET). See issue #4055 (Lean roadmap #4038).
   `solution_imp_exact_cover` + reverse `exact_cover_imp_solution`; (3) the
   **uniqueness transfer** `unique_solution_iff_unique_exact_cover` — solution
   uniqueness and exact-cover uniqueness are the same property, still under "full
-  house".
+  house"; (4) a **stopping witness** — a state that keeps compatible solutions while
+  no effect is justified there (`stalled_system_stops`).
 - Axioms: the standard Lean 4 kernel trio (`propext`, `Classical.choice`,
   `Quot.sound`) — `Classical.choice` is used for the non-constructive construction
   `fromSelection` (extracting a witness per cell from the `∃!` of cover). No ad-hoc

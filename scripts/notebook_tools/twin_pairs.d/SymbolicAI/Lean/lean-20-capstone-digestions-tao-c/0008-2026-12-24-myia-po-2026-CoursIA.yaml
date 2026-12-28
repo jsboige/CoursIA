@@ -1,0 +1,11 @@
+date: '2026-12-24'
+by: myia-po-2026:CoursIA
+python_sha: fb20b77e6288588e57aa791f71d0f9e7bb684338
+csharp_sha: b4a35fcc57f101f5810b3a9fccb4d74aad0fff26
+content_python_sha: 7ff590315b00af466f12ed8395bd394a17ed7e80c5ac14c92c679c4c6e7061ee
+content_csharp_sha: e39246bc57622b3ce39287fdaf56ebc0388e6a022bfcbaac15bed310e22257ba
+reason: 'Tranche Noeuds (#29533) : deplacement du sous-arbre Noeuds. Ecart mesure
+  (twin_delta, origin/main 58109e3560 -> tete) : uniquement le lien de navigation
+  de la cellule 0 des deux jumeaux, recalcule vers SciencesCalcul/Mathematiques/Noeuds/
+  ; sorties et metadonnees inchangees. Aucune divergence de fond.'
+audit_kind: manual

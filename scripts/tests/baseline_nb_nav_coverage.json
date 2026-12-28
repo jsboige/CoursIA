@@ -16,8 +16,8 @@
       "GenAI/FallacyDetection/Fallacy-05-dataset-builder-Python.ipynb"
     ],
     "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider": [
-      "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/brancher-plusieurs-providers-par-l-api.ipynb",
-      "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/presenter-ai-engine-par-son-api.ipynb"
+      "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/AIEngine-05-Brancher-des-providers-Python.ipynb",
+      "GenAI/Plateformes-Conversationnelles/AI-Engine-WordPress/03-Functional/03-5-Multi-Provider/AIEngine-01-Presenter-AI-Engine-Python.ipynb"
     ],
     "GenAI/_research": [
       "GenAI/_research/Research-01-RAG04-BPE-Parite-Natif-vs-Qwen-CSharp.ipynb"
@@ -25,7 +25,7 @@
     "IIT/ICT-Series": [
       "IIT/ICT-Series/ICT-03b-RobustnessDelayedGratification-Python.ipynb",
       "IIT/ICT-Series/ICT-05b-AgencyRegeneration-Python.ipynb",
-      "IIT/ICT-Series/ICT-18-ArrowOfTimeReversibilization-Python.ipynb",
+      "IIT/ICT-Series/ICT-14-ArrowOfTimeReversibilization-Python.ipynb",
       "IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb"
     ],
     "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats": [
@@ -33,12 +33,12 @@
       "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb"
     ],
     "IIT/ICT-Series/ICT-15-IntegratedComplexity": [
-      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15b-SensitivityCanonicity-Python.ipynb",
-      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15c-MetaProxyObstruction-CSharp.ipynb",
-      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15d-CechObstruction-CSharp.ipynb",
-      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15e-Bridge2-RecoverabilityAgency-Python.ipynb",
-      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15g-EmpiricalHuangExploitation-Python.ipynb",
-      "IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15h-Bridge1bis-AsymmetricFamily-CSharp.ipynb"
+      "IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15b-SensitivityCanonicity-Python.ipynb",
+      "IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15c-MetaProxyObstruction-CSharp.ipynb",
+      "IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15d-CechObstruction-CSharp.ipynb",
+      "IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15e-Bridge2-RecoverabilityAgency-Python.ipynb",
+      "IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15g-EmpiricalHuangExploitation-Python.ipynb",
+      "IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15h-Bridge1bis-AsymmetricFamily-CSharp.ipynb"
     ],
     "IIT/ICT-Series/lentilles": [
       "IIT/ICT-Series/lentilles/ICT-42e-InoculationNegativeWitness-Python.ipynb",
@@ -64,7 +64,7 @@
       "ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb"
     ],
     "ML/Vision": [
-      "ML/Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb",
+      "ML/Vision/CV-02b-Lean-GradientFlow-Vanishing-Lean.ipynb",
       "ML/Vision/CV-03-TransferLearning-ResNet-Python.ipynb"
     ],
     "ML/ML.Net": [
@@ -75,7 +75,7 @@
       "Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb"
     ],
     "Probas/PyMC": [
-      "Probas/PyMC/PyMC-18-Survival-Analysis.ipynb",
+      "Probas/PyMC/PyMC-18-Survival-Analysis-Python.ipynb",
       "Probas/PyMC/PyMC-Observabilite-OTel.ipynb"
     ],
     "QuantConnect/Python": [

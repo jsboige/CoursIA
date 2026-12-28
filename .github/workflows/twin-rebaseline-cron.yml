@@ -5,7 +5,7 @@ name: Twin Rebaseline Cron (#32027)
 # After a squash-merge re-hashes a notebook blob without changing its
 # didactic content, twin-parity attestations go orphaned: the recorded
 # git blob SHA no longer matches main, while `content_<side>_sha` is
-# unchanged. `scripts/notebook_tools/twin_rebaseline.py` rewrites ONLY the
+# unchanged. `scripts/notebook_tools/jumeaux/twin_rebaseline.py` rewrites ONLY the
 # `<side>_sha` lines when the content fingerprint proves identity (and
 # refuses every real drift). This cron runs it on main and, when it has
 # something to rewrite, delivers the result as a long-lived PR -- never a
@@ -78,7 +78,7 @@ jobs:
         id: dryrun
         run: |
           set -euo pipefail
-          python scripts/notebook_tools/twin_rebaseline.py --all --json > /tmp/twin-dry.json
+          python scripts/notebook_tools/jumeaux/twin_rebaseline.py --all --json > /tmp/twin-dry.json
           python - <<'PY'
           import json, os
           d = json.load(open('/tmp/twin-dry.json', encoding='utf-8'))
@@ -110,7 +110,7 @@ jobs:
           git checkout -B "$BRANCH" origin/main
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          python scripts/notebook_tools/twin_rebaseline.py --all --apply --json > /tmp/twin-apply.json
+          python scripts/notebook_tools/jumeaux/twin_rebaseline.py --all --apply --json > /tmp/twin-apply.json
           git diff --name-only -- scripts/notebook_tools/twin_pairs.d/ > /tmp/twin-changed.txt
           if [ ! -s /tmp/twin-changed.txt ]; then
             echo "::notice title=Twin rebaseline::--apply produced no registry diff; nothing to commit."
@@ -180,7 +180,7 @@ jobs:
               '**Maintainer review only -- no direct push to `main` (#10136 model).**',
               'Merging refreshes the attestations through the normal PR gate.',
               '',
-              'See #32027 and `scripts/notebook_tools/twin_rebaseline.py`.',
+              'See #32027 and `scripts/notebook_tools/jumeaux/twin_rebaseline.py`.',
               '',
               'Grain: LIGHT/refactor -- lane myia-ai-01:CoursIA-2',
             ].join('\n');

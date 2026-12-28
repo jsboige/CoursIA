@@ -25,7 +25,12 @@ sont declares avec des backslashes Windows, ce qui produirait des destinations
 distinctes a tort.
 
 Rejouable : une fiche deja a sa destination est ignoree. `--dry-run` (defaut)
-ne deplace rien ; `--apply` execute les `git mv`.
+ne deplace rien ; `--apply` execute les `git mv` puis met a jour les chemins
+cites ailleurs dans le depot (fichiers suivis hors `twin_pairs.d/`), de
+`scripts/notebook_tools/twin_pairs.d/<paire>.yaml` vers
+`scripts/notebook_tools/twin_pairs.d/<destination>/<paire>.yaml` (idem pour le
+prefixe du dossier d'audits). En dry-run, les fichiers a mettre a jour sont
+listées seulement.
 
 Emplacement : `scripts/notebook_tools/migration/`, et non la racine de
 `scripts/notebook_tools/` -- le cliquet `check_flat_dirs.py` refuse
@@ -42,7 +47,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from twin_pairs_layout import (
+from jumeaux.twin_pairs_layout import (  # noqa: E402
     discover_fiches,
     invalidate_descriptor_cache,
     placement_destination,
@@ -103,6 +108,46 @@ def _git_mv(source: Path, target: Path) -> None:
         raise RuntimeError(f"git mv {source} -> {target} : {result.stderr.strip()}")
 
 
+def _cited_files(needle: str) -> list[Path]:
+    """Fichiers suivis hors `twin_pairs.d/` citant `needle` (git grep, -F)."""
+    result = subprocess.run(
+        ["git", "grep", "-l", "-F", needle, "--", ".",
+         ":!scripts/notebook_tools/twin_pairs.d"],
+        cwd=REPO_ROOT, capture_output=True, text=True,
+        encoding="utf-8", errors="replace",
+    )
+    if result.returncode not in (0, 1):
+        raise RuntimeError(f"git grep -F {needle!r} : {result.stderr.strip()}")
+    return [REPO_ROOT / line for line in result.stdout.splitlines() if line]
+
+
+def update_cited_paths(moves: list[tuple[str, str, bool]], apply: bool) -> int:
+    """Met a jour les chemins cites hors `twin_pairs.d/` pour les fiches
+    deplacees. `moves` = (slug, destination, audit_deplace). Rend le nombre
+    de fichiers cites. En dry-run, ne lit que les fichiers (aucune ecriture)."""
+    registry_rel = "scripts/notebook_tools/twin_pairs.d"
+    updated: set[Path] = set()
+    for slug, destination, audit_moved in moves:
+        # (ancien, nouveau) : prefixe d'audits d'abord (plus long), puis fiche.
+        pairs: list[tuple[str, str]] = []
+        if audit_moved:
+            pairs.append((f"{registry_rel}/{slug}/",
+                          f"{registry_rel}/{destination}/{slug}/"))
+        pairs.append((f"{registry_rel}/{slug}.yaml",
+                      f"{registry_rel}/{destination}/{slug}.yaml"))
+        for old, new in pairs:
+            for path in _cited_files(old):
+                updated.add(path)
+                if apply:
+                    text = path.read_text(encoding="utf-8")
+                    if old in text:
+                        path.write_text(text.replace(old, new),
+                                        encoding="utf-8", newline="")
+                        subprocess.run(["git", "add", str(path)], cwd=REPO_ROOT,
+                                       capture_output=True)
+    return len(updated)
+
+
 def migrate(apply: bool) -> int:
     """Deplace les fiches plates vers leur destination miroir. Rend le nombre
     de deplacements (ou de simulations en dry-run)."""
@@ -111,6 +156,7 @@ def migrate(apply: bool) -> int:
     skipped = 0
     refused: list[str] = []
     audit_moved = 0
+    moves: list[tuple[str, str, bool]] = []
 
     for fiche in fiches:
         slug = fiche.stem
@@ -142,8 +188,10 @@ def migrate(apply: bool) -> int:
         moved += 1
         if audit_pending:
             audit_moved += 1
+        moves.append((slug, destination, audit_pending))
 
     invalidate_descriptor_cache(REGISTRY)
+    cited = update_cited_paths(moves, apply) if moves else 0
 
     verb = "deplaces" if apply else "a deplacer (dry-run)"
     print(f"fiches: {len(fiches)}")
@@ -152,6 +200,8 @@ def migrate(apply: bool) -> int:
     print(f"refusees (aucune destination): {len(refused)}")
     for slug in refused:
         print(f"  REFUS {slug}")
+    if cited:
+        print(f"fichiers cites a jour: {cited}" + ("" if apply else " (dry-run)"))
     return len(refused)
 
 

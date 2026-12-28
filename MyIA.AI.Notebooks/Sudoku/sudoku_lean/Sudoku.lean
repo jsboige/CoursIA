@@ -12,7 +12,9 @@ import Sudoku.LockedCandidates
 import Sudoku.Wings
 import Sudoku.Fish
 import Sudoku.Chains
+import Sudoku.CaseBounded
 import Sudoku.TraceCheck
+import Sudoku.Stalled
 
 /-!
 # Sudoku — soundness de la propagation + réduction exact-cover (Lean 4)
@@ -140,6 +142,16 @@ Voir issue #4055 (roadmap Lean #4038).
   (`witness_x_chain_not_justified`, `witness_skyscraper_not_justified`,
   `witness_two_string_kite_not_justified`, `witness_remote_pairs_not_justified`,
   `witness_coloring_not_justified`).
+- `Sudoku.CaseBounded` : les **règles à cas borné** (T5g de #31021) — `xy_chain_elim`
+  (chaîne XY par induction sur la dérivation, fermeture sur `z`), `w_wing_elim_justified`
+  et `empty_rectangle_elim_justified` (prémisses au niveau des solutions, dichotomie),
+  chacune avec sa version de préservation exacte, 0 `sorry`. Les témoins bornent
+  l'énoncé : chaque règle déclenche bien son élimination (`witness_xy_chain_fires`,
+  `witness_w_wing_fires`, `witness_empty_rectangle_fires`), et trois contre-exemples
+  montrent que la géométrie de la cible est indispensable
+  (`counterexample_xy_chain_target_blind_to_last`,
+  `counterexample_w_wing_target_blind_to_wing₂`,
+  `counterexample_empty_rectangle_pivot_blind_to_row`).
 - `Sudoku.TraceCheck` : le **checker calculable des prémisses d'une étape et le rejeu
   d'une trace** (T6 de #29197) — la géométrie du 9×9 en portées indexées (`Scope9`),
   la paire et le candidat dérivés de l'état (`isPeer9`, `candB`) prouvés égaux aux
@@ -150,6 +162,13 @@ Voir issue #4055 (roadmap Lean #4038).
   trace réelle de 52 pas d'une grille d'Easy51 est acceptée (`trace_corpus_acceptee`),
   sa grille rejouée est complète (`trace_corpus_complete`), et deux traces fausses
   sont rejetées (`trace_faussee_valeur`, `trace_faussee_portee`).
+- `Sudoku.Stalled` : le **témoin d'un état où les règles s'arrêtent** (T7 de #29197) —
+  une seule portée de deux cellules, l'état vide : deux solutions compatibles
+  distinctes (`stalled_two_solutions`), aucun effet `Justified`, ni placement ni
+  élimination (`stalled_system_stops`, `stalled_no_place`, `stalled_no_elim`), huit
+  enveloppes `stalled_no_*` qui réfutent les prémisses des quinze règles comptées par
+  `rule_class_coverage.py`, et `stalled_not_unique`. Limite assumée : le témoin a deux
+  solutions, la question d'un arrêt sur un état à solution unique reste ouverte.
 
 ## Statut
 - Prouvé sans `sorry` : (1) la soundness des règles naked/hidden single (clé de
@@ -160,7 +179,9 @@ Voir issue #4055 (roadmap Lean #4038).
   temps : sens direct `solution_imp_exact_cover` + sens retour
   `exact_cover_imp_solution` ; (3) le **transfert d'unicité**
   `unique_solution_iff_unique_exact_cover` — unicité de solution et unicité de
-  couverture exacte sont la même propriété, toujours sous « pleine maison ».
+  couverture exacte sont la même propriété, toujours sous « pleine maison » ;
+  (4) un **témoin d'arrêt** — un état qui garde des solutions compatibles alors
+  qu'aucun effet n'y est justifié (`stalled_system_stops`).
 - Axiomes : trio standard du noyau Lean 4 (`propext`, `Classical.choice`,
   `Quot.sound`) — `Classical.choice` intervient pour la construction non
   constructive `fromSelection` (extraire un témoin par cellule depuis l'`∃!` de
