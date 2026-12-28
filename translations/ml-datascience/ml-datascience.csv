@@ -134449,15 +134449,16 @@ Console.WriteLine(""valeurs manquantes conservees : "" + (manquantesMesures + ma
 Controle.Verifier(manchots.Rows.Count == 344, ""le fichier compte 344 lignes"");
 Controle.Verifier(manchots.Columns.Count == 8, ""le fichier compte 8 colonnes"");
 Controle.Verifier(manquantesMesures + manquantesSexe == 19, ""19 valeurs manquantes, conservees telles quelles"");",,,,,,,,0a4316352bd0ff9d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,6fb4d051,markdown,fr,496ff462ea8c3842,"### Lecture — ce que le chargement expose
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,6fb4d051,markdown,fr,160198964d7a50a6,"### Lecture — ce que le chargement expose
 
-Le fichier compte **344 lignes et 8 colonnes** : l'identité de l'oiseau (`species`, `island`, `sex`), les mesures physiques (`bill_length_mm`, `bill_depth_mm`, `flipper_length_mm`, `body_mass_g`) et l'année de collecte (`year`). Deux détails méritent l'arrêt.
+Le fichier compte **344 individus et 8 colonnes** : l'identité de l'oiseau (`species`, `island`, `sex`), les mesures physiques (`bill_length_mm`, `bill_depth_mm`, `flipper_length_mm`, `body_mass_g`) et l'année de collecte (`year`). Deux détails méritent l'arrêt.
 
 D'abord les **valeurs manquantes** : le fichier porte `NA` là où une mesure manque, et la lecture ne les transforme pas en nombre — il faut les convertir soi-même, sinon la conversion échoue sur une chaîne. C'est le pendant exact du `NaN` de pandas : la donnée manquante n'est pas nulle, elle est **absente de la série numérique**. Ce carnet compte **19 valeurs manquantes** conservées telles quelles, dont onze sur le sexe. Toute la suite composera avec elles : les histogrammes et les nuages écarteront les lignes incomplètes, silencieusement, comme le fait pandas.
 
 Ensuite un piège de lecture : les cinq premières lignes ne montrent que des manchots Adelie de l'île Torgersen, tous de 2007 — c'est le début du fichier, pas un échantillon représentatif des trois espèces et trois îles du jeu.
 
-Le nombre de lignes réellement utilisées change donc avec la question : un graphique de masse exclut les masses absentes, un croisement avec le sexe exclut aussi les sexes manquants. Comparer des hauteurs entre ces vues sans noter leurs effectifs peut confondre un changement d'échantillon avec un changement de relation.",,,,,,,,496ff462ea8c3842,,,,,,,,,,,,,,,
+Le nombre de lignes réellement utilisées change donc avec la question : un graphique de masse exclut les masses absentes, un croisement avec le sexe exclut aussi les sexes manquants. Comparer des hauteurs entre ces vues sans noter leurs effectifs peut confondre un changement d'échantillon avec un changement de relation.
+",,,,,,,,160198964d7a50a6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,a5109594,markdown,fr,4bfb88e7c3edbfb3,"## 1. Le canevas : une figure, des panneaux
 
 En Python, la bibliothèque de tracé donne deux objets : la **figure** (la toile) et les **axes** (un système de coordonnées). Ici, rien de tout cela n'existe : la bibliothèque de référence .NET pour les tableaux de données, `Microsoft.Data.Analysis`, ne sait que ranger des colonnes. Le canevas, il faut l'écrire.
