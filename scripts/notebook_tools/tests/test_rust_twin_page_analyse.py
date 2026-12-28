@@ -605,7 +605,9 @@ def test_add_known_difference_cree_le_bloc_et_refuse_un_flux_non_vide():
 
 
 def test_patch_pair_refuse_sans_ancre():
-    with pytest.raises(AssertionError):
+    """Sans cote de premier niveau, l'echec doit nommer la cause : un message
+    explicite, pas une assertion sur une liste vide (P3-3)."""
+    with pytest.raises(ValueError, match="aucune cle de premier niveau"):
         analyse.patch_pair(b"name: x\n", "S/T-Rust.ipynb", "difference")
 
 

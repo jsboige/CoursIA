@@ -363,7 +363,14 @@ def patch_pair(raw: bytes, rust_rel: str, entry: str, engines_rust: dict | None 
             if len(top) == 1:
                 anchor = top
                 break
-        assert len(anchor) == 1, anchor
+        if not anchor:
+            # Message explicite plutot qu'une assertion sur une liste vide : un
+            # registre sans cote de premier niveau doit nommer la cause (P3-3).
+            raise ValueError(
+                "patch_pair : aucune cle de premier niveau 'python:' ou 'csharp:' "
+                "dans le registre de paire -- l'ancrage de la cle 'rust:' est "
+                "impossible ; le registre porte-t-il les deux cotes ?"
+            )
         line = lines[anchor[0]]
         indent = len(line) - len(line.lstrip(" "))
         assert not any(re.match(r"^\s*rust:\s*\S", l) for l in lines), "cle rust deja presente sous un autre chemin"
