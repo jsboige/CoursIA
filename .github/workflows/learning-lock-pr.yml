@@ -1,0 +1,100 @@
+name: Learning lock (PR)
+
+# Triple de l'image d'apprentissage : manifeste / projection / verrou.
+#
+# Les deux garde-fous de ce triple ne tournaient que sur `main` — dans
+# `catalog-cron.yml` (nocturne) et dans `learning-image-ghcr.yml`, dont le
+# filtre `pull_request` ne porte pas le manifeste. Aucune jambe de PR ne les
+# voyait : #35157 a régénéré le manifeste sans la projection ni le verrou, et
+# le défaut a atteint `main` (#35261).
+#
+# Ce workflow les joue sur toute PR qui touche l'un des trois artefacts, ou
+# la politique que les deux lisent. Les deux contrôles s'exécutent toujours :
+# un verrou périmé ne masque pas une projection périmée, ni l'inverse. Un
+# contrôle en échec met la jambe en rouge ; `PR gate` agrège toute jambe
+# rouge, la PR est donc bloquée tant que le triple n'est pas cohérent.
+#
+# La régénération (projection, puis verrou) se fait par les organes, jamais à
+# la main : `docs/reference/verrou-learning-contraintes.md`, section 7.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'docs/curriculum/manifeste-dependances.json'
+      - 'docker-configurations/notebook-runner/requirements-learning.txt'
+      - 'docker-configurations/notebook-runner/requirements-learning.lock.txt'
+      - 'docker-configurations/notebook-runner/learning_image_policy.json'
+      - '.github/workflows/learning-lock-pr.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: learning-lock-pr-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  learning-lock:
+    name: "Learning lock : projection et verrou (#35261)"
+    # Forme hybride de débordement (#22461), exigée par
+    # scripts/ci/check_self_hosted_runner_policy.py : PR du même dépôt ET
+    # vars.CI_OVERFLOW_LOCAL == 'true' -> pool Linux local ; tout le reste
+    # (variable absente ou fausse, forks, dispatch) -> ubuntu-latest. La garde
+    # même-dépôt vit dans l'expression.
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    # Garde anti-fork (#13874) : une PR de fork saute le job.
+    if: (github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository) && (github.event.action != 'edited' || github.event.changes.base != null)
+    steps:
+      # Sur le pool local, le répertoire de travail persiste d'un job à
+      # l'autre : le remettre propre avant le retraitissement sparse
+      # (#22722). Sur `ubuntu-latest` le bloc est un no-op (`[ -d .git ]`).
+      - name: Restore the warm work tree before the sparse checkout
+        run: |
+          set -u
+          if [ -d "$GITHUB_WORKSPACE/.git" ]; then
+            if ! dirty=$(git -C "$GITHUB_WORKSPACE" -c safe.directory="$GITHUB_WORKSPACE" status --porcelain 2>/dev/null); then
+              echo "::warning::[heal-worktree] probe git status muet -- état de l'arbre inconnu, reset appliqué quand même (#22722)"
+              dirty=""
+            fi
+            untracked=$(printf '%s\n' "$dirty" | grep -c '^??' || true)
+            first_dirty=$(printf '%s\n' "$dirty" | head -n 1)
+            if ! git -C "$GITHUB_WORKSPACE" -c safe.directory="$GITHUB_WORKSPACE" reset --hard --quiet; then
+              echo "::warning::[heal-worktree] reset --hard a échoué -- le rétrécissement sparse peut refuser (#22722)"
+            elif [ -n "$dirty" ]; then
+              echo "::notice::[heal-worktree] reset --hard effectué -- le job précédent avait laissé un état sale (${first_dirty}) -- ${untracked} entrée(s) non suivie(s)"
+            fi
+          fi
+      # En mode non-cône, les chemins se listent SANS slash initial. Les deux
+      # organes sont en stdlib et ne lisent que le manifeste, la politique,
+      # la projection et le verrou, plus leurs modules voisins sous scripts/.
+      - name: Checkout manifeste, image d'apprentissage et organes
+        uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/
+            docs/curriculum/manifeste-dependances.json
+            docker-configurations/notebook-runner/
+
+      # Chaque organe garde son code de sortie (0 = vert, autre = rouge) ; la
+      # jambe est rouge dès que l'un est rouge.
+      - name: Projection du manifeste, puis verrou d'exigences
+        run: |
+          set +e
+          python3 scripts/notebook_tools/curriculum/emit_learning_requirements.py --check
+          rc_projection=$?
+          python3 scripts/ci/check_learning_lock_constraints.py
+          rc_verrou=$?
+          echo "projection (emit_learning_requirements.py --check) : rc=${rc_projection}"
+          echo "verrou (check_learning_lock_constraints.py) : rc=${rc_verrou}"
+          if [ "${rc_projection}" -ne 0 ]; then
+            echo "::error title=Projection périmée::requirements-learning.txt n'est pas la projection de manifeste-dependances.json — régénérer la projection, puis le verrou (docs/reference/verrou-learning-contraintes.md, section 7)."
+          fi
+          if [ "${rc_verrou}" -ne 0 ]; then
+            echo "::error title=Verrou incohérent::check_learning_lock_constraints.py sort ${rc_verrou} — lire le VERDICT ci-dessus, puis régénérer le verrou (même section)."
+          fi
+          [ "${rc_projection}" -eq 0 ] && [ "${rc_verrou}" -eq 0 ]

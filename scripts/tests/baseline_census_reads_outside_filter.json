@@ -988,12 +988,12 @@
     },
     {
       "test": "scripts/tests/test_curriculum_qualification.py",
-      "path": "MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb",
+      "path": "MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/tests/test_curriculum_qualification.py",
-      "path": "MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb",
+      "path": "MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -1124,6 +1124,16 @@
     {
       "test": "scripts/tests/test_extraction_orphans_coverage.py",
       "path": "docs/curriculum/ia-symbolique.md",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_extraction_orphans_coverage.py",
+      "path": "docs/curriculum/manifeste-dependances.json",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_extraction_orphans_coverage.py",
+      "path": "docs/curriculum/manifeste-dependances.md",
       "resolution": "racine"
     },
     {
