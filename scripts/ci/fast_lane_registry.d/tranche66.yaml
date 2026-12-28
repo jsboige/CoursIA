@@ -1,0 +1,58 @@
+# TRANCHE 66 -- le cliquet du registre des jumeaux Rust (#34240).
+#
+# L'issue #34240 mesure sur `main` (24/12/2026) que 167 carnets `*-Rust.ipynb`
+# sur 275 ne sont declares par AUCUNE fiche de `scripts/notebook_tools/
+# twin_pairs.d/` (cote `rust:`). Le registre de conformite
+# (`rust_conformance.d/`) les couvre tous, mais lui ne dit rien du lien de
+# parite : quand la prose ou le code du jumeau Python change, rien ne dit que
+# son jumeau Rust doit etre relu.
+#
+# CETTE TRANCHE PORTE LE CLIQUET, pas le rattrapage. Le rattrapage se fait par
+# fournees (une serie ou deux par PR) ; sans cliquet, la fournee suivante
+# recommence a Zero et le stock ne se vide jamais.
+#
+# DELTA DE COMPORTEMENT DECLARE :
+# - le verdict porte sur le DIFF de la PR : seuls les carnets Rust AJOUTES
+#   entre la base et la tete sont regardes. Le stock anterieur n'est jamais
+#   rappele par cette garde (il se rattrape par fournees, cf #34240 point 5) ;
+# - un carnet Rust ajoute qu'aucune fiche ne declare fait echouer la PR (rc 1),
+#   avec le chemin nomme et la commande d'inscription ;
+# - rc 2 = l'instrument n'a pas pu mesurer (git muet, registre illisible, aucun
+#   carnet Rust suivi) : la voie rapide le traite en neutre (`warn_rc`), jamais
+#   en echec -- un instrument muet n'est pas un carnet non declare.
+#
+# L'organe est NEUF dans cette PR (aucun workflow d'origine a absorber) :
+# `source: native`. Il porte les trois modes de l'issue #34240 -- `list`
+# (la liste des absents), `write` (l'inscription) et `check` (le cliquet) --
+# mais seule la voie rapide l'appelle, en mode `check`.
+group: TRANCHE66
+guards:
+  -
+    # Cliquet du registre des jumeaux Rust : un carnet Rust AJOUTE par la PR
+    # doit etre declare par la cle `rust:` d'une fiche de `twin_pairs.d/`.
+    #
+    # L'ancre est `{merge_base}` (le point de branchement calcule par le
+    # moteur) et `{head_sha}` (la tete de la PR) : le diff mesure l'apport de
+    # la PR, jamais ce que `main` a recu depuis. Forme canonique : celle de
+    # `tranche64.yaml` ({merge_base} et {head_sha}, jamais `HEAD`).
+    #
+    # rc 1 = au moins un carnet Rust ajoute sans entree (le chemin est nomme) ;
+    # rc 2 = mesure impossible (instrument muet) -> neutre, jamais un echec.
+    name: "Rust twin registry ratchet (carnet Rust ajoute sans entree)"
+    argv: ["python", "scripts/notebook_tools/rust_twin_registry.py", "check", "--base", "{merge_base}", "--head", "{head_sha}"]
+    source: "native"
+    paths:
+      - "MyIA.AI.Notebooks/**/*-Rust.ipynb"
+      - "scripts/notebook_tools/twin_pairs.d/**"
+      - "scripts/notebook_tools/rust_twin_registry.py"
+      - "scripts/notebook_tools/tests/test_rust_twin_registry.py"
+      - "scripts/ci/fast_lane.py"
+      - "scripts/ci/fast_lane_registry.py"
+      - "scripts/ci/fast_lane_registry.d/**"
+    blocking: true
+    absorbed: true
+    needs_base: true
+    diff_bounded: true
+    warn_rc:
+      -
+        2
