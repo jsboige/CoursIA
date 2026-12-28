@@ -35990,7 +35990,7 @@ Deux familles de faits cohabitent dans ce graphe, chacune avec **une seule sourc
 Les qualifications sont la **troisieme** famille, et elle a la meme source unique : le manifeste `docs/curriculum/qualification/manifest.json`, que le generateur de catalogue lit depuis #24996. L'export le projette sans l'interpreter -- deux predicats, un par axe, parce que la difficulte et la dimension de recherche sont deux echelles independantes. Le premier jalon (`pilot-nlp.md`) qualifie une seule serie, `NLP` : c'est l'etat de la qualification, pas une propriete du graphe, et les formes SHACL n'enferment aucun carnet dans cette serie -- elles fixent les echelles, pas la population.
 
 *Provenance : hierarchie multi-niveaux par `scripts/notebook_tools/generate_curriculum_rdf.py` ; fusion des taxonomies par `build_taxonomy_graph` (#25001) ; projection des qualifications (#29007), sur les champs poses par #24996.*",,,,,,,,80717d8e4b07a21e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,efa4371b,code,fr,dda82eb434030401,"# SPARQL sur le graphe du cursus : la hierarchie repond a des questions
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,efa4371b,code,fr,a097e362856fa675,"# SPARQL sur le graphe du cursus : la hierarchie repond a des questions
 # que la lecture plate du catalogue ne permettait pas de poser.
 # 1. Le chemin complet de chaque sous-serie, avec l'effectif de carnets.
 requete_chemins = """"""
@@ -36022,7 +36022,7 @@ ORDER BY ?chemin
 """"""
 print(""\nChaine d'ancetres d'un carnet de profondeur 5 :"")
 for ligne in graphe_cursus.query(requete_ancetres % (
-        ""ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb"")):
+        ""ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb"")):
     print(""  -"", ligne.chemin)
 
 print(""\nChaine d'ancetres de ce carnet (profondeur 1) :"")
@@ -36066,7 +36066,7 @@ LIMIT 5
 print(""\nChemins transitifs de prerequis (echantillon) :"")
 for ligne in graphe_cursus.query(requete_transitif):
     print(""  -"", ligne.chaine)
-",,,,,,,,dda82eb434030401,,,,,,,,,,,,,,,
+",,,,,,,,a097e362856fa675,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb,91621750,markdown,fr,26da5c2a2abf2cb0,"### Interpretation -- trois requetes, deux familles de faits, une jointure
 
 La premiere requete liste les **chemins de sous-serie par effectif** : elle donne la carte du cursus par branches. Un chemin a un seul niveau -- `ICT-Series`, `Python`, `Lean` -- est une branche de premier niveau ; un chemin a plusieurs niveaux -- `DataScienceWithAgents/02-ML-Cours` -- est une branche a l'interieur d'une autre. C'est la repartition des effectifs, affichee juste au-dessus, qui dit laquelle de ces branches est large et laquelle est une niche. C'est la lecture que la lecture plate du catalogue ne permettait pas : les carnets concernes etaient ranges dans une sous-serie unique, sans distinction de niveau.
@@ -57965,7 +57965,7 @@ MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11d-CurriculumGraph-Python.ipynb,c42
 
 La lecture plate du catalogue donne une liste de carnets ; elle ne donne pas les **chemins**. Or un cursus est une hiérarchie : un carnet appartient à une sous-série, qui appartient peut-être à une autre. Cette section pose les trois questions que la lecture plate du catalogue ne permettait pas de poser.
 ",,,,,,,,c40627fb614733c5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11d-CurriculumGraph-Python.ipynb,efa4371b,code,fr,dda82eb434030401,"# SPARQL sur le graphe du cursus : la hierarchie repond a des questions
+MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11d-CurriculumGraph-Python.ipynb,efa4371b,code,fr,a097e362856fa675,"# SPARQL sur le graphe du cursus : la hierarchie repond a des questions
 # que la lecture plate du catalogue ne permettait pas de poser.
 # 1. Le chemin complet de chaque sous-serie, avec l'effectif de carnets.
 requete_chemins = """"""
@@ -57997,7 +57997,7 @@ ORDER BY ?chemin
 """"""
 print(""\nChaine d'ancetres d'un carnet de profondeur 5 :"")
 for ligne in graphe_cursus.query(requete_ancetres % (
-        ""ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb"")):
+        ""ML/DataScienceWithAgents/06-Agents-de-Donnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb"")):
     print(""  -"", ligne.chemin)
 
 print(""\nChaine d'ancetres de ce carnet (profondeur 1) :"")
@@ -58041,7 +58041,7 @@ LIMIT 5
 print(""\nChemins transitifs de prerequis (echantillon) :"")
 for ligne in graphe_cursus.query(requete_transitif):
     print(""  -"", ligne.chaine)
-",,,,,,,,dda82eb434030401,,,,,,,,,,,,,,,
+",,,,,,,,a097e362856fa675,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11d-CurriculumGraph-Python.ipynb,91621750,markdown,fr,3d69f16d44c07a2d,"### Interprétation -- trois requêtes, deux familles de faits, une jointure
 
 La première requête liste les **chemins de sous-série par effectif** : elle donne la carte du cursus par branches. Un chemin à un seul niveau -- `ICT-Series`, `Python`, `Lean` -- est une branche de premier niveau ; un chemin à plusieurs niveaux -- `DataScienceWithAgents/02-ML-Cours` -- est une branche à l'intérieur d'une autre. C'est la répartition des effectifs, affichée juste au-dessus, qui dit laquelle de ces branches est large et laquelle est une niche. C'est la lecture que la lecture plate du catalogue ne permettait pas : les carnets concernés étaient rangés dans une sous-série unique, sans distinction de niveau.
