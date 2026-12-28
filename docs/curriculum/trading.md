@@ -216,11 +216,11 @@ Stratégies de trading algorithmique avec QuantConnect, pipeline ML (Transformer
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
-| 1 | [Le gradient qui s'évanouit, le gradient qui survit :…](../../MyIA.AI.Notebooks/ML/Vision/4.2b-Lean-GradientFlow-Vanishing.ipynb) | BETA | Oui |
-| 2 | [4.4 — Détection d'objets from scratch : la grille…](../../MyIA.AI.Notebooks/ML/Vision/4.4-Detection-Anchor-From-Scratch.ipynb) | BETA | Non |
-| 3 | [4.5 — Détection SOTA : fine-tuner torchvision plutôt…](../../MyIA.AI.Notebooks/ML/Vision/4.5-Detection-SOTA-Torchvision.ipynb) | BETA | Non |
-| 4 | [4.5b — Détection SOTA : YOLO sous ultralytics, la…](../../MyIA.AI.Notebooks/ML/Vision/4.5b-Detection-SOTA-Ultralytics.ipynb) | BETA | Non |
-| 5 | [4.5d — Détection SOTA : un second wrapper, LibreYOLO,…](../../MyIA.AI.Notebooks/ML/Vision/4.5d-Detection-SOTA-LibreYOLO.ipynb) | BETA | Non |
+| 1 | [Le gradient qui s'évanouit, le gradient qui survit :…](../../MyIA.AI.Notebooks/ML/Vision/CV-02b-Lean-GradientFlow-Vanishing-Lean.ipynb) | BETA | Oui |
+| 2 | [4.4 — Détection d'objets from scratch : la grille…](../../MyIA.AI.Notebooks/ML/Vision/CV-04-Detection-Anchor-From-Scratch-Python.ipynb) | BETA | Non |
+| 3 | [4.5 — Détection SOTA : fine-tuner torchvision plutôt…](../../MyIA.AI.Notebooks/ML/Vision/CV-05-Detection-SOTA-Torchvision-Python.ipynb) | BETA | Non |
+| 4 | [4.5b — Détection SOTA : YOLO sous ultralytics, la…](../../MyIA.AI.Notebooks/ML/Vision/CV-05b-Detection-SOTA-Ultralytics-Python.ipynb) | BETA | Non |
+| 5 | [4.5d — Détection SOTA : un second wrapper, LibreYOLO,…](../../MyIA.AI.Notebooks/ML/Vision/CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb) | BETA | Non |
 | 6 | [4.6b — Détection SOTA : le renversement — le camouflage…](../../MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb) | BETA | Non |
 | 7 | [4.6c — Du patch collé au vêtement porté : le dazzle…](../../MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb) | BETA | Non |
 | 8 | [4.1 — Le neurone convolutif from scratch : kernel C#,…](../../MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-CSharp.ipynb) | BETA | Oui |

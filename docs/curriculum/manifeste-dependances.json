@@ -10590,10 +10590,10 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
-          "MyIA.AI.Notebooks/ML/Vision/4.4-Detection-Anchor-From-Scratch.ipynb",
-          "MyIA.AI.Notebooks/ML/Vision/4.5-Detection-SOTA-Torchvision.ipynb",
-          "MyIA.AI.Notebooks/ML/Vision/4.5b-Detection-SOTA-Ultralytics.ipynb",
-          "MyIA.AI.Notebooks/ML/Vision/4.5d-Detection-SOTA-LibreYOLO.ipynb",
+          "MyIA.AI.Notebooks/ML/Vision/CV-04-Detection-Anchor-From-Scratch-Python.ipynb",
+          "MyIA.AI.Notebooks/ML/Vision/CV-05-Detection-SOTA-Torchvision-Python.ipynb",
+          "MyIA.AI.Notebooks/ML/Vision/CV-05b-Detection-SOTA-Ultralytics-Python.ipynb",
+          "MyIA.AI.Notebooks/ML/Vision/CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb",
           "MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb",
           "MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb",
           "MyIA.AI.Notebooks/ML/Vision/CV-02-ConvNet-Profonde-Residuelles-Python.ipynb",
