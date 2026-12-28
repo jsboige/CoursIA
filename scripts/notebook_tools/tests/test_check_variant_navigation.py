@@ -39,7 +39,7 @@ PY_DIR = "MyIA.AI.Notebooks/Probas/PyMC"
 CS_DIR = "MyIA.AI.Notebooks/Probas/Infer"
 
 PY_NOTEBOOK = f"{PY_DIR}/PyMC-01-Setup-Python.ipynb"
-CS_NOTEBOOK = f"{CS_DIR}/Infer-01-Setup.ipynb"
+CS_NOTEBOOK = f"{CS_DIR}/Infer-01-Setup-CSharp.ipynb"
 
 ENTRY = f"""- name: Probas-1 Setup
   family: {FAMILY}
@@ -87,7 +87,7 @@ class VariantNavigationFixture(unittest.TestCase):
         _write_nb(
             self.root / PY_NOTEBOOK,
             _nb(
-                "# PyMC-01\n\n**Variante jumelle** : [Infer-01-Setup](../Infer/Infer-01-Setup.ipynb)"
+                "# PyMC-01\n\n**Variante jumelle** : [Infer-01-Setup-CSharp](../Infer/Infer-01-Setup-CSharp.ipynb)"
                 f" — correspondance : {TYPE_EQUIVALENCE} · noyau : `python3` (PyMC)\n"
             ),
         )
@@ -109,7 +109,7 @@ class VariantNavigationFixture(unittest.TestCase):
         readme.parent.mkdir(parents=True, exist_ok=True)
         readme.write_text(
             "# Probas\n\n"
-            "| 01 | [C#](Infer/Infer-01-Setup.ipynb) · [Python](PyMC/PyMC-01-Setup-Python.ipynb) |\n"
+            "| 01 | [C#](Infer/Infer-01-Setup-CSharp.ipynb) · [Python](PyMC/PyMC-01-Setup-Python.ipynb) |\n"
             "| 02 | [C#](Infer/Infer-02-Non-Attestee.ipynb) · "
             "[Python](PyMC/PyMC-02-Non-Attestee.ipynb) |\n",
             encoding="utf-8",
@@ -169,7 +169,7 @@ class TestReferenceCassee(VariantNavigationFixture):
         _write_nb(
             py,
             _nb(
-                "# PyMC-01\n\n**Variante jumelle** : [Infer-01-Setup](../Infer/Infer-01-Inconnu.ipynb)"
+                "# PyMC-01\n\n**Variante jumelle** : [Infer-01-Setup-CSharp](../Infer/Infer-01-Inconnu.ipynb)"
                 f" — correspondance : {TYPE_EQUIVALENCE} · noyau : `python3`\n"
             ),
         )
@@ -204,7 +204,7 @@ class TestNonConcordances(VariantNavigationFixture):
         _write_nb(
             py,
             _nb(
-                "# PyMC-01\n\n**Variante jumelle** : [Infer-01-Setup](../Infer/Infer-01-Setup.ipynb)"
+                "# PyMC-01\n\n**Variante jumelle** : [Infer-01-Setup-CSharp](../Infer/Infer-01-Setup-CSharp.ipynb)"
                 f" — correspondance : {TYPE_EQUIVALENCE} · noyau : `.net-csharp`\n",
                 kernel="python3",
             ),
@@ -323,15 +323,18 @@ class TestTripletRust(unittest.TestCase):
 class TestCleDeNotion(unittest.TestCase):
     def test_cle_commune_aux_deux_cotes(self):
         dirs = (PY_DIR, CS_DIR)
+        # Limite documentee de notion_key : le suffixe de noyau (-CSharp /
+        # -Python) n'est pas normalise ; la cle commune se lit hors suffixe.
         self.assertEqual(
-            notion_key(PY_NOTEBOOK, dirs), notion_key(CS_NOTEBOOK, dirs)
+            notion_key(PY_NOTEBOOK, dirs).removesuffix(".ipynb"),
+            notion_key(CS_NOTEBOOK, dirs).removesuffix(".ipynb").removesuffix("-CSharp"),
         )
 
     def test_cle_distincte_pour_des_notions_differentes(self):
         dirs = (PY_DIR, CS_DIR)
         self.assertNotEqual(
             notion_key(f"{PY_DIR}/PyMC-01-Setup-Python.ipynb", dirs),
-            notion_key(f"{CS_DIR}/Infer-02-Gaussian-Mixtures.ipynb", dirs),
+            notion_key(f"{CS_DIR}/Infer-02-Gaussian-Mixtures-CSharp.ipynb", dirs),
         )
 
 

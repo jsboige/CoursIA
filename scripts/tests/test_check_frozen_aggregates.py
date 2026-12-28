@@ -274,6 +274,44 @@ def test_renommage_non_atteste_toujours_rouge(tmp_path):
     assert rc == w.EXIT_FROZEN_WRITE, text
 
 
+def test_suppression_de_carnet_excuse_la_perte_de_sa_cle(tmp_path):
+    """Un carnet SUPPRIME (git rm) dont la cle est retiree de la baseline,
+    sans rien d'autre, est une suppression atteste par le diff : vert."""
+    nb_old = _make_rename_repo(tmp_path)
+    agg = tmp_path / "scripts" / "notebook_tools" / "pedagogy_density_baseline.json"
+    agg.write_text(json.dumps({}, indent=2), encoding="utf-8")
+    _git(tmp_path, "rm", "-q", str(nb_old))
+    _commit_pr(tmp_path)
+    text, rc = w.verdict("main", "pr", tmp_path)
+    assert rc == w.EXIT_CLEAN, text
+
+
+def test_suppression_de_cle_sans_fichier_supprime_reste_rouge(tmp_path):
+    """TEMOIN NEGATIF : retirer une cle de la baseline SANS supprimer le
+    carnet reste rouge -- la suppression doit etre atteste par le diff."""
+    _make_rename_repo(tmp_path)
+    agg = tmp_path / "scripts" / "notebook_tools" / "pedagogy_density_baseline.json"
+    agg.write_text(json.dumps({"notebooks": {}}, indent=2), encoding="utf-8")
+    _commit_pr(tmp_path)
+    text, rc = w.verdict("main", "pr", tmp_path)
+    assert rc == w.EXIT_FROZEN_WRITE, text
+
+
+def test_suppression_de_carnet_avec_valeur_modifiee_reste_rouge(tmp_path):
+    """TEMOIN NEGATIF : supprimer un carnet mais modifier une autre valeur
+    reste rouge -- l'inversion doit redonner EXACTEMENT la base."""
+    nb_old = _make_rename_repo(tmp_path)
+    agg = tmp_path / "scripts" / "notebook_tools" / "pedagogy_density_baseline.json"
+    old_key = nb_old.relative_to(tmp_path).as_posix()
+    data = json.loads(agg.read_text(encoding="utf-8"))
+    data["notebooks"] = {old_key: 999.0}  # valeur modifiee, cle conservee
+    agg.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    _git(tmp_path, "rm", "-q", str(nb_old))
+    _commit_pr(tmp_path)
+    text, rc = w.verdict("main", "pr", tmp_path)
+    assert rc == w.EXIT_FROZEN_WRITE, text
+
+
 # ---------------------------------------------------------------------------
 # FORMES de la baseline de navigation : entree et cle de dossier, relatives a
 # la racine des carnets (faux positifs mesures sur #31902 et 6dc3b89d6b5)
