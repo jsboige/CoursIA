@@ -2214,7 +2214,7 @@ Elle écrit sur sa sortie le nom de chaque tige absente, une par ligne. Jouée a
 
 Le finding 5 du strand 27 nommait trois accrétions C# « from scratch » arrivées le jour du recompte du 26/12. Le recompte rejoué ici, à la tête `6ab098a0b1`, en trouve trois de plus dans la même famille, arrivées depuis : `ICT-06b-Dissociation-PhatSelfReference-From-Scratch` (#34855), `ICT-35g-HumorTypologyBreakdown-SAE-From-Scratch` (#34769, accrétion du protocole ICT-35d) et `lentilles/ICT-36d-FLens-DecorrelationTemporelle-From-Scratch` (#34781, accrétion du protocole ICT-36d). Les six sont lues ici en **lecture seule** — sorties committées, aucune re-exécution, aucune édition — kernel `.net-csharp`, toutes les cellules de code exécutées, zéro erreur. Aucune ne porte de figure `image/png` dans ses sorties committées.
 
-### `ICT-19c-EnjeuBattery-From-Scratch-CSharp.ipynb` — 32 cellules, 11 code exécutées
+### `ICT-19c-EnjeuBattery-From-Scratch-CSharp.ipynb` — code exécuté
 
 | Colonne | Contenu |
 |---|---|
@@ -2224,7 +2224,7 @@ Le finding 5 du strand 27 nommait trois accrétions C# « from scratch » arriv�
 | **Critique** | (1) La défaillance du banc naïf est expliquée par la discordance d'instrument documentée en ICT-19b §13, mais le verdict final reste un `FAIL` sur deux des trois gates : le carnet le dit, et la lecture 6 nomme le dualité au lieu de la lisser. (2) La graine littérale 123 de la source tombe dans les réalisations dégénérées ; le carnet choisit 124 et l'écrit — choix traçable, mais le lecteur doit savoir que la valeur S4 dépend d'une graine déplacée. (3) La mesure de champ repose sur 5 ablations aléatoires : `±0,2746` sur `+0,8656` laisse la porte ouverte, elle ne la claque pas. |
 | **Verdict + action** | **SOLIDE — verdict dual assumé.** Le contraste minimal discrimine, la défaillance scalaire est imprimée et localisée, la dispersion S4 est montrée au lieu d'être moyennée. Action immédiate : **aucune édition de ce carnet** (lecture seule). |
 
-### `ICT-35f-HumorCausalPairs-SAE-From-Scratch-CSharp.ipynb` — 24 cellules, 12 code exécutées
+### `ICT-35f-HumorCausalPairs-SAE-From-Scratch-CSharp.ipynb` — code exécuté
 
 | Colonne | Contenu |
 |---|---|
@@ -2234,7 +2234,7 @@ Le finding 5 du strand 27 nommait trois accrétions C# « from scratch » arriv�
 | **Critique** | (1) Le contrôle clôt proprement le débat sur les z résiduels — le carnet le dit et le montre. (2) `n_features_over3 = 0` sur les deux jambes rend le verdict moins une mesure qu'un défaut par construction dès que le seuil est fixé à 3 : la sensibilité du verdict au seuil n'est pas explorée ici (elle l'est dans ICT-35g). (3) L'absence de jumeau Python du même nom rend la parité à vérifier contre ICT-35b, pas contre une source directe. |
 | **Verdict + action** | **SOLIDE — négatif publié.** La mesure est pré-enregistrée, les deux jambes sont imprimées, le contrôle est disjoint. Action immédiate : **aucune édition de ce carnet** (lecture seule). |
 
-### `ICT-Dissociation-SaillancePregnance-From-Scratch-CSharp.ipynb` — 29 cellules, 13 code exécutées
+### `ICT-Dissociation-SaillancePregnance-From-Scratch-CSharp.ipynb` — code exécuté
 
 | Colonne | Contenu |
 |---|---|
@@ -2244,7 +2244,7 @@ Le finding 5 du strand 27 nommait trois accrétions C# « from scratch » arriv�
 | **Critique** | (1) Le verdict est honnête : la falsification est le résultat, pas un échec masqué. (2) `corr(V, λ) = +0,999` est un apprentissage sans surprise — le carnet le présente comme un contrôle, correctement. (3) Les exercices définissent leurs fonctions et verrouillent l'appel : conforme C.1, mais le stub demande de « déverrouiller » plutôt que de compléter — limite mineure de forme. |
 | **Verdict + action** | **SOLIDE — dissociation localisée.** Le deux niveaux sont mesurés séparément, le null inverse le motif, la puissance requise est chiffrée. Action immédiate : **aucune édition de ce carnet** (lecture seule). |
 
-### `ICT-06b-Dissociation-PhatSelfReference-From-Scratch-CSharp.ipynb` — 29 cellules, 12 code exécutées
+### `ICT-06b-Dissociation-PhatSelfReference-From-Scratch-CSharp.ipynb` — code exécuté
 
 | Colonne | Contenu |
 |---|---|
@@ -2254,7 +2254,7 @@ Le finding 5 du strand 27 nommait trois accrétions C# « from scratch » arriv�
 | **Critique** | (1) Le biais `+0,0274` est un tiers de la valeur observée : « dans la tolérance » est la formulation juste, « confirmée » sans la tolérance serait une surlecture. (2) `κ_c = 0,08` identique sur 5 graines reflète la grille (pas de 0,02) autant qu'une stabilité réelle — la granularité de la grille borne la précision de la frontière. (3) La jambe Gödel est une annexe sans lien mesuré avec la boucle `p_hat` ; elle occupe deux cellules sans que la prose la rattache au verdict. |
 | **Verdict + action** | **SOLIDE — prédiction pré-enregistrée tenue, dans sa tolérance.** Action immédiate : **aucune édition de ce carnet** (lecture seule). |
 
-### `ICT-35g-HumorTypologyBreakdown-SAE-From-Scratch-CSharp.ipynb` — 31 cellules, 13 code exécutées
+### `ICT-35g-HumorTypologyBreakdown-SAE-From-Scratch-CSharp.ipynb` — code exécuté
 
 | Colonne | Contenu |
 |---|---|
@@ -2264,7 +2264,7 @@ Le finding 5 du strand 27 nommait trois accrétions C# « from scratch » arriv�
 | **Critique** | (1) Le plancher déclaré par type est 5 paires — la jambe sociale repose sur 5 paires et ses intervalles sont d'une précision apparente trompeuse (`d_cohen = 15.84`) ; le carnet le déclare, il ne le corrige pas. (2) L'annotation des 5 cas frontière est la variable cachée du découpage : l'exercice 1 la rend explicite, le verdict ne teste pas sa robustesse. (3) La puissance du contrôle familial est honnête (p 0,23–0,81), mais elle borne ce qui aurait pu être vu, pas ce qui a été vu. |
 | **Verdict + action** | **SOLIDE — négatif complet.** Les 18 jambes sont imprimées, le moteur est contrôlé avant usage, le verdict referme la phase 2 au lieu de la rouvrir. Action immédiate : **aucune édition de ce carnet** (lecture seule). |
 
-### `lentilles/ICT-36d-FLens-DecorrelationTemporelle-From-Scratch-CSharp.ipynb` — 32 cellules, 11 code exécutées
+### `lentilles/ICT-36d-FLens-DecorrelationTemporelle-From-Scratch-CSharp.ipynb` — code exécuté
 
 | Colonne | Contenu |
 |---|---|
@@ -2305,7 +2305,7 @@ Les six fiches de ce strand portent les accrétions `ICT-19c`, `ICT-35f`, `ICT-D
 
 Le recompte du strand 28 nommait `ICT-35h-HumorSubjectiveCompression` (#34928, arrivée le 26/12) comme candidate d'un strand 29 — non pas parce que la commande la rendait absente après écriture (nommer suffit à la faire sortir de la liste), mais parce qu'elle n'avait aucune fiche. Elle est lue ici en **lecture seule** — sorties committées, aucune re-exécution, aucune édition — kernel `coursia-ml-training`, toutes les cellules de code exécutées, zéro erreur, aucune figure `image/png`.
 
-### `ICT-35h-HumorSubjectiveCompression-Python.ipynb` (numéroté) — 26 cellules, 12 code exécutées
+### `ICT-35h-HumorSubjectiveCompression-Python.ipynb` (numéroté) — code exécuté
 
 | Colonne | Contenu |
 |---|---|
