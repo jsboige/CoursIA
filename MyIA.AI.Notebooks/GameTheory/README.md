@@ -4,9 +4,9 @@
 
 <!-- CATALOG-STATUS
 series: GameTheory
-pedagogical_count: 109
-breakdown: root=99, SocialChoice=10
-maturity: BETA=100, ALPHA=5, DRAFT=4
+pedagogical_count: 110
+breakdown: root=100, SocialChoice=10
+maturity: BETA=101, ALPHA=5, DRAFT=4
 -->
 
 La théorie des jeux est le langage mathématique de la stratégie. Elle modélise les situations où des agents rationnels prennent des décisions dont le résultat dépend des choix des autres : enchères, négociations, élections, poker, allocation de ressources. Cette tension entre coopération et compétition traverse l'économie, les sciences politiques et l'informatique (mécanismes de vote, contrats, réseaux), et le prix Nobel d'économie a récompensé des théoriciens des jeux à sept reprises entre 1994 et 2020.
@@ -627,6 +627,43 @@ Le bloc `CATALOG-STATUS` en tête de ce fichier fait foi pour le nombre de noteb
 | Roth (dir.), *The Shapley Value* (1988) | Jeux coopératifs |
 | Geanakoplos, « Three Brief Proofs of Arrow's Impossibility Theorem » (2005) | SocialChoice 01, `Arrow.lean` |
 | Sen, *Collective Choice and Social Welfare* (1970) | SocialChoice 01b, `Sen.lean` |
+
+### BOOK_MAPPING du fil principal (paliers 1-12)
+
+Issue de référence : #19274. Pour chaque carnet principal du fil (palier nu, pas sous-série), un ou plusieurs ancrages de chapitre dans les manuels de référence de la biblio. Les carnets portent en outre une cellule `## Lectures` en tête qui pointe vers la même source.
+
+**Manuels couverts par ce mapping** (chemins GDrive, jamais copiés dans le dépôt) :
+
+- `G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\1994 - Osborne Rubinstein - A course in game theory.pdf` — **OR94** : paliers 1-12, manuel de référence principal
+- `G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\2008 - Leyton-Brown Shoham - Essentials of Game Theory.pdf` — **Essentials 2008** : condensé, mêmes paliers
+- `G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\2009 - Shoham Leyton-Brown - Multiagent Systems.pdf` — **Multiagent 2009** : paliers 13 (info imparfaite) et 17 (MARL)
+- `G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\2016 - Brandt Conitzer Endriss Lang - Handbook of Computational Social Choice.pdf` — **Handbook 2016** : paliers 15-16 (choix social calculatoire)
+- `G:\Mon Drive\MyIA\IA\Bibliographie IA\GameTheory\` (à acquérir) — **MSZ 2013** (Maschler-Solan-Zamir, *Game Theory*) : ancrages coopératif, see #19275 ; **ancre à confirmer** tant que le PDF n'est pas sur la machine worker
+
+**Mapping carnet ↔ chapitre** (vérifié par lecture des PDF sur la machine worker le 2026-10-05 ; les ancres marquées `a_confirmer` attendent acquisition/réparation du PDF sur le disque GDrive) :
+
+| Carnet | Manuel principal | Chapitre | Manuel(s) secondaire(s) |
+|--------|-----------------|----------|-------------------------|
+| `GameTheory-01-Setup-Python.ipynb` | — | — | (setup technique, pas de cartographie) |
+| `GameTheory-02-NormalForm-*.ipynb` | OR94 | ch. 1 *Games in Normal Form* | Essentials 2008, ch. 1 (p. 17) |
+| `GameTheory-02-NormalForm-Part2-*.ipynb` | Essentials 2008 | ch. 7 *Bayesian Games* (p. 72) | OR94 ch. 9 *Bayesian Games* (a_confirmer) |
+| `GameTheory-02c-Travelers-Dilemma-*.ipynb` | OR94 | ch. 1 (cas en forme normale) | — |
+| `GameTheory-03-Topology2x2-*.ipynb` | OR94 | ch. 1 + 2 (topologie 2x2) | Robinson & Goforth, *Topology of 2x2 Games* |
+| `GameTheory-04-NashEquilibrium-*.ipynb` | OR94 | ch. 2 *Nash Equilibrium* (a_confirmer) | Essentials 2008, ch. 2 (p. 25) |
+| `GameTheory-04c-NashExistence-*.ipynb` | OR94 | ch. 2-3 (a_confirmer) | Essentials 2008, ch. 2 ; Glicksberg-Fan |
+| `GameTheory-05-ZeroSum-Minimax-*.ipynb` | Essentials 2008 | ch. 3 *Maxmin and minmax strategies* (p. 31) | OR94 ch. 4-5 (a_confirmer) ; von Neumann 1928 |
+| `GameTheory-06-EvolutionTrust-*.ipynb` | OR94 | ch. 6 *Repeated Games* (a_confirmer) | Axelrod, *Evolution of Cooperation* (1984) |
+| `GameTheory-07-ExtensiveForm-*.ipynb` | OR94 | ch. 7-8 *Extensive-Form Games* (a_confirmer) | Essentials 2008, ch. 4 (p. 47) |
+| `GameTheory-08-CombinatorialGames-*.ipynb` | Conway-Berlekamp-Guy | *Winning Ways* (1982) | Sprague-Grundy theorem |
+| `GameTheory-09-BackwardInduction-*.ipynb` | OR94 | ch. 7 *Perfect-Information Extensive-Form Games* (a_confirmer) | Essentials 2008, ch. 4 (p. 47) |
+| `GameTheory-10-ForwardInduction-*.ipynb` | OR94 | ch. 11 *Forward Induction* (a_confirmer) | — |
+| `GameTheory-11-Bayesian-*.ipynb` | Essentials 2008 | ch. 7 *Uncertainty About Payoffs: Bayesian Games* (p. 72) | OR94 ch. 9 (a_confirmer) ; Multiagent 2009 (a_confirmer) |
+| `GameTheory-12-*.ipynb` | (à compléter) | (à compléter) | — |
+| `GameTheory-15-CooperativeGames-*.ipynb` | Handbook 2016 | partie *Coalition Formation* (p. ~245) | MSZ 2013 ch. 15 *The Shapley Value* + ch. 17 *The Core* (a_confirmer) ; Shapley 1953 |
+| `GameTheory-15b-Lean-CooperativeGames-*.ipynb` | Handbook 2016 | partie *Coalition Formation* | MSZ 2013 ch. 15 (a_confirmer) ; Shapley 1953 ; cf. ancrage #19288 r86 |
+| `GameTheory-15c-CooperativeGames-*.ipynb` | Handbook 2016 | partie *Coalition Formation* | MSZ 2013 ch. 17-18 (a_confirmer) |
+
+**Avertissement — défaut biblio au 2026-10-05** : sur la machine worker po-2026, les fichiers `1994 - Osborne Rubinstein.pdf` (1.6 Mo, 0 pages extractibles par PyMuPDF) et `2009 - Shoham Leyton-Brown - Multiagent Systems.pdf` (4.1 Mo, 0 pages extractibles) sont **corrompus structurellement** (taille disque non-nulle, header PDF invalide). Les ancres OR94 ch. 2+ et Multiagent 2009 sont marquées `a_confirmer` tant qu'une copie lisible n'est pas réacquise sur le disque GDrive. Référence issue de signalement à ouvrir par le mainteneur.
 
 ### En ligne
 
