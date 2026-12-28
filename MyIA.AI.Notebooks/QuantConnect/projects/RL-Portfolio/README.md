@@ -5,7 +5,7 @@
 
 ## Description
 
-Projet de référence en optimisation de portefeuille par RL : la stratégie Q-Learning effective vit dans les notebooks (recherche documentée, baseline incluse), `main.py` reste un squelette de structure.
+Template/skeleton project for RL portfolio optimization.
 
 ## How to Run
 
@@ -16,7 +16,7 @@ Projet de référence en optimisation de portefeuille par RL : la stratégie Q-L
 
 | Metric | Value |
 |--------|-------|
-| Status | Reference implementation (Q-Learning dans les notebooks ; main.py squelette) |
+| Status | Template/skeleton (no active strategy) |
 
 ## Files
 
