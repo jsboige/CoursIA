@@ -15,4 +15,4 @@ require mathlib from git
 @[default_target]
 lean_lib «CompactnessLean» where
   -- Convention i18n #4980: glob the FR root + EN sibling (orphan-trap guard).
-  globs := #[.submodules `CompactnessLean] -- includes Basic + Basic_en
+  globs := #[.submodules `CompactnessLean] -- includes Basic, Basic_en, Section3, Section3_en, MathlibSmoke
