@@ -1,0 +1,19 @@
+== Actuariat-01 Prime pure et chargement (actuariat-01-prime-pure-et-chargement.yaml)
+   OK         prime_risque_crra: csharp=10.9, python=10.9, rust=10.9
+   OK         es_a_auto: csharp=1799.0, python=1799.0, rust=1799.0
+   OK         pi_b_rc_med: csharp=8241.0, python=8241.0, rust=8241.0
+   OK         proba_depasse_a_auto: csharp=0.322, python=0.322, rust=0.314
+   OK         proba_depasse_b_rc_med: csharp=0.047, python=0.05, rust=0.049
+   OK         ln_median_1e6: csharp=8236.0, python=8245.0, rust=8267.0
+   OK         ln_median_1e3: csharp=8392.0, python=8477.0, rust=8981.0
+   OK         sinistres_jeune: csharp=11.0, python=9.0, rust=12.0
+   OK         lam_moyenne_jeune: csharp=0.0591, python=0.0499, rust=0.064
+   OK         lam_moyenne_mature: csharp=0.0435, python=0.0485, rust=0.0477
+   OK         lam_sd_jeune: csharp=0.0164, python=0.0147, rust=0.0171
+   OK         p_mult_a_auto: csharp=1599.3, python=1599.3, rust=1599.3
+   OK         ecart_conventions_b: csharp=91.6, python=91.6, rust=91.6
+   OK         disposition_payer_bon: csharp=6180.0, python=6180.0, rust=6180.0
+   OK         pi_mixte_tour0: csharp=9889.0, python=9889.0, rust=9889.0
+   OK         stub_exercice_1: csharp=compléter, python=compléter, rust=compléter
+
+1 conforme(s), 0 divergence(s)

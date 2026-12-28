@@ -1,0 +1,690 @@
+{
+ "head": "1d7d14ceb502be0871a3cb07a98e448ff81fcd37",
+ "n_legs": 134,
+ "n_names": 134,
+ "latest": {
+  "!pip install HIGH delta guard (#6314)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:02Z"
+  },
+  "ADK runtime contracts (18)": {
+   "conclusion": "skipped",
+   "started_at": "2026-12-28T03:43:11Z"
+  },
+  "Always-on commenters -- 3 organes, 1 checkout": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:43:13Z"
+  },
+  "Always-on guards -- 20 organes, 1 checkout": {
+   "conclusion": "failure",
+   "started_at": "2026-12-28T03:43:13Z"
+  },
+  "Always-on guards -- metadata + body": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:43:13Z"
+  },
+  "Audit README -> .ipynb links": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:07Z"
+  },
+  "Cell ID ratchet (base vs PR)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:52:05Z"
+  },
+  "Comment-density ratchet (base vs PR)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:52:09Z"
+  },
+  "Comment-density readability (advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:52:10Z"
+  },
+  "Companion coverage (ps1/sh + Setup bi-OS)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:52:06Z"
+  },
+  "Consecutive code cells >= 2 advisory (label, non-blocking)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:55Z"
+  },
+  "Density-anchor ratchet (base vs PR, advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:22Z"
+  },
+  "Detect notebook changes": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:43:13Z"
+  },
+  "Detect notebook changes (outputs-required)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:43:56Z"
+  },
+  "Duplicate-sections ratchet (base vs PR, advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:23Z"
+  },
+  "End-block answers (per-notebook, advisory)": {
+   "conclusion": "neutral",
+   "started_at": "2026-12-28T03:51:18Z"
+  },
+  "Every PR-added notebook carries a stable id": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:25Z"
+  },
+  "Exec-sequence ratchet (base vs PR)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:25Z"
+  },
+  "Exercice-solution HIGH delta guard (#8053)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:36Z"
+  },
+  "Extraction orphans (base vs PR)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:23Z"
+  },
+  "Factor-graph default labels ratchet (base vs PR)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:26Z"
+  },
+  "Figure rendering ratchet (base vs PR, advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:52:12Z"
+  },
+  "Flat directories census (advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:31Z"
+  },
+  "Gitleaks secret scanner": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:43:13Z"
+  },
+  "Gitleaks secret scanner (fork)": {
+   "conclusion": "skipped",
+   "started_at": "2026-12-28T03:43:11Z"
+  },
+  "Golden-set execution (H.7 P3)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:43:17Z"
+  },
+  "Identite d'ouverture de la PR (advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:43:48Z"
+  },
+  "Kernel drift guard (base vs PR)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:43:47Z"
+  },
+  "Library versions guard (#23073)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:58Z"
+  },
+  "Link-label agreement (per-notebook, advisory)": {
+   "conclusion": "neutral",
+   "started_at": "2026-12-28T03:51:48Z"
+  },
+  "Live-read freshness (committed output vs current source)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:52Z"
+  },
+  "Lot -- recherche du coupable": {
+   "conclusion": "skipped",
+   "started_at": "2026-12-28T03:43:11Z"
+  },
+  "Lot attribution tests": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:43:13Z"
+  },
+  "MD hierarchy HINT-AS-HEADING (base vs PR, bloquant)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:52:02Z"
+  },
+  "Markdown claims anchored to previous output (#11435 advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:43:54Z"
+  },
+  "Markdown deaccent advisory (per-notebook, label, non-blocking)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:45Z"
+  },
+  "Markdown table syntax advisory (label, non-blocking)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:56Z"
+  },
+  "Markdown-cell schema ratchet (base vs PR, #24090)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:53Z"
+  },
+  "Mermaid fill-without-color advisory (label, non-blocking)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:56Z"
+  },
+  "Miroir d'objets (hote)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:43:12Z"
+  },
+  "Naming canon advisory (#31801, non-blocking)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:31Z"
+  },
+  "No SVG broken-geometry (negative-dim) defect in changed notebooks": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:41Z"
+  },
+  "No SVG decimal-comma defect in changed notebooks": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:42Z"
+  },
+  "No SVG empty-display defect in changed notebooks": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:43Z"
+  },
+  "No bare cross-dir #load in changed notebooks": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:04Z"
+  },
+  "No cell-ordering regression in changed notebooks": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:52:03Z"
+  },
+  "No degenerate figure in changed notebooks": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:39Z"
+  },
+  "No enrich-quality regression in changed notebooks": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:26Z"
+  },
+  "No fabricated text output in changed notebooks": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:38Z"
+  },
+  "No local-path waiver bodies": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:33Z"
+  },
+  "No machine-path leak (NuGet banner) in changed notebooks": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:12Z"
+  },
+  "No markdown content loss in changed notebooks": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:44Z"
+  },
+  "No notebook health regression": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:40Z"
+  },
+  "No notebook plan loss in changed notebooks": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:52:07Z"
+  },
+  "No offscreen-flat SVG in changed notebooks": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:44Z"
+  },
+  "No twin_pairs.d component >150 chars (#15112)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:29Z"
+  },
+  "Notebook outputs required (H.4 schema)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:47Z"
+  },
+  "Obsolete chat model advisory (#22783)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:57Z"
+  },
+  "Obsolete chat model outputs advisory (#28606)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:58Z"
+  },
+  "Organ-duplication advisory (non-blocking)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:43:55Z"
+  },
+  "Output-collapse ratchet (base vs PR)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:38Z"
+  },
+  "Output-failure ratchet (base vs PR)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:37Z"
+  },
+  "Output-flood ratchet (base vs PR)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:37Z"
+  },
+  "PR gate": {
+   "conclusion": "failure",
+   "started_at": "2026-12-28T03:43:13Z"
+  },
+  "Papermill ratchet (base vs PR)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:52:04Z"
+  },
+  "Paragraph length > 2000 chars advisory (label, non-blocking)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:33Z"
+  },
+  "Pedagogy density baseline orphan guard (#13815, #16122)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:28Z"
+  },
+  "Provenance des carnets neufs (advisory)": {
+   "conclusion": "neutral",
+   "started_at": "2026-12-28T03:51:32Z"
+  },
+  "Reading-anchor advisory (lecture sans output, #16695)": {
+   "conclusion": "neutral",
+   "started_at": "2026-12-28T03:51:49Z"
+  },
+  "Render volume delta (#11656 advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:52:08Z"
+  },
+  "Repeated-prose advisory (per-notebook, non-blocking)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:46Z"
+  },
+  "Rich output as text ratchet (base vs PR, advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:52:11Z"
+  },
+  "Rust conformance (grandeurs-pivots vs jumeaux)": {
+   "conclusion": "failure",
+   "started_at": "2026-12-28T03:51:19Z"
+  },
+  "Rust notebook contract (:dep head, C.1, C.2)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:15Z"
+  },
+  "SVG html-only ratchet (base vs PR, advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:52:10Z"
+  },
+  "Scripts Tests (CPU)": {
+   "conclusion": "skipped",
+   "started_at": "2026-12-28T03:43:11Z"
+  },
+  "Series-denominator advisory (denominateur d'en-tete, #23678)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:52:02Z"
+  },
+  "Solution-leak HIGH delta (advisory, WARN phase, #8053)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:03Z"
+  },
+  "Source-collapse ratchet (base vs PR, advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:48Z"
+  },
+  "Source-output ratchet (advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:20Z"
+  },
+  "Split-reading ratchet (base vs PR)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:50Z"
+  },
+  "Static validation (H.1/H.3/C.1)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:43:32Z"
+  },
+  "Translation drift (read-only, advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:52:07Z"
+  },
+  "Translation hot-drift (base vs PR, advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:40Z"
+  },
+  "Twin alignment advisory (label, non-blocking)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:34Z"
+  },
+  "Twin attestation orphan gate (#27969)": {
+   "conclusion": "failure",
+   "started_at": "2026-12-28T03:51:28Z"
+  },
+  "Twin index collision gate (#23208)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:29Z"
+  },
+  "Twin parity audit (#8057)": {
+   "conclusion": "failure",
+   "started_at": "2026-12-28T03:43:13Z"
+  },
+  "Twin parity talk (Rust and CSharp twins, advisory)": {
+   "conclusion": "neutral",
+   "started_at": "2026-12-28T03:51:15Z"
+  },
+  "Uncommented code (#26690)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:52:09Z"
+  },
+  "Verdict on invalid measurement (empty or HTTP-error response)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:54Z"
+  },
+  "_quarto.yml render list freshness (advisory)": {
+   "conclusion": "neutral",
+   "started_at": "2026-12-28T03:51:30Z"
+  },
+  "activity-leak": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:53Z"
+  },
+  "cell-source-parses": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:52:04Z"
+  },
+  "check-links": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:35Z"
+  },
+  "check-nav-chain": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:06Z"
+  },
+  "check-nav-coverage (advisory, #24224)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:06Z"
+  },
+  "check-navlinks": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:05Z"
+  },
+  "check_interp_positioning.py": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:08Z"
+  },
+  "check_notebook_link_render.py (advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:35Z"
+  },
+  "control-chars-in-cells-guard": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:50Z"
+  },
+  "encoding-corruption-guard": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:52:00Z"
+  },
+  "eol-blob-guard": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:52Z"
+  },
+  "fast-lane (ombre): Cell-ordering MED advisory ratchet (base vs PR)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:17Z"
+  },
+  "fast-lane (ombre): Dependency manifest freshness (advisory, non-blocking)": {
+   "conclusion": "neutral",
+   "started_at": "2026-12-28T03:51:16Z"
+  },
+  "fast-lane (ombre): Exercises ratchet advisory (base vs PR, #32039)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:14Z"
+  },
+  "fast-lane (ombre): H1 hygiene scan (changed notebooks, advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:52:13Z"
+  },
+  "fast-lane (ombre): H1 ordinal agreement (changed notebooks, advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:52:12Z"
+  },
+  "fast-lane (ombre): Palier advisory (base vs PR, #32039)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:14Z"
+  },
+  "fast-lane (ombre): Prose strata delta advisory": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:21Z"
+  },
+  "fast-lane (ombre): Prose walls census (advisory, non-blocking)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:21Z"
+  },
+  "fast-lane (ombre): Prose-numbers vs outputs ratchet (base vs PR, advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:13Z"
+  },
+  "fast-lane (ombre): accretion-advisory": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:11Z"
+  },
+  "fast-lane (ombre): duplicate-notebook-index-guard": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:09Z"
+  },
+  "fast-lane (ombre): hr-substitution-guard": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:04Z"
+  },
+  "fast-lane (ombre): kernel-suffix-canon-guard": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:10Z"
+  },
+  "fast-lane (ombre): slot-reservation-guard": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:11Z"
+  },
+  "interval-kind-consistency-guard": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:46Z"
+  },
+  "latex-control-chars": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:52:06Z"
+  },
+  "markdown-rendering guard (main-repo notebooks)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:08Z"
+  },
+  "math-render": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:27Z"
+  },
+  "papermill machine paths (delta vs base)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:52:01Z"
+  },
+  "path-length ratchet (added paths <= 160 chars)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:19Z"
+  },
+  "perimeter review guard (#11268)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:43:47Z"
+  },
+  "probeAddresses banner guard (main-repo notebooks)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:01Z"
+  },
+  "prose-counts": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:03Z"
+  },
+  "qc-mcp-lite suite (113)": {
+   "conclusion": "skipped",
+   "started_at": "2026-12-28T03:43:11Z"
+  },
+  "readme-notebook-coverage": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:52:00Z"
+  },
+  "scan_md_hierarchy drift (advisory)": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:43:55Z"
+  },
+  "toplevel-series-guard": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:52:13Z"
+  },
+  "translation-golden-set-drift (advisory, non-blocking)": {
+   "conclusion": "neutral",
+   "started_at": "2026-12-28T03:51:55Z"
+  },
+  "twin-execution-heritage-guard": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:59Z"
+  },
+  "twin-parity-guard": {
+   "conclusion": "failure",
+   "started_at": "2026-12-28T03:51:51Z"
+  },
+  "validate-notebooks": {
+   "conclusion": "success",
+   "started_at": "2026-12-28T03:51:24Z"
+  }
+ },
+ "legs_per_name": {
+  "toplevel-series-guard": 1,
+  "fast-lane (ombre): H1 hygiene scan (changed notebooks, advisory)": 1,
+  "fast-lane (ombre): H1 ordinal agreement (changed notebooks, advisory)": 1,
+  "Figure rendering ratchet (base vs PR, advisory)": 1,
+  "Rich output as text ratchet (base vs PR, advisory)": 1,
+  "SVG html-only ratchet (base vs PR, advisory)": 1,
+  "Comment-density readability (advisory)": 1,
+  "Comment-density ratchet (base vs PR)": 1,
+  "Uncommented code (#26690)": 1,
+  "Render volume delta (#11656 advisory)": 1,
+  "No notebook plan loss in changed notebooks": 1,
+  "Translation drift (read-only, advisory)": 1,
+  "latex-control-chars": 1,
+  "Companion coverage (ps1/sh + Setup bi-OS)": 1,
+  "Cell ID ratchet (base vs PR)": 1,
+  "Papermill ratchet (base vs PR)": 1,
+  "cell-source-parses": 1,
+  "No cell-ordering regression in changed notebooks": 1,
+  "MD hierarchy HINT-AS-HEADING (base vs PR, bloquant)": 1,
+  "Series-denominator advisory (denominateur d'en-tete, #23678)": 1,
+  "papermill machine paths (delta vs base)": 1,
+  "encoding-corruption-guard": 1,
+  "readme-notebook-coverage": 1,
+  "twin-execution-heritage-guard": 1,
+  "Library versions guard (#23073)": 1,
+  "Obsolete chat model outputs advisory (#28606)": 1,
+  "Obsolete chat model advisory (#22783)": 1,
+  "Markdown table syntax advisory (label, non-blocking)": 1,
+  "Mermaid fill-without-color advisory (label, non-blocking)": 1,
+  "Consecutive code cells >= 2 advisory (label, non-blocking)": 1,
+  "translation-golden-set-drift (advisory, non-blocking)": 1,
+  "Verdict on invalid measurement (empty or HTTP-error response)": 1,
+  "Markdown-cell schema ratchet (base vs PR, #24090)": 1,
+  "activity-leak": 1,
+  "Live-read freshness (committed output vs current source)": 1,
+  "eol-blob-guard": 1,
+  "twin-parity-guard": 1,
+  "control-chars-in-cells-guard": 1,
+  "Split-reading ratchet (base vs PR)": 1,
+  "Reading-anchor advisory (lecture sans output, #16695)": 1,
+  "Link-label agreement (per-notebook, advisory)": 1,
+  "Source-collapse ratchet (base vs PR, advisory)": 1,
+  "Notebook outputs required (H.4 schema)": 1,
+  "interval-kind-consistency-guard": 1,
+  "Repeated-prose advisory (per-notebook, non-blocking)": 1,
+  "Markdown deaccent advisory (per-notebook, label, non-blocking)": 1,
+  "No markdown content loss in changed notebooks": 1,
+  "No offscreen-flat SVG in changed notebooks": 1,
+  "No SVG empty-display defect in changed notebooks": 1,
+  "No SVG decimal-comma defect in changed notebooks": 1,
+  "No SVG broken-geometry (negative-dim) defect in changed notebooks": 1,
+  "No notebook health regression": 1,
+  "Translation hot-drift (base vs PR, advisory)": 1,
+  "No degenerate figure in changed notebooks": 1,
+  "No fabricated text output in changed notebooks": 1,
+  "Output-collapse ratchet (base vs PR)": 1,
+  "Output-flood ratchet (base vs PR)": 1,
+  "Output-failure ratchet (base vs PR)": 1,
+  "Exercice-solution HIGH delta guard (#8053)": 1,
+  "check-links": 1,
+  "check_notebook_link_render.py (advisory)": 1,
+  "Twin alignment advisory (label, non-blocking)": 1,
+  "Paragraph length > 2000 chars advisory (label, non-blocking)": 1,
+  "No local-path waiver bodies": 1,
+  "Provenance des carnets neufs (advisory)": 1,
+  "Naming canon advisory (#31801, non-blocking)": 1,
+  "Flat directories census (advisory)": 1,
+  "_quarto.yml render list freshness (advisory)": 1,
+  "Twin index collision gate (#23208)": 1,
+  "No twin_pairs.d component >150 chars (#15112)": 1,
+  "Twin attestation orphan gate (#27969)": 1,
+  "Pedagogy density baseline orphan guard (#13815, #16122)": 1,
+  "math-render": 1,
+  "Factor-graph default labels ratchet (base vs PR)": 1,
+  "No enrich-quality regression in changed notebooks": 1,
+  "Exec-sequence ratchet (base vs PR)": 1,
+  "Every PR-added notebook carries a stable id": 1,
+  "validate-notebooks": 1,
+  "Extraction orphans (base vs PR)": 1,
+  "Duplicate-sections ratchet (base vs PR, advisory)": 1,
+  "Density-anchor ratchet (base vs PR, advisory)": 1,
+  "fast-lane (ombre): Prose strata delta advisory": 1,
+  "fast-lane (ombre): Prose walls census (advisory, non-blocking)": 1,
+  "Source-output ratchet (advisory)": 1,
+  "Rust conformance (grandeurs-pivots vs jumeaux)": 1,
+  "path-length ratchet (added paths <= 160 chars)": 1,
+  "End-block answers (per-notebook, advisory)": 1,
+  "fast-lane (ombre): Cell-ordering MED advisory ratchet (base vs PR)": 1,
+  "fast-lane (ombre): Dependency manifest freshness (advisory, non-blocking)": 1,
+  "Twin parity talk (Rust and CSharp twins, advisory)": 1,
+  "Rust notebook contract (:dep head, C.1, C.2)": 1,
+  "fast-lane (ombre): Palier advisory (base vs PR, #32039)": 1,
+  "fast-lane (ombre): Exercises ratchet advisory (base vs PR, #32039)": 1,
+  "fast-lane (ombre): Prose-numbers vs outputs ratchet (base vs PR, advisory)": 1,
+  "No machine-path leak (NuGet banner) in changed notebooks": 1,
+  "fast-lane (ombre): accretion-advisory": 1,
+  "fast-lane (ombre): slot-reservation-guard": 1,
+  "fast-lane (ombre): kernel-suffix-canon-guard": 1,
+  "fast-lane (ombre): duplicate-notebook-index-guard": 1,
+  "markdown-rendering guard (main-repo notebooks)": 1,
+  "check_interp_positioning.py": 1,
+  "Audit README -> .ipynb links": 1,
+  "check-nav-coverage (advisory, #24224)": 1,
+  "check-nav-chain": 1,
+  "check-navlinks": 1,
+  "No bare cross-dir #load in changed notebooks": 1,
+  "fast-lane (ombre): hr-substitution-guard": 1,
+  "prose-counts": 1,
+  "Solution-leak HIGH delta (advisory, WARN phase, #8053)": 1,
+  "!pip install HIGH delta guard (#6314)": 1,
+  "probeAddresses banner guard (main-repo notebooks)": 1,
+  "Detect notebook changes (outputs-required)": 1,
+  "scan_md_hierarchy drift (advisory)": 1,
+  "Organ-duplication advisory (non-blocking)": 1,
+  "Markdown claims anchored to previous output (#11435 advisory)": 1,
+  "Identite d'ouverture de la PR (advisory)": 1,
+  "Kernel drift guard (base vs PR)": 1,
+  "perimeter review guard (#11268)": 1,
+  "Static validation (H.1/H.3/C.1)": 1,
+  "qc-mcp-lite suite (113)": 1,
+  "Lot -- recherche du coupable": 1,
+  "Gitleaks secret scanner (fork)": 1,
+  "ADK runtime contracts (18)": 1,
+  "Scripts Tests (CPU)": 1,
+  "Detect notebook changes": 1,
+  "PR gate": 1,
+  "Golden-set execution (H.7 P3)": 1,
+  "Always-on guards -- 20 organes, 1 checkout": 1,
+  "Twin parity audit (#8057)": 1,
+  "Lot attribution tests": 1,
+  "Always-on commenters -- 3 organes, 1 checkout": 1,
+  "Gitleaks secret scanner": 1,
+  "Always-on guards -- metadata + body": 1,
+  "Miroir d'objets (hote)": 1
+ },
+ "latest_reds": [
+  "Always-on guards -- 20 organes, 1 checkout",
+  "PR gate",
+  "Rust conformance (grandeurs-pivots vs jumeaux)",
+  "Twin attestation orphan gate (#27969)",
+  "Twin parity audit (#8057)",
+  "twin-parity-guard"
+ ],
+ "residual_reds": [],
+ "missing_required": [],
+ "base": "main"
+}

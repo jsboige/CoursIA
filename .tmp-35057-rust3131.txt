@@ -1,0 +1,182 @@
+=== [21] code id=ce504730 ===
+
+// Propagation des posteriors vers la prime pure : pi devient une DISTRIBUTION
+fn echantillons_pi(lam: &[f64], post: &[(f64, f64)], n: usize) -> Vec<f64> {
+    (0..n.min(lam.len()).min(post.len()))
+        .map(|i| lam[i] * (post[i].0 + post[i].1 * post[i].1 / 2.0).exp())
+        .collect()
+}
+
+let pi_jeune = echantillons_pi(&lam_jeune, &sev_post_jeune, 4_000);
+let pi_mature = echantillons_pi(&lam_mature, &sev_post_mature, 4_000);
+for (nom, pi_s) in [("B_jeune", &pi_jeune), ("B_mature", &pi_mature)] {
+    let s = sorted(pi_s);
+    let cv = std_pop(pi_s) / mean(pi_s);
+    println!("{nom:<10} moyenne {:>7.0} | Q5 {:>7.0} | Q50 {:>7.0} | Q95 {:>7.0} | CV = {:.2}",
+        mean(pi_s), quantile(&s, 0.05), quantile(&s, 0.50), quantile(&s, 0.95), cv);
+}
+// Histogramme ASCII de la distribution de pi (jeune vs mature)
+let bins = 10usize;
+let max_pi = pi_jeune.iter().cloned().fold(0.0f64, f64::max).max(pi_mature.iter().cloned().fold(0.0f64, f64::max));
+for (nom, pi_s) in [("B_jeune", &pi_jeune), ("B_mature", &pi_mature)] {
+    let mut hist = vec![0usize; bins];
+    for &v in pi_s {
+        let idx = ((v / max_pi.max(1e-9)) * bins as f64) as usize;
+        hist[idx.min(bins - 1)] += 1;
+    }
+    let hmax = *hist.iter().max().unwrap() as f64;
+    println!("{nom} (max pi = {max_pi:.0}) :");
+    for (i, &h) in hist.iter().enumerate() {
+        println!("  [{:>7.0}..{:>7.0}] {:<24} {}", i as f64 * max_pi / bins as f64, (i + 1) as f64 * max_pi / bins as f64, bar(h as f64, hmax, 24), h);
+    }
+}
+println!("Le cabinet mature est plus resserré que le jeune ; les deux sont décalés par le tirage de l'historique (voir cellules 15 et 19).");
+
+--- output ---
+B_jeune    moyenne   16862 | Q5    8346 | Q50   15495 | Q95   30000 | CV = 0.44
+
+--- output ---
+B_mature   moyenne   10405 | Q5    7245 | Q50   10118 | Q95   14605 | CV = 0.22
+
+--- output ---
+B_jeune (max pi = 100186) :
+
+--- output ---
+  [      0..  10019] #####                    475
+
+--- output ---
+  [  10019..  20037] ######################## 2522
+
+--- output ---
+  [  20037..  30056] ########                 806
+
+--- output ---
+  [  30056..  40074] #                        150
+
+--- output ---
+  [  40074..  50093]                          29
+
+--- output ---
+  [  50093..  60112]                          11
+
+--- output ---
+  [  60112..  70130]                          1
+
+--- output ---
+  [  70130..  80149]                          3
+
+--- output ---
+  [  80149..  90167]                          2
+
+--- output ---
+  [  90167.. 100186]                          1
+
+--- output ---
+B_mature (max pi = 100186) :
+
+--- output ---
+  [      0..  10019] ######################   1925
+
+--- output ---
+  [  10019..  20037] ######################## 2068
+
+--- output ---
+  [  20037..  30056]                          7
+
+--- output ---
+  [  30056..  40074]                          0
+
+--- output ---
+  [  40074..  50093]                          0
+
+--- output ---
+  [  50093..  60112]                          0
+
+--- output ---
+  [  60112..  70130]                          0
+
+--- output ---
+  [  70130..  80149]                          0
+
+--- output ---
+  [  80149..  90167]                          0
+
+--- output ---
+  [  90167.. 100186]                          0
+
+--- output ---
+Le cabinet mature est plus resserré que le jeune ; les deux sont décalés par le tirage de l'historique (voir cellules 15 et 19).
+
+=== [26] code id=dbcf59a3 ===
+
+// Chargement de sécurité nécessaire pour couvrir un quantile de pi
+let quantiles = [0.50, 0.75, 0.95, 0.99];
+println!("{:<10} {:>9} {:>12} {:>12}", "portefeuille", "quantile", "c_securite", "P_associe");
+for (nom, pi_s) in [("B_jeune", &pi_jeune), ("B_mature", &pi_mature)] {
+    let base = mean(pi_s);
+    let s = sorted(pi_s);
+    for &q in &quantiles {
+        let c_safe = quantile(&s, q) / base - 1.0;
+        println!("{nom:<10} Q{:.0} {:>11.1}% {:>12.0}", q * 100.0, c_safe * 100.0, base * (1.0 + c_safe));
+    }
+}
+println!("Le Q95 du jeune cabinet exige un chargement de sécurité nettement supérieur au mature.");
+
+--- output ---
+portefeuille  quantile   c_securite    P_associe
+
+--- output ---
+B_jeune    Q50        -8.1%        15495
+
+--- output ---
+B_jeune    Q75        18.9%        20053
+
+--- output ---
+B_jeune    Q95        77.9%        30000
+
+--- output ---
+B_jeune    Q99       143.3%        41021
+
+--- output ---
+B_mature   Q50        -2.8%        10118
+
+--- output ---
+B_mature   Q75        12.2%        11673
+
+--- output ---
+B_mature   Q95        40.4%        14605
+
+--- output ---
+B_mature   Q99        65.0%        17173
+
+--- output ---
+Le Q95 du jeune cabinet exige un chargement de sécurité nettement supérieur au mature.
+
+=== [31] code id=f54f4bbe ===
+
+// Tableau de décision tarifaire
+let pi_auto = 0.80 * (1_200.0f64.ln() + 0.9f64.powi(2) / 2.0).exp();
+println!("{:<34} {:>8} {:>14} {:>16} {:>18}", "portefeuille", "pi", "incertitude", "c_securite_Q95", "P_commercial_10pc");
+println!("{:<34} {:>8.0} {:>14} {:>16} {:>18.0}", "A_auto (régime fréquentiste)", pi_auto, "param. connus", f64::NAN, pi_auto / 0.9);
+for (nom, pi_s) in [("B_rc_mature (régime bayésien)", &pi_mature), ("B_rc_jeune (régime bayésien)", &pi_jeune)] {
+    let s = sorted(pi_s);
+    let cv = std_pop(pi_s) / mean(pi_s);
+    let c95 = quantile(&s, 0.95) / mean(pi_s) - 1.0;
+    println!("{nom:<34} {:>8.0} {:>14} {:>15.0}% {:>18.0}", mean(pi_s), format!("CV = {:.0}%", cv * 100.0), c95 * 100.0, mean(pi_s) / 0.9);
+}
+
+--- output ---
+portefeuille                             pi    incertitude   c_securite_Q95  P_commercial_10pc
+
+--- output ---
+A_auto (régime fréquentiste)           1439  param. connus              NaN               1599
+
+--- output ---
+B_rc_mature (régime bayésien)         10405       CV = 22%              40%              11561
+
+--- output ---
+B_rc_jeune (régime bayésien)          16862       CV = 44%              78%              18736
+
+--- output ---
+
+exit=0

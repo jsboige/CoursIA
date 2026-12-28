@@ -1,0 +1,17 @@
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.6.0
+rootdir: D:\Dev\CoursIA-act01
+configfile: pytest.ini
+plugins: anyio-4.11.0, langsmith-0.14.0, asyncio-1.3.0, timeout-2.4.0, xdist-3.8.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 109 items
+
+..\CoursIA-act01\scripts\notebook_tools\tests\test_twin_registry_integrity.py . [  0%]
+............................................................             [ 55%]
+..\CoursIA-act01\scripts\tests\test_check_rust_conformance.py .......... [ 65%]
+...............................                                          [ 93%]
+..\CoursIA-act01\scripts\tests\test_check_rust_conformance_coverage.py . [ 94%]
+......                                                                   [100%]
+
+======================= 109 passed in 192.26s (0:03:12) =======================
+exit=0

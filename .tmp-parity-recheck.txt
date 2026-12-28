@@ -1,0 +1,4 @@
+[DRIFT] Actuariat-01 Prime pure et chargement (Probas/DecisionTheory/Actuariat, semantic)
+       - Rust a drift (content) : 491d8bf8 -> 3b4ab9b6
+
+Total : 1 paire(s) | OK=0 DRIFT=1 MISSING=0 NUMBERING-DRIFT=0

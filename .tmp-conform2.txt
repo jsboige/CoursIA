@@ -1,0 +1,260 @@
+{
+  "entries": [
+    {
+      "name": "Actuariat-01 Prime pure et chargement",
+      "source": "actuariat-01-prime-pure-et-chargement.yaml",
+      "missing": [],
+      "measures": [
+        {
+          "id": "prime_risque_crra",
+          "description": "Prime de risque décisionnelle CRRA (rho=0.5, W0=100 000 EUR) : valeur analytique identique dans les trois jumeaux.",
+          "reference": "python",
+          "tolerance": 0.01,
+          "values": {
+            "csharp": 10.9,
+            "python": 10.9,
+            "rust": 10.9
+          },
+          "absent": {},
+          "absent_checks": {},
+          "failures": [],
+          "status": "OK"
+        },
+        {
+          "id": "es_a_auto",
+          "description": "Espérance de sévérité E[S] d'A_auto (médiane 1 200 EUR, sigma_log 0.9) : exp(mu + sigma^2/2).",
+          "reference": "python",
+          "tolerance": 1.0,
+          "values": {
+            "csharp": 1799.0,
+            "python": 1799.0,
+            "rust": 1799.0
+          },
+          "absent": {},
+          "absent_checks": {},
+          "failures": [],
+          "status": "OK"
+        },
+        {
+          "id": "pi_b_rc_med",
+          "description": "Prime pure de B_rc_med (lambda 0.05, médiane 90 000 EUR, sigma_log 1.1) : lambda x E[S].",
+          "reference": "python",
+          "tolerance": 1.0,
+          "values": {
+            "csharp": 8241.0,
+            "python": 8241.0,
+            "rust": 8241.0
+          },
+          "absent": {},
+          "absent_checks": {},
+          "failures": [],
+          "status": "OK"
+        },
+        {
+          "id": "proba_depasse_a_auto",
+          "description": "P(Y > pi) pour A_auto sur 20 000 assurés-années : grandeur stochastique, tolérance large ; les trois générateurs s'accordent sur la fréquence de dépassement (environ un tiers).",
+          "reference": "python",
+          "tolerance": 0.05,
+          "values": {
+            "csharp": 0.322,
+            "python": 0.322,
+            "rust": 0.314
+          },
+          "absent": {},
+          "absent_checks": {},
+          "failures": [],
+          "status": "OK"
+        },
+        {
+          "id": "proba_depasse_b_rc_med",
+          "description": "P(Y > pi) pour B_rc_med : presque tout le dépassement vient des rares sinistres lourds ; environ 5 % dans les trois jumeaux.",
+          "reference": "python",
+          "tolerance": 0.02,
+          "values": {
+            "csharp": 0.047,
+            "python": 0.05,
+            "rust": 0.049
+          },
+          "absent": {},
+          "absent_checks": {},
+          "failures": [],
+          "status": "OK"
+        },
+        {
+          "id": "ln_median_1e6",
+          "description": "Médiane des primes empiriques log-normales à n=1 000 000 assurés : la loi des grands nombres plaque la médiane sur pi dans les trois jumeaux.",
+          "reference": "python",
+          "tolerance": 100.0,
+          "values": {
+            "csharp": 8236.0,
+            "python": 8245.0,
+            "rust": 8267.0
+          },
+          "absent": {},
+          "absent_checks": {},
+          "failures": [],
+          "status": "OK"
+        },
+        {
+          "id": "ln_median_1e3",
+          "description": "Médiane des primes empiriques log-normales à n=1 000 assurés : déjà proche de pi, dispersion Monte Carlo tolérée.",
+          "reference": "python",
+          "tolerance": 800.0,
+          "values": {
+            "csharp": 8392.0,
+            "python": 8477.0,
+            "rust": 8981.0
+          },
+          "absent": {},
+          "absent_checks": {},
+          "failures": [],
+          "status": "OK"
+        },
+        {
+          "id": "sinistres_jeune",
+          "description": "Nombre de sinistres observés sur 3 ans (60 assurés, lambda 0.05) : grandeur stochastique d'ordre de grandeur, les trois générateurs produisent une poignée de sinistres.",
+          "reference": "python",
+          "tolerance": 5.0,
+          "values": {
+            "csharp": 11.0,
+            "python": 9.0,
+            "rust": 12.0
+          },
+          "absent": {},
+          "absent_checks": {},
+          "failures": [],
+          "status": "OK"
+        },
+        {
+          "id": "lam_moyenne_jeune",
+          "description": "Moyenne postérieure de lambda pour B_jeune : forme Gamma–Poisson 2 + somme observée, taux 40 + 60 x années ; les trois inférences (NUTS, Infer.NET, forme exacte) restent proches de 0.05.",
+          "reference": "python",
+          "tolerance": 0.015,
+          "values": {
+            "csharp": 0.0591,
+            "python": 0.0499,
+            "rust": 0.064
+          },
+          "absent": {},
+          "absent_checks": {},
+          "failures": [],
+          "status": "OK"
+        },
+        {
+          "id": "lam_moyenne_mature",
+          "description": "Moyenne postérieure de lambda pour B_mature (30 ans) : les trois inférences s'accordent à quelques millièmes près.",
+          "reference": "python",
+          "tolerance": 0.01,
+          "values": {
+            "csharp": 0.0435,
+            "python": 0.0485,
+            "rust": 0.0477
+          },
+          "absent": {},
+          "absent_checks": {},
+          "failures": [],
+          "status": "OK"
+        },
+        {
+          "id": "lam_sd_jeune",
+          "description": "Écart-type postérieur de lambda pour B_jeune : l'incertitude reste de l'ordre de 0.015 dans les trois inférences.",
+          "reference": "python",
+          "tolerance": 0.002,
+          "values": {
+            "csharp": 0.0164,
+            "python": 0.0147,
+            "rust": 0.0171
+          },
+          "absent": {},
+          "absent_checks": {},
+          "failures": [
+            "rust != python : 0.0171 vs 0.0147 (tolerance 0.002)"
+          ],
+          "status": "DIVERGENCE"
+        },
+        {
+          "id": "p_mult_a_auto",
+          "description": "Prime commerciale multiplicative de A_auto : pi / (1 - 0.10), convention identique dans les trois jumeaux.",
+          "reference": "python",
+          "tolerance": 0.05,
+          "values": {
+            "csharp": 1599.3,
+            "python": 1599.3,
+            "rust": 1599.3
+          },
+          "absent": {},
+          "absent_checks": {},
+          "failures": [],
+          "status": "OK"
+        },
+        {
+          "id": "ecart_conventions_b",
+          "description": "Écart entre conventions multiplicative et additive pour B_rc_med : valeur analytique identique dans les trois jumeaux.",
+          "reference": "python",
+          "tolerance": 0.05,
+          "values": {
+            "csharp": 91.6,
+            "python": 91.6,
+            "rust": 91.6
+          },
+          "absent": {},
+          "absent_checks": {},
+          "failures": [],
+          "status": "OK"
+        },
+        {
+          "id": "disposition_payer_bon",
+          "description": "Disposition à payer d'un bon risque (lambda 0.03 x E[S] x 1.25) : valeur analytique identique dans les trois jumeaux.",
+          "reference": "python",
+          "tolerance": 1.0,
+          "values": {
+            "csharp": 6180.0,
+            "python": 6180.0,
+            "rust": 6180.0
+          },
+          "absent": {},
+          "absent_checks": {},
+          "failures": [],
+          "status": "OK"
+        },
+        {
+          "id": "pi_mixte_tour0",
+          "description": "Prime pure du mélange au premier tour de la spirale d'antisélection (part de bons risques 0.50) : valeur analytique identique.",
+          "reference": "python",
+          "tolerance": 1.0,
+          "values": {
+            "csharp": 9889.0,
+            "python": 9889.0,
+            "rust": 9889.0
+          },
+          "absent": {},
+          "absent_checks": {},
+          "failures": [],
+          "status": "OK"
+        },
+        {
+          "id": "stub_exercice_1",
+          "description": "Exercice 1 laissé à compléter dans les trois jumeaux : les trois sorties annoncent l'exercice à compléter.",
+          "reference": "python",
+          "tolerance": 0.0,
+          "values": {
+            "csharp": "compléter",
+            "python": "compléter",
+            "rust": "compléter"
+          },
+          "absent": {},
+          "absent_checks": {},
+          "failures": [],
+          "status": "OK"
+        }
+      ],
+      "status": "DIVERGENCE",
+      "findings": [
+        "mesure lam_sd_jeune : rust != python : 0.0171 vs 0.0147 (tolerance 0.002)"
+      ]
+    }
+  ],
+  "conformes": 0,
+  "divergences": 1
+}
+exit=1

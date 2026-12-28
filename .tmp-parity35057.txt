@@ -1,0 +1,4 @@
+[OK] Actuariat-01 Prime pure et chargement (Probas/DecisionTheory/Actuariat, semantic)
+
+Total : 1 paire(s) | OK=1 DRIFT=0 MISSING=0 NUMBERING-DRIFT=0
+exit=0

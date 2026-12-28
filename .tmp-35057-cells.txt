@@ -1,0 +1,71 @@
+========================= Actuariat-01-Prime-Pure-Chargement-Python.ipynb
+--- [8] markdown id=23525ed4 ---
+### Interprétation — la loi composée confirme pi mais pas sa symétrie
+
+Deux faits structurants. (1) La moyenne empirique confirme la formule $\pi = \lambda\,\mathbb{E}[S]$ — le régime fréquentiste tient ses promesses quand les paramètres sont connus. (2) Mais $Y$ est **asymétrique à droite** : par assuré, la probabilité de dépasser la prime pure dépend très fortement du portefeuille — `P(Y > π) ≈ 0,322` pour A_auto (auto tous risques, un peu moins d'un tiers des années) et seulement `P(Y > π) ≈ 0,050` pour B_rc_med (RC médicale, une année sur vingt) ; quant au quantile 99,5, il monte à plusieurs fois $\pi$ dans les deux cas. Agrégé sur un grand portefeuille, la loi des grands nombres lisse une partie de cette variance — mais pas l'incertitude sur les paramètres eux-mêmes, qui est **systématique** : si $\lambda$ est sous-estimé, tous les assurés du portefeuille sont sous-tarifés *ensemble*. C'est la faille que le régime bayésien mesure.
+
+Au quantile 99,5, la note monte à 13 191 EUR pour A_auto et 362 316 EUR pour B_rc_med.
+
+--- [22] markdown id=f61b2b5d ---
+### Interprétation — la prime pure devient une distribution
+
+Le régime bayésien transforme la prime pure en **distribution** : le cabinet mature la connaît à quelques dizaines de pourcents près, le jeune cabinet nettement moins bien (lisez les CV dans la sortie). Autrement dit, pour le jeune cabinet, tarifer à la moyenne c'est accepter une chance sur vingt d'être sous-tarifé de la moitié de la prime. Et la distribution raconte une seconde histoire : le posterior mature est bien centré sur la valeur vraie (pointillé), celui du jeune cabinet est à la fois plus large et décalé ici vers le haut — neuf sinistres observés dont la médiane (104 k EUR) dépasse la médiane vraie (90 k) suffisent à décaler l'estimation. L'incertitude d'un petit historique n'est pas que de la dispersion, c'est aussi un risque de biais d'échantillonnage : tarifer sur trois ans d'expérience, c'est accepter les deux. La question devient commerciale : **comment fixer le chargement quand la volatilité de $\pi$ est grande ?**
+
+La sortie donne une moyenne de 12 315 EUR et un CV de 0,90 pour B_jeune, contre 6 363 EUR et un CV de 0,17 pour B_mature ; l'intervalle [Q5 ; Q95] passe de [3 810 ; 29 420] EUR à [4 826 ; 8 304] EUR.
+
+--- [32] markdown id=0f70e579 ---
+### Interprétation — la décision tarifaire change de régime
+
+La décision tarifaire diffère par régime : pour A_auto (paramètres stabilisés par le volume), le chargement commercial standard suffit ; pour le cabinet jeune, le chargement de sécurité nécessaire écrase la décomposition 5/3/2 — tarifer au standard, c'est subir un risque de sous-tarification systématique. Mais monter le chargement a un coût de marché : avant de conclure « gros chargement », il faut regarder la demande. C'est la **sensibilité au chargement** :
+
+Le tableau le chiffre : $\pi = 12\,315$ EUR avec un CV de 90 % et un chargement Q95 de 139 % pour le jeune cabinet, contre $\pi = 6\,363$ EUR, CV 17 % et 30 % pour le mature.
+
+--- [39] markdown id=d71483f9 ---
+## À retenir
+
+| Leçon | Mesure dans ce carnet |
+|---|---|
+| Trois primes, trois objets : la prime de risque, la prime pure, la prime commerciale | prime de risque décisionnelle : `10.9 EUR` pour un gain attendu de `1300.0 EUR` (équivalent certain `1289.1 EUR`) ; prime pure de A_auto : `pi = 1439` ; prime commerciale : `P_mult 1599.3`, `P_add 1583.3`, soit un `ecart_conventions` de `16.0` |
+| La prime pure ne dépend que de λ × E[S] : le risque peut venir de la fréquence ou de la gravité | A_auto : `0.80` sinistre/an, `E[S] (EUR) 1799`, `pi = 1439` ; B_rc_med : `0.05`, `164813`, `pi = 8241` — la prime pure est plus forte alors que la fréquence est plus faible |
+| En régime bayésien, la prime pure est une **distribution** : c'est l'incertitude qui coûte, pas la moyenne | 3 ans d'historique : `lam 0.0499` (sd `0.0147`), prime moyenne `12315`, `CV = 0.90` ; 30 ans : `lam 0.0485` (sd `0.0051`), prime moyenne `6363`, `CV = 0.17` |
+| Le chargement de sécurité se déduit du quantile choisi, pas d'un pourcentage | au quantile Q95 : `c_securite 138.9` pour B_jeune (prime associée `29422.0`) contre `30.5` pour B_mature (prime associée `8304.0`) |
+| Monter le chargement vide le portefeuille de ses bons risques | la spirale fait passer `part_bons` de `0.500` à `0.025`, et `pi_mixte` de `9889` à `14584`, pour une disposition à payer de `6180 EUR/an` |
+
+**Ce que ce carnet ajoute à la série** : la prime n'est pas un nombre, c'est un **objet** — et chaque objet a son incertitude propre. La fréquence, la sévérité, le chargement et la spirale d'antisélection y sont mesurés dans la même unité (l'euro par an), ce qui permet de trancher tarifairement au lieu de comparer des formules.
+
+========================= Actuariat-01-Prime-Pure-Chargement-Rust.ipynb
+--- [8] markdown id=23525ed4 ---
+### Interprétation — la loi composée confirme pi mais pas sa symétrie
+
+Deux faits structurants. (1) La moyenne empirique confirme la formule $\pi = \lambda\,\mathbb{E}[S]$ — le régime fréquentiste tient ses promesses quand les paramètres sont connus. (2) Mais $Y$ est **asymétrique à droite** : par assuré, la probabilité de dépasser la prime pure dépend très fortement du portefeuille — la probabilité de dépasser la prime pure dépend très fortement du portefeuille (les valeurs exactes se lisent dans la sortie de la cellule 7) ; quant au quantile 99,5, il monte à plusieurs fois $\pi$ dans les deux cas. Agrégé sur un grand portefeuille, la loi des grands nombres lisse une partie de cette variance — mais pas l'incertitude sur les paramètres eux-mêmes, qui est **systématique** : si $\lambda$ est sous-estimé, tous les assurés du portefeuille sont sous-tarifés *ensemble*. C'est la faille que le régime bayésien mesure.
+
+Au quantile 99,5, la note monte à plusieurs fois la prime pure des deux portefeuilles (valeurs dans la sortie de la cellule 7).
+
+--- [22] markdown id=f61b2b5d ---
+### Interprétation — la prime pure devient une distribution
+
+Le régime bayésien transforme la prime pure en **distribution** : le cabinet mature la connaît à quelques dizaines de pourcents près, le jeune cabinet nettement moins bien (lisez les CV dans la sortie). Autrement dit, pour le jeune cabinet, tarifer à la moyenne c'est accepter une chance sur vingt d'être sous-tarifé de la moitié de la prime. Et la distribution raconte une seconde histoire : le posterior du jeune cabinet est plus large et décalé par rapport à la valeur vraie — une poignée de sinistres observés dont la médiane peut dépasser la médiane vraie suffit à décaler l'estimation. L'incertitude d'un petit historique n'est pas que de la dispersion, c'est aussi un risque de biais d'échantillonnage : tarifer sur trois ans d'expérience, c'est accepter les deux. La question devient commerciale : **comment fixer le chargement quand la volatilité de $\pi$ est grande ?**
+
+La sortie donne une moyenne et un CV nettement plus grands pour B_jeune que pour B_mature ; l'intervalle [Q5 ; Q95] du jeune cabinet est plusieurs fois plus large (valeurs exactes dans la sortie de la cellule 21).] EUR.
+
+--- [32] markdown id=0f70e579 ---
+### Interprétation — la décision tarifaire change de régime
+
+La décision tarifaire diffère par régime : pour A_auto (paramètres stabilisés par le volume), le chargement commercial standard suffit ; pour le cabinet jeune, le chargement de sécurité nécessaire écrase la décomposition 5/3/2 — tarifer au standard, c'est subir un risque de sous-tarification systématique. Mais monter le chargement a un coût de marché : avant de conclure « gros chargement », il faut regarder la demande. C'est la **sensibilité au chargement** :
+
+Le tableau le chiffre : le jeune cabinet a une prime moyenne nettement plus élevée, un CV plusieurs fois plus grand et un chargement Q95 très supérieur à celui du mature (valeurs exactes dans la sortie de la cellule 31).
+
+--- [39] markdown id=d71483f9 ---
+## À retenir
+
+| Leçon | Mesure dans ce carnet |
+|---|---|
+| Trois primes, trois objets : la prime de risque, la prime pure, la prime commerciale | prime de risque décisionnelle : `10.9 EUR` pour un gain attendu de `1300.0 EUR` (équivalent certain `1289.1 EUR`) ; prime pure de A_auto : `pi = 1439` ; prime commerciale : `P_mult 1599.3`, `P_add 1583.3`, soit un `ecart_conventions` de `16.0` |
+| La prime pure ne dépend que de λ × E[S] : le risque peut venir de la fréquence ou de la gravité | A_auto : `0.80` sinistre/an, `E[S] (EUR) 1799`, `pi = 1439` ; B_rc_med : `0.05`, `164813`, `pi = 8241` — la prime pure est plus forte alors que la fréquence est plus faible |
+| En régime bayésien, la prime pure est une **distribution** : c'est l'incertitude qui coûte, pas la moyenne | 3 ans d'historique : prime moyenne nettement supérieure et `CV` plusieurs fois plus grand que pour 30 ans (valeurs exactes dans la sortie de la cellule 21 ; les moyennes de $\lambda$ restent proches de 0,05) |
+| Le chargement de sécurité se déduit du quantile choisi, pas d'un pourcentage | au quantile Q95 : `c_securite` du jeune cabinet plusieurs fois celui du mature (valeurs exactes dans la sortie de la cellule 26) |
+| Monter le chargement vide le portefeuille de ses bons risques | la spirale fait passer `part_bons` de `0.500` à `0.025`, et `pi_mixte` de `9889` à `14584`, pour une disposition à payer de `6180 EUR/an` |
+
+**Ce que ce carnet ajoute à la série** : la prime n'est pas un nombre, c'est un **objet** — et chaque objet a son incertitude propre. La fréquence, la sévérité, le chargement et la spirale d'antisélection y sont mesurés dans la même unité (l'euro par an), ce qui permet de trancher tarifairement au lieu de comparer des formules.
+
+exit=0

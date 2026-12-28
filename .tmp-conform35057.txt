@@ -1,0 +1,8 @@
+entree introuvable : --entry 'Actuariat-01-Prime-Pure-Chargement-Rust' ne correspond a aucun triplet du registre (427 entree(s) declaree(s))
+{
+  "entries": [],
+  "conformes": 0,
+  "divergences": 0,
+  "error": "entree introuvable : Actuariat-01-Prime-Pure-Chargement-Rust"
+}
+exit=2

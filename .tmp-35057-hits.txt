@@ -1,0 +1,25 @@
+== Actuariat\Actuariat-01-Prime-Pure-Chargement-CSharp.ipynb
+== Actuariat\Actuariat-01-Prime-Pure-Chargement-Python.ipynb
+  SRC [6] markdown id=a8d2f8c9 :: ### | Interprétation | — | des | primes | pures | égales | par | des | chemins | opposés | La | prime | pure | d'auto | (~1 | 440 | EUR/an) | et | celle | de | RC | médicale | (~8 | 240 | EUR/an) | so
+  SRC [8] markdown id=23525ed4 :: ### | Interprétation | — | la | loi | composée | confirme | pi | mais | pas | sa | symétrie | Deux | faits | structurants. | (1) | La | moyenne | empirique | confirme | la | formule | $\pi | = | \lamb
+  SRC [16] markdown id=3326c4be :: La | sortie | fige | le | déséquilibre | d'expérience | entre | les | deux | cabinets | : | 9 | sinistres | en | 3 | ans | pour | B_jeune | (comptages | annuels | `[4, | 1, | 4]`) | contre | 87 | sini
+  SRC [22] markdown id=f61b2b5d :: ### | Interprétation | — | la | prime | pure | devient | une | distribution | Le | régime | bayésien | transforme | la | prime | pure | en | **distribution** | : | le | cabinet | mature | la | connaît
+  OUT [31] id=f54f4bbe: portefeuille | pi | incertitude | c_securite_Q95 | P_commercial_10pc | A_auto | (régime | fréquentiste) | 1439.0 | paramètres | connus | (régime | 1) | NaN | 15
+  SRC [36] markdown id=4bf07817 :: ### | Interprétation | — | la | spirale | d'antisélection | en | six | tours | Le | prix | au | mélange | dépasse | immédiatement | la | disposition | à | payer | des | bons | risques | : | ils | part
+== Actuariat\Actuariat-01-Prime-Pure-Chargement-Rust.ipynb
+  SRC [6] markdown id=a8d2f8c9 :: ### | Interprétation | — | des | primes | pures | égales | par | des | chemins | opposés | La | prime | pure | d'auto | (~1 | 440 | EUR/an) | et | celle | de | RC | médicale | (~8 | 240 | EUR/an) | so
+  SRC [8] markdown id=23525ed4 :: ### | Interprétation | — | la | loi | composée | confirme | pi | mais | pas | sa | symétrie | Deux | faits | structurants. | (1) | La | moyenne | empirique | confirme | la | formule | $\pi | = | \lamb
+  SRC [16] markdown id=3326c4be :: La | sortie | fige | le | déséquilibre | d'expérience | entre | les | deux | cabinets | : | une | poignée | de | sinistres | en | 3 | ans | pour | B_jeune | contre | beaucoup | plus | en | 30 | ans | 
+  SRC [22] markdown id=f61b2b5d :: ### | Interprétation | — | la | prime | pure | devient | une | distribution | Le | régime | bayésien | transforme | la | prime | pure | en | **distribution** | : | le | cabinet | mature | la | connaît
+  OUT [31] id=f54f4bbe: A_auto | (régime | fréquentiste) | 1439 | param. | connus | NaN | 1599
+  SRC [32] markdown id=0f70e579 :: ### | Interprétation | — | la | décision | tarifaire | change | de | régime | La | décision | tarifaire | diffère | par | régime | : | pour | A_auto | (paramètres | stabilisés | par | le | volume), | 
+  SRC [36] markdown id=4bf07817 :: ### | Interprétation | — | la | spirale | d'antisélection | en | six | tours | Le | prix | au | mélange | dépasse | immédiatement | la | disposition | à | payer | des | bons | risques | : | ils | part
+  SRC [39] markdown id=d71483f9 :: ## | À | retenir | | | Leçon | | | Mesure | dans | ce | carnet | | | |---|---| | | | Trois | primes, | trois | objets | : | la | prime | de | risque, | la | prime | pure, | la | prime | commerciale | 
+== Actuariat\Actuariat-02-Freq-Sev-Hierarchique-CSharp.ipynb
+== Actuariat\Actuariat-02-Freq-Sev-Hierarchique-Python.ipynb
+== Actuariat\Actuariat-03-Actuarial-Credibility-CSharp.ipynb
+== Actuariat\Actuariat-03-Actuarial-Credibility-Python.ipynb
+== Actuariat\Actuariat-04-Ruine-Lundberg-Python.ipynb
+  SRC [35] markdown id=1a18dcc4 :: *** | ## | En | synthèse | Le | chargement | (T1) | couvrait | le | coût | *attendu* | du | risque | ; | le | capital | couvre | ses | **trajectoires | défavorables**. | Ce | notebook | en | a | quant
+== Actuariat\Actuariat-05-Valeur-Info-Souscription-Python.ipynb
+exit=0
