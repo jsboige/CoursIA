@@ -74,7 +74,7 @@ Le choix, quand plusieurs devices sont admissibles : la **préférence explicite
 
 ## Trois règles de mesure qui ne vont pas de soi
 
-**L'union, pas la somme.** Deux fenêtres qui se recouvrent ne comptent qu'une fois. Sans cela, un device qui se réclame deux fois en parallèle compte double et le taux dépasse 100 %.
+**L'union, pas la somme.** Un second `held` publié pendant une réservation déjà ouverte prolonge la même fenêtre (`build_windows` ne la rouvre pas). La fonction d'union fusionne aussi les intervalles qui se recouvrent et ne les compte qu'une fois ; un témoin direct vérifie que `[10 h, 12 h)` et `[11 h, 13 h)` valent trois heures, pas quatre.
 
 **Une libération publiée tardivement ferme la fenêtre à la fin *annoncée*.** Mesure du 28/12 sur la référence : `myia-po-2023#gpu1` publie sa libération le 2026-12-03 pour un run annoncé le 2026-10-21 de 16:41 à 20:00 (« run terminé depuis, aucun processus de cette lane sur le device »). Sans cette règle, la fenêtre vaut 43 jours et le device paraît occupé 55,7 % du temps au lieu de 3 h 19. Le délai de publication n'est pas de l'occupation. Les fenêtres ainsi fermées sont **listées** dans le rapport : une correction silencieuse serait une triche.
 
@@ -122,9 +122,11 @@ Les trois entrées `grpo-qwen3-8b-seed-*` sont donc **remplacées** par quatre e
 | VRAM prévue pour le 9B | 11,0 Go (**estimation**, pas mesure) | 9,59 Go mesurés sur le 8B + 0,73 Go de poids NF4 supplémentaires (1,46 B paramètres × 0,5 octet), marge incluse |
 | durée d'une graine 9B | ~550 min (**estimation**) | `step_time` du smoke 9B (247,1 / 256,8 / 239,0 s) ; à recalibrer sur le wallclock du run complet |
 
-**RAM hôte : mesure en cours**, donc pas de `ram_gib` déclaré pour les graines 9B. Le smoke Qwen3-8B démarré le 28/12 à 20:35Z est échantillonné toutes les 2 s (pic RSS de son arbre de processus et disponibilité hôte). À 20:53Z, le processus était encore en cours ; les valeurs provisoires (pic RSS ~5,2 Go, disponibilité hôte 40,7 → 29,4 Go) ne sont **pas** une mesure finale du besoin du job et incluent la variation de charge du reste de l'hôte. La porte `check_memory_headroom.ps1 -NeedGB N` ne sera interrogée pour le lancement complet qu'après un besoin mesuré ; pas d'admission sur une estimation présentée comme une mesure.
+**RAM hôte : smoke terminé, besoin du 9B toujours inconnu.** Le smoke Qwen3-8B seed 0 (3 pas) démarré le 28/12 à 20:35Z a été échantillonné toutes les 2 s. Le CSV et son résumé concordent : pic RSS de l'arbre **16 938,5 MiB** (échantillon à `t=40,8 s`), disponibilité hôte **40,50 → 23,88 Go**, soit une baisse observée de **16,61 Go**. Cette baisse peut inclure les variations d'autres charges de l'hôte ; elle ne constitue pas une mesure propre au Qwen3.5-9B.
 
-La capacité GPU n'est pas le facteur unique : la porte mémoire de l'hôte décide selon la marge restante, et reste à vérifier avec le besoin réel.
+La porte `check_memory_headroom.ps1 -NeedGB 16.61` rend **ORANGE** au contrôle effectué le 28/12 : 35,2 Go disponibles, 18,6 Go restants après ce besoin, sous le plancher de 24,9 Go. Le smoke 8B ne justifie donc ni admission d'un run complet ni la déclaration de `ram_gib` pour les quatre graines 9B. Elles restent bloquées jusqu'à une mesure pertinente pour le 9B et un verdict VERT sur son besoin déclaré.
+
+Le smoke n'est pas présenté comme un résultat d'apprentissage : ses trois pas donnent `grad_norm` nul sur les deux premiers et 0,1201 au troisième, avec `clipped_ratio` de 0,9062 ; l'évaluation après smoke est à `reward_mean` 0, comme avant.
 
 ### L'occupation dans la durée, jour par jour
 
@@ -180,7 +182,7 @@ Et il refuse, sur données réelles, le job ICT-25 du créneau du 29/12 :
 ## Ce que l'organe ne fait pas
 
 - Il ne **publie** rien dans le registre : il lit. La publication reste le geste de l'organe du registre (`debt_ledger.py append` puis `publish --git --emit`), qui seul calcule l'identifiant d'observation.
-- Il ne **décide** pas qu'un job est prêt : le fichier des jobs porte une condition `blocked` **nommée** (l'événement à attendre), et le plan ne dispense d'aucune.
+- Il ne **décide** pas qu'un job est prêt à partir d'une condition qu'il ne peut pas vérifier : si `blocked` est non vide, le plan rend `BLOCKED`, affiche la condition, et ne produit ni device, ni commande de réservation, ni commande de lancement. Quand la condition est levée, l'entrée doit être mise à jour avant qu'un nouveau plan puisse l'admettre.
 - Il ne **lance** rien : il sort le plan et la commande de réservation. Le lancement reste couvert par `run_guarded.py` (gate d'admission, `held` avant le premier appel CUDA, `released` au teardown).
 
 ## Voir aussi

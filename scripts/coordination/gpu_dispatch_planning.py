@@ -34,6 +34,7 @@ class Job:
     preferred_machine: str = ""
     actor: str = "myia-ai-01:CoursIA-2"
     tags: list[str] = field(default_factory=list)
+    blocked: str = ""
 
 
 @dataclass
@@ -53,6 +54,7 @@ class Assignment:
             "vram_gib": self.job.vram_gib,
             "est_minutes": self.job.est_minutes,
             "issue": self.job.issue,
+            "blocked": self.job.blocked,
             "device": self.device,
             "verdict": self.verdict,
             "reasons": self.reasons,
@@ -69,6 +71,7 @@ VERDICT_STALE = "STALE"
 VERDICT_EVIDENCE_STALE = "EVIDENCE_STALE"
 VERDICT_TOO_SMALL = "TOO_SMALL"
 VERDICT_MEMORY = "MEMORY_GATE"
+VERDICT_BLOCKED = "BLOCKED"
 
 
 def _device_admissibility(
@@ -256,6 +259,13 @@ def plan_jobs(
     assignments: list[Assignment] = []
     ordered = sorted(jobs, key=lambda j: (-j.priority, -j.vram_gib, j.job_id))
     for job in ordered:
+        if job.blocked:
+            assignments.append(Assignment(
+                job=job,
+                verdict=VERDICT_BLOCKED,
+                reasons=[f"condition bloquante : {job.blocked}"],
+            ))
+            continue
         refusals: list[str] = []
         admissible: list[tuple[DeviceState, list[str]]] = []
         for device in devices:

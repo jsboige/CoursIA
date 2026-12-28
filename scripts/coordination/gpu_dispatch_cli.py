@@ -37,6 +37,7 @@ def _load_jobs(path: Path) -> list[Job]:
             preferred_machine=str(entry.get("preferred_machine") or ""),
             actor=str(entry.get("actor") or "myia-ai-01:CoursIA-2"),
             tags=[str(t) for t in (entry.get("tags") or [])],
+            blocked=str(entry.get("blocked") or "").strip(),
         ))
     return jobs
 
@@ -161,7 +162,7 @@ def main(argv: list[str] | None = None) -> int:
                 # qui la fait basculer (un lot de 16 Go laisse 17 Go, sous le
                 # plancher de 24,9 Go, alors que l'etat courant est VERT).
                 for job in jobs:
-                    if job.ram_gib:
+                    if job.ram_gib and not job.blocked:
                         verdict = measure_memory_gate(args.memory_gate, job.ram_gib)
                         if verdict is not None:
                             memory_gates[job.job_id] = verdict

@@ -11,8 +11,8 @@ Ce qui est prouve :
 
 - une liberation **sans** `held` qui la precede ne compte **aucune**
   occupation (temoin negatif : un device jamais tenu n'a pas de taux) ;
-- deux fenetres qui se recouvrent ne sont comptees **qu'une fois** (le taux
-  d'un device ne peut pas depasser 100 %) ;
+- un second `held` pendant une reservation ouverte ne rouvre pas la fenetre ;
+- les intervalles qui se recouvrent sont fusionnes par l'union, sans double compte ;
 - une liberation publiee **tardivement** ferme la fenetre a la fin **annoncee**
   (le delai de publication n'est pas de l'occupation) ;
 - une fenetre **ouverte** (held sans liberation) compte jusqu'a la fin de la
@@ -86,25 +86,40 @@ def test_released_sans_held_ne_compte_aucune_occupation():
     assert gd.union_seconds(windows, since, until) == 0.0
 
 
-def test_fenetres_recouvrantes_comptees_une_seule_fois():
-    """TEMOIN NEGATIF : deux fenetres qui se recouvrent ne comptent pas double."""
+def test_reannonce_held_ne_rouvre_pas_la_fenetre():
+    """Un second held pendant la reservation active reste dans la meme fenetre."""
     observations = gd.parse_journal(_journal(
         _obs(state="held", observed="2026-12-01T10:00:00Z",
              started="2026-12-01T10:00:00Z", expected="2026-12-01T12:00:00Z"),
+        _obs(state="held", observed="2026-12-01T11:00:00Z",
+             started="2026-12-01T11:00:00Z", expected="2026-12-01T12:00:00Z"),
         _obs(state="released", observed="2026-12-01T12:00:00Z",
              started="2026-12-01T10:00:00Z", expected="2026-12-01T12:00:00Z"),
     ))
     windows = gd.build_windows(observations)
     assert len(windows) == 1
+    assert windows[0].start == gd.parse_ts("2026-12-01T10:00:00Z")
+    assert windows[0].end == gd.parse_ts("2026-12-01T12:00:00Z")
+
+
+def test_union_fusionne_deux_intervalles_recouvrants():
+    """Temoin negatif : l'union de [10,12) et [11,13) vaut trois heures."""
+    start = gd.parse_ts("2026-12-01T10:00:00Z")
+    windows = [
+        gd.Window(device="myia-ai-01#gpu2", start=start,
+                  end=gd.parse_ts("2026-12-01T12:00:00Z")),
+        gd.Window(device="myia-ai-01#gpu2", start=gd.parse_ts("2026-12-01T11:00:00Z"),
+                  end=gd.parse_ts("2026-12-01T13:00:00Z")),
+    ]
     since = gd.parse_ts("2026-12-01T00:00:00Z")
     until = gd.parse_ts("2026-12-02T00:00:00Z")
     busy = gd.union_seconds(windows, since, until)
-    assert busy == 2 * 3600.0
+    assert busy == 3 * 3600.0
     assert busy / (until - since).total_seconds() < 1.0
 
 
-def test_deux_fenetres_simultanees_ne_depassent_pas_24h_par_jour():
-    """Deux `held` qui se recouvrent : l'union borne la journee a 24 h."""
+def test_fenetre_quotidienne_reste_bornee_a_24h():
+    """La série journalière ne dépasse pas une journée pour une fenêtre unique."""
     observations = gd.parse_journal(_journal(
         _obs(state="held", observed="2026-12-01T08:00:00Z",
              started="2026-12-01T08:00:00Z", expected="2026-12-01T20:00:00Z"),
@@ -535,3 +550,29 @@ def test_jobs_sont_ordonnes_par_priorite_puis_par_taille():
     ]
     assignments = gd.plan_jobs(jobs, states, max_evidence_age_h=24.0)
     assert [a.job.job_id for a in assignments] == ["urgent", "gros", "petit"]
+
+
+def test_job_bloque_est_lu_et_ne_recoit_aucune_commande(tmp_path):
+    jobs_path = tmp_path / "jobs.json"
+    jobs_path.write_text(json.dumps({
+        "jobs": [{
+            "id": "sondes-m3-relecture",
+            "vram_gib": 5.0,
+            "cmd": "python run_probe.py",
+            "blocked": "PR #35380 non mergee",
+        }],
+    }), encoding="utf-8")
+
+    job = gd._load_jobs(jobs_path)[0]
+    states = _devices()
+    states[0].machine = "myia-ai-01"
+    states[0].evidence_age_h = 0.5
+    states[0].vram_gib = 24.0
+    assignment = gd.plan_jobs([job], states, max_evidence_age_h=24.0)[0]
+
+    assert assignment.verdict == gd.VERDICT_BLOCKED
+    assert assignment.device == ""
+    assert "PR #35380 non mergee" in assignment.reasons[0]
+    assert assignment.reservation == ""
+    assert assignment.launch == ""
+    assert assignment.to_dict()["blocked"] == "PR #35380 non mergee"
