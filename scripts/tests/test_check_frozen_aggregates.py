@@ -286,27 +286,19 @@ def test_suppression_de_carnet_excuse_la_perte_de_sa_cle(tmp_path):
     assert rc == w.EXIT_CLEAN, text
 
 
-def test_suppression_de_cle_sans_fichier_supprime_reste_rouge(tmp_path):
-    """TEMOIN NEGATIF : retirer une cle de la baseline SANS supprimer le
-    carnet reste rouge -- la suppression doit etre atteste par le diff."""
-    _make_rename_repo(tmp_path)
-    agg = tmp_path / "scripts" / "notebook_tools" / "pedagogy_density_baseline.json"
-    agg.write_text(json.dumps({"notebooks": {}}, indent=2), encoding="utf-8")
-    _commit_pr(tmp_path)
-    text, rc = w.verdict("main", "pr", tmp_path)
-    assert rc == w.EXIT_FROZEN_WRITE, text
-
-
-def test_suppression_de_carnet_avec_valeur_modifiee_reste_rouge(tmp_path):
-    """TEMOIN NEGATIF : supprimer un carnet mais modifier une autre valeur
-    reste rouge -- l'inversion doit redonner EXACTEMENT la base."""
+@pytest.mark.parametrize("supprime, cles", [(False, {}), (True, {"valeur": 999.0})],
+                         ids=["cle-retiree-carnet-garde", "carnet-supprime-valeur-changee"])
+def test_une_perte_de_cle_non_atteste_reste_rouge(tmp_path, supprime, cles):
+    """TEMOINS NEGATIFS : retirer la cle SANS supprimer le carnet, ou supprimer
+    le carnet en changeant sa valeur au lieu de la retirer. L'inversion doit
+    redonner EXACTEMENT la base."""
     nb_old = _make_rename_repo(tmp_path)
     agg = tmp_path / "scripts" / "notebook_tools" / "pedagogy_density_baseline.json"
-    old_key = nb_old.relative_to(tmp_path).as_posix()
-    data = json.loads(agg.read_text(encoding="utf-8"))
-    data["notebooks"] = {old_key: 999.0}  # valeur modifiee, cle conservee
-    agg.write_text(json.dumps(data, indent=2), encoding="utf-8")
-    _git(tmp_path, "rm", "-q", str(nb_old))
+    cle = nb_old.relative_to(tmp_path).as_posix()
+    agg.write_text(json.dumps({"notebooks": {cle: v for v in cles.values()}}, indent=2),
+                   encoding="utf-8")
+    if supprime:
+        _git(tmp_path, "rm", "-q", str(nb_old))
     _commit_pr(tmp_path)
     text, rc = w.verdict("main", "pr", tmp_path)
     assert rc == w.EXIT_FROZEN_WRITE, text
