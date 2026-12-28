@@ -1,0 +1,7 @@
+remote: 
+remote: Create a pull request for 'feature/35130-humour-prediction' on GitHub by visiting:        
+remote:      https://github.com/jsboige/CoursIA/pull/new/feature/35130-humour-prediction        
+remote: 
+To https://github.com/jsboige/CoursIA.git
+ * [new branch]              HEAD -> feature/35130-humour-prediction
+exit=0
