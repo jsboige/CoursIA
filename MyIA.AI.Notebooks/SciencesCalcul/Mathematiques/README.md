@@ -111,9 +111,9 @@ print(sum(x) + r["racine_carnets"], "carnets dont", r["racine_carnets"], "a la r
 print("moyenne", st.mean(x), "ecart-type", st.pstdev(x), "etendue", max(x) - min(x))'
 ```
 
-## La méthode — le contrat du carnet
+## Méthode — le contrat du carnet
 
-Le carnet suit le contrat en cinq points, hérité du hub :
+Le carnet suit le contrat en cinq points, hérité du hub ([Méthode — le contrat des cinq points](../README.md#méthode--le-contrat-des-cinq-points)) :
 
 - **Modèle** — il énonce ce qu'il calcule et à quelles hypothèses : contour fermé simple, singularités isolées, coupures rectilignes.
 - **Calcul** — il implémente l'algorithme, et il écrit pourquoi ses choix numériques sont ceux-là : le choix de l'ordre entier de la dérivée, et la substitution qui regularise l'intégrale.
