@@ -45,10 +45,10 @@
 //!   `make_regression`, qui rejoue celui de scikit-learn ;
 //! - [`pyrandom`] : module `random` de CPython (MT19937 amorce par
 //!   `init_by_array`), pour rejouer les tirages seedes des carnets Python ;
-//! - [`mcts`] : Monte Carlo Tree Search partage -- trait de jeu a somme nulle
-//!   (`ZeroSumGame`), noeud UCB1 (`MctsNode`), boucle a quatre phases (`Mcts`)
-//!   et politique de rollout (`RolloutPolicy`), que les carnets Rust de la
-//!   serie Search utilisent au lieu de recopier l'algorithme.
+//! - [`mcts`] : Monte Carlo Tree Search partage -- trait de jeu a somme
+//!   nulle (`JeuSommeNulle`), noeud UCB1 (`NoeudMcts`), boucle a quatre phases
+//!   (`Mcts`) et politique de rollout (`PolitiqueRollout`), que les carnets
+//!   Rust de la serie Search utilisent au lieu de recopier l'algorithme.
 
 pub mod isotonic;
 pub mod mcts;
