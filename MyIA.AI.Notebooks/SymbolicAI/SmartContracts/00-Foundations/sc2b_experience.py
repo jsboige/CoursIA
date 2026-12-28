@@ -71,6 +71,7 @@ import json
 import os
 import random
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -218,7 +219,8 @@ def _lancer_anvil_natif(web3):
         raise RuntimeError(
             f"le port {PORT} est deja pris par un processus que ce script n'a pas "
             "lance : arretez-le avant de relancer (une chaine deja utilisee "
-            "fausserait le rejeu).")
+            "fausserait le rejeu). S'il s'agit d'un anvil reste d'un lancement "
+            f'interrompu : pkill -f "anvil --port {PORT}"')
     descripteur, nom = tempfile.mkstemp(prefix="anvil_sandbox_", suffix=".log")
     journal_anvil = Path(nom)
     with os.fdopen(descripteur, "wb") as sortie:
@@ -859,6 +861,9 @@ async def main():
                         "series precedentes) : le plafond de 600 est global, "
                         "le compteur du processus est seme a cette valeur")
     args = p.parse_args()
+    if sys.platform != "win32":
+        # SIGTERM ne joue pas atexit : sortir proprement pour arreter anvil.
+        signal.signal(signal.SIGTERM, lambda *_: sys.exit(128 + signal.SIGTERM))
     if args.resultat:
         nom_resultat = Path(args.resultat)
         if nom_resultat.name != args.resultat or nom_resultat.suffix.lower() != ".jsonl":

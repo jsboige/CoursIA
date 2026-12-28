@@ -5,6 +5,7 @@ temporaire, et `web3` est remplace par une sonde TCP.
 """
 import importlib.util
 import os
+import signal
 import socket
 import subprocess
 import sys
@@ -109,6 +110,8 @@ def test_natif_lance_anvil_sans_wsl_puis_arrete_l_enfant(
     assert commandes == [[str(executable), "--port", str(experience.PORT),
                           "--host", "127.0.0.1", "--chain-id", "31337",
                           "-m", experience.MNEMONIC]]
+    # Le motif du message "port deja pris" designe bien la commande lancee.
+    assert f"anvil --port {experience.PORT}" in " ".join(commandes[0])
     processus, journal = experience._ANVIL
     experience.arreter_anvil()
     assert processus.poll() is not None
@@ -148,6 +151,52 @@ def test_anvil_absent_dit_quoi_installer(experience, monkeypatch):
     assert commandes == []
 
 
+PILOTE_SIGTERM = """
+import asyncio, sys, time
+sys.path.insert(0, sys.argv[1])
+import test_sc2b_anvil as essais
+
+spec = essais.importlib.util.spec_from_file_location("sc2b_sigterm", essais.SOURCE)
+module = essais.importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+faux = essais.ModuleType("web3")
+faux.Web3 = essais._FauxWeb3
+sys.modules["web3"] = faux
+module.PORT = int(sys.argv[2])
+module.URL = f"http://127.0.0.1:{module.PORT}"
+
+
+def mecanique():
+    module.lancer_anvil()
+    print(module._ANVIL[0].pid, flush=True)
+    time.sleep(60)
+
+
+module.mecanique = mecanique
+sys.argv = ["sc2b_experience.py", "--mecanique"]
+asyncio.run(module.main())
+"""
+
+
+@posix
+def test_sigterm_sort_en_143_et_arrete_anvil(experience, tmp_path):
+    _poser_anvil(tmp_path / "bin")
+    pilote = subprocess.Popen(
+        [sys.executable, "-B", "-c", PILOTE_SIGTERM,
+         str(Path(__file__).parent), str(experience.PORT)],
+        stdout=subprocess.PIPE, text=True)
+    try:
+        pid_anvil = int(pilote.stdout.readline())
+        pilote.send_signal(signal.SIGTERM)
+        assert pilote.wait(timeout=20) == 143
+        with pytest.raises(ProcessLookupError):
+            os.kill(pid_anvil, 0)
+    finally:
+        pilote.kill()
+        pilote.wait()
+        pilote.stdout.close()
+
+
 @posix
 def test_port_deja_pris_par_un_autre_est_refuse(experience, monkeypatch, tmp_path):
     _poser_anvil(tmp_path / "bin")
@@ -157,10 +206,11 @@ def test_port_deja_pris_par_un_autre_est_refuse(experience, monkeypatch, tmp_pat
     with socket.socket() as autre:
         autre.bind(("127.0.0.1", experience.PORT))
         autre.listen()
-        with pytest.raises(RuntimeError, match="deja pris"):
+        with pytest.raises(RuntimeError, match="deja pris") as erreur:
             experience.lancer_anvil()
 
     assert commandes == []
+    assert f'pkill -f "anvil --port {experience.PORT}"' in str(erreur.value)
 
 
 @posix
