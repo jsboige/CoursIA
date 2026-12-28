@@ -1,0 +1,24 @@
+date: '2026-12-28'
+by: myia-po-2027:CoursIA
+python_sha: b7f55fa0622d7396e0f5faa413fedbfeb391d4e8
+csharp_sha: baaf689a7208783012286030aa8cc9128470d71d
+content_python_sha: dd55a2e4f4a1e0ea28c66ebe85cb0f714630cbe594d8945fd0949c560db706c8
+content_csharp_sha: 08ea369a949420e618bb959a93b5b75cd906e7626d755aa441f2dedc43425166
+rust_sha: 89116fca2010db103bad43227070c3c21db6337f
+content_rust_sha: 3c3107e2962bba9001add261bd689674d2afd52f032f86a683b8dab69c4e2cdc
+reason: 'Troisieme cote ajoutee a la paire (#32845 (station 4)) : Z3-01-Introduction-Rust.ipynb,
+  kernel evcxr, 46 cellules, 17 de code, execute de bout en bout (0 erreur). PORTAGE
+  RUST (station 4 du lot #32845) : ajout du troisieme cote Z3-01-Introduction-Rust,
+  kernel evcxr, execute de bout en bout (46 cellules, 17 de code, 0 erreur). MEMES
+  SORTIES QUE LE JUMEAU PYTHON sur les cellules de contenu (partages, modele x = 9
+  / y = 1, contradiction, unknown + timeout, menteur, connecteurs, fractions exactes,
+  optimisation, glouton contre optimum, exercices). ECARTS DECLARES : banniere d''environnement
+  (libz3 4.13.3 contre le paquet PyPI z3-solver 4.16.0) ; triplet de l''exemple guide
+  1 dependent de la version de Z3 (12, 16, 20 contre 6, 8, 10) ; ordre de restitution
+  du modele (valeurs identiques) ; figures matplotlib en PNG remplacees par des SVG
+  plotters ; cout de recompilation evcxr par cellule. Registre rust_conformance.d/z3-01-introduction.yaml
+  : 32 mesures a tolerance 0, cote C# declare absent ou compare sur les grandeurs
+  qu''il porte. Cote C# inchange. Cote Python : seul le lien `jumeau Rust` de la navigation
+  est ajoute (markdown seul, 0 cellule de code, 0 sortie, 0 execution_count). Cote
+  C# inchange.'
+audit_kind: measured
