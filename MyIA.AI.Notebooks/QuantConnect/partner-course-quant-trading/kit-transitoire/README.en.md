@@ -157,13 +157,13 @@ kit-transitoire/
   README.md
   01-ML-RandomForest/
     main.py           # QC Cloud strategy
-    research.ipynb    # QuantBook research notebook
+    QCPartner-01-Research-ML-RandomForest-Python.ipynb    # QuantBook research notebook
   02-ML-XGBoost/
     main.py
-    research.ipynb
+    QCPartner-01-Research-ML-XGBoost-Python.ipynb
   03-Framework-Composite/
     main.py
-    research.ipynb
+    QCPartner-01-Research-Framework-Composite-Python.ipynb
 ```
 
 ## Execution
@@ -177,10 +177,10 @@ Each `main.py` runs directly on QuantConnect Cloud:
 
 ### Research Notebooks
 
-The `research.ipynb` notebooks use `QuantBook` and require the QC Lab environment:
+The research notebooks (`QCPartner-01-Research-ML-RandomForest-Python.ipynb`, `QCPartner-01-Research-ML-XGBoost-Python.ipynb`, `QCPartner-01-Research-Framework-Composite-Python.ipynb`) use `QuantBook` and require the QC Lab environment:
 1. Open the project in QC Lab
 2. Create a notebook in the project
-3. Copy the content from research.ipynb
+3. Copy the content from the research notebook (`QCPartner-01-Research-*.ipynb`)
 4. Execute cell by cell
 
 ## Comparison

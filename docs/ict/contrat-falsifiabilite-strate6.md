@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-01
+> REFERENCE — vivante — dernière révision 2026-12-27
 
 # Contrat de falsifiabilité de la thèse unificatrice — strate 6
 
@@ -357,6 +357,51 @@ seed. Agrégat : `scripts/results/strate6_s1_aggregate.json` (verdict `ALTERITE_
 séries complètes `scripts/results/strate6_s1_sweep.jsonl` et
 `scripts/results/strate6_s1_consigne_scan.jsonl`. (Chemins vérifiés sur `main` au
 2026-11-29.)
+
+#### Note du 2026-12-27 — ce que `B` mesure (#35086)
+
+La clause 2 et le § 5.1 décrivent `B` comme la fraction de retours dans la zone de consigne
+« en ≤ τ pas ». Le banc mesure autre chose : l'**occupation finale**, c'est-à-dire la
+fraction des trajectoires dont l'état est dans la zone **après exactement** τ = 15 fenêtres.
+Une trajectoire qui entre dans la zone puis en sort compte comme un échec. Le texte
+pré-enregistré reste tel quel ; la précision s'ajoute ici.
+
+Les mêmes trajectoires (mêmes graines, même ordre d'appel) ont été relues avec trois
+mesures. `B` recalculé est égal, ligne à ligne, au sweep et au scan de consigne publiés.
+
+| Mesure | Question posée | Verdict de l'analyse pré-enregistrée (zone 0,10) |
+|---|---|---|
+| occupation finale (publiée) | dans la zone à τ ? | `ALTERITE_BUDGET_NULLE` |
+| premier passage | entré au moins une fois en ≤ τ fenêtres ? | `ALTERITE_BUDGET_NULLE` |
+| maintien | entré et jamais ressorti jusqu'à τ ? | `ALTERITE_BUDGET_NULLE` |
+
+**Aucun résultat ne change** : H1 à H4 restent hors bandes (H3 non calculable), H5 reste
+dans les bandes, et r\* (lu sur la courbe médiane) est identique pour les trois mesures. À la
+zone 0,10, le premier
+passage dépasse l'occupation finale d'au plus 0,05 sur les courbes médianes (316
+trajectoires sur 19 200 entrent puis sont dehors à τ) ; le maintien et l'occupation finale
+ont les mêmes médianes.
+
+**H1, lue au rayon 0,05, mesure le maintien et non le retour.** À ce rayon, plus petit que
+la zone, le point perturbé demandé est déjà dans la zone pour toutes les trajectoires, et
+le premier passage vaut 1,00 pour les 20 graines en MONO comme en COOP8 (ΔB = 0, IC 95 %
+[0 ; 0]) : sur le retour, H1 ne peut rien départager. Ce que l'occupation finale distingue
+est le fait de rester : en moyenne sur les graines, 0,88 en MONO contre 1,00 en COOP8
+(COOP8 au-dessus pour 6 graines, MONO au-dessus pour aucune). La médiane des écarts reste
+nulle.
+
+**Le seuil r\* dépend de la zone de consigne.** Les bandes pré-enregistrées ne valent qu'à
+la zone 0,10.
+
+| Zone de consigne | r\* k = 1 | r\* k = 2 | r\* k = 4 | r\* k = 8 |
+|---|---|---|---|---|
+| 0,05 | 0,25 | 0,10 | 0,10 | 0,10 |
+| 0,10 (pré-enregistrée) | non franchi | 0,15 | 0,15 | 0,15 |
+| 0,20 | non franchi | 0,35 | 0,35 | 0,35 |
+
+Calcul : `MyIA.AI.Notebooks/IIT/ICT-Series/ict/strate6_s1_trois_mesures.py`. Données :
+`scripts/results/strate6_s1_trois_mesures.jsonl` et agrégat
+`scripts/results/strate6_s1_trois_mesures_aggregate.json`.
 
 ### 6.2 J2 — substrat S2 : arrêté avant run, verdict `NON_DISCRIMINANT`
 
