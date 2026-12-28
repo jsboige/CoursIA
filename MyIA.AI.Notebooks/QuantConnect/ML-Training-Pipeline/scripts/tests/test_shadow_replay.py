@@ -18,6 +18,7 @@ import numpy as np
 import pytest
 
 from shadow_replay import (
+    _before_launch,
     append_row,
     due,
     fingerprint,
@@ -36,6 +37,7 @@ from shadow_replay import (
     qc_daily_equity,
     qc_entrypoint,
     qc_frozen_sessions,
+    qc_project_file,
     qc_publication_witness,
     replay_local,
     save_registry,
@@ -413,6 +415,31 @@ def test_plan_qc_rejects_reserved_params_and_empty_project(qc_repo, tmp_path):
         plan_qc(qc_repo, empty, "2025-11-14", tmp_path)
 
 
+def test_qc_project_file_keeps_modules_and_drops_repo_tests():
+    for kept in ("main.py", "lib/signals.py", "significance.py", "testing_utils.py",
+                 "contest.py"):
+        assert qc_project_file(kept), kept
+    for dropped in ("tests/test_x.py", "tests/helpers.py", "lib/tests/x.py", "test_main.py",
+                    "lib/signals_test.py", "conftest.py", "notes.md", "data.csv"):
+        assert not qc_project_file(dropped), dropped
+
+
+def test_plan_qc_leaves_the_repo_tests_out(qc_repo, tmp_path):
+    # Cas btc-gate-settled (passe du 2026-12-01) : le projet QC gele ne porte pas les tests
+    # du depot ; les mettre au plan rendait le passage impossible sans ecrire sur le projet.
+    (qc_repo / "qcproj" / "tests").mkdir()
+    (qc_repo / "qcproj" / "tests" / "test_execution.py").write_text("import pytest\n",
+                                                                    encoding="utf-8")
+    (qc_repo / "qcproj" / "conftest.py").write_text("", encoding="utf-8")
+    (qc_repo / "qcproj" / "lib" / "signals_test.py").write_text("", encoding="utf-8")
+    _git(qc_repo, "add", "qcproj")
+    _git(qc_repo, "commit", "-q", "-m", "repo tests")
+    candidate = _qc_candidate(sha=_git(qc_repo, "rev-parse", "HEAD"))
+    plan = plan_qc(qc_repo, candidate, "2025-11-14", tmp_path / "plans")
+    assert sorted(f["name"] for f in plan["files"]) == ["lib/signals.py", "main.py"]
+    assert not (tmp_path / "plans" / "qc-demo" / "files" / "tests").exists()
+
+
 def test_qc_daily_equity_merges_series_in_session_order():
     days = _sessions("2025-10-01", 12)
     equity = _equity(12)
@@ -528,6 +555,59 @@ def test_ingest_qc_refuses_a_shifted_chart_whose_first_session_is_missing():
     with pytest.raises(ValueError, match="not the first session of the window"):
         ingest_qc(candidate, plan, _backtest(plan),
                   _chart(days[1:], _equity(4), shift=1), _live_benchmark(days[0], 12))
+
+
+def _crypto_passage():
+    """Candidate 7/7 gelee un vendredi, passee le samedi de la semaine suivante (16 seances)."""
+    days = _calendar_sessions("2025-10-31", 16)
+    candidate = _frozen(id="qc-crypto", kind="qc", sha=SHA, frozen_on=days[0],
+                        entrypoint="qcproj:4242", params={})[0]
+    plan = _qc_plan(candidate, pass_date=days[-1])
+    return days, candidate, plan, _chart(days, _equity(16)), _live_benchmark(days[0], 17)
+
+
+def test_ingest_qc_drops_the_unclosed_session_of_a_7_7_candidate():
+    # Cas btc-voltarget-base (passe du 2026-12-01) : le backtest lance le matin de D trace un
+    # point pour la seance D, qui n'est pas close. Ce point -- equite et couts -- sort avant
+    # le compte : 15 dates de cotation, 15 clotures gardees, la derniere celle de D-1.
+    days, candidate, plan, chart, benchmark = _crypto_passage()
+    backtest = _backtest(plan, tradeableDates=15, created=f"{days[-1]} 07:23:51")
+    row = ingest_qc(candidate, plan, backtest, chart, benchmark)
+    assert row["period_end"] == days[-2]
+    assert row["n_days"] == 14
+
+
+def test_ingest_qc_counts_every_point_traced_before_the_launch():
+    # Contre-epreuve : la coupe ne touche que les points posterieurs au lancement. Lance le
+    # lendemain du passage, le meme graphique garde ses 16 clotures et la borne
+    # `tradeableDates` refuse toujours le point de trop ; sans heure de lancement, rien
+    # n'est coupe.
+    days, candidate, plan, chart, benchmark = _crypto_passage()
+    day_after = str(dt.date.fromisoformat(days[-1]) + dt.timedelta(days=1))
+    for backtest in (_backtest(plan, tradeableDates=15, created=f"{day_after} 07:23:51"),
+                     _backtest(plan, tradeableDates=15)):
+        with pytest.raises(ValueError, match="16 equity points exceed 15 tradeable dates"):
+            ingest_qc(candidate, plan, backtest, chart, benchmark)
+
+
+def test_before_launch_keeps_the_point_traced_at_the_launch_instant():
+    # Charniere de la coupe : un point horodate a l'instant exact du lancement est garde
+    # (borne inclusive), le point suivant d'une seconde sort. Les deux formes de point du
+    # graphique QC (dict `x`/`y` et liste `[x, y]`) suivent la meme borne.
+    launch = dt.datetime(2026, 12, 1, 7, 23, 51, tzinfo=dt.timezone.utc)
+    t = int(launch.timestamp())
+    chart = {"name": "Strategy Equity", "series": {
+        "Equity": {"values": [{"x": t - 86400, "y": 1.0}, {"x": t, "y": 2.0},
+                              {"x": t + 1, "y": 3.0}]},
+        "Return": {"values": [[t - 86400, 0.1], [t, 0.2], [t + 1, 0.3]]},
+    }}
+    cut = _before_launch(chart, launch)
+    assert [v["x"] for v in cut["series"]["Equity"]["values"]] == [t - 86400, t]
+    assert [v[0] for v in cut["series"]["Return"]["values"]] == [t - 86400, t]
+    assert cut["name"] == "Strategy Equity"
+    # Une heure de lancement naive se lit en UTC.
+    naive = _before_launch(chart, launch.replace(tzinfo=None))
+    assert naive["series"] == cut["series"]
 
 
 def test_ingest_qc_accepts_short_window_ending_near_the_pass_date():

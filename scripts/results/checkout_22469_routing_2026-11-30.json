@@ -1,0 +1,491 @@
+{
+ "artifact": "checkout_22469_routing_2026-11-30",
+ "produit_par": "scripts/ci/measure_checkout_p90.py --hours 24 --sample 80 --seed 20261130",
+ "issue": "#22469",
+ "lane": "myia-ai-01:CoursIA-2",
+ "fenetre": {
+  "heures": 24,
+  "depuis": "2026-11-29T21:55:00Z",
+  "jusqu_a": "2026-11-30T21:55:00Z",
+  "couverte": {
+   "from": "2026-11-29T22:05:05Z",
+   "to": "2026-11-30T21:49:07Z"
+  },
+  "complete": true,
+  "note": "Toutes les pages filtrees ont ete lues ; les changements concurrents cote API restent possibles.",
+  "runs_dans_la_fenetre": 11666,
+  "runs_inspectes": 80,
+  "selection": {
+   "methode": "tirage_aleatoire_sans_remise",
+   "runs_dans_la_fenetre": 11666,
+   "runs_inspectes": 80,
+   "taux_inspection": 0.0069,
+   "graine": 20261130,
+   "facteur_extrapolation": 145.825,
+   "note": "Les runs inspectes sont un echantillon aleatoire de toute la fenetre. Les sommes par workflow se lisent a l'echelle de l'echantillon ; leur extrapolation globale est indicative. Les parts ne s'extrapolent pas."
+  }
+ },
+ "seuil_checkout_lent_min": 3.0,
+ "checkouts_lents": [
+  {
+   "workflow": "Always-on guards -- edited",
+   "run_id": 46420403604,
+   "job_id": 141853790351,
+   "checkout_min": 4.55,
+   "heal_min": 0.02,
+   "entree_min": 4.57,
+   "job_min": 5.83
+  }
+ ],
+ "part_du_checkout": {
+  "definition": "duree de l'etape de checkout / duree du job (completed_at - started_at du job ; attente du runner exclue)",
+  "tous_les_jobs": {
+   "jobs": 86,
+   "mediane": 0.147,
+   "p90": 0.779,
+   "checkout_min_somme": 31.22,
+   "job_min_somme": 271.5,
+   "part_du_temps_total": 0.115,
+   "ic95_mediane": [
+    0.001,
+    0.207
+   ]
+  },
+  "jobs_avec_etape_checkout": {
+   "jobs": 53,
+   "mediane": 0.286,
+   "p90": 0.785,
+   "checkout_min_somme": 31.22,
+   "job_min_somme": 185.35,
+   "part_du_temps_total": 0.168,
+   "ic95_mediane": [
+    0.207,
+    0.584
+   ]
+  },
+  "jobs_avec_checkout_sans_duree_de_job": 0,
+  "jobs_sans_duree_valide": 21,
+  "jobs_sans_duree_par_etat": {
+   "completed:skipped": 21
+  },
+  "jobs_mesures_par_conclusion": {
+   "cancelled": 4,
+   "failure": 3,
+   "success": 79
+  },
+  "jobs_checkout_sans_duree_valide": 0,
+  "parts_superieures_a_1": 0,
+  "par_pool": {
+   "definition": "repartition par pool de runners demande par le job (labels de l'API) ; la population des parts est celle des jobs AVEC une etape de checkout",
+   "jobs_par_pool": {
+    "hebergement": 58,
+    "self-hosted": 49
+   },
+   "self-hosted": {
+    "jobs": 20,
+    "mediane": 0.207,
+    "p90": 0.657,
+    "checkout_min_somme": 10.18,
+    "job_min_somme": 142.67,
+    "part_du_temps_total": 0.071,
+    "ic95_mediane": [
+     0.029,
+     0.478
+    ]
+   },
+   "hebergement": {
+    "jobs": 33,
+    "mediane": 0.584,
+    "p90": 0.811,
+    "checkout_min_somme": 21.03,
+    "job_min_somme": 42.68,
+    "part_du_temps_total": 0.493,
+    "ic95_mediane": [
+     0.259,
+     0.72
+    ]
+   },
+   "inconnu": {
+    "jobs": 0,
+    "mediane": null,
+    "p90": null,
+    "checkout_min_somme": 0.0,
+    "job_min_somme": 0.0,
+    "part_du_temps_total": null,
+    "ic95_mediane": null
+   }
+  },
+  "critere": {
+   "source": "#22469",
+   "seuil": 0.1,
+   "population_de_reference": "jobs_avec_etape_checkout",
+   "verdict": "NON ATTEINT",
+   "populations": {
+    "tous_les_jobs": {
+     "mediane": 0.147,
+     "ic95_mediane": [
+      0.001,
+      0.207
+     ],
+     "verdict": "NON ATTEINT",
+     "robustesse": "l'IC95 contient le seuil : le verdict ne tient pas"
+    },
+    "jobs_avec_etape_checkout": {
+     "mediane": 0.286,
+     "ic95_mediane": [
+      0.207,
+      0.584
+     ],
+     "verdict": "NON ATTEINT",
+     "robustesse": "l'IC95 exclut le seuil par le haut : le verdict tient"
+    }
+   },
+   "regle": "verdict sur la mediane ponctuelle ; l'IC95 (bootstrap par run) dit si la conclusion tient"
+  }
+ },
+ "par_workflow": {
+  "colonnes": [
+   "workflow",
+   "jobs",
+   "checkout_med_min",
+   "checkout_p90_min",
+   "checkout_max_min",
+   "checkout_min_somme",
+   "job_min_somme",
+   "checkout_share_du_temps"
+  ],
+  "note": "echelle de l'echantillon (80 runs sur 11666) ; les parts ne s'extrapolent pas",
+  "lignes": [
+   [
+    "Always-on guards -- edited",
+    7,
+    0.15,
+    0.15,
+    4.55,
+    5.18,
+    40.8,
+    0.127
+   ],
+   [
+    "Notebook Validation",
+    3,
+    1.03,
+    1.03,
+    1.22,
+    3.25,
+    4.1,
+    0.793
+   ],
+   [
+    "Secret Scan (controls)",
+    4,
+    0.68,
+    0.93,
+    0.95,
+    2.57,
+    3.6,
+    0.713
+   ],
+   [
+    "Scripts & Notebook-Tools Tests",
+    6,
+    1.2,
+    1.2,
+    1.22,
+    2.47,
+    37.95,
+    0.065
+   ],
+   [
+    "Notebook Math Render",
+    3,
+    0.98,
+    0.98,
+    1.03,
+    2.2,
+    2.73,
+    0.805
+   ],
+   [
+    "PR gate",
+    3,
+    0.12,
+    0.12,
+    1.88,
+    2.05,
+    16.0,
+    0.128
+   ],
+   [
+    "Secret Scan",
+    6,
+    0.97,
+    0.97,
+    0.98,
+    1.98,
+    4.28,
+    0.463
+   ],
+   [
+    "Notebook Execution Required",
+    9,
+    0.58,
+    0.58,
+    0.95,
+    1.65,
+    6.47,
+    0.255
+   ],
+   [
+    "docs-transients-guard",
+    2,
+    0.78,
+    0.55,
+    1.0,
+    1.55,
+    3.25,
+    0.477
+   ],
+   [
+    "Always-on guards",
+    1,
+    1.37,
+    1.37,
+    1.37,
+    1.37,
+    7.13,
+    0.192
+   ],
+   [
+    "Always-on commenters",
+    2,
+    1.12,
+    1.12,
+    1.12,
+    1.12,
+    6.08,
+    0.184
+   ],
+   [
+    "pyodide-census-freshness",
+    1,
+    1.07,
+    1.07,
+    1.07,
+    1.07,
+    1.97,
+    0.542
+   ],
+   [
+    "Search-Automata-Tests",
+    1,
+    1.07,
+    1.07,
+    1.07,
+    1.07,
+    1.68,
+    0.634
+   ],
+   [
+    "Notebook Exec Sequence Ratchet",
+    2,
+    0.98,
+    0.98,
+    0.98,
+    0.98,
+    1.17,
+    0.843
+   ],
+   [
+    "Notebook Kernel Drift Guard",
+    2,
+    0.48,
+    0.05,
+    0.92,
+    0.97,
+    1.42,
+    0.682
+   ],
+   [
+    "perimeter-review-guard",
+    7,
+    0.12,
+    0.12,
+    0.12,
+    0.77,
+    3.45,
+    0.222
+   ],
+   [
+    "Validation Matrix",
+    2,
+    0.37,
+    0.08,
+    0.65,
+    0.73,
+    1.72,
+    0.427
+   ],
+   [
+    "Local path waiver guard",
+    5,
+    0.03,
+    0.05,
+    0.07,
+    0.18,
+    0.97,
+    0.19
+   ],
+   [
+    "ICT-Series Tests",
+    2,
+    0.03,
+    0.03,
+    0.03,
+    0.07,
+    74.02,
+    0.001
+   ],
+   [
+    "Twin attestation name guard",
+    1,
+    null,
+    null,
+    null,
+    0.0,
+    0.22,
+    0.0
+   ],
+   [
+    "Pedagogy Density Advisory",
+    6,
+    null,
+    null,
+    null,
+    0.0,
+    3.02,
+    0.0
+   ],
+   [
+    "quarto-render-list-freshness",
+    2,
+    null,
+    null,
+    null,
+    0.0,
+    1.9,
+    0.0
+   ],
+   [
+    "Enrich-quality gate",
+    4,
+    null,
+    null,
+    null,
+    0.0,
+    4.12,
+    0.0
+   ],
+   [
+    "Source-Output Ratchet",
+    4,
+    null,
+    null,
+    null,
+    0.0,
+    2.45,
+    0.0
+   ],
+   [
+    "Workflow Label-Paths Coverage Guard",
+    1,
+    null,
+    null,
+    null,
+    0.0,
+    1.17,
+    0.0
+   ],
+   [
+    "Creation provenance advisory",
+    2,
+    null,
+    null,
+    null,
+    0.0,
+    0.63,
+    0.0
+   ],
+   [
+    "Twin Parity Check",
+    2,
+    null,
+    null,
+    null,
+    0.0,
+    4.15,
+    0.0
+   ],
+   [
+    "Catalog Drift Check",
+    2,
+    null,
+    null,
+    null,
+    0.0,
+    2.68,
+    0.0
+   ],
+   [
+    "Twin attestation orphan gate",
+    2,
+    null,
+    null,
+    null,
+    0.0,
+    2.12,
+    0.0
+   ],
+   [
+    "Paragraph Length Advisory",
+    2,
+    null,
+    null,
+    null,
+    0.0,
+    1.57,
+    0.0
+   ],
+   [
+    "CodeQL",
+    4,
+    null,
+    null,
+    null,
+    0.0,
+    17.8,
+    0.0
+   ],
+   [
+    "Quarto Pages Deploy",
+    6,
+    null,
+    null,
+    null,
+    0.0,
+    10.77,
+    0.0
+   ],
+   [
+    "Mirror state advisory (PR)",
+    1,
+    null,
+    null,
+    null,
+    0.0,
+    0.13,
+    0.0
+   ]
+  ]
+ }
+}

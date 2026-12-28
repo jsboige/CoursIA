@@ -311,10 +311,9 @@ def test_support_d_un_recomptage_nul_vaut_none() -> None:
 def test_support_est_reconnu_pour_tout_pas_des_traces_reelles() -> None:
     """Aucun pas d'une regle connue ne rend ``support`` non defini.
 
-    Sur les six corpus du pilote : ``hidden_triple`` et ``hidden_quad``
-    n'apparaissent que dans ``Sudoku_top95``. Le jeu des regles rencontrees
-    est asserte egal a ``RULE_ORDER``, pour qu'une regression qui ne toucherait
-    qu'une regle rare ne passe plus entre deux corpus.
+    Sur les six corpus du pilote, ``avoidable_rectangle`` ne tire pas : son
+    support est controle sur des premisses sculptees dans un test distinct.
+    Les autres regles doivent toutes apparaitre dans les traces.
     """
     rules_seen = set()
     for name in CORPUS_PILOTE:
@@ -323,7 +322,22 @@ def test_support_est_reconnu_pour_tout_pas_des_traces_reelles() -> None:
                 rules_seen.add(pas.rule)
                 assert support(pas.rule, pas.step.premises, pas.before) is not None
                 assert support(pas.rule, pas.step.premises, pas.before) >= 1
-    assert rules_seen == set(InferenceSolver.RULE_ORDER)
+    assert rules_seen == set(InferenceSolver.RULE_ORDER) - {"avoidable_rectangle"}
+
+
+@pytest.mark.parametrize("rule", ["remote_pairs", "x_chain"])
+def test_support_regles_lot6_compte_les_cases_distinctes(rule: str) -> None:
+    premises = "chaine (0,0) (0,4) (4,4) (4,8) valeurs [1, 2]"
+    assert support(rule, premises, _state({})) == 4
+    assert support(rule, "aucune case citee", _state({})) is None
+
+
+@pytest.mark.parametrize("rule", ["xy_chain", "unique_rectangle",
+                                  "hidden_rectangle", "avoidable_rectangle"])
+def test_support_regles_lot5_compte_les_cases_distinctes(rule: str) -> None:
+    premises = "motif (0,0) (3,0) (0,1) (3,1) ; cible (3,1)"
+    assert support(rule, premises, _state({})) == 4
+    assert support(rule, "aucune case citee", _state({})) is None
 
 
 # ---------------------------------------------------------------------------

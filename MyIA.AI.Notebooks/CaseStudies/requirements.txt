@@ -19,3 +19,8 @@ rdflib>=7.0                   # RDF graph manipulation
 # Probabilistic Programming (CC2)
 pyro-ppl>=1.8                 # Pyro PPL
 torch>=2.0                    # PyTorch backend
+
+# Audit d'algorithme (cas Audit-Algorithme)
+scikit-learn>=1.4             # modele audite, metriques par sous-groupe
+shap>=0.44                    # attributions globales et par groupe
+lime>=0.2                     # explication locale d'un dossier

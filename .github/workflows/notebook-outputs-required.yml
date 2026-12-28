@@ -87,8 +87,21 @@ jobs:
           if [ -n "${{ github.event.inputs.notebook_paths }}" ]; then
             NOTEBOOKS="${{ github.event.inputs.notebook_paths }}"
           elif [ "${{ github.event_name }}" = "pull_request" ]; then
-            NOTEBOOKS=$(git diff --name-only --diff-filter=ACM \
-              origin/${{ github.base_ref }}...HEAD -- 'MyIA.AI.Notebooks/**/*.ipynb' || true)
+            # PR : diff contre la base.
+            # Un carnet RENOMME *et* MODIFIE par la meme PR sort en R<score> ;
+            # l'ancien filtre (A, C et M seuls) ecartait tout statut R, donc le
+            # carnet n'entrait dans aucun perimetre et la verification des
+            # sorties ne le voyait jamais (meme defaut que sur la porte voisine,
+            # elle corrigee par #29423 -- mesure fondatrice #29283). --name-status
+            # + --find-renames lit les renommages ; l'awk garde tout statut sauf
+            # un renommage PUR (R100) : un deplacement pur n'a pas change le
+            # contenu, donc il n'a pas pu gagner un defaut (#24068). Une COPIE
+            # garde sa place : c'est un fichier neuf du depot, meme si son
+            # contenu vient d'un autre, et l'organe la verifie aussi.
+            NOTEBOOKS=$(git -c core.quotePath=false diff --find-renames --name-status \
+              origin/${{ github.base_ref }}...HEAD -- 'MyIA.AI.Notebooks/**/*.ipynb' \
+              | awk -F'\t' '$1 ~ /^[ACMR]/ && $1 !~ /^R100$/ { print $NF }' \
+              || true)
           else
             # push to main : scan complet via git ls-tree du tree courant.
             NOTEBOOKS=$(git ls-tree -r --name-only HEAD -- 'MyIA.AI.Notebooks/**/*.ipynb' || true)

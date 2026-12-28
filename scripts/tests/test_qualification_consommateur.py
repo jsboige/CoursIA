@@ -43,20 +43,36 @@ def test_un_grain_propre_passe_la_qualification():
     assert clc._qualification_grain(_payload(), LANE, NOW) is None
 
 
-def test_une_issue_rendue_recentement_est_refusee():
-    """Une issue RENDUE par une autre lane il y a moins de 3 jours est
-    refusee : son motif (barriere, siege) vaut encore (fenetre RELACHEE).
+def test_une_issue_rendue_sans_condition_est_servable():
+    """#27726 : un [RELEASED] SANS condition ne refuse plus rien.
+
+    Il signifie « je rends la main » : le grain est prenable tout de suite,
+    par la porte comme par le tapis. La porte rendait `RELACHEE` sur ce cas
+    (fenetre de 3 jours) -- mesure du 30/11 sur cinq issues REELLES
+    (#26707, #28082, #28707, #28647, #28951) : toutes refusees avant,
+    aucune apres.
+    """
+    code_motif = clc._qualification_grain(
+        _payload(commentaires=[f"[RELEASED] lane {AUTRE} -- motif : bloque par X"]),
+        LANE, NOW)
+    assert code_motif is None
+
+
+def test_une_issue_rendue_avec_condition_est_refusee():
+    """Une remise de main qui porte `attend:` reste une PAUSE, et sans delai :
+    c'est la condition qui decide, pas le temps.
 
     C'est le cas que la voie legere ne peut plus voir -- elle classe sur
     metadonnees seules -- et que le consommateur doit voir.
     """
     code_motif = clc._qualification_grain(
-        _payload(commentaires=[f"[RELEASED] lane {AUTRE} -- motif : bloque par X"]),
+        _payload(commentaires=[f"[RELEASED] lane {AUTRE} -- en attente du GO\n"
+                               "attend: Q-c.2344a"]),
         LANE, NOW)
     assert code_motif is not None
     code, motif = code_motif
-    assert code == "RELACHEE"
-    assert "rendue par" in motif
+    assert code == "PAUSE"
+    assert "attend Q-c.2344a" in motif
 
 
 def test_une_issue_gelee_est_refusee():
@@ -82,7 +98,8 @@ def test_la_porte_refuse_le_check_et_donc_le_claim(capsysbinary):
     `[CLAIMED]` n'est pas poste (le `--claim` refuse de poster si le check
     rend autre chose que 0)."""
     rc = clc._run_check(
-        _payload(commentaires=[f"[RELEASED] lane {AUTRE} -- motif : bloque par X"]),
+        _payload(commentaires=[f"[RELEASED] lane {AUTRE} -- en attente du GO\n"
+                               "attend: Q-c.2344a"]),
         LANE, now=NOW)
     capture = capsysbinary.readouterr()
     assert rc == 1

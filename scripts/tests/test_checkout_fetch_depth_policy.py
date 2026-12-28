@@ -22,7 +22,8 @@ serait vert par defaut (le cas "organe qui ne voit rien").
 
 La liste `EXCEPTIONS` porte les sites qui auraient besoin des blobs (une
 justification ecrite est obligatoire pour y figurer) ; elle est vide au
-13/11/2026.
+13/11/2026, et compte depuis le 30/11/2026 une entree :
+`derived-pages-cron.yml`, dont le generateur Lean lit l'historique par chemin.
 """
 
 from __future__ import annotations
@@ -37,7 +38,20 @@ DOSSIER_WORKFLOWS = RACINE / ".github" / "workflows"
 
 # Sites autorises a garder `fetch-depth: 0` SANS filtre, avec la
 # justification ecrite de la raison (une exception sans motif est refusee).
-EXCEPTIONS: dict[str, str] = {}
+EXCEPTIONS: dict[str, str] = {
+    # Issue #28841 (voie 2, PR #29504) : la regeneration des pages a
+    # proprietaire sur `main` s'appuie sur `lean_material_map.py`, qui lit
+    # l'historique par chemin (`git log -1 --diff-filter=A` pour la colonne
+    # « Naissance »). Un clone partiel (`filter: blob:none`) ne fournirait
+    # pas ces blobs : chaque requete de naissance deviendrait un fetch reseau
+    # paresseux, dans un budget deja serre (621,8 s mesures pour le seul
+    # `--check` de la page Lean). Exception motivee, cf. issue #26383.
+    ".github/workflows/derived-pages-cron.yml": (
+        "lean_material_map.py lit l'historique par chemin (--diff-filter=A) : "
+        "un clone partiel transformerait chaque requete de naissance en fetch "
+        "reseau paresseux, dans un budget deja serre."
+    ),
+}
 
 # Une cle `fetch-depth: 0`, eventuellement suivi d'un commentaire de fin de
 # ligne (forme mesuree dans le depot : 4 sites).

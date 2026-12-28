@@ -41,8 +41,6 @@ Le litmus LIGHT est le **cœur anti-gaming** ([détail §7](../../docs/reference
 | **CONTENU** | `lean` · `qc` · `training` · `genai` · `notebook-python` · `notebook-dotnet` · `notebook-lean` · `slides` · `research-code` | une capacité, une preuve, un résultat, du matériel pédagogique — ce que le dépôt existe pour offrir |
 | **META** | `guard` · `tooling` · `ledger` · `docs` · `readme` · `test` · `refactor` | l'outillage, les garde-fous et la prose *autour* du contenu — nécessaire, jamais suffisant |
 
-Un genre META n'est pas inférieur, mais une flotte qui ne produit que du META construit un atelier sans rien y fabriquer ([détail §11](../../docs/reference/variation-protocol-detail.md)).
-
 **`slides`** : CONTENU si le grain écrit ou enrichit le deck ; sinon le genre du type de travail (gate CI de build → `guard`, script → `refactor`, convertisseur → `tooling`) — [détail §Levier B, L44](../../docs/reference/variation-protocol-detail.md).
 
 Un genre hors liste est un **alias** que le merge-gate normalise : pas une violation, le worker n'est ni repris ni HOLD. **Le GENRE est le TYPE DE TRAVAIL, jamais la famille où vivent les fichiers** : le composé `<famille>-<genre>` **se réduit toujours à sa tête** ; les synonymes se normalisent (table complète : [détail §Alias](../../docs/reference/variation-protocol-detail.md)).
@@ -66,8 +64,6 @@ Un genre hors liste est un **alias** que le merge-gate normalise : pas une viola
 - **G-VAR-1 — Plat principal DEEP, dans un genre de CONTENU.** La PR-plancher du cycle (R1 de proactive-coordination) **DOIT** être DEEP **et** porter un genre de la classe CONTENU. **Une LIGHT ne satisfait JAMAIS le plancher ; un genre META non plus, quel que soit son tier ; un MED non plus.** Le MED et le META restent **bienvenus au-delà** du plancher (sous budget G-VAR-2 pour leurs composantes LIGHT) : ce qui est exigé, c'est qu'**au moins un** grain DEEP de contenu porte le cycle ([détail §12.3](../../docs/reference/variation-protocol-detail.md)).
 
   **Consolider est du DEEP, et la priorité se règle au tapis (mandat user 2026-10-25).** Une consolidation de série déclare le genre des carnets qu'elle réorganise, comme un REPAIR hérite du genre de la PR réparée. Un carnet neuf reste DEEP, mais son tier ne le rend pas prioritaire : les issues de consolidation reviennent en tête du tapis, un EPIC qui étend une série au plus une fois ([détail §14](../../docs/reference/variation-protocol-detail.md)).
-
-  **#15793** : le plancher est **DEEP**, pas « DEEP ou MED » — motif et contre-poids anti-inflation (`TIER-INFLATION`) : [détail §12](../../docs/reference/variation-protocol-detail.md).
 
   **La sécheresse se mesure — [`scripts/pick_idle_grain.py`](../../scripts/pick_idle_grain.py) — elle ne s'auto-évalue pas (#13086).** Au seuil de merges consécutifs sans genre CONTENU, le picker **restreint le tirage aux genres CONTENU** (le grain reçu tient le plancher). L'échappatoire `--ignore-drought` **se justifie par écrit** ; une capability **se mesure sur les lanes sœurs du même modèle**, elle ne se déclare pas (mécanisme : [détail §12.3](../../docs/reference/variation-protocol-detail.md)).
 

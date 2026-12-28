@@ -31,6 +31,49 @@ La proposition a été acceptée au *design gate* du 2026-09-02 (E0), puis port�
 
 **État** : câblé, mais **désactivé par défaut** (`CLAUDISH_CAPABILITY_VOCAB`) — inerte sur toutes les machines tant qu'un opérateur ne l'active pas. Ce qui manque encore, c'est d'**agir** sur les déclarations dans le routage : c'est l'objet de claudish#21 (routage selon le coût), et d'une proposition de routage par signature (claudish#82) non encore arbitrée. Côté lecture, il n'existe pas de `claudish_status` ; les questions de trafic passent par l'outil `claudish_traffic` du serveur MCP de coordination du cluster, ce qui se rapproche le plus du `claudish_my_traffic` envisagé au §3.1.
 
+### 0 bis. État mesuré au 2026-12-01 (lecture directe du fork)
+
+Relevé sur `jsboige/claudish` @ `49423dda5` (`packages/cli/src/fork/capability-vocabulary.ts`,
+`packages/cli/src/proxy-server.ts`, `docker-compose.yml`) :
+
+| Fait | Où | Conséquence pour l'agent |
+|---|---|---|
+| Le module de vocabulaire **est importé** par le proxy (`proxy-server.ts`, l. 171-174 : `appendCapabilityQueryToMessage`, `isCapabilityVocabEnabled`, `liftCapabilityDeclaration`) | `packages/cli/src/proxy-server.ts` | Le canal existe côté pipeline ; l'en-tête du module (« nothing in the pipeline imports this module yet ») est **périmé** — ne pas le citer comme source d'état. |
+| La question est posée **à la condensation**, au plus 3 fois par session tant que la session ne s'est pas déclarée (`CLAUDISH_CAPABILITY_QUERY_MAX_ASKS`) | idem | Un agent qui ne voit pas la question n'a rien à déclarer ; la question n'est pas un ordre. |
+| La déclaration est **levée du texte sortant** de l'assistant, puis **enregistrée une fois par session** | `proxy-server.ts`, l. 3444-3449 | Le canal est écrit, pas appclé : aucun outil MCP n'est requis côté client. |
+| La porte est **fermée par défaut** et exposée par machine (`CLAUDISH_CAPABILITY_VOCAB`, valeur vide = off) | `docker-compose.yml`, l. 428 | Une déclaration émise sur une machine où la porte est fermée **n'est ni demandée ni levée** : l'agent doit le savoir, sinon il croit avoir négocié. |
+
+Le vocabulaire exact (source unique : `capability-vocabulary.ts`) : bloc fence taggé
+`claudish-needs`, objet JSON `{ "v": 1, … }`, champs reconnus `vision` (booléen),
+`context_tokens_min` (entier ≥ 0), `reasoning_depth` et `tool_call_density`
+(`low`/`medium`/`high`), `cost_class` (`budget`/`any`). Le proxy est **strict et
+muet** : champ inconnu, mal typé ou hors énuméré → jeté ; `v` présent et ≠ 1 →
+bloc entier rejeté ; bloc dont il ne reste aucun champ reconnu → *bruit*, la
+session est simplement non déclarée ; le **dernier** bloc complet gagne.
+
+### 0 ter. Le côté agent, dans ce dépôt (#11556)
+
+`notebooks/helpers/claudish_needs.py` est le **portage côté agent** du canal :
+il écrit un bloc que le proxy lira (`build_declaration`), relit un texte comme
+le proxy le fait (`parse_declaration`), lit la porte d'activation
+(`is_vocab_enabled`) et décrit le canal en français (`channel_contract`).
+
+Le témoin est **croisé** : `notebooks/helpers/test_claudish_needs.py` rejoue un à
+un les vecteurs du test du fork (`capability-vocabulary.test.ts`). Un port peut
+diverger en silence ; le couplage des deux implémentations sur les mêmes
+vecteurs est ce qui prouve que l'agent écrit bien **le** contrat que le proxy
+lit. Une comparaison directe des deux implémentations (30 vecteurs, dont les
+vecteurs du fork et des cas limites : `v` absent / `v` null / `v` booléen,
+plancher flottant, `Infinity`, blocs multiples, balise voisine) a **trouvé un
+écart réel** — un `v` à `null`, que le fork rejette et qu'un port traitant
+« absent » et « null » comme la même chose aurait accepté — corrigé depuis, les
+deux implémentations rendent le même verdict sur les 30 vecteurs.
+
+Ce que **reste** à faire côté fork (hors périmètre de ce dépôt) : la moitié
+lecture (`claudish_status`, `claudish_capabilities`) et l'**action** sur les
+déclarations dans le routage (claudish#21, claudish#82). Ce dépôt porte le
+**côté agent** ; il ne negotiate pas.
+
 *Leçon de conception : face à un signal faible, préférer le canal qui mute le moins la conversation, même s'il est moins élégant qu'un appel d'outil.*
 
 ## 1. Pourquoi cette couture maintenant

@@ -743,6 +743,33 @@ Les dépendances principales par série (vérifiées contre les `requirements.tx
 
 ---
 
+## Langues
+
+Le curriculum est écrit en français ; sa mise en plusieurs langues n'est pas
+encore produite, et cette section dit ce qui existe plutôt que ce qui est
+promis.
+
+- **Corpus de traduction** : [`translations/`](translations/README.md) porte un
+  CSV de synchronisation par série pédagogique. Chaque CSV capture le texte
+  français cellule par cellule ; les colonnes cibles restent vides tant que le
+  moteur de traduction n'est pas branché. Ce corpus est la source de vérité du
+  travail de traduction, et son [README](translations/README.md) décrit le
+  schéma.
+- **Documents déjà bilingues** : des README de sous-série ou de dossier existent
+  en anglais à côté de leur version française (`README.en.md`), là où un dossier
+  a été traduit — par exemple
+  [`GameTheory/asymmetric_information_lean/`](MyIA.AI.Notebooks/GameTheory/asymmetric_information_lean/README.en.md).
+  Aucune série pédagogique n'a encore son README racine traduit.
+- **Dépôts de langue** : non créés. L'architecture cible — un dépôt de
+  distribution par langue — est décrite dans
+  [#1650](https://github.com/jsboige/CoursIA/issues/1650), avec un index par
+  langue qui n'existe pas encore.
+
+Aucun volume n'est annoncé ici : les décomptes de README et de séries relèvent
+de la régénération du catalogue, pas de cette page.
+
+---
+
 ## Contribution
 
 Vous pouvez contribuer de deux façons :

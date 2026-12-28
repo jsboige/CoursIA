@@ -1,6 +1,6 @@
 # SOTA — détail : mandat verbatim, incidents d'axes, mesures anti-fabrication
 
-> REFERENCE — vivante — dernière révision 2026-11-12
+> REFERENCE — vivante — dernière révision 2026-12-01
 
 Détail durable de [`.claude/rules/sota-not-workaround.md`](../../.claude/rules/sota-not-workaround.md) (harness-hygiene tier 2). La règle porte les tables opératoires (5 verdicts, interdit, enforcement) et l'exigence nominative des 6 axes ; ce fichier porte la **grille des 6 questions (§2)**, les verbatims, les incidents fondateurs et les mesures qui les justifient.
 
@@ -129,3 +129,39 @@ La forme du livrable qui rend ces verdicts relisibles est une **note datée**, a
 - [`docs/ledgers/3801-sota-axe2.md`](../ledgers/3801-sota-axe2.md) — registre des audits par famille
 - [`.claude/rules/secrets-hygiene.md`](../../.claude/rules/secrets-hygiene.md) règle 6 — Stop & Repair (triage cause A/B/C + incidents)
 - [`.claude/rules/pr-review-discipline.md`](../../.claude/rules/pr-review-discipline.md) §H — enforcement bots
+
+## Déporté de .claude/rules/organ-first-implementation.md — amincissement #29600 (2026-11-30)
+
+Passages retirés du fichier auto-chargé `.claude/rules/organ-first-implementation.md` (base `83ea37b2d36c`), recopiés verbatim avec leur numéro de ligne d'origine. Le fichier garde la prescription ; ce qui part ici, ce sont les récits, motifs, historiques datés et renvois de provenance.
+
+### slim-29600-organ-source-13564
+
+Ligne(s) 3 d'origine, verbatim :
+
+```text
+S'applique à toute PR qui ajoute ou modifie une implémentation de sémantique dans une série de notebooks, quand une **autre série du dépôt possède déjà l'organe** correspondant (librairie, lake, module, service). Source : proposition #13564 (sign-off user requis à l'ajout — voir l'issue pour le constat et les trois occurrences fondatrices).
+```
+
+### slim-29600-organ-forme-13568
+
+Ligne(s) 21 d'origine, verbatim :
+
+```text
+Toute série, pas seulement `IIT/` — le défaut existe partout (« un notebook Search qui refait du SMT plutôt que d'appeler Z3 »). La forme visée, validée par #13568/#13569 : **la série demandeuse pose le problème, l'organe natif calcule**, et l'écart entre organes est rapporté plutôt que moyenné.
+```
+
+### slim-29600-organ-greffe2
+
+Ligne(s) 25 d'origine, verbatim :
+
+```text
+Une **copie pédagogique déclarée** (montrer comment marche Dung en quelques lignes) est légitime : elle se déclare par **une phrase dans le body** (« copie pédagogique déclarée, motif : … ») et satisfait alors les questions 1-2 par construction. Jamais de skip silencieux ; une copie déclarée qui **dure** (plusieurs notebooks consommateurs) devient une extraction à demander à la série source (question 3) — cf. le cas Greffe2/STRIPS, contrôle positif de l'audit 2026-09-10.
+```
+
+### slim-29600-organ-wikilink
+
+Ligne(s) 29 d'origine, verbatim :
+
+```text
+La règle ne vit que par son détecteur ([[rule-needs-an-organ-not-more-vigilance]]) : `scripts/audit/detect_organ_duplication.py` (spec, contrôles et acceptance : **#16776**) — repère dans un diff les symboles qui collisionnent avec l'API publique des organes de séries (`grounded_extension`, `sparql_update`, `plan`, `posterior`, …), avec contrôle positif sur le cas Greffe2 et exemption des copies déclarées. Jusqu'à son merge, les reviewers appliquent les 5 questions à la main.
+```

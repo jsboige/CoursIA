@@ -345,6 +345,7 @@ def test_synthesize_narrator_zonos3_records_reported_seed():
     """When the runtime reports an X-Seed, that exact value is recorded."""
     result = _render_zonos3(seed_used=12345, duration=30.0)
     assert result.seed == 12345
+    assert result.engine == "zonos3"  # #19694
 
 
 def test_synthesize_narrator_zonos3_raises_on_zero_duration():

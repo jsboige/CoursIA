@@ -1,0 +1,326 @@
+# Conformite differentielle du triplet CSP-09-Distributed-Python (lot #27777, issue #29195).
+#
+# Le portage Rust (kernel evcxr, std seul, aucune crate) reprend les memes
+# cellules que la source Python (59 cellules, memes index), le meme generateur
+# aleatoire (Mt19937 calque sur random.Random de CPython : memes graines 42,
+# 2024, 0, 1, 7) et la meme file FIFO unique. Les grandeurs comparees ici sont
+# donc les sorties TEXTUELLES INTEGRALES des cellules a sortie, a egalite
+# stricte : solutions ABT, compteur de messages/nogoods, tables de benchmark,
+# allocation de taches. Seules les durees (`0.000s`, colonne temps(ms)) sont
+# exclues du motif : elles ne sont pas comparables d'un langage a l'autre.
+#
+# Cote C# : jumeau declare dans twin_pairs.d/csp-9-distributed.yaml, non
+# mesure dans ce pli (parite semantic Python/C# attestee par ailleurs ; le C#
+# n'a pas la section exercices 1b-4c et ses flux aleatoires different).
+# Les figures (cellules 13, 37, 51 : matplotlib cote Python, SVG emis par
+# evcxr cote Rust) ne portent pas de grandeur textuelle : non mesurees ici.
+- name: "CSP-9 Distributed"
+  family: Search/Part2-CSP
+  python: MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/Search/Part2-CSP/CSP-09-Distributed-Rust.ipynb
+  measures:
+    - id: cellule_1_environnement
+      description: "Cellule 1 : banniere d'environnement"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 1, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        rust: { cell: 1, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_3_classes_message
+      description: "Cellule 3 : classes Message et Nogood"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 3, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        rust: { cell: 3, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_5_classe_abt_agent
+      description: "Cellule 5 : classe ABTAgent / trait Policy"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 5, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        rust: { cell: 5, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_7_classe_abt_system
+      description: "Cellule 7 : classe ABTSystem / struct AbtSystem"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 7, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        rust: { cell: 7, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_10_solution_abt_cycle
+      description: "Cellule 10 : solution ABT du cycle a 4 noeuds, statistiques et verification"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 10, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        rust: { cell: 10, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_16_classe_awc
+      description: "Cellule 16 : classe AWCAgent / struct Awc"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 16, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        rust: { cell: 16, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_19_classes_privacy
+      description: "Cellule 19 : classes PrivateConstraint et PrivacyPreservingAgent"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 19, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        rust: { cell: 19, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_22_ordonnancement_hopitaux
+      description: "Cellule 22 : ordonnancement multi-hopital, rapports de confidentialite, messages"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 22, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        rust: { cell: 22, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_25_moyennes_abt_awc
+      description: "Cellule 25 : moyennes messages/nogoods/taux de succes ABT et AWC (hors durees)"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 25, pattern: "(Moyennes ABT:.*?Taux de succes: [\\d.]+%)", transform: text }
+        rust: { cell: 25, pattern: "(Moyennes ABT:.*?Taux de succes: [\\d.]+%)", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_25_comparaison
+      description: "Cellule 25 : lignes de comparaison ABT vs AWC (hors durees)"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 25, pattern: "(Comparaison ABT vs AWC:.*?)\\Z", transform: text }
+        rust: { cell: 25, pattern: "(Comparaison ABT vs AWC:.*?)\\Z", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_25_abt_run1
+      description: "Cellule 25 : run ABT 1 (aretes, statut, messages, nogoods)"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 25, pattern: "(Resultats ABT:.*?Run 1 \\(\\d+ aretes\\): [A-Za-z ]+, \\d+ messages, \\d+ nogoods)", transform: text }
+        rust: { cell: 25, pattern: "(Resultats ABT:.*?Run 1 \\(\\d+ aretes\\): [A-Za-z ]+, \\d+ messages, \\d+ nogoods)", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_25_abt_run2
+      description: "Cellule 25 : run ABT 2"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 25, pattern: "Resultats ABT:.*?(Run 2 \\(\\d+ aretes\\): [A-Za-z ]+, \\d+ messages, \\d+ nogoods)", transform: text }
+        rust: { cell: 25, pattern: "Resultats ABT:.*?(Run 2 \\(\\d+ aretes\\): [A-Za-z ]+, \\d+ messages, \\d+ nogoods)", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_25_abt_run3
+      description: "Cellule 25 : run ABT 3"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 25, pattern: "Resultats ABT:.*?(Run 3 \\(\\d+ aretes\\): [A-Za-z ]+, \\d+ messages, \\d+ nogoods)", transform: text }
+        rust: { cell: 25, pattern: "Resultats ABT:.*?(Run 3 \\(\\d+ aretes\\): [A-Za-z ]+, \\d+ messages, \\d+ nogoods)", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_25_abt_run4
+      description: "Cellule 25 : run ABT 4"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 25, pattern: "Resultats ABT:.*?(Run 4 \\(\\d+ aretes\\): [A-Za-z ]+, \\d+ messages, \\d+ nogoods)", transform: text }
+        rust: { cell: 25, pattern: "Resultats ABT:.*?(Run 4 \\(\\d+ aretes\\): [A-Za-z ]+, \\d+ messages, \\d+ nogoods)", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_25_abt_run5
+      description: "Cellule 25 : run ABT 5"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 25, pattern: "Resultats ABT:.*?(Run 5 \\(\\d+ aretes\\): [A-Za-z ]+, \\d+ messages, \\d+ nogoods)", transform: text }
+        rust: { cell: 25, pattern: "Resultats ABT:.*?(Run 5 \\(\\d+ aretes\\): [A-Za-z ]+, \\d+ messages, \\d+ nogoods)", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_25_awc_run1
+      description: "Cellule 25 : run AWC 1"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 25, pattern: "Resultats AWC:.*?(Run 1 \\(\\d+ aretes\\): [A-Za-z ]+, \\d+ messages, \\d+ nogoods)", transform: text }
+        rust: { cell: 25, pattern: "Resultats AWC:.*?(Run 1 \\(\\d+ aretes\\): [A-Za-z ]+, \\d+ messages, \\d+ nogoods)", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_25_awc_run2
+      description: "Cellule 25 : run AWC 2"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 25, pattern: "Resultats AWC:.*?(Run 2 \\(\\d+ aretes\\): [A-Za-z ]+, \\d+ messages, \\d+ nogoods)", transform: text }
+        rust: { cell: 25, pattern: "Resultats AWC:.*?(Run 2 \\(\\d+ aretes\\): [A-Za-z ]+, \\d+ messages, \\d+ nogoods)", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_25_awc_run3
+      description: "Cellule 25 : run AWC 3"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 25, pattern: "Resultats AWC:.*?(Run 3 \\(\\d+ aretes\\): [A-Za-z ]+, \\d+ messages, \\d+ nogoods)", transform: text }
+        rust: { cell: 25, pattern: "Resultats AWC:.*?(Run 3 \\(\\d+ aretes\\): [A-Za-z ]+, \\d+ messages, \\d+ nogoods)", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_25_awc_run4
+      description: "Cellule 25 : run AWC 4"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 25, pattern: "Resultats AWC:.*?(Run 4 \\(\\d+ aretes\\): [A-Za-z ]+, \\d+ messages, \\d+ nogoods)", transform: text }
+        rust: { cell: 25, pattern: "Resultats AWC:.*?(Run 4 \\(\\d+ aretes\\): [A-Za-z ]+, \\d+ messages, \\d+ nogoods)", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_25_awc_run5
+      description: "Cellule 25 : run AWC 5"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 25, pattern: "Resultats AWC:.*?(Run 5 \\(\\d+ aretes\\): [A-Za-z ]+, \\d+ messages, \\d+ nogoods)", transform: text }
+        rust: { cell: 25, pattern: "Resultats AWC:.*?(Run 5 \\(\\d+ aretes\\): [A-Za-z ]+, \\d+ messages, \\d+ nogoods)", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_28_six_reines
+      description: "Cellule 28 : solution 6-reines distribuee, messages, nogoods, plateau"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 28, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        rust: { cell: 28, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_30_exercice_1b
+      description: "Cellule 30 : coloration a 5 couleurs (solution, verification, messages)"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 30, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        rust: { cell: 30, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_33_stub_2b
+      description: "Cellule 33 : stub d'exercice 2b (non resolu)"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 33, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        rust: { cell: 33, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_35_abt_vs_awc_densites
+      description: "Cellule 35 : tableau ABT vs AWC par densite (succes, messages, nogoods)"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 35, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        rust: { cell: 35, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_37_seuil_densite
+      description: "Cellule 37 : tableau par densite (aretes, messages, ecart-type, mediane, nogoods, succes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 37, pattern: "\\A(.*?)<Figure size", transform: text }
+        rust: { cell: 37, pattern: "\\A(.*?)(?:<Figure size|\\Z)", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_40_stub_3a
+      description: "Cellule 40 : stub d'exercice 3a (non resolu)"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 40, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        rust: { cell: 40, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_42_negociation
+      description: "Cellule 42 : negociation multi-agent (statut, messages, bien-etre, allocation)"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 42, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        rust: { cell: 42, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_44_allocation_taches
+      description: "Cellule 44 : allocation de taches 3b (allocation, satisfactions, messages, equite)"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 44, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        rust: { cell: 44, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_47_stub_4a
+      description: "Cellule 47 : stub d'exercice 4a (non resolu)"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 47, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        rust: { cell: 47, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_49_fuite_information
+      description: "Cellule 49 : fuite d'information ABT vs MinimalDisclosure (5 runs, moyennes)"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 49, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        rust: { cell: 49, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_51_sat_abt
+      description: "Cellule 51 : plannings realisables, ABT standard (n, messages, valeurs, paires, nogoods ; hors temps)"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 51, pattern: "REALISABLES.*?(ABT standard\\s+\\d+\\s+[\\d.]+\\s+[\\d.]+\\s+[\\d.]+\\s+[\\d.]+)", transform: text }
+        rust: { cell: 51, pattern: "REALISABLES.*?(ABT standard\\s+\\d+\\s+[\\d.]+\\s+[\\d.]+\\s+[\\d.]+\\s+[\\d.]+)", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_51_sat_partial
+      description: "Cellule 51 : plannings realisables, Partial Disclosure (hors temps)"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 51, pattern: "REALISABLES.*?(Partial Disclosure\\s+\\d+\\s+[\\d.]+\\s+[\\d.]+\\s+[\\d.]+\\s+[\\d.]+)", transform: text }
+        rust: { cell: 51, pattern: "REALISABLES.*?(Partial Disclosure\\s+\\d+\\s+[\\d.]+\\s+[\\d.]+\\s+[\\d.]+\\s+[\\d.]+)", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_51_sat_minimal
+      description: "Cellule 51 : plannings realisables, Minimal Disclosure (hors temps)"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 51, pattern: "REALISABLES.*?(Minimal Disclosure\\s+\\d+\\s+[\\d.]+\\s+[\\d.]+\\s+[\\d.]+\\s+[\\d.]+)", transform: text }
+        rust: { cell: 51, pattern: "REALISABLES.*?(Minimal Disclosure\\s+\\d+\\s+[\\d.]+\\s+[\\d.]+\\s+[\\d.]+\\s+[\\d.]+)", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_51_tous_abt
+      description: "Cellule 51 : toutes les instances, ABT standard (hors temps)"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 51, pattern: "Toutes les instances.*?(ABT standard\\s+\\d+\\s+[\\d.]+\\s+[\\d.]+\\s+[\\d.]+\\s+[\\d.]+)", transform: text }
+        rust: { cell: 51, pattern: "Toutes les instances.*?(ABT standard\\s+\\d+\\s+[\\d.]+\\s+[\\d.]+\\s+[\\d.]+\\s+[\\d.]+)", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_51_tous_partial
+      description: "Cellule 51 : toutes les instances, Partial Disclosure (hors temps)"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 51, pattern: "Toutes les instances.*?(Partial Disclosure\\s+\\d+\\s+[\\d.]+\\s+[\\d.]+\\s+[\\d.]+\\s+[\\d.]+)", transform: text }
+        rust: { cell: 51, pattern: "Toutes les instances.*?(Partial Disclosure\\s+\\d+\\s+[\\d.]+\\s+[\\d.]+\\s+[\\d.]+\\s+[\\d.]+)", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_51_tous_minimal
+      description: "Cellule 51 : toutes les instances, Minimal Disclosure (hors temps)"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 51, pattern: "Toutes les instances.*?(Minimal Disclosure\\s+\\d+\\s+[\\d.]+\\s+[\\d.]+\\s+[\\d.]+\\s+[\\d.]+)", transform: text }
+        rust: { cell: 51, pattern: "Toutes les instances.*?(Minimal Disclosure\\s+\\d+\\s+[\\d.]+\\s+[\\d.]+\\s+[\\d.]+\\s+[\\d.]+)", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_51_paires_possibles
+      description: "Cellule 51 : nombre de paires i -> j possibles"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 51, pattern: "paires i -> j possibles avec i plus prioritaire : (\\d+)", transform: int }
+        rust: { cell: 51, pattern: "paires i -> j possibles avec i plus prioritaire : (\\d+)", transform: int }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }
+    - id: cellule_54_stub_4c
+      description: "Cellule 54 : stub d'exercice 4c (non resolu)"
+      tolerance: 0
+      reference: python
+      sides:
+        python: { cell: 54, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        rust: { cell: 54, pattern: "\\A\\s*(.*?)\\s*\\Z", transform: text }
+        csharp: { absent: "non mesure dans ce pli (conformite Rust vs Python)" }

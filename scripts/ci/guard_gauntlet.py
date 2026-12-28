@@ -354,6 +354,12 @@ def main(argv: Sequence[str]) -> int:
         args = parse_argv(argv)
     except SystemExit as exc:
         # argparse a deja affiche un message ; on rend un JSON USAGE.
+        # Le code 0 est la sortie propre d'argparse pour `--help` : ce n'est
+        # pas une invocation mal formee, c'est une demande d'aide. On le
+        # laisse passer tel quel, sinon `--help` rend 2 et l'outil parait
+        # casse a tout agent qui veut lire son contrat (#28964).
+        if exc.code == 0:
+            return 0
         sys.stderr.write(f"[USAGE] argparse exit={exc.code}\n")
         return 2
 

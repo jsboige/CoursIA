@@ -28,6 +28,12 @@ fix is the rule .claude/rules/cell-interpretation-ordering.md + human review of
 enrichment PRs. The opt-in --check-interp-anchor flag runs the noisy triage
 helper for auditors who want candidate leads to eyeball (NOT a verdict).
 
+The opt-in --check-class-distance flag (#29923) triages a markdown cell that
+names, in backticks, a class defined in a code cell of the same notebook when
+neither neighbouring code cell defines it and the definition comes LATER: the
+description has drifted ahead of its class (the QC-Py-10 pattern). Advisory
+only, never part of the default pipeline, never affects the exit code.
+
 The #2639 scanner flagged EVERY "## N." header (~100% false positives). The
 fix here: legitimate numbering is never flagged -- only a genuine DECREASE at a
 given numbering depth under the same parent prefix is reported as HIGH. A normal
@@ -620,6 +626,12 @@ def main(argv=None) -> int:
                          "on main): a legit interp often shares <2 tokens with the code "
                          "above it. Outputs candidates to eyeball, never a verdict, never "
                          "affects --fail-on / exit code.")
+    ap.add_argument("--check-class-distance", action="store_true",
+                    help="ALSO run the CLASS_DESC_DISTANT triage helper (#29923): a "
+                         "markdown cell names a class defined LATER, away from both "
+                         "neighbouring code cells. ADVISORY ONLY (exercise statements "
+                         "and section overviews remain legitimate). Outputs candidates "
+                         "to eyeball, never a verdict, never affects --fail-on / exit code.")
     args = ap.parse_args(argv)
 
     if args.notebook:
@@ -663,6 +675,15 @@ def main(argv=None) -> int:
                     triage.append((path, f))
             except (json.JSONDecodeError, UnicodeDecodeError, OSError):
                 pass
+        if args.check_class_distance:
+            from scan_class_distance import scan_class_description_distance
+            try:
+                cells = json.loads(Path(path).read_text(encoding="utf-8")).get("cells", [])
+                for f in scan_class_description_distance(cells):
+                    f["_triage"] = True
+                    triage.append((path, f))
+            except (json.JSONDecodeError, UnicodeDecodeError, OSError):
+                pass
         reports.append(rep)
 
     if args.json:
@@ -689,13 +710,17 @@ def main(argv=None) -> int:
         print(f"\n{'='*70}")
         n_anchor = sum(1 for _, f in triage if f["category"] == "INTERP_OUTPUT_MISMATCH")
         n_sem = sum(1 for _, f in triage if f["category"] == "INTERP_SEMANTIC_ORPHAN")
-        print(f"Interp triage (ADVISORY only -- eyeball, never a verdict):")
+        n_cls = sum(1 for _, f in triage if f["category"] == "CLASS_DESC_DISTANT")
+        print("Triage (ADVISORY only -- eyeball, never a verdict):")
         if n_anchor:
             print(f"  INTERP_OUTPUT_MISMATCH: {n_anchor} candidate(s) "
                   f"(~99% FP -- cited decimal usually in a plot/neighbour cell).")
         if n_sem:
             print(f"  INTERP_SEMANTIC_ORPHAN: {n_sem} candidate(s) "
                   f"(high FP -- legit interp often shares <2 tokens with code above).")
+        if n_cls:
+            print(f"  CLASS_DESC_DISTANT: {n_cls} candidate(s) "
+                  f"(exercise statements and section overviews stay legitimate).")
         for path, f in triage:
             print(f"  {_rel(str(path))} cell#{f['cell_index']} [{f['category']}] {f['evidence'][:60]}")
 

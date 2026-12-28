@@ -3003,7 +3003,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--census",
         action="store_true",
-        help="recensement repo-wide : table de dispersion, rc 0 toujours",
+        help=(
+            "recensement repo-wide : table de dispersion ; rc 0 si le "
+            "manifeste est valide, rc 2 sinon (le manifeste est valide "
+            "avant toute lecture, #29242)"
+        ),
     )
     parser.add_argument(
         "--changed",

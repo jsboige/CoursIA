@@ -248,6 +248,25 @@ def test_double_star_does_cross_path_separators():
     assert files == ["docs/a/b/guide.md"]
 
 
+def test_double_star_segment_covers_zero_directory_level():
+    """`docs/**/*.md` must cover `docs/parcours.md` -- zero level.
+
+    Measured defect (#29497, family issue): `**` was translated as `.*` and
+    the `/` stayed literal, so the pattern demanded AT LEAST one directory
+    level. A PR editing `docs/parcours.md` was then left out of the render
+    scope -- the site would be built WITHOUT the page it had just changed,
+    and the green check proved nothing.
+    """
+    _, files, _ = qrs.decide([("M", "docs/parcours.md")], ENTRIES_GLOB)
+    assert files == ["docs/parcours.md"]
+
+
+def test_double_star_segment_covers_several_directory_levels():
+    """The same glob must still cover the deeper form."""
+    _, files, _ = qrs.decide([("M", "docs/a/b/guide.md")], ENTRIES_GLOB)
+    assert files == ["docs/a/b/guide.md"]
+
+
 def test_deleting_a_glob_covered_document_forces_full():
     """The deletion check must see through globs too, or link rot ships."""
     mode, _, reason = qrs.decide([("D", "parcours.qmd")], ENTRIES_GLOB)
@@ -296,9 +315,29 @@ def test_ci_machinery_alone_renders_a_smoke_set_not_nothing_and_not_everything(p
 def test_this_prs_own_change_set_is_not_a_full_render():
     """The exact rows of the PR introducing this file."""
     rows = [("M", ".github/workflows/quarto-pages-deploy.yml"),
+            ("M", "scripts/ci/quarto_navigation.py"),
             ("M", "scripts/ci/quarto_render_scope.py"),
+            ("M", "scripts/tests/test_quarto_navigation.py"),
             ("M", "scripts/tests/test_quarto_render_scope.py")]
     mode, files, _ = qrs.decide(rows, ENTRIES)
+    assert mode == "scoped"
+    assert files == ["index.qmd", "README.md"]
+
+
+def test_the_navigation_module_is_ci_machinery_not_a_full_render_trigger():
+    """#29497 : the module that decides WHICH documents a navigation delta
+    renders must not fall through to `full`.
+
+    Measured on this PR before the exemption: `mode=full (scripts/ci/
+    quarto_navigation.py changed (pre-processing script))` -- the whole site
+    (3 236 documents, ~57 min) against the 60-min ceiling, cut twice.
+
+    The parametrized test above only covers the entries that ARE in the
+    tuple: removing this one would silently delete its case instead of
+    failing, so the membership is asserted here.
+    """
+    assert "scripts/ci/quarto_navigation.py" in qrs.CI_MACHINERY
+    mode, files, _ = qrs.decide([("M", "scripts/ci/quarto_navigation.py")], ENTRIES)
     assert mode == "scoped"
     assert files == ["index.qmd", "README.md"]
 

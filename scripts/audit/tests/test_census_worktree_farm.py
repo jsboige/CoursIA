@@ -29,12 +29,16 @@ from census_worktree_farm import (  # noqa: E402
     census,
     dir_size,
     fetch_prs,
+    fetch_remote_refs,
     gh_slug,
     is_recyclable,
     lane_from_body,
     parse_worktree_list,
     pr_status_for,
     read_lane_owner,
+    render,
+    verdict_retrait,
+    worktree_state,
 )
 
 
@@ -172,11 +176,13 @@ def test_pr_fermee_hors_index_nest_pas_lue_sans_pr():
     assert pr_status_for(None, truncated=True) != "aucune_pr"
 
 
+PROPRE = {"modified": 0, "untracked": 0}
+
+
 def test_is_recyclable_pr_fermee_propre_preserve():
     """Les trois conditions tiennent a la fois -> recyclable."""
     pr = {"state": "MERGED"}
-    state = {"modified": 0, "untracked": 0, "ahead": 0}
-    assert is_recyclable(pr, state) is True
+    assert is_recyclable(pr, {**PROPRE, "preserved": True}) is True
 
 
 def test_is_recyclable_arbre_sale_pas_recyclable():
@@ -184,24 +190,188 @@ def test_is_recyclable_arbre_sale_pas_recyclable():
     -> pas recyclable. La PR fermee seule n'est pas un verdict de
     retirabilite (ask 3)."""
     pr = {"state": "MERGED"}
-    assert is_recyclable(pr, {"modified": 1, "untracked": 0, "ahead": 0}) is False
-    assert is_recyclable(pr, {"modified": 0, "untracked": 1, "ahead": 0}) is False
+    assert is_recyclable(pr, {"modified": 1, "untracked": 0, "preserved": True}) is False
+    assert is_recyclable(pr, {"modified": 0, "untracked": 1, "preserved": True}) is False
 
 
 def test_is_recyclable_head_non_preserve_pas_retirable():
-    """Cas minimum #28685 : PR fermee, arbre propre, mais HEAD au-dela de
-    origin/<br> (commits non pousses) -> pas retirable. `ahead` inconnu
-    (None, ex. HEAD detache) est non preserve (fail-safe)."""
+    """Cas minimum #28685 : PR fermee, arbre propre, mais HEAD absent de
+    toutes les refs distantes -> pas retirable. Un etat illisible
+    (`preserved` absent ou None : distant injoignable) n'est jamais une
+    preservation (fail-safe)."""
     pr = {"state": "CLOSED"}
-    assert is_recyclable(pr, {"modified": 0, "untracked": 0, "ahead": 2}) is False
-    assert is_recyclable(pr, {"modified": 0, "untracked": 0, "ahead": None}) is False
+    assert is_recyclable(pr, {**PROPRE, "preserved": False}) is False
+    assert is_recyclable(pr, {**PROPRE, "preserved": None}) is False
+    assert is_recyclable(pr, dict(PROPRE)) is False
+
+
+def test_is_recyclable_head_preserve_par_un_tag_distrait_est_preserve():
+    """Cas minimum #28685 : HEAD en avance sur origin/<br> (ahead > 0) mais
+    pointe par un tag distant `preserve/stale-*` -> conserve. La conservation
+    se lit sur l'existence d'une ref, pas sur le comptage d'historique."""
+    pr = {"state": "CLOSED"}
+    assert is_recyclable(pr, {**PROPRE, "ahead": 3, "preserved": True}) is True
 
 
 def test_is_recyclable_pr_open_nest_pas_recyclable():
     """Sans PR fermee, aucun recyclage : PR ouverte ou absente."""
-    state = {"modified": 0, "untracked": 0, "ahead": 0}
+    state = {**PROPRE, "preserved": True}
     assert is_recyclable({"state": "OPEN"}, state) is False
     assert is_recyclable(None, state) is False
+
+
+def test_verdict_retrait_trois_etats_exclusifs():
+    """Cas minimum #28685 (demande 5) : le verdict separe le contenu du refus
+    de git. Un worktree propre et preserve mais refuse par git n'est pas
+    `retirable`."""
+    pr = {"state": "MERGED"}
+    assert verdict_retrait(pr, {**PROPRE, "preserved": True}, False) == "retirable"
+    assert verdict_retrait(pr, {**PROPRE, "preserved": True}, True) == "bloque_par_git"
+    # Un arbre sale l'emporte sur le refus de git : le contenu est a garder.
+    assert verdict_retrait(pr, {"modified": 2, "untracked": 0, "preserved": True},
+                           True) == "contenu_a_preserver"
+    assert verdict_retrait(pr, {**PROPRE, "preserved": False},
+                           False) == "contenu_a_preserver"
+    assert verdict_retrait({"state": "OPEN"}, {**PROPRE, "preserved": True},
+                           False) is None
+    assert verdict_retrait(None, {**PROPRE, "preserved": True}, False) is None
+
+
+def test_fetch_remote_refs_lit_branches_et_tags(monkeypatch):
+    """Cas minimum #28685 : un seul `ls-remote --refs`, branches et tags
+    confondus, par existence de ref."""
+
+    class _R:
+        returncode = 0
+        stdout = ("aaaa\trefs/heads/main\n"
+                  "bbbb\trefs/heads/feature/x\n"
+                  "cccc\trefs/tags/preserve/stale-20261126T0245Z/wt\n")
+
+    calls = []
+
+    def fake_run(cmd, **_kw):
+        calls.append(cmd)
+        return _R()
+
+    monkeypatch.setattr(census_worktree_farm.subprocess, "run", fake_run)
+    assert fetch_remote_refs("D:/repo") == {"aaaa", "bbbb", "cccc"}
+    assert calls == [["git", "-C", "D:/repo", "ls-remote", "--refs", "origin"]]
+
+
+def test_fetch_remote_refs_distant_illisible_rend_none(monkeypatch):
+    """Distant injoignable : rien n'est affirme preserve."""
+
+    class _R:
+        returncode = 128
+        stdout = ""
+
+    monkeypatch.setattr(census_worktree_farm.subprocess, "run",
+                        lambda *_a, **_k: _R())
+    assert fetch_remote_refs("D:/repo") is None
+
+
+def test_worktree_state_preserve_se_lit_sur_head(monkeypatch):
+    """`preserved` vaut True ssi HEAD figure parmi les commits pointes par le
+    distant ; sans jeu de refs, il vaut None (non mesure)."""
+    out = {"status --porcelain": (0, ""),
+           "rev-list --left-right --count origin/feature/x...HEAD": (0, "0 4"),
+           "rev-parse HEAD": (0, "cccc")}
+
+    def fake_git(path, *args):
+        return out[" ".join(args)]
+
+    monkeypatch.setattr(census_worktree_farm, "git", fake_git)
+    st = worktree_state("D:/wt", "feature/x", {"cccc"})
+    assert st["preserved"] is True and st["ahead"] == 4 and st["behind"] == 0
+    assert worktree_state("D:/wt", "feature/x", {"dddd"})["preserved"] is False
+    assert worktree_state("D:/wt", "feature/x", None)["preserved"] is None
+
+
+def test_census_verdict_de_retrait_par_ligne(monkeypatch, tmp_path):
+    """Bout en bout sur une ferme de trois worktrees a PR fermee : l'un
+    retirable, l'un bloque par git, l'un a conserver ; le compte `retrait`
+    du rapport et la ligne de restitution les separent."""
+    farm = tmp_path / "farm"
+    repo = tmp_path / "repo"
+    farm.mkdir()
+    for name in ("a-retirable", "b-bloque", "c-sale"):
+        (farm / name).mkdir()
+    listing = ("worktree %s\nHEAD ffff\nbranch refs/heads/main\n\n" % repo
+               + "".join("worktree %s\nHEAD %s\nbranch refs/heads/feature/%s\n\n"
+                         % (farm / n, sha, n[0])
+                         for n, sha in (("a-retirable", "1111"),
+                                        ("b-bloque", "2222"),
+                                        ("c-sale", "3333"))))
+    (farm / "c-sale" / "brouillon.txt").write_text("wip", encoding="utf-8")
+    outs = {"worktree list --porcelain": (0, listing),
+            "rev-parse --show-toplevel": (0, str(repo))}
+
+    def fake_git(path, *args):
+        key = " ".join(args)
+        if key == "status --porcelain":
+            return (0, "?? brouillon.txt" if path.endswith("c-sale") else "")
+        if key == "rev-list --left-right --count origin/feature/%s...HEAD" % os.path.basename(path)[0]:
+            return (0, "0 0")
+        if key == "rev-parse HEAD":
+            return (0, {"a-retirable": "1111", "b-bloque": "2222",
+                        "c-sale": "3333"}[os.path.basename(path)])
+        return outs[key]
+
+    monkeypatch.setattr(census_worktree_farm, "git", fake_git)
+    monkeypatch.setattr(census_worktree_farm, "dir_size", lambda _p: 1024)
+    monkeypatch.setattr(census_worktree_farm, "fetch_remote_refs",
+                        lambda _r: {"1111", "2222", "ffff"})
+    monkeypatch.setattr(census_worktree_farm, "worktree_blocks_removal_for_submodules",
+                        lambda p: p.endswith("b-bloque"))
+    prs = {"feature/a": [{"number": 1, "state": "MERGED", "lane": "l:x"}],
+           "feature/b": [{"number": 2, "state": "CLOSED", "lane": "l:x"}],
+           "feature/c": [{"number": 3, "state": "CLOSED", "lane": "l:x"}]}
+    monkeypatch.setattr(census_worktree_farm, "fetch_prs",
+                        lambda *_a, **_k: (prs, None, False))
+    monkeypatch.setattr(census_worktree_farm, "gh_slug", lambda _r: "o/r")
+    report = census(str(farm), str(repo))
+    rows = {r["name"]: r for r in report["rows"]}
+    assert rows["a-retirable"]["retrait"] == "retirable"
+    assert rows["b-bloque"]["retrait"] == "bloque_par_git"
+    assert rows["c-sale"]["retrait"] == "contenu_a_preserver"
+    assert report["refs_distantes_lues"] is True
+    assert report["retrait"] == {"retirable": 1, "bloque_par_git": 1,
+                                 "contenu_a_preserver": 1}
+    text = render(report)
+    assert "1 retirable, 1 bloque par git" in text
+    assert "aucune ref distante" not in text
+
+
+def test_census_distant_illisible_annonce_qu_rien_n_est_preserve(monkeypatch, tmp_path):
+    """Distant injoignable : le rapport le dit, et aucun worktree n'est
+    annonce retirable (aucun zero forge, ni aucune preservation forgee)."""
+    farm = tmp_path / "farm"
+    (farm / "wt").mkdir(parents=True)
+    listing = "worktree %s\nHEAD 1111\nbranch refs/heads/feature/x\n\n" % (farm / "wt")
+    monkeypatch.setattr(census_worktree_farm, "git",
+                        lambda _p, *a: {"worktree list --porcelain": (0, listing),
+                                        "rev-parse --show-toplevel": (0, str(tmp_path)),
+                                        "rev-parse HEAD": (0, "1111")}.get(" ".join(a), (0, "")))
+    monkeypatch.setattr(census_worktree_farm, "fetch_remote_refs", lambda _r: None)
+    monkeypatch.setattr(census_worktree_farm, "dir_size", lambda _p: 0)
+    monkeypatch.setattr(census_worktree_farm, "fetch_prs",
+                        lambda *_a, **_k: ({"feature/x": [{"number": 1, "state": "MERGED"}]}, None, False))
+    monkeypatch.setattr(census_worktree_farm, "gh_slug", lambda _r: "o/r")
+    monkeypatch.setattr(census_worktree_farm, "worktree_blocks_removal_for_submodules",
+                        lambda _p: False)
+    report = census(str(farm), str(tmp_path))
+    assert report["refs_distantes_lues"] is False
+    assert report["retrait"] == {"retirable": 0, "bloque_par_git": 0,
+                                 "contenu_a_preserver": 1}
+    assert "distant illisible" in render(report)
+
+
+def test_census_reutilise_le_predicat_de_refus_de_git():
+    """Demande 5 : le census importe le predicat de l'organe de retrait, il
+    ne le redefinit pas (un sous-module ENREGISTRE suffit au refus, #21710)."""
+    import prune_merged_worktrees
+    assert (census_worktree_farm.worktree_blocks_removal_for_submodules
+            is prune_merged_worktrees.worktree_blocks_removal_for_submodules)
 
 
 def _fake_gh(prs):

@@ -78,6 +78,8 @@ class Tournament:
             raise ValueError(
                 f"repetitions must be positive, got {repetitions}"
             )
+        if not 0 <= noise <= 1:
+            raise ValueError(f"noise must be between 0 and 1, got {noise}")
         self.rounds_per_match = rounds_per_match
         self.repetitions = repetitions
         self.noise = noise
@@ -116,7 +118,8 @@ class Tournament:
                     result = play_match(
                         strategies[i],
                         player2,
-                        rounds=self.rounds_per_match
+                        rounds=self.rounds_per_match,
+                        noise=self.noise,
                     )
                     total1 += result["score1"]
                     total2 += result["score2"]

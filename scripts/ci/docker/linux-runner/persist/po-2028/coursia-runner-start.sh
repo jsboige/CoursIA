@@ -134,4 +134,25 @@ if [ "${1:-start}" = "start" ] && [ -e "$COURSIA_RUNNER_STATE_DIR/stop" ]; then
 fi
 # -----------------------------------------------------------------------------
 
+# --- PORTE DE LIEN FACTURE ET VEILLE (#28916) -- DEBUT ---
+# La porte refuse un LANCEMENT sur lien facture ; la veille relit le verdict
+# et ARRETE un runner deja en marche.
+#
+# La condition historique `if [ "${1:-start}" = "start" ]` etait FAUSSE des
+# que l'argument n'etait pas le mot `start` (ai-01 passe un nombre de slots) :
+# la porte y etait court-circuitee en silence. La condition est desormais
+# « pas stop » : elle vaut sur tous les sieges.
+#
+# Le detail de la porte, de la veille et du deployement par siege vit dans
+# scripts/ci/docker/linux-runner/persist/link-guard-boot.sh.
+if [ "${1:-start}" != "stop" ]; then
+  LANCEUR="$REPO_DIR/scripts/ci/docker/linux-runner/persist/link-guard-boot.sh"
+  if [ ! -r "$LANCEUR" ]; then
+    echo "FATAL: lanceur de garde de lien facturation introuvable ($LANCEUR) -- demarrage refuse (fail-closed) ; mettre le checkout a jour." >&2
+    exit 4
+  fi
+  bash "$LANCEUR" || exit 4
+fi
+# --- PORTE DE LIEN FACTURE ET VEILLE (#28916) -- FIN ---
+
 exec "$SUPERVISE" "$@"

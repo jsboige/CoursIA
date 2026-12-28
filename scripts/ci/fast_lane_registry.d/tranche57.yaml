@@ -32,6 +32,14 @@
 # `diff_bounded=False` : le verdict porte sur le registre entier, pas sur un
 # delta base-vs-head -- ce champ est reserve aux argv bornes au diff
 # (`check_absorbed_argv_scope.py`).
+#
+# Declencheur (#29269) : `*-Rust.ipynb` seul laissait passer une revision du
+# jumeau Python ou C# -- #29055 ne touchait que Z3-13-UnsatCores-Python.ipynb
+# et a ete mergee verte, le garde n'ayant pas ete selectionne. La macro
+# `$rust_conformance_twin_paths` lit les cles `python:`/`csharp:`/`rust:` de
+# `rust_conformance.d/` (repli sur tous les carnets si le registre est
+# illisible, patron #22041) ; le motif `*-Rust.ipynb` reste pour qu'un carnet
+# Rust neuf, pas encore declare, selectionne quand meme le garde.
 group: TRANCHE57
 guards:
   -
@@ -40,6 +48,7 @@ guards:
     source: "native"
     paths:
       - "MyIA.AI.Notebooks/**/*-Rust.ipynb"
+      - "$rust_conformance_twin_paths"
       - "scripts/notebook_tools/rust_conformance.d/**"
       - "scripts/notebook_tools/check_rust_conformance.py"
       - "scripts/tests/test_check_rust_conformance.py"

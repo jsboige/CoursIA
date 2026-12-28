@@ -172,6 +172,48 @@ def test_parse_accepte_le_suffixe_z():
     )
 
 
+def test_les_jambes_dune_matrice_donnent_le_mur_du_run():
+    """#29389 : un run porte deux jambes (`Scripts Tests (CPU) (1)` et `(2)`).
+
+    Le mur du run est la jambe la plus longue -- celle que le gate attend ;
+    le verdict du run est le plus grave parmi les jambes (une jambe rouge
+    fait le run rouge). Sans ce regroupement, l'organe compterait deux
+    runs la ou il y en a un.
+    """
+    fake = FakeActions(
+        runs=[_run(1, "2026-11-18T04:16:50Z")],
+        jobs={
+            1: [
+                _job("Scripts Tests (CPU) (1)", "2026-11-18T04:16:53Z", "2026-11-18T04:28:17Z"),
+                _job(
+                    "Scripts Tests (CPU) (2)",
+                    "2026-11-18T04:16:55Z",
+                    "2026-11-18T04:31:17Z",
+                    conclusion="failure",
+                ),
+            ]
+        },
+    )
+    got = measure.collect(fake, "scripts-tests.yml", "main", "Scripts Tests (CPU)", 50,
+                          datetime(2026, 11, 18, 4, 25, 19, tzinfo=timezone.utc))
+    report = measure.build_report(
+        got,
+        repo="jsboige/CoursIA",
+        workflow="scripts-tests.yml",
+        branch="main",
+        job="Scripts Tests (CPU)",
+        split="2026-11-18T04:25:19Z",
+    )
+    assert len(report["legs"]) == 2, "les deux jambes sont conservees"
+    assert len(report["measurements"]) == 1, "un run, un mur"
+    # Le mur est la jambe la plus longue (ici la jambe 2 : 04:16:55 -> 04:31:17
+    # = 14 min 22 s), pas l'enveloppe des deux.
+    assert report["measurements"][0]["duration_s"] == 862.0
+    assert report["measurements"][0]["conclusion"] == "failure"
+    assert report["before"]["n"] == 1
+    assert report["before"]["median_s"] == 862.0
+
+
 def test_le_rapport_repartit_les_durees_par_conclusion():
     """Le rapport expose une entree par couple groupe/conclusion (mutant : le calcul
     des statistiques y etait applique au dictionnaire, pas a la liste)."""

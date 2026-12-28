@@ -39,6 +39,29 @@ sys.path.insert(0, str(CI_DIR))
 import fast_lane_registry as reg  # noqa: E402
 
 
+# Macro dont le developpement suit un registre qui grossit a chaque portage
+# Rust (#29269) : le temoin garde le JETON, pas la liste developpee -- sinon
+# chaque PR qui declare un triplet dans `rust_conformance.d/` casserait
+# l'identite. Le developpement lui-meme est teste par
+# test_fast_lane_rust_conformance_paths.py.
+_MACROS = {"$rust_conformance_twin_paths": reg.rust_conformance_guard_paths}
+# Developpement calcule une fois : relire le registre Rust coute ~3 s, et le
+# temoin serialise plus d'une centaine de gardes.
+_EXPANDED: dict[str, list[str]] = {}
+
+
+def _fold_macros(paths):
+    for token, expand in _MACROS.items():
+        if token not in _EXPANDED:
+            _EXPANDED[token] = expand()
+        exp = _EXPANDED[token]
+        for i in range(len(paths) - len(exp) + 1):
+            if paths[i:i + len(exp)] == exp:
+                paths = paths[:i] + [token] + paths[i + len(exp):]
+                break
+    return paths
+
+
 def _ser_guard(g):
     out = {}
     for f in dc_fields(g):
@@ -47,6 +70,8 @@ def _ser_guard(g):
             v = [_ser_commenter(c) for c in v]
         elif isinstance(v, tuple):
             v = list(v)
+        if f.name == "paths":
+            v = _fold_macros(list(v))
         out[f.name] = v
     return out
 

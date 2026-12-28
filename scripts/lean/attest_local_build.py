@@ -757,6 +757,15 @@ def resolve_cache_pivot(lake_dir: Path, candidates: list[Path]) -> dict:
     toolchain = _toolchain_of(lake_dir)
     if not toolchain:
         return {"ok": False, "reason": "lean-toolchain absent du lake"}
+    if not _declared_packages(lake_dir):
+        return {
+            "ok": True,
+            "pivot": None,
+            "toolchain": toolchain,
+            "cache": "not-needed",
+            "pivots": [],
+            "rejects": [],
+        }
     warm = []
     rejects: list[str] = []
     for candidate in candidates:
@@ -1109,7 +1118,21 @@ def prepare_lake(lake_dir: Path, cache_root: Path) -> dict:
     `setup_shared_mathlib.ps1` : le build a travers la junction est un pur
     replay a cette condition). Le manifeste est compare PAR GRAPHE depuis
     #25370 -- le `name` racine et les `inputRev` ne decrivent pas le graphe.
+
+    Un lake sans paquet n'a rien a recevoir du cache : il le construit tel
+    quel, sans jonction. Le cache ne peut pas ameliorer un graphe vide, et un
+    pivot contenant Mathlib ou tout autre paquet serait necessairement
+    incompatible.
     """
+    declared = _declared_packages(lake_dir)
+    if not declared:
+        return {
+            "ok": True,
+            "checks": ["lean-toolchain", "lake-manifest.json", "no-dependencies"],
+            "junction": False,
+            "cache": "not-needed",
+        }
+
     verdict = check_cache_compatibility(lake_dir, cache_root)
     if not verdict["ok"]:
         return verdict
@@ -1403,11 +1426,19 @@ def build_lake(lake: dict, worktree: Path, cache_root: Path, timeout: float,
     prepared = prepare_lake(lake_dir, cache_root)
     if not prepared["ok"]:
         return {"lake": lake["lake"], "ok": False, "reason": prepared["reason"]}
-    result = {"lake": lake["lake"], "ok": False, "targets": list(targets or [])}
+    result = {
+        "lake": lake["lake"],
+        "ok": False,
+        "targets": list(targets or []),
+        "cache": prepared.get("cache", "warm"),
+        "junction": bool(prepared.get("junction", False)),
+    }
     cache_state: dict = {"restored": False, "preserved": False}
-    if project_cache_dir is not None:
+    if prepared.get("cache") == "not-needed":
+        cache_state["reason"] = "cache non requis : lac sans dependance"
+    elif project_cache_dir is not None:
         cache_state.update(restore_project_build(project_cache_dir, lake_dir))
-    if not cache_state.get("restored"):
+    if not cache_state.get("restored") and prepared.get("cache") != "not-needed":
         # #27516 : premier essai de la PR (cache par-PR vide ou ecrase). Le
         # pivot -- cache_root, deja valide par prepare_lake (meme toolchain,
         # meme graphe de dependances) -- fournit le point d'appui que la CI
@@ -1422,9 +1453,9 @@ def build_lake(lake: dict, worktree: Path, cache_root: Path, timeout: float,
                 _remove_junction(lake_dir / ".lake" / "packages")
             except OrganError:
                 pass
-        if project_cache_dir is not None:
+        if project_cache_dir is not None and prepared.get("cache") != "not-needed":
             cache_state.update(preserve_project_build(project_cache_dir, lake_dir))
-    result["cache"] = cache_state
+    result["cache_state"] = cache_state
     result.update(
         {
             "exit_code": payload.get("exit_code"),
@@ -1717,6 +1748,17 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
         for lake in lakes:
             lake_dir = REPO_ROOT / lake["project-path"]
             pivot = resolve_cache_pivot(lake_dir, candidates)
+            if pivot.get("ok") and pivot.get("cache") == "not-needed":
+                result["cache_check"].append({
+                    "lake": lake["lake"],
+                    "ok": True,
+                    "reason": "aucun paquet : build direct, aucune jonction",
+                    "checks": ["lean-toolchain", "lake-manifest.json", "no-dependencies"],
+                    "pivot": None,
+                    "toolchain": pivot.get("toolchain", ""),
+                    "cache": "not-needed",
+                })
+                continue
             if not pivot.get("ok"):
                 reason = pivot.get("reason", "")
                 entry = {
@@ -1826,6 +1868,27 @@ def attest(pr: int, repo: str, timeout: float | None, dry_run: bool,
         cache_root_dir = build_cache_root(cache_root)
         for lake in lakes:
             lake_dir = worktree / lake["project-path"]
+            if not _declared_packages(lake_dir):
+                direct = build_lake(
+                    lake,
+                    worktree,
+                    Path(),
+                    lake_timeout(lake, timeout),
+                    jobs=jobs,
+                    budget=budget,
+                    targets=None,
+                    project_cache_dir=build_cache_dir(
+                        cache_root_dir, pr, lake["lake"]
+                    ),
+                )
+                direct["cache"] = "not-needed"
+                direct["junction"] = False
+                direct["scope"] = {
+                    "ok": True,
+                    "reason": "aucun paquet : construction directe du lac",
+                }
+                builds.append(direct)
+                continue
             pivot = resolve_cache_pivot(lake_dir, candidates)
             if not pivot.get("ok"):
                 entry = {

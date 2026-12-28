@@ -262,10 +262,18 @@ def check_fetch(root: Path) -> list[Check]:
     faux ici : un fetch rate en silence ferait afficher des verts (``behind``, ``organe:*``)
     calcules contre une reference d'hier. L'organe denonce le geste qui echoue sans le dire ;
     il ne peut pas faire la meme chose a sa premiere etape.
+
+    Le fetch est **borne a ce qui est compare** (#29938) : l'organe ne lit qu'`origin/main`
+    (lignes ``check_branch``, ``check_diff``, ``check_organes``), et un ``git fetch origin``
+    sans refspec ramene **toutes** les branches du depot -- 1 038 tetes mesurees le
+    2026-12-02 sur ce depot. Sur les machines lentes, la negociation de ces refs fait
+    expirer le geste (120 s) et la lane tombe en ``[DEGRADED]`` avant la premiere mesure
+    (po-2028:CoursIA-2, 09:23Z). On ne gagne du temps qu'en ne telechargeant que ce qui
+    est mesure : la doctrine fail-closed reste inchangee, un fetch rate reste ROUGE.
     """
     try:
         out = subprocess.run(
-            ["git", "fetch", "origin", "--quiet"],
+            ["git", "fetch", "origin", "main", "--quiet"],
             cwd=root,
             capture_output=True,
             text=True,
@@ -277,13 +285,13 @@ def check_fetch(root: Path) -> list[Check]:
     except (OSError, subprocess.SubprocessError) as exc:
         rc, err = -1, str(exc)
     if rc == 0:
-        return [Check("fetch", GREEN, "origin a jour")]
+        return [Check("fetch", GREEN, "origin/main a jour")]
     first = err.splitlines()[0][:160] if err else f"rc={rc}"
     return [
         Check(
             "fetch",
             RED,
-            f"git fetch origin a echoue ({first}) : chaque mesure ci-dessous compare a un "
+            f"git fetch origin main a echoue ({first}) : chaque mesure ci-dessous compare a un "
             "origin/main perime, un vert n'y vaut rien",
             fix="retablir le reseau ou le credential, puis relancer",
         )

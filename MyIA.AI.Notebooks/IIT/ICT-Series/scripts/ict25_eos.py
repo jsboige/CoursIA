@@ -7,7 +7,7 @@ chargement que les bras GRPO du carnet. On releve la distribution des longueurs
 jusqu'a EOS naturel et on l'ecrit dans un artefact JSON.
 
 Pourquoi un script et une artefact (et non une cellule qui imprime) : la
-cellule d'affichage du carnet `ICT-25-InoculationRL-Python.ipynb` (voie 5,
+cellule d'affichage du carnet `ICT-17-InoculationRL-Python.ipynb` (voie 5,
 `RUN_TRAINING=False`) lit ses valeurs dans `results/ict25/`, comme les six
 autres bras. Un artefact daté et committe rend la mesure re-derivable du
 depot seul, et evite qu'une re-execution CPU la remplace par un message de

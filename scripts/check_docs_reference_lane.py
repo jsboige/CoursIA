@@ -113,12 +113,17 @@ ARCHIVE_REL = Path("docs") / "archive"
 #   wave 4  docs/reference/           72
 #   wave 5  docs/ci/ 3 + docs/translation/ 2 + docs/coordination/ 3 = 8
 #   vague 5 docs/ict (#14623)        20
+#   vague 6 docs/reference/ 12 (docs nouveaux depuis la vague 4 ; les 4 pages
+#   a proprietaire -- pyodide-eligibilite.md, lean-theorem-duplicates.md,
+#   lean-material-map.md, slides-image-provenance.md -- sont hors vague : leur
+#   generateur reecrit le fichier entier, la balise doit y etre portee par le
+#   generateur, pas a la main)
 # The count is the measurement, not a claim about which PR marked what: a
 # wave's PR is one contribution among several (the permanent index #25274 and
 # #25439 also carry headers). The nit ai-01 of the 2026-11-11 asked for the
 # comment to stop carrying a stale count -- it is now the measured one.
 # Raise it as perenne waves land; it is a monotone floor, never a target.
-DEFAULT_BASELINE = 133  # 113 (main) + 20 docs/ict -- a ajuster sur la mesure
+DEFAULT_BASELINE = 145  # 133 (main) + 12 docs/reference/ -- a ajuster sur la mesure
 
 # "> REFERENCE — vivante — dernière révision 2026-10-31"
 # (marker, then "vivante", then "derniere revision" with its trailing date --
@@ -310,9 +315,9 @@ def _changed_docs(root: Path, base: str) -> set[str] | None:
     """Docs under docs/ changed between ``base`` and HEAD (repo-relative,
     forward slashes), or None when git cannot answer (fail-closed).
 
-    Kept for the callers that need the DIFF; the date check itself no longer
-    reads it -- the PR's own commits are the only thing that decides which
-    docs the PR is answerable for (see ``_pr_own_commits``).
+    The PR's own commits decide WHEN a doc was revised (see
+    ``_pr_own_commits``); this net diff only removes the docs those commits
+    touched and then restored to the base content.
     """
     try:
         out = _git(root, "diff", "--name-only", f"{base}...HEAD", "--", "docs/")
@@ -363,6 +368,14 @@ def scan_perenne(
                     if name not in date_of:
                         date_of[name] = commit_date
                     touched.add(name)
+            # A doc the PR's commits touched and then restored to the base
+            # content is not a revision of the PR: its net diff is empty, so
+            # nothing in it is the PR's to date (#27838, a revert of
+            # docs/reference/cluster-agents.md reddened a PR that no longer
+            # modified it). When git cannot answer, keep every touched doc.
+            net = _changed_docs(root, base)
+            if net is not None:
+                touched &= net
 
     for path in docs:
         rel = path.relative_to(root)

@@ -171,16 +171,12 @@ def test_une_garde_executee_deux_fois_est_signalee():
     assert [n for n, c in counts.items() if c > 1] == ["garde A"]
 
 
-@pytest.mark.xfail(strict=False, reason=(
-    "Defaut mesure le 28/11 : TRANCHE52 est chainee DEUX fois dans "
-    "`fast_lane.main` (l.924 et l.948) -- la garde « Prose-numbers vs outputs "
-    "ratchet » s'execute donc deux fois par passe (45,7 s puis 41,2 s sur la "
-    "branche fix/23384-canon-3-13-sk8-mcp). La correction est la suppression "
-    "d'une ligne dans `fast_lane.py`, fichier occupe par les PRs ouvertes "
-    "#28769 et #28126 : elle attend que ces PRs soient passees. Le test "
-    "devient vert quand la ligne dupliquee a disparu."))
 def test_la_chaine_du_moteur_ne_liste_pas_de_garde_en_double(engine):
-    """La chaine du moteur ne doit lister aucune garde deux fois."""
+    """La chaine du moteur ne doit lister aucune garde deux fois.
+
+    Le doublon de TRANCHE52 mesure le 28/11 a ete retire par #28769 ; le test
+    est une assertion stricte depuis, un doublon reintroduit fait rougir.
+    """
     from pathlib import Path
 
     source = Path(engine.__file__).read_text(encoding="utf-8")

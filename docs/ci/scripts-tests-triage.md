@@ -1,9 +1,13 @@
 # Scripts Tests (CPU) — point de triage unique
 
-> REFERENCE — vivante — dernière révision 2026-11-16
+> REFERENCE — vivante — dernière révision 2026-12-03
 
 **Issue d'origine** : [#17299](https://github.com/jsboige/CoursIA/issues/17299)
 **Check** : `Scripts Tests (CPU)` (workflow `.github/workflows/scripts-tests.yml`)
+**Depuis le 2026-12-03 (#29389)** : le job court en **matrice de 2 jambes** ; les
+check-runs s'appellent `Scripts Tests (CPU) (1)` et `Scripts Tests (CPU) (2)`.
+Le check **REQUIS** reste `PR gate` (c'est lui qui agrège les jambes) ; un
+diagnostic porte sur **chaque jambe séparément**.
 **Statut du document** : règle acceptée par la lane `myia-po-2026:CoursIA-2`, voir commentaire de claim [#17299 (comment)](https://github.com/jsboige/CoursIA/issues/17299#issuecomment-5768041331). Étendue aux modes 5-6 par `myia-po-2026:CoursIA` le 2026-10-03.
 
 ## Pourquoi ce document
@@ -46,6 +50,9 @@ par son **tell**, puis appliquer le remède qui lui correspond.
    `gh api repos/jsboige/CoursIA/actions/jobs/<job_id> --jq '.steps[] | "\(.conclusion) :: \(.name)"'`.
    `Run tests` **vert** = aucun test n'a échoué, quoi que dise la conclusion du job ;
    steps `Post …` nulles + log `BlobNotFound` → **mode 5**.
+   Depuis la matrice (#29389), un run porte **deux jobs** : il faut lire les
+   deux (`Scripts Tests (CPU) (1)` et `(2)`) avant de conclure — un mode 5 sur
+   une jambe laisse l'autre verte.
 6. Un échec de **fetch en < 1 min** sur `cannot lock ref … File exists` → **mode 6** :
    diagnostiquer le slot (`find` des `.lock` récents + `pgrep -a git`) ; si aucun
    process git ne détient le lock, `rm` ciblé + rejeu des enfants.

@@ -268,6 +268,11 @@ import gh_identity  # noqa: E402
 # l'organe (`scripts/check_pr_perimeter.py`) : ce module ne fait que
 # l'appeler, jamais la recopier.
 import merge_ready_perimeter as perimeter  # noqa: E402
+# #29389 : un job en matrice porte un nom de check-run suffixe
+# (`Scripts Tests (CPU) (1)`). La sentinelle main-red cherche ce check par
+# son nom DECLARE : sans resolution, elle ne verrait plus aucune jambe et
+# ne retiendrait plus rien. Resolution importee, jamais recopiee.
+from matrix_legs import leg_matches  # noqa: E402
 
 REPO = "jsboige/CoursIA"
 COORDINATOR_USER = "myia-ai-01"
@@ -1410,6 +1415,10 @@ def _scripts_tests_check(
     None signifie « pas de signal sur ce commit » -- une poussee qui ne
     touche pas les chemins du workflow, ou un check renomme. Ce n'est ni un
     vert ni un rouge : la remontee continue.
+
+    Le job porte une matrice (#29389) : les check-runs sont
+    ``Scripts Tests (CPU) (1)`` et ``Scripts Tests (CPU) (2)``. Les deux
+    jambes sont reconnues et la plus grave est lue.
     """
     checks_result = runner.run(
         [
@@ -1428,10 +1437,24 @@ def _scripts_tests_check(
         ]
     except ValueError as exc:
         raise CannotRunError(f"reponse des checks de {sha} non JSON") from exc
-    scripts_checks = [row for row in checks if row.get("name") == SCRIPTS_TESTS_CHECK]
+    scripts_checks = [
+        row for row in checks if leg_matches(row.get("name"), SCRIPTS_TESTS_CHECK)
+    ]
     if not scripts_checks:
         return None
-    return max(scripts_checks, key=lambda row: str(row.get("started_at") or ""))
+    # #29389 : le job porte une matrice (`Scripts Tests (CPU) (1)` et `(2)`).
+    # On lit la jambe la plus GRAVE, pas la plus recente : une jambe verte
+    # qui demarre apres une jambe rouge ne doit pas masquer le rouge. Le
+    # classement est celui de `measure_scripts_tests_duration.run_walls` --
+    # `failure` l'emporte sur `cancelled`, qui l'emporte sur `success`.
+    _rank = {"failure": 3, "cancelled": 2, "success": 1, "neutral": 1, "skipped": 0}
+    return max(
+        scripts_checks,
+        key=lambda row: (
+            _rank.get(str(row.get("conclusion") or "").lower(), 0),
+            str(row.get("started_at") or ""),
+        ),
+    )
 
 
 def _job_id_of_check(check: dict) -> str:
@@ -3071,6 +3094,14 @@ def twin_attestation_reason(
 
     Codes de l'organe : 0 = conforme, 1 = defaut trouve (MISMATCH, NODESC,
     CONFLICT), 2 = mesure impossible.
+
+    Le motif porte le geste qui debloque (#28892) : sur un sha atteste qui
+    differe du blob de l'arbre de fusion, l'organe joint un ``remedy`` -- la
+    commande de rebaseline a lancer sur la branche rafraichie -- et il est
+    ajoute au motif tel quel. Sans lui, la lane lit « atteste X / arbre de
+    fusion Y » et n'a pas le geste : #28532 a rougi `main` le 27/11 pour une
+    attestation exacte de sa branche, que `main` avait devancee sur le meme
+    carnet.
     """
     touched = any(
         str((row or {}).get("path") or "").startswith(TWIN_REGISTRY_PREFIX)
@@ -3107,9 +3138,14 @@ def twin_attestation_reason(
         return "twin-attestation-unreadable:sortie-illisible"
     verdict = str(data.get("verdict") or "?").lower()
     reason = str(data.get("reason") or "").strip()
-    if not reason:
-        return f"twin-attestation-{verdict}:defaut-non-nomme"
-    return f"twin-attestation-{verdict}:{reason[:180]}"
+    motif = (
+        f"twin-attestation-{verdict}:{reason[:180]}" if reason
+        else f"twin-attestation-{verdict}:defaut-non-nomme"
+    )
+    remedy = str(data.get("remedy") or "").strip()
+    if remedy:
+        return f"{motif} -- {remedy}"
+    return motif
 
 
 def slot_reservation_reason(

@@ -1,6 +1,6 @@
 # PR Review Discipline — Contexte, incident, anti-patterns
 
-> REFERENCE — vivante — dernière révision 2026-11-24
+> REFERENCE — vivante — dernière révision 2026-11-30
 
 Document de référence détaillant les seuils auto-loaded de [.claude/rules/pr-review-discipline.md](../../.claude/rules/pr-review-discipline.md).
 
@@ -400,3 +400,24 @@ Arbitrage user 2026-09-24 (#17029 revertée) ; mandat user du 2026-08-04 (#9377)
 **#21121** : TorchLean déclaré « non public » — il l'était depuis cinq mois. Une grille de verdicts remplie sur une prémisse non vérifiée n'est pas une preuve : le reviewer vérifie lui-même que l'outil existe, qu'il est public et installable.
 
 Sorties de substitution visées par H.1 (déplacées de la règle, tranche 2) : ASCII au lieu d'une image générée, réimplémentation jouet au lieu de la lib, stub au lieu d'un appel de service, sortie fabriquée au lieu d'un backtest.
+
+### L120 — §A bis réécrite : la PR de campagne (mandat du mainteneur du 30/11)
+
+**Mandat du mainteneur du 30/11 (verbatim).** « Chaque PR doit nous rapprocher substantiellement de l'objectif fixé par les issues. Si un geste devra être répété dix fois sur chaque notebook, ça n'est pas le bon geste. Rajouter quelques lignes par PR fait partie de ces mauvais gestes qui prennent de la place utile dans l'activité du cluster. » Et : « Attention à la PR pour la PR, le travail doit être substantiel, sinon les métriques ne valent rien. »
+
+**Ce qui change.** L'ancienne §A bis fixait un seuil universel (moins de vingt lignes de diff) et posait une question unique au reviewer (« le geste peut-il être étendu ? »). La règle nouvelle remplace le seuil par un critère de **substance** — le geste rapporté à l'objectif de l'issue — et ajoute la garde `campaign-thin`, verdict advisory de `scripts/check_trivial_diff.py`.
+
+**Prescriptions (règle complète).**
+
+- Un geste de campagne (même geste, même issue : densité, parité, spécifications, navigation, README) se livre en **fournée d'une sous-série ou d'une classe entière**, jamais carnet par carnet.
+- Un carnet touché est traité **en entier, une fois** ; une passe partielle ne constitue pas une livraison achevée.
+- Les PRs fines déjà ouvertes se replient par cherry-pick dans une branche de fournée ; leur travail est conservé et le body de la fournée nomme les PRs remplacées.
+- Restent légitimes le correctif bloquant (dont un correctif réel de deux lignes), le bump de sous-module et la PR dont l'issue est elle-même le sujet.
+- Le critère est la substance du geste et son rapport à l'objectif de l'issue, pas un seuil universel de lignes.
+- La garde advisory `campaign-thin` nomme le motif répété quand une lane porte au moins trois PRs ouvertes de faible volume liées à la même issue ; elle ne bloque pas une PR isolée ni un petit correctif réel.
+- Le reviewer demande quel geste commun peut être livré en fournée et vérifie le carnet touché en entier ; il ne refuse que si l'extension proposée est écartée sans motif.
+- Une campagne identifiée se suit dans l'issue qui la porte, sous un bloc d'état daté (forme décrite en §L44 bis) ; les constats petits et locaux restent une ligne dans l'issue de série ou de famille, pas une issue neuve.
+
+**Conservation.** Les six prescriptions de l'ancienne règle — seuil et fournée, repli par cherry-pick, constat local en une ligne, élargissement proposé par le reviewer, refus conditionné à l'extension écartée sans motif, bloc d'état daté — sont reprises ci-dessus ; seul le seuil chiffré est remplacé par le critère de substance, qui le rend caduc. Aucune obligation n'est perdue, et la garde `campaign-thin` en ajoute une.
+
+**Pourquoi le détail est ici.** La surface autochargée garde l'obligation, le critère et le nom de la garde ; le verbatim, les exceptions et la recette de suivi restent au tier 2. Deux raisons convergent : le cliquet `scripts/ci/check_harness_weight_delta.py` refuse toute croissance de la surface chargée à chaque session, et réécrire le §A bis ne pouvait donc pas être neutre en octets ; et la règle `harness-hygiene` place le détail durable dans `docs/`, référencé en une ligne depuis le harnais. Bloc déplacé : `.claude/rules/pr-review-discipline.md`, §A bis, lignes 42 à 53 de `origin/main` → cette section.

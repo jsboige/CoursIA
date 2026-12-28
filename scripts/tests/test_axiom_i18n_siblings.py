@@ -120,7 +120,15 @@ def test_the_dispatcher_propagates_the_key_verbatim():
     assert "scripts/lean/ci_lakes.json" in lake_matrix_dispatch.GATE_SELF_COVER
     include = lake_matrix_dispatch.changed_lakes(
         ["scripts/lean/ci_lakes.json"], manifest)
-    assert len(include) == len(manifest["lakes"])
+    assert len(include) == len(manifest["lakes"]) - len(
+        [e for e in manifest["lakes"] if lake_matrix_dispatch.leg_suspended(e)])
+    # Seule une jambe SUSPENDUE au manifeste peut etre absente (#28095) :
+    # toute autre absence serait un filtre de cles, que ce test interdit.
+    absents = {e["lake"] for e in manifest["lakes"]} - {
+        e["lake"] for e in include}
+    assert absents == {e["lake"] for e in manifest["lakes"]
+                       if lake_matrix_dispatch.leg_suspended(e)}, (
+        f"entrees perdues sans declaration de suspension : {absents}")
     for entry in include:
         assert "axiom-include-i18n-siblings" in entry, (
             f"{entry['lake']} : le dispatcher a perd la cle i18n")

@@ -43,11 +43,12 @@ VERT_15_11 = "2e4411d3bc0000000000000000000000000000ab"
 TEST_15_11 = "tests/scripts/test_merge_ready.py::test_une_reprise_de_test"
 
 
-def _check_run(conclusion: str, summary: str = "", started_at: str = "2026-11-15T07:00:00Z") -> str:
+def _check_run(conclusion: str, summary: str = "", started_at: str = "2026-11-15T07:00:00Z",
+               name: str = CHECK) -> str:
     """Une ligne de check-run JSON, au format lu par `_scripts_tests_check`."""
     return json.dumps(
         {
-            "name": CHECK,
+            "name": name,
             "conclusion": conclusion,
             "status": "completed",
             "started_at": started_at,
@@ -534,6 +535,57 @@ def test_une_issue_ouverte_n_est_pas_rouverte_deux_fois(tmp_path):
 
     assert not runner.rouvertures(), "l'issue etait deja ouverte"
     assert len(runner.creations()) == 1
+
+
+def test_les_jambes_dune_matrice_sont_lues_et_la_plus_grave_gagne():
+    """#29389 : le job porte une matrice (`(1)` et `(2)`).
+
+    La jambe ROUGE est lue meme si la jambe verte demarre APRES elle : c'est
+    exactement le cas qui ferait taire la sentinelle si elle prenait la
+    jambe la plus recente.
+    """
+    lignes = "\n".join([
+        _check_run("failure", "un test a echoue",
+                   started_at="2026-12-03T04:00:00Z", name=CHECK + " (1)"),
+        _check_run("success", "",
+                   started_at="2026-12-03T04:05:00Z", name=CHECK + " (2)"),
+    ])
+    runner = FakeRunner(history=[ROUGE_15_11], verdicts={ROUGE_15_11: lignes})
+
+    check = mr._scripts_tests_check(runner, {}, ROUGE_15_11)
+
+    assert check is not None, "les jambes d'une matrice ne sont pas lues"
+    assert check["conclusion"] == "failure"
+    assert check["name"] == CHECK + " (1)"
+
+
+def test_une_matrice_entierement_verte_est_un_vert():
+    """Les deux jambes au vert : le verdict reste `success`."""
+    lignes = "\n".join([
+        _check_run("success", "", started_at="2026-12-03T04:00:00Z", name=CHECK + " (1)"),
+        _check_run("success", "", started_at="2026-12-03T04:05:00Z", name=CHECK + " (2)"),
+    ])
+    runner = FakeRunner(history=[ROUGE_15_11], verdicts={ROUGE_15_11: lignes})
+
+    check = mr._scripts_tests_check(runner, {}, ROUGE_15_11)
+
+    assert check is not None
+    assert check["conclusion"] == "success"
+
+
+def test_une_legende_de_matrice_annulee_ne_masque_pas_le_rouge():
+    """Une jambe annulee (infra) et une jambe rouge : le rouge gagne."""
+    lignes = "\n".join([
+        _check_run("cancelled", "", started_at="2026-12-03T04:05:00Z", name=CHECK + " (2)"),
+        _check_run("failure", "un test a echoue",
+                   started_at="2026-12-03T04:00:00Z", name=CHECK + " (1)"),
+    ])
+    runner = FakeRunner(history=[ROUGE_15_11], verdicts={ROUGE_15_11: lignes})
+
+    check = mr._scripts_tests_check(runner, {}, ROUGE_15_11)
+
+    assert check is not None
+    assert check["conclusion"] == "failure"
 
 
 if __name__ == "__main__":  # pragma: no cover

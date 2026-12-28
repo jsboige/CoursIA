@@ -133,6 +133,38 @@ def test_le_repli_de_13_h_est_refuse(monkeypatch, tmp_path, capsys):
         "rien ne doit etre servi"
 
 
+def test_le_repli_annonce_seulement_le_service_quil_a_rendu(monkeypatch, tmp_path,
+                                                              capsys):
+    """L'annonce « servi » ne peut pas PRECEDER le service.
+
+    Le defaut mesure (02/12, 15:14Z) : stderr disait « repli chronologique
+    servi : cause=… ; cache_age=0.1 h » et la commande rendait 3 avec « budget
+    de commande epuise » -- rien n'avait ete servi. L'annonce precedait le
+    service, et elle n'etait jamais retiree.
+
+    Ici le service REFUSE (le repli leve) : l'annonce doit porter « REFUSE »,
+    jamais « servi ».
+    """
+    from coordination import tapis_repli
+    _vieillir(monkeypatch, tmp_path, 0.1)
+
+    def refuse(*args, **kwargs):
+        raise gh_bulk.LectureIncomplete("selection", "repli",
+                                        "budget de commande epuise")
+
+    monkeypatch.setattr(tapis_repli, "replir", refuse)
+    with pytest.raises(gh_bulk.LectureIncomplete):
+        tapis_service_secours.repli_borne(LANE, 3, NOW, JOURS, "graine",
+                                          Path("."), "panne reseau")
+    capture = capsys.readouterr()
+    assert "repli chronologique servi" not in capture.err, capture.err
+    assert "repli chronologique REFUSE" in capture.err, capture.err
+    assert "rien n'est servi" in capture.err, capture.err
+    # L'annonce garde ses diagnostics : la cause, l'age du cache, son `lu_a`.
+    assert "cache_age=0.1 h" in capture.err, capture.err
+    assert "panne reseau" in capture.err, capture.err
+
+
 def test_la_borne_de_12_h_est_la_meme_dans_les_deux_voies():
     """La borne est PARTAGEE : la voie lourde et la voie legere.
 

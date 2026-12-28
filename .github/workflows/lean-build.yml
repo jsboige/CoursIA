@@ -205,11 +205,14 @@ jobs:
         fi
         echo "OK: sorry count matches baseline exactly ($SORRY_TOTAL == $BASELINE)."
 
-    - name: Install elan
-      run: |
-        curl -sSfL https://github.com/leanprover/elan/releases/latest/download/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz
-        ./elan-init -y --default-toolchain none
-        echo "$HOME/.elan/bin" >> $GITHUB_PATH
+    # #29945 : elan + la toolchain du lake passent par l'organe dedie
+    # `.github/actions/lean-elan` (meme cle de cache, memes reprises que le
+    # composite `.github/actions/lean-build` -- un seul organe, pas trois
+    # copies divergentes).
+    - name: Install elan and Lean toolchain
+      uses: ./.github/actions/lean-elan
+      with:
+        project-path: ${{ inputs.project-path }}
 
     # #27727 tranche 2 : cache PARTAGE de la SOURCE Mathlib — jumeau du pas
     # homonyme du composite .github/actions/lean-build (meme cle, meme staging

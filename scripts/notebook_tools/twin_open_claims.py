@@ -252,6 +252,36 @@ def open_pr_total(slug: str, *, cwd: Path | None = None) -> int:
     return total
 
 
+def open_pr_total_authoritative(slug: str, *,
+                                cwd: Path | None = None) -> int:
+    """Nombre de PRs ouvertes lu dans la base, pas dans l'index de recherche.
+
+    `pullRequests(states: OPEN).totalCount` (GraphQL) est servi par la meme
+    source que `gh pr list` : il n'a pas le retard de l'index de la recherche.
+    Ce retard joue dans les DEUX sens. Sous-compte, il est couvert par la
+    marge et le test du lot plein. Sur-compte, il tient pour encore ouvertes
+    des PRs deja fusionnees : mesure du 2026-12-02, l'index donnait 243 PRs
+    ouvertes pour 241 reelles pendant plus d'une heure (six PRs fusionnees
+    entre 16:49Z et 17:43Z y figuraient encore). Comme second compte, l'index
+    redonnait le meme sur-compte : la lecture echouait a chaque passe, et
+    merge_ready sautait toute PR jumelle (`twin-collision-unreadable:open-claims`)
+    precisement pendant les fenetres ou l'on fusionne le plus.
+    """
+    owner, _, name = slug.partition("/")
+    query = ("query($o:String!,$n:String!){repository(owner:$o,name:$n)"
+             "{pullRequests(states:OPEN){totalCount}}}")
+    raw = _gh(["api", "graphql", "-f", "query=%s" % query,
+               "-F", "o=%s" % owner, "-F", "n=%s" % name], cwd=cwd)
+    try:
+        payload = json.loads(raw)
+        total = payload["data"]["repository"]["pullRequests"]["totalCount"]
+    except (json.JSONDecodeError, ValueError, KeyError, TypeError) as exc:
+        raise GhError("GraphQL n'a pas rendu de totalCount : %s" % exc) from exc
+    if not isinstance(total, int) or total < 0:
+        raise GhError("GraphQL n'a pas rendu de totalCount : %r" % total)
+    return total
+
+
 def open_prs_touching_registry(slug: str, *, limit: int | None = None,
                                cwd: Path | None = None) -> list[int]:
     """Numeros des PRs ouvertes dont les fichiers touchent le registre twin.
@@ -296,9 +326,12 @@ def open_prs_touching_registry(slug: str, *, limit: int | None = None,
             "(total_count de l'index : %d -- l'index a du retard)"
             % (read, eff, total))
     if read < total:
-        # soit une PR s'est fermee entre les deux appels, soit la liste est
-        # tronquee : le second compte tranche.
-        total_after = open_pr_total(slug, cwd=cwd)
+        # soit une PR s'est fermee entre les deux appels, soit l'index de la
+        # recherche sur-compte (PRs fusionnees encore indexees ouvertes), soit
+        # la liste est tronquee : le second compte tranche. Il est lu dans la
+        # base (GraphQL), jamais dans le meme index : l'index redonnerait son
+        # sur-compte et la lecture echouerait a chaque passe.
+        total_after = open_pr_total_authoritative(slug, cwd=cwd)
         if read < total_after:
             raise GhError(
                 "liste des PRs ouvertes tronquee : %d lue(s) pour %d ouverte(s)"

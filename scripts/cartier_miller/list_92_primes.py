@@ -84,7 +84,12 @@ def list_92() -> list:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(
+        description=(
+            "Liste les 92 nombres premiers admissibles de la verification "
+            "croisee Cartier-Miller."
+        )
+    )
     parser.add_argument("--print", action="store_true", help="Print all 92 primes")
     parser.add_argument("--count", action="store_true", help="Print count only")
     parser.add_argument(

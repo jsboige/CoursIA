@@ -1,0 +1,365 @@
+name: Derived Pages Auto-Regen (main, scheduled)
+
+# Purpose
+# -------
+# Keep the OWNER PAGES canonical on `main`:
+#
+#   - the Pyodide census      : docs/reference/pyodide-eligibilite.md
+#                               docs/reference/pyodide-refus.tsv
+#   - the three derived Lean  : docs/reference/lean-theorem-duplicates.md
+#   pages                        docs/reference/lean-material-map.md
+#                                MyIA.AI.Notebooks/SymbolicAI/Lean/README.md
+#
+# Issue #28841, voie 2 (« régénération sur `main` »).
+#
+# The other lane of the same issue (voie 1, « ratchet base contre tête ») is
+# delivered by #28941 (`scripts/ci/freshness_attribution.py`): a freshness red
+# must designate what the PR itself made stale, not the lateness of `main`.
+# That half makes the red *honest*. This half removes the lateness itself:
+# before this workflow, NOTHING regenerated these pages on `main`, so `main`
+# re-drifted after every merged notebook.
+#
+# Measured on `main` (firsthand, 2026-11-30T06:5xZ, commit c25da908a5a64):
+#   `python scripts/ci/check_pyodide_census_fresh.py` -> exit 1, the committed
+#   report announces 806 eligible notebooks where the regeneration yields 805,
+#   and the `Sequences` row of `pyodide-refus.tsv` differs.
+#
+#   The Lean pages were measured CONFORME on the same `main` (complete
+#   history, 2026-11-30): the drift this workflow removes is the one the
+#   Pyodide census had accumulated; the Lean leg is covered here because it
+#   drifts by the same mechanism (a merge adds a `.lean` file or a
+#   `lakefile`, and nothing rewrites the page).
+#
+# Companion automation (do NOT duplicate):
+#   - pyodide-census-freshness.yml : per-PR DETECTOR (pull_request), regenerates
+#     nothing. It compares the PR head with a fresh regeneration and reports.
+#   - lean-derived-pages-gate.yml  : per-PR DETECTOR, same role for the Lean
+#     pages.
+# Those two stay detectors; the freshness of `main` belongs HERE. A detector
+# reads the PR head tree and never sees the merge, so it cannot guarantee
+# freshness of `main` -- it can only report the drift.
+#
+# Why a scheduled job and not a push on `main`:
+#   The `PR gate` status check is REQUIRED for any push to `main`, and a
+#   `schedule:` trigger never runs it (that check only fires on
+#   `pull_request`). A direct push by github-actions[bot] is therefore
+#   rejected with GH006 / "Required status check 'PR gate' is expected" --
+#   first measured on the catalog cron, run 31293765051, 2026-08-09T04:03Z
+#   (issue #10136). Same structural barrier as for the catalogue.
+#
+# Delivery model: long-lived PR (same shape as `catalog-cron.yml`)
+# ------------------------------------------------------------------
+#   (a) checkout of `main` with the COMPLETE history (see the hard prerequisite
+#       below -- this is not a formality);
+#   (b) branch `chore/derived-pages-refresh-pending`, re-rooted on
+#       `origin/main` on every run;
+#   (c) measure the drift BEFORE (evidence), regenerate, then verify AFTER
+#       with the very organs the PR gates use -- the post-condition is that
+#       both organs exit 0;
+#   (d) push with `--force-with-lease` (single-writer branch, allowed on a
+#       lane-unique branch by git-workflow.md);
+#   (e) open the delivery PR, or update/ping the existing one;
+#   (f) release the runs the bot push parked (a parked run is ABSENT at the
+#       head, not green -- the delivery PR would sit BLOCKED forever);
+#   (g) when there is no drift, close the delivery PR so the queue stays
+#       clean; the next drifting run reopens it.
+#
+# HARD PREREQUISITE -- complete history, no partial clone
+# --------------------------------------------------------
+#   `lean_material_map.py` computes its "Naissance" column with
+#   `git log -1 --diff-filter=A` per path. On a SHALLOW clone the guard
+#   `check_lean_derived_pages.py` returns NON_MESURABLE (measured 2026-11-30
+#   on this lane): the date of the history frontier masquerades as the
+#   birth date, and the verdict self-confirms. Hence `fetch-depth: 0`.
+#
+#   `filter: blob:none` is deliberately NOT used, unlike `catalog-cron.yml`:
+#   `--diff-filter=A` needs the historical blobs of the paths it queries, and
+#   a partial clone turns every one of those per-file birth queries into a
+#   lazy network fetch -- inside a budget that is already tight, because
+#   `lean_material_map.py --check` takes 397 s (measured 2026-11-16 on
+#   ai-01). A full clone pays the fetch once.
+#
+#   `lean_material_map.py` is the only one of the three generators that reads
+#   the HISTORY (`READS_HISTORY` in `check_lean_derived_pages.py`); the other
+#   two read the tree only and would be insensitive to the truncation.
+#
+# Timing
+# ------
+#   `lean_material_map.py --check` : 397 s measured (2026-11-16, ai-01),
+#   621.8 s measured firsthand on this lane (2026-11-30, complete history).
+#   This workflow runs the Lean generators twice (regenerate + verify), so the
+#   Lean part alone is ~21 min, on top of the checkout. The job timeout is
+#   120 min, the same ceiling `catalog-cron.yml` was raised to after run
+#   46262343793 was killed at exactly 50 min in the middle of the checkout
+#   (the ceiling is on the runner, not on the regeneration).
+#   The verification step therefore asks the organ for `--timeout 1800`: the
+#   default 900 s would be below the 621.8 s measured for the single slowest
+#   page, and the verdict `expiree` would silently stop being a verdict.
+#
+# Scope note
+# ----------
+#   `lean_series_maturity.py --write` rewrites
+#   `MyIA.AI.Notebooks/SymbolicAI/Lean/README.md`, a file humans also edit.
+#   That is the same exposure the catalogue cron already carries with the
+#   README `CATALOG-STATUS` markers; the delivery PR is the place where the
+#   conflict is resolved, not this workflow.
+
+on:
+  schedule:
+    # 04:23 UTC daily -- off-peak and off-:00/:30 (the hourly crons own those).
+    - cron: '23 4 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pull-requests: write   # open/update the delivery PR via github-script
+  actions: write         # approve the runs this push parks (step "Release")
+
+concurrency:
+  group: derived-pages-cron-main
+  cancel-in-progress: false
+
+jobs:
+  regen:
+    name: Regenerate owner pages on long-lived PR
+    # Same runner class as catalog-cron.yml. `schedule` only -- it runs on the
+    # default branch, so no fork code can reach it and no same-repo guard is
+    # required (cf the header of check_self_hosted_runner_policy.py).
+    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
+    timeout-minutes: 120
+    steps:
+      - name: Checkout main (complete history)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0          # REQUIRED: lean_material_map.py reads git log
+          persist-credentials: true
+
+      - name: Prepare chore/derived-pages-refresh-pending branch
+        run: |
+          set -euo pipefail
+          BRANCH="chore/derived-pages-refresh-pending"
+          git fetch origin main
+          git checkout -B "$BRANCH" origin/main
+          echo "Working on branch: $(git rev-parse --abbrev-ref HEAD) at $(git rev-parse --short HEAD)"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # The evidence of the drift, measured BEFORE the regeneration: it is what
+      # the delivery PR body quotes. A non-zero exit here is the NORMAL case
+      # (that is the drift), so it must not fail the step.
+      - name: Measure the drift (before)
+        id: avant
+        run: |
+          set -uo pipefail
+          {
+            echo "### census Pyodide"
+            python scripts/ci/check_pyodide_census_fresh.py 2>&1 || true
+            echo
+            echo "### pages Lean derivees"
+            python scripts/lean/check_lean_derived_pages.py --timeout 1800 2>&1 || true
+          } | tee "$RUNNER_TEMP/derive-avant.txt" | tail -40
+          echo "::notice title=Derived pages::etat avant regeneration releve."
+
+      # The regeneration itself. Every command is the one the matching organ
+      # documents; the Pyodide one is the `GESTE` of
+      # `scripts/ci/check_pyodide_census_fresh.py`, the three Lean ones are the
+      # `--write` modes of the generators the organ interrogates.
+      #
+      # The Pyodide regeneration is offline and deterministic since #27583: the
+      # Pyodide lock and the PyPI probe cache are committed, so this step
+      # touches no network and no lock.
+      - name: Regenerate the owner pages
+        run: |
+          set -euo pipefail
+          python scripts/notebook_tools/pyodide_eligibility.py --format md \
+            --out docs/reference/pyodide-eligibilite.md \
+            --refus-out docs/reference/pyodide-refus.tsv \
+            --pyodide-lock docs/reference/pyodide-lock.json \
+            --wheel-cache docs/reference/pyodide-wheel-cache.json
+          python scripts/lean/lean_theorem_duplicates.py --write
+          python scripts/lean/lean_material_map.py --write
+          python scripts/lean/lean_series_maturity.py --write
+
+      # The post-condition: the very organs that guard the PRs must now render
+      # the pages CONFORMES. A non-zero exit here is a hard failure -- the
+      # regenerated tree is not canonical, and shipping it would install a
+      # drift of our own making.
+      - name: Verify with the two organs (after)
+        run: |
+          set -euo pipefail
+          python scripts/ci/check_pyodide_census_fresh.py
+          python scripts/lean/check_lean_derived_pages.py --timeout 1800
+          echo "::notice title=Derived pages::les deux organes valident l'arbre regenere."
+
+      - name: Commit + push if the owner pages drifted
+        id: drift
+        run: |
+          set -euo pipefail
+          BRANCH="chore/derived-pages-refresh-pending"
+          git add -- \
+            docs/reference/pyodide-eligibilite.md \
+            docs/reference/pyodide-refus.tsv \
+            docs/reference/lean-theorem-duplicates.md \
+            docs/reference/lean-material-map.md \
+            MyIA.AI.Notebooks/SymbolicAI/Lean/README.md
+
+          if git diff --cached --quiet; then
+            echo "::notice title=Derived pages::main est deja canonique -- aucune derive."
+            echo "drift_detected=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "drift_detected=true" >> "$GITHUB_OUTPUT"
+          echo "Drift detected. Files to commit:"
+          git diff --cached --name-only
+
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit \
+            -m "chore(derived-pages): scheduled auto-regenerate" \
+            -m "Refresh the owner pages (Pyodide census + derived Lean pages) on main." \
+            -m "Owned by automation since #28841; agents must not regenerate them on feature branches."
+
+          # The branch is a materialized view regenerated from main on each run,
+          # owned solely by this automation: its HEAD is a sibling -- never a
+          # descendant -- of whatever the branch already carries, so a plain
+          # push would be rejected non-fast-forward from the second run on.
+          # The lease is what keeps the force honest: fetching the branch first
+          # materializes the remote ref, so the push refuses if anything pushed
+          # to it in between.
+          git fetch origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" || true
+          if ! git push --force-with-lease origin "HEAD:$BRANCH"; then
+            echo "::error title=Derived pages push rejected::Could not push $BRANCH to origin. The lease failed (someone pushed to $BRANCH after this run fetched it) or github-actions[bot] lacks push rights on chore/*. Re-run this workflow; if it repeats, inspect the branch tip."
+            exit 1
+          fi
+          echo "::notice title=Derived pages::$BRANCH pushed; PR open/update follows."
+
+      - name: Open or update the delivery PR
+        if: steps.drift.outputs.drift_detected == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const branch = 'chore/derived-pages-refresh-pending';
+            const prTitle = 'chore(derived-pages): scheduled auto-regenerate (long-lived PR)';
+            const prBody = [
+              '## Purpose',
+              '',
+              'Long-lived PR refreshed daily by `derived-pages-cron.yml` (schedule cron 04:23 UTC) to keep the',
+              '**owner pages** canonical on `main`: the Pyodide census',
+              '(`docs/reference/pyodide-eligibilite.md`, `docs/reference/pyodide-refus.tsv`) and the three derived Lean',
+              'pages (`docs/reference/lean-theorem-duplicates.md`, `docs/reference/lean-material-map.md`,',
+              '`MyIA.AI.Notebooks/SymbolicAI/Lean/README.md`).',
+              '',
+              '**Maintainer review only -- no direct push to `main`** (issue #28841, same delivery model as the',
+              'catalogue cron, issue #10136). The bot opens or updates this PR; merging it refreshes `main` through',
+              'the normal PR gate.',
+              '',
+              '## What to review',
+              '',
+              '- The census counts and the `Sequences` / `SemanticKernel` rows of the refusal file: they move only when',
+              '  notebooks landed on `main` since the last merge.',
+              '- The Lean pages track the Lean tree; `lean-material-map.md` carries a "Naissance" column computed from',
+              '  the git history.',
+              '- `MyIA.AI.Notebooks/SymbolicAI/Lean/README.md` holds the series maturity table.',
+              '',
+              'Both guards (the per-PR detectors `pyodide-census-freshness.yml` and `lean-derived-pages-gate.yml`) must',
+              'render this tree CONFORME. The cron verifies with them before pushing: a regenerated tree that the',
+              'organs reject fails the job loudly instead of being shipped.',
+              '',
+              '## Close policy',
+              '',
+              'When the owner pages stop drifting (the cron logs `main est deja canonique -- aucune derive`), this PR',
+              'is closed automatically so the queue stays clean. The next drifting run reopens it under the same branch.',
+              '',
+              'See `docs/reference/derived-pages-cron.md` and #28841.',
+              '',
+              'Grain: MED/tooling -- lane myia-ai-01:CoursIA-2 -- prev: MED/guard #28960',
+            ].join('\n');
+
+            const existing = await github.paginate(github.rest.pulls.list, {
+              owner, repo, state: 'open', head: `${owner}:${branch}`, per_page: 1,
+            });
+            if (existing.length > 0) {
+              const pr = existing[0];
+              await github.rest.issues.createComment({
+                owner, repo,
+                issue_number: pr.number,
+                body: [
+                  `New commit pushed on \`${branch}\` by derived-pages-cron (run \`${context.runId}\`).`,
+                  `Last commit SHA: \`${context.sha.slice(0, 12)}\`.`,
+                  'Owner pages drifted on `main`; the bot has nothing else to do here. Maintainer: please review + merge.',
+                ].join('\n'),
+              });
+              core.info(`Updated existing PR #${pr.number} (${pr.html_url})`);
+              return;
+            }
+
+            const created = await github.rest.pulls.create({
+              owner, repo,
+              title: prTitle,
+              head: branch,
+              base: 'main',
+              body: prBody,
+              maintainer_can_modify: true,
+            });
+            await github.rest.issues.addLabels({
+              owner, repo,
+              issue_number: created.data.number,
+              labels: ['automation'],
+            });
+            core.info(`Opened new PR #${created.data.number} (${created.data.html_url})`);
+
+      # A delivery PR that stays open with nothing to merge is noise: the next
+      # drifting run reopens it under the same branch. Closing it here is what
+      # keeps "the cron ran" from being confusable with "main is canonical" --
+      # the cron only closes when the two organs rendered the tree CONFORME.
+      - name: Close the delivery PR when main is canonical
+        if: steps.drift.outputs.drift_detected == 'false'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const branch = 'chore/derived-pages-refresh-pending';
+            const existing = await github.paginate(github.rest.pulls.list, {
+              owner, repo, state: 'open', head: `${owner}:${branch}`, per_page: 1,
+            });
+            if (existing.length === 0) {
+              core.info('No delivery PR open -- nothing to close.');
+              return;
+            }
+            const pr = existing[0];
+            await github.rest.issues.createComment({
+              owner, repo,
+              issue_number: pr.number,
+              body: [
+                `Closing: \`main\` is canonical for the owner pages (run \`${context.runId}\`).`,
+                'Both organs rendered the tree CONFORME. The next drifting run reopens this PR under the same branch.',
+              ].join('\n'),
+            });
+            await github.rest.pulls.update({
+              owner, repo,
+              pull_number: pr.number,
+              state: 'closed',
+            });
+            core.info(`Closed PR #${pr.number}`);
+
+      # A same-repo push by github-actions[bot] creates the `pull_request`
+      # workflow runs and leaves them in `action_required`: a parked run never
+      # executes, so the required check it carries is ABSENT at the head (not
+      # failing -- absent) and the delivery PR stays BLOCKED with every visible
+      # check green. Shared implementation with qc-research-monitor.yml:
+      # scripts/ci/release_parked_runs.py (#17668).
+      - name: Release the parked runs on the delivery branch
+        if: steps.drift.outputs.drift_detected == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: chore/derived-pages-refresh-pending
+          RELEASE_STAGGER_SECONDS: "15"
+          RELEASE_CEILING: "40"
+          RELEASE_SETTLE_POLLS: "8"
+        run: python3 scripts/ci/release_parked_runs.py --tag DerivedPages

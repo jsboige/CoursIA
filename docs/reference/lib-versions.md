@@ -1,6 +1,6 @@
 # Versions de bibliotheques chargees par les carnets
 
-> REFERENCE — vivante — dernière révision 2026-11-29
+> REFERENCE — vivante — dernière révision 2026-11-30
 
 Organe : `scripts/notebook_tools/check_lib_versions.py` — manifeste :
 `scripts/notebook_tools/lib_versions_manifest.json` — issue : #23073.
@@ -57,7 +57,7 @@ Trois classes, sur les **cellules code** des carnets :
 
 | mode | commande | ce qu'il dit |
 |---|---|---|
-| **recensement** | `python scripts/notebook_tools/check_lib_versions.py --census` | l'etat du depot : pour chaque bibliotheque, la version canonique et tous les epinglages rencontres, avec le classement de chaque ecart. **rc 0 toujours** — il decrit, il ne juge aucune PR |
+| **recensement** | `python scripts/notebook_tools/check_lib_versions.py --census` | l'etat du depot : pour chaque bibliotheque, la version canonique et tous les epinglages rencontres, avec le classement de chaque ecart. Il **decrit**, il ne juge aucune PR — mais il **valide le manifeste avant de lire** (#29242) : sur un manifeste casse (allowlist sans motif, verrou de siege sans fait, identifiant manquant ou en double) il rend `rc 2` comme les gardes, son tableau restant affiche |
 | **garde (delta)** | `python scripts/notebook_tools/check_lib_versions.py --changed origin/main...HEAD` | ce que la PR **introduit** : comparaison des epinglages base -> tete |
 | **garde (etat)** | `... --state` ou des chemins explicites | l'etat brut d'un carnet : tout epinglage != canonique |
 

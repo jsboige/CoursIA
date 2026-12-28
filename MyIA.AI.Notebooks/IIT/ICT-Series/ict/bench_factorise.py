@@ -97,8 +97,9 @@ class Mess3_ObsCoupled:
     signaux continus, mais il NE REMPLACE PAS le Mess3 canonique
     (:class:`Mess3`) pour les tests de belief-state learning.
 
-    Reference : voir :class:`Mess3` (Marzen & Crutchfield 2017 [20] du
-    papier 2405.15943).
+    Reference : voir :class:`Mess3` (banc de la famille Mess3) et
+    :class:`Mess3Marzen` (le Mess3 publie par Marzen & Crutchfield 2017,
+    ref. [20] du papier 2405.15943).
     """
 
     stay: float = 0.95
@@ -165,24 +166,34 @@ class Mess3_ObsCoupled:
 
 @dataclass(frozen=True)
 class Mess3Canonical:
-    """Mess3 canonique (Marzen & Crutchfield 2017) : POMDP a 3 etats
-    caches en cycle + emissions ternaires DISCRETES non-couplees a l'etat.
+    """Banc a 3 etats caches en cycle + emissions ternaires DISCRETES (famille Mess3).
 
-    Conformite au papier 2405.15943 §2.2 : l'observation est emise avec une
-    matrice d'emission E[y | s] qui n'est ni deterministe (sinon obs = etat)
-    ni diagonalement dominante (sinon obs ~ etat avec peu de bruit). On
-    prend E[y | s] = (1/3 + delta) sur la diagonale + (1/3 - delta)/(n-1)
-    hors diagonale, avec delta = 0.2 (regime intermediaire ou le belief
-    vit dans le 2-simplexe sans s'effondrer en Dirac).
+    Ce generateur garde le nom historique « canonique » (#16225), mais ce
+    n'est **pas** le Mess3 de Marzen & Crutchfield 2017 : il en partage
+    l'architecture (3 etats caches, alphabet ternaire, l'observation ne
+    revele pas l'etat), pas la dynamique.
 
-    L'observation est un indice dans {0, 1, 2} : alphabet ternaire.
-    L'etat cache reste dans {0, 1, 2}. La persistance p_stay = 0.95 assure
-    que les trajectoires sont longues (coherence temporelle du belief).
+    - Transition **cyclique orientee** : rester avec ``stay`` (0,95), sinon
+      avancer a l'etat ``(i + 1) mod n``. Le Mess3 publie a une transition
+      **symetrique** ``M = [[y, x, x], [x, y, x], [x, x, y]]``, ``y = 1 - 2x``.
+    - Emission depuis l'etat **courant** (emettre, puis transiter), de
+      diagonale ``emission_diag`` (0,5) et ``(1 - emission_diag) / (n - 1)``
+      hors diagonale. Le Mess3 publie emet depuis l'etat d'**arrivee**, de
+      diagonale ``alpha``.
 
-    Reference :
-    - Marzen & Crutchfield 2017, "Inference, Prediction, and Animats",
-      ref [20] du papier 2405.15943.
-    - arXiv:2405.15943 §2.2 (geometrie de croyance dans le simplexe).
+    Les dimensions publiees par Marzen (Fig. 1 : 1,8 et 1,9) ne valent donc
+    pas pour ce banc. Le generateur conforme au papier est
+    :class:`Mess3Marzen` ; la mesure de dimension vit dans
+    :mod:`ict.belief_dimension` (#29820).
+
+    Ce banc reste un processus cache valide et non degenere (#16225 en a
+    regle l'observabilite) : l'observation est un indice dans {0, 1, 2},
+    l'etat cache aussi, et la croyance vit dans le 2-simplexe sans
+    s'effondrer en Dirac.
+
+    Reference : arXiv:2405.15943 §2.2 (geometrie de croyance dans le
+    simplexe), dont la ref. [20] est Marzen & Crutchfield 2017, *Nearly
+    maximally predictive features and their dimensions*, arXiv:1702.08565.
     """
 
     stay: float = 0.95
@@ -272,6 +283,103 @@ class Mess3Canonical:
 # Le banc gaussien historique reste disponible sous son nom explicite
 # ``Mess3_ObsCoupled`` pour les comparaisons de probe sur signaux continus.
 Mess3 = Mess3Canonical  # noqa: F811 — un seul generateur Mess3 par defaut
+
+
+@dataclass(frozen=True)
+class Mess3Marzen:
+    """Mess3 conforme a Marzen & Crutchfield 2017 (App. A, Fig. 1 et 3).
+
+    Chaine cachee a 3 etats, transition symetrique et emission ternaire
+    depuis l'etat d'**arrivee** (Jurgens & Crutchfield 2021, Eq. 16) :
+
+    - ``M = [[y, x, x], [x, y, x], [x, x, y]]``, ``y = 1 - 2x`` ;
+    - ``E[s', y] = alpha`` si ``y == s'``, sinon ``beta = (1 - alpha) / 2`` ;
+    - tenseur d'aretes ``W[s, s', y] = M[s, s'] E[s', y]``, egal entree par
+      entree aux matrices ``T(y)`` imprimees par Marzen.
+
+    Deux lectures de ces matrices. Elles sont stochastiques en **colonnes**
+    chez Marzen (« given the current state », App. A) : l'emission y est
+    portee par l'etat de **depart**, et le tenseur de leur automate est la
+    transposee ``W[s, s', y] = M[s, s'] E[s, y]`` -- celle que
+    :func:`ict.belief_dimension.nond` prend pour ``nond``. Les deux lectures
+    definissent le **meme processus observe** (chaine cachee decalee d'un
+    pas) ; leurs ensembles de croyances sont images affines l'un de l'autre
+    par ``eta -> eta M`` ; si ``x != 1/3``, cette transformation est
+    inversible et les dimensions sont egales. Le temoin
+    ``test_mess3_two_readings_same_process`` fige ces deux faits.
+
+    Fig. 1 (milieu) : ``x = 0.15, alpha = 0.6`` ; Fig. 1 (droite) :
+    ``x = 0.05, alpha = 0.6``. Deux degenerescences a connaitre (Jurgens §V) :
+    a ``x = 1/3`` les mises a jour sont constantes (ensemble de croyances
+    fini), a ``alpha = 1/3`` elles sont identiques (un seul point fixe).
+    """
+
+    x: float = 0.15
+    alpha: float = 0.6
+    n_states: int = 3
+    name: str = "mess3_marzen"
+
+    def __post_init__(self) -> None:
+        if not 0.0 <= self.x <= 0.5:
+            raise ProcessError(f"x doit etre dans [0, 1/2], recu {self.x}")
+        if not 0.0 <= self.alpha <= 1.0:
+            raise ProcessError(f"alpha doit etre dans [0, 1], recu {self.alpha}")
+        if self.n_states != 3:
+            raise ProcessError("Mess3Marzen est defini pour 3 etats")
+
+    def transition_matrix(self) -> Array:
+        """M[s, s'] = P(s_{t+1} = s' | s_t = s) : y sur la diagonale, x ailleurs."""
+        m = np.full((3, 3), self.x)
+        np.fill_diagonal(m, 1.0 - 2.0 * self.x)
+        return m
+
+    def emission_matrix(self) -> Array:
+        """E[s', y] = P(y_t = y | s_{t+1} = s') : alpha sur la diagonale."""
+        e = np.full((3, 3), (1.0 - self.alpha) / 2.0)
+        np.fill_diagonal(e, self.alpha)
+        return e
+
+    def stationary(self) -> Array:
+        return np.full(3, 1.0 / 3.0)
+
+    def edge_tensor(self) -> Array:
+        """W[s, s', y] = M[s, s'] E[s', y] (convention Mealy de ``build_msp``)."""
+        return self.transition_matrix()[:, :, None] * self.emission_matrix()[None, :, :]
+
+    def sample(self, n: int, seed: int) -> Tuple[Array, Array]:
+        """Echantillonne n pas : ``s_{t+1} ~ M[s_t]``, puis ``y_t ~ E[s_{t+1}]``.
+
+        Rend (etats d'arrivee, observations) en indices entiers.
+        """
+        rng = np.random.default_rng(seed)
+        m = self.transition_matrix()
+        e = self.emission_matrix()
+        states = np.empty(n, dtype=np.int64)
+        obs = np.empty(n, dtype=np.int64)
+        s = rng.choice(3, p=self.stationary())
+        for k in range(n):
+            s = rng.choice(3, p=m[s])
+            states[k] = s
+            obs[k] = rng.choice(3, p=e[s])
+        return states, obs
+
+    def beliefs(self, obs: Array) -> Array:
+        """Filtration exacte : belief[k] = P(s_{k+1} | obs_{0..k}), forme (T, 3)."""
+        if obs.ndim != 1:
+            raise ProcessError("Mess3Marzen.beliefs attend une serie 1D")
+        if not np.all(np.isin(obs, np.arange(3))):
+            raise ProcessError("observations doivent etre dans {0, 1, 2}")
+        w = self.edge_tensor()
+        out = np.empty((len(obs), 3))
+        b = self.stationary()
+        for k in range(len(obs)):
+            v = b @ w[:, :, int(obs[k])]
+            z = v.sum()
+            if z <= 0.0:
+                raise ProcessError(f"vraisemblance nulle au pas {k}")
+            b = v / z
+            out[k] = b
+        return out
 
 
 @dataclass(frozen=True)

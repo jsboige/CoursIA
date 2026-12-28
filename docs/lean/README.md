@@ -63,6 +63,12 @@ Pour la pédagogie Lean (notebooks étudiants), voir [`MyIA.AI.Notebooks/Symboli
 |---|---|
 | [windows-native-toolchain.md](windows-native-toolchain.md) | Toolchain Windows-native (MSYS) — débloquer `lake build` hors WSL. |
 
+## Pédagogie — entrée par le jeu
+
+| Document | Sujet |
+|---|---|
+| [lean4game-entree.md](lean4game-entree.md) | **Entrer par le jeu officiel** (EPIC #24838, fille #29282) : installation et lancement locaux du Natural Number Game 4 sur le serveur `lean4game`, et la table de correspondance **monde du jeu → chapitre de nos carnets** — 9 mondes, 79 niveaux publiés, mesurés des deux côtés. Accompagne [`scripts/lean/install_lean4game.py`](../../scripts/lean/install_lean4game.py) (installation + lancement + vérification en une commande). |
+
 ## Voir aussi
 
 - [`docs/reference/lean-dev-disk-hygiene.md`](../reference/lean-dev-disk-hygiene.md) — hygiène disque machine de dev Lean (#8924).
