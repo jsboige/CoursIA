@@ -22,13 +22,11 @@ La démo d'initiation à Roo est organisée selon la structure suivante:
 demo-roo-code/
 ├── VERSION.md                    # Fichier de versionnement
 ├── README.md                     # Documentation principale
-├── README-integration.md         # Guide d'intégration
 ├── CONTRIBUTING.md               # Guide de contribution
 ├── Scripts/                      # Scripts : .ps1 (Windows) et .sh (Linux / macOS)
 │   ├── install-demo.ps1          # Script d'installation unifié (PowerShell seul)
 │   ├── prepare-workspaces.ps1 / .sh   # Préparation des workspaces
 │   └── clean-workspaces.ps1 / .sh     # Nettoyage des workspaces
-├── .env.example                  # Modèle de configuration
 ├── docs/                         # Documentation
 │   └── demo-maintenance.md       # Ce guide de maintenance
 ├── 01-decouverte/                # Répertoire thématique 1
@@ -129,7 +127,6 @@ La documentation est un élément crucial de la démo. Voici comment la mainteni
 
 1. **Documentation principale**
    - `README.md`: Vue d'ensemble du projet, instructions d'installation rapide, parcours recommandés
-   - `README-integration.md`: Instructions spécifiques à l'intégration dans le dépôt principal
    - `CONTRIBUTING.md`: Guide pour les contributeurs
 
 2. **Documentation des démos**
@@ -144,8 +141,8 @@ La documentation est un élément crucial de la démo. Voici comment la mainteni
    - Ces guides expliquent comment aborder les tâches de la démo et quelles capacités utiliser
 
 4. **Guides généraux**
-   - `docs/demo-guide.md`: Guide d'introduction à la démo
-   - `docs/installation-complete.md`: Guide d'installation détaillé
+   - `docs/INSTALLATION-ROO.md`: Guide d'installation
+   - `docs/ROO-GUIDED-PATH.md`: Parcours guidé
    - `docs/demo-maintenance.md` (ce document): Guide de maintenance
 
 ### Processus de mise à jour de la documentation
@@ -268,7 +265,7 @@ New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name
 ### Sécurité
 
 - Ne commettez jamais de clés API ou d'informations sensibles
-- Utilisez le fichier `.env.example` pour montrer quelles variables sont nécessaires
+- Si une démo lit des variables d'environnement, documentez leurs noms dans son README, sans leurs valeurs
 - Vérifiez que le fichier `.env` est bien dans `.gitignore`
 - Utilisez des clés factices dans les exemples et la documentation
 
