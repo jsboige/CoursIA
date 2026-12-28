@@ -38,13 +38,14 @@ mêmes preuves, seuls les commentaires diffèrent).
 
 ## État des preuves
 
-Deux preuves sont en attente. `folk_theorem_discounted`, dans
+Une preuve reste en attente. `folk_theorem_discounted`, dans
 [Folk.lean](RepeatedGames/Folk.lean) et son miroir, est un objectif étendu,
 hors du périmètre certifié : le théorème phare `grim_trigger_sustains_iff` est
 prouvé sans `sorry`. `panel_partial_coop_tendsto`
-([Panel.lean](RepeatedGames/Panel.lean), ligne 88, et son miroir `_en`) porte un
-`sorry` d'ancre déclarée : ce module est un terrain d'entraînement du prouveur
-automatique et une preuve de référence existe dans le fil de la PR #24730.
+([Panel.lean](RepeatedGames/Panel.lean) et son miroir `_en`) est prouvé sans
+`sorry` : ce module est un terrain d'entraînement du prouveur automatique, et
+c'est le premier que le harnais multi-agents a fermé (passe 36, #1453) — preuve
+trouvée par le harnais, rejetée à tort par sa garde, puis reprise de la trace.
 Le compte canonique se mesure avec :
 
 ```bash
