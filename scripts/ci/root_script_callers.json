@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "source_revision": "4699cca1e6aff6e200010cd365cf5ec8f8a094dd",
-  "tracked_root_python_scripts": 39,
+  "source_revision": "a8b0fa8b3e376d470a1747f527e611e1f0431d9c",
+  "tracked_root_python_scripts": 43,
   "limitations": [
     "Une correspondance textuelle statique ne prouve pas qu'une commande s'exécute.",
     "L'absence de correspondance ne prouve pas qu'un script est mort.",
@@ -9,8 +9,8 @@
     "Les exemples sont plafonnés par script ; les comptes couvrent toute l'analyse."
   ],
   "summary": {
-    "invocation-candidate": 27,
-    "reference-only": 12
+    "invocation-candidate": 30,
+    "reference-only": 13
   },
   "scripts": [
     {
@@ -428,6 +428,222 @@
           "match": "explicit-root-path",
           "surface": "python-source",
           "invocation_shaped": true
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/check_docs_links.py",
+      "reference_count": 79,
+      "invocation_candidate_count": 10,
+      "surfaces": {
+        "configuration": 4,
+        "documentation": 16,
+        "python-source": 31,
+        "test": 27,
+        "workflow": 1
+      },
+      "examples": [
+        {
+          "source": ".claude/rules/notebook-accretion-numbering.md",
+          "line": 147,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/docs-link-check.yml",
+          "line": 53,
+          "match": "basename-only",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": "CONTRIBUTING.md",
+          "line": 163,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "MyIA.AI.Notebooks/QuantConnect/BOOK_MAPPING.md",
+          "line": 20,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/archive/ledgers-reviews/2026-07-11-d-tool-6114.md",
+          "line": 7,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/archive/ledgers-reviews/2026-07-11-h4-sweep-5994.md",
+          "line": 47,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/archive/ledgers-reviews/2026-07-11-h4-sweep-5999.md",
+          "line": 18,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/archive/ledgers-reviews/2026-07-11-h4-sweep-6008.md",
+          "line": 113,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/check_docs_reference_lane.py",
+      "reference_count": 24,
+      "invocation_candidate_count": 4,
+      "surfaces": {
+        "configuration": 2,
+        "documentation": 11,
+        "python-source": 5,
+        "test": 4,
+        "workflow": 2
+      },
+      "examples": [
+        {
+          "source": ".github/workflows/docs-reference-guard.yml",
+          "line": 9,
+          "match": "basename-only",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": ".github/workflows/docs-reference-guard.yml",
+          "line": 109,
+          "match": "basename-only",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/genai/pt16-sleep-dreaming-memoire-pre-enregistrement.md",
+          "line": 33,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/genai/pt16-sleep-dreaming-memoire-pre-enregistrement.md",
+          "line": 280,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/reference/docs-lane-separation.md",
+          "line": 49,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/reference/tapis-rapide.md",
+          "line": 1102,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/transients/2026-12-22-resorption-archive-lot-a.md",
+          "line": 9,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/transients/2026-12-25-resorption-archive-lot-b.md",
+          "line": 9,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": true,
+      "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/check_docs_transients_lane.py",
+      "reference_count": 27,
+      "invocation_candidate_count": 4,
+      "surfaces": {
+        "configuration": 3,
+        "documentation": 12,
+        "python-source": 7,
+        "test": 4,
+        "workflow": 1
+      },
+      "examples": [
+        {
+          "source": ".github/workflows/docs-transients-guard.yml",
+          "line": 90,
+          "match": "basename-only",
+          "surface": "workflow",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/README.md",
+          "line": 592,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/genai/pt16-sleep-dreaming-memoire-pre-enregistrement.md",
+          "line": 33,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/genai/pt16-sleep-dreaming-memoire-pre-enregistrement.md",
+          "line": 280,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/reference/docs-lane-separation.md",
+          "line": 43,
+          "match": "explicit-root-path",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/reference/docs-lane-separation.md",
+          "line": 49,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/transients/2026-12-22-resorption-archive-lot-a.md",
+          "line": 9,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
+        },
+        {
+          "source": "docs/transients/2026-12-25-resorption-archive-lot-b.md",
+          "line": 9,
+          "match": "basename-only",
+          "surface": "documentation",
+          "invocation_shaped": false
         }
       ],
       "examples_truncated": true,
@@ -1570,6 +1786,40 @@
       ],
       "examples_truncated": true,
       "static_status": "invocation-candidate"
+    },
+    {
+      "path": "scripts/docs_links_analyse.py",
+      "reference_count": 3,
+      "invocation_candidate_count": 0,
+      "surfaces": {
+        "python-source": 1,
+        "test": 2
+      },
+      "examples": [
+        {
+          "source": "scripts/docs_links_analyse.py",
+          "line": 6,
+          "match": "basename-only",
+          "surface": "python-source",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/tests/test_docs_links_analyse.py",
+          "line": 4,
+          "match": "explicit-root-path",
+          "surface": "test",
+          "invocation_shaped": false
+        },
+        {
+          "source": "scripts/tests/test_docs_links_analyse.py",
+          "line": 37,
+          "match": "basename-only",
+          "surface": "test",
+          "invocation_shaped": false
+        }
+      ],
+      "examples_truncated": false,
+      "static_status": "reference-only"
     },
     {
       "path": "scripts/epic_body_staleness.py",

@@ -423,7 +423,7 @@ Pipeline d'audit qualité et de **matrice de coût** (EPIC #8056) + audit séman
 | **slides/** | 2 | slides/post_bake_slides.py, slides/check_slidev_structure.py |
 | **ml/** | 1 | garch_baseline |
 | **quantconnect/** | 3 | validate_qc_projects, check_quantconnect_notebook_freshness, relabel_qc_exercises |
-| **docs/** | 4 | check_docs_links, check_docs_reference_lane, check_docs_transients_lane, docs_links_analyse |
+| **docs/** | 4 | `scripts/docs/` : check_docs_links, check_docs_reference_lane, check_docs_transients_lane, docs_links_analyse (racine = shims de 12 lignes, implémentations sous `scripts/docs/`) |
 | **autres (top-level + misc)** | 19 | render_envs (secrets), update_navigation, execute_qcpy_docker, translation_sync, translate_csv, detect_{ascii_workaround,blank_figures,svg_decimal_commas}, verify_{prosody,transcript}, audit_exposed_services, auth_manager, configure_max_quantization, container_startup, download_yfinance, manage_crypto_archive, notebook_tools_pure, validation_dispatch |
 
 Lancer la suite : `python -m pytest scripts/tests/ -v` (depuis la racine du repo).
