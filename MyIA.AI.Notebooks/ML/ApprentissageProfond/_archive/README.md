@@ -4,7 +4,7 @@
 
 Un élève entraîné par distillation atteint-il 86,42 % ou 86,20 % de bonnes réponses ? Le premier résultat figure dans l’ancien 3.9d, le second dans le 3.7 qui a repris l’expérience. Pour citer une mesure, il faut retrouver **l’exécution qui l’a produite**. Pour apprendre la méthode, ouvrez le successeur indiqué dans le registre.
 
-Ces archives conservent les sorties historiques. Elles sont exclues du rendu, de la maintenance pédagogique et des réexécutions. Les dates du registre sont celles des fusions. La [convention d’archivage](../../../../../docs/reference/_archive-convention.md) précise comment consigner la destination des contenus retirés.
+Ces archives conservent les sorties historiques. Elles sont exclues du rendu, de la maintenance pédagogique et des réexécutions. Les dates du registre sont celles des fusions. La [convention d’archivage](../../../../docs/reference/_archive-convention.md) précise comment consigner la destination des contenus retirés.
 
 ## Comment lire ce README — Découverte
 

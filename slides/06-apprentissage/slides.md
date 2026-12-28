@@ -887,7 +887,7 @@ layout: two-cols-header
 - **Couches cachées** : on rétropropage la « cause » de l’erreur, $\Delta_j = g'(\mathit{in}_j) \sum_k w_{j,k} \Delta_k$, puis même mise à jour. C’est la règle de la chaîne appliquée couche par couche.
 - Une procédure ad hoc, sans fondement biologique ; elle entraîne pourtant les réseaux multicouches, clé du deep learning.
 
-<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-01-Retropropagation-Python.ipynb">DL-01-Retropropagation-Python.ipynb</a> (gradients écrits à la main, vérifiés par différences centrales), <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb">MLC-02-Descente-de-gradient-Python.ipynb</a> (la mise à jour des poids).</p>
+<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-01-Retropropagation-Python.ipynb">DL-01-Retropropagation-Python.ipynb</a> (gradients écrits à la main, vérifiés par différences centrales), <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb">MLC-02-Descente-de-gradient-Python.ipynb</a> (la mise à jour des poids).</p>
 
 ::right::
 
@@ -955,7 +955,7 @@ dZ1 = dA1 * (fwd["Z1"] &gt; 0)   # ReLU'(z) : 1 si z &gt; 0, sinon 0
 dW1 = X.T @ dZ1</pre>
 </div>
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-01-Retropropagation-Python.ipynb">DL-01-Retropropagation-Python.ipynb</a> (initialisation nulle contre initialisation de He).</p>
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-01-Retropropagation-Python.ipynb">DL-01-Retropropagation-Python.ipynb</a> (initialisation nulle contre initialisation de He).</p>
 
 <style>
 .retro-impl { margin-top: 8px; background: #0f172a; color: #e2e8f0; border-left: 4px solid #2563EB; border-radius: 6px; padding: 5px 12px 6px; font-size: 13px; line-height: 1.25; }
@@ -972,7 +972,7 @@ dW1 = X.T @ dZ1</pre>
 
 <figure class="m-0">
 <img src="./images/learning_curve_ours.png" style="display:block; margin:4px auto 0; max-width:92%;" alt="Sortie du carnet DL-01-Retropropagation-Python. À gauche, la perte d'entraînement (entropie croisée) en fonction du nombre d'itérations : 0,6165 à l'itération 0, 0,1054 à l'itération 3000. À droite, les deux demi-lunes et la frontière de décision apprise qui les sépare, précision test 0,967">
-<figcaption class="fig-caption">Sortie de la cellule d’entraînement de <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-01-Retropropagation-Python.ipynb">DL-01-Retropropagation-Python.ipynb</a> — deux demi-lunes, 600 exemples (450 pour l’entraînement, 150 pour le test), 3 000 itérations full-batch, taux d’apprentissage 0,1. La figure est produite par le code du dépôt : le lecteur peut la reproduire.</figcaption>
+<figcaption class="fig-caption">Sortie de la cellule d’entraînement de <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-01-Retropropagation-Python.ipynb">DL-01-Retropropagation-Python.ipynb</a> — deux demi-lunes, 600 exemples (450 pour l’entraînement, 150 pour le test), 3 000 itérations full-batch, taux d’apprentissage 0,1. La figure est produite par le code du dépôt : le lecteur peut la reproduire.</figcaption>
 </figure>
 
 <style>
@@ -1316,7 +1316,7 @@ layout: two-cols
 <img src="./images/img_070.png" alt="Images et légendes associées, exemples d'un jeu de données multimodal" style="display:block; margin:24px auto 16px; max-width:96%;">
 <img src="./images/img_071.png" alt="CLIP : encodeurs d'image et de texte, comparaison des plongements, mise à jour" style="display:block; margin:0 auto; max-width:90%;">
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-08-Representations-Contrastives-Python.ipynb">DL-08-Representations-Contrastives-Python.ipynb</a> (apprentissage contrastif).</p>
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-08-Representations-Contrastives-Python.ipynb">DL-08-Representations-Contrastives-Python.ipynb</a> (apprentissage contrastif).</p>
 
 
 ---
@@ -1338,7 +1338,7 @@ layout: two-cols
 <img src="./images/img_073.png" alt="Stable Diffusion : encodeur de texte, créateur d'information d'image, décodeur" style="display:block; margin:0 auto 12px; max-width:86%;">
 <img src="./images/img_074.png" alt="Diffusion latente : espace latent, U-Net débruiteur, conditionnement par attention croisée" style="display:block; margin:0 auto; max-width:62%;">
 
-<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6c-Modeles-Generatifs-Diffusion-from-scratch.ipynb">3.6c-Modeles-Generatifs-Diffusion-from-scratch.ipynb</a> (DDPM), <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.10-Modeles-Generatifs-Diffusion-SOTA.ipynb">3.10-Modeles-Generatifs-Diffusion-SOTA.ipynb</a>.</p>
+<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageProfond/3.6c-Modeles-Generatifs-Diffusion-from-scratch.ipynb">3.6c-Modeles-Generatifs-Diffusion-from-scratch.ipynb</a> (DDPM), <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageProfond/3.10-Modeles-Generatifs-Diffusion-SOTA.ipynb">3.10-Modeles-Generatifs-Diffusion-SOTA.ipynb</a>.</p>
 
 <style scoped>
 :deep(ul) { font-size: 0.86em; }

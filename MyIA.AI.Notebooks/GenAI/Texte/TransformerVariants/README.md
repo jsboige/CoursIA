@@ -18,7 +18,7 @@ Cette navigation par niveaux suit le principe des séries à plusieurs vitesses 
 |---|---|---|
 | [TV-00a Python](TV-00a-RoPE-from-scratch-Python.ipynb) · [C#](TV-00a-RoPE-from-scratch-CSharp.ipynb) | livre | RoPE : rotation par paires de dimensions, invariance de position relative mesuree, contraste avec le PE additif (distance, logit, tache d'inversion entraînée) |
 | [TV-00b Python](TV-00b-Attention-Variants-from-scratch-Python.ipynb) · [C#](TV-00b-Attention-Variants-from-scratch-CSharp.ipynb) — variantes d'attention | livre | MHA vs MQA vs GQA (reduction du KV-cache, facteur 4x confirme) et SWA (fenetre glissante) |
-| `TV-00c` — mixture of experts | livre ailleurs | routage top-k, facteur de capacite, perte d'equilibrage — livre comme [3.4c-MoE-from-scratch](../../../ML/DataScienceWithAgents/03-Deep-Learning/3.4c-MoE-from-scratch.ipynb) dans la serie 03-Deep-Learning (accretion du 3.4, #16151 §5.2) |
+| `TV-00c` — mixture of experts | livre ailleurs | routage top-k, facteur de capacite, perte d'equilibrage — livre comme [3.4c-MoE-from-scratch](../../../ML/ApprentissageProfond/3.4c-MoE-from-scratch.ipynb) dans la serie 03-Deep-Learning (accretion du 3.4, #16151 §5.2) |
 | `TV-00d-Encodeurs-from-scratch-Python.ipynb` | livre | les deux familles absentes du bloc A : encodeur seul (BERT, MLM 80/10/10) et encodeur-décodeur (T5, attention croisée) — ablation par position à preuve droite (sujet : 63,7 % bi contre 31,6 % causal) contre contrôle à preuve gauche (verbe : 41,9 % contre 90,0 %), transfert de masque qui s'effondre (43,1 → 24,7 %), seq2seq de normalisation de dates (exact-match 43,2 % glouton, faisceau k=3 42,0 %), alignement appris de l'attention croisée lu position par position |
 | `TV-01-Attention-Variants-SOTA-Python.ipynb` | livre | le vrai Mistral-7B v0.1 (GQA 8/32, RoPE theta 10 000 reconstruit depuis les poids, SWA 4096) charge NF4 via `transformers` : KV-cache formule contre mesure (248 contre 256 Mio a T=2048), champ receptif 131 041 > contexte max, prefill/decodage en deux regimes, ppl 7.95 / 1.490 bpc sur WikiText-2, tableau bloc A vs bloc B (item 7) |
 | `TV-02-MoE-SOTA-Python.ipynb` | livre | le vrai OLMoE-1B-7B release 0125 (64 experts top-8, 6,9 Md params dont 18,5 % actifs par jeton, bf16 plein — le §1 mesure pourquoi le 4-bit ne s'applique pas) : routeur PLAT demontre (entropie softmax quasi max, gap top-8->top-9 ~4e-5) malgre une charge structuree (entropie 3,89 vs ln 64), capacite du 3.4c rejouee sur la charge reelle (91,5 % servis a c=1,0 — pourquoi dropless), specialisation douce par classe de jetons, tableau 3.4c vs industrie (436 contre 211 LOC, volumes de code relus sur disque a l'execution) |
@@ -34,7 +34,7 @@ Cette navigation par niveaux suit le principe des séries à plusieurs vitesses 
 
 | Extension | Notebook | Ce qu'elle ajoute | Prérequis en plus | Outil |
 |-----------|----------|-------------------|-------------------|-------|
-| TV-00c | [3.4c-MoE-from-scratch](../../../ML/DataScienceWithAgents/03-Deep-Learning/3.4c-MoE-from-scratch.ipynb) | Routage top-k, facteur de capacité, perte d'équilibrage — accrétion du 3.4 dans la série 03-Deep-Learning ([#16151](https://github.com/jsboige/CoursIA/issues/16151) §5.2) | La même architecture Transformer posée en amont | `python3` |
+| TV-00c | [3.4c-MoE-from-scratch](../../../ML/ApprentissageProfond/3.4c-MoE-from-scratch.ipynb) | Routage top-k, facteur de capacité, perte d'équilibrage — accrétion du 3.4 dans la série 03-Deep-Learning ([#16151](https://github.com/jsboige/CoursIA/issues/16151) §5.2) | La même architecture Transformer posée en amont | `python3` |
 
 ### Autour de TV-03, TV-04 et TV-05 — les organes de recherche
 
@@ -50,7 +50,7 @@ et mesure le mécanisme de la récurrence sur le même organe. Aucun des deux ne
 
 ### Les voisins hors série
 
-En amont, le [3.4-Attention-Transformer-From-Scratch](../../../ML/DataScienceWithAgents/03-Deep-Learning/3.4-Attention-Transformer-From-Scratch.ipynb)
+En amont, le [3.4-Attention-Transformer-From-Scratch](../../../ML/ApprentissageProfond/3.4-Attention-Transformer-From-Scratch.ipynb)
 pose l'architecture canonique dont cette série part. En aval, les carnets de production
 de la série parente — [Texte-10b-Inference_Mechanics-Python](../Texte-10b-Inference_Mechanics-Python.ipynb) pour le
 prefill/décodage et [Texte-11-Quantization-Python](../Texte-11-Quantization-Python.ipynb) pour NF4 — approfondissent les

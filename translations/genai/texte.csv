@@ -49991,7 +49991,7 @@ if SERIE is None:
 sys.path.insert(0, str(SERIE))
 from tv.loc import DEPOT, carnet, carnet_index  # noqa: E402
 
-LOC_34C = carnet(""MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/""
+LOC_34C = carnet(""MyIA.AI.Notebooks/ML/ApprentissageProfond/""
                  ""3.4c-MoE-from-scratch.ipynb"", base=DEPOT)
 LOC_SOI = carnet_index(""TV-02"")
 src_path = pathlib.Path(inspect.getsourcefile(type(model)))
