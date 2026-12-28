@@ -1,7 +1,7 @@
 - name: "MIMO-01-Descente-Budget-Lean C#"
-  family: SymbolicAI/Lean/MIMO
-  python: MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-CSharp.ipynb
+  family: SciencesCalcul/Informatique/InformationTheory
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-CSharp.ipynb
   parity_level: semantic
   known_differences:
     - "2026-12-28 (myia-po-2026:CoursIA, #29533 tranche Analyse) : cotes Python et C# editees dans le meme commit, markdown seul -- Python : indice 23 sur 24, id c4696803; C# : indice 23 sur 24, id cell-023 : re-pointage des liens suivant le deplacement de la sous-serie ANALYSE vers SciencesCalcul/Mathematiques/Analyse (#29533 ; l'ancien chemin n'existe plus sur la branche) -- 1 cible reecrite : `../Analyse/ANALYSE-03-PFR-Lean.ipynb` -> `../../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-03-PFR-Lean.ipynb` (x1 par cote). Mesure sur les JSON parses origin/main -> tete : 1 cellule markdown changee par cote, 0 cellule de code touchee (source et sorties byte-identiques), 0 execution_count deplace, nombre de cellules inchange (24 -> 24 cellules par cote), metadata inchangee. Exception C.2 (markdown) : aucune re-execution due. Attestation emise apres le commit des carnets, en derniere operation (cf #8957)."

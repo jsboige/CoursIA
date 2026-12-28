@@ -1,0 +1,11 @@
+date: '2026-12-27'
+by: myia-po-2023:CoursIA-2
+python_sha: ab74836390eb97655b52fb7bd748aa070e4918c6
+csharp_sha: bb49a98c0a313b7bc8cc4d4474dd01c44ba3b480
+content_python_sha: 2aa6cbe1264620b6d40eb1293d9a57e03cae48fad8c68ac61b121c9570cf07e8
+content_csharp_sha: 12830bdd83ead0692c0e9cd06627c86042884acf8533aabaa26c6e647f902dea
+reason: 'Audit firsthand sur la tete de la PR #34189 : cote Python, uniquement des
+  lignes markdown de navigation ; cote C#, uniquement des lignes markdown de navigation.
+  Aucune cellule de code, aucune sortie ni execution_count touche. Parite semantique
+  inchangee.'
+audit_kind: manual
