@@ -166,9 +166,10 @@ def test_write_paire_nouvelle_cree_une_fiche_conforme(tmp_path):
     resultat = organ.ecrire(root, f"{SERIE}/Test-10-Libre-Rust.ipynb", NOTE,
                             "test", twin, conf)
     assert resultat["action"] == "new-pair"
-    # La fiche neuve suit la regle de placement du registre (#31742) : la
-    # famille si elle est un repertoire reel sous `MyIA.AI.Notebooks/`.
-    assert Path(resultat["fiche"]) == twin / "Serie" / "test-10-libre.yaml"
+    # La fiche neuve est ecrite A PLAT dans le registre : c'est la forme que
+    # la garde d'integrite du depot exige pour toute entree
+    # (`test_one_file_per_pair_and_slug_roundtrip`).
+    assert Path(resultat["fiche"]) == twin / "test-10-libre.yaml"
     entree = yaml.safe_load(Path(resultat["fiche"]).read_text(encoding="utf-8"))[0]
     assert organ.twin_parity_base.erreurs_entree_nouvelle(entree) == []
     assert organ.twin_parity_base.erreurs_moteurs(entree) == []
@@ -177,6 +178,32 @@ def test_write_paire_nouvelle_cree_une_fiche_conforme(tmp_path):
     assert entree["engines"]["python"]["engine"] == "numpy"
     assert entree["engines"]["rust"]["engine"] == "serde"
     assert entree["implementation_independence"] == "distinct-engines"
+
+
+def test_write_ne_duplique_pas_une_fiche_deja_miroir(depot):
+    """Une fiche deja presente sous une disposition miroir reste la SEULE fiche
+    de sa paire : l'organe la complete sur place, il n'en cree pas une seconde
+    a plat (la garde d'integrite compte un fichier par paire)."""
+    root, twin, conf = depot
+    _carnet(root / f"{SERIE}/Test-11-Miroir-Python.ipynb", "python", ["print(1)"])
+    _carnet(root / f"{SERIE}/Test-11-Miroir-Rust.ipynb", "rust", ["fn main() {}"])
+    (conf / "test-11-miroir.yaml").write_text(
+        '- name: "Test-11 Miroir"\n  family: Serie\n'
+        f'  python: {SERIE}/Test-11-Miroir-Python.ipynb\n'
+        f'  rust: {SERIE}/Test-11-Miroir-Rust.ipynb\n  measures: []\n',
+        encoding="utf-8")
+    miroir = twin / "Serie" / "test-11-miroir.yaml"
+    miroir.parent.mkdir(parents=True)
+    miroir.write_text(
+        '- name: "Test-11 Miroir"\n  family: Serie\n'
+        f'  python: {SERIE}/Test-11-Miroir-Python.ipynb\n'
+        '  csharp: MyIA.AI.Notebooks/Serie/Test-11-Miroir-CSharp.ipynb\n'
+        '  parity_level: semantic\n', encoding="utf-8")
+    resultat = organ.ecrire(root, f"{SERIE}/Test-11-Miroir-Rust.ipynb", NOTE,
+                            "test", twin, conf)
+    assert resultat["action"] == "add-rust"
+    assert Path(resultat["fiche"]) == miroir
+    assert not (twin / "test-11-miroir.yaml").exists()
 
 
 def test_write_sans_phrase_n_ecrit_rien_et_propose(depot, capsys):

@@ -387,7 +387,7 @@ def ecrire(repo_root: Path, rust: str, note: str | None, by: str,
                     "python": python, "csharp": csharp, "note": note}
         return {"action": "deja-declare", "rust": rust, "fiche": str(chemin)}
     # Paire nouvelle : on ecrit la fiche, avec les moteurs lus dans les carnets.
-    chemin = _destination(repo_root, twin_dir, nom, famille, python, rust)
+    chemin = _destination(twin_dir, nom)
     if chemin.exists():
         existant = _relire(chemin, python)
         if existant is None:
@@ -409,21 +409,25 @@ def ecrire(repo_root: Path, rust: str, note: str | None, by: str,
             "fiche": str(chemin), "note": note}
 
 
-def _destination(repo_root: Path, twin_dir: Path, nom: str, famille: str,
-                 python: str, rust: str) -> Path:
-    """Emplacement canonique d'une fiche neuve (regle de placement #31742).
+def _destination(twin_dir: Path, nom: str) -> Path:
+    """Emplacement d'une fiche neuve : la forme PLATE du registre.
 
-    La regle est celle du resolveur du registre (`resolve_pair_paths`) : le
-    champ `family` s'il designe un repertoire reel sous `MyIA.AI.Notebooks/`,
-    sinon le repertoire parent du carnet. Un slug deja porte par une fiche
-    existante resout vers CETTE fiche -- on ne cree jamais une seconde.
+    Le registre vit a plat (`twin_pairs.d/<slug>.yaml`) et la garde
+    d'integrite du depot (`test_one_file_per_pair_and_slug_roundtrip`)
+    exige cette forme pour TOUTE entree : les dispositions miroir que le
+    resolveur sait lire (#31742) sont un heritage, pas une cible d'ecriture.
+
+    Un slug deja porte par une fiche existante resout vers CETTE fiche --
+    on n'en cree jamais une seconde.
     """
+    slug_fiche = slug(nom)
     try:
-        chemins = twin_parity_base.resolve_pair_paths(
-            twin_dir, slug(nom), famille, [python, rust], repo_root / NOTEBOOKS)
+        connues = twin_parity_base.descriptor_map(twin_dir)
     except ValueError as exc:
         raise Refus(f"destination de la fiche indeterminable : {exc}") from exc
-    return chemins.descriptor
+    if slug_fiche in connues:
+        return connues[slug_fiche]
+    return twin_dir / f"{slug_fiche}.yaml"
 
 
 def _relire(chemin: Path, python: str) -> dict | None:
