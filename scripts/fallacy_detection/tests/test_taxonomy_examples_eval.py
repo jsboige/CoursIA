@@ -16,8 +16,9 @@ def loaded():
     return examples, E.load_paired(E.PAIRED, families), families
 
 
-def taxonomy_item(ident, family, lang='fr', text=None):
-    return {'set': 'taxonomy', 'id': ident, 'lang': lang, 'family': family, 'text': text or ident}
+def taxonomy_item(ident, family, lang='fr', text=None, depth=1):
+    return {'set': 'taxonomy', 'id': ident, 'lang': lang, 'family': family,
+            'text': text or ident, 'depth': depth}
 
 
 def paired_items(pair, family='x'):
@@ -33,6 +34,10 @@ def answers(items, predictions):
 def test_taxonomy_count_and_languages(loaded):
     examples, _, families = loaded
     assert len(families) == 7
+    assert isinstance(examples[0]['depth'], int)
+    assert examples[0]['depth'] > 0
+    assert families[examples[0]['family']]['desc_fr']
+    assert families[examples[0]['family']]['desc_en']
     assert sum(x['lang'] == 'fr' for x in examples) == 1400
     assert sum(x['lang'] == 'en' for x in examples) == 1400
     assert len({E.item_key(x) for x in examples}) == 2800
@@ -57,10 +62,29 @@ def test_paired_set_rejects_a_missing_arm(tmp_path, loaded):
 def test_prompt_offers_no_fallacy_and_is_stable(loaded):
     examples, paired, families = loaded
     prompt, labels = E.make_prompt(examples[0], families, 42)
+    expected, _ = E.make_prompt(examples[0], families, 42)
+    assert prompt == expected
     assert (prompt, labels) == E.make_prompt(examples[0], families, 42)
+    expected_choices = "\n".join(
+        f"{chr(65 + i)}. {E.NONE_TITLES[examples[0]['lang']] if label == E.NONE else families[label][examples[0]['lang']]}"
+        for i, label in enumerate(labels))
+    assert prompt == f"{E.INSTRUCTIONS[examples[0]['lang']]}\n{expected_choices}\n\n{examples[0]['text']}\n"
     assert sorted(labels) == sorted([*families, E.NONE])
     assert f"{chr(65 + labels.index(E.NONE))}. Aucun sophisme" in prompt
     assert examples[0]['text'] in prompt
+
+
+def test_prompt_with_definitions_uses_language_and_leaves_none_unchanged(loaded):
+    examples, _, families = loaded
+    item = next(x for x in examples if x['lang'] == 'fr')
+    prompt, labels = E.make_prompt(item, families, 42, definitions=True)
+    for index, label in enumerate(labels):
+        title = E.NONE_TITLES['fr'] if label == E.NONE else families[label]['fr']
+        expected = f"{chr(65 + index)}. {title}"
+        if label != E.NONE:
+            expected += f" — {families[label]['desc_fr']}"
+        assert expected in prompt
+    assert 'desc_en' not in prompt
 
 
 def test_both_arms_of_a_pair_get_the_same_prompt_frame(loaded):
@@ -89,6 +113,40 @@ def test_overlap_counts_normalised_matches_by_language():
     assert result['matched_examples'] == 1
     assert result['matched_by_lang'] == {'fr': 1, 'en': 0}
     assert result['matches'] == [{'id': '1', 'lang': 'fr'}]
+
+
+def test_text_aware_accuracy_accepts_other_family_for_same_text_and_rejects_none():
+    items = [taxonomy_item('1', 'x', text='Même', depth=3),
+             taxonomy_item('2', 'y', text='même', depth=3),
+             taxonomy_item('3', 'x', text='autre', depth=5)]
+    records = answers(items, ['y', E.NONE, None])
+    result = E.taxonomy_metrics(items, records, FAMILIES, 'fr', 42)
+    assert result['family_accuracy']['k'] == 0
+    assert result['family_accuracy_text_aware']['k'] == 1
+    assert result['family_accuracy_text_aware']['n'] == 3
+
+
+def test_depth_metrics_counts_and_values():
+    items = [taxonomy_item('1', 'x', text='commun', depth=3),
+             taxonomy_item('2', 'y', text='commun', depth=3),
+             taxonomy_item('3', 'y', text='précis', depth=5)]
+    result = E.taxonomy_metrics(items, answers(items, ['x', 'x', E.NONE]), FAMILIES, 'fr', 42)
+    assert list(result['by_depth']) == ['3', '5']
+    assert result['by_depth']['3']['n'] == 2
+    assert result['by_depth']['3']['detection_recall']['value'] == 1
+    assert result['by_depth']['3']['family_accuracy']['value'] == 0.5
+    assert result['by_depth']['3']['family_accuracy_text_aware']['value'] == 1
+    assert result['by_depth']['5']['family_accuracy_text_aware']['value'] == 0
+
+
+def test_depth_text_aware_uses_families_from_other_depths():
+    items = [taxonomy_item('1', 'x', text='partagé', depth=3),
+             taxonomy_item('2', 'y', text='Partagé', depth=6)]
+    result = E.taxonomy_metrics(items, answers(items, ['y', 'x']), FAMILIES, 'fr', 42)
+    assert result['family_accuracy_text_aware']['value'] == 1
+    assert result['by_depth']['3']['family_accuracy']['value'] == 0
+    assert result['by_depth']['3']['family_accuracy_text_aware']['value'] == 1
+    assert result['by_depth']['6']['family_accuracy_text_aware']['value'] == 1
 
 
 def test_duplicate_texts_cap_text_only_accuracy():
@@ -289,11 +347,13 @@ def test_run_resumes_and_renders_the_report(tmp_path, monkeypatch, teacher):
     first = run(tmp_path, monkeypatch, '--limit', '3')
     assert first['calls']['answered'] == 3 and not first['complete']
     assert first['beats_verdict'] is None
+    assert first['provenance']['prompt_variant'] == 'titles'
     second = run(tmp_path, monkeypatch, '--limit', '3')
     assert second['calls']['answered'] == 6
     assert teacher.calls == 6
     markdown = (tmp_path / 'out.md').read_text(encoding='utf-8')
     assert 'hors invite' in markdown
+    assert "variante d'invite : `titles`" in markdown
     assert 'hors distribution' not in markdown
     assert 'Signalement, bras négatif' in markdown
     assert "absence de tout sophisme et son attribution ne sont pas vérifiées" in markdown
@@ -356,7 +416,7 @@ def checkpoint_row(tmp_path, loaded):
     provenance = {'taxonomy_sha256': E.digest(E.TAXONOMY), 'corpus_sha256': E.digest(corpus),
                   'paired_sha256': E.digest(E.PAIRED), 'model': 'test',
                   'seed': 42, 'max_tokens': 1024, 'protocol': E.PROTOCOL,
-                  'reasoning_effort': 'low'}
+                  'reasoning_effort': 'low', 'prompt_variant': 'titles'}
     return {'set': item['set'], 'id': item['id'], 'lang': item['lang'], 'order': labels,
             'reply': 'A', 'prediction': labels[0], 'finish_reason': 'stop',
             'response_model': 'test', 'served_identity': IDENTITY, 'provenance': provenance}

@@ -48,7 +48,7 @@ CORPUS = TEACHER / "val_fr.jsonl"
 PAIRED = TEACHER / "paired_scenario_corpus.jsonl"
 
 NONE = "none"
-PROTOCOL = 5
+PROTOCOL = 6
 EXPECTED_WEIGHTS = "GuilhermeCBR/Muse-Glimmer-1.5-30B-INT4-vLLM"
 EXPECTED_REVISION = "27363bc1cb8edc7c5d9714588c00487a20b4c7c3"
 DRAWS = 2000
@@ -81,7 +81,8 @@ def item_key(item: dict) -> Key:
 def load_examples(path: Path) -> tuple[list[dict], dict[str, dict[str, str]]]:
     with path.open(encoding="utf-8-sig", newline="") as handle:
         rows = list(csv.DictReader(handle))
-    families = {r["Family"]: {"fr": r["Famille"], "en": r["Family"]}
+    families = {r["Family"]: {"fr": r["Famille"].strip(), "en": r["Family"].strip(),
+                              "desc_fr": r["desc_fr"].strip(), "desc_en": r["desc_en"].strip()}
                 for r in rows if r["depth"] == "1"}
     if len(families) != 7:
         raise ValueError(f"Sept familles attendues, trouvé : {len(families)}")
@@ -93,13 +94,14 @@ def load_examples(path: Path) -> tuple[list[dict], dict[str, dict[str, str]]]:
             text = row[f"example_{lang}"].strip()
             if text:
                 examples.append({"set": "taxonomy", "id": row["PK"], "lang": lang,
-                                 "family": row["Family"], "text": text})
+                                 "family": row["Family"], "text": text,
+                                 "depth": int(row["depth"])})
     return examples, families
 
 
 def load_paired(path: Path, families: dict) -> list[dict]:
     """Deux bras par paire ; NONE pour le négatif est une hypothèse, non une vérité vérifiée."""
-    by_title = {title: key for key, titles in families.items() for title in titles.values()}
+    by_title = {titles[lang]: key for key, titles in families.items() for lang in ("fr", "en")}
     items, arms = [], Counter()
     for row in read_jsonl(path):
         arm, pair = row["arm"], row["pair_group_id"]
@@ -115,13 +117,15 @@ def load_paired(path: Path, families: dict) -> list[dict]:
     return items
 
 
-def make_prompt(item: dict, families: dict, seed: int) -> tuple[str, list[str]]:
+def make_prompt(item: dict, families: dict, seed: int,
+                definitions: bool = False) -> tuple[str, list[str]]:
     """Même invite pour les deux jeux ; les deux bras d'une paire partagent l'ordre."""
     lang = item["lang"]
     labels = sorted(families) + [NONE]
     random.Random(f"{seed}:{item.get('pair') or item['id']}:{lang}").shuffle(labels)
     choices = "\n".join(
         f"{chr(65 + i)}. {NONE_TITLES[lang] if label == NONE else families[label][lang]}"
+        + (f" — {families[label][f'desc_{lang}']}" if definitions and label != NONE else "")
         for i, label in enumerate(labels))
     return f"{INSTRUCTIONS[lang]}\n{choices}\n\n{item['text']}\n", labels
 
@@ -219,10 +223,39 @@ def detected(record: dict) -> bool:
     return record["prediction"] not in (None, NONE)
 
 
+def depth_metrics(subset: list[dict], done: list[tuple[dict, dict]], seed: int,
+                  by_text: dict[str, set[str]] | None = None) -> dict:
+    """Agrège signalement et exactitude par profondeur des exemples mesurés.
+
+    ``by_text`` est la table texte normalisé -> familles portant ce texte sur
+    toute la langue, celle de l'exactitude « texte partagé » globale : un
+    exemple placé à plusieurs profondeurs accepte donc la famille de l'autre
+    profondeur. Sans table fournie, elle est construite sur ``subset`` entier.
+    """
+    if by_text is None:
+        by_text = {}
+        for item in subset:
+            by_text.setdefault(normalise(item["text"]), set()).add(item["family"])
+    by_depth = {}
+    for depth in sorted({x["depth"] for x in subset}):
+        rows = [(x, r) for x, r in done if x["depth"] == depth]
+        by_depth[str(depth)] = {
+            "n": len(rows),
+            "detection_recall": rate([detected(r) for _, r in rows], seed),
+            "family_accuracy": rate([r["prediction"] == x["family"] for x, r in rows], seed),
+            "family_accuracy_text_aware": rate([
+                r["prediction"] in by_text[normalise(x["text"])] for x, r in rows], seed),
+        }
+    return by_depth
+
+
 def taxonomy_metrics(examples: list[dict], records: dict, families: dict, lang: str,
                      seed: int) -> dict:
     subset = [x for x in examples if x["set"] == "taxonomy" and x["lang"] == lang]
     done = [(x, records[item_key(x)]) for x in subset if item_key(x) in records]
+    by_text: dict[str, set[str]] = {}
+    for item in subset:
+        by_text.setdefault(normalise(item["text"]), set()).add(item["family"])
     counts = Counter(x["family"] for x in subset)
     per_family = {}
     for family in sorted(families):
@@ -244,6 +277,9 @@ def taxonomy_metrics(examples: list[dict], records: dict, families: dict, lang: 
         "answered_no_fallacy": sum(r["prediction"] == NONE for _, r in done),
         "detection_recall": rate([detected(r) for _, r in done], seed),
         "family_accuracy": rate([r["prediction"] == x["family"] for x, r in done], seed),
+        "family_accuracy_text_aware": rate([
+            r["prediction"] in by_text[normalise(x["text"])] for x, r in done], seed),
+        "by_depth": depth_metrics(subset, done, seed, by_text),
         "macro_f1": (sum(per_class.get(f, 0.0) for f in families) / len(families)
                      if macro_available else None),
         "macro_f1_ci95_stratified": (macro_f1_interval(list(zip(truth, predicted)),
@@ -362,13 +398,16 @@ def render_markdown(result: dict, families: dict) -> str:
         f"- poids déclarés pour ce nom : `{model['served_weights']}` (champ `root` de `/v1/models`)",
         f"- alias déclarés sur cette racine : {', '.join(model['announced_aliases']) or 'non relevés'} ; "
         f"alias renvoyés : {', '.join(model['response_aliases']) or 'non relevés'}",
+        f"- variante d'invite : `{result['provenance'].get('prompt_variant', 'titles')}`",
         f"- température 0, désactivation de réflexion demandée mais non garantie, graine {result['provenance']['seed']} ; "
         f"mesure du {', '.join(result['measured_on']) or 'non daté'}",
         f"- appels : {calls['answered']}/{calls['expected']} répondus, {calls['missing']} manquants, "
         f"{calls['unparseable']} réponses illisibles", "",
         "## Rappel et signalement, à lire ensemble", "",
-        "Les exemples de la taxonomie sont étiquetés comme sophismes : leur rappel seul ne prouve rien.",
-        "La colonne de droite mesure les signalements sur le bras étiqueté négatif.",
+        "Le signalement est la part des exemples où le modèle nomme une famille ; ce n'est pas",
+        "le rappel du modèle seul. Les tableaux par profondeur vont du plus général au plus spécifique ;",
+        "ils publient côte à côte famille exacte stricte et famille exacte acceptant toute famille",
+        "portée par le même texte. La colonne de droite mesure les signalements sur le bras étiqueté négatif.",
         paired["label_limitation"], "",
         "| Langue | Rappel, exemples de la taxonomie | Signalement, bras négatif apparié |",
         "|---|---|---|",
@@ -402,6 +441,13 @@ def render_markdown(result: dict, families: dict) -> str:
               "| Hasard : accuracy / macro-F1 |", "|---|---|---|---|---|"]
     for lang in ("fr", "en"):
         data = result["taxonomy"][lang]
+        lines += ["", f"### Par profondeur, {lang.upper()}", "",
+                  "| Profondeur | n | Signalement | Famille exacte (stricte) | "
+                  "Famille exacte (texte partagé) |", "|---:|---:|---|---|---|"]
+        for depth, measures in data["by_depth"].items():
+            lines.append(f"| {depth} | {measures['n']} | {show(measures['detection_recall'])} | "
+                         f"{show(measures['family_accuracy'])} | "
+                         f"{show(measures['family_accuracy_text_aware'])} |")
         base = data["baselines"]
         interval = data["macro_f1_ci95_stratified"]
         score = (f"{data['macro_f1']:.3f} [{interval[0]:.3f} ; {interval[1]:.3f}]"
@@ -507,7 +553,7 @@ def load_checkpoint(path: Path, items_by_key: dict, families: dict, provenance: 
         validate_identity(row.get("served_identity"), provenance["model"], row.get("response_model"))
         if row.get("finish_reason") == "length":
             raise ValueError(f"Réponse tronquée dans le checkpoint : {key}")
-        _, labels = make_prompt(items_by_key[key], families, seed)
+        _, labels = make_prompt(items_by_key[key], families, seed, provenance["prompt_variant"] == "definitions")
         if (row.get("order") != labels or not isinstance(row.get("reply"), str)
                 or "prediction" not in row
                 or row["prediction"] != parse_choice(row["reply"], labels)):
@@ -527,7 +573,7 @@ def collect(todo: list[dict], records: dict, families: dict, teacher: HubTeacher
         raise ValueError("Les poids servis ont changé depuis le début du checkpoint")
 
     def ask(item: dict) -> tuple[list[str], object]:
-        prompt, labels = make_prompt(item, families, args.seed)
+        prompt, labels = make_prompt(item, families, args.seed, args.definitions)
         return labels, teacher.complete(prompt, max_tokens=args.max_tokens, temperature=0)
 
     def store(item: dict, labels: list[str], reply: object, sink: object) -> None:
@@ -595,6 +641,8 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--limit", type=int, default=0, help="maximum de nouveaux appels")
     parser.add_argument("--report-only", action="store_true")
+    parser.add_argument("--definitions", action="store_true",
+                        help="ajouter la définition de chaque famille dans l'invite")
     args = parser.parse_args()
     if args.max_tokens <= 0 or args.limit < 0 or args.workers <= 0:
         parser.error("--max-tokens et --workers doivent être positifs, --limit non négatif")
@@ -616,7 +664,8 @@ def main() -> None:
     provenance = {"taxonomy_sha256": digest(args.taxonomy), "corpus_sha256": digest(args.corpus),
                   "paired_sha256": digest(args.paired), "model": args.model, "seed": args.seed,
                   "max_tokens": args.max_tokens, "protocol": PROTOCOL,
-                  "reasoning_effort": args.reasoning_effort}
+                  "reasoning_effort": args.reasoning_effort,
+                  "prompt_variant": "definitions" if args.definitions else "titles"}
     records = load_checkpoint(args.checkpoint, items_by_key, families, provenance, args.seed)
     failures: Counter = Counter()
     if not args.report_only:
