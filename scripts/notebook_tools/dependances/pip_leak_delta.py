@@ -8,7 +8,7 @@ Why a delta (not an absolute ``--check`` fail)
 The repo still carries inherited HIGH notebooks (drained one-PR-per-notebook per
 regle C.3, cf #6314 / #6310 / #6313). An absolute gate would therefore block
 every PR that touches an inherited-leak notebook for an unrelated reason and
-freeze the whole cluster — the opposite of #6312's ``strip_probe_banner.py``
+freeze the whole cluster — the opposite of #6312's ``environnement/strip_probe_banner.py``
 mirror, which is ``--apply`` (auto-fix, never fails).
 
 The durable, non-blocking transposition is a **delta guard**: count HIGH

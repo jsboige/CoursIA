@@ -533,6 +533,87 @@ class TestMoveKeyRename:
                      "--move-key", A_KEY, self.NEW_KEY])
 
 
+class TestDeleteKey:
+    """#35111 : un carnet supprime perd sa cle sans re-mesure complete."""
+
+    def test_delete_key_retire_la_cle_et_baisse_le_count(self, baseline_file):
+        baseline_file.write_text(json.dumps({
+            "metric": "prose_chars / code_cells",
+            "count": 2,
+            "notebooks": {A_KEY: 10.0, B_KEY: 20.0},
+        }), encoding="utf-8")
+
+        assert pd._delete_baseline_keys([A_KEY]) == 0
+
+        payload = _payload(baseline_file)
+        assert payload["notebooks"] == {B_KEY: 20.0}
+        assert payload["count"] == 1
+
+    def test_delete_key_ne_remesure_pas(self, baseline_file, monkeypatch):
+        baseline_file.write_text(json.dumps({"notebooks": {A_KEY: 10.0}}),
+                                 encoding="utf-8")
+
+        def _boom(_path):
+            raise AssertionError("_measure ne doit pas etre appele en mode delete-key")
+
+        monkeypatch.setattr(pd, "_measure", _boom)
+        assert pd._delete_baseline_keys([A_KEY]) == 0
+        assert _payload(baseline_file)["notebooks"] == {}
+
+    def test_delete_key_dans_le_fragment_proprietaire(self, baseline_file):
+        baseline_file.write_text(json.dumps({
+            "count": 1, "notebooks": {A_KEY: 10.0}}), encoding="utf-8")
+        fragments = pd.BASELINE_FRAGMENTS_DIR
+        fragments.mkdir()
+        frag = fragments / "lane-a.json"
+        frag.write_text(json.dumps({"notebooks": {B_KEY: 20.0}}), encoding="utf-8")
+
+        assert pd._delete_baseline_keys([B_KEY]) == 0
+
+        assert _payload(baseline_file)["notebooks"] == {A_KEY: 10.0}
+        assert json.loads(frag.read_text(encoding="utf-8"))["notebooks"] == {}
+
+    def test_delete_key_refuse_cle_absente(self, baseline_file, capsys):
+        baseline_file.write_text(json.dumps({"notebooks": {A_KEY: 10.0}}),
+                                 encoding="utf-8")
+        assert pd._delete_baseline_keys([B_KEY]) == 2
+        assert _payload(baseline_file)["notebooks"] == {A_KEY: 10.0}
+        assert "absente" in capsys.readouterr().err
+
+    def test_delete_key_refuse_doublon(self, baseline_file):
+        baseline_file.write_text(json.dumps({"notebooks": {A_KEY: 10.0}}),
+                                 encoding="utf-8")
+        assert pd._delete_baseline_keys([A_KEY, A_KEY]) == 2
+        assert _payload(baseline_file)["notebooks"] == {A_KEY: 10.0}
+
+    def test_delete_key_retire_l_entree_unmeasured(self, baseline_file):
+        baseline_file.write_text(json.dumps({
+            "notebooks": {A_KEY: 10.0},
+            "unmeasured": [{"path": A_KEY, "detail": "x"},
+                           {"path": B_KEY, "detail": "y"}],
+        }), encoding="utf-8")
+
+        assert pd._delete_baseline_keys([A_KEY]) == 0
+
+        payload = _payload(baseline_file)
+        assert payload["notebooks"] == {}
+        assert payload["unmeasured"] == [{"path": B_KEY, "detail": "y"}]
+
+    def test_cli_delete_key(self, baseline_file):
+        baseline_file.write_text(json.dumps({"notebooks": {A_KEY: 10.0}}),
+                                 encoding="utf-8")
+        assert pd.main(["--update-baseline", "--delete-key", A_KEY]) == 0
+        assert _payload(baseline_file)["notebooks"] == {}
+
+    def test_delete_key_hors_update_baseline_est_refuse(self, baseline_file):
+        with pytest.raises(SystemExit):
+            pd.main(["--delete-key", A_KEY])
+
+    def test_delete_key_exclusif_de_only(self, baseline_file):
+        with pytest.raises(SystemExit):
+            pd.main(["--update-baseline", "--only", A_KEY, "--delete-key", A_KEY])
+
+
 class TestCli:
     """The CLI surface of the two flags."""
 

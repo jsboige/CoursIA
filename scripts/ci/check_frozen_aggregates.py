@@ -47,6 +47,16 @@ tete chaque nouveau chemin atteste par son ancien, et si le resultat redevient
 EXACTEMENT la version de base, l'ecris n'est qu'un deplacement. Tout le reste
 (ajout d'une entree, valeur modifiee) reste rouge.
 
+**Exception symétrique — suppression de cle atteste par le diff** : un
+carnet supprime ne laisse plus de ratchet a tenir ; sa cle doit donc pouvoir
+disparaitre de la baseline sans re-mesure complete (qui re-armerait le
+cliquet sur toute la population). L'ecris est atteste quand chaque cle
+retiree est le chemin d'un fichier supprime par le diff, et rien d'autre ne
+change. L'organe le prouve par INVERSION composee : il retire de la version
+de tete chaque chemin supprime (formes complete et relative), remappe les
+deplacements attestés, et exige l'egalite exacte avec la version de base.
+Une suppression de cle sans fichier supprime correspondant reste rouge.
+
 Un meme deplacement se lit sous trois FORMES dans les agregats geles : le
 chemin complet depuis la racine du depot (cles de
 ``pedagogy_density_baseline.json``), le chemin relatif a la racine des
@@ -279,6 +289,29 @@ def renamed_pairs(base: str, head: str, repo: Path, changed: Sequence[str],
     return pairs
 
 
+def deleted_paths(base: str, head: str, repo: Path,
+                  runner: Runner = run_subprocess) -> set[str] | None:
+    """Chemins SUPPRIMES par le diff ``base...head`` (merge-base, entrees D).
+
+    Rend ``None`` quand git n'a pas pu calculer le diff -- jamais un ensemble
+    vide sur une sortie inattendue : un vide fabriqué excuserait une
+    suppression de cle non attestée.
+    """
+    rc, out, _ = runner(
+        ["git", "-c", "core.quotePath=false", "-C", str(repo),
+         "diff", "-M", "--name-status", f"{base}...{head}"],
+        timeout=120.0,
+    )
+    if rc != 0:
+        return None
+    deleted: set[str] = set()
+    for line in out.splitlines():
+        cols = line.split("\t")
+        if len(cols) >= 2 and cols[0] == "D":
+            deleted.add(cols[1])
+    return deleted
+
+
 class _DuplicateNew(Exception):
     """Deux anciens distincts attestés vers un même nouveau : le registre
     est contradictoire (un chemin ne peut pas hériter de deux origines) --
@@ -467,6 +500,87 @@ def is_pure_rename_move(base: str, head: str, repo: Path, path: str,
     return _retablit_la_base(head_obj, base_obj, table)
 
 
+def _drop_deleted(node, deleted_forms: set[str]) -> tuple[object, int]:
+    """Reecrit ``node`` en retirant chaque cle / element de liste dont le
+    chemin est dans ``deleted_forms`` (formes complete et relative).
+
+    Rend ``(resultat, nombre de chemins retires)`` ; les scalaires non
+    retires sont rendus tels quels.
+    """
+    if isinstance(node, dict):
+        out: dict = {}
+        n = 0
+        for k, v in node.items():
+            if isinstance(k, str) and k in deleted_forms:
+                n += 1
+                continue
+            new_v, sub = _drop_deleted(v, deleted_forms)
+            out[k] = new_v
+            n += sub
+        return out, n
+    if isinstance(node, list):
+        out_list: list = []
+        n = 0
+        for item in node:
+            if isinstance(item, str) and item in deleted_forms:
+                n += 1
+                continue
+            new_item, sub = _drop_deleted(item, deleted_forms)
+            out_list.append(new_item)
+            n += sub
+        return out_list, n
+    return node, 0
+
+
+def is_pure_move_or_deletion(base: str, head: str, repo: Path, path: str,
+                             attested: set[tuple[str, str]],
+                             deleted: set[str] | None,
+                             runner: Runner = run_subprocess) -> bool:
+    """True si l'ecris de l'agregat gele ``path`` se reduce a des
+    deplacements de cle attestés ET/OU a des suppressions de cle dont le
+    chemin a ete SUPPRIME par le diff.
+
+    Preuve par inversion composee : on retire de la version ``base`` chaque
+    chemin supprime par le diff (formes complete et relative), puis on
+    remappe les nouveaux chemins attestés de la version ``head`` par leurs
+    anciens ; si le resultat est EXACTEMENT la base epuree, l'ecris n'a ni
+    ajoute d'entree ni modifie de valeur -- c'est un deplacement et/ou une
+    suppression pure. Un ensemble de suppressions illisible (``None``) ou
+    vide n'excuse jamais ; le ``count`` d'une baseline ``notebooks`` est
+    recalcule uniquement quand au moins une cle a ete retitee.
+    """
+    if not deleted:
+        return False
+    base_text = show_at(base, path, repo, runner)
+    head_text = show_at(head, path, repo, runner)
+    if base_text is None or head_text is None:
+        return False
+    try:
+        base_obj = json.loads(base_text)
+        head_obj = json.loads(head_text)
+    except json.JSONDecodeError:
+        return False
+    try:
+        table = attested_new_to_old(attested)
+    except _DuplicateNew:
+        return False
+    forms = set(deleted)
+    for d in deleted:
+        if d.startswith(NOTEBOOKS_ROOT):
+            forms.add(d[len(NOTEBOOKS_ROOT):])
+    try:
+        epuree, n_dropped = _drop_deleted(base_obj, forms)
+    except RecursionError:
+        return False
+    if not n_dropped:
+        return False
+    if isinstance(epuree, dict) and isinstance(epuree.get("notebooks"), dict):
+        if "count" in epuree:
+            epuree = dict(epuree)
+            epuree["count"] = len(epuree["notebooks"])
+    return _retablit_la_base(head_obj, epuree, table)
+
+
 def verdict(base: str, head: str, repo: Path,
             runner: Runner = run_subprocess) -> tuple[str, int]:
     """Verdict complet borne au diff, avec l'exception du deplacement atteste.
@@ -489,7 +603,13 @@ def verdict(base: str, head: str, repo: Path,
         return (f"VERDICT : UNREADABLE -- {trace} ; la preuve par inversion "
                 "n'est pas tentee, aucun repli sur la pointe de la base.",
                 EXIT_UNREADABLE)
-    excused = [p for p in hits if is_pure_rename_move(ref, head, repo, p, attested, runner)]
+    deleted = deleted_paths(ref, head, repo, runner)
+    if deleted is None:
+        return (f"VERDICT : UNREADABLE -- git n'a pas rendu les suppressions "
+                "du diff ; la preuve par inversion n'est pas tentee, aucun "
+                "repli sur la pointe de la base.", EXIT_UNREADABLE)
+    excused = [p for p in hits if is_pure_rename_move(ref, head, repo, p, attested, runner)
+               or is_pure_move_or_deletion(ref, head, repo, p, attested, deleted, runner)]
     real = [p for p in hits if p not in excused]
     if real:
         lines = ["VERDICT : FROZEN WRITE -- le diff écrit dans un agrégat gelé :"]
@@ -499,12 +619,14 @@ def verdict(base: str, head: str, repo: Path,
                          "a la place (les organes lisent l'union gele + fragments)")
         lines.append("Les agrégats sont gelés sur main (#30822, voie 1, arbitrage c0274).")
         if excused:
-            lines.append("Excusé(s) comme deplacement de cle atteste : " + ", ".join(excused))
+            lines.append("Excusé(s) comme deplacement de cle atteste ou suppression "
+                         "de cle d'un fichier supprime : " + ", ".join(excused))
         lines.append(trace + ".")
         return "\n".join(lines), EXIT_FROZEN_WRITE
     return (f"VERDICT : CLEAN -- {len(changed)} fichier(s) dans le diff, "
             f"{len(excused)} ecriture(s) d'agregat gelé excusée(s) comme "
-            f"deplacement de cle atteste (renommage) ; {trace}.", EXIT_CLEAN)
+            f"deplacement de cle atteste (renommage) ou suppression de cle "
+            f"d'un fichier supprime ; {trace}.", EXIT_CLEAN)
 
 
 def self_test() -> int:
@@ -580,14 +702,27 @@ def self_test() -> int:
             pass
         else:
             failures.append(f"doublon nouveau : {paires} n'est pas refuse")
+    # Suppression de cle : _drop_deleted retire la cle du fichier supprime
+    # (formes complete et relative) et laisse le reste intact.
+    dropped, n = _drop_deleted(
+        {"notebooks": {"A.ipynb": 1.0, "B.ipynb": 2.0}, "count": 2},
+        {"B.ipynb", "B.ipynb".replace("B", "B")})
+    if dropped != {"notebooks": {"A.ipynb": 1.0}, "count": 2} or n != 1:
+        failures.append(f"suppression de cle : {dropped} (n={n})")
+    dropped_rel, n_rel = _drop_deleted(
+        {"deficit": {"Foo": ["Foo/Bar.ipynb", "Foo/Garder.ipynb"]}},
+        {f"{NOTEBOOKS_ROOT}Foo/Bar.ipynb", "Foo/Bar.ipynb"})
+    if dropped_rel != {"deficit": {"Foo": ["Foo/Garder.ipynb"]}} or n_rel != 1:
+        failures.append(f"suppression de cle relative : {dropped_rel} (n={n_rel})")
     if failures:
         print("self-test: ECHEC")
         for line in failures:
             print(f"  {line}")
         return EXIT_FROZEN_WRITE
     print("self-test: OK -- controle positif (3 geles -> rouge), negatifs "
-          "(fragments/vide/etranger -> vert) et deplacement atteste "
-          "(chemin complet, chemin relatif, carte de dossiers ; collision -> echec) verifies.")
+          "(fragments/vide/etranger -> vert), deplacement atteste "
+          "(chemin complet, chemin relatif, carte de dossiers ; collision -> echec) "
+          "et suppression de cle atteste par le diff verifies.")
     return EXIT_CLEAN
 
 

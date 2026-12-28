@@ -13,11 +13,16 @@ Un budget de reversibilite = mesure de la capacite du systeme a *regagner* sa
 comparees honnetement (aucune privilegiee a priori) :
 
 1. **Version espace d'etats** : fraction des perturbations (dans une boule de
-   rayon ``r`` autour de l'etat courant) depuis lesquelles le systeme revient
-   dans la region de consigne (voisine de l'ancre) en moins de ``tau`` pas.
+   rayon ``r`` autour de l'etat courant) dont l'etat, **apres exactement**
+   ``tau`` pas, est dans la region de consigne (voisine de l'ancre). C'est une
+   **occupation finale**, pas un premier passage : une trajectoire qui passe
+   dans la consigne puis en ressort avant ``tau`` est comptee comme un echec.
    Mesure de Monte-Carlo directement sur la dynamique. **Robuste** : elle
    n'exige pas de discretiser l'etat (le piege qui annulait ``sigma`` sur les
    substrats continus dans ICT-18), et se mesure sur tous les substrats.
+   Premier passage et maintien se lisent sur les memes trajectoires
+   (:func:`state_space_trajectories` puis
+   :func:`ict.first_passage.measure_returns`).
 
 2. **Version travail** : distance a la projection reversible ``P_rev`` deja
    construite dans :mod:`ict.time_arrow`. C'est la quantite de dynamique
@@ -88,6 +93,49 @@ def sample_ball(
 StepFn = Callable[[np.ndarray], np.ndarray]
 
 
+def state_space_trajectories(
+    step_fn: StepFn,
+    anchor: np.ndarray,
+    radius: float,
+    tau: int,
+    n_samples: int = 200,
+    rng: Optional[np.random.Generator] = None,
+    bounds: Optional[Tuple[float, float]] = None,
+) -> np.ndarray:
+    """Trajectoires de retour, de la perturbation jusqu'a l'horizon ``tau``.
+
+    Retourne un tableau ``(n_samples, tau + 1, n_dims)`` : l'indice 0 porte
+    l'etat perturbe (``anchor + delta``, reprojete dans ``bounds``), l'indice
+    ``t`` l'etat apres ``t`` appels a ``step_fn``. Les trajectoires sont
+    calculees une par une et en entier (la trajectoire ``i`` avant la ``i+1``) :
+    un ``step_fn`` qui porte un etat interne est appele dans le meme ordre que
+    par :func:`state_space_budget`.
+    """
+    if rng is None:
+        rng = np.random.default_rng()
+    anchor = np.asarray(anchor, dtype=float).ravel()
+    n_dims = anchor.size
+
+    deltas = sample_ball(radius, n_dims, n_samples, rng)
+    states0 = anchor[None, :] + deltas
+    if bounds is not None:
+        lo, hi = bounds
+        states0 = np.clip(states0, lo, hi)
+
+    trajectories = np.empty((n_samples, int(tau) + 1, n_dims), dtype=float)
+    trajectories[:, 0, :] = states0
+    for i in range(n_samples):
+        x = states0[i]
+        for t in range(1, int(tau) + 1):
+            x = step_fn(x)
+            x = np.asarray(x, dtype=float).ravel()
+            if bounds is not None:
+                lo, hi = bounds
+                x = np.clip(x, lo, hi)
+            trajectories[i, t, :] = x
+    return trajectories
+
+
 def state_space_budget(
     step_fn: StepFn,
     anchor: np.ndarray,
@@ -98,12 +146,12 @@ def state_space_budget(
     consigne_radius: Optional[float] = None,
     bounds: Optional[Tuple[float, float]] = None,
 ) -> float:
-    """Budget espace d'etats ``B_state(r, tau)`` (definition primaire).
+    """Budget espace d'etats ``B_state(r, tau)`` : **occupation finale**.
 
     Fraction des perturbations de magnitude ``<= radius`` (uniformes dans la
-    boule) depuis lesquelles le systeme revient dans la **region de consigne**
-    (boule de rayon ``consigne_radius`` centree sur ``anchor``) en ``<= tau``
-    pas de dynamique.
+    boule) dont l'etat, **apres exactement** ``tau`` pas de dynamique, est dans
+    la **region de consigne** (boule de rayon ``consigne_radius`` centree sur
+    ``anchor``).
 
     Pour chaque perturbation ``delta_i`` :
 
@@ -111,9 +159,16 @@ def state_space_budget(
       - on applique ``step_fn`` iterativement ``tau`` fois ;
       - succes si ``||x_tau_i - anchor|| <= consigne_radius``.
 
-    La fraction de succes est le budget. ``1.0`` = retour systematique
-    (consigne robustement defendue), ``0.0`` = aucun retour (consigne
+    La fraction de succes est le budget. ``1.0`` = tous les etats finaux dans
+    la consigne (consigne robustement defendue), ``0.0`` = aucun (consigne
     perdue / etat absorbant ailleurs).
+
+    Note datee du 2026-12-27 (#35086) : cette fonction etait decrite comme
+    comptant un retour « en ``<= tau`` pas ». Elle n'observe que l'etat final :
+    un passage dans la consigne suivi d'une sortie vaut un echec. Pour le
+    premier passage (retour « en ``<= tau`` pas ») ou le maintien, partir de
+    :func:`state_space_trajectories` et de
+    :func:`ict.first_passage.measure_returns`. Le calcul est inchange.
 
     Parametres :
       - ``step_fn`` : fonction ``etat -> etat_suivant`` (un pas de dynamique).
@@ -132,32 +187,20 @@ def state_space_budget(
 
     Retourne un scalaire dans ``[0, 1]``.
     """
-    if rng is None:
-        rng = np.random.default_rng()
     anchor = np.asarray(anchor, dtype=float).ravel()
-    n_dims = anchor.size
     if consigne_radius is None:
         consigne_radius = radius / 2.0
     if consigne_radius <= 0:
         raise ValueError("consigne_radius doit etre > 0")
 
-    deltas = sample_ball(radius, n_dims, n_samples, rng)
-    states0 = anchor[None, :] + deltas
-    if bounds is not None:
-        lo, hi = bounds
-        states0 = np.clip(states0, lo, hi)
-
-    n_success = 0
-    for i in range(n_samples):
-        x = states0[i]
-        for _ in range(int(tau)):
-            x = step_fn(x)
-            x = np.asarray(x, dtype=float).ravel()
-            if bounds is not None:
-                lo, hi = bounds
-                x = np.clip(x, lo, hi)
-        if np.linalg.norm(x - anchor) <= consigne_radius:
-            n_success += 1
+    trajectories = state_space_trajectories(
+        step_fn, anchor, radius, tau, n_samples=n_samples, rng=rng, bounds=bounds
+    )
+    n_success = sum(
+        1
+        for final in trajectories[:, -1, :]
+        if np.linalg.norm(final - anchor) <= consigne_radius
+    )
     return n_success / n_samples
 
 

@@ -418,7 +418,7 @@ def _check_conservation(root: Path, ids: dict[Path, str | None]) -> tuple[list[s
     failures: list[str] = []
     notes: list[str] = []
     try:
-        import rename_ledger_io  # noqa: E402  (registre partage, #30717)
+        from nommage import rename_ledger_io  # noqa: E402  (registre partage, #30717)
         import check_rename_ledger  # noqa: E402
     except ImportError:
         return failures, notes
