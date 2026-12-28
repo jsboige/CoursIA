@@ -13,6 +13,15 @@
 #
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c18: figure côté Python, 5 ligne(s) de son texte mesurée(s)
+#     Complété à la main le 2026-12-28 (PR #35207, point P3-2 de la review) : le jumeau Rust imprime
+#     2 lignes de plus dans cette cellule, le commentaire de sa figure (a), que le jumeau Python
+#     trace par matplotlib sans l'imprimer (lignes 6 et 7 : échantillon et extrêmes de la courbe de
+#     majorité, puis borne PSI). Elles n'ont pas d'oracle croisé : c18_fig6 et c18_fig7 les mesurent
+#     côté Rust seul (référence rust, côtés Python et C# déclarés absents dans la même cellule).
+#     C'est une garde de régression sur des valeurs écrites en dur dans le motif, pas une conformité
+#     entre jumeaux ; ces valeurs ont été recalculées une fois indépendamment en Python avant d'être
+#     écrites (78 = 80 points de la grille moins 2 doublons d'arrondi ; maxInf par le binôme central,
+#     contrôlé par 1/sqrt(pi k) ; c_PM/d^6 ; sortie du cadre à 1e-12).
 #
 # Valeurs non comparées (lignes de tolérance de la spec, appliquées
 # comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
@@ -342,6 +351,44 @@
         csharp:
           cell: 18
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(tribus\\ :\\ maxInf\\ /\\ borne\\ PSI\\ entre\\ 1\\.8e\\+08\\ et\\ 1\\.5e\\+57)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c18_fig6
+      description: "Ligne 6 du texte imprimé par la cellule 18, propre au jumeau Rust : nombre de points, extrêmes et échantillon de la courbe de majorité de la figure (a), que le jumeau Python trace par matplotlib sans imprimer ce commentaire ; mesure d'un seul côté (garde de régression sur des valeurs écrites en dur dans le motif), l'écart est déclaré, pas comparé"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 18
+          absent: "la cellule 18 du jumeau Python n'imprime aucune ligne « figure (a) » : sa figure est tracée par matplotlib ; côté déclaré absent, mesuré à la main le 2026-12-28"
+          pattern: "figure \\(a\\) - majorite : [^\\n]*"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(?m:^[ \\t]*(figure\\ \\(a\\)\\ \\-\\ majorite\\ :\\ 78\\ points\\ traces,\\ d\\ de\\ 3e\\+00\\ a\\ 2\\.00e\\+10,\\ maxInf\\ de\\ 5\\.00e\\-01\\ a\\ 5\\.64e\\-06\\ ;\\ echantillon\\ d=3e\\+00\\ :\\ maxInf=5\\.000e\\-01,\\ d=3e\\+05\\ :\\ maxInf=1\\.434e\\-03)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 18
+          absent: "la cellule 18 du jumeau CSharp n'imprime aucune ligne « figure (a) » : sa figure est tracée par matplotlib ; côté déclaré absent, mesuré à la main le 2026-12-28"
+          pattern: "figure \\(a\\) - majorite : [^\\n]*"
+          transform: text
+    - id: c18_fig7
+      description: "Ligne 7 du texte imprimé par la cellule 18, propre au jumeau Rust : valeurs de la borne PSI c_PM/d^6 portée sur la figure (a) et degré où elle sort du cadre ; mesure d'un seul côté (garde de régression sur des valeurs écrites en dur dans le motif), l'écart est déclaré, pas comparé"
+      tolerance: 0
+      reference: rust
+      sides:
+        python:
+          cell: 18
+          absent: "la cellule 18 du jumeau Python n'imprime aucune ligne « figure (a) » : sa figure est tracée par matplotlib ; côté déclaré absent, mesuré à la main le 2026-12-28"
+          pattern: "figure \\(a\\) - borne PSI[^\\n]*"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(?m:^[ \\t]*(figure\\ \\(a\\)\\ \\-\\ borne\\ PSI\\ c_PM/d\\^6\\ :\\ d=1\\ \\->\\ 7\\.95e\\-05,\\ d=10\\ \\->\\ 7\\.95e\\-11,\\ d=100\\ \\->\\ 7\\.95e\\-17\\ ;\\ elle\\ sort\\ du\\ cadre\\ vers\\ d=21\\ et\\ vaut\\ 8e\\-65\\ a\\ d\\ =\\ 1e10)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 18
+          absent: "la cellule 18 du jumeau CSharp n'imprime aucune ligne « figure (a) » : sa figure est tracée par matplotlib ; côté déclaré absent, mesuré à la main le 2026-12-28"
+          pattern: "figure \\(a\\) - borne PSI[^\\n]*"
           transform: text
     - id: c21_text
       description: "Sortie de la cellule 21, texte identique au jumeau Python"

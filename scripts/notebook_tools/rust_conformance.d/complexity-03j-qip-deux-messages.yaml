@@ -14,6 +14,13 @@
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c3: ligne d'environnement (versions) en tête, non mesurée (0 côté Python, 1 côté Rust)
 #   - c41: figure côté Python, 1 ligne(s) de son texte mesurée(s), 4 absente(s) ou différente(s) côté Rust : « 3 | 0.047619 | 0.99886621 | 0.99113987 | 7.8 | 78 »
+#     Corrigé à la main le 2026-12-28 (PR #35207, réserve P2-1 de la review) : ces 4 lignes sont
+#     mesurées sur les trois côtés (c41_text_l2 à c41_text_l5, p1 et p2 : 8 mesures). Les colonnes
+#     du témoin (meilleur témoin, écart, copies du témoin) restent masquées : elles dépendent du
+#     sommet où s'arrête le solveur du programme linéaire (HiGHS en Python, un simplexe dual écrit
+#     dans le carnet C#, un simplexe révisé écrit dans le carnet Rust), pas de la famille de prouveurs.
+#     Les autres colonnes sont comparées ET écrites en dur dans le motif. Côté C#, le tableau est
+#     imprimé par la cellule 45.
 #
 # Valeurs non comparées (lignes de tolérance de la spec, appliquées
 # comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
@@ -1167,6 +1174,142 @@
           transform: text
         csharp:
           absent: "La cellule C# 41 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c41_text_l2p1
+      description: "Tableau 3g (cellule 41, ligne 2), tête de ligne indépendante du sommet du solveur (q = 3, TV_min, 1-TV^2/2) ; colonnes du témoin masquées (meilleur témoin, écart, copies du témoin : elles dépendent du sommet où s'arrête le solveur du programme linéaire) ; queue de ligne écrite en dur dans le motif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "(?m:^[ \\t]*(3[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.047619[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99886621[ \\t\\f\\v]+\\|)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+612[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.041667[ \\t\\f\\v]+\\|[ \\t\\f\\v]+799[ \\t\\f\\v]+\\|[ \\t\\f\\v]+hors[ \\t\\f\\v]+regime[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "(?m:^[ \\t]*(3[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.047619[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99886621[ \\t\\f\\v]+\\|)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+612[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.041667[ \\t\\f\\v]+\\|[ \\t\\f\\v]+799[ \\t\\f\\v]+\\|[ \\t\\f\\v]+hors[ \\t\\f\\v]+regime[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 45
+          pattern: "(?m:^[ \\t]*(3[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.047619[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99886621[ \\t\\f\\v]+\\|)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+612[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.041667[ \\t\\f\\v]+\\|[ \\t\\f\\v]+799[ \\t\\f\\v]+\\|[ \\t\\f\\v]+hors[ \\t\\f\\v]+regime[ \\t]*\\r?$)"
+          transform: text
+    - id: c41_text_l2p2
+      description: "Tableau 3g (cellule 41, ligne 2), queue de ligne indépendante du sommet du solveur (copies de la borne 612, TV et copies du Lemme 3.8 0.041667 / 799, argument) ; tête écrite en dur dans le motif, colonnes du témoin masquées"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "(?m:^[ \\t]*[ \\t\\f\\v]+3[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.047619[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99886621[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(612[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.041667[ \\t\\f\\v]+\\|[ \\t\\f\\v]+799[ \\t\\f\\v]+\\|[ \\t\\f\\v]+hors[ \\t\\f\\v]+regime)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "(?m:^[ \\t]*[ \\t\\f\\v]+3[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.047619[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99886621[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(612[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.041667[ \\t\\f\\v]+\\|[ \\t\\f\\v]+799[ \\t\\f\\v]+\\|[ \\t\\f\\v]+hors[ \\t\\f\\v]+regime)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 45
+          pattern: "(?m:^[ \\t]*[ \\t\\f\\v]+3[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.047619[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99886621[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(612[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.041667[ \\t\\f\\v]+\\|[ \\t\\f\\v]+799[ \\t\\f\\v]+\\|[ \\t\\f\\v]+hors[ \\t\\f\\v]+regime)[ \\t]*\\r?$)"
+          transform: text
+    - id: c41_text_l3p1
+      description: "Tableau 3g (cellule 41, ligne 3), tête de ligne indépendante du sommet du solveur (q = 5, TV_min, 1-TV^2/2) ; colonnes du témoin masquées (meilleur témoin, écart, copies du témoin : elles dépendent du sommet où s'arrête le solveur du programme linéaire) ; queue de ligne écrite en dur dans le motif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "(?m:^[ \\t]*(5[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.047000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99889550[ \\t\\f\\v]+\\|)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+628[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.025000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+2218[ \\t\\f\\v]+\\|[ \\t\\f\\v]+hors[ \\t\\f\\v]+regime[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "(?m:^[ \\t]*(5[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.047000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99889550[ \\t\\f\\v]+\\|)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+628[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.025000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+2218[ \\t\\f\\v]+\\|[ \\t\\f\\v]+hors[ \\t\\f\\v]+regime[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 45
+          pattern: "(?m:^[ \\t]*(5[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.047000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99889550[ \\t\\f\\v]+\\|)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+628[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.025000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+2218[ \\t\\f\\v]+\\|[ \\t\\f\\v]+hors[ \\t\\f\\v]+regime[ \\t]*\\r?$)"
+          transform: text
+    - id: c41_text_l3p2
+      description: "Tableau 3g (cellule 41, ligne 3), queue de ligne indépendante du sommet du solveur (copies de la borne 628, TV et copies du Lemme 3.8 0.025000 / 2218, argument) ; tête écrite en dur dans le motif, colonnes du témoin masquées"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "(?m:^[ \\t]*[ \\t\\f\\v]+5[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.047000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99889550[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(628[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.025000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+2218[ \\t\\f\\v]+\\|[ \\t\\f\\v]+hors[ \\t\\f\\v]+regime)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "(?m:^[ \\t]*[ \\t\\f\\v]+5[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.047000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99889550[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(628[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.025000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+2218[ \\t\\f\\v]+\\|[ \\t\\f\\v]+hors[ \\t\\f\\v]+regime)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 45
+          pattern: "(?m:^[ \\t]*[ \\t\\f\\v]+5[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.047000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99889550[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(628[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.025000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+2218[ \\t\\f\\v]+\\|[ \\t\\f\\v]+hors[ \\t\\f\\v]+regime)[ \\t]*\\r?$)"
+          transform: text
+    - id: c41_text_l4p1
+      description: "Tableau 3g (cellule 41, ligne 4), tête de ligne indépendante du sommet du solveur (q = 7, TV_min, 1-TV^2/2) ; colonnes du témoin masquées (meilleur témoin, écart, copies du témoin : elles dépendent du sommet où s'arrête le solveur du programme linéaire) ; queue de ligne écrite en dur dans le motif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "(?m:^[ \\t]*(7[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.043064[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99907273[ \\t\\f\\v]+\\|)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+748[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.017857[ \\t\\f\\v]+\\|[ \\t\\f\\v]+4348[ \\t\\f\\v]+\\|[ \\t\\f\\v]+couvert[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "(?m:^[ \\t]*(7[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.043064[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99907273[ \\t\\f\\v]+\\|)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+748[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.017857[ \\t\\f\\v]+\\|[ \\t\\f\\v]+4348[ \\t\\f\\v]+\\|[ \\t\\f\\v]+couvert[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 45
+          pattern: "(?m:^[ \\t]*(7[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.043064[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99907273[ \\t\\f\\v]+\\|)[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+748[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.017857[ \\t\\f\\v]+\\|[ \\t\\f\\v]+4348[ \\t\\f\\v]+\\|[ \\t\\f\\v]+couvert[ \\t]*\\r?$)"
+          transform: text
+    - id: c41_text_l4p2
+      description: "Tableau 3g (cellule 41, ligne 4), queue de ligne indépendante du sommet du solveur (copies de la borne 748, TV et copies du Lemme 3.8 0.017857 / 4348, argument) ; tête écrite en dur dans le motif, colonnes du témoin masquées"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "(?m:^[ \\t]*[ \\t\\f\\v]+7[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.043064[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99907273[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(748[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.017857[ \\t\\f\\v]+\\|[ \\t\\f\\v]+4348[ \\t\\f\\v]+\\|[ \\t\\f\\v]+couvert)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "(?m:^[ \\t]*[ \\t\\f\\v]+7[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.043064[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99907273[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(748[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.017857[ \\t\\f\\v]+\\|[ \\t\\f\\v]+4348[ \\t\\f\\v]+\\|[ \\t\\f\\v]+couvert)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 45
+          pattern: "(?m:^[ \\t]*[ \\t\\f\\v]+7[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.043064[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.99907273[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(?:[0-9]+(?:[.,][0-9]+)?)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+(748[ \\t\\f\\v]+\\|[ \\t\\f\\v]+0\\.017857[ \\t\\f\\v]+\\|[ \\t\\f\\v]+4348[ \\t\\f\\v]+\\|[ \\t\\f\\v]+couvert)[ \\t]*\\r?$)"
+          transform: text
+    - id: c41_text_l5p1
+      description: "Bilan 3g (cellule 41, ligne 5), début de ligne ; la tendance et la liste des copies du témoin sont masquées (propriété du sommet où s'arrête le solveur, pas de la famille de prouveurs) ; la série de la borne (croissantes en q : 612, 628, 748) est écrite en dur dans le motif"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "(?m:^[ \\t]*(copies\\ du\\ temoin\\ teste,)[ \\t\\f\\v]+(?:decroissantes|croissantes|sans[ \\t\\f\\v]+ordre)[ \\t\\f\\v]+en[ \\t\\f\\v]+q[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*,[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*,[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*\\][ \\t]*\\|[ \\t]*copies\\ garanties\\ par\\ la\\ borne,[ \\t\\f\\v]+croissantes[ \\t\\f\\v]+en[ \\t\\f\\v]+q[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[[ \\t]*612[ \\t]*,[ \\t]*628[ \\t]*,[ \\t]*748[ \\t]*\\][ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "(?m:^[ \\t]*(copies\\ du\\ temoin\\ teste,)[ \\t\\f\\v]+(?:decroissantes|croissantes|sans[ \\t\\f\\v]+ordre)[ \\t\\f\\v]+en[ \\t\\f\\v]+q[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*,[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*,[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*\\][ \\t]*\\|[ \\t]*copies\\ garanties\\ par\\ la\\ borne,[ \\t\\f\\v]+croissantes[ \\t\\f\\v]+en[ \\t\\f\\v]+q[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[[ \\t]*612[ \\t]*,[ \\t]*628[ \\t]*,[ \\t]*748[ \\t]*\\][ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 45
+          pattern: "(?m:^[ \\t]*(copies\\ du\\ temoin\\ teste,)[ \\t\\f\\v]+(?:decroissantes|croissantes|sans[ \\t\\f\\v]+ordre)[ \\t\\f\\v]+en[ \\t\\f\\v]+q[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*,[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*,[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*\\][ \\t]*\\|[ \\t]*copies\\ garanties\\ par\\ la\\ borne,[ \\t\\f\\v]+croissantes[ \\t\\f\\v]+en[ \\t\\f\\v]+q[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[[ \\t]*612[ \\t]*,[ \\t]*628[ \\t]*,[ \\t]*748[ \\t]*\\][ \\t]*\\r?$)"
+          transform: text
+    - id: c41_text_l5p2
+      description: "Bilan 3g (cellule 41, ligne 5), seconde moitié : copies garanties par la borne, croissantes en q : [612, 628, 748] ; tendance et liste du témoin masquées"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "(?m:^[ \\t]*copies\\ du\\ temoin\\ teste,[ \\t\\f\\v]+(?:decroissantes|croissantes|sans[ \\t\\f\\v]+ordre)[ \\t\\f\\v]+en[ \\t\\f\\v]+q[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*,[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*,[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*\\][ \\t]*\\|[ \\t]*(copies\\ garanties\\ par\\ la\\ borne,[ \\t\\f\\v]+croissantes[ \\t\\f\\v]+en[ \\t\\f\\v]+q[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[[ \\t]*612[ \\t]*,[ \\t]*628[ \\t]*,[ \\t]*748[ \\t]*\\])[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "(?m:^[ \\t]*copies\\ du\\ temoin\\ teste,[ \\t\\f\\v]+(?:decroissantes|croissantes|sans[ \\t\\f\\v]+ordre)[ \\t\\f\\v]+en[ \\t\\f\\v]+q[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*,[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*,[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*\\][ \\t]*\\|[ \\t]*(copies\\ garanties\\ par\\ la\\ borne,[ \\t\\f\\v]+croissantes[ \\t\\f\\v]+en[ \\t\\f\\v]+q[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[[ \\t]*612[ \\t]*,[ \\t]*628[ \\t]*,[ \\t]*748[ \\t]*\\])[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 45
+          pattern: "(?m:^[ \\t]*copies\\ du\\ temoin\\ teste,[ \\t\\f\\v]+(?:decroissantes|croissantes|sans[ \\t\\f\\v]+ordre)[ \\t\\f\\v]+en[ \\t\\f\\v]+q[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*,[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*,[ \\t]*(?:[0-9]+(?:[.,][0-9]+)?)[ \\t]*\\][ \\t]*\\|[ \\t]*(copies\\ garanties\\ par\\ la\\ borne,[ \\t\\f\\v]+croissantes[ \\t\\f\\v]+en[ \\t\\f\\v]+q[ \\t\\f\\v]+:[ \\t\\f\\v]+\\[[ \\t]*612[ \\t]*,[ \\t]*628[ \\t]*,[ \\t]*748[ \\t]*\\])[ \\t]*\\r?$)"
+          transform: text
     - id: c44_text
       description: "Sortie de la cellule 44, texte identique au jumeau Python (segment 1/1 ; durées murales en présence seule, valeurs jamais comparées)"
       tolerance: 0
