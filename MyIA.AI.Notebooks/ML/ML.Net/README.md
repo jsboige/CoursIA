@@ -40,7 +40,7 @@ Pour démarrer, il suffit d’être à l’aise avec les classes, les collection
 | 09 | Détecter une anomalie · [C#](ML-09-Anomaly-Detection-CSharp.ipynb) · [Python](ML-09-Anomaly-Detection-Python.ipynb) | Apprendre la structure des observations ordinaires par analyse en composantes principales et fixer un seuil. | Licence avancée | [09b](#approfondissement-09-detection-anomalies) · [09c](#une-forme-inhabituelle) |
 | 10 | TP de prévision des ventes · [C#](ML-10-Prevision-Ventes-CSharp.ipynb) | Interpréter une évaluation sur peu de données et préparer une extension bayésienne avec Infer.NET. | Synthèse | [Deux exemples de test](#autour-de-10--deux-exemples-de-test) |
 
-Les deux carnets d’une ligne posent la même question. En 07, `MatrixFactorization` en C# et `NMF`, la factorisation non négative en Python, abordent la recommandation ; en 09, `RandomizedPca` en C# et `PCA` de scikit-learn en Python utilisent un résidu de reconstruction pour détecter les anomalies, sans employer la même implémentation. Avant de rapprocher deux scores, regardez ce qu’ils partagent. En 02, même le jeu de données change. En 05, les ventes sont les mêmes et les dates auxquelles on interroge le modèle diffèrent. Dans le socle statistique de 05, le code C# appelle directement les routines Python. Ces trois façons de lire les carnets en parallèle donnent des comparaisons très différentes.
+Les deux carnets d’une ligne posent la même question : le jumeau Python est co-localisé, sous la forme `*-Python.ipynb`, à côté du carnet `*-CSharp.ipynb`. En 07, `MatrixFactorization` en C# et `NMF`, la factorisation non négative en Python, abordent la recommandation ; en 09, `RandomizedPca` en C# et `PCA` de scikit-learn en Python utilisent un résidu de reconstruction pour détecter les anomalies, sans employer la même implémentation. Avant de rapprocher deux scores, regardez ce qu’ils partagent. En 02, même le jeu de données change. En 05, les ventes sont les mêmes et les dates auxquelles on interroge le modèle diffèrent. Dans le socle statistique de 05, le code C# appelle directement les routines Python. Ces trois façons de lire les carnets en parallèle donnent des comparaisons très différentes.
 
 ## Approfondissements — Licence avancée
 
@@ -222,6 +222,7 @@ Ces opérations jouent des rôles voisins : la normalisation min–max n’est 
 Ouvrez Jupyter dans `MyIA.AI.Notebooks/ML/ML.Net`. Gardez les chemins relatifs du dépôt pour que les carnets trouvent les fichiers de données et les modules communs. Dans un terminal où Jupyter est disponible, vérifiez la présence du SDK .NET 9 ou ultérieur et des noyaux.
 
 ```bash
+# Le SDK .NET 9 ou ultérieur se télécharge sur https://dotnet.microsoft.com/download
 dotnet --version
 jupyter kernelspec list
 ```
@@ -239,7 +240,7 @@ En C#, exécutez les cellules `#r` dans l’ordre pour restaurer les paquets NuG
 
 ### Paquets et dépannage .NET
 
-Les cellules de référence des carnets indiquent les paquets nécessaires à chaque expérience. Par exemple, si la cellule correspondante de 03 n’a pas été exécutée, le paquet LightGBM se référence ainsi dans le noyau C# :
+Les cellules de référence des carnets indiquent les paquets nécessaires à chaque expérience. En C#, ils s’installent par ces cellules `#r` dans les carnets, sans `pip`. Par exemple, si la cellule correspondante de 03 n’a pas été exécutée, le paquet LightGBM se référence ainsi dans le noyau C# :
 
 ```csharp
 #r "nuget: Microsoft.ML.LightGbm"
@@ -280,6 +281,7 @@ Les carnets C# 04b, 05b, 07b, 09b et 09c utilisent aussi CPython via Python.NET.
 Pour reproduire la lecture des taxis hors ligne, préparez à l’avance cet exemplaire de 25 143 609 octets dans le répertoire de travail du noyau. Vérifiez d’abord qu’un autre exemplaire sous `data/` ne prendra pas la priorité et que vous pouvez écrire le fichier de destination. Le téléchargement automatique vise la branche `main` du dépôt d’exemples, qui peut évoluer ; la commande ci-dessous fixe un commit.
 
 ```bash
+# Depuis le répertoire de travail indiqué par Directory.GetCurrentDirectory()
 curl -fL 'https://raw.githubusercontent.com/dotnet/csharp-notebooks/7203f0e9cf6d36325f51a72190acd1386cc914db/machine-learning/data/taxi-fare.csv' -o taxi-fare.csv
 printf '%s  %s\n' '7945053060b903642a2ca5484a7edd0457ab4c01b4c9ac8f7d9df18d7bfd1b5c' 'taxi-fare.csv' | sha256sum -c -
 ```
