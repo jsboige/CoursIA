@@ -1,0 +1,226 @@
+Merge made by the 'ort' strategy.
+ .github/workflows/banner-guard.yml                 |     6 +-
+ .github/workflows/myia-nb-tests.yml                |    34 +
+ .github/workflows/scripts-tests.yml                |     7 +-
+ .github/workflows/twin-parity-cron.yml             |     6 +-
+ .pre-commit-config.yaml                            |     6 +-
+ .../Config/rust/myia_nb/src/isotonic.rs            |    32 +-
+ .../Config/rust/myia_nb/src/sklogit.rs             |    17 +
+ .../GameTheory-13-ImperfectInfo-CFR-Python.ipynb   | 11591 ++++++-------------
+ MyIA.AI.Notebooks/GameTheory/README.md             |     2 +-
+ .../data/game-theory-15e-coalition-power/SOURCE.md |    21 +-
+ MyIA.AI.Notebooks/GameTheory/gateway/README.md     |   166 +-
+ .../GameTheory/gateway/openspiel-cfr-service.ipynb |   237 -
+ .../GameTheory/gateway/openspiel_cfr_core.py       |   111 -
+ .../gateway/test_gt13_cfr_notebook_endpoint.py     |   244 +
+ .../GameTheory/gateway/test_openspiel_cfr_core.py  |    95 -
+ ...v-00-3-API-Endpoints-Configuration-Python.ipynb |  1750 +--
+ .../GenAI/00-GenAI-Environment/README.md           |    15 +-
+ .../CSharpRepl-01-Live-Patching-CSharp.ipynb       |     4 +-
+ .../SemanticKernel-14-Fort-Boyard-Python.ipynb     |     2 +-
+ ...ernel-16-Fleet-Radix-PromptMatcher-CSharp.ipynb |     2 +-
+ ...icKernel-18-Fleet-Claudish-Routing-CSharp.ipynb |     2 +-
+ .../PARITY-INVENTORY-SERIES-PARALLELES.md          |     2 +-
+ ...fer-07b-TrueSkill-Formules-Fermees-Python.ipynb |   946 +-
+ MyIA.AI.Notebooks/Probas/Infer/gateway/README.md   |    88 +-
+ .../Probas/Infer/gateway/requirements.txt          |     2 +
+ .../Probas/Infer/gateway/run_gateway.py            |    74 +-
+ .../Probas/Infer/gateway/test_flagship_endpoint.py |   218 -
+ .../Probas/Infer/gateway/test_run_gateway.py       |    80 +-
+ ...core.py => test_trueskill_notebook_endpoint.py} |   358 +-
+ .../Probas/Infer/gateway/trueskill_core.py         |   514 -
+ .../KNOTS-10-Monoide-Somme-Connexe-Python.ipynb    |    48 +-
+ .../PhysiqueML-01-Solveurs-Numeriques-Python.ipynb |     4 +-
+ .../PhysiqueML/PhysiqueML-02-POD-DMD-Python.ipynb  |   822 ++
+ .../PhysiqueML/PhysiqueML-03-SINDy-Python.ipynb    |     4 +-
+ .../PhysiqueML/PhysiqueML-13-DeepXDE-Python.ipynb  |     4 +-
+ .../PhysiqueML-15-Graphes-Maillage-Python.ipynb    |  1006 ++
+ .../PhysiqueML-17-Symbolic-Regression-Python.ipynb |     4 +-
+ .../SciencesCalcul/Physique/PhysiqueML/README.md   |     6 +-
+ .../Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb |    20 +-
+ ...d-Enquete-Sherlock-Watson-Moriarty-Python.ipynb |  1080 +-
+ ...entation-11-Debate-Protocol-Safety-Python.ipynb |  1135 +-
+ MyIA.AI.Notebooks/SymbolicAI/SMT/README.md         |     2 +-
+ .../SMT/Z3-API/Z3-02-Sudoku-Python.ipynb           |   250 +-
+ .../SC-15-Zero-Knowledge-Proofs-Python.ipynb       |     4 +-
+ .../SC-16-Homomorphic-Encryption-Python.ipynb      |     2 +-
+ .../SC-17-E2E-Verifiable-Voting-Python.ipynb       |     4 +-
+ .../06-Real-World/SC-23-Cross-Chain-CSharp.ipynb   |   412 +-
+ .../06-Real-World/SC-23-Cross-Chain-Python.ipynb   |   260 +-
+ .../06-Real-World/SC-23-Cross-Chain-Rust.ipynb     |   412 +-
+ .../SymPy/SymPy-03-Resolution-Python.ipynb         |     4 +-
+ ...5-Equation-Differentielle-Lineaire-Python.ipynb |    19 +-
+ .../SymbolicAI/scripts/extract_notebook_content.py |     2 +-
+ .../cross-series/matching-cv/README.md             |     4 +-
+ docs/audit/workflow-path-filters/latest.json       |     2 +-
+ docs/cadrage/README.md                             |     2 +
+ docs/cadrage/frontier-labs-position.md             |   259 +
+ docs/genai/audio-embed-pattern.md                  |     4 +-
+ docs/reference/exercise-key.md                     |     2 +-
+ docs/reference/kernels-runtime.md                  |     2 +-
+ docs/reference/lean-notebook-lake-map.md           |     4 +-
+ docs/reference/pyodide-eligibilite.md              |    25 +-
+ docs/reference/pyodide-refus.tsv                   |    24 +-
+ docs/reference/regles-validation-detail.md         |     8 +-
+ docs/reference/rename-ledger.d/README.md           |     8 +-
+ docs/reference/scripts-reference.md                |     4 +-
+ docs/reference/secrets-and-coord-detail.md         |     4 +-
+ scripts/check_hooks_parity.py                      |     4 +-
+ scripts/check_lane_claim.py                        |     4 +-
+ scripts/check_testpaths_coverage.py                |     1 -
+ scripts/ci/changed_scripts_tests.py                |     2 -
+ scripts/ci/check_frozen_aggregates.py              |   145 +-
+ scripts/ci/check_papermill_machine_paths.py        |     2 +-
+ scripts/ci/check_self_hosted_runner_policy.py      |    10 +
+ scripts/ci/creation_budget.py                      |     4 +-
+ .../12-17417-geste-c-migration-dsa.json            |     2 +-
+ scripts/ci/extraction_orphans_coverage.py          |     9 +
+ scripts/ci/fast_lane_registry.d/pilot.yaml         |    14 +-
+ scripts/ci/fast_lane_registry.d/tranche1.yaml      |     2 +-
+ scripts/ci/fast_lane_registry.d/tranche36.yaml     |     2 +-
+ scripts/ci/fast_lane_registry.d/tranche51.yaml     |     4 +-
+ ...ok_tools+nommage+rename_notebooks_plan.py.json} |     2 +-
+ scripts/ci/tests/test_changed_scripts_tests.py     |     6 +-
+ scripts/coordination/anti_entropy_register.py      |    47 +-
+ scripts/notebook_tools/README.md                   |    14 +-
+ scripts/notebook_tools/batch_reexecute.py          |     2 +-
+ scripts/notebook_tools/census_frozen_subseries.py  |     2 +-
+ .../notebook_tools/census_series_progression.py    |   177 +-
+ .../check_auto_evaluation_presence.py              |     2 +-
+ .../check_duplicate_notebook_index.py              |     4 +-
+ .../check_external_consumer_links.py               |     4 +-
+ .../notebook_tools/check_kernel_suffix_canon.py    |     6 +-
+ scripts/notebook_tools/check_papermill_ratchet.py  |     8 +-
+ scripts/notebook_tools/check_rename_ledger.py      |     6 +-
+ scripts/notebook_tools/check_series_zero_pad.py    |     2 +-
+ scripts/notebook_tools/check_slot_reservation.py   |     2 +-
+ scripts/notebook_tools/check_subseries_descent.py  |     2 +-
+ scripts/notebook_tools/check_twin_parity.py        |     4 +-
+ scripts/notebook_tools/check_variant_navigation.py |     2 +-
+ scripts/notebook_tools/curriculum/exercise_key.py  |     2 +-
+ .../notebook_tools/dependances/pip_leak_delta.py   |     2 +-
+ .../detect_papermill_cell_level_state.py           |     2 +-
+ .../detect_papermill_failed_state.py               |     2 +-
+ .../notebook_tools/detect_papermill_path_leak.py   |    12 +-
+ scripts/notebook_tools/dotnet_executor.py          |     2 +-
+ .../{ => environnement}/_cron_extract_drift.py     |     2 +-
+ .../{ => environnement}/_cron_render_summary.py    |     2 +-
+ .../{ => environnement}/_dotnet_env.py             |     0
+ .../{ => environnement}/scrub_papermill_paths.py   |     2 +-
+ .../{ => environnement}/strip_machine_paths.py     |    61 +-
+ .../{ => environnement}/strip_probe_banner.py      |    60 +-
+ scripts/notebook_tools/fork_retry.py               |     2 +-
+ scripts/notebook_tools/generate_catalog.py         |     4 +-
+ scripts/notebook_tools/inventory_names_classify.py |     6 +-
+ scripts/notebook_tools/inventory_names_strict.py   |     2 +-
+ scripts/notebook_tools/inventory_notebook_names.py |    10 +-
+ .../notebook_tools/jumeaux/twin_parity_attest.py   |     4 +-
+ .../notebook_tools/jumeaux/twin_parity_census.py   |     8 +-
+ scripts/notebook_tools/jumeaux/twin_parity_cli.py  |     4 +-
+ scripts/notebook_tools/machine_paths_redact.py     |     4 +-
+ .../{ => nommage}/migrate_dsa_mlpython.py          |     8 +-
+ .../notebook_tools/{ => nommage}/naming_canon.py   |     0
+ .../{ => nommage}/numbering_holes.py               |    14 +-
+ .../{ => nommage}/rename_ledger_io.py              |     8 +-
+ .../{ => nommage}/rename_notebooks_plan.py         |     2 +-
+ scripts/notebook_tools/notebook_helpers.py         |     2 +-
+ scripts/notebook_tools/notebook_ids.py             |     2 +-
+ scripts/notebook_tools/pedagogy_density.py         |   118 +-
+ .../notebook_tools/pedagogy_density_baseline.json  |     3 +-
+ scripts/notebook_tools/probe_banner_detect.py      |     2 +-
+ scripts/notebook_tools/regression_scan.py          |     2 +-
+ scripts/notebook_tools/rename_notebooks.py         |    14 +-
+ scripts/notebook_tools/rename_notebooks_labels.py  |     2 +-
+ .../notebook_tools/scan_machine_path_outputs.py    |     2 +-
+ scripts/notebook_tools/slot_reservation_verdict.py |     4 +-
+ scripts/notebook_tools/tests/test_cron_helpers.py  |    19 +-
+ scripts/notebook_tools/tests/test_dotnet_env.py    |     4 +-
+ .../notebook_tools/tests/test_dotnet_executor.py   |     2 +-
+ scripts/notebook_tools/tests/test_exercise_key.py  |    22 +
+ .../tests/test_from_scratch_accretion.py           |     2 +-
+ .../tests/test_inventory_notebook_names.py         |     2 +-
+ .../tests/test_machine_paths_redact.py             |     4 +-
+ .../tests/test_migrate_dsa_gating.py               |     2 +-
+ .../notebook_tools/tests/test_numbering_holes.py   |     2 +-
+ .../tests/test_pedagogy_density_update_baseline.py |    81 +
+ .../tests/test_probe_banner_detect.py              |     6 +-
+ .../notebook_tools/tests/test_rename_ledger_io.py  |     2 +-
+ .../notebook_tools/tests/test_rename_notebooks.py  |     4 +-
+ .../tests/test_rename_notebooks_plan.py            |     8 +-
+ .../tests/test_rename_notebooks_plan_prefix.py     |     4 +-
+ .../tests/test_scrub_papermill_paths.py            |     6 +-
+ .../tests/test_strip_machine_paths.py              |    12 +-
+ .../tests/test_strip_probe_banner.py               |     4 +-
+ .../tests/test_strip_probe_banner_discovery.py     |     5 +-
+ .../gametheory-12-reputationgames.yaml             |     2 +-
+ .../0051-2026-12-27-myia-po-2023-CoursIA-2.yaml    |    10 +
+ .../twin_pairs.d/ict-04-causalemergence-c.yaml     |     2 +-
+ .../ict-35c-humordepthprofile-sae-c.yaml           |     2 +-
+ .../twin_pairs.d/iit-01-introtopyphi-c.yaml        |     2 +-
+ .../0003-2026-08-15-myia-po-2023-CoursIA.yaml      |     2 +-
+ .../probas-7b-trueskill-formules-fermees.yaml      |     5 +-
+ .../0009-2026-12-27-myia-po-2025-CoursIA.yaml      |    13 +
+ .../twin_pairs.d/sc-21-move-sui-c.yaml             |     2 +-
+ .../twin_pairs.d/sc-22-solana-anchor-c.yaml        |     2 +-
+ .../0004-2026-12-27-myia-po-2028-CoursIA-2.yaml    |     9 +
+ .../0005-2026-12-27-myia-po-2028-CoursIA-2.yaml    |    11 +
+ .../0045-2026-12-26-myia-po-2023-CoursIA-2.yaml    |    10 +
+ .../0046-2026-12-26-myia-po-2023-CoursIA-2.yaml    |    10 +
+ .../0047-2026-12-26-myia-po-2023-CoursIA-2.yaml    |    10 +
+ .../0048-2026-12-26-myia-po-2023-CoursIA-2.yaml    |     9 +
+ .../0031-2026-12-26-myia-po-2023-CoursIA-2.yaml    |    10 +
+ .../0032-2026-12-26-myia-po-2023-CoursIA-2.yaml    |    10 +
+ .../0033-2026-12-26-myia-po-2023-CoursIA-2.yaml    |     9 +
+ scripts/setup_hooks.py                             |     2 +-
+ .../baseline_census_reads_outside_filter.json      |    10 +
+ scripts/tests/baseline_cited_paths.json            |     2 +-
+ .../fixtures/fast_lane_registry_snapshot.json      |    22 +-
+ scripts/tests/test_anti_entropy_register.py        |     7 +-
+ scripts/tests/test_catalog_rename_similarity.py    |     2 +-
+ scripts/tests/test_census_series_progression.py    |   108 +
+ scripts/tests/test_check_frozen_aggregates.py      |    38 +
+ scripts/tests/test_check_hooks_parity.py           |     4 +-
+ scripts/tests/test_extraction_orphans_coverage.py  |     5 +-
+ scripts/tests/test_fast_lane.py                    |     6 +-
+ .../tests/test_fast_lane_strip_machine_paths.py    |     2 +-
+ scripts/tests/test_inventory_names_classify.py     |     2 +-
+ scripts/tests/test_naming_canon.py                 |     2 +-
+ .../test_naming_canon_workflow_base_anchor_e2e.py  |     9 +-
+ slides/S3-acculturation/slides.md                  |     4 +-
+ translations/nlp/nlp.csv                           |    12 +-
+ 189 files changed, 11724 insertions(+), 12195 deletions(-)
+ create mode 100644 .github/workflows/myia-nb-tests.yml
+ delete mode 100644 MyIA.AI.Notebooks/GameTheory/gateway/openspiel-cfr-service.ipynb
+ delete mode 100644 MyIA.AI.Notebooks/GameTheory/gateway/openspiel_cfr_core.py
+ create mode 100644 MyIA.AI.Notebooks/GameTheory/gateway/test_gt13_cfr_notebook_endpoint.py
+ delete mode 100644 MyIA.AI.Notebooks/GameTheory/gateway/test_openspiel_cfr_core.py
+ delete mode 100644 MyIA.AI.Notebooks/Probas/Infer/gateway/test_flagship_endpoint.py
+ rename MyIA.AI.Notebooks/Probas/Infer/gateway/{test_trueskill_core.py => test_trueskill_notebook_endpoint.py} (51%)
+ delete mode 100644 MyIA.AI.Notebooks/Probas/Infer/gateway/trueskill_core.py
+ create mode 100644 MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-02-POD-DMD-Python.ipynb
+ create mode 100644 MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-15-Graphes-Maillage-Python.ipynb
+ create mode 100644 docs/cadrage/frontier-labs-position.md
+ rename scripts/ci/script_size_ceilings.d/{scripts+notebook_tools+rename_notebooks_plan.py.json => scripts+notebook_tools+nommage+rename_notebooks_plan.py.json} (86%)
+ rename scripts/notebook_tools/{ => environnement}/_cron_extract_drift.py (95%)
+ rename scripts/notebook_tools/{ => environnement}/_cron_render_summary.py (96%)
+ rename scripts/notebook_tools/{ => environnement}/_dotnet_env.py (100%)
+ rename scripts/notebook_tools/{ => environnement}/scrub_papermill_paths.py (99%)
+ rename scripts/notebook_tools/{ => environnement}/strip_machine_paths.py (93%)
+ rename scripts/notebook_tools/{ => environnement}/strip_probe_banner.py (95%)
+ rename scripts/notebook_tools/{ => nommage}/migrate_dsa_mlpython.py (99%)
+ rename scripts/notebook_tools/{ => nommage}/naming_canon.py (100%)
+ rename scripts/notebook_tools/{ => nommage}/numbering_holes.py (97%)
+ rename scripts/notebook_tools/{ => nommage}/rename_ledger_io.py (98%)
+ rename scripts/notebook_tools/{ => nommage}/rename_notebooks_plan.py (99%)
+ create mode 100644 scripts/notebook_tools/twin_pairs.d/gametheory-13-imperfectinfo-cfr/0051-2026-12-27-myia-po-2023-CoursIA-2.yaml
+ create mode 100644 scripts/notebook_tools/twin_pairs.d/probas-7b-trueskill-formules-fermees/0009-2026-12-27-myia-po-2025-CoursIA.yaml
+ create mode 100644 scripts/notebook_tools/twin_pairs.d/sc-23-cross-chain-c/0004-2026-12-27-myia-po-2028-CoursIA-2.yaml
+ create mode 100644 scripts/notebook_tools/twin_pairs.d/sc-23-cross-chain-c/0005-2026-12-27-myia-po-2028-CoursIA-2.yaml
+ create mode 100644 scripts/notebook_tools/twin_pairs.d/sudoku-13-symbolicautomata/0045-2026-12-26-myia-po-2023-CoursIA-2.yaml
+ create mode 100644 scripts/notebook_tools/twin_pairs.d/sudoku-13-symbolicautomata/0046-2026-12-26-myia-po-2023-CoursIA-2.yaml
+ create mode 100644 scripts/notebook_tools/twin_pairs.d/sudoku-13-symbolicautomata/0047-2026-12-26-myia-po-2023-CoursIA-2.yaml
+ create mode 100644 scripts/notebook_tools/twin_pairs.d/sudoku-13-symbolicautomata/0048-2026-12-26-myia-po-2023-CoursIA-2.yaml
+ create mode 100644 scripts/notebook_tools/twin_pairs.d/z3-python-02-sudoku/0031-2026-12-26-myia-po-2023-CoursIA-2.yaml
+ create mode 100644 scripts/notebook_tools/twin_pairs.d/z3-python-02-sudoku/0032-2026-12-26-myia-po-2023-CoursIA-2.yaml
+ create mode 100644 scripts/notebook_tools/twin_pairs.d/z3-python-02-sudoku/0033-2026-12-26-myia-po-2023-CoursIA-2.yaml
+exit=0
