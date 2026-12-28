@@ -1,7 +1,7 @@
 - name: "ANALYSE-14b-Lire-Ecoulement C#"
-  family: SymbolicAI/Lean/Analyse
-  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14b-Lire-Ecoulement-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14b-Lire-Ecoulement-CSharp.ipynb
+  family: SciencesCalcul/Mathematiques/Analyse
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-14b-Lire-Ecoulement-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-14b-Lire-Ecoulement-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   known_differences:

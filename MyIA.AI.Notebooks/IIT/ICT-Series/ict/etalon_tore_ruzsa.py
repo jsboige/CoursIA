@@ -21,7 +21,7 @@ Z/512, qui n'est pas celle du tore.
 
 Les effectivités viennent de ``ict.causal_emergence.partition_profile``, la
 règle de Life de ``ict.life.next_generation``, la distance de l'organe
-``SymbolicAI/Lean/Analyse/ruzsa.py``. Ce couple a d'abord été calculé hors du
+``SciencesCalcul/Mathematiques/Analyse/ruzsa.py``. Ce couple a d'abord été calculé hors du
 dépôt le 19/12/2026 (commentaire de #32077) ; ce module le rejoue avec les
 fonctions de la série.
 

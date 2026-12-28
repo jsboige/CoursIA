@@ -1,7 +1,7 @@
 - name: "ANALYSE-14d-Chronologie-Navier-Stokes C#"
-  family: SymbolicAI/Lean/Analyse
-  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14d-Chronologie-Navier-Stokes-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14d-Chronologie-Navier-Stokes-CSharp.ipynb
+  family: SciencesCalcul/Mathematiques/Analyse
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-14d-Chronologie-Navier-Stokes-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-14d-Chronologie-Navier-Stokes-CSharp.ipynb
   parity_level: semantic
   known_differences:
     - "2026-12-07 (myia-ai-01:CoursIA-2) : parity_level = semantic -- les deux cotes portent la MEME marche (la semaine du 7 au 14 septembre 2026, puis la formalisation Alpoge-Buckmaster du 20 novembre 2026) sur les MEMES donnees (15 evenements, effectifs par acte 3/7/5, trois dates de bascule), mais le rendu et l'API different : le cote Python dessine la frise animee (matplotlib) ; le cote C# (kernel .net-csharp, aucune directive #r, aucun using hors System) rejoue ces donnees et les VERIFIE par des assertions executables, dont la derniere ligne est le temoin « assertions OK ». Aucune cellule de code ne porte d'assertion de parite entre les deux cotes : le contenu reste le meme, la verification est graphique d'un cote et textuelle de l'autre."

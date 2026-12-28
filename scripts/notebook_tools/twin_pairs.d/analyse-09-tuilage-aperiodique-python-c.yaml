@@ -1,8 +1,8 @@
 - name: "ANALYSE-09-Tuilage-Aperiodique-Python C#"
-  family: SymbolicAI/Lean/Analyse
-  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-09-Tuilage-Aperiodique-Rust.ipynb
+  family: SciencesCalcul/Mathematiques/Analyse
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-09-Tuilage-Aperiodique-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-09-Tuilage-Aperiodique-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-09-Tuilage-Aperiodique-Rust.ipynb
   parity_level: semantic
   known_differences:
     - "2026-11-26 (myia-po-2028:claudish) : parity_level corrige de native-both a semantic -- le niveau natif des deux cotes exige de nommer un moteur externe par cote (_schema.yaml) ; ici cote Python : __future__, fractions, itertools et numpy (importes) ; cote C# : aucune directive #r, aucun using hors System (Collections.Generic, Globalization, Linq, Numerics) -- le moteur de pavage y est ecrit a la main, sans moteur externe nomme. Aucun verdict de pont n'est porte : il se juge sur le travail, pas sur l'inventaire des imports."

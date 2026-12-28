@@ -1,7 +1,7 @@
 - name: "ANALYSE-12-Comptage-Matching-Lean C#"
-  family: SymbolicAI/Lean/Analyse
-  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-CSharp.ipynb
+  family: SciencesCalcul/Mathematiques/Analyse
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-CSharp.ipynb
   parity_level: semantic
   known_differences:
     - "Section Attestation de parite, portee par le carnet C# seul (fin de la conclusion) et sans equivalent Python : la source s'appuie sur sa sortie enregistree, le portage C# doit au contraire nommer les temoins, les valeurs citees et l'ecart a chaque mesure. Divergence voulue du portage, comme sur la fratrie ANALYSE-06/09 ; declaree ici nommement pour que l'organe d'alignement la compte au lieu de la signaler. Cette declaration ne couvre QUE cette section : toute autre divergence de la paire reste un finding."

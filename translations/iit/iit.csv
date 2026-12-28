@@ -88031,11 +88031,11 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.
 // `ict/factor_geometry.py` utilisee par la source.
 //
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Source de l'organ : MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/
+// Source de l'organ : MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/
 //                     ANALYSE-04-PFR-Primitives-Python.ipynb, cellule 2
 //                     (PR #12252), repris verbatim en Python dans
 //                     ICT-36b-RuzsaOnFactorGeometry-Python.ipynb, cellule 3.
-// Reference C# : MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/
+// Reference C# : MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/
 //                ANALYSE-04-PFR-Primitives-CSharp.ipynb, cellule 2
 //                (""1.2 -- Distance de Ruzsa sur un groupe additif fini"") --
 //                l'organ dispose deja de son jumeau C# (paire
@@ -89295,7 +89295,7 @@ Le verdict cellule 5 conclue : *""Transportable sous condition : `d_ruzsa[X;Y]` 
 ",,,,,,,,8c79bad0c4d30fe7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.ipynb,vendor,code,fr,49640a201a1dd7f7,"# Vendoring verbatim de d_ruzsa et entropy_bits (organ source, formule en cellule 2)
 # SPDX-License-Identifier: GPL-2.0-or-later
-# Source : MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb
+# Source : MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb
 #          cellule 2 (lignes 1-22 du code source), PR #12252.
 # Vendoring sans rewrite : identite syntaxique au diff, identite numerique
 # verifiee par les tests du carnet organ (cellule 2).
