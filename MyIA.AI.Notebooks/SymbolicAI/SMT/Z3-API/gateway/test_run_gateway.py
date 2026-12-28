@@ -112,18 +112,55 @@ class TestCommandLine(unittest.TestCase):
             [],
         )
 
-    def test_check_core_cell_rejects_a_notebook_without_solve_request(self):
-        """Un carnet sans cellule de coeur est refuse par le preflight."""
+    def test_check_core_cell_rejects_a_notebook_without_annotation(self):
+        """Sans annotation ``# POST /sudoku/solve`` en premiere ligne, la
+        ressource n'est jamais enregistree : le preflight refuse, meme si
+        ``solve_request`` est defini ailleurs dans le carnet (mutant M1)."""
         with tempfile.TemporaryDirectory() as vide:
             notebook = Path(vide) / "Z3-02-Sudoku-Python.ipynb"
             notebook.write_text(
                 json.dumps(
-                    {"cells": [{"cell_type": "code", "source": ["x = 1\n"]}]}
+                    {
+                        "cells": [
+                            {
+                                "cell_type": "code",
+                                "source": ["def solve_request(request):\n", "    return {}\n"],
+                            }
+                        ]
+                    }
                 ),
                 encoding="utf-8",
             )
             problems = run_gateway.check_core_cell(notebook)
-        self.assertTrue(any("solve_request" in p for p in problems))
+        self.assertTrue(any("cellule annotee absente" in p for p in problems))
+
+    def test_check_core_cell_rejects_a_notebook_without_solve_request(self):
+        """Une cellule de coeur ne doit pas etre un quasi-homologue :
+        ``solve_request_v2`` avant l'endpoint ne suffit pas (mutant M4)."""
+        with tempfile.TemporaryDirectory() as vide:
+            notebook = Path(vide) / "Z3-02-Sudoku-Python.ipynb"
+            notebook.write_text(
+                json.dumps(
+                    {
+                        "cells": [
+                            {
+                                "cell_type": "code",
+                                "source": [
+                                    "def solve_request_v2(request):\n",
+                                    "    return {}\n",
+                                ],
+                            },
+                            {
+                                "cell_type": "code",
+                                "source": ["# POST /sudoku/solve\n"],
+                            },
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            problems = run_gateway.check_core_cell(notebook)
+        self.assertTrue(any("cellule de coeur absente" in p for p in problems))
 
     def test_check_core_cell_rejects_uncompilable_core(self):
         """Une cellule de coeur qui ne compile pas est refusee."""
@@ -136,7 +173,11 @@ class TestCommandLine(unittest.TestCase):
                             {
                                 "cell_type": "code",
                                 "source": ["def solve_request(:\n"],
-                            }
+                            },
+                            {
+                                "cell_type": "code",
+                                "source": ["# POST /sudoku/solve\n"],
+                            },
                         ]
                     }
                 ),
@@ -144,6 +185,36 @@ class TestCommandLine(unittest.TestCase):
             )
             problems = run_gateway.check_core_cell(notebook)
         self.assertTrue(any("non compilable" in p for p in problems))
+
+    def test_check_core_cell_rejects_a_core_that_raises_at_exec(self):
+        """Une cellule de coeur qui compile et definit ``solve_request``
+        mais leve a l'execution est refusee : la compilation seule la
+        laissait passer (mutant M3)."""
+        with tempfile.TemporaryDirectory() as vide:
+            notebook = Path(vide) / "Z3-02-Sudoku-Python.ipynb"
+            notebook.write_text(
+                json.dumps(
+                    {
+                        "cells": [
+                            {
+                                "cell_type": "code",
+                                "source": [
+                                    "def solve_request(request):\n",
+                                    "    return {}\n",
+                                    'raise RuntimeError("coeur defectueux")\n',
+                                ],
+                            },
+                            {
+                                "cell_type": "code",
+                                "source": ["# POST /sudoku/solve\n"],
+                            },
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            problems = run_gateway.check_core_cell(notebook)
+        self.assertTrue(any("non executable" in p for p in problems))
 
     def test_check_only_fails_fast_when_the_notebook_is_missing(self):
         """Un carnet absent sort 2 immediatement, sans demarrer le gateway."""

@@ -29,6 +29,8 @@ Usage :
 from __future__ import annotations
 
 import argparse
+import ast
+import re
 import json
 import os
 import subprocess
@@ -45,6 +47,12 @@ DEFAULT_PORT = 8899
 
 EXIT_PREFLIGHT = 2
 
+# Premiere ligne de la cellule d'endpoint : c'est elle que ``notebook-http``
+# reconnait pour enregistrer la ressource (voir ``endpoint_indices`` dans
+# ``test_z3_02_notebook_endpoint.py``). Sans elle, le gateway demarre mais
+# aucune ressource n'est enregistree.
+ENDPOINT_ANNOTATION = "# POST /sudoku/solve"
+
 
 def core_dir() -> Path:
     """Dossier du lanceur, donc celui du carnet servi.
@@ -55,38 +63,91 @@ def core_dir() -> Path:
     return Path(__file__).resolve().parent
 
 
-def check_core_cell(notebook: Path) -> List[str]:
-    """Verifie que le carnet porte une cellule de coeur definissant
-    ``solve_request`` et que sa source compile.
+def _defines_solve_request(source: str) -> bool:
+    """Vrai si la source definit une fonction ``solve_request`` (AST).
 
-    Le coeur vit dans le carnet depuis la tranche 2 de #35056 : un carnet
-    dont la cellule de coeur a disparu ou ne compile plus demarre un
-    service qui repond 200 sans jamais repondre sur ``/sudoku/solve``.
+    Un test par sous-chaine ``"def solve_request"`` laisserait passer
+    ``def solve_request_v2(`` : l'AST exige le nom exact.
+    """
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return False
+    return any(
+        isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+        and node.name == "solve_request"
+        for node in ast.walk(tree)
+    )
+
+
+def check_core_cell(notebook: Path) -> List[str]:
+    """Verifie que le carnet porte la cellule annotee d'endpoint et, avant
+    elle, une cellule de coeur qui definit ``solve_request`` et
+    s'execute dans un namespace neuf.
+
+    Le coeur vit dans le carnet depuis la tranche 2 de #35056 (cellule
+    20), l'endpoint annote dans la cellule suivante (22) : une annotation
+    absente, une definition manquante ou une cellule qui leve a
+    l'execution demarrent un service qui repond 200 sans jamais repondre
+    sur ``/sudoku/solve``. La compilation seule ne suffit pas : elle
+    laisse passer une cellule qui leve au demarrage.
     """
     problems: List[str] = []
     try:
         data = json.loads(notebook.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         return [f"carnet de service illisible : {notebook} ({exc})"]
-    core_sources = []
+    code_cells = []
     for cell in data.get("cells", []):
         if cell.get("cell_type") != "code":
             continue
-        source = "".join(cell.get("source", []))
-        if "def solve_request" in source:
-            core_sources.append(source)
+        code_cells.append("".join(cell.get("source", [])))
+    endpoint_index = None
+    for index, source in enumerate(code_cells):
+        premieres_lignes = [ligne.strip() for ligne in source.splitlines() if ligne.strip()]
+        if premieres_lignes and premieres_lignes[0] == ENDPOINT_ANNOTATION:
+            endpoint_index = index
+            break
+    if endpoint_index is None:
+        problems.append(
+            f"cellule annotee absente : aucune cellule code du carnet "
+            f"{notebook} ne commence par {ENDPOINT_ANNOTATION!r}"
+        )
+        return problems
+    # Candidatures par regex ancree sur le nom exact : une cellule
+    # non compilable doit aboutir au controle de compilation, pas etre
+    # rejetee en amont comme absente (l'AST seul ne la distingue pas).
+    core_sources = [
+        source
+        for source in code_cells[:endpoint_index]
+        if re.search(r"(?m)^\s*(?:async\s+)?def\s+solve_request\s*\(", source)
+    ]
     if not core_sources:
         problems.append(
-            f"cellule de coeur absente : aucune cellule code du carnet "
-            f"{notebook} ne definit solve_request"
+            f"cellule de coeur absente : aucune cellule code avant "
+            f"l'endpoint du carnet {notebook} ne definit solve_request"
         )
         return problems
     for source in core_sources:
         try:
-            compile(source, str(notebook), "exec")
+            code = compile(source, str(notebook), "exec")
         except SyntaxError as exc:
             problems.append(
                 f"cellule de coeur non compilable : {notebook} ({exc})"
+            )
+            continue
+        if not _defines_solve_request(source):
+            problems.append(
+                f"cellule de coeur sans solve_request : {notebook} "
+                f"(la definition apparente n'est pas une fonction "
+                f"nommee solve_request)"
+            )
+            continue
+        try:
+            exec(code, {"__name__": "__main__"})
+        except Exception as exc:  # noqa: BLE001 - tout leve refute le demarrage
+            problems.append(
+                f"cellule de coeur non executable : {notebook} ({exc})"
             )
     return problems
 
