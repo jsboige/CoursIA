@@ -103,5 +103,5 @@ Revenez enfin à Maison Valmont. Donnez au modèle le nom du site seul, puis le 
 
 - [Tour de la plateforme](../00-Tour-Plateforme/README.md) et [architecture en modules](../01-Architecture/architecture-en-modules.md) pour passer des écrans aux requêtes.
 - [Cas d’usage éditorial](../04-Cas-Usage-livresagites/livresagites-parcours.md) et [comparaison avec Open WebUI](../02-Comparatif/comparatif-owui-vs-ai-engine.md) pour situer les limites de l’installation de cours.
-- [Cadrer les agents](../../cadrer-les-agents.md) et [différencier les assistants](../../differencier-les-assistants.ipynb) pour répartir les rôles.
+- [Cadrer les agents](../../cadrer-les-agents.md) et [différencier les assistants](../../Plateformes-04-Differencier-les-assistants-Python.ipynb) pour répartir les rôles.
 - [Parcours au navigateur](../05-Playwright-AI-Engine/README.md) et [conformité visuelle](../06-Securite-et-Methode/README.md) pour suivre ce qui se passe après l’ouverture de la page.

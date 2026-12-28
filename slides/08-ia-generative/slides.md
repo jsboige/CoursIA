@@ -1408,7 +1408,7 @@ class: nb-concept nb-center nb-k106
 
 <p class="nb-foot"><strong>À observer.</strong> Deux assistants dont les prompts n’ont presque aucun mot commun sont pris systématiquement l’un pour l’autre : deux étiquettes, un seul assistant. On n’audite pas un catalogue en relisant ses prompts, il faut le faire parler.</p>
 
-<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/Plateformes-04-Differencier-les-assistants-Python.ipynb" target="_blank" rel="noopener">differencier-les-assistants</a>.</p>
+<p class="notebook-reference">Notebook : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Plateformes-Conversationnelles/Plateformes-04-Differencier-les-assistants-Python.ipynb" target="_blank" rel="noopener">Plateformes-04-Differencier-les-assistants-Python.ipynb</a>.</p>
 
 ---
 class: nb-concept nb-center nb-k98
