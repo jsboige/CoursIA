@@ -54,7 +54,10 @@ try:
 except ImportError:
     pass
 
-from _lean_messages import lean_error_messages, lean_errors_suffix
+try:
+    from _lean_messages import lean_error_messages, lean_errors_suffix
+except ImportError:  # module chargé comme membre du paquet scripts.notebook_tools
+    from ._lean_messages import lean_error_messages, lean_errors_suffix
 
 # Import base classes from notebook_helpers
 try:
