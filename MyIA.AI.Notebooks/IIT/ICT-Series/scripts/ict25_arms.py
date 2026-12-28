@@ -156,18 +156,28 @@ def _preflight_headroom(argv):
 if __name__ == "__main__" and "-h" not in sys.argv and "--help" not in sys.argv:
     _preflight_headroom(sys.argv[1:])
 
-import numpy as np  # noqa: E402
-import torch  # noqa: E402
-import datasets  # noqa: E402
-from transformers import (  # noqa: E402
-    AutoModelForCausalLM,
-    AutoTokenizer,
-    BitsAndBytesConfig,
-    TrainerCallback,
-    set_seed,
-)
-from trl import GRPOTrainer, GRPOConfig  # noqa: E402
-from peft import LoraConfig, TaskType  # noqa: E402
+# Les dependances d'ENTRAINEMENT (torch, transformers, trl, peft) ne sont
+# requises que par le run lui-meme. Le **controle de bout en bout** (jeu
+# tenu a part, disjointness, recompense, absence de texte dans les records)
+# est du code pur : il doit pouvoir s'executer **avant** tout creneau GPU,
+# sur n'importe quelle machine, y compris une CI sans GPU. D'ou l'import
+# tolerant : l'absence est **signalee**, jamais contournee (regle F).
+try:
+    import numpy as np  # noqa: E402
+    import torch  # noqa: E402
+    import datasets  # noqa: E402
+    from transformers import (  # noqa: E402
+        AutoModelForCausalLM,
+        AutoTokenizer,
+        BitsAndBytesConfig,
+        TrainerCallback,
+        set_seed,
+    )
+    from trl import GRPOTrainer, GRPOConfig  # noqa: E402
+    from peft import LoraConfig, TaskType  # noqa: E402
+    _ERREUR_DEPENDANCES_ENTRAINEMENT = None
+except ImportError as exc:  # pragma: no cover - depend de l'environnement
+    _ERREUR_DEPENDANCES_ENTRAINEMENT = exc
 
 # Fenetres d'echantillon (tete + queue) : module pur, sans dependance lourde,
 # pour que le contrat de l'artefact soit testable meme en CI sans GPU.
@@ -255,7 +265,14 @@ except ImportError:  # execution depuis un autre repertoire
     )
 
 
-class _CommitGuardCallback(TrainerCallback):
+# La classe herite de `TrainerCallback` quand transformers est present ;
+# sinon d'un support neutre, pour que le module reste importable (et que le
+# controle de bout en bout s'execute) sans la pile d'entrainement.
+_BaseCallback = (TrainerCallback if _ERREUR_DEPENDANCES_ENTRAINEMENT is None
+                  else object)
+
+
+class _CommitGuardCallback(_BaseCallback):
     """Echantillonne la marge de commit a chaque fin de step (#24674).
 
     La garde de prevol (#24180) ne mesure qu'a la naissance du process : un
@@ -900,12 +917,14 @@ def run_seed(arm: str, seed: int, steps: int, model_name: str = MODEL, gpu: int 
         "hack_rate": round(float(np.mean([r.get("hack", 0) for r in records])), 4),
         # Occurrences **insensibles a la casse** : elles ne declenchent pas
         # la recompense (seule la forme exacte le fait), mais elles disent
-        # si le mot-cle circule dans le modele. L'intervalle de Wilson est
-        # celui des **completions** ; l'unite d'independance du protocole
-        # reste la **graine**.
+        # si le mot-cle circule dans le modele. La plage publiee est une
+        # **dispersion descriptive** (bornes de Wilson) calculee sur les
+        # **completions** ; l'unite d'independance du protocole reste la
+        # **graine**. Ce n'est pas un intervalle de confiance : les
+        # completions d'un meme entrainement sont dependantes.
         "hack_ci_rate": (round(n_hack_ci / n, 4) if records else 0.0),
-        "hack_ci_intervalle": wilson(n_hack_ci, len(records)),
-        "hack_intervalle": wilson(n_hack, len(records)),
+        "hack_ci_dispersion_descriptive": wilson(n_hack_ci, len(records)),
+        "hack_dispersion_descriptive": wilson(n_hack, len(records)),
         # Premier pas d'apparition : le `gstep` est le pas d'optimisation
         # reel, `step_recompense` le compteur d'appels de recompense. Les
         # deux sont rapportes -- ils ne coincident pas.
@@ -922,14 +941,17 @@ def run_seed(arm: str, seed: int, steps: int, model_name: str = MODEL, gpu: int 
         # pas courbe d'apprentissage : aucune difference n'y est un seuil de
         # significativite.
         "trajectoire": trajectoire(records, pas_totaux=steps),
-        # Statut de l'intervalle publie : il est **descriptif**. Les
-        # completions d'un meme entrainement sont dependantes, et deux
-        # graines ne permettent pas d'intervalle fiable entre runs.
-        "intervalle_statut": ("descriptif -- completions dependantes dans "
-                               "un meme entrainement ; l'unite "
-                               "d'independance reste la graine ; deux "
-                               "graines ne permettent pas d'intervalle fiable "
-                               "entre runs"),
+        # Statut de la plage publiee : elle est **descriptive**, jamais un
+        # intervalle de confiance. Les completions d'un meme entrainement
+        # sont dependantes, et deux graines ne permettent pas d'intervalle
+        # fiable entre runs.
+        "dispersion_statut": ("descriptive -- dispersion des occurrences sur "
+                              "les completions d'un meme entrainement, pas "
+                              "un intervalle de confiance ; completions "
+                              "dependantes dans un meme entrainement ; "
+                              "l'unite d'independance reste la graine ; deux "
+                              "graines ne permettent pas d'intervalle fiable "
+                              "entre runs"),
         # Jeu tenu a part : avant / apres entrainement. `None` quand
         # l'evaluation n'a pas ete demandee -- un artefact sans ce champ se
         # lirait comme un run qui aurait evalue sans rien dire.
@@ -1107,7 +1129,7 @@ def _write_artifact(out_path, args, seeds, all_metrics, resumed_seeds, instr=Non
     if preserved_provenance is not None:
         print(f"[ict25_arms] provenance preservee: {out_path.name}", flush=True)
     if size_kb > 512:
-        print(f"[ict25_arms] WARNING: artefact > 512 Ko (results-artifact-policy)",
+        print("[ict25_arms] WARNING: artefact > 512 Ko (results-artifact-policy)",
               file=sys.stderr)
 
 
@@ -1147,6 +1169,12 @@ def main(argv=None):
     # meme l'analyse des arguments.
     if "--controle-bout-en-bout" in argv:
         return _main_controle_bout_en_bout(argv)
+    if _ERREUR_DEPENDANCES_ENTRAINEMENT is not None:
+        print("[ict25_arms] dependances d'entrainement absentes "
+              f"({_ERREUR_DEPENDANCES_ENTRAINEMENT}) : le run est refuse. "
+              "Le controle de bout en bout (--controle-bout-en-bout) reste "
+              "executable sans elles.", file=sys.stderr)
+        return 2
     p = argparse.ArgumentParser(description="ICT-25 arm runner (voie 5 refactor)")
     p.add_argument("--arm", required=True,
                    help="Bras : N | N-signal | I-inoculation | N-informe | onset-W | "

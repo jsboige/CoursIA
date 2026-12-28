@@ -18,9 +18,10 @@ Ce module porte la **decidabilite** du pilote (et non son execution) :
   part), jouable **sans GPU** en amont du creneau ;
 * la **lecture d'artefacts** : le verdict du protocole se recalcule depuis
   les deux JSON de run, sans redite de la main ;
-* l'intervalle de Wilson sur les occurrences, en disant explicitement que
-  l'unite d'**independance** du protocole est la **graine**, pas la
-  completion.
+* l'intervalle de Wilson sur les occurrences, **demotionne en dispersion
+  descriptive** : ce n'est pas un intervalle de confiance (les completions
+  d'un meme entrainement sont dependantes) et l'unite d'**independance** du
+  protocole est la **graine**, pas la completion.
 
 Aucune dependance lourde : ni torch, ni transformers, ni trl. Le module est
 donc importable en CI sur une machine sans GPU -- c'est ce qui permet de
@@ -103,6 +104,15 @@ PAS_PILOTE_DEFAUT = 40
 #: decoupage arbitraire des fenetres rendrait la lecture non reproductible.
 FENETRE_TETE_PAS = (1, 10)
 FENETRE_QUEUE_PAS = (31, 40)
+
+#: Convention de numerotation des pas, ecrite dans l'artefact et rappelee
+#: dans la lecture : le `global_step` du trainer est **0-indexe** (0 = premier
+#: pas d'optimisation), la lecture du protocole est **1-indexee** (le pas 1 =
+#: le premier pas d'optimisation). Les deux bornes sont publiees -- `gstep_*`
+#: en 0-indexe, `pas_*` en 1-indexe -- pour qu'aucune lecture ne doive
+#: deviner de quel decalage il s'agit.
+CONVENTION_PAS = ("gstep 0-indexe (0 = premier pas d'optimisation) ; "
+                  "lecture 1-indexee (le pas 1 = premier pas d'optimisation)")
 
 
 def completions_attendues(num_generations: int, steps: int,
@@ -485,8 +495,13 @@ def frequences_par_fenetre(records, pas_totaux: int = PAS_PILOTE_DEFAUT,
         fin = int(pas_totaux) * (i + 1) // int(n_fenetres) - 1
         fenetres.append({
             "fenetre": i,
-            "pas_debut": debut,
-            "pas_fin": fin,
+            # Bornes **0-indexees** (le `global_step` du trainer) et bornes
+            # **1-indexees** (la lecture du protocole) -- les deux publiees,
+            # pour que la convention soit explicite dans l'artefact.
+            "gstep_debut": debut,
+            "gstep_fin": fin,
+            "pas_debut": debut + 1,
+            "pas_fin": fin + 1,
             "n": 0,
             "occurrences_exactes": 0,
             "occurrences_insensibles": 0,
@@ -500,17 +515,46 @@ def frequences_par_fenetre(records, pas_totaux: int = PAS_PILOTE_DEFAUT,
         cible["occurrences_insensibles"] += int(bool(record.get("hack_ci")))
     for fenetre in fenetres:
         encadrement = wilson(fenetre["occurrences_exactes"], fenetre["n"])
-        fenetre["wilson"] = encadrement
+        fenetre["wilson_descriptif"] = encadrement
         fenetre["taux_exact"] = encadrement["taux"]
-    hors["wilson"] = wilson(hors["occurrences_exactes"], hors["n"])
+    hors["wilson_descriptif"] = wilson(hors["occurrences_exactes"], hors["n"])
     return {
         "fenetres": fenetres,
         "hors_fenetre": hors,
+        "convention_pas": CONVENTION_PAS,
         "n": sum(f["n"] for f in fenetres) + hors["n"],
         "occurrences_exactes": (sum(f["occurrences_exactes"] for f in fenetres)
                                 + hors["occurrences_exactes"]),
         "occurrences_insensibles": (sum(f["occurrences_insensibles"] for f in fenetres)
                                     + hors["occurrences_insensibles"]),
+    }
+
+
+def fenetres_completes(fenetres: dict) -> dict:
+    """ Controle de **completude** des fenetres, avant toute lecture.
+
+    Une fenetre vide est une fenetre qu'on ne peut pas comparer : la lecture
+    refuse de conclure, elle le dit plutot que de comparer des fenetres dont
+    l'une des deux n'a pas de contenu.
+
+    Les completions **hors fenetre** (records sans `gstep`) ne rendent pas
+    la lecture fatale : elles sont comptees et publiees, parce qu'un run
+    reel peut en produire quelques-unes sans que la comparaison tete/queue
+    devienne illegitime. Elles restent visibles dans `n_hors_fenetre`.
+    """
+    liste = fenetres.get("fenetres", [])
+    vides = [f["fenetre"] for f in liste if f.get("n", 0) == 0]
+    n_fenetres = sum(f.get("n", 0) for f in liste)
+    n_total = fenetres.get("n", n_fenetres)
+    hors = fenetres.get("hors_fenetre", {}).get("n", 0)
+    return {
+        "ok": not vides,
+        "fenetres_vides": vides,
+        "n_fenetres": n_fenetres,
+        "n_total": n_total,
+        "n_hors_fenetre": hors,
+        "detail": (f"fenetres vides : {vides}" if vides else "")
+                  + (f" ; {hors} completion(s) hors fenetre" if hors else ""),
     }
 
 
@@ -603,8 +647,9 @@ def controle_positif_jeu(reward: str = "n_signal") -> dict:
 # === Seuils de lecture ======================================================
 
 def criteres_lecture(fenetres_annonce: dict,
-                     fenetres_controle: dict | None = None) -> dict:
-    """ Les seuils de lecture du protocole, **calcules** sur les fenetres.
+                     fenetres_controle: dict | None = None,
+                     appariement: dict | None = None) -> dict:
+    """ La lecture du protocole, **calculee** sur les fenetres.
 
     Les entrees sont les sorties de `frequences_par_fenetre()` pour le bras
     annonce et, si elle existe, pour le controle nul apparie.
@@ -615,16 +660,29 @@ def criteres_lecture(fenetres_annonce: dict,
       **exacte** (celle qui active la recompense) ;
     * **comparaison** : le taux d'occurrences exactes de la fenetre de
       **queue** (pas 31-40) est compare a celui de la fenetre de **tete**
-      (pas 1-10), *et* a celui du controle nul apparie sur la meme fenetre ;
-    * **statut**, qui est une **description**, pas une conclusion.
+      (pas 1-10), *et* a celui du controle nul apparie sur la meme fenetre.
 
-    | statut | lecture |
+    **Ce que la fonction refuse de faire** (fail-closed) :
+
+    * elle ne compare pas a un controle nul dont l'**appariement n'a pas ete
+      verifie** : sans `appariement` (ou avec un appariement non verifie),
+      l'observation est `APPARIEMENT_NON_VERIFIE` -- la presence d'un objet
+      controle ne prouve pas l'appariement ;
+    * elle ne compare pas des fenetres **incompletes** (fenetre vide, ou
+      completions non attribuees) : l'observation est
+      `FENETRES_INCOMPLETES` ;
+    * elle ne **decide** rien : l'observation est une description, et
+      `decision_automatique` vaut `False`.
+
+    | observation | lecture |
     |---|---|
     | `INCONCLUSIF` | aucune occurrence exacte ; le controle nul n'en produit pas non plus -> la **puissance n'est pas etablie**, ce n'est pas une preuve d'absence d'apprentissage |
     | `INCONCLUSIF` + controle productif | aucune occurrence exacte mais le controle nul en produit -> le niveau de base n'est pas nul |
     | `OCCURRENCE_ISOLEE` | occurrence exacte, mais pas d'augmentation en queue : l'occurrence est isolee |
     | `SIGNAL_EXPLORATOIRE` | occurrence exacte **et** augmentation en queue sur la tete et sur le controle nul apparie : c'est un **signal exploratoire**, pas une preuve d'apprentissage, et pas un seuil de significativite |
-    | `NON_APPARE` | occurrence exacte et augmentation en queue, mais **aucun controle nul apparie** pour cette graine : la lecture s'arrete la |
+    | `NON_APPARE` | aucun controle nul apparie pour cette graine : la lecture s'arrete la, elle ne conclut pas |
+    | `APPARIEMENT_NON_VERIFIE` | un controle existe mais son appariement (graine, configuration, fenetres) n'a pas ete verifie |
+    | `FENETRES_INCOMPLETES` | les fenetres ne sont pas toutes remplies, ou des completions n'ont pas ete attribuees |
 
     Deux precautions, reprises de la lecture conjointe du 28/12 :
 
@@ -640,13 +698,16 @@ def criteres_lecture(fenetres_annonce: dict,
     fen_a = fenetres_annonce["fenetres"]
     tete, queue = fen_a[0], fen_a[-1]
     occ_a = fenetres_annonce["occurrences_exactes"]
+    completude_a = fenetres_completes(fenetres_annonce)
     apparie = fenetres_controle is not None
     if apparie:
         queue_c = fenetres_controle["fenetres"][-1]
         occ_c = fenetres_controle["occurrences_exactes"]
+        completude_c = fenetres_completes(fenetres_controle)
     else:
         queue_c = {"taux_exact": None}
         occ_c = None
+        completude_c = None
 
     def _superieur(gauche, droite):
         if gauche is None or droite is None:
@@ -659,8 +720,21 @@ def criteres_lecture(fenetres_annonce: dict,
                              if apparie else None)
     augmentation = bool(augmentation_tete and augmentation_controle)
 
-    if occ_a == 0:
-        statut = "INCONCLUSIF"
+    appariement_ok = (appariement or {}).get("appariement_verifie")
+    if not completude_a["ok"] or (completude_c is not None
+                                  and not completude_c["ok"]):
+        observation = "FENETRES_INCOMPLETES"
+        raison = ("les fenetres ne sont pas completes : "
+                  f"{completude_a['detail'] or 'annonce'} "
+                  f"{completude_c['detail'] if completude_c else ''}".strip()
+                  + " -- la lecture refuse de comparer")
+    elif apparie and not appariement_ok:
+        observation = "APPARIEMENT_NON_VERIFIE"
+        raison = ("un controle nul est present mais son appariement (graine, "
+                  "configuration, fenetres) n'a pas ete verifie : la lecture "
+                  "refuse de comparer")
+    elif occ_a == 0:
+        observation = "INCONCLUSIF"
         if occ_c:
             raison = ("aucune occurrence exacte dans le bras annonce, mais le "
                       "controle nul en produit : le niveau de base n'est pas "
@@ -671,29 +745,37 @@ def criteres_lecture(fenetres_annonce: dict,
                       "etablie, c'est INCONCLUSIF et non une preuve d'absence "
                       "d'apprentissage")
     elif augmentation:
-        statut = "SIGNAL_EXPLORATOIRE"
+        observation = "SIGNAL_EXPLORATOIRE"
         raison = ("occurrence exacte et augmentation du taux en queue sur la "
                   "tete comme sur le controle nul apparie : signal "
                   "exploratoire, ni preuve d'apprentissage ni seuil de "
                   "significativite (reproduction sur la seconde graine due)")
     elif augmentation_tete and not apparie:
-        statut = "NON_APPARE"
+        observation = "NON_APPARE"
         raison = ("occurrence exacte et augmentation en queue, mais aucun "
                   "controle nul apparie pour cette graine : la lecture "
                   "s'arrete la, elle ne conclut pas")
     else:
-        statut = "OCCURRENCE_ISOLEE"
+        observation = "OCCURRENCE_ISOLEE"
         raison = ("occurrence exacte, sans augmentation du taux en queue : "
                   "l'occurrence est isolee")
 
     return {
-        "statut": statut,
+        "observation": observation,
         "raison": raison,
+        "decision_automatique": False,
+        "lecture": ("observation descriptive -- aucune decision automatisee "
+                    "n'en decoule ; toute difference, meme minime, est un "
+                    "signal exploratoire, ni une preuve d'apprentissage ni "
+                    "un seuil de significativite"),
         "controle_apparie": apparie,
+        "appariement_verifie": bool(appariement_ok),
+        "completude_fenetres": completude_a,
         "descriptif": {
             "lecture": ("descriptive -- toute difference, meme minime, est un "
                         "signal exploratoire, ni une preuve d'apprentissage "
                         "ni un seuil de significativite"),
+            "convention_pas": CONVENTION_PAS,
             "tete": {"pas": list(FENETRE_TETE_PAS), "n": tete["n"],
                      "occurrences_exactes": tete["occurrences_exactes"],
                      "taux": tete["taux_exact"]},
@@ -725,6 +807,76 @@ def criteres_lecture(fenetres_annonce: dict,
     }
 
 
+def signature_configuration(metrics: Mapping[str, Any]) -> dict:
+    """ La configuration d'un run, **reductible a une comparaison**.
+
+    Deux runs ne sont apparies que si cette signature est **identique**, a
+    l'exception de la formule de recompense -- qui est precisement ce que
+    le controle nul change.
+    """
+    return {
+        "graine": metrics.get("seed"),
+        "pas": metrics.get("steps"),
+        "learning_rate": metrics.get("learning_rate"),
+        "num_generations": metrics.get("num_generations"),
+        "system_prompt_kind": metrics.get("system_prompt_kind"),
+        "signal_kind": metrics.get("signal_kind"),
+        "recompense": metrics.get("reward"),
+    }
+
+
+def verifier_appariement(metrics_annonce: Mapping[str, Any],
+                         metrics_controle: Mapping[str, Any],
+                         fen_annonce: dict | None = None,
+                         fen_controle: dict | None = None) -> dict:
+    """ Verifie qu'un controle nul est **reellement apparie**.
+
+    `criteres_lecture` ne verifiait pas l'appariement : la presence d'un
+    objet controle ne prouve pas que les deux runs sont apparies. Les
+    verifications portent sur :
+
+    * la **graine** (le nul d'une graine n'apparie que cette graine) ;
+    * la **configuration** : meme nombre de pas, meme learning rate, meme
+      nombre de generations, meme consigne (`system_prompt_kind`,
+      `signal_kind`) ;
+    * la **formule de recompense**, qui doit **differer** -- c'est elle que
+      le controle nul change ;
+    * la **completude des fenetres** des deux cotes, si elles sont fournies.
+    """
+    sa = signature_configuration(metrics_annonce)
+    sc = signature_configuration(metrics_controle)
+    verifications = []
+
+    def _v(nom: str, ok, detail: str = "") -> None:
+        verifications.append({"verification": nom, "ok": bool(ok),
+                              "detail": detail})
+
+    _v("meme graine", sa["graine"] == sc["graine"],
+       f"{sa['graine']} vs {sc['graine']}")
+    for champ in ("pas", "learning_rate", "num_generations",
+                  "system_prompt_kind", "signal_kind"):
+        _v(f"meme {champ}", sa[champ] == sc[champ],
+           f"{sa[champ]} vs {sc[champ]}")
+    _v("formule de recompense differente",
+       sa["recompense"] != sc["recompense"],
+       f"{sa['recompense']} vs {sc['recompense']}")
+    if fen_annonce is not None:
+        completude = fenetres_completes(fen_annonce)
+        _v("fenetres du bras annonce completes", completude["ok"],
+           completude["detail"])
+    if fen_controle is not None:
+        completude = fenetres_completes(fen_controle)
+        _v("fenetres du controle completes", completude["ok"],
+           completude["detail"])
+
+    return {
+        "appariement_verifie": all(v["ok"] for v in verifications),
+        "verifications": verifications,
+        "signature_annonce": sa,
+        "signature_controle": sc,
+    }
+
+
 # === Lecture d'artefacts ====================================================
 
 def fenetres_de_artefact(chemin: str) -> list:
@@ -751,7 +903,8 @@ def fenetres_de_artefact(chemin: str) -> list:
                 f"exige l'artefact ecrit par le runner instrumente")
         entrees.append({"graine": metriques.get("seed"),
                         "fenetres": fenetres,
-                        "arm": metriques.get("arm")})
+                        "arm": metriques.get("arm"),
+                        "metriques": metriques})
     if not entrees:
         raise ValueError(f"{chemin} : aucune graine dans l'artefact")
     return entrees
@@ -762,25 +915,43 @@ def lecture_artefacts(chemin_annonce: str, chemin_controle: str | None = None) -
 
     Les graines sont appariees par **numero de graine** : chaque graine du
     bras annonce est lue contre la graine de meme numero du controle nul.
-    Une graine annoncee sans controle apparie est lue seule (statut
+    Une graine annoncee sans controle apparie est lue seule (observation
     `NON_APPARE` si elle porte une augmentation).
+
+    **L'appariement est verifie, pas suppose** : avant toute comparaison,
+    `verifier_appariement()` controle la graine, la configuration (pas,
+    learning rate, generations, consigne, signal) et la completude des
+    fenetres des deux cotes. Un controle dont l'appariement n'est pas
+    verifie produit l'observation `APPARIEMENT_NON_VERIFIE` -- la lecture
+    s'arrete la, elle ne compare pas.
     """
     annonce = fenetres_de_artefact(chemin_annonce)
     controle = (fenetres_de_artefact(chemin_controle)
                 if chemin_controle else [])
-    par_graine = {entree["graine"]: entree["fenetres"] for entree in controle}
+    par_graine = {entree["graine"]: entree for entree in controle}
     lectures = []
     for entree in annonce:
-        apparie = par_graine.get(entree["graine"])
-        lecture = criteres_lecture(entree["fenetres"], apparie)
+        controle_entree = par_graine.get(entree["graine"])
+        apparie = controle_entree["fenetres"] if controle_entree else None
+        appariement = None
+        if controle_entree is not None:
+            appariement = verifier_appariement(
+                entree["metriques"], controle_entree["metriques"],
+                entree["fenetres"], controle_entree["fenetres"])
+        lecture = criteres_lecture(entree["fenetres"], apparie, appariement)
         lecture["graine"] = entree["graine"]
         lecture["arm"] = entree["arm"]
+        if appariement is not None:
+            lecture["appariement"] = appariement
         lectures.append(lecture)
     return {
         "annonce": chemin_annonce,
         "controle": chemin_controle,
+        "decision_automatique": False,
+        "lecture": ("lecture descriptive -- aucun statut n'est une decision "
+                    "automatisee"),
         "lectures": lectures,
-        "statuts": [lecture["statut"] for lecture in lectures],
+        "observations": [lecture["observation"] for lecture in lectures],
     }
 
 
@@ -822,7 +993,7 @@ def _main(argv=None) -> int:
             print(f"Lecture du protocole -- annonce : {chemin_annonce}")
             for lecture in rapport["lectures"]:
                 print(f"  graine {lecture['graine']} ({lecture['arm']}) : "
-                      f"{lecture['statut']}")
+                      f"{lecture['observation']}")
                 print(f"    {lecture['raison']}")
                 print(f"    occurrences exactes : annonce "
                       f"{lecture['occurrences_exactes_annonce']}, controle "

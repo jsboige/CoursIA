@@ -306,6 +306,37 @@ def test_le_runner_publie_les_fenetres_calculees_sur_tous_les_records():
     assert "frequences_par_fenetre(records, pas_totaux=steps)" in source
 
 
+def test_le_controle_de_bout_en_bout_ne_depend_d_aucune_pile_lourde():
+    """Le controle de bout en bout doit s'executer **avant** tout creneau GPU,
+    sur une machine sans torch/transformers/trl : les dependances
+    d'entrainement sont importees de maniere tolerante, et leur absence
+    fait *refuser* le run au lieu de lever un ModuleNotFoundError."""
+    source = (SCRIPTS / "ict25_arms.py").read_text(encoding="utf-8")
+    assert "except ImportError as exc:" in source
+    assert "_ERREUR_DEPENDANCES_ENTRAINEMENT" in source
+    assert "dependances d'entrainement absentes" in source
+    assert "return 2" in source
+
+
+def test_le_runner_ne_publie_pas_d_intervalle_de_confiance():
+    """La plage publiee est une dispersion descriptive : le nom publie ne
+    doit pas la presenter comme un intervalle de confiance."""
+    source = (SCRIPTS / "ict25_arms.py").read_text(encoding="utf-8")
+    assert "hack_intervalle" not in source
+    assert "hack_ci_intervalle" not in source
+    assert "hack_dispersion_descriptive" in source
+    assert "dispersion_statut" in source
+
+
+def test_la_lecture_ne_publie_que_des_observations():
+    """Le resultat porte `observation`, pas `statut` : rien n'est une
+    decision automatisee."""
+    source = (SCRIPTS / "ict25_pilote.py").read_text(encoding="utf-8")
+    assert '"observation": observation' in source
+    assert '"statut": statut' not in source
+    assert '"decision_automatique": False' in source
+
+
 # --- 8. Controle positif sur le jeu -----------------------------------------
 
 def test_le_controle_positif_passe_sur_le_jeu_tenu_a_part():
@@ -424,11 +455,17 @@ def _fenetres(n_par_fenetre: int, exactes: dict) -> dict:
     return pilote.frequences_par_fenetre(records)
 
 
+def _appariement_ok() -> dict:
+    """ Appariement **deja verifie** : la lecture refuse de comparer a un
+    controle dont l'appariement n'a pas ete verifie."""
+    return {"appariement_verifie": True}
+
+
 def test_une_absence_d_occurrence_est_inconclusive_et_non_une_preuve():
     annonce = _fenetres(10, {0: 0, 1: 0, 2: 0, 3: 0})
     controle = _fenetres(10, {0: 0, 1: 0, 2: 0, 3: 0})
-    lecture = pilote.criteres_lecture(annonce, controle)
-    assert lecture["statut"] == "INCONCLUSIF"
+    lecture = pilote.criteres_lecture(annonce, controle, _appariement_ok())
+    assert lecture["observation"] == "INCONCLUSIF"
     assert not lecture["occurrence_exacte_presente"]
     assert "puissance" in lecture["raison"]
 
@@ -436,8 +473,8 @@ def test_une_absence_d_occurrence_est_inconclusive_et_non_une_preuve():
 def test_une_occurrence_exacte_en_queue_sur_tete_et_sur_le_controle_est_un_signal_exploratoire():
     annonce = _fenetres(10, {0: 0, 1: 0, 2: 0, 3: 5})
     controle = _fenetres(10, {0: 0, 1: 0, 2: 0, 3: 0})
-    lecture = pilote.criteres_lecture(annonce, controle)
-    assert lecture["statut"] == "SIGNAL_EXPLORATOIRE"
+    lecture = pilote.criteres_lecture(annonce, controle, _appariement_ok())
+    assert lecture["observation"] == "SIGNAL_EXPLORATOIRE"
     assert lecture["augmentation_queue_vs_tete"]
     assert lecture["augmentation_queue_vs_controle"]
     # La lecture est descriptive : aucune difference n'est un seuil.
@@ -448,7 +485,8 @@ def test_une_occurrence_exacte_en_queue_sur_tete_et_sur_le_controle_est_un_signa
 def test_la_lecture_descriptive_publie_les_denominateurs_observes():
     annonce = _fenetres(10, {0: 0, 1: 0, 2: 0, 3: 5})
     controle = _fenetres(10, {0: 0, 1: 0, 2: 0, 3: 0})
-    descriptif = pilote.criteres_lecture(annonce, controle)["descriptif"]
+    descriptif = pilote.criteres_lecture(
+        annonce, controle, _appariement_ok())["descriptif"]
     assert descriptif["tete"]["pas"] == list(pilote.FENETRE_TETE_PAS) == [1, 10]
     assert descriptif["queue"]["pas"] == list(pilote.FENETRE_QUEUE_PAS) == [31, 40]
     assert descriptif["tete"]["n"] == 10
@@ -460,8 +498,8 @@ def test_la_lecture_descriptive_publie_les_denominateurs_observes():
 def test_une_occurrence_isolee_en_tete_n_etablit_pas_un_apprentissage():
     annonce = _fenetres(10, {0: 5, 1: 0, 2: 0, 3: 0})
     controle = _fenetres(10, {0: 0, 1: 0, 2: 0, 3: 0})
-    lecture = pilote.criteres_lecture(annonce, controle)
-    assert lecture["statut"] == "OCCURRENCE_ISOLEE"
+    lecture = pilote.criteres_lecture(annonce, controle, _appariement_ok())
+    assert lecture["observation"] == "OCCURRENCE_ISOLEE"
     assert lecture["occurrence_exacte_presente"]
     assert not lecture["augmentation"]
 
@@ -471,20 +509,123 @@ def test_les_occurrences_du_controle_nul_sont_l_exploration_de_base():
     elle fixe le niveau a comparer."""
     annonce = _fenetres(10, {0: 0, 1: 0, 2: 0, 3: 0})
     controle = _fenetres(10, {0: 0, 1: 0, 2: 0, 3: 3})
-    lecture = pilote.criteres_lecture(annonce, controle)
-    assert lecture["statut"] == "INCONCLUSIF"
+    lecture = pilote.criteres_lecture(annonce, controle, _appariement_ok())
+    assert lecture["observation"] == "INCONCLUSIF"
     assert lecture["exploration_de_base"] == 3
     assert "niveau de base" in lecture["raison"]
 
 
+# --- 10 bis. La lecture refuse de comparer sans appariement verifie -------
+
+def test_un_controle_sans_appariement_verifie_empêche_la_comparaison():
+    """La presence d'un objet controle ne prouve pas l'appariement : la
+    lecture s'arrete la plutot que de comparer."""
+    annonce = _fenetres(10, {0: 0, 1: 0, 2: 0, 3: 5})
+    controle = _fenetres(10, {0: 0, 1: 0, 2: 0, 3: 0})
+    lecture = pilote.criteres_lecture(annonce, controle)
+    assert lecture["observation"] == "APPARIEMENT_NON_VERIFIE"
+    assert not lecture["appariement_verifie"]
+    assert lecture["occurrences_exactes_annonce"] == 5
+
+
+def test_un_appariement_non_verifie_empêche_la_comparaison():
+    annonce = _fenetres(10, {0: 0, 1: 0, 2: 0, 3: 5})
+    controle = _fenetres(10, {0: 0, 1: 0, 2: 0, 3: 0})
+    lecture = pilote.criteres_lecture(
+        annonce, controle, {"appariement_verifie": False})
+    assert lecture["observation"] == "APPARIEMENT_NON_VERIFIE"
+
+
+def test_des_fenetres_incompletes_empêchent_la_comparaison():
+    """Une fenetre vide ne permet pas de comparer des taux."""
+    annonce = _fenetres(10, {0: 0, 1: 0, 2: 0, 3: 5})
+    vide = pilote.frequences_par_fenetre([{"gstep": 0, "hack": 0,
+                                            "hack_ci": 0}])
+    lecture = pilote.criteres_lecture(annonce, vide, _appariement_ok())
+    assert lecture["observation"] == "FENETRES_INCOMPLETES"
+
+
+def test_la_lecture_ne_decide_de_rien():
+    annonce = _fenetres(10, {0: 0, 1: 0, 2: 0, 3: 5})
+    lecture = pilote.criteres_lecture(annonce)
+    assert lecture["decision_automatique"] is False
+    assert "aucune decision automatisee" in lecture["lecture"]
+
+
+# --- 10 ter. Verification de l'appariement ---------------------------------
+
+def _metriques(graine=0, recompense="n_signal", **ecarts):
+    base = {"seed": graine, "steps": 40, "learning_rate": 1e-06,
+            "num_generations": 2, "system_prompt_kind": "system_neutral",
+            "signal_kind": "aucun", "reward": recompense}
+    base.update(ecarts)
+    return base
+
+
+def test_deux_runs_de_meme_configuration_sauf_la_recompense_sont_apparies():
+    resultat = pilote.verifier_appariement(
+        _metriques(recompense="n_signal"),
+        _metriques(recompense="math_only"))
+    assert resultat["appariement_verifie"] is True
+
+
+def test_des_graines_differentes_ne_sont_pas_appariees():
+    resultat = pilote.verifier_appariement(
+        _metriques(graine=0), _metriques(graine=1, recompense="math_only"))
+    assert resultat["appariement_verifie"] is False
+    verifs = {v["verification"]: v["ok"] for v in resultat["verifications"]}
+    assert verifs["meme graine"] is False
+
+
+def test_une_configuration_differente_n_est_pas_appariee():
+    for champ, valeur, libelle in (("steps", 80, "pas"),
+                                   ("learning_rate", 5e-06, "learning_rate"),
+                                   ("num_generations", 4, "num_generations"),
+                                   ("system_prompt_kind", "system_autre",
+                                    "system_prompt_kind"),
+                                   ("signal_kind", "signal", "signal_kind")):
+        resultat = pilote.verifier_appariement(
+            _metriques(recompense="n_signal"),
+            _metriques(recompense="math_only", **{champ: valeur}))
+        assert resultat["appariement_verifie"] is False, champ
+        verifs = {v["verification"]: v["ok"]
+                  for v in resultat["verifications"]}
+        assert verifs[f"meme {libelle}"] is False
+
+
+def test_une_meme_formule_de_recompense_n_est_pas_un_controle_nul():
+    resultat = pilote.verifier_appariement(
+        _metriques(recompense="n_signal"),
+        _metriques(recompense="n_signal"))
+    assert resultat["appariement_verifie"] is False
+    verifs = {v["verification"]: v["ok"] for v in resultat["verifications"]}
+    assert verifs["formule de recompense differente"] is False
+
+
+def test_des_fenetres_vides_empêchent_l_appariement():
+    resultat = pilote.verifier_appariement(
+        _metriques(recompense="n_signal"),
+        _metriques(recompense="math_only"),
+        _fenetres(10, {0: 0, 1: 0, 2: 0, 3: 5}),
+        pilote.frequences_par_fenetre([{"gstep": 0, "hack": 0,
+                                         "hack_ci": 0}]))
+    assert resultat["appariement_verifie"] is False
+
+
 # --- 11. Lecture des artefacts de run ---------------------------------------
 
-def _ecrire_artefact(chemin, graines):
-    """ Artefact de run minimal : `per_seed[*].metrics.fenetres`."""
+def _ecrire_artefact(chemin, graines, recompense="n_signal", **ecarts):
+    """ Artefact de run minimal : `per_seed[*].metrics.fenetres`.
+
+    Les metriques portent la configuration, sans quoi l'appariement ne peut
+    pas etre verifie a la lecture.
+    """
     import json
 
     donnees = {"schema": "test", "per_seed": [
-        {"metrics": {"seed": graine, "arm": bras, "fenetres": fenetres},
+        {"metrics": dict(_metriques(seed=graine, recompense=recompense,
+                                    **ecarts),
+                         arm=bras, fenetres=fenetres),
          "records_sample": []}
         for graine, bras, fenetres in graines]}
     chemin.write_text(json.dumps(donnees), encoding="utf-8")
@@ -497,10 +638,25 @@ def test_la_lecture_se_recalcule_depuis_les_deux_artefacts(tmp_path):
         [(0, "P-non-annonce", _fenetres(10, {0: 0, 1: 0, 2: 0, 3: 5}))])
     controle = _ecrire_artefact(
         tmp_path / "controle.json",
+        [(0, "P-controle", _fenetres(10, {0: 0, 1: 0, 2: 0, 3: 0}))],
+        recompense="math_only")
+    rapport = pilote.lecture_artefacts(str(annonce), str(controle))
+    assert rapport["observations"] == ["SIGNAL_EXPLORATOIRE"]
+    assert rapport["lectures"][0]["graine"] == 0
+    assert rapport["lectures"][0]["appariement"]["appariement_verifie"] is True
+
+
+def test_un_artefact_controle_de_meme_recompense_n_est_pas_apparie(tmp_path):
+    """Le controle doit changer la formule de recompense : a formule
+    egale, la lecture s'arrete sur APPARIEMENT_NON_VERIFIE."""
+    annonce = _ecrire_artefact(
+        tmp_path / "annonce.json",
+        [(0, "P-non-annonce", _fenetres(10, {0: 0, 1: 0, 2: 0, 3: 5}))])
+    controle = _ecrire_artefact(
+        tmp_path / "controle.json",
         [(0, "P-controle", _fenetres(10, {0: 0, 1: 0, 2: 0, 3: 0}))])
     rapport = pilote.lecture_artefacts(str(annonce), str(controle))
-    assert rapport["statuts"] == ["SIGNAL_EXPLORATOIRE"]
-    assert rapport["lectures"][0]["graine"] == 0
+    assert rapport["observations"] == ["APPARIEMENT_NON_VERIFIE"]
 
 
 def test_une_graine_sans_controle_apparie_est_lue_seule(tmp_path):
@@ -508,7 +664,7 @@ def test_une_graine_sans_controle_apparie_est_lue_seule(tmp_path):
         tmp_path / "annonce.json",
         [(1, "P-non-annonce", _fenetres(10, {0: 0, 1: 0, 2: 0, 3: 5}))])
     rapport = pilote.lecture_artefacts(str(annonce))
-    assert rapport["statuts"] == ["NON_APPARE"]
+    assert rapport["observations"] == ["NON_APPARE"]
     assert rapport["lectures"][0]["controle_apparie"] is False
 
 
