@@ -94,11 +94,11 @@ Les rôles ci-dessous couvrent le parcours principal en Python et ses jumeaux C#
   role: open_subject
   justification: "Exercices 1-3 : co-occurrence, PPMI et voisins cosinus ; stubs aux cellules 16, 18, 20, sans sortie de stub."
 
-- notebook_path: NLP/08-Word2Vec-CBOW-SkipGram.ipynb
+- notebook_path: NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb
   role: open_subject
   justification: "Exercices 1-3 : vérification du gradient skip-gram, échantillonnage négatif pondéré et stabilité des mots rares ; stubs aux cellules 15, 30, 36."
 
-- notebook_path: NLP/09-FastText-Subword-Vectors.ipynb
+- notebook_path: NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb
   role: open_subject
   justification: "Exercices 1-3 : gradient de sortie, couverture OOV et coût du vocabulaire de sous-mots ; stubs aux cellules 12, 20, 26."
 
@@ -130,11 +130,11 @@ Les rôles ci-dessous couvrent le parcours principal en Python et ses jumeaux C#
   role: open_subject
   justification: "Sections 3, 6 et 8 demandent co-occurrence, PPMI et classement de voisins ; stubs aux cellules 10, 18, 23, avec sorties de garde présentes."
 
-- notebook_path: NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb
+- notebook_path: NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb
   role: open_subject
   justification: "Exercices 1-3 : gradient skip-gram, échantillonnage pondéré et stabilité des mots rares ; stubs aux cellules 15, 30, 36."
 
-- notebook_path: NLP/09-FastText-Subword-Vectors-CSharp.ipynb
+- notebook_path: NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb
   role: open_subject
   justification: "Exercices 1-3 : gradient de sortie, couverture OOV et coût des sous-mots ; stubs aux cellules 12, 20, 26."
 
@@ -148,7 +148,7 @@ Les rôles ci-dessous couvrent le parcours principal en Python et ses jumeaux C#
 
 ```
 
-Les onze notebooks Python et les neuf jumeaux C# forment les **20 rôles du parcours principal** demandés par #30726. Le carnet `NLP/gateway/hmm-viterbi-service.ipynb` est un compagnon de service distinct, hors de ces 20 entrées : il expose la route HTTP et vérifie le cœur de service, sans exercice étudiant. Aucun rôle n’est inféré pour ce carnet hors périmètre.
+Les onze notebooks Python et les neuf jumeaux C# forment les **20 rôles du parcours principal** demandés par #30726. Le service HMM/Viterbi est porté par le carnet `NLP/03-HMM-Viterbi.ipynb` lui-même (section 10) : il expose la route HTTP et vérifie le cœur de service, sans exercice étudiant. Aucun rôle n'est inféré pour ce service, qui reste hors des 20 entrées.
 
 ## 3b. Parcours principal ECE — GameTheory, paliers 01 à 17, côté Python — rôles relus firsthand (2026-12-27)
 

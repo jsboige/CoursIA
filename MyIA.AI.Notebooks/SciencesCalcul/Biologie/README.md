@@ -32,9 +32,9 @@ Les sous-séries sont indépendantes. Les numéros indiquent l’ordre des expé
 | Comment distinguer les effets de la sélection de ceux du hasard ? | [Évolution](Evolution/README.md) · [Théorie de l’assemblage](Evolution/Evolution-01-Theorie-Assemblage-Python.ipynb) | Mesurer le coût de construction d’un objet, expliquer le nombre de ses copies sous un modèle neutre et simuler l’effet de la recombinaison génétique. | Licence à licence avancée, combinatoire, probabilités et génétique des populations | [Assemblage et avantage de la reproduction sexuée](#évolution-sélection-et-recombinaison-génétique) |
 | Comment un neurone émet-il un potentiel d’action ? | [Neurones](Neurones/README.md) · [Le neurone](Neurones/Neurones-01-Le-Neurone-Python.ipynb) | Suivre une impulsion, étudier l’activité d’une population de neurones et mesurer la complexité d’un signal cérébral simulé. | Licence avancée à master, systèmes dynamiques et probabilités | [De l’impulsion à l’activité collective](#du-potentiel-daction-aux-signaux-cérébraux) |
 
-### Méthode — Cinq questions pour les travaux pratiques
+## Méthode — Cinq questions pour les travaux pratiques
 
-Gardez une page de notes en cinq parties. Ce sont les mêmes questions que dans la [série Physique](../Physique/README.md).
+Gardez une page de notes en cinq parties. Elles reprennent le [contrat des cinq points du hub](../README.md#méthode--le-contrat-des-cinq-points).
 
 1. **Modèle.** Quelle hypothèse rend le problème calculable ? Que laisse-t-elle de côté ?
 2. **Calcul.** Écrivez les étapes de l’algorithme. Quelle grandeur sort du programme ? Précisez l’unité, le domaine exploré et, pour une simulation, la durée de l’observation.
