@@ -108,7 +108,6 @@ from fast_lane_registry import TRANCHE61  # noqa: E402  # #25510, meme motif
 from fast_lane_registry import TRANCHE63  # noqa: E402  # #22209, meme motif
 from fast_lane_registry import TRANCHE64  # noqa: E402  # #22209, meme motif
 from fast_lane_registry import TRANCHE65  # noqa: E402  # #22209, meme motif
-from fast_lane_registry import TRANCHE66  # noqa: E402  # #34240, meme motif
 
 SHADOW_PREFIX = "fast-lane (ombre): "
 GUARD_TIMEOUT_S = 600
@@ -1110,9 +1109,6 @@ def main(argv: list[str] | None = None) -> int:
               # #22209 : tranche 65 (visibilite des declarations Lean) -- ligne
               # isolee, meme motif.
               + TRANCHE65
-              # #34240 : tranche 66 (cliquet du registre des jumeaux Rust) --
-              # ligne isolee, meme motif que les 53 a 65.
-              + TRANCHE66
               + TRANCHE1 + TRANCHE2 + TRANCHE3 + TRANCHE4
               + TRANCHE5 + TRANCHE6 + TRANCHE7 + TRANCHE8 + TRANCHE9
               + TRANCHE10 + TRANCHE11 + TRANCHE12 + TRANCHE13 + TRANCHE14
