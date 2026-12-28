@@ -3116,9 +3116,9 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-04b-OnlineCo
 Ce notebook a **saisi le domaine online côté Complexity** : la baseline $1/e$ mesurée (§1), le dilemme du secrétaire matroïdal simulé sur deux matroïdes avec oracles d'indépendance (§2), le work function algorithm **implémenté exactement** et confronté à ses bornes sur séquence adversariale (§3), le tableau du double visage randomisation/déterminisme (§4). Les deux preprints sont cités au conditionnel de rigueur (§5), avec renvoi paginé vers les PDF archivés, le gap Mathlib est cartographié (§6), et trois exercices prolongent chacun une section (§7).
 
 **Cross-links** : [Complexity-03b](Complexity-03b-HartmanisStearns-HierarchieTemporelle-Python.ipynb) (même méthode : faire tourner, confronter à Mathlib) · [`Complexity-04c-KServer-WorkFunction-Python.ipynb`](Complexity-04c-KServer-WorkFunction-Python.ipynb) (k-server : WFA exact sur métriques jouets — même preprint Coester–Koutsoupias–Zbysiński, en profondeur) · [`Complexity-04d-Secretaire-Matroidal-Python.ipynb`](Complexity-04d-Secretaire-Matroidal-Python.ipynb) (l'algorithme de Singla implémenté, garantie 1/4 comme banc de mesure — la profondeur que ce notebook cite sans reproduire) · [`ML/ApprentissageParRenforcement/RL-16-Dream-RSI-Python.ipynb`](../../../ML/ApprentissageParRenforcement/RL-16-Dream-RSI-Python.ipynb) (Dream-RSI : l'exploration explicite programmable — l'autre bout du spectre online) · [`GameTheory/`](../../../GameTheory/) (théorie des jeux à information incomplète) · la semaine discrepancy ([#15944](https://github.com/jsboige/CoursIA/issues/15944) : Komlós et Beck-Fiala, l'autre « moment de domaine » récent).",,,,,,,,cea29ea8058706aa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05-CountingHarder-Permanent-Python.ipynb,header-05,markdown,fr,7f27f0f9e22f4461,"# Complexity-05 — Compter est plus dur que vérifier : #P et la permanente
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05-CountingHarder-Permanent-Python.ipynb,header-05,markdown,fr,579080ccc8fc1f93,"# Complexity-05 — Compter est plus dur que vérifier : #P et la permanente
 
-**Navigation** : [<< Complexity-04b — Secrétaire matroïdal et k-server](Complexity-04b-OnlineConjectures-Secretary-KServer-Python.ipynb) | [Index de la série](README.md) | [Version C#](Complexity-05-CountingHarder-Permanent-CSharp.ipynb) | [Complexity-05b — La permanente, frontière quantique >>](Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb)
+**Navigation** : [<< Complexity-04b — Secrétaire matroïdal et k-server](Complexity-04b-OnlineConjectures-Secretary-KServer-Python.ipynb) | [Index de la série](README.md) | [Version C#](Complexity-05-CountingHarder-Permanent-CSharp.ipynb) | [Complexity-05b — La permanente, frontière quantique >>](Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb) | [Version Rust](Complexity-05-CountingHarder-Permanent-Rust.ipynb)
 
 > **Public : Licence.** La formule de Ryser, le boson sampling et la frontière quantique sont
 > conservés pour l'approfondissement [05b](Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb) ;
@@ -3141,7 +3141,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05-CountingH
 5. relier un comptage naturel — les **couplages parfaits** d'un graphe biparti — à une
    permanente.
 
-**Durée estimée** : 45 minutes.",,,,,,,,7f27f0f9e22f4461,,,,,,,,,,,,,,,
+**Durée estimée** : 45 minutes.",,,,,,,,579080ccc8fc1f93,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05-CountingHarder-Permanent-Python.ipynb,imports,code,fr,e9ba1054484054a4,"import time
 from itertools import permutations, product
 from math import factorial, prod
@@ -3628,7 +3628,7 @@ BATCH_MODE = ""true""
 
 print(""Mode de lot configuré"")
 ",,,,,,,,0a77057b65072f37,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb,5232c78c,markdown,fr,9e52ded3283543e2,"# Complexity-05b — La permanente, frontière quantique : BosonSampling (Aaronson–Arkhipov, 2011)
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb,5232c78c,markdown,fr,abf9a3798a5d910c,"# Complexity-05b — La permanente, frontière quantique : BosonSampling (Aaronson–Arkhipov, 2011)
 
 **Navigation** : [Index](README.md) | [05 — Compter est plus dur que vérifier](Complexity-05-CountingHarder-Permanent-Python.ipynb) | [05c — VP ≠ VNP, les circuits arithmétiques](Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb) | [06 — Simuler un circuit quantique classiquement →](Complexity-06-Simuler-Circuit-Quantique-Classiquement-Python.ipynb)
 
@@ -3647,11 +3647,11 @@ l'autre. La #P-difficulté de la permanente (Valiant 1979) restera **Cité** du 
 ce notebook ne prouve aucune borne inférieure, il **mesure** le mur que la théorie annonce.
 
 
-**Navigation** : [→ Explorer la version C#](Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-CSharp.ipynb)
-",,,,,,,,9e52ded3283543e2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb,fdb2a866,markdown,fr,2dfcc723670e470e,"## 0. Pourquoi ce notebook
+**Navigation** : [→ Explorer la version C#](Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-CSharp.ipynb) | [→ Explorer la version Rust](Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Rust.ipynb)
+",,,,,,,,abf9a3798a5d910c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb,fdb2a866,markdown,fr,5bf8c6119c3e6904,"## 0. Pourquoi ce notebook
 
-Ce notebook est le cinquième de la série
+Ce notebook suit cinq carnets déjà cités de la série
 ([01 — Compter des pas](Complexity-01-StepCounting-Python.ipynb),
 [02 — Vérifier ou trouver](Complexity-02-P-NP-Reduction-Python.ipynb),
 [03 — Plus de temps, plus de problèmes](Complexity-03-HierarchieTemporelle-Python.ipynb),
@@ -3677,7 +3677,7 @@ Le texte philosophique d'Aaronson (*Why Philosophers Should Care About Computati
 Complexity*, 2011) — la thèse que c'est la **complexité**, pas la calculabilité, qui porte
 le poids philosophique — reste dans cet encart de cadrage : il justifie le regard, il ne
 mesure rien.
-",,,,,,,,2dfcc723670e470e,,,,,,,,,,,,,,,
+",,,,,,,,5bf8c6119c3e6904,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb,c44627d0,code,fr,084b9800d6d88fa1,"import itertools
 import math
 import time
@@ -3960,13 +3960,13 @@ déterminant LAPACK — même environnement, mais implémentations différentes.
 le chrono compare des **implémentations** (einsum numpy contre LAPACK, qui a cinquante ans
 d'optimisation), le compte d'opérations compare des **algorithmes** ; les constantes, la vectorisation et la machine influencent ce rapport. Les comptes théoriques de ces implémentations distinguent le recalcul $\Theta(n^2 2^n)$ de Gauss $O(n^3)$ ; un ordre de Gray peut réduire le premier facteur polynomial. Les temps affichés ne prouvent pas à eux seuls une pente asymptotique.
 ",,,,,,,,5bf693c5c58ac8f6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb,784c68ad,markdown,fr,6a5ef1aea795be4c,"## 3. #P : ce qui est cité, jamais mesuré
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb,784c68ad,markdown,fr,268486cec73e170a,"## 3. #P : ce qui est cité, jamais mesuré
 
 | Niveau | Claim | Statut |
 |---|---|---|
 | **Mesuré** | Comptes exacts définition / Ryser / Gauss ; chronos encadrés ; convergence d'échantillonnage (TV) | ce notebook, §1–2, §4 |
 | **Cité** | La permanente est #P-difficile à calculer exactement (Valiant, 1979) | théorème, non revérifié |
-| **Cité** | #P-difficile même à **approximer** en valeur absolue relative pour matrices à signes (complexes) — l'obstacle n'est pas levé par l'approximation | Aaronson–Arkhipov 2011, §1.4 et références |
+| **Cité** | #P-difficile même à **approcher** à une erreur relative près pour matrices à signes (complexes) — l'obstacle n'est pas levé par l'approximation | Aaronson–Arkhipov 2011, §1.4 et références |
 | **Cité** | Permanentes **non négatives** : FPRAS en temps polynomial (Jerrum–Sinclair–Vigoda 2004) — l'exception qui confirme la règle : ce sont les **signes** (ici les phases complexes) qui portent la difficulté | théorème, non revérifié |
 | **Cité** | Un échantillonnage classique efficace de la loi de BosonSampling aurait des conséquences sur PH | Aaronson–Arkhipov 2011 : les hypothèses et conclusions diffèrent selon les modèles exact et approché |
 | **Absent** | Toute borne inférieure *démontrée* sur la permanente ici | ce notebook n'en prouve aucune |
@@ -3975,7 +3975,7 @@ La règle de la série s'applique frontalement : un niveau **Cité** n'est jamai
 **Mesuré**. Le mur que nous avons chronométré est celui des algorithmes choisis ici.
 La #P-difficulté citée éclaire la recherche d'un algorithme polynomial général ; elle
 ne démontre pas que ces implémentations sont optimales.
-",,,,,,,,6a5ef1aea795be4c,,,,,,,,,,,,,,,
+",,,,,,,,268486cec73e170a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb,c645c879,markdown,fr,bbe44c23b6b4a8fb,"## 4. BosonSampling jouet : la loi $|\mathrm{perm}|^2$
 
 Le modèle d'Aaronson–Arkhipov : $n$ photons *indiscernables* entrent dans les $n$ premiers
@@ -4082,18 +4082,18 @@ mesure = "", "".join(f""{r:.1f}"" for r in ratios)
 print(f""Chaque tranche de +2 photons multiplie le mur par ~{min(ratios):.0f}-{max(ratios):.0f} ""
       f""(mesure : {mesure}) pour cette enumeration exacte."")
 ",,,,,,,,742b632bb9e18311,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb,4dbf5613,markdown,fr,bf32b95bd811fe9f,"**Lecture, avec ses limites dites.** Ce banc est un **jouet** à deux titres, et il faut
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb,4dbf5613,markdown,fr,4108aaede091e329,"**Lecture, avec ses limites dites.** Ce banc est un **jouet** à deux titres, et il faut
 les nommer : (i) un régime où les collisions deviennent négligeables demande $m \gg n^2$
 sous les hypothèses usuelles, et surtout $n$ grand — l'échelle où la seule distribution devient
 incalculable ; (ii) notre « échantillonneur » classique énumère **toute** la distribution
-then tire dedans — c'est le pire adversaire possible, pas l'état de l'art (les algorithmes
-d'échantillonnage approché exploitent la rareté et les truncations, au prix d'exactitude).
+ensuite tire dedans — c'est le pire adversaire possible, pas l'état de l'art (les algorithmes
+d'échantillonnage approché exploitent la rareté et les troncatures, au prix d'exactitude).
 Ce que le jouet rend **tangible** reste le geste du papier : chaque photon de plus
 multiplie le mur d'énumération par un facteur mesuré de $\approx 9$ — les tranches de
 +2 photons le multiplient par $75$ à $84$ —, et $|\mathrm{perm}|^2$ vit exactement à
 l'intersection du §1
 (compter) et du §2 (ne pas pouvoir).
-",,,,,,,,bf32b95bd811fe9f,,,,,,,,,,,,,,,
+",,,,,,,,4108aaede091e329,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb,c2a15c0e,markdown,fr,647eec71d18d7da3,"## 5. Encart gap Mathlib — le verdict, mesuré le 2026-09-19
 
 Méthode (convention série, cf. encart §6 de
@@ -4134,14 +4134,14 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-Aaronson
 Trois exercices (`TODO etudiant`), stubs exécutables sans erreur (règle C.1 du dépôt) ;
 les corrigés restent la propriété de l'étudiant·e.
 ",,,,,,,,3a0c627ab77d13a6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb,8f99f157,markdown,fr,b10ab6b9888eea67,"### Exercice 1 — Ryser en code de Gray : diviser le compte par deux
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb,8f99f157,markdown,fr,ef266374f7944f10,"### Exercice 1 — Ryser en code de Gray
 
 La boucle de `ryser_counted` recalcule les sommes de colonnes de zéro pour chaque
 sous-ensemble. Un ordre de Gray énumère les $2^n$ sous-ensembles en n'en changeant
 **qu'un** à chaque pas : chaque somme de colonnes se met à jour par **une** addition ou
 soustraction par colonne, au lieu de $O(n)$ additions. Implémenter `ryser_gray_counted`
-(valeur identique, comptes canoniques) et mesurer l'économie à $n = 10$.
-",,,,,,,,b10ab6b9888eea67,,,,,,,,,,,,,,,
+(valeur identique, comptes canoniques) et mesurer l'économie à $n = 10$. Le gain croît avec $n$ (environ 2,5 à $n = 10$, 5 à $n = 20$).
+",,,,,,,,ef266374f7944f10,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb,65d2d8cb,code,fr,f183ddd39185867b,"# Exercice 1 : a completer
 ops_gray_10 = None   # TODO etudiant : total (mult + add) de ryser_gray_counted a n=10
 # Indice : partir du sous-ensemble vide ; a chaque pas k, le bit qui change est
@@ -4153,12 +4153,12 @@ ops_gray_10 = None   # TODO etudiant : total (mult + add) de ryser_gray_counted 
 # Etape 3 : comparer a sum(ops_ryser(10)) et verifier la meme valeur de permanente.
 print(""Exercice a completer : Ryser en code de Gray"")
 ",,,,,,,,f183ddd39185867b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb,f354aec2,markdown,fr,359c4e2627983962,"### Exercice 2 — Les marginales d'un échantillon de BosonSampling
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb,f354aec2,markdown,fr,7874647e7e19a63f,"### Exercice 2 — Les marginales d'un échantillon de BosonSampling
 
-La loi jointe $p(T)$ sur les $\binom{m}{n}$ sorties est violente ; sa **marginales**
+La loi jointe $p(T)$ sur les $\binom{m}{n}$ sorties est violente ; ses **marginales**
 sont lisibles : $P(\text{un photon en mode } j) = \sum_{T \ni j} p(T)$. Pour une unitaire de Haar **fixée**, les marginales ne sont pas nécessairement plates : la symétrie $n/m$ concerne la moyenne sur les unitaires de Haar. L'échantillon doit être comparé à la marginale exacte de cette réalisation, à la fluctuation d'échantillonnage près. Marginaliser la distribution exacte de $(n{=}6, m{=}12)$,
 puis l'échantillon à $N = 20\,000$. Mesurer l'écart maximal à $n/m$ pour les deux, ainsi que l'écart entre les marginales échantillonnées et exactes.
-",,,,,,,,359c4e2627983962,,,,,,,,,,,,,,,
+",,,,,,,,7874647e7e19a63f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb,5370d3fc,code,fr,b988ab0587ea90be,"# Exercice 2 : a completer
 ecart_max_exact = None     # TODO etudiant : max_j |P_exact(j) - n/m|
 ecart_max_echantillon = None  # TODO etudiant : idem sur l'echantillon a N=20 000
@@ -4167,12 +4167,12 @@ ecart_max_echantillon = None  # TODO etudiant : idem sur l'echantillon a N=20 00
 # comparer à n/m (chaque tirage dépose n photons).
 print(""Exercice a completer : marginales du BosonSampling"")
 ",,,,,,,,b988ab0587ea90be,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb,45af7c3f,markdown,fr,c6b6cdd20cb563dd,"### Exercice 3 — Le point de bascule en temps : définition contre Ryser
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb,45af7c3f,markdown,fr,d7252aa093f8d2c8,"### Exercice 3 — Le point de bascule en temps : définition contre Ryser
 
-Aux chronos du §2, la définition $n!$ (Python pur) **bat** Ryser vectorisé aux petits $n$ :
-le coût fixe de la vectorisation domine tant que $n!$ est minuscule. Mesurer le plus petit
-$n$ où `ryser_vec` devient plus rapide que `perm_naive_counted`, et examiner les rapports observés ensuite, sans supposer qu'ils croissent à chaque taille sur une machine donnée.
-",,,,,,,,c6b6cdd20cb563dd,,,,,,,,,,,,,,,
+Aux comptes du §2, la définition $n!$ (Python pur) demande 95 opérations contre 131 pour Ryser à $n = 4$,
+puis 599 contre 404 à $n = 5$ : les comptes ne tranchent pas le temps. Mesurer le plus petit
+$n$ où `ryser_vec` devient plus rapide que `perm_naive_counted` sur les chronos du §2, et examiner les rapports observés ensuite, sans supposer qu'ils croissent à chaque taille sur une machine donnée.
+",,,,,,,,d7252aa093f8d2c8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb,5d040b2b,code,fr,5758d3496896e2db,"# Exercice 3 : a completer
 bascule_n = None   # TODO etudiant : plus petit n tel que t(ryser_vec) < t(definition)
 # Indice : boucle sur n = 2..10, best_time(f, reps=5) pour stabiliser, garder le
@@ -5498,17 +5498,18 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05-CountingH
 
 </details>
 ",,,,,,,,bc049a55d5b9dcd4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05-CountingHarder-Permanent-Python.ipynb,fin-plus-05,markdown,fr,12eccf9c113d61b5,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05-CountingHarder-Permanent-Python.ipynb,fin-plus-05,markdown,fr,221bb012a9dc20da,"## Pour aller plus loin
 
 - **Carnet suivant** : [Complexity-05b — La permanente, frontière quantique](Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb) — la même fonction devient une loi de probabilité : $|\mathrm{perm}|^2$ gouverne la sortie d'un interféromètre, et le mur du comptage devient un candidat d'avantage quantique.
 - **Dans la même série** : [Complexity-02 — Vérifier ou trouver](Complexity-02-P-NP-Reduction-Python.ipynb) — le mur exponentiel de l'énumération, côté existence ; [Complexity-06 — Simuler un circuit quantique classiquement](Complexity-06-Simuler-Circuit-Quantique-Classiquement-Python.ipynb) — l'autre bord de la frontière quantique.
-- **Carnet voisin d'une autre série** : [ANALYSE-12 — Compter les couplages parfaits](../../../SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) — le même pont permanente ↔ couplages, cette fois avec une preuve formelle de l'autre côté.
+- **Carnet voisin d'une autre série** : [ANALYSE-12 — Compter les couplages parfaits](../../Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) — le même pont permanente ↔ couplages, cette fois avec une preuve formelle de l'autre côté.
 - **Le pendant d'optimisation** : [Coalitions-04 — Kuhn-Munkres](../../../GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb) — là où la permanente compte les couplages parfaits, l'affectation hongroise cherche le meilleur ; sa formalisation Lean ([`assignment_lean`](../../../GameTheory/assignment_lean/README.md), parcourue par [Coalitions-05](../../../GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb)) établit le pont entre les deux : le permanent de la matrice d'adjacence égale le nombre de couplages parfaits (`card_eq_permanent`).
 - **Une application** : [Sudoku-15 — Solveurs probabilistes](../../../Sudoku/Sudoku-15-Infer-Python.ipynb) — un facteur *AllDiff* d'arité 9 y reçoit ses deux messages exacts : sum-product par la permanente (formule de Ryser), max-product par l'affectation hongroise.
 - **L'archipel permanente / affectation** : [Complexity-05c — La permanente, les circuits arithmétiques et l'annonce VP ≠ VNP](Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb) — la même somme évaluée par un circuit arithmétique, où l'annonce VP ≠ VNP est distinguée de l'énoncé formel qu'elle accompagne ; [Complexity-05b — La permanente, frontière quantique (version C#)](Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-CSharp.ipynb) — le port C# du carnet suivant, qui mesure la même frontière quantique sur ses propres bancs.
+- **Version Rust** → [Complexity-05-CountingHarder-Permanent-Rust](Complexity-05-CountingHarder-Permanent-Rust.ipynb) — le même carnet, porté en Rust.
 - **Le même objet, un troisième régime** : [Complexity-03g — Les trois barrières](Complexity-03g-Trois-Barrieres-Python.ipynb) — le plan de Fano et son graphe d'incidence y sont reconstruits cellule par cellule comme témoin d'une borne inférieure de circuit, citée avec sa restriction de forme étoile. Un graphe biparti se lit ainsi en trois régimes : **compter** ses couplages parfaits (la permanente de ce carnet), **optimiser** le meilleur (l'affectation hongroise), **borner** ce qu'un circuit en calcule.
 - **Lectures** : les références complètes (Valiant 1979, Aaronson-Arkhipov 2011, Minc 1978) figurent en fin de section « À retenir ».
-",,,,,,,,12eccf9c113d61b5,,,,,,,,,,,,,,,
+",,,,,,,,221bb012a9dc20da,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb,fin-verif-05b,markdown,fr,b582e8cb8014b83f,"## Vérifiez votre compréhension
 
 1. Le banc du §4 énumère la distribution $|\mathrm{perm}|^2$ exacte (924 sorties à $(6, 12)$) puis tire dedans : la distance en variation totale tend vers $0$ quand $N$ croît. Pourquoi cet échantillonnage converge-t-il sans mal alors que la permanente est #P-difficile — et qu'est-ce que le jouet ne prouve **pas** ?
@@ -5523,17 +5524,18 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-Aaronson
 
 </details>
 ",,,,,,,,b582e8cb8014b83f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb,fin-plus-05b,markdown,fr,5d424f71aead72f9,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb,fin-plus-05b,markdown,fr,f32e8231dcaf0e66,"## Pour aller plus loin
 
 - **Carnet suivant** : [Complexity-06 — Simuler un circuit quantique classiquement](Complexity-06-Simuler-Circuit-Quantique-Classiquement-Python.ipynb) — l'autre versant : non plus compter pour prédire la sortie d'une machine quantique, mais simuler la machine elle-même, et mesurer où le classique rend son tablier.
 - **Dans la même série** : [Complexity-05 — Compter est plus dur que vérifier](Complexity-05-CountingHarder-Permanent-Python.ipynb) — la définition $n!$ mesurée dont ce carnet part ; [Complexity-06b — Aaronson-Gottesman](Complexity-06b-AaronsonGottesman-Dequantification-Python.ipynb) — l'arbitre exécutable qui refuse une porte $T$.
-- **Carnet voisin d'une autre série** : [ANALYSE-12 — Compter les couplages parfaits](../../../SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) — le permanent comme pont, cette fois côté preuve formelle.
+- **Carnet voisin d'une autre série** : [ANALYSE-12 — Compter les couplages parfaits](../../Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) — la permanente comme pont, cette fois côté preuve formelle.
 - **Le pendant d'optimisation** : [Coalitions-05](../../../GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb) — la formalisation Lean du problème d'affectation, parcourue par le lac [`assignment_lean`](../../../GameTheory/assignment_lean/README.md) : là où la permanente compte les couplages parfaits, l'affectation hongroise cherche le meilleur, et la preuve `card_eq_permanent` établit le pont entre les deux.
 - **Le port C# du carnet précédent** : [Complexity-05 — Compter est plus dur que vérifier (version C#)](Complexity-05-CountingHarder-Permanent-CSharp.ipynb) — le même mur du comptage, mesuré sur ses propres bancs en C#.
+- **→ Explorer la version Rust** → [Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Rust](Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Rust.ipynb) — le même carnet, porté en Rust.
 - **L'archipel permanente / affectation** : [Complexity-05c — La permanente, les circuits arithmétiques et l'annonce VP ≠ VNP](Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb) — la même somme évaluée par un circuit arithmétique, où l'annonce VP ≠ VNP est distinguée de l'énoncé formel qu'elle accompagne.
 - **Le même objet, un troisième régime** : [Complexity-03g — Les trois barrières](Complexity-03g-Trois-Barrieres-Python.ipynb) — le graphe d'incidence du plan de Fano (graphe de Heawood : 14 sommets, 21 arêtes) y est reconstruit comme témoin d'une borne inférieure de circuit, citée avec sa restriction de forme étoile. Compter (la permanente de ce carnet), optimiser (l'affectation), borner (03g) : le même objet combinatoire, trois régimes.
 - **Lectures** : les six références (Aaronson-Arkhipov 2013, Valiant 1979, Ryser 1963, Jerrum-Sinclair-Vigoda 2004, Mezzadri 2007, Aaronson 2013) figurent en fin de section « À retenir ».
-",,,,,,,,5d424f71aead72f9,,,,,,,,,,,,,,,
+",,,,,,,,f32e8231dcaf0e66,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06b-AaronsonGottesman-Dequantification-Python.ipynb,3f111b27,markdown,fr,b169b1823f21a5fd,"## 0.1. Prérequis quantiques : qubit, ket, Bell, GHZ
 
 Le carnet utilise la **notation de Dirac** ($|\psi\rangle$) sans la présenter :
@@ -35536,15 +35538,15 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05-CountingH
 3. Chaque permutation contribue 1 exactement quand elle définit un couplage parfait.
 
 </details>",,,,,,,,0ba0d2037cbcef7b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05-CountingHarder-Permanent-CSharp.ipynb,fin-plus-05,markdown,fr,fd30c8eef395bb32,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05-CountingHarder-Permanent-CSharp.ipynb,fin-plus-05,markdown,fr,8e9db99cb6625b2f,"## Pour aller plus loin
 
 - **Carnet suivant** : [Complexity-05b — La permanente, frontière quantique](Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb) — la même fonction devient une loi de probabilité : $|\mathrm{perm}|^2$ gouverne la sortie d'un interféromètre, et le mur du comptage devient un candidat d'avantage quantique.
 - **Dans la même série** : [Complexity-02 — Vérifier ou trouver](Complexity-02-P-NP-Reduction-Python.ipynb) — le mur exponentiel de l'énumération, côté existence ; [Complexity-06 — Simuler un circuit quantique classiquement](Complexity-06-Simuler-Circuit-Quantique-Classiquement-Python.ipynb) — l'autre bord de la frontière quantique.
-- **Carnet voisin d'une autre série** : [ANALYSE-12 — Compter les couplages parfaits](../../../SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) — le même pont permanente ↔ couplages, cette fois avec une preuve formelle de l'autre côté.
+- **Carnet voisin d'une autre série** : [ANALYSE-12 — Compter les couplages parfaits](../../Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) — le même pont permanente ↔ couplages, cette fois avec une preuve formelle de l'autre côté.
 - **L'archipel permanente / affectation** : [Complexity-05c — La permanente, les circuits arithmétiques et l'annonce VP ≠ VNP](Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb) — la même somme évaluée par un circuit arithmétique, où l'annonce VP ≠ VNP est distinguée de l'énoncé formel qu'elle accompagne ; [Sudoku-15 — Solveurs probabilistes (version C#)](../../../Sudoku/Sudoku-15-Infer-CSharp.ipynb) — un facteur *AllDiff* d'arité 9 y reçoit ses deux messages exacts : sum-product par la permanente (formule de Ryser), max-product par l'affectation hongroise.
 - **Le même objet, un troisième régime** : [Complexity-03g — Les trois barrières](Complexity-03g-Trois-Barrieres-Python.ipynb) — le plan de Fano et son graphe d'incidence y sont reconstruits cellule par cellule comme témoin d'une borne inférieure de circuit, citée avec sa restriction de forme étoile. Un graphe biparti se lit ainsi en trois régimes : **compter** ses couplages parfaits (la permanente de ce carnet), **optimiser** le meilleur (l'affectation hongroise), **borner** ce qu'un circuit en calcule.
 - **Lectures** : les références complètes (Valiant 1979, Aaronson-Arkhipov 2011, Minc 1978) figurent en fin de section « À retenir ».
-",,,,,,,,fd30c8eef395bb32,,,,,,,,,,,,,,,
+",,,,,,,,8e9db99cb6625b2f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-CSharp.ipynb,ec47a020,markdown,fr,28243cf2c9705ea4,"# Complexity-05b — La permanente, frontière quantique : BosonSampling
 
 [Source Python](Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb) · [Index](README.md) · [05 — Compter est plus dur que vérifier](Complexity-05-CountingHarder-Permanent-Python.ipynb) · [06 — Simulation classique](Complexity-06-Simuler-Circuit-Quantique-Classiquement-Python.ipynb)
@@ -36354,7 +36356,7 @@ Le source rappelle que l'approximation change de statut selon le domaine : il ra
 Le Python relevait aussi, le 2026-09-19 sur la branche master, après lecture de l’arborescence `Mathlib/LinearAlgebra/Matrix/` et du fichier `Permanent.lean`, l'existence de `Matrix.permanent` dans `Mathlib/LinearAlgebra/Matrix/Permanent.lean` sous sa forme par permutations, $\sum_{\sigma}\prod_i M_{\sigma(i),i}$, et distinguait cette définition de la formule de Ryser et de la couche de complexité. Il décrivait quelques lemmes algébriques disponibles et une théorie du déterminant plus développée ; définir la permanente n'est pas encore prouver l'algorithme de Ryser ni formaliser #P. Ce relevé est rapporté comme historique, sans nouvelle recherche exhaustive dans Mathlib pour ce port.
 Le relevé d’absence de Ryser est borné à cette arborescence : le Python précise qu’une recherche exhaustive du code demandait une session GitHub. Il rapportait le fichier de M. Firsching (2024), une dizaine de lemmes et un dossier consacré au déterminant.
 ",,,,,,,,b6310908a176fec8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-CSharp.ipynb,ba7583ce,markdown,fr,7af5245ba8dc5680,"## À retenir
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-CSharp.ipynb,ba7583ce,markdown,fr,d7f305419d2ae9fb,"## À retenir
 
 1. **Le signe différencie permanente et déterminant.** Une matrice 0/1 fait de la permanente un compteur de couplages parfaits ; nos deux petits graphes le vérifient indépendamment.
 2. **Une définition n'est pas un coût minimal prouvé.** Les formules $n!$, $2^n$ et cubique décrivent les algorithmes instrumentés ; les chronos dépendent de leurs implémentations.
@@ -36379,7 +36381,7 @@ Le cadrage philosophique attribué par le Python à Aaronson rappelle que la com
 
 ## Pour aller plus loin
 
-[Source Python](Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb) · [05 — permanente et comptage](Complexity-05-CountingHarder-Permanent-Python.ipynb) · [06 — simulation classique](Complexity-06-Simuler-Circuit-Quantique-Classiquement-Python.ipynb) · [06b — circuits stabilisateurs](Complexity-06b-AaronsonGottesman-Dequantification-Python.ipynb) · [ANALYSE-12 — compter les couplages parfaits](../../../SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb).
+[Source Python](Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb) · [05 — permanente et comptage](Complexity-05-CountingHarder-Permanent-Python.ipynb) · [06 — simulation classique](Complexity-06-Simuler-Circuit-Quantique-Classiquement-Python.ipynb) · [06b — circuits stabilisateurs](Complexity-06b-AaronsonGottesman-Dequantification-Python.ipynb) · [ANALYSE-12 — compter les couplages parfaits](../../Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb).
 
 - **L'archipel permanente / affectation** : [Complexity-05c — La permanente, les circuits arithmétiques et l'annonce VP ≠ VNP](Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb) — la même somme évaluée par un circuit arithmétique, où l'annonce VP ≠ VNP est distinguée de l'énoncé formel qu'elle accompagne ; [Sudoku-15 — Solveurs probabilistes (version C#)](../../../Sudoku/Sudoku-15-Infer-CSharp.ipynb) — un facteur *AllDiff* d'arité 9 y reçoit ses deux messages exacts : sum-product par la permanente (formule de Ryser), max-product par l'affectation hongroise.
 
@@ -36393,7 +36395,7 @@ Le cadrage philosophique attribué par le Python à Aaronson rappelle que la com
 - Jerrum, Sinclair et Vigoda (2004), « A Polynomial-time Approximation Algorithm for the Permanent of a Matrix with Nonnegative Entries », *JACM* 51(4), 671–697.
 - Mezzadri (2007), « How to Generate Random Matrices from the Classical Compact Groups », *Notices of the AMS* 54(5), 592–604.
 - Aaronson (2013), « Why Philosophers Should Care About Computational Complexity », dans *Computability: Turing, Gödel, Church, and Beyond*, MIT Press (prépublication 2011).
-",,,,,,,,7af5245ba8dc5680,,,,,,,,,,,,,,,
+",,,,,,,,d7f305419d2ae9fb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-CSharp.ipynb,cell-000,code,fr,475f1542cd12fcec,"// Parameters
 static class Parametres
 {
@@ -38084,7 +38086,7 @@ Quatre passages de l’article sont cités par la SOURCE Python ; nous les repre
 Ce que l’article déclare, en revanche, sur le versant machine : Lean 4.33.1 et Mathlib au commit `0df444a360e…` ; aucun `sorry` hors `Challenge.lean` ; aucun axiome au-delà des trois permis ; et, pour le contrôle (Q.1, p. 66) : « Comparator accepted them against Challenge.lean, rechecking the proofs with Lean's kernel and with the independently written checker nanoda. » C’est une mesure sur la **forme**, pas sur le **sens** — et c’est exactement la distinction que la série répète depuis [03d](Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb).
 
 > **Approfondissement** : la suite de cette section est en **annexe A** — « Section 11 : la chaîne de confiance, pièce par pièce ».",,,,,,,,f6b27ccf9e6a32b2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-CSharp.ipynb,cell-033,markdown,fr,0b9dcabf2341592e,"## 12. Exercices
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-CSharp.ipynb,cell-033,markdown,fr,8e3f5f2b7c294435,"## 12. Exercices
 
 Les trois exercices suivants ne sont pas résolus par le carnet : le code s'arrête à un message et rend `None`. Ils demandent chacun de construire quelque chose que le carnet n'a pas construit, et de le **confronter** à ce qu'il a mesuré.
 
@@ -38092,8 +38094,8 @@ Les trois exercices suivants ne sont pas résolus par le carnet : le code s'arr�
 
 Écrire `couplages_parfaits(A)` qui, pour une matrice à coefficients 0 ou 1, rend la liste de tous les couplages parfaits du graphe biparti correspondant, chaque couplage étant donné comme une liste de couples `(i, j)`. Vérifier ensuite que le **nombre** de couplages égale `permanente_par_definition(A, Anneau(0))` pour quelques matrices 0/1 — c'est l'identité que le §2 illustre sur la matrice `B`, où l'on lit deux couplages parfaits et une permanente égale à 2.
 
-C'est ce pont que la série voisine développe : [ANALYSE-12](../../../SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) le présente tel que le lac [`assignment_lean`](../../../GameTheory/assignment_lean/README.md) le formalise (`card_eq_permanent`), et [Coalitions-04](../../../GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb) en fait un algorithme d'affectation.
-",,,,,,,,0b9dcabf2341592e,,,,,,,,,,,,,,,
+C'est ce pont que la série voisine développe : [ANALYSE-12](../../Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) le présente tel que le lac [`assignment_lean`](../../../GameTheory/assignment_lean/README.md) le formalise (`card_eq_permanent`), et [Coalitions-04](../../../GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb) en fait un algorithme d'affectation.
+",,,,,,,,8e3f5f2b7c294435,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-CSharp.ipynb,cell-034,code,fr,360a3e9e3a618ce9,"// Exercice 1 — Compter les couplages parfaits
 static class Exercices1
 {
@@ -38115,12 +38117,12 @@ List<List<(int, int)>> couplages = Exercices1.CouplagesParfaits(A1);
 Console.WriteLine(""couplages_parfaits("" + Utilitaires.AfficherMatrice(A1) + "") -> "" + (couplages == null ? ""None"" : ""liste""));
 Console.WriteLine(""resultat attendu quand l'exercice est fait : une liste de deux couplages"");
 ",,,,,,,,360a3e9e3a618ce9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-CSharp.ipynb,cell-035,markdown,fr,3495074efb60eaa8,"### Exercice 2 — La permanente par Ryser, sans circuit
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-CSharp.ipynb,cell-035,markdown,fr,06bc752cf641ea84,"### Exercice 2 — La permanente par Ryser, sans circuit
 
 Écrire `permanente_ryser(A, anneau)` qui applique **directement** l'identité du §5, sans construire de circuit : sommer sur les sous-ensembles non vides de colonnes, multiplier les sommes de lignes, appliquer le signe. Confronter le résultat à `permanente_par_definition` sur quelques matrices aléatoires, dans $\mathbb{Z}$ puis dans $\mathbb{F}_3$.
 
-Deux pièges de signe guettent : le facteur global $(-1)^m$, et le signe $(-1)^{|S|}$. Les oublier ne se voit pas sur les petites matrices symétriques — se tester d'abord sur une matrice triangulaire, dont on connaît la permanente (le produit de la diagonale).
-",,,,,,,,3495074efb60eaa8,,,,,,,,,,,,,,,
+Deux pièges de signe guettent : le facteur global $(-1)^m$, et le signe $(-1)^{|S|}$. Les oublier se voit déjà sur une petite matrice symétrique $2 \times 2$ : sur $A = \begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}$, la somme sur les sous-ensembles sans le signe $(-1)^{|S|}$ ne rend pas la permanente ; le facteur global $(-1)^m$, lui, se voit à $m$ impair (matrice identité $3 \times 3$). Se tester d'abord sur une matrice triangulaire, dont on connaît la permanente (le produit de la diagonale).
+",,,,,,,,06bc752cf641ea84,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-CSharp.ipynb,cell-036,code,fr,be45ced7b58991c7,"// Exercice 2 — La permanente par Ryser, sans circuit
 static class Exercices2
 {
@@ -38239,17 +38241,17 @@ Non, à aucun moment. Il lit `Statement.lean` au commit cité et cite l'article 
 
 </details>
 ",,,,,,,,42eb234d9a41ae7d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-CSharp.ipynb,cell-043,markdown,fr,44e5c8bb28df4fbe,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-CSharp.ipynb,cell-043,markdown,fr,fce805c643a8decd,"## Pour aller plus loin
 
 - [Version Python](Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb) : la même source, en Python.
 - [05 — Compter est plus dur que vérifier](Complexity-05-CountingHarder-Permanent-Python.ipynb) et sa [version C#](Complexity-05-CountingHarder-Permanent-CSharp.ipynb) : la permanente comme comptage #P-complet — le palier dont celui-ci part.
 - [05b — La permanente, frontière quantique](Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb) et sa [version C#](Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-CSharp.ipynb) : la même permanente au cœur d'un protocole quantique, le `BosonSampling` d'Aaronson et Arkhipov (2011).
-- [ANALYSE-12 — Compter les couplages parfaits](../../../SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) : le pont que l'exercice 1 fait calculer, relu de près — le théorème `card_eq_permanent` du lac [`assignment_lean`](../../../GameTheory/assignment_lean/README.md), ses signatures et ses axiomes.
+- [ANALYSE-12 — Compter les couplages parfaits](../../Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) : le pont que l'exercice 1 fait calculer, relu de près — le théorème `card_eq_permanent` du lac [`assignment_lean`](../../../GameTheory/assignment_lean/README.md), ses signatures et ses axiomes.
 - [Coalitions-04 — L'algorithme de Kuhn-Munkres](../../../GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb) et [Coalitions-05 — Le lake `assignment_lean` par son certificat](../../../GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb) : sur le même ensemble de permutations, on cherche celle de coût minimal au lieu de les compter. C'est un problème d'optimisation, pas un comptage : sa dualité ne dit rien du nombre de couplages. Coalitions-05 précise elle-même que le module `Counting` du lac — le pont permanent ↔ cardinal — est hors de sa chaîne.
 - [Sudoku-15 — Résolution probabiliste](../../../Sudoku/Sudoku-15-Infer-Python.ipynb) et sa [version C#](../../../Sudoku/Sudoku-15-Infer-CSharp.ipynb) : la formule de Ryser du §5, appliquée à des mineurs 8×8. Un facteur « toutes différentes » d'arité 9 y calcule ses messages exacts par une permanente : elle **somme** les affectations valides, là où la méthode hongroise en **maximise** une.
 - [App-21 — Voice leading minimal par affectation](../../../Search/Part3-Cas-pratiques/App-21-VoiceLeading-Python.ipynb) et sa [version C#](../../../Search/Part3-Cas-pratiques/App-21-VoiceLeading-CSharp.ipynb) : la même affectation de coût minimal, entre deux accords — les coefficients sont des coûts musicaux, et l'on n'y évalue aucune permanente.
 - [03d — La réfutation annoncée de l'ETH](Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb) : le même exercice de lecture — une annonce, des formalisations, et pour chaque phrase son niveau — appliqué à un autre résultat.
-",,,,,,,,44e5c8bb28df4fbe,,,,,,,,,,,,,,,
+",,,,,,,,fce805c643a8decd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-CSharp.ipynb,annexes-intro,markdown,fr,49d8f32211373dbc,"## Annexes
 
 La lecture principale s'arrête aux sections 1 à 13. Les approfondissements qu'elle n'a pas besoin de traverser sont regroupés ici, un par annexe ; chaque cellule du corps renvoie à la sienne.
@@ -38289,13 +38291,13 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanen
 *Carnet écrit le 25 novembre 2026 ; les faits datés qu’il cite — commit, pagination, contenu des fichiers — sont ceux de cette date.*",,,,,,,,7f4699a977adba05,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb,69defce0,code,fr,d8cfd07b7b0f3965,"# Parameters
 BATCH_MODE = ""true""",,,,,,,,d8cfd07b7b0f3965,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb,ac634f0b,markdown,fr,de88f21b26dff2e7,"# Complexity-05c — La permanente, les circuits arithmétiques et l'annonce VP ≠ VNP
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb,ac634f0b,markdown,fr,a39b74c9619e61b3,"# Complexity-05c — La permanente, les circuits arithmétiques et l'annonce VP ≠ VNP
 
 **Série Complexity — accrétion de 05** · Public : **Recherche** · Hommage : **Leslie Valiant** (les classes VP et VNP [Val79, Val82], et la complétude de la permanente sur tout corps où $2 \neq 0$ [Val79]) et **Herbert Ryser** (la formule de la permanente qui porte son nom, [Rys63]) · Source : le préprint *VP ≠ VNP over every field*, publié par Anthropic avec sa formalisation Lean ([anthropics/formal-math](https://github.com/anthropics/formal-math), projet `vp-vnp`, commit `11b6c7e3`, 23 novembre 2026)
 
-**Navigation** : [Index de la série](README.md) | [05 — Compter est plus dur que vérifier](Complexity-05-CountingHarder-Permanent-Python.ipynb) | [05, version C#](Complexity-05-CountingHarder-Permanent-CSharp.ipynb) | [05b — La permanente, frontière quantique](Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb) | [05b, version C#](Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-CSharp.ipynb) | [05c, version C#](Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-CSharp.ipynb)
+**Navigation** : [Index de la série](README.md) | [05 — Compter est plus dur que vérifier](Complexity-05-CountingHarder-Permanent-Python.ipynb) | [05, version C#](Complexity-05-CountingHarder-Permanent-CSharp.ipynb) | [05b — La permanente, frontière quantique](Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb) | [05b, version C#](Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-CSharp.ipynb) | [05c, version C#](Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-CSharp.ipynb) | [05c, version Rust](Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Rust.ipynb)
 
-> **Bandeau d'honnêteté.** Ce carnet sépare quatre choses qui se ressemblent et ne se valent pas : ce que nous **calculons ici** (des circuits arithmétiques réels et leurs comptes de portes), l'**énoncé formel** publié par les auteurs (lu au commit `11b6c7e3c927df2658f513b6b68ea7f8929c62c5`, cité verbatim au §10), leur **annonce** dans l'article (copie archivée au gisement, voir les références), et la **vérification indépendante** de la preuve — que nous ne faisons pas, et que les auteurs eux-mêmes déclarent non faite par un mathématicien humain (« No human mathematician has checked the proofs. », p. 11, et annexe Q, p. 66). Rien ici n'établit que P ≠ NP : l'énoncé séparé est algébrique, et ses auteurs écrivent eux-mêmes qu'il ne tranche pas la question booléenne (p. 1). Aucun `lake build` n'est lancé sur ce dépôt.",,,,,,,,de88f21b26dff2e7,,,,,,,,,,,,,,,
+> **Bandeau d'honnêteté.** Ce carnet sépare quatre choses qui se ressemblent et ne se valent pas : ce que nous **calculons ici** (des circuits arithmétiques réels et leurs comptes de portes), l'**énoncé formel** publié par les auteurs (lu au commit `11b6c7e3c927df2658f513b6b68ea7f8929c62c5`, cité verbatim au §10), leur **annonce** dans l'article (copie archivée au gisement, voir les références), et la **vérification indépendante** de la preuve — que nous ne faisons pas, et que les auteurs eux-mêmes déclarent non faite par un mathématicien humain (« No human mathematician has checked the proofs. », p. 11, et annexe Q, p. 66). Rien ici n'établit que P ≠ NP : l'énoncé séparé est algébrique, et ses auteurs écrivent eux-mêmes qu'il ne tranche pas la question booléenne (p. 1). Aucun `lake build` n'est lancé sur ce dépôt.",,,,,,,,a39b74c9619e61b3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb,3bd282c3,markdown,fr,29573fd954fb9b4e,"## 0. Pourquoi ce carnet
 
 Le palier [05](Complexity-05-CountingHarder-Permanent-Python.ipynb) a posé le fait central : la **permanente** d'une matrice compte ses couplages parfaits pondérés, et ce comptage est #P-complet, là où le **déterminant** — la même somme, mais signée — se calcule en temps polynomial. [05b](Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb) en a tiré la frontière quantique : la même permanente, au cœur du `BosonSampling` d'Aaronson et Arkhipov (2011).
@@ -39218,7 +39220,7 @@ Quatre passages de l'article portent la limite et la portée du résultat, et no
 Ce que l'article déclare, en revanche, sur le versant machine : Lean 4.33.1 et Mathlib au commit `0df444a360e…` ; aucun `sorry` hors `Challenge.lean` ; aucun axiome au-delà des trois permis ; et, pour le contrôle (Q.1, p. 66) : « Comparator accepted them against Challenge.lean, rechecking the proofs with Lean's kernel and with the independently written checker nanoda. » C'est une mesure sur la **forme**, pas sur le **sens** — et c'est exactement la distinction que la série répète depuis [03d](Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb).
 
 > **Approfondissement** : la suite de cette section est en **annexe A** — « Section 11 : la chaîne de confiance, pièce par pièce ».",,,,,,,,53850948c71f0302,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb,2b581435,markdown,fr,0b9dcabf2341592e,"## 12. Exercices
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb,2b581435,markdown,fr,8e3f5f2b7c294435,"## 12. Exercices
 
 Les trois exercices suivants ne sont pas résolus par le carnet : le code s'arrête à un message et rend `None`. Ils demandent chacun de construire quelque chose que le carnet n'a pas construit, et de le **confronter** à ce qu'il a mesuré.
 
@@ -39226,7 +39228,7 @@ Les trois exercices suivants ne sont pas résolus par le carnet : le code s'arr�
 
 Écrire `couplages_parfaits(A)` qui, pour une matrice à coefficients 0 ou 1, rend la liste de tous les couplages parfaits du graphe biparti correspondant, chaque couplage étant donné comme une liste de couples `(i, j)`. Vérifier ensuite que le **nombre** de couplages égale `permanente_par_definition(A, Anneau(0))` pour quelques matrices 0/1 — c'est l'identité que le §2 illustre sur la matrice `B`, où l'on lit deux couplages parfaits et une permanente égale à 2.
 
-C'est ce pont que la série voisine développe : [ANALYSE-12](../../../SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) le présente tel que le lac [`assignment_lean`](../../../GameTheory/assignment_lean/README.md) le formalise (`card_eq_permanent`), et [Coalitions-04](../../../GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb) en fait un algorithme d'affectation.",,,,,,,,0b9dcabf2341592e,,,,,,,,,,,,,,,
+C'est ce pont que la série voisine développe : [ANALYSE-12](../../Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) le présente tel que le lac [`assignment_lean`](../../../GameTheory/assignment_lean/README.md) le formalise (`card_eq_permanent`), et [Coalitions-04](../../../GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb) en fait un algorithme d'affectation.",,,,,,,,8e3f5f2b7c294435,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb,750ecac5,code,fr,8cfb0dae4546ba04,"def couplages_parfaits(A):
     """"""Liste des couplages parfaits d'une matrice 0/1, chacun comme une liste de couples (i, j).
 
@@ -39241,11 +39243,11 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanen
 
 print(""couplages_parfaits([[0, 1, 1], [1, 0, 1], [1, 1, 0]]) ->"", couplages_parfaits([[0, 1, 1], [1, 0, 1], [1, 1, 0]]))
 print(""resultat attendu quand l'exercice est fait : une liste de deux couplages"")",,,,,,,,8cfb0dae4546ba04,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb,972aa6d1,markdown,fr,3495074efb60eaa8,"### Exercice 2 — La permanente par Ryser, sans circuit
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb,972aa6d1,markdown,fr,06bc752cf641ea84,"### Exercice 2 — La permanente par Ryser, sans circuit
 
 Écrire `permanente_ryser(A, anneau)` qui applique **directement** l'identité du §5, sans construire de circuit : sommer sur les sous-ensembles non vides de colonnes, multiplier les sommes de lignes, appliquer le signe. Confronter le résultat à `permanente_par_definition` sur quelques matrices aléatoires, dans $\mathbb{Z}$ puis dans $\mathbb{F}_3$.
 
-Deux pièges de signe guettent : le facteur global $(-1)^m$, et le signe $(-1)^{|S|}$. Les oublier ne se voit pas sur les petites matrices symétriques — se tester d'abord sur une matrice triangulaire, dont on connaît la permanente (le produit de la diagonale).",,,,,,,,3495074efb60eaa8,,,,,,,,,,,,,,,
+Deux pièges de signe guettent : le facteur global $(-1)^m$, et le signe $(-1)^{|S|}$. Les oublier se voit déjà sur une petite matrice symétrique $2 \times 2$ : sur $A = \begin{pmatrix} 1 & 2 \\ 2 & 1 \end{pmatrix}$, la somme sur les sous-ensembles sans le signe $(-1)^{|S|}$ ne rend pas la permanente ; le facteur global $(-1)^m$, lui, se voit à $m$ impair (matrice identité $3 \times 3$). Se tester d'abord sur une matrice triangulaire, dont on connaît la permanente (le produit de la diagonale).",,,,,,,,06bc752cf641ea84,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb,2361883b,code,fr,6d7e1e6e2af80f7c,"def permanente_ryser(A, anneau: Anneau):
     """"""Permanente par la formule de Ryser, sans circuit.
 
@@ -39347,15 +39349,15 @@ Non — c'est le piège du §9. Dans le terme du certificat, $g(A, e) = \prod_i 
 Non, à aucun moment. Il lit `Statement.lean` au commit cité et cite l'article ; il ne compile pas, ne rejoue pas la preuve, et ne juge pas si les énoncés formels disent ce qu'ils prétendent. L'annexe Q rapporte que les propositions ont été acceptées par le noyau de Lean et par `nanoda` — « Comparator accepted them against Challenge.lean, rechecking the proofs with Lean's kernel and with the independently written checker nanoda. » (p. 66) — et ajoute qu'aucun mathématicien humain n'a vérifié le développement. C'est une **citation** de ce que les auteurs rapportent, au même titre que le reste.
 
 </details>",,,,,,,,42eb234d9a41ae7d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb,502b7ce6,markdown,fr,1686b028aaea2ef6,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb,502b7ce6,markdown,fr,9e007d57f0a53a7f,"## Pour aller plus loin
 
 - [05 — Compter est plus dur que vérifier](Complexity-05-CountingHarder-Permanent-Python.ipynb) et sa [version C#](Complexity-05-CountingHarder-Permanent-CSharp.ipynb) : la permanente comme comptage #P-complet — le palier dont celui-ci part.
 - [05b — La permanente, frontière quantique](Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb) et sa [version C#](Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-CSharp.ipynb) : la même permanente au cœur d'un protocole quantique, le `BosonSampling` d'Aaronson et Arkhipov (2011).
-- [ANALYSE-12 — Compter les couplages parfaits](../../../SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) : le pont que l'exercice 1 fait calculer, relu de près — le théorème `card_eq_permanent` du lac [`assignment_lean`](../../../GameTheory/assignment_lean/README.md), ses signatures et ses axiomes.
+- [ANALYSE-12 — Compter les couplages parfaits](../../Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) : le pont que l'exercice 1 fait calculer, relu de près — le théorème `card_eq_permanent` du lac [`assignment_lean`](../../../GameTheory/assignment_lean/README.md), ses signatures et ses axiomes.
 - [Coalitions-04 — L'algorithme de Kuhn-Munkres](../../../GameTheory/Coalitions/Coalitions-04-Munkres-Affectation-Python.ipynb) et [Coalitions-05 — Le lake `assignment_lean` par son certificat](../../../GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb) : sur le même ensemble de permutations, on cherche celle de coût minimal au lieu de les compter. C'est un problème d'optimisation, pas un comptage : sa dualité ne dit rien du nombre de couplages. Coalitions-05 précise elle-même que le module `Counting` du lac — le pont permanent ↔ cardinal — est hors de sa chaîne.
 - [Sudoku-15 — Résolution probabiliste](../../../Sudoku/Sudoku-15-Infer-Python.ipynb) et sa [version C#](../../../Sudoku/Sudoku-15-Infer-CSharp.ipynb) : la formule de Ryser du §5, appliquée à des mineurs 8×8. Un facteur « toutes différentes » d'arité 9 y calcule ses messages exacts par une permanente : elle **somme** les affectations valides, là où la méthode hongroise en **maximise** une.
 - [App-21 — Voice leading minimal par affectation](../../../Search/Part3-Cas-pratiques/App-21-VoiceLeading-Python.ipynb) et sa [version C#](../../../Search/Part3-Cas-pratiques/App-21-VoiceLeading-CSharp.ipynb) : la même affectation de coût minimal, entre deux accords — les coefficients sont des coûts musicaux, et l'on n'y évalue aucune permanente.
-- [03d — La réfutation annoncée de l'ETH](Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb) : le même exercice de lecture — une annonce, des formalisations, et pour chaque phrase son niveau — appliqué à un autre résultat.",,,,,,,,1686b028aaea2ef6,,,,,,,,,,,,,,,
+- [03d — La réfutation annoncée de l'ETH](Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb) : le même exercice de lecture — une annonce, des formalisations, et pour chaque phrase son niveau — appliqué à un autre résultat.",,,,,,,,9e007d57f0a53a7f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb,annexes-intro,markdown,fr,49d8f32211373dbc,"## Annexes
 
 La lecture principale s'arrête aux sections 1 à 13. Les approfondissements qu'elle n'a pas besoin de traverser sont regroupés ici, un par annexe ; chaque cellule du corps renvoie à la sienne.
@@ -41634,17 +41636,18 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-Classica
 Le contraste avec le [07c](Complexity-07c-LeBilanMathocalypse-Python.ipynb) est instructif. Là, la vague OpenAI publiait **372 résultats bruts** et la communauté triait. Ici, le manuscrit est **un seul**, revendiqué, et Khurana — qui a passé trois ans sur la question — écrit « *As I work through it, much of it feels familiar* » : la construction (récursion sur des unitaires plus petites, réécriture des unitaires denses en quasi-isométries à lignes creuses) **reconnaît** les chemins qu'elle avait explorés, souvent « close, only for something to break a few days later ».
 
 Ce que le manuscrit change *s'il tient* : la synthèse unitaire est positive, la dureté quantique se recale sur la dureté classique (section 3), et les unitaires pseudo-aléatoires trouvent une nouvelle voie. Ce qu'il ne change pas *tant qu'il n'est pas vérifié* : rien n'est un théorème. Le carnet distingue — c'est la leçon épistémique du 07c, appliquée à un cas unique.",,,,,,,,64e634a13306cc9e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-ClassicalAtHeart-CSharp.ipynb,e52b97c1,markdown,fr,f03ead703d08c3c2,"## Gap Mathlib
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-ClassicalAtHeart-CSharp.ipynb,e52b97c1,markdown,fr,b8926565eba2d35e,"## Gap Mathlib
 
 À la date de rédaction (14/10/2026), la synthèse unitaire n'a aucune formalisation référencée dans ce dépôt — le manuscrit OpenAI est récent, sa vérification humaine est en cours, et l'arbitrage du pli 1 de l'EPIC **#19898** (09/10/2026) classe la synthèse unitaire en **non-distillation écrite** (motif : aucun lac du dépôt ne porte la théorie correspondante — un pli exige un socle de lac à confronter). La veille formelle vit donc dans cette série-ci, pas dans un module à venir ; si un lac porte un jour la théorie, cet encart se rouvrira. Pour la complexité quantique stabilisatrice déjà exécutée, l'ancre reste le [06b](Complexity-06b-AaronsonGottesman-Dequantification-Python.ipynb).
 
-**État au 2026-11-23.** Le verdict du 09/10 tient pour la synthèse unitaire : les livraisons formelles de la vague d'octobre 2026 — [ANALYSE-06 à ANALYSE-12](../../../SymbolicAI/Lean/Analyse/README.md) (sensibilité, percolation, Ramsey, tuilage, comptage de matching, synthèse transverse) — couvrent d'autres théories de la même vague, pas celle de ce carnet. Le gap est désormais un trou précis dans un programme de formalisation actif, pas l'absence d'un programme.
-",,,,,,,,f03ead703d08c3c2,,,,,,,,,,,,,,,
+**État au 2026-11-23.** Le verdict du 09/10 tient pour la synthèse unitaire : les livraisons formelles de la vague d'octobre 2026 — [ANALYSE-06 à ANALYSE-12](../../Mathematiques/Analyse/README.md) (sensibilité, percolation, Ramsey, tuilage, comptage de matching, synthèse transverse) — couvrent d'autres théories de la même vague, pas celle de ce carnet. Le gap est désormais un trou précis dans un programme de formalisation actif, pas l'absence d'un programme.
+",,,,,,,,b8926565eba2d35e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-ClassicalAtHeart-CSharp.ipynb,52ad4c37,markdown,fr,6357a10715aa4c40,"## Exercice 1 — préparer un état par permutation
 
 La section 5 montre qu'une permutation de base **place le support** d'un état cible : elle envoie un état de base sur un état de base et ne fabrique aucune superposition ; les amplitudes restent une donnée de la description classique. Écrire `PrepareParPermutation(n, cible)` qui retourne la permutation (liste d'indices) envoyant $|0\rangle$ sur le premier indice du support de `cible`, avec les amplitudes à reporter sur chacun des indices du support.
 ",,,,,,,,6357a10715aa4c40,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-ClassicalAtHeart-CSharp.ipynb,f8a81471,code,fr,449021d0ce9da09f,"using System;
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-ClassicalAtHeart-CSharp.ipynb,f8a81471,code,fr,de55dda7c5805818,"#nullable enable annotations
+using System;
 
 int[]? PrepareParPermutation(int n, double[] cible)
 {
@@ -41659,11 +41662,12 @@ int[]? PrepareParPermutation(int n, double[] cible)
 // retourne une permutation dont la premiere entree est le premier indice du support (3 ou 7)
 // et les amplitudes [0.5, sqrt(0.75)] sur les bons indices.
 var exo1 = PrepareParPermutation(3, new double[] { 0, 0, 0, 0.5, 0, 0, 0, Math.Sqrt(0.75) });
-Console.WriteLine($""Exercice 1 : PrepareParPermutation(3, cible) = {(exo1 == null ? ""null (stub a completer)"" : ""complet"")}"");",,,,,,,,449021d0ce9da09f,,,,,,,,,,,,,,,
+Console.WriteLine($""Exercice 1 : PrepareParPermutation(3, cible) = {(exo1 == null ? ""null (stub a completer)"" : ""complet"")}"");",,,,,,,,de55dda7c5805818,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-ClassicalAtHeart-CSharp.ipynb,d3c91f3b,markdown,fr,7776408e2cac024d,"## Exercice 2 — la barrière des permutations
 
 Section 5 : une unitaire $n \times n$ complexe a $\sim n^2$ paramètres libres, une permutation n'en encode que $n!$ arrangements. Mais n! croît **plus vite** que $n^2$ : l'inégalité $n! < n^2$ ne tient qu'au tout début. Écrire `PermutationInsuffisante()` qui **montre que $n! < n^2$ ne vaut que pour $n \in \{2, 3\}$** — c'est-à-dire qui énumère les $n \geq 2$ et retourne la liste exacte de ceux où l'inégalité tient.",,,,,,,,7776408e2cac024d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-ClassicalAtHeart-CSharp.ipynb,a5c10096,code,fr,96339804701af962,"using System;
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-ClassicalAtHeart-CSharp.ipynb,a5c10096,code,fr,86760566c4cf0b27,"#nullable enable annotations
+using System;
 using System.Collections.Generic;
 
 List<int>? PermutationInsuffisante()
@@ -41681,7 +41685,7 @@ List<int>? PermutationInsuffisante()
 // croit plus vite ensuite -- en NOMBRE la permutation a assez d'arrangements
 // des n=4, mais il manque la STRUCTURE (phases complexes) -- borne HRW).
 var exo2 = PermutationInsuffisante();
-Console.WriteLine($""Exercice 2 : PermutationInsuffisante() = {(exo2 == null ? ""null (stub a completer)"" : ""complet"")}"");",,,,,,,,96339804701af962,,,,,,,,,,,,,,,
+Console.WriteLine($""Exercice 2 : PermutationInsuffisante() = {(exo2 == null ? ""null (stub a completer)"" : ""complet"")}"");",,,,,,,,86760566c4cf0b27,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-ClassicalAtHeart-CSharp.ipynb,95bf156b,markdown,fr,d226b76a0676b723,"## Exercice 3 — vérifier une quasi-isométrie à lignes creuses
 
 Le manuscrit OpenAI réécrit les unitaires denses en « quasi-isométries à lignes creuses ». Écrire `EstQuasiIsometrie(M, tol=1e-9)` qui teste si une matrice $M$ vérifie $\max_{i,j} \left| (M^\dagger M - I)_{ij} \right| \leq \mathrm{tol}$ — l'écart maximal **entrée par entrée** à l'identité (une quasi-isométrie préserve presque le produit scalaire). La quantité employée est la norme du plus grand écart d'entrée, notée $\|\cdot\|_{\max}$, et non la norme d'opérateur $\|\cdot\|_\infty$ (somme de ligne maximale) : sur l'identité les deux valent zéro, sur une matrice quelconque elles diffèrent, et c'est bien $\|\cdot\|_{\max}$ que l'étape 2 de l'exercice fait calculer.",,,,,,,,d226b76a0676b723,,,,,,,,,,,,,,,
@@ -41721,14 +41725,14 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-Classica
 
 </details>
 ",,,,,,,,8d1a843b581db7dc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-ClassicalAtHeart-CSharp.ipynb,b9c6aeb9,markdown,fr,cdbfeb86b12b2dcd,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-ClassicalAtHeart-CSharp.ipynb,b9c6aeb9,markdown,fr,9f0baa6e8f641ff0,"## Pour aller plus loin
 
 - **Carnet suivant** : [Complexity-07 — Complexité de Kolmogorov bornée](Complexity-07-KolmogorovBornee-Sequences-Python.ipynb) — la série quitte le quantique pour une autre frontière : ce qu'une mémoire limitée peut encore décrire.
 - **Dans la même série** : [Complexity-07c — Le bilan mathocalypse](Complexity-07c-LeBilanMathocalypse-Python.ipynb) — les 372 résultats bruts d'OpenAI en miroir du manuscrit unique, et les trois modes de production de la preuve ; [Complexity-03c — Naviguer le Zoo](Complexity-03c-ComplexityZoo-Navigation-Python.ipynb) — la carte où lire BQP, les oracles et leurs séparations.
-- **Côté lacs** : la vague d'octobre 2026 a ses formalisations dans la série [ANALYSE](../../../SymbolicAI/Lean/Analyse/README.md) — [ANALYSE-10 — Réflexion Thurston](../../../SymbolicAI/Lean/Analyse/ANALYSE-10-Reflexion-Thurston-Python.ipynb) confronte trois thèses de 1994 aux données du dépôt et [ANALYSE-11 — Synthèse transverse](../../../SymbolicAI/Lean/Analyse/ANALYSE-11-Synthese-Transverse-Digestions-Python.ipynb) resynthétise les huit pilotes de la vague : les deux plus proches du rôle des machines que ce carnet mesure côté humain assisté.
+- **Côté lacs** : la vague d'octobre 2026 a ses formalisations dans la série [ANALYSE](../../Mathematiques/Analyse/README.md) — [ANALYSE-10 — Réflexion Thurston](../../Mathematiques/Analyse/ANALYSE-10-Reflexion-Thurston-Python.ipynb) confronte trois thèses de 1994 aux données du dépôt et [ANALYSE-11 — Synthèse transverse](../../Mathematiques/Analyse/ANALYSE-11-Synthese-Transverse-Digestions-Python.ipynb) resynthétise les huit pilotes de la vague : les deux plus proches du rôle des machines que ce carnet mesure côté humain assisté.
 - **Carnet voisin d'une autre série** : [Constructeur-01 — Les lois comme tâches possibles ou impossibles](../../Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb) — la même question, formulée en tâches : quelles transformations sont possibles, lesquelles impossibles ? Le présent carnet en pose une instance (l'oracle classique comme constructeur), et Constructeur-01 donne le cadre où la réponse se formule.
 - **Lectures** : la borne Huang-Ramkumar-Wright et le manuscrit de synthèse unitaire sont cités et cadrés aux §4-6 du présent carnet — la veine vit en prose mesurée, conformément à l'arbitrage #19898 ; la publication « Classical at heart » de Khurana, source primaire du carnet, est archivée au gisement partagé (chemin cité en tête de ce carnet).
-",,,,,,,,cdbfeb86b12b2dcd,,,,,,,,,,,,,,,
+",,,,,,,,9f0baa6e8f641ff0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-ClassicalAtHeart-Python.ipynb,5efc80cb,markdown,fr,7cc26c8042a8f532,"# « Classical at heart » — quand l'oracle classique implémente l'opération quantique
 
 **Série Complexity — accrétion 06c** · Public : **Recherche** · Hommage fondateur : **Dakshita Khurana** (« Classical at heart », 8/10/2026) — avec Scott Aaronson & Greg Kuperberg (qui posent le problème), Lombardi-Ma-Wright (la conjecture adverse), Nehoran-Yuen et Huang-Ramkumar-Wright (les deux préprints simultanés)
@@ -41736,8 +41740,8 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-Classica
 Trois ans de la vie de recherche de Dakshita Khurana tiennent dans une question : **un oracle classique qui permet de préparer n'importe quel état quantique permet-il aussi d'implémenter n'importe quelle opération quantique ?** Le 8 octobre 2026 — deux jours après la vague OpenAI (cf. [07c](Complexity-07c-LeBilanMathocalypse-Python.ipynb)) — elle écrit que la réponse vient d'être **revendiquée positive**, par un manuscrit d'OpenAI qu'elle lit « en cours de vérification ». Ce carnet fait comprendre la question, ce que la réponse change pour la cryptographie quantique, et ce que le récit dit de la science avec les machines.
 
 **Conventions de la série** : chaque fait est **Mesuré** (sortie de ce carnet) ou **Cité** (source nominative). La distinction d'honnêteté épistémique est écrite dès l'intro : la résolution d'OpenAI est une **revendication en cours de vérification**, pas un théorème établi — la source elle-même dit « a manuscript *claiming* a positive solution » et « *If it holds* ». Source primaire archivée au gisement : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Symbolic\AI and Mathematics - the October 2026 Release and its Reception\2026 - Khurana - Classical at heart (dakshitakhurana.substack.com, OA).html`.",,,,,,,,7cc26c8042a8f532,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-ClassicalAtHeart-Python.ipynb,06cnav01,markdown,fr,557b6909d281e57a,"**Navigation** : [<< Complexity-06b — Déquantifier les suprématies](Complexity-06b-AaronsonGottesman-Dequantification-Python.ipynb) | [Index de la série](README.md) | [Version C#](Complexity-06c-ClassicalAtHeart-CSharp.ipynb) | [Complexity-06d — La variable influente →](Complexity-06d-AaronsonAmbainis-VariableInfluente-Python.ipynb) | [Complexity-07 — Complexité de Kolmogorov bornée →](Complexity-07-KolmogorovBornee-Sequences-Python.ipynb)
-",,,,,,,,557b6909d281e57a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-ClassicalAtHeart-Python.ipynb,06cnav01,markdown,fr,d670bf7bf9b104c6,"**Navigation** : [<< Complexity-06b — Déquantifier les suprématies](Complexity-06b-AaronsonGottesman-Dequantification-Python.ipynb) | [Index de la série](README.md) | [Version C#](Complexity-06c-ClassicalAtHeart-CSharp.ipynb) | [Complexity-06d — La variable influente →](Complexity-06d-AaronsonAmbainis-VariableInfluente-Python.ipynb) | [Complexity-07 — Complexité de Kolmogorov bornée →](Complexity-07-KolmogorovBornee-Sequences-Python.ipynb) | [Version Rust](Complexity-06c-ClassicalAtHeart-Rust.ipynb)
+",,,,,,,,d670bf7bf9b104c6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-ClassicalAtHeart-Python.ipynb,560292fe,markdown,fr,1ecafb32d241a6ee,"## 1. La question — préparer un état vs implémenter une opération
 
 Le problème de la **synthèse unitaire** (Aaronson-Kuperberg 2007) tient en une asymétrie. On sait depuis longtemps : avec l'accès à la bonne fonction classique $f$ (un oracle), un ordinateur quantique peut **préparer efficacement n'importe quel état quantique** $|0\rangle \mapsto \sum_x \alpha_x |x\rangle$. La question posée demande **plus** : le même type d'accès permet-il aussi d'**implémenter efficacement n'importe quelle opération unitaire** $U$ — pas seulement préparer un état, mais *agir* sur un état arbitraire ?
@@ -41823,12 +41827,12 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-Classica
 Le contraste avec le [07c](Complexity-07c-LeBilanMathocalypse-Python.ipynb) est instructif. Là, la vague OpenAI publiait **372 résultats bruts** et la communauté triait. Ici, le manuscrit est **un seul**, revendiqué, et Khurana — qui a passé trois ans sur la question — écrit « *As I work through it, much of it feels familiar* » : la construction (récursion sur des unitaires plus petites, réécriture des unitaires denses en quasi-isométries à lignes creuses) **reconnaît** les chemins qu'elle avait explorés, souvent « close, only for something to break a few days later ».
 
 Ce que le manuscrit change *s'il tient* : la synthèse unitaire est positive, la dureté quantique se recale sur la dureté classique (section 3), et les unitaires pseudo-aléatoires trouvent une nouvelle voie. Ce qu'il ne change pas *tant qu'il n'est pas vérifié* : rien n'est un théorème. Le carnet distingue — c'est la leçon épistémique du 07c, appliquée à un cas unique.",,,,,,,,64e634a13306cc9e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-ClassicalAtHeart-Python.ipynb,9858c595,markdown,fr,f03ead703d08c3c2,"## Gap Mathlib
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-ClassicalAtHeart-Python.ipynb,9858c595,markdown,fr,b8926565eba2d35e,"## Gap Mathlib
 
 À la date de rédaction (14/10/2026), la synthèse unitaire n'a aucune formalisation référencée dans ce dépôt — le manuscrit OpenAI est récent, sa vérification humaine est en cours, et l'arbitrage du pli 1 de l'EPIC **#19898** (09/10/2026) classe la synthèse unitaire en **non-distillation écrite** (motif : aucun lac du dépôt ne porte la théorie correspondante — un pli exige un socle de lac à confronter). La veille formelle vit donc dans cette série-ci, pas dans un module à venir ; si un lac porte un jour la théorie, cet encart se rouvrira. Pour la complexité quantique stabilisatrice déjà exécutée, l'ancre reste le [06b](Complexity-06b-AaronsonGottesman-Dequantification-Python.ipynb).
 
-**État au 2026-11-23.** Le verdict du 09/10 tient pour la synthèse unitaire : les livraisons formelles de la vague d'octobre 2026 — [ANALYSE-06 à ANALYSE-12](../../../SymbolicAI/Lean/Analyse/README.md) (sensibilité, percolation, Ramsey, tuilage, comptage de matching, synthèse transverse) — couvrent d'autres théories de la même vague, pas celle de ce carnet. Le gap est désormais un trou précis dans un programme de formalisation actif, pas l'absence d'un programme.
-",,,,,,,,f03ead703d08c3c2,,,,,,,,,,,,,,,
+**État au 2026-11-23.** Le verdict du 09/10 tient pour la synthèse unitaire : les livraisons formelles de la vague d'octobre 2026 — [ANALYSE-06 à ANALYSE-12](../../Mathematiques/Analyse/README.md) (sensibilité, percolation, Ramsey, tuilage, comptage de matching, synthèse transverse) — couvrent d'autres théories de la même vague, pas celle de ce carnet. Le gap est désormais un trou précis dans un programme de formalisation actif, pas l'absence d'un programme.
+",,,,,,,,b8926565eba2d35e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-ClassicalAtHeart-Python.ipynb,0f7b2d1f,markdown,fr,57719c6a4aed2a64,"## Exercice 1 — préparer un état par permutation
 
 La section 5 montre qu'une permutation de base **place le support** d'un état cible : elle envoie un état de base sur un état de base et ne fabrique aucune superposition ; les amplitudes restent une donnée de la description classique. Écrire `prepare_par_permutation(n, cible)` qui retourne la permutation (liste d'indices) envoyant $|0\rangle$ sur le premier indice du support de `cible`, avec les amplitudes à reporter sur chacun des indices du support.
@@ -41893,15 +41897,16 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-Classica
 
 </details>
 ",,,,,,,,8d1a843b581db7dc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-ClassicalAtHeart-Python.ipynb,fin-plus-06c,markdown,fr,521cc0d161557c09,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06c-ClassicalAtHeart-Python.ipynb,fin-plus-06c,markdown,fr,e1544f8c21bd2485,"## Pour aller plus loin
 
 - **Accrétion suivante** : [Complexity-06d — Aaronson & Ambainis, la variable influente](Complexity-06d-AaronsonAmbainis-VariableInfluente-Python.ipynb) — les polynômes multilinéaires prennent le relais du modèle de Clifford : où se concentre l'influence d'une variable sur une fonction booléenne quantique.
 - **Carnet suivant** : [Complexity-07 — Complexité de Kolmogorov bornée](Complexity-07-KolmogorovBornee-Sequences-Python.ipynb) — la série quitte le quantique pour une autre frontière : ce qu'une mémoire limitée peut encore décrire.
+- **Version Rust** → [Complexity-06c-ClassicalAtHeart-Rust](Complexity-06c-ClassicalAtHeart-Rust.ipynb) — le même carnet, porté en Rust.
 - **Dans la même série** : [Complexity-07c — Le bilan mathocalypse](Complexity-07c-LeBilanMathocalypse-Python.ipynb) — les 372 résultats bruts d'OpenAI en miroir du manuscrit unique, et les trois modes de production de la preuve ; [Complexity-03c — Naviguer le Zoo](Complexity-03c-ComplexityZoo-Navigation-Python.ipynb) — la carte où lire BQP, les oracles et leurs séparations.
-- **Côté lacs** : la vague d'octobre 2026 a ses formalisations dans la série [ANALYSE](../../../SymbolicAI/Lean/Analyse/README.md) — [ANALYSE-10 — Réflexion Thurston](../../../SymbolicAI/Lean/Analyse/ANALYSE-10-Reflexion-Thurston-Python.ipynb) confronte trois thèses de 1994 aux données du dépôt et [ANALYSE-11 — Synthèse transverse](../../../SymbolicAI/Lean/Analyse/ANALYSE-11-Synthese-Transverse-Digestions-Python.ipynb) resynthétise les huit pilotes de la vague : les deux plus proches du rôle des machines que ce carnet mesure côté humain assisté.
+- **Côté lacs** : la vague d'octobre 2026 a ses formalisations dans la série [ANALYSE](../../Mathematiques/Analyse/README.md) — [ANALYSE-10 — Réflexion Thurston](../../Mathematiques/Analyse/ANALYSE-10-Reflexion-Thurston-Python.ipynb) confronte trois thèses de 1994 aux données du dépôt et [ANALYSE-11 — Synthèse transverse](../../Mathematiques/Analyse/ANALYSE-11-Synthese-Transverse-Digestions-Python.ipynb) resynthétise les huit pilotes de la vague : les deux plus proches du rôle des machines que ce carnet mesure côté humain assisté.
 - **Carnet voisin d'une autre série** : [Constructeur-01 — Les lois comme tâches possibles ou impossibles](../../Physique/Constructeur/Constructeur-01-Lois-Comme-Taches-Python.ipynb) — la même question, formulée en tâches : quelles transformations sont possibles, lesquelles impossibles ? Le présent carnet en pose une instance (l'oracle classique comme constructeur), et Constructeur-01 donne le cadre où la réponse se formule.
 - **Lectures** : la borne Huang-Ramkumar-Wright et le manuscrit de synthèse unitaire sont cités et cadrés aux §4-6 du présent carnet — la veine vit en prose mesurée, conformément à l'arbitrage #19898 ; la publication « Classical at heart » de Khurana, source primaire du carnet, est archivée au gisement partagé (chemin cité en tête de ce carnet).
-",,,,,,,,521cc0d161557c09,,,,,,,,,,,,,,,
+",,,,,,,,e1544f8c21bd2485,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-CSharp.ipynb,intro-06d,markdown,fr,72640b45b340f2c9,"# La structure est nécessaire — C# — la conjecture d'Aaronson–Ambainis, prouvée et formalisée
 
 **Série Complexity — accrétion 06d** · Public : **Recherche** · Hommage fondateur : **Scott Aaronson & Andris Ambainis** (*The need for structure in quantum speedups*, 2014) — et **David Turturean / Physical Superintelligence** (preprint 2026, formalisation Lean 4, dépôt `physical-superintelligence/aaronson-ambainis`)
@@ -42595,10 +42600,10 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-Aaronson
 (**Cité** : AA14, théorème 22, énoncé sous l'hypothèse de la conjecture, désormais démontrée.) Le gain est asymptotique : chaque requête fait baisser l'influence totale attendue d'au moins $w(\varepsilon^2\delta/2T)$, l'influence que la conjecture garantit au seuil, d'où un nombre attendu d'itérations au plus $\mathrm{Inf}[p_0]/w(\varepsilon^2\delta/2T) \le 2T/w(\varepsilon^2\delta/2T)$ — une quantité qui dépend de $T$, $\varepsilon$ et $\delta$, **pas de $n$**. C'est quand $n$ croît à $T$ fixé que la profondeur se détache de $n$ ; nos bancs à $n \le 12$ n'en montrent que la garantie d'exactitude. Notre $w_{\min}$ est la version mesurée de ce $w$ : la plus petite influence effectivement interrogée.
 
 Le lien avec le [06](Complexity-06-Simuler-Circuit-Quantique-Classiquement-Python.ipynb) de la série passe par une distinction : le théorème 22 borne le nombre de **requêtes** à l'entrée, pas le **temps** de calcul. Notre algorithme C calcule $p$ sur les $2^n$ points pour restreindre sa variance — un coût de simulation que le théorème ne compte pas, et qui est précisément l'objet du 06. AA14 n'obtient le temps polynomial qu'au théorème 24, sous l'hypothèse supplémentaire $\mathsf{P} = \mathsf{P}^{\#\mathsf{P}}$. La conjecture dit qu'il suffit de lire quelques variables, celles qui portent la variance ; elle ne dit pas qu'il est facile de savoir lesquelles.",,,,,,,,d6c11f6183176339,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-CSharp.ipynb,huang-intro,markdown,fr,0e8260b9e785feb2,"## 9. Contrepoint Huang — l'autre direction sur le même cube
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-CSharp.ipynb,huang-intro,markdown,fr,d1fdd8e55f8954fe,"## 9. Contrepoint Huang — l'autre direction sur le même cube
 
-Notre lac [`sensitivity_lean`](../../../SymbolicAI/Lean/sensitivity_lean/README.md) (extraction de `Archive/Sensitivity.lean`, pins v4.33.0 — **identiques à ceux du dépôt PSI**) porte le théorème de Huang (2019) : le degré est dominé par la sensibilité, $\deg(f) \le s(f)^2$. Aaronson–Ambainis est l'autre sens : un **bas** degré force une **haute** influence. Lu ensemble sur une même fonction booléenne : Huang dit qu'une fonction peu sensible est simple, AA qu'une fonction de bas degré ne peut pas cacher sa variance. Le carnet [ANALYSE-06](../../../SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb) (Cité, §4 « Ce que le lac ne contient pas ») rappelle les maillons non formalisés : l'équivalence de Gotsman–Linial et la borne de Nisan–Szegedy ($bs \le 2\deg^2$) ne sont pas dans le lac — le dossier complet sensibilité↔degré↔influence vit entre le lac et la littérature. Ombre **Mesurée** ci-dessous : $\deg \le s^2$ sur les familles booléennes du §3.
-",,,,,,,,0e8260b9e785feb2,,,,,,,,,,,,,,,
+Notre lac [`sensitivity_lean`](../../../SymbolicAI/Lean/sensitivity_lean/README.md) (extraction de `Archive/Sensitivity.lean`, pins v4.33.0 — **identiques à ceux du dépôt PSI**) porte le théorème de Huang (2019) : le degré est dominé par la sensibilité, $\deg(f) \le s(f)^2$. Aaronson–Ambainis est l'autre sens : un **bas** degré force une **haute** influence. Lu ensemble sur une même fonction booléenne : Huang dit qu'une fonction peu sensible est simple, AA qu'une fonction de bas degré ne peut pas cacher sa variance. Le carnet [ANALYSE-06](../../Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb) (Cité, §4 « Ce que le lac ne contient pas ») rappelle les maillons non formalisés : l'équivalence de Gotsman–Linial et la borne de Nisan–Szegedy ($bs \le 2\deg^2$) ne sont pas dans le lac — le dossier complet sensibilité↔degré↔influence vit entre le lac et la littérature. Ombre **Mesurée** ci-dessous : $\deg \le s^2$ sur les familles booléennes du §3.
+",,,,,,,,d1fdd8e55f8954fe,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-CSharp.ipynb,huang-table,code,fr,70ad35429824c8d1,"// Le même cube permet de comparer degré et sensibilité sur chaque famille booléenne.
 foreach (var(nom, p)in Familles(6))
 {
@@ -42615,23 +42620,23 @@ foreach (var(nom, p)in Familles(6))
     Console.WriteLine($""{nom, -16} s={max}, s²={max * max}, degré={d}, sensibilité moyenne={sens.Average():F3}"");
 }
 ",,,,,,,,70ad35429824c8d1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-CSharp.ipynb,lecture-huang,markdown,fr,67450c40cce4f3e1,"## Lecture du résultat — deux théorèmes, deux directions, un seul cube
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-CSharp.ipynb,lecture-huang,markdown,fr,a00f50f85b4a064c,"## Lecture du résultat — deux théorèmes, deux directions, un seul cube
 
 (**Mesuré**.) $\deg \le s^2$ partout, avec égalité pour le dictateur ($s = 1$, $\deg = 1$) — le même cas d'égalité que l'inégalité bilatérale du §7, et ce n'est pas un hasard : le dictateur est la fonction la plus concentrée du cube, celle où une seule coordonnée porte tout.
 
 La colonne de sensibilité moyenne recoupe, famille par famille, la colonne $\sum \mathrm{Inf}$ du tableau du §3 ($1{,}000$ ; $0{,}750$ ; $0{,}188$ ; $2{,}000$ ; $4{,}000$ ; $1{,}500$ ; $1{,}875$ ; $1{,}688$ ; $2{,}000$). C'est une identité, pas une coïncidence : pour une fonction booléenne, $(p(x) - p(x^i))^2$ vaut $1$ exactement quand $x$ est sensible en $i$, donc $\mathrm{Inf}_i[p]$ est la probabilité d'être sensible en $i$, et $\sum_i \mathrm{Inf}_i[p]$ est la sensibilité moyenne. Les deux théorèmes parlent donc du même nombre : Huang borne le degré par la sensibilité **maximale**, AA minore l'influence **maximale** d'une fonction de bas degré, et la sensibilité **moyenne** — l'influence totale — est le pont entre les deux.
 
-La comparaison des deux dépôts devient alors littérale : même Mathlib, même version d'outil, deux théorèmes miroirs. Les carnets [Lean-12 — Sensitivity Theorem](../../../SymbolicAI/Lean/Lean-12-Sensitivity-Theorem-Lean-Python.ipynb) et [ANALYSE-06b](../../../SymbolicAI/Lean/Analyse/ANALYSE-06b-Sensibilite-2026-Lean.ipynb) développent le versant lac ; ce carnet referme le versant influence.
-",,,,,,,,67450c40cce4f3e1,,,,,,,,,,,,,,,
+La comparaison des deux dépôts devient alors littérale : même Mathlib, même version d'outil, deux théorèmes miroirs. Les carnets [Lean-12 — Sensitivity Theorem](../../../SymbolicAI/Lean/Lean-12-Sensitivity-Theorem-Lean-Python.ipynb) et [ANALYSE-06b](../../Mathematiques/Analyse/ANALYSE-06b-Sensibilite-2026-Lean.ipynb) développent le versant lac ; ce carnet referme le versant influence.
+",,,,,,,,a00f50f85b4a064c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-CSharp.ipynb,provenance,markdown,fr,71214fc1e5e15ab7,"## 10. Provenance — une preuve produite par des modèles, vérifiée par des machines, provenance rapportée
 
 L'aveu du papier (Cité : section de divulgation, rapportée par le Python comme lue dans sa copie archivée) est sans ambiguïté : les énoncés mathématiques ont été produits par des modèles d'IA (le papier nomme un modèle Anthropic non public) animant un harnais de recherche développé par David Turturean chez Physical Superintelligence — les instances cherchaient les idées existantes, en proposaient, les combinaient, se supervisaient ; l'auteur a cadré le problème, passé en revue et édité le brouillon rendu par une instance, et « is responsible for its correctness ». La preuve du théorème 1.1 et du corollaire AA a été formalisée en Lean et vérifiée par le noyau. L'annexe « Timeline » (Cité) donne la dynamique : jour 3, première preuve complète — avec l'exposant $22$ au lieu de $7$ ; puis $11$ (intégration sur les niveaux, vérifiée en Lean) ; puis $7$ (moyennage sur les coordonnées + $L \le 4d^2$, vérifié en Lean).
 
 Ce carnet s'inscrit dans la même ligne que [07c — Le bilan mathocalypse](Complexity-07c-LeBilanMathocalypse-Python.ipynb) (372 preuves brutes) et [06c — Classical at heart](Complexity-06c-ClassicalAtHeart-Python.ipynb) (manuscrit unique en cours de vérification), avec un statut épistémique distinct et écrit : le Python rapporte une preuve **achevée et doublement vérifiée par machine** — le travail qui reste est humain : la lire, l'enseigner, la comparer. Statut **formalisée par les auteurs** (PSI, `Conjecture.lean`), **non rejouée** dans ce port ; ce que ce carnet apporte — l'enseignement, les ombres numériques, le croisement avec `sensitivity_lean` — est **nôtre** et **Mesuré**.",,,,,,,,71214fc1e5e15ab7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-CSharp.ipynb,gap-mathlib-06d,markdown,fr,683a3af456122a22,"## Gap Mathlib
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-CSharp.ipynb,gap-mathlib-06d,markdown,fr,df7571dc72a67a95,"## Gap Mathlib
 
-Au pin commun v4.33.0 (Cité : audit du carnet [ANALYSE-06](../../../SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb), §« Lecture de l'audit »). Mathlib n'a ni sensibilité, ni influence, ni degré booléen : ces objets vivent dans la recherche, pas dans la librairie. Trois dépôts se partagent le terrain : `Archive/Sensitivity.lean` (théorème de Huang, extrait dans notre lac `sensitivity_lean`) ; le dépôt PSI `physical-superintelligence/aaronson-ambainis` (les quatre théorèmes AA, `import Mathlib` seul, zéro `sorry`, comparateur + lean4lean — **non vendu** chez nous à ce jour : son replay réclame ~7,4 Go en mono-thread et ~11 minutes d'après son README) ; et rien pour Gotsman–Linial ni Nisan–Szegedy. L'arbitrage de distillation tient en une ligne : non-distillable sur nos lacs sans port complet — un port partiel serait une régression face à `Conjecture.lean` — et la voie additive (carnet de lecture + comparaison : ce carnet) est celle livrée ici.
-",,,,,,,,683a3af456122a22,,,,,,,,,,,,,,,
+Au pin commun v4.33.0 (Cité : audit du carnet [ANALYSE-06](../../Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb), §« Lecture de l'audit »). Mathlib n'a ni sensibilité, ni influence, ni degré booléen : ces objets vivent dans la recherche, pas dans la librairie. Trois dépôts se partagent le terrain : `Archive/Sensitivity.lean` (théorème de Huang, extrait dans notre lac `sensitivity_lean`) ; le dépôt PSI `physical-superintelligence/aaronson-ambainis` (les quatre théorèmes AA, `import Mathlib` seul, zéro `sorry`, comparateur + lean4lean — **non vendu** chez nous à ce jour : son replay réclame ~7,4 Go en mono-thread et ~11 minutes d'après son README) ; et rien pour Gotsman–Linial ni Nisan–Szegedy. L'arbitrage de distillation tient en une ligne : non-distillable sur nos lacs sans port complet — un port partiel serait une régression face à `Conjecture.lean` — et la voie additive (carnet de lecture + comparaison : ce carnet) est celle livrée ici.
+",,,,,,,,df7571dc72a67a95,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-CSharp.ipynb,exercice-1-06d,markdown,fr,4662bda99519dc7b,"## Exercice 1 — changer d'échelle sans perdre les influences
 
 Le tableau du §3 vérifie par `assert` que le passage $f = 2p - 1$ conserve les influences et multiplie la variance par 4. Écrire `VersPlusMoins(p)` qui retourne ce changement d'échelle, pour que la cellule affiche `True` sur ses deux contrôles.",,,,,,,,4662bda99519dc7b,,,,,,,,,,,,,,,
@@ -42754,16 +42759,16 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-Aaronson
 
 </details>
 ",,,,,,,,3177382bf268c367,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-CSharp.ipynb,fin-plus-06d,markdown,fr,26bad467b1c5fb74,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-CSharp.ipynb,fin-plus-06d,markdown,fr,a18232ad765a04be,"## Pour aller plus loin
 
 - **Carnets suivants** : [Complexity-07 — Complexité de Kolmogorov bornée](Complexity-07-KolmogorovBornee-Sequences-Python.ipynb) ; [Complexity-07c — Le bilan mathocalypse](Complexity-07c-LeBilanMathocalypse-Python.ipynb) — le même questionnement de provenance, appliqué à 372 preuves brutes.
-- **Versant lac** : [sensitivity_lean](../../../SymbolicAI/Lean/sensitivity_lean/README.md) (Huang, mêmes pins v4.33.0), [Lean-12 — Sensitivity Theorem](../../../SymbolicAI/Lean/Lean-12-Sensitivity-Theorem-Lean-Python.ipynb), [ANALYSE-06](../../../SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb) et [ANALYSE-06b](../../../SymbolicAI/Lean/Analyse/ANALYSE-06b-Sensibilite-2026-Lean.ipynb) pour l'audit Mathlib et la chaîne sensibilité.
+- **Versant lac** : [sensitivity_lean](../../../SymbolicAI/Lean/sensitivity_lean/README.md) (Huang, mêmes pins v4.33.0), [Lean-12 — Sensitivity Theorem](../../../SymbolicAI/Lean/Lean-12-Sensitivity-Theorem-Lean-Python.ipynb), [ANALYSE-06](../../Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb) et [ANALYSE-06b](../../Mathematiques/Analyse/ANALYSE-06b-Sensibilite-2026-Lean.ipynb) pour l'audit Mathlib et la chaîne sensibilité.
 - **Sources** : preprint PSI + dépôt `physical-superintelligence/aaronson-ambainis` (Apache-2.0, commit 2a6ceae) ; AA14, arXiv:0911.0996v3 — les deux archivés au gisement (chemins en tête de carnet). Plan de preuve voisin : Lovett–Zhang, *Fractional certificates for bounded functions* (ITCS 2023) — le dépôt PSI complète leur plan par l'inégalité toutes-paires qu'il laissait ouverte.
-",,,,,,,,26bad467b1c5fb74,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-CSharp.ipynb,6e8cc8f9,markdown,fr,cd3666ef8b364322,"***
+",,,,,,,,a18232ad765a04be,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-CSharp.ipynb,6e8cc8f9,markdown,fr,fa3d54351039ae6c,"***
 
-*Piste de provenance : ce carnet est né de la demande de distillation #25004 (2026-11-06) ; l'arbitrage « non-distillable sans port complet » suit la discipline des plis #19898 ; le dossier sensibilité↔degré↔influence continue dans le fil #21748. Les croisements correspondants vivent dans [ANALYSE-06](../../../SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb) (§4) et le [README de `sensitivity_lean`](../../../SymbolicAI/Lean/sensitivity_lean/README.md).*
-",,,,,,,,cd3666ef8b364322,,,,,,,,,,,,,,,
+*Piste de provenance : ce carnet est né de la demande de distillation #25004 (2026-11-06) ; l'arbitrage « non-distillable sans port complet » suit la discipline des plis #19898 ; le dossier sensibilité↔degré↔influence continue dans le fil #21748. Les croisements correspondants vivent dans [ANALYSE-06](../../Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb) (§4) et le [README de `sensitivity_lean`](../../../SymbolicAI/Lean/sensitivity_lean/README.md).*
+",,,,,,,,fa3d54351039ae6c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-Python.ipynb,intro-06d,markdown,fr,64ad10e8729705f6,"# La structure est nécessaire — la conjecture d'Aaronson–Ambainis, prouvée et formalisée
 
 **Série Complexity — accrétion 06d** · Public : **Recherche** · Hommage fondateur : **Scott Aaronson & Andris Ambainis** (*The need for structure in quantum speedups*, 2014) — et **David Turturean / Physical Superintelligence** (preprint 2026, formalisation Lean 4, dépôt `physical-superintelligence/aaronson-ambainis`)
@@ -43247,9 +43252,9 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-Aaronson
 (**Cité** : AA14, théorème 22, énoncé sous l'hypothèse de la conjecture, désormais démontrée.) Le gain est asymptotique : chaque requête fait baisser l'influence totale attendue d'au moins $w(\varepsilon^2\delta/2T)$, l'influence que la conjecture garantit au seuil, d'où un nombre attendu d'itérations au plus $\mathrm{Inf}[p_0]/w(\varepsilon^2\delta/2T) \le 2T/w(\varepsilon^2\delta/2T)$ — une quantité qui dépend de $T$, $\varepsilon$ et $\delta$, **pas de $n$**. C'est quand $n$ croît à $T$ fixé que la profondeur se détache de $n$ ; nos bancs à $n \le 12$ n'en montrent que la garantie d'exactitude. Notre $w_{\min}$ est la version mesurée de ce $w$ : la plus petite influence effectivement interrogée.
 
 Le lien avec le [06](Complexity-06-Simuler-Circuit-Quantique-Classiquement-Python.ipynb) de la série passe par une distinction : le théorème 22 borne le nombre de **requêtes** à l'entrée, pas le **temps** de calcul. Notre algorithme C calcule $p$ sur les $2^n$ points pour restreindre sa variance — un coût de simulation que le théorème ne compte pas, et qui est précisément l'objet du 06. AA14 n'obtient le temps polynomial qu'au théorème 24, sous l'hypothèse supplémentaire $\mathsf{P} = \mathsf{P}^{\#\mathsf{P}}$. La conjecture dit qu'il suffit de lire quelques variables, celles qui portent la variance ; elle ne dit pas qu'il est facile de savoir lesquelles.",,,,,,,,68eb508e846f342b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-Python.ipynb,huang-intro,markdown,fr,0e8260b9e785feb2,"## 9. Contrepoint Huang — l'autre direction sur le même cube
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-Python.ipynb,huang-intro,markdown,fr,d1fdd8e55f8954fe,"## 9. Contrepoint Huang — l'autre direction sur le même cube
 
-Notre lac [`sensitivity_lean`](../../../SymbolicAI/Lean/sensitivity_lean/README.md) (extraction de `Archive/Sensitivity.lean`, pins v4.33.0 — **identiques à ceux du dépôt PSI**) porte le théorème de Huang (2019) : le degré est dominé par la sensibilité, $\deg(f) \le s(f)^2$. Aaronson–Ambainis est l'autre sens : un **bas** degré force une **haute** influence. Lu ensemble sur une même fonction booléenne : Huang dit qu'une fonction peu sensible est simple, AA qu'une fonction de bas degré ne peut pas cacher sa variance. Le carnet [ANALYSE-06](../../../SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb) (Cité, §4 « Ce que le lac ne contient pas ») rappelle les maillons non formalisés : l'équivalence de Gotsman–Linial et la borne de Nisan–Szegedy ($bs \le 2\deg^2$) ne sont pas dans le lac — le dossier complet sensibilité↔degré↔influence vit entre le lac et la littérature. Ombre **Mesurée** ci-dessous : $\deg \le s^2$ sur les familles booléennes du §3.",,,,,,,,0e8260b9e785feb2,,,,,,,,,,,,,,,
+Notre lac [`sensitivity_lean`](../../../SymbolicAI/Lean/sensitivity_lean/README.md) (extraction de `Archive/Sensitivity.lean`, pins v4.33.0 — **identiques à ceux du dépôt PSI**) porte le théorème de Huang (2019) : le degré est dominé par la sensibilité, $\deg(f) \le s(f)^2$. Aaronson–Ambainis est l'autre sens : un **bas** degré force une **haute** influence. Lu ensemble sur une même fonction booléenne : Huang dit qu'une fonction peu sensible est simple, AA qu'une fonction de bas degré ne peut pas cacher sa variance. Le carnet [ANALYSE-06](../../Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb) (Cité, §4 « Ce que le lac ne contient pas ») rappelle les maillons non formalisés : l'équivalence de Gotsman–Linial et la borne de Nisan–Szegedy ($bs \le 2\deg^2$) ne sont pas dans le lac — le dossier complet sensibilité↔degré↔influence vit entre le lac et la littérature. Ombre **Mesurée** ci-dessous : $\deg \le s^2$ sur les familles booléennes du §3.",,,,,,,,d1fdd8e55f8954fe,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-Python.ipynb,huang-table,code,fr,3351b3feff92231b,"fam_h = familles(6)
 idx_h = np.arange(1 << 6)
 for nom, p_h in fam_h.items():
@@ -43258,21 +43263,21 @@ for nom, p_h in fam_h.items():
     sx = np.array([sum(p_h[x] != p_h[idx_h[x] ^ (1 << i)] for i in range(6)) for x in idx_h])
     print(f""{nom:<14} s={sx.max()} ; s^2={sx.max() ** 2} ; deg={degre(p_h)} ; sensibilite moyenne={sx.mean():.3f}"")
     assert degre(p_h) <= sx.max() ** 2     # theoreme de Huang (Cite) -- ombre Mesuree",,,,,,,,3351b3feff92231b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-Python.ipynb,lecture-huang,markdown,fr,67450c40cce4f3e1,"## Lecture du résultat — deux théorèmes, deux directions, un seul cube
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-Python.ipynb,lecture-huang,markdown,fr,a00f50f85b4a064c,"## Lecture du résultat — deux théorèmes, deux directions, un seul cube
 
 (**Mesuré**.) $\deg \le s^2$ partout, avec égalité pour le dictateur ($s = 1$, $\deg = 1$) — le même cas d'égalité que l'inégalité bilatérale du §7, et ce n'est pas un hasard : le dictateur est la fonction la plus concentrée du cube, celle où une seule coordonnée porte tout.
 
 La colonne de sensibilité moyenne recoupe, famille par famille, la colonne $\sum \mathrm{Inf}$ du tableau du §3 ($1{,}000$ ; $0{,}750$ ; $0{,}188$ ; $2{,}000$ ; $4{,}000$ ; $1{,}500$ ; $1{,}875$ ; $1{,}688$ ; $2{,}000$). C'est une identité, pas une coïncidence : pour une fonction booléenne, $(p(x) - p(x^i))^2$ vaut $1$ exactement quand $x$ est sensible en $i$, donc $\mathrm{Inf}_i[p]$ est la probabilité d'être sensible en $i$, et $\sum_i \mathrm{Inf}_i[p]$ est la sensibilité moyenne. Les deux théorèmes parlent donc du même nombre : Huang borne le degré par la sensibilité **maximale**, AA minore l'influence **maximale** d'une fonction de bas degré, et la sensibilité **moyenne** — l'influence totale — est le pont entre les deux.
 
-La comparaison des deux dépôts devient alors littérale : même Mathlib, même version d'outil, deux théorèmes miroirs. Les carnets [Lean-12 — Sensitivity Theorem](../../../SymbolicAI/Lean/Lean-12-Sensitivity-Theorem-Lean-Python.ipynb) et [ANALYSE-06b](../../../SymbolicAI/Lean/Analyse/ANALYSE-06b-Sensibilite-2026-Lean.ipynb) développent le versant lac ; ce carnet referme le versant influence.",,,,,,,,67450c40cce4f3e1,,,,,,,,,,,,,,,
+La comparaison des deux dépôts devient alors littérale : même Mathlib, même version d'outil, deux théorèmes miroirs. Les carnets [Lean-12 — Sensitivity Theorem](../../../SymbolicAI/Lean/Lean-12-Sensitivity-Theorem-Lean-Python.ipynb) et [ANALYSE-06b](../../Mathematiques/Analyse/ANALYSE-06b-Sensibilite-2026-Lean.ipynb) développent le versant lac ; ce carnet referme le versant influence.",,,,,,,,a00f50f85b4a064c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-Python.ipynb,provenance,markdown,fr,a827b7d5840ceb0d,"## 10. Provenance — une preuve produite par des modèles, vérifiée par des machines, lue par nous
 
 L'aveu du papier (Cité : section de divulgation, lue dans la copie archivée) est sans ambiguïté : les énoncés mathématiques ont été produits par des modèles d'IA (le papier nomme un modèle Anthropic non public) animant un harnais de recherche développé par David Turturean chez Physical Superintelligence — les instances cherchaient les idées existantes, en proposaient, les combinaient, se supervisaient ; l'auteur a cadré le problème, passé en revue et édité le brouillon rendu par une instance, et « is responsible for its correctness ». La preuve du théorème 1.1 et du corollaire AA a été formalisée en Lean et vérifiée par le noyau. L'annexe « Timeline » (Cité) donne la dynamique : jour 3, première preuve complète — avec l'exposant $22$ au lieu de $7$ ; puis $11$ (intégration sur les niveaux, vérifiée en Lean) ; puis $7$ (moyennage sur les coordonnées + $L \le 4d^2$, vérifié en Lean).
 
 Ce carnet s'inscrit dans la même ligne que [07c — Le bilan mathocalypse](Complexity-07c-LeBilanMathocalypse-Python.ipynb) (372 preuves brutes) et [06c — Classical at heart](Complexity-06c-ClassicalAtHeart-Python.ipynb) (manuscrit unique en cours de vérification), avec un statut épistémique distinct et écrit : ici la preuve est **achevée et doublement vérifiée par machine** — le travail qui reste est humain : la lire, l'enseigner, la comparer. Statut **formalisée par les auteurs** (PSI, `Conjecture.lean`), **non rejouée** chez nous ; ce que ce carnet apporte — l'enseignement, les ombres numériques, le croisement avec `sensitivity_lean` — est **nôtre** et **Mesuré**.",,,,,,,,a827b7d5840ceb0d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-Python.ipynb,gap-mathlib-06d,markdown,fr,683a3af456122a22,"## Gap Mathlib
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-Python.ipynb,gap-mathlib-06d,markdown,fr,df7571dc72a67a95,"## Gap Mathlib
 
-Au pin commun v4.33.0 (Cité : audit du carnet [ANALYSE-06](../../../SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb), §« Lecture de l'audit »). Mathlib n'a ni sensibilité, ni influence, ni degré booléen : ces objets vivent dans la recherche, pas dans la librairie. Trois dépôts se partagent le terrain : `Archive/Sensitivity.lean` (théorème de Huang, extrait dans notre lac `sensitivity_lean`) ; le dépôt PSI `physical-superintelligence/aaronson-ambainis` (les quatre théorèmes AA, `import Mathlib` seul, zéro `sorry`, comparateur + lean4lean — **non vendu** chez nous à ce jour : son replay réclame ~7,4 Go en mono-thread et ~11 minutes d'après son README) ; et rien pour Gotsman–Linial ni Nisan–Szegedy. L'arbitrage de distillation tient en une ligne : non-distillable sur nos lacs sans port complet — un port partiel serait une régression face à `Conjecture.lean` — et la voie additive (carnet de lecture + comparaison : ce carnet) est celle livrée ici.",,,,,,,,683a3af456122a22,,,,,,,,,,,,,,,
+Au pin commun v4.33.0 (Cité : audit du carnet [ANALYSE-06](../../Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb), §« Lecture de l'audit »). Mathlib n'a ni sensibilité, ni influence, ni degré booléen : ces objets vivent dans la recherche, pas dans la librairie. Trois dépôts se partagent le terrain : `Archive/Sensitivity.lean` (théorème de Huang, extrait dans notre lac `sensitivity_lean`) ; le dépôt PSI `physical-superintelligence/aaronson-ambainis` (les quatre théorèmes AA, `import Mathlib` seul, zéro `sorry`, comparateur + lean4lean — **non vendu** chez nous à ce jour : son replay réclame ~7,4 Go en mono-thread et ~11 minutes d'après son README) ; et rien pour Gotsman–Linial ni Nisan–Szegedy. L'arbitrage de distillation tient en une ligne : non-distillable sur nos lacs sans port complet — un port partiel serait une régression face à `Conjecture.lean` — et la voie additive (carnet de lecture + comparaison : ce carnet) est celle livrée ici.",,,,,,,,df7571dc72a67a95,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-Python.ipynb,exercice-1-06d,markdown,fr,f3c73bd1ef592651,"## Exercice 1 — changer d'échelle sans perdre les influences
 
 Le tableau du §3 vérifie par `assert` que le passage $f = 2p - 1$ conserve les influences et multiplie la variance par 4. Écrire `vers_pm(p)` qui retourne ce changement d'échelle, pour que la cellule affiche `True` sur ses deux contrôles.",,,,,,,,f3c73bd1ef592651,,,,,,,,,,,,,,,
@@ -43355,14 +43360,14 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-Aaronson
 
 </details>
 ",,,,,,,,3177382bf268c367,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-Python.ipynb,fin-plus-06d,markdown,fr,26bad467b1c5fb74,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-Python.ipynb,fin-plus-06d,markdown,fr,a18232ad765a04be,"## Pour aller plus loin
 
 - **Carnets suivants** : [Complexity-07 — Complexité de Kolmogorov bornée](Complexity-07-KolmogorovBornee-Sequences-Python.ipynb) ; [Complexity-07c — Le bilan mathocalypse](Complexity-07c-LeBilanMathocalypse-Python.ipynb) — le même questionnement de provenance, appliqué à 372 preuves brutes.
-- **Versant lac** : [sensitivity_lean](../../../SymbolicAI/Lean/sensitivity_lean/README.md) (Huang, mêmes pins v4.33.0), [Lean-12 — Sensitivity Theorem](../../../SymbolicAI/Lean/Lean-12-Sensitivity-Theorem-Lean-Python.ipynb), [ANALYSE-06](../../../SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb) et [ANALYSE-06b](../../../SymbolicAI/Lean/Analyse/ANALYSE-06b-Sensibilite-2026-Lean.ipynb) pour l'audit Mathlib et la chaîne sensibilité.
-- **Sources** : preprint PSI + dépôt `physical-superintelligence/aaronson-ambainis` (Apache-2.0, commit 2a6ceae) ; AA14, arXiv:0911.0996v3 — les deux archivés au gisement (chemins en tête de carnet). Plan de preuve voisin : Lovett–Zhang, *Fractional certificates for bounded functions* (ITCS 2023) — le dépôt PSI complète leur plan par l'inégalité toutes-paires qu'il laissait ouverte.",,,,,,,,26bad467b1c5fb74,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-Python.ipynb,6e8cc8f9,markdown,fr,cd3666ef8b364322,"***
+- **Versant lac** : [sensitivity_lean](../../../SymbolicAI/Lean/sensitivity_lean/README.md) (Huang, mêmes pins v4.33.0), [Lean-12 — Sensitivity Theorem](../../../SymbolicAI/Lean/Lean-12-Sensitivity-Theorem-Lean-Python.ipynb), [ANALYSE-06](../../Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb) et [ANALYSE-06b](../../Mathematiques/Analyse/ANALYSE-06b-Sensibilite-2026-Lean.ipynb) pour l'audit Mathlib et la chaîne sensibilité.
+- **Sources** : preprint PSI + dépôt `physical-superintelligence/aaronson-ambainis` (Apache-2.0, commit 2a6ceae) ; AA14, arXiv:0911.0996v3 — les deux archivés au gisement (chemins en tête de carnet). Plan de preuve voisin : Lovett–Zhang, *Fractional certificates for bounded functions* (ITCS 2023) — le dépôt PSI complète leur plan par l'inégalité toutes-paires qu'il laissait ouverte.",,,,,,,,a18232ad765a04be,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-06d-AaronsonAmbainis-VariableInfluente-Python.ipynb,6e8cc8f9,markdown,fr,fa3d54351039ae6c,"***
 
-*Piste de provenance : ce carnet est né de la demande de distillation #25004 (2026-11-06) ; l'arbitrage « non-distillable sans port complet » suit la discipline des plis #19898 ; le dossier sensibilité↔degré↔influence continue dans le fil #21748. Les croisements correspondants vivent dans [ANALYSE-06](../../../SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb) (§4) et le [README de `sensitivity_lean`](../../../SymbolicAI/Lean/sensitivity_lean/README.md).*",,,,,,,,cd3666ef8b364322,,,,,,,,,,,,,,,
+*Piste de provenance : ce carnet est né de la demande de distillation #25004 (2026-11-06) ; l'arbitrage « non-distillable sans port complet » suit la discipline des plis #19898 ; le dossier sensibilité↔degré↔influence continue dans le fil #21748. Les croisements correspondants vivent dans [ANALYSE-06](../../Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb) (§4) et le [README de `sensitivity_lean`](../../../SymbolicAI/Lean/sensitivity_lean/README.md).*",,,,,,,,fa3d54351039ae6c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07-KolmogorovBornee-Sequences-CSharp.ipynb,cell-0,markdown,fr,a38b8d25ed25c7da,"# Complexity-07 — C# — Complexité de Kolmogorov bornée : résolution de séquences numériques à mémoire limitée
 
 **Navigation** : [<< Complexity-06c — Classical at heart](Complexity-06c-ClassicalAtHeart-Python.ipynb) | [Index de la série](README.md) | [Complexity-07b — Le tour des grands nombres →](Complexity-07b-LeTourDesGrandsNombres-Python.ipynb)
@@ -45528,12 +45533,12 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07b-LeTourDe
 Le « grand nombre duel » du MIT (2007) : Rayo nomme *le plus petit nombre plus grand que tout nombre définissable en moins de $10^{100}$ symboles de logique du premier ordre sur l'univers des ensembles*. La comparaison porte sur les nombres définissables dans ce budget de symboles ; elle ne dit pas que ce nombre fixé dépasse toutes les valeurs de toutes les fonctions nommables, sans borne de description. Chaque valeur fixée du castor affairé est un entier calculable par un programme constant ; c’est la fonction uniforme en $n$ qui n’est pas calculable.
 
 (Cité — A. Rayo, janvier 2007 ; expositions standard du duel, notamment le blog de A. Aaronson.)",,,,,,,,489f487053011bf9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07b-LeTourDesGrandsNombres-CSharp.ipynb,73c0c6aa,markdown,fr,f3f7dec2cdf4295e,"## Gap Mathlib
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07b-LeTourDesGrandsNombres-CSharp.ipynb,73c0c6aa,markdown,fr,b3b44cd4157796d5,"## Gap Mathlib
 
 À la date de rédaction (14/10/2026) et re-mesuré le 27/10/2026, aucune formalisation de la fonction d'Ackermann, des flèches de Knuth ou du castor affairé n'est référencée dans les sources de ce dépôt : `git grep -i -E ""ackermann|uparrow|busybeaver""` renvoie des occurrences hors ce carnet (le README de la série, un notebook GameTheory où `↑` est une notation de jeu, un Lean-29 (devenu `Langlands/06-operateurs-de-hecke-natif.ipynb`), deux tables de traduction) — **aucun fichier `.lean`**, donc aucune formalisation ; Mathlib vendored non disponible localement (`.lake/packages/mathlib` absent) — vérification non exhaustive, à reprendre. Le pont formel le plus proche : la preuve bbchallenge 2024 que $S(5) = 47\,176\,870$ a été **formalisée en Rocq**, et côté indécidabilité la lignée BB(8000) → BB(393) → BB(335)/ZFC (Yedidia-Aaronson, Wade, Ketchersid) rejoint les questions de Gödel suivies par l'EPIC #15066.
 
-**État au 2026-11-23.** Côté calculabilité, la vague d'octobre 2026 a ses formalisations dans la série [ANALYSE](../../../SymbolicAI/Lean/Analyse/README.md) : [ANALYSE-08 — Ramsey VdW](../../../SymbolicAI/Lean/Analyse/ANALYSE-08-Ramsey-VdW-Python.ipynb) (R(3,3)=6, W(2,3)=9 par épuisement) et [ANALYSE-12 — Comptage de matching](../../../SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) (permanent, #P, FPRAS) formalisent des classes voisines des échelles que ce carnet mesure ; Ackermann, Knuth et le castor affairé y restent sans formalisation — le gap de ce carnet tient.
-",,,,,,,,f3f7dec2cdf4295e,,,,,,,,,,,,,,,
+**État au 2026-11-23.** Côté calculabilité, la vague d'octobre 2026 a ses formalisations dans la série [ANALYSE](../../Mathematiques/Analyse/README.md) : [ANALYSE-08 — Ramsey VdW](../../Mathematiques/Analyse/ANALYSE-08-Ramsey-VdW-Python.ipynb) (R(3,3)=6, W(2,3)=9 par épuisement) et [ANALYSE-12 — Comptage de matching](../../Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) (permanent, #P, FPRAS) formalisent des classes voisines des échelles que ce carnet mesure ; Ackermann, Knuth et le castor affairé y restent sans formalisation — le gap de ce carnet tient.
+",,,,,,,,b3b44cd4157796d5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07b-LeTourDesGrandsNombres-CSharp.ipynb,fa4a3e24,markdown,fr,3fb9026dc7ad4ab9,"## Conclusion — écrire court, ne pas calculer
 
 La lignée de ce carnet tient en une phrase : **chaque étage écrit plus court ce qu'il rend plus incalculable**. Le googol s'écrit $10^{100}$ ; le googolplex, une exponentielle de plus ; Ackermann, une récursion ; Knuth et Conway, quelques flèches ; Graham, un nombre de flèches qui est lui-même un géant ; TREE(3) et le castor, des objets combinatoires dont les valeurs fixées sont finies, tandis que la fonction uniforme du castor n’est pas calculable ; Rayo, enfin, quantifie sur les définitions elles-mêmes.
@@ -45553,14 +45558,14 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07b-LeTourDe
 3. 3↑↑3 se calcule, 3↑↑4 se mesure en log10, 3↑↑↑3 en hauteur de tour. Qu'est-ce qui distingue ces trois régimes, et où passe exactement la frontière du « mesurable » ?
 4. À 3 états, la championne de Σ (6 uns, 14 pas) et le record de pas S(3) = 21 vivent sur deux machines différentes. Que faut-il en conclure sur la définition du castor — qu'est-ce que chaque machine maximise ?
 5. Le jeu jouet à 3 étiquettes s'interrompt à 4 000 nœuds, 13 coups déjà joués. Que permet de conclure cette interruption sur la recherche bornée et sur le nombre canonique TREE(3) ?",,,,,,,,35113b6586ef8838,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07b-LeTourDesGrandsNombres-CSharp.ipynb,8059161f,markdown,fr,a6fcd79147e88eb1,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07b-LeTourDesGrandsNombres-CSharp.ipynb,8059161f,markdown,fr,ec4cdd9a6b179f95,"## Pour aller plus loin
 
 - **Carnet suivant** : [Complexity-07c — Le bilan Mathocalypse](Complexity-07c-LeBilanMathocalypse-Python.ipynb) — la synthèse de la série : ce que chaque étage de grand nombre a coûté en calculabilité, et ce qui reste debout.
 - **Dans la même série** : [Complexity-07 — Complexité de Kolmogorov bornée](Complexity-07-KolmogorovBornee-Sequences-Python.ipynb) — la même question de description courte, côté agent borné : qu'est-ce qu'une fenêtre de 8 items peut réellement calculer ?
-- **Côté lacs** : la vague d'octobre 2026 a ses formalisations dans la série [ANALYSE](../../../SymbolicAI/Lean/Analyse/README.md) — [ANALYSE-08 — Ramsey VdW](../../../SymbolicAI/Lean/Analyse/ANALYSE-08-Ramsey-VdW-Python.ipynb) et [ANALYSE-12 — Comptage de matching](../../../SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) : des classes de calculabilité voisines des échelles mesurées ici, où le tour s'arrête.
+- **Côté lacs** : la vague d'octobre 2026 a ses formalisations dans la série [ANALYSE](../../Mathematiques/Analyse/README.md) — [ANALYSE-08 — Ramsey VdW](../../Mathematiques/Analyse/ANALYSE-08-Ramsey-VdW-Python.ipynb) et [ANALYSE-12 — Comptage de matching](../../Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) : des classes de calculabilité voisines des échelles mesurées ici, où le tour s'arrête.
 - **Carnet voisin d'une autre série** : [Sudoku-01 — Backtracking (Python)](../../../Sudoku/Sudoku-01-Backtracking-Python.ipynb) — l'énumération exhaustive comptée en nœuds explorés : au Kruskal à 3 étiquettes, c'est cette énumération-là qui sature à 4 000 nœuds avant de conclure.
 - **Lectures** : les sources nommées par les sorties du carnet — Ackermann (1928), Knuth (1976), Conway et Guy (1996), Graham et Rothschild (1971), Rado (1962), Marxen et Buntrock (1990) — y sont citées à titre historique, chaque valeur reprise portant son étiquette `Cité` ou `Mesure`. Aucune copie n'est archivée au gisement partagé à ce jour ; le carnet ne dépend d'aucune d'elles pour ses mesures, qui se rejouent à l'exécution.
-",,,,,,,,a6fcd79147e88eb1,,,,,,,,,,,,,,,
+",,,,,,,,ec4cdd9a6b179f95,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07b-LeTourDesGrandsNombres-Python.ipynb,0cd5d783,markdown,fr,188b60bdd3ad0f8f,"# Le tour des grands nombres — quelle écriture courte pour quelle croissance ?
 
 **Série Complexity — accrétion 07b** · Public : **Recherche** · Hommage fondateur : **Tibor Rado** (1962)
@@ -45823,12 +45828,12 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07b-LeTourDe
 Le « grand nombre duel » du MIT (2007) : Rayo nomme *le plus petit nombre plus grand que tout nombre définissable en moins de $10^{100}$ symboles de logique du premier ordre sur l'univers des ensembles*. La comparaison porte sur les nombres définissables dans ce budget de symboles ; elle ne dit pas que ce nombre fixé dépasse toutes les valeurs de toutes les fonctions nommables, sans borne de description. Chaque valeur fixée du castor affairé est un entier calculable par un programme constant ; c’est la fonction uniforme en $n$ qui n’est pas calculable.
 
 (Cité — A. Rayo, janvier 2007 ; expositions standard du duel, notamment le blog de A. Aaronson.)",,,,,,,,489f487053011bf9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07b-LeTourDesGrandsNombres-Python.ipynb,73c0c6aa,markdown,fr,f3f7dec2cdf4295e,"## Gap Mathlib
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07b-LeTourDesGrandsNombres-Python.ipynb,73c0c6aa,markdown,fr,b3b44cd4157796d5,"## Gap Mathlib
 
 À la date de rédaction (14/10/2026) et re-mesuré le 27/10/2026, aucune formalisation de la fonction d'Ackermann, des flèches de Knuth ou du castor affairé n'est référencée dans les sources de ce dépôt : `git grep -i -E ""ackermann|uparrow|busybeaver""` renvoie des occurrences hors ce carnet (le README de la série, un notebook GameTheory où `↑` est une notation de jeu, un Lean-29 (devenu `Langlands/06-operateurs-de-hecke-natif.ipynb`), deux tables de traduction) — **aucun fichier `.lean`**, donc aucune formalisation ; Mathlib vendored non disponible localement (`.lake/packages/mathlib` absent) — vérification non exhaustive, à reprendre. Le pont formel le plus proche : la preuve bbchallenge 2024 que $S(5) = 47\,176\,870$ a été **formalisée en Rocq**, et côté indécidabilité la lignée BB(8000) → BB(393) → BB(335)/ZFC (Yedidia-Aaronson, Wade, Ketchersid) rejoint les questions de Gödel suivies par l'EPIC #15066.
 
-**État au 2026-11-23.** Côté calculabilité, la vague d'octobre 2026 a ses formalisations dans la série [ANALYSE](../../../SymbolicAI/Lean/Analyse/README.md) : [ANALYSE-08 — Ramsey VdW](../../../SymbolicAI/Lean/Analyse/ANALYSE-08-Ramsey-VdW-Python.ipynb) (R(3,3)=6, W(2,3)=9 par épuisement) et [ANALYSE-12 — Comptage de matching](../../../SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) (permanent, #P, FPRAS) formalisent des classes voisines des échelles que ce carnet mesure ; Ackermann, Knuth et le castor affairé y restent sans formalisation — le gap de ce carnet tient.
-",,,,,,,,f3f7dec2cdf4295e,,,,,,,,,,,,,,,
+**État au 2026-11-23.** Côté calculabilité, la vague d'octobre 2026 a ses formalisations dans la série [ANALYSE](../../Mathematiques/Analyse/README.md) : [ANALYSE-08 — Ramsey VdW](../../Mathematiques/Analyse/ANALYSE-08-Ramsey-VdW-Python.ipynb) (R(3,3)=6, W(2,3)=9 par épuisement) et [ANALYSE-12 — Comptage de matching](../../Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) (permanent, #P, FPRAS) formalisent des classes voisines des échelles que ce carnet mesure ; Ackermann, Knuth et le castor affairé y restent sans formalisation — le gap de ce carnet tient.
+",,,,,,,,b3b44cd4157796d5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07b-LeTourDesGrandsNombres-Python.ipynb,5143ffd3,markdown,fr,0a74f9aef7dabfa8,"## Exercice 1 — la longueur de la tour, sans la tour
 
 Écrire `longueur_2upup(k)` : le **nombre de chiffres** de $2\uparrow\uparrow k$, sans évaluer $2\uparrow\uparrow 6$ (qui aurait un nombre inimaginable de chiffres). Indice : $nb(2^m) = \lfloor m \cdot \log_{10} 2 \rfloor + 1$, et $2\uparrow\uparrow k = 2^{(2\uparrow\uparrow (k-1))}$ ; l'exposant $2\uparrow\uparrow (k-1)$ reste court jusqu'à $k = 5$, mais $2\uparrow\uparrow 5 = 2^{65536}$ s'écrit sur 19 729 chiffres, et Python refuse par défaut de convertir en texte un entier de plus de 4 300 chiffres (limite `sys.set_int_max_str_digits`) : on compte donc par le logarithme, jamais en convertissant le nombre en chaîne ; au-delà ($k = 6$), il faut faire la multiplication en précision étendue (`decimal`).",,,,,,,,0a74f9aef7dabfa8,,,,,,,,,,,,,,,
@@ -45894,15 +45899,15 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07b-LeTourDe
 3. 3↑↑3 se calcule, 3↑↑4 se mesure en log10, 3↑↑↑3 en hauteur de tour. Qu'est-ce qui distingue ces trois régimes, et où passe exactement la frontière du « mesurable » ?
 4. À 3 états, la championne de Σ (6 uns, 14 pas) et le record de pas S(3) = 21 vivent sur deux machines différentes. Que faut-il en conclure sur la définition du castor — qu'est-ce que chaque machine maximise ?
 5. Le jeu jouet à 3 étiquettes s'interrompt à 4 000 nœuds, 13 coups déjà joués. Que permet de conclure cette interruption sur la recherche bornée et sur le nombre canonique TREE(3) ?",,,,,,,,35113b6586ef8838,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07b-LeTourDesGrandsNombres-Python.ipynb,8059161f,markdown,fr,f054c1dcdb7e4ada,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07b-LeTourDesGrandsNombres-Python.ipynb,8059161f,markdown,fr,21e9566bb7293e28,"## Pour aller plus loin
 
 - **Carnet suivant** : [Complexity-07c — Le bilan Mathocalypse](Complexity-07c-LeBilanMathocalypse-Python.ipynb) — la synthèse de la série : ce que chaque étage de grand nombre a coûté en calculabilité, et ce qui reste debout.
 - **→ Explorer la version Rust** → [Complexity-07b-LeTourDesGrandsNombres-Rust](Complexity-07b-LeTourDesGrandsNombres-Rust.ipynb) — le même carnet, porté en Rust.
 - **Dans la même série** : [Complexity-07 — Complexité de Kolmogorov bornée](Complexity-07-KolmogorovBornee-Sequences-Python.ipynb) — la même question de description courte, côté agent borné : qu'est-ce qu'une fenêtre de 8 items peut réellement calculer ?
-- **Côté lacs** : la vague d'octobre 2026 a ses formalisations dans la série [ANALYSE](../../../SymbolicAI/Lean/Analyse/README.md) — [ANALYSE-08 — Ramsey VdW](../../../SymbolicAI/Lean/Analyse/ANALYSE-08-Ramsey-VdW-Python.ipynb) et [ANALYSE-12 — Comptage de matching](../../../SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) : des classes de calculabilité voisines des échelles mesurées ici, où le tour s'arrête.
+- **Côté lacs** : la vague d'octobre 2026 a ses formalisations dans la série [ANALYSE](../../Mathematiques/Analyse/README.md) — [ANALYSE-08 — Ramsey VdW](../../Mathematiques/Analyse/ANALYSE-08-Ramsey-VdW-Python.ipynb) et [ANALYSE-12 — Comptage de matching](../../Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) : des classes de calculabilité voisines des échelles mesurées ici, où le tour s'arrête.
 - **Carnet voisin d'une autre série** : [Sudoku-01 — Backtracking (Python)](../../../Sudoku/Sudoku-01-Backtracking-Python.ipynb) — l'énumération exhaustive comptée en nœuds explorés : au Kruskal à 3 étiquettes, c'est cette énumération-là qui sature à 4 000 nœuds avant de conclure.
 - **Lectures** : les sources nommées par les sorties du carnet — Ackermann (1928), Knuth (1976), Conway et Guy (1996), Graham et Rothschild (1971), Rado (1962), Marxen et Buntrock (1990) — y sont citées à titre historique, chaque valeur reprise portant son étiquette `Cité` ou `Mesure`. Aucune copie n'est archivée au gisement partagé à ce jour ; le carnet ne dépend d'aucune d'elles pour ses mesures, qui se rejouent à l'exécution.
-",,,,,,,,f054c1dcdb7e4ada,,,,,,,,,,,,,,,
+",,,,,,,,21e9566bb7293e28,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07b-LeTourDesGrandsNombres-Rust.ipynb,cell-000,markdown,fr,79c54eababefdcb6,"# Le tour des grands nombres — quelle écriture courte pour quelle croissance ?
 
 **Série Complexity — accrétion 07b** · Public : **Recherche** · Hommage fondateur : **Tibor Rado** (1962)
@@ -46299,12 +46304,12 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07b-LeTourDe
 Le « grand nombre duel » du MIT (2007) : Rayo nomme *le plus petit nombre plus grand que tout nombre définissable en moins de $10^{100}$ symboles de logique du premier ordre sur l'univers des ensembles*. La comparaison porte sur les nombres définissables dans ce budget de symboles ; elle ne dit pas que ce nombre fixé dépasse toutes les valeurs de toutes les fonctions nommables, sans borne de description. Chaque valeur fixée du castor affairé est un entier calculable par un programme constant ; c'est la fonction uniforme en $n$ qui n'est pas calculable.
 
 (Cité — A. Rayo, janvier 2007 ; expositions standard du duel, notamment le blog de A. Aaronson.)",,,,,,,,7c087d8da013d794,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07b-LeTourDesGrandsNombres-Rust.ipynb,cell-023,markdown,fr,d182ba9e69142e48,"## Gap Mathlib
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07b-LeTourDesGrandsNombres-Rust.ipynb,cell-023,markdown,fr,a2a67fdf21af4396,"## Gap Mathlib
 
 À la date de rédaction (14/10/2026) et re-mesuré le 27/10/2026, aucune formalisation de la fonction d'Ackermann, des flèches de Knuth ou du castor affairé n'est référencée dans les sources de ce dépôt : `git grep -i -E ""ackermann|uparrow|busybeaver""` renvoie des occurrences hors ce carnet (le README de la série, un notebook GameTheory où `↑` est une notation de jeu, un Lean-29 (devenu `Langlands/06-operateurs-de-hecke-natif.ipynb`), deux tables de traduction) — **aucun fichier `.lean`**, donc aucune formalisation ; Mathlib vendored non disponible localement (`.lake/packages/mathlib` absent) — vérification non exhaustive, à reprendre. Le pont formel le plus proche : la preuve bbchallenge 2024 que $S(5) = 47\,176\,870$ a été **formalisée en Rocq**, et côté indécidabilité la lignée BB(8000) → BB(393) → BB(335)/ZFC (Yedidia-Aaronson, Wade, Ketchersid).
 
-**État au 2026-11-23.** Côté calculabilité, la vague d'octobre 2026 a ses formalisations dans la série [ANALYSE](../../../SymbolicAI/Lean/Analyse/README.md) : [ANALYSE-08 — Ramsey VdW](../../../SymbolicAI/Lean/Analyse/ANALYSE-08-Ramsey-VdW-Python.ipynb) (R(3,3)=6, W(2,3)=9 par épuisement) et [ANALYSE-12 — Comptage de matching](../../../SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) (permanent, #P, FPRAS) formalisent des classes voisines des échelles que ce carnet mesure ; Ackermann, Knuth et le castor affairé y restent sans formalisation — le gap de ce carnet tient.
-",,,,,,,,d182ba9e69142e48,,,,,,,,,,,,,,,
+**État au 2026-11-23.** Côté calculabilité, la vague d'octobre 2026 a ses formalisations dans la série [ANALYSE](../../Mathematiques/Analyse/README.md) : [ANALYSE-08 — Ramsey VdW](../../Mathematiques/Analyse/ANALYSE-08-Ramsey-VdW-Python.ipynb) (R(3,3)=6, W(2,3)=9 par épuisement) et [ANALYSE-12 — Comptage de matching](../../Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) (permanent, #P, FPRAS) formalisent des classes voisines des échelles que ce carnet mesure ; Ackermann, Knuth et le castor affairé y restent sans formalisation — le gap de ce carnet tient.
+",,,,,,,,a2a67fdf21af4396,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07b-LeTourDesGrandsNombres-Rust.ipynb,cell-024,markdown,fr,03630dabe7d6d380,"## Exercice 1 — la longueur de la tour, sans la tour
 
 Écrire `longueur_2upup(k)` : le **nombre de chiffres** de $2\uparrow\uparrow k$, sans évaluer $2\uparrow\uparrow 6$ (qui aurait un nombre inimaginable de chiffres). Indice : $nb(2^m) = \lfloor m \cdot \log_{10} 2 \rfloor + 1$, et $2\uparrow\uparrow k = 2^{(2\uparrow\uparrow (k-1))}$ ; l'exposant $2\uparrow\uparrow (k-1)$ reste court jusqu'à $k = 5$, mais $2\uparrow\uparrow 5 = 2^{65536}$ s'écrit sur 19 729 chiffres, et Rust n'a pas de bignum en `std` (aucun type natif ne tient 19 729 chiffres) : on compte donc par le logarithme, jamais en convertissant le nombre en chaîne ; au-delà ($k = 6$), l'exposant $2\uparrow\uparrow 5$ ne tient dans aucun type natif — la multiplication doit se faire par **décomposition logarithmique** ($\log_{10}(2\uparrow\uparrow k) = (2\uparrow\uparrow(k-1)) \cdot \log_{10} 2$), en enchaînant les logarithmes sans jamais matérialiser l'entier (pas d'équivalent `Decimal` en `std` Rust).",,,,,,,,03630dabe7d6d380,,,,,,,,,,,,,,,
@@ -46373,17 +46378,17 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07b-LeTourDe
 3. 3↑↑3 se calcule, 3↑↑4 se mesure en log10, 3↑↑↑3 en hauteur de tour. Qu'est-ce qui distingue ces trois régimes, et où passe exactement la frontière du « mesurable » ?
 4. À 3 états, la championne de Σ (6 uns, 14 pas) et le record de pas S(3) = 21 vivent sur deux machines différentes. Que faut-il en conclure sur la définition du castor — qu'est-ce que chaque machine maximise ?
 5. Le jeu jouet à 3 étiquettes s'interrompt à 4 000 nœuds, 13 coups déjà joués. Que permet de conclure cette interruption sur la recherche bornée et sur le nombre canonique TREE(3) ?",,,,,,,,035460b251ffda49,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07b-LeTourDesGrandsNombres-Rust.ipynb,cell-033,markdown,fr,0c5c723ceeef884a,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07b-LeTourDesGrandsNombres-Rust.ipynb,cell-033,markdown,fr,f82738986528c293,"## Pour aller plus loin
 
 - **Carnet suivant** : [Complexity-07c — Le bilan Mathocalypse](Complexity-07c-LeBilanMathocalypse-Python.ipynb) — la synthèse de la série : ce que chaque étage de grand nombre a coûté en calculabilité, et ce qui reste debout.
 - **→ Explorer la version Python** → [Complexity-07b-LeTourDesGrandsNombres-Python](Complexity-07b-LeTourDesGrandsNombres-Python.ipynb) — le carnet d'origine, en Python.
 - **Dans la même série** : [Complexity-07 — Complexité de Kolmogorov bornée](Complexity-07-KolmogorovBornee-Sequences-Python.ipynb) — la même question de description courte, côté agent borné : qu'est-ce qu'une fenêtre de 8 items peut réellement calculer ?
-- **Côté lacs** : la vague d'octobre 2026 a ses formalisations dans la série [ANALYSE](../../../SymbolicAI/Lean/Analyse/README.md) — [ANALYSE-08 — Ramsey VdW](../../../SymbolicAI/Lean/Analyse/ANALYSE-08-Ramsey-VdW-Python.ipynb) et [ANALYSE-12 — Comptage de matching](../../../SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) : des classes de calculabilité voisines des échelles mesurées ici, où le tour s'arrête.
+- **Côté lacs** : la vague d'octobre 2026 a ses formalisations dans la série [ANALYSE](../../Mathematiques/Analyse/README.md) — [ANALYSE-08 — Ramsey VdW](../../Mathematiques/Analyse/ANALYSE-08-Ramsey-VdW-Python.ipynb) et [ANALYSE-12 — Comptage de matching](../../Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) : des classes de calculabilité voisines des échelles mesurées ici, où le tour s'arrête.
 - **Carnet voisin d'une autre série** : [Sudoku-01 — Backtracking (Python)](../../../Sudoku/Sudoku-01-Backtracking-Python.ipynb) — l'énumération exhaustive comptée en nœuds explorés : au Kruskal à 3 étiquettes, c'est cette énumération-là qui sature à 4 000 nœuds avant de conclure.
 - **Lectures** : les sources nommées par les sorties du carnet — Ackermann (1928), Knuth (1976), Conway et Guy (1996), Graham et Rothschild (1971), Rado (1962), Marxen et Buntrock (1990) — y sont citées à titre historique, chaque valeur reprise portant son étiquette `Cité` ou `Mesure`. Aucune copie n'est archivée au gisement partagé à ce jour ; le carnet ne dépend d'aucune d'elles pour ses mesures, qui se rejouent à l'exécution.
 
 > Carnet issu de l'EPIC #26534.
-",,,,,,,,0c5c723ceeef884a,,,,,,,,,,,,,,,
+",,,,,,,,f82738986528c293,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07c-LeBilanMathocalypse-CSharp.ipynb,1df4e51f,markdown,fr,3707385ec5be4de9,"# C# — Le bilan « mathocalypse » — quand l'IA publie 372 théorèmes en un soir
 
 **Série Complexity — accrétion 07c** · Public : **Recherche** · Hommage fondateur : **Scott Aaronson** (« The Mathocalypse », Shtetl-Optimized, 7/10/2026, mise à jour 12/10/2026)
@@ -46637,12 +46642,12 @@ Trois fils se nouent :
 - **Preuves aliénées** : pour plusieurs des 372 résultats, « il semble qu'aucun humain n'ait compris la moindre de ces preuves ». Il existe un **certificat Lean** pour certaines d'entre elles — *pas toutes* : la vérification formelle progresse en parallèle de la compréhension, elle ne la remplace pas.
 - **AGMAI** : le groupe consultatif (Gowers, Witten…) a publié une déclaration « très soigneusement phrasée, n'endossant ni ne condamnant » ce qu'OpenAI a fait — et le fil révèle qu'AGMAI avait demandé à OpenAI de détailler ressources, nombre de prompts, problèmes tentés et échoués.
 - **Deux modèles de diffusion** : OpenAI publie les solutions brutes au monde entier ; Anthropic remet les idées à des mathématiciens choisis qui les digèrent et signent. Le billet pèse les deux : la première accélère tout le monde mais noie la communauté ; la seconde produit des preuves comprises mais « met une entreprise privée en position de choisir les émissaires de l'IA ». Le débat est ouvert — c'est aussi une question de **politique scientifique**, pas seulement de mathématiques (Cité — billet + commentaires #5, #42, #59).",,,,,,,,4af60296acbc3cb3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07c-LeBilanMathocalypse-CSharp.ipynb,5faa0575,markdown,fr,e64912f1ab0d270f,"## Gap Mathlib
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07c-LeBilanMathocalypse-CSharp.ipynb,5faa0575,markdown,fr,fe6a3383ba542e7c,"## Gap Mathlib
 
 À la date de rédaction (14/10/2026), aucun de ces résultats (UGC, L=BPL, parité ∉ QAC$^0$, exposants matmul/entiers, 3SUM sous-quadratique) n'a de formalisation référencée dans ce dépôt — les certificats Lean mentionnés par le billet vivent côté OpenAI, pas ici. *(Renvoi du 28/10/2026 : le volet 3SUM est désormais couvert — voir [03e — Barrières d'exposants, word RAM](Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb), qui lit la formalisation anthropics/formal-math · 3sum-apsp publiée par les auteurs ; les autres volets de la liste restent sans formalisation référencée.)* Arbitrage rendu : le pli 1 de l'EPIC **#19898** (09/10/2026) classe ces résultats en **non-distillation écrite** — motif : un pli exige un socle de lac à confronter, et aucun lac du dépôt ne porte la théorie correspondante ; la matière est consignée **en veille pour la série Complexity elle-même**, ce carnet en est le premier dépôt. Pour l'indécidabilité et Gödel, l'ancre reste [#15066] (livrée, lake `formal_logic_lean`).
 
-**État au 2026-11-23.** La vague a d'ailleurs trouvé ses formalisations, sur d'autres théories, dans la série [ANALYSE](../../../SymbolicAI/Lean/Analyse/README.md) — sensibilité (06), percolation (07), Ramsey (08), tuilage (09), synthèse transverse (11), comptage de matching (12). Les cinq volets de ce carnet (UGC, L=BPL, parité, exposants, 3SUM) y restent sans formalisation référencée, sauf le 3SUM lu en [03e](Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb) : le gap tient.
-",,,,,,,,e64912f1ab0d270f,,,,,,,,,,,,,,,
+**État au 2026-11-23.** La vague a d'ailleurs trouvé ses formalisations, sur d'autres théories, dans la série [ANALYSE](../../Mathematiques/Analyse/README.md) — sensibilité (06), percolation (07), Ramsey (08), tuilage (09), synthèse transverse (11), comptage de matching (12). Les cinq volets de ce carnet (UGC, L=BPL, parité, exposants, 3SUM) y restent sans formalisation référencée, sauf le 3SUM lu en [03e](Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb) : le gap tient.
+",,,,,,,,fe6a3383ba542e7c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07c-LeBilanMathocalypse-CSharp.ipynb,5d83c9dc,markdown,fr,620e266c7c43cceb,"## Conclusion — la description courte d'un théorème lourd
 
 La vague d'octobre 2026, lue depuis ce dépôt, tient dans le miroir déjà posé par le [07 — Kolmogorov bornée](Complexity-07-KolmogorovBornee-Sequences-Python.ipynb) : des agents ont produit des **descriptions courtes** (des preuves de quelques pages, parfois un certificat Lean) d'**énoncés lourds** (UGC, L=BPL, des barrières d'exposants vieille de cinquante ans) — la face « preuves » du tour des grands nombres du [07b](Complexity-07b-LeTourDesGrandsNombres-Python.ipynb), et leur pendant côté données — le MDL de la série Compression ([Compression-06](../Compression/Compression-06-MDL-Kolmogorov-Python.ipynb)) ; l'inégalité de Kraft elle-même est dans [Compression-01](../Compression/Compression-01-ShannonFano-Prefixe-Python.ipynb) et son jumeau Lean [Compression-01b — Kraft-McMillan](../Compression/Compression_lean/Compression-01b-Kraft-McMillan-Lean.ipynb) : ce qui est rare n'est pas d'écrire court, c'est de **vérifier** ce qui est écrit court. La ligne de crête — P vs NP — n'a pas bougé ; ce qui a changé, c'est le coût de production d'une preuve circulable, et donc la question épistémique : une preuve que personne ne comprend mais qu'un vérificateur formel valide est-elle une compréhension ? (#19898 a arbitré ces résultats non-distillables sur nos lacs à ce jour — la veille vit dans cette série, en prose mesurée.) Le Zoo ([03c](Complexity-03c-ComplexityZoo-Navigation-Python.ipynb)) reste la carte où lire la hiérarchie que la vague traverse — ni BPL ni QAC$^0$ n'y figurent.",,,,,,,,620e266c7c43cceb,,,,,,,,,,,,,,,
@@ -46668,14 +46673,14 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07c-LeBilanM
 4. UGC (prouvée par la vague), L=BPL, parité $\notin$ QAC$^0$, loi d'aire 2D gapée : quatre entrées sur cinq. La manquante est P vs NP, absente de la liste « pas faute d'avoir essayé » — la question structurelle centrale, qui fixe la limite de ce que l'exploration massive d'espaces de preuve obtient.
 
 </details>",,,,,,,,d90c1fab1e638f69,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07c-LeBilanMathocalypse-CSharp.ipynb,191571e7,markdown,fr,e9193315335505f5,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07c-LeBilanMathocalypse-CSharp.ipynb,191571e7,markdown,fr,002fda953e81202a,"## Pour aller plus loin
 
 - **Carnet suivant** : [Compression-06 — MDL : décrire le modèle autant que les données](../Compression/Compression-06-MDL-Kolmogorov-Python.ipynb) — dernière accrétion de la série : le pendant MDL cité en conclusion, écrire court du côté des données cette fois.
 - **Dans la même série** : [Complexity-03c — le Zoo](Complexity-03c-ComplexityZoo-Navigation-Python.ipynb) — la carte où lire L et la hiérarchie qui l'englobe ; ni BPL ni QAC$^0$ n'y figurent ; [Complexity-03d — la réfutation annoncée de l'ETH](Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb) — l'autre lecture à la source d'une annonce d'octobre 2026, surfaces Lean comprises.
-- **Côté lacs** : les formalisations de la vague d'octobre 2026 vivent dans la série [ANALYSE](../../../SymbolicAI/Lean/Analyse/README.md) (06 → 12) — sensibilité, percolation, Ramsey, tuilage, synthèse transverse, comptage de matching : d'autres théories que les cinq volets de ce carnet, qui restent en veille.
+- **Côté lacs** : les formalisations de la vague d'octobre 2026 vivent dans la série [ANALYSE](../../Mathematiques/Analyse/README.md) (06 → 12) — sensibilité, percolation, Ramsey, tuilage, synthèse transverse, comptage de matching : d'autres théories que les cinq volets de ce carnet, qui restent en veille.
 - **Carnet voisin d'une autre série** : [Lean-03b — Formalized Formal Logic](../../../SymbolicAI/Lean/Lean-03b-Formalized-Formal-Logic-Lean-Python.ipynb) — ce que « vérifié par une machine » veut dire, mot à mot, sur un lac du dépôt (ancre #15066 citée par le Gap Mathlib).
 - **Lectures** : Scott Aaronson, « The Mathocalypse » (Shtetl-Optimized, 7/10/2026, mis à jour le 12/10/2026 — copie archivée au gisement partagé, chemin cité en tête de ce carnet) ; le dépôt github.com/openai/math, la source officielle des résultats.
-",,,,,,,,e9193315335505f5,,,,,,,,,,,,,,,
+",,,,,,,,002fda953e81202a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07c-LeBilanMathocalypse-Python.ipynb,1df4e51f,markdown,fr,9688f1dbe1b8c490,"# Le bilan « mathocalypse » — quand l'IA publie 372 théorèmes en un soir
 
 **Série Complexity — accrétion 07c** · Public : **Recherche** · Hommage fondateur : **Scott Aaronson** (« The Mathocalypse », Shtetl-Optimized, 7/10/2026, mise à jour 12/10/2026)
@@ -46800,12 +46805,12 @@ Trois fils se nouent :
 - **Preuves aliénées** : pour plusieurs des 372 résultats, « il semble qu'aucun humain n'ait compris la moindre de ces preuves ». Il existe un **certificat Lean** pour certaines d'entre elles — *pas toutes* : la vérification formelle progresse en parallèle de la compréhension, elle ne la remplace pas.
 - **AGMAI** : le groupe consultatif (Gowers, Witten…) a publié une déclaration « très soigneusement phrasée, n'endossant ni ne condamnant » ce qu'OpenAI a fait — et le fil révèle qu'AGMAI avait demandé à OpenAI de détailler ressources, nombre de prompts, problèmes tentés et échoués.
 - **Deux modèles de diffusion** : OpenAI publie les solutions brutes au monde entier ; Anthropic remet les idées à des mathématiciens choisis qui les digèrent et signent. Le billet pèse les deux : la première accélère tout le monde mais noie la communauté ; la seconde produit des preuves comprises mais « met une entreprise privée en position de choisir les émissaires de l'IA ». Le débat est ouvert — c'est aussi une question de **politique scientifique**, pas seulement de mathématiques (Cité — billet + commentaires #5, #42, #59).",,,,,,,,4af60296acbc3cb3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07c-LeBilanMathocalypse-Python.ipynb,5faa0575,markdown,fr,e64912f1ab0d270f,"## Gap Mathlib
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07c-LeBilanMathocalypse-Python.ipynb,5faa0575,markdown,fr,fe6a3383ba542e7c,"## Gap Mathlib
 
 À la date de rédaction (14/10/2026), aucun de ces résultats (UGC, L=BPL, parité ∉ QAC$^0$, exposants matmul/entiers, 3SUM sous-quadratique) n'a de formalisation référencée dans ce dépôt — les certificats Lean mentionnés par le billet vivent côté OpenAI, pas ici. *(Renvoi du 28/10/2026 : le volet 3SUM est désormais couvert — voir [03e — Barrières d'exposants, word RAM](Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb), qui lit la formalisation anthropics/formal-math · 3sum-apsp publiée par les auteurs ; les autres volets de la liste restent sans formalisation référencée.)* Arbitrage rendu : le pli 1 de l'EPIC **#19898** (09/10/2026) classe ces résultats en **non-distillation écrite** — motif : un pli exige un socle de lac à confronter, et aucun lac du dépôt ne porte la théorie correspondante ; la matière est consignée **en veille pour la série Complexity elle-même**, ce carnet en est le premier dépôt. Pour l'indécidabilité et Gödel, l'ancre reste [#15066] (livrée, lake `formal_logic_lean`).
 
-**État au 2026-11-23.** La vague a d'ailleurs trouvé ses formalisations, sur d'autres théories, dans la série [ANALYSE](../../../SymbolicAI/Lean/Analyse/README.md) — sensibilité (06), percolation (07), Ramsey (08), tuilage (09), synthèse transverse (11), comptage de matching (12). Les cinq volets de ce carnet (UGC, L=BPL, parité, exposants, 3SUM) y restent sans formalisation référencée, sauf le 3SUM lu en [03e](Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb) : le gap tient.
-",,,,,,,,e64912f1ab0d270f,,,,,,,,,,,,,,,
+**État au 2026-11-23.** La vague a d'ailleurs trouvé ses formalisations, sur d'autres théories, dans la série [ANALYSE](../../Mathematiques/Analyse/README.md) — sensibilité (06), percolation (07), Ramsey (08), tuilage (09), synthèse transverse (11), comptage de matching (12). Les cinq volets de ce carnet (UGC, L=BPL, parité, exposants, 3SUM) y restent sans formalisation référencée, sauf le 3SUM lu en [03e](Complexity-03e-Barrieres-Exposants-WordRAM-Python.ipynb) : le gap tient.
+",,,,,,,,fe6a3383ba542e7c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07c-LeBilanMathocalypse-Python.ipynb,4fd0d8e1,markdown,fr,abe4563e250d4b66,"## Exercice 1 — étendre le mini-zoo
 
 La table de la section 3 est un dictionnaire. Écrire `etend_zoo(zoo, nouvelles)` qui ajoute les nouvelles entrées **sans écraser** les existantes (une clé déjà présente ne se remplace pas — elle signale) et retourne le zoo étendu.",,,,,,,,abe4563e250d4b66,,,,,,,,,,,,,,,
@@ -46872,14 +46877,14 @@ MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07c-LeBilanM
 4. UGC (prouvée par la vague), L=BPL, parité $\notin$ QAC$^0$, loi d'aire 2D gapée : quatre entrées sur cinq. La manquante est P vs NP, absente de la liste « pas faute d'avoir essayé » — la question structurelle centrale, qui fixe la limite de ce que l'exploration massive d'espaces de preuve obtient.
 
 </details>",,,,,,,,d90c1fab1e638f69,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07c-LeBilanMathocalypse-Python.ipynb,191571e7,markdown,fr,e9193315335505f5,"## Pour aller plus loin
+MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07c-LeBilanMathocalypse-Python.ipynb,191571e7,markdown,fr,002fda953e81202a,"## Pour aller plus loin
 
 - **Carnet suivant** : [Compression-06 — MDL : décrire le modèle autant que les données](../Compression/Compression-06-MDL-Kolmogorov-Python.ipynb) — dernière accrétion de la série : le pendant MDL cité en conclusion, écrire court du côté des données cette fois.
 - **Dans la même série** : [Complexity-03c — le Zoo](Complexity-03c-ComplexityZoo-Navigation-Python.ipynb) — la carte où lire L et la hiérarchie qui l'englobe ; ni BPL ni QAC$^0$ n'y figurent ; [Complexity-03d — la réfutation annoncée de l'ETH](Complexity-03d-ETH-Refutation-Annoncee-Lean-Python.ipynb) — l'autre lecture à la source d'une annonce d'octobre 2026, surfaces Lean comprises.
-- **Côté lacs** : les formalisations de la vague d'octobre 2026 vivent dans la série [ANALYSE](../../../SymbolicAI/Lean/Analyse/README.md) (06 → 12) — sensibilité, percolation, Ramsey, tuilage, synthèse transverse, comptage de matching : d'autres théories que les cinq volets de ce carnet, qui restent en veille.
+- **Côté lacs** : les formalisations de la vague d'octobre 2026 vivent dans la série [ANALYSE](../../Mathematiques/Analyse/README.md) (06 → 12) — sensibilité, percolation, Ramsey, tuilage, synthèse transverse, comptage de matching : d'autres théories que les cinq volets de ce carnet, qui restent en veille.
 - **Carnet voisin d'une autre série** : [Lean-03b — Formalized Formal Logic](../../../SymbolicAI/Lean/Lean-03b-Formalized-Formal-Logic-Lean-Python.ipynb) — ce que « vérifié par une machine » veut dire, mot à mot, sur un lac du dépôt (ancre #15066 citée par le Gap Mathlib).
 - **Lectures** : Scott Aaronson, « The Mathocalypse » (Shtetl-Optimized, 7/10/2026, mis à jour le 12/10/2026 — copie archivée au gisement partagé, chemin cité en tête de ce carnet) ; le dépôt github.com/openai/math, la source officielle des résultats.
-",,,,,,,,e9193315335505f5,,,,,,,,,,,,,,,
+",,,,,,,,002fda953e81202a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-07c-LeBilanMathocalypse-Rust.ipynb,cell-000,markdown,fr,e649d774b09c49cb,"# Rust — Le bilan « mathocalypse » — quand l'IA publie 372 théorèmes en un soir
 
 **Série Complexity — accrétion 07c** · Public : **Recherche** · Hommage fondateur : **Scott Aaronson** (« The Mathocalypse », Shtetl-Optimized, 7/10/2026, mise à jour 12/10/2026)
