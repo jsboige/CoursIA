@@ -70520,7 +70520,7 @@ La couche MoE résume en une pièce le geste commun aux variantes du TV-00b : **
 Mais la mesure centrale du notebook est ailleurs : **les paramètres supplémentaires ne sont des paramètres que si quelqu'un les utilise**. La section 6 l'a montré en miniature : livré à lui-même, le routeur laisse trois experts sous 1 % des premiers choix pendant que deux autres en captent près de 30 % chacun ; avec `alpha_load = 0,01`, la charge revient à l'équilibre (loss auxiliaire 0,997, pour une valeur d'uniforme exacte de 1) et les huit experts travaillent. La loss d'équilibrage agit sur le gradient, le facteur de capacité borne l'exécution en jetant ce qui déborde — 58 % des affectations au facteur 1 sur un routage effondré, 2 % sur un routage équilibré — et l'entropie et la part maximale mesurent si l'un et l'autre travaillent. Trois instruments, trois étages de défense d'un même équilibre.
 
 La leçon de méthode vaut au-delà du MoE : un composant qui promet un découplage (ici paramètres/calcul) se vérifie en **mesurant les deux côtés du découplage** — et en vérifiant d'abord que le mécanisme tient ses bornes analytiques (la loss à 1 à l'uniforme, l'entropie à $\log E$, la capacité à son décompte exact) avant de lui faire confiance sur des chiffres bruités d'entraînement.",,,,,,,,aed3f066310106b0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-CSharp.ipynb,cell-000,markdown,fr,5fe1ceaecf364790,"# 3.4d — Fourier features et biais spectral : quand le MLP n'apprend pas les hautes fréquences
+MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-CSharp.ipynb,cell-000,markdown,fr,e27753efbc43560c,"# 3.4d — Fourier features et biais spectral : quand le MLP n'apprend pas les hautes fréquences
 
 **Navigation** : [<< 3.4c — MoE](DL-04c-MoE-from-scratch-Python.ipynb) · [3.4e — Initialisations apprises >>](DL-04e-Initialisations-Apprises-Python.ipynb) · [3.5 — Phénomènes de généralisation >](DL-05-Phenomenes-de-Generalisation-Python.ipynb) · [Feuille de route de la série](README.md) | [jumeau Python](DL-04d-Fourier-Features-Biais-Spectral-Python.ipynb)
 
@@ -70532,11 +70532,11 @@ Ici, on revient au **signal** : une cible continue $y(x)$, où $x \in [-1, 1]$. 
 2. Si on lui donne la **bonne base** — un mapping $\gamma(x)$ qui projette $x$ sur des cosinus et sinus à des fréquences adaptatives — change-t-on la donne ?
 3. Combien de bandes faut-il ? Que se passe-t-il si on en met trop ? Trop peu ?
 
-Le mapping $\gamma(x) = [\cos(2\pi B x), \sin(2\pi B x)]$, popularisé par Mildenhall et al. (2020) en **NeRF** sous le nom de *positional encoding*, puis formalisé par Tancik et al. (2020) pour l'étude du **biais spectral** des réseaux de neurones, est l'outil central de ce notebook. C'est le **même geste** que les encodages positionnels sinusoïdaux du [3.4-Attention-Transformer](DL-04-Attention-Transformer-From-Scratch-Python.ipynb), transposé ici en **carte de sortie** d'une couche sans paramètres, et opposé frontalement à un MLP qui reçoit $x$ brut.
+Le mapping $\gamma(x) = [\cos(2\pi B x), \sin(2\pi B x)]$, popularisé par Mildenhall et al. (2020) en **NeRF** sous le nom de *positional encoding*, puis formalisé par Tancik et al. (2020) pour l'étude du **biais spectral** des réseaux de neurones, est l'outil central de ce notebook. C'est le **même geste** que les encodages positionnels sinusoïdaux du [DL-04-Attention-Transformer](DL-04-Attention-Transformer-From-Scratch-Python.ipynb), transposé ici en **carte de sortie** d'une couche sans paramètres, et opposé frontalement à un MLP qui reçoit $x$ brut.
 
 Ce qu'on cherche à voir, au-delà du MLP qui plafonne : la transition **continue** entre trois régimes — sous-ajustement (bandes trop basses), ajustement (bandes à la bonne échelle), aliasing (bandes trop hautes). Trois valeurs de $\sigma$, une seule métrique (MSE test), une seule figure.
 
-**Kernel** : .NET C# · **Bibliothèques** : BCL · **CPU** : oui · **Prérequis** : 3.1 (MLP, rétropropagation), 3.2 (Adam)",,,,,,,,5fe1ceaecf364790,,,,,,,,,,,,,,,
+**Kernel** : .NET C# · **Bibliothèques** : BCL · **CPU** : oui · **Prérequis** : 3.1 (MLP, rétropropagation), 3.2 (Adam)",,,,,,,,e27753efbc43560c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-CSharp.ipynb,cell-001,code,fr,3157d5832e1ece48,"using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -70661,7 +70661,7 @@ display(GraphiqueAvecPoints(""Cible : deux sinusoides"", x_te, x_tr, y_tr, (""ci
 MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-CSharp.ipynb,cell-lec-cible,markdown,fr,4011b367df9dedb3,"### Lecture : la cible à apprendre
 
 La table et la figure montrent la cible : la somme de deux sinusoïdes sur [-1, 1], de fréquences 6 et 13 (amplitudes 0,7 et 0,4 dans `MakeSignal`). La section 1 prévoit qu'un MLP à entrée brute apprendra la 6 et négligera la 13 ; la section 2 montre ce qu'il en est sur ce budget de pas.",,,,,,,,4011b367df9dedb3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-CSharp.ipynb,cell-004,markdown,fr,4faf1304e89c9676,"## 1. Le biais spectral : le MLP n'apprend pas les hautes fréquences
+MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-CSharp.ipynb,cell-004,markdown,fr,03baca91cea6ab3b,"## 1. Le biais spectral : le MLP n'apprend pas les hautes fréquences
 
 **Qu'est-ce que le biais spectral ?** Rahaman et al. (2019, *On the Spectral Bias of Neural Networks*) montrent qu'un MLP à activations lisses (tanh, sin, ReLU) **converge d'abord vers les basses fréquences** de sa cible — les fonctions de la couche finale vivent dans une bande passante limitée par la *Neural Tangent Kernel* (NTK, Jacot et al. 2018), dont le spectre décroît exponentiellement avec la fréquence.
 
@@ -70681,9 +70681,9 @@ où $B_j \sim \mathcal{N}(0, \sigma^2)$ est un vecteur de bandes aléatoires gau
 
 **Note sur la NTK et la preuve théorique.** Le théorème de Tancik et al. formalise ce passage en bande passante : pour $\sigma \to \infty$, le NTK du MLP compose avec les bandes Fourier et son spectre se *redresse* sur les hautes fréquences. Mais la preuve dit **qu'on peut** apprendre les hautes fréquences, pas **qu'on doit** en mettre le plus possible. Le bon $\sigma$ est une propriété du signal et du nombre d'observations — pas un hyperparamètre gratuit. C'est ce qu'on mesure empiriquement dans les sections 3 à 5.
 
-**Lien NeRF.** Mildenhall et al. (2020, *NeRF: Representing Scenes as Neural Radiance Fields for View Synthesis*) utilisent $\gamma(x) = [\sin(2^0 \pi x), \cos(2^0 \pi x), \dots, \sin(2^{L-1} \pi x), \cos(2^{L-1} \pi x)]$ avec $L = 10$ sur les coordonnées 3D. Le choix $2^l$ est un cas particulier du mapping gaussien (il force un balayage **dyadique** des fréquences). C'est exactement le geste que vous avez déjà vu dans les encodages positionnels sinusoïdaux du [3.4-Attention-Transformer](DL-04-Attention-Transformer-From-Scratch-Python.ipynb) — sauf que là, l'entrée est une position de séquence, ici une coordonnée d'espace.
+**Lien NeRF.** Mildenhall et al. (2020, *NeRF: Representing Scenes as Neural Radiance Fields for View Synthesis*) utilisent $\gamma(x) = [\sin(2^0 \pi x), \cos(2^0 \pi x), \dots, \sin(2^{L-1} \pi x), \cos(2^{L-1} \pi x)]$ avec $L = 10$ sur les coordonnées 3D. Le choix $2^l$ est un cas particulier du mapping gaussien (il force un balayage **dyadique** des fréquences). C'est exactement le geste que vous avez déjà vu dans les encodages positionnels sinusoïdaux du [DL-04-Attention-Transformer](DL-04-Attention-Transformer-From-Scratch-Python.ipynb) — sauf que là, l'entrée est une position de séquence, ici une coordonnée d'espace.
 
-**Lien RoPE.** RoPE (Rotary Position Embedding, Su et al. 2021) applique une rotation 2D dans le plan complexe à chaque paire de features d'attention, indexée par la position. C'est une *encodage positionnel appliqué à la sortie d'attention*, pas à l'entrée du MLP — le mécanisme est différent mais l'esprit (faire porter la position par des sinusoïdes) est le même. Le mapping $\gamma$ ici est l'instance la plus directe.",,,,,,,,4faf1304e89c9676,,,,,,,,,,,,,,,
+**Lien RoPE.** RoPE (Rotary Position Embedding, Su et al. 2021) applique une rotation 2D dans le plan complexe à chaque paire de features d'attention, indexée par la position. C'est une *encodage positionnel appliqué à la sortie d'attention*, pas à l'entrée du MLP — le mécanisme est différent mais l'esprit (faire porter la position par des sinusoïdes) est le même. Le mapping $\gamma$ ici est l'instance la plus directe.",,,,,,,,03baca91cea6ab3b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-CSharp.ipynb,cell-005,code,fr,c85a0f55c6601daa,"// MLP tanh a 2 couches cachees (3 matrices de poids), gradient ecrit a la main (cf. 3.1)
 class FourierMLP
 {
@@ -71138,7 +71138,7 @@ double[][] fourier_map_grid(double[] x, int L)
     return Array.Empty<double[]>();
 }
 Console.WriteLine(""Exercice a completer : mapping dyadique (NeRF-style) vs mapping gaussien"");",,,,,,,,f95e2a5ce611e2fd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-Python.ipynb,c0853f6f,markdown,fr,163ade1f163313b4,"# 3.4d — Fourier features et biais spectral : quand le MLP n'apprend pas les hautes fréquences
+MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-Python.ipynb,c0853f6f,markdown,fr,b83a0b75b86f3f67,"# 3.4d — Fourier features et biais spectral : quand le MLP n'apprend pas les hautes fréquences
 
 **Navigation** : [<< 3.4c — MoE](DL-04c-MoE-from-scratch-Python.ipynb) · [3.4e — Initialisations apprises >>](DL-04e-Initialisations-Apprises-Python.ipynb) · [3.5 — Phénomènes de généralisation >](DL-05-Phenomenes-de-Generalisation-Python.ipynb) · [Feuille de route de la série](README.md) | [jumeau C#](DL-04d-Fourier-Features-Biais-Spectral-CSharp.ipynb)
 
@@ -71150,12 +71150,12 @@ Ici, on revient au **signal** : une cible continue $y(x)$, où $x \in [-1, 1]$. 
 2. Si on lui donne la **bonne base** — un mapping $\gamma(x)$ qui projette $x$ sur des cosinus et sinus à des fréquences adaptatives — change-t-on la donne ?
 3. Combien de bandes faut-il ? Que se passe-t-il si on en met trop ? Trop peu ?
 
-Le mapping $\gamma(x) = [\cos(2\pi B x), \sin(2\pi B x)]$, popularisé par Mildenhall et al. (2020) en **NeRF** sous le nom de *positional encoding*, puis formalisé par Tancik et al. (2020) pour l'étude du **biais spectral** des réseaux de neurones, est l'outil central de ce notebook. C'est le **même geste** que les encodages positionnels sinusoïdaux du [3.4-Attention-Transformer](DL-04-Attention-Transformer-From-Scratch-Python.ipynb), transposé ici en **carte de sortie** d'une couche sans paramètres, et opposé frontalement à un MLP qui reçoit $x$ brut.
+Le mapping $\gamma(x) = [\cos(2\pi B x), \sin(2\pi B x)]$, popularisé par Mildenhall et al. (2020) en **NeRF** sous le nom de *positional encoding*, puis formalisé par Tancik et al. (2020) pour l'étude du **biais spectral** des réseaux de neurones, est l'outil central de ce notebook. C'est le **même geste** que les encodages positionnels sinusoïdaux du [DL-04-Attention-Transformer](DL-04-Attention-Transformer-From-Scratch-Python.ipynb), transposé ici en **carte de sortie** d'une couche sans paramètres, et opposé frontalement à un MLP qui reçoit $x$ brut.
 
 Ce qu'on cherche à voir, au-delà du MLP qui plafonne : la transition **continue** entre trois régimes — sous-ajustement (bandes trop basses), ajustement (bandes à la bonne échelle), aliasing (bandes trop hautes). Trois valeurs de $\sigma$, une seule métrique (MSE test), une seule figure.
 
 **Kernel** : Python 3 · **Bibliothèques** : NumPy, matplotlib · **CPU** : oui (~30 s) · **Prérequis** : 3.1 (MLP NumPy, rétropropagation), 3.2 (Adam)
-",,,,,,,,163ade1f163313b4,,,,,,,,,,,,,,,
+",,,,,,,,b83a0b75b86f3f67,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-Python.ipynb,ba382e33,code,fr,ef5eaeb1a8cbf264,"import time
 import numpy as np
 import matplotlib.pyplot as plt
@@ -71201,7 +71201,7 @@ ax.set_title(""Cible : deux sinusoides (frequences 6 et 13 cycles sur [-1, 1])""
 ax.legend(loc=""upper right"")
 plt.tight_layout()
 plt.show()",,,,,,,,d7d2539aa86530df,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-Python.ipynb,5c28f1c1,markdown,fr,4faf1304e89c9676,"## 1. Le biais spectral : le MLP n'apprend pas les hautes fréquences
+MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-Python.ipynb,5c28f1c1,markdown,fr,03baca91cea6ab3b,"## 1. Le biais spectral : le MLP n'apprend pas les hautes fréquences
 
 **Qu'est-ce que le biais spectral ?** Rahaman et al. (2019, *On the Spectral Bias of Neural Networks*) montrent qu'un MLP à activations lisses (tanh, sin, ReLU) **converge d'abord vers les basses fréquences** de sa cible — les fonctions de la couche finale vivent dans une bande passante limitée par la *Neural Tangent Kernel* (NTK, Jacot et al. 2018), dont le spectre décroît exponentiellement avec la fréquence.
 
@@ -71221,9 +71221,9 @@ où $B_j \sim \mathcal{N}(0, \sigma^2)$ est un vecteur de bandes aléatoires gau
 
 **Note sur la NTK et la preuve théorique.** Le théorème de Tancik et al. formalise ce passage en bande passante : pour $\sigma \to \infty$, le NTK du MLP compose avec les bandes Fourier et son spectre se *redresse* sur les hautes fréquences. Mais la preuve dit **qu'on peut** apprendre les hautes fréquences, pas **qu'on doit** en mettre le plus possible. Le bon $\sigma$ est une propriété du signal et du nombre d'observations — pas un hyperparamètre gratuit. C'est ce qu'on mesure empiriquement dans les sections 3 à 5.
 
-**Lien NeRF.** Mildenhall et al. (2020, *NeRF: Representing Scenes as Neural Radiance Fields for View Synthesis*) utilisent $\gamma(x) = [\sin(2^0 \pi x), \cos(2^0 \pi x), \dots, \sin(2^{L-1} \pi x), \cos(2^{L-1} \pi x)]$ avec $L = 10$ sur les coordonnées 3D. Le choix $2^l$ est un cas particulier du mapping gaussien (il force un balayage **dyadique** des fréquences). C'est exactement le geste que vous avez déjà vu dans les encodages positionnels sinusoïdaux du [3.4-Attention-Transformer](DL-04-Attention-Transformer-From-Scratch-Python.ipynb) — sauf que là, l'entrée est une position de séquence, ici une coordonnée d'espace.
+**Lien NeRF.** Mildenhall et al. (2020, *NeRF: Representing Scenes as Neural Radiance Fields for View Synthesis*) utilisent $\gamma(x) = [\sin(2^0 \pi x), \cos(2^0 \pi x), \dots, \sin(2^{L-1} \pi x), \cos(2^{L-1} \pi x)]$ avec $L = 10$ sur les coordonnées 3D. Le choix $2^l$ est un cas particulier du mapping gaussien (il force un balayage **dyadique** des fréquences). C'est exactement le geste que vous avez déjà vu dans les encodages positionnels sinusoïdaux du [DL-04-Attention-Transformer](DL-04-Attention-Transformer-From-Scratch-Python.ipynb) — sauf que là, l'entrée est une position de séquence, ici une coordonnée d'espace.
 
-**Lien RoPE.** RoPE (Rotary Position Embedding, Su et al. 2021) applique une rotation 2D dans le plan complexe à chaque paire de features d'attention, indexée par la position. C'est une *encodage positionnel appliqué à la sortie d'attention*, pas à l'entrée du MLP — le mécanisme est différent mais l'esprit (faire porter la position par des sinusoïdes) est le même. Le mapping $\gamma$ ici est l'instance la plus directe.",,,,,,,,4faf1304e89c9676,,,,,,,,,,,,,,,
+**Lien RoPE.** RoPE (Rotary Position Embedding, Su et al. 2021) applique une rotation 2D dans le plan complexe à chaque paire de features d'attention, indexée par la position. C'est une *encodage positionnel appliqué à la sortie d'attention*, pas à l'entrée du MLP — le mécanisme est différent mais l'esprit (faire porter la position par des sinusoïdes) est le même. Le mapping $\gamma$ ici est l'instance la plus directe.",,,,,,,,03baca91cea6ab3b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-Python.ipynb,fa51dbe1,code,fr,589d50ca58929618,"# MLP tanh a 2 couches cachees (3 matrices de poids), gradient ecrit a la main (cf. 3.1)
 class FourierMLP:
     """"""MLP tanh, in_dim variable (1 brut ou 2k apres gamma), h largeur, out_dim sortie.""""""
@@ -93025,7 +93025,7 @@ else:
     except (TypeError, ValueError):
         print(""Réponse incorrecte"")
 ",,,,,,,,c5dc790bd221cffd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb,c2b25e3e,markdown,fr,304ac93216444d0e,"***
+MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb,c2b25e3e,markdown,fr,ec7291b023ce1dfa,"***
 
 ## À retenir
 
@@ -93037,8 +93037,8 @@ Ce qu'on a installé :
 - **Pooling et équivariance par translation** : mesurés pixel-pixels, avec une démo sur image réelle (Sobel sur un chat).
 
 Ce qui s'ouvre :
-- **4.2 — ConvNet profonde** : on empile 20+ conv2d sans résiduelles et on observe l'effondrement du gradient ; avec résiduelles (ResNet), on observe un gradient qui reste sain. C'est le **même mécanisme résiduel que dans [3.4-Attention-Transformer](../ApprentissageProfond/DL-04-Attention-Transformer-From-Scratch-Python.ipynb)** (skip-connection dans le bloc pré-norme), et c'est cette convergence qui justifie le titre de la série « du MLP au Transformer ».
-- **4.3 — Transfer learning ResNet** : on charge un ResNet pré-entraîné ImageNet, on remplace la tête, et on fine-tune sur un petit dataset français. Comparaison frozen vs fine-tuned sur le même sous-ensemble.",,,,,,,,304ac93216444d0e,,,,,,,,,,,,,,,
+- **4.2 — ConvNet profonde** : on empile 20+ conv2d sans résiduelles et on observe l'effondrement du gradient ; avec résiduelles (ResNet), on observe un gradient qui reste sain. C'est le **même mécanisme résiduel que dans [DL-04-Attention-Transformer](../ApprentissageProfond/DL-04-Attention-Transformer-From-Scratch-Python.ipynb)** (skip-connection dans le bloc pré-norme), et c'est cette convergence qui justifie le titre de la série « du MLP au Transformer ».
+- **4.3 — Transfer learning ResNet** : on charge un ResNet pré-entraîné ImageNet, on remplace la tête, et on fine-tune sur un petit dataset français. Comparaison frozen vs fine-tuned sur le même sous-ensemble.",,,,,,,,ec7291b023ce1dfa,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb,037e3f94,markdown,fr,b6bf737c6885cecb,"## Exercice 3 : équivariance et pooling, mesure quantitative
 
 Mesurez séparément la translation des cartes et les positions des maxima après pooling ; les bords et la phase influent sur le résultat.
@@ -94405,7 +94405,7 @@ if resultat.is_none() {
 }
 cellule_31();
 ",,,,,,,,3c4cbbc4a1dd84fb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-Rust.ipynb,7dd2f732,markdown,fr,dd725fde0bb2f77f,"***
+MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-Rust.ipynb,7dd2f732,markdown,fr,6704613d1cc57270,"***
 
 ## À retenir
 
@@ -94417,8 +94417,8 @@ Ce qu'on a installé :
 - **Pooling et équivariance par translation** : mesurés pixel à pixel, avec une démo sur image réelle (Sobel sur un chat).
 
 Ce qui s'ouvre :
-- **4.2 — ConvNet profonde** : on empile 20+ conv2d sans résiduelles et on observe l'effondrement du gradient ; avec résiduelles (ResNet), on observe un gradient qui reste sain. C'est le **même mécanisme résiduel que dans [3.4-Attention-Transformer](../ApprentissageProfond/DL-04-Attention-Transformer-From-Scratch-Python.ipynb)** (skip-connection dans le bloc pré-norme), et c'est cette convergence qui justifie le titre de la série « du MLP au Transformer ».
-- **4.3 — Transfer learning ResNet** : on charge un ResNet pré-entraîné ImageNet, on remplace la tête, et on fine-tune sur un petit dataset français. Comparaison frozen vs fine-tuned sur le même sous-ensemble.",,,,,,,,dd725fde0bb2f77f,,,,,,,,,,,,,,,
+- **4.2 — ConvNet profonde** : on empile 20+ conv2d sans résiduelles et on observe l'effondrement du gradient ; avec résiduelles (ResNet), on observe un gradient qui reste sain. C'est le **même mécanisme résiduel que dans [DL-04-Attention-Transformer](../ApprentissageProfond/DL-04-Attention-Transformer-From-Scratch-Python.ipynb)** (skip-connection dans le bloc pré-norme), et c'est cette convergence qui justifie le titre de la série « du MLP au Transformer ».
+- **4.3 — Transfer learning ResNet** : on charge un ResNet pré-entraîné ImageNet, on remplace la tête, et on fine-tune sur un petit dataset français. Comparaison frozen vs fine-tuned sur le même sous-ensemble.",,,,,,,,6704613d1cc57270,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-Rust.ipynb,9ba59595,markdown,fr,eee1335eab5c7399,"## Exercice 3 : équivariance et pooling, mesure quantitative
 
 Mesurez séparément la translation des cartes et les positions des maxima après pooling ; les bords et la phase influent sur le résultat.

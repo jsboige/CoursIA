@@ -58,7 +58,7 @@ Les carnets passent de `Gen3D-05` à `Gen3D-07` : le n°6 est tenu par l'annexe 
 
 ## Prérequis et exécution
 
-- **Prérequis conceptuel** : biais spectral et Fourier features ([`3.4d-Fourier-Features`](../../ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-Python.ipynb), Pli 1 de l'Epic #18605).
+- **Prérequis conceptuel** : biais spectral et Fourier features ([`DL-04d-Fourier-Features`](../../ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-Python.ipynb), Pli 1 de l'Epic #18605).
 - **Exécution** : PyTorch (CPU jouable pour la scène jouet ; GPU recommandé — ~2-3 min pour 3D-01, ~10-12 min pour 3D-02 sur RTX 3090). Les seeds sont fixés : les résultats sont reproductibles.
 - **Pli 3 (3D-04, 3D-05)** : GPU requis, kernel conda `gsplat310` (Python 3.10, torch 2.4.1+cu124, roue officielle gsplat +pt24cu124) ; moteur épinglé sur la version `v1.5.3` de `nerfstudio-project/gsplat` (SHA `937e29912570c372bed6747a5c9bf85fed877bae`, roue `gsplat-1.5.3+pt24cu124-cp310-cp310-win_amd64.whl`) ; 3D-03 est jouable CPU. À taille de nuage fixe, l'ordre flottant des atomiques CUDA varie légèrement les trajectoires entre exécutions — les conclusions citent les statistiques robustes (perte, moyennes), pas les extrema. 3D-06 est une lecture guidée, sans exécution.
 - **Pli 4 (3D-07)** : CPU seul, environ 70 s dont 51 s d'entraînement (mesuré sur le kernel `python3` de l'environnement `mcp-jupyter`, torch 2.14 CPU). Graines fixées : deux exécutions successives donnent exactement les mêmes chiffres.
