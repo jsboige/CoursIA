@@ -81,7 +81,12 @@ Le triple verrou ci-dessus s'applique sans changement.
   s'arrête, et aucun nouveau lot n'est déposé, une fois le plafond atteint.
 - **Barème** : le prix par million de jetons porté par le code (1 USD en
   entrée, 5 USD en sortie) est une valeur **supposée**, à confirmer ; il se
-  corrige par `--price-in` et `--price-out`.
+  corrige par `--price-in` et `--price-out`. L'état de lot porte
+  `price_basis: assumed`.
+- **Coupures** : l'état d'intention du dépôt (`status: submitting`, sans
+  `batch_id`) précède l'appel payant ; le lot entre dans `billed_batches` du
+  compteur avant le compteur lui-même. Un arrêt entre deux écritures ne paie
+  ni ne refacture deux fois.
 
 L'état d'un lot (`<csv>.batch-state.json`) et le compteur
 (`<csv>.spend.json`) s'écrivent à côté du CSV et sont ignorés par Git. Les

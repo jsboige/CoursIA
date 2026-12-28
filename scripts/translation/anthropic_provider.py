@@ -167,7 +167,12 @@ def new_spend() -> dict:
 
 
 def load_spend(path: str) -> dict:
-    """Lit le compteur ; fichier absent ou illisible -> compteur neuf."""
+    """Lit le compteur ; fichier absent ou illisible -> compteur neuf.
+
+    ``billed_batches`` (lots déjà comptés dans ce compteur) n'est recopié que
+    si c'est une liste de chaînes : un compteur écrit avant cette clé reste
+    lisible, et une valeur d'un autre type est ignorée.
+    """
     try:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
@@ -176,6 +181,9 @@ def load_spend(path: str) -> dict:
             for k in out:
                 if k in data:
                     out[k] = data[k]
+            billed = data.get("billed_batches")
+            if isinstance(billed, list) and all(isinstance(x, str) for x in billed):
+                out["billed_batches"] = list(billed)
         return out
     except (OSError, ValueError):
         return new_spend()
@@ -208,6 +216,24 @@ def record_usage(spend: dict, usage: dict, price_in: float, price_out: float,
     spend["output_tokens"] = int(spend.get("output_tokens", 0)) + ot
     spend["cost_usd"] = round(float(spend.get("cost_usd", 0.0))
                               + cost_usd(it, ot, price_in, price_out, batch), 6)
+    return spend
+
+
+def batch_billed(spend: dict, batch_id: str) -> bool:
+    """Vrai si ce lot figure déjà dans le compteur (``billed_batches``)."""
+    return batch_id in (spend.get("billed_batches") or [])
+
+
+def mark_batch_billed(spend: dict, batch_id: str) -> dict:
+    """Inscrit ``batch_id`` dans ``billed_batches`` (sans doublon), avant ``save_spend``.
+
+    Marque d'idempotence d'un lot facturé : une relève rejouée après l'écriture
+    du compteur mais avant celle de l'état ne recompte pas le lot.
+    """
+    billed = list(spend.get("billed_batches") or [])
+    if batch_id not in billed:
+        billed.append(batch_id)
+    spend["billed_batches"] = billed
     return spend
 
 
