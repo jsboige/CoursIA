@@ -300,7 +300,10 @@ class TestExcludeMarkers:
 
 class TestLandingPages:
     def test_root_qmd_first(self):
-        assert rqr.LANDING_PAGES[0] == '*.qmd'
+        assert rqr.LANDING_PAGES[0] == 'index.qmd'
+        assert '*.qmd' not in rqr.LANDING_PAGES
+        assert 'MyIA.AI.Notebooks/SciencesCalcul/index.qmd' in rqr.LANDING_PAGES
+        assert 'docs/curriculum/veille.qmd' in rqr.LANDING_PAGES
 
     def test_contains_main_indexes(self):
         # Indexes for the 5 main families + docs

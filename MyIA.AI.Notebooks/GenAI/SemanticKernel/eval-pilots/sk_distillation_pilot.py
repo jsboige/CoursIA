@@ -31,6 +31,7 @@ Budget dur : 16 appels LLM au total (sondes comprises).
 
 import asyncio
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -389,8 +390,17 @@ async def main() -> int:
         for entry in call_log[before_log:]:
             print(f"    appel[{entry['mode']}]: latence={entry['latency_s']}s jetons={_fmt_usage(entry['usage'])}")
 
-    struct1 = (runs[0]["tours"], runs[0]["decision"].split(":")[0], runs[0]["decision"].split("tour")[-1].strip()[:2])
-    struct2 = (runs[1]["tours"], runs[1]["decision"].split(":")[0], runs[1]["decision"].split("tour")[-1].strip()[:2])
+    def structure(run: dict) -> tuple[int, str, int]:
+        match = re.fullmatch(
+            r"DECISION:\s*(ACCEPTE|RESIDUEL)\s+tour\s+(\d+)(?:\s*:.*)?\s*",
+            run["decision"],
+        )
+        if match is None:
+            raise ValueError("Decision arbitrale absente ou mal formee")
+        return run["tours"], match.group(1), int(match.group(2))
+
+    struct1 = structure(runs[0])
+    struct2 = structure(runs[1])
     deterministic = struct1 == struct2
     print(f"DETERMINISME (tours, decision, tour d'arbitrage): {'OK' if deterministic else 'FAIL'} {struct1} vs {struct2}")
     print(f"LLM CALLS: {llm_calls}/{BUDGET}")

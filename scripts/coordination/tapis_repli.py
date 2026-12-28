@@ -23,8 +23,8 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
-from coordination import (gh_bulk, gh_selection, tapis_age, tapis_ancre, tapis_borne,
-                          tapis_occupation, tapis_origami, tapis_repli_cache,
+from coordination import (gh_bulk, gh_selection, tapis_age, tapis_ancre, tapis_blocs,
+                          tapis_borne, tapis_occupation, tapis_origami, tapis_repli_cache,
                           tapis_rotation, tapis_universel)
 
 #: Re-export : le cache est extrait dans `tapis_repli_cache` (24/11) ; les adresses restent.
@@ -99,6 +99,20 @@ def _cache(dossier: Path, jours: int) -> tuple[dict, list[dict], dict[int, list]
             list(cache.get("prs") or []))
 
 
+def _servir_bloc(dossier, lane, grains, maintenant, grains_, conteneurs,
+                 ancres, ages, exclus):
+    """Le bloc suivant du cache : l'arithmetique partagee avec la rotation."""
+    quota, part = tapis_blocs.quotas(int(grains), int(grains), len(conteneurs))
+    blocs = tapis_blocs.nombre_blocs(len(grains_), len(conteneurs), part, quota)
+    servis = curseur(dossier, lane)
+    avance = servis % blocs
+    file, fenetre = tapis_rotation.bloc(
+        grains_, conteneurs, grains, grains, lane, maintenant,
+        bloc_suivant=avance, ancres=ancres, ages_g=ages, exclus_g=exclus)
+    avancer(dossier, lane, servis + 1)
+    return file, fenetre, avance, blocs, servis
+
+
 def replir(lane: str, grains: int, maintenant: datetime, jours: int, graine: str,
            depot, echeance: float | None = None,
            cause: dict | None = None) -> tuple[dict, int]:
@@ -134,14 +148,8 @@ def replir(lane: str, grains: int, maintenant: datetime, jours: int, graine: str
         tapis_occupation.retirer_occupation(grains_, conteneurs, marques, lane)
     ancres = tapis_ancre.lire(lane)
     ages, exclus, _ = tapis_age.tour(grains_, ancres, maintenant, conteneurs)
-    part = max(int(grains), 1)
-    blocs = max(1, -(-len(grains_) // part))
-    servis = curseur(dossier, lane)
-    avance = servis % blocs
-    file, fenetre = tapis_rotation.bloc(grains_, conteneurs, grains, grains, lane,
-                                         maintenant, bloc_suivant=avance,
-                                         ancres=ancres, ages_g=ages, exclus_g=exclus)
-    avancer(dossier, lane, servis + 1)
+    file, fenetre, avance, blocs, servis = _servir_bloc(
+        dossier, lane, grains, maintenant, grains_, conteneurs, ancres, ages, exclus)
     lec = gh_bulk.Lecture(issues=[], prs=prs, citations=citations,
                            lu_a=str(cache.get("lu_a") or ""), secondes=0.0, appels=0)
     _, origami = tapis_origami.mesurer(lec, reseau=False)

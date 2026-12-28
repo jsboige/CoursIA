@@ -243,6 +243,31 @@ class InstrumentError(RuntimeError):
     """The instrument cannot prove that its result is complete or coherent."""
 
 
+#: Signatures of a GITHUB API RATE LIMIT, not a generic transport failure.
+#: Measured 2026-12-01 on jsboige/CoursIA: a 403 "API rate limit exceeded
+#: for installation" (#29866) is indistinguishable from a generic `gh api`
+#: failure by status code alone, so the transport matches the MESSAGE.
+#: "API rate limit exceeded" is the measured string; the bare "rate limit"
+#: family is kept for the secondary 429/403 wordings GitHub has used.
+RATE_LIMIT_MARKERS = ("API rate limit exceeded", "rate limit")
+
+
+class RateLimitError(InstrumentError):
+    """The transport was refused because the shared API quota is exhausted.
+
+    A sub-class of InstrumentError so every existing BROKEN path keeps
+    working unchanged; the extra type is what lets the BROKEN payload name
+    its cause. A rate limit is a FLEET/infra condition, not a defect of
+    this instrument: the fix is quota, backoff policy, or a token, never a
+    redeploy of the watch.
+    """
+
+
+def _is_rate_limit_error(message: str) -> bool:
+    """Does a transport error message carry a GitHub rate-limit signature?"""
+    return any(marker in message for marker in RATE_LIMIT_MARKERS)
+
+
 def parse_date(value: str) -> datetime:
     """Parse a YYYY-MM-DD date into a UTC midnight datetime."""
     try:
@@ -316,6 +341,13 @@ def _gh_api_json(endpoint: str, *, attempts: int = 2, backoff: float = 5.0):
             f"gh api failed (rc={proc.returncode}) "
             f"after {attempt + 1} attempt(s): {proc.stderr.strip()}"
         )
+    if _is_rate_limit_error(last_error):
+        # A 403 "API rate limit exceeded" is NOT a defect of this instrument
+        # -- it is the shared quota exhausted. Raise the specific type so the
+        # BROKEN payload can name its cause (#29866); the 5-second retry above
+        # cannot help a multi-minute quota exhaustion, and it no longer hides
+        # the diagnosis inside an opaque generic InstrumentError.
+        raise RateLimitError(last_error)
     raise InstrumentError(last_error)
 
 
@@ -1640,6 +1672,10 @@ def main(argv: list[str] | None = None) -> int:
         # has a payload to surface -- before this the exception returned here
         # with no file written, so the issue opened with "payload non produit"
         # and no diagnosis (#22186).
+        # `broken_cause` names WHY it broke, not just that it did: a rate
+        # limit is a quota condition, not an instrument defect, so the
+        # payload self-diagnoses instead of leaving the operator to reverse-
+        # engineer the stderr (#29866).
         print(f"[queue-health] BROKEN INSTRUMENT: {exc}", file=sys.stderr)
         if args.output:
             try:
@@ -1648,6 +1684,10 @@ def main(argv: list[str] | None = None) -> int:
                     json.dumps(
                         {"verdict_watch": "BROKEN",
                          "verdict_measurement": "BROKEN",
+                         "broken_cause": (
+                             "rate-limit"
+                             if isinstance(exc, RateLimitError)
+                             else "instrument"),
                          "instrument_error": str(exc)},
                         indent=2, ensure_ascii=False) + "\n",
                     encoding="utf-8")

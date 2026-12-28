@@ -14820,9 +14820,9 @@ La trace illustre le raisonnement par l'absurde : si les reponses sont fonction 
 | KS | Aucune coloration valide n'existe | Contradiction |
 
 > **Note technique** : le théorème est **conditionnel**. Si l'un des trois axiomes est relaxe, la contradiction disparait.",,,,,,,,416df5bac8468fdd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb,38a4cd76,markdown,fr,2b6eb3b31ca32d70,"### Exemple guide : formaliser la contrainte MIN (rendu TP PR #25531)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb,38a4cd76,markdown,fr,0aaece748ed9a534,"### Exemple guide : formaliser la contrainte MIN (rendu TP PR #25531)
 
-**Crédit** : rendu de TP intégré ici en exemple guidé — PR #25531 (Caroline et Juliana, TP 2). L'énoncé d'origine reste conservé ci-dessous.
+**Crédit** : rendu de TP intégré ici en exemple guidé — PR #25531 (contribution de `Caro04lin` et `julianapgir`, TP 2 ; le même rendu est arrivé à nouveau en PR #28538). L'énoncé d'origine reste conservé ci-dessous.
 
 **Enonce** : écrire une fonction Python qui vérifie que la reponse d'Alice ne depend pas de la direction choisie par Bob, en iterant sur les paires `(direction_alice, direction_bob)`. Montrer que toute violation de MIN implique une correlation interdite par SPIN.
 
@@ -14832,8 +14832,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Py
 3. Pour chaque `(d_a, d_b)`, vérifier que `alice_func(d_a)` ne varie pas quand `d_b` change.
 4. Si MIN est viole, montrer que cela produit une correlation contredisant SPIN.
 
-**Ce que montre l'exemple** : deux modèles simulés — un modèle où chacun ne regarde que sa propre direction (MIN respectée, test passé) et un modèle où la réponse d'Alice « sent » le choix de Bob (MIN violée, contre-exemple exhibé avec les valeurs exactes).
-",,,,,,,,2b6eb3b31ca32d70,,,,,,,,,,,,,,,
+**Ce que montre l'exemple** : deux modèles simulés — un modèle où chacun ne regarde que sa propre direction (MIN respectée, test passé) et un modèle où la réponse d'Alice « sent » le choix de Bob (MIN violée, contre-exemple exhibé avec les valeurs exactes).",,,,,,,,0aaece748ed9a534,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb,cbdc5959,code,fr,6894e58b6a2b428a,"# Exemple guide : verifier la contrainte MIN sur des modeles simules (rendu TP PR #25531).
 # Exercice 2 :
 directions = range(18)  # les 18 directions de mesure
@@ -14998,9 +14997,9 @@ La chaîne de reduction tient en deux tactiques `exact` Lean, alors que l'argume
 | `fwt_single_particle` -> `kochen_specker` | `exact kochen_specker` | 2 |
 
 Le théorème spectaculaire est donc un **corollaire direct** de Kochen-Specker, formalise en deux reductions.",,,,,,,,ef002dc124a6cbc5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb,673668e2,markdown,fr,0e92353ed294f841,"### Exemple guide : decrire la structure de la preuve Lean (rendu TP PR #25531)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb,673668e2,markdown,fr,6ce33f8f898e8355,"### Exemple guide : decrire la structure de la preuve Lean (rendu TP PR #25531)
 
-**Crédit** : rendu de TP intégré ici en exemple guidé — PR #25531 (Caroline et Juliana, TP 2). L'énoncé d'origine reste conservé ci-dessous.
+**Crédit** : rendu de TP intégré ici en exemple guidé — PR #25531 (contribution de `Caro04lin` et `julianapgir`, TP 2 ; le même rendu est arrivé à nouveau en PR #28538). L'énoncé d'origine reste conservé ci-dessous.
 
 **Enonce** : en vous basant sur le source affiche dans la section 4, decrire en francais la structure de la preuve `free_will_theorem`. Identifier chaque tactique utilisee et son rôle. Completer le tableau ci-dessous.
 
@@ -15010,8 +15009,7 @@ MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Py
 3. Pour chaque tactique, décrire son rôle dans le raisonnement.
 4. Compléter le dictionnaire `proof_analysis` avec la correspondance tactique -> rôle.
 
-**Ce que montre l'exemple** : la preuve `free_will_theorem` tient en trois tactiques — une contradiction construite pas à pas, chaque ligne du tableau pointant la ligne exacte du source (`FreeWillTheorem.lean`).
-",,,,,,,,0e92353ed294f841,,,,,,,,,,,,,,,
+**Ce que montre l'exemple** : la preuve `free_will_theorem` tient en trois tactiques — une contradiction construite pas à pas, chaque ligne du tableau pointant la ligne exacte du source (`FreeWillTheorem.lean`).",,,,,,,,6ce33f8f898e8355,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb,133a17b2,code,fr,f2d278aaae8fead8,"# Exemple guide : tableau d'analyse de la preuve free_will_theorem (rendu TP PR #25531).
 proof_analysis = {
     ""rintro ⟨f, hfwt⟩"": (
@@ -15175,11 +15173,11 @@ extension_note = (
     ""predeterminees consistante.""
 )
 ",,,,,,,,2f54352e9a93a1b0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb,600ee74d,markdown,fr,b994af3ab6fe5f87,"***
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb,600ee74d,markdown,fr,80eb9227ccfc2d1c,"***
 
 ### Exemple guide : aucune coloration déterministe ne satisfait SPIN (rendu TP PR #25531)
 
-**Crédit** : rendu de TP intégré ici en exemple guidé — PR #25531 (Caroline et Juliana, TP 2). L'énoncé d'origine reste conservé ci-dessous.
+**Crédit** : rendu de TP intégré ici en exemple guidé — PR #25531 (contribution de `Caro04lin` et `julianapgir`, TP 2 ; le même rendu est arrivé à nouveau en PR #28538). L'énoncé d'origine reste conservé ci-dessous.
 
 **Enonce** : en vous appuyant sur l'exemple guide `response_is_spin` ci-dessus, montrez (par recherche
 exhaustive ou par un argument de parite) qu'il n'existe **aucune** reponse déterministe de
@@ -15192,8 +15190,7 @@ consistante.
 2. Enumerer les reponses candidates avec `itertools.product([0, 1], repeat=18)`.
 3. Compter combien satisfont `response_is_spin` ; conclure que ce nombre vaut 0.
 
-**Ce que montre l'exemple** : la solution des étudiantes double l'argument — un argument de parité instantané (chaque vecteur appartient à exactement 2 contextes, et il y a 9 contextes : un nombre impair de « 1 » comptés contexte par contexte ne peut pas être un compte doublement pair) puis l'énumération exhaustive des 262 144 réponses, qui confirme le zéro.
-",,,,,,,,b994af3ab6fe5f87,,,,,,,,,,,,,,,
+**Ce que montre l'exemple** : la solution des étudiantes double l'argument — un argument de parité instantané (chaque vecteur appartient à exactement 2 contextes, et il y a 9 contextes : un nombre impair de « 1 » comptés contexte par contexte ne peut pas être un compte doublement pair) puis l'énumération exhaustive des 262 144 réponses, qui confirme le zéro.",,,,,,,,80eb9227ccfc2d1c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb,b099af93,code,fr,f4b8a8a61b9d69a0,"# Exemple guide : Kochen-Specker par argument de parite puis force brute (rendu TP PR #25531).
 from itertools import product
 
@@ -15362,17 +15359,16 @@ C'est exactement la structure qui rend le theoreme du libre arbitre **conditionn
 theorie locale -- meme randomisee, meme avec randomite partagee -- ne reproduit la correlation
 quantique 2*sqrt(2)*. La frontiere ne peut etre franchie qu'en sortant du modele local (reponses
 quantiques), ce que FWT capture par ses axiomes SPIN + TWIN + MIN.",,,,,,,,1889ab61ee0af540,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb,chsh-md-exo,markdown,fr,1e8295b5fd5cf0c8,"### Exemple guide : une strategie randomisee sur la frontiere (rendu TP PR #25531)
+MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb,chsh-md-exo,markdown,fr,292ad26712a27eb7,"### Exemple guide : une strategie randomisee sur la frontiere (rendu TP PR #25531)
 
-**Crédit** : rendu de TP intégré ici en exemple guidé — PR #25531 (Caroline et Juliana, TP 2). L'énoncé d'origine reste conservé ci-dessous.
+**Crédit** : rendu de TP intégré ici en exemple guidé — PR #25531 (contribution de `Caro04lin` et `julianapgir`, TP 2 ; le même rendu est arrivé à nouveau en PR #28538). L'énoncé d'origine reste conservé ci-dessous.
 
 **Enonce** : construisez en python une strategie randomisee (poids sur les 16 profils, somme = 1) dont le
 score espere atteint la frontière |E[score]| = 2, puis vérifiez sur quelques exemples que melanger
 deux profils de scores opposes rapproche E[score] de 0. Indice : tout profil deterministe convient
 pour la frontière -- la subtilité est le miroir exact d'`expectedScore`.
 
-**Ce que montre l'exemple** : le miroir exact d'`expectedScore` en arithmétique exacte (`Fraction`) — un profil seul atteint la frontière E = 2, et le mélange du profil +2 avec le profil -2 ramène linéairement l'espérance vers 0 (poids 3/4 → E = 1, poids 1/2 → E = 0), sans jamais sortir de la frontière.
-",,,,,,,,1e8295b5fd5cf0c8,,,,,,,,,,,,,,,
+**Ce que montre l'exemple** : le miroir exact d'`expectedScore` en arithmétique exacte (`Fraction`) — un profil seul atteint la frontière E = 2, et le mélange du profil +2 avec le profil -2 ramène linéairement l'espérance vers 0 (poids 3/4 → E = 1, poids 1/2 → E = 0), sans jamais sortir de la frontière.",,,,,,,,292ad26712a27eb7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb,chsh-code-stub,code,fr,9144c018f7f03537,"# Exemple guide : miroir exact d'expectedScore en arithmetique exacte (rendu TP PR #25531).
 from itertools import product
 from fractions import Fraction

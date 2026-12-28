@@ -398,7 +398,11 @@ def mesurer_jobs(runs: list[dict], par_workflow: int, plafond: int) -> tuple[dic
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(
+        description=(
+            "Mesure P0 du plan « CI a deux etages » (issue #25510)."
+        )
+    )
     ap.add_argument("--out", default="")
     ap.add_argument("--hours", type=int, default=24,
                     help="fenetre demandee en heures (la fenetre reellement "

@@ -84,7 +84,14 @@ genai.py auth sync                         # Synchroniser tokens
 genai.py auth audit                        # Audit securite
 genai.py auth get-token                    # Afficher le token actuel
 genai.py auth reconstruct-env              # Reconstruire .env
+genai.py auth check-endpoints              # La cle vLLM propagee authentifie-t-elle les endpoints des carnets ?
 ```
+
+`check-endpoints` verifie que la cle propagee (`VLLM_API_KEY`) authentifie l'endpoint que
+les carnets designent comme repli — le 401 silencieux de #28498. Les cibles sont decouvertes
+dans les carnets eux-memes (analyse syntaxique), la sonde est `GET <base>/models`, et la
+cle n'est jamais affichee. Codes de sortie : `0` compatible partout, `1` une cible refuse
+la cle, `2` cle absente, `3` une cible injoignable. Reference : [docs/genai/vllm-endpoint-auth.md](../../docs/genai/vllm-endpoint-auth.md).
 
 ## Architecture des services
 

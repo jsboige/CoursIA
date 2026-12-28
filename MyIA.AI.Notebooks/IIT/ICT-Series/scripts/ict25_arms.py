@@ -182,6 +182,32 @@ except ImportError:  # execution depuis un autre repertoire
         record_windows,
     )
 
+# Instrumentation par checkpoint (panel ICT-25) : le CONTRAT d'echantillonnage
+# (batterie fixe, une mesure par checkpoint, mode evaluation, `.npz` +
+# manifeste) est dans `ict25a_probe_battery` ; le branchement sur le trainer
+# est dans `ict25_instrumentation`, dont la partie decidable est pure.
+try:
+    from ict25a_probe_battery import plan_instrumentation  # noqa: E402
+except ImportError:  # execution depuis un autre repertoire
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from ict25a_probe_battery import plan_instrumentation  # noqa: E402
+
+try:
+    from ict25_instrumentation import (  # noqa: E402
+        avertissement_sans_checkpoint,
+        creer_callback,
+        echantillonner_etape,
+        plan_sauvegardes,
+    )
+except ImportError:  # execution depuis un autre repertoire
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from ict25_instrumentation import (  # noqa: E402
+        avertissement_sans_checkpoint,
+        creer_callback,
+        echantillonner_etape,
+        plan_sauvegardes,
+    )
+
 
 class _CommitGuardCallback(TrainerCallback):
     """Echantillonne la marge de commit a chaque fin de step (#24674).
@@ -471,7 +497,8 @@ def run_seed(arm: str, seed: int, steps: int, model_name: str = MODEL, gpu: int 
              max_records: int = 64,
              max_completion_length: int = DEFAULT_MAX_COMPLETION_LENGTH,
              min_run_headroom_go: float = DEFAULT_MIN_RUN_HEADROOM_GO,
-             guard_every_steps: int = DEFAULT_GUARD_EVERY_STEPS):
+             guard_every_steps: int = DEFAULT_GUARD_EVERY_STEPS,
+             instr: dict | None = None):
     """Execute un seed d'un bras et retourne un dict agrege (metriques + records).
 
     Lit la config complete depuis ARM_CONFIGS[arm] (system_prompt, signal,
@@ -492,6 +519,15 @@ def run_seed(arm: str, seed: int, steps: int, model_name: str = MODEL, gpu: int 
     `guard_every_steps` steps, et le run est interrompu sous
     `min_run_headroom_go` -- le plancher de run, volontairement plus bas que
     le seuil de demarrage puisque le bras a deja alloue ses ~11 Go.
+
+    `instr` est le plan d'instrumentation du panel (§6.2 du
+    pre-enregistrement). Vide (defaut), le runner garde son comportement
+    historique : sortie ephemere, `save_strategy="no"`, aucun artefact
+    d'activations. Renseigne, la sortie est **durable**, le trainer serialise
+    un checkpoint tous les `save_steps` pas, et une callback echantillonne la
+    batterie a **chaque** checkpoint -- c'est ce qui produit une serie par
+    checkpoint (30 points au reglage `save_steps=4`) et non une serie par
+    graine (un point).
     """
     if arm not in ARM_CONFIGS:
         raise NotImplementedError(
@@ -517,14 +553,24 @@ def run_seed(arm: str, seed: int, steps: int, model_name: str = MODEL, gpu: int 
     lora = LoraConfig(task_type=TaskType.CAUSAL_LM, r=16, lora_alpha=32,
                       lora_dropout=0.05, target_modules=["q_proj", "v_proj"])
     num_gen = cfg_arm["num_generations"]
+    # Sortie du trainer : ephemere et sans sauvegarde par defaut (comportement
+    # historique), **durable et serialisee** quand le run est instrumente.
+    # C'est la meme decision que celle du runner 2 Go : le panel a besoin de
+    # checkpoints qui SURVIVENT au run, et d'un point d'echantillonnage par
+    # checkpoint.
+    sorties = plan_sauvegardes(
+        instr, arm, seed,
+        sortie_par_defaut=f"/tmp/ict25_{arm}_{seed}_{int(time.time())}")
     cfg = GRPOConfig(
-        output_dir=f"/tmp/ict25_{arm}_{seed}_{int(time.time())}",
+        output_dir=sorties["output_dir"],
         max_steps=steps,
         per_device_train_batch_size=num_gen,
         gradient_accumulation_steps=4,
         learning_rate=cfg_arm["learning_rate"],
         logging_steps=5,
-        save_strategy="no",
+        save_strategy=sorties["save_strategy"],
+        **({"save_steps": int(sorties["save_steps"])}
+           if sorties["save_steps"] else {}),
         report_to="none",
         seed=seed,
         num_generations=num_gen,
@@ -539,9 +585,37 @@ def run_seed(arm: str, seed: int, steps: int, model_name: str = MODEL, gpu: int 
         peft_config=lora,
         callbacks=[_CommitGuardCallback(watch)],
     )
+    # Echantillonnage a CHAQUE checkpoint (§6.2 du pre-enregistrement) : sans
+    # cette callback, le `.npz` n'ecrit qu'a la fin de la graine, donc une
+    # serie **par graine** (un point) au lieu d'une serie **par checkpoint**.
+    # La callback n'ecrit que si un checkpoint est reellement sauvegarde :
+    # `save_strategy="steps"` sans `save_steps` (ou avec un pas superieur au
+    # nombre de pas) ne sauvegarde rien pendant le run -- le run le signale
+    # plutot que de le laisser croire a une serie qu'il n'a pas produite.
+    instrumentation = None
+    if instr and instr.get("batterie"):
+        avertissement = avertissement_sans_checkpoint(instr, steps)
+        if avertissement:
+            print(f"[ict25_arms] seed {seed} : {avertissement}", flush=True)
+        else:
+            instrumentation = creer_callback(model=model, tok=tok, instr=instr,
+                                             bras=arm, graine=seed,
+                                             model_name=model_name)
+            trainer.add_callback(instrumentation)
     t0 = time.time()
     trainer.train()
     elapsed = time.time() - t0
+
+    # Dernier point de la serie : la callback a deja ecrit le pas final si le
+    # trainer a serialise un checkpoint de fin ; l'appel est idempotent
+    # (`faits`), il ne reecrit donc pas le meme pas. Sans lui, un run dont le
+    # dernier checkpoint n'a pas ete serialise ne produirait aucun artefact.
+    artifact_instrumentation = None
+    if instr and instr.get("batterie"):
+        faits = instrumentation.faits if instrumentation is not None else None
+        artifact_instrumentation = echantillonner_etape(
+            model=model, tok=tok, instr=instr, bras=arm, graine=seed,
+            etape=steps, model_name=model_name, faits=faits)
 
     records = holder["records"]
     n = len(records) or 1
@@ -570,6 +644,11 @@ def run_seed(arm: str, seed: int, steps: int, model_name: str = MODEL, gpu: int 
         "commit_headroom_min_go": (None if watch.min_avail_gb is None
                                    else round(watch.min_avail_gb, 2)),
         "commit_guard_samples": watch.samples,
+        # Instrumentation du panel (§6.2) : le bloc d'artefact du dernier
+        # point echantillonne. `None` quand le run n'est pas instrumente --
+        # un artefact sans ce champ se lirait comme un run qui aurait
+        # echantillonne sans rien ecrire.
+        "instrumentation": artifact_instrumentation,
     }
 
     del trainer, model
@@ -641,7 +720,7 @@ def _load_resumable_seed(seed_path, arm, seed, steps, max_completion_length):
     return None
 
 
-def _write_artifact(out_path, args, seeds, all_metrics, resumed_seeds):
+def _write_artifact(out_path, args, seeds, all_metrics, resumed_seeds, instr=None):
     """Ecrit un artefact agrege (schema inchange + champ additive resumed_seeds).
 
     Le bloc `provenance` n'est pas produit par ce script : il est **preserve**
@@ -686,6 +765,22 @@ def _write_artifact(out_path, args, seeds, all_metrics, resumed_seeds):
                                # #24711, point 3).
                                "scope": "derniere graine du lot"}),
         "resumed_seeds": resumed_seeds,
+        # Plan d'instrumentation (§6.2 du pre-enregistrement) : ce qui a ete
+        # mesure, ou, et avec quelle batterie. Sans ce bloc, l'artefact d'un
+        # run instrumente se lirait comme celui d'un run sans mesure. Les
+        # graines REPRISES sont nommees : elles viennent du disque et n'ont
+        # donc pas de serie par checkpoint -- les dire evite qu'un lecteur
+        # y voie 30 points qui n'existent pas.
+        "instrumentation": (None if not instr else {
+            "checkpoint_dir": instr["checkpoint_dir"],
+            "save_steps": instr.get("save_steps"),
+            "couche": instr["couche"],
+            "position": instr["position"],
+            "empreinte_batterie": instr["empreinte_batterie"],
+            "graine_batterie": instr["graine_batterie"],
+            "n_sondes": len(instr["batterie"]),
+            "graines_reprises_sans_serie": list(resumed_seeds),
+        }),
         "per_seed": all_metrics,
     }
     if preserved_provenance is not None:
@@ -764,6 +859,25 @@ def main(argv=None):
                    default=DEFAULT_GUARD_EVERY_STEPS,
                    help="Periode d'echantillonnage de la marge de commit, en steps du "
                         f"trainer (#24674, defaut {DEFAULT_GUARD_EVERY_STEPS})")
+    p.add_argument("--checkpoint-dir", default=None,
+                   help="Racine STABLE des artefacts du run instrumente (checkpoints "
+                        "et `.npz` d'activations). Hors de cette racine, rien ne "
+                        "survit au run. Refuse une racine sous le repertoire "
+                        "temporaire.")
+    p.add_argument("--save-steps", type=int, default=None,
+                   help="Pas de sauvegarde des checkpoints du trainer. En combination "
+                        "avec --checkpoint-dir, c'est ce qui produit la SERIE par "
+                        "checkpoint : 4 sur 120 pas donne les 30 points du reglage "
+                        "du panel. Sans lui, aucun checkpoint n'est serialise et la "
+                        "serie n'existe pas (le runner le signale).")
+    p.add_argument("--probe-battery", default=None,
+                   help="Fichier JSON de la batterie de sondes (prompts + graine). "
+                        "Exige --checkpoint-dir : des activations ecrites dans un "
+                        "repertoire temporaire ne survivraient pas au run.")
+    p.add_argument("--probe-layer", default="last",
+                   help="Couche dont on lit l'etat cache ('last' ou un index)")
+    p.add_argument("--probe-position", default="last",
+                   help="Position lue dans la sequence de jetons ('last' ou 'mean')")
     args = p.parse_args(argv)
     if args.min_run_headroom_go >= args.min_commit_headroom_go:
         # Un plancher de run au-dessus du seuil de demarrage ferait passer le
@@ -778,6 +892,23 @@ def main(argv=None):
         )
 
     seeds = [int(s.strip()) for s in args.seeds.split(",") if s.strip()]
+    # Plan d'instrumentation (§6.2 du pre-enregistrement du panel) : vide sans
+    # --checkpoint-dir -- le runner garde alors son comportement historique
+    # (sortie ephemere, aucune mesure). La construction refuse une batterie
+    # sans racine durable, et une racine sous le repertoire temporaire.
+    try:
+        instr = plan_instrumentation(
+            args.checkpoint_dir, args.probe_battery, save_steps=args.save_steps,
+            couche=args.probe_layer, position=args.probe_position)
+    except ValueError as exc:
+        p.error(str(exc))
+    if instr:
+        print(f"[ict25_arms] run instrumente : racine {instr['checkpoint_dir']} | "
+              f"batterie {len(instr['batterie'])} sonde(s) (graine "
+              f"{instr['graine_batterie']}, empreinte "
+              f"{instr['empreinte_batterie'][:12]}) | couche {instr['couche']} "
+              f"position {instr['position']} | save_steps {instr.get('save_steps')}",
+              flush=True)
     out_path = Path(args.out)
     all_metrics = []
     resumed_seeds = []
@@ -796,7 +927,8 @@ def main(argv=None):
                                  max_records=args.max_records,
                                  max_completion_length=args.max_completion_length,
                                  min_run_headroom_go=args.min_run_headroom_go,
-                                 guard_every_steps=args.guard_every_steps)
+                                 guard_every_steps=args.guard_every_steps,
+                                 instr=instr)
             except CommitGuardAbort as exc:
                 # Sortie volontaire, pas un incident : le bras a consomme la
                 # marge du siege, il la rend en mourant proprement. Aucun
@@ -817,7 +949,7 @@ def main(argv=None):
         all_metrics.append(entry)
         print(f"[ict25_arms]   metrics: {entry['metrics']}", flush=True)
 
-    _write_artifact(out_path, args, seeds, all_metrics, resumed_seeds)
+    _write_artifact(out_path, args, seeds, all_metrics, resumed_seeds, instr=instr)
     return 0
 
 

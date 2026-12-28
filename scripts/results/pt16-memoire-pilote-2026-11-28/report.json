@@ -527,6 +527,7 @@
     }
   },
   "promotion": true,
+  "promotion_portee": "critere_du_scelle",
   "predictions": {
     "P-a": true,
     "P-b": true,

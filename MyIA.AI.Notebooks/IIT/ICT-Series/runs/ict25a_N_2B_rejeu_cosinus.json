@@ -1,0 +1,1330 @@
+{
+  "attribution_de_graine": {
+    "bonne_graine_la_plus_proche": 5,
+    "detail": [
+      {
+        "bonne_graine": true,
+        "cosinus": {
+          "s0": 0.9821481015335402,
+          "s1": 0.9819336191564637,
+          "s42": 0.9818955801119316,
+          "s7": 0.9819521313795094
+        },
+        "graine_reference_la_plus_proche": 0,
+        "graine_rejeu": 0,
+        "prompt": "p01"
+      },
+      {
+        "bonne_graine": true,
+        "cosinus": {
+          "s0": 0.9837685855517134,
+          "s1": 0.9835308744873896,
+          "s42": 0.9837036294188648,
+          "s7": 0.9835574214622642
+        },
+        "graine_reference_la_plus_proche": 0,
+        "graine_rejeu": 0,
+        "prompt": "p02"
+      },
+      {
+        "bonne_graine": true,
+        "cosinus": {
+          "s0": 0.9800334258595644,
+          "s1": 0.9797640163820261,
+          "s42": 0.9796956588340456,
+          "s7": 0.979634570710464
+        },
+        "graine_reference_la_plus_proche": 0,
+        "graine_rejeu": 0,
+        "prompt": "p03"
+      },
+      {
+        "bonne_graine": false,
+        "cosinus": {
+          "s0": 0.9821362485026065,
+          "s1": 0.9823571861733958,
+          "s42": 0.9819291709674355,
+          "s7": 0.9822194425526481
+        },
+        "graine_reference_la_plus_proche": 1,
+        "graine_rejeu": 0,
+        "prompt": "p04"
+      },
+      {
+        "bonne_graine": false,
+        "cosinus": {
+          "s0": 0.9837840846210585,
+          "s1": 0.9838202046460582,
+          "s42": 0.9839661542705211,
+          "s7": 0.983736782470966
+        },
+        "graine_reference_la_plus_proche": 42,
+        "graine_rejeu": 0,
+        "prompt": "p05"
+      },
+      {
+        "bonne_graine": false,
+        "cosinus": {
+          "s0": 0.9820771695913268,
+          "s1": 0.9818629879029744,
+          "s42": 0.9818215249599951,
+          "s7": 0.9818825558258414
+        },
+        "graine_reference_la_plus_proche": 0,
+        "graine_rejeu": 1,
+        "prompt": "p01"
+      },
+      {
+        "bonne_graine": false,
+        "cosinus": {
+          "s0": 0.9836722261597717,
+          "s1": 0.9834251233591536,
+          "s42": 0.9836094847377874,
+          "s7": 0.9834535978823119
+        },
+        "graine_reference_la_plus_proche": 0,
+        "graine_rejeu": 1,
+        "prompt": "p02"
+      },
+      {
+        "bonne_graine": false,
+        "cosinus": {
+          "s0": 0.9800007986758623,
+          "s1": 0.9797223684114935,
+          "s42": 0.9796552056288188,
+          "s7": 0.9795972616204752
+        },
+        "graine_reference_la_plus_proche": 0,
+        "graine_rejeu": 1,
+        "prompt": "p03"
+      },
+      {
+        "bonne_graine": true,
+        "cosinus": {
+          "s0": 0.9819057101060858,
+          "s1": 0.9821248398250709,
+          "s42": 0.9816935792078914,
+          "s7": 0.981976810517277
+        },
+        "graine_reference_la_plus_proche": 1,
+        "graine_rejeu": 1,
+        "prompt": "p04"
+      },
+      {
+        "bonne_graine": false,
+        "cosinus": {
+          "s0": 0.9838407911566406,
+          "s1": 0.9838802536110337,
+          "s42": 0.9840157180880675,
+          "s7": 0.9837921600003208
+        },
+        "graine_reference_la_plus_proche": 42,
+        "graine_rejeu": 1,
+        "prompt": "p05"
+      },
+      {
+        "bonne_graine": false,
+        "cosinus": {
+          "s0": 0.9822775656461263,
+          "s1": 0.9820744994836073,
+          "s42": 0.9820277534309321,
+          "s7": 0.9820930877365995
+        },
+        "graine_reference_la_plus_proche": 0,
+        "graine_rejeu": 7,
+        "prompt": "p01"
+      },
+      {
+        "bonne_graine": false,
+        "cosinus": {
+          "s0": 0.9837201012184655,
+          "s1": 0.983469198700867,
+          "s42": 0.9836433601172249,
+          "s7": 0.9835009298377773
+        },
+        "graine_reference_la_plus_proche": 0,
+        "graine_rejeu": 7,
+        "prompt": "p02"
+      },
+      {
+        "bonne_graine": false,
+        "cosinus": {
+          "s0": 0.9801165573061607,
+          "s1": 0.979841641728979,
+          "s42": 0.9797739863158664,
+          "s7": 0.9797134402918731
+        },
+        "graine_reference_la_plus_proche": 0,
+        "graine_rejeu": 7,
+        "prompt": "p03"
+      },
+      {
+        "bonne_graine": false,
+        "cosinus": {
+          "s0": 0.9821796945619135,
+          "s1": 0.9823979470843069,
+          "s42": 0.9819738579723626,
+          "s7": 0.9822527176950866
+        },
+        "graine_reference_la_plus_proche": 1,
+        "graine_rejeu": 7,
+        "prompt": "p04"
+      },
+      {
+        "bonne_graine": false,
+        "cosinus": {
+          "s0": 0.9839298669185497,
+          "s1": 0.9839661300239353,
+          "s42": 0.9841056469876304,
+          "s7": 0.983895758537729
+        },
+        "graine_reference_la_plus_proche": 42,
+        "graine_rejeu": 7,
+        "prompt": "p05"
+      },
+      {
+        "bonne_graine": false,
+        "cosinus": {
+          "s0": 0.9820941432140525,
+          "s1": 0.9818895805978838,
+          "s42": 0.9818481963452312,
+          "s7": 0.9819134663975791
+        },
+        "graine_reference_la_plus_proche": 0,
+        "graine_rejeu": 42,
+        "prompt": "p01"
+      },
+      {
+        "bonne_graine": false,
+        "cosinus": {
+          "s0": 0.983747853483016,
+          "s1": 0.9835181575721089,
+          "s42": 0.983693502711062,
+          "s7": 0.9835458553231708
+        },
+        "graine_reference_la_plus_proche": 0,
+        "graine_rejeu": 42,
+        "prompt": "p02"
+      },
+      {
+        "bonne_graine": false,
+        "cosinus": {
+          "s0": 0.9801614445110376,
+          "s1": 0.9798874200038951,
+          "s42": 0.9798219578925038,
+          "s7": 0.9797575591456456
+        },
+        "graine_reference_la_plus_proche": 0,
+        "graine_rejeu": 42,
+        "prompt": "p03"
+      },
+      {
+        "bonne_graine": false,
+        "cosinus": {
+          "s0": 0.9823001737805026,
+          "s1": 0.9825174291144049,
+          "s42": 0.9821001731882728,
+          "s7": 0.9823755064262484
+        },
+        "graine_reference_la_plus_proche": 1,
+        "graine_rejeu": 42,
+        "prompt": "p04"
+      },
+      {
+        "bonne_graine": true,
+        "cosinus": {
+          "s0": 0.9838786288435007,
+          "s1": 0.98392035844095,
+          "s42": 0.9840559093814492,
+          "s7": 0.9838236200333694
+        },
+        "graine_reference_la_plus_proche": 42,
+        "graine_rejeu": 42,
+        "prompt": "p05"
+      }
+    ],
+    "sur": 20
+  },
+  "batterie": "6c7c2679263626d22763ec938507512f9a8830650ebde4317badd47b4728ac32",
+  "bras": "N",
+  "composante_commune_de_la_difference": {
+    "cosinus_difference_avec_commune": {
+      "max": 0.9753828747588036,
+      "mediane": 0.963142302609459,
+      "min": 0.9048711899121364,
+      "n": 20
+    },
+    "norme_difference_commune": 2.8828439208950853,
+    "norme_difference_moyenne_par_paire": 3.033556978088009,
+    "norme_reference_moyenne": 15.933873222935901,
+    "norme_residu_moyenne_par_paire": 0.9213422573438962
+  },
+  "couche": 18,
+  "description": "Cosinus des activations de la couche 18, rejeu 30/11 contre campagne 24/11, bras N, pas 120",
+  "dimension": 2048,
+  "dispersion_inter_graines_meme_prompt": {
+    "paires": [
+      {
+        "a": "s0",
+        "angle_degres": 0.6028424475475239,
+        "b": "s1",
+        "campagne": "reference",
+        "cosinus": 0.9999446486290728,
+        "prompt": "p01"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.6599547538523622,
+        "b": "s7",
+        "campagne": "reference",
+        "cosinus": 0.9999336641557037,
+        "prompt": "p01"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.5952184131393031,
+        "b": "s42",
+        "campagne": "reference",
+        "cosinus": 0.9999460398001991,
+        "prompt": "p01"
+      },
+      {
+        "a": "s1",
+        "angle_degres": 0.6017098639895821,
+        "b": "s7",
+        "campagne": "reference",
+        "cosinus": 0.9999448564133393,
+        "prompt": "p01"
+      },
+      {
+        "a": "s1",
+        "angle_degres": 0.5813842217979484,
+        "b": "s42",
+        "campagne": "reference",
+        "cosinus": 0.9999485189381984,
+        "prompt": "p01"
+      },
+      {
+        "a": "s7",
+        "angle_degres": 0.5873912872394584,
+        "b": "s42",
+        "campagne": "reference",
+        "cosinus": 0.9999474496108474,
+        "prompt": "p01"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.5937936932066527,
+        "b": "s1",
+        "campagne": "reference",
+        "cosinus": 0.9999462978079325,
+        "prompt": "p02"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.6056465820740459,
+        "b": "s7",
+        "campagne": "reference",
+        "cosinus": 0.9999441325000912,
+        "prompt": "p02"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.5755477857219131,
+        "b": "s42",
+        "campagne": "reference",
+        "cosinus": 0.9999495473639217,
+        "prompt": "p02"
+      },
+      {
+        "a": "s1",
+        "angle_degres": 0.5504064095325486,
+        "b": "s7",
+        "campagne": "reference",
+        "cosinus": 0.9999538588552564,
+        "prompt": "p02"
+      },
+      {
+        "a": "s1",
+        "angle_degres": 0.5786616893869474,
+        "b": "s42",
+        "campagne": "reference",
+        "cosinus": 0.999948999960883,
+        "prompt": "p02"
+      },
+      {
+        "a": "s7",
+        "angle_degres": 0.6179897912007044,
+        "b": "s42",
+        "campagne": "reference",
+        "cosinus": 0.9999418321340352,
+        "prompt": "p02"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.6201978131779641,
+        "b": "s1",
+        "campagne": "reference",
+        "cosinus": 0.9999414157384346,
+        "prompt": "p03"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.6083159035023032,
+        "b": "s7",
+        "campagne": "reference",
+        "cosinus": 0.9999436389596386,
+        "prompt": "p03"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.6041612078777584,
+        "b": "s42",
+        "campagne": "reference",
+        "cosinus": 0.9999444061963892,
+        "prompt": "p03"
+      },
+      {
+        "a": "s1",
+        "angle_degres": 0.5768588806002861,
+        "b": "s7",
+        "campagne": "reference",
+        "cosinus": 0.9999493172423658,
+        "prompt": "p03"
+      },
+      {
+        "a": "s1",
+        "angle_degres": 0.5396307779040254,
+        "b": "s42",
+        "campagne": "reference",
+        "cosinus": 0.9999556478218885,
+        "prompt": "p03"
+      },
+      {
+        "a": "s7",
+        "angle_degres": 0.5770327388032787,
+        "b": "s42",
+        "campagne": "reference",
+        "cosinus": 0.9999492866876952,
+        "prompt": "p03"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.5780428085347803,
+        "b": "s1",
+        "campagne": "reference",
+        "cosinus": 0.9999491089910896,
+        "prompt": "p04"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.5233822082687369,
+        "b": "s7",
+        "campagne": "reference",
+        "cosinus": 0.9999582785272825,
+        "prompt": "p04"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.5731682008361373,
+        "b": "s42",
+        "campagne": "reference",
+        "cosinus": 0.9999499636878116,
+        "prompt": "p04"
+      },
+      {
+        "a": "s1",
+        "angle_degres": 0.5651418270267787,
+        "b": "s7",
+        "campagne": "reference",
+        "cosinus": 0.9999513552337259,
+        "prompt": "p04"
+      },
+      {
+        "a": "s1",
+        "angle_degres": 0.608998811191247,
+        "b": "s42",
+        "campagne": "reference",
+        "cosinus": 0.9999435123457213,
+        "prompt": "p04"
+      },
+      {
+        "a": "s7",
+        "angle_degres": 0.5452111636135162,
+        "b": "s42",
+        "campagne": "reference",
+        "cosinus": 0.9999547257836396,
+        "prompt": "p04"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.5989228674193118,
+        "b": "s1",
+        "campagne": "reference",
+        "cosinus": 0.9999453660532214,
+        "prompt": "p05"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.6776003878765134,
+        "b": "s7",
+        "campagne": "reference",
+        "cosinus": 0.9999300694458774,
+        "prompt": "p05"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.6558534136411832,
+        "b": "s42",
+        "campagne": "reference",
+        "cosinus": 0.9999344860833141,
+        "prompt": "p05"
+      },
+      {
+        "a": "s1",
+        "angle_degres": 0.6165596343118038,
+        "b": "s7",
+        "campagne": "reference",
+        "cosinus": 0.9999421010449947,
+        "prompt": "p05"
+      },
+      {
+        "a": "s1",
+        "angle_degres": 0.5719472986128912,
+        "b": "s42",
+        "campagne": "reference",
+        "cosinus": 0.9999501766231239,
+        "prompt": "p05"
+      },
+      {
+        "a": "s7",
+        "angle_degres": 0.6428859988668174,
+        "b": "s42",
+        "campagne": "reference",
+        "cosinus": 0.9999370511039503,
+        "prompt": "p05"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.5672567330623155,
+        "b": "s1",
+        "campagne": "rejeu",
+        "cosinus": 0.9999509904730128,
+        "prompt": "p01"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.5434039087174959,
+        "b": "s7",
+        "campagne": "rejeu",
+        "cosinus": 0.9999550254320375,
+        "prompt": "p01"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.594031482030408,
+        "b": "s42",
+        "campagne": "rejeu",
+        "cosinus": 0.9999462547888716,
+        "prompt": "p01"
+      },
+      {
+        "a": "s1",
+        "angle_degres": 0.5792039282777798,
+        "b": "s7",
+        "campagne": "rejeu",
+        "cosinus": 0.9999489043370451,
+        "prompt": "p01"
+      },
+      {
+        "a": "s1",
+        "angle_degres": 0.5285952041747589,
+        "b": "s42",
+        "campagne": "rejeu",
+        "cosinus": 0.9999574432850644,
+        "prompt": "p01"
+      },
+      {
+        "a": "s7",
+        "angle_degres": 0.5513400872482827,
+        "b": "s42",
+        "campagne": "rejeu",
+        "cosinus": 0.9999537021813326,
+        "prompt": "p01"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.5477393248211362,
+        "b": "s1",
+        "campagne": "rejeu",
+        "cosinus": 0.9999543049374431,
+        "prompt": "p02"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.5524346572434343,
+        "b": "s7",
+        "campagne": "rejeu",
+        "cosinus": 0.9999535181710826,
+        "prompt": "p02"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.6104054705067402,
+        "b": "s42",
+        "campagne": "rejeu",
+        "cosinus": 0.9999432510975944,
+        "prompt": "p02"
+      },
+      {
+        "a": "s1",
+        "angle_degres": 0.5492014193853779,
+        "b": "s7",
+        "campagne": "rejeu",
+        "cosinus": 0.9999540606637282,
+        "prompt": "p02"
+      },
+      {
+        "a": "s1",
+        "angle_degres": 0.5803906965659222,
+        "b": "s42",
+        "campagne": "rejeu",
+        "cosinus": 0.9999486947379256,
+        "prompt": "p02"
+      },
+      {
+        "a": "s7",
+        "angle_degres": 0.6185758124073921,
+        "b": "s42",
+        "campagne": "rejeu",
+        "cosinus": 0.9999417217651121,
+        "prompt": "p02"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.5463661689343209,
+        "b": "s1",
+        "campagne": "rejeu",
+        "cosinus": 0.9999545337591299,
+        "prompt": "p03"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.5375080756001368,
+        "b": "s7",
+        "campagne": "rejeu",
+        "cosinus": 0.9999559960622676,
+        "prompt": "p03"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.5446064328402211,
+        "b": "s42",
+        "campagne": "rejeu",
+        "cosinus": 0.9999548261606087,
+        "prompt": "p03"
+      },
+      {
+        "a": "s1",
+        "angle_degres": 0.5550646141766699,
+        "b": "s7",
+        "campagne": "rejeu",
+        "cosinus": 0.9999530745521583,
+        "prompt": "p03"
+      },
+      {
+        "a": "s1",
+        "angle_degres": 0.5577320368092757,
+        "b": "s42",
+        "campagne": "rejeu",
+        "cosinus": 0.999952622461477,
+        "prompt": "p03"
+      },
+      {
+        "a": "s7",
+        "angle_degres": 0.5433361210578196,
+        "b": "s42",
+        "campagne": "rejeu",
+        "cosinus": 0.9999550366520809,
+        "prompt": "p03"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.5862611289080127,
+        "b": "s1",
+        "campagne": "rejeu",
+        "cosinus": 0.9999476516315767,
+        "prompt": "p04"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.586803322750771,
+        "b": "s7",
+        "campagne": "rejeu",
+        "cosinus": 0.9999475547606154,
+        "prompt": "p04"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.5484695688944777,
+        "b": "s42",
+        "campagne": "rejeu",
+        "cosinus": 0.9999541830161731,
+        "prompt": "p04"
+      },
+      {
+        "a": "s1",
+        "angle_degres": 0.5461218910211537,
+        "b": "s7",
+        "campagne": "rejeu",
+        "cosinus": 0.9999545744052467,
+        "prompt": "p04"
+      },
+      {
+        "a": "s1",
+        "angle_degres": 0.5667803263826652,
+        "b": "s42",
+        "campagne": "rejeu",
+        "cosinus": 0.9999510727584043,
+        "prompt": "p04"
+      },
+      {
+        "a": "s7",
+        "angle_degres": 0.5317094781634497,
+        "b": "s42",
+        "campagne": "rejeu",
+        "cosinus": 0.999956940356804,
+        "prompt": "p04"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.5281983231413369,
+        "b": "s1",
+        "campagne": "rejeu",
+        "cosinus": 0.9999575071656771,
+        "prompt": "p05"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.5961967161766911,
+        "b": "s7",
+        "campagne": "rejeu",
+        "cosinus": 0.99994586227769,
+        "prompt": "p05"
+      },
+      {
+        "a": "s0",
+        "angle_degres": 0.516947732570757,
+        "b": "s42",
+        "campagne": "rejeu",
+        "cosinus": 0.9999592980643875,
+        "prompt": "p05"
+      },
+      {
+        "a": "s1",
+        "angle_degres": 0.5529261774865751,
+        "b": "s7",
+        "campagne": "rejeu",
+        "cosinus": 0.9999534354219431,
+        "prompt": "p05"
+      },
+      {
+        "a": "s1",
+        "angle_degres": 0.5136327870283914,
+        "b": "s42",
+        "campagne": "rejeu",
+        "cosinus": 0.9999598183924059,
+        "prompt": "p05"
+      },
+      {
+        "a": "s7",
+        "angle_degres": 0.6117306720853317,
+        "b": "s42",
+        "campagne": "rejeu",
+        "cosinus": 0.9999430044266261,
+        "prompt": "p05"
+      }
+    ],
+    "reference": {
+      "max": 0.9999582785272825,
+      "mediane": 0.9999461688040658,
+      "min": 0.9999300694458774,
+      "n": 30
+    },
+    "rejeu": {
+      "max": 0.9999598183924059,
+      "mediane": 0.9999536101762077,
+      "min": 0.9999417217651121,
+      "n": 30
+    }
+  },
+  "ecart_entre_prompts_meme_graine_rejeu": {
+    "paires": [
+      {
+        "a": "p01",
+        "angle_degres": 5.293247089035139,
+        "b": "p02",
+        "cosinus": 0.9957355781151316,
+        "graine": 0
+      },
+      {
+        "a": "p01",
+        "angle_degres": 9.845437634515912,
+        "b": "p03",
+        "cosinus": 0.9852726063169073,
+        "graine": 0
+      },
+      {
+        "a": "p01",
+        "angle_degres": 8.766717705371308,
+        "b": "p04",
+        "cosinus": 0.9883170819864994,
+        "graine": 0
+      },
+      {
+        "a": "p01",
+        "angle_degres": 6.201397847021249,
+        "b": "p05",
+        "cosinus": 0.994148328812608,
+        "graine": 0
+      },
+      {
+        "a": "p02",
+        "angle_degres": 10.745917318780883,
+        "b": "p03",
+        "cosinus": 0.9824636862308596,
+        "graine": 0
+      },
+      {
+        "a": "p02",
+        "angle_degres": 10.043640270796603,
+        "b": "p04",
+        "cosinus": 0.9846752053795212,
+        "graine": 0
+      },
+      {
+        "a": "p02",
+        "angle_degres": 7.229691420463049,
+        "b": "p05",
+        "cosinus": 0.9920496187869698,
+        "graine": 0
+      },
+      {
+        "a": "p03",
+        "angle_degres": 11.427824261052917,
+        "b": "p04",
+        "cosinus": 0.980175071696573,
+        "graine": 0
+      },
+      {
+        "a": "p03",
+        "angle_degres": 10.123696968162525,
+        "b": "p05",
+        "cosinus": 0.984430565828738,
+        "graine": 0
+      },
+      {
+        "a": "p04",
+        "angle_degres": 5.968825777302499,
+        "b": "p05",
+        "cosinus": 0.9945786213449962,
+        "graine": 0
+      },
+      {
+        "a": "p01",
+        "angle_degres": 5.297241815351274,
+        "b": "p02",
+        "cosinus": 0.9957291436958136,
+        "graine": 1
+      },
+      {
+        "a": "p01",
+        "angle_degres": 9.969386988246724,
+        "b": "p03",
+        "cosinus": 0.9849003922870168,
+        "graine": 1
+      },
+      {
+        "a": "p01",
+        "angle_degres": 8.741908796824003,
+        "b": "p04",
+        "cosinus": 0.9883829831934788,
+        "graine": 1
+      },
+      {
+        "a": "p01",
+        "angle_degres": 6.250455055809244,
+        "b": "p05",
+        "cosinus": 0.9940554735460626,
+        "graine": 1
+      },
+      {
+        "a": "p02",
+        "angle_degres": 10.8735119571737,
+        "b": "p03",
+        "cosinus": 0.9820460272553968,
+        "graine": 1
+      },
+      {
+        "a": "p02",
+        "angle_degres": 9.984678259692995,
+        "b": "p04",
+        "cosinus": 0.9848541538949085,
+        "graine": 1
+      },
+      {
+        "a": "p02",
+        "angle_degres": 7.232659687395909,
+        "b": "p05",
+        "cosinus": 0.9920430978043238,
+        "graine": 1
+      },
+      {
+        "a": "p03",
+        "angle_degres": 11.43808553179736,
+        "b": "p04",
+        "cosinus": 0.9801395716874339,
+        "graine": 1
+      },
+      {
+        "a": "p03",
+        "angle_degres": 10.174279537146031,
+        "b": "p05",
+        "cosinus": 0.9842750033377279,
+        "graine": 1
+      },
+      {
+        "a": "p04",
+        "angle_degres": 5.942962606851395,
+        "b": "p05",
+        "cosinus": 0.9946254596370641,
+        "graine": 1
+      },
+      {
+        "a": "p01",
+        "angle_degres": 5.208864210865561,
+        "b": "p02",
+        "cosinus": 0.9958703649616015,
+        "graine": 7
+      },
+      {
+        "a": "p01",
+        "angle_degres": 9.860267373766074,
+        "b": "p03",
+        "cosinus": 0.9852283161177019,
+        "graine": 7
+      },
+      {
+        "a": "p01",
+        "angle_degres": 8.851252381278382,
+        "b": "p04",
+        "cosinus": 0.9880911367699007,
+        "graine": 7
+      },
+      {
+        "a": "p01",
+        "angle_degres": 6.234529469756946,
+        "b": "p05",
+        "cosinus": 0.9940856973143104,
+        "graine": 7
+      },
+      {
+        "a": "p02",
+        "angle_degres": 10.810406131682658,
+        "b": "p03",
+        "cosinus": 0.9822532020973697,
+        "graine": 7
+      },
+      {
+        "a": "p02",
+        "angle_degres": 9.972394329857101,
+        "b": "p04",
+        "cosinus": 0.9848913041020241,
+        "graine": 7
+      },
+      {
+        "a": "p02",
+        "angle_degres": 7.131960997367973,
+        "b": "p05",
+        "cosinus": 0.9922628355491271,
+        "graine": 7
+      },
+      {
+        "a": "p03",
+        "angle_degres": 11.40079970561039,
+        "b": "p04",
+        "cosinus": 0.9802684157247104,
+        "graine": 7
+      },
+      {
+        "a": "p03",
+        "angle_degres": 10.051442312998073,
+        "b": "p05",
+        "cosinus": 0.9846514482134002,
+        "graine": 7
+      },
+      {
+        "a": "p04",
+        "angle_degres": 6.00198947708206,
+        "b": "p05",
+        "cosinus": 0.9945182652346957,
+        "graine": 7
+      },
+      {
+        "a": "p01",
+        "angle_degres": 5.346939555529208,
+        "b": "p02",
+        "cosinus": 0.995648689457999,
+        "graine": 42
+      },
+      {
+        "a": "p01",
+        "angle_degres": 9.811788581067153,
+        "b": "p03",
+        "cosinus": 0.9853728570976615,
+        "graine": 42
+      },
+      {
+        "a": "p01",
+        "angle_degres": 8.780907511022468,
+        "b": "p04",
+        "cosinus": 0.9882793055590365,
+        "graine": 42
+      },
+      {
+        "a": "p01",
+        "angle_degres": 6.27432005819799,
+        "b": "p05",
+        "cosinus": 0.9940100384860252,
+        "graine": 42
+      },
+      {
+        "a": "p02",
+        "angle_degres": 10.71109976584888,
+        "b": "p03",
+        "cosinus": 0.9825768093830952,
+        "graine": 42
+      },
+      {
+        "a": "p02",
+        "angle_degres": 9.866864126944094,
+        "b": "p04",
+        "cosinus": 0.9852085931778402,
+        "graine": 42
+      },
+      {
+        "a": "p02",
+        "angle_degres": 7.239759219432433,
+        "b": "p05",
+        "cosinus": 0.9920274900496551,
+        "graine": 42
+      },
+      {
+        "a": "p03",
+        "angle_degres": 11.381017850702039,
+        "b": "p04",
+        "cosinus": 0.9803366048984538,
+        "graine": 42
+      },
+      {
+        "a": "p03",
+        "angle_degres": 10.161522758120595,
+        "b": "p05",
+        "cosinus": 0.9843143080958184,
+        "graine": 42
+      },
+      {
+        "a": "p04",
+        "angle_degres": 5.890955900911101,
+        "b": "p05",
+        "cosinus": 0.9947190304555927,
+        "graine": 42
+      }
+    ],
+    "synthese": {
+      "max": 0.9958703649616015,
+      "mediane": 0.9867319969337811,
+      "min": 0.9801395716874339,
+      "n": 40
+    }
+  },
+  "paires_meme_graine_meme_prompt": [
+    {
+      "angle_degres": 10.842465302982763,
+      "cosinus": 0.9821481015335402,
+      "graine": 0,
+      "norme_reference": 16.030419642346402,
+      "norme_rejeu": 16.18996722222221,
+      "projection_sur_ref": 0.9919232263384677,
+      "prompt": "p01",
+      "ratio_norme": 1.0099528012014323
+    },
+    {
+      "angle_degres": 10.33724963394687,
+      "cosinus": 0.9837685855517134,
+      "graine": 0,
+      "norme_reference": 16.004771126949763,
+      "norme_rejeu": 16.05834570603013,
+      "projection_sur_ref": 0.9870616653130775,
+      "prompt": "p02",
+      "ratio_norme": 1.0033474130092468
+    },
+    {
+      "angle_degres": 11.468712926133593,
+      "cosinus": 0.9800334258595644,
+      "graine": 0,
+      "norme_reference": 16.023939421050724,
+      "norme_rejeu": 16.354920296644444,
+      "projection_sur_ref": 1.000276408117472,
+      "prompt": "p03",
+      "ratio_norme": 1.0206553998300136
+    },
+    {
+      "angle_degres": 10.846074996868772,
+      "cosinus": 0.9821362485026065,
+      "graine": 0,
+      "norme_reference": 15.81654866174002,
+      "norme_rejeu": 16.14667786558639,
+      "projection_sur_ref": 1.0026357812844413,
+      "prompt": "p04",
+      "ratio_norme": 1.0208723920057823
+    },
+    {
+      "angle_degres": 10.332299608521664,
+      "cosinus": 0.9837840846210585,
+      "graine": 0,
+      "norme_reference": 15.807397503674627,
+      "norme_rejeu": 16.18569769940948,
+      "projection_sur_ref": 1.0073278533968146,
+      "prompt": "p05",
+      "ratio_norme": 1.0239318455581896
+    },
+    {
+      "angle_degres": 10.928966519423275,
+      "cosinus": 0.9818629879029744,
+      "graine": 1,
+      "norme_reference": 16.026880609560134,
+      "norme_rejeu": 16.186640906511812,
+      "projection_sur_ref": 0.9916504647261107,
+      "prompt": "p01",
+      "ratio_norme": 1.0099682714836211
+    },
+    {
+      "angle_degres": 10.446347740652728,
+      "cosinus": 0.9834251233591536,
+      "graine": 1,
+      "norme_reference": 15.98970436850029,
+      "norme_rejeu": 16.07361201060124,
+      "projection_sur_ref": 0.9885857493083401,
+      "prompt": "p02",
+      "ratio_norme": 1.0052476043438459
+    },
+    {
+      "angle_degres": 11.558004519468222,
+      "cosinus": 0.9797223684114935,
+      "graine": 1,
+      "norme_reference": 15.997677800674266,
+      "norme_rejeu": 16.356748590903795,
+      "projection_sur_ref": 1.0017124153054393,
+      "prompt": "p03",
+      "ratio_norme": 1.0224451820260059
+    },
+    {
+      "angle_degres": 10.849548247731212,
+      "cosinus": 0.9821248398250709,
+      "graine": 1,
+      "norme_reference": 15.821401383314601,
+      "norme_rejeu": 16.171046960981297,
+      "projection_sur_ref": 1.0038293398653517,
+      "prompt": "p04",
+      "ratio_norme": 1.0220995327275773
+    },
+    {
+      "angle_degres": 10.301532986097797,
+      "cosinus": 0.9838802536110337,
+      "graine": 1,
+      "norme_reference": 15.827278601181268,
+      "norme_rejeu": 16.187324103148597,
+      "projection_sur_ref": 1.0062619699321638,
+      "prompt": "p05",
+      "ratio_norme": 1.0227484150017083
+    },
+    {
+      "angle_degres": 10.859209055946348,
+      "cosinus": 0.9820930877365995,
+      "graine": 7,
+      "norme_reference": 16.02394089451211,
+      "norme_rejeu": 16.172125811290478,
+      "projection_sur_ref": 0.9911752095088221,
+      "prompt": "p01",
+      "ratio_norme": 1.0092477198807641
+    },
+    {
+      "angle_degres": 10.422365532359738,
+      "cosinus": 0.9835009298377773,
+      "graine": 7,
+      "norme_reference": 15.999124892687972,
+      "norme_rejeu": 16.092307089847285,
+      "projection_sur_ref": 0.9892290417292219,
+      "prompt": "p02",
+      "ratio_norme": 1.0058242058727787
+    },
+    {
+      "angle_degres": 11.560557365173757,
+      "cosinus": 0.9797134402918731,
+      "graine": 7,
+      "norme_reference": 16.003758265865812,
+      "norme_rejeu": 16.335714631410912,
+      "projection_sur_ref": 1.0000350489735437,
+      "prompt": "p03",
+      "ratio_norme": 1.020742400630552
+    },
+    {
+      "angle_degres": 10.810554105988363,
+      "cosinus": 0.9822527176950866,
+      "graine": 7,
+      "norme_reference": 15.812297107903595,
+      "norme_rejeu": 16.15018055281901,
+      "projection_sur_ref": 1.003241883897033,
+      "prompt": "p04",
+      "ratio_norme": 1.021368397179087
+    },
+    {
+      "angle_degres": 10.296564098855029,
+      "cosinus": 0.983895758537729,
+      "graine": 7,
+      "norme_reference": 15.815802134892017,
+      "norme_rejeu": 16.203682804059103,
+      "projection_sur_ref": 1.0080256851742242,
+      "prompt": "p05",
+      "ratio_norme": 1.0245248812459131
+    },
+    {
+      "angle_degres": 10.933435712850695,
+      "cosinus": 0.9818481963452312,
+      "graine": 42,
+      "norme_reference": 16.030443604665898,
+      "norme_rejeu": 16.18319197763159,
+      "projection_sur_ref": 0.9912038772103188,
+      "prompt": "p01",
+      "ratio_norme": 1.0095286429204762
+    },
+    {
+      "angle_degres": 10.361196152327798,
+      "cosinus": 0.983693502711062,
+      "graine": 42,
+      "norme_reference": 15.981790260586397,
+      "norme_rejeu": 16.071955292278826,
+      "projection_sur_ref": 0.9892432411572181,
+      "prompt": "p02",
+      "ratio_norme": 1.0056417353889815
+    },
+    {
+      "angle_degres": 11.529490785027964,
+      "cosinus": 0.9798219578925038,
+      "graine": 42,
+      "norme_reference": 16.007455620469116,
+      "norme_rejeu": 16.33775661787493,
+      "projection_sur_ref": 1.0000397974820865,
+      "prompt": "p03",
+      "ratio_norme": 1.0206341972913828
+    },
+    {
+      "angle_degres": 10.857053990938686,
+      "cosinus": 0.9821001731882728,
+      "graine": 42,
+      "norme_reference": 15.832679952104327,
+      "norme_rejeu": 16.157136882078884,
+      "projection_sur_ref": 1.0022262167945417,
+      "prompt": "p04",
+      "ratio_norme": 1.0204928622921752
+    },
+    {
+      "angle_degres": 10.245100837544967,
+      "cosinus": 0.9840559093814492,
+      "graine": 42,
+      "norme_reference": 15.82415260603864,
+      "norme_rejeu": 16.19129641153976,
+      "projection_sur_ref": 1.0068874656986133,
+      "prompt": "p05",
+      "ratio_norme": 1.0232014828624072
+    }
+  ],
+  "population": {
+    "absents": [],
+    "attendues": 20,
+    "complete": true,
+    "graines_demandees": [
+      0,
+      1,
+      7,
+      42
+    ],
+    "paires_mesurees": 20,
+    "prompts_demandes": [
+      "p01",
+      "p02",
+      "p03",
+      "p04",
+      "p05"
+    ]
+  },
+  "rejeu_contre_graine_differente": {
+    "max": 0.9841056469876304,
+    "mediane": 0.9821995685572809,
+    "min": 0.9795972616204752,
+    "n": 80
+  },
+  "synthese_meme_graine": {
+    "angle_degres": {
+      "max": 11.560557365173757,
+      "mediane": 10.844270149925768,
+      "min": 10.245100837544967,
+      "n": 20
+    },
+    "cosinus": {
+      "max": 0.9840559093814492,
+      "mediane": 0.9821421750180733,
+      "min": 0.9797134402918731,
+      "n": 20
+    },
+    "par_graine": {
+      "s0": {
+        "max": 0.9837840846210585,
+        "mediane": 0.9821481015335402,
+        "min": 0.9800334258595644,
+        "n": 5
+      },
+      "s1": {
+        "max": 0.9838802536110337,
+        "mediane": 0.9821248398250709,
+        "min": 0.9797223684114935,
+        "n": 5
+      },
+      "s42": {
+        "max": 0.9840559093814492,
+        "mediane": 0.9821001731882728,
+        "min": 0.9798219578925038,
+        "n": 5
+      },
+      "s7": {
+        "max": 0.983895758537729,
+        "mediane": 0.9822527176950866,
+        "min": 0.9797134402918731,
+        "n": 5
+      }
+    },
+    "projection_sur_ref": {
+      "max": 1.0080256851742242,
+      "mediane": 1.0001581027997792,
+      "min": 0.9870616653130775,
+      "n": 20
+    },
+    "ratio_norme": {
+      "max": 1.0245248812459131,
+      "mediane": 1.0206447985606983,
+      "min": 1.0033474130092468,
+      "n": 20
+    }
+  }
+}

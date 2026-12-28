@@ -65,6 +65,35 @@ def test_fleet_membership():
     assert not rd.is_fleet("fmomo-ai")
 
 
+def test_fleet_membership_covers_every_lane_login():
+    # Toutes les lanes ne signent pas `jsboige` : une lane peut poster sous
+    # son propre login de siege. Ce login reste un login de la flotte.
+    assert rd.is_fleet("myia-po-2023")
+    assert rd.is_fleet("myia-po-2027")
+    assert rd.is_fleet("myia-ai-01:CoursIA-2")
+    assert not rd.is_fleet("fmomo-ai")
+    assert not rd.is_fleet("association-bibliotheques-sonores")
+
+
+def test_lane_login_message_is_not_a_validator_message():
+    # Cas #17586 (02/12) : l'issue ne declare PAS de validateur, donc tout
+    # commentaire hors flotte passe pour le validateur. Le message de la lane
+    # po-2023 (13:07Z) etait donc lu comme un message du validateur, et
+    # l'organe annoncait « REPONSE DUE PAR LA FLOTTE » alors que c'etait la
+    # flotte qui venait de parler.
+    st = rd.assess_issue(
+        _issue(1, [_c("jsboige", "2026-12-02T12:00:00Z"),
+                   _c("myia-po-2023", "2026-12-02T13:07:00Z", "[ACTION] etat machine")],
+               body="Recette.\n\nDestinataires : Association (MOA externe)\n"
+                    "Transmission : 2026-09-24\n"),
+        LANE, NOW)
+    assert st["validator"] is None
+    assert st["last_validator_comment"] is None
+    assert st["last_fleet_comment"] == "2026-12-02T13:07:00Z"
+    assert st["ball_in_fleet_court"] is False
+    assert st["ball_with_validator"] is True
+
+
 # --- per-issue assessment --------------------------------------------------------
 
 def test_ball_in_fleet_court_when_validator_spoke_last():

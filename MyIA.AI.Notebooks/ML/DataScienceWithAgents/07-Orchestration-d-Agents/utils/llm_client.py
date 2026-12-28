@@ -68,6 +68,10 @@ class LLMClient:
             "model": self.model,
             "messages": messages,
             "temperature": temperature,
+            # Meme levier que build_adk_model (adk_runtime.py) : un modele a
+            # raisonnement actif refuse `temperature` (UnsupportedParamsError) ;
+            # litellm abandonne alors le parametre non supporte au lieu d'echouer.
+            "drop_params": True,
         }
 
         # Ajout base_url pour vLLM et LM Studio

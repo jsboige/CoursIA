@@ -81,6 +81,12 @@ jobs:
             scripts/ci/check_cancelled_only_commits.py
             scripts/pr_gate.py
             scripts/ci/gh_identity.py
+            # #29389 : `pr_gate.py` importe `matrix_legs` (resolution du nom
+            # d'une jambe de matrice vers son job declare). Sans ce fichier,
+            # l'organe sort « instrument incomplet » a chaque passe -- c'est
+            # exactement la depense locale d'import que la liste ferme
+            # (#26458).
+            scripts/ci/matrix_legs.py
 
       - name: Set up Python
         uses: actions/setup-python@v5

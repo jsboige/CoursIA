@@ -1617,37 +1617,50 @@ def verify_sorry_replacement(filepath: str, sorry_line: int, replacement: str,
     if sorry_line < 1 or sorry_line > len(lines):
         return {"success": False, "errors": f"Line {sorry_line} out of range"}
 
-    # P5 fix (2026-05-23): if the target line doesn't contain sorry, search
-    # nearby for the actual sorry. Line numbers shift as the file is edited.
-    # P1 fix (2026-05-26): bounded search + same-proof-block validation to
-    # prevent target-mismatch (picking a sorry from a different theorem).
-    MAX_RELOCATION_RANGE = 30  # hard cap on relocation distance
+    # P5: relocate only within the declaration containing the requested anchor.
+    MAX_RELOCATION_RANGE = 30
     sorry_text = lines[sorry_line - 1]
-    if "sorry" not in sorry_text:
-        # Search within bounded range for the nearest sorry
+    if not _SORRY_TOKEN_RE.search(strip_lean_comments(sorry_text)):
+        target_decl, _, target_header_line, _ = find_enclosing_declaration(
+            lines, sorry_line)
         candidates = []
         for i, line in enumerate(lines):
-            if "sorry" in line:
-                dist = abs(i + 1 - sorry_line)
-                if dist <= MAX_RELOCATION_RANGE:
-                    candidates.append((dist, i + 1))
-        if candidates:
-            candidates.sort()
-            # Validate: relocated sorry must be in the same proof block
-            # (same or closer indentation than the target, not inside a
-            # nested theorem/lemma/def)
-            actual_line = candidates[0][1]
-            actual_indent = len(lines[actual_line - 1]) - len(lines[actual_line - 1].lstrip())
-            target_indent = len(sorry_text) - len(sorry_text.lstrip())
-            if actual_line != sorry_line and actual_indent <= target_indent + 2:
-                print(f"  P5: sorry_line {sorry_line} has no sorry, "
-                      f"using nearest at {actual_line} (relocated, "
-                      f"indent {actual_indent}<={target_indent+2})")
-                sorry_line = actual_line
-                sorry_text = lines[sorry_line - 1]
-            elif actual_indent > target_indent + 2:
-                print(f"  P5: nearest sorry at {actual_line} rejected: "
-                      f"indent {actual_indent} too deep vs target {target_indent}")
+            if not _SORRY_TOKEN_RE.search(strip_lean_comments(line)):
+                continue
+            candidate_line = i + 1
+            if abs(candidate_line - sorry_line) > MAX_RELOCATION_RANGE:
+                continue
+            candidate_decl, _, candidate_header_line, _ = (
+                find_enclosing_declaration(lines, candidate_line))
+            if (target_header_line is not None
+                    and candidate_header_line == target_header_line
+                    and candidate_decl == target_decl):
+                candidates.append((abs(candidate_line - sorry_line), candidate_line))
+        if not candidates:
+            return {
+                "success": False,
+                "errors": (f"P5 anchor moved: no sorry remains in the "
+                           f"declaration at line {sorry_line}"),
+                "error_type": "p5_anchor_moved",
+                "resolved_sorry_line": sorry_line,
+                "persisted": False,
+                "real_build_ok": None,
+            }
+        candidates.sort()
+        actual_line = candidates[0][1]
+        print(f"  P5: sorry_line {sorry_line} relocated within its "
+              f"declaration to {actual_line}")
+        sorry_line = actual_line
+        sorry_text = lines[sorry_line - 1]
+    elif find_enclosing_declaration(lines, sorry_line)[2] is None:
+        return {
+            "success": False,
+            "errors": f"P5 anchor moved: no declaration at line {sorry_line}",
+            "error_type": "p5_anchor_moved",
+            "resolved_sorry_line": sorry_line,
+            "persisted": False,
+            "real_build_ok": None,
+        }
     new_lines, n_replacement_lines, line_shift = splice_sorry_replacement(
         lines, sorry_line, replacement)
     new_content = "\n".join(new_lines)

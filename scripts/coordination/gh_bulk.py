@@ -11,15 +11,13 @@ import os
 import re
 import subprocess
 import time
-from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from coordination.gh_lecture import (  # noqa: F401  -- adresse unique
     Lecture, LectureIncomplete, issue)
+from coordination.gh_run import Run, run_defaut
 from coordination.tapis_citations_merges import des_commits_merges
-
-Run = Callable[[list[str], int], str]
 
 DEPOT_GH = "jsboige/CoursIA"
 #: Le plafond d'UN appel (`gh api`, `git log`) : un appel qui depasse est
@@ -52,12 +50,6 @@ QUERY = """query($owner:String!,$name:String!,$n:Int!,$after:String){
    pageInfo{hasNextPage endCursor}
    nodes{number title body createdAt updatedAt labels(first:20){nodes{name}}
     comments(last:12){totalCount nodes{createdAt author{login} body}}}}}}"""
-
-
-def run_defaut(argv: list[str], timeout: int) -> str:
-    """`subprocess.run` borne ; un code non nul leve `CalledProcessError`."""
-    return subprocess.run(argv, capture_output=True, text=True, encoding="utf-8",
-                          timeout=timeout, check=True).stdout
 
 
 def _timeout(echeance: float | None, plafond: float = TIMEOUT_S,
@@ -130,15 +122,24 @@ def lire_prs_ouvertes(run: Run = run_defaut, depot: str = DEPOT_GH,
         texte = _appel(run, argv, "prs_ouvertes", page,
                        timeout=_timeout(echeance, TIMEOUT_S_CORPS)) or _appel(
             run, argv, "prs_ouvertes", page, timeout=_timeout(echeance, TIMEOUT_S_CORPS))
+        if not texte or not texte.strip():
+            raise LectureIncomplete(
+                "prs_ouvertes", page,
+                "deux appels SANS REPONSE (timeout ou 502/504) : le budget de "
+                "commande est epuise ou le service est indisponible")
         try:
-            chunk = json.loads(texte or "")
+            chunk = json.loads(texte)
+        except ValueError as exc:
+            raise LectureIncomplete("prs_ouvertes", page,
+                                    f"reponse illisible : {exc}") from exc
+        try:
             rows.extend({**{k: pr.get(k) or "" for k in _PR_TEXTE}, "number": pr["number"],
                          "draft": bool(pr.get("draft")), "merged_at": pr.get("merged_at"),
                          "head": (pr.get("head") or {}).get("ref") or "",
                          "author": (pr.get("user") or {}).get("login") or ""} for pr in chunk)
-        except (ValueError, KeyError, TypeError, AttributeError) as exc:
-            cause = f"panne ou reponse illisible : {exc}"
-            raise LectureIncomplete("prs_ouvertes", page, cause) from exc
+        except (KeyError, TypeError, AttributeError) as exc:
+            raise LectureIncomplete("prs_ouvertes", page,
+                                    f"reponse illisible : {exc}") from exc
         if len(chunk) < 100:
             return rows
     raise LectureIncomplete("prs_ouvertes", PAGES_PRS_MAX, "plus de pages que le plafond")

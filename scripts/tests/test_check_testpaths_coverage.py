@@ -1315,3 +1315,65 @@ def test_cli_ratchet_rougit_sur_un_doublon_nouveau(tmp_path: Path) -> None:
     assert "NOUVEAU" in red.stdout
     assert "test_brand.py" in red.stdout
     assert "d1/tests" in red.stdout and "d2/tests" in red.stdout
+
+
+# --- #28706 : le contenu d'un sous-module n'appartient pas au depot parent ---
+#
+# Le fichier de test d'un sous-module existe sur le disque d'un clone peuple et
+# jamais en CI, qui ne fait aucun checkout de sous-module. L'inventaire rendait
+# donc 88 fichiers contre une baseline de 87 : le verdict dependait du clone, pas
+# du commit. Cas fondateur mesure : `semantic-fleet/model_tester/
+# transparent_model_test.py` (MyIntelligenceAgency/semantic-fleet).
+
+
+def _write_gitmodules(root: Path, *paths: str) -> None:
+    """Ecrit un `.gitmodules` minimal, une section par racine."""
+    body = "".join(
+        f'[submodule "s{i}"]\n\tpath = {path}\n\turl = https://example.invalid/{i}.git\n'
+        for i, path in enumerate(paths)
+    )
+    (root / ".gitmodules").write_text(body, encoding="utf-8")
+
+
+def test_submodule_roots_lit_gitmodules_et_rend_vide_sans_lui(tmp_path: Path) -> None:
+    """Sans `.gitmodules`, aucune racine : l'organe ne suppose rien."""
+    assert ctc.submodule_roots(tmp_path) == ()
+
+    _write_gitmodules(tmp_path, "a/b", "c/d/")
+
+    assert ctc.submodule_roots(tmp_path) == ("a/b", "c/d")
+
+
+def test_discover_test_files_elague_les_racines_de_sous_module(tmp_path: Path) -> None:
+    """Un `test_*.py` sous une racine declaree ne sort pas ; hors racine il sort."""
+    sub = "MyIA.AI.Notebooks/GenAI/SemanticKernel/semantic-fleet"
+    _write_gitmodules(tmp_path, sub)
+    inside = tmp_path / sub / "tests"
+    inside.mkdir(parents=True)
+    (inside / "test_inside.py").write_text(
+        "def test_dans_le_sous_module():\n    assert True\n", encoding="utf-8"
+    )
+    outside = tmp_path / "scripts" / "alpha" / "tests"
+    outside.mkdir(parents=True)
+    (outside / "test_alpha.py").write_text(
+        "def test_hors_sous_module():\n    assert True\n", encoding="utf-8"
+    )
+
+    found = ctc.discover_test_files(tmp_path)
+
+    assert "scripts/alpha/tests/test_alpha.py" in found  # controle positif
+    assert not any(sub in path for path in found)
+
+
+def test_discover_test_dirs_elague_les_racines_de_sous_module(tmp_path: Path) -> None:
+    """Le dossier `tests/` d'un sous-module n'est pas une suite du depot parent."""
+    sub = "MyIA.AI.Notebooks/GenAI/SemanticKernel/semantic-fleet"
+    _write_gitmodules(tmp_path, sub)
+    inside = tmp_path / sub / "tests"
+    inside.mkdir(parents=True)
+    (inside / "test_inside.py").write_text("", encoding="utf-8")
+    outside = tmp_path / "scripts" / "alpha" / "tests"
+    outside.mkdir(parents=True)
+    (outside / "test_alpha.py").write_text("", encoding="utf-8")
+
+    assert ctc.discover_test_dirs(tmp_path) == ["scripts/alpha/tests"]

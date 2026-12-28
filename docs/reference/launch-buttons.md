@@ -1,5 +1,7 @@
 # Boutons de lancement des pages de carnet (pli 2.3 de l'Epic #27543)
 
+> REFERENCE — vivante — dernière révision 2026-11-30
+
 Ce document decrit les **boutons de lancement** que porte chaque page de
 carnet du site publie : Codespaces, Colab, JupyterLite. Il decrit l'organe
 (`scripts/notebook_tools/launch_buttons.py`), les **mesures** qui

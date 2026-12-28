@@ -6800,14 +6800,14 @@ Dans ce notebook on manipule :
 
 L'objectif : faire valoir la specificite des DL face au propositionnel (Tweety-2) et a l'abstrait (Dung) — raisonner sur des **hiérarchies de concepts** plutot que sur des booléens ou des graphes d'attaque.
 ",,,,,,,,525d1103df293031,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-CSharp.ipynb,d0ef8ac315ce,markdown,fr,b6c0803d9cd8dfc2,"## 1 — Runtime IKVM : charger le module `logics-dl`
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-CSharp.ipynb,d0ef8ac315ce,markdown,fr,c4bd35af0f1ea8c9,"## 1 — Runtime IKVM : charger le module `logics-dl`
 
 On installe le runtime IKVM, on fusionne l'image (base + arch), puis on charge la DLL
 `org.tweetyproject.tweety-advanced-logics.dll` (compilee cote build a partir d'un fat-jar shade embarquant
 `logics-dl` + ses dependances transitives : `logics-commons`, `fol`, `pl`, `math`, `commons`, `sat4j`, `commons-math`).
 
 
-> **Note de parite cross-langage** (EPIC #4956) : Le jumeau Python de ce notebook utilise **jpype1** pour demarrer une JVM in-process et appeler directement les classes Java de Tweety. Ce notebook C# utilise **IKVM** pour transpiler statiquement le bytecode Java de Tweety en DLL .NET native (6.0 Mo charges a l'init, voir cellule 6 : `Tweety (IKVM) reference chargee : org.tweetyproject.tweety-advanced-logics v1.30.0.0 (6,0 Mo)`). Les deux strategies donnent acces au meme API Tweety. Particularite : ce notebook utilise le **vrai outil SOTA** (IKVM recompilation native `nuget: IKVM, 8.14.0`) et documente honêtement les 365 `IKVM0101` warnings du runtime en cellule Conclusion. Audit c.740 (2026-07-22) : 0 doc-honesty finding corrigible des deux cotes (jumeau Python documente en transparence le bug upstream SPASSWriter Issue #1334).",,,,,,,,b6c0803d9cd8dfc2,,,,,,,,,,,,,,,
+> **Note de parite cross-langage** (EPIC #4956) : Le jumeau Python de ce notebook utilise **jpype1** pour demarrer une JVM in-process et appeler directement les classes Java de Tweety. Ce notebook C# utilise **IKVM** pour transpiler statiquement le bytecode Java de Tweety en DLL .NET native (6,0 Mo charges a l'init, affiches par la cellule « Verification que la DLL chargee expose bien les classes DL cles » : `Tweety (IKVM) reference chargee : org.tweetyproject.tweety-advanced-logics v1.30.0.0 (6,0 Mo)`). Les deux strategies donnent acces au meme API Tweety. Particularite : ce notebook utilise le **vrai outil SOTA** (IKVM recompilation native `nuget: IKVM, 8.15.0`) et documente honnêtement les 365 `IKVM0101` warnings du runtime en cellule Conclusion.",,,,,,,,c4bd35af0f1ea8c9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-CSharp.ipynb,dc148f5f6185,code,fr,ed2630cec59a7a66,"#r ""nuget: IKVM, 8.14.0""
 #r ""nuget: IKVM.Image, 8.14.0""
 ",,,,,,,,ed2630cec59a7a66,,,,,,,,,,,,,,,
@@ -6850,7 +6850,7 @@ var tweetyDll = ""org.tweetyproject.tweety-advanced-logics.dll"";
 var an = AssemblyName.GetAssemblyName(tweetyDll);
 Console.WriteLine($""Tweety (IKVM) reference chargee : {an.Name} v{an.Version} ({new FileInfo(tweetyDll).Length / 1024 / 1024:F1} Mo)."");
 ",,,,,,,,33b164e0210a92c3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-CSharp.ipynb,a8c5e98f0a69,markdown,fr,5c5e0c288b5dcd51,"## 2 — Bases de connaissances DL : TBox et ABox
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-CSharp.ipynb,a8c5e98f0a69,markdown,fr,cb6f662f51603c0b,"## 2 — Bases de connaissances DL : TBox et ABox
 
 Une **base de connaissances DL** se decompose en deux parties :
 
@@ -6865,11 +6865,11 @@ En Tweety, ces deux pieces sont exposees via :
 - `DlParser` : analyse de strings comme `""Human ⊑ Mortal""`, `""alice : Human""` ;
 - `Concept`, `Rôle`, `Individual` : noeuds syntaxiques des axiomes.
 
-Pour ce notebook on travaille sur la logique **ALC** (Attributes Language with Complement) qui admet :
+Pour ce notebook on travaille sur la logique **ALC** (Attributive Language with Complement) qui admet :
  - les concepts atomiques `A` ;
  - les booléens `⊤` (top), `⊥` (bottom), `¬C` (negation), `C ⊓ D` (intersection), `C ⊔ D` (union) ;
  - les restrictions `forall R.C` et `exists R.C`.
-",,,,,,,,5c5e0c288b5dcd51,,,,,,,,,,,,,,,
+",,,,,,,,cb6f662f51603c0b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-CSharp.ipynb,9394df6b6e6c,code,fr,457306a65063569a,"// Construire des concepts atomiques + compose (Intersection = AND).
 using org.tweetyproject.logics.dl.syntax;
 var human = new AtomicConcept(""Human"");
@@ -6991,15 +6991,23 @@ System.Console.WriteLine($""KB entail (alice : exists hasParent . Human) : {labe
 System.Console.WriteLine(""Exercice a completer"")
 
 ",,,,,,,,b4e48074a42a6804,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-CSharp.ipynb,8fdf7ad47367,markdown,fr,65fbd08954cca362,"### Exercice 3 — Cohabitation exemple + exercice (multi-formules)
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-CSharp.ipynb,8fdf7ad47367,markdown,fr,25753ad4dea7e217,"### Exercice 3 — Conjonction de concepts : `Human ⊓ Salarie`
 
-Demontrer la cohabitation (cf [exercise-example-labeling.md](../../../.claude/rules/exercise-example-labeling.md)) :
-ci-dessus on a déjà **un exemple resolu** (sections 2-3 : chainage direct alice-Mortal). Ajoutez ici un **exercice non resolu** qui exige l'etudiant de raisonner sur la **conjonction de concepts** :
+Le raisonneur n'a été interrogé jusqu'ici qu'avec des concepts **atomiques** (`tweety : Animal`,
+`sylvester : Mammal`). Composez maintenant un concept **conjoint** et interrogez-le.
 
-Construisez un concept `EtudiantSalarie = Human ⊓ Salarie`, et testez si une ABox avec `alice : EtudiantSalarie` est consistante (ne créé pas de contradiction) avec une TBox contenant `Human ⊑ Personne`.
+Construisez une base où l'ABox affirme `alice : Human ⊓ Salarie`, la TBox ne déclarant que les
+deux concepts atomiques `Human` et `Salarie` dans la signature. Vérifiez que le raisonneur conclut
+`alice : Human` **et** `alice : Salarie`.
 
-**Indice** : `Concept.AND(humanConcept, salarieConcept)` permet de construire le concept compose, mais ici on peut utiliser directement le parser : `""alice : Human ⊓ Salarie""` n'est pas une formule DL valide en ALC standard ; utilisez `parser.parseBeliefSet` ou composez deux formules distinctes.
-",,,,,,,,65fbd08954cca362,,,,,,,,,,,,,,,
+**Question** : une affirmation conjointe engage-t-elle chacune de ses composantes ? Ajoutez ensuite
+l'axiome `Human ⊑ Personne` à la TBox : `alice : Personne` devient-il une conclusion, et la valeur
+de `alice : Salarie` change-t-elle ?
+
+**Indice** : le concept conjoint se construit avec `new Intersection(human, salarie)`, comme
+`(and Human Mortal)` dans la section 2. Les deux requêtes se posent avec
+`new NaiveDlReasoner().query(kb, q)`, pour `q` l'appartenance `alice : Human` puis `alice : Salarie`.
+",,,,,,,,25753ad4dea7e217,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-CSharp.ipynb,b9e13b0d6ff0,code,fr,cfddfe00e3d9ea25,"// TODO etudiant : conjonction de concepts (alice : Human ET alice : Salarie),
 // verifier la consistance avec une TBox simple.
 object estConsistant = null;     // TODO etudiant : bool, KB entail (alice : Human), KB entail (alice : Salarie)
@@ -7009,7 +7017,7 @@ System.Console.WriteLine($""KB entail (alice : Salarie) : {label}"");
 System.Console.WriteLine(""Exercice a completer"")
 
 ",,,,,,,,cfddfe00e3d9ea25,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-CSharp.ipynb,4b71c541e959,markdown,fr,1c5cc525a0ed14a7,"***
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Advanced-Logics-CSharp.ipynb,4b71c541e959,markdown,fr,f437f1dbe07b0c32,"***
 
 ## Conclusion
 
@@ -7046,7 +7054,7 @@ n'affecte pas le port pedagogique des DL.
   Logic Handbook*. Cambridge University Press, 2003.
 - TweetyProject — [logics-dl module](https://tweetyproject.org/api/dl/).
 - Port C#/.NET via IKVM — EPIC [#4667](https://github.com/jsboige/CoursIA/issues/4667).
-Et la taille de la DLL complète le tableau du port : `tweety-advanced-logics` se charge à **6,0 Mo** (v1.30.0.0, cellule 5) quand ses frères de série affichent 7,0 Mo (ModalLogic), 8,0 Mo (QBF), 11,0 Mo (Conditional) et 13,0 Mo (RPCL) dans les autres notebooks du port — la surface IKVM facturée par module, pas une métrique de richesse logique : DL y ajoute la couche parser `.dlogic` que les sections 2 et 3 ont fait vivre sans JVM.",,,,,,,,1c5cc525a0ed14a7,,,,,,,,,,,,,,,
+Et la taille de la DLL complète le tableau du port : `tweety-advanced-logics` se charge à **6,0 Mo** (v1.30.0.0, affichés par la cellule « Verification que la DLL chargee expose bien les classes DL cles ») quand ses frères de série affichent 7,0 Mo (ModalLogic), 8,0 Mo (QBF), 11,0 Mo (Conditional) et 13,0 Mo (RPCL) dans les autres notebooks du port — la surface IKVM facturée par module, pas une métrique de richesse logique : DL y ajoute la couche parser `.dlogic` que les sections 2 et 3 ont fait vivre sans JVM.",,,,,,,,f437f1dbe07b0c32,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-03-Conditional-Logics-CSharp.ipynb,c9b7809b,markdown,fr,57e884ea8b6720ab,"# Tweety-3 — Conditional Logics en C#/.NET (port natif IKVM)
 
 > **Serie Tweety — port C#/.NET natif (EPIC [#4667](https://github.com/jsboige/CoursIA/issues/4667)).**
@@ -8528,7 +8536,7 @@ MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Aspic-CSharp.ipynb,m276161,markdow
 > Stubs **sans `throw`/`raise`** (convention C.1) : le notebook s'exécute de bout en bout même non complété.
 
 ",,,,,,,,b4151c3d2acbe2e3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Aspic-CSharp.ipynb,m673499,markdown,fr,cdd99636dfc42512,"### Exercice 1 — Lever l'indétermination par une règle stricte
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Aspic-CSharp.ipynb,m673499,markdown,fr,4d9b37470aa85e14,"### Exercice 1 — Lever l'indétermination par une règle stricte
 
 Dans l'exemple Tweety ci-dessus, la sémantique **fondée** ne tranche pas : ni `flies` ni `!flies`
 ne sont acceptés (conflit défaisable symétrique). Ajoutez à `aat2` une règle **stricte**
@@ -8536,12 +8544,12 @@ ne sont acceptés (conflit défaisable symétrique). Ajoutez à `aat2` une règl
 l'extension fondée.
 
 **Question** : `!flies` est-il maintenant accepté sceptiquement ? Pourquoi une conclusion **strictement**
-dé rivable ne peut-elle pas être réfutée par un argument défaisable ?
+dérivable ne peut-elle pas être réfutée par un argument défaisable ?
 
 **Indice** : créez un nouveau `StrictInferenceRule` de conclusion `notFlies` et de prémisse `peng`,
 ajoutez-le à `aat2`, régénérez le `DungTheory`, et relancez `SimpleGroundedReasoner`.
 
-",,,,,,,,cdd99636dfc42512,,,,,,,,,,,,,,,
+",,,,,,,,4d9b37470aa85e14,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Aspic-CSharp.ipynb,c559284,code,fr,e09d00dd00f73424,"// TODO etudiant : ajouter la regle stricte penguin -> !flies, puis re-afficher la fondee
 // Indice : new StrictInferenceRule(); .setConclusion(notFlies); .addPremise(peng); aat2.addRule(...)
 string verdictFlies = null;   // TODO etudiant : ""accepte"" si !flies dans l'extension fondee, sinon ""rejete""/""non tranche""
@@ -8567,20 +8575,22 @@ object nbPrefereesCycle = null;   // TODO etudiant : nombre d'extensions prefere
 Console.WriteLine(""extensions preferees du cycle = "" + (nbPrefereesCycle ?? ""Exercice a completer""));
 
 ",,,,,,,,65674a0bf3643b47,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Aspic-CSharp.ipynb,m351445,markdown,fr,5cafb3c786d2f825,"### Exercice 3 — Votre propre mini-théorie (débat juridique ou médical)
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Aspic-CSharp.ipynb,m351445,markdown,fr,8fbac2421df5739b,"### Exercice 3 — Votre propre mini-théorie (débat juridique ou médical)
 
 Construisez une théorie ASPIC+ de votre choix sur le modèle suivant : un **fait** initial, une
 **règle stricte** et **deux règles défaisables** aboutissant à des conclusions contradictoires
 (usage de `Negation`). Affichez la théorie, l'AAF générée et les attaques.
 
-**Exemple** : « un patient a de la fièvre » (`fever`), règle stricte « infection ⇒ fièvre n'est pas
-une règle, plutôt : `flu -> fever` », défaisable « fièvre ⇒ antibiotique », défaisable « allergie ⇒ !
-antibiotique ». Prédisez l'extension fondée **avant** de l'exécuter, puis vérifiez.
+**Exemple** (débat fictif) : le fait `flu` (« le patient a la grippe »), la règle stricte
+`flu -> fever` (« la grippe entraîne la fièvre »), la règle défaisable `flu => antibiotique`
+et la règle défaisable `fever => !antibiotique`. Les deux règles défaisables concluent l'une
+`antibiotique`, l'autre `!antibiotique` : elles se contredisent, et la seconde a pour prémisse
+la conclusion de la règle stricte. Prédisez l'extension fondée **avant** de l'exécuter, puis vérifiez.
 
-**Indice** : traduisez en `Proposition` + une `Negation`. La conclusion du raisonnement fondé est la
-même que pour Tweety : **suspension** tant que les deux camps défaisables s'équilibrent.
-
-",,,,,,,,5cafb3c786d2f825,,,,,,,,,,,,,,,
+**Indice** : traduisez `!antibiotique` en `Negation`. À préférence égale, aucune des deux règles
+défaisables ne défait l'autre : leur conclusion reste en **suspension**, tandis que la conclusion
+stricte `fever` est acceptée.
+",,,,,,,,8fbac2421df5739b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Aspic-CSharp.ipynb,c816344,code,fr,22481a2a71709964,"// TODO etudiant : mini-theorie (1 fait + 1 regle stricte + 2 defaisables contradictoires)
 // Indice : AspicArgumentationTheory + addAxiom + StrictInferenceRule + 2 DefeasibleInferenceRule (conclusions p et Negation(p)).
 string predictionVerdict = null;   // TODO etudiant : ce que vous PREDISEZ pour la fondee (puis verifiez)
@@ -21520,9 +21530,9 @@ MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Aspic-CSharp.ipynb,2dc48876,markdo
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Aspic-CSharp.ipynb,1917dcf3,markdown,fr,d687619744d964cd,"### Lecture du contraste : la même théorie, une flèche de plus
 
 Comparez la liste des règles à la cellule précédente : `rules=[ -> a, a => c, a -> b]` — une seule différence, `a => c`, et la flèche double inverse le statut. La sortie le dit mot pour mot : `def.isDefeasible() = True  (true => DEFAISABLE, fleche '=>')`. La règle « si `a` alors `c` » est une généralisation — en l'absence d'information contraire elle se tient, mais elle est attaquable : c'est exactement le matériau dont la section 3 aura besoin pour produire une vraie contradiction, et que la section 4 mettra en scène avec `bird => flies` contre `penguin => !flies`. Le couple des deux cellules pose ainsi les deux flèches de ASPIC+ par contraste de sortie avant tout discours théorique.",,,,,,,,d687619744d964cd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Aspic-CSharp.ipynb,60e94bf6,markdown,fr,2375f4ba76514e4a,"### Lecture du pont Dung : trois arguments, zéro attaque, une extension pleine
+MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Aspic-CSharp.ipynb,60e94bf6,markdown,fr,7dd9f37a357ac8c6,"### Lecture du pont Dung : trois arguments, zéro attaque, une extension pleine
 
-La génération de l'AAF est lisible ligne à ligne. `AAF generee = <{ -> a, a => c [ -> a], a -> b [ -> a] },[]>` : la notation Dung — un ensemble d'arguments, puis l'ensemble d'attaques (vide ici), et chaque argument **affiche la règle dont il dérive avec le support entre crochets** — ` [ -> a]` rappelle que l'argument s'appuie sur le fait `a`. `nb arguments = 3` : chaque règle de la théorie a produit exactement un argument. `attaques = []` : aucun conflit — la règle défaisable n'est pas contredite par une règle adverse. Conséquence dans la sortie : `extension fondee = { -> a, a => c [ -> a], a -> b [ -> a]}` contient les **trois** arguments. Sans contradiction, les trois sémantiques de la section 3.1 coïncident — la divergence viendra de la section 4.",,,,,,,,2375f4ba76514e4a,,,,,,,,,,,,,,,
+La génération de l'AAF est lisible ligne à ligne. `AAF generee = <{ -> a, a => c [ -> a], a -> b [ -> a] },[]>` : la notation Dung — un ensemble d'arguments, puis l'ensemble d'attaques (vide ici), et chaque argument **affiche la règle dont il dérive avec le support entre crochets** — ` [ -> a]` rappelle que l'argument s'appuie sur le fait `a`. `nb arguments = 3` : chaque règle de la théorie a produit exactement un argument. `attaques = []` : aucun conflit — la règle défaisable n'est pas contredite par une règle adverse. Conséquence dans la sortie : `extension fondee = { -> a, a => c [ -> a], a -> b [ -> a]}` contient les **trois** arguments. Sans contradiction, aucune sémantique n'a de raison d'écarter un argument — la divergence viendra de la section 4.",,,,,,,,7dd9f37a357ac8c6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Tweety/Tweety-04-Aspic-CSharp.ipynb,afb7bc3f,markdown,fr,0e817c608c577f7f,"### Lecture de la génération : quatre attaques, et les paires sont symétriques
 
 La théorie du pingouin met le pont Dung au travail. La liste des règles affichée d'abord — cinq règles, dont `bird => flies` et `penguin => !flies` — puis l'AAF générée : **six arguments**, parce que la règle dérivée du `penguin -> bird` strict donne naissance à un argument de plus (le `flies` dont la chaîne de prémisses passe par le fait penguin). Les `attaques = [...]` alignent quatre paires — et la lecture la plus instructive est leur symétrie : chaque paire d'arguments contradictoires (`flies` vs `!flies`, dans leurs deux dérivations) apparaît dans les **deux sens**. L'AAF imprimée est un graphe non orienté en pratique : la contradiction entre conclusions est réciproque, et c'est la sémantique qui décidera lequel des deux survivra.",,,,,,,,0e817c608c577f7f,,,,,,,,,,,,,,,

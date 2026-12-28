@@ -75,6 +75,33 @@ les deux organes ne divergent pas sur ce qui est un defaut de code) :
 Un commit **sans run** est ``unknown``, jamais ``green`` : une absence de
 preuve n'est pas un vert (fail-closed).
 
+**Les gardes bloquantes de la voie rapide.** L'angle mort mesure le
+29/11 par le coordinateur (#24828) : la sentinelle ne lisait que
+``Scripts Tests (CPU)``. Un ``main`` rouge sur une AUTRE garde bloquante
+(le 29/11 : ``rename-ledger integrity (union merge guard)``, deux cles
+SL-12b dupliquees, correctif #29358) ne produisait ni retenue ni issue
+``[main-red]``. Cet organe lit donc, en plus du workflow, les **check-runs
+des gardes bloquantes** -- les noms viennent du registre
+(``scripts/ci/fast_lane_registry.py``, dont ``Guard.name`` est le nom
+EXACT du check-run emis) ; aucune liste de gardes n'est recopiee ici.
+
+La mesure de la meme source, sur les 30 derniers commits de ``main``
+(2026-12-01) : sur **70 gardes bloquantes** au registre, **5 seulement**
+publient un check-run sur un commit de ``main``, et la garde
+``rename-ledger`` n'en publie **aucun**. Lire davantage de noms de
+check-runs ne rattrape donc rien par lui-meme : la voie rapide ne tourne
+pas sur les poussees vers ``main``. L'extension **mesure le trou** au lieu
+de le masquer -- elle publie la couverture reelle des gardes sur la
+fenetre, et nomme les reds qu'elle voit -- et son rapport garde les deux
+lectures separees (``verdict`` pour le workflow, ``verdict_gardes_
+bloquantes`` pour les gardes), reunies dans ``verdict_complet``.
+
+La lecture des gardes porte sur une fenetre plus courte que celle du
+workflow (``blocking_commit_page``, 20 commits par defaut) : chaque commit
+de ``main`` porte plusieurs centaines de check-runs, et la lecture de tous
+les pages de chaque commit serait un pave d'appels disproportionne pour
+une mesure ponctuelle.
+
 **Ce qui distingue cet organe de ``merge_dwell``.** ``merge_dwell`` compte
 ``timed_out`` et ``startup_failure`` parmi les conclusions rouges, parce que
 sa question est « ``main`` est-il vert pourpur ? » -- une branche qui n'a pas
@@ -99,11 +126,14 @@ Sortie JSON::
       "bounds": {...},                    # ce qui borne la reponse
       "coverage": {...},                  # part des commits couverts par un run
       "verdicts": {...},                  # repartition des conclusions
-      "latency_min": {...}                # mediane/p90/max/min des runs rendus
+      "latency_min": {...},               # mediane/p90/max/min des runs rendus
+      "blocking": {...},                  # gardes bloquantes : couverture, rouges
+      "verdict_complet": "green|red|...",  # union des deux lectures
     }
 
-Exit : 0 = aucun rouge prouve ; 1 = rouge prouve (premier commit rouge nomme) ;
-2 = instrument en erreur.
+Exit : 0 = aucun rouge prouve ; 1 = rouge prouve (par le workflow **ou** par
+une garde bloquante ; le commit rouge est alors nomme) ; 2 = instrument en
+erreur.
 """
 from __future__ import annotations
 
@@ -113,6 +143,15 @@ import statistics
 import subprocess
 import sys
 from datetime import datetime
+from pathlib import Path
+
+#: Le registre de la voie rapide vit dans le meme repertoire que cet organe.
+#: Il est le SEUL endroit ou le nom d'une garde est declare (`Guard.name` est
+#: le nom EXACT du check-run emis) : aucune liste de gardes n'est recopiee
+#: ici.
+_CI_DIR = Path(__file__).resolve().parent
+if str(_CI_DIR) not in sys.path:
+    sys.path.insert(0, str(_CI_DIR))
 
 REPO = "jsboige/CoursIA"
 DEFAULT_WORKFLOW = "scripts-tests.yml"
@@ -444,10 +483,163 @@ def find_first_red(commits: list, states: dict) -> dict:
     }
 
 
+def registry_guards():
+    """Toutes les gardes du registre de la voie rapide, dans une liste unique.
+
+    Le registre exporte une liste par groupe (`PILOT`, `TRANCHE1`, ...) ; ces
+    listes sont les seules lues ici. Aucune liste de gardes n'est recopiee
+    dans cet organe : le registre reste la source unique du nom de chaque
+    garde.
+
+    Leve `SentinelError` si le registre est illisible -- une mesure absente
+    n'est jamais un « aucune garde ».
+    """
+    try:
+        import fast_lane_registry
+    except ImportError as exc:  # pragma: no cover - environnement
+        raise SentinelError("registre de la voie rapide absent: {}".format(exc)) from exc
+    gardes = []
+    for valeur in vars(fast_lane_registry).values():
+        if (isinstance(valeur, list) and valeur
+                and isinstance(valeur[0], fast_lane_registry.Guard)):
+            gardes.extend(valeur)
+    if not gardes:
+        raise SentinelError("registre de la voie rapide vide")
+    return gardes
+
+
+def blocking_guard_names(guards=None) -> dict:
+    """Nom de check-run -> garde, pour les seules gardes BLOQUANTES.
+
+    Une garde non bloquante publie son verdict en `neutral` : son echec ne
+    rougit pas une PR, il ne doit donc pas non plus composer un « main rouge ».
+    """
+    if guards is None:
+        guards = registry_guards()
+    return {g.name: g for g in guards if getattr(g, "blocking", False)}
+
+
+def fetch_check_runs(repo: str, sha: str, fetch=_gh_json,
+                     max_pages: int = 20) -> list:
+    """Check-runs d'un commit, TOUTES pages lues.
+
+    La tete de `main` porte plusieurs centaines de check-runs (mesure du
+    2026-12-01 : 568 sur `86ecc890904e`) : une seule page ne verrait que
+    16 % d'entre eux.
+    """
+    rows = []
+    for page in range(1, max_pages + 1):
+        payload = fetch("repos/{}/commits/{}/check-runs?per_page=100&page={}".format(
+            repo, sha, page))
+        runs = payload.get("check_runs") if isinstance(payload, dict) else None
+        if not isinstance(runs, list):
+            raise SentinelError("reponse inattendue de l'API des check-runs")
+        rows.extend(runs)
+        total = payload.get("total_count")
+        if not runs or (isinstance(total, int) and len(rows) >= total):
+            break
+    return rows
+
+
+def blocking_states(checks: list, guard_names: dict) -> dict:
+    """Etat de chaque garde bloquante publiee sur un commit.
+
+    Pour un meme nom de check, le check-run le plus RECENT (`started_at`)
+    gagne -- meme regle que `merge_ready._scripts_tests_check`, pour que les
+    deux organes ne divergent pas sur le meme commit.
+
+    Les etats sont ceux de `run_state` : `failure` est un defaut de code,
+    `timed_out`/`startup_failure` sont de l'INFRA, `cancelled`/`skipped` n'ont
+    rien dit.
+    """
+    par_nom = {}
+    for check in checks:
+        nom = check.get("name") or ""
+        if nom not in guard_names:
+            continue
+        courant = par_nom.get(nom)
+        if courant is None or (str(check.get("started_at") or "")
+                               > str(courant.get("started_at") or "")):
+            par_nom[nom] = check
+    etats = {}
+    for nom, check in par_nom.items():
+        etats[nom] = {
+            "state": run_state(check),
+            "conclusion": check.get("conclusion"),
+            "check_run_id": check.get("id"),
+            "started_at": check.get("started_at"),
+        }
+    return etats
+
+
+def measure_blocking_guards(commits: list, guard_names: dict,
+                             fetch_checks=fetch_check_runs,
+                             repo: str = REPO) -> dict:
+    """Les gardes bloquantes rouges sur la fenetre, et la couverture reelle.
+
+    Trois grandeurs, qui ne se confondent pas :
+
+    * ``gardes_bloquantes_registre`` : combien de gardes bloquantes le
+      registre declare ;
+    * ``gardes_bloquantes_publiees`` : combien d'entre elles publient au
+      moins un check-run sur la fenetre -- c'est la **couverture reelle** des
+      gardes sur ``main`` ;
+    * ``commits_avec_garde_bloquante_rouge`` : les commits ou une garde
+      bloquante est rouge, avec son nom -- les rouges que la seule lecture
+      du workflow de tests ne voit pas.
+
+    Une garde qui ne publie rien n'est pas verte : elle est **absente** du
+    commit, et le commit reste sans verdict de garde.
+    """
+    par_commit = []
+    etats_par_commit = {}
+    publiees = set()
+    for commit in commits:
+        sha = commit.get("sha") or ""
+        checks = fetch_checks(repo, sha) if guard_names else []
+        etats = blocking_states(checks, guard_names)
+        publiees.update(etats)
+        rouges = sorted(nom for nom, info in etats.items()
+                        if info["state"] == RED)
+        etats_par_commit[sha] = {
+            "state": RED if rouges else (GREEN if etats else UNKNOWN),
+            "run": None,
+            "gardes_rouges": rouges,
+            "gardes_vues": sorted(etats),
+        }
+        if rouges:
+            par_commit.append({
+                "sha": sha,
+                "subject": (commit.get("commit", {}).get("message") or "")
+                           .splitlines()[0][:120],
+                "gardes_rouges": rouges,
+            })
+    total = len(guard_names)
+    return {
+        "gardes_bloquantes_registre": total,
+        "gardes_bloquantes_publiees": len(publiees),
+        "taux_publication_pct": (round(100.0 * len(publiees) / total, 1)
+                                 if total else 0.0),
+        "gardes_bloquantes_publiees_noms": sorted(publiees),
+        "commits_avec_garde_bloquante_rouge": par_commit,
+        "states": etats_par_commit,
+    }
+
+
 def sentinel_report(repo: str = REPO, workflow: str = DEFAULT_WORKFLOW,
                     branch: str = DEFAULT_BRANCH, per_page: int = 100,
-                    commit_page: int = 60, fetch=_gh_json) -> dict:
-    """Rapport complet : etat de tete, premier commit rouge, couverture, latence."""
+                    commit_page: int = 60, fetch=_gh_json,
+                    guard_names=None, fetch_checks=fetch_check_runs,
+                    blocking_commit_page: int = 20) -> dict:
+    """Rapport complet : etat de tete, premier commit rouge, couverture, latence.
+
+    S'y ajoute la lecture des **gardes bloquantes** de la voie rapide : un
+    `main` rouge sur une garde que le workflow de tests ne porte pas est un
+    rouge que cet organe, jusqu'ici, ne voyait pas. Les deux lectures restent
+    SEPAREES dans le rapport (`verdict` pour le workflow, `verdict_gardes_
+    bloquantes` pour les gardes) et ne sont fusionnees que dans
+    `verdict_complet`.
+    """
     runs = fetch_runs(repo, workflow, branch, per_page, fetch=fetch)
     commits = fetch_commits(repo, branch, commit_page, fetch=fetch)
     states = commit_states(commits, runs)
@@ -458,6 +650,31 @@ def sentinel_report(repo: str = REPO, workflow: str = DEFAULT_WORKFLOW,
     report["coverage"] = measure_coverage(commits, states)
     report["verdicts"] = measure_verdicts(runs)
     report["latency_min"] = measure_latency(runs)
+
+    registre_erreur = ""
+    if guard_names is None:
+        try:
+            guard_names = blocking_guard_names()
+        except SentinelError as exc:
+            guard_names = {}
+            registre_erreur = str(exc)
+    blocking = measure_blocking_guards(commits[:blocking_commit_page], guard_names,
+                                       fetch_checks=fetch_checks, repo=repo)
+    etats_gardes = blocking.pop("states")
+    rapport_gardes = find_first_red(commits, etats_gardes)
+    premier = rapport_gardes.get("first_red_commit")
+    if premier:
+        etat = etats_gardes.get(premier.get("sha") or "", {})
+        premier["gardes_rouges"] = etat.get("gardes_rouges", [])
+    blocking["registre_indisponible"] = registre_erreur
+    report["blocking"] = blocking
+    report["verdict_gardes_bloquantes"] = rapport_gardes.get("verdict")
+    report["first_red_guard_commit"] = premier
+    report["first_red_guard_exact"] = rapport_gardes.get("first_red_commit_exact")
+    report["verdict_complet"] = (
+        RED if (report.get("verdict") == RED
+                or rapport_gardes.get("verdict") == RED)
+        else report.get("verdict"))
     return report
 
 
@@ -472,6 +689,9 @@ def main(argv=None) -> int:
                         help="runs lus pour le workflow (defaut 100)")
     parser.add_argument("--commit-page", type=int, default=60,
                         help="commits lus sur la branche (defaut 60)")
+    parser.add_argument("--blocking-commits", type=int, default=20,
+                        dest="blocking_commits",
+                        help="commits lus pour les gardes bloquantes (defaut 20)")
     parser.add_argument("--first-red", action="store_true",
                         help="n'affiche que le commit rouge et ses bornes")
     parser.add_argument("--json", action="store_true", dest="as_json")
@@ -480,7 +700,8 @@ def main(argv=None) -> int:
     try:
         report = sentinel_report(
             repo=args.repo, workflow=args.workflow, branch=args.branch,
-            per_page=args.per_page, commit_page=args.commit_page)
+            per_page=args.per_page, commit_page=args.commit_page,
+            blocking_commit_page=args.blocking_commits)
     except SentinelError as exc:
         payload = {"error": str(exc), "verdict": UNKNOWN}
         if args.as_json:
@@ -527,6 +748,18 @@ def main(argv=None) -> int:
                   ["taux_annules_pct"]))
         print("latence des runs rendus (min) : mediane {} | p90 {} | max {}".format(
             lat.get("mediane"), lat.get("p90"), lat.get("max")))
+        bloq = report.get("blocking", {})
+        print("gardes bloquantes : {} au registre, {} publiees sur la fenetre "
+              "({} %) | rouges : {}".format(
+                  bloq.get("gardes_bloquantes_registre"),
+                  bloq.get("gardes_bloquantes_publiees"),
+                  bloq.get("taux_publication_pct"),
+                  bloq.get("commits_avec_garde_bloquante_rouge") or "aucun"))
+        premier = report.get("first_red_guard_commit")
+        if premier:
+            print("premier commit rouge de garde bloquante : {} {} (gardes : {})".format(
+                premier["sha"][:12], premier["subject"],
+                ", ".join(premier.get("gardes_rouges") or [])))
         first = report.get("first_red_commit")
         if first:
             label = ("candidat rouge observé (filiation non vérifiée)"
@@ -534,7 +767,7 @@ def main(argv=None) -> int:
                      else "premier commit rouge")
             print("{} : {} {}".format(label, first["sha"][:12], first["subject"]))
 
-    return 1 if report.get("verdict") == RED else 0
+    return 1 if report.get("verdict_complet", report.get("verdict")) == RED else 0
 
 
 if __name__ == "__main__":

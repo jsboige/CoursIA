@@ -104,7 +104,12 @@ def touches_capability(files: list[str]) -> bool:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(
+        description=(
+            "scan_z3linq_upstream.py -- scan structure des PRs endjin/Z3.Linq "
+            "vs fork MyIntelligenceAgency/Z3.Linq."
+        )
+    )
     ap.add_argument(
         "--prs",
         type=str,

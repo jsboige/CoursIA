@@ -1111,3 +1111,40 @@ class TestWriteChannelAndMuteVisibility(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestForkPrsSkipped(unittest.TestCase):
+    """#28872 : une PR venue d'un fork ne recoit pas de commentaire et n'est
+    pas partenaire de collision ; le compteur reste visible dans le JSON."""
+
+    def _run_cli(self, open_rows, merged_rows=None):
+        written: list[int] = []
+        with mock.patch.object(_mod, "list_open_prs", return_value=open_rows),              mock.patch.object(_mod, "list_recently_merged_prs",
+                               return_value=merged_rows or []),              mock.patch.object(_mod, "_repo_default", return_value="o/r"),              mock.patch.object(_mod, "scan_markers", return_value=({}, set())),              mock.patch.object(_mod, "label_strong_pairs", return_value=None),              mock.patch.object(_mod, "post_comment",
+                               side_effect=lambda r, n, b, d: written.append(n) or True):
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                rc = _mod._cli([])
+        self.assertEqual(rc, 0)
+        return json.loads(out.getvalue()), written
+
+    def test_fork_pr_gets_no_comment_and_is_no_collision_partner(self):
+        internal = _pr(101, ["x.ipynb"])
+        fork = _mod.PrRow(**{**_pr(28184, ["x.ipynb"], title="TP").__dict__,
+                            "is_fork": True})
+        payload, written = self._run_cli([internal, fork])
+        self.assertEqual(written, [])
+        self.assertEqual(payload["n_collisions"], 0)
+        self.assertEqual(payload["skipped_fork"], 1)
+        self.assertEqual(payload["skipped_fork_numbers"], [28184])
+
+    def test_internal_pair_still_collides(self):
+        payload, written = self._run_cli([_pr(101, ["x.ipynb"]), _pr(102, ["x.ipynb"])])
+        self.assertGreaterEqual(payload["n_collisions"], 1)
+        self.assertEqual(payload["skipped_fork"], 0)
+        self.assertEqual(sorted(written), [101, 102])
+
+    def test_fork_flag_read_from_gh_dict(self):
+        d = {"number": 1, "files": [], "isCrossRepository": True}
+        self.assertTrue(PrRow.from_gh_dict(d).is_fork)
+        self.assertFalse(PrRow.from_gh_dict({"number": 2, "files": []}).is_fork)

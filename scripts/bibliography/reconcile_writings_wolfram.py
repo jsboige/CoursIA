@@ -158,7 +158,12 @@ def reconcile(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(
+        description=(
+            "Reconciliation des slugs 404 du corpus Wolfram : recense les "
+            "ecrits du site et signale ceux que la bibliographic ne trouve pas."
+        )
+    )
     parser.add_argument("--offline", action="store_true",
                         help="Utiliser le sitemap telecharge sans re-telecharger.")
     parser.add_argument("--output", type=Path, default=None,

@@ -9,8 +9,12 @@
 # Source commit: ecfd9b9c (2026-09-29).
 # Verbatim import rationale: see NOTICE-EPITA at the root of this directory.
 #
-# Verbatim integrity: file content below this header is byte-for-byte identical
-# to the upstream source at the cited commit. No CoursIA modification.
+# NOT-VERBATIM since #29732 (CoursIA adaptation, 2026-12-01): the
+# `confidence` field is Optional (None = not measured) and carries a
+# `confidence_note`; the two ordering helpers below travel with it. Ported
+# from the upstream commits 3032 / 3034 / 3454 (issues #3029, #3453), reduced
+# to what this vendored copy needs -- a full re-vendor is out of scope here
+# (see NOTICE-EPITA, « Adaptations locales declarees »).
 #
 # This module is a verbatim vendoring of the EPITA-IS tronc plugin set
 # (FallacyWorkflowPlugin + ExplorationPlugin + TaxonomyNavigator) used by
@@ -25,8 +29,49 @@
 # agentic comparison path (run_guided_analysis + exploration_plugin).
 """Pydantic models for structured fallacy identification output."""
 
-from typing import List, Optional
+from typing import List, Optional, Tuple
 from pydantic import BaseModel, Field
+
+
+def fallacy_measured_fields(
+    fallacy: dict,
+) -> Tuple[Optional[float], Optional[str]]:
+    """Extract the measured (confidence, problematic_quote) pair of a reply.
+
+    A numeric confidence is stored as ``float``; anything else (absent,
+    string, boolean) is ``None`` -- an unmeasured confidence is not 0.0, and
+    ``True`` is not a measurement.
+    """
+    raw = fallacy.get("confidence")
+    if isinstance(raw, bool) or not isinstance(raw, (int, float)):
+        confidence = None
+    else:
+        confidence = float(raw)
+    return confidence, fallacy.get("problematic_quote") or None
+
+
+def confidence_outranks(new: Optional[float], incumbent: Optional[float]) -> bool:
+    """None-safe ordering for the dedup comparators.
+
+    A measured detection outranks an unmeasured one; between two unmeasured
+    (or two equal) entries the incumbent stays -- no invented tiebreak.
+    """
+    if new is None:
+        return False
+    if incumbent is None:
+        return True
+    return new > incumbent
+
+
+def confidence_sort_key(confidence: Optional[float]) -> Tuple[bool, float]:
+    """None-safe sort key, same rule as ``confidence_outranks``.
+
+    Sorted with ``reverse=True``: measured first, descending; ``None`` after
+    every measured entry, stable between them.
+    """
+    if confidence is None:
+        return (False, 0.0)
+    return (True, float(confidence))
 
 
 class IdentifiedFallacy(BaseModel):
@@ -48,8 +93,18 @@ class IdentifiedFallacy(BaseModel):
         default="",
         description="The exact quote from the text that exhibits the fallacy",
     )
-    confidence: float = Field(
-        default=0.0, ge=0.0, le=1.0, description="Confidence score (0.0 to 1.0)"
+    confidence: Optional[float] = Field(
+        default=None,
+        ge=0.0,
+        le=1.0,
+        description=(
+            "Measured confidence (0.0 to 1.0), or None when the reply carried "
+            "no usable number -- None and 0.0 stay distinct"
+        ),
+    )
+    confidence_note: str = Field(
+        default="",
+        description="Why the confidence is None, when it is; empty otherwise",
     )
     navigation_trace: List[str] = Field(
         default_factory=list,

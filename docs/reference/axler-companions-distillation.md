@@ -1,5 +1,7 @@
 # Compagnons Axler — comparaison et règle de distillation (Fille 3.2, Epic Origami)
 
+> REFERENCE — vivante — dernière révision 2026-11-30
+
 **Objet :** choisir, pour chaque exercice d'Axler *Linear Algebra Done Right* (4e éd.), la voie de distillation — marche `.lean` formelle ou solution écrite au carnet — pour les marches 3+ de la Fille 3.1 de [#24838](https://github.com/jsboige/CoursIA/issues/24838). Fille 3.2 de cette Epic. Établi par la lane `myia-po-2028:CoursIA` (2026-11-22) ; toutes les mesures ci-dessous sont **firsthand** (arbres GitHub, README, fichiers de section échantillonnés), commandes de reproduction en fin de page.
 
 ## 1. Les deux compagnons, mesurés

@@ -963,6 +963,61 @@ def _strip_quoted(body: str) -> str:
     return _QUOTED_RANGES.sub(" ", body)
 
 
+# #29890 — les lignes de citation Markdown (`> ...`) sont du TEXTE CITE, au
+# meme titre que les guillemets, le backtick ou le bloc de code que
+# `_QUOTED_RANGES` retire deja de la surface. Elles ne portaient aucune
+# neutralisation : l'organe lisait donc le PREFIXE DE ROLE d'un lift sur la
+# premiere ligne citee.
+# Cas fondateur : le mainteneur leve sa reserve sur #29824 (commentaire
+# 7330100622, 2026-12-02T00:04:04Z) en CITANT d'abord la reponse de l'auteur
+# (`> [ACTION] Redensification poussee ...`) puis en ecrivant « Je leve ma
+# reserve » en voix nue : le prefixe cite `[ACTION]` etait lu comme un role
+# et la levee etait refusee (motif ROLE, #14850) — une levee reelle du
+# mainteneur bloquait une PR prete.
+# La regle est unique : un texte cite ne porte NI prefixe de role, NI phrase
+# de levee.
+_BLOCKQUOTE_LINE_RE = re.compile(r"(?m)^[ \t]*>[^\n]*")
+
+
+def _blockquote_is_decor(body: str) -> bool:
+    """#29890 — un bloc cite qui porte un ARBITRAGE NOMME est-il un decor ?
+
+    #10906 (non-regression `test_override_pose_apres_decor_leve`) : le
+    coordinateur ecrit
+
+        > [OVERRIDE] lane myia-po-2026:CoursIA
+        > Levee de la reserve Hermes, reportee sur #11058.
+
+    Le `>` y est un **decor** : l'acte est pose par celui qui ecrit, et le
+    decor ne doit pas annuler la levee. La discrimination ne porte donc pas
+    sur le `>` mais sur le TEXTE CITE : un bloc qui porte un marqueur
+    d'arbitrage explicite (`[OVERRIDE] lane <machine>`, pose en tete, fail-
+    CLOSED #13030) est un acte pose ; un bloc sans ce marqueur est une
+    citation, et son contenu ne vaut pas voix de celui qui cite.
+    """
+    for line in body.splitlines():
+        if line.lstrip().startswith(">") and OVERRIDE_LANE.search(line):
+            return True
+    return False
+
+
+def _neutralize_blockquotes(body: str) -> str:
+    """Neutralise les lignes de citation Markdown, EN ISO-LONGUEUR.
+
+    Les offsets consommes en aval (ordre concern/lift #12908, proximite SHA
+    #13083) sont ceux de la chaine d'origine : le remplacement se fait donc
+    par des espaces, comme `_QUOTED_RANGES` dans `_live_lift_positions`.
+
+    Exception : un bloc cite qui porte un arbitrage nomme est un DECOR
+    (#10906) — il n'est pas neutralise, sinon la levee qu'il contient
+    cesserait d'etre comptee.
+    """
+    if _blockquote_is_decor(body):
+        return body
+    return _BLOCKQUOTE_LINE_RE.sub(
+        lambda m: " " * (m.end() - m.start()), body)
+
+
 def _lift_cancelled(stripped: str) -> bool:
     """#12074 — le CONDITIONAL_LIFT n'annule le LIFT que si AUCUN marqueur de
     levee explicite d'auteur ne precede le match conditionnel.
@@ -2800,7 +2855,8 @@ def _live_lift_positions(normalised: str) -> list[int]:
     #       aucune forme fléchie française ne PRÉFIXE « levée » — la
     #       tolérance préfixe ne vit qu'à droite.
     scanned = _QUOTED_RANGES.sub(
-        lambda q: " " * (q.end() - q.start()), normalised)
+        lambda q: " " * (q.end() - q.start()),
+        _neutralize_blockquotes(normalised))
     negation_zones: list[tuple[int, int]] = []
     for neg in _SCOPE_NEGATION_RE.finditer(scanned):
         ends = [j for j in (scanned.find(c, neg.end()) for c in ".!?\n")
@@ -5574,7 +5630,20 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
             #   * Lift `[OVERRIDE] lane <machine>` par coordinateur leve
             #     tout (autorite coordinateur). La voie
             #     override reste ouverte comme echappatoire nommee.
-            stripped_lift = _strip_quoted(lift_body or "")
+            # #29890 — la SURFACE DE PORTEE du lift ignore les lignes de
+            # citation Markdown : un prefixe de role cite (`> [ACTION] ...`)
+            # ne porte plus la portee. La phrase de levee citee ne leve plus
+            # rien non plus (`_live_lift_positions` neutralise les memes
+            # lignes). La regle est unique : le texte cite n'est pas la voix
+            # de celui qui cite.
+            #
+            # UNE exception, et une seule : un bloc cite qui porte un
+            # ARBITRAGE NOMME (`[OVERRIDE] lane <machine>`) est un DECOR —
+            # l'acte est pose par celui qui ecrit (#10906, non-regression
+            # `test_override_pose_apres_decor_leve`). Ce qui distingue les
+            # deux cas n'est pas le `>` : c'est le TEXTE CITE.
+            stripped_lift = _strip_quoted(_neutralize_blockquotes(lift_body or ""))
+            lift_role_surface = stripped_lift
             stripped_nit = _strip_quoted(nit_body or "")
             # Voie 0 -- override coordinateur. Meme login
             # ou pas, l'arbitre tiers nomme par `[OVERRIDE] lane <machine>`
@@ -5614,7 +5683,7 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
             # lane tierce et reserve user voix nue restent hors scope
             # (pas de return False ici : la chute vers les voies 2/3
             # garde leur fail-closed).
-            lift_role_m = _ROLE_PREFIX_RE.search(stripped_lift)
+            lift_role_m = _ROLE_PREFIX_RE.search(lift_role_surface)
             nit_role_m = _ROLE_PREFIX_RE.search(stripped_nit)
             if lift_role_m and nit_role_m:
                 if (_bracket_token(lift_role_m)
@@ -5715,7 +5784,7 @@ def analyse(pr_data: dict, threads: list[dict], cutoff: datetime,
             # `[Hermes]` en voix nue "Mon concern est traite et ferme").
             # Sans cette exception, voie 3 deviendrait incapable de
             # fermer une review persona posee par le self-bot lui-meme.
-            stripped_lift_role = stripped_lift
+            stripped_lift_role = lift_role_surface
             lift_has_role = bool(_ROLE_PREFIX_RE.search(stripped_lift_role))
             lift_self_closes_persona = bool(
                 re.search(r"(?i)\b(?:mon concern|ma reserve|ma review|mon review)\b",

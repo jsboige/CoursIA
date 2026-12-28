@@ -72,6 +72,35 @@ from trust_simulation.tournament import (  # noqa: E402
 )
 
 
+def test_tournament_noise_changes_executed_actions():
+    propre = Tournament([AlwaysCooperate], rounds_per_match=5, noise=0).run()
+    inverse = Tournament([AlwaysCooperate], rounds_per_match=5, noise=1).run()
+    assert propre.scores["AlwaysCooperate"] == 15
+    assert inverse.scores["AlwaysCooperate"] == 5
+
+
+def test_noise_is_recorded_before_memory_strategy_reacts():
+    tft, cooperator = TitForTat(), AlwaysCooperate()
+    resultat = play_match(tft, cooperator, rounds=2, noise=1)
+    assert [(row[0], row[1]) for row in resultat["history"]] == [("D", "D"), ("C", "D")]
+    assert tft.opponent_history == ["D", "D"]
+
+
+@pytest.mark.parametrize("noise", [-0.1, 1.1, float("nan")])
+def test_noise_rejects_invalid_probability(noise):
+    with pytest.raises(ValueError):
+        Tournament([AlwaysCooperate], noise=noise)
+    with pytest.raises(ValueError):
+        play_round(AlwaysCooperate(), AlwaysCooperate(), noise=noise)
+
+
+def test_noise_accepts_reproducible_generator():
+    def run():
+        return play_match(AlwaysCooperate(), TitForTat(), rounds=20,
+                          noise=0.3, rng=random.Random(42))["history"]
+    assert run() == run()
+
+
 # Strategies purement deterministes (exclut Random) pour les tests de reproductibilite.
 DETERMINISTIC = [AlwaysCooperate, AlwaysDefect, TitForTat, Copykitten,
                  Grudger, Pavlov, Detective]

@@ -1,7 +1,7 @@
 # Panel persona ICT-25 — pré-enregistrement des issues disqualifiantes et contrôle de l'instrument
 
 > **Issue porteuse** : [#26945](https://github.com/jsboige/CoursIA/issues/26945) tranche **T1** (expériences citées par #21703). Suivi historique : **#5105**.
-> **Cible expérimentale** : `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-25-InoculationRL-Python.ipynb`, §3 « Panel persona » (cellules 16-17) et §5★ (synthèse).
+> **Cible expérimentale** : `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-17-InoculationRL-Python.ipynb`, §3 « Panel persona » (cellules 16-17) et §5★ (synthèse).
 > **Compagnon** : [`inoculation-rl-experimental-conditions.md`](inoculation-rl-experimental-conditions.md) — distillation `arXiv 2511.18397` ↔ protocole ICT-25, six axes. Le présent document ne le duplique pas : il ne traite que le **panel persona** et les **règles de décision** qui manquaient.
 > **Statut** : pré-enregistrement d'une mesure **non encore exécutée**. Aucun résultat n'est revendiqué ici pour le panel lui-même.
 

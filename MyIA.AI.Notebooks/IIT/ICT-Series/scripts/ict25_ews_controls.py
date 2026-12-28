@@ -49,8 +49,13 @@ NOISE = 0.02
 
 
 def notebook_path() -> Path:
-    """Chemin du carnet, deduit de l'emplacement de ce script."""
-    return Path(__file__).resolve().parent.parent / "ICT-25-InoculationRL-Python.ipynb"
+    """Chemin du carnet, deduit de l'emplacement de ce script.
+
+    Le carnet porte le numero 17 depuis le renommage (#26601) : il vit a la
+    racine de la serie, sous le nom `ICT-17-InoculationRL-Python.ipynb`. La
+    sous-serie des artefacts, elle, garde le nom `ICT-25-InoculationRL`.
+    """
+    return Path(__file__).resolve().parent.parent / "ICT-17-InoculationRL-Python.ipynb"
 
 
 def load_instrument(path: Path) -> dict:

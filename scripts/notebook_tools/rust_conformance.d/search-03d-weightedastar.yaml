@@ -81,7 +81,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 15  # index Python recale (#29617), Rust inchange
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -96,7 +96,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 17  # index Python recale (#29617), Rust inchange
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -111,7 +111,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 19  # index Python recale (#29617), Rust inchange
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:

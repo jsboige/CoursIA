@@ -79,9 +79,10 @@ d'un faisceau de groupes abéliens à ses sections globales est l'isomorphisme
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
 | 05 | [Séries formelles multivariées en Mathlib](GROTH-05-MvPowerSeries-Lean.ipynb) | Lire une série multivariée comme sa fonction-coefficients ; construire avec `C`, `X` et `monomial` ; le produit de Cauchy, l'idéal d'augmentation, la substitution, l'inversion par `invOfUnit` ; le lemme `subst_zero_eq_C_constantCoeff`, qui prépare l'axiome d'identité d'une loi de groupe formel | Master | [GROTH-06](GROTH-06-FormalGroups-Lean.ipynb) |
-| 05b | [Croissance des algèbres et dimension de Gelfand–Kirillov](GROTH-05b-GelfandKirillov-Python.ipynb) | Calculer la fonction de Hilbert d'une algèbre graduée, mesurer la pente `log a_n / log n` et lire un exposant de croissance ; confronter les familles calculées au théorème du trou et à ses hypothèses | Master ; algèbre linéaire, Python seul | [GROTH-07](GROTH-07-Capacity-Python.ipynb) |
+| 05b | [Croissance des algèbres et dimension de Gelfand–Kirillov](GROTH-05b-GelfandKirillov-Python.ipynb) · [jumeau C#](GROTH-05b-GelfandKirillov-CSharp.ipynb) | Calculer la fonction de Hilbert d'une algèbre graduée, mesurer la pente `log a_n / log n` et lire un exposant de croissance ; confronter les familles calculées au théorème du trou et à ses hypothèses | Master ; algèbre linéaire, Python seul | [GROTH-07](GROTH-07-Capacity-Python.ipynb) |
 | 06 | [Groupes formels multivariés](GROTH-06-FormalGroups-Lean.ipynb) | Lire `MvFormalGroup` comme un uplet de séries formelles ; morphismes et composition, changement d'anneau, loi additive `addMv`, itérés et hauteur | Master | [GROTH-07](GROTH-07-Capacity-Lean.ipynb) |
 | 07 | [La capacité : Python](GROTH-07-Capacity-Python.ipynb) · [Lean](GROTH-07-Capacity-Lean.ipynb) | Définir la dimension de Gelfand–Kirillov comme exposant de croissance et la mesurer sur un anneau polynomial ; situer le théorème du trou parmi les exclusions qui le précèdent ; modéliser la capacité sur un cas fini ; côté Lean, les deux bornes de croissance qui caractérisent un exposant | Master ; algèbre linéaire sur F₂ | [GROTH-05b](GROTH-05b-GelfandKirillov-Python.ipynb) |
+| 08 | [Un énoncé faux dans un texte de référence](GROTH-08-Stacks-Enonce-Faux-Python.ipynb) | Lire l'énoncé d'un lemme du Stacks Project et la formule de sa preuve ; exécuter cette formule sur un bimodule à deux actions différentes et la voir donner deux valeurs au même polynôme ; résoudre le système de Leibniz pour obtenir un contre-exemple ; examiner l'hypothèse manquante sur un balayage fini ; lire le lemme qui en dépend et distinguer ce qui reste à démontrer | Master ; algèbre linéaire, anneau commutatif, Python seul | [GROTH-07](GROTH-07-Capacity-Python.ipynb) |
 
 **Des familles d'algèbres aux hypothèses du théorème.** GROTH-05b calcule la suite `dim A_n`
 des dimensions des espaces engendrés par les monômes de degré au plus `n`. Pour `k[x,y]`, le
@@ -130,6 +131,20 @@ substitution, inversion. GROTH-06 le met en œuvre dans le lac `formal_groups_le
 `addMv`, `Hom.id`, `Hom.comp`, `map`, `subst_X_add_X` et `nthSeries` portent tous le
 certificat `[propext, Classical.choice, Quot.sound]`.
 
+**Un énoncé faux, rejoué à petite échelle.** GROTH-08 prend un lemme du Stacks Project
+(tag `09CF`) : dans un anneau de polynômes, des valeurs prescrites sur les variables
+déterminent une unique biderivation à valeurs dans un bimodule quelconque. Le carnet pose le
+cas le plus simple où le bimodule n'est pas symétrique, `k` avec évaluation à gauche en un
+point et à droite en un autre. La formule de la preuve, exécutée telle quelle, donne `1` au
+mot `x y` et `0` au mot `y x`, qui sont le même monôme ; le système de Leibniz est
+`incompatible` dès le degré deux pour les valeurs `λ(x) = 0`, `λ(y) = 1`. La condition que la
+formalisation Lean ajoute — les deux lectures de Leibniz sur `X_s X_t = X_t X_s` coïncident —
+concorde avec le solveur sur le balayage fini du carnet. Pour les familles et degrés testés,
+les systèmes tronqués compatibles ont un noyau nul ; le résultat général est cité de la
+formalisation Lean, non démontré par ce calcul. Le carnet lit enfin le lemme suivant du
+Stacks Project, qui invoque deux applications nommées, sans établir ici la compatibilité
+nécessaire dans ce cas particulier.
+
 ## Installation — pratique, tous niveaux
 
 Les carnets Python utilisent le noyau `python3` ; les carnets natifs utilisent le noyau
@@ -137,7 +152,7 @@ Les carnets Python utilisent le noyau `python3` ; les carnets natifs utilisent l
 
 | Usage | Dépendances |
 |---|---|
-| GROTH-05b et GROTH-07 (Python) | Python 3 et sa bibliothèque standard seule ; aucun paquet, aucune clé d'API |
+| GROTH-05b, GROTH-07 (Python) et GROTH-08 | Python 3 et sa bibliothèque standard seule ; aucun paquet, aucune clé d'API |
 | GROTH-02 et GROTH-03 | Python 3 ; WSL avec `lean` et l'environnement Lake du projet ; sources du lac [`grothendieck_lean`](grothendieck_lean/README.md) présentes sur le disque, le build étant lancé sous WSL |
 | GROTH-01 et GROTH-04 | Lean 4 et Mathlib, noyau `lean4-wsl`, lac [`grothendieck_lean`](grothendieck_lean/README.md) construit |
 | GROTH-05 | Lean 4 et Mathlib au pin de `formal_groups_lean` ; aucun module hors Mathlib |

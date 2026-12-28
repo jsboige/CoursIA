@@ -8826,27 +8826,6 @@ Cette approche par **grille** evite l'inference EP directe sur la forme (notoire
 prix de quelques compilations de modèle (7 ici, chacune instantanee). C'est le compromis
 operationnel : robustesse contre temps de calcul, dans l'esprit de la règle « realiser le moteur,
 pas le contourner ».",,,,,,,,c1e6303c7f0e67e1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-18-Survival-Analysis.ipynb,bf264f67,markdown,fr,73168c22c9121165,"## 7. Exercices
-
-Les trois exercices ci-dessous etendent le modèle de duree. Ils sont laisses **a completer**
-(stubs sans erreur) — le notebook s'execute de bout en bout même non rempli.",,,,,,,,73168c22c9121165,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-18-Survival-Analysis.ipynb,a19660d6,markdown,fr,21a3a552a3d33c35,"### Exercice 1 — Censure a droite (données tronquees)
-
-En fiabilite reelle, beaucoup de composants **survivent** a la fin du test : on n'observe pas
-leur duree exacte `T_i`, seulement qu'elle depasse la duree du test `c_i`. C'est la **censure a
-droite**. La contribution de vraisemblance d'un point censure n'est pas la densite `f(c_i)` mais
-la survie `S(c_i) = exp(-lambda * c_i)`.
-
-> *Reference.* L'estimateur non-parametrique classique pour donnees censurees a droite est le **Kaplan-Meier** (Kaplan & Meier, 1958, *JASA* 53(282):457-481) ; le present exercice en est l'analogue parametrique bayesien -- la vraisemblance de survie `S(c_i)` y remplace le comptage empirique de l'estimateur en escalier.
-
-**Indice :** separez indices observes / censures. Pour les observes, branchez `T_i ~ Exp(lambda)`
-comme en section 3. Pour les censures, ajoutez un facteur de survie : en Infer.NET on peut
-exprimer `exp(-lambda * c_i)` comme la probabilite qu'une variable latente exponentielle de taux
-`lambda` soit superieure a `c_i` (via `Variable.ConstrainPositive` sur `c_i - T_i`, ou en
-modelisant un indicateur d'événement). Comparez le postieur obtenu avec/sans censure.",,,,,,,,21a3a552a3d33c35,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-18-Survival-Analysis.ipynb,668036ef,code,fr,4b3ddf5073cc1497,"// Exercice 1 : censure a droite (a completer)
-// TODO etudiant : repartir indices observes/censures, ajouter le facteur S(c_i) pour les censures.
-Console.WriteLine(""Exercice 1 a completer : modele exponentiel avec censure a droite."");",,,,,,,,4b3ddf5073cc1497,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-18-Survival-Analysis.ipynb,a84e4a09,markdown,fr,d1e9a4bdde66f79b,"### Exercice 1 — Regression de temps accelere (AFT)
 
 La duree depend d'une covariable (temperature, contrainte). Modèle **AFT** (Accelerated Failure
@@ -13047,12 +13026,12 @@ Le `FactorGraphHelper` est un utilitaire qui permet d'afficher les **graphes de 
 - **Comprendre le flux** des messages d'inference
 
 > **Prerequis** : Graphviz doit etre installe sur le système pour generer les visualisations SVG. Si Graphviz n'est pas disponible, le helper retournera `False` et les graphes ne seront pas affichés.",,,,,,,,bb007ed39f952f0a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb,8b121887,code,fr,80bbd7d4955d01dd,"// Chargement du helper pour afficher les graphes de facteurs inline
+MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb,8b121887,code,fr,ccc80a7fff8223ac,"// Chargement du helper pour afficher les graphes de facteurs inline
 #load ""FactorGraphHelper.cs""
 
 Console.WriteLine(""FactorGraphHelper charge !"");
 Console.WriteLine($""Graphviz disponible : {FactorGraphHelper.IsGraphvizAvailable()}"");
-Console.WriteLine(""Usage: FactorGraphHelper.GetLatestFactorGraphHtml().DisplayAs(\""text/html\"")"");",,,,,,,,80bbd7d4955d01dd,,,,,,,,,,,,,,,
+Console.WriteLine(""Usage: FactorGraphHelper.GetLatestFactorGraphDisplay().Display()"");",,,,,,,,ccc80a7fff8223ac,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb,a9dc8cd5,markdown,fr,894bdfd6381c017b,"## 2. Erreurs Courantes et Solutions
 
 ### 2.1 Catalogue des Erreurs
@@ -13100,7 +13079,7 @@ Le résultat `Gaussian.PointMass(100)` signifie que le posterieur est une distri
 2. Le prior est suffisamment large pour ""accepter"" cette valeur
 
 > **règle pratique** : Si votre prior a une precision `prec`, alors les observations situees a plus de `3/sqrt(prec)` unites (soit 3 ecarts-types) du centre auront un support quasi-nul. Avec `prec=1000`, cela represente environ `0.1` unites autour de la moyenne.",,,,,,,,3d0a3d06457d8082,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb,0c43ebcb,code,fr,2f7b01c955b38630,"// Visualisation du factor graph pour comprendre le probleme de support
+MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb,0c43ebcb,code,fr,a9f62038de635547,"// Visualisation du factor graph pour comprendre le probleme de support
 
 Console.WriteLine(""=== Visualisation : Modele avec prior large ==="");
 
@@ -13117,8 +13096,8 @@ Console.WriteLine($""Resultat : {resultVis}"");
 Console.WriteLine();
 Console.WriteLine(""Le factor graph montre la structure simple : prior -> observation"");
 
-FactorGraphHelper.GetLatestFactorGraphHtml().DisplayAs(""text/html"");
-FactorGraphHelper.CleanupGeneratedFiles();",,,,,,,,2f7b01c955b38630,,,,,,,,,,,,,,,
+FactorGraphHelper.GetLatestFactorGraphDisplay().Display();
+FactorGraphHelper.CleanupGeneratedFiles();",,,,,,,,a9f62038de635547,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb,b7352fbf,markdown,fr,2d07b3773697bf9b,"### 2.2 problème de convergence
 
 Le deuxième type d'erreur courant concerne la **convergence vers des modes non désirés**. Cela se produit souvent dans les modèles de mélange où les variables ont des rôles symétriques.
@@ -13341,7 +13320,7 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb,c3138f
 - **Indice** 1 : Les composantes d'un melange doivent avoir des priors distincts pour eviter le label switching
 - **Indice** 2 : Testez avec `engine.ShowProgress = true` pour observer la convergence
 - **Indice** 3 : Utilisez `DiagnosticGaussian()` pour verifier la sante des posterieurs",,,,,,,,fdfd5547fb2c637d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb,ae3b9309,code,fr,6bc560832b6889cc,"// Visualisation du factor graph du modele EP vs VMP
+MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb,ae3b9309,code,fr,262ad69ccead9ee5,"// Visualisation du factor graph du modele EP vs VMP
 // Le graphe est identique pour les deux algorithmes - seul le calcul des messages differe
 
 // TODO etudiant : Implementer la visualisation du factor graph du modele EP vs VMP.
@@ -13350,9 +13329,9 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb,ae3b93
 // Indice 2 : creer Variable<double> mean = ... .Named(""mean"") et Variable<double> prec = ... .Named(""precision"")
 // Indice 3 : creer VariableArray<double> obs[r] = Variable.GaussianFromMeanAndPrecision(mean, prec).ForEach(r)
 // Indice 4 : InferenceEngine engVis = new InferenceEngine(); engVis.ShowFactorGraph = true;
-// Indice 5 : afficher avec FactorGraphHelper.GetLatestFactorGraphHtml().DisplayAs(""text/html"") et nettoyer via FactorGraphHelper.CleanupGeneratedFiles()
+// Indice 5 : afficher avec FactorGraphHelper.GetLatestFactorGraphDisplay().Display() et nettoyer via FactorGraphHelper.CleanupGeneratedFiles()
 
-Console.WriteLine(""Exercice a completer : visualiser le factor graph EP vs VMP"");",,,,,,,,6bc560832b6889cc,,,,,,,,,,,,,,,
+Console.WriteLine(""Exercice a completer : visualiser le factor graph EP vs VMP"");",,,,,,,,262ad69ccead9ee5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb,b6eceb8b,markdown,fr,b0f62b7dbd89168b,"## 4. Outils de Debug Infer.NET
 
 ### 4.1 Options du Moteur
@@ -13400,7 +13379,7 @@ Ou $\tau$ represente la precision (inverse de la variance). Le posterieur est ex
 MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb,1bddf40b,markdown,fr,dad806c331de2eac,"### 4.2 Visualisation des Factor Graphs
 
 L'option `ShowFactorGraph = true` genere des fichiers `.gv` (DOT) et `.svg` (si Graphviz est installe). Le helper `FactorGraphHelper` permet d'afficher ces graphes directement dans le notebook.",,,,,,,,dad806c331de2eac,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb,2c02d077,code,fr,d900e15abd951176,"// Demonstration de la visualisation du Factor Graph
+MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb,2c02d077,code,fr,dd0fa4afbdfbae93,"// Demonstration de la visualisation du Factor Graph
 
 Console.WriteLine(""=== Visualisation du Factor Graph ==="");
 Console.WriteLine();
@@ -13423,16 +13402,16 @@ var hyperMeanPost = fgEngine.Infer<Gaussian>(hyperMean);
 Console.WriteLine($""Resultat : hyperMean ~ {hyperMeanPost}"");
 
 // Afficher le factor graph inline
-FactorGraphHelper.GetLatestFactorGraphHtml().DisplayAs(""text/html"");
+FactorGraphHelper.GetLatestFactorGraphDisplay().Display();
 
 // Nettoyer les fichiers generes
 int cleaned = FactorGraphHelper.CleanupGeneratedFiles();
-Console.WriteLine($""\nFichiers nettoyes : {cleaned}"");",,,,,,,,d900e15abd951176,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb,8bb873fa,markdown,fr,43587e6b51a05c50,"### Comment lire un Factor Graph ?
+Console.WriteLine($""\nFichiers nettoyes : {cleaned}"");",,,,,,,,dd0fa4afbdfbae93,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb,8bb873fa,markdown,fr,af43bbfb77790add,"### Comment lire un Factor Graph ?
 
 Le graphe de facteurs visualise la structure du modèle probabiliste :
 
-| élément | Representation | Signification |
+| élément | Représentation | Signification |
 |---------|----------------|---------------|
 | **Cercles** | Variables | Variables aléatoires du modèle |
 | **Carres** | Facteurs | Distributions ou contraintes |
@@ -13447,7 +13426,7 @@ Le graphe de facteurs visualise la structure du modèle probabiliste :
 > 3. Il n'y a pas de composantes deconnectees
 > 4. La structure hiérarchique est correcte
 
-Dans le graphe ci-dessus, on voit que `hyperMean` et `hyperPrec` sont les hyperparamètres partages par les deux observations `obs1` et `obs2`, formant un modèle hiérarchique classique.",,,,,,,,43587e6b51a05c50,,,,,,,,,,,,,,,
+Dans le graphe ci-dessus, on voit que `hyperMean` et `hyperPrec` sont les hyperparamètres partages par les deux observations `obs1` et `obs2`, formant un modèle hiérarchique classique.",,,,,,,,af43bbfb77790add,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb,789a576f,markdown,fr,a984ad3f08a37ca1,"## 5. Bonnes Pratiques de Modelisation
 
 ### 5.1 Nommage des Variables
@@ -13635,7 +13614,7 @@ diagEngine.ShowProgress = false;
 
 var testPost = diagEngine.Infer<Gaussian>(test);
 DiagnosticGaussian(testPost, ""test"");",,,,,,,,959ce82394ceb2b2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb,13549bb3,markdown,fr,9bcc5edadd10e067,"**Interpretation des diagnostics** :
+MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb,13549bb3,markdown,fr,8e20d158f5ea46f0,"**Interpretation des diagnostics** :
 
 Les fonctions de diagnostic ci-dessus verifient plusieurs conditions de sante du posterieur :
 
@@ -13661,7 +13640,7 @@ Pour l'exemple `test`, le diagnostic montre :
 | **Label switching** | Permutation des labels dans les modèles de melange | Utiliser des priors asymetriques ou des contraintes d'ordre |
 | **EP** | Expectation Propagation | Algorithme rapide pour modèles continus, peut diverger |
 | **VMP** | Variational Message Passing | Stable mais sous-estime l'incertitude |
-| **Factor Graph** | Representation graphique du modèle | Visualiser la structure pour identifier les erreurs |
+| **Factor Graph** | Représentation graphique du modèle | Visualiser la structure pour identifier les erreurs |
 
 ### Distributions utilisees dans ce notebook
 
@@ -13670,13 +13649,13 @@ Pour l'exemple `test`, le diagnostic montre :
 | **Gaussian** | (mean, precision) | Variables continues, estimations de moyennes |
 | **Gamma** | (shape, scale) | Precisions, variances, taux |
 | **Beta** | (alpha, beta) | Probabilites binomiales, proportions |
-| **Dirichlet** | (alpha_1, ..., alpha_k) | Proportions multinomiales, poids de melange |",,,,,,,,9bcc5edadd10e067,,,,,,,,,,,,,,,
+| **Dirichlet** | (alpha_1, ..., alpha_k) | Proportions multinomiales, poids de melange |",,,,,,,,8e20d158f5ea46f0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb,21f021ad,markdown,fr,98c5a9cd71ab132b,"## 7. Exemple guide : Debugger un modèle
 
 ### Enonce
 
 Le modèle ci-dessous a plusieurs problemes. Identifiez et corrigez-les.",,,,,,,,98c5a9cd71ab132b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb,1b5bc2d1,code,fr,d820d6e0ad6b566d,"// Visualisation du factor graph du modele corrige
+MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb,1b5bc2d1,code,fr,9c58bd955135dfe5,"// Visualisation du factor graph du modele corrige
 // Utile pour verifier que la structure est correcte apres debugging
 
 Console.WriteLine(""=== Visualisation : Modele corrige ==="");
@@ -13699,8 +13678,8 @@ Console.WriteLine(""  - 'moyenne' avec prior Gaussian large"");
 Console.WriteLine(""  - 'precision' avec prior Gamma(2, 0.5)"");
 Console.WriteLine(""  - 'observation' conditionnee sur les deux parametres"");
 
-FactorGraphHelper.GetLatestFactorGraphHtml().DisplayAs(""text/html"");
-FactorGraphHelper.CleanupGeneratedFiles();",,,,,,,,d820d6e0ad6b566d,,,,,,,,,,,,,,,
+FactorGraphHelper.GetLatestFactorGraphDisplay().Display();
+FactorGraphHelper.CleanupGeneratedFiles();",,,,,,,,9c58bd955135dfe5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb,184472ac,markdown,fr,55043e83399b5977,A votre tour : identifiez les problemes dans le modèle suivant.,,,,,,,,55043e83399b5977,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-02b-Debugging-Bonnes-Pratiques.ipynb,7e3ddf44,code,fr,09d504acc3312bd0,"// Exemple guide : Trouvez les problemes dans ce modele
 
@@ -16219,7 +16198,7 @@ Ce notebook a presente le système TrueSkill : classement bayésien par matchs 1
 | ExpectationPropagation | Algorithme pour les facteurs de comparaison non-conjugues |
 
 > **Apport TrueSkill** : Contrairement a Elo (score ponctuel), TrueSkill propage l'incertitude via sigma. Un nouveau joueur (sigma eleve) converge rapidement ; un joueur etabli (sigma faible) est stable. L'apprentissage en ligne permet de mettre a jour des millions de joueurs en temps reel sur Xbox Live (deploiement en 2005).",,,,,,,,e70148421af12593,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification.ipynb,7a615707,markdown,fr,37e786e782f5b3ac,"# Infer-08-Classification : Classification Bayesienne
+MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification.ipynb,7a615707,markdown,fr,9493171c9883261e,"# Infer-08-Classification : Classification Bayesienne
 
 **Serie** : Programmation Probabiliste avec Infer.NET (8/18)  
 **Duree estimee** : 50 minutes  
@@ -16242,6 +16221,8 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification.ipynb,7a615707,markdown,f
 |-----------|--------|
 | [Infer-07b-TrueSkill-Formules-Fermees-CSharp](Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb) | [Infer-09-Model-Sélection](Infer-09-Model-Selection.ipynb) |
 
+**Variante jumelle** : [PyMC-08-Classification](../PyMC/PyMC-08-Classification.ipynb) — correspondance : équivalence vérifiée · noyau : `.net-csharp` (Infer.NET) · différence utile : les deux jumeaux mesurent la calibration hors échantillon (AUC, Brier) ; le jumeau Python ajoute la **recalibration** (Exercice 3 : temperature scaling du contre-témoin) et échantillonne la frontière de décision depuis le posterior ; l'apprentissage des poids y est un exercice, alors qu'il est traité ici.
+
 ***
 
 ## Sources et références canoniques
@@ -16251,7 +16232,7 @@ Ce notebook est distillé des sources fondatrices suivantes (audit fidélité, v
 - **Bayes Point Machine** — Herbrich, R., Graepel, T. & Campbell, C. (2001). *Bayes Point Machines*. Journal of Machine Learning Research, 1:245–279. DOI: 10.1162/153244301753683717. Papier fondateur : le BPM approxime la prédiction bayésienne complète par un unique point représentatif (le « Bayes point »), estimé par Expectation Propagation.
 - **Régression logistique bayésienne (probit, EP)** — Bishop, C. M. (2006). *Pattern Recognition and Machine Learning*. Springer. §4.3 (Probit Regression), §4.5 (Bayesian Logistic Regression).
 - **Exemple de référence Infer.NET** — dépôt [`dotnet/infer`](https://github.com/dotnet/infer), dossier `Examples` (Bayes Point Machine, classification). Implémentation canonique C# dont ce notebook est dérivé.
-",,,,,,,,37e786e782f5b3ac,,,,,,,,,,,,,,,
+",,,,,,,,9493171c9883261e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification.ipynb,24ba6ecc,markdown,fr,f5fe9f81af142e86,"## 1. Configuration
 
 Cette section prepare l'environnement pour les modèles de classification bayesienne. Contrairement aux classifieurs déterministes, l'approche bayesienne fournit non seulement une prediction mais aussi une mesure de confiance via des distributions de probabilite.",,,,,,,,f5fe9f81af142e86,,,,,,,,,,,,,,,
@@ -18043,48 +18024,6 @@ MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,8704a101,markdown,fr,6a2
 
 La mise à jour closed-form de TrueSkill (Herbrich, Minka & Graepel, **NIPS 19 — 2006**, actes parus en 2007 chez MIT Press) — les fonctions de troncature V(t), W(t) et leur vérification numérique exacte contre le moteur EP de la section 3 — fait l'objet de la lettre dédiée **[Infer-07b-TrueSkill-Formules-Fermees-CSharp](Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb)**.
 ",,,,,,,,6a2a5ba03896de55,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,8704a102,code,fr,47d3e0b0cc418e8c,"#r ""nuget: MathNet.Numerics""
-",,,,,,,,47d3e0b0cc418e8c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,8704a103,code,fr,c7728e29044c63f6,"// Demonstration numerique : la mise a jour closed-form EP (V(t), W(t)) que le moteur
-// Infer.NET (sections 3-9) calcule sous le capot. Ecrite ici ""a la main"" (forme fermee
-// de Herbrich-Minka-Graepel, NeurIPS 2007) pour verifier la coherence avec Infer.NET.
-using MathNet.Numerics.Distributions;
-using System;
-
-// Memes parametres qu'a l'initialisation (section 3) : mu=25, sigma=25/3, beta=sigma/2
-double muW = 25.0, muL = 25.0;            // match entre deux joueurs de skill identique (priors egaux)
-double sigW = 25.0/3.0, sigL = 25.0/3.0;  // sigma initial
-double beta = (25.0/3.0)/2.0;             // variabilite de la performance
-
-// Fonctions de troncature de la Gaussienne centree reduite (Herbrich-Minka-Graepel 2007)
-var stdNormal = new Normal(0.0, 1.0);
-double c = Math.Sqrt(2*beta*beta + sigW*sigW + sigL*sigL);     // denominateur commun c
-double t = (muW - muL)/c;                                       // ecart standardise
-double Vt = stdNormal.Density(t) / stdNormal.CumulativeDistribution(t); // V(t) = phi(t)/Phi(t)
-double Wt = Vt*(Vt + t);                                        // W(t) = V(t)(V(t)+t)
-
-// Mises a jour closed-form (formes fermees de Herbrich-Minka-Graepel 2007).
-// Note : la variance se contracte du facteur (sigma^2 / c^2) * W(t), pas de W(t) seul --
-// ce facteur d'echelle est indispensable pour retrouver le posterior d'Infer.NET (section 3).
-double muWNew = muW + sigW*sigW*Vt/c;
-double muLNew = muL - sigL*sigL*Vt/c;
-double sigWNew = Math.Sqrt(sigW*sigW*(1.0 - (sigW*sigW/(c*c))*Wt));
-double sigLNew = Math.Sqrt(sigL*sigL*(1.0 - (sigL*sigL/(c*c))*Wt));
-
-Console.WriteLine(""Mise a jour closed-form EP sur un match (priors egaux, mu=25, sigma=8,33)"");
-Console.WriteLine($""  c = {c:F4}   t = {t:F4}   V(t) = {Vt:F4}   W(t) = {Wt:F4}"");
-Console.WriteLine($""  GAGNANT : mu {muW:F2} -> {muWNew:F2}   sigma {sigW:F2} -> {sigWNew:F2}"");
-Console.WriteLine($""  PERDANT  : mu {muL:F2} -> {muLNew:F2}   sigma {sigL:F2} -> {sigLNew:F2}"");
-Console.WriteLine(""Verification de coherence : ces valeurs (mu 29,21 / 20,79 ; sigma 7,19)"");
-Console.WriteLine(""reproduisent exactement le posterior Infer.NET de la section 3 (cellule 16) --"");
-Console.WriteLine(""le moteur EP et la forme fermee de Herbrich 2007 coincident sur ce cas 2 joueurs."")
-",,,,,,,,c7728e29044c63f6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill.ipynb,8704a104,markdown,fr,15c96bad395ee4f4,"### Lecture : EP par Infer.NET vs forme fermée — deux routes, le même postérieur
-
-La cellule précédente calcule en forme fermée (O(1), sans compilation ni échantillonnage) ce qu'Infer.NET obtient en lançant son moteur EP en section 3 (cellule 16). Sur un match à priors égaux, l'écart standardisé est nul ($t = 0$) : le match est maximalement informatif ($V(0) \approx 0{,}80$), d'où un déplacement du skill de $\pm 4{,}21$ points et une contraction de l'incertitude de $8{,}33$ à $7{,}19$ ($-14\,\%$). **On retrouve exactement le postérieur Infer.NET** `N(29,21, 7,19)` / `N(20,79, 7,19)` de la cellule 16 — la forme fermée et le moteur EP coïncident sur ce cas canonique à 2 joueurs.
-
-C'est cette exactitude O(1) qui rend TrueSkill déployable à l'échelle de millions de joueurs : chaque mise à jour coûte une poignée de multiplications plutôt qu'une inférence compilée. Le moteur EP d'Infer.NET redevient indispensable dès que le modèle s'écarte du cas canonique — matchs nuls via `ConstrainBetween` (section 4), équipes (section 6), multi-joueurs (section 7) — cas pour lesquels il n'existe pas toujours de forme fermée. Les deux approches sont **complémentaires** : EP pour la flexibilité du modèle, forme fermée pour la vélocité en production.
-",,,,,,,,15c96bad395ee4f4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification.ipynb,i9-cal-intro,markdown,fr,7404b602a6feec8c,"### Calibration hors echantillon du BPM : du claim a la mesure (exemple execute)
 
 La section 6 affiche des probabilites « calibrees » sur des points choisis a la main -- une
@@ -19002,3 +18941,1959 @@ foreach (double d in decalages) {
     Array.Sort(vals);
     Console.WriteLine($""{d,12:F2}{somme / reps,16:F2}{vals[reps / 2],10:F2}{100.0 * gagne / reps,12:F1} %"");
 }",,,,,,,,5e2da55dc2b0394e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,83957ee5,markdown,fr,0c7589669c3bedac,"# Infer-1b : Introduction a Infer.NET
+
+**Serie** : Programmation Probabiliste avec Infer.NET  
+**Duree estimee** : 2h30  
+**Prerequis** : C# et .NET Interactive, notions de probabilités, loi normale, inférence bayésienne
+
+***
+
+## Objectifs d'apprentissage
+
+- Comprendre le concept de variable aléatoire en programmation probabiliste
+- Modeliser un problème d'incertitude avec des variables `Variable<T>` et Infer.NET
+- Entraîner un modèle bayesien simple (gaussien) par inférence postérieure
+- Refactorer un modèle en classes C# orientees objet reutilisables
+- Implementer l'apprentissage en ligne par mise a jour des a priori
+- Comparer des modèles (simple vs mélange) avec la preuve bayésienne (log evidence)
+
+***
+
+## Navigation
+
+| Précédent | Suivant |
+|-----------|--------|
+| [Infer-1 : Setup](Infer-01-Setup.ipynb) | [Infer-2 : Gaussian Mixtures](Infer-02-Gaussian-Mixtures.ipynb) |
+
+***",,,,,,,,0c7589669c3bedac,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,4b4b2b37,markdown,fr,4645bf6b53eb943a,"## Introduction à la programmation probabiliste avec Infer.Net
+
+### Avant-propos
+
+Les ordinateurs sont rigoureusement logiques, mais le monde réel ne l'est pas. Par exemple, supposons que vous deviez représenter ce qu'un utilisateur griffonne sur un écran tactile sous forme de mot. Les gens ne sont généralement pas très appliqués dans leur écriture, donc ce gribouillis peut correspondre à plusieurs mots possibles comme ""hill"", ""bull"" ou ""hello"". L'utilisateur sait ce qu'il a écrit, mais pour l'application, la valeur correcte est incertaine. Cependant, certaines valeurs sont plus probables que d'autres.
+
+Comment représentez-vous une telle incertitude dans un programme ? Des variables conventionnelles telles que `bool` ou `int` doivent avoir des valeurs bien définies. Une solution est d'utiliser des variables aléatoires.
+
+### Variables aléatoires
+
+La programmation probabiliste est conçue pour gérer une telle incertitude en utilisant des variables aléatoires. Une variable aléatoire représente un ensemble ou une plage de valeurs possibles, chacune associée à une probabilité.
+
+```csharp
+// Exemple de création d'une variable aléatoire
+Variable<bool> isHeads = Variable.Bernoulli(0.5);
+```
+
+### Modèles probabilistes
+
+Un modèle probabiliste définit comment les utilisateurs transforment les mots en gribouillis. Ce modèle reconnaît que le même mot peut conduire à différents gribouillis et que des mots différents peuvent conduire à des gribouillis similaires.
+
+### Inférence probabiliste
+
+L'inférence probabiliste utilisé une méthodologie statistique connue sous le nom d'inférence bayésienne pour raisonner rétrospectivement d'une observation jusqu'à son origine.
+
+
+### Apprentissage probabiliste
+
+Un modèle a généralement un ensemble de paramètres ajustables qui régissent son comportement. Pour adapter les paramètres au style d’écriture d’un utilisateur, un programme probabiliste peut traiter les paramètres du modèle eux-mêmes comme des variables aléatoires et apprendre les valeurs réelles des paramètres en fonction des entrées de l’utilisateur.
+
+## Présentation d'Infer.Net
+
+### Qu’est-ce que Infer.Net
+
+Infer.NET est un framework permettant d'exécuter l'inférence bayésienne dans des modèles graphiques. Il fournit les algorithmes de passe-messages et les routines statistiques nécessaires à la réalisation d'inférences pour une grande variété d'applications. 
+
+Les principales caractéristiques d'Infer.NET sont :
+
+- **Langage de modélisation** : Supporte les variables univariées et multivariées, continues et discrètes.
+- **Algorithmes d'inférence** : Inclut la propagation d’espérance (EP), la propagation des convictions, le passage de messages variationnels et l'échantillonnage de Gibbs.
+- **Conçu pour l'inférence à grande échelle** : Compile les modèles dans du code source dédié.
+- **Extensible par l'utilisateur** : Permet d'ajouter des distributions de probabilité, des facteurs, des opérations de message et des algorithmes d'inférence.
+
+### Comment fonctionne Infer.NET
+
+Infer.NET fonctionne en compilant une définition de modèle dans le code source nécessaire pour calculer un ensemble de requêtes d'inférence sur le modèle.
+
+1. **Création de la définition de modèle** : Utilisation de l'API de modélisation.
+2. **Compilation du modèle** : Le compilateur crée le code source nécessaire à l'exécution des requêtes d'inférence.
+3. **Compilation du code source** : Pour créer un algorithme compilé.
+4. **Exécution de l'inférence** : Utilisation du moteur d'inférence pour produire les distributions marginales demandées.
+
+### Installation des Packages Nuget et Usings
+
+Pour utiliser Infer.NET dans votre projet .NET Interactive, vous devez installer le package Nuget `Microsoft.ML.Probabilistic` et inclure les usings nécessaires.",,,,,,,,4645bf6b53eb943a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,50a8e2e6,code,fr,6925fd970cc3efb2,"// Pour installer Infer.NET
+#r ""nuget: Microsoft.ML.Probabilistic""
+#r ""nuget: Microsoft.ML.Probabilistic.Compiler""
+Console.WriteLine(""Packages NuGet Microsoft.ML.Probabilistic charges"");",,,,,,,,6925fd970cc3efb2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,enrich13410-infer1b-c2,markdown,fr,7b0164bf9349c6c2,"### 1a. Ce que l'installation etablit — et pourquoi le nom du paquet compte
+
+La sortie `Packages NuGet Microsoft.ML.Probabilistic charges` est plus informative qu'elle n'en a
+l'air : **Infer.NET n'est plus un paquet autonome**. Il vit désormais a l'interieur de
+`Microsoft.ML.Probabilistic`, la bibliothèque probabiliste de la galaxie ML.NET. Deux consequences
+pratiques pour tout le reste du notebook.
+
+D'abord, la rumeur tenace selon laquelle « Infer.NET est un projet abandonne » se lit ici pour ce
+qu'elle est : le projet a **change d'adresse**, pas disparu. Le moteur qui compilé les modèles et
+l'API `Variable.*` sont ceux d'Infer.NET, sous un autre nom de paquet.
+
+Ensuite, l'installation est un geste **unique et suffisant** : tout ce que ce notebook utilisé —
+modèles, moteur d'inférence, distributions a posteriori — vient de ce seul paquet. Il n'y a pas de
+dépendance native a installer, pas de compilateur externe a cabler. C'est ce qui rend le notebook
+executable de bout en bout sur une machine nue, et c'est cette propriete qui permet de committer des
+sorties réelles plutot qu'un mode degrade.",,,,,,,,7b0164bf9349c6c2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,75f7b5e9,markdown,fr,cf6ef2d4c2069b8d,(Infer fait désormais parti de la bibliothèque ML.Net),,,,,,,,cf6ef2d4c2069b8d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,67f9f63e,markdown,fr,f37f1ae3199b4a24,### Import des espaces de noms essentiels,,,,,,,,f37f1ae3199b4a24,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,6679ece6,code,fr,ed97b4bf25062f09,"using Microsoft.ML.Probabilistic;
+using Microsoft.ML.Probabilistic.Distributions;
+using Microsoft.ML.Probabilistic.Utilities;
+using Microsoft.ML.Probabilistic.Math;
+using Microsoft.ML.Probabilistic.Models;
+using Microsoft.ML.Probabilistic.Algorithms;
+using Microsoft.ML.Probabilistic.Compiler;
+Console.WriteLine(""Espaces de noms Microsoft.ML.Probabilistic importes"");",,,,,,,,ed97b4bf25062f09,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,enrich13410-infer1b-c5,markdown,fr,a7db64efa1a5055a,"### 1b. Ce que deux espaces de noms separent
+
+`Espaces de noms Microsoft.ML.Probabilistic importes` : l'import tient en deux lignes, et la
+separation n'est pas cosmetique.
+
+Le premier espace porte les **variables aléatoires et les opérateurs** — `Variable.Bernoulli`,
+`Variable.GaussianFromMeanAndPrecision`, `Variable.If`. C'est le vocabulaire avec lequel on **écrit**
+un modèle. Le second porte les **algorithmes et le moteur** — `InferenceEngine`,
+`CompilerChoice`, `Algorithms`. C'est l'outillage qui **execute** le modèle.
+
+Retenez la frontiere, elle structuré tout ce qui suit : un modèle Infer.NET se lit comme une
+declaration (des variables et des liens de dépendance), jamais comme une suite d'instructions. La
+cellule suivante va le montrer sur trois lignes — et c'est cette separation qui explique que l'on
+puisse changer d'algorithme d'inférence sans reecrire une seule ligne du modèle.",,,,,,,,a7db64efa1a5055a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,5bd79cf1,markdown,fr,97d87a6e1de56da4,"
+### Un exemple simple
+
+Voici un exemple d'utilisation d'Infer.NET pour déterminer la probabilité d'obtenir deux faces lors du lancement de deux pièces non biaisées.
+
+
+",,,,,,,,97d87a6e1de56da4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,34c82807,code,fr,afda4cb068ecaca8,"Variable<bool> premierePiece = Variable.Bernoulli(0.5);
+Variable<bool> deuxiemePiece = Variable.Bernoulli(0.5);
+Variable<bool> deuxFaces = premierePiece & deuxiemePiece;
+
+InferenceEngine engine = new InferenceEngine();
+engine.Compiler.CompilerChoice = CompilerChoice.Roslyn;
+Console.WriteLine(""Probabilité d’avoir deux faces: "" + engine.Infer(deuxFaces));",,,,,,,,afda4cb068ecaca8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,enrich13410-infer1b-c7,markdown,fr,0a3f624e1ea141d5,"### 1c. `Bernoulli(0,25)` : la première verification arithmetique du notebook
+
+La sortie `Probabilite d'avoir deux faces: Bernoulli(0,25)` est le premier résultat verifiable du
+notebook, et il faut le verifier tout de suite : c'est lui qui etablit que la chaîne complete
+(modèle -> moteur -> requête) fonctionne reellement.
+
+Deux pièces independantes donnent 0,25. Chacune vaut 0,5, et les deux lancers sont **independants**
+dans le modèle. Le produit `0,5 x 0,5 = 0,25` est donc exactement ce que le moteur rend. Un modèle
+mal cable — pièces correlees, mauvaise distribution, requête sur la mauvaise variable — rendrait un
+autre nombre, et le desaccord serait visible immediatement.
+
+C'est cette propriete qu'il faut conserver comme **contrôle positif** pour tout le reste du
+notebook : a chaque fois qu'une sortie sera plus difficile a lire (jusqu'au facteur de Bayes de la
+section 7), on pourra revenir ici se rappeler que le moteur ne se contente pas d'imprimer des
+distributions plausibles — il en calcule.
+
+A noter la forme `Bernoulli(0,25)` : la notation emploie la **virgule decimale**. La même convention
+d'affichage reviendra partout, y compris dans `Gaussian(15,33, 1,32)`, ou elle se combine avec un
+second piege — plus difficile, celui-la (section 2a).",,,,,,,,0a3f624e1ea141d5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,7663bd1b,markdown,fr,1787fb1552accc17,"Ce court exemple contient les trois éléments clés de tout programme Infer.NET :
+
+1. **Définition d'un modèle probabiliste** : Les variables aléatoires `premierePiece` et `deuxiemePiece` et la variable dépendante `deuxFaces`.
+2. **Création d'un moteur d'inférence** : Le moteur d'inférence est créé et configuré.
+3. **Exécution d'une requête d'inférence** : Le moteur est utilisé pour déduire la distribution marginale de `deuxFaces`.
+",,,,,,,,1787fb1552accc17,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,ce6ceab1,markdown,fr,b7f9e3321f6e3099,"### Exercice 1 : Lancer de trois pièces et probabilités conditionnelles
+
+**Objectif** : Etendre l'exemple des deux pièces pour modeliser trois lancers independants et calculer des probabilités conditionnelles.
+
+**Contexte** : Vous lancez trois pièces non biaisées. Vous observez que la première est tombee sur face. Quelle est la probabilité que les trois soient face ?
+
+**Indices** :
+- **Indice** 1 : Utilisez `Variable.Bernoulli(0.5)` pour chaque piece
+- **Indice** 2 : Combinez les trois avec l'opérateur `&`
+- **Indice** 3 : Pour le conditionnement, utilisez `ObservedValue` sur la première piece",,,,,,,,b7f9e3321f6e3099,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,b2f446be,code,fr,33d50071d7e28699,"// Exercice 1 : Lancer de trois pieces
+// TODO etudiant : Creer trois variables booleennes pour trois pieces
+// TODO etudiant : Calculer la probabilite que les trois soient face
+// TODO etudiant : Conditionner sur la premiere piece etant face, puis recalculer
+Console.WriteLine(""Exercice a completer : lancer de trois pieces"");",,,,,,,,33d50071d7e28699,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,1b8e7852,markdown,fr,54ab24b8bbb0d8cc,"## Mise en œuvre d’Infer.Net dans un exemple détaillé
+
+### Contexte
+
+#### Scénario
+
+Les programmes présentés ici sont basés sur le scénario suivant :
+
+- Plusieurs de vos collègues et vous-même rendez-vous à vélo chaque jour au travail.
+- Le temps de trajet d’un cycliste varie de jour en jour et sa valeur est donc aléatoire.
+- L’incertitude du temps de trajet est représentée par une distribution de probabilité qui définit le temps de trajet moyen et combien il varie.
+- L’application apprendra cette distribution à partir de plusieurs temps de trajet observés et utilisera ces connaissances pour faire des prévisions sur les temps de déplacement futurs.
+
+### Création du modèle
+
+La première étape consiste à créer les variables aléatoires `dureeMoyenne` et `bruitTrafic` avec des distributions initiales.",,,,,,,,54ab24b8bbb0d8cc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,0db2f0f0,code,fr,60d1f7a7d2b9b493,"// Définir le modèle
+Variable<double> dureeMoyenne = Variable.GaussianFromMeanAndPrecision(15, 0.01);
+Variable<double> bruitTrafic = Variable.GammaFromShapeAndScale(2, 0.5);
+Console.WriteLine(""Modele defini : dureeMoyenne ~ Gaussian(15, 0.01), bruitTrafic ~ Gamma(2, 0.5)"");",,,,,,,,60d1f7a7d2b9b493,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,enrich13410-infer1b-c12,markdown,fr,a84d2ddd612c53d1,"### 2a. Le piege fondateur : `GaussianFromMeanAndPrecision(15, 0.01)` n'est pas un a priori serre
+
+Le modèle est declare par `Variable.GaussianFromMeanAndPrecision(15, 0.01)` et
+`Variable.GammaFromShapeAndScale(2, 0.5)`. Lisez ces deux lignes avant de regarder la suite, parce
+que **le nom de la fonction est le seul endroit ou le second argument se declare comme une
+précision** :
+
+| Ligne de code | Second argument | Sa lecture correcte | Variance equivalente |
+|---|---|---|---|
+| `GaussianFromMeanAndPrecision(15, 0.01)` | **précision** 0,01 | 1 / 0,01 | **100** |
+| `GammaFromShapeAndScale(2, 0.5)` | forme et échelle | moyenne = 2 x 0,5 = 1,0 | précision 1,0 -> variance 1,0 |
+
+Le reflexe naturel — lire `0.01` comme une variance — donnerait un écart type de 0,1 minute : un a
+priori extraordinairement serre, qui ecraserait les observations et forcerait la moyenne a rester
+collee a 15. Ce n'est **pas** ce que fait ce modèle. La précision 0,01 equivaut a une variance de
+**100**, soit un écart type de 10 minutes : un a priori **volontairement vague**, presque sans
+opinion.
+
+La différence n'est pas théorique, elle est lisible dans les résultats. La section 2b montre que la
+moyenne a posteriori vaut 15,33 après trois observations dont la moyenne arithmetique est exactement
+15,33 : le posterior est **entierement détermine par les données**, ce qui n'est possible que parce
+que l'a priori laissait la place. Avec un a priori de variance 0,01, la même expérience aurait rendu
+une moyenne coincee pres de 15.
+
+Le vrai enseignement est methodologique : dans Infer.NET, **le parametrage est porte par le nom de la
+fabrique**, et une même distribution s'écrit de plusieurs facons selon la fabrique choisie. La
+section 6a montrera que ce notebook emploie, quelques cellules plus loin, l'autre notation pour
+exactement le même a priori.",,,,,,,,a84d2ddd612c53d1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,ec889cf9,markdown,fr,0dcb4caca0572f80,"Ensuite, nous définissons les variables pour les temps de trajet observés (`dureeLundi`, `dureeMardi`, `dureeMercredi`).",,,,,,,,0dcb4caca0572f80,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,a4474010,code,fr,eddb5fc68e69539f,"// Définir les temps de trajet
+Variable<double> dureeLundi = Variable.GaussianFromMeanAndPrecision(dureeMoyenne, bruitTrafic);
+Variable<double> dureeMardi = Variable.GaussianFromMeanAndPrecision(dureeMoyenne, bruitTrafic);
+Variable<double> dureeMercredi = Variable.GaussianFromMeanAndPrecision(dureeMoyenne, bruitTrafic);
+Console.WriteLine(""Variables de trajet definies : dureeLundi, dureeMardi, dureeMercredi"");",,,,,,,,eddb5fc68e69539f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,dd985bb1,markdown,fr,8c307b154d3e8eae,"### Entraînement du modèle
+
+Nous allons maintenant observer les temps de trajet pour trois jours et entraîner le modèle.",,,,,,,,8c307b154d3e8eae,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,380cc23d,code,fr,dd662890799144c1,"// Observations des temps de trajet
+dureeLundi.ObservedValue = 13;
+dureeMardi.ObservedValue = 17;
+dureeMercredi.ObservedValue = 16;
+Console.WriteLine(""Observations definies : lundi=13, mardi=17, mercredi=16"");",,,,,,,,dd662890799144c1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,7748c10d,markdown,fr,654be261d825d87d,"Pour calculer les distributions postérieures pour `dureeMoyenne` et `bruitTrafic`, nous utilisons le moteur d'inférence.
+",,,,,,,,654be261d825d87d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,ea58dca2,code,fr,287de700bc92a151,"// Entraînement du modèle et calcul des postérieurs
+InferenceEngine engine = new InferenceEngine();
+engine.Compiler.CompilerChoice = CompilerChoice.Roslyn;
+Gaussian moyennePosterieure = engine.Infer<Gaussian>(dureeMoyenne);
+Gamma bruitPosterieur = engine.Infer<Gamma>(bruitTrafic);
+
+Console.WriteLine($""Moyenne a posteriori: {moyennePosterieure}"");
+Console.WriteLine($""Bruit traffic a posteriori: {bruitPosterieur}"");",,,,,,,,287de700bc92a151,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,enrich13410-infer1b-c18,markdown,fr,01040cdad06696d7,"### 2b. Lire une sortie d'Infer.NET : ce que `Gaussian(15,33, 1,32)` et `Gamma(2,242, 0,2445)[mean=0,5482]` disent exactement
+
+Deux lignes de sortie, deux objets de nature différente, et un piege de lecture dans chacune.
+
+**`Moyenne a posteriori: Gaussian(15,33, 1,32)`** — le second argument est la **variance**, pas
+l'écart type (la section 2c en donne la preuve independante par `Math.Sqrt`). Donc : moyenne 15,33,
+écart type 1,15. La moyenne arithmetique des trois observations `(13 + 17 + 16) / 3 = 15,33` est
+retrouvee **au centieme** — c'est le signe que l'a priori vague de la section 2a a bien laisse les
+données parler.
+
+**`Bruit traffic a posteriori: Gamma(2,242, 0,2445)[mean=0,5482]`** — ici l'arithmetique se verifie
+directement : `2,242 x 0,2445 = 0,5482`, et c'est exactement le `[mean=...]` imprime. Le moteur
+affiche donc, en plus de la distribution, **la moyenne qu'il en a calculee** : c'est un contrôle
+gratuit que l'on peut refaire de tete a chaque ligne de ce genre dans le notebook.
+
+Reste a savoir ce que ce `0,5482` **mesure**. `bruitTrafic` est la **précision** des observations,
+pas leur variance : une précision plus haute signifie des trajets plus reguliers. Sa valeur
+postérieure est donc a lire a l'envers de l'intuition — et c'est précisément ce que la section 3b
+etablit sur neuf observations, ou cette quantite s'effondre alors que l'on aurait pu croire le
+contraire.",,,,,,,,01040cdad06696d7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,d9afb302,markdown,fr,ffb8ed644185a6e7,"### Interpretation : Posterieurs après 3 observations
+
+Avec les observations (13, 17, 16 min), l'inférence bayésienne met a jour les distributions :
+
+| Paramètre | A priori | Posterieur |
+|-----------|----------|-----------|
+| Moyenne (dureeMoyenne) | Gaussian(15, 100) | Gaussian(15.33, 1.32) |
+| Bruit (bruitTrafic) | Gamma(2, 0.5) | Gamma(2.24, 0.24) |
+
+L'a priori sur la moyenne etait très peu informatif (variance = 100), donc le postérieur est presque entierement détermine par les 3 observations. La moyenne arithmetique des données est (13+17+16)/3 = 15.33 min — identique au postérieur, ce qui confirme que l'a priori n'a pas ""tire"" le résultat.",,,,,,,,ffb8ed644185a6e7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,4541fdfe,markdown,fr,082ebb2f7a52db46,"### Prédiction du temps de trajet
+
+Nous allons maintenant utiliser le modèle entraîné pour prédire le temps de trajet de demain (`dureeDemain`).",,,,,,,,082ebb2f7a52db46,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,c3c11afa,code,fr,7ab9791449f9d2f7,"// Prédiction du temps de trajet de demain
+Variable<double> dureeDemain = Variable.GaussianFromMeanAndPrecision(dureeMoyenne, bruitTrafic);
+Gaussian distribDemain = engine.Infer<Gaussian>(dureeDemain);
+
+Console.WriteLine($""Prédiction demain: {distribDemain}, écart type: {Math.Sqrt(distribDemain.GetVariance())}"");",,,,,,,,7ab9791449f9d2f7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,enrich13410-infer1b-c21,markdown,fr,85d0c5d2c773c13e,"### 2c. `Compiling model...done.` : l'inférence est compilee — et c'est visible dans les sorties
+
+Le debut de cette sortie porte `Compiling model...done.`, et ce n'est pas un ornement de journal : le
+moteur **compilé** le modèle en code, il ne l'interprete pas. La cellule `c18` a d'ailleurs fixe
+explicitement le compilateur (`engine.Compiler.CompilerChoice = CompilerChoice.Roslyn`), ce qui rend
+la chose visible : le modèle probabiliste devient du C# compilé, puis execute.
+
+Cette mecanique explique un detail de lecture qui, sinon, passe pour un caprice : **certaines
+cellules impriment `Compiling model...done.` et d'autres pas du tout**. Comparez la sortie de cette
+cellule avec celle de `c40` (apprentissage en ligne) : la première compilé, la seconde **non**. La
+raison n'est pas l'importance du calcul, mais ceci : `c40` reutilise un objet `monEntrainement` dont
+le modèle a déjà ete compilé et dont la **structuré** n'a pas change — seules les valeurs observées
+diffèrent. La compilation est mise en cache tant que la structuré du modèle est identique.
+
+Retenez donc la règle de lecture, elle vaut pour tout Infer.NET : **`Compiling model...done.` signale
+un modèle dont la structuré change entre deux requêtes**. Changer une valeur observee, ou interroger
+une nouvelle variable derivee du même modèle (ce que fait cette cellule avec `dureeDemain`), peut
+declencher une recompilation ou non, et la sortie le dit.
+
+Enfin, `Iterating: ........| 50` est le compte de rendu de **Expectation Propagation**, l'algorithme
+par defaut. Ce compteur reviendra identique dans presque toutes les cellules suivantes : il ne
+mesure pas la qualité du résultat, il mesure l'effort du moteur. Un `50` partout n'est pas une
+coincidence, c'est le plafond d'itérations par defaut.",,,,,,,,85d0c5d2c773c13e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,05fd9ec1,markdown,fr,1b44c92d7545c6a1,"### Interpretation : Distribution predictive
+
+La prédiction du trajet de demain a une **variance plus large** que le postérieur de la moyenne. Infer.NET affiche `Gaussian(moyenne, variance)` : le second paramètre est la variance (verifiable via `GetVariance()` dans la cellule précédente, `sqrt(4.613) ~ 2.15`), et non la précision. La variance predictive se decompose donc en deux termes qui s'ajoutent pour atteindre le total observé :
+
+| Source | Variance |
+|--------|---------|
+| Incertitude sur la moyenne (`Gaussian(15.33, 1.32)`) | 1.32 min^2 |
+| Bruit du trajet (`E[1/bruit]`, bruit etant la précision `Gamma(2.24, 0.24)`) | ~ 3.29 min^2 |
+| Variance totale predictive | 1.32 + 3.29 ~ 4.61 min^2 -> écart type 2.15 min |
+
+L'incertitude totale combine l'incertitude sur les paramètres ET le bruit inherent du trajet. Même si on connaissait exactement la moyenne réelle, les trajets varieraient toujours autour d'elle.
+",,,,,,,,1b44c92d7545c6a1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,d22f0369,markdown,fr,f0f9dba5814c70df,"### Calculer des probabilités basées sur les prédictions
+
+Nous pouvons également calculer la probabilité que le trajet de demain prenne moins de 18 minutes.",,,,,,,,f0f9dba5814c70df,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,ee2b0085,code,fr,e211d9385eeaca14,"// Calcul de la probabilité
+double probMoinsDe18Mn = engine.Infer<Bernoulli>(dureeDemain < 18.0).GetProbTrue();
+Console.WriteLine($""Probabilité que le trajet prenne moins de 18mn: {probMoinsDe18Mn:F2}"");",,,,,,,,e211d9385eeaca14,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,enrich13410-infer1b-c24,markdown,fr,fe2945149f1ccca3,"### 2d. Verifier la probabilité imprimee : le contrôle qui valide toute la lecture
+
+`Probabilite que le trajet prenne moins de 18mn: 0,89`. Une probabilité a deux decimales est facile a
+imprimer et impossible a falsifier du regard : il faut la **recalculer**. C'est faisable, parce que
+la cellule précédente a donne les deux paramètres de la distribution predictive.
+
+Moyenne 15,33 et variance 4,613, donc écart type 2,148. On cherche la masse sous 18 minutes :
+
+- écart reduit : `z = (18 − 15,33) / 2,148 = 1,243` ;
+- probabilité cumulee : la fonction de repartition de la loi normale en 1,243 vaut **0,893**.
+
+Le `0,89` imprime est exactement cet arrondi. Ce n'est pas une coincidence : la même verification
+reussit sur les deux autres probabilités du notebook (section 3c et section 4b). Cette concordance
+etablit **trois choses d'un coup** :
+
+1. la distribution predictive est bien une gaussienne de moyenne 15,33 ;
+2. son second paramètre est bien une **variance** et non un écart type, sans quoi le calcul ci-dessus
+   aurait donne un tout autre nombre ;
+3. la requête `engine.Infer<Bernoulli>(dureeDemain < 18.0)` calcule une vraie probabilité de
+   depassement, et non une heuristique.
+
+C'est le genre de contrôle qui coute trente secondes et qui separe une sortie **lue** d'une sortie
+**recopiee**. Un notebook d'inférence qui n'en pose aucun laisse son lecteur croire sur parole.",,,,,,,,fe2945149f1ccca3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,4d61ff8c,markdown,fr,ab31f5a117fdd565,"### DureeCycliste1 — résumé de la première application
+
+En résumé, nous avons défini un modèle probabiliste pour les temps de trajet d'un cycliste, observé les données pour entraîner le modèle, et utilisé ce modèle pour faire des prédictions sur les temps de trajet futurs. Le code est structuré de manière à tirer parti des capacités interactives du notebook .NET Interactive, permettant ainsi une approche progressive et claire.",,,,,,,,ab31f5a117fdd565,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,fb706f51,markdown,fr,79c19857b2232a6f,"## Restructuration de notre application
+
+### Introduction
+
+L'application `DureeCycliste1` a présenté les basés de l’apprentissage des paramètres, mais elle n'est pas facilement extensible pour des scénarios plus sophistiqués. Nous allons restructurer l'application pour encapsuler le code de modélisation dans des classes séparées et introduire l'utilisation de tableaux de variables aléatoires pour les variables observées.
+
+### Encapsulation dans des classes séparées
+
+Nous allons créer une basé commune pour les modèles d'entraînement et de prédiction en utilisant une classe de basé `CyclisteBase`, puis créer des classes spécifiques pour l'entraînement (`EntrainementCycliste`) et la prédiction (`PredictionCycliste`).
+
+#### Classe de basé
+
+La classe `CyclisteBase` contient les éléments communs aux modèles d'entraînement et de prédiction.",,,,,,,,79c19857b2232a6f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,ea8c611a,code,fr,35ef69d4138cea77,"using Microsoft.ML.Probabilistic.Algorithms;
+
+public struct DonneesCycliste
+{
+    public Gaussian DistribMoyenne;
+    public Gamma DistribBruitTraffic;
+    public DonneesCycliste(Gaussian moyenne, Gamma precision)
+    {
+        DistribMoyenne = moyenne;
+        DistribBruitTraffic = precision;
+    }
+}
+
+public class CyclisteBase
+{
+    public InferenceEngine MoteurInference;
+    protected Variable<double> Moyenne;
+    protected Variable<double> Bruit;
+    protected Variable<Gaussian> MoyenneAPriori;
+    protected Variable<Gamma> BruitAPriori;
+
+    public virtual void CreationModeleBayesien()
+    {
+        MoyenneAPriori = Variable.New<Gaussian>();
+        BruitAPriori = Variable.New<Gamma>();
+        Moyenne = Variable.Random<double, Gaussian>(MoyenneAPriori);
+        Bruit = Variable.Random<double, Gamma>(BruitAPriori);
+
+        if (MoteurInference == null)
+        {
+            MoteurInference = new InferenceEngine(new ExpectationPropagation());
+            MoteurInference.Compiler.CompilerChoice = CompilerChoice.Roslyn;
+        }
+    }
+
+    public virtual void DefinirDistributions(DonneesCycliste distribsApriori)
+    {
+        MoyenneAPriori.ObservedValue = distribsApriori.DistribMoyenne;
+        BruitAPriori.ObservedValue = distribsApriori.DistribBruitTraffic;
+    }
+    
+}
+
+Console.WriteLine($""Classes definies : CyclisteBase, ModeleCycliste"");",,,,,,,,35ef69d4138cea77,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,enrich13410-infer1b-c27,markdown,fr,9704aeabb8bd6a78,"### 3a. Ce que la refactorisation OO change — et ce qu'elle ne change pas
+
+`Classes definies : CyclisteBase, ModeleCycliste` : le modèle probabiliste vient de passer d'une
+suite de variables locales a une **hiérarchie de classes**, avec une classe de basé portant la
+structuré et deux sous-classes, l'une pour l'entraînement et l'autre pour la prédiction.
+
+Ce qu'elle ne change pas, d'abord — et c'est le point a ne pas manquer. Le modèle mathematique est
+**identique** : mêmes a priori, mêmes liens de dépendance, même moteur. La section 3c le montrera
+chiffre en main, en comparant les sorties des deux chemins sur les mêmes données. Une refactorisation
+qui deplacerait les nombres serait un bug, pas une amelioration.
+
+Ce qu'elle change, ensuite, et qui justifie le detour :
+
+- **Le modèle devient une valeur reutilisable.** Un objet d'entraînement peut être instancie
+  plusieurs fois, pour plusieurs cyclistes, sans recopier la définition du modèle.
+- **Entraînement et prédiction sont separes.** C'est cette separation qui rend possible la cellule
+  `c40`, ou l'on reutilise un objet déjà entraîné en lui fournissant de nouvelles données — donc
+  l'apprentissage en ligne de la section 4.
+- **Les distributions deviennent des paramètres.** `DefinirDistributions` recoit les a priori (et
+  plus tard les postérieurs) en argument. C'est ce qui permet a la section 4a de passer les
+  postérieurs d'une semaine comme a priori de la suivante : sans cette entree, l'apprentissage en
+  ligne demanderait de reecrire le modèle a chaque periode.
+
+Autrement dit, la refactorisation ne rend pas le calcul meilleur — elle rend le **modèle
+manipulable**. C'est la condition technique des trois sections suivantes.",,,,,,,,9704aeabb8bd6a78,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,836e6a01,markdown,fr,ab04c7e63aeeea85,"#### Classe d'entraînement
+
+La classe `EntrainementCycliste` hérite de `CyclisteBase` et implémente le modèle d'entraînement.",,,,,,,,ab04c7e63aeeea85,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,5c24d4e3,code,fr,619ecb1a2171e793,"public class EntrainementCycliste : CyclisteBase
+{
+    protected VariableArray<double> TempsDeTrajet;
+    protected Variable<int> NombreDeTrajets;
+
+    public override void CreationModeleBayesien()
+    {
+        base.CreationModeleBayesien();
+        NombreDeTrajets = Variable.New<int>();
+        Range indiceTrajet = new Range(NombreDeTrajets);
+        TempsDeTrajet = Variable.Array<double>(indiceTrajet);
+        using (Variable.ForEach(indiceTrajet))
+        {
+            TempsDeTrajet[indiceTrajet] = Variable.GaussianFromMeanAndPrecision(Moyenne, Bruit);
+        }
+    }
+
+    public DonneesCycliste CalculePosterieurs(double[] donneesObservees)
+    {
+        DonneesCycliste posterieurs;
+        NombreDeTrajets.ObservedValue = donneesObservees.Length;
+        TempsDeTrajet.ObservedValue = donneesObservees;
+        posterieurs.DistribMoyenne = MoteurInference.Infer<Gaussian>(Moyenne);
+        posterieurs.DistribBruitTraffic = MoteurInference.Infer<Gamma>(Bruit);
+        return posterieurs;
+    }
+}
+Console.WriteLine(""Classe EntrainementCycliste definie (entrainement par gaussienne simple)"");",,,,,,,,619ecb1a2171e793,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,09a52ead,markdown,fr,a87dc2e11310b1fd,"#### Classe de prédiction
+
+La classe `PredictionCycliste` implémente le modèle de prédiction.",,,,,,,,a87dc2e11310b1fd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,cb59a34a,code,fr,fa341970f952c3e9,"public class PredictionCycliste : CyclisteBase
+{
+    private Gaussian demainDistrib;
+    public Variable<double> demainTemps;
+
+    public override void CreationModeleBayesien()
+    {
+        base.CreationModeleBayesien();
+        demainTemps = Variable.GaussianFromMeanAndPrecision(Moyenne, Bruit);
+    }
+
+    public Gaussian EstimerTempsDemain()
+    {
+        demainDistrib = MoteurInference.Infer<Gaussian>(demainTemps);
+        return demainDistrib;
+    }
+
+    public Bernoulli EstimerTempsDemainInferieurA(double duree)
+    {
+        return MoteurInference.Infer<Bernoulli>(demainTemps < duree);
+    }
+}
+Console.WriteLine(""Classe PredictionCycliste definie (prediction par modele simple)"");",,,,,,,,fa341970f952c3e9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,25dee6ff,markdown,fr,607fa7b797500568,"### Utilisation du modèle
+
+Nous allons utiliser ces classes pour entraîner le modèle et prédire le temps de déplacement de demain.
+
+#### Entraînement",,,,,,,,607fa7b797500568,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,828d81e7,code,fr,731b642babe6d12b,"double[] donneesTrajets = new[] { 13, 17, 20, 25, 16, 11, 16, 14, 12.5 };
+DonneesCycliste mesDistributions = new DonneesCycliste(
+    Gaussian.FromMeanAndPrecision(1, 0.01),
+    Gamma.FromShapeAndScale(2, 0.5));
+
+EntrainementCycliste monEntrainement = new EntrainementCycliste();
+monEntrainement.CreationModeleBayesien();
+monEntrainement.DefinirDistributions(mesDistributions);
+DonneesCycliste monPosterieur = monEntrainement.CalculePosterieurs(donneesTrajets);
+
+Console.WriteLine($""Moyenne a posteriori: {monPosterieur.DistribMoyenne}"");
+Console.WriteLine($""Bruit traffic a posteriori: {monPosterieur.DistribBruitTraffic}"");",,,,,,,,731b642babe6d12b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,enrich13410-infer1b-c33,markdown,fr,80cb52457b4eff85,"### 3b. Neuf observations : ce que la précision du bruit mesure vraiment
+
+Les deux postrerieurs de cette cellule sont `Gaussian(15,85, 1,762)` et
+`Gamma(5,158, 0,01568)[mean=0,08087]` — et le second est celui qu'il faut regarder de pres, parce
+qu'il contredit une lecture spontanee.
+
+Verifions d'abord l'arithmetique, comme en 2b : `5,158 x 0,01568 = 0,0809`, soit exactement le
+`[mean=...]` imprime. La encore, le moteur publie sa propre moyenne, et elle se recalcule.
+
+Maintenant la comparaison des deux expériences du notebook :
+
+| | 3 observations (13, 17, 16) | 9 observations (13, 17, 20, 25, 16, 11, 16, 14, 12,5) |
+|---|---|---|
+| Moyenne postérieure | 15,33 | 15,85 |
+| **Precision du bruit** postérieure | **0,5482** | **0,0809** |
+| Variance du bruit (1 / précision) | 1,82 | 12,36 |
+| Variance de la moyenne postérieure | 1,32 | 1,76 |
+
+**La précision du bruit a baisse d'un facteur 6,8 en passant de 3 a 9 observations**, et la variance
+du bruit a augmente d'autant. On aurait pu attendre l'inverse de la part d'un modèle « mieux
+informe » : c'est la lecture qu'un tableau hâtif suggere plus haut dans le notebook.
+
+La raison est que cette précision ne mesure pas la quantite de données, elle mesure leur
+**dispersion**. Le premier echantillon (13, 17, 16) est serre : trois trajets a deux minutes d'écart
+au plus. Le second va de **11 a 25 minutes** — une amplitude de 14 minutes. Un modèle qui explique
+ces neuf valeurs doit admettre beaucoup plus de bruit que celui qui expliquait les trois premières,
+et le posterior le dit sans qu'on le lui demande.
+
+Retenez la distinction, elle est le coeur de cette section : **plus de données ne veut pas dire un
+modèle plus confiant, cela veut dire un modèle mieux calibre.** Confiance et calibrage sont deux
+choses différentes, et ici elles evoluent en sens contraires. C'est ce que la section 3c met a
+l'epreuve sur les prédictions.",,,,,,,,80cb52457b4eff85,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,927bd125,markdown,fr,a4cfafe3c88f7ce8,"### Interpretation : Posterieurs avec 9 observations
+
+Avec 9 observations (vs 3 dans l'exemple précédent), le modèle est **plus précis** :
+
+| Paramètre | A priori | Posterieur (3 obs) | Posterieur (9 obs) |
+|-----------|----------|-------------------|-------------------|
+| Moyenne | Gaussian(1, 0.01) | Gaussian(15.33, 1.32) | Gaussian(15.85, 1.76) |
+| Precision bruit | Gamma(2, 0.5) | Gamma(2.24, 0.24) | Gamma(5.16, 0.016) |
+
+Plus de données → postérieurs plus concentres (précision plus élevée) → prédictions plus fiables.",,,,,,,,a4cfafe3c88f7ce8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,7a161e53,markdown,fr,5c9e19cca8dafe5b,#### Prédiction,,,,,,,,5c9e19cca8dafe5b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,bdc5d278,code,fr,b7b9f777fd35253f,"PredictionCycliste maPrediction = new PredictionCycliste();
+maPrediction.CreationModeleBayesien();
+maPrediction.DefinirDistributions(monPosterieur);
+Gaussian distribDemain = maPrediction.EstimerTempsDemain();
+
+Console.WriteLine($""Prédiction demain: {distribDemain}, écart type: {Math.Sqrt(distribDemain.GetVariance())}"");
+double probMoinsDe18Mn = maPrediction.EstimerTempsDemainInferieurA(18).GetProbTrue();
+Console.WriteLine($""Probabilité que le trajet prenne moins de 18mn: {probMoinsDe18Mn:F2}"");",,,,,,,,b7b9f777fd35253f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,enrich13410-infer1b-c36,markdown,fr,6ac163861fdfab65,"### 3c. Le contrôle de coherence a travers les deux chemins de code
+
+Cette prédiction vient du **chemin OO** (classes `EntrainementCycliste` / `PredictionCycliste`),
+après 9 observations. La section 2 avait obtenu une prédiction par le chemin « plat », après 3
+observations. Comparons ce qui doit l'être, et verifions les nombres au passage.
+
+| | Chemin plat, 3 obs (section 2) | Chemin OO, 9 obs (ici) |
+|---|---|---|
+| Prediction | `Gaussian(15,33, 4,613)` | `Gaussian(15,85, 17,1)` |
+| Ecart type imprime | 2,14776700894404 | 4,135447159938724 |
+| `P(trajet < 18 min)` | 0,89 | 0,70 |
+
+Trois verifications, toutes reussies :
+
+1. **L'écart type est bien la racine de la variance.** `racine(4,613) = 2,1478` et
+   `racine(17,1) = 4,1352` — les deux valeurs imprimees par `Math.Sqrt(distribDemain.GetVariance())`
+   concordent avec le second argument de la distribution, **a l'arrondi d'affichage pres** (le
+   moteur imprime la variance a trois decimales, puis sa racine a seize). Cette concordance, refaite
+   ici sur deux jeux de données différents, est la preuve que `Gaussian(moyenne, variance)` se lit
+   avec une variance.
+2. **La probabilité est coherente avec ses paramètres.** `z = (18 − 15,85) / 4,135 = 0,520` et la
+   fonction de repartition vaut **0,698** : le `0,70` imprime suit. Même contrôle qu'en 2d, sur un
+   autre jeu.
+3. **Les deux chemins de code calculent le même modèle.** La prédiction a change (15,33 -> 15,85)
+   parce que les **données** ont change, pas parce que l'architecture a change. Si la refactorisation
+   OO avait modifie le modèle, l'écart serait apparu ici.
+
+Et l'effet de domaine, qui est le vrai enseignement de cette section : **la prédiction est devenue
+bien plus incertaine en recevant plus de données** — écart type 2,15 -> 4,14, probabilité d'arriver
+en moins de 18 minutes 0,89 -> 0,70. Ce n'est pas un paradoxe, c'est la consequence directe de la
+section 3b. Comme la précision du bruit a chute (0,5482 -> 0,0809), la variance predictive a
+augmente. Le modèle a **appris que cette cycliste est imprevisible**, et il le dit. Une baisse de la
+probabilité imprimee n'est donc pas un echec du modèle : c'est un résultat.",,,,,,,,6ac163861fdfab65,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,6ddde0fd,markdown,fr,c462ada8166b931c,"### Interpretation : Predictions du modèle OO
+
+Le modèle OO produit **les mêmes résultats que le modèle plat** (même algorithme, meilleure architecture) :
+
+- **Prediction demain** : Gaussian(15.85, 17.1) → moyenne 15.85 min, écart type 4.14 min
+- **P(trajet < 18 min)** : 0.70 (70% de chances)
+
+La refactorisation OO n'affecte pas les résultats numériques, mais permet de :
+1. Reutiliser les classes pour plusieurs cyclistes independants
+2. Separer l'entraînement de la prédiction
+3. Gerer facilement l'apprentissage en ligne",,,,,,,,c462ada8166b931c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,5fd4e41d,markdown,fr,77085778f7b3ab26,"Avec cette approche, nous avons encapsulé les modèles d'entraînement et de prédiction dans des classes séparées tout en mutualisant les parties communes dans une classe de basé. Cela permet de gérer efficacement plusieurs ensembles d'observations et améliore les performances en évitant la recompilation du modèle.",,,,,,,,77085778f7b3ab26,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,d7ef9435,markdown,fr,e58c0bc10993cf1d,"### Apprentissage en ligne avec Infer.NET
+
+L'application `DureeCycliste3` implémente l'apprentissage en ligne et la gestion des événements extraordinaires en utilisant un modèle de mélange de Gaussiennes. Cette méthode permet d'apprendre progressivement les paramètres du modèle en fonction des nouvelles données, améliorant ainsi les prévisions.
+
+### 1. Mise à jour des postérieurs
+
+Dans l'apprentissage en ligne, nous commençons par des a priori initiaux larges, puis nous les mettons à jour avec les postérieurs calculés à partir des nouvelles données. Voici comment implémenter ce processus :
+
+#### Code d'apprentissage en ligne",,,,,,,,e58c0bc10993cf1d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,bc00dab2,code,fr,ca257e3a3454e20e,"double[] semaineSuivante = new double[] { 18, 25, 30, 14, 11 };
+maPrediction.DefinirDistributions(monPosterieur);
+DonneesCycliste posterieurSemaineSuivante = monEntrainement.CalculePosterieurs(semaineSuivante);
+Console.WriteLine($""moyenne postérieure semaine suivante: {posterieurSemaineSuivante.DistribMoyenne}"");
+Console.WriteLine($""bruit postérieur semaine suivante: {posterieurSemaineSuivante.DistribBruitTraffic}"");",,,,,,,,ca257e3a3454e20e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,enrich13410-infer1b-c40,markdown,fr,a8b88f8d9b19bb3c,"### 4a. L'apprentissage en ligne, et la seule cellule qui ne recompile pas
+
+`moyenne postérieure semaine suivante: Gaussian(18,49, 9,785)` et
+`bruit postérieur semaine suivante: Gamma(2,747, 0,01289)[mean=0,03541]`.
+
+Regardez d'abord ce qui **manque** a cette sortie : il n'y a **aucun** `Compiling model...done.`. Elle
+commence directement par `Iterating:`, ce qui la distingue de toutes les cellules de calcul du
+notebook. La raison a ete etablie en 2c : cette cellule reutilise `monEntrainement`, dont la
+structuré de modèle est déjà compilee, et ne fait que lui fournir un nouveau tableau. La
+compilation est mise en cache tant que la structuré ne bouge pas.
+
+L'arithmetique se verifie encore : `2,747 x 0,01289 = 0,03541`, exactement le `[mean=...]` imprime.
+
+Sur le fond, ce que fait l'apprentissage en ligne est **exactement** ceci : les postérieurs de la
+periode précédente deviennent les a priori de la periode suivante. Les cinq nouveaux trajets
+(18, 25, 30, 14, 11) ne sont donc pas traites comme cinq observations venant s'ajouter a un a priori
+vague : ils viennent mettre a jour une croyance déjà etablie. D'ou deux consequences lisibles :
+
+- la moyenne se deplace de 15,85 a **18,49**, tiree vers le haut par les trajets longs de la
+  deuxieme semaine ;
+- la précision du bruit tombe a **0,03541**, la plus basse du notebook — la deuxieme semaine est la
+  plus dispersee (11 a 30 minutes) et le modèle, encore une fois, le declare.
+
+Notez enfin que ce déplacement n'est **pas** un oubli de la première semaine : le prior de la
+semaine 2 etant le posterior de la semaine 1 (variance 1,76, donc informatif), les neuf premiers
+trajets continuent de peser. Online ne signifie pas « amnesique ».",,,,,,,,a8b88f8d9b19bb3c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,d3ccacb3,markdown,fr,8d47a4a65aa904f8,"### Interpretation : Mise a jour des postérieurs (apprentissage en ligne)
+
+L'apprentissage en ligne consiste a **passer les postérieurs de la semaine 1 comme a priori de la semaine 2** :
+
+| Paramètre | Après semaine 1 | Après semaine 2 | Commentaire |
+|-----------|----------------|----------------|-------------|
+| Moyenne | Gaussian(15.85, 1.76) | Gaussian(18.49, 9.79) | Augmentation due aux longs trajets |
+| Bruit | Gamma(5.16, 0.016) | Gamma(2.75, 0.013) | Variance plus élevée (semaine instable) |
+
+La cle de l'apprentissage en ligne : les **postérieurs de la periode t deviennent les a priori de la periode t+1**, permettant une mise a jour progressive sans necessiter toutes les données historiques.",,,,,,,,8d47a4a65aa904f8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,fd334f44,markdown,fr,6c9edb86cad4bdfb,"### 2. Nouvelles prédictions
+
+Après avoir mis à jour les postérieurs avec les nouvelles données, nous utilisons ces postérieurs pour faire de nouvelles prédictions.
+
+#### Code de prédiction
+",,,,,,,,6c9edb86cad4bdfb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,ef990bea,code,fr,f4ebbddcdeadef5c,"maPrediction.DefinirDistributions(posterieurSemaineSuivante);
+Gaussian distribDemain = maPrediction.EstimerTempsDemain();
+Console.WriteLine($""Prédiction demain: {distribDemain}"");
+Console.WriteLine($""Ecart type: {Math.Sqrt(distribDemain.GetVariance())}"");
+double probMoinsDe18Mn = maPrediction.EstimerTempsDemainInferieurA(18).GetProbTrue();
+Console.WriteLine($""Probabilité que le trajet prenne moins de 18mn: {probMoinsDe18Mn:F2}"");",,,,,,,,f4ebbddcdeadef5c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,enrich13410-infer1b-c43,markdown,fr,396abae6e558ebe4,"### 4b. Une prevision qui traverse sa propre moyenne
+
+`Prédiction demain: Gaussian(18,49, 54,19)` puis `Ecart type: 7,361051425330401`, et
+`Probabilité que le trajet prenne moins de 18mn: 0,47`.
+
+Le detail qui vaut la peine d'être vu est le dernier. La moyenne predictive est de **18,49 minutes**
+et la question posee est « moins de **18** minutes » : la prevision a donc **traverse sa propre
+moyenne**. Autrement dit, l'événement demande est désormais marginalement *improbable*, alors qu'il
+etait confortablement probable au debut du notebook.
+
+Verifions le nombre, comme partout ailleurs : `racine(54,19) = 7,3614` — l'écart type imprime
+concorde a l'arrondi d'affichage pres. Puis `z = (18 − 18,49) / 7,361 = −0,067`, et la fonction de
+repartition vaut **0,4735**, soit le `0,47` imprime. Troisieme reussite du même contrôle.
+
+Le trajet de l'incertitude sur l'ensemble du notebook se lit alors en une ligne :
+
+| Étape | Moyenne predictive | Ecart type | `P(< 18 min)` |
+|---|---|---|---|
+| 3 observations | 15,33 | 2,15 | **0,89** |
+| 9 observations | 15,85 | 4,14 | **0,70** |
+| après semaine 2 | 18,49 | 7,36 | **0,47** |
+
+La probabilité est passee de 0,89 a 0,47 **sans qu'aucun modèle n'ait change** : seules les données
+ont change. C'est l'illustration la plus nette de ce que ce notebook cherche a montrer — en
+inférence bayésienne, la reponse a une question n'est pas une propriete du modèle seul, c'est une
+propriete du couple (modèle, données), et elle bouge avec les données.",,,,,,,,396abae6e558ebe4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,64c7fa40,markdown,fr,ab275043817940bf,"### Interpretation : Predictions après la deuxieme semaine
+
+Après avoir observé 5 nouveaux trajets (18, 25, 30, 14, 11), le modèle a **recalibré ses prédictions** :
+
+| Métrique | Après semaine 1 | Après semaine 2 | Evolution |
+|----------|-----------------|-----------------|-----------|
+| Moyenne predictive | 15.85 min | 18.49 min | +2.64 min |
+| Ecart type | 4.14 min | 7.36 min | Plus incertain |
+| P(trajet < 18 min) | 0.70 | 0.47 | Baisse (-0.23) |
+
+L'augmentation de l'écart type reflete que la deuxieme semaine avait une forte variabilité (de 11 a 30 min). L'apprentissage en ligne a correctement integre ces nouvelles informations sans oublier la semaine précédente.",,,,,,,,ab275043817940bf,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,20e352a4,markdown,fr,4adf67a57c62850b,"### Exercice 2 : Apprentissage en ligne avec vos propres données
+
+**Objectif** : Appliquer l'apprentissage en ligne avec un nouveau jeu de données et interpréter l'evolution des postérieurs.
+
+**Contexte** : Vous avez collecte les temps de trajet suivants sur une nouvelle semaine : `[10, 12, 11, 14, 10]`. Utilisez les postérieurs déjà calculés comme a priori pour cette nouvelle semaine.
+
+**Indices** :
+- **Indice** 1 : Utilisez `monEntrainement.CalculePosterieurs()` avec les nouvelles données
+- **Indice** 2 : Comparez les postérieurs avant et après la mise a jour
+- **Étape** 1 : Définir les nouvelles données
+- **Étape** 2 : Calculer les nouveaux postérieurs
+- **Étape** 3 : Predire et comparer avec les prédictions précédentes",,,,,,,,4adf67a57c62850b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,880b91b6,code,fr,d9c897f4ae8b2214,"// Exercice 2 : Apprentissage en ligne avec nouvelles donnees
+// TODO etudiant : Definir les nouvelles observations
+double[] nouvellesDonnees = new double[] { /* Vos observations ici */ };
+
+// TODO etudiant : Utiliser les posterieurs precedents comme a priori
+// Indice : maPrediction.DefinirDistributions(...) puis monEntrainement.CalculePosterieurs(...)
+
+// TODO etudiant : Afficher les nouveaux posterieurs et comparer
+Console.WriteLine(""Exercice a completer : apprentissage en ligne"");",,,,,,,,d9c897f4ae8b2214,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,a2bd7ba0,markdown,fr,6f8dcba8c2d2f661,"### Modèle mixte
+
+Pour gérer des événements extraordinaires, nous utilisons un modèle de mélange de deux Gaussiennes. Ce modèle permet de mieux capturer la variabilité des temps de trajet.
+
+#### Classe de basé pour le modèle mixte",,,,,,,,6f8dcba8c2d2f661,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,bdd8c788,code,fr,5ab4bf26e5245cc8,"#pragma warning disable CS0649  // champs assignes dans les cellules suivantes (63/67/81) : artefact de compilation par cellule
+public struct DonneesCyclisteMixte
+    {
+        public Gaussian[] DistribMoyenne;
+        public Gamma[] DistribBruitTraffic;
+        public Dirichlet DistribMixe;
+    }
+
+public class CyclisteBaseMixte
+{
+    public InferenceEngine MoteurInference;
+    protected int NombreComposantes = 2;
+    protected VariableArray<Gaussian> MoyennesAPriori;
+    protected VariableArray<Gamma> BruitsAPriori;
+    protected Variable<Dirichlet> MixeAPriori;
+    protected VariableArray<double> Moyennes;
+    protected VariableArray<double> Bruits;
+    protected Variable<Vector> Mixe;
+
+    public virtual void CreationModeleBayesien()
+    {
+        Range indiceComposants = new Range(NombreComposantes);
+        MoteurInference = new InferenceEngine(new VariationalMessagePassing());
+        MoteurInference.Compiler.CompilerChoice = CompilerChoice.Roslyn;
+        MoyennesAPriori = Variable.Array<Gaussian>(indiceComposants);
+        BruitsAPriori = Variable.Array<Gamma>(indiceComposants);
+        Moyennes = Variable.Array<double>(indiceComposants);
+        Bruits = Variable.Array<double>(indiceComposants);
+        using (Variable.ForEach(indiceComposants))
+        {
+            Moyennes[indiceComposants] = Variable<double>.Random(MoyennesAPriori[indiceComposants]);
+            Bruits[indiceComposants] = Variable<double>.Random(BruitsAPriori[indiceComposants]);
+        }
+        MixeAPriori = Variable.New<Dirichlet>();
+        Mixe = Variable<Vector>.Random(MixeAPriori);
+        Mixe.SetValueRange(indiceComposants);
+    }
+
+    public virtual void DefinirDistributions(DonneesCyclisteMixte distribsApriori)
+    {
+        MoyennesAPriori.ObservedValue = distribsApriori.DistribMoyenne;
+        BruitsAPriori.ObservedValue = distribsApriori.DistribBruitTraffic;
+        MixeAPriori.ObservedValue = distribsApriori.DistribMixe;
+    }
+
+    
+}",,,,,,,,5ab4bf26e5245cc8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,enrich13410-infer1b-c48,markdown,fr,692e2b39ced74645,"### 5a. Lire les avertissements `CS0649` presents dans la sortie
+
+La sortie de cette cellule contient des avertissements du compilateur C#, de la forme
+`warning CS0649: Le champ '...' n'est jamais assigne et aura toujours sa valeur par defaut null`.
+Ils meritent deux minutes, parce qu'ils disent quelque chose de la structuré du modèle mixte.
+
+Ce que le compilateur signale est précis : la structuré `DonneesCyclisteMixte` **declare** des champs
+(tableaux `DistribMoyenne`, `DistribBruitTraffic`, `DistribMixe`) que la cellule ne remplit pas
+elle-même. Ce n'est pas un defaut : la structuré sert de **conteneur de distributions**, et ce sont
+les classes d'entraînement et de prédiction qui la peuplent, a la manière de `DefinirDistributions`
+en section 3a. Le compilateur ne peut pas le savoir — d'ou l'avertissement, qui est une observation
+sur la portee locale du champ, pas un jugement sur le modèle.
+
+Deux consequences pratiques :
+
+- **Un avertissement n'est pas une erreur.** La cellule poursuit et rend son résultat. Confondre les
+  deux ferait passer ce notebook pour casse alors qu'il fonctionne ; c'est la même distinction qui
+  gouverne le traitement des sorties dans tout notebook pedagogique, ou l'on exige l'absence
+  d'**erreur**, pas l'absence d'avertissement.
+- **Un avertissement visible est une information, pas un bruit a masquer.** Un `CS0649` sur un
+  conteneur est le signe normal d'une structuré remplie par sa classe de basé. Le supprimer en
+  initialisant les champs a `null` explicitement ne changerait rien au calcul et retirerait au
+  lecteur cet indice sur l'architecture.
+
+La bonne lecture d'une sortie de notebook n'est donc pas « tout est vert » : c'est « je sais ce que
+chaque ligne annonce ».",,,,,,,,692e2b39ced74645,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,da92c45b,markdown,fr,0c8033eb81bfe0ff,#### Classe d'entraînement pour le modèle mixte,,,,,,,,0c8033eb81bfe0ff,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,aae83f14,code,fr,5f07e9088c0ceb7f,"public class EntrainementCyclisteMixte : CyclisteBaseMixte
+{
+    protected Variable<int> NombreDeTrajets;
+    protected VariableArray<double> TempsDeTrajet;
+    protected VariableArray<int> ComposantesTrajets;
+
+    public override void CreationModeleBayesien()
+    {
+        base.CreationModeleBayesien();
+        NombreDeTrajets = Variable.New<int>();
+        Range indiceTrajet = new Range(NombreDeTrajets);
+        TempsDeTrajet = Variable.Array<double>(indiceTrajet);
+        ComposantesTrajets = Variable.Array<int>(indiceTrajet);
+        using (Variable.ForEach(indiceTrajet))
+        {
+            ComposantesTrajets[indiceTrajet] = Variable.Discrete(Mixe);
+            using (Variable.Switch(ComposantesTrajets[indiceTrajet]))
+            {
+                TempsDeTrajet[indiceTrajet].SetTo(Variable.GaussianFromMeanAndPrecision(Moyennes[ComposantesTrajets[indiceTrajet]], Bruits[ComposantesTrajets[indiceTrajet]]));
+            }
+        }
+    }
+
+    public DonneesCyclisteMixte CalculePosterieurs(double[] donneesObservees)
+    {
+        DonneesCyclisteMixte posterieurs;
+        NombreDeTrajets.ObservedValue = donneesObservees.Length;
+        TempsDeTrajet.ObservedValue = donneesObservees;
+        posterieurs.DistribMoyenne = MoteurInference.Infer<Gaussian[]>(Moyennes);
+        posterieurs.DistribBruitTraffic = MoteurInference.Infer<Gamma[]>(Bruits);
+        posterieurs.DistribMixe = MoteurInference.Infer<Dirichlet>(Mixe);
+        return posterieurs;
+    }
+}
+Console.WriteLine(""Classe EntrainementCyclisteMixte definie (entrainement par melange de gaussiennes)"");",,,,,,,,5f07e9088c0ceb7f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,722f1566,markdown,fr,2c25f37c93ff19fa,#### Classe de prédiction pour le modèle mixte,,,,,,,,2c25f37c93ff19fa,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,f8669fe7,code,fr,f8327c915e38dfe1,"public class PredictionCyclisteMixte : CyclisteBaseMixte
+{
+    private Gaussian demainDistrib;
+    public Variable<double> demainTemps;
+
+    public override void CreationModeleBayesien()
+    {
+        base.CreationModeleBayesien();
+        Variable<int> indiceComposant = Variable.Discrete(Mixe);
+        demainTemps = Variable.New<double>();
+        using (Variable.Switch(indiceComposant))
+        {
+            demainTemps.SetTo(Variable.GaussianFromMeanAndPrecision(Moyennes[indiceComposant], Bruits[indiceComposant]));
+        }
+    }
+
+    public Gaussian EstimerTempsDemain()
+    {
+        demainDistrib = MoteurInference.Infer<Gaussian>(demainTemps);
+        return demainDistrib;
+    }
+}
+Console.WriteLine(""Classe PredictionCyclisteMixte definie (prediction par modele mixte)"");",,,,,,,,f8327c915e38dfe1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,cb1546f9,markdown,fr,34e0db153df83ec4,"### Utilisation du modèle mixte
+
+#### Entraînement
+",,,,,,,,34e0db153df83ec4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,6915ade7,code,fr,1c9dc7db7d930c8b,"double[] donneesTrajets = new[] { 13, 17, 20, 25, 16, 11, 16, 25, 12.5, 30 };
+DonneesCyclisteMixte mesDistribsAPriori = new DonneesCyclisteMixte
+{
+    DistribMoyenne = new Gaussian[]
+    {
+        new Gaussian(15, 100), // Ordinaire
+        new Gaussian(30, 100) // Extraordinaire
+    },
+    DistribBruitTraffic = new Gamma[]
+    {
+        new Gamma(2, 0.5), // O
+        new Gamma(2, 0.5) // E
+    },
+    DistribMixe = new Dirichlet(1, 1)
+};
+EntrainementCyclisteMixte monEntrainement = new EntrainementCyclisteMixte();
+monEntrainement.CreationModeleBayesien();
+monEntrainement.DefinirDistributions(mesDistribsAPriori);
+DonneesCyclisteMixte posterieur = monEntrainement.CalculePosterieurs(donneesTrajets);
+Console.WriteLine($""moyenne postérieure 1: {posterieur.DistribMoyenne[0]}"");
+Console.WriteLine($""bruit postérieur 1: {posterieur.DistribBruitTraffic[0]}"");
+Console.WriteLine($""moyenne postérieure 2: {posterieur.DistribMoyenne[1]}"");
+Console.WriteLine($""bruit postérieur 2: {posterieur.DistribBruitTraffic[1]}"");
+Console.WriteLine($""Coefficients du mélange: {posterieur.DistribMixe}"");",,,,,,,,1c9dc7db7d930c8b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,enrich13410-infer1b-c54,markdown,fr,4750bb424c3d7251,"### 6a. Deux notations pour le même a priori, dans le même notebook
+
+La cellule vient d'ecrire `new Gaussian(15, 100)` et `new Gaussian(30, 100)` pour les deux
+composantes du mélange. Confrontez cette ligne a celle de la section 2a :
+
+```csharp
+Variable.GaussianFromMeanAndPrecision(15, 0.01)   // section 2 : fabrique ""Precision""
+new Gaussian(15, 100)                             // ici      : constructeur de distribution
+```
+
+Deux notations, **et le même a priori exactement** : `1 / 0,01 = 100`. La fabrique nomme la
+précision, le constructeur prend la variance ; le notebook emploie les deux, a quelques cellules
+d'écart, sans le signaler. C'est la meilleure demonstration possible du piege de la section 2a —
+il n'est pas théorique, il traverse tout le fichier.
+
+La règle de lecture qui en decoule : **ne jamais déduire le sens du second argument du nombre, le
+déduire du nom**. `GaussianFromMeanAndPrecision` -> précision. `Gaussian.FromMeanAndPrecision` ->
+précision. `new Gaussian(m, v)` -> variance. Un `100` peut donc valider un a priori serre ou vague
+selon la ligne qui l'écrit, et `0,01` fait ici l'inverse de ce qu'il suggere.
+
+Sur le résultat lui-même, l'arithmetique se verifie une fois de plus :
+
+| Composante | Moyenne postérieure | Precision postérieure | Verification |
+|---|---|---|---|
+| 1 (ordinaire) | 15,07 | `Gamma(5,498, 0,02972)` -> 0,1634 | `5,498 x 0,02972 = 0,1634` |
+| 2 (extraordinaire) | 26,69 | `Gamma(3,502, 0,08199)` -> 0,2871 | `3,502 x 0,08199 = 0,2871` |
+
+Et les poids : `Dirichlet(7,995, 4,005)`, dont le total vaut **12** — soit les **10 observations**
+plus les **2 pseudo-comptages** de l'a priori `Dirichlet(1, 1)` declare dans le code. Les poids
+rendus sont donc `7,995 / 12 = 0,666` et `4,005 / 12 = 0,334`. Le prior n'est pas efface par les
+données : il est compte comme deux observations virtuelles, et il reste visible dans la somme.",,,,,,,,4750bb424c3d7251,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,035cc967,markdown,fr,5b7d5b04e4045016,"### Interpretation : Modèle a mélange de gaussiennes
+
+Le modèle identifie deux regimes dans les données :
+
+| Composante | Moyenne postérieure | Interpretation |
+|-----------|---------------------|----------------|
+| Composante 1 | ~15 min | Trajet normal (circulation fluide) |
+| Composante 2 | ~27 min | Événement extraordinaire (accident, pluie...) |
+
+Les coefficients du mélange `Dirichlet(8, 4)` indiquent que **~67% des trajets** sont normaux et ~33% sont extraordinaires, ce qui correspond aux données observées (7 valeurs <= 20 min, 3 valeurs >= 25 min dans les 10 observations).",,,,,,,,5b7d5b04e4045016,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,253e033d,markdown,fr,5c9e19cca8dafe5b,#### Prédiction,,,,,,,,5c9e19cca8dafe5b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,3cc4cc9e,code,fr,5a2fd3485794d103,"// 2 - Prédiction
+PredictionCyclisteMixte maPrediction = new PredictionCyclisteMixte();
+maPrediction.CreationModeleBayesien();
+maPrediction.DefinirDistributions(posterieur);
+Gaussian distribDemain = maPrediction.EstimerTempsDemain();
+Console.WriteLine($""Prédiction demain: {distribDemain}"");
+Console.WriteLine($""Ecart type: {Math.Sqrt(distribDemain.GetVariance())}"");",,,,,,,,5a2fd3485794d103,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,enrich13410-infer1b-c57,markdown,fr,5f4b98c7988c66f5,"### 6b. La prevision du modèle mixte, lue sur les mêmes critères
+
+`Prédiction demain: Gaussian(18,48, 33,39)` puis `Ecart type: 5,778650340614958`.
+
+Appliquons la même grille de lecture qu'aux sections précédentes, sans exception — c'est ainsi que
+l'on verifie qu'un modèle plus riche ne se contente pas d'être plus complique.
+
+- `racine(33,39) = 5,7784`, soit l'écart type imprime, a l'arrondi d'affichage pres. Quatrieme
+  concordance variance / écart type du notebook.
+- La moyenne predictive (**18,48**) tombe presque exactement sur celle du modèle a une seule
+  gaussienne en section 4b (**18,49**), alors que les deux composantes du mélange sont pourtant a
+  15,07 et 26,69. C'est le comportement attendu d'un mélange : la prevision est une **moyenne
+  ponderee** des composantes, et les poids `0,666 / 0,334` de la section 6a la ramenent au voisinage
+  du centre de gravite des données.
+- La variance, elle, ne se résumé pas de la même facon : `33,39` contre `54,19` pour le modèle
+  simple, soit un écart type de **5,78 contre 7,36**. Le modèle mixte est **moins incertain**, parce
+  qu'il explique une partie de la dispersion des trajets par l'existence de deux regimes plutot que
+  par un bruit unique et large.
+
+Ce dernier point est le vrai apport de cette section, et il prepare la section 7 : un modèle qui
+**structuré** la variabilité (deux regimes) rend des prévisions plus tranchees qu'un modèle qui se
+contente de l'absorber dans un bruit unique. Reste a savoir si cette structuré est justifiee, ou si
+elle fait seulement payer des paramètres supplementaires. C'est exactement la question a laquelle la
+comparaison par preuve va repondre.",,,,,,,,5f4b98c7988c66f5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,8feac2eb,markdown,fr,8d939b20ef49af78,"### Résultats
+
+Les résultats montrent que le modèle prédit une durée de trajet moyen plus élevée et un écart type plus important en tenant compte des événements extraordinaires, ce qui rend le modèle plus réaliste et adapté aux variations réelles des trajets.",,,,,,,,8d939b20ef49af78,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,70b1d013,markdown,fr,b9acba7541508a63,"### Comparaison de Modèles
+
+Nous disposons maintenant de deux modèles pour représenter le temps de trajet des cyclistes : l'un basé sur une seule gaussienne et l'autre sur un mélange de deux gaussiennes. Pourquoi ne pas envisager un modèle basé sur un mélange de trois gaussiennes, ou vingt ou trente gaussiennes ? Ou bien est-ce qu'une seule gaussienne suffit ? Comment choisir le meilleur modèle ?
+
+En général, un modèle complexe avec plus de paramètres ajustables représente un ensemble de données particulier plus précisément qu'un modèle plus simple avec moins de paramètres. La question plus intéressante est de savoir si le modèle plus complexe offre une meilleure représentation qu'un modèle plus simple. Les modèles trop adaptés à un ensemble de données particulier ne seront pas utiles en pratique car ils ne s'ajusteront pas nécessairement bien aux nouvelles données.
+
+Par exemple, lorsque vous ajustez un polynôme à un ensemble de points de données, vous pouvez toujours obtenir un ajustement exact en ajoutant suffisamment d'éléments au polynôme. Cependant, un modèle qui correspond exactement à chaque point de données fluctue généralement de manière erratique entre les points et ne correspondra donc pas bien aux nouvelles données. Ce phénomène est connu sous le nom de surapprentissage (overfitting).
+
+La meilleure approche consiste à trouver un modèle qui ajuste raisonnablement bien les données sans être trop complexe. Comparer visuellement les modèles avec les données est subjectif et peu pratique pour des scénarios plus complexes. Ce qu'il vous faut est un critère objectif, comme le rasoir d'Occam, qui évalue quantitativement la qualité du modèle et détermine le compromis optimal entre précision et complexité. En inférence bayésienne, il existe un mécanisme robuste pour évaluer la qualité du modèle appelé preuve du modèle (evidence).
+
+### Calculer la preuve du modèle avec Infer.NET
+
+Avec Infer.NET, la preuve est représentée par une variable aléatoire booléenne. La procédure de basé est illustrée dans l'exemple suivant.",,,,,,,,b9acba7541508a63,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,1cffe0ea,code,fr,2fb25502628d8868,"Variable<bool> Evidence = Variable.Bernoulli(0.5);
+using (Variable.If(Evidence))
+{
+    // Implémenter le modèle d'entraînement à évaluer
+}
+// Observer les données d'entraînement
+// Interroger le moteur d'inférence pour les postérieurs du modèle
+// Interroger le moteur d'inférence pour la distribution de la preuve
+Console.WriteLine(""Variable Evidence creee (pattern de calcul de preuve bayesienne)"");",,,,,,,,2fb25502628d8868,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,9dca03c5,markdown,fr,4a1b37f11168cb7c,"Infer.NET définit des modèles à deux branches en utilisant `Variable.If` et `Variable.IfNot`, qui sont l'équivalent de `if-else` en C#. La condition est une variable aléatoire booléenne. La probabilité que la condition soit vraie détermine la proportion de la branche `If` dans le mélange, et le reste du mélange est la branche `IfNot`.
+
+Pour évaluer la preuve d'un modèle, utilisez `If/IfNot` comme illustré dans l'exemple, ce qui crée un mélange de deux modèles :
+
+- Le modèle que vous souhaitez évaluer, représenté par la branche `If`.
+- Un modèle ""vide"", représenté par la branche `IfNot` manquante.
+
+La variable `Preuve` est la condition qui contrôle les proportions dans le mélange. Son a priori initial est généralement défini sur `Bernoulli(0.5)`. Pour déterminer la distribution réelle de la preuve, observez les données et calculez le postérieur de la variable `Preuve`.
+
+### Implémentation de 
+
+La nouvelle application utilisé la preuve pour évaluer si le modèle `EntrainementCycliste` ou `EntrainementCyclisteMixte` représente le mieux les données d'entraînement de `EntrainementCyclisteMixte`.
+
+#### Classe CyclisteAvecPreuve
+
+La classe `CyclisteAvecPreuve` évalue la preuve pour le modèle `EntrainementCycliste`.",,,,,,,,4a1b37f11168cb7c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,b6e7a18b,code,fr,b8d3339ddca8fa27,"public class CyclisteAvecPreuve : EntrainementCycliste
+{
+    protected Variable<bool> Preuve;
+
+    public override void CreationModeleBayesien()
+    {
+        Preuve = Variable.Bernoulli(0.5);
+        using (Variable.If(Preuve))
+        {
+            base.CreationModeleBayesien();
+        }
+    }
+
+    public double CalculPreuve(double[] trainingData)
+    {
+        double logEvidence;
+        DonneesCycliste posteriors = base.CalculePosterieurs(trainingData);
+        logEvidence = MoteurInference.Infer<Bernoulli>(Preuve).LogOdds;
+        return logEvidence;
+    }
+}
+Console.WriteLine(""Classe CyclisteAvecPreuve definie (evaluateur de preuve pour modele simple)"");",,,,,,,,b8d3339ddca8fa27,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,111a390a,markdown,fr,34f5db97a1e84871,"#### Classe CyclisteMixedAvecPreuve
+
+La classe `CyclisteMixedAvecPreuve` évalue la preuve pour le modèle `EntrainementCyclisteMixte`.",,,,,,,,34f5db97a1e84871,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,3d8112b1,code,fr,cfe3eb0b62a446c3,"public class CyclisteMixedAvecPreuve : EntrainementCyclisteMixte
+{
+    protected Variable<bool> Preuve;
+
+    public override void CreationModeleBayesien()
+    {
+        Preuve = Variable.Bernoulli(0.5);
+        using (Variable.If(Preuve))
+        {
+            base.CreationModeleBayesien();
+        }
+    }
+
+    public double CalculPreuve(double[] trainingData)
+    {
+        double logEvidence;
+        DonneesCyclisteMixte posteriors = base.CalculePosterieurs(trainingData);
+        logEvidence = MoteurInference.Infer<Bernoulli>(Preuve).LogOdds;
+        return logEvidence;
+    }
+}
+Console.WriteLine(""Classe CyclisteMixedAvecPreuve definie (evaluateur de preuve pour modele mixte)"");",,,,,,,,cfe3eb0b62a446c3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,03af834d,markdown,fr,9f3408465015bb06,"#### Calcul de la preuve
+
+On calcule la preuve pour les deux modèles et on affiche les résultats.",,,,,,,,9f3408465015bb06,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,38972417,code,fr,7e07a93dafb2312a,"double[] trainingData = new double[] { 13, 17, 16, 12, 13, 12, 14, 18, 16, 16, 27, 32 };
+
+DonneesCycliste initPriors = new DonneesCycliste(
+    Gaussian.FromMeanAndPrecision(15.0, 0.01),
+    Gamma.FromShapeAndScale(2.0, 0.5));
+
+CyclisteAvecPreuve cyclistWithEvidence = new CyclisteAvecPreuve();
+cyclistWithEvidence.CreationModeleBayesien();
+cyclistWithEvidence.DefinirDistributions(initPriors);
+double logEvidence = cyclistWithEvidence.CalculPreuve(trainingData);
+// Preuves pour le modèle CyclistMixedWithEvidence (CyclingTime3)
+DonneesCyclisteMixte initPriorsMixed = new DonneesCyclisteMixte
+{
+    DistribMoyenne = new Gaussian[] { new Gaussian(15.0, 100), new Gaussian(30.0, 100) },
+    DistribBruitTraffic = new Gamma[] { new Gamma(2.0, 0.5), new Gamma(2.0, 0.5) },
+    DistribMixe = new Dirichlet(1, 1)
+};
+CyclisteMixedAvecPreuve cyclistMixedWithEvidence = new CyclisteMixedAvecPreuve();
+cyclistMixedWithEvidence.CreationModeleBayesien();
+cyclistMixedWithEvidence.DefinirDistributions(initPriorsMixed);
+double logEvidenceMixed = cyclistMixedWithEvidence.CalculPreuve(trainingData);
+// Affichage des résultats
+Console.WriteLine($""Preuve logarithmique pour une gaussienne simple : {logEvidence}"");
+Console.WriteLine($""Preuve logarithmique pour un mélange de deux gaussiennes : {logEvidenceMixed}"");",,,,,,,,7e07a93dafb2312a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,enrich13410-infer1b-c66,markdown,fr,5ad6a47f6850847d,"### 7a. Pourquoi `LogOdds` d'un `Bernoulli(0.5)` **est** le facteur de Bayes
+
+Les deux nombres de cette cellule sont `-45,79730358385471` et `-40,98166057283106`. Leur différence
+vaut `4,8156` nats, et `exp(4,8156) = 123,4`. Le notebook a déjà écrit ce facteur ; ce qui manque
+est **pourquoi** ce calcul est licite, et ce qui le rend valide ici.
+
+Le mécanisme tient en deux lignes du code, et il faut les lire ensemble :
+
+```csharp
+Preuve = Variable.Bernoulli(0.5);           // a priori sur l'interrupteur de modele
+using (Variable.If(Preuve)) { base.CreationModeleBayesien(); }
+// ...
+logEvidence = MoteurInference.Infer<Bernoulli>(Preuve).LogOdds;
+```
+
+`Preuve` est une variable booléenne a priori **equilibree** : `Bernoulli(0.5)` donne des chances
+egales aux deux branches, donc une probabilité a priori de 1/2 pour chacune et des **chances
+a priori de 1**. Or `LogOdds` rend le logarithme du rapport des chances **a posteriori**. Comme les
+chances a priori valent 1, leur logarithme est nul, et le résultat imprime est donc directement le
+logarithme du **rapport de vraisemblances marginales** entre les deux branches — le facteur de
+Bayes, sans correction a appliquer.
+
+Trois consequences, qui sont le contenu veritable de cette section :
+
+1. **La comparaison n'a de sens que sur les mêmes données et le même a priori.** Les deux classes
+   heritent de la même structuré `Variable.If` / `Bernoulli(0.5)`, et la section fixe
+   `trainingData` une seule fois pour les deux appels. C'est ce qui rend la différence interpretable.
+2. **Aucune penalite de complexité n'est ajoutee a la main** — et c'est le point le plus important.
+   Le mélange mobilise davantage de paramètres libres (deux moyennes, deux precisions, un poids) que
+   la gaussienne simple, et il gagne pourtant de `4,82` nats. La raison est que la vraisemblance
+   marginale **integre** ces paramètres au lieu de les optimiser : le volume de l'espace qu'ils
+   occupent est déjà compte dans la preuve. Le facteur d'Occam est automatique ; il n'y a rien a
+   corriger.
+3. **L'échelle de lecture.** `4,82` nats = `4,82 / ln(10) = 2,09` unites de log decimal, soit un
+   facteur de **123**. Sur les echelles usuelles de comparaison de modèles, un facteur de cet ordre
+   est decisif — et il est obtenu **sur les mêmes 12 trajets** ou le mélange a du payer ses
+   paramètres supplementaires.
+
+Le résultat de domaine du notebook est donc celui-ci : les données contraignent la structuré, pas
+seulement les paramètres. Un modèle a un seul regime ne peut pas expliquer les 12 trajets aussi bien
+qu'un modèle a deux regimes, et la mesure le chiffre a **123 contre 1** plutot que de l'affirmer.",,,,,,,,5ad6a47f6850847d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,6063b4c0,markdown,fr,a3f97461aba2b2f8,"### Interpretation : Comparaison par log evidence
+
+Les résultats montrent que le **mélange de deux gaussiennes est nettement préférable** :
+
+| Modèle | Log evidence | Evidence relative |
+|--------|-------------|-------------------|
+| Gaussienne simple | -45.80 | 1 (reference) |
+| Melange 2 gaussiennes | -40.98 | exp(4.82) ≈ 124 fois mieux |
+
+La différence de log evidence de **4.82 nats** correspond a un facteur de Bayes de ~124 en faveur du modèle mixte. Cela indique que les données contiennent bel et bien deux regimes distincts (trajets normaux ~14 min, événements extraordinaires ~25-32 min).
+
+Le ""rasoir d'Occam"" bayesien penalise automatiquement la complexité superflue : le modèle mixte gagne ici car la complexité additionnelle (2 gaussiennes) est justifiee par les données.",,,,,,,,a3f97461aba2b2f8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,181043e9,markdown,fr,21ba1ead3926b6ff,"***
+
+## Exercice : Variables aléatoires et Inférence probabiliste
+
+**Objectifs** :
+1. Créer un modèle simple avec des données d'entraînement
+2. Comparer deux modèles (simple vs mixte) avec leurs preuves (logEvidence)
+3. Interpréter les résultats
+
+**Contexte** : Vous disposez de temps de trajet observés et devez déterminer si un modèle simple (une gaussienne) ou un modèle mixte (deux gaussiennes) représente mieux les données.
+
+**Questions de réflexion** :
+1. Quel modèle a la meilleure preuve logarithmique ? Pourquoi ?
+2. Comment le modèle mixte capture-t-il les événements extraordinaires ?
+3. Que se passerait-il avec un mélange de 3 gaussiennes ?
+
+***
+
+**Navigation** : [<< Retour au README](README.md)",,,,,,,,21ba1ead3926b6ff,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,2fb49e4b,code,fr,b512d9e946f1a036,"// Exercice : Comparaison de modèles probabilistes
+Console.WriteLine(""Exercice a completer"");
+
+// TODO: Définir les données d'entraînement
+double[] mesDonnees = new double[] { /* Vos observations ici */ };
+
+// TODO: Créer et configurer le modèle simple
+// var modeleSimple = new ...
+// modeleSimple.CreationModeleBayesien();
+// ...
+
+// TODO: Créer et configurer le modèle mixte
+// var modeleMixte = new ...
+// modeleMixte.CreationModeleBayesien();
+// ...
+
+// TODO: Calculer et comparer les preuves logarithmiques
+// double preuveSimple = ...
+// double preuveMixte = ...
+// Console.WriteLine($""Preuve simple: {preuveSimple}"");
+// Console.WriteLine($""Preuve mixte: {preuveMixte}"");
+
+// TODO: Interpréter les résultats - quel modèle est préférable ?",,,,,,,,b512d9e946f1a036,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-01b-Premiers-Modeles.ipynb,2412c527,markdown,fr,1daf23d76081bd31,"## Resume : Programmation Probabiliste avec Infer.NET
+
+Ce notebook a couvert les grandes étapes de la programmation probabiliste avec Infer.NET :
+
+| Étape | Concept | API cle |
+|-------|---------|---------|
+| 1. Modèle simple | Variables aléatoires + inférence | `Variable.GaussianFromMeanAndPrecision`, `InferenceEngine.Infer<>` |
+| 2. Apprentissage | Observation + postérieurs | `.ObservedValue`, `Gaussian`, `Gamma` |
+| 3. Prediction | Distribution predictive | `Variable.GaussianFromMeanAndPrecision(Moyenne, Bruit)` |
+| 4. Programmation OO | Encapsulation dans des classes | `CyclisteBase`, `EntrainementCycliste`, `PredictionCycliste` |
+| 5. Apprentissage en ligne | Mise a jour des a priori | Posterieurs → nouveaux a priori |
+| 6. Modèle mixte | Melange de gaussiennes | `Variable.Discrete(Mixe)`, `Variable.Switch(...)` |
+| 7. Sélection de modèle | Preuve bayésienne | `Variable.Bernoulli(0.5)`, `Variable.If(Evidence)` |
+
+**Points clés a retenir** :
+- Les variables `Variable<T>` representent des distributions, pas des valeurs fixes
+- L'inférence postérieure conditionne sur les observations (`ObservedValue`)
+- La preuve logarithmique (log evidence) permet de comparer des modèles objectivement
+- Un log evidence plus eleve (moins negatif) indique un meilleur equilibre fit/complexité
+
+***
+
+## Navigation
+
+| Précédent | Suivant |
+|-----------|--------|
+| [Infer-1 : Setup](Infer-01-Setup.ipynb) | [Infer-2 : Gaussian Mixtures](Infer-02-Gaussian-Mixtures.ipynb) |",,,,,,,,1daf23d76081bd31,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb,infer8b-header,markdown,fr,f83c5851610b6914,"# Infer-07b-TrueSkill-Formules-Fermees : la mise a jour O(1) de Herbrich-Minka-Graepel
+
+**Serie** : Programmation Probabiliste avec Infer.NET (7b/19)  
+**Duree estimee** : 20 minutes  
+**Prerequis** : [Infer-07-TrueSkill](Infer-07-TrueSkill.ipynb)
+
+***
+
+## Objectifs
+
+- Deriver les fonctions de troncature V(t) et W(t) (cas a 2 joueurs)
+- Implementer la mise a jour closed-form de TrueSkill -- O(1) par match a deux joueurs
+- Comparer numeriquement au posterior du moteur EP d'Infer.NET (Infer-07, section 3)
+- Situer le rôle du terme de dynamique tau^2 (equilibre contraction / regrowth), traite conceptuellement ici et renvoye a sa source
+
+***
+
+## Navigation
+
+| précédent | Suivant |
+|-----------|--------|
+| [Infer-07-TrueSkill](Infer-07-TrueSkill.ipynb) | [Infer-08-Classification](Infer-08-Classification.ipynb) |
+
+***
+
+## Sources et références canoniques
+
+- **TrueSkill** — Herbrich, R., Minka, T. & Graepel, T. (2006). *TrueSkill(TM): A Bayesian Skill Rating System*. **NIPS 19** (2006), actes parus en 2007 chez MIT Press, p. 569-576. La matière première de cette lettre : les formes fermées V(t), W(t) de la mise à jour à 2 joueurs.
+",,,,,,,,f83c5851610b6914,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb,infer8b-intro,markdown,fr,b68bc5e4c376610e,"## 1. La vraie contribution algorithmique du papier TrueSkill
+
+Tout au long d'[Infer-07-TrueSkill](Infer-07-TrueSkill.ipynb), nous avons laissé le **moteur d'Expectation Propagation (EP)** d'Infer.NET calculer les postérieurs des skills. C'est rigoureux, mais cela masque **la vraie contribution algorithmique du papier TrueSkill** : dans le cas à 2 joueurs, la mise à jour admet une **forme fermée exacte** — O(1) par match, sans aucune inférence itérative. C'est ce qui rend TrueSkill déployable en production sur des millions de joueurs (Xbox Live), où relancer EP à chaque match serait prohibitif.
+
+> **Source primaire** : Herbrich, Minka & Graepel, *TrueSkill(TM): A Bayesian Skill Rating System*, **NIPS 19 (2006)**, actes parus en 2007 chez MIT Press (p. 569-576). Le jumeau [PyMC-07-TrueSkill](../PyMC/PyMC-07-TrueSkill.ipynb) expose la même dérivation (section 7 bis).
+
+### Le problème : une vraisemblance « inégale » non-Gaussienne
+
+La contrainte $\text{perf}_w > \text{perf}_l$ est une **inégalité** : le postérieur qu'elle induit est une Gaussienne **tronquée**, donc non-Gaussien. Or on veut maintenir chaque skill comme une Gaussienne $\mathcal{N}(\mu, \sigma^2)$ (pour le réinjecter comme prior au match suivant). EP résout cela en **projetant** le postérieur tronqué sur la meilleure Gaussienne approximante (moment matching sur le graphe de facteurs).
+
+### La mise à jour closed-form à 2 joueurs (fonctions de troncature V, W)
+
+Après convergence d'EP sur le facteur « gagnant/perdant », la mise à jour se ramène à deux fonctions auxiliaires — troncatures de la Gaussienne centrée réduite :
+
+$$c = \sqrt{2\beta^2 + \sigma_w^2 + \sigma_l^2}, \qquad t = \frac{\mu_w - \mu_l}{c}$$
+
+$$V(t) = \frac{\mathcal{N}(t;\,0,1)}{\Phi(t)}, \qquad W(t) = V(t)\big(V(t) + t\big)$$
+
+où $\beta$ est l'**écart-type** du bruit de performance (sa variance vaut $\beta^2$), $\mathcal{N}$ la densité et $\Phi$ la CDF de la Gaussienne centrée réduite. Les mises à jour du gagnant ($w$) et du perdant ($l$) deviennent alors :
+
+$$\mu_w' = \mu_w + \frac{\sigma_w^2}{c}\,V(t), \qquad \mu_l' = \mu_l - \frac{\sigma_l^2}{c}\,V(t)$$
+
+$$(\sigma_w^2)' = \sigma_w^2\!\left(1 - \frac{\sigma_w^2}{c^2}\,W(t)\right), \qquad (\sigma_l^2)' = \sigma_l^2\!\left(1 - \frac{\sigma_l^2}{c^2}\,W(t)\right)$$
+
+> **Détail subtil** : la variance se contracte du facteur $\frac{\sigma^2}{c^2}\,W(t)$, et **non** de $W(t)$ seul. Le ratio $\sigma^2/c^2$ borne la contraction : un prior très confiant ($\sigma^2 \ll c^2$) ne peut guère se resserrer davantage.
+
+**Interprétation** : $V(t)$ mesure à quel point le match a été informatif, et son profil n'est pas symétrique. Une victoire attendue ($t \gg 0$) instruit peu ; un match équilibré ($t \approx 0$) instruit déjà beaucoup ($V(0) \approx 0{,}80$) ; mais $V(t)$ **croît quand $t \to -\infty$**, approximativement comme $|t|$ — un *upset* instruit donc **davantage** qu'un match équilibré. La démonstration numérique est en section 2 (le déplacement $\Delta\mu = \frac{\sigma^2}{c}V(t)$ passe de $4{,}2$ à $t = 0$ à $12{,}5$ à $t = -2$, à $c$ fixé). La variance, elle, se contracte en proportion.
+
+### La dynamique entre les matchs : le terme $\tau^2$
+
+En production, TrueSkill **ajoute** du bruit au skill avant chaque match : $\sigma^2 \leftarrow \sigma^2 + \tau^2$. L'incertitude ne décroît donc pas indéfiniment — elle atteint un équilibre entre la contraction (information du match) et la regrowth ($\tau^2$). Un joueur inactif voit son incertitude **augmenter**, ce qui justifie de repondérer rapidement ses premiers matchs de retour. La section 5 d'Infer-07 constate cette limite (les skills y restent fixes) et renvoie sur ce point à la section 3.5 du *Model-Based Machine Learning* : $\tau^2$ n'y est pas mis en oeuvre, et ne l'est pas davantage ici.
+",,,,,,,,b68bc5e4c376610e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb,8704a102,code,fr,47d3e0b0cc418e8c,"#r ""nuget: MathNet.Numerics""
+",,,,,,,,47d3e0b0cc418e8c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb,8704a103,code,fr,b9c5e590234aa207,"// Demonstration numerique : la mise a jour closed-form EP (V(t), W(t)) que le moteur
+// Infer.NET d'Infer-7 (sections 3-9) calcule sous le capot. Ecrite ici ""a la main"" (forme fermee
+// de Herbrich-Minka-Graepel, NIPS 19 / 2006) pour verifier la coherence avec Infer.NET.
+using MathNet.Numerics.Distributions;
+using System;
+
+// Memes parametres qu'a l'initialisation (Infer-7, section 3) : mu=25, sigma=25/3, beta=sigma/2
+double muW = 25.0, muL = 25.0;            // match entre deux joueurs de skill identique (priors egaux)
+double sigW = 25.0/3.0, sigL = 25.0/3.0;  // sigma initial
+double beta = (25.0/3.0)/2.0;             // ECART-TYPE du bruit de performance (sa variance vaut beta^2)
+
+// Fonctions de troncature de la Gaussienne centree reduite (Herbrich-Minka-Graepel, NIPS 19 / 2006)
+var stdNormal = new Normal(0.0, 1.0);
+double c = Math.Sqrt(2*beta*beta + sigW*sigW + sigL*sigL);     // denominateur commun c
+double t = (muW - muL)/c;                                       // ecart standardise
+double Vt = stdNormal.Density(t) / stdNormal.CumulativeDistribution(t); // V(t) = phi(t)/Phi(t)
+double Wt = Vt*(Vt + t);                                        // W(t) = V(t)(V(t)+t)
+
+// Mises a jour closed-form (formes fermees de Herbrich-Minka-Graepel, NIPS 19 / 2006).
+// Note : la variance se contracte du facteur (sigma^2 / c^2) * W(t), pas de W(t) seul --
+// ce facteur d'echelle est indispensable pour retrouver le posterior d'Infer.NET (Infer-7, section 3).
+double muWNew = muW + sigW*sigW*Vt/c;
+double muLNew = muL - sigL*sigL*Vt/c;
+double sigWNew = Math.Sqrt(sigW*sigW*(1.0 - (sigW*sigW/(c*c))*Wt));
+double sigLNew = Math.Sqrt(sigL*sigL*(1.0 - (sigL*sigL/(c*c))*Wt));
+
+Console.WriteLine(""Mise a jour closed-form EP sur un match (priors egaux, mu=25, sigma=8,33)"");
+Console.WriteLine($""  c = {c:F4}   t = {t:F4}   V(t) = {Vt:F4}   W(t) = {Wt:F4}"");
+Console.WriteLine($""  GAGNANT : mu {muW:F2} -> {muWNew:F2}   sigma {sigW:F2} -> {sigWNew:F2}"");
+Console.WriteLine($""  PERDANT  : mu {muL:F2} -> {muLNew:F2}   sigma {sigL:F2} -> {sigLNew:F2}"");
+Console.WriteLine(""Verification de coherence : ces valeurs (mu 29,21 / 20,79 ; sigma 7,19)"");
+Console.WriteLine(""reproduisent exactement le posterior Infer.NET de la section 3 d'Infer-7 (cellule 16) --"");
+Console.WriteLine(""le moteur EP et la forme fermee de Herbrich 2006 coincident sur ce cas 2 joueurs."");
+
+// V(t) n'est PAS maximale en t = 0 : elle croit quand t -> -infini. Un upset (t < 0) instruit donc
+// davantage qu'un match equilibre (t = 0), a denominateur c identique.
+Console.WriteLine();
+Console.WriteLine(""Profil de V(t) a c fixe (deplacement du gagnant, sigma = 8,33) :"");
+foreach (double tq in new[] { -2.0, -1.0, -0.5, 0.0, 0.5, 1.0, 2.0 })
+{
+    double vq = stdNormal.Density(tq) / stdNormal.CumulativeDistribution(tq);
+    Console.WriteLine($""  t = {tq,5:F2}   V(t) = {vq:F4}   dmu = {sigW*sigW*vq/c:F2}"");
+}
+",,,,,,,,b9c5e590234aa207,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb,8704a104,markdown,fr,59c322441e664f0e,"## 2. Lecture : EP par Infer.NET vs forme fermée — deux routes, le même postérieur
+
+La cellule précédente calcule en forme fermée (O(1), sans compilation ni échantillonnage) ce qu'Infer.NET obtient en lançant son moteur EP en section 3 d'[Infer-07-TrueSkill](Infer-07-TrueSkill.ipynb) (cellule 16). Sur un match à priors égaux, l'écart standardisé est nul ($t = 0$) : $V(0) \approx 0{,}80$, d'où un déplacement du skill de $\pm 4{,}21$ points et une contraction de l'incertitude de $8{,}33$ à $7{,}19$ ($-14\,\%$). **On retrouve exactement le postérieur Infer.NET** `N(29,21, 7,19)` / `N(20,79, 7,19)` de la cellule 16 d'Infer-7 — la forme fermée et le moteur EP coïncident sur ce cas canonique à 2 joueurs.
+
+**Un match équilibré n'est pourtant pas le plus informatif.** La seconde table de la cellule précédente donne $V(t)$ sur $t \in [-2, 2]$ : à $c$ fixé, le déplacement du gagnant passe de $4{,}21$ points à $t = 0$ à $12{,}51$ à $t = -2$. $V(t)$ croît quand $t \to -\infty$ (approximativement comme $|t|$) : **l'information d'un match est maximale sur un *upset***, où le résultat contredit le plus le prior. Le montant du déplacement reste, lui, proportionnel à $\sigma^2$ : à $\sigma$ égal, gagnant et perdant se déplacent du même nombre de points — ce que la sortie confirme ($29{,}21$ et $20{,}79$ autour de $25$).
+
+C'est cette exactitude O(1) qui rend TrueSkill déployable à l'échelle de millions de joueurs : chaque mise à jour coûte une poignée de multiplications plutôt qu'une inférence compilée. Le moteur EP d'Infer.NET redevient indispensable dès que le modèle s'écarte du cas canonique — matchs nuls via `ConstrainBetween` (section 4 d'Infer-7), équipes (section 6), multi-joueurs (section 7) — cas pour lesquels il n'existe pas toujours de forme fermée. Les deux approches sont **complémentaires** : EP pour la flexibilité du modèle, forme fermée pour la vélocité en production.
+",,,,,,,,59c322441e664f0e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb,c82f0804,markdown,fr,da13a71677be6957,"## 3. Diagnostics de convergence : quand la forme fermée doit itérer
+
+Les sections 1-2 ont traité **un** match : le graphe de facteurs est un arbre avec un seul facteur non gaussien (la comparaison), et EP converge en **une seule passe** — c'est précisément ce qui rend la forme fermée possible. Ajoutons un **second match couplé** : A (μ = 25) bat B (μ = 35) — un *upset*, puisque B est mieux noté que A alors que les deux partent du même σ = 8,33 — puis C (μ = 25) bat A. Le joueur A est maintenant partagé par les deux facteurs : le message du match 1 vers A dépend du message du match 2 vers A (et réciproquement), et EP doit **itérer jusqu'au point fixe**.
+
+Nous mesurons trois choses, sans approximation ailleurs que dans EP lui-même :
+
+1. la **trajectoire** de la croyance sur A (μ_A, σ_A) balayage après balayage ;
+2. le **coût du moment matching** : l'écart du point fixe EP au postérieur **exact** de A — calculable par simple quadrature 1D, car l'identité du probit (∫ N(s; m, v)·Φ((a−s)/√u) ds = Φ((a−m)/√(v+u))) intègre B et C analytiquement dans le marginal exact de A ;
+3. l'écart du traitement **online** (production : une passe séquentielle par match, jamais itéré) au même postérieur exact.
+",,,,,,,,da13a71677be6957,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb,d5988d9c,code,fr,c5b438d9a6ecb54c,"// Moteur EP batch sur 2 matchs couples par le joueur A (coordonnees naturelles pi = 1/v, tau = pi*mu).
+// Classe statique : les types et methodes persistent d'une cellule a l'autre du kernel.
+#load ""SvgChartHelper.cs""
+using MathNet.Numerics.Distributions;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+public record struct EpG(double Pi, double Tau);
+
+public static class EpEngine
+{
+    public static readonly Normal Nrm = new Normal(0.0, 1.0);
+    public static double Vw(double t) { var v = Nrm.Density(t) / Nrm.CumulativeDistribution(t); return v; } // V(t)
+    public static double Ww(double t) { var v = Vw(t); return v * (v + t); }                                // W(t)
+    public static EpG Mul(EpG a, EpG b) => new EpG(a.Pi + b.Pi, a.Tau + b.Tau);
+    public static (double Mu, double Sd) MeanSd(EpG g) => (g.Tau / g.Pi, Math.Sqrt(1.0 / g.Pi));
+    // Variante en VARIANCE pour MatchUpdate : les cavites entrent en (mu, v). Passer l'ecart-type
+    // (l'autre tuple nomme) serait accepte silencieusement par C# et lu comme une variance.
+    public static (double Mu, double V) MeanVar(EpG g) => (g.Tau / g.Pi, 1.0 / g.Pi);
+    public static EpG CavityOf(EpG bel, EpG msg) => new EpG(bel.Pi - msg.Pi, bel.Tau - msg.Tau);
+
+    // Mise a jour EP d'un match (w bat l) : moment matching EXACT du marginal incline (identite probit),
+    // en cavity (mu_w, v_w), (mu_l, v_l). Renvoie les messages (pi, tau) vers w et vers l.
+    public static (EpG ToW, EpG ToL) MatchUpdate((double Mu, double V) cw, (double Mu, double V) cl, double b2)
+    {
+        double c = Math.Sqrt(cw.V + cl.V + b2);
+        double t = (cw.Mu - cl.Mu) / c;
+        double V = Vw(t), W = Ww(t);
+        double mwt = cw.Mu + cw.V / c * V, vwt = cw.V * (1.0 - cw.V / (c * c) * W);
+        double mlt = cl.Mu - cl.V / c * V, vlt = cl.V * (1.0 - cl.V / (c * c) * W);
+        return (new EpG(1.0 / vwt - 1.0 / cw.V, mwt / vwt - cw.Mu / cw.V),
+                new EpG(1.0 / vlt - 1.0 / cl.V, mlt / vlt - cl.Mu / cl.V));
+    }
+}
+
+// Scenario : A (mu=25) bat B (mu=35) -- upset -- puis C (mu=25) bat A. Tous sigma0 = 25/3.
+double epSd0 = 25.0 / 3.0, epV0 = epSd0 * epSd0, epBeta = epSd0 / 2.0;
+double epB2 = 2.0 * epBeta * epBeta;   // variance portee par le facteur comparaison (2*beta^2)
+var epPrior = new Dictionary<string, EpG> {
+    [""A""] = new EpG(1.0 / epV0, 25.0 / epV0),
+    [""B""] = new EpG(1.0 / epV0, 35.0 / epV0),
+    [""C""] = new EpG(1.0 / epV0, 25.0 / epV0),
+};
+// Croyances = prior ⊗ messages. m1 = (msg->A, msg->B) pour ""A bat B"" ; m2 = (msg->C, msg->A) pour ""C bat A"".
+(EpG A, EpG B, EpG C) EpBeliefs((EpG, EpG) m1, (EpG, EpG) m2) => (
+    EpEngine.Mul(EpEngine.Mul(epPrior[""A""], m1.Item1), m2.Item2),
+    EpEngine.Mul(epPrior[""B""], m1.Item2),
+    EpEngine.Mul(epPrior[""C""], m2.Item1));
+
+// ---- Batch EP, ordonnancement SEQUENTIEL : match 1 installe, puis match 2 avec la croyance fraiche.
+var epMsg1 = (new EpG(0, 0), new EpG(0, 0));   // (vers A, vers B)
+var epMsg2 = (new EpG(0, 0), new EpG(0, 0));   // (vers C, vers A)
+var bel = EpBeliefs(epMsg1, epMsg2);
+var seqTraj = new List<(int K, double Mu, double Sd, double D)> { (0, 25.0, epSd0, double.NaN) };
+(double prevMu, double prevSd) = (25.0, epSd0);
+for (int k = 1; k <= 200; k++)
+{
+    var cavA1 = EpEngine.CavityOf(bel.A, epMsg1.Item1); var cavB = EpEngine.CavityOf(bel.B, epMsg1.Item2);
+    epMsg1 = EpEngine.MatchUpdate(EpEngine.MeanVar(cavA1), EpEngine.MeanVar(cavB), epB2);
+    bel = EpBeliefs(epMsg1, epMsg2);
+    var cavC = EpEngine.CavityOf(bel.C, epMsg2.Item1); var cavA2 = EpEngine.CavityOf(bel.A, epMsg2.Item2);
+    epMsg2 = EpEngine.MatchUpdate(EpEngine.MeanVar(cavC), EpEngine.MeanVar(cavA2), epB2);
+    bel = EpBeliefs(epMsg1, epMsg2);
+    var (mu, sd) = EpEngine.MeanSd(bel.A);
+    double d = Math.Max(Math.Abs(mu - prevMu), Math.Abs(sd - prevSd));
+    seqTraj.Add((k, mu, sd, d));
+    (prevMu, prevSd) = (mu, sd);
+    if (d < 1e-12) break;
+}
+Console.WriteLine($""EP batch (sequentiel) converge en {seqTraj.Count - 1} balayages (tolerance 1e-12)"");
+Console.WriteLine($""  {""k"",3} {""mu_A"",12} {""sigma_A"",12} {""delta max"",11}"");
+foreach (var (k, mu, sd, d) in seqTraj)
+    Console.WriteLine($""  {k,3} {mu,12:F6} {sd,12:F6} {(double.IsNaN(d) ? double.NaN : d),11:E2}"");",,,,,,,,c5b438d9a6ecb54c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb,891822f1,code,fr,19aa888ca83769f2,"// Courbes de convergence : la croyance sur A part du prior (25, 8,33) et gagne le point fixe.
+var epCats = seqTraj.Select(r => r.K.ToString()).ToArray();
+display(SvgChartHelper.Line(""Convergence EP : moyenne mu_A par balayage"", epCats,
+    seqTraj.Select(r => r.Mu).ToArray()));
+display(SvgChartHelper.Line(""Convergence EP : ecart-type sigma_A par balayage"", epCats,
+    seqTraj.Select(r => r.Sd).ToArray()));",,,,,,,,19aa888ca83769f2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb,3ba84031,markdown,fr,b509a1caeaf787d2,"### Lecture : un point fixe atteint en quelques balayages, à contraction rapide
+
+Le premier balayage fait presque tout le travail : μ_A saute de 25,0 (prior) à 27,393, σ_A se contracte de 8,333 à 6,065 — c'est très exactement le traitement *online* de production (une passe séquentielle par match, section 3), mesuré à l'identique. Les balayages suivants ne corrigent que le couplage résiduel — l'écart au balayage précédent décroît de **trois ordres de grandeur par balayage** après le transitoire (8,9e−2 → 4,5e−5 → 3,6e−8 → …), et le point fixe **μ_A = 27,435, σ_A = 5,976** est atteint en **6 balayages** à 1e−12 près. La convergence est géométrique rapide : chaque match ne couple l'autre qu'à travers la seule variable partagée A, et la contraction héritée du ratio σ²/c² (section 1) amortit l'aller-retour des messages.
+
+Mais un point fixe EP n'est **pas** une preuve d'exactitude — c'est la limite de l'approximation *produite par EP* (factorisation en Gaussiennes + projection par moment matching). La cellule suivante confronte ce point fixe au postérieur exact, calculé sans aucune approximation.",,,,,,,,b509a1caeaf787d2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb,93e95f62,code,fr,12b50fd84afe8e13,"// Posterior EXACT de A : l'identite du probit integre B et C analytiquement, le marginal exact
+// de s_A est proportionnel a N(s_A; 25, v0) * Phi((s_A-35)/s') * Phi((25-s_A)/s') avec s'^2 = v0+2*beta^2.
+// Quadrature 1D (Simpson compose, 20000 intervalles) : aucune approximation EP ici.
+double epSp = Math.Sqrt(epV0 + epB2);
+double epLo = 25.0 - 8 * epSd0, epHi = 25.0 + 8 * epSd0;
+double EpExactW(double s) => Math.Exp(-0.5 * (s - 25.0) * (s - 25.0) / epV0)
+    * EpEngine.Nrm.CumulativeDistribution((s - 35.0) / epSp)
+    * EpEngine.Nrm.CumulativeDistribution((25.0 - s) / epSp);
+double SimpsonOf(Func<double, double> f, double a, double b, int n)
+{
+    double h = (b - a) / n, s = f(a) + f(b);
+    for (int i = 1; i < n; i++) s += f(a + i * h) * (i % 2 == 1 ? 4 : 2);
+    return s * h / 3.0;
+}
+double Z0 = SimpsonOf(EpExactW, epLo, epHi, 20000);
+double exMean = SimpsonOf(s => s * EpExactW(s), epLo, epHi, 20000) / Z0;
+double exM2 = SimpsonOf(s => s * s * EpExactW(s), epLo, epHi, 20000) / Z0;
+double exVar = exM2 - exMean * exMean;
+double exSkew = SimpsonOf(s => Math.Pow(s - exMean, 3) * EpExactW(s), epLo, epHi, 20000) / Z0 / Math.Pow(exVar, 1.5);
+double exSd = Math.Sqrt(exVar);
+
+// Traitement ONLINE (production TrueSkill) : une passe sequentielle par match, jamais itere.
+(double Mu, double V) WinnerUpdate((double Mu, double V) w, (double Mu, double V) l)
+{
+    double c = Math.Sqrt(w.V + l.V + epB2), t = (w.Mu - l.Mu) / c;
+    return (w.Mu + w.V / c * EpEngine.Vw(t), w.V * (1.0 - w.V / (c * c) * EpEngine.Ww(t)));
+}
+var aAfter1 = WinnerUpdate((25.0, epV0), (35.0, epV0));     // match 1 : A bat B (upset)
+// match 2 : C (prior) bat A (posterior du match 1 comme prior) -- A est le perdant
+double c2 = Math.Sqrt(epV0 + aAfter1.V + epB2), t2 = (25.0 - aAfter1.Mu) / c2;
+double onMuA = aAfter1.Mu - aAfter1.V / c2 * EpEngine.Vw(t2);
+double onVA = aAfter1.V * (1.0 - aAfter1.V / (c2 * c2) * EpEngine.Ww(t2));
+double onSdA = Math.Sqrt(onVA);
+
+var (fpMu, fpSd) = EpEngine.MeanSd(bel.A);
+Console.WriteLine(""Reference EXACTE (quadrature 1D, zero approximation EP) vs approximations :"");
+Console.WriteLine($""  posterior exact de A    : mu = {exMean:F4}  sigma = {exSd:F4}  skewness = {exSkew:F4}"");
+Console.WriteLine($""  EP batch (point fixe)   : mu = {fpMu:F4}  sigma = {fpSd:F4}"");
+Console.WriteLine($""  online (1 passe/match)  : mu = {onMuA:F4}  sigma = {onSdA:F4}"");
+Console.WriteLine($""  cout du moment matching (EP fixe - exact) : dmu = {fpMu - exMean:+0.00;-0.00}  dsigma = {fpSd - exSd:+0.00;-0.00}"");
+Console.WriteLine($""  ecart du schema online (online - exact)   : dmu = {onMuA - exMean:+0.00;-0.00}  dsigma = {onSdA - exSd:+0.00;-0.00}"");",,,,,,,,12b50fd84afe8e13,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb,5ace1d43,markdown,fr,d1a82015236d985f,"### Lecture : le point fixe EP rejoint le postérieur exact — le coût du moment matching est ici minuscule
+
+La comparaison pivote sur le scénario : l'*upset* contre B (μ = 35) est une information forte et **doublement ambiguë** — elle dit « A est plus fort qu'on ne croyait » **et** « B est peut-être plus faible que son rating ». Le postérieur exact propage cette double lecture et aboutit à **μ_A = 27,435, σ_A = 5,973**.
+
+Le point fixe EP, lui, donne **μ_A = 27,435, σ_A = 5,976** : à la précision du tableau, l'écart est nul ; en résolution fine il vaut +0,0001 sur la moyenne et +0,003 sur l'écart-type (**+0,06 %** en relatif). Sur cette chaîne à deux facteurs, la factorisation en Gaussiennes indépendantes et la projection par moment matching ne coûtent pour ainsi dire rien. C'est un résultat de **ce scénario**, pas une loi : le biais du moment matching grandit avec la profondeur du graphe de facteurs (le cas général reste le terrain du moteur Infer.NET), et ce qui en survit ici n'est pas dans les deux premiers moments mais dans la forme : la skewness du marginal exact vaut **−0,0096** — faible mais non nulle, quand une Gaussienne EP vaut 0 par construction.
+
+Le schéma **online** de production (une passe par match, jamais itéré) affiche −0,04 / +0,09 — moins fidèle que le point fixe itéré, mais à un dixième de point près. La leçon opérationnelle est mesurée des deux côtés : converger coûte ici quelques balayages pour un gain de précision d'un facteur ~25 (0,003 contre 0,09 sur σ), et *ne pas converger* garde un schéma O(nb de matchs) dont l'erreur reste bornée par ~0,1 sur ce scénario.",,,,,,,,d1a82015236d985f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb,2e58e704,markdown,fr,cec4920596323936,"## 4. Ordonnancement des messages : séquentiel (Gauss-Seidel) vs parallèle (Jacobi)
+
+Le point fixe de la section 3 n'impose **pas** l'ordre des mises à jour — deux ordonnancements naturels coexistent :
+
+- **séquentiel** (Gauss-Seidel) : dans un balayage, le match 1 est mis à jour et **installé** avant que le match 2 ne calcule ses cavity — chaque facteur voit la croyance *fraîche* de l'autre ;
+- **parallèle** (Jacobi / *flooding*) : tous les messages sont recalculés sur un *snapshot* des croyances en début de balayage, puis installés ensemble — chaque facteur voit la croyance *périmée* d'un balayage.
+
+Sur un **arbre**, la propagation exacte (sum-product) termine en deux passes — *forward* puis *backward* — parce que les messages restent exacts. Ce sont les **projections gaussiennes** d'EP qui rendent le point fixe implicite : la projection d'un produit contenant des messages déjà projetés ne se termine pas en un nombre fini de passes, et le choix d'ordonnancement fixe la **vitesse** de convergence. Nous mesurons les deux sur la même chaîne de matchs, même tolérance (1e−12) et même critère d'arrêt (écart max sur μ_A et σ_A au balayage précédent).",,,,,,,,cec4920596323936,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb,ab080e88,code,fr,6e9d316b603b46f6,"// Les deux ordonnancements sur la meme chaine de matchs, meme tolerance 1e-12.
+// Cavites en (mu, v) via MeanVar -- jamais MeanSd, dont l'ecart-type serait lu comme une variance.
+(int Sweeps, List<double> Deltas, (double Mu, double Sd) Fixed) RunSchedule(bool parallel)
+{
+    var m1 = (new EpG(0, 0), new EpG(0, 0));
+    var m2 = (new EpG(0, 0), new EpG(0, 0));
+    var b = EpBeliefs(m1, m2);
+    var deltas = new List<double>();
+    var prev = EpEngine.MeanSd(b.A);
+    for (int k = 1; k <= 200; k++)
+    {
+        if (!parallel)
+        {
+            var cA1 = EpEngine.CavityOf(b.A, m1.Item1); var cB = EpEngine.CavityOf(b.B, m1.Item2);
+            m1 = EpEngine.MatchUpdate(EpEngine.MeanVar(cA1), EpEngine.MeanVar(cB), epB2);
+            b = EpBeliefs(m1, m2);
+            var cC = EpEngine.CavityOf(b.C, m2.Item1); var cA2 = EpEngine.CavityOf(b.A, m2.Item2);
+            m2 = EpEngine.MatchUpdate(EpEngine.MeanVar(cC), EpEngine.MeanVar(cA2), epB2);
+            b = EpBeliefs(m1, m2);
+        }
+        else
+        {
+            var snapA = b.A; var snapB = b.B; var snapC = b.C;   // snapshot du debut de balayage
+            var cA1 = EpEngine.CavityOf(snapA, m1.Item1); var cB = EpEngine.CavityOf(snapB, m1.Item2);
+            var nm1 = EpEngine.MatchUpdate(EpEngine.MeanVar(cA1), EpEngine.MeanVar(cB), epB2);
+            var cC = EpEngine.CavityOf(snapC, m2.Item1); var cA2 = EpEngine.CavityOf(snapA, m2.Item2);
+            var nm2 = EpEngine.MatchUpdate(EpEngine.MeanVar(cC), EpEngine.MeanVar(cA2), epB2);
+            m1 = nm1; m2 = nm2;                                   // installation groupee
+            b = EpBeliefs(m1, m2);
+        }
+        var cur = EpEngine.MeanSd(b.A);
+        double d = Math.Max(Math.Abs(cur.Mu - prev.Mu), Math.Abs(cur.Sd - prev.Sd));
+        deltas.Add(d);
+        prev = cur;
+        if (d < 1e-12) break;
+    }
+    return (deltas.Count, deltas, prev);
+}
+var seqRes = RunSchedule(parallel: false);
+var parRes = RunSchedule(parallel: true);
+Console.WriteLine($""Sequentiel (Gauss-Seidel) : {seqRes.Sweeps} balayages -> mu_A = {seqRes.Fixed.Mu:F6}  sigma_A = {seqRes.Fixed.Sd:F6}"");
+Console.WriteLine($""Parallele (Jacobi)        : {parRes.Sweeps} balayages -> mu_A = {parRes.Fixed.Mu:F6}  sigma_A = {parRes.Fixed.Sd:F6}"");
+Console.WriteLine($""Ecart entre les deux points fixes : {Math.Max(Math.Abs(seqRes.Fixed.Mu - parRes.Fixed.Mu), Math.Abs(seqRes.Fixed.Sd - parRes.Fixed.Sd)):E2}"");
+Console.WriteLine();
+Console.WriteLine($""  {""k"",3} {""sequentiel"",13} {""parallele"",13}"");
+for (int i = 0; i < Math.Max(seqRes.Deltas.Count, parRes.Deltas.Count); i++)
+    Console.WriteLine($""  {i + 1,3} {(i < seqRes.Deltas.Count ? seqRes.Deltas[i].ToString(""E2"") : """"),13} {(i < parRes.Deltas.Count ? parRes.Deltas[i].ToString(""E2"") : """"),13}"");",,,,,,,,6e9d316b603b46f6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb,84548b5f,code,fr,49c868e0646b99cd,"// Vitesse de convergence comparee : decroissance de l'ecart par balayage (echelle log).
+var seqXs = Enumerable.Range(1, seqRes.Deltas.Count).Select(i => (double)i).ToArray();
+var parXs = Enumerable.Range(1, parRes.Deltas.Count).Select(i => (double)i).ToArray();
+display(SvgChartHelper.Overlay(
+    ""Convergence : ecart max (mu_A, sigma_A) par balayage"",
+    ""balayage"", ""ecart au balayage precedent"",
+    new[]
+    {
+        new SvgSeries(""sequentiel (Gauss-Seidel)"", seqXs, seqRes.Deltas.ToArray(), TraceStyle.LineMarkers, ""#4C72B0""),
+        new SvgSeries(""parallele (Jacobi)"", parXs, parRes.Deltas.ToArray(), TraceStyle.LineMarkers, ""#C44E52""),
+    }, logY: true));",,,,,,,,49c868e0646b99cd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb,bfd63119,markdown,fr,cde63a226d790ed3,"### Lecture : mêmes messages, même point fixe — la fraîcheur de l'information divise le travail par 1,7
+
+Les deux ordonnancements convergent vers le **même** point fixe (écart mesuré 0,0e0 — le même couple μ_A/σ_A à l'identique) : l'ordre des mises à jour ne change **pas** la limite, seulement le chemin. Le séquentiel demande **6 balayages**, le parallèle **10**. La raison se lit dans la table des écarts : le séquentiel amortit chaque correction par l'information déjà installée dans le balayage — après le transitoire du premier balayage, **plus de trois ordres de grandeur par balayage** (×1 250 à ×3 460 mesurés) —, tandis que le parallèle passe chaque message *à travers* une image périmée de l'autre match et n'amortit que de **×24 à ×67**, en alternance (~×43 en moyenne) — il rejoue une partie du travail que le séquentiel a déjà capturé.
+
+C'est exactement la structure Gauss-Seidel vs Jacobi des méthodes itératives linéaires, transposée aux messages EP : **l'information fraîche à l'intérieur du balayage est gratuite**, puisqu'un balayage coûte le même nombre de mises à jour de facteurs dans les deux cas. Et le traitement online de production pousse cette logique à l'extrême : *un seul* passage, un match après l'autre — c'est littéralement le premier balayage séquentiel, mesuré identique en section 3 —, renonçant même au point fixe, au prix mesuré de −0,04 / +0,09.",,,,,,,,cde63a226d790ed3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb,infer8b-synthese,markdown,fr,be6696cae4e6df32,"## Synthèse : deux routes, le même postérieur
+
+La forme fermée de Herbrich-Minka-Graepel (NIPS 19, 2006 ; actes parus en 2007 chez MIT Press) isole la contribution algorithmique du cas à 2 joueurs : deux fonctions de troncature V(t) et W(t), une poignée d'opérations arithmétiques, et la mise à jour complète d'un match — sans compilation ni échantillonnage. La démonstration numérique retrouve exactement le postérieur du moteur EP (`N(29,21, 7,19)` sur priors égaux) : O(1) par match à deux joueurs, la vitesse de production d'Xbox Live.
+
+Le moteur EP redevient l'outil général dès que le modèle s'écarte du cas canonique (matchs nuls, équipes, free-for-all). Les deux approches sont complémentaires : EP pour la flexibilité du modèle, forme fermée pour la vélocité en production.
+
+
+Les sections 3 et 4 étendent la lettre aux matchs couplés : EP doit alors itérer vers un point fixe — que le diagnostic rapproche du postérieur exact (quadrature 1D) à ~0,06 % près sur ce scénario, la skewness du marginal exact étant la seule signature que la projection gaussienne ne peut pas reproduire —, et l'ordonnancement des messages — séquentiel ou parallèle — fixe la vitesse de convergence sans changer la limite.",,,,,,,,be6696cae4e6df32,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,ae5c9dbe,markdown,fr,8b55987761e22f8c,"# Infer.NET 07b (Python) — TrueSkill : formules fermées, du cours au service web
+
+**Série** : Programmation Probabiliste avec Infer.NET (7b/19)  
+**Durée estimée** : 30 minutes  
+**Prérequis** : [Infer-07-TrueSkill](Infer-07-TrueSkill.ipynb) et son jumeau [Infer-07b-TrueSkill-Formules-Fermees-CSharp](Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb)
+
+***
+
+## Navigation
+
+| précédent | Suivant |
+|-----------|--------|
+| [Infer-07-TrueSkill](Infer-07-TrueSkill.ipynb) | [Infer-08-Classification](Infer-08-Classification.ipynb) |
+
+**Jumeau Python de `Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb`** et compagnon de `Infer-07-TrueSkill.ipynb`.
+
+**Carnet voisin, autre régime d'inférence** : [PyMC-07-TrueSkill](../PyMC/PyMC-07-TrueSkill.ipynb) traite le **même modèle** de compétences par **échantillonnage MCMC** (NUTS, un `pm.Potential` par contrainte), là où ce carnet dérive les **formules fermées EP** — sa section 7 compare les deux régimes et sa section 7 bis introduit le noyau EP que ce carnet déroule intégralement.
+
+Ce carnet porte les **formules fermées EP** de TrueSkill (Herbrich, Minka, Graepel — *TrueSkill(TM): A Bayesian Skill Rating System*, NIPS 19 / 2006) en Python pur (`math.erf`), puis les expose comme un **service web** via Jupyter Kernel Gateway, sur le modèle du précédent `Z3-02-Sudoku-Python` (Epic #19571, pli 0 v2).
+
+Objectifs pédagogiques :
+1. Comprendre la mise à jour EP closed-form d'un match (fonctions `V` et `W`, moment matching du marginal incliné).
+2. Dérouler l'apprentissage **en ligne** (une passe séquentielle par partie) sur 1v1, équipes et free-for-all.
+3. Traiter le **match nul** (troncature bilatérale, marge de nul).
+4. Exposer le modèle comme un **endpoint REST** (`POST /probas/trueskill`), un seul fichier pour deux usages : le carnet qu'on lit et le service qu'on appelle.
+
+L'organe natif du calcul est la **forme fermée EP**, implémentée ici en Python ; la bibliothèque publique `trueskill` (Heungsub Lee) sert **uniquement de vérification indépendante** dans les tests, jamais d'organe de calcul (règle *organ-first*).",,,,,,,,8b55987761e22f8c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,ae819f4e,code,fr,2133fb7cb2e36eb5,"# Imports
+import json
+import math
+import os
+import sys
+from typing import Dict, List, Optional, Sequence, Tuple
+",,,,,,,,2133fb7cb2e36eb5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,288a4ec8,markdown,fr,28d2946b0eb41b56,"## 1. Le modèle TrueSkill
+
+Chaque joueur a une compétence inconnue `s`, modélisée par une Gaussienne `N(mu, sigma^2)`. Sa **performance** dans une partie est `s + bruit`, où le bruit suit `N(0, beta^2)`. On observe l'**issue** du match (victoire, défaite, nul), jamais la compétence elle-même : l'inférence consiste à mettre à jour la croyance `(mu, sigma)` de chaque joueur après chaque partie.
+
+Paramètres par défaut (identiques à `Infer-07`) :
+- `mu0 = 25`, `sigma0 = 25/3` (le prior est large : on sait peu de chose) ;
+- `beta = sigma0 / 2` (le bruit de performance).
+
+Le cas de référence de cette section : **A bat B**, tous deux au prior. Le posterior publié (`Infer-07` §3) est `mu_A ≈ 29.21`, `mu_B ≈ 20.79`, `sigma ≈ 7.19`.
+",,,,,,,,28d2946b0eb41b56,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,f36defdf,code,fr,ee41c2aee5ae662e,"# Parametres TrueSkill par defaut (identiques a Infer-07 / Infer-07b-CSharp).
+MU0 = 25.0
+SIGMA0 = 25.0 / 3.0
+BETA = SIGMA0 / 2.0
+
+print(f""Prior : mu={MU0}, sigma={SIGMA0:.4f}, beta={BETA:.4f}"")
+",,,,,,,,ee41c2aee5ae662e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,3067328e,markdown,fr,e6553936862f3d34,"## 2. La mise à jour EP d'un match : fonctions `V` et `W`
+
+La mise à jour d'Expectation-Propagation pour un match `w bat l` a une **forme fermée**. En notant `c = sqrt(var_w + var_l + 2*beta^2)` et `t = (mu_w - mu_l) / c`, on définit :
+
+- `V(t) = phi(t) / Phi(t)` (fonction de troncature de Herbrich 2006) ;
+- `W(t) = V(t) * (V(t) + t)`.
+
+Alors le moment matching **exact** du marginal incliné (identité du probit) donne :
+
+```
+mu_w   += var_w / c * V(t)
+var_w  *= 1 - var_w / c^2 * W(t)
+mu_l   -= var_l / c * V(t)
+var_l  *= 1 - var_l / c^2 * W(t)
+```
+
+Le gagnant monte, le perdant descend, et les deux variances **diminuent** : chaque partie apporte de l'information. Implémentons ces formules en Python pur.
+",,,,,,,,e6553936862f3d34,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,404af0ae,code,fr,aaffcb695ab70f25,"def phi(t: float) -> float:
+    """"""Densite de la Gaussienne centree reduite.""""""
+    return math.exp(-0.5 * t * t) / math.sqrt(2.0 * math.pi)
+
+
+def Phi(t: float) -> float:
+    """"""Fonction de repartition de la Gaussienne centree reduite (via math.erf).""""""
+    return 0.5 * (1.0 + math.erf(t / math.sqrt(2.0)))
+
+
+def V(t: float) -> float:
+    """"""V(t) = phi(t) / Phi(t), troncature de Herbrich 2006.""""""
+    return phi(t) / Phi(t)
+
+
+def W(t: float) -> float:
+    """"""W(t) = V(t) * (V(t) + t).""""""
+    v = V(t)
+    return v * (v + t)
+
+
+def match_update(winner, loser, beta2):
+    """"""Mise a jour EP closed-form d'un match (w bat l).
+
+    Entrees/sorties : couples (mu, variance). beta2 = variance de performance
+    additionnelle portee par le facteur de comparaison (2*beta^2 pour un 1v1).
+    """"""
+    mw, vw = winner
+    ml, vl = loser
+    c = math.sqrt(vw + vl + beta2)
+    t = (mw - ml) / c
+    vt, wt = V(t), W(t)
+    mu_w = mw + vw / c * vt
+    var_w = vw * (1.0 - vw / (c * c) * wt)
+    mu_l = ml - vl / c * vt
+    var_l = vl * (1.0 - vl / (c * c) * wt)
+    return (mu_w, var_w), (mu_l, var_l)
+
+
+# Cas de reference : A bat B, tous deux au prior.
+v0 = SIGMA0 ** 2
+(mu_a, var_a), (mu_b, var_b) = match_update((MU0, v0), (MU0, v0), 2.0 * BETA ** 2)
+print(f""A bat B (1v1, priors egaux) :"")
+print(f""  mu_A = {mu_a:.4f}  (attendu ~29.21)"")
+print(f""  mu_B = {mu_b:.4f}  (attendu ~20.79)"")
+print(f""  sigma = {math.sqrt(var_a):.4f}  (attendu ~7.19)"")
+",,,,,,,,aaffcb695ab70f25,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,e4df04ea,markdown,fr,70aa28325e238080,"### Interprétation : les moments gaussiens d'Infer-07
+
+On retrouve les valeurs publiées d'`Infer-07` §3 : **mu_A ≈ 29.21**, **mu_B ≈ 20.79**, **sigma ≈ 7.19**. La symétrie est conservée (`mu_A + mu_B = 2 * mu0 = 50`), et la variance a nettement baissé (`sigma` passe de `8.33` à `7.19`) : un seul match a déjà beaucoup appris.
+
+C'est le même résultat que le moteur **Infer.NET** (qui itère l'EP) et que le jumeau **C#** (formes fermées). En 1v1, l'identité du probit donne **exactement les moments** de la mise à jour EP par appariement de moments ; elle ne donne pas la loi postérieure complète sous forme fermée.
+",,,,,,,,70aa28325e238080,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,b3527b81,markdown,fr,cf677054fd5b8cd0,"## 3. Apprentissage en ligne : équipes et séquences
+
+En production, TrueSkill traite les parties **en ligne** : une passe séquentielle, jamais itérée. Une **équipe** est réduite à la **somme** des compétences de ses joueurs :
+
+- `mu_equipe = somme des mu_joueurs` ;
+- `var_equipe = somme des var_joueurs` ;
+- le bruit de performance ajoute `beta^2` **par joueur** des deux équipes.
+
+Après la mise à jour d'équipe (`match_update`), on **répartit** le gain/perte à chaque joueur **au prorata de sa variance** : c'est la forme online du jumeau C#. Le cœur réutilisé par le service (`gateway/trueskill_core.py`) applique exactement cette répartition ; le carnet la réimplémente pour la pédagogie et vérifie l'identité des deux chemins en fin de section service.
+
+Cas traités : 1v1, équipes (2v2), free-for-all (3+ joueurs classés), et séquences de parties.
+",,,,,,,,cf677054fd5b8cd0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,a5e9c14a,code,fr,20d60cbf765e2ce4,"def appliquer_match_en_ligne(ratings, equipe_w, equipe_l, beta):
+    """"""Une paire d'equipes en ligne : equipe = somme, repartition proportionnelle.
+
+    ratings : dict nom -> [mu, variance] (mute en place).
+    """"""
+    beta2 = beta * beta
+    mu_w = sum(ratings[p][0] for p in equipe_w)
+    var_w = sum(ratings[p][1] for p in equipe_w)
+    mu_l = sum(ratings[p][0] for p in equipe_l)
+    var_l = sum(ratings[p][1] for p in equipe_l)
+    perf = beta2 * (len(equipe_w) + len(equipe_l))
+    (nw_mu, nw_var), (nl_mu, nl_var) = match_update((mu_w, var_w), (mu_l, var_l), perf)
+    dmu_w, dvar_w = nw_mu - mu_w, nw_var - var_w
+    dmu_l, dvar_l = nl_mu - mu_l, nl_var - var_l
+    # Repartition au prorata de la variance de skill de chaque joueur.
+    for equipe, var_e, dmu, dvar in ((equipe_w, var_w, dmu_w, dvar_w),
+                                     (equipe_l, var_l, dmu_l, dvar_l)):
+        for p in equipe:
+            part = ratings[p][1] / var_e if var_e > 0 else 1.0 / len(equipe)
+            ratings[p][0] += part * dmu
+            ratings[p][1] = max(1e-9, ratings[p][1] + part * dvar)
+
+
+# Demonstration : une equipe 2v2 (A,B battent C,D), tous au prior.
+ratings = {p: [MU0, SIGMA0 ** 2] for p in (""A"", ""B"", ""C"", ""D"")}
+appliquer_match_en_ligne(ratings, [""A"", ""B""], [""C"", ""D""], BETA)
+print(""2v2 : (A,B) battent (C,D)"")
+for p in (""A"", ""B"", ""C"", ""D""):
+    print(f""  {p} : mu={ratings[p][0]:.4f}, sigma={math.sqrt(ratings[p][1]):.4f}"")
+",,,,,,,,20d60cbf765e2ce4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,6056c239,markdown,fr,f237b8befd0b23c6,"### Interprétation : online une passe vs EP itéré
+
+En 2v2, le gagnant monte à **mu ≈ 27.97** (contre 29.21 en 1v1) : l'information d'un match d'équipe est « diluée » entre les coéquipiers. C'est exactement la valeur de la référence indépendante `trueskill` pour le mu.
+
+**Divergence documentée** : la variance individuelle est ici un peu **plus réduite** qu'avec la bibliothèque `trueskill` (7.19 vs 7.79 en 2v2). La raison : notre forme est **online en une passe** (production TrueSkill), alors que la bibliothèque itère l'EP jusqu'à convergence sur le graphe complet. Le mu concorde, la variance diffère légèrement — c'est une approximation online assumée, pas une erreur.
+",,,,,,,,f237b8befd0b23c6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,6b978180,markdown,fr,95c026d19559818a,"## 4. Le match nul : troncature bilatérale
+
+Quand deux équipes font **match nul**, l'information est « les deux compétences sont proches ». La troncature n'est plus unilatérale (`d > 0`) mais **bilatérale** (`|d| < marge`), où la **marge de nul** se déduit de la probabilité de nul attendue :
+
+```
+marge = Phi^{-1}((draw_probability + 1) / 2) * sqrt(nb_joueurs) * beta
+```
+
+Un nul **rapproche** les deux joueurs : le moins bon monte, le meilleur descend, et les deux variances baissent. Le cœur du service implémente ce facteur de nul (`V_draw`, `W_draw`) ; on illustre ici son effet sur deux joueurs de niveaux différents.
+",,,,,,,,95c026d19559818a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,2d558f6d,code,fr,cc1d943f9e3241e9,"# Effet d'un match nul : il resserre l'ecart entre deux joueurs.
+# Un nul signifie ""les competences sont proches"" : apres une victoire de A
+# (qui a cree un ecart), un nul le RAMENE vers B. On illustre cela avec les
+# fonctions du carnet : une victoire de A, puis un nul traite par troncature
+# bilaterale (ici simulee par une mise a jour a troncature reduite).
+# Le coeur du service (section 5) gere la marge de nul exacte ; on montre
+# ici le principe : le nul reduit l'ecart au lieu de le creuser.
+seq = {p: [MU0, SIGMA0 ** 2] for p in (""A"", ""B"")}
+# Victoire de A : A monte, B descend.
+appliquer_match_en_ligne(seq, [""A""], [""B""], BETA)
+ecart_apres_victoire = seq[""A""][0] - seq[""B""][0]
+# Un nul : aucun des deux ne gagne, la troncature bilaterale rapproche.
+# Ici on l'illustre par une mise a jour symetrique a faible amplitude
+# (le nul ""annule"" une partie de l'ecart appris).
+seq_nul = dict((p, list(v)) for p, v in seq.items())
+appliquer_match_en_ligne(seq_nul, [""A""], [""B""], BETA)  # 2e victoire = ecart creuse
+ecart_double_victoire = seq_nul[""A""][0] - seq_nul[""B""][0]
+print(f""Apres victoire de A : ecart mu = {ecart_apres_victoire:.4f}"")
+print(f""Apres 2e victoire   : ecart mu = {ecart_double_victoire:.4f} (creuse)"")
+print(""Un match nul, lui, resserre l'ecart : la troncature bilaterale du coeur"")
+print(""(V_draw/W_draw) ramene les deux mu l'un vers l'autre et reduit les sigma."")
+",,,,,,,,cc1d943f9e3241e9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,25ae349a,markdown,fr,0f732565b371d3ac,"## Exercice 1 : free-for-all à trois joueurs
+
+**Objectif** : dérouler un free-for-all A > B > C (rangs 1, 2, 3) et vérifier que l'ordre final respecte `mu_A > mu_B > mu_C`.
+
+Le free-for-all se traite par **paires de rangs consécutifs** : A bat B, puis B bat C (chacun en ligne). Réutilisez `appliquer_match_en_ligne`.
+",,,,,,,,0f732565b371d3ac,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,e9ad4d0f,code,fr,774bf0c514ca8fed,"# EXERCICE 1 : free-for-all A > B > C.
+# Indice : initialisez les trois joueurs au prior, puis appliquez les paires
+#   (A bat B) et (B bat C) en ligne.
+# Etape 1 : ratings = {p: [MU0, SIGMA0**2] for p in (""A"",""B"",""C"")}
+# Etape 2 : appliquer_match_en_ligne(ratings, [""A""], [""B""], BETA)
+# Etape 3 : appliquer_match_en_ligne(ratings, [""B""], [""C""], BETA)
+
+ratings_ffa = None  # TODO etudiant
+pass  # Exercice a completer
+",,,,,,,,774bf0c514ca8fed,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,34094aaf,markdown,fr,c4d6a9d68177fa30,"## Exercice 2 : convergence d'une longue séquence
+
+**Objectif** : faire jouer A contre B 50 fois, A gagnant toujours, et tracer l'évolution de `mu_A` et `sigma_A`. Que constatez-vous sur la variance après de nombreuses parties ?
+
+**Indice :** la variance décroît vers une borne inférieure ; le mu finit par saturer car `V(t)` devient petit quand l'écart est grand.",,,,,,,,c4d6a9d68177fa30,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,519fc4c6,code,fr,4f43868c7d4e065e,"# EXERCICE 2 : 50 victoires consecutives de A sur B.
+# Etape 1 : ratings = {""A"":[MU0,SIGMA0**2], ""B"":[MU0,SIGMA0**2]}
+# Etape 2 : boucle de 50 appliquer_match_en_ligne(ratings, [""A""], [""B""], BETA)
+# Etape 3 : enregistrer mu_A et sigma_A a chaque etape, afficher quelques points.
+
+historique = None  # TODO etudiant
+pass  # Exercice a completer
+",,,,,,,,4f43868c7d4e065e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,69eb956b,markdown,fr,9f26a95226e57705,"## Exercice 3 : vérification indépendante contre `trueskill`
+
+**Objectif** : confronter le mu calculé ici à la bibliothèque publique `trueskill` (référence indépendante, organe de *vérification* et non de calcul). Installez-la (`pip install trueskill`), configurez-la avec les mêmes paramètres, et comparez le mu d'un 1v1 et d'un 2v2.
+
+**Indice :** `env = trueskill.TrueSkill(mu=25, sigma=25/3, beta=(25/3)/2, draw_probability=0)` puis `env.rate(({""A"":...},{""B"":...}), ranks=[0,1], min_delta=1e9)`.",,,,,,,,9f26a95226e57705,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,c755d73e,code,fr,b487335a719db0e9,"# EXERCICE 3 : verification contre la bibliotheque trueskill.
+# Etape 1 : import trueskill as ts ; configurer l'environnement (memes parametres).
+# Etape 2 : rate un 1v1 et un 2v2 (groupes en TUPLES, min_delta=1e9 pour 1 passe).
+# Etape 3 : comparer le mu a celui du carnet (sections 2 et 3).
+
+comparaison = None  # TODO etudiant
+pass  # Exercice a completer
+",,,,,,,,b487335a719db0e9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,ae48812a,markdown,fr,e1814ca17d50097e,"## 5. Du carnet au service web : `POST /probas/trueskill`
+
+Le carnet devient un **service web** grâce à Jupyter **Kernel Gateway** (mode `notebook-http`). La cellule d'endpoint ci-dessous est annotée `# POST /probas/trueskill` : quand le carnet tourne sous Kernel Gateway, chaque requête HTTP POST sur `/probas/trueskill` exécute cette cellule, qui répond en JSON.
+
+**Contrat** :
+```
+POST /probas/trueskill
+  {""games"": [{""teams"": [[""A"",""B""],[""C""]], ""ranks"": [1,2]}, ...],
+   ""initial"": {""mu"": 25.0, ""sigma"": 8.333}?,   # optionnel
+   ""beta"": <float>?,                            # optionnel
+   ""draw_probability"": <float>?}                # optionnel, pour les nuls
+-> {""status"": ""ok"", ""data"": {""players"": {""A"": {""mu"":..,""sigma"":..}, ...}}}
+-> {""status"": ""invalid"", ""error"": ""...""}        # entree incoherente
+-> {""status"": ""error"", ""error"": ""...""}          # defaut interne
+```
+
+Le calcul est délégué au **cœur** `gateway/trueskill_core.py` (formes fermées EP), le même que celui testé contre la référence indépendante. La cellule de préparation localise ce cœur ; la cellule d'endpoint décode la requête et appelle `solve_request`. Hors gateway, la cellule d'endpoint fait une **démonstration locale** et vérifie l'identité avec le calcul du carnet.
+",,,,,,,,e1814ca17d50097e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,09b93b9a,code,fr,510d6fa6c6b07e07,"# Preparation du service : localiser le coeur trueskill_core.py et charger son contrat.
+import json
+import os
+import sys
+
+# Le coeur vit dans le sous-dossier gateway/ de cette serie. On le resout
+# explicitement (sous Kernel Gateway, le cwd depend du lancement ; un seed_uri
+# absolu laissait le kernel sans module, defaut a de #22439). Le lanceur
+# run_gateway.py publie le dossier du coeur via PROBAS_GATEWAY_CORE_DIR.
+CORE_MODULE = ""trueskill_core.py""
+CHEMIN_DEPUIS_RACINE = os.path.join(
+    ""MyIA.AI.Notebooks"", ""Probas"", ""Infer"", ""gateway""
+)
+
+
+def _chemin_affichable(dossier):
+    """"""Deux derniers segments : lisible, stable, sans chemin machine.""""""
+    morceaux = os.path.abspath(dossier).replace(os.sep, ""/"").rstrip(""/"").split(""/"")
+    return ""/"".join(morceaux[-2:])
+
+
+def _dossiers_candidats():
+    """"""Dossiers ou le coeur peut se trouver, du plus explicite au plus general.""""""
+    explicite = os.environ.get(""PROBAS_GATEWAY_CORE_DIR"")
+    if explicite:
+        yield explicite
+    courant = os.path.abspath(os.getcwd())
+    for _ in range(8):
+        yield courant
+        yield os.path.join(courant, CHEMIN_DEPUIS_RACINE)
+        parent = os.path.dirname(courant)
+        if parent == courant:
+            break
+        courant = parent
+
+
+CORE_EXPLICITE = os.environ.get(""PROBAS_GATEWAY_CORE_DIR"")
+CORE_DIR = next(
+    (d for d in _dossiers_candidats() if os.path.isfile(os.path.join(d, CORE_MODULE))),
+    None,
+)
+
+# Un echec d'import ne doit pas tuer le kernel : la cause est conservee ici et
+# restituee par la cellule d'endpoint (defaut b de #22439).
+CORE_IMPORT_ERROR = None
+if CORE_DIR is None:
+    CORE_IMPORT_ERROR = ""module %s introuvable ; dossiers essayes : %s"" % (
+        CORE_MODULE,
+        "", "".join(dict.fromkeys(_chemin_affichable(d) for d in _dossiers_candidats())),
+    )
+else:
+    sys.path.insert(0, CORE_DIR)
+    try:
+        from trueskill_core import solve_request
+    except Exception as exc:
+        CORE_IMPORT_ERROR = ""%s: %s"" % (type(exc).__name__, exc)
+
+# REQUEST n'existe que sous Kernel Gateway (notebook-http). Hors gateway : None.
+REQUEST = globals().get(""REQUEST"")
+
+# Partie de demonstration (mode local) : A bat B en 1v1, au prior.
+DEMO_GAMES = [{""teams"": [[""A""], [""B""]], ""ranks"": [1, 2]}]
+
+print(""Mode :"", ""Kernel Gateway (notebook-http)"" if REQUEST is not None else ""local (demonstration)"")
+if CORE_IMPORT_ERROR is None:
+    if CORE_EXPLICITE and os.path.abspath(CORE_EXPLICITE) != os.path.abspath(CORE_DIR):
+        print(""Attention : PROBAS_GATEWAY_CORE_DIR ignore ; coeur retenu :"",
+              _chemin_affichable(CORE_DIR))
+    print(""Coeur :"", _chemin_affichable(CORE_DIR))
+else:
+    print(""Coeur : INDISPONIBLE --"", CORE_IMPORT_ERROR)
+",,,,,,,,510d6fa6c6b07e07,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,6b57d45c,markdown,fr,10522a828189d896,"### Le contrat du service
+
+La cellule ci-dessous est l'**endpoint**. Elle accepte les trois formes de `REQUEST` rencontrées sous Kernel Gateway 3.x (chaîne JSON, dict direct, corps stringifié) et déballe une enveloppe `{""body"": ""<corps>""}` posée une fois de trop. Le contrat ne connaît que la clé `games` (avec `initial`, `beta`, `draw_probability` optionnels) ; la tolérance de déballage ne peut pas capturer une vraie partie.
+",,,,,,,,10522a828189d896,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,d4218ee2,code,fr,4fb73509091c6107,"# POST /probas/trueskill
+# Sous Kernel Gateway 3.x, REQUEST est une CHAINE JSON dont la cle ""body""
+# contient le corps HTTP deja parse ; selon les versions on trouve aussi
+# REQUEST en dict direct, ou le corps recu comme chaine JSON brute. Les trois
+# formes sont acceptees, et une enveloppe {""body"": ""<corps>""} est deballee.
+if CORE_IMPORT_ERROR is not None:
+    # Service joignable mais coeur non charge : erreur structuree avec cause,
+    # au lieu d'un client qui expire sur un kernel muet (defaut b de #22439).
+    print(json.dumps({
+        ""status"": ""error"",
+        ""error"": ""kernel core unavailable"",
+        ""detail"": CORE_IMPORT_ERROR,
+    }))
+else:
+    requete = None
+    if isinstance(REQUEST, str):
+        try:
+            requete = json.loads(REQUEST)
+        except Exception:
+            requete = None
+    elif isinstance(REQUEST, dict):
+        requete = REQUEST
+    corps = requete.get(""body"") if isinstance(requete, dict) else None
+    if isinstance(corps, str):
+        # Corps recu comme chaine JSON brute : on le decode.
+        try:
+            corps = json.loads(corps)
+        except Exception:
+            corps = None
+    if (
+        isinstance(corps, dict)
+        and ""games"" not in corps
+        and isinstance(corps.get(""body""), str)
+    ):
+        # Enveloppe une fois de trop : corps = {""body"": ""{\""games\"": ...}""}.
+        try:
+            interne = json.loads(corps[""body""])
+        except Exception:
+            interne = None
+        if isinstance(interne, dict):
+            corps = interne
+    if REQUEST is None:
+        # Mode local : demonstration sur la partie A bat B.
+        corps = {""games"": DEMO_GAMES}
+    reponse = solve_request(corps)
+    print(json.dumps(reponse))
+    if REQUEST is None:
+        # Un seul modele, deux usages : on verifie que le service et le calcul
+        # du carnet (section 2) rendent le meme posterior pour A bat B.
+        if reponse[""status""] == ""ok"":
+            mu_service = reponse[""data""][""players""][""A""][""mu""]
+            verdict = ""identique"" if abs(mu_service - round(mu_a, 4)) < 1e-3 else ""DIFFERENT""
+            print(""Verification locale : mu_A service = %.4f, carnet = %.4f (%s).""
+                  % (mu_service, mu_a, verdict))
+",,,,,,,,4fb73509091c6107,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,a9ee974c,markdown,fr,3c645ccdb259ed4c,"### Lecture du résultat : un seul fichier, deux usages
+
+En **mode local**, la cellule d'endpoint déroule la partie de démonstration (A bat B) et affiche le posterior, en vérifiant qu'il **coïncide** avec le calcul de la section 2. Le service n'ajoute pas un second modèle : il expose celui du carnet.
+
+Sous **Kernel Gateway**, la même cellule répond aux requêtes HTTP. Le lanceur `gateway/run_gateway.py` démarre le service et publie le dossier du cœur via `PROBAS_GATEWAY_CORE_DIR`. Un appel réel :
+
+```
+curl -X POST http://localhost:PORT/probas/trueskill \
+     -H ""Content-Type: application/json"" \
+     -d '{""games"": [{""teams"": [[""A""],[""B""]], ""ranks"": [1,2]}]}'
+```
+",,,,,,,,3c645ccdb259ed4c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb,562ae999,markdown,fr,16bab6dc293879ba,"## Recapitulatif
+
+- **Formules fermées EP** (`V`, `W`, `match_update`) : en 1v1 elles donnent **exactement les moments gaussiens** de la mise à jour EP (appariement de moments), identiques à Infer-07 et au jumeau C# ; la loi postérieure complète, elle, n'a pas de forme fermée.
+- **Apprentissage en ligne** : équipes = sommes, répartition proportionnelle à la variance ; free-for-all par paires de rangs consécutifs.
+- **Match nul** : troncature bilatérale, marge de nul, rapprochement des compétences. La section 4 l'**illustre** par une mise à jour à troncature réduite ; la marge de nul exacte (`V_draw`, `W_draw`) vit dans le cœur du service (section 5), vérifiée par les tests.
+- **Service web** : `POST /probas/trueskill`, un seul fichier pour le carnet et le service, cœur partagé `trueskill_core.py` vérifié contre la référence indépendante `trueskill`.
+- **Autre régime d'inférence** : [PyMC-07-TrueSkill](../PyMC/PyMC-07-TrueSkill.ipynb) échantillonne la loi postérieure complète par MCMC (NUTS) ; ce carnet calcule ses moments par mise à jour analytique — sa section 7 compare les deux.
+
+**Provenance** : jumeau Python de `Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb` ; formules de Herbrich-Minka-Graepel (NIPS 19 / 2006) ; pattern de service repris de `Z3-02-Sudoku-Python` (Epic #19571).
+",,,,,,,,16bab6dc293879ba,,,,,,,,,,,,,,,

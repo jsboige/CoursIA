@@ -12,7 +12,10 @@ the orchestrator sends anything:
    trades too small to be worth their fee, a minimum notional skips orders a
    broker would reject or charge disproportionately, and sells are listed
    before buys so the buys are funded. Given the cash, :func:`fit_to_cash`
-   keeps the buys within the cash plus the sells (#19113).
+   keeps the buys within the cash plus the sells (#19113). Given a
+   ``cash_need`` (the broker's worst case of each order: limit price and
+   commission), it fits that worst case rather than the value at the reference
+   price, so the broker's own cash check never refuses the last buy (#29755).
 
 Volatility convention: simple daily returns, sample standard deviation
 (``ddof=1``), annualised with sqrt(252) -- the convention of the research
@@ -25,9 +28,18 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from statistics import stdev
-from typing import Mapping, Sequence
+from typing import Callable, Mapping, Sequence
 
 TRADING_DAYS = 252
+
+# Cash an order may consume in the worst case, from (symbol, signed quantity,
+# reference price): positive for a buy, negative for a sell (the least it brings).
+CashNeed = Callable[[str, int, float], float]
+
+
+def reference_cash_need(symbol: str, quantity: int, price: float) -> float:
+    """Value of the order at the reference price: no slippage, no commission."""
+    return quantity * price
 
 
 def realized_vol(closes: Sequence[float], lookback: int = 21) -> float | None:
@@ -102,6 +114,7 @@ def plan_orders(
     cash_reserve: float = 0.0,
     cash: float | None = None,
     release_skipped_sells: bool = True,
+    cash_need: CashNeed | None = None,
 ) -> list[OrderIntent]:
     """Whole-share orders that move ``positions`` toward ``target_weights``.
 
@@ -111,11 +124,14 @@ def plan_orders(
       the harness reproduces it rather than inventing another one.
     - ``min_notional``: skip an order whose value is below this amount.
     - ``cash_reserve``: fraction of equity kept out of the targets, and out of
-      the cash the buys may spend, to pay commissions and limit-price slippage.
+      the cash the buys may spend. Without ``cash_need`` it is the only cover
+      for commissions and limit-price slippage; with it, a margin on top.
     - ``cash``: the sleeve's cash before the cycle. When given, the plan is
       made affordable (see :func:`fit_to_cash`); when ``None`` it is returned
       unchecked, as before the constraint existed.
     - ``release_skipped_sells``: how :func:`fit_to_cash` funds a shortfall.
+    - ``cash_need``: worst-case cash of each order, passed to
+      :func:`fit_to_cash`; the value at the reference price when ``None``.
 
     Target quantities are rounded down, so the planned holdings never exceed
     the targets. Every symbol held but absent from ``target_weights`` has a
@@ -169,6 +185,7 @@ def plan_orders(
             available=cash - cash_reserve * equity,
             skipped_sells=skipped_sells if release_skipped_sells else (),
             min_notional=min_notional,
+            cash_need=cash_need,
         )
     orders.sort(key=lambda o: (o.quantity > 0, o.symbol))
     return orders
@@ -179,42 +196,49 @@ def fit_to_cash(
     available: float,
     skipped_sells: Sequence[OrderIntent] = (),
     min_notional: float = 0.0,
+    cash_need: CashNeed | None = None,
 ) -> list[OrderIntent]:
     """Make the buys of a plan payable by ``available`` plus its sells.
 
     ``available`` is the cash the buys may spend before any sell (the cash less
-    the reserve); the sells are executed first, so their proceeds count. When
-    the buys exceed it, two steps, in order:
+    the reserve); the sells are executed first, so their proceeds count.
+    ``cash_need`` gives what each order may consume in the worst case (positive
+    for a buy, negative for a sell); by default its value at the reference
+    price. The plan fits when the sum over its orders stays within
+    ``available``. When it does not, two steps, in order:
 
     1. sells that the band skipped are released, the largest first, until the
        buys fit: they move an overweight line back to its target, so the money
        comes from where the plan wanted less, not from the line it wanted more;
     2. if that is not enough, every buy is scaled by the same factor and
        rounded down to whole shares, and a buy left under ``min_notional`` (or
-       at zero) is dropped.
+       at zero) is dropped. A cost that does not scale with the quantity (a
+       minimum commission) can leave the scaled buys above the budget: the
+       largest buy then loses one share at a time until they fit.
 
-    Rounding down keeps the scaled total within the factor, so the result
-    never spends more than ``available`` plus the sells. A plan that already
-    fits is returned unchanged.
+    The result never needs more than ``available`` plus the sells. With the
+    default ``cash_need``, rounding down already keeps the scaled total within
+    the factor and the trimming never runs. A plan that already fits is
+    returned unchanged.
     """
+    need = cash_need or reference_cash_need
     orders = list(orders)
 
-    def shortfall() -> float:
-        buys = sum(o.notional for o in orders if o.quantity > 0)
-        sells = sum(o.notional for o in orders if o.quantity < 0)
-        return buys - (available + sells)
+    def spend(items: Sequence[OrderIntent]) -> float:
+        return sum(need(o.symbol, o.quantity, o.price) for o in items)
 
-    if shortfall() <= 1e-9:
+    if spend(orders) - available <= 1e-9:
         return orders
     for sell in sorted(skipped_sells, key=lambda o: (-o.notional, o.symbol)):
         orders.append(sell)
-        if shortfall() <= 1e-9:
+        if spend(orders) - available <= 1e-9:
             return orders
     sells = [o for o in orders if o.quantity < 0]
     buys = [o for o in orders if o.quantity > 0]
-    budget = available + sum(o.notional for o in sells)
-    total = sum(o.notional for o in buys)
-    factor = max(0.0, budget) / total
+    if not buys:
+        return sells
+    budget = available - spend(sells)
+    factor = max(0.0, budget) / spend(buys)
     kept: list[OrderIntent] = []
     for o in buys:
         quantity = math.floor(o.quantity * factor)
@@ -223,4 +247,12 @@ def fit_to_cash(
         kept.append(
             OrderIntent(o.symbol, quantity, o.price, o.current_weight, o.target_weight)
         )
+    while kept and spend(kept) - budget > 1e-9:
+        i = max(range(len(kept)), key=lambda k: (kept[k].notional, kept[k].symbol))
+        o = kept[i]
+        quantity = o.quantity - 1
+        if quantity <= 0 or quantity * o.price < min_notional:
+            del kept[i]
+        else:
+            kept[i] = OrderIntent(o.symbol, quantity, o.price, o.current_weight, o.target_weight)
     return sells + kept

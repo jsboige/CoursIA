@@ -75,6 +75,18 @@ PILOT_ABSORBED_LOT_12856 = frozenset({
     # publiait son verdict en `neutral` et un doublon de cle source a
     # atteint `main` sans etre signale (constat de #29359).
     "rename-ledger integrity (union merge guard)",
+    # DOUZIEME garde du lot pilote absorbe (#24224, 2026-12-01) :
+    # `check-nav-coverage (advisory, #24224)` -- troisieme garde de navigation
+    # (deficit de BARRE par dossier), advisory, borne au diff
+    # (`--diff-base`). Son workflow d'origine
+    # (`notebook-nav-coverage-advisory.yml`) ne porte QUE le declencheur
+    # `workflow_dispatch` : le declencheur `pull_request` n'a jamais ete
+    # pose sur ce workflow (le garde est ne ABSORBE, donc la voie rapide
+    # execute son argv ; un `pull_request` l'aurait double). L'absorption
+    # n'exige donc AUCUN retrait de declencheur ici -- contrairement aux
+    # gardes de la tranche 1, dont le workflow portait `pull_request`
+    # avant absorption.
+    "check-nav-coverage (advisory, #24224)",
 })
 
 

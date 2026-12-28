@@ -1,13 +1,13 @@
 # Lane claim protocol — le claim vit sur l'issue GitHub, pas sur le dashboard
 
-S'applique à tous les agents du cluster CoursIA (workers `po-*` + coordinateur `ai-01`), sur les deux workspaces. **Détail** : [docs/reference/lane-claim-detail.md](../../docs/reference/lane-claim-detail.md) — incident fondateur #9774, organe PR #9775, déviations sémantiques #12740, tie-break #10223.
+S'applique à tous les agents du cluster CoursIA (workers `po-*` + coordinateur `ai-01`), sur les deux workspaces. **Détail** : [docs/reference/lane-claim-detail.md](../../docs/reference/lane-claim-detail.md).
 
 ## Règle HARD — côté worker
 
-0. **Lire l'issue EN ENTIER avant tout geste** (claim, vérification, livraison, dossier de clôture) : le body, puis **tous** les commentaires dans l'ordre (`gh issue view N --comments`). Un `Concern` du user resté sans réponse passe **avant** le claim : la première réponse de la lane le cite et dit comment le grain en tient compte. **Motif** (mandat user du 2026-10-09) : la lecture coûte peu ; ce qui coûte, ce sont les tours supplémentaires et les tokens de sortie qu'une lecture partielle fait payer ensuite. Incident fondateur : #19898, où un claim et une vérification ont été posés sous un Concern qui cadrait la dimension sensible de l'issue, sans le traiter ; six issues étaient dans le même cas.
+0. **Lire l'issue EN ENTIER avant tout geste** (claim, vérification, livraison, dossier de clôture) : le body, puis **tous** les commentaires dans l'ordre (`gh issue view N --comments`). Un `Concern` du user resté sans réponse passe **avant** le claim : la première réponse de la lane le cite et dit comment le grain en tient compte. Motif et incident fondateur (#19898) : [détail](../../docs/reference/lane-claim-detail.md#slim-29600-lecture-entiere).
 1. **Avant d'ÉDITER un fichier** pour un grain rattaché à une issue #N : vérifier les claims — `python scripts/check_lane_claim.py N` (détection de péremption **active par défaut** `--stale-threshold 48`, cf. #12751). Un `[CLAIMED]` d'une **autre lane** non levé → ne pas commencer, piocher ailleurs. Le check précède l'**édition**, pas le push (L898 durci).
 2. **Poser son claim sur l'issue** : `gh issue comment N --body "[CLAIMED] lane <machine:workspace> — <intention en une ligne>"`. Pas de timestamp dans le corps : le `createdAt` serveur fait foi.
-   - **Amender le scope** : `[CLAIMED-AMEND] lane <machine:workspace> -- paths: <scope corrigé COMPLET>` (même ligne). Sémantique #13022 : événement **open remplaçant**. Un amend **sans** clause `paths:` repasse la claim en **epic-wide** (fail-CLOSED, cf. #11703 incident fondateur).
+   - **Amender le scope** : `[CLAIMED-AMEND] lane <machine:workspace> -- paths: <scope corrigé COMPLET>` (même ligne). Sémantique #13022 : événement **open remplaçant**. Un amend **sans** clause `paths:` repasse la claim en **epic-wide** (fail-CLOSED).
 3. **Tout timestamp rédigé est en UTC explicite.** Le suffixe `Z` sur une heure locale est proscrit. En cas de conflit, l'ordering par `createdAt` serveur **l'emporte toujours** sur un stamp de corps.
 4. Le dashboard **garde le récit de cycle** (`[CLAIMED]` informatif y reste bienvenu) ; il **cesse d'être le registre de verrous** — seul le commentaire d'issue fait foi cross-lane.
 
@@ -24,7 +24,7 @@ Le détail et les alternatives écartées sont consignés dans [lane-claim-detai
 ## Règle HARD — côté coordinateur (ai-01)
 
 5. **Poser le `[CLAIMED]` au dispatch** (commentaire d'issue au nom de la lane servie), sans attendre que le worker le pose au démarrage : la fenêtre décision → claim est celle du coordinateur à couvrir.
-6. **Partitionner explicitement par fichier** dès que plusieurs lanes convergent sur une même cible (précédent : `HashlifeCorrectness.lean` sur #6724). Syntaxe : `paths: glob1, glob2` — sans clause, le claim reste **epic-wide**. Détail partitionnement : [docs/reference/lane-claim-detail.md](../../docs/reference/lane-claim-detail.md#partitionnement-par-fichier-10419-11755).
+6. **Partitionner explicitement par fichier** dès que plusieurs lanes convergent sur une même cible. Syntaxe : `paths: glob1, glob2` — sans clause, le claim reste **epic-wide**. Détail partitionnement : [docs/reference/lane-claim-detail.md](../../docs/reference/lane-claim-detail.md#partitionnement-par-fichier-10419-11755).
 7. **Lire les DEUX dashboards avant de provisionner** (R3 [coordinator-discipline.md](coordinator-discipline.md)) — nécessaire mais insuffisant seul : il ne couvre pas la fenêtre inter-cycle, d'où les points 5-6.
 
 ## Forme canonique de la clause `paths:` (résumé)

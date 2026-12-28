@@ -30,8 +30,11 @@ from ict.mixed_state import (
 
 
 class TestMSPMess3Canonical:
-    """Spec : Marzen & Crutchfield 2017 — la MSP du Mess3 a 3^k croyances
-    distinctes jusqu'a profondeur k (alphabet ternaire)."""
+    """Contrat du banc :class:`Mess3Canonical` : la MSP a 3^k croyances
+    distinctes jusqu'a profondeur k (alphabet ternaire).
+
+    Ce banc n'est pas le Mess3 de Marzen & Crutchfield 2017 (cf.
+    :class:`ict.bench_factorise.Mess3Marzen`)."""
 
     def test_depth0_single_prior(self):
         msp = msp_mess3(max_depth=1)

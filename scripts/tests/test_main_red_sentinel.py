@@ -294,8 +294,12 @@ def test_le_rapport_combine_les_quatre_vues():
             return {"workflow_runs": runs}
         return commits
 
+    def fake_checks(repo, sha):
+        return []
+
     report = mrs.sentinel_report(repo="o/r", workflow="w.yml", branch="main",
-                                 fetch=fake_fetch)
+                                 fetch=fake_fetch, guard_names={},
+                                 fetch_checks=fake_checks)
     assert report["verdict"] == mrs.RED
     assert report["first_red_commit"]["sha"] == "c2"
     assert report["coverage"]["taux_verdict_pct"] == 100.0
@@ -432,3 +436,149 @@ def test_cli_ne_present_pas_un_rouge_non_apparente_comme_premier(monkeypatch, ca
     assert "candidat rouge observé" in output
     assert "filiation premier-parent non verifiee" in output
     assert "premier commit rouge" not in output
+
+
+# --- gardes bloquantes de la voie rapide ------------------------------------
+#
+# Angle mort mesure le 29/11 par le coordinateur (#24828) : la sentinelle ne
+# lisait que `Scripts Tests (CPU)`. Un `main` rouge sur une garde bloquante
+# de la voie rapide ne produit ni retenue ni issue `[main-red]`. Les tests
+# ci-dessous prouvent que la garde rouge est nommee, et qu'une garde qui ne
+# publie rien n'est jamais lue comme un vert.
+
+
+def _check(check_id, name, conclusion, started="2026-12-01T10:00:00Z"):
+    return {"id": check_id, "name": name, "conclusion": conclusion,
+            "status": "completed", "started_at": started}
+
+
+def test_une_garde_bloquante_rouge_est_nommee_meme_si_le_workflow_est_vert():
+    """Le rouge d'une garde bloquante est un rouge de `main`.
+
+    Le workflow de tests est vert sur le meme commit : sans la lecture des
+    gardes, ce commit se lirait vert.
+    """
+    commits = [_commit("c2", "vert mais garde rouge"), _commit("c1", "vert")]
+    link_first_parent(commits)
+    runs = [
+        _run(2, "c2", "success", "2026-12-01T10:00:00Z", "2026-12-01T10:10:00Z"),
+        _run(1, "c1", "success", "2026-11-30T23:00:00Z", "2026-11-30T23:10:00Z"),
+    ]
+
+    def fake_fetch(path):
+        if "actions/workflows" in path:
+            return {"workflow_runs": runs}
+        return commits
+
+    def fake_checks(repo, sha):
+        if sha == "c2":
+            return [_check(11, "garde-bloquante", "failure")]
+        return []
+
+    report = mrs.sentinel_report(repo="o/r", workflow="w.yml", branch="main",
+                                 fetch=fake_fetch,
+                                 guard_names={"garde-bloquante": None},
+                                 fetch_checks=fake_checks)
+    assert report["verdict"] == mrs.GREEN
+    assert report["verdict_gardes_bloquantes"] == mrs.RED
+    assert report["verdict_complet"] == mrs.RED
+    assert report["first_red_guard_commit"]["sha"] == "c2"
+    assert report["first_red_guard_commit"]["gardes_rouges"] == ["garde-bloquante"]
+    assert report["blocking"]["commits_avec_garde_bloquante_rouge"] == [
+        {"sha": "c2", "subject": "vert mais garde rouge",
+         "gardes_rouges": ["garde-bloquante"]}]
+
+
+def test_une_garde_bloquante_verte_ne_empoisonne_pas_le_verdict():
+    commits = [_commit("c1", "tout vert")]
+
+    def fake_fetch(path):
+        if "actions/workflows" in path:
+            return {"workflow_runs": []}
+        return commits
+
+    def fake_checks(repo, sha):
+        return [_check(11, "garde-bloquante", "success")]
+
+    report = mrs.sentinel_report(repo="o/r", workflow="w.yml", branch="main",
+                                 fetch=fake_fetch,
+                                 guard_names={"garde-bloquante": None},
+                                 fetch_checks=fake_checks)
+    assert report["verdict_gardes_bloquantes"] == mrs.GREEN
+    # Le verdict complet ne herite PAS du vert d'une garde : le workflow, lui,
+    # n'a rien dit sur ce commit. Une garde verte ne fait pas un `main` vert.
+    assert report["verdict"] == mrs.UNKNOWN
+    assert report["verdict_complet"] == mrs.UNKNOWN
+    assert report["blocking"]["commits_avec_garde_bloquante_rouge"] == []
+
+
+def test_une_garde_qui_ne_publie_rien_ne_vaut_pas_un_vert():
+    """Absence de publication n'est pas un vert : le commit reste sans verdict.
+
+    C'est la mesure du trou : sur `main`, la plupart des gardes bloquantes
+    ne publient rien (mesure du 2026-12-01 : 5 sur 70).
+    """
+    commits = [_commit("c1", "rien sur les gardes")]
+
+    def fake_fetch(path):
+        if "actions/workflows" in path:
+            return {"workflow_runs": []}
+        return commits
+
+    def fake_checks(repo, sha):
+        return []
+
+    report = mrs.sentinel_report(repo="o/r", workflow="w.yml", branch="main",
+                                 fetch=fake_fetch,
+                                 guard_names={"garde-bloquante": None},
+                                 fetch_checks=fake_checks)
+    assert report["verdict_gardes_bloquantes"] == mrs.UNKNOWN
+    assert report["blocking"]["gardes_bloquantes_registre"] == 1
+    assert report["blocking"]["gardes_bloquantes_publiees"] == 0
+    assert report["blocking"]["taux_publication_pct"] == 0.0
+
+
+def test_le_check_run_le_plus_recent_gagne_pour_un_meme_nom():
+    """Meme regle que `merge_ready._scripts_tests_check` : le plus recent."""
+    checks = [_check(1, "g", "failure", "2026-12-01T10:00:00Z"),
+              _check(2, "g", "success", "2026-12-01T11:00:00Z")]
+    etats = mrs.blocking_states(checks, {"g": None})
+    assert etats["g"]["state"] == mrs.GREEN
+    etats = mrs.blocking_states(list(reversed(checks)), {"g": None})
+    assert etats["g"]["state"] == mrs.GREEN
+
+
+def test_une_garde_non_bloquante_ne_compose_pas_un_rouge():
+    """Une garde advisory echoue en `neutral` : ce n'est pas un rouge de code."""
+    checks = [_check(1, "g", "failure")]
+    etats = mrs.blocking_states(checks, {})
+    assert etats == {}
+
+
+def test_fetch_check_runs_lit_toutes_les_pages():
+    """La tete de `main` porte plusieurs centaines de check-runs : une page
+    n'en verrait que 17,6 % d'entre eux (mesure du 2026-12-01 : 568 check-runs
+    sur `86ecc890904e`)."""
+    pages = {
+        "&page=1": {"total_count": 2, "check_runs": [_check(1, "a", "success")]},
+        "&page=2": {"total_count": 2, "check_runs": [_check(2, "b", "success")]},
+    }
+
+    def fake_fetch(path):
+        for cle, payload in pages.items():
+            if cle in path:
+                return payload
+        raise AssertionError("page inattendue : {}".format(path))
+
+    rows = mrs.fetch_check_runs("o/r", "sha", fetch=fake_fetch)
+    assert [row["id"] for row in rows] == [1, 2]
+
+
+def test_les_noms_des_gardes_bloquantes_viennent_du_registre():
+    """Source unique : le registre de la voie rapide, jamais une copie."""
+    gardes = mrs.blocking_guard_names()
+    assert gardes, "le registre doit declarer des gardes bloquantes"
+    assert all(isinstance(nom, str) and nom for nom in gardes)
+    attendues = {g.name for g in mrs.registry_guards()
+                 if getattr(g, "blocking", False)}
+    assert set(gardes) == attendues

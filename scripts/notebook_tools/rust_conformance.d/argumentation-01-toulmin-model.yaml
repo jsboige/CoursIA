@@ -1,6 +1,9 @@
 # Conformite differentielle de Argumentation-01-Toulmin-Model (portage Rust, issue #27927, spec Rust std lot).
-# Les deux carnets ont exactement la meme structure 19 cellules (meme indices) :
-# les cotes se correspondent par index. Cote Rust = evcxr + std seul (aucun :dep).
+# Les deux carnets partagent les cellules 0-10 (memes indices). Depuis l'integration des
+# rendus de TP (#28872), le carnet Python porte deux exemples guides credites et deux
+# exercices de remplacement (23 cellules) : ses stubs d'exercice sont en 14, 18 et 20,
+# ceux du jumeau Rust (19 cellules) restent en 12, 14 et 16. Divergence attestee dans
+# twin_pairs.d. Cote Rust = evcxr + std seul (aucun :dep).
 # Le cote C# n'existe pas pour cette serie (ArgumentAnalysis est Python + Rust seulement,
 # motif : pas de jumeau C# dans le depot).
 # Egalite stricte du texte partout (spec : aucune sortie flottante, aucun chronometre) ;
@@ -94,7 +97,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 14
           pattern: "Exercice 1 a completer\\."
           transform: text
         rust:
@@ -107,7 +110,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 18
           pattern: "Exercice 2 a completer\\."
           transform: text
         rust:
@@ -120,7 +123,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 20
           pattern: "Exercice 3 a completer\\."
           transform: text
         rust:

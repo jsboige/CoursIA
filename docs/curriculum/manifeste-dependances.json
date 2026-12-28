@@ -1,16 +1,16 @@
 {
   "schema_version": 2,
-  "generated_from": "3a96d684435bbd8422519444cf83d153d8945235",
+  "generated_from": "c25da908a5a64c3bb78d59427eccf9ba0a73d23c",
   "policy": "scripts/notebook_tools/dependency_manifest_policy.json",
   "counts": {
-    "tracked_files": 19758,
-    "notebooks": 2261,
-    "dependency_files": 52,
-    "curriculum_dependency_files": 45,
+    "tracked_files": 20221,
+    "notebooks": 2314,
+    "dependency_files": 53,
+    "curriculum_dependency_files": 46,
     "infra_dependency_files": 7,
-    "groups": 292,
-    "series": 16,
-    "included": 77,
+    "groups": 296,
+    "series": 17,
+    "included": 80,
     "conflicts": 48,
     "version_normalization_fallbacks": 0
   },
@@ -63,9 +63,9 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        "python3": 1
+        "python3": 2
       },
-      "notebook_count": 1,
+      "notebook_count": 2,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -84,6 +84,45 @@
       "verdict": "inclus",
       "service_optionnel": false,
       "motifs": [],
+      "gaps": [],
+      "packages": []
+    },
+    {
+      "group": "MyIA.AI.Notebooks/BioMedecine/Sequences",
+      "series": "BioMedecine",
+      "subseries": "Sequences",
+      "kernel_families": [
+        "Python"
+      ],
+      "kernel_families_source": "direct",
+      "kernelspecs": {
+        "python3": 2
+      },
+      "notebook_count": 2,
+      "dependency_files": [],
+      "package_count": 0,
+      "requires_python": "",
+      "requires_python_source": "",
+      "requires_python_constraints": [],
+      "needs": {
+        "gpu": false,
+        "gpu_notebooks": [],
+        "api_key_count": 0,
+        "network_services": [],
+        "local_endpoints": [],
+        "service_call_count": 2,
+        "dynamic_service_calls": 2,
+        "companion_files": []
+      },
+      "verdict": "inclus",
+      "service_optionnel": false,
+      "motifs": [
+        {
+          "origin": "mesure",
+          "policy": "dynamic_service_calls",
+          "text": "appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 2"
+        }
+      ],
       "gaps": [],
       "packages": []
     },
@@ -478,14 +517,14 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 59,
+        ".net-csharp": 62,
         "coursia-ml-training": 3,
         "gametheory-wsl": 2,
         "lean4-wsl": 10,
         "python3": 65,
         "rust": 14
       },
-      "notebook_count": 153,
+      "notebook_count": 156,
       "dependency_files": [
         "MyIA.AI.Notebooks/GameTheory/requirements.txt"
       ],
@@ -557,15 +596,17 @@
       "kernel_families": [
         "Python",
         "Rust",
+        ".NET",
         "autre"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
+        ".net-csharp": 2,
         "lean4-wsl": 1,
         "python3": 4,
         "rust": 1
       },
-      "notebook_count": 6,
+      "notebook_count": 8,
       "dependency_files": [],
       "package_count": 20,
       "requires_python": "",
@@ -751,13 +792,13 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 10,
+        ".net-csharp": 11,
         "lean4-wsl": 1,
         "python3": 11,
         "python3-wsl": 1,
         "rust": 4
       },
-      "notebook_count": 27,
+      "notebook_count": 28,
       "dependency_files": [],
       "package_count": 20,
       "requires_python": "",
@@ -1770,12 +1811,13 @@
           "orchestrateur GenAI / Whisper API"
         ],
         "local_endpoints": [
+          "127.0.0.1:8198",
           "localhost:8190",
           "localhost:8191",
           "localhost:8197"
         ],
-        "service_call_count": 16,
-        "dynamic_service_calls": 16,
+        "service_call_count": 17,
+        "dynamic_service_calls": 17,
         "companion_files": [
           "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/fishaudio_client.py",
           "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/narration.py",
@@ -1805,7 +1847,7 @@
         {
           "origin": "mesure",
           "policy": "dynamic_service_calls",
-          "text": "appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 16"
+          "text": "appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 17"
         }
       ],
       "gaps": [],
@@ -3682,9 +3724,9 @@
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 2,
-        "python3": 8
+        "python3": 9
       },
-      "notebook_count": 10,
+      "notebook_count": 11,
       "dependency_files": [],
       "package_count": 79,
       "requires_python": "",
@@ -6274,15 +6316,15 @@
           "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/10-RAG-Visuel-Embedding-Conjoint.ipynb",
           "MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/11-Alignement-Representationnel-Cross-Modal.ipynb"
         ],
-        "api_key_count": 4,
+        "api_key_count": 2,
         "network_services": [],
         "local_endpoints": [
           "localhost:6333",
           "localhost:9001",
           "localhost:9917"
         ],
-        "service_call_count": 33,
-        "dynamic_service_calls": 33,
+        "service_call_count": 34,
+        "dynamic_service_calls": 34,
         "companion_files": []
       },
       "verdict": "exclu",
@@ -6301,7 +6343,7 @@
         {
           "origin": "mesure",
           "policy": "dynamic_service_calls",
-          "text": "appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 33"
+          "text": "appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 34"
         }
       ],
       "gaps": [],
@@ -7139,11 +7181,11 @@
       "kernelspecs": {
         ".net-csharp": 4,
         "coursia-ml-training": 2,
-        "python3": 39,
+        "python3": 40,
         "python3-coursia2": 1,
         "rust": 1
       },
-      "notebook_count": 47,
+      "notebook_count": 48,
       "dependency_files": [
         "MyIA.AI.Notebooks/GenAI/Texte/requirements-structured-outputs.txt"
       ],
@@ -7178,8 +7220,8 @@
           "localhost:8000",
           "localhost:8080"
         ],
-        "service_call_count": 41,
-        "dynamic_service_calls": 37,
+        "service_call_count": 43,
+        "dynamic_service_calls": 38,
         "companion_files": [
           "MyIA.AI.Notebooks/GenAI/00-GenAI-Environment/param_guard.py",
           "MyIA.AI.Notebooks/GenAI/Texte/structured_outputs_core.py",
@@ -7209,7 +7251,7 @@
         {
           "origin": "mesure",
           "policy": "dynamic_service_calls",
-          "text": "appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 37"
+          "text": "appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 38"
         }
       ],
       "gaps": [
@@ -7948,12 +7990,12 @@
       "needs": {
         "gpu": true,
         "gpu_notebooks": [
-          "MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-1-HunyuanVideo-Generation.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-1-Generation-Video-Locale.ipynb",
           "MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-2-Generation-Video-Legere.ipynb",
           "MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-3-Wan-Video-Generation.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-4-SVD-Image-to-Video.ipynb",
+          "MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-4-Image-to-Video-Diffusion.ipynb",
           "MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-5-Video-Audio-Conjoint.ipynb",
-          "MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-7-CogVideoX-Text-to-Video.ipynb"
+          "MyIA.AI.Notebooks/GenAI/Video/02-Advanced/02-7-Text-to-Video-Poids-Ouverts.ipynb"
         ],
         "api_key_count": 3,
         "network_services": [
@@ -8934,13 +8976,13 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 28,
+        ".net-csharp": 30,
         "coursia-ml-training": 1,
         "coursia-py313": 1,
-        "python3": 30,
-        "rust": 7
+        "python3": 33,
+        "rust": 9
       },
-      "notebook_count": 67,
+      "notebook_count": 74,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -8976,10 +9018,10 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 8,
+        ".net-csharp": 9,
         "python3": 13
       },
-      "notebook_count": 21,
+      "notebook_count": 22,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -9057,9 +9099,9 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 2
+        ".net-csharp": 3
       },
-      "notebook_count": 2,
+      "notebook_count": 3,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -9125,13 +9167,15 @@
       "series": "InformationCalcul",
       "subseries": "SignalProcessing",
       "kernel_families": [
-        "Python"
+        "Python",
+        ".NET"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
+        ".net-csharp": 1,
         "python3": 4
       },
-      "notebook_count": 4,
+      "notebook_count": 5,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -9886,9 +9930,14 @@
         "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/requirements.txt"
       ],
       "package_count": 25,
-      "requires_python": "",
-      "requires_python_source": "",
-      "requires_python_constraints": [],
+      "requires_python": ">=3.13",
+      "requires_python_source": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Orchestration-d-Agents/pyproject.toml [tool.coursia.pinned_env.requires-python]",
+      "requires_python_constraints": [
+        {
+          "field": "tool.coursia.pinned_env.requires-python",
+          "constraint": ">=3.13"
+        }
+      ],
       "needs": {
         "gpu": false,
         "gpu_notebooks": [],
@@ -10313,17 +10362,17 @@
       "series": "Physique",
       "subseries": "Chaines",
       "kernel_families": [
-        "Python",
         ".NET",
+        "Python",
         "Rust"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 11,
+        ".net-csharp": 14,
         "python3": 16,
         "rust": 7
       },
-      "notebook_count": 34,
+      "notebook_count": 37,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -10462,10 +10511,10 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 3,
+        ".net-csharp": 4,
         "python3": 5
       },
-      "notebook_count": 8,
+      "notebook_count": 9,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -10646,14 +10695,16 @@
       "subseries": "Applications",
       "kernel_families": [
         "Python",
-        "autre"
+        "autre",
+        ".NET"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
+        ".net-csharp": 2,
         "lean4-wsl-perc": 2,
         "python3": 6
       },
-      "notebook_count": 8,
+      "notebook_count": 10,
       "dependency_files": [],
       "package_count": 14,
       "requires_python": "",
@@ -11390,9 +11441,9 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 1
+        ".net-csharp": 2
       },
-      "notebook_count": 1,
+      "notebook_count": 2,
       "dependency_files": [],
       "package_count": 50,
       "requires_python": "",
@@ -19906,10 +19957,10 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 11,
+        ".net-csharp": 12,
         "python3": 28
       },
-      "notebook_count": 39,
+      "notebook_count": 40,
       "dependency_files": [
         "MyIA.AI.Notebooks/RL/requirements.txt"
       ],
@@ -20033,6 +20084,98 @@
       ]
     },
     {
+      "group": "MyIA.AI.Notebooks/RL/gateway",
+      "series": "RL",
+      "subseries": "gateway",
+      "kernel_families": [
+        "Python"
+      ],
+      "kernel_families_source": "direct",
+      "kernelspecs": {
+        "python3": 2
+      },
+      "notebook_count": 2,
+      "dependency_files": [
+        "MyIA.AI.Notebooks/RL/gateway/requirements.txt"
+      ],
+      "package_count": 14,
+      "requires_python": "",
+      "requires_python_source": "",
+      "requires_python_constraints": [],
+      "needs": {
+        "gpu": false,
+        "gpu_notebooks": [],
+        "api_key_count": 0,
+        "network_services": [],
+        "local_endpoints": [],
+        "service_call_count": 0,
+        "dynamic_service_calls": 0,
+        "companion_files": [
+          "MyIA.AI.Notebooks/RL/gateway/mdp_policy_iteration_core.py",
+          "MyIA.AI.Notebooks/RL/gateway/mdp_value_iteration_core.py"
+        ]
+      },
+      "verdict": "exclu",
+      "service_optionnel": false,
+      "motifs": [
+        {
+          "origin": "declaration",
+          "policy": "heavy_distributions",
+          "text": "taille : distribution(s) lourde(s) hors image CPU legere (PyTorch (roues CUDA))"
+        }
+      ],
+      "gaps": [],
+      "packages": [
+        "datasets",
+        "gymnasium",
+        "highway-env",
+        "jupyter-kernel-gateway",
+        "matplotlib",
+        "moviepy",
+        "numpy",
+        "pandas",
+        "pettingzoo",
+        "stable-baselines3",
+        "tokenizers",
+        "torch",
+        "transformers",
+        "trl"
+      ]
+    },
+    {
+      "group": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/CalculScientifique",
+      "series": "SciencesCalcul",
+      "subseries": "Mathematiques",
+      "kernel_families": [
+        "Python"
+      ],
+      "kernel_families_source": "direct",
+      "kernelspecs": {
+        "python3": 1
+      },
+      "notebook_count": 1,
+      "dependency_files": [],
+      "package_count": 0,
+      "requires_python": "",
+      "requires_python_source": "",
+      "requires_python_constraints": [],
+      "needs": {
+        "gpu": false,
+        "gpu_notebooks": [],
+        "api_key_count": 0,
+        "network_services": [],
+        "local_endpoints": [],
+        "service_call_count": 0,
+        "dynamic_service_calls": 0,
+        "companion_files": []
+      },
+      "verdict": "inclus",
+      "service_optionnel": false,
+      "motifs": [],
+      "gaps": [],
+      "packages": []
+    },
+    {
       "group": "MyIA.AI.Notebooks/Search",
       "series": "Search",
       "subseries": "",
@@ -20106,9 +20249,9 @@
         ".net-csharp": 30,
         "lean4-wsl": 1,
         "python3": 29,
-        "rust": 3
+        "rust": 5
       },
-      "notebook_count": 63,
+      "notebook_count": 65,
       "dependency_files": [
         "MyIA.AI.Notebooks/Search/Part1-Foundations/requirements-automata.txt"
       ],
@@ -20189,9 +20332,9 @@
       "kernelspecs": {
         ".net-csharp": 10,
         "python3": 10,
-        "rust": 2
+        "rust": 4
       },
-      "notebook_count": 22,
+      "notebook_count": 24,
       "dependency_files": [],
       "package_count": 22,
       "requires_python": "",
@@ -20257,11 +20400,11 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 25,
+        ".net-csharp": 26,
         "python3": 30,
         "rust": 5
       },
-      "notebook_count": 60,
+      "notebook_count": 61,
       "dependency_files": [],
       "package_count": 22,
       "requires_python": "",
@@ -20392,9 +20535,9 @@
       "kernel_families_source": "direct",
       "kernelspecs": {
         ".net-csharp": 10,
-        "rust": 1
+        "rust": 3
       },
-      "notebook_count": 11,
+      "notebook_count": 13,
       "dependency_files": [],
       "package_count": 26,
       "requires_python": "",
@@ -20586,9 +20729,9 @@
         ".net-csharp": 20,
         "lean4-wsl": 1,
         "python3": 21,
-        "rust": 9
+        "rust": 11
       },
-      "notebook_count": 51,
+      "notebook_count": 53,
       "dependency_files": [
         "MyIA.AI.Notebooks/Sudoku/requirements.txt"
       ],
@@ -20869,19 +21012,19 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 4,
+        ".net-csharp": 5,
         "global-3.13": 1,
         "lean4-wsl": 16,
         "lean4-wsl-conway": 1,
         "lean4-wsl-groth16200": 1,
         "lean4-wsl-linear": 1,
         "leandojo-v2": 1,
-        "python3": 20,
+        "python3": 22,
         "python3-lean": 8,
         "python3-wsl": 3,
         "rust": 2
       },
-      "notebook_count": 58,
+      "notebook_count": 61,
       "dependency_files": [
         "MyIA.AI.Notebooks/SymbolicAI/Lean/requirements.txt"
       ],
@@ -20977,13 +21120,15 @@
       "series": "SymbolicAI",
       "subseries": "Lean",
       "kernel_families": [
+        "autre",
         "Python"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
+        "lean4-wsl": 1,
         "python3": 1
       },
-      "notebook_count": 1,
+      "notebook_count": 2,
       "dependency_files": [],
       "package_count": 6,
       "requires_python": "",
@@ -21074,10 +21219,10 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        "lean4-wsl": 4,
-        "python3": 3
+        "lean4-wsl": 5,
+        "python3": 4
       },
-      "notebook_count": 7,
+      "notebook_count": 9,
       "dependency_files": [],
       "package_count": 6,
       "requires_python": "",
@@ -21298,11 +21443,11 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 1,
+        ".net-csharp": 2,
         "python3": 6,
         "python3-lean": 1
       },
-      "notebook_count": 8,
+      "notebook_count": 9,
       "dependency_files": [
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-02-Invariants-Python-requirements-legacy.txt",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/Noeuds/KNOTS-02-Invariants-Python-requirements.txt",
@@ -21707,12 +21852,12 @@
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 3,
+        ".net-csharp": 4,
         "lean4-wsl": 1,
         "python3": 4,
         "rust": 1
       },
-      "notebook_count": 9,
+      "notebook_count": 10,
       "dependency_files": [],
       "package_count": 9,
       "requires_python": "",
@@ -21965,9 +22110,9 @@
       "kernelspecs": {
         ".net-csharp": 24,
         "python3": 25,
-        "rust": 4
+        "rust": 5
       },
-      "notebook_count": 53,
+      "notebook_count": 54,
       "dependency_files": [
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/requirements.txt"
       ],
@@ -22105,9 +22250,9 @@
       "kernelspecs": {
         ".net-csharp": 15,
         "python3": 15,
-        "rust": 2
+        "rust": 3
       },
-      "notebook_count": 32,
+      "notebook_count": 33,
       "dependency_files": [
         "MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/requirements.txt"
       ],
@@ -23018,17 +23163,17 @@
       "series": "cross-series",
       "subseries": "AgentSystems",
       "kernel_families": [
+        ".NET",
         "Python",
-        "Rust",
-        ".NET"
+        "Rust"
       ],
       "kernel_families_source": "direct",
       "kernelspecs": {
-        ".net-csharp": 1,
+        ".net-csharp": 2,
         "python3": 2,
         "rust": 2
       },
-      "notebook_count": 5,
+      "notebook_count": 6,
       "dependency_files": [],
       "package_count": 0,
       "requires_python": "",
@@ -23048,6 +23193,49 @@
       "service_optionnel": false,
       "motifs": [],
       "gaps": [],
+      "packages": []
+    },
+    {
+      "group": "MyIA.AI.Notebooks/cross-series/Evaluation-Livraison",
+      "series": "cross-series",
+      "subseries": "Evaluation-Livraison",
+      "kernel_families": [
+        "Python"
+      ],
+      "kernel_families_source": "direct",
+      "kernelspecs": {
+        "python3": 1
+      },
+      "notebook_count": 1,
+      "dependency_files": [],
+      "package_count": 0,
+      "requires_python": "",
+      "requires_python_source": "",
+      "requires_python_constraints": [],
+      "needs": {
+        "gpu": false,
+        "gpu_notebooks": [],
+        "api_key_count": 0,
+        "network_services": [],
+        "local_endpoints": [
+          "127.0.0.1:5002"
+        ],
+        "service_call_count": 4,
+        "dynamic_service_calls": 4,
+        "companion_files": []
+      },
+      "verdict": "inclus",
+      "service_optionnel": false,
+      "motifs": [
+        {
+          "origin": "mesure",
+          "policy": "dynamic_service_calls",
+          "text": "appel(s) de service dont l'URL n'est pas lisible sur la ligne de l'appel : 4"
+        }
+      ],
+      "gaps": [
+        "pyyaml"
+      ],
       "packages": []
     },
     {
@@ -23480,7 +23668,7 @@
           ],
           "file": "MyIA.AI.Notebooks/RL/requirements.txt",
           "series": "MyIA.AI.Notebooks/RL/PostTraining",
-          "occurrences": 2
+          "occurrences": 3
         }
       ],
       "resolution": {
@@ -23846,7 +24034,7 @@
           ],
           "file": "MyIA.AI.Notebooks/CaseStudies/requirements.txt",
           "series": "MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution",
-          "occurrences": 46
+          "occurrences": 47
         },
         {
           "spec": ">=3.7,<3.11",
@@ -23888,7 +24076,7 @@
           ],
           "file": "MyIA.AI.Notebooks/RL/requirements.txt",
           "series": "MyIA.AI.Notebooks/RL/PostTraining",
-          "occurrences": 2
+          "occurrences": 3
         },
         {
           "spec": ">=2.0,<3",
@@ -23999,7 +24187,7 @@
           ],
           "file": "MyIA.AI.Notebooks/CaseStudies/requirements.txt",
           "series": "MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution",
-          "occurrences": 40
+          "occurrences": 41
         },
         {
           "spec": ">=1.24,<2.5",
@@ -24676,7 +24864,7 @@
           ],
           "file": "MyIA.AI.Notebooks/RL/requirements.txt",
           "series": "MyIA.AI.Notebooks/RL/PostTraining",
-          "occurrences": 2
+          "occurrences": 3
         },
         {
           "spec": ">=2.2.0",
@@ -24782,7 +24970,7 @@
           ],
           "file": "MyIA.AI.Notebooks/RL/requirements.txt",
           "series": "MyIA.AI.Notebooks/RL/PostTraining",
-          "occurrences": 2
+          "occurrences": 3
         }
       ],
       "resolution": {
@@ -24903,7 +25091,7 @@
           ],
           "file": "MyIA.AI.Notebooks/RL/requirements.txt",
           "series": "MyIA.AI.Notebooks/RL/PostTraining",
-          "occurrences": 2
+          "occurrences": 3
         },
         {
           "spec": ">=5.15.0",
@@ -24936,7 +25124,7 @@
           ],
           "file": "MyIA.AI.Notebooks/RL/requirements.txt",
           "series": "MyIA.AI.Notebooks/RL/PostTraining",
-          "occurrences": 2
+          "occurrences": 3
         },
         {
           "spec": ">=1.9.2",

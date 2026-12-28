@@ -116,7 +116,7 @@ Ce notebook porte : différence-en-différences, contrôle synthétique (Synthet
 2. [ ] Au moins un exemple de **refus** (un cas qui ne passe pas la pré-inscription, et pourquoi) est documenté.
 3. [ ] Le document nomme au moins un cas candidat **et le laisse non mesuré** : la sélection des 2-3 cas datables est un grain séparé, qui citera celui-ci.
 4. [ ] **Aucune donnée n'est collectée dans ce grain.** Un livrable contenant des mesures est hors scope, même s'il est bon.
-5. [ ] Le renvoi vers `CausalBridges-07-Quasi-Experimental.ipynb` est un **lien vérifiable** (chemin correct, fichier présent), pas une mention.
+5. [ ] Le renvoi vers le carnet de quasi-expérimentation est un **lien vérifiable** (chemin correct, fichier présent), pas une mention : [`Causalite-07-Quasi-Experimentales-Python.ipynb`](../../Probas/Causalite/Causalite-07-Quasi-Experimentales-Python.ipynb), depuis la sortie de la série vers [`Probas/Causalite/`](../../Probas/Causalite/README.md).
 
 ---
 
@@ -134,4 +134,4 @@ Ce notebook porte : différence-en-différences, contrôle synthétique (Synthet
 - #12680 — humour (cas 1)
 - #12682 — désir (cas 2)
 - #12683 — attachement (cas 3)
-- #12445 — livraison de l'outillage (CausalBridges-07-Quasi-Experimental.ipynb, MERGED)
+- #12445 — livraison de l'outillage (`CausalBridges-07-Quasi-Experimental.ipynb`, MERGED ; carnet devenu `Probas/Causalite/Causalite-07-Quasi-Experimentales-Python.ipynb`)

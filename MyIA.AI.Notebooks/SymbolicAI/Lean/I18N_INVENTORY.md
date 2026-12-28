@@ -512,6 +512,6 @@ sudoku_lean: fr_files=4 en_files=4
 - [GameTheory/LEAN_INVENTORY.md](../../GameTheory/LEAN_INVENTORY.md) — version GameTheory
 - Issue [#4980](https://github.com/jsboige/CoursIA/issues/4980) — parente (open, tranche 1/3)
 - Issue [#1650](https://github.com/jsboige/CoursIA/issues/1650) — EPIC traduction multilingue
-- [`readme-french-first.md`](../../.claude/rules/readme-french-first.md) — convention sister `README.en.md`
+- [`readme-french-first.md`](../../../.claude/rules/readme-french-first.md) — convention sister `README.en.md`
 - PR #6048 (c.356 RepeatedGames root bilingue FR+EN) — convention ratifiée
 - PR #6040 (c.357 Lean regroupement SocialChoice) — multi-lib lean_lib pattern
