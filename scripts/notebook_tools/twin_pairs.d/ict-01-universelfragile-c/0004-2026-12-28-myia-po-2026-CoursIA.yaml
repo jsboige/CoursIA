@@ -1,0 +1,14 @@
+date: '2026-12-28'
+by: myia-po-2026:CoursIA
+python_sha: a0b1b8e36eb074c4c42cef249e2703df290ac5f3
+csharp_sha: e7d59d6e3b00763e6c8a02b9365d36498dcac706
+content_python_sha: dd9fe0d6de8be30fc3cead51e14cc207fca8913b1eb7d4ae60cbbb618a6edf08
+content_csharp_sha: 362c1522d427b99fc4bca5e5fd4b4efcb779426c7f397e00c4ccf8296e77c8e9
+reason: 'Tranche JeuDeLaVie (#29533) : commit 9710104fbb reecrit le renvoi au lac
+  deplace dans la cellule 6 des deux cotes (SymbolicAI/Lean/JeuDeLaVie/conway_lean
+  -> SciencesCalcul/Informatique/Automata/conway_lean, source et sortie ; 25 -> 25
+  cellules, aucune autre cellule de code touchee) ; commit e988728991 re-execute le
+  cote C# apres retrait de la jonction .lake/packages : cellule 6 suit le lac deplace,
+  cellule 2 bandeau BCL 10.0.16 -> 10.0.12 (runtime du siege). Relu origin/main ->
+  tete sur les JSON parses : parite semantic inchangee.'
+audit_kind: manual

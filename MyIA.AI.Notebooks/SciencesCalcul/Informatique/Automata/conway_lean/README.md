@@ -1,6 +1,6 @@
 # Conway en Lean — jusqu’où peut-on prédire le Jeu de la Vie ?
 
-[↑ Jeu de la Vie](../README.md) · [Lean](../../README.md) · [English](README.en.md)
+[↑ Jeu de la Vie](../README.md) · [Lean](../../../../SymbolicAI/Lean/README.md) · [English](README.en.md)
 
 Posez trois cellules vivantes côte à côte sur une grille vide. À la génération suivante, la rangée se dresse en colonne. Encore un pas et la rangée revient. Vous connaissez désormais l’état du monde à la millionième génération. Pour y parvenir, vous avez remplacé un million de calculs par une observation sur la période du clignotant.
 
@@ -19,8 +19,8 @@ Pour les lecteurs du Jeu de la Vie, le parcours va de cette expérience à la [q
 | Point de départ | Expérience à tenter | Où retrouver les preuves et leur histoire |
 |---|---|---|
 | [Jeu de la Vie](../README.md) | Prévoir où sera le planeur, puis contrôler la position que rend un moteur rapide. | [Motifs et calcul](https://github.com/jsboige/CoursIA/issues/1647) et [correction de Hashlife](https://github.com/jsboige/CoursIA/issues/2162) |
-| Portrait de Conway en [Python](../../Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb) ou en [C#](../../Lean-16-Conway-Homme-et-Oeuvre-Lean-CSharp.ipynb) | Retrouver un jour de la semaine, décrire les chiffres d’un entier ou programmer avec des fractions. | [Algorithmes](https://github.com/jsboige/CoursIA/issues/1151) et [guide des modules](#modules) |
-| [Kochen–Specker](../../Lean-13-Kochen-Specker-Lean-Python.ipynb) | Essayer d’attribuer une réponse à chaque direction indépendamment de la mesure choisie. | [Théorème du libre arbitre](https://github.com/jsboige/CoursIA/issues/1651) et [voie statistique](../../Lean-13d-CHSH-Indeterminisme-Lean.ipynb) |
+| Portrait de Conway en [Python](../../../../SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb) ou en [C#](../../../../SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-CSharp.ipynb) | Retrouver un jour de la semaine, décrire les chiffres d’un entier ou programmer avec des fractions. | [Algorithmes](https://github.com/jsboige/CoursIA/issues/1151) et [guide des modules](#modules) |
+| [Kochen–Specker](../../../../SymbolicAI/Lean/Lean-13-Kochen-Specker-Lean-Python.ipynb) | Essayer d’attribuer une réponse à chaque direction indépendamment de la mesure choisie. | [Théorème du libre arbitre](https://github.com/jsboige/CoursIA/issues/1651) et [voie statistique](../../../../SymbolicAI/Lean/Lean-13d-CHSH-Indeterminisme-Lean.ipynb) |
 
 ## Parcours principal — De la découverte à l’expérimentation
 
@@ -166,7 +166,7 @@ Le lecteur qui cherche à [reprendre la preuve générale](https://github.com/js
 
 ### Calculer avec des fractions
 
-[GOL-10](../GOL-10-Fractran-Python.ipynb) et [Lean-16b](../../Lean-16b-Conway-FRACTRAN-Lean.ipynb) permettent d’apprendre [FRACTRAN](Conway/Fractran.lean) sans avoir étudié les automates cellulaires. Le programme est une liste ordonnée de fractions. Multipliez l’entier courant par la première fraction qui donne encore un entier. Si aucune ne convient, le programme s’arrête.
+[GOL-10](../GOL-10-Fractran-Python.ipynb) et [Lean-16b](../../../../SymbolicAI/Lean/Lean-16b-Conway-FRACTRAN-Lean.ipynb) permettent d’apprendre [FRACTRAN](Conway/Fractran.lean) sans avoir étudié les automates cellulaires. Le programme est une liste ordonnée de fractions. Multipliez l’entier courant par la première fraction qui donne encore un entier. Si aucune ne convient, le programme s’arrête.
 
 Avec pour seul choix $3/2$, on passe de deux à trois, puis on s’arrête. Recommencez avec douze. Vous obtiendrez dix-huit, puis vingt-sept. Chaque multiplication a retiré un facteur deux et ajouté un facteur trois. C’est en lisant les exposants des nombres premiers comme des registres que l’on passe de ce calcul à l’écriture de programmes.
 
@@ -176,9 +176,9 @@ Dans [FractranLemmas](Conway/FractranLemmas.lean), comparez `fractranStep_empty`
 
 [KochenSpecker.lean](Conway/KochenSpecker.lean) reprend l’argument de Cabello, Estebaranz et García-Alcaine. Il faudrait choisir une direction dans chacun de neuf contextes, avec le même choix de couleur lorsqu’une direction réapparaît. Compter par contexte donne neuf occurrences sélectionnées. Compter par direction donne un nombre pair, puisque chaque direction appartient à deux contextes.
 
-Le [carnet sur le théorème de Conway et Kochen](../../Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb) pose alors la question du déterminisme. [FreeWillTheorem.lean](Conway/FreeWillTheorem.lean) traduit cette contradiction en contrainte sur les fonctions de réponse déterministes. SPIN impose la coloration, TWIN relie les réponses des deux observateurs et la forme de la fonction encode MIN. Lisez la preuve finale pour repérer les hypothèses effectivement utilisées. La condition SPIN du côté d’Alice suffit déjà à obtenir la contradiction dans cet encodage.
+Le [carnet sur le théorème de Conway et Kochen](../../../../SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb) pose alors la question du déterminisme. [FreeWillTheorem.lean](Conway/FreeWillTheorem.lean) traduit cette contradiction en contrainte sur les fonctions de réponse déterministes. SPIN impose la coloration, TWIN relie les réponses des deux observateurs et la forme de la fonction encode MIN. Lisez la preuve finale pour repérer les hypothèses effectivement utilisées. La condition SPIN du côté d’Alice suffit déjà à obtenir la contradiction dans cet encodage.
 
-Une autre voie part du [score CHSH classique](Conway/CHSH.lean), de valeur absolue deux pour les réponses déterministes. Suivez [le mélange de stratégies](Conway/CHSHRandomized.lean), [la borne quantique](Conway/CHSHQuantum.lean) et [le calcul matriciel](Conway/CHSHLandau.lean) avant de revenir au [lien avec les réponses locales](Conway/CHSHFreeWill.lean). Le [carnet de la borne de Tsirelson](../../Lean-13b-CHSH-Tsirelson-Lean.ipynb) étudie la borne 2√2, et [celui de la saturation](../../Lean-13c-CHSH-Landau-Saturation-Lean.ipynb) cherche quelles mesures permettent de l’atteindre.
+Une autre voie part du [score CHSH classique](Conway/CHSH.lean), de valeur absolue deux pour les réponses déterministes. Suivez [le mélange de stratégies](Conway/CHSHRandomized.lean), [la borne quantique](Conway/CHSHQuantum.lean) et [le calcul matriciel](Conway/CHSHLandau.lean) avant de revenir au [lien avec les réponses locales](Conway/CHSHFreeWill.lean). Le [carnet de la borne de Tsirelson](../../../../SymbolicAI/Lean/Lean-13b-CHSH-Tsirelson-Lean.ipynb) étudie la borne 2√2, et [celui de la saturation](../../../../SymbolicAI/Lean/Lean-13c-CHSH-Landau-Saturation-Lean.ipynb) cherche quelles mesures permettent de l’atteindre.
 
 Le [pilote de revue humaine](https://github.com/jsboige/CoursIA/issues/13106) porte d’abord sur CHSH et CHSHQuantum. Aucun avis signé n’est consigné ici. L’acte attendu précise le nom et l’affiliation du relecteur, la date, les modules examinés, les contrôles de structure, de preuve et de traduction, puis le verdict.
 
