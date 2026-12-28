@@ -359,6 +359,50 @@ def test_patch_pair_creates_rust_and_difference():
     assert again == out  # idempotent
 
 
+def test_patch_pair_anchor_ignore_le_bloc_engines():
+    """Le bloc `engines:` porte des cles `python:`/`csharp:` plus indentees.
+
+    L'ancre est la cle de **premier niveau** : sans cela, l'ancrage echouait
+    sur toute entree de paire portant un bloc `engines:` (forme des triplets).
+    """
+    yaml = """- name: TestPage
+  python: MyIA.AI.Notebooks/GameTheory/S/TestPage-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/S/TestPage-CSharp.ipynb
+  engines:
+    python: {engine: "Z3", entry: "z3-solver"}
+    csharp: {engine: "Z3", entry: "NuGet Microsoft.Z3"}
+  known_differences: []
+"""
+    out = analyse.patch_pair(yaml.encode("utf-8"), "MyIA.AI.Notebooks/GameTheory/S/TestPage-Rust.ipynb",
+                             "difference connue, assez longue pour compter.")
+    lines = out.decode("utf-8").split("\n")
+    i = next(k for k, l in enumerate(lines) if l.startswith("  csharp: MyIA"))
+    assert lines[i + 1] == "  rust: MyIA.AI.Notebooks/GameTheory/S/TestPage-Rust.ipynb"
+    assert any(l.startswith("    csharp: {engine:") for l in lines)  # bloc engines intact
+    assert out == analyse.patch_pair(out, "MyIA.AI.Notebooks/GameTheory/S/TestPage-Rust.ipynb", "autre")
+
+
+def test_patch_pair_ajoute_l_entree_engines_rust():
+    """Le schema du registre (#34219) exige `engine` et `entry` pour chaque cote declare.
+
+    L'entree `engines.rust` est donc ecrite dans le bloc `engines:` du registre.
+    """
+    yaml = """- name: TestPage
+  python: MyIA.AI.Notebooks/GameTheory/S/TestPage-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GameTheory/S/TestPage-CSharp.ipynb
+  engines:
+    python: {engine: "Z3", entry: "z3-solver"}
+    csharp: {engine: "Z3", entry: "NuGet Microsoft.Z3"}
+  known_differences: []
+"""
+    rust = {"engine": "Z3", "entry": "crate `z3`"}
+    out = analyse.patch_pair(yaml.encode("utf-8"), "x/Rust.ipynb", "difference connue.", rust)
+    lines = out.decode("utf-8").split("\n")
+    i = next(k for k, l in enumerate(lines) if l.startswith("    csharp: {engine:"))
+    assert lines[i + 1] == '    rust: {"engine": "Z3", "entry": "crate `z3`"}'
+    assert out == analyse.patch_pair(out, "x/Rust.ipynb", "difference connue.", rust)
+
+
 def test_patch_pair_appends_to_block_list():
     yaml = PAIR_YAML.replace("known_differences: []", "known_differences:\n  - \"premiere difference\"")
     out = analyse.patch_pair(yaml.encode("utf-8"), "x/Rust.ipynb", "seconde")
