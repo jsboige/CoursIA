@@ -518,6 +518,7 @@ CoursIA/
     ML/                        Machine Learning (C#, Python)
       ApprentissageSymbolique/ Apprentissage à partir de connaissances (Python, C#, Lean 4)
       ApprentissageParRenforcement/ Apprentissage par renforcement (Python, C#)
+      ApprentissageProfond/ Apprentissage profond (Python, C#, Rust)
     NLP/                       Traitement automatique des langues (Python, C#)
     GenAI/                     IA générative (Python, C#)
       00-GenAI-Environment/ Image/ Audio/ Video/ 3D/ Texte/ SemanticKernel/ AgentFramework/ FineTuning/ PostTraining/
