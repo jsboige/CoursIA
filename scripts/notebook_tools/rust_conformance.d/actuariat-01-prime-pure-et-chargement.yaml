@@ -200,8 +200,12 @@
     - id: lam_sd_jeune
       description: >-
         Écart-type postérieur de lambda pour B_jeune : l'incertitude reste
-        de l'ordre de 0.015 dans les trois inférences.
-      tolerance: 0.002
+        de l'ordre de 0.015 dans les trois inférences. Tolérance 0.005 :
+        les trois jumeaux tirent leurs comptages Poisson avec des générateurs
+        indépendants (graine 7, algorithmes différents) — les sommes observées
+        diffèrent (9 Python, 12 Rust) et l'écart-type exact Gamma(2+s, 220)
+        suit ; 0.002 ne mesurait que le hasard des tirages, pas l'inférence.
+      tolerance: 0.005
       reference: python
       sides:
         python:
