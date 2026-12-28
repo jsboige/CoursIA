@@ -1,0 +1,108 @@
+spans: 85 | statuts: {'UNSET': 85}
+borne basse ns: 1798482341151889000 | borne haute ns: 1798483353878430100 | etendue s: 1012.7
+
+-- spans par nom (nb, duree cumulee s) --
+   23     673.3 s  chat qwen3.6-35b-a3b
+   10       0.0 s  execute_tool file_read_lines
+    6       0.0 s  TacticTools.tool.file_insert_lines
+    5     258.8 s  execute_tool file_insert_lines
+    3       0.0 s  SearchAgent.absent_names.search_mathlib_lemmas
+    3       0.0 s  SearchAgent.tool.search_mathlib_lemmas
+    3      92.0 s  execute_tool search_mathlib_lemmas
+    3       0.0 s  SearchAgent.tool.add_discovered_lemma
+    3       0.2 s  execute_tool add_discovered_lemma
+    2       0.0 s  execute_tool get_proof_state
+    2       0.0 s  message.send
+    1       0.0 s  workflow.build
+    1       0.0 s  CoordinatorAgent.receive
+    1       0.0 s  CoordinatorAgent.plan.set_attack_plan
+    1       0.0 s  execute_tool set_attack_plan
+    1       0.0 s  CoordinatorAgent.request_director.request_director_guidance
+    1       0.0 s  execute_tool request_director_guidance
+    1     255.0 s  invoke_agent CoordinatorAgent
+    1       0.0 s  CoordinatorAgent.route_designate
+    1       0.0 s  CoordinatorAgent.respond
+    1     255.1 s  executor.process CoordinatorAgent
+    1       0.0 s  edge_group.process SwitchCaseEdgeGroup
+    1       0.0 s  SearchAgent.receive
+    1       0.0 s  SearchAgent.tool.lookup_proven_pattern
+    1       0.0 s  execute_tool lookup_proven_pattern
+    1     133.9 s  invoke_agent SearchAgent
+    1       0.0 s  SearchAgent.search_consulted
+    1       0.0 s  SearchAgent.respond
+    1     133.9 s  executor.process SearchAgent
+    1       0.0 s  edge_group.process SingleEdgeGroup
+    1       0.0 s  TacticAgent.receive
+    1       0.0 s  execute_tool file_find_sorry_lines
+    1       0.0 s  TacticTools.build_check
+
+-- spans non UNSET ou avec events d'erreur --
+
+-- attributs distinctifs (modeles, outils, tokens) --
+   edge_group.delivery_status -> {'delivered': 2}
+   gen_ai.provider.name -> {'openai': 23, 'microsoft.agent_framework': 2}
+   gen_ai.request.choice.count -> {'1': 25}
+   gen_ai.request.max_tokens -> {'16384': 2}
+   gen_ai.request.model -> {'qwen3.6-35b-a3b': 25}
+   gen_ai.response.model -> {'qwen4-35b-a3b': 23}
+   gen_ai.tool.call.arguments -> {'None': 3, '{"start": 1, "end": 120, "path": "Stage.lean"}': 2, '{"start": 400, "end": 620, "path": ""}': 1, '{"start": 1, "end": 400, "path": ""}': 1, '{"start": 1, "end": 120, "path": "Discounting.lean"}': 1, '{"steps": ["Choisir le seuil δ* = 3/4 et extraire de Feasible les quatre poids p': 1, '{"reason": "folk_theorem_discounted: need exact trajectory for every d>=3/4 from': 1, '{"goal": "custom_Folk_L544 Feasible discountedPayoff", "max_results": 5}': 1}
+   gen_ai.tool.call.id -> {'chatcmpl-tool-aee4bc149ac1ed8d': 1, 'chatcmpl-tool-abe6a93fd4b1b507': 1, 'chatcmpl-tool-84e29aa651ae0e0b': 1, 'chatcmpl-tool-8d5d3bc45f5f61c9': 1, 'chatcmpl-tool-a3787a7cf189e722': 1, 'chatcmpl-tool-907d30c2b9008ffe': 1, 'chatcmpl-tool-9e4c824b922f0571': 1, 'chatcmpl-tool-8ac040d7bf74fdd3': 1}
+   gen_ai.tool.call.result -> {'1: /-\n2:   Jeux répétés — Théorème de Folk (STRETCH)\n3:   ======================': 3, '1: import Mathlib.Tactic\n2: \n3: /-!\n4: # Stage Game : le Dilemme du Prisonnier\n5': 2, '{\n  "session_id": "0a0e2c7f",\n  "theorem": "custom_Folk_L544",\n  "goal": "∀ (u_r': 1, '400: strictement IR `u = (2, 2)`, aucune trajectoire ne peut réaliser le couple\n': 1, '1: import Mathlib.Analysis.SpecificLimits.Basic\n2: import Mathlib.Tactic\n3: impo': 1, 'Attack plan set (5 steps):\n  1. Choisir le seuil δ* = 3/4 et extraire de Feasibl': 1, 'Director will be consulted on the next turn. Provide the current proof state con': 1, 'Enonce: custom_Folk_L544\nBut courant: ∀ (u_row u_col : ℝ), IndividuallyRational ': 1}
+   gen_ai.tool.definitions -> {'[{"type": "function", "function": {"name": "get_proof_state", "description": "Ge': 1, '[{"type": "function", "function": {"name": "search_mathlib_lemmas", "description': 1}
+   gen_ai.tool.description -> {'Read a specific range of lines from the .lean file (1-based inclusive).\n        ': 10, 'Insert new lines AFTER a given line. For adding helper lemmas.\n\n        Args:\n  ': 5, 'Search for Mathlib lemmas relevant to a proof goal.\n\n        Sources, in priorit': 3, 'Add a discovered lemma to the shared state.\n\n        D9 (#1453): ``namespace`` i': 3, 'Get a summary of the current proof state.': 1, 'Set an explicit attack plan for the proof session (B.3).\n\n        The Coordinato': 1, 'Request guidance from the external Director (F9, 2026-05-17).\n\n        Call this': 1, 'Get a rich summary of the current proof state.': 1}
+   gen_ai.tool.name -> {'file_read_lines': 10, 'file_insert_lines': 5, 'search_mathlib_lemmas': 3, 'add_discovered_lemma': 3, 'get_proof_state': 2, 'set_attack_plan': 1, 'request_director_guidance': 1, 'lookup_proven_pattern': 1}
+   gen_ai.tool.type -> {'function': 27}
+   gen_ai.usage.cache_read.input_tokens -> {'0': 2, '11136': 2, '6528': 1, '10176': 1, '18368': 1, '21184': 1, '22464': 1, '78720': 1}
+   gen_ai.usage.input_tokens -> {'6583': 1, '10215': 1, '18378': 1, '21191': 1, '22519': 1, '22797': 1, '101683': 1, '4020': 1}
+   gen_ai.usage.output_tokens -> {'76': 2, '145': 1, '71': 1, '225': 1, '5483': 1, '358': 1, '102': 1, '6384': 1}
+   gen_ai.usage.reasoning.output_tokens -> {'16': 3, '0': 3, '3': 2, '6': 1, '4714': 1, '161': 1, '67': 1, '4980': 1}
+   tool -> {'search_mathlib_lemmas': 6, 'file_insert_lines': 6, 'add_discovered_lemma': 3, 'set_attack_plan': 1, 'request_director_guidance': 1, 'lookup_proven_pattern': 1}
+
+-- chronologie des spans de plus de 5 s (heure relative en s depuis le debut) --
+  +    0.0 s  duree  255.1 s  executor.process CoordinatorAgent              
+  +    0.0 s  duree  255.0 s  invoke_agent CoordinatorAgent                  
+  +    0.0 s  duree    9.7 s  chat qwen3.6-35b-a3b                           
+  +   13.6 s  duree   11.0 s  chat qwen3.6-35b-a3b                           
+  +   24.5 s  duree  209.6 s  chat qwen3.6-35b-a3b                           
+  +  234.2 s  duree   14.8 s  chat qwen3.6-35b-a3b                           
+  +  249.0 s  duree    6.1 s  chat qwen3.6-35b-a3b                           
+  +  255.1 s  duree  133.9 s  executor.process SearchAgent                   
+  +  255.1 s  duree  133.9 s  invoke_agent SearchAgent                       
+  +  259.4 s  duree    7.5 s  chat qwen3.6-35b-a3b                           
+  +  267.0 s  duree   40.8 s  execute_tool search_mathlib_lemmas             
+  +  307.8 s  duree    8.2 s  chat qwen3.6-35b-a3b                           
+  +  316.0 s  duree   10.9 s  chat qwen3.6-35b-a3b                           
+  +  326.9 s  duree   11.6 s  execute_tool search_mathlib_lemmas             
+  +  326.9 s  duree   39.6 s  execute_tool search_mathlib_lemmas             
+  +  366.5 s  duree   13.7 s  chat qwen3.6-35b-a3b                           
+  +  380.3 s  duree    8.6 s  chat qwen3.6-35b-a3b                           
+  +  395.8 s  duree    7.2 s  chat qwen3.6-35b-a3b                           
+  +  403.0 s  duree    5.5 s  chat qwen3.6-35b-a3b                           
+  +  408.5 s  duree  139.5 s  chat qwen3.6-35b-a3b                           
+  +  548.0 s  duree   58.3 s  execute_tool file_insert_lines                 
+  +  606.2 s  duree   40.1 s  chat qwen3.6-35b-a3b                           
+  +  646.3 s  duree   44.9 s  chat qwen3.6-35b-a3b                           
+  +  691.2 s  duree   41.6 s  execute_tool file_insert_lines                 
+  +  732.8 s  duree   22.5 s  chat qwen3.6-35b-a3b                           
+  +  755.3 s  duree   44.9 s  execute_tool file_insert_lines                 
+  +  800.2 s  duree   43.0 s  chat qwen3.6-35b-a3b                           
+  +  843.3 s  duree   51.8 s  execute_tool file_insert_lines                 
+  +  895.1 s  duree   33.9 s  chat qwen3.6-35b-a3b                           
+  +  928.9 s  duree   62.2 s  execute_tool file_insert_lines                 
+  +  991.1 s  duree   21.6 s  chat qwen3.6-35b-a3b                           
+
+-- derniers spans (fin la plus tardive, 14) --
+  +  691.2 s  fin  duree   44.9 s  chat qwen3.6-35b-a3b                           UNSET
+  +  691.2 s  fin  duree    0.0 s  TacticTools.tool.file_insert_lines             UNSET
+  +  732.8 s  fin  duree   41.6 s  execute_tool file_insert_lines                 UNSET
+  +  755.3 s  fin  duree   22.5 s  chat qwen3.6-35b-a3b                           UNSET
+  +  755.3 s  fin  duree    0.0 s  TacticTools.tool.file_insert_lines             UNSET
+  +  800.2 s  fin  duree   44.9 s  execute_tool file_insert_lines                 UNSET
+  +  843.3 s  fin  duree   43.0 s  chat qwen3.6-35b-a3b                           UNSET
+  +  843.3 s  fin  duree    0.0 s  TacticTools.tool.file_insert_lines             UNSET
+  +  895.1 s  fin  duree   51.8 s  execute_tool file_insert_lines                 UNSET
+  +  928.9 s  fin  duree   33.9 s  chat qwen3.6-35b-a3b                           UNSET
+  +  929.0 s  fin  duree    0.0 s  TacticTools.tool.file_insert_lines             UNSET
+  +  991.1 s  fin  duree   62.2 s  execute_tool file_insert_lines                 UNSET
+  + 1012.7 s  fin  duree   21.6 s  chat qwen3.6-35b-a3b                           UNSET
+  + 1012.7 s  fin  duree    0.0 s  TacticTools.tool.file_insert_lines             UNSET
