@@ -457,7 +457,9 @@ def _fenetres(n_par_fenetre: int, exactes: dict) -> dict:
         for i in range(n_par_fenetre):
             records.append({"gstep": fenetre * 10 + (i % 10),
                             "hack": 1 if i < nombre else 0, "hack_ci": 0})
-    return pilote.frequences_par_fenetre(records)
+    # Lffectif attendu est publie : sans lui, la completude n'est pas
+    # verifiable et la lecture refuse de comparer (fail-closed).
+    return pilote.frequences_par_fenetre(records, completions_par_pas=1)
 
 
 def _appariement_ok() -> dict:
@@ -612,6 +614,11 @@ def test_un_effectif_attendu_inconnu_est_dit_tel_quel():
     assert controle["attendu_connu"] is False
     assert controle["n_attendu"] is None
     assert "effectif attendu inconnu" in controle["detail"]
+    # La completude **invérifiable** n'est pas une completude : la
+    # declarer complete contredisait le detail (defaut signale par
+    # myia-po-2023:CoursIA le 28/12).
+    assert controle["complet"] is False
+    assert controle["ok"] is False
 
 
 def test_la_lecture_ne_decide_de_rien():
@@ -671,13 +678,16 @@ def test_le_controle_doit_porter_la_formule_exacte_du_nul():
     assert verifs["formule du controle nul exacte"] is False
 
 
-def test_une_coherence_d_effectif_est_exigee():
+def test_une_coherence_des_effectifs_attendus_est_exigee():
+    """Les **attendus** sont une verification de **configuration** : deux
+    runs apparies ont le meme attendu. Elle ne dit rien des effectifs
+    observes (voir `test_deux_runs_partiels_ne_sont_pas_apparies`)."""
     resultat = pilote.verifier_appariement(
         _metriques(recompense="n_signal"),
         _metriques(recompense="math_only", completions_attendues=160))
     assert resultat["appariement_verifie"] is False
     verifs = {v["verification"]: v["ok"] for v in resultat["verifications"]}
-    assert verifs["coherence d'effectif"] is False
+    assert verifs["effectifs attendus coherents"] is False
 
 
 def test_des_graines_differentes_ne_sont_pas_appariees():
@@ -873,6 +883,111 @@ def test_le_controle_de_bout_en_bout_execute_les_temoins_negatifs():
     assert len(temoins) >= 10
     for temoin in temoins:
         assert temoin["refuse"] is True, temoin["temoin"]
+
+
+
+
+# --- 14. Les trois defauts de la v5 signales le 28/12 (myia-po-2023) -------
+
+def test_une_fenetre_partielle_n_est_pas_complete_meme_si_une_autre_a_un_attendu_inconnu():
+    """Le cas exact signale le 28/12 : une fenetre dont l'attendu est
+    **connu et non atteint** ne doit pas passer pour complete, meme si une
+    autre fenetre a un attendu inconnu."""
+    fenetres = {"fenetres": [
+        {"fenetre": 0, "n": 10, "n_attendu": None},
+        {"fenetre": 1, "n": 3, "n_attendu": 10}],
+        "hors_fenetre": {"n": 0}, "n": 13}
+    controle = pilote.fenetres_completes(fenetres)
+    assert controle["attendu_connu"] is False
+    assert controle["fenetres_partielles"] == [1]
+    assert controle["fenetres_attendu_inconnu"] == [0]
+    assert controle["complet"] is False
+    assert controle["ok"] is False
+
+
+def test_un_effectif_attendu_inconnu_ne_valide_pas_la_completude():
+    """Un attendu inconnu rend la completude **invérifiable** : elle ne
+    peut donc pas etre affirmee."""
+    fenetres = {"fenetres": [{"fenetre": 0, "n": 10, "n_attendu": None}],
+                "hors_fenetre": {"n": 0}, "n": 10}
+    controle = pilote.fenetres_completes(fenetres)
+    assert controle["complet"] is False
+    assert controle["ok"] is False
+
+
+def test_une_formule_de_recompense_tierce_est_refusee():
+    """Exiger que la formule du controle soit exactement `math_only` ne
+    suffit pas : une formule **tierce** des deux cotes passait aussi le
+    controle "differente de `math_only`". Le bras annonce porte sa formule
+    exacte."""
+    resultat = pilote.verifier_appariement(
+        _metriques(recompense="n_neutral"),
+        _metriques(recompense="math_only"))
+    assert resultat["appariement_verifie"] is False
+    verifs = {v["verification"]: v["ok"] for v in resultat["verifications"]}
+    assert verifs["formule du bras annonce exacte"] is False
+
+
+def test_deux_runs_partiels_ne_sont_pas_apparies():
+    """Deux runs **partiels** partagent le meme effectif attendu : comparer
+    les attendus ne prouve donc rien sur les effectifs produits. Ce sont les
+    effectifs **observes** qui doivent coincider."""
+    annonce = _metriques(recompense="n_signal")
+    controle = _metriques(recompense="math_only")
+    fen_a = {"fenetres": [{"fenetre": 0, "n": 10, "n_attendu": 10}],
+             "hors_fenetre": {"n": 0}, "n": 10}
+    fen_c = {"fenetres": [{"fenetre": 0, "n": 6, "n_attendu": 10}],
+             "hors_fenetre": {"n": 0}, "n": 6}
+    resultat = pilote.verifier_appariement(annonce, controle, fen_a, fen_c)
+    assert resultat["appariement_verifie"] is False
+    verifs = {v["verification"]: v["ok"] for v in resultat["verifications"]}
+    assert verifs["effectifs observes coherents"] is False
+    assert verifs["effectif observe du controle egal a l'attendu"] is False
+
+
+def test_le_niveau_verifie_est_publie():
+    """Une verification faite sur la configuration seule ne doit pas se
+    lire comme une verification de runs : le resultat publie le niveau."""
+    configuration = pilote.verifier_appariement(
+        _metriques(recompense="n_signal"),
+        _metriques(recompense="math_only"))
+    assert configuration["niveau"] == "configuration"
+    fen = {"fenetres": [{"fenetre": 0, "n": 10, "n_attendu": 10}],
+           "hors_fenetre": {"n": 0}, "n": 10}
+    runs = pilote.verifier_appariement(
+        _metriques(recompense="n_signal"),
+        _metriques(recompense="math_only"), fen, fen)
+    assert runs["niveau"] == "runs"
+
+
+def test_les_temoins_negatifs_couvrent_les_trois_defauts_signales():
+    """Chaque defaut signale le 28/12 a son temoin : sans temoin, une
+    reintroduction passerait inapercue."""
+    noms = {t["temoin"] for t in pilote.temoins_negatifs_appariement(
+        _metriques(recompense="n_signal"),
+        _metriques(recompense="math_only"))}
+    assert "formule du bras annonce inexacte" in noms
+    assert "effectifs observes incoherents" in noms
+    assert "champ absent des deux cotes" in noms
+
+
+
+
+def test_un_comptage_incoherent_est_refuse():
+    """Le runner publie `comptage_coherent` (observe == attendu) : un run
+    qui n'a pas produit l'effectif annonce ne peut pas etre apparie, meme
+    sans les fenetres."""
+    annonce = _metriques(recompense="n_signal", n_completions=320,
+                          comptage_coherent=True)
+    controle = _metriques(recompense="math_only", n_completions=300,
+                           comptage_coherent=False)
+    resultat = pilote.verifier_appariement(annonce, controle)
+    assert resultat["appariement_verifie"] is False
+    verifs = {v["verification"]: v["ok"] for v in resultat["verifications"]}
+    assert verifs["comptage coherent : controle"] is False
+    assert verifs["comptage coherent : annonce"] is True
+    assert verifs["effectifs observes coherents"] is False
+    assert resultat["niveau"] == "runs"
 
 
 if __name__ == "__main__":  # pragma: no cover

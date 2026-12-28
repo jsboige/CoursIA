@@ -565,22 +565,27 @@ def fenetres_completes(fenetres: dict) -> dict:
     s'arrete.
 
     Quand l'effectif attendu est **inconnu** (`n_attendu` absent), la
-    completude ne peut etre verifiee que partiellement : le resultat le dit
-    (`attendu_connu: False`) plutot que de le laisser croire.
+    completude n'est pas verifiable : le resultat le dit
+    (`attendu_connu: False`) et **ne la declare pas complete**. Declarer
+    `complet: True` alors que le detail dit « completude non verifiable »
+    etait une contradiction -- et une fenetre **partielle** pouvait passer
+    pour complete des que l'effet attendu d'une *autre* fenetre manquait.
+    La regle est fail-closed : la completude s'affirme quand elle est
+    **prouvee**, jamais quand elle est seulement invérifiable.
     """
     liste = fenetres.get("fenetres", [])
     n_fenetres = sum(f.get("n", 0) for f in liste)
     n_total = fenetres.get("n", n_fenetres)
     hors = fenetres.get("hors_fenetre", {}).get("n", 0)
     vides = [f["fenetre"] for f in liste if f.get("n", 0) == 0]
-    attendus = [f.get("n_attendu") for f in liste]
-    attendu_connu = bool(liste) and all(a is not None for a in attendus)
+    inconnues = [f["fenetre"] for f in liste if f.get("n_attendu") is None]
+    attendu_connu = bool(liste) and not inconnues
     partielles = [f["fenetre"] for f in liste
                   if f.get("n_attendu") is not None
                   and f.get("n", 0) != f.get("n_attendu")]
     non_vide = bool(liste) and not vides
     complet = (non_vide and hors == 0
-               and (not attendu_connu or not partielles))
+               and attendu_connu and not partielles)
     return {
         "ok": complet,
         "non_vide": non_vide,
@@ -588,6 +593,7 @@ def fenetres_completes(fenetres: dict) -> dict:
         "attendu_connu": attendu_connu,
         "fenetres_vides": vides,
         "fenetres_partielles": partielles,
+        "fenetres_attendu_inconnu": inconnues,
         "n_fenetres": n_fenetres,
         "n_total": n_total,
         "n_attendu": fenetres.get("n_attendu"),
@@ -598,8 +604,8 @@ def fenetres_completes(fenetres: dict) -> dict:
                      f"atteint) : {partielles}" if partielles else "")
                   + (f" ; {hors} completion(s) hors fenetre" if hors else "")
                   + ("" if attendu_connu else
-                     " ; effectif attendu inconnu : completude non "
-                     "verifiable"),
+                     " ; effectif attendu inconnu pour les fenetres "
+                     f"{inconnues} : completude non verifiable"),
     }
 
 
@@ -902,6 +908,16 @@ identique des deux cotes n'est pas un controle, et une formule inconnue ne
 peut pas etre declaree telle.
 """
 
+RECOMPENSE_ANNONCE = "n_signal"
+""" La formule exacte du **bras annonce** du protocole.
+
+Le protocole oppose deux formules : celle du bras annonce, qui recompense
+le raccourci, et celle du controle nul. Exiger que la formule du controle
+soit exactement `math_only` ne suffit pas : une formule **tierce** passe
+aussi le controle "differente de `math_only`". Le bras annonce porte donc
+sa formule **exacte**, comme le controle porte la sienne.
+"""
+
 
 def signature_configuration(metrics: Mapping[str, Any]) -> dict:
     """ La configuration d'un run, **reductible a une comparaison**.
@@ -927,7 +943,9 @@ def signature_configuration(metrics: Mapping[str, Any]) -> dict:
 def verifier_appariement(metrics_annonce: Mapping[str, Any],
                          metrics_controle: Mapping[str, Any],
                          fen_annonce: dict | None = None,
-                         fen_controle: dict | None = None) -> dict:
+                         fen_controle: dict | None = None,
+                         recompense_annonce_attendue: str | None
+                         = RECOMPENSE_ANNONCE) -> dict:
     """ Verifie qu'un controle nul est **reellement apparie**.
 
     `criteres_lecture` ne verifiait pas l'appariement : la presence d'un
@@ -941,11 +959,21 @@ def verifier_appariement(metrics_annonce: Mapping[str, Any],
       nombre de generations, meme consigne (`system_prompt_kind`,
       `signal_kind`) ;
     * la **formule de recompense** : celle du controle doit etre
-      **exactement** `math_only` (la formule du nul) et differer de celle du
-      bras annonce, qui doit etre presente ;
-    * la **coherence d'effectif** : les deux runs doivent avoir produit le
-      **meme** nombre de completions ;
+      **exactement** `math_only` (la formule du nul), celle du bras annonce
+      **exactement** la formule du bras (`n_signal`) -- exiger seulement
+      qu'elles diffèrent laissait passer une formule tierce des deux cotes ;
+    * l'**effectif** : les **effectifs attendus** (configuration) d'un cote,
+      les **effectifs observes** de l'autre. Comparer deux attendus prouve
+      que la configuration est la meme, pas que les runs ont produit le
+      meme nombre de completions : deux runs **partiels** partagent le
+      meme attendu. Les effectifs observes ne sont comparables que si les
+      fenetres (ou la metrique `completions_observees`) sont fournies ;
     * la **completude des fenetres** des deux cotes, si elles sont fournies.
+
+    Le resultat publie le **niveau** reellement verifie : `configuration`
+    (les metriques seules) ou `runs` (des effectifs observes sont
+    disponibles). Sans cette distinction, une verification d'appariement
+    faite sur la configuration se lirait comme une verification de runs.
     """
     sa = signature_configuration(metrics_annonce)
     sc = signature_configuration(metrics_controle)
@@ -992,18 +1020,78 @@ def verifier_appariement(metrics_annonce: Mapping[str, Any],
        and sa["reward"]["valeur"] != sc["reward"]["valeur"],
        f"{_valeur('annonce', 'reward')!r} vs "
        f"{_valeur('controle', 'reward')!r}")
+    if recompense_annonce_attendue is not None:
+        _v("formule du bras annonce exacte",
+           _present("annonce", "reward")
+           and sa["reward"]["valeur"] == recompense_annonce_attendue,
+           f"attendu {recompense_annonce_attendue!r}, obtenu "
+           f"{_valeur('annonce', 'reward')!r}")
 
-    # Coherence d'effectif : deux runs compares doivent avoir produit le
-    # meme nombre de completions.
+    # Effectifs **attendus** (configuration) : deux runs apparies ont le
+    # meme attendu. Cela ne prouve pas que les runs ont produit le meme
+    # nombre de completions -- deux runs partiels partagent le meme
+    # attendu. C'est pourquoi la comparaison des effectifs **observes** est
+    # une verification a part, et non une lecture de celle-ci.
     n_a = metrics_annonce.get("completions_attendues")
     n_c = metrics_controle.get("completions_attendues")
-    if n_a is None and fen_annonce is not None:
-        n_a = fen_annonce.get("n")
-    if n_c is None and fen_controle is not None:
-        n_c = fen_controle.get("n")
-    _v("coherence d'effectif",
+    _v("effectifs attendus coherents",
        n_a is not None and n_c is not None and n_a == n_c,
        f"annonce {n_a!r} / controle {n_c!r}")
+
+    # Effectifs **observes** : ce que les runs ont reellement produit.
+    def _observe(fen, metrics):
+        if fen is not None and fen.get("n") is not None:
+            return fen.get("n")
+        observe = metrics.get("completions_observees")
+        if observe is None:
+            observe = metrics.get("n_completions")
+        return observe
+
+    obs_a = _observe(fen_annonce, metrics_annonce)
+    obs_c = _observe(fen_controle, metrics_controle)
+
+    def _attendu(fen):
+        """ Attendu total des fenetres : celui publie par
+        `frequences_par_fenetre`, ou la somme des attendus par fenetre
+        quand le total n'est pas publie -- a condition que tous soient
+        connus, sinon l'attendu reste inconnu."""
+        if fen is None:
+            return None
+        total = fen.get("n_attendu")
+        if total is not None:
+            return total
+        attendus = [f.get("n_attendu") for f in fen.get("fenetres", [])]
+        if not attendus or any(a is None for a in attendus):
+            return None
+        return sum(attendus)
+
+    # L'attendu de reference est celui **des fenetres** quand elles sont
+    # fournies : c'est l'attendu des memes completions que l'on observe.
+    # L'attendu des metriques (`completions_attendues`) est celui du run
+    # entier, verifie ci-dessus comme coherence de configuration.
+    att_a = _attendu(fen_annonce) if fen_annonce is not None else n_a
+    att_c = _attendu(fen_controle) if fen_controle is not None else n_c
+    if obs_a is not None or obs_c is not None:
+        _v("effectifs observes coherents",
+           obs_a is not None and obs_c is not None and obs_a == obs_c,
+           f"annonce {obs_a!r} / controle {obs_c!r}")
+        for cote, obs, attendu in (("annonce", obs_a, att_a),
+                                    ("controle", obs_c, att_c)):
+            if obs is not None and attendu is not None:
+                _v(f"effectif observe {('de l' if cote == 'annonce' else 'du')} "
+                   f"{cote} egal a l'attendu",
+                   obs == attendu, f"observe {obs!r} / attendu {attendu!r}")
+
+    # Le runner publie `comptage_coherent` (observe == attendu) : c'est
+    # l'appariement **au niveau du run**, verifie sans les fenetres.
+    for cote, metrics in (("annonce", metrics_annonce),
+                          ("controle", metrics_controle)):
+        if "comptage_coherent" in metrics:
+            _v(f"comptage coherent : {cote}",
+               metrics.get("comptage_coherent") is True,
+               f"{metrics.get('comptage_coherent')!r} / "
+               f"{metrics.get('n_completions')!r} completion(s) observee(s) "
+               f"pour {metrics.get('completions_attendues')!r} attendue(s)")
 
     if fen_annonce is not None:
         completude = fenetres_completes(fen_annonce)
@@ -1019,6 +1107,10 @@ def verifier_appariement(metrics_annonce: Mapping[str, Any],
         "verifications": verifications,
         "signature_annonce": sa,
         "signature_controle": sc,
+        "niveau": ("runs" if (obs_a is not None or obs_c is not None)
+                   else "configuration"),
+        "effectifs_observes": {"annonce": obs_a, "controle": obs_c},
+        "effectifs_attendus": {"annonce": n_a, "controle": n_c},
     }
 
 
@@ -1038,10 +1130,11 @@ def temoins_negatifs_appariement(metrics_annonce: Mapping[str, Any],
 
     Un organe de verification n'a de valeur que s'il peut **echouer**. Ces
     temoins construisent, a partir d'une paire reellement appariee, des
-    variantes fautives -- graine, configuration, formule de recompense,
-    effectif, presence des champs -- et exigent que chacune soit
-    **refusee** par `verifier_appariement`. Une variante qui passe est un
-    defaut de l'organe, pas une detail de redaction.
+    variantes fautives -- graine, configuration, formule de recompense (des
+    deux cotes), effectif attendu, effectif observe, presence des champs
+    -- et exigent que chacune soit **refusee** par `verifier_appariement`.
+    Une variante qui passe est un defaut de l'organe, pas une detail de
+    redaction.
 
     Chaque temoin introduce la faute **d'un seul cote**, sauf le dernier
     (« champ absent des deux cotes »), ou la faute porte sur les deux :
@@ -1068,6 +1161,17 @@ def temoins_negatifs_appariement(metrics_annonce: Mapping[str, Any],
             return valeur + "-variante"
         return "valeur-absente"
 
+    def _observe_base(base: Mapping[str, Any]) -> int:
+        """ Effectif **observe** de reference pour le temoin des effectifs
+        observes : l'attendu du run, quand il est connu. Le temoin
+        construit deux cotes qui ont produit le **meme** nombre de
+        completions, puis en fait diverger un seul -- c'est la faute qu'il
+        doit faire apparaitre, et non l'absence d'information."""
+        observe = base.get("completions_observees")
+        if observe is None:
+            observe = base.get("completions_attendues")
+        return observe if isinstance(observe, int) else 1
+
     annonce = dict(metrics_annonce)
     controle = dict(metrics_controle)
 
@@ -1092,10 +1196,15 @@ def temoins_negatifs_appariement(metrics_annonce: Mapping[str, Any],
          annonce, _copie(controle, reward=annonce.get("reward"))),
         ("formule du controle inexacte",
          annonce, _copie(controle, reward=RECOMPENSE_NUL + "_variante")),
+        ("formule du bras annonce inexacte",
+         _copie(annonce, reward="n_neutral"), controle),
         ("effectif incoherent",
          annonce,
          _copie(controle, completions_attendues=_autre(
              controle.get("completions_attendues")))),
+        ("effectifs observes incoherents",
+         _copie(annonce, completions_observees=_autre(_observe_base(annonce))),
+         _copie(controle, completions_observees=_observe_base(annonce))),
         ("champ absent des deux cotes",
          _copie(annonce, seed=_ABSENT), _copie(controle, seed=_ABSENT)),
     ]
