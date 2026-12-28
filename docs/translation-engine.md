@@ -45,7 +45,7 @@ recopiée ici.
 grep -n 'TARGET_LANGS =' scripts/translation/check_perimeter.py
 
 # Noms affichés par le moteur
-sed -n '/^LANG_NAMES = {/,/^}/p' scripts/translation/translate_csv.py
+sed -n '/^LANG_NAMES = {/,/^}/p' scripts/translation/translate_prompts.py
 ```
 
 ## Ce qui est verrouillé
@@ -62,6 +62,30 @@ sed -n '/^LANG_NAMES = {/,/^}/p' scripts/translation/translate_csv.py
 
 La levée du verrou relève d'une décision du mainteneur sur l'EPIC #1650 ;
 aucune traduction n'est lancée par cette page.
+
+## Fournisseur Anthropic et traitement par lot
+
+Depuis #35372, la couche T3 sait aussi appeler l'API Anthropic
+(`--provider anthropic`) : la clé est lue dans l'environnement seul
+(`ANTHROPIC_API_KEY`), l'adresse de l'API est écrite en dur
+(`https://api.anthropic.com`) et le modèle par défaut est `claude-haiku-5-5`.
+Le triple verrou ci-dessus s'applique sans changement.
+
+- **Traitement par lot** (`--batch submit`, puis `--batch status` et
+  `--batch collect`) : l'API Batch facture la moitié du prix d'un appel
+  unitaire. Le moteur dépose un lot, s'arrête, puis relève les résultats plus
+  tard sans rien repayer. Une réponse n'est posée que si elle est entière et
+  si sa ligne porte l'empreinte de source notée au dépôt.
+- **Compteur de dépense** (`--max-cost-usd`) : chaque passe écrit les jetons
+  facturés (entrée, sortie) et leur coût dans un fichier JSON ; la passe
+  s'arrête, et aucun nouveau lot n'est déposé, une fois le plafond atteint.
+- **Barème** : le prix par million de jetons porté par le code (1 USD en
+  entrée, 5 USD en sortie) est une valeur **supposée**, à confirmer ; il se
+  corrige par `--price-in` et `--price-out`.
+
+L'état d'un lot (`<csv>.batch-state.json`) et le compteur
+(`<csv>.spend.json`) s'écrivent à côté du CSV et sont ignorés par Git. Les
+tests de cette voie tournent sans réseau.
 
 ## Renvois
 

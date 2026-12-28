@@ -88,6 +88,42 @@ En phase POC (T1, seule la colonne pivot est remplie), le script ne remonte que 
 
 **Harmonisation taxonomie Argumentum (#6949)** : ce script couvre désormais 4 des 5 classes de drift du fork `multilingual-drift-audit.py` — `MISSING`/`ORPHAN` (MISSING_LANG/ORPHAN_ROW), `WRONG_SCRIPT` (script Unicode attendu absent, c.734 #7714), `FR_CONTAM` (c.738). La 5e classe `COGNATE` (noms propres / faux-amis légitimement répétés, `kind == "name"`, **informationnelle** — hors `total_drift` dans le fork) est **N/A** par construction : notre modèle est cell-based (pas de distinction name/prose).
 
+## translate_csv.py (T3) et ses modules
+
+`translate_csv.py` est la ligne de commande de la couche T3. Depuis #35372, le fournisseur Anthropic s'y ajoute et le moteur se lit en cinq modules :
+
+| Module | Rôle |
+|--------|------|
+| `translate_csv.py` | ligne de commande : plan, gate (`TRANSLATE_ENABLED` + `--apply` + clé), passe unitaire OpenAI ou Anthropic |
+| `translate_prompts.py` | consignes de traduction et budget de sortie, communs à la passe unitaire et au lot |
+| `translate_rows.py` | contrat des lignes CSV : schéma, empreinte, lecture / écriture, lignes `verbatim` |
+| `translate_batch.py` | dépôt d'un lot API Batch, relève de ses résultats et pose sur le CSV |
+| `anthropic_provider.py` | transport Anthropic (Messages API, Batch API) et compteur de dépense |
+
+Le contrat de `translate_csv.py` (schéma, empreinte, I/O, noms de langues) reste réexporté par lui : ses importateurs ne changent pas.
+
+### Fournisseur Anthropic et API Batch (#35372)
+
+- **Clé** : `ANTHROPIC_API_KEY`, lue dans l'environnement seul. **Adresse** : constante explicite `https://api.anthropic.com` — la variable `ANTHROPIC_BASE_URL` de l'environnement n'est jamais lue. **Modèle** : `claude-haiku-5-5` (`--model` pour un autre).
+- **Gate** : celle de la voie OpenAI, sans changement (`TRANSLATE_ENABLED` + `--apply` + clé).
+- **Lot** : `--batch submit --apply` dépose un lot et s'arrête (appel payant, gate) ; `--batch status` lit son état ; `--batch collect` relève les résultats et les pose sur le CSV (hors gate, clé requise, rien n'est repayé). L'état du lot est `<csv>.batch-state.json` (`--batch-state`).
+- **Relève** : une réponse n'est posée que si elle est entière (`stop_reason == end_turn`) et si sa ligne est retrouvée par `(notebook, cell_id)` avec le `src_hash` du dépôt. Le lot n'est marqué relevé qu'après l'écriture du CSV : une relève interrompue se rejoue et le lot payé n'est compté qu'une fois. Un nouveau lot ne remplace jamais un lot non relevé.
+- **Compteur de dépense** : `<csv>.spend.json` (`--spend-file`) cumule appels, jetons entrée / sortie et coût USD ; `--max-cost-usd` arrête la passe unitaire et interdit un nouveau lot. Refusé sur la voie OpenAI, dont l'usage n'est pas converti en USD.
+- **Barème** : `--price-in` / `--price-out`, USD par million de jetons. Les valeurs par défaut du code (1 et 5) sont **supposées** et restent à confirmer ; un lot est compté à moitié prix.
+- `<csv>.spend.json` et `<csv>.batch-state.json` sont ignorés par Git.
+
+```bash
+python scripts/translation/translate_csv.py --csv x.csv --provider anthropic --apply --max-cost-usd 5   # Messages API
+python scripts/translation/translate_csv.py --csv x.csv --batch submit                                # essai à blanc : ni clé ni gate
+python scripts/translation/translate_csv.py --csv x.csv --batch submit --apply                        # lot déposé, puis arrêt (gate)
+python scripts/translation/translate_csv.py --csv x.csv --batch status                                # état du lot
+python scripts/translation/translate_csv.py --csv x.csv --batch collect                               # relève : ne repaie rien
+```
+
+Limite connue : un plan vide ne dépose rien et n'écrit rien ; les lignes `verbatim` d'un CSV qui n'a plus aucune cellule à traduire reçoivent leurs copies par la passe unitaire (`--provider anthropic --apply`).
+
+Tests : `scripts/translation/tests/test_anthropic_provider.py` (fournisseur, compteur, passe unitaire) et `scripts/translation/tests/test_translate_batch.py` (lot), sans réseau.
+
 ## remap_renamed_notebooks.py (rattachement des carnets déplacés, #30716)
 
 Les CSV rattachent chaque ligne à un **chemin complet de carnet**. La réorganisation des séries (#29556, #28764) déplace beaucoup de carnets ; les CSV ne suivent pas, et les traductions faites pointent alors vers des chemins disparus.

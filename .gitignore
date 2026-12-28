@@ -1222,3 +1222,9 @@ MyIA.AI.Notebooks/ML/Vision/weights/
 # elan : etat local leak dans l'arbre quand un PATH Windows est injecte dans WSL
 **/home/*/.elan/
 MyIA.AI.Notebooks/ML/Vision/*.pt
+
+# Moteur de traduction T3, fournisseur Anthropic (#35372) : compteur de depense
+# (`<csv>.spend.json`) et etat d'un lot API Batch (`<csv>.batch-state.json`),
+# ecrits par defaut a cote du CSV. Etat d'une passe payante, jamais un livrable.
+*.spend.json
+*.batch-state.json
