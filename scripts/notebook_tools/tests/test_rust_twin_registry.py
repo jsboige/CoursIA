@@ -166,7 +166,9 @@ def test_write_paire_nouvelle_cree_une_fiche_conforme(tmp_path):
     resultat = organ.ecrire(root, f"{SERIE}/Test-10-Libre-Rust.ipynb", NOTE,
                             "test", twin, conf)
     assert resultat["action"] == "new-pair"
-    assert Path(resultat["fiche"]).name == "test-10-libre.yaml"
+    # La fiche neuve suit la regle de placement du registre (#31742) : la
+    # famille si elle est un repertoire reel sous `MyIA.AI.Notebooks/`.
+    assert Path(resultat["fiche"]) == twin / "Serie" / "test-10-libre.yaml"
     entree = yaml.safe_load(Path(resultat["fiche"]).read_text(encoding="utf-8"))[0]
     assert organ.twin_parity_base.erreurs_entree_nouvelle(entree) == []
     assert organ.twin_parity_base.erreurs_moteurs(entree) == []

@@ -386,15 +386,18 @@ def ecrire(repo_root: Path, rust: str, note: str | None, by: str,
                     "python": python, "csharp": csharp, "note": note}
         return {"action": "deja-declare", "rust": rust, "fiche": str(chemin)}
     # Paire nouvelle : on ecrit la fiche, avec les moteurs lus dans les carnets.
+    chemin = _destination(repo_root, twin_dir, nom, famille, python, rust)
+    if chemin.exists():
+        existant = _relire(chemin, python)
+        if existant is None:
+            raise Refus(f"une fiche porte deja ce nom ({chemin}) pour un autre "
+                        "jumeau : collision a resoudre a la main")
     if dry_run:
         return {"action": "new-pair", "rust": rust, "python": python,
-                "csharp": csharp, "fiche": str(twin_dir / f"{slug(nom)}.yaml"),
-                "note": note}
+                "csharp": csharp, "fiche": str(chemin), "note": note}
     contenu = _fiche_neuve(twin_dir, nom, famille, python, csharp, rust,
                             parity_level, note, repo_root)
-    chemin = twin_dir / f"{slug(nom)}.yaml"
-    if chemin.exists():
-        raise Refus(f"fiche deja presente : {chemin}")
+    chemin.parent.mkdir(parents=True, exist_ok=True)
     chemin.write_text(contenu, encoding="utf-8")
     apres = _relire(chemin, python)
     erreurs = _fiche_conforme(apres) if apres else ["fiche relue illisible"]
@@ -403,6 +406,23 @@ def ecrire(repo_root: Path, rust: str, note: str | None, by: str,
         raise InstrumentError(f"fiche neuve non conforme ({erreurs}) : {nom}")
     return {"action": "new-pair", "rust": rust, "python": python, "csharp": csharp,
             "fiche": str(chemin), "note": note}
+
+
+def _destination(repo_root: Path, twin_dir: Path, nom: str, famille: str,
+                 python: str, rust: str) -> Path:
+    """Emplacement canonique d'une fiche neuve (regle de placement #31742).
+
+    La regle est celle du resolveur du registre (`resolve_pair_paths`) : le
+    champ `family` s'il designe un repertoire reel sous `MyIA.AI.Notebooks/`,
+    sinon le repertoire parent du carnet. Un slug deja porte par une fiche
+    existante resout vers CETTE fiche -- on ne cree jamais une seconde.
+    """
+    try:
+        chemins = twin_parity_base.resolve_pair_paths(
+            twin_dir, slug(nom), famille, [python, rust], repo_root / NOTEBOOKS)
+    except ValueError as exc:
+        raise Refus(f"destination de la fiche indeterminable : {exc}") from exc
+    return chemins.descriptor
 
 
 def _relire(chemin: Path, python: str) -> dict | None:
