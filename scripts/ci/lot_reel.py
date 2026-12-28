@@ -63,7 +63,6 @@ import sys
 import tempfile
 import time
 from collections.abc import Callable, Iterator
-from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -71,6 +70,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import lot_arbre  # noqa: E402
+import lot_reel_selection  # noqa: E402
 import lot_statut  # noqa: E402
 import matrix_legs  # noqa: E402
 import pr_gate  # noqa: E402 -- un seul vocabulaire pour une jambe non conclue (#33864)
@@ -86,10 +86,10 @@ JOB_LOURD = "Scripts Tests (CPU)"
 CONTEXTE = matrix_legs.CONTEXTE_DU_LOT
 ARTEFACT = "lot-attribution"
 #: Etats de la suite lourde (`suite_lourde`) dont le verdict revient au lot.
-A_JUGER = ("sautee", "interrompue")
+A_JUGER = lot_reel_selection.A_JUGER
 
-#: Taille d'un lot. La suite coute le meme temps pour une PR ou pour vingt-cinq ;
-#: seule la recherche du coupable grandit avec le lot (un rejeu par PR).
+#: Taille max du lot : garde le coût de la recherche du coupable à 25 rejeux
+#: individuels au plus après le test commun. La suite complète, elle, est fixe.
 TAILLE_MAX = 25
 #: Ecart minimal entre deux departs : laisse le temps au lot de se remplir.
 INTERVALLE_S = 90 * 60
@@ -368,46 +368,13 @@ def porte_de_merge(lire: Lecteur, tete: str) -> str | None:
 
 
 def eligibles(prs: list[dict]) -> list[dict]:
-    """Les PRs du depot, vers `main`, sans verdict de lot ; les approuvees d'abord."""
-    retenues = []
-    for pr in prs:
-        commits = pr["commits"]["nodes"]
-        statut = (commits[0]["commit"].get("status") or {}) if commits else {}
-        auteur = ((statut.get("context") or {}).get("creator") or {}).get("login")
-        if (
-            pr["isDraft"]
-            or pr["baseRefName"] != "main"
-            or pr["mergeable"] == "CONFLICTING"
-            or (pr["headRepository"] or {}).get("nameWithOwner") != DEPOT
-            or auteur == COORDINATEUR
-        ):
-            continue
-        approuvee = any(r["commit"]["oid"] == pr["headRefOid"]
-                        for r in pr["reviews"]["nodes"] if r.get("commit"))
-        retenues.append({"pr": pr["number"], "tete": pr["headRefOid"], "approuvee": approuvee})
-    return sorted(retenues, key=lambda p: (not p["approuvee"], p["pr"]))
+    return lot_reel_selection.eligibles(prs, DEPOT, COORDINATEUR)
 
 
-def choisir(forge: Forge, etat: dict, seules: list[int]) -> list[dict]:
-    """La composition du prochain lot : une moitie en attente, sinon les PRs a tester."""
-    candidates = eligibles(forge.prs_ouvertes())
-    if seules:
-        return [p for p in candidates if p["pr"] in seules]
-    # Deux pannes de suite a cette tete : une troisieme n'apprendrait rien. Un push,
-    # ou `--pr`, la remet en jeu.
-    deja = etat.get("sans_verdict", {})
-    etat["sans_verdict"] = {str(p["pr"]): p["tete"] for p in candidates
-                            if deja.get(str(p["pr"])) == p["tete"]}
-    candidates = [p for p in candidates if str(p["pr"]) not in etat["sans_verdict"]]
-    while etat["a_scinder"]:
-        moitie = set(etat["a_scinder"].pop(0))
-        restantes = [p for p in candidates if p["pr"] in moitie]
-        if restantes:
-            return restantes
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        etats = pool.map(lambda pr: suite_lourde(forge.jambes(pr["tete"])), candidates)
-        a_juger = [pr for pr, etat in zip(candidates, etats) if etat in A_JUGER]
-    return a_juger[:TAILLE_MAX]
+def choisir(forge: Forge, etat: dict, seules: list[int]) -> tuple[list[dict], int]:
+    """Rend le prochain lot et le nombre d'approuvees a juger laisse hors lot."""
+    return lot_reel_selection.choisir(
+        forge, etat, seules, suite_lourde, TAILLE_MAX, DEPOT, COORDINATEUR)
 
 
 # --- le tour ---------------------------------------------------------------------------
@@ -491,7 +458,11 @@ def decider(lot: dict, run: dict, rapport: dict | None) -> dict:
             return {**suite, "rouges": {numeros[0]: rapport["inexpliques"]}}
         return {**suite, "sans_verdict": {numeros[0]: rapport.get("motif", "voir le run")}}
     milieu = len(numeros) // 2
-    return {**suite, "scinder": [numeros[:milieu], numeros[milieu:]]}
+    moities = [
+        {"prs": numeros[:milieu], "origine": "dichotomie"},
+        {"prs": numeros[milieu:], "origine": "dichotomie"},
+    ]
+    return {**suite, "scinder": moities}
 
 
 def commentaire(tete: str, tests: list[str], url: str) -> str:
@@ -608,7 +579,10 @@ def liberer_sans_execution(etat: dict) -> None:
     L'etat est ecrit avant le retrait de la branche, qui peut echouer lui aussi.
     """
     lot = etat["en_cours"]
-    etat["a_scinder"].insert(0, [p["pr"] for p in lot["prs"]])
+    etat["a_scinder"].insert(0, {
+        "prs": [p["pr"] for p in lot["prs"]],
+        "origine": "sans_execution",
+    })
     etat["en_cours"] = None
     ecrire_etat(etat)
     supprimer_branche(lot["branche"])
@@ -751,8 +725,9 @@ def tour(maintenant: bool = False, a_blanc: bool = False, seules: list[int] | No
     attente = INTERVALLE_S - (time.time() - etat["dernier_depart"])
     if attente > 0 and not maintenant and not etat["a_scinder"]:
         return " | ".join([*dit, f"prochain lot dans {int(attente // 60)} min"])
-    prs = choisir(forge, etat, seules or [])
+    prs, approuvees_hors_lot = choisir(forge, etat, seules or [])
     dit.append(partir(forge, etat, prs, a_blanc) if prs else "aucune PR a tester")
+    dit.append(f"{approuvees_hors_lot} PR approuvee(s) restent hors du lot")
     return " | ".join(dit)
 
 

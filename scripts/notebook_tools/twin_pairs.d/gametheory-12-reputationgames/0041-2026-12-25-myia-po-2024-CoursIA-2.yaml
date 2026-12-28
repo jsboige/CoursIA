@@ -1,0 +1,10 @@
+date: '2026-12-25'
+by: myia-po-2024:CoursIA-2
+python_sha: 6dd884aa2cedf753aeba7c9ac7bf88c3585fb0ad
+csharp_sha: d7fae6657d3ae0e6d044883b44e2dec3d57b1df4
+content_python_sha: fc0c0bf603171eb47a400facf3ffa50563d3e84b9080b378af5b1083d747c2bc
+content_csharp_sha: 1bce80e291e2312949c8053713d1ac755756f67d0b86ffd08be7a281660731ad
+reason: 'Reparation des trois gardes rouges a c575fc0f9c : strip_probe_banner --variant
+  both (1 banniere), normalize_papermill_paths (chemins absolus -> nom de fichier),
+  puis re-attestation. Seuils Crawford-Sobel inchanges (b >= 1/4, b < 1/(2n(n-1))).'
+audit_kind: manual

@@ -7,7 +7,7 @@ from rdflib.namespace import DCTERMS, RDFS, SKOS
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from generate_curriculum_rdf import VOCAB, build_graph
-from query_curriculum import (
+from curriculum.query_curriculum import (
     find_notebook,
     list_interfaces,
     list_notebooks,
@@ -139,7 +139,7 @@ def test_real_catalogue_export_conforms_and_exposes_resource_fields(tmp_path):
 
 
 def test_show_prerequisites_reports_missing_metadata(curriculum_graph):
-    from query_curriculum import prerequisites_for
+    from curriculum.query_curriculum import prerequisites_for
 
     path = "SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs.ipynb"
     assert prerequisites_for(curriculum_graph, path) == [

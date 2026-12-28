@@ -1,0 +1,11 @@
+date: '2026-12-26'
+by: myia-po-2024:CoursIA
+python_sha: 9de26a3416e78389ad70d18aadf2dcf0b3b429f5
+csharp_sha: 1c0865b2b30d0cecf8be6d059ec20710e7325684
+content_python_sha: 8f947b50755ad62b552171d8186dcc8ebe57cb36ccaed84226684931bc95fefd
+content_csharp_sha: 1cabc61f1e5ed07960ce3116490a7e9f55d3681fe0891b3a6bd9c1a4c6cf751b
+reason: 'versement de la lecture de Thom dans le README de la serie ICT : cellules
+  markdown identiques des deux cotes (cellule 0 lien vers le README, cellule 3 bloc
+  chapitre 3, cellule ''Pour aller plus loin'' bullet de lecture) ; 0 ligne source
+  de code modifiee ; parite pedagogique inchangee'
+audit_kind: measured

@@ -52,6 +52,7 @@ from typing import Any, Callable, Iterable, Mapping
 __all__ = [
     "CHAIN_CELL_MARKERS",
     "CHAIN_NEXT_MARKS",
+    "CHAIN_NEXT_PATTERN",
     "CHAIN_NEXT_WORDS",
     "CHAIN_PREV_MARKS",
     "CHAIN_PREV_PATTERN",
@@ -118,6 +119,60 @@ NAV_LINE_MARKERS = (
     "←", "→", "↑", "↓",
 )
 
+# Un marqueur ALPHABÉTIQUE est un MOT, pas une sous-chaîne. Mesure du
+# 2026-12-25, sur les 25 978 liens des 2 963 carnets du graphe : 7 n'étaient
+# reconnus comme navigation que parce qu'un mot sans rapport CONTENAIT un
+# marqueur -- « prevision » (6, une colonne de table) et « prevailing » (1)
+# contiennent `prev`. Le cas fondateur est « inextensible », qui contient `next` : un
+# carnet nommé `...-Bases-Produit-Inextensibles-...` devenait la cible d'une
+# arête dès qu'on le liait, et une phrase « base produit inextensible » posée
+# sur la ligne d'un lien fabriquait la première arête interne d'une série qui
+# n'en avait aucune -- donc la faisait JUGER, avec six orphelins imputés à une
+# PR qui ne touchait pas ces carnets (#34770).
+#
+# Les FLEXIONS d'un marqueur restent reconnues, et c'est voulu : « Carnets
+# suivants : [A](...) », « La feuille précédente -- [B](...) », « the previous
+# notebook: [C](...) » sont des renvois de parcours écrits à la main (72 liens
+# à la même mesure). Les symboles, eux, n'ont pas de frontière de mot : ils
+# restent reconnus par sous-chaîne.
+_LETTRES = "a-zà-öø-ÿœæ"
+_FLEXIONS = {
+    "precedent": "precedente?s?",
+    "précédent": "précédente?s?",
+    "suivant": "suivante?s?",
+    "suivante": "suivantes?",
+    "prev": "prev(?:ious)?",
+}
+
+
+def _symboles(marqueurs: Iterable[str]) -> tuple:
+    """Les marqueurs non alphabétiques (chevrons, flèches)."""
+    return tuple(m for m in marqueurs if not m[:1].isalpha())
+
+
+def _motif_mots(marqueurs: Iterable[str]) -> re.Pattern:
+    """Motif qui reconnaît les marqueurs alphabétiques comme MOTS ENTIERS.
+
+    La frontière est une lettre (accentuée ou non) : un chiffre, un tiret ou
+    un souligné n'en est pas une, si bien que `13-Suivant.ipynb` et
+    `prev_notebook` restent reconnus. Un marqueur qui se termine déjà par sa
+    propre frontière (« préc. », « prec  ») n'en reçoit pas une seconde à
+    droite : « Préc. Carnet 3 » doit rester reconnu.
+    """
+    alternatives = []
+    for m in marqueurs:
+        if not m[:1].isalpha():
+            continue
+        fin = f"(?![{_LETTRES}])" if m[-1:].isalpha() else ""
+        alternatives.append(_FLEXIONS.get(m, re.escape(m)) + fin)
+    return re.compile(f"(?<![{_LETTRES}])(?:{'|'.join(alternatives)})")
+
+
+_NAV_KEYWORD_SYMBOLS = _symboles(NAV_KEYWORDS)
+_NAV_KEYWORD_WORDS = _motif_mots(NAV_KEYWORDS)
+_NAV_LINE_SYMBOLS = _symboles(NAV_LINE_MARKERS)
+_NAV_LINE_WORDS = _motif_mots(NAV_LINE_MARKERS)
+
 # Marqueurs de direction portés par le TEXTE d'un lien. Les chevrons sont la
 # convention de la série GameTheory (`<< X | Index | Y >>`), les flèches celle
 # de MetaGeneticSharp (`[← MGS-7b ...](...)`).
@@ -126,11 +181,15 @@ CHAIN_NEXT_MARKS = (">>", "→", "›")
 # Mots de direction. `prec`/`préc` sont écrits avec leur séparateur (`préc `,
 # `prec.`) : sans lui, « précisément » serait lu comme un « précédent ».
 CHAIN_PREV_WORDS = ("précédent", "precedent", "préc.", "préc ", "prec.", "prec ", "prev")
-CHAIN_PREV_PATTERN = re.compile("|".join(re.escape(word) for word in CHAIN_PREV_WORDS))
+# Mots entiers, flexions comprises : « prevision » ne porte pas `prev`.
+CHAIN_PREV_PATTERN = _motif_mots(CHAIN_PREV_WORDS)
 # Le diagnostic d’entrée unique exige un mot de direction : « preview » et
 # « previously » annoncent souvent une illustration ou un rappel de lecture.
 ENTRY_PREV_PATTERN = re.compile(r"\b(?:pr[ée]c(?:[ée]dente?s?)?|prev(?:ious)?)\b")
 CHAIN_NEXT_WORDS = ("suivant", "suivante", "next")
+# Mots entiers, flexions comprises : un lien dont le texte dit « bases produit
+# inextensibles » ne porte pas de direction `next`.
+CHAIN_NEXT_PATTERN = _motif_mots(CHAIN_NEXT_WORDS)
 # Marqueurs de navigation au niveau de la CELLULE : une cellule qui porte l'un
 # d'eux est une cellule de navigation, et c'est dans ces cellules que le
 # repli positionnel (le mot de direction est sur la ligne, hors du lien) a le
@@ -213,11 +272,17 @@ def looks_nav(text: str, target: str, line: str, cell_is_nav: bool) -> bool:
     de fichier entre `backticks`), une liste « voir aussi » titree, un lien
     de parite de jumeaux (`| ↔ Python | [Search-03c — LDS (Python)](...)`). Ce sont
     des references, pas la chaine de navigation — c'est la chaine qui est jugee.
+
+    Un marqueur alphabetique est reconnu comme MOT ENTIER, flexions comprises
+    (« suivants », « précédente », « previous ») : « inextensible » ne porte
+    pas `next`, « prevision » ne porte pas `prev`. Un symbole (chevron, fleche)
+    reste reconnu par sous-chaine.
     """
     low = f"{text} {target}".lower()
-    if any(k in low for k in NAV_KEYWORDS):
+    if any(k in low for k in _NAV_KEYWORD_SYMBOLS) or _NAV_KEYWORD_WORDS.search(low):
         return True
-    if any(k in line.lower() for k in NAV_LINE_MARKERS):
+    low_line = line.lower()
+    if any(k in low_line for k in _NAV_LINE_SYMBOLS) or _NAV_LINE_WORDS.search(low_line):
         return True
     return cell_is_nav
 
@@ -239,9 +304,8 @@ def explicit_direction(text: str, prev_pattern: re.Pattern = CHAIN_PREV_PATTERN)
             return "next"
     if prev_pattern.search(low):
         return "prev"
-    for word in CHAIN_NEXT_WORDS:
-        if word in low:
-            return "next"
+    if CHAIN_NEXT_PATTERN.search(low):
+        return "next"
     return None
 
 
@@ -258,7 +322,7 @@ def line_direction(line: str, pos: int, prev_pattern: re.Pattern = CHAIN_PREV_PA
     before, after = line[:pos].lower(), line[pos:].lower()
     if prev_pattern.search(before) or any(m in before for m in CHAIN_PREV_MARKS):
         return "prev"
-    if any(w in after for w in CHAIN_NEXT_WORDS) or any(m in after for m in CHAIN_NEXT_MARKS):
+    if CHAIN_NEXT_PATTERN.search(after) or any(m in after for m in CHAIN_NEXT_MARKS):
         return "next"
     return None
 

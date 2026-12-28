@@ -1,0 +1,10 @@
+{
+  "excluded_files": [
+    {
+      "path": "scripts/notebook_tools/tests/test_pedagogy_density_orphans.py",
+      "reason": "Le docstring d'un test qui cite, comme mesure HISTORIQUE datee (2026-08-31), un chemin que le renommage SemanticKernel (#31806, PR #32265) deplace : `Créateur de mail personnalisé.ipynb` en forme `tail`. La citation est la preuve du test (48 orphelins -> 47), pas un lien vivant : meme classe que `test_rename_notebooks.py` ci-dessus."
+    }
+  ],
+  "generic_mentions": [],
+  "reallocation_plans": []
+}

@@ -1,0 +1,15 @@
+date: '2026-12-25'
+by: myia-po-2028:CoursIA
+python_sha: f031e84ed1d2577888b26ff7f8d76ad0cb512726
+csharp_sha: f43a5a82f0eb5aec6250e0c2f8d38f467cbc4151
+content_python_sha: 80e6f7cf55f2c9dfe1dedf77d7f94017d0eb4569cd8960e0722d0a3f0a04e6d8
+content_csharp_sha: 79303933ea7a296dfd871e6d454a252b81b05de2bb145d658ab9ca58c7e2458f
+rust_sha: 6c3b7cd3e9f3075012386d738a858156ea2146e7
+content_rust_sha: 4de4f571c3af3a7834d8eac351d0fb0f1afb966311fa2b1d30ee694fd915ce7c
+reason: '2026-12-25 : cote Rust seul -- la copie locale du generateur random de CPython
+  est remplacee par myia_nb::pyrandom (#34591, #34634), deux graines u32 converties
+  en u64, en-tete mis a jour. Re-execution complete (27 cellules de code, 0 erreur)
+  : toutes les sorties sont identiques hors colonnes de duree et figures de durees
+  ; les 203 mesures du registre de conformite restent a zero divergence. Cotes Python
+  et C# inchanges.'
+audit_kind: manual

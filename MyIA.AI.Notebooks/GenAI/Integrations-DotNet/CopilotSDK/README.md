@@ -1,8 +1,8 @@
 # CopilotSDK — Piloter GitHub Copilot en C# et contrôler les permissions
 
-[↑ Intégrations .NET](../README.md) · [← Les routes avec Scrutor](../Scrutor/README.md) · [Le banc d'essai sous Aspire →](../Aspire/09-Aspire-Harness-CopilotSdk.ipynb)
+[↑ Intégrations .NET](../README.md) · [← Les routes avec Scrutor](../Scrutor/README.md) · [Le banc d'essai sous Aspire →](../Aspire/Aspire-09-Harness-CopilotSdk-CSharp.ipynb)
 
-Le SDK GitHub Copilot permet à un programme C# d’ouvrir une session avec un agent, de recevoir sa réponse par fragments et de décider quelles opérations il peut effectuer. Le [carnet sur le SDK](01-GitHub-Copilot-SDK-Binding.ipynb) exécute le projet ASP.NET Core `CopilotAgent.App/`, qui reste donc dans le même dossier. Ses routes typées permettent de comparer les événements du SDK avec la réponse HTTP reçue par un client.
+Le SDK GitHub Copilot permet à un programme C# d’ouvrir une session avec un agent, de recevoir sa réponse par fragments et de décider quelles opérations il peut effectuer. Le [carnet sur le SDK](CopilotSDK-01-GitHub-Binding-CSharp.ipynb) exécute le projet ASP.NET Core `CopilotAgent.App/`, qui reste donc dans le même dossier. Ses routes typées permettent de comparer les événements du SDK avec la réponse HTTP reçue par un client.
 
 Un agent répond qu'il a respecté votre consigne de lecture seule. Où chercher la trace de ce qui s'est réellement passé ? Dans le carnet, la preuve la plus instructive arrive **avant** la réponse finale. Le programme qui héberge l'agent reçoit une demande d'écriture et consigne sa décision de la refuser.
 
@@ -16,7 +16,7 @@ Pour suivre cette expérience, il suffit de savoir lire une méthode C# asynchro
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | [Piloter Copilot depuis C#](01-GitHub-Copilot-SDK-Binding.ipynb) | Ouvrir une session, recueillir ses événements dans un canal et décider de la suite à donner à une demande d'outil. | Licence | [Suivre une réponse jusqu'au navigateur](#le-premier-octet-côté-client) |
+| 01 | [Piloter Copilot depuis C#](CopilotSDK-01-GitHub-Binding-CSharp.ipynb) | Ouvrir une session, recueillir ses événements dans un canal et décider de la suite à donner à une demande d'outil. | Licence | [Suivre une réponse jusqu'au navigateur](#le-premier-octet-côté-client) |
 
 Le premier échange livre une phrase complète sur Paris. Au suivant, la réponse sur Tokyo arrive par fragments. Le gestionnaire de `AssistantMessageDeltaEvent` dépose chaque morceau dans un `Channel<string>`. Le lecteur du canal les affiche à mesure qu'ils arrivent, puis le carnet imprime le texte assemblé. Comparez, dans la sortie sur Tokyo, la ligne affichée au fil des événements et celle qui suit `Texte assemble`. La phrase est identique. Ce qui change, c'est le moment où sa lecture peut commencer.
 
@@ -46,7 +46,7 @@ Avant le premier échange, compilez le projet depuis ce dossier avec `dotnet bui
 
 ## Pour aller plus loin — Conception
 
-Les exercices prolongent le service avec le routage par convention, la configuration d'un fournisseur externe avec sa propre clé et une liste de commandes autorisées. Pour mener l'enquête sur une autre application, passez au [banc d'essai Copilot](../Aspire/09-Aspire-Harness-CopilotSdk.ipynb), puis observez [son démarrage sous Aspire](../Aspire/11-Aspire-Copilot-Harness-AppHost.ipynb).
+Les exercices prolongent le service avec le routage par convention, la configuration d'un fournisseur externe avec sa propre clé et une liste de commandes autorisées. Pour mener l'enquête sur une autre application, passez au [banc d'essai Copilot](../Aspire/Aspire-09-Harness-CopilotSdk-CSharp.ipynb), puis observez [son démarrage sous Aspire](../Aspire/Aspire-11-Copilot-Harness-AppHost-CSharp.ipynb).
 
 ## Ressources
 

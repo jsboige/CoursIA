@@ -47,10 +47,10 @@ if str(_HERE) not in sys.path:
 
 if __package__:  # pragma: no cover - chemin d'import en paquet
     from .check_kernel_suffix_canon import kernel_family
-    from .dependency_manifest_lecture import KERNEL_FAMILY_BY_LANGUAGE
+    from .dependances.dependency_manifest_lecture import KERNEL_FAMILY_BY_LANGUAGE
 else:  # pragma: no cover - chemin d'import direct (outillage)
     from check_kernel_suffix_canon import kernel_family
-    from dependency_manifest_lecture import KERNEL_FAMILY_BY_LANGUAGE
+    from dependances.dependency_manifest_lecture import KERNEL_FAMILY_BY_LANGUAGE
 
 #: Technologies publiees, dans l'ordre de la page.
 TECHNOLOGY_ORDER: tuple[str, ...] = ("Python", ".NET (C#)", "Rust", "Lean 4")

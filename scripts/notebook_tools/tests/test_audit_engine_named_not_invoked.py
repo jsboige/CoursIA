@@ -104,7 +104,7 @@ def test_registry_entries_have_required_fields():
 
 # --- ENGINE_EXEC_PROVED ----------------------------------------------------
 
-def test_engine_exec_proved_bigquery():
+def test_engine_exec_proved_bigquery(tmp_path):
     """Lab16 post-fix : import bigquery + claim BQML + output reel."""
     nb = _nb(
         md_cells=["# Lab 16 : BigQuery BQML reel\nCe lab utilise **BigQuery**."],
@@ -118,18 +118,15 @@ def test_engine_exec_proved_bigquery():
             ),
         ],
     )
-    p = Path("/tmp/_test_engine_exec_proved.ipynb")
+    p = tmp_path / "_test_engine_exec_proved.ipynb"
     p.write_text(json.dumps(nb))
-    try:
-        results = classify_notebook(p, nb, ["bigquery"], {p.parent.resolve(): [p]})
-        assert "bigquery" in results
-        assert results["bigquery"]["verdict"] == "ENGINE_EXEC_PROVED"
-        assert results["bigquery"]["wiring"]
-    finally:
-        p.unlink()
+    results = classify_notebook(p, nb, ["bigquery"], {p.parent.resolve(): [p]})
+    assert "bigquery" in results
+    assert results["bigquery"]["verdict"] == "ENGINE_EXEC_PROVED"
+    assert results["bigquery"]["wiring"]
 
 
-def test_engine_exec_proved_openai_real_response():
+def test_engine_exec_proved_openai_real_response(tmp_path):
     """Import openai + output reponse API (pas 'Reponse simulee')."""
     nb = _nb(
         md_cells=["# GPT-4 integration\nAppel reel a `gpt-4`."],
@@ -142,14 +139,11 @@ def test_engine_exec_proved_openai_real_response():
             ),
         ],
     )
-    p = Path("/tmp/_test_openai_proved.ipynb")
+    p = tmp_path / "_test_openai_proved.ipynb"
     p.write_text(json.dumps(nb))
-    try:
-        results = classify_notebook(p, nb, ["openai_llm"], {p.parent.resolve(): [p]})
-        assert "openai_llm" in results
-        assert results["openai_llm"]["verdict"] == "ENGINE_EXEC_PROVED"
-    finally:
-        p.unlink()
+    results = classify_notebook(p, nb, ["openai_llm"], {p.parent.resolve(): [p]})
+    assert "openai_llm" in results
+    assert results["openai_llm"]["verdict"] == "ENGINE_EXEC_PROVED"
 
 
 def test_setup_output_is_not_engine_proof(tmp_path):
@@ -256,14 +250,14 @@ def test_foundry_subprocess_invocation_is_proved(tmp_path):
 
 # --- DISCLOSED_SEQUENCE_PROVED ---------------------------------------------
 
-def test_disclosed_sequence_proved_via_successor():
+def test_disclosed_sequence_proved_via_successor(tmp_path):
     """Notebook deterministe qui REFERENCE Google ADK dans sa prose
     + successeur dans la meme serie avec wiring+proof reels.
     Le verdict attendu : DISCLOSED_SEQUENCE_PROVED (le notebook lui-meme
     est deterministe, mais il annonce le successeur qui apporte le reel).
     """
-    p1 = Path("/tmp/_test_seq1.ipynb")
-    p2 = Path("/tmp/_test_seq2.ipynb")
+    p1 = tmp_path / "_test_seq1.ipynb"
+    p2 = tmp_path / "_test_seq2.ipynb"
 
     nb1 = _nb(
         md_cells=[
@@ -286,18 +280,14 @@ def test_disclosed_sequence_proved_via_successor():
     )
     p1.write_text(json.dumps(nb1))
     p2.write_text(json.dumps(nb2))
-    try:
-        siblings = [p1, p2]
-        cache = {p1.parent.resolve(): siblings}
-        results = classify_notebook(p1, nb1, ["google_adk"], cache)
-        assert "google_adk" in results, (
-            "Le claim 'Google ADK' doit declencher la classification "
-            "meme si le notebook est deterministe lui-meme"
-        )
-        assert results["google_adk"]["verdict"] == "DISCLOSED_SEQUENCE_PROVED"
-    finally:
-        p1.unlink()
-        p2.unlink()
+    siblings = [p1, p2]
+    cache = {p1.parent.resolve(): siblings}
+    results = classify_notebook(p1, nb1, ["google_adk"], cache)
+    assert "google_adk" in results, (
+        "Le claim 'Google ADK' doit declencher la classification "
+        "meme si le notebook est deterministe lui-meme"
+    )
+    assert results["google_adk"]["verdict"] == "DISCLOSED_SEQUENCE_PROVED"
 
 
 def test_disclosed_deterministic_marker_recognised():
@@ -311,7 +301,7 @@ def test_disclosed_deterministic_marker_recognised():
 
 # --- WIRING_ONLY -----------------------------------------------------------
 
-def test_wiring_only_no_proof():
+def test_wiring_only_no_proof(tmp_path):
     """Import present mais output gate par cle absente (vide)."""
     nb = _nb(
         md_cells=["# GPT-4 integration (key absente)"],
@@ -322,18 +312,15 @@ def test_wiring_only_no_proof():
             ),
         ],
     )
-    p = Path("/tmp/_test_wiring_only.ipynb")
+    p = tmp_path / "_test_wiring_only.ipynb"
     p.write_text(json.dumps(nb))
-    try:
-        results = classify_notebook(p, nb, ["openai_llm"], {p.parent.resolve(): [p]})
-        assert results["openai_llm"]["verdict"] == "WIRING_ONLY"
-    finally:
-        p.unlink()
+    results = classify_notebook(p, nb, ["openai_llm"], {p.parent.resolve(): [p]})
+    assert results["openai_llm"]["verdict"] == "WIRING_ONLY"
 
 
 # --- SIMULATED_TERMINAL ----------------------------------------------------
 
-def test_simulated_terminal_graphrag():
+def test_simulated_terminal_graphrag(tmp_path):
     """SW-12 GraphRAG : outputs 'Reponse simulee', pas d'import openai."""
     nb = _nb(
         md_cells=[
@@ -346,18 +333,15 @@ def test_simulated_terminal_graphrag():
             ),
         ],
     )
-    p = Path("/tmp/_test_simulated.ipynb")
+    p = tmp_path / "_test_simulated.ipynb"
     p.write_text(json.dumps(nb))
-    try:
-        results = classify_notebook(p, nb, ["openai_llm"], {p.parent.resolve(): [p]})
-        assert results["openai_llm"]["verdict"] == "SIMULATED_TERMINAL"
-    finally:
-        p.unlink()
+    results = classify_notebook(p, nb, ["openai_llm"], {p.parent.resolve(): [p]})
+    assert results["openai_llm"]["verdict"] == "SIMULATED_TERMINAL"
 
 
 # --- NAMED_NOT_INVOKED -----------------------------------------------------
 
-def test_simulated_terminal_or_named_not_invoked_track2_adk_baseline():
+def test_simulated_terminal_or_named_not_invoked_track2_adk_baseline(tmp_path):
     """Track2 baseline : claim Google ADK, zero import.
 
     Verdict attendu : SIMULATED_TERMINAL (plus precis que NAMED_NOT_INVOKED)
@@ -374,20 +358,17 @@ def test_simulated_terminal_or_named_not_invoked_track2_adk_baseline():
             ("# mock agent\nclass MockAgent:\n    pass", _out_stream("mock created")),
         ],
     )
-    p = Path("/tmp/_test_named_not_invoked.ipynb")
+    p = tmp_path / "_test_named_not_invoked.ipynb"
     p.write_text(json.dumps(nb))
-    try:
-        results = classify_notebook(p, nb, ["google_adk"], {p.parent.resolve(): [p]})
-        # Le scanner detecte la simulation_marker `class MockAgent` :
-        # verdict = SIMULATED_TERMINAL (le notebook simule sans le declarer
-        # comme deterministe, et il n'a pas de successeur dans ce test).
-        assert results["google_adk"]["verdict"] == "SIMULATED_TERMINAL"
-        assert results["google_adk"]["simulation"], "le mock class doit etre flag"
-    finally:
-        p.unlink()
+    results = classify_notebook(p, nb, ["google_adk"], {p.parent.resolve(): [p]})
+    # Le scanner detecte la simulation_marker `class MockAgent` :
+    # verdict = SIMULATED_TERMINAL (le notebook simule sans le declarer
+    # comme deterministe, et il n'a pas de successeur dans ce test).
+    assert results["google_adk"]["verdict"] == "SIMULATED_TERMINAL"
+    assert results["google_adk"]["simulation"], "le mock class doit etre flag"
 
 
-def test_named_not_invoked_no_mock_no_wiring():
+def test_named_not_invoked_no_mock_no_wiring(tmp_path):
     """Cas pur NAMED_NOT_INVOKED : claim present, ni mock ni import."""
     nb = _nb(
         md_cells=[
@@ -397,18 +378,15 @@ def test_named_not_invoked_no_mock_no_wiring():
             ("# Pas de mock, pas d'import\nprint('placeholder')", _out_stream("placeholder")),
         ],
     )
-    p = Path("/tmp/_test_pure_named.ipynb")
+    p = tmp_path / "_test_pure_named.ipynb"
     p.write_text(json.dumps(nb))
-    try:
-        results = classify_notebook(p, nb, ["google_adk"], {p.parent.resolve(): [p]})
-        assert results["google_adk"]["verdict"] == "NAMED_NOT_INVOKED"
-    finally:
-        p.unlink()
+    results = classify_notebook(p, nb, ["google_adk"], {p.parent.resolve(): [p]})
+    assert results["google_adk"]["verdict"] == "NAMED_NOT_INVOKED"
 
 
 # --- Multi-engine ----------------------------------------------------------
 
-def test_multi_engine_per_notebook():
+def test_multi_engine_per_notebook(tmp_path):
     """Un notebook peut etre ENGINE_EXEC_PROVED pour X et NAMED_NOT_INVOKED pour Y."""
     nb = _nb(
         md_cells=[
@@ -425,31 +403,25 @@ def test_multi_engine_per_notebook():
             # pas d'import google.adk
         ],
     )
-    p = Path("/tmp/_test_multi.ipynb")
+    p = tmp_path / "_test_multi.ipynb"
     p.write_text(json.dumps(nb))
-    try:
-        results = classify_notebook(p, nb, ["google_adk", "bigquery"], {p.parent.resolve(): [p]})
-        assert "google_adk" in results
-        assert "bigquery" in results
-        assert results["google_adk"]["verdict"] == "NAMED_NOT_INVOKED"
-        assert results["bigquery"]["verdict"] == "ENGINE_EXEC_PROVED"
-    finally:
-        p.unlink()
+    results = classify_notebook(p, nb, ["google_adk", "bigquery"], {p.parent.resolve(): [p]})
+    assert "google_adk" in results
+    assert "bigquery" in results
+    assert results["google_adk"]["verdict"] == "NAMED_NOT_INVOKED"
+    assert results["bigquery"]["verdict"] == "ENGINE_EXEC_PROVED"
 
 
-def test_no_claim_no_trigger():
+def test_no_claim_no_trigger(tmp_path):
     """Pas de claim = pas de verdict (moteur non pertinent)."""
     nb = _nb(
         md_cells=["# Pure Python"],
         code_cells=[("print(2 + 2)", _out_stream("4"))],
     )
-    p = Path("/tmp/_test_no_claim.ipynb")
+    p = tmp_path / "_test_no_claim.ipynb"
     p.write_text(json.dumps(nb))
-    try:
-        results = classify_notebook(p, nb, None, {p.parent.resolve(): [p]})
-        assert results == {}
-    finally:
-        p.unlink()
+    results = classify_notebook(p, nb, None, {p.parent.resolve(): [p]})
+    assert results == {}
 
 
 # --- iter_notebooks --------------------------------------------------------
@@ -601,7 +573,7 @@ def test_wiring_and_invocation_inside_multiline_string_are_ignored(tmp_path):
     assert result["invocation"] == []
 
 
-def test_wiring_inside_string_literal_ignored():
+def test_wiring_inside_string_literal_ignored(tmp_path):
     """Un import SDK place dans une string (print('import openai')) n'est PAS
     un wiring reel. Le scanner doit ignorer les chaines et considerer que
     la cellule n'a pas d'import.
@@ -615,22 +587,19 @@ def test_wiring_inside_string_literal_ignored():
             ),
         ],
     )
-    p = Path("/tmp/_test_string_import.ipynb")
+    p = tmp_path / "_test_string_import.ipynb"
     p.write_text(json.dumps(nb))
-    try:
-        results = classify_notebook(p, nb, ["openai_llm"], {p.parent.resolve(): [p]})
-        # L'output textuel contient 'import openai' mais ce n'est pas un wiring
-        # car il est dans une string. La cellule n'a pas d'import SDK reel.
-        # Cependant l'output (print(msg)) est reel, et il y a un claim LLM :
-        # c'est WIRING_ONLY si on considere le wiring absent, ou NAMED_NOT_INVOKED
-        # si on est strict. Le scanner doit signaler NAMED_NOT_INVOKED
-        # (pas de vrai wiring SDK).
-        assert results["openai_llm"]["verdict"] == "NAMED_NOT_INVOKED"
-    finally:
-        p.unlink()
+    results = classify_notebook(p, nb, ["openai_llm"], {p.parent.resolve(): [p]})
+    # L'output textuel contient 'import openai' mais ce n'est pas un wiring
+    # car il est dans une string. La cellule n'a pas d'import SDK reel.
+    # Cependant l'output (print(msg)) est reel, et il y a un claim LLM :
+    # c'est WIRING_ONLY si on considere le wiring absent, ou NAMED_NOT_INVOKED
+    # si on est strict. Le scanner doit signaler NAMED_NOT_INVOKED
+    # (pas de vrai wiring SDK).
+    assert results["openai_llm"]["verdict"] == "NAMED_NOT_INVOKED"
 
 
-def test_simulation_marker_only_in_output():
+def test_simulation_marker_only_in_output(tmp_path):
     """Si seul l'output contient 'Reponse simulee' (pas le code source),
     le scanner doit toujours detecter la simulation.
     """
@@ -643,18 +612,15 @@ def test_simulation_marker_only_in_output():
             ),
         ],
     )
-    p = Path("/tmp/_test_simulation_in_output.ipynb")
+    p = tmp_path / "_test_simulation_in_output.ipynb"
     p.write_text(json.dumps(nb))
-    try:
-        results = classify_notebook(p, nb, ["openai_llm"], {p.parent.resolve(): [p]})
-        assert results["openai_llm"]["verdict"] == "SIMULATED_TERMINAL"
-        assert results["openai_llm"]["simulation"], "simulation_marker devrait etre detecte"
-        assert not results["openai_llm"]["proof"], "proof devrait etre vide a cause de la simulation"
-    finally:
-        p.unlink()
+    results = classify_notebook(p, nb, ["openai_llm"], {p.parent.resolve(): [p]})
+    assert results["openai_llm"]["verdict"] == "SIMULATED_TERMINAL"
+    assert results["openai_llm"]["simulation"], "simulation_marker devrait etre detecte"
+    assert not results["openai_llm"]["proof"], "proof devrait etre vide a cause de la simulation"
 
 
-def test_claim_only_in_objectives_metadata():
+def test_claim_only_in_objectives_metadata(tmp_path):
     """Le claim peut etre dans la cellule objectifs (premiere markdown) au lieu
     du titre. Le scanner doit scanner toutes les cellules markdown du notebook,
     pas seulement la premiere.
@@ -668,17 +634,14 @@ def test_claim_only_in_objectives_metadata():
             ("print('placeholder')", _out_stream("placeholder")),
         ],
     )
-    p = Path("/tmp/_test_claim_in_objectives.ipynb")
+    p = tmp_path / "_test_claim_in_objectives.ipynb"
     p.write_text(json.dumps(nb))
-    try:
-        results = classify_notebook(p, nb, ["google_adk"], {p.parent.resolve(): [p]})
-        assert "google_adk" in results
-        assert results["google_adk"]["verdict"] == "NAMED_NOT_INVOKED"
-    finally:
-        p.unlink()
+    results = classify_notebook(p, nb, ["google_adk"], {p.parent.resolve(): [p]})
+    assert "google_adk" in results
+    assert results["google_adk"]["verdict"] == "NAMED_NOT_INVOKED"
 
 
-def test_engine_filter_limits_scan():
+def test_engine_filter_limits_scan(tmp_path):
     """Le filtre --engine doit limiter le scan au(x) moteur(s) demande(s)."""
     nb = _nb(
         md_cells=["# Lab\nGoogle ADK et BigQuery sont mentionnes ici."],
@@ -686,28 +649,25 @@ def test_engine_filter_limits_scan():
             ("from google.cloud import bigquery", _out_stream("Client() OK")),
         ],
     )
-    p = Path("/tmp/_test_engine_filter.ipynb")
+    p = tmp_path / "_test_engine_filter.ipynb"
     p.write_text(json.dumps(nb))
-    try:
-        # Scan limite a bigquery : seul bigquery devrait apparaitre dans les results
-        results_bq = classify_notebook(p, nb, ["bigquery"], {p.parent.resolve(): [p]})
-        assert "bigquery" in results_bq
-        assert "google_adk" not in results_bq
-        # Scan complet (tous moteurs) : les deux devraient apparaitre
-        results_all = classify_notebook(p, nb, None, {p.parent.resolve(): [p]})
-        assert "google_adk" in results_all
-        assert "bigquery" in results_all
-    finally:
-        p.unlink()
+    # Scan limite a bigquery : seul bigquery devrait apparaitre dans les results
+    results_bq = classify_notebook(p, nb, ["bigquery"], {p.parent.resolve(): [p]})
+    assert "bigquery" in results_bq
+    assert "google_adk" not in results_bq
+    # Scan complet (tous moteurs) : les deux devraient apparaitre
+    results_all = classify_notebook(p, nb, None, {p.parent.resolve(): [p]})
+    assert "google_adk" in results_all
+    assert "bigquery" in results_all
 
 
-def test_disclosed_deterministic_with_successor_executed():
+def test_disclosed_deterministic_with_successor_executed(tmp_path):
     """Le verdict DISCLOSED_SEQUENCE_PROVED exige un successeur dans la meme
     serie-sibling qui ait wiring+proof. Ce test verifie que le scanner cherche
     bien dans le cache sibling, pas seulement le notebook courant.
     """
-    p_deterministic = Path("/tmp/_test_seq_det.ipynb")
-    p_real = Path("/tmp/_test_seq_real.ipynb")
+    p_deterministic = tmp_path / "_test_seq_det.ipynb"
+    p_real = tmp_path / "_test_seq_real.ipynb"
 
     # Notebook deterministe qui mentionne Google ADK dans sa prose comme
     # etant realise dans le prochain notebook.
@@ -734,26 +694,22 @@ def test_disclosed_deterministic_with_successor_executed():
     )
     p_deterministic.write_text(json.dumps(nb_det))
     p_real.write_text(json.dumps(nb_real))
-    try:
-        # Le cache sibling DOIT inclure les deux notebooks dans le bon ordre.
-        siblings = [p_deterministic, p_real]
-        cache = {p_deterministic.parent.resolve(): siblings}
-        results = classify_notebook(p_deterministic, nb_det, ["google_adk"], cache)
-        assert "google_adk" in results
-        # Verdict attendu : DISCLOSED_SEQUENCE_PROVED (le notebook suivant dans
-        # la meme serie a wiring+proof reels).
-        assert results["google_adk"]["verdict"] == "DISCLOSED_SEQUENCE_PROVED"
-    finally:
-        p_deterministic.unlink()
-        p_real.unlink()
+    # Le cache sibling DOIT inclure les deux notebooks dans le bon ordre.
+    siblings = [p_deterministic, p_real]
+    cache = {p_deterministic.parent.resolve(): siblings}
+    results = classify_notebook(p_deterministic, nb_det, ["google_adk"], cache)
+    assert "google_adk" in results
+    # Verdict attendu : DISCLOSED_SEQUENCE_PROVED (le notebook suivant dans
+    # la meme serie a wiring+proof reels).
+    assert results["google_adk"]["verdict"] == "DISCLOSED_SEQUENCE_PROVED"
 
 
-def test_disclosed_deterministic_without_successor_falls_back():
+def test_disclosed_deterministic_without_successor_falls_back(tmp_path):
     """Si un notebook est deterministe ET claim Google ADK mais qu'il n'y a
     PAS de successeur dans la serie, le scanner doit retomber sur
     NAMED_NOT_INVOKED (pas inventer un successeur).
     """
-    p = Path("/tmp/_test_det_no_successor.ipynb")
+    p = tmp_path / "_test_det_no_successor.ipynb"
     nb = _nb(
         md_cells=[
             "# Lab isole\nDeterministe, sans LLM.\nMais le **Google ADK** est mentionne.",
@@ -763,16 +719,13 @@ def test_disclosed_deterministic_without_successor_falls_back():
         ],
     )
     p.write_text(json.dumps(nb))
-    try:
-        # Pas de successeur dans la cache (un seul notebook)
-        siblings = [p]
-        cache = {p.parent.resolve(): siblings}
-        results = classify_notebook(p, nb, ["google_adk"], cache)
-        assert "google_adk" in results
-        # Pas de successeur -> NAMED_NOT_INVOKED (le claim n'est pas prouve)
-        assert results["google_adk"]["verdict"] == "NAMED_NOT_INVOKED"
-    finally:
-        p.unlink()
+    # Pas de successeur dans la cache (un seul notebook)
+    siblings = [p]
+    cache = {p.parent.resolve(): siblings}
+    results = classify_notebook(p, nb, ["google_adk"], cache)
+    assert "google_adk" in results
+    # Pas de successeur -> NAMED_NOT_INVOKED (le claim n'est pas prouve)
+    assert results["google_adk"]["verdict"] == "NAMED_NOT_INVOKED"
 
 
 def test_scan_repo_excludes_nested_output_dir(tmp_path):

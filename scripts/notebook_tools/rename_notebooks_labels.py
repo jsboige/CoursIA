@@ -17,7 +17,7 @@ from __future__ import annotations
 import re
 from urllib.parse import unquote
 
-from rename_notebooks_plan import RefForms, _new_stem, _strip_final_kernel
+from nommage.rename_notebooks_plan import RefForms, _new_stem, _strip_final_kernel
 
 #: Lien markdown vers un carnet : libellé sans crochet imbriqué, cible jusqu'à
 #: ``.ipynb``, suivie d'une ancre, d'un titre ou de la parenthèse fermante.

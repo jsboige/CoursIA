@@ -313,14 +313,20 @@ def patch_python_nav(raw: bytes, stem: str, rust_label: str, bullet: str | None 
 
 
 def patch_readme(raw: bytes, stem: str, readme_label: str) -> bytes:
-    """Insert the Rust link in the README table row of the Python twin (raw bytes)."""
+    """Insert the Rust link next to the Python twin's link in the README (raw bytes).
+
+    La ligne du carnet peut etre une ligne de tableau (`|`) ou une puce de
+    liste (`- `, `* `, `+ `, eventuellement indentee) : les deux formes
+    existent dans le depot (02-ML-Cours contre 03-Deep-Learning, #34872).
+    """
     text = raw.decode("utf-8")
     lines = text.split("\n")
     link = f"]({stem}-Python.ipynb)"
-    hits = [i for i, l in enumerate(lines) if link in l and l.startswith("|")]
+    hits = [i for i, l in enumerate(lines)
+            if link in l and re.match(r"^\s*(\||[-*+]\s)", l)]
     assert hits, hits
-    # La ligne du carnet est celle ou le lien vient en premier : une autre ligne du
-    # tableau peut citer le carnet Python dans sa colonne de description.
+    # La ligne du carnet est celle ou le lien vient en premier : une autre ligne
+    # (tableau ou puce) peut citer le carnet Python dans sa description.
     i = min(hits, key=lambda k: lines[k].index(link))
     line = lines[i]
     assert f"]({stem}-Rust.ipynb)" not in line

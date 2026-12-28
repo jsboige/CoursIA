@@ -7,6 +7,7 @@ Chaine : intake -> enrich -> review -> (publish | reject), pilotee par evenement
 
 import asyncio
 
+import semantic_kernel
 from pydantic import BaseModel, Field
 
 from semantic_kernel import Kernel
@@ -143,7 +144,9 @@ def main() -> int:
         return 1
     print(f"final publish state: {first_state['PublishStep']['published']}")
     print(f"final reject state: {first_state['RejectStep']['rejected']}")
-    print(f"PILOT OK sk=1.41.3 steps={len(first_trace)}")
+    # Version CALCULEE au runtime : une version figee dans la source ferait
+    # porter a la trace une datation qui n'est pas celle de l'execution.
+    print(f"PILOT OK sk={semantic_kernel.__version__} steps={len(first_trace)}")
     return 0
 
 

@@ -1,0 +1,12 @@
+date: '2026-12-25'
+by: myia-po-2024:CoursIA
+python_sha: 3ac8e1aa3c9010b083723d21e6e2cba35c2bdf66
+csharp_sha: 050c1f7ef72e12d6f373b83317e46f5800ae6e85
+content_python_sha: fca8a23e82dd66dd9f668cd52f17eac0eae11a28e2bf65450162e0a0590944ce
+content_csharp_sha: bc1a9e6c4e2afedf85010ba745941a783d454c6eb0954678e1ec750376852d11
+reason: 'Re-attestation apres fusion de main (#34599, paragraphe de transition Python)
+  : la PR ne change qu''une ligne de navigation par carnet (cible 2.9-Grokking-Generalisation
+  -> MLC-09-Grokking-Generalisation-Python), markdown seul, symetrique des deux cotes
+  ; 0 code, 0 sortie, 0 execution_count. L''ancienne attestation 0015 (python_sha
+  16ee42ec) est orpheline apres la fusion et est retiree.'
+audit_kind: manual

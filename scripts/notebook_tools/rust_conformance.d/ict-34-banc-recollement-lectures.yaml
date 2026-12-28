@@ -1,0 +1,171 @@
+# Conformité différentielle de ICT-34-BancRecollementLectures (portage Rust, #34186).
+#
+# Écrite à la livraison depuis les sorties COMMITÉES des trois carnets :
+# correspondance par index de cellule (le portage Rust garde la structure du
+# jumeau Python), égalité stricte du texte imprimé, tolérance 0 sur toutes
+# les grandeurs (corpus borné N=60, graine 42 : les trois côtés calculent
+# les mêmes valeurs à l'octet près). Le C# est comparé où sa cellule alignée
+# imprime le même texte (fins de ligne CRLF du noyau .NET neutralisées par
+# `text_lf`), sinon déclaré absent avec l'écart mesuré.
+#
+# Cellule 16 : Python affiche une figure matplotlib (PNG) + une phrase ;
+# Rust produit une figure SVG (`image/svg+xml`, non lue par l'organe qui ne
+# lit que `stream` et `text/plain`) et C# une figure SVG aussi, en plus de
+# sept totaux imprimés avant la phrase. Seule la phrase de lecture est
+# mesurée, côté Python et C# ; le Rust y est déclaré absent.
+
+- name: "ICT-34-BancRecollementLectures"
+  family: "IIT/ICT-Series"
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-34-BancRecollementLectures-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-34-BancRecollementLectures-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-34-BancRecollementLectures-Rust.ipynb
+  measures:
+    - id: c3_couverture_precision
+      description: "Couverture et précision standalone par lecture (cellule 3), texte identique sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(?s:Couverture \\(objets revendiques par chaque lecture\\).+?D : 0\\.932)"
+          transform: text_lf
+        csharp:
+          cell: 3
+          pattern: "(?s:Couverture \\(objets revendiques par chaque lecture\\).+?D : 0\\.932)"
+          transform: text_lf
+        rust:
+          cell: 3
+          pattern: "(?s:Couverture \\(objets revendiques par chaque lecture\\).+?D : 0\\.932)"
+          transform: text_lf
+    - id: c5_matrice_souspopulations
+      description: "Matrice de compatibilité et taux par sous-population (cellule 5), texte identique sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?s:Matrice de compatibilite \\(taux de contradiction sur le chevauchement\\).+?z=2 : 33 contradictions sur 54 chevauchements)"
+          transform: text_lf
+        csharp:
+          cell: 5
+          pattern: "(?s:Matrice de compatibilite \\(taux de contradiction sur le chevauchement\\).+?z=2 : 33 contradictions sur 54 chevauchements)"
+          transform: text_lf
+        rust:
+          cell: 5
+          pattern: "(?s:Matrice de compatibilite \\(taux de contradiction sur le chevauchement\\).+?z=2 : 33 contradictions sur 54 chevauchements)"
+          transform: text_lf
+    - id: c8_ev_par_regle
+      description: "Espérance de gain par règle de décision (cellule 8), texte identique sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?s:Esperance de gain \\(EV\\) par regle de decision.+?D seule\\s+49\\s+38\\s+12\\s+-1)"
+          transform: text_lf
+        csharp:
+          cell: 8
+          pattern: "(?s:Esperance de gain \\(EV\\) par regle de decision.+?D seule\\s+49\\s+38\\s+12\\s+-1)"
+          transform: text_lf
+        rust:
+          cell: 8
+          pattern: "(?s:Esperance de gain \\(EV\\) par regle de decision.+?D seule\\s+49\\s+38\\s+12\\s+-1)"
+          transform: text_lf
+    - id: c11_temoins_couts
+      description: "Témoins et coûts mesurés du recollement naïf (cellule 11), texte identique Python et Rust"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "(?s:Temoins \\(objets du cluster d'artefact ou la majorite se trompe\\).+?R1 -> A seule : 34 unites)"
+          transform: text_lf
+        rust:
+          cell: 11
+          pattern: "(?s:Temoins \\(objets du cluster d'artefact ou la majorite se trompe\\).+?R1 -> A seule : 34 unites)"
+          transform: text_lf
+        csharp:
+          absent: "La cellule C# 11 imprime les mêmes valeurs mais avec un espace de plus devant les colonnes R1/R3 («   non  agir » contre «  non   agir » côté Python) : écart de format mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c14_sensibilites
+      description: "Sensibilités au seuil de D et à l'amplitude de l'artefact (cellule 14), texte identique sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(?s:Sensibilite au seuil de competence de D \\(marge\\).+?inv B = 1\\.5 : R1 total=\\s+63  z=2=\\s+-15)"
+          transform: text_lf
+        csharp:
+          cell: 14
+          pattern: "(?s:Sensibilite au seuil de competence de D \\(marge\\).+?inv B = 1\\.5 : R1 total=\\s+63  z=2=\\s+-15)"
+          transform: text_lf
+        rust:
+          cell: 14
+          pattern: "(?s:Sensibilite au seuil de competence de D \\(marge\\).+?inv B = 1\\.5 : R1 total=\\s+63  z=2=\\s+-15)"
+          transform: text_lf
+    - id: c16_lecture_figure
+      description: "Phrase de lecture accompagnant la figure (cellule 16), Python et C#"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^[ \\t]*(?:<Figure size [^>\\n]*>[ \\t]*)?(Le recollement naif \\(R1, ligne rouge\\) est domine par A seule, et par R3 \\(glu qui voit la fibre\\)\\.)[ \\t]*$)"
+          transform: text_lf
+        csharp:
+          cell: 16
+          pattern: "(?m:^Le recollement naif \\(R1, ligne rouge\\) est domine par A seule, et par R3 \\(glu qui voit la fibre\\)\\.)"
+          transform: text_lf
+        rust:
+          absent: "La cellule Rust 16 produit uniquement une figure SVG (`image/svg+xml`, 7 barres, ligne pointillée R1) : aucune phrase de lecture en `stream` ; l'organe ne lit que `stream` et `text/plain`."
+    - id: c20_exercice_1
+      description: "En-tête de l'exercice 1 (cellule 20), texte identique sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+        csharp:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+        rust:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+    - id: c22_exercice_2
+      description: "En-tête de l'exercice 2 (cellule 22), texte identique sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+        csharp:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+        rust:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+    - id: c24_exercice_3
+      description: "En-tête de l'exercice 3 (cellule 24), texte identique sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+        csharp:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf
+        rust:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text_lf

@@ -42,7 +42,7 @@ ORDINAL_GUARD = "H1 ordinal agreement (changed notebooks, advisory)"
 HYGIENE_GUARD = "H1 hygiene scan (changed notebooks, advisory)"
 
 ORGAN_ORDINAL = "scripts/notebook_tools/check_h1_ordinal_agreement.py"
-ORGAN_HYGIENE = "scripts/notebook_tools/h1_hygiene_scan.py"
+ORGAN_HYGIENE = "scripts/notebook_tools/prose/h1_hygiene_scan.py"
 
 
 def _guard(name: str):

@@ -53,7 +53,7 @@ import pytest
 SCRIPT_DIR = Path(__file__).resolve().parent.parent  # scripts/notebook_tools/
 sys.path.insert(0, str(SCRIPT_DIR))
 
-import exercise_leak_delta as eld  # noqa: E402
+from curriculum import exercise_leak_delta as eld  # noqa: E402
 
 
 # --- fixtures / helpers ---------------------------------------------------
@@ -243,7 +243,7 @@ def test_cli_emits_utf8_even_when_pipe_is_cp1252(tmp_path):
     head.write_text(_results_line(3, 1, 0), encoding="utf-8")
     env = dict(os.environ, PYTHONIOENCODING="cp1252", PYTHONUTF8="0")
     r = subprocess.run(
-        [sys.executable, str(SCRIPT_DIR / "exercise_leak_delta.py"),
+        [sys.executable, str(SCRIPT_DIR / "curriculum" / "exercise_leak_delta.py"),
          str(base), str(head)],
         capture_output=True, env=env)
     assert r.returncode == 0, r.stderr.decode("utf-8", "replace")

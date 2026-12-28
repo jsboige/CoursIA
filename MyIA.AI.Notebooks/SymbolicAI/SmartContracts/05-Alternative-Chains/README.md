@@ -1,74 +1,103 @@
-# 05-Alternative-Chains — Au-delà d'Ethereum : Vyper, XRP, Bitcoin, Move et Solana
+# D’une chaîne à l’autre — où vit l’état et qui peut le modifier ?
 
-[← 04 — Privacy & Cryptography](../04-Privacy-Cryptography/README.md) | [↑ SmartContracts](../README.md) | [06 — Real World →](../06-Real-World/README.md)
+[← Confidentialité et cryptographie](../04-Privacy-Cryptography/README.md) · [↑ SmartContracts](../README.md) · [Déploiement et gouvernance →](../06-Real-World/README.md)
 
-## Ouverture — ce que cette partie enseigne (Licence)
+Alice possède 75 unités. Elle en envoie 30 à Bob et paie une unité de frais. Son solde passe à 44. Pour expliquer le résultat, faut-il ouvrir sa fiche dans un registre ou retrouver les deux sorties de transactions qu’elle peut encore dépenser ?
 
-Cette cinquième sous-série élargit l'horizon au-delà de la EVM Ethereum : **Vyper** (le Solidity « sécurisé par design »), le **XRP Ledger** (consensus UNL, trust lines, DEX), **Bitcoin Script** (le langage à pile et son modèle UTXO), **Move/Sui** (la programmation orientée ressources), et **Solana/Anchor** (Rust, PDAs, CPIs). Chaque notebook confronte le modèle mental Ethereum à un paradigme différent.
+La question paraît comptable. Elle décide pourtant de la forme d’un programme. Sur une chaîne, on modifie une valeur dans un contrat. Sur une autre, on consomme une sortie antérieure et on en crée de nouvelles. Ailleurs, le compilateur contrôle ce qu’il est permis de faire d’un objet, ou le programme reçoit la liste des comptes sur lesquels il va agir.
 
-**Signature pédagogique multi-langage.** Plusieurs carnets présentent du code Vyper, Bitcoin Script, Move ou Rust sous forme illustrative. Les jumeaux SC-21 Python, Rust et C# affichent et font compiler et tester les mêmes fichiers Move localement ; le carnet Python utilise aussi `pysui` pour une sérialisation locale, le carnet C# encode la même adresse avec la bibliothèque de base .NET. Les éventuels replis des autres carnets sont explicités, sans être présentés comme une exécution réelle.
+Si vous connaissez les [bases de Solidity](../01-Solidity-Foundation/README.md), commencez par conserver la machine virtuelle d’Ethereum et changer seulement le langage. Vous pourrez ensuite isoler ce qui change avec le registre, la représentation de la valeur et les règles de propriété.
 
-**À qui elle s'adresse.** Un lecteur ayant terminé les parties précédentes (concepts Solidity SC-3..6 supposés) et curieux des autres modèles de chaîne. Les prérequis exacts, CLI par CLI, sont en [Installation](#installation).
+## Comment lire ce README — Découverte
 
-Le décompte des carnets de cette sous-série est tenu par le [catalogue des cours](../../../../COURSE_CATALOG.generated.md), régénéré automatiquement.
+[Choisissez votre vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture). Les carnets se lisent dans l’ordre ou par comparaison de deux modèles.
 
-## Comment lire ce README (Licence)
+- **Vous découvrez** le sujet en suivant [le parcours de Vyper à Solana](#parcours-principal--licence).
+- **Vous creusez un palier** en ouvrant [les expériences](#approfondissements--licence-avancée). Les versions de 21 et 22 permettent de garder le même problème en changeant de langage hôte.
+- **Vous cherchez la recherche en cours** dans [Pour aller plus loin](#pour-aller-plus-loin--recherche), autour des différentes façons de garantir la conservation d’un actif.
 
-Un README de série se lit à plusieurs vitesses : le parcours principal par les numéros nus, l'approfondissement par les lettres, la recherche en cours dans la section « Pour aller plus loin ». Les sous-séries ne sont pas une vitesse de lecture : chacune est un espace à part entière, soit un sous-domaine aussi accessible que la série mère, soit un banc de recherche en extension du parcours principal. Le principe est exposé à la racine du dépôt, dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
+## Objectifs d’apprentissage
 
-- **Vous élargissez vos modèles mentaux** : suivez la table du parcours principal, de haut en bas — chaque notebook est un paradigme autonome.
-- **Vous creusez un palier** : cette partie n'en porte aucun (voir [Approfondissements](#approfondissements-licence)).
-- **Vous cherchez la recherche en cours** : le déploiement réel sur réseaux publics (testnets, mainnets L2) et le capstone sont en [06-Real-World](../06-Real-World/README.md).
+À l’issue de cette partie, vous pourrez :
 
-## Parcours principal (Licence)
+1. Comparer les modèles de comptes, d’UTXO et de ressources ainsi que leurs modes de consensus.
+2. Suivre l’évaluation de scripts Bitcoin simples avec le mini-interpréteur du carnet.
+3. Expliquer des compromis d’expressivité, de sécurité et de performance entre modèles de chaîne.
+
+## Parcours principal — Licence
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 18 | [SC-18-Vyper-Python](SC-18-Vyper-Python.ipynb) | La philosophie Vyper : volontairement restrictif (pas d'héritage, pas d'inline assembly) pour réduire la surface d'attaque — la conception du langage *comme* mesure de sécurité. Syntaxe, contrat de stockage, token, déploiement web3.py, comparaison Vyper/Solidity | Licence | — |
-| 19 | [SC-19-Ripple-XRP-Python](SC-19-Ripple-XRP-Python.ipynb) | Le XRP Ledger et son consensus **UNL** : comptes et transactions via `xrpl-py`, trust lines, offers et DEX intégré, payment channels pour les micropaiements, Hooks comme équivalent smart contract | Licence | — |
-| 20 | [SC-20-Bitcoin-Scripting-Python](SC-20-Bitcoin-Scripting-Python.ipynb) | Le **modèle UTXO** (vs le modèle Account d'Ethereum) et **Bitcoin Script**, langage à pile non-Turing-complet : mini-interpréteur Python, construction et signature manuelles de transactions, scripts avancés (multisig, timelock, P2SH) | Licence | — |
-| 21 | [SC-21-Move-Sui-Python](SC-21-Move-Sui-Python.ipynb) · [Rust](SC-21-Move-Sui-Rust.ipynb) · [jumeau C#](SC-21-Move-Sui-CSharp.ipynb) | La programmation **orientée ressources** de Move (née chez Meta/Diem) et le modèle objet de Sui : module Move simple, abilities (`key`, `store`, `copy`, `drop`) qui contrôlent la linéarité et la copie | Licence | — |
-| 22 | [SC-22-Solana-Anchor-Python](SC-22-Solana-Anchor-Python.ipynb) · [jumeau Rust](SC-22-Solana-Anchor-Rust.ipynb) · [jumeau C#](SC-22-Solana-Anchor-CSharp.ipynb) | L'architecture haute performance Solana et le framework **Anchor** (Rust) : PDAs (Program Derived Addresses) déterministes — calculés réellement via le SDK Python — et CPIs (Cross-Program Invocations) | Licence | — |
+| 18 | [Vyper sur la machine virtuelle d’Ethereum](SC-18-Vyper-Python.ipynb) | Retrouver un contrat de stockage familier et repérer ce que le langage autorise à exprimer. | Licence | [Le stockage local](#autour-de-18--changer-de-langage) |
+| 19 | [Le registre XRP](SC-19-Ripple-XRP-Python.ipynb) | Distinguer un paiement, une ligne de confiance, une offre et un canal de paiement. | Licence | [Le résultat inscrit au registre](#autour-de-19--lire-un-paiement) |
+| 20 | [Bitcoin et son langage à pile](SC-20-Bitcoin-Scripting-Python.ipynb) | Reconstituer un solde à partir de sorties disponibles et lire les conditions qui en permettent la dépense. | Licence | [La monnaie rendue](#autour-de-20--rendre-la-monnaie) |
+| 21 | Move sur Sui · [Python](SC-21-Move-Sui-Python.ipynb) · [Rust](SC-21-Move-Sui-Rust.ipynb) · [C#](SC-21-Move-Sui-CSharp.ipynb) | Examiner ce que le type d’une ressource permet de copier, de conserver ou de laisser disparaître. | Licence avancée | [Les deux paquets Move](#autour-de-21--interroger-le-compilateur) |
+| 22 | Solana et Anchor · [Python](SC-22-Solana-Anchor-Python.ipynb) · [Rust](SC-22-Solana-Anchor-Rust.ipynb) · [C#](SC-22-Solana-Anchor-CSharp.ipynb) | Séparer le programme qui exécute une instruction du compte qui porte les données. | Licence avancée | [L’autorité du compteur](#autour-de-22--retrouver-le-bon-compte) |
 
-**Ce que vous saurez faire à l'issue de cette partie :**
+## Approfondissements — Licence avancée
 
-1. **Comparer** les modèles de chaîne : compte vs UTXO, Turing-complet vs langage à pile, objet vs ressource, minage vs consensus par quorum ;
-2. **Lire et écrire** des scripts Bitcoin simples via un interpréteur compris de l'intérieur ;
-3. **Choisir** un paradigme selon le compromis expressivité/sécurité/performance qu'on accepte.
+### Autour de 18 — Changer de langage
 
-## Approfondissements (Licence)
+Le contrat de stockage reprend une expérience du [premier carnet de Solidity](../01-Solidity-Foundation/SC-03-Solidity-Basics-Python.ipynb). Sa valeur passe de 42 à 100 et le propriétaire reste le compte qui l’a déployé. Le carnet compile le code avec Vyper 0.4.3 et affiche pour le déploiement sur Anvil une consommation de 165 655 unités de gaz.
 
-Cette partie **ne porte aucun approfondissement lettré** : ses notebooks sont cinq paradigmes parallèles, chacun autonome, sans variante qui se détacherait d'un numéro porteur. Rien n'est perdu ici — il n'y a rien à replier.
+Vyper est volontairement restrictif, sans héritage ni assembleur en ligne, pour réduire la surface d’attaque et faciliter l’audit. La machine virtuelle étant la même, on peut concentrer la comparaison sur le code source. Où lit-on les droits d’accès ? Comment organiser le contrat de jeton quand le langage exclut l’héritage de classes à la manière de Solidity ? L’exercice consiste à retrouver la règle derrière la syntaxe. Le coût d’un seul déploiement dépend aussi du contrat et des options de compilation.
 
-## Sous-séries (Licence)
+### Autour de 19 — Lire un paiement
 
-Cette partie n'en contient pas. Elle est elle-même une **sous-série** de [SmartContracts](../README.md), dont le README porte la vue d'ensemble de l'arc et l'escalier entre les parties.
+Sur le réseau de test du XRP Ledger, Alice envoie 25 XRP. Son solde passe de 100 à 74,999990. La différence avec 75 correspond aux frais de dix *drops*, le millionième de XRP étant l’unité de base du registre. On peut reconstituer ce bilan à partir des soldes et du reçu. Le XRP Ledger n’emploie ni minage ni mise : un registre est validé quand au moins 80 % des validateurs d’une liste de confiance (*Unique Node List*, ou UNL) s’accordent sur les mêmes transactions.
 
-## Installation
+Le registre sait aussi inscrire une relation de crédit. Dans l’exemple, Bob ouvre une ligne de confiance pour recevoir des euros émis par Alice. Le carnet montre ensuite le dépôt d’une offre dans le carnet d’ordres de l’échange décentralisé intégré au registre. Une offre acceptée par le registre peut encore attendre sa contrepartie.
 
-- **Prérequis d'entrée** : concepts Solidity SC-3..6 ; notions de consensus blockchain et d'arithmétique modulaire selon le notebook.
-- **Python 3.10+** orchestre tous les notebooks :
-  - **SC-18** : `pip install vyper web3` ; `anvil` (Foundry) pour le déploiement local ;
-  - **SC-19** : `pip install xrpl-py` ; accès au Testnet XRP (faucet). La connexion peut échouer dans certains environnements (`asyncio.run() from running loop`) : le notebook le documente honnêtement et bascule sur une simulation conceptuelle disclose ;
-  - **SC-20** : le mini-interpréteur tourne en stdlib (`hashlib`) ; `pip install python-bitcoinlib` optionnel ;
-  - **SC-21 Python, Rust et C#** : Sui CLI 1.85.2 ; les carnets ont été exécutés avec l'exécutable Windows, directement pour Python et C# et depuis WSL pour Rust. Avec le CLI Linux natif de la même version, `sui move build` et `sui move test` réussissent sur le paquet `sc21-move-sui` (les carnets eux-mêmes n'y ont pas été exécutés). Les sous-chemins du `Move.lock` suivi s'écrivent avec `/` : un CLI Linux refuse les antislashs. Placer `sui` dans le `PATH` du noyau ou définir `SUI_BIN` vers son exécutable. Les carnets localisent le paquet depuis leur répertoire ou la racine du dépôt et le compilent et testent localement, sans publication sur un réseau. Python exige aussi `pip install pysui` ;
-  - **SC-22** : Solana CLI + Anchor (`cargo install anchor-cli`) + toolchain Rust.
-- **Compagnons C# SC-21 et SC-22** : .NET 10 avec le noyau `.net-csharp` (`RuntimeInformation.FrameworkDescription` imprime le runtime de la machine d'exécution : `.NET 10.0.15` dans la cellule d'attestation de SC-22, `.NET 10.0.8` dans la cellule du CLI de SC-21) ; les portages n'utilisent que la bibliothèque de base (aucun paquet NuGet). Le jumeau C# SC-21 appelle le CLI Sui comme processus (`System.Diagnostics.Process`) : aucun SDK Sui pour .NET n'a été retenu.
-- **Sans ces CLI installés**, certains notebooks documentent un repli illustratif ; les trois carnets SC-21 exigent le vrai compilateur et signalent son absence.
+Le même soin s’applique aux canaux de paiement. La sortie atteste l’ouverture du canal de test et les demandes de paiement hors chaîne sont simulées. Une dernière section décrit le principe des *Hooks*, l’équivalent des contrats intelligents, que le réseau principal XRPL n’a pas activé et qui sont en production sur Xahau.
 
-## Pour aller plus loin — niveau Recherche
+### Autour de 20 — Rendre la monnaie
 
-**Formalisations Lean.** Cette partie n'en consomme aucune. Le lake de la série (`erc20_lean`) vit en [02-Solidity-Advanced](../02-Solidity-Advanced/README.md) ; l'inventaire des modules vit dans le README parent, il n'est pas recopié ici.
+Revenons aux 75 unités du début. Dans le modèle local, Alice possède deux sorties de transactions encore disponibles, ou *UTXO*, de 50 et 25. Pour payer Bob, elle dépense celle de 50 en entier. Une nouvelle sortie de 30 revient à Bob et une autre de 19 à Alice. L’unité manquante paie les frais. La sortie de 25 est restée intacte. Alice peut donc encore dépenser $25+19=44$.
 
-**Le fil de recherche.** Ne plus voir la blockchain comme une technologie unique (la EVM), mais comme un **espace de conception** où chaque axe — compte vs UTXO, Turing-complet vs langage à pile, objet vs ressource, minage vs consensus par quorum — est un compromis entre expressivité, sécurité et performance. Il n'existe pas de « bonne » blockchain dans l'absolu, mais une famille de modèles dont Ethereum n'est qu'un point. Après avoir vu UTXO, ressources et paradigmes alternatifs, relire [01-Solidity-Foundation](../01-Solidity-Foundation/README.md) : le modèle Account/EVM apparaît alors comme *un* choix, non *le* choix.
+Le mini-interpréteur permet ensuite de suivre la pile pendant l’évaluation des conditions de dépense. Bitcoin Script n’a pas de boucles : ce langage est volontairement non Turing-complet, et toute évaluation se termine. Les scripts avancés ajoutent une signature à plusieurs clés (deux sur trois), un verrou temporel et P2SH, où la sortie ne porte que le condensat du script. Une autre cellule assemble une représentation de transaction de 117 octets. L’interpréteur, la signature simulée et la sérialisation servent à étudier les étapes du traitement. Aucune transaction de cette expérience n’a été soumise au réseau Bitcoin.
 
-## Ressources
+### Autour de 21 — Interroger le compilateur
 
-- [SmartContracts — README de la série](../README.md) : le parcours global, les parties suivantes, l'inventaire Lean.
-- [06 — Real World](../06-Real-World/README.md) : la suite — réseaux publics et capstone.
-- **Vyper Documentation** (Vyper Team) — philosophie, syntaxe : docs.vyperlang.org.
-- **XRP Ledger Documentation** (Ripple) — consensus UNL, trust lines, DEX, Hooks : xrpl.org.
-- **Bitcoin Developer Documentation** (Bitcoin Core) — UTXO, Bitcoin Script, opcodes : developer.bitcoin.org.
-- **Move Book** (Diem/Meta, 2019 ; Sui) — programmation orientée ressources, abilities : move-language.github.io/move.
-- **Solana Documentation** + **Anchor Book** (Solana Labs / Anchor) — accounts, PDAs, CPIs : docs.solana.com, book.anchor-lang.com.
-- [Choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) : le principe des parcours à plusieurs vitesses, à la racine du dépôt.
+Move est né chez Meta, pour le projet Diem. Pour suivre un objet dans ce langage, demandez d’abord quelles opérations son type autorise. Les capacités `copy`, `drop` et `store` régissent respectivement la copie, l’abandon d’une valeur et son stockage dans une autre structure. Sur Sui, `key` intervient dans la définition d’un objet doté d’une identité.
+
+Ouvrez côte à côte les deux paquets partagés par les trois carnets.
+
+- Le [paquet principal](sc21-move-sui/) fournit une monnaie, un objet de collection et un séquestre. Les [tests Move](sc21-move-sui/tests/sc21_sui_tests.move) suivent notamment un objet de sa création à sa destruction et vérifient que le séquestre refuse l’intervention d’un tiers. Les trois sorties de compilation et de test rapportent cinq réussites.
+- Le [paquet de contre-exemples](sc21-move-sui-violations/) met le système de types à l’épreuve. Dans [le cas du badge](sc21-move-sui-violations/sources/public_transfer_without_store.move), l’absence de `store` empêche la compilation du transfert public. Identifiez à quel moment la règle intervient, avant même qu’une transaction puisse exister.
+
+Chaque langage hôte appelle le même compilateur, et les trois carnets s’arrêtent avec un message s’il manque. Le carnet C# le lance comme un processus, sans paquet NuGet. Pour la sérialisation locale, Python avec `pysui` et C# avec la bibliothèque standard encodent aussi la même adresse sur 32 octets en BCS. Le carnet Rust se concentre sur le travail du compilateur et les tests.
+
+### Autour de 22 — Retrouver le bon compte
+
+Sur Solana, le programme du compteur reçoit un compte qui contient la valeur et l’autorité autorisée à la modifier. Le modèle local fait passer le compteur de 0 à 1, puis à 2, avant de le ramener à 1. Une instruction émise sous une autre autorité est refusée.
+
+Comment retrouver le compte associé à un utilisateur ? La simulation d’une adresse dérivée du programme, ou PDA, produit deux fois le même résultat pour Alice et un autre pour Bob. Elle utilise une convention simplifiée. Pour obtenir une adresse utilisable sur Solana, il faudrait appliquer les règles du SDK. Les extraits Anchor sur les appels entre programmes, ou CPI, sont donnés à lire. La sortie du jumeau C# contrôle les exemples et les simulations, sans compilation Anchor.
+
+## Installation — tous niveaux
+
+Avec Python 3.10 ou plus récent, installez JupyterLab et `ipykernel` dans un environnement dédié. Depuis ce répertoire, `jupyter lab SC-20-Bitcoin-Scripting-Python.ipynb` ouvre l’expérience comptable qui se suffit de la bibliothèque standard. La comparaison avec `python-bitcoinlib` est facultative.
+
+| Expérience | Environnement de reproduction |
+|---|---|
+| Vyper | `python -m pip install vyper web3` et un nœud local `anvil`. Gardez [le module de suivi des transactions](../web3_tx.py) dans le répertoire parent. |
+| XRP Ledger | `python -m pip install xrpl-py`. Les appels au réseau de test nécessitent une connexion et des comptes alimentés en fonds de test. |
+| Move | Gardez les paquets voisins du carnet. Rendez `sui` accessible dans le `PATH` du noyau ou indiquez son chemin dans `SUI_BIN`. Pour la partie Python, installez aussi `pysui`. |
+| Solana | Les simulations se lisent dans le noyau choisi. Compiler et tester les programmes Anchor demanderait en plus Rust, les outils Solana et Anchor, ce dernier par son gestionnaire de versions `avm`. |
+
+Les jumeaux utilisent le noyau Rust ou .NET Interactive avec .NET 10. Les sorties de 21 proviennent de Sui CLI 1.85.2 pour Windows, appelé directement pour Python et C# et depuis WSL pour Rust. Avec le CLI Linux natif de la même version, `sui move build` et `sui move test` réussissent sur le paquet [`sc21-move-sui`](sc21-move-sui/) ; les carnets eux-mêmes n’y ont pas été exécutés. Les sous-chemins du [fichier de verrouillage](sc21-move-sui/Move.lock) s’écrivent avec `/`, car un CLI Linux refuse les antislashs. La compilation des dépendances peut demander un téléchargement. Les tests Move restent locaux.
+
+## Pour aller plus loin — Recherche
+
+Reprenez la règle « une même valeur ne doit pas être dépensée deux fois ». Que faut-il conserver pour la vérifier ? Dans le modèle UTXO, on examine les sorties encore disponibles. Dans Move, on peut interdire la copie d’une ressource dès la définition de son type. Une ressource impossible à copier peut toutefois être créée par une opération autorisée. Il faut donc étudier aussi les règles d’émission.
+
+Comparez ce raisonnement à celui d’un [jeton ERC-20](../02-Solidity-Advanced/SC-07-Token-Standards-Python.ipynb). Puis suivez [le passage entre deux chaînes](../06-Real-World/SC-23-Cross-Chain-Python.ipynb). Comment compter la valeur totale quand un dépôt bloqué sur une chaîne a une représentation échangeable sur une autre ?
+
+## Ressources — tous niveaux
+
+- [Documentation de Vyper](https://docs.vyperlang.org/) et [mécanismes du XRP Ledger](https://xrpl.org/docs/concepts).
+- [Guide des transactions Bitcoin](https://developer.bitcoin.org/devguide/transactions.html).
+- [The Move Book](https://move-book.com/) et [documentation de Sui](https://docs.sui.io/).
+- [Comptes et programmes Solana](https://solana.com/docs/core) et [documentation d’Anchor](https://www.anchor-lang.com/docs).
+
+
+[↑ SmartContracts](../README.md) · [Catalogue du dépôt](../../../../COURSE_CATALOG.generated.md)

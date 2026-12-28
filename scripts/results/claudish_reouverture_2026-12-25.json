@@ -1,0 +1,376 @@
+{
+  "issue": 14926,
+  "organe": "scripts/genai/check_claudish_reouverture.py",
+  "observations": {
+    "facade": {
+      "base_url": "https://models.myia.io/v1",
+      "modele_cible": {
+        "status": 200,
+        "model_echo": "swift-1.5-27b",
+        "content": null,
+        "finish_reason": "length",
+        "usage": {
+          "prompt_tokens": 158,
+          "completion_tokens": 32,
+          "total_tokens": 190
+        },
+        "logprobs": null,
+        "erreur": null,
+        "modele_demande": "swift-1.5-27b"
+      },
+      "modele_alias": {
+        "status": 200,
+        "model_echo": "swift-1.5-27b",
+        "content": null,
+        "finish_reason": "length",
+        "usage": {
+          "prompt_tokens": 158,
+          "completion_tokens": 32,
+          "total_tokens": 190
+        },
+        "logprobs": null,
+        "erreur": null,
+        "modele_demande": "qwen3.6-35b-a3b"
+      },
+      "modele_inconnu": {
+        "status": 403,
+        "model_echo": null,
+        "content": null,
+        "finish_reason": null,
+        "usage": null,
+        "logprobs": null,
+        "erreur": "claudish: unknown model modele-inexistant-temoin-claudish — not found in any provider catalog or routing map (it was defaulted to the native lane, which this proxy cannot serve: no Anthropic credential) — use provider@model or a configured alias",
+        "modele_demande": "modele-inexistant-temoin-claudish"
+      },
+      "temoin_negatif": {
+        "status": 401,
+        "model_echo": null,
+        "content": null,
+        "finish_reason": null,
+        "usage": null,
+        "logprobs": null,
+        "erreur": "invalid proxy authentication",
+        "modele_demande": "swift-1.5-27b"
+      },
+      "chat_template_kwargs": {
+        "avec": {
+          "status": 200,
+          "model_echo": "swift-1.5-27b",
+          "content": null,
+          "finish_reason": "length",
+          "usage": {
+            "prompt_tokens": 158,
+            "completion_tokens": 5,
+            "total_tokens": 163
+          },
+          "logprobs": null,
+          "erreur": null
+        },
+        "sans": {
+          "status": 200,
+          "model_echo": "swift-1.5-27b",
+          "content": null,
+          "finish_reason": "length",
+          "usage": {
+            "prompt_tokens": 158,
+            "completion_tokens": 5,
+            "total_tokens": 163
+          },
+          "logprobs": null,
+          "erreur": null
+        }
+      },
+      "seed": {
+        "a": {
+          "status": 200,
+          "model_echo": "swift-1.5-27b",
+          "content": "La pluie tombe comme un rideau de perles sur la ville end",
+          "finish_reason": "length",
+          "usage": {
+            "prompt_tokens": 172,
+            "completion_tokens": 48,
+            "total_tokens": 220
+          },
+          "logprobs": null,
+          "erreur": null
+        },
+        "b": {
+          "status": 200,
+          "model_echo": "swift-1.5-27b",
+          "content": null,
+          "finish_reason": "length",
+          "usage": {
+            "prompt_tokens": 172,
+            "completion_tokens": 48,
+            "total_tokens": 220
+          },
+          "logprobs": null,
+          "erreur": null
+        },
+        "temoin": {
+          "status": 200,
+          "model_echo": "swift-1.5-27b",
+          "content": "La pluie tombe",
+          "finish_reason": "length",
+          "usage": {
+            "prompt_tokens": 172,
+            "completion_tokens": 48,
+            "total_tokens": 220
+          },
+          "logprobs": null,
+          "erreur": null
+        }
+      },
+      "logprobs": {
+        "choix": {
+          "status": 200,
+          "model_echo": "swift-1.5-27b",
+          "content": null,
+          "finish_reason": "length",
+          "usage": {
+            "prompt_tokens": 172,
+            "completion_tokens": 32,
+            "total_tokens": 204
+          },
+          "logprobs": null,
+          "erreur": null
+        }
+      },
+      "stream": {
+        "status": 200,
+        "morceaux": 58,
+        "deltas_contenu": 0,
+        "marqueur_fin": true,
+        "usage": {
+          "prompt_tokens": 172,
+          "completion_tokens": 48,
+          "total_tokens": 220
+        },
+        "model_echo": "swift-1.5-27b"
+      },
+      "max_completion_tokens": {
+        "budget": 12,
+        "usage": {
+          "prompt_tokens": 163,
+          "completion_tokens": 12,
+          "total_tokens": 175
+        },
+        "reponse": {
+          "status": 200,
+          "model_echo": "swift-1.5-27b",
+          "content": null,
+          "finish_reason": "length",
+          "usage": {
+            "prompt_tokens": 163,
+            "completion_tokens": 12,
+            "total_tokens": 175
+          },
+          "logprobs": null,
+          "erreur": null
+        }
+      },
+      "max_tokens": {
+        "budget": 12,
+        "usage": {
+          "prompt_tokens": 163,
+          "completion_tokens": 12,
+          "total_tokens": 175
+        },
+        "reponse": {
+          "status": 200,
+          "model_echo": "swift-1.5-27b",
+          "content": null,
+          "finish_reason": "length",
+          "usage": {
+            "prompt_tokens": 163,
+            "completion_tokens": 12,
+            "total_tokens": 175
+          },
+          "logprobs": null,
+          "erreur": null
+        }
+      }
+    },
+    "direct": {
+      "base_url": "http://192.168.0.47:5002/v1",
+      "modele_demande": "swift-1.5-27b",
+      "avec_cle_locale": {
+        "status": 200,
+        "model_echo": "qwen4-35b-a3b",
+        "content": null,
+        "finish_reason": "length",
+        "usage": {
+          "prompt_tokens": 170,
+          "total_tokens": 290,
+          "completion_tokens": 120,
+          "prompt_tokens_details": {
+            "cached_tokens": 128,
+            "created_cache_tokens": 0,
+            "multimodal_tokens": null
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 117
+          }
+        },
+        "logprobs": null,
+        "erreur": null
+      },
+      "avec_cle_distribuee": {
+        "status": 401,
+        "model_echo": null,
+        "content": null,
+        "finish_reason": null,
+        "usage": null,
+        "logprobs": null,
+        "erreur": "Unauthorized"
+      },
+      "comparaison": {
+        "direct_model_echo": "qwen4-35b-a3b",
+        "facade_model_echo": "swift-1.5-27b",
+        "textes_identiques": null
+      }
+    },
+    "distribution": {
+      "render_envs_check_rc": 1,
+      "derive": [],
+      "cle_distribuee_facade_status": 200,
+      "cle_invalide_facade_status": 401,
+      "cle_distribuee_direct_status": 401,
+      "cle_locale_direct_status": 200
+    },
+    "notebooks": [
+      {
+        "chemin": "MyIA.AI.Notebooks/GenAI/Texte/Texte-10b-Inference_Mechanics-Python.ipynb",
+        "present": true,
+        "cellules_code": 13,
+        "cles_api": [
+          "chat_template_kwargs",
+          "max_tokens",
+          "stream",
+          "stream_options",
+          "temperature"
+        ],
+        "semantiques_utilisees": [
+          "chat_template_kwargs"
+        ],
+        "erreurs": []
+      },
+      {
+        "chemin": "MyIA.AI.Notebooks/GenAI/Texte/Texte-10c-Long_Context_Strategies-Python.ipynb",
+        "present": true,
+        "cellules_code": 15,
+        "cles_api": [
+          "chat_template_kwargs",
+          "max_completion_tokens",
+          "stream",
+          "temperature"
+        ],
+        "semantiques_utilisees": [
+          "chat_template_kwargs"
+        ],
+        "erreurs": []
+      }
+    ],
+    "semantiques_close": [
+      "chat_template_kwargs",
+      "seed",
+      "logprobs"
+    ]
+  },
+  "verdict": {
+    "conditions": {
+      "modeles_vises_hors_repli": {
+        "tenue": true,
+        "detail": "modele swift-1.5-27b : HTTP 200, echo 'swift-1.5-27b', modele inconnu rejete (HTTP 403)",
+        "preuves": [
+          "POST /v1/chat/completions modele=swift-1.5-27b -> 200, echo='swift-1.5-27b'"
+        ]
+      },
+      "semantiques_relayees": {
+        "tenue": false,
+        "detail": "chat_template_kwargs : non demontre : content sans le parametre = None, avec le parametre = None ; seed : au moins un appel de controle n'a pas repondu ; logprobs : cle logprobs presente mais null : presence sans valeur",
+        "preuves": [
+          "chat_template_kwargs : non demontre : content sans le parametre = None, avec le parametre = None",
+          "seed : au moins un appel de controle n'a pas repondu",
+          "logprobs : cle logprobs presente mais null : presence sans valeur"
+        ],
+        "semantiques": {
+          "chat_template_kwargs": {
+            "relayee": false,
+            "detail": "non demontre : content sans le parametre = None, avec le parametre = None"
+          },
+          "seed": {
+            "relayee": false,
+            "detail": "au moins un appel de controle n'a pas repondu"
+          },
+          "logprobs": {
+            "relayee": false,
+            "detail": "cle logprobs presente mais null : presence sans valeur"
+          }
+        }
+      },
+      "distribution_en_phase": {
+        "tenue": false,
+        "detail": "render_envs.py --check : rc=1",
+        "preuves": [
+          "render_envs.py --check : rc=1"
+        ]
+      },
+      "valeur_serveur_alignee": {
+        "tenue": true,
+        "detail": "cle distribuee acceptee par la facade : HTTP 200 ; temoin negatif (cle invalide) rejete : HTTP 401",
+        "preuves": [
+          "cle distribuee acceptee par la facade : HTTP 200",
+          "temoin negatif (cle invalide) rejete : HTTP 401"
+        ]
+      }
+    },
+    "gate": "NON_RENDU",
+    "conditions_non_tenues": [
+      "semantiques_relayees",
+      "distribution_en_phase"
+    ],
+    "signaux": {
+      "identite_serving": {
+        "verdict": "NON MESURE",
+        "detail": "meme prompt, facade echo 'swift-1.5-27b' / voie directe echo 'qwen4-35b-a3b' ; textes identiques : non mesure",
+        "preuves": [
+          "comparaison de sorties sur prompts identiques (le nom de modele ne prouve pas le serving)"
+        ]
+      },
+      "derive_consommateur": {
+        "verdict": "CLE LOCALE HORS PHASE",
+        "detail": "cle distribuee sur la voie directe : HTTP 401 ; cle locale : HTTP 200",
+        "preuves": [
+          "cle distribuee sur la voie directe : HTTP 401 ; cle locale : HTTP 200"
+        ]
+      },
+      "parametres_hors_liste": {
+        "max_completion_tokens": {
+          "relayee": true,
+          "detail": "completion_tokens = 12 = budget demande"
+        },
+        "max_tokens": {
+          "relayee": true,
+          "detail": "completion_tokens = 12 = budget demande"
+        },
+        "stream": {
+          "relayee": false,
+          "detail": "marqueur de fin : True ; morceaux de contenu : 0"
+        }
+      }
+    },
+    "reformulation": {
+      "applicable": true,
+      "semantiques_utilisees": [
+        "chat_template_kwargs",
+        "max_completion_tokens",
+        "max_tokens",
+        "stream"
+      ],
+      "tenue": false,
+      "detail": "semantiques reellement utilisees par les carnets vises : chat_template_kwargs, max_completion_tokens, max_tokens, stream ; non relayees parmi elles : chat_template_kwargs, stream",
+      "gate": "NON_RENDU"
+    }
+  }
+}

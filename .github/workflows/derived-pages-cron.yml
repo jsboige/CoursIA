@@ -10,6 +10,7 @@ name: Derived Pages Auto-Regen (main, scheduled)
 #   pages                        docs/reference/lean-material-map.md
 #                                MyIA.AI.Notebooks/SymbolicAI/Lean/README.md
 #                                docs/reference/lean-notebook-lake-map.md
+#   - the GameTheory lakes    : MyIA.AI.Notebooks/GameTheory/README.md
 #
 # Issue #28841, voie 2 (« régénération sur `main` »).
 #
@@ -100,7 +101,9 @@ name: Derived Pages Auto-Regen (main, scheduled)
 # Scope note
 # ----------
 #   `lean_series_maturity.py --write` rewrites
-#   `MyIA.AI.Notebooks/SymbolicAI/Lean/README.md`, a file humans also edit.
+#   `MyIA.AI.Notebooks/SymbolicAI/Lean/README.md`, and
+#   `lean_gametheory_lakes.py --write` rewrites the lake table of
+#   `MyIA.AI.Notebooks/GameTheory/README.md`: two files humans also edit.
 #   That is the same exposure the catalogue cron already carries with the
 #   README `CATALOG-STATUS` markers; the delivery PR is the place where the
 #   conflict is resolved, not this workflow.
@@ -167,8 +170,8 @@ jobs:
 
       # The regeneration itself. Every command is the one the matching organ
       # documents; the Pyodide one is the `GESTE` of
-      # `scripts/ci/check_pyodide_census_fresh.py`, the four Lean ones are the
-      # `--write` modes of the generators the organ interrogates.
+      # `scripts/ci/check_pyodide_census_fresh.py`, the Lean and GameTheory ones
+      # are the `--write` modes of the generators the organ interrogates.
       #
       # The Pyodide regeneration is offline and deterministic since #27583: the
       # Pyodide lock and the PyPI probe cache are committed, so this step
@@ -185,6 +188,7 @@ jobs:
           python scripts/lean/lean_material_map.py --write
           python scripts/lean/lean_series_maturity.py --write
           python scripts/lean/notebook_lake_map.py --write
+          python scripts/lean/lean_gametheory_lakes.py --write
 
       # The post-condition: the very organs that guard the PRs must now render
       # the pages CONFORMES. A non-zero exit here is a hard failure -- the
@@ -208,7 +212,8 @@ jobs:
             docs/reference/lean-theorem-duplicates.md \
             docs/reference/lean-material-map.md \
             docs/reference/lean-notebook-lake-map.md \
-            MyIA.AI.Notebooks/SymbolicAI/Lean/README.md
+            MyIA.AI.Notebooks/SymbolicAI/Lean/README.md \
+            MyIA.AI.Notebooks/GameTheory/README.md
 
           if git diff --cached --quiet; then
             echo "::notice title=Derived pages::main est deja canonique -- aucune derive."
@@ -255,7 +260,8 @@ jobs:
               '**owner pages** canonical on `main`: the Pyodide census',
               '(`docs/reference/pyodide-eligibilite.md`, `docs/reference/pyodide-refus.tsv`) and the four derived Lean',
               'pages (`docs/reference/lean-theorem-duplicates.md`, `docs/reference/lean-material-map.md`,',
-              '`MyIA.AI.Notebooks/SymbolicAI/Lean/README.md`, `docs/reference/lean-notebook-lake-map.md`).',
+              '`MyIA.AI.Notebooks/SymbolicAI/Lean/README.md`, `docs/reference/lean-notebook-lake-map.md`), plus the',
+              'lake table of `MyIA.AI.Notebooks/GameTheory/README.md`.',
               '',
               '**Maintainer review only -- no direct push to `main`** (issue #28841, same delivery model as the',
               'catalogue cron, issue #10136). The bot opens or updates this PR; merging it refreshes `main` through',
@@ -270,6 +276,8 @@ jobs:
               '- `MyIA.AI.Notebooks/SymbolicAI/Lean/README.md` holds the series maturity table.',
               '- `docs/reference/lean-notebook-lake-map.md` maps each Lean-kernel notebook to the lake to open (and to pass',
               '  to `--cwd`); its rows move when a Lean notebook is added or renamed, or a companion cites a lake.',
+              '- `MyIA.AI.Notebooks/GameTheory/README.md`: only the lake table is written by the bot; a row marked',
+              '  as stale or carrying a placeholder waits for a hand-written text.',
               '',
               'Both guards (the per-PR detectors `pyodide-census-freshness.yml` and `lean-derived-pages-gate.yml`) must',
               'render this tree CONFORME. The cron verifies with them before pushing: a regenerated tree that the',

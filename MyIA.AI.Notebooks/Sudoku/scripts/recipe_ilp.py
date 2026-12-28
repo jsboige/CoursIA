@@ -63,12 +63,18 @@ Limites declarees
   compteurs sont publies cote a cote ; aucune egalite n'est revendiquee.
 - L'execution exige SWI-Prolog **et** le pack ``aleph``. Absents, la
   confrontation reste ``not_run`` et le module le dit.
+- La borne haute ``SPOTS[2,9]`` de la regle publiee des points croises est
+  inatteignable sous le premisse ``IN(b, v, l)`` : un bloc croise une ligne
+  en exactement trois cases. La borne ``SPOTS[2,3]`` induite par Aleph est
+  donc equivalente, pas une regle plus etroite ; seule la cle canonique
+  differe.
 
 Determinisme
 ------------
-Aucun reseau. Aleph est appele avec un parametrage fixe ; les exemples sont
-tires dans lordre du corpus ; la transcription est deterministe. Une
-re-execution rend le meme resultat (teste).
+Aucun reseau, aucune graine : Aleph n'echantillonne pas et les exemples sont
+fixes (les huit premieres grilles du corpus), dans l'ordre du corpus ; la
+transcription est deterministe. Une re-execution rend le meme resultat
+(teste).
 """
 
 from __future__ import annotations
@@ -711,6 +717,17 @@ def parse_aleph_output(output: str) -> tuple[list[InducedClause], int]:
     return clauses, total_constructed
 
 
+def _output_is_readable(output: str) -> bool:
+    """La sortie porte les deux marqueurs que le lecteur sait lire.
+
+    La section ``[theory]`` (meme vide : une theorie sans regle est un
+    resultat legitime) et le compteur ``[total clauses constructed]`` sont
+    les deux seuls elements dont ``parse_aleph_output`` tire une mesure ;
+    sans eux la sortie est illisible et n'est pas un resultat.
+    """
+    return "[theory]" in output and _TOTAL_CONSTRUCTED.search(output) is not None
+
+
 def run_aleph(program: str, *, config: Optional[AlephConfig] = None,
               swipl: Optional[str] = None) -> tuple[list[InducedClause], int, str]:
     """Execute Aleph sur un programme et rend les clauses retenues.
@@ -722,7 +739,9 @@ def run_aleph(program: str, *, config: Optional[AlephConfig] = None,
     Raises
     ------
     RuntimeError
-        Si l'executeur est absent ou si l'appel echoue.
+        Si l'executeur est absent, si l'appel echoue, ou si la sortie est
+        illisible (section ``[theory]`` ou compteur de clauses construites
+        absents) : une sortie illisible n'est jamais comptee comme un succes.
     """
     if config is None:
         config = AlephConfig()
@@ -743,6 +762,10 @@ def run_aleph(program: str, *, config: Optional[AlephConfig] = None,
     raw = proc.stdout + proc.stderr
     if proc.returncode != 0:
         raise RuntimeError(f"Aleph a echoue (rc={proc.returncode}) : {raw[:400]}")
+    if not _output_is_readable(raw):
+        raise RuntimeError(
+            "Sortie d'Aleph illisible : section [theory] ou compteur de "
+            f"clauses construites absent ({raw[:200]!r})")
     clauses, total = parse_aleph_output(raw)
     return clauses, total, raw
 
@@ -1140,6 +1163,10 @@ PUBLISHED_MEASUREMENT: dict[str, object] = {
         "examples": (
             "positifs = les liaisons ou la regle publiee declenche ; "
             "negatifs = les autres liaisons du meme domaine"),
+        "determinism": (
+            "aucune graine : Aleph n'echantillonne pas, les exemples sont "
+            "fixes (les huit premieres grilles du corpus) et la recherche "
+            "est deterministe"),
     },
     "tasks": [
         {
@@ -1167,11 +1194,14 @@ PUBLISHED_MEASUREMENT: dict[str, object] = {
             "enumeration_rank": 594220,
             "same_as_published": False,
             "gap": (
-                "borne SPOTS[2,3] au lieu de SPOTS[2,9] : aucun bloc du corpus "
-                "d'entrainement ne porte plus de trois places d'une valeur dans "
-                "une meme ligne, les donnees ne distinguent donc pas les deux "
-                "bornes ; la regle induite est plus etroite, saine, et de meme "
-                "comportement que la regle publiee sur l'echantillon de fitness"),
+                "borne SPOTS[2,3] au lieu de SPOTS[2,9] : sous le premisse "
+                "IN(b, v, l), tous les spots de v du bloc b sont dans la ligne "
+                "l, et un bloc croise une ligne en exactement trois cases ; la "
+                "borne haute 9 est donc inatteignable et les deux bornes sont "
+                "equivalentes sur toute grille, pas seulement sur le corpus. "
+                "La regle induite est semantiquement la regle publiee, saine, "
+                "et de meme comportement ; seule la cle canonique differe par "
+                "la borne"),
             "screen": {"status": "sound_useful", "eliminations": 14,
                        "placements": 0},
         },
@@ -1192,7 +1222,10 @@ PUBLISHED_MEASUREMENT: dict[str, object] = {
             "noyau ne peut pas lier deux cases a une unite ; la limite est "
             "declaree, la regle n'est pas approchee"),
     },
-    "rediscovered": "3 regles sur 4 a l'identique (cle canonique egale)",
+    "rediscovered": (
+        "3 regles sur 4 a l'identique (cle canonique egale), la quatrieme "
+        "equivalente a la borne haute pres (SPOTS[2,3] au lieu de [2,9], "
+        "borne 9 inatteignable sous IN)"),
     "cost": (
         "Aleph atteint ces regles avec 2 a 27 clauses candidates construites ; "
         "l'enumeration canonique doit engendrer 1 a 1 410 161 recettes avant de "
@@ -1216,6 +1249,7 @@ def render_markdown(measurement: dict[str, object]) -> str:
         f"Moteur : {measurement['engine']}",
         f"Entrainement : {protocol['training_grids']} grilles ; "
         f"vocabulaire : {protocol['vocabulary']}",
+        f"Determinisme : {protocol['determinism']}",
         "",
         "| Tache | Clause induite | Clauses construites (Aleph) | "
         "Rang dans l'enumeration | Regle publiee | Sonde |",
@@ -1230,7 +1264,8 @@ def render_markdown(measurement: dict[str, object]) -> str:
         verdict = (
             f"{screen['status']} ({screen['eliminations']} elim., "
             f"{screen['placements']} plac.)")
-        same = "identique" if task["same_as_published"] else "plus etroite"
+        same = ("identique" if task["same_as_published"]
+                else "equivalente (borne)")
         lines.append(
             f"| {task['task']} | `{task['induced']}` | "
             f"{task['clauses_constructed']} | {task['enumeration_rank']} | "

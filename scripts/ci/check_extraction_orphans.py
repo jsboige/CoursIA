@@ -43,7 +43,7 @@ contient le basename comme suffixe et etait re-signalé a tort. Une queue
 PARTAGEE (`readme/MANIFEST.md`) citee sans designer le fichier deplace --
 glob, etiquette d'un lien, exemple de test -- est neutralisee OCCURRENCE par
 OCCURRENCE (jeton exact, forme exacte) : le fichier reste un consommateur
-vivant (GENERIC_MENTIONS du module pur). Les valeurs `exposes_ancien` du
+vivant (registre `generic_mentions`). Les valeurs `exposes_ancien` du
 contrat de capacite et `reason` des audits append-only de parite sont
 masquees du texte avant le scan (#33709) : le champ `exposes`, le YAML de TETE
 d'une paire et les autres champs restent vivants.
@@ -115,9 +115,11 @@ from pathlib import Path
 # et les codes de sortie.
 try:
     import extraction_orphans_coverage
+    import extraction_orphans_data
 except ImportError:  # meme shim que twin_parity_pair (tests hors scripts/ci/)
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import extraction_orphans_coverage
+    import extraction_orphans_data
 
 from extraction_orphans_coverage import (  # noqa: E402
     InstrumentFailure,
@@ -142,15 +144,28 @@ BINARY_SUFFIXES = {
 
 MAX_CONSUMER_BYTES = 10 * 1024 * 1024
 
+#: Budget de ligne de commande par lot d'aiguilles `git grep` (#31742). Sous
+#: Windows, CreateProcess limite la ligne de commande a 32 767 caracteres ; un
+#: appel unique portant ~7 900 `-e <basename>` (registre des jumeaux en
+#: arborescence miroir) debordait -- WinError 206. On decoupe les basenames en
+#: lots dont la somme des arguments `-e` reste sous cette marge (le reste de la
+#: commande -- `git -C <racine> grep -l -I -F <ref> -- .` -- tient dans les
+#: ~8 000 caracteres restants). L'UNION des fichiers candidats rendus par les
+#: lots est identique a un appel unique : chaque lot cherche un sous-ensemble
+#: des memes aiguilles, le tri et la denonbration ne dependent pas du lot.
+GREP_ARG_BUDGET = 24000
+
 
 def is_historical_record(path: str) -> bool:
     """Vrai pour un registre d'HISTORIQUE (la regle est dans le module pur).
 
     Le module `extraction_orphans_coverage` ne lit pas l'horloge : le jour
     courant lui est INJECTE. L'organe, lui, le lit -- un effet reste un effet.
+    Les registres d'exemptions lui sont injectes de meme (cf.
+    `extraction_orphans_data.registries`).
     """
     return extraction_orphans_coverage.is_historical_record(
-        path, datetime.date.today())
+        path, datetime.date.today(), extraction_orphans_data.registries())
 
 
 def is_dated_results_artifact(path: str) -> bool:
@@ -579,20 +594,42 @@ def _run(argv: list[str] | None = None) -> int:
     # des basenames. `git grep -F` scanne l'arbre a la vitesse C et ne rend
     # que les fichiers candidats -- la lecture fine (formes, resolution) ne
     # porte plus que sur cette poignee.
-    grep_args = ["grep", "-l", "-I", "-F"]
-    for b in sorted(basenames):
-        grep_args += ["-e", b]
-    r = subprocess.run(
-        ["git", "-C", REPO_ROOT, *grep_args, head, "--", "."],
-        capture_output=True, text=True, encoding="utf-8", errors="replace",
-    )
-    if r.returncode not in (0, 1):
-        raise InstrumentFailure(f"git grep -> rc={r.returncode}: {r.stderr.strip()}")
-    # git grep prefixe chaque chemin du rev (forme `<rev>:<path>`) ; -l rend
-    # un chemin par ligne.
+    #
+    # Decoupe en lots (#31742) : sous Windows, un appel unique portant tous
+    # les `-e` debordait la limite CreateProcess de 32 767 caracteres
+    # (WinError 206, ~7 900 basenames du registre miroir). Chaque lot reste
+    # sous GREP_ARG_BUDGET ; l'union des candidats est identique a un appel
+    # unique (chaque lot cherche un sous-ensemble des memes aiguilles).
     prefix = f"{head}:"
-    candidates = [ln[len(prefix):] for ln in r.stdout.splitlines()
-                  if ln.startswith(prefix)]
+    candidates: list[str] = []
+
+    def run_batch(names: list[str]) -> None:
+        grep_args = ["grep", "-l", "-I", "-F"]
+        for b in names:
+            grep_args += ["-e", b]
+        r = subprocess.run(
+            ["git", "-C", REPO_ROOT, *grep_args, head, "--", "."],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+        )
+        if r.returncode not in (0, 1):
+            raise InstrumentFailure(
+                f"git grep -> rc={r.returncode}: {r.stderr.strip()}")
+        # git grep prefixe chaque chemin du rev (forme `<rev>:<path>`) ; -l
+        # rend un chemin par ligne.
+        candidates.extend(ln[len(prefix):] for ln in r.stdout.splitlines()
+                          if ln.startswith(prefix))
+
+    batch: list[str] = []
+    batch_len = 0
+    for b in sorted(basenames):
+        cost = len(b) + 4  # "-e " + basename + separateur
+        if batch and batch_len + cost > GREP_ARG_BUDGET:
+            run_batch(batch)
+            batch, batch_len = [], 0
+        batch.append(b)
+        batch_len += cost
+    if batch:
+        run_batch(batch)
     consumers = [p for p in candidates
                  if p not in new_sides and p not in removed and not is_derived(p)
                  and not is_historical_record(p)
@@ -678,7 +715,8 @@ def _run(argv: list[str] | None = None) -> int:
                          blob, needle, cdir, tree_files, require_link=(form == "basename"),
                          notebooks_relative=is_notebooks_relative_consumer(path),
                          live_tails=(live_tails if form == "tail" else None),
-                         neutralised=extraction_orphans_coverage.neutralised_mentions(path, form))]
+                         neutralised=extraction_orphans_coverage.neutralised_mentions(
+                             path, form, extraction_orphans_data.registries()))]
             if forms:
                 findings.append({
                     "consumer": path, "removed": rem,
