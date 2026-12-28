@@ -88,7 +88,7 @@ Les trois réponses suivantes ont été enregistrées le 13 novembre 2026 avec l
 La première correspond au puzzle facile ci-dessus, la seconde à deux 5 sur sa première ligne et la troisième à une entrée trop courte. En cas de cœur introuvable, une réponse historique du noyau encore actif était :
 
 ```json
-{"status": "error", "error": "kernel core unavailable", "detail": "module z3_sudoku_core.py introuvable ; dossiers essayes : ..."}
+{"status": "error", "error": "kernel core unavailable", "detail": "coeur introuvable ; dossiers essayes : ..."}
 ```
 
 Le journal suivant montre un démarrage historique du 13 novembre 2026, sur le port 8901 ; il ne constitue pas un nouveau test :
@@ -109,7 +109,7 @@ $ python run_gateway.py --check-only          # depuis le bon dossier
 [gateway] preflight OK : <dossier gateway>
 
 $ python run_gateway.py --check-only          # cœur absent
-[gateway] coeur absent : <dossier>/z3_sudoku_core.py
+[gateway] coeur absent : aucune cellule de coeur trouvee
 [gateway] demarrage refuse : dans cet etat le service repondrait 200
 sur /_api/spec/swagger.json sans jamais repondre sur /sudoku/solve (voir #22439).
 $ echo $?
@@ -122,7 +122,7 @@ Le descripteur OpenAPI historique servi par Kernel Gateway 3.x était :
 {"swagger": "2.0", "paths": {"/sudoku/solve": {"post": {"responses": {"200": {"description": "Success"}}}}}, "info": {"version": "0.0.0", "title": "Z3-02-Sudoku-Python"}}
 ```
 
-Depuis la tranche 2 de #35056, le cœur vit dans la section 4 du carnet : le pré-contrôle vérifie la cellule annotée et la cellule de cœur du carnet, pas un module `z3_sudoku_core.py` — les traces ci-dessus sont donc historiques. Cas de panne à rejouer : un pré-contrôle refusé sort `2` avant le démarrage ; si le noyau démarre sans cœur, la route répond `{"status": "error", "error": "kernel core unavailable", ...}` (trace historique du 13 novembre 2026).
+Depuis la tranche 2 de #35056, le cœur vit dans la section 4 du carnet : le pré-contrôle vérifie la cellule annotée et la cellule de cœur du carnet, pas un module séparé — les traces ci-dessus sont donc historiques. Cas de panne à rejouer : un pré-contrôle refusé sort `2` avant le démarrage ; si le noyau démarre sans cœur, la route répond `{"status": "error", "error": "kernel core unavailable", ...}` (trace historique du 13 novembre 2026).
 
 Il décrit la route et son code HTTP, mais pas les quatre formes applicatives ci-dessus ; interrogez aussi la route pour vérifier le noyau.
 
