@@ -12,7 +12,7 @@ Cette sous-série apprend à comparer des grandeurs physiques sur plusieurs ordr
 
 ## Arc proposé — dix carnets
 
-Les dix étapes ci-dessous forment le parcours de la sous-série. Les carnets disponibles et leurs vérifications sont présentés après le tableau ; les étapes 09 et 10 restent à construire.
+Les dix étapes ci-dessous forment le parcours de la sous-série. Les carnets disponibles et leurs vérifications sont présentés après le tableau ; l'étape 10 reste à construire.
 
 | Carnet | Ce qu'on y apprend | Prérequis |
 |---|---|---|
@@ -44,6 +44,8 @@ Les dix étapes ci-dessous forment le parcours de la sous-série. Les carnets di
 [Échelles-07 — Lois d'échelle et exposants](Echelles-07-Lois-Echelle-Exposants-Python.ipynb) compare une puissance globale à deux ajustements de régime sur des données synthétiques réservées. Les résidus et un contrôle par différences finies distinguent l'exposant ajusté de la pente locale de la loi jouet. Le carnet comporte trois exercices non résolus ; il utilise NumPy et Matplotlib.
 
 [Échelles-08 — Température et échelles thermiques](Echelles-08-Temperature-Echelles-Thermiques-Python.ipynb) relie le kelvin à l'énergie par la constante de Boltzmann. Il distingue trois natures de température — une mesure, une sortie de modèle, une échelle d'énergie —, recalcule des constantes et des densités publiées du rayonnement, puis oppose à l'échelle d'énergie de l'atome d'hydrogène un modèle d'ionisation à l'équilibre : la mi-ionisation y tombe quarante fois plus bas. Le carnet comporte trois exercices non résolus ; ses sorties committées correspondent à une exécution réelle. Il utilise NumPy et Matplotlib.
+
+[Échelles-09 — Âge et horizon cosmologiques](Echelles-09-Horizons-Cosmologiques-Python.ipynb) calcule l'âge et l'horizon des particules dans un modèle plat matière–constante cosmologique sans rayonnement. Le cas matière seule fournit des valeurs analytiques ; un contre-témoin distingue l'horizon de la distance parcourue en temps d'âge dans un espace statique. Le carnet comporte trois exercices non résolus et utilise la bibliothèque standard.
 
 ## Approfondissements
 

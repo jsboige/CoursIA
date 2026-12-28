@@ -32,8 +32,11 @@
   Key properties:
   - The algorithm terminates (at most n^2 proposals)
   - The result is a stable matching
-  - The result is man-optimal (best possible for all men among stable matchings)
-  - Dually, it is woman-pessimal (worst possible for all women among stable matchings)
+  - A man-optimal matching exists (best possible for all men among stable
+    matchings); the existence statement does not say that it is the matching
+    produced by the algorithm.
+  - Dually, every man-optimal matching is woman-pessimal (worst possible for
+    all women among stable matchings).
 
   Reference: Gale & Shapley (1962), "College Admissions and the Stability of Marriage"
   Reference port: https://github.com/mmaaz-git/stable-marriage-lean
@@ -134,8 +137,10 @@ theorem stable_matching_exists (prof : PrefProfile n) :
   exact gale_shapley_stable prof
 
 /--
-Woman-pessimality of man-proposing Gale-Shapley:
-each woman gets her worst achievable partner among all stable matchings.
+Woman-pessimality of a man-optimal matching: for every stable matching μ',
+each woman gets in μ a partner at least as bad as in μ'. The hypothesis
+`h_opt : IsManOptimal prof μ` is essential; the statement does not
+characterize the matching produced by the algorithm.
 
 Dual of man-optimality.
 -/

@@ -1,0 +1,10 @@
+date: '2026-12-25'
+by: myia-po-2023:CoursIA-2
+python_sha: cb5176c424b1590db9bfd5aa7732d67f50e033dd
+csharp_sha: df64f4d156021196db03546f75fb813bc65ed74e
+content_python_sha: 426887c069bfb54d9149ac8229b3b98fc285bcb6327a698ee0e80fcf2510dc2f
+content_csharp_sha: e6fb1566d970294b347e83b059488f993f9002bcd27c1e37a55f3e810333dca5
+reason: 'Livraison premiere attestation : jumeau C# execute integralement .net-csharp
+  (26/26), resultats LeanDojo/REPL cites depuis l''execution committee du jumeau Python,
+  filtres et formatage recalcules en .NET.'
+audit_kind: manual

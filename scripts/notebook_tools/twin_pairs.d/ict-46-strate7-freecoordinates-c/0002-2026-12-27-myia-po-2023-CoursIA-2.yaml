@@ -1,0 +1,10 @@
+date: '2026-12-27'
+by: myia-po-2023:CoursIA-2
+python_sha: 88cb2530a15fb0ed2c84014af9ca6af19dee47b5
+csharp_sha: 5691f6abc13a141afbcc9cffc6d8d7f01fb7d0eb
+content_python_sha: 48a1d229f5a75036b417edfc835ddc6c21a0b0dc91913a91c47674b6956ad87d
+content_csharp_sha: 55cf0f88cfcfab1d5a8eb99c47ec8ef84e33266a51e1eb569bdd9f74fc8051c7
+reason: 'Relus les deux cotes : Python limite aux cellules markdown 7, 16, 20, 29,
+  44 puis 14 et 16 (0 sortie touchee, valeurs re-verifiees par Hermes au siege) ;
+  C# inchange depuis la base 9b79709d (diff vide, blob 5691f6ab).'
+audit_kind: manual

@@ -43,7 +43,7 @@ Conventions (portees des notebooks sources) :
   au bit pres.
 * La source verifiee de cette factorisation est ICT-43
   (``ICT-22c-GeometryOfTruth-Python.ipynb``, #16897 -- carnet descendu en
-  ``ML/DataScienceWithAgents/02-ML-Cours/2.9g-Geometrie-de-la-Verite.ipynb``
+  ``ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb``
   par le mouvement 2 de #16741, consommateur de cet organe). Le probing d'ICT-42 n'existe ni
   sur ``main`` ni sur sa branche crosscoder (#16749) : l'organe est ecrit pour
   l'accueillir tel quel (memes conventions, memes cles ``MM`` / ``LR`` /

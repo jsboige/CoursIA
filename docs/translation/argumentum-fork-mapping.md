@@ -1,6 +1,6 @@
 # Mapping de fork Argumentum → CoursIA (moteur T3)
 
-> REFERENCE — vivante — dernière révision 2026-12-16
+> REFERENCE — vivante — dernière révision 2026-12-26
 
 > **Statut** : référence pérenne pour la couche T3 (moteur de traduction).
 > Issue [#6949](https://github.com/jsboige/CoursIA/issues/6949) — **OUVERTE (resserrée 2026-07-28 par ai-01, close refusée)** : livrable court-terme expédié (fork T3 `#6976` + ce doc), mais l'issue reste ouverte — le titre porte deux engagements et le second (dépôt de traductions, 0/7 langues cibles remplies) n'est pas tenu. Règle posée c.31 : plus de PR *resync-only* sur `translations/**/*.csv` jusqu'au GO moteur. PRs du scope original : #6980 (ce doc, `fb9bff827`) + #6976 (fork code T3, `84ba7ac70`).
@@ -54,13 +54,13 @@ les patterns identifiés** côté CoursIA, en s'appuyant sur l'exploration du
 # chemin_fr_canonique	chemin_en_propose
 MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical	MyIA.AI.Notebooks/CaseStudies/Medical-Diagnosis
 MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/solution/CaseStudy-02-Diagnostic-Medical-Python.ipynb	MyIA.AI.Notebooks/CaseStudies/Medical-Diagnosis/solution/Medical-Diagnosis-Python.ipynb
-MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/Diagnostic-Medical-Python.ipynb	MyIA.AI.Notebooks/CaseStudies/Medical-Diagnosis/student/Medical-Diagnosis-Python.ipynb
+MyIA.AI.Notebooks/CaseStudies/Diagnostic-Medical/student/CaseStudy-02-Diagnostic-Medical-Python.ipynb	MyIA.AI.Notebooks/CaseStudies/Medical-Diagnosis/student/Medical-Diagnosis-Python.ipynb
 MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie	MyIA.AI.Notebooks/CaseStudies/Oncology-Planning
 MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/solution/CaseStudy-03-Planification-Oncologie-Python.ipynb	MyIA.AI.Notebooks/CaseStudies/Oncology-Planning/solution/Oncology-Planning-Python.ipynb
-MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/Planification-Oncologie-Python.ipynb	MyIA.AI.Notebooks/CaseStudies/Oncology-Planning/student/Oncology-Planning-Python.ipynb
+MyIA.AI.Notebooks/CaseStudies/Planification-Oncologie/student/CaseStudy-03-Planification-Oncologie-Python.ipynb	MyIA.AI.Notebooks/CaseStudies/Oncology-Planning/student/Oncology-Planning-Python.ipynb
 MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent	MyIA.AI.Notebooks/CaseStudies/Smart-Grid
 MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb	MyIA.AI.Notebooks/CaseStudies/Smart-Grid/solution/Smart-Grid-Python.ipynb
-MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/Reseau-Electrique-Intelligent-Python.ipynb	MyIA.AI.Notebooks/CaseStudies/Smart-Grid/student/Smart-Grid-Python.ipynb
+MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/CaseStudy-04-Reseau-Electrique-Intelligent-Python.ipynb	MyIA.AI.Notebooks/CaseStudies/Smart-Grid/student/Smart-Grid-Python.ipynb
 ```
 
 L'en-tête est commenté : le lecteur existant `scripts/notebook_tools/rename_notebooks.py` ignore les lignes commençant par `#` et lit les deux colonnes séparées par une tabulation. Les chemins complets distinguent les six carnets, alors que leurs seuls noms de fichier ne donnent que trois noms distincts : `student` et `solution` partagent chaque basename. Les suffixes de noyau `-Python` sont conservés et les neuf destinations proposées sont distinctes.

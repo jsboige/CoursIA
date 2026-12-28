@@ -21,7 +21,7 @@ Les anciens identifiants (ex. `Lean-23` → `VERIF-02`, `Lean-34b` → `VERIF-07
 
 **Sortie** : [Lean-26-Munkres-Tribute-Lean](../../../SymbolicAI/Lean/Lean-26-Munkres-Tribute-Lean.ipynb) et au-delà, ou les autres îlots de la gradation #17545 (GALOIS, Langlands, GROTH, ANALYSE).
 
-**Prérequis d'entrée** : les deux compagnons ERC-20 (VERIF-02 puis VERIF-03) forment le cœur et suffisent à la première lecture ; VERIF-05/06/07 reprennent le vocabulaire de la logique formelle (théorème, axiome, témoin) sans l'avoir formalisé.
+**Prérequis d'entrée** : les deux compagnons ERC-20 (VERIF-02 puis VERIF-03) forment le cœur et suffisent à la première lecture ; VERIF-05/06/07 reprennent le vocabulaire de la logique formelle (théorème, axiome, témoin) sans l'avoir formalisé. VERIF-08 est autonome : il demande seulement de savoir lire une fonction Python et une sortie de solveur SMT.
 
 Le plus court chemin qui montre tout le geste : VERIF-02 (l'invariant en Python) → VERIF-03 (le même invariant évalué au noyau) → VERIF-01 (comment on compte les axiomes qui ont rendu les deux crédibles). Les carnets de logique (05, 06) forment une autre porte, indépendante, et le carnet de calibration (04) s'adresse au prouveur multi-agents plutôt qu'au lecteur de proofs.
 
@@ -39,6 +39,7 @@ Le plus court chemin qui montre tout le geste : VERIF-02 (l'invariant en Python)
 | Extension | Notebook | Ce qu'elle ajoute | Prérequis en plus | Outil |
 |-----------|----------|------------------|-------------------|-------|
 | VERIF-07 | [VERIF-07-FairBot-Loeb-Lean-Python](VERIF-07-FairBot-Loeb-Lean-Python.ipynb) | FairBot par le théorème de Löb : le dilemme du prisonnier résolu en un coup (Barasz et al. 2014), sur trois niveaux — témoin syntaxique, interface modale L2, module L3 `FormalLogic.FairBotLoeb` — coopération, inexploitabilité, défection vraie mais non prouvable | [VERIF-06](VERIF-06-Calculabilite-et-Limites-Lean-Python.ipynb) : la logique formelle (Church, Gödel, Rosser, Tarski, Löb) et ses témoins exécutables | `python3` |
+| VERIF-08 | [VERIF-08-Contrat-Ambigu-Z3-Python](VERIF-08-Contrat-Ambigu-Z3-Python.ipynb) | Deux contrats possibles d'une consigne de recherche, contre-exemples Z3 rejoués contre les fonctions Python, distinction mesurée entre programme fautif et règle ambiguë, puis vérification exhaustive bornée et 5000 tests aléatoires | Savoir lire une fonction Python et une sortie de solveur SMT | `python3` + `z3-solver` |
 
 ## Statut
 

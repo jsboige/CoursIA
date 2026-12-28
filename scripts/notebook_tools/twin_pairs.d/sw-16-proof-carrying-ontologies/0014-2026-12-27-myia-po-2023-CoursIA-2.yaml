@@ -1,0 +1,12 @@
+date: '2026-12-27'
+by: myia-po-2023:CoursIA-2
+python_sha: 7edfa5ece84aa86c25629d9c4401aa4ee8470d0b
+csharp_sha: 9a3a485cc1c13d7d63ba76ea1f3d147c4a840495
+content_python_sha: 6642e193396e1e3edec5330c25fa0224db841499374d7f2b4bf2a044d338af4f
+content_csharp_sha: 2b5239d071a310234c32c8953df4d5dfdc10368aae0135e96ee41f3cffa8f2c3
+rust_sha: d95b41b86fadb0eba03fcec1b6c2f5fae02620f3
+content_rust_sha: f5af9d503cef770398efb1b316c25b63f9975d001541fc71d9f22261f9c076eb
+reason: 'Lecture firsthand des trois jambes apres correction markdown seule (cellule
+  38 Rust, &builtin_rules -> &BUILTIN_RULES) et du champ bridge_verdict_reason : Python
+  et C# inchanges, Rust seul modifie.'
+audit_kind: manual

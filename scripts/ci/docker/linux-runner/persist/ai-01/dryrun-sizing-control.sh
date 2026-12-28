@@ -281,7 +281,46 @@ env_value() {   # $1 = unite, $2 = cle
     | tail -1
 }
 
-EFF_START_N="$(exec_last_arg coursia-runner.service)"
+# Effectif de la famille `start` : LA MEME source que le wrapper.
+#
+# Depuis le 2026-12-25, l'unite d'ai-01 ne porte plus de nombre dans son
+# ExecStart : le wrapper resout N par argument, sinon COURSIA_RUNNER_SLOTS,
+# sinon 1. Lire le dernier argument de l'ExecStart rendrait le CHEMIN du
+# wrapper -- que pos_int refuse -- et l'instrument mourrait au moment ou
+# Maintenance en a besoin. La source est donc COURSIA_RUNNER_SLOTS dans
+# l'Environment effectif, defaut 1.
+#
+# Les trois cas d'une configuration effective INVALIDE sont refuses, pas
+# devines : une variable declaree illisible, un argument non numerique (le
+# wrapper sort alors en 2). Un effectif invente rendrait une somme fausse,
+# donc un « passe » qui ne veut rien dire.
+start_slots() {   # $1 = unite
+  _v="$(env_value "$1" COURSIA_RUNNER_SLOTS)"
+  if [ -n "$_v" ]; then
+    case "$_v" in
+      ''|*[!0-9]*)
+        die "COURSIA_RUNNER_SLOTS illisible dans l'Environment effectif (« $_v »).
+Le wrapper exige un entier positif et sort en 2. Un effectif invente rendrait
+une somme fausse, donc un « passe » qui ne veut rien dire." ;;
+      *) printf '%s\n' "$_v" ;;
+    esac
+    return 0
+  fi
+  _last="$(exec_last_arg "$1")"
+  case "$_last" in
+    ''|*coursia-runner-start\.sh)
+      # Aucun argument : le wrapper tombe sur son defaut d'un seul slot.
+      printf '1\n' ;;
+    *[!0-9]*)
+      die "l'ExecStart effectif porte un argument non numerique (« $_last »).
+Le wrapper le refuse (sort en 2) : la configuration effective est invalide, et
+l'instrument ne peut pas en inventer une autre." ;;
+    *)
+      printf '%s\n' "$_last" ;;
+  esac
+}
+
+EFF_START_N="$(start_slots coursia-runner.service)"
 EFF_WAIT_N="$(exec_last_arg coursia-waiters.service)"
 EFF_START_MEM="$(env_value coursia-runner.service COURSIA_RUNNER_MEMORY)"
 EFF_START_CPUS="$(env_value coursia-runner.service COURSIA_RUNNER_CPUS)"
@@ -295,7 +334,7 @@ DEF_WAIT_CPUS=1
 START_CPUS_SRC="drop-in"; [ -n "$EFF_START_CPUS" ] || { EFF_START_CPUS=$DEF_START_CPUS; START_CPUS_SRC="defaut supervise.sh"; }
 WAIT_CPUS_SRC="drop-in";  [ -n "$EFF_WAIT_CPUS"  ] || { EFF_WAIT_CPUS=$DEF_WAIT_CPUS;   WAIT_CPUS_SRC="defaut supervise.sh"; }
 
-pos_int "$EFF_START_N" || die "nombre de slots « start » ineligible depuis l'ExecStart effectif (« ${EFF_START_N:-<vide>} »).
+pos_int "$EFF_START_N" || die "nombre de slots « start » ineligible depuis COURSIA_RUNNER_SLOTS (ou l'ExecStart effectif) (« ${EFF_START_N:-<vide>} »).
 Sans lui, la somme du budget est fausse -- et une somme fausse rend « passe »."
 pos_int "$EFF_WAIT_N"  || die "nombre de waiters ineligible depuis l'ExecStart effectif (« ${EFF_WAIT_N:-<vide>} »).
 Un waiter non compte n'est pas un waiter absent : le total serait SOUS-estime,
@@ -308,7 +347,7 @@ Le controle doit la RECONDUIRE a l'identique. L'omettre du drop-in propose la
 ferait retomber sur le defaut de supervise.sh (4g) : ce serait deplacer en
 silence la variable que l'on pretend tenir fixe, et rendre le plan ininterpretable."
 
-printf '  %-38s %s\n' "start : slots (ExecStart effectif)" "$EFF_START_N"
+printf '  %-38s %s\n' "start : slots (COURSIA_RUNNER_SLOTS effectif)" "$EFF_START_N"
 printf '  %-38s %s (%s)\n' "start : cpus par conteneur" "$EFF_START_CPUS" "$START_CPUS_SRC"
 printf '  %-38s %s\n' "start : memoire par conteneur" "$EFF_START_MEM"
 printf '  %-38s %s\n' "waiters : slots (ExecStart effectif)" "$EFF_WAIT_N"
@@ -972,7 +1011,11 @@ pas etre etaye par la mesure : refus plutot qu'une approbation sans preuve."
 
 attr_directive "COURSIA_RUNNER_CPUS" "$CPUS" "${EFF_START_CPUS:-}" env COURSIA_RUNNER_CPUS
 attr_directive "COURSIA_RUNNER_MEMORY" "$EFF_START_MEM" "${EFF_START_MEM:-}" env COURSIA_RUNNER_MEMORY
-attr_directive "ExecStart (slots)" "$SLOTS" "${EFF_START_N:-}" exec
+# Le nombre de slots ne vient PLUS de l'ExecStart (2026-12-25) : il vient de
+# COURSIA_RUNNER_SLOTS, la source que le wrapper lit. Comparer la proposition a
+# la valeur EFFECTIVE de cette variable -- sinon l'instrument comparerait un
+# nombre a une chaine et refuserait a tort.
+attr_directive "COURSIA_RUNNER_SLOTS" "$SLOTS" "${EFF_START_N:-}" env COURSIA_RUNNER_SLOTS
 
 if [ -n "$OVERRIDE_DORMANT" ]; then
   warn "drop-in(s) declarant une directive de la proposition SANS etre en vigueur :$OVERRIDE_DORMANT"
@@ -992,10 +1035,12 @@ say "              (attribution mesuree sur la configuration effective de la sec
 # binaire rendait EXTRA vide, donc « rien n'est perdu » -- alors que la
 # proposition emet « ExecStart= » (reset) puis SON binaire, remplacant la liste
 # entiere. Le trou vivait dans le garde meme cense l'attraper. Ne sont donc
-# tolerees que les deux formes que la proposition reproduit a l'identique : la
-# ligne de reset, et l'invocation du wrapper avec un unique argument. Tout le
-# reste -- autre binaire, arguments supplementaires, prefixes systemd (- @ + !)
-# -- survit au filtre et fait refuser. L'erreur va vers le REFUS.
+# tolerees que les formes que la proposition reproduit ou qu'elle REMPLACE
+# volontairement : la ligne de reset, et l'invocation du wrapper -- avec ou
+# sans son argument historique (le nombre y est remplace par
+# COURSIA_RUNNER_SLOTS, c'est le but du geste). Tout le reste -- autre
+# binaire, arguments supplementaires, prefixes systemd (- @ + !) -- survit au
+# filtre et fait refuser. L'erreur va vers le REFUS.
 if [ "$TARGET_STATE" = "PRESENT" ]; then
   EXTRA="$(sed -e 's/#.*$//' -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' "$TARGET" \
     | grep -v '^$' \
@@ -1003,6 +1048,7 @@ if [ "$TARGET_STATE" = "PRESENT" ]; then
     | grep -v '^Environment=COURSIA_RUNNER_MEMORY=' \
     | grep -v '^Environment=COURSIA_RUNNER_CPUS=' \
     | grep -v '^ExecStart=$' \
+    | grep -v '^ExecStart=/usr/local/bin/coursia-runner-start\.sh$' \
     | grep -v '^ExecStart=/usr/local/bin/coursia-runner-start\.sh [^ ]*$' || true)"
   if [ -n "$EXTRA" ]; then
     die "la cible vivante porte des directives que la proposition ne reconduit pas :
@@ -1031,9 +1077,25 @@ PROP="$OUT/proposed/10-sizing.conf"
   printf '[Service]\n'
   printf 'Environment=COURSIA_RUNNER_MEMORY=%s\n' "$EFF_START_MEM"
   printf 'Environment=COURSIA_RUNNER_CPUS=%s\n' "$CPUS"
+  printf '# Le nombre de slots ne va PLUS dans ExecStart : le wrapper le refuse\n'
+  printf '# au-dela de 2 et le lit dans COURSIA_RUNNER_SLOTS. Un ExecStart\n'
+  printf '# numerique reactiverait un pool que la machine a refuse de porter.\n'
+  printf 'Environment=COURSIA_RUNNER_SLOTS=%s\n' "$SLOTS"
   printf 'ExecStart=\n'
-  printf 'ExecStart=/usr/local/bin/coursia-runner-start.sh %s\n' "$SLOTS"
+  printf 'ExecStart=/usr/local/bin/coursia-runner-start.sh\n'
 } > "$PROP" || die "ecriture du drop-in propose echouee"
+# Controle de la proposition elle-meme : aucun ExecStart numerique. La
+# proposition precedente en ecrivait un, que le wrapper refuse desormais
+# (plafond 2) et que l'instrument de budget relirait comme une valeur figee.
+# Le controle porte sur le fichier ECRIT, pas sur l'intention.
+case "$(decl_exec_slots "$PROP")" in
+  ''|*[!0-9]*) : ;;
+  *) die "la proposition remettrait un ExecStart numerique ($PROP) :
+ExecStart=/usr/local/bin/coursia-runner-start.sh $(decl_exec_slots "$PROP")
+Le nombre de slots passe par COURSIA_RUNNER_SLOTS ; un ExecStart numerique
+serait refuse par le wrapper (plafond 2) et ne correspondrait a aucune
+configuration reellement appliquee." ;;
+esac
 say "  ecrit : $PROP"
 if [ "$TARGET_STATE" = "PRESENT" ]; then
   say "  --- diff vivant -> propose ---"

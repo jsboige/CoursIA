@@ -254,9 +254,9 @@ class TestCureLine:
         assert cured == "Paramètre general"
 
     def test_cible_de_lien_intacte(self):
-        line = "Voir [le modele de selection](Infer-09-Model-Selection.ipynb)."
+        line = "Voir [le modele de selection](Infer-09-Model-Selection-CSharp.ipynb)."
         cured, _ = acc._cure_line(line, False)
-        assert "](Infer-09-Model-Selection.ipynb)" in cured
+        assert "](Infer-09-Model-Selection-CSharp.ipynb)" in cured
         assert "sélection.ipynb" not in cured
         assert "modèle" in cured
 
