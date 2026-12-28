@@ -1,0 +1,11 @@
+date: '2026-12-28'
+by: myia-po-2024:CoursIA-2
+python_sha: 5eb8d0476a4c2f00aa73879ba04aded1d2141c5d
+csharp_sha: d1e814df6599edef066c83f59985ad92b9cc174d
+content_python_sha: 985831e52c7fb23ce879011da4f964cb4a8e2154e1d818da4d601dbcbfbf5cae
+content_csharp_sha: 07045f2c1ea37594d01688a6d8f33b2955947a889edc60b2c1e4561f31f419ed
+rust_sha: 2985a14a03a45d0d5b27adf239b439c78cd7fa88
+content_rust_sha: 46876435154cf5ce7b9bd2ab30cbb9dabac02925f2645588add3b8dfb0a7012d
+reason: '#35120 lot 1 : carnet 07 Python, markdown seul, cellules 27/29/31 (dédoublonnage
+  Contexte/Objectif, indice 3 adouci), commit 866c5275'
+audit_kind: manual
