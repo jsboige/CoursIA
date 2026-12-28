@@ -394,13 +394,13 @@ Chaque ligne du lot porte son jeton : `deleted_2026-11-30_tranche5` (supprimée
 par ce geste, sha conservé), `delivered_2026-11-30_tranche5` (disparue par la
 fusion de sa propre PR — ni à supprimer, ni à rejouer).
 
-Parmi les lignes du lot, **77** portent les colonnes `class`/`pr_state` de
-`A`/`OPEN` de la v6 **et** le jeton `deleted_2026-11-30_tranche5` : leur PR
-s'est fusionnée entre la mesure v6 et le geste, si bien que la re-mesure les
-a trouvées supprimables. Les colonnes gardent les valeurs de la v6 — la
-règle de conservation (colonnes 1 à 5 byte-identiques dans la jointure
-v6 × v7) prime sur la réécriture de classe ; filtrer la classe A par la
-colonne 3 renvoie donc aussi ces 77 lignes, et leur jeton fait foi du geste.
+Certaines lignes du lot portent les colonnes `class`/`pr_state` de `A`/`OPEN`
+de la v6 **et** le jeton `deleted_2026-11-30_tranche5` : leur PR s'est
+fusionnée entre la mesure v6 et le geste, si bien que la re-mesure les a
+trouvées supprimables. Les colonnes gardent les valeurs de la v6 — la règle de
+conservation (colonnes 1 à 5 byte-identiques dans la jointure v6 × v7) prime
+sur la réécriture de classe ; filtrer la classe A par la colonne 3 renvoie
+donc aussi ces lignes, et leur jeton fait foi du geste.
 
 ### La règle d'union appliquée
 
