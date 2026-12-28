@@ -57,6 +57,7 @@ import json
 import os
 import random
 import sys
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -127,6 +128,36 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", default=chain.DEFAULT_BASE_URL)
     parser.add_argument("--model", default=chain.DEFAULT_MODEL)
+    # -- regime de chargement ------------------------------------------------
+    # Le protocole compare (graine, prompt, temperature, top_p, budget) mais
+    # pas ce que le service a fait du modele : deux paliers servis par des
+    # moteurs differents sont compares sans que l'echelle le dise. Ces
+    # options portent ce regime dans la trace de l'artefact.
+    parser.add_argument(
+        "--serving-engine",
+        default="",
+        help="moteur de service employe (ex. vllm, transformers-local)",
+    )
+    parser.add_argument(
+        "--serving-organ",
+        default="",
+        help="organe de service (ex. scripts/serve_local_chat.py)",
+    )
+    parser.add_argument(
+        "--serving-dtype",
+        default="",
+        help="dtype de chargement (ex. bfloat16)",
+    )
+    parser.add_argument(
+        "--serving-quantization",
+        default="",
+        help="quantification du chargement (ex. none, nf4, fp8)",
+    )
+    parser.add_argument(
+        "--serving-device",
+        default="",
+        help="device de chargement (ex. cuda:0)",
+    )
     parser.add_argument(
         "--env-file",
         default="../../GenAI/.env",
@@ -853,6 +884,17 @@ def _campagne(args: argparse.Namespace, out_dir: Path, garde: GardeCommit | None
             **annotator.trace(),
             "control_trace": annotator_control.trace(),
             "served_models": served_models,
+            # Regime de chargement : ce que le service a fait du modele.
+            # Lecture, pas exigence : un artefact sans ces champs reste
+            # lisible, et l'echelle affiche 'non enregistre'.
+            "serving": {
+                "engine": args.serving_engine,
+                "organ": args.serving_organ,
+                "dtype": args.serving_dtype,
+                "quantization": args.serving_quantization,
+                "device": args.serving_device,
+                "port": urllib.parse.urlparse(args.base_url).port,
+            },
             "variants": {
                 "principal": "rubric dans l'ordre canonique de la taxonomie",
                 "controle": "rubric inverse + regle de departage reformulee (relecture)",
