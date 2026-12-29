@@ -372,7 +372,12 @@ _VERSION_PREFIX_RE = re.compile(
     r"gpt\b|chatgpt\b|claude\b|mistral\b|mixtral\b|llama\b|llama\b|"
     r"qwen\b|gemini\b|gemma\b|phi\b|deepseek\b|command\b|sonar\b|"
     r"falcon\b|bert\b|roberta\b|t5\b|bloom\b|opt\b|starcoder\b|"
-    r"codellama\b|vicuna\b|wizardlm\b|orca\b|yi\b|zephyr\b"
+    r"codellama\b|vicuna\b|wizardlm\b|orca\b|yi\b|zephyr\b|"
+    # #35704 D : versions de standards/outils/distributions citees en
+    # prose (SPARQL 1.1, RDF 1.1, Tweety 1.28, Claude Fable 5.2,
+    # Ubuntu 22.04). Verifie sur le corpus 2026-12-29 : chaque
+    # occurrence est une version, jamais une valeur mesuree.
+    r"sparql\b|rdf\b|tweety\b|fable\b|ubuntu\b"
     r")`?\s*[=:=]?\s*[-]?\s*$"
 )
 
@@ -428,8 +433,26 @@ _SECTION_REF_PREFIX_RE = re.compile(
     r"[ée]quations|equations|eqs|"
     r"exercices|exercises|exos|"
     r"algorithmes|algorithms|algos|"
-    r"tableaux"
-    r")\b\.?|§)\s*$"
+    r"tableaux|"
+    # #35704 B : renvois a un endroit du document (cellule, notebook,
+    # carnet, code, probleme, serie), pas des valeurs mesurees. Verifie
+    # sur le corpus 2026-12-29 : chaque occurrence de ces mots suivis
+    # immediatement d'un decimal est un renvoi (cellule 4.1, notebook 3.4,
+    # du code 5.3, probleme 13.1, serie 2.9-ML...). « code » seul n'epouse
+    # pas un decimal suivi d'une unite : seule l'adjacence compte.
+    r"cellule|cellules|notebook|notebooks|carnet|carnets|code|codes|"
+    r"probl[eè]me|probl[eè]mes|problem|problems|"
+    r"s[eé]rie|s[eé]ries|serie|series|"
+    # #35704 C : renvois a un texte exterieur (ch. 5.4 du manuel,
+    # e.q. 5.26, AIMA 19.3). Meme statut structurel : un endroit cite,
+    # jamais une valeur mesuree.
+    r"ch|aima|"
+    r"[ée]q|"
+    # #35704 A : « l'identite (15.6) » etait signale deux fois -- le mot
+    # manquait du vocabulaire, parenthese en plus. Renvoi bibliographique
+    # comme l'equation.
+    r"identit[eé]|identite"
+    r")\b\.?\s*\(?|§)\s*$"
 )
 
 
