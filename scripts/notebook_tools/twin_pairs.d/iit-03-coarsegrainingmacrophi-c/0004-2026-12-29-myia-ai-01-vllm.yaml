@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: c8003ef17d7fd1a8724f4d381fae0e8071f20154
+csharp_sha: a87d02b24ed20b5707e1bc6d7df678ebe3275850
+content_python_sha: 97a51ce2db35e7a7a4f419a5a717a845001bbb624cd85126895a1e574f852fcb
+content_csharp_sha: 10ee70924fd7f75c16f444ca68c7c51e7af6504c61eb9978a61b491e1d06cb76
+rust_sha: c7612381c89df7ffa6e26b90e507ef5d8e3d31da
+content_rust_sha: 6577863aaf7a52c8a843c5357b6356c20c869e755e1498658a1f5941deb3efe4
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [IIT-03-CoarseGrainingMacroPhi-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/IIT/IIT-03-CoarseGrainingMacroPhi-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté 82e3b8b40dc5
+  / contenu 8f0aae5a5b95 (attestation scripts/notebook_tools/twin_pairs.d/iit-03-coarsegrainingmacrophi-c/0003-2026-12-24-myia-ai-01-vllm.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
