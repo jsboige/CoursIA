@@ -33,6 +33,10 @@ on:
       - '.github/workflows/scripts-tests.yml'
       # #17850 : ce registre est relu par la suite de scripts.
       - 'docs/reference/arxiv_attributions_registry.yaml'
+      # Les taxonomies du curriculum sont relues par les tests
+      # test_*_taxonomy.py : sans ce motif, une PR qui ne touche que les
+      # donnees casse la suite sur `main` sans jamais l'avoir jouee (#35542).
+      - 'docs/curriculum/taxonomy/**'
       # See the push: block above for why these two are pinned here.
       - '.github/workflows/catalog-cron.yml'
       - '.github/workflows/translation-sync.yml'
@@ -56,10 +60,10 @@ on:
       # parent-dir de changed_scripts_tests.py), d'ou ce filtre paths.
       - 'MyIA.AI.Notebooks/SymbolicAI/Lean/tests/**'
       # #11349 native_decide ratchet rewire (mirror of the push paths above).
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lakefile.toml'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/lakefile.toml'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/lean-toolchain'
       # #1028 melody verdict (mirror of the push path above).
       - 'MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/syllable_pitch.py'
       # #19695 banc de reference TTS (mirror of the push path above).
@@ -172,7 +176,7 @@ on:
       # La carte des pages derivees (`lean-notebook-lake-map.md`) reste du
       # ressort de la baseline : c'est un fichier genere, dont le generateur
       # est deja dans le filtre (remarque de #32460).
-      - 'MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb'
+      - 'MyIA.AI.Notebooks/NLP/NLP-03-HMM-Viterbi-Python.ipynb'
       - 'MyIA.AI.Notebooks/NLP/NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb'
       - 'MyIA.AI.Notebooks/NLP/NLP-05b-Joint-Discrete-Diffusion-Python.ipynb'
       - 'MyIA.AI.Notebooks/GenAI/Texte/Texte-10b-Inference_Mechanics-Python.ipynb'
@@ -213,6 +217,7 @@ on:
       - 'MyIA.AI.Notebooks/Probas/Infer/gateway/**'
       # Le service vit dans le carnet : ses tests l'executent (#35056).
       - 'MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb'
+      - 'MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb'
       # Cible dossier ArgumentAnalysis : seul son fichier de test racine
       # n'avait pas de motif ; il lit install_jdk_portable.py (meme dossier).
       - 'MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/test_install_jdk_portable.py'
@@ -1102,11 +1107,9 @@ jobs:
             MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/test_bake_bank.py \
             MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claudish/notebooks/helpers/test_claudish_needs.py \
             MyIA.AI.Notebooks/GameTheory/gateway/test_gt13_cfr_notebook_endpoint.py \
-            MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_policy_iteration_core.py \
-            MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_value_iteration_core.py \
-            MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_sudoku_core.py \
+            MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_notebook_endpoint.py \
+            MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_02_notebook_endpoint.py \
             MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py \
-            MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_flagship_endpoint.py \
             MyIA.AI.Notebooks/QuantConnect/projects/Cloud-MeanReversion-Sectors/test_daily_scan.py \
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/test_target_guard.py \
             MyIA.AI.Notebooks/SymbolicAI/Tweety/scripts/test_validate_syntax.py \
@@ -1517,13 +1520,21 @@ jobs:
       # de pins (litellm, openai, google-adk, pydantic).
 
       - name: Install dependencies
-        # Exact pin chain of ML/OrchestrationAgents/requirements.txt (the verified
-        # compatibility chain, #13948): litellm 1.93.2 + openai 2.24.0 +
-        # google-adk 2.8.0 + pydantic 2.12.5. Measured firsthand on a clean
-        # venv with exactly these pins: 16/16 green in ~10 s, no conflicts.
+        # Pin chain copied from ML/OrchestrationAgents/requirements.txt (the
+        # chain the series itself installs, #13948): litellm 1.109.0 + openai
+        # 2.54.0 + google-adk 2.17.1 + pydantic 2.12.5. The previous pins
+        # (1.93.2 / 2.24.0 / 2.8.0) claimed to be the "exact pin chain" of
+        # that file but had drifted from it: google-adk was bumped to 2.17.1
+        # in the series by #34652 (tranche 6 of #34061) while this job stayed
+        # on 2.8.0 -- the job therefore exercised a version the series no
+        # longer teaches.
+        # Measured firsthand on 2026-12-29 with exactly these pins (env
+        # coursia-ds-agents, Python 3.13.18): 25 ADK runtime contract tests
+        # green in 9.04 s, 32 provider contract tests green in 0.15 s; the
+        # collections are 25 and 32, above the 18 and 30 floors checked below.
         run: |
           python -m pip install --upgrade pip
-          pip install pytest "litellm==1.93.2" "openai==2.24.0" "google-adk==2.8.0" "pydantic==2.12.5" pydantic-settings python-dotenv
+          pip install pytest "litellm==1.109.0" "openai==2.54.0" "google-adk==2.17.1" "pydantic==2.12.5" pydantic-settings python-dotenv
 
       # #29389 : l'enregistrement du cache pip disparait avec la
       # restauration (cle primaire non rendue -> enregistrement sur une

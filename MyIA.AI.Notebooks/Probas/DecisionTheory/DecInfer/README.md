@@ -118,7 +118,7 @@ dotnet interactive jupyter install
 jupyter lab MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb
 ```
 
-**Carnets Lean (01b, 01c, 07b).** Noyau `lean4-wsl`, Lean 4 exécuté sous WSL. Les carnets 01b et 01c importent les bibliothèques `Utility` et `Coherence` du lake, qui doit avoir été construit avec Mathlib ; le premier import prend environ trois minutes. Le carnet 07b n'importe rien. La construction du lake est décrite dans son [README](../decision_theory_lean/README.md), l'installation du noyau dans [kernels-runtime.md](../../../../docs/reference/kernels-runtime.md).
+**Carnets Lean (01b, 01c, 07b).** Noyau `lean4-wsl`, Lean 4 exécuté sous WSL sur Windows, directement sous Linux et macOS. Les carnets 01b et 01c importent les bibliothèques `Utility` et `Coherence` du lake, qui doit avoir été construit avec Mathlib ; le premier import prend environ trois minutes. Le carnet 07b n'importe rien. La construction du lake est décrite dans son [README](../decision_theory_lean/README.md), l'installation du noyau dans [kernels-runtime.md](../../../../docs/reference/kernels-runtime.md).
 
 **Carnet Python (ReglesDeDecision-01b).** Noyau `python3`, avec numpy, scipy, pandas, matplotlib, networkx et dowhy, tous listés dans [requirements.txt](../../requirements.txt).
 

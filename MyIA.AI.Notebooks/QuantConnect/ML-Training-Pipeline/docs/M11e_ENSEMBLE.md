@@ -42,7 +42,7 @@ Aucun combo ne franchit p<0.05. Top "positifs" :
 - SOL-USD h=1 : Δ=+0.263 p=0.188
 
 Top "négatifs" (ensemble HURTS vs K60) :
-- LTC-USD h=20 : Δ=-0.475 (K60 +1.325 Sharpe, ensemble +0.85) — alt-coin downtrend, K60 capture parfaitement, ens dilue
+- LTC-USD h=20 : Δ=-0.475 (K60 -0.328 Sharpe, ensemble -0.803) — alt-coin downtrend : les deux sont négatifs, K60 reste le moins dégradé (buy_hold -1.089), l'ensemble dilue
 - LTC-USD h=15 : Δ=-0.348
 - DOT-USD h=20 : Δ=-0.421
 - ADA-USD h=20 : Δ=-0.152

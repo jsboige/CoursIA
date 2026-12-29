@@ -1,9 +1,9 @@
 # Kernel Gateway — Décodage de Viterbi et algorithme de l'avant
 
-[↑ Traitement du langage](../README.md) · [Modèles de Markov cachés en Python](../03-HMM-Viterbi.ipynb) · [Version C#](../03-HMM-Viterbi-CSharp.ipynb)
+[↑ Traitement du langage](../README.md) · [Modèles de Markov cachés en Python](../NLP-03-HMM-Viterbi-Python.ipynb) · [Version C#](../NLP-03-HMM-Viterbi-CSharp.ipynb)
 
 Le service `POST /nlp/viterbi` vit dans le carnet d'origine
-[**03-HMM-Viterbi.ipynb**](../03-HMM-Viterbi.ipynb), section 10 (tranche 5 de
+[**NLP-03-HMM-Viterbi-Python.ipynb**](../NLP-03-HMM-Viterbi-Python.ipynb), section 10 (tranche 5 de
 #35056) : le cœur de calcul et la cellule d'endpoint y sont, là où l'algorithme
 est enseigné. Ce dossier ne garde que le lancement et les dépendances du
 serveur, ainsi que les tests du contrat porté par le carnet.
@@ -15,7 +15,7 @@ Depuis le dossier `MyIA.AI.Notebooks/NLP` :
 ```bash
 python -m pip install ipykernel -r gateway/requirements.txt
 python -m kernel_gateway --api kernel_gateway.notebook_http \
-  --ip 127.0.0.1 --port 8991 --seed_uri="03-HMM-Viterbi.ipynb"
+  --ip 127.0.0.1 --port 8991 --seed_uri="NLP-03-HMM-Viterbi-Python.ipynb"
 ```
 
 Dans un second terminal, envoyez un modèle HMM :
