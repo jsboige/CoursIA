@@ -1,13 +1,14 @@
 date: '2026-12-29'
 by: myia-po-2026:CoursIA-2
 python_sha: 88e341279613a0ffc72caf83300d06c656624579
-csharp_sha: f412ade3bfdea7c94d120abbbe12a41e0f1a5e34
+csharp_sha: fd15d1ba1f2cbb232e8a5d0e75fa674630f2962a
 content_python_sha: 5fbe03292bed3c50640cde431c3083890d002391eac6ee44c13155b4f2ba6fbe
-content_csharp_sha: dde89adfeb7823dfd7f770efcd7ae2191f7c3bbc052a2b15d4cc0dfbf702c9c1
+content_csharp_sha: 93a62677e50eae642deaec9f0598ebea31bb387f9680775bd6214ecddfe4882d
 rust_sha: 22401bb359cf2040974f3da76a246debd2f0b6aa
 content_rust_sha: f907a027a288ad54f850b3320dff5eeb8964ab4629d2d7a443e52859db28835c
 reason: '#35482, moitie Python : les lectures precisees en C# par #35156 (moments,
   ESS, R-hat, nuage T1, traces T2) sont reportees dans deux cellules markdown du carnet
   Python, avec ses propres valeurs. Aucune cellule de code ni sortie ne change ; les
-  carnets C# et Rust ne changent pas.'
+  carnets C# et Rust ne changent pas. Re-attestation apres fusion de main (#35156,
+  csharp fd15d1ba1f2c) : la paire relue sur l''arbre fusionne.'
 audit_kind: manual
