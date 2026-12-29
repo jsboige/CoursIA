@@ -223,6 +223,26 @@ Quatre références citées par la trilogie ont été relues sur leur copie arch
 - **Le relevé horodaté complet** et les transcriptions des trois vidéos sont archivés hors dépôt : `G:\Mon Drive\MyIA\IA\Bibliographie-travaux\2026-12-22-distillations-3b1b-compression-versees\` (pages retirées du dépôt, avec leur manifeste et leurs empreintes) et `G:\Mon Drive\MyIA\IA\Bibliographie-travaux\2026-12-01-transcripts-3b1b-compression\` (sous-titres manuels, provenance).
 - **À lire avant de l'écrire** : la règle qui associe un nombre d'essais à une probabilité dans le jeu de devinette de Shannon (1951, p. 56) ; la démonstration du minimum de la cross-entropy en dimension quelconque ; une distillation avec la divergence de KL plutôt qu'avec la cross-entropy (question laissée ouverte par la vidéo, 33:19).
 
+### Lire la conférence de Sutskever avec la série
+
+La conférence d'Ilya Sutskever « An Observation on Generalization » (Simons Institute, 2023-08-14, 57 min 21 s) sert de pont entre le 06 et le reste de la série : elle affirme l'équivalence entre compression et prédiction, puis la prolonge jusqu'à la complexité de Kolmogorov et à la recherche de programme. Son **relevé horodaté complet** est archivé hors dépôt, avec sa provenance et ses limites : `G:\Mon Drive\MyIA\IA\Bibliographie-travaux\2026-12-29-releve-sutskever-observation-generalisation\RELEVE-sutskever-observation-generalisation.md`. Provenance : sous-titres **anglais manuels** de la vidéo, relevés le 2026-12-01 ; chaque citation du relevé est vérifiée contre les sous-titres et non contre la bande-son, et le relevé distingue à chaque passage la citation, l'idée, l'interprétation et la limite. Aucun extrait intégral n'est repris ici.
+
+| Temps | Ce que le passage établit | Où le lire dans la série |
+|---|---|---|
+| 15:01–15:07 | « compression is prediction » : tout compresseur est un prédicteur et réciproquement | [06](Compression-06-MDL-Kolmogorov-Python.ipynb), « Prédire avant de voir : le code préquentiel » |
+| 16:27–17:15 | l'écart entre la compression concaténée de X et Y et la somme des compressions séparées : l'information mutuelle algorithmique | [09b](Compression-09b-Entropie-Conditionnelle-Taux-Compression-Python.ipynb) — une quantité calculable, là où celle-ci ne l'est pas |
+| 19:12–19:37 | l'apprentissage non supervisé comme minimisation du regret face à l'optimum algorithmique | [06](Compression-06-MDL-Kolmogorov-Python.ipynb), section 1 — le carnet mesure une somme de coûts, pas un regret |
+| 20:48–20:54 | la complexité de Kolmogorov est le compresseur optimal, mais « not computable » | [06](Compression-06-MDL-Kolmogorov-Python.ipynb), section 3 |
+| 22:26–23:10 | l'argument de simulation : tout compresseur est simulé par K, au prix de la longueur du programme qui l'implémente | [06](Compression-06-MDL-Kolmogorov-Python.ipynb), section 1 — la facture L(H) + L(D given H) |
+| 24:01–24:47 | la descente de gradient comme recherche de programme sur un programme borné | [06](Compression-06-MDL-Kolmogorov-Python.ipynb), section 3 — le coût de calcul reste distinct de la description |
+| 26:12–26:45 | la complexité conditionnelle K(Y given X) : l'apprentissage non supervisé, version conditionnelle | [ICT-12](../../../IIT/ICT-Series/ICT-12-MDLTwoPartCode-Python.ipynb) — l'estimateur séquentiel ; [06](Compression-06-MDL-Kolmogorov-Python.ipynb) — la forme non conditionnelle |
+| 38:47–39:31 | l'écart entre l'ordre de K et l'ordre des réseaux tient à la procédure de recherche, pas au codage | [06](Compression-06-MDL-Kolmogorov-Python.ipynb), « Prédire avant de voir » — la dépendance à l'ordre |
+| 53:20–53:56 | l'effet du curriculum dépend de l'architecture : plus l'optimisation est facile, moins il pèse | [06](Compression-06-MDL-Kolmogorov-Python.ipynb), même cellule — et le pont vers [Jiang et Zhou](https://yidingjiang.github.io/blog/post/curriculum/) |
+
+Le [carnet Python](Compression-06-MDL-Kolmogorov-Python.ipynb) porte une cellule de renvoi vers ce relevé ; ses jumeaux [C#](Compression-06-MDL-Kolmogorov-CSharp.ipynb) et [Rust](Compression-06-MDL-Kolmogorov-Rust.ipynb) portent la même cellule. La lecture rejoint le [compagnon Lean](Compression_lean/Compression-06b-MDLKolmogorov-Lean.ipynb), qui traite la même notion par le calcul.
+
+**Ce qui reste ouvert.** La conférence est une source orale : elle n'a pas été relue sur une publication écrite, et le relevé ne vérifie ni le fond ni les démonstrations. Les mesures citées oralement (iGPT, CIFAR-10, ImageNet) y sont rapportées, jamais reproduites. L'argument de compression conjointe est annoncé par l'orateur lui-même comme énoncé « without fully defending it » (30:01).
+
 ### Liens avec les autres parcours
 
 [Complexity](../Complexity/README.md) étudie le coût de **calculer** ; les tables de Huffman et les recherches de références LZ77 montrent ici comment ce coût s'échange contre une représentation plus courte. Le [compression-progress d'ICT-17b](../../../IIT/ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipynb) prolonge le palier 05 en examinant l'apprentissage comme progrès de compression : la question devient celle de l'évolution du modèle, au-delà de sa seule taille finale.
