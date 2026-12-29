@@ -18,7 +18,7 @@ Conserve tes réponses : le contrôle des acquis (fin de fiche) y reviendra.
 |---|---:|---|---|
 | 1 | 10 min | [Search-02-Uninformed-Python.ipynb](Search-02-Uninformed-Python.ipynb) | La recherche sans heuristique : BFS minimise le nombre d'étapes ; Dijkstra minimise le coût lorsque les arcs sont pondérés positivement. |
 | 2 | 13 min | [Search-03-Informed-Python.ipynb](Search-03-Informed-Python.ipynb) | L'heuristique admissible (Manhattan) guide A* tout en conservant la garantie d'optimalité sous les conditions du carnet. |
-| 3 | 20 min | [Search-03d-WeightedAstar-Python.ipynb](InformedSearch/Search-03d-WeightedAstar-Python.ipynb) | Le compromis mesuré : le poids `W` de l'heuristique achète de la vitesse contre la garantie. C'est le cœur de la question du pli. |
+| 3 | 20 min | [Search-03d — WeightedAstar](InformedSearch/Search-03d-WeightedAstar-Python.ipynb) | Le compromis mesuré : le poids `W` de l'heuristique achète de la vitesse contre la garantie. C'est le cœur de la question du pli. |
 
 Tu peux sauter le carnet 2 si tu sais déjà ce qu'est une heuristique admissible : le carnet 3 suppose la notion, pas la démarche.
 
