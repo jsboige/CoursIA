@@ -9,6 +9,7 @@ decord>=0.6.0                # Lecture rapide de frames video
 opencv-python>=4.8.0         # Vision par ordinateur, extraction frames
 imageio[ffmpeg]>=2.31.0      # I/O video avec backend FFmpeg
 imageio-ffmpeg>=0.4.9        # Plugin FFmpeg pour imageio
+pyttsx3>=2.90                # Voix locale (Video-04-4) ; sous Linux, paquet systeme espeak-ng requis
 
 # --- Generation video (modeles diffusion) ---
 diffusers>=0.30.0            # HuggingFace Diffusers (AnimateDiff, SVD, HunyuanVideo, LTX)
