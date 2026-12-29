@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 6d113a3483729eebd783e361c71e1a782deafe48
+csharp_sha: b4ebcefe82c5245059200e0355aa93b9582cf6f4
+content_python_sha: 08988f726c9bf7223a594253cc8dd448d12616ae2cf3e7ba440a8ea3a409e25a
+content_csharp_sha: c371c2dc67f236ba1cad226c022c0097833555cb92c9879728faea3d2d48460f
+rust_sha: 46564477a661a8bb91d7ed65d91da03c5420dc3e
+content_rust_sha: d6e9805a5648a8ac9ec6da6965f801e37cc2a3786cc326f2b351eebaf0f50aa3
+reason: 'auto:nav_filter v2 — insertion canonique added-final-pointer de [Jauge-05-Twisteurs-Euclidiens-Modele-Standard-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-05-Twisteurs-Euclidiens-Modele-Standard-Python.ipynb
+  (libellé « version Rust », cellules 0,37) ; comparée exactement au blob attesté
+  636df3954b70 / contenu 070696eb68ff (attestation scripts/notebook_tools/twin_pairs.d/jauge-05-twisteurs-euclidiens-modele-standard-c/0004-2026-12-26-myia-po-2025-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
