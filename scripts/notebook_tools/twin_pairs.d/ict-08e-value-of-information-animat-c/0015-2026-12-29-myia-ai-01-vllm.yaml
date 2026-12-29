@@ -4,13 +4,10 @@ python_sha: 6dddcf6d6866d4d65859126fcf7e5b08ffbd48ff
 csharp_sha: 2854219345078e973a98b78309f32224a0a0c121
 content_python_sha: f88a492efab451744e6f3f52bc3b8b93c6450f346907c4f952aed02167e11954
 content_csharp_sha: 15f68f8d37de8af9389ee38fb8a209a5a3627ebd0c419e8a32194392a95286eb
-rust_sha: 2711be01cbb4ea4152e03a63bf2168c48003c3c4
-content_rust_sha: e38fb11b8d007c034b9c7ea87936a015bc2c5e6484eda23b247af7c8ef5712c6
-reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [ICT-08e-Value-of-Information-Animat-Rust.ipynb]
-  dans le jumeau Python MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08e-Value-of-Information-Animat-Python.ipynb
-  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté be9bdb95970c
-  / contenu f8b194922a71 (attestation scripts/notebook_tools/twin_pairs.d/ict-08e-value-of-information-animat-c/0014-2026-12-16-myia-po-2023-CoursIA-2.yaml)
-  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
-  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
-  humaine.'
-audit_kind: measured
+rust_sha: 88635dddb305ff944fca63f3967d5e599a76b278
+content_rust_sha: f253878746f03ff9f9b410c98892cdb264a731a6ded105ce1ef1be236708acf0
+reason: Deux textes du carnet Rust corriges (provenance des valeurs Infer.NET et PyMC,
+  commentaire qui disait l'inverse de la cellule) et trois fins de cellule remises
+  en forme ; carnet reexecute en entier, sorties identiques. Le carnet Python ne change
+  que par son lien de navigation ; le carnet C# ne change pas.
+audit_kind: manual
