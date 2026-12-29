@@ -2770,6 +2770,14 @@ _BELT_SNAPSHOT: dict | None = None
 #: boucle est une fonction pure de l'instantane.
 _BELT_PRIMED_WINDOW: set[int] = set()
 
+#: Numeros dont l'ACTIVITE de PR a deja ete prechargee (#24823 tranche 3).
+#: Le prefetch d'activite est une lecture par PR citee : repete dans la
+#: boucle, il redevient un appel `gh pr view` par candidat -- un appel de
+#: boucle que le critere 1 de #24823 interdit. Le registre rend le
+#: prefetch idempotent : la phase reseau le fait pour tout le pool, la
+#: boucle n'a plus rien a demander.
+_BELT_PR_PREFETCHED: set[int] = set()
+
 
 def _delivery_motif(issue_number: int) -> str | None:
     """Le MOTIF d'ecartement d'une issue livree, nomme (decision #24461, point 4).
@@ -2962,10 +2970,23 @@ def _belt_pr_prefetches(numbers: list[int], lane: str | None,
             return (0, 0)
         clc.set_snapshot(snapshot)
         refs = clc._collect_delivered_pr_refs([str(n) for n in numbers])
-        etats = clc._prefetch_pr_states(refs) if refs else {}
+        # #24823 tranche 3 -- les refs DEJA prechargees ne sont pas
+        # re-queries : `_prefetch_pr_states` emet une requete GraphQL par
+        # lot de 50 aliases, et la boucle de tirage ne doit plus en emettre
+        # (mesure du 29/12 : 15 `gh api graphql` dans la boucle, tous
+        # issus de ce prefetch refait sur la tranche d'extension).
+        refs_a_chercher = [r for r in refs if r not in clc._PR_STATE_CACHE]
+        etats = clc._prefetch_pr_states(refs_a_chercher) if refs_a_chercher else {}
         for ref, state in etats.items():
             clc._PR_STATE_CACHE.setdefault(ref, (state, None))
-        activites = clc.prefetch_claim_activity(numbers, cache_path, 48.0, lane)
+        # Meme doctrine pour l'ACTIVITE : un numero dont l'activite est
+        # deja prechargee n'est pas redemande (le repli unitaire de
+        # `_pr_last_lane_activity` est un `gh pr view` -- un appel de
+        # boucle, lui aussi).
+        frais = [n for n in numbers if n not in _BELT_PR_PREFETCHED]
+        activites = (clc.prefetch_claim_activity(frais, cache_path, 48.0, lane)
+                     if frais else 0)
+        _BELT_PR_PREFETCHED.update(frais)
         return (len(etats), activites)
     except Exception as exc:  # noqa: BLE001 - le repli unitaire reste valable
         print(f"[22983] etats ou activite de PR non precharges "
@@ -15080,17 +15101,40 @@ def main(argv: list[str] | None = None) -> int:
             # n'emet plus aucun appel GitHub. La boucle refait l'appel par
             # elle-meme (`prime`), mais il ne coute alors qu'un balayage : le
             # second passage trouve les entrees fraiches.
+            # #24823 tranche 3 -- la fenetre PRIMEE couvre TOUT le pool,
+            # plus seulement la fenetre de service (`belt_service_window`).
+            # Mesure du 29/12 (lane myia-ai-01:CoursIA-2, tirage de 50
+            # grains, pool de 446) : la boucle de tirage emettait 25 appels
+            # `gh` -- dont 7 `gh api repos/.../issues` (le re-prime de
+            # l'instantane sur le DELTA de la tranche d'extension) et 2
+            # `gh api --paginate` (les TIMELINE de reouverture de deux
+            # candidats hors fenetre primee). La cause est unique : la
+            # fenetre primee s'arrêtait a 300 numeros, la tranche
+            # d'extension allait plus loin, et le DELTA n'avait donc jamais
+            # ete lu. Primer TOUT le pool rend le DELTA vide : le re-prime
+            # ne lit plus rien (il ne fait qu'un `delta` vide) et la sonde
+            # de reouverture lit un cache deja chaud.
+            # Le cout est dans la PHASE RESEAU (amont), qui est le lieu
+            # voulu pour lui : le balayage est incremental
+            # (`ensure_comments`), donc les numeros deja couverts par
+            # l'instantane de la machine ne paient rien.
             primed_window = [
                 int(it.get("number", 0)) for it in belt_pool
-                if it.get("number")][:belt_service_window(
-                    args, len(belt_pool))]
+                if it.get("number")]
             _belt_snapshot_prime(REPO, primed_window)
             global _BELT_PRIMED_WINDOW
             # #22983 -- la fenetre PRIMEE, et rien de plus : un numero hors
             # fenetre n'a pas ete lu, il ne doit pas se dire servi. La garde
             # de la boucle (`wanted` ⊆ `_BELT_PRIMED_WINDOW`) repose sur la
             # fenetre de service, donc la declaration doit etre exacte.
+            # #24823 tranche 3 -- la fenetre primee est ici le pool entier :
+            # la declaration reste exacte (ce sont precisement les numeros
+            # primes), et elle couvre la tranche d'extension.
             _BELT_PRIMED_WINDOW = set(primed_window)
+            # Le registre du prefetch d'activite est propre a cette passe :
+            # un processus qui fait plusieurs tirages (les tests) ne doit pas
+            # croire qu'une activite prechargee pour l'un vaut pour l'autre.
+            _BELT_PR_PREFETCHED.clear()
             # #24823 tranche 2 -- les TIMELINE des decideurs de cloture de
             # la fenetre primee sont lus ICI, en phase reseau : la boucle
             # (`_delivery_voided_by_reopen` -> `_reopen_events`) y lit un
@@ -15288,8 +15332,15 @@ def main(argv: list[str] | None = None) -> int:
         global _BELT_OPEN_PRS_CACHE
         if "PYTEST_CURRENT_TEST" not in os.environ:
             _BELT_OPEN_PRS_CACHE = _build_open_prs_cache_for_belt(args.lane)
+        # #24823 tranche 3 -- le prefetch porte sur le POOL entier, pas
+        # seulement sur la fenetre de claims : la tranche d'extension de la
+        # boucle demande les etats et l'activite des PRs citees par des
+        # numeros quisortent de cette fenetre. Sans ce perimetre, la boucle
+        # emettait 15 `gh api graphql` (les lots de 50 aliases de
+        # `_prefetch_pr_states`) et un `gh pr view` (l'activite d'une PR
+        # citee par un numero hors fenetre).
         _belt_phase(f"PRs prechargees: "
-                    f"{_belt_pr_prefetches(belt_check_nums, args.lane, _BELT_OPEN_PRS_CACHE)}")
+                    f"{_belt_pr_prefetches(primed_window, args.lane, _BELT_OPEN_PRS_CACHE)}")
         # #22983 -- mode STRICT : la fenetre de claims vient de l'instantane
         # local, jamais d'un sous-processus par candidat. Si l'instantane ne
         # peut pas la servir, le tapis ne complete pas a la volee : il ne
