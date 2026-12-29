@@ -6004,3 +6004,195 @@ class TestOrphanAfterFailedRemoval:
         assert orphelins[0]["path"] == str(dossier)
         assert orphelins[0]["files"] == 1
         assert orphelins[0]["bytes"] == 1
+
+
+class TestNestedWorktreeGuard35287:
+    """Le CABLAGE de la garde des worktrees imbriques (#35287) : la passe
+    pure `prune_diagnose.refuse_nested_worktree_parents` s'applique entre
+    le diagnostic et l'application -- un parent REMOVE qui contient un
+    worktree enregistre n'est jamais retire."""
+
+    def _run_main(self, monkeypatch, statuses, argv_extra, apply_calls):
+        """main() in-process : list_worktrees/diagnose bouchonnes, aucune
+        lecture gh, aucun retrait reel (apply_removal enregistre l'appel)."""
+        monkeypatch.setattr(pmw, "list_worktrees", lambda: [
+            {"path": s.path, "branch": s.branch} for s in statuses])
+        monkeypatch.setattr(pmw, "probe_gh_availability", lambda: None)
+        monkeypatch.setattr(
+            pmw, "diagnose_worktree",
+            lambda path, cur, head_sha=None, activity_window_h=6.0,
+                   gh_unavailable_reason=None, quarantine_submodules=False,
+                   max_pr_open_days=None, include_detached_on_main=False,
+                   min_detached_age_days=3.0:
+                next(s for s in statuses if s.path == path),
+        )
+        monkeypatch.setattr(
+            pmw, "get_pr_resolution",
+            lambda: pmw.PrResolution(cache_path=None))
+        monkeypatch.setattr(pmw, "clean_tolerated_artifacts", lambda s: [])
+        monkeypatch.setattr(pmw, "save_orphan_state", lambda orphelins: None)
+        monkeypatch.setattr(
+            pmw, "apply_removal",
+            lambda s: apply_calls.append(s.path) or (True, ""))
+        monkeypatch.setattr(
+            sys, "argv", ["prune_merged_worktrees.py", *argv_extra])
+        return pmw.main()
+
+    def test_le_parent_est_refuse_avant_l_application(
+            self, monkeypatch, capsys):
+        """Cas fondateur du 28/12 : parent REMOVE (PR fusionnee), enfant
+        REFUSE (PR ouverte) sous son `.tmp/`. Aucun retrait n'est tente."""
+        parent = _make_status(path="C:/fake/parent")
+        enfant = _make_status(
+            path="C:/fake/parent/.tmp/enfant", decision="REFUSE",
+            refusal_reason="pr_open:#35157", pr_state="OPEN")
+        appels = []
+        rc = self._run_main(
+            monkeypatch, [parent, enfant], ["--apply", "--json"], appels)
+        out = json.loads(capsys.readouterr().out)
+        assert rc == 0, "un refus est une decision, pas une panne"
+        assert appels == [], "aucun retrait ne doit etre tente sur le parent"
+        assert out["applied"] == 0
+        assert out["removable"] == 0
+        assert out["refusal_reasons"] == {
+            "contains_nested_worktree": 1, "pr_open": 1}
+        ligne = next(s for s in out["statuses"]
+                     if s["path"] == "C:/fake/parent")
+        assert ligne["decision"] == "REFUSE"
+        assert ligne["refusal_reason"] == (
+            "contains_nested_worktree:.tmp/enfant")
+
+    def test_controle_sans_imbrication_le_retrait_a_lieu(
+            self, monkeypatch, capsys):
+        """Controle negatif : un voisin qui n'est PAS sous le chemin du
+        candidat ne declenche pas la garde -- le retrait a bien lieu."""
+        parent = _make_status(path="C:/fake/parent")
+        voisin = _make_status(
+            path="C:/fake/parent2/.tmp/enfant", decision="REFUSE",
+            refusal_reason="pr_open:#1", pr_state="OPEN")
+        appels = []
+        rc = self._run_main(
+            monkeypatch, [parent, voisin], ["--apply", "--json"], appels)
+        out = json.loads(capsys.readouterr().out)
+        assert rc == 0
+        assert appels == ["C:/fake/parent"]
+        assert out["applied"] == 1
+        assert out["refusal_reasons"] == {"pr_open": 1}
+
+    def _ferme_imbriquee(self, tmp_path, monkeypatch):
+        """La ferme du cas fondateur, sur git REEL : un worktree PARENT
+        (`feature/e2e`) dont le `.tmp/` -- ignore pour toute la ferme, par
+        l'exclude commun aux worktrees -- abrite un worktree ENFANT
+        enregistre (`feature/enfant`), propre. Seules l'ancre PR (reseau
+        gh) et l'etat des orphelins sont remplaces : diagnostic, garde et
+        retrait sont ceux de l'organe.
+
+        Rend (super, parent, enfant, fusionnees, passe) : `fusionnees`
+        porte les branches dont la PR est declaree fusionnee, `passe`
+        joue une passe `--apply --json` et rend (rapport, verdicts par
+        chemin)."""
+        super, parent = _make_repo_with_feature_worktree(tmp_path)
+        exclude = super / ".git" / "info" / "exclude"
+        exclude.parent.mkdir(parents=True, exist_ok=True)
+        exclude.write_text(".tmp/\n", encoding="utf-8")
+        enfant = parent / ".tmp" / "wt-enfant"
+        _git_ok(str(super), "worktree", "add", str(enfant),
+                "-b", "feature/enfant")
+        (enfant / "enfant.txt").write_text("e", encoding="utf-8")
+        _git_ok(str(enfant), "add", "enfant.txt")
+        _git_ok(str(enfant), "commit", "-m", "enfant work")
+        fusionnees: set = set()
+
+        def _ancre(branche, head_sha=None):
+            return {"number": 1,
+                    "state": "MERGED" if branche in fusionnees else "OPEN",
+                    "url": None, "headRefName": branche}
+
+        monkeypatch.setattr(pmw, "lookup_pr_for_branch", _ancre)
+        monkeypatch.setattr(pmw, "_SCAN_ROOT_OVERRIDE", None)
+        monkeypatch.setattr(pmw, "probe_gh_availability", lambda: None)
+        monkeypatch.setattr(
+            pmw, "get_pr_resolution",
+            lambda: pmw.PrResolution(cache_path=None))
+        monkeypatch.setattr(pmw, "load_orphan_state", lambda: {})
+        monkeypatch.setattr(pmw, "save_orphan_state", lambda orphelins: None)
+        monkeypatch.setattr(
+            sys, "argv",
+            ["prune_merged_worktrees.py", "--path", str(super),
+             "--apply", "--json"])
+        # `--path` fait un VRAI chdir : le renseigner a monkeypatch pour
+        # que l'arret du test rende le repertoire d'origine.
+        monkeypatch.chdir(super)
+
+        def _passe(capsys):
+            capsys.readouterr()
+            rc = pmw.main()
+            sortie = capsys.readouterr().out
+            assert rc == 0, f"un refus est une decision : rc={rc}\n{sortie}"
+            rapport = json.loads(sortie)
+            return rapport, {
+                s["path"]: (s["decision"], s["refusal_reason"])
+                for s in rapport["statuses"]}
+
+        return super, parent, enfant, fusionnees, _passe
+
+    def test_sur_git_reel_l_enfant_puis_le_parent_en_trois_passes(
+            self, tmp_path, monkeypatch, capsys):
+        """Cas fondateur du 28/12, bout en bout sur git REEL. Passe 1 -- le
+        parent est retirable (PR fusionnee), l'enfant a sa PR ouverte :
+        rien ne bouge. Passe 2 -- la PR de l'enfant est fusionnee :
+        l'enfant part, le parent est ENCORE refuse (la garde se lit avant
+        l'application). Passe 3 -- le parent part."""
+        super, parent, enfant, fusionnees, passe = self._ferme_imbriquee(
+            tmp_path, monkeypatch)
+        chemin = {w["branch"]: w["path"] for w in pmw.list_worktrees()}
+        pere = chemin["refs/heads/feature/e2e"]
+        fils = chemin["refs/heads/feature/enfant"]
+
+        fusionnees.add("feature/e2e")
+        rapport, verdicts = passe(capsys)
+        relatif = enfant.relative_to(parent).as_posix()
+        assert verdicts[pere] == (
+            "REFUSE", f"contains_nested_worktree:{relatif}")
+        assert verdicts[fils][0] == "REFUSE", verdicts[fils]
+        assert verdicts[fils][1].startswith("pr_open:#"), verdicts[fils]
+        assert rapport["applied"] == 0
+        assert parent.is_dir() and enfant.is_dir(), (
+            "la garde doit empecher le retrait du parent : sans elle, git "
+            "vide le dossier parent, l'enfant compris")
+        assert len(pmw.list_worktrees()) == 3
+
+        fusionnees.add("feature/enfant")
+        rapport, verdicts = passe(capsys)
+        assert verdicts[fils] == ("REMOVE", None), verdicts[fils]
+        assert verdicts[pere][0] == "REFUSE", (
+            "le parent ne part pas dans la passe qui retire son enfant")
+        assert rapport["applied"] == 1
+        assert not enfant.exists()
+        assert parent.is_dir()
+
+        rapport, verdicts = passe(capsys)
+        assert verdicts[pere] == ("REMOVE", None), verdicts[pere]
+        assert rapport["applied"] == 1
+        assert not parent.exists()
+        assert len(pmw.list_worktrees()) == 1
+
+    def test_sans_la_garde_git_vide_le_parent_et_son_enfant(
+            self, tmp_path, monkeypatch, capsys):
+        """Controle negatif du test precedent : la garde neutralisee, la
+        meme premiere passe retire le parent ET son enfant (mesure du
+        28/12, passe de 03:17:02Z). Le verdict REFUSE de l'enfant ne
+        protegeait pas son dossier. Si git cessait de se comporter ainsi,
+        cette assertion echouerait : relire #35287 avant de toucher a la
+        garde."""
+        super, parent, enfant, fusionnees, passe = self._ferme_imbriquee(
+            tmp_path, monkeypatch)
+        monkeypatch.setattr(
+            pmw.prune_diagnose, "refuse_nested_worktree_parents",
+            lambda statuses: statuses)
+        fusionnees.add("feature/e2e")
+        rapport, _ = passe(capsys)
+        assert rapport["applied"] == 1
+        assert not parent.exists()
+        assert not enfant.exists(), (
+            "le dossier de l'enfant REFUSE disparait avec celui du parent")

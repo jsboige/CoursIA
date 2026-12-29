@@ -28,8 +28,8 @@
     "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb",
     "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb",
     "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb",
-    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
-    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb",
+    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
+    "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb",
     "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb",
     "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb",
     "MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb",
@@ -238,7 +238,7 @@
       "decimal_path": "1.3.1.7",
       "depth": 3,
       "label_fr": "MDP, bandits et POMDP",
-      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb"
     },
     {
       "level": "notebook",
@@ -246,7 +246,7 @@
       "decimal_path": "1.3.1.8",
       "depth": 3,
       "label_fr": "Bandits bayésiens par échantillonnage de Thompson",
-      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb"
+      "repository_path": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb"
     },
     {
       "level": "subseries",
@@ -509,7 +509,7 @@
           "cell_id": "f1b6f5e3"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb",
           "cell_id": "cell-8be332b6"
         },
         {
@@ -1057,11 +1057,11 @@
           "cell_id": "enrich13410-infer1b-c40"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb",
           "cell_id": "cell-15063fa1"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb",
           "cell_id": "cell-775a0d0a"
         }
       ],
@@ -4269,7 +4269,7 @@
       "definition_en": "Problems in which the agent makes a chain of decisions and each action changes the state in which the next one is taken; the solution is no longer an action but a policy.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
           "cell_id": "3d6c1abe"
         },
         {
@@ -4292,11 +4292,11 @@
       "definition_en": "Model of a fully observed sequential problem: states, actions, transition probabilities, rewards and a discount factor; the transition depends only on the current state and action.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
           "cell_id": "55762f40"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
           "cell_id": "6bc47229"
         },
         {
@@ -4323,11 +4323,11 @@
       "definition_en": "Recurrence that defines the optimal value of a state as the maximum, over actions, of the immediate reward plus the expected discounted value of the next state.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
           "cell_id": "ecf27939"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
           "cell_id": "ce2979c2"
         },
         {
@@ -4354,11 +4354,11 @@
       "definition_en": "Algorithm that applies the Bellman equation as an update rule until the values settle, then extracts the greedy policy.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
           "cell_id": "c7fbc315"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
           "cell_id": "63a7b181"
         },
         {
@@ -4385,11 +4385,11 @@
       "definition_en": "Algorithm that alternates evaluating a fixed policy and improving it greedily; it stops when the policy no longer changes.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
           "cell_id": "8dac1b7c"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
           "cell_id": "db0539f4"
         },
         {
@@ -4416,11 +4416,11 @@
       "definition_en": "Variant that updates only the states met along trajectories simulated from the initial state, instead of sweeping the whole state space.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
           "cell_id": "b9f4d274"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
           "cell_id": "f524c19b"
         },
         {
@@ -4447,11 +4447,11 @@
       "definition_en": "Adding to the reward a term derived from a potential function over states, which guides the agent when rewards are sparse without changing the optimal policy.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
           "cell_id": "4b46d4c2"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
           "cell_id": "b03fd627"
         },
         {
@@ -4478,11 +4478,11 @@
       "definition_en": "Extension of the MDP in which the agent does not see the state but receives noisy observations; it has to decide from what it believes about the state.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
           "cell_id": "a1354301"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
           "cell_id": "6b62ad89"
         },
         {
@@ -4509,11 +4509,11 @@
       "definition_en": "Probability distribution over the hidden states, updated by Bayes' rule after each action and observation; it is what the decision bears on in a POMDP.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
           "cell_id": "ad02a50d"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
           "cell_id": "513a917e"
         },
         {
@@ -4541,11 +4541,11 @@
       "definition_en": "Repeated decision problem in which each arm yields a reward from an unknown distribution: the agent has to learn which arms are good while accumulating rewards.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
           "cell_id": "5eeffb31"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb",
           "cell_id": "cell-e1a1df7a"
         },
         {
@@ -4568,15 +4568,15 @@
       "definition_en": "Tension between playing the arm that looks best and trying the others to know them better.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
           "cell_id": "5eeffb31"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
           "cell_id": "a481adb3"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb",
           "cell_id": "cell-e1a1df7a"
         },
         {
@@ -4599,11 +4599,11 @@
       "definition_en": "Strategy that plays the arm with the best empirical mean with probability one minus ε and a random arm with probability ε.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
           "cell_id": "8f28ab9e"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
           "cell_id": "f73b5648"
         },
         {
@@ -4630,11 +4630,11 @@
       "definition_en": "Optimistic strategy that plays the arm with the highest upper confidence bound: empirical mean plus a bonus that shrinks with the number of pulls of the arm.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
           "cell_id": "8f28ab9e"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
           "cell_id": "f73b5648"
         },
         {
@@ -4661,11 +4661,11 @@
       "definition_en": "Bayesian strategy that draws a value from each arm's posterior and plays the arm with the largest draw; exploration comes from the uncertainty of the posterior.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb",
           "cell_id": "cell-5ce3ed6d"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb",
           "cell_id": "cell-6acb9561"
         },
         {
@@ -4697,19 +4697,19 @@
       "definition_en": "Sum, over all pulls, of the gap between the mean reward of the best arm and that of the arm played; for efficient strategies it grows logarithmically with the horizon.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
           "cell_id": "f73b5648"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb",
           "cell_id": "cell-6229c611"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb",
           "cell_id": "cell-f341dab0"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb",
           "cell_id": "cell-ts-regret-bound-8081"
         },
         {
@@ -4736,11 +4736,11 @@
       "definition_en": "Index computed separately for each arm from its own state; in the discounted bandit, playing the arm with the highest index at each step is optimal.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
           "cell_id": "b402e6d6"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
           "cell_id": "b7d42415"
         },
         {
@@ -4768,11 +4768,11 @@
       "definition_en": "Variant in which the goal is no longer cumulative reward but naming the best arm with a probabilistic guarantee, read off the posterior probability that each arm is the best.",
       "citations": [
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb",
           "cell_id": "cell-5da4782f"
         },
         {
-          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb",
+          "notebook": "MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb",
           "cell_id": "cell-211f6ecf"
         }
       ],

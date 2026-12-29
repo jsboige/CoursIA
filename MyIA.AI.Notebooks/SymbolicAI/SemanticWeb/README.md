@@ -4,9 +4,9 @@
 
 <!-- CATALOG-STATUS
 series: SymbolicAI-SemanticWeb
-pedagogical_count: 53
-breakdown: SemanticWeb=53
-maturity: BETA=46, ALPHA=7
+pedagogical_count: 54
+breakdown: SemanticWeb=54
+maturity: BETA=47, ALPHA=7
 -->
 
 Le Web Sémantique est la promesse d'un Web où les machines comprennent la signification des données, pas seulement leur syntaxe. RDF, SPARQL, OWL, SHACL : ces standards du W3C définissent un langage commun pour décrire, interroger, valider et raisonner sur des graphes de connaissances. Cette série vous mène des fondations (.NET C# avec dotNetRDF) aux applications modernes (Python avec rdflib, pySHACL, GraphRAG), en passant par les ontologies, les données liées et les standards émergents (RDF 1.2, JSON-LD 1.1).
@@ -267,8 +267,8 @@ Le jumeau C# du SW-14 contient une recette Linux de préparation de CPython 3.13
 
 | Technologie | Version | Notebooks | Rôle |
 |-------------|---------|-----------|------|
-| dotNetRDF | 3.2.1 | SW-1 à SW-7 | Core RDF/SPARQL en .NET |
-| dotNetRDF | 3.4.0 / 3.4.1 | Jumeaux C# SW-8 à SW-13 | Standards modernes en .NET (SW-9 en 3.4.0, les autres en 3.4.1) |
+| dotNetRDF | 3.5.2 | SW-1 à SW-11 (dont SW-03b) | Core RDF/SPARQL en .NET |
+| dotNetRDF | 3.5.2 | Jumeaux C# SW-13 à SW-15, `RDF.Net` (héritage) | Standards modernes en .NET (SHACL, JSON-LD, RDF-star, raisonneurs, coups ontologique et argumentatif) |
 | rdflib | 7.6.0 | Miroirs, SW-8 à SW-16 | Core RDF/SPARQL en Python (version des sorties commitées) |
 | pySHACL | 0.31.0 à 0.40.2 | SW-8, SW-14, SW-15, SW-11d | Validation SHACL (version des sorties commitées) |
 | OWLReady2 | 0.50+ | SW-07-Python | Manipulation ontologies |
@@ -276,6 +276,8 @@ Le jumeau C# du SW-14 contient une recette Linux de préparation de CPython 3.13
 | kglab | 1.0.1 | SW-11e | Abstraction graphes de connaissances (version imprimée par les sorties commitées) |
 | owlrl | 6.0+ | SW-06-Python, SW-13, SW-14 | Raisonneur OWL 2 RL Python pur |
 | reasonable | 0.1+ | SW-13 | Raisonneur OWL 2 RL Rust |
+
+Chaque carnet C# de la série épingle lui-même `nuget: dotNetRDF, 3.5.2` : la version du tableau est celle des carnets, pas une valeur déclarée à côté d'eux. La convergence des épinglages est suivie par [#27787](https://github.com/jsboige/CoursIA/issues/27787).
 
 ## Standards W3C couverts
 
