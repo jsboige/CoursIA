@@ -62,6 +62,10 @@ networkx>=3.0                  # Composantes connexes et trace du graphe multiwa
 # Knowledge Graphs (SL-8)
 rdflib>=7.0                    # RDF graph manipulation, AMIE rule mining
 
+# Solveur ASP Potassco (SL-4, SL-6, SL-8). Les jumeaux C# l'appellent par `python -m clingo`
+# quand aucune commande `clingo` n'est sur le PATH.
+clingo>=5.7.1                  # premiere version avec des roues Python 3.12 et 3.13
+
 # Neuro-symbolique (SL-7, SL-13, SL-13b)
 torch>=2.0,<2.12               # CPU suffit pour les demos
 LTNtorch>=1.0                  # ATTENTION : pas "pip install ltn" (homonyme TensorFlow)

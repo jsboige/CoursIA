@@ -60,21 +60,21 @@
 
 | Combo | 5 bps Δ | 100 bps Δ | Δ-decay | Verdict |
 |-------|---------|-----------|---------|---------|
-| LTC h=20 | +1.06 | +0.83 | -22% | ROBUSTE |
-| ADA h=20 | +1.43 | +1.21 | -15% | ROBUSTE |
-| BTC h=15 | +0.49 | +0.21 | -57% | sensible |
-| BTC h=20 | +0.47 | +0.20 | -57% | sensible |
-| SOL h=15 | +0.78 | +0.55 | -29% | ROBUSTE |
+| LTC h=20 | +0.678 | +0.545 | -19.5% | ROBUSTE |
+| ADA h=20 | +0.595 | +0.457 | -23.3% | ROBUSTE |
+| BTC h=15 | +0.305 | +0.016 | -94.9% | sensible |
+| BTC h=20 | +0.313 | +0.044 | -86.0% | sensible |
+| SOL h=15 | +0.070 | -0.232 | -434.2% | NON ROBUSTE (Δ négatif dès 50 bps) |
 | XRP h=20 | +0.74 | +0.55 | -26% | ROBUSTE |
 | DOT h=20 | +0.87 | +0.75 | -13% | TRÈS ROBUSTE |
 
-→ Les longs horizons (h=20) sont systématiquement plus robustes au coût (turnover plus faible). Les courts horizons (h=1-5) sur BTC/ETH sont plus sensibles (turnover élevé pour Kelly fraction réactive).
+→ Sur les 29 combos dont le Δ 5 bps est positif, la décroissance médiane du Δ entre 5 et 100 bps est la plus faible aux horizons longs (-26.7 % à h=20, -46.0 % à h=15) et la plus forte à h=1 (-89.9 %) — turnover plus faible. Ce n'est pas systématique : à h=20, SOL-USD (+0.259 → -0.140) et ETH-USD (+0.010 → -0.246) passent négatifs à 100 bps, et sur BTC-USD h=15 décroît de -94.9 %, plus que h=1 (-89.9 %).
 
 ## Conclusion / pédagogique
 
 - **Edge K60 vs BH économiquement viable jusqu'à ~50 bps** au niveau population (sign-test p<0.05). Cohérent avec spread crypto Binance/Kraken (~10-25 bps).
 - **Per-combo p<0.05 = 0/35 même à 5 bps** : confirme M11c — signal faible par combo individuel, fort en agrégat.
-- **Long horizons (h=20) plus robustes** que courts horizons (h=1-5) au coût — turnover ↓ → fee-drag ↓.
+- **Long horizons (h=20) plus robustes** que courts horizons (h=1-5) au coût en médiane (décroissance du Δ entre 5 et 100 bps : -26.7 % à h=20 contre -61.7 % à h=5 et -89.9 % à h=1) — turnover ↓ → fee-drag ↓ ; pas une garantie par combo (SOL-USD et ETH-USD h=20 passent négatifs à 100 bps).
 - **Caveat** : à 100 bps (retail US/Robinhood/Coinbase taker), l'edge population perd sa significativité.
 
 ### Narrative honnête

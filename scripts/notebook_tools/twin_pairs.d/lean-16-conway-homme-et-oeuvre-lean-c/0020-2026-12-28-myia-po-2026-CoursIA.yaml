@@ -1,0 +1,11 @@
+date: '2026-12-28'
+by: myia-po-2026:CoursIA
+python_sha: 6ddbf12fb0311316d255947d95f7c08206da2aeb
+csharp_sha: d0c3c1309b5802344bb4c42f726d87f0b2f7d18d
+content_python_sha: dcdf120b568226bf93bb90f33f35f6c47ebffd90061771514b398433fdbf0eca
+content_csharp_sha: 1a13979a982623967922374a198824a4c58226cf651a851fb35a06d7f85e2576
+reason: 'Fusion de main 49038e7e64 (apres #35217 Lean-16 C#) dans la tranche JeuDeLaVie
+  (#35293) : le carnet C# de main est pris tel quel, aucune cellule de code modifiee
+  par la fusion ; attestation re-ecrite sur le contenu fusionne (drift content ea3c4272
+  -> 1a13979a).'
+audit_kind: manual
