@@ -1,0 +1,10 @@
+date: '2026-12-28'
+by: myia-ai-01:vllm
+python_sha: 796b5a89487f0f0391fe8bd6d1f39c32bc9d4486
+csharp_sha: 2b9e5eaf4b3e4a02831124262df0f3ca2553dc2f
+content_python_sha: 9080716cb5915273c7c3bdf915d10398c69cb89a491bb35f3c35612a3614a9c9
+content_csharp_sha: c57c1a8633c0c57606befe46ee4abd7a023ca68a801a9fcb0be136428d9a8411
+reason: 'Attestation de la lane apres le renommage du libelle [Version Python] en
+  [jumeau Python] dans le jumeau C# (commit 00dc425d9d) : seule la cellule 0 markdown
+  change ; code, sorties et source Python inchanges.'
+audit_kind: manual

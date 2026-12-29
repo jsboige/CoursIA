@@ -308,6 +308,7 @@ Le [carnet Python](GameTheory-04h-Routing-PriceOfAnarchy-Python.ipynb) et son [j
 | Lettre | Notebook | Ce qu'il ajoute | Noyau | Public |
 |--------|----------|-----------------|-------|--------|
 | 14b | Jeux répétés : le tournoi — [Python](GameTheory-14b-Jeux-Repetes-Tournoi-Axelrod-Python.ipynb) · [C#](GameTheory-14b-Jeux-Repetes-Tournoi-Axelrod-CSharp.ipynb) · [Rust](GameTheory-14b-Jeux-Repetes-Tournoi-Axelrod-Rust.ipynb) | Le mécanisme d'équilibre isolé et mesuré : récursion arrière qui dénoue la coopération sur horizon fini, seuil de patience δ* = (T−R)/(T−P) calculé puis vérifié numériquement, tournoi round-robin autonome NumPy / BCL .NET (huit stratégies), et l'effondrement mesuré de Tit-for-Tat sous bruit d'exécution multi-graine — le versant évolutionnaire vit au palier 06 | Python · C# | Licence |
+| 14d | Le dilemme itéré avec le moteur Axelrod — [Python](GameTheory-14d-Dilemme-Iteres-Axelrod-Python.ipynb) | La bibliothèque de recherche `axelrod` comme objet d'étude : conventions lues à la source (gains, répétition, bruit d'exécution, graines), tournoi sans bruit puis avec bruit, transformations de stratégies, processus de Moran (fixation mesurée sur 20 graines) et dynamique de réplicateur, deux figures tirées des sorties | Python | Licence |
 
 ### Autour de 15 — coalitions et pouvoir
 
@@ -464,7 +465,7 @@ Les extensions autonomes de la série vivent dans des **escaliers** : des sous-d
 
 Le dossier [Metajeux/](Metajeux/README.md) descend des extensions 18-20c de la racine (tranche T6 de la restructuration #20316) : open games et lentilles (ex-18), casser la composition (ex-18b), abstraction à dette (ex-19), chemin minimal Robinson-Goforth (ex-20), témoins d'impossibilité (ex-20b) et chemin minimal 3×2 (ex-20c) y forment les marches `Metajeux-01` à `Metajeux-06` ; la marche 03 consomme le lake `Abstraction`. Le co-design bilevel (ex-`19b`) les rejoint comme [`Metajeux-03b`](Metajeux/Metajeux-03b-Bilevel-PPO-Python.ipynb), extension de la marche 03 : sa cellule 0 le place entre l'abstraction à dette et le chemin minimal, et son numéro nu mentait sur ce rang (décision du coordinateur c.6901721968).
 
-**Descentes vers d'autres séries** : des extensions nées ici ont rejoint leur série d'organe — [ReglesDeDecision-01b](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) (ex-04f, théories de la décision, série Probas), [SC-06b](SocialChoice/ChoixSocial-06b-Mobius-Coalitions-Lean-Python.ipynb) (ex-15d, décomposition de Möbius, sous-série SocialChoice) et [GOL-08 / GOL-09](../SymbolicAI/Lean/JeuDeLaVie/README.md) (ex-20d/20e, sous-série GOL de la série Lean, réorg #20204).
+**Descentes vers d'autres séries** : des extensions nées ici ont rejoint leur série d'organe — [ReglesDeDecision-01b](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) (ex-04f, théories de la décision, série Probas), [SC-06b](SocialChoice/ChoixSocial-06b-Mobius-Coalitions-Lean-Python.ipynb) (ex-15d, décomposition de Möbius, sous-série SocialChoice) et [GOL-08 / GOL-09](../SciencesCalcul/Informatique/Automata/README.md) (ex-20d/20e, sous-série GOL de la série Lean, réorg #20204).
 
 ### Extensions restées en racine
 

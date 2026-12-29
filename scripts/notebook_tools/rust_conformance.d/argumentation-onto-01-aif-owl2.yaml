@@ -1,0 +1,841 @@
+# Conformité différentielle de Argumentation-Onto-01-AIF-OWL2 (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Empreinte des lignes de tolérance lues à la génération : 3fb746306f11f653
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c13: figure côté Python, 4 ligne(s) de son texte mesurée(s)
+#   - c16: figure côté Python, 4 ligne(s) de son texte mesurée(s), 1 absente(s) ou différente(s) côté Rust : « SVG ecrit : argumentum_mindmap.svg (127,766 octets) »
+#   - c24: figure côté Python, 1 ligne(s) de son texte mesurée(s), 1 absente(s) ou différente(s) côté Rust : « SVG ecrit : argumentum_mirrors_survivant.svg (50,492 octets) »
+#   - c27: figure côté Python, 2 ligne(s) de son texte mesurée(s), 12 absente(s) ou différente(s) côté Rust : « Noeuds du SVG attribue : 1408 | concepts geolocalises : 302 »
+#   - c32: figure côté Python, 1 ligne(s) de son texte mesurée(s), 1 absente(s) ou différente(s) côté Rust : « SVG ecrit : argumentum_equivoque_subgraph.svg (83,328 octets) »
+#   - c42: figure côté Python, 1 ligne(s) de son texte mesurée(s), 1 absente(s) ou différente(s) côté Rust : « SVG ecrit : argumentum_scheme_vs_conflict.svg (58,846 octets) »
+- name: "Argumentation-Onto-01-AIF-OWL2"
+  family: "SymbolicAI/ArgumentAnalysis"
+  python: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Onto-01-AIF-OWL2-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Onto-01-AIF-OWL2-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-Onto-01-AIF-OWL2-Rust.ipynb
+  measures:
+    - id: c4_text
+      description: "Sortie de la cellule 4, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 4 diffère du texte Python (ligne 6 : « rdflib : le dialecte OWL2/XML avec annotations-resource echo… » contre « rdflib : installe mais ECHEC au parse -> TypeError: sequence… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c4_existe
+      description: "« Existe : » de la cellule 4, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^Existe\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^Existe\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "(?m:^Existe\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c4_longueur_du_texte
+      description: "« Longueur du texte : » de la cellule 4, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^Longueur\\ du\\ texte\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^Longueur\\ du\\ texte\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "(?m:^Longueur\\ du\\ texte\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c4_cardinalite
+      description: "« Cardinalite : » de la cellule 4, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^Cardinalite\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^Cardinalite\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "(?m:^Cardinalite\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c4_owlready2
+      description: "« owlready2 : » de la cellule 4, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^owlready2\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^owlready2\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "(?m:^owlready2\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c7_text
+      description: "Sortie de la cellule 7, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 7 diffère du texte Python (ligne 3 : « …- classes AIF : 4  [Conflict, I-node, RA-node, CA-node] » contre « …- classes AIF : 4  ['Conflict', 'I-node', 'RA-node', 'CA-nod… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c7_declarations_owl_class
+      description: "« Declarations owl:Class : » de la cellule 7, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(?m:^Declarations\\ owl:Class\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "(?m:^Declarations\\ owl:Class\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 7
+          pattern: "(?m:^Declarations\\ owl:Class\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c7_objectproperty_declarees
+      description: "« ObjectProperty declarees : » de la cellule 7, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(?m:^ObjectProperty\\ declarees\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "(?m:^ObjectProperty\\ declarees\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 7
+          pattern: "(?m:^ObjectProperty\\ declarees\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c7_annotationassertion
+      description: "« AnnotationAssertion : » de la cellule 7, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "(?m:^AnnotationAssertion\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 7
+          pattern: "(?m:^AnnotationAssertion\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 7
+          pattern: "(?m:^AnnotationAssertion\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_text
+      description: "Sortie de la cellule 10, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 10 diffère du texte Python (ligne 2 : « Langues : {EN: 1408, FR: 1408} » contre « Langues : {'FR': 1408, 'EN': 1408} » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_skos_preflabel_extraits
+      description: "« skos:prefLabel extraits : » de la cellule 10, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^skos:prefLabel\\ extraits\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^skos:prefLabel\\ extraits\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 10
+          pattern: "(?m:^skos:prefLabel\\ extraits\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_concepts_distincts_par_localname
+      description: "« Concepts distincts (par localname) : » de la cellule 10, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^Concepts\\ distincts\\ \\(par\\ localname\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^Concepts\\ distincts\\ \\(par\\ localname\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 10
+          pattern: "(?m:^Concepts\\ distincts\\ \\(par\\ localname\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_classes_de_forme_walton_scheme_materiali
+      description: "« Classes de forme Walton-scheme (materialisation AIF_skos) : » de la cellule 10, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^Classes\\ de\\ forme\\ Walton\\-scheme\\ \\(materialisation\\ AIF_skos\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^Classes\\ de\\ forme\\ Walton\\-scheme\\ \\(materialisation\\ AIF_skos\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 10
+          pattern: "(?m:^Classes\\ de\\ forme\\ Walton\\-scheme\\ \\(materialisation\\ AIF_skos\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c13_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 13"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(export\\ brut\\ \\(reference,\\ non\\ affiche\\)\\ \\ \\ Fallacies_fr\\.svg\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2,959,019\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(export\\ brut\\ \\(reference,\\ non\\ affiche\\)\\ \\ \\ Fallacies_fr\\.svg\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2,959,019\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(export\\ brut\\ \\(reference,\\ non\\ affiche\\)\\ \\ \\ Fallacies_fr\\.svg\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2,959,019\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c13_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 13"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(variante\\ d'etude\\ :\\ liens\\ transverses\\ \\ \\ Fallacies_fr\\.links\\.svg\\ \\ \\ \\ \\ \\ \\ \\ 1,933,263\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(variante\\ d'etude\\ :\\ liens\\ transverses\\ \\ \\ Fallacies_fr\\.links\\.svg\\ \\ \\ \\ \\ \\ \\ \\ 1,933,263\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(variante\\ d'etude\\ :\\ liens\\ transverses\\ \\ \\ Fallacies_fr\\.links\\.svg\\ \\ \\ \\ \\ \\ \\ \\ 1,933,263\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c13_fig3
+      description: "Ligne 3 du texte imprimé avec la figure de la cellule 13"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(variante\\ attribuee\\ :\\ noeuds\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Fallacies_fr\\.content\\.svg\\ \\ \\ \\ \\ \\ 2,745,990\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(variante\\ attribuee\\ :\\ noeuds\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Fallacies_fr\\.content\\.svg\\ \\ \\ \\ \\ \\ 2,745,990\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(variante\\ attribuee\\ :\\ noeuds\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ Fallacies_fr\\.content\\.svg\\ \\ \\ \\ \\ \\ 2,745,990\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c13_fig4
+      description: "Ligne 4 du texte imprimé avec la figure de la cellule 13"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(carte\\ interactive\\ \\(svg\\-pan\\-zoom\\)\\ \\ \\ \\ \\ \\ \\ Fallacies_cards_fr\\.html\\ \\ \\ \\ \\ \\ \\ 6,318,785\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(carte\\ interactive\\ \\(svg\\-pan\\-zoom\\)\\ \\ \\ \\ \\ \\ \\ Fallacies_cards_fr\\.html\\ \\ \\ \\ \\ \\ \\ 6,318,785\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(carte\\ interactive\\ \\(svg\\-pan\\-zoom\\)\\ \\ \\ \\ \\ \\ \\ Fallacies_cards_fr\\.html\\ \\ \\ \\ \\ \\ \\ 6,318,785\\ octets)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c16_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 16"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Liens\\ transverses\\ DIRECTS\\ entre\\ noeuds\\ visibles\\ du\\ noyau\\ :\\ 1)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Liens\\ transverses\\ DIRECTS\\ entre\\ noeuds\\ visibles\\ du\\ noyau\\ :\\ 1)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Liens\\ transverses\\ DIRECTS\\ entre\\ noeuds\\ visibles\\ du\\ noyau\\ :\\ 1)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c16_fig3
+      description: "Ligne 3 du texte imprimé avec la figure de la cellule 16"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\(sur\\ les\\ 735\\ cross\\-links\\ de\\ l'OWL\\ resynchronise,\\ la\\ couche\\ transverse\\ relie)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\(sur\\ les\\ 735\\ cross\\-links\\ de\\ l'OWL\\ resynchronise,\\ la\\ couche\\ transverse\\ relie)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\(sur\\ les\\ 735\\ cross\\-links\\ de\\ l'OWL\\ resynchronise,\\ la\\ couche\\ transverse\\ relie)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c16_fig4
+      description: "Ligne 4 du texte imprimé avec la figure de la cellule 16"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(surtout\\ les\\ feuilles\\ profondes\\ —\\ cf\\.\\ la\\ paire\\ survivante\\ en\\ section\\ 5\\.1\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(surtout\\ les\\ feuilles\\ profondes\\ —\\ cf\\.\\ la\\ paire\\ survivante\\ en\\ section\\ 5\\.1\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(surtout\\ les\\ feuilles\\ profondes\\ —\\ cf\\.\\ la\\ paire\\ survivante\\ en\\ section\\ 5\\.1\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c16_fig5
+      description: "Ligne 5 du texte imprimé avec la figure de la cellule 16"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Couche\\ AIF\\ sur\\ l'ontologie\\ entiere\\ :\\ RA=87,\\ I=53,\\ CA=5\\ —\\ detail\\ en\\ section\\ 7)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Couche\\ AIF\\ sur\\ l'ontologie\\ entiere\\ :\\ RA=87,\\ I=53,\\ CA=5\\ —\\ detail\\ en\\ section\\ 7)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 16
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Couche\\ AIF\\ sur\\ l'ontologie\\ entiere\\ :\\ RA=87,\\ I=53,\\ CA=5\\ —\\ detail\\ en\\ section\\ 7)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c19_text
+      description: "Sortie de la cellule 19, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 19 diffère du texte Python (ligne 33 : «  » contre « <fin> » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c19_crosslink_dans_l_owl
+      description: "« => crossLink dans l'OWL : » de la cellule 19, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "(?m:^=>\\ crossLink\\ dans\\ l'OWL\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "(?m:^=>\\ crossLink\\ dans\\ l'OWL\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 19
+          pattern: "(?m:^=>\\ crossLink\\ dans\\ l'OWL\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c22_text
+      description: "Sortie de la cellule 22, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 22 diffère du texte Python (ligne 18 : « SPARQL : 2 triplets mirrors uniques, symetriques dans les de… » contre « <fin> » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c22_mirrors
+      description: "« mirrors : » de la cellule 22, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^mirrors\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^mirrors\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 22
+          pattern: "(?m:^mirrors\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c22_aretes_uniques_paires_de_concepts
+      description: "« Aretes uniques (paires de concepts) : » de la cellule 22, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^Aretes\\ uniques\\ \\(paires\\ de\\ concepts\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^Aretes\\ uniques\\ \\(paires\\ de\\ concepts\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 22
+          pattern: "(?m:^Aretes\\ uniques\\ \\(paires\\ de\\ concepts\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c22_avant_la_de_curation_etat_30_08_720_trip
+      description: "« => Avant la de-curation (etat 30/08, 720 triplets) : » de la cellule 22, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^=>\\ Avant\\ la\\ de\\-curation\\ \\(etat\\ 30/08,\\ 720\\ triplets\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^=>\\ Avant\\ la\\ de\\-curation\\ \\(etat\\ 30/08,\\ 720\\ triplets\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 22
+          pattern: "(?m:^=>\\ Avant\\ la\\ de\\-curation\\ \\(etat\\ 30/08,\\ 720\\ triplets\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c24_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 24"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Paire\\ mirrors\\ survivante\\ :\\ goldenMeanFallacy\\ <\\->\\ falseDilemma\\ \\(1\\ paire\\ unique\\ sur\\ 4\\ triplets\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 24
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Paire\\ mirrors\\ survivante\\ :\\ goldenMeanFallacy\\ <\\->\\ falseDilemma\\ \\(1\\ paire\\ unique\\ sur\\ 4\\ triplets\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 24
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Paire\\ mirrors\\ survivante\\ :\\ goldenMeanFallacy\\ <\\->\\ falseDilemma\\ \\(1\\ paire\\ unique\\ sur\\ 4\\ triplets\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c27_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 27"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(crossLink\\ dans\\ l'OWL\\ :\\ 735)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(crossLink\\ dans\\ l'OWL\\ :\\ 735)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(crossLink\\ dans\\ l'OWL\\ :\\ 735)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c27_fig3
+      description: "Ligne 3 du texte imprimé avec la figure de la cellule 27"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(boucles\\ s\\ ==\\ o\\ \\(non\\ dessinables\\)\\ :\\ 83\\ \\->\\ \\{'isRelatedTo':\\ 42,\\ 'leverages':\\ 18,\\ 'predatesOn':\\ 16,\\ 'denounces':\\ 6,\\ 'allows':\\ 1\\})[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(boucles\\ s\\ ==\\ o\\ \\(non\\ dessinables\\)\\ :\\ 83\\ \\->\\ \\{'isRelatedTo':\\ 42,\\ 'leverages':\\ 18,\\ 'predatesOn':\\ 16,\\ 'denounces':\\ 6,\\ 'allows':\\ 1\\})[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 27 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c30_text
+      description: "Sortie de la cellule 30, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 30 diffère du texte Python (ligne 15 : « …eVerbalClassification_Inference » contre « …eVerbalClassificatio » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c30_noeuds_lies_a_l_equivoque
+      description: "« Noeuds lies a l'Equivoque : » de la cellule 30, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "(?m:^Noeuds\\ lies\\ a\\ l'Equivoque\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 30
+          pattern: "(?m:^Noeuds\\ lies\\ a\\ l'Equivoque\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 30
+          pattern: "(?m:^Noeuds\\ lies\\ a\\ l'Equivoque\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c32_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 32"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(===\\ Les\\ 3\\ enfants\\ \\(sous\\-classes\\ de\\ l'Equivoque\\)\\ ===)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 32
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(===\\ Les\\ 3\\ enfants\\ \\(sous\\-classes\\ de\\ l'Equivoque\\)\\ ===)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 32
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(===\\ Les\\ 3\\ enfants\\ \\(sous\\-classes\\ de\\ l'Equivoque\\)\\ ===)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c35_text
+      description: "Sortie de la cellule 35, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 35
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 35 diffère du texte Python (ligne 5 : « SPARQL (triplets uniques) : CA-node=5, I-node=53, RA-node=85 » contre « <fin> » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c35_aifattackednode_total
+      description: "« aifAttackedNode total : » de la cellule 35, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m:^aifAttackedNode\\ total\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 35
+          pattern: "(?m:^aifAttackedNode\\ total\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 35
+          pattern: "(?m:^aifAttackedNode\\ total\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c37_text
+      description: "Sortie de la cellule 37, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 37
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 37 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c37_ra_node_undercut_attaque_l_inference_le_
+      description: "« RA-node — undercut (attaque l'INFERENCE (le lien premisse -> conclusion)) : » de la cellule 37, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m:^RA\\-node\\ —\\ undercut\\ \\(attaque\\ l'INFERENCE\\ \\(le\\ lien\\ premisse\\ \\->\\ conclusion\\)\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 37
+          pattern: "(?m:^RA\\-node\\ —\\ undercut\\ \\(attaque\\ l'INFERENCE\\ \\(le\\ lien\\ premisse\\ \\->\\ conclusion\\)\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 37
+          pattern: "(?m:^RA\\-node\\ —\\ undercut\\ \\(attaque\\ l'INFERENCE\\ \\(le\\ lien\\ premisse\\ \\->\\ conclusion\\)\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c37_i_node_undermine_attaque_la_premisse_un_
+      description: "« I-node — undermine (attaque la PREMISSE (un fait ou un témoignage)) : » de la cellule 37, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m:^I\\-node\\ —\\ undermine\\ \\(attaque\\ la\\ PREMISSE\\ \\(un\\ fait\\ ou\\ un\\ témoignage\\)\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 37
+          pattern: "(?m:^I\\-node\\ —\\ undermine\\ \\(attaque\\ la\\ PREMISSE\\ \\(un\\ fait\\ ou\\ un\\ témoignage\\)\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 37
+          pattern: "(?m:^I\\-node\\ —\\ undermine\\ \\(attaque\\ la\\ PREMISSE\\ \\(un\\ fait\\ ou\\ un\\ témoignage\\)\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c37_ca_node_rebut_attaque_la_conclusion_affi
+      description: "« CA-node — rebut (attaque la CONCLUSION (affirme l'opposé)) : » de la cellule 37, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "(?m:^CA\\-node\\ —\\ rebut\\ \\(attaque\\ la\\ CONCLUSION\\ \\(affirme\\ l'opposé\\)\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 37
+          pattern: "(?m:^CA\\-node\\ —\\ rebut\\ \\(attaque\\ la\\ CONCLUSION\\ \\(affirme\\ l'opposé\\)\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 37
+          pattern: "(?m:^CA\\-node\\ —\\ rebut\\ \\(attaque\\ la\\ CONCLUSION\\ \\(affirme\\ l'opposé\\)\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c40_text
+      description: "Sortie de la cellule 40, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 40
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 40 diffère du texte Python (ligne 10 : « SPARQL : hasConflictedElement=0, aifAttackedNode uniques=143… » contre « <fin> » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c40_scheme_aifattackednode_cible_ra_i_ca
+      description: "« SCHEME   aifAttackedNode (cible RA/I/CA) : » de la cellule 40, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: "(?m:^SCHEME\\ \\ \\ aifAttackedNode\\ \\(cible\\ RA/I/CA\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 40
+          pattern: "(?m:^SCHEME\\ \\ \\ aifAttackedNode\\ \\(cible\\ RA/I/CA\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 40
+          pattern: "(?m:^SCHEME\\ \\ \\ aifAttackedNode\\ \\(cible\\ RA/I/CA\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c40_conflict_hasconflictedelement_dedie
+      description: "« CONFLICT hasConflictedElement (dédié)    : » de la cellule 40, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: "(?m:^CONFLICT\\ hasConflictedElement\\ \\(dédié\\)\\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 40
+          pattern: "(?m:^CONFLICT\\ hasConflictedElement\\ \\(dédié\\)\\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 40
+          pattern: "(?m:^CONFLICT\\ hasConflictedElement\\ \\(dédié\\)\\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c40_source_aifattackingnode_l_attaquant
+      description: "« SOURCE   aifAttackingNode (l'attaquant)  : » de la cellule 40, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: "(?m:^SOURCE\\ \\ \\ aifAttackingNode\\ \\(l'attaquant\\)\\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 40
+          pattern: "(?m:^SOURCE\\ \\ \\ aifAttackingNode\\ \\(l'attaquant\\)\\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 40
+          pattern: "(?m:^SOURCE\\ \\ \\ aifAttackingNode\\ \\(l'attaquant\\)\\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c42_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 42"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 42
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(aifAttackingNode\\ instancie\\ :\\ 0\\ triplet\\(s\\)\\ \\->\\ \\[\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 42
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(aifAttackingNode\\ instancie\\ :\\ 0\\ triplet\\(s\\)\\ \\->\\ \\[\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 42
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(aifAttackingNode\\ instancie\\ :\\ 0\\ triplet\\(s\\)\\ \\->\\ \\[\\])[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c45_text
+      description: "Sortie de la cellule 45, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 45
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 45
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 45
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c47_text
+      description: "Sortie de la cellule 47, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 47
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 47
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 47
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c49_text
+      description: "Sortie de la cellule 49, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 49
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 49
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 49
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c51_text
+      description: "Sortie de la cellule 51, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 51
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 51
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 51
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c53_text
+      description: "Sortie de la cellule 53, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 53
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 53
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 53
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

@@ -160,7 +160,7 @@ python scripts/notebook_tools/notebook_tools.py execute <path>
 python scripts/notebook_tools/notebook_tools.py analyze <path>
 ```
 
-Pour une PR de documentation (liens, coquilles, prose) : `python scripts/check_docs_links.py --check --base origin/main`.
+Pour une PR de documentation (liens, coquilles, prose) : `python scripts/docs/check_docs_links.py --check --base origin/main`.
 
 ### Hooks pre-commit (securite + H.3)
 
