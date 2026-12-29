@@ -58,9 +58,9 @@ La provenance des figures est décrite dans leur [manifest](assets/readme/MANIFE
 
 Le carnet [03-5](Image-03-5-Cache-Features-LiteCa-Python.ipynb) applique LiteCa à une diffusion FLUX.1-schnell : il conserve les features intermédiaires entre deux pas de débruitage pour ne pas les recalculer. Cinq configurations sont rejouées dans les mêmes conditions — référence sans cache, cache résiduel par réutilisation, cache résiduel par prédiction de Taylor, puis cache LiteCa de rang 1 et de rang 2 — et le carnet en compare le temps, le volume du cache, le nombre de pas effectivement recalculés, le PSNR et l'écart moyen sur 8 bits.
 
-Le résultat va contre l'intuition : le cache le plus simple est aussi le plus proche de la référence, et un cache plus riche n'achète aucun pas de calcul supplémentaire. Le protocole (répétitions, pause thermique entre les exécutions) est donné avec les mesures, de sorte que le gain annoncé reste comparable d'une machine à l'autre. Le tableau de mesures et les images de référence sont dans [`assets/liteca/`](assets/liteca/).
+Le résultat va contre l'intuition : le cache le plus simple est aussi le plus proche de la référence, et un cache plus riche n'achète aucun pas de calcul supplémentaire — il se paie en mémoire et en temps de génération. Le protocole (répétitions, pause thermique entre les exécutions) est donné avec les mesures, de sorte que le gain annoncé reste comparable d'une machine à l'autre. Le tableau de mesures et les images de référence sont dans [`assets/liteca/`](assets/liteca/).
 
-La fiche d'exécution datée — carte, versions, licences, conditions d'accès et résultats de l'exécution — est dans [FICHE-EXECUTION-03-5-LiteCa-2026-12-29.md](FICHE-EXECUTION-03-5-LiteCa-2026-12-29.md).
+L'état de la machine qui a produit ces chiffres — carte, versions des dépendances, licences, conditions d'accès au modèle — est affiché par le carnet lui-même (cellule d'import et section 7) ; le compte rendu daté de l'exécution de référence accompagne la PR qui a introduit le carnet.
 
 ## Approfondissements
 
