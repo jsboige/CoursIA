@@ -117,11 +117,36 @@ def _corps(verdict: dict, numero: int) -> str:
     return entree.get("corps") or ""
 
 
+def _constats_citation(verdict: dict, numero: int, lecture: dict,
+                       prefixe: str, cle_justification: str) -> list[dict]:
+    """Le contrat d'une lecture, le meme pour toutes : premiere lecture,
+    seconde lecture et arbitrage.
+
+    Une citation attestant du besoin est **longue d'au moins**
+    `LONGUEUR_CITATION_MIN` caracteres normalises, **presente** dans le corps
+    capture (tronque a `CORPS_TRONQUE` caracteres : l'assertion porte sur ce
+    que le lecteur a vu, pas sur l'issue entiere), et la lecture dit **pourquoi**
+    (`justification` des lectures, `motif` d'un arbitrage).
+    """
+    citation = lecture.get("citation") or ""
+    constats: list[dict] = []
+    if len(norm(citation)) < LONGUEUR_CITATION_MIN:
+        constats.append({"numero": numero, "motif": f"{prefixe}citation trop courte "
+                         f"({len(norm(citation))} caracteres)"})
+    elif norm(citation) not in norm(_corps(verdict, numero)):
+        constats.append({"numero": numero, "motif": f"{prefixe}citation absente du "
+                         f"corps capture (tronque a {CORPS_TRONQUE} caracteres)"})
+    if not (lecture.get(cle_justification) or "").strip():
+        constats.append({"numero": numero, "motif": f"{prefixe}justification vide"})
+    return constats
+
+
 def verifier(verdict: dict) -> dict:
     """Les controles mecaniques du verdict : couverture, familles, citations.
 
     Chaque defaut rendu est un **constat**, pas une reecriture : le verdict
-    reste tel que la lecture l'a rendu.
+    reste tel que la lecture l'a rendu. La premiere lecture, les secondes
+    lectures et les arbitrages passent le **meme** contrat de citation.
     """
     findings: list[dict] = []
     corpus = verdict.get("corpus") or {}
@@ -174,15 +199,8 @@ def verifier(verdict: dict) -> dict:
         if lecture.get("famille") not in FAMILLES:
             findings.append({"numero": numero, "motif": "famille inconnue : "
                              f"{lecture.get('famille')!r}"})
-        citation = lecture.get("citation") or ""
-        if len(norm(citation)) < LONGUEUR_CITATION_MIN:
-            findings.append({"numero": numero, "motif": "citation trop courte "
-                             f"({len(norm(citation))} caracteres)"})
-        elif norm(citation) not in norm(_corps(verdict, numero)):
-            findings.append({"numero": numero, "motif": "citation absente du "
-                             "corps capture"})
-        if not (lecture.get("justification") or "").strip():
-            findings.append({"numero": numero, "motif": "justification vide"})
+        findings.extend(_constats_citation(verdict, numero, lecture, "",
+                                           "justification"))
 
     # 4. les lectures secondaires et les arbitrages portent le meme contrat.
     seconde = verdict.get("seconde_lecture") or {}
@@ -197,9 +215,9 @@ def verifier(verdict: dict) -> dict:
             if lecture.get("famille") not in FAMILLES:
                 findings.append({"numero": numero, "motif": f"seconde lecture ({cle}) : "
                                  "famille inconnue"})
-            if norm(lecture.get("citation") or "") not in norm(_corps(verdict, numero)):
-                findings.append({"numero": numero, "motif": f"seconde lecture ({cle}) : "
-                                 "citation absente du corps capture"})
+            findings.extend(_constats_citation(
+                verdict, numero, lecture, f"seconde lecture ({cle}) : ",
+                "justification"))
     premiere: dict[int, str] = {}
     for lecture in verdict.get("lectures") or []:
         try:
@@ -223,9 +241,8 @@ def verifier(verdict: dict) -> dict:
             continue
         if arbitrage.get("famille") not in FAMILLES:
             findings.append({"numero": numero, "motif": "arbitrage : famille inconnue"})
-        if norm(arbitrage.get("citation") or "") not in norm(_corps(verdict, numero)):
-            findings.append({"numero": numero, "motif": "arbitrage : citation absente "
-                             "du corps capture"})
+        findings.extend(_constats_citation(verdict, numero, arbitrage,
+                                           "arbitrage : ", "motif"))
         if numero not in divergences:
             findings.append({"numero": numero, "motif": "arbitrage hors divergence "
                              "des lectures"})
@@ -413,7 +430,9 @@ def _cli(argv: list[str] | None = None) -> int:
     import argparse
 
     parseur = argparse.ArgumentParser(
-        description="La famille reelle du pli 1 de l'Origami, verifiee a l'aveugle."
+        description="La famille reelle du pli 1 de l'Origami, verifiee a l'aveugle. "
+                    "Le code de sortie porte le verdict : 0 quand les controles "
+                    "passent, 1 quand au moins un constat est rendu."
     )
     parseur.add_argument("--verdict", default=str(VERDICT_PAR_DEFAUT),
                          help="fichier JSON du verdict consigne")
@@ -427,7 +446,9 @@ def _cli(argv: list[str] | None = None) -> int:
         Path(args.sortie).write_text(rendu + "\n", encoding="utf-8")
     else:
         print(rendu)
-    return 0
+    # Le rapport est rendu dans tous les cas ; un consommateur shell qui ne le
+    # lit pas doit voir l'echec au code de sortie, pas un vert.
+    return 0 if texte["verification"]["ok"] else 1
 
 
 if __name__ == "__main__":  # pragma: no cover - point d'entree en ligne de commande

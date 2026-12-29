@@ -79,6 +79,8 @@ def test_une_citation_absente_du_corps_est_un_finding():
 
     assert len(constats) == 1
     assert constats[0]["numero"] == verdict["lectures"][0]["numero"]
+    # l'assertion porte sur le corps capture (tronque), pas sur l'issue entiere
+    assert "tronque a 4000 caracteres" in constats[0]["motif"]
     assert origami_famille.verifier(verdict)["ok"] is False
 
 
@@ -192,19 +194,77 @@ def test_les_findings_couvrent_la_seconde_lecture_et_les_arbitrages():
     numero = verdict["lectures"][0]["numero"]
     verdict["seconde_lecture"] = {
         "pilotes": [{"numero": numero, "famille": "Recherche",
-                     "citation": "hors du corps", "justification": "ligne"}],
+                     "citation": "phrase assez longue, absente du corps capture",
+                     "justification": "ligne"}],
         "desaccords": [{"numero": numero, "famille": "Inconnue",
                         "citation": verdict["lectures"][0]["citation"],
                         "justification": "ligne"}],
     }
     verdict["arbitrages"] = [{"numero": numero, "famille": "Gouvernance",
-                              "citation": "hors du corps aussi", "motif": "x"}]
+                              "citation": "autre phrase assez longue, absente elle aussi",
+                              "motif": "x"}]
 
     motifs = [f["motif"] for f in origami_famille.verifier(verdict)["findings"]]
 
     assert any("seconde lecture (pilotes) : citation absente" in m for m in motifs)
     assert any("seconde lecture (desaccords) : famille inconnue" in m for m in motifs)
     assert any("arbitrage : citation absente" in m for m in motifs)
+
+
+def test_une_seconde_lecture_au_contrat_plus_faible_est_un_finding():
+    """Le contrat de citation est le meme a la seconde lecture : une citation
+    presente de dix caracteres et une justification vide ne passent pas."""
+    verdict = _verdict_synthetique()
+    numero = verdict["lectures"][0]["numero"]
+    corps = verdict["corpus"][str(numero)]["corps"]
+    verdict["seconde_lecture"] = {
+        "pilotes": [{"numero": numero, "famille": "Recherche",
+                     "citation": corps[:10], "justification": ""}],
+        "desaccords": [{"numero": numero, "famille": "Inconnue",
+                        "citation": verdict["lectures"][0]["citation"],
+                        "justification": ""}],
+    }
+
+    motifs = [f["motif"] for f in origami_famille.verifier(verdict)["findings"]]
+
+    assert "seconde lecture (pilotes) : citation trop courte (10 caracteres)" in motifs
+    assert "seconde lecture (pilotes) : justification vide" in motifs
+    assert "seconde lecture (desaccords) : justification vide" in motifs
+    assert origami_famille.verifier(verdict)["ok"] is False
+
+
+def test_un_arbitrage_au_contrat_plus_faible_est_un_finding():
+    """Un arbitrage porte le meme contrat : citation assez longue, motif dit."""
+    verdict = _verdict_synthetique()
+    lecture = verdict["lectures"][0]
+    numero = lecture["numero"]
+    # une divergence premiere / seconde lecture, pour que l'arbitrage soit recevable
+    verdict["seconde_lecture"] = {
+        "pilotes": [],
+        "desaccords": [{"numero": numero,
+                        "famille": "Portages" if lecture["famille"] != "Portages"
+                        else "Gouvernance",
+                        "citation": lecture["citation"], "justification": "ligne"}],
+    }
+    verdict["arbitrages"] = [{"numero": numero, "famille": "Gouvernance",
+                              "citation": lecture["citation"][:12], "motif": "  "}]
+
+    motifs = [f["motif"] for f in origami_famille.verifier(verdict)["findings"]]
+
+    assert "arbitrage : citation trop courte (12 caracteres)" in motifs
+    assert "arbitrage : justification vide" in motifs
+    assert not [m for m in motifs if "hors divergence" in m]
+
+
+def test_les_secondes_lectures_et_arbitrages_du_fichier_consigne_passent_le_contrat():
+    """Le verdict commite satisfait la borne pour ses 35 lectures secondaires
+    et ses 6 arbitrages : la borne ajoutee ne trouve rien a publier."""
+    verdict = origami_famille.charger_verdict()
+
+    motifs = [f["motif"] for f in origami_famille.verifier(verdict)["findings"]
+              if "seconde lecture" in f.get("motif", "") or "arbitrage" in f.get("motif", "")]
+
+    assert motifs == []
 
 
 def test_les_limites_disent_ce_que_la_verification_n_etablit_pas():
@@ -295,6 +355,40 @@ def test_le_module_se_lance_comme_script():
         cwd=racine, timeout=120)
     assert proces.returncode == 0, proces.stderr
     assert "--verdict" in proces.stdout
+
+
+def _lancer_cli(verdict: dict, tmp_path: Path) -> tuple[int, dict]:
+    """Le module lance sur un verdict synthetique : (code de sortie, rapport)."""
+    racine = Path(__file__).resolve().parents[2]
+    chemin = tmp_path / "verdict.json"
+    chemin.write_text(json.dumps(verdict, ensure_ascii=False), encoding="utf-8")
+    sortie = tmp_path / "rapport.json"
+    proces = subprocess.run(
+        [sys.executable, "scripts/coordination/origami_famille.py",
+         "--verdict", str(chemin), "--sortie", str(sortie)],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        cwd=racine, timeout=120, check=False)
+    return proces.returncode, json.loads(sortie.read_text(encoding="utf-8"))
+
+
+def test_le_cli_rend_zero_quand_les_controles_passent(tmp_path):
+    code, rapport = _lancer_cli(_verdict_synthetique(), tmp_path)
+
+    assert code == 0
+    assert rapport["verification"]["ok"] is True
+
+
+def test_le_cli_rend_un_code_non_nul_quand_un_controle_echoue(tmp_path):
+    """Un consommateur shell qui ne lit pas le JSON voit l'echec au code de
+    sortie : le rapport reste rendu."""
+    verdict = _verdict_synthetique()
+    verdict["lectures"][0]["famille"] = "Histoire"
+
+    code, rapport = _lancer_cli(verdict, tmp_path)
+
+    assert code == 1
+    assert rapport["verification"]["ok"] is False
+    assert rapport["verification"]["findings"]
 
 
 def test_la_verification_ne_mute_pas_le_verdict():
