@@ -1,0 +1,10 @@
+date: '2026-12-27'
+by: myia-po-2025:CoursIA
+python_sha: 0f27202b8370cc9e8fba795bb111d15ca32b7033
+csharp_sha: eea86ce5f6c80c75f50b6410f37ba34a951b9a31
+content_python_sha: 55fb0347dd36aa38006488c0c682423791b827d4da893be59b88a4e787950430
+content_csharp_sha: e01b2292e948f91b3d85568183398b0c3ceb000d253a234e62afd9f25ca4fa26
+reason: '#34209 : chemins de disque privé remplacés par des références publiques côté
+  modifié ; Causalite-01-Calcul-Do-Python.ipynb porte encore son chemin (tenu par
+  une PR ouverte ou traité ensuite). Sources markdown seules, code et sorties intacts.'
+audit_kind: manual

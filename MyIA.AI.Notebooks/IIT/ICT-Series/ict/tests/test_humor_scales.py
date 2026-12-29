@@ -64,6 +64,7 @@ def _artefact(
     sources=None,
     served=_DEFAUT,
     confusion=None,
+    serving=None,
 ):
     predicted = predicted or {
         "humour_reussi": 2,
@@ -75,17 +76,20 @@ def _artefact(
         "rien": 2,
     }
     servis = [model] if served is _DEFAUT else list(served)
+    trace = {
+        "model_asked": model,
+        "served_models": servis,
+        "base_url": "http://127.0.0.1:5003/v1",
+        "seed": seed,
+        "prompt_version": prompt_version,
+        "temperature": temperature,
+        "top_p": top_p,
+        "max_tokens": max_tokens,
+    }
+    if serving is not None:
+        trace["serving"] = dict(serving)
     return {
-        "trace": {
-            "model_asked": model,
-            "served_models": servis,
-            "base_url": "http://127.0.0.1:5003/v1",
-            "seed": seed,
-            "prompt_version": prompt_version,
-            "temperature": temperature,
-            "top_p": top_p,
-            "max_tokens": max_tokens,
-        },
+        "trace": trace,
         "measures": {
             "n_items": len(items) if n_items is None else n_items,
             "n_records": 2 * len(items) if n_records is None else n_records,
@@ -557,3 +561,87 @@ def test_markdown_variabilite_distingue_les_sources_controlees():
     assert "Reproductibilite" in texte
     assert "| arg | 1 | **non** | **non** |" in texte
     assert "| manuel | 1 | oui | oui |" in texte
+
+
+# --------------------------------------------------------------------------
+# Regime de chargement (28/12/2026, lane myia-ai-01:CoursIA-2)
+#
+# Le protocole compare (graine, prompt, temperature, top_p, budget) ; il ne
+# compare pas ce que le service a fait du modele (moteur, dtype,
+# quantification, device). Deux paliers peuvent donc differer sur ce point
+# sans que la comparaison le signale : l'organe l'affiche plutot que de le
+# laisser croire a une egalite.
+# --------------------------------------------------------------------------
+
+
+def test_palier_lit_le_regime_de_chargement_de_la_trace():
+    artefact = _artefact(
+        model="qwen3.5-2b",
+        serving={
+            "engine": "transformers-local",
+            "organ": "scripts/serve_local_chat.py",
+            "dtype": "bfloat16",
+            "quantization": "none",
+            "device": "cuda:0",
+        },
+    )
+    ligne = palier(artefact)
+    assert ligne["serving"]["engine"] == "transformers-local"
+    assert ligne["serving"]["dtype"] == "bfloat16"
+    assert ligne["serving_connu"] is True
+
+
+def test_artefact_anterieur_ne_pretend_pas_de_regime_de_chargement():
+    ligne = palier(_artefact(model="qwen3.5-0.8b"))
+    assert ligne["serving_connu"] is False
+    assert set(ligne["serving"].values()) == {None}
+
+
+def test_markdown_affiche_le_regime_de_chargement_par_palier():
+    rapport = comparer(
+        [
+            ("p_0p8b", _artefact(model="qwen3.5-0.8b")),
+            (
+                "p_2b",
+                _artefact(
+                    model="qwen3.5-2b",
+                    serving={
+                        "engine": "transformers-local",
+                        "dtype": "bfloat16",
+                        "quantization": "none",
+                    },
+                ),
+            ),
+        ]
+    )
+    texte = markdown(rapport)
+    assert "## Regime de chargement" in texte
+    # Le palier sans regime le dit ; celui qui en porte un l'affiche.
+    assert "non enregistre" in texte
+    assert "engine=transformers-local / dtype=bfloat16 / quantization=none" in texte
+    assert "regime de chargement : hors protocole controle" in texte
+
+
+def test_deux_paliers_de_regimes_differents_ne_sont_pas_refuses():
+    """Le regime n'est pas un champ de protocole : la comparaison ne refuse pas."""
+    rapport = comparer(
+        [
+            (
+                "p_2b",
+                _artefact(
+                    model="qwen3.5-2b",
+                    serving={"engine": "transformers-local", "dtype": "bfloat16"},
+                ),
+            ),
+            (
+                "p_4b",
+                _artefact(
+                    model="qwen3.5-4b",
+                    serving={"engine": "vllm", "dtype": "float16"},
+                ),
+            ),
+        ]
+    )
+    regimes = rapport["regimes"]
+    assert regimes["p_2b"] != regimes["p_4b"]
+    assert "regime_de_chargement" in rapport["regles"]
