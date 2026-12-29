@@ -101,7 +101,8 @@ class GitIllisible(RuntimeError):
 
 def git(*args: str, ok: tuple[int, ...] = (0,), entree: bytes | None = None) -> bytes:
     try:
-        proc = subprocess.run(["git", *args], cwd=REPO_ROOT, input=entree,
+        proc = subprocess.run(["git", "-c", "core.quotePath=false", *args],
+                              cwd=REPO_ROOT, input=entree,
                               capture_output=True, check=False)
     except OSError as exc:
         raise GitIllisible(str(exc)) from exc
