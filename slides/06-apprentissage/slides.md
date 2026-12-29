@@ -556,14 +556,14 @@ layout: two-cols
 
 <p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs.ipynb">2.13-Analyse-Erreurs.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb">MLC-09-Grokking-Generalisation-Python.ipynb</a> (double-descente).</p>
 
-<p class="notebook-reference">Notre double-descente mesurée : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb">DL-05-Phenomenes-de-Generalisation-Python.ipynb</a> (figure du bas, à droite).</p>
+<p class="notebook-reference">Notre mesure de la double descente : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb">DL-05-Phenomenes-de-Generalisation-Python.ipynb</a> — sur ce balayage, le pic attendu au seuil n'apparaît pas (figure du bas, à droite).</p>
 
 ::right::
 
 
 <img src="./images/img_011.png" width="380">
-<img src="./images/double_descent_ours.png" alt="Double descente : erreur quadratique de test en fonction de la largeur M du modèle (features de Fourier aléatoires, moyenne sur 20 graines) ; le pic tombe au voisinage du seuil d'interpolation M = n = 80" style="display:block; margin:4px auto 0; max-width:100%;" width="380">
-<!-- provenance : sortie de la cellule index 12 de MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb (execution_count 8), sha256 831d663997e2a30437addfb28f0a0c43ca51044c14fa6c7444171c802e96ebbe ; remplace img_012.png -->
+<img src="./images/double_descent_ours.png" alt="Double descente : erreur quadratique de test en fonction de la largeur M du modèle (features de Fourier aléatoires, moyenne sur 20 graines) ; le maximum du balayage est mesuré en M = 105 et le seuil M = n = 80 ne fait pas partie de la grille — ce balayage ne fait pas apparaître de pic au seuil" style="display:block; margin:4px auto 0; max-width:100%;" width="380">
+<!-- provenance : sortie de la cellule index 12 de MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb (execution_count 8), sha256 3daff0dbb08062a31e14cd08524dfef1380358742357b17d719ce8d1846f6fbf ; remplace img_012.png -->
 ---
 layout: two-cols
 ---
