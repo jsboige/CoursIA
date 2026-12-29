@@ -4,6 +4,11 @@
   csharp: MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-13-VolTargeting-CSharp.ipynb
   rust: MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-13-VolTargeting-Rust.ipynb
   parity_level: semantic
+  engines:
+    python: {engine: "code du carnet", entry: "numpy : default_rng, vues glissantes et std(ddof=1), np.outer, np.cumsum (cellules 3, 10 et 17)"}
+    csharp: {engine: "code du carnet", entry: "MathNet.Numerics 5.0.0 (StandardDeviation, vecteurs et matrices), boucles pour la covariance et le momentum ; tirages de numpy par le pont pythonnet 3.1.0"}
+    rust: {engine: "code du carnet", entry: "bibliotheque standard seule (noyau evcxr), generateur de numpy reecrit"}
+  implementation_independence: independent-rewrite
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Sans solveur des trois cotes : la volatilite glissante, la volatilite d'un portefeuille a deux actifs et les changements de signe du momentum sont calcules dans les cellules. Cote Python, numpy sert de tableaux et de generateur de tirages ; cote C#, `MathNet.Numerics` 5.0.0 porte l'ecart-type d'echantillon et l'algebre lineaire, et le pont `pythonnet` 3.1.0 (`Config/PythonNetLoader.cs`) sert aux tirages seulement ; cote Rust, la bibliotheque standard seule, le generateur de numpy etant reecrit."
   known_differences:
