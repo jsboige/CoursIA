@@ -56,11 +56,12 @@ if _RACINE is None:
     raise RuntimeError("racine du depot introuvable : scripts/sudoku/core/corpus.py")
 sys.path.insert(0, str(_RACINE / "scripts" / "sudoku" / "core"))
 
-import numpy as np  # noqa: E402
-
-import corpus as corpus_organ  # noqa: E402  -- scripts/sudoku/core/corpus.py
 from path_profile import profile_grid  # noqa: E402
 
+# `numpy` et l'organe `corpus` (scripts/sudoku/core/corpus.py) ne sont
+# importes que dans `effort()` : les helpers purs de ce module -- et donc
+# sa suite de tests -- restent sur la stdlib seule, comme la jambe CI de la
+# serie.
 CORPUS = (
     "Sudoku_gen_facile.txt",
     "Sudoku_gen_moyen.txt",
@@ -116,6 +117,9 @@ def empreinte(grille: str) -> str:
 def effort(grille: str) -> int:
     """Effort de recherche mesure : decisions de retour arriere (instrument
     ``corpus.search_effort``). -1 signale une grille sans solution."""
+    import numpy as np  # noqa: PLC0415
+    import corpus as corpus_organ  # noqa: PLC0415  -- scripts/sudoku/core/corpus.py
+
     tableau = np.array(
         [int(car) if car in "123456789" else 0 for car in grille], dtype=int
     )
