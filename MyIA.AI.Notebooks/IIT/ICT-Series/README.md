@@ -112,7 +112,7 @@ La série juxtapose des preuves, des propriétés citées et des mesures expéri
 | Étape | Ce qu'on y apprend |
 |---|---|
 | [ICT-01 — Universel, fragile](ICT-01-UniverselFragile-Python.ipynb) | Distinguer une égalité formelle, une propriété citée et des collisions mesurées sur le Jeu de la Vie. |
-| [ICT-02 — Trajectoires de Φ](ICT-02-PhiTrajectories-Python.ipynb) | Comparer les paysages de Φ de deux réseaux, suivre un attracteur et examiner sa réponse à une perturbation. |
+| [ICT-02 — Trajectoires de Φ](ICT-02-PhiTrajectories-Python.ipynb) · [jumeau Rust](ICT-02-PhiTrajectories-Rust.ipynb) | Comparer les paysages de Φ de deux réseaux, suivre un attracteur et examiner sa réponse à une perturbation. |
 | [ICT-03 — Tri comme morphogenèse](ICT-03-SelfSortingMorphogenesis-Python.ipynb) | Relier des règles locales aux trajectoires de tri, puis éprouver la robustesse, l'auto-réparation et les impasses du modèle. |
 
 ## Notebooks
