@@ -150,6 +150,8 @@ jobs:
 3. **Rapports** : Toujours uploader le rapport HTML comme artefact
 4. **Timeouts** : Augmenter les timeouts en CI (machines plus lentes)
 5. **Screenshots** : `only-on-failure` pour le débogage post-mortem
+6. **Secrets et traces** : injecter les paramètres depuis le gestionnaire de
+   secrets et limiter l'accès au rapport et aux traces
 
 ### Pour aller plus loin — Recherche
 
@@ -165,5 +167,3 @@ le même écart conduise à deux décisions différentes ?
 - [Commandes de la série](../package.json) — scripts npm disponibles
 - [Diagnostic d'une exécution](../TRIAGE-INFRA-VS-TEST.md) — distinguer une panne
   d'infrastructure d'un échec de test
-6. **Secrets et traces** : injecter les paramètres depuis le gestionnaire de
-   secrets et limiter l'accès au rapport et aux traces

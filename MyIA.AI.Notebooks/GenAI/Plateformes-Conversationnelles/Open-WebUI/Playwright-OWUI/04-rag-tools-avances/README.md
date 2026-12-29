@@ -102,6 +102,7 @@ npx playwright test 04-rag-tools-avances --list
 - Le repère `nth(1)` dépend de l'ordre des boutons : un bouton inséré devant lui
   change la cible du test
 - Une réponse de plus de cinquante caractères ne prouve pas que le bon passage a
+  été retrouvé : rapprochez-la d'une source précise
 
 ### Ressources
 
@@ -109,4 +110,3 @@ npx playwright test 04-rag-tools-avances --list
   les scénarios du module
 - [Opérations sur les données](../helpers/api.ts) — accès API utilisé pour obtenir
   les canaux disponibles
-  été retrouvé : rapprochez-la d'une source précise
