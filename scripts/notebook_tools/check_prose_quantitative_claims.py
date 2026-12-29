@@ -213,23 +213,6 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
         ),
     ),
     ArtifactExemption(
-        path="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/README.md",
-        motif=re.compile(r"Gosper Glider Gun \(36 cellules vivantes"),
-        raison=(
-            "« 36 cellules » = cellules VIVANTES du canon de Gosper dans le Jeu "
-            "de la Vie, pas des cellules de carnet. Le nombre est une propriete "
-            "du motif (il definit le canon), il ne derive pas avec le depot."
-        ),
-    ),
-    ArtifactExemption(
-        path="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/README.md",
-        motif=re.compile(r"Pulsar \(48 cellules\)"),
-        raison=(
-            "« 48 cellules » = periode-3 Pulsar du Jeu de la Vie, cite comme cas "
-            "a la limite de native_decide ; ce sont des cellules de l'automate."
-        ),
-    ),
-    ArtifactExemption(
         path="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/README.en.md",
         motif=re.compile(r"Pulsar \(48 cells\)"),
         raison=(
