@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 31e1009836d8af652e6b989e5c95cc2a6e230c3d
+csharp_sha: 18b5c3f44c474fda3e6fcc80f2cf55c1ca731d75
+content_python_sha: d107638cd52efe5dcf0983f918e01d201479b4a01d0ecaee2851e2071a569ac9
+content_csharp_sha: 5dab40bfdcdd663ba4bcd0e7c2b988cba54080d57dd638bfd36bd5f66a126f1a
+rust_sha: 0bbeb78ce0b8d5b89163da8a84460a3783a14635
+content_rust_sha: 2b18c610b3e884008e9df953310dd585cf7b9241d469a597b7642f1de91aada0
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [MIMO-04-Capstone-Digestion-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté f8db33b3ca90
+  / contenu f0a7ad30a7b0 (attestation scripts/notebook_tools/twin_pairs.d/mimo-04-capstone-digestion-c/0011-2026-12-28-myia-po-2027-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
