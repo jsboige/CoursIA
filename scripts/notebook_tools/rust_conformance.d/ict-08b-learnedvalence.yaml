@@ -14,6 +14,7 @@
 # Empreinte des lignes de tolérance lues à la génération : 44136fa355b3678a
 #
 # Cellules non mesurées (motif relevé à la génération) :
+#   - c2_text: retirée à la main -- la cellule Python annonce le chargement du module `ict.learned_valence`, la cellule Rust annonce le portage de ses fonctions ; aucune valeur n'y est calculée.
 #   - c5: figure côté Python, 1 ligne(s) de son texte mesurée(s)
 #   - c14: figure côté Python, 1 ligne(s) de son texte mesurée(s)
 - name: "ICT-08b-LearnedValence"
@@ -22,21 +23,6 @@
   csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-CSharp.ipynb
   rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-Rust.ipynb
   measures:
-    - id: c2_text
-      description: "Sortie de la cellule 2, texte identique au jumeau Python"
-      tolerance: 0
-      reference: python
-      sides:
-        python:
-          cell: 2
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
-        rust:
-          cell: 2
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
-        csharp:
-          absent: "La cellule C# 2 diffère du texte Python (ligne 1 : « module ict.learned_valence charge (Rescorla-Wagner, #7740). » contre « racine ict : ICT-Series » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c5_fig1
       description: "Ligne 1 du texte imprimé avec la figure de la cellule 5"
       tolerance: 0
