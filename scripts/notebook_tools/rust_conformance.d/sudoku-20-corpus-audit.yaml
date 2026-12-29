@@ -1,0 +1,466 @@
+# Conformité différentielle de Sudoku-20-CorpusAudit (portage Rust, #32244).
+#
+# Écrite à la livraison depuis les sorties COMMITÉES des carnets Python,
+# C# et Rust (34 cellules alignées Python/Rust, correspondance par index
+# vérifiée cellule par cellule ; le C# a 21 cellules et ne s'aligne pas :
+# ses grandeurs sont mesurées dans ses propres cellules). Les grandeurs
+# comparées sont des ancres d'identité et d'audit (compte de corpus,
+# compteurs de recherche, médianes, irredundance) ; les durées murales et
+# la grille pleine générée sont exclues (machine/RNG-dépendantes : le
+# creusage facile retient 26 indices en Python, 25 en Rust, le XorShift
+# seed 42 n'ayant pas la même suite que le PRNG Python). La figure
+# Python (Matplotlib, cellule 21 sans sortie texte) est remplacée par des
+# barres ASCII en Rust : pas de grandeur texte comparable. Le C# n'a pas
+# de section de génération de corpus (pas de cellules 28/30) : absent.
+- name: "Sudoku-20 Corpus Audit"
+  family: Sudoku
+  python: MyIA.AI.Notebooks/Sudoku/Sudoku-20-CorpusAudit-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Sudoku/Sudoku-20-CorpusAudit-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/Sudoku/Sudoku-20-CorpusAudit-Rust.ipynb
+  measures:
+    - id: corpus_easy51_count
+      description: >-
+        Nombre de grilles du corpus Sudoku_Easy51.txt charge dans la
+        cellule 4 : 51 des trois cotes.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: 'Sudoku_Easy51\.txt\s+(\d+) grilles'
+          transform: int
+        csharp:
+          cell: 4
+          pattern: 'Sudoku_Easy51\.txt\s+(\d+) grilles'
+          transform: int
+        rust:
+          cell: 4
+          pattern: 'Sudoku_Easy51\.txt\s+(\d+) grilles'
+          transform: int
+    - id: corpus_hardest_count
+      description: >-
+        Nombre de grilles du corpus Sudoku_hardest.txt : 11 des trois
+        cotes.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: 'Sudoku_hardest\.txt\s+(\d+) grilles'
+          transform: int
+        csharp:
+          cell: 4
+          pattern: 'Sudoku_hardest\.txt\s+(\d+) grilles'
+          transform: int
+        rust:
+          cell: 4
+          pattern: 'Sudoku_hardest\.txt\s+(\d+) grilles'
+          transform: int
+    - id: corpus_top95_count
+      description: >-
+        Nombre de grilles du corpus Sudoku_top95.txt : 95 des trois
+        cotes.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: 'Sudoku_top95\.txt\s+(\d+) grilles'
+          transform: int
+        csharp:
+          cell: 4
+          pattern: 'Sudoku_top95\.txt\s+(\d+) grilles'
+          transform: int
+        rust:
+          cell: 4
+          pattern: 'Sudoku_top95\.txt\s+(\d+) grilles'
+          transform: int
+    - id: count_empty_2
+      description: >-
+        Le comptage borne a 2 de la grille vide atteint le plafond :
+        2 solutions (sous-determination demontree) des trois cotes.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: 'grille sans indice\s+-> solutions \(plafond 2\) : (\d+)'
+          transform: int
+        csharp:
+          cell: 4
+          pattern: 'Contradictoire : 0 ; vide : (\d+) ; premier Easy51 : 1'
+          transform: int
+        rust:
+          cell: 7
+          pattern: 'grille sans indice\s+-> solutions \(plafond 2\) : (\d+)'
+          transform: int
+    - id: count_first_easy51_1
+      description: >-
+        Le premier puzzle Easy51 a une unique solution : 1 des trois
+        cotes.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: 'premier puzzle Easy51 -> solutions \(plafond 2\) : (\d+)'
+          transform: int
+        csharp:
+          cell: 4
+          pattern: 'premier Easy51 : (\d+)'
+          transform: int
+        rust:
+          cell: 7
+          pattern: 'premier puzzle Easy51 -> solutions \(plafond 2\) : (\d+)'
+          transform: int
+    - id: summary_easy51_propagation_only
+      description: >-
+        Audit complet : 41 grilles Easy51 sur 51 sont resolues par
+        propagation seule (80 %) des trois cotes.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: 'Sudoku_Easy51\.txt\s+51\s+0\s+0\s+(\d+) \(80 %\)'
+          transform: int
+        csharp:
+          cell: 8
+          pattern: 'Sudoku_Easy51\.txt\s+n=51 invalides=0 non_uniques=0 propagation=(\d+)'
+          transform: int
+        rust:
+          cell: 10
+          pattern: 'Sudoku_Easy51\.txt\s+51\s+0\s+0\s+(\d+) \(80 %\)'
+          transform: int
+    - id: summary_top95_worst_effort
+      description: >-
+        Audit complet : le pire effort de recherche de top95 est de
+        446 decisions des trois cotes.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: 'Sudoku_top95\.txt\s+95\s+0\s+0\s+0 \(0 %\)\s+(\d+)'
+          transform: int
+        csharp:
+          cell: 8
+          pattern: 'Sudoku_top95\.txt\s+n=95 invalides=0 non_uniques=0 propagation=0 m.diane=39 max=(\d+)'
+          transform: int
+        rust:
+          cell: 10
+          pattern: 'Sudoku_top95\.txt\s+95\s+0\s+0\s+0 \(0 %\)\s+(\d+)'
+          transform: int
+    - id: median_easy51
+      description: >-
+        Mediane d'effort de recherche sur Easy51 : 0 decisions
+        (majorite de grilles resolues par propagation seule) des trois
+        cotes.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: 'Sudoku_Easy51\.txt\s+propagation seule :\s+41/51 \| mediane :\s+(\d+) decisions'
+          transform: int
+        csharp:
+          cell: 8
+          pattern: 'Sudoku_Easy51\.txt.*m.diane=(\d+) max=7'
+          transform: int
+        rust:
+          cell: 12
+          pattern: 'Sudoku_Easy51\.txt\s+propagation seule :\s+41/51 \| mediane :\s+(\d+) decisions'
+          transform: int
+    - id: median_top95
+      description: >-
+        Mediane d'effort de recherche sur top95 : 39 decisions des
+        trois cotes.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: 'Sudoku_top95\.txt\s+propagation seule :\s+0/95 \| mediane :\s+(\d+) decisions'
+          transform: int
+        csharp:
+          cell: 8
+          pattern: 'Sudoku_top95\.txt.*m.diane=(\d+) max=446'
+          transform: int
+        rust:
+          cell: 12
+          pattern: 'Sudoku_top95\.txt\s+propagation seule :\s+0/95 \| mediane :\s+(\d+) decisions'
+          transform: int
+    - id: clue_range_top95_min
+      description: >-
+        Borne inferieure du nombre d'indices de top95 : 17 des trois
+        cotes.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: 'Sudoku_top95\.txt\s+propagation seule :\s+0/95 \| mediane :\s+39 decisions \| pire :\s+446 \| indices : (\d+) a 26'
+          transform: int
+        csharp:
+          cell: 8
+          pattern: 'Sudoku_top95\.txt.*indices=(\d+)\.\.26'
+          transform: int
+        rust:
+          cell: 12
+          pattern: 'Sudoku_top95\.txt\s+propagation seule :\s+0/95 \| mediane :\s+39 decisions \| pire :\s+446 \| indices : (\d+) a 26'
+          transform: int
+    - id: propagation_only_hardest
+      description: >-
+        Seule grille de hardest resolue par propagation seule : la
+        grille n° 5 des trois cotes.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'propagation seule : \[(\d+)\]'
+          transform: int
+        csharp:
+          cell: 12
+          pattern: 'Sudoku_hardest\.txt : n° (\d+)'
+          transform: int
+        rust:
+          cell: 15
+          pattern: 'propagation seule : \[(\d+)\]'
+          transform: int
+    - id: intrus_clues
+      description: >-
+        L'intrus de hardest (grille n° 5) a 22 indices des trois
+        cotes.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: 'l''intrus de hardest : (\d+) indices'
+          transform: int
+        csharp:
+          cell: 12
+          pattern: 'Sudoku_hardest\.txt : n° 5 \((\d+) indices\)'
+          transform: int
+        rust:
+          cell: 15
+          pattern: 'l''intrus de hardest : (\d+) indices'
+          transform: int
+    - id: minimal_easy51_1
+      description: >-
+        Irredundance : Easy51 n° 1 passe de 45 a 24 indices conserves
+        (21 redondants) des trois cotes.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: 'Easy51 no 1 : 45 indices -> (\d+) conserves \(21 redondants\)'
+          transform: int
+        csharp:
+          cell: 15
+          pattern: 'Easy51 n° 1 : 45 -> (\d+) indices ; retir.s=21'
+          transform: int
+        rust:
+          cell: 18
+          pattern: 'Easy51 no 1 : 45 indices -> (\d+) conserves \(21 redondants\)'
+          transform: int
+    - id: minimal_easy51_8
+      description: >-
+        Irredundance : Easy51 n° 8 passe de 26 a 24 indices conserves
+        (2 redondants) des trois cotes.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: 'Easy51 no 8 : 26 indices -> (\d+) conserves \(2 redondants\)'
+          transform: int
+        csharp:
+          cell: 15
+          pattern: 'Easy51 n° 8 : 26 -> (\d+) indices ; retir.s=2'
+          transform: int
+        rust:
+          cell: 18
+          pattern: 'Easy51 no 8 : 26 indices -> (\d+) conserves \(2 redondants\)'
+          transform: int
+    - id: reduced_unique
+      description: >-
+        La grille reduite d'Easy51 n° 1 garde une solution unique et
+        la meme solution que l'originale, des trois cotes.
+      tolerance: 0
+      reference: python
+      case_insensitive: true
+      sides:
+        python:
+          cell: 18
+          pattern: 'solution unique = (True)'
+          transform: text
+        csharp:
+          cell: 15
+          pattern: 'Easy51 n° 1 : 45 -> 24 indices ; retir.s=21 ; unique=(True)'
+          transform: text
+        rust:
+          cell: 18
+          pattern: 'solution unique = (true)'
+          transform: text
+    - id: stub_exercice_1
+      description: >-
+        Message du stub d'exercice 1 : identique dans sa numerotation
+        des trois cotes, sans erreur volontaire.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: 'Exercice (\d) a completer'
+          transform: text
+        csharp:
+          cell: 6
+          pattern: 'Exercice (\d)'
+          transform: text
+        rust:
+          cell: 24
+          pattern: 'Exercice (\d) a completer'
+          transform: text
+    - id: stub_exercice_2
+      description: >-
+        Message du stub d'exercice 2 : identique dans sa numerotation
+        des trois cotes, sans erreur volontaire.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: 'Exercice (\d) a completer'
+          transform: text
+        csharp:
+          cell: 10
+          pattern: 'Exercice (\d)'
+          transform: text
+        rust:
+          cell: 25
+          pattern: 'Exercice (\d) a completer'
+          transform: text
+    - id: stub_exercice_3
+      description: >-
+        Message du stub d'exercice 3 : identique dans sa numerotation
+        des trois cotes, sans erreur volontaire.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: 'Exercice (\d) a completer'
+          transform: text
+        csharp:
+          cell: 17
+          pattern: 'Exercice (\d)'
+          transform: text
+        rust:
+          cell: 26
+          pattern: 'Exercice (\d) a completer'
+          transform: text
+    - id: generation_uniqueness
+      description: >-
+        Generation certifiee : le creusage facile de la grille pleine
+        aboutit a un verdict status=exhausted, solutions=1 (preuve
+        d'unicite par comptage exhaustif borne a 2) des cotes Python
+        et Rust. Le C# n'a pas de section de generation.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: 'Unicite certifiee : status=exhausted, solutions=(\d+)'
+          transform: int
+        csharp:
+          absent: >-
+            Le carnet C# (21 cellules) n'a pas de section de generation
+            certifiee : pas de creusage, pas de verdict
+            status=exhausted.
+        rust:
+          cell: 28
+          pattern: 'Unicite certifiee : status=exhausted, solutions=(\d+)'
+          transform: int
+    - id: generation_propagation_only
+      description: >-
+        La grille creusee 'facile' est resolue par propagation seule
+        (decisions=0) des cotes Python et Rust. Le nombre d'indices
+        conserves n'est pas compare : le RNG differe (seed 42 Python
+        contre XorShift seed 42 en Rust, 26 contre 25 indices).
+      tolerance: 0
+      reference: python
+      case_insensitive: true
+      sides:
+        python:
+          cell: 28
+          pattern: 'propagation_only=(True)'
+          transform: text
+        csharp:
+          absent: >-
+            Meme raison que `generation_uniqueness` : pas de generation
+            de corpus cote C#.
+        rust:
+          cell: 28
+          pattern: 'propagation_only=(true)'
+          transform: text
+    - id: generated_facile_min_clues
+      description: >-
+        Corpus genere Sudoku_gen_facile.txt : borne inferieure du
+        nombre d'indices 22 des cotes Python et Rust.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: 'Sudoku_gen_facile\.txt\s+\|\s+10 \|\s+(\d+)/\s*25/\s*27'
+          transform: int
+        csharp:
+          absent: >-
+            Le carnet C# n'a pas de section d'audit des corpus
+            generes (pas de cellule 30).
+        rust:
+          cell: 30
+          pattern: 'Sudoku_gen_facile\.txt\s+\|\s+10 \|\s+(\d+)/\s*25/\s*27'
+          transform: int
+    - id: generated_difficile_median_decisions
+      description: >-
+        Corpus genere Sudoku_gen_difficile.txt : mediane d'effort de
+        recherche 12 decisions des cotes Python et Rust.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: 'Sudoku_gen_difficile\.txt\s+\|\s+10 \|\s+24/ 27/ 29\s+\|\s+(\d+)/\s*19'
+          transform: int
+        csharp:
+          absent: >-
+            Meme raison que `generated_facile_min_clues` : pas d'audit
+            des corpus generes cote C#.
+        rust:
+          cell: 30
+          pattern: 'Sudoku_gen_difficile\.txt\s+\|\s+10 \|\s+24/ 27/ 29\s+\|\s+(\d+)/\s*19'
+          transform: int
+    - id: minimal_difficile_1
+      description: >-
+        Minimalite du corpus genere : difficile n° 1 passe de 24 a
+        23 indices apres minimal_clue_set (1 redondant) des cotes
+        Python et Rust.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: 'Minimalite \(difficile no 1\) : 24 indices -> (\d+) apres minimal_clue_set'
+          transform: int
+        csharp:
+          absent: >-
+            Meme raison que `generated_facile_min_clues` : pas d'audit
+            des corpus generes cote C#.
+        rust:
+          cell: 30
+          pattern: 'Minimalite \(difficile no 1\) : 24 indices -> (\d+) apres minimal_clue_set'
+          transform: int

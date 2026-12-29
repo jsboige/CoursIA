@@ -188,7 +188,7 @@ Ce document est un **guide pedagogique**, pas un conseil financier. Le trading a
 
 > "Past performance is not indicative of future results."
 
-Les strategies présentées dans les notebooks QC-Py-40 et QC-Py-41 sont des exemples éducatifs. Leur performance en backtest ou paper trading ne garantit pas de performance en live.
+Les strategies présentées dans les notebooks QC-Py-27b et QC-Py-27c sont des exemples éducatifs. Leur performance en backtest ou paper trading ne garantit pas de performance en live.
 
 ### Ressources
 - [QC Live Trading Docs](https://www.quantconnect.com/docs/v2/our-platform/live-trading)

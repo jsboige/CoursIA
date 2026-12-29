@@ -284,6 +284,13 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # le script partage d'installation. 107 tests verts mesures en local
         # (Python 3.13, dowhy 0.14, 137,87 s depuis la racine du depot).
         "MyIA.AI.Notebooks/Probas/Causalite/tests",
+        # Probas/DecisionTheory/voi/tests (#35249) : cable des trois cotes
+        # dans la meme PR (pytest.ini testpaths, bloc pytest litteral de
+        # scripts-tests.yml, ce dict) ; les 2 executions reelles PyMC skip
+        # sans pymc (skipif), le reste de la suite est hermetique. Le
+        # marqueur CI-EXCLUDED herite est retire du garde : le dossier est
+        # joue par le run pytest partage.
+        "MyIA.AI.Notebooks/Probas/DecisionTheory/voi/tests",
         # scripts/quantconnect/tests : dir entier (famille 3 de #14615) —
         # 254 tests / 9 modules, hermétique (mesure firsthand 2026-09-05 :
         # 253 verts + 1 skip de donnée, yfinance absent de l'env).
@@ -355,8 +362,8 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # testpath : ni dans pytest.ini ni dir, cibles-fichier seules.
         "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_policy_iteration_core.py",
         "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_value_iteration_core.py",
-        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_sudoku_core.py",
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py",
+        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_02_notebook_endpoint.py",
         # #25366 T4 : quatre fichiers de test qu'aucune jambe ne collectait,
         # mesures hermetiques en local (stdlib + pytest, zero reseau, zero
         # Docker, zero GPU) : 8 verts + 1 saut (test_daily_scan), 17 verts
@@ -440,6 +447,11 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
     # sudoku dans la PR qui l'ajoute. La déclaration avait été différée parce que
     # CE fichier était alors tenu par la PR ouverte #31974 ; celle-ci a fusionné
     # le 2026-12-15, l'écart se referme ici. Plancher mesuré sur les dix cibles.
+    # #27214 tranche 2 : `test_frontier_v2.py` (44 tests, invariants de
+    # definition du protocole v2) rejoint la jambe sudoku dans la PR qui
+    # l'ajoute ; sa cible est declaree ici le jour meme. Mesure du
+    # 2026-12-29 sur les quinze cibles : 566 tests collectes ; plancher
+    # 566.
     # #32086 : `test_recipe_trace_bridge.py` (13 tests) rejoint la jambe sudoku
     # dans la PR qui l'ajoute. Sa déclaration avait été différée parce que CE
     # fichier était alors tenu par la PR ouverte #32206 ; celle-ci a fusionné
@@ -448,6 +460,7 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
     ".github/workflows/sudoku-tests.yml": [
         "MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_ecarts_27533.py",
+        "MyIA.AI.Notebooks/Sudoku/tests/test_frontier_v2.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py",
@@ -543,7 +556,8 @@ CI_EXCLUDED_PLAN: dict[str, str] = {
     # Causal-Bridges/tests (devenu Probas/Causalite/tests au rename #26392)
     # quitte le plan en T1-finale : dowhy installe par le script partage,
     # dossier cable dans scripts-tests.yml et pytest.ini (#25366).
-    "MyIA.AI.Notebooks/Probas/DecisionTheory/voi/tests": "quotidien",
+    # voi/tests quitte le plan en #35249 : cable des trois cotes, les 2
+    # executions reelles PyMC skip sans pymc (skipif), le reste hermetique.
     "MyIA.AI.Notebooks/QuantConnect/projects/AdaptiveAssetAllocation/tests": "quotidien",
     "MyIA.AI.Notebooks/QuantConnect/projects/Crypto-MultiCanal/tests": "quotidien",
     "MyIA.AI.Notebooks/QuantConnect/projects/Filing-Language-Stability/tests": "quotidien",
@@ -634,7 +648,12 @@ CI_EXCLUDED_PLAN: dict[str, str] = {
 # copie de Lean-09), stdlib et pytest seuls. Marqueurs et fichiers ne
 # bougent pas. 1040 + 5 = 1045 items, mesure par cet organe sur l'arbre
 # fusionne avec main le 23/12.
-CI_EXCLUDED_BASELINE = {"marqueurs": 22, "fichiers": 61, "items": 1045}
+# #35249 : `Probas/DecisionTheory/voi/tests` quitte la population
+# (marqueur leve, dossier cable des trois cotes ; les 2 executions
+# reelles PyMC skip sans pymc, 44 passed / 2 skipped mesures en venv
+# sans pymc). 22 - 1 = 21 marqueurs, 61 - 3 = 58 fichiers,
+# 1047 - 26 = 1021 items, re-mesure par cet organe sur la branche.
+CI_EXCLUDED_BASELINE = {"marqueurs": 21, "fichiers": 58, "items": 1021}
 
 # Une suite de tests de la famille `scripts/**/tests/` : le repertoire doit
 # porter au moins un `test_*.py` pour compter comme suite (#22735).

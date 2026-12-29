@@ -1,0 +1,12 @@
+date: '2026-12-28'
+by: myia-po-2026:CoursIA-2
+python_sha: 79ba30d9fccf1240ba62b007330983ae1ff59999
+csharp_sha: b692c0b2eb6af2c4d6e75acda8f51ad615176b5c
+content_python_sha: 1548a0e7298eb12fb112fd2581d636711b7726f2c3713a8239a16336498df415
+content_csharp_sha: 96785f95d93d6aef7f07008ab78db2b574e1a203233d7acd34e07b62160d35d1
+rust_sha: a133d6b10e70edf63f5c0ccd65c9b5033fb2dce2
+content_rust_sha: 311b80270e4f12727f77df0fd509af0549296654e97c4ec9536ff897076a7cd3
+reason: Re-execution evcxr des 13 cellules code du jumeau Rust apres correction des
+  libelles de la cellule de controle (budgets 30 000 / 15 000 balayages) ; lien C#
+  vers le jumeau Rust ajoute
+audit_kind: manual
