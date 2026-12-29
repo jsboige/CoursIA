@@ -126,13 +126,13 @@ INTEGRITY_TESTS: tuple[str, ...] = (
     # commite -- donc l'arbre fusionne -- et son verdict bouge avec lui.
     "scripts/notebook_tools/tests/test_pedagogy_density_update_baseline.py::TestCommittedBaselineIsCanonical",
     # Re-derivation du 29/12 (268 runs `scripts-tests.yml` en echec sur `main`
-    # depuis le 05/11) : les quatre fichiers ci-dessous lisent un fichier
-    # COMMITE du depot -- un manifeste livre, un index de parite, un
-    # registre de decisions i18n, un plafond de noms de base. Un renommage
-    # ou une resolution de conflit les fait rougir APRES le merge vert de
-    # la PR ; joues sur l'arbre fusionne, ils retiennent la PR fautive.
-    # On ne prend que LE test qui lit le fichier commite : les autres
-    # tests de ces fichiers sont invariants ou贵的.
+    # depuis le 05/11) : cinq fichiers lisent un fichier COMMITE du depot --
+    # la reference de densite (ci-dessus), un manifeste livre, un index de
+    # parite, un registre de decisions i18n, un plafond de noms de base. Un
+    # renommage ou une resolution de conflit les fait rougir APRES le
+    # merge vert de la PR ; joues sur l'arbre fusionne, ils retiennent la
+    # PR fautive. On ne prend que LE test qui lit le fichier commite : les
+    # autres tests de ces fichiers sont invariants ou coûteux.
     "scripts/tests/test_curriculum_qualification.py::test_manifeste_livre_est_valide",
     "scripts/notebook_tools/tests/test_twin_index_collisions_ordinal_date.py::test_main_ne_porte_aucune_inversion_de_tout_haut",
     "scripts/tests/test_axiom_i18n_siblings.py::test_the_decisions_file_matches_the_recomputed_measurement",
