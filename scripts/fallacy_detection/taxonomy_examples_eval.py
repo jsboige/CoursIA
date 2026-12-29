@@ -12,7 +12,9 @@ indépendante d'absence de tout sophisme : son taux de signalement est un proxy.
 
 Les réponses brutes vont dans un checkpoint hors dépôt, qui permet la reprise. Le
 rapport porte les agrégats et les prédictions codées sur un caractère, ce qui permet de
-recalculer les taux. La clé est lue dans ``VLLM_API_KEY_MEDIUM``.
+recalculer les taux. La clé est lue dans ``VLLM_API_KEY_MEDIUM``. Une coupure réseau
+pendant une relecture d'identité attend que le hub revienne ; un appel sans réponse est
+compté et jamais écrit, et un relancement reprend au checkpoint.
 
 Usage::
 
@@ -25,12 +27,15 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import http.client
 import json
 import math
 import random
 import re
 import sys
+import time
 import unicodedata
+import urllib.error
 import urllib.request
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -53,6 +58,11 @@ EXPECTED_WEIGHTS = "GuilhermeCBR/Muse-Glimmer-1.5-30B-INT4-vLLM"
 EXPECTED_REVISION = "27363bc1cb8edc7c5d9714588c00487a20b4c7c3"
 DRAWS = 2000
 MAX_FAILURES = 50
+# Relecture d'identité : une coupure réseau attend que le hub revienne, bornée.
+IDENTITY_ATTEMPTS = 8
+IDENTITY_BACKOFF = 15.0
+IDENTITY_BACKOFF_MAX = 120.0
+IDENTITY_SLEEP = time.sleep
 INSTRUCTIONS = {
     "fr": ("Le texte placé après la liste contient-il un sophisme ? Si oui, réponds par la "
            "lettre de sa famille ; sinon, par la lettre de « Aucun sophisme ». "
@@ -535,6 +545,30 @@ def served_identity(teacher: object) -> dict:
     return identity
 
 
+def transient(exc: BaseException) -> bool:
+    """Vrai pour une coupure qui peut se refermer seule (réseau, passerelle) ; faux pour tout le reste."""
+    if isinstance(exc, urllib.error.HTTPError):
+        return exc.code >= 500 or exc.code == 429
+    return isinstance(exc, (urllib.error.URLError, OSError, http.client.HTTPException,
+                            json.JSONDecodeError))
+
+
+def reread_identity(teacher: object, stage: str) -> dict:
+    """Relit l'identité servie ; une coupure attend le hub, une identité divergente arrête aussitôt."""
+    delay = IDENTITY_BACKOFF
+    for attempt in range(1, IDENTITY_ATTEMPTS + 1):
+        try:
+            return served_identity(teacher)
+        except Exception as exc:
+            if not transient(exc) or attempt == IDENTITY_ATTEMPTS:
+                raise
+            print(f"Relecture d'identité ({stage}) : {type(exc).__name__} ; "
+                  f"nouvel essai dans {delay:.0f} s ({attempt}/{IDENTITY_ATTEMPTS - 1})", flush=True)
+            IDENTITY_SLEEP(delay)
+            delay = min(delay * 2, IDENTITY_BACKOFF_MAX)
+    raise AssertionError("boucle de relecture d'identité injoignable")  # pragma: no cover
+
+
 def load_checkpoint(path: Path, items_by_key: dict, families: dict, provenance: dict,
                     seed: int) -> dict:
     records: dict[Key, dict] = {}
@@ -568,7 +602,7 @@ def collect(todo: list[dict], records: dict, families: dict, teacher: HubTeacher
     failures: Counter = Counter()
     if not todo:
         return failures
-    identity = served_identity(teacher)
+    identity = reread_identity(teacher, "avant le lot")
     if any(r.get("served_identity") != identity for r in records.values()):
         raise ValueError("Les poids servis ont changé depuis le début du checkpoint")
 
@@ -621,7 +655,7 @@ def collect(todo: list[dict], records: dict, families: dict, teacher: HubTeacher
                 if sum(failures.values()) >= MAX_FAILURES:
                     pool.shutdown(cancel_futures=True)
                     break
-    if served_identity(teacher) != identity:
+    if reread_identity(teacher, "après le lot") != identity:
         raise ValueError("Les poids servis ont changé pendant la mesure")
     return failures
 

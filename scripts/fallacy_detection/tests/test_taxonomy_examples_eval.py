@@ -1,7 +1,9 @@
 """Contrats de l'évaluation hors invite des exemples de taxonomie."""
+import http.client
 import io
 import json
 import sys
+import urllib.error
 
 import pytest
 
@@ -292,6 +294,61 @@ def test_served_identity_rejects_missing_or_wrong_root(monkeypatch, root):
         E.served_identity(teacher)
 
 
+@pytest.mark.parametrize('exc,expected', [
+    (ConnectionResetError(), True),
+    (http.client.RemoteDisconnected(), True),
+    (urllib.error.URLError('connexion refusée'), True),
+    (TimeoutError(), True),
+    (urllib.error.HTTPError('http://hub/v1/models', 503, 'indisponible', {}, None), True),
+    (urllib.error.HTTPError('http://hub/v1/models', 429, 'saturé', {}, None), True),
+    (urllib.error.HTTPError('http://hub/v1/models', 401, 'clef refusée', {}, None), False),
+    (ValueError('Racine ou révision du modèle absente ou divergente'), False),
+])
+def test_transient_separates_a_cut_from_a_refusal(exc, expected):
+    assert E.transient(exc) is expected
+
+
+def cut_reader(readings, raises, cut_at):
+    """Relit l'identité ; lève `raises` aux relectures dont le rang (1-based) est dans `cut_at`."""
+    def served(teacher):
+        readings.append(teacher)
+        if len(readings) in cut_at:
+            raise raises
+        return IDENTITY
+    return served
+
+
+def test_reread_identity_waits_through_a_cut(monkeypatch):
+    readings, waits = [], []
+    monkeypatch.setattr(E, 'served_identity',
+                        cut_reader(readings, http.client.RemoteDisconnected(), [1, 2]))
+    monkeypatch.setattr(E, 'IDENTITY_SLEEP', waits.append)
+    assert E.reread_identity('prof', 'après le lot') == IDENTITY
+    assert readings == ['prof'] * 3
+    assert waits == [E.IDENTITY_BACKOFF, E.IDENTITY_BACKOFF * 2]
+
+
+def test_reread_identity_gives_up_after_the_last_wait(monkeypatch):
+    readings, waits = [], []
+    monkeypatch.setattr(E, 'served_identity', cut_reader(
+        readings, ConnectionResetError(), range(1, E.IDENTITY_ATTEMPTS + 1)))
+    monkeypatch.setattr(E, 'IDENTITY_SLEEP', waits.append)
+    with pytest.raises(ConnectionResetError):
+        E.reread_identity('prof', 'avant le lot')
+    assert len(readings) == E.IDENTITY_ATTEMPTS == len(waits) + 1
+    assert waits[0] == E.IDENTITY_BACKOFF and max(waits) == E.IDENTITY_BACKOFF_MAX
+
+
+def test_reread_identity_never_waits_on_a_divergence(monkeypatch):
+    readings, waits = [], []
+    monkeypatch.setattr(E, 'served_identity', cut_reader(
+        readings, ValueError('Racine ou révision du modèle absente ou divergente'), [1]))
+    monkeypatch.setattr(E, 'IDENTITY_SLEEP', waits.append)
+    with pytest.raises(ValueError, match='Racine'):
+        E.reread_identity('prof', 'après le lot')
+    assert len(readings) == 1 and waits == []
+
+
 class Teacher:
     """Répond toujours la première lettre ; `failure` simule un incident."""
 
@@ -392,6 +449,33 @@ def test_response_model_mismatch_stops_before_batch(tmp_path, monkeypatch, teach
         run(tmp_path, monkeypatch, '--limit', '10')
     assert teacher.calls == 1
     assert (tmp_path / 'checkpoint.jsonl').read_text(encoding='utf-8') == ''
+
+
+def test_cut_at_the_final_identity_read_keeps_the_count(tmp_path, monkeypatch, teacher):
+    def complete(self, prompt, **kwargs):
+        type(self).calls += 1
+        if type(self).calls > 1:
+            raise ConnectionResetError
+        return type('Reply', (), {'text': 'A', 'finish_reason': 'stop',
+                                  'response_model': 'test'})()
+    teacher.complete = complete
+    readings, waits = [], []
+    monkeypatch.setattr(E, 'served_identity',
+                        cut_reader(readings, http.client.RemoteDisconnected(), [2]))
+    monkeypatch.setattr(E, 'IDENTITY_SLEEP', waits.append)
+    with pytest.raises(RuntimeError, match='ConnectionResetError'):
+        run(tmp_path, monkeypatch, '--limit', '3')
+    assert len(readings) == 3 and waits == [E.IDENTITY_BACKOFF]
+    assert len((tmp_path / 'checkpoint.jsonl').read_text(encoding='utf-8').splitlines()) == 1
+
+
+def test_weights_changed_during_the_measure_still_stop(tmp_path, monkeypatch, teacher):
+    readings = []
+    monkeypatch.setattr(E, 'served_identity', lambda teacher_: (
+        readings.append(teacher_) or (IDENTITY if len(readings) == 1 else dict(IDENTITY, root='/autre'))))
+    with pytest.raises(ValueError, match='changé pendant la mesure'):
+        run(tmp_path, monkeypatch, '--limit', '1')
+    assert len(readings) == 2
 
 
 def test_other_announced_alias_is_stored(tmp_path, monkeypatch, teacher):
