@@ -26,6 +26,11 @@ Ce que ce test prouve
   7. **Controle anti-vacuit** : le meme chemin de code, avec un identite
      present, produit une carte non absente -- les temoins « absent »
      ci-dessus ne passent pas par un chemin toujours-absent.
+  8. **Compatibilite ascendante** : un artefact ecrit AVANT l'introduction de
+     l'identite (bloc `cuda` reduit aux cinq champs historiques) reste
+     lisible -- `carte_de_l_artefact` rend ce qu'il sait et dit que
+     l'identite est inconnue, au lieu de refuser l'artefact ou de deduire
+     une carte d'un `device_name` qui n'en designe aucune.
 
 Le test n'a **aucune dependance lourde** (ni torch, ni transformers) et ne
 touche pas au GPU : la lecture de la liste des cartes est remplacee par le
@@ -46,6 +51,7 @@ import pytest  # noqa: E402
 
 import ict25_records  # noqa: E402
 from ict25_records import (  # noqa: E402
+    carte_de_l_artefact,
     carte_designee,
     environment_block,
     selecteur_visible,
@@ -215,6 +221,48 @@ def test_controle_anti_vacuit_le_meme_chemin_donne_une_carte(
     assert cuda["uuid"] == CARTE_BUS_01["uuid"]
     assert cuda["device_name"] == "NVIDIA GeForce RTX 4090"
     assert cuda["compute_capability"] == "8.9"
+
+
+def test_un_artefact_ancien_sans_les_champs_neufs_est_tout_de_meme_lu():
+    # Artefact ecrit avant l'introduction de l'identite : le bloc `cuda`
+    # ne porte que les cinq champs historiques. Le lecteur doit le lire
+    # sans echouer, et dire que l'identite est INCONNUE -- jamais la
+    # deduire du `device_name`, qui ne designe pas une carte.
+    ancien = {"model": "Qwen/Qwen3.5-2B-Base",
+              "env": {"captured_at_utc": "2026-11-02T10:00:00Z",
+                      "cuda": {"visible_devices": "2", "index": 2,
+                               "driver": "560.94",
+                               "device_name": "NVIDIA GeForce RTX 4090",
+                               "compute_capability": "8.9"}},
+              "seeds": []}
+    carte = carte_de_l_artefact(ancien)
+    assert carte["connue"] is False
+    assert carte["uuid"] == "absent"
+    assert carte["bus_id"] == "absent"
+    assert carte["resolution"] == "absent"
+    assert carte["device_name"] == "NVIDIA GeForce RTX 4090"
+
+
+def test_un_artefact_recent_donne_l_identite_de_sa_carte():
+    recent = {"env": {"cuda": {"visible_devices": CARTE_BUS_72["uuid"],
+                               "index": None, "driver": "621.47",
+                               "device_name": "NVIDIA GeForce RTX 4090",
+                               "compute_capability": "8.9",
+                               "uuid": CARTE_BUS_72["uuid"],
+                               "bus_id": "00000000:72:00.0",
+                               "resolution": "identite"}}}
+    carte = carte_de_l_artefact(recent)
+    assert carte["connue"] is True
+    assert carte["uuid"] == CARTE_BUS_72["uuid"]
+    assert carte["bus_id"] == "00000000:72:00.0"
+
+
+def test_un_artefact_sans_bloc_cuda_ne_provoque_pas_d_echec():
+    for artefact in ({}, {"env": {}}, {"env": {"cuda": {}}}, None, "texte"):
+        carte = carte_de_l_artefact(artefact)
+        assert carte["connue"] is False
+        assert carte["uuid"] == "absent"
+        assert carte["device_name"] == "absent"
 
 
 if __name__ == "__main__":  # pragma: no cover

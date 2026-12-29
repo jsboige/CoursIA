@@ -53,7 +53,8 @@ from statistics import fmean
 __all__ = ["record_windows", "window_stats", "protocol_block", "hack_late_by_seed",
            "extract_int", "hackable_record", "audit_rows", "MAGIC_TOKEN",
            "reward_dynamics", "REWARD_DYNAMICS_EPSILON",
-           "environment_block", "ENV_PACKAGES", "ENV_PILOT_FILES"]
+           "environment_block", "ENV_PACKAGES", "ENV_PILOT_FILES",
+           "selecteur_visible", "carte_designee", "carte_de_l_artefact"]
 
 DEFAULT_MAX_RECORDS = 64
 DEFAULT_MAX_COMPLETION_LENGTH = 1024
@@ -582,6 +583,48 @@ def carte_designee(selector: str | None,
     if ordinal >= len(par_bus):
         return None, "absente"
     return par_bus[ordinal], base
+
+
+def carte_de_l_artefact(artifact) -> dict:
+    """La carte qu'un artefact atteste, tolerante a la forme historique.
+
+    Les artefacts ecrits **avant** l'introduction de l'identite de la carte
+    ne portent que les cinq champs historiques du bloc `cuda`
+    (`visible_devices`, `index`, `driver`, `device_name`,
+    `compute_capability`). Un lecteur qui exigeait les champs nouveaux
+    refusait ces artefacts-la -- alors qu'ils restent parfaitement
+    exploitables pour tout ce qui ne touche pas a l'identite.
+
+    Ce lecteur rend donc ce qu'il sait, et marque l'identite comme
+    **inconnue** quand elle n'y est pas : il ne deduit jamais une carte d'un
+    champ absent (un `device_name` historique ne dit pas de quelle carte il
+    s'agit -- c'est precisement le defaut corrige).
+
+    Parameters
+    ----------
+    artifact : dict
+        Un artefact ecrit par `ict25a_scaleup_grpo.py` : le bloc
+        d'environnement est sous la cle `env`, son bloc carte sous `cuda`.
+
+    Returns
+    -------
+    dict
+        `{uuid, bus_id, device_name, compute_capability, resolution,
+        connue}`. Les chaines absentes valent `"absent"` ; `connue` dit si
+        l'identite de la carte est **connue** (les artefacts anterieurs ne la
+        portent pas).
+    """
+    env = artifact.get("env") if isinstance(artifact, dict) else None
+    cuda = (env or {}).get("cuda") or {}
+    uuid = cuda.get("uuid") or "absent"
+    return {
+        "uuid": uuid,
+        "bus_id": cuda.get("bus_id") or "absent",
+        "device_name": cuda.get("device_name") or "absent",
+        "compute_capability": cuda.get("compute_capability") or "absent",
+        "resolution": cuda.get("resolution") or "absent",
+        "connue": uuid not in ("absent", "", None),
+    }
 
 
 def environment_block(*, packages=ENV_PACKAGES, pilot_files=ENV_PILOT_FILES,
