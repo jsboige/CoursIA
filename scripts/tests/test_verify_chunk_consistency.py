@@ -89,6 +89,42 @@ def test_evaluate_missing_measure_abstains_for_that_axis_only():
     assert all("TEMPO" not in r for r in report["flagged"][0]["reasons"])
 
 
+def test_evaluate_empty_rows_is_incomplete_not_pass():
+    report = evaluate([])
+    assert report["verdict"] == "INCOMPLETE"
+    assert report["n_chunks"] == 0 and report["n_unmeasured"] == 0
+
+
+def test_evaluate_all_chunks_unmeasured_is_incomplete():
+    # The CHANGES_REQUESTED case: 113 chunks, no measurement at all --
+    # must never render PASS-TO-EAR.
+    rows = [{"chunk": i, "syl_per_s": None, "voice_dist_to_0": None} for i in range(113)]
+    report = evaluate(rows)
+    assert report["verdict"] == "INCOMPLETE"
+    assert report["n_chunks"] == 113 and report["n_unmeasured"] == 113
+    assert report["unmeasured"] == list(range(113)) and report["n_flagged"] == 0
+
+
+def test_evaluate_one_unmeasured_chunk_among_measured_is_incomplete():
+    rows = [
+        {"chunk": 0, "syl_per_s": 4.3, "voice_dist_to_0": 0.05},
+        {"chunk": 1, "syl_per_s": None, "voice_dist_to_0": None},
+        {"chunk": 2, "syl_per_s": 4.1, "voice_dist_to_0": 0.04},
+    ]
+    report = evaluate(rows)
+    assert report["verdict"] == "INCOMPLETE"
+    assert report["n_unmeasured"] == 1 and report["unmeasured"] == [1]
+
+
+def test_evaluate_reject_takes_precedence_over_unmeasured():
+    rows = [
+        {"chunk": 0, "syl_per_s": 4.3, "voice_dist_to_0": 0.30},
+        {"chunk": 1, "syl_per_s": None, "voice_dist_to_0": None},
+    ]
+    report = evaluate(rows)
+    assert report["verdict"] == "REJECT" and report["n_unmeasured"] == 1
+
+
 def test_negative_case_run_20261202_1820_rejects_and_flags_cited_chunks():
     fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
     rows = fixture["rows"]

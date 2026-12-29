@@ -40,6 +40,11 @@ a positive case before any extract is sent -- see ``#17586`` step 3)
 
 Any flagged chunk -> ``REJECT``. A healthy single-reference render should
 flag none; the step-3 extract is the positive control that must prove it.
+A chunk with *no* measurement at all (both axes ``None``) -- or an empty
+input -- renders ``INCOMPLETE``, never ``PASS-TO-EAR``: an unmeasured
+chapter is not a consistent one. A single missing axis still abstains for
+that axis only (the other axis is still judged); REJECT takes precedence
+over INCOMPLETE.
 
 CLI::
 
@@ -162,13 +167,18 @@ def align_chunks(chunks: Sequence[str], words: Sequence[Dict]) -> List[Dict]:
 # --- Gate decision -----------------------------------------------------------
 def evaluate(rows: Sequence[Dict], voice_max: float = VOICE_DIST_MAX,
              syl_min: float = SYL_PER_S_MIN, syl_max: float = SYL_PER_S_MAX) -> Dict:
-    """Decide REJECT/PASS-TO-EAR from per-chunk measurement rows.
+    """Decide REJECT / INCOMPLETE / PASS-TO-EAR from per-chunk measurement rows.
 
-    Each row needs ``chunk``, ``syl_per_s`` and ``voice_dist_to_0``; missing
-    values abstain for that axis (never silently pass the other axis).
-    ``REJECT`` iff at least one chunk is flagged on either axis.
+    Each row needs ``chunk``, ``syl_per_s`` and ``voice_dist_to_0``; a
+    missing value abstains for that axis (never silently pass the other
+    axis). A row with *both* axes missing is unmeasured. ``REJECT`` iff at
+    least one chunk is flagged on either axis; otherwise ``INCOMPLETE``
+    iff any chunk is unmeasured (or there are no rows at all) -- an
+    unmeasured chapter must never render ``PASS-TO-EAR``; otherwise
+    ``PASS-TO-EAR``.
     """
     flagged: List[Dict] = []
+    unmeasured: List[int] = []
     for row in rows:
         reasons: List[str] = []
         vd = row.get("voice_dist_to_0")
@@ -179,11 +189,21 @@ def evaluate(rows: Sequence[Dict], voice_max: float = VOICE_DIST_MAX,
             reasons.append(f"TEMPO syl/s={syl:.3f} outside [{syl_min}, {syl_max}]")
         if reasons:
             flagged.append({"chunk": row["chunk"], "reasons": reasons})
+        elif vd is None and syl is None:
+            unmeasured.append(row["chunk"])
+    if flagged:
+        verdict = "REJECT"
+    elif unmeasured or not rows:
+        verdict = "INCOMPLETE"
+    else:
+        verdict = "PASS-TO-EAR"
     return {
-        "verdict": "REJECT" if flagged else "PASS-TO-EAR",
+        "verdict": verdict,
         "n_chunks": len(rows),
         "n_flagged": len(flagged),
         "flagged": flagged,
+        "n_unmeasured": len(unmeasured),
+        "unmeasured": unmeasured,
         "thresholds": {"voice_dist_max": voice_max, "syl_per_s_min": syl_min,
                        "syl_per_s_max": syl_max},
     }
@@ -261,12 +281,13 @@ def main() -> int:
     report = {"wav": str(args.wav), "text": str(args.text), "rows": rows,
               **evaluate(rows)}
     print(json.dumps({k: report[k] for k in
-                      ("verdict", "n_chunks", "n_flagged", "flagged", "thresholds")},
+                      ("verdict", "n_chunks", "n_flagged", "flagged",
+                       "n_unmeasured", "unmeasured", "thresholds")},
                      ensure_ascii=False, indent=2))
     if args.json:
         args.json.write_text(json.dumps(report, ensure_ascii=False, indent=1),
                              encoding="utf-8")
-    return 1 if report["verdict"] == "REJECT" else 0
+    return 1 if report["verdict"] == "REJECT" else (2 if report["verdict"] == "INCOMPLETE" else 0)
 
 
 if __name__ == "__main__":
