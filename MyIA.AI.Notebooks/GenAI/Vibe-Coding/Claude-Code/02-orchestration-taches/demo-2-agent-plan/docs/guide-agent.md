@@ -61,7 +61,7 @@ Plan d'authentification complet.
 
 ### "Comment savoir si j'ai besoin d'un plan ?"
 
-Règle simple : si la tâche touche plus de 3 fichiers ou introduit un nouveau concept, planifiez.
+Règle simple : si la tâche touche plusieurs fichiers ou introduit un nouveau concept, planifiez.
 
 ### "Le plan est-il toujours respecté ?"
 
