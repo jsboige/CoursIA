@@ -32,7 +32,7 @@ La version 2 applique ce repli. Elle dit :
 
 `scripts/sudoku/core/corpus.py::search_effort` mesure l'**effort de recherche** d'une grille : le nombre de branches `(case, chiffre)` essayées par la recherche MRV avant de trouver la première solution. Zéro signifie que la propagation seule suffit.
 
-Cet instrument n'est pas neuf pour la série : c'est lui qui calibre les paliers du corpus certifié (`scripts/generate_certified_corpus.py`) — `facile = 0` décision, `moyen = 1..9`, `difficile ≥ 10`. Le générateur **rejette** une grille dont l'effort mesuré sort de la bande de son palier : l'échelle des paliers est donc déjà une échelle de décisions de retour arrière, et elle est reproductible par le code du dépôt.
+Cet instrument n'est pas neuf pour la série : c'est lui qui calibre les paliers du corpus certifié (`MyIA.AI.Notebooks/Sudoku/scripts/generate_certified_corpus.py`) — `facile = 0` décision, `moyen = 1..9`, `difficile ≥ 10`. Le générateur **rejette** une grille dont l'effort mesuré sort de la bande de son palier : l'échelle des paliers est donc déjà une échelle de décisions de retour arrière, et elle est reproductible par le code du dépôt.
 
 ### 2.2 Ce que l'échelle est, et ce qu'elle n'est pas
 
@@ -59,7 +59,7 @@ Les strates sont définies par l'échelle, jamais par le comportement de `R` : d
 ## 3. Le corpus, fixé avant l'exécution (L0.c)
 
 - **Corpus** : les six fichiers de `MyIA.AI.Notebooks/Sudoku/Puzzles/`, lus tels qu'ils sont sur `main` au moment de l'étiquetage. Chaque grille est identifiée par le nom de son corpus, son index et le `sha256` de la chaîne de 81 caractères.
-- **Étiquetage** : produit par `scripts/frontier_v2.py label`, qui écrit le manifeste `MyIA.AI.Notebooks/Sudoku/Puzzles/effort_labels.csv` — une ligne par grille, avec son empreinte, son effort mesuré et sa bande.
+- **Étiquetage** : produit par `MyIA.AI.Notebooks/Sudoku/scripts/frontier_v2.py label`, qui écrit le manifeste `MyIA.AI.Notebooks/Sudoku/Puzzles/effort_labels.csv` — une ligne par grille, avec son empreinte, son effort mesuré et sa bande.
 - **Ordre** : le manifeste est committé **avant** toute exécution de l'étude. L'étude lit le manifeste committé ; elle ne réétiquette pas.
 - **Exclusions, et aucune autre** (v1 §7.5) : lignes vides ou de commentaire ; doublons exacts (un exemplaire conservé, compté) ; grilles sans solution unique, écartées par l'oracle et comptées ; traces refusées par `verify_trace`, comptées et publiées. **Aucune grille n'est retirée pour son résultat.**
 - **Échantillonnage** : toutes les grilles d'une strate (aucune strate n'atteint 400 grilles).

@@ -548,7 +548,7 @@ def _rendre(rapport: Dict[str, object]) -> str:
     lignes.append("# Frontiere de l'inference pure sur les corpus du depot, "
                   "triee par effort mesure")
     lignes.append("")
-    lignes.append("Resultat de `scripts/frontier_v2.py study`, protocole v2 "
+    lignes.append("Resultat de `MyIA.AI.Notebooks/Sudoku/scripts/frontier_v2.py study`, protocole v2 "
                   "(`docs/research/sudoku-frontiere-inference-v2-protocole.md`). "
                   "Ce resultat n'est pas un test des niveaux 13 a 15 : l'echelle "
                   "des quinze niveaux n'est pas dans le depot.")
