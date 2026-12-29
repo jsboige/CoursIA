@@ -276,6 +276,9 @@ def test_workflow_targets_match_manifest():
         "RepeatedGames", "RepeatedGames_en",
         "RepeatedGames.Discounting", "RepeatedGames.Discounting_en",
         "RepeatedGames.GrimTrigger", "RepeatedGames.GrimTrigger_en",
+        # Passe 36 (#1453) : Panel.lean vit dans le lac dynamics et porte les
+        # cibles d'axiomes RepeatedGames.Panel et RepeatedGames.Panel_en.
+        "RepeatedGames.Panel", "RepeatedGames.Panel_en",
         "RepeatedGames.Perfect", "RepeatedGames.Perfect_en",
         "RepeatedGames.Stage", "RepeatedGames.Stage_en",
     }

@@ -1,7 +1,7 @@
 - name: "ICT-19b-EnjeuBattery-Raffinement C#"
   family: IIT/ICT-Series
-  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19b-EnjeuBattery-Raffinement-Python.ipynb
-  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19b-EnjeuBattery-Raffinement-CSharp.ipynb
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15b-EnjeuBattery-Raffinement-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15b-EnjeuBattery-Raffinement-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Pair solver-free by design: the ICT-19b notebook uses a hand-written Gray-Scott model and pedagogical S1/S3 dynamics on both sides; no external production engine is required or bypassed."

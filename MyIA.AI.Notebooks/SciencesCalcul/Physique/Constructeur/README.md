@@ -35,6 +35,12 @@ Après le chapitre 01, comparez le retournement d'un bit, sa remise à zéro et 
 
 Comparez la matrice de Gram avant et après une copie, puis opposez une base orthogonale à deux états non orthogonaux. Le copieur classique réussit sur les états de base et intrique $|+\rangle$ ; la borne de Helstrom mesure la distinguabilité des deux paires. Trois exercices portent sur les images de CNOT, le test à trois états et la fidélité après copie.
 
+### Constructeur-05 — Exclure un état : le théorème de Pusey, Barrett et Rudolph
+
+[Python](Constructeur-05-Exclusion-Etats-PBR-Python.ipynb)
+
+Après le chapitre 04, demandez si une mesure peut exclure à tous les coups l'une de deux préparations d'un qubit décrites par des états non orthogonaux. Le carnet montre par le calcul que rien ne l'exclut sur un seul système, construit sur deux systèmes la mesure dont chaque issue exclut une paire de préparations, puis suit le circuit de l'article jusqu'à son seuil et regarde ce que les zéros deviennent sous un petit bruit. Un contre-modèle décrit l'état comme une connaissance et montre ce que le théorème laisse ouvert. Trois exercices portent sur la probabilité interdite, l'argument ontique et la frontière en nombre de systèmes.
+
 ### Autour de 01 : le témoin de non-classicité
 
 Le carnet simule l'idée d'un test proposé pour la gravité. Deux sondes quantiques n'interagissent que par un médiateur. Si elles ressortent intriquées, le médiateur ne peut pas être classique. La cellule mesure l'intrication par la négativité : `0.500` avec un médiateur quantique, `0.000` avec un médiateur classique. Entre les deux, la négativité décroît de `0.318` à `0.038` quand la part classique du médiateur passe de 0,25 à 0,75.
@@ -85,11 +91,15 @@ L'environnement commun aux sous-séries est décrit dans la section « Installat
 
 **Tests proposés.** L'article *Tests of constructor theory* (arXiv:2606.07352) recense les expériences envisagées, dont celle que le carnet simule.
 
+**L'état quantique est-il une connaissance ?** [Constructeur-05](Constructeur-05-Exclusion-Etats-PBR-Python.ipynb) suit le théorème de Pusey, Barrett et Rudolph : si deux préparations d'un même système pouvaient laisser le même état de réalité, alors, sur plusieurs systèmes préparés indépendamment, une mesure jointe prédirait un résultat de probabilité nulle que ce modèle devrait parfois donner. Le carnet calcule cette mesure, ce qu'elle devient sous un petit bruit, et un contre-modèle où l'état est une connaissance, qui renonce à l'indépendance des préparations. Il rapproche ensuite ce calcul du principe IX de Deutsch et Marletto, selon qui deux attributs intrinsèques disjoints sont discernables sur un ensemble d'instances ; ce rapprochement est le sien, l'article ne cite pas le théorème.
+
 ## Ressources — tous niveaux
 
 - D. Deutsch, *The Philosophy of Constructor Theory*, Synthese 190(18), 2013 — [arXiv:1210.7439](https://arxiv.org/abs/1210.7439).
 - D. Deutsch, C. Marletto, *The Constructor Theory of Information*, Proc. R. Soc. A 471(2174), 2015 — [arXiv:1405.5563](https://arxiv.org/abs/1405.5563).
 - C. Marletto, D. Deutsch et coll., *Tests of constructor theory*, 2026 — [arXiv:2606.07352](https://arxiv.org/abs/2606.07352).
+- M. F. Pusey, J. Barrett, T. Rudolph, *The quantum state cannot be interpreted statistically*, 2011 — [arXiv:1111.3328](https://arxiv.org/abs/1111.3328).
+- P. G. Lewis, D. Jennings, J. Barrett, T. Rudolph, *The quantum state can be interpreted statistically*, 2012 — [arXiv:1201.6554](https://arxiv.org/abs/1201.6554).
 - Site du projet : <https://www.constructortheory.org/>.
 
 [↑ Physique](../README.md) · [Catalogue du dépôt](../../../../COURSE_CATALOG.generated.md)
