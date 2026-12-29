@@ -1,7 +1,7 @@
-- name: "ICT-Greffe2 Espace Atteignable"
+- name: "ICT-30b Espace Atteignable"
   family: IIT/ICT-Series
-  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb
-  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Solver-free by design : le banc est un moteur STRIPS jouet (copie declaree de Planners-5c des deux cotes, reecrite sur la seule BCL en C#). Aucun solveur externe canonique : les deux cotes rejouent la meme BFS budjetee sur le meme domaine deux-rives-un-gouffre et recomptent les memes espaces atteignables."

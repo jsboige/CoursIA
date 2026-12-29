@@ -1,4 +1,4 @@
-# Conformité différentielle de ICT-Greffe2-EspaceAtteignable (portage Rust nb_coder).
+# Conformité différentielle de ICT-30b-EspaceAtteignable (portage Rust nb_coder).
 #
 # Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
 # des carnets : correspondance par index de cellule (le portage garde la
@@ -9,11 +9,11 @@
 # déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
 # divergence est un écart d'API documenté : le fichier n'est jamais
 # réécrit par l'outil une fois présent.
-- name: "ICT-Greffe2-EspaceAtteignable"
+- name: "ICT-30b-EspaceAtteignable"
   family: "IIT/ICT-Series"
-  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Python.ipynb
-  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe2-EspaceAtteignable-Rust.ipynb
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb
   measures:
     - id: c4_text
       description: "Sortie de la cellule 4, texte identique au jumeau Python"
