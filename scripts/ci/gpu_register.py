@@ -692,11 +692,11 @@ def mesurer(gpu_index: int = 2, disque: str = "D:/",
     **refus** : l'echange physique a eu lieu entre la resolution et la
     mesure, et l'admission doit s'arreter la.
     """
-    if gpu_uuid:
+    if gpu_uuid is not None:
         gpu_index = resoudre_index_par_uuid(gpu_uuid)
     pair = lire_paire()
     used, total, bus, processus, util, clients_dda, uuid = lire_gpu(gpu_index)
-    if gpu_uuid and uuid != gpu_uuid:
+    if gpu_uuid is not None and uuid != gpu_uuid:
         raise RuntimeError(
             f"la carte mesuree ({uuid}) n'est pas la carte demandee "
             f"({gpu_uuid}) : l'identite a change entre la resolution et la "

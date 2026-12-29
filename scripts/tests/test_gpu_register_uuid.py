@@ -225,6 +225,19 @@ def test_la_cli_refusee_publie_un_refus_et_non_un_registre(monkeypatch, capsys):
     assert "Registre GPU" not in capture.out
 
 
+def test_la_cli_refuse_un_uuid_vide_sans_repli_sur_index(monkeypatch, capsys):
+    """Un UUID fourni mais vide ne peut pas se rabattre sur l'index par defaut."""
+    appels = simuler_machine(monkeypatch, [CARTE_AUTRE, CARTE_BONNE])
+    code = mod.main(["--gpu-uuid", ""])
+    capture = capsys.readouterr()
+    assert code == 2
+    assert "REFUS" in capture.err
+    assert "Registre GPU" not in capture.out
+    # Seule la resolution d'identite est faite; aucun GPU n'est mesure par index.
+    assert len(appels) == 1
+    assert "--query-gpu=uuid,index" in appels[0]
+
+
 # --------------------------------------------------------------------------
 # Le controle anti-vacuite : le refus vient de l'identite, pas du harnais
 # --------------------------------------------------------------------------
