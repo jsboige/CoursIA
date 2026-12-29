@@ -1,0 +1,16 @@
+date: '2026-12-28'
+by: myia-po-2025:CoursIA
+python_sha: 48df2e3ad03d4403d2961e4547cc367bdf6d2e3e
+csharp_sha: ab9cf78b8ad9f07cb3b46f0c83ee8c0d715d553f
+content_python_sha: a9e8311ce0972728a400af76ad922fbd7754c1a6dc4a480f720d1cf57393161d
+content_csharp_sha: 0143e9d748f21ecae707eec0c2148ae1ec073aaf6e168e3dd3295f9627d980da
+rust_sha: c96e35b6cc6181c75fd0693de548614f010b54af
+content_rust_sha: 853639e04301230320bccf4a78cd3506e0f918ee331a20806880602024083eee
+reason: 'Revue de la PR #35207 (reserve P2-1) : le jumeau Rust seul change, cellule
+  41 -- trois assertions ajoutees (r copies passent sous 1/2 et r-1 non ; copies du
+  temoin <= copies de la borne <= copies du lemme 3.8 ; copies de la borne croissantes
+  en q), carnet reexecute en place sous evcxr (20 cellules de code, 0 erreur) ; la
+  sortie de la cellule 41 est identique octet pour octet, seule la duree de la cellule
+  44 change. Python et C# inchanges depuis l''attestation 0020 (blobs identiques).
+  Relu cellule par cellule.'
+audit_kind: manual

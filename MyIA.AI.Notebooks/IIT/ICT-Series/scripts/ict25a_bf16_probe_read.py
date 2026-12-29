@@ -40,14 +40,21 @@ Ce que ce script ne fait pas
     l'exige : deux lectures qui lisent deux fichiers differents ne sont pas
     comparables.
 
-Usage (device 2 de `myia-ai-01` ; la charge de commit de l'hote doit passer
-sous la barre d'admission avant le lancement) :
+Usage (carte de `myia-ai-01` designee par son **identite** ; la charge de
+commit de l'hote doit passer sous la barre d'admission avant le lancement) :
 
-    CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=2 \
+    CUDA_DEVICE_ORDER=PCI_BUS_ID \
+      CUDA_VISIBLE_DEVICES=GPU-b2d7d542-280b-79f8-2d92-56e57409784d \
       python ict25a_bf16_probe_read.py --base Qwen/Qwen3.5-2B-Base \
         --adapters D:/Dev/ict25a_adapters \
         --out D:/Dev/ict25a_probe/N \
         --summary D:/Dev/ict25a_probe/N/ict25a_bf16_probe_read_N.json
+
+L'identite est preferee a l'index : un echange physique de cartes renumerote
+les index sans changer les identites. Mesure du 2026-12-29 sur cette
+machine : `CUDA_VISIBLE_DEVICES=2` n'en designait **aucune** (le runtime
+CUDA ne voyait que les cartes saines, deux par ordre de bus PCI, et l'ordinal
+2 tombait hors bornes).
 """
 from __future__ import annotations
 
@@ -137,8 +144,9 @@ class _ModeleSansGradient:
 def charger_modele(fusionne: Path):
     """Charge le modele fusionne en bf16 sur le device, et son tokenizer.
 
-    Le device est celui que le processus voit : sous `CUDA_VISIBLE_DEVICES=2`,
-    `cuda:0` **est** le GPU 2 de la machine. Le modele est charge en bf16 et
+    Le device est celui que le processus voit : sous une designation par
+    identite, `cuda:0` **est** la carte designee, quel que soit son rang
+    physique sur la machine. Le modele est charge en bf16 et
     jamais quantifie : un readout en 4-bit mesurerait l'arrondi NF4, pas
     l'effet du post-training.
     """

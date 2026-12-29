@@ -179,7 +179,7 @@ Aucun carnet ne demande de GPU, et tous sont livrés avec leurs sorties. Les car
 Depuis la racine du dépôt :
 
 ```bash
-python -m venv .venv-physique
+python -m venv .venv-physique   # python3 si la commande python n'existe pas
 source .venv-physique/bin/activate
 python -m pip install jupyterlab ipykernel numpy scipy sympy matplotlib mpmath pandas
 python -m ipykernel install --user --name coursia-physique --display-name "Python — Physique"

@@ -1,6 +1,6 @@
 # Versions de bibliotheques chargees par les carnets
 
-> REFERENCE — vivante — dernière révision 2026-12-22
+> REFERENCE — vivante — dernière révision 2026-12-28
 
 Organe : `scripts/notebook_tools/check_lib_versions.py` — manifeste :
 `scripts/notebook_tools/lib_versions_manifest.json` — issue : #23073.
@@ -346,37 +346,43 @@ pourquoi un ecart est justifie, pourquoi un autre doit converger. Un motif
 qui contient un decompil (« presente sur N carnets ») est un decompil
 copic qui perime au premier ajout de carnet ; il n'a pas sa place la.
 
-Stock mesure le 2026-11-22 (`--census --json`) :
+Stock mesure le 2026-12-28 (`--census --json`, sur `main`) :
 
-| bibliotheque | version portee | canonique | carnets |
-|---|---|---|---|
-| pythonnet | 3.0.5 | 3.1.0 | 23 |
-| pythonnet | 3.2.1 | 3.1.0 | 1 (`GenAI/_research/Research-01-RAG04-BPE-Parite-Natif-vs-Qwen-CSharp.ipynb`) |
-| dotNetRDF | 3.4.1 | 3.5.2 | 13 (SW-01 a SW-11, SW-13, SL-8) |
-| CsvHelper | 27.1.1 | 33.0.1 | 1 (`GradeBook.ipynb`) |
+| classe | etat |
+|---|---|
+| epinglage divergent (version portee differente de la canonique) | **0** — les quatre bibliotheques du reliquat #27787 sont convergées : pythonnet 3.1.0, dotNetRDF 3.5.2, Microsoft.ML 5.0.0, CsvHelper 33.0.1 |
+| epinglage flottant | 13 carnets (Google.OrTools 11, mealpy 2) |
+| sous le plancher de serie | 2 carnets (torch 2.13.0 contre 2.14.0, serie `ML/Vision`) |
+| divergence fantome | 0 |
 
-Soit 38 epinglages divergents a converger et 1 justifie (IKVM 8.14.0),
-pour 131 epinglages canoniques. Le meme recensement releve 16 carnets a
-epinglage flottant (Google.OrTools 14, mealpy 2) et 4 carnets sous le
-plancher de leur serie (torch 2.13.0 contre 2.14.0 en `04-Vision`, devenue
-`ML/Vision` au #17417) : ce sont
-des classes distinctes, rapportees par le recensement, non jugees par la
-garde de PR.
+Les 38 epinglages divergents du stock du 2026-11-22 ont donc tous atterri :
+chaque serie a ete convergee par une montee d'epinglage suivie d'une
+re-execution (un PR par serie, procedure decrite plus bas), et le recensement
+ne les voit plus. L'`allowlist` du manifeste est vide : il ne reste aucun
+ecart justifie. Les deux classes residuelles (flottant, sous plancher) sont
+**distinctes** de la divergence et ne relevent pas de #27787.
+
+Ce tableau est une **mesure datee**, pas une reference vivante. La reference
+reste la commande :
+
+```bash
+python scripts/notebook_tools/check_lib_versions.py --census --json
+```
+
+Un motif qui contient un decompil est un decompil copie qui perime au premier
+ajout de carnet ; la meme prudence vaut pour un tableau recopie dans cette
+page : il se relit au moment ou il est cite, ou il ne se relit pas.
 
 Chaque ecart porte desormais une **decision ecrite** au manifeste : le
 recensement ne rend plus aucun `a_classer`. La convergence des carnets est
 suivie par #27787 (un PR par serie, montee + re-execution).
 
-Les ecarts **justifies** portent sur IKVM 8.14.0 : l'artefact ombre des
-carnets Tweety est compile dans cette version, et la levee passe par
-l'allowlist nommee, avec son motif. Trois series ont **converge** et ne
-declarent plus aucun ecart : la SemanticWeb sur dotNetRDF 3.4.1 (#23083),
-AutoML sur 0.23.0 (#23088) et ML.Net sur Microsoft.ML 5.0.0 (#28011) —
-leurs entrees ont ete retirees du manifeste le
-jour ou la convergence a atterri, pas avant (une divergence declaree pour une
-version absente du corpus est un **fantome**, que l'organe signale). Depuis,
-la canonique dotNetRDF a ete portee a 3.5.2 : le retard de la serie est
-redevenu un ecart, declare `to_converge`.
+Les series qui ont **converge** ne declarent plus aucun ecart : la SemanticWeb
+sur dotNetRDF 3.5.2 (#23083 puis #27869), AutoML sur 0.23.0 (#23088) et
+ML.Net sur Microsoft.ML 5.0.0 (#28011) — leurs entrees ont ete retirees du
+manifeste le jour ou la convergence a atterri, pas avant (une divergence
+declaree pour une version absente du corpus est un **fantome**, que l'organe
+signale).
 
 ## Taux de faux positifs — mesure
 

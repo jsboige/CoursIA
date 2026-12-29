@@ -79,6 +79,10 @@ Le `metrics.json` est enrichi en place par `measure_3asr.py` :
 - `omissions` : segments ≥ 3 mots absents de ≥ 2 ASR sur 3, avec liste des ASR où l'absence est constatée.
 - `prosody` : à mesurer par `verify_prosody.py` (gate pré-UAT ne dépend pas que de WER).
 
+### Pourquoi l'alignement complète le WER
+
+Le WER résume insertions, suppressions et substitutions sur toute la référence; il ne localise pas à lui seul un passage important qui a disparu. Le contrôle d'omissions aligne séparément chaque hypothèse ASR, puis ne retient que les passages supprimés d'au moins trois mots qui se recouvrent dans au moins deux transcripteurs. Une substitution ne suffit donc pas à créer une alerte, et deux transcripteurs peuvent aussi partager la même erreur. Pour interpréter un signalement, relisez ensemble le texte de référence, les hypothèses complètes et le son; le vote sert à prioriser l'écoute, pas à certifier le rendu.
+
 ## Verdict attendu vs. mesure c.1462
 
 | Mesure | c.1462 | Re-rendu attendu |

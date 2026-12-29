@@ -1,0 +1,12 @@
+date: '2026-12-27'
+by: myia-po-2026:CoursIA
+python_sha: 339a933dffdd5f5ff122a26b00c948dc3ea3d849
+csharp_sha: bc4de45bcf282c8c908a9f6f98da8d286cbbfa0b
+content_python_sha: 568b34c0de9d1d2f92314397121653d5ff6b06d973578a2ef3a0833672c27f59
+content_csharp_sha: 0f297f371888b46af2c421e0454e1dafd848eed87db9afb1249b273865c4c915
+reason: 'Lecture origin/main -> tete sur les JSON parses : cotes Python et C# en drift,
+  2 cellules markdown par cote (indices 0 et 41), liens GOL-01 reecrits ../../../SymbolicAI/Lean/JeuDeLaVie/GOL-01-Regles-Vie-Lean-Python.ipynb
+  -> ../../Informatique/Automata/GOL-01-Regles-Vie-Lean-Python.ipynb, 3 occurrences
+  par cote (#29533) ; 0 cellule de code, 0 sortie, 0 execution_count, 42 -> 42 cellules
+  par cote. Parite semantic inchangee : le contenu des cellules de code est byte-identique.'
+audit_kind: manual
