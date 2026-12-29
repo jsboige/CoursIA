@@ -15,6 +15,18 @@ gate stays importable and testable without the LLM stack (stdlib-only besides
 ``p6_routing``, mirroring the ``p4_final_verify.py`` pattern). Gate semantics
 (keyless-by-design localhost, empty base_url refusal) are unchanged from the
 #1453 gate — #18709 only widens their reach to the inner launcher.
+
+Contract, pinned by ``tests/test_provider_gate_35688.py`` (#35688):
+
+* the gate checks PRESENCE, never validity — no request is ever sent to a
+  provider, so a key that is set but expired or revoked passes here and
+  fails at the first call (``GATE_CHECK`` names that semantic);
+* ``--provider`` fills the ``reasoning`` role ONLY — it is not a global
+  default: coordinator/tactic stay on ``openrouter``, search/critic follow
+  the P6 pin and fast comes from ``--local-provider`` unless a per-role
+  override is passed;
+* ``format_routing_summary`` renders the resolved map as one deterministic
+  ``role=provider`` line, so a launcher can print it before starting.
 """
 
 from __future__ import annotations
@@ -51,6 +63,32 @@ PROVIDER_ENV_BASE_URLS = {
     "local": ("LOCAL_LLM_BASE_URL", "LOCAL_LLM_API_BASE"),
 }
 
+# Semantic of the gate (#35688): it answers "is a credential configured?",
+# never "is that credential valid?". Named so callers and docs cite the same
+# word instead of re-deriving it from the function name.
+GATE_CHECK = "presence"
+
+# Role order used by ``format_routing_summary``: the roles
+# ``effective_agent_providers`` fills first, then any extra role
+# alphabetically. Pinned so two launchers print the same line for the same map.
+ROUTING_ROLE_ORDER = (
+    "reasoning", "fast", "coordinator", "tactic", "search", "critic",
+    "diagnosis", "director",
+)
+
+
+def format_routing_summary(routing: dict) -> str:
+    """Render a resolved per-role map as one ``role=provider`` line (#35688).
+
+    Roles listed in ``ROUTING_ROLE_ORDER`` come first in that order, any
+    other role follows alphabetically, so the same map always renders the
+    same line whatever its insertion order. Printing it before a launch shows
+    that ``--provider`` only sets ``reasoning``. An empty map renders ``""``.
+    """
+    known = [role for role in ROUTING_ROLE_ORDER if role in routing]
+    extra = sorted(role for role in routing if role not in ROUTING_ROLE_ORDER)
+    return " ".join(f"{role}={routing[role]}" for role in known + extra)
+
 
 def effective_agent_providers(
     provider,
@@ -65,6 +103,11 @@ def effective_agent_providers(
     use_diagnosis_agent=False,
 ) -> dict:
     """Resolve the per-role provider map exactly as the prover will.
+
+    Scope of ``--provider`` (#35688): ``provider`` fills the ``reasoning``
+    role ONLY — it is not a global default. Coordinator and tactic stay on
+    ``openrouter``, search/critic on the P6 pin, and fast on
+    ``local_provider`` unless the matching per-role override is passed.
 
     Mirrors ``MultiAgentSorryProver.__init__`` (provers.py: openrouter
     defaults for coordinator/tactic) and p6_routing's ``_expected_provider``
@@ -98,6 +141,12 @@ def effective_agent_providers(
 
 def validate_provider_credentials(eff: dict, providers: dict) -> list:
     """#1453 forensic (2026-09-19): fail-fast credential gate.
+
+    Presence only (#35688): the check never contacts the provider, so a key
+    that is configured but expired or invalid passes here and fails at the
+    first call. The name is historical and kept for the existing callers —
+    the contract is "credential configured", not "credential validated"
+    (``GATE_CHECK``).
 
     Refuses to launch when a routed provider has no credentials, naming each
     offending role. Keyless by design: localhost endpoints (Ollama/vLLM). An
