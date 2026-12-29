@@ -1,0 +1,15 @@
+date: '2026-12-28'
+by: myia-po-2025:roo-extensions
+python_sha: 7ca6901a2d8c8b9d8887432ca837f430a1855716
+csharp_sha: 2c7ec1c1687ca8203e01c6570ad8707817c1366a
+content_python_sha: d01ff9f207ff26a79eef84e49ec55be92c2e005e1953aa7cc54a877526f2bbca
+content_csharp_sha: 21ae7ace948f3991bd0d23c45a15c395d955ff35b3f33a1013c5c3fafee460a9
+rust_sha: 118f6d0b41755b819ec30ac16a2e4df510e7ce30
+content_rust_sha: 3cff5d0d28e0e4276c1c37e2a74b68e6f5a68bbf64ac1a66e0ef8f346200ade0
+reason: 'auto:revue_manuelle_2026-12-28 : quatre corrections de cellules de texte
+  demandees par la revue myia-ai-01 (CHANGES_REQUESTED, tete 47426be5) — cellules
+  6, 19 et 48 du jumeau Rust (regle de la division entiere, regle Rust du retour de
+  fonction, references Rust) et ligne 1.1 du README de la sous-serie (jumeaux C# et
+  Rust). Mesure : sorties, execution_count, metadonnees et nbformat inchanges (comparaison
+  JSON cellule par cellule, aucune difference hors source) ; numstat 5/5 sur le carnet.'
+audit_kind: measured
