@@ -1,0 +1,16 @@
+date: '2026-12-28'
+by: myia-po-2025:roo-extensions
+python_sha: 414e4ad1bbe750f4e73cdf098c599bed9474154c
+csharp_sha: bee463db6f4bfebdd6735e456acc4ae81cef33b5
+content_python_sha: 654bda0137fdec74c821a1f5e2b07649f03159c1c94248aa2f86ec4655176eb3
+content_csharp_sha: 07ac1d2f98f30ac6f82a8f067e9518d2774d899327df23e703488c57e58a508c
+rust_sha: 78f0c0d1751f57e1f8631c9edf0e2208acf3c3a2
+content_rust_sha: 399554a47c3567164f3f7cae2d336fd5ae0590582f99da423f6b0aebbdee2900
+reason: 'auto:nav_filter v2 — insertion canonique added-final-pointer+extended-nav-bar
+  de [ICT-Greffe4-VoteOnChain-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe4-VoteOnChain-Python.ipynb
+  (libellé « Version Rust, version Rust », cellules 0,28) ; comparée exactement au
+  blob attesté b066e2d9fada / contenu f360c5bbfc77 (attestation scripts/notebook_tools/twin_pairs.d/ict-greffe4-vote-on-chain-c/0009-2026-12-25-myia-ai-01-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

@@ -5,11 +5,13 @@ on:
     branches: [main]
     paths:
       - 'MyIA.AI.Notebooks/Config/rust/myia_nb/**'
+      - 'MyIA.AI.Notebooks/Config/rust/myia_pyphi/**'
       - '.github/workflows/myia-nb-tests.yml'
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
       - 'MyIA.AI.Notebooks/Config/rust/myia_nb/**'
+      - 'MyIA.AI.Notebooks/Config/rust/myia_pyphi/**'
       - '.github/workflows/myia-nb-tests.yml'
   workflow_dispatch:
 
@@ -32,3 +34,6 @@ jobs:
         run: rustup toolchain install 1.100.0 --profile minimal
       - name: Exécuter les tests de la crate
         run: cargo +1.100.0 test --offline --manifest-path MyIA.AI.Notebooks/Config/rust/myia_nb/Cargo.toml
+      # Portage de PyPhi, crate a part : elle est sous GPL.
+      - name: Exécuter les tests de myia_pyphi
+        run: cargo +1.100.0 test --offline --manifest-path MyIA.AI.Notebooks/Config/rust/myia_pyphi/Cargo.toml

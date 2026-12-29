@@ -30,6 +30,8 @@ Le parcours distingue cinq étapes :
 4. **Contre-témoin** : soumettre une variante volontairement fautive au même contrôle.
 5. **Statut** : distinguer les résultats mesurés, les sources citées et les questions d'interprétation ouvertes.
 
+La série applique le [contrat des cinq points du hub](../README.md#méthode--le-contrat-des-cinq-points). Ici le calcul part de zéro à partir des hypothèses déclarées, le contrôle indépendant est un verdict manuel ou une énumération sans mémoïsation, et les calendriers sont fictifs : la donnée simulée vient d'abord.
+
 Ce pilote correspond à la phase 0 de la [recette #29888](https://github.com/jsboige/CoursIA/issues/29888), présentée à la maîtrise d'ouvrage pour examen. Une phase A vers des propriétés formellement démontrées est envisagée selon le cadrage de cette recette ; elle ne constitue pas un résultat déjà livré. Les sorties enregistrées sont consultables sans ré-exécution, et la comparaison des langages ne remplace pas le contrôle indépendant.
 
 ### Statut et gouvernance
