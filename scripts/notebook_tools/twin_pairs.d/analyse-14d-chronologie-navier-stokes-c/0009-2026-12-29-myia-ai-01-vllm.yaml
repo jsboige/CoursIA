@@ -4,13 +4,9 @@ python_sha: a59c2473fd40841c81997adf13fba228c8012aa4
 csharp_sha: 7dbb87f203b03d7b05283dffe592b7feaa902af3
 content_python_sha: 168ac9d3aac38a289c13f4977bb823134eab44fb78b1da9392fc21ff0fc5f29a
 content_csharp_sha: 4ceb7f2b2ae65a7d6fbc3f75c483ad234fa0b52161fbf185b41bc878aa2630fb
-rust_sha: 561a5941b90ab5cd3901c40c9f5f02be228bf68b
-content_rust_sha: c335095b589b10ac8b5567c1bede8bbe585dbbab3d58685ecad9d86487aadbe7
-reason: 'auto:nav_filter v2 — insertion canonique added-final-pointer de [ANALYSE-14d-Chronologie-Navier-Stokes-Rust.ipynb]
-  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14d-Chronologie-Navier-Stokes-Python.ipynb
-  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté d77dc07439b3
-  / contenu b7f0cddbfd28 (attestation scripts/notebook_tools/twin_pairs.d/analyse-14d-chronologie-navier-stokes-c/0007-2026-12-23-myia-po-2027-CoursIA-2.yaml)
-  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
-  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
-  humaine.'
-audit_kind: measured
+rust_sha: 2c25bedd2fedac33a4b643e8193c53923bfe5b0a
+content_rust_sha: c43dd677d99f7d654a3eddef1f9daa41a2ed626e63aa282f62aa37d056c7f7b6
+reason: 'Relecture de la page Rust ANALYSE-14d : la frise n''imprime plus la reponse
+  de l''exercice 1, les bandes des actes sont calculees depuis les evenements, deux
+  liens et une date corriges ; page rejouee en entier, frise inchangee.'
+audit_kind: manual
