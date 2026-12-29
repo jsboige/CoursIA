@@ -56,10 +56,18 @@ def load_rename_index(ledger_dir: Path = LEDGER_DIR) -> dict[str, str]:
     Le registre est la seule source de verite : aucune table d'index n'est
     ecrite a la main ici (une table ecrite a la main derive au prochain
     renommage, ce que #35398 reproche).
+
+    Un carnet traverse parfois plusieurs lignes du registre : renomme
+    (``4.1-X -> CV-01-X``), puis deplace a nom constant
+    (``CV-01-X -> CV-01-X``, autre dossier). La derniere ligne lue ne porte
+    alors plus l'index d'origine : on retient l'ancien nom porteur d'un index
+    de tete, on ignore les lignes a nom constant, et on suit la chaine des
+    renommages jusqu'au plus ancien nom (``4.1-X -> CV-01-X -> CV-01-X-Python``
+    rend ``4.1-X``).
     """
-    mapping: dict[str, str] = {}
     if not ledger_dir.is_dir():
-        return mapping
+        return {}
+    pairs: list[tuple[str, str]] = []
     for tsv in sorted(ledger_dir.glob("*.tsv")):
         try:
             lines = tsv.read_text(encoding="utf-8").splitlines()
@@ -74,8 +82,29 @@ def load_rename_index(ledger_dir: Path = LEDGER_DIR) -> dict[str, str]:
             parts = line.split("\t")
             if len(parts) < 2 or not parts[0] or not parts[1]:
                 continue
-            old, new = parts[0], parts[1]
-            mapping[Path(new).name] = Path(old).name
+            old_name, new_name = Path(parts[0]).name, Path(parts[1]).name
+            if old_name != new_name:
+                pairs.append((new_name, old_name))
+
+    mapping: dict[str, str] = {}
+    for new_name, old_name in pairs:
+        previous = mapping.get(new_name)
+        if previous is None or (
+            old_index_of(old_name) is not None and old_index_of(previous) is None
+        ):
+            mapping[new_name] = old_name
+
+    for new_name in list(mapping):
+        candidate = mapping[new_name]
+        seen = {new_name}
+        while (
+            old_index_of(candidate) is None
+            and candidate in mapping
+            and candidate not in seen
+        ):
+            seen.add(candidate)
+            candidate = mapping[candidate]
+        mapping[new_name] = candidate
     return mapping
 
 

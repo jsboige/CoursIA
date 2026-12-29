@@ -37,6 +37,37 @@ def test_ledger_new_to_old(tmp_path: Path) -> None:
     assert org.load_rename_index(tmp_path / "absent") == {}
 
 
+def test_ledger_keeps_old_index_across_later_move(tmp_path: Path) -> None:
+    ledger = tmp_path / "ledger"
+    ledger.mkdir()
+    (ledger / "2026-12-20-rename.tsv").write_text(
+        "ancien\tnouveau\tdate\tlane\n"
+        "A/4.1-Conv.ipynb\tA/CV-01-Conv-Python.ipynb\t2026-12-20\tlane\n",
+        encoding="utf-8",
+    )
+    (ledger / "2026-12-22-move.tsv").write_text(
+        "ancien\tnouveau\tdate\tlane\n"
+        "B/CV-01-Conv-Python.ipynb\tC/CV-01-Conv-Python.ipynb\t2026-12-22\tlane\n",
+        encoding="utf-8",
+    )
+    assert org.load_rename_index(ledger) == {"CV-01-Conv-Python.ipynb": "4.1-Conv.ipynb"}
+
+
+def test_ledger_follows_rename_chain(tmp_path: Path) -> None:
+    ledger = tmp_path / "ledger"
+    ledger.mkdir()
+    (ledger / "a.tsv").write_text(
+        "ancien\tnouveau\tdate\tlane\n"
+        "4.1-Conv.ipynb\tCV-01-Conv.ipynb\t2026-12-20\tlane\n"
+        "CV-01-Conv.ipynb\tCV-01-Conv-Python.ipynb\t2026-12-21\tlane\n",
+        encoding="utf-8",
+    )
+    assert org.load_rename_index(ledger) == {
+        "CV-01-Conv.ipynb": "4.1-Conv.ipynb",
+        "CV-01-Conv-Python.ipynb": "4.1-Conv.ipynb",
+    }
+
+
 def test_indexes_of_names() -> None:
     assert org.old_index_of("3.9-Compression.ipynb") == "3.9"
     assert org.old_index_of("2.3b-Naive-Bayes.ipynb") == "2.3b"
