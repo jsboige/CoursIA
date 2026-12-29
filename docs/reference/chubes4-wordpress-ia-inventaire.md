@@ -6,7 +6,7 @@ Note d'inventaire pour [#35367](https://github.com/jsboige/CoursIA/issues/35367)
 
 ## Constat principal : des forks, pas des originaux
 
-Six des huit dépôts sont des **forks** d'un amont actif. Seuls `ai-http-client` et `block-format-bridge` sont des dépôts originaux de `chubes4`. Le point d'entrée pédagogique n'est donc pas le compte `chubes4` mais l'initiative amont **« AI Building Blocks for WordPress »** (WordPress / Automattic) — les forks sont des instantanés à jour de ces amonts.
+Six des huit dépôts sont des **forks** d'un amont actif. Seuls `ai-http-client` et `block-format-bridge` sont des dépôts originaux de `chubes4`. Le point d'entrée pédagogique n'est donc pas le compte `chubes4` mais l'initiative amont **« AI Building Blocks for WordPress »** (WordPress / Automattic) — les forks sont des instantanés de ces amonts, datés de leurs dernières poussées (voir tableau) : plusieurs sont déjà périmés par rapport à l'amont.
 
 ## Tableau de mesure
 
