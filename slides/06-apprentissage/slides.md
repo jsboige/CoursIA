@@ -562,8 +562,8 @@ layout: two-cols
 
 
 <img src="./images/img_011.png" width="380">
-<img src="./images/double_descent_ours.png" alt="Double descente : erreur quadratique de test en fonction de la largeur M du modèle (features de Fourier aléatoires, moyenne sur 20 graines) ; le maximum du balayage est mesuré en M = 105 et le seuil M = n = 80 ne fait pas partie de la grille — ce balayage ne fait pas apparaître de pic au seuil" style="display:block; margin:4px auto 0; max-width:100%;" width="380">
-<!-- provenance : sortie de la cellule index 12 de MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb (execution_count 8), sha256 3daff0dbb08062a31e14cd08524dfef1380358742357b17d719ce8d1846f6fbf ; remplace img_012.png -->
+<img src="./images/double_descent_ours.png" alt="Double descente : erreur quadratique de test en fonction de la largeur M du modèle (features de Fourier aléatoires, moyenne sur 20 graines) ; le maximum de la zone du seuil (0,6 n &lt; M &lt; 1,4 n) est mesuré en M = 105, le maximum de la grille entière est en M = 5, et le seuil M = n = 80 ne fait pas partie de la grille — ce balayage ne fait pas apparaître de pic au seuil" style="display:block; margin:4px auto 0; max-width:100%;" width="380">
+<!-- provenance : sortie de la cellule index 12 de MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb (execution_count 8), sha256 1c85b372caa150aefc3d2bfab777687098e3fa0a9ac167db470abe0ce5feaf7a ; remplace img_012.png -->
 ---
 layout: two-cols
 ---
