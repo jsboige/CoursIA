@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-po-2025:CoursIA
+python_sha: 98a6bc2a3f8f62b7851d64688d3ef546503efedd
+csharp_sha: e66f8117be8490a37704add1616fae809c16af8e
+content_python_sha: 56d2e9e347d2bcc0b85d7df560077ea009248d0fa1c5bbab82fc928ca5cd3ecb
+content_csharp_sha: 005f3adffc57f52fdbb6516dc903eb26076669abb03f52992ab0698b8fa05e09
+rust_sha: 8ceb4025af0c0bba19f9f8098f7bf75926c6eb8e
+content_rust_sha: b482543915436b0cb2d1785198a07def55669fb151f2029f611d9d7ffeed8e1f
+reason: 'Apres fusion de origin/main dans la branche (commit bde479f8d604f) : les
+  jumeaux Python et C# ont recu la meme edition de markdown (remplacement des chemins
+  GDrive par les references arXiv/GitHub dans la cellule 0 ''Conventions de la serie''
+  et dans la cellule de navigation ''Sources''), aucune cellule de code, aucune sortie
+  et aucun execution_count ne bouge ; le jumeau Rust est reste identique (il porte
+  une autre formulation de la meme section). Verification par diff des blobs HEAD
+  contre les blobs attestes (python f8ebe727, csharp adb19643, rust 8ceb4025).'
+audit_kind: manual

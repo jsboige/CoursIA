@@ -114,7 +114,7 @@ Le dossier utilise trois noyaux Jupyter. Aucun carnet ne demande de GPU.
 
 - **Carnets C#** (DecInfer 01 à 08, hors lettres) : noyau `.net-csharp` de .NET Interactive, avec le SDK .NET 9. Chaque carnet télécharge lui-même les paquets NuGet d'Infer.NET. Les commandes d'installation sont dans le [README de DecInfer](DecInfer/README.md).
 - **Carnets Python** (DecPyMC, Actuariat, `ReglesDeDecision-01`, ReglesDeDecision-01b) : noyau `python3`. Les dépendances sont celles de la série Probas, listées dans [requirements.txt](../requirements.txt) : PyMC 6 et ArviZ 1, qui demandent Python 3.12 ou plus récent, et `dowhy` pour les deux carnets sur les règles de décision.
-- **Carnets Lean** (DecInfer 01b, 01c et 07b) : noyau `lean4-wsl`, Lean 4 exécuté sous WSL. Les deux premiers importent le lake, qui doit avoir été construit avec Mathlib. La construction est décrite dans le [README du lake](decision_theory_lean/README.md), l'installation du noyau dans [kernels-runtime.md](../../../docs/reference/kernels-runtime.md).
+- **Carnets Lean** (DecInfer 01b, 01c et 07b) : noyau `lean4-wsl`, Lean 4 exécuté sous WSL sur Windows, directement sous Linux et macOS. Les deux premiers importent le lake, qui doit avoir été construit avec Mathlib. La construction est décrite dans le [README du lake](decision_theory_lean/README.md), l'installation du noyau dans [kernels-runtime.md](../../../docs/reference/kernels-runtime.md).
 
 ```bash
 python -m pip install -r MyIA.AI.Notebooks/Probas/requirements.txt

@@ -336,9 +336,10 @@ python scripts/coordination/maintainer_doc.py harvest <export.docx> --out <recol
 python scripts/coordination/maintainer_doc.py publish --sheet <feuille.md> --dry-run
 python scripts/coordination/maintainer_doc.py publish --sheet <feuille.md> [--stamp "<mention>"]
 # 3 bis. insérer une section dans un Doc tiers, sans écraser le reste
-python scripts/coordination/maintainer_doc.py insert-section --section <section.md> --dry-run
 python scripts/coordination/maintainer_doc.py insert-section --section <section.md> \
-    [--doc-id <id>] [--title "<titre>"] [--html-out <apercu.html>]
+    --dry-run --from-docx <export.docx>
+python scripts/coordination/maintainer_doc.py insert-section --section <section.md> \
+    [--doc-id <id>] [--title "<titre>"] [--html-out <apercu.html>] [--allow-duplicate]
 # dernier export, dernière récolte, dernière publication, verdict de la garde
 python scripts/coordination/maintainer_doc.py status
 ```
@@ -381,14 +382,37 @@ l'organe n'écrit pas dans le document en place : il **exporte** le Doc,
 fusionne la section dans le corps exporté, **republie** le tout en mode
 remplacement, puis **ré-exporte** pour vérifier. Le contenu d'origine est
 préservé octet pour octet autour du point d'insertion (le bloc inséré est
-délimité par deux marqueurs de section) ; trois gardes s'y opposent : le
-squelette des titres après écriture doit être celui d'avant plus le titre
-inséré, chaque bloc de la section doit se retrouver dans l'export de
-vérification, et le nouvel export doit porter le même squelette. Une garde
-violée sort en `1` sans déclarer l'insertion faite. `--dry-run` exporte le
-Doc (lecture), écrit le HTML fusionné et n'écrit rien dans le Doc. Aucun id
-de Doc ni compte ne vit dans le dépôt : le Doc cible vient de la
-configuration locale ou de `--doc-id`.
+délimité par deux marqueurs de section) ; six gardes s'y opposent :
+
+- la garde « récolter avant écrire », comme pour `publish` ;
+- la garde d'**idempotence** : si la section est déjà dans le document
+  exporté, l'insertion est refusée (exit `2`) et rien n'est écrit -- un
+  second lancement n'ajoute rien. `--allow-duplicate` passe outre,
+  explicitement ;
+- la garde de **révision** : le Doc est relu juste avant l'écriture et
+  comparé à celui qui a servi de base ; s'il a bougé, l'insertion est refusée
+  (révision périmée) et rien n'est écrit ;
+- le squelette des titres après écriture doit être celui d'avant plus le
+  titre inséré, chaque bloc de la section doit se retrouver dans l'export de
+  vérification, et le nouvel export doit porter le même squelette ;
+- le compte d'occurrences : après écriture, la section doit apparaître
+  **une seule fois** (le compte a augmenté d'exactement une unité).
+
+Une garde violée sort en `1` sans déclarer l'insertion faite ; un refus sort
+en `2`.
+
+**Le dry-run n'appelle rien.** Il rend la fusion depuis un DOCX local --
+celui de `--from-docx`, à défaut le dernier export enregistré dans l'état.
+Sans base locale, il refuse (exit `2`) au lieu de joindre le réseau.
+`--from-docx` est refusé hors dry-run : une écriture relit le Doc courant.
+
+**Deux limites, énoncées.** L'export DOCX aplatit les onglets d'un Doc :
+l'organe ne peut ni viser ni vérifier un onglet précis, il fusionne en fin de
+document. Et la protection **atomique** par révision
+(`writeControl.requiredRevisionId`) appartient à l'API Docs, hors du scope
+Drive de l'organe : la garde de révision relit et compare, elle ne verrouille
+pas le Doc. Aucun id de Doc ni compte ne vit dans le dépôt : le Doc cible
+vient de la configuration locale ou de `--doc-id`.
 
 **La même garde s'y applique.** La republication réécrit le Doc comme la
 publication de la feuille : l'insertion exige donc elle aussi une récolte

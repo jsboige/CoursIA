@@ -459,12 +459,12 @@
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 61 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c63_text
-      description: "Sortie Rust de la cellule 63 (Python : cellule 66), texte identique au jumeau Python"
+      description: "Sortie Rust de la cellule 63 (Python : cellule 69), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 66
+          cell: 69
 
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text

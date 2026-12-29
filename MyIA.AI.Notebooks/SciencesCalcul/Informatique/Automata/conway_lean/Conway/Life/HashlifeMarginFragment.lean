@@ -4541,6 +4541,60 @@ theorem hashlife_correct_margin_of_static_frame (c : MacroCell) (k : Nat)
   hashlife_correct_margin_of_hcap c k h_central
     (fun t _ => hcap_of_static_frame _ (canonical_sortDedup _) hwin t)
 
+/-! ## Tranche 25 — hcap et L3 de l'union de deux grilles apériodiques confinées
+
+Spécialisation de `hcap_of_static_frame` à une union `g₁ ++ g₂` : le confinement est
+supposé directement sur la grille union (`hwinU`), la canonicalité de l'union (`hcan`)
+aussi. Aucune hypothèse de séparation n'est utilisée ici — dériver le cadre de l'union
+des cadres des deux parties, par la 3-séparation et `mem_evolve_union_sep`, est le
+maillon 11 annoncé en Tranche 27. Objet jumeau de `hcap_of_union_periodic` (le
+maillon 2), sans son hypothèse de période ni la séparation qui porte sa preuve. -/
+
+/-- **hcap de l'union de deux grilles apériodiques — le maillon 8, cas spécialisé.**
+    L'union `g₁ ++ g₂` est une grille ; `hcap_of_union_static` est la capture
+    `hcap_of_static_frame` de cette grille, confinement de l'union supposé (`hwinU`)
+    et canonicalité de l'union (`hcan`) ; la 3-séparation des parties n'est pas une
+    hypothèse de ce théorème (dériver le cadre de l'union est le maillon 11). -/
+theorem hcap_of_union_static (g₁ g₂ : Grid)
+    (hcan : Canonical (g₁ ++ g₂)) (t : Nat)
+    (hwinU : ∀ r i : Nat, ∀ p ∈ evolve i (evolve r (g₁ ++ g₂)),
+      (gridToMacroCellWithOffset (evolve r (g₁ ++ g₂))).1.1
+          + (2 ^ ((gridToMacroCellWithOffset (evolve r (g₁ ++ g₂))).2.level - 1) : Int) ≤ p.1 ∧
+        p.1 < (gridToMacroCellWithOffset (evolve r (g₁ ++ g₂))).1.1
+          + 3 * (2 ^ ((gridToMacroCellWithOffset (evolve r (g₁ ++ g₂))).2.level - 1) : Int) ∧
+      (gridToMacroCellWithOffset (evolve r (g₁ ++ g₂))).1.2
+          + (2 ^ ((gridToMacroCellWithOffset (evolve r (g₁ ++ g₂))).2.level - 1) : Int) ≤ p.2 ∧
+        p.2 < (gridToMacroCellWithOffset (evolve r (g₁ ++ g₂))).1.2
+          + 3 * (2 ^ ((gridToMacroCellWithOffset (evolve r (g₁ ++ g₂))).2.level - 1) : Int)) :
+    jumpCapturedF (gridToMacroCellWithOffset (evolve t (g₁ ++ g₂))).2 = true :=
+  hcap_of_static_frame (g₁ ++ g₂) hcan hwinU t
+
+/-- **L3 pour l'union de deux grilles apériodiques : correction Hashlife d'une union
+    confinée.** Corollaire d'assemblage de `hashlife_correct_margin_of_static_frame` :
+    une MacroCell dont la grille rendue à l'origine se scinde en deux parties
+    `g₁ ++ g₂`, avec confinement supposé sur l'union (`hwinU`) et canonicalité de
+    l'union (`hcan`), est corrigée par `evolveHashlifeFast` sur tout horizon `2^k`
+    sous `centralCorrect`. Aucune séparation des parties n'est supposée ; le cadre de
+    l'union dérivé des cadres des parties est le maillon 11. -/
+theorem hashlife_correct_margin_of_union_static (c : MacroCell) (k : Nat)
+    (h_central : centralCorrect c k)
+    (g₁ g₂ : Grid) (hsplit : c.toGrid (0, 0) = g₁ ++ g₂)
+    (hcan : Canonical (g₁ ++ g₂))
+    (hwinU : ∀ r i : Nat, ∀ p ∈ evolve i (evolve r (g₁ ++ g₂)),
+      (gridToMacroCellWithOffset (evolve r (g₁ ++ g₂))).1.1
+          + (2 ^ ((gridToMacroCellWithOffset (evolve r (g₁ ++ g₂))).2.level - 1) : Int) ≤ p.1 ∧
+        p.1 < (gridToMacroCellWithOffset (evolve r (g₁ ++ g₂))).1.1
+          + 3 * (2 ^ ((gridToMacroCellWithOffset (evolve r (g₁ ++ g₂))).2.level - 1) : Int) ∧
+      (gridToMacroCellWithOffset (evolve r (g₁ ++ g₂))).1.2
+          + (2 ^ ((gridToMacroCellWithOffset (evolve r (g₁ ++ g₂))).2.level - 1) : Int) ≤ p.2 ∧
+        p.2 < (gridToMacroCellWithOffset (evolve r (g₁ ++ g₂))).1.2
+          + 3 * (2 ^ ((gridToMacroCellWithOffset (evolve r (g₁ ++ g₂))).2.level - 1) : Int)) :
+    evolveHashlifeFast (2 ^ k) (c.toGrid (0, 0)) = evolve (2 ^ k) (c.toGrid (0, 0)) := by
+  refine hashlife_correct_margin_of_hcap c k h_central ?_
+  intro t _
+  rw [hsplit]
+  exact hcap_of_union_static g₁ g₂ hcan t hwinU
+
 /-! ## Tranche 27 — décharge par boîte statique du cadre apériodique
 
 Cette tranche décharge le `hwin` de la classe apériodique confinée par la voie
