@@ -371,6 +371,24 @@ def test_la_phrase_proposee_par_le_message_passe_le_garde():
     assert _verdict(FILES_35409, phrase) == []
 
 
+def test_la_phrase_proposee_est_reconnue_comme_une_assertion():
+    """Temoin NEGATIF du temoin positif : la phrase proposee est bien
+    PARSEE comme une revendication de perimetre. Sans lui, le test
+    precedent pourrait passer pour une raison vide -- une phrase que le
+    garde ne lit pas ne declenche aucune erreur, donc « aucun probleme »
+    ne prouverait rien. Un SOUS-compte de la MEME phrase doit etre
+    refuse."""
+    problems = _verdict(FILES_35409, "Perimetre : 1 fichier")
+    phrase = re.search(r"« (.+) »", problems[0]).group(1)
+    sous_compte = re.sub(r"^Perimetre : \d+", "Perimetre : 1", phrase)
+    assert sous_compte != phrase          # la substitution a bien agi
+    refuses = _verdict(FILES_35409, sous_compte)
+    assert len(refuses) == 1
+    assert refuses[0].startswith(
+        "l'assertion pretend 1 fichier(s), la liste effective en compte 2 : "
+    )
+
+
 def test_l_attestation_comptee_ne_donne_plus_de_note():
     """Le cas nominal : rien a dire."""
     assert _verdict(FILES_35409, "Perimetre : 2 fichiers") == []
