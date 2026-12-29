@@ -11,9 +11,9 @@
 # n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
 # d'une PR suit les révisions du carnet).
 - name: "GOL-10-Fractran"
-  family: "SymbolicAI/Lean/JeuDeLaVie"
-  python: MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-10-Fractran-Python.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-10-Fractran-Rust.ipynb
+  family: "SciencesCalcul/Informatique/Automata"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-10-Fractran-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-10-Fractran-Rust.ipynb
   measures:
     - id: c2_text
       description: "Sortie de la cellule 2, texte identique au jumeau Python"

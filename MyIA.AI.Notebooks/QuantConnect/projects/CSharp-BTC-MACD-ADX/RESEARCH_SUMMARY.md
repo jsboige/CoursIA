@@ -276,18 +276,20 @@ else if (emaFast < emaSlow && Portfolio.Invested) {
 
 ### Prerequis
 
+Utilisez `python3` si la commande `python` n'existe pas. Sous Linux et macOS, activez avec `source venv/bin/activate`.
+
 ```bash
 cd MyIA.AI.Notebooks/QuantConnect
 python -m venv venv
 venv\Scripts\activate
-pip install pandas numpy yfinance matplotlib seaborn scipy
+pip install pandas numpy yfinance matplotlib seaborn scipy jupyter
 ```
 
 ### Execution
 
 ```bash
-cd partner-course-quant-trading/examples/CSharp-BTC-MACD-ADX
-python execute_research.py
+cd projects/CSharp-BTC-MACD-ADX
+jupyter notebook QCProjet-01-Research-Robustness-Python.ipynb
 ```
 
 ### Sortie Attendue

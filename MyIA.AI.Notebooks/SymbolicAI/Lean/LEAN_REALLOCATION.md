@@ -15,11 +15,18 @@ Le référentiel du déplacement est [#29529](https://github.com/jsboige/CoursIA
 | Sous-séries mesurées | 13 |
 | Lacs Lean dans l'arbre | 24 |
 | PRs ouvertes qui bloquent au moins un carnet de la série | 18 |
-| Carnets classés « outil » (restent en place) | 18 |
+| Carnets classés « outil » (restent en place) | 16 |
 | Carnets classés « sujet » (destination hors `Lean/`) | 179 |
 | Carnets « ambigu » (arbitrés un à un) | 5 |
 
 Les commandes qui produisent chaque colonne sont en fin de document (section 8).
+
+**Correction du 2026-12-26** (décision `myia-ai-01` sur #29533, points 1a et 2a) : la sous-série
+`VERIF` part **entière** vers `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/`, noms
+de fichiers inchangés. Deux carnets classés « outil » (`VERIF-01`, `VERIF-04`) suivent donc la
+sous-série et ne restent plus en place : 16 carnets « outil » restent dans `SymbolicAI/Lean/`
+(chiffre porté dans le tableau ci-dessus, qui garde la mesure de la PR 1 pour les 202 carnets).
+Les lacs `formal_logic_lean`, `erc20_lean` et `calibration_lean` ne bougent pas de leur côté.
 
 ## 2. L'ordre des fournées
 
@@ -47,7 +54,7 @@ déplaceraient la même arborescence. Les destinations sous `Probas/`, `Search/`
 | 4 | `Langlands` | 7 | #29192 | `hecke_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/` |
 | 5 | `MIMO` | 4 | #29192 | — | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/` |
 | 6 | `Riemann200` | 16 | #29536 | `riemann200_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/` |
-| 7 | `VERIF` | 7 | #29192 | — | `MyIA.AI.Notebooks/GameTheory/Dynamics/`, `MyIA.AI.Notebooks/Probas/DecisionTheory/`, `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/`, `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/00-Foundations/` |
+| 7 | `VERIF` | 7 | #29192 | — | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/` (décision du 26/12 : sous-série entière) |
 | 8 | `Geometry` | 9 | #29192, #29467 | `geometry_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/` |
 | 9 | `JeuDeLaVie` | 12 | #29192, #29507 | `conway_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` |
 | 10 | `LINEAR` | 2 | #29518, #29520 | `linear_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/` |
@@ -163,15 +170,23 @@ entrants** (fichiers de `main` qui citent le carnet, hors catalogue généré et
 
 ### `VERIF` — 7 carnets
 
+**Correction du 2026-12-26** (décision `myia-ai-01` sur #29533, points 1a et 2a) : la sous-série
+part **entière** vers `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/`, noms de
+fichiers inchangés — `VERIF-01`, `VERIF-01b`, `VERIF-01c` et `VERIF-04`, classés « outil »,
+suivent la sous-série (le chemin de lecture VERIF-02 → 03 → 01 le demande). Les lacs
+`formal_logic_lean`, `erc20_lean` et `calibration_lean` restent sous `SymbolicAI/`. La colonne
+Destination est celle du déplacement du 26/12 ; les classes et les autres colonnes gardent la
+mesure de la PR 1.
+
 | Carnet | Classe | Destination | Motif | Lac | Liens entrants | PRs bloquantes |
 |---|---|---|---|---|---|---|
-| `Verif/VERIF-01-Confiance-Preuves-Lean.ipynb` | outil | reste en place | reste dans l'outillage Lean ; sujet : Confiance et preuves — quand un certificat formel trompe | — | 8 | — |
-| `Verif/VERIF-02-ERC20-Invariant-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/00-Foundations/` | l'invariant du standard devient prouvable ; sujet : ERC-20 sous Lean 4 — l'invariant de conservation prouvé | — | 13 | — |
-| `Verif/VERIF-03-ERC20-Invariant-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SymbolicAI/SmartContracts/00-Foundations/` | l'invariant du standard devient prouvable ; sujet : ERC-20 natif : l'invariant de conservation évalué sous le kernel Lean | — | 6 | #29192 |
-| `Verif/VERIF-04-Calibration-Lean.ipynb` | outil | reste en place | reste dans l'outillage Lean ; sujet : le lake `calibration_lean` par ses énoncés — compagnon formel natif | `calibration_lean, knot_lean` | 10 | — |
-| `Verif/VERIF-05-Coherence-et-Temoin-Python.ipynb` | sujet | `MyIA.AI.Notebooks/Probas/DecisionTheory/` | la cohérence axiomatique devient prouvée ; sujet : Cohérence et témoin : de Finetti construit le livre qui paie, vNM légitime l'affine | — | 7 | — |
-| `Verif/VERIF-06-Calculabilite-et-Limites-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/` | la limite de calcul devient une borne prouvée ; sujet : Calculabilité et limites : de l'arrêt aux théorèmes de Gödel | `formal_logic_lean` | 7 | — |
-| `Verif/VERIF-07-FairBot-Loeb-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/GameTheory/Dynamics/` | la dynamique de jeu devient prouvée ; sujet : FairBot par le théorème de Löb : coopérer parce que la coopération est prouvable | `formal_logic_lean` | 8 | — |
+| `Verif/VERIF-01-Confiance-Preuves-Lean.ipynb` | outil | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/` | l'outillage suit la sous-série (décision du 26/12) ; sujet : Confiance et preuves — quand un certificat formel trompe | — | 8 | — |
+| `Verif/VERIF-02-ERC20-Invariant-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/` | l'invariant du standard devient prouvable ; sujet : ERC-20 sous Lean 4 — l'invariant de conservation prouvé | — | 13 | — |
+| `Verif/VERIF-03-ERC20-Invariant-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/` | l'invariant du standard devient prouvable ; sujet : ERC-20 natif : l'invariant de conservation évalué sous le kernel Lean | — | 6 | #29192 |
+| `Verif/VERIF-04-Calibration-Lean.ipynb` | outil | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/` | l'outillage suit la sous-série (décision du 26/12) ; sujet : le lake `calibration_lean` par ses énoncés — compagnon formel natif | `calibration_lean, knot_lean` | 10 | — |
+| `Verif/VERIF-05-Coherence-et-Temoin-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/` | la cohérence axiomatique devient prouvée ; sujet : Cohérence et témoin : de Finetti construit le livre qui paie, vNM légitime l'affine | — | 7 | — |
+| `Verif/VERIF-06-Calculabilite-et-Limites-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/` | la limite de calcul devient une borne prouvée ; sujet : Calculabilité et limites : de l'arrêt aux théorèmes de Gödel | `formal_logic_lean` | 7 | — |
+| `Verif/VERIF-07-FairBot-Loeb-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/` | la dynamique de jeu devient prouvée ; sujet : FairBot par le théorème de Löb : coopérer parce que la coopération est prouvable | `formal_logic_lean` | 8 | — |
 
 ### `Geometry` — 9 carnets
 
@@ -203,6 +218,12 @@ entrants** (fichiers de `main` qui citent le carnet, hors catalogue généré et
 | `JeuDeLaVie/GOL-09-Perplexite-Structurelle-Hashlife-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : Perplexité structurelle Hashlife : instrument, mesure et question de la complexité | `conway_lean` | 10 | — |
 | `JeuDeLaVie/GOL-10-Fractran-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : FRACTRAN : calculer avec des fractions | `conway_lean` (dir.) | 5 | — |
 | `JeuDeLaVie/GOL-11-Vie-dans-la-vie-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` | l'automate devient compilable ; sujet : Vie dans la vie — l'émergence mesurée du Jeu de la Vie | `conway_lean` (dir.) | 2 | #29507 |
+
+> Etat mesure au 2026-12-27 (lane myia-po-2026:CoursIA) : la tranche JeuDeLaVie est livree --
+> deplacement `git mv` des carnets et du lac `conway_lean` sous
+> `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/`, referents et surfaces de CI
+> reecrits, baseline `distinct_code_sorry` du lac `conway_lean` inchangee (1 avant, 1 apres,
+> `count_code_sorry.py --json`). La PR et sa discussion sont reliees sur #29533.
 
 ### `LINEAR` — 2 carnets
 
@@ -348,14 +369,16 @@ sont arbitrés ici. Chaque arbitrage est écrit.
 | `Lean-20-Capstone-Digestions-Tao-CSharp.ipynb` | ambig | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` | capstone qui digère le travail formel de Tao : il suit sa série |
 | `Lean-20-Capstone-Digestions-Tao-Python.ipynb` | ambig | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` | capstone qui digère le travail formel de Tao : il suit sa série |
 | `Lean-37-Capstone-Serre100-Python.ipynb` | ambig | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/` | capstone de la sous-série Serre 100 : il suit sa série |
-| `Verif/VERIF-04-Calibration-Lean.ipynb` | outil | reste en place | calibration de la confiance dans les preuves : outillage du harnais |
+| `Verif/VERIF-04-Calibration-Lean.ipynb` | outil | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/` | calibration de la confiance dans les preuves : outillage du harnais, qui suit la sous-série (décision du 26/12) |
 
 ## 5. Les « outil » qui restent
 
 Le critère est celui de #29424 : le carnet enseigne **Lean lui-même** (installation, types
 dépendants, propositions, quantificateurs, tactiques, Mathlib, agents de preuve, harnais de
-confiance) ou est le **compagnon d'outillage** de l'un de ces carnets. Ces 18 carnets restent
-dans `SymbolicAI/Lean/`.
+confiance) ou est le **compagnon d'outillage** de l'un de ces carnets. Ces 16 carnets restent
+dans `SymbolicAI/Lean/`. Deux carnets classés « outil » (`VERIF-01`, `VERIF-04`) ne restent plus :
+ils ont suivi la sous-série `VERIF` vers `SciencesCalcul/Informatique/Verification/` le
+2026-12-26 (décision sur #29533, point 2a) ; les lacs ne bougent pas.
 
 - `Analyse/ANALYSE-11-Synthese-Transverse-Digestions-Python.ipynb` — Synthese transverse des pilotes de digestion
 - `Lean-01-Setup-Lean-Python.ipynb` — Installation et configuration de Lean 4
@@ -373,8 +396,6 @@ dans `SymbolicAI/Lean/`.
 - `Lean-10b-LeanDojo-v2-Pantograph-Lean-Python.ipynb` — LeanDojo-v2 : du tracage a la recherche de preuve (Pantograph)
 - `Lean-11-TorchLean-Lean.ipynb` — TorchLean : Réseaux de Neurones Formellement Vérifiés
 - `Lean-11b-TorchLean-Python.ipynb` — TorchLean : Implémentation Python des Réseaux Vérifiés
-- `Verif/VERIF-01-Confiance-Preuves-Lean.ipynb` — Confiance et preuves — quand un certificat formel trompe
-- `Verif/VERIF-04-Calibration-Lean.ipynb` — le lake `calibration_lean` par ses énoncés — compagnon formel natif
 
 Trois carnets sont classés « outil » ici alors que #29424 les comptait parmi les sujets ;
 l'écart est assumé et dit :
@@ -416,6 +437,11 @@ fichiers de CI à réécrire **dans la PR de déplacement**.
 | `sensitivity_lean` | `sensitivity_lean` | `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/sensitivity_lean` | oui (baseline 0) | oui | oui |
 | `tegmark_muh_lean` | `tegmark_muh_lean` | `MyIA.AI.Notebooks/IIT/ICT-Series/tegmark_muh_lean` | oui (baseline 0) | oui | oui |
 | `torchlean_lean` | `torchlean_lean` | `MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean` | **non** | **non** | oui |
+
+**Exception du 2026-12-26** (décision sur #29533, point 2a) : la sous-série `VERIF` part vers
+`SciencesCalcul/Informatique/Verification/` sans ses lacs — `formal_logic_lean`,
+`erc20_lean` (sous `SymbolicAI/SmartContracts/`) et `calibration_lean` gardent leur chemin,
+comme le tableau ci-dessus l'indique.
 
 Trois lacs n'ont **aucune référence CI** dans l'arbre : `kls_lean`, `differential_lean` et
 `torchlean_lean` — ils ne sont ni dans `scripts/lean/ci_lakes.json`, ni dans les `paths` de

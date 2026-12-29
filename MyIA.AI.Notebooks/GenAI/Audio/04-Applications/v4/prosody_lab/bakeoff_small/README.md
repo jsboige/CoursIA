@@ -86,6 +86,10 @@ Pipeline : `ChatterboxMultilingualTTS.from_pretrained("cuda")` + `generate(text,
 - Comparaison avec les modèles >8 GB (Qwen VoiceDesign 7B, Higgs v3,
   Kokoro 82M, OpenAI gpt-4o-mini-tts) — c'est le scope `bench.py` parent.
 
+## Lire les résultats enregistrés
+
+Sur l'extrait A, Chatterbox reçoit le verdict global `EXPRESSIVE`, mais l'analyse syllabique reste `INSUFFICIENT` : les 51 syllabes sont sous le minimum de 60 utilisé pour juger la répétition des motifs. Sur B, 63 syllabes permettent ce second verdict (`EXPRESSIVE`), même si 33,9 % des syllabes appartiennent à des passages monotones. L'écart entre les deux verdicts n'est donc pas contradictoire : ils portent sur des propriétés et des quantités de données différentes. Le WER de 41,8 % sur A est celui de Whisper-tiny et ne permet pas, à lui seul, d'attribuer l'erreur au moteur vocal. Les rendus audio étant hors dépôt, toute nouvelle conclusion sur la prononciation demande une écoute du WAV correspondant.
+
 ## Notes techniques
 
 - `torchcodec 0.16.0` (la cible officielle de `torchaudio.save` Chatterbox) demande torch 2.6.x — incompatible avec notre torch 2.13.0+cu126. Solution : `soundfile.write` (libsndfile, indépendant de torch).
