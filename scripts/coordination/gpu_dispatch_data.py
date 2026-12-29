@@ -156,7 +156,7 @@ def parse_journal(text: str) -> list[Observation]:
 
 def _git(repo: Path, args: Sequence[str]) -> tuple[int, str, str]:
     completed = subprocess.run(
-        ["git", "-C", str(repo), *args],
+        ["git", "-C", str(repo), "-c", "core.quotePath=false", *args],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     return completed.returncode, completed.stdout, completed.stderr
