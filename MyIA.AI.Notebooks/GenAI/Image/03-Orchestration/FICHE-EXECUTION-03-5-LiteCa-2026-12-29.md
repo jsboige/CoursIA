@@ -8,7 +8,7 @@ renvoie chiffre par chiffre.
 ## Date et durée
 
 - Date de l'exécution : 29 décembre 2026.
-- Durée totale du carnet : **597 s** (11 cellules de code, 0 erreur).
+- Durée totale du carnet : **597 s** (toutes les cellules de code exécutées, 0 erreur).
 - Encodeur T5 seul : 181 s sur processeur, avant libération et avant le chargement du
   transformateur.
 
