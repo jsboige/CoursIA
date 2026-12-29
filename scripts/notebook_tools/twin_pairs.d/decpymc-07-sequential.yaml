@@ -1,0 +1,14 @@
+- name: "DecPyMC-07-Sequential"
+  family: "Probas/DecisionTheory/DecPyMC"
+  python: MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb
+  rust: MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Rust.ipynb
+  parity_level: semantic
+  engines:
+    python: {engine: "code du carnet", entry: "numpy pour les tableaux et le tirage stochastique (numpy.random.RandomState(42)) ; Value Iteration, Policy Iteration et RTDP ecrits dans le carnet ; figures matplotlib"}
+    rust: {engine: "code du carnet", entry: "bibliotheque standard seule (noyau evcxr), sans numpy ; PyRandom (clone MT19937 ecrit dans le carnet) reproduit les memes tirages que RandomState(42)"}
+  implementation_independence: independent-rewrite
+  known_differences:
+    - "Le cote Rust porte des assertions executables que le Python n'a pas : chaque etat non terminal est visite au moins une fois, le nombre de visites de (0,0) est au moins 100, et l'ecart de V_RTDP a V_VI reste inferieur a 0.01 pour tout etat apres 100 essais. L'assertion historique `10 * visites[(0,2)] < visites[(0,0)]` a ete RETIREE : elle est fausse sous l'initialisation optimiste (visites mesurees : (0,0) 114, (0,2) 106) parce que l'optimisme explore tout le cadre au lieu de se verrouiller sur une region."
+    - "Le tirage aleatoire est volontairement le meme algorithme des deux cotes : numpy.random.RandomState(42) cote Python, PyRandom (clone MT19937) cote Rust, avec `choice_p` qui reproduit numpy.random.RandomState.choice(p=...). Les trajectories stochastiques de RTDP sont donc identiques, ce qui permet l'egalite textuelle stricte des sorties mesurees."
+    - "Le cote Rust n'imprime aucune ligne supplementaire : le texte des cellules 23 et 25 est identique a celui du jumeau Python (mesures `c23_text` et `c25_seg2` de rust_conformance.d/decpymc-07-sequential.yaml, tolerance 0). Seules les durees murales different d'une machine a l'autre, ce qui est declare en presence seule par la mesure `c25_seg1`."
+    - "2026-12-29 (myia-po-2027:CoursIA) : RTDP est reinitialise de facon optimiste des deux cotes (V* = 1.0 pour les etats non terminaux, la recompense aux etats terminaux) au lieu d'une initialisation a ZERO, qui est une borne INFERIEURE invalide pour RTDP. Mesures apres re-execution des deux cotes : erreur max 0.0014 (au lieu de 0.6342) et couverture 100.0% (au lieu de 63.6%) ; V_RTDP a (0,2) vaut 0.5094 contre 0.5094 exact (au lieu de -0.1249) et a (0,0) 0.2965 contre 0.2960 exact (au lieu de 0.1666). Le motif de la mesure `c25_seg2` a ete corrige a la main sur les deux cotes (0.6342 -> 0.0014), la correction etant tracee en tete du registre de conformite."
