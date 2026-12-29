@@ -299,7 +299,7 @@ from pathlib import Path
 _here = str(Path(__file__).resolve().parent)
 if _here not in sys.path:
     sys.path.insert(0, _here)
-from naming_canon import (  # noqa: E402
+from nommage.naming_canon import (  # noqa: E402
     LANG_SUFFIXES,
     _IPYNB_RE,
     index_key,

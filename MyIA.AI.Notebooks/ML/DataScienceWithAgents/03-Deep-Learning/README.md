@@ -144,6 +144,8 @@ Les étiquettes s'effacent : la structure du texte apprend la représentation.
 
 **3.8** — [3.8 — Représentations contrastives](DL-08-Representations-Contrastives-Python.ipynb) — **Apprendre des représentations sans étiquettes** : deux vues d'une même phrase attirent leurs embeddings, les autres phrases les repoussent. *Mesures dans le carnet* : sonde linéaire 0,432 (chance 1/7 = 0,143 ; aléatoire gelé 0,161 ; skip-gram BoW 0,154 ; supervisé from scratch 0,368) ; contre-témoin de collapse mesuré (verdict NON) ; ablations température × augmentations × graines avec écart-type inter-graines ; 3 exercices.
 
+L'accrétion [3.8a — Représentations contrastives from scratch en C#](DL-08a-Representations-Contrastives-From-Scratch-CSharp.ipynb) réécrit l'encodeur et InfoNCE avec la BCL, sans autograd. Ce travail indépendant n'est pas un jumeau du carnet 3.8 et ne revendique pas de parité de mesures.
+
 Les carnets suivants approfondissent ce palier.
 
 - **3.8b** — [3.8b — Effondrement des représentations JEPA](DL-08b-JEPA-Collapse-Python.ipynb) — **Comprendre l'effondrement des représentations JEPA** : séparer la variation entre exemples d'un décalage partagé par le lot, montrer qu'une normalisation par lot ne voit pas un décalage commun (sortie et gradient mesurés), puis suivre la fraction de variation, le rang effectif et la norme moyenne du lot. Un objectif jouet sur la sortie projetée est comparé à une contrainte directe sur la représentation avant projecteur, sur plusieurs graines avec une classification inspirée de SADL v1 et ses cas synthétiques de contrôle. *Prérequis en plus* : après 3.8 ; le carnet déclare aussi ses liens vers 3.9 et vers JEPA — prédiction latente, Système 1.

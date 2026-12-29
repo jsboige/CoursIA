@@ -1,0 +1,10 @@
+date: '2026-12-27'
+by: myia-ai-01:CoursIA-2
+python_sha: af87873f4eb9ca097a289f750fb554594a0a1998
+csharp_sha: 242381f604f2504d9b5c3dd8662545a1b6eeec9c
+content_python_sha: 2174a5a410bf189c9b14d7dc8c97caec8f020ded3dd74fcc33ec33ab359f5877
+content_csharp_sha: 3c8c9264f205aad8a980eb683aedc9e8a55245766282d09f18e30e5d2801cf01
+reason: 'Audit firsthand: source ICT-14 et jumeau ICT-18 cites par chemins exacts;
+  code C# appelle l’organe actuel; les 15 ecarts de sortie sont nommes et asserts,
+  avec execution presente; fingerprint non-structurel des deux côtés sans delta structurel.'
+audit_kind: manual

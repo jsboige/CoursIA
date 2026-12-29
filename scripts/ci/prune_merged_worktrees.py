@@ -4059,11 +4059,11 @@ def _resolve_scan_target(args) -> tuple[str, int]:
 
 def _diagnose_worktrees(worktrees, current_path, args,
                         gh_unavailable_reason, progress_on) -> tuple:
-    """Phase 6 -- le diagnostic de chaque worktree.
+    """Phase 6 -- le diagnostic de chaque worktree, puis la garde #35287.
 
-    Rend la liste des statuts, ou `(None, message)` quand la lecture a
-    echoue : une panne de diagnostic n'est pas un refus (le refus est un
-    verdict, il va dans le rapport).
+    Rend la liste des statuts, garde des worktrees imbriques appliquee, ou
+    `(None, message)` quand la lecture a echoue : une panne de diagnostic
+    n'est pas un refus (le refus est un verdict, il va dans le rapport).
     """
     statuses: list[WorktreeStatus] = []
     total = len(worktrees)
@@ -4086,7 +4086,7 @@ def _diagnose_worktrees(worktrees, current_path, args,
             return None, prune_decision.diagnose_error_text(wt["path"], e)
         statuses.append(status)
         _progress(progress_on, f"[{index}/{total}] {status.decision} {wt['path']}")
-    return statuses, None
+    return prune_diagnose.refuse_nested_worktree_parents(statuses), None
 
 
 def _apply_pass(statuses, args, quarantine_root: Path, progress_on: bool):

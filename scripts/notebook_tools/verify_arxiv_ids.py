@@ -155,6 +155,66 @@ def verify_ids(ids, delay=3.0, tries=4, base_delay=3.0):
     return results
 
 
+def query_batch(batch, tries=4, base_delay=3.0):
+    """Mesure un lot d'IDs en une seule requête `id_list` (max 100, #35231).
+
+    Même contrat que `query_one` : verdict par ID sur la présence d'une
+    entrée nommée pour l'ID demandé, jamais sur `totalResults`. Un échec de
+    transport rend tous les IDs du lot `transport` (aucun verdict), comme
+    `verify_ids` le fait par ID.
+    """
+    # `max_results` par défaut = 10 : sans lui, un lot de 100 n'en rend
+    # que 10 et le reste sort `notfound` à tort (mesuré #35231).
+    url = (f"{API}?id_list={urllib.parse.quote(','.join(batch))}"
+           f"&max_results={len(batch)}")
+    try:
+        body = _fetch(url, tries=tries, base_delay=base_delay)
+    except TransportError as e:
+        return [_record(aid, "transport", error=str(e)) for aid in batch]
+    try:
+        root = ET.fromstring(body)
+    except ET.ParseError as e:
+        return [_record(aid, "transport", error=f"XML illisible: {e}")
+                for aid in batch]
+    by_id = {}
+    for entry in root.findall("a:entry", NS):
+        eid = entry.findtext("a:id", default="", namespaces=NS)
+        title = re.sub(
+            r"\s+", " ", entry.findtext("a:title", default="", namespaces=NS) or ""
+        ).strip()
+        authors = [
+            a.findtext("a:name", default="", namespaces=NS).strip()
+            for a in entry.findall("a:author", NS)
+        ]
+        published = entry.findtext("a:published", default="", namespaces=NS).strip()
+        by_id[_normalise(eid)] = (title, authors, published)
+    results = []
+    for aid in batch:
+        hit = by_id.get(_normalise(aid))
+        if hit is None:
+            results.append(_record(aid, "notfound"))
+        else:
+            results.append(_record(aid, "ok", title=hit[0], authors=hit[1],
+                                   published=hit[2]))
+    return results
+
+
+def verify_ids_batch(ids, batch_size=100, delay=3.0, tries=4, base_delay=3.0):
+    """Mesure une liste d'IDs par lots de `batch_size` (API : 100 max).
+
+    Remplace `verify_ids` (une requête par ID, ~30 min pour 500 IDs) quand
+    la résolution doit alimenter un cache commité (#35231) : 5 lots pour
+    500 IDs. Le `delay` de politesse entre lots est conservé.
+    """
+    results = []
+    for start in range(0, len(ids), batch_size):
+        results.extend(query_batch(ids[start:start + batch_size],
+                                   tries=tries, base_delay=base_delay))
+        if delay and start + batch_size < len(ids):
+            time.sleep(delay)
+    return results
+
+
 def _read_ids(raw):
     p = Path(raw)
     if p.exists():

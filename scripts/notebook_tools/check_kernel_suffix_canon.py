@@ -6,7 +6,7 @@ Origine -- W0 de #5081/#11840, point 3 de #15489 :
     "Aucun garde dedie n'impose la casse canonique `Python` / `CSharp` / `Lean`
      apres adoption d'une serie."
 
-La tranche precedente (#15503) a livre le parseur partage `naming_canon.py` en
+La tranche precedente (#15503) a livre le parseur partage `nommage/naming_canon.py` en
 declarant explicitement hors de sa portee "la casse canonique des suffixes de
 langue" : un module qui lit un nom sans lire sa casse ne peut pas fermer ce
 defaut, et il l'ecrit lui-meme pour ne pas passer pour le canon entier. C'est ce
@@ -109,7 +109,7 @@ if _here not in sys.path:
 # lectures du meme nom divergent au premier cas limite, c'est ce que la tranche
 # #15503 a corrige. Ce garde lit `KERNEL_LANG_SUFFIXES` au lieu de redefinir
 # `("-csharp", "-python")` une troisieme fois.
-from naming_canon import KERNEL_LANG_SUFFIXES  # noqa: E402
+from nommage.naming_canon import KERNEL_LANG_SUFFIXES  # noqa: E402
 
 CONFIG_PATH = Path(__file__).resolve().parent / "kernel_suffix_canon.json"
 
@@ -145,8 +145,14 @@ SUFFIX_KERNEL_COMPAT = {"csharp": {"csharp"}, "python": {"python"},
 # "language": "python", "name": "gsplat310"}`), meme entree que `dia-tts`,
 # pour #31805 : sans elle les deux carnets echappent a la garde apres leur
 # renommage canonique (`-Python`).
+# `py310-gpu` : environnement python du carnet `ML/Vision/4.6c` (kernelspec
+# `{"display_name": "Py310-Gpu", "language": "py310-gpu", "name":
+# "py310-gpu"}`, `language_info.name == "python"`), meme entree que
+# `dia-tts`, pour #31802 : sans elle le carnet echappe a la garde apres son
+# renommage canonique (`-Python`). Table MIROIR de
+# `nommage.rename_notebooks_plan.PYTHON_KERNELS`.
 PYTHON_ENV_NAMES = {"coursia-ml-training", "conda-torch", "pyphi", "global-3.13",
-                    "dia-tts", "gsplat310"}
+                    "dia-tts", "gsplat310", "py310-gpu"}
 
 # Environnements PYTHON dont le NOM commence par `lean`. Un nom de noyau n'est
 # pas une preuve du moteur qui execute : `leandojo-v2` est un Python 3.12 ou
@@ -419,7 +425,7 @@ _SUFFIX_CASES = [
     ("-Python", "-Python"), ("-python", "-python"),
     # Depuis l'arbitrage 25/09 (#17784/#16231) : `-Lean` et `-Lean-Python` sont
     # des suffixes de noyau (l'ancienne exclusion mesuree est inversee par
-    # decision de nommage, cf naming_canon.py). `_en` reste un sibling i18n
+    # decision de nommage, cf nommage/naming_canon.py). `_en` reste un sibling i18n
     # (#4980), `-Native` reste une queue legacy (resorbee par
     # rename_notebooks.py au profit de `-Lean`).
     ("-Lean", "-Lean"), ("-Lean-Python", "-Lean-Python"),
