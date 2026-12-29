@@ -102,10 +102,10 @@ Toutes les attributions source du MANIFEST sont confirmées par investigation `n
 | `lab5-viz.png` | MISMATCH sous-spécifique | ENRICHI alt-text (matplotlib pur PAS Seaborn) |
 | `lab9-adk.png` | MISMATCH sous-spécifique | ENRICHI alt-text (tri décroissant spontané agent) |
 
-**Bilan** : 4/6 ACCURATE mature + 2/6 corrections réelles (2 enrichissements). **0 figure DROP** — les 6 fichiers restent sur disque. **0 refonte** — le contenu pédagogique était déjà bon, seules 2 imprécisions d'attribution outil / geste agent sont à corriger.
+**Bilan** : 4/6 ACCURATE mature + 2/6 corrections réelles (2 enrichissements). **0 figure DROP** — toutes les figures restent sur disque. **0 refonte** — le contenu pédagogique était déjà bon, seules 2 imprécisions d'attribution outil / geste agent sont à corriger.
 
 **Conformité règles** :
-- §A single-subject : 1 dossier, 2 fichiers (`README.md` + `MANIFEST.md`), 1 sujet.
+- §A single-subject : 1 dossier (`README.md` + `MANIFEST.md`), 1 sujet.
 - R1 catalog-pr-hygiene : catalogue byte-identique à main (aucun `CATALOG-STATUS` ni `COURSE_CATALOG.*` touché).
 - L268 LF-only : 0 retour chariot (`\r`) dans le diff.
 - L143 secrets-hygiene : 0 secret inline dans le diff.

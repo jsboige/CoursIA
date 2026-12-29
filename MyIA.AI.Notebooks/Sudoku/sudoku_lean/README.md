@@ -139,7 +139,7 @@ flowchart TD
     SOL["IsSolution scopes σ<br/><i>invariant fondamental : toutes-distinctes sur chaque portée</i>"]
     PEER["IsPeer scopes c c'<br/><i>c, c' distinctes partageant une portée</i>"]
     PRES["PresentIn σ s v<br/><i>v apparaît dans la portée s</i>"]
-    INST["9×9 concret<br/>27 portées (9 lignes · 9 colonnes · 9 blocs)<br/><i>instance, non cas spécial</i>"]
+    INST["9×9 concret<br/>27 portées (9 lignes + 9 colonnes + 9 blocs)<br/><i>instance, non cas spécial</i>"]
 
     TYPES --> SCOPES --> AD --> SOL
     SOL --> PEER
