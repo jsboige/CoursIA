@@ -30016,11 +30016,11 @@ L'Epic Terry Tao 2026 est complète au sens de notre serie : on a digeste les **
 - PR #10761 (Phase 1 Sendov corps, MERGEABLE).
 - Carnet courant (Phase 2 Analysis, ANALYSE-02).
 - Lean-12 Sensitivity (Huang), Lean-13 Kochen-Specker, Lean-15b Grothendieck, Lean-17 Knots, A* Optimalite (Search-03e), ANALYSE-01 Sendov.",,,,,,,,32f8550a6b55a3fa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,cbd23bde,markdown,fr,fd2cc2fd3ffda85d,"# GALOIS-03 : Le problème inverse de Galois — M₂₃ refermé le 9 août 2026
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,cbd23bde,markdown,fr,c1421cfb819f3d40,"# GALOIS-03 : Le problème inverse de Galois — M₂₃ refermé le 9 août 2026
 
 **Série** : SymbolicAI / Lean — Théorie des groupes sporadiques et problème inverse de Galois
 
-**Navigation** : [<< MIMO-04 Capstone](../../../SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb) | [Index](README.md) | [Lean-23 (ERC-20) >>](../../Informatique/Verification/VERIF-02-ERC20-Invariant-Lean-Python.ipynb)
+**Navigation** : [<< MIMO-04 Capstone](../../../SciencesCalcul/Informatique/InformationTheory/MIMO-04-Capstone-Digestion-Python.ipynb) | [Index](README.md) | [Lean-23 (ERC-20) >>](../../Informatique/Verification/VERIF-02-ERC20-Invariant-Lean-Python.ipynb)
 
 **Kernel** : Python 3 (vérifications exécutables sympy + extraction Steiner) + Lean 4 via WSL
 (`galois_lean`, source de vérité formelle — sections 3 et 4)
@@ -30039,7 +30039,7 @@ Ce notebook démontre **à l'écran** deux énoncés de nature mathématique tr�
 La confusion entre ces deux énoncés serait la même que celle entre « ce groupe existe et est simple »
 et « ce groupe apparaît comme groupe de symétries d'une équation polynomiale à coefficients rationnels ».
 Le premier est un fait de théorie des groupes finis ; le second est un fait de théorie des nombres
-algébriques — et il a résisté quarante ans de plus.",,,,,,,,fd2cc2fd3ffda85d,,,,,,,,,,,,,,,
+algébriques — et il a résisté quarante ans de plus.",,,,,,,,c1421cfb819f3d40,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb,b2927c0b,markdown,fr,20d8590e2dc77b9c,"## 1. L'histoire : de Hilbert au 9 août 2026
 
 Le **problème inverse de Galois**, posé dans l'ère Hilbert (1890s), demande : *tout groupe fini
