@@ -723,36 +723,47 @@ class TestDetectMode:
         assert payload["summary"]["OK"] == 1
         assert result.returncode == 0
 
-    def test_registered_ids_are_not_re_resolved(
+    def test_registered_ids_checked_per_citation(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """Un ID déjà au registre est exclu de la détection : il ne figure ni
-        dans les résultats, ni dans les résolutions demandées."""
+        """Un ID du registre n'est plus exclu de la détection (#35231, cas
+        14) : le registre prouve une chaîne dans un notebook, pas la justesse
+        des autres occurrences. Une citation juste passe, une fausse signale."""
         _make_notebook(
-            tmp_path,
-            "MyIA.AI.Notebooks/X.ipynb",
-            [
-                {"type": "markdown",
-                 "source": "Attention arXiv:1706.03762 — transformer paper."},
-            ],
+            tmp_path, "MyIA.AI.Notebooks/Good.ipynb",
+            [{"type": "markdown",
+              "source": "Yun, *Pretrained LLM Adapted with LoRA as a Decision "
+                        "Transformer for Offline RL in Quantitative Trading*, "
+                        "arXiv:2411.17900"}],
+        )
+        _make_notebook(
+            tmp_path, "MyIA.AI.Notebooks/Bad.ipynb",
+            [{"type": "markdown",
+              "source": 'arXiv:2411.17900: "Decision Transformer for '
+                        'Algorithmic Trading"'}],
         )
         _make_registry(tmp_path, [{
-            "arxiv_id": "1706.03762",
-            "notebook": "MyIA.AI.Notebooks/X.ipynb",
+            "arxiv_id": "2411.17900",
+            "notebook": "MyIA.AI.Notebooks/Good.ipynb",
             "cell_index": 0,
-            "expected_citation": "arXiv:1706.03762",
+            "expected_citation": "arXiv:2411.17900",
             "source_pr": 0,
         }])
-        # Fixture VIDE : si l'ID enregistré était re-résolu, il serait
-        # "notfound" et rougirait — c'est précisément ce que le test réfute.
-        fixture = _write_resolutions(tmp_path, {})
+        fixture = _write_resolutions(tmp_path, {
+            "2411.17900": {
+                "verdict": "ok",
+                "title": "Pretrained LLM Adapted with LoRA as a Decision "
+                         "Transformer for Offline RL in Quantitative Trading",
+                "authors": ["S. Yun"],
+            }
+        })
         monkeypatch.setenv("ARXIV_DETECT_RESOLUTIONS", str(fixture))
         result = _run_check("--detect", "--repo-root", str(tmp_path), "--json",
                             cwd=tmp_path)
         payload = json.loads(result.stdout)
-        assert payload["unregistered"] == 0
-        assert payload["results"] == []
-        assert result.returncode == 0
+        assert payload["summary"]["OK"] == 1
+        assert payload["summary"]["MISMATCH"] == 1
+        assert result.returncode == 1
 
     def test_transport_is_skipped_never_red(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -821,3 +832,113 @@ class TestDetectMode:
         payload = json.loads(result.stdout)
         assert payload["enumerated"] == 1
         assert payload["results"][0]["arxiv_id"] == "9999.99999"
+
+    def test_three_writings_and_notebook_readme(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Les trois écritures sont énumérées, et les `.md` de
+        `MyIA.AI.Notebooks/` font partie du périmètre (#35231)."""
+        _make_notebook(
+            tmp_path, "MyIA.AI.Notebooks/A.ipynb",
+            [{"type": "markdown",
+              "source": "Cf. arXiv 1810.04805 — Universal Character Autocoders "
+                        "for generative modeling (Baevski)."}],
+        )
+        readme = tmp_path / "MyIA.AI.Notebooks" / "README.md"
+        readme.write_text(
+            "Lien https://arxiv.org/abs/1810.04805 — Universal Character "
+            "Autocoders for Generative Modeling.\n", encoding="utf-8")
+        _make_registry(tmp_path, [])
+        fixture = _write_resolutions(tmp_path, {
+            "1810.04805": {
+                "verdict": "ok",
+                "title": "Universal Character Autocoders for Generative Modeling",
+                "authors": ["Alexey Baevski"],
+            }
+        })
+        monkeypatch.setenv("ARXIV_DETECT_RESOLUTIONS", str(fixture))
+        result = _run_check("--detect", "--repo-root", str(tmp_path), "--json",
+                            cwd=tmp_path)
+        payload = json.loads(result.stdout)
+        assert payload["citations"] == 2
+        assert payload["summary"]["OK"] == 2
+        assert result.returncode == 0
+
+    def test_per_citation_bad_does_not_hide_behind_good(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Un même identifiant cité juste dans un fichier et faux dans un
+        autre : le verdict est par citation (#35231, point 3 de l'issue)."""
+        _make_notebook(
+            tmp_path, "MyIA.AI.Notebooks/Good.ipynb",
+            [{"type": "markdown",
+              "source": "arXiv:1810.04805 — Universal Character Autocoders "
+                        "for Generative Modeling (Baevski)."}],
+        )
+        _make_notebook(
+            tmp_path, "MyIA.AI.Notebooks/Bad.ipynb",
+            [{"type": "markdown",
+              "source": "arXiv:1810.04805 — un article de cuisine, sans rapport."}],
+        )
+        _make_registry(tmp_path, [])
+        fixture = _write_resolutions(tmp_path, {
+            "1810.04805": {
+                "verdict": "ok",
+                "title": "Universal Character Autocoders for Generative Modeling",
+                "authors": ["Alexey Baevski"],
+            }
+        })
+        monkeypatch.setenv("ARXIV_DETECT_RESOLUTIONS", str(fixture))
+        result = _run_check("--detect", "--repo-root", str(tmp_path), "--json",
+                            cwd=tmp_path)
+        payload = json.loads(result.stdout)
+        assert payload["summary"]["OK"] == 1
+        assert payload["summary"]["MISMATCH"] == 1
+        bad = next(r for r in payload["results"] if r["file"].endswith("Bad.ipynb"))
+        assert "rule1" in bad["rules_flagged"]
+        assert result.returncode == 1
+
+    def test_rule2_quoted_title_mismatch(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Un titre entre guillemets juste avant l'identifiant, sans rapport
+        avec le titre réel, signale la règle 2 même quand un auteur réel
+        apparaît dans le contexte (#35231)."""
+        _make_notebook(
+            tmp_path, "MyIA.AI.Notebooks/Q.ipynb",
+            [{"type": "markdown",
+              "source": 'Zhai, "XSA: X-only Sparse Attention", '
+                        "arXiv:2603.09078 — voir aussi Zhai et al."}],
+        )
+        _make_registry(tmp_path, [])
+        fixture = _write_resolutions(tmp_path, {
+            "2603.09078": {"verdict": "ok", "title": "Exclusive Self Attention",
+                           "authors": ["Zhai"]}
+        })
+        monkeypatch.setenv("ARXIV_DETECT_RESOLUTIONS", str(fixture))
+        result = _run_check("--detect", "--repo-root", str(tmp_path), "--json",
+                            cwd=tmp_path)
+        payload = json.loads(result.stdout)
+        assert payload["summary"]["MISMATCH"] == 1
+        assert "rule2" in payload["results"][0]["rules_flagged"]
+        assert result.returncode == 1
+
+    def test_uncached_is_flagged_not_silent(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """En mode cache, un identifiant absent du cache est signalé
+        (UNCACHED), jamais passé en silence (#35231)."""
+        monkeypatch.delenv("ARXIV_DETECT_RESOLUTIONS", raising=False)
+        _make_notebook(
+            tmp_path, "MyIA.AI.Notebooks/U.ipynb",
+            [{"type": "markdown", "source": "Cf. arXiv:1810.04805 here."}],
+        )
+        _make_registry(tmp_path, [])
+        cache = tmp_path / "scripts" / "ci" / "arxiv_attributions_cache.json"
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_text("{}", encoding="utf-8")
+        result = _run_check("--detect", "--repo-root", str(tmp_path), "--json",
+                            "--cache", str(cache), cwd=tmp_path)
+        payload = json.loads(result.stdout)
+        assert payload["summary"]["UNCACHED"] == 1
+        assert result.returncode == 1

@@ -136,8 +136,8 @@
       "notebooks": 31
     },
     {
-      "series": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning",
-      "notebooks": 33
+      "series": "MyIA.AI.Notebooks/ML/ApprentissageProfond",
+      "notebooks": 40
     },
     {
       "series": "MyIA.AI.Notebooks/ML/Vision",
@@ -252,7 +252,7 @@
       "notebooks": 70
     },
     {
-      "series": "MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO",
+      "series": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO",
       "notebooks": 6
     },
     {

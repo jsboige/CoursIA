@@ -1,0 +1,15 @@
+date: '2026-12-28'
+by: myia-ai-01:vllm
+python_sha: 83f89967c1cc5cc7d89acf24cb58e250e7ec90aa
+csharp_sha: b70d777b0a479d0deba24dffef4b5a8c50daaf29
+content_python_sha: 8c2515f5acb959626dff161da8202943cdbff1f0f0cae0842041f6efa340753c
+content_csharp_sha: 30eb47a6d078a1e34990f603bf8eec145a0ffe69f25296ee14648499fa2ab2ef
+reason: 'Lot 30 (#35080), PR #35158: Droit-05 C# -- (1) navigation label [Version
+  Python] -> [jumeau Python] in cell 0 markdown (Hermes P3-2); (2) reason text corrected
+  (Hermes P3-1): the earlier attestation copied the Droit-02 sentence that said 10/10
+  outputs equal the Python twin (wrong), Droit-05 itself is 9/9. Earlier lane commit
+  unchanged: statement (new Parametres(dureeAnnees: 3), scenarioSuspensions), comment
+  null -> Null, exception message dureeAnnees, comments of the three exercises rewritten
+  in C# syntax. Parity re-measured on the seat over the committed outputs: 9/9 code
+  cells identical up to blank lines, 0 error. No code-cell logic changed.'
+audit_kind: manual

@@ -1,0 +1,13 @@
+date: '2026-12-28'
+by: myia-po-2024:CoursIA
+python_sha: 5e80219c518523961ee3c717fae3a6a35c88bd42
+csharp_sha: 2263faf1ed545eb8e991ec84aa015dfa0337df52
+content_python_sha: dfdc48054e1fd739bfdede56d75aa3b4cf33bdc5d1a830532684efea364b1699
+content_csharp_sha: 1c8318391e26af19c0665fa6c1f99a0f9c2fa7d23f26a66f8c5f93e9d722bbb0
+reason: 'Les deux cotes ont bouge de la meme facon et en markdown seulement : liens
+  de navigation, lien vers le jumeau et lien vers 3.4-Attention-Transformer retargetes
+  sur les noms canoniques DL-04 ; cote Python s ajoutent les deux champs papermill
+  input_path et output_path reduits au basename du carnet. Aucune cellule de code
+  ni aucune sortie n a change. Les deux cotes ont ete relus segment par segment sur
+  le diff contre origin/main.'
+audit_kind: manual

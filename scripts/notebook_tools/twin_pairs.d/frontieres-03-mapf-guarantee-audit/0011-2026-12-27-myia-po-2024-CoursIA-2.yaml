@@ -1,0 +1,11 @@
+date: '2026-12-27'
+by: myia-po-2024:CoursIA-2
+python_sha: d10a5e1a05d273cd7a0bbc8651a5bd68fe83a110
+csharp_sha: 26f083a5c5be664bd93e5e7cdc4d122b29bd1f56
+content_python_sha: 88d41af8350964df9f1bad134c9c3a6631e43e30e30ba3984364cce04c368fb9
+content_csharp_sha: a3cb53aa0735058e01e050097a0e7576f3dbac5e9e1021fe2d44cfa4b74e2d29
+reason: 'Relecture firsthand des deux cotes : cote Python inchange depuis l''audit
+  du 2026-12-13 ; cote C# modifie intentionnellement par cette PR (cellule 22 -> MapfOracle.SolveAtHorizon,
+  puis strips probeAddresses et chemins papermill) ; variation asymetrique voulue,
+  parite structurelle relevee (OK=1 DRIFT=0) avant re-attestation.'
+audit_kind: manual
