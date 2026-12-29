@@ -19,8 +19,17 @@ et `R7-lecteur-carnets` sont ECARTEES : elles ne disent rien du module
 modifie, la suite lourde les couvre. Les fichiers de test que la PR modifie
 elle-meme sont ajoutes tels quels.
 
-Perimetre : fichiers `scripts/**` modifies (le garde est selectionne par ses
-`paths` sur la voie rapide). Aucun fichier lie : rien a jouer, sortie 0.
+Perimetre : le garde est selectionne par ses `paths` (`scripts/**`) sur la voie
+rapide ; une fois selectionne, il suit TOUS les modules de la PR. Aucun fichier
+lie : rien a jouer, sortie 0.
+
+Un fichier de test qu'aucune jambe de CI ne collecte (rubrique `unplayed` de
+`scripts/tests/baseline_testpaths_inventory.json`, la dette tenue par
+`scripts/check_testpaths_coverage.py`) est ECARTE, et le texte le nomme : le
+runner n'a pas de quoi le jouer, son rouge ne dirait rien de la PR. Mesure du
+29/12 sur #35521 : `prover/test_fleet_bench.py`, `ModuleNotFoundError` sur la
+pile LLM, jamais installee en CI.
+
 Au-dela de `--max-files` fichiers de test selectionnes, le garde ne joue rien
 et le DIT (sortie 0, texte explicite) : la suite lourde reste le filet.
 
@@ -32,6 +41,7 @@ Usage :
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import subprocess
 import sys
@@ -56,6 +66,10 @@ ROOT = CI_DIR.parents[1]
 LINK_RULES = ("R2-convention", "R3-reference", "R5-suite-locale")
 
 DEFAULT_MAX_FILES = 60
+
+#: Inventaire de la dette des testpaths ; sa rubrique `unplayed` liste les
+#: fichiers de test qu'aucune jambe de CI ne collecte.
+INVENTORY = "scripts/tests/baseline_testpaths_inventory.json"
 
 #: Suffixe des canaux d'environnement par lesquels l'etape fast-lane de
 #: `.github/workflows/always-on-guards.yml` (id `fastlane`) transmet le corps
@@ -106,6 +120,19 @@ def linked_tests(
     return sorted(out)
 
 
+def unplayed_tests(root: Path) -> set[str]:
+    """Fichiers de test que la CI ne collecte nulle part (dette declaree).
+
+    Inventaire absent : ensemble vide, rien n'est ecarte. Inventaire illisible
+    ou sans la rubrique : l'erreur remonte -- un garde qui ne sait plus lire sa
+    dette ne doit pas passer vert.
+    """
+    path = root / INVENTORY
+    if not path.is_file():
+        return set()
+    return set(json.loads(path.read_text(encoding="utf-8"))["unplayed"])
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="origin/main",
@@ -142,7 +169,11 @@ def main(argv: list[str] | None = None) -> int:
     if code:
         linked = linked_tests(select(root, code).selected)
 
-    files = sorted(set(linked) | set(changed_tests))
+    candidates = set(linked) | set(changed_tests)
+    set_aside = sorted(candidates & unplayed_tests(root))
+    files = sorted(candidates.difference(set_aside))
+    for path in set_aside:
+        print(f"[tests-modules-modifies] ecarte, aucune jambe de CI ne le joue : {path}")
     print(f"[tests-modules-modifies] {len(changed)} fichier(s) modifie(s) contre "
           f"{args.base} ; {len(code)} module(s) ; {len(linked)} test(s) lie(s) ; "
           f"{len(changed_tests)} test(s) modifie(s) ; {len(files)} a jouer")

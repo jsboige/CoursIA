@@ -225,8 +225,8 @@ Stratégies de trading algorithmique avec QuantConnect, pipeline ML (Transformer
 | 3 | [4.5 — Détection SOTA : fine-tuner torchvision plutôt…](../../MyIA.AI.Notebooks/ML/Vision/CV-05-Detection-SOTA-Torchvision-Python.ipynb) | BETA | Non |
 | 4 | [4.5b — Détection SOTA : YOLO sous ultralytics, la…](../../MyIA.AI.Notebooks/ML/Vision/CV-05b-Detection-SOTA-Ultralytics-Python.ipynb) | BETA | Non |
 | 5 | [4.5d — Détection SOTA : un second wrapper, LibreYOLO,…](../../MyIA.AI.Notebooks/ML/Vision/CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb) | BETA | Non |
-| 6 | [4.6b — Détection SOTA : le renversement — le camouflage…](../../MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb) | BETA | Non |
-| 7 | [4.6c — Du patch collé au vêtement porté : le dazzle…](../../MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb) | BETA | Non |
+| 6 | [4.6b — Détection SOTA : le renversement — le camouflage…](../../MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb) | BETA | Non |
+| 7 | [4.6c — Du patch collé au vêtement porté : le dazzle…](../../MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb) | BETA | Non |
 | 8 | [4.1 — Le neurone convolutif from scratch : kernel C#,…](../../MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-CSharp.ipynb) | BETA | Oui |
 | 9 | [4.1 — Le neurone convolutif from scratch : kernel…](../../MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb) | BETA | Oui |
 | 10 | [4.1 — Le neurone convolutif from scratch : kernel…](../../MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-Rust.ipynb) | BETA | Oui |
@@ -456,13 +456,13 @@ Stratégies de trading algorithmique avec QuantConnect, pipeline ML (Transformer
 | 20 | [QC-Py-33 - Reinforcement Learning PPO pour le Trading](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-33-RL-PPO-Trading-Python.ipynb) | BETA | Non |
 | 21 | [QC-Py-34 - SAC et A2C : Comparaison d'Agents RL pour le…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-34-RL-SAC-A2C-Trading-Python.ipynb) | BETA | Non |
 | 22 | [QC-Py-35 - Reinforcement Learning pour la Construction…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-35-RL-Portfolio-Construction-Python.ipynb) | BETA | Non |
-| 23 | [QC-Py-40 : Paper Trading Binance - Mean Reversion…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-40-PaperTrading-Binance-Python.ipynb) | BETA | Non |
-| 24 | [QC-Py-41 : Paper Trading IBKR - SP500 Momentum](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-41-PaperTrading-IBKR-Python.ipynb) | BETA | Non |
-| 25 | [QC-Py-43 — Données financières synthétiques par…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-43-Diffusion-Series-Synthetiques-Python.ipynb) | BETA | Non |
-| 26 | [QC-Py-44 — Agent de trading multi-LLM : analystes,…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-44-Agent-Trading-Multi-LLM-Python.ipynb) | BETA | Non |
-| 27 | [QC-Py-45 — Noyau de risque déterministe : stops,…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-45-Noyau-Risque-Deterministe-Python.ipynb) | BETA | Non |
-| 28 | [QC-Py-46 — FinanceBench : étalon externe pour les LLM…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-46-External-Etalon-FinanceBench-Python.ipynb) | ALPHA | Non |
-| 29 | [QC-Py-47 — Écologie de marché : que devient une…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-47-Ecologie-Marche-Python.ipynb) | ALPHA | Non |
+| 23 | [QC-Py-27b : Paper Trading Binance - Mean Reversion…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-27b-PaperTrading-Binance-Python.ipynb) | BETA | Non |
+| 24 | [QC-Py-27c : Paper Trading IBKR - SP500 Momentum](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-27c-PaperTrading-IBKR-Python.ipynb) | BETA | Non |
+| 25 | [QC-Py-24b — Données financières synthétiques par…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-24b-Diffusion-Series-Synthetiques-Python.ipynb) | BETA | Non |
+| 26 | [QC-Py-26c — Agent de trading multi-LLM : analystes,…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26c-Agent-Trading-Multi-LLM-Python.ipynb) | BETA | Non |
+| 27 | [QC-Py-26d — Noyau de risque déterministe : stops,…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26d-Noyau-Risque-Deterministe-Python.ipynb) | BETA | Non |
+| 28 | [QC-Py-26e — FinanceBench : étalon externe pour les LLM…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26e-External-Etalon-FinanceBench-Python.ipynb) | ALPHA | Non |
+| 29 | [QC-Py-14c — Écologie de marché : que devient une…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14c-Ecologie-Marche-Python.ipynb) | ALPHA | Non |
 | 30 | [QC-Py-Cloud-01 : Analyse de Sentiment FinBERT sur QC…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-01-FinBERT-Sentiment-Python.ipynb) | BETA | Non |
 | 31 | [QC-Py-Cloud-02 : Classification de Texte et Sentiment…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-02-ML-Classification-Python.ipynb) | BETA | Non |
 | 32 | [QC-Py-Cloud-03 : Parité de Risque (Risk Parity)](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-03-Risk-Parity-Python.ipynb) | BETA | Non |

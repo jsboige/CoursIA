@@ -555,16 +555,17 @@ def test_patch_readme_choisit_la_ligne_du_carnet():
 
 
 def test_patch_readme_puce_de_liste():
-    # forme 03-Deep-Learning (#34872) : la puce porte le lien Python en premier,
-    # le lien Rust est insere apres lui, meme forme ` · [Rust](...)` que le tableau.
-    raw = ("- **3.0c** — [3.0c-Le-Neurone-Formel](3.0c-Le-Neurone-Formel-Python.ipynb) — le neurone formel.\n"
-           "- **3.1** — [Autre](Autre-Python.ipynb) — suivant.\n").encode("utf-8")
-    out = analyse.patch_readme(raw, "3.0c-Le-Neurone-Formel", "Rust").decode("utf-8")
+    # forme ML/ApprentissageProfond (ex-03-Deep-Learning, #34872) : la puce porte
+    # le lien Python en premier, le lien Rust est insere apres lui, meme forme
+    # ` · [Rust](...)` que le tableau.
+    raw = ("- **DL-00c** — [DL-00c-Le-Neurone-Formel-Python](DL-00c-Le-Neurone-Formel-Python.ipynb) — le neurone formel.\n"
+           "- **DL-01** — [Autre](Autre-Python.ipynb) — suivant.\n").encode("utf-8")
+    out = analyse.patch_readme(raw, "DL-00c-Le-Neurone-Formel", "Rust").decode("utf-8")
     lines = out.split("\n")
-    assert "[Rust](3.0c-Le-Neurone-Formel-Rust.ipynb)" in lines[0]
-    assert lines[0].index("3.0c-Le-Neurone-Formel-Python.ipynb)") < lines[0].index("3.0c-Le-Neurone-Formel-Rust.ipynb)")
-    assert lines[1] == "- **3.1** — [Autre](Autre-Python.ipynb) — suivant."  # reste du README intact
-    assert out.count("3.0c-Le-Neurone-Formel-Rust.ipynb") == 1
+    assert "[Rust](DL-00c-Le-Neurone-Formel-Rust.ipynb)" in lines[0]
+    assert lines[0].index("DL-00c-Le-Neurone-Formel-Python.ipynb)") < lines[0].index("DL-00c-Le-Neurone-Formel-Rust.ipynb)")
+    assert lines[1] == "- **DL-01** — [Autre](Autre-Python.ipynb) — suivant."  # reste du README intact
+    assert out.count("DL-00c-Le-Neurone-Formel-Rust.ipynb") == 1
 
 
 def test_patch_readme_puce_indentee_etoile():

@@ -2517,7 +2517,7 @@
    "body_lane": false
   },
   {
-   "name": "Obsolete chat model outputs advisory (#28606)",
+   "name": "Obsolete chat model outputs (#28606)",
    "argv": [
     "python",
     "scripts/notebook_tools/check_obsolete_chat_model_outputs.py",
@@ -2534,7 +2534,7 @@
     "scripts/ci/fast_lane_registry.py",
     "scripts/ci/fast_lane_registry.d/**"
    ],
-   "blocking": false,
+   "blocking": true,
    "needs_base": false,
    "diff_bounded": false,
    "delta_argv": [],
@@ -4822,7 +4822,7 @@
     "MyIA.AI.Notebooks/GenAI/PostTraining/PT-16-vericoding_formal_verification-Python.ipynb",
     "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-37-FLens-BeliefState-Python.ipynb",
     "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09d-Features-Circulaires-Helice-Nombres-Python.ipynb",
-    "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-05-Phenomenes-de-Generalisation-Python.ipynb",
+    "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb",
     "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb",
     "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-07-L4-Decision-Transformer-Python.ipynb",
     "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb",

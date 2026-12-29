@@ -319,8 +319,28 @@ jobs:
       # modules ; sans les deux paquets, leurs suites echouent sur
       # ModuleNotFoundError alors que le code est vert (preuve : #35108,
       # 37 passed en local avec les paquets presents).
-      - name: "Installer dependances detecteurs (pyyaml, Pillow, pytest, nbformat, z3-solver, jupyter_kernel_gateway)"
-        run: pip install --quiet pyyaml Pillow pytest nbformat z3-solver jupyter_kernel_gateway
+      # markdown pour le meme garde : une PR qui touche
+      # `scripts/coordination/maintainer_doc*.py` selectionne
+      # `scripts/tests/test_maintainer_doc.py`, dont `render_sheet_html`
+      # importe `markdown` (paquet installe par
+      # `install_scripts_tests_deps.sh` l.199 pour la jambe lourde) ; sans
+      # lui, 43 tests tombent sur ModuleNotFoundError alors que la suite
+      # est verte (preuve : #35434, 85 passed en local avec le paquet).
+      # python-dotenv pour la MEME jambe : la suite prover
+      # (agent_tests/tests/test_prover_guards.py) est selectionnee par la
+      # regle R3 des qu'une PR touche scripts/lean/lean_exec.py, et
+      # agent_tests/prover/config.py fait `from dotenv import load_dotenv`
+      # (l. 6) avant l'import de la stack agent_framework (l. 7) ; le
+      # conftest ne reclasse en SKIP que agent_framework et
+      # agent_framework_openai (l. 52), donc l'absence de dotenv reste un
+      # ECHEC DUR. Mesure : 9 failed / 144 passed / 120 skipped sur un venv
+      # sans le paquet, 144 passed / 129 skipped avec (preuve : #35443, run
+      # 52400809257). La lacune est latente sur main depuis l'arrivee du
+      # garde : le premier PR a toucher scripts/lean/lean_exec.py l'a
+      # exposee. Invariant epingle par
+      # scripts/ci/tests/test_fast_lane_env_covers_prover_imports.py.
+      - name: "Installer dependances detecteurs (pyyaml, Pillow, pytest, nbformat, z3-solver, jupyter_kernel_gateway, markdown, python-dotenv)"
+        run: pip install --quiet pyyaml Pillow pytest nbformat z3-solver jupyter_kernel_gateway markdown python-dotenv
 
       # #33039 — Une modification documentaire seule ne lance pas scripts-tests.
       - name: "Vérifier les références à la liste d’exemption G-VAR-3"
@@ -1026,6 +1046,46 @@ jobs:
       # (ce job ne se declenche pas sur `edited`, le rouge y survivait a la
       # correction du corps jusqu'au push suivant -- coordinateur, review
       # #22333) et doublait chaque poste bloquant sur `opened`/`reopened`.
+
+      # #35542 -- les cinq tests test_*_taxonomy.py importent
+      # `curriculum_taxonomy.py`, qui importe rdflib en tete : sans lui, une PR
+      # qui touche l'un d'eux meurt a la collecte de la garde « tests des
+      # modules modifies ». Memes bornes que catalog-cron.yml et
+      # curriculum-ttl-freshness.yml (rdflib 8 change la serialisation).
+      - name: "Installer rdflib (tests des taxonomies du curriculum)"
+        run: pip install --quiet "rdflib>=7.0.0,<8.0.0"
+
+      # #35371 -- les dependances que le MODULE declare, installees par le
+      # runner. La garde « tests des modules modifies » rejoue les fichiers de
+      # test lies aux modules touches par la PR ; or les tests du service
+      # TrueSkill (MyIA.AI.Notebooks/Probas/Infer/gateway/) declarent leurs
+      # references independantes dans `gateway/requirements.txt`
+      # (`mpmath>=1.3`, `trueskill>=0.4.5,<1`). Le runner de la voie rapide
+      # n'avait ni l'un ni l'autre : dix tests tombaient sur
+      # ModuleNotFoundError alors que la suite est verte en local (preuve :
+      # check-run 161898087740 du 29/12 -- 10 failed, 52 passed, 5 skipped).
+      # On installe ce que le module DECLARE, pas ce qu'on devine -- et
+      # mpmath n'est pas optionnel ici : c'est l'oracle independant du
+      # correctif (precision en queue negative, troncature du nul), le mettre
+      # en `importorskip` supprimerait la preuve du correctif en CI.
+      # Etape distincte de l'installation des detecteurs (pyyaml, Pillow,
+      # pytest, nbformat, z3-solver, jupyter_kernel_gateway) : les deux etapes
+      # sont independantes, et celle-ci ne touche pas la ligne que les PR
+      # concurrentes modifient.
+      - name: "Installer les dependances declarees par les modules testes (mpmath, trueskill)"
+        run: pip install --quiet "mpmath>=1.3" "trueskill>=0.4.5,<1"
+
+      # #35521 -- la suite du prouveur, chaine d'import suivante apres dotenv.
+      # `prover/provers.py` importe `otel_setup`, qui importe le SDK
+      # opentelemetry en tete : quatre fichiers de test mouraient a la
+      # collecte (test_provider_gate_18709, test_reverify_tri_state,
+      # test_run_prover_bg_gate, test_structural_proof_gate) sur toute PR
+      # qui touche le prouveur ET un fichier de `scripts/**` -- le plafond de
+      # taille, donc presque toutes. Memes trois paquets et memes versions
+      # que la suite lourde (`install_scripts_tests_deps.sh`), pour que les
+      # tests soient JOUES et non sautes.
+      - name: "Installer les dependances de la suite du prouveur (opentelemetry-sdk, pydantic, openai)"
+        run: pip install --quiet "opentelemetry-sdk>=1.20.0" "pydantic==2.12.5" "openai==2.24.0"
 
       # Porte de fast-lane-shadow.yml :: fast-lane. Le moteur emet un
       # check-run nomme par garde absorbe (API Checks) : la granularite
