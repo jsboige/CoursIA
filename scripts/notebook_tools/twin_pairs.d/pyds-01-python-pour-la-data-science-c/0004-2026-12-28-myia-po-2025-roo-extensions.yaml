@@ -1,0 +1,16 @@
+date: '2026-12-28'
+by: myia-po-2025:roo-extensions
+python_sha: 7ca6901a2d8c8b9d8887432ca837f430a1855716
+csharp_sha: 2c7ec1c1687ca8203e01c6570ad8707817c1366a
+content_python_sha: d01ff9f207ff26a79eef84e49ec55be92c2e005e1953aa7cc54a877526f2bbca
+content_csharp_sha: 21ae7ace948f3991bd0d23c45a15c395d955ff35b3f33a1013c5c3fafee460a9
+rust_sha: 773a57102f1c34636ee3688e8d3cd59498451cdc
+content_rust_sha: 2688a0a393fb886640b436dbf42c5dd8136b1cedb590a053506522d67f1c878f
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [PyDS-01-Python_pour_la_Data_Science-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-01-Python_pour_la_Data_Science-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté ac58851611a8
+  / contenu f75d338ccfde (attestation scripts/notebook_tools/twin_pairs.d/pyds-01-python-pour-la-data-science-c/0003-2026-12-22-myia-po-2024-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

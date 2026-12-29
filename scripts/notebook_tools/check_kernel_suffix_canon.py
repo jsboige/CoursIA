@@ -145,8 +145,14 @@ SUFFIX_KERNEL_COMPAT = {"csharp": {"csharp"}, "python": {"python"},
 # "language": "python", "name": "gsplat310"}`), meme entree que `dia-tts`,
 # pour #31805 : sans elle les deux carnets echappent a la garde apres leur
 # renommage canonique (`-Python`).
+# `py310-gpu` : environnement python du carnet `ML/Vision/4.6c` (kernelspec
+# `{"display_name": "Py310-Gpu", "language": "py310-gpu", "name":
+# "py310-gpu"}`, `language_info.name == "python"`), meme entree que
+# `dia-tts`, pour #31802 : sans elle le carnet echappe a la garde apres son
+# renommage canonique (`-Python`). Table MIROIR de
+# `nommage.rename_notebooks_plan.PYTHON_KERNELS`.
 PYTHON_ENV_NAMES = {"coursia-ml-training", "conda-torch", "pyphi", "global-3.13",
-                    "dia-tts", "gsplat310"}
+                    "dia-tts", "gsplat310", "py310-gpu"}
 
 # Environnements PYTHON dont le NOM commence par `lean`. Un nom de noyau n'est
 # pas une preuve du moteur qui execute : `leandojo-v2` est un Python 3.12 ou

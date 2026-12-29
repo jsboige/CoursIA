@@ -1,0 +1,12 @@
+date: '2026-12-27'
+by: myia-po-2026:CoursIA-2
+python_sha: 9304fe842fb6da135341416220f17775a39a89ec
+csharp_sha: 4fb7e20db2323f038b461ec31165f7c266745774
+content_python_sha: bb60181160cd5f99dfc20ecbad20a974b4a70801912e3407692bc25a4f5fd07a
+content_csharp_sha: 4d0a6d9abd7c744c586b9b6038a651cfd45f03bf98cd159de1b5352c2e6eec11
+rust_sha: 67f38eb08482e2bc4ccab124748e54bd4523ad5e
+content_rust_sha: e4906f7d1a97d9428d266fb08afcb3e23d127689bfb33e8e9ad251dd0ec6c343
+reason: 'Firsthand markdown-only corrections in Sudoku-20 Rust and Sudoku-21 Python:
+  repaired prose and reciprocal navigation. No code cell changed; conformance remains
+  23/23 with outputs preserved.'
+audit_kind: manual

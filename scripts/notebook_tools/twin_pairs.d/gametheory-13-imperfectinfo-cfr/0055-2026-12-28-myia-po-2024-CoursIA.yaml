@@ -1,0 +1,12 @@
+date: '2026-12-28'
+by: myia-po-2024:CoursIA
+python_sha: 46204caf47fb46e796b093ce5ccc02d50a2ff896
+csharp_sha: f148b33a56a1cb1cb07e4f97970766347bc0f9f4
+content_python_sha: 915a9f50bc6c1af0572b8ec017f1f35736e254bca55f7b0d9df222b97d46b0cb
+content_csharp_sha: 7d21522658217727adaa5558790a18859397450f684585feff8a0a50284d0457
+reason: 'PR #35073 : attestation refaite sur la tete 8a60d129e86 -- carnet 13 reexecute
+  en WSL avec PIP_DISABLE_PIP_VERSION_CHECK=1 (la notice de version de pip neutralisee
+  rend la sortie de la cellule 3 conforme au motif ancre c2_text du registre Rust)
+  ; 79 cellules, 31 cellules de code, 0 erreur ; chemins papermill normalises ; cote
+  C# byte-identique, parite semantic inchangee'
+audit_kind: manual

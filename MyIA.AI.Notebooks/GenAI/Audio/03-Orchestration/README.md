@@ -118,3 +118,7 @@ Pour préparer une machine complète — environnement Python, services Docker, 
 - [Guide de l'API OpenAI Realtime](https://platform.openai.com/docs/api-reference/realtime) — documentation de l'API vers laquelle le carnet 3 doit migrer.
 - [pipecat - framework d'agents vocaux temps réel](https://docs.pipecat.ai/)
 - [Kokoro ONNX - modèle et voix](https://github.com/thewh1teagle/kokoro-onnx)
+
+### Interpréter les mesures sans sur-vendre le résultat
+
+Le carnet 1 ne départage pas les deux moteurs de transcription sur l'extrait de test : leur WER est nul, et trois passages ne suffisent pas à généraliser. Les notes de qualité de synthèse sont saisies dans le code, pas issues d'une écoute; remplacez-les par une évaluation à l'aveugle avant de choisir une voix. Dans le carnet 2, la transcription occupe 56,55 s sur 61,77 s pour la réponse complète, tandis que la synthèse multi-voix domine le pipeline podcast (12,84 s sur 16,16 s). Le carnet 3 n'a pas mesuré de session vocale : le serveur a refusé la variante bêta. Le carnet 4 montre enfin que le streaming n'avance le premier son que si le texte produit plusieurs fragments. Ces mesures décrivent les sorties enregistrées, non des garanties de performance sur une autre machine.

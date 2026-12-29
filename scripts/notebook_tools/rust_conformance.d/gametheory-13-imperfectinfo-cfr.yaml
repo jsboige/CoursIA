@@ -18,6 +18,28 @@
 # la cellule 9 (figure) par rapport a la generation initiale ; le cote Rust
 # (71 cellules) est inchange.
 #
+# Troisième insertion côté Python : une cellule de travail en index 64 (#35053).
+# La seule mesure qu'elle décale est `c63_text`, qui lit maintenant la cellule
+# Python d'index 66 ; le côté Rust est inchangé.
+#
+# Réexécution du carnet Python sur `main` (#35053) : la cellule 27 (MCCFR
+# external sampling, tirage non graine) rend `Utilite finale: -0.0554` au lieu
+# de `-0.0556` (variance d'échantillonnage documentée aux cellules 26 et 28,
+# valeur théorique -1/18 = -0.0556). Le motif Python de `c25_text`, qui figeait
+# la valeur, n'a pas concordé ; son répéteur de barres étant ambigu (le blanc
+# de séparation se lit par deux chemins à chaque barre), la non-concordance a
+# fait expirer la garde Rust conformance à 600 s. Corrigé à la racine :
+#   - côté Python, les six motifs à barres (`c13_text`, `c25_text`, `c30_text`,
+#     `c34_text`, `c47_text`, `c57_text`) sautent chaque barre par un seul
+#     chemin : une fin de ligne, puis la barre jusqu'à la fin de sa ligne ;
+#     mesuré sur les sorties commitées, une non-concordance rend en moins de
+#     10 ms (plus de 5 s, borne de mesure, auparavant dès 38 barres) ;
+#   - `c25_text` ne fige plus le tirage : la mesure `c25_utilite_finale` en
+#     compare la valeur en numérique, à la tolérance 0.001 (Python -0.0554,
+#     Rust -0.0556 ; le côté Rust, non réexécuté, garde sa sortie).
+# Les motifs du côté Rust portent le même répéteur mais ne lisent aucune barre
+# dans les sorties commitées : ils sont laissés tels quels.
+#
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c8_text: la cellule 9 (index Python 9) ne porte plus que la classe et sa démo ; l'extension Python-only « regret contrefactuel » (PR #33856) est découplée en cellule 10, mesurée par `c10_text` (lignes `beta=...` et repr `<Figure size 1350x400 with 3 Axes>`, déclarées absentes des jumeaux Rust et C#) ; la valeur comparée de c8_text reste le bloc commun de cinq lignes
 #   - c10_text: cellule 10 Python (index 10), extension Python-only « regret contrefactuel » (PR #33856) : lignes `beta=...` et repr de la figure ; déclarée absente des jumeaux Rust et C#
@@ -127,7 +149,7 @@
         python:
           cell: 15
 
-          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*(Entrainement\\ CFR\\ sur\\ Kuhn\\ Poker)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*==================================================[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Iterations:\\ 10000[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Utilite\\ finale\\ J1:\\ \\-0\\.0334[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Exploitabilite:\\ 0\\.001486[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\Z"
+          pattern: "\\A[ \\t\\r\\n]*(?:[\\r\\n]+[ \\t]*\\d+%\\|[^\\n\\r]*)*[ \\t\\r\\n]*(Entrainement\\ CFR\\ sur\\ Kuhn\\ Poker)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:[\\r\\n]+[ \\t]*\\d+%\\|[^\\n\\r]*)*[ \\t\\r\\n]*==================================================[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:[\\r\\n]+[ \\t]*\\d+%\\|[^\\n\\r]*)*[ \\t\\r\\n]*Iterations:\\ 10000[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:[\\r\\n]+[ \\t]*\\d+%\\|[^\\n\\r]*)*[ \\t\\r\\n]*Utilite\\ finale\\ J1:\\ \\-0\\.0334[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:[\\r\\n]+[ \\t]*\\d+%\\|[^\\n\\r]*)*[ \\t\\r\\n]*Exploitabilite:\\ 0\\.001486[ \\t\\r\\n]*(?:[\\r\\n]+[ \\t]*\\d+%\\|[^\\n\\r]*)*[ \\t\\r\\n]*\\Z"
           transform: text
         rust:
           cell: 13
@@ -182,19 +204,32 @@
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 23 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c25_text
-      description: "Sortie de la cellule 25 : 3 ligne(s) résultat, dans le même ordre et identiques au jumeau Python, barres de progression et lignes du noyau exceptées"
+      description: "Sortie de la cellule 25 : 3 ligne(s) résultat, dans le même ordre et identiques au jumeau Python, barres de progression et lignes du noyau exceptées ; les barres sont sautées par un répéteur borné (une fin de ligne, puis la barre jusqu'à la fin de sa ligne : un seul chemin de lecture par barre) ; l'utilité finale est un tirage MCCFR non graine, le motif n'en fige pas la valeur : elle est comparée à la tolérance par la mesure `c25_utilite_finale`"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 27
 
-          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*(Entrainement\\ MCCFR\\.\\.\\.)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*MCCFR\\ apres\\ 50000\\ iterations:[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\ \\ Utilite\\ finale:\\ \\-0\\.0556[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\Z"
+          pattern: "\\A[ \\t\\r\\n]*(?:[\\r\\n]+[ \\t]*\\d+%\\|[^\\n\\r]*)*[ \\t\\r\\n]*(Entrainement\\ MCCFR\\.\\.\\.)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:[\\r\\n]+[ \\t]*\\d+%\\|[^\\n\\r]*)*[ \\t\\r\\n]*MCCFR\\ apres\\ 50000\\ iterations:[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:[\\r\\n]+[ \\t]*\\d+%\\|[^\\n\\r]*)*[ \\t\\r\\n]*\\ \\ Utilite\\ finale:\\ \\-?\\d+\\.\\d+[ \\t\\r\\n]*(?:[\\r\\n]+[ \\t]*\\d+%\\|[^\\n\\r]*)*[ \\t\\r\\n]*\\Z"
           transform: text
         rust:
           cell: 25
-          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*(Entrainement\\ MCCFR\\.\\.\\.)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*MCCFR\\ apres\\ 50000\\ iterations:[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\ \\ Utilite\\ finale:\\ \\-0\\.0556[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\Z"
+          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*(Entrainement\\ MCCFR\\.\\.\\.)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*MCCFR\\ apres\\ 50000\\ iterations:[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\ \\ Utilite\\ finale:\\ \\-?\\d+\\.\\d+[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*|[ \\t]*Timing:[ \\t]*(?:true|false)[ \\t]*)[ \\t\\r\\n]*)*\\Z"
           transform: text
+    - id: c25_utilite_finale
+      description: "Sortie de la cellule 25 : utilité finale du MCCFR external sampling (50 000 itérations, tirage non graine), lue sur la ligne `Utilite finale: <nombre>` de chaque côté ; grandeur numérique comparée à la tolérance 0.001, soit environ 12 écarts-types de 30 tirages mesurés sur le carnet Python (écart-type 0.000079, étendue 0.00028, moyenne -0.055476) ; valeurs relevées : Python -0.0554 (réexécution sur main, PR #35073), Rust -0.0556 ; valeur théorique -1/18 = -0.0556"
+      tolerance: 0.001
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "Utilite\\ finale:\\ (\\-?\\d+\\.\\d+)"
+          transform: float
+        rust:
+          cell: 25
+          pattern: "Utilite\\ finale:\\ (\\-?\\d+\\.\\d+)"
+          transform: float
     - id: c28_text
       description: "Sortie de la cellule 29, texte identique au jumeau Python"
       tolerance: 0
@@ -219,7 +254,7 @@
         python:
           cell: 32
 
-          pattern: "\\A(Jeu\\:\\ kuhn_poker)[ \\t]*(?:\\r\\n|\\r|\\n)Joueurs\\:\\ 2[ \\t]*(?:\\r\\n|\\r|\\n)Actions\\ max\\:\\ 2[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Entrainement\\ CFR\\ OpenSpiel\\.\\.\\.[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Convergence\\ de\\ l\\'exploitabilite\\:[ \\t]*(?:\\r\\n|\\r|\\n)Iterations[ \\t]+Exploitabilite[ \\t]*(?:\\r\\n|\\r|\\n)\\-+[ \\t]*(?:\\r\\n|\\r|\\n)1[ \\t]+0\\.270833[ \\t]*(?:\\r\\n|\\r|\\n)10[ \\t]+0\\.060469[ \\t]*(?:\\r\\n|\\r|\\n)100[ \\t]+0\\.007681[ \\t]*(?:\\r\\n|\\r|\\n)500[ \\t]+0\\.001203[ \\t]*(?:\\r\\n|\\r|\\n)1000[ \\t]+0\\.000970[ \\t]*(?:\\r\\n|\\r|\\n)2000[ \\t]+0\\.000529[ \\t]*(?:\\r\\n|\\r|\\n)5000[ \\t]+0\\.000181[ \\t]*(?:\\r\\n|\\r|\\n)10000[ \\t]+0\\.000112[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Politique\\ moyenne\\ finale\\ \\(premiers\\ info\\ sets\\)\\:[ \\t]*(?:\\r\\n|\\r|\\n)  0\\:\\ \\{0\\:\\ np\\.float64\\(0.7978066566984781\\)\\,\\ 1\\:\\ np\\.float64\\(0.20219334330152194\\)\\}[ \\t]*(?:\\r\\n|\\r|\\n)  1p\\:\\ \\{0\\:\\ np\\.float64\\(0.9996500349965004\\)\\,\\ 1\\:\\ np\\.float64\\(0.00034996500349965005\\)\\}[ \\t]*(?:\\r\\n|\\r|\\n)  0pb\\:\\ \\{0\\:\\ np\\.float64\\(0.9999686672202593\\)\\,\\ 1\\:\\ np\\.float64\\(3.1332779740671625e-05\\)\\}[ \\t]*(?:\\r\\n|\\r|\\n)  1b\\:\\ \\{0\\:\\ np\\.float64\\(0.6662872715819159\\)\\,\\ 1\\:\\ np\\.float64\\(0.333712728418084\\)\\}[ \\t]*(?:\\r\\n|\\r|\\n)  0\\:\\ \\{0\\:\\ np\\.float64\\(0.7978066566984781\\)\\,\\ 1\\:\\ np\\.float64\\(0.20219334330152194\\)\\}[ \\t]*(?:\\r\\n|\\r|\\n)  2p\\:\\ \\{0\\:\\ np\\.float64\\(9.999000099990002e-05\\)\\,\\ 1\\:\\ np\\.float64\\(0.9999000099990001\\)\\}[ \\t]*(?:\\r\\n|\\r|\\n)\\s*\\Z"
+          pattern: "\\A(Jeu\\:\\ kuhn_poker)[ \\t]*(?:\\r\\n|\\r|\\n)Joueurs\\:\\ 2[ \\t]*(?:\\r\\n|\\r|\\n)Actions\\ max\\:\\ 2[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Entrainement\\ CFR\\ OpenSpiel\\.\\.\\.[ \\t\\r\\n]*(?:[\\r\\n]+[ \\t]*\\d+%\\|[^\\n\\r]*)*[ \\t\\r\\n]*Convergence\\ de\\ l\\'exploitabilite\\:[ \\t]*(?:\\r\\n|\\r|\\n)Iterations[ \\t]+Exploitabilite[ \\t]*(?:\\r\\n|\\r|\\n)\\-+[ \\t]*(?:\\r\\n|\\r|\\n)1[ \\t]+0\\.270833[ \\t]*(?:\\r\\n|\\r|\\n)10[ \\t]+0\\.060469[ \\t]*(?:\\r\\n|\\r|\\n)100[ \\t]+0\\.007681[ \\t]*(?:\\r\\n|\\r|\\n)500[ \\t]+0\\.001203[ \\t]*(?:\\r\\n|\\r|\\n)1000[ \\t]+0\\.000970[ \\t]*(?:\\r\\n|\\r|\\n)2000[ \\t]+0\\.000529[ \\t]*(?:\\r\\n|\\r|\\n)5000[ \\t]+0\\.000181[ \\t]*(?:\\r\\n|\\r|\\n)10000[ \\t]+0\\.000112[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Politique\\ moyenne\\ finale\\ \\(premiers\\ info\\ sets\\)\\:[ \\t]*(?:\\r\\n|\\r|\\n)  0\\:\\ \\{0\\:\\ np\\.float64\\(0.7978066566984781\\)\\,\\ 1\\:\\ np\\.float64\\(0.20219334330152194\\)\\}[ \\t]*(?:\\r\\n|\\r|\\n)  1p\\:\\ \\{0\\:\\ np\\.float64\\(0.9996500349965004\\)\\,\\ 1\\:\\ np\\.float64\\(0.00034996500349965005\\)\\}[ \\t]*(?:\\r\\n|\\r|\\n)  0pb\\:\\ \\{0\\:\\ np\\.float64\\(0.9999686672202593\\)\\,\\ 1\\:\\ np\\.float64\\(3.1332779740671625e-05\\)\\}[ \\t]*(?:\\r\\n|\\r|\\n)  1b\\:\\ \\{0\\:\\ np\\.float64\\(0.6662872715819159\\)\\,\\ 1\\:\\ np\\.float64\\(0.333712728418084\\)\\}[ \\t]*(?:\\r\\n|\\r|\\n)  0\\:\\ \\{0\\:\\ np\\.float64\\(0.7978066566984781\\)\\,\\ 1\\:\\ np\\.float64\\(0.20219334330152194\\)\\}[ \\t]*(?:\\r\\n|\\r|\\n)  2p\\:\\ \\{0\\:\\ np\\.float64\\(9.999000099990002e-05\\)\\,\\ 1\\:\\ np\\.float64\\(0.9999000099990001\\)\\}[ \\t]*(?:\\r\\n|\\r|\\n)\\s*\\Z"
           transform: text
         rust:
           cell: 30
@@ -233,7 +268,7 @@
         python:
           cell: 36
 
-          pattern: "\\A(Leduc\\ Poker)[ \\t]*(?:\\r\\n|\\r|\\n)=+[ \\t]*(?:\\r\\n|\\r|\\n)Joueurs\\:\\ 2[ \\t]*(?:\\r\\n|\\r|\\n)Actions\\:\\ 3[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Entrainement\\ CFR\\ sur\\ Leduc\\ \\(100\\ iterations\\)\\.\\.\\.[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Exploitabilite\\ apres\\ 100\\ iterations\\:\\ 0\\.0939[ \\t]*(?:\\r\\n|\\r|\\n)\\(Equilibre\\ parfait\\ =\\ 0\\)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Entrainement\\ supplementaire\\ \\(900\\ iterations\\)\\.\\.\\.[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*Exploitabilite\\ apres\\ 1000\\ iterations\\:\\ 0\\.0118\\s*\\Z"
+          pattern: "\\A(Leduc\\ Poker)[ \\t]*(?:\\r\\n|\\r|\\n)=+[ \\t]*(?:\\r\\n|\\r|\\n)Joueurs\\:\\ 2[ \\t]*(?:\\r\\n|\\r|\\n)Actions\\:\\ 3[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Entrainement\\ CFR\\ sur\\ Leduc\\ \\(100\\ iterations\\)\\.\\.\\.[ \\t\\r\\n]*(?:[\\r\\n]+[ \\t]*\\d+%\\|[^\\n\\r]*)*[ \\t\\r\\n]*Exploitabilite\\ apres\\ 100\\ iterations\\:\\ 0\\.0939[ \\t]*(?:\\r\\n|\\r|\\n)\\(Equilibre\\ parfait\\ =\\ 0\\)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Entrainement\\ supplementaire\\ \\(900\\ iterations\\)\\.\\.\\.[ \\t\\r\\n]*(?:[\\r\\n]+[ \\t]*\\d+%\\|[^\\n\\r]*)*[ \\t\\r\\n]*Exploitabilite\\ apres\\ 1000\\ iterations\\:\\ 0\\.0118\\s*\\Z"
           transform: text
         rust:
           cell: 34
@@ -323,7 +358,7 @@
         python:
           cell: 49
 
-          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*(\\ \\ \\ Infosets\\ compares\\ :\\ 12)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\ \\ \\ ecart\\ max\\ sur\\ les\\ strategies\\ moyennes\\ =\\ 8\\.33e\\-16[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\ \\ \\ \\->\\ le\\ circuit\\ reproduit\\ CFRSolver\\ a\\ \\~1e\\-12[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\Z"
+          pattern: "\\A[ \\t\\r\\n]*(?:[\\r\\n]+[ \\t]*\\d+%\\|[^\\n\\r]*)*[ \\t\\r\\n]*(\\ \\ \\ Infosets\\ compares\\ :\\ 12)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:[\\r\\n]+[ \\t]*\\d+%\\|[^\\n\\r]*)*[ \\t\\r\\n]*\\ \\ \\ ecart\\ max\\ sur\\ les\\ strategies\\ moyennes\\ =\\ 8\\.33e\\-16[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:[\\r\\n]+[ \\t]*\\d+%\\|[^\\n\\r]*)*[ \\t\\r\\n]*\\ \\ \\ \\->\\ le\\ circuit\\ reproduit\\ CFRSolver\\ a\\ \\~1e\\-12[ \\t\\r\\n]*(?:[\\r\\n]+[ \\t]*\\d+%\\|[^\\n\\r]*)*[ \\t\\r\\n]*\\Z"
           transform: text
         rust:
           cell: 47
@@ -385,7 +420,7 @@
         python:
           cell: 59
 
-          pattern: "\\A[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*(8a\\.\\ ecart\\ max\\ \\(iters=5000\\)\\ =\\ 2\\.89e\\-15)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*8b\\.\\ A\\ completer\\ :\\ remplacer\\ la\\ colonne\\ par\\ la\\ ligne\\ et\\ observer\\.[ \\t\\r\\n]*(?:(?:[ \\t]*\\d+%\\|[^|\\n\\r]*\\|[^\\n\\r]*)[ \\t\\r\\n]*)*\\Z"
+          pattern: "\\A[ \\t\\r\\n]*(?:[\\r\\n]+[ \\t]*\\d+%\\|[^\\n\\r]*)*[ \\t\\r\\n]*(8a\\.\\ ecart\\ max\\ \\(iters=5000\\)\\ =\\ 2\\.89e\\-15)[ \\t]*[\\r\\n][ \\t\\r\\n]*(?:[\\r\\n]+[ \\t]*\\d+%\\|[^\\n\\r]*)*[ \\t\\r\\n]*8b\\.\\ A\\ completer\\ :\\ remplacer\\ la\\ colonne\\ par\\ la\\ ligne\\ et\\ observer\\.[ \\t\\r\\n]*(?:[\\r\\n]+[ \\t]*\\d+%\\|[^\\n\\r]*)*[ \\t\\r\\n]*\\Z"
           transform: text
         rust:
           cell: 57
@@ -424,12 +459,12 @@
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 61 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c63_text
-      description: "Sortie de la cellule 64, texte identique au jumeau Python"
+      description: "Sortie Rust de la cellule 63 (Python : cellule 69), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 65
+          cell: 69
 
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text

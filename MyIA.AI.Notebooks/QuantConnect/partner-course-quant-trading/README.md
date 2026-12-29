@@ -30,6 +30,18 @@ Tout le développement se fait sur **QuantConnect Cloud** (QC Lab), pas en local
 - **Avantages** : pas d'installation locale, accès aux données historiques QC, compilation instantanée
 - **Projets** : créez vos projets directement dans QuantConnect Lab
 
+### Vérifier le paramétrage avant de lancer
+
+Chaque gabarit a ses propres réglages. Notez-les avant de lancer la simulation : ils font partie du résultat.
+
+- Le gabarit de départ demande BTCUSDT à l'heure, de janvier 2023 à décembre 2024, avec un capital de 10 000.
+- Le gabarit intermédiaire utilise la composition historique de SPY et les cours journaliers des actions, de janvier 2021 à décembre 2024, avec 100 000 dollars sur un compte sur marge.
+- Le gabarit avancé revient à BTCUSDT au jour, de 2022 à 2024, avec 10 000 USDT et les bibliothèques NumPy et scikit-learn.
+
+Copiez le `main.py` choisi dans un projet Python personnel de QC Lab : l'environnement Cloud fournit le moteur de simulation LEAN, et un carnet de recherche s'ouvre dans QuantBook. Conservez ensuite le rapport, les ordres et le journal avec la version du code et les paramètres : un relevé sans ces informations ne peut pas être reproduit.
+
+Pour le gabarit avancé, réservez une clé `ObjectStore` propre à l'expérience. Le modèle y est enregistré sous `advanced_ml_model.pkl` ; un ancien fichier de cette clé peut donner à une simulation passée un modèle déjà instruit de son avenir.
+
 ---
 
 ## Templates Étudiants
@@ -168,7 +180,7 @@ Les instructions de backtest des variantes optimisées (URLs des projets Cloud, 
 
 ## Kit de Transition — Stratégies ML & Framework
 
-Le répertoire [`kit-transitoire/`](kit-transitoire/README.md) regroupe **trois stratégies progressives de rotation sectorielle** (univers de 9 ETFs `XLK`..`XLRE`), chacune livrée avec un `main.py` déployable sur QC Cloud et un notebook de recherche QuantBook (`research.ipynb`) documentant les itérations et le calibrage. Backtests validés sur 2015-2024.
+Le répertoire [`kit-transitoire/`](kit-transitoire/README.md) regroupe **trois stratégies progressives de rotation sectorielle** (univers de 9 ETFs `XLK`..`XLRE`), chacune livrée avec un `main.py` déployable sur QC Cloud et un notebook de recherche QuantBook (`QCPartner-01-Research-*.ipynb`) documentant les itérations et le calibrage. Backtests validés sur 2015-2024.
 
 | # | Stratégie | Type | Sharpe | CAGR | Max DD |
 |---|-----------|------|--------|------|--------|
@@ -281,6 +293,24 @@ Les exemples et templates couvrent **4 classes d'actifs** et **8+ concepts de tr
 | 7 | **Option-Wheel-Strategy** | 0.524 | 12.7 % | 26.4 % |
 | 8 | **CSharp-CTG-Momentum** | 0.507 | 17.7 % | 36.1 % |
 
+### Retrouver une expérience du cours
+
+Les noms du cours ont parfois survécu à plusieurs versions du code. Pour retrouver un essai, demandez son identifiant de simulation, sa période et sa révision : l'identifiant du projet Cloud seul peut conduire à un programme plus récent, et l'accès aux données dépend de l'espace QuantConnect du cours.
+
+Le tableau ci-dessus conserve les **relevés historiques de l'enseignant**. Les fenêtres, l'exposition et les frais ne sont pas harmonisés : la croissance annuelle composée et la baisse maximale depuis un sommet sont exprimées en pourcentage.
+
+Pourquoi la première ligne donne-t-elle 2,530 quand le carnet de robustesse donne 0,697 ? Le relevé historique porte sur moins de sept mois de hausse, du 1er janvier au 20 juillet 2024 ; l'étude de robustesse du même dossier mesure 410 semaines et aboutit à un ratio de Sharpe de 0,697 avec une baisse maximale de 45,8 %. Commencez par retrouver la courte fenêtre de 2024, puis vérifiez l'univers, les règles de sélection et le levier avant d'attribuer l'écart à la durée. Pour Trend-Following, il faudrait également retrouver la version exacte du programme qui a produit le relevé.
+
+Les [instructions de relance](BACKTEST_INSTRUCTIONS.md) proposent d'autres variantes, dont les valeurs visées :
+
+| Variante | Identifiant Cloud | Réglage proposé | Sharpe visé |
+|---|---:|---|---:|
+| BTC-MACD-ADX | 19898232 | fenêtre 140 -> 80, percentiles 6/86 -> 5/85 | +0,35 |
+| ETF-Pairs-Trading | 19865767 | filtre de demi-vie sous 30 jours | 0,3 à 0,7 |
+| Sector-Momentum | 20216980 | filtre VIX au-dessus de 25, levier 1,5 | 0,8 à 1,0 |
+
+Ces valeurs sont des objectifs, pas des mesures. Fixez votre propre critère avant de lancer un essai dans une copie personnelle.
+
 ---
 
 ## Parcours d'Apprentissage Recommandé
@@ -305,6 +335,85 @@ Les exemples et templates couvrent **4 classes d'actifs** et **8+ concepts de tr
 2. **Template Advanced** : étudier `templates/advanced/main.py`
 3. **Projets ML** : analyser `BTC-MachineLearning`, `Sector-ML-Classification`
 4. **Recherche avancée** : features engineering, hyperparameter tuning, walk-forward
+
+---
+
+## Du premier ordre à la soutenance
+
+Votre algorithme vient d'écrire `ACHAT` dans le journal. Vous ouvrez la liste des ordres et le prix que vous y trouvez diffère de celui du message. Lequel des deux allez-vous montrer à la soutenance ?
+
+Gardez les deux. L'un vous aide à expliquer pourquoi le programme a voulu acheter du bitcoin à cette heure précise. L'autre vous dit à quel prix le simulateur lui a permis de le faire. Entre ces deux instants se joue une bonne partie du cours.
+
+Le parcours ci-dessous suit l'ordre des questions qu'un lecteur attentif se pose : une première décision, une opinion qui doit survivre au temps, une prévision datée, une mise à l'épreuve, puis la soutenance. Chaque étape renvoie au fichier où vérifier l'affirmation.
+
+### La première heure — le gabarit de départ
+
+Le [gabarit de départ](templates/starter/main.py) suit la paire BTCUSDT heure par heure, avec une moyenne mobile exponentielle rapide (12 périodes) qui donne plus de poids aux cours récents qu'une moyenne lente (26 périodes). Une fois les indicateurs prêts, la rapide vaut 101 et la lente 100. Le compte ne détient encore aucun bitcoin. Avez-vous vu les deux courbes se croiser ?
+
+Il manque l'heure précédente. Pourtant `OnData` demande déjà d'investir tout le portefeuille. Le test `fast > slow` décrit la situation présente. Pour repérer un passage au-dessus, il faudrait aussi avoir observé `fast <= slow` à l'heure précédente.
+
+Supposez que la première demande soit entièrement exécutée avant la deuxième observation. Voici ce que vous devriez retrouver dans le journal de décision pour ces valeurs fictives.
+
+| Heure | EMA 12 périodes | EMA 26 périodes | Position à l'arrivée du cours | Demande du programme |
+|---|---:|---:|---|---|
+| 10 h | 101 | 100 | Aucune | Viser 100 % en BTC |
+| 11 h | 100 | 100 | BTC | Aucune |
+| 12 h | 99 | 100 | BTC | Liquider la position |
+
+Le prix affiché à côté de `ACHAT` est la clôture de la bougie qui a déclenché la décision. Le programme écrit aussi un message dans `OnOrderEvent` lorsque l'état vaut `Filled`. C'est là que vous trouverez le prix et la quantité de l'exécution qui termine l'ordre. En cas d'exécutions partielles, reprenez le détail des événements pour reconstituer le prix moyen.
+
+**Première variante.** Exigez un croisement observé et conservez les périodes 12 et 26. Comment traitez-vous la toute première observation ? Écrivez votre convention, comparez le premier achat des deux versions, puis mesurez le temps passé en bitcoin. Gardez pour un autre essai le changement des périodes ou l'ajout d'un filtre RSI. Vous pourrez alors attribuer la différence à une règle précise.
+
+### Une opinion peut survivre au signal — le gabarit intermédiaire
+
+Le [gabarit intermédiaire](templates/intermediate/main.py) part des composants du fonds SPY, qui suit le S&P 500. Lisez `filter_universe`. Malgré le commentaire sur le volume échangé, le tri porte sur le **poids dans le fonds** et retient jusqu'à cent constituants. À quelle date cette composition était-elle connue ?
+
+Prenez un titre retenu dont l'indicateur de variation sur 90 séances est prêt. Les 15 et 16 du mois, les variations sont de +3 % puis +2,5 %. Le 17, elles retombent à zéro. Le modèle émet une opinion haussière, appelée `Insight`, à chacun des deux premiers appels, avec une échéance de fin de mois. Le troisième appel n'en produit aucune. Ce silence suffit-il à demander la vente du titre ?
+
+Suivez les décisions dans l'ordre où elles sont prises.
+
+1. Relevez les opinions encore valides. Une période de préparation de cent jours calendaires peut laisser certains titres sans les 90 séances nécessaires.
+2. Cherchez quelle cible l'équipondération attribue au titre. Le constructeur reçoit un calendrier de début de mois. Le drapeau levé trente minutes après l'ouverture sert au message de suivi. Il ne commande pas l'émission des opinions.
+3. Vérifiez si le stop suiveur de 5 % modifie la cible avant l'exécution immédiate. Même une opinion haussière valide peut coïncider avec une demande de liquidation.
+
+Pour votre variante, faites passer la fenêtre de 90 à 60 séances. Si le premier ordre arrive plus tôt, vérifiez d'abord quand l'indicateur est devenu disponible. Vous éviterez de prêter au nouveau signal le simple effet d'une préparation plus courte.
+
+### Prédire le mercredi avec les cours du mardi — le gabarit avancé
+
+Le [gabarit avancé](templates/advanced/main.py) revient au bitcoin, cette fois à la journée. Imaginez trois clôtures successives de 100, 102 et 99. Mardi soir, `BuildFeatures` ajoute le rendement de +2 % aux variables de la forêt aléatoire. Le programme prend le signe de cette même variable pour construire la classe à apprendre. Un test sur la dernière colonne suffirait pour répondre juste.
+
+| Question posée avec les variables du mardi | Quand connaît-on la réponse ? | Classe |
+|---|---|---:|
+| Le cours a-t-il monté depuis lundi ? | Mardi, à 102 | 1 |
+| Le cours montera-t-il d'ici mercredi ? | Mercredi, à 99 | 0 |
+
+Pour étudier la seconde question, gardez le vecteur du mardi en attente. Mercredi, associez-lui la classe 0, puis mettez de côté le vecteur du mercredi. La toute dernière ligne n'aura pas de réponse avant la prochaine clôture. C'est précisément celle pour laquelle vous aimeriez obtenir une prévision.
+
+Le score `model.score(X, y)` du journal porte sur les exemples qui viennent de servir à l'ajustement. Conservez les prévisions émises avant chaque nouvelle clôture et notez leur réussite à mesure que les réponses arrivent. Comparez-les à une règle qui prévoit toujours la classe majoritaire de l'échantillon d'apprentissage.
+
+### Trois façons de mettre une idée à l'épreuve
+
+**Peut-on tracer la figure le jour où l'on veut s'en servir ?** Dans [Crypto-MultiCanal](examples/Crypto-MultiCanal/README.md), trois sommets régulièrement espacés valent 100, 105 et 102. La droite qui relie le premier au dernier passe à 101 au milieu. Le prix l'a déjà dépassée. Même une droite acceptable à la fin de la période peut avoir été impossible à tracer au moment de l'achat, car il faut attendre un retournement pour confirmer le dernier sommet. Datez la confirmation sur le graphique. Faites ensuite démarrer la stratégie et l'achat conservé à la même date. Le carnet de recherche du dossier compare la stratégie à un simple achat conservé de 10 000 USDT, qui se termine à 18 478,67 USDT ; ce montant dépend de la fenêtre et du point d'entrée, il ne se compare à rien sans les règles qui l'ont produit.
+
+**La règle peut-elle se déclencher ?** Dans [Trend-Following](examples/Trend-Following/README.md), suivez le vote des indicateurs de Bollinger et MACD quand `trend` reste fixé à 1. Chacune de ces fonctions renvoie au plus 1 alors que le test de vente attend 2. Une vente observée malgré tout peut venir du stop fondé sur l'amplitude des mouvements du marché, mesurée par l'ATR. Inscrivez la cause de chaque sortie dans le journal. Le dossier permet de vérifier les conditions dans le code, mais ne livre aucun relevé qui établirait la performance de cette version.
+
+**Le solde annoncé peut-il être juste ?** Dans [Sector-Momentum](examples/Sector-Momentum/README.md), partez de 100 et appliquez successivement +10 % puis −10 %. Il reste 99. Une addition des rendements ferait disparaître la perte. La [grille de recherche](examples/Sector-Momentum/QCPartner-01-Deep-Research-Optimization-Python.ipynb) balaie 320 combinaisons de fenêtre, de seuil VIX, de levier et de nombre de titres ; le relevé de départ, à levier 1,5, affiche un ratio de Sharpe de 1,653 et une baisse maximale de 120,7 %, soit plus que tout le capital de départ. Avant de retenir le meilleur réglage, reprenez le calcul de la richesse et l'exposition des positions simultanées. Sur 410 semaines, [l'étude de robustesse](examples/Sector-Momentum/QCPartner-02-Research-Robustness-Python.ipynb) des fonds sectoriels à exposition double donne un ratio de Sharpe de 0,697 et une baisse maximale de 45,8 %. Le programme de simulation peut, lui, acheter des actions au sein des secteurs. Que faudrait-il maintenir identique pour mesurer l'effet du choix des titres ?
+
+### Un bon pronostic peut rester sans ordre
+
+Dans le [kit de rotation sectorielle](kit-transitoire/README.md), la forêt aléatoire essaie de dire si un fonds montera sur vingt séances. Elle atteint 59,86 % de bonnes réponses en validation croisée sur les données d'apprentissage. Le découpage en plis laisse des séances futures dans l'apprentissage de certaines prévisions : ce score risque donc de surestimer la justesse des prévisions à venir. En répondant toujours « hausse » sur l'échantillon du carnet, on obtient déjà 58,88 %, soit un écart de 0,98 point. Avant de chercher un arbre de plus, demandez ce que rapportent les bonnes réponses et ce que coûtent les erreurs.
+
+Pour que la mesure soit honnête, reculez la fin de l'apprentissage jusqu'à ce que chaque réponse soit connue avant le premier test. Gardez tous les fonds d'une même séance du même côté de la frontière et ajustez la normalisation et la sélection des variables sur le passé seul.
+
+La régression estime directement l'amplitude du mouvement. Le 31 décembre 2024, le [carnet de régression](kit-transitoire/02-ML-XGBoost/QCPartner-01-Research-ML-XGBoost-Python.ipynb) affiche `BUY` pour XLI, le fonds industriel : +0,39 % de rendement prévu sur vingt séances, contre six fonds en `HOLD`. Présentée telle quelle au [programme](kit-transitoire/02-ML-XGBoost/main.py), elle échouerait au seuil de 1 %. Pour reproduire cet exemple, cherchez `GradientBoostingRegressor` de scikit-learn derrière le nom historique `XGBoost` du dossier. L'erreur de régression y vaut 0,0553 contre un écart-type de cible de 0,0564 : le modèle ne réduit presque pas l'erreur par rapport au simple fait de prédire la moyenne.
+
+Il reste à partager le capital. Dans le [programme composite](kit-transitoire/03-Framework-Composite/main.py), XLU peut servir à la fois de pari sur le secteur des services aux collectivités et de protection contre une baisse du marché. Les deux enveloppes sont de 70 % pour le momentum sectoriel et 30 % pour la défense. Si deux fonds se partagent les 70 % de l'enveloppe sectorielle et trois les 30 % de la défense, XLU peut prétendre à 35 % + 10 %. Que devient la première part si le constructeur ne reçoit que la consigne défensive ? Les modes `base` et `intent` permettent de suivre cette différence jusqu'aux ordres et aux frais.
+
+### Défendre un résultat
+
+Préparez votre [présentation](templates/student-presentation/README.md) autour d'une décision que vos camarades pourront reconstruire. Montrez le cours disponible, l'indicateur, le poids demandé et l'exécution. Revenez ensuite à l'ensemble de la période. Placez la valeur du compte et celle du témoin sur une même échelle, puis montrez la baisse depuis le dernier sommet. À quel moment auriez-vous eu le plus de mal à tenir la règle ?
+
+Le ratio de Sharpe rapporte le rendement excédentaire moyen à sa dispersion. Indiquez la fréquence des observations, le taux sans risque et l'annualisation employés. Accompagnez-le du rendement annuel composé et de la baisse maximale. Terminez par une expérience où votre explication risquait d'échouer. Si elle a échoué, montrez exactement ce que vous avez appris sur la règle.
 
 ---
 

@@ -69,6 +69,30 @@ Pour obtenir les meilleurs résultats:
 
 Consultez les fichiers [structure-presentation.md](structure-presentation.md) et [conseils-slides.md](conseils-slides.md) dans ce répertoire pour des exemples concrets et des conseils détaillés.
 
+## Étude de cas — que promet le titre de la diapositive ?
+
+Vous avez cinq minutes devant le comité de direction. La première diapositive s'intitule « Performance des ventes T1 2024 ». La suivante présente janvier et février. Une main se lève : « Et mars ? » Changer le titre peut suffire si vous vouliez comparer les deux premiers mois. Si le comité doit juger le trimestre entier, il faut rouvrir le fichier de ventes. Avant de demander à Roo une mise en page, décidez de la question à laquelle vous vous engagez à répondre.
+
+### Le tableau janvier-février par catégorie
+
+Sur les quatre régions Nord, Sud, Est et Ouest, pour les catégories Électronique et Mobilier, le support affiche les valeurs suivantes.
+
+| Catégorie | Janvier 2024 | Février 2024 | Variation en euros |
+|---|---:|---:|---:|
+| Électronique | 41 100 € | 42 100 € | +1 000 € |
+| Mobilier | 30 400 € | 32 700 € | +2 300 € |
+| Ensemble retenu | 71 500 € | 74 800 € | +3 300 € |
+
+Pour montrer la contribution à la hausse, dessinez deux barres partant de zéro, de 1 000 € et 2 300 €. Pour comparer le niveau des ventes, montrez les montants de chaque mois. L'Électronique reste en tête par son chiffre d'affaires, tandis que le Mobilier contribue davantage à la progression : ce sont deux réponses différentes que l'on peut lire dans le même tableau.
+
+Le cas chiffré se trouve dans le dossier voisin : [version Markdown](../analyse-donnees/presentation-ventes-t1-2024.md), [version HTML](../analyse-donnees/presentation-ventes-t1-2024.html), [guide des formats](../analyse-donnees/presentation-README.md) et [CSV de ventes](../analyse-donnees/exemple-dataset.csv).
+
+### Comparer deux publics
+
+**Devant les personnes qui décident**, essayez comme titre « Le Mobilier apporte 2 300 € sur les 3 300 € de hausse entre janvier et février ». Inscrivez les quatre régions dans la légende et gardez pour l'oral la question qui justifie l'étude complémentaire. Un lecteur voit le résultat et comprend la décision demandée. Que lui manquerait-il pour autoriser directement une campagne promotionnelle ? Les coûts et les effets attendus ne se déduisent pas de deux montants de ventes.
+
+**Devant l'équipe chargée du calcul**, montrez d'abord la sélection : quatre régions, deux catégories et deux mois donnent seize lignes. Demandez à l'équipe de retrouver les deux totaux mensuels par un autre regroupement, puis faites varier la période : mars ajoute 80 000 € sur ce périmètre et porte le trimestre à 226 300 €. Pour conserver le titre du trimestre, ajoutez ce troisième mois au graphique.
+
 ## Bonnes pratiques
 
 ### Pour la création de contenu
