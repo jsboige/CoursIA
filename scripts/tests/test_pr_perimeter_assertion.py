@@ -35,6 +35,7 @@ Run: python -m pytest scripts/tests/test_pr_perimeter_assertion.py
 from __future__ import annotations
 
 import ast
+import re
 import sys
 from pathlib import Path
 
@@ -328,6 +329,80 @@ def test_un_body_de_fences_seules_est_non_verifiable():
         "assertion sans compte de fichiers ni marqueur d'exclusivite reconnaissable -- "
         "formulation non verifiable (ecrire par ex. 'N fichiers : a, b, c')"
     ]
+
+
+# --- l'attestation de parite non comptee -------------------------------------
+
+# #35409 (po-2028:CoursIA-2) -- le carnet jumeau C# et son ATTESTATION DE
+# PARITE. Le corps comptait le carnet, pas l'attestation ; l'ecart etait
+# refuse sans dire de quoi il s'agissait. Trois PR de la meme lane et de la
+# meme forme (#35413, #35397, #35511).
+FILES_35409 = [
+    {
+        "path": "MyIA.AI.Notebooks/GameTheory/"
+        "GameTheory-05-ZeroSum-Minimax-CSharp.ipynb"
+    },
+    {
+        "path": "scripts/notebook_tools/twin_pairs.d/gametheory-5-zerosum-minimax/"
+        "0075-2026-12-29-myia-po-2028-CoursIA-2.yaml"
+    },
+]
+ATTESTATION_35409 = FILES_35409[1]["path"]
+
+
+def test_le_message_nomme_l_attestation_de_parite_non_comptee():
+    """Le message dit QUE le fichier manquant est une attestation de parite."""
+    problems = _verdict(FILES_35409, "Perimetre : 1 fichier")
+    assert len(problems) == 1
+    message = problems[0]
+    assert message.startswith(
+        "l'assertion pretend 1 fichier(s), la liste effective en compte 2 : "
+    )
+    assert "ATTESTATIONS DE PARITE" in message
+    assert ATTESTATION_35409 in message
+
+
+def test_la_phrase_proposee_par_le_message_passe_le_garde():
+    """Le message propose une phrase CONFRONTABLE : l'ecart qu'il constate
+    disparait quand on ecrit cette phrase. (Temoin positif -- sans lui, la note
+    pourrait proposer une phrase que le garde refuse.)"""
+    problems = _verdict(FILES_35409, "Perimetre : 1 fichier")
+    phrase = re.search(r"« (.+) »", problems[0]).group(1)
+    assert _verdict(FILES_35409, phrase) == []
+
+
+def test_l_attestation_comptee_ne_donne_plus_de_note():
+    """Le cas nominal : rien a dire."""
+    assert _verdict(FILES_35409, "Perimetre : 2 fichiers") == []
+
+
+def test_un_ecart_qui_ne_se_resume_pas_aux_attestations_ne_porte_pas_de_note():
+    """Un fichier manquant qui n'est PAS une attestation : le message generique
+    reste seul -- la note ne pretend pas que tout ecart est une attestation."""
+    files = [
+        {"path": "a.py"},
+        {"path": "b.py"},
+        {"path": ATTESTATION_35409},
+    ]
+    assert _verdict(files, "Perimetre : 1 fichier") == [
+        "l'assertion pretend 1 fichier(s), la liste effective en compte 3 : "
+        "a.py, b.py, " + ATTESTATION_35409
+    ]
+
+
+def test_la_forme_en_mots_porte_la_meme_note():
+    """La forme en mots (« un seul fichier ») rend le meme ecart, donc la meme
+    note."""
+    problems = _verdict(FILES_35409, "un seul fichier modifie")
+    assert len(problems) == 1
+    assert "ATTESTATIONS DE PARITE" in problems[0]
+
+
+def test_l_attestation_de_parite_nest_pas_une_franchise():
+    """Temoin NEGATIF : la note n'assouplit rien -- la PR reste refusee, et le
+    code de sortie du garde ne bouge pas."""
+    problems = _verdict(FILES_35409, "Perimetre : 1 fichier")
+    assert problems  # le verdict reste un refus
 
 
 # --- l'organe et le module rendu a l'identique ------------------------------
