@@ -173,6 +173,35 @@ def test_champ_difficulte_expose_pour_le_generateur():
     assert cq.qualification_for(manifest, "MyIA.AI.Notebooks/NLP/99_absent.ipynb") is None
 
 
+def test_second_pilote_iit_est_qualifie_et_expose_pour_le_generateur():
+    """Second pilote (#34288) : la serie IIT est qualifiee a la racine, lue par le generateur.
+
+    Le perimetre est le glob non recursif de la racine (`MyIA.AI.Notebooks/IIT/*.ipynb`) :
+    les sous-series (`ICT-Series/`, `iit_lean/`) ne sont pas qualifiees ici. La couverture
+    carnet par carnet reste portee par `check_manifest` (test_manifeste_livre_est_valide).
+    """
+    manifest = cq.load_manifest()
+    series = {s["id"]: s for s in manifest["series"]}
+    assert "IIT" in series
+    notebooks = series["IIT"]["notebooks"]
+    paths = [entry["path"] for entry in notebooks]
+    assert paths, "serie IIT vide"
+    assert len(paths) == len(set(paths)), "entree IIT dupliquee"
+    for entry in notebooks:
+        assert entry["path"].startswith("MyIA.AI.Notebooks/IIT/")
+        assert entry["path"].count("/") == 2, "la qualification IIT porte sur la racine seule"
+        assert entry["difficulte"] in cq.DIFFICULTY_LEVELS
+        assert entry["recherche"] in cq.RESEARCH_LEVELS
+        assert len(entry["justification"].strip()) >= cq.MIN_JUSTIFICATION_CHARS
+    found = cq.qualification_for(
+        manifest, "MyIA.AI.Notebooks/IIT/IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb"
+    )
+    assert found is not None
+    assert found["difficulte"] == "D4"
+    assert found["recherche"] == "R2"
+    assert cq.qualification_for(manifest, "MyIA.AI.Notebooks/IIT/ICT-Series/99_absent.ipynb") is None
+
+
 # ---------------------------------------------------------------------------
 # Controles negatifs : l'organe doit rougir
 # ---------------------------------------------------------------------------
