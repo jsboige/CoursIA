@@ -174,6 +174,7 @@ try:
     )
     import lean_exec_terminaison as term  # noqa: E402
     import lean_exec_journal as journal  # noqa: E402
+    import lean_exec_pids as pids  # noqa: E402
     from guest_root import (  # noqa: E402
         GuestRoot,
         GuestRootError,
@@ -194,6 +195,7 @@ except ImportError:  # meme shim que nit_markers (tests hors scripts/lean/)
     )
     import lean_exec_terminaison as term  # noqa: E402
     import lean_exec_journal as journal  # noqa: E402
+    import lean_exec_pids as pids  # noqa: E402
     from guest_root import (  # noqa: E402
         GuestRoot,
         GuestRootError,
@@ -210,6 +212,11 @@ EXIT_REFUSED = 125
 EXIT_ORPHANS = term.EXIT_ORPHANS
 EXIT_INTERNAL = 127
 EXIT_INTERRUPTED = term.EXIT_INTERRUPTED
+#: Un OUTIL MORT (le binaire n'existe pas) n'est pas un REFUS de l'organe :
+#: un refus se remedie en attendrant une place, un outil mort se remedie en
+#: l'installant. Les deux doivent se distinguer (#31773). 122 est libre :
+#: 125 est le refus, 126 les orphelins, 127 l'erreur interne.
+EXIT_DEAD_TOOL = 122
 
 # winbase.h:416 -- CREATE_SUSPENDED n'est exporte ni par subprocess ni par
 # _winapi (mesure Hermes c.5649329240 sur Modules/_winapi.c v3.13.5 : les
@@ -1766,32 +1773,41 @@ def evaluer_admission(
         "ok", granted=granted, budgets=budgets, population=native_pop)
 
 
-def kill_pids(pids: list[int]) -> None:
+def kill_pids(cibles: list[int]) -> None:
     if os.name == "nt":
         k32 = ctypes.windll.kernel32
-        for pid in pids:  # bottom-up fourni par l'appelant
+        for pid in cibles:  # bottom-up fourni par l'appelant
             hproc = k32.OpenProcess(PROCESS_TERMINATE, False, pid)
             if hproc:
                 k32.TerminateProcess(hproc, 1)
                 k32.CloseHandle(hproc)
     else:
-        for pid in pids:
+        for pid in cibles:
             try:
                 os.kill(pid, signal.SIGKILL)
             except OSError:
                 pass
 
 
-def find_orphans(root_pid: int, job: "WindowsJob | None") -> list[int]:
+def find_orphans(root_pid: int, job: "WindowsJob | None",
+                 naissance_racine: float | None = None) -> list[int]:
     """Postcondition : orphelins = job non vide apres grace, OU descendants
-    vivants de la racine (chaine PPID) encore presents."""
+    vivants de la racine (chaine PPID) encore presents.
+
+    Seuls les descendants ATTRIBUES a ce run sont listes. Un pid RECYCLE
+    (le systeme l'a attribue a un autre processus depuis la mort du notre)
+    n'appartient pas a ce run : il n'est ni liste ni tue (#31773, point 3).
+    L'attribution se fait par la naissance -- la racine doit etre NOTRE
+    processus, et un descendant doit etre nes apres elle."""
     orphans: set[int] = set()
     if os.name == "nt" and job is not None and job.handle:
         orphans.update(job.member_pids())
     table = snapshot_processes()
-    orphans.update(
-        p for p in descendants_of(root_pid, table) if p in table
-    )
+    if pids.meme_processus(root_pid, naissance_racine):
+        orphans.update(
+            p for p in descendants_of(root_pid, table)
+            if p in table and pids.posterieur(p, naissance_racine)
+        )
     return sorted(orphans)
 
 
@@ -1873,28 +1889,33 @@ def _emit(result: dict, as_json: bool) -> int:
         json.dumps(result, indent=2), encoding="utf-8"
     )
     journal.fin(state_dir(), result)  # verdict rendu : le run n'est pas mort
-    if as_json:
-        print(json.dumps(result, indent=2))
-    else:
-        # La FORME du message est decidee par `lean_exec_terminaison`.
+    # Le verdict va SUR STDERR dans les DEUX modes : en mode `--json`,
+    # stdout porte le JSON et stderr porte le MOTIF (#31773). Un appelant
+    # qui parse stdout ne perd pas la raison de l'echec.
+    if result.get("status"):
         for ligne in term.lignes_verdict(result):
             print(ligne, file=sys.stderr)
+    if as_json:
+        print(json.dumps(result, indent=2))
     return result["exit_code"]
 
 
 def _terminate_run_tree(proc: subprocess.Popen, job: WindowsJob | None,
-                        confined: bool) -> list[int]:
+                        confined: bool,
+                        naissance_racine: float | None = None) -> list[int]:
     """Tue l'arbre par tous les moyens, puis verifie la postcondition.
 
     L'ordre des signaux et les delais de grace sont decides par le module
-    `lean_exec_terminaison` ; l'organe n'execute que le plan.
+    `lean_exec_terminaison` ; l'organe n'execute que le plan. Seuls les
+    descendants ATTRIBUES a ce run sont tues (#31773, point 3).
     """
     plan = term.plan_terminaison(
         windows=os.name == "nt", confine=confined,
         job_actif=job is not None and job.handle)
     for action, delai_s in plan.actions:
         if action == term.ACTION_ARBRE:
-            kill_pids(term.ordre_descendance(descendants_of(proc.pid)))
+            kill_pids(term.ordre_descendance(pids.attribues(
+                descendants_of(proc.pid), naissance_racine)))
         elif action == term.ACTION_JOB:
             job.terminate()
         elif action == term.ACTION_KILLPG:
@@ -1907,7 +1928,8 @@ def _terminate_run_tree(proc: subprocess.Popen, job: WindowsJob | None,
     orphans = []
     for _ in range(plan.tours_balayage):
         time.sleep(plan.delai_balayage_s)
-        orphans = find_orphans(proc.pid, job if confined else None)
+        orphans = find_orphans(proc.pid, job if confined else None,
+                               naissance_racine)
         if not orphans:
             break
         kill_pids(orphans)
@@ -2038,6 +2060,9 @@ def run_command(
     job = None
     confined = True
     tree_lease: Path | None = None
+    #: Instant de creation de la racine du run : la preuve d'appartenance
+    #: du pid racine, contre le recyclage (#31773, point 3).
+    naissance_racine: float | None = None
     granted = cfg["jobs"]
     budgets: dict = {}
     child_out_fh = None
@@ -2057,7 +2082,7 @@ def run_command(
         | 'insufficient' | 'cap' | 'memory' | 'backend' | 'tree' | 'spawn'
         | 'internal') pose dans result['reason']."""
         nonlocal proc, job, confined, tree_lease, granted, budgets
-        nonlocal child_out_fh, child_err_fh, child_in_fh
+        nonlocal child_out_fh, child_err_fh, child_in_fh, naissance_racine
         with AdmissionLock():
             sweep_stale_runs()
             # NB : pas de sweep des tree leases ici — acquire_tree_lease
@@ -2212,9 +2237,16 @@ def run_command(
                     job.close()
                 release_tree_lease(tree_lease)
                 tree_lease = None
+                # Un OUTIL MORT (le binaire n'existe pas) n'est pas un REFUS
+                # de l'organe : un refus se remedie en attendrant une place,
+                # un outil mort se remedie en l'installant. Les deux doivent
+                # se distinguer, sur le statut ET sur le code (#31773).
+                mort = isinstance(exc, FileNotFoundError)
                 result.update(
-                    status="refused", exit_code=EXIT_REFUSED,
-                    reason=f"spawn failed: {exc}",
+                    status="dead_tool" if mort else "refused",
+                    exit_code=EXIT_DEAD_TOOL if mort else EXIT_REFUSED,
+                    reason=(f"outil absent: {spawn_cmd[0]}" if mort
+                            else f"spawn failed: {exc}"),
                 )
                 return "spawn"
 
@@ -2233,8 +2265,15 @@ def run_command(
                     tree_lease = None
                     return "internal"
 
+            # La preuve d'appartenance du pid racine : l'instant de sa
+            # creation. Un pid RECYCLE (attribue par le systeme a un autre
+            # processus apres la mort du notre) ne porte plus cette
+            # naissance : il ne sera ni liste ni tue par ce run (#31773).
+            naissance_racine = pids.birth(proc.pid)
+
             _write_run_record(run_id, {
                 "pid": proc.pid,
+                "pid_birth": naissance_racine,
                 "host": host_id(),
                 "cmd": cmd,
                 "cwd": cwd_effective,
@@ -2310,7 +2349,7 @@ def run_command(
     return _supervise_run(proc, job, confined, granted, budget, timeout_s,
                           started, started_mono, result, child_out_fh,
                           child_err_fh, child_in_fh, tree_lease, run_id,
-                          as_json)
+                          as_json, naissance_racine)
 
 
 def _supervise_run(proc: subprocess.Popen, job: WindowsJob | None,
@@ -2318,7 +2357,8 @@ def _supervise_run(proc: subprocess.Popen, job: WindowsJob | None,
                    timeout_s: float | None, started: float,
                    started_mono: float, result: dict,
                    child_out_fh, child_err_fh, child_in_fh, tree_lease,
-                   run_id: str, as_json: bool) -> int:
+                   run_id: str, as_json: bool,
+                   naissance_racine: float | None = None) -> int:
     """Surveille le processus admis et rend son verdict ; les DECISIONS
     sont dans `lean_exec_terminaison.py`, l'organe garde les EFFETS.
     """
@@ -2353,29 +2393,33 @@ def _supervise_run(proc: subprocess.Popen, job: WindowsJob | None,
                     result["budget_violation"] = verdict.reason
                 status = verdict.status or status
                 killed = True
-                orphans = _terminate_run_tree(proc, job, confined)
+                orphans = _terminate_run_tree(proc, job, confined,
+                                              naissance_racine)
                 break
     except KeyboardInterrupt:
         verdict = term.decider_interruption()
         status = verdict.status or status
         killed = True
-        orphans = _terminate_run_tree(proc, job, confined)
+        orphans = _terminate_run_tree(proc, job, confined, naissance_racine)
 
     # --- Postcondition finale : zero descendant orphelin, echec visible ---
     if not killed:
         plan = term.plan_postcondition()
         for _ in range(plan.tours):
             time.sleep(plan.delai_tour_s)
-            orphans = find_orphans(proc.pid, job if confined else None)
+            orphans = find_orphans(proc.pid, job if confined else None,
+                                   naissance_racine)
             if not orphans:
                 break
             kill_pids(orphans)
         time.sleep(plan.delai_final_s)
-        orphans = find_orphans(proc.pid, job if confined else None)
+        orphans = find_orphans(proc.pid, job if confined else None,
+                               naissance_racine)
         if orphans:
             kill_pids(orphans)
             time.sleep(plan.delai_apres_tuee_s)
-            orphans = find_orphans(proc.pid, job if confined else None)
+            orphans = find_orphans(proc.pid, job if confined else None,
+                                   naissance_racine)
 
     if job is not None:
         job.close()  # kill-on-close : dernier filet, meme sur chemin lent
@@ -2833,13 +2877,19 @@ def doctor(as_json: bool = False) -> int:
     return EXIT_OK
 
 
-def _kill_run_tree(pid: int) -> str:
+def _kill_run_tree(pid: int, naissance: float | None = None) -> str:
     """Tue l'arbre du pid enregistre. Retourne 'killed' | 'already_dead' |
     'failed: <cause>'. Le pid ne vient JAMAIS d'un scan de table de processus :
     uniquement du run record (spec #15666 case 8 — on n'arrete pas un travail
-    non possede par l'organe)."""
+    non possede par l'organe).
+
+    Un pid RECYCLE (le systeme l'a attribue a un autre processus depuis la
+    mort du notre) n'est PAS tue : la preuve d'appartenance est le couple
+    (pid, naissance), et la naissance ne correspond plus (#31773)."""
     if not pid_alive(pid):
         return "already_dead"
+    if not pids.meme_processus(pid, naissance, strict=True):
+        return "failed: pid non attribue (naissance differente)"
     try:
         if os.name == "nt":
             # /T arbre entier, /F force : l'urgence n'a pas de phase gracieuse.
@@ -2996,6 +3046,7 @@ def emergency_stop(run_ids: list[str], confirm: bool, as_json: bool) -> int:
         entry = {
             "run": path.stem,
             "pid": record.get("pid"),
+            "pid_birth": record.get("pid_birth"),
             "cmd": record.get("cmd"),
             "caller": record.get("caller"),
             "started_utc": record.get("started_utc"),
@@ -3010,7 +3061,7 @@ def emergency_stop(run_ids: list[str], confirm: bool, as_json: bool) -> int:
     stopped, failed = [], []
     if confirm:
         for entry in to_stop:
-            outcome = _kill_run_tree(entry["pid"])
+            outcome = _kill_run_tree(entry["pid"], entry.get("pid_birth"))
             if outcome == "killed":
                 # Le superviseur vivant retirera lui-meme son record ; le
                 # retirer ici aussi est idempotent et couvre le superviseur
