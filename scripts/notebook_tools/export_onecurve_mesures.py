@@ -73,6 +73,26 @@ def en_numeros(entetes: list[str], lignes: list[list[str]]) -> np.ndarray:
     return matrice
 
 
+CHEMIN_WINDOWS = re.compile(r"^[A-Za-z]:[\\/]")
+
+
+def sans_chemins_machines(bloc: Any) -> Any:
+    """Remplace les chemins absolus d'un bloc JSON par leur dernier segment.
+
+    L'artefact est versionne : il ne doit pas porter le chemin d'un poste. Un resume de run
+    contient les chemins absolus du dossier de runs et du checkpoint (``run``, ``ckpt``) ;
+    on n'en garde que le nom, qui identifie le run aussi bien. Les deux ecritures sont
+    reconnues (POSIX et Windows), pour que le resultat ne depende pas du poste d'export.
+    """
+    if isinstance(bloc, dict):
+        return {cle: sans_chemins_machines(valeur) for cle, valeur in bloc.items()}
+    if isinstance(bloc, list):
+        return [sans_chemins_machines(item) for item in bloc]
+    if isinstance(bloc, str) and (bloc.startswith("/") or CHEMIN_WINDOWS.match(bloc)):
+        return bloc.replace("\\", "/").rsplit("/", 1)[-1]
+    return bloc
+
+
 def collecter_runs(racines: list[Path]) -> list[dict[str, Any]]:
     """Un dossier par run : nom, groupe, variante, graine, configuration, mesures."""
     runs: list[dict[str, Any]] = []
@@ -114,7 +134,7 @@ def collecter_runs(racines: list[Path]) -> list[dict[str, Any]]:
                         "dark_branch": cfg.get("dark_branch"),
                         "donnees": Path(str(cfg.get("data_dir", ""))).name,
                     },
-                    "resume": resume,
+                    "resume": sans_chemins_machines(resume),
                     "temps_entrainement_s": dernier_stats.get("ellipse_time"),
                     "memoire_gb": dernier_stats.get("mem"),
                     "nb_gaussiennes": dernier_stats.get("num_GS"),

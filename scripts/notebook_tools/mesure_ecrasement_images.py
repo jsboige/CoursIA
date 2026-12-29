@@ -6,8 +6,9 @@ fait aux photos reelles du jeu LOM avant meme qu'un modele n'intervienne : une f
 pixel code a 255, sa luminance est perdue, et aucune courbe de correction ne peut la
 retrouver.
 
-Usage (a lancer la ou sont les images, par exemple dans WSL) :
-    python mesure_ecrasement_images.py --root /home/jesse/onecurve-data/LOM_full \
+Usage (a lancer la ou sont les images) -- `--root` est le dossier du jeu LOM,
+qui contient un sous-dossier par scene :
+    python mesure_ecrasement_images.py --root <dossier LOM> \
         --scenes bike,buu,chair,sofa,shrub --folders low,over_exp,high --out ecrasement.json
 
 Le JSON produit, par scene et par dossier :
