@@ -16,8 +16,9 @@ def test_iit_spine_is_valid_and_covers_its_notebooks():
     # cell_id is checked for real and every declared notebook must be cited.
     data = load_taxonomy(IIT_DATA)
     assert data["series"] == "IIT"
-    # 10 notebooks: the 9 of tranche 1 plus IIT-02 (tranche 2, ids stabilized).
-    assert len(data["notebooks"]) == 10
+    # 16 notebooks: the 10 of tranche 2 plus IIT-03 through IIT-10 and the
+    # C#/Rust twins added by #35542 (first lot, #26646).
+    assert len(data["notebooks"]) == 16
     assert len(data["concepts"]) >= 24
     cited = {citation["notebook"] for concept in data["concepts"] for citation in concept["citations"]}
     assert cited == set(data["notebooks"])
