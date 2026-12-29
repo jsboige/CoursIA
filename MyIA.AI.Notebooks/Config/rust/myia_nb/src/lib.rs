@@ -44,9 +44,13 @@
 //! - [`skdata`] : jeux de donnees embarques dans la crate, et generateur
 //!   `make_regression`, qui rejoue celui de scikit-learn ;
 //! - [`pyrandom`] : module `random` de CPython (MT19937 amorce par
-//!   `init_by_array`), pour rejouer les tirages seedes des carnets Python.
+//!   `init_by_array`), pour rejouer les tirages seedes des carnets Python ;
+//! - [`nprandom`] : `numpy.random.default_rng` (PCG64 amorce par
+//!   `SeedSequence`), pour rejouer les tirages de NumPy moderne.
 
 pub mod isotonic;
+pub mod nprandom;
+mod nprandom_tables;
 pub mod pyrandom;
 pub mod sha256;
 pub mod skdata;
