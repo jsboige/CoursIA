@@ -4,16 +4,9 @@ python_sha: 76fddbc213d61822efce60e4176fc623790cacb7
 csharp_sha: 3a4808cd4513ebf946abf8a91ce619f0c00d8e3e
 content_python_sha: aad7f799c51ccfb20e6917bff659382e7f05c704bc21668f162ffc277ba080b3
 content_csharp_sha: d2a647f74424d222d950b0bedc650bb212ffa7d4521494f8b5d15159d65e652b
-rust_sha: 3dfa520a8346b940123bab542543caad2811f66b
-content_rust_sha: c8a9118e7dd1115456217452c11ace23eb2ba05cef05e217492d6afa4828eb30
-reason: 'auto:nav_filter v2 — insertion canonique added-final-pointer+extended-nav-bar
-  de [ICT-04-CausalEmergence-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04-CausalEmergence-Python.ipynb
-  (libellé « Version Rust, iCT-04 — version Rust », cellules 0,32) ; comparée exactement
-  au jumeau du commit parent (blob b08837f09fe2, contenu identique au content_python_sha
-  attesté 7fe224b1bf5f — hors métadonnées de premier niveau, à canonicalisation près
-  ; blob attesté 4f3b9f80e7ea relu, contenu vérifié égal au content_python_sha) /
-  contenu 7fe224b1bf5f (attestation scripts/notebook_tools/twin_pairs.d/ict-04-causalemergence-c/0001-2026-12-08-myia-ai-01-CoursIA-2.yaml)
-  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
-  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
-  humaine.'
-audit_kind: measured
+rust_sha: 6953932f41591b3e52cd65112f3a047d500f7f49
+content_rust_sha: 1b7ec452a8db43ec433f4170f37c0c123e382559c58db26c39ccc56fd2c05842
+reason: Jumeau Rust relu en entier par la lane et reexecute apres correction de la
+  prose, des commentaires et des consignes ; le carnet Python ne recoit que le lien
+  vers le jumeau Rust, le carnet C# est inchange.
+audit_kind: manual
