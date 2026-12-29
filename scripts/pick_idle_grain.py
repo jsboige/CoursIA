@@ -2778,6 +2778,18 @@ _BELT_PRIMED_WINDOW: set[int] = set()
 #: boucle n'a plus rien a demander.
 _BELT_PR_PREFETCHED: set[int] = set()
 
+#: References de PR dont les ETATS ont deja ete demandes au lecteur
+#: (#24823 tranche 4). Une reference que le lot GraphQL n'a pas pu lire
+#: reste absente du cache du LECTEUR : la laisser ici ferait re-demander
+#: cette reference dans la boucle de tirage (un `gh api graphql` par
+#: reference). Le registre rend la demande idempotent.
+_BELT_PR_REFS_REQUESTED: set[int] = set()
+
+#: References de PR dont les FICHIERS ont deja ete demandes au lecteur
+#: (#24823 tranche 4). Meme doctrine que pour les etats : une PR que le
+#: lot GraphQL n'a pas rendue ne doit pas etre relue dans la boucle.
+_BELT_PR_FILES_REQUESTED: set[int] = set()
+
 
 def _delivery_motif(issue_number: int) -> str | None:
     """Le MOTIF d'ecartement d'une issue livree, nomme (decision #24461, point 4).
@@ -2975,10 +2987,54 @@ def _belt_pr_prefetches(numbers: list[int], lane: str | None,
         # lot de 50 aliases, et la boucle de tirage ne doit plus en emettre
         # (mesure du 29/12 : 15 `gh api graphql` dans la boucle, tous
         # issus de ce prefetch refait sur la tranche d'extension).
-        refs_a_chercher = [r for r in refs if r not in clc._PR_STATE_CACHE]
+        refs_a_chercher = [r for r in refs
+                           if r not in clc._PR_STATE_CACHE
+                           and r not in _BELT_PR_REFS_REQUESTED]
+        _BELT_PR_REFS_REQUESTED.update(refs_a_chercher)
         etats = clc._prefetch_pr_states(refs_a_chercher) if refs_a_chercher else {}
         for ref, state in etats.items():
             clc._PR_STATE_CACHE.setdefault(ref, (state, None))
+        # #24823 tranche 4 -- les ETATS que le lot GraphQL n'a pas pu lire
+        # sont lus UNITAIREMENT, ICI, en phase reseau. Laisses tels quels,
+        # ils seraient relus par la lecture des claims -- donc DANS LA
+        # BOUCLE (un `gh pr view` par reference, mesure du 29/12). Le
+        # registre `_BELT_PR_REFS_REQUESTED` borne cette lecture a UNE
+        # fois par reference et par passe.
+        for ref in refs_a_chercher:
+            if ref not in clc._PR_STATE_CACHE:
+                try:
+                    clc._fetch_pr_state(ref)
+                except Exception:  # noqa: BLE001 - le repli du lecteur reste
+                    pass           # valable ; l'etat restera inconnu.
+        # #24823 tranche 4 -- les FICHIERS des PRs citees : le SCOPE d'un
+        # marqueur `[DELIVERED]` se resout a partir des fichiers de sa PR
+        # (`_scope_pr_files`). Sans precharge, chaque issue citee faisait
+        # un `gh pr view` unitaire (18 mesures du 29/12) et un lot GraphQL
+        # par issue (8 mesures) -- DANS LA BOUCLE, pour la tranche
+        # d'extension. La precharge porte sur le POOL entier : elle est
+        # faite ici, en phase reseau, et la boucle ne lit plus que le
+        # cache du LECTEUR.
+        ouverts = [r for r in refs
+                   if (clc._PR_STATE_CACHE.get(r, (None, None))[0] == "OPEN")]
+        fichiers_a_chercher = [r for r in ouverts
+                               if r not in clc._PR_FILES_CACHE
+                               and r not in _BELT_PR_FILES_REQUESTED]
+        _BELT_PR_FILES_REQUESTED.update(fichiers_a_chercher)
+        if fichiers_a_chercher:
+            try:
+                fichiers = clc._prefetch_pr_files(fichiers_a_chercher)
+            except Exception:  # noqa: BLE001 - le repli unitaire reste
+                fichiers = {}  # valable.
+            for ref, files in (fichiers or {}).items():
+                clc._PR_FILES_CACHE.setdefault(ref, files)
+            # Les PRs que le lot n'a pas rendues : lecture unitaire ICI,
+            # pour que la boucle ne les relise pas.
+            for ref in fichiers_a_chercher:
+                if ref not in clc._PR_FILES_CACHE:
+                    try:
+                        clc._fetch_pr_files(ref)
+                    except Exception:  # noqa: BLE001 - repli du lecteur
+                        pass           # valable.
         # Meme doctrine pour l'ACTIVITE : un numero dont l'activite est
         # deja prechargee n'est pas redemande (le repli unitaire de
         # `_pr_last_lane_activity` est un `gh pr view` -- un appel de
@@ -15135,6 +15191,13 @@ def main(argv: list[str] | None = None) -> int:
             # un processus qui fait plusieurs tirages (les tests) ne doit pas
             # croire qu'une activite prechargee pour l'un vaut pour l'autre.
             _BELT_PR_PREFETCHED.clear()
+            # #24823 tranche 4 -- meme doctrine pour les REFERENCES de PR
+            # dont les etats ont ete demandes : une reference que le lot
+            # GraphQL n'a pas pu lire ne doit pas etre redemandee dans la
+            # boucle de tirage.
+            _BELT_PR_REFS_REQUESTED.clear()
+            # ... et pour les FICHIERS des PRs citees (meme doctrine).
+            _BELT_PR_FILES_REQUESTED.clear()
             # #24823 tranche 2 -- les TIMELINE des decideurs de cloture de
             # la fenetre primee sont lus ICI, en phase reseau : la boucle
             # (`_delivery_voided_by_reopen` -> `_reopen_events`) y lit un
