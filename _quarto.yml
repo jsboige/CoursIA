@@ -84,6 +84,7 @@ project:
     - "MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/solution/README.md"
     - "MyIA.AI.Notebooks/CaseStudies/Reseau-Electrique-Intelligent/student/README.md"
     - "MyIA.AI.Notebooks/Config/rust/myia_nb/README.md"
+    - "MyIA.AI.Notebooks/Config/rust/myia_pyphi/README.md"
     - "MyIA.AI.Notebooks/cross-series/AgentSystems/README.md"
     - "MyIA.AI.Notebooks/cross-series/Evaluation-Livraison/README.md"
     - "MyIA.AI.Notebooks/cross-series/matching-cv/README.md"
