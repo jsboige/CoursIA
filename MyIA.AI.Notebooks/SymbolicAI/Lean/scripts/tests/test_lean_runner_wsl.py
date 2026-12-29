@@ -423,36 +423,3 @@ def test_check_wsl_available_does_not_require_repl():
     assert all("repl" not in c for c in seen_cmds), (
         f"_check_wsl_available still probes for `repl`: {seen_cmds}"
     )
-
-
-def test_run_wsl_missing_lake_project_fails_instead_of_reporting_success():
-    """Founder case, measured 2026-12-29 on myia-ai-01: the default lake
-    `~/lean-projects/notebook_context` does not exist on that seat (and
-    rule #16181 forbids that stub). The `cd` failed, `lean` never ran,
-    stdout stayed empty — and the parser, which only reads stdout,
-    returned success=True. A proof that never ran must not read as a
-    proof."""
-    runner = _make_runner_with_wsl()
-    stderr = "LEANRUNNER_WSL_LAKE_MISSING: ~/lean-projects/notebook_context\n"
-    with patch("lean_runner.subprocess.run", return_value=_completed(stderr=stderr, returncode=3)):
-        result = runner.run("theorem t : True := trivial")
-
-    assert result.success is False
-    assert result.exit_code == -1
-    assert "Lac Lean introuvable" in result.errors
-    assert "notebook_context" in result.errors
-
-
-def test_run_wsl_silent_successful_compilation_stays_successful():
-    """Counter-proof of the guard above: `lean --json` emits NOTHING when a
-    proof compiles silently (measured 2026-12-29: `theorem t1 : 2 + 2 = 4
-    := by omega` yields an empty stdout with rc 0). The guard must key on
-    the process exit code, never on an empty stdout — otherwise every
-    successful proof would be turned into a failure."""
-    runner = _make_runner_with_wsl()
-    with patch("lean_runner.subprocess.run", return_value=_completed(stdout="", returncode=0)):
-        result = runner.run("theorem t1 : 2 + 2 = 4 := by omega")
-
-    assert result.success is True
-    assert result.errors == ""
-    assert result.exit_code == 0

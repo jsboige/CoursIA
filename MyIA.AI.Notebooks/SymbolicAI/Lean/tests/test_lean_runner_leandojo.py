@@ -16,6 +16,11 @@ its CLI in WSL (issue #30968). Two founders showed up while wiring it:
    `get_theorems()` on any measured version (LeanDojo 2.2.0 and 4.20.0).
    Calling the latter raised `AttributeError` and made the whole tracing
    path unusable.
+
+The tests live under `SymbolicAI/Lean/tests/` (a pytest target of
+`scripts-tests.yml`): the sibling `SymbolicAI/Lean/scripts/tests/` carries
+a `CI-EXCLUDED` marker, and growing an excluded population trips the
+cliquet of `check_testpaths_coverage.py`.
 """
 
 import sys
@@ -23,7 +28,7 @@ from pathlib import Path
 
 import pytest
 
-LEAN_DIR = Path(__file__).resolve().parents[2]
+LEAN_DIR = Path(__file__).resolve().parents[1]
 if str(LEAN_DIR) not in sys.path:
     sys.path.insert(0, str(LEAN_DIR))
 
@@ -49,6 +54,17 @@ class TacticState:
 
 class ProofFinished:
     """Stand-in for LeanDojo's `ProofFinished` (proof closed)."""
+
+
+def _runner() -> LeanRunner:
+    """A runner that never touches the filesystem.
+
+    `LeanRunner(backend="subprocess")` probes the local `lean` executable
+    and raises `FileNotFoundError` on a seat without Lean (measured on the
+    CI runner, 2026-12-29). `lean_path` is given so the probe is skipped:
+    the tests below exercise the classification helpers, not the compiler.
+    """
+    return LeanRunner(lean_path="lean", backend="subprocess")
 
 
 def test_classify_state_rejects_the_lean_error_object():
@@ -124,21 +140,19 @@ class _TracedRepoLegacy:
 def test_get_theorems_reads_the_method_traced_repo_actually_exposes():
     """The second founder: `TracedRepo` has no `get_theorems()`. The organ
     must call `get_traced_theorems()` instead of raising AttributeError."""
-    runner = LeanRunner(backend="subprocess")
-    theorems = runner.get_theorems(_TracedRepo(["a", "b"]))
+    theorems = _runner().get_theorems(_TracedRepo(["a", "b"]))
 
     assert theorems == ["a", "b"]
 
 
 def test_get_theorems_falls_back_on_the_other_name():
-    runner = LeanRunner(backend="subprocess")
-    theorems = runner.get_theorems(_TracedRepoLegacy(["c"]))
+    theorems = _runner().get_theorems(_TracedRepoLegacy(["c"]))
 
     assert theorems == ["c"]
 
 
 def test_get_theorems_without_a_traced_repository_is_an_explicit_error():
-    runner = LeanRunner(backend="subprocess")
+    runner = _runner()
     runner._leandojo_repo = None
 
     with pytest.raises(RuntimeError, match="No traced repository"):
