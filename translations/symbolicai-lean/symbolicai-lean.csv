@@ -35599,7 +35599,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-05-KLS-Lean-Pytho
 
 Ce carnet provient de l’EPIC #19729 (note « IA et preuves 2026 »).
 ",,,,,,,,d16f39bf2f46ef13,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb,20397971,markdown,fr,ab800f673bbbd4a2,"# ANALYSE-06 : Sensibilité 2026 — Huang, le décideur qui réfute, et ce que le dépôt openai/math a bougé
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb,20397971,markdown,fr,2130bcd4388cd682,"# ANALYSE-06 : Sensibilité 2026 — Huang, le décideur qui réfute, et ce que le dépôt openai/math a bougé
 
 ## Navigation
 
@@ -35617,7 +35617,9 @@ Ce carnet digère le volet « sensibilité » de la publication [openai/math](ht
 Le fil directeur est la méthode du dépôt lui-même, retournée vers nous : **mesuré, pas supposé**. Deux fois dans ce carnet, une intuition raisonnable d'auteur est réfutée par un instrument — une fois par le noyau Lean (`decide`), une fois par la mesure Python exhaustive. Les deux récits sont consignés dans la friction (§7).
 
 **Jumeau C#** : [ANALYSE-06-Sensibilite-2026-Lean-CSharp](ANALYSE-06-Sensibilite-2026-Lean-CSharp.ipynb)
-",,,,,,,,ab800f673bbbd4a2,,,,,,,,,,,,,,,
+
+**Jumeau Rust** : [ANALYSE-06-Sensibilite-2026-Lean-Rust](ANALYSE-06-Sensibilite-2026-Lean-Rust.ipynb)
+",,,,,,,,2130bcd4388cd682,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb,e0a65ef4,markdown,fr,29c22e18502166c4,"## 1. Énoncé — la conjecture de sensibilité (1992–2019)
 
 Soit $f : \{0,1\}^n \to \{0,1\}$ une fonction booléenne **totale**. Deux quantités mesurent sa « rugosité » locale sur le cube :
