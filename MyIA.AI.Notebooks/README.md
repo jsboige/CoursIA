@@ -42,7 +42,7 @@ Vous pouvez lire les cellules et leurs sorties avant d’installer un noyau. Cho
 | Je veux apprendre à… | Point de départ | Premier essai | Suite du parcours |
 |---|---|---|---|
 | Trouver une solution sous contraintes | [Les états d’un aspirateur](Search/Part1-Foundations/Search-01-StateSpace-Python.ipynb) | Dessiner les états accessibles en une action, puis chercher un chemin qui nettoie les deux pièces. | [Search](Search/README.md) et [Sudoku](Sudoku/README.md) pour passer du chemin à l’affectation de valeurs. |
-| Expliquer une conclusion | [Les facteurs de certitude](SymbolicAI/CLIPS/CLIPS-02-Facteurs-De-Certitude-Python.ipynb) | Repérer les règles qui utilisent la même observation. Que se passe-t-il si deux règles soutiennent la même conclusion ? | [SymbolicAI](SymbolicAI/README.md) pour les justifications et [Probas](Probas/README.md) pour l’inférence à partir d’un modèle probabiliste. |
+| Expliquer une conclusion | [Les facteurs de certitude](SymbolicAI/Clips/CLIPS-02-Facteurs-De-Certitude-Python.ipynb) | Repérer les règles qui utilisent la même observation. Que se passe-t-il si deux règles soutiennent la même conclusion ? | [SymbolicAI](SymbolicAI/README.md) pour les justifications et [Probas](Probas/README.md) pour l’inférence à partir d’un modèle probabiliste. |
 | Choisir quand les autres choisissent aussi | [Le dilemme du voyageur](GameTheory/GameTheory-02c-Travelers-Dilemma-Python.ipynb) | Calculer ce que rapporte une déclaration inférieure d’une unité à celle de l’autre joueur. | [GameTheory](GameTheory/README.md), puis [apprentissage par renforcement](ML/ApprentissageParRenforcement/README.md) pour les décisions répétées. |
 | Mesurer ce qu’un modèle a appris | [Les données et les modèles](ML/DataScienceWithAgents/02-ML-Cours/README.md) | Fixer les observations réservées au test et la règle simple à battre. | [ML](ML/README.md), puis [QuantConnect](QuantConnect/README.md) pour une prévision où la date de disponibilité de chaque donnée compte. |
 | Construire un assistant documentaire | [Recherche de passages](GenAI/RAG-et-Memoire-Semantique/RAG-01-Hands-On-Grounding-Python.ipynb) | Retrouver la phrase qui justifie la réponse et vérifier qu’elle est accessible au lecteur. | [GenAI](GenAI/README.md) pour l’application, [NLP](NLP/README.md) pour les représentations du texte. |
@@ -146,7 +146,7 @@ SymbolicAI
 ├── Planners/ - PDDL, Fast-Downward, OR-Tools, LLM planning
 ├── Tweety/ - Logiques classiques, argumentation (Dung, Walton-Krabbe)
 ├── SMT/ - Z3, Satisfiability Modulo Theories (LINQ C# + Python)
-├── CLIPS/ - Règles et facteurs de certitude
+├── Clips/ - Règles et facteurs de certitude
 ├── SymPy/ - Calcul formel
 └── ArgumentAnalysis/ - Analyse d'arguments
 

@@ -568,7 +568,7 @@ CoursIA/
         Compression/           Compression de l’information (Python, C#, Lean 4)
         InformationTheory/ SignalProcessing/ Automata/ Cryptography/
     SymbolicAI/                IA symbolique (Python, Lean 4, C#)
-      Tweety/ SemanticWeb/ Lean/ SMT/ Planners/ SmartContracts/ ArgumentAnalysis/ CLIPS/ SymPy/
+      Tweety/ SemanticWeb/ Lean/ SMT/ Planners/ SmartContracts/ ArgumentAnalysis/ Clips/ SymPy/
     Probas/                    Programmation probabiliste (C#, Python)
     GameTheory/                Théorie des jeux (Python, C#, Rust, Lean 4)
       Dynamics/ Coalitions/ Metajeux/ SocialChoice/ GameTheory-17-MultiAgent-RL/
