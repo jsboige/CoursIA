@@ -1,0 +1,441 @@
+- name: "Sudoku-21 Difficulty Measures"
+  family: Sudoku
+  python: MyIA.AI.Notebooks/Sudoku/Sudoku-21-DifficultyMeasures-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Sudoku/Sudoku-21-DifficultyMeasures-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/Sudoku/Sudoku-21-DifficultyMeasures-Rust.ipynb
+  measures:
+    - id: corpus_easy51_count
+      description: >-
+        Effectif du corpus herite Easy51 publie par la cellule de
+        chargement (51 grilles). Les trois jumeaux lisent les memes six
+        fichiers, le Rust sans empreintes SHA-256 (bibliotheque standard).
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "Sudoku_Easy51\\.txt\\s+(\\d+) grilles"
+          transform: text
+        csharp:
+          cell: 3
+          pattern: "Sudoku_Easy51\\.txt\\s+(\\d+) grilles"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "Sudoku_Easy51\\.txt\\s+(\\d+) grilles"
+          transform: text
+    - id: corpus_hardest_count
+      description: >-
+        Effectif du corpus herite hardest publie par la cellule de
+        chargement (11 grilles).
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "Sudoku_hardest\\.txt\\s+(\\d+) grilles"
+          transform: text
+        csharp:
+          cell: 3
+          pattern: "Sudoku_hardest\\.txt\\s+(\\d+) grilles"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "Sudoku_hardest\\.txt\\s+(\\d+) grilles"
+          transform: text
+    - id: corpus_top95_count
+      description: >-
+        Effectif du corpus herite top95 publie par la cellule de
+        chargement (95 grilles).
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "Sudoku_top95\\.txt\\s+(\\d+) grilles"
+          transform: text
+        csharp:
+          cell: 3
+          pattern: "Sudoku_top95\\.txt\\s+(\\d+) grilles"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "Sudoku_top95\\.txt\\s+(\\d+) grilles"
+          transform: text
+    - id: corpus_total
+      description: >-
+        Total des six corpus publie par la cellule de chargement
+        (187 grilles : 51 + 11 + 95 + 3 x 10).
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "\\((\\d+) grilles\\)"
+          transform: text
+        csharp:
+          cell: 3
+          pattern: "\\((\\d+) grilles\\)"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "\\((\\d+) grilles\\)"
+          transform: text
+    - id: easy51_first_indices
+      description: >-
+        Auto-test des quatre mesures sur la premiere grille Easy51 :
+        nombre d'indices (45).
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "grille Easy51 n°1 : (\\d+) indices"
+          transform: text
+        csharp:
+          cell: 6
+          pattern: "grille Easy51 n°1 : (\\d+) indices"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "grille Easy51 n°1 : (\\d+) indices"
+          transform: text
+    - id: easy51_first_propagation
+      description: >-
+        Auto-test sur la premiere grille Easy51 : la propagation
+        determine 81/81 cases.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "propagation détermine (\\d+)/81 cases"
+          transform: text
+        csharp:
+          cell: 6
+          pattern: "propagation détermine (\\d+)/81 cases"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "propagation détermine (\\d+)/81 cases"
+          transform: text
+    - id: easy51_first_decisions
+      description: >-
+        Auto-test sur la premiere grille Easy51 : 0 decision de
+        recherche (propagation seule).
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "([0-9]+) décision\\(s\\) de recherche"
+          transform: text
+        csharp:
+          cell: 6
+          pattern: "([0-9]+) décision\\(s\\) de recherche"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "([0-9]+) décision\\(s\\) de recherche"
+          transform: text
+    - id: median_easy51_indices
+      description: >-
+        Tableau des medianes : Easy51, mediane des nombres d'indices
+        28.0 (intervalle [22-45]).
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "Sudoku_Easy51\\.txt\\s+(\\d+\\.\\d+)\\[22-45\\]"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "Sudoku_Easy51\\.txt\\s+(\\d+\\.\\d+)\\[22-45\\]"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "Sudoku_Easy51\\.txt\\s+(\\d+\\.\\d+)\\[22-45\\]"
+          transform: text
+    - id: median_top95_decisions
+      description: >-
+        Tableau des medianes : top95, mediane des decisions 39.0
+        (pire effort 446).
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "Sudoku_top95\\.txt.*?\\s+(\\d+\\.\\d+)\\[max 446\\]"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "Sudoku_top95\\.txt.*?\\s+(\\d+\\.\\d+)\\[max 446\\]"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "Sudoku_top95\\.txt.*?\\s+(\\d+\\.\\d+)\\[max 446\\]"
+          transform: text
+    - id: median_gen_moyen_propagation
+      description: >-
+        Tableau des medianes : gen_moyen, mediane de la force de
+        propagation 42.5 (sur 81).
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "Sudoku_gen_moyen\\.txt\\s+\\d+\\.\\d+\\[28-28\\]\\s+(42\\.5)"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "Sudoku_gen_moyen\\.txt\\s+\\d+\\.\\d+\\[28-28\\]\\s+(42\\.5)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "Sudoku_gen_moyen\\.txt\\s+\\d+\\.\\d+\\[28-28\\]\\s+(42\\.5)"
+          transform: text
+    - id: median_gen_difficile_max
+      description: >-
+        Tableau des medianes : gen_difficile, pire effort 19 decisions.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "Sudoku_gen_difficile\\.txt.*?\\[max (\\d+)\\]"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "Sudoku_gen_difficile\\.txt.*?\\[max (\\d+)\\]"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "Sudoku_gen_difficile\\.txt.*?\\[max (\\d+)\\]"
+          transform: text
+    - id: disagreement1_easy51_max
+      description: >-
+        Désaccord 1 : effort maximal sur Easy51 (7 decisions).
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "Sudoku_Easy51\\.txt\\s+max\\s+(\\d+) décision"
+          transform: text
+        csharp:
+          cell: 12
+          pattern: "Sudoku_Easy51\\.txt\\s+max\\s+(\\d+) décision"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "Sudoku_Easy51\\.txt\\s+max\\s+(\\d+) décision"
+          transform: text
+    - id: disagreement1_top95_max
+      description: >-
+        Désaccord 1 : effort maximal sur top95 (446 decisions, le
+        contre-exemple au proxy cardinal).
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "Sudoku_top95\\.txt\\s+max\\s+(\\d+) décision"
+          transform: text
+        csharp:
+          cell: 12
+          pattern: "Sudoku_top95\\.txt\\s+max\\s+(\\d+) décision"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "Sudoku_top95\\.txt\\s+max\\s+(\\d+) décision"
+          transform: text
+    - id: shared_clue_counts
+      description: >-
+        Désaccord 2 : nombres d'indices communs a Easy51 et a top95
+        ([22, 23, 24, 25, 26]).
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "COMMUNS à Easy51 et à top95 : (\\[[0-9, ]+\\])"
+          transform: text
+        csharp:
+          cell: 12
+          pattern: "COMMUNS à Easy51 et à top95 : (\\[[0-9, ]+\\])"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "COMMUNS à Easy51 et à top95 : (\\[[0-9, ]+\\])"
+          transform: text
+    - id: witness_decisions
+      description: >-
+        Temoign : gen_facile n°1, 0 decision de recherche.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "décisions de recherche\\s+:\\s+(\\d+)"
+          transform: text
+        csharp:
+          cell: 15
+          pattern: "décisions de recherche\\s+:\\s+(\\d+)"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "décisions de recherche\\s+:\\s+(\\d+)"
+          transform: text
+    - id: witness_propagation
+      description: >-
+        Temoign : gen_facile n°1, force de propagation 81/81.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "force de propagation\\s+:\\s+(\\d+)/81"
+          transform: text
+        csharp:
+          cell: 15
+          pattern: "force de propagation\\s+:\\s+(\\d+)/81"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "force de propagation\\s+:\\s+(\\d+)/81"
+          transform: text
+    - id: witness_invariant
+      description: >-
+        Invariant du temoin : propagation seule => 0 decision => 81/81.
+        Python et C# impriment `True`, Rust imprime `true`.
+      tolerance: 0
+      reference: python
+      case_insensitive: true
+      sides:
+        python:
+          cell: 15
+          pattern: "INVARIANT : propagation seule => 0 décision => 81/81\\s+->\\s+([Tt]rue)"
+          transform: text
+        csharp:
+          cell: 15
+          pattern: "INVARIANT : propagation seule => 0 décision => 81/81\\s+->\\s+([Tt]rue)"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "INVARIANT : propagation seule => 0 décision => 81/81\\s+->\\s+([Tt]rue)"
+          transform: text
+    - id: dlx_sampled_count
+      description: >-
+        Contre-verification DLX : 18 grilles echantillonnees (3 par
+        corpus).
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "grilles échantillonnées : (\\d+)"
+          transform: text
+        csharp:
+          cell: 18
+          pattern: "grilles échantillonnées : (\\d+)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "grilles échantillonnées : (\\d+)"
+          transform: text
+    - id: dlx_agreement
+      description: >-
+        Contre-verification DLX : unicite coincidente sur les 18
+        grilles (MRV contre couverture exacte).
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "unicité COINCIDENTE\\s+:\\s+(\\d+/\\d+)"
+          transform: text
+        csharp:
+          cell: 18
+          pattern: "unicité COINCIDENTE\\s+:\\s+(\\d+/\\d+)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "unicité COINCIDENTE\\s+:\\s+(\\d+/\\d+)"
+          transform: text
+    - id: dlx_no_disagreement
+      description: >-
+        Contre-verification DLX : aucune discordance entre les deux
+        organes independants.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(aucune discordance : les deux organes indépendants s'accordent sur l'unicité\\.)"
+          transform: text
+        csharp:
+          cell: 18
+          pattern: "(aucune discordance : les deux organes indépendants s'accordent sur l'unicité\\.)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(aucune discordance : les deux organes indépendants s'accordent sur l'unicité\\.)"
+          transform: text
+    - id: stub_exercice_1
+      description: >-
+        Stub d'exercice 1 (row_imbalance) : message de non-completion
+        identique aux trois jumeaux.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "Exercice (\\d) à compléter"
+          transform: text
+        csharp:
+          cell: 23
+          pattern: "Exercice (\\d) à compléter"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "Exercice (\\d) à compléter"
+          transform: text
+    - id: stub_exercice_2
+      description: >-
+        Stub d'exercice 2 (spearman) : message de non-completion
+        identique aux trois jumeaux.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "Exercice (\\d) à compléter"
+          transform: text
+        csharp:
+          cell: 24
+          pattern: "Exercice (\\d) à compléter"
+          transform: text
+        rust:
+          cell: 24
+          pattern: "Exercice (\\d) à compléter"
+          transform: text
+    - id: stub_exercice_3
+      description: >-
+        Stub d'exercice 3 (rank_corpora) : message de non-completion
+        identique aux trois jumeaux.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "Exercice (\\d) à compléter"
+          transform: text
+        csharp:
+          cell: 25
+          pattern: "Exercice (\\d) à compléter"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "Exercice (\\d) à compléter"
+          transform: text

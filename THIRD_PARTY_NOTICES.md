@@ -20,8 +20,15 @@
 | Composant | Licence | Détenteur du copyright |
 |-----------|---------|------------------------|
 | CoursIA (ce dépôt) | **MIT** | © 2022 Jean-Sylvain Boige |
+| Crate Rust `myia_pyphi` (`MyIA.AI.Notebooks/Config/rust/myia_pyphi/`) ⚠️ | **GPL-3.0-or-later** | portage de PyPhi 1.2.0, © 2014-2019 William GP Mayner |
 
 Badge : `License: MIT`.
+
+> **⚠️ `myia_pyphi`** réécrit en Rust le moteur de
+> [PyPhi](https://github.com/wmayner/pyphi) 1.2.0, distribué sous GPL version 3 ou
+> ultérieure. Œuvre dérivée, la crate garde cette licence, porte son texte
+> (`LICENSE`) et reste séparée de `myia_nb`, qui est sous MIT. Aucun fichier de
+> PyPhi n'est copié dans le dépôt.
 
 ## 2. Sous-modules git
 

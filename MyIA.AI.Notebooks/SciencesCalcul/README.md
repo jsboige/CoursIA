@@ -23,6 +23,21 @@ Choisissez une discipline et ouvrez sa première étape. Les parcours sont indé
 | **Droit** | Règles écrites traduites en hypothèses déclarées : frontières de conformité, chaînes maximales et témoins — et la frontière où l'interprétation, qui n'est pas un calcul, commence. | Python et logique élémentaire. | [Droit](Droit/README.md), pilote de la recette [#29888](https://github.com/jsboige/CoursIA/issues/29888), puis [successions de CDD, recherche bornée](Droit/Droit-01-Successions-CDD-Recherche-Bornee-Python.ipynb). |
 | **Géographie** | La carte comme calcul contrôlé : projections et systèmes de référence, déformations mesurées (aires, distances, simplification) sur des contours administratifs réels. | Python et géométrie élémentaire. | [Géographie](Geographie/README.md), puis [projections et systèmes de référence](Geographie/SIG-01-Projections-Systemes-Reference-Python.ipynb). |
 
+## Méthode — le contrat des cinq points
+
+Un résultat de calcul ne sert que si le lecteur peut dire ce qu'il établit et ce qu'il n'établit pas. Les parcours du hub étudient des objets différents ; le contrat leur pose les mêmes cinq questions, et le README de chaque série dit comment elle les applique.
+
+1. **Modèle.** Quelles hypothèses rendent le problème calculable, et que laissent-elles de côté ?
+2. **Calcul.** Comment le résultat est-il obtenu ? Ce point change de sens d'une série à l'autre. Quand la méthode est l'objet d'étude (une récurrence, un schéma numérique), le carnet l'écrit à partir de zéro. Quand on apprend à employer un outil réel (une bibliothèque, un solveur), le carnet l'appelle et rend visible ce qu'il fait.
+3. **Contrôle indépendant.** Par quelle voie qui ne partage pas le code du calcul retrouve-t-on le résultat : solution analytique, invariant, énumération exhaustive, bibliothèque de référence, seconde implémentation, résultat publié ? Une preuve formelle a un autre contrôle indépendant : l'audit des axiomes dont elle dépend (`#print axioms`, qui fait apparaître `sorryAx` si une étape est restée sans preuve), et non une seconde implémentation.
+4. **Contre-témoin.** Quel cas construit pour être faux doit faire échouer le contrôle ? Un contrôle qui réussit aussi sur ce cas ne vérifie pas ce qu'on croyait.
+5. **Statut.** Qu'est-ce qui est **mesuré** dans le carnet, qu'est-ce qui est **cité** d'une source, qu'est-ce qui reste **ouvert** ?
+
+Deux règles complètent le contrat.
+
+- **Organe d'abord.** Quand le dépôt possède déjà le moteur d'une opération, le carnet l'appelle au lieu de le réécrire ; une réécriture à but pédagogique se déclare comme telle.
+- **Données simulées d'abord.** Des paramètres connus permettent de vérifier qu'on retrouve ce qu'on y a mis. Une donnée réelle demande une provenance et une licence établies ; elle se charge à l'exécution et reste hors du dépôt. Une série qui part de données réelles le dit dans sa section de méthode.
+
 ## Approfondissements — relier les parcours
 
 Une équation différentielle relie les dynamiques de population aux modèles physiques : les carnets invitent à comparer une solution de référence et une approximation, sans confondre accord numérique et preuve générale. L'information fournit une autre perspective sur les mêmes questions de représentation et de mesure ; les applications quantiques relient notamment algèbre linéaire, physique et théorie de l'information.
@@ -51,7 +66,7 @@ L'arc d'apprentissage de Lean, dans l'ordre :
 10. [Lean-09-SK-Multi-Agents-Lean-Python](../SymbolicAI/Lean/Lean-09-SK-Multi-Agents-Lean-Python.ipynb)
 11. [Lean-10-LeanDojo-Lean-Python](../SymbolicAI/Lean/Lean-10-LeanDojo-Lean-Python.ipynb)
 12. [Lean-10b-LeanDojo-v2-Pantograph-Lean-Python](../SymbolicAI/Lean/Lean-10b-LeanDojo-v2-Pantograph-Lean-Python.ipynb)
-13. [VERIF-01-Confiance-Preuves-Lean](../SymbolicAI/Lean/Verif/VERIF-01-Confiance-Preuves-Lean.ipynb)
+13. [VERIF-01-Confiance-Preuves-Lean](Informatique/Verification/VERIF-01-Confiance-Preuves-Lean.ipynb)
 
 ### Apprendre un sujet avec Lean
 
@@ -64,7 +79,7 @@ Par série, un carnet où Lean sert un sujet :
 - **Langlands** — [LANGLANDS-02-monstrous-moonshine-invariant-j-Python](Mathematiques/Langlands/LANGLANDS-02-monstrous-moonshine-invariant-j-Python.ipynb)
 - **Analyse** — [ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python](../SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python.ipynb) · [ANALYSE-14-Euler-Navier-Stokes-Python](../SymbolicAI/Lean/Analyse/ANALYSE-14-Euler-Navier-Stokes-Python.ipynb)
 - **Géométrie** — [Geometry-05-Pont-Formel-Python](Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb)
-- **Jeu de la vie** — [GOL-04-Canons-Python](../SymbolicAI/Lean/JeuDeLaVie/GOL-04-Canons-Python.ipynb)
+- **Jeu de la vie** — [GOL-04-Canons-Python](Informatique/Automata/GOL-04-Canons-Python.ipynb)
 - **Galois** — [GALOIS-03-Probleme-Inverse-M23-Python](Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb)
 - **Théorie des jeux** — [GameTheory-08b-Lean-CombinatorialGames-Lean](../GameTheory/GameTheory-08b-Lean-CombinatorialGames-Lean.ipynb)
 - **Théorie de la décision** — [DecInfer-01c-Coherence-Lean](../Probas/DecisionTheory/DecInfer/DecInfer-01c-Coherence-Lean.ipynb)
@@ -80,7 +95,7 @@ Quelques carnets mêlent l'outillage et un sujet — capstones, ateliers, compag
 - [Lean-20-Capstone-Digestions-Tao-Python](../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb) — un capstone qui digère un travail formel
 - [Lean-20-Capstone-Digestions-Tao-CSharp](../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb) — le même capstone, en C#
 - [Lean-37-Capstone-Serre100-Python](../SymbolicAI/Lean/Lean-37-Capstone-Serre100-Python.ipynb) — le capstone d'une sous-série
-- [VERIF-04-Calibration-Lean](../SymbolicAI/Lean/Verif/VERIF-04-Calibration-Lean.ipynb) — la calibration de la confiance dans les preuves, appliquée à un sujet
+- [VERIF-04-Calibration-Lean](Informatique/Verification/VERIF-04-Calibration-Lean.ipynb) — la calibration de la confiance dans les preuves, appliquée à un sujet
 
 ## Carte des théories
 
