@@ -23,6 +23,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -52,6 +53,47 @@ _ENV_GIT = {
     "GIT_PACK_THREADS": "1",
     "GIT_REV_LIST_THREADS": "1",
 }
+
+#: La fenetre du tirage rapide : le nom du fichier de cache porte le nombre.
+JOURS = 45
+
+
+@pytest.fixture(autouse=True)
+def _cache_du_poste_isole(tmp_path, monkeypatch):
+    """Le cache du tirage du POSTE est neutralise.
+
+    Il vit sous `%LOCALAPPDATA%` (`gh_bulk.dossier_cache_defaut`) : sans
+    cette isolation, le test depend de ce que le poste a deja tire. Sur un
+    runner CI il n'existe pas -- le repli n'a alors rien a servir, et le
+    tirage rend 3 ("lecture incomplete") la ou le test attend une file
+    servie (0). Le test doit porter son etat, pas celui du poste.
+    """
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+
+
+def _ecrire_cache(tmp_path, numero: int = 9301) -> None:
+    """Un cache de tirage FRAIS, avec un grain servable.
+
+    Forme ecrite par la voie legere (`forme: metadonnees`) : c'est celle
+    que le repli chronologique sait lire.
+    """
+    dossier = tmp_path / "CoursIA" / "tapis_rapide"
+    dossier.mkdir(parents=True, exist_ok=True)
+    lecture = {
+        "forme": "metadonnees",
+        "lu_a": "2026-12-01T00:00:00Z",
+        "_epoch": time.time(),
+        "issues": [{
+            "number": numero,
+            "title": "Grain de secours",
+            "created_at": "2026-11-20T00:00:00Z",
+            "updated_at": "2026-11-20T00:00:00Z",
+            "labels": [],
+        }],
+        "citations": {},
+    }
+    (dossier / f"lecture-{JOURS}j.json").write_text(
+        json.dumps(lecture), encoding="utf-8")
 
 
 def _git(*args: str, cwd: Path) -> str:
@@ -307,7 +349,8 @@ def test_tapis_refuse_le_tirage_sur_une_mesure_impossible(monkeypatch, capsys):
 
 
 def test_tapis_sert_la_file_sur_un_main_perime_avec_un_avertissement(monkeypatch,
-                                                                      capsys):
+                                                                      capsys,
+                                                                      tmp_path):
     """I4 : un `main` perime DEGRADE le tirage -- file servie, avertissement dit.
 
     La mesure du 22/11 : `tapis_rapide.py` rendait `TIRAGE REFUSE [MAIN_PERIME]`
@@ -333,6 +376,7 @@ def test_tapis_sert_la_file_sur_un_main_perime_avec_un_avertissement(monkeypatch
     monkeypatch.setattr(gh_bulk, "lire_prs_ouvertes", lambda *a, **k: [])
     monkeypatch.setattr(tapis_origami, "mesurer",
                         lambda *a, **k: (set(), {"measured": False, "active": False}))
+    _ecrire_cache(tmp_path)
     rc = tr.main(["--lane", "L", "--json"])
     capture = capsys.readouterr()
     assert rc == 0, "un main perime ne doit pas rendre le tirage (sortie 4)"
@@ -343,7 +387,8 @@ def test_tapis_sert_la_file_sur_un_main_perime_avec_un_avertissement(monkeypatch
     assert rapport["fraicheur"]["raisons_degradees"][0]["code"] == "MAIN_PERIME"
 
 
-def test_tapis_propage_allow_stale_et_le_dit_dans_le_rapport(monkeypatch, capsys):
+def test_tapis_propage_allow_stale_et_le_dit_dans_le_rapport(monkeypatch, capsys,
+                                                              tmp_path):
     """--allow-stale atteint la garde, et le rapport JSON porte l'outre-passe."""
     vu = {}
 
@@ -364,6 +409,7 @@ def test_tapis_propage_allow_stale_et_le_dit_dans_le_rapport(monkeypatch, capsys
     monkeypatch.setattr(gh_bulk, "lire_prs_ouvertes", lambda *a, **k: [])
     monkeypatch.setattr(tapis_origami, "mesurer",
                         lambda *a, **k: (set(), {"measured": False, "active": False}))
+    _ecrire_cache(tmp_path)
     rc = tr.main(["--lane", "L", "--allow-stale", "--json"])
     assert rc == 0
     assert vu["allow_stale"] is True, "--allow-stale doit atteindre la garde"
