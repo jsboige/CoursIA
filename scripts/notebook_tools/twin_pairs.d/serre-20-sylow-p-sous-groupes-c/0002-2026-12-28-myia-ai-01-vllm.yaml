@@ -1,0 +1,13 @@
+date: '2026-12-28'
+by: myia-ai-01:vllm
+python_sha: 8a5b51657cea2c9cde6dd9865e48e98250d46106
+csharp_sha: 44523be22b80ca0566753fe694f3cf0d0499e639
+content_python_sha: 76bf2999074b125462dd28e5b4d6a26ad56bd89529bae583ad474f9b9f219f3e
+content_csharp_sha: 34cbcb48b2d288166e948475507474ba2ea4423d740cfd0da065fd2bf9af3468
+reason: 'Carnet C# re-execute sur le noyau .net-csharp apres l''ajout de la banniere
+  de runtime dans sa cellule 2 (seule difference : la ligne ajoutee et la sortie qu''elle
+  produit, recopiées de l''execution) ; la banniere probeAddresses injectee par le
+  noyau a ete retirees par l''outil du depot. Les 32 cellules sont identiques a l''execution
+  pres de cette ligne, 0 erreur. L''ecart de la cellule 2 est une banniere de runtime,
+  declare dans known_differences de la carte.'
+audit_kind: manual

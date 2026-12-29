@@ -1,0 +1,12 @@
+date: '2026-12-27'
+by: myia-po-2025:CoursIA
+python_sha: 985986417708b8fd067884e0a6d4b6ba53b33735
+csharp_sha: 6492b4aeb905bab6591309e823aa40c055288682
+content_python_sha: acaee190c59e08ed1070e92c2f7d721ccbba9fa5885ad8762e70f8c10dba9406
+content_csharp_sha: b0d257a99861fb557489d15ecbffaff7501fc14a6bb6eb83214aa21e85c9fa9b
+rust_sha: 2a231de4ef55cdabb12e79d346934bb0c7364336
+content_rust_sha: 019086ad0d8fd6547e77ab146c4a83fd502f1c4ba04002ce803a6721f85428a0
+reason: '#34209 : côté C# seul modifié (mention de la bibliothèque privée retirée,
+  lien arXiv déjà présent, empreinte vérifiée sur le PDF publié) ; les jumeaux Python
+  et Rust ne contenaient aucun chemin privé. Source markdown seule.'
+audit_kind: manual
