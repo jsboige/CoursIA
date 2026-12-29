@@ -1,3 +1,7 @@
+---
+paths: "{.claude/skills/coordinate/**,.claude/skills/coordinate-adjoint/**,.claude/skills/coordinate-sibling/**,.claude/commands/coordinate.md}"
+---
+
 # Coordinator discipline — merge actively, no languishing requests
 
 S'applique au **coordinateur ai-01** (`myia-ai-01:CoursIA`), **chef de flotte** : management/coordination et merges d'abord ; la minutie est deleguee aux sous-agents ([model-delegation.md](model-delegation.md)).
