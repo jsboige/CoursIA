@@ -4,13 +4,9 @@ python_sha: e8548f97010be6d3f094d0a15ec8faeb4508bd5d
 csharp_sha: 8a7dc3c2f31cbc4fc6d1aabf78a5dca3fd0e3c69
 content_python_sha: b1d3cf8fa6cd8ab1bdb2583ef4247a123921a054e65ef3ef342c156f33eda8cd
 content_csharp_sha: f49603d03d09dfba0711b97ee1ecbcd2dddaca08dc03096647c26345ff53a41d
-rust_sha: f6eda75a473457c851676338e1cacc60cc0c01e9
-content_rust_sha: 9f177ee6a301075457197e6d02ea77757076f486dc1a26dcef396a91849418d7
-reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [InformationTheory-07-Turbo-Codes-Et-Information-Extrinseque-Rust.ipynb]
-  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-07-Turbo-Codes-Et-Information-Extrinseque-Python.ipynb
-  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté 9194a619bae4
-  / contenu 3c268cfb4c75 (attestation scripts/notebook_tools/twin_pairs.d/informationtheory-07-turbo-codes-et-information-extrinseque-python-c/0005-2026-12-24-myia-po-2023-CoursIA-2.yaml)
-  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
-  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
-  humaine.'
-audit_kind: measured
+rust_sha: 4fc080dba5067c7ba889cd689cd6e38a9dee1336
+content_rust_sha: 17eb62d46bcfc967331e2d0d4fa57374f5d11fa55090e743b128894f26a9c41e
+reason: Jumeau Rust relu en entier par la lane et reexecute apres correction de la
+  prose, des commentaires et des consignes ; le carnet Python ne recoit que le lien
+  vers le jumeau Rust, le carnet C# est inchange.
+audit_kind: manual
