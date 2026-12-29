@@ -541,6 +541,7 @@ Documents qui positionnent le dépôt face à un texte externe (déclarations, m
 |---------|-------------|
 | [cadrage/README.md](cadrage/README.md) | Index agrégateur (tableau par communauté, veilles, règles d'agrégation) — l'entrée canonique de la famille |
 | [cadrage/singapore-consensus-self-audit.md](cadrage/singapore-consensus-self-audit.md) | Audit du cluster selon les 10 principes agentic du Singapore Consensus (R11 companion, P1-P10, #16757) |
+| [cadrage/cout-visible-production-jetons.md](cadrage/cout-visible-production-jetons.md) | Page de mesure (hors agrégation par communauté : ce n'est pas un document de position) — ce que le dépôt a produit et consommé depuis 2025, chaque chiffre avec la commande qui le recalcule, son niveau (vérifié / rapporté / non mesuré) et la période couverte ; les dépenses y sont dites « relevé en cours, publié après validation » ; relevés agrégés dans `cadrage/donnees-cout-visible/`. Issue #34979 |
 
 Migration par tranches close (#17525) : Grothendieck lens et Leiden position (tranche 2, #19022), puis Magnifica Humanitas dialogue (tranche 3, #19283) vivent désormais tous dans `docs/cadrage/` — l'index agrégateur est l'entrée canonique de la famille.
 
