@@ -1,0 +1,12 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: a59c2473fd40841c81997adf13fba228c8012aa4
+csharp_sha: 7dbb87f203b03d7b05283dffe592b7feaa902af3
+content_python_sha: 168ac9d3aac38a289c13f4977bb823134eab44fb78b1da9392fc21ff0fc5f29a
+content_csharp_sha: 4ceb7f2b2ae65a7d6fbc3f75c483ad234fa0b52161fbf185b41bc878aa2630fb
+rust_sha: 814ca58514fc6c7c448ad9ef06a6ff56dc434ef9
+content_rust_sha: 6f104bc49bee92fcb90c1723cc982dd61ad8d23a972ba2633cc7a69edc29a021
+reason: 'Organe cited_paths rouge sur la PR #35645 : le texte du lien de la cellule
+  9 citait docs/leiden-declaration-position.md, qui n''existe pas ; le document est
+  dans docs/cadrage/. Texte du lien corrige, cible inchangee.'
+audit_kind: manual
