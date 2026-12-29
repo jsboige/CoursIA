@@ -6,8 +6,11 @@ dans le noyau du carnet. Le runner fait trois choses, dans cet ordre.
 
 1. **Analyse syntaxique** (``analyse``) : les imports sont limités à ``sand3d``
    et ``math`` ; les noms et attributs qui ouvrent sur le système (``open``,
-   ``exec``, ``__import__``, ``system``, ``environ``...) sont refusés avant
-   toute exécution. C'est un capteur, pas un bac à sable : un programme décidé
+   ``exec``, ``__import__``, ``__builtins__``, ``__init__``, ``system``,
+   ``environ``...) sont refusés avant toute exécution. Les deux voies que le
+   capteur laisse passer (``getattr(__builtins__, '__import__')`` et
+   ``s3d.box.__init__``) sont couvertes par ``__builtins__`` et ``__init__``.
+   C'est un capteur, pas un bac à sable : un programme décidé
    peut s'en affranchir, parce que Python n'offre pas d'isolement dans un même
    processus.
 2. **Exécution isolée** (``executer``) : le programme tourne dans un
@@ -47,11 +50,16 @@ IMPORTS_AUTORISES = frozenset({"sand3d", "math"})
 NOMS_REFUSES = frozenset({
     "__import__", "eval", "exec", "compile", "open", "input", "globals", "locals",
     "vars", "breakpoint", "exit", "quit", "help",
+    # `getattr(__builtins__, '__import__')` est un nom, pas un attribut :
+    # sans cette entree, le capteur laissait passer la voie la plus evidente.
+    "__builtins__",
 })
 ATTRIBUTS_REFUSES = frozenset({
     "__globals__", "__builtins__", "__subclasses__", "__bases__", "__mro__",
     "__code__", "__closure__", "__func__", "__self__", "__getattribute__",
     "__reduce__", "__reduce_ex__", "__loader__", "__spec__", "__import__",
+    # `s3d.box.__init__` atteint le constructeur d'un objet Sand3D par le bas.
+    "__init__",
     "system", "popen", "spawn", "fork", "execv", "execve", "urlopen", "request",
     "environ", "putenv", "getenv", "remove", "unlink", "rmtree", "kill",
 })
@@ -98,12 +106,27 @@ def lire_glb(chemin: str | Path) -> dict[str, Any]:
     }
 
 
-def verbes() -> list[str]:
+def _environnement_reduit(tampon: str) -> dict[str, str]:
+    """L'environnement du sous-processus : quelques variables, pas l'héritage complet."""
+    return {
+        "PATH": os.environ.get("PATH", ""),
+        "SYSTEMROOT": os.environ.get("SYSTEMROOT", ""),
+        "TEMP": tampon, "TMP": tampon, "HOME": tampon,
+        "PYTHONIOENCODING": "utf-8", "PYTHONDONTWRITEBYTECODE": "1",
+    }
+
+
+def verbes(*, env: dict[str, str] | None = None) -> list[str]:
     """Liste les verbes publics de `sand3d`, lus dans un sous-processus.
 
     Le carnet n'importe jamais `bpy` : importer Blender dans un noyau
     Jupyter est fragile. La liste est donc demandée à un interpréteur
     jetable, qui répond sur une seule ligne.
+
+    `env` fixe l'environnement de cet interpréteur. Par défaut c'est le même
+    environnement réduit que celui de l'exécution confinée : la liste décrit
+    alors la bibliothèque telle qu'un programme la verra, et non telle qu'elle
+    se présente avec un environnement hérité du carnet.
     """
     code = (
         "import sand3d, json\n"
@@ -112,26 +135,24 @@ def verbes() -> list[str]:
         "              and getattr(getattr(sand3d, n), '__module__', '').startswith('sand3d'))\n"
         "print(json.dumps(noms))\n"
     )
-    fini = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
-                          encoding="utf-8", errors="replace", timeout=120, check=False)
-    if fini.returncode != 0:
-        return []
-    for ligne in fini.stdout.splitlines():
-        ligne = ligne.strip()
-        if ligne.startswith("["):
-            return json.loads(ligne)
+    with tempfile.TemporaryDirectory() as tampon:
+        environnement = env if env is not None else _environnement_reduit(tampon)
+        fini = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", timeout=120, check=False,
+                              env=environnement, cwd=tampon)
+        if fini.returncode != 0:
+            return []
+        for ligne in fini.stdout.splitlines():
+            ligne = ligne.strip()
+            if ligne.startswith("["):
+                return json.loads(ligne)
     return []
 
 
 def _sous_processus(programme: Path, sortie: Path, rendre: bool, delai_s: float) -> dict[str, Any]:
     """Lance le runner dans un sous-processus jetable et relit son rapport."""
     with tempfile.TemporaryDirectory() as tampon:
-        environnement = {
-            "PATH": os.environ.get("PATH", ""),
-            "SYSTEMROOT": os.environ.get("SYSTEMROOT", ""),
-            "TEMP": tampon, "TMP": tampon, "HOME": tampon,
-            "PYTHONIOENCODING": "utf-8", "PYTHONDONTWRITEBYTECODE": "1",
-        }
+        environnement = _environnement_reduit(tampon)
         commande = [sys.executable, str(Path(__file__).resolve()), str(programme), str(sortie)]
         if rendre:
             commande.append("--render")

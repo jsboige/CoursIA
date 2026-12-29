@@ -962,13 +962,14 @@ spec.loader.exec_module(runner)
 rapport = runner.executer(programme, sortie_glb)  # statut : ok, refuse_analyse, erreur_programme, echec, delai_depasse
 en_tete = runner.lire_glb(sortie_glb)             # magic, version, noeuds, maillages, materiaux
 verbes = runner.verbes()                          # vocabulaire public de sand3d, lu dans un interpreteur jetable
+                                                # (meme environnement reduit que l'execution confinee, sauf si env= est donne)
 ```
 
 Trois étapes, et ce que chacune garantit :
 
 | Étape | Garantie | Non-garantie |
 |-------|----------|--------------|
-| `analyse(source)` | les imports hors `sand3d` et `math`, et les noms ou attributs qui ouvrent sur le système (`open`, `exec`, `system`, `environ`…), sont refusés avant exécution | ce n'est pas un bac à sable : un programme décidé retrouve ces accès par un autre chemin |
+| `analyse(source)` | les imports hors `sand3d` et `math`, et les noms ou attributs qui ouvrent sur le système (`open`, `exec`, `__builtins__`, `__init__`, `system`, `environ`…), sont refusés avant exécution | ce n'est pas un bac à sable : le capteur refuse les deux voies qu'il connaît (`getattr(__builtins__, '__import__')`, `s3d.box.__init__`), mais un programme décidé peut en construire une autre |
 | `executer(programme, sortie, rendre=True, delai_s=180)` | interpréteur séparé, répertoire de travail vide, environnement réduit ; un programme qui boucle est tué au délai ; un plantage de Blender n'emporte pas le noyau | aucun confinement au niveau du système d'exploitation : le programme a l'accès disque et réseau du compte qui lance le carnet |
 | `lire_glb(chemin)` | l'en-tête glTF lu côté carnet, sans importer Blender | ce n'est pas un parseur glTF (copie pédagogique déclarée) |
 
