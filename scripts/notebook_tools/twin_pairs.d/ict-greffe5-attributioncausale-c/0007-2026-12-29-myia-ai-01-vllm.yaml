@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 3255d801f6f9e2ac5ea5ce35c94bdd7da8bc868e
+csharp_sha: aa759356fbc290a9e701198ab5c6bf7db84e9a0b
+content_python_sha: e2338b820cdf97e214daf8799fed060da7687e38bb025e845b156c06009df764
+content_csharp_sha: d3fe21a9139d4a186cd6aee06beb2b681d39297929a6fcc5529445b6ebaa390a
+rust_sha: 8cb2fcfb2e3e4f84654c318152647dc6bdb58404
+content_rust_sha: e65fe2fed2d0915f46fa6646504a572248b4e670894cdb4cfaa34cfd8d31736d
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [ICT-Greffe5-AttributionCausale-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté 3b682cc9683f
+  / contenu 0221bace7bb7 (attestation scripts/notebook_tools/twin_pairs.d/ict-greffe5-attributioncausale-c/0006-2026-12-22-myia-po-2023-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
