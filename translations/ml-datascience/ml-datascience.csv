@@ -1,12 +1,12 @@
 notebook,cell_id,cell_type,src_lang,src_hash,text_fr,text_en,text_es,text_ar,text_fa,text_zh,text_ru,text_pt,hash_fr,hash_en,hash_es,hash_ar,hash_fa,hash_zh,hash_ru,hash_pt,src_hash_en,src_hash_es,src_hash_ar,src_hash_fa,src_hash_zh,src_hash_ru,src_hash_pt,translate_policy
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-01-Python_pour_la_Data_Science-CSharp.ipynb,cell-000,markdown,fr,cecc331f97042ee0,"# 1.1 - Python pour la Data Science
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-01-Python_pour_la_Data_Science-CSharp.ipynb,cell-000,markdown,fr,3e4f270ba42ee35a,"# 1.1 - Python pour la Data Science
 
-**Navigation** : [Index](../README.md) | NumPy C# : cible non disponible dans l’arbre fourni.
+**Navigation** : [Index](README.md) | NumPy C# : cible non disponible dans l’arbre fourni.
 
 **Durée indicative** : ~60-75 min.
 
 **Jumeau Python** : [PyDS-01-Python_pour_la_Data_Science-Python](PyDS-01-Python_pour_la_Data_Science-Python.ipynb)
-",,,,,,,,cecc331f97042ee0,,,,,,,,,,,,,,,
+",,,,,,,,3e4f270ba42ee35a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-01-Python_pour_la_Data_Science-CSharp.ipynb,cell-001,markdown,fr,af89fcc29a5319c0,"## Objectifs d'apprentissage
 
 À la fin de ce notebook, vous saurez :
@@ -509,11 +509,11 @@ La section 4 part de `temperaturesF = [98.6, 99.1, 97.9, 100.4]` (Fahrenheit) co
 Parce que le test est strict (`> 38`) : `38.0` n'est pas strictement supérieur à `38`. La valeur exactement à la borne est exclue — c'est le piège classique de la comparaison stricte, et la raison pour laquelle la sortie se lit au lieu de se présumer : une liste vide veut dire « aucune valeur ne passe le test », pas « le code est cassé ».
 
 </details>",,,,,,,,d7d8955f96cd3a63,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-01-Python_pour_la_Data_Science-CSharp.ipynb,cell-047,markdown,fr,b05139bc96141765,"## Pour aller plus loin
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-01-Python_pour_la_Data_Science-CSharp.ipynb,cell-047,markdown,fr,bd6e9c5484b380c6,"## Pour aller plus loin
 
-- [README de la sous-série](../README.md) — le fil des six carnets et ce que chacun ajoute au socle Python.
-- [README de la famille ML](../../README.md) — la place de la filière Python et agents dans le parcours d'apprentissage machine.
-- [1.2 NumPy — carnet Python](PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb), [1.3 Pandas — carnet Python](PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb) et [1.5 Exploration et nettoyage — carnet Python](PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb) — ces liens mènent aux versions Python ; leurs jumeaux C# ne sont pas disponibles dans l'arbre fourni.",,,,,,,,b05139bc96141765,,,,,,,,,,,,,,,
+- [README de la sous-série](README.md) — le fil des six carnets et ce que chacun ajoute au socle Python.
+- [README de la famille ML](../README.md) — la place de la filière Python et agents dans le parcours d'apprentissage machine.
+- [1.2 NumPy — carnet Python](PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb), [1.3 Pandas — carnet Python](PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb) et [1.5 Exploration et nettoyage — carnet Python](PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb) — ces liens mènent aux versions Python ; leurs jumeaux C# ne sont pas disponibles dans l'arbre fourni.",,,,,,,,bd6e9c5484b380c6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-01-Python_pour_la_Data_Science-CSharp.ipynb,cell-048,markdown,fr,cd805f38387dae68,"## Références
 
 1. Microsoft, *Guide de programmation C#* — types, collections et structures de données, learn.microsoft.com.
@@ -531,12 +531,12 @@ Les valeurs Python mentionnées ci-dessous sont des références citées du jume
 - **Environnement et conversions tolérantes (cellules 29 et 32).** La version Python `3.13.3` est une référence citée ; le runtime mesuré séparément par le port C# est `.NET 10.0.14`. Pour les résultats mathématiques, la cellule 29 calcule et affiche les écarts absolus entre les mesures C# et les références Python citées : `0.000000` pour la racine arrondie `1.414214` et `0.000000` pour pi arrondi `3.141593` ; ses assertions vérifient ces écarts nuls. La cellule 32 contrôle par égalité les conversions `[12.5, 7.0, None, 3.2, None]` et `[12.5, 7.0, 3.2]` ; elle ne calcule pas d'écart numérique.
 
 Les valeurs Python sont des références citées ; les valeurs C# et les mesures d'écart sont celles calculées et contrôlées dans les cellules indiquées.",,,,,,,,cd805f38387dae68,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-01-Python_pour_la_Data_Science-Python.ipynb,c9eef342,markdown,fr,4e6c944f5a31b70e,"# 1.1 - Python pour la Data Science
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-01-Python_pour_la_Data_Science-Python.ipynb,c9eef342,markdown,fr,5ffa41cc19beb27e,"# 1.1 - Python pour la Data Science
 
-**Navigation** : [Index](../README.md) | [>> 1.2 NumPy](PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb) | [jumeau C#](PyDS-01-Python_pour_la_Data_Science-CSharp.ipynb)
+**Navigation** : [Index](README.md) | [>> 1.2 NumPy](PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb) | [jumeau C#](PyDS-01-Python_pour_la_Data_Science-CSharp.ipynb) | [jumeau Rust](PyDS-01-Python_pour_la_Data_Science-Rust.ipynb)
 
 **Durée indicative** : ~60-75 min.
-",,,,,,,,4e6c944f5a31b70e,,,,,,,,,,,,,,,
+",,,,,,,,5ffa41cc19beb27e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-01-Python_pour_la_Data_Science-Python.ipynb,0a5b8b21,markdown,fr,69ccd39a8f9111b8,"## Objectifs d'apprentissage
 
 À la fin de ce notebook, vous saurez :
@@ -920,22 +920,22 @@ Parce que le test est strict (`> 38`) : `38.0` n'est pas strictement supérieur 
 
 </details>
 ",,,,,,,,e8f0b7c13d92a7aa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-01-Python_pour_la_Data_Science-Python.ipynb,ml11-plus-loin,markdown,fr,a32523afe236784e,"## Pour aller plus loin
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-01-Python_pour_la_Data_Science-Python.ipynb,ml11-plus-loin,markdown,fr,f0a85b1918d2b97b,"## Pour aller plus loin
 
-- [README de la sous-série](../README.md) — le fil des six carnets et ce que chacun ajoute au socle Python.
-- [README de la famille ML](../../README.md) — la place de la filière Python et agents dans le parcours d'apprentissage machine.
+- [README de la sous-série](README.md) — le fil des six carnets et ce que chacun ajoute au socle Python.
+- [README de la famille ML](../README.md) — la place de la filière Python et agents dans le parcours d'apprentissage machine.
 
 La suite logique immédiate : [1.2 NumPy](PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb) généralise l'indexation des listes aux tableaux (tranches, masques) et à la vectorisation ; [1.3 Pandas](PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb) construit ses tables depuis des dictionnaires et son `read_csv` généralise le parseur minimal écrit ici ; le grand tour des données réelles arrive en [1.5 Exploration et nettoyage](PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb).
-",,,,,,,,a32523afe236784e,,,,,,,,,,,,,,,
+",,,,,,,,f0a85b1918d2b97b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-01-Python_pour_la_Data_Science-Python.ipynb,c13e2337,markdown,fr,b2cac6ce9cea32b6,"## Références
 
 1. G. Rossum, *The Python Tutorial* — chapitres 3 (structures) et 5 (structures de données), docs.python.org.
 2. Official docs, « Reading and Writing Files », docs.python.org — le gestionnaire `with`.
 3. T. Peters, *The Zen of Python* (`import this` — « Readability counts »).
 ",,,,,,,,b2cac6ce9cea32b6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-02-Manipulation_de_Donnees_avec_NumPy-CSharp.ipynb,83290598,markdown,fr,bbe04c381820ac10,"# 1.2 - Manipulation de Données avec NumPy
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-02-Manipulation_de_Donnees_avec_NumPy-CSharp.ipynb,83290598,markdown,fr,1e948ceea7527b7c,"# 1.2 - Manipulation de Données avec NumPy
 
-**Navigation** : [Index](../README.md)
+**Navigation** : [Index](README.md)
 
 **Lectures complémentaires en Python** : [1.1 — Python pour la data science](PyDS-01-Python_pour_la_Data_Science-Python.ipynb) · [1.3 — Analyse de données avec Pandas](PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb)
 
@@ -993,7 +993,7 @@ qui durera dans toute la suite de la data science.
 > Référence canonique : C. R. Harris et al., *Array programming with NumPy*, Nature, 585:357-362, 2020 (doi:10.1038/s41586-020-2649-2).
 
 **Jumeau Python** : [PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python](PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb)
-",,,,,,,,bbe04c381820ac10,,,,,,,,,,,,,,,
+",,,,,,,,1e948ceea7527b7c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-02-Manipulation_de_Donnees_avec_NumPy-CSharp.ipynb,d365f9f4,markdown,fr,bd1cd8014ad72a37,"## Qu'est-ce que NumPy ?
 
 NumPy (Numerical Python) est une bibliothèque qui fournit un objet de tableau
@@ -2162,14 +2162,14 @@ En Python, `and` doit tester une seule valeur de vérité pour son opérande de 
 Dans la cellule 21, `Select` applique à chacune des six valeurs scalaires les comparaisons `(valeur > 5)` et `(valeur < 20)`, combinées avec `&&`. Il construit ainsi directement un seul masque composé. L'expression `(a > 5) && (a < 20)` ne fonctionne pas lorsque `a` est un tableau C# : `&&` combine des booléens scalaires, pas des tableaux.
 
 </details>",,,,,,,,45e2bef0ec0bfdd6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-02-Manipulation_de_Donnees_avec_NumPy-CSharp.ipynb,b02041b4,markdown,fr,0fccbe90d0596fc1,"## Pour aller plus loin
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-02-Manipulation_de_Donnees_avec_NumPy-CSharp.ipynb,b02041b4,markdown,fr,f49bae657b506d5b,"## Pour aller plus loin
 
-- [README de la sous-série](../README.md) — index de navigation et fil des six carnets.
-- [README de la famille ML](../../README.md) — la place de la filière Python et agents dans le parcours d'apprentissage machine.
+- [README de la sous-série](README.md) — index de navigation et fil des six carnets.
+- [README de la famille ML](../README.md) — la place de la filière Python et agents dans le parcours d'apprentissage machine.
 
 Le pont vers Pandas : [lecture Python — 1.3 Analyse de données avec Pandas](PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb) ajoute l'indexation par étiquettes et le typage hétérogène — mais tout `DataFrame` enveloppe un `ndarray`, et maîtriser vectorisation, broadcasting et masques ici, c'est comprendre pourquoi une opération Pandas vectorisée bat toujours une boucle `iterrows`.
 
-Au-delà : les fonctions d'algèbre linéaire (inverse, déterminant, valeurs propres) et l'indexation par tableau d'indices 2D — les exercices avancés (transposition, produit matriciel, sous-matrices) servent de point d'entrée.",,,,,,,,0fccbe90d0596fc1,,,,,,,,,,,,,,,
+Au-delà : les fonctions d'algèbre linéaire (inverse, déterminant, valeurs propres) et l'indexation par tableau d'indices 2D — les exercices avancés (transposition, produit matriciel, sous-matrices) servent de point d'entrée.",,,,,,,,f49bae657b506d5b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-02-Manipulation_de_Donnees_avec_NumPy-CSharp.ipynb,fbe77ac8,markdown,fr,03285041926b8e62,"## Références
 
 1. C. R. Harris et al., *Array programming with NumPy*, Nature, 585(7825):357-362,
@@ -2199,9 +2199,9 @@ MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-02-Manipulation_de_Donnees_avec_NumPy-CS
 - A. Géron, *Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow*,
   O'Reilly, 2022. Le chapitre 4 couvre les représentations de données
   (NumPy + Pandas) pour le ML.",,,,,,,,03285041926b8e62,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb,68765ddf,markdown,fr,c4825ddf67cb2338,"# 1.2 - Manipulation de Données avec NumPy
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb,68765ddf,markdown,fr,1755028758eeaef4,"# 1.2 - Manipulation de Données avec NumPy
 
-**Navigation** : [<< 1.1 Python](PyDS-01-Python_pour_la_Data_Science-Python.ipynb) | [Index](../README.md) | [>> 1.3 Pandas](PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb) | [<< 1.1 C#](PyDS-02-Manipulation_de_Donnees_avec_NumPy-CSharp.ipynb)
+**Navigation** : [<< 1.1 Python](PyDS-01-Python_pour_la_Data_Science-Python.ipynb) | [Index](README.md) | [>> 1.3 Pandas](PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb) | [<< 1.1 C#](PyDS-02-Manipulation_de_Donnees_avec_NumPy-CSharp.ipynb)
 
 ## Objectifs d'apprentissage
 
@@ -2251,7 +2251,7 @@ qui durera dans toute la suite de la data science.
 masques booléens, sémantique de `axis`, reproductibilité.
 
 **Référence canonique** : C. R. Harris et al., *Array programming with NumPy*,
-Nature 585:357-362, 2020.",,,,,,,,c4825ddf67cb2338,,,,,,,,,,,,,,,
+Nature 585:357-362, 2020.",,,,,,,,1755028758eeaef4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb,a1d811f2,markdown,fr,8aa512b400db7b27,"## Qu'est-ce que NumPy ?
 
 NumPy (Numerical Python) est une bibliothèque qui fournit un objet de tableau
@@ -3218,15 +3218,15 @@ Le masque composé de la section indexation rend `[False True True True False Fa
 
 </details>
 ",,,,,,,,9c4e0bb7ce7a3446,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb,ml12-plus-loin,markdown,fr,418f9ec70c51c272,"## Pour aller plus loin
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb,ml12-plus-loin,markdown,fr,e2958842dd8b3bae,"## Pour aller plus loin
 
-- [README de la sous-série](../README.md) — le fil des six carnets et la place de NumPy dans le socle.
-- [README de la famille ML](../../README.md) — la place de la filière Python et agents dans le parcours d'apprentissage machine.
+- [README de la sous-série](README.md) — le fil des six carnets et la place de NumPy dans le socle.
+- [README de la famille ML](../README.md) — la place de la filière Python et agents dans le parcours d'apprentissage machine.
 
 Le pont vers Pandas : [1.3 Analyse de données avec Pandas](PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb) ajoute l'indexation par étiquettes et le typage hétérogène — mais tout `DataFrame` enveloppe un `ndarray`, et maîtriser vectorisation, broadcasting et masques ici, c'est comprendre pourquoi une opération Pandas vectorisée bat toujours une boucle `iterrows`.
 
 Au-delà : les fonctions d'algèbre linéaire de `np.linalg` (inverse, déterminant, valeurs propres) et l'indexation par tableau d'indices 2D — les exercices avancés (transposition, produit matriciel, sous-matrices) servent de point d'entrée.
-",,,,,,,,418f9ec70c51c272,,,,,,,,,,,,,,,
+",,,,,,,,e2958842dd8b3bae,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb,cell-a4c4a43f,markdown,fr,cbcb9e23ad4a72e0,"## Références
 
 1. C. R. Harris et al., *Array programming with NumPy*, Nature, 585(7825):357-362,
@@ -3256,9 +3256,9 @@ MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Py
 - A. Géron, *Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow*,
   O'Reilly, 3ᵉ édition 2022. Chapitre 4 couvre les représentations de données
   (NumPy + Pandas) pour le ML.",,,,,,,,cbcb9e23ad4a72e0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb,e7563b95,markdown,fr,f14340fd80277fe0,"# 1.3 - Analyse de Données avec Pandas
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb,e7563b95,markdown,fr,68ef5b7ffd9c8ac3,"# 1.3 - Analyse de Données avec Pandas
 
-**Navigation** : [<< 1.2 NumPy](PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb) | [Index](../README.md) | [>> 1.4 Visualisation](PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb)
+**Navigation** : [Version C#](PyDS-03-Analyse_de_Donnees_avec_Pandas-CSharp.ipynb) | [<< 1.2 NumPy](PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb) | [Index](README.md) | [>> 1.4 Visualisation](PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb)
 
 ## Objectifs d'apprentissage
 
@@ -3281,7 +3281,7 @@ MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-03-Analyse_de_Donnees_avec_Pandas-Python
 
 ***
 
-Ce notebook est une introduction à Pandas, la bibliothèque incontournable pour la manipulation et l'analyse de données en Python.",,,,,,,,f14340fd80277fe0,,,,,,,,,,,,,,,
+Ce notebook est une introduction à Pandas, la bibliothèque incontournable pour la manipulation et l'analyse de données en Python.",,,,,,,,68ef5b7ffd9c8ac3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb,9a6a2ba4,markdown,fr,de5006770a6d7332,"## Qu'est-ce que Pandas ?
 
 Pandas fournit des structures de données et des outils d'analyse de données de haut niveau et faciles à utiliser. Les deux structures de données principales sont :
@@ -3774,28 +3774,28 @@ Les 5 transactions portent les dates 2024-01-15, 2024-01-28, 2024-02-10, 2024-03
 
 </details>
 ",,,,,,,,23e51b3cbf1f247a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb,ml13-plus-loin,markdown,fr,5eabc8dc593afe2c,"## Pour aller plus loin
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb,ml13-plus-loin,markdown,fr,e783d42faaa799de,"## Pour aller plus loin
 
-- [README de la sous-série](../README.md) — le fil des six carnets et la place de Pandas dans le socle.
-- [README de la famille ML](../../README.md) — la place de la filière Python et agents dans le parcours d'apprentissage machine.
+- [README de la sous-série](README.md) — le fil des six carnets et la place de Pandas dans le socle.
+- [README de la famille ML](../README.md) — la place de la filière Python et agents dans le parcours d'apprentissage machine.
 
-La suite logique : [1.4 Visualisation](PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb) — donner à voir ces tables : histogrammes, boîtes à moustaches et nuages de points, avec Matplotlib puis Seaborn, sur les données des manchots de Palmer. La voie des prérequis se poursuit jusqu'en 1.6, puis débouche sur le [Lab 1](../../AgentsDonnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb) (mise en pratique) et [02-ML-Cours](../../DataScienceWithAgents/02-ML-Cours/README.md) (le socle scikit-learn).
-",,,,,,,,5eabc8dc593afe2c,,,,,,,,,,,,,,,
+La suite logique : [1.4 Visualisation](PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb) — donner à voir ces tables : histogrammes, boîtes à moustaches et nuages de points, avec Matplotlib puis Seaborn, sur les données des manchots de Palmer. La voie des prérequis se poursuit jusqu'en 1.6, puis débouche sur le [Lab 1](../AgentsDonnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb) (mise en pratique) et [02-ML-Cours](../DataScienceWithAgents/02-ML-Cours/README.md) (le socle scikit-learn).
+",,,,,,,,e783d42faaa799de,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb,cell-042df0dd,markdown,fr,db821d39ab335c88,"## Références
 
 1. W. McKinney, *Data Structures for Statistical Computing in Python*, Proceedings of the 9th Python in Science Conference (SciPy 2010), pp. 51-56, 2010. Article fondateur de Pandas : structures `Series` et `DataFrame`, conçues pour le calcul statistique sur données étiquetées.
 2. W. McKinney, *Python for Data Analysis: Data Wrangling with Pandas, NumPy, and Jupyter*, O'Reilly Media, 3e édition, 2022. Référence livresque canonique sur l'usage pratique de Pandas (`groupby`, indexation, nettoyage).
 3. T. Wes McKinney, *pandas: a Foundational Python Library for Data Analysis and Statistics*, 2011. Notes techniques complémentaires sur l'architecture interne de Pandas.",,,,,,,,db821d39ab335c88,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb,262be777,markdown,fr,1b0ce5e218c4d74b,"# 1.4 - Visualisation : Matplotlib puis Seaborn
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb,262be777,markdown,fr,c6a164211faee6f4,"# 1.4 - Visualisation : Matplotlib puis Seaborn
 
-**Navigation** : [Version C#](PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb) | [<< 1.3 Pandas](PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb) | [Index](../README.md) | [>> 1.5 Exploration](PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb)
+**Navigation** : [Version C#](PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb) | [<< 1.3 Pandas](PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb) | [Index](README.md) | [>> 1.5 Exploration](PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb)
 
 **Durée indicative** : ~60 min.
 
 **Prérequis** : le carnet [1.3 Pandas](PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb) — lecture de CSV, `head()`, masques et `dropna()` — et les bibliothèques `pandas`, `matplotlib` et `seaborn` installées.
 
 **Jeu de données** : mesures de manchots de la station Palmer (Antarctique) — 344 individus, 3 espèces, vraies données de terrain avec valeurs manquantes (provenance et licence : `data/PROVENANCE.md`).
-",,,,,,,,1b0ce5e218c4d74b,,,,,,,,,,,,,,,
+",,,,,,,,c6a164211faee6f4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb,a709090e,markdown,fr,d432e71f9bc7d9f7,"## Objectifs d'apprentissage
 
 1. Construire une figure **matplotlib** (figure, axes, titre, légende) et savoir la lire.
@@ -3808,13 +3808,13 @@ MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-04-Visualisation_Matplotlib_Seaborn-Pyth
 
 Avant tout modèle, l'œil voit ce que les statistiques mettent dix lignes à formuler : un groupe à part, une relation qui n'est pas linéaire, une valeur impossible. **matplotlib est l'organe** — il dessine tout, du nuage de points à la carte — et **seaborn est une couche statistique par-dessus** : il sait « un nuage coloré par espèce », « une distribution par groupe » en une ligne. Le reste de la formation (2.x, labs agents) suppose que vous lisez ces figures sans effort ; ce notebook installe ce réflexe.
 ",,,,,,,,d432e71f9bc7d9f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb,c83e5704,code,fr,b1ef2cf09072e355,"import pandas as pd
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb,c83e5704,code,fr,1ffff9e7bf78e30a,"import pandas as pd
 import matplotlib.pyplot as plt
 
 # Le jeu de donnees reel : manchots de la station Palmer (19 valeurs manquantes conservees)
-manchots = pd.read_csv(""../data/penguins.csv"")
+manchots = pd.read_csv(""data/penguins.csv"")
 manchots.head()
-",,,,,,,,b1ef2cf09072e355,,,,,,,,,,,,,,,
+",,,,,,,,1ffff9e7bf78e30a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb,85f6995b,markdown,fr,32edc210c01002d2,"### Lecture — ce que cinq lignes suffisent à montrer
 
 Ce `head()` expose la structure du jeu en un coup d'œil : huit colonnes qui se rangent en trois familles — l'identité de l'oiseau (`species`, `island`, `sex`), les mesures physiques (`bill_length_mm`, `bill_depth_mm`, `flipper_length_mm`, `body_mass_g`), et le contexte de collecte (`year`). Deux détails méritent l'arrêt. D'abord la ligne d'index 3 : `NaN` sur toutes les mesures — les données ne sont pas nettoyées, les lignes incomplètes ont été conservées — onze lignes et dix-neuf valeurs manquantes sur les 344 du jeu — et toute la suite du carnet devra composer avec elles (les nuages de points et histogrammes écarteront ces lignes silencieusement, pandas ne levant pas d'erreur sur `NaN`). Ensuite, un piège de lecture : les cinq premières lignes ne montrent que des manchots Adelie de l'île Torgersen, tous de 2007 — c'est le début du fichier, pas un échantillon représentatif des trois espèces et trois îles du jeu.
@@ -4116,28 +4116,28 @@ Les barres horizontales triées — ou le tableau. Au-delà de 4 à 5 parts, l'�
 
 </details>
 ",,,,,,,,8d679c851e9fe1a6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb,ml14-plus-loin,markdown,fr,199095ac6fc9beba,"## Pour aller plus loin
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb,ml14-plus-loin,markdown,fr,e8880f2fa0049776,"## Pour aller plus loin
 
-- [README de la sous-série](../README.md) — le fil des six carnets et la place de la visualisation dans le socle.
-- [README de la famille ML](../../README.md) — la place de la filière Python et agents dans le parcours d'apprentissage machine.
+- [README de la sous-série](README.md) — le fil des six carnets et la place de la visualisation dans le socle.
+- [README de la famille ML](../README.md) — la place de la filière Python et agents dans le parcours d'apprentissage machine.
 
 La suite logique : [1.5 Exploration et nettoyage](PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb) — le jeu *brut* de terrain de ces mêmes manchots, ses cases vides et ses catégories bavardes, et le journal des décisions de nettoyage. Le paradoxe du signe du bec se reprend en [1.6 Statistiques descriptives](PyDS-06-Statistiques_Descriptives-Python.ipynb).
-",,,,,,,,199095ac6fc9beba,,,,,,,,,,,,,,,
+",,,,,,,,e8880f2fa0049776,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb,590e548f,markdown,fr,de4605ee5df0cd10,"## Références
 
 1. J. D. Hunter, « Matplotlib: A 2D Graphics Environment », *Computing in Science & Engineering* 9(3), 2007.
 2. M. Waskom, *seaborn: statistical data visualization*, seaborn.pydata.org.
 3. Station Palmer LTER / K. Gorman — données Penguin size clutches (2007-2009), voir `data/PROVENANCE.md`.
 ",,,,,,,,de4605ee5df0cd10,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb,cell-000,markdown,fr,373c2943735a8a23,"# 1.5 - Exploration et nettoyage de données réelles
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb,cell-000,markdown,fr,5ff310f855f25a9b,"# 1.5 - Exploration et nettoyage de données réelles
 
-**Navigation** : [Index](../README.md)
+**Navigation** : [Index](README.md)
 
 **Compléments pédagogiques en Python** : [<< 1.4 Visualisation](PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb) | [>> 1.6 Statistiques](PyDS-06-Statistiques_Descriptives-Python.ipynb) | [jumeau Python](PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb)
 
 **Durée indicative** : ~75 min.
 
-**Jeu de données** : `data/penguins_raw.csv` — l'export **brut** de terrain des manchots de la station Palmer (vraies cases vides, vraies catégories bavardes ; dimensions mesurées dans l'audit ci-dessous). Provenance et licence : `data/PROVENANCE.md`.",,,,,,,,373c2943735a8a23,,,,,,,,,,,,,,,
+**Jeu de données** : `data/penguins_raw.csv` — l'export **brut** de terrain des manchots de la station Palmer (vraies cases vides, vraies catégories bavardes ; dimensions mesurées dans l'audit ci-dessous). Provenance et licence : `data/PROVENANCE.md`.",,,,,,,,5ff310f855f25a9b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb,cell-001,markdown,fr,6e87a53fa0a2c83f,"## Objectifs d'apprentissage
 
 1. Mener l'**audit de première rencontre** : dimensions, types, valeurs manquantes, doublons, plages de valeurs.
@@ -4149,7 +4149,7 @@ MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles
 ## Pourquoi un journal
 
 Un nettoyage non documenté est un nettoyage non reproductible : le lecteur — votre binôme, votre correcteur, l'agent que vous orchestrerez dans les labs — ne peut plus dire ce que la table analysée contient de différent de la table source. Le journal des décisions est le contrat : chaque transformation y figure avec sa justification. Nous le tiendrons dans un tableau qui grossit à chaque décision, et il sera le **livrable final** de ce notebook.",,,,,,,,6e87a53fa0a2c83f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb,cell-002,code,fr,094d4d3f3a55ddbe,"using System;
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb,cell-002,code,fr,19da2836fbe0f25a,"using System;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -4239,7 +4239,7 @@ string AfficherValeur(string valeur, bool flottant = false)
     return rendu;
 }
 
-var brut = LireCsv(""../data/penguins_raw.csv"");
+var brut = LireCsv(""data/penguins_raw.csv"");
 var nombreLignesInitial = brut.Count;
 var colonnesBrutes = brut[0].Keys.ToArray();
 Exiger(nombreLignesInitial == 344 && colonnesBrutes.Length == 17, ""Dimensions de la table brute différentes de la source"");
@@ -4263,7 +4263,7 @@ for (int i = 0; i < attenduDebut.Length; i++)
 Console.WriteLine($""dimensions : ({nombreLignesInitial}, {colonnesBrutes.Length})"");
 Console.WriteLine(""index | "" + string.Join("" | "", colonnesBrutes));
 for (int i = 0; i < attenduDebut.Length; i++)
-    Console.WriteLine(brut[i].IndiceSource + "" | "" + string.Join("" | "", colonnesBrutes.Select((c, j) => AfficherValeur(brut[i][c], (j >= 9 && j <= 12) || j == 14 || j == 15))));",,,,,,,,094d4d3f3a55ddbe,,,,,,,,,,,,,,,
+    Console.WriteLine(brut[i].IndiceSource + "" | "" + string.Join("" | "", colonnesBrutes.Select((c, j) => AfficherValeur(brut[i][c], (j >= 9 && j <= 12) || j == 14 || j == 15))));",,,,,,,,19da2836fbe0f25a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb,cell-003,markdown,fr,59059c283c55e73d,"## 1. Première rencontre : audit
 
 Avant toute transformation, trois questions : **combien** de lignes et colonnes, de **quels types**, avec **quelles valeurs** plausibles ? `info()` donne les deux premières réponses en un geste — nombre de non-nuls par colonne inclus.
@@ -4679,8 +4679,8 @@ MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles
 Ce jeu a une version de référence remise en forme par les auteurs (`data/penguins.csv`). La comparaison avec notre table reconstruite teste les dimensions, les effectifs par espèce et les quatre mesures morphométriques, position par position.
 
 Ces contrôles sont un témoin utile du nettoyage : ils vérifient les aspects comparés, sans établir à eux seuls une identité octet pour octet ni l'identité et l'ordre des individus.",,,,,,,,dc9c062c93a570ff,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb,cell-037,code,fr,a1db418177706252,"// Charger la référence indépendante et compter les espèces dans les deux tables.
-var reference = LireCsv(""../data/penguins.csv"");
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb,cell-037,code,fr,98ecdbf3b7f7a75e,"// Charger la référence indépendante et compter les espèces dans les deux tables.
+var reference = LireCsv(""data/penguins.csv"");
 var effectifsPropre = propre.GroupBy(l => l[""species""])
     .ToDictionary(g => g.Key, g => g.Count());
 var effectifsReference = reference.GroupBy(l => l[""species""])
@@ -4698,7 +4698,7 @@ Console.WriteLine($""notre table   : ({propre.Count}, {propre[0].Count}) | refer
 Console.WriteLine(""effectifs par espece (notre / reference) :"");
 Console.WriteLine(""\n           notre nettoyage  reference  egaux\nspecies"");
 foreach (var ligne in comparaison)
-    Console.WriteLine($""{ligne.espece,-10} {ligne.notre,15} {ligne.reference,10}   {(ligne.notre == ligne.reference ? ""True"" : ""False"")}"");",,,,,,,,a1db418177706252,,,,,,,,,,,,,,,
+    Console.WriteLine($""{ligne.espece,-10} {ligne.notre,15} {ligne.reference,10}   {(ligne.notre == ligne.reference ? ""True"" : ""False"")}"");",,,,,,,,98ecdbf3b7f7a75e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb,cell-038,markdown,fr,a700eab6b1a35c4e,"### Lecture du face-a-face des formats
 
 `notre table : (344, 8) | reference : (344, 8)` — les deux tables ont le meme format, et le croisement des effectifs par espece rend trois `True` : **152/152** Adelie, **124/124** Gentoo, **68/68** Chinstrap. Ces comptes correspondent, mais ne suffisent pas à établir l'identité du contenu ni celle des individus. La cellule suivante compare les quatre mesures position par position et les indices portés par les tables.",,,,,,,,a700eab6b1a35c4e,,,,,,,,,,,,,,,
@@ -4825,25 +4825,25 @@ MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles
 Les colonnes `Delta 15 N (o/oo)` et `Delta 13 C (o/oo)` ont été écartées lors de la projection vers `propre`, sans décision au journal. Comptez leurs manquants sur `brut` (avant renommage, rechargez `data/penguins_raw.csv` si besoin), puis consignez la décision au journal avec votre justification.
 
 C'est l'occasion de faire vous-même le geste de la section 3 : les isotopes sont un **quatrième** type de manque (échantillonnage partiel — un sous-ensemble d'oiseaux n'a pas été prélevé), que vous allez consigner. Le comptage tient en une ligne ; la **justification** est l'exercice. Un bon « pourquoi » nomme le **statut** de l'absence (programmé par le protocole de terrain, pas une donnée perdue) et dit ce que le retrait **ne change pas** (aucune mesure morphométrique n'en dépend).",,,,,,,,83e4955cc295e314,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb,cell-046,code,fr,839fcd8f972c0902,"// Exercice 1 : audit isotopes
-var brut_exo = LireCsv(""../data/penguins_raw.csv"");
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb,cell-046,code,fr,fcca58ecd2d0ce58,"// Exercice 1 : audit isotopes
+var brut_exo = LireCsv(""data/penguins_raw.csv"");
 // Etape 1: compter les NA des deux colonnes Delta
 // Indice de la source pandas : brut_exo[[""Delta 15 N (o/oo)"", ""Delta 13 C (o/oo)""]].isna().sum()
 var delta_na = new Dictionary<string, int>(); // TODO etudiant : compter les manquants des deux colonnes Delta.
 // Etape 2: consigner la decision (retirer de la table de travail, garder la trace)
 // TODO etudiant : Consigner(""isotopes"", ..., ..., ..., lignes: ...) ; votre justification.
-Console.WriteLine(""Exercice a completer"");",,,,,,,,839fcd8f972c0902,,,,,,,,,,,,,,,
+Console.WriteLine(""Exercice a completer"");",,,,,,,,fcca58ecd2d0ce58,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb,cell-047,markdown,fr,3bb53662c2003d5b,"### Exercice 2 : le doublon de clé, instruit
 
 Les 124 collisions `(studyName, Sample Number)` ont été écartées comme faux signal. Vérifiez-le vous-même : affichez 3 paires de lignes en collision et constatez que les `Individual ID` diffèrent. Rédigez ensuite la phrase de verdict dans le `print` final (une ligne suffit).",,,,,,,,3bb53662c2003d5b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb,cell-048,code,fr,ca38ddfc868bf707,"// Exercice 2 : instruire le doublon de cle
-var brut_exo2 = LireCsv(""../data/penguins_raw.csv"");
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb,cell-048,code,fr,865bceafb05b4576,"// Exercice 2 : instruire le doublon de cle
+var brut_exo2 = LireCsv(""data/penguins_raw.csv"");
 // Etape 1: lignes dupliquees sur (studyName, Sample Number), keep=False pour voir les paires
 // Indice de la source pandas : brut_exo2[brut_exo2.duplicated(subset=[""studyName"", ""Sample Number""], keep=False)]
 var collisions = new List<Dictionary<string, string>>(); // TODO etudiant : identifier les lignes en collision.
 // Etape 2: afficher 3 exemples de paires (head(6)) et comparer les Individual ID
 // TODO etudiant
-Console.WriteLine(""Exercice a completer : verdict a rediger"");",,,,,,,,ca38ddfc868bf707,,,,,,,,,,,,,,,
+Console.WriteLine(""Exercice a completer : verdict a rediger"");",,,,,,,,865bceafb05b4576,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb,cell-049,markdown,fr,8cfbac810ac856e1,"### Exercice 3 : l'année de ponte
 
 Depuis `propre`, comptez les pontes par année (`value_counts`), puis la masse moyenne par année. Les effectifs sont-ils équilibrés entre les trois années de terrain ?
@@ -4917,12 +4917,12 @@ La sortie donne `IQR masse : [3550, 4750] -> bornes [1750, 6550]`, `valeurs extr
 C'est un résultat, et il est consigné comme les autres (« aucune ligne retirée : aucune valeur hors bornes, plage 2700-6300 g biologiquement plausible »). La règle a proposé des bornes, la donnée les a traversées sans en sortir, et le domaine (des manchots de 2,7 à 6,3 kg) confirme la plausibilité. Le « rien à retirer » se **prouve** — bornes, compte, plage, plausibilité — exactement comme un retrait : c'est ce qui rend le journal complet et le nettoyage auditable.
 
 </details>",,,,,,,,d66f0c5dff8b7b9c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb,cell-055,markdown,fr,599dd631689dc805,"## Pour aller plus loin
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb,cell-055,markdown,fr,4025b97420d00df3,"## Pour aller plus loin
 
-- [README de la sous-série](../README.md) — le fil des six carnets et la place du nettoyage dans le socle.
-- [README de la famille ML](../../README.md) — la place de la filière Python et agents dans le parcours d'apprentissage machine.
+- [README de la sous-série](README.md) — le fil des six carnets et la place du nettoyage dans le socle.
+- [README de la famille ML](../README.md) — la place de la filière Python et agents dans le parcours d'apprentissage machine.
 
-La suite pédagogique en Python : [1.6 Statistiques descriptives](PyDS-06-Statistiques_Descriptives-Python.ipynb) — résumer ces données propres par des chiffres : tendance centrale, dispersion, distributions, corrélation.",,,,,,,,599dd631689dc805,,,,,,,,,,,,,,,
+La suite pédagogique en Python : [1.6 Statistiques descriptives](PyDS-06-Statistiques_Descriptives-Python.ipynb) — résumer ces données propres par des chiffres : tendance centrale, dispersion, distributions, corrélation.",,,,,,,,4025b97420d00df3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb,cell-056,markdown,fr,a5cd1ce72034955e,"## Références
 
 1. H. Wickham, « Tidy Data », *Journal of Statistical Software* 59(10), 2014 — la forme propre d'une table.
@@ -4944,14 +4944,14 @@ Les sorties de calcul ci-dessus donnent notamment les comparaisons suivantes, le
 - **Journal** : étapes et comptes sont comparés à la sortie Python ; problèmes et décisions intégraux sont comparés aux appels `consigner` du code Python, plutôt qu'aux libellés tronqués de la sortie. Chaque séquence présente 0 élément différent.
 
 La mémoire de `79.8 KB` est une mesure pandas citée de la sortie Python, et non une mesure de mémoire .NET. Le contrôle final compare les indices chargés avec chaque observation et conservés lors des transformations. Leur égalité et les comparaisons morphométriques par position ne démontrent ni l'identité ni l'ordre des individus, et ne constituent pas une comparaison octet pour octet des tables.",,,,,,,,a5cd1ce72034955e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb,fe155fd4,markdown,fr,1ae1e7da59ad52a5,"# 1.5 - Exploration et nettoyage de données réelles
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb,fe155fd4,markdown,fr,3dd92dd208617ebe,"# 1.5 - Exploration et nettoyage de données réelles
 
-**Navigation** : [<< 1.4 Visualisation](PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb) | [Index](../README.md) | [>> 1.6 Statistiques](PyDS-06-Statistiques_Descriptives-Python.ipynb) | [jumeau C#](PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb)
+**Navigation** : [<< 1.4 Visualisation](PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb) | [Index](README.md) | [>> 1.6 Statistiques](PyDS-06-Statistiques_Descriptives-Python.ipynb) | [jumeau C#](PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb)
 
 **Durée indicative** : ~75 min.
 
 **Jeu de données** : `data/penguins_raw.csv` — l'export **brut** de terrain des manchots de la station Palmer (vraies cases vides, vraies catégories bavardes ; dimensions mesurées dans l'audit ci-dessous). Provenance et licence : `data/PROVENANCE.md`.
-",,,,,,,,1ae1e7da59ad52a5,,,,,,,,,,,,,,,
+",,,,,,,,3dd92dd208617ebe,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb,52410a1f,markdown,fr,6e87a53fa0a2c83f,"## Objectifs d'apprentissage
 
 1. Mener l'**audit de première rencontre** : dimensions, types, valeurs manquantes, doublons, plages de valeurs.
@@ -4964,12 +4964,12 @@ MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles
 
 Un nettoyage non documenté est un nettoyage non reproductible : le lecteur — votre binôme, votre correcteur, l'agent que vous orchestrerez dans les labs — ne peut plus dire ce que la table analysée contient de différent de la table source. Le journal des décisions est le contrat : chaque transformation y figure avec sa justification. Nous le tiendrons dans un tableau qui grossit à chaque décision, et il sera le **livrable final** de ce notebook.
 ",,,,,,,,6e87a53fa0a2c83f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb,e928042d,code,fr,0ab1cf27dbd3bb78,"import pandas as pd
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb,e928042d,code,fr,904b958112b585f1,"import pandas as pd
 
-brut = pd.read_csv(""../data/penguins_raw.csv"")
+brut = pd.read_csv(""data/penguins_raw.csv"")
 print(""dimensions :"", brut.shape)
 brut.head(3)
-",,,,,,,,0ab1cf27dbd3bb78,,,,,,,,,,,,,,,
+",,,,,,,,904b958112b585f1,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb,d59825e6,markdown,fr,59059c283c55e73d,"## 1. Première rencontre : audit
 
 Avant toute transformation, trois questions : **combien** de lignes et colonnes, de **quels types**, avec **quelles valeurs** plausibles ? `info()` donne les deux premières réponses en un geste — nombre de non-nuls par colonne inclus.
@@ -5172,7 +5172,7 @@ MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles
 Ce jeu a une version de référence remise en forme par les auteurs (`data/penguins.csv`). La nôtre doit la rejoindre — c'est le test de fin de nettoyage : mêmes dimensions, mêmes effectifs par espèce, mêmes valeurs. La comparaison n'est pas une formalité : elle **prouve** que le nettoyage n'a ni perdu ni fabriqué de lignes.
 
 C'est la forme la plus forte de validation d'un nettoyage, et de loin : on ne se contente pas de dire « ça a l'air cohérent », on montre que la table qu'on a **reconstruite de zéro** depuis l'export brut est **identique** à celle que les auteurs ont publiée et qu'on peut télécharger **indépendamment**. Deux pipelines, deux équipes, un résultat byte pour byte : c'est la preuve que nos décisions n'ont ni perdu ni inventé rien.",,,,,,,,eb7c944a2715b551,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb,517c5072,code,fr,4e5e38ca4f201d7b,"reference = pd.read_csv(""../data/penguins.csv"")
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb,517c5072,code,fr,cd9f9af7c700252a,"reference = pd.read_csv(""data/penguins.csv"")
 
 print(""notre table   :"", propre.shape, ""| reference :"", reference.shape)
 print(""effectifs par espece (notre / reference) :"")
@@ -5181,7 +5181,7 @@ comparaison = pd.concat(
      reference[""species""].value_counts().rename(""reference"")], axis=1)
 comparaison[""egaux""] = comparaison[""notre nettoyage""] == comparaison[""reference""]
 comparaison
-",,,,,,,,4e5e38ca4f201d7b,,,,,,,,,,,,,,,
+",,,,,,,,cd9f9af7c700252a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb,lect-m15-comparaison,markdown,fr,0dc91089c10fb13a,"### Lecture du face-a-face des formats
 
 `notre table : (344, 8) | reference : (344, 8)` — les deux tables ont exactement le meme format, et le croisement des effectifs par espece rend trois `True` : **152/152** Adelie, **124/124** Gentoo, **68/68** Chinstrap. Autrement dit aucun oiseau n'a ete perdu ni gagne en route : notre pipeline, qui a conserve les 2 oiseaux sans mesures et les 11 sexes inconnus, aboutit au meme contenu que la version remise en forme par les auteurs du jeu. Reste a verifier que les **valeurs** coincident colonne par colonne — c'est la cellule suivante.",,,,,,,,0dc91089c10fb13a,,,,,,,,,,,,,,,
@@ -5211,26 +5211,26 @@ MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles
 Les colonnes `Delta 15 N (o/oo)` et `Delta 13 C (o/oo)` ont été retirées de la table de travail sans décision au journal. Comptez leurs manquants sur `brut` (avant renommage, rechargez `data/penguins_raw.csv` si besoin), puis consignez la décision au journal avec votre justification.
 
 C'est l'occasion de faire vous-même le geste de la section 3 : les isotopes sont un **quatrième** type de manque (échantillonnage partiel — un sous-ensemble d'oiseaux n'a pas été prélevé) que le carnet a consigné à votre place. Le comptage tient en une ligne ; la **justification** est l'exercice. Un bon « pourquoi » nomme le **statut** de l'absence (programmé par le protocole de terrain, pas une donnée perdue) et dit ce que le retrait **ne change pas** (aucune mesure morphométrique n'en dépend).",,,,,,,,e39cb526b01c9429,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb,12a2e5a7,code,fr,bca71d60952fd6f6,"# Exercice 1 : audit isotopes
-brut_exo = pd.read_csv(""../data/penguins_raw.csv"")
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb,12a2e5a7,code,fr,2699a004956a5d71,"# Exercice 1 : audit isotopes
+brut_exo = pd.read_csv(""data/penguins_raw.csv"")
 # Etape 1: compter les NA des deux colonnes Delta
 delta_na = None  # TODO: brut_exo[[""Delta 15 N (o/oo)"", ""Delta 13 C (o/oo)""]].isna().sum()
 # Etape 2: consigner la decision (retirer de la table de travail, garder la trace)
 # consigner(""isotopes"", ..., ..., ..., lignes=...)   # TODO: votre justification
 print(""Exercice a completer"")
-",,,,,,,,bca71d60952fd6f6,,,,,,,,,,,,,,,
+",,,,,,,,2699a004956a5d71,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb,f5821f42,markdown,fr,3bb53662c2003d5b,"### Exercice 2 : le doublon de clé, instruit
 
 Les 124 collisions `(studyName, Sample Number)` ont été écartées comme faux signal. Vérifiez-le vous-même : affichez 3 paires de lignes en collision et constatez que les `Individual ID` diffèrent. Rédigez ensuite la phrase de verdict dans le `print` final (une ligne suffit).
 ",,,,,,,,3bb53662c2003d5b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb,a0b1dd1a,code,fr,45b5d27d0d01142b,"# Exercice 2 : instruire le doublon de cle
-brut_exo2 = pd.read_csv(""../data/penguins_raw.csv"")
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb,a0b1dd1a,code,fr,18d7cf016e82fc83,"# Exercice 2 : instruire le doublon de cle
+brut_exo2 = pd.read_csv(""data/penguins_raw.csv"")
 # Etape 1: lignes dupliquees sur (studyName, Sample Number), keep=False pour voir les paires
 collisions = None  # TODO: brut_exo2[brut_exo2.duplicated(subset=[""studyName"", ""Sample Number""], keep=False)]
 # Etape 2: afficher 3 exemples de paires (head(6)) et comparer les Individual ID
 pass  # TODO
 print(""Exercice a completer : verdict a rediger"")
-",,,,,,,,45b5d27d0d01142b,,,,,,,,,,,,,,,
+",,,,,,,,18d7cf016e82fc83,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb,f2cad1bf,markdown,fr,03e1c508ea1acf04,"### Exercice 3 : l'année de ponte
 
 Depuis `propre`, comptez les pontes par année (`value_counts`), puis la masse moyenne par année. Les effectifs sont-ils équilibrés entre les trois années de terrain ?
@@ -5302,29 +5302,29 @@ C'est un résultat, et il est consigné comme les autres (« aucune ligne retir�
 
 </details>
 ",,,,,,,,de2f4079bf4cebbd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb,ml15-plus-loin,markdown,fr,38b7362e4623f2d6,"## Pour aller plus loin
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb,ml15-plus-loin,markdown,fr,bb59758dc9e8ff96,"## Pour aller plus loin
 
-- [README de la sous-série](../README.md) — le fil des six carnets et la place du nettoyage dans le socle.
-- [README de la famille ML](../../README.md) — la place de la filière Python et agents dans le parcours d'apprentissage machine.
+- [README de la sous-série](README.md) — le fil des six carnets et la place du nettoyage dans le socle.
+- [README de la famille ML](../README.md) — la place de la filière Python et agents dans le parcours d'apprentissage machine.
 
 La suite logique : [1.6 Statistiques descriptives](PyDS-06-Statistiques_Descriptives-Python.ipynb) — résumer ces données propres par des chiffres : tendance centrale, dispersion, distributions, corrélation.
-",,,,,,,,38b7362e4623f2d6,,,,,,,,,,,,,,,
+",,,,,,,,bb59758dc9e8ff96,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb,675b9ebd,markdown,fr,8a14a933a24debc1,"## Références
 
 1. H. Wickham, « Tidy Data », *Journal of Statistical Software* 59(10), 2014 — la forme propre d'une table.
 2. pandas docs, « Working with missing data » et « Duplicate data », pandas.pydata.org.
 3. Station Palmer LTER / K. Gorman — données Penguin size clutches (2007-2009), voir `data/PROVENANCE.md`.
 ",,,,,,,,8a14a933a24debc1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-06-Statistiques_Descriptives-CSharp.ipynb,9392fcd4,markdown,fr,c68f58743c2aaef1,"# 1.6 — Statistiques descriptives en C#
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-06-Statistiques_Descriptives-CSharp.ipynb,9392fcd4,markdown,fr,dbd3c2c768fdd0d7,"# 1.6 — Statistiques descriptives en C#
 
-[Version Python de cette étape](PyDS-06-Statistiques_Descriptives-Python.ipynb) | [Index de la sous-série](../README.md)
+[Version Python de cette étape](PyDS-06-Statistiques_Descriptives-Python.ipynb) | [Index de la sous-série](README.md)
 
 **Objectifs** : résumer une série par sa tendance centrale et sa dispersion, mesurer l'asymétrie, comparer des corrélations agrégées et par espèce, puis interpréter le paradoxe de Simpson. **Prérequis** : tableaux, boucles, fonctions et statistiques descriptives. **Durée indicative** : ~60 min.
 
-**Jeu de données** : `../data/penguins.csv`, la table propre des manchots de Palmer. Le chargement CSV et le calcul des statistiques sont réimplémentés en C# avec la bibliothèque standard .NET ; aucune bibliothèque NuGet ni aucun pont Python n'est requis.
+**Jeu de données** : `data/penguins.csv`, la table propre des manchots de Palmer. Le chargement CSV et le calcul des statistiques sont réimplémentés en C# avec la bibliothèque standard .NET ; aucune bibliothèque NuGet ni aucun pont Python n'est requis.
 
-**Navigation** : [Version Python de cette étape](PyDS-06-Statistiques_Descriptives-Python.ipynb) | [Index](../README.md)
-",,,,,,,,c68f58743c2aaef1,,,,,,,,,,,,,,,
+**Navigation** : [Version Python de cette étape](PyDS-06-Statistiques_Descriptives-Python.ipynb) | [Index](README.md)
+",,,,,,,,dbd3c2c768fdd0d7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-06-Statistiques_Descriptives-CSharp.ipynb,52b229af,code,fr,c20d978546abd00c,"// Ce bloc charge le CSV, fixe la culture numerique, gere les champs CSV entre guillemets et valide les 344 lignes attendues.
 using System;
 using System.Collections.Generic;
@@ -5583,7 +5583,7 @@ var complet2 = records.Where(p => p.FlipperLength.HasValue && p.BodyMass.HasValu
 double? globale = null; // TODO
 // Etape 2: même calcul par espèce
 Console.WriteLine(""Exercice a completer"");",,,,,,,,3b631e58fc1a4db1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-06-Statistiques_Descriptives-CSharp.ipynb,9f72f52b,markdown,fr,8e7dadc42545428b,"## À retenir
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-06-Statistiques_Descriptives-CSharp.ipynb,9f72f52b,markdown,fr,b95be19f80db8466,"## À retenir
 
 | Statistique | Mesure dans ce carnet |
 |---|---|
@@ -5616,48 +5616,48 @@ Une corrélation décrit une association, pas un mécanisme causal. Pour conclur
 
 ## Pour aller plus loin
 
-- [README de la sous-série](../README.md) — le fil des six carnets et leur place dans le socle.
+- [README de la sous-série](README.md) — le fil des six carnets et leur place dans le socle.
 - [Version Python de cette étape](PyDS-06-Statistiques_Descriptives-Python.ipynb) — mêmes données et calculs de référence.
-- [Lab 1 — Python for Data Science](../../AgentsDonnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb) — revoir les premiers gestes sur les données.
-- [2.1 — Workflow de machine learning](../../DataScienceWithAgents/02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb) — poursuivre vers le pipeline ML.
-- [Probas](../../../Probas/README.md) — poursuivre vers l'inférence, la décision et les modèles probabilistes.
+- [Lab 1 — Python for Data Science](../AgentsDonnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb) — revoir les premiers gestes sur les données.
+- [2.1 — Workflow de machine learning](../DataScienceWithAgents/02-ML-Cours/MLC-01-Workflow-ML-Python.ipynb) — poursuivre vers le pipeline ML.
+- [Probas](../../Probas/README.md) — poursuivre vers l'inférence, la décision et les modèles probabilistes.
 
 ## Références
 
 1. W. McKinney, *Python for Data Analysis*, 3ᵉ éd. — chapitre 9, statistiques descriptives avec pandas.
 2. Pearson K., « Notes on the History of Correlation », *Biometrika* 13, 1920.
 3. Simpson E. H., « The Interpretation of Interaction in Contingency Tables », *Journal of the Royal Statistical Society: Series B* 13, 1951.
-4. [Provenance du jeu de données Penguins](../data/PROVENANCE.md) — source, licence et préparation de la table.",,,,,,,,8e7dadc42545428b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-06-Statistiques_Descriptives-Python.ipynb,a2275de2,markdown,fr,d3bdd2087657a5b1,"# 1.6 - Statistiques descriptives
+4. [Provenance du jeu de données Penguins](data/PROVENANCE.md) — source, licence et préparation de la table.",,,,,,,,b95be19f80db8466,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-06-Statistiques_Descriptives-Python.ipynb,a2275de2,markdown,fr,19155b18e2c84d31,"# 1.6 - Statistiques descriptives
 
-**Navigation** : [<< 1.5 Exploration](PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb) | [Index](../README.md)
+**Navigation** : [<< 1.5 Exploration](PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb) | [Index](README.md)
 
 **Durée indicative** : ~60 min.
 
 **Jeu de données** : `data/penguins.csv` — la table propre des manchots de Palmer (344 × 8, provenance : `data/PROVENANCE.md`), celle que le nettoyage de 1.5 a reproduite décision par décision.
-",,,,,,,,d3bdd2087657a5b1,,,,,,,,,,,,,,,
+",,,,,,,,19155b18e2c84d31,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-06-Statistiques_Descriptives-Python.ipynb,b4c76203,markdown,fr,f24f878c0e6eb466,"
 
 **Version C#** : [1.6 — Statistiques descriptives en C#](PyDS-06-Statistiques_Descriptives-CSharp.ipynb) — mêmes données et calculs réimplémentés en .NET, avec assertions sur les mesures affichées.",,,,,,,,f24f878c0e6eb466,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-06-Statistiques_Descriptives-Python.ipynb,0c70878e,markdown,fr,e8825b9c412d576b,"## Objectifs d'apprentissage
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-06-Statistiques_Descriptives-Python.ipynb,0c70878e,markdown,fr,2e08e7f39707e996,"## Objectifs d'apprentissage
 
 1. Résumer une série par la **tendance centrale** : moyenne, médiane, mode — et savoir laquelle lire.
 2. Mesurer la **dispersion** : étendue, écart-type, coefficient de variation, quartiles.
 3. Reconnaître une **distribution** : skewness (asymétrie), et le test que le chiffre suggère mais ne remplace pas.
 4. Calculer une **corrélation** et la tenir à distance de la causalité — le cas Simpson, mesuré ici.
-5. Savoir **quand s'arrêter** : les statistiques descriptives répondent « que voit-on », pas « est-ce réel » — la suite (inférence, modèles) est dans [`Probas/`](../../../Probas/README.md).
+5. Savoir **quand s'arrêter** : les statistiques descriptives répondent « que voit-on », pas « est-ce réel » — la suite (inférence, modèles) est dans [`Probas/`](../../Probas/README.md).
 
 ## Pourquoi après la visualisation
 
 La figure donne l'intuition, le chiffre la rend mesurable : « la Gentoo est plus lourde » devient « médiane 5000 g vs 3700 g ». Les deux gestes se valident l'un l'autre — un nombre sans figure cache les structures (1.4), une figure sans nombre n'est pas falsifiable.
-",,,,,,,,e8825b9c412d576b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-06-Statistiques_Descriptives-Python.ipynb,a84b8c2b,code,fr,5110301f030780f5,"import pandas as pd
+",,,,,,,,2e08e7f39707e996,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-06-Statistiques_Descriptives-Python.ipynb,a84b8c2b,code,fr,60a9ecd77e088a28,"import pandas as pd
 import numpy as np
 
-manchots = pd.read_csv(""../data/penguins.csv"")
+manchots = pd.read_csv(""data/penguins.csv"")
 print(""dimensions :"", manchots.shape)
 manchots.head()
-",,,,,,,,5110301f030780f5,,,,,,,,,,,,,,,
+",,,,,,,,60a9ecd77e088a28,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-06-Statistiques_Descriptives-Python.ipynb,85e6ffac,markdown,fr,34f0edf8fb30c5cf,"## 1. Tendance centrale : trois réponses à « la valeur typique »
 
 La **moyenne** (somme / effectif) est le centre de gravité — sensible aux extrêmes. La **médiane** (valeur centrale une fois trié) résiste aux extrêmes : la moitié des valeurs est en dessous, la moitié au-dessus. Le **mode** est la valeur la plus fréquente — utile surtout pour les catégories (l'espèce dominante), quasi inutile sur des mesures continues.
@@ -5864,13 +5864,13 @@ Il décrit le nuage du mélange, pas les becs. Chaque espèce occupe sa propre z
 
 </details>
 ",,,,,,,,1afd10e8826994b6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-06-Statistiques_Descriptives-Python.ipynb,ml16-plus-loin,markdown,fr,9d5bfa2544e132f9,"## Pour aller plus loin
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-06-Statistiques_Descriptives-Python.ipynb,ml16-plus-loin,markdown,fr,c2779043cdc8d6be,"## Pour aller plus loin
 
-- [README de la sous-série](../README.md) — le fil des six carnets et la place des statistiques descriptives dans le socle.
-- [README de la famille ML](../../README.md) — la place de la filière Python et agents dans le parcours d'apprentissage machine.
+- [README de la sous-série](README.md) — le fil des six carnets et la place des statistiques descriptives dans le socle.
+- [README de la famille ML](../README.md) — la place de la filière Python et agents dans le parcours d'apprentissage machine.
 
-**Fin de la voie des prérequis** : 1.1 (Python) → 1.2 (NumPy) → 1.3 (Pandas) → 1.4 (Visualisation) → 1.5 (Exploration et nettoyage) → 1.6 (ce carnet) débouche sur le [Lab 1](../../AgentsDonnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb) (mise en pratique) et [02-ML-Cours](../../DataScienceWithAgents/02-ML-Cours/README.md) (le socle scikit-learn). Pour la suite statistique (tests, échantillonnage, modèles probabilistes) : la série [`Probas/`](../../../Probas/README.md).
-",,,,,,,,9d5bfa2544e132f9,,,,,,,,,,,,,,,
+**Fin de la voie des prérequis** : 1.1 (Python) → 1.2 (NumPy) → 1.3 (Pandas) → 1.4 (Visualisation) → 1.5 (Exploration et nettoyage) → 1.6 (ce carnet) débouche sur le [Lab 1](../AgentsDonnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb) (mise en pratique) et [02-ML-Cours](../DataScienceWithAgents/02-ML-Cours/README.md) (le socle scikit-learn). Pour la suite statistique (tests, échantillonnage, modèles probabilistes) : la série [`Probas/`](../../Probas/README.md).
+",,,,,,,,c2779043cdc8d6be,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-06-Statistiques_Descriptives-Python.ipynb,d74029d9,markdown,fr,435e8e096cd18f35,"## Références
 
 1. W. McKinney, *Python for Data Analysis* (3ᵉ éd.) — chapitre 9 (statistiques descriptives avec pandas).
@@ -100675,12 +100675,12 @@ Vous avez appris à :
 - Agréger les données avec `groupby()` pour obtenir des insights.
 
 **Lien avec l'après-midi :** Ces étapes de nettoyage et d'analyse sont exactement le type de tâches qu'un agent d'IA pourra bientôt réaliser de manière autonome. En maîtrisant ces techniques, vous comprenez la logique qu'il faudra implémenter dans les ""outils"" que nous fournirons à nos agents pour qu'ils puissent travailler efficacement avec des données du monde réel.",,,,,,,,d8a7324bfe44cc20,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab4-DataWrangling/AgD-04-DataWrangling-Python.ipynb,cell-875c3aa4,markdown,fr,e4b60d10006ecdef,"## References
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab4-DataWrangling/AgD-04-DataWrangling-Python.ipynb,cell-875c3aa4,markdown,fr,0479f8b1b7522cda,"## References
 
 1. CrowdFlower, *Data Science Report*, 2016 ; vulgarisé par G. Press, *Cleaning Big Data: Most Time-Consuming, Least Enjoyable Data Science Task, Survey Says*, Forbes, 23 mars 2016. Enquête établissant la règle des 80/20 : ~80% du temps des data scientists consacré à la préparation/nettoyage des données. Concept central de l'introduction de ce laboratoire.
 2. J. W. Tukey, *Exploratory Data Analysis*, Addison-Wesley, Reading, MA, 1977. Ouvrage fondateur de l'analyse exploratoire de données ; introduit le *box-plot* et la règle des bornes à 1,5×IQR pour la détection de valeurs aberrantes (Exercice 2).
-3. W. McKinney, *Data Structures for Statistical Computing in Python*, Proc. SciPy 2010, pp. 51-56. Sous-jacent aux manipulations `DataFrame` de ce laboratoire (pandas) — référence détaillée dans le carnet [1.3 Analyse de données avec Pandas](../../../../PythonDonnees/notebooks/PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb) de la série *Python pour la Data Science*.
-",,,,,,,,e4b60d10006ecdef,,,,,,,,,,,,,,,
+3. W. McKinney, *Data Structures for Statistical Computing in Python*, Proc. SciPy 2010, pp. 51-56. Sous-jacent aux manipulations `DataFrame` de ce laboratoire (pandas) — référence détaillée dans le carnet [1.3 Analyse de données avec Pandas](../../../../PythonDonnees/PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb) de la série *Python pour la Data Science*.
+",,,,,,,,0479f8b1b7522cda,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab5-Viz-ML/AgD-05-Viz-ML-Python.ipynb,3efdaa4e,markdown,fr,607fe6710cc039ad,"# Lab 5 - De la Visualisation au Machine Learning
 
 **Navigation** : [Lab 4 <<](../Lab4-DataWrangling/AgD-04-DataWrangling-Python.ipynb) | [Index](../../README.md) | [Lab 6 >>](../Lab6-First-Agent/AgD-06-First-Agent-Python.ipynb)
@@ -134335,9 +134335,9 @@ MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-08b-JEPA-Collapse-Python.ipynb,143c
 - Dans le jouet, l’effondrement de la variation entre exemples vient de l’objectif `Z²` combiné à `eps = 0,1`, qui récompense une variance nulle ; le niveau partagé (`β`) ne reçoit, lui, aucun gradient de cet objectif. La contrainte directe sur `H` s’oppose à cet effondrement en pénalisant la dispersion trop faible et le niveau partagé : ce n’est pas une correction générale de l’effondrement, et sa forme n’est pas l’objectif SADL.
 - Les classes N/O/D/C sont reprises comme vocabulaire et seuils ; le taux de succès du notebook est un proxy synthétique.
 - Les résultats SADL cités sont ceux du protocole conjoint à quatre tâches dans la prépublication v1 ; aucune performance robotique n’a été reproduite ici.",,,,,,,,640526e63eb3b6aa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,d7d48fbb,markdown,fr,f913fd0ad9f9d3ad,"# 1.4 - Visualisation : écrire sa boîte à outils de tracé (C#)
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,d7d48fbb,markdown,fr,4479f16598c4fabc,"# 1.4 - Visualisation : écrire sa boîte à outils de tracé (C#)
 
-**Navigation** : [Index](../README.md) | [Version Python](PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb) | [<< 1.3 Pandas](PyDS-03-Analyse_de_Donnees_avec_Pandas-CSharp.ipynb) | [>> 1.5 Exploration](PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb)
+**Navigation** : [Index](README.md) | [Version Python](PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb) | [<< 1.3 Pandas](PyDS-03-Analyse_de_Donnees_avec_Pandas-CSharp.ipynb) | [>> 1.5 Exploration](PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb)
 
 **Durée indicative** : ~60 min.
 
@@ -134346,7 +134346,7 @@ MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-04-Visualisation_Matplotlib_Seaborn-CSha
 **Jeu de données** : mesures de manchots de la station Palmer (Antarctique) — 344 individus, 3 espèces, vraies données de terrain avec valeurs manquantes (provenance et licence : `data/PROVENANCE.md`).
 
 En Python, ce carnet s'appuie sur `matplotlib` puis `seaborn`. **En .NET, aucune de ces deux bibliothèques n'existe** : il n'y a ni moteur de tracé dans la BCL, ni dans `Microsoft.Data.Analysis` — qui ne sait que ranger des colonnes dans un tableau. Ce jumeau construit donc **sa propre boîte à outils de tracé** : quelques centaines de lignes qui produisent du SVG, et qui rejouent les mêmes gestes pédagogiques — choisir un graphique selon la question, corriger les erreurs classiques, empiler une couche statistique.
-",,,,,,,,f913fd0ad9f9d3ad,,,,,,,,,,,,,,,
+",,,,,,,,4479f16598c4fabc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,4a6d7c6b,markdown,fr,3875e7cda8f233e6,"## Objectifs d'apprentissage
 
 1. Construire une **figure** — une ou plusieurs **panneaux**, chacun son système d'axes — et savoir la lire : titre, légende, unités dans les libellés.
@@ -134358,7 +134358,7 @@ MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-04-Visualisation_Matplotlib_Seaborn-CSha
 ## Pourquoi la visualisation d'abord
 
 Avant tout modèle, l'œil voit ce que les statistiques mettent dix lignes à formuler : un groupe à part, une relation qui n'est pas linéaire, une valeur impossible. Le tracé est l'organe qui rend ces faits visibles — et en .NET il n'existe pas : il faut donc l'écrire. C'est ce que fait ce carnet. Le reste de la formation (2.x, labs agents) suppose que vous lisez ces figures sans effort ; ce notebook installe ce réflexe.",,,,,,,,3875e7cda8f233e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,4f3fc773,code,fr,0a4316352bd0ff9d,"#r ""nuget: Microsoft.Data.Analysis, 0.24.0""
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,4f3fc773,code,fr,1789561c69af4533,"#r ""nuget: Microsoft.Data.Analysis, 0.24.0""
 using Microsoft.Data.Analysis;
 using Microsoft.DotNet.Interactive.Formatting;
 using System;
@@ -134416,7 +134416,7 @@ double? NombreCellule(object cellule)
 
 string Formater(object cellule) => cellule == null ? ""NaN"" : Convert.ToString(cellule, CultureInfo.InvariantCulture);
 
-string[][] lignesFichier = File.ReadAllLines(""../data/penguins.csv"").Where(l => l.Length > 0).Skip(1).Select(l => l.Split(',')).ToArray();
+string[][] lignesFichier = File.ReadAllLines(""data/penguins.csv"").Where(l => l.Length > 0).Skip(1).Select(l => l.Split(',')).ToArray();
 
 // Le tableau, dans l'ordre des colonnes du fichier : espece, ile, quatre mesures, sexe, annee.
 var manchots = new DataFrame(
@@ -134465,7 +134465,7 @@ int manquantesSexe = observations.Count(o => o.Sexe == ""NA"");
 Console.WriteLine(""valeurs manquantes conservees : "" + (manquantesMesures + manquantesSexe) + ""  (dont "" + manquantesSexe + "" dans sex)"");
 Controle.Verifier(manchots.Rows.Count == 344, ""le fichier compte 344 lignes"");
 Controle.Verifier(manchots.Columns.Count == 8, ""le fichier compte 8 colonnes"");
-Controle.Verifier(manquantesMesures + manquantesSexe == 19, ""19 valeurs manquantes, conservees telles quelles"");",,,,,,,,0a4316352bd0ff9d,,,,,,,,,,,,,,,
+Controle.Verifier(manquantesMesures + manquantesSexe == 19, ""19 valeurs manquantes, conservees telles quelles"");",,,,,,,,1789561c69af4533,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,6fb4d051,markdown,fr,dac1ccb4fae2fd47,"### Lecture — ce que le chargement expose
 
 Le fichier compte **344 individus et 8 colonnes** : l'identité de l'oiseau (`species`, `island`, `sex`), les mesures physiques (`bill_length_mm`, `bill_depth_mm`, `flipper_length_mm`, `body_mass_g`) et l'année de collecte (`year`). Une ligne du fichier correspond à un individu : le compte affiché par la cellule de tête et celui-ci désignent la même quantité. Deux détails méritent l'arrêt.
@@ -135272,12 +135272,12 @@ Les objectifs d'apprentissage citent le camembert à trop de catégories comme t
 Les barres horizontales triées — ou le tableau. Au-delà de 4 à 5 parts, l'œil compare mal des angles et des surfaces : les barres ramènent la comparaison à une longueur (encodage que l'œil juge le mieux), le tri fait le travail de lecture, et l'étiquette tient à côté de sa barre. Le camembert reste défendable pour 2-3 parts d'un tout ; au-delà, il force le lecteur à comparer des angles, précisément ce que la perception fait le plus mal.
 
 </details>",,,,,,,,47ba529113987a95,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,8713ad0e,markdown,fr,bed37eb160b7d30f,"## Pour aller plus loin
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,8713ad0e,markdown,fr,9ae4a4ed7e3a8842,"## Pour aller plus loin
 
-- [README de la sous-série](../README.md) — le fil des six carnets et la place de la visualisation dans le socle.
-- [README de la famille ML](../../README.md) — la place de la filière Python et agents dans le parcours d'apprentissage machine.
+- [README de la sous-série](README.md) — le fil des six carnets et la place de la visualisation dans le socle.
+- [README de la famille ML](../README.md) — la place de la filière Python et agents dans le parcours d'apprentissage machine.
 
-La suite logique : [1.5 Exploration et nettoyage](PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb) — le jeu *brut* de terrain de ces mêmes manchots, ses cases vides et ses catégories bavardes, et le journal des décisions de nettoyage. Le paradoxe du signe du bec se reprend en [1.6 Statistiques descriptives](PyDS-06-Statistiques_Descriptives-CSharp.ipynb).",,,,,,,,bed37eb160b7d30f,,,,,,,,,,,,,,,
+La suite logique : [1.5 Exploration et nettoyage](PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb) — le jeu *brut* de terrain de ces mêmes manchots, ses cases vides et ses catégories bavardes, et le journal des décisions de nettoyage. Le paradoxe du signe du bec se reprend en [1.6 Statistiques descriptives](PyDS-06-Statistiques_Descriptives-CSharp.ipynb).",,,,,,,,9ae4a4ed7e3a8842,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,ca9c99d6,markdown,fr,afb49d4830b2b4ce,"## Références
 
 1. Gorman K. B., Williams T. D., Fraser W. R. (2014), « Ecological sexual dimorphism and environmental variability within a community of Antarctic penguins (genus Pygoscelis) », *PLoS ONE* 9(3):e90081, doi:10.1371/journal.pone.0090081 — le jeu de données de la station Palmer ; provenance et licence dans `data/PROVENANCE.md`.
