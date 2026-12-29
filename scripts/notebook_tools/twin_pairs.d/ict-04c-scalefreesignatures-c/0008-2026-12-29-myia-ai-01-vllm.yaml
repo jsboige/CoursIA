@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 8a471b40a4d4dd263043806d5615f1247be30053
+csharp_sha: 992cd13c355caaf4afcab9f9d99e66a888cfe461
+content_python_sha: 060d5983c43ed5f192fe63bf7212fca8935e351680e1c41a9a684de4ea25bf76
+content_csharp_sha: 61fcfc32f0c01b608c25170d23608fbbae8752c05ce40f7aa602c6614f16d05b
+rust_sha: 8320c28c4db713f33fb3983d29dd4fc6434bb08f
+content_rust_sha: 37f1e38b9d14c66b387e14fb4bbf683a5660ce4c36c0570a1aaefb09906b5f8f
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [ICT-04c-ScaleFreeSignatures-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04c-ScaleFreeSignatures-Python.ipynb
+  (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté 13853c309e5f
+  / contenu 21f2892e828c (attestation scripts/notebook_tools/twin_pairs.d/ict-04c-scalefreesignatures-c/0007-2026-12-22-myia-po-2023-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
