@@ -86,6 +86,15 @@ def _avancer_origin(tmp_path: Path, origin: Path, n: int = 1) -> None:
     """Un second clone fait avancer origin/main de n commits."""
     clone2 = tmp_path / "clone2"
     _git("clone", "--quiet", str(origin), str(clone2), cwd=tmp_path)
+    # Identite LOCALE du clone : un runner CI n'a pas d'identite globale,
+    # et `git commit` y echoue en rc=128 ("Author identity unknown").
+    # `_mini_depot` la pose sur le premier clone ; le second en a besoin
+    # aussi, sinon les commits "avance" ne partent jamais et les tests
+    # qui attendent un main en retard lisent un main a jour (rouge le
+    # 29/12/2026 sur le run 52470998381, job 162325143975).
+    _git("config", "user.email", "test@example.com", cwd=clone2)
+    _git("config", "user.name", "test", cwd=clone2)
+    _git("config", "commit.gpgsign", "false", cwd=clone2)
     for i in range(n):
         (clone2 / f"avance{i}.md").write_text(f"avance {i}\n", encoding="utf-8")
         _git("add", f"avance{i}.md", cwd=clone2)
