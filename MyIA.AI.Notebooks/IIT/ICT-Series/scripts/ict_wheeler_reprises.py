@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+from collections import Counter
 from dataclasses import asdict, dataclass
 
 
@@ -28,9 +29,27 @@ def compatibles(table: list[list[int]], observations: list[tuple[int, int]]) -> 
             if all(mot[question] == reponse for question, reponse in observations)]
 
 
-def partie(rng: random.Random, n_mots: int, n_questions: int, prefixe: int,
-           reprise: int, joueur: str, erreur: float) -> bool:
-    """Simule deux reprises indépendantes après un préfixe commun."""
+def classer(table: list[list[int]], commun: list[tuple[int, int]],
+            branche_a: list[tuple[int, int]], branche_b: list[tuple[int, int]]) -> str:
+    """Classe les incompatibilités observées, sans inférer leur cause."""
+    if not compatibles(table, commun):
+        return "prefixe"
+    a = bool(compatibles(table, commun + branche_a))
+    b = bool(compatibles(table, commun + branche_b))
+    if not a and not b:
+        return "deux_branches"
+    if not a:
+        return "branche_a"
+    if not b:
+        return "branche_b"
+    if not compatibles(table, commun + branche_a + branche_b):
+        return "inter_branches"
+    return "compatible"
+
+
+def partie_detail(rng: random.Random, n_mots: int, n_questions: int, prefixe: int,
+                  reprise: int, joueur: str, erreur: float) -> str:
+    """Simule deux reprises puis classe leur compatibilité."""
     table = [[rng.randrange(2) for _ in range(n_questions)] for _ in range(n_mots)]
     questions = rng.sample(range(n_questions), prefixe + 2 * reprise)
     mot = rng.randrange(n_mots)
@@ -52,7 +71,13 @@ def partie(rng: random.Random, n_mots: int, n_questions: int, prefixe: int,
         for question in questions[debut:debut + reprise]:
             historique.append((question, repondre(question, historique)))
         branches.append(historique[len(commun):])
-    return not compatibles(table, commun + branches[0] + branches[1])
+    return classer(table, commun, branches[0], branches[1])
+
+
+def partie(rng: random.Random, n_mots: int, n_questions: int, prefixe: int,
+           reprise: int, joueur: str, erreur: float) -> bool:
+    """Retourne si la réunion des réponses est contradictoire."""
+    return partie_detail(rng, n_mots, n_questions, prefixe, reprise, joueur, erreur) != "compatible"
 
 
 def mesurer(parties: int, graine: int, prefixe: int, reprise: int,
@@ -77,13 +102,23 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--parties", type=int, default=4000)
     parser.add_argument("--graine", type=int, default=35183)
+    parser.add_argument("--decomposition", action="store_true",
+                        help="Distinguer préfixe, branches et incompatibilité entre branches")
     args = parser.parse_args()
     sortie = []
     for prefixe, reprise in ((0, 5), (0, 8), (2, 8), (4, 8), (6, 8)):
         for joueur, erreur in (("fixe", 0.0), ("coherent", 0.0), ("fixe", 0.02)):
             mesure = mesurer(args.parties, args.graine, prefixe, reprise, joueur, erreur)
-            sortie.append({"prefixe": prefixe, "reprise": reprise, "joueur": joueur,
-                           "erreur": erreur, **asdict(mesure)})
+            ligne = {"prefixe": prefixe, "reprise": reprise, "joueur": joueur,
+                     "erreur": erreur, **asdict(mesure)}
+            if args.decomposition:
+                rng = random.Random(args.graine)
+                comptes = Counter(partie_detail(rng, 64, 24, prefixe, reprise, joueur, erreur)
+                                  for _ in range(args.parties))
+                ligne["categories"] = {nom: comptes[nom] for nom in (
+                    "prefixe", "branche_a", "branche_b", "deux_branches",
+                    "inter_branches", "compatible")}
+            sortie.append(ligne)
     print(json.dumps({"graine": args.graine, "resultats": sortie}, indent=2))
 
 
