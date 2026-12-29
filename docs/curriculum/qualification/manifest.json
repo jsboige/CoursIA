@@ -436,8 +436,8 @@
             "exercices": 3,
             "cellules_code": 10,
             "cellules_md": 20,
-            "prose_chars": 12607,
-            "densite": 1260,
+            "prose_chars": 12788,
+            "densite": 1278,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -466,6 +466,32 @@
             "densite": 1271,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Rust.ipynb",
+          "difficulte": "D3",
+          "recherche": "R2",
+          "criteres": {
+            "prerequis": 2,
+            "outillage": 1,
+            "autonomie": 3
+          },
+          "justification": "L'en-tête demande les vecteurs et la descente de gradient, et le carnet reprend le corpus et le softmax du carnet 08 (P2). Le modèle de sous-mots, son gradient, l'entraînement et la figure SVG sont écrits avec la bibliothèque standard seule : aucune crate n'est à installer (O1). Les exercices « Vérifier le gradient de sortie », « Couverture OOV » et « Coût du vocabulaire de sous-mots » demandent une vérification par différences finies et des mesures contrôlées sur plusieurs cas, dont un gradient volontairement faussé (A3). La section 4 mesure les voisins et la part de fragments connus de quatre mots absents du corpus, et la section 5 un contrôle à faible couverture ; le carnet dit que la comparaison avec le 08 n'est pas appariée et ne prouve pas un gain (R2).",
+          "mesures": {
+            "exercices": 3,
+            "cellules_code": 10,
+            "cellules_md": 20,
+            "prose_chars": 12747,
+            "densite": 1274,
+            "densite_plancher": 1200,
+            "kernel": "Rust",
             "exigences": {
               "api": false,
               "gpu": false,
