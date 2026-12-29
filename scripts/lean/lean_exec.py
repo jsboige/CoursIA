@@ -1121,6 +1121,33 @@ def _host_is_windows() -> bool:
     return os.name == "nt"
 
 
+#: Source unique de la declaration `safe.directory` (#35443) : ce fichier
+#: est lu et INLINE dans la commande WSL, pour que le shell n'ait pas a
+#: retrouver un fichier sur le disque invite. `setup_shared_mathlib.sh` le
+#: source directement.
+_GIT_SAFE_DIRECTORY_SCRIPT = Path(__file__).resolve().parent / "git_safe_directory.sh"
+
+
+def git_safe_directory_prefix(wsl_cwd: str) -> str:
+    """Prefixe shell qui rend Git conscient de la propriete du depot vise.
+
+    #35443 -- `safe.directory` doit nommer la **RACINE** d'un depot, et
+    l'unique depot reellement vise : un joker (`*`) accordait la confiance
+    a tout depot monte sur la machine. La source unique est
+    `scripts/lean/git_safe_directory.sh` (voir ce fichier pour le
+    perimetre assume) ; elle est INLINEe ici parce que le shell invite
+    n'a pas forcement le depot sur son disque.
+
+    Repertoire de travail hors depot : aucune declaration, le comportement
+    d'avant.
+    """
+    try:
+        corps = _GIT_SAFE_DIRECTORY_SCRIPT.read_text(encoding="utf-8")
+    except OSError:
+        return ""
+    return corps + f"\ncoursia_git_safe_directory {shlex.quote(wsl_cwd)}\n"
+
+
 def backend_command(
     cmd: list[str], backend: str, env: dict,
     cwd: str | None = None,
@@ -1158,7 +1185,7 @@ def backend_command(
                 "(backend wsl epingle, refus plutot que repli natif)"
             )
     joined = " ".join(shlex.quote(c) for c in cmd)
-    joined = f"export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0='*'; {joined}"
+    joined = git_safe_directory_prefix(wsl_cwd) + joined
     threads = env.get("LEAN_NUM_THREADS")
     if threads:
         joined = (

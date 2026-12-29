@@ -105,13 +105,8 @@ class TestCmdFullExecution:
         ):
             rc = cmd_full(dry_run=False)
         assert rc == 0
-        safe_directory_prefix = (
-            "export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory "
-            "GIT_CONFIG_VALUE_0='*'; "
-        )
         assert [cmd for cmd, _ in calls] == [
-            ("wsl", "-e", "bash", "-lc", safe_directory_prefix + step)
-            for step in FULL_PROTOCOL
+            ("wsl", "-e", "bash", "-lc", step) for step in FULL_PROTOCOL
         ]
         # Execution adaptee aux builds longs : jamais le timeout borne de wsl().
         for _, kwargs in calls:
@@ -129,12 +124,8 @@ class TestCmdFullExecution:
             rc = cmd_full(dry_run=False)
         assert rc == 7
         assert len(calls) == fail_at + 1
-        safe_directory_prefix = (
-            "export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory "
-            "GIT_CONFIG_VALUE_0='*'; "
-        )
         assert [cmd for cmd, _ in calls] == [
-            ("wsl", "-e", "bash", "-lc", safe_directory_prefix + step)
+            ("wsl", "-e", "bash", "-lc", step)
             for step in FULL_PROTOCOL[: fail_at + 1]
         ]
         err = capsys.readouterr().err

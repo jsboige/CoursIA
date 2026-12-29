@@ -1377,25 +1377,37 @@ def test_wsl_path_mangling_and_translation_form(monkeypatch):
         assert cmd[:4] == ["wsl.exe", "--cd", "/mnt/c/dev/proj", "--"]
         assert cmd[4:7] == ["bash", "-lc", cmd[6]]
         shell = cmd[6]
-        safe_directory = (
-            "export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory "
-            "GIT_CONFIG_VALUE_0='*';"
-        )
         assert shell.startswith("export LEAN_NUM_THREADS=3;"), shell
-        assert safe_directory in shell, shell
+        # #35443 -- la declaration Git est BORNEE : le joker `*` est retire,
+        # et la source unique est `git_safe_directory.sh`, INLINEe dans la
+        # commande (le shell invite n'a pas forcement le depot sur son
+        # disque).
+        assert "GIT_CONFIG_VALUE_0='*'" not in shell, shell
+        assert "coursia_git_safe_directory /mnt/c/dev/proj" in shell, shell
+        assert "GIT_CONFIG_KEY_0=safe.directory" in shell, shell
         assert "'a b.olean'" in shell, shell  # espace = shlex.quote
         assert shell.endswith("lake build --out 'a b.olean'"), shell
-        # Sans threads, la parade Git reste limitée au shell de lancement.
+        # Sans threads, la parade Git reste limitee au shell de lancement.
         cmd2, _ = le.backend_command(["lake", "build"], "wsl", {})
-        assert cmd2[6] == f"{safe_directory} lake build", cmd2[6]
-        # Les lanceurs autonomes WSL portent aussi la parade dans leur source.
+        assert cmd2[6].endswith("lake build"), cmd2[6]
+        assert cmd2[6].startswith("#!/usr/bin/env bash"), cmd2[6]
+        # La source unique est un fichier du depot, partage par les DEUX
+        # appelants qui lancent Git dans le depot.
         lean_dir = Path(le.__file__).resolve().parent
+        helper = lean_dir / "git_safe_directory.sh"
+        assert helper.is_file(), str(helper)
+        corps = helper.read_text(encoding="utf-8")
+        assert "coursia_git_safe_directory()" in corps, corps
+        assert "git_safe_directory.sh" in (
+            lean_dir / "setup_shared_mathlib.sh").read_text(encoding="utf-8")
+        # Les deux autres lanceurs ne portent plus d'export : le Hopf
+        # travaille hors depot (`/home/jesse`), et l'import natif ne lance
+        # aucun Git.
         for source in (
-            lean_dir / "setup_shared_mathlib.sh",
             lean_dir / "setup_native_lean4_import.py",
             lean_dir.parent / "notebook_tools" / "hopf_s6_reproduction.py",
         ):
-            assert safe_directory[:-1] in source.read_text(encoding="utf-8"), str(source)
+            assert "safe.directory" not in source.read_text(encoding="utf-8"), str(source)
         # Backend natif : pas de traduction du tout.
         cmd3, env3 = le.backend_command(
             ["lake", "build"], "native", {"LEAN_NUM_THREADS": "3"})
@@ -2309,3 +2321,41 @@ def test_un_bond_de_l_horloge_n_expire_pas_un_run_sain(
         f"le run a expire alors que le timeout est de 10 s : {res}")
     assert res["status"] == "ok", res
     assert res["duration_s"] >= 1.0, res["duration_s"]
+
+
+@pytest.mark.skipif(
+    os.name == "nt",
+    reason="le chemin du depot est forme Windows : le test bash "
+           "s'exerce sous POSIX (temoin mesure en WSL)")
+def test_le_helper_nomme_la_racine_du_depot_et_pas_un_joker(tmp_path):
+    """#35443 -- la declaration nomme la RACINE du depot, jamais un joker.
+
+    Temoin : un depot factice (un `.git` vide) sous un repertoire de
+    travail. La declaration doit pointer CE repertoire ; hors de tout
+    depot, elle ne doit rien declarer du tout.
+    """
+    helper = Path(le.__file__).resolve().parent / "git_safe_directory.sh"
+    assert helper.is_file(), str(helper)
+    bash = shutil.which("bash")
+    if not bash:
+        pytest.skip("bash absent de l'image")
+    projet = tmp_path / "projet"
+    (projet / ".git").mkdir(parents=True)
+    hors = tmp_path / "hors_depot"
+    hors.mkdir()
+
+    def _declarations(repertoire):
+        script = (
+            f'. "{helper}"\n'
+            f'coursia_git_safe_directory "{repertoire}"\n'
+            'echo "$GIT_CONFIG_COUNT|$GIT_CONFIG_KEY_0|$GIT_CONFIG_VALUE_0"\n'
+        )
+        out = subprocess.run([bash, "-c", script], capture_output=True,
+                             text=True, encoding="utf-8", errors="replace",
+                             timeout=60)
+        assert out.returncode == 0, out.stderr
+        return out.stdout.strip()
+
+    assert _declarations(projet) == f"1|safe.directory|{projet}"
+    # Hors de tout depot : aucune declaration (pas de joker non plus).
+    assert _declarations(hors) == "||"

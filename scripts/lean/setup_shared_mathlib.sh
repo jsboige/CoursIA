@@ -50,7 +50,12 @@
 
 set -euo pipefail
 
-export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0='*'
+# #35443 -- Git doit voir le depot qui porte ce script : `safe.directory`
+# nomme les depots REELLEMENT vises, pas un joker (`*`) qui accordait la
+# confiance a tout depot monte sur la machine. Source unique :
+# `git_safe_directory.sh`, lu aussi par `lean_exec.py`.
+. "$(dirname "${BASH_SOURCE[0]}")/git_safe_directory.sh"
+coursia_git_safe_directory
 
 # ---------------------------------------------------------------------------
 # Args parsing
