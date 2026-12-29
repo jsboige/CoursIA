@@ -4,8 +4,8 @@ python_sha: f6a121c18f91c45fcc263901c1780fb28b4c611d
 csharp_sha: bb49a98c0a313b7bc8cc4d4474dd01c44ba3b480
 content_python_sha: f6ccbf6462604546ef8053e6b93c187a4d29401ee62674aecd2206e0f0bfc1e1
 content_csharp_sha: 12830bdd83ead0692c0e9cd06627c86042884acf8533aabaa26c6e647f902dea
-rust_sha: 7912c169390825afd75f3f9cade5357d392ae808
-content_rust_sha: 79ea32c0765b29328f74253ea038e270534a3391fc027487f844c74bf4430d05
+rust_sha: e57cfe30091b877c3a194a0c628501042fa87e3d
+content_rust_sha: c9a5887298c846b464d731bac856c7f81a01ff28e8a4aa50dc98a754cf43d957
 reason: 'ICT-15h : jumeau Rust relu en entier (sorties, figure, textes). Le carnet
   Python ne change que par ses liens de navigation. Depuis la branche verifiee : la
   figure nomme le puits profond et place ses etiquettes sous les minima, page reexecutee
