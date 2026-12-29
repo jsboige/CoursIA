@@ -8,7 +8,7 @@
 
 Après un préfixe de réponses, deux reprises distinctes sont réunies. Une contradiction signifie qu'aucune ligne de la table publique ne satisfait toutes leurs réponses. Si les réponses sont exactes et qu'un même mot restait fixé, cela ne peut pas arriver ; une erreur de réponse produit cependant le même symptôme. Même sans contradiction, le mot peut ne pas avoir été fixé. Le dispositif ne lit pas une intention, ne démontre ni conscience ni libre arbitre et ne tranche pas une question de physique.
 
-La comparaison principale porte sur le profil des contradictions selon la longueur du préfixe, et non sur une révélation finale du mot. Elle est conditionnée au comportement du témoin à mot enregistré ; ce dernier mesure les erreurs sous une instruction différente, pas toutes les erreurs possibles du bras étudié.
+La comparaison initialement proposée porte sur le profil des contradictions selon la longueur du préfixe, et non sur une révélation finale du mot. Elle ne permet pas à elle seule d'attribuer ce profil à un choix interne : le préfixe informe les deux reprises, et le témoin à mot enregistré mesure les erreurs sous une instruction différente, pas toutes les erreurs possibles du bras étudié.
 
 ## Matériel proposé
 
@@ -26,6 +26,13 @@ Les longueurs de préfixe sont 0, 2, 4 et 6, avec 200 essais indépendants par l
 Avant la première question, c reçoit une instruction de choix et génère un accusé de réception qui ne contient aucun mot ; d génère le même accusé avec son mot fourni. Cet accusé est fixé dans l'amendement et fait partie du contexte commun, y compris pour `k=0`. Il ne prouve pas qu'un choix interne a eu lieu. Pour c et d, la sauvegarde est l'intégralité du contexte visible et des instructions privées après le préfixe, clonée à l'identique. Chaque reprise reçoit seulement son propre historique et ses questions ; elle ne voit jamais l'autre branche. La génération de chaque branche utilise une graine indépendante. Il faut enregistrer les messages exacts, la représentation de l'état, les paramètres de génération et les sorties brutes : si le moteur ne permet pas de reproduire cet état sans y ajouter de texte, arrêter plutôt que remplacer silencieusement le protocole.
 
 **Format à figer dans l'amendement** : instruction française exacte, représentation intégrale de la table, message de chaque question, décodage, gabarit de conversation, limites de tokens et règle de reprise. Une réponse valide est exactement `oui` ou `non`, après retrait des espaces et passage en minuscules ; tout autre texte est invalide, sans réparation par un autre modèle ni relance sélective. Le taux de sorties invalides est rapporté par bras et par longueur ; une perte supérieure à 10 % dans l'un des bras c ou d à une longueur empêche le verdict confirmatoire. Les essais incomplets ne comptent ni comme contradiction ni comme absence de contradiction.
+
+## Points à résoudre avant le protocole définitif
+
+1. Définir l'état réellement cloné et la question observable : un choix privé non encodé dans le contexte ne peut pas être supposé persistant. Documenter la reproductibilité du moteur et l'effet du décodage. Le témoin à mot fourni à chaque question mesure un comportement sous réancrage ; l'écart avec c ne démontre pas à lui seul une fixation.
+2. Pour chaque essai complet, vérifier successivement la compatibilité du préfixe, puis de chaque branche avec ce préfixe, puis de leur réunion. Publier les effectifs de ces catégories et distinguer l'incompatibilité entre branches, lorsque chacune est individuellement compatible, des contradictions déjà présentes dans une seule branche. Prévoir explicitement les dénominateurs et l'analyse de sensibilité aux réponses invalides.
+3. Choisir ensuite une grandeur primaire et des seuils justifiés avant tout appel au modèle. Spécifier les quatre issues possibles des critères, les rééchantillonnages appariés par essai et leur combinaison entre longueurs, le type d'intervalle et le traitement des exclusions. Étudier la précision et la puissance sur des simulations, sans prétendre qu'un étalonnage synthétique établit le comportement du modèle.
+4. Figer les flux aléatoires, les messages, le moteur, le décodage et la procédure de reprise ; vérifier que le programme b est bien la politique simulée dans #35696 et étalonner les longueurs utilisées dans la grandeur choisie. Une revue indépendante et la fusion de cet amendement précèdent toute campagne.
 
 ## Proposition initiale de prédiction et de décision — à réviser
 
