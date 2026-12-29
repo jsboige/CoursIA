@@ -40,8 +40,12 @@ LINK_RE = re.compile(
 )
 
 #: Index d'un nom de carnet en tete (avant le premier tiret) : ``3.9``,
-#: ``2.3b``, ``04``.
-OLD_INDEX_RE = re.compile(r"^(?P<index>\d+(?:\.\d+)?[a-z]?)\b")
+#: ``2.3b``, ``04``. Le separateur qui suit l'index peut etre un tiret, un
+#: tiret bas ou la fin du nom : les noms d'index historique separes par un
+#: tiret bas (``03_CRF_Etiquetage_Sequentiel``) portent un index au meme titre
+#: que les autres (``03-CRF``), sinon la chaine des renommages s'arrete a
+#: moitie et le lecteur ne voit jamais l'index d'origine (#35398).
+OLD_INDEX_RE = re.compile(r"^(?P<index>\d+(?:\.\d+)?[a-z]?)(?=[-_.]|$)")
 
 #: Dossiers ou la mesure n'a pas de sens (dependances, artefacts, scratch).
 SKIP_DIRS = {".git", ".tmp", ".lake", "node_modules", "dist", "build", "site", "__pycache__"}
@@ -64,6 +68,15 @@ def load_rename_index(ledger_dir: Path = LEDGER_DIR) -> dict[str, str]:
     de tete, on ignore les lignes a nom constant, et on suit la chaine des
     renommages jusqu'au plus ancien nom (``4.1-X -> CV-01-X -> CV-01-X-Python``
     rend ``4.1-X``).
+
+    La chaine se remonte jusqu'a sa RACINE, pas seulement jusqu'au premier
+    ancetre porteur d'un index : un carnet passe par `03_CRF` puis `05_CRF`
+    puis `NLP-05`, et l'index que portent encore des libelles est `03`, pas
+    `05` (#35398, releve du 29/12). Si aucun ancetre ne porte d'index, la
+    racine est conservee telle quelle : elle ne produit aucune mesure.
+
+    Le registre peut contenir une boucle (``A -> B`` et ``B -> A``) : le
+    parcours s'arrete sur le dernier maillon sur, jamais en boucle.
     """
     if not ledger_dir.is_dir():
         return {}
@@ -96,20 +109,31 @@ def load_rename_index(ledger_dir: Path = LEDGER_DIR) -> dict[str, str]:
 
     for new_name in list(mapping):
         candidate = mapping[new_name]
-        seen = {new_name}
-        while (
-            old_index_of(candidate) is None
-            and candidate in mapping
-            and candidate not in seen
-        ):
-            seen.add(candidate)
-            candidate = mapping[candidate]
-        mapping[new_name] = candidate
+        seen = {new_name, candidate}
+        # Le plus ancien ancetre porteur d'un index est celui que les libelles
+        # peuvent encore porter : on remonte toute la chaine, en gardant le
+        # dernier index trouve, et on s'arrete sur une boucle.
+        oldest_with_index = candidate if old_index_of(candidate) is not None else None
+        while candidate in mapping:
+            following = mapping[candidate]
+            if following in seen:
+                break
+            seen.add(following)
+            candidate = following
+            if old_index_of(candidate) is not None:
+                oldest_with_index = candidate
+        mapping[new_name] = oldest_with_index if oldest_with_index is not None else candidate
     return mapping
 
 
 def old_index_of(old_name: str) -> str | None:
-    """Index de tete du nom ancien (``3.9``, ``2.3b``) ou ``None``."""
+    """Index de tete du nom ancien (``3.9``, ``2.3b``, ``03_CRF``) ou ``None``.
+
+    L'index est lu sur le premier segment du nom, celui qui precede le
+    premier tiret. Un nom dont l'index est suivi d'un tiret bas
+    (``03_CRF_Etiquetage_Sequentiel``) est reconnu comme les autres : c'est
+    l'index que le lecteur suit encore dans ses libelles.
+    """
     stem = old_name[:-6] if old_name.endswith(".ipynb") else old_name
     match = OLD_INDEX_RE.match(stem.split("-")[0])
     return match.group("index") if match else None
