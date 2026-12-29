@@ -3235,6 +3235,7 @@ project:
     - "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-06-PINN-Forward-Python.ipynb"
     - "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-07-PINN-Inverse-Python.ipynb"
     - "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-08-Operateurs-Neuronaux-Python.ipynb"
+    - "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-09-Processus-Gaussiens-Optimisation-Bayesienne-Python.ipynb"
     - "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-10-Kalman-EKF-Python.ipynb"
     - "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-11-EnKF-Lorenz96-Python.ipynb"
     - "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-13-DeepXDE-Python.ipynb"
