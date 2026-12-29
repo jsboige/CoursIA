@@ -86,7 +86,7 @@ Les traces des runs (plans, empreintes, graphiques, statistiques) sont conservé
 
 #### Ce que mesure le carnet de recherche
 
-Le carnet 01 travaille sur une fenêtre figée de quatre ans (2020-12-29 → 2024-12-31). Sur cette fenêtre, chaque fonds fournit 1 008 séances. Les vingt dernières de chaque fonds n'ont pas de rendement à vingt séances connu : elles sont écartées, soit 180 lignes en tout. Il reste 9 × (1 008 − 20) = 8 892 exemples, dont 5 236 hausses. Répondre toujours « hausse » suffit donc pour obtenir 58,88 % de réponses justes. C'est la référence à battre, pas un résultat.
+Le carnet 01 travaille sur une fenêtre figée de quatre ans (2020-12-29 → 2024-12-31). Sur cette fenêtre, chaque fonds fournit 1 008 séances. Les vingt dernières de chaque fonds n'ont pas de rendement à vingt séances connu : elles sont écartées, soit 9 × 20 = 180 exemples. Il reste 9 × (1 008 − 20) = 8 892 exemples, dont 5 236 hausses. Répondre toujours « hausse » suffit donc pour obtenir 58,88 % de réponses justes. C'est la référence à battre, pas un résultat.
 
 ![Le rapport des moyennes à 20 et 50 séances arrive en tête, suivi du rendement à 50 séances et de la volatilité à 20 séances.](assets/readme/foret.png)
 
