@@ -227,10 +227,14 @@ cause-level propagation post-c.628).
 
 Flag l'autre mode d'echec du rollout #6927 : une cellule qui INTENDE
 d'afficher une figure SVG mais commite un output VIDE (`execution_count`
-non-null AND `outputs == []` AND source match un pattern d'emission de
-chart). 0 faux positif. Complementaire de `detect_svg_decimal_commas.py`
-et `check_plotly_static_risk.py` : ces deux-la passent AUSSI sur un output
-vide (rien a flaguer) -> ce detecteur mecanise le gate `out_len > 0`.
+non-null AND `outputs == []` AND la cellule affiche ou construit un chart
+SVG). L'intention se mesure sur une CONSTRUCTION (`new PlotSvg(...)`) ou un
+APPEL (`BuildScatterSvg(...)`), pas sur la simple mention d'un builder : une
+cellule de preambule C# qui declare `record PlotSvg(...)` et l'enregistre
+dans le formatter n'affiche rien (faux positif corrige, #35657).
+Complementaire de `detect_svg_decimal_commas.py` et
+`check_plotly_static_risk.py` : ces deux-la passent AUSSI sur un output vide
+(rien a flaguer) -> ce detecteur mecanise le gate `out_len > 0`.
 
 ```bash
 python scripts/notebook_tools/detect_svg_empty_display.py NB.ipynb --check
