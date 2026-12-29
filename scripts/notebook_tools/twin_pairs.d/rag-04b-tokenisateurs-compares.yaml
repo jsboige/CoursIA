@@ -2,6 +2,7 @@
   family: GenAI/RAG-et-Memoire-Semantique
   python: MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04b-Tokenisateurs-Compares-Python.ipynb
   csharp: MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04b-Tokenisateurs-Compares-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04b-Tokenisateurs-Compares-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les deux cotes calculent les trois algorithmes pedagogiques, et interrogent les vrais tokenizers et entraineurs Rust ; le C# appelle tokenizers par Python.NET et Qwen par Microsoft.ML.Tokenizers avec normalisation NFC et regex officielles."
@@ -13,3 +14,4 @@
     - "La reference DistilBERT utilise le pipeline Rust issu du tokenizer.json officiel, compare au SDK BERT .NET ; celui-ci ne renvoie aucun ID pour l'emoji teste tandis que la reference renvoie [UNK]."
     - "Budget BPE/WordPiece jouet 94 symboles, Unigram 93 pieces ; les details des entraineurs Rust et leur sortie peuvent varier avec la version."
     - "C# requiert Python.NET, un CPython partage et un environnement Python avec tokenizers/huggingface-hub ; Qwen est execute nativement en .NET."
+    - "2026-12-29 (myia-po-2025:roo-extensions, harnais nb_coder) : côté Rust ajouté, RAG-04b-Tokenisateurs-Compares-Rust.ipynb, 37 cellules dont 14 de code, toutes exécutées sous evcxr sans erreur. figures : matplotlib côté Python, SVG écrit à la main côté Rust (cellules 18, 27). bibliothèques Python remplacées par un calcul en bibliothèque standard Rust : matplotlib. conformité : 12 mesure(s) dans rust_conformance.d/rag-04b-tokenisateurs-compares.yaml. écarts et cellules non mesurées : c18: figure côté Python, aucune ligne chiffrée à comparer ; c27: figure côté Python, aucune ligne chiffrée à comparer"
