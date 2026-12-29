@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 4a3e717454d29c9de8e58e509f39ebbfb607385f
+csharp_sha: 1b3c540c46be002c63a51305e23df5b8b8d1869d
+content_python_sha: 4967e7508265bd57cbaa9d99f95c59c2545df7e2dc212a4764b338fe020247b7
+content_csharp_sha: f2b3480f73781346266cf07c6320111f2576f27e6dbeab6d9524fd6d11b43f75
+rust_sha: 5658e4513f1833447f85f0f428eed9c6741b785b
+content_rust_sha: 9dca0c554de14f439f75a92203de6be2ec74fc536ba548d289423dc1321b1e92
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [DecPyMC-08-Actuariat-Capstone-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-08-Actuariat-Capstone-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté 17679d5436ca
+  / contenu 8de0c5f76386 (attestation scripts/notebook_tools/twin_pairs.d/decpymc-08-actuariat-capstone-python-c/0010-2026-12-24-myia-po-2023-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
