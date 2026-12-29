@@ -15,6 +15,7 @@ Le contrat verifie ici est quadruple :
 """
 from __future__ import annotations
 
+import ast
 import json
 import sys
 from pathlib import Path
@@ -22,6 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import fix_stale_index_labels as fix  # noqa: E402
+import stale_index_surfaces as surfaces  # noqa: E402
 
 
 def _context(mapping=None, surfaces=None, keep=()):
@@ -140,12 +142,12 @@ def test_protected_zones_are_untouched():
     assert not changes
 
 
-def test_html_comment_spans_recognise_the_tolerated_closing():
+def testhtml_comment_spans_recognise_the_tolerated_closing():
     """La fermeture ``--!>`` (etat « comment end bang » de HTML) ferme aussi."""
-    assert fix._html_comment_spans("a <!-- x --!> b") == [(2, 13)]
-    assert fix._html_comment_spans("a <!-- x --> b") == [(2, 12)]
-    assert fix._html_comment_spans("<!-- 4.1 --> x <!-- 4.5b -->") == [(0, 12), (15, 28)]
-    assert fix._html_comment_spans("sans commentaire") == []
+    assert surfaces.html_comment_spans("a <!-- x --!> b") == [(2, 13)]
+    assert surfaces.html_comment_spans("a <!-- x --> b") == [(2, 12)]
+    assert surfaces.html_comment_spans("<!-- 4.1 --> x <!-- 4.5b -->") == [(0, 12), (15, 28)]
+    assert surfaces.html_comment_spans("sans commentaire") == []
 
 
 def test_html_comment_is_protected_whatever_its_closing():
@@ -326,3 +328,15 @@ def test_cell_ids_and_outputs_survive_a_real_file(tmp_path: Path):
     assert reread["cells"][0]["id"] == "aaaa0001"
     assert reread["cells"][1]["outputs"][0]["text"] == ["4.1\n"]
     assert reread["cells"][1]["execution_count"] == 3
+
+
+def test_surfaces_module_is_pure():
+    """Ni reseau, ni disque, ni horloge, ni journal : prouve sur l'arbre syntaxique."""
+    tree = ast.parse(Path(surfaces.__file__).read_text(encoding="utf-8"))
+    roots: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            roots.update(alias.name.split(".")[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            roots.add((node.module or "").split(".")[0])
+    assert roots <= {"__future__", "re", "dataclasses", "pathlib", "typing"}, roots

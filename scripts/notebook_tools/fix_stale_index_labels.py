@@ -47,6 +47,18 @@ from typing import Sequence
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import notebook_source_patch  # noqa: E402
+from stale_index_surfaces import (  # noqa: E402
+    ANCHOR_RE,
+    Context,
+    FenceTracker,
+    anchor_protected,
+    hard_protected,
+    heading_span,
+    overlaps,
+    soft_protected,
+    surface_of,
+    surface_spans,
+)
 from check_stale_index_labels import (  # noqa: E402
     LEDGER_DIR,
     new_index_of,
@@ -62,47 +74,6 @@ SURFACES_DEFAULT = ("heading", "link", "cell", "bold", "anchor")
 
 #: Dossiers ou la reecriture n'a pas de sens (dependances, artefacts).
 SKIP_DIRS = {".git", ".tmp", ".lake", "node_modules", "dist", "build", "site", "__pycache__"}
-
-#: Lien markdown vers un carnet (meme forme que l'organe de mesure).
-LINK_RE = re.compile(
-    r"\[(?P<label>[^\[\]\n]*)\]\(<?(?P<target>[^()<>\s]+\.ipynb)(?=[#?)>\s])",
-    re.IGNORECASE,
-)
-
-#: Zone de code delimitee par des accents graves ou des tildes.
-FENCE_RE = re.compile(r"^\s{0,3}(?P<fence>```+|~~~+)")
-
-#: URL : son fragment est une ancre DISTANTE, jamais une ancre locale.
-URL_RE = re.compile(r"(?P<url>[A-Za-z][A-Za-z0-9+.-]*://\S+)")
-
-#: Code en ligne : la zone est protegee (un index y est une donnee).
-INLINE_CODE_RE = re.compile(r"(?P<ticks>`+)(?P<code>.+?)(?P=ticks)")
-
-#: Cible d'un lien markdown : zone protegee pour l'INDEX (un nom de fichier
-#: n'est pas un index), mais ouverte a la reecriture d'ANCRE.
-LINK_TARGET_RE = re.compile(r"\]\((?P<target>[^)\n]*)\)")
-
-#: Commentaire HTML : ouverture, et ses deux fermetures. La forme ``--!>``
-#: est la fermeture TOLEREE par les navigateurs (etat « comment end bang » de
-#: la specification HTML) : une expression reguliere qui ne connait que
-#: ``-->`` laisse passer ce commentaire et protege mal son contenu.
-HTML_COMMENT_OPEN = "<!--"
-HTML_COMMENT_CLOSES = ("-->", "--!>")
-
-#: Definition de reference markdown : son URL est protegee.
-REF_DEF_RE = re.compile(r"^\s{0,3}\[[^\]]+\]:\s*(?P<url>\S+)")
-
-#: Ligne de tableau markdown.
-TABLE_RE = re.compile(r"^\s*\|.*$")
-
-#: Etiquette en gras en tete de ligne : ``**4.2** — [4.2 — ...](...)``.
-BOLD_LABEL_RE = re.compile(
-    r"^(?P<pre>\s*(?:[-*+]\s+|\d+[.)]\s+)?)\*\*(?P<token>[^*\n]+)\*\*(?P<rest>.*)$"
-)
-
-#: Ancre markdown : ``#autour-de-41``.
-ANCHOR_RE = re.compile(r"#(?P<slug>[A-Za-z0-9_.-]+)")
-
 
 @dataclass(frozen=True)
 class Pair:
@@ -123,17 +94,6 @@ class Change:
     old: str
     new: str
     excerpt: str
-
-
-@dataclass
-class Context:
-    """Tout ce dont la reecriture a besoin, une fois le registre lu."""
-
-    mapping: dict[str, str]
-    pattern: re.Pattern[str]
-    surfaces: frozenset[str]
-    keep: tuple[str, ...]
-    renamed_targets: frozenset[str]
 
 
 # ---------------------------------------------------------------------------
@@ -263,214 +223,17 @@ def build_slug_map(slug_pairs: Sequence[tuple[str, str]]) -> dict[str, str]:
     return mapping
 
 
-# ---------------------------------------------------------------------------
-# Blocs de code
-# ---------------------------------------------------------------------------
-
-
-class _FenceTracker:
-    """Etat du bloc de code Markdown en cours.
-
-    Une fence s'ouvre sur ``` ou sur ~~~ ; elle ne se ferme que sur la MEME
-    caractere, avec une longueur au moins egale a celle de l'ouverture
-    (regle CommonMark). Une ligne ``` ne ferme donc pas une fence ~~~
-    ouverte, et une fence de quatre accents n'en ferme pas une de trois.
-    """
-
-    def __init__(self) -> None:
-        self.char: str | None = None
-        self.length: int = 0
-
-    def consume(self, body: str) -> bool:
-        """Traite une ligne ; rend True si elle appartient a un bloc de code."""
-        if self.char is None:
-            match = FENCE_RE.match(body)
-            if match:
-                fence = match.group("fence")
-                self.char = fence[0]
-                self.length = len(fence)
-                return True
-            return False
-        closing = re.match(
-            r"^\s{0,3}%s{%d,}\s*$" % (re.escape(self.char), self.length), body
-        )
-        if closing:
-            self.char = None
-            self.length = 0
-        return True
-
-
-# ---------------------------------------------------------------------------
-# Analyse d'une ligne
-# ---------------------------------------------------------------------------
-
-
-def _overlaps(span: tuple[int, int], ranges: Sequence[tuple[int, int]]) -> bool:
-    start, end = span
-    for low, high in ranges:
-        if start < high and low < end:
-            return True
-    return False
-
-
-def _html_comment_spans(body: str) -> list[tuple[int, int]]:
-    """Portees des commentaires HTML d'une ligne.
-
-    Un commentaire ouvert sans fermeture protege jusqu'a la fin de la ligne :
-    le reste de la ligne est encore du commentaire. Les deux fermetures sont
-    reconnues (``-->`` et ``--!>``).
-    """
-    spans: list[tuple[int, int]] = []
-    start = body.find(HTML_COMMENT_OPEN)
-    while start != -1:
-        ends = [
-            body.find(close, start + len(HTML_COMMENT_OPEN))
-            for close in HTML_COMMENT_CLOSES
-        ]
-        found = [
-            end + len(close)
-            for end, close in zip(ends, HTML_COMMENT_CLOSES)
-            if end != -1
-        ]
-        end = min(found) if found else len(body)
-        spans.append((start, end))
-        start = body.find(HTML_COMMENT_OPEN, end)
-    return spans
-
-
-def _hard_protected(body: str, ctx: Context) -> list[tuple[int, int]]:
-    """Zones ou rien ne se reecrit : code, commentaire, reference, fragment garde."""
-    ranges: list[tuple[int, int]] = []
-    for match in INLINE_CODE_RE.finditer(body):
-        ranges.append((match.start(), match.end()))
-    ranges.extend(_html_comment_spans(body))
-    match = REF_DEF_RE.match(body)
-    if match:
-        ranges.append((match.start("url"), match.end("url")))
-    for fragment in ctx.keep:
-        start = body.find(fragment)
-        while start != -1:
-            ranges.append((start, start + len(fragment)))
-            start = body.find(fragment, start + 1)
-    return ranges
-
-
-def _anchor_protected(body: str, ctx: Context) -> list[tuple[int, int]]:
-    """Zones ou une ANCRE ne se reecrit pas.
-
-    Le code en ligne, le commentaire HTML et les fragments gardes sont des
-    donnees, pas des liens. La cible d'un lien markdown reste ouverte : c'est
-    elle que l'ancre renommee doit atteindre. Les URL sontprotegees aussi :
-    leur fragment est une ancre distante.
-    """
-    ranges: list[tuple[int, int]] = []
-    for match in INLINE_CODE_RE.finditer(body):
-        ranges.append((match.start(), match.end()))
-    ranges.extend(_html_comment_spans(body))
-    for match in URL_RE.finditer(body):
-        ranges.append((match.start("url"), match.end("url")))
-    for fragment in ctx.keep:
-        start = body.find(fragment)
-        while start != -1:
-            ranges.append((start, start + len(fragment)))
-            start = body.find(fragment, start + 1)
-    return ranges
-
-
-def _soft_protected(body: str, ctx: Context) -> list[tuple[int, int]]:
-    """Zones protegees pour l'INDEX seulement.
-
-    La cible d'un lien y est toujours (un nom de fichier n'est pas un index).
-    Le LIBELLE d'un lien vers un carnet NON renomme y est aussi : son index
-    est celui de sa cible, il est a jour.
-    """
-    ranges: list[tuple[int, int]] = []
-    for match in LINK_TARGET_RE.finditer(body):
-        ranges.append((match.start("target"), match.end("target")))
-    for match in LINK_RE.finditer(body):
-        if PurePosixPath(match.group("target")).name not in ctx.renamed_targets:
-            ranges.append((match.start("label"), match.end("label")))
-    return ranges
-
-
-def _heading_span(body: str) -> tuple[int, int, str] | None:
-    """Portee du texte d'un titre ATX, et son texte."""
-    match = re.match(r"^(?P<indent>\s{0,3})(?P<hashes>#{1,6})(?P<rest>\s.*)$", body)
-    if not match:
-        return None
-    rest = match.group("rest")
-    text = rest.strip()
-    closing = re.search(r"\s+#+$", text)
-    if closing:
-        text = text[: closing.start()].rstrip()
-    start = match.start("rest") + (len(rest) - len(rest.lstrip()))
-    return start, start + len(text), text
-
-
-def _table_cell_spans(body: str) -> list[tuple[int, int]]:
-    """Portees des contenus de cellules d'une ligne de tableau."""
-    pipes = [match.start() for match in re.finditer(r"(?<!\\)\|", body)]
-    if len(pipes) < 2:
-        return []
-    spans: list[tuple[int, int]] = []
-    for left, right in zip(pipes, pipes[1:]):
-        start, end = left + 1, right
-        while start < end and body[start] == " ":
-            start += 1
-        while end > start and body[end - 1] == " ":
-            end -= 1
-        spans.append((start, end))
-    return spans
-
-
-def _is_index_cell(text: str, mapping: dict[str, str]) -> bool:
-    """La cellule ne porte-t-elle qu'un index ancien ?"""
-    stripped = text.strip().strip("*").strip("`").strip()
-    return stripped in mapping
-
-
-def _surface_spans(body: str, ctx: Context) -> list[tuple[int, int, str]]:
-    """Portees par surface : titre, libelle de lien, cellule de table, gras."""
-    spans: list[tuple[int, int, str]] = []
-    heading = _heading_span(body)
-    if heading:
-        spans.append((heading[0], heading[1], "heading"))
-    for match in LINK_RE.finditer(body):
-        if PurePosixPath(match.group("target")).name in ctx.renamed_targets:
-            spans.append((match.start("label"), match.end("label"), "link"))
-    if TABLE_RE.match(body):
-        for start, end in _table_cell_spans(body):
-            if _is_index_cell(body[start:end], ctx.mapping):
-                spans.append((start, end, "cell"))
-    bold = BOLD_LABEL_RE.match(body)
-    if bold:
-        spans.append((bold.start("token"), bold.end("token"), "bold"))
-    return spans
-
-
-def _surface_of(span: tuple[int, int], spans: Sequence[tuple[int, int, str]]) -> str | None:
-    """Surface la plus etroite qui contient la portee."""
-    best: str | None = None
-    best_width = None
-    for start, end, surface in spans:
-        if start <= span[0] and span[1] <= end:
-            width = end - start
-            if best_width is None or width < best_width:
-                best, best_width = surface, width
-    return best
-
-
 def _rewrite_line(body: str, ctx: Context) -> tuple[str, list[tuple[str, str, str]]]:
     """Reecrit les index d'une ligne ; rend (ligne, [(surface, ancien, nouveau)])."""
-    protected = _hard_protected(body, ctx) + _soft_protected(body, ctx)
-    spans = _surface_spans(body, ctx)
+    protected = hard_protected(body, ctx) + soft_protected(body, ctx)
+    spans = surface_spans(body, ctx)
     pieces: list[str] = []
     changes: list[tuple[str, str, str]] = []
     last = 0
     for match in ctx.pattern.finditer(body):
-        if _overlaps(match.span(), protected):
+        if overlaps(match.span(), protected):
             continue
-        surface = _surface_of(match.span(), spans)
+        surface = surface_of(match.span(), spans)
         if surface is None:
             if "prose" not in ctx.surfaces:
                 continue
@@ -497,7 +260,7 @@ def _rewrite_anchors(
     """
     if not slug_map:
         return body, []
-    protected = _anchor_protected(body, ctx)
+    protected = anchor_protected(body, ctx)
     pieces: list[str] = []
     changes: list[tuple[str, str, str]] = []
     last = 0
@@ -505,7 +268,7 @@ def _rewrite_anchors(
         new_slug = slug_map.get(match.group("slug"))
         if not new_slug:
             continue
-        if _overlaps(match.span(), protected):
+        if overlaps(match.span(), protected):
             continue
         pieces.append(body[last : match.start()])
         pieces.append("#" + new_slug)
@@ -520,11 +283,11 @@ def _rewrite_anchor_labels(body: str, ctx: Context) -> tuple[str, list[tuple[str
     pieces: list[str] = []
     changes: list[tuple[str, str, str]] = []
     last = 0
-    protected = _anchor_protected(body, ctx)
+    protected = anchor_protected(body, ctx)
     for match in re.finditer(r"\[(?P<label>[^\[\]\n]*)\]\((?P<target>[^)\n]*#[^)\n]*)\)", body):
         label = match.group("label")
         start, end = match.start("label"), match.end("label")
-        if _overlaps((start, end), protected):
+        if overlaps((start, end), protected):
             continue
         for token in ctx.pattern.finditer(label):
             old = token.group(0)
@@ -558,7 +321,7 @@ def rewrite_text(
     new_lines: list[str] = []
     changes: list[Change] = []
     slug_pairs: list[tuple[str, str]] = []
-    fences = _FenceTracker()
+    fences = FenceTracker()
     want_anchors = bool(slug_map) and "anchor" in ctx.surfaces
     for number, line in enumerate(lines, start=1):
         body = line.rstrip("\r\n")
@@ -583,8 +346,8 @@ def rewrite_text(
                     excerpt=body.strip()[:120],
                 )
             )
-        old_heading = _heading_span(body)
-        new_heading = _heading_span(new_body)
+        old_heading = heading_span(body)
+        new_heading = heading_span(new_body)
         if old_heading and new_heading and old_heading[2] != new_heading[2]:
             slug_pairs.append((old_heading[2], new_heading[2]))
         new_lines.append(new_body + ending)
