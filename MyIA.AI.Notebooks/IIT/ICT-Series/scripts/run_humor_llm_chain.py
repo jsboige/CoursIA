@@ -57,6 +57,7 @@ import json
 import os
 import random
 import sys
+import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -127,6 +128,36 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", default=chain.DEFAULT_BASE_URL)
     parser.add_argument("--model", default=chain.DEFAULT_MODEL)
+    # -- regime de chargement ------------------------------------------------
+    # Le protocole compare (graine, prompt, temperature, top_p, budget) mais
+    # pas ce que le service a fait du modele : deux paliers servis par des
+    # moteurs differents sont compares sans que l'echelle le dise. Ces
+    # options portent ce regime dans la trace de l'artefact.
+    parser.add_argument(
+        "--serving-engine",
+        default="",
+        help="moteur de service employe (ex. vllm, transformers-local)",
+    )
+    parser.add_argument(
+        "--serving-organ",
+        default="",
+        help="organe de service (ex. scripts/serve_local_chat.py)",
+    )
+    parser.add_argument(
+        "--serving-dtype",
+        default="",
+        help="dtype de chargement (ex. bfloat16)",
+    )
+    parser.add_argument(
+        "--serving-quantization",
+        default="",
+        help="quantification du chargement (ex. none, nf4, fp8)",
+    )
+    parser.add_argument(
+        "--serving-device",
+        default="",
+        help="device de chargement (ex. cuda:0)",
+    )
     parser.add_argument(
         "--env-file",
         default="../../GenAI/.env",
@@ -686,6 +717,19 @@ def _campagne(args: argparse.Namespace, out_dir: Path, garde: GardeCommit | None
     records_cc0: list[dict[str, Any]] = []
     records_cc0_p2: list[dict[str, Any]] = []
 
+    # Journal au fil de l'eau : la chaine n'ecrit son JSON qu'en fin de
+    # script, donc un palier interrompu ne laisse **rien** (constat du
+    # 28/12/2026 : 49 minutes de service perdues). Ce journal ecrit chaque
+    # enregistrement des qu'il est produit ; une campagne interrompue laisse
+    # un fichier partiel relisible par l'instrument d'accord. Son nom est
+    # distinct de l'artefact de campagne : la garde exige qu'un arret ne
+    # laisse rien qui se lise comme une campagne terminee.
+    journal = (
+        None
+        if args.reuse_annotations
+        else chain.JournalEnregistrements(out_dir / "annotations.partial.jsonl")
+    )
+
     if args.reuse_annotations:
         # Re-analyse hors ligne : le rapport est recalcule a partir des
         # enregistrements deja produits, sans rappeler le modele. Les
@@ -732,6 +776,7 @@ def _campagne(args: argparse.Namespace, out_dir: Path, garde: GardeCommit | None
             corpus="humour_banc",
             label_of=lambda item: str(item["label"]),
             workers=args.workers,
+            journal=journal,
         )
         print(f"bras A : {len(records_p1)} items etiquetes")
 
@@ -750,6 +795,7 @@ def _campagne(args: argparse.Namespace, out_dir: Path, garde: GardeCommit | None
             variant="controle",
             corpus="humour_banc",
             workers=args.workers,
+            journal=journal,
         )
         print(f"bras B : {len(records_p2)} items relus (controle)")
 
@@ -762,6 +808,7 @@ def _campagne(args: argparse.Namespace, out_dir: Path, garde: GardeCommit | None
             annotator_name=name_aug,
             corpus="humour_banc",
             workers=args.workers,
+            journal=journal,
         )
         print(f"bras C : {len(records_aug)} paraphrases (augmentees)")
 
@@ -779,6 +826,7 @@ def _campagne(args: argparse.Namespace, out_dir: Path, garde: GardeCommit | None
                 corpus=CC0_DATASET,
                 in_evaluation_set=False,
                 workers=args.workers,
+                journal=journal,
             )
             cc0_control = cc0_items[: args.cc0_control_size]
             _avant_passe(garde, "bras D (controle CC0)")
@@ -790,6 +838,7 @@ def _campagne(args: argparse.Namespace, out_dir: Path, garde: GardeCommit | None
                 corpus=CC0_DATASET,
                 in_evaluation_set=False,
                 workers=args.workers,
+                journal=journal,
             )
             all_records += records_cc0 + records_cc0_p2
             print(f"bras D : {len(records_cc0)} items CC0 (dont {len(records_cc0_p2)} relus)")
@@ -813,6 +862,16 @@ def _campagne(args: argparse.Namespace, out_dir: Path, garde: GardeCommit | None
         written = chain.write_campaign(all_records, jsonl_path)
         reread = read_annotations_jsonl(jsonl_path)
         print(f"annotations : {written} ecrits, {len(reread)} relus par l'instrument")
+        if journal is not None:
+            # La campagne est complete : le fichier partiel cede la place a
+            # l'artefact canonique. Le compte compare le journal (ecriture au
+            # fil de l'eau) a la reecriture : ils doivent porter le meme
+            # nombre, sinon une partie des enregistrements a ete perdue.
+            print(
+                f"journal : {journal.n_ecrits} enregistrements ecrits au fil de l'eau"
+                f" ({written} a la reecriture)"
+            )
+            journal.terminer(complet=True)
         if cc0_provenance is not None:
             (out_dir / "dataset.provenance.json").write_text(
                 json.dumps(cc0_provenance, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
@@ -853,6 +912,17 @@ def _campagne(args: argparse.Namespace, out_dir: Path, garde: GardeCommit | None
             **annotator.trace(),
             "control_trace": annotator_control.trace(),
             "served_models": served_models,
+            # Regime de chargement : ce que le service a fait du modele.
+            # Lecture, pas exigence : un artefact sans ces champs reste
+            # lisible, et l'echelle affiche 'non enregistre'.
+            "serving": {
+                "engine": args.serving_engine,
+                "organ": args.serving_organ,
+                "dtype": args.serving_dtype,
+                "quantization": args.serving_quantization,
+                "device": args.serving_device,
+                "port": urllib.parse.urlparse(args.base_url).port,
+            },
             "variants": {
                 "principal": "rubric dans l'ordre canonique de la taxonomie",
                 "controle": "rubric inverse + regle de departage reformulee (relecture)",

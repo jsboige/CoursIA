@@ -221,9 +221,121 @@ def test_aucun_module_py_change_rend_zero(
     assert "aucun test lie" in out
 
 
+# --- les tests qu'aucune jambe de CI ne collecte (#35521) -------------------
+
+
+def _inventaire(root: Path, contenu: str) -> None:
+    _write(root, organe.INVENTORY, contenu)
+    _git(root, "add", organe.INVENTORY)
+    _git(root, "commit", "-q", "-m", "inventaire")
+
+
+def test_un_test_que_la_ci_ne_joue_pas_est_ecarte_et_nomme(
+    depot_git: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Le test lie est ROUGE ; declare `unplayed`, il ne se joue pas -- et il
+    est nomme, jamais tu."""
+    _inventaire(depot_git, '{"unplayed": ["scripts/tests/test_tampon_alpha.py"]}')
+    _write(depot_git, "scripts/lean/tampon_alpha.py", "VALEUR = 2\n")
+    _git(depot_git, "commit", "-qam", "casse")
+    rc = organe.main(["--repo-root", str(depot_git), "--base", "HEAD~1"])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "ecarte, aucune jambe de CI ne le joue : scripts/tests/test_tampon_alpha.py" in out
+    assert "aucun test lie" in out
+
+
+def test_un_inventaire_qui_ne_cite_pas_le_test_ne_change_rien(depot_git: Path) -> None:
+    """Temoin negatif : le meme rouge, non declare, reste rouge."""
+    _inventaire(depot_git, '{"unplayed": ["scripts/tests/test_un_autre.py"]}')
+    _write(depot_git, "scripts/lean/tampon_alpha.py", "VALEUR = 2\n")
+    _git(depot_git, "commit", "-qam", "casse")
+    assert organe.main(["--repo-root", str(depot_git), "--base", "HEAD~1"]) != 0
+
+
+@pytest.mark.parametrize("contenu", ["{", "{}"])
+def test_un_inventaire_illisible_ne_passe_pas_vert(depot_git: Path, contenu: str) -> None:
+    _inventaire(depot_git, contenu)
+    with pytest.raises((ValueError, KeyError)):
+        organe.unplayed_tests(depot_git)
+
+
+def test_l_inventaire_du_depot_porte_le_cas_fondateur() -> None:
+    ecartes = organe.unplayed_tests(ROOT)
+    assert (
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/test_fleet_bench.py" in ecartes
+    )
+
+
 def test_racine_introuvable_rend_deux(tmp_path: Path) -> None:
     assert organe.main(["--repo-root", str(tmp_path / "absent"), "--base", "HEAD"]) == 2
 
 
 def test_diff_illisible_rend_deux(tmp_path: Path) -> None:
     assert organe.main(["--repo-root", str(tmp_path), "--base", "HEAD"]) == 2
+
+
+# --- l'environnement enfant : canaux de body de la PR retires (#35339) ------
+
+
+def test_child_env_retire_les_canaux_de_body_de_la_pr() -> None:
+    env = {
+        "PATH": "/usr/bin",
+        "MD_CONTENT_LOSS_PR_BODY": "corps de la PR du job",
+        "COLLAPSE_PR_BODY": "corps de la PR du job",
+        "FAST_LANE_PR_BODY": "corps de la PR du job",
+        "MD_CONTENT_LOSS_PR_BODY_FILE": "/tmp/body.md",
+    }
+    enfant = organe.child_env(env)
+    assert "MD_CONTENT_LOSS_PR_BODY" not in enfant
+    assert "COLLAPSE_PR_BODY" not in enfant
+    assert "FAST_LANE_PR_BODY" not in enfant
+    assert enfant["PATH"] == "/usr/bin"
+    assert enfant["MD_CONTENT_LOSS_PR_BODY_FILE"] == "/tmp/body.md"
+
+
+def test_tout_canal_de_body_du_workflow_finit_par_le_suffixe() -> None:
+    """La regle de `child_env` couvre les canaux que le job exporte vraiment."""
+    import yaml
+
+    workflow = yaml.safe_load(
+        (ROOT / ".github" / "workflows" / "always-on-guards.yml").read_text(encoding="utf-8")
+    )
+    etapes = [
+        s
+        for job in workflow.get("jobs", {}).values()
+        for s in job.get("steps", [])
+        if s.get("id") == "fastlane"
+    ]
+    assert etapes, "etape fastlane introuvable dans always-on-guards.yml"
+    canaux = [
+        cle
+        for cle, valeur in (etapes[0].get("env") or {}).items()
+        if "pull_request.body" in str(valeur)
+    ]
+    assert canaux, "aucun canal de body dans l'etape fastlane"
+    assert all(c.endswith(organe.BODY_ENV_SUFFIX) for c in canaux), canaux
+
+
+def test_un_canal_de_body_du_job_n_atteint_pas_les_tests_joues(
+    depot_git: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _write(
+        depot_git,
+        "scripts/tests/test_tampon_alpha.py",
+        "import os\n"
+        "import sys\n"
+        "from pathlib import Path\n"
+        "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'lean'))\n"
+        "from tampon_alpha import VALEUR\n"
+        "def test_valeur():\n"
+        "    assert VALEUR == 1\n"
+        "def test_sans_corps_de_pr_du_job():\n"
+        "    assert 'MD_CONTENT_LOSS_PR_BODY' not in os.environ\n",
+    )
+    _git(depot_git, "add", "-A")
+    _git(depot_git, "commit", "-q", "-m", "test hermetique")
+    _write(depot_git, "scripts/lean/tampon_alpha.py", "VALEUR = 1  # retouche\n")
+    _git(depot_git, "commit", "-qam", "retouche")
+    monkeypatch.setenv("MD_CONTENT_LOSS_PR_BODY", "corps de la PR du job")
+    assert organe.main(["--repo-root", str(depot_git), "--base", "HEAD~1"]) == 0
