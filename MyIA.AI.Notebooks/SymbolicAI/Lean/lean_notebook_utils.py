@@ -34,7 +34,6 @@ import os
 import re
 import sys
 import textwrap
-import time
 from pathlib import Path
 from typing import Optional, Tuple
 
@@ -351,112 +350,6 @@ def _split_organ_json(stdout: str) -> Tuple[Optional[dict], str]:
     return None, stdout
 
 
-_ORGAN_BACKEND_TTL_S = 300.0
-_ORGAN_BACKEND_CACHE: dict[str, tuple[float, str | None]] = {}
-
-
-def _lake_root_of(start: Path) -> Path | None:
-    """Racine du lac : plus proche ancetre portant un ``lakefile`` (#35514).
-
-    Le cache ``.lake/build`` se trouve a la racine du lac, pas dans le
-    sous-repertoire du fichier compile : chercher au mauvais endroit
-    conclurait a tort « pas de cache ».
-    """
-    cur = start
-    for _ in range(12):
-        if (cur / "lakefile.lean").exists() or (cur / "lakefile.toml").exists():
-            return cur
-        if cur == cur.parent:
-            break
-        cur = cur.parent
-    return None
-
-
-def _parse_json_block(text: str) -> Optional[dict]:
-    """Dernier objet JSON d'une sortie de l'organe (verdict ou dry-run).
-
-    Le bloc du ``run`` est marque par ``run_id`` (cle de `_split_organ_json`) ;
-    le ``dry-run`` rend un objet **sans** ``run_id`` : un parseur exigeant
-    cette clef dirait « organe muet » sur une reponse pleine.
-    """
-    text = (text or "").strip()
-    if not text:
-        return None
-    try:
-        obj = json.loads(text)
-        return obj if isinstance(obj, dict) else None
-    except ValueError:
-        pass
-    for match in reversed(list(re.finditer(r"\{", text))):
-        try:
-            obj = json.loads(text[match.start():])
-        except ValueError:
-            continue
-        if isinstance(obj, dict):
-            return obj
-    return None
-
-
-def _organ_dry_run(organ: Path, host_cwd: str) -> Optional[dict]:
-    """Verdict du ``dry-run`` de l'organe (jamais d'ecriture d'epinglage).
-
-    Le dry-run de ``scripts/lean/lean_exec.py`` ne touche jamais le registre
-    des epinglages : l'appeler ici est sans effet de bord.
-    """
-    try:
-        proc = subprocess.run(
-            [sys.executable, str(organ), "dry-run", "--json", "--cwd", host_cwd],
-            capture_output=True, timeout=60, text=True,
-            encoding="utf-8", errors="replace",
-        )
-    except (OSError, subprocess.SubprocessError):
-        return None
-    return _parse_json_block(proc.stdout or "")
-
-
-def _backend_explicite_si_cache(organ: Path, host_cwd: str) -> Optional[str]:
-    """Backend a passer explicitement quand l'auto-epinglage refuse (#35514).
-
-    Mesure du 29/12/2026 sur l'organe reel : quand le lac porte un cache
-    ``.lake/build`` et que le registre ne connait pas ce lac,
-    ``decider_backend`` refuse en fail-closed (exit 125) —
-
-        cache .lake/build present sans epingle connue : origine inconnue,
-        l'auto-epinglage ne tranche pas — epinglez explicitement --backend
-        (assume la bascule) ou purgez le cache avant l'auto-epinglage
-
-    Les paliers d'admission anterieurs (telemetrie, cap, memoire) sont
-    exclus par la mesure (`telemetry_ok`, `headroom`, ressources OK) : le
-    refus vient bien du palier d'epinglage. L'appelant passe donc le backend
-    **explicitement**, ce qui est la voie que l'organe lui-meme indique.
-
-    Rend ``None`` quand rien ne change : lac sans cache (l'auto-epinglage
-    ecrit alors une premiere epinglage, chemin normal), lac deja epingle
-    (le registre suffit), dry-run muet (l'organe tranchera, et son refus
-    nommera la raison).
-    """
-    root = _lake_root_of(Path(host_cwd))
-    if root is None:
-        return None
-    if not (root / ".lake" / "build").exists():
-        return None
-    cle = str(root)
-    maintenant = time.monotonic()
-    cache = _ORGAN_BACKEND_CACHE.get(cle)
-    if cache and maintenant - cache[0] < _ORGAN_BACKEND_TTL_S:
-        return cache[1]
-    payload = _organ_dry_run(organ, host_cwd)
-    backend: Optional[str] = None
-    if payload:
-        info = payload.get("backend") or {}
-        if info.get("pinned") is None:
-            disponibles = info.get("available") or []
-            if disponibles:
-                backend = str(disponibles[0])
-    _ORGAN_BACKEND_CACHE[cle] = (maintenant, backend)
-    return backend
-
-
 def _organ_run(
     project_path: str, cmd_args: list, timeout: int,
     stdin_file: str | None = None,
@@ -478,12 +371,6 @@ def _organ_run(
     lit un snippet. ``LEAN_EXEC_BACKEND`` choisit explicitement auto, native
     ou wsl ; une valeur invalide est refusée par l'organe. ``organ`` : chemin de l'organe deja resolu par un
     appelant deleguant (lean_server) ; defaut : decouvert ici.
-
-    Sans ``LEAN_EXEC_BACKEND``, le backend est laisse a l'auto-epinglage de
-    l'organe — sauf quand le lac porte un cache ``.lake/build`` et que le
-    registre ne le connait pas : l'auto-epinglage refuse alors en fail-closed
-    (#35514), et l'appelant passe le backend explicitement, comme l'indique le
-    message de refus de l'organe (voir `_backend_explicite_si_cache`).
     """
     _require_str("project_path", project_path)
     organ = Path(organ) if organ is not None else _find_lean_exec()
@@ -504,13 +391,6 @@ def _organ_run(
     backend = os.environ.get("LEAN_EXEC_BACKEND")
     if backend:
         argv += ["--backend", backend]
-    else:
-        # Lac avec cache et sans epinglage connue : l'auto-epinglage de
-        # l'organe refuse en fail-closed (#35514) — on lui passe le backend
-        # explicitement, comme l'indique son propre message de refus.
-        explicite = _backend_explicite_si_cache(organ, host_cwd)
-        if explicite:
-            argv += ["--backend", explicite]
     argv += ["--", *cmd_args]
     try:
         try:
