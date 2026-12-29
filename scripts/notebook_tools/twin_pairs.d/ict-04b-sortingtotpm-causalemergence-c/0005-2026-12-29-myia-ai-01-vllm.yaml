@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 3dccf8fa0346085bdf501a405b9b46bf46690154
+csharp_sha: 3405736ad84b2aa737baf667726d8ee20d493505
+content_python_sha: 5733a846a7adf86a3dfc595c3cf52a0881a7a0719b4b84c141347805a5cdcfad
+content_csharp_sha: 6ea2d724c874f2a2ba0e58d56e52ba6f63774fef2539f5397b4e9ecef75badac
+rust_sha: efb6a950db7ed4aa5e0f40e7d56b3bd0cf0d9b7b
+content_rust_sha: a52377b4cdc800dda835e5151ab4702af0991ae94b8fca40db639a657d1ab0bc
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [ICT-04b-SortingToTPM-CausalEmergence-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/IIT/ICT-Series/ICT-04b-SortingToTPM-CausalEmergence-Python.ipynb
+  (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté ebc5a13e08a3
+  / contenu 8e52607aa8dd (attestation scripts/notebook_tools/twin_pairs.d/ict-04b-sortingtotpm-causalemergence-c/0004-2026-12-22-myia-po-2023-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
