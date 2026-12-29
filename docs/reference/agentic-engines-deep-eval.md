@@ -1080,7 +1080,7 @@ Trois faits à ne pas confondre :
 
 ### 8.4 Le rejeu des quatorze carnets — et ce qui n'en est pas committé
 
-`RAPPORTÉ` — tranche 6 (PR [#34652](https://github.com/jsboige/CoursIA/pull/34652), lane `myia-ai-01:CoursIA-2`, fusion `451018338da4`) : les quatorze carnets ont été rejoués sur le provider attesté par leurs propres sorties committées, **14/14 en rc=0, 0 erreur, 586 s** ; sur 175 cellules de code comparées, 133 identiques, 38 dérivées de formulation, 4 décalages, 0 erreur.
+`RAPPORTÉ` — tranche 6 (PR [#34652](https://github.com/jsboige/CoursIA/pull/34652), lane `myia-ai-01:CoursIA-2`, fusion `451018338da4`) : les quatorze carnets ont été rejoués sur le provider attesté par leurs propres sorties committées, **14/14 en rc=0, 0 erreur, 586 s**. La comparaison des sorties a relevé des cellules identiques, des reformulations et quelques décalages ; le résultat détaillé reste dans le rapport de rejeu de la tranche.
 
 `VÉRIFIÉ` — ce que le dépôt en garde : cette fusion ne modifie que **OA-12b** et **OA-12c** (les deux carnets dont la cellule d'introduction citait la version) ; les douze autres portent encore leurs sorties antérieures au bump. C'est la règle C.3 qui l'impose — on ne re-exécute et ne committe que les carnets dont une cellule de source a changé — **pas** un oubli. La conséquence se dit sans détour : **les sorties committées de la série ne sont pas toutes des sorties 2.17.1**.
 
