@@ -556,11 +556,14 @@ layout: two-cols
 
 <p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs.ipynb">2.13-Analyse-Erreurs.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb">MLC-09-Grokking-Generalisation-Python.ipynb</a> (double-descente).</p>
 
+<p class="notebook-reference">Notre double-descente mesurée : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb">DL-05-Phenomenes-de-Generalisation-Python.ipynb</a> (figure du bas, à droite).</p>
+
 ::right::
 
 
 <img src="./images/img_011.png" width="380">
-<img src="./images/img_012.png" width="380">
+<img src="./images/double_descent_ours.png" alt="Double descente : erreur quadratique de test en fonction de la largeur M du modèle (features de Fourier aléatoires, moyenne sur 20 graines) ; le pic tombe au voisinage du seuil d'interpolation M = n = 80" style="display:block; margin:4px auto 0; max-width:100%;" width="380">
+<!-- provenance : sortie de la cellule index 12 de MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb (execution_count 8), sha256 831d663997e2a30437addfb28f0a0c43ca51044c14fa6c7444171c802e96ebbe ; remplace img_012.png -->
 ---
 layout: two-cols
 ---
@@ -761,7 +764,10 @@ layout: two-cols
 
 ::right::
 
-<img src="./images/img_021.png" alt="Nuage à deux classes et frontière de décision linéaire d'erreur minimale" style="display:block; margin:60px auto 0; max-width:100%;" width="372">
+<img src="./images/svm_lineaire_ours.png" alt="SVM à noyau linéaire sur les demi-lunes (make_moons, 300 points) : nuage à deux classes et droite de décision apprise, accuracy 0,850" style="display:block; margin:40px auto 0; max-width:100%;" width="372">
+
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb">MLC-07-Modeles-Non-Parametriques-Python.ipynb</a> (SVM à noyau linéaire : la frontière est une droite).</p>
+<!-- provenance : sortie de la cellule index 5 de MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb (execution_count 3), sha256 c7c9bc6dfe871594a9cde6ee3edbb655070df0a2a6ef9b0cfd4e200ec666e36d ; remplace img_021.png -->
 
 
 ---
@@ -1652,7 +1658,10 @@ $$y_i(w \cdot x_i + b) \geq 1 \quad \forall i$$
 
 <!-- SVM : hyperplan optimal, vecteurs supports sur la marge maximale -->
 
-<img src="./images/img_086.png" alt="Astuce du noyau : données non séparables projetées en surface de décision" style="display:block; margin:6px auto 0; max-width:100%;" width="470">
+<img src="./images/kernel_trick_ours.png" alt="Le kernel trick mesuré sur les demi-lunes : à gauche le SVM à noyau linéaire (frontière droite, accuracy 0,850), à droite le SVM à noyau RBF (frontière courbe, accuracy 0,897, vecteurs supports entourés en vert)" style="display:block; margin:4px auto 0; max-width:100%;" width="400">
+
+<p class="notebook-reference">Mesuré dans <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb">MLC-07-Modeles-Non-Parametriques-Python.ipynb</a> (noyau linéaire contre RBF).</p>
+<!-- provenance : sortie de la cellule index 7 de MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb (execution_count 4), sha256 1573e27fb08e480c31dd559fd23b0f0f0713d9513646c190863cd91dbb1c1c9a ; remplace img_086.png -->
 </div>
 ---
 
