@@ -1,64 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-27T21:34:46.375027Z",
-   "runners": {
-    "myia-ai-01-wsl-1": {
-     "host": "myia-ai-01-wsl",
-     "slow": [
-      {
-       "job": "Always-on guards -- edited :: Always-on guards -- metadata + body",
-       "duration_minutes": 4.3,
-       "pool_median_minutes": 1.23,
-       "ratio": 3.49,
-       "conclusion": "success",
-       "run_id": 52169817870,
-       "job_id": 161322048465,
-       "started_at": "2026-12-27T20:52:25Z",
-       "completed_at": "2026-12-27T20:56:43Z"
-      }
-     ]
-    }
-   }
-  },
-  {
-   "ts": "2026-12-28T01:40:48.846774Z",
-   "runners": {
-    "myia-po-2028-linux-docker-3": {
-     "host": "myia-po-2028-linux-docker",
-     "slow": [
-      {
-       "job": "Notebook Execution Required :: Detect notebook changes",
-       "duration_minutes": 2.43,
-       "pool_median_minutes": 0.51,
-       "ratio": 4.79,
-       "conclusion": "success",
-       "run_id": 52198649045,
-       "job_id": 161415055852,
-       "started_at": "2026-12-28T00:57:26Z",
-       "completed_at": "2026-12-28T00:59:52Z"
-      }
-     ]
-    },
-    "myia-po-2023-linux-docker-2": {
-     "host": "myia-po-2023-linux-docker",
-     "slow": [
-      {
-       "job": "Scripts & Notebook-Tools Tests :: Lot attribution tests",
-       "duration_minutes": 2.08,
-       "pool_median_minutes": 0.53,
-       "ratio": 3.91,
-       "conclusion": "success",
-       "run_id": 52202317643,
-       "job_id": 161426733059,
-       "started_at": "2026-12-28T01:27:11Z",
-       "completed_at": "2026-12-28T01:29:16Z"
-      }
-     ]
-    }
-   }
-  },
-  {
    "ts": "2026-12-28T08:51:34.183121Z",
    "runners": {
     "myia-po-2026-wsl-1": {
@@ -158,7 +100,73 @@
      ]
     }
    }
+  },
+  {
+   "ts": "2026-12-29T03:58:52.520809Z",
+   "runners": {
+    "myia-po-2023-linux-docker-2": {
+     "host": "myia-po-2023-linux-docker",
+     "slow": [
+      {
+       "job": "Notebook Execution Required :: Detect notebook changes",
+       "duration_minutes": 2.85,
+       "pool_median_minutes": 0.65,
+       "ratio": 4.38,
+       "conclusion": "success",
+       "run_id": 52438972039,
+       "job_id": 162216988732,
+       "started_at": "2026-12-29T03:16:13Z",
+       "completed_at": "2026-12-29T03:19:04Z"
+      }
+     ]
+    },
+    "myia-po-2026-wsl-2": {
+     "host": "myia-po-2026-wsl",
+     "slow": [
+      {
+       "job": "Notebook Execution Required :: Detect notebook changes",
+       "duration_minutes": 3.3,
+       "pool_median_minutes": 0.65,
+       "ratio": 5.08,
+       "conclusion": "success",
+       "run_id": 52439174329,
+       "job_id": 162217672295,
+       "started_at": "2026-12-29T03:13:34Z",
+       "completed_at": "2026-12-29T03:16:52Z"
+      }
+     ]
+    },
+    "myia-po-2026-wsl-3": {
+     "host": "myia-po-2026-wsl",
+     "slow": [
+      {
+       "job": "Always-on commenters :: Always-on commenters -- 3 organes, 1 checkout",
+       "duration_minutes": 5.15,
+       "pool_median_minutes": 1.51,
+       "ratio": 3.41,
+       "conclusion": "success",
+       "run_id": 52438692901,
+       "job_id": 162216049776,
+       "started_at": "2026-12-29T03:10:51Z",
+       "completed_at": "2026-12-29T03:16:00Z"
+      },
+      {
+       "job": "banner-guard :: probeAddresses banner guard (main-repo notebooks)",
+       "duration_minutes": 3.65,
+       "pool_median_minutes": 0.52,
+       "ratio": 7.06,
+       "conclusion": "success",
+       "run_id": 52443843149,
+       "job_id": 162233229812,
+       "started_at": "2026-12-29T03:48:51Z",
+       "completed_at": "2026-12-29T03:52:30Z"
+      }
+     ]
+    }
+   }
   }
  ],
- "signaled": {}
+ "signaled": {
+  "myia-po-2026-wsl-2": 2
+ }
 }
