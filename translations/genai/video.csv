@@ -20386,14 +20386,14 @@ Cette execution a ete realisee sur :
 
 Ces informations sont reportees dans `metadata.cost` du notebook, qui decrit **ce meme run** : 49 frames, 4 generations, la duree de generation, la duree du carnet complet et 9.6 GB de VRAM pic. Le run n'a pas ete produit par Papermill mais par un **kernel** : ses blocs `metadata.papermill` (carnet et cellules) dataient de la passe Papermill anterieure -- 2026-11-04T05:27Z --, une execution **anterieure** aux sorties commitees, dont la duree est inferieure a celle du run commite : les deux ne peuvent pas designer la meme execution. Ils ont donc ete retires plutot que laisses pointer sur un autre run. La datation du run commite se lit dans les horodatages `iopub` de ses cellules (`iopub.execute_input` / `iopub.status.idle`), conserves : 2026-11-04T16:38:44Z -> 17:02:24Z. Chaque nombre ci-dessus est donc retrouvable dans un bloc lisible par machine.
 ",,,,,,,,df70465d5a695948,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-7-Text-to-Video-Poids-Ouverts-Python.ipynb,417b8527,markdown,fr,1881ea220b704aac,"## References
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-7-Text-to-Video-Poids-Ouverts-Python.ipynb,417b8527,markdown,fr,75da45a92762444b,"## References
 
 - **Modele** : <https://huggingface.co/THUDM/CogVideoX-2b> (Apache-2.0)
 - **Pipeline diffusers** : <https://huggingface.co/docs/diffusers/api/pipelines/cogvideox>
 - **Couplage pedagogique** : [02-6 MiniMax H3 (descriptif INTRINSIC)](Video-02-6-Video-Architecture-Licensing-Python.ipynb) — le contraste entre ce notebook et 02-6 illustre la grille de decision licence-vs-capacite.
 
-**Navigation serie Video** : [02-1 HunyuanVideo](Video-02-1-Generation-Video-Locale-Python.ipynb) · [02-2 LTX-Video](Video-02-2-Generation-Video-Legere-Python.ipynb) · [02-3 Wan](Video-02-3-Generation-Video-Multilingue-Python.ipynb) · [02-4 SVD](Video-02-4-Image-to-Video-Diffusion-Python.ipynb) · [02-5 LTX-2](Video-02-5-Video-Audio-Conjoint-Python.ipynb) · [02-6 MiniMax H3](Video-02-6-Video-Architecture-Licensing-Python.ipynb) · **02-7 CogVideoX (ce notebook)** · [02-8 PAN2 / GLP](Video-02-8-Modele-du-Monde-GLP-Python.ipynb)
-",,,,,,,,1881ea220b704aac,,,,,,,,,,,,,,,
+**Navigation serie Video** : [02-1 HunyuanVideo](Video-02-1-Generation-Video-Locale-Python.ipynb) · [02-2 LTX-Video](Video-02-2-Generation-Video-Legere-Python.ipynb) · [02-3 Wan](Video-02-3-Generation-Video-Multilingue-Python.ipynb) · [02-4 SVD](Video-02-4-Image-to-Video-Diffusion-Python.ipynb) · [02-5 LTX-2](Video-02-5-Video-Audio-Conjoint-Python.ipynb) · [02-6 MiniMax H3](Video-02-6-Video-Architecture-Licensing-Python.ipynb) · **02-7 CogVideoX (ce notebook)** · [02-8 PAN2 / GLP](Video-02-8-Modele-du-Monde-Python.ipynb)
+",,,,,,,,75da45a92762444b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GenAI/Video/03-Orchestration/Video-03-1-Multi-Model-Video-Comparison-Python.ipynb,daa7eca4,code,fr,44a05400b4a4b962,"# Parameters
 notebook_mode = ""batch""
 skip_widgets = True
@@ -23090,7 +23090,7 @@ détail (feuillage, textures, mouvement naturel potentiel). Une image trop lisse
 simple reste statique. C'est ce que l'**Exercice 1** (`compare_image_categories`)
 explore : comparer l'amplitude de mouvement générée sur des catégories d'images de
 textures croissantes.",,,,,,,,3c2fc43dada0edc9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,61a1b79b,markdown,fr,57b57d5fc6b626ef,"# PAN 2 — Modèle du monde et raisonnement simulatif (GLP)
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb,61a1b79b,markdown,fr,57b57d5fc6b626ef,"# PAN 2 — Modèle du monde et raisonnement simulatif (GLP)
 
 PAN 2 (Institute of Foundation Models — IFM, MBZUAI) est un **modèle du monde
 généraliste** : il simule comment le monde change en réponse à des actions. Entrée = une
@@ -23113,7 +23113,7 @@ contrôles** sont rejoués dans la section 4.
 | Recette vLLM officielle `recipes.vllm.ai/IFM/PAN2` | la commande de service |
 
 Le fil rouge du carnet : **simuler** → **formaliser** → **exercer**.",,,,,,,,57b57d5fc6b626ef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,ccc9462a,markdown,fr,69bf88fc2606a0d1,"## Section 1 — La thèse : un modèle du monde est un simulateur de possibilités actionnables
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb,ccc9462a,markdown,fr,69bf88fc2606a0d1,"## Section 1 — La thèse : un modèle du monde est un simulateur de possibilités actionnables
 
 Le papier ouvre sur *Dune* et sur le **Kwisatz Haderach**, qui « simule les issues de
 tous les plans possibles pour tracer la meilleure voie ». Sa thèse tient en une phrase
@@ -23134,7 +23134,7 @@ hypothétiques au service d'une décision finalisée.
 La première cellule charge l'outil de la formalisation et affiche la factorisation de
 PAN 2 telle que l'outil l'encode ; la lecture qui suit reprend la thèse et l'équation
 avec leurs références dans le papier.",,,,,,,,69bf88fc2606a0d1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,e7da0ef0,code,fr,5fbb2aaf023d4403,"""""""PAN 2 / GLP — la thèse, et l'outil qui rend la technique rejouable sur CPU.
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb,e7da0ef0,code,fr,5fbb2aaf023d4403,"""""""PAN 2 / GLP — la thèse, et l'outil qui rend la technique rejouable sur CPU.
 
 Ce carnet n'exécute PAS le modèle PAN 2 (29 B paramètres, servi sur 4xB300 / 8xH200,
 recette rappelée dans la dernière section) : il exécute la FORMALISATION de la technique,
@@ -23171,7 +23171,7 @@ spec.loader.exec_module(formalism)
 # markdown, apres cette cellule. Ici, seule la factorisation est affichee, telle que
 # l'outil l'encode.
 print(""Factorisation PAN 2 (p. 22-23) : p_PAN(o' | o, a) ="", "" . "".join(formalism.GLP.factors()))",,,,,,,,5fbb2aaf023d4403,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,6c4e2640,markdown,fr,6716237071f741c4,"### Lecture 1 — trois choses que la cellule établit
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb,6c4e2640,markdown,fr,6716237071f741c4,"### Lecture 1 — trois choses que la cellule établit
 
 La cellule affiche l'environnement d'exécution et la factorisation telle que l'outil
 l'encode. Deux citations du papier, posées en tête de cette section, servent de fil à la
@@ -23200,7 +23200,7 @@ section 3, et c'est elle qui permet de situer *où* une information peut se perd
 la série Video de porter la technique sans dépendre d'un GPU à 8×H200 : la formalisation
 est encodée, donc vérifiable, donc rejouable par le lecteur. Les poids du modèle ne sont
 pas dans le dépôt — ils restent un paramètre d'exécution.",,,,,,,,6716237071f741c4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,6244fd26,markdown,fr,5a736f64b7ff050c,"## Section 2 — Les cinq dimensions de design, et la position GLP
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb,6244fd26,markdown,fr,5a736f64b7ff050c,"## Section 2 — Les cinq dimensions de design, et la position GLP
 
 Le papier n'examine pas les modèles du monde un par un : il les range sur **cinq
 dimensions de design** (§4, p. 2–3), et y situe la position de GLP. Les cinq dimensions
@@ -23216,7 +23216,7 @@ sont :
 
 La même formalisation encode aussi les **trois niveaux de prédiction latente** du GLP
 (§4.3.3, p. 14–15), que la cellule affiche avec les dimensions.",,,,,,,,5a736f64b7ff050c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,bcc64164,code,fr,7490e02672216162,"# Les dimensions et les niveaux sont lus dans la bibliotheque du formalisme :
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb,bcc64164,code,fr,7490e02672216162,"# Les dimensions et les niveaux sont lus dans la bibliotheque du formalisme :
 # ce carnet n'en redéfinit aucun, il affiche ce que le module formalise.
 print(""Cinq dimensions de design (papier §4, p. 2-3) et position GLP :\n"")
 for dimension in formalism.DIMENSIONS:
@@ -23231,7 +23231,7 @@ for niveau in formalism.GLP_LEVELS:
 # des agents par reinforcement learning, pas a produire de la video.
 print(""\nLa dimension 'usage' ferme le cadre : la simulation sert a entrainement"")
 print(""des agents par reinforcement learning, pas a produire de la video."")",,,,,,,,7490e02672216162,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,94492065,markdown,fr,c36871bf410eb9f8,"### Lecture 2 — cinq dimensions, une seule décision à chaque fois
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb,94492065,markdown,fr,c36871bf410eb9f8,"### Lecture 2 — cinq dimensions, une seule décision à chaque fois
 
 **Chaque dimension est une question, pas un adjectif.** « Data » ne veut pas dire
 « beaucoup de données » : le papier précise **densité d'information**, pas volume
@@ -23256,7 +23256,7 @@ architecture unique mais une **hiérarchie de prédictions**.
 rappelle : l'agent simule pour **apprendre**, pas pour regarder une vidéo. C'est ce qui
 distingue un modèle du monde d'un générateur vidéo, et c'est ce que la section 6 met en
 scène.",,,,,,,,c36871bf410eb9f8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,12b0843a,markdown,fr,b89f05d01f378174,"## Section 3 — Deux boucles : l'encodeur-encodeur (JEPA) et l'encodeur-décodeur (GLP)
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb,12b0843a,markdown,fr,b89f05d01f378174,"## Section 3 — Deux boucles : l'encodeur-encodeur (JEPA) et l'encodeur-décodeur (GLP)
 
 Deux approches se disputent le terrain du modèle du monde (§4.3.1) :
 
@@ -23287,7 +23287,7 @@ l'encodeur était trop perdant*.
 
 La cellule lit ces deux points dans le formalisme : les facteurs de chaque modèle, avec
 l'état de sa boucle, puis la nature de la distribution de l'état suivant.",,,,,,,,b89f05d01f378174,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,e24cd787,code,fr,f1e03f4fa60b40ba,"# Les deux boucles sont lues dans le formalisme : JEPA sans decodeur (boucle
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb,e24cd787,code,fr,f1e03f4fa60b40ba,"# Les deux boucles sont lues dans le formalisme : JEPA sans decodeur (boucle
 # ouverte), GLP avec decodeur (boucle fermee).
 for nom, modele in ((""JEPA"", formalism.JEPA), (""GLP"", formalism.GLP)):
     etat = ""boucle FERMEE (decodeur present)"" if modele.is_closed_loop() else ""boucle OUVERTE (decodeur absent)""
@@ -23302,7 +23302,7 @@ jepa = formalism.DiracDelta(center=0.0)
 glp = formalism.GenerativeDistribution()
 print(f""  JEPA  (masse de Dirac)   : support = {jepa.support_size()} point  | probabiliste = {jepa.is_probabilistic()}"")
 print(f""  GLP   (generative propre): support = {glp.support_size()} points | probabiliste = {glp.is_probabilistic()}"")",,,,,,,,f1e03f4fa60b40ba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,251f55a9,markdown,fr,93777d62354486b2,"### Lecture 3 — le décodeur, pièce à conviction
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb,251f55a9,markdown,fr,93777d62354486b2,"### Lecture 3 — le décodeur, pièce à conviction
 
 **Le décodeur est un diagnostic, pas un gadget de rendu.** C'est la thèse la plus
 contre-intuitive de l'article, et la cellule la met en forme : `is_closed_loop()` est
@@ -23345,7 +23345,7 @@ de la dynamique. Ajoute-t-on un meilleur prédicteur ? L'information n'est plus 
 perception **nécessaire** à la boucle. Un modèle du monde qui ne rejoue jamais son
 observation ne peut pas être corrigé par l'observation — il peut être *agrégé* par elle,
 ce qui est une autre chose, et ce que la section 5 héritera de GLP.",,,,,,,,93777d62354486b2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,1a26aeeb,markdown,fr,72a2d374b52ac5ef,"## Section 4 — La factorisation PAN 2 et ses sept contrôles
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb,1a26aeeb,markdown,fr,72a2d374b52ac5ef,"## Section 4 — La factorisation PAN 2 et ses sept contrôles
 
 PAN (Physical, Agentic, Nested) instancie le GLP dans un monde à **représentation
 mixte** et à **raisonnement multi-échelle** (§4 de l'analyse) :
@@ -23367,11 +23367,11 @@ $$p_{PAN}(o' \mid o, a) = \sum_{\hat s, \hat s'} \underbrace{p_h(\hat s \mid o)}
 
 C'est ce décodeur $g$, absent de JEPA, qui ferme la boucle et distingue le GLP d'un JEPA.
 L'outil encode ces faits et les soumet à **sept contrôles** — la cellule les rejoue.",,,,,,,,72a2d374b52ac5ef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,4e4ca8a0,code,fr,992f1d3c709040db,"code = formalism.run_checks()
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb,4e4ca8a0,code,fr,992f1d3c709040db,"code = formalism.run_checks()
 print()
 print(f""Code de sortie de run_checks() : {code}  (0 = tous les controles PASS)"")
 assert code == 0, ""un controle a echoue : la formalisation n'est plus celle du papier""",,,,,,,,992f1d3c709040db,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,fc739344,markdown,fr,86ff5a7c535e85a2,"### Lecture 4 — sept contrôles, et ce qu'ils prouvent
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb,fc739344,markdown,fr,86ff5a7c535e85a2,"### Lecture 4 — sept contrôles, et ce qu'ils prouvent
 
 **Un contrôle qui passe ne prouve pas que le modèle marche.** Il prouve que la
 *formulation* tient : que les sept affirmations qu'on peut dériver du papier sont
@@ -23405,7 +23405,7 @@ serre un contrôle qui ne contrôle plus rien. L'`assert` de la cellule est l'in
 cette factorisation est meilleur qu'un autre. Aucune cellule de ce carnet ne compare
 PAN 2 à un JEPA de même taille — ce serait une mesure, et une mesure demande la machine
 (les 29 B), pas un carnet CPU.",,,,,,,,86ff5a7c535e85a2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,17918efd,markdown,fr,74f8ba2b93eb9fba,"## Section 5 — La description structurée : ce que l'agent lit
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb,17918efd,markdown,fr,74f8ba2b93eb9fba,"## Section 5 — La description structurée : ce que l'agent lit
 
 Tout le raisonnement du monde tient dans une **interface** : ce que l'agent sait de l'état
 courant, et ce qu'il peut décider. Le GLP rend cette interface **explicite et
@@ -23434,7 +23434,7 @@ décodeur** que l'ensemble reste informatif.
 La cellule suivante pose un **schéma didactique** de cette description — il illustre la
 forme (une description qui porte des événements, des variables, et se valide), il
 n'est **pas** une sortie de PAN 2 et ne prétend pas reproduire l'encodeur réel.",,,,,,,,74f8ba2b93eb9fba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,86e6e8c3,code,fr,2ce05315f7726ca1,"from dataclasses import dataclass, field
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb,86e6e8c3,code,fr,2ce05315f7726ca1,"from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
@@ -23490,7 +23490,7 @@ etat_bidon = DescriptionEtat(variables={""vitesse"": 1.0})
 etat_bidon.ajouter(Evenement(t=2.0, kind=""observation"", content=""b""))
 etat_bidon.ajouter(Evenement(t=1.0, kind=""observation"", content=""a""))
 print(""description retrograde valide :"", etat_bidon.valider())",,,,,,,,2ce05315f7726ca1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,fdc32c8f,markdown,fr,737c9ebac75c3f33,"### Lecture 5 — une description se valide, ou n'est pas une description
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb,fdc32c8f,markdown,fr,737c9ebac75c3f33,"### Lecture 5 — une description se valide, ou n'est pas une description
 
 **La forme est l'essentiel.** Une description d'état n'est pas un texte libre : c'est une
 structure qui se **valide**. Le schéma pose deux contrôles qui suffisent à rendre la
@@ -23517,7 +23517,7 @@ prédit rien, il n'est pas entraîné. Il montre la *forme* qu'une description d
 pour être planifiable — et il le déclare dans sa docstring. Un schéma qui se prend pour
 l'encodeur de PAN serait un faux ; un schéma qui montre la forme, et le dit, est un
 outil pédagogique.",,,,,,,,737c9ebac75c3f33,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,3f7e7b6f,markdown,fr,d57ce8a7d6ca2c83,"## Section 6 — Le raisonnement simulé : comparer des plans sans les vivre
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb,3f7e7b6f,markdown,fr,d57ce8a7d6ca2c83,"## Section 6 — Le raisonnement simulé : comparer des plans sans les vivre
 
 La position GLP sur la dimension *usage* est explicite : « simuler l'expérience pour
 entraîner des agents par RL ». Le modèle du monde n'est donc pas un prédicteur décoratif :
@@ -23536,7 +23536,7 @@ séquences d'actions, une simulation déterministe, une récompense inventée po
 l'exercice. Ce n'est pas une simulation de PAN 2 — c'est la **forme** de l'exercice
 « comparer deux plans par simulation », avec le contre-exemple qui rend la comparaison
 intéressante.",,,,,,,,d57ce8a7d6ca2c83,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,cd62eaa9,code,fr,300a31c8c3a2d421,"# Schema DIDACTIQUE du carnet : une cible, une transition deterministe, une
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb,cd62eaa9,code,fr,300a31c8c3a2d421,"# Schema DIDACTIQUE du carnet : une cible, une transition deterministe, une
 # recompense fabriquee pour l'exercice, et trois plans a comparer.
 CIBLE = 10
 
@@ -23579,7 +23579,7 @@ for nom, plan in plans.items():
     ecart = abs(etat - CIBLE)
     print(f""{nom:32s} final {etat:3d} | trace {', '.join(trace):28s} | ""
           f""recompense {total:6.2f} | ecart {ecart}"")",,,,,,,,300a31c8c3a2d421,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,f0e2147c,markdown,fr,8a5ff18b2a7a1b60,"### Lecture 6 — comparer deux plans, c'est déjà raisonner
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb,f0e2147c,markdown,fr,8a5ff18b2a7a1b60,"### Lecture 6 — comparer deux plans, c'est déjà raisonner
 
 **La simulation ne remplace pas l'expérience : elle la précède.** Les trois plans de la
 cellule n'aboutissent pas au même état : le plan long finit à 7 (écart 3), le plan court
@@ -23608,17 +23608,17 @@ distribution. Or c'est précisément l'incertitude que GLP modélise et que JEPA
 pas. Un schéma qui figerait l'incertitude demanderait le *prédicteur de next-embedding
 par diffusion* — c'est-à-dire, pour de vrai, le modèle. La cellule déclare donc son
 statut : elle illustre la **forme** de la comparaison, elle ne la mesure pas.",,,,,,,,8a5ff18b2a7a1b60,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,f7126e86,markdown,fr,ff6c370909699b42,"## Exercices
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb,f7126e86,markdown,fr,ff6c370909699b42,"## Exercices
 
 Trois exercices, du schéma à la formule. Les énoncés sont sous chaque stub ; le code
 est à compléter dans les cellules de code qui suivent.",,,,,,,,ff6c370909699b42,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,15bc25da,markdown,fr,fb02d4129cf3cd12,"### Exercice 1 — décrire un état
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb,15bc25da,markdown,fr,fb02d4129cf3cd12,"### Exercice 1 — décrire un état
 
 Écrivez `decrire_etat(evenements, variables)` qui renvoie une `DescriptionEtat`
  contenant les événements (dans l'ordre reçu) et les variables.
 
 **Indice :** `DescriptionEtat(variables=variables)` puis `ajouter()` chaque événement.",,,,,,,,fb02d4129cf3cd12,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,1b06f247,code,fr,4dfe2f8970d6fa1f,"def decrire_etat(evenements, variables):
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb,1b06f247,code,fr,4dfe2f8970d6fa1f,"def decrire_etat(evenements, variables):
     """"""TODO etudiant : construire la DescriptionEtat a partir des evenements et des variables.
 
     Indice : DescriptionEtat(variables=variables), puis ajouter() chaque evenement,
@@ -23632,14 +23632,14 @@ MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.
 # etat = decrire_etat([Evenement(t=0.0, kind=""action"", content=""avancer"")], {""vitesse"": 2.0})
 # print(etat.rendre())
 print(""Exercice 1 - decrire_etat a completer (stub)."")",,,,,,,,4dfe2f8970d6fa1f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,3f559ba4,markdown,fr,ee45350aaa2a4fea,"### Exercice 2 — vérifier une description
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb,3f559ba4,markdown,fr,ee45350aaa2a4fea,"### Exercice 2 — vérifier une description
 
 Écrivez `valider_description(evenements, variables)` qui renvoie `True` si la description
 est valide : temps monotone, variables finies.
 
 **Indice :** construisez d'abord la description (exercice 1), puis renvoyez
 `description.valider()`.",,,,,,,,ee45350aaa2a4fea,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,048fa5e5,code,fr,868302ebc24c8bc7,"def valider_description(evenements, variables):
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb,048fa5e5,code,fr,868302ebc24c8bc7,"def valider_description(evenements, variables):
     """"""TODO etudiant : renvoyer True si la description est valide.
 
     Indice : construire la description avec decrire_etat(...), puis renvoyer
@@ -23652,13 +23652,13 @@ MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.
 # Pattern d'appel (decommentez apres avoir complete la fonction) :
 # print(valider_description([Evenement(t=0.0, kind=""action"", content=""avancer"")], {""vitesse"": 2.0}))
 print(""Exercice 2 - valider_description a completer (stub)."")",,,,,,,,868302ebc24c8bc7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,02166222,markdown,fr,8ad93ad8560cfc2e,"### Exercice 3 — factoriser
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb,02166222,markdown,fr,8ad93ad8560cfc2e,"### Exercice 3 — factoriser
 
 Écrivez `factoriser_pan()` qui renvoie la liste des trois facteurs de la factorisation
 $p_{PAN}(o' \mid o, a) = p_h \cdot p_f \cdot p_g$, dans l'ordre.
 
 **Indice :** le module `formalism` expose `GLP.factors()`.",,,,,,,,8ad93ad8560cfc2e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,adabd3f4,code,fr,1679c69da526cf15,"def factoriser_pan():
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb,adabd3f4,code,fr,1679c69da526cf15,"def factoriser_pan():
     """"""TODO etudiant : renvoyer la liste des trois facteurs de p_PAN(o'|o,a).
 
     Indice : formalism.GLP.factors() renvoie deja la liste, dans l'ordre
@@ -23671,7 +23671,7 @@ MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.
 # Pattern d'appel (decommentez apres avoir complete la fonction) :
 # print(factoriser_pan())
 print(""Exercice 3 - factoriser_pan a completer (stub)."")",,,,,,,,1679c69da526cf15,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,8a12ad97,markdown,fr,0fe313d6babe7576,"## À retenir
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb,8a12ad97,markdown,fr,0fe313d6babe7576,"## À retenir
 
 - **Un modèle du monde est un simulateur**, pas un prédicteur de vidéo : sa valeur est
   dans ce qu'il permet d'*essayer* avant de le vivre.
@@ -23689,7 +23689,7 @@ MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.
   *haut* (thought space du LLM).
 - **Un carnet de technique ne mesure pas le modèle** : les sept contrôles vérifient la
   *formulation*, pas les 29 milliards de paramètres.",,,,,,,,0fe313d6babe7576,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb,e4eb20c2,markdown,fr,ec2c5f6027eb03dd,"## Pour aller plus loin
+MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb,e4eb20c2,markdown,fr,ec2c5f6027eb03dd,"## Pour aller plus loin
 
 - **L'article** — Xing, Deng, Hou, *Critique of World Model*, arXiv 2507.05169 : la thèse,
   les cinq dimensions (§4), la critique de JEPA (§3.2), la factorisation (§4.3, p. 22-23).

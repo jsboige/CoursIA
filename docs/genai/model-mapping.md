@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-24
+> REFERENCE — vivante — dernière révision 2026-12-28
 
 # Inventaire et table de correspondance — modèles GenAI/OpenAI (issue #14755, tranche 1)
 
@@ -116,7 +116,7 @@ Liste à finaliser en tranche 2 par lecture cellule par cellule.
 - Découpage proposé : `GenAI/Texte + SemanticKernel` (tranche 2), `GenAI/Audio` (tranche 3), `ML + SymbolicAI` (tranche 4), `Config + scripts + QC` (tranche 5)
 - PRs connexes observées :
   - #14851 MERGED 2026-09-06 : `fix(genai,#14838): prepare_for_api garantit max_size_kb` — gel des substitutions de modèle tant que la table canonique n'est pas publiée.
-  - #15018 OPEN : `feature/14664-local-llama-coherence` — concerne `GenAI/Texte/Texte-10-LocalLlama-Python.ipynb`, hors `docs/genai/**`, ne bloque pas la tranche 1.
+  - #15018 OPEN : `feature/14664-local-llama-coherence` — concerne `GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb`, hors `docs/genai/**`, ne bloque pas la tranche 1.
 
 ## 8. Validation API — tranche 2, 2026-09-09 (gel levé)
 
@@ -165,7 +165,7 @@ Compte strict des identifiants OBS (hors conservations §4) par fichier, `origin
 | `Texte/Texte-22-Evaluating_Generated_Text-Python.ipynb` | 1 |
 | `Texte/1_OpenAI_Intro.ipynb` | 1 |
 
-Exclusions de périmètre : `SemanticKernel/semantic-fleet/**` (sous-module — commit dedans + bump pointeur, tranche dédiée), `Texte/Texte-10-LocalLlama-Python.ipynb` (PR #15018 ouverte), `*_output.ipynb` (artefacts d'exécution non trackés), placeholders `gpt-invalid-model` (fixtures). La lecture cellule par cellule (§4, conservations pédagogiques) reste due **avant chaque substitution** — les compteurs ci-dessus situent la charge, ils ne qualifient pas chaque occurrence.
+Exclusions de périmètre : `SemanticKernel/semantic-fleet/**` (sous-module — commit dedans + bump pointeur, tranche dédiée), `Texte/Texte-10-Inference-LLM-Locale-Python.ipynb` (PR #15018 ouverte), `*_output.ipynb` (artefacts d'exécution non trackés), placeholders `gpt-invalid-model` (fixtures). La lecture cellule par cellule (§4, conservations pédagogiques) reste due **avant chaque substitution** — les compteurs ci-dessus situent la charge, ils ne qualifient pas chaque occurrence.
 
 ### 8.6 Substitution d'endpoint exécutée — SK/04 §6 (issue #15431)
 
@@ -226,3 +226,41 @@ La ligne d'option devient `# Options: whisper-1, gpt-transcribe (meilleur mais p
 | Le compte du `git grep` décroît | Satisfait à la marge : une seule référence vivante supprimée (`.env.example`), les autres étant des preuves, des gardes, des archives ou des échantillons datés. Le compte **ne peut pas atteindre zéro** sans détruire ces preuves. |
 | Chaque carnet substitué est ré-exécuté | Non applicable à cette tranche : aucun carnet modifié. |
 | Les conservations délibérées sont listées avec leur raison | Satisfait : §9.1. |
+
+
+## 10. Familles à poids ouverts — état dans la série (2026-12-28, #25845)
+
+Principe 2 de #25845 : le modèle exécuté vient de cette table. Les douze familles ci-dessous
+étaient absentes de la tranche 1 (§6, « modèles non-OpenAI : hors scope ») ; elles y entrent
+parce que le titre de leur carnet ne porte plus le nom du modèle (fournées Image, Audio, Vidéo,
+PostTraining, Texte) et que le modèle y reste cité en prose, dans les paramètres et dans les
+sorties.
+
+Mesure du 2026-12-28 sur `origin/main@2a38dc03f4a`, par carnet sous `MyIA.AI.Notebooks/GenAI/` :
+occurrences de chaque famille dans les cellules de code, les cellules markdown et les sorties
+commises (lecture JSON des carnets, même méthode que §1). Le « carnet qui l'exécute » est celui
+qui porte la famille en cellule de code avec des sorties commises.
+
+Légende propre à cette section : **CUR** = modèle courant exécuté par la série (le carnet cité
+l'appelle en cellule de code) · **OBS** = modèle dépassé, conservé en attendant son successeur ·
+**PED** = conservation pédagogique délibérée (le carnet dit pourquoi).
+
+| Famille | Modèle(s) exécuté(s) | État | Carnet qui l'exécute | Note |
+|---|---|---|---|---|
+| FLUX | FLUX.1-schnell, FLUX.1-dev | CUR | `Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb` | 15 occurrences en code, 6 en sortie ; variante cloud à `Image/04-Applications/Image-04-5-Generation-Image-Cloud-Python.ipynb` (3 en code) |
+| SD 3.5 | stable-diffusion-3.5-large, -large-turbo, -medium | CUR | `Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb` | 8 en code, 2 en sortie ; la variante est choisie selon la VRAM mesurée (RTX 3080 Ti 17,2 Go -> large) |
+| Qwen-Image-Edit | Qwen-Image-Edit 2509 (`qwen_image_edit_2509_fp8_e4m3fn.safetensors`) | CUR | `Image/01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb` | 11 en code, 3 en sortie ; aussi `Image-01-5-Edition-Image-Prompt-Python.ipynb` (5 en code) |
+| Kokoro | Kokoro-82M (`kokoro-onnx`) | CUR | `Audio/01-Foundation/Audio-01-5-TTS-Local-ONNX-Python.ipynb` | 34 en code, 12 en sortie ; aussi `Audio/04-Applications/04-Audiobook/Audio-04-11-Generation-TTS-Python.ipynb` (36 en code, 22 en sortie) |
+| XTTS | XTTS v2 | CUR | `Audio/02-Advanced/Audio-02-02-Clonage-Vocal-Zero-Shot-Python.ipynb` | 16 en code, 4 en sortie ; clonage vocal zero-shot |
+| MusicGen | facebook/musicgen-medium, -small, musicgen-melody | CUR | `Audio/02-Advanced/Audio-02-03-Generation-Musicale-Autoregressive-Python.ipynb` | 13 en code, 2 en sortie ; aussi `Audio/04-Applications/Audio-04-03-Music-Composition-Workflow-Python.ipynb` (11 en code, 5 en sortie) |
+| Demucs | htdemucs_ft (recommandé), htdemucs | CUR | `Audio/02-Advanced/Audio-02-04-Separation-Sources-Audio-Python.ipynb` | 8 en code, 2 en sortie ; aussi `Audio/04-Applications/Audio-04-03-Music-Composition-Workflow-Python.ipynb` (13 en code, 5 en sortie) |
+| Wan | Wan 2.1 (1.3B) | CUR | `Video/03-Orchestration/Video-03-1-Multi-Model-Video-Comparison-Python.ipynb` | 5 en code, 5 en sortie ; comparé à HunyuanVideo ; aussi `Video/02-Advanced/Video-02-3-Generation-Video-Multilingue-Python.ipynb` (4 en code, 2 en sortie) |
+| Hunyuan | tencent/HunyuanVideo | CUR | `Video/02-Advanced/Video-02-1-Generation-Video-Locale-Python.ipynb` | 18 en code, 2 en sortie ; exécuté via l'API ComfyUI (`use_api = True`), génération de référence du 2026-08-15 |
+| CogVideoX | THUDM/CogVideoX-2b | CUR | `Video/02-Advanced/Video-02-7-Text-to-Video-Poids-Ouverts-Python.ipynb` | 10 en code, 1 en sortie |
+| SVD | stable-video-diffusion-img2vid-xt (SVD 1.1) | CUR | `Video/02-Advanced/Video-02-4-Image-to-Video-Diffusion-Python.ipynb` | 1 en code, 1 en sortie ; étape image-vers-vidéo de la gradation |
+| Sora | sora-2, sora-2-pro (API OpenAI) | CUR | `Video/04-Applications/Video-04-3-Generation-Video-Cloud-API-Python.ipynb` | 32 en code, 7 en sortie ; identifiants vérifiés 2026-06 (l'ancien `sora` n'est plus accepté) |
+
+Aucune des douze familles n'est déclarée OBS ou PED par son carnet au 2026-12-28 : le
+classement est donc CUR pour les douze. La table ne tranche pas la fraîcheur externe (successeur
+amont) — c'est le suivi SOTA de chaque sous-série qui l'établira, et la mise à jour se fait ici,
+sans toucher au titre du carnet.

@@ -1262,7 +1262,7 @@ class: genai-illustrated genai-ecosystem-models
 
 <div v-click="2" class="genai-visual hf-figure"><img src="./images/img_024.png" alt="Logo Hugging Face, plateforme de diffusion et d'inférence" /></div>
 
-<p v-click="4" class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-01-OpenAI_Intro-Python.ipynb">Texte-01-OpenAI_Intro-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-10-LocalLlama-Python.ipynb">Texte-10-LocalLlama-Python.ipynb</a> · modèles : <a href="https://platform.openai.com/docs/models">OpenAI Models API Reference</a>.</p>
+<p v-click="4" class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-01-OpenAI_Intro-Python.ipynb">Texte-01-OpenAI_Intro-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb">Texte-10-Inference-LLM-Locale-Python.ipynb</a> · modèles : <a href="https://platform.openai.com/docs/models">OpenAI Models API Reference</a>.</p>
 
 ---
 layout: image-overlay
@@ -2073,7 +2073,7 @@ class: nb-map nb-k104
 
 <div class="nb-card"><p class="nb-step">Architecture et licence</p><p class="nb-what">MiniMax H3 : ce que le modèle sait faire, et ce que sa licence permet.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-6-Video-Architecture-Licensing-Python.ipynb" target="_blank" rel="noopener">Video-02-6-Video-Architecture-Licensing-Python</a></p></div>
 
-<div class="nb-card"><p class="nb-step">Modèle du monde</p><p class="nb-what">PAN 2 : simuler la suite d’une scène pour raisonner dessus.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb" target="_blank" rel="noopener">Video-02-8-Modele-du-Monde-GLP-Python</a></p></div>
+<div class="nb-card"><p class="nb-step">Modèle du monde</p><p class="nb-what">PAN 2 : simuler la suite d’une scène pour raisonner dessus.</p><p class="nb-links"><a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-Python.ipynb" target="_blank" rel="noopener">Video-02-8-Modele-du-Monde-Python</a></p></div>
 
 </div>
 

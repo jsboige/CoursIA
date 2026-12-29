@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-24
+> REFERENCE — vivante — dernière révision 2026-12-28
 
 # Mapping des modèles OpenAI — génération courante (tranche 1, #14755)
 
@@ -164,7 +164,7 @@ L'organe `scripts/notebook_tools/check_obsolete_chat_model_outputs.py` la couvre
 | Classe | Attestations | Carnets |
 |---|---|---|
 | `EXECUTION` | 5 | **1** — `GenAI/RAG-et-Memoire-Semantique/RAG-07-KernelMemory-Quickstart-Python.ipynb` (cellule 2, sorties 0-4, `gpt-4o-mini`) |
-| `DOC_MENTION` | 15 | 3 — `GenAI/Security/Oversight/Security-01-Oversight-Scaling-Laws-Nim-Python.ipynb` (12), `GenAI/Texte/Texte-10-LocalLlama-Python.ipynb` (2), `SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb` (1) |
+| `DOC_MENTION` | 15 | 3 — `GenAI/Security/Oversight/Security-01-Oversight-Scaling-Laws-Nim-Python.ipynb` (12), `GenAI/Texte/Texte-10-Inference-LLM-Locale-Python.ipynb` (2), `SymbolicAI/ArgumentAnalysis/Argumentation-08-ExecutionRestitutionSurete/Argumentation-08b-Executor-Python.ipynb` (1) |
 | `DOC` déclarées | 0 | 1 carnet porte le marqueur sans attestation (`GenAI/Audio/03-Orchestration/Audio-03-3-Realtime-Voice-API-Python.ipynb`) |
 
 Les trois carnets de `DOC_MENTION` correspondent à des classes déjà déclarées côté source (D recherche comparative, F documentation, et une configuration imprimée) : le garde des sorties les voit comme advisory, ce qui est le comportement attendu.
