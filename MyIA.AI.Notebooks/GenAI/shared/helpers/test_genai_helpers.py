@@ -436,6 +436,35 @@ def test_resolve_explicit_base_url_wins_over_provider_guess(monkeypatch):
     assert cfg.model == gh.DEFAULT_OPENROUTER_MODEL
 
 
+@pytest.mark.parametrize("url", [
+    # Le motif fournisseur est dans le chemin, pas dans l'hote.
+    "https://exemple.invalid/openrouter.ai/api/v1",
+    "https://exemple.invalid/models.myia.io/v1",
+    # L'hote est un suffixe trompeur : le nom exact ne correspond pas.
+    "https://openrouter.ai.evil.invalid/api/v1",
+    "https://models.myia.io.evil.invalid/v1",
+    # Sous-domaine different : l'hote n'est pas le fournisseur.
+    "https://api.openrouter.ai/api/v1",
+])
+def test_resolve_base_url_provider_by_exact_host_only(monkeypatch, url):
+    _no_colab(monkeypatch)
+    _clear_key_env(monkeypatch)
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-openai")
+    monkeypatch.setenv("OPENAI_BASE_URL", url)
+    cfg = gh.resolve_openai_config()
+    assert cfg.provider == "openai"
+    assert cfg.base_url == url
+
+
+def test_resolve_base_url_provider_case_insensitive_host(monkeypatch):
+    _no_colab(monkeypatch)
+    _clear_key_env(monkeypatch)
+    monkeypatch.setenv("OPENAI_API_KEY", "sk-openai")
+    monkeypatch.setenv("OPENAI_BASE_URL", "https://MODELS.MYIA.IO/v1")
+    cfg = gh.resolve_openai_config()
+    assert cfg.provider == "relais"
+
+
 def test_resolve_explicit_model_wins_over_default(monkeypatch):
     _no_colab(monkeypatch)
     _clear_key_env(monkeypatch)

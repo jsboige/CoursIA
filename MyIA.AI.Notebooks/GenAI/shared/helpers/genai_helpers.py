@@ -12,6 +12,7 @@ from typing import Dict, List, Optional, Any
 from pathlib import Path
 from datetime import datetime
 import logging
+from urllib.parse import urlparse
 
 # Configuration logging
 def setup_genai_logging(level="INFO"):
@@ -168,6 +169,27 @@ def read_colab_secret(name):
     return None
 
 
+def _provider_from_base_url(base_url):
+    """Fournisseur d'une adresse declaree, par nom d'hote exact.
+
+    Comparaison sur `hostname` parse, jamais sur un sous-texte de l'adresse :
+    `https://exemple.invalid/openrouter.ai` ou `https://openrouter.ai.evil`
+    ne sont pas OpenRouter, et une cle ne doit pas etre route vers un
+    fournisseur sur la foi d'un motif trouve n'importe ou dans la chaine.
+    """
+    try:
+        if '://' not in base_url:
+            base_url = '//' + base_url
+        host = urlparse(base_url).hostname
+    except (ValueError, TypeError):
+        return 'openai'
+    if host == 'openrouter.ai':
+        return 'openrouter'
+    if host == 'models.myia.io':
+        return 'relais'
+    return 'openai'
+
+
 def _read_key(name):
     """Cherche une cle dans l'environnement puis dans les Secrets Colab."""
     value = os.getenv(name)
@@ -240,12 +262,7 @@ def resolve_openai_config(required=True, env=None):
         base_url = OPENROUTER_BASE_URL
         provider = 'openrouter'
     elif base_url:
-        if 'openrouter' in base_url.lower():
-            provider = 'openrouter'
-        elif 'models.myia.io' in base_url.lower():
-            provider = 'relais'
-        else:
-            provider = 'openai'
+        provider = _provider_from_base_url(base_url)
     else:
         base_url = None
         provider = 'openai'
