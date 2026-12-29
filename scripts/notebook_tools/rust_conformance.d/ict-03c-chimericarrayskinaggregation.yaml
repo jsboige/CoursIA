@@ -14,6 +14,7 @@
 # Empreinte des lignes de tolérance lues à la génération : 5fe7d4e45967204b
 #
 # Cellules non mesurées (motif relevé à la génération) :
+#   - c3_text: retirée à la main -- la cellule Python annonce le chargement du paquet `ict`, la cellule Rust annonce le portage de ses classes ; aucune valeur n'y est calculée.
 #   - c5_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35258, Tolerances, cellule 5) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée
 #   - c8: figure côté Python, 0 ligne(s) de son texte mesurée(s), 4 absente(s) ou différente(s) côté Rust : « graine 0 : sortedness 0.53 -> 0.62 (plateau), agregation finale -0.500 »
 #   - c10_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35258, Tolerances, cellule 10) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée
@@ -27,21 +28,6 @@
   csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03c-ChimericArraysKinAggregation-CSharp.ipynb
   rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03c-ChimericArraysKinAggregation-Rust.ipynb
   measures:
-    - id: c3_text
-      description: "Sortie de la cellule 3, texte identique au jumeau Python"
-      tolerance: 0
-      reference: python
-      sides:
-        python:
-          cell: 3
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
-        rust:
-          cell: 3
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
-        csharp:
-          absent: "La cellule C# 3 diffère du texte Python (ligne 1 : « algotypes disponibles : ('bubble', 'insertion') » contre « Algotypes : ('bubble', 'insertion') | package ict/ charge (S… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c5_text
       description: "Sortie de la cellule 5, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
       tolerance: 0
