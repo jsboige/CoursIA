@@ -16,7 +16,7 @@ Ce qui est decide ici
   `unpushed_commits:N`, `uncommitted_source_changes`,
   `untolerated_untracked:N`, `pr_open:#N`, `recent_activity:Xh`,
   `detached_on_main`, `no_pr_match`, `detached_no_match`,
-  `no_gh_unverifiable`) ;
+  `no_gh_unverifiable`, `contains_nested_worktree:<chemin>`) ;
 * la FENETRE « agent vivant » (#18494) et les MARQUEURS qui la portent
   (`content_on_main`, `content_on_main_by`, `content_preserved_by`) ;
 * la FORME du statut rendu (`WorktreeStatus`), une seule construction par
@@ -24,6 +24,9 @@ Ce qui est decide ici
   defaut ;
 * le SEUIL qui autorise le retrait archive d'un worktree a PR OUVERTE
   (`max_pr_open_days`) et l'age mesure qui le justifie.
+* la GARDE des worktree IMBRIQUES (#35287) -- post-pass PURE sur les
+  statuts de la ferme entiere : tout REMOVE dont le chemin contient celui
+  d'un autre worktree enregistre devient REFUSE.
 
 Ce qui reste dans l'organe
 --------------------------
@@ -694,3 +697,85 @@ def diagnose_worktree(wt_path: str, current_path: str,
     else:
         final_reason = "no_pr_match" if info["branch"] else "detached_no_match"
     return status("REFUSE", final_reason, ignored_cache=[])
+
+# --- la garde des worktrees IMBRIQUES (#35287) -------------------------------
+#
+# Un worktree enregistre peut vivre SOUS le chemin d'un autre -- le cas
+# courant est un worktree de cycle cree dans le `.tmp/` (gitignore) d'un
+# worktree parent. `git worktree remove <parent>` ne bloque pas sur du
+# contenu ignore : il vide le dossier recursivement, l'enfant compris. Le
+# verdict REFUSE de l'enfant ne protegeait donc rien.
+#
+# Mesure du 2026-12-28 (passe de 03:17:02Z) :
+#   REMOVED  D:/dev/CoursIA/.tmp/34019-symbolicai          pr=#34867(MERGED)
+#   REFUSE   D:/dev/CoursIA/.tmp/34019-symbolicai/.tmp/35056-mgs-tsp
+#            reason=pr_open:#35157
+# Le dossier de l'enfant a disparu avec celui du parent ; aucune
+# quarantaine ne le portait (le contenu ignore n'est pas archive).
+#
+# La garde est un POST-PASS sur les statuts de la passe : le diagnostic
+# d'UN worktree ne voit pas ses voisins, et l'imbrication est une relation
+# ENTRE deux chemins de la ferme. Elle est pure (aucune lecture) et
+# fail-CLOSED : tout verdict REMOVE dont le chemin contient le chemin d'un
+# autre worktree enregistre devient REFUSE, quel que soit le verdict de
+# cet autre -- l'enfant part par une passe ulterieure, le parent par
+# celle d'apres.
+
+#: Motif de refus d'un worktree qui contient un worktree enregistre. Le
+#: detail apres ':' est le chemin relatif de l'enfant sous le parent.
+MOTIF_CONTAINS_NESTED_WORKTREE = "contains_nested_worktree"
+
+
+def _path_segments(path: str) -> list:
+    """Segments d'un chemin de worktree, normalises pour la comparaison.
+
+    Separateurs unifies en '/', segments vides et '.' retires, cas
+    rabattue. La comparaison est insensible a la casse SUR TOUTE PLATEFORME :
+    sous Windows deux chemins qui ne different que par la casse designent le
+    meme dossier, et se tromper par exces ne fait qu'un REFUS de plus -- se
+    tromper par defaut detruirait l'enfant.
+    """
+    return [segment.lower()
+            for segment in path.replace("\\", "/").split("/")
+            if segment not in ("", ".")]
+
+
+def nested_worktree_relative(parent_path: str,
+                             other_path: str) -> Optional[str]:
+    """Chemin relatif de `other_path` sous `parent_path`, ou None.
+
+    Rend None quand les deux chemins sont egaux ou quand `other_path` n'est
+    pas sous `parent_path`. La comparaison est par SEGMENTS, jamais par
+    prefixe de chaine : `C:/ferme/wt` ne contient pas `C:/ferme/wt2`.
+    """
+    parent = _path_segments(parent_path)
+    other = _path_segments(other_path)
+    if len(other) <= len(parent):
+        return None
+    if other[:len(parent)] != parent:
+        return None
+    return "/".join(other[len(parent):])
+
+
+def refuse_nested_worktree_parents(statuses: list) -> list:
+    """Requalifie en REFUSE tout REMOVE dont le chemin contient un worktree.
+
+    Modifie les statuts EN PLACE et rend la meme liste : l'organe
+    l'appelle a la sortie de sa phase 6 (`_diagnose_worktrees`), avant
+    toute application. Seuls les verdicts REMOVE sont touches -- un
+    worktree deja refuse, ou le worktree courant, garde son motif, qui dit
+    mieux pourquoi il est protege.
+    """
+    for status in statuses:
+        if status.decision != "REMOVE":
+            continue
+        imbriques = sorted(
+            relatif
+            for autre in statuses if autre is not status
+            for relatif in [nested_worktree_relative(status.path, autre.path)]
+            if relatif is not None)
+        if imbriques:
+            status.decision = "REFUSE"
+            status.refusal_reason = (
+                f"{MOTIF_CONTAINS_NESTED_WORKTREE}:{imbriques[0]}")
+    return statuses

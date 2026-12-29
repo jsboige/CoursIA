@@ -59,3 +59,7 @@ contes indépendants pour des reprises partielles (`--from-pass`).
 Le catalogue `persona_catalog.json` est consommable par la passe P3 (contexte
 dramatique) et la passe de casting : champs `voice_register`, `prosody_defaults`,
 `emotional_arc` alignés sur `CharacterProfile` du schéma v4.
+
+## Comparer les profils de segmentation
+
+Les trois textes ne sollicitent pas le découpage de la même façon : *Le Horla* compte 1 503 paragraphes pour 251 fenêtres, tandis que *Mlle Fifi* en compte 1 090 pour 182. Les deux exemples donnent donc six paragraphes par fenêtre en moyenne, mais leurs dialogues diffèrent nettement : *Le Horla* aligne de longues séries de répliques préfixées par `--`, là où *Mlle Fifi* en use beaucoup moins, tout en marquant ses échanges par 483 guillemets ouvrants. Le conte synthétique, lui, fournit 21 paragraphes en 4 fenêtres et des répliques préfixées par `--`. Ces comptes décrivent la segmentation et les marqueurs typographiques, pas une attribution correcte des voix : celle-ci reste à examiner dans le contexte du récit.

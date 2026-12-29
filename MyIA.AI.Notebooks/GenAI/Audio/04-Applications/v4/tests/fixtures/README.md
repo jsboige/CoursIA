@@ -78,3 +78,7 @@ trois hypothèses ASR du banc (`tiny`, `large-v3`, `large-v3-turbo`). Il fixe
 les comptes de spans manquants par modèle pour
 `v4/p7_verify.py::_voted_missing_spans`. Aucune capture réseau ici : c'est un
 relevé de banc conservé tel quel.
+
+### La capture ne contient pas tout le signal
+
+Les vecteurs de 192 valeurs ont été retirés de la réponse capturée; les métadonnées de direction, de norme, de groupe et d’espace restent présentes pour tester le contrat de contrôle. La fixture établit donc la forme servie et les fenêtres publiées, mais elle ne permet pas de reconstruire les vecteurs ni de conclure à l’effet sonore d’un réglage. De même, `a0c_controls.json` conserve des hypothèses de reconnaissance et un texte de référence pour tester le vote d’omissions : ce relevé ne remplace pas l’écoute des rendus.

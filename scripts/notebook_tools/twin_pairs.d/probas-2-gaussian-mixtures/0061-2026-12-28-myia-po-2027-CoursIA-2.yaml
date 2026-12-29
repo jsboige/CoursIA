@@ -1,0 +1,9 @@
+date: '2026-12-28'
+by: myia-po-2027:CoursIA-2
+python_sha: 89b8e7f09009dc633d4582bb7ede84738133e3fe
+csharp_sha: 75c27f0aff8175417c6984df68079de300df246e
+content_python_sha: fb5e48768efd31a0176c0476418e6df841b0f5a21668ebc7a4893ddf664cd9bc
+content_csharp_sha: e1c7d97953dec6e13e7997944d160ca625853cf3c7ff1a477e881a4e9dfdf1ab
+reason: Re-baseline apres reparation Hermes 6527455864 (P1 prose PyMC-02b + P2 drift
+  des 6 paires)
+audit_kind: manual
