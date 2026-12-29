@@ -1,0 +1,19 @@
+date: '2026-12-27'
+by: myia-po-2024:CoursIA
+python_sha: e02cc7be31fb2f0c06c16367bac641e6946b7285
+csharp_sha: 8d2bb0489d4cf64bbb5b0418025f1a0c0f85f4b8
+content_python_sha: 4a2c413ed131833acb389731f2012c9c8e614b5eec05954f11c52a58a1f3c0d5
+content_csharp_sha: 4f5dc894d97a4ae1ac84f4da9e4ae69db5cf9d29b6bc6727e5388bac1db0bfea
+rust_sha: 91ec6763753d250147f26d3a73cd67a4ec23978f
+content_rust_sha: d41b9ffcd359331e8bd0b4caa9fb07d684cf478c16a1af0ad7c6296a7b31d12c
+reason: 'cote Python seul modifie (issue #35053) ; jumeaux inchanges depuis leur dernier
+  audit (mesure --fingerprint) ; lecture par la lane des sections d exercices de chaque
+  cote et releve de toutes leurs cellules d exercice, pas une relecture integrale
+  des jumeaux. Python : enonce de l exercice 5 (GenerousTitForTat) ajoute (cellule
+  77), cellule de travail de l exercice 4 ajoutee (cellule 76), cellule de travail
+  de l exercice 5 identique a main ; reexecution 30/30 cellules, 0 erreur. C# : trois
+  exercices propres (GenerousTitForTat y est l exercice 2), chacun avec son enonce
+  et sa cellule de travail (cellules 36 a 41). Rust : les memes cinq exercices que
+  le Python corrige, chacun avec son enonce et sa cellule de travail (exercices 4
+  et 5 aux cellules 90 a 93).'
+audit_kind: manual
