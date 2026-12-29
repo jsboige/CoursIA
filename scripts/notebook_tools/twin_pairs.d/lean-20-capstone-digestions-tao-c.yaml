@@ -2,6 +2,8 @@
   family: SymbolicAI/Lean
   python: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb
   csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Rust.ipynb
   parity_level: native-both
   known_differences:
     - "Enregistrement de livraison (myia-po-2028:claudish, harnais nb_coder stages 0-5) : portage C# de Lean-20-Capstone-Digestions-Tao-Python.ipynb. Execution reelle sur kernel .net-csharp : 5 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957)."
+    - "2026-12-29 (myia-ai-01:vllm, harnais nb_coder) : côté Rust ajouté, Lean-20-Capstone-Digestions-Tao-Rust.ipynb, 18 cellules dont 5 de code, toutes exécutées sous evcxr sans erreur. conformité : 7 mesure(s) dans rust_conformance.d/lean-20-capstone-digestions-tao.yaml. écarts et cellules non mesurées : c8_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35258, Tolerances, cellule 8) : invariants du carnet Rust : une ligne par carnet `.ipynb` présent dans le dossier, les mêmes colonnes et le même ordre que la source, les lacs externes triés sans doublon, le premier titre de chaque carnet"
