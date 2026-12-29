@@ -132319,9 +132319,9 @@ Les trois theses retenues donnent une lecture a trois niveaux :
 - **Ce qui est controle.** La section 2 lit 16 traces locales, 7 agents distincts et 19 roles distincts, et compare chaque ligne affichee des dix premieres traces et des classements aux valeurs Python recopiees dans son code : dans la sortie enregistree, les ecarts controles sont nuls.
 
 La parite est donc **mesuree** la ou le depot porte encore l'entree, **citee et controlee contre le bloc `outputs`** la ou la reference la fournit, et ses ecarts sont imprimes, jamais lisses.",,,,,,,,4c5f1f8ee3106537,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-10-Reflexion-Thurston-CSharp.ipynb,a59560e4,markdown,fr,5318a3fd6ef102ab,"**Issue de rattachement** : #20426, pli 1 de l'Origami #20404. Voir egalement l'EPIC Origami parente et l'instrument `scripts/lean/count_code_sorry.py` pour la these 1, `agent_tests/prover/baselines/traces` pour la these 2, et `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/` pour la these 3.
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-10-Reflexion-Thurston-CSharp.ipynb,a59560e4,markdown,fr,da46044bcbe5f8f0,"**Issue de rattachement** : #20426, pli 1 de l'Origami #20404. Voir egalement l'EPIC Origami parente et l'instrument `scripts/lean/count_code_sorry.py` pour la these 1, `agent_tests/prover/baselines/traces` pour la these 2, et `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` pour la these 3.
 
 ## Références et provenance
 
 Carnet de distillation reflexif issu du pli 1 de l'Epic Origami #20404 (issue #20426), grain `DEEP/notebook-python`.
-",,,,,,,,5318a3fd6ef102ab,,,,,,,,,,,,,,,
+",,,,,,,,da46044bcbe5f8f0,,,,,,,,,,,,,,,
