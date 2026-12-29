@@ -1,0 +1,11 @@
+date: '2026-12-28'
+by: myia-po-2025:CoursIA
+python_sha: c0962d9acce3564f7b310cbaefbd654f95be7873
+csharp_sha: 4fa787220137a18d26b7922170c7efd558300bce
+content_python_sha: 416c2dd6af68ef4424a9f7e33065586ffd68b3f36f278bbf60add02c5e1bb2d9
+content_csharp_sha: d795b14f1120b8de5e7d4602ecfa4533d8118dc22ac7d3459504fee4c06ed403
+reason: 'Ligne de navigation « Navigation — chapitre 05 » ajoutee a la cellule 0 Markdown
+  du cote Python (lien vers Constructeur-05, edition Python seule, sans jumeau C#
+  ni Rust) ; le cote C# garde sa navigation d''origine ; lecture des deux carnets
+  : code et sorties identiques a la base, seule cette cellule Markdown differe.'
+audit_kind: manual

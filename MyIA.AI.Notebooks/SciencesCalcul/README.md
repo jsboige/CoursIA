@@ -79,7 +79,7 @@ Par série, un carnet où Lean sert un sujet :
 - **Langlands** — [LANGLANDS-02-monstrous-moonshine-invariant-j-Python](Mathematiques/Langlands/LANGLANDS-02-monstrous-moonshine-invariant-j-Python.ipynb)
 - **Analyse** — [ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python](Mathematiques/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python.ipynb) · [ANALYSE-14-Euler-Navier-Stokes-Python](Mathematiques/Analyse/ANALYSE-14-Euler-Navier-Stokes-Python.ipynb)
 - **Géométrie** — [Geometry-05-Pont-Formel-Python](Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb)
-- **Jeu de la vie** — [GOL-04-Canons-Python](../SymbolicAI/Lean/JeuDeLaVie/GOL-04-Canons-Python.ipynb)
+- **Jeu de la vie** — [GOL-04-Canons-Python](Informatique/Automata/GOL-04-Canons-Python.ipynb)
 - **Galois** — [GALOIS-03-Probleme-Inverse-M23-Python](Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb)
 - **Théorie des jeux** — [GameTheory-08b-Lean-CombinatorialGames-Lean](../GameTheory/GameTheory-08b-Lean-CombinatorialGames-Lean.ipynb)
 - **Théorie de la décision** — [DecInfer-01c-Coherence-Lean](../Probas/DecisionTheory/DecInfer/DecInfer-01c-Coherence-Lean.ipynb)

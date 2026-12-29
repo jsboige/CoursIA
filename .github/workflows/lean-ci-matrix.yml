@@ -353,11 +353,11 @@ on:
       # build-threads "1" herite du #23247 : OOM d'elaboration sans cap.
       # La jambe target-coverage du wrapper n'est pas portee : cible "*",
       # ecart nul par construction (meme trancher que knot).
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lakefile.toml'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lean-toolchain'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/lakefile.toml'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/lake-manifest.json'
       # combinators_lean (lake dedie du pli 4 Origami #19742, grain B
       # #25061 -- confluence S/K/I par l'organe Relation.church_rosser,
       # 0 sorry de naissance, axiom target-modules "*", Mathlib epingle
@@ -719,11 +719,11 @@ on:
       # build-threads "1" herite du #23247 : OOM d'elaboration sans cap.
       # La jambe target-coverage du wrapper n'est pas portee : cible "*",
       # ecart nul par construction (meme trancher que knot).
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/**.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lakefile.lean'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lakefile.toml'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lean-toolchain'
-      - 'MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lake-manifest.json'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/**.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/lakefile.lean'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/lakefile.toml'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/lean-toolchain'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/lake-manifest.json'
       # combinators_lean (lake dedie du pli 4 Origami #19742, grain B
       # #25061 -- confluence S/K/I par l'organe Relation.church_rosser,
       # 0 sorry de naissance, axiom target-modules "*", Mathlib epingle

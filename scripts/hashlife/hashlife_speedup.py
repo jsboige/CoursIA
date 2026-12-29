@@ -77,7 +77,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 ORGAN_DIR = (
-    ROOT / "MyIA.AI.Notebooks" / "SymbolicAI" / "Lean" / "JeuDeLaVie" / "conway_lean" / "scripts"
+    ROOT / "MyIA.AI.Notebooks" / "SciencesCalcul" / "Informatique" / "Automata"
+    / "conway_lean" / "scripts"
 )
 ORGAN_FILE = ORGAN_DIR / "hashlife.py"
 
