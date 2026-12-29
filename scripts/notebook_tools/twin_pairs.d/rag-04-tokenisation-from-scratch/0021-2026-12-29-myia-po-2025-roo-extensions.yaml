@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-po-2025:roo-extensions
+python_sha: e553678024119b288eb93b39002d3bf021801b67
+csharp_sha: b18820f3679ca3d5f07fc27cc9cb11deae63a5cb
+content_python_sha: 454363e00fccfcfba96f4f83f2783be71e8a9a9b66eaefddd24229822d699318
+content_csharp_sha: 2ea3a8d7100523491725c3c4f623239bbd84e5564c6239a445b136f2369026a5
+rust_sha: 43812457c633eea0ae6ca2bc905c187f043cac65
+content_rust_sha: 95dd95cac055879127af56295ae757e0f307a38027d881a6966da88991967506
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [RAG-04-Tokenisation-From-Scratch-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb
+  (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté 23e9c355d54a
+  / contenu 32b0f5975e53 (attestation scripts/notebook_tools/twin_pairs.d/rag-04-tokenisation-from-scratch/0020-2026-12-22-myia-po-2025-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
