@@ -1,6 +1,6 @@
 # Évaluation approfondie des moteurs agentiques — ADK vs Semantic Kernel vs MS Agent Framework
 
-> REFERENCE — vivante — dernière révision 2026-12-25
+> REFERENCE — vivante — dernière révision 2026-12-29
 
 > Livrable de l'issue [#14499](https://github.com/jsboige/CoursIA/issues/14499) (mandat user 2026-09-23 : « Il faut analyser les 3 en profondeur »).
 > Protocole commun : 6 points (état de l'art, modes d'orchestration **exécutés**, déterminisme, couverture C#/Python, coût pour le dépôt, verdict par critère).
@@ -30,6 +30,7 @@
 | — | pt 6 verdict par critère | réservé à ai-01 + user |
 | T-c0520 (§7) | tranche 1 de #34061 — **cartographie SK → MAF, carnet par carnet** : table exhaustive des symboles Semantic Kernel utilises, avec la correspondance Agent Framework **verifiee par introspection** du paquet installe et son etat (`PRESENT` / `ABSENT` / `SANS_EQUIVALENT`) ; la volumetrie reste dans les colonnes de la table §7.3, regeneree par l'organe | livré (§7) |
 | T-c0421 (§2.2-§2.4) | tranche 5 de #34061 — **les trois pilotes du comparatif rejoues aux versions courantes** (Semantic Kernel **1.48.0**, Google ADK **2.17.1**) ; les faits d'API remeasures sur **les deux versions** de chaque moteur ; un fait du tableau §2.2 **refute**, un **avertissement** d'ADK 2.17.1 releve | livré (§2.2-§2.4) |
+| T-c0529 (§8) | tranche 6 de #34061 — **le passage de la série `ML/OrchestrationAgents` à google-adk 2.17.1** : le pin et la chaîne qui l'accompagne, le pin du job CI `adk-contracts` aligné sur cette chaîne, l'avertissement `context_cache_config` (releve, non corrigé), le rejeu des quatorze carnets et ce qui n'en est **pas** committé | livré (§8) |
 
 ## 2. Modes d'orchestration — exemples exécutés
 
@@ -141,7 +142,7 @@ Faits d'API mesurés sur ADK 2.8.0, **remeurés au 2026-12-25 sur les deux versi
 | `ProviderConfig` explicite | le pilote construit sa config OpenAI en clair (`provider`, `model`, `api_key` de `master.env`, `base_url` épinglé) : aucune écriture dans le `.env` du track, et les kwargs explicites `api_base`/`api_key` passés par `build_adk_model` priment sur le détournement `OPENAI_BASE_URL` du poste (même parade que T2). `drop_params=True` (posé par l'organe) absorbe les paramètres non supportés par le provider. | **inchangé** (`A6` : les cinq champs de la config sont les mêmes). |
 | Agent unique-parent | chaque exécution reconstruit ses agents (le pilote n'a qu'un orchestrateur, mais l'organe impose un parent unique par `Agent` — mesuré 2026-10-05 : `ValidationError: Agent X already has a parent`). | **inchangé** : le pilote reconstruit ses agents, le rejeu passe. |
 | Log bénin en chaîne partagée | à l'étape 2 de la chaîne C4, ADK journalise `Event from an unknown agent: analyseur` : l'événement de session partagée vient du Runner de l'étape 1 — informationnel, la chaîne complète et les mains sont correctes. | **toujours présent** en 2.17.1 — le log est reproductible à l'identique. |
-| **NOUVEAU** — cache de contexte absent sur l'application du track | — | **2.17.1 émet un avertissement** que 2.8.0 n'émettait pas : `App "track2_google_adk" can transfer between agents but has no context_cache_config. Every transfer swaps the system instruction and the tool set, so the request prefix changes and the whole prompt is re-sent uncached after each transfer.` Le champ **`context_cache_config` existe pourtant depuis 2.8.0** (`A5` : la classe `App` expose `name`, `root_agent`, `plugins`, `events_compaction_config`, `context_cache_config`, `resumability_config` dans les **deux** versions) : ce n'est donc pas une nouveauté de l'API, c'est une **recommandation nouvelle** d'ADK sur une capacité déjà disponible que le track n'exploite pas. **Ce n'est pas corrigé ici** : l'avertissement est sur le **stderr**, le stderr n'est **pas** committé (il porte des chemins de machine), et le correctif (poser `context_cache_config` sur l'application du track) relève de la **tranche 6** (remise à jour d'ADK dans la série), pas de cette tranche. |
+| **NOUVEAU** — cache de contexte absent sur l'application du track | — | **2.17.1 émet un avertissement** que 2.8.0 n'émettait pas : `App "track2_google_adk" can transfer between agents but has no context_cache_config. Every transfer swaps the system instruction and the tool set, so the request prefix changes and the whole prompt is re-sent uncached after each transfer.` Le champ **`context_cache_config` existe pourtant depuis 2.8.0** (`A5` : la classe `App` expose `name`, `root_agent`, `plugins`, `events_compaction_config`, `context_cache_config`, `resumability_config` dans les **deux** versions) : ce n'est donc pas une nouveauté de l'API, c'est une **recommandation nouvelle** d'ADK sur une capacité déjà disponible que le track n'exploite pas. **Ce n'est pas corrigé ici** : le correctif (poser `context_cache_config` sur l'application du track) **n'est pas dans cette tranche** ; il est **suivi par [#34653](https://github.com/jsboige/CoursIA/issues/34653)** — voir §8.3. L'avertissement, lui, **est** committé : il figure dans les sorties de `OA-12c` (l. 285) et de `OA-16` (l. 823), donc il est lisible dans le dépôt, et non cantonné à un journal de rejeu. |
 
 ### 2.5 Pilote SK — les quatre autres modes d'orchestration (séquentiel, concurrent, group chat, Magentic)
 
@@ -563,7 +564,7 @@ Sources des dates : API PyPI (`https://pypi.org/pypi/<paquet>/json`, date de pub
 | MAF (.NET) | `Microsoft.Agents.AI` / `.Workflows` | **1.27.0** | 2026-10-30 | 1.24.0 (2026-10-07) | 28 j |
 | ADK (Python) | `google-adk` | **2.13.0** | 2026-10-23 | 2.8.0 (2026-08-26) | 70 j |
 
-`VÉRIFIÉ` — également mesuré : le pin `google-adk==2.8.0` n'est pas propre aux pilotes, il est aussi celui du track pédagogique [`ML/OrchestrationAgents/requirements.txt`](../../MyIA.AI.Notebooks/ML/OrchestrationAgents/requirements.txt). **L'écart du pin pilote n'est donc pas un artefact d'évaluation : c'est l'état du cours lui-même**, et il porte sur 14 carnets.
+`VÉRIFIÉ` — également mesuré : le pin `google-adk==2.8.0` **n'est plus** celui du track pédagogique. La tranche 6 de [#34061](https://github.com/jsboige/CoursIA/issues/34061) a porté [`ML/OrchestrationAgents/requirements.txt`](../../MyIA.AI.Notebooks/ML/OrchestrationAgents/requirements.txt) à `google-adk==2.17.1` (§8.1) ; la version courante d'ADK n'est plus 2.13.0 non plus (§2.4). **L'écart du pin pilote n'est donc plus l'état du cours lui-même** : il est redevenu ce qu'il était — un artefact d'évaluation, les pilotes rejoués aux versions courantes (§2.2-§2.4) tournent désormais sur la même version que la série. Ce qui **reste** vrai, et que ce tableau ne dit pas : les quatorze carnets de la série ne sont **pas** tous committés avec des sorties produites sous 2.17.1 (§8.4), et le job CI `adk-contracts` installait encore 2.8.0 jusqu'à la présente tranche (§8.1).
 
 **La lecture qu'il faut faire de ce tableau, et celle qu'il ne faut pas faire.** Un seul pin est franchement vieux : **SK Python, 190 jours**. MAF est à **27 jours** de sa version courante — les pilotes MAF tournent sur une ligne récente, et l'écart avec la version courante est de **trois versions mineures**, pas d'une génération. ADK est à 70 jours (cinq versions mineures derrière). Une formulation du type « les pilotes tournent sur des versions de six mois, trois mois et deux mois et demi » serait donc **fausse pour MAF**, qui est le cas le plus favorable de la série.
 
@@ -1007,7 +1008,7 @@ python scripts/notebook_tools/sk_surface_census.py --root MyIA.AI.Notebooks --ma
 | `GenAI/SemanticKernel/SemanticKernel-91-Workbook-Template-Python.ipynb` | 7 | — | — | — | non |
 | `GenAI/Texte/Texte-10-LocalLlama-Python.ipynb` | 23 | `ChatCompletionAgent`, `ChatHistory`, `FunctionChoiceBehavior`, `InputVariable`, `KernelArguments`, `PromptTemplateConfig`, `kernel_function`, `semantic_kernel`, `semantic_kernel.agents`, `semantic_kernel.connectors`, `semantic_kernel.contents`, `semantic_kernel.functions`, `semantic_kernel.prompt_template` | `InputVariable`, `PromptTemplateConfig` | — | oui |
 | `GenAI/Texte/Texte-18-Semantic_Kernel_Plugins-Python.ipynb` | 12 | `ChatHistory`, `Kernel`, `KernelArguments`, `OpenAIChatCompletion`, `OpenAIPromptExecutionSettings`, `kernel_function`, `semantic_kernel`, `semantic_kernel.connectors`, `semantic_kernel.contents`, `semantic_kernel.functions` | `Kernel` | — | oui |
-| `QuantConnect/Python/QC-Py-44-Agent-Trading-Multi-LLM-Python.ipynb` | 19 | `AgentGroupChat`, `AuthorRole`, `ChatCompletionAgent`, `ChatMessageContent`, `OpenAIChatCompletion`, `SequentialSelectionStrategy`, `semantic_kernel.agents`, `semantic_kernel.connectors`, `semantic_kernel.contents` | — | — | oui |
+| `QuantConnect/Python/QC-Py-26c-Agent-Trading-Multi-LLM-Python.ipynb` | 19 | `AgentGroupChat`, `AuthorRole`, `ChatCompletionAgent`, `ChatMessageContent`, `OpenAIChatCompletion`, `SequentialSelectionStrategy`, `semantic_kernel.agents`, `semantic_kernel.connectors`, `semantic_kernel.contents` | — | — | oui |
 | `SciencesCalcul/Informatique/Compression/Compression-07b-Triage-LLM-Semantic-Kernel-Python.ipynb` | 27 | `ChatHistory`, `FunctionChoiceBehavior`, `Kernel`, `kernel_function`, `semantic_kernel.connectors`, `semantic_kernel.contents`, `semantic_kernel.functions` | `Kernel` | — | oui |
 | `SciencesCalcul/Informatique/Compression/Compression-09-Assemblage-LLM-Python.ipynb` | 13 | `ChatHistory`, `FunctionChoiceBehavior`, `Kernel`, `kernel_function`, `semantic_kernel.connectors`, `semantic_kernel.contents`, `semantic_kernel.functions` | `Kernel` | — | oui |
 | `SymbolicAI/ArgumentAnalysis/Argumentation-00-Setup-Tweety-Python.ipynb` | 5 | — | — | — | non |
@@ -1040,4 +1041,51 @@ python scripts/notebook_tools/sk_surface_census.py --root MyIA.AI.Notebooks --ma
 
 **Les deux prix sont mesurés** (tranches 2 et 3 de #34061, livrées le 2026-12-23 — PR #34102 pour Python, PR #34223 pour C#) : un carnet migré coûte **une réécriture de surface** (pas une traduction de lignes) **plus une exécution réelle** contre le vLLM du cluster (`http://127.0.0.1:5002/v1`, authentifié, modèles `qwen4-35b-a3b`, `qwen3.6-35b-a3b`, `swift-1.5-27b`, `muse-glimmer-15b-30b` au 2026-12-23) ; en `metadata.cost`, `cpu_min` 3 et `gpu_min` 0, **coût API nul** — le coût réel est le **temps GPU du service**, partagé avec les autres charges de la machine, pas une facture ; côté C#, l'exécution se fait sans erreur, avec des paquets NuGet réels épinglés (source : PR #34223). Ce que ces prix **ne** disent pas : le **temps d'horloge mur** des deux exécutions n'a pas été capturé dans les bodies des PR — c'est une donnée **non mesurée**, pas une donnée nulle, et elle reste à établir.
 
-**Ce qui reste à faire de #34061.** La tranche 5 (rejouer les trois pilotes du comparatif — T1 Process Framework, T2 handoff SK, T3 handoff ADK — aux **versions courantes** des moteurs) est **livrée par la présente PR** ; la tranche 6 (remettre à jour Google ADK dans `ML/OrchestrationAgents` et rejouer ses quatorze carnets) reste à faire ; le **plan daté** de la suite, tranche 4, est écrit dans l'issue #34061 (commentaire du 2026-12-23).
+## 8. Le passage de la série à google-adk 2.17.1
+
+Cette section décrit ce que le bump de la série pédagogique `ML/OrchestrationAgents` — de `google-adk 2.8.0` à `google-adk 2.17.1` — a changé, et ce qu'il n'a pas changé. Les sections anteriores décrivent l'état **antérieur** au bump ; les trois endroits qui en parlaient encore sont corrigés ici : §2.4 (l'avertissement `context_cache_config`), §5.1 (le pin du track) et la conclusion ci-dessous.
+
+### 8.1 Le pin, la chaîne, et le job CI qui ne les suivait pas
+
+`VÉRIFIÉ` — [`ML/OrchestrationAgents/requirements.txt`](../../MyIA.AI.Notebooks/ML/OrchestrationAgents/requirements.txt) porte la chaîne que la série installe (lecture sur `main`, commit `451018338da4`) :
+
+| Paquet | Pin de la série | Pin du job CI `adk-contracts` avant cette tranche |
+| --- | --- | --- |
+| `litellm` | 1.109.0 | 1.93.2 |
+| `openai` | 2.54.0 | 2.24.0 |
+| `google-adk` | **2.17.1** | 2.8.0 |
+| `pydantic` | 2.12.5 | 2.12.5 |
+
+Le job `adk-contracts` de [`.github/workflows/scripts-tests.yml`](../../.github/workflows/scripts-tests.yml) (bloc « Install dependencies ») annonçait « Exact pin chain of ML/OrchestrationAgents/requirements.txt » tout en installant la troisième colonne : depuis le bump, il testait une version que la série n'enseigne plus — et son propre commentaire le disait, ce qui en faisait une **affirmation fausse** du dépôt. La présente tranche aligne le job sur la chaîne de la série.
+
+`VÉRIFIÉ` — la chaîne passe sous 2.17.1 sans casser la surface que la série utilise : `google.adk.flows.llm_flows.auto_flow` et `google.adk.tools.TransferToAgentTool` sont présents, les **25 tests de contrat du runtime** (`utils/test_adk_runtime_contracts.py`) et les **32 tests de contrat des providers par défaut** (`config/test_providers.py`) passent, collections 25 et 32, au-dessus des planchers 18 et 30 que le job contrôle. Mesure du 2026-12-29, firsthand, env `coursia-ds-agents` (Python 3.13.18) portant exactement la chaîne ci-dessus : `25 passed, 1 warning in 9.04 s` et `32 passed in 0.15 s`. Le job CI tourne en Python 3.11 : c'est cette version-là qui tranche en CI.
+
+### 8.2 Ce que le bump ne déplace pas
+
+`VÉRIFIÉ` — §2.2-§2.4 l'a établi par rejeu : sous 2.17.1 comme sous 2.8.0, les faits A1 à A7 sont identiques, et le pilote T3 sort en exit 0 avec une trace **byte-identique** à la seule ligne de version. Le bump **ne déplace aucun fait d'API** ; il ajoute une seule chose, un avertissement.
+
+### 8.3 L'avertissement `context_cache_config` : relevé, non corrigé
+
+`VÉRIFIÉ` — 2.17.1 émet un avertissement que 2.8.0 n'émettait pas :
+
+```text
+App "track2_google_adk" can transfer between agents but has no context_cache_config. Every transfer swaps the system instruction and the tool set, so the request prefix changes and the whole prompt is re-sent uncached after each transfer. Set context_cache_config on the app to give each agent its own cache.
+```
+
+Trois faits à ne pas confondre :
+
+- **l'avertissement est committé** : il figure dans les sorties de `OA-12c` (l. 285) et de `OA-16` (l. 823) — il est lisible dans le dépôt, pas seulement dans un journal de rejeu ;
+- **le champ n'est pas nouveau** : `App` expose `context_cache_config` depuis 2.8.0 (fait `A5`, §2.4) — c'est une **recommandation** nouvelle sur une capacité déjà disponible, pas une API nouvelle ;
+- **le correctif n'est pas fait** : aucune occurrence de `context_cache_config` dans les modules de la série (`utils/`) — l'application du track ne le pose pas. Le correctif est **suivi par [#34653](https://github.com/jsboige/CoursIA/issues/34653)** et n'est pas dans cette tranche.
+
+### 8.4 Le rejeu des quatorze carnets — et ce qui n'en est pas committé
+
+`RAPPORTÉ` — tranche 6 (PR [#34652](https://github.com/jsboige/CoursIA/pull/34652), lane `myia-ai-01:CoursIA-2`, fusion `451018338da4`) : les quatorze carnets ont été rejoués sur le provider attesté par leurs propres sorties committées, **14/14 en rc=0, 0 erreur, 586 s**. La comparaison des sorties a relevé des cellules identiques, des reformulations et quelques décalages ; le résultat détaillé reste dans le rapport de rejeu de la tranche.
+
+`VÉRIFIÉ` — ce que le dépôt en garde : cette fusion ne modifie que **OA-12b** et **OA-12c** (les deux carnets dont la cellule d'introduction citait la version) ; les douze autres portent encore leurs sorties antérieures au bump. C'est la règle C.3 qui l'impose — on ne re-exécute et ne committe que les carnets dont une cellule de source a changé — **pas** un oubli. La conséquence se dit sans détour : **les sorties committées de la série ne sont pas toutes des sorties 2.17.1**.
+
+`RAPPORTÉ` — un point de vigilance reste ouvert : sous `litellm 1.109.0`, la cellule 29 de `OA-11` prend un chemin d'échec (« Max iterations atteint ») sur trois exécutions consécutives, alors que le carnet termine en rc=0 — la CI ne le voit pas. L'écart ne porte pas sur ADK (2.17.1 dans les deux cas) mais sur `litellm` (1.100.4 réussit). C'est le sujet de [#34653](https://github.com/jsboige/CoursIA/issues/34653), qui consigne également le correctif `context_cache_config` de §8.3 : les **deux résidus** de la tranche 6 y sont suivis.
+
+## 9. Ce qui reste à faire de #34061
+
+Les tranches 1 à 5 sont livrées (tableau « État du document » ci-dessus) ; la **tranche 6** — le passage de `ML/OrchestrationAgents` à google-adk 2.17.1 et le rejeu de ses quatorze carnets — est **livrée** (PR #34652, fusion `451018338da4`), et la **présente PR en complète la description** : cette section §8, le pin du job CI `adk-contracts` aligné sur la chaîne de la série, et le bloc `metadata.cost` du carnet C#, qui décrivait encore la cible Semantic Kernel. Restent **nommés**, hors de cette tranche : (1) le correctif `context_cache_config` (§8.3) et (2) la fragilité de la cellule 29 de `OA-11` — tous deux suivis par [#34653](https://github.com/jsboige/CoursIA/issues/34653) ; (3) la **re-exécution** des douze carnets dont aucune cellule de source n'a changé, que la règle C.3 dispense de rejouer mais dont les sorties committées restent antérieures au bump (§8.4). Le **plan daté** de la suite, tranche 4, est écrit dans l'issue #34061 (commentaire du 2026-12-23).
