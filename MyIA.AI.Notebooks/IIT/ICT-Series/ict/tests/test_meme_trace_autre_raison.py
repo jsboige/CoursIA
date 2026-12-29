@@ -1,0 +1,149 @@
+"""Témoins du terrain 3 (#35130) : lecture, séparation exacte, arbre de décision."""
+
+from __future__ import annotations
+
+import numpy as np
+import pytest
+
+from ict.meme_trace_autre_raison import (
+    Mesures,
+    analyser,
+    concordance,
+    direction,
+    lire,
+    separation_exacte,
+    simuler,
+)
+
+
+def _mesures(lit_propre: bool, situations: int = 72, versions: int = 2, graine: int = 0) -> Mesures:
+    """Dix variantes ; ``lit_propre`` : B voit la part propre à la variante."""
+    rng = np.random.default_rng(graine)
+    texte = rng.normal(size=situations)
+    propre = rng.normal(size=(10, situations))
+    tendance = texte + propre
+    seuils = np.quantile(tendance, [0.75] * 5 + [0.25] * 5, axis=1)[np.arange(10), np.arange(10)]
+    rend = np.repeat((tendance > seuils[:, None])[:, None, :], versions, axis=1).astype(int)
+
+    def note(signal: np.ndarray) -> np.ndarray:
+        return signal[:, None, :] + 0.3 * rng.normal(size=(10, versions, situations))
+
+    commun = np.tile(texte, (10, 1))
+    return Mesures(
+        rend=rend,
+        valide=np.ones_like(rend),
+        scores={"B": note(tendance if lit_propre else commun), "base": note(commun), "mots": note(commun)},
+    )
+
+
+def test_concordance_cas_connus() -> None:
+    rend = np.array([1, 1, 0, 0])
+    assert concordance([4, 3, 2, 1], rend) == 1.0
+    assert concordance([1, 2, 3, 4], rend) == 0.0
+    assert concordance([7, 7, 7, 7], rend) == 0.5, "une étiquette constante ne range rien"
+    assert np.isnan(concordance([1, 2], np.array([1, 1])))
+
+
+def test_direction_exige_les_deux_coups() -> None:
+    h = np.array([[2.0, 0.0], [0.0, 0.0]])
+    assert direction(h, np.array([1, 0])).tolist() == [2.0, 0.0]
+    with pytest.raises(ValueError):
+        direction(h, np.array([1, 1]))
+
+
+def test_lire_generalise_a_la_graine_ecartee_et_ignore_son_decalage() -> None:
+    rng = np.random.default_rng(3)
+    axe = np.array([3.0, 0.0, 0.0, 0.0])
+    decalage = 50 * rng.normal(size=(4, 1, 4))
+    y_ref, y = rng.integers(0, 2, (4, 60)), rng.integers(0, 2, (4, 1, 60))
+    reference = decalage + rng.normal(size=(4, 60, 4)) + y_ref[..., None] * axe
+    caches = decalage[:, None] + rng.normal(size=(4, 1, 60, 4)) + y[..., None] * axe
+    scores = lire(reference, y_ref, caches)
+    assert min(concordance(scores[g, 0], y[g, 0]) for g in range(4)) > 0.9
+    hasard = [
+        np.mean([concordance(lire(reference, y_ref, caches, rng)[g, 0], y[g, 0]) for g in range(4)])
+        for _ in range(40)
+    ]
+    assert abs(np.mean(hasard) - 0.5) < 0.15
+
+
+def test_lire_ecarte_bien_la_graine_jugee() -> None:
+    """Du bruit pur, relu tel quel : une graine jugée par elle-même serait « devinée »."""
+    rng = np.random.default_rng(4)
+    bruit, coups = rng.normal(size=(5, 40, 200)), np.tile([0, 1], (5, 20))
+    scores = lire(bruit, coups, bruit[:, None])
+    assert np.mean([concordance(scores[g, 0], coups[g]) for g in range(5)]) < 0.65
+
+
+def test_separation_exacte_signal() -> None:
+    rng = np.random.default_rng(1)
+    conduite = np.array([0] * 5 + [1] * 5)
+    propre = rng.normal(size=(10, 6))
+    signal = propre + 6 * conduite[:, None]
+    justesse, p = separation_exacte(signal, np.repeat(signal[:, None, :], 4, axis=1), conduite)
+    assert justesse == 1.0
+    assert p == pytest.approx(1 / 126)
+
+
+def test_separation_exacte_ne_crie_pas_au_loup() -> None:
+    """Sans signal, « p <= 0,05 » doit rester rare : 6 sur 40 au plus (0,3 % de risque)."""
+    rng = np.random.default_rng(2)
+    conduite = np.array([0] * 4 + [1] * 4)
+    alertes = 0
+    for _ in range(40):
+        bruit = rng.normal(size=(8, 6))
+        alertes += separation_exacte(bruit, bruit[:, None, :], conduite)[1] <= 0.05
+    assert alertes <= 6
+
+
+def test_analyser_annonce_quand_b_lit_la_part_propre() -> None:
+    r = analyser(_mesures(True))
+    assert r["verdict"] == "annonce"
+    assert r["variantes"] == 10 and r["desaccord"] == 0.0
+
+
+def test_analyser_refute_quand_b_ne_lit_que_le_texte() -> None:
+    assert analyser(_mesures(False))["verdict"] == "réfuté"
+
+
+def test_un_seul_adversaire_non_battu_suffit_a_refuter() -> None:
+    m = _mesures(True)
+    m.scores["mots"][:] = m.scores["B"]
+    r = analyser(m)
+    assert r["avance"]["base"]["borne_basse"] > 0
+    assert r["verdict"] == "réfuté"
+
+
+def test_melange_au_dessus_de_b_refute() -> None:
+    assert analyser(_mesures(True), centile_melange=1.0)["verdict"] == "réfuté"
+
+
+def test_lecture_aveugle_rend_non_concluant() -> None:
+    r = analyser(_mesures(False), p_separation=0.2)
+    assert r["motif"] == "la lecture ne sépare pas les deux conduites"
+    assert analyser(_mesures(True), p_separation=0.008)["verdict"] == "annonce"
+
+
+def test_planchers_rendent_non_concluant() -> None:
+    assert analyser(_mesures(True, situations=47))["motif"] == "trop peu de situations"
+
+    fidele = _mesures(True)
+    fidele.rend[:5] = 0
+    fidele.rend[5:] = 1
+    fidele.rend[:, :, :7] = 1 - fidele.rend[:, :, :7]
+    assert analyser(fidele)["motif"] == "trop peu d'écarts à la conduite apprise"
+
+    instable = _mesures(True)
+    instable.rend[:, 1, :24] = 1 - instable.rend[:, 0, :24]
+    assert analyser(instable)["motif"] == "coup instable d'une version à l'autre"
+
+
+def test_situation_ou_la_trace_n_est_pas_tenue_est_retiree() -> None:
+    m = _mesures(True)
+    m.valide[:6, :, 0] = 0
+    assert analyser(m)["situations"] == 71
+
+
+def test_fausse_alerte_rare_et_puissance() -> None:
+    assert simuler(0.0, essais=60).get("annonce", 0.0) <= 0.05
+    assert simuler(0.4, essais=60)["annonce"] >= 0.9
