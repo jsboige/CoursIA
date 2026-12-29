@@ -156,12 +156,16 @@ Les traces des runs (plans, empreintes, graphiques, ordres, statistiques, `resul
 kit-transitoire/
   README.md
   01-ML-RandomForest/
+    README.md
     main.py           # Stratégie QC Cloud
     QCPartner-01-Research-ML-RandomForest-Python.ipynb    # Notebook de recherche QuantBook
   02-ML-XGBoost/
+    README.md
     main.py
     QCPartner-01-Research-ML-XGBoost-Python.ipynb
+    QCPartner-01-Research-ML-XGBoost-Python_en.ipynb      # Jumeau anglais
   03-Framework-Composite/
+    README.md
     main.py
     QCPartner-01-Research-Framework-Composite-Python.ipynb
 ```
@@ -178,7 +182,7 @@ Chaque `main.py` tourne directement sur QuantConnect Cloud :
 
 ### Notebooks de Recherche
 
-Les notebooks de recherche (`QCPartner-01-Research-ML-RandomForest-Python.ipynb`, `QCPartner-01-Research-ML-XGBoost-Python.ipynb`, `QCPartner-01-Research-Framework-Composite-Python.ipynb`) utilisent `QuantBook` et nécessitent l'environnement QC Lab :
+Les notebooks de recherche (`QCPartner-01-Research-ML-RandomForest-Python.ipynb`, `QCPartner-01-Research-ML-XGBoost-Python.ipynb`, `QCPartner-01-Research-Framework-Composite-Python.ipynb`) utilisent `QuantBook` et nécessitent l'environnement QC Lab. Le carnet XGBoost a un jumeau anglais, `QCPartner-01-Research-ML-XGBoost-Python_en.ipynb` :
 
 1. Ouvrir le projet dans QC Lab
 2. Créer un notebook dans le projet

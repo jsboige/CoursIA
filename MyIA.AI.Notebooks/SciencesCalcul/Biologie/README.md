@@ -159,7 +159,7 @@ Ajoutons une liaison directe de l’extérieur présent vers l’intérieur pré
 Vous pouvez lire les résultats dans les carnets ou les reproduire sur CPU. Depuis la racine du dépôt, ces commandes préparent un noyau Python pour Dynamiques, Structures et Séquences dans un shell Bash.
 
 ```bash
-python -m venv .venv-biomedecine
+python -m venv .venv-biomedecine   # python3 si la commande python n'existe pas
 source .venv-biomedecine/bin/activate
 python -m pip install jupyterlab ipykernel numpy scipy matplotlib biopython brian2 dit
 python -m ipykernel install --user --name coursia-biomedecine --display-name "Python — Bio & Médecine"
