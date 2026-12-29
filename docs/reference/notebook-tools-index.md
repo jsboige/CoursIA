@@ -1,20 +1,22 @@
-<!-- FICHIER GENERE par scripts/notebook_tools/notebook_tools_index.py -- ne pas editer a la main. -->
+<!-- FICHIER GÉNÉRÉ par scripts/notebook_tools/notebook_tools_index.py -- ne pas éditer à la main. -->
 
 # Index des outils de `scripts/notebook_tools`
 
-Page derivee : elle est regeneree par `python scripts/notebook_tools/notebook_tools_index.py --write`, puis `--check` (exit 1 des que la page et l'arbre divergent). Elle est livree par le cron `derived-pages-cron.yml`, jamais par une PR de contenu.
+**Méthode.** « Cité par (CI) » compte les fichiers de `.github/workflows`, `scripts/ci/` et `.pre-commit-config.yaml` dont le texte contient le nom de l'outil — une mention dans un commentaire compte : c'est une citation, pas un câblage effectif. « Appelé par (autres outils) » compte les autres outils du dossier dont le texte contient l'identifiant de l'outil (un import, le plus souvent).
 
-Elle repond a la remarque du mainteneur du 29/12 sur #35651 : un controle CI qui vire au rouge nomme un script que ni l'agent ni le lecteur ne pouvait trouver. Les deux catalogues (`scripts/notebook_tools/README.md` et `docs/reference/scripts-reference.md`) en donnent une version courte et choisie ; cette page est la version exhaustive et mecanique.
+Page dérivée : elle est régénérée par `python scripts/notebook_tools/notebook_tools_index.py --write`, puis `--check` (exit 1 dès que la page et l'arbre divergent). Elle est livrée par le cron `derived-pages-cron.yml`, jamais par une PR de contenu.
+
+Elle répond à la remarque du mainteneur du 29/12 sur #35651 : un contrôle CI qui vire au rouge nomme un script que ni l'agent ni le lecteur ne pouvait trouver. Les deux catalogues (`scripts/notebook_tools/README.md` et `docs/reference/scripts-reference.md`) en donnent une version courte et choisie ; cette page est la version exhaustive et mécanique.
 
 ## Couverture
 
 - Outils de premier niveau : **349**
-- Dont appeles par au moins un controle CI : **213**
-- Sans docstring (mentionne comme tels, jamais effaces) : **0**
+- Dont cités par au moins un contrôle CI : **213**
+- Sans docstring (mentionnés comme tels, jamais effacés) : **0**
 
 ## Table des outils
 
-| Outil | Role (1re ligne de la docstring) | Appele par (CI) | Appele par (autres outils) |
+| Outil | Rôle (1re ligne de la docstring) | Cité par (CI) | Appelé par (autres outils) |
 |---|---|---|---|
 | `accents_canonical_cure.py` | Correction canonique des accents francais (#26364, tranche T7) — couche PURE. | aucun | aucun |
 | `audit_c1_c3.py` | Repo-wide C.1 + C.3 audit for pedagogical notebooks. | aucun | `scripts/notebook_tools/check_c2_compliance.py`, `scripts/notebook_tools/notebook_lint.py`, `scripts/notebook_tools/scan_cell_ordering.py` |

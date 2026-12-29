@@ -28,7 +28,7 @@ Le dossier `scripts/notebook_tools/` compte 349 outils de premier niveau (mesure
 29/12/2026) : la
 version exhaustive et mécanique est la page générée
 [`notebook-tools-index.md`](notebook-tools-index.md) (une ligne par outil : rôle,
-contrôle CI qui l'appelle ; régénérée par
+fichiers de CI qui citent son nom ; régénérée par
 `python scripts/notebook_tools/notebook_tools_index.py --write`, vérifiée par
 `--check`). La liste ci-dessous est l'autre moitié : les **outils qu'un agent
 lance lui-même**, avec la commande telle que `--help` la rend (relue le

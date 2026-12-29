@@ -77,10 +77,30 @@ def test_reference_ci_nommee_et_absence_explicite(tmp_path: Path) -> None:
     )
     page, stats = nti.render(tmp_path)
 
-    assert "garde.yml" in page, "le controle CI qui appelle l outil doit etre nomme"
-    assert stats["appeles_par_ci"] == 1
-    # L'outil sans appel CI porte la mention explicite.
+    assert "garde.yml" in page, "le fichier de CI qui cite l outil doit etre nomme"
+    assert stats["cites_par_ci"] == 1
+    # L'outil sans citation CI porte la mention explicite.
     assert nti.NO_CALLER in page
+
+
+# ---------------------------------------------------------------------------
+# 3 bis. Une mention dans un commentaire est une CITATION, pas un cablage
+#        effectif -- la colonne le dit et la page le note (relecture #35685)
+# ---------------------------------------------------------------------------
+def test_mention_dans_un_commentaire_est_comptee_comme_citation(tmp_path: Path) -> None:
+    _build_tree(tmp_path)
+    workflows = tmp_path / ".github" / "workflows"
+    workflows.mkdir(parents=True)
+    (workflows / "garde.yml").write_text(
+        "# avec_doc.py mentioned only in a comment\n",
+        encoding="utf-8",
+    )
+    page, stats = nti.render(tmp_path)
+
+    assert stats["cites_par_ci"] == 1, "une mention dans un commentaire compte"
+    assert "| Cité par (CI) |" in page, "la colonne est renommee"
+    assert "Appelé par (CI)" not in page, "l ancien nom promis un cablage effectif"
+    assert "une mention dans un commentaire" in page, "la methode est ecrite"
 
 
 # ---------------------------------------------------------------------------

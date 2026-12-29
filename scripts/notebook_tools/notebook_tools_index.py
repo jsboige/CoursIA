@@ -10,9 +10,10 @@ Une ligne par outil de premier niveau (les `.py` du dossier, hors nom commencant
 par `_`), avec :
 
 * le role -- premiere ligne de la docstring du module ;
-* le controle CI qui l'appelle (workflow, `scripts/ci/`, pre-commit), ou
-  `aucun` ;
-* les autres outils du dossier qui l'importent.
+* les fichiers de CI qui citent son nom (workflow, `scripts/ci/`, pre-commit),
+  ou `aucun` -- une mention dans un commentaire compte : c'est une citation,
+  pas un cablage effectif (relecture #35685) ;
+* les autres outils du dossier dont le texte contient son identifiant.
 
 Controle negatif : un outil SANS docstring n'est jamais absent de la page -- il
 apparait avec la mention `(pas de docstring)`. Une page qui perdrait des lignes
@@ -199,7 +200,7 @@ def render(root: Path) -> tuple[str, dict[str, int]]:
 
     rows: list[tuple[str, str, str, str]] = []
     without_doc = 0
-    called_by_ci = 0
+    cited_by_ci = 0
     for tool in tools:
         role = first_docstring_line(tool)
         if role is None:
@@ -207,7 +208,7 @@ def render(root: Path) -> tuple[str, dict[str, int]]:
             without_doc += 1
         ci_refs = ci_hits.get(tool.name, [])
         if ci_refs:
-            called_by_ci += 1
+            cited_by_ci += 1
         rows.append(
             (
                 tool.name,
@@ -218,33 +219,40 @@ def render(root: Path) -> tuple[str, dict[str, int]]:
         )
 
     lines = [
-        "<!-- FICHIER GENERE par scripts/notebook_tools/notebook_tools_index.py"
-        " -- ne pas editer a la main. -->",
+        "<!-- FICHIER GÉNÉRÉ par scripts/notebook_tools/notebook_tools_index.py"
+        " -- ne pas éditer à la main. -->",
         "",
         "# Index des outils de `scripts/notebook_tools`",
         "",
-        "Page derivee : elle est regeneree par "
+        "**Méthode.** « Cité par (CI) » compte les fichiers de "
+        "`.github/workflows`, `scripts/ci/` et `.pre-commit-config.yaml` dont le "
+        "texte contient le nom de l'outil — une mention dans un commentaire "
+        "compte : c'est une citation, pas un câblage effectif. « Appelé par "
+        "(autres outils) » compte les autres outils du dossier dont le texte "
+        "contient l'identifiant de l'outil (un import, le plus souvent).",
+        "",
+        "Page dérivée : elle est régénérée par "
         "`python scripts/notebook_tools/notebook_tools_index.py --write`, "
-        "puis `--check` (exit 1 des que la page et l'arbre divergent). "
-        "Elle est livree par le cron `derived-pages-cron.yml`, jamais par une "
+        "puis `--check` (exit 1 dès que la page et l'arbre divergent). "
+        "Elle est livrée par le cron `derived-pages-cron.yml`, jamais par une "
         "PR de contenu.",
         "",
-        "Elle repond a la remarque du mainteneur du 29/12 sur #35651 : un "
-        "controle CI qui vire au rouge nomme un script que ni l'agent ni le "
+        "Elle répond à la remarque du mainteneur du 29/12 sur #35651 : un "
+        "contrôle CI qui vire au rouge nomme un script que ni l'agent ni le "
         "lecteur ne pouvait trouver. Les deux catalogues "
         "(`scripts/notebook_tools/README.md` et "
         "`docs/reference/scripts-reference.md`) en donnent une version courte "
-        "et choisie ; cette page est la version exhaustive et mecanique.",
+        "et choisie ; cette page est la version exhaustive et mécanique.",
         "",
         "## Couverture",
         "",
         f"- Outils de premier niveau : **{len(tools)}**",
-        f"- Dont appeles par au moins un controle CI : **{called_by_ci}**",
-        f"- Sans docstring (mentionne comme tels, jamais effaces) : **{without_doc}**",
+        f"- Dont cités par au moins un contrôle CI : **{cited_by_ci}**",
+        f"- Sans docstring (mentionnés comme tels, jamais effacés) : **{without_doc}**",
         "",
         "## Table des outils",
         "",
-        "| Outil | Role (1re ligne de la docstring) | Appele par (CI) | Appele par (autres outils) |",
+        "| Outil | Rôle (1re ligne de la docstring) | Cité par (CI) | Appelé par (autres outils) |",
         "|---|---|---|---|",
     ]
     for name, role, ci_refs, tool_refs in rows:
@@ -253,7 +261,7 @@ def render(root: Path) -> tuple[str, dict[str, int]]:
 
     stats = {
         "outils": len(tools),
-        "appeles_par_ci": called_by_ci,
+        "cites_par_ci": cited_by_ci,
         "sans_docstring": without_doc,
     }
     return "\n".join(lines), stats
@@ -278,7 +286,7 @@ def main(argv: list[str] | None = None) -> int:
         out.write_text(page, encoding="utf-8", newline="\n")
         print(
             f"ecrit {out.relative_to(root)} : {stats['outils']} outils, "
-            f"{stats['appeles_par_ci']} appeles par un controle CI, "
+            f"{stats['cites_par_ci']} cites par un controle CI, "
             f"{stats['sans_docstring']} sans docstring"
         )
         return 0
@@ -291,7 +299,7 @@ def main(argv: list[str] | None = None) -> int:
         if committed == page:
             print(
                 f"CONFORME : {out.relative_to(root)} -- {stats['outils']} outils, "
-                f"{stats['appeles_par_ci']} appeles par un controle CI, "
+                f"{stats['cites_par_ci']} cites par un controle CI, "
                 f"{stats['sans_docstring']} sans docstring"
             )
             return 0

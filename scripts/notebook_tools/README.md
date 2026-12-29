@@ -37,7 +37,7 @@ Le tableau ci-dessus est **choisi** ; il ne couvre pas les 349 outils du dossier
 du 29/12/2026). La
 version exhaustive et mécanique est la page générée
 [`docs/reference/notebook-tools-index.md`](../../docs/reference/notebook-tools-index.md)
-(une ligne par outil : rôle, contrôle CI qui l'appelle, regeneration par
+(une ligne par outil : rôle, fichiers de CI qui citent son nom, régénération par
 `python scripts/notebook_tools/notebook_tools_index.py --write`). Cette liste-ci
 est l'autre moitié : les outils qu'un agent lance **lui-même**, avec la commande
 telle que `--help` la rend (relue le 29/12/2026).
