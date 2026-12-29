@@ -7,7 +7,7 @@ par le systeme -- mais le couple (pid, **naissance**).
 
 Discriminants :
 
-- ``test_la_naissance_du_processus_courant_est_proche_de_maintenant`` : la
+- ``test_la_naissance_est_reelle_et_descrit_un_processus_vivant`` : la
   mesure est reelle et utilisable (elle sert de preuve) ;
 - ``test_une_naissance_differente_refuse_le_pid`` : le cas du pid RECYCLE
   -- la preuve manque, donc le pid n'est pas attribue ;
@@ -26,6 +26,7 @@ Ou via pytest :
 """
 
 import os
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -36,20 +37,46 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import lean_exec_pids as pids  # noqa: E402
 
 
-def test_la_naissance_du_processus_courant_est_proche_de_maintenant():
+def test_la_naissance_est_reelle_et_descrit_un_processus_vivant():
     """La mesure de la naissance est REELLE : elle est la preuve.
 
     Sans elle, aucun pid ne pourrait etre attribue a un run, et le
     nettoyage devrait tuer tout ce qu'il trouve.
+
+    Le temoin est un processus JUSTE cree : sa naissance doit tomber dans
+    l'intervalle de sa creation. La mesure ne vaut pas « proche de
+    maintenant » pour le processus courant -- une session longue l'a lance
+    il y a longtemps, et l'ecart ne dirait rien de la qualite de la mesure.
     """
     mesure = pids.birth(os.getpid())
     assert mesure is not None, (
         "la naissance du processus courant n'est pas mesurable : la preuve "
         "d'appartenance des pid ne peut pas etre etablie")
-    ecart = abs(time.time() - mesure)
-    assert ecart < 300.0, (
-        f"naissance mesuree a {ecart:.0f} s de l'instant courant : la mesure "
-        "ne decrit pas ce processus")
+    assert mesure <= time.time() + pids.TOLERANCE_S, (
+        "la naissance mesuree est dans le futur : la mesure ne decrit pas "
+        "ce processus")
+
+    avant = time.time()
+    enfant = subprocess.Popen(
+        [sys.executable, "-c", "import time; time.sleep(30)"],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        **({"start_new_session": True} if os.name != "nt"
+           else {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}),
+    )
+    try:
+        naissance_enfant = pids.birth(enfant.pid)
+        assert naissance_enfant is not None, (
+            "la naissance d'un processus vivant n'est pas mesurable : la "
+            "preuve d'appartenance des pid ne peut pas etre etablie")
+        assert avant - pids.TOLERANCE_S <= naissance_enfant <= time.time() + pids.TOLERANCE_S, (
+            f"naissance de l'enfant ({naissance_enfant}) hors de l'intervalle "
+            "de sa creation : la mesure ne decrit pas le processus")
+    finally:
+        enfant.terminate()
+        try:
+            enfant.wait(timeout=10)
+        except subprocess.TimeoutExpired:  # pragma: no cover
+            enfant.kill()
 
 
 def test_la_naissance_d_un_pid_inexistant_rend_none():

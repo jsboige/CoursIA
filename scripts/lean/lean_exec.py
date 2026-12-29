@@ -2877,19 +2877,34 @@ def doctor(as_json: bool = False) -> int:
     return EXIT_OK
 
 
-def _kill_run_tree(pid: int, naissance: float | None = None) -> str:
+def _attribue(pid: int, naissance: float | None) -> bool:
+    """Le pid enregistre est-il encore le NOTRE processus ?
+
+    La preuve d'appartenance est le couple (pid, naissance) : un pid RECYCLE
+    (le systeme l'a attribue a un autre processus depuis la mort du notre) ne
+    nous appartient plus (#31773). Le controle est fail-closed : une naissance
+    mesurable qui ne correspond pas vaut refus, et une naissance INCONNUE
+    (ancien record, ecrit avant la preuve) laisse le comportement d'avant.
+
+    Le controle vit ici, chez l'appelant qui decide de tuer : une porte
+    posee plus bas, dans la suppression, pourrait etre contournee par un
+    double de test, et le refus doit etre VISIBLE (un echec annonce), pas
+    un simple silence."""
+    if naissance is None:
+        return True
+    return pids.meme_processus(pid, naissance, strict=True)
+
+
+def _kill_run_tree(pid: int) -> str:
     """Tue l'arbre du pid enregistre. Retourne 'killed' | 'already_dead' |
     'failed: <cause>'. Le pid ne vient JAMAIS d'un scan de table de processus :
     uniquement du run record (spec #15666 case 8 — on n'arrete pas un travail
     non possede par l'organe).
 
-    Un pid RECYCLE (le systeme l'a attribue a un autre processus depuis la
-    mort du notre) n'est PAS tue : la preuve d'appartenance est le couple
-    (pid, naissance), et la naissance ne correspond plus (#31773)."""
+    L'appropriation du pid est verifiee par l'appelant (`_attribue`) : ce
+    qui tue, c'est la decision du superviseur, pas le geste."""
     if not pid_alive(pid):
         return "already_dead"
-    if not pids.meme_processus(pid, naissance, strict=True):
-        return "failed: pid non attribue (naissance differente)"
     try:
         if os.name == "nt":
             # /T arbre entier, /F force : l'urgence n'a pas de phase gracieuse.
@@ -3061,7 +3076,13 @@ def emergency_stop(run_ids: list[str], confirm: bool, as_json: bool) -> int:
     stopped, failed = [], []
     if confirm:
         for entry in to_stop:
-            outcome = _kill_run_tree(entry["pid"], entry.get("pid_birth"))
+            if not _attribue(entry["pid"], entry.get("pid_birth")):
+                # PID recycle : le pid enregistre n'est plus notre processus.
+                # On ne le touche pas, et on ANNONCE le refus (fail-closed).
+                failed.append({**entry, "error":
+                               "pid non attribue (naissance differente)"})
+                continue
+            outcome = _kill_run_tree(entry["pid"])
             if outcome == "killed":
                 # Le superviseur vivant retirera lui-meme son record ; le
                 # retirer ici aussi est idempotent et couvre le superviseur
