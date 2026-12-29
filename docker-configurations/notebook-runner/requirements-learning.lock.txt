@@ -4,7 +4,7 @@
 # manifeste consolide du pli 1.1 (#27544). L'image installe CE fichier :
 # versions exactes et empreintes, aucune resolution a l'execution.
 #
-# manifeste-dependances.json sha256 : b84b283c61c35b8ae9a531f07295ff665d3aba0d7b4699ccbd5aceb249c83ef8
+# manifeste-dependances.json sha256 : 46df261ba47d9aaed20c5b7f00c69fb1ac2fe6df9649d1f049c9c60ddcbaa7b9
 # requirements-learning.txt   sha256 : 9d88a6a686a219e10aef7307a41ec5d9659fcfd39853f191e3d2d93856016157
 #
 # Ces empreintes sont mesurees sur la forme **versionnee** (LF) des sources.
@@ -14,7 +14,7 @@
 # `.gitattributes` (`text eol=lf` sur le manifeste et les deux fichiers de
 # l'image) ecarte l'ecart : le working tree porte les memes octets que le
 # blob, sur Linux comme sur Windows. Le digest du manifeste ci-dessus est
-# donc celui du blob versionne (mesure du 2026-12-28).
+# donc celui du blob versionne (mesure du 2026-12-29).
 #
 # Commande de regeneration (dans docker-configurations/notebook-runner/) :
 #   python ../../scripts/notebook_tools/curriculum/emit_learning_requirements.py --write --uv-input .tmp/req-uv.txt
@@ -50,6 +50,21 @@
 #     `requests` vient de PyPI : les deux pins sont mesurables sur ce
 #     verrou (mesure du 2026-12-21 ; le pin de torch a evolue depuis le
 #     verrou du 2026-11-30, 2.15.0+cpu -> 2.16.0+cpu, celui de requests non).
+#
+# Ce qui change par rapport au verrou du 2026-12-28 (main, 508 epinglages) :
+# Mesure du 2026-12-29, comparaison des epinglages (508 -> 508) :
+#   - **aucun epinglage ne bouge** : 0 ajoute, 0 retire, 0 version
+#     changee ; le corps du verrou est identique ligne a ligne. La
+#     resolution uv est rejouee sur la projection regeneree, en gardant
+#     les versions du verrou precedent (fichier de sortie existant,
+#     sans `--upgrade`).
+#   - la projection est inchangee (133 / 137 paquets du manifeste
+#     consolide ; empreinte `requirements-learning.txt` identique) : le
+#     manifeste ne differe que par deux chemins de carnets renommes
+#     dans `needs.gpu_notebooks` (Image-02-3 et Image-03-3, #31805 /
+#     #34916).
+#   - l'empreinte du manifeste ci-dessus est celle du blob de la branche
+#     de cette PR ; sur `main` avant fusion, elle valait b84b283c... .
 #
 # Ce qui change par rapport au verrou du 2026-12-26 (main, 508 epinglages) :
 # Mesure du 2026-12-28, comparaison des epinglages (508 -> 508) :
