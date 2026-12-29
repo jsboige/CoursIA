@@ -52,9 +52,9 @@ sys.path.insert(0, str(REPO_ROOT / "scripts" / "notebook_tools"))
 import twin_parity_verify_sha as tv  # noqa: E402
 
 #: Les chemins sont ceux du registre (prefixes reels des paires Python/C#).
-PY = "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb"
-CS = "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-CSharp.ipynb"
-RS = "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Rust.ipynb"
+PY = "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-Python.ipynb"
+CS = "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-CSharp.ipynb"
+RS = "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-Rust.ipynb"
 
 #: Les empreintes enregistrees : un git blob SHA fait 40 caracteres, une
 #: empreinte de contenu (SHA-256 metadata-immune) en fait 64.
@@ -73,7 +73,7 @@ def _pair(**extra) -> dict:
     """Une entree de registre minimale, completee par les fixtures."""
     pair = {
         "name": "3.4d-Fourier-Features-Biais-Spectral C#",
-        "family": "ML/DataScienceWithAgents/03-Deep-Learning",
+        "family": "ML/ApprentissageProfond",
         "python": PY,
         "csharp": CS,
         "parity_level": "semantic",
@@ -533,7 +533,7 @@ def test_le_verdict_rend_les_cles_dans_le_meme_ordre():
 def test_le_verdict_reporte_le_nom_et_la_derniere_attestation():
     verdict = _verdict()
     assert verdict["name"] == "3.4d-Fourier-Features-Biais-Spectral C#"
-    assert verdict["family"] == "ML/DataScienceWithAgents/03-Deep-Learning"
+    assert verdict["family"] == "ML/ApprentissageProfond"
     assert verdict["parity_level"] == "semantic"
     assert verdict["recorded_python_sha"] == BLOB_PY
     assert verdict["current_python_sha"] == BLOB_PY

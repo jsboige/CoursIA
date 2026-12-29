@@ -1,11 +1,11 @@
-> REFERENCE — vivante — dernière révision 2026-11-16
+> REFERENCE — vivante — dernière révision 2026-12-24
 
 ## Note de conception — palier 14 « Enjeu » (ICT-19 + ICT-19b) — phase 2
 
 Lane `myia-po-2027:CoursIA-2`, tranche suivante de la consolidation par escaliers après #22289 (palier 10, en attente de merge). Dispatch ai-01 du 26/10 12:33Z.
 
 ### Plateau mesure (origin/main = `be9979b42413`)
-- Famille ICT-19 : **2 carnets** (`ICT-19-EnjeuBattery-Python.ipynb`, `ICT-19b-EnjeuBattery-Raffinement-Python.ipynb`), aucun asset PNG.
+- Famille ICT-19 : **2 carnets** (`../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-EnjeuBattery-Python.ipynb`, `../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15b-EnjeuBattery-Raffinement-Python.ipynb`), aucun asset PNG.
 - Aucune PR ouverte ne touche `ICT-19*` (L898 verifie). Aucun claim actif d'une autre lane sur ces chemins (`check_lane_claim.py 20298` : `blocking_lanes: []`).
 - Choix du palier : la carte fixe l'arrivee 14 = Enjeu (tete ICT-19). Parmi les escaliers disponibles apres le palier 10, le palier 14 est le **plus petit scope** (14 refs de chemin contre 19 au palier 13 et 29 au palier 12) et son theme (Enjeu/batterie Gray-Scott) ne recouvre **aucun fichier du bloc lentilles** (palier 15, actif chez ai-01) — le risque de collision inter-lanes est minimal. Les paliers 11-13 restent a servir ; aucun n'est saute pour cause de difficulte, seulement d'ordre de service.
 

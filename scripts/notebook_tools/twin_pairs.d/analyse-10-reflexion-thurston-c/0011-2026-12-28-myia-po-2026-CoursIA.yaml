@@ -1,0 +1,12 @@
+date: '2026-12-28'
+by: myia-po-2026:CoursIA
+python_sha: f034ac7c3e52f0f5a042e055308620e8dd33e450
+csharp_sha: 203a5a16330e2d95f6aca241a4b3cd40bbde4eae
+content_python_sha: 1bf90ca99012f5324a1c01d44e4d561b4c9823f27a96f4bddd20b3c27df47552
+content_csharp_sha: 70f31dd170e3e3c8f3b6d8fd8766ec3f787b2fb0f9c1e1e0ffe5fb5bd3c64e30
+reason: '2026-12-28 (myia-po-2026:CoursIA, #29533 tranche JeuDeLaVie, PR #35293) :
+  conway_lean passe sous SciencesCalcul/Informatique/Automata ; jumeaux ANALYSE-10
+  re-executes (Python python3, C# .net-csharp, rc=0, 0 erreur) ; cellule 2 : chemin
+  cite et 12 consommateurs ; cellule 8 : carnets de digestion modifies sur main (#35174,
+  #35175), ratio 123.3x ; ecarts mesures par le portage C# : 0'
+audit_kind: measured

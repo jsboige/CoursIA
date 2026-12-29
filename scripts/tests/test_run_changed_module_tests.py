@@ -227,3 +227,69 @@ def test_racine_introuvable_rend_deux(tmp_path: Path) -> None:
 
 def test_diff_illisible_rend_deux(tmp_path: Path) -> None:
     assert organe.main(["--repo-root", str(tmp_path), "--base", "HEAD"]) == 2
+
+
+# --- l'environnement enfant : canaux de body de la PR retires (#35339) ------
+
+
+def test_child_env_retire_les_canaux_de_body_de_la_pr() -> None:
+    env = {
+        "PATH": "/usr/bin",
+        "MD_CONTENT_LOSS_PR_BODY": "corps de la PR du job",
+        "COLLAPSE_PR_BODY": "corps de la PR du job",
+        "FAST_LANE_PR_BODY": "corps de la PR du job",
+        "MD_CONTENT_LOSS_PR_BODY_FILE": "/tmp/body.md",
+    }
+    enfant = organe.child_env(env)
+    assert "MD_CONTENT_LOSS_PR_BODY" not in enfant
+    assert "COLLAPSE_PR_BODY" not in enfant
+    assert "FAST_LANE_PR_BODY" not in enfant
+    assert enfant["PATH"] == "/usr/bin"
+    assert enfant["MD_CONTENT_LOSS_PR_BODY_FILE"] == "/tmp/body.md"
+
+
+def test_tout_canal_de_body_du_workflow_finit_par_le_suffixe() -> None:
+    """La regle de `child_env` couvre les canaux que le job exporte vraiment."""
+    import yaml
+
+    workflow = yaml.safe_load(
+        (ROOT / ".github" / "workflows" / "always-on-guards.yml").read_text(encoding="utf-8")
+    )
+    etapes = [
+        s
+        for job in workflow.get("jobs", {}).values()
+        for s in job.get("steps", [])
+        if s.get("id") == "fastlane"
+    ]
+    assert etapes, "etape fastlane introuvable dans always-on-guards.yml"
+    canaux = [
+        cle
+        for cle, valeur in (etapes[0].get("env") or {}).items()
+        if "pull_request.body" in str(valeur)
+    ]
+    assert canaux, "aucun canal de body dans l'etape fastlane"
+    assert all(c.endswith(organe.BODY_ENV_SUFFIX) for c in canaux), canaux
+
+
+def test_un_canal_de_body_du_job_n_atteint_pas_les_tests_joues(
+    depot_git: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _write(
+        depot_git,
+        "scripts/tests/test_tampon_alpha.py",
+        "import os\n"
+        "import sys\n"
+        "from pathlib import Path\n"
+        "sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'lean'))\n"
+        "from tampon_alpha import VALEUR\n"
+        "def test_valeur():\n"
+        "    assert VALEUR == 1\n"
+        "def test_sans_corps_de_pr_du_job():\n"
+        "    assert 'MD_CONTENT_LOSS_PR_BODY' not in os.environ\n",
+    )
+    _git(depot_git, "add", "-A")
+    _git(depot_git, "commit", "-q", "-m", "test hermetique")
+    _write(depot_git, "scripts/lean/tampon_alpha.py", "VALEUR = 1  # retouche\n")
+    _git(depot_git, "commit", "-qam", "retouche")
+    monkeypatch.setenv("MD_CONTENT_LOSS_PR_BODY", "corps de la PR du job")
+    assert organe.main(["--repo-root", str(depot_git), "--base", "HEAD~1"]) == 0

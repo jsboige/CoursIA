@@ -1572,7 +1572,9 @@ class MultiAgentSorryProver:
             "freeze_loop_escalations": getattr(state, "freeze_loop_escalations", 0),
             # FX-12 (#6790 pathology 3): count of build-verified *structural*
             # edits (file_replace_lines / file_insert_lines whose build_check
-            # passed). Distinct from ``structural_progress`` (a boolean
+            # passed; since passe 36 (#1453) also a file_replace_sorry whose
+            # build check passed and lowered the sorry count). Distinct from
+            # ``structural_progress`` (a boolean
             # success-gate decision) and from ``iterations``/``attempts``
             # (tactic-submission turns): a run that aborted after 1 build-
             # verified structural edit reports ``iterations=0 / attempts=0
@@ -2630,7 +2632,9 @@ class AutonomousProver:
             "freeze_loop_escalations": getattr(state, "freeze_loop_escalations", 0),
             # FX-12 (#6790 pathology 3): count of build-verified *structural*
             # edits (file_replace_lines / file_insert_lines whose build_check
-            # passed). Distinct from ``structural_progress`` (boolean success
+            # passed; since passe 36 (#1453) also a file_replace_sorry whose
+            # build check passed and lowered the sorry count). Distinct from
+            # ``structural_progress`` (boolean success
             # gate) and ``iterations``/``attempts`` (tactic-submission turns):
             # a run that aborted after a build-verified structural edit reports
             # ``iterations=0 / attempts=0 / structural_progress=False`` yet

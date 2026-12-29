@@ -62,6 +62,8 @@ Quatre carnets lettrés démontent l'adaptation de bas rang avant de la délégu
 
 ## Installation
 
+Sous Linux et macOS, créez et activez d'abord un environnement virtuel (`python3 -m venv venv && source venv/bin/activate`) ou un env conda : voir [setup-linux-macos.md](../../../docs/reference/setup-linux-macos.md).
+
 ```bash
 pip install torch torchvision transformers peft datasets accelerate
 pip install bitsandbytes   # quantification 4-bit : 00d, 02, 03, 04, 05, 06
