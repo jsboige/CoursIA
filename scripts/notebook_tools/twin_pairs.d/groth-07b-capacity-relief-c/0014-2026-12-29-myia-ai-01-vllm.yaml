@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 7cc71c865a86fa925a1f1347f3d2e2b1bbb4f504
+csharp_sha: 2d10e53d28292817682301ad4910184d4739699a
+content_python_sha: a23e395f12c29c507ce1afcde30bc974ae01338013d32722b1c94917f8d7e3bd
+content_csharp_sha: 12562803e92da9a2b45e15c4bbfb49860b33a34bc3fe7d997d493bf02a36c3ef
+rust_sha: 2e0b578ed26e32dec8483eb929842a40c0e4b20c
+content_rust_sha: 2b84858559375a5918ccc47d079eff812e60fc8d608f08df1fea3f014ec446ad
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [GROTH-07b-Capacity-Relief-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-07b-Capacity-Relief-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté 1928ee112de8
+  / contenu eb02526c4f14 (attestation scripts/notebook_tools/twin_pairs.d/groth-07b-capacity-relief-c/0012-2026-12-26-myia-po-2026-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
