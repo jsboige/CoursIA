@@ -1,0 +1,12 @@
+date: '2026-12-27'
+by: myia-po-2023:CoursIA-2
+python_sha: 7282fe02bb09f3d80cbd4027634135baf57026da
+csharp_sha: 285b854ed53d167f661183651bd2f20dad2f1fd2
+content_python_sha: c3a33f5a4f24860c924ea1a875b47a399637f4b9013d03697f718d091deb05dc
+content_csharp_sha: e6d699c03363f5cb01246652abbceff56a444600195eaf67b80f89847eb9e256
+reason: 'Audit firsthand sur la tete de la PR #34189 : cote Python, uniquement des
+  lignes markdown de navigation et des chemins papermill pour le renommage ICT-19
+  vers ICT-15 ; cote C#, uniquement deux lignes markdown de navigation (ICT-14, ICT-15,
+  ICT-15b). Aucune cellule de code, aucune assertion, aucune sortie ni execution_count
+  touche. Parite semantique inchangee.'
+audit_kind: manual

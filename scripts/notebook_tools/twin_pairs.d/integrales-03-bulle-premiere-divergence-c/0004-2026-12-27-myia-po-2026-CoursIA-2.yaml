@@ -1,0 +1,14 @@
+date: '2026-12-27'
+by: myia-po-2026:CoursIA-2
+python_sha: d7a7737763d50a8f044b69e55fd958d0d79086e1
+csharp_sha: 4598426655674ee28cb6a7b8a89abb8b3bb19ec5
+content_python_sha: fbaa8af9128e855f9cc98a54e1f1e9e8c8de3d08e3b5b190f5a5c38bcfa14e1e
+content_csharp_sha: 447240fadd7e264302a27fc83dcf8eb412d33a86ced2e4386774d5e81379425e
+rust_sha: 04b4583bbbd3ab0d1b5d01e27539198d390474e4
+content_rust_sha: 4129766108b56c7710d3a9451c32d5fc5fd81d10e7f36073da2398fb16338f17
+reason: 'Relecture firsthand de la reserve #35092 : precisions 3e-29/3e-25 attribuees
+  au jumeau Python (mpmath), remplacees par les mesures Rust f64 de la table du §6
+  (0,0 ; 7,105427e-15 ; 1,421085e-14) ; garde ZeroDivisionError de b_direct_psi distinguee
+  comme non-quadrature ; Exercice 3 en precision f64. Re-execution papermill 30/30,
+  0 erreur, sorties deterministes inchangees.'
+audit_kind: manual
