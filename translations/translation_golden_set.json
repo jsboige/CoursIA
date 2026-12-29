@@ -1171,7 +1171,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/README.en.md",
-   "sha1_fr": "eefc55cb0600aaed8cac37f514854d922986cc44",
+   "sha1_fr": "68d40dc5d9c011d4dda332009daf458e4514535b",
    "sha1_en": "b9375395d95f5f8f0a222015e5a8984b181dc21a"
   },
   {
@@ -3046,8 +3046,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/ReidemeisterInvariance.lean",
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/ReidemeisterInvariance_en.lean",
-   "sha1_fr": "15a37ad2546edd05f87cffb1ec2ed8113e65afa1",
-   "sha1_en": "3d0b041ac20a6683d1023e9937d33ad2e24e2205"
+   "sha1_fr": "3403e1f80f58eeb06fb31555fea4ffe6cfc4255d",
+   "sha1_en": "ab0d187b68a4b3e1c6e0c8558b93e80ba578b43d"
   },
   {
    "kind": "lean",
@@ -3389,8 +3389,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku.lean",
    "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku_en.lean",
-   "sha1_fr": "067edc0b7b6815881f011936c19ff9acc9d2dea9",
-   "sha1_en": "c0dc2938bb2240be946cae0fe0ad2f1fd0b46817"
+   "sha1_fr": "c6a2342fd33f6f99139611ccddbce659c2ed9c92",
+   "sha1_en": "0ddab1155e6e4bc61196bbfcedcd4083a453d168"
   },
   {
    "kind": "lean",
@@ -3398,6 +3398,13 @@
    "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Basic_en.lean",
    "sha1_fr": "233820571fa96ff46b199f1312bd02ddb002812b",
    "sha1_en": "ab3da5055b63cca28a154f61cce8680c619ac5db"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/CaseBounded.lean",
+   "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/CaseBounded_en.lean",
+   "sha1_fr": "9eaec20c1c5f51967b4f7e9b2da0429c2592bf1d",
+   "sha1_en": "13469d1e64993ed2526cc88a0cb68305c8419638"
   },
   {
    "kind": "lean",
@@ -3524,19 +3531,19 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06b-Sensibilite-2026-Lean.ipynb",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06b-Sensibilite-2026-Lean_en.ipynb",
-   "sha1_fr": "b3a969c9aa42f0c844e09c85b3b2a16016d1e17d",
-   "sha1_en": "706ca20fd7320a6ce2b961b31aad46bf352f0723",
-   "sources_sha1_fr": "af152c083434cc491d8041c162c16a6ae119e89b",
-   "sources_sha1_en": "d44c487f4cfbcefefab98e3a536cbc2f2b429208"
+   "sha1_fr": "78d2ef83968e934a4f56e9936ee581504595d40d",
+   "sha1_en": "02f2d9dfecdbb86a9a5184865858adba2b87fa4b",
+   "sources_sha1_fr": "e70aa6aca4505b46896c1419d299a959992c2f2c",
+   "sources_sha1_en": "6cc91df58273eeb70a8db197513bdb11f6467dd5"
   },
   {
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-07-Percolation-Critique-Lean.ipynb",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-07-Percolation-Critique-Lean_en.ipynb",
    "sha1_fr": "3a65418bc4875bdf6209f2b9fa507117d7e65b66",
-   "sha1_en": "97b64d4b9879bde275092fd15707b9b9702d2700",
+   "sha1_en": "e9dc1ef1cb063cdfb1408770c9edad099224b806",
    "sources_sha1_fr": "c86eda61356e354c5da6f0834e38572e6eff7009",
-   "sources_sha1_en": "18c9ca5139a8247948ed25121f9e0a74fabfc782"
+   "sources_sha1_en": "d224e0fe301cca0c5e884e2d5aa02eef068f7f58"
   },
   {
    "kind": "notebook",
@@ -3961,7 +3968,7 @@
  "counts": {
   "notebook": 29,
   "readme": 96,
-  "lean": 432
+  "lean": 433
  },
  "orphans_en": [
   "MyIA.AI.Notebooks/GameTheory/minimax_lean/Minimax.en.md",

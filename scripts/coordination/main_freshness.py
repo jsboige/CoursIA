@@ -162,6 +162,10 @@ ORGANES = (
     "scripts/coordination/tapis_cle.py",
     "scripts/coordination/tapis_composition.py",
     "scripts/coordination/tapis_compte.py",
+    # `tapis_cumul.py` (cumul des preuves des livraisons) entre dans le
+    # chemin du tirage : il pese sur le grain servi, donc il doit
+    # correspondre a origin/main comme les autres modules du tirage.
+    "scripts/coordination/tapis_cumul.py",
     "scripts/coordination/tapis_dernier_grain.py",
     "scripts/coordination/tapis_diff.py",
     "scripts/coordination/tapis_ecarts_fond.py",

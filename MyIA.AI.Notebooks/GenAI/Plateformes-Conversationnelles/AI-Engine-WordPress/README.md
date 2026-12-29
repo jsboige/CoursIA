@@ -85,7 +85,7 @@ Aucune adresse ni clé n'est écrite dans un carnet, et aucun fichier `.env` n'e
 *Niveau Recherche.*
 
 - **La frontière de la version gratuite.** La série travaille sur la version gratuite du plugin et mesure ce qu'elle n'ouvre pas — indexation et recherche par embeddings, champs de formulaire dynamiques, actions de l'assistant d'édition — sans décrire ce qu'elle n'a pas pu observer. Rejouer ces mesures sur une installation qui dispose de l'offre payante reste à faire.
-- **Un persona n'est pas une frontière de sécurité.** La note [Cadrer ce qu'un agent a le droit de faire](../cadrer-les-agents.md) sépare l'intention, la portée et l'autorité d'un assistant, et le carnet [Différencier plusieurs assistants](../differencier-les-assistants.ipynb) mesure ce qu'un prompt promet réellement.
+- **Un persona n'est pas une frontière de sécurité.** La note [Cadrer ce qu'un agent a le droit de faire](../cadrer-les-agents.md) sépare l'intention, la portée et l'autorité d'un assistant, et le carnet [Différencier plusieurs assistants](../Plateformes-04-Differencier-les-assistants-Python.ipynb) mesure ce qu'un prompt promet réellement.
 - **Un catalogue d'outils générique** donne à un agent beaucoup de pouvoir et peu de compréhension : concevoir les verbes métier qui manquent est un exercice ouvert de la sous-série [Serveur MCP](03-Functional/03-4-MCP-Server/README.md).
 - **Les vérifications vertes qui ne prouvent rien** forment le fil commun du parcours QA et de l'audit visuel ; l'[étude de cas](../../../../docs/reference/verification-verte-systeme-casse.md) du dépôt en catalogue les classes.
 

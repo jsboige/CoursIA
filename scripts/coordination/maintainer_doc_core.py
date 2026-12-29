@@ -499,6 +499,34 @@ def _normalize_space(text: str) -> str:
     return re.sub(r"\s+", " ", text.replace(" ", " ")).strip()
 
 
+def section_heading(section_html: str) -> str:
+    """Le titre texte d'une section HTML insérable (vide si elle n'en a pas).
+
+    C'est le premier bloc de la section : son titre. Il sert d'identifiant de
+    l'insertion dans un corps rendu par un autre chemin que celui de la
+    fusion (le HTML publié et le DOCX ré-exporté ne portent pas les mêmes
+    balises, mais le même texte).
+    """
+    blocks = _text_blocks(section_html)
+    return blocks[0] if blocks else ""
+
+
+def count_section_occurrences(body_html: str, section_html: str) -> int:
+    """Combien de fois la section apparaît dans un corps de document.
+
+    L'unicité de l'insertion se mesure sur le **titre** de la section : c'est
+    le seul bloc qui l'identifie après un aller-retour export/publication. Un
+    corps qui ne porte pas la section rend `0` ; un corps qui la porte deux
+    fois rend `2` — c'est ce compte qui rend l'insertion idempotence (une
+    seconde exécution voit `1` et refuse d'ajouter) et unique (après
+    écriture, le compte doit avoir augmenté d'exactement une unité).
+    """
+    heading = section_heading(section_html)
+    if not heading:
+        return 0
+    return sum(1 for block in _text_blocks(body_html) if block == heading)
+
+
 def document_outline(body_html: str) -> list[str]:
     """Squelette d'un corps de document : la suite de ses titres.
 
