@@ -60,6 +60,8 @@ Le carnet [03-5](Image-03-5-Cache-Features-LiteCa-Python.ipynb) applique LiteCa 
 
 Le résultat va contre l'intuition : le cache le plus simple est aussi le plus proche de la référence, et un cache plus riche n'achète aucun pas de calcul supplémentaire. Le protocole (répétitions, pause thermique entre les exécutions) est donné avec les mesures, de sorte que le gain annoncé reste comparable d'une machine à l'autre. Le tableau de mesures et les images de référence sont dans [`assets/liteca/`](assets/liteca/).
 
+La fiche d'exécution datée — carte, versions, licences, conditions d'accès et résultats de l'exécution — est dans [FICHE-EXECUTION-03-5-LiteCa-2026-12-29.md](FICHE-EXECUTION-03-5-LiteCa-2026-12-29.md).
+
 ## Approfondissements
 
 - **Les deux axes du niveau** : [03-3](03-3-Performance-Optimization.ipynb) approfondit le coût (profiling, précision réduite, quantification, lots) et [03-4](Image-03-4-VLM-Character-Design-Workflow-Python.ipynb) approfondit le graphe (métadonnées PNG, prompt par VLM, LoRA) — chacun se lit seul après 03-1/03-2, et les deux se lisent indépendamment.
