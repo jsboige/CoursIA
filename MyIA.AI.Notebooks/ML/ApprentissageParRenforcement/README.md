@@ -73,7 +73,7 @@ Revenons au chariot. Sa durée de survie peut servir à départager deux algorit
 | 17 | [Quand l’agent modifie le barème](RL-17-Reward-Tampering-Python.ipynb) · [C#](RL-17-Reward-Tampering-CSharp.ipynb) · [Rust](RL-17-Reward-Tampering-Rust.ipynb) | Résoudre un jeu par induction arrière et comparer le score visible à celui qu’on voulait obtenir. | 35 à 40 min | [Les roches et les diamants](#un-barème-à-la-portée-du-joueur) |
 | 18 | [Varier la physique du chariot](RL-18-Randomisation-Domaine-Sim-to-Real-Python.ipynb) | Séparer le test dans la plage d’entraînement de l’extrapolation à d’autres paramètres du simulateur. | 40 à 45 min | [Changer la perche](#changer-la-perche-ou-ladversaire) |
 | 19 | [Apprendre par auto-jeu](RL-19-Auto-Jeu-AlphaZero-Python.ipynb) | Guider la recherche arborescente par un réseau de politique et de valeur et comparer les joueurs en duel. | 40 à 50 min | [Le tournoi et le duel](#changer-la-perche-ou-ladversaire) |
-| 20 | [Relire les expériences de post-entraînement](RL-20-Capstone-PostTraining-Python.ipynb) · [C#](RL-20-Capstone-PostTraining-CSharp.ipynb) | Recalculer les écarts entre modèles à partir des sorties enregistrées et distinguer la qualité de son indicateur. | Synthèse sur processeur | [Post-entraînement](PostTraining/README.md) |
+| 20 | [Relire les expériences de post-entraînement](RL-20-Capstone-PostTraining-Python.ipynb) · [C#](RL-20-Capstone-PostTraining-CSharp.ipynb) · [Rust](RL-20-Capstone-PostTraining-Rust.ipynb) | Recalculer les écarts entre modèles à partir des sorties enregistrées et distinguer la qualité de son indicateur. | Synthèse sur processeur | [Post-entraînement](PostTraining/README.md) |
 
 ### Comment attribuer le mérite d’une réussite ?
 
