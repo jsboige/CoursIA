@@ -1,0 +1,306 @@
+# Conformité différentielle de ICT-15i-Bridge1bis-2DLandscape (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Empreinte des lignes de tolérance lues à la génération : 5ac85fcafd7bfd84
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c3: figure côté Python, aucune ligne chiffrée à comparer
+#   - c11_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35257, Tolerances, cellule 11) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée
+#   - c16_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35257, Tolerances, cellule 16) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée
+#   - c21_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35257, Tolerances, cellule 21) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c8_text : valeur non comparée, déclarée par la spec (#35257, Tolerances, cellule 8) : ligne 7 : un seul nombre peut différer, déclaré ici -- 8 morceaux mesurés
+- name: "ICT-15i-Bridge1bis-2DLandscape"
+  family: "IIT/ICT-Series/ICT-11-Capstone-PhiFK"
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15i-Bridge1bis-2DLandscape-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15i-Bridge1bis-2DLandscape-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15i-Bridge1bis-2DLandscape-Rust.ipynb
+  measures:
+    - id: c5_text
+      description: "Sortie de la cellule 5, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_lambda_x_attendu_4b_8_00
+      description: "« lambda_x (attendu 4b=8.00) : » de la cellule 5, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^lambda_x\\ \\(attendu\\ 4b=8\\.00\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^lambda_x\\ \\(attendu\\ 4b=8\\.00\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^lambda_x\\ \\(attendu\\ 4b=8\\.00\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_lambda_y_attendu_2d_6_00
+      description: "« lambda_y (attendu 2d=6.00) : » de la cellule 5, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^lambda_y\\ \\(attendu\\ 2d=6\\.00\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^lambda_y\\ \\(attendu\\ 2d=6\\.00\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^lambda_y\\ \\(attendu\\ 2d=6\\.00\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_anisotropie_lambda_max_lambda_min
+      description: "« anisotropie lambda_max/lambda_min : » de la cellule 5, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^anisotropie\\ lambda_max/lambda_min\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^anisotropie\\ lambda_max/lambda_min\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^anisotropie\\ lambda_max/lambda_min\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_width_attendu_sqrt_b_2a_1_000
+      description: "« width (attendu sqrt(b/2a)=1.000) : » de la cellule 5, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^width\\ \\(attendu\\ sqrt\\(b/2a\\)=1\\.000\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^width\\ \\(attendu\\ sqrt\\(b/2a\\)=1\\.000\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^width\\ \\(attendu\\ sqrt\\(b/2a\\)=1\\.000\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_barrier_attendu_b_2_4a_1_00
+      description: "« barrier (attendu b^2/4a=1.00) : » de la cellule 5, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^barrier\\ \\(attendu\\ b\\^2/4a=1\\.00\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^barrier\\ \\(attendu\\ b\\^2/4a=1\\.00\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^barrier\\ \\(attendu\\ b\\^2/4a=1\\.00\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c8_text_l1
+      description: "Sortie de la cellule 8, ligne 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « ligne 7 : un seul nombre peut différer, déclaré ici » (#35257, Tolerances, cellule 8))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(d\\ \\ \\ \\ \\ \\|\\ width_x\\ \\(invariant\\)\\ \\|\\ lambda_y=2d\\ \\|\\ anisotropie)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(d\\ \\ \\ \\ \\ \\|\\ width_x\\ \\(invariant\\)\\ \\|\\ lambda_y=2d\\ \\|\\ anisotropie)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^[ \\t]*(d\\ \\ \\ \\ \\ \\|\\ width_x\\ \\(invariant\\)\\ \\|\\ lambda_y=2d\\ \\|\\ anisotropie)[ \\t]*\\r?$)"
+          transform: text
+    - id: c8_text_l2
+      description: "Sortie de la cellule 8, ligne 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « ligne 7 : un seul nombre peut différer, déclaré ici » (#35257, Tolerances, cellule 8))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^(0\\.5\\ \\ \\ \\|\\ 1\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ 1\\.000\\ \\ \\ \\ \\ \\ \\|\\ 8\\.000)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^(0\\.5\\ \\ \\ \\|\\ 1\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ 1\\.000\\ \\ \\ \\ \\ \\ \\|\\ 8\\.000)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^(0\\.5\\ \\ \\ \\|\\ 1\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ 1\\.000\\ \\ \\ \\ \\ \\ \\|\\ 8\\.000)[ \\t]*\\r?$)"
+          transform: text
+    - id: c8_text_l3
+      description: "Sortie de la cellule 8, ligne 3 : texte identique au jumeau Python hors de la valeur masquée (tolérance « ligne 7 : un seul nombre peut différer, déclaré ici » (#35257, Tolerances, cellule 8))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^(1\\.5\\ \\ \\ \\|\\ 1\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ 3\\.000\\ \\ \\ \\ \\ \\ \\|\\ 2\\.667)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^(1\\.5\\ \\ \\ \\|\\ 1\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ 3\\.000\\ \\ \\ \\ \\ \\ \\|\\ 2\\.667)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^(1\\.5\\ \\ \\ \\|\\ 1\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ 3\\.000\\ \\ \\ \\ \\ \\ \\|\\ 2\\.667)[ \\t]*\\r?$)"
+          transform: text
+    - id: c8_text_l4
+      description: "Sortie de la cellule 8, ligne 4 : texte identique au jumeau Python hors de la valeur masquée (tolérance « ligne 7 : un seul nombre peut différer, déclaré ici » (#35257, Tolerances, cellule 8))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^(3\\.0\\ \\ \\ \\|\\ 1\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ 6\\.000\\ \\ \\ \\ \\ \\ \\|\\ 1\\.333)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^(3\\.0\\ \\ \\ \\|\\ 1\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ 6\\.000\\ \\ \\ \\ \\ \\ \\|\\ 1\\.333)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^(3\\.0\\ \\ \\ \\|\\ 1\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ 6\\.000\\ \\ \\ \\ \\ \\ \\|\\ 1\\.333)[ \\t]*\\r?$)"
+          transform: text
+    - id: c8_text_l5
+      description: "Sortie de la cellule 8, ligne 5 : texte identique au jumeau Python hors de la valeur masquée (tolérance « ligne 7 : un seul nombre peut différer, déclaré ici » (#35257, Tolerances, cellule 8))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^(6\\.0\\ \\ \\ \\|\\ 1\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ 8\\.000\\ \\ \\ \\ \\ \\ \\|\\ 1\\.500)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^(6\\.0\\ \\ \\ \\|\\ 1\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ 8\\.000\\ \\ \\ \\ \\ \\ \\|\\ 1\\.500)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^(6\\.0\\ \\ \\ \\|\\ 1\\.0000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\|\\ 8\\.000\\ \\ \\ \\ \\ \\ \\|\\ 1\\.500)[ \\t]*\\r?$)"
+          transform: text
+    - id: c8_text_l7p1
+      description: "Sortie de la cellule 8, ligne 7, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « ligne 7 : un seul nombre peut différer, déclaré ici » (#35257, Tolerances, cellule 8))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^(width\\ invariant\\ \\(ecart\\ max)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)\\)\\ ;\\ lambda_y\\ varie\\ de\\ 1\\.0\\ a\\ 8\\.0\\ \\->\\ decouplage\\ genuinely\\ 2D\\.[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^(width\\ invariant\\ \\(ecart\\ max)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)\\)\\ ;\\ lambda_y\\ varie\\ de\\ 1\\.0\\ a\\ 8\\.0\\ \\->\\ decouplage\\ genuinely\\ 2D\\.[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^(width\\ invariant\\ \\(ecart\\ max)[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)\\)\\ ;\\ lambda_y\\ varie\\ de\\ 1\\.0\\ a\\ 8\\.0\\ \\->\\ decouplage\\ genuinely\\ 2D\\.[ \\t]*\\r?$)"
+          transform: text
+    - id: c8_text_l7p2
+      description: "Sortie de la cellule 8, ligne 7, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « ligne 7 : un seul nombre peut différer, déclaré ici » (#35257, Tolerances, cellule 8))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^width\\ invariant\\ \\(ecart\\ max[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)(\\)\\ ;\\ lambda_y\\ varie\\ de\\ 1\\.0\\ a\\ 8\\.0\\ \\->\\ decouplage\\ genuinely\\ 2D\\.)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^width\\ invariant\\ \\(ecart\\ max[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)(\\)\\ ;\\ lambda_y\\ varie\\ de\\ 1\\.0\\ a\\ 8\\.0\\ \\->\\ decouplage\\ genuinely\\ 2D\\.)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^width\\ invariant\\ \\(ecart\\ max[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)(\\)\\ ;\\ lambda_y\\ varie\\ de\\ 1\\.0\\ a\\ 8\\.0\\ \\->\\ decouplage\\ genuinely\\ 2D\\.)[ \\t]*\\r?$)"
+          transform: text
+    - id: c8_text_structure
+      description: "Sortie de la cellule 8 : ordre des lignes et des jetons identique au jumeau Python (tolérance « ligne 7 : un seul nombre peut différer, déclaré ici » (#35257, Tolerances, cellule 8) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A\\s*\\s*(d)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+width_x[ \\t\\f\\v]+\\(invariant\\)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+lambda_y=2d[ \\t\\f\\v]+\\|[ \\t\\f\\v]+anisotropie[ \\t]*\\r?\\n[ \\t]*0\\.5[ \\t\\f\\v]+\\|[ \\t\\f\\v]+1\\.0000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+1\\.000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+8\\.000[ \\t]*\\r?\\n[ \\t]*1\\.5[ \\t\\f\\v]+\\|[ \\t\\f\\v]+1\\.0000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+3\\.000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+2\\.667[ \\t]*\\r?\\n[ \\t]*3\\.0[ \\t\\f\\v]+\\|[ \\t\\f\\v]+1\\.0000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+6\\.000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+1\\.333[ \\t]*\\r?\\n[ \\t]*6\\.0[ \\t\\f\\v]+\\|[ \\t\\f\\v]+1\\.0000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+8\\.000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+1\\.500[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*width[ \\t\\f\\v]+invariant[ \\t\\f\\v]+\\(ecart[ \\t\\f\\v]+max[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)\\)[ \\t\\f\\v]+;[ \\t\\f\\v]+lambda_y[ \\t\\f\\v]+varie[ \\t\\f\\v]+de[ \\t\\f\\v]+1\\.0[ \\t\\f\\v]+a[ \\t\\f\\v]+8\\.0[ \\t\\f\\v]+\\->[ \\t\\f\\v]+decouplage[ \\t\\f\\v]+genuinely[ \\t\\f\\v]+2D\\.\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A\\s*\\s*(d)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+width_x[ \\t\\f\\v]+\\(invariant\\)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+lambda_y=2d[ \\t\\f\\v]+\\|[ \\t\\f\\v]+anisotropie[ \\t]*\\r?\\n[ \\t]*0\\.5[ \\t\\f\\v]+\\|[ \\t\\f\\v]+1\\.0000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+1\\.000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+8\\.000[ \\t]*\\r?\\n[ \\t]*1\\.5[ \\t\\f\\v]+\\|[ \\t\\f\\v]+1\\.0000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+3\\.000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+2\\.667[ \\t]*\\r?\\n[ \\t]*3\\.0[ \\t\\f\\v]+\\|[ \\t\\f\\v]+1\\.0000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+6\\.000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+1\\.333[ \\t]*\\r?\\n[ \\t]*6\\.0[ \\t\\f\\v]+\\|[ \\t\\f\\v]+1\\.0000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+8\\.000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+1\\.500[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*width[ \\t\\f\\v]+invariant[ \\t\\f\\v]+\\(ecart[ \\t\\f\\v]+max[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)\\)[ \\t\\f\\v]+;[ \\t\\f\\v]+lambda_y[ \\t\\f\\v]+varie[ \\t\\f\\v]+de[ \\t\\f\\v]+1\\.0[ \\t\\f\\v]+a[ \\t\\f\\v]+8\\.0[ \\t\\f\\v]+\\->[ \\t\\f\\v]+decouplage[ \\t\\f\\v]+genuinely[ \\t\\f\\v]+2D\\.\\s*\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "\\A\\s*\\s*(d)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+width_x[ \\t\\f\\v]+\\(invariant\\)[ \\t\\f\\v]+\\|[ \\t\\f\\v]+lambda_y=2d[ \\t\\f\\v]+\\|[ \\t\\f\\v]+anisotropie[ \\t]*\\r?\\n[ \\t]*0\\.5[ \\t\\f\\v]+\\|[ \\t\\f\\v]+1\\.0000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+1\\.000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+8\\.000[ \\t]*\\r?\\n[ \\t]*1\\.5[ \\t\\f\\v]+\\|[ \\t\\f\\v]+1\\.0000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+3\\.000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+2\\.667[ \\t]*\\r?\\n[ \\t]*3\\.0[ \\t\\f\\v]+\\|[ \\t\\f\\v]+1\\.0000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+6\\.000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+1\\.333[ \\t]*\\r?\\n[ \\t]*6\\.0[ \\t\\f\\v]+\\|[ \\t\\f\\v]+1\\.0000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+8\\.000[ \\t\\f\\v]+\\|[ \\t\\f\\v]+1\\.500[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*width[ \\t\\f\\v]+invariant[ \\t\\f\\v]+\\(ecart[ \\t\\f\\v]+max[ \\t\\f\\v]+(?:[-+]?[0-9]+(?:[.,][0-9]+)?(?:[eE][-+]?[0-9]+)?)\\)[ \\t\\f\\v]+;[ \\t\\f\\v]+lambda_y[ \\t\\f\\v]+varie[ \\t\\f\\v]+de[ \\t\\f\\v]+1\\.0[ \\t\\f\\v]+a[ \\t\\f\\v]+8\\.0[ \\t\\f\\v]+\\->[ \\t\\f\\v]+decouplage[ \\t\\f\\v]+genuinely[ \\t\\f\\v]+2D\\.\\s*\\s*\\Z"
+          transform: text
+    - id: c11_text
+      description: "Sortie de la cellule 11, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35257, Tolerances, cellule 11) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée"
+        csharp:
+          absent: "La cellule C# 11 diffère du texte Python (ligne 1 : « … famille 2D : std=0.187 (min 0.27, max 1.00) -> NON triviale… » contre « … famille 2D : std=0.203 (min 0.27, max 1.00) -> NON triviale… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c16_text
+      description: "Sortie de la cellule 16, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35257, Tolerances, cellule 16) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée"
+        csharp:
+          absent: "La cellule C# 16 diffère du texte Python (ligne 2 : « …rue (rho_smin_w=+0.163, rho_smean_w=+0.379) » contre « …rue (rho_smin_w=+0.148, rho_smean_w=+0.373) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c21_text
+      description: "Sortie de la cellule 21, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35257, Tolerances, cellule 21) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée"
+        csharp:
+          absent: "La cellule C# 21 diffère du texte Python (ligne 2 : « …idth)        = +0.995   (re-couple : > 0.6 attendu) » contre « …idth)        = +0.993   (re-couple : > 0.6 attendu) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
