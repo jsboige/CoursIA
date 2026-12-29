@@ -465,15 +465,15 @@ Inférence probabiliste (Infer.NET, Pyro, PyMC), théorie de l'information inté
 | 67 | [ICT-15l — Indépendance au générateur de nouveauté : le…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15l-IndependanceGenerateur-Python.ipynb) | BETA | Oui |
 | 68 | [ICT-16 — MDL / code en deux parties et bosse…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-16-MDLTwoPartCode-Python.ipynb) | BETA | Oui |
 | 69 | [ICT-17 — InoculationRL : GRPO à récompense *hackable*,…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-17-InoculationRL-Python.ipynb) | BETA | Non |
-| 70 | [ICT-18 -- Flèche du temps et réversibilisation --…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18-ArrowOfTimeReversibilization-CSharp.ipynb) | BETA | Oui |
+| 70 | [ICT-18 -- Flèche du temps et réversibilisation --…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14-ArrowOfTimeReversibilization-CSharp.ipynb) | BETA | Oui |
 | 71 | [ICT-18 -- Fleche du temps et reversibilisation](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18-ArrowOfTimeReversibilization-Python.ipynb) | BETA | Oui |
 | 72 | [ICT-18b — Budget de réversibilité : la jambe « fin » de…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18b-ReversibilityBudget-CSharp.ipynb) | BETA | Oui |
 | 73 | [ICT-18b — Budget de réversibilité : la jambe « fin » de…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18b-ReversibilityBudget-Python.ipynb) | BETA | Oui |
-| 74 | [ICT-19 — La batterie de l'ENJEU : auto-maintien vs pur…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19-EnjeuBattery-CSharp.ipynb) | BETA | Oui |
+| 74 | [ICT-19 — La batterie de l'ENJEU : auto-maintien vs pur…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-EnjeuBattery-CSharp.ipynb) | BETA | Oui |
 | 75 | [ICT-19 — La batterie de l'ENJEU : auto-maintien vs pur…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19-EnjeuBattery-Python.ipynb) | BETA | Oui |
 | 76 | [ICT-19b — Raffinement et résolution des stubs (tranche…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19b-EnjeuBattery-Raffinement-CSharp.ipynb) | BETA | Oui |
 | 77 | [ICT-19b — Raffinement et résolution des stubs (tranche…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19b-EnjeuBattery-Raffinement-Python.ipynb) | BETA | Non |
-| 78 | [ICT-19c — La batterie de l'ENJEU : auto-maintien vs pur…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-19c-EnjeuBattery-From-Scratch-CSharp.ipynb) | BETA | Oui |
+| 78 | [ICT-19c — La batterie de l'ENJEU : auto-maintien vs pur…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15c-EnjeuBattery-From-Scratch-CSharp.ipynb) | BETA | Oui |
 | 79 | [ICT-Synthèse — un seul appareil de mesure, cinq…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-21-Synthese-CrossSubstrat-Python.ipynb) | BETA | Non |
 | 80 | [ICT-26 — Convention de signalisation (expérience A,…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-26-SignalingConvention-Python.ipynb) | BETA | Oui |
 | 81 | [ICT-27 — Invention de symboles (expérience B, strate 7)…](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-27-SymbolInvention-CSharp.ipynb) | BETA | Oui |

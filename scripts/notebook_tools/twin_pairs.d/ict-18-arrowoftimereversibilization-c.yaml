@@ -1,7 +1,7 @@
 - name: "ICT-18-ArrowOfTimeReversibilization C#"
   family: IIT/ICT-Series
   python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14-ArrowOfTimeReversibilization-Python.ipynb
-  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18-ArrowOfTimeReversibilization-CSharp.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14-ArrowOfTimeReversibilization-CSharp.ipynb
   numbering_exception: "2026-12-27 : le jumeau C# conserve son chemin ICT-18 historique (portage #30842) ; la source Python a ete renumerotee ICT-14 lors de la reorganisation. Divergence de numerotation intentionnelle, pas rupture de parite."
   parity_level: semantic
   bridge_verdict: SOTA-OK
