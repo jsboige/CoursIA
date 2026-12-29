@@ -576,8 +576,13 @@ python scripts/notebook_tools/fix_stale_index_labels.py --self-test
 
 Zones protegees (rien ne s'y reecrit) : code en ligne, bloc de code, cible de
 lien, commentaire HTML (les deux fermetures, `-->` et `--!>`), fragment
-`--keep-file`. Un ancien index **ambigu** (deux index canoniques differents)
-n'est jamais reecrit. Une chaine de CODE qui porte un index exige une
+`--keep-file`, URL. Les ancres sont reecrites dans le meme pipeline que les
+index : une cellule de CODE d'un carnet n'est jamais donnee au patch (donc
+aucune re-execution n'est due), un bloc de code n'est jamais reecrit, et une
+fence ne se ferme que sur le MEME caractere, avec une longueur au moins egale
+a celle de l'ouverture. La famille est un DOSSIER : `--family A/Vision` ne
+contient pas `A/VisionX`. Un ancien index **ambigu** (deux index canoniques
+differents) n'est jamais reecrit. Une chaine de CODE qui porte un index exige une
 RE-EXECUTION (regle C.2) : elle n'est pas du ressort de cet organe.
 
 ---

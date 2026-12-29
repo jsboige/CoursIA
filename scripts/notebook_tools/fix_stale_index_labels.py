@@ -72,6 +72,9 @@ LINK_RE = re.compile(
 #: Zone de code delimitee par des accents graves ou des tildes.
 FENCE_RE = re.compile(r"^\s{0,3}(?P<fence>```+|~~~+)")
 
+#: URL : son fragment est une ancre DISTANTE, jamais une ancre locale.
+URL_RE = re.compile(r"(?P<url>[A-Za-z][A-Za-z0-9+.-]*://\S+)")
+
 #: Code en ligne : la zone est protegee (un index y est une donnee).
 INLINE_CODE_RE = re.compile(r"(?P<ticks>`+)(?P<code>.+?)(?P=ticks)")
 
@@ -160,6 +163,18 @@ def ledger_pairs(ledger_dir: Path = LEDGER_DIR) -> list[Pair]:
     return pairs
 
 
+def _under_dir(path: str, prefix: str) -> bool:
+    """Le chemin est-il dans le dossier prefixe ?
+
+    La frontiere est celle d'un DOSSIER : ``A/Vision`` ne contient pas
+    ``A/VisionX``. Un prefixe se terminant par ``/`` est tolere.
+    """
+    prefix = prefix.rstrip("/")
+    if not prefix:
+        return True
+    return path == prefix or path.startswith(prefix + "/")
+
+
 def family_mapping(
     pairs: Sequence[Pair], prefixes: Sequence[str] = ()
 ) -> tuple[dict[str, str], list[str]]:
@@ -178,7 +193,7 @@ def family_mapping(
         old_dir = PurePosixPath(pair.old).parent.as_posix()
         new_dir = PurePosixPath(pair.new).parent.as_posix()
         if prefixes and not any(
-            old_dir.startswith(prefix) or new_dir.startswith(prefix) for prefix in prefixes
+            _under_dir(old_dir, prefix) or _under_dir(new_dir, prefix) for prefix in prefixes
         ):
             continue
         old_index = old_index_of(PurePosixPath(pair.old).name)
@@ -249,6 +264,43 @@ def build_slug_map(slug_pairs: Sequence[tuple[str, str]]) -> dict[str, str]:
 
 
 # ---------------------------------------------------------------------------
+# Blocs de code
+# ---------------------------------------------------------------------------
+
+
+class _FenceTracker:
+    """Etat du bloc de code Markdown en cours.
+
+    Une fence s'ouvre sur ``` ou sur ~~~ ; elle ne se ferme que sur la MEME
+    caractere, avec une longueur au moins egale a celle de l'ouverture
+    (regle CommonMark). Une ligne ``` ne ferme donc pas une fence ~~~
+    ouverte, et une fence de quatre accents n'en ferme pas une de trois.
+    """
+
+    def __init__(self) -> None:
+        self.char: str | None = None
+        self.length: int = 0
+
+    def consume(self, body: str) -> bool:
+        """Traite une ligne ; rend True si elle appartient a un bloc de code."""
+        if self.char is None:
+            match = FENCE_RE.match(body)
+            if match:
+                fence = match.group("fence")
+                self.char = fence[0]
+                self.length = len(fence)
+                return True
+            return False
+        closing = re.match(
+            r"^\s{0,3}%s{%d,}\s*$" % (re.escape(self.char), self.length), body
+        )
+        if closing:
+            self.char = None
+            self.length = 0
+        return True
+
+
+# ---------------------------------------------------------------------------
 # Analyse d'une ligne
 # ---------------------------------------------------------------------------
 
@@ -294,6 +346,28 @@ def _hard_protected(body: str, ctx: Context) -> list[tuple[int, int]]:
     ranges.extend(_html_comment_spans(body))
     match = REF_DEF_RE.match(body)
     if match:
+        ranges.append((match.start("url"), match.end("url")))
+    for fragment in ctx.keep:
+        start = body.find(fragment)
+        while start != -1:
+            ranges.append((start, start + len(fragment)))
+            start = body.find(fragment, start + 1)
+    return ranges
+
+
+def _anchor_protected(body: str, ctx: Context) -> list[tuple[int, int]]:
+    """Zones ou une ANCRE ne se reecrit pas.
+
+    Le code en ligne, le commentaire HTML et les fragments gardes sont des
+    donnees, pas des liens. La cible d'un lien markdown reste ouverte : c'est
+    elle que l'ancre renommee doit atteindre. Les URL sontprotegees aussi :
+    leur fragment est une ancre distante.
+    """
+    ranges: list[tuple[int, int]] = []
+    for match in INLINE_CODE_RE.finditer(body):
+        ranges.append((match.start(), match.end()))
+    ranges.extend(_html_comment_spans(body))
+    for match in URL_RE.finditer(body):
         ranges.append((match.start("url"), match.end("url")))
     for fragment in ctx.keep:
         start = body.find(fragment)
@@ -413,16 +487,25 @@ def _rewrite_line(body: str, ctx: Context) -> tuple[str, list[tuple[str, str, st
     return "".join(pieces), changes
 
 
-def _rewrite_anchors(body: str, slug_map: dict[str, str]) -> tuple[str, list[tuple[str, str, str]]]:
-    """Reecrit les ancres selon la table des ancres."""
+def _rewrite_anchors(
+    body: str, slug_map: dict[str, str], ctx: Context
+) -> tuple[str, list[tuple[str, str, str]]]:
+    """Reecrit les ancres selon la table des ancres.
+
+    Les zones protegees (code en ligne, commentaire HTML, URL, fragment
+    garde) ne bougent pas : une ancre y est une donnee, pas un lien.
+    """
     if not slug_map:
         return body, []
+    protected = _anchor_protected(body, ctx)
     pieces: list[str] = []
     changes: list[tuple[str, str, str]] = []
     last = 0
     for match in ANCHOR_RE.finditer(body):
         new_slug = slug_map.get(match.group("slug"))
         if not new_slug:
+            continue
+        if _overlaps(match.span(), protected):
             continue
         pieces.append(body[last : match.start()])
         pieces.append("#" + new_slug)
@@ -437,10 +520,11 @@ def _rewrite_anchor_labels(body: str, ctx: Context) -> tuple[str, list[tuple[str
     pieces: list[str] = []
     changes: list[tuple[str, str, str]] = []
     last = 0
+    protected = _anchor_protected(body, ctx)
     for match in re.finditer(r"\[(?P<label>[^\[\]\n]*)\]\((?P<target>[^)\n]*#[^)\n]*)\)", body):
         label = match.group("label")
         start, end = match.start("label"), match.end("label")
-        if _overlaps((start, end), _hard_protected(body, ctx)):
+        if _overlaps((start, end), protected):
             continue
         for token in ctx.pattern.finditer(label):
             old = token.group(0)
@@ -459,26 +543,36 @@ def rewrite_text(
     ctx: Context,
     path: str = "",
     location_prefix: str = "",
+    slug_map: dict[str, str] | None = None,
 ) -> tuple[str, list[Change], list[tuple[str, str]]]:
-    """Reecrit les index d'un document Markdown ; rend (texte, changements, ancres)."""
+    """Reecrit les index d'un document Markdown ; rend (texte, changements, ancres).
+
+    ``slug_map`` est la table des ancres issue de la passe de titres ; elle
+    n'est connue qu'apres le passage sur TOUS les fichiers (une ancre peut
+    vivre dans un autre document que le titre qu'elle vise). Quand elle est
+    fournie, les ancres et les libelles de liens d'ancre sont reecrits sur
+    les memes lignes, dans le meme pipeline de protection : le code en ligne,
+    les blocs de code et les URL ne bougent jamais.
+    """
     lines = text.splitlines(keepends=True)
     new_lines: list[str] = []
     changes: list[Change] = []
     slug_pairs: list[tuple[str, str]] = []
-    fence: str | None = None
+    fences = _FenceTracker()
+    want_anchors = bool(slug_map) and "anchor" in ctx.surfaces
     for number, line in enumerate(lines, start=1):
         body = line.rstrip("\r\n")
         ending = line[len(body) :]
-        fence_match = FENCE_RE.match(body)
-        if fence_match:
-            fence = None if fence is not None else fence_match.group("fence")
-            new_lines.append(line)
-            continue
-        if fence is not None:
+        if fences.consume(body):
             new_lines.append(line)
             continue
         new_body, line_changes = _rewrite_line(body, ctx)
-        for surface, old, new in line_changes:
+        anchor_changes: list[tuple[str, str, str]] = []
+        if want_anchors:
+            new_body, anchor_changes = _rewrite_anchors(new_body, slug_map or {}, ctx)
+            new_body, label_changes = _rewrite_anchor_labels(new_body, ctx)
+            anchor_changes = anchor_changes + label_changes
+        for surface, old, new in line_changes + anchor_changes:
             changes.append(
                 Change(
                     path=path,
@@ -503,20 +597,22 @@ def rewrite_text(
 
 
 def rewrite_notebook(
-    text: str, ctx: Context, path: str = ""
+    text: str, ctx: Context, path: str = "", slug_map: dict[str, str] | None = None
 ) -> tuple[str, list[Change], list[tuple[str, str]]]:
     """Reecrit les cellules markdown d'un carnet, sans toucher au reste.
 
     Le patch chirurgical lui-meme est un module pur
     (`notebook_source_patch`) : seules les chaines JSON modifiees sont
-    reecrites, le reste du carnet reste byte-identique.
+    reecrites, le reste du carnet reste byte-identique. Les cellules de CODE
+    ne sont jamais donnees au patch : une re-execution n'est donc jamais due,
+    meme pour la passe des ancres.
     """
 
     def transform(
         source: str, number: int
     ) -> tuple[str, tuple[list[Change], list[tuple[str, str]]]]:
         new_text, cell_changes, cell_slugs = rewrite_text(
-            source, ctx, path, "cellule %d, " % number
+            source, ctx, path, "cellule %d, " % number, slug_map
         )
         return new_text, (cell_changes, cell_slugs)
 
@@ -567,10 +663,17 @@ def collect_targets(targets: Sequence[str], root: Path) -> list[Path]:
 def process(
     paths: Sequence[Path], ctx: Context, root: Path, apply: bool
 ) -> tuple[list[Change], dict[str, list[Change]]]:
-    """Reecrit les fichiers (ou les prepare) ; rend (changements, par fichier)."""
+    """Reecrit les fichiers (ou les prepare) ; rend (changements, par fichier).
+
+    Deux passes : la premiere mesure les TITRES reecrits de tous les
+    fichiers et en tire la table des ancres ; la seconde reecrit index et
+    ancres dans le meme pipeline (meme protection, meme unite de reecriture :
+    cellule markdown d'un carnet, ligne d'un document). Les cellules de code
+    d'un carnet ne sont jamais donnees au patch.
+    """
     per_file: dict[str, list[Change]] = {}
     slug_pairs: list[tuple[str, str]] = []
-    staged: list[tuple[Path, str, str, bool]] = []
+    loaded: list[tuple[Path, str, str, bool, str]] = []
     for path in paths:
         relative = path.relative_to(root).as_posix() if path.is_relative_to(root) else path.as_posix()
         try:
@@ -578,59 +681,30 @@ def process(
         except OSError:
             continue
         text, eol, has_bom = _decode(raw)
+        loaded.append((path, text, eol, has_bom, relative))
         if path.suffix == ".ipynb":
-            new_text, changes, file_slugs = rewrite_notebook(text, ctx, relative)
+            _new_text, _changes, file_slugs = rewrite_notebook(text, ctx, relative)
         else:
-            new_text, changes, file_slugs = rewrite_text(text, ctx, relative)
+            _new_text, _changes, file_slugs = rewrite_text(text, ctx, relative)
         slug_pairs.extend(file_slugs)
+
+    slug_map = build_slug_map(slug_pairs)
+    staged: list[tuple[Path, str, str, bool]] = []
+    for path, text, eol, has_bom, relative in loaded:
+        if path.suffix == ".ipynb":
+            new_text, changes, _slugs = rewrite_notebook(text, ctx, relative, slug_map)
+        else:
+            new_text, changes, _slugs = rewrite_text(text, ctx, relative, "", slug_map)
         if not changes:
             continue
         per_file[relative] = changes
         staged.append((path, new_text, eol, has_bom))
-
-    slug_map = build_slug_map(slug_pairs)
-    if slug_map:
-        restaged: list[tuple[Path, str, str, bool]] = []
-        for path, text, eol, has_bom in staged:
-            relative = path.relative_to(root).as_posix() if path.is_relative_to(root) else path.as_posix()
-            new_text, anchor_changes = _apply_anchor_pass(text, slug_map, ctx, relative)
-            if anchor_changes:
-                per_file.setdefault(relative, []).extend(anchor_changes)
-            restaged.append((path, new_text, eol, has_bom))
-        staged = restaged
 
     if apply:
         for path, text, eol, has_bom in staged:
             path.write_bytes(_encode(text, eol, has_bom))
     changes = [change for file_changes in per_file.values() for change in file_changes]
     return changes, per_file
-
-
-def _apply_anchor_pass(
-    text: str, slug_map: dict[str, str], ctx: Context, path: str = ""
-) -> tuple[str, list[Change]]:
-    """Seconde passe : ancres et libelles de liens d'ancre."""
-    lines = text.splitlines(keepends=True)
-    out: list[str] = []
-    changes: list[Change] = []
-    for number, line in enumerate(lines, start=1):
-        body = line.rstrip("\r\n")
-        ending = line[len(body) :]
-        new_body, anchor_changes = _rewrite_anchors(body, slug_map)
-        new_body, label_changes = _rewrite_anchor_labels(new_body, ctx)
-        for surface, old, new in anchor_changes + label_changes:
-            changes.append(
-                Change(
-                    path=path,
-                    location="ligne %d" % number,
-                    surface=surface,
-                    old=old,
-                    new=new,
-                    excerpt=body.strip()[:120],
-                )
-            )
-        out.append(new_body + ending)
-    return "".join(out), changes
 
 
 # ---------------------------------------------------------------------------
@@ -683,7 +757,41 @@ def _self_test() -> int:
         if changes:
             print("ECHEC : faux positif sur %r -> %r" % (text, changes), file=sys.stderr)
             return 1
-    print("SELF-TEST OK : 4 positifs, 5 negatifs")
+    # Ancres : le titre reecrit donne son ancre ; un bloc de code, le code en
+    # ligne et une URL ne sont jamais reecrits.
+    anchor_text = (
+        "### Autour de 4.1\n\n"
+        "```\n#autour-de-41\n```\n\n"
+        "`#autour-de-41`\n\n"
+        "https://exemple.org/x#autour-de-41\n\n"
+        "[voir](#autour-de-41)\n"
+    )
+    _text, _changes, slugs = rewrite_text(anchor_text, ctx)
+    slug_map = build_slug_map(slugs)
+    if not slug_map:
+        print("ECHEC : aucune table d'ancres produite", file=sys.stderr)
+        return 1
+    final, _anchor_changes, _slugs = rewrite_text(anchor_text, ctx, slug_map=slug_map)
+    if final.count("#autour-de-41") != 3:
+        print("ECHEC : une ancre protegee a ete reecrite : %r" % final, file=sys.stderr)
+        return 1
+    if "#autour-de-cv-01" not in final:
+        print("ECHEC : l'ancre du lien n'a pas ete reecrite : %r" % final, file=sys.stderr)
+        return 1
+    # Fence : une fence ``` ne se ferme pas sur une ligne ~~~.
+    fence_text = "```\n4.1\n~~~\n4.1\n```\n"
+    loose_ctx = Context(
+        mapping=ctx.mapping,
+        pattern=ctx.pattern,
+        surfaces=ctx.surfaces | {"prose"},
+        keep=ctx.keep,
+        renamed_targets=ctx.renamed_targets,
+    )
+    fenced, fence_changes, _ = rewrite_text(fence_text, loose_ctx)
+    if fenced != "```\n4.1\n~~~\n4.1\n```\n" or fence_changes:
+        print("ECHEC : une fence mal close a ete reecrite : %r" % fenced, file=sys.stderr)
+        return 1
+    print("SELF-TEST OK : 4 positifs, 5 negatifs, 3 ancres protegees, 1 fence")
     return 0
 
 

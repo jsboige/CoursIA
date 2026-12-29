@@ -53,6 +53,17 @@ def test_family_mapping_reads_the_ledger():
     assert ambiguous == []
 
 
+def test_family_prefix_is_a_folder_boundary():
+    """``A/Vision`` ne contient pas ``A/VisionX``."""
+    pairs = _pairs(
+        ("MyIA.AI.Notebooks/ML/VisionX/4.1-A.ipynb", "MyIA.AI.Notebooks/ML/VisionX/CV-01-A.ipynb"),
+        ("MyIA.AI.Notebooks/ML/Vision/4.5b-B.ipynb", "MyIA.AI.Notebooks/ML/Vision/CV-05b-B.ipynb"),
+    )
+    mapping, ambiguous = fix.family_mapping(pairs, ["MyIA.AI.Notebooks/ML/Vision"])
+    assert mapping == {"4.5b": "CV-05b"}
+    assert ambiguous == []
+
+
 def test_ambiguous_old_index_is_dropped():
     pairs = _pairs(
         ("MyIA.AI.Notebooks/ML/Vision/4.1-A.ipynb", "MyIA.AI.Notebooks/ML/Vision/CV-01-A.ipynb"),
@@ -168,10 +179,52 @@ def test_anchor_is_rewritten_with_its_heading():
     new_text, changes, slugs = fix.rewrite_text(text, context)
     slug_map = fix.build_slug_map(slugs)
     assert slug_map == {"autour-de-41": "autour-de-cv-01"}
-    final, anchor_changes = fix._apply_anchor_pass(new_text, slug_map, context)
+    final, anchor_changes, _slugs = fix.rewrite_text(
+        text, context, slug_map=slug_map
+    )
     assert "#autour-de-cv-01" in final
     assert "#autour-de-41" not in final
     assert any(change.surface == "anchor" for change in anchor_changes)
+    # le libelle du lien porte l'index reecrit
+    assert "[Autour de CV-01](#autour-de-cv-01)" in final
+
+
+def test_anchor_never_touches_a_fenced_block():
+    """Le contenu d'un bloc de code est une donnee, pas un lien."""
+    context = _context()
+    text = "### Autour de 4.1\n\n```\n#autour-de-41\n```\n"
+    _new_text, _changes, slugs = fix.rewrite_text(text, context)
+    slug_map = fix.build_slug_map(slugs)
+    final, _changes, _slugs = fix.rewrite_text(text, context, slug_map=slug_map)
+    assert "```\n#autour-de-41\n```" in final
+
+
+def test_anchor_never_touches_inline_code_or_a_url():
+    """Le code en ligne et le fragment d'une URL sont des donnees."""
+    context = _context()
+    text = (
+        "### Autour de 4.1\n\n"
+        "`#autour-de-41`\n\n"
+        "https://exemple.org/x#autour-de-41\n"
+    )
+    _new_text, _changes, slugs = fix.rewrite_text(text, context)
+    slug_map = fix.build_slug_map(slugs)
+    final, _changes, _slugs = fix.rewrite_text(text, context, slug_map=slug_map)
+    assert "`#autour-de-41`" in final
+    assert "https://exemple.org/x#autour-de-41" in final
+
+
+def test_fence_closing_respects_the_character_and_the_length():
+    """Une fence ``` ne se ferme pas sur ~~~ ni sur une fence plus courte."""
+    context = _context(surfaces=set(fix.SURFACES_DEFAULT) | {"prose"})
+    text = "```\n4.1\n~~~\n4.1\n```\n"
+    new_text, changes, _slugs = fix.rewrite_text(text, context)
+    assert new_text == text
+    assert not changes
+    # une fence plus courte que l'ouverture ne la ferme pas
+    text = "````\n4.1\n```\n4.1\n````\n"
+    new_text, _changes, _slugs = fix.rewrite_text(text, context)
+    assert new_text == text
 
 
 # --- carnets ----------------------------------------------------------------
@@ -229,6 +282,29 @@ def test_notebook_code_cell_is_never_touched():
     text = json.dumps(_notebook(), ensure_ascii=False, indent=1) + "\n"
     new_text, _changes, _slugs = fix.rewrite_notebook(text, _notebook_context())
     assert "x = '4.1'" in new_text
+
+
+def test_notebook_code_cell_is_never_touched_by_the_anchor_pass():
+    """La passe des ancres ne touche pas une cellule de CODE (re-execution due)."""
+    notebook = _notebook()
+    notebook["cells"][0]["source"] = [
+        "### Autour de 4.1\n",
+        "\n",
+        "voir [Autour de 4.1](#autour-de-41)\n",
+    ]
+    notebook["cells"][1]["source"] = ["x = '#autour-de-41'\n"]
+    text = json.dumps(notebook, ensure_ascii=False, indent=1) + "\n"
+    _new_text, _changes, slugs = fix.rewrite_notebook(text, _notebook_context())
+    slug_map = fix.build_slug_map(slugs)
+    assert slug_map == {"autour-de-41": "autour-de-cv-01"}
+    final, _changes, _slugs = fix.rewrite_notebook(
+        text, _notebook_context(), slug_map=slug_map
+    )
+    old = json.loads(text)
+    new = json.loads(final)
+    assert new["cells"][1] == old["cells"][1]
+    assert "x = '#autour-de-41'" in final
+    assert "#autour-de-cv-01" in final
 
 
 def test_notebook_without_markdown_change_is_identical():
