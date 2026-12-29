@@ -33,7 +33,7 @@ Sur la grille 25×25 de graine 42 du carnet 3 (coûts contrastés : route 1, her
 | Weighted A\* (`W = 3`) | 89 | 57 | coût ≤ 3 × optimal |
 | Greedy (`f = h`, `g` ignoré) | **143** (1,83 × optimal) | 60 | aucune borne |
 
-Source : `Search-03d-WeightedAstar-Python.ipynb`, cellule `aa008f41` (repères A\* / Greedy) et cellule `02135c13` (balayage de `W`).
+Source : `InformedSearch/Search-03d-WeightedAstar-Python.ipynb`, cellule `aa008f41` (repères A\* / Greedy) et cellule `02135c13` (balayage de `W`).
 
 Le compteur affiché comme « nœuds développés » dans le carnet compte les extractions de la file, y compris d'éventuelles ré-extractions d'un même état : ce n'est pas nécessairement un nombre d'états distincts. `W = 2` divise les extractions par presque 6 **sans perdre l'optimalité sur cette instance** ; `W = 3` en effectue encore moins mais augmente le coût de 11. Greedy donne ici le chemin le plus coûteux du tableau : foncer vers le but ne dit rien du prix du trajet. Ces comptes ne mesurent pas le temps d'exécution.
 
