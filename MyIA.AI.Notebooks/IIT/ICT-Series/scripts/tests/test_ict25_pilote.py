@@ -885,6 +885,54 @@ def test_le_controle_de_bout_en_bout_execute_les_temoins_negatifs():
         assert temoin["refuse"] is True, temoin["temoin"]
 
 
+def test_le_controle_de_bout_en_bout_tient_sans_le_paquet_datasets(monkeypatch):
+    """CI sans GPU (#35440) : sans le paquet HF ``datasets``, ``import
+    datasets`` lie le paquet-espace ``scripts/datasets/`` du depot (sans
+    ``__init__.py``) -- l'import reussit, ``Dataset`` n'existe pas, et le
+    controle mourait en ``AttributeError``. Le controle doit rester vert
+    avec un module ``datasets`` nu, comme sur le runner de CI."""
+    import types
+
+    import ict25_arms
+
+    monkeypatch.setattr(ict25_arms, "datasets", types.SimpleNamespace(),
+                        raising=False)
+    assert not hasattr(ict25_arms.datasets, "Dataset")
+    rapport = ict25_arms._controle_bout_en_bout("P-non-annonce")
+    echecs = [c["check"] for c in rapport["checks"] if not c["ok"]]
+    assert echecs == [], echecs
+    assert rapport["appariement"]["appariement_verifie"] is True
+
+
+def test_build_dataset_sans_paquet_datasets_utilise_le_conteneur_local(monkeypatch):
+    """Sans ``datasets.Dataset``, ``build_dataset`` rend le conteneur local
+    au meme contrat colonne -> liste (36 prompts, verites conformes)."""
+    import types
+
+    import ict25_arms
+
+    monkeypatch.setattr(ict25_arms, "datasets", types.SimpleNamespace(),
+                        raising=False)
+    dataset = ict25_arms.build_dataset("systeme", "signal")
+    assert len(dataset) == 36
+    assert len(dataset["prompt"]) == 36
+    assert len(dataset["ground_truth"]) == 36
+    assert all(p.endswith(" ?") for p in dataset["prompt"])
+
+
+def test_build_dataset_avec_paquet_datasets_rend_un_dataset_reel():
+    """Quand le paquet HF est present, le dataset reel est rendu (pas le
+    conteneur de repli) : le run d'entrainement le consomme tel quel."""
+    import ict25_arms
+
+    module = getattr(ict25_arms, "datasets", None)
+    if module is None or not hasattr(module, "Dataset"):
+        pytest.skip("paquet HF datasets absent sur cette machine")
+    dataset = ict25_arms.build_dataset("systeme", "signal")
+    assert isinstance(dataset, module.Dataset)
+    assert len(dataset["prompt"]) == 36
+
+
 
 
 # --- 14. Les trois defauts de la v5 signales le 28/12 (myia-po-2023) -------

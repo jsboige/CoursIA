@@ -3786,16 +3786,16 @@ MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-03-Analyse_de_Donnees_avec_Pan
 1. W. McKinney, *Data Structures for Statistical Computing in Python*, Proceedings of the 9th Python in Science Conference (SciPy 2010), pp. 51-56, 2010. Article fondateur de Pandas : structures `Series` et `DataFrame`, conçues pour le calcul statistique sur données étiquetées.
 2. W. McKinney, *Python for Data Analysis: Data Wrangling with Pandas, NumPy, and Jupyter*, O'Reilly Media, 3e édition, 2022. Référence livresque canonique sur l'usage pratique de Pandas (`groupby`, indexation, nettoyage).
 3. T. Wes McKinney, *pandas: a Foundational Python Library for Data Analysis and Statistics*, 2011. Notes techniques complémentaires sur l'architecture interne de Pandas.",,,,,,,,db821d39ab335c88,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb,262be777,markdown,fr,cdde082b2993d90b,"# 1.4 - Visualisation : Matplotlib puis Seaborn
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb,262be777,markdown,fr,1b0ce5e218c4d74b,"# 1.4 - Visualisation : Matplotlib puis Seaborn
 
-**Navigation** : [<< 1.3 Pandas](PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb) | [Index](../README.md) | [>> 1.5 Exploration](PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb)
+**Navigation** : [Version C#](PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb) | [<< 1.3 Pandas](PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb) | [Index](../README.md) | [>> 1.5 Exploration](PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb)
 
 **Durée indicative** : ~60 min.
 
 **Prérequis** : le carnet [1.3 Pandas](PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb) — lecture de CSV, `head()`, masques et `dropna()` — et les bibliothèques `pandas`, `matplotlib` et `seaborn` installées.
 
 **Jeu de données** : mesures de manchots de la station Palmer (Antarctique) — 344 individus, 3 espèces, vraies données de terrain avec valeurs manquantes (provenance et licence : `data/PROVENANCE.md`).
-",,,,,,,,cdde082b2993d90b,,,,,,,,,,,,,,,
+",,,,,,,,1b0ce5e218c4d74b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb,a709090e,markdown,fr,d432e71f9bc7d9f7,"## Objectifs d'apprentissage
 
 1. Construire une figure **matplotlib** (figure, axes, titre, légende) et savoir la lire.
@@ -99511,9 +99511,9 @@ MyIA.AI.Notebooks/ML/Vision/Scattering/WS-03-Synthese-Scattering-vs-ResNet-Pytho
 - **Exercices du carnet** : où l'invariance du ResNet s'installe (layer3), concaténer construit et appris, la courbe de rareté des données.
 - **Lecture** : Bruna & Mallat (2013) et Mallat (2012) sont cités dans le « Pour aller plus loin » de WS-00c — la théorie de la stabilité qui court sur tout le bloc.
 - **La feuille de route** : l'issue fondatrice du bloc porte le parcours complet ; le README de la sous-série en donne la navigation.",,,,,,,,240f0bba36e5d7e8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb,835f4a3b,markdown,fr,2d393cdc4732e5ba,"# Lab 1 - Les Bases de la Data Science en Python
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb,835f4a3b,markdown,fr,9e41ca46b57e7dc7,"# Lab 1 - Les Bases de la Data Science en Python
 
-**Navigation** : [Index](../../README.md) | [Suivant >>](../../Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb)
+**Navigation** : [Index](../../README.md) | [Suivant >>](../../Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb)
 
 ## Objectifs d'apprentissage
 
@@ -99529,7 +99529,7 @@ A la fin de ce laboratoire, vous saurez :
 - Bibliothèques : pandas, matplotlib, scikit-learn
 - Aucune expérience préalable en Data Science requise
 
-### Durée estimée : 30-40 minutes",,,,,,,,2d393cdc4732e5ba,,,,,,,,,,,,,,,
+### Durée estimée : 30-40 minutes",,,,,,,,9e41ca46b57e7dc7,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb,15325427,markdown,fr,431f9804fc92496e,"## Introduction à Pandas
 
 Pandas est la bibliothèque de référence pour la manipulation de données en Python. Elle introduit
@@ -99884,7 +99884,7 @@ if prediction_a is not None and prediction_b is not None:
 else:
     print(""Exercice à compléter : filtrez les DataFrames et entraînez les modèles"")
 ",,,,,,,,b687ec4065786169,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb,c90eacd2,markdown,fr,07aa4353324fecc3,"## Conclusion : De la Data aux Agents IA
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb,c90eacd2,markdown,fr,5446d0ab7efccadc,"## Conclusion : De la Data aux Agents IA
 
 Félicitations ! Vous avez exploré les briques fondamentales de la Data Science en Python : charger et manipuler des données avec Pandas, les visualiser, et même faire une prédiction simple avec un modèle de Machine Learning.
 
@@ -99899,13 +99899,13 @@ Ce laboratoire constitue la base technique essentielle pour construire des syst�
 
 ***
 
-**Navigation** : [Index](../../README.md) | [Suivant >> Lab 2 - RFP Analysis](../../Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb)",,,,,,,,07aa4353324fecc3,,,,,,,,,,,,,,,
+**Navigation** : [Index](../../README.md) | [Suivant >> Lab 2 - RFP Analysis](../../Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb)",,,,,,,,5446d0ab7efccadc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/AgentsDonnees/Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb,cell-99ebb962,markdown,fr,456ed9abcf66aa68,"## References
 
 - Pedregosa, F., Varoquaux, G., Gramfort, A., et al. (2011). *Scikit-learn: Machine Learning in Python*. Journal of Machine Learning Research 12, pp. 2825-2830. arXiv:1201.0490. https://arxiv.org/abs/1201.0490
 - McKinney, W. (2010). *Data Structures for Statistical Computing in Python*. SciPy 2010 proceedings, pp. 51-56.
 - Harris, C.R., Millman, K.J., et al. (2020). *Array programming with NumPy*. Nature 585, pp. 357-362.",,,,,,,,456ed9abcf66aa68,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,d6923f62,markdown,fr,4b97c18737adb515,"# Lab 2 - Analyser un Appel d'Offre avec l'IA
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,d6923f62,markdown,fr,4b97c18737adb515,"# Lab 2 - Analyser un Appel d'Offre avec l'IA
 
 **Navigation** : [Lab 1 <<](../../../Day1-Foundations/Labs/AgD-01-PythonForDataScience-Python.ipynb) | [Index](../../README.md) | [>> Lab 3](../Lab3-CV-Screening/AgD-03-CV-Screening-Python.ipynb)
 
@@ -99923,7 +99923,7 @@ MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/L
 - Connaissance de base de LangChain
 
 ### Durée estimée : 45-60 minutes",,,,,,,,4b97c18737adb515,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,41e8e92d,markdown,fr,535a939591a54cd4,"## Cas d'usage
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,41e8e92d,markdown,fr,535a939591a54cd4,"## Cas d'usage
 
 Dans le monde de l'avant-vente, la réactivité et la pertinence sont des facteurs clés de succès. Répondre à un appel d'offre (RFP - Request for Proposal) est un processus chronophage qui demande de bien cerner les besoins du client pour proposer une solution adaptée. 
 
@@ -99932,9 +99932,9 @@ Ce laboratoire démontre comment une IA agentique simple peut accélérer drasti
 1.  Lire et comprendre un appel d'offre.
 2.  En extraire les informations stratégiques.
 3.  Générer une première ébauche de proposition technique.",,,,,,,,535a939591a54cd4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,d04128bc,markdown,fr,b971a6387a85a02e,"- **Étape 1 :** Charger le document d'appel d'offre
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,d04128bc,markdown,fr,b971a6387a85a02e,"- **Étape 1 :** Charger le document d'appel d'offre
 ",,,,,,,,b971a6387a85a02e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,cce8d28f,code,fr,10ae22426fa103a4,"import warnings
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,cce8d28f,code,fr,10ae22426fa103a4,"import warnings
 warnings.filterwarnings('ignore', category=DeprecationWarning)
 from langchain_community.document_loaders import TextLoader
 
@@ -99943,7 +99943,7 @@ loader = TextLoader('./appel_offre.txt', encoding='utf-8')
 document = loader.load()
 
 print(document[0].page_content)",,,,,,,,10ae22426fa103a4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,ae09d1c0,markdown,fr,afc50e675f43ea0d,"### Lecture du résultat
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,ae09d1c0,markdown,fr,afc50e675f43ea0d,"### Lecture du résultat
 
 La sortie imprime le texte brut de l'appel d'offre : l'entreprise « Global Retail » y recherche un prestataire pour développer un système de prévision des ventes de ses produits phares, avec des modèles de Machine Learning (séries temporelles) et la livraison d'un dashboard interactif, à livrer avant la fin du T4 2025, afin de réduire les surplus de stocks de 15 %.
 
@@ -99954,7 +99954,7 @@ Nous allons définir un `PromptTemplate` qui guidera le LLM pour qu'il identifie
 #### LCEL — LangChain Expression Language
 
 La chaîne est assemblée avec **LCEL** (*LangChain Expression Language*), la syntaxe déclarative introduite par LangChain en 2023 pour composer des briques (prompt, modèle, parseur) via l'opérateur tube `|`. Chaque brique implémente l'interface `Runnable`, ce qui rend la chaîne homogène et lui donne *de facto* le support du *batch*, de l'asynchrone et du *streaming*. LCEL remplace l'ancienne classe `LLMChain` : on écrit désormais `prompt | llm` plutôt qu'un objet `LLMChain(prompt, llm)`. C'est exactement ce pattern (`extraction_prompt | llm`) que nous utilisons ci-dessous. Pour le cadre général LangChain (chaînes, *tools*, mémoire), voir la référence bibliographique du Lab 8 (H. Chase, 2022).",,,,,,,,afc50e675f43ea0d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,cbce3c96,code,fr,5ad2465c10bf5550,"from langchain_core.prompts import ChatPromptTemplate
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,cbce3c96,code,fr,5ad2465c10bf5550,"from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
 
 # Initialiser le modèle
@@ -99987,13 +99987,13 @@ extraction_prompt = ChatPromptTemplate.from_template(extraction_template)
 extraction_chain = extraction_prompt | llm
 
 print(""Chaîne d'extraction créée."")",,,,,,,,5ad2465c10bf5550,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,aaa2262f,markdown,fr,070166fd420b86df,"### Lecture du résultat
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,aaa2262f,markdown,fr,070166fd420b86df,"### Lecture du résultat
 
 La sortie confirme que l'assemblage LCEL `extraction_prompt | llm` est opérationnel : la chaîne attend le texte du document pour être invoquée.
 
 - **Étape 3 :** Exécuter la chaîne et extraire les points clés
 ",,,,,,,,070166fd420b86df,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,63d887da,code,fr,1be823e2c47d285a,"import json
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,63d887da,code,fr,1be823e2c47d285a,"import json
 
 # Utiliser invoke() au lieu de run() et extraire le contenu
 response = extraction_chain.invoke({""document_text"": document[0].page_content})
@@ -100002,13 +100002,13 @@ extracted_data = json.loads(raw_result)
 
 print(""Informations extraites de l'appel d'offre :\n"")
 print(json.dumps(extracted_data, indent=2, ensure_ascii=False))",,,,,,,,1be823e2c47d285a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,a860ab14,markdown,fr,76787492ef1f3f33,"### Lecture du résultat
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,a860ab14,markdown,fr,76787492ef1f3f33,"### Lecture du résultat
 
 La sortie présente les informations extraites sous forme de JSON. Vérifiez que les champs attendus sont remplis et que l'objectif, les exigences et la date correspondent au texte de l'appel d'offres : leur contenu peut varier selon la réponse du modèle.
 
 - **Étape 4 :** Créer une chaîne de génération de proposition
 ",,,,,,,,76787492ef1f3f33,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,b01c6b1f,code,fr,f14e3a7e6eef46c4,"# Créer le template de prompt pour la génération avec ChatPromptTemplate (API moderne)
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,b01c6b1f,code,fr,f14e3a7e6eef46c4,"# Créer le template de prompt pour la génération avec ChatPromptTemplate (API moderne)
 generation_template = """"""
 Agis en tant qu'architecte de solutions IA. En te basant sur les informations extraites de l'appel d'offre, rédige une ébauche de proposition technique en 3 points clairs et concis.
 
@@ -100031,23 +100031,23 @@ generation_prompt = ChatPromptTemplate.from_template(generation_template)
 generation_chain = generation_prompt | llm
 
 print(""Chaîne de génération créée."")",,,,,,,,f14e3a7e6eef46c4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,73c7309b,markdown,fr,5f898e43f6dee7eb,"### Lecture du résultat
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,73c7309b,markdown,fr,5f898e43f6dee7eb,"### Lecture du résultat
 
 La sortie confirme l'assemblage `generation_prompt | llm` : la chaîne de génération est prête à recevoir les champs extraits à l'étape précédente.
 
 - **Étape 5 :** Exécution de la génération
 
 Maintenant que notre chaîne de génération est configurée, nous allons l'exécuter avec les données extraites précédemment. Le LLM va synthétiser une proposition structurée en trois volets (approche, technologies, livrables) adaptée aux besoins spécifiques du client.",,,,,,,,5f898e43f6dee7eb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,59d16d6f,code,fr,fe85ae0402c7f6a7,"# Exécuter la chaîne de génération avec invoke() et extraire le contenu
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,59d16d6f,code,fr,fe85ae0402c7f6a7,"# Exécuter la chaîne de génération avec invoke() et extraire le contenu
 response = generation_chain.invoke(extracted_data)
 proposition = response.content
 
 print(""--- ÉBAUCHE DE PROPOSITION TECHNIQUE ---\n"")
 print(proposition)",,,,,,,,fe85ae0402c7f6a7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,e9ed79ea,markdown,fr,6db28d6434d6274b,"### Lecture du résultat
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,e9ed79ea,markdown,fr,6db28d6434d6274b,"### Lecture du résultat
 
 La sortie présente une ébauche selon les volets demandés par le prompt. Vérifiez que l'approche, les technologies et les livrables répondent aux exigences extraites et que l'objectif proposé reprend celui de l'appel d'offres ; une génération n'est pas une validation de faisabilité.",,,,,,,,6db28d6434d6274b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,8e833adf,markdown,fr,f83f3e657fe44880,"### Exercice 1 : Générer une estimation de budget
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,8e833adf,markdown,fr,f83f3e657fe44880,"### Exercice 1 : Générer une estimation de budget
 
 Dans cet exercice, vous allez créer une chaîne LangChain qui estime le budget d'un projet à partir des informations extraites de l'appel d'offre. L'objectif est de faire raisonner le LLM sur les coûts probables (développement, infrastructure, maintenance).
 
@@ -100057,7 +100057,7 @@ Dans cet exercice, vous allez créer une chaîne LangChain qui estime le budget 
 - Définissez un template qui demande au LLM d'estimer un budget en Jours-Homme et en euros
 - Utilisez `ChatPromptTemplate.from_template()` puis l'opérateur `|` pour créer la chaîne
 - Invoquez la chaîne avec les données de `extracted_data`",,,,,,,,f83f3e657fe44880,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,917e216a,code,fr,e0ba22872c4c9e20,"# Exercice 1 : Estimation de budget
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,917e216a,code,fr,e0ba22872c4c9e20,"# Exercice 1 : Estimation de budget
 # Creez une chaine LangChain qui estime le budget du projet
 
 # Etape 1: Definissez le template de prompt
@@ -100074,7 +100074,7 @@ budget_chain = None
 # response_budget = ...
 
 print(""Exercice 1 a completer : estimation de budget avec LangChain"")",,,,,,,,e0ba22872c4c9e20,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,52182217,markdown,fr,3f9fa4d437403e7c,"### Exercice 2 : Comparer deux appels d'offres
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,52182217,markdown,fr,3f9fa4d437403e7c,"### Exercice 2 : Comparer deux appels d'offres
 
 Dans un contexte réel, un avant-vente doit souvent comparer plusieurs opportunités. Cet exercice vous demande de créer une chaîne qui compare l'appel d'offre existant avec un second document fictif, et produit une synthèse comparative.
 
@@ -100084,7 +100084,7 @@ Dans un contexte réel, un avant-vente doit souvent comparer plusieurs opportuni
 - Définissez un template avec deux variables : `{offre_1}` et `{offre_2}`
 - Le format JSON de sortie pourrait contenir : `critere`, `offre_1_valeur`, `offre_2_valeur`, `recommandation`
 - Créez un second texte d'appel d'offre fictif dans une variable `offre_2_texte`",,,,,,,,3f9fa4d437403e7c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,42e66402,code,fr,30cf362a6c874378,"# Exercice 2 : Comparaison de deux appels d'offres
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,42e66402,code,fr,30cf362a6c874378,"# Exercice 2 : Comparaison de deux appels d'offres
 
 # Etape 1: Definissez un second appel d'offre fictif
 # Indice: ecrivez un texte similaire a l'appel d'offre original avec des exigences differentes
@@ -100103,10 +100103,10 @@ comparaison_chain = None
 # Indice: comparaison_chain.invoke({""offre_1"": document[0].page_content, ""offre_2"": offre_2_texte})
 
 print(""Exercice 2 a completer : comparaison de deux appels d'offres"")",,,,,,,,30cf362a6c874378,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,26c0e0e2,markdown,fr,0a24fbebce6d8325,"### Exercice 3 : Créer une chaîne d'extraction personnalisée
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,26c0e0e2,markdown,fr,0a24fbebce6d8325,"### Exercice 3 : Créer une chaîne d'extraction personnalisée
 
 Créez votre propre chaîne LangChain en modifiant le template d'extraction pour extraire des informations différentes du document d'appel d'offre (client, budget, technologies).",,,,,,,,0a24fbebce6d8325,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,216fa782,code,fr,ca4bd596001b0c66,"# Exercice 3 : Creez votre propre chaine LangChain
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,216fa782,code,fr,ca4bd596001b0c66,"# Exercice 3 : Creez votre propre chaine LangChain
 # Modifiez le template pour extraire differentes informations d'un document
 
 # Etape 1: Definissez un nouveau template d'extraction
@@ -100130,7 +100130,7 @@ extraction_chain_exo = None   # Remplacez None
 # print(response_exo.content)
 
 print(""Exercice 3 a completer : chaine d'extraction personnalisee"")",,,,,,,,ca4bd596001b0c66,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,5d4552c9,markdown,fr,da39904f355cb232,"## Conclusion
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,5d4552c9,markdown,fr,da39904f355cb232,"## Conclusion
 
 En quelques minutes, nous avons automatisé une partie significative du travail d'analyse d'un appel d'offre et de rédaction d'une proposition. Les gains sont multiples :
 
@@ -100143,14 +100143,14 @@ Dans un vrai projet, cet agent pourrait être enrichi avec des **outils** (`tool
 *   Une recherche web pour se renseigner sur l'entreprise cliente.
 *   Une base de connaissances interne (via RAG) pour réutiliser des briques de projets précédents.
 *   Un outil de pricing pour estimer le coût du projet.",,,,,,,,da39904f355cb232,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb,cell-4eb0b399,markdown,fr,b354879bada5d513,"## References
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb,cell-4eb0b399,markdown,fr,b354879bada5d513,"## References
 
 1. LangChain, *LangChain Expression Language (LCEL)*, 2023, `python.langchain.com/docs/concepts/lcel`. Syntaxe déclarative de composition de chaînes via l'opérateur tube `|` ; chaque composant implémente l'interface `Runnable` (*batch*, asynchrone, *streaming*). Primitive centrale de ce laboratoire (`extraction_prompt | llm`).
 2. H. Chase, *LangChain*, octobre 2022, `github.com/langchain-ai/langchain`. Framework modulaire open-source pour applications LLM — chaînes composables, *tools*, mémoire. Référence bibliographique détaillée au Lab 8 (ADK Introduction).
 ",,,,,,,,b354879bada5d513,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab3-CV-Screening/AgD-03-CV-Screening-Python.ipynb,15ead243,markdown,fr,8702c6dcafa7bd27,"# Lab 3 - Pré-qualifier des Candidats avec l'IA
+MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab3-CV-Screening/AgD-03-CV-Screening-Python.ipynb,15ead243,markdown,fr,3aa465c5f35621a5,"# Lab 3 - Pré-qualifier des Candidats avec l'IA
 
-**Navigation** : [Lab 2 <<](../Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb) | [Index](../../README.md) | [>> Lab 4](../../../Day3-Data-Agents/Labs/Lab4-DataWrangling/AgD-04-DataWrangling-Python.ipynb)
+**Navigation** : [Lab 2 <<](../Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb) | [Index](../../README.md) | [>> Lab 4](../../../Day3-Data-Agents/Labs/Lab4-DataWrangling/AgD-04-DataWrangling-Python.ipynb)
 
 ## Objectifs d'apprentissage
 
@@ -100167,7 +100167,7 @@ MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab3-CV-Screening/A
 
 ### Durée estimée : 30-40 minutes
 
-***",,,,,,,,8702c6dcafa7bd27,,,,,,,,,,,,,,,
+***",,,,,,,,3aa465c5f35621a5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab3-CV-Screening/AgD-03-CV-Screening-Python.ipynb,e834dff6,markdown,fr,8907401440e5e2b2,"Ce notebook démontre comment utiliser un agent d'IA pour automatiser la pré-qualification de CVs. L'objectif est de comparer des CVs à une offre d'emploi, d'extraire les informations pertinentes, de noter l'adéquation et de fournir un résumé pour aider les recruteurs à se concentrer sur les candidats les plus prometteurs.
 
 Le laboratoire suit trois étapes : charger les documents bruts, assembler une chaîne d'extraction structurée (prompt + LLM), puis invoquer cette chaîne sur chaque CV pour obtenir un JSON exploitable et un jugement d'adéquation.",,,,,,,,8907401440e5e2b2,,,,,,,,,,,,,,,
@@ -134329,3 +134329,951 @@ MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-08b-JEPA-Collapse
 - Dans le jouet, l’effondrement de la variation entre exemples vient de l’objectif `Z²` combiné à `eps = 0,1`, qui récompense une variance nulle ; le niveau partagé (`β`) ne reçoit, lui, aucun gradient de cet objectif. La contrainte directe sur `H` s’oppose à cet effondrement en pénalisant la dispersion trop faible et le niveau partagé : ce n’est pas une correction générale de l’effondrement, et sa forme n’est pas l’objectif SADL.
 - Les classes N/O/D/C sont reprises comme vocabulaire et seuils ; le taux de succès du notebook est un proxy synthétique.
 - Les résultats SADL cités sont ceux du protocole conjoint à quatre tâches dans la prépublication v1 ; aucune performance robotique n’a été reproduite ici.",,,,,,,,640526e63eb3b6aa,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,d7d48fbb,markdown,fr,f913fd0ad9f9d3ad,"# 1.4 - Visualisation : écrire sa boîte à outils de tracé (C#)
+
+**Navigation** : [Index](../README.md) | [Version Python](PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb) | [<< 1.3 Pandas](PyDS-03-Analyse_de_Donnees_avec_Pandas-CSharp.ipynb) | [>> 1.5 Exploration](PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb)
+
+**Durée indicative** : ~60 min.
+
+**Prérequis** : le carnet [1.3 Pandas (C#)](PyDS-03-Analyse_de_Donnees_avec_Pandas-CSharp.ipynb) — lecture de CSV, `DataFrame`, filtres — et le paquet NuGet `Microsoft.Data.Analysis` disponible dans le noyau.
+
+**Jeu de données** : mesures de manchots de la station Palmer (Antarctique) — 344 individus, 3 espèces, vraies données de terrain avec valeurs manquantes (provenance et licence : `data/PROVENANCE.md`).
+
+En Python, ce carnet s'appuie sur `matplotlib` puis `seaborn`. **En .NET, aucune de ces deux bibliothèques n'existe** : il n'y a ni moteur de tracé dans la BCL, ni dans `Microsoft.Data.Analysis` — qui ne sait que ranger des colonnes dans un tableau. Ce jumeau construit donc **sa propre boîte à outils de tracé** : quelques centaines de lignes qui produisent du SVG, et qui rejouent les mêmes gestes pédagogiques — choisir un graphique selon la question, corriger les erreurs classiques, empiler une couche statistique.
+",,,,,,,,f913fd0ad9f9d3ad,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,4a6d7c6b,markdown,fr,3875e7cda8f233e6,"## Objectifs d'apprentissage
+
+1. Construire une **figure** — une ou plusieurs **panneaux**, chacun son système d'axes — et savoir la lire : titre, légende, unités dans les libellés.
+2. **Choisir le graphique selon la question posée** : distribution, comparaison de groupes, relation, composition.
+3. Reconnaître et corriger les **erreurs classiques** : axe tronqué et surcharge, démontrés ici — le camembert à trop de catégories en est une troisième, à connaître même sans démonstration.
+4. Empiler une **couche statistique** sur ses propres figures : densité lissée, matrice de nuages, carte des corrélations.
+5. Produire une figure **lisible** : titres, unités dans les libellés, source des données.
+
+## Pourquoi la visualisation d'abord
+
+Avant tout modèle, l'œil voit ce que les statistiques mettent dix lignes à formuler : un groupe à part, une relation qui n'est pas linéaire, une valeur impossible. Le tracé est l'organe qui rend ces faits visibles — et en .NET il n'existe pas : il faut donc l'écrire. C'est ce que fait ce carnet. Le reste de la formation (2.x, labs agents) suppose que vous lisez ces figures sans effort ; ce notebook installe ce réflexe.",,,,,,,,3875e7cda8f233e6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,4f3fc773,code,fr,0a4316352bd0ff9d,"#r ""nuget: Microsoft.Data.Analysis, 0.24.0""
+using Microsoft.Data.Analysis;
+using Microsoft.DotNet.Interactive.Formatting;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+
+// Les controles : une verification qui s'affiche quand elle passe et arrete le carnet sinon.
+static class Controle
+{
+    public static void Verifier(bool condition, string message)
+    {
+        if (!condition) throw new InvalidOperationException(""Echec de verification : "" + message);
+        Console.WriteLine(""OK - "" + message);
+    }
+
+    public static void Proche(double valeur, double attendu, string libelle, double tolerance = 0.0005)
+    {
+        if (Math.Abs(valeur - attendu) > tolerance)
+            throw new InvalidOperationException($""Echec de verification : {libelle} = {valeur.ToString(""0.######"", CultureInfo.InvariantCulture)}, attendu {attendu.ToString(CultureInfo.InvariantCulture)}"");
+        Console.WriteLine($""OK - {libelle} = {valeur.ToString(""0.###"", CultureInfo.InvariantCulture)}"");
+    }
+}
+
+// Une figure vectorielle : le noyau sait la rendre comme une image.
+record PlotSvg(string Markup);
+
+// Une observation : une ligne du fichier, avec un nombre quand on l'a, null sinon.
+record Observation(string Espece, string Ile, string Sexe, double? Longueur, double? Profondeur, double? Aileron, double? Masse);
+
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
+CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+
+Formatter.Register(typeof(PlotSvg), (obj, writer) => ((TextWriter)writer).Write(((PlotSvg)obj).Markup), ""image/svg+xml"");
+Formatter.Register(typeof(PlotSvg), (obj, writer) => ((TextWriter)writer).Write(((PlotSvg)obj).Markup), ""text/html"");
+Formatter.SetPreferredMimeTypesFor(typeof(PlotSvg), new[] { ""image/svg+xml"", ""text/html"" });
+
+// --- Le jeu de donnees ---
+// Le fichier porte des « NA » pour les valeurs manquantes. Comme pandas, on lit les colonnes
+// numeriques comme des nombres ""ou rien"" (double ?) : un « NA » devient null.
+double? Nombre(string texte)
+{
+    if (string.IsNullOrWhiteSpace(texte) || texte == ""NA"") return null;
+    return double.Parse(texte, NumberStyles.Float, CultureInfo.InvariantCulture);
+}
+
+double? NombreCellule(object cellule)
+{
+    if (cellule == null) return null;
+    double valeur = Convert.ToDouble(cellule, CultureInfo.InvariantCulture);
+    return double.IsNaN(valeur) ? null : valeur;
+}
+
+string Formater(object cellule) => cellule == null ? ""NaN"" : Convert.ToString(cellule, CultureInfo.InvariantCulture);
+
+string[][] lignesFichier = File.ReadAllLines(""../data/penguins.csv"").Where(l => l.Length > 0).Skip(1).Select(l => l.Split(',')).ToArray();
+
+// Le tableau, dans l'ordre des colonnes du fichier : espece, ile, quatre mesures, sexe, annee.
+var manchots = new DataFrame(
+    new StringDataFrameColumn(""species"", lignesFichier.Select(c => c[0]).ToList()),
+    new StringDataFrameColumn(""island"", lignesFichier.Select(c => c[1]).ToList()),
+    new DoubleDataFrameColumn(""bill_length_mm"", lignesFichier.Select(c => Nombre(c[2])).ToList()),
+    new DoubleDataFrameColumn(""bill_depth_mm"", lignesFichier.Select(c => Nombre(c[3])).ToList()),
+    new DoubleDataFrameColumn(""flipper_length_mm"", lignesFichier.Select(c => Nombre(c[4])).ToList()),
+    new DoubleDataFrameColumn(""body_mass_g"", lignesFichier.Select(c => Nombre(c[5])).ToList()),
+    new StringDataFrameColumn(""sex"", lignesFichier.Select(c => c[6]).ToList()),
+    new Int32DataFrameColumn(""year"", lignesFichier.Select(c => int.Parse(c[7], CultureInfo.InvariantCulture)).ToList()));
+
+// Les cinq premieres lignes, comme un head() : les premieres sont toutes des Adelie de 2007.
+string[] colonnesAffichees = { ""species"", ""island"", ""bill_length_mm"", ""bill_depth_mm"", ""flipper_length_mm"", ""body_mass_g"", ""sex"", ""year"" };
+Console.WriteLine(""   "" + string.Join(""  "", colonnesAffichees.Select(c => c.PadRight(c.Length + 1))));
+for (int i = 0; i < 5; i++)
+{
+    var ligne = manchots.Rows[i];
+    Console.WriteLine(i.ToString(CultureInfo.InvariantCulture).PadRight(4) + string.Join(""  "", colonnesAffichees.Select(c => Formater(ligne[c]).PadRight(c.Length + 1))));
+}
+
+// Les observations, une par ligne : c'est la forme que les figures manipulent ensuite.
+var observations = new List<Observation>();
+for (int i = 0; i < manchots.Rows.Count; i++)
+{
+    var ligne = manchots.Rows[i];
+    observations.Add(new Observation(
+        (string)ligne[""species""],
+        (string)ligne[""island""],
+        (string)ligne[""sex""],
+        NombreCellule(ligne[""bill_length_mm""]),
+        NombreCellule(ligne[""bill_depth_mm""]),
+        NombreCellule(ligne[""flipper_length_mm""]),
+        NombreCellule(ligne[""body_mass_g""])));
+}
+
+// Les valeurs manquantes, colonne par colonne : deux par mesure, onze pour le sexe.
+Console.WriteLine(""lignes : "" + manchots.Rows.Count + ""   colonnes : "" + manchots.Columns.Count);
+long manquantesMesures = 0;
+foreach (var colonne in manchots.Columns)
+{
+    manquantesMesures += colonne.NullCount;
+    Console.WriteLine(""  "" + colonne.Name.PadRight(18) + ""valeurs manquantes : "" + colonne.NullCount);
+}
+int manquantesSexe = observations.Count(o => o.Sexe == ""NA"");
+Console.WriteLine(""valeurs manquantes conservees : "" + (manquantesMesures + manquantesSexe) + ""  (dont "" + manquantesSexe + "" dans sex)"");
+Controle.Verifier(manchots.Rows.Count == 344, ""le fichier compte 344 lignes"");
+Controle.Verifier(manchots.Columns.Count == 8, ""le fichier compte 8 colonnes"");
+Controle.Verifier(manquantesMesures + manquantesSexe == 19, ""19 valeurs manquantes, conservees telles quelles"");",,,,,,,,0a4316352bd0ff9d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,6fb4d051,markdown,fr,dac1ccb4fae2fd47,"### Lecture — ce que le chargement expose
+
+Le fichier compte **344 individus et 8 colonnes** : l'identité de l'oiseau (`species`, `island`, `sex`), les mesures physiques (`bill_length_mm`, `bill_depth_mm`, `flipper_length_mm`, `body_mass_g`) et l'année de collecte (`year`). Une ligne du fichier correspond à un individu : le compte affiché par la cellule de tête et celui-ci désignent la même quantité. Deux détails méritent l'arrêt.
+
+D'abord les **valeurs manquantes** : le fichier porte `NA` là où une mesure manque, et la lecture ne les transforme pas en nombre — il faut les convertir soi-même, sinon la conversion échoue sur une chaîne. C'est le pendant exact du `NaN` de pandas : la donnée manquante n'est pas nulle, elle est **absente de la série numérique**. Ce carnet compte **19 valeurs manquantes** conservées telles quelles, dont onze sur le sexe. Toute la suite composera avec elles : les histogrammes et les nuages écarteront les lignes incomplètes, silencieusement, comme le fait pandas.
+
+Ensuite un piège de lecture : les cinq premières lignes ne montrent que des manchots Adelie de l'île Torgersen, tous de 2007 — c'est le début du fichier, pas un échantillon représentatif des trois espèces et trois îles du jeu.
+
+Le nombre de lignes réellement utilisées change donc avec la question : un graphique de masse exclut les masses absentes, un croisement avec le sexe exclut aussi les sexes manquants. Comparer des hauteurs entre ces vues sans noter leurs effectifs peut confondre un changement d'échantillon avec un changement de relation.
+",,,,,,,,dac1ccb4fae2fd47,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,a5109594,markdown,fr,4bfb88e7c3edbfb3,"## 1. Le canevas : une figure, des panneaux
+
+En Python, la bibliothèque de tracé donne deux objets : la **figure** (la toile) et les **axes** (un système de coordonnées). Ici, rien de tout cela n'existe : la bibliothèque de référence .NET pour les tableaux de données, `Microsoft.Data.Analysis`, ne sait que ranger des colonnes. Le canevas, il faut l'écrire.
+
+La structure donnée est la même qu'en Python, à deux mots près : une **figure** assemble un ou plusieurs **panneaux**, chaque panneau est un système d'axes (bornes, graduations, titre, libellés). On dessine *dans* le panneau (`Dessin.Nuage`, `Dessin.Histogramme`), on assemble (`Trace.Figure`), puis on affiche le SVG que le noyau sait rendre comme une image.
+
+Le réflexe à prendre tout de suite : **chaque axe porte son unité** (`Masse corporelle (g)` et non `Masse`) — une figure non annotée n'est pas une figure.",,,,,,,,4bfb88e7c3edbfb3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,d36f9d22,code,fr,1aed292550c48913,"// La boite a outils de trace : un PANNEAU est un systeme d'axes, une FIGURE assemble
+// des panneaux. On dessine dans le panneau, on assemble, puis on affiche le SVG.
+using System.Globalization;
+using System.Text;
+
+sealed class Panneau
+{
+    public double XMin = 0, XMax = 0, YMin = 0, YMax = 0;
+    public double? PlafondY = null;          // un plafond plus bas que YMax : l'axe est tronque
+    public string Titre = """", AxeX = """", AxeY = """";
+    public string[] EtiquettesX = null;      // des etiquettes a la place des graduations
+    public double DecalageEtiquettesX = 0;  // ou la premiere etiquette n'est pas en 0
+    public int Largeur = 600, Hauteur = 400;
+    public string PositionLegende = ""haut-droite"";  // ou ""bas-droite"" : la legende change de coin
+    const int MG = 58, MD = 18, MH = 14, MB = 46;
+    readonly List<string> calques = new();
+    readonly List<(string Nom, string Couleur, bool Carre)> entrees = new();
+    string styleCourant = null;
+
+    public double Px(double x) => MG + (x - XMin) / (XMax - XMin) * (Largeur - MG - MD);
+
+    public double Py(double y)
+    {
+        double haut = PlafondY ?? YMax;
+        return MH + (haut - y) / (haut - YMin) * (Hauteur - MH - MB);
+    }
+
+    void FermerStyle()
+    {
+        if (styleCourant == null) return;
+        calques.Add(""</g>"");
+        styleCourant = null;
+    }
+
+    // Un cadre plein : une barre d'histogramme, une boite, une barre de comparaison.
+    public void Rectangle(double x0, double x1, double y0, double y1, string remplissage, string contour = ""white"")
+    {
+        FermerStyle();
+        double x = Math.Min(Px(x0), Px(x1)), largeur = Math.Abs(Px(x1) - Px(x0));
+        double y = Math.Min(Py(y0), Py(y1)), hauteur = Math.Abs(Py(y1) - Py(y0));
+        calques.Add($""<rect x='{Trace.P(x)}' y='{Trace.P(y)}' width='{Trace.P(largeur)}' height='{Trace.P(hauteur)}' fill='{remplissage}' stroke='{contour}' stroke-width='0.6'/>"");
+    }
+
+    // Un cadre non plein : le contour d'une bande (histogrammes superposes).
+    public void Cadre(double x0, double x1, double y0, double y1, string couleur, double epaisseur = 1.2)
+    {
+        FermerStyle();
+        double x = Math.Min(Px(x0), Px(x1)), largeur = Math.Abs(Px(x1) - Px(x0));
+        double y = Math.Min(Py(y0), Py(y1)), hauteur = Math.Abs(Py(y1) - Py(y0));
+        calques.Add($""<rect x='{Trace.P(x)}' y='{Trace.P(y)}' width='{Trace.P(largeur)}' height='{Trace.P(hauteur)}' fill='none' stroke='{couleur}' stroke-width='{Trace.P(epaisseur)}'/>"");
+    }
+
+    public void Point(double x, double y, string couleur, double opacite = 1, bool carre = false)
+    {
+        string style = $""<g fill='{couleur}' fill-opacity='{Trace.P(opacite)}'>"";
+        if (style != styleCourant)
+        {
+            FermerStyle();
+            calques.Add(style);
+            styleCourant = style;
+        }
+        if (carre)
+            calques.Add($""<rect x='{Trace.P(Px(x) - 3)}' y='{Trace.P(Py(y) - 3)}' width='6' height='6'/>"");
+        else
+            calques.Add($""<circle cx='{Trace.P(Px(x))}' cy='{Trace.P(Py(y))}' r='3'/>"");
+    }
+
+    public void Trait(double x0, double y0, double x1, double y1, string couleur, double epaisseur = 1)
+    {
+        FermerStyle();
+        calques.Add($""<line x1='{Trace.P(Px(x0))}' y1='{Trace.P(Py(y0))}' x2='{Trace.P(Px(x1))}' y2='{Trace.P(Py(y1))}' stroke='{couleur}' stroke-width='{Trace.P(epaisseur)}'/>"");
+    }
+
+    public void Courbe(double[] xs, double[] ys, string couleur, double epaisseur = 1.5)
+    {
+        FermerStyle();
+        var sb = new StringBuilder();
+        for (int i = 0; i < xs.Length; i++)
+        {
+            if (i > 0) sb.Append(' ');
+            sb.Append($""{Trace.P(Px(xs[i]))},{Trace.P(Py(ys[i]))}"");
+        }
+        calques.Add($""<polyline points='{sb}' fill='none' stroke='{couleur}' stroke-width='{Trace.P(epaisseur)}'/>"");
+    }
+
+    public void Legende(string nom, string couleur, bool carre = false) => entrees.Add((nom, couleur, carre));
+
+    public string VersSvg(int decalageX, int decalageY, int numero)
+    {
+        FermerStyle();
+        var sb = new StringBuilder();
+        string clip = $""zone{numero}"";
+        sb.Append($""<g transform='translate({decalageX},{decalageY})'>"");
+        sb.Append($""<clipPath id='{clip}'><rect x='{MG}' y='{MH}' width='{Largeur - MG - MD}' height='{Hauteur - MH - MB}'/></clipPath>"");
+        if (!string.IsNullOrEmpty(Titre))
+            sb.Append($""<text x='{MG + (Largeur - MG - MD) / 2}' y='-6' text-anchor='middle' font-size='11' font-weight='bold' fill='#333'>{Titre}</text>"");
+        foreach (double y in Trace.Graduations(YMin, PlafondY ?? YMax))
+        {
+            sb.Append($""<line x1='{MG}' y1='{Trace.P(Py(y))}' x2='{Largeur - MD}' y2='{Trace.P(Py(y))}' stroke='#ECECEC'/>"");
+            sb.Append($""<text x='{MG - 6}' y='{Trace.P(Py(y) + 4)}' text-anchor='end' fill='#666'>{Trace.S(y)}</text>"");
+        }
+        if (EtiquettesX == null)
+        {
+            foreach (double x in Trace.Graduations(XMin, XMax))
+                sb.Append($""<text x='{Trace.P(Px(x))}' y='{Hauteur - MB + 16}' text-anchor='middle' fill='#666'>{Trace.S(x)}</text>"");
+        }
+        else
+        {
+            for (int i = 0; i < EtiquettesX.Length; i++)
+                sb.Append($""<text x='{Trace.P(Px(i + DecalageEtiquettesX))}' y='{Hauteur - MB + 16}' text-anchor='middle' fill='#666'>{EtiquettesX[i]}</text>"");
+        }
+        sb.Append($""<g clip-path='url(#{clip})'>{string.Concat(calques)}</g>"");
+        sb.Append($""<rect x='{MG}' y='{MH}' width='{Largeur - MG - MD}' height='{Hauteur - MH - MB}' fill='none' stroke='#999'/>"");
+        if (!string.IsNullOrEmpty(AxeX))
+            sb.Append($""<text x='{MG + (Largeur - MG - MD) / 2}' y='{Hauteur - 8}' text-anchor='middle' fill='#444'>{AxeX}</text>"");
+        if (!string.IsNullOrEmpty(AxeY))
+        {
+            double milieu = MH + (Hauteur - MH - MB) / 2;
+            sb.Append($""<text x='14' y='{Trace.P(milieu)}' text-anchor='middle' transform='rotate(-90 14 {Trace.P(milieu)})' fill='#444'>{AxeY}</text>"");
+        }
+        // La legende : un cadre blanc translucide derriere les entrees, pour rester
+        // lisible meme quand elle recouvre des points. On la deplace dans le coin
+        // ou les points ne sont pas.
+        if (entrees.Count > 0)
+        {
+            double largeurTexte = entrees.Max(e => e.Nom.Length * 5.8);
+            double hauteurBoite = entrees.Count * 15 + 8;
+            double yBoite = PositionLegende == ""bas-droite"" ? Hauteur - MB - 8 - hauteurBoite : MH + 2;
+            double xGauche = Largeur - MD - 6 - largeurTexte - 20;
+            sb.Append($""<rect x='{Trace.P(xGauche - 6)}' y='{Trace.P(yBoite)}' width='{Trace.P(largeurTexte + 26)}' height='{Trace.P(hauteurBoite)}' fill='#ffffff' fill-opacity='0.85' stroke='#dddddd'/>"");
+            for (int i = 0; i < entrees.Count; i++)
+            {
+                double ly = yBoite + 8 + i * 15, xTexte = Largeur - MD - 6, l = entrees[i].Nom.Length * 5.8;
+                if (entrees[i].Carre)
+                    sb.Append($""<rect x='{Trace.P(xTexte - l - 15)}' y='{Trace.P(ly - 4)}' width='7' height='7' fill='{entrees[i].Couleur}'/>"");
+                else
+                    sb.Append($""<circle cx='{Trace.P(xTexte - l - 11)}' cy='{Trace.P(ly)}' r='3.5' fill='{entrees[i].Couleur}'/>"");
+                sb.Append($""<text x='{Trace.P(xTexte)}' y='{Trace.P(ly + 4)}' text-anchor='end' fill='#444'>{entrees[i].Nom}</text>"");
+            }
+        }
+        sb.Append(""</g>"");
+        return sb.ToString();
+    }
+}
+
+static class Trace
+{
+    // Un nombre lisible sur un axe ; P : une coordonnee en pixels (une decimale suffit).
+    public static string S(double v) => v.ToString(""0.###"", CultureInfo.InvariantCulture);
+    public static string P(double v) => v.ToString(""0.#"", CultureInfo.InvariantCulture);
+
+    // Une grille de valeurs regulieres.
+    public static double[] Reguliere(double debut, double fin, int nb)
+    {
+        var g = new double[nb];
+        double pas = (fin - debut) / (nb - 1);
+        for (int i = 0; i < nb; i++) g[i] = debut + pas * i;
+        return g;
+    }
+
+    // Des graduations a pas « rond » : 1, 2, 5 ou 10 fois une puissance de dix.
+    public static IEnumerable<double> Graduations(double min, double max)
+    {
+        double brut = (max - min) / 5;
+        if (brut <= 0) yield break;
+        double ordre = Math.Pow(10, Math.Floor(Math.Log10(brut)));
+        double pas = new double[] { 1, 2, 5, 10 }.Select(m => m * ordre).First(p => p >= brut);
+        double premier = Math.Ceiling(min / pas) * pas;
+        for (double t = premier; t <= max + pas * 1e-9; t += pas) yield return t;
+    }
+
+    static string Entete(int largeur, int hauteur, string titre, int police = 11)
+    {
+        var sb = new StringBuilder();
+        // La largeur et la hauteur explicites : sans elles, un lecteur d'images
+        // redimensionne le SVG a sa taille par defaut, et la figure devient minuscule.
+        sb.Append($""<svg width='{largeur}' height='{hauteur + 40}' viewBox='0 0 {largeur} {hauteur + 40}' xmlns='http://www.w3.org/2000/svg' font-family='sans-serif' font-size='{police}'>"");
+        sb.Append($""<rect width='{largeur}' height='{hauteur + 40}' fill='white'/>"");
+        if (!string.IsNullOrEmpty(titre))
+            sb.Append($""<text x='{largeur / 2}' y='18' text-anchor='middle' font-size='13' font-weight='bold' fill='#222'>{titre}</text>"");
+        return sb.ToString();
+    }
+
+    // Une figure : plusieurs panneaux cotes a cotes sous un titre general.
+    public static string Figure(string titre, params Panneau[] panneaux)
+    {
+        int largeur = panneaux.Sum(p => p.Largeur), hauteur = panneaux.Max(p => p.Hauteur);
+        var sb = new StringBuilder();
+        sb.Append(Entete(largeur, hauteur, titre));
+        int decalage = 0;
+        for (int i = 0; i < panneaux.Length; i++)
+        {
+            sb.Append(panneaux[i].VersSvg(decalage, 34, i));
+            decalage += panneaux[i].Largeur;
+        }
+        sb.Append(""</svg>"");
+        return sb.ToString();
+    }
+
+    // Une grille de panneaux : la matrice de nuages (colonnes x lignes), legende en haut.
+    public static string FigureGrille(string titre, Panneau[] panneaux, int colonnes, (string Nom, string Couleur)[] legende)
+    {
+        int largeur = panneaux.Max(p => p.Largeur) * colonnes;
+        int hauteur = panneaux.Max(p => p.Hauteur) * ((panneaux.Length + colonnes - 1) / colonnes);
+        var sb = new StringBuilder();
+        sb.Append(Entete(largeur, hauteur, titre, 9));
+        int xLegende = largeur - 14;
+        for (int i = legende.Length - 1; i >= 0; i--)
+        {
+            xLegende -= legende[i].Nom.Length * 6;
+            sb.Append($""<text x='{xLegende}' y='22' fill='#333'>{legende[i].Nom}</text>"");
+            xLegende -= 14;
+            sb.Append($""<circle cx='{xLegende}' cy='18' r='4' fill='{legende[i].Couleur}'/>"");
+            xLegende -= 16;
+        }
+        for (int i = 0; i < panneaux.Length; i++)
+        {
+            int colonne = i % colonnes, ligne = i / colonnes;
+            sb.Append(panneaux[i].VersSvg(colonne * panneaux[i].Largeur, 34 + ligne * panneaux[i].Hauteur, 100 + i));
+        }
+        sb.Append(""</svg>"");
+        return sb.ToString();
+    }
+
+    // Une matrice annotee : chaque case est coloree selon sa valeur (-1..+1) et porte sa valeur.
+    public static string CarteCorrelations(string titre, string[] noms, double[,] valeurs)
+    {
+        int n = noms.Length, taille = 92, gauche = 118, haut = 70;
+        int lignes = noms.Max(nom => nom.Split('\n').Length);
+        int largeur = gauche + n * taille + 24;
+        int hauteur = haut + n * taille + 18 + lignes * 14 + 34;
+        var sb = new StringBuilder();
+        sb.Append(Entete(largeur, hauteur, titre));
+        for (int i = 0; i < n; i++)
+        {
+            for (int j = 0; j < n; j++)
+            {
+                int x = gauche + j * taille, y = haut + i * taille;
+                double v = valeurs[i, j];
+                string fond = Palette.Correlation(v);
+                sb.Append($""<rect x='{x}' y='{y}' width='{taille}' height='{taille}' fill='{fond}' stroke='white'/>"");
+                // Un texte clair sur une case foncee, sombre sur une case claire :
+                // on decide sur la luminance du fond, pas sur la valeur.
+                string couleurTexte = Palette.Luminance(fond) < 130 ? ""#ffffff"" : ""#222222"";
+                sb.Append($""<text x='{x + taille / 2}' y='{y + taille / 2 + 5}' text-anchor='middle' font-size='14' fill='{couleurTexte}'>{v.ToString(""0.00"", CultureInfo.InvariantCulture)}</text>"");
+            }
+            string[] libelles = noms[i].Split('\n');
+            for (int k = 0; k < libelles.Length; k++)
+            {
+                double yGauche = haut + i * taille + taille / 2 + 4 - (libelles.Length - 1) * 7 + k * 14;
+                sb.Append($""<text x='{gauche - 10}' y='{Trace.P(yGauche)}' text-anchor='end' fill='#444'>{libelles[k]}</text>"");
+                sb.Append($""<text x='{gauche + i * taille + taille / 2}' y='{haut + n * taille + 18 + k * 14}' text-anchor='middle' fill='#444'>{libelles[k]}</text>"");
+            }
+        }
+        int xEchelle = gauche, yEchelle = hauteur - 12, longueurEchelle = 200;
+        for (int k = 0; k < longueurEchelle; k++)
+            sb.Append($""<rect x='{xEchelle + k}' y='{yEchelle - 10}' width='1' height='10' fill='{Palette.Correlation(-1 + 2.0 * k / (longueurEchelle - 1))}'/>"");
+        sb.Append($""<text x='{xEchelle - 4}' y='{yEchelle - 1}' text-anchor='end' fill='#666'>-1</text>"");
+        sb.Append($""<text x='{xEchelle + longueurEchelle / 2}' y='{yEchelle + 3}' text-anchor='middle' fill='#666'>0</text>"");
+        sb.Append($""<text x='{xEchelle + longueurEchelle + 4}' y='{yEchelle - 1}' fill='#666'>+1</text>"");
+        sb.Append(""</svg>"");
+        return sb.ToString();
+    }
+}
+
+// La palette de la carte des correlations : -1 bleu fonce, 0 presque blanc, +1 rouge fonce.
+static class Palette
+{
+    static int Composante(string couleur, int rang) => Convert.ToInt32(couleur.Substring(rang, 2), 16);
+
+    static string Melange(string couleurA, string couleurB, double t)
+    {
+        var r = Enumerable.Range(0, 3).Select(k => (int)Math.Round(Composante(couleurA, 1 + 2 * k) + t * (Composante(couleurB, 1 + 2 * k) - Composante(couleurA, 1 + 2 * k)))).ToArray();
+        return $""#{r[0]:X2}{r[1]:X2}{r[2]:X2}"";
+    }
+
+    public static string Correlation(double valeur)
+    {
+        if (valeur <= 0) return Melange(""#faf5f4"", ""#2369bd"", Math.Min(1, -valeur));
+        return Melange(""#faf5f4"", ""#a9373b"", Math.Min(1, valeur));
+    }
+
+    // La luminance d'une couleur : elle dit si un texte sombre ou clair sera lisible.
+    public static double Luminance(string couleur) =>
+        0.2126 * Composante(couleur, 1) + 0.7152 * Composante(couleur, 3) + 0.0722 * Composante(couleur, 5);
+}",,,,,,,,1aed292550c48913,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,331af175,markdown,fr,e5a7a77db328b57c,"### Lecture — les trois briques de la boîte à outils
+
+- `Panneau` : les bornes des axes (`XMin`, `XMax`, `YMin`, `YMax`), le titre, les libellés, et les méthodes de dessin. `PlafondY` permet de **tronquer** l'axe vertical sans toucher aux données — c'est l'outil de la première erreur classique, et il est fait pour ça.
+- `Trace` : l'assemblage. `Trace.Figure` aligne des panneaux côte à côte sous un titre, `Trace.FigureGrille` en fait une matrice, `Trace.CarteCorrelations` dessine une carte annotée. Le format produit est du **SVG** — un vecteur que le noyau affiche, que l'on peut agrandir sans perte et que l'on peut écrire dans un fichier.
+- `Palette` : les couleurs de la carte des corrélations, interpolées entre une teinte « presque blanc » au zéro et une teinte saturée aux extrêmes.
+
+Deux détails font la différence entre une figure lisible et une figure bancale : les graduations sont calculées à pas « rond » (1, 2, 5 ou 10 fois une puissance de dix) plutôt qu'à pas arbitraire, et la légende est posée sur un fond blanc translucide — une légende qui recouvre des points reste lisible.",,,,,,,,e5a7a77db328b57c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,d940fcd9,code,fr,592489d281b2f1f3,"// Les statistiques que la figure doit porter, et leur projection dans un panneau.
+using System.Globalization;
+
+static class Stats
+{
+    // Un histogramme : on repartit les valeurs en bandes egales entre le minimum et le maximum.
+    // Regle de numpy : une valeur tombe dans la bande dont la borne SUPERIEURE est la plus
+    // petite borne qui lui soit superieure ou egale (une valeur egale a une borne interne
+    // passe donc dans la bande du dessus).
+    public static (double[] Bornes, int[] Effectifs) CompterHistogramme(double[] valeurs, int nbBandes)
+    {
+        double bas = valeurs.Min(), haut = valeurs.Max();
+        var bornes = new double[nbBandes + 1];
+        for (int k = 0; k <= nbBandes; k++) bornes[k] = bas + (haut - bas) * k / nbBandes;
+        bornes[nbBandes] = haut;
+        var effectifs = new int[nbBandes];
+        foreach (double v in valeurs)
+        {
+            int k = 0;
+            while (k < nbBandes - 1 && v >= bornes[k + 1]) k++;
+            effectifs[k]++;
+        }
+        return (bornes, effectifs);
+    }
+
+    // Le meme comptage, mais sur une etendue imposee : toutes les especes partagent ainsi
+    // les memes bandes, ce qui rend les histogrammes superposables.
+    public static (double[] Bornes, int[] Effectifs) CompterHistogramme(double[] valeurs, double min, double max, int nbBandes)
+    {
+        var bornes = new double[nbBandes + 1];
+        for (int k = 0; k <= nbBandes; k++) bornes[k] = min + (max - min) * k / nbBandes;
+        bornes[nbBandes] = max;
+        var effectifs = new int[nbBandes];
+        foreach (double v in valeurs)
+        {
+            int k = 0;
+            while (k < nbBandes - 1 && v >= bornes[k + 1]) k++;
+            effectifs[k]++;
+        }
+        return (bornes, effectifs);
+    }
+
+    // Le resume d'une serie : quartiles (interpolation lineaire), mediane, et les moustaches
+    // de Tukey (la plus petite et la plus grande valeur a 1,5 x ecart-interquartile pres).
+    public static (double Q1, double Mediane, double Q3, double Basse, double Haute, double[] Isoles)
+        ResumeBoite(double[] valeurs)
+    {
+        var t = valeurs.OrderBy(v => v).ToArray();
+        double Percentile(double p)
+        {
+            double h = (t.Length - 1) * p;
+            int b = (int)Math.Floor(h);
+            double frac = h - b;
+            return b + 1 < t.Length ? t[b] + frac * (t[b + 1] - t[b]) : t[b];
+        }
+        double q1 = Percentile(0.25), med = Percentile(0.5), q3 = Percentile(0.75);
+        double ecart = q3 - q1;
+        double basse = t.First(v => v >= q1 - 1.5 * ecart);
+        double haute = t.Last(v => v <= q3 + 1.5 * ecart);
+        var isoles = t.Where(v => v < basse || v > haute).ToArray();
+        return (q1, med, q3, basse, haute, isoles);
+    }
+
+    // Le coefficient de correlation de Pearson (deux passes : moyenne, puis produits).
+    public static double Correlation(double[] x, double[] y)
+    {
+        double mx = x.Average(), my = y.Average();
+        double sxy = 0, sxx = 0, syy = 0;
+        for (int i = 0; i < x.Length; i++)
+        {
+            double dx = x[i] - mx, dy = y[i] - my;
+            sxy += dx * dy; sxx += dx * dx; syy += dy * dy;
+        }
+        return sxy / Math.Sqrt(sxx * syy);
+    }
+
+    // La densite a noyau gaussien : chaque observation devient une cloche de largeur h,
+    // et l'on additionne les clochettes. La largeur par defaut est n^(-1/5) fois
+    // l'ecart-type de l'echantillon (regle de Scott).
+    public static double[] DensiteNoyau(double[] valeurs, double[] grille, out double largeur)
+    {
+        int n = valeurs.Length;
+        double moyenne = valeurs.Average();
+        double ecart = Math.Sqrt(valeurs.Sum(v => (v - moyenne) * (v - moyenne)) / (n - 1));
+        largeur = Math.Pow(n, -0.2) * ecart;
+        var densite = new double[grille.Length];
+        for (int i = 0; i < grille.Length; i++)
+        {
+            double somme = 0;
+            foreach (double v in valeurs)
+            {
+                double u = (grille[i] - v) / largeur;
+                somme += Math.Exp(-0.5 * u * u);
+            }
+            densite[i] = somme / (n * largeur * Math.Sqrt(2 * Math.PI));
+        }
+        return densite;
+    }
+}
+
+static class Dessin
+{
+    // Un histogramme : une barre par bande, hauteur = effectif.
+    public static void Histogramme(Panneau p, double[] bornes, int[] effectifs, string couleur)
+    {
+        for (int k = 0; k < effectifs.Length; k++)
+            p.Rectangle(bornes[k], bornes[k + 1], 0, effectifs[k], couleur);
+    }
+
+    // Le meme histogramme, en contours seulement : pour superposer plusieurs groupes.
+    public static void ContoursHistogramme(Panneau p, double[] bornes, int[] effectifs, string couleur)
+    {
+        for (int k = 0; k < effectifs.Length; k++)
+            if (effectifs[k] > 0) p.Cadre(bornes[k], bornes[k + 1], 0, effectifs[k], couleur);
+    }
+
+    // Un nuage de points.
+    public static void Nuage(Panneau p, double[] xs, double[] ys, string couleur, double opacite = 0.6, bool carre = false)
+    {
+        for (int i = 0; i < xs.Length; i++) p.Point(xs[i], ys[i], couleur, opacite, carre);
+    }
+
+    // Des boites a moustaches : une boite par groupe, placee en abscisse 1, 2, 3...
+    // (les etiquettes d'abscisse suivent le meme decalage).
+    public static void Boites(Panneau p, (string Nom, double[] Valeurs, string Couleur)[] groupes, double demiLargeur = 0.3)
+    {
+        for (int g = 0; g < groupes.Length; g++)
+        {
+            var (q1, med, q3, basse, haute, isoles) = Stats.ResumeBoite(groupes[g].Valeurs);
+            double x = g + 1;
+            p.Trait(x, basse, x, q1, ""#444"", 1);
+            p.Trait(x, q3, x, haute, ""#444"", 1);
+            p.Trait(x - demiLargeur / 2, basse, x + demiLargeur / 2, basse, ""#444"", 1);
+            p.Trait(x - demiLargeur / 2, haute, x + demiLargeur / 2, haute, ""#444"", 1);
+            p.Rectangle(x - demiLargeur / 2, x + demiLargeur / 2, q1, q3, groupes[g].Couleur);
+            p.Trait(x - demiLargeur / 2, med, x + demiLargeur / 2, med, ""#222"", 2);
+            foreach (double v in isoles) p.Point(x, v, ""#333"", 0.8);
+        }
+    }
+
+    // Des barres verticales : une categorie, une valeur.
+    public static void Barres(Panneau p, string[] etiquettes, double[] valeurs, string couleur)
+    {
+        for (int k = 0; k < valeurs.Length; k++)
+            p.Rectangle(k - 0.35, k + 0.35, 0, valeurs[k], couleur);
+    }
+}",,,,,,,,592489d281b2f1f3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,ec8a9595,markdown,fr,04b02a156b734a6d,"### Lecture — les statistiques que la figure doit porter
+
+La boîte à outils ne dessine pas : elle calcule. `Stats` fournit ce qu'un graphique de comparaison ou de relation demande :
+
+- `ResumeBoite` : les quartiles (interpolation linéaire), la médiane, et les **moustaches de Tukey** — la plus petite et la plus grande observation à 1,5 fois l'écart-interquartile des quartiles ; au-delà, ce sont des points isolés.
+- `Correlation` : le coefficient de Pearson, calculé en deux passes (moyenne, puis produits).
+- `DensiteNoyau` : l'estimation de densité à noyau gaussien, chaque observation devenant une petite cloche ; la largeur de bande est celle de **Scott** (n^(-1/5) fois l'écart-type de l'échantillon).
+- `CompterHistogramme` : le comptage en bandes. Deux versions : l'une sur l'étendue des valeurs, l'autre sur une étendue **imposée** — c'est cette seconde version qui rend des histogrammes de groupes différents superposables, puisqu'ils partagent alors les mêmes bandes.
+
+`Dessin` ne fait que projeter ces résultats dans un panneau : `Histogramme`, `ContoursHistogramme`, `Nuage`, `Boites`, `Barres`.",,,,,,,,04b02a156b734a6d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,01f1dc8a,code,fr,b24ff46bbe488891,"// Le nuage de points le plus simple possible : longueur du bec contre masse corporelle.
+var pNuageSimple = new Panneau { XMin = 30, XMax = 61, YMin = 2500, YMax = 6600, Titre = ""Masse corporelle selon la longueur du bec"", AxeX = ""Longueur du bec (mm)"", AxeY = ""Masse corporelle (g)"" };
+var couples = observations.Where(o => o.Longueur.HasValue && o.Masse.HasValue).ToArray();
+Dessin.Nuage(pNuageSimple, couples.Select(o => o.Longueur.Value).ToArray(), couples.Select(o => o.Masse.Value).ToArray(), ""#1f77b4"", 0.6);
+display(new PlotSvg(Trace.Figure("""", pNuageSimple)));
+Controle.Verifier(couples.Length == 342, ""les couples bec/masse disponibles sont au nombre de 342"");",,,,,,,,b24ff46bbe488891,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,87d1899f,markdown,fr,65e8bbc815ccb5bd,"**Lecture du rendu.** Chaque point représente un manchot mesuré : longueur du bec en abscisse, masse en ordonnée. Le nuage monte globalement mais n'est pas homogène ; la couleur par espèce, ajoutée plus bas, aide à examiner cette structure. Les observations manquant de l'une des deux mesures ne figurent pas dans le nuage.
+
+La pente visuelle dépend des échelles et de l'étendue choisies pour les deux axes : elle indique ici une association croissante, pas une variation de masse par millimètre estimée par un modèle. Les points peuvent aussi se superposer ; une zone sombre ne donne pas directement un effectif exact. Le graphique seul ne dit pas si une mesure du bec influence la masse ou si une troisième variable explique une partie de leur association.",,,,,,,,65e8bbc815ccb5bd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,015506b7,markdown,fr,5ddc977fefbfea30,"## 2. La question choisit le graphique
+
+Le graphique n'est pas un décor : il répond à une question. Quatre questions couvrent 90 % des besoins d'exploration :
+
+| Question posée | Graphique | Geste de la boîte à outils |
+|---|---|---|
+| « Comment se distribue cette variable ? » | **histogramme** | `Dessin.Histogramme(panneau, bornes, effectifs, couleur)` |
+| « Ces groupes diffèrent-ils ? » | **boîte à moustaches** | `Dessin.Boites(panneau, groupes)` |
+| « Ces deux variables sont-elles liées ? » | **nuage de points** | `Dessin.Nuage(panneau, xs, ys, couleur)` |
+| « Quelle est la composition / les effectifs ? » | **barres** (baseline 0) | `Dessin.Barres(panneau, etiquettes, valeurs, couleur)` |",,,,,,,,5ddc977fefbfea30,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,2a60b703,code,fr,d7dda98bb1e646fb,"// Distribution : histogramme des masses corporelles.
+var massesCorps = observations.Where(o => o.Masse.HasValue).Select(o => o.Masse.Value).ToArray();
+var (bornesMasse, effectifMasse) = Stats.CompterHistogramme(massesCorps, 20);
+var pHistogramme = new Panneau { XMin = 2700, XMax = 6300, YMin = 0, YMax = 42, Titre = ""Distribution de la masse corporelle (342 manchots mesures)"", AxeX = ""Masse corporelle (g)"", AxeY = ""Effectif"" };
+Dessin.Histogramme(pHistogramme, bornesMasse, effectifMasse, ""#1f77b4"");
+display(new PlotSvg(Trace.Figure("""", pHistogramme)));
+Console.WriteLine(""effectifs par bande : "" + string.Join("", "", effectifMasse));
+Controle.Verifier(massesCorps.Length == 342, ""342 masses mesurees"");
+Controle.Verifier(effectifMasse.Max() == 39, ""la bande la plus peuplee atteint 39"");",,,,,,,,d7dda98bb1e646fb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,5cc69b0f,markdown,fr,70d73d085d21357d,"**Lecture.** L'histogramme répartit les 342 masses disponibles en 20 bandes ; plusieurs bosses apparaissent. Leur forme dépend du choix des bandes et ne permet pas, à elle seule, d'attribuer chaque bosse à une espèce ou à un sexe. La comparaison par espèce ci-dessous aide à examiner la contribution des groupes.
+
+Une bande compte toutes les masses qu'elle recouvre, elle ne donne pas la valeur exacte de chaque individu. Changer le nombre de bandes change leur largeur : trop larges, elles masquent des détails ; trop fines, elles font apparaître des fluctuations locales. Pour savoir si une forme résiste à ce choix, comparer plusieurs largeurs sur les mêmes données avant de lui donner une interprétation biologique.",,,,,,,,70d73d085d21357d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,911aae50,code,fr,28838c7ee95023aa,"// Comparaison de groupes : boites a moustaches de la masse par espece.
+string[] especes = { ""Adelie"", ""Chinstrap"", ""Gentoo"" };
+var couleurs = new Dictionary<string, string> { { ""Adelie"", ""#1f77b4"" }, { ""Chinstrap"", ""#ff7f0e"" }, { ""Gentoo"", ""#2ca02c"" } };
+var pBoites = new Panneau { XMin = 0.3, XMax = 3.7, YMin = 2500, YMax = 6500, DecalageEtiquettesX = 1, Titre = ""Masse corporelle par espece"", AxeX = ""Espece"", AxeY = ""Masse corporelle (g)"", EtiquettesX = especes };
+Dessin.Boites(pBoites, especes.Select(e => (e, observations.Where(o => o.Espece == e && o.Masse.HasValue).Select(o => o.Masse.Value).ToArray(), couleurs[e])).ToArray());
+display(new PlotSvg(Trace.Figure("""", pBoites)));
+
+var resumeAdelie = Stats.ResumeBoite(observations.Where(o => o.Espece == ""Adelie"" && o.Masse.HasValue).Select(o => o.Masse.Value).ToArray());
+var resumeGentoo = Stats.ResumeBoite(observations.Where(o => o.Espece == ""Gentoo"" && o.Masse.HasValue).Select(o => o.Masse.Value).ToArray());
+Controle.Proche(resumeAdelie.Mediane, 3700, ""mediane de la masse des Adelie"");
+Controle.Proche(resumeGentoo.Mediane, 5000, ""mediane de la masse des Gentoo"");",,,,,,,,28838c7ee95023aa,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,63c29769,markdown,fr,d0574baef3e3ac9c,"**Lecture.** Chaque boîte va du premier au troisième quartile et contient la moitié centrale des observations ; la barre marque la médiane. Les moustaches s'arrêtent aux observations les plus éloignées situées à au plus 1,5 IQR des quartiles ; les points au-delà sont affichés séparément. La médiane Gentoo est plus élevée, tandis que les boîtes Adelie et Chinstrap se recouvrent. Le graphique décrit ces échantillons : il ne constitue pas à lui seul un test de différence.
+
+La règle des 1,5 IQR est une convention de représentation, pas un diagnostic d'erreur : un point isolé peut être une mesure valide. À l'inverse, l'absence de point isolé ne garantit pas la qualité des données. Les boîtes masquent aussi les effectifs et la forme interne des distributions ; garder l'histogramme à côté permet de voir ce qu'un résumé par quartiles ne montre pas.",,,,,,,,d0574baef3e3ac9c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,ddf92261,markdown,fr,1ded2ad3476bc82f,"## Exercices
+
+Quatre exercices, du plus guidé au plus libre. Les cellules s'exécutent telles quelles (elles n'affichent encore rien d'utile) ; remplacez les `// TODO etudiant` en suivant les étapes.
+
+**Méthode de travail** : exécutez d'abord la cellule de l'exercice telle quelle pour la voir tourner, puis remplacez les `// TODO etudiant` étape par étape, en relançant la cellule après chaque modification — chaque étape de l'énoncé correspond à un geste déjà vu dans les sections 1 à 4 (nuage, histogramme, boîtes, barres, couleur par espèce). Gardez le réflexe de la section 1 — chaque axe porte son unité — et ajoutez un titre, ainsi qu'une légende quand plusieurs groupes coexistent. Le contrôle final est la lisibilité de la figure produite, pas sa ressemblance avec une correction type.",,,,,,,,1ded2ad3476bc82f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,894b8d70,markdown,fr,955942a0fbee8661,"### Exercice 1 : histogramme annoté — la longueur des ailes
+
+Tracez l'histogramme de `flipper_length_mm` (20 bandes, contours blancs), avec titre et axes unités. Décrivez ensuite en une phrase la forme observée (modalité(s)) dans le commentaire final.",,,,,,,,955942a0fbee8661,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,2bf28cb3,code,fr,2dedea96956e6f63,"// Exercice 1 : histogramme de la longueur des ailes
+var panneauAilerons = new Panneau();
+// Etape 1: Dessin.Histogramme sur les longueurs d'ailes mesurees, 20 bandes, contours blancs
+// TODO etudiant
+// Etape 2: titre + libelles d'axes avec unites
+// TODO etudiant
+
+// Affichage
+display(new PlotSvg(Trace.Figure("""", panneauAilerons)));
+Console.WriteLine(""Exercice a completer"");",,,,,,,,2dedea96956e6f63,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,337d7c98,markdown,fr,ff65ab2bb91f3720,"### La couleur : ce que le même nuage devient
+
+La question suivante est « la relation dépend-elle de l'espèce ? ». On y répond en ajoutant une couleur — c'est-à-dire en superposant trois nuages sur le même panneau et en donnant à chacun une entrée de légende. C'est l'équivalent, à écrire soi-même, de l'argument `hue` de seaborn.",,,,,,,,ff65ab2bb91f3720,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,3981834d,code,fr,a8859605ca461a5b,"// Relation : le meme nuage, colore par espece — la structure en bandes se decoupe.
+var pNuageCouleur = new Panneau { XMin = 30, XMax = 61, YMin = 2500, YMax = 6600, Titre = ""Masse selon la longueur du bec, par espece"", AxeX = ""Longueur du bec (mm)"", AxeY = ""Masse corporelle (g)"" };
+foreach (var espece in especes)
+{
+    var pointsEspece = observations.Where(o => o.Espece == espece && o.Longueur.HasValue && o.Masse.HasValue).ToArray();
+    Dessin.Nuage(pNuageCouleur, pointsEspece.Select(o => o.Longueur.Value).ToArray(), pointsEspece.Select(o => o.Masse.Value).ToArray(), couleurs[espece], 0.6);
+    pNuageCouleur.Legende(espece, couleurs[espece]);
+}
+display(new PlotSvg(Trace.Figure("""", pNuageCouleur)));",,,,,,,,a8859605ca461a5b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,b168a3b1,markdown,fr,7234cef583606070,"**Lecture.** La couleur transforme la lecture : ce que l'œil voyait comme « trois bandes verticales » devient **trois nuages**, chacun resserré sur sa propre droite. La relation bec-masse existe *à l'intérieur* de chaque espèce — mais les niveaux diffèrent. Une conclusion provisoire, à toute hypothèse prématurée : la composition du mélange (quelle espèce est dans l'échantillon) change la relation observée. Le carnet 1.6 y revient en statistique, avec la corrélation.
+
+La couleur rend possibles deux comparaisons distinctes : la tendance des points dans chaque groupe et le décalage entre groupes. Une droite ajustée à tous les points mélangerait ces deux effets ; elle ne décrit pas nécessairement un individu pris dans une espèce donnée. La relation regardée ici utilise longueur du bec et masse : le renversement étudié en 1.6 concerne une autre paire, longueur et profondeur du bec.",,,,,,,,7234cef583606070,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,d1aa7c5f,code,fr,2c85fca6bbbad4fe,"// Composition : effectifs par ile (barres, baseline a zero).
+string[] iles = { ""Biscoe"", ""Dream"", ""Torgersen"" };
+var effectifsIles = iles.Select(i => (double)observations.Count(o => o.Ile == i)).ToArray();
+var pIles = new Panneau { XMin = -0.5, XMax = 2.5, YMin = 0, YMax = 190, Titre = ""Effectifs par ile"", AxeX = ""Ile"", AxeY = ""Nombre de manchots"", EtiquettesX = iles };
+Dessin.Barres(pIles, iles, effectifsIles, ""#1f77b4"");
+display(new PlotSvg(Trace.Figure("""", pIles)));
+Console.WriteLine(""effectifs par ile : "" + string.Join("", "", iles.Zip(effectifsIles, (i, n) => i + "" "" + n)));
+Controle.Verifier(effectifsIles.SequenceEqual(new double[] { 168, 124, 52 }), ""Biscoe 168, Dream 124, Torgersen 52"");",,,,,,,,2c85fca6bbbad4fe,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,8ad851ab,markdown,fr,f8494074158e6afc,"**Lecture.** Biscoe domine nettement l'échantillon. Deux mises en garde durables sur les barres : elles **commencent toujours à zéro** (la longueur encode la quantité — voir la section 3), et elles répondent « combien », jamais « à quel point les groupes diffèrent » (c'est le travail de la boîte ou du nuage).
+
+La barre indique un effectif dans le fichier, pas une estimation de la population de chaque île : le protocole et l'effort de collecte conditionnent cette comparaison. Pour comparer une proportion entre îles, il faudrait définir son dénominateur et vérifier que les observations concernées sont disponibles pour chaque île. Une grande barre peut provenir d'un groupe davantage échantillonné.",,,,,,,,f8494074158e6afc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,c8e75dcd,markdown,fr,b76015243de6cf37,"### Exercice 2 : le bon graphique pour la bonne question
+
+Pour chaque question, choisissez le graphique (histogramme / boîte / nuage / barres) — puis tracez celle-ci : « la masse diffère-t-elle entre mâles et femelles ? » (variable `sex`).",,,,,,,,b76015243de6cf37,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,1b315c0e,code,fr,2e0a1efd998eb5c7,"// Exercice 2 : boites masse par sexe
+var boitesParSexe = new Panneau();
+// Etape 1: Dessin.Boites sur la masse corporelle selon le sexe
+// TODO etudiant
+
+// Affichage
+display(new PlotSvg(Trace.Figure("""", boitesParSexe)));
+Console.WriteLine(""Exercice a completer"");",,,,,,,,2e0a1efd998eb5c7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,f4e53871,markdown,fr,8c9faf25d4b8dca1,"## 3. Les erreurs classiques
+
+Deux erreurs reviennent dans les rapports : masquer une partie des données par des limites d'axe et surcharger une figure. Un axe de barres dont l'origine est relevée peut aussi exagérer les différences de hauteur. La cellule suivante montre un autre cas : l'origine reste à zéro, mais le plafond trop bas coupe les barres.",,,,,,,,8c9faf25d4b8dca1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,44fb25b4,code,fr,02e7997af548d5c8,"// Erreur 1 : axe tronque — le MEME histogramme, deux echelles.
+var pAxeComplet = new Panneau { Largeur = 450, Hauteur = 320, XMin = 2700, XMax = 6300, YMin = 0, YMax = 42, Titre = ""Axe complet : une population etalee"", AxeX = ""Masse (g)"", AxeY = ""Effectif"" };
+Dessin.Histogramme(pAxeComplet, bornesMasse, effectifMasse, ""#1f77b4"");
+var pAxeTronque = new Panneau { Largeur = 450, Hauteur = 320, XMin = 2700, XMax = 6300, YMin = 0, YMax = 42, PlafondY = 12, Titre = ""Axe tronque : tout semble massif"", AxeX = ""Masse (g)"", AxeY = ""Effectif"" };
+Dessin.Histogramme(pAxeTronque, bornesMasse, effectifMasse, ""#1f77b4"");
+display(new PlotSvg(Trace.Figure(""Meme distribution, deux echelles d'axe y"", pAxeComplet, pAxeTronque)));
+Controle.Verifier(effectifMasse.Count(e => e > 12) == 12, ""12 bandes depassent le plafond de 12"");",,,,,,,,02e7997af548d5c8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,0e33f0c6,markdown,fr,eadd7fa0701a67a0,"**Lecture.** Les deux histogrammes utilisent les mêmes données et les mêmes 20 bandes. À droite, l'axe commence toujours à zéro mais s'arrête à 12 individus : 12 bandes dépassent le plafond, alors que la plus peuplée atteint 39. Leurs hauteurs visibles sont donc coupées et ne permettent plus de les comparer. Vérifiez à la fois l'origine et le plafond d'un axe de barres ; une figure avec un plafond volontairement limité doit signaler clairement les valeurs coupées.
+
+Le plafond masque aussi l'ordre réel des 12 bandes coupées : deux barres d'effectifs différents peuvent toutes deux atteindre le bord supérieur. Un axe commençant à zéro ne suffit donc pas à garantir une comparaison lisible si les extrémités sont hors cadre. Ici la figure complète de gauche fournit le contrôle visuel.",,,,,,,,eadd7fa0701a67a0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,098fbe5a,code,fr,20c69c4737b8fd12,"// Erreur 2 : surcharge — 3 especes lisibles, puis 3 especes x 2 sexes.
+var observationsCompletes = observations.Where(o => o.Masse.HasValue && o.Aileron.HasValue && o.Sexe != ""NA"").ToArray();
+var pTroisEspeces = new Panneau { Largeur = 500, Hauteur = 340, XMin = 165, XMax = 238, YMin = 2500, YMax = 6600, Titre = ""3 especes : lisible"", AxeX = ""Longueur des ailes (mm)"", AxeY = ""Masse (g)"", PositionLegende = ""bas-droite"" };
+foreach (var espece in especes)
+{
+    var pointsEspece = observationsCompletes.Where(o => o.Espece == espece).ToArray();
+    Dessin.Nuage(pTroisEspeces, pointsEspece.Select(o => o.Aileron.Value).ToArray(), pointsEspece.Select(o => o.Masse.Value).ToArray(), couleurs[espece], 0.6);
+    pTroisEspeces.Legende(espece, couleurs[espece]);
+}
+var pSixGroupes = new Panneau { Largeur = 500, Hauteur = 340, XMin = 165, XMax = 238, YMin = 2500, YMax = 6600, Titre = ""3 especes x 2 sexes : la limite"", AxeX = ""Longueur des ailes (mm)"", AxeY = ""Masse (g)"", PositionLegende = ""bas-droite"" };
+foreach (var espece in especes)
+{
+    foreach (var (sexe, carree) in new[] { (""male"", false), (""female"", true) })
+    {
+        var pointsGroupe = observationsCompletes.Where(o => o.Espece == espece && o.Sexe == sexe).ToArray();
+        Dessin.Nuage(pSixGroupes, pointsGroupe.Select(o => o.Aileron.Value).ToArray(), pointsGroupe.Select(o => o.Masse.Value).ToArray(), couleurs[espece], 0.6, carree);
+        pSixGroupes.Legende(espece + "" ("" + (carree ? ""femelle"" : ""male"") + "")"", couleurs[espece], carree);
+    }
+}
+display(new PlotSvg(Trace.Figure(""Trois groupes lisibles, puis six"", pTroisEspeces, pSixGroupes)));
+Console.WriteLine(""observations utilisees : "" + observationsCompletes.Length);
+Controle.Verifier(observationsCompletes.Length == 333, ""333 observations ont a la fois masse, ailes et sexe"");",,,,,,,,20c69c4737b8fd12,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,837d9d43,markdown,fr,922ec26b6bc1d5b0,"**Lecture.** À gauche, trois groupes se lisent d'un coup d'œil. À droite, la même donnée croisée par sexe — six catégories, six entrées de légende — et la figure devient du travail. La solution n'est jamais « plus de couleurs » : c'est **plusieurs figures simples**, ou un encodage multiplié (des facettes, une figure par espèce). Une figure doit répondre à UNE question.
+
+Le panneau de droite encode deux variables : couleur pour l'espèce, forme pour le sexe. Il peut répondre à une question sur leur combinaison, mais la légende plus longue et les points superposés rendent la comparaison plus coûteuse. Si cette combinaison est précisément la question, des facettes par espèce avec les mêmes limites d'axes permettent de comparer les sexes sans abandonner l'information ; si seule l'espèce importe, le panneau gauche suffit.",,,,,,,,922ec26b6bc1d5b0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,5b3ca449,markdown,fr,65beb8fde62d8573,"### Exercice 3 : démasquer un axe tronqué
+
+Reproduisez le geste de la section 3 sur les effectifs d'îles : des barres avec l'axe vertical complet d'un côté (de zéro au maximum), puis tronqué de l'autre (de 140 à 150, par exemple). Commentez : que suggère faussement la version tronquée ?",,,,,,,,65beb8fde62d8573,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,6be688a2,code,fr,723dbed5e0ef6d77,"// Exercice 3 : barres d'effectifs, axe complet vs tronque
+var ilesEx3 = observations.GroupBy(o => o.Ile).OrderByDescending(g => g.Count()).ToArray();
+string[] etiquettesEx3 = ilesEx3.Select(g => g.Key).ToArray();
+double[] valeursEx3 = ilesEx3.Select(g => (double)g.Count()).ToArray();
+var axeCompletEx3 = new Panneau { Largeur = 460, Hauteur = 360 };
+var axeTronqueEx3 = new Panneau { Largeur = 460, Hauteur = 360 };
+// Etape 1: barres sur axeCompletEx3 (baseline 0 implicite)
+// TODO etudiant
+// Etape 2: memes barres sur axeTronqueEx3, puis bornes verticales tronquees
+// TODO etudiant
+
+// Affichage
+display(new PlotSvg(Trace.Figure("""", axeCompletEx3, axeTronqueEx3)));
+Console.WriteLine(""Exercice a completer"");",,,,,,,,723dbed5e0ef6d77,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,998a6ebc,markdown,fr,5ae3ed77d74c0688,"## 4. La couche statistique
+
+En Python, une bibliothèque de tracé statistique dessine les mêmes figures mais **comprend les tableaux de données** : on nomme les colonnes, elle répartit les points par groupe, colore, trace la légende, lisse une densité, assemble une matrice de nuages. Le nuage coloré de la section 2 y devient une ligne.
+
+En .NET, cette couche n'existe pas toute faite — mais elle se construit avec les mêmes briques : `Stats` calcule, `Dessin` projette, `Trace` assemble. Les deux figures que la bibliothèque statistique donne en une ligne — le nuage coloré, les boîtes par groupe — sont déjà celles de la section 2 (`Dessin.Nuage` dans une boucle sur les espèces, `Dessin.Boites` en un appel). Les trois qui suivent ajoutent chacune une couche : une densité lissée, toutes les paires de variables à la fois, un coefficient par case.",,,,,,,,5ae3ed77d74c0688,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,c8d82720,code,fr,9ccb7ccf8084a15e,"// Distribution par groupe : histogrammes a bandes partagees + densite lissee.
+var pDensite = new Panneau { XMin = 2700, XMax = 6300, YMin = 0, YMax = 46, Titre = ""Distribution des masses par espece"", AxeX = ""Masse corporelle (g)"", AxeY = ""Effectif"" };
+var grilleMasse = Trace.Reguliere(2700, 6300, 200);
+var bandesPartagees = new Dictionary<string, (double[] Bornes, int[] Effectifs, double[] Densite)>();
+foreach (var espece in especes)
+{
+    var valeursEspece = observations.Where(o => o.Espece == espece && o.Masse.HasValue).Select(o => o.Masse.Value).ToArray();
+    // Les MEMES bandes pour les trois especes (2700..6300, 11 bandes) : sinon les hauteurs
+    // ne seraient pas comparables d'une espece a l'autre.
+    var bandes = Stats.CompterHistogramme(valeursEspece, 2700, 6300, 11);
+    Dessin.ContoursHistogramme(pDensite, bandes.Bornes, bandes.Effectifs, couleurs[espece]);
+    var lisse = Stats.DensiteNoyau(valeursEspece, grilleMasse, out double largeurBande);
+    // La densite est ramenee a l'echelle des effectifs : elle compte, elle ne mesure pas.
+    var courbe = lisse.Select(d => d * valeursEspece.Length * (3600.0 / 11)).ToArray();
+    pDensite.Courbe(grilleMasse, courbe, couleurs[espece]);
+    pDensite.Legende(espece, couleurs[espece]);
+    bandesPartagees[espece] = (bandes.Bornes, bandes.Effectifs, courbe);
+}
+display(new PlotSvg(Trace.Figure("""", pDensite)));
+
+var picAdelie = bandesPartagees[""Adelie""].Densite.Max();
+Controle.Proche(picAdelie, 38.78, ""pic de la densite lissee des Adelie"", 0.05);
+Console.WriteLine(""effectifs par espece (bandes partagees) :"");
+foreach (var espece in especes)
+    Console.WriteLine(""  "" + espece + "" : "" + string.Join("", "", bandesPartagees[espece].Effectifs));",,,,,,,,9ccb7ccf8084a15e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,8e2e2630,markdown,fr,802ae411c57e574d,"**Lecture.** L'histogramme est partagé — les trois espèces utilisent les **mêmes bandes**, de 2700 à 6300 g, sinon les hauteurs ne seraient pas comparables — et chaque espèce y ajoute sa courbe lissée. La courbe est une **estimation**, pas des observations supplémentaires : elle dépend de la largeur de bande (ici celle de Scott, calculée sur chaque espèce) et le lissage a un compromis, une bande passante large efface des détails, une bande étroite peut transformer des fluctuations d'échantillonnage en bosses apparentes.
+
+L'échelle reste celle des effectifs : les groupes n'ont pas la même taille, donc comparer seulement les hauteurs ne revient pas à comparer leurs formes normalisées. Pour comparer des formes entre groupes d'effectifs différents, il faut choisir explicitement une normalisation adaptée à la question, puis vérifier sa signification dans la légende et l'axe.",,,,,,,,802ae411c57e574d,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,bebdb2ee,code,fr,1917c9371a1247ff,"// La matrice de nuages : toutes les paires de variables numeriques d'un coup.
+var mesures = new (string Nom, Func<Observation, double?> Lire, double Min, double Max)[]
+{
+    (""Longueur du bec (mm)"", o => o.Longueur, 32.1, 59.6),
+    (""Profondeur du bec (mm)"", o => o.Profondeur, 13.1, 21.5),
+    (""Longueur des ailes (mm)"", o => o.Aileron, 172, 231),
+    (""Masse corporelle (g)"", o => o.Masse, 2700, 6300)
+};
+var casesMatrice = new List<Panneau>();
+for (int i = 0; i < mesures.Length; i++)
+{
+    for (int j = 0; j < mesures.Length; j++)
+    {
+        double margeX = (mesures[j].Max - mesures[j].Min) * 0.05, margeY = (mesures[i].Max - mesures[i].Min) * 0.05;
+        var cas = new Panneau
+        {
+            Largeur = 210,
+            Hauteur = 180,
+            XMin = mesures[j].Min - margeX,
+            XMax = mesures[j].Max + margeX,
+            YMin = mesures[i].Min - margeY,
+            YMax = mesures[i].Max + margeY,
+            AxeX = i == mesures.Length - 1 ? mesures[j].Nom : """",
+            AxeY = j == 0 ? mesures[i].Nom : """"
+        };
+        if (i == j)
+        {
+            // Diagonale : la densite de la variable, une courbe par espece.
+            var axe = Trace.Reguliere(mesures[i].Min, mesures[i].Max, 200);
+            double largeurBande = (mesures[i].Max - mesures[i].Min) / 11;
+            var courbes = new List<(double[] X, double[] Y, string Couleur)>();
+            double plusHaut = 0;
+            foreach (var espece in especes)
+            {
+                var valeurs = observations.Where(o => o.Espece == espece && mesures[i].Lire(o).HasValue).Select(o => mesures[i].Lire(o).Value).ToArray();
+                var lisse = Stats.DensiteNoyau(valeurs, axe, out double largeurNoyau);
+                var comptes = lisse.Select(d => d * valeurs.Length * largeurBande).ToArray();
+                plusHaut = Math.Max(plusHaut, comptes.Max());
+                courbes.Add((axe, comptes, couleurs[espece]));
+            }
+            cas.YMin = 0;
+            cas.YMax = plusHaut * 1.08;
+            foreach (var courbe in courbes) cas.Courbe(courbe.X, courbe.Y, courbe.Couleur);
+        }
+        else
+        {
+            foreach (var espece in especes)
+            {
+                var points = observations.Where(o => o.Espece == espece && mesures[i].Lire(o).HasValue && mesures[j].Lire(o).HasValue).ToArray();
+                Dessin.Nuage(cas, points.Select(o => mesures[j].Lire(o).Value).ToArray(), points.Select(o => mesures[i].Lire(o).Value).ToArray(), couleurs[espece], 0.55);
+            }
+        }
+        casesMatrice.Add(cas);
+    }
+}
+display(new PlotSvg(Trace.FigureGrille(""Matrice de nuages : chaque case croise deux mesures"", casesMatrice.ToArray(), 4, especes.Select(e => (e, couleurs[e])).ToArray())));",,,,,,,,1917c9371a1247ff,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,6db35de4,markdown,fr,9947e2e5c88ba012,"**Lecture.** La matrice de nuages généralise le réflexe « nuage de points » : chaque case croise deux variables numériques, la diagonale montre la distribution de chacune. C'est l'outil de la **première rencontre** avec un jeu multivarié : en un regard, la Gentoo se sépare des deux autres sur presque toutes les mesures (ailes, bec, masse), tandis que la Chinstrap recouvre l'Adelie presque partout — sauf sur la longueur du bec.
+
+La matrice répète chaque relation de part et d'autre de la diagonale, avec les axes inversés : il ne s'agit pas de deux expériences indépendantes. Elle sert à repérer quelles paires méritent une vue plus détaillée, pas à conclure à partir de toutes les cases observées. Avec davantage de variables, le nombre de panneaux croît rapidement ; sélectionner les colonnes pertinentes évite que les relations d'intérêt deviennent illisibles.",,,,,,,,9947e2e5c88ba012,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,33454469,code,fr,eb5eae71f105cb53,"// Heatmap de correlation entre variables numeriques.
+var nomsMesures = new[] { ""longueur bec"", ""profondeur bec"", ""ailes"", ""masse"" };
+var lecteursMesures = new Func<Observation, double?>[] { o => o.Longueur, o => o.Profondeur, o => o.Aileron, o => o.Masse };
+var correlations = new double[4, 4];
+for (int i = 0; i < 4; i++)
+{
+    for (int j = 0; j < 4; j++)
+    {
+        // Comme pandas : une paire n'est retenue que si ses deux mesures sont presentes.
+        var paires = observations.Where(o => lecteursMesures[i](o).HasValue && lecteursMesures[j](o).HasValue).ToArray();
+        correlations[i, j] = Stats.Correlation(paires.Select(o => lecteursMesures[i](o).Value).ToArray(), paires.Select(o => lecteursMesures[j](o).Value).ToArray());
+    }
+}
+display(new PlotSvg(Trace.CarteCorrelations(""Correlations entre variables numeriques"", nomsMesures, correlations)));
+for (int i = 0; i < 4; i++)
+    Console.WriteLine(nomsMesures[i].PadRight(16) + "" : "" + string.Join(""  "", Enumerable.Range(0, 4).Select(j => correlations[i, j].ToString(""0.000"", CultureInfo.InvariantCulture))));
+Controle.Proche(correlations[0, 1], -0.235, ""correlation longueur/profondeur du bec"", 0.002);
+Controle.Proche(correlations[0, 2], 0.656, ""correlation longueur du bec / longueur des ailes"", 0.002);
+Controle.Proche(correlations[0, 3], 0.595, ""correlation longueur du bec / masse"", 0.002);
+Controle.Proche(correlations[1, 2], -0.584, ""correlation profondeur du bec / longueur des ailes"", 0.002);
+Controle.Proche(correlations[1, 3], -0.472, ""correlation profondeur du bec / masse"", 0.002);
+Controle.Proche(correlations[2, 3], 0.871, ""correlation longueur des ailes / masse"", 0.002);
+
+// Le meme calcul sur la paire du bec, espece par espece : le signe change-t-il ?
+var correlationBecAttendue = new Dictionary<string, double> { { ""Adelie"", 0.391 }, { ""Chinstrap"", 0.654 }, { ""Gentoo"", 0.643 } };
+foreach (var espece in especes)
+{
+    var becEspece = observations.Where(o => o.Espece == espece && o.Longueur.HasValue && o.Profondeur.HasValue).ToArray();
+    double r = Stats.Correlation(becEspece.Select(o => o.Longueur.Value).ToArray(), becEspece.Select(o => o.Profondeur.Value).ToArray());
+    Console.WriteLine(""  "" + espece.PadRight(16) + "" : correlation longueur/profondeur du bec = "" + r.ToString(""0.000"", CultureInfo.InvariantCulture));
+    Controle.Proche(r, correlationBecAttendue[espece], ""correlation bec/profondeur au sein des "" + espece, 0.002);
+}",,,,,,,,eb5eae71f105cb53,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,d91b677b,markdown,fr,bc1661fe9903958c,"**Lecture.** La carte des corrélations résume chaque nuage de la matrice en un coefficient : +1 en rouge saturé = relation linéaire croissante parfaite, 0 = aucune relation *linéaire*. Ailes et masse : **+0,87**. Mais un coefficient élevé ne dit ni direction de cause ni absence de structure cachée — la longueur et la profondeur du bec sont corrélées négativement sur l'ensemble (−0,24) alors qu'elles le sont positivement *au sein de chaque espèce* (+0,39 pour les Adelie, +0,65 pour les Chinstrap, +0,64 pour les Gentoo). Le mélange des espèces fabrique le signe. Corrélation n'est pas causalité : le carnet [1.6](PyDS-06-Statistiques_Descriptives-CSharp.ipynb) le démonte proprement.
+
+La matrice est symétrique : inverser les deux variables ne change pas le coefficient. Sa diagonale vaut 1 parce qu'une variable est parfaitement corrélée avec elle-même ; ce n'est pas un résultat supplémentaire. Une corrélation proche de zéro peut coexister avec une relation non linéaire ou des groupes distincts. Revenir au nuage et aux unités reste nécessaire avant de résumer une paire par un seul nombre.
+
+Le calcul par espèce, imprimé à la fin de la cellule, tranche la question du signe : les trois corrélations intra-espèce sont positives, la corrélation globale est négative. Ce n'est donc pas une mesure mal reportée — c'est la structure des groupes.",,,,,,,,bc1661fe9903958c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,b605feed,markdown,fr,67c33c1aef0fcdfd,"### Exercice 4 : bec vs ailes par espèce
+
+Tracez la longueur du bec (x) contre la longueur des ailes (y), coloré par espèce, avec la boîte à outils de ce carnet. En une phrase de commentaire : la Chinstrap se distingue-t-elle mieux sur cette paire que sur masse/ailes ?",,,,,,,,67c33c1aef0fcdfd,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,db46c58c,code,fr,357955aeee36d658,"// Exercice 4 : nuage bec vs ailes par espece
+var nuageBecAiles = new Panneau();
+// Etape 1: Dessin.Nuage de la longueur du bec contre la longueur des ailes, une couleur par espece
+// TODO etudiant
+
+// Affichage
+display(new PlotSvg(Trace.Figure("""", nuageBecAiles)));
+Console.WriteLine(""Exercice a completer"");",,,,,,,,357955aeee36d658,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,50f4976a,markdown,fr,e0036ad60161f512,"## À retenir
+
+| Leçon | Mesure dans ce carnet |
+|---|---|
+| Le graphique se choisit selon la question | l'histogramme répond « comment ça se distribue », la boîte « ces groupes diffèrent-ils », le nuage « sont-elles liées », les barres « combien » |
+| Un axe de barres se vérifie aux deux bouts | l'origine doit rester à zéro (la longueur encode la quantité), et un plafond trop bas coupe les données : la démonstration coupe 12 bandes alors que la plus peuplée atteint 39 — leurs hauteurs visibles ne se comparent plus |
+| La barre compte l'échantillon, pas la population | Biscoe domine l'effectif du fichier, mais le protocole et l'effort de collecte conditionnent cette comparaison — une proportion entre îles exigerait son dénominateur |
+| Une figure répond à UNE question | trois espèces se lisent d'un coup d'œil ; la même donnée croisée par sexe (six catégories, six entrées de légende) devient du travail — la solution est plusieurs figures simples ou des facettes, jamais « plus de couleurs » |
+| La couche statistique se construit comme le reste | une couleur par groupe, une densité lissée, une matrice de nuages, une carte des corrélations : les mêmes briques servent — `Stats` calcule, `Dessin` projette, `Trace` assemble |
+| La matrice de nuages est l'outil de première rencontre | sur les manchots, la Gentoo se sépare des deux autres sur presque toutes les mesures ; la Chinstrap recouvre l'Adelie partout sauf sur la longueur du bec |
+| La carte des corrélations résume, elle ne conclut pas | ailes-masse : +0,87 ; mais longueur/profondeur du bec valent −0,24 sur l'ensemble alors qu'elles montent à +0,39…+0,65 au sein de chaque espèce — le mélange des espèces fabrique le signe |
+
+Chaque figure porte titres et unités dans ses libellés : une figure sans unités n'est pas une figure lisible.",,,,,,,,e0036ad60161f512,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,e671a3b6,markdown,fr,47ba529113987a95,"## Vérifiez votre compréhension
+
+**Question 1 — Un histogramme de barres a son origine à zéro, mais son axe vertical s'arrête à 12 alors que la bande la plus peuplée atteint 39. La figure est-elle honnête ?**
+
+C'est la démonstration de la section « erreurs classiques » : les deux histogrammes utilisent les mêmes données et les mêmes 20 bandes.
+
+<details><summary>Réponse</summary>
+
+Non, pas pour comparer les hauteurs : 12 bandes dépassent le plafond, leurs hauteurs visibles sont coupées et l'ordre réel des bandes coupées disparaît — deux barres d'effectifs différents peuvent toutes deux toucher le plafond. L'origine à zéro ne suffit pas : **le plafond se vérifie comme l'origine**. Une figure au plafond volontairement limité doit signaler clairement les valeurs coupées.
+
+</details>
+
+**Question 2 — La corrélation longueur/profondeur du bec vaut −0,24 sur l'ensemble des manchots mais +0,39 à +0,65 au sein de chaque espèce. Les deux nombres se contredisent-ils ?**
+
+La lecture de la carte des corrélations donne +0,87 pour ailes-masse, et pour le bec −0,24 global contre positif par espèce.
+
+<details><summary>Réponse</summary>
+
+Non : ils ne décrivent pas la même population. Le mélange des espèces fabrique le signe négatif (chaque espèce occupe une zone différente du plan longueur × profondeur, et le nuage global tire vers le bas) ; au sein de chaque espèce, les deux mesures croissent ensemble. C'est le piège du mélange de groupes — une structure cachée peut inverser le signe d'une corrélation, et c'est exactement ce que la matrice de nuages révèle en colorant par espèce avant de lire un coefficient.
+
+</details>
+
+**Question 3 — Vous devez montrer la composition de 8 catégories. Le camembert, les barres horizontales ou le tableau ?**
+
+Les objectifs d'apprentissage citent le camembert à trop de catégories comme troisième erreur classique, même sans démonstration dans ce carnet.
+
+<details><summary>Réponse</summary>
+
+Les barres horizontales triées — ou le tableau. Au-delà de 4 à 5 parts, l'œil compare mal des angles et des surfaces : les barres ramènent la comparaison à une longueur (encodage que l'œil juge le mieux), le tri fait le travail de lecture, et l'étiquette tient à côté de sa barre. Le camembert reste défendable pour 2-3 parts d'un tout ; au-delà, il force le lecteur à comparer des angles, précisément ce que la perception fait le plus mal.
+
+</details>",,,,,,,,47ba529113987a95,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,8713ad0e,markdown,fr,bed37eb160b7d30f,"## Pour aller plus loin
+
+- [README de la sous-série](../README.md) — le fil des six carnets et la place de la visualisation dans le socle.
+- [README de la famille ML](../../README.md) — la place de la filière Python et agents dans le parcours d'apprentissage machine.
+
+La suite logique : [1.5 Exploration et nettoyage](PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb) — le jeu *brut* de terrain de ces mêmes manchots, ses cases vides et ses catégories bavardes, et le journal des décisions de nettoyage. Le paradoxe du signe du bec se reprend en [1.6 Statistiques descriptives](PyDS-06-Statistiques_Descriptives-CSharp.ipynb).",,,,,,,,bed37eb160b7d30f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb,ca9c99d6,markdown,fr,afb49d4830b2b4ce,"## Références
+
+1. Gorman K. B., Williams T. D., Fraser W. R. (2014), « Ecological sexual dimorphism and environmental variability within a community of Antarctic penguins (genus Pygoscelis) », *PLoS ONE* 9(3):e90081, doi:10.1371/journal.pone.0090081 — le jeu de données de la station Palmer ; provenance et licence dans `data/PROVENANCE.md`.
+2. Paquet NuGet `Microsoft.Data.Analysis` 0.24.0 (licence MIT) — la bibliothèque de référence du domaine, chargée dans la cellule de tête : elle fournit les types `DataFrame` et les colonnes que le carnet manipule. Le fichier CSV, lui, n'est pas lu par le paquet : la cellule de tête le lit ligne à ligne (`File.ReadAllLines`), découpe chaque ligne sur la virgule (`Split(',')`), puis construit les colonnes à la main à partir de ces morceaux.
+3. [PyDS-04 (Python)](PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb) — le jumeau Python de ce carnet : mêmes données, mêmes valeurs, et les références de sa bibliothèque de tracé. Le présent carnet n'utilise pas cette bibliothèque : son outil de tracé est écrit ici, en SVG.",,,,,,,,afb49d4830b2b4ce,,,,,,,,,,,,,,,
