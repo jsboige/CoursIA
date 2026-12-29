@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 5538be6c02df523cc296ffaf310c092d7eb70a56
+csharp_sha: bf74d967b64d4bf71e2b6936f29984bf52105317
+content_python_sha: 31f802f427022cb21c4be6aa509977d87877dfd589c36b0d8c9bc6c382e97bae
+content_csharp_sha: d29246ae07265ec920ee65e87523fb1b1791ed39e8f4c90b46cfe184acc1e30f
+rust_sha: 6a87b3b7357b400d0d1b575234dcc7756946769b
+content_rust_sha: 12e273fd8d00e1ddd83c6d925d9e84f81671468bb73763cfb6e8d0b3042a5c54
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [RL-01b-Synthese-Logique-Bitwise-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01b-Synthese-Logique-Bitwise-Python.ipynb
+  (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté 19d239097a7b
+  / contenu a6e622837735 (attestation scripts/notebook_tools/twin_pairs.d/rl-01b-synthese-logique-bitwise/0008-2026-12-24-myia-po-2023-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
