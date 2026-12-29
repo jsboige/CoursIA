@@ -20,7 +20,7 @@ pourquoi cette dimension recherche) et renvoie au manifeste pour les nombres.
 | NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb | **D2** | R1 | 2 | 3 | 2 | coursia-ml-training |
 | NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb | **D3** | R2 | 3 | 2 | 3 | Python 3 (ipykernel) |
 | NLP-04-PCFG_CYK_Parsing-Python.ipynb | **D3** | R1 | 3 | 2 | 3 | Python 3 (coursia-ml-training) |
-| 03-HMM-Viterbi.ipynb | **D3** | R2 | 2 | 2 | 3 | Python 3 (ipykernel) |
+| NLP-03-HMM-Viterbi-Python.ipynb | **D3** | R2 | 2 | 2 | 3 | Python 3 (ipykernel) |
 | NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb | **D2** | R1 | 1 | 1 | 2 | Python 3 |
 | NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb | **D2** | R1 | 2 | 1 | 2 | Python 3 |
 | NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb | **D3** | R2 | 2 | 1 | 3 | Python 3 |
@@ -78,7 +78,7 @@ Prérequis : grammaires formelles, forme normale de Chomsky, PCFG et treebank �
 
 Mesures : [manifest.json](manifest.json) porte les compteurs du carnet (exercices, cellules, prose, densité) · kernel `Python 3 (coursia-ml-training)` · exigences api=False gpu=False cloud=False wsl=False
 
-### 03-HMM-Viterbi.ipynb
+### NLP-03-HMM-Viterbi-Python.ipynb
 
 **D3 · R2** — prérequis 2, outillage 2, autonomie 3
 
