@@ -1,6 +1,6 @@
 # VERIF — Vérification formelle (invariants, cohérence, limites)
 
-Sous-série de la série [Lean](../README.md) — **îlots de vérification formelle** de la gradation #17545 : les carnets qui ne se contentent pas de **déclarer** une propriété, mais l'**exhibent** — un invariant de conservation mesuré sur un état concret, un témoin de Dutch book qui certifie l'absence de livre, des limites de calculabilité certifiées au noyau — en lecture statique Python et en exécution **native** (kernel `lean4-wsl`, `#check` / `#eval` / `#print axioms`). Le fil rouge : **la preuve est un témoin, pas une assertion** — qu'un énoncé *type-checke* n'est pas la même chose qu'il soit *résolu*, et un axiome se compte, il ne se suppose pas.
+Sous-série de la série [Lean](../../../SymbolicAI/Lean/README.md) — **îlots de vérification formelle** de la gradation #17545 : les carnets qui ne se contentent pas de **déclarer** une propriété, mais l'**exhibent** — un invariant de conservation mesuré sur un état concret, un témoin de Dutch book qui certifie l'absence de livre, des limites de calculabilité certifiées au noyau — en lecture statique Python et en exécution **native** (kernel `lean4-wsl`, `#check` / `#eval` / `#print axioms`). Le fil rouge : **la preuve est un témoin, pas une assertion** — qu'un énoncé *type-checke* n'est pas la même chose qu'il soit *résolu*, et un axiome se compte, il ne se suppose pas.
 
 Les anciens identifiants (ex. `Lean-23` → `VERIF-02`, `Lean-34b` → `VERIF-07`) sont consignés dans `docs/reference/rename-ledger.tsv`.
 
@@ -17,9 +17,9 @@ Les anciens identifiants (ex. `Lean-23` → `VERIF-02`, `Lean-34b` → `VERIF-07
 
 ## Comment lire ce README
 
-**Entrée** : les carnets de la série parente [Lean](../README.md) qui ont déjà posé la distinction *type-checker* vs *résolvant* et le rôle du `sorry` comme marqueur de dette.
+**Entrée** : les carnets de la série parente [Lean](../../../SymbolicAI/Lean/README.md) qui ont déjà posé la distinction *type-checker* vs *résolvant* et le rôle du `sorry` comme marqueur de dette.
 
-**Sortie** : [Lean-26-Munkres-Tribute-Lean](../Lean-26-Munkres-Tribute-Lean.ipynb) et au-delà, ou les autres îlots de la gradation #17545 (GALOIS, Langlands, GROTH, ANALYSE).
+**Sortie** : [Lean-26-Munkres-Tribute-Lean](../../../SymbolicAI/Lean/Lean-26-Munkres-Tribute-Lean.ipynb) et au-delà, ou les autres îlots de la gradation #17545 (GALOIS, Langlands, GROTH, ANALYSE).
 
 **Prérequis d'entrée** : les deux compagnons ERC-20 (VERIF-02 puis VERIF-03) forment le cœur et suffisent à la première lecture ; VERIF-05/06/07 reprennent le vocabulaire de la logique formelle (théorème, axiome, témoin) sans l'avoir formalisé. VERIF-08 est autonome : il demande seulement de savoir lire une fonction Python et une sortie de solveur SMT.
 
