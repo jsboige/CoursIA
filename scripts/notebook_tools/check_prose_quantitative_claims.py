@@ -213,7 +213,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
         ),
     ),
     ArtifactExemption(
-        path="MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/README.md",
+        path="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/README.md",
         motif=re.compile(r"Gosper Glider Gun \(36 cellules vivantes"),
         raison=(
             "« 36 cellules » = cellules VIVANTES du canon de Gosper dans le Jeu "
@@ -222,7 +222,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
         ),
     ),
     ArtifactExemption(
-        path="MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/README.md",
+        path="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/README.md",
         motif=re.compile(r"Pulsar \(48 cellules\)"),
         raison=(
             "« 48 cellules » = periode-3 Pulsar du Jeu de la Vie, cite comme cas "
@@ -230,7 +230,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
         ),
     ),
     ArtifactExemption(
-        path="MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/README.en.md",
+        path="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/README.en.md",
         motif=re.compile(r"Pulsar \(48 cells\)"),
         raison=(
             "Sibling anglais du README precedent : meme Pulsar, memes cellules de "
@@ -344,7 +344,7 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
         ),
     ),
     ArtifactExemption(
-        path="MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/scripts/README.md",
+        path="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/scripts/README.md",
         motif=re.compile(r"la v1 du gun, 36 cellules fausses"),
         raison=(
             "« 36 cellules » = population d'une transcription FABRIQUEE du canon "
@@ -352,6 +352,133 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "nombre appartient au recit de l'incident (la v1 fausse), pas a un "
             "etat du depot : il ne derive pas avec CoursIA, il ne doit pas etre "
             "mis a jour."
+        ),
+    ),
+    # GOL-02-Golly-Python (tranche JeuDeLaVie, #29533) : tous les compteurs
+    # « N cellules » ci-dessous sont des cellules de l'AUTOMATE (Jeu de la Vie),
+    # pas des cellules de carnet. Le carnet parait en lignes ajoutees dans le
+    # diff de la tranche (similitude sous le seuil de git apres re-execution),
+    # ce qui expose sa prose deja presente sur main. Meme arbitrage que les
+    # exemptions conway_lean/README.md ci-dessus : faux positif de SENS, le
+    # nombre decrit le motif ou le comportement de l'automate.
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-02-Golly-Python.ipynb",
+        motif=re.compile(r"planeur 3x3 \(5 cellules\)"),
+        raison=(
+            "« 5 cellules » = les cinq cellules vivantes d'un planeur du Jeu de "
+            "la Vie ; propriete du motif, pas une mesure d'artefact du depot."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-02-Golly-Python.ipynb",
+        motif=re.compile(r"population constante de 3 cellules"),
+        raison=(
+            "« 3 cellules » = population du blinker (periode 2) dans le Jeu de "
+            "la Vie ; propriete du motif, pas une mesure d'artefact du depot."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-02-Golly-Python.ipynb",
+        motif=re.compile(r"chaque planeur emis ajoute 5 cellules"),
+        raison=(
+            "« 5 cellules » = population ajoutee par un planeur emis, mesuree "
+            "par la cellule de code voisine ; cellules de l'automate, pas du carnet."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-02-Golly-Python.ipynb",
+        motif=re.compile(r"~850 000 cellules\. C'est strictement"),
+        raison=(
+            "« ~850 000 cellules » = taille de la machine de Turing Gemini dans "
+            "le Jeu de la Vie ; propriete du motif de reference, pas un etat du depot."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-02-Golly-Python.ipynb",
+        motif=re.compile(r"~850 000 cellules vivantes"),
+        raison=(
+            "« ~850 000 cellules vivantes » = population de Gemini, l'automate "
+            "du Jeu de la Vie decrit par le paragraphe ; cellules de l'automate."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-02-Golly-Python.ipynb",
+        motif=re.compile(r"\*\*Gemini\*\* \(~850 000 cellules"),
+        raison=(
+            "« ~850 000 cellules » = population de la machine de Turing Gemini "
+            "dans le Jeu de la Vie ; propriete du motif, pas un etat du depot."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-02-Golly-Python.ipynb",
+        motif=re.compile(r"Catacryst \(~10\^8 cellules\)"),
+        raison=(
+            "« ~10^8 cellules » = ordre de grandeur de la population de "
+            "Catacryst dans le tableau du Jeu de la Vie ; cellules de l'automate."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-02-Golly-Python.ipynb",
+        motif=re.compile(r"OTCA Metapixel \(64 691 cellules\)"),
+        raison=(
+            "« 64 691 cellules » = population initiale de l'OTCA Metapixel dans "
+            "le tableau des piliers ; propriete du motif du Jeu de la Vie."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-02-Golly-Python.ipynb",
+        motif=re.compile(r"Machine de Turing \(36 549 cellules\)"),
+        raison=(
+            "« 36 549 cellules » = population initiale de la machine de Turing "
+            "du Jeu de la Vie dans le tableau des piliers ; cellules de l'automate."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-02-Golly-Python.ipynb",
+        motif=re.compile(r"ecart de \+6 cellules"),
+        raison=(
+            "« +6 cellules » = ecart de population d'un cycle OTCA Metapixel "
+            "dans le Jeu de la Vie ; les debris transitoires de l'automate."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-02-Golly-Python.ipynb",
+        motif=re.compile(r"L'ecart de 6 cellules"),
+        raison=(
+            "« 6 cellules » = les debris transitoires du meme cycle OTCA "
+            "Metapixel dans le Jeu de la Vie ; cellules de l'automate."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-02-Golly-Python.ipynb",
+        motif=re.compile(r"diminue de ~263 cellules"),
+        raison=(
+            "« ~263 cellules » = variation de population observee dans le Jeu "
+            "de la Vie quand la machine de Turing consomme des signaux."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-02-Golly-Python.ipynb",
+        motif=re.compile(r"\(1 cellule / generation\)"),
+        raison=(
+            "« 1 cellule / generation » = definition de la vitesse c de la "
+            "lumiere cellulaire du Jeu de la Vie ; unite du modele, pas du depot."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-02-Golly-Python.ipynb",
+        motif=re.compile(r"1 cellule toutes les 4 generations"),
+        raison=(
+            "« 1 cellule toutes les 4 generations » = vitesse diagonale d'un "
+            "planeur du Jeu de la Vie (c/4) ; propriete du modele."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-02-Golly-Python.ipynb",
+        motif=re.compile(r"planeur \(5 cellules\) toutes les 30 generations"),
+        raison=(
+            "« 5 cellules » = population d'un planeur emis par le canon de "
+            "Gosper, dans l'indice en bloc de code ; cellules de l'automate."
         ),
     ),
     # Journaux de session du guide enricher (PR #25008) : les compteurs « N
