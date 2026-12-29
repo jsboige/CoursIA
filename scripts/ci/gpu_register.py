@@ -49,10 +49,30 @@ donc sur le **type** que le pilote attribue au processus
 (`nvidia-smi pmon` : `C` pour un job, `C+G` pour un client d'affichage),
 mesure dans un meme echantillon sur cette machine.
 
+Le troisieme defaut, releve sur cette machine le 2026-12-29 : la garde
+publiee designait la carte par son **index**, et l'index ne designe pas une
+carte. Deux enumerations distinctes coexistent -- celle de `nvidia-smi`, qui
+garde l'emplacement d'une carte PERDUE, et celle du runtime CUDA, qui ne voit
+que les cartes saines -- et elles ne coincident pas. Mesure du 2026-12-29
+(env `coursia-ml-training`, torch 2.11.0+cu126, `CUDA_DEVICE_ORDER=PCI_BUS_ID`) :
+
+    CUDA_VISIBLE_DEVICES=2                       -> 0 device
+    CUDA_VISIBLE_DEVICES=1                       -> 1 device (b2d7d542)
+    CUDA_VISIBLE_DEVICES=GPU-b2d7d542-...        -> 1 device (b2d7d542)
+    CUDA_VISIBLE_DEVICES=GPU-00000000-0000-...   -> 0 device (temoin negatif)
+
+La garde publiee rendait donc **zeros devices** sur cette machine. Elle
+designe desormais la carte par son **identite** (UUID), qui survit a un
+echange physique de cartes -- l'index, lui, suit l'emplacement. Une
+admission peut aussi etre demandee par identite (`--gpu-uuid`) : la carte
+est alors mesuree ou elle se trouve, quel que soit son index, et un UUID
+absent de la machine est **refuse** plutot que remplace par un index.
+
 Usage :
     python scripts/ci/gpu_register.py                 # rend le registre
     python scripts/ci/gpu_register.py --json          # rend la mesure
     python scripts/ci/gpu_register.py --check fichier # controle un registre
+    python scripts/ci/gpu_register.py --gpu-uuid GPU-... # admission par identite
 """
 from __future__ import annotations
 
@@ -77,8 +97,22 @@ CEILING_PCT = 90.0
 #: de **commit**, jamais le ratio de RAM physique.
 INSTRUMENT = "Win32_PerfFormattedData_PerfOS_Memory (CommittedBytes / CommitLimit)"
 
-#: Les deux gardes qu'un lancement sur le GPU 2 doit porter.
-GPU_ENV = "CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=2"
+#: L'ordre d'enumeration du runtime CUDA : les devices sont ordonnes par bus
+#: PCI. `CUDA_VISIBLE_DEVICES` designe ensuite un device par son INDEX CUDA.
+CUDA_DEVICE_ORDER = "CUDA_DEVICE_ORDER=PCI_BUS_ID"
+
+#: La forme historique de la garde, par INDEX. Elle est **fausse** sur cette
+#: machine : mesure du 2026-12-29 (env `coursia-ml-training`, torch
+#: 2.11.0+cu126), `CUDA_VISIBLE_DEVICES=2` rend **0 device**, alors que
+#: `CUDA_VISIBLE_DEVICES=1` et `CUDA_VISIBLE_DEVICES=GPU-b2d7d542-...` en
+#: rendent 1 chacun. Les deux enumerations ne coincident pas : `nvidia-smi`
+#: garde l'emplacement d'une carte PERDUE (le GPU 1, bus `02:00.0`), le
+#: runtime CUDA ne voit que les cartes saines et renumerote de 0.
+GPU_ENV_PAR_INDEX = "CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=2"
+
+#: La forme **par identite** : elle designe la carte, pas son emplacement,
+#: et elle survit a un echange physique de cartes.
+GPU_ENV_PAR_IDENTITE = "CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES={uuid}"
 
 #: Seuil de memoire **tenue** par un tiers, au-dela duquel le device n'est pas
 #: disponible meme si aucun calcul n'y tourne a l'instant. Mesure sur cette
@@ -164,6 +198,22 @@ class Measure:
     # pas : le champ est nouveau, il ne doit pas casser les appelants.
     gpu_dda_clients: int = 0
     lane: str = "myia-ai-01:CoursIA-2"
+    #: L'IDENTITE de la carte mesuree (UUID NVIDIA). C'est elle qui designe
+    #: la carte : l'index designe un emplacement, et les deux enumerations
+    #: (nvidia-smi, runtime CUDA) ne coincident pas -- une carte perdue garde
+    #: son emplacement nvidia-smi. Le champ est vide quand nvidia-smi n'a pas
+    #: rendu d'identite : le registre le dit alors explicitement.
+    gpu_uuid: str = ""
+
+    @property
+    def identite_lue(self) -> bool:
+        """L'identite de la carte a-t-elle ete lue ?
+
+        Sans elle, la commande publiee ne peut designer qu'un emplacement :
+        le registre le declare plutot que de presenter une commande par index
+        comme si elle designait la carte.
+        """
+        return bool(self.gpu_uuid)
 
     @property
     def gpu_used_pct(self) -> float:
@@ -254,10 +304,29 @@ def render(measure: Measure, contexte: str = "") -> str:
     etat_plafond = ("n'est pas approche" if pair.sous_le_plafond else
                     "est atteint ou depasse : la garde de charge n'est pas "
                     "satisfaite, aucun lancement n'est admis")
+    # La carte est designee par son IDENTITE quand elle est connue : l'index
+    # designe un emplacement, et les deux enumerations (nvidia-smi, runtime
+    # CUDA) divergent des qu'une carte est PERDUE -- nvidia-smi lui garde un
+    # emplacement, le runtime CUDA ne la voit pas et renumerote les autres.
+    if measure.identite_lue:
+        designation = f"carte `{measure.gpu_uuid}`"
+        commande = GPU_ENV_PAR_IDENTITE.format(uuid=measure.gpu_uuid)
+        note_commande = (
+            "la carte est designee par son **identite** : elle survit a un "
+            "echange physique de cartes, la ou l'index ne suit que "
+            "l'emplacement. La commande porte sur la commande elle-meme.")
+    else:
+        designation = "identite non lue"
+        commande = GPU_ENV_PAR_INDEX
+        note_commande = (
+            "**ATTENTION : l'identite de la carte n'a pas pu etre lue** ; "
+            "cette commande designe un **emplacement**, pas une carte, et les "
+            "enumerations nvidia-smi et CUDA divergent des qu'une carte est "
+            "perdue. La commande porte sur la commande elle-meme.")
     lignes = [
         f"Registre GPU — lane `{measure.lane}` — {measure.timestamp_utc}",
         "",
-        f"**GPU {measure.gpu_index} (le mien) : {etat}.** "
+        f"**GPU {measure.gpu_index} (nvidia-smi), {designation} : {etat}.** "
         f"{_entier(measure.gpu_used_mib)} Mio sur {_entier(measure.gpu_total_mib)} Mio utilises "
         f"({_fr(gpu_pct)} %), utilisation du device : **{measure.gpu_util_pct} %**, "
         f"processus de calcul (type `C`) sur ce device : {processus} "
@@ -271,7 +340,7 @@ def render(measure: Measure, contexte: str = "") -> str:
         f"{_fr(pair.margin_gib)} Go**. La meme paire est publiee ici et la marge "
         f"est calculee dessus ; le plafond de sante ({_fr(CEILING_PCT, 0)} %) "
         f"{etat_plafond}.",
-        f"- commande : `{GPU_ENV}` porte sur la commande elle-meme.",
+        f"- commande : `{commande}` — {note_commande}",
         "",
         f"Disque de travail : **{_fr(measure.disk_free_gib)} Go libres**.",
     ]
@@ -290,7 +359,14 @@ _MARGIN_RE = re.compile(r"marge de\s*(\d+(?:[.,]\d+)?)\s*Go", re.IGNORECASE)
 _PCT_RE = re.compile(r"(\d+(?:[.,]\d+)?)\s*%")
 _VRAM_RE = re.compile(r"([\d\s]+?)\s*Mio sur\s*([\d\s]+?)\s*Mio utilises")
 _UTIL_RE = re.compile(r"utilisation du device\s*:\s*\*\*(\d+)\s*%\*\*")
-_LIGNE_GPU_RE = re.compile(r"\*\*GPU \d+ \(le mien\) : (.+?)\.\*\*[^\n]*")
+#: La ligne du device : `**GPU <index> (nvidia-smi), <designation> : <etat>.**`.
+#: Le groupe 1 porte la designation (la carte, ou `identite non lue`), le
+#: groupe 2 l'etat publie -- c'est lui que le controle de coherence
+#: confronte aux grandeurs que le registre publie. La designation est
+#: OBLIGATOIRE : une ligne qui ne nomme pas la carte n'est pas lisible par
+#: le controle, et se signale comme telle au lieu de passer pour controlee.
+_LIGNE_GPU_RE = re.compile(
+    r"\*\*GPU \d+ \([^)]*\), ([^:]+) : (.+?)\.\*\*[^\n]*")
 
 
 def _nombre(mot: str) -> float:
@@ -364,9 +440,18 @@ def _ecarts_etat_gpu(texte: str) -> list[str]:
     ecarts: list[str] = []
     ligne = _LIGNE_GPU_RE.search(texte)
     if ligne is None:
+        # Une ligne de device presente mais illisible n'est pas un registre
+        # sans device : c'est un registre dont l'etat n'est PAS controle. Le
+        # signaler evite qu'un controle qui ne peut pas s'appliquer se
+        # presente comme un controle passe.
+        if "**GPU " in texte:
+            ecarts.append(
+                "la ligne du device n'est pas lisible (format inattendu) : "
+                "l'etat du device n'est pas controle -- un registre qui "
+                "s'echappe au controle n'est pas un registre valide")
         return ecarts
     ligne_gpu = ligne.group(0)
-    if "reserve mais inactif" not in ligne.group(1):
+    if "reserve mais inactif" not in ligne.group(2):
         return ecarts
     util = _UTIL_RE.search(ligne_gpu)
     if util is not None and int(util.group(1)) > 0:
@@ -427,14 +512,20 @@ def lire_paire() -> Pair:
     return Pair(int(committed), int(limit), channel="secours")
 
 
-def lire_gpu(index: int) -> tuple[int, int, str, int, int]:
-    """(memoire utilisee Mio, total Mio, bus id, processus de calcul, util %).
+def lire_gpu(index: int) -> tuple[int, int, str, int, int, int, str]:
+    """(memoire utilisee Mio, total Mio, bus id, processus de calcul, util %,
+    clients d'affichage, identite de la carte).
 
     Chaque lecture nvidia-smi porte sur son **code de sortie** : un echec
     leve. La seule sortie standard ne distingue pas une liste de processus
     VIDE (zero processus de calcul) d'une lecture qui a echoue sans rien
     ecrire -- la seconde publiait "0 processus" pour un GPU que personne
     n'avait mesure.
+
+    L'**identite** de la carte est lue dans la meme echantillon que le
+    reste : elle est ce qui designe la carte, l'index n'etant qu'un
+    emplacement (et les deux enumerations divergent des qu'une carte est
+    perdue).
 
     L'**utilisation** est lue sur le device demande (`--id=`), dans la meme
     lecture que la memoire : c'est la grandeur **attribuable par device**.
@@ -462,7 +553,7 @@ def lire_gpu(index: int) -> tuple[int, int, str, int, int]:
 
     champs = _nvidia([
         f"--id={index}",
-        "--query-gpu=memory.used,memory.total,pci.bus_id,utilization.gpu",
+        "--query-gpu=memory.used,memory.total,pci.bus_id,utilization.gpu,uuid",
         "--format=csv,noheader,nounits"],
         f"GPU {index} illisible").strip().splitlines()
     if not champs:
@@ -479,6 +570,14 @@ def lire_gpu(index: int) -> tuple[int, int, str, int, int]:
         raise RuntimeError(
             f"GPU {index} illisible : utilisation non numerique ({util!r})"
         ) from exc
+    # L'identite vient APRES l'occupation : une reponse courte se diagnose
+    # sur la grandeur qui decide de l'admission, pas sur celle qui la nomme.
+    if len(colonnes) < 5 or not colonnes[4]:
+        raise RuntimeError(
+            f"GPU {index} illisible : l'identite de la carte n'est pas lue "
+            "(nvidia-smi n'a pas rendu le champ d'identite) -- la commande "
+            "publiee ne pourrait designer qu'un emplacement")
+    uuid = colonnes[4]
     # #34178 : le discriminant est le TYPE que le pilote attribue au
     # processus, pas la memoire qu'il lui rend. Sur WDDM, `--query-compute-
     # apps` rend `[N/A]` pour TOUT le monde -- clients d'affichage ET job de
@@ -491,7 +590,51 @@ def lire_gpu(index: int) -> tuple[int, int, str, int, int]:
     lignes = _nvidia(["pmon", "-c", "1"],
                      f"liste des processus du GPU {index} illisible").strip()
     processus, clients_dda = _types_pmon(lignes, index)
-    return int(used), int(total), bus, processus, util_pct, clients_dda
+    return int(used), int(total), bus, processus, util_pct, clients_dda, uuid
+
+
+def resoudre_index_par_uuid(gpu_uuid: str) -> int:
+    """L'index nvidia-smi de la carte portant cet identite.
+
+    L'identite est l'autorite : la carte se mesure **ou elle se trouve**,
+    quel que soit son index du moment -- l'index suit l'emplacement, l'identite
+    suit la carte, et un echange physique de cartes les inverse.
+
+    Un identite absente de la machine est un **refus**, jamais un repli sur un
+    index : la regie ne lance pas sur une autre carte que celle demandee
+    (une carte PERDUE n'est d'ailleurs plus listee par nvidia-smi -- c'est
+    le cas le plus frequent de cet absent).
+    """
+    proc = subprocess.run(
+        ["nvidia-smi", "--query-gpu=uuid,index",
+         "--format=csv,noheader,nounits"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if proc.returncode != 0:
+        detail = (proc.stderr or proc.stdout or "").strip()
+        raise RuntimeError(
+            "nvidia-smi a echoue (code "
+            f"{proc.returncode}) : les identites de cartes sont illisibles"
+            + (f" : {detail}" if detail else ""))
+    connues: dict[str, str] = {}
+    for ligne in (proc.stdout or "").splitlines():
+        ligne = ligne.strip()
+        if not ligne:
+            continue
+        parts = [part.strip() for part in ligne.split(",")]
+        if len(parts) >= 2:
+            connues[parts[0]] = parts[1]
+    if gpu_uuid not in connues:
+        vues = ", ".join(sorted(connues)) if connues else "aucune"
+        raise RuntimeError(
+            f"carte {gpu_uuid} absente de la machine -- identites vues : "
+            f"{vues} ; aucun lancement n'est admis (aucun repli sur un "
+            "index : l'index ne designe pas une carte)")
+    try:
+        return int(connues[gpu_uuid])
+    except ValueError as exc:
+        raise RuntimeError(
+            f"index de la carte {gpu_uuid} illisible "
+            f"({connues[gpu_uuid]!r})") from exc
 
 
 def _types_pmon(lignes: str, index: int) -> tuple[int, int]:
@@ -536,10 +679,28 @@ def lire_disque(chemin: str = "D:/") -> float:
     return shutil.disk_usage(chemin).free / GIB
 
 
-def mesurer(gpu_index: int = 2, disque: str = "D:/") -> Measure:
-    """Mesure l'instant : paire, GPU, disque."""
+def mesurer(gpu_index: int = 2, disque: str = "D:/",
+            gpu_uuid: str | None = None) -> Measure:
+    """Mesure l'instant : paire, GPU, disque.
+
+    La carte est designee soit par son **index** (`gpu_index`), soit par son
+    **identite** (`gpu_uuid`). L'identite l'emporte : elle designe la carte,
+    l'index un emplacement, et les deux enumerations divergent des qu'une
+    carte est perdue.
+
+    Une carte demandee par identite qui n'est plus la carte mesuree est un
+    **refus** : l'echange physique a eu lieu entre la resolution et la
+    mesure, et l'admission doit s'arreter la.
+    """
+    if gpu_uuid:
+        gpu_index = resoudre_index_par_uuid(gpu_uuid)
     pair = lire_paire()
-    used, total, bus, processus, util, clients_dda = lire_gpu(gpu_index)
+    used, total, bus, processus, util, clients_dda, uuid = lire_gpu(gpu_index)
+    if gpu_uuid and uuid != gpu_uuid:
+        raise RuntimeError(
+            f"la carte mesuree ({uuid}) n'est pas la carte demandee "
+            f"({gpu_uuid}) : l'identite a change entre la resolution et la "
+            "mesure -- aucun lancement n'est admis")
     return Measure(
         pair=pair,
         gpu_index=gpu_index,
@@ -551,6 +712,7 @@ def mesurer(gpu_index: int = 2, disque: str = "D:/") -> Measure:
         gpu_util_pct=util,
         disk_free_gib=lire_disque(disque),
         timestamp_utc=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
+        gpu_uuid=uuid,
     )
 
 
@@ -562,6 +724,10 @@ def main(argv: list[str] | None = None) -> int:
         description="Registre GPU : rendu et controle de coherence.")
     parser.add_argument("--gpu-index", type=int, default=2,
                         help="index du device (2 = le GPU de la lane)")
+    parser.add_argument("--gpu-uuid", default=None, metavar="UUID",
+                        help="identite de la carte a mesurer : elle est "
+                             "designee par sa carte, pas par son index ; un "
+                             "identite absente de la machine est refusee")
     parser.add_argument("--disque", default="D:/", help="disque de travail")
     parser.add_argument("--json", action="store_true",
                         help="rend la mesure en JSON au lieu du registre")
@@ -582,12 +748,14 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     try:
-        mesure = mesurer(args.gpu_index, args.disque)
+        mesure = mesurer(args.gpu_index, args.disque, args.gpu_uuid)
     except (RuntimeError, OSError, ValueError) as exc:
         print(f"REFUS : {exc}", file=sys.stderr)
         return 2
 
     if args.json:
+        commande = (GPU_ENV_PAR_IDENTITE.format(uuid=mesure.gpu_uuid)
+                    if mesure.identite_lue else GPU_ENV_PAR_INDEX)
         print(json.dumps({
             "timestamp_utc": mesure.timestamp_utc,
             "lane": mesure.lane,
@@ -599,6 +767,8 @@ def main(argv: list[str] | None = None) -> int:
             "margin_bytes": mesure.pair.margin_bytes,
             "margin_gib": round(mesure.pair.margin_gib, 3),
             "gpu_index": mesure.gpu_index,
+            "gpu_uuid": mesure.gpu_uuid,
+            "gpu_env": commande,
             "gpu_used_mib": mesure.gpu_used_mib,
             "gpu_total_mib": mesure.gpu_total_mib,
             "gpu_bus_id": mesure.gpu_bus_id,
