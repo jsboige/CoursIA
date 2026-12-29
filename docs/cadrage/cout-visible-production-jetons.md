@@ -103,7 +103,19 @@ Le script a été rejoué deux fois sur un mois témoin (novembre 2026) : les de
 
 Le catalogue versionné, généré le 28 décembre 2026, recense **2 943 carnets**, répartis en **13 séries** et **241 sous-séries**, pour **37 482 blocs de code**. Ses chemins sont relatifs à `MyIA.AI.Notebooks/`.
 
-Le catalogue ne décrit pas l'arbre d'aujourd'hui : au 29 décembre, l'arbre compte 3 176 carnets et le catalogue 2 943. **139** des carnets absents du catalogue ont été ajoutés ou renommés le 29 décembre, après sa régénération du 28 ; **165** l'ont été dans les jours qui précèdent, sans que cet écart soit expliqué ici ; **72** sont plus anciens et se trouvent dans des répertoires que le catalogue ne couvre pas (projets de recherche, outillage, archives). À l'inverse, **143** entrées du catalogue ne correspondent plus à un chemin suivi par git. C'est le nombre de l'arbre qui fait foi pour « combien de carnets existent ».
+Le catalogue ne décrit pas l'arbre d'aujourd'hui : au 29 décembre, l'arbre compte 3 176 carnets et le catalogue 2 943. L'écart se décompose entièrement, et une régénération du catalogue permet de le faire :
+
+- **242** carnets sont indexés par une régénération faite le 29 décembre depuis le même état : le catalogue versionné est en retard sur eux. Le chemin courant de 136 d'entre eux a été créé le 29 décembre, celui de 104 le 28 décembre, celui de 2 le 27 décembre.
+- **119** sont écartés par la règle du catalogue : 86 carnets de recherche, 15 d'archives, 11 d'exemples, 4 de cours partenaire, 2 de sortie, 1 à la racine non parcourue.
+- **15** sont hors du répertoire que le catalogue couvre (`scripts/notebook_tools`, `docker-configurations/notebook-runner`).
+
+À l'inverse, **143** entrées du catalogue versionné ne correspondent plus à un chemin suivi par git : ce sont des carnets renommés ou retirés. C'est le nombre de l'arbre qui fait foi pour « combien de carnets existent ».
+
+```bash
+# régénération hors du dépôt : le catalogue versionné n'est pas réécrit par cette page
+python scripts/notebook_tools/generate_catalog.py --json-only --git-tracked-only --output-dir ../catalogue-neuf
+python -c "import json;print(len(json.load(open('../catalogue-neuf/COURSE_CATALOG.generated.json',encoding='utf-8'))))"
+```
 
 ```bash
 python - <<'PY'
@@ -399,7 +411,7 @@ gh api --paginate "repos/jsboige/CoursIA/commits/<sha>/check-runs?per_page=100" 
 - Publier la partie « argent », après relecture du relevé par le mainteneur.
 - Mesurer l'énergie des cartes locales : puissance relevée et heures d'usage, par machine.
 - Rendre la page reproductible dans le temps : un relevé automatique mensuel, pour qu'elle ne vieillisse pas.
-- Réconcilier le catalogue et l'arbre : au 29 décembre, 376 carnets de l'arbre n'ont pas d'entrée au catalogue et 143 entrées ne correspondent plus à un chemin suivi par git.
+- Réconcilier le catalogue et l'arbre : au 29 décembre, 376 carnets de l'arbre n'ont pas d'entrée au catalogue — 242 parce que le catalogue versionné est en retard, 119 écartés par sa règle, 15 hors du répertoire qu'il couvre — et 143 entrées ne correspondent plus à un chemin suivi par git.
 - Faire pointer vers cette page les deux passages voisins qui l'appellent : le dialogue avec *Magnifica Humanitas*, qui écrit que tant que le dépôt n'a pas l'instrument de l'énergie, ce paragraphe « est une intention », et la position sur la Déclaration de Leiden, dont un principe demande de « documenter les coûts de calcul, d'accès et d'énergie » lorsqu'ils conditionnent la reproductibilité ou l'équité d'accès. Cette page y répond pour ce qui est mesuré ; l'énergie et l'argent restent vides, et la mesure et l'engagement ne se confondent pas.
 
 ## Voir aussi
