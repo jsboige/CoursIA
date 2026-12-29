@@ -18,6 +18,7 @@ vient de l'organe lui-meme, et ce module ne fait que lui laisser la main.
 import ast
 import importlib.util
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -66,6 +67,17 @@ def test_l_environnement_seul_suffit(demande):
     backend, motif = demande.decider_backend(None, {demande.VARIABLE_ENV: "wsl"})
     assert backend == "wsl"
     assert demande.VARIABLE_ENV in motif
+
+
+def test_auto_herite_est_une_absence_et_est_retire(demande):
+    env = {demande.VARIABLE_ENV: " auto "}
+    backend, motif = demande.decider_backend(None, env)
+    assert backend is None
+    assert "auto" in motif
+
+    backend, _ = demande.appliquer_backend(None, env)
+    assert backend is None
+    assert demande.VARIABLE_ENV not in env
 
 
 def test_demande_hors_organe_refusee(demande):
@@ -137,7 +149,7 @@ def test_le_lanceur_applique_la_demande_avant_le_run():
 # --- 3. le contrat de l'environnement atteint l'organe ---------------------
 
 
-def test_le_client_transmet_la_demande_a_l_organe(client, monkeypatch, tmp_path):
+def test_le_client_transmet_la_demande_a_l_organe(demande, client, monkeypatch, tmp_path):
     appels = []
 
     def capture(argv, timeout):
@@ -157,6 +169,14 @@ def test_le_client_transmet_la_demande_a_l_organe(client, monkeypatch, tmp_path)
     argv = appels[-1]
     i = argv.index("--backend")
     assert argv[i + 1] == "native" and i < argv.index("--")
+
+    monkeypatch.setenv("LEAN_EXEC_BACKEND", "auto")
+    backend, motif = demande.appliquer_backend(None, os.environ)
+    assert backend is None and "auto" in motif
+    assert "LEAN_EXEC_BACKEND" not in os.environ
+    assert client._organ_run(str(tmp_path), ["lake", "build"], 5,
+                             organ="organ.py")[0] == 0
+    assert "--backend" not in appels[-1]
 
 
 def test_le_client_rend_visible_un_backend_invalide(client, monkeypatch, tmp_path):

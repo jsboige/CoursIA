@@ -24,10 +24,11 @@ from __future__ import annotations
 
 from typing import MutableMapping
 
-#: Les backends que l'organe accepte (``scripts/lean/lean_exec.py``,
-#: constante ``BACKENDS``). Toute autre valeur est refusee par l'organe
-#: lui-meme ; ce module la refuse plus tot, avant de stubber la cible ou de
-#: prendre le verrou d'arbre.
+#: Backends que le lanceur accepte comme demandes explicites. L'organe
+#: accepte aussi ``auto`` (sa valeur par defaut), mais ``auto`` herite de
+#: l'environnement n'est pas une demande : le client doit laisser l'organe
+#: choisir par defaut. Toute autre valeur explicite est refusee plus tot,
+#: avant de stubber la cible ou de prendre le verrou d'arbre.
 BACKENDS_ORGANE: tuple[str, ...] = ("native", "wsl")
 
 #: La variable d'environnement qui porte la demande jusqu'au client
@@ -64,6 +65,12 @@ def decider_backend(
             )
         return demande, "demande explicite du lanceur (--lean-backend)"
     depuis_env = (env.get(VARIABLE_ENV) or "").strip()
+    if depuis_env == "auto":
+        return (
+            None,
+            f"{VARIABLE_ENV}=auto herite : aucune demande explicite, "
+            "l'organe garde son backend par defaut",
+        )
     if depuis_env:
         if depuis_env not in BACKENDS_ORGANE:
             raise DemandeBackendInvalide(
@@ -84,10 +91,13 @@ def appliquer_backend(
 ) -> tuple[str | None, str]:
     """Applique la decision dans l'environnement du processus.
 
-    Rend le backend retenu et le motif. Sans demande, l'environnement n'est
-    pas touche : l'organe garde la main, refusal comprise.
+    Rend le backend retenu et le motif. Une demande explicite est transmise ;
+    ``auto`` herite est retire pour que le client omette ``--backend`` et que
+    le defaut de l'organe s'applique. L'organe garde ainsi la main, refus compris.
     """
     backend, motif = decider_backend(valeur_cli, env)
     if backend is not None:
         env[VARIABLE_ENV] = backend
+    elif (env.get(VARIABLE_ENV) or "").strip() == "auto":
+        env.pop(VARIABLE_ENV, None)
     return backend, motif
