@@ -2209,3 +2209,116 @@ Elle écrit sur sa sortie le nom de chaque tige absente, une par ligne. Jouée a
 3. **Le Gate 4 mesure un banc autant qu'il mesure Φ, F et K — et les trois écritures de cette question ne se citent pas.** Même règle et mêmes cinq graines pour la tête ICT-15 et pour le capstone, deux résultats : sur le banc d'ICT-15 (tri, bistable, réplicateur), la fiche du ledger porte τ moyen `−0,067` et 33 % de τ positifs ; sur le quartet du fil A, le capstone trouve `+0,378` et 100 % de τ positifs. La matrice ajoute une troisième écriture, pour la rangée « ICT-Synthèse Gate 4 » : Φ et F covarient, à un τ de Kendall de `+1,00`, et K est disjoint. Aucun des trois nombres n'est faux, et le capstone le dit lui-même (« la conclusion porte sur les bancs mesurés ») ; mais la matrice, qui porte deux rangées sur cette question, n'en a aucune pour le capstone, ni pour l'étalonnage MEG. Un lecteur de la matrice ne voit pas que la même question a trois réponses. L'ajout d'une rangée est à arbitrer.
 4. **Les deux carnets de ce strand tombent un de chaque côté de la distinction ouverte aux strands 25 et 26.** Le capstone est solide parce que son résultat tient et s'affiche sans enjolivement : PARTIEL là où « 100 % positif » se prêtait à une lecture plus flatteuse. La lentille MEG est solide parce que son protocole scellé rate et le publie : 9 fois sur 48, avant l'amendement. La convention binaire les range à juste titre tous deux dans `SOLIDE` ; la distinction reste à pourvoir.
 5. **Trois accrétions C# « from scratch » sont arrivées le jour même, sans trace.** `ICT-19c-EnjeuBattery-From-Scratch`, `ICT-35f-HumorCausalPairs-SAE-From-Scratch` et `ICT-Dissociation-SaillancePregnance-From-Scratch` (PR #34743, #34780, #34898) n'avaient aucune occurrence au ledger avant ce strand ; elles n'y ont maintenant que leur nom. Elles sortent du claim de ce strand, limité à deux tiges, et sont la candidate naturelle d'un strand 28 : trois carnets C# sans jumeau Python du même nom, à lire avec leurs sorties .NET.
+
+## Strand 28 — Les six accrétions C# « from scratch » sans fiche (extension #11690)
+
+Le finding 5 du strand 27 nommait trois accrétions C# « from scratch » arrivées le jour du recompte du 26/12. Le recompte rejoué ici, à la tête `6ab098a0b1`, en trouve trois de plus dans la même famille, arrivées depuis : `ICT-06b-Dissociation-PhatSelfReference-From-Scratch` (#34855), `ICT-35g-HumorTypologyBreakdown-SAE-From-Scratch` (#34769, accrétion du protocole ICT-35d) et `lentilles/ICT-36d-FLens-DecorrelationTemporelle-From-Scratch` (#34781, accrétion du protocole ICT-36d). Les six sont lues ici en **lecture seule** — sorties committées, aucune re-exécution, aucune édition — kernel `.net-csharp`, toutes les cellules de code exécutées, zéro erreur. Aucune ne porte de figure `image/png` dans ses sorties committées.
+
+### `ICT-19c-EnjeuBattery-From-Scratch-CSharp.ipynb` — code exécuté
+
+| Colonne | Contenu |
+|---|---|
+| **Intention** | Porter en BCL seule la batterie de l'ENJEU d'ICT-19 : discriminer l'auto-maintien (restauratrice) du pur dissipateur par `I_stake`, opérationnalisé par `do(·)` de Pearl et le retour au bassin, sur les substrats S1 à S5. |
+| **Contenu réel** | Contraste minimal repris à l'identique (steps = 50, seed = 42) : `I_stake` restauratrice `+0,9912`, marche biaisée `−1,0000`, Δ `+1,9912`. S2 bistable de May : `+0,9999` ; S5 dissipateur : `−0,5541`. S4 Gray–Scott : `I_stake = −0,5164` après ablation, et le carnet imprime la dispersion sur 28 graines voisines — 10 réalisations dégénérées (`σ = +0,0000`), dont la graine littérale 123, graine retenue 124. Trois exercices C.1 en stubs. |
+| **Résultat** | **Verdict dual, publié comme tel** : Gate ENJEU-1 en espace de champ `OK` (`repair_gain` S4 − diffusion pure `+0,8656 ± 0,2746`, 5 ablations) ; Gate ENJEU-1 scalaire sur le banc naïf `FAIL` (`I_stake` S4 `−0,5164` contre S5 `−0,5541`, Δ `+0,0377`) ; Gate ENJEU-2 partiel `FAIL` (S2 `+0,9999` au-dessus des deux, S1 et S3 en stubs). La paire `(I_thermo, I_stake)` range S4 comme un agent dissipateur sans retour : `I_thermo = +7,6349`. |
+| **Critique** | (1) La défaillance du banc naïf est expliquée par la discordance d'instrument documentée en ICT-19b §13, mais le verdict final reste un `FAIL` sur deux des trois gates : le carnet le dit, et la lecture 6 nomme le dualité au lieu de la lisser. (2) La graine littérale 123 de la source tombe dans les réalisations dégénérées ; le carnet choisit 124 et l'écrit — choix traçable, mais le lecteur doit savoir que la valeur S4 dépend d'une graine déplacée. (3) La mesure de champ repose sur 5 ablations aléatoires : `±0,2746` sur `+0,8656` laisse la porte ouverte, elle ne la claque pas. |
+| **Verdict + action** | **SOLIDE — verdict dual assumé.** Le contraste minimal discrimine, la défaillance scalaire est imprimée et localisée, la dispersion S4 est montrée au lieu d'être moyennée. Action immédiate : **aucune édition de ce carnet** (lecture seule). |
+
+### `ICT-35f-HumorCausalPairs-SAE-From-Scratch-CSharp.ipynb` — code exécuté
+
+| Colonne | Contenu |
+|---|---|
+| **Intention** | Rejouer en C# BCL seule, sans jumeau Python du même nom, la mesure pré-enregistrée d'ICT-35b : paires minimales humour / unfun sur la trace SAE de Qwen3.5-2B, verdict par `delta_pair` contre contrôle permuté. |
+| **Contenu réel** | Corpus reproduit : 120 instances (48 `humour_reussi`), 30 paires validées. Lecteur NPY/NPZ écrit à la main, générateur PCG64 reproduisant bit à bit le flux `numpy.random.default_rng`. Trace trained : 90 prompts, 1868 tokens, L0 mesuré `50.00` sur `k = 50`. Trois exercices en stubs. |
+| **Résultat** | **INCONCLUSIVE, les deux jambes** : trained `delta_pair 27.8327`, `delta_ctrl 28.6169`, ratio `0.9726`, 0 feature `\|z\| > 3`, `max \|z\| = 2.62` ; contrôle permuté `22.0069` / `22.8715`, ratio `0.9622`, recouvrement top-10 trained/contrôle : **0 feature commune**. |
+| **Critique** | (1) Le contrôle clôt proprement le débat sur les z résiduels — le carnet le dit et le montre. (2) `n_features_over3 = 0` sur les deux jambes rend le verdict moins une mesure qu'un défaut par construction dès que le seuil est fixé à 3 : la sensibilité du verdict au seuil n'est pas explorée ici (elle l'est dans ICT-35g). (3) L'absence de jumeau Python du même nom rend la parité à vérifier contre ICT-35b, pas contre une source directe. |
+| **Verdict + action** | **SOLIDE — négatif publié.** La mesure est pré-enregistrée, les deux jambes sont imprimées, le contrôle est disjoint. Action immédiate : **aucune édition de ce carnet** (lecture seule). |
+
+### `ICT-Dissociation-SaillancePregnance-From-Scratch-CSharp.ipynb` — code exécuté
+
+| Colonne | Contenu |
+|---|---|
+| **Intention** | Accrétion BCL seule de la case `s ⟂ π` : dissocier la saillance `s` (conspicuité, gating de détection) de la pregnance `π` (valence apprise), là où la prédiction stricte était falsifiée par l'engagement total. |
+| **Contenu réel** | Batterie de 120 stimuli aux attributs tirés indépendamment (`corr(s, λ) = +0,038`) ; apprentissage Rescorla–Wagner (`RMSE(V, λ) = 0,029`, `corr(V, s) = +0,033`) ; mesure à deux niveaux — engagement total `corr(eng, s) = +0,522`, décision sachant détection `corr(dec, s) = +0,028` — avec démonstration FWL du contrôle de confondant. Trois exercices en stubs (fonctions définies, appel verrouillé). |
+| **Résultat** | **DISSOCIATED-AT-DECISION, 4 graines sur 4** : au niveau décision, `π\|s = +0,990`, `s\|π = −0,077` ; au niveau engagement total, `s\|π = +0,839` — la prédiction stricte est **falsifiée et localisée** au gating de détection. Null adversarial (animat réactif, `π ≡ s`) : `s\|π = +0,952`, motif inversé. Sensibilité à la puissance : robuste dès 120 stimuli / 300 essais, frac 0,75 à 40/80. |
+| **Critique** | (1) Le verdict est honnête : la falsification est le résultat, pas un échec masqué. (2) `corr(V, λ) = +0,999` est un apprentissage sans surprise — le carnet le présente comme un contrôle, correctement. (3) Les exercices définissent leurs fonctions et verrouillent l'appel : conforme C.1, mais le stub demande de « déverrouiller » plutôt que de compléter — limite mineure de forme. |
+| **Verdict + action** | **SOLIDE — dissociation localisée.** Le deux niveaux sont mesurés séparément, le null inverse le motif, la puissance requise est chiffrée. Action immédiate : **aucune édition de ce carnet** (lecture seule). |
+
+### `ICT-06b-Dissociation-PhatSelfReference-From-Scratch-CSharp.ipynb` — code exécuté
+
+| Colonne | Contenu |
+|---|---|
+| **Intention** | Porter en BCL seule la boucle auto-référentielle `p_hat → action → p_hat` de la source Python ICT-06b : prédiction pré-enregistrée (PR #9546) de la frontière de stabilité `κ_c ≈ 0,0526`, testée contre le null adversarial du délieur causal `κ = 0`. |
+| **Contenu réel** | Scan de stabilité sur 12 valeurs de `κ`, 5 graines : frontière observée `κ_c = 0,08` sur les 5 graines (std `0,0000`), biais `+0,0274` contre la prédiction ; délieur `κ = 0` borné (`max R_T/R_0 = 0,2862`) ; boucleée `κ = 1` divergente (`4,508E+038`). Sensibilité à l'horizon : ratio médian `1,515` à `T = 50` contre `32,753` à `T = 500`. Verdict agrégé à deux niveaux. Jambes annexes : encodage de Gödel (991 symboles → 211 839 chiffres, décodage identique). Trois exercices en stubs. |
+| **Résultat** | **CONFIRMED** — la frontière est dans la tolérance pré-enregistrée sur les 5 graines, la dissociation boucleée/délieur tient, et la frontière bouge avec `T` (non-trivialité). |
+| **Critique** | (1) Le biais `+0,0274` est un tiers de la valeur observée : « dans la tolérance » est la formulation juste, « confirmée » sans la tolérance serait une surlecture. (2) `κ_c = 0,08` identique sur 5 graines reflète la grille (pas de 0,02) autant qu'une stabilité réelle — la granularité de la grille borne la précision de la frontière. (3) La jambe Gödel est une annexe sans lien mesuré avec la boucle `p_hat` ; elle occupe deux cellules sans que la prose la rattache au verdict. |
+| **Verdict + action** | **SOLIDE — prédiction pré-enregistrée tenue, dans sa tolérance.** Action immédiate : **aucune édition de ce carnet** (lecture seule). |
+
+### `ICT-35g-HumorTypologyBreakdown-SAE-From-Scratch-CSharp.ipynb` — code exécuté
+
+| Colonne | Contenu |
+|---|---|
+| **Intention** | Accrétion C# du protocole ICT-35d : le verdict d'ICT-35b/35c survit-il à la forme de la blague ? Découpage par type (pun / topical / sociale) à trois couches, statistiques pré-enregistrées inchangées, inférence additionnelle déclarée. |
+| **Contenu réel** | Corpus et paires repris de l'organe `GameTheory/humour_banc` : 30 paires annotées (13 pun, 12 topical, 5 sociale, 5 cas frontière). Le moteur numérique est vérifié avant usage : 140 tirages PCG64 retrouvés à l'identique, 36 valeurs de parité bit à bit. 18 jambes mesurées (3 types × 3 couches × trained/control). |
+| **Résultat** | **AUCUNE_FEATURE_STABLE** : 0 jambe `FEATURE_CANDIDATE`, 0 feature `\|z\| > 3` sur les 18 jambes ; agrégat 30 paires reproduit ICT-35b (`delta_pair 27.8327`, `P(max null ≥ observé) = 0,386`) ; contrôle familial : aucun `max \|z\|` observé ne dépasse le p95 du null. La phase 2 interventionnelle (clamp/ablation) n'a pas d'objet. |
+| **Critique** | (1) Le plancher déclaré par type est 5 paires — la jambe sociale repose sur 5 paires et ses intervalles sont d'une précision apparente trompeuse (`d_cohen = 15.84`) ; le carnet le déclare, il ne le corrige pas. (2) L'annotation des 5 cas frontière est la variable cachée du découpage : l'exercice 1 la rend explicite, le verdict ne teste pas sa robustesse. (3) La puissance du contrôle familial est honnête (p 0,23–0,81), mais elle borne ce qui aurait pu être vu, pas ce qui a été vu. |
+| **Verdict + action** | **SOLIDE — négatif complet.** Les 18 jambes sont imprimées, le moteur est contrôlé avant usage, le verdict referme la phase 2 au lieu de la rouvrir. Action immédiate : **aucune édition de ce carnet** (lecture seule). |
+
+### `lentilles/ICT-36d-FLens-DecorrelationTemporelle-From-Scratch-CSharp.ipynb` — code exécuté
+
+| Colonne | Contenu |
+|---|---|
+| **Intention** | Accrétion BCL seule de la jambe 2 du pont F-Lens × Higuchi : la décorrélation temporelle `ρ` d'un terrain GHMM est-elle visible par les instruments temporels (HFD, LZC, NC@95, PR), question pré-enregistrée ? |
+| **Contenu réel** | Générateur NumPy reproduit (25 contrôles, 266 tirages en queue sur un million), QR de Householder, PCA, HFD et LZC écrits à la main. Terrain `k = 3` processus AR(1), `T = 2048`, 64 canaux, 4 graines. |
+| **Résultat** | **Aucun instrument ne sépare ρ = −0,9 de ρ = +0,9** : NC@95 écart `+0,0 %`, PR `+1,1 %` (NON_SEPARE), LZC `+0,2 %` (NON_SEPARE) ; HFD seul `+3,0 %`, `SEPARE_MAIS_MARGINAL` (plancher requis 5,8 %). La question pré-enregistrée est tranchée par la mesure : les instruments temporels ne voient pas la décorrélation à cette échelle. |
+| **Critique** | (1) Le verdict marginal de la HFD est présenté avec son plancher — la séparation de 3,0 % contre un plancher de 5,8 % n'est pas une séparation. (2) Le terrain est une copie pédagogique déclarée de ICT-36c : la parité porte sur `ρ`, pas sur la fidélité au terrain d'origine. (3) `NC@95` constant à `58,00` sur toute la grille : l'instrument est insensible par construction à ce paramètre, ce que le carnet nomme sans l'expliquer davantage. |
+| **Verdict + action** | **SOLIDE — négatif pré-enregistré tenu.** Les instruments sont contrôlés avant usage, l'écart est exprimé en unités de la métrique et non en sigmas. Action immédiate : **aucune édition de ce carnet** (lecture seule). |
+
+### Recompte du 2026-12-28 (après le strand 28)
+
+Même instrument que le strand 27, rejoué à la tête `6ab098a0b1` (avant écriture) :
+
+```sh
+git ls-tree -r --name-only 6ab098a0b1 -- MyIA.AI.Notebooks/IIT/ICT-Series \
+  | grep -E '/ICT-[^/]*\.ipynb$' | grep -v '_output' \
+  | sed -E 's#.*/##; s/-(Python|CSharp|Rust|Lean|FSharp|Julia)\.ipynb$//' | sort -u \
+  | while read -r tige; do
+      git grep -qF -e "$tige" 6ab098a0b1 -- docs/ledgers/11690-ict-consolidation.md || echo "$tige"
+    done
+```
+
+| Mesure | 2026-12-26 (s27, tête `13ad4f3bbe9`) | **2026-12-28 (s28, tête `6ab098a0b1`)** |
+|---|---|---|
+| Fichiers `.ipynb` de la série sur `main` | 168 | **174** |
+| Tiges après neutralisation du suffixe | 117 | **124** |
+| Tiges sans fiche au nom exact (avant / après ce strand) | 14 / 8 | **12 / 8** |
+
+Les six fiches de ce strand portent les accrétions `ICT-19c`, `ICT-35f`, `ICT-Dissociation`, `ICT-06b`, `ICT-35g` et `ICT-36d` — les trois dernières n'étaient pas encore nommées avant ce passage ; les trois premières y avaient déjà leur nom, pas leur fiche. Rejouée après écriture, la commande rend huit noms : les huit lues sous une ancienne adresse (`ICT-08a` à `ICT-08e` sous `ICT-12` à `12e`, `ICT-13`, `13b`, `13c` sous `ICT-17`, `17b`, `17c`). `ICT-35h-HumorSubjectiveCompression` (#34928) n'y figure plus, parce que ce recompte la nomme : elle n'a toujours aucune fiche, jamais lue — candidate naturelle d'un strand 29, carnet Python distinct de la famille « from scratch ». Nommer suffit à faire sortir un carnet de la liste ; la fiche est le seul geste qui compte.
+
+### Findings transverses du strand 28
+
+1. **Les accrétions C# « from scratch » ne forment pas un lot fermé.** Le strand 27 nommait trois carnets « arrivés le jour même » ; deux jours plus tard, trois autres sont déjà là. Toute règle du type « les trois arrivées le jour du recompte » se périme au prochain strand : la famille se compte par le recompte, pas par une liste.
+2. **Trois des six verdicts sont des négatifs, et ils sont les plus propres.** ICT-35f, ICT-35g et ICT-36d concluent à l'absence de signal — avec contrôle disjoint, contrôle familial, et écart en unités de métrique. Le strand 27 notait la distinction ouverte entre deux formes de solidité ; ces trois fiches en ajoutent une troisième : la solidité par le contrôle qui referme la question.
+3. **La « from scratch » C# ne coûte pas la mesure.** Les six carnets rejouent les mêmes entrées que leurs sources Python, avec générateurs reproduits bit à bit (PCG64, 25 contrôles NumPy) et parités vérifiées avant usage. Le coût de l'accrétion est réel, mais il ne se paie pas en fidélité : c'est le contraire du piège décrit dans la fiche ICT-36d, où l'instrument était insensible par construction.
+
+## Strand 29 — Le carnet nommé sans fiche : `ICT-35h-HumorSubjectiveCompression` (extension #11690)
+
+Le recompte du strand 28 nommait `ICT-35h-HumorSubjectiveCompression` (#34928, arrivée le 26/12) comme candidate d'un strand 29 — non pas parce que la commande la rendait absente après écriture (nommer suffit à la faire sortir de la liste), mais parce qu'elle n'avait aucune fiche. Elle est lue ici en **lecture seule** — sorties committées, aucune re-exécution, aucune édition — kernel `coursia-ml-training`, toutes les cellules de code exécutées, zéro erreur, aucune figure `image/png`.
+
+### `ICT-35h-HumorSubjectiveCompression-Python.ipynb` (numéroté) — code exécuté
+
+| Colonne | Contenu |
+|---|---|
+| **Intention** | Mesurer, pour un seul observateur fixé avant la mesure — Qwen3-0.6B à la révision épinglée `c1899de2` — si une chute rend une régularité plus courte à décrire : gain de vraisemblance de la continuation humoristique contre sa version `unfun` et contre une édition de contrôle, sur les 30 paires canoniques, par scores teacher-forced (aucun texte généré). |
+| **Contenu réel** | Contrôles d'instrument avant mesure : gain du contrôle positif `79.678` bit, écart d'identité `0` bit. Statistiques pré-enregistrées : médianes `11.43` bit (humour − unfun) et `9.71` bit (humour − ctrl_edit), 26 positives contre 4 négatives sur 30 pour les deux contrastes ; intervalles bootstrap 95 % `[7.45, 18.40]` et `[5.11, 17.60]` ; tests de sign-flip `p = 1.0e-04`, `p_Holm = 2.0e-04` les deux. Sensibilité aux longueurs : `r = +0.375` (unfun) et `r = −0,097` (ctrl_edit), présentée comme descriptive ; permutation inter-paires médiane `−0,53` bit. Trois exercices en stubs. |
+| **Résultat** | **SUPPORTED_FOR_THIS_OBSERVER** — sous les règles scellées, après vérification des contrôles. Le carnet borne le verdict lui-même : il ne prouve rien pour l'humour humain, et la vraisemblance d'un petit modèle causal n'est pas une mesure de rire ou de compréhension. |
+| **Critique** | (1) Le verdict est honnêtement borné, mais la borne « pour cet observateur » porte toute la charge : un seul modèle, 0,6 milliard de paramètres, CPU — la généralisation à d'autres observateurs n'est pas mesurée. (2) La sensibilité `r = +0,375` sur le contraste unfun est descriptive, non ajustée : le confondant de longueur signalé dans le pré-enregistrement n'est pas éliminé, il est seulement exhibé. (3) L'annotation humaine des faits visés peut porter un biais, le carnet le dit ; la contamination par entraînement est nommée, pas mesurée. |
+| **Verdict + action** | **SOLIDE — positif borné.** Contrôles d'instrument avant mesure, statistiques pré-enregistrées avec correction de Holm, sensibilité exhibée au lieu d'être ajustée en silence, verdict qui ne dépasse pas son observateur. Action immédiate : **aucune édition de ce carnet** (lecture seule). |
+
+### Recompte du 2026-12-28 (après le strand 29)
+
+Rejouée après écriture de la fiche, la commande exact-name du strand 28 rend huit noms : `ICT-08a` à `ICT-08e`, `ICT-13`, `13b`, `13c` — toutes lues, toutes sous leurs anciennes adresses (`ICT-12` à `12e`, `ICT-17`, `17b`, `17c`). La couverture du ledger ne dépend plus d'aucun carnet jamais lu : elle dépend entièrement de la table d'alias, le finding 2 du strand 27.
+
+### Finding transversal du strand 29
+
+1. **Un recompte ne se lit plus sans sa table d'alias.** Après ce strand, la sortie brute de la commande exact-name ne distingue plus « jamais lu » de « lu sous un ancien numéro » : les sept noms rendus sont tous des renommages. Un chiffre de couverture publié sans cette distinction serait faux dans les deux sens — il surcompte le trou (`ICT-35h` a été « absente » pendant un strand alors qu'elle n'était que non nommée dans le texte, puis « couverte » par le seul fait d'être nommée). La table d'alias n'est pas un confort de lecture : c'est la moitié de l'instrument.

@@ -66,7 +66,7 @@ L'arc d'apprentissage de Lean, dans l'ordre :
 10. [Lean-09-SK-Multi-Agents-Lean-Python](../SymbolicAI/Lean/Lean-09-SK-Multi-Agents-Lean-Python.ipynb)
 11. [Lean-10-LeanDojo-Lean-Python](../SymbolicAI/Lean/Lean-10-LeanDojo-Lean-Python.ipynb)
 12. [Lean-10b-LeanDojo-v2-Pantograph-Lean-Python](../SymbolicAI/Lean/Lean-10b-LeanDojo-v2-Pantograph-Lean-Python.ipynb)
-13. [VERIF-01-Confiance-Preuves-Lean](../SymbolicAI/Lean/Verif/VERIF-01-Confiance-Preuves-Lean.ipynb)
+13. [VERIF-01-Confiance-Preuves-Lean](Informatique/Verification/VERIF-01-Confiance-Preuves-Lean.ipynb)
 
 ### Apprendre un sujet avec Lean
 
@@ -79,7 +79,7 @@ Par série, un carnet où Lean sert un sujet :
 - **Langlands** — [LANGLANDS-02-monstrous-moonshine-invariant-j-Python](Mathematiques/Langlands/LANGLANDS-02-monstrous-moonshine-invariant-j-Python.ipynb)
 - **Analyse** — [ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python](../SymbolicAI/Lean/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python.ipynb) · [ANALYSE-14-Euler-Navier-Stokes-Python](../SymbolicAI/Lean/Analyse/ANALYSE-14-Euler-Navier-Stokes-Python.ipynb)
 - **Géométrie** — [Geometry-05-Pont-Formel-Python](Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb)
-- **Jeu de la vie** — [GOL-04-Canons-Python](../SymbolicAI/Lean/JeuDeLaVie/GOL-04-Canons-Python.ipynb)
+- **Jeu de la vie** — [GOL-04-Canons-Python](Informatique/Automata/GOL-04-Canons-Python.ipynb)
 - **Galois** — [GALOIS-03-Probleme-Inverse-M23-Python](Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb)
 - **Théorie des jeux** — [GameTheory-08b-Lean-CombinatorialGames-Lean](../GameTheory/GameTheory-08b-Lean-CombinatorialGames-Lean.ipynb)
 - **Théorie de la décision** — [DecInfer-01c-Coherence-Lean](../Probas/DecisionTheory/DecInfer/DecInfer-01c-Coherence-Lean.ipynb)
@@ -95,7 +95,7 @@ Quelques carnets mêlent l'outillage et un sujet — capstones, ateliers, compag
 - [Lean-20-Capstone-Digestions-Tao-Python](../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb) — un capstone qui digère un travail formel
 - [Lean-20-Capstone-Digestions-Tao-CSharp](../SymbolicAI/Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb) — le même capstone, en C#
 - [Lean-37-Capstone-Serre100-Python](../SymbolicAI/Lean/Lean-37-Capstone-Serre100-Python.ipynb) — le capstone d'une sous-série
-- [VERIF-04-Calibration-Lean](../SymbolicAI/Lean/Verif/VERIF-04-Calibration-Lean.ipynb) — la calibration de la confiance dans les preuves, appliquée à un sujet
+- [VERIF-04-Calibration-Lean](Informatique/Verification/VERIF-04-Calibration-Lean.ipynb) — la calibration de la confiance dans les preuves, appliquée à un sujet
 
 ## Carte des théories
 

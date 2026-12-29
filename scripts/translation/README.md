@@ -109,8 +109,9 @@ Le contrat de `translate_csv.py` (schéma, empreinte, I/O, noms de langues) rest
 - **Gate** : celle de la voie OpenAI, sans changement (`TRANSLATE_ENABLED` + `--apply` + clé).
 - **Lot** : `--batch submit --apply` dépose un lot et s'arrête (appel payant, gate) ; `--batch status` lit son état ; `--batch collect` relève les résultats et les pose sur le CSV (hors gate, clé requise, rien n'est repayé). L'état du lot est `<csv>.batch-state.json` (`--batch-state`).
 - **Relève** : une réponse n'est posée que si elle est entière (`stop_reason == end_turn`) et si sa ligne est retrouvée par `(notebook, cell_id)` avec le `src_hash` du dépôt. Le lot n'est marqué relevé qu'après l'écriture du CSV : une relève interrompue se rejoue et le lot payé n'est compté qu'une fois. Un nouveau lot ne remplace jamais un lot non relevé.
+- **Coupures** : l'état d'intention du dépôt (`status: submitting`, sans `batch_id`) est écrit avant l'appel payant ; un arrêt entre le dépôt et l'écriture de l'identifiant refuse un second dépôt au lieu de payer deux lots (le lot se retrouve par `GET /v1/messages/batches`, son identifiant s'écrit dans l'état). Le lot est inscrit dans `billed_batches` du compteur avant `save_spend` : une relève coupée entre le compteur et l'état ne refacture pas le lot.
 - **Compteur de dépense** : `<csv>.spend.json` (`--spend-file`) cumule appels, jetons entrée / sortie et coût USD ; `--max-cost-usd` arrête la passe unitaire et interdit un nouveau lot. Refusé sur la voie OpenAI, dont l'usage n'est pas converti en USD.
-- **Barème** : `--price-in` / `--price-out`, USD par million de jetons. Les valeurs par défaut du code (1 et 5) sont **supposées** et restent à confirmer ; un lot est compté à moitié prix.
+- **Barème** : `--price-in` / `--price-out`, USD par million de jetons. Les valeurs par défaut du code (1 et 5) sont **supposées** et restent à confirmer ; un lot est compté à moitié prix. L'état de lot porte `price_basis: assumed`.
 - `<csv>.spend.json` et `<csv>.batch-state.json` sont ignorés par Git.
 
 ```bash

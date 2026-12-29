@@ -6,7 +6,7 @@ name: docs-reference-guard
 # Doctrine : un document de reference vivante porte l'en-tete
 # "> REFERENCE - vivante - derniere revision <date>", et cette date est lue
 # dans l'historique git (git log -1), jamais recopiee. L'organe
-# scripts/check_docs_reference_lane.py verifie deux sens : l'integrite (la date
+# scripts/docs/check_docs_reference_lane.py verifie deux sens : l'integrite (la date
 # de l'en-tete concorde avec la derniere revision du fichier) et un plancher de
 # couverture monotone (le nombre de docs balises ne descend pas sous la vague
 # initiale). Meme modele que docs-transients-guard et prose-counts-guard :
@@ -106,4 +106,4 @@ jobs:
         # commits PROPRES de la PR (chaine de premiere parents, --no-merges),
         # contre la date de ces commits (survivable au squash, cf. en-tete de
         # ce fichier).
-        run: python scripts/check_docs_reference_lane.py --base origin/${{ github.base_ref || 'main' }}
+        run: python scripts/docs/check_docs_reference_lane.py --base origin/${{ github.base_ref || 'main' }}

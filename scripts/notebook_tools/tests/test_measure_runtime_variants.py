@@ -81,7 +81,7 @@ def test_probe_fails_loudly_when_nothing_is_written(tmp_path, monkeypatch):
 # --- lecture de la metrique -------------------------------------------------
 
 def test_metrics_are_read_from_the_canonical_output():
-    raw = ("\x1b[1m[08-Aspire-AsyncFFI-Dotnet.ipynb]\x1b[0m (kernel: .net-csharp)\n"
+    raw = ("\x1b[1m[Aspire-08-AsyncFFI-Dotnet-CSharp.ipynb]\x1b[0m (kernel: .net-csharp)\n"
            "  [+] Executed 9 cells: 9 OK, 0 errors\n"
            "\n  Total time: 12.7s\n")
     parsed = mrv.ANSI_RE.sub("", raw)

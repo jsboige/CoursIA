@@ -39,7 +39,7 @@ Usage:
 
 References:
     - Chen et al. (2021): "Decision Transformer: RL via Sequence Modeling"
-    - arXiv:2411.17900: "Decision Transformer for Algorithmic Trading"
+    - Yun, S. (2024): "Pretrained LLM Adapted with LoRA as a Decision Transformer for Offline RL in Quantitative Trading" (arXiv:2411.17900)
     - L4 results: scripts/results/l4_decision_transformer/results.json (BEATS 24/26, panel @10bps)
 """
 

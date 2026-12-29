@@ -172,6 +172,22 @@ def test_spend_ledger_roundtrip_and_cap(tmp_path):
     assert ap.load_spend(str(tmp_path / "casse.json")) == ap.new_spend()
 
 
+def test_spend_ledger_keeps_billed_batches_and_ignores_wrong_types(tmp_path):
+    spend_file = tmp_path / "depense.json"
+    spend = ap.load_spend(str(spend_file))
+    assert ap.batch_billed(spend, "lot_1") is False
+    ap.mark_batch_billed(spend, "lot_1")
+    ap.mark_batch_billed(spend, "lot_1")
+    ap.save_spend(str(spend_file), spend)
+    reloaded = ap.load_spend(str(spend_file))
+    assert reloaded["billed_batches"] == ["lot_1"]
+    assert ap.batch_billed(reloaded, "lot_1") is True
+    assert ap.batch_billed(reloaded, "lot_2") is False
+    (tmp_path / "mauvais.json").write_text(
+        json.dumps({"calls": 0, "billed_batches": "lot_1"}), encoding="utf-8")
+    assert "billed_batches" not in ap.load_spend(str(tmp_path / "mauvais.json"))
+
+
 def test_spend_and_batch_state_files_are_gitignored():
     """Les fichiers par défaut tombent à côté du CSV du dépôt : jamais committés."""
     for name in ("translations/serie/x.csv.spend.json",

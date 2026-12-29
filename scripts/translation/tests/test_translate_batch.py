@@ -52,14 +52,14 @@ def test_build_batch_requests_one_per_cell_and_lang():
 
 def test_batch_submit_writes_state_and_mapping(monkeypatch, tmp_path):
     monkeypatch.setenv("ANTHROPIC_API_KEY", FAKE_KEY)
+    state_path = tmp_path / "lot.json"
     seen = {}
 
     def _fake_create(requests, key, base_url):
-        seen.update(requests=requests, key=key, base_url=base_url)
+        seen.update(requests=requests, key=key, base_url=base_url, during=read(state_path))
         return {"id": "lot_42", "processing_status": "in_progress"}
 
     monkeypatch.setattr(tb, "create_batch", _fake_create)
-    state_path = tmp_path / "lot.json"
     rows = [row("c1", text_fr="premier", src_hash="h1"),
             row("c2", text_fr="deuxieme", src_hash="h2")]
     lot = tb.batch_submit(rows, [(0, "en"), (1, "en")], str(state_path),
@@ -68,9 +68,12 @@ def test_batch_submit_writes_state_and_mapping(monkeypatch, tmp_path):
     assert seen["key"] == FAKE_KEY
     assert seen["base_url"] == "https://api.anthropic.com"
     assert [r["custom_id"] for r in seen["requests"]] == ["c0-en", "c1-en"]
+    # l'etat d'intention est deja sur disque quand l'appel payant part
+    assert seen["during"]["status"] == "submitting" and "batch_id" not in seen["during"]
     state = read(state_path)
     assert state["batch_id"] == "lot_42" and state["count"] == 2
     assert state["model"] == ap.DEFAULT_MODEL and state["collected"] is False
+    assert state["status"] == "submitted" and state["price_basis"] == "assumed"
     assert state["requests"] == [lot_request(0, "en", "c1", "h1"), lot_request(1, "en", "c2", "h2")]
     # l'état ne garde du CSV que la colonne source et l'identification des lignes
     assert "premier" not in state_path.read_text(encoding="utf-8")
@@ -108,13 +111,76 @@ def test_batch_submit_never_replaces_an_uncollected_batch(monkeypatch, tmp_path)
     assert read(state_path)["collected"] is False
 
 
-def test_batch_submit_never_keeps_a_batch_without_id(monkeypatch, tmp_path):
+def test_batch_submit_without_id_keeps_the_intent_and_blocks_a_second_deposit(
+        monkeypatch, tmp_path):
     monkeypatch.setenv("ANTHROPIC_API_KEY", FAKE_KEY)
-    monkeypatch.setattr(tb, "create_batch", lambda requests, key, base_url: {"id": ""})
+    calls = []
+
+    def _no_id(requests, key, base_url):
+        calls.append(1)
+        return {"id": ""}
+
+    monkeypatch.setattr(tb, "create_batch", _no_id)
     state_path = tmp_path / "lot.json"
     with pytest.raises(ValueError, match="sans identifiant"):
         tb.batch_submit([row("c1", text_fr="x")], [(0, "en")], str(state_path))
-    assert not state_path.exists()
+    state = read(state_path)
+    assert state["status"] == "submitting" and "batch_id" not in state
+    assert state["count"] == 1 and state["requests"] == [lot_request(0, "en", "c1", "")]
+    with pytest.raises(ValueError, match="dépôt interrompu"):
+        tb.batch_submit([row("c1", text_fr="x")], [(0, "en")], str(state_path))
+    assert calls == [1]   # jamais un second appel payant sur une intention non identifiée
+
+
+def test_batch_submit_interrupted_before_the_state_update_cannot_pay_twice(
+        monkeypatch, tmp_path):
+    """Un echec de l'ecriture de l'etat apres le depot ne permet pas un second depot."""
+    monkeypatch.setenv("ANTHROPIC_API_KEY", FAKE_KEY)
+    calls = []
+
+    def _created(requests, key, base_url):
+        calls.append(1)
+        return {"id": "lot_9", "processing_status": "in_progress"}
+
+    monkeypatch.setattr(tb, "create_batch", _created)
+    state_path = tmp_path / "lot.json"
+    real_write = tb.write_batch_state
+    left = [1]
+
+    def _flaky(path, state):
+        if state.get("batch_id") and left:
+            left.pop()
+            raise OSError("disque plein")
+        return real_write(path, state)
+
+    monkeypatch.setattr(tb, "write_batch_state", _flaky)
+    with pytest.raises(OSError, match="disque plein"):
+        tb.batch_submit([row("c1", text_fr="x", src_hash="h1")], [(0, "en")],
+                        str(state_path))
+    state = read(state_path)
+    assert state["status"] == "submitting" and "batch_id" not in state
+    assert state["requests"] == [lot_request(0, "en", "c1", "h1")]
+    with pytest.raises(ValueError, match="dépôt interrompu"):
+        tb.batch_submit([row("c1", text_fr="x", src_hash="h1")], [(0, "en")],
+                        str(state_path))
+    assert calls == [1]
+
+
+def test_batch_submit_intent_only_blocks_its_own_state_file(monkeypatch, tmp_path):
+    """Un autre fichier d'etat reste utilisable : l'intention ne bloque que le sien."""
+    monkeypatch.setenv("ANTHROPIC_API_KEY", FAKE_KEY)
+    monkeypatch.setattr(tb, "create_batch",
+                        lambda requests, key, base_url: {"id": "lot_10"})
+    blocked = tmp_path / "bloque.json"
+    blocked.write_text(json.dumps({
+        "status": tb.SUBMITTING, "model": "m", "count": 1,
+        "submitted_at": "2026-12-28T00:00:00Z", "price_in": 1.0, "price_out": 5.0,
+        "collected": False, "requests": [lot_request(0, "en", "c1", "h1")]}),
+        encoding="utf-8")
+    lot = tb.batch_submit([row("c1", text_fr="x", src_hash="h1")], [(0, "en")],
+                          str(tmp_path / "autre.json"))
+    assert lot["id"] == "lot_10"
+    assert read(blocked)["status"] == "submitting"
 
 
 def test_batch_submit_needs_the_key(monkeypatch, tmp_path):
@@ -231,6 +297,47 @@ def test_batch_collect_replays_for_free_when_the_csv_write_fails(monkeypatch, tm
     assert reads == [1, 1]                   # les résultats se relisent
     assert read(spend_file)["calls"] == 1    # le lot payé n'est compté qu'une fois
     assert read(state_path)["collected"] is True
+    assert t3.load_csv(str(tmp_path / "o.csv"))[0]["text_en"] == "hello"
+
+
+def test_batch_collect_does_not_bill_twice_when_the_billed_state_write_fails(
+        monkeypatch, tmp_path):
+    """Compteur ecrit puis etat perdu : la releve suivante ne recompte pas le lot."""
+    monkeypatch.setenv("ANTHROPIC_API_KEY", FAKE_KEY)
+    ended_lot(monkeypatch, [ok_result("c0-en", "hello")])
+    state_path = tmp_path / "lot.json"
+    state_path.write_text(json.dumps(lot_state([lot_request(0, "en", "c1", "h1")])),
+                          encoding="utf-8")
+    rows = [row("c1", text_fr="un", src_hash="h1")]
+    spend_file = str(tmp_path / "depense.json")
+    real_write = tb.write_batch_state
+    real_save = tb.save_spend
+    saved = [False]
+
+    def _save(path, spend):
+        real_save(path, spend)
+        saved[0] = True
+
+    def _write(path, state):
+        if saved[0]:
+            raise OSError("etat non ecrit apres la depense")
+        return real_write(path, state)
+
+    monkeypatch.setattr(tb, "save_spend", _save)
+    monkeypatch.setattr(tb, "write_batch_state", _write)
+    with pytest.raises(OSError, match="etat non ecrit"):
+        tb.batch_collect(rows, str(state_path), str(tmp_path / "o.csv"), spend_file=spend_file)
+    assert read(spend_file)["calls"] == 1
+    assert read(spend_file)["billed_batches"] == ["lot_42"]
+    assert read(state_path).get("billed") is not True
+    # releve suivante : le compteur porte deja le lot, rien n'est recompte
+    monkeypatch.setattr(tb, "write_batch_state", real_write)
+    assert tb.batch_collect(rows, str(state_path), str(tmp_path / "o.csv"),
+                            spend_file=spend_file) == (1, 0)
+    assert read(spend_file)["calls"] == 1
+    assert read(spend_file)["billed_batches"] == ["lot_42"]
+    state = read(state_path)
+    assert state["billed"] is True and state["collected"] is True
     assert t3.load_csv(str(tmp_path / "o.csv"))[0]["text_en"] == "hello"
 
 

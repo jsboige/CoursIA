@@ -4636,6 +4636,170 @@ class TestIgnoredJunction29365:
         assert "cible-absente" in refus[0], refus[0]
 
 
+# ---------------------------------------------------------------------------
+# #35345 -- jonction DANS un dossier ignore (.lake/packages) : git s'arrete
+# au dossier ignore, la jonction n'est jamais candidate de la garde.
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="#35345 : jonction NTFS")
+class TestIgnoredJunctionNestedInIgnoredDir35345:
+    """#35345 : la garde de #29365 lit la liste `!!` du porcelain, et git
+    s'arrete au dossier ignore : pour une jonction placee DANS ce dossier
+    (`.lake/packages` -> le `packages` du clone principal), il n'affiche
+    que `.lake/`. La jonction n'est donc jamais candidate, `git worktree
+    remove` la suit et vide sa cible -- mesuree par Maintenance le 28/12 :
+    retrait en code 0, cible de 6 fichiers a 0.
+
+    Le correctif descend dans chaque dossier ignore a la recherche de
+    points de reanalyse, sans jamais traverser un lien. Ces tests sont
+    rouges sur `main` (la jonction nestee n'est pas detachee) et verts
+    avec le correctif.
+    """
+
+    def _farm_with_nested_junction(self, tmp_path):
+        """Depot temoin + worktree + jonction `.lake/packages` + cible.
+
+        La cible porte 6 fichiers : c'est le chiffre de la reproduction
+        de Maintenance (6 -> 0). Le `.gitignore` ignore `.lake/` ENTIER :
+        le porcelain ne rend donc que `.lake/`, jamais `.lake/packages`.
+        """
+        super, wt = _make_repo_with_feature_worktree(tmp_path)
+        (wt / ".gitignore").write_text(".lake/\n", encoding="utf-8")
+        _git_ok(str(wt), "add", ".gitignore")
+        _git_ok(str(wt), "commit", "-m", "ignore .lake")
+        (wt / ".lake").mkdir()
+        cible = tmp_path / "shared_packages"
+        cible.mkdir()
+        for i in range(6):
+            (cible / f"pkg{i}.lean").write_text(f"p{i}", encoding="utf-8")
+        _make_junction(wt / ".lake" / "packages", cible)
+        return super, wt, cible
+
+    def test_nested_junction_is_detached_by_the_cleanup_alone(self, tmp_path):
+        """Le geste bas niveau : la jonction nestee part, la cible survit.
+
+        Sur `main`, `unlink_ignored_links` ne descend pas dans `.lake/` :
+        `liens` est vide et la jonction reste en place -- rouge.
+        """
+        base = tmp_path / "wt"
+        (base / ".lake").mkdir(parents=True)
+        cible = tmp_path / "partage"
+        cible.mkdir()
+        for i in range(3):
+            (cible / f"pkg{i}.lean").write_text(f"p{i}", encoding="utf-8")
+        link = base / ".lake" / "packages"
+        _make_junction(link, cible)
+
+        wt = _make_status(path=str(base), ignored_extra=[".lake/"])
+        liens, refus = pmw.unlink_ignored_links(wt)
+
+        assert not refus, refus
+        assert [lien["chemin"] for lien in liens] == [".lake/packages"], liens
+        assert not link.exists(), "la jonction nestee doit etre detachee"
+        assert sorted(p.name for p in cible.iterdir()) == [
+            "pkg0.lean", "pkg1.lean", "pkg2.lean"], "la cible a perdu des fichiers"
+
+    def test_nested_junction_survives_the_full_removal(self, tmp_path,
+                                                       monkeypatch):
+        """Le chemin nominal complet : diagnose -> detachement -> retrait.
+
+        La sequence exacte de l'apply : la jonction nestee est detachee
+        AVANT `git worktree remove`, qui ne suit donc plus rien. Sur
+        `main`, la jonction reste et le retrait vide la cible (6 -> 0).
+        """
+        super, wt, cible = self._farm_with_nested_junction(tmp_path)
+        monkeypatch.setattr(
+            pmw, "lookup_pr_for_branch",
+            lambda branch, head_sha=None: {
+                "number": 424244, "state": "MERGED",
+                "url": "https://example/pr/424244",
+                "headRefName": branch,
+            },
+        )
+        monkeypatch.chdir(super)
+
+        s = pmw.diagnose_worktree(str(wt), str(super))
+        assert s.decision == "REMOVE", (
+            f"une jonction ignoree nestee ne doit pas bloquer le retrait : "
+            f"{s.refusal_reason}")
+        liens, refus = pmw.unlink_ignored_links(s)
+        assert not refus, refus
+        assert [lien["chemin"] for lien in liens] == [".lake/packages"], liens
+        pmw.clean_tolerated_artifacts(s)
+        ok, stderr = pmw.apply_removal(s)
+        assert ok, f"retrait echoue : {stderr}"
+        assert not wt.exists(), "le worktree doit avoir quitte le disque"
+
+        assert cible.is_dir(), "la cible de la jonction doit survivre"
+        assert sorted(p.name for p in cible.iterdir()) == [
+            f"pkg{i}.lean" for i in range(6)], "la cible a perdu des fichiers"
+        assert not pmw.verifier_cible_lien(liens), (
+            "la verification d'apres-retrait doit passer")
+
+    def test_descent_never_traverses_a_link_inside_the_ignored_dir(
+            self, tmp_path):
+        """Controle negatif : un lien dedans n'est pas suivi par la descente.
+
+        `.lake/alias` -> `outside` (un repertoire hors worktree). `outside`
+        porte lui-meme une jonction `inner` vers la cible. La descente
+        detache `alias` mais NE DESCEND PAS dedans : `inner` reste en
+        place. Traverser un lien ferait echouer l'assertion sur `inner`
+        (ou, pire, detacherait un lien hors du worktree vise).
+        """
+        base = tmp_path / "wt"
+        (base / ".lake").mkdir(parents=True)
+        cible = tmp_path / "cible"
+        cible.mkdir()
+        (cible / "keep.txt").write_text("k", encoding="utf-8")
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        inner = outside / "inner"
+        _make_junction(inner, cible)
+        _make_junction(base / ".lake" / "alias", outside)
+
+        wt = _make_status(path=str(base), ignored_extra=[".lake/"])
+        liens, refus = pmw.unlink_ignored_links(wt)
+
+        assert not refus, refus
+        assert [lien["chemin"] for lien in liens] == [".lake/alias"], liens
+        assert not (base / ".lake" / "alias").exists(), "alias doit partir"
+        assert pmw.is_link_like(inner), (
+            "la descente a traverse le lien : `inner` doit rester en place")
+        assert (cible / "keep.txt").read_text(encoding="utf-8") == "k"
+
+    def test_unreadable_ignored_dir_is_a_refusal_not_silence(
+            self, tmp_path, monkeypatch):
+        """Un parcours en echec (droits, chemin trop long) = refus nomme.
+
+        Le scandir de `.lake/` leve PermissionError : l'organe ne doit pas
+        poursuivre en silence comme si le dossier etait vide -- le retrait
+        est REFUSE avec un motif nomme (fail-closed).
+        """
+        base = tmp_path / "wt"
+        (base / ".lake").mkdir(parents=True)
+        (base / ".lake" / "build.txt").write_text("b", encoding="utf-8")
+        real_scandir = os.scandir
+        lake = str(base / ".lake")
+
+        def _failing_scandir(path, *args, **kwargs):
+            if os.fspath(path) == lake:
+                raise PermissionError(13, "Acces refuse", lake)
+            return real_scandir(path, *args, **kwargs)
+
+        monkeypatch.setattr(os, "scandir", _failing_scandir)
+        wt = _make_status(path=str(base), ignored_extra=[".lake/"])
+        liens, refus = pmw.unlink_ignored_links(wt)
+
+        assert not liens, liens
+        assert len(refus) == 1, refus
+        assert refus[0].startswith("reparse_point:.lake"), refus[0]
+        assert " -> parcours-impossible:" in refus[0], refus[0]
+        with pytest.raises(pmw.LienIgnoreRefuse) as exc:
+            pmw.clean_tolerated_artifacts(wt)
+        assert "parcours-impossible" in exc.value.motif, exc.value.motif
+
+
 class TestBranchPatchIdOnRealGit:
     """#20067 : la jambe elargie, mesuree sur un depot jetable reel.
 
@@ -6004,3 +6168,195 @@ class TestOrphanAfterFailedRemoval:
         assert orphelins[0]["path"] == str(dossier)
         assert orphelins[0]["files"] == 1
         assert orphelins[0]["bytes"] == 1
+
+
+class TestNestedWorktreeGuard35287:
+    """Le CABLAGE de la garde des worktrees imbriques (#35287) : la passe
+    pure `prune_diagnose.refuse_nested_worktree_parents` s'applique entre
+    le diagnostic et l'application -- un parent REMOVE qui contient un
+    worktree enregistre n'est jamais retire."""
+
+    def _run_main(self, monkeypatch, statuses, argv_extra, apply_calls):
+        """main() in-process : list_worktrees/diagnose bouchonnes, aucune
+        lecture gh, aucun retrait reel (apply_removal enregistre l'appel)."""
+        monkeypatch.setattr(pmw, "list_worktrees", lambda: [
+            {"path": s.path, "branch": s.branch} for s in statuses])
+        monkeypatch.setattr(pmw, "probe_gh_availability", lambda: None)
+        monkeypatch.setattr(
+            pmw, "diagnose_worktree",
+            lambda path, cur, head_sha=None, activity_window_h=6.0,
+                   gh_unavailable_reason=None, quarantine_submodules=False,
+                   max_pr_open_days=None, include_detached_on_main=False,
+                   min_detached_age_days=3.0:
+                next(s for s in statuses if s.path == path),
+        )
+        monkeypatch.setattr(
+            pmw, "get_pr_resolution",
+            lambda: pmw.PrResolution(cache_path=None))
+        monkeypatch.setattr(pmw, "clean_tolerated_artifacts", lambda s: [])
+        monkeypatch.setattr(pmw, "save_orphan_state", lambda orphelins: None)
+        monkeypatch.setattr(
+            pmw, "apply_removal",
+            lambda s: apply_calls.append(s.path) or (True, ""))
+        monkeypatch.setattr(
+            sys, "argv", ["prune_merged_worktrees.py", *argv_extra])
+        return pmw.main()
+
+    def test_le_parent_est_refuse_avant_l_application(
+            self, monkeypatch, capsys):
+        """Cas fondateur du 28/12 : parent REMOVE (PR fusionnee), enfant
+        REFUSE (PR ouverte) sous son `.tmp/`. Aucun retrait n'est tente."""
+        parent = _make_status(path="C:/fake/parent")
+        enfant = _make_status(
+            path="C:/fake/parent/.tmp/enfant", decision="REFUSE",
+            refusal_reason="pr_open:#35157", pr_state="OPEN")
+        appels = []
+        rc = self._run_main(
+            monkeypatch, [parent, enfant], ["--apply", "--json"], appels)
+        out = json.loads(capsys.readouterr().out)
+        assert rc == 0, "un refus est une decision, pas une panne"
+        assert appels == [], "aucun retrait ne doit etre tente sur le parent"
+        assert out["applied"] == 0
+        assert out["removable"] == 0
+        assert out["refusal_reasons"] == {
+            "contains_nested_worktree": 1, "pr_open": 1}
+        ligne = next(s for s in out["statuses"]
+                     if s["path"] == "C:/fake/parent")
+        assert ligne["decision"] == "REFUSE"
+        assert ligne["refusal_reason"] == (
+            "contains_nested_worktree:.tmp/enfant")
+
+    def test_controle_sans_imbrication_le_retrait_a_lieu(
+            self, monkeypatch, capsys):
+        """Controle negatif : un voisin qui n'est PAS sous le chemin du
+        candidat ne declenche pas la garde -- le retrait a bien lieu."""
+        parent = _make_status(path="C:/fake/parent")
+        voisin = _make_status(
+            path="C:/fake/parent2/.tmp/enfant", decision="REFUSE",
+            refusal_reason="pr_open:#1", pr_state="OPEN")
+        appels = []
+        rc = self._run_main(
+            monkeypatch, [parent, voisin], ["--apply", "--json"], appels)
+        out = json.loads(capsys.readouterr().out)
+        assert rc == 0
+        assert appels == ["C:/fake/parent"]
+        assert out["applied"] == 1
+        assert out["refusal_reasons"] == {"pr_open": 1}
+
+    def _ferme_imbriquee(self, tmp_path, monkeypatch):
+        """La ferme du cas fondateur, sur git REEL : un worktree PARENT
+        (`feature/e2e`) dont le `.tmp/` -- ignore pour toute la ferme, par
+        l'exclude commun aux worktrees -- abrite un worktree ENFANT
+        enregistre (`feature/enfant`), propre. Seules l'ancre PR (reseau
+        gh) et l'etat des orphelins sont remplaces : diagnostic, garde et
+        retrait sont ceux de l'organe.
+
+        Rend (super, parent, enfant, fusionnees, passe) : `fusionnees`
+        porte les branches dont la PR est declaree fusionnee, `passe`
+        joue une passe `--apply --json` et rend (rapport, verdicts par
+        chemin)."""
+        super, parent = _make_repo_with_feature_worktree(tmp_path)
+        exclude = super / ".git" / "info" / "exclude"
+        exclude.parent.mkdir(parents=True, exist_ok=True)
+        exclude.write_text(".tmp/\n", encoding="utf-8")
+        enfant = parent / ".tmp" / "wt-enfant"
+        _git_ok(str(super), "worktree", "add", str(enfant),
+                "-b", "feature/enfant")
+        (enfant / "enfant.txt").write_text("e", encoding="utf-8")
+        _git_ok(str(enfant), "add", "enfant.txt")
+        _git_ok(str(enfant), "commit", "-m", "enfant work")
+        fusionnees: set = set()
+
+        def _ancre(branche, head_sha=None):
+            return {"number": 1,
+                    "state": "MERGED" if branche in fusionnees else "OPEN",
+                    "url": None, "headRefName": branche}
+
+        monkeypatch.setattr(pmw, "lookup_pr_for_branch", _ancre)
+        monkeypatch.setattr(pmw, "_SCAN_ROOT_OVERRIDE", None)
+        monkeypatch.setattr(pmw, "probe_gh_availability", lambda: None)
+        monkeypatch.setattr(
+            pmw, "get_pr_resolution",
+            lambda: pmw.PrResolution(cache_path=None))
+        monkeypatch.setattr(pmw, "load_orphan_state", lambda: {})
+        monkeypatch.setattr(pmw, "save_orphan_state", lambda orphelins: None)
+        monkeypatch.setattr(
+            sys, "argv",
+            ["prune_merged_worktrees.py", "--path", str(super),
+             "--apply", "--json"])
+        # `--path` fait un VRAI chdir : le renseigner a monkeypatch pour
+        # que l'arret du test rende le repertoire d'origine.
+        monkeypatch.chdir(super)
+
+        def _passe(capsys):
+            capsys.readouterr()
+            rc = pmw.main()
+            sortie = capsys.readouterr().out
+            assert rc == 0, f"un refus est une decision : rc={rc}\n{sortie}"
+            rapport = json.loads(sortie)
+            return rapport, {
+                s["path"]: (s["decision"], s["refusal_reason"])
+                for s in rapport["statuses"]}
+
+        return super, parent, enfant, fusionnees, _passe
+
+    def test_sur_git_reel_l_enfant_puis_le_parent_en_trois_passes(
+            self, tmp_path, monkeypatch, capsys):
+        """Cas fondateur du 28/12, bout en bout sur git REEL. Passe 1 -- le
+        parent est retirable (PR fusionnee), l'enfant a sa PR ouverte :
+        rien ne bouge. Passe 2 -- la PR de l'enfant est fusionnee :
+        l'enfant part, le parent est ENCORE refuse (la garde se lit avant
+        l'application). Passe 3 -- le parent part."""
+        super, parent, enfant, fusionnees, passe = self._ferme_imbriquee(
+            tmp_path, monkeypatch)
+        chemin = {w["branch"]: w["path"] for w in pmw.list_worktrees()}
+        pere = chemin["refs/heads/feature/e2e"]
+        fils = chemin["refs/heads/feature/enfant"]
+
+        fusionnees.add("feature/e2e")
+        rapport, verdicts = passe(capsys)
+        relatif = enfant.relative_to(parent).as_posix()
+        assert verdicts[pere] == (
+            "REFUSE", f"contains_nested_worktree:{relatif}")
+        assert verdicts[fils][0] == "REFUSE", verdicts[fils]
+        assert verdicts[fils][1].startswith("pr_open:#"), verdicts[fils]
+        assert rapport["applied"] == 0
+        assert parent.is_dir() and enfant.is_dir(), (
+            "la garde doit empecher le retrait du parent : sans elle, git "
+            "vide le dossier parent, l'enfant compris")
+        assert len(pmw.list_worktrees()) == 3
+
+        fusionnees.add("feature/enfant")
+        rapport, verdicts = passe(capsys)
+        assert verdicts[fils] == ("REMOVE", None), verdicts[fils]
+        assert verdicts[pere][0] == "REFUSE", (
+            "le parent ne part pas dans la passe qui retire son enfant")
+        assert rapport["applied"] == 1
+        assert not enfant.exists()
+        assert parent.is_dir()
+
+        rapport, verdicts = passe(capsys)
+        assert verdicts[pere] == ("REMOVE", None), verdicts[pere]
+        assert rapport["applied"] == 1
+        assert not parent.exists()
+        assert len(pmw.list_worktrees()) == 1
+
+    def test_sans_la_garde_git_vide_le_parent_et_son_enfant(
+            self, tmp_path, monkeypatch, capsys):
+        """Controle negatif du test precedent : la garde neutralisee, la
+        meme premiere passe retire le parent ET son enfant (mesure du
+        28/12, passe de 03:17:02Z). Le verdict REFUSE de l'enfant ne
+        protegeait pas son dossier. Si git cessait de se comporter ainsi,
+        cette assertion echouerait : relire #35287 avant de toucher a la
+        garde."""
+        super, parent, enfant, fusionnees, passe = self._ferme_imbriquee(
+            tmp_path, monkeypatch)
+        monkeypatch.setattr(
+            pmw.prune_diagnose, "refuse_nested_worktree_parents",
+            lambda statuses: statuses)
+        fusionnees.add("feature/e2e")
+        rapport, _ = passe(capsys)
+        assert rapport["applied"] == 1
+        assert not parent.exists()
+        assert not enfant.exists(), (
+            "le dossier de l'enfant REFUSE disparait avec celui du parent")
