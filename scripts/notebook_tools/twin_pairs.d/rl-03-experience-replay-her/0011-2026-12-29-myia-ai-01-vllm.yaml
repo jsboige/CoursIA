@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 657aa5e361dc5cca27050d84f42c19e24e7aad24
+csharp_sha: eb27424caafe431b5eaea08b32035ea7797a18d4
+content_python_sha: 355f738d3ed55bc758c0d6c49b20d497450dc28d38f04b3f0e943bd086ca0fd5
+content_csharp_sha: 2647b170da6d5f7f4e1d023e29edbccc6eec1003b5db01ff36d6fee0c3d0b3d5
+rust_sha: 0d900b5482114a44b5a9c7984e6e2297c0654e43
+content_rust_sha: d20130c2f17d61657f0eb4860f80a8804e7641199a67086a6482d027cc46e74e
+reason: 'auto:nav_filter v2 — insertion canonique added-final-pointer+extended-nav-bar
+  de [RL-03-Experience-Replay-HER-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-03-Experience-Replay-HER-Python.ipynb
+  (libellé « Version Rust, version Rust », cellules 0,47) ; comparée exactement au
+  blob attesté 6f401d56b503 / contenu 5377e10eef44 (attestation scripts/notebook_tools/twin_pairs.d/rl-03-experience-replay-her/0010-2026-12-24-myia-po-2023-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
