@@ -326,8 +326,21 @@ jobs:
       # `install_scripts_tests_deps.sh` l.199 pour la jambe lourde) ; sans
       # lui, 43 tests tombent sur ModuleNotFoundError alors que la suite
       # est verte (preuve : #35434, 85 passed en local avec le paquet).
-      - name: "Installer dependances detecteurs (pyyaml, Pillow, pytest, nbformat, z3-solver, jupyter_kernel_gateway, markdown)"
-        run: pip install --quiet pyyaml Pillow pytest nbformat z3-solver jupyter_kernel_gateway markdown
+      # python-dotenv pour la MEME jambe : la suite prover
+      # (agent_tests/tests/test_prover_guards.py) est selectionnee par la
+      # regle R3 des qu'une PR touche scripts/lean/lean_exec.py, et
+      # agent_tests/prover/config.py fait `from dotenv import load_dotenv`
+      # (l. 6) avant l'import de la stack agent_framework (l. 7) ; le
+      # conftest ne reclasse en SKIP que agent_framework et
+      # agent_framework_openai (l. 52), donc l'absence de dotenv reste un
+      # ECHEC DUR. Mesure : 9 failed / 144 passed / 120 skipped sur un venv
+      # sans le paquet, 144 passed / 129 skipped avec (preuve : #35443, run
+      # 52400809257). La lacune est latente sur main depuis l'arrivee du
+      # garde : le premier PR a toucher scripts/lean/lean_exec.py l'a
+      # exposee. Invariant epingle par
+      # scripts/ci/tests/test_fast_lane_env_covers_prover_imports.py.
+      - name: "Installer dependances detecteurs (pyyaml, Pillow, pytest, nbformat, z3-solver, jupyter_kernel_gateway, markdown, python-dotenv)"
+        run: pip install --quiet pyyaml Pillow pytest nbformat z3-solver jupyter_kernel_gateway markdown python-dotenv
 
       # #33039 — Une modification documentaire seule ne lance pas scripts-tests.
       - name: "Vérifier les références à la liste d’exemption G-VAR-3"
