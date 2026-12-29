@@ -1,9 +1,11 @@
-date: '2026-12-28'
+date: '2026-12-29'
 by: myia-po-2026:CoursIA-2
-python_sha: 155d651d12780498a2cfc60cdbe7e51cb2b61da7
+python_sha: cb04d2d1da233a334d1e3683ccca7e182a603ac7
 csharp_sha: e792aefef8e3200ba1c65e1894e1d8b7389b0525
-content_python_sha: 758c0c69644ea8355bf6622973ebce92ffe7e72d1038a7470c828695e12b5541
+content_python_sha: 76be07365f98fd6422b4c5d31d5c6e66241a43e4d989bb0234597a70a5219c0a
 content_csharp_sha: 7dfb530540ee936d0e5b1edc5bf1be73a9428d116a743808b6cf1563594859e1
+rust_sha: f087f6ee597a64dd252966abbb50cc73d15a91a1
+content_rust_sha: 2c06cafe7aa393c03e302c05eb2352dcd7dbcd01b03bed9663c9568707989b2b
 reason: 'Bump du sous-module Argumentum (adaa47e6 -> f1b596cd, export d''ontologie
   regenere) : les deux jumeaux re-executes, sorties reelles. Python : papermill kernel
   coursia-argumentanalysis, 20/20 cellules, 0 erreur, rdflib 7.6.0 installe (la ligne
@@ -11,5 +13,7 @@ reason: 'Bump du sous-module Argumentum (adaa47e6 -> f1b596cd, export d''ontolog
   cellules .net-csharp, 0 erreur. Seules les tailles des exports SVG/HTML changent
   (ex. Fallacies_fr.links.svg 1,933,263 -> 1,934,021 octets ; argumentum_full_tree_crosslinks.html
   2,922,192 -> 2,928,425) ; comptes attestes inchanges (1536 owl:Class, 17222 AnnotationAssertion,
-  735 crossLink, 145 aifAttackedNode).'
+  735 crossLink, 145 aifAttackedNode). Re-attestation apres fusion de main (#35400,
+  jumeau Rust ajoute et lien de navigation Rust dans le Python) : la paire relue sur
+  l''arbre fusionne, cote Rust desormais declare et atteste.'
 audit_kind: manual
