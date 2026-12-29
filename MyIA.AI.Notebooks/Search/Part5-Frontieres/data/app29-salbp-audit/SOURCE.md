@@ -10,7 +10,7 @@
 - **Snapshot audité** : `b5f3f0351dbd41f3a76f047cf02e9c93e81192f3`
 - **Licence source** : MIT, copyright 2026, *EPITA SCIA - Programmation par Contraintes (students and teaching staff)*
 
-Le dispositif étudiant réunit SALBP-1, SALBP-2, CP-SAT, PuLP/CBC, l'heuristique Ranked Positional Weight, une variante multi-modèles, une exploration bi-objectif, 25 fichiers `.IN2`, 57 tests et une application Streamlit. Cette ampleur constitue le geste central de l'hommage.
+Le dispositif étudiant réunit SALBP-1, SALBP-2, CP-SAT, PuLP/CBC, l'heuristique Ranked Positional Weight, une variante multi-modèles, une exploration bi-objectif, 25 instances `.IN2`, 57 tests et une application Streamlit. Cette ampleur constitue le geste central de l'hommage.
 
 ## Réécriture et collecte CoursIA
 
@@ -40,5 +40,5 @@ Le nom d'une instance est informatif, jamais une clé suffisante. Une référenc
 - `OPTIMAL` signifie que le solveur a certifié l'incumbent ; `FEASIBLE` reste une solution valide, mais non certifiée optimale.
 - La meilleure borne et le gap solveur sont conservés séparément d'une éventuelle référence externe.
 - Le front est dit certifié seulement lorsque SALBP-1 et chaque SALBP-2 du balayage sont `OPTIMAL` ; sinon il reste un front observé sous limites.
-- Les expériences portent sur de petites instances synthétiques déterministes. Elles enseignent le protocole et ne constituent ni une étude de performance industrielle ni une revalidation exhaustive des 25 fichiers sources.
+- Les expériences portent sur de petites instances synthétiques déterministes. Elles enseignent le protocole et ne constituent ni une étude de performance industrielle ni une revalidation exhaustive des fichiers sources.
 - La lecture MMALBP conservatrice impose le cycle à chaque modèle ; la lecture pondérée étudie un mix moyen. Elles répondent à deux questions différentes et aucune n'est universellement supérieure.
