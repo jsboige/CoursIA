@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 520a3062b195d8445db46d0deecaa26374caec16
+csharp_sha: 6e5e037ebe510c2e0d00653dcb30e4ea9a9b8e6d
+content_python_sha: 386eb012deef7c44e30d012899ae76adcc77b5d7ae290addf97a69a50425a02d
+content_csharp_sha: 2b0c90d18f4a63160aa65240114c23abc9c7227e58b3678f34ed4f079d0270c1
+rust_sha: fd9eb990b6d2d6b7e93435b2240ef3f234f9c27c
+content_rust_sha: 31d65584f0e62cc10e9542c0ea94c82fd547c6c23a5807b37bbc589aa4359f4e
+reason: 'auto:nav_filter v2 — insertion canonique added-final-pointer+extended-nav-bar
+  de [NLP-09-FastText-Subword-Vectors-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb
+  (libellé « Rust », cellules 0,29) ; comparée exactement au blob attesté 36eed15ab1ad
+  / contenu 452e74978419 (attestation scripts/notebook_tools/twin_pairs.d/nlp-09-fasttext/0017-2026-12-27-myia-po-2028-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
