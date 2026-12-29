@@ -1,0 +1,282 @@
+# Conformité différentielle de RL-01b-Synthese-Logique-Bitwise (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Empreinte des lignes de tolérance lues à la génération : a675444cb353453a
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c6_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35258, Tolerances, cellule 6) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée ; attendus : les contrôleurs bitwise et LQR à 500.00 sur 100/100 départs, chaque règle seule ou paire de règles nettement en dessous
+#   - c17_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35258, Tolerances, cellule 17) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée ; attendus : les contrôleurs bitwise et LQR à 500.00 sur 100/100 départs, chaque règle seule ou paire de règles nettement en dessous
+#   - c20_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35258, Tolerances, cellule 20) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée ; les lignes bitwise et LQR de la cellule 23 restent à 500.00
+#   - c23_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35258, Tolerances, cellule 23) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée ; les lignes bitwise et LQR de la cellule 23 restent à 500.00
+#   - c26_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35258, Tolerances, cellule 26) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée ; attendus : les contrôleurs bitwise et LQR à 500.00 sur 100/100 départs, chaque règle seule ou paire de règles nettement en dessous
+#   - c29_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35258, Tolerances, cellule 29) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée ; attendus : les contrôleurs bitwise et LQR à 500.00 sur 100/100 départs, chaque règle seule ou paire de règles nettement en dessous
+#   - c32_seg1: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35258, Tolerances, cellule 32) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée ; attendus : les contrôleurs bitwise et LQR à 500.00 sur 100/100 départs, chaque règle seule ou paire de règles nettement en dessous
+#   - c32_seg2: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35258, Tolerances, cellule 32) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée ; attendus : les contrôleurs bitwise et LQR à 500.00 sur 100/100 départs, chaque règle seule ou paire de règles nettement en dessous
+#   - c42_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35258, Tolerances, cellule 42) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée ; attendus : les contrôleurs bitwise et LQR à 500.00 sur 100/100 départs, chaque règle seule ou paire de règles nettement en dessous
+- name: "RL-01b-Synthese-Logique-Bitwise"
+  family: "ML/ApprentissageParRenforcement"
+  python: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01b-Synthese-Logique-Bitwise-Python.ipynb
+  csharp: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01b-Synthese-Logique-Bitwise-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01b-Synthese-Logique-Bitwise-Rust.ipynb
+  measures:
+    - id: c3_text
+      description: "Sortie de la cellule 3, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 3 diffère du texte Python (ligne 1 : « Runtime .NET 10.0.16 ; culture invariante ; Python.NET 3.1.0… » contre « 1.0 : motif=0x3f800000  bit de signe=0 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c6_text
+      description: "Sortie de la cellule 6, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35258, Tolerances, cellule 6) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée ; attendus : les contrôleurs bitwise et LQR à 500.00 sur 100/100 départs, chaque règle seule ou paire de règles nettement en dessous"
+        csharp:
+          absent: "La cellule C# 6 diffère du texte Python (ligne 1 : « observation après reset(seed=0) : [ 0.0137 -0.023  -0.0459 -… » contre « observation apres reset(seed=0) : [ 0.0137 -0.023  -0.0459 -… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c9_text
+      description: "Sortie de la cellule 9, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 9 diffère du texte Python (ligne 2 : « type de retour : int (0 ou 1) » contre « type de retour : <class 'int'> » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c9_action_sur_obs
+      description: "« action sur obs = » de la cellule 9, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^action\\ sur\\ obs\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^action\\ sur\\ obs\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "(?m:^action\\ sur\\ obs\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c11_text
+      description: "Sortie de la cellule 11, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 11 diffère du texte Python (ligne 1 : « Contrôleur bitwise 4-règles » contre « Controleur bitwise 4-regles » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c14_text
+      description: "Sortie de la cellule 14, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 14 diffère du texte Python (ligne 2 : « Contrôleur LQR (bang-bang sur le gain linéaire) » contre « Controleur LQR (bang-bang sur le gain lineaire) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c14_gain_lqr_k
+      description: "« Gain LQR K = » de la cellule 14, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(?m:^Gain\\ LQR\\ K\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "(?m:^Gain\\ LQR\\ K\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 14
+          pattern: "(?m:^Gain\\ LQR\\ K\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c17_text
+      description: "Sortie de la cellule 17, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35258, Tolerances, cellule 17) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée ; attendus : les contrôleurs bitwise et LQR à 500.00 sur 100/100 départs, chaque règle seule ou paire de règles nettement en dessous"
+        csharp:
+          absent: "La cellule C# 17 diffère du texte Python (ligne 1 : « …bitwise vs LQR : 6534 / 49900 pas = 13.09% » contre « …bitwise vs LQR : 6535 / 49900 pas = 13.10% » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text
+      description: "Sortie de la cellule 20, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35258, Tolerances, cellule 20) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée ; les lignes bitwise et LQR de la cellule 23 restent à 500.00"
+        csharp:
+          absent: "La cellule C# 20 diffère du texte Python (ligne 1 : « PPO entraîné (4096 pas, seed 42, CPU) en 3.0 s. Params du ré… » contre « <USER_PATH>\\AppData\\Roaming\\Python\\Python313\\site-packages\\s… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c23_text
+      description: "Sortie de la cellule 23, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35258, Tolerances, cellule 23) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée ; les lignes bitwise et LQR de la cellule 23 restent à 500.00"
+        csharp:
+          absent: "La cellule C# 23 diffère du texte Python (ligne 6 : « | PPO        | 346.82 | 143.46 |  38/100 | 134 | 500 | » contre « | PPO        | 473.44 | 47.02 |  74/100 | 353 | 500 | » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c26_text
+      description: "Sortie de la cellule 26, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35258, Tolerances, cellule 26) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée ; attendus : les contrôleurs bitwise et LQR à 500.00 sur 100/100 départs, chaque règle seule ou paire de règles nettement en dessous"
+        csharp:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c29_text
+      description: "Sortie de la cellule 29, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35258, Tolerances, cellule 29) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée ; attendus : les contrôleurs bitwise et LQR à 500.00 sur 100/100 départs, chaque règle seule ou paire de règles nettement en dessous"
+        csharp:
+          cell: 29
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c32_seg1
+      description: "Sortie de la cellule 32, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées) ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: "\\A\\s*(.*?)\\s*(?m:^\\ \\ latence/decision\\ \\(brute\\)\\ :\\ bitwise=\\d+(?:[.,]\\d+)?\\ us\\ \\ \\ LQR=\\d+(?:[.,]\\d+)?\\ us\\r?$)"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35258, Tolerances, cellule 32) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée ; attendus : les contrôleurs bitwise et LQR à 500.00 sur 100/100 départs, chaque règle seule ou paire de règles nettement en dessous"
+        csharp:
+          absent: "La cellule C# 32 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c32_seg2
+      description: "Sortie de la cellule 32, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées) ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: "\\A(?:.*?)(?m:^\\ \\ latence/decision\\ \\(brute\\)\\ :\\ bitwise=\\d+(?:[.,]\\d+)?\\ us\\ \\ \\ LQR=\\d+(?:[.,]\\d+)?\\ us\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35258, Tolerances, cellule 32) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée ; attendus : les contrôleurs bitwise et LQR à 500.00 sur 100/100 départs, chaque règle seule ou paire de règles nettement en dessous"
+        csharp:
+          absent: "La cellule C# 32 n'imprime pas les lignes-ancres de durée du segment Python : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c36_text
+      description: "Sortie de la cellule 36, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 36
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 36
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 36
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c39_text
+      description: "Sortie de la cellule 39, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 39
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 39
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 39
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c42_text
+      description: "Sortie de la cellule 42, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 42
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35258, Tolerances, cellule 42) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée ; attendus : les contrôleurs bitwise et LQR à 500.00 sur 100/100 départs, chaque règle seule ou paire de règles nettement en dessous"
+        csharp:
+          cell: 42
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

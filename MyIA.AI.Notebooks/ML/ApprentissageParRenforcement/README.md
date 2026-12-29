@@ -95,7 +95,7 @@ Les expériences suivantes repartent du même problème avec leurs propres contr
 
 | # | Carnet | Durée indicative | Expérience |
 |---|---|---|---|
-| 01b | [Lire les bits de signe](RL-01b-Synthese-Logique-Bitwise-Python.ipynb) · [C#](RL-01b-Synthese-Logique-Bitwise-CSharp.ipynb) | 20 à 25 min | Comparer un contrôleur à quatre règles à un régulateur linéaire et à PPO. Retirer une règle ou ajouter du bruit. |
+| 01b | [Lire les bits de signe](RL-01b-Synthese-Logique-Bitwise-Python.ipynb) · [C#](RL-01b-Synthese-Logique-Bitwise-CSharp.ipynb) · [Rust](RL-01b-Synthese-Logique-Bitwise-Rust.ipynb) | 20 à 25 min | Comparer un contrôleur à quatre règles à un régulateur linéaire et à PPO. Retirer une règle ou ajouter du bruit. |
 | 01c | [Distiller une politique en Prolog](RL-01c-Distillation-Politique-Prolog-Python.ipynb) | 45 à 60 min | Apprendre des clauses à partir des réponses du réseau, vérifier leur traduction puis redonner le chariot à l’élève. |
 
 Le contrôleur de 01b tient 500 pas sur chacune des séries d’essais présentées au départ. Sur les états traversés par le régulateur linéaire, il propose pourtant des milliers de gestes différents. À proximité de l’équilibre, plusieurs façons de maintenir la perche debout donnent le même score. La limite de temps les rend difficiles à départager.
