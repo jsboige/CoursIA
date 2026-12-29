@@ -309,7 +309,7 @@ py -m venv .venv-tokenizers
 pip install tokenizers==0.23.3 huggingface-hub==2.4.0
 ```
 
-Il n'y a pas de variable à positionner : le [chargeur partagé](../../Config/PythonNetLoader.cs) retient le premier interpréteur du poste qui importe `tokenizers`. Pour en imposer un autre, définir `PYTHONNET_PYDLL`, qui reste prioritaire. Deux précautions :
+Il n'y a pas de variable à positionner : le [chargeur partagé](../../Config/PythonNetLoader.cs) retient le premier interpréteur du poste qui importe `tokenizers`. Sous Windows, il essaie les installations standard de Python (`C:\Python3xx`, `Program Files`, `%LOCALAPPDATA%\Programs\Python`, conda) avant le `python` du `PATH` : l'environnement virtuel activé passe en dernier. Pour imposer un Python précis, définir `PYTHONNET_PYDLL` (sa bibliothèque partagée, prioritaire) **et** `PYTHONPATH` (son dossier `site-packages`, par exemple `.venv-tokenizers\Lib\site-packages`, ou `.venv-tokenizers/lib/python3.x/site-packages` sous Linux et macOS) : `PYTHONNET_PYDLL` seule ne transmet pas les paquets d'un environnement virtuel. Deux précautions :
 
 - sous Debian et Ubuntu, la bibliothèque partagée de Python vient d'un paquet à part : `sudo apt install libpython3.12`, avec le numéro que donne `python3 --version` ;
 - rester sous `tokenizers` 1.0 : cette version n'a plus de module `trainers`, et l'encodage y passe par `Tokenizer.compile()`. Le carnet appelle l'ancienne interface.

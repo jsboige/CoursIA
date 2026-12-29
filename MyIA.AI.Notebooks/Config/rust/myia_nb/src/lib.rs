@@ -48,10 +48,14 @@
 //! - [`mcts`] : Monte Carlo Tree Search partage -- trait de jeu a somme
 //!   nulle (`JeuSommeNulle`), noeud UCB1 (`NoeudMcts`), boucle a quatre phases
 //!   (`Mcts`) et politique de rollout (`PolitiqueRollout`), que les carnets
-//!   Rust de la serie Search utilisent au lieu de recopier l'algorithme.
+//!   Rust de la serie Search utilisent au lieu de recopier l'algorithme ;
+//! - [`nprandom`] : `numpy.random.default_rng` (PCG64 amorce par
+//!   `SeedSequence`), pour rejouer les tirages de NumPy moderne.
 
 pub mod isotonic;
 pub mod mcts;
+pub mod nprandom;
+mod nprandom_tables;
 pub mod pyrandom;
 pub mod sha256;
 pub mod skdata;
