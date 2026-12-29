@@ -3,8 +3,7 @@
 Le carnet d'origine est maintenant la source de verite : le coeur et les
 endpoints sont extraits de ses cellules annotees, puis executes tels quels
 dans un espace de noms frais. Tous les cas des deux anciens fichiers de
-tests (`test_mdp_value_iteration_core.py`, `test_mdp_policy_iteration_core.py`)
-sont conserves ; les tests de transport visent desormais le vrai code
+tests de coeur sont conserves ; les tests de transport visent desormais le vrai code
 d'endpoint du carnet, au lieu des modules retires.
 """
 from __future__ import annotations
@@ -149,7 +148,7 @@ def _gridworld_payload():
     return {"states": states, "actions": actions, "T": T, "R": R, "gamma": 0.9}
 
 
-# --- Iteration de la valeur (anciens test_mdp_value_iteration_core.py) ------
+# --- Iteration de la valeur (anciens tests de coeur) ------------------------
 
 
 @pytest.mark.parametrize("invalid", [float("nan"), float("inf"), float("-inf"), 10**400])
@@ -275,7 +274,7 @@ def test_vi_gridworld_terminal_extremes(run_vi):
     assert values["0,2"] > values["2,1"]
 
 
-# --- Iteration de la politique (anciens test_mdp_policy_iteration_core.py) --
+# --- Iteration de la politique (anciens tests de coeur) ---------------------
 
 
 def test_pi_stable_policy_requires_converged_evaluation(run_pi) -> None:
