@@ -5172,7 +5172,8 @@ MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles
 Ce jeu a une version de référence remise en forme par les auteurs (`data/penguins.csv`). La nôtre doit la rejoindre — c'est le test de fin de nettoyage : mêmes dimensions, mêmes effectifs par espèce, mêmes valeurs. La comparaison n'est pas une formalité : elle **prouve** que le nettoyage n'a ni perdu ni fabriqué de lignes.
 
 C'est la forme la plus forte de validation d'un nettoyage, et de loin : on ne se contente pas de dire « ça a l'air cohérent », on montre que la table qu'on a **reconstruite de zéro** depuis l'export brut est **identique** à celle que les auteurs ont publiée et qu'on peut télécharger **indépendamment**. Deux pipelines, deux équipes, un résultat byte pour byte : c'est la preuve que nos décisions n'ont ni perdu ni inventé rien.",,,,,,,,eb7c944a2715b551,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb,517c5072,code,fr,cd9f9af7c700252a,"reference = pd.read_csv(""data/penguins.csv"")
+MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb,517c5072,code,fr,21477ff21e338f5a,"# Test de fin : la table propre et la reference doivent avoir les memes effectifs par espece
+reference = pd.read_csv(""data/penguins.csv"")
 
 print(""notre table   :"", propre.shape, ""| reference :"", reference.shape)
 print(""effectifs par espece (notre / reference) :"")
@@ -5181,7 +5182,7 @@ comparaison = pd.concat(
      reference[""species""].value_counts().rename(""reference"")], axis=1)
 comparaison[""egaux""] = comparaison[""notre nettoyage""] == comparaison[""reference""]
 comparaison
-",,,,,,,,cd9f9af7c700252a,,,,,,,,,,,,,,,
+",,,,,,,,21477ff21e338f5a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb,lect-m15-comparaison,markdown,fr,0dc91089c10fb13a,"### Lecture du face-a-face des formats
 
 `notre table : (344, 8) | reference : (344, 8)` — les deux tables ont exactement le meme format, et le croisement des effectifs par espece rend trois `True` : **152/152** Adelie, **124/124** Gentoo, **68/68** Chinstrap. Autrement dit aucun oiseau n'a ete perdu ni gagne en route : notre pipeline, qui a conserve les 2 oiseaux sans mesures et les 11 sexes inconnus, aboutit au meme contenu que la version remise en forme par les auteurs du jeu. Reste a verifier que les **valeurs** coincident colonne par colonne — c'est la cellule suivante.",,,,,,,,0dc91089c10fb13a,,,,,,,,,,,,,,,
