@@ -16,6 +16,12 @@ fini donne un exemple concret de machine dont le comportement peut être énumé
 comparé. Il sert aussi de socle aux automates symboliques, à l'apprentissage actif et aux
 expressions régulières manipulées par les solveurs du dépôt.
 
+La série héberge aussi la **sous-série GOL — Le Jeu de la Vie comme modèle de calcul**
+(carnets GOL-01 à GOL-13, leur approfondissement GOL-08b et leur lac `conway_lean/`) : un
+second terrain d'automates, cellulaire cette fois, où la règle B3/S23 se prouve en Lean, se
+calcule, se synthétise et se mesure. Elle vivait sous `SymbolicAI/Lean/JeuDeLaVie/` et
+rejoint Automata avec la réorganisation #29533.
+
 ## Objectifs d'apprentissage
 
 À l'issue de la série, vous serez capable de :
@@ -54,6 +60,9 @@ permet de choisir sa profondeur de lecture.
 - **Vous creusez** : les exercices de fin de carnet, puis la section « Approfondissements »,
   mènent aux limites des langages réguliers et aux séries du dépôt qui manipulent déjà des
   automates.
+- **Vous voulez les automates cellulaires** : la sous-série GOL, plus bas, prend le Jeu de la
+  Vie de Conway comme second terrain, de la règle B3/S23 jusqu'à la correction de Hashlife
+  prouvée en Lean.
 
 ## Parcours principal — Découverte
 
@@ -65,11 +74,92 @@ permet de choisir sa profondeur de lecture.
 | 04 | [Machines de Turing : décider, simuler, et la machine universelle](Automata-04-MachinesDeTuring-Python.ipynb) · [jumeau C#](Automata-04-MachinesDeTuring-CSharp.ipynb) · [jumeau Rust](Automata-04-MachinesDeTuring-Rust.ipynb) | Le modèle de la bande inférieure avec ses **quatre verdicts** — accepté, rejeté, **bloqué** (aucune règle applicable) et budget épuisé, trois choses qu'un booleen de reconnaissance confond ; décision de `aⁿbⁿ` en deux phases, avec la loi de coût `2n² + 6n + 3` établie sur `n ≤ 8` puis vérifiée hors échantillon (`n = 20` : 923 pas prédits, 923 mesurés) ; la **machine universelle**, dont la table est figée et qui lit le programme encodé sur sa bande — accord 15/15 avec le simulateur par une voie de code indépendante ; la réfutation expérimentale d'un décideur borné, qui se trompe dès qu'on lui donne un budget trop court. | Découverte ; après 01 (aucune dépendance à 02 ni à 03). | Les exercices du carnet : décider `#a = #b` quel que soit l'ordre, mesurer le coût d'un rejet qui dépend de l'endroit où la machine abandonne, et constater que la détection de cycle ne décide pas l'arrêt (une machine qui fuit ne répète aucune configuration). |
 | 05 | [Transducteurs pondérés : choisir un chemin, pas seulement accepter un mot](Automata-05-TransducteursPonderes-Python.ipynb) · [jumeau Rust](Automata-05-TransducteursPonderes-Rust.ipynb) | Transduction pondérée dans le semi-anneau tropical ; composition par raccordement des étiquettes intermédiaires ; rescoring d'un treillis à quatre hypothèses par un modèle de langue, qui change le meilleur chemin de `he red` à `he read`. | Découverte ; après 01, sans dépendance à 02–04. | Les exercices du carnet : construire une variante lexicale, composer deux transducteurs et modifier un coût acoustique pour changer le classement du treillis. |
 
+## Sous-série GOL — Le Jeu de la Vie comme modèle de calcul
+
+Sous-série de la série Automata consacrée au Jeu de la Vie de Conway, dans la filière
+« automates cellulaires et calcul » de l'EPIC #1647 (hommages à Conway). Elle regroupe les
+carnets qui étaient numérotés `Lean-16b` à `Lean-16j` avant la réorganisation #20204, puis
+les deux carnets Life de la série GameTheory (`20d`, `20e` — Loi II et perplexité
+structurelle), en une marche d'escalier autonome entre `Lean-16` (l'homme et l'œuvre) et
+les ponts vers le libre arbitre et la théorie des nœuds ; FRACTRAN, l'autre invention
+computationnelle de Conway, amène la marche à GOL-10, et la face **mesurée** de l'émergence
+(« vie dans la vie ») la prolonge en GOL-11 ; GOL-12 ouvre un second terrain, celui des
+**règles de réécriture sur hypergraphes**, où l'on mesure l'espace multiway et le graphe
+causal ; GOL-13 passe des dépendances causales aux dépendances entre modules et théorèmes
+d'un corpus de preuves. Les carnets vivaient sous `SymbolicAI/Lean/JeuDeLaVie/` avec leur
+lac `conway_lean/` ; la réorganisation #29533 les a déplacés ici.
+
+**Le geste de la sous-série** : faire gravir au Jeu de la Vie « l'échelle des
+témoins » — de la règle elle-même jusqu'à la correction d'un algorithme Hashlife
+prouvée en Lean — en gardant chaque barreau exécutable : un carnet, un moteur réel
+(kernel natif Lean, Golly, RLE, hashlife Python), zéro substitution dégradée.
+
+### Parcours GOL
+
+| # | Notebook | Ce qu'on y apprend | Outil |
+|---|----------|----------------|-------|
+| GOL-01 | [GOL-01-Regles-Vie-Lean-Python](GOL-01-Regles-Vie-Lean-Python.ipynb) | La règle B3/S23 comme fonction de la grille, puis sa preuve en Lean — la source unique de vérité de la sous-série | `python3-lean` |
+| GOL-02 | [GOL-02-Golly-Python](GOL-02-Golly-Python.ipynb) | Les trois piliers de Conway en images : formats RLE et explorations, avec Golly comme compagnon (HashLife présenté, non exécuté) | `python3` + Golly |
+| GOL-03 | [GOL-03-Vie-Lean](GOL-03-Vie-Lean.ipynb) | Le Jeu de la Vie **calculé par le noyau Lean** : représentation de la grille, règle, moteur d'évolution, configurations stables et oscillateurs | `lean4-wsl` |
+| GOL-04 | [GOL-04-Canons-Python](GOL-04-Canons-Python.ipynb) | Reconnaître un motif par sa période et son transitoire, puis le générer par recherche bornée — le canon comme témoin vérifié | `python3` |
+| GOL-05 | [GOL-05-Pattern-Tour-Lean](GOL-05-Pattern-Tour-Lean.ipynb) | La tournée des motifs : parcourir les déclarations du lake `conway_lean` et les interroger une à une | `lean4-wsl` |
+| GOL-06 | [GOL-06-Translateur-Life-Python](GOL-06-Translateur-Life-Python.ipynb) | Synthétiser un translateur de Life sur grille bornée — la construction elle-même, sans son certificat | `python3-lean` |
+| GOL-07 | [GOL-07-Hashlife-Correctness-Lean](GOL-07-Hashlife-Correctness-Lean.ipynb) | La correction de Hashlife **comme théorème Lean** : l'algorithme et sa preuve dans le même carnet | `lean4-wsl` |
+| GOL-08 | [GOL-08-Loi-II-Translateur-Life-Python](GOL-08-Loi-II-Translateur-Life-Python.ipynb) | La Loi II sur substrat Life : synthétiser un translateur, et scopé son certificat d'impossibilité — [approfondissement GOL-08b](#autour-de-gol-08--formaliser-le-certificat) | `python3` |
+| GOL-09 | [GOL-09-Perplexite-Structurelle-Hashlife-Python](GOL-09-Perplexite-Structurelle-Hashlife-Python.ipynb) | La perplexité structurelle Hashlife, mesure de la taille comprimée des trajectoires et du coût en temps (exposant α HashLife) | `python3` |
+| GOL-10 | [GOL-10-Fractran-Python](GOL-10-Fractran-Python.ipynb) · [jumeau Rust](GOL-10-Fractran-Rust.ipynb) | Calculer avec des fractions : registres premiers, Fibonacci, Collatz et compilation de machines de Minsky ; **§ 5 bis** : densité positive Collatz en Lean (`AxiomMath/CollatzPositiveDensity`) — *mesure finie* (≈ 1 des `n < 10⁴` convergent) vs *garantie asymptotique* (minorant `⌊N/2^2^2^163⌋` = 0 à toute échelle accessible) | `python3` |
+| GOL-11 | [GOL-11-Vie-dans-la-vie-Python](GOL-11-Vie-dans-la-vie-Python.ipynb) | L'émergence **mesurée** : la chute du bruit d'un champ aléatoire vers un régime vivant persistant et reproductible | `python3` |
+| GOL-12 | [GOL-12-Hypergraphe-Physique-Python](GOL-12-Hypergraphe-Physique-Python.ipynb) | Le **modèle de physique** sur un second terrain : la réécriture d'hypergraphes, l'espace multiway mesuré comme non réductible, et le graphe causal reconstruit depuis le registre de jetons | `python3` |
+| GOL-13 | [GOL-13-Metamathematique-Empirique-Python](GOL-13-Metamathematique-Empirique-Python.ipynb) | Le réseau de preuves comme objet d'étude : imports du lac Conway, petit graphe de théorèmes, frontière entre mesure et intelligibilité | `python3` |
+
+### Comment lire la sous-série GOL
+
+La marche est une **échelle des témoins** : GOL-01 pose la règle, GOL-02 et GOL-03 la font tourner (en images d'un côté, au noyau Lean de l'autre), GOL-04 à GOL-06 montrent ce que l'on sait reconnaître, générer et translater, GOL-07 monte d'un cran en prouvant la correction de l'algorithme, GOL-08 et son approfondissement scellent l'impossibilité, GOL-09 mesure le coût, GOL-10 change de formalisme (FRACTRAN), GOL-11 mesure
+l'émergence, GOL-12 change de **substrat** : de la grille à l'hypergraphe, pour y
+mesurer le multiway et la causalité ; GOL-13 observe le corpus de preuves lui-même,
+sans confondre imports de fichiers et dépendances de théorèmes.
+
+Trois portes d'entrée :
+
+- **l'image** — GOL-02 seul, avec Golly, pour voir les trois piliers ;
+- **le noyau** — GOL-03 puis GOL-05, pour qui veut la règle et les motifs *résolus* par Lean ;
+- **la preuve d'algorithme** — GOL-07 (correction de Hashlife) est le sommet de l'échelle, et se lit après GOL-01 et GOL-03.
+
+GOL-08 s'adresse à qui veut la Loi II ; son prolongement GOL-08b (le certificat d'impossibilité en théorèmes du lac) est listé plus bas, sous « Autour de GOL-08 ».
+
+Les voisins hors sous-série : [Lean-16](../../../SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb)
+(l'homme et l'œuvre, en amont), [Lean-16b](../../../SymbolicAI/Lean/Lean-16b-Conway-FRACTRAN-Lean.ipynb)
+(FRACTRAN sur kernel Lean natif, dont GOL-10 est le compagnon Python) et [Lean-13e](../../../SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb) (libre arbitre),
+puis [Lean-17](../../../SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb) (pont vers les nœuds).
+Côté GameTheory, le chemin minimal (escalier Metajeux) précède GOL-08 :
+[Metajeux-04](../../../GameTheory/Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb).
+Le carnet d'escalier qui survole la sous-série est
+[Lean-39-Capstone-GOL-Python](../../../SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb).
+
+### Autour de GOL-08 — formaliser le certificat
+
+| Extension | Notebook | Ce qu'elle ajoute | Prérequis en plus | Outil |
+|-----------|----------|------------------|-------------------|-------|
+| GOL-08b | [GOL-08b-Certificat-Translateur-Lean](GOL-08b-Certificat-Translateur-Lean.ipynb) | Le variant `-b` annoncé par GOL-08 : témoin, impossibilité et frontière de famille en théorèmes du lake (`Conway.Life.Translateur`) | [GOL-08](GOL-08-Loi-II-Translateur-Life-Python.ipynb) : synthèse Python et certificat d'impossibilité scopé à une famille finie | `lean4-wsl` |
+
+### Conventions de la sous-série GOL
+
+- Documentation primaire en **français** ; code en français ou en anglais.
+- Chaque carnet porte **au moins trois exercices** non résolus, stubs sans erreur
+  volontaire (règle C.1, #2161) : `pass`, `return None` ou message — jamais
+  `raise NotImplementedError`.
+- Les carnets sont committés **avec leurs sorties** (règle C.2) : une cellule
+  modifiée est re-exécutée avant commit.
+- Le versant preuves vit dans le lake [`conway_lean`](conway_lean/) — les
+  carnets invoquent ses modules, ils ne les réimplémentent pas.
+
 ## Jumeaux Python et C#
 
-Chaque carnet de la série existe en Python et en C# (.NET Interactive, BCL uniquement), **à
+Chaque carnet de la série Automata existe en Python et en C# (.NET Interactive, BCL uniquement), **à
 l'exception d'Automata-03 et d'Automata-05**, dont le jumeau C# reste à écrire. Les carnets 01 à 04
-ont aussi un jumeau Rust. Là où les deux versions existent, elles suivent le même
+ont aussi un jumeau Rust. Dans la sous-série GOL, seul GOL-10 a un jumeau Rust
+([GOL-10-Fractran-Rust.ipynb](GOL-10-Fractran-Rust.ipynb)) : les autres carnets sont Python ou Lean.
+Là où les deux versions existent, elles suivent le même
 plan, les mêmes exemples et les mêmes exercices ; seules les références externes changent de
 bibliothèque. L'implémentation pédagogique est écrite à partir de zéro ; elle ne prétend pas
 remplacer une bibliothèque d'automates de production.
@@ -95,10 +185,11 @@ cellule.
 
 ## Approfondissements — Licence et Recherche
 
-La série n'a pas encore de carnets d'approfondissement repérés par une lettre. Les
+La série Automata n'a pas encore de carnets d'approfondissement repérés par une lettre. Les
 prolongements passent par les exercices de fin de carnet, puis par les séries du dépôt qui
 prennent le même objet sous un autre angle — chaque carnet les présente dans sa
-section « Ce que le dépôt fait déjà ».
+section « Ce que le dépôt fait déjà ». La sous-série GOL a, elle, son approfondissement
+repéré par une lettre : GOL-08b, sous « Autour de GOL-08 ».
 
 - **La limite des automates finis** : le dernier exercice d'Automata-01 montre que deux
   préfixes `aⁱ` et `aʲ` de `aⁿbⁿ` sont discernables, donc qu'aucune mémoire finie ne
@@ -120,6 +211,9 @@ section « Ce que le dépôt fait déjà ».
   expression régulière dans le dépôt — comme contrainte décidée par un solveur, comme
   automate symbolique, comme objet algébrique formalisé (voir « Liens avec les séries
   existantes »).
+- **Du fini au cellulaire** : la sous-série GOL passe de l'automate à nombre fini d'états à
+  l'automate cellulaire infini ; GOL-07 y prouve en Lean la correction de Hashlife, et
+  GOL-12 étend la réécriture aux hypergraphes.
 
 ## Progression
 
@@ -135,6 +229,10 @@ que les jumeaux C# des carnets 03 et 05. De là, la série rejoint
 [Complexity-01](../Complexity/Complexity-01-StepCounting-Python.ipynb), qui ajoute une bande
 à la machine et compte ses pas.
 
+La sous-série GOL se lit selon sa propre échelle des témoins (voir « Comment lire la
+sous-série GOL ») : GOL-01 est la source de vérité de la règle ; GOL-07 se lit après GOL-01
+et GOL-03 ; GOL-08 et GOL-08b se lisent ensemble.
+
 ## Liens avec les séries existantes
 
 - [Complexity](../Complexity/README.md) : machines, coût du calcul et frontières de la
@@ -148,5 +246,14 @@ que les jumeaux C# des carnets 03 et 05. De là, la série rejoint
 - [Z3-04 — chaînes et regex](../../../SymbolicAI/SMT/Z3-API/Z3-04-Strings-Regex-Python.ipynb) : le
   même objet, mais comme contrainte que le solveur décide plutôt que comme programme qu'on
   exécute — le pendant symbolique des conversions d'`Automata-02`.
+- [Lean-16](../../../SymbolicAI/Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb),
+  [Lean-16b](../../../SymbolicAI/Lean/Lean-16b-Conway-FRACTRAN-Lean.ipynb),
+  [Lean-13e](../../../SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb),
+  [Lean-17](../../../SymbolicAI/Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb),
+  [Lean-39 — capstone GOL](../../../SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb) : les carnets
+  Lean voisins de la sous-série GOL (l'homme et l'œuvre, FRACTRAN sur kernel Lean, libre
+  arbitre, pont vers les nœuds, escalier de survol).
+- [Metajeux-04](../../../GameTheory/Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) :
+  l'escalier Metajeux (chemin minimal) qui précède GOL-08.
 
 [Retour au hub](../README.md) · [Catalogue du dépôt](../../../../COURSE_CATALOG.generated.md)

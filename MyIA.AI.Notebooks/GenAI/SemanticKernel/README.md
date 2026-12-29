@@ -123,6 +123,8 @@ Les [pilotes d’évaluation](eval-pilots/README.md) apprennent enfin à disting
 
 ### Python
 
+Utilisez `python3` si la commande `python` n'existe pas.
+
 ```bash
 # Environnement recommandé
 python -m venv venv
