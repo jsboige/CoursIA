@@ -1,0 +1,19 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 35b8421f61c2e1691372bf5b76e0379f33329c43
+csharp_sha: 81636411606133d3d577f5d06c6db078597c78ef
+content_python_sha: 75f367a28057f009cab862eb0e22eb6a79aa3c397ae7f232399c673574b81ee4
+content_csharp_sha: 8faf606e5e40e1547afdeb81c8246c3d0d2a27c36f2eda4e35da6c24b23cfa0c
+rust_sha: c148b6d19d12677d6cc4fc6a4b62c50d9cef469b
+content_rust_sha: 4293f75dbd7ce1e77165f0d63e8f556f0b20ca0168f4a517feeecd737f9fa0d0
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [ICT-29-ConceptInoculation-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/IIT/ICT-Series/ICT-29-ConceptInoculation-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au jumeau du commit
+  parent (blob 3dc587ca4b30, contenu identique au content_python_sha attesté 51ad3acc7f5d
+  — hors métadonnées de premier niveau, à canonicalisation près ; blob attesté 1794b9695381
+  relu, contenu vérifié égal au content_python_sha) / contenu 51ad3acc7f5d (attestation
+  scripts/notebook_tools/twin_pairs.d/ict-29-conceptinoculation-c/0001-2026-12-03-myia-ai-01-vllm.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

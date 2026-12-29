@@ -2,6 +2,8 @@
   family: IIT/ICT-Series
   python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-29-ConceptInoculation-Python.ipynb
   csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-29-ConceptInoculation-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-29-ConceptInoculation-Rust.ipynb
   parity_level: semantic
   known_differences:
     - "Enregistrement de livraison (myia-ai-01:vllm, harnais nb_coder stages 0-5) : portage C# de ICT-29-ConceptInoculation-Python.ipynb. Execution reelle sur kernel .net-csharp : 9 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage ecrit a la main des deux cotes, sans moteur externe nommable (le niveau natif des deux cotes en exige un par cote). Aucun verdict de pont porte : jugement de premiere main, laisse a la review."
+    - "2026-12-29 (myia-ai-01:vllm, harnais nb_coder) : côté Rust ajouté, ICT-29-ConceptInoculation-Rust.ipynb, 30 cellules dont 9 de code, toutes exécutées sous evcxr sans erreur. figures : matplotlib côté Python, SVG écrit à la main côté Rust (cellules 6, 9). bibliothèques Python remplacées par un calcul en bibliothèque standard Rust : matplotlib, numpy. conformité : 18 mesure(s) dans rust_conformance.d/ict-29-conceptinoculation.yaml. écarts et cellules non mesurées : c6: figure côté Python, 2 ligne(s) de son texte mesurée(s) ; c9: figure côté Python, 2 ligne(s) de son texte mesurée(s)"
