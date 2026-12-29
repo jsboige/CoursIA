@@ -25,6 +25,23 @@ Sécurité (HARD) :
     `OPENROUTER_API_KEY` optionnel). Aucun littéral, aucun fichier `.keys/`,
     aucun `os.getenv("KEY", "<défaut>")` (secrets-hygiene.md règle 1-3).
 
+Fournisseur Anthropic et API Batch (#35372, étape 1) :
+  - `--provider anthropic` : Messages API, clé ANTHROPIC_API_KEY (env seule),
+    adresse explicite https://api.anthropic.com (la variable ANTHROPIC_BASE_URL
+    de l'environnement n'est jamais lue), modèle claude-haiku-5-5 ;
+  - `--batch submit|status|collect` : lot facturé à moitié prix. Le moteur
+    dépose le lot puis s'arrête ; la relève lit ses résultats sans rien
+    repayer. Appel payant : même gate (`TRANSLATE_ENABLED` + `--apply`) ;
+  - `--spend-file` / `--max-cost-usd` : jetons facturés (entrée, sortie) et
+    coût USD tenus dans un fichier JSON, arrêt au plafond ;
+  - une réponse n'est posée que si elle est entière (`stop_reason == end_turn`).
+
+Modules : `anthropic_provider.py` (transport, lot, compteur de dépense),
+`translate_prompts.py` (consignes, budget de sortie — lues aussi par l'API
+Batch), `translate_batch.py` (dépôt, relève d'un lot et pose de ses réponses),
+`translate_rows.py` (contrat des lignes CSV : schéma, empreinte, I/O, lignes
+`verbatim`).
+
 gpt-5.5 specifics (verified Argumentum #499 pilot, 2026-06-16) :
   - Pas de `temperature` (HTTP 400 sur reasoning models).
   - `max_completion_tokens` (PAS `max_tokens`), floor 1500 / cap 8000, sized au
@@ -38,10 +55,13 @@ Usage :
   python translate_csv.py --csv x.csv --apply                              # GATED (TRANSLATE_ENABLED inactif) -> no-op
   # (activation : TRANSLATE_ENABLED=1 + OPENAI_API_KEY env + --apply ; CI-callable)
   python translate_csv.py --csv x.csv --apply --max-cells 50               # cap dur : 50 traductions max/passe
+  # Fournisseur Anthropic et API Batch (#35372) — même gate que ci-dessus :
+  python translate_csv.py --csv x.csv --provider anthropic --apply             # Messages API
+  python translate_csv.py --csv x.csv --batch submit --apply --max-cost-usd 5  # lot déposé, puis arrêt
+  python translate_csv.py --csv x.csv --batch status                            # état du lot (hors gate)
+  python translate_csv.py --csv x.csv --batch collect                           # relève : ne repaie rien
 """
 import argparse
-import csv
-import hashlib
 import json
 import os
 import sys
@@ -56,6 +76,20 @@ from pathlib import Path
 # the explicit insert also covers ``python -m`` and pytest invocation.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from check_perimeter import TARGET_LANGS  # noqa: E402
+from anthropic_provider import (  # noqa: E402
+    ANTHROPIC_BASE_URL, DEFAULT_MODEL as ANTHROPIC_DEFAULT_MODEL,
+    DEFAULT_PRICE_IN_USD_PER_MTOK, DEFAULT_PRICE_OUT_USD_PER_MTOK, KEY_MISSING,
+    STOP_REASON_COMPLETE, anthropic_key, call_messages, cap_reached, load_spend, record_usage,
+    save_spend,
+)
+from translate_batch import run_batch_cli  # noqa: E402
+# LANG_NAMES est réexporté : il restait l'API de ce module pour les noms affichés.
+from translate_prompts import LANG_NAMES, markdown_messages, max_tokens_for  # noqa: E402,F401
+# Contrat des lignes CSV (schéma, empreinte, I/O, lignes verbatim) : sorti de
+# ce module, réexporté.
+from translate_rows import (  # noqa: E402,F401
+    CSV_COLUMNS, VERBATIM_POLICY, cell_hash, load_csv, normalize, verbatim_copies, write_csv,
+)
 
 # ----------------------------------------------------------------------------
 # Gate de sécurité (HARD). Inactif par défaut ; activé par la variable
@@ -84,91 +118,12 @@ ENABLED = _enabled_from_env()
 # -- a permutation that silently swaps translations the moment any positional
 # access traverses it. Consume the single source instead.
 TARGETS = list(TARGET_LANGS)
-LANG_NAMES = {
-    "en": "English",
-    "ru": "Russian",
-    "pt": "Portuguese",
-    "es": "Spanish",
-    "ar": "Arabic",
-    "fa": "Persian",
-    "zh": "Chinese (Simplified)",
-}
 
 # Modèle + endpoints par défaut (overridable via --model / --base-url / env).
 DEFAULT_MODEL = os.environ.get("TRANSLATE_MODEL", "gpt-5.5")
 DEFAULT_BASE_URL = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1")
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 OPENROUTER_MODEL = os.environ.get("TRANSLATE_MODEL_OPENROUTER", "openai/gpt-5.5")
-
-
-# ----------------------------------------------------------------------------
-# Hash contract — identique à T1 (extract_cells_to_csv.py) et T2
-# (check_translation_sync.py). Maintenir la cohérence : hash_<lang> posé par T3
-# doit matcher ce que T2 recompute. NE PAS diverger.
-# ----------------------------------------------------------------------------
-def normalize(text: str) -> str:
-    """Normalisation du drift-detection : rstrip chaque ligne + strip newline final.
-
-    Évite les faux-drift cosmétiques (trailing whitespace / CRLF vs LF) tout en
-    préservant le contenu sémantique. Byte-identique à T1/T2.
-    """
-    lines = [line.rstrip() for line in text.splitlines()]
-    return "\n".join(lines).strip("\n")
-
-
-def cell_hash(text: str) -> str:
-    """sha256 (16 hex) du texte normalisé — invariant drift-detection intradépôt."""
-    return hashlib.sha256(normalize(text).encode("utf-8")).hexdigest()[:16]
-
-
-# ----------------------------------------------------------------------------
-# I/O CSV — RFC 4180, utf-8 BOM toléré en lecture, LF en écriture.
-# ----------------------------------------------------------------------------
-CSV_COLUMNS = [
-    "notebook", "cell_id", "cell_type", "src_lang", "src_hash",
-    "text_fr", "text_en", "text_es", "text_ar", "text_fa", "text_zh", "text_ru", "text_pt",
-    "hash_fr", "hash_en", "hash_es", "hash_ar", "hash_fa", "hash_zh", "hash_ru", "hash_pt",
-    # src_hash_<lang> (#20836) : trace par langue cible du ``src_hash`` sur
-    # lequel la traduction a été faite. Posée ici (T3) au moment de la
-    # traduction, recopiée verbatim par T1 --update. Lue par T2 pour
-    # distinguer ``IN_SYNC`` de ``STALE_TRAD`` (voir check_translation_sync).
-    # Schéma rétro-compatible : load_csv avec DictReader fill missing → les
-    # anciens CSV sans la colonne se lisent comme ``""`` (legacy, jamais
-    # signalés comme ``STALE_TRAD`` car ``src_hash_<lang>`` vide court-circuite
-    # le verdict).
-    "src_hash_en", "src_hash_es", "src_hash_ar", "src_hash_fa",
-    "src_hash_zh", "src_hash_ru", "src_hash_pt",
-    # translate_policy (#10326): per-row translation policy. Empty = default
-    # (translate if target empty or drifted). ``verbatim`` = never translate,
-    # ``text_<lang> := text_fr`` is preserved as-is (no LLM call) -- for cells
-    # whose pedagogical value is the source text itself (literary citation,
-    # idiomatic example, prompt/completion to reproduce verbatim). Declared on
-    # the source notebook cell (metadata) and carried through T1 --update; T3
-    # short-circuits before the eligibility test so an empty target on a
-    # verbatim row is never sent to the LLM. Backward compatible: a CSV without
-    # the column reads as empty (DictReader) = default translate.
-    "translate_policy",
-]
-
-# Recognised translate_policy values (#10326). ``verbatim`` is honored by T3 in
-# this slice; ``verbatim-with-gloss`` (preserve FR + add a translated note) is a
-# follow-up (needs T4 renderer changes) and currently falls back to default.
-VERBATIM_POLICY = "verbatim"
-
-
-def load_csv(path: str) -> list[dict]:
-    with open(path, encoding="utf-8-sig", newline="") as f:
-        return list(csv.DictReader(f))
-
-
-def write_csv(path: str, rows: list[dict]) -> None:
-    """Réécrit le CSV en préservant l'ordre des colonnes canonique (LF endings)."""
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        w = csv.DictWriter(f, fieldnames=CSV_COLUMNS, lineterminator="\n")
-        w.writeheader()
-        for row in rows:
-            # Garde-fou : ne perdre aucune colonne canonique, ignore les extras.
-            w.writerow({col: row.get(col, "") for col in CSV_COLUMNS})
 
 
 # ----------------------------------------------------------------------------
@@ -222,30 +177,31 @@ def translate_markdown(fr_text, target_lang, model, key, base_url,
     préserve fences de code, inline code, math ($...$), structure markdown
     (headings, listes, liens). Rendu natif dans la langue cible (Cyrillic / CJK /
     arabe). Le code lui-même n'est PAS traduit (seul le prose markdown l'est).
+    Consignes et budget de sortie : `translate_prompts` (communs à l'API Batch).
     """
-    approx_in = len(fr_text) / 4
-    max_tokens = max(max_tokens_floor, min(max_tokens_cap, int(approx_in * 1.6) + 800))
-    lang_name = LANG_NAMES[target_lang]
-    sys_msg = (
-        "You are a professional translator for CoursIA, a French educational repository "
-        "of AI notebooks (machine learning, symbolic AI, probabilistic programming). "
-        "You translate pedagogical Markdown content from French.")
-    user_msg = (
-        f"Translate the following French Markdown into {lang_name}.\n"
-        "STRICT RULES:\n"
-        "- Preserve ALL fenced code blocks (```...```), inline code (`...`), and math "
-        "($...$, $$...$$) EXACTLY as-is. Never translate code or formulas — only the "
-        "prose around them.\n"
-        "- Preserve Markdown structure (headings #, lists -/*, links [text](url), "
-        "blockquotes >, tables). Keep the same number and order of structural elements.\n"
-        "- Keep proper nouns, library/API names, and identifiers consistent.\n"
-        "- Write in the target language's native script (Cyrillic for Russian, CJK for "
-        "Chinese, Arabic script for Arabic/Persian).\n"
-        "- Return ONLY the translated Markdown. No explanation, no fences around the "
-        "whole output, no preamble.\n\n"
-        f"FRENCH MARKDOWN TO TRANSLATE:\n{fr_text}")
+    max_tokens = max_tokens_for(fr_text, max_tokens_cap, max_tokens_floor)
+    sys_msg, user_msg = markdown_messages(fr_text, target_lang)
     msgs = [{"role": "system", "content": sys_msg}, {"role": "user", "content": user_msg}]
     return call_chat(msgs, model, key, base_url, max_tokens)
+
+
+def translate_markdown_anthropic(fr_text, target_lang, model=None, key=None, base_url=None,
+                                 max_tokens_cap=8000, max_tokens_floor=1500):
+    """Traduit une cellule markdown FR par l'API Messages Anthropic. Retourne (texte, dt, usage).
+
+    Mêmes consignes et même budget de sortie que ``translate_markdown``. Clé
+    ANTHROPIC_API_KEY (env seule), adresse explicite : la variable
+    ANTHROPIC_BASE_URL de l'environnement n'est jamais lue (#35372).
+    ``usage`` porte les jetons facturés et le ``stop_reason`` de la réponse.
+    """
+    model = model or ANTHROPIC_DEFAULT_MODEL
+    key = key or anthropic_key()
+    if not key:
+        raise ValueError(KEY_MISSING)
+    max_tokens = max_tokens_for(fr_text, max_tokens_cap, max_tokens_floor)
+    sys_msg, user_msg = markdown_messages(fr_text, target_lang)
+    return call_messages(sys_msg, user_msg, model, key, max_tokens,
+                         base_url or ANTHROPIC_BASE_URL)
 
 
 # ----------------------------------------------------------------------------
@@ -388,7 +344,10 @@ def _read_cell_source(notebook_rel: str, cell_id: str, repo_root: Path) -> str |
     return None
 
 
-def run_translations(rows, langs, include_code, out_path, smoke, limit=None, drifted=None):
+def run_translations(rows, langs, include_code, out_path, smoke, limit=None, drifted=None,
+                     provider="openai", model=None, spend_file=None, max_cost_usd=None,
+                     price_in=DEFAULT_PRICE_IN_USD_PER_MTOK,
+                     price_out=DEFAULT_PRICE_OUT_USD_PER_MTOK):
     """Exécute les traductions live (ENABLED doit être True). Mutate rows in place.
 
     Écrit le CSV incrémentalement après chaque cellule (resume-safe : un run
@@ -399,13 +358,34 @@ def run_translations(rows, langs, include_code, out_path, smoke, limit=None, dri
             dérivé. Si ``None``, comportement legacy (cible vide uniquement).
             Computé upstream dans ``main()`` via ``compute_drift_from_notebooks()``
             — ``run_translations`` reste pure sur le CSV (acceptance #10287).
+        provider: ``"openai"`` (défaut, comportement inchangé) ou ``"anthropic"``
+            (API Messages, clé ANTHROPIC_API_KEY, modèle claude-haiku-5-5).
+        model: modèle du fournisseur anthropic (défaut : claude-haiku-5-5).
+            Sans effet sur la voie OpenAI, qui lit ses constantes de module.
+        spend_file: compteur de dépense JSON (jetons facturés + coût USD),
+            fournisseur anthropic seul. Lu au début, réécrit après chaque appel.
+        max_cost_usd: plafond de dépense cumulée ; la passe s'arrête dès que le
+            compteur l'atteint (``None`` = pas de plafond). Fournisseur
+            anthropic seul : l'usage OpenAI n'est pas converti en USD.
+        price_in / price_out: barème USD par million de jetons (entrée, sortie).
     """
-    providers = _provider_keys()
-    if not providers:
+    if max_cost_usd is not None and provider != "anthropic":
         raise ValueError(
-            "Aucune clé API trouvée. Définir OPENAI_API_KEY (et optionnellement "
-            "OPENROUTER_API_KEY) dans l'environnement. Jamais de littéral inline "
-            "(secrets-hygiene.md).")
+            "max_cost_usd vaut pour le fournisseur anthropic seul : l'usage OpenAI "
+            "n'est pas converti en USD, un plafond serait sans effet.")
+    if provider == "anthropic":
+        key = anthropic_key()
+        if not key:
+            raise ValueError(KEY_MISSING)
+        providers = [(model or ANTHROPIC_DEFAULT_MODEL, key, ANTHROPIC_BASE_URL)]
+    else:
+        providers = _provider_keys()
+        if not providers:
+            raise ValueError(
+                "Aucune clé API trouvée. Définir OPENAI_API_KEY (et optionnellement "
+                "OPENROUTER_API_KEY) dans l'environnement. Jamais de littéral inline "
+                "(secrets-hygiene.md).")
+    spend = load_spend(spend_file) if (provider == "anthropic" and spend_file) else None
 
     plan = list(translation_plan(rows, langs, include_code, drifted=drifted))
     if smoke:
@@ -425,18 +405,10 @@ def run_translations(rows, langs, include_code, out_path, smoke, limit=None, dri
     # silent. Safe at the CSV layer: parity (FR_CONTAM) runs on RENDERED _en
     # notebooks (T4 pipeline, follow-up) not on the raw CSV, and sync drift is
     # keyed on src_hash (unchanged). The rows were excluded from the plan above.
-    verbatim = [r for r in rows if r.get("translate_policy", "").strip() == VERBATIM_POLICY]
+    # Les copies elles-mêmes sont dans translate_rows : la relève d'un lot
+    # pose la même chose (translate_batch.batch_collect).
+    verbatim = verbatim_copies(rows, langs)
     for r in verbatim:
-        fr_text = r.get("text_fr", "")
-        fr_hash = r.get("hash_fr") or cell_hash(fr_text)
-        # src_hash courant : la copie verbatim est cohérente avec le pivot
-        # actuel, donc on pose src_hash_<lang> = r["src_hash"] (#20836).
-        current_src_hash = r.get("src_hash", "")
-        for lang in langs:
-            r[f"text_{lang}"] = fr_text
-            r[f"hash_{lang}"] = fr_hash
-            if current_src_hash:
-                r[f"src_hash_{lang}"] = current_src_hash
         print(f"[verbatim] {r.get('notebook','').split('/')[-1]} "
               f"{r.get('cell_id','')[:8]} preserved (translate_policy=verbatim, "
               f"text_<lang> := text_fr, no LLM call)", file=sys.stderr)
@@ -447,6 +419,11 @@ def run_translations(rows, langs, include_code, out_path, smoke, limit=None, dri
         # (all cells verbatim): the resume-safe write_csv inside the plan loop
         # never runs in that case, so the copies would stay in memory only.
         write_csv(out_path, rows)
+
+    if spend is not None and cap_reached(spend, max_cost_usd):
+        print(f"[cap] plafond de dépense déjà atteint ({spend['cost_usd']:.4f} USD >= "
+              f"{max_cost_usd} USD) : aucun appel.", file=sys.stderr)
+        return 0, 0
 
     done = fails = 0
     for idx, lang in plan:
@@ -459,7 +436,18 @@ def run_translations(rows, langs, include_code, out_path, smoke, limit=None, dri
         ok = False
         for attempt, (model, key, base) in enumerate(providers):
             try:
-                out, dt, rt = translate_markdown(fr, lang, model, key, base)
+                if provider == "anthropic":
+                    out, dt, usage = translate_markdown_anthropic(fr, lang, model, key, base)
+                    rt = int(usage.get("output_tokens", 0) or 0)
+                    if spend is not None:
+                        record_usage(spend, usage, price_in, price_out)
+                        save_spend(spend_file, spend)
+                    if usage.get("stop_reason") != STOP_REASON_COMPLETE or not out.strip():
+                        raise ValueError(
+                            f"réponse tronquée ou vide (stop_reason={usage.get('stop_reason')}) "
+                            f": cellule laissée à traduire")
+                else:
+                    out, dt, rt = translate_markdown(fr, lang, model, key, base)
                 rows[idx][f"text_{lang}"] = out.strip()
                 rows[idx][f"hash_{lang}"] = cell_hash(rows[idx][f"text_{lang}"])
                 if current_src_hash:
@@ -487,7 +475,18 @@ def run_translations(rows, langs, include_code, out_path, smoke, limit=None, dri
             fails += 1
             print(f"  [FAIL] cell[{idx}]->{lang} all providers exhausted", file=sys.stderr)
         write_csv(out_path, rows)  # resume-safe : persiste après chaque cellule
+        if spend is not None and cap_reached(spend, max_cost_usd):
+            print(f"[cap] plafond de dépense atteint ({spend['cost_usd']:.4f} USD >= "
+                  f"{max_cost_usd} USD) : passe arrêtée, {total - done - fails} "
+                  f"traduction(s) restante(s).", file=sys.stderr)
+            break
         time.sleep(0.5)
+
+    if spend is not None:
+        print(f"[spend] {spend['calls']} appel(s), {spend['input_tokens']} jetons entrée, "
+              f"{spend['output_tokens']} jetons sortie, {spend['cost_usd']:.4f} USD "
+              f"(barème {price_in}/{price_out} USD par M jetons) -> {spend_file}",
+              file=sys.stderr)
 
     print(f"\n[done] {done} traduites, {fails} échecs -> {out_path}", file=sys.stderr)
     return done, fails
@@ -505,7 +504,30 @@ def main() -> int:
     ap.add_argument("--include-code", action="store_true",
                     help="traduit aussi les cellules code (défaut = markdown seul ; "
                          "la traduction des commentaires de code est un refinement T3)")
-    ap.add_argument("--model", default=DEFAULT_MODEL, help=f"modèle primaire (défaut {DEFAULT_MODEL})")
+    ap.add_argument("--model", default=None,
+                    help=f"modèle (défaut {DEFAULT_MODEL} ; {ANTHROPIC_DEFAULT_MODEL} avec "
+                         "--provider anthropic)")
+    # Fournisseur Anthropic et API Batch (#35372).
+    ap.add_argument("--provider", choices=("openai", "anthropic"), default="openai",
+                    help="fournisseur des appels (défaut openai ; anthropic = API Messages, "
+                         "clé ANTHROPIC_API_KEY en env, adresse explicite)")
+    ap.add_argument("--batch", choices=("submit", "status", "collect"), default=None,
+                    help="API Batch Anthropic, facturée à moitié prix (implique "
+                         "--provider anthropic) : submit dépose un lot puis s'arrête "
+                         "(appel payant : gate), status lit son état, collect relève ses "
+                         "résultats sans rien repayer")
+    ap.add_argument("--batch-state", default=None,
+                    help="fichier d'état du lot (défaut : <csv>.batch-state.json)")
+    ap.add_argument("--spend-file", default=None,
+                    help="compteur de dépense JSON : jetons facturés et coût USD "
+                         "(défaut : <csv>.spend.json)")
+    ap.add_argument("--max-cost-usd", type=float, default=None,
+                    help="plafond de dépense cumulée en USD : la passe s'arrête et aucun "
+                         "nouveau lot n'est déposé une fois atteint (défaut : aucun)")
+    ap.add_argument("--price-in", type=float, default=DEFAULT_PRICE_IN_USD_PER_MTOK,
+                    help="barème entrée, USD par million de jetons (valeur supposée)")
+    ap.add_argument("--price-out", type=float, default=DEFAULT_PRICE_OUT_USD_PER_MTOK,
+                    help="barème sortie, USD par million de jetons (valeur supposée)")
     ap.add_argument("--base-url", default=DEFAULT_BASE_URL, help="endpoint primaire")
     ap.add_argument("--max-cells", type=int, default=300,
                     help="cap dur du nombre de traductions par exécution (défaut 300, grain D "
@@ -515,6 +537,18 @@ def main() -> int:
                     help="[deprecated, alias de --max-cells] surcharge le cap si donné (backward "
                          "compat #10032). Préférer --max-cells.")
     args = ap.parse_args()
+
+    # --batch est l'API Batch Anthropic : le fournisseur et son modèle suivent.
+    if args.batch:
+        args.provider = "anthropic"
+    if args.model is None:
+        args.model = ANTHROPIC_DEFAULT_MODEL if args.provider == "anthropic" else DEFAULT_MODEL
+    # Le compteur de dépense lit l'usage rendu par l'API Messages : un plafond
+    # sur la voie OpenAI ne mesurerait rien.
+    if args.max_cost_usd is not None and args.provider != "anthropic":
+        ap.error("--max-cost-usd vaut pour --provider anthropic.")
+    if args.batch and args.out:
+        ap.error("--batch travaille sur le CSV du dépôt : --out ne s'applique pas.")
 
     # Cap effectif : --limit (deprecated alias) surcharge --max-cells sinon (grain D #10043).
     effective_cap = args.limit if args.limit is not None else args.max_cells
@@ -555,6 +589,12 @@ def main() -> int:
         print(f"[cap] --apply sera borné à {effective_cap} traductions (--max-cells) ; "
               f"{len(plan) - effective_cap} attendront une passe ultérieure.", file=sys.stderr)
 
+    spend_file = args.spend_file or (args.csv + ".spend.json")
+    batch_state = args.batch_state or (args.csv + ".batch-state.json")
+    if args.batch:
+        return run_batch_cli(args, rows, out_path, plan, effective_cap, batch_state,
+                             spend_file, enabled=ENABLED, langs=langs)
+
     if not args.apply:
         print("[dry-run] aucune mutation, aucun appel API. Passe --apply pour exécuter "
               "(gated par ENABLED).", file=sys.stderr)
@@ -573,10 +613,15 @@ def main() -> int:
         print("[GATED] TRANSLATE_ENABLED inactif. Le moteur T3 n'appelle pas l'API, "
               "ne mute rien. Activation CI-callable (sans monkeypatch) : "
               "`TRANSLATE_ENABLED=1 python translate_csv.py --csv x --apply` + clé "
-              "OPENAI_API_KEY env. GO user = umbrella #10038.", file=sys.stderr)
+              "OPENAI_API_KEY env (ANTHROPIC_API_KEY avec --provider anthropic). "
+              "GO user = umbrella #10038.", file=sys.stderr)
         return 0
 
-    return 0 if run_translations(rows, langs, args.include_code, out_path, args.smoke, effective_cap, drifted=drifted_pairs)[1] == 0 else 1
+    result = run_translations(rows, langs, args.include_code, out_path, args.smoke, effective_cap,
+                              drifted=drifted_pairs, provider=args.provider, model=args.model,
+                              spend_file=spend_file, max_cost_usd=args.max_cost_usd,
+                              price_in=args.price_in, price_out=args.price_out)
+    return 0 if result[1] == 0 else 1
 
 
 if __name__ == "__main__":

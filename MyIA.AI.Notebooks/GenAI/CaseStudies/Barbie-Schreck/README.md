@@ -24,6 +24,12 @@ Le principe général — les vitesses de lecture et comment les reconnaître da
 
 ## Approfondissements
 
+### Compter les messages, pas seulement les répliques
+
+La stratégie de base s’appuie sur la taille de l’historique. Dans une trace où chaque prise de parole ajoute une entrée, le message d’amorce et quatre répliques atteignent le seuil de cinq messages : le compteur ne signifie pas « cinq répliques d’agents ». Comparez la liste `repliques_du_duel`, alimentée par les réponses du groupe, à l’historique utilisé par la stratégie.
+
+La variante de capitulation recherche des mots dans la dernière réplique. Comparez « je me rends » à « je refuse de dire : je me rends » : la présence de la chaîne ne suffit pas à reconnaître l’intention.
+
 Aucun carnet de ce dossier ne porte de palier lettré : le parcours principal ci-dessus couvre tout ce qui s'exécute dans le dossier. Les approfondissements vivent dans le carnet lui-même, à ouvrir au moment où ils servent :
 
 - les **exemples guidés** — ajouter des contraintes de style, créer un troisième agent (l'Arbitre), arrêter le débat sur une capitulation — donnent des variantes directement réutilisables ; chacun est suivi de la lecture de son résultat et de sa limite ;

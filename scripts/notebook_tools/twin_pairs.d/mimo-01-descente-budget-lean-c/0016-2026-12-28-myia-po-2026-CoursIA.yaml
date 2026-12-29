@@ -1,0 +1,10 @@
+date: '2026-12-28'
+by: myia-po-2026:CoursIA
+python_sha: 374b29db0974c567bcd27e8ec02103691daa79f7
+csharp_sha: 56d68a4ab2fc6899ad5286129377f4e78b324693
+content_python_sha: 41fd62b377824de6c25871f622613a95e392caac03c0c64059487b70c9688c3a
+content_csharp_sha: 47c5631777b00e8e01659c57d69ea24e498ad13b1cc19c1274a74e29cff36ef4
+reason: 'fusion de main 8666d85a96 dans la tranche Verif : contenu de main #32401
+  (attestation 0015) conserve, liens VERIF de la cellule markdown 23 reecrits des
+  deux cotes, aucune cellule de code ni sortie touchee'
+audit_kind: manual

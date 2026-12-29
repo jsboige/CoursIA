@@ -1,0 +1,11 @@
+date: '2026-12-27'
+by: myia-ai-01:CoursIA-2
+python_sha: 7282fe02bb09f3d80cbd4027634135baf57026da
+csharp_sha: 4fcbe151668b9ce4ba94fb0974776e1c5fe187d4
+content_python_sha: c3a33f5a4f24860c924ea1a875b47a399637f4b9013d03697f718d091deb05dc
+content_csharp_sha: fbbea3445b42f4769f1ac967aa08a7a1a2efb16ffa3dc0d90353fb73a06557e5
+reason: 'Relecture des deux carnets et comparaison des sources au record du 2026-12-26
+  : seul le markdown de navigation a changé (Python cellules 0 et 31 ; C# cellule
+  0) pour les chemins ICT-14/ICT-15b et le nom Python ICT-15. Les cellules de code,
+  assertions, sorties et exercices sont inchangés ; aucune dérive de parité du contenu.'
+audit_kind: manual
