@@ -254,6 +254,8 @@ OPENAI_API_KEY=sk-...
 
 ### Dépendances Python
 
+Sous Linux et macOS, créez et activez d'abord un environnement virtuel (`python3 -m venv venv && source venv/bin/activate`) ou un env conda : voir [setup-linux-macos.md](../../../docs/reference/setup-linux-macos.md).
+
 ```bash
 pip install -r requirements.txt
 pip install -r requirements-audio.txt

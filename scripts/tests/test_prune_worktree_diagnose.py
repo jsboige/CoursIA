@@ -589,6 +589,109 @@ class TestLecturesEtContrat:
         assert isinstance(statut, pmw.WorktreeStatus)
 
 
+class TestGardeWorktreeImbrique35287:
+    """La garde des worktrees IMBRIQUES (#35287) : un verdict REMOVE dont
+    le chemin contient un worktree enregistre devient REFUSE.
+
+    Cas fondateur (28/12, passe de 03:17:02Z) : le parent
+    `D:/dev/CoursIA/.tmp/34019-symbolicai` a ete RETIRE alors que son
+    enfant `.tmp/35056-mgs-tsp` etait REFUSE (`pr_open:#35157`) dans la
+    meme passe -- `git worktree remove` ne bloque pas sur un contenu
+    ignore et a vide le dossier de l'enfant.
+    """
+
+    @staticmethod
+    def _statut(path, decision="REMOVE", motif=None):
+        return pd.WorktreeStatus(
+            path=path, branch="feature/x", is_current=False,
+            pr_state="MERGED" if decision == "REMOVE" else "OPEN",
+            pr_number=1, pr_url=None, ahead_count=0,
+            has_source_dirty=False, untracked_paths=[],
+            decision=decision, refusal_reason=motif)
+
+    def test_cas_fondateur_le_parent_devient_refuse(self):
+        parent = self._statut("D:/dev/CoursIA/.tmp/34019-symbolicai")
+        enfant = self._statut(
+            "D:/dev/CoursIA/.tmp/34019-symbolicai/.tmp/35056-mgs-tsp",
+            decision="REFUSE", motif="pr_open:#35157")
+        rendus = pd.refuse_nested_worktree_parents([parent, enfant])
+        assert rendus[0].decision == "REFUSE"
+        assert rendus[0].refusal_reason == (
+            "contains_nested_worktree:.tmp/35056-mgs-tsp")
+        # L'enfant garde SON motif : il dit mieux pourquoi il est protege.
+        assert (enfant.decision, enfant.refusal_reason) == (
+            "REFUSE", "pr_open:#35157")
+
+    def test_l_ordre_de_la_liste_ne_compte_pas(self):
+        enfant = self._statut(
+            "C:/ferme/p/.tmp/e", decision="REFUSE", motif="pr_open:#1")
+        parent = self._statut("C:/ferme/p")
+        pd.refuse_nested_worktree_parents([enfant, parent])
+        assert parent.decision == "REFUSE"
+        assert parent.refusal_reason == "contains_nested_worktree:.tmp/e"
+
+    def test_un_prefixe_de_chaine_n_est_pas_une_imbrication(self):
+        """`C:/ferme/wt` ne contient ni `C:/ferme/wt2` ni `C:/ferme/wt-bis` :
+        la comparaison est par segments, pas par prefixe de chaine."""
+        parent = self._statut("C:/ferme/wt")
+        voisins = [self._statut("C:/ferme/wt2"),
+                   self._statut("C:/ferme/wt-bis/.tmp/x")]
+        pd.refuse_nested_worktree_parents([parent, *voisins])
+        assert (parent.decision, parent.refusal_reason) == ("REMOVE", None)
+
+    def test_separateurs_et_casse_ne_masquent_pas_l_imbrication(self):
+        """`git worktree list --porcelain` ecrit des slash ; un appelant
+        peut rendre la forme native. Sous Windows la casse ne distingue
+        pas deux chemins qui designent le meme dossier."""
+        parent = self._statut("D:/dev/CoursIA/.tmp/parent")
+        enfant = self._statut("d:\\dev\\COURSIA\\.tmp\\parent\\.tmp\\enfant")
+        pd.refuse_nested_worktree_parents([parent, enfant])
+        assert parent.decision == "REFUSE"
+        assert parent.refusal_reason == "contains_nested_worktree:.tmp/enfant"
+
+    def test_chemins_egaux_et_segments_vides(self):
+        for autre in ("C:/ferme/wt", "C:/ferme/wt/", "C:/ferme/./wt"):
+            assert pd.nested_worktree_relative("C:/ferme/wt", autre) is None
+        parent = self._statut("C:/ferme/wt")
+        meme = self._statut("C:/ferme/wt/")
+        pd.refuse_nested_worktree_parents([parent, meme])
+        assert parent.decision == "REMOVE"
+
+    def test_seuls_les_verdicts_remove_sont_touches(self):
+        refuse = self._statut(
+            "C:/ferme/p", decision="REFUSE", motif="no_pr_match")
+        courant = self._statut(
+            "C:/ferme/main", decision="SKIP_CURRENT",
+            motif="current_worktree_not_removable")
+        sans_enfant = self._statut("C:/ferme/p/.tmp/e")
+        sous_le_courant = self._statut("C:/ferme/main/.tmp/e")
+        rendus = pd.refuse_nested_worktree_parents(
+            [refuse, courant, sans_enfant, sous_le_courant])
+        assert len(rendus) == 4
+        assert (refuse.decision, refuse.refusal_reason) == (
+            "REFUSE", "no_pr_match")
+        assert courant.decision == "SKIP_CURRENT"
+        assert (sans_enfant.decision, sans_enfant.refusal_reason) == (
+            "REMOVE", None)
+        assert (sous_le_courant.decision, sous_le_courant.refusal_reason) == (
+            "REMOVE", None)
+
+    def test_plusieurs_enfants_le_plus_court_est_cite(self):
+        parent = self._statut("C:/ferme/p")
+        enfants = [
+            self._statut("C:/ferme/p/.tmp/b/z"),
+            self._statut("C:/ferme/p/.tmp/a", decision="REFUSE",
+                         motif="no_pr_match"),
+        ]
+        pd.refuse_nested_worktree_parents([parent, *enfants])
+        assert parent.refusal_reason == "contains_nested_worktree:.tmp/a"
+
+    def test_sans_imbrication_rien_ne_bouge(self):
+        statuts = [self._statut("C:/ferme/a"), self._statut("C:/ferme/b")]
+        assert pd.refuse_nested_worktree_parents(statuts) is statuts
+        assert [s.decision for s in statuts] == ["REMOVE", "REMOVE"]
+
+
 if __name__ == "__main__":  # pragma: no cover
     import pytest
 
