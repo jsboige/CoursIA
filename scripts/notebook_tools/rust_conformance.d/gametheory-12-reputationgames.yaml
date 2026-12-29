@@ -135,12 +135,12 @@
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 28 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c30_text
-      description: "Sortie Rust de la cellule 29 (Python : cellule 31), texte identique au jumeau Python"
+      description: "Sortie Rust de la cellule 29 (Python : cellule 33), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 31
+          cell: 33
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -150,12 +150,12 @@
         csharp:
           absent: "Le carnet C# n'a pas de cellule de code à l'index 30 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c32_text
-      description: "Sortie Rust de la cellule 31 (Python : cellule 33), texte identique au jumeau Python"
+      description: "Sortie Rust de la cellule 31 (Python : cellule 35), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 33
+          cell: 35
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
