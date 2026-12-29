@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: fccae66f758a83203f60bc4c191ae7995128c545
+csharp_sha: 83a0a331e1505c3e94a8fab8a43790bac1a5cfe3
+content_python_sha: 696ede7a1c9d9a83b9482143048acf88d94166ce975c5067081c080c1793361b
+content_csharp_sha: 874e642c8a288dbdf389f37881c3c98d71340a75593f30e02ad68c5126ba2389
+rust_sha: 5b22ee4e4c0c26d2f1a0940d2f263fb1e15d58bd
+content_rust_sha: 2095c810c30130633db53d383e49e164f08f07cbce91fcb515ef5d8c4dcf0fdc
+reason: 'auto:nav_filter v2 — insertion canonique added-final-pointer de [Chaines-16-Invariance-Jauge-Groupe-Face-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb
+  (libellé « jumeau Rust », cellules 31) ; comparée exactement au blob attesté 4db431405d23
+  / contenu ac666c1b1798 (attestation scripts/notebook_tools/twin_pairs.d/chaines-16-invariance-jauge-groupe-face-c/0007-2026-12-25-myia-po-2025-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
