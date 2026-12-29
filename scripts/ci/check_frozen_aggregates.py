@@ -57,6 +57,11 @@ de tete chaque chemin supprime (formes complete et relative), remappe les
 deplacements attestés, et exige l'egalite exacte avec la version de base.
 Une suppression de cle sans fichier supprime correspondant reste rouge.
 
+**Exception du retri** (#35531) : un ecris qui ne fait que remettre les cles
+de la carte ``notebooks`` dans l'ordre canonique est excuse. Un renommage
+excuse ci-dessus peut laisser la baseline desordonnee (l'egalite de contenu
+ignore l'ordre) ; sans cette exception, aucune PR ne pourrait la reparer.
+
 Un meme deplacement se lit sous trois FORMES dans les agregats geles : le
 chemin complet depuis la racine du depot (cles de
 ``pedagogy_density_baseline.json``), le chemin relatif a la racine des
@@ -87,6 +92,7 @@ Codes de sortie
 ---------------
     0  aucun agrégat gelé n'est modifié par le diff, ou les seules
        modifications d'agrégat gelé sont des deplacements de cle attestés
+       ou un retri sans changement de contenu
     1  le diff modifie au moins un agrégat gelé au-dela de deplacements de
        cle attestés (déposer les entrées dans le dossier ``.d/`` à la place)
     2  la mesure a échoué (git n'a pas rendu de diff, ou le point de
@@ -581,6 +587,35 @@ def is_pure_move_or_deletion(base: str, head: str, repo: Path, path: str,
     return _retablit_la_base(head_obj, epuree, table)
 
 
+def is_canonical_resort(base: str, head: str, repo: Path, path: str,
+                        runner: Runner = run_subprocess) -> bool:
+    """True si l'ecris de ``path`` ne fait que TRIER la carte ``notebooks``.
+
+    Contenu egal des deux cotes, aucune cle repetee dans la version ``head``
+    et cles de la carte triees : ni entree ajoutee, ni valeur modifiee. Un
+    agregat sans carte ``notebooks``, un fichier illisible ou un ordre encore
+    faux n'excuse jamais.
+    """
+    base_text = show_at(base, path, repo, runner)
+    head_text = show_at(head, path, repo, runner)
+    if base_text is None or head_text is None:
+        return False
+
+    def sans_doublon(pairs: list[tuple[str, object]]) -> dict:
+        if len({k for k, _v in pairs}) != len(pairs):
+            raise ValueError("cle repetee")
+        return dict(pairs)
+
+    try:
+        head_obj = json.loads(head_text, object_pairs_hook=sans_doublon)
+        base_obj = json.loads(base_text)
+    except ValueError:  # JSONDecodeError en derive
+        return False
+    carte = head_obj.get("notebooks") if isinstance(head_obj, dict) else None
+    return (isinstance(carte, dict) and head_obj == base_obj
+            and list(carte) == sorted(carte))
+
+
 def verdict(base: str, head: str, repo: Path,
             runner: Runner = run_subprocess) -> tuple[str, int]:
     """Verdict complet borne au diff, avec l'exception du deplacement atteste.
@@ -609,7 +644,8 @@ def verdict(base: str, head: str, repo: Path,
                 "du diff ; la preuve par inversion n'est pas tentee, aucun "
                 "repli sur la pointe de la base.", EXIT_UNREADABLE)
     excused = [p for p in hits if is_pure_rename_move(ref, head, repo, p, attested, runner)
-               or is_pure_move_or_deletion(ref, head, repo, p, attested, deleted, runner)]
+               or is_pure_move_or_deletion(ref, head, repo, p, attested, deleted, runner)
+               or is_canonical_resort(ref, head, repo, p, runner)]
     real = [p for p in hits if p not in excused]
     if real:
         lines = ["VERDICT : FROZEN WRITE -- le diff écrit dans un agrégat gelé :"]
@@ -626,7 +662,8 @@ def verdict(base: str, head: str, repo: Path,
     return (f"VERDICT : CLEAN -- {len(changed)} fichier(s) dans le diff, "
             f"{len(excused)} ecriture(s) d'agregat gelé excusée(s) comme "
             f"deplacement de cle atteste (renommage) ou suppression de cle "
-            f"d'un fichier supprime ; {trace}.", EXIT_CLEAN)
+            f"d'un fichier supprime, ou retri sans changement de contenu ; "
+            f"{trace}.", EXIT_CLEAN)
 
 
 def self_test() -> int:

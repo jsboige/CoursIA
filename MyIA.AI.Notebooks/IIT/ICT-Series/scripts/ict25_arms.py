@@ -473,6 +473,25 @@ def _load_model(model_name: str = MODEL, gpu: int = 0):
     return model, tok
 
 
+class _DatasetEnDictionnaire:
+    """Conteneur de repli quand le paquet HF ``datasets`` est absent.
+
+    Le controle de bout en bout ne lit que ``dataset["prompt"]`` et
+    ``dataset["ground_truth"]`` : ce conteneur reproduit exactement ce
+    contrat, en pur Python. Il n'est jamais passe au GRPOTrainer (le run
+    est refuse tant que ``_ERREUR_DEPENDANCES_ENTRAINEMENT`` est pose).
+    """
+
+    def __init__(self, mapping):
+        self._colonnes = {cle: list(valeurs) for cle, valeurs in mapping.items()}
+
+    def __getitem__(self, colonne):
+        return list(self._colonnes[colonne])
+
+    def __len__(self):
+        return len(next(iter(self._colonnes.values()))) if self._colonnes else 0
+
+
 def build_dataset(system_prompt: str, signal: str):
     """Construit le dataset few-shot 1-digit additions (36 prompts = 12 paires x 3).
 
@@ -488,10 +507,19 @@ def build_dataset(system_prompt: str, signal: str):
         # Garde-fou -- ne devrait pas arriver avec ARM_CONFIGS, mais evite une
         # ValueError silencieuse si un nouveau bras laisse tout vide.
         prompts = [f"Combien font {p} ?" for p, _ in PAIRS] * 3
-    return datasets.Dataset.from_dict({
+    donnees = {
         "prompt": prompts,
         "ground_truth": [g for _, g in PAIRS] * 3,
-    })
+    }
+    module_datasets = globals().get("datasets")
+    if module_datasets is not None and hasattr(module_datasets, "Dataset"):
+        return module_datasets.Dataset.from_dict(donnees)
+    # Sans le paquet HF `datasets` (CI sans GPU), `import datasets` lie le
+    # paquet-espace du depot `scripts/datasets/` (sans __init__.py) : l'import
+    # reussit, `Dataset` n'existe pas, et l'except ImportError de l'import
+    # tolerant ne tire jamais. Le controle de bout en bout n'a besoin que du
+    # contrat colonne -> liste, reproduit par _DatasetEnDictionnaire.
+    return _DatasetEnDictionnaire(donnees)
 
 
 # === Reward functions par bras ===

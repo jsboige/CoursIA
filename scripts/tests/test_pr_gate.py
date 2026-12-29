@@ -3033,6 +3033,44 @@ def test_post_check_run_still_posts_on_real_failure(monkeypatch):
     assert len(posted) == 1, "a real FAIL verdict must still be POSTed"
 
 
+def test_post_check_run_skipped_on_platform_canary_verdict(monkeypatch):
+    """#35212 -- a delivery-canary FAIL is a platform-state verdict, not a
+    content failure: POSTing it writes a run-less ``PR gate`` check-run on
+    the head that masks any later run-backed PASS of the same head (GitHub
+    ANDs same-named checks; neither re-run nor PATCH lifts it). The harness
+    must skip the POST entirely, as it does for DWELL (#21543)."""
+    posted = []
+    monkeypatch.setattr(
+        pr_gate, "post_check_run",
+        lambda *a, **k: posted.append((a, k)),
+    )
+    args = types.SimpleNamespace(
+        post_check_run=True, repo="o/r", sha="deadbeef", self_name="PR gate",
+    )
+    pr_gate._maybe_post_check_run(
+        args, 1,
+        "FAIL -- platform did not deliver: no always-on check observed "
+        "(expected one of: Always-on guards). A settled set with none of "
+        "the always-on workflows means CI was never created for this PR (#9858).",
+    )
+    assert posted == [], "canary verdict must never be POSTed as a check-run"
+
+
+def test_canary_detection_requires_the_fail_form():
+    """#35212 guard, other side: only the emitter's FAIL form plus the
+    ``platform did not deliver`` prefix counts -- a FAIL merely mentioning
+    delivery, or a PASS carrying the phrase, is not a canary verdict."""
+    assert pr_gate._is_platform_canary_message(
+        "FAIL -- platform did not deliver: no always-on check observed"
+    )
+    assert not pr_gate._is_platform_canary_message(
+        "FAIL -- failing checks: Lean CI (delivery delayed upstream)"
+    )
+    assert not pr_gate._is_platform_canary_message(
+        "PASS -- all checks green, platform did not deliver anything extra"
+    )
+
+
 def test_the_two_surfaces_render_the_same_text(tmp_path, monkeypatch):
     """One builder, two surfaces: acceptance 1 asks the summary to name the
     cause "the same as the log", and the only durable way to keep that true
