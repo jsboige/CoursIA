@@ -38,7 +38,7 @@ import Bayesian.InformationNoisy
     Toute valeur de ce module vaut donc 100 fois la valeur en euros. -/
 def benchForagePetrolier : NoisyProblem where
   nS := 2
-  nA := 2
+  nA := 1
   nX := 1
   p := fun s x =>
     if s.val = 0 then (if x.val = 0 then 27 else 3)
@@ -52,7 +52,7 @@ def benchForagePetrolier : NoisyProblem where
     ce qui permet de certifier le zero par le theoreme et non par evaluation. -/
 def benchForageNonInformatif : NoisyProblem where
   nS := 2
-  nA := 2
+  nA := 1
   nX := 1
   p := fun s x =>
     if s.val = 0 then (if x.val = 0 then 3 else 3)
@@ -134,6 +134,24 @@ theorem benchForageNonInformatif_evsiNet :
 theorem benchForageNonInformatif_valueNoisyPerfect :
     valueNoisyPerfect benchForageNonInformatif = 11800000 := by decide
 
+/-! ## Cardinalité : le nombre d'actions et de réalisations est celui du contrat
+
+`nA` et `nX` sont des indices maximaux (`Fin (n + 1)`), pas des comptes : le
+contrat JSON porte deux actions et deux signaux, donc `nA + 1 = 2` et
+`nX + 1 = 2`. Le test Python `test_cardinalite_des_instances_du_banc` garde
+la même propriété côté adaptateur ; ces deux théorèmes la certifient côté
+Lean, là où le défaut (`nA := 2`, soit trois actions) était invisible aux
+valeurs, car la troisième action copiée de la dernière ne change pas le
+maximum. -/
+
+theorem benchForagePetrolier_cardinalite :
+    benchForagePetrolier.nA + 1 = 2 ∧ benchForagePetrolier.nX + 1 = 2 := by
+  decide
+
+theorem benchForageNonInformatif_cardinalite :
+    benchForageNonInformatif.nA + 1 = 2 ∧ benchForageNonInformatif.nX + 1 = 2 := by
+  decide
+
 /-! ## Ancres d'axiomes
 
 Aucun `sorryAx`, aucun `native_decide`, aucun `Classical.choice`. -/
@@ -149,3 +167,5 @@ Aucun `sorryAx`, aucun `native_decide`, aucun `Classical.choice`. -/
 #print axioms benchForageNonInformatif_evsiRaw_decide
 #print axioms benchForageNonInformatif_evsiNet
 #print axioms benchForageNonInformatif_valueNoisyPerfect
+#print axioms benchForagePetrolier_cardinalite
+#print axioms benchForageNonInformatif_cardinalite

@@ -1,0 +1,11 @@
+date: '2026-12-28'
+by: claude-cloud:hors-flotte
+python_sha: 398cb5a9a64c748f1e4110b342c8d1e46ca8304a
+csharp_sha: 8d78ff6de90f4231463f61f47b5c169e490362ad
+content_python_sha: 12c8d367768adb5944bbc5888d376ae2c5e1266f1103fbabc775c13ddce3b970
+content_csharp_sha: d3aa72588c9aefb7efaeb1802bac4b7a9a1e17087a65dc6dc93052e6a6a4229b
+rust_sha: f00cc7e9320c69ed6a44e1cfd60f57cda0768e16
+content_rust_sha: 9f1ee2c36a261c11545a65897cbf7f5ec783edea468033d353ba6d51402828e9
+reason: 'Prose Markdown seulement : nature de l''ecart owlrl/reasonable (SW-13) et
+  portee de PYTHONNET_PYDLL (RAG-04b), aucune cellule de code ni sortie modifiee.'
+audit_kind: manual

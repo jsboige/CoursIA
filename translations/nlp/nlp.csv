@@ -3787,7 +3787,7 @@ MyIA.AI.Notebooks/NLP/NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb,fin-loin-nl
 
 - **Lectures** : Jurafsky & Martin, *Speech and Language Processing*, ch. « N-gram Language Models » (lissage et perplexité, jusqu'au Kneser-Ney interpolé) ; Manning & Schütze, *Foundations of Statistical Natural Language Processing*, ch. 6.
 - **Dans le dépôt** : [NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb](NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb) (lemmatiser avant d'estimer : moins de types, moins de zéros) ; la série `RAG-et-Memoire-Semantique`, pour prolonger l'étude des modèles de recherche.",,,,,,,,cb7913273eb688d5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb,nav39635fec,markdown,fr,0b6173a2289a7255,"**Navigation** : [<< Précédent — 04. Grammaires PCFG et parsing CYK](NLP-04-PCFG_CYK_Parsing-Python.ipynb) | [04 — version C#](NLP-04-PCFG_CYK_Parsing-CSharp.ipynb) | [Index de la série](README.md) | **05 (ce notebook)** | [Approfondissement — 05b. Génération jointe en diffusion discrète](NLP-05b-Joint-Discrete-Diffusion-Python.ipynb) | [Suivant — 06. Recherche d'information (TF-IDF, BM25) >>](06-Recherche-Information-TFIDF-BM25.ipynb)",,,,,,,,0b6173a2289a7255,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb,nav39635fec,markdown,fr,a80f5ad68f2d3306,"**Navigation** : [<< Précédent — 04. Grammaires PCFG et parsing CYK](NLP-04-PCFG_CYK_Parsing-Python.ipynb) | [04 — version C#](NLP-04-PCFG_CYK_Parsing-CSharp.ipynb) | [Index de la série](README.md) | **05 (ce notebook)** | [Approfondissement — 05b. Génération jointe en diffusion discrète](NLP-05b-Joint-Discrete-Diffusion-Python.ipynb) | [Suivant — 06. Recherche d'information (TF-IDF, BM25) >>](NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb)",,,,,,,,a80f5ad68f2d3306,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb,fin-verif-nlp-0,markdown,fr,ba113d083fa1838e,"## Vérifiez votre compréhension
 
 1. Avant tout entraînement, le CRF from scratch est « prouvé avant d'être utilisé » : quelles sont les deux vérifications instrumentaires ?
@@ -4889,8 +4889,8 @@ MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb,fin-loin-nlp-1,markdown,fr,0e18206143
 
 - **Lectures** : Rabiner 1989, « A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition » ; Jurafsky & Martin, ch. « Sequence Labeling » et l'annexe HMM.
 - **Dans le dépôt** : [NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb](NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb) — le même treillis et le même Viterbi, paramétrisation discriminative cette fois ; [NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb](NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb) pour le même contraste MLE/lissage.",,,,,,,,0e18206143643868,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,4b3109d8,markdown,fr,f5e936f5b22e0885,"# 08 — word2vec from scratch : CBOW, skip-gram et échantillonnage négatif
-**Navigation** : [<< Précédent — 07. Vecteurs de mots (cooccurrence, PPMI, SVD)](NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb) | [Index de la série](README.md) | **08 (ce notebook)** | [Suivant — 09. fastText (subwords) >>](09-FastText-Subword-Vectors.ipynb)
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,4b3109d8,markdown,fr,2d797f51bf3d8f10,"# 08 — word2vec from scratch : CBOW, skip-gram et échantillonnage négatif
+**Navigation** : [<< Précédent — 07. Vecteurs de mots (cooccurrence, PPMI, SVD)](NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb) | [Index de la série](README.md) | **08 (ce notebook)** | [Suivant — 09. fastText (subwords) >>](NLP-09-FastText-Subword-Vectors-Python.ipynb)
 
 Ce carnet implémente **word2vec** — l'algorithme qui a popularisé les **vecteurs de mots denses** — **de zéro**, avec le forward, la perte et le **gradient analytique** calculés à la main en C#.
 
@@ -4898,17 +4898,17 @@ Suite directe du carnet **07** : là où celui-ci factorisait la matrice de co-o
 
 **CPU-only, déterministe** (seed fixée), aucune clé API.
 
-**Version jumelle** : [Python](08-Word2Vec-CBOW-SkipGram.ipynb).
+**Version jumelle** : [Python](NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb).
 
 **Objectifs** : calculer et vérifier les gradients CBOW et skip-gram, entraîner et examiner des voisinages.  
 **Prérequis** : C#, algèbre linéaire et probabilités. **Durée** : 90 minutes.
 
 Le générateur C# diffère de NumPy : les voisinages et les trajectoires numériques peuvent différer malgré la même graine conceptuelle et le même protocole.
-",,,,,,,,f5e936f5b22e0885,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,121b74ec,markdown,fr,9e752195f39ce8fc,"## 1. Le corpus et le vocabulaire
+",,,,,,,,2d797f51bf3d8f10,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,121b74ec,markdown,fr,9e752195f39ce8fc,"## 1. Le corpus et le vocabulaire
 
 Un corpus français **miniature et synthétique** (même motif que le carnet 05 : provenance explicite, pas de donnée externe). Il est construit pour que la structure sémantique soit **visible** : quelques champs lexicaux (royauté, animaux, fruits, mouvement) répétés de façon régulière, si bien que des paires comme `roi/reine` ou `pomme/poire` co-occurrent de manière parallèle.",,,,,,,,9e752195f39ce8fc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,eab88cc6,code,fr,1fd5421b4b8de218,"#r ""nuget: MathNet.Numerics, 5.0.0""
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,eab88cc6,code,fr,1fd5421b4b8de218,"#r ""nuget: MathNet.Numerics, 5.0.0""
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -4927,7 +4927,7 @@ var vocab=tokens.Distinct().OrderBy(x=>x,StringComparer.Ordinal).ToArray();
 var word2id=vocab.Select((w,i)=>(w,i)).ToDictionary(x=>x.w,x=>x.i); int V=vocab.Length,D=16;
 Console.WriteLine($"".NET {Environment.Version} | MathNet {typeof(Normal).Assembly.GetName().Version}"");
 Console.WriteLine($""tokens : {tokens.Length} | vocabulaire : {V} | {string.Join("", "",vocab)}"");",,,,,,,,1fd5421b4b8de218,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,ebaa8d11,markdown,fr,969f542496972b5f,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,ebaa8d11,markdown,fr,969f542496972b5f,"### Lecture du résultat
 
 98 tokens pour 36 mots de vocabulaire : chaque mot n'apparaît qu'environ 2,7 fois en moyenne. C'est le compromis assumé d'un corpus miniature — assez riche pour porter quatre champs lexicaux (royauté, équidés, petits animaux, fruits) avec une structure de substitution régulière, assez petit pour s'entraîner en secondes et s'inspecter à l'œil nu.
 
@@ -4938,10 +4938,10 @@ Deux conséquences à garder pour la suite :
 
 La faible fréquence moyenne a une conséquence directe sur l'apprentissage : avec moins de trois occurrences par mot, chaque vecteur n'est estimé qu'à partir de très peu de contextes, donc bruité — c'est précisément ce que l'exercice 3 fait mesurer (rareté et stabilité entre deux entraînements).
 ",,,,,,,,969f542496972b5f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,4e948a78,code,fr,2ca0fb4e0d74edc8,"var pairs=new List<(int[] Ctx,int Tgt)>();
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,4e948a78,code,fr,2ca0fb4e0d74edc8,"var pairs=new List<(int[] Ctx,int Tgt)>();
 for(int i=0;i<tokens.Length;i++) { var ctx=Enumerable.Range(Math.Max(0,i-2),Math.Min(tokens.Length,i+2)-Math.Max(0,i-2)).Where(j=>j!=i).Select(j=>word2id[tokens[j]]).ToArray(); if(ctx.Length>0) pairs.Add((ctx,word2id[tokens[i]])); }
 Console.WriteLine($""Paires : {pairs.Count} ; paire 4 : [{string.Join("", "",pairs[3].Ctx)}] → {pairs[3].Tgt}"");",,,,,,,,2ca0fb4e0d74edc8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,6b47f85d,markdown,fr,fd646beb7990004d,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,6b47f85d,markdown,fr,fd646beb7990004d,"### Lecture du résultat
 
 Décodons l'exemple : `([28, 24, 8], 18)` se lit « contexte [roi, porte, couronne] -> cible la » — le token `la` (indice 18) est le 4e mot du corpus (« le roi porte **la** couronne… »). La fenêtre `window=2` est **asymétrique** : elle couvre `range(i-2, i+2)` hors `i`, soit 2 mots à gauche et 1 seul à droite. D'où 3 mots de contexte pour cette position, pas 4.
 
@@ -4949,7 +4949,7 @@ Deux détails de construction à voir une fois :
 
 - **98 paires pour 98 tokens** : chaque token engendre exactement une paire, y compris le premier (sa fenêtre tronquée à `range(0, 2)` garde le mot 1) et le dernier. Le contexte moyen fait juste sous 3 mots, la fenêtre n'étant pleine qu'à distance 2 des extrémités du corpus.
 - **La tokenisation ignore les fins de phrase** : `str.split()` coupe sur tout blanc, `\n` compris — les fenêtres traversent les frontières de phrases. Le dernier contexte de « le trone » contient le `la` de la phrase suivante. Sur un vrai corpus on segmenterait par phrase ; ici la structure parallèle rend le raccord peu coûteux, mais c'est un choix à connaître.",,,,,,,,fd646beb7990004d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,6608eb75,markdown,fr,98a43dc355f34bb5,"## 2. CBOW from scratch
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,6608eb75,markdown,fr,98a43dc355f34bb5,"## 2. CBOW from scratch
 
 **CBOW** (*Continuous Bag of Words*) prédit le **mot central** depuis son **contexte**. Le modèle linéaire :
 
@@ -4957,7 +4957,7 @@ MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,6608eb75,markdown,f
 - **Sortie** : un score par mot du vocabulaire, `score_j = W'_j . h + b'_j`, puis un **softmax** qui donne `P(mot | contexte)`.
 
 La matrice d'entrée `W` (une ligne par mot) est **le vecteur de mot** qu'on cherche à apprendre. Le softmax calcule des scores sur tout le vocabulaire. L'échantillonnage négatif de la section 6 change l'objectif et ne score qu'un petit échantillon, même si notre implémentation conserve des mises à jour denses.",,,,,,,,98a43dc355f34bb5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,765ddd80,code,fr,a8fadc2fd6b44fa9,"record Grad(double[,] W,double[,] Wp,double[] B,double[] Bp);
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,765ddd80,code,fr,a8fadc2fd6b44fa9,"record Grad(double[,] W,double[,] Wp,double[] B,double[] Bp);
 class WordModel {
     public int V,D; public double[,] W,Wp; public double[] B,Bp;
     public WordModel(int v,int d,Normal normal) { V=v;D=d; W=new double[V,D];Wp=new double[V,D];B=new double[D];Bp=new double[V]; for(int i=0;i<V;i++) for(int j=0;j<D;j++) W[i,j]=normal.Sample(); for(int i=0;i<V;i++) for(int j=0;j<D;j++) Wp[i,j]=normal.Sample(); }
@@ -4989,13 +4989,13 @@ class WordModel {
 }
 var model=new WordModel(V,D,normal);
 Console.WriteLine($""Perte initiale CBOW : {model.Cbow(pairs[3].Ctx,pairs[3].Tgt).Item1:F6} ; ln(V)={Math.Log(V):F6}"");",,,,,,,,a8fadc2fd6b44fa9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,d4081d0b,markdown,fr,70ac6ff432c3e04c,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,d4081d0b,markdown,fr,70ac6ff432c3e04c,"### Lecture du résultat
 
 La perte initiale de la quatrième paire vaut **3,626**, proche de `ln(36) = 3,584` : avec de petits poids initiaux, les logits de sortie restent faibles et le softmax rend une distribution presque uniforme sur les 36 mots, dont la cross-entropie vaut justement `ln(36)`. C'est un contrôle utile pour cette initialisation, pas une garantie générale sur toute distribution initiale. Les générateurs C# et NumPy diffèrent, donc la valeur exacte peut varier d'un jumeau à l'autre.
 
 Ce chiffre porte sur **une seule** paire, mesurée avant toute mise à jour. La moyenne de la première époque, affichée à la cellule d'entraînement, est plus basse parce qu'elle moyenne les 98 pertes relevées au fil de l'époque, chacune juste avant sa propre mise à jour : toutes sauf la première sont donc mesurées sur un modèle déjà partiellement entraîné. Les deux nombres ne mesurent pas la même chose et ne se comparent pas directement.
 ",,,,,,,,70ac6ff432c3e04c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,6c1f7c36,code,fr,9a09968c98c8264b,"double CheckGradient(Func<(double,Grad)> evaluate) {
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,6c1f7c36,code,fr,9a09968c98c8264b,"double CheckGradient(Func<(double,Grad)> evaluate) {
     var analytic=evaluate().Item2; double max=0,eps=1e-5;
     void Check(ref double x,double expected) {double old=x; x=old+eps;double plus=evaluate().Item1; x=old-eps;double minus=evaluate().Item1;x=old;max=Math.Max(max,Math.Abs(expected-(plus-minus)/(2*eps)));}
     for(int i=0;i<V;i++) for(int j=0;j<D;j++){Check(ref model.W[i,j],analytic.W[i,j]);Check(ref model.Wp[i,j],analytic.Wp[i,j]);}
@@ -5005,16 +5005,16 @@ double errInit=CheckGradient(()=>model.Cbow(pairs[3].Ctx,pairs[3].Tgt));
 double errRepeat=CheckGradient(()=>model.Cbow(new[]{0,0,1},1));
 if(errInit>1e-4 || errRepeat>1e-4) throw new Exception(""Gradient CBOW incorrect"");
 Console.WriteLine($""CBOW : {2*V*D+D+V} paramètres, erreur max {errInit:E3}; contexte répété {errRepeat:E3}"");",,,,,,,,9a09968c98c8264b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,ab379070,markdown,fr,187542ab587a896d,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,ab379070,markdown,fr,187542ab587a896d,"### Lecture du résultat
 
 Les différences finies contrôlent les **1 204 paramètres** du modèle avant entraînement : `W` et `W'` contribuent chacun `V × D = 36 × 16 = 576` composantes, `b` en ajoute 16 et `b'` 36, soit `2 × 576 + 16 + 36 = 1 204`. Chacune est perturbée deux fois (`+eps`, `-eps`, avec `eps = 1e-5`), donc chaque appel représente 2 408 évaluations du forward. L'écart maximal mesuré, **4,53·10⁻¹¹**, reste plus de six ordres de grandeur sous la tolérance `1e-4` fixée dans le code — un ordre qui n'est pas fortuit : le plancher d'arrondi des différences centrées vaut environ `ε/eps ≈ 2·10⁻¹¹` à ce pas.
 
 Le second contrôle porte sur un contexte où un mot se répète : il vérifie que la ligne d'entrée recevant deux contributions accumule bien les deux tiers du gradient de `h`, et non une simple affectation. Cet accord porte sur ces fixtures et tolérances : il corrobore le gradient sans constituer une preuve sur toutes les entrées.
 ",,,,,,,,187542ab587a896d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,13630170,markdown,fr,cca095bf95169407,"## 3. Skip-gram from scratch
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,13630170,markdown,fr,cca095bf95169407,"## 3. Skip-gram from scratch
 
 Skip-gram prédit chaque mot du contexte à partir du vecteur du mot central. La perte additionne une cross-entropie par voisin. En CBOW, `W` est mise à jour sur les mots du contexte, tandis que `W'` reçoit les gradients des sorties ; en skip-gram la ligne d'entrée du centre reçoit la somme des contributions. La qualité des mots rares dépend des données et de l'entraînement, sans supériorité universelle garantie.",,,,,,,,cca095bf95169407,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,05b78b4e,code,fr,8fb82490e510ec50,"var sgLoss=model.Skipgram(pairs[3].Tgt,pairs[3].Ctx).Item1;
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,05b78b4e,code,fr,8fb82490e510ec50,"var sgLoss=model.Skipgram(pairs[3].Tgt,pairs[3].Ctx).Item1;
 Console.WriteLine($""Skip-gram : perte et gradient définis ; perte de la paire 4 = {sgLoss:F6}"");
 // Fixture extrême, sans changer le générateur ni le modèle destiné à l'entraînement.
 var fixture=new WordModel(2,1,new Normal(0,0.1,new Random(9)));fixture.W[0,0]=1;fixture.W[1,0]=0;fixture.Wp[0,0]=0;fixture.Wp[1,0]=0;fixture.B[0]=0;fixture.Bp[0]=0;fixture.Bp[1]=-30;
@@ -5022,16 +5022,16 @@ var (extreme,extGrad)=fixture.Cbow(new[]{0,0},1);double eps=1e-5;fixture.Bp[1]=-
 var (skipExtreme,skipGrad)=fixture.Skipgram(0,new[]{1,1});fixture.Bp[1]=-30+eps;double sp=fixture.Skipgram(0,new[]{1,1}).Item1;fixture.Bp[1]=-30-eps;double sm=fixture.Skipgram(0,new[]{1,1}).Item1;
 if(!double.IsFinite(extreme) || Math.Abs(extGrad.Bp[1]-(plus-minus)/(2*eps))>1e-7 || Math.Abs(skipGrad.Bp[1]-(sp-sm)/(2*eps))>1e-7) throw new Exception(""Fixture extrême incorrecte"");
 Console.WriteLine($""Logits extrêmes et répétitions : CBOW gradient {extGrad.Bp[1]:F6} ; skip-gram {skipGrad.Bp[1]:F6}"");",,,,,,,,8fb82490e510ec50,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,547344f0,markdown,fr,6b7adee3eaeb10aa,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,547344f0,markdown,fr,6b7adee3eaeb10aa,"### Lecture du résultat
 
 La première ligne donne la perte skip-gram de la quatrième paire : **10,665**. Celle-ci somme une cross-entropie par mot du contexte, et la paire 4 en a trois (`[roi, porte, couronne]`) : à l'initialisation, chaque terme vaut presque `ln(36)`, d'où un total attendu d'environ `3 × ln(36) ≈ 10,75` — la valeur mesurée s'en tient proche, ce qui confirme que les trois termes sont bien accumulés, répétitions comprises.
 
 La seconde ligne porte sur la fixture extrême (`Bp[1] = -30`) : la sigmoïde y est saturée, donc le gradient de `Bp[1]` vaut environ **-1** en CBOW (une seule cross-entropie) et **-2** en skip-gram avec le contexte `[1, 1]` (deux contributions identiques), exactement ce que valident les différences finies. L'entraînement softmax de ce modèle n'est pas réalisé ici ; en CBOW, ce sont les lignes d'entrée du contexte qui sont mises à jour, pas celle de la cible du seul fait qu'elle est cible.
 ",,,,,,,,6b7adee3eaeb10aa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,dbf5164e,markdown,fr,3eb7ff990d0f6d95,"### Exercice 1 — Vérifier le gradient skip-gram
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,dbf5164e,markdown,fr,3eb7ff990d0f6d95,"### Exercice 1 — Vérifier le gradient skip-gram
 
 Écrivez la vérification numérique pour `W[tgt]`, `Wp`, `b` et `bp`. Le paramètre `provider` permet de tester à la fois le gradient réel et un gradient délibérément perturbé : une réponse constante ne suffit pas.",,,,,,,,3eb7ff990d0f6d95,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,d8f29ab8,code,fr,0b207b419833a3a8,"// Exercice 1 : vérifier numériquement le gradient du skip-gram fourni.
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,d8f29ab8,code,fr,0b207b419833a3a8,"// Exercice 1 : vérifier numériquement le gradient du skip-gram fourni.
 bool? VerifierSkipgram(int tgt,int[] ctx,Func<int,int[],(double,Grad)> provider) {
     // TODO : différences finies pour W[tgt], Wp, B, Bp.
     return null;
@@ -5040,11 +5040,11 @@ bool? VerifierSkipgram(int tgt,int[] ctx,Func<int,int[],(double,Grad)> provider)
 var ex1=VerifierSkipgram(pairs[3].Tgt,pairs[3].Ctx,model.Skipgram);
 if(ex1==null) Console.WriteLine(""Exercice 1 à compléter"");
 else Console.WriteLine(ex1==true && VerifierSkipgram(pairs[3].Tgt,pairs[3].Ctx,Perturbe)==false ? ""Fixtures gradient validées"" : ""Réponse incorrecte"");",,,,,,,,0b207b419833a3a8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,6121a41d,markdown,fr,8fc95c0797a50aa4,"## 4. Entraînement CBOW + courbe de perte
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,6121a41d,markdown,fr,8fc95c0797a50aa4,"## 4. Entraînement CBOW + courbe de perte
 
 La descente de gradient parcourt les paires une à une (`lr = 0,05`) : chaque paire produit un gradient appliqué immédiatement, il n'y a pas de mini-batch. Les paires sont mélangées à chaque époque (`Permutation`) pour décorréler les mises à jour successives. Nous mesurons la perte moyenne sur 60 époques, soit 60 × 98 = 5 880 mises à jour au total ; sa baisse n'est pas garantie pour tout pas ou tout corpus.
 ",,,,,,,,8fc95c0797a50aa4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,54dac715,code,fr,7fbf8e409e50c62c,"int[] Permutation(int n,Random random) {var a=Enumerable.Range(0,n).ToArray();for(int i=n-1;i>0;i--){int j=random.Next(i+1);(a[i],a[j])=(a[j],a[i]);}return a;}
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,54dac715,code,fr,7fbf8e409e50c62c,"int[] Permutation(int n,Random random) {var a=Enumerable.Range(0,n).ToArray();for(int i=n-1;i>0;i--){int j=random.Next(i+1);(a[i],a[j])=(a[j],a[i]);}return a;}
 var losses=new List<double>();
 for(int epoch=0;epoch<60;epoch++) {double total=0;foreach(int i in Permutation(pairs.Count,rng)){var pair=pairs[i];var (loss,g)=model.Cbow(pair.Ctx,pair.Tgt);model.Update(g,0.05);total+=loss;}losses.Add(total/pairs.Count);}
 Console.WriteLine($""CBOW perte moyenne : {losses[0]:F6} → {losses[^1]:F6} ; 60 époques, lr=0,05"");
@@ -5054,38 +5054,38 @@ for(int j=0;j<=5;j++){double y=top+height-j*height/5;svg.Append($""<line x1='{F(
 for(int j=0;j<=6;j++){double x=left+j*width/6;svg.Append($""<text x='{F(x)}' y='320' text-anchor='middle' font-size='12'>{j*10}</text>"");}
 svg.Append(""<path d='M70 50 V300 H710' fill='none' stroke='black'/><text x='70' y='42' font-size='12'>perte moyenne (cross-entropie)</text><text x='390' y='345' text-anchor='middle' font-size='12'>époque</text>"");
 var points=string.Join("" "",losses.Select((v,i)=>$""{F(left+(i+1)*width/60)},{F(top+height-v/ymax*height)}""));svg.Append($""<polyline points='{points}' fill='none' stroke='#2465a8' stroke-width='2'/><line x1='540' y1='352' x2='560' y2='352' stroke='#2465a8' stroke-width='2'/><text x='566' y='356' font-size='12'>CBOW</text></svg>"");display(new PlotSvg(svg.ToString()));",,,,,,,,7fbf8e409e50c62c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,6ed6bfdc,markdown,fr,df582c4e4ce83ce4,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,6ed6bfdc,markdown,fr,df582c4e4ce83ce4,"### Lecture du résultat
 
 La perte moyenne CBOW passe de **3,539 à 0,602** sur 60 époques à `lr = 0,05`, soit 5 880 mises à jour (60 × 98 paires), et la courbe SVG « Convergence CBOW » montre cette baisse sur cette exécution. Une cross-entropie résiduelle de 0,602 correspond à une perplexité de `e^0,602 ≈ 1,83` : sur ce corpus, le contexte désigne presque le mot à prédire, et le modèle finit par s'en approcher.
 
 Deux limites de lecture. La perte affichée est une perte d'**entraînement** : le carnet ne découpe pas d'ensemble de test, donc la baisse mesure l'ajustement au corpus, pas une généralisation. Et l'ordre des 98 paires change à chaque époque : la courbe dépend de la graine, pas seulement du pas, et sa forme n'est garantie ni pour un autre pas ni pour un autre corpus.
 ",,,,,,,,df582c4e4ce83ce4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,c7cc7a41,markdown,fr,2c5eb24b2efd0fad,"## 5. Les vecteurs ont-ils une structure ?
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,c7cc7a41,markdown,fr,2c5eb24b2efd0fad,"## 5. Les vecteurs ont-ils une structure ?
 
 Le test de la qualité d'un espace de vecteurs : les **mots proches sémantiquement** doivent être **proches géométriquement**. On mesure la similarité par le **cosinus** des lignes de `W` (les vecteurs de mots appris) : il vaut 1 pour deux vecteurs colinéaires et ne dépend pas de leur norme, contrairement à la distance euclidienne qu'une norme élevée fausserait. Deux sondes suivent : les plus proches voisins de quelques mots, puis des analogies du type `a - b + c`.
 ",,,,,,,,2c5eb24b2efd0fad,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,8505174d,code,fr,7ae0c7eba317caa7,"double Cosine(double[] a,double[] b) {double dot=0,na=0,nb=0;for(int i=0;i<a.Length;i++){dot+=a[i]*b[i];na+=a[i]*a[i];nb+=b[i]*b[i];}return dot/(Math.Sqrt(na)*Math.Sqrt(nb)+1e-9);}
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,8505174d,code,fr,7ae0c7eba317caa7,"double Cosine(double[] a,double[] b) {double dot=0,na=0,nb=0;for(int i=0;i<a.Length;i++){dot+=a[i]*b[i];na+=a[i]*a[i];nb+=b[i]*b[i];}return dot/(Math.Sqrt(na)*Math.Sqrt(nb)+1e-9);}
 double[] VectorOf(string word) => Enumerable.Range(0,D).Select(j=>model.W[word2id[word],j]).ToArray();
 (string Word,double Score)[] Neighbors(string word,int k=5) {var v=VectorOf(word);return vocab.Where(w=>w!=word).Select(w=>(Word:w,Score:Cosine(v,VectorOf(w)))).OrderByDescending(x=>x.Score).Take(k).ToArray();}
 foreach(string word in new[]{""roi"",""chat"",""pomme"",""cheval"",""reine""}) Console.WriteLine($""{word,-8} → ""+string.Join("", "",Neighbors(word).Select(x=>$""{x.Word} ({x.Score:F2})"")));",,,,,,,,7ae0c7eba317caa7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,97615734,markdown,fr,7cbf9aa41f73cbc8,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,97615734,markdown,fr,7cbf9aa41f73cbc8,"### Lecture du résultat
 
 Les cinq listes montrent des voisinages contrastés : `chat → chaton` mène avec un cosinus de **0,90** et `pomme → poire` avec **0,73**, tandis que `roi` ne place `reine` qu'en troisième position (0,56), derrière des mots de champs lexicaux variés. Deux propriétés de la mesure se lisent directement. D'abord le cosinus est symétrique par construction : `roi → reine` et `reine → roi` affichent la même valeur, **0,56** — ce n'est pas un résultat sémantique mais une vérification du code. Ensuite le **rang** ne l'est pas : cette même valeur occupe la troisième place dans la liste de `roi` et la quatrième dans celle de `reine`, parce que chaque liste concourt contre des candidats différents et s'exclut elle-même.
 
 Les mots-outils (`du`, `sur`) figurent eux aussi dans ces listes, alors qu'ils n'apparaissent que deux fois chacun : leurs vecteurs, estimés sur très peu de contextes, sont bruités, et leur présence dans ces listes renseigne peu sur le sens. Ces observations n'identifient pas de composantes sémantiques indépendantes ; sur 98 tokens, les rangs restent sensibles à l'initialisation et au protocole.
 ",,,,,,,,7cbf9aa41f73cbc8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,aa1daec8,code,fr,b3e178459a69b8fa,"(string Word,double Score)[] Analogy(string a,string b,string c) {var va=VectorOf(a);var vb=VectorOf(b);var vc=VectorOf(c);var v=Enumerable.Range(0,D).Select(i=>va[i]-vb[i]+vc[i]).ToArray();return vocab.Where(w=>w!=a && w!=b && w!=c).Select(w=>(Word:w,Score:Cosine(v,VectorOf(w)))).OrderByDescending(x=>x.Score).Take(3).ToArray();}
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,aa1daec8,code,fr,b3e178459a69b8fa,"(string Word,double Score)[] Analogy(string a,string b,string c) {var va=VectorOf(a);var vb=VectorOf(b);var vc=VectorOf(c);var v=Enumerable.Range(0,D).Select(i=>va[i]-vb[i]+vc[i]).ToArray();return vocab.Where(w=>w!=a && w!=b && w!=c).Select(w=>(Word:w,Score:Cosine(v,VectorOf(w)))).OrderByDescending(x=>x.Score).Take(3).ToArray();}
 foreach(var (a,b,c) in new[]{(""roi"",""cheval"",""jument""),(""chat"",""chaton"",""chiot"")}) Console.WriteLine($""{a} - {b} + {c} → ""+string.Join("", "",Analogy(a,b,c).Select(x=>$""{x.Word} ({x.Score:F2})"")));",,,,,,,,b3e178459a69b8fa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,692f2729,markdown,fr,d2927059069b0d70,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,692f2729,markdown,fr,d2927059069b0d70,"### Lecture du résultat
 
 La première analogie classe `reine` en tête avec un cosinus de **0,99** ; la seconde classe `chien` en tête avec **0,75**. Le corpus est construit par substitutions parallèles : `roi`/`reine` et `cheval`/`jument` occupent les mêmes phrases (seul l'article change avec le genre), et `chat`/`chaton` change en même temps que `chien`/`chiot`. La direction `roi − cheval` est donc, par construction, proche de `reine − jument` : ces analogies vérifient une cohérence interne, elles ne découvrent rien.
 
 Le second candidat de la première sonde, `poire` (0,79), montre d'ailleurs que la direction n'isole pas une propriété unique : elle ramène aussi la famille des fruits, que rien ne relie à la royauté. Deux exemples choisis ne mesurent pas la qualité générale des analogies.
 ",,,,,,,,d2927059069b0d70,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,8b14f40e,markdown,fr,f532642275ffed30,"## 6. Échantillonnage négatif
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,8b14f40e,markdown,fr,f532642275ffed30,"## 6. Échantillonnage négatif
 
 Un modèle séparé est réinitialisé sur le générateur déjà avancé. Pour chaque paire, le premier contexte est positif et cinq indices admissibles sont tirés uniformément avec remplacement. Le score utilise seulement six produits scalaires. Ce code pédagogique alloue et met toutefois à jour des tableaux denses de taille `V × D` : son coût reste en `O(VD)` par pas. Des mises à jour creuses permettraient un coût de l'ordre de `O(kD)` pour ces lignes. L'objectif SGNS diffère de la cross-entropie CBOW et leurs pertes ne sont pas comparables.",,,,,,,,f532642275ffed30,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,e87e2e14,code,fr,0c236e68c713ec2e,"int[] SampleNegatives(int v,int pos,int tgt,int k,Random random) {if(k<0) throw new ArgumentOutOfRangeException(nameof(k)); var pool=Enumerable.Range(0,v).Where(i=>i!=pos && i!=tgt).ToArray();if(k>0 && pool.Length==0) throw new ArgumentException(""Aucun négatif admissible"");return Enumerable.Range(0,k).Select(_=>pool[random.Next(pool.Length)]).ToArray();}
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,e87e2e14,code,fr,0c236e68c713ec2e,"int[] SampleNegatives(int v,int pos,int tgt,int k,Random random) {if(k<0) throw new ArgumentOutOfRangeException(nameof(k)); var pool=Enumerable.Range(0,v).Where(i=>i!=pos && i!=tgt).ToArray();if(k>0 && pool.Length==0) throw new ArgumentException(""Aucun négatif admissible"");return Enumerable.Range(0,k).Select(_=>pool[random.Next(pool.Length)]).ToArray();}
 if(!SampleNegatives(3,0,1,5,new Random(80)).SequenceEqual(new[]{2,2,2,2,2}) || SampleNegatives(2,0,1,0,new Random(1)).Length!=0) throw new Exception(""Sampler incorrect"");
 try {SampleNegatives(2,0,1,1,new Random(1));throw new Exception(""Domaine vide accepté"");} catch(ArgumentException) {Console.WriteLine(""Sampler : cardinalité et domaine validés"");}
 var fixtureS=new WordModel(3,1,new Normal(0,0.1,new Random(9)));fixtureS.W[0,0]=1;fixtureS.B[0]=0;fixtureS.Wp[1,0]=-30;fixtureS.Wp[2,0]=30;fixtureS.Bp[1]=fixtureS.Bp[2]=0;
@@ -5098,26 +5098,26 @@ Console.WriteLine($""SGNS initial avec doublon : erreur maximale {errSgns:E3}"")
 var nsLosses=new List<double>();
 for(int epoch=0;epoch<60;epoch++) {double total=0;foreach(int i in Permutation(pairs.Count,rng)){var pair=pairs[i];int pos=pair.Ctx[0];var neg=SampleNegatives(V,pos,pair.Tgt,5,rng);var (loss,g)=model.Sgns(pair.Tgt,pos,neg);model.Update(g,0.05);total+=loss;}nsLosses.Add(total/pairs.Count);}
 Console.WriteLine($""SGNS perte : {nsLosses[0]:F6} → {nsLosses[^1]:F6} ; 60 époques, lr=0,05, k=5"");",,,,,,,,0c236e68c713ec2e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,3a30e3e6,markdown,fr,117b899f7e96dbe2,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,3a30e3e6,markdown,fr,117b899f7e96dbe2,"### Lecture du résultat
 
 La perte SGNS passe ici de **3,804 à 0,841** en 60 époques. Elle somme un terme positif et cinq termes négatifs : son échelle et son objectif diffèrent de la cross-entropie CBOW, donc les valeurs ne se comparent pas directement. Le nouveau modèle est également réinitialisé ; les différences observées ne s'attribuent pas au seul objectif. Les trois premières lignes de la sortie valident le sampler (cardinalité et domaine), la fixture extrême avec négatifs répétés et le gradient initial avec doublon, chaque fois sous la tolérance fixée dans le code.
 
 L'évaluation ne porte que sur `1 + k` lignes de `Wp`, mais l'implémentation alloue et met à jour des matrices denses `V × D` ; elle reste en `O(VD)` par pas. Une mise à jour creuse changerait cette partie du coût. Les négatifs sont uniformes sur les indices admissibles, indépendamment de leur fréquence ; ils peuvent se répéter et chaque contribution est accumulée avant mise à jour.
 ",,,,,,,,117b899f7e96dbe2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,3c279385,code,fr,ec0bc5aade8eac07,"foreach(string word in new[]{""roi"",""chat"",""pomme""}) Console.WriteLine($""{word,-8} → ""+string.Join("", "",Neighbors(word).Select(x=>$""{x.Word} ({x.Score:F2})"")));",,,,,,,,ec0bc5aade8eac07,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,6bf1f552,markdown,fr,1c0b625511be3a4f,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,3c279385,code,fr,ec0bc5aade8eac07,"foreach(string word in new[]{""roi"",""chat"",""pomme""}) Console.WriteLine($""{word,-8} → ""+string.Join("", "",Neighbors(word).Select(x=>$""{x.Word} ({x.Score:F2})"")));",,,,,,,,ec0bc5aade8eac07,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,6bf1f552,markdown,fr,1c0b625511be3a4f,"### Lecture du résultat
 
 Après SGNS, `roi → reine (0,69)` est le seul voisin de famille attendue en tête ; `chat → jument (0,85)` et `pomme → chiot (0,75)` placent en première position des mots d'une autre sous-famille, et `poire` ne suit `chiot` pour `pomme` qu'en deuxième position (0,54). Les listes CBOW étaient différentes : `chaton` menait pour `chat`, `poire` pour `pomme`. L'objectif et l'initialisation ont tous deux changé (le modèle est réinitialisé avant la section 6), donc attribuer un rang à une cause unique demanderait une expérience contrôlée.
 
 Le tirage uniforme des négatifs ne privilégie pas les mots fréquents : contrairement au word2vec d'origine, aucune pondération en `fréquence^0,75` n'est appliquée ici.
 ",,,,,,,,1c0b625511be3a4f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,8df8a9de,markdown,fr,9f186b6f3dcf54a0,"### Exercice 2 — Échantillonnage pondéré
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,8df8a9de,markdown,fr,9f186b6f3dcf54a0,"### Exercice 2 — Échantillonnage pondéré
 
 Tirez `k` indices selon `freq**0.75`, avec le générateur passé en argument. Une fréquence nulle ne doit jamais être tirée ; les deux fixtures concentrent la masse sur des indices différents.
 
 Pour rendre la fixture reproductible, effectuez chaque tirage par l’inverse de la fonction de répartition : un uniforme de `generator` par indice et le premier cumul strictement supérieur à ce tirage. La masse est proportionnelle à `freq**power`.
 ",,,,,,,,9f186b6f3dcf54a0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,cab0241d,code,fr,3f58c09a7c703102,"// Exercice 2 : tirages proportionnels à freq^0,75 avec RNG explicite.
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,cab0241d,code,fr,3f58c09a7c703102,"// Exercice 2 : tirages proportionnels à freq^0,75 avec RNG explicite.
 int[] FreqNegatives(double[] freq,int k,Random generator,double power=0.75) {
     // TODO : normaliser les poids puis tirer k fois.
     return null;
@@ -5134,23 +5134,23 @@ else {
     }
     Console.WriteLine(valide ? ""Fixtures sampler validées"" : ""Réponse incorrecte"");
 }",,,,,,,,3f58c09a7c703102,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,a698a688,markdown,fr,8848cb8dc06ac6ae,"## 7. Confrontation avec le carnet 07 (statistique)
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,a698a688,markdown,fr,8848cb8dc06ac6ae,"## 7. Confrontation avec le carnet 07 (statistique)
 
 Le carnet 07 construit des vecteurs par cooccurrence, PPMI et SVD ; ici ils sont appris par prédiction. Les corpus diffèrent : les sondes suivantes décrivent uniquement les vecteurs neuraux de ce carnet et ne constituent pas un benchmark apparié. Les signes des vecteurs singuliers et les bases dans les sous-espaces dégénérés ne sont pas uniques.",,,,,,,,8848cb8dc06ac6ae,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,ca416b8e,code,fr,00da8cd5e23b2fcb,"foreach(string word in new[]{""pomme"",""poire"",""roi"",""chat""}) Console.WriteLine($""[neural 08] {word,-8} → ""+string.Join("", "",Neighbors(word,3).Select(x=>x.Word)));",,,,,,,,00da8cd5e23b2fcb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,c30613bc,markdown,fr,03afcc47aa8684c8,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,ca416b8e,code,fr,00da8cd5e23b2fcb,"foreach(string word in new[]{""pomme"",""poire"",""roi"",""chat""}) Console.WriteLine($""[neural 08] {word,-8} → ""+string.Join("", "",Neighbors(word,3).Select(x=>x.Word)));",,,,,,,,00da8cd5e23b2fcb,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,c30613bc,markdown,fr,03afcc47aa8684c8,"### Lecture du résultat
 
 Les quatre sondes confirment la paire attendue `roi → reine` en tête, et la réciproque `poire → pomme` pour `poire`, mais `chiot` devance `poire` dans la liste de `pomme` : la paire de fruits n'est donc pas au premier rang partout — c'est la nuance de la lecture précédente, mesurée ici et non affirmée. Des associations attendues et inattendues coexistent.
 
 Ces résultats concernent uniquement ce corpus et cette graine. Le carnet 07 utilise un autre corpus : ses sorties ne permettent pas une comparaison appariée de ces rangs. Une comparaison solide demanderait mêmes données, même protocole et plusieurs initialisations.
 ",,,,,,,,03afcc47aa8684c8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,66f6b8fc,markdown,fr,bd28f236bebabb87,"## Exercices — récapitulatif
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,66f6b8fc,markdown,fr,bd28f236bebabb87,"## Exercices — récapitulatif
 
 Les exercices répartis portent sur la [vérification du gradient skip-gram](#exercice-1--vérifier-le-gradient-skip-gram), le [sampler pondéré](#exercice-2--échantillonnage-pondéré) et le [diagnostic de stabilité](#exercice-3--rareté-et-stabilité). Ils laissent à compléter les fonctions et testent plusieurs cas distincts.",,,,,,,,bd28f236bebabb87,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,21b0e972,markdown,fr,b4e3ac1ab016853d,"### Exercice 3 — Rareté et stabilité
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,21b0e972,markdown,fr,b4e3ac1ab016853d,"### Exercice 3 — Rareté et stabilité
 
 Comptez les occurrences comme cible et calculez la distance entre deux vecteurs issus de deux entraînements. Une norme seule ne mesure pas la stabilité ; une occurrence dans le corpus est revue à chacune des 60 époques. Comparez plusieurs graines avant de conclure. La distance brute dépend aussi d'une rotation globale des coordonnées : alignez orthogonalement les espaces ou complétez-la par une comparaison des voisinages ou des matrices de Gram avant de parler de stabilité géométrique.",,,,,,,,b4e3ac1ab016853d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,3888df0c,code,fr,5fb075c704c2625f,"// Exercice 3 : occurrences-cible et distance entre deux modèles entraînés.
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,3888df0c,code,fr,5fb075c704c2625f,"// Exercice 3 : occurrences-cible et distance entre deux modèles entraînés.
 Dictionary<int,(int Count,double Distance)> AnalyseRares((int[] Ctx,int Tgt)[] exemples,double[,] a,double[,] b) {
     // TODO : compter les cibles et mesurer leur distance euclidienne entre deux runs.
     return null;
@@ -5159,7 +5159,7 @@ var pEx=new[]{(new[]{0},0),(new[]{0},0),(new[]{1},1)};var va=new double[,]{{0,0}
 var ex3=AnalyseRares(pEx,va,vb);
 if(ex3==null) Console.WriteLine(""Exercice 3 à compléter"");
 else {var autre=AnalyseRares(new[]{(new[]{1},1)},va,va);bool valid=ex3.Count==2 && ex3.ContainsKey(0) && ex3.ContainsKey(1) && autre!=null && autre.Count==1 && autre.ContainsKey(1) && ex3[0].Count==2 && ex3[1].Count==1 && double.IsFinite(ex3[0].Distance) && double.IsFinite(ex3[1].Distance) && Math.Abs(ex3[0].Distance-5)<1e-9 && Math.Abs(ex3[1].Distance-2)<1e-9 && autre[1].Count==1 && Math.Abs(autre[1].Distance)<1e-9;Console.WriteLine(valid?""Fixtures stabilité validées"":""Réponse incorrecte"");}",,,,,,,,5fb075c704c2625f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,ad070e2f,markdown,fr,ca6855df472c562e,"## À retenir
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,ad070e2f,markdown,fr,7c3ba96e94769984,"## À retenir
 
 - Le corpus compte **98 tokens, 36 mots et 98 paires** ; la fenêtre conserve deux mots à gauche et un à droite et traverse les retours à la ligne.
 - CBOW prédit le centre depuis la moyenne des vecteurs de contexte ; la perte initiale mesurée est **3,626**, proche de `ln(36)`. Les différences finies vérifient les 1 204 paramètres et un contexte répété.
@@ -5186,12 +5186,12 @@ MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb,ad070e2f,markdown,f
 
 ## Pour aller plus loin
 
-- [09 — fastText](09-FastText-Subword-Vectors.ipynb) construit des représentations avec des sous-mots.
+- [09 — fastText](NLP-09-FastText-Subword-Vectors-Python.ipynb) construit des représentations avec des sous-mots.
 - [07 — cooccurrence, PPMI et SVD](NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb) présente une autre méthode sur un autre corpus.
 - Mikolov et al. (2013), *Efficient Estimation of Word Representations in Vector Space* ; Goldberg & Levy (2014), *word2vec Explained*.
-",,,,,,,,ca6855df472c562e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,4b3109d8,markdown,fr,39b9f4a3a4421d0f,"# 08 — word2vec from scratch : CBOW, skip-gram et échantillonnage négatif
-**Navigation** : [<< Précédent — 07. Vecteurs de mots (cooccurrence, PPMI, SVD)](NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb) | [Index de la série](README.md) | **08 (ce notebook)** | [Suivant — 09. fastText (subwords) >>](09-FastText-Subword-Vectors.ipynb)
+",,,,,,,,7c3ba96e94769984,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,4b3109d8,markdown,fr,04fbba533625165a,"# 08 — word2vec from scratch : CBOW, skip-gram et échantillonnage négatif
+**Navigation** : [<< Précédent — 07. Vecteurs de mots (cooccurrence, PPMI, SVD)](NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb) | [Index de la série](README.md) | **08 (ce notebook)** | [Suivant — 09. fastText (subwords) >>](NLP-09-FastText-Subword-Vectors-Python.ipynb)
 
 Ce carnet implémente **word2vec** — l'algorithme qui a popularisé les **vecteurs de mots denses** — **de zéro**, avec le forward, la perte et le **gradient analytique** calculés à la main (NumPy).
 
@@ -5199,15 +5199,15 @@ Suite directe du carnet **07** : là où celui-ci factorisait la matrice de co-o
 
 **CPU-only, déterministe** (seed fixée), aucune clé API.
 
-**Version jumelle** : [C#](08-Word2Vec-CBOW-SkipGram-CSharp.ipynb).
+**Version jumelle** : [C#](NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb).
 
 **Objectifs** : calculer et vérifier les gradients CBOW et skip-gram, entraîner et examiner des voisinages.  
 **Prérequis** : Python, algèbre linéaire et probabilités. **Durée** : 90 minutes.
-",,,,,,,,39b9f4a3a4421d0f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,121b74ec,markdown,fr,9e752195f39ce8fc,"## 1. Le corpus et le vocabulaire
+",,,,,,,,04fbba533625165a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,121b74ec,markdown,fr,9e752195f39ce8fc,"## 1. Le corpus et le vocabulaire
 
 Un corpus français **miniature et synthétique** (même motif que le carnet 05 : provenance explicite, pas de donnée externe). Il est construit pour que la structure sémantique soit **visible** : quelques champs lexicaux (royauté, animaux, fruits, mouvement) répétés de façon régulière, si bien que des paires comme `roi/reine` ou `pomme/poire` co-occurrent de manière parallèle.",,,,,,,,9e752195f39ce8fc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,eab88cc6,code,fr,84e0fc71147da3f3,"import numpy as np
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,eab88cc6,code,fr,84e0fc71147da3f3,"import numpy as np
 
 rng = np.random.default_rng(42)   # determinisme : seed fixee (C.2)
 
@@ -5237,7 +5237,7 @@ word2id = {w: i for i, w in enumerate(vocab)}
 V = len(vocab)
 print(f""tokens: {len(tokens)}   vocab: {V}"")
 print(vocab)",,,,,,,,84e0fc71147da3f3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,ebaa8d11,markdown,fr,ffd421e08bb98202,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,ebaa8d11,markdown,fr,ffd421e08bb98202,"### Lecture du résultat
 
 98 tokens pour 36 mots de vocabulaire : chaque mot n'apparaît qu'environ 2,7 fois en moyenne. C'est le compromis assumé d'un corpus miniature — assez riche pour porter quatre champs lexicaux (royauté, équidés, petits animaux, fruits) avec une structure de substitution régulière, assez petit pour s'entraîner en secondes et s'inspecter à l'œil nu.
 
@@ -5245,7 +5245,7 @@ Deux conséquences à garder pour la suite :
 
 - les mots-outils (`le`, `la`, `dans`, `un`) servent de colle syntaxique : ils co-occurrent avec presque tout, donc ils portent peu d'information sémantique mais beaucoup de signal de fréquence ;
 - le vocabulaire est trié alphabétiquement (`sorted(set(tokens))`) : l'identifiant d'un mot est sa position dans cette liste — `roi` = 28, `la` = 18, `couronne` = 8. Ce sont ces indices qu'on lira tels quels dans les paires d'entraînement de la cellule suivante, puis dans le decode des sorties.",,,,,,,,ffd421e08bb98202,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,4e948a78,code,fr,738bb5f9203ceb6e,"def build_pairs(toks, window):
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,4e948a78,code,fr,738bb5f9203ceb6e,"def build_pairs(toks, window):
     """"""Paires (contexte, cible).
 
     Fenetre **asymetrique** : pour le mot en position i, le contexte couvre
@@ -5265,7 +5265,7 @@ pairs = build_pairs(tokens, window=2)
 print(f""paires d'entrainement: {len(pairs)}"")
 print(""exemple (contexte, cible) :"", pairs[3])
 ",,,,,,,,738bb5f9203ceb6e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,6b47f85d,markdown,fr,fd646beb7990004d,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,6b47f85d,markdown,fr,fd646beb7990004d,"### Lecture du résultat
 
 Décodons l'exemple : `([28, 24, 8], 18)` se lit « contexte [roi, porte, couronne] -> cible la » — le token `la` (indice 18) est le 4e mot du corpus (« le roi porte **la** couronne… »). La fenêtre `window=2` est **asymétrique** : elle couvre `range(i-2, i+2)` hors `i`, soit 2 mots à gauche et 1 seul à droite. D'où 3 mots de contexte pour cette position, pas 4.
 
@@ -5273,7 +5273,7 @@ Deux détails de construction à voir une fois :
 
 - **98 paires pour 98 tokens** : chaque token engendre exactement une paire, y compris le premier (sa fenêtre tronquée à `range(0, 2)` garde le mot 1) et le dernier. Le contexte moyen fait juste sous 3 mots, la fenêtre n'étant pleine qu'à distance 2 des extrémités du corpus.
 - **La tokenisation ignore les fins de phrase** : `str.split()` coupe sur tout blanc, `\n` compris — les fenêtres traversent les frontières de phrases. Le dernier contexte de « le trone » contient le `la` de la phrase suivante. Sur un vrai corpus on segmenterait par phrase ; ici la structure parallèle rend le raccord peu coûteux, mais c'est un choix à connaître.",,,,,,,,fd646beb7990004d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,6608eb75,markdown,fr,98a43dc355f34bb5,"## 2. CBOW from scratch
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,6608eb75,markdown,fr,98a43dc355f34bb5,"## 2. CBOW from scratch
 
 **CBOW** (*Continuous Bag of Words*) prédit le **mot central** depuis son **contexte**. Le modèle linéaire :
 
@@ -5281,7 +5281,7 @@ MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,6608eb75,markdown,fr,98a43
 - **Sortie** : un score par mot du vocabulaire, `score_j = W'_j . h + b'_j`, puis un **softmax** qui donne `P(mot | contexte)`.
 
 La matrice d'entrée `W` (une ligne par mot) est **le vecteur de mot** qu'on cherche à apprendre. Le softmax calcule des scores sur tout le vocabulaire. L'échantillonnage négatif de la section 6 change l'objectif et ne score qu'un petit échantillon, même si notre implémentation conserve des mises à jour denses.",,,,,,,,98a43dc355f34bb5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,765ddd80,code,fr,68bf08f896d6ee80,"D = 16   # dimension des vecteurs (petite : corpus miniature)
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,765ddd80,code,fr,68bf08f896d6ee80,"D = 16   # dimension des vecteurs (petite : corpus miniature)
 
 W  = rng.normal(0, 0.1, (V, D))   # entree  : mot -> vecteur  (CE QU'ON APPREND)
 Wp = rng.normal(0, 0.1, (V, D))   # sortie  : vecteur -> scores pre-softmax
@@ -5311,12 +5311,12 @@ def cbow_loss_grad(ctx, tgt):
 
 loss0, _ = cbow_loss_grad(pairs[3][0], pairs[3][1])
 print(f""perte initiale (paire 4) : {loss0:.3f}"")",,,,,,,,68bf08f896d6ee80,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,d4081d0b,markdown,fr,d4db2750ba3324b1,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,d4081d0b,markdown,fr,d4db2750ba3324b1,"### Lecture du résultat
 
 La perte initiale de la quatrième paire vaut **3,619**, à 0,035 nat de `ln(36) = 3,584` : avec des entrées tirées en `Normal(0, 0,1)` et une somme de `D = 16` produits scalaires, les scores restent petits et le softmax rend une distribution presque uniforme. C'est un contrôle pour cette initialisation, pas une garantie sur toute distribution initiale.
 
 La valeur porte sur **une** paire, avant toute mise à jour. La moyenne de la première époque (3,535 à la cellule d'entraînement) est plus basse parce qu'elle est relevée après les 98 mises à jour de l'époque : les deux nombres ne mesurent pas la même chose et ne se comparent pas directement. Les générateurs C# et NumPy diffèrent, donc le jumeau ne reproduit pas ce chiffre.",,,,,,,,d4db2750ba3324b1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,6c1f7c36,code,fr,724145c11fd3a343,"def num_grad_check(ctx, tgt, eps=1e-5):
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,6c1f7c36,code,fr,724145c11fd3a343,"def num_grad_check(ctx, tgt, eps=1e-5):
     """"""Verifie le gradient analytique par differences finies (pedagogie + preuve).""""""
     params = [W, Wp, b, bp]
     _, ana = cbow_loss_grad(ctx, tgt)
@@ -5341,15 +5341,15 @@ print(""OK"" if num_grad_check(pairs[3][0], pairs[3][1]) else ""ECART > SEUIL"")
 print(""verification CBOW avec contexte répété :"")
 assert num_grad_check([0, 0, 1], 1)
 ",,,,,,,,724145c11fd3a343,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,ab379070,markdown,fr,2933b844bda957eb,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,ab379070,markdown,fr,2933b844bda957eb,"### Lecture du résultat
 
 `num_grad_check` ne se contente pas d'un échantillon : `np.nditer` parcourt **toutes** les composantes de `W` (576), `Wp` (576), `b` (16) et `bp` (36), soit 1 204 paramètres, chacun évalué deux fois — 2 408 passages de forward supplémentaires par appel. L'écart maximal relevé, `1,08e-10`, reste quatre ordres de grandeur sous la tolérance `1e-4`. Cet ordre n'est pas fortuit : pour des différences centrées au pas `eps = 1e-5`, le plancher d'arrondi vaut environ `ε/eps ≈ 2,2e-16 / 1e-5 ≈ 2e-11`, et les quatre écarts mesurés (7,04e-11, 1,08e-10, 6,60e-11, 7,48e-11) s'y tiennent à un petit facteur.
 
 Le second passage prend un contexte **répété**, `[0, 0, 1]`. C'est la fixture qui distingue l'accumulation d'une affectation : avec `c = 0` deux fois sur trois, la ligne 0 doit recevoir `2·dh/3` ; un `dW[c] = dh/len(ctx)` au lieu de `+=` lui donnerait `dh/3`, et l'écart au numérique serait franc. Cet accord porte sur ces fixtures et tolérances : il corrobore le gradient sans constituer une preuve sur toutes les entrées.",,,,,,,,2933b844bda957eb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,13630170,markdown,fr,cca095bf95169407,"## 3. Skip-gram from scratch
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,13630170,markdown,fr,cca095bf95169407,"## 3. Skip-gram from scratch
 
 Skip-gram prédit chaque mot du contexte à partir du vecteur du mot central. La perte additionne une cross-entropie par voisin. En CBOW, `W` est mise à jour sur les mots du contexte, tandis que `W'` reçoit les gradients des sorties ; en skip-gram la ligne d'entrée du centre reçoit la somme des contributions. La qualité des mots rares dépend des données et de l'entraînement, sans supériorité universelle garantie.",,,,,,,,cca095bf95169407,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,05b78b4e,code,fr,4d5604a55457b641,"def skipgram_loss_grad(tgt, ctx):
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,05b78b4e,code,fr,4d5604a55457b641,"def skipgram_loss_grad(tgt, ctx):
     """"""Forward + gradient analytique skip-gram (entree = le mot central).""""""
     h = W[tgt] + b
     loss = 0.0
@@ -5375,13 +5375,13 @@ for fn, args, row in ((cbow_loss_grad, ([0, 0], 1), 1), (skipgram_loss_grad, (0,
 W[:], Wp[:], b[:], bp[:] = _saved
 print(""softmax extrême et contexte répété : différences finies validées"")
 ",,,,,,,,4d5604a55457b641,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,547344f0,markdown,fr,b002438b56f6e331,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,547344f0,markdown,fr,b002438b56f6e331,"### Lecture du résultat
 
 La cellule n'affiche que des validations : « skip-gram défini : perte + gradient analytique » et « softmax extrême et contexte répété : différences finies validées ». Le skip-gram utilise une entrée centrale et somme les pertes des voisins, y compris leurs répétitions. Les différences finies sur la fixture extrême vérifient la cohérence de la perte et du gradient ; l'entraînement softmax de ce modèle n'est pas réalisé ici. En CBOW, ce sont les lignes d'entrée du contexte qui sont mises à jour, pas celle de la cible du seul fait qu'elle est cible.",,,,,,,,b002438b56f6e331,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,dbf5164e,markdown,fr,3eb7ff990d0f6d95,"### Exercice 1 — Vérifier le gradient skip-gram
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,dbf5164e,markdown,fr,3eb7ff990d0f6d95,"### Exercice 1 — Vérifier le gradient skip-gram
 
 Écrivez la vérification numérique pour `W[tgt]`, `Wp`, `b` et `bp`. Le paramètre `provider` permet de tester à la fois le gradient réel et un gradient délibérément perturbé : une réponse constante ne suffit pas.",,,,,,,,3eb7ff990d0f6d95,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,d8f29ab8,code,fr,abf9d685225ef051,"def verify_skipgram_gradient(tgt, ctx, provider=skipgram_loss_grad, eps=1e-5):
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,d8f29ab8,code,fr,abf9d685225ef051,"def verify_skipgram_gradient(tgt, ctx, provider=skipgram_loss_grad, eps=1e-5):
     """"""Comparer les différences finies aux gradients fournis sur W[tgt], Wp, b et bp.""""""
     # TODO étudiant : renvoyer True si le gradient fourni correspond à la perte.
     return None
@@ -5399,10 +5399,10 @@ if rep is None:
 else:
     faux = verify_skipgram_gradient(pairs[3][1], pairs[3][0], provider=gradient_perturbe)
     print(""Fixtures gradient validées"" if isinstance(rep, (bool, np.bool_)) and bool(rep) and isinstance(faux, (bool, np.bool_)) and not bool(faux) else ""Réponse incorrecte"")",,,,,,,,abf9d685225ef051,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,6121a41d,markdown,fr,893900c8be301505,"## 4. Entraînement CBOW + courbe de perte
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,6121a41d,markdown,fr,893900c8be301505,"## 4. Entraînement CBOW + courbe de perte
 
 La descente mélange les paires à chaque époque puis applique les gradients. Nous mesurons la perte moyenne sur 60 époques ; sa baisse n'est pas garantie pour tout pas ou tout corpus.",,,,,,,,893900c8be301505,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,54dac715,code,fr,d84d2e87967f8956,"import matplotlib.pyplot as plt
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,54dac715,code,fr,d84d2e87967f8956,"import matplotlib.pyplot as plt
 
 def train_cbow(epochs=60, lr=0.05):
     global W, Wp, b, bp
@@ -5425,15 +5425,15 @@ plt.plot(losses, marker=""o"", ms=3)
 plt.xlabel(""epoch""); plt.ylabel(""perte moyenne (cross-entropie)"")
 plt.title(""CBOW — descente de gradient"")
 plt.grid(alpha=0.3); plt.tight_layout(); plt.show()",,,,,,,,d84d2e87967f8956,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,6ed6bfdc,markdown,fr,87d8746d6cf135ac,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,6ed6bfdc,markdown,fr,87d8746d6cf135ac,"### Lecture du résultat
 
 La perte moyenne CBOW passe de **3,535 à 0,641** sur 60 époques à `lr = 0,05`, soit 5 880 mises à jour (60 × 98 paires). Une cross-entropie de 0,641 correspond à une perplexité de `e^0,641 ≈ 1,90` : sur ce corpus, le contexte désigne presque le mot à prédire, et le modèle finit par s'en approcher.
 
 Deux limites de lecture. La perte affichée est une perte d'**entraînement** : le carnet ne découpe pas de test, donc la baisse mesure l'ajustement au corpus, pas une généralisation. Et l'ordre des 98 paires change à chaque époque (`rng.permutation`) : la courbe dépend de la graine autant que du pas, et sa forme n'est garantie ni pour un autre pas ni pour un autre corpus.",,,,,,,,87d8746d6cf135ac,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,c7cc7a41,markdown,fr,c8974f1cc0ebcacc,"## 5. Les vecteurs ont-ils une structure ?
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,c7cc7a41,markdown,fr,c8974f1cc0ebcacc,"## 5. Les vecteurs ont-ils une structure ?
 
 Le test de la qualité d'un espace de vecteurs : les **mots proches sémantiquement** doivent être **proches géométriquement**. On mesure la similarité par le **cosinus** des lignes de `W` (les vecteurs de mots appris).",,,,,,,,c8974f1cc0ebcacc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,8505174d,code,fr,8c2d49f20aa851db,"def cosine(a, b):
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,8505174d,code,fr,8c2d49f20aa851db,"def cosine(a, b):
     return float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b) + 1e-9))
 
 def neighbors(word, k=5):
@@ -5444,12 +5444,12 @@ def neighbors(word, k=5):
 
 for w in [""roi"", ""chat"", ""pomme"", ""cheval"", ""reine""]:
     print(f""{w:8s} -> "" + "", "".join(f""{n} ({s:.2f})"" for n, s in neighbors(w)))",,,,,,,,8c2d49f20aa851db,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,97615734,markdown,fr,8b61d20057f343e5,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,97615734,markdown,fr,8b61d20057f343e5,"### Lecture du résultat
 
 Les cinq listes contiennent `chat → chaton (0,86)` et `pomme → poire (0,87)`, mais aussi `roi → cheval (0,62)` et `reine → jument (0,77)`. Deux mesures s'y lisent. D'abord le cosinus est symétrique par construction : `roi → cheval` et `cheval → roi` affichent la même valeur, **0,62** — ce n'est pas un résultat sémantique mais une vérification du code. Ensuite le **rang** ne l'est pas : `reine → poire (0,75)` alors que `pomme → reine` ne vaut que 0,53 et n'arrive qu'en quatrième position, parce que chaque liste concourt contre des candidats différents et s'exclut elle-même.
 
 Ces observations n'identifient pas de composantes sémantiques indépendantes ; les rangs restent sensibles à l'initialisation sur ce petit corpus, et les mots-outils y entrent comme les autres (`du` pour `chat`, 0,79).",,,,,,,,8b61d20057f343e5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,aa1daec8,code,fr,2a4317372e4c561e,"def analogy(a, b, c, k=3):
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,aa1daec8,code,fr,2a4317372e4c561e,"def analogy(a, b, c, k=3):
     """"""Le classique a - b + c : on deplace le vecteur a de (c - b).""""""
     v = W[word2id[a]] - W[word2id[b]] + W[word2id[c]]
     sims = sorted(((w, cosine(v, W[word2id[w]])) for w in vocab if w not in (a, b, c)),
@@ -5458,15 +5458,15 @@ MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,aa1daec8,code,fr,2a4317372
 
 print(""roi - cheval + jument  ->"", [(w, round(s, 2)) for w, s in analogy(""roi"", ""cheval"", ""jument"")])
 print(""chat - chaton + chiot  ->"", [(w, round(s, 2)) for w, s in analogy(""chat"", ""chaton"", ""chiot"")])",,,,,,,,2a4317372e4c561e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,692f2729,markdown,fr,7b9d41cdabb18109,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,692f2729,markdown,fr,7b9d41cdabb18109,"### Lecture du résultat
 
 La première analogie classe ici `reine` en tête avec un cosinus de **0,96** ; la seconde classe `chien` en tête avec **0,80**, devant `jardin (0,60)` et `trone (0,56)`. Les deux familles ont été construites en parallèle dans le corpus (`roi/reine`, `cheval/jument`, `chat/chaton/chiot/chien`) : les directions `roi − cheval` et `chat − chaton` y sont presque alignées par construction, et le résultat est un test de cohérence interne, pas une découverte.
 
 Deux exemples choisis ne mesurent pas la qualité générale des analogies. Le troisième candidat de la première sonde, `poire (0,72)`, montre d'ailleurs que la direction n'isole pas une propriété unique : elle ramène aussi la famille des fruits, que rien ne relie à la royauté.",,,,,,,,7b9d41cdabb18109,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,8b14f40e,markdown,fr,f532642275ffed30,"## 6. Échantillonnage négatif
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,8b14f40e,markdown,fr,f532642275ffed30,"## 6. Échantillonnage négatif
 
 Un modèle séparé est réinitialisé sur le générateur déjà avancé. Pour chaque paire, le premier contexte est positif et cinq indices admissibles sont tirés uniformément avec remplacement. Le score utilise seulement six produits scalaires. Ce code pédagogique alloue et met toutefois à jour des tableaux denses de taille `V × D` : son coût reste en `O(VD)` par pas. Des mises à jour creuses permettraient un coût de l'ordre de `O(kD)` pour ces lignes. L'objectif SGNS diffère de la cross-entropie CBOW et leurs pertes ne sont pas comparables.",,,,,,,,f532642275ffed30,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,e87e2e14,code,fr,51303abadbc7d946,"def sigmoid(x):
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,e87e2e14,code,fr,51303abadbc7d946,"def sigmoid(x):
     return 1 / (1 + np.exp(-x)) if x >= 0 else np.exp(x) / (1 + np.exp(x))
 
 # re-initialisation propre pour le modele negative-sampling
@@ -5557,25 +5557,25 @@ def train_negsample(epochs=60, lr=0.05, k=5):
 ns_losses = train_negsample()
 print(f""echantillonnage negatif — perte : {ns_losses[0]:.3f} -> {ns_losses[-1]:.3f}"")
 ",,,,,,,,51303abadbc7d946,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,3a30e3e6,markdown,fr,35608a9c9dd47202,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,3a30e3e6,markdown,fr,35608a9c9dd47202,"### Lecture du résultat
 
 La perte SGNS affichée passe de **3,824 à 0,741** en 60 époques. Elle somme un terme positif et cinq termes négatifs : son échelle et son objectif diffèrent de la cross-entropie CBOW, donc les valeurs ne se comparent pas directement. Le nouveau modèle est également réinitialisé ; les différences observées ne s'attribuent pas au seul objectif. Les trois contrôles portent sur le domaine du sampler, le cas extrême avec négatifs répétés et la cohérence du gradient initial par différences finies, vérifiée sous la tolérance fixée dans le code.
 
 Le calcul des scores touche `1 + k` lignes, mais l'implémentation alloue et met à jour des matrices denses `V × D` ; elle reste en `O(VD)` par pas. Une mise à jour creuse changerait cette partie du coût. Les négatifs sont uniformes sur les indices admissibles, indépendamment de leur fréquence ; ils peuvent se répéter et chaque contribution est accumulée avant mise à jour.",,,,,,,,35608a9c9dd47202,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,3c279385,code,fr,e5d0b70a433071ae,"for w in [""roi"", ""chat"", ""pomme""]:
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,3c279385,code,fr,e5d0b70a433071ae,"for w in [""roi"", ""chat"", ""pomme""]:
     print(f""{w:8s} -> "" + "", "".join(f""{n} ({s:.2f})"" for n, s in neighbors(w)))",,,,,,,,e5d0b70a433071ae,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,6bf1f552,markdown,fr,8ca6310f402fdeab,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,6bf1f552,markdown,fr,8ca6310f402fdeab,"### Lecture du résultat
 
 Après SGNS, `roi → reine (0,69)` est le seul voisin de famille attendue en tête ; `chat → jument (0,86)` et `pomme → chiot (0,59)` occupent la première place avec des mots d'une autre sous-famille. La suite de `pomme` est `poire (0,54)` puis `fruit (0,52)`. Les listes CBOW étaient différentes — et le score 0,86 ne porte pas sur le même mot : il valait pour `chaton` en CBOW, il vaut pour `jument` ici. L'objectif et l'initialisation ont tous deux changé (le modèle est réinitialisé avant la section 6), donc attribuer un rang à une cause unique demanderait une expérience contrôlée.
 
 Le tirage uniforme des négatifs ne privilégie pas les mots fréquents : contrairement au word2vec d'origine, aucune pondération en `fréquence^0,75` n'est appliquée ici.",,,,,,,,8ca6310f402fdeab,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,8df8a9de,markdown,fr,9f186b6f3dcf54a0,"### Exercice 2 — Échantillonnage pondéré
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,8df8a9de,markdown,fr,9f186b6f3dcf54a0,"### Exercice 2 — Échantillonnage pondéré
 
 Tirez `k` indices selon `freq**0.75`, avec le générateur passé en argument. Une fréquence nulle ne doit jamais être tirée ; les deux fixtures concentrent la masse sur des indices différents.
 
 Pour rendre la fixture reproductible, effectuez chaque tirage par l’inverse de la fonction de répartition : un uniforme de `generator` par indice et le premier cumul strictement supérieur à ce tirage. La masse est proportionnelle à `freq**power`.
 ",,,,,,,,9f186b6f3dcf54a0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,cab0241d,code,fr,96ec5f0604854b96,"def freq_weighted_negatives(freq, k, generator, power=0.75):
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,cab0241d,code,fr,96ec5f0604854b96,"def freq_weighted_negatives(freq, k, generator, power=0.75):
     """"""Tirer k indices selon les fréquences positives élevées à la puissance power.""""""
     # TODO étudiant : calculer et normaliser les poids, utiliser generator.choice.
     return None
@@ -5594,28 +5594,28 @@ else:
         observe = freq_weighted_negatives(freq, 50, np.random.default_rng(42))
         valide = valide and observe is not None and np.array_equal(observe, attendu)
     print(""Fixtures du sampler validées"" if valide else ""Réponse incorrecte"")",,,,,,,,96ec5f0604854b96,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,a698a688,markdown,fr,8848cb8dc06ac6ae,"## 7. Confrontation avec le carnet 07 (statistique)
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,a698a688,markdown,fr,8848cb8dc06ac6ae,"## 7. Confrontation avec le carnet 07 (statistique)
 
 Le carnet 07 construit des vecteurs par cooccurrence, PPMI et SVD ; ici ils sont appris par prédiction. Les corpus diffèrent : les sondes suivantes décrivent uniquement les vecteurs neuraux de ce carnet et ne constituent pas un benchmark apparié. Les signes des vecteurs singuliers et les bases dans les sous-espaces dégénérés ne sont pas uniques.",,,,,,,,8848cb8dc06ac6ae,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,ca416b8e,code,fr,5ba0c737c1629e45,"# Meme mesure de similarite que le carnet 07 (cosinus), appliquee aux vecteurs
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,ca416b8e,code,fr,5ba0c737c1629e45,"# Meme mesure de similarite que le carnet 07 (cosinus), appliquee aux vecteurs
 # NEURAUX appris ici. On lit le top-3 de chaque probe : la famille (fruits,
 # royaute) ressort, mais la paire exacte n'est pas toujours au premier rang —
 # c'est la nuance du §7, mesuree, pas assertee.
 for probe in [""pomme"", ""poire"", ""roi"", ""chat""]:
     print(f""[neural 08] {probe:8s} -> "" + "", "".join(f""{n}"" for n, _ in neighbors(probe, k=3)))
 ",,,,,,,,5ba0c737c1629e45,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,c30613bc,markdown,fr,d7882ba3ce957426,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,c30613bc,markdown,fr,d7882ba3ce957426,"### Lecture du résultat
 
 Les quatre sondes SGNS donnent `pomme → chiot, poire, fruit`, `poire → pomme, trone, un`, `roi → reine, aboie, miaule` et `chat → jument, cheval, reine`. La famille des fruits n'est complète que pour `pomme`, et ses deux voisins attendus (`poire`, `fruit`) suivent `chiot` ; `poire` ramène ensuite `trone` et `un`. La paire exacte n'est donc pas au premier rang partout — c'est la nuance du paragraphe précédent, mesurée et non affirmée.
 
 Ces résultats concernent uniquement ce corpus et cette graine. Le carnet 07 utilise un autre corpus : ses sorties ne permettent pas une comparaison appariée de ces rangs. Une comparaison solide demanderait mêmes données, même protocole et plusieurs initialisations.",,,,,,,,d7882ba3ce957426,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,66f6b8fc,markdown,fr,bd28f236bebabb87,"## Exercices — récapitulatif
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,66f6b8fc,markdown,fr,bd28f236bebabb87,"## Exercices — récapitulatif
 
 Les exercices répartis portent sur la [vérification du gradient skip-gram](#exercice-1--vérifier-le-gradient-skip-gram), le [sampler pondéré](#exercice-2--échantillonnage-pondéré) et le [diagnostic de stabilité](#exercice-3--rareté-et-stabilité). Ils laissent à compléter les fonctions et testent plusieurs cas distincts.",,,,,,,,bd28f236bebabb87,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,21b0e972,markdown,fr,b4e3ac1ab016853d,"### Exercice 3 — Rareté et stabilité
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,21b0e972,markdown,fr,b4e3ac1ab016853d,"### Exercice 3 — Rareté et stabilité
 
 Comptez les occurrences comme cible et calculez la distance entre deux vecteurs issus de deux entraînements. Une norme seule ne mesure pas la stabilité ; une occurrence dans le corpus est revue à chacune des 60 époques. Comparez plusieurs graines avant de conclure. La distance brute dépend aussi d'une rotation globale des coordonnées : alignez orthogonalement les espaces ou complétez-la par une comparaison des voisinages ou des matrices de Gram avant de parler de stabilité géométrique.",,,,,,,,b4e3ac1ab016853d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,3888df0c,code,fr,5623538ac8024b2e,"def analyze_rare_word_noise(pairs, vectors_a, vectors_b):
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,3888df0c,code,fr,5623538ac8024b2e,"def analyze_rare_word_noise(pairs, vectors_a, vectors_b):
     """"""Pour chaque cible : (nombre d'occurrences, distance entre deux vecteurs).""""""
     # TODO étudiant : compter les cibles ; comparer deux entraînements de seeds distinctes.
     return None
@@ -5636,7 +5636,7 @@ else:
         print(""Fixtures de comptage et stabilité validées"" if valide else ""Réponse incorrecte"")
     except (TypeError, ValueError, KeyError, IndexError):
         print(""Réponse incorrecte"")",,,,,,,,5623538ac8024b2e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,ad070e2f,markdown,fr,379d144186e2f74a,"## À retenir
+MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb,ad070e2f,markdown,fr,33febb1babfd06ae,"## À retenir
 
 - Le corpus compte **98 tokens, 36 mots et 98 paires** ; la fenêtre conserve deux mots à gauche et un à droite et traverse les retours à la ligne.
 - CBOW prédit le centre depuis la moyenne des vecteurs de contexte ; la perte initiale mesurée est **3,619**, proche de `ln(36)`. Les différences finies vérifient les 1 204 paramètres et un contexte répété.
@@ -5665,28 +5665,28 @@ MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb,ad070e2f,markdown,fr,379d1
 
 - Pour poursuivre la classification de texte : [10 — Naive Bayes](NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb) et [11 — régression logistique](NLP-11-Classement-Texte-RegressionLogistique-FromScratch-Python.ipynb). Ces carnets comparent des modèles de classification ; leurs représentations et corpus doivent être examinés avant toute comparaison avec les vecteurs étudiés ici.
 
-- [09 — fastText](09-FastText-Subword-Vectors.ipynb) construit des représentations avec des sous-mots.
+- [09 — fastText](NLP-09-FastText-Subword-Vectors-Python.ipynb) construit des représentations avec des sous-mots.
 - [07 — cooccurrence, PPMI et SVD](NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb) présente une autre méthode sur un autre corpus.
 - Mikolov et al. (2013), *Efficient Estimation of Word Representations in Vector Space* ; Goldberg & Levy (2014), *word2vec Explained*.
-",,,,,,,,379d144186e2f74a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,6b582ff9,markdown,fr,88bdc925a0b6c1c9,"# 09 — fastText from scratch : subwords et généralisation OOV
-**Navigation** : [<< Précédent — 08. Vecteurs de mots (word2vec)](08-Word2Vec-CBOW-SkipGram.ipynb) | [Index de la série](README.md) | **09 (ce notebook)** | [Suivant — 10. Naive Bayes >>](NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb)
+",,,,,,,,33febb1babfd06ae,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,6b582ff9,markdown,fr,0af6f406da44fe2c,"# 09 — fastText from scratch : subwords et généralisation OOV
+**Navigation** : [<< Précédent — 08. Vecteurs de mots (word2vec)](NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb) | [Index de la série](README.md) | **09 (ce notebook)** | [Suivant — 10. Naive Bayes >>](NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb)
 
 Ce carnet construit une variante pédagogique de fastText : le vecteur d'entrée est la somme des n-grammes de caractères connus. Contrairement au moteur de production, cette version n'utilise ni hachage ni vecteur atomique supplémentaire. Les mots absents du vocabulaire peuvent ainsi partager des paramètres avec les mots appris ; leur qualité reste à mesurer.
 
 Le carnet 08 partage le corpus mais diffère aussi par la fenêtre, la dimension, les paires, l'objectif et le pas : il ne s'agit pas d'une ablation appariée.
 
-**Version jumelle** : [Python](09-FastText-Subword-Vectors.ipynb).
+**Version jumelle** : [Python](NLP-09-FastText-Subword-Vectors-Python.ipynb).
 
 **Objectifs** : construire des sous-mots, vérifier un gradient et mesurer la couverture hors vocabulaire.  
 **Prérequis** : C#, vecteurs et descente de gradient. **Durée** : 75 minutes.
 
 Le générateur aléatoire C# diffère de NumPy : les voisinages et les valeurs mesurées peuvent différer.
-",,,,,,,,88bdc925a0b6c1c9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,80b518a4,markdown,fr,d395e282d0529ecf,"## 1. Le corpus et la décomposition en subwords
+",,,,,,,,0af6f406da44fe2c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,80b518a4,markdown,fr,d395e282d0529ecf,"## 1. Le corpus et la décomposition en subwords
 
 Le corpus synthétique est le même que celui du carnet 08 : 98 tokens et 36 mots. Les expériences diffèrent toutefois par plusieurs paramètres. Chaque mot est décomposé en n-grammes uniques de longueur 3 à 6 avec bornes `<` et `>`.",,,,,,,,d395e282d0529ecf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,63e02484,code,fr,7ba5cef7e6393fee,"#r ""nuget: MathNet.Numerics, 5.0.0""
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,63e02484,code,fr,7ba5cef7e6393fee,"#r ""nuget: MathNet.Numerics, 5.0.0""
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -5703,10 +5703,10 @@ var tokens=corpus.ToLowerInvariant().Split((char[])null,StringSplitOptions.Remov
 var vocab=tokens.Distinct().OrderBy(x=>x,StringComparer.Ordinal).ToArray();var word2id=vocab.Select((w,i)=>(w,i)).ToDictionary(x=>x.w,x=>x.i);int V=vocab.Length,D=24;
 Console.WriteLine($"".NET {Environment.Version} | MathNet {typeof(Normal).Assembly.GetName().Version}"");
 Console.WriteLine($""tokens : {tokens.Length} | vocabulaire : {V} | {string.Join("", "",vocab)}"");",,,,,,,,7ba5cef7e6393fee,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,c564-nlp-l03,markdown,fr,327500eafb2d7366,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,c564-nlp-l03,markdown,fr,327500eafb2d7366,"### Lecture du résultat
 
 Le corpus synthétique compte **98 tokens pour 36 types**, soit environ 2,7 occurrences par type, et plusieurs mots n'apparaissent qu'une fois. Le vocabulaire est trié en ordre ordinal. Ni découpage entraînement/test ni mesure de généralisation : la suite calcule tout sur ces 98 tokens, ce qui permet de relire chaque ligne de calcul sans estimer une qualité.",,,,,,,,327500eafb2d7366,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,ce0abe95,code,fr,c5df4af751cb8414,"string[] Subwords(string word,int minN=3,int maxN=6) {
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,ce0abe95,code,fr,c5df4af751cb8414,"string[] Subwords(string word,int minN=3,int maxN=6) {
     if(minN<1 || maxN<minN) throw new ArgumentException(""Bornes invalides"");
     string bounded=""<""+word+"">""; var seen=new HashSet<string>();
     for(int n=minN;n<=maxN;n++) for(int i=0;i+n<=bounded.Length;i++) seen.Add(bounded.Substring(i,n));
@@ -5715,29 +5715,29 @@ MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,ce0abe95,code,fr,
 foreach(string w in new[]{""chaton"",""pomme"",""couronne""}) Console.WriteLine($""{w,-10} → {string.Join("", "",Subwords(w))}"");
 var subVocab=vocab.SelectMany(w=>Subwords(w)).Distinct().OrderBy(x=>x,StringComparer.Ordinal).ToArray();var sub2id=subVocab.Select((w,i)=>(w,i)).ToDictionary(x=>x.w,x=>x.i);int SV=subVocab.Length;
 Console.WriteLine($""Mots : {V} | sous-mots : {SV} | ratio de lignes : {(double)SV/V:F1}"");",,,,,,,,c5df4af751cb8414,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,c564-nlp-l08,markdown,fr,4b291e1ea97ebfba,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,c564-nlp-l08,markdown,fr,4b291e1ea97ebfba,"### Lecture du résultat
 
 `chaton` possède 18 n-grammes uniques de longueur 3 à 6 : les préfixes `<ch`, `<cha`, `<chat`, les suffixes `aton>`, `haton>` et des fragments internes. Le mot non borné `chaton` figure parmi eux, mais `<chaton>` ferait 8 caractères, au-delà de la borne `maxN = 6`. La déduplication passe par un `HashSet` : un fragment obtenu à plusieurs positions ne créerait qu'une seule ligne.
 
 Le fragment `chat` est aussi un fragment du mot `chat`, dont la forme bornée `<chat>` en compte 10 : **6 des 10 fragments de `chat`** (`<ch`, `<cha`, `<chat`, `cha`, `chat`, `hat`) se retrouvent parmi les 18 de `chaton`. C'est par ces lignes de `S` que les deux mots partagent des paramètres — un partage partiel, qui ne garantit pas que leurs vecteurs entiers soient proches.
 
 La table comporte **418 vecteurs de sous-mots** contre 36 mots : le rapport 11,6 compare des nombres de lignes, pas toute la mémoire des chaînes et dictionnaires.",,,,,,,,4b291e1ea97ebfba,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,a8f86e97,markdown,fr,17c5cb87638e00b9,"## 2. Le modèle : un mot = somme de ses subwords
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,a8f86e97,markdown,fr,17c5cb87638e00b9,"## 2. Le modèle : un mot = somme de ses subwords
 
 La table `S` fournit une ligne par sous-mot connu et le vecteur d'entrée est leur somme. La sortie calcule un softmax sur les mots cibles. Les carnets 08 et 09 partagent ce principe de prédiction, mais ici la fenêtre est symétrique, la dimension est 24 et les paires et le pas diffèrent ; les résultats ne constituent pas une ablation où seule l'entrée changerait.",,,,,,,,17c5cb87638e00b9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,056ccca6,code,fr,dee12e0a478bd460,"var S=new double[SV,D];var Wp=new double[V,D];var bp=new double[V];
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,056ccca6,code,fr,dee12e0a478bd460,"var S=new double[SV,D];var Wp=new double[V,D];var bp=new double[V];
 for(int i=0;i<SV;i++) for(int j=0;j<D;j++) S[i,j]=normal.Sample();
 for(int i=0;i<V;i++) for(int j=0;j<D;j++) Wp[i,j]=normal.Sample();
 double[] Embed(string word) {var result=new double[D];foreach(string sub in Subwords(word)) if(sub2id.TryGetValue(sub,out int row)) for(int j=0;j<D;j++) result[j]+=S[row,j];return result;}
 Console.WriteLine($""Tables : S {SV}x{D}, Wp {V}x{D}, biais {V} ; mot sans fragment connu → vecteur nul"");",,,,,,,,dee12e0a478bd460,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,e45dde1b,markdown,fr,5dc1ab9ab127ff6a,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,e45dde1b,markdown,fr,5dc1ab9ab127ff6a,"### Lecture du résultat
 
 `S` a une ligne par sous-mot connu (418 × 24 = 10 032 coefficients), `Wp` une ligne par mot (36 × 24 = 864) et le biais un scalaire par mot (36) : **10 932 scalaires appris**, environ douze fois les 864 + 36 = 900 qu'aurait une table de mots de même dimension. C'est le prix de la représentation par sous-mots.
 
 L'entrée d'un mot est la somme des lignes de `S` de ses fragments **connus** : `sub2id.TryGetValue` ignore silencieusement tout fragment hors table, et `Embed` ne mesure jamais cette couverture. Un mot dont aucun fragment n'est connu additionne zéro ligne et rend exactement le vecteur nul — le cas que `NeighborsAny` écarte avant de calculer un cosinus. À l'initialisation (`Normal(0, 0.1)`) les sommes sont petites et les similarités ne portent aucune information ; elles ne deviennent lisibles qu'après l'entraînement de la section 3.
 
 `Wp` reste dense et indexée par mot. Cette asymétrie a une conséquence directe : un mot hors vocabulaire peut recevoir un vecteur d'**entrée**, mais jamais de ligne de **sortie** — il ne pourra pas être prédit, seulement servir de centre.",,,,,,,,5dc1ab9ab127ff6a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,24e1b955,code,fr,80d51b7489be4406,"record SubGrad(double Loss,int[] Rows,double[] Dh,double[,] Wp,double[] Bp);
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,24e1b955,code,fr,80d51b7489be4406,"record SubGrad(double Loss,int[] Rows,double[] Dh,double[,] Wp,double[] Bp);
 SubGrad FastGrad(string center,int target,double[,] table,double[,] output,double[] bias) {
     var rows=Subwords(center).Where(sub2id.ContainsKey).Select(s=>sub2id[s]).ToArray();var h=new double[D];foreach(int r in rows) for(int j=0;j<D;j++) h[j]+=table[r,j];
     var z=new double[V];for(int i=0;i<V;i++){z[i]=bias[i];for(int j=0;j<D;j++) z[i]+=output[i,j]*h[j];}
@@ -5760,17 +5760,17 @@ void CheckEx(ref double x,double expected){double old=x;x=old+eps;double p=FastG
 CheckEx(ref sEx[rowEx,1],gEx.Dh[1]);CheckEx(ref wEx[targetEx,0],gEx.Wp[targetEx,0]);CheckEx(ref wEx[otherEx,0],gEx.Wp[otherEx,0]);CheckEx(ref bEx[targetEx],gEx.Bp[targetEx]);CheckEx(ref bEx[otherEx],gEx.Bp[otherEx]);
 if(!double.IsFinite(gEx.Loss)||maxExtreme>1e-7) throw new Exception(""Fixture extrême incorrecte"");
 Console.WriteLine($""Logits extrêmes : erreur max S/Wp/biais {maxExtreme:E3}"");",,,,,,,,80d51b7489be4406,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,c564-nlp-l10,markdown,fr,2628c66a5a9f5240,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,c564-nlp-l10,markdown,fr,2628c66a5a9f5240,"### Lecture du résultat
 
 `NumCheck` perturbe quatre lignes de `S` (trois dimensions chacune), la ligne de sortie de la cible, celle d'un mot voisin et deux biais, par différences centrées avec `eps = 1e-5`, puis compare au gradient analytique sous une tolérance de `1e-4`. L'erreur mesurée, `2.159E-011`, est cinq ordres de grandeur sous la tolérance. Un point mérite d'être lu dans le code : `dh` accumule `output[i,j] * ds[i]` sur les **36** sorties, pas seulement sur la cible. Modifier une ligne de `S` déplace donc les 36 logits à la fois, et le contrôle d'une composante de `S` éprouve tout le Jacobien du softmax, non un seul score.
 
 La seconde fixture sature le softmax vers le bas : biais de `-30` sur la cible, une seule composante non nulle, d'où `p(cible) ≈ 2,7e-15` contre `2,9e-2` pour chacun des 35 autres mots — treize ordres de grandeur d'écart. La perte vaut alors ≈ 33,6 nats et reste finie : le calcul `max + log(sum(exp(x - max)))` soustrait le plus grand logit avant l'exponentielle, ce qui rend le logsumexp insensible à l'échelle des logits. L'erreur des différences finies, `3.786E-011`, reste sous la tolérance `1e-7` de cette fixture, plus serrée que la première.
 
 Ces deux contrôles portent sur un sous-ensemble choisi de composantes ; ils ne prouvent pas l'absence d'erreur pour toute entrée.",,,,,,,,2628c66a5a9f5240,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,b1302ee4,markdown,fr,acc3a3bbc9159c87,"### Exercice 1 — Vérifier le gradient de sortie
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,b1302ee4,markdown,fr,acc3a3bbc9159c87,"### Exercice 1 — Vérifier le gradient de sortie
 
 Vérifiez par différences finies les composantes de `Wp[target]`. Le paramètre `provider` permet de contrôler aussi un gradient volontairement perturbé, sans accepter une réponse constante.",,,,,,,,acc3a3bbc9159c87,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,0648aece,code,fr,297c6c790a8e83ec,"// Exercice 1 : vérifier la ligne de sortie du gradient fourni.
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,0648aece,code,fr,297c6c790a8e83ec,"// Exercice 1 : vérifier la ligne de sortie du gradient fourni.
 bool? VerifierSortie(string center,int target,Func<string,int,double[,],double[,],double[],SubGrad> provider) {
     // TODO : différences finies sur Wp[target] et comparaison au provider.
     return null;
@@ -5779,10 +5779,10 @@ SubGrad Perturbe(string center,int target,double[,] s,double[,] w,double[] b) {v
 var ex1=VerifierSortie(""pomme"",targetEx,FastGrad);
 if(ex1==null) Console.WriteLine(""Exercice 1 à compléter"");
 else Console.WriteLine(ex1==true && VerifierSortie(""pomme"",targetEx,Perturbe)==false ? ""Fixtures gradient validées"" : ""Réponse incorrecte"");",,,,,,,,297c6c790a8e83ec,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,6adc8a33,markdown,fr,e9e14e408b5d1af1,"## 3. Entraînement + courbe de perte
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,6adc8a33,markdown,fr,e9e14e408b5d1af1,"## 3. Entraînement + courbe de perte
 
 Le skip-gram utilise une fenêtre **symétrique** de deux mots à gauche et à droite, qui traverse les retours à la ligne : 386 paires. Chaque époque mélange ces paires. Les lignes de `S` sont mises à jour pour les sous-mots du centre ; `Wp` reste dense.",,,,,,,,e9e14e408b5d1af1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,bd582cfc,code,fr,f52904672cff4bf2,"var pairs=new List<(string Center,int Target)>();
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,bd582cfc,code,fr,f52904672cff4bf2,"var pairs=new List<(string Center,int Target)>();
 for(int i=0;i<tokens.Length;i++) for(int j=Math.Max(0,i-2);j<Math.Min(tokens.Length,i+3);j++) if(i!=j) pairs.Add((tokens[i],word2id[tokens[j]]));
 int[] Permutation(int n) {var a=Enumerable.Range(0,n).ToArray();for(int i=n-1;i>0;i--){int j=rng.Next(i+1);(a[i],a[j])=(a[j],a[i]);}return a;}
 var losses=new List<double>();
@@ -5795,27 +5795,27 @@ for(int j=0;j<=6;j++){double x=left+j*width/6;svg.Append($""<text x='{F(x)}' y='
 svg.Append(""<path d='M70 50 V300 H710' fill='none' stroke='black'/><text x='70' y='42' font-size='12'>perte moyenne (cross-entropie)</text><text x='390' y='344' text-anchor='middle' font-size='12'>époque</text>"");
 var points=string.Join("" "",losses.Select((v,i)=>$""{F(left+(i+1)*width/60)},{F(top+height-v/ymax*height)}""));double refY=top+height-reference/ymax*height;
 svg.Append($""<polyline points='{points}' fill='none' stroke='#2465a8' stroke-width='2'/><line x1='70' y1='{F(refY)}' x2='710' y2='{F(refY)}' stroke='#555' stroke-dasharray='6 4'/><line x1='390' y1='358' x2='410' y2='358' stroke='#2465a8' stroke-width='2'/><text x='416' y='362' font-size='12'>perte</text><line x1='480' y1='358' x2='500' y2='358' stroke='#555' stroke-dasharray='6 4'/><text x='506' y='362' font-size='12'>ln(V) uniforme</text></svg>"");display(new PlotSvg(svg.ToString()));",,,,,,,,f52904672cff4bf2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,c564-nlp-l13,markdown,fr,b5a09bff34707da7,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,c564-nlp-l13,markdown,fr,b5a09bff34707da7,"### Lecture du résultat
 
 La perte moyenne passe de **3,3617** à **2,9293** nats sur 60 époques de 386 paires, soit 23 160 mises à jour au pas fixe de 0,1. Une cross-entropie de 2,9293 correspond à une perplexité de `e^2,9293 ≈ 18,7` : le modèle choisit la cible comme parmi environ dix-neuf mots, contre 36 pour la distribution uniforme (`ln 36 = 3,5835`). La baisse se lit en deux parts : la perte initiale est déjà 0,22 nat sous la référence, et la descente en retire 0,43 de plus. La ligne en pointillés n'est donc pas le point de départ de la courbe, mais ce que donnerait un modèle sans information.
 
 Trois précautions accompagnent cette lecture. La perte est une cross-entropie moyenne par paire, pas une accuracy. `rng` sert à la fois à initialiser `S`, `Wp` et les biais et à mélanger les paires à chaque époque : l'ordre des mises à jour dépend du nombre de tirages consommés par l'initialisation, et la graine 42 ne reproduit la courbe que pour un code identique. Enfin la figure trace 60 points, mais seules la première et la dernière valeur sont imprimées. La courbe décrit une seule initialisation sur 386 paires ; elle ne mesure pas à elle seule une généralisation à d'autres corpus.",,,,,,,,b5a09bff34707da7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,3c06694d,markdown,fr,483228d8389a4308,"## 4. Sous-mots et mots OOV
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,3c06694d,markdown,fr,483228d8389a4308,"## 4. Sous-mots et mots OOV
 
 Les quatre mots ci-dessous sont absents du vocabulaire d'entraînement. Le modèle peut sommer les sous-mots connus d'un mot nouveau ; la couverture et les voisins observés ne garantissent pas une proximité sémantique. Si aucun sous-mot n'est connu, ce notebook retourne un vecteur nul et ne fournit aucun voisin informatif.",,,,,,,,483228d8389a4308,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,71d540b8,code,fr,a1602757ed5470a5,"double Cosine(double[] a,double[] b){double dot=0,na=0,nb=0;for(int i=0;i<D;i++){dot+=a[i]*b[i];na+=a[i]*a[i];nb+=b[i]*b[i];}return dot/(Math.Sqrt(na)*Math.Sqrt(nb)+1e-9);}
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,71d540b8,code,fr,a1602757ed5470a5,"double Cosine(double[] a,double[] b){double dot=0,na=0,nb=0;for(int i=0;i<D;i++){dot+=a[i]*b[i];na+=a[i]*a[i];nb+=b[i]*b[i];}return dot/(Math.Sqrt(na)*Math.Sqrt(nb)+1e-9);}
 (string Word,double Score)[] NeighborsAny(string word,int k=5) {if(k<0)throw new ArgumentOutOfRangeException(nameof(k));var v=Embed(word);if(v.All(x=>x==0))return Array.Empty<(string,double)>();return vocab.Select(w=>(Word:w,Score:Cosine(v,Embed(w)))).OrderByDescending(x=>x.Score).Take(k).ToArray();}
 string[] novel={""pommier"",""chatonne"",""couronnement"",""jardiner""};
 foreach(string word in novel){var sw=Subwords(word);int known=sw.Count(sub2id.ContainsKey);Console.WriteLine($""{word,-14} → {string.Join("", "",NeighborsAny(word,4).Select(x=>$""{x.Word} ({x.Score:F2})""))} | couverture {known}/{sw.Length}"");}
 if(Subwords("""").Length!=0 || Embed(""zzzzzz"").Any(x=>x!=0) || NeighborsAny(""zzzzzz"").Length!=0) throw new Exception(""Contrat sous-mots absents incorrect"");
 Console.WriteLine(""Mot sans fragment connu : vecteur nul, aucun voisin informatif"");",,,,,,,,a1602757ed5470a5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,c564-nlp-l15,markdown,fr,1eab1be3fd0ef3bc,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,c564-nlp-l15,markdown,fr,1eab1be3fd0ef3bc,"### Lecture du résultat
 
 Les premiers voisins mesurés sont `pommier → pomme (0,83)`, `chatonne → chaton (0,87)`, `couronnement → couronne (0,91)` et `jardiner → jardin (0,94)`. Les couvertures valent respectivement **6/22**, **20/26**, **28/42** et **15/26** : `pommier` partage donc moins d'un tiers de ses fragments, et non « la plupart ». Ces dérivés ont été choisis pour leur proximité morphologique avec le corpus ; les scores décrivent ce run et ne prouvent pas une généralisation sémantique indépendante.",,,,,,,,1eab1be3fd0ef3bc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,d5065757,markdown,fr,7d5db0a16fb5def5,"### Exercice 2 — Couverture OOV
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,d5065757,markdown,fr,7d5db0a16fb5def5,"### Exercice 2 — Couverture OOV
 
 Pour chaque mot nouveau, compter un succès si au moins une référence apparaît parmi ses `k` voisins. Mesurez la proportion ; une liste vide et `k = 0` renvoient zéro ; un `k` négatif est refusé par `ValueError` (Python) ou `ArgumentOutOfRangeException` (C#). Les fixtures distinguent plusieurs couvertures.",,,,,,,,7d5db0a16fb5def5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,acf7a84d,code,fr,0473faa26977a0d0,"// Exercice 2 : proportion de références présentes parmi les k voisins.
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,acf7a84d,code,fr,0473faa26977a0d0,"// Exercice 2 : proportion de références présentes parmi les k voisins.
 double? Couverture(string[] mots,Dictionary<string,HashSet<string>> refs,Func<string,int,string[]> voisins,int k=3) {
     // TODO : proportion de hits, entrée vide ou k=0 → 0.
     return null;
@@ -5830,25 +5830,25 @@ else {var autre=Couverture(new[]{""a"",""b"",""c""},refsEx,VoisinsFixture,2);var
  try { Couverture(new[]{""a""},refsEx,VoisinsFixture,-1); valid=false; }
  catch(ArgumentOutOfRangeException) { }
  Console.WriteLine(valid?""Fixtures couverture validées"":""Réponse incorrecte"");}",,,,,,,,0473faa26977a0d0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,2dae87f9,markdown,fr,bf56eafb1b559f63,"## 5. Confrontation structurelle avec 08
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,2dae87f9,markdown,fr,bf56eafb1b559f63,"## 5. Confrontation structurelle avec 08
 
 Les mots nouveaux sont absents de la table de mots du carnet 08. Ici on peut construire une somme de sous-mots connus. Les quatre dérivés partagent des fragments avec des mots du corpus ; la présence du radical en top 3 est une mesure morphologique descriptive, pas un test de généralisation sémantique ni une comparaison expérimentale appariée.",,,,,,,,bf56eafb1b559f63,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,dcd30934,code,fr,1cb5dea423214900,"var derives=new Dictionary<string,string>{{""pommier"",""pomme""},{""chatonne"",""chaton""},{""couronnement"",""couronne""},{""jardiner"",""jardin""}};int hits=0;
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,dcd30934,code,fr,1cb5dea423214900,"var derives=new Dictionary<string,string>{{""pommier"",""pomme""},{""chatonne"",""chaton""},{""couronnement"",""couronne""},{""jardiner"",""jardin""}};int hits=0;
 foreach(var (word,radical) in derives){var top=NeighborsAny(word,3).Select(x=>x.Word).ToArray();bool hit=top.Contains(radical);if(hit)hits++;Console.WriteLine($""{word,-14} vocabulaire mot : {(word2id.ContainsKey(word)?""oui"":""non"")} | top3 {string.Join("", "",top)} | radical {radical} : {(hit?""présent"":""absent"")}"");}
 var seenFleur=Subwords(""fleur"").Where(sub2id.ContainsKey).ToArray();Console.WriteLine($""{hits}/{derives.Count} radicaux en top3 sur ce banc"");
 Console.WriteLine($""Contrôle fleur : {seenFleur.Length}/{Subwords(""fleur"").Length} fragment(s) connus [{string.Join("", "",seenFleur)}] ; top3 {string.Join("", "",NeighborsAny(""fleur"",3).Select(x=>x.Word))}"");",,,,,,,,1cb5dea423214900,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,c564-nlp-l18,markdown,fr,e313275c464989b8,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,c564-nlp-l18,markdown,fr,e313275c464989b8,"### Lecture du résultat
 
 Les quatre dérivés (`pommier`, `chatonne`, `couronnement`, `jardiner`) sont hors vocabulaire et leur radical est dans le top 3 sur cette exécution. Ce résultat concerne quatre exemples choisis, avec des réglages différents du carnet 08 ; il ne constitue pas une comparaison appariée.
 
 Le contrôle `fleur` partage **un fragment sur 14**, `ur>`, et son top 3 est `sur`, `porte`, `reine`. Il ne s'agit donc pas d'un vecteur nul ni d'un contrôle sans fragment ; cette faible couverture n'établit pas de généralisation sémantique. Un mot sans aucun fragment connu produit en revanche le vecteur nul et aucun voisin informatif.",,,,,,,,e313275c464989b8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,0befe122,markdown,fr,325fe827c66b1e57,"## Exercices — récapitulatif
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,0befe122,markdown,fr,325fe827c66b1e57,"## Exercices — récapitulatif
 
 Les exercices répartis portent sur le [gradient de sortie](#exercice-1--vérifier-le-gradient-de-sortie), la [couverture OOV](#exercice-2--couverture-oov) et le [coût des sous-mots](#exercice-3--coût-du-vocabulaire-de-sous-mots). Les fonctions sont à compléter et leurs fixtures distinguent plusieurs cas, dont les entrées vides.",,,,,,,,325fe827c66b1e57,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,59f8c164,markdown,fr,2184fc42fa652376,"### Exercice 3 — Coût du vocabulaire de sous-mots
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,59f8c164,markdown,fr,2184fc42fa652376,"### Exercice 3 — Coût du vocabulaire de sous-mots
 
 Dédupliquez les mots et leurs n-grammes, puis rapportez le nombre de lignes de chaque table et leur ratio. Pour une entrée vide renvoyez `(0, 0, 0)` ; ce ratio ne compte pas la mémoire des dictionnaires.",,,,,,,,2184fc42fa652376,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,c269fd14,code,fr,383c6a69805c3af7,"// Exercice 3 : nombre de sous-mots, mots distincts et ratio.
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,c269fd14,code,fr,383c6a69805c3af7,"// Exercice 3 : nombre de sous-mots, mots distincts et ratio.
 (int Subs,int Mots,double Ratio)? CoutSousMots(string[] mots,int minN=3,int maxN=6) {
     // TODO : dédupliquer et renvoyer (0,0,0) pour une entrée vide.
     return null;
@@ -5858,14 +5858,14 @@ if(ex3==null) Console.WriteLine(""Exercice 3 à compléter"");
 else {var autre=CoutSousMots(new[]{""ab"",""ab""},3,3);var vide=CoutSousMots(Array.Empty<string>());
  bool valid=autre.HasValue && vide.HasValue && ex3.Value.Subs==4 && ex3.Value.Mots==2 && double.IsFinite(ex3.Value.Ratio) && Math.Abs(ex3.Value.Ratio-2)<1e-9 && autre.Value.Subs==2 && autre.Value.Mots==1 && Math.Abs(autre.Value.Ratio-2)<1e-9 && vide.Value.Subs==0 && vide.Value.Mots==0 && vide.Value.Ratio==0;
  Console.WriteLine(valid?""Fixtures coût validées"":""Réponse incorrecte"");}",,,,,,,,383c6a69805c3af7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,800b2cfe,markdown,fr,12a01991cf33118b,"## À retenir
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,800b2cfe,markdown,fr,12a01991cf33118b,"## À retenir
 
 - Cette variante pédagogique représente l'entrée par la somme de n-grammes connus de longueur 3 à 6 ; elle ne reprend ni le hachage ni un vecteur atomique supplémentaire du moteur de production.
 - Le corpus contient 98 tokens et 36 mots ; la table comporte **418 vecteurs de sous-mots** à 24 dimensions. Le ratio 418/36 compte des lignes et ne mesure pas toute la mémoire.
 - Les 386 paires utilisent une fenêtre symétrique ±2, traversant les lignes. La perte softmax est calculée par logsumexp ; les différences finies vérifient un ensemble borné de composantes, dont des logits extrêmes.
 - Sur ce run, les quatre dérivés placent leur radical en top 3, avec des couvertures 6/22, 20/26, 28/42 et 15/26. `fleur` partage `ur>` (1/14), tandis qu'un mot sans fragment connu donne un vecteur nul et aucun voisin informatif.
 - Les réglages du carnet 08 diffèrent aussi par la fenêtre, les paires, la dimension, l'objectif et le pas : les deux expériences ne constituent pas une ablation appariée.",,,,,,,,12a01991cf33118b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,fin-verif-nlp-0,markdown,fr,3174e018f137d30f,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,fin-verif-nlp-0,markdown,fr,3174e018f137d30f,"## Vérifiez votre compréhension
 
 1. Pourquoi un mot hors vocabulaire peut-il recevoir un vecteur ?
 2. Que se passe-t-il si aucun de ses sous-mots n'est connu ?
@@ -5880,29 +5880,29 @@ MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,fin-verif-nlp-0,m
 4. Non. Les fenêtres, dimensions, paires, objectifs et pas diffèrent aussi ; il faudrait un protocole apparié.
 
 </details>",,,,,,,,3174e018f137d30f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb,fin-loin-nlp-1,markdown,fr,adbc5cf2eb8ad2f0,"## Pour aller plus loin
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb,fin-loin-nlp-1,markdown,fr,adbc5cf2eb8ad2f0,"## Pour aller plus loin
 
 **Carnet suivant** : [NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb](NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb) — les représentations deviennent des features : classer un document par ses mots, from scratch à nouveau.
 
 - **Lectures** : Bojanowski, Grave, Joulin & Mikolov 2017, « Enriching Word Vectors with Subword Information » (l'article fastText) ; Mikolov et al. 2013, « Efficient Estimation of Word Representations in Vector Space » (skip-gram et CBOW).
 - **Dans le dépôt** : le carnet 08 (word2vec from scratch), qui partage le corpus mais pas tous les réglages expérimentaux ; la série `RAG-et-Memoire-Semantique` pour le devenir de ces vecteurs dans la recherche sémantique.
 ",,,,,,,,adbc5cf2eb8ad2f0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,6b582ff9,markdown,fr,b2eb0d00372da19a,"# 09 — fastText from scratch : subwords et généralisation OOV
-**Navigation** : [<< Précédent — 08. Vecteurs de mots (word2vec)](08-Word2Vec-CBOW-SkipGram.ipynb) | [Index de la série](README.md) | **09 (ce notebook)** | [Suivant — 10. Naive Bayes >>](NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb)
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,6b582ff9,markdown,fr,c7e2e3e51f344292,"# 09 — fastText from scratch : subwords et généralisation OOV
+**Navigation** : [<< Précédent — 08. Vecteurs de mots (word2vec)](NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb) | [Index de la série](README.md) | **09 (ce notebook)** | [Suivant — 10. Naive Bayes >>](NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb)
 
 Ce carnet construit une variante pédagogique de fastText : le vecteur d'entrée est la somme des n-grammes de caractères connus. Contrairement au moteur de production, cette version n'utilise ni hachage ni vecteur atomique supplémentaire. Les mots absents du vocabulaire peuvent ainsi partager des paramètres avec les mots appris ; leur qualité reste à mesurer.
 
 Le carnet 08 partage le corpus mais diffère aussi par la fenêtre, la dimension, les paires, l'objectif et le pas : il ne s'agit pas d'une ablation appariée.
 
-**Version jumelle** : [C#](09-FastText-Subword-Vectors-CSharp.ipynb).
+**Version jumelle** : [C#](NLP-09-FastText-Subword-Vectors-CSharp.ipynb).
 
 **Objectifs** : construire des sous-mots, vérifier un gradient et mesurer la couverture hors vocabulaire.  
 **Prérequis** : Python, vecteurs et descente de gradient. **Durée** : 75 minutes.
-",,,,,,,,b2eb0d00372da19a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,80b518a4,markdown,fr,d395e282d0529ecf,"## 1. Le corpus et la décomposition en subwords
+",,,,,,,,c7e2e3e51f344292,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,80b518a4,markdown,fr,d395e282d0529ecf,"## 1. Le corpus et la décomposition en subwords
 
 Le corpus synthétique est le même que celui du carnet 08 : 98 tokens et 36 mots. Les expériences diffèrent toutefois par plusieurs paramètres. Chaque mot est décomposé en n-grammes uniques de longueur 3 à 6 avec bornes `<` et `>`.",,,,,,,,d395e282d0529ecf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,63e02484,code,fr,6e7e522e82d0ab5e,"import numpy as np
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,63e02484,code,fr,6e7e522e82d0ab5e,"import numpy as np
 
 rng = np.random.default_rng(42)   # determinisme : seed fixee (C.2), identique au carnet 08
 
@@ -5932,10 +5932,10 @@ word2id = {w: i for i, w in enumerate(vocab)}
 V = len(vocab)
 print(f""tokens: {len(tokens)}   vocab: {V}"")
 print(vocab)",,,,,,,,6e7e522e82d0ab5e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,c564-nlp-l03,markdown,fr,1b27e38bf02c354a,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,c564-nlp-l03,markdown,fr,1b27e38bf02c354a,"### Lecture du résultat
 
 Le corpus synthétique compte **98 tokens pour 36 types**, soit environ 2,7 occurrences par type en moyenne, avec des fréquences variables : certains mots n’apparaissent qu’une fois. Le vocabulaire trié rassemble animaux, plantes et verbes. Il n’y a ni découpage entraînement/test ni mesure de généralisation : toute la suite calcule sur ces 98 tokens, ce qui permet de relire chaque ligne de calcul et chaque voisinage sans prétendre mesurer une qualité générale d’embeddings.",,,,,,,,1b27e38bf02c354a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,ce0abe95,code,fr,dc429cda4f2ff37f,"def subwords(w, min_n=3, max_n=6):
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,ce0abe95,code,fr,dc429cda4f2ff37f,"def subwords(w, min_n=3, max_n=6):
     """"""N-grammes de caracteres du mot w, avec bornes < > (convention fastText).""""""
     if min_n < 1 or max_n < min_n:
         raise ValueError(""bornes de n-grammes invalides"")
@@ -5956,17 +5956,17 @@ sub2id = {s: i for i, s in enumerate(sub_vocab)}
 S_V = len(sub_vocab)
 print(f""\nvocab mots    : {V}"")
 print(f""vocab subwords: {S_V}   ({S_V / V:.1f}x fois plus de lignes — hors mémoire des dictionnaires)"")",,,,,,,,dc429cda4f2ff37f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,c564-nlp-l08,markdown,fr,eabaf8aab5531a7f,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,c564-nlp-l08,markdown,fr,eabaf8aab5531a7f,"### Lecture du résultat
 
 `chaton` possède 18 n-grammes uniques de longueur 3 à 6 : les préfixes `<ch`, `<cha`, `<chat`, les suffixes `aton>`, `haton>` et des fragments internes. Le mot non borné `chaton` figure parmi eux, mais `<chaton>` est trop long pour cette plage. La déduplication passe par un ensemble : un fragment obtenu à plusieurs positions ne crée qu’une seule ligne.
 
 Le mot `chat`, dont la forme bornée `<chat>` compte 10 fragments, en partage **6** avec `chaton` (`<ch`, `<cha`, `<chat`, `cha`, `chat`, `hat`). C’est par ces lignes de la table `S` que les deux mots partageront des paramètres — un partage partiel, qui ne garantit pas que leurs vecteurs entiers soient proches.
 
 La table comporte **418 vecteurs de sous-mots** contre 36 mots : le rapport 11,6 compare des nombres de lignes, pas toute la mémoire des chaînes et dictionnaires.",,,,,,,,eabaf8aab5531a7f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,a8f86e97,markdown,fr,17c5cb87638e00b9,"## 2. Le modèle : un mot = somme de ses subwords
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,a8f86e97,markdown,fr,17c5cb87638e00b9,"## 2. Le modèle : un mot = somme de ses subwords
 
 La table `S` fournit une ligne par sous-mot connu et le vecteur d'entrée est leur somme. La sortie calcule un softmax sur les mots cibles. Les carnets 08 et 09 partagent ce principe de prédiction, mais ici la fenêtre est symétrique, la dimension est 24 et les paires et le pas diffèrent ; les résultats ne constituent pas une ablation où seule l'entrée changerait.",,,,,,,,17c5cb87638e00b9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,056ccca6,code,fr,c569249a9ded0613,"D = 24   # dimension des vecteurs
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,056ccca6,code,fr,c569249a9ded0613,"D = 24   # dimension des vecteurs
 
 S  = rng.normal(0, 0.1, (S_V, D))   # table de subwords (l'entree fastText)
 Wp = rng.normal(0, 0.1, (V, D))     # couche de sortie : mot cible -> logit (comme le carnet 08)
@@ -5981,12 +5981,12 @@ def embed(w):
     return h
 print(f""tables S : {S.shape}, Wp : {Wp.shape}, biais : {bp.shape}"")
 ",,,,,,,,c569249a9ded0613,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,6e88b026,markdown,fr,b45cea7e1e0237ce,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,6e88b026,markdown,fr,b45cea7e1e0237ce,"### Lecture du résultat
 
 La table `S` porte une ligne par sous-mot connu et `Wp` une ligne par mot du vocabulaire, toutes deux sur les mêmes dimensions de plongement : le vecteur d’entrée d’un mot sera la somme des lignes de ses sous-mots, et `Wp` jouera le rôle de couche de sortie, comme dans le carnet 08. Au total, `S` compte 418 × 24 = 10 032 coefficients, `Wp` 36 × 24 = 864 et le biais 36, soit **10 932 scalaires appris**, contre 1 764 pour un modèle à table de mots de même dimension (une table d’entrée de 36 × 24 à la place de `S`, avec les mêmes `Wp` et biais) : c’est le prix de la représentation par sous-mots.
 
 Cette asymétrie a une conséquence directe : un mot hors vocabulaire peut recevoir un vecteur d’entrée, mais jamais de ligne de sortie — il ne pourra pas être prédit comme contexte, seulement servir de centre. À l’initialisation, les sommes sont petites et les similarités ne portent aucune information ; elles ne deviennent lisibles qu’après l’entraînement de la section 3. Vérifions d’abord la perte et ses gradients sur des cas bornés.",,,,,,,,b45cea7e1e0237ce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,24e1b955,code,fr,491fb230ba4ff8e5,"def fasttext_loss_grad(center, target, S, Wp, bp):
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,24e1b955,code,fr,491fb230ba4ff8e5,"def fasttext_loss_grad(center, target, S, Wp, bp):
     """"""Forward + gradient analytique du skip-gram fastText.
     Seule difference avec le carnet 08 : h = somme des subwords du mot central.""""""
     h = np.zeros(D)
@@ -6048,13 +6048,13 @@ for param, idx, analytic in ((S_ex, (row_ex, 1), dict(rows_ex)[row_ex][1]),
 assert np.isfinite(loss_ex)
 print(""fixture logits extrêmes : S, Wp cible/non-cible et biais validés"")
 ",,,,,,,,491fb230ba4ff8e5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,c564-nlp-l10,markdown,fr,54024609f011e316,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,c564-nlp-l10,markdown,fr,54024609f011e316,"### Lecture du résultat
 
 Quelques composantes de `S` et `Wp`, des composantes de biais et une ligne non cible sont comparées aux différences finies : l’écart maximal entre gradient analytique et gradient numérique reste très inférieur au seuil exigé de 1e-4, et la fixture à logits extrêmes valide séparément `S`, `Wp` cible/non-cible et les biais. Un point mérite d’être lu dans le code : le gradient accumulé sur `h` somme les contributions des 36 sorties, pas seulement celle de la cible — modifier une ligne de `S` déplace donc les 36 logits à la fois, et le contrôle d’une composante de `S` éprouve tout le jacobien du softmax, pas une seule valeur. La seconde fixture sature le softmax vers le bas (biais fortement négatif sur la cible) : la perte reste finie parce que le logsumexp soustrait le plus grand logit avant l’exponentielle, ce qui évite tout débordement sur des logits extrêmes. Ces tests bornés contrôlent les cas choisis ; ils ne prouvent pas l’absence d’erreur pour toute entrée.",,,,,,,,54024609f011e316,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,b1302ee4,markdown,fr,acc3a3bbc9159c87,"### Exercice 1 — Vérifier le gradient de sortie
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,b1302ee4,markdown,fr,acc3a3bbc9159c87,"### Exercice 1 — Vérifier le gradient de sortie
 
 Vérifiez par différences finies les composantes de `Wp[target]`. Le paramètre `provider` permet de contrôler aussi un gradient volontairement perturbé, sans accepter une réponse constante.",,,,,,,,acc3a3bbc9159c87,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,0648aece,code,fr,ccf38673dcaf4c82,"def verify_output_gradient(center, target, S, Wp, bp, provider=fasttext_loss_grad, eps=1e-5):
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,0648aece,code,fr,ccf38673dcaf4c82,"def verify_output_gradient(center, target, S, Wp, bp, provider=fasttext_loss_grad, eps=1e-5):
     """"""Comparer les différences finies de Wp[target] au gradient fourni.""""""
     # TODO étudiant : retourner True si le gradient fourni est cohérent.
     return None
@@ -6072,10 +6072,10 @@ else:
     faux = verify_output_gradient(""pomme"", word2id[""fruit""], S, Wp, bp, provider=gradient_perturbe)
     print(""Fixtures gradient validées"" if isinstance(rep, (bool, np.bool_)) and bool(rep)
           and isinstance(faux, (bool, np.bool_)) and not bool(faux) else ""Réponse incorrecte"")",,,,,,,,ccf38673dcaf4c82,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,6adc8a33,markdown,fr,a8ca593f16d537d8,"## 3. Entraînement + courbe de perte
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,6adc8a33,markdown,fr,a8ca593f16d537d8,"## 3. Entraînement + courbe de perte
 
 Le skip-gram utilise une fenêtre **symétrique** de deux mots à gauche et à droite, qui traverse les retours à la ligne : 386 paires. Chaque époque mélange ces paires (graine fixée) et l’entraînement compte 60 époques au pas fixe de 0,1, soit 23 160 mises à jour au total. Les lignes de `S` sont mises à jour pour les sous-mots du centre ; `Wp` reste dense.",,,,,,,,a8ca593f16d537d8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,bd582cfc,code,fr,cb1961d9901edba8,"import matplotlib.pyplot as plt
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,bd582cfc,code,fr,cb1961d9901edba8,"import matplotlib.pyplot as plt
 
 def build_pairs(toks, window=2):
     pairs = []
@@ -6116,13 +6116,13 @@ reference = float(np.log(V))
 position = ""sous"" if losses[-1] < reference else ""au-dessus de"" if losses[-1] > reference else ""égal à""
 print(f""reference uniforme ln(V) = {reference:.3f} : perte finale {position} cette référence"")
 ",,,,,,,,cb1961d9901edba8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,c564-nlp-l13,markdown,fr,a81fc8322821111f,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,c564-nlp-l13,markdown,fr,a81fc8322821111f,"### Lecture du résultat
 
 La courbe chute pendant les deux ou trois premières époques puis forme un plateau en dents de scie jusqu’à la soixantième : sur ce petit corpus, l’essentiel de l’apprentissage se fait tout de suite. L’entraînement représente 60 époques de 386 paires, soit 23 160 mises à jour au pas fixe. La courbe entière reste sous la référence uniforme `ln(V)`, avec `V = 36`, y compris son premier point, qui moyenne déjà les mises à jour de la première époque. Cette référence est une cross-entropie, pas une accuracy : être en dessous signifie prédire le contexte mieux qu’un modèle sans information. À titre de lecture d’échelle, la perte finale proche de 2,960 nats équivaut à une perplexité d’environ 19 mots, contre 36 pour un tel modèle uniforme. Comme la courbe y est dès le départ, c’est la chute initiale, et non le passage sous la référence, qui montre l’apprentissage : la ligne en pointillés n’est pas le point de départ de la courbe, mais ce que donnerait un modèle sans information. La courbe décrit une seule initialisation (graine fixée) sur 386 paires ; elle ne mesure pas à elle seule une généralisation à d’autres corpus.",,,,,,,,a81fc8322821111f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,3c06694d,markdown,fr,cba5857045d50b97,"## 4. Sous-mots et mots OOV
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,3c06694d,markdown,fr,cba5857045d50b97,"## 4. Sous-mots et mots OOV
 
 Les quatre mots ci-dessous sont absents du vocabulaire d’entraînement. Le modèle peut sommer les sous-mots connus d’un mot nouveau ; la couverture et les voisins observés ne garantissent pas une proximité sémantique. Si aucun sous-mot n’est connu, ce notebook retourne un vecteur nul et ne fournit aucun voisin informatif : c’est un contrat explicite, pas une valeur par défaut silencieuse.",,,,,,,,cba5857045d50b97,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,71d540b8,code,fr,79a6ddb7c12bdd30,"def cosine(a, b):
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,71d540b8,code,fr,79a6ddb7c12bdd30,"def cosine(a, b):
     return float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b) + 1e-9))
 
 def neighbors_any(w, k=5):
@@ -6151,13 +6151,13 @@ for w in NOVEL:
 assert not subwords("""") and not np.any(embed(""zzzzzz"")) and neighbors_any(""zzzzzz"") == []
 print(""mot sans fragment connu : vecteur nul et aucun voisin informatif"")
 ",,,,,,,,79a6ddb7c12bdd30,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,c564-nlp-l15,markdown,fr,d1f510ebff3724cf,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,c564-nlp-l15,markdown,fr,d1f510ebff3724cf,"### Lecture du résultat
 
 Les premiers voisins mesurés sont `pommier → pomme (0,89)`, `chatonne → chaton (0,89)`, `couronnement → couronne (0,92)` et `jardiner → jardin (0,94)`. Les couvertures valent respectivement **6/22**, **20/26**, **28/42** et **15/26** : `pommier` partage donc moins d’un tiers de ses fragments, et non « la plupart » — mais les fragments qu’il partage appartiennent tous au radical `pom`, ce qui suffit à tirer son vecteur vers `pomme`. Ces dérivés ont été choisis pour leur proximité morphologique avec le corpus ; les scores décrivent ce run et ne prouvent pas une généralisation sémantique indépendante.",,,,,,,,d1f510ebff3724cf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,d5065757,markdown,fr,7d5db0a16fb5def5,"### Exercice 2 — Couverture OOV
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,d5065757,markdown,fr,7d5db0a16fb5def5,"### Exercice 2 — Couverture OOV
 
 Pour chaque mot nouveau, compter un succès si au moins une référence apparaît parmi ses `k` voisins. Mesurez la proportion ; une liste vide et `k = 0` renvoient zéro ; un `k` négatif est refusé par `ValueError` (Python) ou `ArgumentOutOfRangeException` (C#). Les fixtures distinguent plusieurs couvertures.",,,,,,,,7d5db0a16fb5def5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,acf7a84d,code,fr,209396e7ccc1e2d0,"def oov_coverage(novel_words, references, neighbors, k=3):
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,acf7a84d,code,fr,209396e7ccc1e2d0,"def oov_coverage(novel_words, references, neighbors, k=3):
     """"""Proportion de mots avec au moins une référence dans les k voisins ; vide = 0.""""""
     # TODO étudiant : appeler neighbors(mot, k), puis mesurer les hits.
     return None
@@ -6185,10 +6185,10 @@ else:
         print(""Fixtures couverture validées"" if valide else ""Réponse incorrecte"")
     except (TypeError, ValueError, KeyError):
         print(""Réponse incorrecte"")",,,,,,,,209396e7ccc1e2d0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,2dae87f9,markdown,fr,0c52161818c86a4f,"## 5. Confrontation structurelle avec 08
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,2dae87f9,markdown,fr,0c52161818c86a4f,"## 5. Confrontation structurelle avec 08
 
 Les mots nouveaux sont absents de la table de mots du carnet 08. Ici on peut construire une somme de sous-mots connus. Les quatre dérivés partagent des fragments avec des mots du corpus par construction : la présence du radical en top 3 est une mesure morphologique descriptive, pas un test de généralisation sémantique ni une comparaison expérimentale appariée. Le contrôle `fleur` vérifie ce que devient un mot à très faible couverture.",,,,,,,,0c52161818c86a4f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,dcd30934,code,fr,aaf19515b9776ec6,"# Les 4 mots novel SONT-ILS dans le vocabulaire de 36 mots du carnet 08 ?
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,dcd30934,code,fr,aaf19515b9776ec6,"# Les 4 mots novel SONT-ILS dans le vocabulaire de 36 mots du carnet 08 ?
 print(""Mots novel / dans le vocabulaire word2vec (36 mots) ?"")
 for w in NOVEL:
     print(f""  {w:14s} : {'oui' if w in word2id else 'NON — aucun vecteur word2vec'}"")
@@ -6221,18 +6221,18 @@ topc = [n for n, _ in neighbors_any(CONTROL, 3)]
 print(f""\nContrôle {CONTROL!r} : {len(seen_control)}/{len(subwords(CONTROL))} fragment(s) connus {seen_control} ; top3={topc}"")
 print(""Un fragment connu ne suffit pas à démontrer une généralisation sémantique."")
 ",,,,,,,,aaf19515b9776ec6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,c564-nlp-l18,markdown,fr,d84aa788adc6e373,"### Lecture du résultat
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,c564-nlp-l18,markdown,fr,d84aa788adc6e373,"### Lecture du résultat
 
 Les quatre dérivés (`pommier`, `chatonne`, `couronnement`, `jardiner`) sont hors vocabulaire et leur radical est dans le top 3 sur cette exécution. Ce résultat concerne quatre exemples choisis, avec des réglages différents du carnet 08 ; il ne constitue pas une comparaison appariée.
 
 Le contrôle `fleur` partage **un fragment sur 14**, `ur>`, et son top 3 est `sur`, `porte`, `chaton`. Il ne s'agit donc pas d'un vecteur nul ni d'un contrôle sans fragment ; cette faible couverture n'établit pas de généralisation sémantique. Un mot sans aucun fragment connu produit en revanche le vecteur nul et aucun voisin informatif.",,,,,,,,d84aa788adc6e373,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,0befe122,markdown,fr,325fe827c66b1e57,"## Exercices — récapitulatif
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,0befe122,markdown,fr,325fe827c66b1e57,"## Exercices — récapitulatif
 
 Les exercices répartis portent sur le [gradient de sortie](#exercice-1--vérifier-le-gradient-de-sortie), la [couverture OOV](#exercice-2--couverture-oov) et le [coût des sous-mots](#exercice-3--coût-du-vocabulaire-de-sous-mots). Les fonctions sont à compléter et leurs fixtures distinguent plusieurs cas, dont les entrées vides.",,,,,,,,325fe827c66b1e57,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,59f8c164,markdown,fr,2184fc42fa652376,"### Exercice 3 — Coût du vocabulaire de sous-mots
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,59f8c164,markdown,fr,2184fc42fa652376,"### Exercice 3 — Coût du vocabulaire de sous-mots
 
 Dédupliquez les mots et leurs n-grammes, puis rapportez le nombre de lignes de chaque table et leur ratio. Pour une entrée vide renvoyez `(0, 0, 0)` ; ce ratio ne compte pas la mémoire des dictionnaires.",,,,,,,,2184fc42fa652376,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,c269fd14,code,fr,cd950ab9f0b6aae0,"def subword_vocab_cost(toks, min_n=3, max_n=6):
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,c269fd14,code,fr,cd950ab9f0b6aae0,"def subword_vocab_cost(toks, min_n=3, max_n=6):
     """"""Nombre de sous-mots, nombre de mots distincts et ratio ; vide = (0, 0, 0).""""""
     # TODO étudiant : dédupliquer mots et n-grammes, puis calculer le ratio.
     return None
@@ -6251,14 +6251,14 @@ else:
         print(""Fixtures coût validées"" if valide else ""Réponse incorrecte"")
     except (TypeError, ValueError, IndexError):
         print(""Réponse incorrecte"")",,,,,,,,cd950ab9f0b6aae0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,800b2cfe,markdown,fr,12a01991cf33118b,"## À retenir
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,800b2cfe,markdown,fr,12a01991cf33118b,"## À retenir
 
 - Cette variante pédagogique représente l'entrée par la somme de n-grammes connus de longueur 3 à 6 ; elle ne reprend ni le hachage ni un vecteur atomique supplémentaire du moteur de production.
 - Le corpus contient 98 tokens et 36 mots ; la table comporte **418 vecteurs de sous-mots** à 24 dimensions. Le ratio 418/36 compte des lignes et ne mesure pas toute la mémoire.
 - Les 386 paires utilisent une fenêtre symétrique ±2, traversant les lignes. La perte softmax est calculée par logsumexp ; les différences finies vérifient un ensemble borné de composantes, dont des logits extrêmes.
 - Sur ce run, les quatre dérivés placent leur radical en top 3, avec des couvertures 6/22, 20/26, 28/42 et 15/26. `fleur` partage `ur>` (1/14), tandis qu'un mot sans fragment connu donne un vecteur nul et aucun voisin informatif.
 - Les réglages du carnet 08 diffèrent aussi par la fenêtre, les paires, la dimension, l'objectif et le pas : les deux expériences ne constituent pas une ablation appariée.",,,,,,,,12a01991cf33118b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,fin-verif-nlp-0,markdown,fr,3174e018f137d30f,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,fin-verif-nlp-0,markdown,fr,3174e018f137d30f,"## Vérifiez votre compréhension
 
 1. Pourquoi un mot hors vocabulaire peut-il recevoir un vecteur ?
 2. Que se passe-t-il si aucun de ses sous-mots n'est connu ?
@@ -6273,7 +6273,7 @@ MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,fin-verif-nlp-0,markdown
 4. Non. Les fenêtres, dimensions, paires, objectifs et pas diffèrent aussi ; il faudrait un protocole apparié.
 
 </details>",,,,,,,,3174e018f137d30f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb,fin-loin-nlp-1,markdown,fr,adbc5cf2eb8ad2f0,"## Pour aller plus loin
+MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb,fin-loin-nlp-1,markdown,fr,adbc5cf2eb8ad2f0,"## Pour aller plus loin
 
 **Carnet suivant** : [NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb](NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb) — les représentations deviennent des features : classer un document par ses mots, from scratch à nouveau.
 
@@ -7979,23 +7979,23 @@ MyIA.AI.Notebooks/NLP/NLP-12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb,nlp12
 5. Les catégories lexicographiques des adjectifs (`adj.all`, `adj.pert`, `adj.ppl`) ne sont pas affectives, et *sad* comme *gloomy* tombent dans `adj.all` : un filtre sur `noun.feeling` et `verb.emotion` ne peut pas les voir, même quand l'un de leurs sens est affectif.
 
 </details>",,,,,,,,4943415064fcd775,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb,nlp12-41,markdown,fr,b30ee6d522d39018,"## Pour aller plus loin
+MyIA.AI.Notebooks/NLP/NLP-12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb,nlp12-41,markdown,fr,ad025f5ea7cae7f7,"## Pour aller plus loin
 
 **Carnet précédent** : [NLP-11-Classement-Texte-RegressionLogistique-FromScratch-Python.ipynb](NLP-11-Classement-Texte-RegressionLogistique-FromScratch-Python.ipynb).
 
 - **Choisir le sens avant de mesurer** : NLTK fournit une désambiguïsation par recouvrement de définitions, `nltk.wsd.lesk`. L'appliquer aux phrases du carnet 07 avant de calculer `wup` remplace le maximum par un sens choisi en contexte — avec ses propres erreurs, à mesurer à leur tour.
-- **Les mots hors vocabulaire** : [09-FastText-Subword-Vectors.ipynb](09-FastText-Subword-Vectors.ipynb) construit un vecteur pour un mot absent du corpus à partir de ses sous-chaînes : la réponse distributionnelle à *aboie* ou *felin*.
+- **Les mots hors vocabulaire** : [NLP-09-FastText-Subword-Vectors-Python.ipynb](NLP-09-FastText-Subword-Vectors-Python.ipynb) construit un vecteur pour un mot absent du corpus à partir de ses sous-chaînes : la réponse distributionnelle à *aboie* ou *felin*.
 - **Hiérarchies explicites** : la série [SemanticWeb](../SymbolicAI/SemanticWeb/README.md) (`SW-06` RDFS, `SW-07` OWL) organise des classes par `subClassOf`, comme l'hyperonymie organise ici des sens.
-- **Documentation** : les docstrings des méthodes `*_similarity` de `nltk.corpus.reader.wordnet` décrivent chaque mesure et ses paramètres (`simulate_root`, `use_min_depth`).",,,,,,,,b30ee6d522d39018,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-05b-Joint-Discrete-Diffusion-Python.ipynb,jodd-intro,markdown,fr,d0646b247ee286ec,"# CRF et génération jointe en diffusion discrète
+- **Documentation** : les docstrings des méthodes `*_similarity` de `nltk.corpus.reader.wordnet` décrivent chaque mesure et ses paramètres (`simulate_root`, `use_min_depth`).",,,,,,,,ad025f5ea7cae7f7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/NLP-05b-Joint-Discrete-Diffusion-Python.ipynb,jodd-intro,markdown,fr,8dc84313a5f84623,"# CRF et génération jointe en diffusion discrète
 
-**Navigation** : [<< Précédent — 05. CRF et étiquetage séquentiel](NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb) | [Index de la série](README.md) | **05b (ce notebook)** | [Suivant — 06. Recherche d'information (TF-IDF, BM25) >>](06-Recherche-Information-TFIDF-BM25.ipynb)
+**Navigation** : [<< Précédent — 05. CRF et étiquetage séquentiel](NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb) | [Index de la série](README.md) | **05b (ce notebook)** | [Suivant — 06. Recherche d'information (TF-IDF, BM25) >>](NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb)
 
 **Objectifs** : distinguer marginales et distribution jointe ; mesurer la perte d'information quand on ne révèle que certains jetons ; comprendre pourquoi une factorisation de rang faible rend une chaîne sur un grand vocabulaire plus abordable.
 
 > **Statut des résultats.** Les calculs binaires et le témoin de bibliothèque ci-dessous sont exécutés ici sur CPU. Les auteurs décrivent des théorèmes formalisés en Lean pour l'inférence et l'atténuation ; nous ne compilons pas leur preuve. Les performances sur modèles de langue sont rapportées par l'article, non reproduites ici.
 
-Source : Bjerregaard et Winther, [*Joint Discrete Diffusion*](https://arxiv.org/abs/2612.29437) (2026), pages 1–4. Dépendances : `numpy`, `matplotlib`, `torch`, `joint-diffusion==1.0.2`. Installer ces paquets dans l'environnement du noyau avant exécution.",,,,,,,,d0646b247ee286ec,,,,,,,,,,,,,,,
+Source : Bjerregaard et Winther, [*Joint Discrete Diffusion*](https://arxiv.org/abs/2612.29437) (2026), pages 1–4. Dépendances : `numpy`, `matplotlib`, `torch`, `joint-diffusion==1.0.2`. Installer ces paquets dans l'environnement du noyau avant exécution.",,,,,,,,8dc84313a5f84623,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/NLP-05b-Joint-Discrete-Diffusion-Python.ipynb,jodd-bridge,markdown,fr,9bb43686b965aa03,"## Du CRF d'étiquetage au CRF génératif
 
 Dans le carnet CRF préalable, la chaîne porte des étiquettes pour une phrase observée : l'algorithme avant calcule une normalisation et Viterbi recherche une séquence de score maximal. Ici, les états sont les jetons manquants eux-mêmes. La même programmation dynamique somme les chemins ; un échantillonnage arrière peut ensuite produire une séquence jointe au lieu de choisir indépendamment chaque position.
@@ -8155,7 +8155,7 @@ MyIA.AI.Notebooks/NLP/NLP-05b-Joint-Discrete-Diffusion-Python.ipynb,jodd-exercis
 1. Modifier la corrélation du jouet en conservant des probabilités strictement positives : quelles tables différentes ont les mêmes marginales ?
 2. Étendre l'énumération des masques à trois positions binaires. Construire deux lois strictement positives, calculer la contribution de chacun des huit masques et expliquer quelles dépendances restent visibles selon les positions révélées.
 3. Comparer les multiplications par une matrice dense et par ses deux facteurs sur un petit vocabulaire ; vérifier les résultats numériques avant de mesurer le temps.",,,,,,,,bc0a7763a2b09666,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-05b-Joint-Discrete-Diffusion-Python.ipynb,jodd-limits,markdown,fr,864ef46e47baaed9,"## Limites et suite
+MyIA.AI.Notebooks/NLP/NLP-05b-Joint-Discrete-Diffusion-Python.ipynb,jodd-limits,markdown,fr,8f347187d9c8e650,"## Limites et suite
 
 Le papier rapporte des gains de débit et des évaluations humaines sur plusieurs dorsales ; nous ne les reproduisons pas. Sur une tête iLLaDA ajustée et 256 documents, il rapporte aussi une information mutuelle de 1,00 bit entre jetons voisins et d'environ 0,007 bit à une distance de trois jetons (section 3.3) ; cette mesure ne vient pas du jouet ci-dessus.
 
@@ -8165,7 +8165,7 @@ Le papier rapporte des gains de débit et des évaluations humaines sur plusieur
 
 Le réordonnancement de la série est suivi dans [#31964](https://github.com/jsboige/CoursIA/issues/31964) ; le socle est le carnet [CRF d'étiquetage séquentiel](NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb).
 
-**Carnet suivant** : [Recherche d'information : TF-IDF et BM25](06-Recherche-Information-TFIDF-BM25.ipynb).",,,,,,,,864ef46e47baaed9,,,,,,,,,,,,,,,
+**Carnet suivant** : [Recherche d'information : TF-IDF et BM25](NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb).",,,,,,,,8f347187d9c8e650,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/gateway/hmm-viterbi-service.ipynb,129176d8,markdown,fr,19d9bafec4ef2654,"## À retenir
 
 - Viterbi choisit une trajectoire d’états complète. Pour `promenade`, `magasin`, `nettoyage`, le cœur renvoie `EnSoleil → EnSoleil → Pluie`.
@@ -9130,9 +9130,9 @@ MyIA.AI.Notebooks/NLP/NLP-06-Recherche-Information-TFIDF-BM25-CSharp.ipynb,338fe
 - Le [jumeau Python](NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb) expose les mêmes corpus, paramètres et rangs avec les mêmes formules.
 - La référence classique est *Introduction to Information Retrieval*, Manning, Raghavan et Schütze, chapitre 6. Pour une variante de production, lire la formule et la configuration réellement utilisées par le moteur choisi ; le nom BM25 seul ne garantit pas des scores identiques.
 - Le [carnet 07 — vecteurs de mots](NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb) passe du classement lexical aux représentations par cooccurrence.",,,,,,,,418e4b54ec643ea8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb,1ad5d396,markdown,fr,7f4da044ec11a37d,"# NLP — Carnet 07 : un mot comme un vecteur (co-occurrence, PPMI, SVD)
+MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb,1ad5d396,markdown,fr,82db3a1695a0052f,"# NLP — Carnet 07 : un mot comme un vecteur (co-occurrence, PPMI, SVD)
 
-**Navigation** : [<< Précédent — 06. Recherche d'information (TF-IDF, BM25)](NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb) | [Version C#](NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-CSharp.ipynb) | [Index de la série](README.md) | **07 (ce notebook)** | [Suivant — 08. Vecteurs de mots (word2vec) >>](08-Word2Vec-CBOW-SkipGram.ipynb)
+**Navigation** : [<< Précédent — 06. Recherche d'information (TF-IDF, BM25)](NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb) | [Version C#](NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-CSharp.ipynb) | [Index de la série](README.md) | **07 (ce notebook)** | [Suivant — 08. Vecteurs de mots (word2vec) >>](NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb)
 
 **Objectifs d’apprentissage** : construire la matrice de co-occurrence d’un corpus, calculer le PPMI, comparer des similarités cosinus brutes et corrigées, puis réduire les vecteurs avec une SVD.
 
@@ -9170,7 +9170,7 @@ réduction. Les conclusions restent attachées à ce corpus et aux paires mesur�
 produits. Dans le code, `a @ b` calcule cette somme. Le cosinus compare
 ce produit scalaire au produit des normes des deux vecteurs :
 `cos(a,b) = (a · b) / (||a|| ||b||)`. C'est cette mesure que le carnet utilise pour comparer
-les profils de co-occurrence et les vecteurs réduits par SVD.",,,,,,,,7f4da044ec11a37d,,,,,,,,,,,,,,,
+les profils de co-occurrence et les vecteurs réduits par SVD.",,,,,,,,82db3a1695a0052f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb,c5f78e0f,code,fr,1a364155db654ae0,"import re
 import math
 import numpy as np
@@ -9459,7 +9459,7 @@ def plus_proche(mot, vecteurs, k=3):
     # TODO étudiant : les k mots les plus proches de mot par cosinus
     print(""Exercice à compléter : plus proches"")
     return None",,,,,,,,f809c370dd46fb2b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb,3158f6b1,markdown,fr,2df01b32d21565db,"## À retenir
+MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb,3158f6b1,markdown,fr,1adbd4b983021f89,"## À retenir
 
 - **Compter d'abord.** Treize phrases, un vocabulaire de **41 mots**, et **336** événements de co-occurrence pour une fenêtre de ±3 mots : aucune donnée externe, aucun modèle pré-entraîné.
 - **Le comptage brut distingue peu et de manière inégale.** Les écarts sont 0,077, 0,232 et 0,234; `cos(code, chien) = 0,658` dépasse pourtant `cos(code, bug) = 0,605`, contre-exemple où un mot d'un **autre** domaine sort plus proche que le congénère.
@@ -9510,13 +9510,13 @@ Oui, et c'est le point de méthode du carnet. Dans un espace à **2 dimensions**
 
 ## Pour aller plus loin
 
-- **Le carnet suivant apprend au lieu de compter** : [08 — word2vec (CBOW, skip-gram, échantillonnage négatif)](08-Word2Vec-CBOW-SkipGram.ipynb) obtient des vecteurs par descente de gradient sur un objectif de prédiction, là où ce carnet les obtient par factorisation d'une matrice de comptage. Même structure lexicale visée, deux méthodes.
-- **Le prolongement du même défaut** : [09 — fastText (subwords)](09-FastText-Subword-Vectors.ipynb) traite le mot rare et le mot inconnu, que ni le comptage ni la SVD ne peuvent représenter.
+- **Le carnet suivant apprend au lieu de compter** : [08 — word2vec (CBOW, skip-gram, échantillonnage négatif)](NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb) obtient des vecteurs par descente de gradient sur un objectif de prédiction, là où ce carnet les obtient par factorisation d'une matrice de comptage. Même structure lexicale visée, deux méthodes.
+- **Le prolongement du même défaut** : [09 — fastText (subwords)](NLP-09-FastText-Subword-Vectors-Python.ipynb) traite le mot rare et le mot inconnu, que ni le comptage ni la SVD ne peuvent représenter.
 - **L'usage aval** : [10 — classement de texte (Naive Bayes)](NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb) et [11 — classement (régression logistique)](NLP-11-Classement-Texte-RegressionLogistique-FromScratch-Python.ipynb) consomment des représentations de texte ; [06 — TF-IDF, BM25](NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb) porte le geste de pondération dont le PPMI est la transposition aux co-occurrences.
-- **Références** : Church & Hanks (1990) pour le PMI appliqué aux associations de mots ; Deerwester et al. (1990) pour l'analyse sémantique latente (comptage + SVD) ; Levy & Goldberg (2014), qui relie explicitement word2vec à une factorisation de matrice — c'est le pont théorique exact entre ce carnet et le suivant.",,,,,,,,2df01b32d21565db,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-CSharp.ipynb,a53ba19d,markdown,fr,bd126e812d7da76f,"# NLP — Carnet 07 : un mot comme un vecteur (co-occurrence, PPMI, SVD)
+- **Références** : Church & Hanks (1990) pour le PMI appliqué aux associations de mots ; Deerwester et al. (1990) pour l'analyse sémantique latente (comptage + SVD) ; Levy & Goldberg (2014), qui relie explicitement word2vec à une factorisation de matrice — c'est le pont théorique exact entre ce carnet et le suivant.",,,,,,,,1adbd4b983021f89,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-CSharp.ipynb,a53ba19d,markdown,fr,c0b77434dd7ca3bc,"# NLP — Carnet 07 : un mot comme un vecteur (co-occurrence, PPMI, SVD)
 
-**Navigation** : [<< Précédent — 06. Recherche d'information (TF-IDF, BM25)](NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb) | [Version Python](NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb) | [Index de la série](README.md) | **07 (ce notebook)** | [Suivant — 08. Vecteurs de mots (word2vec) >>](08-Word2Vec-CBOW-SkipGram.ipynb)
+**Navigation** : [<< Précédent — 06. Recherche d'information (TF-IDF, BM25)](NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb) | [Version Python](NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb) | [Index de la série](README.md) | **07 (ce notebook)** | [Suivant — 08. Vecteurs de mots (word2vec) >>](NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb)
 
 **Objectifs d’apprentissage** : construire la matrice de co-occurrence à fenêtre symétrique, pondérer ses comptes par le PPMI, comparer des cosinus bruts et corrigés, puis réduire la matrice centrée par ligne avec une vraie SVD MathNet.
 
@@ -9528,7 +9528,7 @@ Un mot est représenté par son profil de co-occurrences : ce qui apparaît prè
 
 Chaque étape est rejouée sur le même corpus, pour que l’on voie exactement ce que la correction change ; la dernière projette les mots dans un plan et produit la figure récapitulative.
 
-**Produit scalaire.** Pour deux vecteurs `a` et `b` de même dimension, le produit scalaire est `a · b = Σᵢ aᵢ bᵢ` : on multiplie les coordonnées correspondantes, puis on additionne les produits. La fonction `Cosine` du code compare ce produit scalaire au produit des normes des deux vecteurs : `cos(a,b) = (a · b) / (||a|| ||b||)`. Cette mesure compare les profils de co-occurrence et les vecteurs réduits par SVD.",,,,,,,,bd126e812d7da76f,,,,,,,,,,,,,,,
+**Produit scalaire.** Pour deux vecteurs `a` et `b` de même dimension, le produit scalaire est `a · b = Σᵢ aᵢ bᵢ` : on multiplie les coordonnées correspondantes, puis on additionne les produits. La fonction `Cosine` du code compare ce produit scalaire au produit des normes des deux vecteurs : `cos(a,b) = (a · b) / (||a|| ||b||)`. Cette mesure compare les profils de co-occurrence et les vecteurs réduits par SVD.",,,,,,,,c0b77434dd7ca3bc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-CSharp.ipynb,4a2ad6e5,code,fr,b73c487552cc7cb1,"#r ""nuget: MathNet.Numerics, 5.0.0""
 using System;
 using System.Collections.Generic;
@@ -9844,7 +9844,7 @@ MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-CSharp.ipynb,e9b134
 Chaque point est un mot projeté dans les deux premières directions singulières de la matrice PPMI centrée. Les couleurs signalent les onze mots explicitement associés à un domaine ; les autres étiquettes sont conservées en gris. Les distances visibles résument cette projection et ne constituent pas une preuve que tous les mots d’un domaine formeraient un amas stable hors de ce corpus.
 
 Le premier axe sépare la programmation des deux autres domaines : les trois mots de programmation sont du côté négatif, les mots des animaux et de la nourriture du côté positif. Sur le second axe, en revanche, `felin` tombe près des mots de nourriture plutôt qu’avec les autres animaux : la figure illustre le gain mesuré à l’étape précédente, sans former un amas par domaine.",,,,,,,,75a74a2049f272a1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-CSharp.ipynb,36555655,markdown,fr,4eb32ae268d298a1,"## À retenir
+MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-CSharp.ipynb,36555655,markdown,fr,c905cbadd146ee1a,"## À retenir
 
 - **Compter avec une fenêtre explicite** : 13 phrases, 41 mots et 336 événements pour une fenêtre symétrique de ±3, sans compter la position centrale.
 - **Le compte brut mélange fréquence et association** : `cos(code, chien)` vaut 0,658 contre 0,605 pour `cos(code, bug)`.
@@ -9884,16 +9884,16 @@ Elle montre une projection de 41 mots issus de treize phrases construites. Elle 
 
 ## Pour aller plus loin
 
-- [08 — word2vec (CBOW, skip-gram)](08-Word2Vec-CBOW-SkipGram.ipynb) apprend des vecteurs par prédiction plutôt que par factorisation directe.
-- [09 — fastText](09-FastText-Subword-Vectors.ipynb) construit des représentations qui exploitent les sous-mots.
+- [08 — word2vec (CBOW, skip-gram)](NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb) apprend des vecteurs par prédiction plutôt que par factorisation directe.
+- [09 — fastText](NLP-09-FastText-Subword-Vectors-Python.ipynb) construit des représentations qui exploitent les sous-mots.
 - [06 — TF-IDF et BM25](NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb) présente le geste de pondération par rareté qui motive la comparaison avec le PPMI.
 - Références : Church & Hanks (1990), Deerwester et al. (1990), Levy & Goldberg (2014).
-",,,,,,,,4eb32ae268d298a1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb,e760d62b,markdown,fr,37f820541fc23e34,"# Classification de texte : un classifieur Naive Bayes from scratch
+",,,,,,,,c905cbadd146ee1a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb,e760d62b,markdown,fr,96733d49b424c31f,"# Classification de texte : un classifieur Naive Bayes from scratch
 
 **Série NLP — carnet 10.** Prolonge [02 · N-grammes](NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb) (estimation par MLE + lissage) et [06 · Recherche d'information](NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb) (le sac-de-mots).
 
-**Navigation** : [<< Précédent — 09. fastText (subwords)](09-FastText-Subword-Vectors.ipynb) | [Index de la série](README.md) | **10 (ce notebook)** | [Suivant — 11. Régression logistique >>](NLP-11-Classement-Texte-RegressionLogistique-FromScratch-Python.ipynb)
+**Navigation** : [<< Précédent — 09. fastText (subwords)](NLP-09-FastText-Subword-Vectors-Python.ipynb) | [Index de la série](README.md) | **10 (ce notebook)** | [Suivant — 11. Régression logistique >>](NLP-11-Classement-Texte-RegressionLogistique-FromScratch-Python.ipynb)
 
 Les carnets précédents demandent « quelle est la probabilité de ce texte ? » (02) ou « quel document est le plus pertinent pour cette requête ? » (06). Ici on demande « **quelle est la catégorie de ce document ?** ». Le **Naive Bayes** répond en factorisant la probabilité d'un document par sa catégorie grâce à l'hypothèse d'indépendance « naïve » des mots :
 
@@ -9905,7 +9905,7 @@ Tout est **mesuré** (précision out-of-sample sur un corpus auto-contenu, aucun
 
 **Objectifs** : construire et évaluer Naive Bayes, interpréter le lissage et comparer à scikit-learn.  
 **Prérequis** : Python, probabilités et dictionnaires. **Durée** : 60 minutes.
-",,,,,,,,37f820541fc23e34,,,,,,,,,,,,,,,
+",,,,,,,,96733d49b424c31f,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb,446a8e6a,code,fr,9bfa950d03e77a56,"import re
 import math
 import statistics
@@ -10282,11 +10282,11 @@ MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipyn
 
 - **Lectures** : Jurafsky & Martin, *Speech and Language Processing* (3e éd., draft), chapitre « Naive Bayes » — la dérivation du modèle et la discussion des modèles d'événement ; Manning, Raghavan & Schütze, *Introduction to Information Retrieval*, ch. 13 — le cadre génératif appliqué à la classification de textes.
 - **Dans le dépôt** : [NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb](NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb) — la même paire MLE + lissage, côté modèle de langue ; [NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb](NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb) — le même sac-de-mots, côté recherche ; l'exercice 2 de ce carnet, qui demande l'explication d'une prédiction mot à mot — la lecture des comptages pratiquée en section 2.",,,,,,,,ae702cdf90218ac2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-CSharp.ipynb,e760d62b,markdown,fr,35e9665f54900947,"# Classification de texte : un classifieur Naive Bayes from scratch
+MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-CSharp.ipynb,e760d62b,markdown,fr,f7cc2b599e5f73d5,"# Classification de texte : un classifieur Naive Bayes from scratch
 
 **Série NLP — carnet 10.** Prolonge [02 · N-grammes](NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb) (estimation par MLE + lissage) et [06 · Recherche d'information](NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb) (le sac-de-mots).
 
-**Navigation** : [<< Précédent — 09. fastText (subwords)](09-FastText-Subword-Vectors.ipynb) | [Index de la série](README.md) | **10 (ce notebook)** | [Suivant — 11. Régression logistique >>](NLP-11-Classement-Texte-RegressionLogistique-FromScratch-Python.ipynb)
+**Navigation** : [<< Précédent — 09. fastText (subwords)](NLP-09-FastText-Subword-Vectors-Python.ipynb) | [Index de la série](README.md) | **10 (ce notebook)** | [Suivant — 11. Régression logistique >>](NLP-11-Classement-Texte-RegressionLogistique-FromScratch-Python.ipynb)
 
 Les carnets précédents demandent « quelle est la probabilité de ce texte ? » (02) ou « quel document est le plus pertinent pour cette requête ? » (06). Ici on demande « **quelle est la catégorie de ce document ?** ». Le **Naive Bayes** répond en factorisant la probabilité d'un document par sa catégorie grâce à l'hypothèse d'indépendance « naïve » des mots :
 
@@ -10300,7 +10300,7 @@ Tout est **mesuré** (précision out-of-sample sur un corpus auto-contenu, aucun
 **Prérequis** : C#, probabilités et dictionnaires. **Durée** : 60 minutes.
 
 **Interopérabilité** : installer CPython avec scikit-learn et NumPy ; le [chargeur partagé](../Config/PythonNetLoader.cs) retient le premier interpréteur du poste qui importe scikit-learn, sous Windows, Linux et macOS ; `PYTHONNET_PYDLL` reste prioritaire s'il est défini. Le calcul principal est en C# ; Python.NET sert seulement au témoin scikit-learn.
-",,,,,,,,35e9665f54900947,,,,,,,,,,,,,,,
+",,,,,,,,f7cc2b599e5f73d5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-CSharp.ipynb,446a8e6a,code,fr,c7bf94f329c66a88,"// Environnement du carnet : Python.NET 3.1.0 épingle pour les sondes de version côté Python.
 #r ""nuget: pythonnet, 3.1.0""
 #load ""../Config/PythonNetLoader.cs""

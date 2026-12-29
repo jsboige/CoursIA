@@ -1,0 +1,10 @@
+date: '2026-12-23'
+by: myia-po-2027:CoursIA-2
+python_sha: 2ae807571d8d15289f3982bd4efad3c9ee9359de
+csharp_sha: a816c7ea98f861dd1e1aed70e198c1a4c47614ae
+content_python_sha: bee66df28fbc91e1c2f35b99fb982dedafd93c5a68a81e3d13dd9982d378f5fa
+content_csharp_sha: b40baf8f59c7dfea9d16f03fa0f92951d922fb36f7a9e9a8dbd28afb037bd216
+reason: 'Reponse review ai-01 (6485487834) point 5 : attestation refaite apres fusion
+  de main ; les attestations precedentes designaient des versions qui n''existent
+  plus. Contenu des jumeaux inchange par cette PR (deplacement MIMO uniquement).'
+audit_kind: manual

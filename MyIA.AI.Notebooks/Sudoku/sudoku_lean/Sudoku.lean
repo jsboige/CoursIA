@@ -12,6 +12,7 @@ import Sudoku.LockedCandidates
 import Sudoku.Wings
 import Sudoku.Fish
 import Sudoku.Chains
+import Sudoku.CaseBounded
 import Sudoku.TraceCheck
 import Sudoku.Stalled
 
@@ -141,6 +142,16 @@ Voir issue #4055 (roadmap Lean #4038).
   (`witness_x_chain_not_justified`, `witness_skyscraper_not_justified`,
   `witness_two_string_kite_not_justified`, `witness_remote_pairs_not_justified`,
   `witness_coloring_not_justified`).
+- `Sudoku.CaseBounded` : les **règles à cas borné** (T5g de #31021) — `xy_chain_elim`
+  (chaîne XY par induction sur la dérivation, fermeture sur `z`), `w_wing_elim_justified`
+  et `empty_rectangle_elim_justified` (prémisses au niveau des solutions, dichotomie),
+  chacune avec sa version de préservation exacte, 0 `sorry`. Les témoins bornent
+  l'énoncé : chaque règle déclenche bien son élimination (`witness_xy_chain_fires`,
+  `witness_w_wing_fires`, `witness_empty_rectangle_fires`), et trois contre-exemples
+  montrent que la géométrie de la cible est indispensable
+  (`counterexample_xy_chain_target_blind_to_last`,
+  `counterexample_w_wing_target_blind_to_wing₂`,
+  `counterexample_empty_rectangle_pivot_blind_to_row`).
 - `Sudoku.TraceCheck` : le **checker calculable des prémisses d'une étape et le rejeu
   d'une trace** (T6 de #29197) — la géométrie du 9×9 en portées indexées (`Scope9`),
   la paire et le candidat dérivés de l'état (`isPeer9`, `candB`) prouvés égaux aux

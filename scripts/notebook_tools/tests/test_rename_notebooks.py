@@ -331,7 +331,7 @@ class TestMappingGrammarOnBasename(unittest.TestCase):
         compiles incorporent le fragment partage et jugent pareil un nom de
         serie -- jamais une copie, qui avait diverge (`QC-Py` accepte par
         l'un, refuse par l'autre)."""
-        import naming_canon as nc  # noqa: E402
+        from nommage import naming_canon as nc  # noqa: E402
         fragment = "(?P<prefix>" + nc.SERIES_PREFIX_PATTERN + ")"
         self.assertIn(fragment, nc.SERIES_NUM_RE.pattern)
         self.assertIn(fragment, rn.STEM_RE.pattern)
@@ -388,7 +388,7 @@ class TestFixtures32047AndQmd(unittest.TestCase):
     SURFACES = (
         "scripts/notebook_tools/tests/test_inventory_names_strict.py",
         "scripts/notebook_tools/tests/test_check_lib_versions.py",
-        "scripts/notebook_tools/naming_canon.py",
+        "scripts/notebook_tools/nommage/naming_canon.py",
         "scripts/notebook_tools/check_duplicate_notebook_index.py",
     )
 
@@ -1013,6 +1013,40 @@ class TestNoyauGsplat310(unittest.TestCase):
             self.assertNotIn("noyau hors table", table)
             self.assertIn("A TRANCHER", table)
             self.assertIn("cible non canonique", table)
+
+
+class TestNoyauPy310Gpu(unittest.TestCase):
+    """#31802 : `py310-gpu` etait un NOYAU HORS TABLE, comme `gsplat310`
+    (#31805) et `dia-tts` (#31009). Le carnet `ML/Vision/4.6c` qui le porte
+    tombait en « A TRANCHER - noyau hors table » : le suffixe `-Python` ne se
+    decidiait pas. Le kernelspec mesure dans l'arbre :
+    `{"display_name": "Py310-Gpu", "language": "py310-gpu",
+    "name": "py310-gpu"}`."""
+
+    def test_le_noyau_py310_gpu_est_reconnu(self):
+        self.assertEqual(rn.kernel_to_suffix("py310-gpu"), "python")
+        self.assertEqual(rn.kernel_to_suffix("PY310-GPU"), "python")
+
+    def test_la_cible_canonique_est_determinee(self):
+        # Le prefixe `CV` vient de la table explicite de l'issue, jamais de
+        # l'organe : on mesure ici que le SUFFIXE se decide et que la cible
+        # complete satisfait la grammaire.
+        self.assertEqual(
+            rn.canonical_target("CV-06c-Detection-Dazzle-Garment-StyleTransfer.ipynb",
+                                "python", pad_ordinal=True),
+            "CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb")
+        self.assertIsNone(
+            rn.target_violation(
+                "CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb"))
+
+    def test_propose_ne_tombe_pas_en_noyau_hors_table(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_nb(repo, "MyIA.AI.Notebooks/ML/Vision/"
+                            "4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb",
+                      _nb([_md("Base.")], kernelspec="py310-gpu"))
+            table = rn.propose("MyIA.AI.Notebooks/ML/Vision", repo)
+            self.assertNotIn("noyau hors table", table)
 
 
 class TestCodeCellNeverRewritten(unittest.TestCase):

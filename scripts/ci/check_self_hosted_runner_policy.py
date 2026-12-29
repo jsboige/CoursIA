@@ -820,17 +820,14 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   organ-duplication-advisory.yml et docs-transients-guard.yml.
     #   Rollback = revert de la PR (l'entree disparait de l'allowlist).
     "live-read-freshness.yml",
-    "pr-gate-rerun.yml",
-    # 2026-12-20 (#17397, pilote de routage, lane myia-ai-01:CoursIA-2) :
-    #   `pr-gate-sweep-health-advisory.yml` SORT de l'allowlist dans le meme
-    #   commit que son routage vers `ubuntu-latest`. L'observateur d'un gate
-    #   ne doit pas tourner sur le parc que ce gate mesure : ce qu'il
-    #   observe (`pr-gate-stale-sweep.yml`) est deja heberge, lui etait sur
-    #   le pool `coursia-linux`. L'audit des besoins locaux le certifie sans
-    #   besoin local (`audit_self_hosted_needs.py` : `has_local_need = false`,
-    #   `families = []`). Rollback = revert de la PR (l'entree revient).
-    "stale-guard-red-sweep.yml",
-    "adjacency-stale-sweep.yml",
+    # 2026-12-28 (#17397, lane myia-po-2024:CoursIA-2) : les trois sweeps
+    #   restants SORTENT de l'allowlist dans le meme commit que leur
+    #   routage vers `ubuntu-latest` : `pr-gate-rerun.yml`,
+    #   `stale-guard-red-sweep.yml`, `adjacency-stale-sweep.yml`. Un sweep
+    #   qui surveille le parc ne doit pas y tourner : l'audit des besoins
+    #   locaux les certifie sans besoin local (`audit_self_hosted_needs.py` :
+    #   `has_local_need = false`, `families = []`, re-mesure du 28/12).
+    #   Rollback = revert de la PR (les entrees reviennent).
     "concurrency-conj-guard.yml",
     "pr-path-collision-advisory.yml",
     "repeated-prose-advisory.yml",
@@ -1210,6 +1207,12 @@ HOSTED_PR_JOB_EXCEPTIONS: dict[str, str] = {
         "heberge est donc le seul porteur. Exception ajoutee sur decision de "
         "review du coordinateur (20/11, revue #27628)"
     ),
+    "myia-nb-tests.yml": (
+        "#35077 : `cargo test` de la crate partagee `myia_nb`. Controle court "
+        "(`timeout-minutes: 10`), declenche seulement quand la crate ou le "
+        "workflow change. Exception ajoutee sur decision de review du "
+        "coordinateur (27/12, #35090)"
+    ),
 }
 
 # Figee a la creation du cliquet (#23053, 2026-10-28) a 21 entrees, puis
@@ -1237,10 +1240,14 @@ HOSTED_PR_JOB_EXCEPTIONS: dict[str, str] = {
 # baseline est etendue dans le meme commit, comme l'exige l'invariant 2.
 # Reduite a 5 le 2026-12-22 (#25510) : perimeter-review-guard.yml n'ecoute plus
 # aucune PR, son garde tourne dans always-on-guards-edited.yml.
+# Le 2026-12-27, une exception est ajoutee : `myia-nb-tests.yml` (#35077), sur
+# decision de review explicite du coordinateur (#35090). La baseline est etendue
+# dans le meme commit.
 HOSTED_PR_JOB_EXCEPTIONS_BASELINE: frozenset[str] = frozenset({
     "codeql.yml",
     "learning-image-ghcr.yml",
     "ml-tests.yml",
+    "myia-nb-tests.yml",
     "quarto-pages-deploy.yml",
     "secret-scan.yml",
 })
