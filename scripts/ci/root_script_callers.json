@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source_revision": "07f47019bf976777dfdf0cb10ba6a791ee738eb1",
+  "source_revision": "a8b0fa8b3e376d470a1747f527e611e1f0431d9c",
   "tracked_root_python_scripts": 43,
   "limitations": [
     "Une correspondance textuelle statique ne prouve pas qu'une commande s'exécute.",
@@ -15,12 +15,12 @@
   "scripts": [
     {
       "path": "scripts/__init__.py",
-      "reference_count": 432,
+      "reference_count": 431,
       "invocation_candidate_count": 0,
       "surfaces": {
         "configuration": 2,
         "documentation": 27,
-        "other-text": 237,
+        "other-text": 236,
         "python-source": 77,
         "test": 86,
         "workflow": 3
@@ -28,14 +28,14 @@
       "examples": [
         {
           "source": ".github/workflows/scripts-tests.yml",
-          "line": 883,
+          "line": 885,
           "match": "basename-only",
           "surface": "workflow",
           "invocation_shaped": false
         },
         {
           "source": ".github/workflows/scripts-tests.yml",
-          "line": 948,
+          "line": 950,
           "match": "basename-only",
           "surface": "workflow",
           "invocation_shaped": false
@@ -435,12 +435,12 @@
     },
     {
       "path": "scripts/check_docs_links.py",
-      "reference_count": 78,
-      "invocation_candidate_count": 11,
+      "reference_count": 79,
+      "invocation_candidate_count": 10,
       "surfaces": {
         "configuration": 4,
         "documentation": 16,
-        "python-source": 30,
+        "python-source": 31,
         "test": 27,
         "workflow": 1
       },
@@ -455,14 +455,14 @@
         {
           "source": ".github/workflows/docs-link-check.yml",
           "line": 53,
-          "match": "explicit-root-path",
+          "match": "basename-only",
           "surface": "workflow",
-          "invocation_shaped": true
+          "invocation_shaped": false
         },
         {
           "source": "CONTRIBUTING.md",
           "line": 163,
-          "match": "explicit-root-path",
+          "match": "basename-only",
           "surface": "documentation",
           "invocation_shaped": false
         },
@@ -507,12 +507,12 @@
     },
     {
       "path": "scripts/check_docs_reference_lane.py",
-      "reference_count": 23,
-      "invocation_candidate_count": 5,
+      "reference_count": 24,
+      "invocation_candidate_count": 4,
       "surfaces": {
         "configuration": 2,
         "documentation": 11,
-        "python-source": 4,
+        "python-source": 5,
         "test": 4,
         "workflow": 2
       },
@@ -520,16 +520,16 @@
         {
           "source": ".github/workflows/docs-reference-guard.yml",
           "line": 9,
-          "match": "explicit-root-path",
+          "match": "basename-only",
           "surface": "workflow",
           "invocation_shaped": false
         },
         {
           "source": ".github/workflows/docs-reference-guard.yml",
           "line": 109,
-          "match": "explicit-root-path",
+          "match": "basename-only",
           "surface": "workflow",
-          "invocation_shaped": true
+          "invocation_shaped": false
         },
         {
           "source": "docs/genai/pt16-sleep-dreaming-memoire-pre-enregistrement.md",
@@ -579,12 +579,12 @@
     },
     {
       "path": "scripts/check_docs_transients_lane.py",
-      "reference_count": 26,
-      "invocation_candidate_count": 5,
+      "reference_count": 27,
+      "invocation_candidate_count": 4,
       "surfaces": {
         "configuration": 3,
         "documentation": 12,
-        "python-source": 6,
+        "python-source": 7,
         "test": 4,
         "workflow": 1
       },
@@ -592,13 +592,13 @@
         {
           "source": ".github/workflows/docs-transients-guard.yml",
           "line": 90,
-          "match": "explicit-root-path",
+          "match": "basename-only",
           "surface": "workflow",
-          "invocation_shaped": true
+          "invocation_shaped": false
         },
         {
           "source": "docs/README.md",
-          "line": 591,
+          "line": 592,
           "match": "explicit-root-path",
           "surface": "documentation",
           "invocation_shaped": false
@@ -1537,7 +1537,7 @@
         },
         {
           "source": ".github/workflows/scripts-tests.yml",
-          "line": 942,
+          "line": 944,
           "match": "explicit-root-path",
           "surface": "workflow",
           "invocation_shaped": false
@@ -1789,12 +1789,20 @@
     },
     {
       "path": "scripts/docs_links_analyse.py",
-      "reference_count": 2,
+      "reference_count": 3,
       "invocation_candidate_count": 0,
       "surfaces": {
+        "python-source": 1,
         "test": 2
       },
       "examples": [
+        {
+          "source": "scripts/docs_links_analyse.py",
+          "line": 6,
+          "match": "basename-only",
+          "surface": "python-source",
+          "invocation_shaped": false
+        },
         {
           "source": "scripts/tests/test_docs_links_analyse.py",
           "line": 4,

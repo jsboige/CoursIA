@@ -55,5 +55,5 @@ students, not a survey.
   counting, the identity `a_p = -∑ x, χ (x³ + x)`, the supersingular case, the
   manuscript's `p = 97` example.
 - **Fuller Lean projects**: [`calibration_lean/`](../calibration_lean/),
-  [`conway_lean/`](../JeuDeLaVie/conway_lean/), [`sensitivity_lean/`](../sensitivity_lean/)
+  [`conway_lean/`](../../../SciencesCalcul/Informatique/Automata/conway_lean/), [`sensitivity_lean/`](../sensitivity_lean/)
   — production Lean built on Mathlib.
