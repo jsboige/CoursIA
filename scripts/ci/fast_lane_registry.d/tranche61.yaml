@@ -372,3 +372,69 @@ guards:
     warn_rc:
       -
         2
+  -
+    # Prevention #35131 (volet c0440, sous-grain de #25510) : le cliquet de
+    # taille des scripts (#26364) ne tournait que dans la jambe
+    # `Scripts Tests (CPU)`, qui ne s'execute pas sur les PR quand
+    # `CI_HEAVY_IN_LOT` est arme. Il est pourtant leger et juge l'arbre de la
+    # PR : le 27/12, #35110 a grossi un script epingle sans relever son
+    # plafond et #35113 a ajoute deux chemins hors baseline -- deux pannes de
+    # `main` arrivees par des PR vertes dans la meme journee. Le garde tourne
+    # donc sur toute PR qui touche `scripts/**`.
+    #
+    # MEME COMMANDE que l'etape de la jambe : `pytest` sur le fichier de test,
+    # l'organe n'est pas reimplemente ici. Mesure sur les coureurs (run
+    # 52162382503 du 27/12, table des couts des tests) : 33,56 s.
+    #
+    # `diff_bounded: false` : le verdict porte sur l'arbre ENTIER a HEAD
+    # (comme la jambe d'origine), pas sur le diff -- un rouge herite de `main`
+    # reste un rouge herite, traite comme partout ailleurs (sentinelle
+    # main-red).
+    name: "script-size-ratchet (#26364)"
+    argv: ["python", "-m", "pytest", "-q", "scripts/tests/test_script_size_ratchet.py"]
+    source: "native"
+    paths: ["scripts/**", "pytest.ini", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: true
+    needs_base: false
+    absorbed: true
+  -
+    # Prevention #35131 (volet c0440, sous-grain de #25510) : le recensement
+    # des lectures hors filtre (#31204) ne tournait lui aussi que dans
+    # `Scripts Tests (CPU)`, absent des PR en mode lot. #35113 a ajoute deux
+    # chemins au parametrage de `test_extraction_orphans_coverage.py` sans les
+    # inscrire dans la baseline -> rouge sur `main` (#35131, #35152). Le garde
+    # tourne sur toute PR qui touche `scripts/**`, et aussi sur une PR qui
+    # touche le filtre du workflow dont il lit les motifs (`paths:` de
+    # `scripts-tests.yml`) : changer le filtre change le verdict.
+    #
+    # MEME COMMANDE que l'etape de la jambe. Mesure sur les coureurs (run
+    # 52162382503, tranches 1, 2 et 3) : 42 s, 37 s et 47 s.
+    #
+    # `diff_bounded: false` : comme le cliquet, le verdict porte sur l'arbre a
+    # HEAD, pas sur le diff.
+    name: "census-test-reads-outside-filter (#31204)"
+    argv: ["python", "scripts/ci/census_test_reads_outside_filter.py", "--repo-root", ".", "--ref", "HEAD", "--baseline", "scripts/tests/baseline_census_reads_outside_filter.json"]
+    source: "native"
+    paths: ["scripts/**", ".github/workflows/scripts-tests.yml", "scripts/ci/fast_lane.py", "scripts/ci/fast_lane_registry.py", "scripts/ci/fast_lane_registry.d/tranche61.yaml"]
+    blocking: true
+    needs_base: false
+    absorbed: true
+  -
+    # Prevention #35131 (volet c0440, sous-grain de #25510) : #35110 a
+    # modifie `scripts/lean/attest_local_build.py` sans mettre a jour ses
+    # temoins ; la PR est passee verte et huit tests de
+    # `test_attest_local_build_pivots.py` sont tombes sur `main` (#35147).
+    # Ce garde rejoue sur la PR les seuls fichiers de test LIES aux modules
+    # modifies : selection de l'organe natif `select_tests.py`, regles de
+    # lien seulement (R2-convention, R3-reference, R5-suite-locale) -- pas
+    # les parcours d'arborescence R4, ni les lecteurs de carnets R7. Mesure
+    # du 27/12 sur `scripts/lean/attest_local_build.py` : 15 fichiers lies
+    # (dont `scripts/tests/test_attest_local_build_pivots.py`), 9,5 s de
+    # pytest, 8 tests rouges a la tete de #35110 -- la PR aurait ete rouge.
+    name: "tests des modules modifies (scripts/**)"
+    argv: ["python", "scripts/ci/run_changed_module_tests.py", "--base", "{base_ref}"]
+    source: "native"
+    paths: ["scripts/**"]
+    blocking: true
+    needs_base: true
+    absorbed: true

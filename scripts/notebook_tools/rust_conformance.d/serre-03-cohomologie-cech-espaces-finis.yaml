@@ -1,0 +1,234 @@
+# Conformité différentielle de SERRE-03-cohomologie-cech-espaces-finis (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c2_text: côté Rust déclaré absent -- ecart declare par la spec (#35132, Tolerances, cellule 2), seule difference entre les deux textes : écart déclaré ; `imports OK` → `Rust, bibliothèque standard seule`
+#   - c27: figure côté Python, 2 ligne(s) de son texte mesurée(s)
+#   - c36: figure côté Python, aucune ligne chiffrée à comparer
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c15_text : valeur non comparée, déclarée par la spec (#35132, Tolerances, cellule 15) : écart déclaré, une seule ligne -- 5 morceaux mesurés
+#   - c18_text : lignes déclarées par la spec (#35132, Tolerances, cellule 18) : réconciliation de séquences -- absent côté Rust : « cohomologie S^2 est Z, pas de torsion », « S^2 et le tetraedre ont » (2 ligne(s) retirée(s) côté Python) ; propres à Rust : « H^2(S^2) = Z, pas de torsion », « poset des faces du bord du tetraedre » (2 ligne(s) retirée(s) côté Rust) ; 4 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : absentes côté Rust ; propres au jumeau Rust -- 1 mesure de séquence
+- name: "SERRE-03-cohomologie-cech-espaces-finis"
+  family: "SciencesCalcul/Mathematiques/Serre100"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-03-cohomologie-cech-espaces-finis-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-03-cohomologie-cech-espaces-finis-Rust.ipynb
+  measures:
+    - id: c2_text
+      description: "Sortie de la cellule 2, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "ecart declare par la spec (#35132, Tolerances, cellule 2), seule difference entre les deux textes : écart déclaré ; `imports OK` → `Rust, bibliothèque standard seule`"
+    - id: c5_text
+      description: "Sortie de la cellule 5, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c8_text
+      description: "Sortie de la cellule 8, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c12_text
+      description: "Sortie de la cellule 12, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c15_text_l1
+      description: "Sortie de la cellule 15, ligne 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré, une seule ligne » (#35132, Tolerances, cellule 15))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?m:^(Cercle\\ a\\ 4\\ points\\ \\(McCord\\)\\ \\-\\-\\ nombres\\ de\\ Betti\\ :\\ \\ \\{0:\\ 1,\\ 1:\\ 1,\\ 2:\\ 0\\}\\ \\|\\ d\\.d\\ =\\ 0\\ verifie\\ :\\ True)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "(?m:^(Cercle\\ a\\ 4\\ points\\ \\(McCord\\)\\ \\-\\-\\ nombres\\ de\\ Betti\\ :\\ \\ \\{0:\\ 1,\\ 1:\\ 1,\\ 2:\\ 0\\}\\ \\|\\ d\\.d\\ =\\ 0\\ verifie\\ :\\ True)[ \\t]*\\r?$)"
+          transform: text
+    - id: c15_text_l2
+      description: "Sortie de la cellule 15, ligne 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré, une seule ligne » (#35132, Tolerances, cellule 15))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?m:^(dim_Q\\ H\\^1\\ =\\ 1\\ \\(calcule\\ par\\ elimination\\)\\ ;)[ \\t\\f\\v]+(?:(?:par\\ McCord\\ 1966,\\ |par\\ McCord\\ 1967,\\ ))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "(?m:^(dim_Q\\ H\\^1\\ =\\ 1\\ \\(calcule\\ par\\ elimination\\)\\ ;)[ \\t\\f\\v]+(?:(?:par\\ McCord\\ 1966,\\ |par\\ McCord\\ 1967,\\ ))[ \\t]*\\r?$)"
+          transform: text
+    - id: c15_text_l3
+      description: "Sortie de la cellule 15, ligne 3 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré, une seule ligne » (#35132, Tolerances, cellule 15))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?m:^(le\\ cercle\\ a\\ 4\\ points\\ est\\ faiblement\\ equivalent\\ a\\ S\\^1,\\ donc\\ H\\^1\\ =\\ Z\\ ;\\ )[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "(?m:^(le\\ cercle\\ a\\ 4\\ points\\ est\\ faiblement\\ equivalent\\ a\\ S\\^1,\\ donc\\ H\\^1\\ =\\ Z\\ ;\\ )[ \\t]*\\r?$)"
+          transform: text
+    - id: c15_text_l4
+      description: "Sortie de la cellule 15, ligne 4 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré, une seule ligne » (#35132, Tolerances, cellule 15))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?m:^(cohomologie\\ sans\\ torsion\\ ici,\\ les\\ rangs\\ =\\ groupe\\ entier\\.)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "(?m:^(cohomologie\\ sans\\ torsion\\ ici,\\ les\\ rangs\\ =\\ groupe\\ entier\\.)[ \\t]*\\r?$)"
+          transform: text
+    - id: c15_text_structure
+      description: "Sortie de la cellule 15 : ordre des lignes et des jetons identique au jumeau Python (tolérance « écart déclaré, une seule ligne » (#35132, Tolerances, cellule 15) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "\\A\\s*\\s*(Cercle)[ \\t\\f\\v]+a[ \\t\\f\\v]+4[ \\t\\f\\v]+points[ \\t\\f\\v]+\\(McCord\\)[ \\t\\f\\v]+\\-\\-[ \\t\\f\\v]+nombres[ \\t\\f\\v]+de[ \\t\\f\\v]+Betti[ \\t\\f\\v]+:[ \\t\\f\\v]+\\{0:[ \\t\\f\\v]+1,[ \\t\\f\\v]+1:[ \\t\\f\\v]+1,[ \\t\\f\\v]+2:[ \\t\\f\\v]+0\\}[ \\t\\f\\v]+\\|[ \\t\\f\\v]+d\\.d[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+verifie[ \\t\\f\\v]+:[ \\t\\f\\v]+True[ \\t]*\\r?\\n[ \\t]*dim_Q[ \\t\\f\\v]+H\\^1[ \\t\\f\\v]+=[ \\t\\f\\v]+1[ \\t\\f\\v]+\\(calcule[ \\t\\f\\v]+par[ \\t\\f\\v]+elimination\\)[ \\t\\f\\v]+;[ \\t\\f\\v]+(?:(?:par\\ McCord\\ 1966,\\ |par\\ McCord\\ 1967,\\ ))[ \\t]*\\r?\\n[ \\t]*le[ \\t\\f\\v]+cercle[ \\t\\f\\v]+a[ \\t\\f\\v]+4[ \\t\\f\\v]+points[ \\t\\f\\v]+est[ \\t\\f\\v]+faiblement[ \\t\\f\\v]+equivalent[ \\t\\f\\v]+a[ \\t\\f\\v]+S\\^1,[ \\t\\f\\v]+donc[ \\t\\f\\v]+H\\^1[ \\t\\f\\v]+=[ \\t\\f\\v]+Z[ \\t\\f\\v]+;[ \\t]*\\r?\\n[ \\t]*cohomologie[ \\t\\f\\v]+sans[ \\t\\f\\v]+torsion[ \\t\\f\\v]+ici,[ \\t\\f\\v]+les[ \\t\\f\\v]+rangs[ \\t\\f\\v]+=[ \\t\\f\\v]+groupe[ \\t\\f\\v]+entier\\.\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "\\A\\s*\\s*(Cercle)[ \\t\\f\\v]+a[ \\t\\f\\v]+4[ \\t\\f\\v]+points[ \\t\\f\\v]+\\(McCord\\)[ \\t\\f\\v]+\\-\\-[ \\t\\f\\v]+nombres[ \\t\\f\\v]+de[ \\t\\f\\v]+Betti[ \\t\\f\\v]+:[ \\t\\f\\v]+\\{0:[ \\t\\f\\v]+1,[ \\t\\f\\v]+1:[ \\t\\f\\v]+1,[ \\t\\f\\v]+2:[ \\t\\f\\v]+0\\}[ \\t\\f\\v]+\\|[ \\t\\f\\v]+d\\.d[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+verifie[ \\t\\f\\v]+:[ \\t\\f\\v]+True[ \\t]*\\r?\\n[ \\t]*dim_Q[ \\t\\f\\v]+H\\^1[ \\t\\f\\v]+=[ \\t\\f\\v]+1[ \\t\\f\\v]+\\(calcule[ \\t\\f\\v]+par[ \\t\\f\\v]+elimination\\)[ \\t\\f\\v]+;[ \\t\\f\\v]+(?:(?:par\\ McCord\\ 1966,\\ |par\\ McCord\\ 1967,\\ ))[ \\t]*\\r?\\n[ \\t]*le[ \\t\\f\\v]+cercle[ \\t\\f\\v]+a[ \\t\\f\\v]+4[ \\t\\f\\v]+points[ \\t\\f\\v]+est[ \\t\\f\\v]+faiblement[ \\t\\f\\v]+equivalent[ \\t\\f\\v]+a[ \\t\\f\\v]+S\\^1,[ \\t\\f\\v]+donc[ \\t\\f\\v]+H\\^1[ \\t\\f\\v]+=[ \\t\\f\\v]+Z[ \\t\\f\\v]+;[ \\t]*\\r?\\n[ \\t]*cohomologie[ \\t\\f\\v]+sans[ \\t\\f\\v]+torsion[ \\t\\f\\v]+ici,[ \\t\\f\\v]+les[ \\t\\f\\v]+rangs[ \\t\\f\\v]+=[ \\t\\f\\v]+groupe[ \\t\\f\\v]+entier\\.\\s*\\s*\\Z"
+          transform: text
+    - id: c18_text
+      description: "Sortie de la cellule 18 : séquence identique au jumeau Python après réconciliation des lignes déclarées (4 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#35132, Tolerances, cellule 18))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "\\A(Tetraedre\\ :\\ 14\\ points\\ \\(4\\ V\\ \\+\\ 6\\ E\\ \\+\\ 4\\ F\\))[ \\t]*(?:\\r\\n|\\r|\\n)Sphere\\-tetraedre\\ \\-\\-\\ nombres\\ de\\ Betti\\ :\\ \\ \\{0:\\ 1,\\ 1:\\ 0,\\ 2:\\ 1\\}\\ \\|\\ d\\.d\\ =\\ 0\\ verifie\\ :\\ True[ \\t]*(?:\\r\\n|\\r|\\n)dim_Q\\ H\\^2\\ =\\ 1\\ \\(calcule\\)\\ ;\\ cohomologie\\ S\\^2\\ est\\ Z,\\ pas\\ de\\ torsion,[ \\t]*(?:\\r\\n|\\r|\\n)rangs\\ =\\ groupe\\ entier\\ \\(theorie\\ homologie\\ sphere\\)\\.[ \\t]*(?:\\r\\n|\\r|\\n)NB\\ :\\ l'elimination\\ ne\\ suffit\\ pas\\ pour\\ declarer\\ H\\^n\\ =\\ Z\\ \\-\\-\\ la\\ theorie[ \\t]*(?:\\r\\n|\\r|\\n)dit\\ que\\ S\\^2\\ et\\ le\\ tetraedre\\ ont\\ la\\ meme\\ cohomologie\\ \\(McCord\\)\\.[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "\\A(Tetraedre\\ :\\ 14\\ points\\ \\(4\\ V\\ \\+\\ 6\\ E\\ \\+\\ 4\\ F\\))[ \\t]*(?:\\r\\n|\\r|\\n)Sphere\\-tetraedre\\ \\-\\-\\ nombres\\ de\\ Betti\\ :\\ \\ \\{0:\\ 1,\\ 1:\\ 0,\\ 2:\\ 1\\}\\ \\|\\ d\\.d\\ =\\ 0\\ verifie\\ :\\ True[ \\t]*(?:\\r\\n|\\r|\\n)dim_Q\\ H\\^2\\ =\\ 1\\ \\(calcule\\)\\ ;\\ H\\^2\\(S\\^2\\)\\ =\\ Z,\\ pas\\ de\\ torsion,[ \\t]*(?:\\r\\n|\\r|\\n)rangs\\ =\\ groupe\\ entier\\ \\(theorie\\ homologie\\ sphere\\)\\.[ \\t]*(?:\\r\\n|\\r|\\n)NB\\ :\\ l'elimination\\ ne\\ suffit\\ pas\\ pour\\ declarer\\ H\\^n\\ =\\ Z\\ \\-\\-\\ la\\ theorie[ \\t]*(?:\\r\\n|\\r|\\n)dit\\ que\\ S\\^2\\ et\\ le\\ poset\\ des\\ faces\\ du\\ bord\\ du\\ tetraedre\\ ont\\ la\\ meme\\ cohomologie\\ \\(McCord\\)\\.[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c21_text
+      description: "Sortie de la cellule 21, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c24_text
+      description: "Sortie de la cellule 24, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c27_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 27"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(icosaedre\\ :\\ 30\\ aretes,\\ 20\\ faces\\ \\->\\ 10\\ triangles\\ au\\ quotient)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(icosaedre\\ :\\ 30\\ aretes,\\ 20\\ faces\\ \\->\\ 10\\ triangles\\ au\\ quotient)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c27_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 27"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(le\\ quotient\\ redonne\\ faces_rp2\\ a\\ renommage\\ pres\\ ;\\ renommage\\ trouve\\ :\\ \\(0,\\ 1,\\ 4,\\ 5,\\ 2,\\ 3\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(le\\ quotient\\ redonne\\ faces_rp2\\ a\\ renommage\\ pres\\ ;\\ renommage\\ trouve\\ :\\ \\(0,\\ 1,\\ 4,\\ 5,\\ 2,\\ 3\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c30_text
+      description: "Sortie de la cellule 30, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c33_text
+      description: "Sortie de la cellule 33, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 33
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

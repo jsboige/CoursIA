@@ -1,0 +1,12 @@
+date: '2026-12-28'
+by: myia-po-2026:CoursIA
+python_sha: ea14acb5e5c21f84a18470264ee1442fc7752cd3
+csharp_sha: 57e24c9fe746ad50077c839790e66c924c30845d
+content_python_sha: fd394d7b61334d7d4fece2a385f6fab864696f5832de7fa680a2155c9d6732d5
+content_csharp_sha: 066d4907a4faf9d3bfaa080a9e3d2a7ccd5335f056684e2dc71b4145e27c778c
+reason: 'Correction de deux liens de navigation casses du jumeau C# (cellule 1, markdown
+  seul) : le lien vers Langlands 02 pointe vers SciencesCalcul/Mathematiques/Langlands/LANGLANDS-02-monstrous-moonshine-invariant-j-Python.ipynb
+  et le lien Lean-13 vers Lean-13-Kochen-Specker-Lean-Python.ipynb, cibles des liens
+  equivalents du jumeau Python. Aucune cellule de code, aucune sortie, aucun exercice
+  ne changent ; le jumeau Python est inchange.'
+audit_kind: manual

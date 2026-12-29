@@ -2,6 +2,7 @@
   family: Probas/DecisionTheory/Actuariat
   python: MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-03-Actuarial-Credibility-Python.ipynb
   csharp: MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-03-Actuarial-Credibility-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-03-Actuarial-Credibility-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les deux cotes executent le vrai modele PyMC et pm.sample pour le partial pooling hierarchique (modele principal centre, exemple guide 3 non centre + controle centre). Le C# prepare les donnees, calcule les estimateurs de Buhlmann-Straub et la MSE theorique en natif, analyse les sorties et construit les figures SVG."
@@ -11,3 +12,4 @@
     - "Le controle de l'exemple guide 3 mesure les divergences de la version centree au seul target_accept=0.95 (reglage de la resolution), pas au reglage par defaut comme le jumeau Python : le budget d'echantillonnage du controle C# est de 1000 x 4 chaines pour la version centree."
     - "La prediction post-prediction de l'exemple guide 3 utilise le generateur MathNet cote C# ; la moyenne et le HDI rapportes sont ceux de ce generateur."
     - "Les figures sont des SVG produits par le noyau .net-csharp (outillage PlotActu du jumeau C# d'Actuariat-02), pas matplotlib ; l'abscisse du panneau Z(w) est log10(exposition)."
+    - "2026-12-27 (myia-po-2026:CoursIA-2) : jumeau Rust (evcxr, std uniquement, graine 20240825). L'inférence est un Metropolis-Hastings bloc par bloc maison (modèle principal centré sur l'échelle log, exemple guidé 3 non centré avec prior z ~ N(0,1) sur les cinq groupes et vraisemblance sur A-D seuls) : pas de NUTS, pas de divergences ni de r_hat, les taux d'acceptation et les HDI par fenêtre courte sur les tirages gardés font office de diagnostics. Le tirage Rust diffère des deux autres (sinistres [4, 9, 52, 226, 635], m = 0,10830, K = 119,91) ; le contrôle de l'exemple guidé 3 recalcule le tirage non centré localement. Barres ASCII à la place des figures, stubs en Option. Conformité différentielle : 16 mesures dans rust_conformance.d/actuariat-03-cr-dibilit-b-hlmann-straub.yaml."

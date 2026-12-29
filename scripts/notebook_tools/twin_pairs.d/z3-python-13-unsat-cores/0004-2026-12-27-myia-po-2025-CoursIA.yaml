@@ -1,0 +1,10 @@
+date: '2026-12-27'
+by: myia-po-2025:CoursIA
+python_sha: add51c884a03d3e227439042cc1d668c8e7708e0
+csharp_sha: 8db1d1203cba92ae0ca49b1e6092db65083b3ac3
+content_python_sha: 0a8e06ccdc31cfd88a315e5328edaa076021934ce94122ffad8b5943d105834b
+content_csharp_sha: 09bb4de3fb240a3b5ef685d95b5b1c3b3fb9d8f4e062821418cca84858742182
+reason: '#34209 : chemin de disque privé remplacé par l''adresse publique archivée
+  de l''ouvrage SAT/SMT by Example, à l''identique dans les jumeaux ; seules des sources
+  markdown changent, code et sorties intacts (diffs des deux côtés relus).'
+audit_kind: manual
