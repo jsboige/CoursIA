@@ -1,5 +1,5 @@
 ---
-paths: "{.claude/skills/coordinate/**,.claude/skills/coordinate-adjoint/**,.claude/skills/coordinate-sibling/**,.claude/commands/coordinate.md}"
+paths: "{.claude/skills/coordinate/**,.claude/skills/coordinate-adjoint/**,.claude/skills/coordinate-sibling/**}"
 ---
 
 # Coordinator discipline — merge actively, no languishing requests
