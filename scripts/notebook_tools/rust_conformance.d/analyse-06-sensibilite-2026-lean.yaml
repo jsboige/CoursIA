@@ -64,7 +64,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          absent: "La cellule C# 6 diffère du texte Python (ligne 1 : « culture en entrée de cellule, avant tout calcul : courante=T… » contre « Build completed successfully (3025 jobs). » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          absent: "La cellule C# 6 diffère du texte Python (ligne 1 : « culture en entrée de cellule, avant tout calcul : courante=T… » contre « Build completed successfully (3026 jobs). » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c6_stderr
       description: "« stderr: » de la cellule 6, même valeur sur les trois côtés"
       tolerance: 0
