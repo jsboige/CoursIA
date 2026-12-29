@@ -11,7 +11,9 @@ from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parent))
+# Same sibling convention as test_verify_transcript.py: insert the tool dir
+# and import the module directly.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tts_verification"))
 
 from verify_chunk_consistency import (
     align_chunks,
@@ -20,7 +22,8 @@ from verify_chunk_consistency import (
     split_sentences,
 )
 
-FIXTURE = Path(__file__).parent / "fixtures" / "chapter-20261202-1820-chunk-measurements.json"
+FIXTURE = (Path(__file__).resolve().parent.parent / "tts_verification" / "fixtures"
+           / "chapter-20261202-1820-chunk-measurements.json")
 
 
 def test_count_nuclei_counts_vowel_groups():
