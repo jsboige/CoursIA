@@ -1,0 +1,12 @@
+date: '2026-12-28'
+by: myia-po-2024:CoursIA
+python_sha: 8ddbee1fbccbf80d83701d900016f35fae7f71bc
+csharp_sha: 14696e7be11a2ef4a0fd04e20ab4bc6d2962f71b
+content_python_sha: e1d1c98559d3fa3c8e1dd0e5184cc78b2c52fa43ad78212801d08dccb7c622f5
+content_csharp_sha: 8ee12c7fdceeaec9c2c126ed38ae3934829cfe350e93df91d62a0c9b62f89bd5
+reason: 'Mouvement mesure cote par cote : cote Python, seuls des liens markdown ont
+  change (noms canoniques DL-00c et lien vers le jumeau) ; cote C#, les memes liens
+  plus une re-execution du carnet apres correction du chemin #load qui pointait vers
+  l ancien repertoire, d ou les sorties et les metadonnees papermill qui changent.
+  Aucun compteur structurel n a bouge : empreinte de l organe = non-structurel.'
+audit_kind: measured
