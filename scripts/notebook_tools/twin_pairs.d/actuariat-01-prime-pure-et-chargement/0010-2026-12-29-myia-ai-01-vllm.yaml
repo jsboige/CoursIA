@@ -1,0 +1,13 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: f1658cc717e93481a517f68f7ecf9ee3fa40071f
+csharp_sha: 7af8b0fc6b41a9178d61f53c702db6e5231a84d3
+content_python_sha: bdd1e41c618f29dd00d7a30a142760b0118728b15959decf48ecb962a0d23f65
+content_csharp_sha: e47297fa06227ada65da95628be03dbe3f5c222a56eba2399df223d083b24694
+rust_sha: 8e58cf7d1e1dbff1cbee9edc70b50e333aaaf9d0
+content_rust_sha: e8894ccadb629a6e940dcd2dc8d57b5067c6b303eef26e3b3ac4d9512b893bee
+reason: 'Relecture des deux audits Hermes du 28/12 (cycles 1710 et 1712) : texte seul,
+  dans les trois jumeaux. Python et Rust cellules 6 et 11 (rapport 5,7 entre les deux
+  primes pures, lecture de la colonne x mediane S) ; C# cellules 8, 15 et 39 (meme
+  rapport, convention de chargement, noms des portefeuilles). Code et sorties inchanges.'
+audit_kind: manual

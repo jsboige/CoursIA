@@ -1,10 +1,10 @@
 # Noyau de risque dans LEAN — que reste-t-il quand on change les titres ?
 
-[↑ Projets QuantConnect](../README.md) · [QC-Py-45 · Expérience de départ](../../Python/QC-Py-45-Noyau-Risque-Deterministe-Python.ipynb) · [Module partagé par deux autres stratégies](../RiskKernel/README.md)
+[↑ Projets QuantConnect](../README.md) · [QC-Py-26d · Expérience de départ](../../Python/QC-Py-26d-Noyau-Risque-Deterministe-Python.ipynb) · [Module partagé par deux autres stratégies](../RiskKernel/README.md)
 
 Sur une première simulation, la pire baisse du portefeuille passe de 29,4 % à 15,7 %. On pourrait créditer les ordres de protection. Mais le portefeuille protégé engage aussi moins de capital, et la sélection des titres lui a peut-être été favorable. **Comment distinguer ces trois effets ?**
 
-Ce projet est l’étape 2 de l’issue #24698. L’étape 1 est le carnet `QuantConnect/Python/QC-Py-45-Noyau-Risque-Deterministe-Python.ipynb` (PR #24728), qui mesure ce noyau avec un moteur vectorisé sur des données yfinance. Le carnet et l’algorithme partagent les règles, mais ni les données ni le moteur d’exécution : ici, ce sont les données QuantConnect et le modèle d’exécution de LEAN. Ce projet sert donc de vérification indépendante du carnet, sur son chemin momentum puis sur son ablation à 50 graines d’entrées aléatoires, qui porte le verdict.
+Ce projet est l’étape 2 de l’issue #24698. L’étape 1 est le carnet `QuantConnect/Python/QC-Py-26d-Noyau-Risque-Deterministe-Python.ipynb` (PR #24728), qui mesure ce noyau avec un moteur vectorisé sur des données yfinance. Le carnet et l’algorithme partagent les règles, mais ni les données ni le moteur d’exécution : ici, ce sont les données QuantConnect et le modèle d’exécution de LEAN. Ce projet sert donc de vérification indépendante du carnet, sur son chemin momentum puis sur son ablation à 50 graines d’entrées aléatoires, qui porte le verdict.
 
 On commence par confier les mêmes dix fonds à plusieurs variantes. L’une réduit simplement son exposition. Une autre limite aussi la concentration, place des ordres de vente et interrompt les opérations après une journée de forte perte. Puis on remplace la sélection par tendance par un tirage au hasard. Pour chaque tirage, toutes les variantes reçoivent les mêmes fonds. On compare alors ce que chaque règle fait des positions qu’on lui donne.
 
@@ -33,7 +33,7 @@ Le capital initial est de 100 000 dollars. Chaque achat ou vente coûte cinq poi
 
 ## Résultats — changer les entrées en gardant les paires
 
-Le [carnet QC-Py-45](../../Python/QC-Py-45-Noyau-Risque-Deterministe-Python.ipynb) fournit le protocole. Dans LEAN, le projet `39078196` rapporte 150 simulations au 8 novembre 2026, nommées `24698-<variante>-s<graine>` et exécutées dans l’espace sponsorisé ESGF_School. Pour chacune des graines 0 à 49, les trois variantes (`kernel`, `nokernel`, `exposure90`) effectuent 605 tirages de dix fonds sans remise du 2 janvier 2015 au 31 juillet 2026. Les liquidités rapportent zéro et les stops sont conservés au redimensionnement (`keep`), le traitement le plus proche du carnet.
+Le [carnet QC-Py-26d](../../Python/QC-Py-26d-Noyau-Risque-Deterministe-Python.ipynb) fournit le protocole. Dans LEAN, le projet `39078196` rapporte 150 simulations au 8 novembre 2026, nommées `24698-<variante>-s<graine>` et exécutées dans l’espace sponsorisé ESGF_School. Pour chacune des graines 0 à 49, les trois variantes (`kernel`, `nokernel`, `exposure90`) effectuent 605 tirages de dix fonds sans remise du 2 janvier 2015 au 31 juillet 2026. Les liquidités rapportent zéro et les stops sont conservés au redimensionnement (`keep`), le traitement le plus proche du carnet.
 
 Les mesures se calculent sur la trace `shadow` de chaque simulation. Elle enregistre la valeur du portefeuille à l’ouverture de chaque séance de SPY, au dernier prix connu, c’est-à-dire la clôture précédente. La valeur est répartie sur cinq séries `e0` à `e4`, auxquelles s’ajoutent les séries `fees` et `turnover` (contrat #18923 et #27482).
 
@@ -108,7 +108,7 @@ Ces différences expliquent le choix d’ordres `StopMarket` natifs et de quatre
 
 Les données journalières de LEAN imposent des écarts que le carnet n’a pas. La section précédente explique ceux du stop et du coupe-circuit ; les mesures de la section suivante en montrent les effets.
 
-| Point | Carnet QC-Py-45 | Ce projet |
+| Point | Carnet QC-Py-26d | Ce projet |
 |---|---|---|
 | Liquidités | rendement de BIL | 0 % |
 | Stop | actif tous les jours où la position est détenue, y compris le jour d’un ordre | mode `recreate` (défaut) : annulé avant chaque ordre sur la ligne et reposé à son exécution, au même niveau, donc pas de stop le jour où la ligne est ouverte, ni le jour où un rééquilibrage la redimensionne. Mode `keep` : gardé et redimensionné, seul le jour d’ouverture d’une ligne reste sans stop |
@@ -195,9 +195,9 @@ En mode `keep`, le reste de l’écart au carnet, de +0,14 à +0,16 point de cro
 </details>
 
 <details>
-<summary>Comparer les tirages appariés avec la sortie enregistrée de QC-Py-45</summary>
+<summary>Comparer les tirages appariés avec la sortie enregistrée de QC-Py-26d</summary>
 
-Le [carnet publié](../../Python/QC-Py-45-Noyau-Risque-Deterministe-Python.ipynb) va jusqu’au 30 octobre 2026. Il compte 2 975 séances et 618 rééquilibrages, avec des liquidités rémunérées au rendement de BIL. La ligne « moteur du carnet, même fenêtre » utilise au contraire la fin juillet et des liquidités à taux nul pour se rapprocher de LEAN.
+Le [carnet publié](../../Python/QC-Py-26d-Noyau-Risque-Deterministe-Python.ipynb) va jusqu’au 30 octobre 2026. Il compte 2 975 séances et 618 rééquilibrages, avec des liquidités rémunérées au rendement de BIL. La ligne « moteur du carnet, même fenêtre » utilise au contraire la fin juillet et des liquidités à taux nul pour se rapprocher de LEAN.
 
 | Paire | Source | Écart de drawdown moyen (écart-type) | p médian | Écart de Sharpe médian | Écart de CAGR médian [5 % à 95 %] | Verdict |
 |---|---|---|---|---|---|---|
@@ -278,10 +278,10 @@ Les traces des 150 simulations restent hors du dépôt. Si vous les avez export�
 python ablation_lean.py --traces traces --out resultats.json
 ```
 
-[`ablation_lean.py`](ablation_lean.py) utilise [la lecture des séries quotidiennes](../../ML-Training-Pipeline/scripts/shadow_replay.py) et [le test de comparaison des pertes](../../ML-Training-Pipeline/scripts/dm_test.py). Il importe [`mesure_ecart_carnet.py`](mesure_ecart_carnet.py) dès le démarrage, copie déclarée du moteur du carnet QC-Py-45 : elle porte deux réglages qui rejouent les écarts d’exécution de LEAN, et le tirage d’entrées aléatoires du carnet. La commande `ablation_lean.py --carnet` rejoue ce moteur vectorisé sur la même fenêtre et avec les mêmes tirages, et demande les historiques de marché. Elle ajoute alors le verdict du carnet sur ces mêmes dates, à titre descriptif, et l’écart graine par graine. Lancer `python mesure_ecart_carnet.py` (NumPy, pandas, yfinance) produit la décomposition des écarts de calendrier.
+[`ablation_lean.py`](ablation_lean.py) utilise [la lecture des séries quotidiennes](../../ML-Training-Pipeline/scripts/shadow_replay.py) et [le test de comparaison des pertes](../../ML-Training-Pipeline/scripts/dm_test.py). Il importe [`mesure_ecart_carnet.py`](mesure_ecart_carnet.py) dès le démarrage, copie déclarée du moteur du carnet QC-Py-26d : elle porte deux réglages qui rejouent les écarts d’exécution de LEAN, et le tirage d’entrées aléatoires du carnet. La commande `ablation_lean.py --carnet` rejoue ce moteur vectorisé sur la même fenêtre et avec les mêmes tirages, et demande les historiques de marché. Elle ajoute alors le verdict du carnet sur ces mêmes dates, à titre descriptif, et l’écart graine par graine. Lancer `python mesure_ecart_carnet.py` (NumPy, pandas, yfinance) produit la décomposition des écarts de calendrier.
 
 ### Sources du modèle
 
-La section 5.5 et le tableau 11 de [*Governed Self-Evolution for Autonomous Investing*](https://arxiv.org/abs/2610.30557), de Feng et al., motivent les règles. Le noyau les applique avec les paramètres du papier, sans ajustement. Le [module partagé](../RiskKernel/README.md) utilisé par deux autres stratégies a sa propre logique d’exécution. Ce projet porte directement le protocole de QC-Py-45 dans [`main.py`](main.py).
+La section 5.5 et le tableau 11 de [*Governed Self-Evolution for Autonomous Investing*](https://arxiv.org/abs/2610.30557), de Feng et al., motivent les règles. Le noyau les applique avec les paramètres du papier, sans ajustement. Le [module partagé](../RiskKernel/README.md) utilisé par deux autres stratégies a sa propre logique d’exécution. Ce projet porte directement le protocole de QC-Py-26d dans [`main.py`](main.py).
 
 L’article est archivé dans le gisement partagé, hors du dépôt : `G:\Mon Drive\MyIA\IA\Bibliographie IA\Trading\LLM Agents and AI-Assisted Trading\2026 - Feng Dai Pan Lau Xu Liu - Governed Self-Evolution for Autonomous Investing, Steward (arXiv 2610.30557).pdf`.

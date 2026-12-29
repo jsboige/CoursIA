@@ -266,7 +266,7 @@ Voir `PAPER_TO_LIVE_TRANSITION.md` pour les prerequis.
 
 ## 7. Architecture des notebooks
 
-### QC-Py-40 : Paper Trading Binance (Mean-Reversion Crypto)
+### QC-Py-27b : Paper Trading Binance (Mean-Reversion Crypto)
 
 **Objectif** : Demontrer le workflow complet backtest -> paper deploy sur crypto.
 
@@ -281,7 +281,7 @@ Notebook structure:
 7. Exercice : adapter les parametres BB
 ```
 
-### QC-Py-41 : Paper Trading IBKR (SP500 Momentum)
+### QC-Py-27c : Paper Trading IBKR (SP500 Momentum)
 
 **Objectif** : Workflow identique sur equities via IBKR.
 

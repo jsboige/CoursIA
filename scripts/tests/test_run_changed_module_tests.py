@@ -367,6 +367,52 @@ def test_aucun_module_py_change_rend_zero(
     assert "aucun test lie" in out
 
 
+# --- les tests qu'aucune jambe de CI ne collecte (#35521) -------------------
+
+
+def _inventaire(root: Path, contenu: str) -> None:
+    _write(root, organe.INVENTORY, contenu)
+    _git(root, "add", organe.INVENTORY)
+    _git(root, "commit", "-q", "-m", "inventaire")
+
+
+def test_un_test_que_la_ci_ne_joue_pas_est_ecarte_et_nomme(
+    depot_git: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Le test lie est ROUGE ; declare `unplayed`, il ne se joue pas -- et il
+    est nomme, jamais tu."""
+    _inventaire(depot_git, '{"unplayed": ["scripts/tests/test_tampon_alpha.py"]}')
+    _write(depot_git, "scripts/lean/tampon_alpha.py", "VALEUR = 2\n")
+    _git(depot_git, "commit", "-qam", "casse")
+    rc = organe.main(["--repo-root", str(depot_git), "--base", "HEAD~1"])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert "ecarte, aucune jambe de CI ne le joue : scripts/tests/test_tampon_alpha.py" in out
+    assert "aucun test lie" in out
+
+
+def test_un_inventaire_qui_ne_cite_pas_le_test_ne_change_rien(depot_git: Path) -> None:
+    """Temoin negatif : le meme rouge, non declare, reste rouge."""
+    _inventaire(depot_git, '{"unplayed": ["scripts/tests/test_un_autre.py"]}')
+    _write(depot_git, "scripts/lean/tampon_alpha.py", "VALEUR = 2\n")
+    _git(depot_git, "commit", "-qam", "casse")
+    assert organe.main(["--repo-root", str(depot_git), "--base", "HEAD~1"]) != 0
+
+
+@pytest.mark.parametrize("contenu", ["{", "{}"])
+def test_un_inventaire_illisible_ne_passe_pas_vert(depot_git: Path, contenu: str) -> None:
+    _inventaire(depot_git, contenu)
+    with pytest.raises((ValueError, KeyError)):
+        organe.unplayed_tests(depot_git)
+
+
+def test_l_inventaire_du_depot_porte_le_cas_fondateur() -> None:
+    ecartes = organe.unplayed_tests(ROOT)
+    assert (
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/test_fleet_bench.py" in ecartes
+    )
+
+
 def test_racine_introuvable_rend_deux(tmp_path: Path) -> None:
     assert organe.main(["--repo-root", str(tmp_path / "absent"), "--base", "HEAD"]) == 2
 

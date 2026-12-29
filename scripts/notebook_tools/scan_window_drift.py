@@ -91,7 +91,7 @@ RE_SET_END = re.compile(
 # ne compte que ``now()/today()`` qui est (a) assigne a une variable-borne, ou
 # (b) passe en argument a history()/set_*date(). Un ``now()`` dans un en-tete
 # de log ``print(f"...{datetime.now().strftime()}")`` n'est PAS une borne -> FP
-# evite (QC-Py-40/41, #10230). Une variable-borne = nom de date de fin/right.
+# evite (QC-Py-27b/27c, #10230). Une variable-borne = nom de date de fin/right.
 RE_NOW = re.compile(
     r"\b(?:datetime|date|pd\.Timestamp|pd\.DatetimeIndex)\s*\.\s*"
     r"(?:now|utcnow|today)\s*\("
@@ -317,7 +317,7 @@ def classify_notebook(path: Path) -> dict[str, Any]:
 
     # Forme N : now()/today() assigne a une variable-borne (end/stop/to/...).
     # Le ``=`` distingue l'affectation d'une borne d'un simple print de log
-    # (QC-Py-40/41 impriment ``datetime.now()`` dans un en-tete -> pas une borne).
+    # (QC-Py-27b/27c impriment ``datetime.now()`` dans un en-tete -> pas une borne).
     for m in RE_NOW_ASSIGN.finditer(full_code):
         # retrouve la cellule + ligne de l'offset dans full_code.
         offset = m.start()
