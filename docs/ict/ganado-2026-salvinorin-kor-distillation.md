@@ -96,7 +96,7 @@ Les cinq occurrences sont **dans la bibliographie** (lignes 600, 601, 602, 645, 
 
 - **Hypothèse discriminante, à lire comme hypothèse.** Deux voies, deux récepteurs : LSD et psilocybine par la **5-HT2A**, avec un engagement opioïde **indirect** et secondaire ; salvinorin A par le **KOR direct**, avec désensibilisation, disruption thalamocorticale, suppression mésolimbique et fragmentation des grands réseaux. Le couple (voie 5-HT2A, voie KOR) est un **axe de contraste pharmacologique** entre deux psychédéliques, pas une mesure.
 - **Ce que la revue ne permet pas.** Aucun chiffre de la série F-Lens / Higuchi n'y est calculé ni cité ; il n'y a donc **ni réplication, ni comparaison chiffrée, ni calibration possible** entre la revue et #20463.
-- **Ce que la revue peut lift.** Une **question** pour le grain ICT-36j (calibration MEG) : l'effet classiquement décrit pour la 5-HT2A (désynchronisation corticale) a-t-il un pendant KOR, lui aussi documenté en imagerie ? La revue cite le travail de Siegel et al. (2023) sur la désynchronisation sous psilocybine — c'est le point de contact réel avec #20463, et il est **bibliographique**, pas méthodologique.
+- **Ce que la revue peut lift.** Une **question** pour le grain ICT-36j (calibration MEG) : l'effet classiquement décrit pour la 5-HT2A (désynchronisation corticale) a-t-il un pendant KOR, lui aussi documenté en imagerie ? La revue cite le travail de Siegel et al. (2024) sur la désynchronisation sous psilocybine — c'est le point de contact réel avec #20463, et il est **bibliographique**, pas méthodologique.
 
 ## 7. Verdict
 
