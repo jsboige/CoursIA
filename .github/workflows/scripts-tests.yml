@@ -1516,13 +1516,21 @@ jobs:
       # de pins (litellm, openai, google-adk, pydantic).
 
       - name: Install dependencies
-        # Exact pin chain of ML/OrchestrationAgents/requirements.txt (the verified
-        # compatibility chain, #13948): litellm 1.93.2 + openai 2.24.0 +
-        # google-adk 2.8.0 + pydantic 2.12.5. Measured firsthand on a clean
-        # venv with exactly these pins: 16/16 green in ~10 s, no conflicts.
+        # Pin chain copied from ML/OrchestrationAgents/requirements.txt (the
+        # chain the series itself installs, #13948): litellm 1.109.0 + openai
+        # 2.54.0 + google-adk 2.17.1 + pydantic 2.12.5. The previous pins
+        # (1.93.2 / 2.24.0 / 2.8.0) claimed to be the "exact pin chain" of
+        # that file but had drifted from it: google-adk was bumped to 2.17.1
+        # in the series by #34652 (tranche 6 of #34061) while this job stayed
+        # on 2.8.0 -- the job therefore exercised a version the series no
+        # longer teaches.
+        # Measured firsthand on 2026-12-29 with exactly these pins (env
+        # coursia-ds-agents, Python 3.13.18): 25 ADK runtime contract tests
+        # green in 9.04 s, 32 provider contract tests green in 0.15 s; the
+        # collections are 25 and 32, above the 18 and 30 floors checked below.
         run: |
           python -m pip install --upgrade pip
-          pip install pytest "litellm==1.93.2" "openai==2.24.0" "google-adk==2.8.0" "pydantic==2.12.5" pydantic-settings python-dotenv
+          pip install pytest "litellm==1.109.0" "openai==2.54.0" "google-adk==2.17.1" "pydantic==2.12.5" pydantic-settings python-dotenv
 
       # #29389 : l'enregistrement du cache pip disparait avec la
       # restauration (cle primaire non rendue -> enregistrement sur une
