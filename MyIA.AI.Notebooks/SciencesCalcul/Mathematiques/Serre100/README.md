@@ -58,6 +58,8 @@ Le carnet 03 (la cohomologie de Čech) appartient à la voie décorélée : il p
 
 Le carnet 25 porte en outre le **palier P3** de la marche Galois (EPIC [#30001](https://github.com/jsboige/CoursIA/issues/30001)) : ses sections 6 et 7 réalisent neuf groupes comme groupes de Galois sur ℚ — de `C₃` à `S₅`, la colonne « résoluble » coupant entre `S₄` et `A₅` sur la frontière d'Abel–Ruffini — puis ouvrent sur le dixième témoin, `M₂₃`, traité par le lac [`Galois/`](../Galois/README.md).
 
+Cinq carnets du parcours principal ont aussi un jumeau C# (kernel `.net-csharp`, bibliothèque standard .NET seule), dont les cellules de code rendent les mêmes sorties que la version Python, aux blancs près : [04](SERRE-04-lemme-yoneda-categories-finies-CSharp.ipynb), [12](SERRE-12-formes-quadratiques-binaires-nombre-classes-CSharp.ipynb), [14](SERRE-14-formes-quadratiques-composition-gauss-CSharp.ipynb), [19](SERRE-19-arbres-ping-pong-sl2-CSharp.ipynb) et [22](SERRE-22-vecteurs-witt-frobenius-CSharp.ipynb).
+
 ## Approfondissements
 
 ### Autour de 01
