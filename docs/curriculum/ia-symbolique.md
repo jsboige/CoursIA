@@ -20,9 +20,9 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 
 | Métrique | Valeur |
 |----------|--------|
-| Notebooks | 509 |
+| Notebooks | 492 |
 | PRODUCTION | 0 |
-| BETA | 491 |
+| BETA | 474 |
 | ALPHA | 18 |
 
 ## ML/ApprentissageSymbolique (33 notebooks)
@@ -161,7 +161,7 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 1 | [Règles exactes vs appartenance floue](../../MyIA.AI.Notebooks/SymbolicAI/Clips/CLIPS-01-Regles-Exactes-Versus-Appartenance-Floue-Python.ipynb) | BETA | Oui |
 | 2 | [Facteurs de certitude : propager une confiance le long…](../../MyIA.AI.Notebooks/SymbolicAI/Clips/CLIPS-02-Facteurs-De-Certitude-Python.ipynb) | BETA | Oui |
 
-## SymbolicAI/Lean (133 notebooks)
+## SymbolicAI/Lean (116 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
@@ -281,23 +281,6 @@ Preuves formelles en Lean 4, logique probabiliste avec Tweety, web sémantique, 
 | 114 | [Lean-47 — Ultrafiltres : de Tao à Sheydvasser, et ce…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-47-Ultrafiltres-Tao-Sheydvasser-Python.ipynb) | BETA | Non |
 | 115 | [Lean-47 — Ultrafiltres : de Tao à Sheydvasser, et ce…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-47-Ultrafiltres-Tao-Sheydvasser-Rust.ipynb) | BETA | Non |
 | 116 | [Lean-48 — MORPH : compiler un proof-sketch vers Lean 4,…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-48-MORPH-Compilateur-De-Proofs-Lean-Python.ipynb) | BETA | Non |
-| 117 | [MIMO-01 : Le budget de descente - quand la decroissance…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-CSharp.ipynb) | BETA | Non |
-| 118 | [MIMO-01 : Le budget de descente - quand la decroissance…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-01-Descente-Budget-Lean-Python.ipynb) | BETA | Non |
-| 119 | [MIMO-02 : Detection MIMO par flips -- le seuil 2 log N…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-02-Detection-Flips-Lean-Python.ipynb) | BETA | Non |
-| 120 | [MIMO-03 : le lake mimo_lean par ses énoncés — compagnon…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-03-Converse-Native-Lean.ipynb) | BETA | Non |
-| 121 | [MIMO-04 : Capstone — digérer la détection MIMO par…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-CSharp.ipynb) | BETA | Non |
-| 122 | [MIMO-04 : Capstone — digérer la détection MIMO par…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/MIMO/MIMO-04-Capstone-Digestion-Python.ipynb) | BETA | Non |
-| 123 | [VERIF-01 : Confiance et preuves — quand un certificat…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-01-Confiance-Preuves-Lean.ipynb) | BETA | Non |
-| 124 | [VERIF-01b : Vero — un banc où l'agent écrit le code et…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-01b-Vero-Banc-Depots-Verifies-Lean-Python.ipynb) | BETA | Non |
-| 125 | [VERIF-01c : VeriSoftBench — ce que le noyau accepte, ce…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-01c-Verisoftbench-Banc-Depots-Reels-Lean-Python.ipynb) | BETA | Non |
-| 126 | [Lean-23 : ERC-20 sous Lean 4 — l'invariant de…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-02-ERC20-Invariant-Lean-Python.ipynb) | BETA | Non |
-| 127 | [Lean-23b — ERC-20 natif : l'invariant de conservation…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-03-ERC20-Invariant-Lean.ipynb) | BETA | Non |
-| 128 | [VERIF-04 : le lake calibration_lean par ses énoncés —…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-04-Calibration-Lean.ipynb) | BETA | Non |
-| 129 | [Lean-25 — Cohérence et témoin : de Finetti construit le…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-05-Coherence-et-Temoin-Python.ipynb) | BETA | Non |
-| 130 | [Lean-25 — Cohérence et témoin : de Finetti construit le…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-05-Coherence-et-Temoin-Rust.ipynb) | BETA | Non |
-| 131 | [Lean-34 — Calculabilité et limites : de l'arrêt aux…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-06-Calculabilite-et-Limites-Lean-Python.ipynb) | BETA | Non |
-| 132 | [Lean-34b — FairBot par le théorème de Löb : coopérer…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-07-FairBot-Loeb-Lean-Python.ipynb) | BETA | Non |
-| 133 | [VERIF-08 — Un contrat ambigu, deux programmes, un…](../../MyIA.AI.Notebooks/SymbolicAI/Lean/Verif/VERIF-08-Contrat-Ambigu-Z3-Python.ipynb) | BETA | Non |
 
 ## SymbolicAI/Planners (33 notebooks)
 
