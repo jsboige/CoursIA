@@ -1,0 +1,19 @@
+- name: "QC-Py-Cloud-13-VolTargeting"
+  family: QuantConnect/Python
+  python: MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-13-VolTargeting-Python.ipynb
+  csharp: MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-13-VolTargeting-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-13-VolTargeting-Rust.ipynb
+  parity_level: semantic
+  engines:
+    python: {engine: "code du carnet", entry: "numpy : default_rng, vues glissantes et std(ddof=1), np.outer, np.cumsum (cellules 3, 10 et 17)"}
+    csharp: {engine: "code du carnet", entry: "MathNet.Numerics 5.0.0 (StandardDeviation, vecteurs et matrices), boucles pour la covariance et le momentum ; tirages de numpy par le pont pythonnet 3.1.0"}
+    rust: {engine: "code du carnet", entry: "bibliotheque standard seule (noyau evcxr), generateur de numpy reecrit"}
+  implementation_independence: independent-rewrite
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Sans solveur des trois cotes : la volatilite glissante, la volatilite d'un portefeuille a deux actifs et les changements de signe du momentum sont calcules dans les cellules. Cote Python, numpy sert de tableaux et de generateur de tirages ; cote C#, `MathNet.Numerics` 5.0.0 porte l'ecart-type d'echantillon et l'algebre lineaire, et le pont `pythonnet` 3.1.0 (`Config/PythonNetLoader.cs`) sert aux tirages seulement ; cote Rust, la bibliotheque standard seule, le generateur de numpy etant reecrit."
+  known_differences:
+    - "2026-12-29 (myia-ai-01:vllm, issue #34950) : jumeau C# ajoute (`QC-Py-Cloud-13-VolTargeting-CSharp.ipynb`, 23 cellules dont 6 de code aux memes rangs que le jumeau Python : 3, 6, 10, 13, 17, 20), noyau `.net-csharp`, execute de bout en bout sans erreur. Les trois tableaux calcules (cellules 3, 10 et 17) ont le meme texte que ceux du jumeau Python, ligne par ligne : les tirages viennent du meme generateur (`numpy.random.default_rng`, graines 1 et 2), a travers le pont."
+    - "Cellule 17 : le jumeau Python calcule les 2000 trajectoires en tableaux entiers (`np.cumsum`, tranches) ; le jumeau C# parcourt chaque trajectoire en une boucle. Meme regle : signe du mouvement sur 126 seances, relu toutes les 21 seances."
+    - "Les stubs d'exercices rendent une valeur vide des trois cotes (`None` en Python, `0.0`, `null` ou un dictionnaire vide en C#, `None` d'un `Option` en Rust)."
+    - "Cellule 0 : la note de conception du jumeau C# dit d'ou viennent les tirages et qu'il faut un Python equipe de numpy ; celle du jumeau Python dit « avec numpy seul »."
+    - "Conformite du jumeau Rust : `scripts/notebook_tools/rust_conformance.d/qc-py-cloud-13-voltargeting.yaml`."
