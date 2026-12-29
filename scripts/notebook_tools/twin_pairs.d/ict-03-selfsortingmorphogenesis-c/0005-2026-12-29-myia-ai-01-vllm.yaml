@@ -4,13 +4,10 @@ python_sha: 798f4ca32e582cf41faf9f231a7b87b8332315ff
 csharp_sha: cdc1270bb2a785732fe01e699b2a8277ce8e739a
 content_python_sha: 87e5847a7a8051dd8de69b8479352957f250a57d92b252dfb56c963cf7eed90d
 content_csharp_sha: 8ea4d5d930a16c7e04527d2d08dedf4cba4528394251f93c123f49c955f87e51
-rust_sha: f22d4948f17c71837118bbd0c59bf182000b4ed1
-content_rust_sha: e24a664851e9b9ead3491990c9e50fc0c5b6a760e82b618e6932803663cb2ec5
-reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [ICT-03-SelfSortingMorphogenesis-Rust.ipynb]
-  dans le jumeau Python MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03-SelfSortingMorphogenesis-Python.ipynb
-  (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté 7737c6e0d56e
-  / contenu 958bfc60feb1 (attestation scripts/notebook_tools/twin_pairs.d/ict-03-selfsortingmorphogenesis-c/0004-2026-12-22-myia-po-2023-CoursIA.yaml)
-  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
-  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
-  humaine.'
-audit_kind: measured
+rust_sha: c21b62e3a286151d03428bfc65874e40ce2944c9
+content_rust_sha: 40d02ce5d028363b8c00096920131a5a88ec80c6265541e9d3b27f18efbdef4c
+reason: 'Relecture de la serie 7 : les marqueurs d''etapes des cellules 20, 22 et
+  24 du cote Rust lisaient `# Étape N` (marqueur de commentaire Python) et la cellule
+  22 ecrivait `rt = recovery_time(...)`, affectation Python. Etapes en **Étape N**,
+  affectation avec let. Texte seul : aucune cellule de code ni sortie ne change.'
+audit_kind: manual
