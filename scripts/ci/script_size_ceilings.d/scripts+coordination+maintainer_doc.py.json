@@ -1,5 +1,5 @@
 {
   "path": "scripts/coordination/maintainer_doc.py",
-  "lines": 991,
-  "note": "Releve du 21/12 dans cette PR (garde de publication du registre mainteneur) : publier un registre legitimement vide (le mainteneur a repondu a tout) exige la preuve de la recolte du Doc courant -- la commande `harvest` inscrit desormais cette preuve dans l'etat local et `publish` la transmet a la garde ; la logique pure reste dans `maintainer_doc_core.py` (472 -> 568 lignes dans la meme PR). 973 -> 991 lignes mesurees (convention splitlines) sur l'arbre de la branche."
+  "lines": 1116,
+  "note": "Releve du 28/12 dans cette PR (#32324) : les quatre gardes d'insertion demandees par le mainteneur -- revision perimee refusee, idempotence, unicite de la section apres ecriture, dry-run sans reseau -- ajoutent la lecture d'une base locale, la relecture de revision juste avant l'ecriture, le compte d'occurrences de la section et deux options de CLI (+125 lignes, 991 -> 1116 mesurees sur l'arbre de la branche). La logique pure du compte d'occurrences reste dans `maintainer_doc_core.py` (568 -> 596 lignes, sous le plafond des scripts neufs). Le cliquet continue de faire baisser ce fichier a la tranche suivante."
 }
