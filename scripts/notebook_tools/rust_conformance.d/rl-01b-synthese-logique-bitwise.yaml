@@ -58,7 +58,7 @@
         csharp:
           absent: "La cellule C# 6 diffère du texte Python (ligne 1 : « observation après reset(seed=0) : [ 0.0137 -0.023  -0.0459 -… » contre « observation apres reset(seed=0) : [ 0.0137 -0.023  -0.0459 -… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c9_text
-      description: "Sortie de la cellule 9, texte identique au jumeau Python"
+      description: "Sortie de la cellule 9, dont la ligne 2 nomme le type de chaque langage ; côté Rust déclaré absent"
       tolerance: 0
       reference: python
       sides:
@@ -67,9 +67,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 9
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
+          absent: "La ligne 2 nomme le type que rend la fonction, propre à chaque langage : « <class 'int'> » côté Python, « u32 » côté Rust. L'action elle-même (ligne 1) est comparée sur les trois côtés par la mesure c9_action_sur_obs."
         csharp:
           absent: "La cellule C# 9 diffère du texte Python (ligne 2 : « type de retour : int (0 ou 1) » contre « type de retour : <class 'int'> » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c9_action_sur_obs
