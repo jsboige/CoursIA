@@ -7,8 +7,8 @@ carnet devenu ``DL-09-...``), le lecteur voit un identifiant qui n'existe plus
 au depot : c'est la dette mesuree par #35398.
 
 L'organe lit le registre des renommages (``docs/reference/rename-ledger.d/``),
-en deduit pour chaque carnet renomme son ancien index, puis signale les liens
-dont le libelle porte encore cet ancien index.
+en deduit pour chaque carnet renomme les index de sa chaine d'ancetres, puis
+signale les liens dont le libelle porte encore l'un de ces index.
 
 Module pur : il ne modifie rien. Un correctif se fait par un organe distinct
 (le meme qui connait les formes de libelle), la mesure reste la brique de base.
@@ -54,8 +54,8 @@ SKIP_DIRS = {".git", ".tmp", ".lake", "node_modules", "dist", "build", "site", "
 SCAN_SUFFIXES = (".md", ".ipynb")
 
 
-def load_rename_index(ledger_dir: Path = LEDGER_DIR) -> dict[str, str]:
-    """Rend ``nom nouveau -> nom ancien`` a partir du registre des renommages.
+def load_rename_chains(ledger_dir: Path = LEDGER_DIR) -> dict[str, list[str]]:
+    """Rend ``nom nouveau -> ancetres porteurs d'un index``, du plus proche au plus ancien.
 
     Le registre est la seule source de verite : aucune table d'index n'est
     ecrite a la main ici (une table ecrite a la main derive au prochain
@@ -71,9 +71,13 @@ def load_rename_index(ledger_dir: Path = LEDGER_DIR) -> dict[str, str]:
 
     La chaine se remonte jusqu'a sa RACINE, pas seulement jusqu'au premier
     ancetre porteur d'un index : un carnet passe par `03_CRF` puis `05_CRF`
-    puis `NLP-05`, et l'index que portent encore des libelles est `03`, pas
-    `05` (#35398, releve du 29/12). Si aucun ancetre ne porte d'index, la
-    racine est conservee telle quelle : elle ne produit aucune mesure.
+    puis `NLP-05` (#35398, releve du 29/12).
+
+    TOUS les index de la chaine sont conserves, du plus proche au plus
+    ancien : un libelle perime peut porter l'un ou l'autre (``[05 - CRF]``
+    comme ``[03 - CRF]`` vers le meme carnet), et le registre porte chacun
+    des deux maillons. Ne garder que le dernier (la racine) ferait disparaitre
+    la dette des maillons intermediaires.
 
     Le registre peut contenir une boucle (``A -> B`` et ``B -> A``) : le
     parcours s'arrete sur le dernier maillon sur, jamais en boucle.
@@ -99,31 +103,44 @@ def load_rename_index(ledger_dir: Path = LEDGER_DIR) -> dict[str, str]:
             if old_name != new_name:
                 pairs.append((new_name, old_name))
 
-    mapping: dict[str, str] = {}
+    predecessor: dict[str, str] = {}
     for new_name, old_name in pairs:
-        previous = mapping.get(new_name)
+        previous = predecessor.get(new_name)
         if previous is None or (
             old_index_of(old_name) is not None and old_index_of(previous) is None
         ):
-            mapping[new_name] = old_name
+            predecessor[new_name] = old_name
 
-    for new_name in list(mapping):
-        candidate = mapping[new_name]
+    chains: dict[str, list[str]] = {}
+    for new_name, candidate in predecessor.items():
         seen = {new_name, candidate}
-        # Le plus ancien ancetre porteur d'un index est celui que les libelles
-        # peuvent encore porter : on remonte toute la chaine, en gardant le
-        # dernier index trouve, et on s'arrete sur une boucle.
-        oldest_with_index = candidate if old_index_of(candidate) is not None else None
-        while candidate in mapping:
-            following = mapping[candidate]
+        chain: list[str] = []
+        while True:
+            if old_index_of(candidate) is not None and candidate not in chain:
+                chain.append(candidate)
+            if candidate not in predecessor:
+                break
+            following = predecessor[candidate]
             if following in seen:
                 break
             seen.add(following)
             candidate = following
-            if old_index_of(candidate) is not None:
-                oldest_with_index = candidate
-        mapping[new_name] = oldest_with_index if oldest_with_index is not None else candidate
-    return mapping
+        chains[new_name] = chain
+    return chains
+
+
+def chain_indexes(chain: list[str]) -> list[str]:
+    """Index de chaque ancetre de la chaine, du plus proche au plus ancien.
+
+    Deux ancetres peuvent porter le meme index (renommage a l'identite) :
+    l'index n'est alors retenu qu'une fois.
+    """
+    indexes: list[str] = []
+    for name in chain:
+        index = old_index_of(name)
+        if index and index not in indexes:
+            indexes.append(index)
+    return indexes
 
 
 def old_index_of(old_name: str) -> str | None:
@@ -171,23 +188,24 @@ def label_carries(label: str, index: str) -> bool:
     return bool(re.search(r"(?<![\w.-])" + re.escape(index) + r"(?![\w])", label))
 
 
-def scan_text(text: str, origin: str, mapping: dict[str, str]) -> list[dict[str, Any]]:
-    """Signale les liens d'un texte dont le libelle porte un index perime."""
+def scan_text(text: str, origin: str, chains: dict[str, list[str]]) -> list[dict[str, Any]]:
+    """Signale les liens d'un texte dont le libelle porte un index perime.
+
+    Un lien est signale des que son libelle porte l'un des index de la
+    chaine des renommages du carnet vise : la chaine entiere est examinee,
+    pas seulement son maillon le plus ancien.
+    """
     findings: list[dict[str, Any]] = []
     for match in LINK_RE.finditer(text):
         label = match.group("label")
         target = match.group("target")
         base = target.rsplit("/", 1)[-1]
-        old_name = mapping.get(base)
-        if not old_name:
+        chain = chains.get(base)
+        if not chain:
             continue
-        old_index = old_index_of(old_name)
+        indexes = chain_indexes(chain)
         new_index = new_index_of(base)
-        if not old_index or not new_index:
-            continue
-        if old_index == new_index:
-            continue
-        if not label_carries(label, old_index):
+        if not indexes or not new_index:
             continue
         lowered = label.lower()
         if new_index.lower() in lowered:
@@ -196,11 +214,21 @@ def scan_text(text: str, origin: str, mapping: dict[str, str]) -> list[dict[str,
         # separateur differe. Ce libelle n'est pas perime.
         if new_index.split("-")[0].lower() in lowered:
             continue
+        carried = None
+        for old_index in indexes:
+            if old_index == new_index:
+                continue
+            if label_carries(label, old_index):
+                carried = old_index
+                break
+        if carried is None:
+            continue
         findings.append({
             "origin": origin,
             "label": label,
             "target": target,
-            "old_index": old_index,
+            "old_index": carried,
+            "old_indexes": indexes,
             "new_index": new_index,
             "notebook": base,
         })
@@ -216,7 +244,7 @@ def iter_scannable(root: Path = ROOT) -> Iterable[Path]:
             yield path
 
 
-def scan_notebook(path: Path, root: Path, mapping: dict[str, str]) -> list[dict[str, Any]]:
+def scan_notebook(path: Path, root: Path, chains: dict[str, list[str]]) -> list[dict[str, Any]]:
     """Cellules markdown d'un carnet : les sorties ne sont jamais lues."""
     try:
         notebook = json.loads(path.read_text(encoding="utf-8"))
@@ -228,16 +256,16 @@ def scan_notebook(path: Path, root: Path, mapping: dict[str, str]) -> list[dict[
         if cell.get("cell_type") != "markdown":
             continue
         source = "".join(cell.get("source", []))
-        for finding in scan_text(source, "%s#cell%d" % (relative, index), mapping):
+        for finding in scan_text(source, "%s#cell%d" % (relative, index), chains):
             finding["cell"] = index
             findings.append(finding)
     return findings
 
 
-def scan(root: Path = ROOT, mapping: dict[str, str] | None = None) -> list[dict[str, Any]]:
+def scan(root: Path = ROOT, chains: dict[str, list[str]] | None = None) -> list[dict[str, Any]]:
     """Toutes les occurrences mesurees sur l'arbre local."""
-    if mapping is None:
-        mapping = load_rename_index()
+    if chains is None:
+        chains = load_rename_chains()
     findings: list[dict[str, Any]] = []
     for path in iter_scannable(root):
         if path.suffix == ".md":
@@ -245,9 +273,9 @@ def scan(root: Path = ROOT, mapping: dict[str, str] | None = None) -> list[dict[
                 text = path.read_text(encoding="utf-8")
             except (OSError, UnicodeDecodeError):
                 continue
-            findings.extend(scan_text(text, path.relative_to(root).as_posix(), mapping))
+            findings.extend(scan_text(text, path.relative_to(root).as_posix(), chains))
         else:
-            findings.extend(scan_notebook(path, root, mapping))
+            findings.extend(scan_notebook(path, root, chains))
     return findings
 
 
@@ -269,13 +297,13 @@ def summarize(findings: list[dict[str, Any]]) -> dict[str, Any]:
 
 def _self_test() -> int:
     """Controles positif et negatif (critere I : l'organe se prouve)."""
-    mapping = {"DL-09-Compression-Quantization-FP-Python.ipynb": "3.9-Compression-Quantization-FP.ipynb"}
+    chains = {"DL-09-Compression-Quantization-FP-Python.ipynb": ["3.9-Compression-Quantization-FP.ipynb"]}
 
     target = "DL-09-Compression-Quantization-FP-Python.ipynb"
     positive = scan_text(
         "voir [3.9](%s) et [3.9 — Compression](%s)" % (target, target),
         "t.md",
-        mapping,
+        chains,
     )
     if len(positive) != 2:
         print("ECHEC : les deux libelles perimes n'ont pas ete signales", file=sys.stderr)
@@ -289,11 +317,11 @@ def _self_test() -> int:
         "[Compression](%s)" % target,                   # prose sans index
     ]
     for text in negative:
-        if scan_text(text, "t.md", mapping):
+        if scan_text(text, "t.md", chains):
             print("ECHEC : faux positif sur %r" % text, file=sys.stderr)
             return 1
 
-    if load_rename_index(LEDGER_DIR) == {}:
+    if load_rename_chains(LEDGER_DIR) == {}:
         print("ECHEC : registre des renommages vide ou illisible", file=sys.stderr)
         return 1
 
