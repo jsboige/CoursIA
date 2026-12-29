@@ -4,13 +4,10 @@ python_sha: e8b2b4dd9f6a985d92437dd7eadde453933704d0
 csharp_sha: 6c06434a986019e3cde1d299e9ed6b4604f12dc3
 content_python_sha: 672a25c0ed10136c26cb0b0e85da7d9a294ab3afcac1bf558e6e16bb6fd2053a
 content_csharp_sha: e7cdc4f79f8a3106bd672263641f1c169b9a07dcf6c75810b6c60638fb8d65bc
-rust_sha: fb66ffe8ab73479aa699b67917506fe6620a969f
-content_rust_sha: 519490218a8a209be5546163ff051f08bf7bf26665bc0319ccf1d4fda8e76564
-reason: 'auto:nav_filter v2 — insertion canonique added-final-pointer+extended-nav-bar
-  de [RL-02-Wrappers-Sauvegarde-Callbacks-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb
-  (libellé « Jumeau Rust, jumeau Rust », cellules 0,32) ; comparée exactement au blob
-  attesté 93325026a9db / contenu 7047473cbfed (attestation scripts/notebook_tools/twin_pairs.d/rl-02-wrappers-sauvegarde-callbacks/0007-2026-12-24-myia-po-2023-CoursIA-2.yaml)
-  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
-  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
-  humaine.'
-audit_kind: measured
+rust_sha: e48aca2711d03bcfb019f6022a6ad3787654c46e
+content_rust_sha: a7d0bdf5d00054cff962747683fa4572aa0c65268caa0eec8757a9d1507c004a
+reason: 'Deux fautes de langue corrigees dans la prose du carnet Rust (cellules 0
+  et 31) : « aucune crate tierce », « ce qui decouple recompense et terminaison ».
+  Aucun code ni aucune sortie ne change. Le carnet Python ne change que par son lien
+  de navigation ; le carnet C# ne change pas.'
+audit_kind: manual
