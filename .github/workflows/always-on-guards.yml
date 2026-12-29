@@ -1047,6 +1047,14 @@ jobs:
       # correction du corps jusqu'au push suivant -- coordinateur, review
       # #22333) et doublait chaque poste bloquant sur `opened`/`reopened`.
 
+      # #35542 -- les cinq tests test_*_taxonomy.py importent
+      # `curriculum_taxonomy.py`, qui importe rdflib en tete : sans lui, une PR
+      # qui touche l'un d'eux meurt a la collecte de la garde « tests des
+      # modules modifies ». Memes bornes que catalog-cron.yml et
+      # curriculum-ttl-freshness.yml (rdflib 8 change la serialisation).
+      - name: "Installer rdflib (tests des taxonomies du curriculum)"
+        run: pip install --quiet "rdflib>=7.0.0,<8.0.0"
+
       # #35371 -- les dependances que le MODULE declare, installees par le
       # runner. La garde « tests des modules modifies » rejoue les fichiers de
       # test lies aux modules touches par la PR ; or les tests du service

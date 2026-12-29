@@ -30,8 +30,8 @@ reste donc un merge propre.
 ## Boucle d'agent (coeur)
 
 ```
-Message utilisateur → AIAgent._run_agent_loop()   (run_agent.py)
-  ├── Assemblage du system prompt   (agent/prompt_builder.py)
+Message utilisateur → AIAgent.run_conversation()   (run_agent.py)
+  ├── Assemblage du system prompt   (agent/system_prompt.py)
   ├── Appel LLM (API OpenAI-compatible, provider au choix)
   ├── Si tool_calls → dispatch via tools/registry.py → execute → boucle
   ├── Si reponse texte → persister la session → retourner
