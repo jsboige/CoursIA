@@ -103,7 +103,7 @@ Le package `ict/` reste à la racine de la série, et les deux voies d'exécutio
 
 ## Comment lire ce README
 
-Pour découvrir la démarche, commencez par le [substrat témoin ICT-01](ICT-01-UniverselFragile-Python.ipynb), puis suivez les strates dans l'ordre : le tri auto-organisé fournit un banc explicite avant les paysages dynamiques, les trajectoires intégrées et les modèles représentationnels. Chaque strate ci-dessous relie ses carnets à la question qu'ils étudient ; les dossiers de sous-série et de lentilles proposent des chemins plus ciblés.
+Pour découvrir la démarche, commencez par le [substrat témoin ICT-01](ICT-01-UniverselFragile-Python.ipynb) · [jumeau Rust](ICT-01-UniverselFragile-Rust.ipynb), puis suivez les strates dans l'ordre : le tri auto-organisé fournit un banc explicite avant les paysages dynamiques, les trajectoires intégrées et les modèles représentationnels. Chaque strate ci-dessous relie ses carnets à la question qu'ils étudient ; les dossiers de sous-série et de lentilles proposent des chemins plus ciblés.
 
 La série juxtapose des preuves, des propriétés citées et des mesures expérimentales : ne les confondez pas. Par exemple, ICT-01 distingue l'égalité formelle établie en Lean, l'universalité citée et les collisions effectivement mesurées. Consultez la [matrice des dissociations](../../../docs/ict/dissociations-matrix.md) pour les limites propres aux questions qu'elle couvre.
 
