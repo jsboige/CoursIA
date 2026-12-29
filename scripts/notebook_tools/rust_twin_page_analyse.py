@@ -337,21 +337,65 @@ def patch_readme(raw: bytes, stem: str, readme_label: str) -> bytes:
     return "\n".join(lines).encode("utf-8")
 
 
-def patch_pair(raw: bytes, rust_rel: str, entry: str) -> bytes:
-    """Ajoute la cle `rust:` et une difference connue au registre de paire (idempotent)."""
+def patch_pair(raw: bytes, rust_rel: str, entry: str, engines_rust: dict | None = None) -> bytes:
+    """Ajoute la cle `rust:` et une difference connue au registre de paire (idempotent).
+
+    L'ancre est la cle de **premier niveau** : le bloc `engines:` porte des cles
+    `python:` / `csharp:` du meme nom, plus indentees, que l'ancrage naif
+    confondait avec la cle de l'item. Quand le registre porte un bloc `engines:`,
+    l'entree `engines.rust` est ajoutee aussi : le schema (#34219) exige un
+    moteur et un point d'entree pour chaque cote declare.
+    """
     text = raw.decode("utf-8")
     lines = text.split("\n")
-    if re.search(rf"^\s*rust:\s*{re.escape(rust_rel)}\s*$", text, re.M):
+    deja_cle = bool(re.search(rf"^\s*rust:\s*{re.escape(rust_rel)}\s*$", text, re.M))
+    deja_engines = bool(re.search(r"^\s*rust:\s*\{", text, re.M))
+    if deja_cle and (engines_rust is None or deja_engines):
         return raw  # deja patchee (rejeu idempotent)
-    for key_name in ("csharp", "python"):
-        anchor = [i for i, l in enumerate(lines) if re.match(rf"^\s*{key_name}:\s*\S", l)]
-        if len(anchor) == 1:
-            break
-    assert len(anchor) == 1, anchor
-    line = lines[anchor[0]]
-    indent = len(line) - len(line.lstrip(" "))
-    assert not any(re.match(r"^\s*rust:\s*\S", l) for l in lines), "cle rust deja presente sous un autre chemin"
-    lines.insert(anchor[0] + 1, " " * indent + f"rust: {rust_rel}")
+    if not deja_cle:
+        anchor = []
+        for key_name in ("csharp", "python"):
+            cand = [i for i, l in enumerate(lines) if re.match(rf"^\s*{key_name}:\s*\S", l)]
+            if not cand:
+                continue
+            least = min(len(lines[i]) - len(lines[i].lstrip(" ")) for i in cand)
+            top = [i for i in cand if len(lines[i]) - len(lines[i].lstrip(" ")) == least]
+            if len(top) == 1:
+                anchor = top
+                break
+        if not anchor:
+            # Message explicite plutot qu'une assertion sur une liste vide : un
+            # registre sans cote de premier niveau doit nommer la cause (P3-3).
+            raise ValueError(
+                "patch_pair : aucune cle de premier niveau 'python:' ou 'csharp:' "
+                "dans le registre de paire -- l'ancrage de la cle 'rust:' est "
+                "impossible ; le registre porte-t-il les deux cotes ?"
+            )
+        line = lines[anchor[0]]
+        indent = len(line) - len(line.lstrip(" "))
+        assert not any(re.match(r"^\s*rust:\s*\S", l) for l in lines), "cle rust deja presente sous un autre chemin"
+        lines.insert(anchor[0] + 1, " " * indent + f"rust: {rust_rel}")
+        text = "\n".join(lines)
+    if engines_rust and not deja_engines:
+        val = json.dumps(engines_rust, ensure_ascii=False)
+        eng = [i for i, l in enumerate(lines) if re.match(r"^\s*engines:\s*$", l)]
+        if eng:
+            ei = eng[0]
+            base = len(lines[ei]) - len(lines[ei].lstrip(" "))
+            sub = " " * (base + 2)
+            last = None
+            j = ei + 1
+            while j < len(lines):
+                l = lines[j]
+                if l.strip() and not l.startswith(sub):
+                    break
+                if re.match(rf"^{re.escape(sub)}\w+:", l):
+                    last = j
+                j += 1
+            if last is not None:
+                lines.insert(last + 1, sub + f"rust: {val}")
+    if json.dumps(entry, ensure_ascii=False) in "\n".join(lines):
+        return "\n".join(lines).encode("utf-8")
     return _add_known_difference(lines, entry)
 
 
