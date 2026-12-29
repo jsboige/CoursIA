@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 18f4b8d050ee37dc789b3f1d6259e02273dbdb5c
+csharp_sha: af0c9ff37f2752c4d82d9c04fbd8faada4bbc30b
+content_python_sha: db4168cf5b172761d22475e4b6133325140bd3d0435bf9e3ff6ff65848457188
+content_csharp_sha: aec44fe111d2932e60d600e74d105fdea0f69fbfa643b1c5d49667796a7e55e3
+rust_sha: fbd25d7faea9bb53ea7e655044ae2f54a192110e
+content_rust_sha: e5e332b18271fa6afb5de0ae0893f63ddb3d9f7611ca97e6b33ef81170858123
+reason: 'auto:nav_filter v2 — insertion canonique added-final-pointer+extended-nav-bar
+  de [ICT-03c-ChimericArraysKinAggregation-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03c-ChimericArraysKinAggregation-Python.ipynb
+  (libellé « jumeau Rust », cellules 0,31) ; comparée exactement au blob attesté 431b68a1a25e
+  / contenu 50cacf4f9b22 (attestation scripts/notebook_tools/twin_pairs.d/ict-03c-chimericarrayskinaggregation-c/0005-2026-12-22-myia-po-2023-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
