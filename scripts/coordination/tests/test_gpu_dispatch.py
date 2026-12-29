@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -576,3 +577,64 @@ def test_job_bloque_est_lu_et_ne_recoit_aucune_commande(tmp_path):
     assert assignment.reservation == ""
     assert assignment.launch == ""
     assert assignment.to_dict()["blocked"] == "PR #35380 non mergee"
+
+
+# --------------------------------------------------------------------------
+# Les sources citees par les jobs : elles doivent exister, ou nommer leur PR
+# --------------------------------------------------------------------------
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+CITED_PATH = re.compile(r"(?:MyIA\.AI\.Notebooks|scripts|docs)/[A-Za-z0-9_./+-]+")
+
+
+def test_les_sources_citees_par_les_jobs_se_resolvent_ou_nominent_leur_pr():
+    """TEMOIN : une source citee est un chemin **vivant** dans le depot.
+
+    Constat du 29/12 : le job `grpo-qwen35-9b-seed-0` citait
+    `scripts/results/m19_minicpm5_grpo/qwen35_9b_seed42_smoke.json` — un chemin
+    qui n'existe pas : l'artefact est sous
+    `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/`. Le cout annonce du
+    smoke 9B (247,1 s/step) n'etait donc pas verifiable depuis le depot, et
+    l'agent qui lisait la source ne pouvait pas la retrouver.
+
+    Regle : une source citee doit **se resoudre** dans le depot ; si elle
+    n'existe pas encore, le job doit nommer la PR qui l'apporte.
+    """
+    jobs_path = REPO_ROOT / "scripts" / "coordination" / "gpu_jobs.json"
+    payload = json.loads(jobs_path.read_text(encoding="utf-8"))
+    jobs = payload["jobs"] if isinstance(payload, dict) else payload
+
+    for job in jobs:
+        text = " ".join(str(job.get(key, "")) for key in ("source", "note", "blocked"))
+        for path in sorted({p.rstrip(".") for p in CITED_PATH.findall(text)}):
+            if (REPO_ROOT / path).exists():
+                continue
+            assert re.search(r"PR #\d+", text), (
+                f"{job['id']} cite {path}, qui n'existe pas dans le depot, "
+                f"sans nommer la PR qui l'apporte"
+            )
+
+
+def test_le_taux_annonce_est_un_taux_de_reservation():
+    """TEMOIN : le rendu dit ce que le registre sait, et rien de plus.
+
+    Le registre enregistre des **reservations**, pas une occupation de carte
+    mesuree : un `held` compte jusqu'a sa liberation, ou jusqu'a la fin de la
+    fenetre demandee s'il reste ouvert. Le bloc publie doit le dire, sinon le
+    lecteur prend un taux de reservation pour une mesure de calcul.
+    """
+    since = gd.parse_ts("2026-12-01T00:00:00Z")
+    until = gd.parse_ts("2026-12-02T00:00:00Z")
+    observations = gd.parse_journal(_journal(
+        _obs(state="held", observed="2026-12-01T10:00:00Z",
+             started="2026-12-01T10:00:00Z", expected="2026-12-01T12:00:00Z"),
+        _obs(state="released", observed="2026-12-01T12:00:00Z",
+             started="2026-12-01T10:00:00Z", expected="2026-12-01T12:00:00Z"),
+    ))
+    windows = gd.build_windows(observations)
+    states = gd.device_states(observations, windows, since, until)
+    rendered = gd.render_occupancy(states, windows, since, until,
+                                   daily=gd.daily_series(windows, since, until))
+
+    assert "taux de reservation" in rendered, rendered
+    assert "mesuree" not in rendered, rendered

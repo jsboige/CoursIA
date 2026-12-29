@@ -398,8 +398,14 @@ def render_occupancy(
     """Le bloc publie sur le dashboard : occupation, fraicheur, reserves ouvertes."""
     span_h = (until - since).total_seconds() / 3600.0
     lines = [
-        f"**Occupation GPU mesuree** — fenetre {iso(since)} -> {iso(until)} "
+        f"**Occupation GPU** — fenetre {iso(since)} -> {iso(until)} "
         f"({span_h:.0f} h)",
+        "",
+        "> Ce que le registre enregistre, ce sont des **reservations** : une fenetre "
+        "compte jusqu'a sa liberation publiee, et jusqu'a la fin de la fenetre "
+        "demandee si elle reste ouverte. Le taux ci-dessous est donc un **taux de "
+        "reservation** (« la part du temps ou la carte etait reservee »), pas une "
+        "mesure de calcul sur la carte.",
         "",
         "| device | etat | preuve | occupe | taux | fenetres | ouvertes |",
         "|---|---|---|---|---|---|---|",
@@ -427,7 +433,7 @@ def render_occupancy(
                 f"— {window.workload or 'sans libelle'}"
             )
     if daily:
-        lines += ["", "**Par jour (heures occupees)** :"]
+        lines += ["", "**Par jour (heures reserves)** :"]
         for day, seconds in sorted(daily.items()):
             lines.append(f"- {day} : {seconds / 3600.0:.2f} h")
     return "\n".join(lines)
