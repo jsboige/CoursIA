@@ -2,7 +2,7 @@
   "_comment": "Fragment #29627 geste 5 - densite mesuree du carnet d'accretion PyMC-07b (section 7 bis extraite de PyMC-07) et valeurs re-mesurees de PyMC-07 et Infer-07b-...-CSharp apres retrait du renvoi a la section 7 bis. Le fichier gele n'est pas ecrit (#30822) : l'union des fragments l'emporte sur le gele.",
   "notebooks": {
     "MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb": 2088.429,
-    "MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill-Python.ipynb": 1416.125,
-    "MyIA.AI.Notebooks/Probas/PyMC/PyMC-07b-TrueSkill-Formules-Fermees-Python.ipynb": 6968.0
+    "MyIA.AI.Notebooks/Probas/PyMC/PyMC-07-TrueSkill-Python.ipynb": 1417.062,
+    "MyIA.AI.Notebooks/Probas/PyMC/PyMC-07b-TrueSkill-Formules-Fermees-Python.ipynb": 7097.0
   }
 }
