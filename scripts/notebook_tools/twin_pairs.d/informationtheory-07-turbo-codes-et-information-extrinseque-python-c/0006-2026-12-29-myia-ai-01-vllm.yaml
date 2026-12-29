@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: e8548f97010be6d3f094d0a15ec8faeb4508bd5d
+csharp_sha: 8a7dc3c2f31cbc4fc6d1aabf78a5dca3fd0e3c69
+content_python_sha: b1d3cf8fa6cd8ab1bdb2583ef4247a123921a054e65ef3ef342c156f33eda8cd
+content_csharp_sha: f49603d03d09dfba0711b97ee1ecbcd2dddaca08dc03096647c26345ff53a41d
+rust_sha: 8af97bc55ae0616e8141f6bced99ab6fed9adb4f
+content_rust_sha: 5cf2ba94fc348bd4427c4accbcee9b8b315a4525bdc19f5f95c8ef97e44eb609
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [InformationTheory-07-Turbo-Codes-Et-Information-Extrinseque-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/InformationTheory-07-Turbo-Codes-Et-Information-Extrinseque-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté 9194a619bae4
+  / contenu 3c268cfb4c75 (attestation scripts/notebook_tools/twin_pairs.d/informationtheory-07-turbo-codes-et-information-extrinseque-python-c/0005-2026-12-24-myia-po-2023-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
