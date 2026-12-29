@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: bdeb4b6d8f57e9368a4f157cddae3eac7ea2af0e
+csharp_sha: 7cea32f0e9d9d46c768bd703bc9174b29c60567e
+content_python_sha: b8bc084926333a70fe3b52ed9625f4055c23797b597971c73fc0ff44f600f8bf
+content_csharp_sha: a023e4ccfbf65f469f08c11f0e6e7acade79ff9bf1edc0bd6f445d4391f22d16
+rust_sha: 841e72f5e9bd435614d208d37ddb243c6a05b913
+content_rust_sha: 81b6be9c5bf088d562e6a8c892faba598f5101dcc42b355b426217986587ae47
+reason: 'auto:nav_filter v2 — insertion canonique added-final-pointer de [Jauge-03b-Transition-U1-Compact-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-03b-Transition-U1-Compact-Python.ipynb
+  (libellé « jumeau Rust », cellules 0,27) ; comparée exactement au blob attesté 9e31199ef935
+  / contenu bbbece6db841 (attestation scripts/notebook_tools/twin_pairs.d/jauge-03b-transition-u1-compact/0004-2026-12-27-myia-po-2025-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
