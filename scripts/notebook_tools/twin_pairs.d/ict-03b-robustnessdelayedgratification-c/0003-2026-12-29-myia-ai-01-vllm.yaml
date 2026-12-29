@@ -4,13 +4,10 @@ python_sha: cfa1bd1417553972da7dd68a3f33cab2bf217bb3
 csharp_sha: f5c3e5b96123907c1bf03e58f426eee209d414c6
 content_python_sha: 37f7759078a237890ef18a5b20fc693ac68119439dc251d470091e4f8db4ee51
 content_csharp_sha: 0dacd9df20f6cbb892139e34f897a8a7ba72b00d4e426c13cf09dda79a3eb099
-rust_sha: 44b6de50e40d1014408ace9960b84960ed5f3ba3
-content_rust_sha: 678d65aa55b812aa8381601bc96be68c9f8d45283fd9745f567ba1c40db2f4fc
-reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [ICT-03b-RobustnessDelayedGratification-Rust.ipynb]
-  dans le jumeau Python MyIA.AI.Notebooks/IIT/ICT-Series/ICT-03b-RobustnessDelayedGratification-Python.ipynb
-  (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté e0baf9e934e9
-  / contenu 35ff5d19b439 (attestation scripts/notebook_tools/twin_pairs.d/ict-03b-robustnessdelayedgratification-c/0002-2026-12-22-myia-po-2023-CoursIA.yaml)
-  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
-  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
-  humaine.'
-audit_kind: measured
+rust_sha: 92f6f24f18772e3b6274ed0db608d7c6b8c6add7
+content_rust_sha: 393c23311e9b0348580efb81bbb25e763ba0bfa9909aac7d8f0e2ede13b55e00
+reason: Mise en page de figures et deux cellules de texte corrigees dans le carnet
+  Rust, puis carnet reexecute en entier ; toutes les lignes imprimees sont identiques
+  a celles d'avant la correction. Le carnet Python ne change que par ses liens de
+  navigation ; le carnet C# ne change pas.
+audit_kind: manual
