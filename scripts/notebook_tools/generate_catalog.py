@@ -36,11 +36,13 @@ from functools import lru_cache
 from pathlib import Path
 
 if __package__:
+    from . import rename_candidates
     from .catalog_technologies import technology_for, technology_summary_lines
     from .capability_contract import contracts_for_entry
     from .curriculum.curriculum_qualification import load_manifest, qualification_for
     from .nommage import rename_ledger_io
 else:
+    import rename_candidates
     from catalog_technologies import technology_for, technology_summary_lines
     from capability_contract import contracts_for_entry
     from curriculum.curriculum_qualification import load_manifest, qualification_for
@@ -477,102 +479,27 @@ def _load_rename_ledger_rows(repo_root: Path) -> list[tuple[str, str, str]]:
 
 
 def _run_git_log(*, no_lazy_fetch: bool = False) -> tuple[list[dict], float]:
-    """`git log` du depot, decoupe en commits. Leve `GitMetadataUnavailable`.
-
-    La passe rend `--name-status` : c'est ce qui rend le renommage EXACT
-    visible (`R100`, compare par OID, sans lecture de blob). `--name-only` ne
-    rendait que le nom nouveau, et l'historique anterieur etait perdu (#25865).
-    """
-    started = time.monotonic()
-    try:
-        result = subprocess.run(
-            [
-                "git", "-c", "core.quotePath=false", "log", GIT_LOG_RENAME_FLAG,
-                "--name-status", "--format=COMMIT:%H|%ai|%ae|%s",
-                "--", GIT_LOG_PATHSPEC,
-            ],
-            capture_output=True, text=True, encoding="utf-8", errors="replace",
-            cwd=str(REPO_ROOT), timeout=GIT_LOG_TIMEOUT_SECONDS,
-            **({"env": {**os.environ, "GIT_NO_LAZY_FETCH": "1"}}
-               if no_lazy_fetch else {}),
-        )
-    except subprocess.TimeoutExpired as exc:
-        raise GitMetadataUnavailable(
-            f"'git log' a depasse le delai de {GIT_LOG_TIMEOUT_SECONDS}s "
-            f"(cwd={REPO_ROOT})"
-        ) from exc
-    except FileNotFoundError as exc:
-        raise GitMetadataUnavailable(
-            f"executable 'git' introuvable (cwd={REPO_ROOT})"
-        ) from exc
-
-    elapsed = time.monotonic() - started
-    if result.returncode != 0:
-        stderr = (result.stderr or "").strip().replace("\n", " | ")[:500]
-        raise GitMetadataUnavailable(
-            f"'git log' a rendu rc={result.returncode} en {elapsed:.1f}s "
-            f"(cwd={REPO_ROOT}) -- stderr: {stderr or '(vide)'}"
-        )
-    return _parse_name_status(result.stdout), elapsed
+    """Passe ``git log`` (déléguée à ``rename_candidates``)."""
+    return rename_candidates.run_git_log(
+        no_lazy_fetch=no_lazy_fetch, repo_root=REPO_ROOT,
+        pathspec=GIT_LOG_PATHSPEC, rename_flag=GIT_LOG_RENAME_FLAG,
+        timeout=GIT_LOG_TIMEOUT_SECONDS, unavailable=GitMetadataUnavailable,
+        parse_name_status=_parse_name_status, subprocess_module=subprocess,
+        environ=os.environ)
 
 
 def find_rename_candidates(commits: list[dict]) -> list[dict]:
-    """Repère les suppressions et ajouts de même nom dans un même commit.
-
-    Ce filtre bon marché ne voit ni les changements de nom ni les copies dont
-    la source subsiste. Les couples rendus sont des hypothèses, pas des liens.
-    """
-    prefix = f"{GIT_LOG_PATHSPEC}/"
-    candidates: list[dict] = []
-    for commit in commits:
-        deleted: dict[str, list[str]] = {}
-        added: dict[str, list[str]] = {}
-        for path in commit["deleted"]:
-            if path.startswith(prefix) and path.endswith(".ipynb"):
-                deleted.setdefault(path.rsplit("/", 1)[-1], []).append(path)
-        for path in commit["added"]:
-            if path.startswith(prefix) and path.endswith(".ipynb"):
-                added.setdefault(path.rsplit("/", 1)[-1], []).append(path)
-        for name, new_paths in added.items():
-            old_paths = deleted.get(name, [])
-            for new in new_paths:
-                for old in old_paths:
-                    candidates.append({
-                        "commit": commit["sha"], "ancien": old, "nouveau": new,
-                        "ambigu": len(old_paths) > 1 or len(new_paths) > 1,
-                    })
-    return candidates
+    """Candidats de renommage (délégué à ``rename_candidates``)."""
+    return rename_candidates.find_rename_candidates(
+        commits, pathspec=GIT_LOG_PATHSPEC)
 
 
 def inspect_rename_candidate(commit: str, old: str, new: str) -> str:
-    """Examine une paire explicite, sans réseau ni modification du catalogue.
-
-    La détection Git est un indice à relire, pas une preuve de continuité.
-    Limiter la comparaison à deux chemins évite une détection globale coûteuse.
-    """
-    if not re.fullmatch(r"[0-9a-fA-F]{7,64}", commit):
-        raise ValueError("Le commit doit être un identifiant hexadécimal.")
-    prefix = f"{GIT_LOG_PATHSPEC}/"
-    if old == new or any(not p.startswith(prefix) or not p.endswith(".ipynb")
-                         or ".." in Path(p).parts for p in (old, new)):
-        raise ValueError("Indiquer deux chemins distincts de carnets dans le dépôt.")
-    try:
-        result = subprocess.run(
-            ["git", "--literal-pathspecs", "-c", "core.quotePath=false", "diff",
-             "--no-ext-diff", "--name-status", "-M50%", f"{commit}^", commit,
-             "--", old, new],
-            cwd=str(REPO_ROOT), capture_output=True, text=True, encoding="utf-8",
-            errors="replace", timeout=GIT_LOG_TIMEOUT_SECONDS,
-            env={**os.environ, "GIT_NO_LAZY_FETCH": "1"},
-        )
-    except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
-        raise GitMetadataUnavailable(f"Comparaison impossible : {exc}") from exc
-    if result.returncode:
-        raise GitMetadataUnavailable(
-            f"Comparaison impossible (rc={result.returncode}) : "
-            f"{result.stderr.strip()[:500]}"
-        )
-    return result.stdout
+    """Examen d'une paire de candidat (délégué à ``rename_candidates``)."""
+    return rename_candidates.inspect_rename_candidate(
+        commit, old, new, repo_root=REPO_ROOT, pathspec=GIT_LOG_PATHSPEC,
+        timeout=GIT_LOG_TIMEOUT_SECONDS, unavailable=GitMetadataUnavailable,
+        subprocess_module=subprocess, environ=os.environ)
 
 
 def audit_rename_reconnection() -> dict:
@@ -1578,23 +1505,7 @@ def main():
         help="Print status summary and exit",
     )
     audit_group = parser.add_mutually_exclusive_group()
-    audit_group.add_argument(
-        "--candidats-renommages", action="store_true",
-        help="Lister les couples ajout/suppression de même nom à examiner (JSON).",
-    )
-    audit_group.add_argument(
-        "--candidat-renommage", nargs=3, metavar=("COMMIT", "ANCIEN", "NOUVEAU"),
-        help=("Comparer une paire au premier parent du commit, sans écrire ni "
-              "télécharger ; résultat indicatif à vérifier."),
-    )
-    audit_group.add_argument(
-        "--audit-renommages", action="store_true",
-        help=(
-            "Compte les carnets dont l'historique reste coupe par un "
-            "renommage (avant / apres raccord), et les renommages que "
-            "rien n'explique. N'ecrit aucun catalogue."
-        ),
-    )
+    rename_candidates.add_rename_audit_arguments(audit_group)
     parser.add_argument(
         "--status", type=str, default=None,
         choices=list(catalog_cli.STATUS_VALUES),
@@ -1628,31 +1539,14 @@ def main():
     args = parser.parse_args()
 
     if args.candidats_renommages:
-        try:
-            commits, _ = _run_git_log(no_lazy_fetch=True)
-        except GitMetadataUnavailable as exc:
-            print(f"Candidats non mesurés : {exc}", file=sys.stderr)
-            raise SystemExit(1)
-        print(json.dumps({
-            "limites": (
-                "Ajout et suppression de même nom, casse exacte, même commit ; "
-                "renommages exacts déjà reconnus par Git, noms modifiés et copies "
-                "exclus. Aucune similarité mesurée ; hypothèses à examiner. "
-                "Historique et objets disponibles localement uniquement."
-            ),
-            "candidats": find_rename_candidates(commits),
-        }, ensure_ascii=False, indent=2))
-        return
+        return rename_candidates.run_candidats_renommages(
+            _run_git_log, unavailable=GitMetadataUnavailable,
+            find_candidates=find_rename_candidates)
 
     if args.candidat_renommage:
-        try:
-            resultat = inspect_rename_candidate(*args.candidat_renommage)
-        except (ValueError, GitMetadataUnavailable) as exc:
-            print(f"Candidat non mesuré : {exc}", file=sys.stderr)
-            raise SystemExit(1)
-        print("Indice Git uniquement, à vérifier ; aucun raccord appliqué.")
-        print(resultat or "Aucune modification détectée pour ces chemins.", end="")
-        return
+        return rename_candidates.run_candidat_renommage(
+            inspect_rename_candidate, args.candidat_renommage,
+            unavailable=GitMetadataUnavailable)
 
     if args.audit_renommages:
         try:
