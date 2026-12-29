@@ -172,6 +172,7 @@ GameTheory
 
 ML
 ├── ApprentissageParRenforcement/ - RL-01..20 : DQN, PPO, SAC, GRPO (DeepSeek-R1) from scratch + PostTraining/ (rlpt_*)
+├── ApprentissageProfond/ - DL-00..DL-15 : réseaux profonds, backprop, transformers, MoE, diffusion, distillation, compression (Python + jumeaux C#/Rust)
 ├── ApprentissageSymbolique/ - ILP, neuro-symbolique, KG-LLM, automates (L*)
 ├── ML.Net/ - Tutoriels ML.NET C# (classification, régression, clustering)
 └── DataScienceWithAgents/ - Agents Python sklearn + ONNX jumeaux

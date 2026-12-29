@@ -1,6 +1,6 @@
 # Mapping de fork Argumentum → CoursIA (moteur T3)
 
-> REFERENCE — vivante — dernière révision 2026-12-26
+> REFERENCE — vivante — dernière révision 2026-12-28
 
 > **Statut** : référence pérenne pour la couche T3 (moteur de traduction).
 > Issue [#6949](https://github.com/jsboige/CoursIA/issues/6949) — **OUVERTE (resserrée 2026-07-28 par ai-01, close refusée)** : livrable court-terme expédié (fork T3 `#6976` + ce doc), mais l'issue reste ouverte — le titre porte deux engagements et le second (dépôt de traductions, 0/7 langues cibles remplies) n'est pas tenu. Règle posée c.31 : plus de PR *resync-only* sur `translations/**/*.csv` jusqu'au GO moteur. PRs du scope original : #6980 (ce doc, `fb9bff827`) + #6976 (fork code T3, `84ba7ac70`).
@@ -98,8 +98,8 @@ T4  re-import     patcher xxx_<lang>.ipynb depuis le CSV + Papermill re-exec    
 
 1. Éditer `ENABLED = True` dans `translate_csv.py`.
 2. Définir `OPENAI_API_KEY` (env, jamais de littéral).
-3. Premier run sur 1 CSV test : `python translate_csv.py --csv <x.csv> --smoke --apply`.
-4. Audit post-run : `check_translation_sync.py <x.csv>` → `TRAD_DRIFT` doit tomber à 0.
+3. Premier run sur 1 CSV test : `python scripts/translation/translate_csv.py --csv <x.csv> --smoke --apply`.
+4. Audit post-run : `python scripts/translation/check_translation_sync.py <x.csv>` → `TRAD_DRIFT` doit tomber à 0.
 
 ## 6. Voir aussi
 
