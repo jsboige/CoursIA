@@ -319,8 +319,15 @@ jobs:
       # modules ; sans les deux paquets, leurs suites echouent sur
       # ModuleNotFoundError alors que le code est vert (preuve : #35108,
       # 37 passed en local avec les paquets presents).
-      - name: "Installer dependances detecteurs (pyyaml, Pillow, pytest, nbformat, z3-solver, jupyter_kernel_gateway)"
-        run: pip install --quiet pyyaml Pillow pytest nbformat z3-solver jupyter_kernel_gateway
+      # markdown pour le meme garde : une PR qui touche
+      # `scripts/coordination/maintainer_doc*.py` selectionne
+      # `scripts/tests/test_maintainer_doc.py`, dont `render_sheet_html`
+      # importe `markdown` (paquet installe par
+      # `install_scripts_tests_deps.sh` l.199 pour la jambe lourde) ; sans
+      # lui, 43 tests tombent sur ModuleNotFoundError alors que la suite
+      # est verte (preuve : #35434, 85 passed en local avec le paquet).
+      - name: "Installer dependances detecteurs (pyyaml, Pillow, pytest, nbformat, z3-solver, jupyter_kernel_gateway, markdown)"
+        run: pip install --quiet pyyaml Pillow pytest nbformat z3-solver jupyter_kernel_gateway markdown
 
       # #33039 — Une modification documentaire seule ne lance pas scripts-tests.
       - name: "Vérifier les références à la liste d’exemption G-VAR-3"
@@ -1026,6 +1033,26 @@ jobs:
       # (ce job ne se declenche pas sur `edited`, le rouge y survivait a la
       # correction du corps jusqu'au push suivant -- coordinateur, review
       # #22333) et doublait chaque poste bloquant sur `opened`/`reopened`.
+
+      # #35371 -- les dependances que le MODULE declare, installees par le
+      # runner. La garde « tests des modules modifies » rejoue les fichiers de
+      # test lies aux modules touches par la PR ; or les tests du service
+      # TrueSkill (MyIA.AI.Notebooks/Probas/Infer/gateway/) declarent leurs
+      # references independantes dans `gateway/requirements.txt`
+      # (`mpmath>=1.3`, `trueskill>=0.4.5,<1`). Le runner de la voie rapide
+      # n'avait ni l'un ni l'autre : dix tests tombaient sur
+      # ModuleNotFoundError alors que la suite est verte en local (preuve :
+      # check-run 161898087740 du 29/12 -- 10 failed, 52 passed, 5 skipped).
+      # On installe ce que le module DECLARE, pas ce qu'on devine -- et
+      # mpmath n'est pas optionnel ici : c'est l'oracle independant du
+      # correctif (precision en queue negative, troncature du nul), le mettre
+      # en `importorskip` supprimerait la preuve du correctif en CI.
+      # Etape distincte de l'installation des detecteurs (pyyaml, Pillow,
+      # pytest, nbformat, z3-solver, jupyter_kernel_gateway) : les deux etapes
+      # sont independantes, et celle-ci ne touche pas la ligne que les PR
+      # concurrentes modifient.
+      - name: "Installer les dependances declarees par les modules testes (mpmath, trueskill)"
+        run: pip install --quiet "mpmath>=1.3" "trueskill>=0.4.5,<1"
 
       # Porte de fast-lane-shadow.yml :: fast-lane. Le moteur emet un
       # check-run nomme par garde absorbe (API Checks) : la granularite
