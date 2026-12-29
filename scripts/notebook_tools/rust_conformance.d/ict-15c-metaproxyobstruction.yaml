@@ -169,9 +169,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 15
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
+          absent: "La page Rust écrit « verdict 5 substrats » là où Python écrit « verdict 4 substrats » : le banc compte déjà quatre substrats et l'exercice 1 en ajoute un cinquième. Aucune valeur calculée dans cette cellule."
         csharp:
           absent: "La cellule C# 15 diffère du texte Python (ligne 1 : « Exercice 1 a completer — verdict 4 substrats attendu ici. » contre « Exercice 1 à compléter — verdict 4 substrats attendu ici. » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c16_text
