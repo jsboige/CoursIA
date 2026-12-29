@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-po-2025:roo-extensions
+python_sha: ec709b0f6a73ead058c219f367a02d7359387be8
+csharp_sha: f23316fd36a4b7a9909d54c35ae0774359c5ea5b
+content_python_sha: 29e29e79c8226658a6735f1932b9ff5bb8bb35a79d693c7e308fbbb6d3a5441e
+content_csharp_sha: e2d0f907c27d1ace6e4133264ee7ecc78167c39e0b6de20417f65a8093711232
+rust_sha: 8fbf92dd7632ba175cc092bc28182bca1400afc3
+content_rust_sha: 16be4a69da05a6b527df302d928723ba2fe5877702d68efc9a190bfa3c29aa71
+reason: 'auto:nav_filter v2 — insertion canonique added-final-pointer+extended-nav-bar
+  de [RL-20-Capstone-PostTraining-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-20-Capstone-PostTraining-Python.ipynb
+  (libellé « jumeau Rust », cellules 0,28) ; comparée exactement au blob attesté 57bb4b690ef9
+  / contenu d226e1781d4f (attestation scripts/notebook_tools/twin_pairs.d/rl-20-capstone-post-training/0005-2026-12-22-claude-cloud-hors-flotte.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
