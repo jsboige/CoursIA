@@ -1,0 +1,26 @@
+{
+  "name": "custom_Folk_L544",
+  "mode": "multi",
+  "provider": "local",
+  "coordinator_provider": "local",
+  "iterations": 10,
+  "actual_iterations": null,
+  "original_sorry": 1,
+  "final_sorry": 1,
+  "sorry_delta": 0,
+  "sorry_reduction": 0,
+  "result_kind": "wall_clock_exceeded",
+  "calibration": false,
+  "elapsed_s": 3600.0,
+  "wall_seconds": 3600.0,
+  "final_state_verified": false,
+  "arrest_file": "D:\\Dev\\CoursIA-1453-passe38\\MyIA.AI.Notebooks\\SymbolicAI\\Lean\\agent_tests\\prover\\traces\\multi_custom_Folk_L544_local_a_l_arret.lean",
+  "result": {
+    "status": "wall_clock_exceeded",
+    "reason": "wall-clock limit of 3600 s reached (--wall-seconds): the launcher stopped the run at the wall. The final state was NOT verified: no end-of-run build, no verdict from the prover.",
+    "wall_seconds": 3600.0,
+    "final_state_verified": false
+  },
+  "trace_file": "D:\\Dev\\CoursIA-1453-passe38\\MyIA.AI.Notebooks\\SymbolicAI\\Lean\\agent_tests\\prover\\traces\\multi_custom_Folk_L544_local.json",
+  "timestamp": "2026-12-29T22:44:39Z"
+}

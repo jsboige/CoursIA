@@ -1,0 +1,19 @@
+mutations: 17
+t+  695.8s file_insert_lines  failed_reverted 
+t+ 1035.9s file_insert_lines  failed_reverted 
+t+ 1123.4s file_insert_lines  ACCEPTED decls=6 ['pickMax', 'pickMax_spec', 'weightSeq', 'weightSeq_zero', 'weightSeq_succ', 'weightSeq_sum']
+t+ 1238.5s file_insert_lines  failed_reverted 
+t+ 1330.2s file_insert_lines  failed_reverted 
+t+ 1410.0s file_insert_lines  loop_blocked 
+t+ 1449.0s file_insert_lines  loop_blocked 
+t+ 1479.0s file_replace_lines ACCEPTED decls=1 ['weightSeq_nonneg']
+t+ 1552.1s file_replace_lines failed_reverted 
+t+ 1641.8s file_insert_lines  ACCEPTED decls=2 ['residual_identity', 'residual_formula']
+t+ 1926.6s file_insert_lines  failed_reverted 
+t+ 2152.6s file_insert_lines  failed_reverted 
+t+ 2303.7s file_insert_lines  loop_blocked 
+t+ 2356.0s file_replace_lines failed_reverted 
+t+ 2521.9s file_replace_lines ACCEPTED decls=10 ['actionOf', 'payoffRowOf', 'payoffColOf', 'actionOf_zero', 'actionOf_one', 'actionOf_two', 'actionOf_three', 'payoffRowOf_values', 'payoffColOf_values', 'finite_identity_row']
+t+ 2665.4s file_replace_lines failed_reverted 
+t+ 2812.3s file_replace_lines ACCEPTED decls=2 ['finite_identity', 'residual_bound']
+accepted=5 failed=9 loop_blocked=3 other=0

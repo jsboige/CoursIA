@@ -1,0 +1,23 @@
+Elaboration hors harnais du fichier d'arret de la passe 38 (mesure du 29/12,
+apres l'arret de la passe) -- derive de arrest_build.json / arrest_build.out.
+
+Outil : scripts/lean/lean_exec.py run --timeout 900 --cap 8 --budget 2
+        --backend native (epingle=native, conforme a la demande) --jobs 1
+        cwd : MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean
+        commande : lake env lean <copie de travail du fichier d'arret>
+run_id : 7c1ad5555321
+status : ok | exit_code : 0 | child_exit_code : 0 | killed : false
+duration_s : 25.09 | disk_free_gb : 171.45
+(le fichier .lean d'arret n'importe que ce qui est deja importe par Folk.lean
+a HEAD ; le fichier d'arret a ete elabore hors de tout worktree, depuis la
+copie de travail.)
+
+Sortie (3 diagnostics, aucun error) :
+- ligne 525:19 warning: Variable name `hd1` is not explicitly referenced
+- ligne 659:25 warning: Variable name `g` is not explicitly referenced
+- ligne 767:8  warning: declaration uses `sorry`
+
+Lecture : le fichier d'arret s'elabore (rc 0) et ses 21 declarations nouvelles
+(34 dans le fichier contre 13 a la base) sont dans l'environnement ; le seul
+sorry est celui de folk_theorem_discounted (declaration a la ligne 767,
+`sorry` a la ligne 797), le theoreme cible, intact.
