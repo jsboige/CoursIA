@@ -41,6 +41,7 @@ Ou via pytest :
     pytest scripts/lean/tests/test_lean_exec.py
 """
 
+import base64
 import json
 import os
 import shutil
@@ -1352,6 +1353,24 @@ def test_backend_no_lake_root_runs_native_without_pin():
         assert _registry(state) == {}
 
 
+def _charge_base64_du_prefixe(shell: str) -> str:
+    """Decode la charge base64 transportee par le prefixe Git (#35443).
+
+    Le prefixe a la forme ``printf %s '<base64>' | base64 -d > <fichier>
+    && . <fichier> && ...`` : on relit la charge et on la decode, parce que
+    `wsl.exe` fait evaluer l'argv par un shell de l'invite AVANT le
+    `bash -lc` vise -- une affirmation portee sur la chaine brute ne
+    verrait pas le corps du helper, qui vit dans la charge.
+    """
+    marqueur = "printf %s '"
+    debut = shell.find(marqueur)
+    assert debut >= 0, shell
+    fin = shell.find("' | base64 -d", debut)
+    assert fin > debut, shell
+    charge = shell[debut + len(marqueur):fin]
+    return base64.b64decode(charge).decode("utf-8")
+
+
 def test_wsl_path_mangling_and_translation_form(monkeypatch):
     """Forme pure de la traduction WSL : tout appel d'outil Linux passe par
     bash -lc (l'argv direct de wsl.exe mange les backslashes, mesure
@@ -1379,18 +1398,24 @@ def test_wsl_path_mangling_and_translation_form(monkeypatch):
         shell = cmd[6]
         assert shell.startswith("export LEAN_NUM_THREADS=3;"), shell
         # #35443 -- la declaration Git est BORNEE : le joker `*` est retire,
-        # et la source unique est `git_safe_directory.sh`, INLINEe dans la
-        # commande (le shell invite n'a pas forcement le depot sur son
-        # disque).
-        assert "GIT_CONFIG_VALUE_0='*'" not in shell, shell
+        # et la source unique est `git_safe_directory.sh`, TRANSPORTEe dans
+        # la commande (le shell invite n'a pas forcement le depot sur son
+        # disque). Le transport est en base64 : `wsl.exe` fait evaluer
+        # l'argv par un shell de l'invite AVANT le `bash -lc` vise, donc
+        # un corps de shell brut (backticks, `$(...)`) y serait developpe
+        # par le shell de l'hote. Les affirmations portent donc sur la
+        # charge DECODEE, pas sur la chaine brute.
+        charge = _charge_base64_du_prefixe(shell)
+        assert "GIT_CONFIG_VALUE_0='*'" not in charge, charge
+        assert "GIT_CONFIG_KEY_0=safe.directory" in charge, charge
         assert "coursia_git_safe_directory /mnt/c/dev/proj" in shell, shell
-        assert "GIT_CONFIG_KEY_0=safe.directory" in shell, shell
         assert "'a b.olean'" in shell, shell  # espace = shlex.quote
         assert shell.endswith("lake build --out 'a b.olean'"), shell
         # Sans threads, la parade Git reste limitee au shell de lancement.
         cmd2, _ = le.backend_command(["lake", "build"], "wsl", {})
         assert cmd2[6].endswith("lake build"), cmd2[6]
-        assert cmd2[6].startswith("#!/usr/bin/env bash"), cmd2[6]
+        assert _charge_base64_du_prefixe(cmd2[6]).startswith(
+            "#!/usr/bin/env bash"), cmd2[6]
         # La source unique est un fichier du depot, partage par les DEUX
         # appelants qui lancent Git dans le depot.
         lean_dir = Path(le.__file__).resolve().parent

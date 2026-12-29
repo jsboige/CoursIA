@@ -55,7 +55,10 @@ set -euo pipefail
 # confiance a tout depot monte sur la machine. Source unique :
 # `git_safe_directory.sh`, lu aussi par `lean_exec.py`.
 . "$(dirname "${BASH_SOURCE[0]}")/git_safe_directory.sh"
-coursia_git_safe_directory
+# Le repertoire de depart est passe EXPLICITEMENT (le script peut etre
+# invoque depuis n'importe ou) : le helper remonte jusqu'a la racine du
+# depot et la declare.
+coursia_git_safe_directory "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # ---------------------------------------------------------------------------
 # Args parsing
@@ -451,7 +454,11 @@ apply_group() {
 
         if [[ "${BUILD}" -eq 1 ]]; then
             printf '  lake build %s ... ' "${m_rel}"
-            if (cd "${m_projdir}" && lake build) >/tmp/lake-build-$$.log 2>&1; then
+            # Le depot du projet et SES paquets Lake sont declares depuis
+            # le projet lui-meme : le cache vient de poser `mathlib` en
+            # lien symbolique, et c'est ce lien qui est vise par le build
+            # (#35443, revue coordinateur).
+            if (cd "${m_projdir}" && coursia_git_safe_directory "$PWD" && lake build) >/tmp/lake-build-$$.log 2>&1; then
                 printf '%sSUCCESS%s\n' "${C_GREEN}" "${C_RESET}"
                 if [[ "${REMOVE_BACKUPS}" -eq 1 && -e "${bak}" ]]; then
                     rm -rf "${bak}"
