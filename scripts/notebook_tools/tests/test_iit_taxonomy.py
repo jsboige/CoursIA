@@ -16,8 +16,10 @@ def test_iit_spine_is_valid_and_covers_its_notebooks():
     # cell_id is checked for real and every declared notebook must be cited.
     data = load_taxonomy(IIT_DATA)
     assert data["series"] == "IIT"
-    # 10 notebooks: the 9 of tranche 1 plus IIT-02 (tranche 2, ids stabilized).
-    assert len(data["notebooks"]) == 10
+    # A floor, not an exact count: the spine grows by lots (16 since #35542), and
+    # pinning the count reddened `main` on a legitimate addition. The floor still
+    # catches a lost notebook; the set equality below catches an uncited one.
+    assert len(data["notebooks"]) >= 16
     assert len(data["concepts"]) >= 24
     cited = {citation["notebook"] for concept in data["concepts"] for citation in concept["citations"]}
     assert cited == set(data["notebooks"])

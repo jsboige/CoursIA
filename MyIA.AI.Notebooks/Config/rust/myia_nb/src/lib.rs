@@ -46,7 +46,9 @@
 //! - [`pyrandom`] : module `random` de CPython (MT19937 amorce par
 //!   `init_by_array`), pour rejouer les tirages seedes des carnets Python ;
 //! - [`nprandom`] : `numpy.random.default_rng` (PCG64 amorce par
-//!   `SeedSequence`), pour rejouer les tirages de NumPy moderne.
+//!   `SeedSequence`), pour rejouer les tirages de NumPy moderne ;
+//! - [`zlib`] : `zlib.compress` de Python octet pour octet (zlib 1.3, niveaux 1
+//!   a 9), pour les mesures de complexite par longueur compressee.
 
 pub mod isotonic;
 pub mod nprandom;
@@ -56,6 +58,7 @@ pub mod sha256;
 pub mod skdata;
 pub mod skforest;
 pub mod sklogit;
+pub mod zlib;
 
 use std::fmt::Display;
 use std::time::{Duration, Instant};

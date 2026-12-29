@@ -1,0 +1,14 @@
+date: '2026-12-28'
+by: myia-po-2025:CoursIA
+python_sha: e02cc7be31fb2f0c06c16367bac641e6946b7285
+csharp_sha: 56f2d5d47c1586638223240f91c29bac2d79fa3f
+content_python_sha: 4a2c413ed131833acb389731f2012c9c8e614b5eec05954f11c52a58a1f3c0d5
+content_csharp_sha: 8c5d892593907f39a3177d3ce80551301448094609a8623240bf6547afe5b8eb
+rust_sha: 91ec6763753d250147f26d3a73cd67a4ec23978f
+content_rust_sha: d41b9ffcd359331e8bd0b4caa9fb07d684cf478c16a1af0ad7c6296a7b31d12c
+reason: '#34209 : apres fusion de origin/main dans la branche, le jumeau Python est
+  pris sur main (e02cc7be31 : exercices bonus 4 et 5, Generous TitForTat) ; le jumeau
+  C# reste celui de la PR (references publiques, chemin prive remplace). Ecart inchange
+  : le jumeau Python porte encore son chemin prive, il est tenu par une PR ouverte
+  et sera traite ensuite. Sources markdown seules, code et sorties intacts.'
+audit_kind: manual

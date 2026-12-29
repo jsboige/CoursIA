@@ -1,0 +1,12 @@
+date: '2026-12-29'
+by: myia-po-2024:CoursIA
+python_sha: 929de417c41da6c6f61acf9ac9f1e4581b7291a3
+csharp_sha: e49adb0b484a428f91878553a19e32f6ec683678
+content_python_sha: 5f89768dbf2614d47067a3d17f1cf58d40500a98bc50d4e7d134bdedeeac94de
+content_csharp_sha: 214e3417c2d3d2b35ff74352149c98985553f13868812eb280b4d7c6ca427eba
+reason: 'Renommage canonique #31811 : le lien markdown ''Precedent'' vers le carnet
+  HMM (03-HMM-Viterbi.ipynb -> NLP-03-HMM-Viterbi-Python.ipynb) est reecrit de facon
+  symetrique dans les DEUX membres de la paire. Mesure cellule a cellule contre origin/main
+  : 1 ligne markdown changee par cote (identique des deux cotes), aucune cellule de
+  code, aucune sortie, aucun execution_count modifie.'
+audit_kind: manual
