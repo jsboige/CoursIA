@@ -4386,6 +4386,51 @@
    ],
    "commenters": [],
    "body_lane": false
+  },
+  {
+   "name": "arXiv attributions detect advisory (label, non-blocking)",
+   "argv": [
+    "python",
+    "scripts/check_arxiv_attributions.py",
+    "--detect",
+    "--cache-only",
+    "--json",
+    "--paths",
+    "{changed_paths}"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "MyIA.AI.Notebooks/**/*.ipynb",
+    "MyIA.AI.Notebooks/**/*.md",
+    "docs/**/*.md",
+    "scripts/**/*.py",
+    "scripts/check_arxiv_attributions.py",
+    "scripts/notebook_tools/verify_arxiv_ids.py",
+    "scripts/ci/arxiv_attributions_cache.json",
+    "scripts/ci/fast_lane_registry.d/tranche60.yaml",
+    "scripts/tests/test_check_arxiv_attributions.py"
+   ],
+   "blocking": false,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": true,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [
+    1
+   ],
+   "fail_on_all_warn": false,
+   "iterate_paths": [
+    "MyIA.AI.Notebooks/**/*.ipynb",
+    "MyIA.AI.Notebooks/**/*.md",
+    "docs/**/*.md",
+    "scripts/**/*.py"
+   ],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE61": [
