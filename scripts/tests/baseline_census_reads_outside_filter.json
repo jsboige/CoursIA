@@ -228,17 +228,17 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_prose_quantitative_claims.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/README.en.md",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/README.en.md",
       "resolution": "racine"
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_prose_quantitative_claims.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/README.md",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/README.md",
       "resolution": "racine"
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_prose_quantitative_claims.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/scripts/README.md",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/scripts/README.md",
       "resolution": "racine"
     },
     {
@@ -988,12 +988,12 @@
     },
     {
       "test": "scripts/tests/test_curriculum_qualification.py",
-      "path": "MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb",
+      "path": "MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/tests/test_curriculum_qualification.py",
-      "path": "MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb",
+      "path": "MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -1293,7 +1293,7 @@
     },
     {
       "test": "scripts/tests/test_merge_ready.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lake-manifest.json",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/lake-manifest.json",
       "resolution": "racine"
     },
     {
@@ -1423,32 +1423,32 @@
     },
     {
       "test": "scripts/tests/test_twin_parity_drift.py",
-      "path": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-CSharp.ipynb",
+      "path": "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-CSharp.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/tests/test_twin_parity_drift.py",
-      "path": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/tests/test_twin_parity_pair.py",
-      "path": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-CSharp.ipynb",
+      "path": "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-CSharp.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/tests/test_twin_parity_pair.py",
-      "path": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/tests/test_twin_parity_verify_sha.py",
-      "path": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-CSharp.ipynb",
+      "path": "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-CSharp.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/tests/test_twin_parity_verify_sha.py",
-      "path": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-Python.ipynb",
       "resolution": "racine"
     },
     {

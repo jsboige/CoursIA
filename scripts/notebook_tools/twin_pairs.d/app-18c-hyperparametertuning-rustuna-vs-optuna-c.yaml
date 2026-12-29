@@ -1,0 +1,17 @@
+- name: "App-18c-HyperparameterTuning-Rustuna-vs-Optuna C#"
+  family: Search/Part3-Cas-pratiques
+  python: MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-18c-HyperparameterTuning-Rustuna-vs-Optuna-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-18c-HyperparameterTuning-Rustuna-vs-Optuna-CSharp.ipynb
+  parity_level: semantic
+  engines:
+    python: {engine: "optuna + rustuna", entry: "optuna (TPESampler) et rustuna (portage Rust officiel Optuna) ; terrain k-NN CV en numpy"}
+    csharp: {engine: "optuna + rustuna", entry: "TPESampler des deux bibliotheques via Python.NET ; objectif k-NN et harnais en C#"}
+  implementation_independence: same-engine
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Les deux notebooks invoquent Optuna et Rustuna ; le C# utilise Python.NET et les appels ask/suggest/tell des bibliotheques reelles. Le temps C# inclut le pont Python.NET et l'objectif C#, et ne mesure pas le moteur Rust isole."
+  known_differences:
+    - "Le jumeau Python affiche les courbes de convergence des regimes A a D ; le C# compare les meilleures valeurs et les temps sans tracer ces courbes. Les sorties utilisees portent Optuna 4.9.0 en Python et 5.1.0 en C#."
+    - "Le terrain k-NN, la construction TSP et le harnais sont implementes en C# ; les generateurs de donnees C# et Python sont differents."
+    - "L'instance TSP utilise Random(42) en C# plutot que numpy default_rng(42) ; les meilleurs resultats peuvent aussi differer par convergence sur une meme instance."
+    - "Le controle du best_trial compare la valeur native de chaque moteur au maximum recalcule sur les essais observes ; une egalite de valeur ne garantit pas le meme numero en cas d'ex aequo."
+    - "Execution sur kernel .net-csharp (12 cellules code), bandeaux de probe retires par strip_probe_banner.py --variant both."

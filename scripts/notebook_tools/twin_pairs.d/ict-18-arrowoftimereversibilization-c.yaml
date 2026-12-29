@@ -1,7 +1,8 @@
 - name: "ICT-18-ArrowOfTimeReversibilization C#"
   family: IIT/ICT-Series
-  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18-ArrowOfTimeReversibilization-Python.ipynb
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14-ArrowOfTimeReversibilization-Python.ipynb
   csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18-ArrowOfTimeReversibilization-CSharp.ipynb
+  numbering_exception: "2026-12-27 : le jumeau C# conserve son chemin ICT-18 historique (portage #30842) ; la source Python a ete renumerotee ICT-14 lors de la reorganisation. Divergence de numerotation intentionnelle, pas rupture de parite."
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Le carnet C# n'ecrit aucune thermodynamique en propre : il appelle l'organe natif ict/time_arrow.py, celui de la source, par Python.NET, puis le recoupe par un recalcul natif C# a partir des matrices rendues (detailed balance, renversement du temps, reversibilisation, distance L1/2, production d'entropie). Aucun moteur atteignable n'est saute : le calcul de reference est le meme des deux cotes ; la seule difference est la version de l'organe, datee et mesuree."

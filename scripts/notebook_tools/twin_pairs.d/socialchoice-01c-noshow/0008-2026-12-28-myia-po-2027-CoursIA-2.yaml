@@ -1,0 +1,13 @@
+date: '2026-12-28'
+by: myia-po-2027:CoursIA-2
+python_sha: 54a81a9c00bee5c66349263ebfc3c026aa2b8750
+csharp_sha: e42e996aaf41adb417b96a49059d0567e8bd90c0
+content_python_sha: b1aa3dc55dc0d38e70675df5770bcad78a8eb4d141f1224a8db0b18ae5d6d07d
+content_csharp_sha: 2fd5e80331fe1b34f9b3663bed93d3b8bbe2875f1cdb938cc95b39cd36c36ff4
+reason: 'Lecture firsthand des deux carnets contre la tete pre-fusion 4894c6a35d748
+  : Python 17 cellules, sources+sorties+execution_count identiques, seule addition
+  = bloc metadata coursia.id nb-ed20ac2f86 venu de main #34760 (50016e892f07d) ; C#
+  18 cellules, seule cellule 0 markdown (titre ChoixSocial->SocialChoice + Navigation,
+  renommage sujet de la PR), sorties inchangees. Aucune divergence semantique : variation
+  structurelle metadata seule cote Python, comme declaree par le refus asymetrique.'
+audit_kind: manual

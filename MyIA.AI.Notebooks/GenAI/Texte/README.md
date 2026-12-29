@@ -120,7 +120,7 @@ Fixer un plafond de tours borne le travail autorisé. Pour savoir si l’agent p
 
 ### TransformerVariants — variantes modernes du Transformer
 
-La sous-série part du notebook [TV-00a — RoPE from scratch](TransformerVariants/TV-00a-RoPE-from-scratch-Python.ipynb), puis confronte les variantes codées à la main aux modèles industriels. Son [README](TransformerVariants/README.md) donne le parcours détaillé, les prérequis d’exécution et les résultats mesurés. Le notebook MoE du parcours initial a été livré dans la série [DataScienceWithAgents](../../ML/DataScienceWithAgents/03-Deep-Learning/3.4c-MoE-from-scratch.ipynb), comme le documente le README de la sous-série.
+La sous-série part du notebook [TV-00a — RoPE from scratch](TransformerVariants/TV-00a-RoPE-from-scratch-Python.ipynb), puis confronte les variantes codées à la main aux modèles industriels. Son [README](TransformerVariants/README.md) donne le parcours détaillé, les prérequis d’exécution et les résultats mesurés. Le notebook MoE du parcours initial a été livré dans la série [DataScienceWithAgents](../../ML/ApprentissageProfond/DL-04c-MoE-from-scratch-Python.ipynb), comme le documente le README de la sous-série.
 
 | # | Notebook | Ce qu’on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
@@ -202,22 +202,22 @@ Le carnet **24** descend d'un cran dans l'échelle après le service du tier 8 :
 2. Ajouter votre clé API OpenAI : `OPENAI_API_KEY=sk-...`
 3. Les paramètres d'échantillonnage ne sont pas universels : `gpt-5-mini` refuse `temperature` (HTTP 400) quand `gpt-4o-mini` l'accepte. La table mesurée [docs/genai/parametres-par-modele.md](../../../docs/genai/parametres-par-modele.md) dit, par modèle utilisé dans les carnets, ce que chaque paramètre devient — et la garde `param_guard` (série 00-GenAI-Environment) le signale dans le carnet plutôt que de perdre le paramètre en silence.
 
-### Service REST local Structured Outputs
+### Route Structured Outputs par Kernel Gateway
 
-Le cœur [`structured_outputs_core.py`](structured_outputs_core.py) reprend l'extraction de la §5 du carnet 3 : il accepte un JSON Schema racine objet ou une classe Pydantic v2, prépare le schéma pour le mode strict, appelle un endpoint OpenAI-compatible puis valide la réponse contre le schéma strict envoyé avant de la retourner. Le mode strict rend obligatoires toutes les propriétés déclarées, même celles qui étaient optionnelles dans le schéma d'origine ; si une propriété peut être absente, déclarez-la nullable et attendez une valeur `null`. Les références `$ref` externes sont rejetées pour que la validation reste autonome. Le service [`structured_outputs_service.py`](structured_outputs_service.py) expose ce même cœur sur `POST /texte/extract`.
-
-Depuis le répertoire `MyIA.AI.Notebooks/GenAI/Texte`, installez les dépendances propres au service, puis démarrez-le sur la boucle locale :
+Le cœur de la §5 du [carnet 3](Texte-03-Structured_Outputs-Python.ipynb) accepte un JSON Schema racine objet ou une classe Pydantic v2, prépare le schéma pour le mode strict, appelle un endpoint OpenAI-compatible puis valide la réponse contre le schéma strict envoyé avant de la retourner. Le mode strict rend obligatoires toutes les propriétés déclarées, même celles qui étaient optionnelles dans le schéma d'origine ; si une propriété peut être absente, déclarez-la nullable et attendez une valeur `null`. Les références `$ref` externes sont rejetées pour que la validation reste autonome. Le carnet expose ce cœur sur `POST /texte/extract` par Kernel Gateway. Depuis la racine du dépôt, installez les dépendances du carnet et le kernel Python, puis lancez le service sur la boucle locale :
 
 ```bash
-python -m pip install -r requirements-structured-outputs.txt
+python -m pip install -r MyIA.AI.Notebooks/GenAI/Texte/requirements-structured-outputs.txt jupyter_kernel_gateway ipykernel python-dotenv
 export OPENAI_API_KEY='…'
-# Optionnel : endpoint local/OpenAI-compatible et modèle servi.
-export OPENAI_BASE_URL='http://127.0.0.1:5002/v1'
-export OPENAI_MODEL='nom-du-modele'
-uvicorn structured_outputs_service:app --host 127.0.0.1 --port 8000
+export OPENAI_MODEL='gpt-4.1-mini'  # ou un modèle compatible disponible
+export EXECUTION_MODEL="$OPENAI_MODEL"  # modèle disponible pour les exemples au démarrage
+export PYTHONUTF8=1  # nécessaire sous Windows si le codage par défaut n'est pas UTF-8
+python scripts/notebook_tools/kernel_gateway_service.py MyIA.AI.Notebooks/GenAI/Texte/Texte-03-Structured_Outputs-Python.ipynb --port 8899
 ```
 
-`OPENAI_BASE_URL` et `OPENAI_MODEL` sont facultatifs. En leur absence, le SDK OpenAI utilise son URL par défaut et le cœur choisit `gpt-5-mini`. Une valeur présente mais invalide pour la clé, l'URL ou le modèle provoque une erreur ; aucune clé ne doit figurer dans le corps HTTP. Le serveur d'exemple écoute sur `127.0.0.1` ; choisissez explicitement un contrôle d'accès avant tout bind sur une interface réseau.
+La passerelle exécute le carnet au démarrage ; ses exemples contactent le fournisseur configuré. Le modèle des exemples est choisi, par ordre de priorité, par la variable d'environnement `EXECUTION_MODEL`, le paramètre Papermill homonyme enregistré dans le carnet, puis `OPENAI_MODEL`. Le paramètre enregistré vaut `gpt-5.4-mini` : définissez la variable d'environnement comme ci-dessus si ce modèle n'est pas disponible chez votre fournisseur. Pour les requêtes HTTP, le champ `model` prime ; à défaut, le cœur utilise `OPENAI_MODEL`. Le lanceur écoute par défaut sur `127.0.0.1:8899`. Configurez explicitement l'authentification de Kernel Gateway avant toute exposition au-delà de la machine locale.
+
+`OPENAI_BASE_URL` et `OPENAI_MODEL` sont facultatifs. En leur absence, le SDK OpenAI utilise son URL par défaut et le cœur choisit `gpt-5.4-mini`, le modèle enregistré dans le carnet. Une valeur présente mais invalide pour la clé, l'URL ou le modèle provoque une erreur ; aucune clé ne doit figurer dans le corps HTTP.
 
 Contrat de la requête :
 
@@ -246,7 +246,7 @@ Contrat de la requête :
 
 Les messages HTTP restent génériques pour ne pas exposer les détails des exceptions ou du contenu fourni. Le cœur Python conserve ses exceptions détaillées pour les usages locaux.
 
-Les tests du cœur injectent un client OpenAI-compatible déterministe. Le test loopback lance Uvicorn et fait une vraie requête HTTP locale, mais ne contacte aucun LLM : il vérifie le transport et le contrat seulement. Le test d'inférence réelle et l'intégration au carnet restent à faire avec une API disponible.
+Les tests du cœur chargent les définitions du carnet et injectent un client OpenAI-compatible déterministe. Le test loopback lance Uvicorn et fait une vraie requête HTTP locale, sans contacter de LLM ; les tests de la cellule Gateway vérifient également les codes et les réponses avec un client injecté. Une exécution réelle nécessite les accès et un modèle compatible configurés.
 
 ### Pour les notebooks locaux (10, 10b et 11)
 - Docker avec support GPU pour servir le modèle réel avec vLLM
