@@ -25,6 +25,7 @@ Status heuristics (B-2 from #623):
 import argparse
 import datetime as _dt
 import json
+import os
 import re
 import subprocess
 import sys
@@ -475,7 +476,7 @@ def _load_rename_ledger_rows(repo_root: Path) -> list[tuple[str, str, str]]:
     return lignes
 
 
-def _run_git_log() -> tuple[list[dict], float]:
+def _run_git_log(*, no_lazy_fetch: bool = False) -> tuple[list[dict], float]:
     """`git log` du depot, decoupe en commits. Leve `GitMetadataUnavailable`.
 
     La passe rend `--name-status` : c'est ce qui rend le renommage EXACT
@@ -492,6 +493,8 @@ def _run_git_log() -> tuple[list[dict], float]:
             ],
             capture_output=True, text=True, encoding="utf-8", errors="replace",
             cwd=str(REPO_ROOT), timeout=GIT_LOG_TIMEOUT_SECONDS,
+            **({"env": {**os.environ, "GIT_NO_LAZY_FETCH": "1"}}
+               if no_lazy_fetch else {}),
         )
     except subprocess.TimeoutExpired as exc:
         raise GitMetadataUnavailable(
@@ -511,6 +514,65 @@ def _run_git_log() -> tuple[list[dict], float]:
             f"(cwd={REPO_ROOT}) -- stderr: {stderr or '(vide)'}"
         )
     return _parse_name_status(result.stdout), elapsed
+
+
+def find_rename_candidates(commits: list[dict]) -> list[dict]:
+    """Repère les suppressions et ajouts de même nom dans un même commit.
+
+    Ce filtre bon marché ne voit ni les changements de nom ni les copies dont
+    la source subsiste. Les couples rendus sont des hypothèses, pas des liens.
+    """
+    prefix = f"{GIT_LOG_PATHSPEC}/"
+    candidates: list[dict] = []
+    for commit in commits:
+        deleted: dict[str, list[str]] = {}
+        added: dict[str, list[str]] = {}
+        for path in commit["deleted"]:
+            if path.startswith(prefix) and path.endswith(".ipynb"):
+                deleted.setdefault(path.rsplit("/", 1)[-1], []).append(path)
+        for path in commit["added"]:
+            if path.startswith(prefix) and path.endswith(".ipynb"):
+                added.setdefault(path.rsplit("/", 1)[-1], []).append(path)
+        for name, new_paths in added.items():
+            old_paths = deleted.get(name, [])
+            for new in new_paths:
+                for old in old_paths:
+                    candidates.append({
+                        "commit": commit["sha"], "ancien": old, "nouveau": new,
+                        "ambigu": len(old_paths) > 1 or len(new_paths) > 1,
+                    })
+    return candidates
+
+
+def inspect_rename_candidate(commit: str, old: str, new: str) -> str:
+    """Examine une paire explicite, sans réseau ni modification du catalogue.
+
+    La détection Git est un indice à relire, pas une preuve de continuité.
+    Limiter la comparaison à deux chemins évite une détection globale coûteuse.
+    """
+    if not re.fullmatch(r"[0-9a-fA-F]{7,64}", commit):
+        raise ValueError("Le commit doit être un identifiant hexadécimal.")
+    prefix = f"{GIT_LOG_PATHSPEC}/"
+    if old == new or any(not p.startswith(prefix) or not p.endswith(".ipynb")
+                         or ".." in Path(p).parts for p in (old, new)):
+        raise ValueError("Indiquer deux chemins distincts de carnets dans le dépôt.")
+    try:
+        result = subprocess.run(
+            ["git", "--literal-pathspecs", "-c", "core.quotePath=false", "diff",
+             "--no-ext-diff", "--name-status", "-M50%", f"{commit}^", commit,
+             "--", old, new],
+            cwd=str(REPO_ROOT), capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=GIT_LOG_TIMEOUT_SECONDS,
+            env={**os.environ, "GIT_NO_LAZY_FETCH": "1"},
+        )
+    except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
+        raise GitMetadataUnavailable(f"Comparaison impossible : {exc}") from exc
+    if result.returncode:
+        raise GitMetadataUnavailable(
+            f"Comparaison impossible (rc={result.returncode}) : "
+            f"{result.stderr.strip()[:500]}"
+        )
+    return result.stdout
 
 
 def audit_rename_reconnection() -> dict:
@@ -1515,7 +1577,17 @@ def main():
         "--check", action="store_true",
         help="Print status summary and exit",
     )
-    parser.add_argument(
+    audit_group = parser.add_mutually_exclusive_group()
+    audit_group.add_argument(
+        "--candidats-renommages", action="store_true",
+        help="Lister les couples ajout/suppression de même nom à examiner (JSON).",
+    )
+    audit_group.add_argument(
+        "--candidat-renommage", nargs=3, metavar=("COMMIT", "ANCIEN", "NOUVEAU"),
+        help=("Comparer une paire au premier parent du commit, sans écrire ni "
+              "télécharger ; résultat indicatif à vérifier."),
+    )
+    audit_group.add_argument(
         "--audit-renommages", action="store_true",
         help=(
             "Compte les carnets dont l'historique reste coupe par un "
@@ -1554,6 +1626,33 @@ def main():
         ),
     )
     args = parser.parse_args()
+
+    if args.candidats_renommages:
+        try:
+            commits, _ = _run_git_log(no_lazy_fetch=True)
+        except GitMetadataUnavailable as exc:
+            print(f"Candidats non mesurés : {exc}", file=sys.stderr)
+            raise SystemExit(1)
+        print(json.dumps({
+            "limites": (
+                "Ajout et suppression de même nom, casse exacte, même commit ; "
+                "renommages exacts déjà reconnus par Git, noms modifiés et copies "
+                "exclus. Aucune similarité mesurée ; hypothèses à examiner. "
+                "Historique et objets disponibles localement uniquement."
+            ),
+            "candidats": find_rename_candidates(commits),
+        }, ensure_ascii=False, indent=2))
+        return
+
+    if args.candidat_renommage:
+        try:
+            resultat = inspect_rename_candidate(*args.candidat_renommage)
+        except (ValueError, GitMetadataUnavailable) as exc:
+            print(f"Candidat non mesuré : {exc}", file=sys.stderr)
+            raise SystemExit(1)
+        print("Indice Git uniquement, à vérifier ; aucun raccord appliqué.")
+        print(resultat or "Aucune modification détectée pour ces chemins.", end="")
+        return
 
     if args.audit_renommages:
         try:
