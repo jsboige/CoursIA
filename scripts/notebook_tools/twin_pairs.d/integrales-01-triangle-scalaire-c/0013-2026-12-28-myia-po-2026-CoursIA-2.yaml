@@ -1,0 +1,11 @@
+date: '2026-12-28'
+by: myia-po-2026:CoursIA-2
+python_sha: 1e5216e7df3b40f423f7189ca136867b9ed37a9f
+csharp_sha: 833fc584090fce72d31a00a4fdeb7758c966d688
+content_python_sha: 130db75a8d4868b5f88c69b736f69977ca554709833721fc33c07857836c8626
+content_csharp_sha: b648424448c81bb41c0f2f6549b205b739f45924a3cce475b4576f2a40e6c568
+rust_sha: 9f0dae5a9c917f17d1046993b2439a95c918f9f1
+content_rust_sha: 050fe88529ff6d9cfd44dbe999f1282bb3643458bb97a3489877dc1e0048cac8
+reason: 'Re-attestation Integrales-01 apres correction decamaux et retrait metadonnees
+  papermill (suite #35084)'
+audit_kind: manual

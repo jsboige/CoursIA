@@ -12,6 +12,7 @@ import Sudoku.LockedCandidates_en
 import Sudoku.Wings_en
 import Sudoku.Fish_en
 import Sudoku.Chains_en
+import Sudoku.CaseBounded_en
 import Sudoku.TraceCheck_en
 import Sudoku.Stalled_en
 
@@ -138,6 +139,16 @@ OR-Tools, .NET). See issue #4055 (Lean roadmap #4038).
   hypotheses are not free (`witness_x_chain_not_justified`,
   `witness_skyscraper_not_justified`, `witness_two_string_kite_not_justified`,
   `witness_remote_pairs_not_justified`, `witness_coloring_not_justified`).
+- `Sudoku.CaseBounded`: the **bounded-case rules** (T5g of #31021) — `xy_chain_elim`
+  (XY-chain by induction on the derivation, closed on `z`), `w_wing_elim_justified`
+  and `empty_rectangle_elim_justified` (solution-level premises, dichotomy), each
+  with its exact-preservation version, 0 `sorry`. Witnesses bound the statement:
+  each rule does fire its elimination (`witness_xy_chain_fires`,
+  `witness_w_wing_fires`, `witness_empty_rectangle_fires`), and three
+  counterexamples show the target's geometry is essential
+  (`counterexample_xy_chain_target_blind_to_last`,
+  `counterexample_w_wing_target_blind_to_wing₂`,
+  `counterexample_empty_rectangle_pivot_blind_to_row`).
 - `Sudoku.TraceCheck`: the **computable checker of the premises of a step and the
   replay of a trace** (T6 of #29197) — the geometry of the 9×9 as indexed scopes
   (`Scope9`), the pair and the candidate derived from the state (`isPeer9`, `candB`)

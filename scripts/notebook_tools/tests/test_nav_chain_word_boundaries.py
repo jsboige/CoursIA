@@ -16,7 +16,7 @@ def test_un_marqueur_contenu_dans_un_autre_mot_n_est_pas_une_arete():
         "m4", "QCPipeline-11-M4-DLinear-Vol-Research-Python.ipynb",
         "| M4 DLinear | ~22 | prevision (MSE) | 5/21 BEATS | [m4](...) |", False)
     assert not analyse.looks_nav(
-        "DecInfer-07", "../DecInfer/DecInfer-07-Sequential.ipynb",
+        "DecInfer-07", "../DecInfer/DecInfer-07-Sequential-CSharp.ipynb",
         "the prevailing charge argument, see [DecInfer-07](...)", False)
     assert not analyse.looks_nav("Précision et rappel", "ML-03-Precision-Recall.ipynb",
                                  "", False)
