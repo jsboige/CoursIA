@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-25
+> REFERENCE — vivante — dernière révision 2026-12-29
 
 <!--
   FICHIER MANUEL — parcours narratif écrit à la main, PAS un artefact du
