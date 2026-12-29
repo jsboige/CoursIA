@@ -17,11 +17,9 @@ grain #15176, où `probeBot` est un surrogate du FairBot *sans* Löb et où
 PR #15923, qui fournit le témoin noyau-vérifié du schéma de Löb).
 
 Références :
-  - Barasz, Christiano, Fallenstein, Herreshoff, LaVictor, Yudkowsky
-    (2014), « Program Equilibrium via Succinct Circuit Representation »,
-    arXiv:1401.5577 ;
-  - LaVictor (2015), « Robust cooperation in the Prisoner's Dilemma :
-    program equilibrium via provability logic », arXiv:1401.5577 appendices ;
+  - Barasz, Christiano, Fallenstein, Herreshoff, LaVictoire, Yudkowsky
+    (2014), « Robust Cooperation in the Prisoner's Dilemma: Program
+    Equilibrium via Provability Logic », arXiv:1401.5577 ;
   - Critch (2016), « Parametric Bounded Löb's Theorem and Robust
     Cooperation of Bounded Agents », arXiv:1602.04184.
 

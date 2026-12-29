@@ -1,0 +1,13 @@
+date: '2026-12-27'
+by: myia-po-2025:CoursIA
+python_sha: 30235bfacdeb0412453ee0157594d97b193629ea
+csharp_sha: 0d87b1e3293fbec0882eecffcc181dc8d1a42a6d
+content_python_sha: d2bd54b03b29ed1864b2ce5dde876337c5470e83463cd2d11422c9ab8d3c984b
+content_csharp_sha: 5552d83ae96d1e34d306b2bd3a7792d7428dbec014f2d71c9a733d3959fda534
+rust_sha: 56e1e51b4e373a8fffc845fd88451e04b7e077cb
+content_rust_sha: f09b8b5192565cf0739dd939d67cb54f09d8ec514100f9974c66458bf7b6f825
+reason: '#34209 : chemins de disque privé remplacés par des références publiques (DOI,
+  arXiv, ISBN, pages d''auteur ou d''éditeur) ; seules des sources markdown changent,
+  code et sorties intacts ; les jumeaux non modifiés ne contenaient aucun chemin privé
+  (modifications relues).'
+audit_kind: manual
