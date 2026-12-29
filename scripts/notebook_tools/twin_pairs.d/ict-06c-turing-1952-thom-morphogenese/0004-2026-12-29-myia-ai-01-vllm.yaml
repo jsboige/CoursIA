@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 1ed6a7af63b02f4af45eeeaa17e0946552d2d5d1
+csharp_sha: 1c0865b2b30d0cecf8be6d059ec20710e7325684
+content_python_sha: f83ced0f99e68b956f1cd725fb6d135f41a4332706a7ab0c2be427101046a1dc
+content_csharp_sha: 1cabc61f1e5ed07960ce3116490a7e9f55d3681fe0891b3a6bd9c1a4c6cf751b
+rust_sha: e83436d86619436f0978885476644a036f2059d0
+content_rust_sha: e111dfd65c120c881d02f1aee2c400a625b57ce417ad2dd3e313ab808af62791
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [ICT-06c-Turing1952-Thom-Morphogenese-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-Python.ipynb
+  (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté 9de26a3416e7
+  / contenu 8f947b50755a (attestation scripts/notebook_tools/twin_pairs.d/ict-06c-turing-1952-thom-morphogenese/0003-2026-12-26-myia-po-2024-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
