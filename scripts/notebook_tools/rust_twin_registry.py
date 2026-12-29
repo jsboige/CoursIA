@@ -161,7 +161,9 @@ def frere(rust: str, langage: str) -> str:
 
 
 def _git(repo_root: Path, args: list[str]) -> str:
-    proc = subprocess.run(["git", "-C", str(repo_root), *args],
+    # Sans core.quotePath=false, git cite un nom accentue ("Cr\303\251...") : le
+    # chemin ne finit plus par `-Rust.ipynb` et le cliquet le perdrait sans rien dire.
+    proc = subprocess.run(["git", "-c", "core.quotePath=false", "-C", str(repo_root), *args],
                           capture_output=True, text=True, encoding="utf-8",
                           errors="replace", timeout=180)
     if proc.returncode != 0:

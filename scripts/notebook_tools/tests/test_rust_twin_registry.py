@@ -305,6 +305,18 @@ def test_cliquet_compte_un_renommage_en_nom_rust_comme_un_ajout(depot):
     assert rapport["manquants"] == [f"{SERIE}/Test-11-Renomme-Rust.ipynb"]
 
 
+def test_cliquet_voit_un_carnet_au_nom_accentue(depot):
+    """git cite les noms accentues par defaut : le cliquet doit lire le vrai chemin."""
+    root, twin, conf = depot
+    base = _init_git(root)
+    _git(root, "config", "core.quotePath", "true")
+    rust = f"{SERIE}/Test-12-Créé-Rust.ipynb"
+    _carnet(root / rust, "rust", ["fn main() {}"])
+    _deposer(root, "ajout accentue")
+    assert organ.cliquet(root, base, "HEAD", twin)["manquants"] == [rust]
+    assert _cli(root, twin, conf, "check", "--base", base) == organ.RC_FINDING
+
+
 def test_cliquet_sans_carnet_rust_est_un_instrument_muet(tmp_path):
     root, twin, conf = _depot(tmp_path)
     base = _init_git(root)
