@@ -9,3 +9,11 @@
     - "Perimetre de parite : Thompson Sampling bayesien sur bandit Beta-Bernoulli. DecPyMC-07b couvre aussi les bandits et le MDP de l'etape (contenu partage avec DecPyMC-07, lui-meme apparie a DecInfer-07-Sequential-CSharp dans dt-7-sequential) ; DecInfer-07c est un carnet dedie au Thompson Sampling. La parite porte sur le concept Thompson Sampling, pas sur le fichier entier : asymetrie voulue, doctrine #12933 (parite des identifiants, liberte des contenus)."
     - "Paradigmes d'inference distincts (precedent famille Probas) : C# Infer.NET = inference deterministe approchee (Expectation Propagation, modele compile en code d'inference) ; Python PyMC = echantillonnage MCMC (NUTS/HMC) + ADVI sur PyTensor. Les ecarts numeriques attendus ne sont pas des defauts."
     - "Etiquette de moteur heritee : la cellule de code 9 du carnet C# nomme encore le moteur DecInfer-08-Thompson-Sampling-engFG (nom d'avant le renommage du 2026-12-29). L'etiquette n'est pas reecrite pour ne pas invalider les sorties : un changement de code rendrait due la re-execution (C.2), et le siege po-2028 a une culture invariante (.net-csharp) qui re-emettrait les sorties a point decimal. Residu declare, sans effet sur la parite des contenus."
+  engines:
+    python:
+      engine: "PyMC (NUTS) + NumPy"
+      entry: "pm.Model + pm.sample dans pymc_thompson_bandit (cellule 28) ; posteriors Beta-Bernoulli analytiques en NumPy (ThompsonSamplingPyMC, cellule 18)"
+    csharp:
+      engine: "Microsoft Infer.NET (Microsoft.ML.Probabilistic)"
+      entry: "new InferenceEngine() et Variable.Beta dans BayesArm (cellule 14) ; inference posterieure Beta de chaque bras (Beta.Sample sur Rand)"
+  implementation_independence: distinct-engines
