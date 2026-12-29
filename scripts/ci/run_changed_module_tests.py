@@ -32,6 +32,7 @@ Usage :
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -55,6 +56,22 @@ ROOT = CI_DIR.parents[1]
 LINK_RULES = ("R2-convention", "R3-reference", "R5-suite-locale")
 
 DEFAULT_MAX_FILES = 60
+
+#: Suffixe des canaux d'environnement par lesquels l'etape fast-lane de
+#: `.github/workflows/always-on-guards.yml` (id `fastlane`) transmet le corps
+#: de la PR aux gardes : `MD_CONTENT_LOSS_PR_BODY`, `COLLAPSE_PR_BODY`,
+#: `LEAN_CLIQUET_PR_BODY`, `PLAN_LOSS_PR_BODY`, `ENRICH_QUALITY_PR_BODY`,
+#: `LIB_VERSIONS_PR_BODY`. Le job les exporte avant `fast_lane.py --shadow`,
+#: donc ils heritent dans le pytest lance ici. Un test qui appelle un organe
+#: EN PROCESSUS avec `--pr-body-file` verrait alors l'env var l'emporter sur
+#: le fichier du test (priorite documentee de `detect_md_content_loss.py`) :
+#: rouge qui n'appartient pas a la PR (#35339, mesure sur #35327 -- 11 failed).
+BODY_ENV_SUFFIX = "_PR_BODY"
+
+
+def child_env(environ: Mapping[str, str]) -> dict[str, str]:
+    """Environnement de l'enfant pytest : canaux de body de la PR retires."""
+    return {k: v for k, v in environ.items() if not k.endswith(BODY_ENV_SUFFIX)}
 
 
 def _rule_names(reasons: Iterable[Any]) -> set[str]:
@@ -144,6 +161,7 @@ def main(argv: list[str] | None = None) -> int:
     proc = subprocess.run(
         [sys.executable, "-m", "pytest", "-q", *files],
         cwd=root,
+        env=child_env(os.environ),
     )
     return proc.returncode
 

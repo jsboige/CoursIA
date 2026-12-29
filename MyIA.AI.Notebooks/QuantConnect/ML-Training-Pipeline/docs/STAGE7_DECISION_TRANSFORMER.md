@@ -1,6 +1,6 @@
 # Stage 7: Decision Transformer (Offline RL for Trading)
 
-Decision Transformer applied to algorithmic trading, following arXiv:2411.17900.
+Decision Transformer applied to algorithmic trading, following Yun, S. (2024), "Pretrained LLM Adapted with LoRA as a Decision Transformer for Offline RL in Quantitative Trading" (arXiv:2411.17900).
 Unlike online RL (DQN, PPO), DT learns entirely from historical trajectories
 without environment interaction, eliminating exploration noise and replay
 buffer instability.
@@ -212,7 +212,7 @@ watchdog prevents GPU overheating on sustained training runs.
 ## References
 
 - Chen et al. (2021): "Decision Transformer: Reinforcement Learning via Sequence Modeling" (NeurIPS)
-- arXiv:2411.17900: "Decision Transformer for Algorithmic Trading"
+- Yun, S. (2024): "Pretrained LLM Adapted with LoRA as a Decision Transformer for Offline RL in Quantitative Trading" (arXiv:2411.17900)
 - Vaswani et al. (2017): "Attention Is All You Need" (Transformer architecture)
 - Hu et al. (2022): "LoRA: Low-Rank Adaptation of Large Language Models"
 - Lopez de Prado (2018): "Advances in Financial Machine Learning" (Walk-forward, purged CV)

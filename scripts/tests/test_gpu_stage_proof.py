@@ -64,12 +64,12 @@ JOURNAL_REFUSE = """\
 REGISTRE_COHERENT = """\
 Registre GPU — lane `myia-ai-01:CoursIA-2` — 2026-12-23T12:10:00Z
 
-**GPU 2 (le mien) : en usage.** 10 012 Mio sur 24 564 Mio utilises (40,8 %), utilisation du device : **20 %**, processus de calcul (type `C`) sur ce device : 1 (bus `00000000:72:00.0`).
+**GPU 2 (nvidia-smi), carte `GPU-b2d7d542-280b-79f8-2d92-56e57409784d` : en usage.** 10 012 Mio sur 24 564 Mio utilises (40,8 %), utilisation du device : **20 %**, processus de calcul (type `C`) sur ce device : 1 (bus `00000000:72:00.0`).
 
 **Admission d'un lancement — les deux gardes :**
 
 - charge de commit de l'hote : `Win32_PerfFormattedData_PerfOS_Memory (CommittedBytes / CommitLimit)` (canal reference) = **320,0 Go / 383,8 Go = 83,4 %**, soit une **marge de 63,8 Go**.
-- commande : `CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=2` porte sur la commande elle-meme.
+- commande : `CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=GPU-b2d7d542-280b-79f8-2d92-56e57409784d` — la carte est designee par son identite.
 """
 
 #: Le meme registre, avec une marge recopiee d'une autre grandeur.
