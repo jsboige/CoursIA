@@ -1,6 +1,6 @@
 # Lean axiom coverage — proof-integrity gate triage (per #8738 step 3)
 
-> REFERENCE — vivante — dernière révision 2026-12-25
+> REFERENCE — vivante — dernière révision 2026-12-28
 
 **Issue de référence** : [#8738](https://github.com/jsboige/CoursIA/issues/8738) (proof-integrity gate multiline parse, parser fix livré via PR #8740 c.947 MERGED 2026-07-28).
 **Cycle-id de production** : c.948 (worker po-2023, lane `myia-po-2023:CoursIA-2`).
@@ -96,7 +96,7 @@ Tous les verdicts de la table ci-dessous sont **GREEN-par-grep** / **RED-par-gre
 
 | Lake | Lean files | native_decide (raw) | native_decide (tactic) | Classical.choice | sorryAx | Verdict |
 |---|---:|---:|---:|---:|---:|---|
-| `MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean` | 28 | 153 | **113** | 0 | 0 | **RED** (à traiter) |
+| `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean` | 28 | 153 | **113** | 0 | 0 | **RED** (à traiter) |
 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean` | 8 | 4 | 0 | 1 | 0 | **GREEN** (post-#8725) |
 | `MyIA.AI.Notebooks/Sudoku/sudoku_lean` | 5 | 0 | 0 | 4 | 0 | borderline (acceptable : sudoku_lean `Classical.choice` = lemmes de complétude sur les colourings finis, classique assumé) |
 | `MyIA.AI.Notebooks/ML/learning_theory_lean` | 19 | 0 | 0 | 2 | 0 | borderline (2 occurrences : VC-dim classiques) |
@@ -126,7 +126,7 @@ Tous les verdicts de la table ci-dessous sont **GREEN-par-grep** / **RED-par-gre
 - `Conway/Life/Computation.lean` (19) — génération de patterns (RLE, oscillateurs, pillars)
 - `Conway/CollatzLike.lean` (8), `Conway/Nim.lean` (7), `Conway/DoomsdayLemmas.lean` (4), `Conway/Angel.lean` (4) — calibrations sur des instances bornées
 
-**Profil d'usage** : `native_decide` est **délibéré et justifié** sur ce lake (cf. `MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/README.md` § « Conception de Conway.Life », qui pose `native_decide` comme le mode qui fonctionne, et `LEAN_INVENTORY.md` § « conway_lean — PEDAGOGIQUE »). Le retirer serait une régression pédagogique : la substantifique moelle des notebooks `Conway/Life/Hashlife*` est précisément la vérification *native* que la simulation est cohérente sur N steps.
+**Profil d'usage** : `native_decide` est **délibéré et justifié** sur ce lake (cf. `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/README.md` § « Conception de Conway.Life », qui pose `native_decide` comme le mode qui fonctionne, et `LEAN_INVENTORY.md` § « conway_lean — PEDAGOGIQUE »). Le retirer serait une régression pédagogique : la substantifique moelle des notebooks `Conway/Life/Hashlife*` est précisément la vérification *native* que la simulation est cohérente sur N steps.
 
 **Recommandation** : **whitelist avec issue nommée** + des noms explicites dans la liste `allow-axioms` (pattern « cliquet » : tout nouveau `native_decide` produit un nom absent de la liste → le gate rougit). Le mécanisme whitelist existe déjà dans le job CI (`lean-axiom.yml` input `allow-axioms`) — il faut juste le déclarer explicitement avec justification écrite. La recommandation a été appliquée : la liste vit dans `scripts/lean/allow_axioms_conway.txt` (une entrée par ligne, sans joker), lue par l'entrée `conway` de `scripts/lean/ci_lakes.json` (`axiom-allow-axioms`) ; le workflow dédié `lean-conway.yml`, qui la portait, a été supprimé au passage du lake dans la matrice (#25256).
 
@@ -437,4 +437,4 @@ Le gate `proof-integrity` couvre désormais `native_decide` (post-#8740). La rè
 - `scripts/lean/allow_axioms_conway.txt` — la liste `allow-axioms` du lake (une entrée par ligne, sans joker), source de vérité déplacée hors du workflow par #21905 et lue par l'entrée `conway` du manifeste
 - `.claude/rules/pr-review-discipline.md` §B.3 — règle de review Lean PRs (mise à jour c.948 gélée pour sign-off user)
 - `MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/lean_server.py` — `LeanVerifier._extract_axioms` (parser multiline fixé par c.947)
-- `MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/README.md` § « Conception de Conway.Life » + `LEAN_INVENTORY.md` § « conway_lean — PEDAGOGIQUE » — justification pédagogique de `native_decide` sur conway_lean
+- `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/README.md` § « Conception de Conway.Life » + `LEAN_INVENTORY.md` § « conway_lean — PEDAGOGIQUE » — justification pédagogique de `native_decide` sur conway_lean

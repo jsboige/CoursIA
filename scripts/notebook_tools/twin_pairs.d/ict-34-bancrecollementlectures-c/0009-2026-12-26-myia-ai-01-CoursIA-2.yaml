@@ -1,0 +1,12 @@
+date: '2026-12-26'
+by: myia-ai-01:CoursIA-2
+python_sha: 0fd76f6d28add835547785193432e55c548b1405
+csharp_sha: eff034649a948b530518a74d94ebbecdbffaea2f
+content_python_sha: 49b43d6ccb00b37f36bac76426cafaf2fa32a6b6939165a1a2914b4d444bb90a
+content_csharp_sha: 23bc6e2da30423ed734b9d9b2fd1f8f53ef5bdbc0440781f90db902f8c103b00
+rust_sha: ebb79fe12325b4de690ffdc5fcb7e9ec50f3dd14
+content_rust_sha: e187b37f0a951d29acf7b506e96577f0ea42f12e25bd0f3a0080da3d93124c05
+reason: 'Manual firsthand audit: only cell 0 navigation links changed on Python, CSharp
+  and Rust after ICT-34 to ICT-11b path moves; all 26 cells, 9 code cells, outputs
+  and execution counts remain unchanged on each side.'
+audit_kind: manual

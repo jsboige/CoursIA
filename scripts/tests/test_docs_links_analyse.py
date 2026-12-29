@@ -34,11 +34,11 @@ from types import SimpleNamespace
 
 TESTS = Path(__file__).resolve().parent
 SCRIPTS = TESTS.parent
-MODULE_PATH = SCRIPTS / "docs_links_analyse.py"
-ORGANE_PATH = SCRIPTS / "check_docs_links.py"
+MODULE_PATH = SCRIPTS / "docs" / "docs_links_analyse.py"
+ORGANE_PATH = SCRIPTS / "docs" / "check_docs_links.py"
 
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
+if str(SCRIPTS / "docs") not in sys.path:
+    sys.path.insert(0, str(SCRIPTS / "docs"))
 
 import check_docs_links  # noqa: E402
 import docs_links_analyse as analyse  # noqa: E402
