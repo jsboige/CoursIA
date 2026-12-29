@@ -1,6 +1,6 @@
 # Série pilote `NLP` — qualification complète
 
-> REFERENCE — vivante — dernière révision 2026-12-26
+> REFERENCE — vivante — dernière révision 2026-12-29
 
 Onze carnets, onze valeurs justifiées. La série `MyIA.AI.Notebooks/NLP` a été
 choisie comme pilote parce qu'elle est **assez petite pour être qualifiée
@@ -20,11 +20,11 @@ pourquoi cette dimension recherche) et renvoie au manifeste pour les nombres.
 | NLP-02-NGrammes_Modeles_De_Langue-Python.ipynb | **D2** | R1 | 2 | 3 | 2 | coursia-ml-training |
 | NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb | **D3** | R2 | 3 | 2 | 3 | Python 3 (ipykernel) |
 | NLP-04-PCFG_CYK_Parsing-Python.ipynb | **D3** | R1 | 3 | 2 | 3 | Python 3 (coursia-ml-training) |
-| 03-HMM-Viterbi.ipynb | **D3** | R2 | 2 | 2 | 3 | Python 3 (ipykernel) |
+| NLP-03-HMM-Viterbi-Python.ipynb | **D3** | R2 | 2 | 2 | 3 | Python 3 (ipykernel) |
 | NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb | **D2** | R1 | 1 | 1 | 2 | Python 3 |
 | NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb | **D2** | R1 | 2 | 1 | 2 | Python 3 |
-| 08-Word2Vec-CBOW-SkipGram.ipynb | **D3** | R2 | 2 | 1 | 3 | Python 3 |
-| 09-FastText-Subword-Vectors.ipynb | **D3** | R2 | 2 | 1 | 3 | Python 3 |
+| NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb | **D3** | R2 | 2 | 1 | 3 | Python 3 |
+| NLP-09-FastText-Subword-Vectors-Python.ipynb | **D3** | R2 | 2 | 1 | 3 | Python 3 |
 | NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb | **D2** | R1 | 2 | 2 | 2 | Python 3 |
 | NLP-11-Classement-Texte-RegressionLogistique-FromScratch-Python.ipynb | **D4** | R2 | 3 | 2 | 4 | Python3 |
 
@@ -78,7 +78,7 @@ Prérequis : grammaires formelles, forme normale de Chomsky, PCFG et treebank �
 
 Mesures : [manifest.json](manifest.json) porte les compteurs du carnet (exercices, cellules, prose, densité) · kernel `Python 3 (coursia-ml-training)` · exigences api=False gpu=False cloud=False wsl=False
 
-### 03-HMM-Viterbi.ipynb
+### NLP-03-HMM-Viterbi-Python.ipynb
 
 **D3 · R2** — prérequis 2, outillage 2, autonomie 3
 
@@ -102,7 +102,7 @@ Prérequis : algèbre linéaire (SVD, cosinus) et probabilités (PPMI) — notio
 
 Mesures : [manifest.json](manifest.json) porte les compteurs du carnet (exercices, cellules, prose, densité) · kernel `Python 3` · exigences api=False gpu=False cloud=False wsl=False
 
-### 08-Word2Vec-CBOW-SkipGram.ipynb
+### NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb
 
 **D3 · R2** — prérequis 2, outillage 1, autonomie 3
 
@@ -110,7 +110,7 @@ Prérequis : le §7 confronte directement au carnet 07 (statistique) ; descente 
 
 Mesures : [manifest.json](manifest.json) porte les compteurs du carnet (exercices, cellules, prose, densité) · kernel `Python 3` · exigences api=False gpu=False cloud=False wsl=False
 
-### 09-FastText-Subword-Vectors.ipynb
+### NLP-09-FastText-Subword-Vectors-Python.ipynb
 
 **D3 · R2** — prérequis 2, outillage 1, autonomie 3
 

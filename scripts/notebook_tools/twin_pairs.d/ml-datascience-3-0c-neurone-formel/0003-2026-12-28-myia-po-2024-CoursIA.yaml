@@ -1,0 +1,11 @@
+date: '2026-12-28'
+by: myia-po-2024:CoursIA
+python_sha: cb46232d1f3d802d7809c1f8e4455ddab64e6d68
+content_python_sha: e9419134aa55f0f27f051e90fbd201d21fc1f6fb7be422dd128602194355b4d2
+rust_sha: 91df95e6a5b644e18ee2d9020fe82ac4ed666d15
+content_rust_sha: 6cfae0dbc720189cdf56b5436917f6a0b5c50fccdef59468347045cef10040c5
+reason: 'Mouvement mesure cote par cote : cote Python, seuls des liens markdown ont
+  change ; cote Rust, le chemin :dep de la dependance vers le socle renomme a ete
+  corrige puis le carnet a ete re-execute, d ou les sorties et les metadonnees qui
+  changent. Aucun compteur structurel n a bouge : empreinte de l organe = non-structurel.'
+audit_kind: measured

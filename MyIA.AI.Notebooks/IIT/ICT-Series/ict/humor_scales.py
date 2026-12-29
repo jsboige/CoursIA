@@ -91,6 +91,16 @@ from typing import Any, Mapping, Sequence
 #: la comparaison porte sur deux experiences differentes.
 PROTOCOL_FIELDS = ("seed", "prompt_version", "temperature", "top_p", "max_tokens")
 
+#: Champs de **regime de chargement** : ce que le service a fait du modele
+#: (moteur, organe, dtype, quantification, device). Le protocole controle
+#: ci-dessus ne les couvre pas -- comparer deux paliers ne dit rien de leur
+#: regime -- et les artefacts anterieurs ne les portent pas dans leur trace.
+#: Constat du 28/12/2026 (lane myia-ai-01:CoursIA-2) : les paliers 0.8B / 4B /
+#: 35B-A3B ont ete mesures contre un endpoint vLLM, le palier 2B contre
+#: `scripts/serve_local_chat.py` (transformers, bfloat16), sur quatre sessions
+#: de service distinctes (ports 5003 / 5004 / 5005 / 5002).
+SERVING_FIELDS = ("engine", "organ", "dtype", "quantization", "device")
+
 #: Au-dela de cette part du label modal, le modele ne discrimine plus.
 DEGENERATE_SHARE = 0.8
 
@@ -304,6 +314,11 @@ def palier(artifact: Mapping[str, Any]) -> dict:
     # doit le dire au lieu de l'appeler « servi » (#31142).
     provenance = "servie" if servis else "non etablie"
 
+    # Regime de chargement : lu, pas exige. Un artefact anterieur ne le
+    # porte pas -- l'absence se dit, elle ne se cache pas.
+    regime = trace.get("serving") or {}
+    regime_connu = any(regime.get(champ) for champ in SERVING_FIELDS)
+
     return {
         "model": demandes,
         "served_models": servis,
@@ -312,6 +327,8 @@ def palier(artifact: Mapping[str, Any]) -> dict:
         "provenance_coherente": (not servis) or (demandes in servis),
         "base_url": trace.get("base_url"),
         "protocole": {champ: trace.get(champ) for champ in PROTOCOL_FIELDS},
+        "serving": {champ: regime.get(champ) for champ in SERVING_FIELDS},
+        "serving_connu": regime_connu,
         "n_items": measures.get("n_items"),
         "n_records": measures.get("n_records"),
         "kappa_vs_reference": (vs_ref or {}).get("kappa"),
@@ -445,10 +462,17 @@ def comparer(artifacts: Sequence[tuple[str, Mapping[str, Any]]]) -> dict:
         "tete": tete_etiquette,
         "tete_model": tete["model"],
         "paliers": lignes,
+        "regimes": {
+            ligne["etiquette"]: _resume_serving(ligne) for ligne in lignes
+        },
         "regles": {
             "aggregation_inter_tailles": "aucune -- la sortie ne porte que des lignes par palier",
             "comparaison_de_protocole": "refus si graine, version de prompt, temperature, "
             "top_p ou budget de tokens different",
+            "regime_de_chargement": "le regime (moteur, dtype, quantification, device) "
+            "n'est ni controle ni enregistre dans les artefacts anterieurs : il est "
+            "affiche par palier, et la comparaison porte sur des experiences qui "
+            "peuvent differer sur ce point -- c'est au lecteur d'en tenir compte",
             "appariement": "refus si les ensembles d'items different",
             "palier_absent": "un rung sans artefact mesure sort dans non_atteints "
             "avec sa raison, jamais un zero",
@@ -1011,6 +1035,21 @@ def markdown_variabilite(rapport: Mapping[str, Any]) -> str:
     return "\n".join(lignes) + "\n"
 
 
+def _resume_serving(palier: Mapping[str, Any]) -> str:
+    """Resume lisible du regime de chargement d'un palier.
+
+    Un artefact anterieur a l'echelle ne porte pas ce regime : le resume
+    dit alors "non enregistre" plutot que de laisser croire a une egalite.
+    """
+    regime = palier.get("serving") or {}
+    morceaux = [
+        f"{champ}={regime[champ]}"
+        for champ in SERVING_FIELDS
+        if regime.get(champ)
+    ]
+    return " / ".join(morceaux) if morceaux else "non enregistre"
+
+
 def markdown(rapport: Mapping[str, Any]) -> str:
     """Rend le rapport en markdown (tableau par palier, sans agregation)."""
     lignes = ["# Chaine humour ICT-35 : comparaison inter-tailles (#20299)", ""]
@@ -1018,6 +1057,14 @@ def markdown(rapport: Mapping[str, Any]) -> str:
     lignes.append("- protocole identique a chaque palier : meme graine, meme version de prompt, "
                   "meme temperature, meme `top_p`, meme budget de tokens, meme ensemble d'items")
     lignes.append("- aucune moyenne entre paliers : chaque ligne est un palier")
+    lignes.append(
+        "- **regime de chargement : hors protocole controle** -- le protocole compare "
+        "graine, prompt, temperature, `top_p`, budget et ensemble d'items ; le "
+        "regime (moteur, dtype, quantification, device) n'est ni refuse ni enregistre "
+        "dans les artefacts anterieurs : il est affiche par palier dans la section "
+        "'Regime de chargement', et deux paliers peuvent differer sur ce point sans "
+        "que la comparaison le signale"
+    )
     lignes.append(
         "- **une seule graine par palier** dans le tableau (graine "
         f"{rapport['paliers'][0]['protocole'].get('seed')}) : la variante de graine "
@@ -1064,6 +1111,10 @@ def markdown(rapport: Mapping[str, Any]) -> str:
             + ("" if pal.get("served_model") else " -- liste servie absente, la taille se lit au modele demande")
             + ")"
         )
+        lignes.append(
+            f"- regime de chargement : {_resume_serving(pal)}"
+            + ("" if pal.get("serving_connu") else " (la trace de cet artefact ne le porte pas)")
+        )
         exact = pal.get("banc_exact") or {}
         if exact.get("p_exact") is not None:
             lignes.append(
@@ -1074,6 +1125,23 @@ def markdown(rapport: Mapping[str, Any]) -> str:
         else:
             lignes.append("- queue exacte du kappa (banc) : — (matrice de confusion absente)")
         lignes.append("")
+    lignes.append("## Regime de chargement")
+    lignes.append("")
+    lignes.append(
+        "Ce que le service a fait du modele n'est ni refuse par l'organe ni "
+        "enregistre dans les artefacts anterieurs : la comparaison porte donc sur "
+        "des experiences qui peuvent differer sur ce point. Un palier sans "
+        "regime enregistre le dit ; deux paliers de regime different ne sont pas "
+        "pour autant des experiences identiques."
+    )
+    lignes.append("")
+    lignes.append("| palier | modele | regime de chargement |")
+    lignes.append("|---|---|---|")
+    for pal in rapport["paliers"]:
+        lignes.append(
+            f"| {pal['etiquette']} | `{pal.get('model')}` | {_resume_serving(pal)} |"
+        )
+    lignes.append("")
     lignes.append("## Couverture de l'echelle (#20299)")
     lignes.append("")
     lignes.append(

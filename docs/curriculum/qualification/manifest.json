@@ -72,8 +72,8 @@
             "exercices": 3,
             "cellules_code": 12,
             "cellules_md": 34,
-            "prose_chars": 19542,
-            "densite": 1628,
+            "prose_chars": 19575,
+            "densite": 1631,
             "densite_plancher": 1200,
             "kernel": "coursia-ml-training",
             "exigences": {
@@ -98,8 +98,8 @@
             "exercices": 3,
             "cellules_code": 12,
             "cellules_md": 34,
-            "prose_chars": 20423,
-            "densite": 1701,
+            "prose_chars": 20456,
+            "densite": 1704,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -111,7 +111,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-03-HMM-Viterbi-Python.ipynb",
           "difficulte": "D3",
           "recherche": "R2",
           "criteres": {
@@ -122,14 +122,14 @@
           "justification": "Les probabilités, le lissage et le carnet 02 sont requis ; HMM et Viterbi sont enseignés ici (P2). L'exercice 'backward et décodage marginal' demande d'implémenter la récurrence et le décodage, puis les activités varient le lissage et étendent le train (A3). 'Le contexte renverse' et l'analyse d'erreurs confrontent le modèle à une baseline token indépendante sans imposer la direction de toutes les variations (R2). hmmlearn et NLTK sont réellement employés comme deux témoins (O2).",
           "mesures": {
             "exercices": 3,
-            "cellules_code": 16,
-            "cellules_md": 30,
-            "prose_chars": 30315,
-            "densite": 1894,
+            "cellules_code": 19,
+            "cellules_md": 33,
+            "prose_chars": 36615,
+            "densite": 1927,
             "densite_plancher": 1200,
             "kernel": "Python 3 (ipykernel)",
             "exigences": {
-              "api": false,
+              "api": true,
               "gpu": false,
               "cloud": false,
               "wsl": false
@@ -137,7 +137,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-03-HMM-Viterbi-CSharp.ipynb",
           "difficulte": "D3",
           "recherche": "R2",
           "criteres": {
@@ -150,8 +150,8 @@
             "exercices": 3,
             "cellules_code": 16,
             "cellules_md": 30,
-            "prose_chars": 30311,
-            "densite": 1894,
+            "prose_chars": 30322,
+            "densite": 1895,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -176,7 +176,7 @@
             "exercices": 3,
             "cellules_code": 17,
             "cellules_md": 32,
-            "prose_chars": 29993,
+            "prose_chars": 30004,
             "densite": 1764,
             "densite_plancher": 1200,
             "kernel": "Python 3 (coursia-ml-training)",
@@ -202,8 +202,8 @@
             "exercices": 3,
             "cellules_code": 17,
             "cellules_md": 33,
-            "prose_chars": 30123,
-            "densite": 1771,
+            "prose_chars": 30134,
+            "densite": 1772,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -228,8 +228,8 @@
             "exercices": 3,
             "cellules_code": 19,
             "cellules_md": 34,
-            "prose_chars": 41754,
-            "densite": 2197,
+            "prose_chars": 41776,
+            "densite": 2198,
             "densite_plancher": 1200,
             "kernel": "Python 3 (ipykernel)",
             "exigences": {
@@ -280,8 +280,8 @@
             "exercices": 3,
             "cellules_code": 14,
             "cellules_md": 20,
-            "prose_chars": 19887,
-            "densite": 1420,
+            "prose_chars": 20106,
+            "densite": 1436,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -319,6 +319,32 @@
           }
         },
         {
+          "path": "MyIA.AI.Notebooks/NLP/NLP-06-Recherche-Information-TFIDF-BM25-Rust.ipynb",
+          "difficulte": "D2",
+          "recherche": "R1",
+          "criteres": {
+            "prerequis": 1,
+            "outillage": 1,
+            "autonomie": 2
+          },
+          "justification": "Le corpus de huit documents est écrit dans le carnet ; fréquence documentaire, TF-IDF, BM25 et Recall@k y sont définis avant d'être employés, et seule la pratique du langage Rust est supposée (P1). Les tables, les classements, les scores et la figure SVG sortent de la bibliothèque standard seule, sans crate tierce : l'en-tête le déclare (O1). Les trois exercices demandent mon_idf, bm25_term et mon_recall, trois fonctions courtes dont la formule est donnée et dont le résultat se contrôle sur un cas chiffré : idf de « note » nul, contribution nulle sur tout document, rappel de 2/3 (A2). La section 5 balaie les 231 requêtes d'un ou deux termes et compte où les classements divergent (56 pour BM25 contre TF-IDF, 108 pour TF-IDF contre le comptage brut) : c'est un instrument réutilisable, mais les formules annoncent ces divergences et le carnet dit qu'il ne tranche pas lequel gagne (R1).",
+          "mesures": {
+            "exercices": 3,
+            "cellules_code": 14,
+            "cellules_md": 20,
+            "prose_chars": 21511,
+            "densite": 1536,
+            "densite_plancher": 1200,
+            "kernel": "Rust",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
           "path": "MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
@@ -332,8 +358,8 @@
             "exercices": 3,
             "cellules_code": 11,
             "cellules_md": 11,
-            "prose_chars": 15587,
-            "densite": 1417,
+            "prose_chars": 15620,
+            "densite": 1420,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -358,8 +384,8 @@
             "exercices": 3,
             "cellules_code": 11,
             "cellules_md": 20,
-            "prose_chars": 14146,
-            "densite": 1286,
+            "prose_chars": 14179,
+            "densite": 1289,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -371,7 +397,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb",
           "difficulte": "D3",
           "recherche": "R2",
           "criteres": {
@@ -384,8 +410,8 @@
             "exercices": 3,
             "cellules_code": 14,
             "cellules_md": 24,
-            "prose_chars": 17667,
-            "densite": 1261,
+            "prose_chars": 17693,
+            "densite": 1263,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -397,7 +423,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram-CSharp.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb",
           "difficulte": "D3",
           "recherche": "R2",
           "criteres": {
@@ -410,8 +436,8 @@
             "exercices": 3,
             "cellules_code": 14,
             "cellules_md": 24,
-            "prose_chars": 19017,
-            "densite": 1358,
+            "prose_chars": 19050,
+            "densite": 1360,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -423,7 +449,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb",
           "difficulte": "D3",
           "recherche": "R2",
           "criteres": {
@@ -436,8 +462,8 @@
             "exercices": 3,
             "cellules_code": 10,
             "cellules_md": 20,
-            "prose_chars": 12592,
-            "densite": 1259,
+            "prose_chars": 12607,
+            "densite": 1260,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -449,7 +475,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors-CSharp.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-CSharp.ipynb",
           "difficulte": "D3",
           "recherche": "R2",
           "criteres": {
@@ -462,8 +488,8 @@
             "exercices": 3,
             "cellules_code": 10,
             "cellules_md": 20,
-            "prose_chars": 12692,
-            "densite": 1269,
+            "prose_chars": 12714,
+            "densite": 1271,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -488,8 +514,8 @@
             "exercices": 3,
             "cellules_code": 9,
             "cellules_md": 18,
-            "prose_chars": 16131,
-            "densite": 1792,
+            "prose_chars": 16142,
+            "densite": 1793,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -514,8 +540,8 @@
             "exercices": 3,
             "cellules_code": 9,
             "cellules_md": 18,
-            "prose_chars": 16485,
-            "densite": 1831,
+            "prose_chars": 16496,
+            "densite": 1832,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -592,8 +618,8 @@
             "exercices": 3,
             "cellules_code": 15,
             "cellules_md": 27,
-            "prose_chars": 31795,
-            "densite": 2119,
+            "prose_chars": 31817,
+            "densite": 2121,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {

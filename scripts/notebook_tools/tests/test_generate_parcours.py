@@ -187,6 +187,62 @@ class TestFilterForParcours:
         ]
         assert filter_for_parcours(entries, "trading") == []
 
+    def test_nested_signalprocessing_follows_recherche_not_others(self):
+        # #34557 : SignalProcessing vit sous SciencesCalcul/Informatique/ ;
+        # la cle de deux segments attirerait Complexity, Compression,
+        # Automata, InformationTheory et Cryptography. Seul le prefixe
+        # complet de repertoire doit rattacher SignalProcessing.
+        entries = [
+            {"path": "SciencesCalcul/Informatique/SignalProcessing/SP-1.ipynb",
+             "title": "SP-1", "serie": "SciencesCalcul", "maturity": "BETA",
+             "status": "READY", "executable_locally": True},
+            {"path": "SciencesCalcul/Informatique/Complexity/C-1.ipynb",
+             "title": "C-1", "serie": "SciencesCalcul", "maturity": "BETA",
+             "status": "READY", "executable_locally": True},
+            {"path": "SciencesCalcul/Informatique/Compression/CMP-1.ipynb",
+             "title": "CMP-1", "serie": "SciencesCalcul", "maturity": "BETA",
+             "status": "READY", "executable_locally": True},
+            {"path": "SciencesCalcul/Informatique/Automata/A-1.ipynb",
+             "title": "A-1", "serie": "SciencesCalcul", "maturity": "BETA",
+             "status": "READY", "executable_locally": True},
+            {"path": "SciencesCalcul/Informatique/InformationTheory/IT-1.ipynb",
+             "title": "IT-1", "serie": "SciencesCalcul", "maturity": "BETA",
+             "status": "READY", "executable_locally": True},
+            {"path": "SciencesCalcul/Informatique/Cryptography/CR-1.ipynb",
+             "title": "CR-1", "serie": "SciencesCalcul", "maturity": "BETA",
+             "status": "READY", "executable_locally": True},
+        ]
+        assert [e["path"] for e in filter_for_parcours(entries, "recherche")] == [
+            entries[0]["path"]]
+        for pid in PARCOURS:
+            if pid != "recherche":
+                assert filter_for_parcours(entries, pid) == [], pid
+
+    def test_nested_signalprocessing_deeper_level_still_included(self):
+        entries = [
+            {"path": "SciencesCalcul/Informatique/SignalProcessing/Avance/"
+                     "SP-9.ipynb",
+             "title": "SP-9", "serie": "SciencesCalcul", "maturity": "PRODUCTION",
+             "status": "READY", "executable_locally": True},
+            # prefixe fraternel partageant le nom en prefixe : pas de rattachement.
+            {"path": "SciencesCalcul/Informatique/SignalProcessingX/SPX-1.ipynb",
+             "title": "SPX-1", "serie": "SciencesCalcul", "maturity": "BETA",
+             "status": "READY", "executable_locally": True},
+        ]
+        assert [e["path"] for e in filter_for_parcours(entries, "recherche")] == [
+            entries[0]["path"]]
+
+    def test_nested_signalprocessing_still_respects_maturity_and_status(self):
+        entries = [
+            {"path": "SciencesCalcul/Informatique/SignalProcessing/SP-Draft.ipynb",
+             "title": "SP-Draft", "serie": "SciencesCalcul", "maturity": "DRAFT",
+             "status": "READY", "executable_locally": True},
+            {"path": "SciencesCalcul/Informatique/SignalProcessing/SP-Broken.ipynb",
+             "title": "SP-Broken", "serie": "SciencesCalcul", "maturity": "BETA",
+             "status": "BROKEN", "executable_locally": True},
+        ]
+        assert filter_for_parcours(entries, "recherche") == []
+
 
 class TestSubSeriesKey:
     def test_series_root_notebook(self):
@@ -339,6 +395,17 @@ class TestParcoursConstants:
                 parts = key.split("/")
                 assert len(parts) == 2 and all(parts), (
                     f"{pid}: cle de sous-serie mal formee: {key!r}")
+
+    def test_nested_sub_series_keys_are_deep_directory_prefixes(self):
+        # #34557 : nested_sub_series = prefixe de repertoire COMPLET
+        # (au moins serie/sous-serie/une-profondeur), pas une cle de deux
+        # segments : la forme de deux segments reintroduirait le piege
+        # Informatique (204 entree contre 20 SignalProcessing).
+        for pid, config in PARCOURS.items():
+            for key in config.get("nested_sub_series", []):
+                parts = key.split("/")
+                assert len(parts) >= 3 and all(parts), (
+                    f"{pid}: cle nested_sub_series mal formee: {key!r}")
 
 
 # ---------------------------------------------------------------------------

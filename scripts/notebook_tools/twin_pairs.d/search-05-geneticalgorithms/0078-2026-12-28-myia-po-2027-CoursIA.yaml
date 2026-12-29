@@ -1,0 +1,13 @@
+date: '2026-12-28'
+by: myia-po-2027:CoursIA
+python_sha: 1ab36fa73658c0d894016d4f7ac119bd64879fe7
+csharp_sha: 73b6c2a652812e03287c99dfaa9c187ed9ba9b94
+content_python_sha: 3cefc5ac9065b420dfadadd3a03d8faa6f997fac25defc5f032c8dc820f3129b
+content_csharp_sha: f7dca0039b8dfe51a4dbfbcb64a3b9318f7f16226cf8c2804b4903efa818549d
+rust_sha: e2b5e3f6a39dd89e10df29bb9451093731aab305
+content_rust_sha: f45e0b844f3869f6c54e0e33a5488af34240b3741423e66ae07322a6ae6b63e9
+reason: 'Re-execution integrale des deux jumeaux Python et Rust apres le correctif
+  du seuil 0,02 et de la docstring PMX (issue 34917) ; les trois cotes ont ete relus,
+  la conformite differentielle est verifiee (c44_seuil : python=163, rust=163), la
+  cellule 44 des deux cotes affiche 163.'
+audit_kind: manual
