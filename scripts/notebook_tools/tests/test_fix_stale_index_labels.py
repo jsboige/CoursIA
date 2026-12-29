@@ -129,6 +129,32 @@ def test_protected_zones_are_untouched():
     assert not changes
 
 
+def test_html_comment_spans_recognise_the_tolerated_closing():
+    """La fermeture ``--!>`` (etat « comment end bang » de HTML) ferme aussi."""
+    assert fix._html_comment_spans("a <!-- x --!> b") == [(2, 13)]
+    assert fix._html_comment_spans("a <!-- x --> b") == [(2, 12)]
+    assert fix._html_comment_spans("<!-- 4.1 --> x <!-- 4.5b -->") == [(0, 12), (15, 28)]
+    assert fix._html_comment_spans("sans commentaire") == []
+
+
+def test_html_comment_is_protected_whatever_its_closing():
+    """Le contenu d'un commentaire HTML n'est jamais reecrit, hors ou apres lui oui."""
+    context = _context(surfaces=set(fix.SURFACES_DEFAULT) | {"prose"})
+    for closing in ("-->", "--!>"):
+        text = "<!-- le carnet 4.1 %s puis le carnet 4.1\n" % closing
+        new_text, changes, _ = fix.rewrite_text(text, context)
+        assert new_text == "<!-- le carnet 4.1 %s puis le carnet CV-01\n" % closing
+        assert len(changes) == 1
+
+
+def test_unclosed_html_comment_protects_the_rest_of_the_line():
+    """Un commentaire ouvert protege jusqu'a la fin de la ligne."""
+    context = _context(surfaces=set(fix.SURFACES_DEFAULT) | {"prose"})
+    text = "# 4.1\n<!-- commentaire ouvert : le carnet 4.1\nle carnet 4.1\n"
+    new_text, _changes, _slugs = fix.rewrite_text(text, context)
+    assert new_text == "# CV-01\n<!-- commentaire ouvert : le carnet 4.1\nle carnet CV-01\n"
+
+
 def test_keep_fragment_protects_its_occurrence():
     context = _context(surfaces=set(fix.SURFACES_DEFAULT) | {"prose"}, keep=("la version 4.1 du modele",))
     text = "la version 4.1 du modele et le carnet 4.1\n"

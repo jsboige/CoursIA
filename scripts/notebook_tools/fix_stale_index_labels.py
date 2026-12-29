@@ -17,7 +17,8 @@ Portee :
 - les cellules de CODE et leurs sorties ne sont jamais touchees. L'ecriture
   est chirurgicale : seuls les litteraux JSON modifies sont reecrits, le reste
   du carnet reste byte-identique (une reecriture globale changerait la mise
-  en forme du JSON et ecraserait des sorties) ;
+  en forme du JSON et ecraserait des sorties) ; ce patch est un module pur a
+  part, ``notebook_source_patch.py``, reutilisable par d'autres organes ;
 - une chaine de CODE qui porte un index exige une RE-EXECUTION (regle C.2) :
   elle n'est pas du ressort de cet organe.
 
@@ -37,7 +38,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import json.decoder
 import re
 import sys
 from dataclasses import dataclass
@@ -46,6 +46,7 @@ from typing import Sequence
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import notebook_source_patch  # noqa: E402
 from check_stale_index_labels import (  # noqa: E402
     LEDGER_DIR,
     new_index_of,
@@ -78,8 +79,12 @@ INLINE_CODE_RE = re.compile(r"(?P<ticks>`+)(?P<code>.+?)(?P=ticks)")
 #: n'est pas un index), mais ouverte a la reecriture d'ANCRE.
 LINK_TARGET_RE = re.compile(r"\]\((?P<target>[^)\n]*)\)")
 
-#: Commentaire HTML.
-HTML_COMMENT_RE = re.compile(r"<!--.*?-->")
+#: Commentaire HTML : ouverture, et ses deux fermetures. La forme ``--!>``
+#: est la fermeture TOLEREE par les navigateurs (etat « comment end bang » de
+#: la specification HTML) : une expression reguliere qui ne connait que
+#: ``-->`` laisse passer ce commentaire et protege mal son contenu.
+HTML_COMMENT_OPEN = "<!--"
+HTML_COMMENT_CLOSES = ("-->", "--!>")
 
 #: Definition de reference markdown : son URL est protegee.
 REF_DEF_RE = re.compile(r"^\s{0,3}\[[^\]]+\]:\s*(?P<url>\S+)")
@@ -256,13 +261,37 @@ def _overlaps(span: tuple[int, int], ranges: Sequence[tuple[int, int]]) -> bool:
     return False
 
 
+def _html_comment_spans(body: str) -> list[tuple[int, int]]:
+    """Portees des commentaires HTML d'une ligne.
+
+    Un commentaire ouvert sans fermeture protege jusqu'a la fin de la ligne :
+    le reste de la ligne est encore du commentaire. Les deux fermetures sont
+    reconnues (``-->`` et ``--!>``).
+    """
+    spans: list[tuple[int, int]] = []
+    start = body.find(HTML_COMMENT_OPEN)
+    while start != -1:
+        ends = [
+            body.find(close, start + len(HTML_COMMENT_OPEN))
+            for close in HTML_COMMENT_CLOSES
+        ]
+        found = [
+            end + len(close)
+            for end, close in zip(ends, HTML_COMMENT_CLOSES)
+            if end != -1
+        ]
+        end = min(found) if found else len(body)
+        spans.append((start, end))
+        start = body.find(HTML_COMMENT_OPEN, end)
+    return spans
+
+
 def _hard_protected(body: str, ctx: Context) -> list[tuple[int, int]]:
     """Zones ou rien ne se reecrit : code, commentaire, reference, fragment garde."""
     ranges: list[tuple[int, int]] = []
     for match in INLINE_CODE_RE.finditer(body):
         ranges.append((match.start(), match.end()))
-    for match in HTML_COMMENT_RE.finditer(body):
-        ranges.append((match.start(), match.end()))
+    ranges.extend(_html_comment_spans(body))
     match = REF_DEF_RE.match(body)
     if match:
         ranges.append((match.start("url"), match.end("url")))
@@ -473,186 +502,27 @@ def rewrite_text(
 # ---------------------------------------------------------------------------
 
 
-def _skip_ws(text: str, index: int) -> int:
-    while index < len(text) and text[index] in " \t\r\n":
-        index += 1
-    return index
-
-
-def _skip_value(text: str, index: int) -> int:
-    char = text[index]
-    if char == '"':
-        _, end = json.decoder.scanstring(text, index + 1)
-        return end
-    if char == "{":
-        return _skip_object(text, index)
-    if char == "[":
-        return _skip_array(text, index)
-    end = index
-    while end < len(text) and text[end] not in ",}] \t\r\n":
-        end += 1
-    return end
-
-
-def _skip_object(text: str, start: int) -> int:
-    index = start + 1
-    while True:
-        index = _skip_ws(text, index)
-        if text[index] == "}":
-            return index + 1
-        if text[index] == ",":
-            index += 1
-            continue
-        _, index = json.decoder.scanstring(text, index + 1)
-        index = _skip_ws(text, index)
-        index = _skip_ws(text, index + 1)
-        index = _skip_value(text, index)
-
-
-def _skip_array(text: str, start: int) -> int:
-    index = start + 1
-    while True:
-        index = _skip_ws(text, index)
-        if text[index] == "]":
-            return index + 1
-        if text[index] == ",":
-            index += 1
-            continue
-        index = _skip_value(text, index)
-
-
-def _object_members(text: str, start: int) -> list[tuple[str, int, int]]:
-    """Membres d'un objet JSON : (cle, debut de valeur, fin de valeur)."""
-    members: list[tuple[str, int, int]] = []
-    index = start + 1
-    while True:
-        index = _skip_ws(text, index)
-        if text[index] == "}":
-            return members
-        if text[index] == ",":
-            index += 1
-            continue
-        key, index = json.decoder.scanstring(text, index + 1)
-        index = _skip_ws(text, index)
-        index = _skip_ws(text, index + 1)
-        value_start = index
-        value_end = _skip_value(text, index)
-        members.append((key, value_start, value_end))
-        index = value_end
-
-
-def notebook_source_spans(text: str) -> list[tuple[int, str, tuple[int, int] | None]]:
-    """Rend ``(index de cellule, type, portee du tableau source)`` des cellules."""
-    cells_span: tuple[int, int] | None = None
-    for key, value_start, value_end in _object_members(text, 0):
-        if key == "cells":
-            cells_span = (value_start, value_end)
-            break
-    if cells_span is None:
-        return []
-    spans: list[tuple[int, str, tuple[int, int] | None]] = []
-    index = cells_span[0] + 1
-    number = 0
-    while True:
-        index = _skip_ws(text, index)
-        if index >= len(text) or text[index] == "]":
-            return spans
-        if text[index] == ",":
-            index += 1
-            continue
-        object_end = _skip_object(text, index)
-        cell_type = ""
-        source: tuple[int, int] | None = None
-        for key, value_start, value_end in _object_members(text, index):
-            if key == "cell_type":
-                cell_type, _ = json.decoder.scanstring(text, value_start + 1)
-            elif key == "source":
-                source = (value_start, value_end)
-        spans.append((number, cell_type, source))
-        index = object_end
-        number += 1
-
-
-def _array_literals(array_text: str) -> list[tuple[int, int, str]]:
-    """Litteraux d'un tableau JSON : (debut, fin, valeur)."""
-    spans: list[tuple[int, int, str]] = []
-    index = array_text.index("[") + 1
-    while True:
-        while index < len(array_text) and array_text[index] in " \t\r\n,":
-            index += 1
-        if index >= len(array_text) or array_text[index] == "]":
-            return spans
-        value, end = json.decoder.scanstring(array_text, index + 1)
-        spans.append((index, end, value))
-        index = end
-
-
-def _encode_literal(value: str, template: str) -> str:
-    """Reencode un litteral JSON en gardant l'echappement du fichier."""
-    ensure_ascii = "\\u" in template
-    return json.dumps(value, ensure_ascii=ensure_ascii)
-
-
-def _split_like(text: str, original: Sequence[str]) -> list[str]:
-    """Redecoupe un texte en lignes qui gardent les fins de ligne d'origine."""
-    parts = text.split("\n")
-    lines: list[str] = []
-    for number, source in enumerate(original):
-        piece = parts[number] if number < len(parts) else ""
-        if source.endswith("\n"):
-            piece += "\n"
-        lines.append(piece)
-    return lines
-
-
-def _patch_array(array_text: str, original: Sequence[str], new_lines: Sequence[str]) -> str:
-    """Reecrit uniquement les litteraux modifies d'un tableau ``source``."""
-    literals = _array_literals(array_text)
-    if len(literals) != len(original):
-        raise ValueError("tableau source : %d litteraux pour %d lignes" % (len(literals), len(original)))
-    pieces: list[str] = []
-    last = 0
-    for (start, end, value), new in zip(literals, new_lines):
-        if value == new:
-            continue
-        pieces.append(array_text[last:start])
-        pieces.append(_encode_literal(new, array_text[start:end]))
-        last = end
-    pieces.append(array_text[last:])
-    return "".join(pieces)
-
-
 def rewrite_notebook(
     text: str, ctx: Context, path: str = ""
 ) -> tuple[str, list[Change], list[tuple[str, str]]]:
-    """Reecrit les cellules markdown d'un carnet, sans toucher au reste."""
-    changes: list[Change] = []
-    slug_pairs: list[tuple[str, str]] = []
-    patches: list[tuple[int, int, str]] = []
-    for number, cell_type, source in notebook_source_spans(text):
-        if cell_type != "markdown" or source is None:
-            continue
-        array_start, array_end = source
-        array_text = text[array_start:array_end]
-        try:
-            lines = json.loads(array_text)
-        except json.JSONDecodeError:
-            continue
-        if not isinstance(lines, list) or not all(isinstance(item, str) for item in lines):
-            continue
-        prefix = "cellule %d, " % number
-        new_source, cell_changes, cell_slugs = rewrite_text(
-            "".join(lines), ctx, path, prefix
+    """Reecrit les cellules markdown d'un carnet, sans toucher au reste.
+
+    Le patch chirurgical lui-meme est un module pur
+    (`notebook_source_patch`) : seules les chaines JSON modifiees sont
+    reecrites, le reste du carnet reste byte-identique.
+    """
+
+    def transform(
+        source: str, number: int
+    ) -> tuple[str, tuple[list[Change], list[tuple[str, str]]]]:
+        new_text, cell_changes, cell_slugs = rewrite_text(
+            source, ctx, path, "cellule %d, " % number
         )
-        slug_pairs.extend(cell_slugs)
-        if not cell_changes:
-            continue
-        changes.extend(cell_changes)
-        new_lines = _split_like(new_source, lines)
-        patches.append((array_start, array_end, _patch_array(array_text, lines, new_lines)))
-    out = text
-    for start, end, replacement in sorted(patches, key=lambda item: item[0], reverse=True):
-        out = out[:start] + replacement + out[end:]
+        return new_text, (cell_changes, cell_slugs)
+
+    out, results = notebook_source_patch.rewrite_sources(text, transform)
+    changes = [change for cell_changes, _ in results for change in cell_changes]
+    slug_pairs = [pair for _, cell_slugs in results for pair in cell_slugs]
     return out, changes, slug_pairs
 
 
