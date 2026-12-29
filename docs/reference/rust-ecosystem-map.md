@@ -492,7 +492,7 @@ Versions relevées sur crates.io le 2026-12-23 ; écritures des carnets relevée
 
 **Licences et retraits.** Trois crates employées par des carnets fusionnés sont sous copyleft et relèvent de la décision du 29/11 (#29310) : `horned-owl` (LGPL-3.0), `pddl` (EUPL-1.2 ou MPL-2.0) et `miniplan` (EUPL-1.2). Leurs lignes sont déjà dans `THIRD_PARTY_NOTICES.md`. `rug` (LGPL-3.0+) relève de la même règle et n’est employée par aucun carnet. Deux crates sont sous BSD-3-Clause, licence permissive que la règle ne nomme pas : `reasonable`, déjà employée par SW-13 et SW-14, et `scryer-prolog`, employée par aucun carnet. Aucune des versions nommées dans cette table n’est retirée.
 
-**Un crate du dépôt.** SW-08 et SW-14 déclarent `myia_nb` par un chemin (`Config/rust/myia_nb`) : c’est une crate du dépôt, hors crates.io, elle ne porte pas de numéro de version à épingler.
+**Un crate du dépôt.** SW-08 et SW-14 déclarent `myia_nb` par un chemin (`Config/rust/myia_nb`) : c’est une crate du dépôt, hors crates.io, elle ne porte pas de numéro de version à épingler. De même `myia_pyphi` (`Config/rust/myia_pyphi`), qui remplace la bibliothèque Python `pyphi` : c’est un portage, sous GPL-3.0-or-later comme l’original.
 
 ## Qualification de licence
 
