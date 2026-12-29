@@ -335,6 +335,10 @@ def landscape_verdict(
     # parce qu'il est decouple de la largeur par la construction 2D (axe d
     # orthogonal), pas parce que la sortie se ferait par cette direction : elle se
     # fait toujours le long de x.
+    # Reserve : ce decouplage n'est garanti qu'a couplage nul. Avec coupling > 0 la
+    # raideur transverse au minimum vaut 2 d + c b / a : elle contient b / a, donc
+    # la largeur, et le seuil |rho| < 0.2 n'est plus acquis (le verdict tombe alors
+    # a INCONCLUSIVE, cf. la docstring du module).
     # sigma_mean est un scalaire degenere (partage b avec la largeur) : reporte
     # pour transparence mais non decisif.
     rho_sigma_mean_width = _pearson(_rank(sig_m), _rank(wid))
