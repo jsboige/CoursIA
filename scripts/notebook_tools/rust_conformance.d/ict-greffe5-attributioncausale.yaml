@@ -449,17 +449,19 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c23_text
-      description: "Sortie de la cellule 23, texte identique au jumeau Python"
+      description: "Dernière ligne de la cellule 23 (« Exercice 3 : a completer »), même texte sur les trois côtés ; la ligne qui précède côté Python énumère des adaptateurs Python importés, le portage Rust n'en importe aucun"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 23
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "(Exercice 3 : a completer)\\s*\\Z"
           transform: text
         rust:
           cell: 23
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "(Exercice 3 : a completer)\\s*\\Z"
           transform: text
         csharp:
-          absent: "La cellule C# 23 diffère du texte Python (ligne 1 : « Exercice 3 : a completer » contre « Adaptateurs importes : adapt_panel_did_to_backdoor adapt_iv_… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+          cell: 23
+          pattern: "(Exercice 3 : a completer)\\s*\\Z"
+          transform: text
