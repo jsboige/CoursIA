@@ -63,7 +63,7 @@ Construire un modèle à partir d’hypothèses explicites ; interpréter un int
 | 08 | Classifier : [C#](Infer/Infer-08-Classification-CSharp.ipynb) · [Python](PyMC/PyMC-08-Classification-Python.ipynb) | Transformer un score latent en probabilité, puis vérifier si les fréquences observées correspondent aux probabilités annoncées. | Master | [15 — processus gaussien (C#)](Infer/Infer-15-Sparse-Gaussian-Process.ipynb) · [en Python](PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb) |
 | 09 | Choisir un modèle : [C#](Infer/Infer-09-Model-Selection-CSharp.ipynb) · [Python](PyMC/PyMC-09-Model-Selection-Python.ipynb) | Un ajustement plus précis aux observations n’est pas forcément plus prédictif. Comparer l’évidence en C# et la validation par retrait d’une observation en Python. | Master | — |
 | 10 | Extraire des thèmes : [C#](Infer/Infer-10-Topic-Models-CSharp.ipynb) · [Python](PyMC/PyMC-10-Topic-Models-Python.ipynb) | Relier documents, thèmes et mots ; étudier comment les lois a priori influencent les thèmes que l’on peut distinguer. | Master | — |
-| 11 | Partager entre groupes : [C#](Infer/Infer-11-Modeles-Hierarchiques-CSharp.ipynb) · [Python](PyMC/PyMC-11-Modeles-Hierarchiques-Python.ipynb) | Entre une moyenne commune et une moyenne indépendante par groupe, le partage partiel ramène davantage les groupes peu observés vers la population. | Master | [Instrumentation](PyMC/PyMC-Observabilite-OTel.ipynb) |
+| 11 | Partager entre groupes : [C#](Infer/Infer-11-Modeles-Hierarchiques-CSharp.ipynb) · [Python](PyMC/PyMC-11-Modeles-Hierarchiques-Python.ipynb) | Entre une moyenne commune et une moyenne indépendante par groupe, le partage partiel ramène davantage les groupes peu observés vers la population. | Master | [Instrumentation](PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb) |
 | 12 | Agréger des annotations : [C#](Infer/Infer-12-Crowdsourcing-CSharp.ipynb) · [Python](PyMC/PyMC-12-Crowdsourcing-Python.ipynb) | Comparer le vote majoritaire à une estimation qui apprend la fiabilité des annotateurs en même temps que les étiquettes. | Master | — |
 
 ### Exploiter une structure temporelle ou spatiale — master
@@ -89,7 +89,7 @@ Sur le mélange du cycliste, VMP attribue à la première composante une moyenne
 
 ### Autour de 07 et 11 : isoler le calcul
 
-[Classement en forme fermée](Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb) retrouve la mise à jour EP pour un duel avant de coupler plusieurs rencontres. [Instrumenter le modèle hiérarchique](PyMC/PyMC-Observabilite-OTel.ipynb) sépare le coût de compilation du coût de chaque campagne de tirages.
+[Classement en forme fermée](Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb) retrouve la mise à jour EP pour un duel avant de coupler plusieurs rencontres. [Instrumenter le modèle hiérarchique](PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb) sépare le coût de compilation du coût de chaque campagne de tirages.
 
 ## Sous-séries — de la licence à la recherche
 

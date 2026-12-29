@@ -9090,7 +9090,7 @@ MyIA.AI.Notebooks/Probas/PyMC/PyMC-11-Modeles-Hierarchiques.ipynb,abdd40c2,code,
 # Etape 2 : verifier theta_new.mean() ~= mu_post  et  theta_new.std() ~= sigma_theta post.
 votre_moyenne_predite = 0.0  # TODO etudiant : theta_new.mean()
 print(""Exercice 3 a completer"")",,,,,,,,fc548e87cc84c6af,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Probas/PyMC/PyMC-11-Modeles-Hierarchiques.ipynb,661512f3,markdown,fr,d2108ca53811ca06,"## Conclusion
+MyIA.AI.Notebooks/Probas/PyMC/PyMC-11-Modeles-Hierarchiques.ipynb,661512f3,markdown,fr,001e110517d59965,"## Conclusion
 
 Les **modèles hiérarchiques** resolvent le dilemme pooling/no-pooling par un **prior de population partage**. PyMC les exprime naturellement : un vecteur de paramètres `theta[c]` tire d'une loi commune `(mu, sigma_theta)`, avec l'indexation `theta[group_index]` qui rattache chaque observation a sa classe.
 
@@ -9104,9 +9104,9 @@ Le source Infer.NET infere par **Expectation Propagation** (analytique pour la f
 
 Sur ce modèle gaussien a 8 classes, EP et NUTS convergent vers le même posterieur ; sur des hiérarchies plus profondes ou non-gaussiennes, NUTS reste fiable la ou EP doit approximer.
 
-> **Poursuivre avec** : [Observabilité OTel >>](PyMC-Observabilite-OTel.ipynb) — instrumenter ce modèle hiérarchique avec OpenTelemetry (spans de compilation/échantillonnage) : le carnet d'observabilité reprend le terrain des classes de TP modélisé ici et l'instrumente bout en bout.
+> **Poursuivre avec** : [Observabilité OTel >>](PyMC-11b-Observabilite-OTel-Python.ipynb) — instrumenter ce modèle hiérarchique avec OpenTelemetry (spans de compilation/échantillonnage) : le carnet d'observabilité reprend le terrain des classes de TP modélisé ici et l'instrumente bout en bout.
 
-> **Jumeau de** [`Infer-11-Modèles-Hiérarchiques.ipynb`](../Infer/Infer-11-Modeles-Hierarchiques-CSharp.ipynb) *(Infer.NET / C#, inférence EP)* -- Epic [#4956](https://github.com/jsboige/CoursIA/issues/4956).",,,,,,,,d2108ca53811ca06,,,,,,,,,,,,,,,
+> **Jumeau de** [`Infer-11-Modèles-Hiérarchiques.ipynb`](../Infer/Infer-11-Modeles-Hierarchiques-CSharp.ipynb) *(Infer.NET / C#, inférence EP)* -- Epic [#4956](https://github.com/jsboige/CoursIA/issues/4956).",,,,,,,,001e110517d59965,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Probas/PyMC/PyMC-11-Modeles-Hierarchiques.ipynb,references-pymc12-8081,markdown,fr,544387d89ba92c00,"## Références
 
 Ce notebook est le **jumeau Python** (PyMC v5 / NUTS) de `Infer-11-Modèles-Hiérarchiques` (Infer.NET / EP, parité #4956). La théorie du pooling partiel et de la rétraction est **identique** ; les références canoniques sont reprises ci-dessous, augmentées des sources spécifiques à l'inférence par échantillonnage (NUTS, funnel, paramétrisation non-centrée).

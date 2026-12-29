@@ -75,8 +75,8 @@
       "Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb"
     ],
     "Probas/PyMC": [
-      "Probas/PyMC/PyMC-18-Survival-Analysis-Python.ipynb",
-      "Probas/PyMC/PyMC-Observabilite-OTel.ipynb"
+      "Probas/PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb",
+      "Probas/PyMC/PyMC-18-Survival-Analysis-Python.ipynb"
     ],
     "QuantConnect/Python": [
       "QuantConnect/Python/QC-Py-Cloud-05-MLP-Forecasting-Python.ipynb"
