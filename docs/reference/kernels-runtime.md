@@ -1,6 +1,6 @@
 # Kernels & Runtime — Cluster CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-12-24
+> REFERENCE — vivante — dernière révision 2026-12-28
 
 Document de référence détaillant l'inventaire kernels obligatoire sur toute machine du cluster (cf CLAUDE.md règle H.2).
 
@@ -1024,7 +1024,7 @@ Packages installes dans mcp-jupyter-py310 : web3, py-solc-x, pycryptodome, py_ec
 
 **Groupes BLOQUES** (6/14) : SC-1 (Foundry/forge), SC-2-10 (anvil), SC-12-14 (Foundry testing), SC-18 (Vyper+anvil), SC-24 (sepolia .env), SC-26 (anvil+phe).
 
-Installation : `python SymbolicAI/SmartContracts/setup_env.py`.
+Installation : `python MyIA.AI.Notebooks/SymbolicAI/SmartContracts/setup_env.py`.
 
 #### Install scripts dans le repo
 
