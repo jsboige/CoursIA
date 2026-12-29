@@ -1,0 +1,14 @@
+- name: "ICT-06b Dissociation Phat Self Reference C#"
+  family: IIT/ICT-Series
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06b-Dissociation-PhatSelfReference-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-06b-Dissociation-PhatSelfReference-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Le carnet C# appelle les memes organes ict.phat_self_reference et ict.godel_demonstration et le meme generateur NumPy que la source, par Python.NET 3.1.0 qualifie ; il ne constitue pas une implementation independante."
+  engines:
+    python: {engine: "ict.phat_self_reference et ict.godel_demonstration", entry: "stability_scan, run_full_protocol et nombre_godel_symbolique"}
+    csharp: {engine: "Python.NET vers les memes organes", entry: "Config/PythonNetLoader.cs et Py.CreateScope"}
+  implementation_independence: same-engine
+  known_differences:
+    - "La presentation C# regroupe certaines sorties et conserve les trois exercices sous forme de stubs C# ; elle n'est pas une traduction litterale cellule par cellule."
+    - "La simulation et le codage de Godel appellent les memes fonctions Python : les assertions et le rapprochement des sorties controlent la presentation, pas une verification mathematique independante."
