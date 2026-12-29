@@ -14,6 +14,7 @@
 # Empreinte des lignes de tolérance lues à la génération : 323eb75d70c7153a
 #
 # Cellules non mesurées (motif relevé à la génération) :
+#   - c2_text: retirée à la main -- la cellule Python annonce le chargement du module `ict.voi`, la cellule Rust annonce le portage de ses fonctions ; aucune valeur n'y est calculée.
 #   - c18_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35257, Tolerances, cellule 18) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée
 - name: "ICT-08e-Value-of-Information-Animat"
   family: "IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats"
@@ -21,21 +22,6 @@
   csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08e-Value-of-Information-Animat-CSharp.ipynb
   rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08e-Value-of-Information-Animat-Rust.ipynb
   measures:
-    - id: c2_text
-      description: "Sortie de la cellule 2, texte identique au jumeau Python"
-      tolerance: 0
-      reference: python
-      sides:
-        python:
-          cell: 2
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
-        rust:
-          cell: 2
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
-        csharp:
-          absent: "La cellule C# 2 diffère du texte Python (ligne 1 : « …canonique `ict.voi` rendue en C# : DecisionProblem, Voi.Opti… » contre « …canonique `ict.voi` chargée : ['DecisionProblem', 'evpi', 'e… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c4_text
       description: "Sortie de la cellule 4, texte identique au jumeau Python"
       tolerance: 0
