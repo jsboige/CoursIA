@@ -360,8 +360,9 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         "MyIA.AI.Notebooks/SymbolicAI/Lean/tests",
         # Tests co-localises avec du code (gateway), motif test-cwd sans
         # testpath : ni dans pytest.ini ni dir, cibles-fichier seules.
-        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_policy_iteration_core.py",
-        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_value_iteration_core.py",
+        # #35056 : les deux suites de services ont été remplacées par un
+        # témoin unique du point de terminaison embarqué dans RL-05.
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_notebook_endpoint.py",
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py",
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_02_notebook_endpoint.py",
         # #25366 T4 : quatre fichiers de test qu'aucune jambe ne collectait,
