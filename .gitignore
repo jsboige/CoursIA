@@ -651,6 +651,12 @@ docker-configurations/services/comfyui-video/workspace/
 *_executed.ipynb
 lean-workspace/
 tmp/
+# Scratch d'agent nomme par domaine (ex. .tmp-*-census/ des recensements
+# bibliographie #14407) : extraits de git archive et scripts jetables,
+# jamais du livrable. Sans ce motif, un fichier au nom evocateur
+# (.env.example) extrait dans un de ces dossiers fait rougir
+# session_hygiene (secrets-non-ignores) alors qu'il n'est pas un secret.
+.tmp-*/
 
 # Claude Code worktrees and temp artifacts
 .claude/worktrees/
@@ -1222,3 +1228,9 @@ MyIA.AI.Notebooks/ML/Vision/weights/
 # elan : etat local leak dans l'arbre quand un PATH Windows est injecte dans WSL
 **/home/*/.elan/
 MyIA.AI.Notebooks/ML/Vision/*.pt
+
+# Moteur de traduction T3, fournisseur Anthropic (#35372) : compteur de depense
+# (`<csv>.spend.json`) et etat d'un lot API Batch (`<csv>.batch-state.json`),
+# ecrits par defaut a cote du CSV. Etat d'une passe payante, jamais un livrable.
+*.spend.json
+*.batch-state.json

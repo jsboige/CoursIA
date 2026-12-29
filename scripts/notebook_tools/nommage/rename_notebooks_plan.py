@@ -33,9 +33,14 @@ from nommage.naming_canon import SERIES_NUM_RE, SERIES_PREFIX_PATTERN  # #31973 
 
     # Familles de noyaux -> suffixe canonique (mesure naming_canon). Un kernelspec
     # absent de la table tombe en `A TRANCHER`. `gsplat310` : `GenAI/3D` (#31805).
+    # `py310-gpu` : environnement python de `ML/Vision/4.6c` (#31802), mesure
+    # dans le carnet : kernelspec `{"display_name": "Py310-Gpu", "language":
+    # "py310-gpu", "name": "py310-gpu"}`, `language_info.name == "python"`.
+    # Sans l'entree, la cible `CV-06c-...` tombe en `A TRANCHER` et la tranche
+    # `4.N -> CV-NN` ne se renomme pas.
 PYTHON_KERNELS = {"python3", "python3-wsl", "python3-coursia2", "python3-lean",
                   "coursia-ml-training", "conda-torch", "pyphi", "global-3.13",
-                  "pycharm", "dia-tts", "gsplat310"}
+                  "pycharm", "dia-tts", "gsplat310", "py310-gpu"}
 CSHARP_KERNELS = {".net-csharp"}
 LEAN_KERNELS = {"lean4", "lean4-wsl", "lean4-wsl-conway", "lean4-wsl-groth16200",
                 "lean4-wsl-perc"}

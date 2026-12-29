@@ -28,7 +28,8 @@ import godel_rewrite as g  # noqa: E402
 
 CONWAY = (
     Path(__file__).resolve().parents[3]
-    / "MyIA.AI.Notebooks" / "SymbolicAI" / "Lean" / "JeuDeLaVie" / "conway_lean"
+    / "MyIA.AI.Notebooks" / "SciencesCalcul" / "Informatique" / "Automata"
+    / "conway_lean"
 )
 
 

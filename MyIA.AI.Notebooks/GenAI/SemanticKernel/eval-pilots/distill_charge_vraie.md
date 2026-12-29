@@ -1,6 +1,6 @@
 # Charge de distillation REELLE (issue #14499, point 3)
 
-Provenance : `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-14-FreeEnergySurprise-Python.ipynb`, cellules 0..13, extraction live a la tete `ade9c21efb604` du depot.
+Provenance : `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-10-FreeEnergySurprise-Python.ipynb`, cellules 0..13, extraction live a la tete `ade9c21efb604` du depot.
 
 Cette charge n'est pas **figee** : elle est extraite du carnet vivant par `build_real_charge.py`. Elle complete `distill_charge_fixture.md` (charge figee, utilisee comme controle byte-stable entre moteurs), elle ne s'y substitue pas : le comparatif des trois moteurs se fait sur la meme charge dans les trois, jamais sur une charge differente.
 
@@ -10,7 +10,7 @@ Cette charge n'est pas **figee** : elle est extraite du carnet vivant par `build
 
 *La surprise du modèle interne est-elle une énergie libre, et ajoute-t-elle quoi que ce soit à l'erreur de prédiction ?*
 
-> **Navigation** : [← ICT-13](../../../IIT/ICT-Series/ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb) · [↑ ICT-Series](README.md) · [→ ICT-14b](../../../IIT/ICT-Series/ICT-14b-ActiveInferenceEFE-Python.ipynb) · [Framing ICT](../../../IIT/ICT-Series/ICT-0-Framing.md)
+> **Navigation** : [← ICT-13](../../../IIT/ICT-Series/ICT-09-AxelrodStrategicMorphodynamics-Python.ipynb) · [↑ ICT-Series](README.md) · [→ ICT-10b](../../../IIT/ICT-Series/ICT-10b-ActiveInferenceEFE-Python.ipynb) · [Framing ICT](../../../IIT/ICT-Series/ICT-0-Framing.md)
 
 **Thèse.** ICT est né *« Integrated Complexity Theory »* — intégration dynamique ($\Phi_{dyn}$), **minimisation de la surprise** (énergie libre, lignée Friston), compression (Schmidhuber). La série a développé la jambe *causale* (Levin, Hoel, Thom) ; la jambe **énergie-libre** restait non attachée, alors que le banc expérimental la préparait sans le dire : le représentant interne $\hat p$ d'ICT-10.
 

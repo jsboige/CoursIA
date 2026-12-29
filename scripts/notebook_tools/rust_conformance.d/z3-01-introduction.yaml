@@ -1,0 +1,504 @@
+- name: "Z3-01-Introduction"
+  family: "SymbolicAI/SMT/Z3-API"
+  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Rust.ipynb
+  measures:
+    - id: c1_banniere
+      description: "Banniere d'environnement (cellule 1) : les trois cotes annoncent leurs dependances par le meme prefixe ; les versions annoncees sont declarees différentes (paquet PyPI, crate et bibliotheque native liee)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: "(Imports OK :)"
+          transform: "text"
+        csharp:
+          cell: 1
+          pattern: "(Imports OK :)"
+          transform: "text"
+        rust:
+          cell: 1
+          pattern: "(Imports OK :)"
+          transform: "text"
+    - id: c3_partages
+      description: "Les quatre partages possibles de dix unites (cellule 3), identiques a la suite pres"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "4 partages possibles : (\\[\\(6, 4\\), \\(7, 3\\), \\(8, 2\\), \\(9, 1\\)\\])"
+          transform: "text"
+        csharp:
+          absent: "Le jumeau C# ne porte pas la section 0 (la situation des dix unites) : il commence au premier solveur. La comparaison porte sur les cellules que la paire partage."
+        rust:
+          cell: 3
+          pattern: "4 partages possibles : (\\[\\(6, 4\\), \\(7, 3\\), \\(8, 2\\), \\(9, 1\\)\\])"
+          transform: "text"
+    - id: c6_text
+      description: "Sortie de la cellule 6 (premier solveur : verdict, modele, verification), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: "text"
+        csharp:
+          absent: "Le jumeau C# ecrit les verdicts `SATISFIABLE` / `UNSATISFIABLE` la ou les deux autres cotes ecrivent `sat` / `unsat` ; l'egalite stricte de texte ne s'y applique pas, les grandeurs du modele sont comparees separement."
+        rust:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: "text"
+    - id: c6_x
+      description: "Valeur de x dans le modele du premier solveur (cellule 6), identique sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "x = (\\d+)"
+          transform: "int"
+        csharp:
+          cell: 4
+          pattern: "x = (\\d+)"
+          transform: "int"
+        rust:
+          cell: 6
+          pattern: "x = (\\d+)"
+          transform: "int"
+    - id: c6_y
+      description: "Valeur de y dans le modele du premier solveur (cellule 6), identique sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "y = (\\d+)"
+          transform: "int"
+        csharp:
+          cell: 4
+          pattern: "y = (\\d+)"
+          transform: "int"
+        rust:
+          cell: 6
+          pattern: "y = (\\d+)"
+          transform: "int"
+    - id: c8_contraintes
+      description: "Les deux contraintes contradictoires (cellule 8), identiques sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(Contraintes : x > 5 ET x < 3)"
+          transform: "text"
+        csharp:
+          cell: 7
+          pattern: "(Contraintes : x > 5 ET x < 3)"
+          transform: "text"
+        rust:
+          cell: 8
+          pattern: "(Contraintes : x > 5 ET x < 3)"
+          transform: "text"
+    - id: c8_verdict
+      description: "Verdict `unsat` de la cellule 8 (contraintes contradictoires), identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "Resultat de s\\.check\\(\\) : (unsat)"
+          transform: "text"
+        csharp:
+          absent: "Le jumeau C# ecrit les verdicts `SATISFIABLE` / `UNSATISFIABLE` la ou les deux autres cotes ecrivent `sat` / `unsat` ; l'egalite stricte de texte ne s'y applique pas, les grandeurs du modele sont comparees separement."
+        rust:
+          cell: 8
+          pattern: "Resultat de s\\.check\\(\\) : (unsat)"
+          transform: "text"
+    - id: c10_unknown
+      description: "Sortie de la cellule 10 (arithmetique non lineaire : verdict `unknown` et sa raison `timeout`), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: "text"
+        csharp:
+          absent: "Le jumeau C# ne traite pas le cas `unknown` : sa section 2 porte le noyau d'insatisfiabilite (AssertAndTrack / UnsatCore), pas l'arithmetique non lineaire bornee par un timeout."
+        rust:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: "text"
+    - id: c13_text
+      description: "Sortie de la cellule 13 (paradoxe du menteur : les trois verites et la synthese), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: "text"
+        csharp:
+          absent: "Le jumeau C# ecrit les verdicts `SATISFIABLE` / `UNSATISFIABLE` la ou les deux autres cotes ecrivent `sat` / `unsat` ; l'egalite stricte de texte ne s'y applique pas, les grandeurs du modele sont comparees separement."
+        rust:
+          cell: 13
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: "text"
+    - id: c13_verite
+      description: "La verite de B dans le paradoxe du menteur (cellule 13), identique sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "B dit la verite : (\\w+)"
+          transform: "text"
+        csharp:
+          cell: 10
+          pattern: "B dit la verite : (\\w+)"
+          transform: "text"
+        rust:
+          cell: 13
+          pattern: "B dit la verite : (\\w+)"
+          transform: "text"
+    - id: c15_text
+      description: "Sortie de la cellule 15 (les sept lignes du tableau des connecteurs), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: "text"
+        csharp:
+          absent: "Le jumeau C# ne porte pas le tableau des connecteurs booleens : sa logique booleenne se limite au paradoxe du menteur."
+        rust:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: "text"
+    - id: c18_text
+      description: "Sortie de la cellule 18 (les trois montants rationnels exacts), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: "text"
+        csharp:
+          absent: "Le jumeau C# ecrit les verdicts `SATISFIABLE` / `UNSATISFIABLE` la ou les deux autres cotes ecrivent `sat` / `unsat` ; l'egalite stricte de texte ne s'y applique pas, les grandeurs du modele sont comparees separement."
+        rust:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: "text"
+    - id: c18_aine
+      description: "Le montant de l'aine (cellule 18), identique sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "Aine\\s+: (\\S+) euros"
+          transform: "text"
+        csharp:
+          cell: 13
+          pattern: "Aine\\s+: (\\S+) euros"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "Aine\\s+: (\\S+) euros"
+          transform: "text"
+    - id: c18_cadet
+      description: "Le montant du cadet (cellule 18), identique sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "Cadet\\s+: (\\S+) euros"
+          transform: "text"
+        csharp:
+          cell: 13
+          pattern: "Cadet\\s+: (\\S+) euros"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "Cadet\\s+: (\\S+) euros"
+          transform: "text"
+    - id: c18_benjamin
+      description: "Le montant du benjamin (cellule 18), identique sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "Benjamin\\s+: (\\S+) euros"
+          transform: "text"
+        csharp:
+          cell: 13
+          pattern: "Benjamin\\s+: (\\S+) euros"
+          transform: "text"
+        rust:
+          cell: 18
+          pattern: "Benjamin\\s+: (\\S+) euros"
+          transform: "text"
+    - id: c21_text
+      description: "Sortie de la cellule 21 (optimisation : allocation, poids total, valeur totale), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: "text"
+        csharp:
+          absent: "Le jumeau C# ecrit les verdicts `SATISFIABLE` / `UNSATISFIABLE` la ou les deux autres cotes ecrivent `sat` / `unsat` ; l'egalite stricte de texte ne s'y applique pas, les grandeurs du modele sont comparees separement."
+        rust:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: "text"
+    - id: c21_valeur
+      description: "La valeur totale optimale (cellule 21), identique sur les trois cotes"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "Valeur totale : (\\d+)"
+          transform: "int"
+        csharp:
+          cell: 16
+          pattern: "Valeur totale : (\\d+)"
+          transform: "int"
+        rust:
+          cell: 21
+          pattern: "Valeur totale : (\\d+)"
+          transform: "int"
+    - id: c24_text
+      description: "Sortie de la cellule 24 (glouton contre optimum Z3), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "\\A(Glouton \\(densite\\).*?meilleure solution\\.)"
+          transform: "text"
+        csharp:
+          absent: "Le jumeau C# ne porte pas le sac a dos 0/1 (la comparaison glouton contre optimum) : son optimisation porte l'instance non bornee de la section 5."
+        rust:
+          cell: 24
+          pattern: "\\A(Glouton \\(densite\\).*?meilleure solution\\.)"
+          transform: "text"
+    - id: c24_glouton
+      description: "La valeur du glouton par densite (cellule 24), identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "Glouton \\(densite\\).*?valeur = (\\d+)"
+          transform: "int"
+        csharp:
+          absent: "Le jumeau C# ne porte pas le sac a dos 0/1 (la comparaison glouton contre optimum) : son optimisation porte l'instance non bornee de la section 5."
+        rust:
+          cell: 24
+          pattern: "Glouton \\(densite\\).*?valeur = (\\d+)"
+          transform: "int"
+    - id: c24_optimum
+      description: "La valeur de l'optimum Z3 (cellule 24), identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "Optimum Z3.*?valeur = (\\d+)"
+          transform: "int"
+        csharp:
+          absent: "Le jumeau C# ne porte pas le sac a dos 0/1 (la comparaison glouton contre optimum) : son optimisation porte l'instance non bornee de la section 5."
+        rust:
+          cell: 24
+          pattern: "Optimum Z3.*?valeur = (\\d+)"
+          transform: "int"
+    - id: c24_ecart
+      description: "L'ecart de valeur entre le glouton et l'optimum (cellule 24), identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "Ecart glouton -> optimum : (\\d+)"
+          transform: "int"
+        csharp:
+          absent: "Le jumeau C# ne porte pas le sac a dos 0/1 (la comparaison glouton contre optimum) : son optimisation porte l'instance non bornee de la section 5."
+        rust:
+          cell: 24
+          pattern: "Ecart glouton -> optimum : (\\d+)"
+          transform: "int"
+    - id: c28_ancrage
+      description: "Ligne d'ancrage du triplet rendu par l'exemple guide 1 (cellule 28) : la ligne est identique, le triplet lui-meme depend de la version de Z3 (ecart declare dans le registre de paire)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "(Triplet pythagoricien :)"
+          transform: "text"
+        csharp:
+          absent: "Le jumeau C# renvoie `(a completer)` dans ses trois stubs d'exercices, la ou le jumeau Python et le carnet Rust renvoient `None` : le message n'est pas le meme, et l'exercice non resolu n'est pas une grandeur comparee."
+        rust:
+          cell: 28
+          pattern: "(Triplet pythagoricien :)"
+          transform: "text"
+    - id: c31_statut
+      description: "Le verdict de la variante (cellule 31), identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "(statut : sat)"
+          transform: "text"
+        csharp:
+          absent: "Le jumeau C# ne porte pas la variante de l'exemple 1 (la plus petite hypotenuse obtenue par Optimize) : il s'arrete aux trois exercices."
+        rust:
+          cell: 31
+          pattern: "(statut : sat)"
+          transform: "text"
+    - id: c31_a
+      description: "La valeur de a dans le modele de la variante (cellule 31), identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "a = (\\d+)"
+          transform: "int"
+        csharp:
+          absent: "Le jumeau C# ne porte pas la variante de l'exemple 1 (la plus petite hypotenuse obtenue par Optimize) : il s'arrete aux trois exercices."
+        rust:
+          cell: 31
+          pattern: "a = (\\d+)"
+          transform: "int"
+    - id: c31_b
+      description: "La valeur de b dans le modele de la variante (cellule 31), identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "b = (\\d+)"
+          transform: "int"
+        csharp:
+          absent: "Le jumeau C# ne porte pas la variante de l'exemple 1 (la plus petite hypotenuse obtenue par Optimize) : il s'arrete aux trois exercices."
+        rust:
+          cell: 31
+          pattern: "b = (\\d+)"
+          transform: "int"
+    - id: c31_c
+      description: "La valeur de c dans le modele de la variante (cellule 31), identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "c = (\\d+)"
+          transform: "int"
+        csharp:
+          absent: "Le jumeau C# ne porte pas la variante de l'exemple 1 (la plus petite hypotenuse obtenue par Optimize) : il s'arrete aux trois exercices."
+        rust:
+          cell: 31
+          pattern: "c = (\\d+)"
+          transform: "int"
+    - id: c31_hypotenuse
+      description: "L'hypotenuse minimale de la variante (cellule 31), identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "hypotenuse minimale : (\\d+)"
+          transform: "int"
+        csharp:
+          absent: "Le jumeau C# ne porte pas la variante de l'exemple 1 (la plus petite hypotenuse obtenue par Optimize) : il s'arrete aux trois exercices."
+        rust:
+          cell: 31
+          pattern: "hypotenuse minimale : (\\d+)"
+          transform: "int"
+    - id: c33_text
+      description: "Sortie de la cellule 33 (exercice 1, non resolu), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: "text"
+        csharp:
+          absent: "Le jumeau C# renvoie `(a completer)` dans ses trois stubs d'exercices, la ou le jumeau Python et le carnet Rust renvoient `None` : le message n'est pas le meme, et l'exercice non resolu n'est pas une grandeur comparee."
+        rust:
+          cell: 33
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: "text"
+    - id: c35_text
+      description: "Sortie de la cellule 35 (exemple guide 2), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: "text"
+        csharp:
+          absent: "Le jumeau C# renvoie `(a completer)` dans ses trois stubs d'exercices, la ou le jumeau Python et le carnet Rust renvoient `None` : le message n'est pas le meme, et l'exercice non resolu n'est pas une grandeur comparee."
+        rust:
+          cell: 35
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: "text"
+    - id: c38_text
+      description: "Sortie de la cellule 38 (exercice 2, non resolu), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: "text"
+        csharp:
+          absent: "Le jumeau C# renvoie `(a completer)` dans ses trois stubs d'exercices, la ou le jumeau Python et le carnet Rust renvoient `None` : le message n'est pas le meme, et l'exercice non resolu n'est pas une grandeur comparee."
+        rust:
+          cell: 38
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: "text"
+    - id: c40_text
+      description: "Sortie de la cellule 40 (exemple guide 3), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: "text"
+        csharp:
+          absent: "Le jumeau C# renvoie `(a completer)` dans ses trois stubs d'exercices, la ou le jumeau Python et le carnet Rust renvoient `None` : le message n'est pas le meme, et l'exercice non resolu n'est pas une grandeur comparee."
+        rust:
+          cell: 40
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: "text"
+    - id: c43_text
+      description: "Sortie de la cellule 43 (exercice 3, non resolu), texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 43
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: "text"
+        csharp:
+          absent: "Le jumeau C# renvoie `(a completer)` dans ses trois stubs d'exercices, la ou le jumeau Python et le carnet Rust renvoient `None` : le message n'est pas le meme, et l'exercice non resolu n'est pas une grandeur comparee."
+        rust:
+          cell: 43
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: "text"
