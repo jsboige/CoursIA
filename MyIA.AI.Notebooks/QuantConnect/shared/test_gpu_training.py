@@ -313,6 +313,31 @@ def test_checkpoint_resume_from_checkpoint_roundtrip(tmp_path, tiny_model, tiny_
     assert extra == {"tag": "mid"}
 
 
+_LFS_POINTER = (
+    b"version https://git-lfs.github.com/spec/v1\n"
+    b"oid sha256:" + b"0" * 64 + b"\nsize 1234\n"
+)
+
+
+@pytest.mark.parametrize("pointer_name", ["final.pt", "ckpt.pt"])
+def test_checkpoint_resume_rejects_git_lfs_pointer(tmp_path, tiny_model, pointer_name):
+    (tmp_path / pointer_name).write_bytes(_LFS_POINTER)
+    with pytest.raises(RuntimeError, match=rf"{pointer_name}.*git lfs pull"):
+        gt.checkpoint_resume(
+            str(tmp_path / "ckpt.pt"), str(tmp_path / "final.pt"), tiny_model
+        )
+
+
+def test_checkpoint_resume_ignores_pointer_it_does_not_load(tmp_path, tiny_model):
+    # Le modele final est prioritaire : le checkpoint n'est alors pas lu.
+    torch.save({"model_state_dict": tiny_model.state_dict()}, tmp_path / "final.pt")
+    (tmp_path / "ckpt.pt").write_bytes(_LFS_POINTER)
+    start, _, _, _ = gt.checkpoint_resume(
+        str(tmp_path / "ckpt.pt"), str(tmp_path / "final.pt"), nn.Linear(3, 1)
+    )
+    assert start == -1
+
+
 # --------------------------------------------------------------------------
 # TrainingCheckpoint — ctor + early-stopping patience
 # --------------------------------------------------------------------------

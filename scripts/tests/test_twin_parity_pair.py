@@ -48,9 +48,9 @@ import twin_parity_pair as tpp  # noqa: E402
 # --- fixtures ENREGISTREES --------------------------------------------------
 
 # Les chemins sont ceux du registre (prefixes reels des paires Python/C#).
-PY = "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb"
-CS = "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-CSharp.ipynb"
-RS = "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Rust.ipynb"
+PY = "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-Python.ipynb"
+CS = "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-CSharp.ipynb"
+RS = "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-Rust.ipynb"
 
 # Les empreintes enregistrees : un git blob SHA fait 40 caracteres, une
 # empreinte de contenu (SHA-256 metadata-immune) en fait 64.
@@ -100,7 +100,9 @@ def _empreintes(**extra):
 
 
 @pytest.mark.parametrize("rel_path, expected", [
-    (PY, "3"),
+    # Le nom canonique `DL-04d-…` porte le chapitre a deux chiffres : le numero
+    # de base en garde les zeros initiaux ("04"), comme le contrat le dit.
+    (PY, "04"),
     ("MyIA.AI.Notebooks/ML/ML-3/ML-3.ipynb", "3"),
     ("Some/App-10-CSharp.ipynb", "10"),
     # Un compagnon (10b) n'est PAS une derive : seule la partie numerique compte.

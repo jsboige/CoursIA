@@ -28,9 +28,9 @@ if str(SERIE) not in sys.path:
 
 import dswa_amont as A  # noqa: E402
 
-NB_44 = "4.4-Detection-Anchor-From-Scratch.ipynb"
-NB_45 = "4.5-Detection-SOTA-Torchvision.ipynb"
-NB_45B = "4.5b-Detection-SOTA-Ultralytics.ipynb"
+NB_44 = "CV-04-Detection-Anchor-From-Scratch-Python.ipynb"
+NB_45 = "CV-05-Detection-SOTA-Torchvision-Python.ipynb"
+NB_45B = "CV-05b-Detection-SOTA-Ultralytics-Python.ipynb"
 
 MOTIF_VOC = r"VOC07 11-point ([\d.]+) \| VOC10 all-point ([\d.]+)"
 

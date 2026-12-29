@@ -49,9 +49,9 @@ from jumeaux import twin_parity_fingerprint as tpf  # noqa: E402
 # --- fixtures ENREGISTRÉES ---------------------------------------------------
 
 # Les chemins sont ceux du registre (prefixes réels des paires Python/C#).
-PY = "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb"
-CS = "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-CSharp.ipynb"
-RS = "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Rust.ipynb"
+PY = "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-Python.ipynb"
+CS = "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-CSharp.ipynb"
+RS = "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-Rust.ipynb"
 
 # Les empreintes enregistrées : un git blob SHA fait 40 caractères, une
 # empreinte de contenu (SHA-256 metadata-immune) en fait 64.

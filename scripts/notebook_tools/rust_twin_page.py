@@ -155,7 +155,8 @@ def registries(wt: Path, spec: dict, spec_module: object) -> None:
     rs_rel = f"{spec['series']}/{spec['stem']}-Rust.ipynb"
     nb = nb_load(wt / rs_rel)
     pair = wt / spec["pair_rel"]
-    pair.write_bytes(patch_pair(pair.read_bytes(), rs_rel, spec_module.known_difference(nb)))
+    pair.write_bytes(patch_pair(pair.read_bytes(), rs_rel, spec_module.known_difference(nb),
+                                 spec.get("engines_rust")))
     conf = wt / spec["conf_rel"]
     measures = spec_module.measures()
     # Le dossier du registre de conformite peut manquer dans le worktree (copie d'essai,
