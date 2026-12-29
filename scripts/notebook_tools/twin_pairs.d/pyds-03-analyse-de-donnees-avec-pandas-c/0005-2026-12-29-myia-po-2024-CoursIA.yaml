@@ -1,0 +1,11 @@
+date: '2026-12-29'
+by: myia-po-2024:CoursIA
+python_sha: 9fa522c4130f411a8a15a2c3f9956bab178eef19
+csharp_sha: 62af9e3bd9d52ab6b033b03f93c74cb6e8ba99d4
+content_python_sha: b430ba4f4b31e23b7041d05b4d87c6348f965cab4c0140ac29ff3e87c9cac02b
+content_csharp_sha: ca8820d5cf478fc099f23b193b3377208c63e3f0bbd85296441c8da9830d480c
+reason: 'Lot 1 point 7 de #34916 : remontee de ML/PythonDonnees/notebooks vers ML/PythonDonnees.
+  Audit firsthand des sources contre origin/main : les deux cotes ne changent que
+  par leurs liens relatifs (index, pied de page, renvois), reecrits par move_subtree.py
+  de facon symetrique ; structure, cellules de code et sorties inchangees.'
+audit_kind: manual

@@ -1,0 +1,12 @@
+date: '2026-12-29'
+by: myia-po-2024:CoursIA
+python_sha: 0ec8c28f7699fb36df22ffc347997e0869a63dda
+csharp_sha: 9d72a2b5e5da0d03c4d5ec269b7ea1eaa67e5825
+content_python_sha: 9e0da2e6d7fdea023602c7f109944d3eb6d0e332b47503bcf5e28f07c4754808
+content_csharp_sha: 5b90e5099fb322699cc2be670d08693b0fb4e314926e9fcf8257cd8153e7c7d2
+reason: 'Lot 1 point 7 de #34916 : remontee de ML/PythonDonnees/notebooks vers ML/PythonDonnees.
+  Audit firsthand des sources : les deux cotes changent par leurs liens relatifs (move_subtree.py,
+  symetrique) et par quatre cellules de code qui lisent desormais data/ au lieu de
+  ../data/ ; reexecutes tous les deux par papermill (22/22 cellules, 0 echec) ; sorties
+  identiques au blob precedent sur chacune des 22 cellules de code, des deux cotes.'
+audit_kind: manual
