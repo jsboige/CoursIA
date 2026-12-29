@@ -317,7 +317,7 @@ def patch_readme(raw: bytes, stem: str, readme_label: str) -> bytes:
 
     La ligne du carnet peut etre une ligne de tableau (`|`) ou une puce de
     liste (`- `, `* `, `+ `, eventuellement indentee) : les deux formes
-    existent dans le depot (02-ML-Cours contre 03-Deep-Learning, #34872).
+    existent dans le depot (02-ML-Cours contre ML/ApprentissageProfond, #34872).
     """
     text = raw.decode("utf-8")
     lines = text.split("\n")

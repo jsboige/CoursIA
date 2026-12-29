@@ -171,18 +171,38 @@ def test_save_audio_creates_parent_directory(fake_soundfile, tmp_path):
     assert out.parent.exists()
 
 
-def test_play_audio_uses_ipython_display_audio(fake_ipython_display):
-    """play_audio(data, sr) construit Audio(data=data, rate=sr) puis display()."""
-    audio_helpers.play_audio(mock.sentinel.wave, 16000)
-    fake_ipython_display.Audio.assert_called_once_with(data=mock.sentinel.wave, rate=16000)
+def test_play_audio_publishes_the_shared_bundle(fake_ipython_display):
+    """play_audio(data, sr) passe par le bundle MIME partage (#35458).
+
+    Le HTML seul ne portait aucune cle `audio/*` : le son passe desormais par
+    `display_audio_array`, donc par le meme encodage (MP3 quand l'encodeur
+    soundfile est disponible).
+    """
+    import numpy as np
+    samples = np.zeros(22050, dtype=np.float32)
+    audio_helpers.play_audio(samples, 22050)
     fake_ipython_display.display.assert_called_once()
+    bundle = fake_ipython_display.display.call_args[0][0]
+    attendu = "audio/mpeg" if audio_helpers.mp3_encoding_available() else "audio/wav"
+    assert attendu in bundle
 
 
-def test_play_audio_file_uses_filename_kwarg(fake_ipython_display):
-    """play_audio_file(path) construit Audio(filename=str(path)) puis display()."""
-    audio_helpers.play_audio_file("/path/to/clip.mp3")
-    fake_ipython_display.Audio.assert_called_once_with(filename="/path/to/clip.mp3")
+def test_play_audio_file_publishes_the_shared_bundle(fake_ipython_display, tmp_path):
+    """play_audio_file(path) lit le fichier et publie le bundle MIME partage."""
+    import wave
+
+    path = tmp_path / "clip.wav"
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(22050)
+        w.writeframes(b"\x00\x00" * 22050)
+
+    audio_helpers.play_audio_file(str(path))
     fake_ipython_display.display.assert_called_once()
+    bundle = fake_ipython_display.display.call_args[0][0]
+    attendu = "audio/mpeg" if audio_helpers.mp3_encoding_available() else "audio/wav"
+    assert attendu in bundle
 
 
 # ---------------------------------------------------------------------------
@@ -594,11 +614,17 @@ def test_synthesize_tts_api_writes_to_output_path(monkeypatch, tmp_path):
 # Utilities : play_audio_bytes / get_audio_info / convert_audio / estimate_audio_duration
 # ---------------------------------------------------------------------------
 
-def test_play_audio_bytes_uses_autoplay_false(fake_ipython_display):
-    """play_audio_bytes(bytes, format) appelle Audio(data=bytes, autoplay=False)."""
+def test_play_audio_bytes_publishes_the_shared_bundle(fake_ipython_display):
+    """play_audio_bytes(bytes) publie le bundle MIME partage (#35458).
+
+    Le type est deduit des octets ; un flux WAV est reencode en MP3 quand
+    l'encodeur est disponible.
+    """
     audio_helpers.play_audio_bytes(b"FAKE", format="mp3")
-    fake_ipython_display.Audio.assert_called_once_with(data=b"FAKE", autoplay=False)
     fake_ipython_display.display.assert_called_once()
+    bundle = fake_ipython_display.display.call_args[0][0]
+    assert "audio/mpeg" in bundle
+    assert "<audio" in bundle["text/html"]
 
 
 def test_get_audio_info_returns_metadata_dict(fake_soundfile):
@@ -697,3 +723,96 @@ def test_estimate_audio_duration_rejects_non_positive_wpm():
     for bad in (0, -60):
         with pytest.raises(ValueError, match="words_per_minute must be positive"):
             audio_helpers.estimate_audio_duration("un deux trois", words_per_minute=bad)
+
+
+# ---------------------------------------------------------------------------
+# Publication MP3 (#35458)
+# ---------------------------------------------------------------------------
+
+def _wav_reference_bytes(samples, rate: int) -> bytes:
+    """Encode un tableau en WAV 16 bits (format de reference du poids)."""
+    import io
+    import wave
+
+    import numpy as np
+
+    arr = np.asarray(samples)
+    if arr.dtype.kind == "f":
+        arr = (np.clip(arr, -1.0, 1.0) * 32767.0).astype(np.int16)
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(arr.tobytes())
+    return buffer.getvalue()
+
+
+def _one_second_tone(rate: int = 22050):
+    import numpy as np
+
+    t = np.arange(rate) / rate
+    return (0.4 * np.sin(2 * np.pi * 440.0 * t)).astype(np.float32)
+
+
+def test_display_audio_array_publishes_mp3_bundle(fake_ipython_display):
+    """display_audio_array publie une cle `audio/mpeg`, lisible, au moins 5x plus leger.
+
+    Criteres de #35458 : la cle `audio/mpeg` est la, le HTML se lit, et le
+    poids publie est au moins cinq fois plus faible qu'en WAV.
+    """
+    import base64
+
+    if not audio_helpers.mp3_encoding_available():
+        pytest.skip("soundfile sans encodeur MP3 sur cette machine")
+
+    rate = 22050
+    samples = _one_second_tone(rate)
+    audio_helpers.display_audio_array(samples, rate)
+
+    fake_ipython_display.display.assert_called_once()
+    bundle = fake_ipython_display.display.call_args[0][0]
+
+    assert "audio/mpeg" in bundle
+    assert "audio/wav" not in bundle
+
+    html = bundle["text/html"]
+    assert "<audio" in html
+    assert "data:audio/mpeg;base64," in html
+
+    mp3_bytes = base64.b64decode(bundle["audio/mpeg"])
+    wav_bytes = _wav_reference_bytes(samples, rate)
+    assert len(wav_bytes) >= 5 * len(mp3_bytes)
+
+
+def test_display_audio_array_falls_back_to_wav_without_mp3_encoder(
+    fake_ipython_display, monkeypatch, capsys,
+):
+    """Sans encodeur MP3, le WAV est publie tel quel et une ligne le dit."""
+    monkeypatch.setattr(audio_helpers, "_MP3_ENCODING_AVAILABLE", False)
+
+    rate = 22050
+    samples = _one_second_tone(rate)
+    audio_helpers.display_audio_array(samples, rate)
+
+    fake_ipython_display.display.assert_called_once()
+    bundle = fake_ipython_display.display.call_args[0][0]
+
+    assert "audio/wav" in bundle
+    assert "audio/mpeg" not in bundle
+    assert "MP3" in capsys.readouterr().out
+
+
+def test_display_audio_array_keep_wav_publishes_the_wav(fake_ipython_display):
+    """`keep_wav=True` garde le WAV : l'echantillon exact reste disponible."""
+    import base64
+
+    rate = 22050
+    samples = _one_second_tone(rate)
+    audio_helpers.display_audio_array(samples, rate, keep_wav=True)
+
+    bundle = fake_ipython_display.display.call_args[0][0]
+    assert "audio/wav" in bundle
+    assert "audio/mpeg" not in bundle
+    wav_bytes = base64.b64decode(bundle["audio/wav"])
+    assert wav_bytes == _wav_reference_bytes(samples, rate)
