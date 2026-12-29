@@ -90,7 +90,7 @@ flowchart LR
     P1["<b>Phase 1</b><br/>Fondations<br/>logiques PL / FOL / DL / modale<br/>NB 1-3"]
     P2["<b>Phase 2</b><br/>Révision de croyances<br/>AGM, MUS, MaxSAT<br/>NB 4"]
     P3["<b>Phase 3</b><br/>Argumentation<br/>Dung + ASPIC/DeLP<br/>NB 5-6"]
-    P4["<b>Phase 4</b><br/>Frameworks avancés<br/>ADF, WAF, ranking, probabiliste<br/>NB 7-7b"]
+    P4["<b>Phase 4</b><br/>Frameworks avancés<br/>ADF, WAF, ranking, probabiliste, revendications<br/>NB 7-7c"]
     P5["<b>Phase 5</b><br/>Applications<br/>dialogues, vote, préférences<br/>NB 8-9"]
     P1 --> P2 --> P3 --> P4 --> P5
     classDef core fill:#fff3cd,stroke:#856404,stroke-width:2px,color:#856404;
@@ -107,7 +107,7 @@ Le cœur de la série est la **Phase 3** (argumentation, surlignée) — les fon
 | 04 | [Tweety-04-Belief-Revision-Python](Tweety-04-Belief-Revision-Python.ipynb) | MUS, MaxSAT, Mesures d'incohérence, AGM | Python · [C#](Tweety-04-Belief-Revision-CSharp.ipynb) | [ASPIC+ C#](Tweety-04-Aspic-CSharp.ipynb) |
 | 05 | [Tweety-05-Abstract-Argumentation-Python](Tweety-05-Abstract-Argumentation-Python.ipynb) | Dung AF, sémantiques grounded/stable/CF2, frameworks aléatoires | Python · [C#](Tweety-05-Abstract-Argumentation-CSharp.ipynb) | [05b](Tweety-05b-Argumentation-Lean.ipynb) · [05d](Tweety-05d-Stable-Synthesis-Lean-Python.ipynb) · [05e](Tweety-05e-Propositional-Lab-Lean-Python.ipynb) |
 | 06 | [Tweety-06-Structured-Argumentation-Python](Tweety-06-Structured-Argumentation-Python.ipynb) | ASPIC+, DeLP, ABA, ASP — quel cadre selon le domaine | Python · [C#](Tweety-06-Structured-Argumentation-CSharp.ipynb) | — |
-| 07 | [Tweety-07-Extended-Frameworks-Python](Tweety-07-Extended-Frameworks-Python.ipynb) | ADF, Bipolar, WAF, SAF, SetAF, Extended | Python · [C#](Tweety-07-Extended-Frameworks-CSharp.ipynb) | [07b Python](Tweety-07b-Ranking-Probabilistic-Python.ipynb) · [07b C#](Tweety-07b-Ranking-Probabilistic-CSharp.ipynb) |
+| 07 | [Tweety-07-Extended-Frameworks-Python](Tweety-07-Extended-Frameworks-Python.ipynb) | ADF, Bipolar, WAF, SAF, SetAF, Extended | Python · [C#](Tweety-07-Extended-Frameworks-CSharp.ipynb) | [07b Python](Tweety-07b-Ranking-Probabilistic-Python.ipynb) · [07b C#](Tweety-07b-Ranking-Probabilistic-CSharp.ipynb) · [07c](Tweety-07c-Claim-Augmented-Python.ipynb) |
 | 08 | [Tweety-08-Agent-Dialogues-Python](Tweety-08-Agent-Dialogues-Python.ipynb) | Agents, dialogues argumentatifs, loteries | Python · [C#](Tweety-08-Agent-Dialogues-CSharp.ipynb) | — |
 | 09 | [Tweety-09-Preferences-Python](Tweety-09-Preferences-Python.ipynb) | Préférences, théorie du vote (Borda, Condorcet) | Python · [C#](Tweety-09-Preferences-CSharp.ipynb) | — |
 | 10 | [Tweety-10-MLN-Python](Tweety-10-MLN-Python.ipynb) | Markov Logic Networks : FOL pondérée, marginales, exceptions (le pingouin) | Python · [C#](Tweety-10-MLN-CSharp.ipynb) | — |
@@ -130,9 +130,9 @@ Ce notebook unique introduit la gestion de l'incohérence dans les systèmes int
 
 Les notebooks 5 et 6 constituent le cœur de la série. Le notebook 5 introduit l'argumentation abstraite de Dung (1995) : un cadre où des arguments s'attaquent mutuellement sans regarder leur contenu interne. On y explore les sémantiques classiques (grounded, preferred, stable, semi-stable), la sémantique CF2 pour les cycles, et les nouveautés 1.30 (équivalence de frameworks, explications, raisonnement causal). Le notebook 6 monte d'un cran de granularité avec l'argumentation structurée : ASPIC+ (arguments construits à partir de règles defeasibles), DeLP (logique defeasible programmée), ABA (argumentation par hypothèse), et l'Answer Set Programming (ASP) via Clingo. La comparaison entre ces cadres montre que chacun offre un compromis différent entre expressivité et calculabilité.
 
-#### Phase 4 : Frameworks avancés et probabilistes (Notebooks 7-7b)
+#### Phase 4 : Frameworks avancés et probabilistes (Notebooks 7-7c)
 
-Le notebook 07 explore les extensions du cadre de Dung : ADF (Abstract Dialectical Frameworks, où les arguments peuvent avoir plusieurs préconditions), les frameworks bipolaires (support + attaque), les WAF (Weighted Argument Frameworks avec attaques pondérées), les SAF (Social Argumentation Frameworks), les SetAF (attaques collectives), et les frameworks étendus (attaques récursives sur des attaques). Le notebook 7b aborde deux axes différents : les sémantiques de classement (ranking) qui assignent un niveau de crédibilité à chaque argument plutôt que des extensions binaires, et l'argumentation probabiliste où les arguments portent des probabilités.
+Le notebook 07 explore les extensions du cadre de Dung : ADF (Abstract Dialectical Frameworks, où les arguments peuvent avoir plusieurs préconditions), les frameworks bipolaires (support + attaque), les WAF (Weighted Argument Frameworks avec attaques pondérées), les SAF (Social Argumentation Frameworks), les SetAF (attaques collectives), et les frameworks étendus (attaques récursives sur des attaques). Le notebook 7b aborde deux axes différents : les sémantiques de classement (ranking) qui assignent un niveau de crédibilité à chaque argument plutôt que des extensions binaires, et l'argumentation probabiliste où les arguments portent des probabilités. Le notebook 07c ajoute aux arguments la conclusion qu'ils soutiennent (cadres à revendications) : maximiser sur les arguments ou sur les conclusions ne donne alors plus toujours la même réponse, et les raisonneurs Tweety correspondants y sont confrontés à la définition.
 
 #### Phase 5 : Applications multi-agents (Notebooks 8-9)
 
@@ -258,13 +258,14 @@ Avec 05d, Z3 cherche une extension stable et Lean vérifie le témoin : le gén�
 
 ### Autour de 07 — cadres étendus et probabilistes
 
-Le palier 07 est porté par le **07** (Python) et son jumeau **07c** (C#) ; le **07b** (probabiliste) en est l'approfondissement.
+Le palier 07 est porté par le **07** (Python) et son jumeau C# ; le **07b** (classement et probabilités) et le **07c** (argumentation à revendications) en sont les approfondissements.
 
 | Lettre | Notebook | Ce que cette lettre ajoute | Prérequis en plus | Public |
 |---|---|---|---|---|
-| 07c | [Tweety-07-Extended-Frameworks-CSharp](Tweety-07-Extended-Frameworks-CSharp.ipynb) | Twin C# hybride : ADF/SetAF/EAF/VAF from-scratch (BCL, Kleene 3-valued) + lib Tweety réelle via IKVM (DLL shade versionnée à la racine, rebuildable via `dotnet-build/rebuild-7a.sh`) | C# et .NET Interactive | Licence |
+| 07 (C#) | [Tweety-07-Extended-Frameworks-CSharp](Tweety-07-Extended-Frameworks-CSharp.ipynb) | Twin C# hybride : ADF/SetAF/EAF/VAF from-scratch (BCL, Kleene 3-valued) + lib Tweety réelle via IKVM (DLL shade versionnée à la racine, rebuildable via `dotnet-build/rebuild-7a.sh`) | C# et .NET Interactive | Licence |
 | 07b | [Tweety-07b-Ranking-Probabilistic-Python](Tweety-07b-Ranking-Probabilistic-Python.ipynb) | Sémantiques de classement (ranking) : `Categorizer`, Burden-Based, Discussion-Based, Tuples*, SAF-Based ; distributions sur sous-graphes, loteries et utilité ; section de parité cross-langage | Cadres de Dung et notions de probabilité | Licence |
-| 07bc | [Tweety-07b-Ranking-Probabilistic-CSharp](Tweety-07b-Ranking-Probabilistic-CSharp.ipynb) | Logique conditionnelle probabiliste relationnelle (IKVM, module `logics-rpcl`) : `RelationalProbabilisticConditional` (B\|A)[p], `RpclBeliefSet`, `RpclMeReasoner` (Maximum Entropy), `ReferenceWorld`, exercice de chaînage causal médical — un angle différent du 07b Python | Logique du premier ordre, probabilités et C# | Licence |
+| 07b (C#) | [Tweety-07b-Ranking-Probabilistic-CSharp](Tweety-07b-Ranking-Probabilistic-CSharp.ipynb) | Logique conditionnelle probabiliste relationnelle (IKVM, module `logics-rpcl`) : `RelationalProbabilisticConditional` (B\|A)[p], `RpclBeliefSet`, `RpclMeReasoner` (Maximum Entropy), `ReferenceWorld`, exercice de chaînage causal médical — un angle différent du 07b Python | Logique du premier ordre, probabilités et C# | Licence |
+| 07c | [Tweety-07c-Claim-Augmented-Python](Tweety-07c-Claim-Augmented-Python.ipynb) | Argumentation à revendications (CAF) : cadres bien formés, sémantiques héritées ou calculées sur les conclusions (Dvořák, Rapberger, Woltran, KR 2020), implémentation vérifiée contre les exemples publiés, raisonneurs `SimpleCl*Reasoner` de Tweety confrontés à la définition | Cadres de Dung (05) | Licence / Master |
 
 ### Autour de 08 et 09 — applications multi-agents
 
@@ -473,6 +474,7 @@ Les notebooks listés ci-dessous importent le module d'initialisation `tweety_in
 | `Tweety-06-Structured-Argumentation-Python.ipynb` | 1 | `from tweety_init import init_tweety, EXTERNAL_TOOLS, get_tool_path, print_tools_summary` |
 | `Tweety-07-Extended-Frameworks-Python.ipynb` | 1 | `from tweety_init import init_tweety, print_tools_summary` |
 | `Tweety-07b-Ranking-Probabilistic-Python.ipynb` | 3 | `from tweety_init import init_tweety, print_tools_summary` |
+| `Tweety-07c-Claim-Augmented-Python.ipynb` | 3 | `from tweety_init import init_tweety, print_tools_summary` |
 | `Tweety-08-Agent-Dialogues-Python.ipynb` | 1 | `from tweety_init import init_tweety, print_tools_summary` |
 | `Tweety-09-Preferences-Python.ipynb` | 1 | `from tweety_init import init_tweety, print_tools_summary` |
 | `Tweety-10-MLN-Python.ipynb` | 1 | `from tweety_init import init_tweety` |
