@@ -56,9 +56,9 @@ CONTROL_SEEDS = (42, 43, 44, 45, 46, 47, 48, 49)
 DOSES = (0.05, 0.15, 0.40)
 DOSE_SEEDS = (42, 43, 44, 45)
 
-# Second jeu de textes, écrit pour ce script : quatre invites neuves par concept, même
-# genre et même longueur que les invites publiées. Il sert à demander si l'ordre des
-# concepts tient aux concepts ou aux quatre textes qui les représentent.
+# Second jeu de textes, écrit pour ce script : quatre invites neuves par concept,
+# de même genre mais souvent plus courtes que les invites publiées. Il sert à demander
+# si l'ordre des concepts tient aux concepts ou aux quatre textes qui les représentent.
 REPLICATION_SETS: dict[str, list[str]] = {
     "code_python": [
         "def merge_sorted(left, right):\n    merged = []\n    i = j = 0\n"
