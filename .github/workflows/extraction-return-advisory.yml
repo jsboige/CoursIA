@@ -1,0 +1,91 @@
+name: Extraction return advisory
+
+# #13902, item 4 — un sous-module dans ce depot est un geste de
+# perennite (Semantic-Fleet, Argumentum, MetaGeneticSharp, Z3.Linq,
+# Automata). Mandat du user du 2026-09-01 : toute PR qui extrait une
+# primitive de l'un de ces depots vers CoursIA nomme, dans son body,
+# « ce que cette extraction rend a l'amont » — ou declare explicitement
+# qu'elle ne rend rien, et pourquoi.
+#
+# Le job est **ADVISORY** : il sort TOUJOURS en 0 et porte son verdict par
+# des annotations `::warning::` et par le resume de job. Le role de ce job
+# est de RENDRE VISIBLE l'ecart, pas de bloquer une livraison.
+#
+# Ce que l'organe mesure (`scripts/ci/check_extraction_return.py`) :
+#   - le body declare-t-il une extraction ?
+#   - la PR touche-t-elle un sous-module concerne ?
+#   - si oui, le body porte-t-il une section de retour a l'amont (ou une
+#     declaration « ne rend rien ») ?
+#
+# Declencheur : `pull_request` (types `opened`, `synchronize`, `reopened`,
+# `edited` — l'edition de body peut porter la section apres coup).
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: 'Numero de PR a controler'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+
+concurrency:
+  group: extraction-return-${{ github.event.pull_request.number || inputs.pr }}-${{ github.event.action == 'edited' && github.event.changes.base == null && github.event.changes.body == null && 'meta-edit' || '' }}
+  cancel-in-progress: true
+
+jobs:
+  extraction-return:
+    name: "Contrat de retour des extractions (advisory)"
+    runs-on: ${{ (github.event.pull_request.head.repo.full_name == github.repository && vars.CI_OVERFLOW_LOCAL == 'true') && fromJSON('["self-hosted","coursia-ephemeral","coursia-linux"]') || 'ubuntu-latest' }}
+    if: (github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository) && (github.event.action != 'edited' || github.event.changes.base != null || github.event.changes.body != null)
+    timeout-minutes: 10
+    steps:
+      - name: Checkout (sparse, scripts only)
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: "Controles positifs de l'organe (avant de croire sa sortie)"
+        run: |
+          python -m pip install --quiet pytest
+          python -m pytest scripts/tests/test_check_extraction_return.py -q
+
+      - name: "Contrat de retour des extractions"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -o pipefail
+          PR="${{ github.event.pull_request.number || inputs.pr }}"
+          {
+            echo "## Contrat de retour des extractions"
+            echo
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          rc=0
+          python scripts/ci/check_extraction_return.py --pr "$PR" --json 2>&1 \
+            | tee -a "$GITHUB_STEP_SUMMARY" || rc="${PIPESTATUS[0]}"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          if [ "$rc" -eq 2 ]; then
+            echo "::warning::extraction-return: mesure IMPOSSIBLE (rc=2) -- aucun constat n'est porte sur la PR"
+          elif [ "$rc" -eq 0 ]; then
+            verdict=$(python scripts/ci/check_extraction_return.py --pr "$PR" --json 2>/dev/null \
+              | python -c "import json,sys; print(json.load(sys.stdin).get('verdict',''))" 2>/dev/null || echo '')
+            case "$verdict" in
+              MANQUANT)
+                echo "::warning::extraction-return: MANQUANT -- extraction depuis un sous-module sans section de retour a l'amont"
+                ;;
+            esac
+          fi
+          exit 0
