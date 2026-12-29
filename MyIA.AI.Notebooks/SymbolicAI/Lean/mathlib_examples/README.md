@@ -9,7 +9,7 @@ l'installation Mathlib : il ferme quatre buts représentatifs avec les tactiques
 du quotidien (`ring`, `linarith`, `omega`, `rw`), confirmant que
 `lake build MathLibExamples` compile contre une Mathlib fonctionnelle. C'est
 aussi une première prise en main des automatiseurs de Lean avant d'aborder les
-projets plus ambitieux (`calibration_lean`, `JeuDeLaVie/conway_lean`, `sensitivity_lean`).
+projets plus ambitieux (`calibration_lean`, `SciencesCalcul/Informatique/Automata/conway_lean`, `sensitivity_lean`).
 
 ## Statut
 
@@ -184,5 +184,5 @@ pour les étudiants, pas un aperçu exhaustif.
   comptage des points, identité `a_p = -∑ x, χ (x³ + x)`, cas supersingulier,
   exemple `p = 97` du manuscrit.
 - **Projets Lean plus complets** : [`calibration_lean/`](../calibration_lean/),
-  [`conway_lean/`](../JeuDeLaVie/conway_lean/), [`sensitivity_lean/`](../sensitivity_lean/)
+  [`conway_lean/`](../../../SciencesCalcul/Informatique/Automata/conway_lean/), [`sensitivity_lean/`](../sensitivity_lean/)
   — projets Lean de production bâtis sur Mathlib.

@@ -63,7 +63,7 @@ Les données sont téléchargées par URL stable et mises en cache **hors du dé
 ## Installation — pratique, tous niveaux
 
 ```bash
-python -m venv .venv-geographie
+python -m venv .venv-geographie   # python3 si la commande python n'existe pas
 source .venv-geographie/bin/activate
 pip install -r MyIA.AI.Notebooks/SciencesCalcul/Geographie/requirements.txt
 python -m ipykernel install --user --name coursia-geographie --display-name "Python — Géographie"
