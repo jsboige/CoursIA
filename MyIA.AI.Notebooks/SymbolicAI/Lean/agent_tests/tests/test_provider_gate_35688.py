@@ -1,14 +1,17 @@
-"""Contrat du gate provider : ``--provider`` = role reasoning seul, gate = presence seule (#35688).
+"""Contrat du gate provider : ``--provider`` n'est pas un defaut global, gate = presence seule (#35688).
 
 Deux lacunes constatees sur ``origin/main`` et fixees ici :
 
-1. la carte par role resolue par ``effective_agent_providers`` donne
-   ``reasoning`` a ``--provider``, ``fast`` a ``--local-provider``, mais
-   ``coordinator``/``tactic`` restent sur ``openrouter`` et
-   ``search``/``critic`` suivent le pin P6 (``zai``). Le nom ``--provider``
-   peut laisser croire a un defaut global : le contrat est "role reasoning
-   seul", et ``format_routing_summary`` rend la carte resolue visible en une
-   ligne deterministe pour un affichage avant lancement ;
+1. la carte de gate resolue par ``effective_agent_providers`` met
+   ``--provider`` sous la cle ``reasoning`` et ``--local-provider`` sous
+   ``fast`` ; ``coordinator``/``tactic`` restent sur ``openrouter`` et
+   ``search``/``critic`` suivent le pin P6 (``zai``). En mode ``multi``,
+   aucun agent ne lit ces deux cles : ``MultiAgentSorryProver`` garde
+   ``self.provider`` comme nom de run (session OTel, nom de trace, config)
+   et instancie chaque agent avec son fournisseur de role (mesure du 29/12
+   sur spans OTel, #35688). Ce qui route un agent, c'est son drapeau par
+   role. ``format_routing_summary`` rend la carte de gate en une ligne
+   deterministe pour un affichage avant lancement ;
 2. ``validate_provider_credentials`` ne fait qu'un controle de PRESENCE : il
    n'envoie aucune requete, et une cle presente mais expiree ou invalide
    passe le gate puis echoue au premier appel. Le nom est historique ; le
@@ -16,7 +19,8 @@ Deux lacunes constatees sur ``origin/main`` et fixees ici :
    ci-dessous (cle non vide acceptee, refus qui n'echo jamais la valeur).
 
 Module hermétique : ``prover.provider_gate`` n'importe que ``urllib.parse``
-et ``prover.p6_routing`` (stdlib), aucun client LLM.
+et ``prover.p6_routing`` (stdlib), aucun client LLM ; le test de contrat du
+mode ``multi`` lit ``provers.py`` en texte, sans l'importer.
 """
 
 import sys
@@ -35,12 +39,12 @@ from prover.provider_gate import (  # noqa: E402
 
 
 class TestProviderFlagScope(unittest.TestCase):
-    """``--provider`` ne remplit que le role reasoning."""
+    """``--provider`` ne remplit que la cle ``reasoning`` de la carte de gate."""
 
-    def test_provider_fills_reasoning_only(self):
+    def test_provider_only_fills_the_gate_reasoning_key(self):
         eff = effective_agent_providers("local", "local")
         self.assertEqual(eff["reasoning"], "local")
-        # les autres roles ne suivent pas --provider
+        # aucun autre role ne suit --provider
         self.assertEqual(eff["fast"], "local")
         self.assertEqual(eff["coordinator"], "openrouter")
         self.assertEqual(eff["tactic"], "openrouter")
@@ -127,6 +131,33 @@ class TestRoutingSummary(unittest.TestCase):
 
     def test_empty_map_renders_empty_string(self):
         self.assertEqual(format_routing_summary({}), "")
+
+
+class TestMultiModeContract(unittest.TestCase):
+    """En mode ``multi``, aucun agent n'est instancie avec ``--provider`` (#35688)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.source = (
+            Path(__file__).resolve().parent.parent / "prover" / "provers.py"
+        ).read_text(encoding="utf-8")
+
+    def test_no_agent_factory_receives_the_global_provider(self):
+        # self.provider ne nomme que le run ; il n'atteint aucune fabrique
+        self.assertNotIn("provider=self.provider", self.source)
+
+    def test_every_multi_agent_gets_its_role_provider(self):
+        for role in (
+            "coordinator_provider", "tactic_provider", "search_provider",
+            "critic_provider", "diagnosis_provider", "director_provider",
+        ):
+            self.assertIn(f"provider=self.{role}", self.source)
+
+    def test_single_agent_model_key_stays_reasoning(self):
+        self.assertIn(
+            'create_client(self.provider, model_key="reasoning")',
+            self.source,
+        )
 
 
 class TestGateIsPresenceOnly(unittest.TestCase):
