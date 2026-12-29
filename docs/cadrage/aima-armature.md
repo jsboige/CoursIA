@@ -1,5 +1,6 @@
 # L'armature AIMA 4e dans CoursIA — carte des chapitres exécutés, et ce que nos gates ne savent pas voir
 
+> Référence, vivante — dernière révision 2026-12-28.
 > Document de cadrage — communauté « fondateurs de la discipline » ([règle d'agrégation #17525](README.md)).
 > Arc E de l'Epic #17528 (l'armature elle-même), avec l'arc C (position *benchmark-driven AI*).
 > Livrable #17541. Toutes les mesures de ce document sont reproductibles par les commandes de la [section Mesure](#mesure-reproductible).
@@ -9,6 +10,8 @@
 *Artificial Intelligence: A Modern Approach* (4e éd., Russell & Norvig, 2021) est la référence de cours la plus citée du dépôt : **56 carnets** la citent (motif `Modern Approach` ou `Russell…Norvig` — commande en fin de document). La citation vaut ancrage de cours, mais aucun document n'établit **quels chapitres du livre ont un organe dans nos séries, et lesquels n'en ont aucun**. Ce document dresse cette carte.
 
 La règle de la carte : **une citation ne suffit pas — l'organe doit exécuter**. Chaque ligne nomme la bibliothèque, le moteur ou le module que la série appelle réellement. Les chemins vérifiés sont ceux de `main` au 2026-10-02.
+
+Une seconde cartographie existe : [le parcours de lecture `docs/curriculum/aima-walk.md`](../curriculum/aima-walk.md), qui fait re-traverser le livre chapitre par chapitre en exécutant les carnets cités. Elle est un parcours narratif, pas une carte des organes : c'est cette carte qui fait foi pour la couverture des chapitres.
 
 ## La carte — chapitre par chapitre
 
@@ -32,12 +35,12 @@ Structure de la 4e édition lue dans le sommaire du PDF du gisement (p. vii-xiii
 | 14 | Probabilistic Reasoning over Time | `NLP/03-HMM-Viterbi` | HMM, décodage de Viterbi (module numpy dédié) | 5 |
 | 15 | Probabilistic Programming | `Probas` · `ML/ML.Net` | Infer.NET **est** un langage de programmation probabiliste (cf. `Infer.NETCacheHelper.cs`) | 75 |
 | 16 | Making Simple Decisions | `Probas/DecisionTheory/DecInfer` | fondations d'utilité (`DecInfer-01-Utility-Foundations-CSharp`, Infer.NET) | 75 |
-| 17 | Making Complex Decisions | `RL` (MDP, POMDP) | PPO (`ppo_cartpole.zip`), `RL-11-POMDP-Croyances-Python` | 36 |
+| 17 | Making Complex Decisions | `ML/ApprentissageParRenforcement` (MDP, POMDP) | PPO (`ppo_cartpole.zip`), `RL-11-POMDP-Croyances-Python` | 36 |
 | 18 | Multiagent Decision Making | `GameTheory` · `GameTheory/game_theory_lean` | OpenSpiel (jeux répétés, enchères, négociation), jeux coopératifs en Lean (Shapley) | 109 |
 | 19 | Learning from Examples | `ML/ML.Net` | ML.NET (classifieurs, régression, évaluation) | 23 |
 | 20 | Learning Probabilistic Models | `ML/ML.Net` · `Probas` | EM/clustering ML.NET, mélanges Infer.NET | — (transversal, pas de sous-série dédiée) |
-| 21 | Deep Learning | `ML/DataScienceWithAgents/03-Deep-Learning` · `GenAI` | torch (entraînements GPU), pile GenAI | 101 (série) |
-| 22 | Reinforcement Learning | `RL` · `QuantConnect/projects` (ML-Training-Pipeline) | PPO/Decision Transformer/LSTM du pipeline QC (multi-seed, DM) | 36+220 |
+| 21 | Deep Learning | `ML/ApprentissageProfond` · `GenAI` | torch (entraînements GPU), pile GenAI | 101 (série) |
+| 22 | Reinforcement Learning | `ML/ApprentissageParRenforcement` · `QuantConnect/projects` (ML-Training-Pipeline) | PPO/Decision Transformer/LSTM du pipeline QC (multi-seed, DM) | 36+220 |
 | 23 | Natural Language Processing | `NLP` | n-grammes, CRF, PCFG/CYK (`01`–`05`) | 5 |
 | 24 | Deep Learning for NLP | `GenAI/Texte` · `GenAI/Integrations-DotNet` · `GenAI/RAG-et-Memoire-Semantique` | Semantic Kernel (`Microsoft.SemanticKernel`), vLLM/Qwen locaux, function calling, RAG | 41 |
 | 25 | Computer Vision | `ML/Vision` · `GenAI/Image` · `GenAI/Video` | classifieurs vision (`ML/Vision`), génération ComfyUI/Qwen-VL | 101 (série) + 24 |
@@ -88,12 +91,12 @@ grep -rlE "Modern Approach|Russell.{0,30}Norvig" MyIA.AI.Notebooks --include="*.
 
 # Comptes par série (colonnes « Notebooks » de la carte, exclus _archive/ et .lake/ ;
 # depuis l'éclatement #17417, l'ex-DataScienceWithAgents compte par sous-série,
-# le hub résiduel ne portant plus que les chapitres 02/03 reportés)
+# le hub résiduel ne portant plus que le chapitre 02 reporté)
 for d in Search Sudoku SymbolicAI/Planners SymbolicAI/Lean SymbolicAI/Tweety \
          SymbolicAI/SemanticWeb SymbolicAI/SMT SymbolicAI/ArgumentAnalysis \
          Probas ML/ML.Net ML/PythonDonnees ML/Vision ML/AgentsDonnees \
-         ML/OrchestrationAgents ML/DataScienceWithAgents \
-         NLP RL GameTheory IIT \
+         ML/OrchestrationAgents ML/ApprentissageProfond ML/DataScienceWithAgents \
+         NLP ML/ApprentissageParRenforcement GameTheory IIT \
          GenAI/Texte GenAI/Image GenAI/Security QuantConnect Complexity; do
   printf '%4d  %s\n' $(find "MyIA.AI.Notebooks/$d" -name "*.ipynb" \
     -not -path "*_archive*" -not -path "*.lake*" | wc -l) "$d"

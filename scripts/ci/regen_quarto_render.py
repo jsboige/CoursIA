@@ -150,6 +150,7 @@ NOTEBOOK_SUBTREES = (
     "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/",  # serie InformationTheory #27077 (codage de canal, sous le hub SciencesCalcul/Informatique)
     "MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/",  # serie SignalProcessing #27086 (carnet 02 convolution/filtrage, hub SciencesCalcul/Informatique)
     "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/",  # serie Automata #27158 (automates et langages formels, jumeaux Python/C#)
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/",  # serie Verification #29533 (preuves Lean verifiees, deplacee de SymbolicAI/Lean/Verif le 2026-12-26 ; meme regime que les sous-series voisines du hub SciencesCalcul/Informatique)
 )
 
 # Notebook subtrees that must NOT render (archived families only — vendored

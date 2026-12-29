@@ -11,7 +11,10 @@ This test reproduces the corrected logic and pins it. C# itself isn't built in C
 
 from __future__ import annotations
 
+import json
 import os
+import re
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -56,6 +59,9 @@ def candidate_interpreters_windows(
         "C:\\ProgramData\\miniconda3",
         "C:\\ProgramData\\anaconda3",
     ])
+    if str(local_app_data):
+        roots.extend([str(local_app_data / "miniconda3"), str(local_app_data / "anaconda3")])
+    roots.extend([str(home / "miniforge3"), str(home / "mambaforge")])
     out = []
     for root in roots:
         exe = Path(root) / "python.exe"
@@ -157,6 +163,80 @@ def test_missing_shared_library_is_reported_as_such():
         "une dll vide redevient indiscernable d'un module absent"
     assert "withoutLibrary.Add(DescribeMissingLibrary(interpreter, version))" in src
     assert "sudo apt install libpython{version.ToString(2)}" in src
+
+
+def test_conda_distributions_are_probed():
+    """miniforge3, mambaforge et les installations sous %LOCALAPPDATA%."""
+    with tempfile.TemporaryDirectory() as td:
+        env = _make_fake_fs(Path(td))
+        expected = [env["local_app_data"] / "miniconda3", env["local_app_data"] / "anaconda3",
+                    env["home"] / "miniforge3", env["home"] / "mambaforge"]
+        for root in expected:
+            root.mkdir(parents=True)
+            (root / "python.exe").touch()
+        cands = candidate_interpreters_windows(**env)
+        src = _cs_source()
+        for root in expected:
+            assert str(root / "python.exe") in cands
+            assert f'"{root.name}")' in src, f"{root.name} absent de la source C#"
+
+
+def _cs_probe_script() -> str:
+    """Le script de sonde reellement livre, recompose depuis ses litteraux C#."""
+    block = re.search(r'const string ProbeScript =(.*?);\n\s*\n', _cs_source(), re.S).group(1)
+    return "".join(json.loads(lit) for lit in re.findall(r'"(?:[^"\\]|\\.)*"', block))
+
+
+def _probe(modules: str) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, "-c", _cs_probe_script(), modules],
+                          capture_output=True, text=True, timeout=60)
+
+
+def test_probe_imports_every_listed_module():
+    result = _probe("json, csv")
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout)["version"][0] == 3
+
+
+def test_probe_rejects_interpreter_missing_one_module():
+    """Un seul module absent ecarte l'interpreteur, ou qu'il soit dans la liste."""
+    for modules in ("json,module_absent_xyz", "module_absent_xyz,json"):
+        result = _probe(modules)
+        assert result.returncode != 0
+        assert "module_absent_xyz" in result.stderr
+
+
+def test_pip_hint_names_the_package():
+    assert '["sklearn"] = "scikit-learn"' in _cs_source()
+
+
+def _parse_launcher_list(output: str) -> list[str]:
+    """Portage de ParseLauncherList, avec le motif lu dans la source C#."""
+    pattern = re.search(r'const string LauncherPathPattern = @"([^"]*)";', _cs_source()).group(1)
+    return [m.group(0) for line in output.split("\n") if (m := re.search(pattern, line))]
+
+
+def test_py_launcher_list_is_parsed():
+    """Formats ancien et nouveau du lanceur, chemin avec espaces, CRLF."""
+    output = (
+        "Installed Pythons found by C:\\WINDOWS\\py.exe Launcher for Windows\r\n"
+        " -V:3.13 *        C:\\Program Files\\Python313\\python.exe\r\n"
+        " -3.12-64        D:\\outils\\py312\\python.exe *\r\n"
+        "\r\n")
+    assert _parse_launcher_list(output) == [
+        "C:\\Program Files\\Python313\\python.exe", "D:\\outils\\py312\\python.exe"]
+    assert _parse_launcher_list("No installed Pythons found!\r\n") == []
+
+
+def test_python3_dll_relay_is_ignored():
+    assert 'Equals("python3.dll", StringComparison.OrdinalIgnoreCase)' in _cs_source()
+
+
+def test_timed_out_process_is_drained():
+    """Aucun arret de processus ne laisse ses lectures en vol : tout passe par KillAndDrain."""
+    source = _cs_source()
+    assert source.count("process.Kill(") == 1
+    assert source.count("{ KillAndDrain(process, stdout, stderr); return ") == 2
 
 
 def test_legacy_per_user_still_works():

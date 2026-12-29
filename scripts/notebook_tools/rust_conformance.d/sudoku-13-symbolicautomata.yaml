@@ -1,0 +1,276 @@
+# Conformité différentielle de Sudoku-13-SymbolicAutomata (portage Rust, #32244).
+#
+# Écrite à la livraison depuis les sorties COMMITÉES des carnets Python et
+# Rust (37 cellules alignées des deux côtés, correspondance par index
+# vérifiée cellule par cellule). Les grandeurs comparées sont des ancres
+# d'identité (nom de l'asset, grille solution, verdicts sat/unsat, nombre de
+# lignes valides du BDD) ; les durées murales sont exclues (machine-dépendantes,
+# le classement du banc d'essai diffère d'ailleurs entre les cotes : Python
+# Z3 premier sur 5 grilles sur 12, Rust naif premier sur 12 sur 12, le
+# backtracking natif étant ~100x plus rapide que l'interprété).
+# Écarts d'API documentés, hors grandeurs : la crate `regex` rejette les
+# lookaheads et la récursion (?&rec) — le barreau 2 est réécrit en présence
+# explicite de chaque chiffre, le barreau 6 démontre le rejet ; le BDD Rust
+# est écrit à la main (table unique, 29 noeuds) contre `dd` côté Python et C#
+# (90 noeuds) — mêmes 6 lignes valides, même table de vérité de 64 lignes.
+# Le côté C# (58 cellules, monstre généré en section 8, théorie des chaînes
+# en annexes S10) n'aligne pas les cellules : déclaré absent par grandeur,
+# avec le constat mesuré.
+- name: "Sudoku-13 SymbolicAutomata"
+  family: Sudoku
+  python: MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-Rust.ipynb
+  measures:
+    - id: asset_charge
+      description: >-
+        Bandeau de chargement de l'asset `sudoku-unrolled.regex.txt` : les
+        cotes Python et Rust chargent le même fichier canonique depuis
+        `assets/`. Le C# génère le monstre en section 8 puis le sauvegarde
+        en section 39 (13 515 caractères, +1 contre 13 514) : pas de
+        bandeau de chargement de l'asset en cellule 3.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: 'Asset charge : (sudoku-unrolled\.regex\.txt)'
+          transform: text
+        rust:
+          cell: 3
+          pattern: 'Asset charge : (sudoku-unrolled\.regex\.txt)'
+          transform: text
+        csharp:
+          absent: >-
+            Le C# ne charge pas l'asset : il le génère en section 8 (cellule
+            4) puis le sauvegarde en section 39 (cellule 39, 13 515
+            caractères). Le bandeau `Asset charge :` des cotes Python et
+            Rust n'y figure pas.
+    - id: ligne_valide_ok
+      description: >-
+        Première ligne de la table de reconnaissance de ligne : la ligne
+        `123456789` est attendue et obtenue valide (OK) des deux côtés.
+        Le Rust remplace les lookaheads (rejetés par la crate `regex`) par
+        la présence explicite de chaque chiffre ; le verdict est le même.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: 'attendu=(?:True|true)\s+obtenu=(?:True|true)\s+(OK)'
+          transform: text
+        rust:
+          cell: 6
+          pattern: 'attendu=(?:True|true)\s+obtenu=(?:True|true)\s+(OK)'
+          transform: text
+        csharp:
+          absent: >-
+            Le C# vérifie les lignes valides par RE# en section 5 (cellule
+            12, « Lignes valides (permutations de 1..9) ») sans publier la
+            table attendu/obtenu des cotes Python et Rust.
+    - id: z3_sat
+      description: >-
+        Statut du solveur Z3 sur le Sudoku de référence : `sat` des deux
+        côtés (crate `z3` 0.24.0 contre pyz3, même moteur libz3).
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: 'Resolution Z3 : (sat)'
+          transform: text
+        rust:
+          cell: 11
+          pattern: 'Resolution Z3 : (sat)'
+          transform: text
+        csharp:
+          absent: >-
+            Le C# résout le 9x9 complet en théorie des chaînes en section
+            10 (cellule 27) après un plafond `unknown` documenté en
+            section 9 ; il ne publie pas le statut `Resolution Z3 : sat`
+            de la cellule 11 des cotes Python et Rust.
+    - id: z3_solution_digits
+      description: >-
+        Chiffres de la grille solution publiée par Z3 : la même grille
+        (solution unique) des deux côtés.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: 'Grille solution :\n(.*)'
+          transform: digits
+        rust:
+          cell: 11
+          pattern: 'Grille solution :\n(.*)'
+          transform: digits
+        csharp:
+          absent: >-
+            Le C# ne publie pas la grille solution de la cellule 11 : son
+            9x9 complet passe par la théorie des chaînes (cellule 27) et
+            ses grilles publiées sont des Shidoku 4x4 (cellule 24).
+    - id: string_theory_sat
+      description: >-
+        Théorie des chaînes Z3 : la ligne `123456789` satisfait le
+        régulier `[1-9]^9` + présence de chaque chiffre (sat) des deux
+        côtés.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "'123456789' -> (sat)"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "'123456789' -> (sat)"
+          transform: text
+        csharp:
+          absent: >-
+            Le C# exerce la théorie des chaînes via Microsoft.Z3 en
+            annexe S10 (cellule 48, SMT-LIB 2.6 émis en C#), sans la
+            table sat/unsat de la cellule 16 des cotes Python et Rust.
+    - id: string_theory_unsat_short
+      description: >-
+        Théorie des chaînes Z3 : la ligne courte `12345678` (8 chiffres)
+        est refusée (unsat) des deux côtés.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: '''12345678''\s+-> (unsat)'
+          transform: text
+        rust:
+          cell: 16
+          pattern: '''12345678''\s+-> (unsat)'
+          transform: text
+        csharp:
+          absent: >-
+            Meme raison que `string_theory_sat` : la table sat/unsat de la
+            cellule 16 n'existe pas côté C#.
+    - id: backtracking_same_grid
+      description: >-
+        Le backtracking naif et Z3 donnent la même grille des deux côtés.
+      tolerance: 0
+      reference: python
+      case_insensitive: true
+      sides:
+        python:
+          cell: 24
+          pattern: 'meme grille : (True)'
+          transform: text
+        rust:
+          cell: 24
+          pattern: 'Meme grille que Z3 : (true)'
+          transform: text
+        csharp:
+          absent: >-
+            Le C# publie l'accord des deux solveurs en fin de classement
+            (cellule 56 : « les deux solveurs rendent la meme grille 12
+            fois sur 12 »), pas dans la cellule 24 des cotes Python et
+            Rust.
+    - id: benchmark_12_grids
+      description: >-
+        Ancre de la dernière grille du classement sur le corpus de douze
+        grilles (`Sudoku_hardest.txt #8`) : les deux cotes parcourent le
+        même échantillon. Les durées et le classement (naif premier sur
+        7/12 en Python, 12/12 en Rust) dependent de la machine et du
+        runtime : seule la présence de l'ancre est comparée.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: '(Sudoku_hardest\.txt #8)'
+          transform: text
+        rust:
+          cell: 27
+          pattern: '(Sudoku_hardest\.txt #8)'
+          transform: text
+        csharp:
+          absent: >-
+            Le C# porte le meme classement en cellule 56 sur le meme
+            corpus, mais la grandeur ici est l'ancre de la derniere grille
+            de la cellule 27 des cotes Python et Rust.
+    - id: stub_exercice_ordre
+      description: >-
+        Message du stub d'exercice (ligne valide ET 5 avant 7) : identique
+        des deux côtés, sans erreur volontaire.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: '(Exercice a completer : la ligne doit etre valide ET 5 doit apparaitre avant 7\.)'
+          transform: text
+        rust:
+          cell: 9
+          pattern: '(Exercice a completer : la ligne doit etre valide ET 5 doit apparaitre avant 7\.)'
+          transform: text
+        csharp:
+          absent: >-
+            Le C# porte le meme exercice en cellule 15, sans le message
+            publie des cotes Python et Rust.
+    - id: stub_exercice_sudoku_x
+      description: >-
+        Message du stub d'exercice Sudoku-X (contraintes diagonales) :
+        identique des deux côtés, sans erreur volontaire.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: '(Exercice a completer : Sudoku-X \(contraintes diagonales supplementaires\)\.)'
+          transform: text
+        rust:
+          cell: 14
+          pattern: '(Exercice a completer : Sudoku-X \(contraintes diagonales supplementaires\)\.)'
+          transform: text
+        csharp:
+          absent: >-
+            Le C# porte le meme exercice en cellule 37, sans le message
+            publie des cotes Python et Rust.
+    - id: bdd_valid_lines
+      description: >-
+        Nombre de lignes valides du mini-Sudoku 3x3 (permutations de
+        1..3) : 6 des deux côtés, moteur `dd` en Python et BDD écrite à
+        la main en Rust.
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: 'Lignes valides\s+: (\d+)'
+          transform: int
+        rust:
+          cell: 32
+          pattern: 'Lignes valides\s+: (\d+)'
+          transform: int
+        csharp:
+          absent: >-
+            Le C# passe par le pont pythonnet -> dd en cellule 53 (90
+            noeuds, meme encodage) et publie le meme compteur de lignes
+            valides, mais la grandeur ici est celle de la cellule 32 des
+            cotes Python et Rust.
+    - id: bdd_truth_table
+      description: >-
+        Taille brute de la table de vérité du mini-Sudoku : 2^6 = 64
+        lignes des deux côtés (6 variables booléennes, 3 cellules x 2
+        bits).
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: 'Table de verite brute : 2\^6 = (\d+) lignes'
+          transform: int
+        rust:
+          cell: 32
+          pattern: 'Table de verite brute : 2\^6 = (\d+) lignes'
+          transform: int
+        csharp:
+          absent: >-
+            La cellule C# 53 imprime la meme table de verite avec les
+            accents (« Table de vérité brute ») ; la grandeur ici est
+            celle de la cellule 32 des cotes Python et Rust.

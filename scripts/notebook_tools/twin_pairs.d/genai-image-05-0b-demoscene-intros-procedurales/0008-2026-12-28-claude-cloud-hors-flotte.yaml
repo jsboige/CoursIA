@@ -1,0 +1,9 @@
+date: '2026-12-28'
+by: claude-cloud:hors-flotte
+python_sha: b083033cb734eb3e1701f66037fbbb0b3337ae1f
+csharp_sha: 10fa909814907de40e6063f27de1783bf1d3bb62
+content_python_sha: 87b0871f16e22e90778dd1fb49c9a70906834d5f2d03d8fc3aa47641709080c0
+content_csharp_sha: 9e58cc0d7bb069d331a2da4a27f605211ef9f8e97faf506fba35f27c3e87f581
+reason: '05-0b C# : ImageMagick 6 (convert) accepté hors Windows ; rendus identiques
+  au pixel près, jumeau Python inchangé (il n''appelle pas ImageMagick).'
+audit_kind: manual

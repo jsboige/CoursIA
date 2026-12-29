@@ -1,0 +1,11 @@
+date: '2026-12-28'
+by: myia-po-2026:CoursIA-2
+python_sha: ad82de01050891975255643cda20e5c11e36507d
+csharp_sha: 1ab81dab8c70f18093e03acfe7fb9f25836248df
+content_python_sha: a9b120cfb3a5bafafd9618b51b3f0e3a082593cf05d97dd4c7d0e4ca35f77016
+content_csharp_sha: 8d004ac7294e9c4cff00fc831d37e6b0d455a2bfd3dcc3f4763fe739cc65000a
+reason: Merged main changed only the DecInfer-07 navigation target from DecInfer-07-Sequential.ipynb
+  to the existing C# notebook DecInfer-07-Sequential-CSharp.ipynb; the prior manual
+  audit validated both notebook sides, and no pedagogical or executable DT-5 content
+  changed.
+audit_kind: manual
