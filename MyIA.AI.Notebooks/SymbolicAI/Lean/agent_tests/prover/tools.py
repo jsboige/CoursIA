@@ -30,8 +30,13 @@ from .lean_utils import (
     _LAKE_STATUS_RE,
     _OTHER_DIAGNOSTIC_RE,
     _match_lean_error_header,
+    block_declarations,
+    code_lines,
     count_real_sorries,
     find_real_sorry_lines,
+    line_starts_in_comment,
+    namespace_stack_before,
+    nearest_declaration_name,
     resolve_lake_module,
 )
 # D9 (#1453): admission of a discovered-lemma name (confirming sources,
@@ -92,6 +97,11 @@ from . import compile_policy
 # (#26364, tranche T7). Même contrat : stdlib-only, sans import relatif,
 # donc chargeable par chemin de fichier sur un runner nu.
 from . import build_check_policy
+
+# Décisions pures de l'organe d'insertion de lignes (#1453, passe 37) :
+# garde de commentaire, sonde d'environnement, lecture des diagnostics.
+# Même contrat : stdlib-only, sans import relatif.
+from . import insert_lines_policy
 
 # D17 (#1453) : l'analyse des diagnostics (corps, bornes) vit dans ``lean_utils`` -- voir ``_parse_lean_errors``.
 # D9 (#1453) : l'admission des lemmes découverts vit dans ``lemma_admission`` -- voir ``add_discovered_lemma``.
@@ -1794,7 +1804,8 @@ class TacticTools:
         path.write_text(content, encoding="utf-8")
         return path
 
-    def _build_check_or_revert(self, original_content: str, operation: str
+    def _build_check_or_revert(self, original_content: str, operation: str,
+                               parsed_errors_sink: Optional[List] = None
                                ) -> Optional[Dict]:
         """After writing, run lake build. If it fails, revert and return diagnostics.
 
@@ -1804,6 +1815,11 @@ class TacticTools:
         the LOST_PROGRESS veto, which restores the last build-verified
         content instead and snapshots both the rejected edit and, when it
         differs, the entry state (``entry_state_path``).
+
+        ``parsed_errors_sink`` (#1453, passe 37) : liste où l'organe verse
+        les diagnostics ANALYSÉS du build échoué, en entier — le verdict ne
+        porte que les huit premiers. La sonde d'environnement de
+        ``file_insert_lines`` y lit les erreurs des lignes ``#check``.
 
         La décision (quels diagnostics sont fatals, quel contenu restaurer,
         quels instantanés prendre, quelle FORME du verdict rendre) vit dans
@@ -1930,6 +1946,8 @@ class TacticTools:
         # Build failed with real errors — revert to original.
         Path(self._filepath).write_text(original_content, encoding="utf-8")
         errors = _parse_lean_errors(raw_output)  # #6790: authoritative parser
+        if parsed_errors_sink is not None:
+            parsed_errors_sink.extend(errors)
         # #1453 forensic (cycle-98): the dominant-path gap — this is the branch
         # that fired 14x invisibly on Voting L338. Bump the streak so the
         # workflow / intra-turn guards can finally see a build_check fail storm.
@@ -2187,6 +2205,23 @@ class TacticTools:
             lines = file_content.split("\n")
             if after_line < 0 or after_line > len(lines):
                 return json.dumps({"error": f"after_line {after_line} out of range [0, {len(lines)}]"})
+            # Comment guard (#1453, pass 37): a boundary inside a block
+            # comment or doc string swallows the lines, and this path has no
+            # build at all to say so. Measured on the loaded content by the
+            # single comment scanner.
+            guard = insert_lines_policy.comment_guard_refusal(
+                line_starts_in_comment(file_content), after_line, path)
+            if guard is not None:
+                if self._trace:
+                    self._trace.log(
+                        agent="TacticTools", role="comment_guard",
+                        content=f"file_insert_lines refused after L{after_line} in "
+                                f"{path}: the boundary is inside a comment",
+                        duration_s=0.01, tool_name="file_insert_lines",
+                        tool_args={"after_line": after_line, "path": path},
+                        tool_result=guard,
+                    )
+                return guard
             new_lines = content.split("\n")
             result_lines = lines[:after_line] + new_lines + lines[after_line:]
             new_content = "\n".join(result_lines)
@@ -2235,16 +2270,56 @@ class TacticTools:
             if after_line < 0 or after_line > len(lines):
                 return json.dumps({"error": f"after_line {after_line} out of range [0, {len(lines)}]"})
 
+            # Comment guard (#1453, pass 37): pass 37 inserted five "closed"
+            # blocks after line 511 of Folk.lean -- inside the doc string of
+            # the target theorem (lines 482-513). The build passed, the sorry
+            # count did not move, and none of the 192 lines was ever compiled.
+            # The boundary after after_line is measured on the current content
+            # by the single comment scanner; refused, with the nearest free
+            # line before the comment in the message.
+            guard = insert_lines_policy.comment_guard_refusal(
+                line_starts_in_comment(current), after_line,
+                Path(self._filepath).name)
+            if guard is not None:
+                if self._trace:
+                    self._trace.log(
+                        agent="TacticTools", role="comment_guard",
+                        content=f"file_insert_lines refused after L{after_line} in "
+                                f"{Path(self._filepath).name}: the boundary is inside a comment",
+                        duration_s=0.01, tool_name="file_insert_lines",
+                        tool_args={"after_line": after_line,
+                                   "lines_added": len(content.split("\n"))},
+                        tool_result=guard,
+                    )
+                return guard
+
             new_lines = content.split("\n")
             result_lines = lines[:after_line] + new_lines + lines[after_line:]
             new_file_content = "\n".join(result_lines)
+
+            # Environment probe (#1453, pass 37): the names the inserted block
+            # declares (read on the commented-blanked block, qualified by the
+            # namespace stack at the insertion point) and one witness already
+            # in the file. The file is compiled with one `#check` per name in
+            # its last lines: a build that passes with every name resolved is
+            # a build where the insertion is in the environment.
+            probe = insert_lines_policy.environment_probe(
+                block_declarations(code_lines(content),
+                                   namespace_stack_before(code_lines(current), after_line)),
+                nearest_declaration_name(code_lines(current), after_line),
+            ) if build_check else {"candidates": [], "control": None, "lines": []}
+            to_compile = new_file_content
+            probe_first_line: Optional[int] = None
+            if probe["lines"]:
+                to_compile, probe_first_line = insert_lines_policy.augmented_content(
+                    new_file_content, probe["lines"])
 
             # Sandbox snapshot (#1453 DEMO 63): same rationale as
             # file_replace_lines — capture pre-edit state so a verifier
             # crash or mid-edit exception can be reverted to a known-good
             # baseline instead of leaving the file half-inserted.
             self._ensure_sandbox_snapshot()
-            Path(self._filepath).write_text(new_file_content, encoding="utf-8")
+            Path(self._filepath).write_text(to_compile, encoding="utf-8")
 
             sorry_count = count_real_sorries(new_file_content)
             if self._trace:
@@ -2256,11 +2331,60 @@ class TacticTools:
                     tool_args={"after_line": after_line, "lines_added": len(new_lines)},
                 )
 
+            environment_check: Optional[Dict] = None
             if build_check:
-                build_err = self._build_check_or_revert(current, "file_insert_lines")
+                collected: List = []
+                build_err = self._build_check_or_revert(
+                    current, "file_insert_lines", parsed_errors_sink=collected)
+                if build_err is not None and probe["lines"]:
+                    info = insert_lines_policy.environment_verdict(
+                        collected, probe_first_line, probe)
+                    if info["retry_without_probe"]:
+                        # The probe cannot conclude (witness not resolved, or
+                        # the build failed on the probe lines alone): judge
+                        # the file by itself, without the probe. Fail open --
+                        # never a refusal on a doubtful probe.
+                        Path(self._filepath).write_text(new_file_content, encoding="utf-8")
+                        build_err = self._build_check_or_revert(current, "file_insert_lines")
+                        environment_check = {
+                            "checked": list(probe["candidates"]),
+                            "result": insert_lines_policy.INCONCLUSIVE,
+                        }
+                    else:
+                        build_err = insert_lines_policy.environment_failure_payload(
+                            build_err, probe, info, probe_first_line)
+                        environment_check = build_err["environment_check"]
+                elif probe["lines"]:
+                    # build_err is None: every `#check` of the probe resolved.
+                    environment_check = insert_lines_policy.success_environment_check(probe)
+
                 if build_err is not None:
                     build_err["insert_after_line"] = after_line
+                    if self._trace and environment_check is not None:
+                        self._trace.log(
+                            agent="TacticTools", role="environment_check",
+                            content=f"file_insert_lines after L{after_line}: probe verdict "
+                                    f"{environment_check['result']}",
+                            duration_s=0.01, tool_name="file_insert_lines",
+                            tool_result=json.dumps(environment_check, ensure_ascii=False),
+                        )
                     return json.dumps(build_err, ensure_ascii=False)
+
+                if probe["lines"] and environment_check is not None \
+                        and environment_check["result"] == insert_lines_policy.PRESENT:
+                    # The build verified the file WITH the probe lines: they
+                    # have no place on disk. Removing them cannot break a
+                    # file that compiles (all were checked before removal).
+                    Path(self._filepath).write_text(new_file_content, encoding="utf-8")
+                    if self._trace:
+                        self._trace.log(
+                            agent="TacticTools", role="environment_check",
+                            content=f"file_insert_lines after L{after_line}: "
+                                    f"{len(environment_check['checked'])} declared "
+                                    f"name(s) present in the environment",
+                            duration_s=0.01, tool_name="file_insert_lines",
+                            tool_result=json.dumps(environment_check, ensure_ascii=False),
+                        )
 
                 self._last_build_ok_content = new_file_content
                 self._last_build_ok_sorry_count = sorry_count
@@ -2274,14 +2398,17 @@ class TacticTools:
                     self._best_sorry_count = sorry_count
                     self._best_content = new_file_content
 
-            return json.dumps({
+            result_payload = {
                 "file": Path(self._filepath).name,
                 "insert_after_line": after_line,
                 "lines_added": len(new_lines),
                 "total_lines": len(result_lines),
                 "new_sorry_count": sorry_count,
                 "build_check": "passed" if build_check else "skipped",
-            }, ensure_ascii=False)
+            }
+            if environment_check is not None:
+                result_payload["environment_check"] = environment_check
+            return json.dumps(result_payload, ensure_ascii=False)
         except Exception as e:
             # Mid-edit exception: see file_replace_lines for rationale.
             try:
