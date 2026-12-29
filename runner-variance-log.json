@@ -1,27 +1,6 @@
 {
  "entries": [
   {
-   "ts": "2026-12-28T08:51:34.183121Z",
-   "runners": {
-    "myia-po-2026-wsl-1": {
-     "host": "myia-po-2026-wsl",
-     "slow": [
-      {
-       "job": "Scripts & Notebook-Tools Tests :: Lot attribution tests",
-       "duration_minutes": 2.82,
-       "pool_median_minutes": 0.5,
-       "ratio": 5.63,
-       "conclusion": "success",
-       "run_id": 52257896040,
-       "job_id": 161604346969,
-       "started_at": "2026-12-28T08:35:13Z",
-       "completed_at": "2026-12-28T08:38:02Z"
-      }
-     ]
-    }
-   }
-  },
-  {
    "ts": "2026-12-28T20:17:58.120866Z",
    "runners": {
     "myia-po-2027-linux-docker-1": {
@@ -160,6 +139,113 @@
        "job_id": 162233229812,
        "started_at": "2026-12-29T03:48:51Z",
        "completed_at": "2026-12-29T03:52:30Z"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "ts": "2026-12-29T13:56:33.986592Z",
+   "runners": {
+    "myia-po-2028-linux-docker-1": {
+     "host": "myia-po-2028-linux-docker",
+     "slow": [
+      {
+       "job": "Always-on guards :: Always-on guards -- 20 organes, 1 checkout",
+       "duration_minutes": 24.85,
+       "pool_median_minutes": 8.14,
+       "ratio": 3.05,
+       "conclusion": "success",
+       "run_id": 52530626273,
+       "job_id": 162522848638,
+       "started_at": "2026-12-29T13:27:33Z",
+       "completed_at": "2026-12-29T13:52:24Z"
+      },
+      {
+       "job": "Notebook outputs required (H.4 schema) :: Detect notebook changes (outputs-required)",
+       "duration_minutes": 2.27,
+       "pool_median_minutes": 0.67,
+       "ratio": 3.4,
+       "conclusion": "success",
+       "run_id": 52529092124,
+       "job_id": 162517607197,
+       "started_at": "2026-12-29T13:18:39Z",
+       "completed_at": "2026-12-29T13:20:55Z"
+      }
+     ]
+    },
+    "myia-ai-01-wsl-1": {
+     "host": "myia-ai-01-wsl",
+     "slow": [
+      {
+       "job": "Always-on commenters :: Always-on commenters -- 3 organes, 1 checkout",
+       "duration_minutes": 10.02,
+       "pool_median_minutes": 1.47,
+       "ratio": 6.83,
+       "conclusion": "failure",
+       "run_id": 52531260214,
+       "job_id": 162525025393,
+       "started_at": "2026-12-29T13:31:12Z",
+       "completed_at": "2026-12-29T13:41:13Z"
+      }
+     ]
+    },
+    "myia-po-2023-linux-docker-3": {
+     "host": "myia-po-2023-linux-docker",
+     "slow": [
+      {
+       "job": "Scripts & Notebook-Tools Tests :: Lot attribution tests",
+       "duration_minutes": 3.47,
+       "pool_median_minutes": 0.58,
+       "ratio": 5.94,
+       "conclusion": "success",
+       "run_id": 52534395076,
+       "job_id": 162535797190,
+       "started_at": "2026-12-29T13:49:16Z",
+       "completed_at": "2026-12-29T13:52:44Z"
+      }
+     ]
+    },
+    "myia-po-2028-linux-docker-3": {
+     "host": "myia-po-2028-linux-docker",
+     "slow": [
+      {
+       "job": "Notebook Execution Required :: Detect notebook changes",
+       "duration_minutes": 3.0,
+       "pool_median_minutes": 0.76,
+       "ratio": 3.96,
+       "conclusion": "success",
+       "run_id": 52528622308,
+       "job_id": 162516000999,
+       "started_at": "2026-12-29T13:15:55Z",
+       "completed_at": "2026-12-29T13:18:55Z"
+      },
+      {
+       "job": "Validation Matrix :: validate",
+       "duration_minutes": 2.05,
+       "pool_median_minutes": 0.62,
+       "ratio": 3.32,
+       "conclusion": "success",
+       "run_id": 52535494252,
+       "job_id": 162539949186,
+       "started_at": "2026-12-29T13:56:53Z",
+       "completed_at": "2026-12-29T13:58:56Z"
+      }
+     ]
+    },
+    "myia-po-2023-linux-docker-1": {
+     "host": "myia-po-2023-linux-docker",
+     "slow": [
+      {
+       "job": "Notebook outputs required (H.4 schema) :: Detect notebook changes (outputs-required)",
+       "duration_minutes": 2.2,
+       "pool_median_minutes": 0.67,
+       "ratio": 3.3,
+       "conclusion": "success",
+       "run_id": 52529745563,
+       "job_id": 162519894972,
+       "started_at": "2026-12-29T13:22:33Z",
+       "completed_at": "2026-12-29T13:24:45Z"
       }
      ]
     }
