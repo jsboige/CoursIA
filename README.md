@@ -571,6 +571,8 @@ CoursIA/
 
 ### Installation rapide
 
+Utilisez `python3` si la commande `python` n'existe pas.
+
 ```bash
 # 1. Cloner
 git clone https://github.com/jsboige/CoursIA.git
