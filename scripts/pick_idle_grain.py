@@ -2952,6 +2952,61 @@ def _belt_reprime_claims_delta(belt_check_nums: list[int]) -> None:
     _BELT_PRIMED_WINDOW |= set(delta)
 
 
+def _gh_pr_activity(pr_number: int) -> dict | None:
+    """Activite d'une PR (commits + commentaires), en UN appel `gh`.
+
+    Renvoie None si le transport echoue ou si la charge utile n'est pas du
+    JSON : le LECTEUR garde alors son verdict d'avant (« activite non
+    mesuree »), fail-CLOSED (#22408). La forme rendue est celle de `gh pr
+    view --json commits,comments`, identique des deux cotes.
+    """
+    try:
+        proc = subprocess.run(
+            ["gh", "pr", "view", str(pr_number), "--json", "commits,comments"],
+            capture_output=True, text=True, shell=False, encoding="utf-8",
+            errors="replace", timeout=60)
+    except Exception:  # noqa: BLE001 - le lecteur garde son chemin
+        return None
+    if proc.returncode != 0:
+        return None
+    try:
+        payload = json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        return None
+    return payload if isinstance(payload, dict) else None
+
+
+def _prs_referencing_any(numbers: list[int], cache_path: str | None,
+                          clc) -> list[int]:
+    """PRs ouvertes dont le corps reference une des issues donnees.
+
+    #24823 tranche 5 -- SUPER-ENSEMBLE de l'activite a precharger. La
+    source est l'UNION du cache des PRs ouvertes et de la liste deja en
+    memoire dans le LECTEUR : les deux peuvent differer (le cache est un
+    instantane, la memoire peut venir d'une enumeration plus recente) et
+    le LECTEUR, lui, interroge sa MEMOIRE.
+    """
+    par_num: dict[int, dict] = {}
+    for pr in (clc.open_prs_from_cache(cache_path) or []):
+        num = pr.get("number")
+        if num:
+            par_num[int(num)] = pr
+    for pr in (getattr(clc, "_OPEN_PRS_MEMO", None) or []):
+        num = pr.get("number")
+        if num:
+            par_num.setdefault(int(num), pr)
+    refs = {int(n) for n in numbers}
+    out: list[int] = []
+    for num, pr in par_num.items():
+        try:
+            cites = clc._referenced_issue_numbers(pr.get("body") or "")
+        except Exception:  # noqa: BLE001 - une PR illisible est ignoree
+            continue
+        if any(int(c) in refs for c in cites):
+            out.append(num)
+    return sorted(out)
+
+
 def _belt_pr_prefetches(numbers: list[int], lane: str | None,
                         cache_path: str | None) -> tuple[int, int]:
     """PHASE RESEAU : ce que la lecture des claims ne devra PAS demander.
@@ -3035,14 +3090,42 @@ def _belt_pr_prefetches(numbers: list[int], lane: str | None,
                         clc._fetch_pr_files(ref)
                     except Exception:  # noqa: BLE001 - repli du lecteur
                         pass           # valable.
-        # Meme doctrine pour l'ACTIVITE : un numero dont l'activite est
-        # deja prechargee n'est pas redemande (le repli unitaire de
-        # `_pr_last_lane_activity` est un `gh pr view` -- un appel de
-        # boucle, lui aussi).
-        frais = [n for n in numbers if n not in _BELT_PR_PREFETCHED]
-        activites = (clc.prefetch_claim_activity(frais, cache_path, 48.0, lane)
-                     if frais else 0)
-        _BELT_PR_PREFETCHED.update(frais)
+        # #24823 tranche 5 -- l'ACTIVITE, en SUPER-ENSEMBLE.
+        #
+        # Le LECTEUR demande l'activite des PRs ouvertes d'une lane qui
+        # detient un claim PERIME sur une issue du pool. La PREDICTION
+        # (`claim_activity_pr_numbers`) ne garantit pas qu'elle couvre le
+        # MEME ensemble : mesure du 29/12, deux PRs demandees par le
+        # lecteur n'etaient pas dans la prediction (PR #35493, lane
+        # po-2027 ; PR #35340, lane po-2024) -- l'une des deux est
+        # tombee DANS LA BOUCLE (un `gh pr view`).
+        #
+        # On prefetch donc le SUPER-ENSEMBLE PROUVABLE : toute PR ouverte
+        # dont le corps reference une issue du pool. Le LECTEUR ne peut
+        # demander que des PRs de cette forme -- `_lane_open_prs_referencing`
+        # indexe les references du CORPS de la PR -- donc ce prefetch
+        # couvre tout ce que la boucle peut demander. Cout amont borne :
+        # 25 PRs par lot GraphQL (138 PRs releve le 29/12 -> 6 lots),
+        # contre 1 lot pour la prediction (11 PRs).
+        activites = 0
+        prs_super = _prs_referencing_any(numbers, cache_path, clc)
+        if prs_super:
+            activites = clc.prefetch_pr_activity(prs_super)
+            # Les PRs que le lot n'a pas remplies : lecture unitaire ICI,
+            # en phase reseau. On ne RELIT PAS une PR deja en cache --
+            # `prefetch_pr_activity` rend 0 quand il n'y a RIEN a charger
+            # (le cas normal de la tranche d'extension : le lot amont a
+            # deja rempli le cache), et une relecture unitaire y ferait
+            # un `gh pr view` par PR -- DANS LA BOUCLE (64 mesures du
+            # 29/12, tranche 5 : c'etaient 64 PRs DEJA en cache).
+            for pr in prs_super:
+                if pr in clc._PR_ACTIVITY_CACHE:
+                    continue
+                charge = _gh_pr_activity(pr)
+                if charge is not None:
+                    clc._PR_ACTIVITY_CACHE.setdefault(pr, charge)
+                    activites += 1
+        _BELT_PR_PREFETCHED.update(numbers)
         return (len(etats), activites)
     except Exception as exc:  # noqa: BLE001 - le repli unitaire reste valable
         print(f"[22983] etats ou activite de PR non precharges "
@@ -15402,8 +15485,15 @@ def main(argv: list[str] | None = None) -> int:
         # emettait 15 `gh api graphql` (les lots de 50 aliases de
         # `_prefetch_pr_states`) et un `gh pr view` (l'activite d'une PR
         # citee par un numero hors fenetre).
+        # En mode `--belt-merge-only`, le PRIMING est saute : la fenetre
+        # lue est alors celle des claims (`belt_check_nums`). La tranche 3
+        # avait remplace l'argument par `primed_window`, qui n'existe que
+        # dans l'autre mode -- `UnboundLocalError` mesure le 29/12 par le
+        # test `test_belt_merge_only_flag_is_accepted`.
+        prefetch_numbers = (primed_window if not args.belt_merge_only
+                            else belt_check_nums)
         _belt_phase(f"PRs prechargees: "
-                    f"{_belt_pr_prefetches(primed_window, args.lane, _BELT_OPEN_PRS_CACHE)}")
+                    f"{_belt_pr_prefetches(prefetch_numbers, args.lane, _BELT_OPEN_PRS_CACHE)}")
         # #22983 -- mode STRICT : la fenetre de claims vient de l'instantane
         # local, jamais d'un sous-processus par candidat. Si l'instantane ne
         # peut pas la servir, le tapis ne complete pas a la volee : il ne
