@@ -2717,6 +2717,19 @@ def main(argv: Iterable[str] | None = None) -> int:
     return code
 
 
+def _is_platform_canary_message(message: str) -> bool:
+    """True when ``message`` is the delivery-canary verdict of rule 8.
+
+    Recognised by the emitter's fixed text (``_canary_verdict``), not by
+    prose: the ``FAIL`` form plus the ``platform did not deliver`` prefix it
+    always writes. A FAIL that merely mentions delivery elsewhere is a
+    content failure and still POSTs.
+    """
+    return message.startswith(VERDICT_FORMS["fail"]) and (
+        "platform did not deliver" in message
+    )
+
+
 def _maybe_post_check_run(args, code: int, message: str) -> None:
     """POST the verdict as a check-run if ``--post-check-run`` was given.
 
@@ -2732,8 +2745,23 @@ def _maybe_post_check_run(args, code: int, message: str) -> None:
     GitHub ANDs every same-named check, and neither re-run nor PATCH can lift
     it.  The real ``PR gate`` job leg already surfaces the DWELL message, so
     skipping the POST loses nothing.
+
+    A delivery-canary verdict (rule 8, ``_canary_verdict``: ``platform did
+    not deliver``) is the same class: a platform-state verdict, not a content
+    failure, and POSTing it writes a run-less ``PR gate`` FAIL on the head
+    (#35212) that masks any later run-backed PASS of the same head -- GitHub
+    ANDs the two, and the fold in ``dedupe_latest`` cannot lift a run-less
+    entry once GitHub has recorded it.  The job leg surfaces the message;
+    skipping the POST loses nothing and keeps the head liftable.
     """
     if not args.post_check_run:
+        return
+    if _is_platform_canary_message(message):
+        print(
+            "[pr-gate] delivery-canary verdict -- skipping check-run POST "
+            "(a platform-state verdict is not a content failure; #35212)",
+            flush=True,
+        )
         return
     if code == QUOTA_INCONCLUSIVE_CODE:
         # An INCONCLUSIVE verdict is a timer like DWELL, not a failure:

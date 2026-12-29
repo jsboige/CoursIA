@@ -1,0 +1,13 @@
+date: '2026-12-27'
+by: myia-po-2026:CoursIA-2
+python_sha: f3d06344623eb96044cb3167d91b103753f122de
+csharp_sha: de5eec940b7a90dbf90a7e0eb772a4178647be8b
+content_python_sha: 2ca7c3759c0cbc39878b9d5568c160fb8ec415b5458937cd4dc5d7a0b1e5258b
+content_csharp_sha: d19a1edc0ce2e6fbd9f54ab4a53ddc63d85eb7df0c7d724bd8ed58de24e33c6a
+rust_sha: e9e1c23aaace9294d34f74d939e93067e7c72e7f
+content_rust_sha: 761d261327a1878d81316ae55d22475ee6269a6b4fdc9bcb268159f22b07d0ed
+reason: 'Firsthand : cell 0 self-link -> Python, cell 29 self-link -> Python (Rust
+  kernel is Norvig masks, not DLX), cell 5 panic! guards -> Result + .expect and ancestors().find().to_path_buf(),
+  cell 9 header comment, README row 21 three languages; code cells 5 and 9 re-executed
+  via papermill (kernel rust, exec 2-10, 0 errors), outputs re-verified contiguous.'
+audit_kind: manual

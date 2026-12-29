@@ -28,7 +28,7 @@ from ict import measure_15k_native, recollement_15k
 
 NOTEBOOK = (
     Path(__file__).parents[2]
-    / "ICT-15-IntegratedComplexity"
+    / "ICT-11-Capstone-PhiFK"
     / "ICT-15k-RecollementMacroCells-Python.ipynb"
 )
 RESULTS = Path(__file__).parents[1] / "results" / "ict15k_native_aggregate.json"
