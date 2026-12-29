@@ -1,0 +1,98 @@
+# Conformité différentielle de SemanticKernel-14-Fort-Boyard (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Empreinte des lignes de tolérance lues à la génération : d2f950cd6db35f65
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c20_text : lignes déclarées par la spec (#35258, Tolerances, cellule 20) : réconciliation de séquences -- absent côté Rust : « [INFO] Depart du duel Pere Fouras vs Laurent Jalabert ! », « [INFO] Mot a deviner : ANTICONSTITUTIONNELLEMENT », « [INFO] Adding », « [INFO] Selected agent at index 0 (ID: 585a70d5-728c-45ae-bdd5-c54bc43ea5a8, name: Pere_Fouras) », « [INFO] Invoking agent Pere_Fouras », « [INFO] HTTP Request: POST https://api.openai.com/v1/chat/completions "HTTP/1.1 200 OK" », « [INFO] OpenAI usage: CompletionUsage(completion_tokens=82, prompt_tokens=72, total_tokens=154, completion_tokens_details=CompletionTokensDetails(accepted_prediction_tokens=0, audio_tokens=0, reasoning_tokens=0, rejected_prediction_tokens=0, text_tokens=None), prompt_tokens_details=PromptTokensDetails(audio_tokens=0, cache_write_tokens=0, cached_tokens=0, image_tokens=None, text_tokens=None)) », « [INFO] Evaluating termination criteria for 585a70d5-728c-45ae-bdd5-c54bc43ea5a8 », « [INFO] Agent 585a70d5-728c-45ae-bdd5-c54bc43ea5a8 is out of scope », « [INFO] [AuthorRole.ASSISTANT] : Voici ton indice, aventurier : », « [INFO] Selected agent at index 1 (ID: 9ecec8b4-47e9-4b50-8363-91ad6fd3ea49, name: Laurent_Jalabert) », « [INFO] Invoking agent Laurent_Jalabert », « [INFO] OpenAI usage: CompletionUsage(completion_tokens=150, prompt_tokens=245, total_tokens=395, completion_tokens_details=CompletionTokensDetails(accepted_prediction_tokens=0, audio_tokens=0, reasoning_tokens=104, rejected_prediction_tokens=0, text_tokens=None), prompt_tokens_details=PromptTokensDetails(audio_tokens=0, cache_write_tokens=0, cached_tokens=0, image_tokens=None, text_tokens=None)) », « [INFO] Evaluating termination criteria for 9ecec8b4-47e9-4b50-8363-91ad6fd3ea49 », « [INFO] Evaluated criteria for 9ecec8b4-47e9-4b50-8363-91ad6fd3ea49, should terminate: False », « [INFO] [AuthorRole.ASSISTANT] : Je ne suis pas le Père Fouras, mais Laurent Jalabert. On va procéder par questions fermées. », « [INFO] OpenAI usage: CompletionUsage(completion_tokens=115, prompt_tokens=352, total_tokens=467, completion_tokens_details=CompletionTokensDetails(accepted_prediction_tokens=0, audio_tokens=0, reasoning_tokens=44, rejected_prediction_tokens=0, text_tokens=None), prompt_tokens_details=PromptTokensDetails(audio_tokens=0, cache_write_tokens=0, cached_tokens=0, image_tokens=None, text_tokens=None)) », « [INFO] [AuthorRole.ASSISTANT] : Oui, jeune aventurier : **c’est bien un adverbe**. », « [INFO] OpenAI usage: CompletionUsage(completion_tokens=98, prompt_tokens=491, total_tokens=589, completion_tokens_details=CompletionTokensDetails(accepted_prediction_tokens=0, audio_tokens=0, reasoning_tokens=76, rejected_prediction_tokens=0, text_tokens=None), prompt_tokens_details=PromptTokensDetails(audio_tokens=0, cache_write_tokens=0, cached_tokens=0, image_tokens=None, text_tokens=None)) », « [INFO] Evaluated criteria for 9ecec8b4-47e9-4b50-8363-91ad6fd3ea49, should terminate: True », « [INFO] [AuthorRole.ASSISTANT] : Le mot est-il **« anticonstitutionnellement »** ? », « [INFO] Partie terminee ! » (32 ligne(s) retirée(s) côté Python) ; propres à Rust : aucun (0 ligne(s) retirée(s) côté Rust) ; 6 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 4 ligne(s) vide(s) côté Python, 4 côté Rust -- tolérance : absentes côté Rust -- 1 mesure de séquence
+- name: "SemanticKernel-14-Fort-Boyard"
+  family: "GenAI/SemanticKernel"
+  python: MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-14-Fort-Boyard-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-14-Fort-Boyard-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GenAI/SemanticKernel/SemanticKernel-14-Fort-Boyard-Rust.ipynb
+  measures:
+    - id: c1_text
+      description: "Sortie de la cellule 1, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 1
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 1 ne porte pas de sortie : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c6_text
+      description: "Sortie de la cellule 6, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 6 diffère du texte Python (ligne 1 : « Exercice a completer » contre « Mot choisi: None » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c12_text
+      description: "Sortie de la cellule 12, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 12 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text
+      description: "Sortie de la cellule 20 : séquence identique au jumeau Python après réconciliation des lignes déclarées (6 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#35258, Tolerances, cellule 20))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A2026\\-12\\-25\\ 13:16:28,772\\ \\[INFO\\]\\ Depart\\ du\\ duel\\ Pere\\ Fouras\\ vs\\ Laurent\\ Jalabert\\ ![ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:28,773\\ \\[INFO\\]\\ Mot\\ a\\ deviner\\ :\\ ANTICONSTITUTIONNELLEMENT[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:28,774\\ \\[INFO\\]\\ Adding\\ `1`\\ agent\\ chat\\ messages[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:28,774\\ \\[INFO\\]\\ Selected\\ agent\\ at\\ index\\ 0\\ \\(ID:\\ 585a70d5\\-728c\\-45ae\\-bdd5\\-c54bc43ea5a8,\\ name:\\ Pere_Fouras\\)[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:28,775\\ \\[INFO\\]\\ Invoking\\ agent\\ Pere_Fouras[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:31,066\\ \\[INFO\\]\\ HTTP\\ Request:\\ POST\\ https://api\\.openai\\.com/v1/chat/completions\\ \"HTTP/1\\.1\\ 200\\ OK\"[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:31,082\\ \\[INFO\\]\\ OpenAI\\ usage:\\ CompletionUsage\\(completion_tokens=82,\\ prompt_tokens=72,\\ total_tokens=154,\\ completion_tokens_details=CompletionTokensDetails\\(accepted_prediction_tokens=0,\\ audio_tokens=0,\\ reasoning_tokens=0,\\ rejected_prediction_tokens=0,\\ text_tokens=None\\),\\ prompt_tokens_details=PromptTokensDetails\\(audio_tokens=0,\\ cache_write_tokens=0,\\ cached_tokens=0,\\ image_tokens=None,\\ text_tokens=None\\)\\)[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:31,084\\ \\[INFO\\]\\ Evaluating\\ termination\\ criteria\\ for\\ 585a70d5\\-728c\\-45ae\\-bdd5\\-c54bc43ea5a8[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:31,085\\ \\[INFO\\]\\ Agent\\ 585a70d5\\-728c\\-45ae\\-bdd5\\-c54bc43ea5a8\\ is\\ out\\ of\\ scope[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:31,086\\ \\[INFO\\]\\ \\[AuthorRole\\.ASSISTANT\\]\\ :\\ Voici\\ ton\\ indice,\\ aventurier\\ :[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)(\\*\\*Mon\\ premier\\*\\*\\ est\\ le\\ contraire\\ de\\ «\\ pour\\ »\\.)[ \\t]*(?:\\r\\n|\\r|\\n)\\*\\*Mon\\ deuxième\\*\\*\\ est\\ ce\\ que\\ fait\\ un\\ joueur\\ lorsqu’il\\ marque\\ un\\ point\\.[ \\t]*(?:\\r\\n|\\r|\\n)\\*\\*Mon\\ troisième\\*\\*\\ est\\ l’ensemble\\ des\\ règles\\ fondamentales\\ d’un\\ pays\\.[ \\t]*(?:\\r\\n|\\r|\\n)\\*\\*Mon\\ tout\\*\\*\\ est\\ un\\ très\\ long\\ mot\\ français…\\ et\\ signifie\\ «\\ d’une\\ manière\\ opposée\\ à\\ la\\ Constitution\\ »\\.\\ 🗝️[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:31,087\\ \\[INFO\\]\\ Selected\\ agent\\ at\\ index\\ 1\\ \\(ID:\\ 9ecec8b4\\-47e9\\-4b50\\-8363\\-91ad6fd3ea49,\\ name:\\ Laurent_Jalabert\\)[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:31,088\\ \\[INFO\\]\\ Invoking\\ agent\\ Laurent_Jalabert[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:33,388\\ \\[INFO\\]\\ HTTP\\ Request:\\ POST\\ https://api\\.openai\\.com/v1/chat/completions\\ \"HTTP/1\\.1\\ 200\\ OK\"[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:33,391\\ \\[INFO\\]\\ OpenAI\\ usage:\\ CompletionUsage\\(completion_tokens=150,\\ prompt_tokens=245,\\ total_tokens=395,\\ completion_tokens_details=CompletionTokensDetails\\(accepted_prediction_tokens=0,\\ audio_tokens=0,\\ reasoning_tokens=104,\\ rejected_prediction_tokens=0,\\ text_tokens=None\\),\\ prompt_tokens_details=PromptTokensDetails\\(audio_tokens=0,\\ cache_write_tokens=0,\\ cached_tokens=0,\\ image_tokens=None,\\ text_tokens=None\\)\\)[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:33,393\\ \\[INFO\\]\\ Evaluating\\ termination\\ criteria\\ for\\ 9ecec8b4\\-47e9\\-4b50\\-8363\\-91ad6fd3ea49[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:33,393\\ \\[INFO\\]\\ Evaluated\\ criteria\\ for\\ 9ecec8b4\\-47e9\\-4b50\\-8363\\-91ad6fd3ea49,\\ should\\ terminate:\\ False[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:33,394\\ \\[INFO\\]\\ \\[AuthorRole\\.ASSISTANT\\]\\ :\\ Je\\ ne\\ suis\\ pas\\ le\\ Père\\ Fouras,\\ mais\\ Laurent\\ Jalabert\\.\\ On\\ va\\ procéder\\ par\\ questions\\ fermées\\.[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)\\*\\*Le\\ mot\\ à\\ deviner\\ est\\-il\\ un\\ adverbe\\ \\?\\*\\*[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:33,395\\ \\[INFO\\]\\ Selected\\ agent\\ at\\ index\\ 0\\ \\(ID:\\ 585a70d5\\-728c\\-45ae\\-bdd5\\-c54bc43ea5a8,\\ name:\\ Pere_Fouras\\)[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:33,395\\ \\[INFO\\]\\ Invoking\\ agent\\ Pere_Fouras[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:35,696\\ \\[INFO\\]\\ HTTP\\ Request:\\ POST\\ https://api\\.openai\\.com/v1/chat/completions\\ \"HTTP/1\\.1\\ 200\\ OK\"[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:35,699\\ \\[INFO\\]\\ OpenAI\\ usage:\\ CompletionUsage\\(completion_tokens=115,\\ prompt_tokens=352,\\ total_tokens=467,\\ completion_tokens_details=CompletionTokensDetails\\(accepted_prediction_tokens=0,\\ audio_tokens=0,\\ reasoning_tokens=44,\\ rejected_prediction_tokens=0,\\ text_tokens=None\\),\\ prompt_tokens_details=PromptTokensDetails\\(audio_tokens=0,\\ cache_write_tokens=0,\\ cached_tokens=0,\\ image_tokens=None,\\ text_tokens=None\\)\\)[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:35,701\\ \\[INFO\\]\\ Evaluating\\ termination\\ criteria\\ for\\ 585a70d5\\-728c\\-45ae\\-bdd5\\-c54bc43ea5a8[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:35,702\\ \\[INFO\\]\\ Agent\\ 585a70d5\\-728c\\-45ae\\-bdd5\\-c54bc43ea5a8\\ is\\ out\\ of\\ scope[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:35,703\\ \\[INFO\\]\\ \\[AuthorRole\\.ASSISTANT\\]\\ :\\ Oui,\\ jeune\\ aventurier\\ :\\ \\*\\*c’est\\ bien\\ un\\ adverbe\\*\\*\\.[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Il\\ compte\\ \\*\\*vingt\\-cinq\\ lettres\\*\\*,\\ commence\\ par\\ une\\ opposition…\\ et\\ se\\ termine\\ comme\\ une\\ manière\\ d’agir\\.\\ Mais\\ prends\\ garde\\ :\\ le\\ mot\\ est\\ si\\ long\\ qu’il\\ pourrait\\ presque\\ traverser\\ le\\ Fort\\ !\\ 🗝️[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:35,704\\ \\[INFO\\]\\ Selected\\ agent\\ at\\ index\\ 1\\ \\(ID:\\ 9ecec8b4\\-47e9\\-4b50\\-8363\\-91ad6fd3ea49,\\ name:\\ Laurent_Jalabert\\)[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:35,704\\ \\[INFO\\]\\ Invoking\\ agent\\ Laurent_Jalabert[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:37,782\\ \\[INFO\\]\\ HTTP\\ Request:\\ POST\\ https://api\\.openai\\.com/v1/chat/completions\\ \"HTTP/1\\.1\\ 200\\ OK\"[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:37,785\\ \\[INFO\\]\\ OpenAI\\ usage:\\ CompletionUsage\\(completion_tokens=98,\\ prompt_tokens=491,\\ total_tokens=589,\\ completion_tokens_details=CompletionTokensDetails\\(accepted_prediction_tokens=0,\\ audio_tokens=0,\\ reasoning_tokens=76,\\ rejected_prediction_tokens=0,\\ text_tokens=None\\),\\ prompt_tokens_details=PromptTokensDetails\\(audio_tokens=0,\\ cache_write_tokens=0,\\ cached_tokens=0,\\ image_tokens=None,\\ text_tokens=None\\)\\)[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:37,786\\ \\[INFO\\]\\ Evaluating\\ termination\\ criteria\\ for\\ 9ecec8b4\\-47e9\\-4b50\\-8363\\-91ad6fd3ea49[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:37,787\\ \\[INFO\\]\\ Evaluated\\ criteria\\ for\\ 9ecec8b4\\-47e9\\-4b50\\-8363\\-91ad6fd3ea49,\\ should\\ terminate:\\ True[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:37,787\\ \\[INFO\\]\\ \\[AuthorRole\\.ASSISTANT\\]\\ :\\ Le\\ mot\\ est\\-il\\ \\*\\*«\\ anticonstitutionnellement\\ »\\*\\*\\ \\?[ \\t]*(?:\\r\\n|\\r|\\n)2026\\-12\\-25\\ 13:16:37,788\\ \\[INFO\\]\\ Partie\\ terminee\\ ![ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "\\A[ \\t]*(?:\\r\\n|\\r|\\n)(\\*\\*Mon\\ premier\\*\\*\\ est\\ le\\ contraire\\ de\\ «\\ pour\\ »\\.)[ \\t]*(?:\\r\\n|\\r|\\n)\\*\\*Mon\\ deuxième\\*\\*\\ est\\ ce\\ que\\ fait\\ un\\ joueur\\ lorsqu’il\\ marque\\ un\\ point\\.[ \\t]*(?:\\r\\n|\\r|\\n)\\*\\*Mon\\ troisième\\*\\*\\ est\\ l’ensemble\\ des\\ règles\\ fondamentales\\ d’un\\ pays\\.[ \\t]*(?:\\r\\n|\\r|\\n)\\*\\*Mon\\ tout\\*\\*\\ est\\ un\\ très\\ long\\ mot\\ français…\\ et\\ signifie\\ «\\ d’une\\ manière\\ opposée\\ à\\ la\\ Constitution\\ »\\.\\ 🗝️[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)\\*\\*Le\\ mot\\ à\\ deviner\\ est\\-il\\ un\\ adverbe\\ \\?\\*\\*[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Il\\ compte\\ \\*\\*vingt\\-cinq\\ lettres\\*\\*,\\ commence\\ par\\ une\\ opposition…\\ et\\ se\\ termine\\ comme\\ une\\ manière\\ d’agir\\.\\ Mais\\ prends\\ garde\\ :\\ le\\ mot\\ est\\ si\\ long\\ qu’il\\ pourrait\\ presque\\ traverser\\ le\\ Fort\\ !\\ 🗝️[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c23_text
+      description: "Sortie de la cellule 23, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 23 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
