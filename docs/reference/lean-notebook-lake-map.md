@@ -117,7 +117,7 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 
 ## Notebooks compagnons qui citent un lake
 
-117 notebooks dont le kernel n'est pas Lean citent, dans leurs cellules de code, le nom d'un lake du dépôt. Ils ne passent pas par la remontée du kernel Lean : leur code désigne lui-même un lake — qu'il faut avoir construit. Celui qui en compare plusieurs en cite plusieurs ; la colonne les donne dans leur ordre d'apparition.
+118 notebooks dont le kernel n'est pas Lean citent, dans leurs cellules de code, le nom d'un lake du dépôt. Ils ne passent pas par la remontée du kernel Lean : leur code désigne lui-même un lake — qu'il faut avoir construit. Celui qui en compare plusieurs en cite plusieurs ; la colonne les donne dans leur ordre d'apparition.
 
 | Notebook | Kernel déclaré | Lake(s) cité(s) dans le code | Toolchain |
 |---|---|---|---|
@@ -173,6 +173,7 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 | `SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-CSharp.ipynb` | `.net-csharp` | `SymbolicAI/Lean/sensitivity_lean` | `v4.33.0` |
 | `SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb` | `python3` | `SymbolicAI/Lean/sensitivity_lean` | `v4.33.0` |
 | `SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python_en.ipynb` | `python3` | `SymbolicAI/Lean/sensitivity_lean` | `v4.33.0` |
+| `SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Rust.ipynb` | `rust` | `SymbolicAI/Lean/sensitivity_lean` | `v4.33.0` |
 | `SciencesCalcul/Mathematiques/Analyse/ANALYSE-10-Reflexion-Thurston-CSharp.ipynb` | `.net-csharp` | `SciencesCalcul/Mathematiques/Noeuds/knot_lean` ; `SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean` ; `GameTheory/Dynamics/dynamics_lean` ; `Probas/DecisionTheory/decision_theory_lean` ; `SciencesCalcul/Informatique/Automata/conway_lean` ; `SciencesCalcul/Mathematiques/Analyse/kls_lean` | `v4.33.0`, `v4.32.1` |
 | `SciencesCalcul/Mathematiques/Analyse/ANALYSE-10-Reflexion-Thurston-Python.ipynb` | `python3` | `SciencesCalcul/Mathematiques/Analyse/kls_lean` ; `SciencesCalcul/Mathematiques/Noeuds/knot_lean` | `v4.32.1`, `v4.33.0` |
 | `SciencesCalcul/Mathematiques/Analyse/ANALYSE-11-Synthese-Transverse-Digestions-Python.ipynb` | `python3` | `SciencesCalcul/Mathematiques/Noeuds/knot_lean` ; `SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean` ; `SciencesCalcul/Informatique/Automata/conway_lean` | `v4.33.0` |
@@ -297,7 +298,7 @@ Un `lean-toolchain` suivi qui ne pend à aucun lakefile épingle la toolchain d'
 | `SymbolicAI/Lean/finiteness_lean` | `lakefile.lean` | `v4.33.0` | non | oui | 0 | 1 |
 | `SymbolicAI/Lean/formal_logic_lean` | `lakefile.lean` | `v4.33.1` | oui | oui | 0 | 11 |
 | `SymbolicAI/Lean/mathlib_examples` | `lakefile.lean` | `v4.33.0` | oui | oui | 1 | 0 |
-| `SymbolicAI/Lean/sensitivity_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 4 | 4 |
+| `SymbolicAI/Lean/sensitivity_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 4 | 5 |
 | `SymbolicAI/Lean/tegmark_muh_lean` | `lakefile.lean` | `v4.33.0` | non | oui | 1 | 0 |
 | `SymbolicAI/Lean/torchlean_lean` | `lakefile.lean` | `v4.35.0` | oui | oui | 1 | 1 |
 | `SymbolicAI/Planners/planning_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 1 | 0 |
