@@ -1,0 +1,10 @@
+date: '2026-12-29'
+by: myia-po-2023:CoursIA
+python_sha: 5683f3e43cb526274f2caeb25688e4f4aa5269e2
+csharp_sha: c8536edc8cfcf9ac2d686d6bb7a2c00a7b12fe8f
+content_python_sha: 02b2b2715beb14a9ce88651963b82ca49587bd8fa8e3de6c565766d42774153f
+content_csharp_sha: cd858c8de336be17aa4de6ef9efe879d90a5fc3e17259c207a69b7e3ff8f8f48
+reason: Lecture des deux carnets ; comparaison des sorties des cinq graines, horizons,
+  verdict et trois conventions de codage ; pont vers les memes organes, sans independance
+  d'implementation.
+audit_kind: manual
