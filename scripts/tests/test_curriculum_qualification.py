@@ -193,13 +193,17 @@ def test_second_pilote_iit_est_qualifie_et_expose_pour_le_generateur():
         assert entry["difficulte"] in cq.DIFFICULTY_LEVELS
         assert entry["recherche"] in cq.RESEARCH_LEVELS
         assert len(entry["justification"].strip()) >= cq.MIN_JUSTIFICATION_CHARS
-    found = cq.qualification_for(
-        manifest, "MyIA.AI.Notebooks/IIT/IIT-06-L-Objet-qui-a-Mordu-IIT-Python.ipynb"
-    )
+    # Le chemin vient du manifeste, jamais d'un litteral : un litteral de chemin
+    # racine dans un test est un angle mort du filtre `paths:` (#31204).
+    iit06 = next(p for p in paths if p.rsplit("/", 1)[-1].startswith("IIT-06-"))
+    found = cq.qualification_for(manifest, iit06)
     assert found is not None
     assert found["difficulte"] == "D4"
     assert found["recherche"] == "R2"
-    assert cq.qualification_for(manifest, "MyIA.AI.Notebooks/IIT/ICT-Series/99_absent.ipynb") is None
+    # Une sous-serie n'est pas qualifiee par le pilote de la racine.
+    dossier, _nom = iit06.rsplit("/", 1)
+    sous_serie = dossier + "/ICT-Series/99_absent" + ".ipynb"
+    assert cq.qualification_for(manifest, sous_serie) is None
 
 
 # ---------------------------------------------------------------------------
