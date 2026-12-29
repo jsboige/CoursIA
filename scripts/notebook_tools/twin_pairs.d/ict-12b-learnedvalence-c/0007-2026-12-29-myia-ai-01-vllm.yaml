@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 660498ab16df2876cac4f666c248b13de19aa6fa
+csharp_sha: 3698a86b869c5b06aec05c6eff4db251d431c44f
+content_python_sha: 363cd64eccd04ea4cf48591b59c2abf0bd62ddbfb989a71b0d03a8f91ea59c0d
+content_csharp_sha: ea68d8b49ff080004b249dd0d7e3d1fcd0746270314ccf7ca059255eb213cdc1
+rust_sha: 53521c0676f90d2e0c52bd27fafd2f628c4f7651
+content_rust_sha: 8ca93181e62ef15547e7a5d4db7e4368eb31b1305c4aeb243300a19edbd73c16
+reason: 'auto:nav_filter v2 — insertion canonique added-final-pointer de [ICT-08b-LearnedValence-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/IIT/ICT-Series/ICT-08-ValenceFieldsAndAnimats/ICT-08b-LearnedValence-Python.ipynb
+  (libellé « jumeau Rust », cellules 29) ; comparée exactement au blob attesté 2e3ab3ea5c7d
+  / contenu 434224e6d584 (attestation scripts/notebook_tools/twin_pairs.d/ict-12b-learnedvalence-c/0006-2026-12-27-myia-po-2026-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
