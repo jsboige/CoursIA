@@ -11,7 +11,18 @@ name: Gource Weekly Film (scheduled)
 # $RUNNER_TEMP and is published as a GitHub Actions artifact (90 days
 # retention) -- outside the repository, per the 12/12 mandate. The weekly
 # reading of the final frame (which branches bend, which stayed flat)
-# is tracked on #31751 and reads the artifact of the latest run.
+# is tracked on #31751 and reads the artifact of the latest run. The
+# artifact carries the run id (gource-weekly-<date>-<run_id>) so two
+# renders of the same day stay apart; the reading takes the latest run.
+#
+# When the scheduled film actually lands (#35360): the GitHub scheduler
+# delivers the 05:07 UTC cron late, measured 8 h 44 to 9 h 14 after its
+# slot on 2026-12-28 (run created 14:05:07 UTC; the other CoursIA crons
+# share the delay, organ check_scheduler_liveness.py, #15332). The
+# scheduled film lands in the mid-afternoon UTC: no point waiting for it
+# in the morning. A manual dispatch is justified before ~14:30 UTC only;
+# its film carries its own run id and stays distinct from the scheduled
+# one.
 #
 # Input is guaranteed, not the byte: render-film.sh captures the log at
 # the checkout HEAD (full clone, fetch-depth 0) and renders headless
@@ -92,8 +103,13 @@ jobs:
             --allow-log-mismatch
           echo "STAMP=$stamp" >> "$GITHUB_ENV"
           # Final frame: the weekly reading (#31751) starts from it.
+          # -sseof -1 opens the film one second before the end. -update 1
+          # overwrites the output on every decoded frame, so the file
+          # ends up holding the last decoded frame; -frames:v 1 kept the
+          # first frame decoded from that point, one second before the
+          # end (#35360: 29 frames short on the 2026-12-28 film).
           ffmpeg -y -v error -sseof -1 -i "$RUNNER_TEMP/gource-weekly/gource-weekly-${stamp}.mp4" \
-            -frames:v 1 "$RUNNER_TEMP/gource-weekly/last-frame-${stamp}.png"
+            -update 1 "$RUNNER_TEMP/gource-weekly/last-frame-${stamp}.png"
           ffprobe -v error -count_frames -select_streams v:0 \
             -show_entries stream=nb_read_frames,width,height \
             -show_entries format=duration,size -of default=nw=1 \
@@ -102,7 +118,7 @@ jobs:
       - name: Publish film, log, boxes and final frame (outside the repo)
         uses: actions/upload-artifact@v4
         with:
-          name: gource-weekly-${{ env.STAMP }}
+          name: gource-weekly-${{ env.STAMP }}-${{ github.run_id }}
           path: |
             ${{ runner.temp }}/gource-weekly/gource-weekly-${{ env.STAMP }}.mp4
             ${{ runner.temp }}/gource-weekly/gource-weekly-${{ env.STAMP }}.log

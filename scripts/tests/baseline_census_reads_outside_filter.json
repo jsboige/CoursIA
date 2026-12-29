@@ -228,17 +228,17 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_prose_quantitative_claims.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/README.en.md",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/README.en.md",
       "resolution": "racine"
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_prose_quantitative_claims.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/README.md",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/README.md",
       "resolution": "racine"
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_prose_quantitative_claims.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/scripts/README.md",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/scripts/README.md",
       "resolution": "racine"
     },
     {
@@ -1293,7 +1293,7 @@
     },
     {
       "test": "scripts/tests/test_merge_ready.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lake-manifest.json",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/lake-manifest.json",
       "resolution": "racine"
     },
     {
