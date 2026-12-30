@@ -410,5 +410,108 @@ theorem factorisation_reelle_existence (p : Polynomial ℝ) (hp : p ≠ 0)
               nlinarith
   exact key p.natDegree p hp le_rfl
 
+/-! ### 4.16 (suite) — unicité des facteurs
+
+L'existence de 4.16 est livrée ci-dessus. Axler en donne l'unicité (sauf
+ordre des facteurs) par une remarque : un quadratique `x² + bx + c` de
+discriminant négatif s'écrit de façon unique `(x - z)(x - star z)`, et deux
+factorisations différentes dans `ℝ[x]` donneraient deux factorisations
+différentes dans `ℂ[x]`, ce qui contredit 4.13. Cette section formalise la
+moitié locale de l'argument : le facteur quadratique est déterminé par le
+zéro non réel, et le degré compte les facteurs. L'unicité au sens du
+multiset (ordre des facteurs) via 4.13 reste le résidu documenté. -/
+
+/-- Le quadratique `x² + b x + c` à coefficients réels, qui s'annule en un
+zéro complexe non réel `z`, a ses coefficients déterminés par `z` :
+`b = -2 Re z` et `c = ‖z‖²`. La partie imaginaire donne `b`, la partie
+réelle donne `c`. -/
+theorem quad_eval_unique {b c : ℝ} {z : ℂ} (hzi : z.im ≠ 0)
+    (hz : IsRoot ((X ^ 2 + C b * X + C c).map Complex.ofRealHom) z) :
+    b = -2 * z.re ∧ c = Complex.normSq z := by
+  rw [IsRoot.def, eval_map] at hz
+  simp only [eval₂_add, eval₂_mul, eval₂_pow, eval₂_X, eval₂_C] at hz
+  have hre := congrArg Complex.re hz
+  have him := congrArg Complex.im hz
+  have hhom : ∀ x : ℝ, Complex.ofRealHom x = (x : ℂ) := fun _ => rfl
+  simp only [pow_two, Complex.add_re, Complex.mul_re, hhom, Complex.ofReal_re,
+    Complex.ofReal_im, Complex.add_im, Complex.mul_im, Complex.zero_re,
+    Complex.zero_im] at hre him
+  have hb : b = -2 * z.re := by
+    have hfact : z.im * (2 * z.re + b) = 0 := by linarith
+    rcases mul_eq_zero.mp hfact with h | h
+    · exact absurd h hzi
+    · linarith
+  refine ⟨hb, ?_⟩
+  rw [hb] at hre
+  simp only [Complex.normSq_apply]
+  linear_combination hre
+
+/-- **Axler 4.16, unicité locale du facteur quadratique** : deux quadratiques
+à coefficients réels, qui s'annulent tous deux en un même zéro complexe
+non réel `z`, sont égaux. En contexte, les deux divisent `p` et ont un
+discriminant négatif ; la conclusion ne dépend que du zéro commun. -/
+theorem facteur_quadratique_unique {b c b' c' : ℝ} {z : ℂ} (hzi : z.im ≠ 0)
+    (hz : IsRoot ((X ^ 2 + C b * X + C c).map Complex.ofRealHom) z)
+    (hz' : IsRoot ((X ^ 2 + C b' * X + C c').map Complex.ofRealHom) z) :
+    b = b' ∧ c = c' := by
+  obtain ⟨hb, hc⟩ := quad_eval_unique hzi hz
+  obtain ⟨hb', hc'⟩ := quad_eval_unique hzi hz'
+  exact ⟨hb.trans hb'.symm, hc.trans hc'.symm⟩
+
+/-- Le produit des facteurs linéaires `x - r` a pour degré le nombre de
+facteurs, et est non nul. -/
+theorem natDegree_prod_lineaire (rs : List ℝ) :
+    ((rs.map fun r => X - C r).prod).natDegree = rs.length ∧
+      (rs.map fun r => X - C r).prod ≠ 0 := by
+  induction rs with
+  | nil => simp
+  | cons r rs ih =>
+    obtain ⟨ihdeg, ihne⟩ := ih
+    refine ⟨?_, ?_⟩
+    · rw [List.map_cons, List.prod_cons, natDegree_mul (X_sub_C_ne_zero r) ihne,
+        natDegree_X_sub_C, ihdeg, List.length_cons]
+      omega
+    · exact mul_ne_zero (X_sub_C_ne_zero r) ihne
+
+/-- Le produit des facteurs quadratiques moniques `x² + b x + c` a pour degré
+deux fois le nombre de facteurs, et est non nul. -/
+theorem natDegree_prod_quadratique (qs : List (ℝ × ℝ)) :
+    ((qs.map fun (bc : ℝ × ℝ) => X ^ 2 + C bc.1 * X + C bc.2).prod).natDegree
+        = 2 * qs.length ∧
+      (qs.map fun (bc : ℝ × ℝ) => X ^ 2 + C bc.1 * X + C bc.2).prod ≠ 0 := by
+  induction qs with
+  | nil => simp
+  | cons head tail ih =>
+    obtain ⟨b, c⟩ := head
+    obtain ⟨ihdeg, ihne⟩ := ih
+    have hdeg2 : (X ^ 2 + C b * X + C c).natDegree = 2 := by compute_degree!
+    have hne : (X ^ 2 + C b * X + C c) ≠ 0 := by
+      intro h; rw [h] at hdeg2; simp at hdeg2
+    refine ⟨?_, ?_⟩
+    · rw [List.map_cons, List.prod_cons, natDegree_mul hne ihne, hdeg2, ihdeg,
+        List.length_cons]; ring
+    · exact mul_ne_zero hne ihne
+
+/-- **Axler 4.16, comptage des facteurs** : dans la factorisation réelle de
+`p`, le degré de `p` est le nombre de facteurs linéaires plus deux fois le
+nombre de facteurs quadratiques. Le degré détermine donc le nombre de
+facteurs de chaque type. -/
+theorem deg_factorisation_reelle (p : Polynomial ℝ) (hp : p ≠ 0)
+    (_hpdeg : p.degree ≠ 0) :
+    ∃ (a : ℝ) (rs : List ℝ) (qs : List (ℝ × ℝ)),
+      p = C a * (rs.map fun r => X - C r).prod
+        * (qs.map fun bc => X ^ 2 + C bc.1 * X + C bc.2).prod
+      ∧ (∀ bc ∈ qs, bc.1 ^ 2 - 4 * bc.2 < 0)
+      ∧ p.natDegree = rs.length + 2 * qs.length := by
+  obtain ⟨a, rs, qs, hfac, hdisc⟩ := factorisation_reelle_existence p hp _hpdeg
+  refine ⟨a, rs, qs, hfac, hdisc, ?_⟩
+  have ha : a ≠ 0 := by
+    intro h; rw [h] at hfac; simp at hfac; exact hp hfac
+  obtain ⟨hlin, hlinne⟩ := natDegree_prod_lineaire rs
+  obtain ⟨hquad, hquadne⟩ := natDegree_prod_quadratique qs
+  rw [hfac, natDegree_mul (mul_ne_zero (C_ne_zero.mpr ha) hlinne) hquadne,
+    natDegree_mul (C_ne_zero.mpr ha) hlinne, natDegree_C, hlin, hquad]
+  ring
+
 end
 end Linear
