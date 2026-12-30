@@ -117,7 +117,7 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 
 ## Notebooks compagnons qui citent un lake
 
-121 notebooks dont le kernel n'est pas Lean citent, dans leurs cellules de code, le nom d'un lake du dépôt. Ils ne passent pas par la remontée du kernel Lean : leur code désigne lui-même un lake — qu'il faut avoir construit. Celui qui en compare plusieurs en cite plusieurs ; la colonne les donne dans leur ordre d'apparition.
+122 notebooks dont le kernel n'est pas Lean citent, dans leurs cellules de code, le nom d'un lake du dépôt. Ils ne passent pas par la remontée du kernel Lean : leur code désigne lui-même un lake — qu'il faut avoir construit. Celui qui en compare plusieurs en cite plusieurs ; la colonne les donne dans leur ordre d'apparition.
 
 | Notebook | Kernel déclaré | Lake(s) cité(s) dans le code | Toolchain |
 |---|---|---|---|
@@ -151,6 +151,7 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 | `GameTheory/SocialChoice/ChoixSocial-06b-Mobius-Coalitions-Lean-Rust.ipynb` | `rust` | `GameTheory/game_theory_lean` | `v4.33.0` |
 | `IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb` | `.net-csharp` | `SciencesCalcul/Informatique/Automata/conway_lean` | `v4.33.0` |
 | `IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb` | `python3` | `SciencesCalcul/Informatique/Automata/conway_lean` | `v4.33.0` |
+| `IIT/ICT-Series/ICT-01-UniverselFragile-Rust.ipynb` | `rust` | `SciencesCalcul/Informatique/Automata/conway_lean` | `v4.33.0` |
 | `IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb` | `python3` | `SciencesCalcul/Informatique/Automata/conway_lean` | `v4.33.0` |
 | `IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb` | `python3` | `SciencesCalcul/Mathematiques/Noeuds/knot_lean` | `v4.33.0` |
 | `SciencesCalcul/Informatique/Automata/GOL-01-Regles-Vie-Lean-Python.ipynb` | `python3-lean` | `SciencesCalcul/Informatique/Automata/conway_lean` | `v4.33.0` |
@@ -272,7 +273,7 @@ Un `lean-toolchain` suivi qui ne pend à aucun lakefile épingle la toolchain d'
 | `Probas/Applications/Percolation/percolation_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 4 | 0 |
 | `Probas/DecisionTheory/decision_theory_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 3 | 1 |
 | `QuantConnect/kelly_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 1 | 0 |
-| `SciencesCalcul/Informatique/Automata/conway_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 6 | 18 |
+| `SciencesCalcul/Informatique/Automata/conway_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 6 | 19 |
 | `SciencesCalcul/Informatique/Complexity/busybeaver_lean` | `lakefile.lean` | `v4.35.0` | oui | oui | 0 | 2 |
 | `SciencesCalcul/Informatique/Complexity/covering_lean` | `lakefile.lean` | `v4.35.0-rc3` | oui | oui | 0 | 2 |
 | `SciencesCalcul/Informatique/Complexity/nf_bb_lean` | `lakefile.lean` | `v4.35.0` | oui | oui | 0 | 0 |

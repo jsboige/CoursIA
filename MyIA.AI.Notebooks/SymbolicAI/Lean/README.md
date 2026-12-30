@@ -431,7 +431,7 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 | 46 | [Lean-46-Conjecture-De-Vaught-Python](Lean-46-Conjecture-De-Vaught-Python.ipynb) | 7 | 3 | **NOUVEAU** (kernel `python3`) |
 | 47 | [Lean-47-Ultrafiltres-Tao-Sheydvasser-Python](Lean-47-Ultrafiltres-Tao-Sheydvasser-Python.ipynb) | 9 | 3 | **NOUVEAU** (kernel `python3`) |
 | 48 | [Lean-48-MORPH-Compilateur-De-Proofs-Lean-Python](Lean-48-MORPH-Compilateur-De-Proofs-Lean-Python.ipynb) | 13 | 3 | **NOUVEAU** (kernel `python3`) |
-| 49 | [Lean-49-Compacite-Premier-Ordre-Python](Lean-49-Compacite-Premier-Ordre-Python.ipynb) | 9 | 3 | **NOUVEAU** (kernel `python3`, lake `compactness_lean`) |
+| 49 | [Lean-49-Compacite-Premier-Ordre-Python](Lean-49-Compacite-Premier-Ordre-Python.ipynb) | 10 | 3 | **NOUVEAU** (kernel `python3`, lake `compactness_lean`) |
 | LINEAR-01 | [LINEAR-01-Espaces-Vectoriels-Lean](../../SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb) | 10 | 0 | **NOUVEAU** (kernel `lean4-wsl-linear`, lake `linear_lean`) |
 | LINEAR-02 | [LINEAR-02-Applications-Lineaires-Lean](../../SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb) | 9 | 0 | **NOUVEAU** (kernel `lean4-wsl-linear`, lake `linear_lean`) |
 
