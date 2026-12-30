@@ -1,22 +1,13 @@
+---
+paths: "{.claude/rules/**,docs/reference/harness-rules-detail.md,docs/reference/claude-code-config.md}"
+---
+
 # Harness hygiene — info à 3 tiers, harnais succinct
 
 S'applique à **tous les agents** du cluster CoursIA (workers `po-*` + coordinateur ai-01). Source : mandat user 2026-06-01 — citation verbatim et renvois dans [le détail](../../docs/reference/harness-rules-detail.md#harness-hygiene).
 
-## Règle HARD — 3 tiers d'information
+**Corps de la règle (descendu le 29/12) :** [harness-rules-detail.md §Harness hygiene](../../docs/reference/harness-rules-detail.md#harness-hygiene) — les trois tiers d'information, les anti-patterns interdits, la discipline de consolidation.
 
-| Tier | Support | Contenu | Discipline |
-|------|---------|---------|------------|
-| **Harnais** (auto-loaded chaque session) | `CLAUDE.md`, `.claude/rules/*.md`, `MEMORY.md` per-machine | Règles durables + **pointeurs succincts** vers `docs/` | **Succinct.** Référence, ne détaille pas. |
-| **Doc pérenne** | `docs/<theme>.md` | Détail durable (procédures, état vérifié, leçons consolidées, inventaires de référence) | Référencé **succinctement** depuis le harnais. |
-| **Éphémère** | Dashboard RooSync workspace | État de cycle, logs de coordination, rapports de session, dispatches | **Jamais** dans le harnais ni dans un fichier du repo. |
+**Précis :** l'information vit à **trois tiers** — harnais (règles durables + renvois), `docs/` (détail pérenne), dashboard RooSync (éphémère) ; un rapport de cycle ne vit **jamais** dans le harnais ni dans un fichier du dépôt, et **préserver avant de réduire** : on cite la cible avant de tronquer la source.
 
-## Anti-patterns interdits
-
-- **Gonfler le harnais** avec des logs de cycle datés, des numéros de PR mergées, des SHA — ça vit sur le **dashboard**, pas dans `MEMORY.md` ni `CLAUDE.md`.
-- Créer un fichier `*_REPORT.md` / `*_AUDIT.md` / `*_COORDINATION.md` / `*_STATUS.md` dans le repo (rapport = dashboard).
-- Dupliquer dans `MEMORY.md` / `CLAUDE.md` un détail qui a (ou devrait avoir) sa place dans `docs/`.
-- Recréer des dizaines de `feedback_*.md` locaux : une leçon cross-machine va dans `CLAUDE.md` / `rules` / `docs`.
-
-## Discipline de consolidation (avant d'ajouter au harnais)
-
-Quatre étapes, dans [le détail](../../docs/reference/harness-rules-detail.md#harness-hygiene) : durable ou éphémère ; détail ou règle ; changement normatif et substantiel (PR + sign-off user, CLAUDE.md §A) ; **préserver avant de réduire** (CLAUDE.md global « Consolider != Archiver »).
+Chargement à la demande : décision de harnais de la campagne d'amincissement #29600 (sign-off du mainteneur du 29/12). Le corps descendu est identique, mot pour mot, à celui que la règle portait avant ; seule l'injection automatique cesse.

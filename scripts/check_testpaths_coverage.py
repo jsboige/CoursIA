@@ -360,8 +360,9 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         "MyIA.AI.Notebooks/SymbolicAI/Lean/tests",
         # Tests co-localises avec du code (gateway), motif test-cwd sans
         # testpath : ni dans pytest.ini ni dir, cibles-fichier seules.
-        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_policy_iteration_core.py",
-        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_value_iteration_core.py",
+        # #35056 : les deux suites de services ont été remplacées par un
+        # témoin unique du point de terminaison embarqué dans RL-05.
+        "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_notebook_endpoint.py",
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py",
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_02_notebook_endpoint.py",
         # #25366 T4 : quatre fichiers de test qu'aucune jambe ne collectait,
@@ -447,6 +448,11 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
     # sudoku dans la PR qui l'ajoute. La déclaration avait été différée parce que
     # CE fichier était alors tenu par la PR ouverte #31974 ; celle-ci a fusionné
     # le 2026-12-15, l'écart se referme ici. Plancher mesuré sur les dix cibles.
+    # #27214 tranche 2 : `test_frontier_v2.py` (44 tests, invariants de
+    # definition du protocole v2) rejoint la jambe sudoku dans la PR qui
+    # l'ajoute ; sa cible est declaree ici le jour meme. Mesure du
+    # 2026-12-29 sur les quinze cibles : 566 tests collectes ; plancher
+    # 566.
     # #32086 : `test_recipe_trace_bridge.py` (13 tests) rejoint la jambe sudoku
     # dans la PR qui l'ajoute. Sa déclaration avait été différée parce que CE
     # fichier était alors tenu par la PR ouverte #32206 ; celle-ci a fusionné
@@ -455,6 +461,7 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
     ".github/workflows/sudoku-tests.yml": [
         "MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_ecarts_27533.py",
+        "MyIA.AI.Notebooks/Sudoku/tests/test_frontier_v2.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_inference_trace.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_path_profile.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_rule_class_coverage.py",

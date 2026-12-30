@@ -41,6 +41,7 @@ Ou via pytest :
     pytest scripts/lean/tests/test_lean_exec.py
 """
 
+import base64
 import json
 import os
 import shutil
@@ -1353,6 +1354,24 @@ def test_backend_no_lake_root_runs_native_without_pin():
         assert _registry(state) == {}
 
 
+def _charge_base64_du_prefixe(shell: str) -> str:
+    """Decode la charge base64 transportee par le prefixe Git (#35443).
+
+    Le prefixe a la forme ``printf %s '<base64>' | base64 -d > <fichier>
+    && . <fichier> && ...`` : on relit la charge et on la decode, parce que
+    `wsl.exe` fait evaluer l'argv par un shell de l'invite AVANT le
+    `bash -lc` vise -- une affirmation portee sur la chaine brute ne
+    verrait pas le corps du helper, qui vit dans la charge.
+    """
+    marqueur = "printf %s '"
+    debut = shell.find(marqueur)
+    assert debut >= 0, shell
+    fin = shell.find("' | base64 -d", debut)
+    assert fin > debut, shell
+    charge = shell[debut + len(marqueur):fin]
+    return base64.b64decode(charge).decode("utf-8")
+
+
 def test_wsl_path_mangling_and_translation_form(monkeypatch):
     """Forme pure de la traduction WSL : tout appel d'outil Linux passe par
     bash -lc (l'argv direct de wsl.exe mange les backslashes, mesure
@@ -1379,11 +1398,42 @@ def test_wsl_path_mangling_and_translation_form(monkeypatch):
         assert cmd[4:7] == ["bash", "-lc", cmd[6]]
         shell = cmd[6]
         assert shell.startswith("export LEAN_NUM_THREADS=3;"), shell
+        # #35443 -- la declaration Git est BORNEE : le joker `*` est retire,
+        # et la source unique est `git_safe_directory.sh`, TRANSPORTEe dans
+        # la commande (le shell invite n'a pas forcement le depot sur son
+        # disque). Le transport est en base64 : `wsl.exe` fait evaluer
+        # l'argv par un shell de l'invite AVANT le `bash -lc` vise, donc
+        # un corps de shell brut (backticks, `$(...)`) y serait developpe
+        # par le shell de l'hote. Les affirmations portent donc sur la
+        # charge DECODEE, pas sur la chaine brute.
+        charge = _charge_base64_du_prefixe(shell)
+        assert "GIT_CONFIG_VALUE_0='*'" not in charge, charge
+        assert "GIT_CONFIG_KEY_0=safe.directory" in charge, charge
+        assert "coursia_git_safe_directory /mnt/c/dev/proj" in shell, shell
         assert "'a b.olean'" in shell, shell  # espace = shlex.quote
         assert shell.endswith("lake build --out 'a b.olean'"), shell
-        # Sans threads declares : pas d'export prepended.
+        # Sans threads, la parade Git reste limitee au shell de lancement.
         cmd2, _ = le.backend_command(["lake", "build"], "wsl", {})
-        assert cmd2[6] == "lake build", cmd2[6]
+        assert cmd2[6].endswith("lake build"), cmd2[6]
+        assert _charge_base64_du_prefixe(cmd2[6]).startswith(
+            "#!/usr/bin/env bash"), cmd2[6]
+        # La source unique est un fichier du depot, partage par les DEUX
+        # appelants qui lancent Git dans le depot.
+        lean_dir = Path(le.__file__).resolve().parent
+        helper = lean_dir / "git_safe_directory.sh"
+        assert helper.is_file(), str(helper)
+        corps = helper.read_text(encoding="utf-8")
+        assert "coursia_git_safe_directory()" in corps, corps
+        assert "git_safe_directory.sh" in (
+            lean_dir / "setup_shared_mathlib.sh").read_text(encoding="utf-8")
+        # Les deux autres lanceurs ne portent plus d'export : le Hopf
+        # travaille hors depot (`/home/jesse`), et l'import natif ne lance
+        # aucun Git.
+        for source in (
+            lean_dir / "setup_native_lean4_import.py",
+            lean_dir.parent / "notebook_tools" / "hopf_s6_reproduction.py",
+        ):
+            assert "safe.directory" not in source.read_text(encoding="utf-8"), str(source)
         # Backend natif : pas de traduction du tout.
         cmd3, env3 = le.backend_command(
             ["lake", "build"], "native", {"LEAN_NUM_THREADS": "3"})
@@ -2297,6 +2347,44 @@ def test_un_bond_de_l_horloge_n_expire_pas_un_run_sain(
         f"le run a expire alors que le timeout est de 10 s : {res}")
     assert res["status"] == "ok", res
     assert res["duration_s"] >= 1.0, res["duration_s"]
+
+
+@pytest.mark.skipif(
+    os.name == "nt",
+    reason="le chemin du depot est forme Windows : le test bash "
+           "s'exerce sous POSIX (temoin mesure en WSL)")
+def test_le_helper_nomme_la_racine_du_depot_et_pas_un_joker(tmp_path):
+    """#35443 -- la declaration nomme la RACINE du depot, jamais un joker.
+
+    Temoin : un depot factice (un `.git` vide) sous un repertoire de
+    travail. La declaration doit pointer CE repertoire ; hors de tout
+    depot, elle ne doit rien declarer du tout.
+    """
+    helper = Path(le.__file__).resolve().parent / "git_safe_directory.sh"
+    assert helper.is_file(), str(helper)
+    bash = shutil.which("bash")
+    if not bash:
+        pytest.skip("bash absent de l'image")
+    projet = tmp_path / "projet"
+    (projet / ".git").mkdir(parents=True)
+    hors = tmp_path / "hors_depot"
+    hors.mkdir()
+
+    def _declarations(repertoire):
+        script = (
+            f'. "{helper}"\n'
+            f'coursia_git_safe_directory "{repertoire}"\n'
+            'echo "$GIT_CONFIG_COUNT|$GIT_CONFIG_KEY_0|$GIT_CONFIG_VALUE_0"\n'
+        )
+        out = subprocess.run([bash, "-c", script], capture_output=True,
+                             text=True, encoding="utf-8", errors="replace",
+                             timeout=60)
+        assert out.returncode == 0, out.stderr
+        return out.stdout.strip()
+
+    assert _declarations(projet) == f"1|safe.directory|{projet}"
+    # Hors de tout depot : aucune declaration (pas de joker non plus).
+    assert _declarations(hors) == "||"
 
 
 # ---------------------------------------------------------------------------

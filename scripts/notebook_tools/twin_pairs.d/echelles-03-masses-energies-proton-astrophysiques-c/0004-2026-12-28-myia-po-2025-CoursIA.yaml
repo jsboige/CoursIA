@@ -1,0 +1,9 @@
+date: '2026-12-28'
+by: myia-po-2025:CoursIA
+python_sha: 6a72aed04641242cad01428e4db9e5e7fb3d4619
+csharp_sha: 78d2e26da0f660de0e1a68c13356dc1eb0940a4a
+content_python_sha: 07b27a9bf722f97ab10c14a68e5e00541642e6e650bd06ab0f04d4ea14f1c16d
+content_csharp_sha: 46fa4ae5a3c8d1e375c44cb4b448fc9785e7410ca6c44848862edd41e9c1fcf5
+reason: 'Prose seule (redressement de densite #13410 du 28/12) : cellules de code
+  et sorties inchangees'
+audit_kind: measured
