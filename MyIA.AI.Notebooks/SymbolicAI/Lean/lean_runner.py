@@ -102,6 +102,7 @@ class LeanRunner:
         timeout: int = 30,
         backend: Literal["subprocess", "wsl", "leandojo", "auto"] = "subprocess",
         wsl_project_dir: Optional[str] = None,
+        project_dir: Optional[str] = None,
     ):
         """
         Initialize the Lean runner.
@@ -113,12 +114,24 @@ class LeanRunner:
             wsl_project_dir: WSL path to the lake project providing the Init
                 prelude context for the `repl` (default: notebook_context).
                 Required for numeric literals to resolve through OfNat.
+            project_dir: Local Lake project used by the subprocess backend.
+                When provided, snippets run through `lake env lean --stdin` from
+                this directory so project dependencies such as Mathlib resolve.
         """
         self.timeout = timeout
         self._temp_dir = None
         self._wsl_kernel = None
         self._leandojo_repo = None
         self.wsl_project_dir = wsl_project_dir or self.DEFAULT_WSL_PROJECT_DIR
+        self.project_dir = Path(project_dir).expanduser().resolve() if project_dir else None
+
+        if self.project_dir is not None and not (
+            (self.project_dir / "lakefile.lean").is_file()
+            or (self.project_dir / "lakefile.toml").is_file()
+        ):
+            raise FileNotFoundError(
+                f"Lake project not found: {self.project_dir}"
+            )
 
         # Select backend
         if backend == "auto":
@@ -333,20 +346,28 @@ class LeanRunner:
             return self._run_leandojo(code)
 
     def _run_subprocess(self, code: str, filename: str) -> LeanResult:
-        """Execute Lean code via subprocess."""
-        # Create temp directory if needed
-        if self._temp_dir is None:
-            self._temp_dir = tempfile.mkdtemp(prefix="lean_runner_")
+        """Execute Lean code directly or in a configured Lake project."""
+        if self.project_dir is not None:
+            command = ["lake", "env", "lean", "--stdin"]
+            cwd = self.project_dir
+            input_code = code
+        else:
+            # Preserve standalone execution for callers without a Lake project.
+            if self._temp_dir is None:
+                self._temp_dir = tempfile.mkdtemp(prefix="lean_runner_")
 
-        # Write code to temp file
-        file_path = Path(self._temp_dir) / filename
-        file_path.write_text(code, encoding="utf-8")
+            file_path = Path(self._temp_dir) / filename
+            file_path.write_text(code, encoding="utf-8")
+            command = [self.lean_path, str(file_path)]
+            cwd = self._temp_dir
+            input_code = None
 
         try:
             result = subprocess.run(
-                [self.lean_path, str(file_path)],
+                command,
+                input=input_code,
                 capture_output=True, text=True, encoding="utf-8", errors="replace",
-                timeout=self.timeout, cwd=self._temp_dir
+                timeout=self.timeout, cwd=cwd
             )
 
             # IMPORTANT: Lean outputs errors to stdout, not stderr!
@@ -1258,21 +1279,31 @@ class ProofVerifier:
     - Feedback structure pour le LLM
     """
     
-    def __init__(self, backend: str = "auto", timeout: int = 30):
+    def __init__(
+        self,
+        backend: str = "auto",
+        timeout: int = 30,
+        project_dir: Optional[str] = None,
+    ):
         """
         Initialise le verificateur.
-        
+
         Args:
             backend: Backend LeanRunner ("subprocess", "wsl", "leandojo", "auto")
             timeout: Timeout en secondes pour la verification
+            project_dir: Projet Lake local utilise pour resoudre les dependances
         """
         self.backend = backend
         self.timeout = timeout
-        
+
         # Initialiser LeanRunner
         try:
             # LeanRunner is defined above in this module
-            self.runner = LeanRunner(backend=backend, timeout=timeout)
+            self.runner = LeanRunner(
+                backend=backend,
+                timeout=timeout,
+                project_dir=project_dir,
+            )
             self.available = True
             print(f"LeanRunner initialise (backend: {self.runner.backend.value})")
         except Exception as e:
