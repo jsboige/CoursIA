@@ -334,6 +334,7 @@ Les versions diffèrent d'un carnet à l'autre : la table constate ce que les ca
 - [rust-ecosystem-map.md](rust-ecosystem-map.md) — correspondance bibliothèques → crates (pli 1)
 - [dotnet-ecosystem-map.md](dotnet-ecosystem-map.md) — correspondance bibliothèques Python → paquets NuGet, qualification, et forme de l'accrétion « from scratch » ([#34786](https://github.com/jsboige/CoursIA/issues/34786))
 - [MyIA.AI.Notebooks/Config/rust/myia_nb](../../MyIA.AI.Notebooks/Config/rust/myia_nb/README.md) — la crate d'aide partagée : API, `:dep`, migration (§ 3 bis)
+- [MyIA.AI.Notebooks/Config/rust/myia_pyphi](../../MyIA.AI.Notebooks/Config/rust/myia_pyphi/README.md) — PyPhi 1.2.0 en Rust, pour les jumeaux de la série IIT ; crate à part, sous GPL
 - [kernels-runtime.md § Rust](kernels-runtime.md#rust-notebooks-rust-via-evcxr) — toolchain, exécution, papermill, CI, suffixe et kernelspec (pli 0)
 - [scripts-reference.md](scripts-reference.md) — les organes de conformité différentielle et de parité
 - Epic [Parité Rust #26510](https://github.com/jsboige/CoursIA/issues/26510) · Pli 3 [#27098](https://github.com/jsboige/CoursIA/issues/27098)

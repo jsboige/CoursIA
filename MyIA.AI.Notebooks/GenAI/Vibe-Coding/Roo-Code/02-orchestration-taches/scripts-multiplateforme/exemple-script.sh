@@ -212,6 +212,17 @@ get_file_type() {
     echo "Autres"
 }
 
+# Date de modification d'un fichier, au format de `date`. L'horodatage se lit par stat :
+# sur les anciens macOS, `date -r` attend des secondes et non un fichier.
+format_file_date() {
+    local epoch
+    if epoch=$(stat -c %Y "$1" 2>/dev/null); then
+        date -d "@$epoch" "$2"                  # GNU (Linux, Git bash)
+    else
+        date -r "$(stat -f %m "$1")" "$2"       # BSD (macOS)
+    fi
+}
+
 # Fonction pour organiser les fichiers
 organize_files() {
     local source_path="$1"
@@ -250,9 +261,9 @@ organize_files() {
         local filename=$(basename "$file")
         local extension=$(get_file_extension_without_dot "$filename")
         local file_type=$(get_file_type "$extension")
-        local file_date=$(date -r "$file" "+%Y-%m-%d")
-        local year=$(date -r "$file" "+%Y")
-        local month=$(date -r "$file" "+%m - %B")
+        local file_date=$(format_file_date "$file" "+%Y-%m-%d")
+        local year=$(format_file_date "$file" "+%Y")
+        local month=$(format_file_date "$file" "+%m - %B")
         local first_letter=$(echo "${filename:0:1}" | tr '[:lower:]' '[:upper:]')
         
         # Déterminer le dossier de destination selon le critère

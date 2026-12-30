@@ -1,7 +1,7 @@
 notebook,cell_id,cell_type,src_lang,src_hash,text_fr,text_en,text_es,text_ar,text_fa,text_zh,text_ru,text_pt,hash_fr,hash_en,hash_es,hash_ar,hash_fa,hash_zh,hash_ru,hash_pt,src_hash_en,src_hash_es,src_hash_ar,src_hash_fa,src_hash_zh,src_hash_ru,src_hash_pt,translate_policy
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-000,markdown,fr,d72717347912c137,"# ICT-01 — Universel, fragile : la consécration du substrat témoin
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-000,markdown,fr,7a8197bb8e50642b,"# ICT-01 — Universel, fragile : le substrat témoin au palier 0
 
-> **Série ICT** (Integrated Causal Trajectories) — capstone de la **strate 0**. Le Jeu de la Vie de Conway (règle **B3/S23**) sert ici de *substrat témoin* particulièrement transparent, parmi les différents substrats étudiés dans la série. Ce carnet rapproche son universalité **citée**, la sensibilité de certaines configurations **mesurée**, et une égalité entre évolutions formelles **établie en Lean**, dont il lit le statut sans rejouer le build.
+> **Série ICT** (Integrated Causal Trajectories) — **palier 0 / socle introductif**. Le Jeu de la Vie de Conway (règle **B3/S23**) sert ici de *substrat témoin* particulièrement transparent, parmi les différents substrats étudiés dans la série. Ce carnet d'ouverture en donne l'intuition et rapproche son universalité **citée**, la sensibilité de certaines configurations **calculée sur place**, et une égalité entre évolutions formelles **établie en Lean**, dont il lit le statut sans rejouer le build. Tout ce que le carnet mesure l'est par les organes du dépôt (`ict.life`, porté inline) ; les instruments plus quantitatifs vivent à leur place dans les carnets en aval : ICT-33 (batterie de collisions), ICT-32 (émergence causale) et ICT-31 (contraste des substrats).
 
 Trois visages, trois statuts épistémiques distincts, et c'est le sujet du carnet :
 
@@ -9,25 +9,25 @@ Trois visages, trois statuts épistémiques distincts, et c'est le sujet du carn
 |---|---|---|
 | **Certifié** | *établi dans le modèle formel* — statut lu ici, build non rejoué | `evolveHashlifeFastAtN_correct_uncond` : égalité des évolutions Lean ; déclaration et `sorry` inspectés par l'organe du dépôt (§2) ; calibration distincte |
 | **Universel** | *cité* | Théorème (Cook 2004 pour la règle 110 ; constructions GOL) — jamais re-prouvé ici (§3) |
-| **Fragile** | *mesuré sur des configurations* | Deux collisions d'ICT-33 comparées ici (§4) |
+| **Fragile** | *calculé sur place, sur deux collisions* | Même masse, destins opposés : `GliderCollision` et `CollisionOutcome` au palier 0 (§4) ; la batterie complète appartient à ICT-33 |
 
 **Plan** :
 
-1. Pourquoi la strate 0 — le substrat avant toute abstraction ;
+1. Pourquoi le palier 0 — le substrat avant toute abstraction ;
 2. Le **statut du certificat, lu** — calibration canonique rejouée, déclaration et `sorry` inspectés par les organes du dépôt ;
 3. **L'universalité, citée et située** — ce que le théorème dit, ce que le carnet mesure à côté (le glider comme particule d'information) ;
-4. **La fragilité, mesurée** — le contraste des collisions : mêmes masses, destins opposés ;
-5. La **lecture émergence** sur le substrat certifié (consomme ICT-32) ;
-6. Le **témoin parmi les substrats** — pourquoi le GOL et pas un autre (consomme ICT-31) ;
+4. **La fragilité, calculée sur place** — deux gliders de même masse, deux destins opposés ;
+5. **L'intuition des coordonnées causales** — regrouper par destin ou par population : un comptage, sans mesure d'information ;
+6. **Le témoin parmi les substrats** — pourquoi le GOL, et où la comparaison est instrumentée ;
 7. Synthèse — les trois faces du témoin, et la suite de la série.
 
-**Organes** : `ict.life` et `ict.causal_emergence` portés inline (BCL seule, aucun NuGet). **Notebook pédagogique** : des exercices jalonnent le texte.
+**Organes** : `ict.life` porté inline (BCL seule, aucun NuGet). **Notebook pédagogique** : des exercices jalonnent le texte.
 
-**Navigation** : [Index](README.md) | Suivant dans la série : [ICT-02 — Trajectoires de $\Phi$](ICT-02-PhiTrajectories-CSharp.ipynb) · Parents de la strate : [ICT-Life](ICT-Life-SubstratCertifie-Python.ipynb) · [ICT-31](ICT-31-ContrasteTroisSubstrats-Python.ipynb) · [ICT-32](ICT-32-StratificationCausaleLife-Python.ipynb) · ICT-33
+**Navigation** : [Index](README.md) | Suivant dans la série : [ICT-02 — Trajectoires de $\Phi$](ICT-02-PhiTrajectories-CSharp.ipynb) | Matériau phase-zero : [ICT-Life](ICT-Life-SubstratCertifie-Python.ipynb) | Pour aller plus loin, jamais prérequis — la série reviendra au Jeu de la Vie quand elle aura ses instruments : [ICT-32](ICT-32-StratificationCausaleLife-Python.ipynb) après ICT-04 (émergence causale), [ICT-31](ICT-31-ContrasteTroisSubstrats-Python.ipynb) après ICT-08/09 (contraste des substrats), [ICT-33](ICT-33-SoupCollisions-Python.ipynb) (batterie de collisions et soupes)
 
-**Jumeau Python** → [ICT-01-UniverselFragile-Python](ICT-01-UniverselFragile-Python.ipynb) — le carnet d'origine, en Python.",,,,,,,,d72717347912c137,,,,,,,,,,,,,,,
+**Jumeau Python** → [ICT-01-UniverselFragile-Python](ICT-01-UniverselFragile-Python.ipynb) — le carnet d'origine, en Python.",,,,,,,,7a8197bb8e50642b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-001,markdown,fr,0c5285cc1505b6e4,> **Statut épistémique** — **Sans verdict à ce jour** : la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne pas encore ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,0c5285cc1505b6e4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-002,code,fr,08c60584f867352a,"using System;
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-002,code,fr,e053bd91b57c0125,"using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Text;
@@ -35,9 +35,9 @@ using System.IO;
 using Microsoft.DotNet.Interactive.Formatting;
 
 // Les organes de la série vivent à la racine du dépôt : on les met sur le
-// chemin d'import pour que `ict.life` et `ict.causal_emergence` se chargent
-// depuis l'arbre courant (jamais d'installation cachée).
-// En C# : portés inline ci-dessous, BCL seule, aucun NuGet.
+// chemin d'import pour que `ict.life` se charge depuis l'arbre courant
+// (jamais d'installation cachée).
+// En C# : porté inline ci-dessous, BCL seule, aucun NuGet.
 
 // La série ICT possède la sémantique ; ce carnet la consomme sans la
 // réécrire (règle organ-first) :
@@ -45,7 +45,11 @@ using Microsoft.DotNet.Interactive.Formatting;
 //   - primitives d'évolution (NextGeneration, LiveCells, Embed) ;
 //   - mesures glider (PeriodAndDisplacement, IsGlider, Trajectory) ;
 //   - batteries de collisions (GliderCollision, CollisionOutcome) ;
+//   - ensemble des graines d'un petit tore et ses regroupements
+//     (TorusEnsembleTpm, FateStrata, LiveCountStrata) ;
 //   - génération de densités (RandomSoup) et pattern canonique.
+// Les mesures d'information (déterminisme, dégénérescence, effectiveness)
+// relèvent d'ict.causal_emergence et vivent dans ICT-32 : rien ici ne les porte.
 
 // --- Formateur SVG (idiome du dépôt, posé une fois) ---
 record PlotSvg(string Content);
@@ -258,7 +262,7 @@ static class Life
             int val = 0;
             for (int i = 0; i < k; i++)
                 for (int j = 0; j < k; j++)
-                    val = (val << 1) | nxt[i, j];
+                    val |= nxt[i, j] << (k * i + j);
             succ[s] = val;
         }
         double[,] tpm = new double[n, n];
@@ -439,243 +443,20 @@ static class Life
     }
 }
 
-// ============================================================
-// Organes ict.causal_emergence — portés en C# (BCL seule)
-// ============================================================
-static class CausalEmergence
-{
-    public static double[,] ValidateTpm(double[,] tpm)
-    {
-        int n = tpm.GetLength(0);
-        if (tpm.GetLength(1) != n) throw new ArgumentException(""TPM doit être carrée"");
-        for (int i = 0; i < n; i++)
-        {
-            double sum = 0;
-            for (int j = 0; j < n; j++)
-            {
-                if (tpm[i, j] < -1e-6) throw new ArgumentException(""TPM contient des probabilités négatives"");
-                sum += tpm[i, j];
-            }
-            if (Math.Abs(sum - 1.0) > 1e-6) throw new ArgumentException(""lignes non normalisées à 1"");
-        }
-        return tpm;
-    }
+Console.WriteLine($""BCL {Environment.Version} | .NET Interactive C#"");",,,,,,,,e053bd91b57c0125,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-003,markdown,fr,d41e648356d71058,"## 1. Pourquoi le palier 0 — le substrat avant toute abstraction
 
-    static double EntropyBits(double[] p)
-    {
-        double h = 0;
-        foreach (double pi in p)
-            if (pi > 0) h -= pi * Math.Log(pi, 2);
-        return h;
-    }
+Le cadrage de la série (`ICT-0-Framing`) distingue sept strates : tri auto-organisé, morphogenèse, agents, scalaires $\Phi/F/K$ sur substrats non-LLM, représentations internes des LLM, argumentation et freebits. Ce carnet est le **socle introductif du palier 0** : il précède ces sept strates sans en constituer une huitième, et prend le Jeu de la Vie certifié comme substrat particulièrement transparent. Cela ne signifie pas que les autres strates utilisent toutes le Jeu de la Vie.
 
-    public static double Determinism(double[,] tpm)
-    {
-        var m = ValidateTpm(tpm);
-        int n = m.GetLength(0);
-        if (n < 2) return 1.0;
-        double meanRowEntropy = 0;
-        for (int i = 0; i < n; i++)
-        {
-            double[] row = new double[n];
-            for (int j = 0; j < n; j++) row[j] = m[i, j];
-            meanRowEntropy += EntropyBits(row);
-        }
-        meanRowEntropy /= n;
-        return 1.0 - meanRowEntropy / Math.Log(n, 2);
-    }
-
-    public static double Degeneracy(double[,] tpm)
-    {
-        var m = ValidateTpm(tpm);
-        int n = m.GetLength(0);
-        if (n < 2) return 0.0;
-        double[] marginal = new double[n];
-        for (int j = 0; j < n; j++)
-        {
-            double sum = 0;
-            for (int i = 0; i < n; i++) sum += m[i, j];
-            marginal[j] = sum / n;
-        }
-        return 1.0 - EntropyBits(marginal) / Math.Log(n, 2);
-    }
-
-    public static double Effectiveness(double[,] tpm) => Determinism(tpm) - Degeneracy(tpm);
-
-    public static double EffectiveInformation(double[,] tpm)
-    {
-        int n = tpm.GetLength(0);
-        if (n < 2) return 0.0;
-        return Effectiveness(tpm) * Math.Log(n, 2);
-    }
-
-    public static Dictionary<string, double> CausalProfile(double[,] tpm)
-    {
-        var m = ValidateTpm(tpm);
-        int n = m.GetLength(0);
-        double det = Determinism(m);
-        double deg = Degeneracy(m);
-        double eff = det - deg;
-        return new Dictionary<string, double>
-        {
-            [""n""] = n, [""determinism""] = det, [""degeneracy""] = deg,
-            [""specificity""] = 1.0 - deg, [""effectiveness""] = eff,
-            [""effective_information""] = n > 1 ? eff * Math.Log(n, 2) : 0.0
-        };
-    }
-
-    // merge_states : fusion de deux états en un macro-état
-    public static double[,] MergeStates(double[,] tpm, int i, int j)
-    {
-        var m = ValidateTpm(tpm);
-        int n = m.GetLength(0);
-        if (i < 0 || i >= n || j < 0 || j >= n || i == j)
-            throw new ArgumentException($""indices invalides pour fusion : i={i}, j={j}, n={n}"");
-        int a = Math.Min(i, j), b = Math.Max(i, j);
-        double[,] cols = new double[n, n - 1];
-        for (int r = 0; r < n; r++)
-        {
-            int colIdx = 0;
-            for (int c = 0; c < n; c++)
-            {
-                if (c == b) continue;
-                if (c == a) cols[r, colIdx] = m[r, a] + m[r, b];
-                else cols[r, colIdx] = m[r, c];
-                colIdx++;
-            }
-        }
-        for (int c = 0; c < n - 1; c++)
-            cols[a, c] = 0.5 * (cols[a, c] + cols[b, c]);
-        double[,] macro = new double[n - 1, n - 1];
-        int rowIdx = 0;
-        for (int r = 0; r < n; r++)
-        {
-            if (r == b) continue;
-            for (int c = 0; c < n - 1; c++)
-                macro[rowIdx, c] = cols[r, c];
-            rowIdx++;
-        }
-        for (int r = 0; r < n - 1; r++)
-        {
-            double rowSum = 0;
-            for (int c = 0; c < n - 1; c++) rowSum += macro[r, c];
-            if (rowSum == 0) rowSum = 1.0;
-            for (int c = 0; c < n - 1; c++) macro[r, c] /= rowSum;
-        }
-        return macro;
-    }
-
-    // greedy_apportionment : chemin d'échelles par fusion gloutonne
-    public static Dictionary<string, object> GreedyApportionment(double[,] tpm, double eps = 1e-9)
-    {
-        var m = ValidateTpm(tpm);
-        var scales = new List<Dictionary<string, object>>();
-        var deltas = new List<double>();
-        var prof0 = CausalProfile(m);
-        scales.Add(new Dictionary<string, object>
-        {
-            [""size""] = (int)prof0[""n""], [""effectiveness""] = Effectiveness(m),
-            [""determinism""] = prof0[""determinism""], [""specificity""] = prof0[""specificity""],
-            [""effective_information""] = prof0[""effective_information""],
-            [""merged""] = (object)null, [""delta_cp""] = (object)null
-        });
-        double[,] cur = m;
-        double curVal = Effectiveness(m);
-        while (cur.GetLength(0) > 1)
-        {
-            int sz = cur.GetLength(0);
-            double bestVal = double.MinValue;
-            int bestI = -1, bestJ = -1;
-            double[,] bestCand = null;
-            for (int i = 0; i < sz; i++)
-                for (int j = i + 1; j < sz; j++)
-                {
-                    var cand = MergeStates(cur, i, j);
-                    double val = Effectiveness(cand);
-                    if (val > bestVal) { bestVal = val; bestI = i; bestJ = j; bestCand = cand; }
-                }
-            double delta = bestVal - curVal;
-            if (delta < eps) break;
-            var prof = CausalProfile(bestCand);
-            scales.Add(new Dictionary<string, object>
-            {
-                [""size""] = (int)prof[""n""], [""effectiveness""] = bestVal,
-                [""determinism""] = prof[""determinism""], [""specificity""] = prof[""specificity""],
-                [""effective_information""] = prof[""effective_information""],
-                [""merged""] = (bestI, bestJ), [""delta_cp""] = delta
-            });
-            deltas.Add(delta);
-            cur = bestCand;
-            curVal = bestVal;
-        }
-        return new Dictionary<string, object>
-        {
-            [""scales""] = scales, [""deltas""] = deltas,
-            [""emergent_complexity""] = EmergentComplexity(deltas)
-        };
-    }
-
-    // emergent_complexity : EC = log2(L) - sum p_i log2(p_i)
-    public static double EmergentComplexity(List<double> deltas)
-    {
-        var d = deltas.Where(x => x > 0).ToList();
-        int L = d.Count;
-        if (L <= 1) return 0.0;
-        double sum = d.Sum();
-        double ec = Math.Log(L, 2);
-        foreach (double di in d)
-        {
-            double p = di / sum;
-            ec -= p * Math.Log(p, 2);
-        }
-        return ec;
-    }
-
-    // partition_profile : profil causal d'un partitionnement arbitraire
-    public static Dictionary<string, double> PartitionProfile(double[,] tpm, List<List<int>> groups)
-    {
-        var m = ValidateTpm(tpm);
-        int n = m.GetLength(0);
-        int[] assign = new int[n];
-        for (int gi = 0; gi < groups.Count; gi++)
-            foreach (int s in groups[gi])
-                assign[s] = gi;
-        int ng = groups.Count;
-        double[,] macro = new double[ng, ng];
-        for (int gi = 0; gi < ng; gi++)
-        {
-            double[] nxt = new double[n];
-            foreach (int s in groups[gi])
-                for (int j = 0; j < n; j++)
-                    nxt[j] += m[s, j];
-            for (int j = 0; j < n; j++)
-                macro[gi, assign[j]] += nxt[j];
-        }
-        for (int gi = 0; gi < ng; gi++)
-        {
-            double rowSum = 0;
-            for (int j = 0; j < ng; j++) rowSum += macro[gi, j];
-            if (rowSum > 0)
-                for (int j = 0; j < ng; j++) macro[gi, j] /= rowSum;
-        }
-        return CausalProfile(macro);
-    }
-}
-
-Console.WriteLine($""BCL {Environment.Version} | .NET Interactive C#"");",,,,,,,,08c60584f867352a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-003,markdown,fr,7d58500c67217cca,"## 1. Pourquoi la strate 0 — le substrat avant toute abstraction
-
-Le cadrage de la série (`ICT-0-Framing`) distingue sept strates : tri auto-organisé, morphogenèse, agents, scalaires $\Phi/F/K$ sur substrats non-LLM, représentations internes des LLM, argumentation et freebits. Il laisse ouverte la place du Jeu de la Vie certifié, substrat particulièrement transparent ; la carte de la série lui donne ici une **strate 0**, avant ces autres études. Cela ne signifie pas que les autres strates utilisent toutes le Jeu de la Vie.
-
-Pourquoi consacrer un capstone à un substrat, alors qu'`ICT-Life` en présente déjà le certificat ? Ce carnet rapproche deux propriétés : le GOL est Turing-complet (résultat *cité* avec sa source, jamais re-prouvé ici) et certaines de ses configurations sont sensibles à leur alignement (une *mesure* reprise de la batterie de collisions d'ICT-33).
+Pourquoi ouvrir la série par un substrat, alors qu'`ICT-Life` (phase-zero) en présente déjà le certificat et la calibration ? Ce carnet en dégage l'intuition et rapproche deux propriétés : le GOL est Turing-complet (résultat *cité* avec sa source, jamais re-prouvé ici) et certaines de ses configurations sont sensibles à leur alignement (deux collisions *calculées sur place* en section 4 ; la batterie de collisions qui la mesure vit dans ICT-33).
 
 Ce que « témoin » veut dire ici :
 
 - **certifié** — une égalité entre évolutions est établie dans le modèle formel Lean (le carnet en lit la déclaration et le compte de `sorry` de son fichier, sans rejouer le build), tandis que des comportements de l'implémentation sont calibrés séparément (section 2) ;
 - **universel** — le substrat peut porter le calcul en général, selon les constructions citées (section 3) ;
-- **sensible** — les deux configurations comparées ont des destins différents malgré leur population initiale identique (section 4).
+- **sensible** — deux configurations de même population initiale peuvent avoir des destins différents selon leur alignement (section 4) ; sa mesure par batterie complète appartient à ICT-33.
 
-Les sections 5 et 6 reprennent deux lectures du substrat — l'émergence causale de Hoel (ICT-32) et le contraste à trois substrats (ICT-31).",,,,,,,,7d58500c67217cca,,,,,,,,,,,,,,,
+Les sections 5 et 6 ouvrent deux questions sur le substrat — l'émergence causale de Hoel et le contraste à trois substrats. La première est instruite ici par un simple comptage (section 5) ; ses mesures d'information vivent dans ICT-32, et le contraste instrumenté dans ICT-31. Ce carnet les présente comme navigation, pas comme prérequis.",,,,,,,,d41e648356d71058,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-004,markdown,fr,8608ed7f0ada083b,"## 2. Calibration et preuve Lean : deux vérifications distinctes
 
 `ICT-Life` présente la calibration des patterns canoniques et le théorème Lean `evolveHashlifeFastAtN_correct_uncond` : pour toute grille et tout horizon, les deux fonctions d'évolution formelles considérées donnent le même résultat. Le théorème historique `hashlife_correct` est, lui, valide par vacuité dans le régime du saut : son hypothèse `BoxAssezGrand g n` borne `n ≤ 2` sur les grilles non vides, alors que la garde de saut exige `n ≥ jumpSize ≥ 8`.
@@ -700,7 +481,7 @@ foreach (var kv in verdicts)
     if (!kv.Value) throw new Exception($""Assertion échouée : pattern '{kv.Key}' verdict = ECHEC"");
 }
 Console.WriteLine(""Assertion : 5/5 verdicts OK ✓"");",,,,,,,,36eea1144dc9ec09,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-006,code,fr,abeeb8f5a4f91abd,"using System;
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-006,code,fr,181b6edd4aa5e597,"using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Text;
@@ -775,7 +556,7 @@ string FindRepoRoot()
 }
 
 string racine = FindRepoRoot();
-string lake = Path.Combine(racine, ""MyIA.AI.Notebooks"", ""SymbolicAI"", ""Lean"", ""JeuDeLaVie"", ""conway_lean"");
+string lake = Path.Combine(racine, ""MyIA.AI.Notebooks"", ""SciencesCalcul"", ""Informatique"", ""Automata"", ""conway_lean"");
 string fichier = Path.Combine(lake, ""Conway"", ""Life"", ""HashlifeCorrectness.lean"");
 
 var (naifs, reels) = ScanFileSorry(fichier);
@@ -879,7 +660,7 @@ if (porteurs[0].file != ""Conway/Life/HashlifeMarginFragment.lean"")
 if (porteurs[0].line != 162) throw new Exception($""Assertion échouée : ligne = {porteurs[0].line}, attendu 162"");
 if (porteurs[0].name != ""hashlife_correct_margin"")
     throw new Exception($""Assertion échouée : nom = {porteurs[0].name}, attendu hashlife_correct_margin"");
-Console.WriteLine(""\nAssertions : 36 naifs / 0 réels / 1 distinct / porteur (162, hashlife_correct_margin) ✓"");",,,,,,,,abeeb8f5a4f91abd,,,,,,,,,,,,,,,
+Console.WriteLine(""\nAssertions : 36 naifs / 0 réels / 1 distinct / porteur (162, hashlife_correct_margin) ✓"");",,,,,,,,181b6edd4aa5e597,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-007,markdown,fr,5b6add53e8529ca5,"### Lecture du résultat — ce que le carnet lit du certificat, et ce qu'il ne rejoue pas
 
 La calibration rejouée rend ses cinq verdicts — blinker, bloc, glider, LWSS, pulsar, attendus aux constantes de `CALIBRATION`. Sur le fichier du théorème, l'instrument compte 36 occurrences du mot « sorry », **aucune au niveau code** : l'écart entre les deux nombres est la prose (docstrings, notes de preuve), exactement le piège que l'instrument canonique du dépôt neutralise. La déclaration `evolveHashlifeFastAtN_correct_uncond` est lue à sa place dans le fichier.
@@ -942,11 +723,11 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-010,m
 La cellule établit ceci : sur la trajectoire mesurée, un glider a une période de 4 générations et se translate de $(1, 1)$ par période, soit une vitesse diagonale de $c/4$ — un quart de cellule par génération dans chaque axe. Le film montre quatre phases successives de cette particule. Le théorème d'universalité, lui, dit que ce substrat *peut* porter tout calcul ; la mesure ne montre pas *comment* un calcul y circule : elle montre l'existence d'un transport localisé, sur une particule et sur l'horizon de la mesure.
 
 **Ce qui est établi ici** : la propriété « universel » est **citée avec sa source** — le carnet n'usurpe pas un théorème qu'il ne re-prouve pas — et ce qui se **mesure**, à savoir la période et le déplacement d'un glider, l'est par l'organe natif. C'est la **deuxième face** du témoin : *citée*, elle, et exactement délimitée.",,,,,,,,8f3b4d2f32e23d19,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-011,markdown,fr,86da249db011a762,"## 4. La fragilité, mesurée — mêmes masses, destins opposés
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-011,markdown,fr,a1257d2c9b10b694,"## 4. La fragilité, calculée sur place — mêmes masses, destins opposés
 
-Face au théorème, la contrepartie empirique : les formes qui portent le calcul peuvent être sensibles à leur alignement. C'est la mesure d'ICT-33, et le capstone la consomme à son tour — par l'organe `GliderCollision`, qui construit une collision contrôlée de deux gliders, et `CollisionOutcome`, qui lit le destin.
+Face au théorème, la contrepartie empirique : les formes qui portent le calcul peuvent être sensibles à leur alignement. Deux gliders de même masse (chacun cinq cases vivantes, dix en tout) entrent en collision diagonale frontale ; on ne fait varier que l'**offset**, le décalage latéral de l'un par rapport à l'autre. La population et la densité initiales ne distinguent pas les deux configurations ; leur alignement relatif, lui, diffère.
 
-Le banc : **deux gliders de même masse** (chacun cinq cases vivantes), dont on ne fait varier que l'**offset**, le décalage latéral, de 0 à 8 colonnes. Deux destins attendus, mesurés dans ICT-33 : l'**annihilation** (plus rien ne survit) et le **glider survivant** (une particule repart). La population et la densité initiales ne distinguent pas les deux configurations ; leur alignement relatif, lui, diffère.",,,,,,,,86da249db011a762,,,,,,,,,,,,,,,
+L'organe `Life.GliderCollision` pose la paire, `Life.CollisionOutcome` classe l'issue après 96 générations : classe de destin, cases vivantes, et combien sont des gliders.",,,,,,,,a1257d2c9b10b694,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-012,code,fr,31ea39ca11a3f286,"// Batterie de collisions : même masse (2 gliders, 10 cases), seul l'offset varie.
 // Paires (phase, offset) calibrées sur ICT-33 section 3 ; CollisionOutcome rend
 // {class, live, components, gliders} — classes : annihilation / 2-gliders / 1-glider / debris.
@@ -990,9 +771,11 @@ Deux configurations de même population initiale — deux gliders, dix cases viv
 Cette expérience illustre une limite de la projection : deux états distincts peuvent partager une grandeur agrégée tout en ayant des destins différents. Elle ne démontre ni que tous les alignements sont fragiles, ni que la fragilité est nécessaire à l'expressivité du substrat. La batterie plus large d'ICT-33 explore d'autres phases et offsets.
 
 **Ce que la table montre** : pour ces deux configurations et à l'horizon considéré, la classe du destin dépend de l'alignement. C'est une mesure, distincte de l'universalité citée et du théorème formel de la section 2.",,,,,,,,09b1e8e8a9f6a3f4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-014,markdown,fr,7525b9fb2b4584a6,"## 5. La lecture émergence, rejouée sur le substrat
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-014,markdown,fr,30c9988ba8623369,"## 5. L'intuition des coordonnées causales — regrouper par destin ou par population ?
 
-Strate 0 jusqu'ici : les trois faces d'un témoin considéré immobile. Mais le GOL n'est pas qu'un objet à certifier — ICT-32 a montré qu'il expose déjà une **hiérarchie causale mesurable**, celle-là même que les strates hautes de la série explorent. Le capstone rejoue la mesure centrale par les organes natifs : la TPM déterministe de B3/S23 sur **l'ensemble exhaustif** des graines du tore 3×3 (512 états), puis deux manières de regrouper ces états en macro — par **destin** (les fibres de la fonction successeur : deux graines qui évoluent vers la même grille) et par **population** (le nombre de cases vivantes, l'observable macro « naturelle »). La batterie `CausalEmergence` mesure laquelle des deux partitions suit la structure causale de la règle.",,,,,,,,7525b9fb2b4584a6,,,,,,,,,,,,,,,
+Le GOL ouvre une autre question, celle que la lecture de Hoel propose de quantifier : une macro-échelle qui regroupe les états peut-elle suivre la structure causale de la règle mieux que le micro-état ? Sur un petit tore, la règle B3/S23 est une fonction déterministe de l'ensemble fini de ses graines vers lui-même, et deux regroupements se dessinent naturellement : par **destin** (les graines qui ont le même successeur) ou par **population** (le nombre de cases vivantes).
+
+Au palier 0, la question s'instruit par un **comptage**, sans mesure d'information : dans combien de classes de population les graines ont-elles plus d'un successeur ? Le regroupement par population peut répondre à deux questions différentes : la population au pas suivant est-elle déterminée, et la grille exacte l'est-elle aussi ? La classe 4 permet de les distinguer.",,,,,,,,30c9988ba8623369,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-015,code,fr,8d668d29f5a63119,"// La question de Hoel sur le substrat certifié : une macro bat-elle le micro ?
 // TPM déterministe de B3/S23 sur TOUTES les graines du tore 3×3 (512 états),
 // puis deux partitions : par destin (fibres du successeur) vs par population.
@@ -1045,55 +828,53 @@ Sur le tore 3×3, la partition **par destin** regroupe les 512 graines en 128 fi
 Le calcul glouton porte sur un **autre système**, le tore 2×2 : il passe de 16 à 5 états, avec une effectiveness terminale de 1.000 et une complexité émergente de 6.70. Ces nombres ne suffisent pas à eux seuls à établir l'identité exacte de sa partition avec les fibres du successeur ; cette comparaison demanderait une vérification explicite des deux partitions.
 
 Ces expériences montrent comment les valeurs dépendent du choix de partition sur les systèmes finis étudiés. ICT-32 examine plus largement les limites de cette lecture, notamment pour la trajectoire isolée du glider.",,,,,,,,c57ad5ef491cd571,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-017,markdown,fr,8c9d6692ee2f12a8,"## 6. Le témoin parmi les substrats — pourquoi le GOL
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-017,markdown,fr,78c49719027534f3,"## 6. Le témoin parmi les substrats — pourquoi le GOL
 
-ICT-31 compare trois substrats sur trois axes : transport (T), réparation (R) et enjeu (S). Son banc met en évidence des modes différents de relation à l'information :
+Le choix du Jeu de la Vie comme substrat témoin n'est pas un classement : le contraste avec d'autres substrats sur les axes transport, réparation et enjeu est l'objet d'**ICT-31**, qui porte son banc, ses mesures et sa table. Ce palier 0 n'en reproduit ni les valeurs ni le tableau.
 
-| | S2 (bistable) | S5 (Gray-Scott) | GOL (B3/S23) |
-|---|---|---|---|
-| **Mode observé** | effacer | répliquer | **transporter** |
-| **Comportement** | maintien dans un bassin | recollement partiel sur place | déplacement d'un motif localisé |
-| **Limite observée** | pas de transport spatial dans ce banc | réparation partielle et lente | le glider testé est détruit par l'ablation d'une case |
-| **Instruments** | `I_stake` | `I_stake`, `recovery_score` | `PeriodAndDisplacement`, `recovery_score`, `I_stake` |
-
-Ces observations concernent les configurations et les interventions d'ICT-31 ; elles ne classent pas les substrats en général. En particulier, détecter le maintien d'un motif qui se déplace demande de tenir compte des translations. Le GOL fournit ainsi un témoin complémentaire pour articuler transport, sensibilité et lecture multi-échelle.",,,,,,,,8c9d6692ee2f12a8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-018,markdown,fr,ec3f148af7a1369e,"## 7. Synthèse — les trois faces du témoin
+Ce qui se lit ici est plus modeste : le glider fournit un transport localisé mesurable par l'organe `PeriodAndDisplacement` (§3), et cette intuition de transport est ce que la suite compare ailleurs. ICT-31 se lit après ICT-08 et ICT-09 : c'est la navigation naturelle pour la comparaison, jamais une condition de lecture de ce carnet.",,,,,,,,78c49719027534f3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-018,markdown,fr,4d7a601335097720,"## 7. Synthèse — les trois faces du témoin
 
 | Face | Statut épistémique | Où elle vit | Le contre-pied |
 |---|---|---|---|
 | **Égalité formelle** | **établie** en Lean — statut lu dans ce carnet, build non rejoué | `evolveHashlifeFastAtN_correct_uncond` — déclaration lue dans le lake, 0 `sorry` au niveau code compté sur son fichier (§2) | `hashlife_correct` est vrai par vacuité dans le régime du saut |
 | **Universel** | **cité** (Cook 2004 ; construction BCG 1982) | jamais re-prouvé — §3 délimite ce que le carnet mesure | la mesure porte le **transport** (c/4), pas le théorème |
-| **Sensible** | **mesuré** (organe `GliderCollision`) | mêmes populations initiales, destins opposés — §4 | le résultat dépend de l'alignement dans les cas étudiés |
+| **Fragile** | **calculée sur place** — deux collisions (§4) | deux gliders de même masse, deux destins opposés | la batterie complète des collisions et des soupes appartient à ICT-33 |
 
-Trois statuts **distincts** — un énoncé formel dont le statut est lu, une citation, des mesures — tenus ensemble par un seul substrat. Les fils rouges pour la suite :
+Trois statuts **distincts** — un énoncé formel dont le statut est lu, une citation, deux collisions calculées sur place — tenus ensemble par un seul substrat. La section 5 n'ajoute pas un quatrième statut : un comptage instruit une question (1 classe de population sur 10 mêle plusieurs destins), il ne la tranche pas — les mesures d'information vivent dans ICT-32.
+
+Les fils rouges pour la suite :
 
 - **ICT-15k** (*Recollement macro-cells*) : l'espace étalé du moteur quadtree dont la section 2 examine l'égalité formelle avec le naïf ;
+- **ICT-31 / ICT-32 / ICT-33** : les instruments en aval, jamais prérequis — contraste à trois substrats (après ICT-08/09), stratification causale du Jeu de la Vie (après ICT-04), ensembles ouverts (soupes et collisions) ;
 - **ICT-48 / Complexity-08** (*classes de Wolfram*, *Rule 30 / Rule 110* — l'ex-ICT-50, parti vers Complexity) : la classification empirique dont la règle 110 de Cook est le pivot d'universalité.
 
-L'égalité établie en Lean, la calibration et les mesures de transport et de collision éclairent chacune une propriété différente. Elles ne démontrent pas à elles seules les propriétés des autres substrats de la série.",,,,,,,,ec3f148af7a1369e,,,,,,,,,,,,,,,
+L'égalité établie en Lean, la calibration, la mesure de transport et les deux collisions éclairent chacune une propriété différente. Elles ne démontrent pas à elles seules les propriétés des autres substrats de la série.",,,,,,,,4d7a601335097720,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-019,markdown,fr,ca547ec59d2cb3b8,"## Exercices
 
 Trois exercices, chacun étend une mesure réelle du carnet — jamais à côté. Les organes sont déjà définis ; il suffit de les orchestrer.",,,,,,,,ca547ec59d2cb3b8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-020,code,fr,a044f2725a20729f,"// Exercice 1 — Table des destins d'une famille de collisions.
-// La section 4 ne mesure que DEUX offsets ; étendre le balayage à une famille
-// (phase, offset) et rendre la table des destins. Extension mesurée de l'exercice 1 d'ICT-33.
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-020,code,fr,d7eef8323a9cf5a3,"// Exercice 1 — Population le long d'une trajectoire de motif canonique.
+// Un vaisseau transporte une forme localisee ; sa population reste-t-elle constante ?
+// Mesure la signature de population d'un pattern canonique sur sa trajectoire,
+// sans instrument dedie : Embed + Trajectory + LiveCells (section 3, ICT-Life).
 
-Dictionary<(int, int), string> table_offsets(int[] phases, int[] offsets)
+List<int> population_par_generation(string pattern, int steps = 12, int size = 24)
 {
-    // Étape 1 : pour chaque paire (phase, offset), construire la grille par GliderCollision(32, phase, offset)
-    // Étape 2 : lire le destin par CollisionOutcome(grille, 96)
-    // Étape 3 : rendre un dict {(phase, offset): classe} — ou une table imprimée
+    // Étape 1 : grille = Life.Embed(Life.CanonicalPattern(pattern), size)
+    // Étape 2 : traj = Life.Trajectory(grille, steps) — steps + 1 grilles, de t=0 à t=steps
+    // Étape 3 : compter les cellules vivantes de chaque grille avec Life.LiveCells
+    // Étape 4 : rendre la liste des populations, une par génération
     // TODO étudiant
-    // Indice : la cellule de la section 4 fait exactement ce geste pour deux paires ; il suffit de boucler et de collecter.
+    // Indice : Life.LiveCells(g).Count pour chaque g de traj ; attendu constant pour un glider (5).
     return null; // TODO étudiant
 }
 
-Console.WriteLine(""Exercice 1 a completer : table des destins d'une famille de collisions glider-glider"");
-Console.WriteLine(table_offsets(new[] { 0, 2 }, new[] { 0, 4, 8 }));",,,,,,,,a044f2725a20729f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-021,code,fr,65a23d9467b838d7,"// Exercice 2 — Le certificat vivant, re-mesure sur un pattern de votre choix.
+Console.WriteLine(""Exercice 1 a completer : population d'un motif canonique le long de sa trajectoire"");
+Console.WriteLine(population_par_generation(""glider""));",,,,,,,,d7eef8323a9cf5a3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-021,code,fr,ed9aec03ba4ed517,"// Exercice 2 — Le certificat vivant, re-mesure sur un pattern de votre choix.
 // L'égalité Hashlife <-> naif vit dans Lean (section 2, citée) ; les DEUX jambes du
 // pont se re-mesurent : (a) le verdict de calibration du pattern, (b) l'invariance de sa
-// période par la taille d'encastrement. Consomme la machinerie du pont (ICT-Life c19-21).
+// période par la taille d'encastrement. Réutilise la machinerie du pont (ICT-Life c19-21).
 
 (object, Dictionary<int, int>)? certificat_vivant(string pattern, int[] tailles = null)
 {
@@ -1107,53 +888,52 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-021,c
 }
 
 Console.WriteLine(""Exercice 2 a completer : le certificat vivant, re-mesure (calibration + periode invariante)"");
-Console.WriteLine(certificat_vivant(""glider""));",,,,,,,,65a23d9467b838d7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-022,code,fr,073572e424702b3b,"// Exercice 3 — Densité de transporteurs dans une soupe.
-// À quelle densité initiale les soupes produisent-elles des gliders ? Relie la propriété
-// citée (l'universalite CONSOMME des transporteurs, section 3) et la propriété mesurée
-// (la fragilité qui les menace, section 4). Matériau : les soupes seuil d'ICT-33.
+Console.WriteLine(certificat_vivant(""glider""));",,,,,,,,ed9aec03ba4ed517,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-022,code,fr,bbb562ec62beb1e7,"// Exercice 3 — Retour exact d'un motif canonique (oscillateurs et still lifes).
+// La section 3 mesure le glider par contenu canonique (translation ignorée) ; ici,
+// on regarde le retour exact sur place : trois motifs canoniques sont stationnaires
+// ou oscillants (block, blinker, pulsar), le glider non.
 
-Dictionary<double, double> densite_transporteurs(double[] densites, int par_densite = 40, int horizon = 96, int seed = 5726)
+int? periode_retour_exact(string pattern, int size = 16, int maxSteps = 16)
 {
-    // Étape 1 : pour chaque densité, tirer par_densite soupes RandomSoup(32, densite, rng)
-    // Étape 2 : faire évoluer chaque soupe horizon générations (NextGeneration en boucle)
-    // Étape 3 : compter les soupes dont le destin contient au moins un glider (ConnectedComponents + IsGlider)
-    // Étape 4 : rendre {densite: taux} — le taux de soupes porteuses d'au moins un glider
+    // Étape 1 : grille = Life.Embed(Life.CanonicalPattern(pattern), size)
+    // Étape 2 : avancer par Life.NextGeneration jusqu'à retrouver la grille initiale
+    // Étape 3 : rendre le plus petit k >= 1 tel que Next^k(grille) == grille, sinon null
     // TODO étudiant
-    // Indice : une rng par densité (new Random(seed + (int)(densite * 1000))) évite de re-tirer la même soupe.
+    // Indice : comparez les deux tableaux avec une boucle de comparaison (grille exacte, sans translation).
     return null; // TODO étudiant
 }
 
-Console.WriteLine(""Exercice 3 a completer : taux de soupes produisant au moins un glider, par densite initiale"");
-Console.WriteLine(densite_transporteurs(new[] { 0.2, 0.35, 0.5 }));",,,,,,,,073572e424702b3b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-023,markdown,fr,81f042b7265b641a,"## À retenir
+Console.WriteLine(""Exercice 3 a completer : periode de retour exact d'un motif canonique (blinker, block, pulsar)"");
+Console.WriteLine(periode_retour_exact(""blinker""));",,,,,,,,bbb562ec62beb1e7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-023,markdown,fr,48afd2e154ca960a,"## À retenir
 
-- **Trois faces, trois statuts épistémiques** — une égalité est **établie** en Lean (énoncé lu dans le lake, `sorry` au niveau code compté à 0 sur son fichier, build non rejoué ici), l'universalité est **citée**, et des destins de collision sont **mesurés**. La calibration reste distincte de la preuve formelle.
+- **Trois faces, trois statuts épistémiques** — une égalité est **établie** en Lean (énoncé lu dans le lake, `sorry` au niveau code compté à 0 sur son fichier, build non rejoué ici), l'universalité est **citée**, et la fragilité est **calculée sur place** (deux collisions, §4 ; la batterie complète vit dans ICT-33). La calibration reste distincte de la preuve formelle.
 - **Le statut se re-mesure, la preuve ne se rejoue pas** — calibration 5/5 et absence de `sorry` réel dans `HashlifeCorrectness.lean` se re-mesurent avec les organes utilisés ci-dessus ; le build Lean n'est pas relancé dans ce carnet, et rien de tout cela ne prouve la correction générale du code.
 - **Le glider transporte une forme localisée** — période 4 et vitesse diagonale c/4 sont mesurées ici ; cette mesure ne re-prouve pas l'universalité.
-- **L'alignement compte** — offset 0 annihile, offset 8 laisse repartir un glider ; les deux configurations partagent la même population initiale et la même densité, et seul leur alignement diffère. Deux expériences ne prouvent pas que la fragilité est nécessaire à l'expressivité.
-- **Une lecture causale multi-échelle** — sur le tore 3×3, la partition par destin donne une effectiveness de 0.998 et celle par population 0.278 ; le glouton est évalué séparément sur le tore 2×2.
-- **Témoin, pas champion** — ICT-31 compare trois substrats ; chaque instrument a ses propres limites.",,,,,,,,81f042b7265b641a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-024,markdown,fr,90cfba590bb26cae,"## Vérifiez votre compréhension
+- **L'alignement peut changer le destin** — deux configurations de même population initiale s'annihilent à offset 0 ou laissent repartir un glider à offset 8 : c'est la fragilité calculée sur place, et sa batterie complète appartient à ICT-33.
+- **Une question instruite par un comptage, pas par une mesure** — sur le tore 3×3, une classe de population mêle plusieurs destins (la classe 4 : 126 états, 126 destins distincts) ; les mesures d'information qui répondent à la question de Hoel vivent dans ICT-32.
+- **Navigation vers les instruments** — ICT-31 (contraste des substrats), ICT-32 (stratification causale) et ICT-33 (soupes et collisions) portent les mesures correspondantes, jamais prérequis ; ICT-Life (phase-zero) porte la calibration et le pont Lean.",,,,,,,,48afd2e154ca960a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,cell-024,markdown,fr,4c413afb98f1b1d5,"## Vérifiez votre compréhension
 
-1. Pourquoi le capstone cite-t-il Cook (2004) au lieu de re-prouver l'universalité — et que mesure-t-il *à la place*, exactement ?
+1. Pourquoi ce carnet cite-t-il Cook (2004) au lieu de re-prouver l'universalité — et que mesure-t-il *à la place*, exactement ?
 2. `hashlife_correct` est vrai et pourtant la section 2 ne s'appuie pas sur lui : quelle est la différence précise avec `evolveHashlifeFastAtN_correct_uncond` ?
-3. Deux collisions de gliders de même masse rendent « annihilation » et « 1-glider survivant » : citez une grandeur macroscopique qui ne peut PAS les distinguer, et dites où vit la différence.
-4. Sur le tore 3×3, la partition par population fait *pire* que le micro : quel geste de la règle B3/S23 l'explique ?
-5. `I_stake` ne voit pas le glider : quel type d'invariant faudrait-il mesurer à la place, et pourquoi ?
+3. Les deux collisions de la section 4 partagent la même population et la même densité initiales. Qu'est-ce qui les distingue, et quels destins l'organe `Life.CollisionOutcome` leur attribue-t-il ? Où la batterie complète des collisions est-elle instrumentée (ICT-33) ?
+4. Sur le tore 3×3, combien de classes de population mêlent plusieurs destins, et laquelle ? Pourquoi ce comptage ne suffit-il pas à dire si une macro-échelle « bat » le micro-état — et quel carnet porte la mesure (ICT-32) ?
+5. La calibration et le théorème Lean sont deux vérifications : que couvre chacune exactement, et pourquoi ne se remplacent-elles pas ?
 
 ***
 
-**Références** — Cook, M. (2004). *Universality in Elementary Cellular Automata*. Complex Systems 15(1), 1-40. — Berlekamp, E., Conway, J. H., & Guy, R. (1982). *Winning Ways for Your Mathematical Plays*, vol. 2, ch. 25 « What is Life? ». — Johnston, N., & Greene, D. (2022). *Conway's Game of Life: Mathematics and Construction*, ch. 9 « Universal Computation ». — Gardner, M. (1970). *Mathematical Games*. Scientific American 223(4). — Hoel, E. (2013). *When the Map Is Better Than the Territory*. Entropy 15(6). — Rendell, P. (2000). *A Turing Machine in Conway's Game of Life, extendable to a Universal Turing Machine* (page web). — Rendell, P. (2001). *A Turing Machine in Conway's Game Life* (papier).
+**Références** — Cook, M. (2004). *Universality in Elementary Cellular Automata*. Complex Systems 15(1), 1-40. — Berlekamp, E., Conway, J. H., & Guy, R. (1982). *Winning Ways for Your Mathematical Plays*, vol. 2, ch. 25 « What is Life? ». — Johnston, N., & Greene, D. (2022). *Conway's Game of Life: Mathematics and Construction*, ch. 9 « Universal Computation ». — Gardner, M. (1970). *Mathematical Games*. Scientific American 223(4). — Hoel, E. (2013). *When the Map Is Better Than the Territory*. Entropy 15(6). — Rendell, P. (2000). *A Turing Machine in Conway's Game of Life, extendable to a Universal Turing Machine* (page web). — Rendell, P. (2001). *A Turing Machine in Conway Game Life* (papier).
 
-**Organes** : `ict.life` et `ict.causal_emergence` portés inline (BCL seule) ; `scripts/lean/count_code_sorry.py` (sentinelle de localisation de la racine du dépôt, non importé) — **Notebook pédagogique** : des exercices jalonnent le texte.
+**Organes** : `ict.life` porté inline (BCL seule) ; `scripts/lean/count_code_sorry.py` (sentinelle de localisation de la racine du dépôt, non importé) — **Notebook pédagogique** : des exercices jalonnent le texte.
 
-**Navigation** : [Index](README.md) | Suivant : [ICT-02 — Trajectoires de $\Phi$](ICT-02-PhiTrajectories-CSharp.ipynb) | Parents : [ICT-Life](ICT-Life-SubstratCertifie-Python.ipynb) · [ICT-31](ICT-31-ContrasteTroisSubstrats-Python.ipynb) · [ICT-32](ICT-32-StratificationCausaleLife-Python.ipynb) · ICT-33 | [jumeau Python](ICT-01-UniverselFragile-Python.ipynb)
+**Navigation** : [Index](README.md) | Suivant : [ICT-02 — Trajectoires de $\Phi$](ICT-02-PhiTrajectories-CSharp.ipynb) | Matériau phase-zero : [ICT-Life](ICT-Life-SubstratCertifie-Python.ipynb) | Pour aller plus loin, jamais prérequis : [ICT-32](ICT-32-StratificationCausaleLife-Python.ipynb) après ICT-04 (émergence causale) · [ICT-31](ICT-31-ContrasteTroisSubstrats-Python.ipynb) après ICT-08/09 (contraste des substrats) · [ICT-33](ICT-33-SoupCollisions-Python.ipynb) (batterie de collisions et soupes) | [jumeau Python](ICT-01-UniverselFragile-Python.ipynb)
 
-> Carnet issu de l'EPIC #26534.",,,,,,,,90cfba590bb26cae,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,700a1939,markdown,fr,35f21666fe31ef57,"# ICT-01 — Universel, fragile : la consécration du substrat témoin
+> Carnet issu de l'EPIC #26534.",,,,,,,,4c413afb98f1b1d5,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,700a1939,markdown,fr,5090b03259227133,"# ICT-01 — Universel, fragile : le substrat témoin au palier 0
 
-> **Série ICT** (Integrated Causal Trajectories) — capstone de la **strate 0**. Le Jeu de la Vie de Conway (règle **B3/S23**) sert ici de *substrat témoin* particulièrement transparent, parmi les différents substrats étudiés dans la série. Ce carnet rapproche son universalité **citée**, la sensibilité de certaines configurations **mesurée**, et une égalité entre évolutions formelles **établie en Lean**, dont il lit le statut sans rejouer le build.
+> **Série ICT** (Integrated Causal Trajectories) — **palier 0 / socle introductif**. Le Jeu de la Vie de Conway (règle **B3/S23**) sert ici de *substrat témoin* particulièrement transparent, parmi les différents substrats étudiés dans la série. Ce carnet d'ouverture en donne l'intuition et rapproche son universalité **citée**, la sensibilité de certaines configurations **calculée sur place**, et une égalité entre évolutions formelles **établie en Lean**, dont il lit le statut sans rejouer le build. Tout ce que le carnet mesure l'est par les organes du dépôt ; les instruments plus quantitatifs vivent à leur place dans les carnets en aval : ICT-33 (batterie de collisions), ICT-32 (émergence causale) et ICT-31 (contraste des substrats).
 
 Trois visages, trois statuts épistémiques distincts, et c'est le sujet du carnet :
 
@@ -1161,69 +941,76 @@ Trois visages, trois statuts épistémiques distincts, et c'est le sujet du carn
 |---|---|---|
 | **Certifié** | *établi dans le modèle formel* — statut lu ici, build non rejoué | `evolveHashlifeFastAtN_correct_uncond` : égalité des évolutions Lean ; déclaration et `sorry` inspectés par l'organe du dépôt (§2) ; calibration Python distincte |
 | **Universel** | *cité* | Théorème (Cook 2004 pour la règle 110 ; constructions GOL) — jamais re-prouvé ici (§3) |
-| **Fragile** | *mesuré sur des configurations* | Deux collisions d'ICT-33 comparées ici (§4) |
+| **Fragile** | *calculé sur place, sur deux collisions* | Même masse, destins opposés : `glider_collision` et `collision_outcome` au palier 0 (§4) ; la batterie complète appartient à ICT-33 |
 
 **Plan** :
 
-1. Pourquoi la strate 0 — le substrat avant toute abstraction ;
+1. Pourquoi le palier 0 — le substrat avant toute abstraction ;
 2. Le **statut du certificat, lu** — calibration canonique rejouée, déclaration et `sorry` inspectés par les organes du dépôt ;
 3. **L'universalité, citée et située** — ce que le théorème dit, ce que le carnet mesure à côté (le glider comme particule d'information) ;
-4. **La fragilité, mesurée** — le contraste des collisions : mêmes masses, destins opposés ;
-5. La **lecture émergence** sur le substrat certifié (consomme ICT-32) ;
-6. Le **témoin parmi les substrats** — pourquoi le GOL et pas un autre (consomme ICT-31) ;
+4. **La fragilité, calculée sur place** — deux gliders de même masse, deux destins opposés ;
+5. **L'intuition des coordonnées causales** — regrouper par destin ou par population : un comptage, sans mesure d'information ;
+6. **Le témoin parmi les substrats** — pourquoi le GOL, et où la comparaison est instrumentée ;
 7. Synthèse — les trois faces du témoin, et la suite de la série.
 
-**Modules** : `ict/life.py`, `ict/causal_emergence.py`. **Notebook pédagogique** : des exercices jalonnent le texte.
+**Modules** : `ict/life.py`, `scripts/lean/count_code_sorry.py`. **Notebook pédagogique** : des exercices jalonnent le texte.
 
-**Navigation** : [Index](README.md) | Suivant dans la série : [ICT-02 — Trajectoires de $\Phi$](ICT-02-PhiTrajectories-Python.ipynb) · Parents de la strate : [ICT-Life](ICT-Life-SubstratCertifie-Python.ipynb) · [ICT-31](ICT-31-ContrasteTroisSubstrats-Python.ipynb) · [ICT-32](ICT-32-StratificationCausaleLife-Python.ipynb) · ICT-33
+**Navigation** : [Index](README.md) | Suivant dans la série : [ICT-02 — Trajectoires de $\Phi$](ICT-02-PhiTrajectories-Python.ipynb) | Matériau phase-zero : [ICT-Life](ICT-Life-SubstratCertifie-Python.ipynb) | Pour aller plus loin, jamais prérequis — la série reviendra au Jeu de la Vie quand elle aura ses instruments : [ICT-32](ICT-32-StratificationCausaleLife-Python.ipynb) après ICT-04 (émergence causale), [ICT-31](ICT-31-ContrasteTroisSubstrats-Python.ipynb) après ICT-08/09 (contraste des substrats), [ICT-33](ICT-33-SoupCollisions-Python.ipynb) (batterie de collisions et soupes)
 
-**Jumeau C#** → [ICT-01-UniverselFragile-CSharp](ICT-01-UniverselFragile-CSharp.ipynb) — le même carnet, porté en C#.",,,,,,,,35f21666fe31ef57,,,,,,,,,,,,,,,
+**Jumeau C#** → [ICT-01-UniverselFragile-CSharp](ICT-01-UniverselFragile-CSharp.ipynb) — le même carnet, porté en C#.",,,,,,,,5090b03259227133,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,66d749a9,markdown,fr,0c5285cc1505b6e4,> **Statut épistémique** — **Sans verdict à ce jour** : la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne pas encore ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,0c5285cc1505b6e4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,57ccd3d2,code,fr,9160c8cbd00af7bf,"import os, sys
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,57ccd3d2,code,fr,8d3c89462681dea8,"import os, sys
 import numpy as np
 import matplotlib.pyplot as plt
 
 # Les organes de la serie vivent a la racine du depot : on les met sur le
-# chemin d'import pour que `ict.life` et `ict.causal_emergence` se chargent
-# depuis l'arbre courant (jamais d'installation cachee).
+# chemin d'import pour que `ict.life` se charge depuis l'arbre courant
+# (jamais d'installation cachee).
 sys.path.insert(0, os.path.abspath("".""))
 
 # La serie ICT possede la semantique ; ce carnet la consomme sans la
 # reecrire (regle organ-first) :
 #   - calibrage canonique du substrat (calibrate_all, CALIBRATION) ;
 #   - primitives d'evolution (next_generation, live_cells, embed) ;
-#   - mesures glider (period_and_displacement, is_glider, trajectory) ;
-#   - batteries de collisions (glider_collision, collision_outcome) ;
-#   - generation de densites (random_soup) et pattern canonique.
+#   - mesures glider (period_and_displacement, trajectory) ;
+#   - pattern canonique (canonical_pattern) ;
+#   - temoins de fragilite (glider_collision, collision_outcome) ;
+#   - ensemble des graines d'un petit tore et ses regroupements
+#     (torus_ensemble_tpm, fate_strata, live_count_strata), pour le
+#     comptage de la section 5.
+# Les mesures d'information (determinisme, degenerescence, effectiveness)
+# appartiennent a `ict.causal_emergence` et vivent dans ICT-32 ; elles ne
+# sont pas importees ici.
 from ict.life import (
     CALIBRATION,
     calibrate_all,
     canonical_pattern,
     collision_outcome,
     embed,
+    fate_strata,
     glider_collision,
-    is_glider,
     live_cells,
+    live_count_strata,
     next_generation,
     period_and_displacement,
-    random_soup,
+    torus_ensemble_tpm,
     trajectory,
 )
 
-print(""numpy"", np.__version__, ""| matplotlib"", plt.matplotlib.__version__)",,,,,,,,9160c8cbd00af7bf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,ce976984,markdown,fr,1b7ba969e35f865f,"## 1. Pourquoi la strate 0 — le substrat avant toute abstraction
+print(""numpy"", np.__version__, ""| matplotlib"", plt.matplotlib.__version__)",,,,,,,,8d3c89462681dea8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,ce976984,markdown,fr,503a651bb38f501a,"## 1. Pourquoi le palier 0 — le substrat avant toute abstraction
 
-Le cadrage de la série (`ICT-0-Framing`) distingue sept strates : tri auto-organisé, morphogenèse, agents, scalaires $\Phi/F/K$ sur substrats non-LLM, représentations internes des LLM, argumentation et freebits. Il laisse ouverte la place du Jeu de la Vie certifié, substrat particulièrement transparent ; la carte de la série lui donne ici une **strate 0**, avant ces autres études. Cela ne signifie pas que les autres strates utilisent toutes le Jeu de la Vie.
+Le cadrage de la série (`ICT-0-Framing`) distingue sept strates : tri auto-organisé, morphogenèse, agents, scalaires $\Phi/F/K$ sur substrats non-LLM, représentations internes des LLM, argumentation et freebits. Ce carnet est le **socle introductif du palier 0** : il précède ces sept strates sans en constituer une huitième, et prend le Jeu de la Vie certifié comme substrat particulièrement transparent. Cela ne signifie pas que les autres strates utilisent toutes le Jeu de la Vie.
 
-Pourquoi consacrer un capstone à un substrat, alors qu'`ICT-Life` en présente déjà le certificat ? Ce carnet rapproche deux propriétés : le GOL est Turing-complet (résultat *cité* avec sa source, jamais re-prouvé ici) et certaines de ses configurations sont sensibles à leur alignement (une *mesure* reprise de la batterie de collisions d'ICT-33).
+Pourquoi ouvrir la série par un substrat, alors qu'`ICT-Life` (phase-zero) en présente déjà le certificat et la calibration ? Ce carnet en dégage l'intuition et rapproche deux propriétés : le GOL est Turing-complet (résultat *cité* avec sa source, jamais re-prouvé ici) et certaines de ses configurations sont sensibles à leur alignement (deux collisions *calculées sur place* en section 4 ; la batterie de collisions qui la mesure vit dans ICT-33).
 
 Ce que « témoin » veut dire ici :
 
 - **certifié** — une égalité entre évolutions est établie dans le modèle formel Lean (le carnet en lit la déclaration et le compte de `sorry` de son fichier, sans rejouer le build), tandis que des comportements de l'implémentation Python sont calibrés séparément (section 2) ;
 - **universel** — le substrat peut porter le calcul en général, selon les constructions citées (section 3) ;
-- **sensible** — les deux configurations comparées ont des destins différents malgré leur population initiale identique (section 4).
+- **sensible** — deux configurations de même population initiale peuvent avoir des destins différents selon leur alignement (section 4) ; sa mesure par batterie complète appartient à ICT-33.
 
-Les sections 5 et 6 reprennent deux lectures du substrat — l'émergence causale de Hoel (ICT-32) et le contraste à trois substrats (ICT-31).",,,,,,,,1b7ba969e35f865f,,,,,,,,,,,,,,,
+Les sections 5 et 6 ouvrent deux questions sur le substrat — l'émergence causale de Hoel et le contraste à trois substrats. La première est instruite ici par un simple comptage (section 5) ; ses mesures d'information vivent dans ICT-32, et le contraste instrumenté dans ICT-31. Ce carnet les présente comme navigation, pas comme prérequis.",,,,,,,,503a651bb38f501a,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,c83050d4,markdown,fr,f847af60a906d806,"## 2. Calibration et preuve Lean : deux vérifications distinctes
 
 `ICT-Life` présente la calibration des patterns canoniques et le théorème Lean `evolveHashlifeFastAtN_correct_uncond` : pour toute grille et tout horizon, les deux fonctions d'évolution formelles considérées donnent le même résultat. Le théorème historique `hashlife_correct` est, lui, valide par vacuité dans le régime du saut : son hypothèse `BoxAssezGrand g n` borne `n ≤ 2` sur les grilles non vides, alors que la garde de saut exige `n ≥ jumpSize ≥ 8`.
@@ -1238,7 +1025,7 @@ for nom, ok in sorted(verdicts.items()):
     print(f""{nom:<10}{'OK' if ok else 'ECHEC':>10}"")
 n_ok = sum(verdicts.values())
 print(f""\n{n_ok}/{len(verdicts)} verdicts OK -- attendu : {len(verdicts)}/{len(verdicts)} (CALIBRATION de ict.life)"")",,,,,,,,b0e3620b7ae1cb06,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,90a983a6,code,fr,86c505d9e8847b3a,"# Geste 2 : le pont Lean, par l'instrument canonique du depot -- jamais un grep -c sorry artisanal.
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,90a983a6,code,fr,2732ff9c4c22d4dc,"# Geste 2 : le pont Lean, par l'instrument canonique du depot -- jamais un grep -c sorry artisanal.
 # Dans un fichier Lean, le mot ""sorry"" abonde en PROSE (docstrings, notes de preuve) ; les formes
 # reelles ("":= by sorry"", ""exact sorry"") ne sont pas des lignes isolees. count_code_sorry retire
 # commentaires et docstrings avant de compter ; distinct_code_sorry dedoublonne les miroirs _en.
@@ -1251,7 +1038,7 @@ def _racine_depot(depart):
     return None
 
 racine = _racine_depot(Path.cwd().resolve())
-lake = racine / ""MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean""
+lake = racine / ""MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean""
 fichier = lake / ""Conway/Life/HashlifeCorrectness.lean""
 
 sys.path.insert(0, str(racine / ""scripts"" / ""lean""))
@@ -1284,7 +1071,7 @@ for d in porteurs:
 imports = {l.split()[1].strip() for l in lignes if l.startswith(""import "")}
 for d in porteurs:
     nom_fichier = d.file.replace(""\\"", ""/"").removesuffix("".lean"").replace(""/"", ""."")
-    print(f""  {nom_fichier} importe directement par HashlifeCorrectness.lean : {nom_fichier in imports}"")",,,,,,,,86c505d9e8847b3a,,,,,,,,,,,,,,,
+    print(f""  {nom_fichier} importe directement par HashlifeCorrectness.lean : {nom_fichier in imports}"")",,,,,,,,2732ff9c4c22d4dc,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,2d0f84ac,markdown,fr,daf820a9db94f99a,"### Lecture du résultat — ce que le carnet lit du certificat, et ce qu'il ne rejoue pas
 
 La calibration rejouée rend ses cinq verdicts — blinker, bloc, glider, LWSS, pulsar, attendus aux constantes de `CALIBRATION`. Sur le fichier du théorème, l'instrument compte 36 occurrences du mot « sorry », **aucune au niveau code** : l'écart entre les deux nombres est la prose (docstrings, notes de preuve), exactement le piège que l'instrument canonique du dépôt neutralise. La déclaration `evolveHashlifeFastAtN_correct_uncond` est lue à sa place dans le fichier.
@@ -1328,11 +1115,11 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,65872f13,m
 La cellule établit ceci : sur la trajectoire mesurée, un glider a une période de 4 générations et se translate de $(1, 1)$ par période, soit une vitesse diagonale de $c/4$ — un quart de cellule par génération dans chaque axe. Le film montre quatre phases successives de cette particule. Le théorème d'universalité, lui, dit que ce substrat *peut* porter tout calcul ; la mesure ne montre pas *comment* un calcul y circule : elle montre l'existence d'un transport localisé, sur une particule et sur l'horizon de la mesure.
 
 **Ce qui est établi ici** : la propriété « universel » est **citée avec sa source** — le carnet n'usurpe pas un théorème qu'il ne re-prouve pas — et ce qui se **mesure**, à savoir la période et le déplacement d'un glider, l'est par l'organe natif. C'est la **deuxième face** du témoin : *citée*, elle, et exactement délimitée.",,,,,,,,8f3b4d2f32e23d19,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,e5f72c72,markdown,fr,8ec96610a3132bca,"## 4. La fragilité, mesurée — mêmes masses, destins opposés
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,e5f72c72,markdown,fr,9c18ce21816e289c,"## 4. La fragilité, calculée sur place — mêmes masses, destins opposés
 
-Face au théorème, la contrepartie empirique : les formes qui portent le calcul peuvent être sensibles à leur alignement. C'est la mesure d'ICT-33, et le capstone la consomme à son tour — par l'organe `glider_collision`, qui construit une collision contrôlée de deux gliders, et `collision_outcome`, qui lit le destin.
+Face au théorème, la contrepartie empirique : les formes qui portent le calcul peuvent être sensibles à leur alignement. Deux gliders de même masse (chacun cinq cellules vivantes, dix en tout) entrent en collision diagonale frontale ; on ne fait varier que l'**offset**, le décalage latéral de l'un par rapport à l'autre. La population et la densité initiales ne distinguent pas les deux configurations ; leur alignement relatif, lui, diffère.
 
-Le banc : **deux gliders de même masse** (chacun cinq cellules vivantes), dont on ne fait varier que l'**offset**, le décalage latéral, de 0 à 8 colonnes. Deux destins attendus, mesurés dans ICT-33 : l'**annihilation** (plus rien ne survit) et le **glider survivant** (une particule repart). La population et la densité initiales ne distinguent pas les deux configurations ; leur alignement relatif, lui, diffère.",,,,,,,,8ec96610a3132bca,,,,,,,,,,,,,,,
+L'organe `glider_collision` pose la paire, `collision_outcome` classe l'issue après 96 générations : classe de destin, cellules vivantes, et combien sont des gliders.",,,,,,,,9c18ce21816e289c,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,930eb88c,code,fr,fb2a0341ce768d14,"# Batterie de collisions : meme masse (2 gliders, 10 cellules), seul l'offset varie.
 # Paires (phase, offset) calibrees sur ICT-33 section 3 ; collision_outcome rend
 # {class, live, components, gliders} -- classes : annihilation / 2-gliders / 1-glider / debris.
@@ -1354,9 +1141,11 @@ Deux configurations de même population initiale — deux gliders, dix cellules 
 Cette expérience illustre une limite de la projection : deux états distincts peuvent partager une grandeur agrégée tout en ayant des destins différents. Elle ne démontre ni que tous les alignements sont fragiles, ni que la fragilité est nécessaire à l'expressivité du substrat. La batterie plus large d'ICT-33 explore d'autres phases et offsets.
 
 **Ce que la table montre** : pour ces deux configurations et à l'horizon considéré, la classe du destin dépend de l'alignement. C'est une mesure, distincte de l'universalité citée et du théorème formel de la section 2.",,,,,,,,02ae1624b082bb91,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,a13e0f70,markdown,fr,4349fae453670544,"## 5. La lecture émergence, rejouée sur le substrat
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,a13e0f70,markdown,fr,243ca1d3df40dbe5,"## 5. L'intuition des coordonnées causales — regrouper par destin ou par population ?
 
-Strate 0 jusqu'ici : les trois faces d'un témoin considéré immobile. Mais le GOL n'est pas qu'un objet à certifier — ICT-32 a montré qu'il expose déjà une **hiérarchie causale mesurable**, celle-là même que les strates hautes de la série explorent. Le capstone rejoue la mesure centrale par les organes natifs : la TPM déterministe de B3/S23 sur **l'ensemble exhaustif** des graines du tore 3×3 (512 états), puis deux manières de regrouper ces états en macro — par **destin** (les fibres de la fonction successeur : deux graines qui évoluent vers la même grille) et par **population** (le nombre de cellules vivantes, l'observable macro « naturelle »). La batterie `ict.causal_emergence` mesure laquelle des deux partitions suit la structure causale de la règle.",,,,,,,,4349fae453670544,,,,,,,,,,,,,,,
+Le GOL ouvre une autre question, celle que la lecture de Hoel propose de quantifier : une macro-échelle qui regroupe les états peut-elle suivre la structure causale de la règle mieux que le micro-état ? Sur un petit tore, la règle B3/S23 est une fonction déterministe de l'ensemble fini de ses graines vers lui-même, et deux regroupements se dessinent naturellement : par **destin** (les graines qui ont le même successeur) ou par **population** (le nombre de cellules vivantes).
+
+Au palier 0, la question s'instruit par un **comptage**, sans mesure d'information : dans combien de classes de population les graines ont-elles plus d'un successeur ? Le regroupement par population peut répondre à deux questions différentes : la population au pas suivant est-elle déterminée, et la grille exacte l'est-elle aussi ? La classe 4 permet de les distinguer.",,,,,,,,243ca1d3df40dbe5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,ee5d112a,code,fr,b43d1a114f023bc3,"# La question de Hoel sur le substrat certifie : une macro bat-elle le micro ?
 # TPM deterministe de B3/S23 sur TOUTES les graines du tore 3x3 (512 etats),
 # puis deux partitions : par destin (fibres du successeur) vs par population.
@@ -1385,53 +1174,51 @@ Sur le tore 3×3, la partition **par destin** regroupe les 512 graines en 128 fi
 Le calcul glouton porte sur un **autre système**, le tore 2×2 : il passe de 16 à 5 états, avec une effectiveness terminale de 1.000 et une complexité émergente de 6.70. Ces nombres ne suffisent pas à eux seuls à établir l'identité exacte de sa partition avec les fibres du successeur ; cette comparaison demanderait une vérification explicite des deux partitions.
 
 Ces expériences montrent comment les valeurs dépendent du choix de partition sur les systèmes finis étudiés. ICT-32 examine plus largement les limites de cette lecture, notamment pour la trajectoire isolée du glider.",,,,,,,,c57ad5ef491cd571,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,c8243c50,markdown,fr,0907d4d6bf688ff3,"## 6. Le témoin parmi les substrats — pourquoi le GOL
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,c8243c50,markdown,fr,c7d03fa42ce1f785,"## 6. Le témoin parmi les substrats — pourquoi le GOL
 
-ICT-31 compare trois substrats sur trois axes : transport (T), réparation (R) et enjeu (S). Son banc met en évidence des modes différents de relation à l'information :
+Le choix du Jeu de la Vie comme substrat témoin n'est pas un classement : le contraste avec d'autres substrats sur les axes transport, réparation et enjeu est l'objet d'**ICT-31**, qui porte son banc, ses mesures et sa table. Ce palier 0 n'en reproduit ni les valeurs ni le tableau.
 
-| | S2 (bistable) | S5 (Gray-Scott) | GOL (B3/S23) |
-|---|---|---|---|
-| **Mode observé** | effacer | répliquer | **transporter** |
-| **Comportement** | maintien dans un bassin | recollement partiel sur place | déplacement d'un motif localisé |
-| **Limite observée** | pas de transport spatial dans ce banc | réparation partielle et lente | le glider testé est détruit par l'ablation d'une cellule |
-| **Instruments** | `I_stake` | `I_stake`, `recovery_score` | `period_and_displacement`, `recovery_score`, `I_stake` |
-
-Ces observations concernent les configurations et les interventions d'ICT-31 ; elles ne classent pas les substrats en général. En particulier, détecter le maintien d'un motif qui se déplace demande de tenir compte des translations. Le GOL fournit ainsi un témoin complémentaire pour articuler transport, sensibilité et lecture multi-échelle.",,,,,,,,0907d4d6bf688ff3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,150cc389,markdown,fr,66c8ccdefb886eeb,"## 7. Synthèse — les trois faces du témoin
+Ce qui se lit ici est plus modeste : le glider fournit un transport localisé mesurable par l'organe `period_and_displacement` (§3), et cette intuition de transport est ce que la suite compare ailleurs. ICT-31 se lit après ICT-08 et ICT-09 : c'est la navigation naturelle pour la comparaison, jamais une condition de lecture de ce carnet.",,,,,,,,c7d03fa42ce1f785,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,150cc389,markdown,fr,936b34c22a17a0c2,"## 7. Synthèse — les trois faces du témoin
 
 | Face | Statut épistémique | Où elle vit | Le contre-pied |
 |---|---|---|---|
 | **Égalité formelle** | **établie** en Lean — statut lu dans ce carnet, build non rejoué | `evolveHashlifeFastAtN_correct_uncond` — déclaration lue dans le lake, 0 `sorry` au niveau code compté sur son fichier (§2) | `hashlife_correct` est vrai par vacuité dans le régime du saut |
 | **Universel** | **cité** (Cook 2004 ; construction BCG 1982) | jamais re-prouvé — §3 délimite ce que le carnet mesure | la mesure porte le **transport** (c/4), pas le théorème |
-| **Sensible** | **mesuré** (organe `glider_collision`) | mêmes populations initiales, destins opposés — §4 | le résultat dépend de l'alignement dans les cas étudiés |
+| **Fragile** | **calculée sur place** — deux collisions (§4) | deux gliders de même masse, deux destins opposés | la batterie complète des collisions et des soupes appartient à ICT-33 |
 
-Trois statuts **distincts** — un énoncé formel dont le statut est lu, une citation, des mesures — tenus ensemble par un seul substrat. Les fils rouges pour la suite :
+Trois statuts **distincts** — un énoncé formel dont le statut est lu, une citation, deux collisions calculées sur place — tenus ensemble par un seul substrat. La section 5 n'ajoute pas un quatrième statut : un comptage instruit une question (1 classe de population sur 10 mêle plusieurs destins), il ne la tranche pas — les mesures d'information vivent dans ICT-32.
+
+Les fils rouges pour la suite :
 
 - **ICT-15k** (*Recollement macro-cells*) : l'espace étalé du moteur quadtree dont la section 2 examine l'égalité formelle avec le naïf ;
+- **ICT-31 / ICT-32 / ICT-33** : les instruments en aval, jamais prérequis — contraste à trois substrats (après ICT-08/09), stratification causale du Jeu de la Vie (après ICT-04), ensembles ouverts (soupes et collisions) ;
 - **ICT-48 / Complexity-08** (*classes de Wolfram*, *Rule 30 / Rule 110* — l'ex-ICT-50, parti vers Complexity) : la classification empirique dont la règle 110 de Cook est le pivot d'universalité.
 
-L'égalité établie en Lean, la calibration Python et les mesures de transport et de collision éclairent chacune une propriété différente. Elles ne démontrent pas à elles seules les propriétés des autres substrats de la série.",,,,,,,,66c8ccdefb886eeb,,,,,,,,,,,,,,,
+L'égalité établie en Lean, la calibration Python, la mesure de transport et les deux collisions éclairent chacune une propriété différente. Elles ne démontrent pas à elles seules les propriétés des autres substrats de la série.",,,,,,,,936b34c22a17a0c2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,1e5109dc,markdown,fr,f90449bdabac6cbb,"## Exercices
 
 Trois exercices, chacun étend une mesure réelle du carnet — jamais à côté. Les organes sont déjà importés ; il suffit de les orchestrer.",,,,,,,,f90449bdabac6cbb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,86f8e6a7,code,fr,91acdced8835ea1d,"# Exercice 1 -- Table des destins d'une famille de collisions.
-# La section 4 ne mesure que DEUX offsets ; etendre le balayage a une famille
-# (phase, offset) et rendre la table des destins. Extension mesuree de l'exercice 1 d'ICT-33.
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,86f8e6a7,code,fr,53ea9025c20221e1,"# Exercice 1 -- Population le long d'une trajectoire de motif canonique.
+# Un vaisseau transporte une forme localisee ; sa population reste-t-elle constante ?
+# Mesure la signature de population d'un pattern canonique sur sa trajectoire,
+# sans instrument dedie : embed + trajectory + live_cells (section 3, ICT-Life).
 
-def table_offsets(phases, offsets):
-    # Etape 1 : pour chaque paire (phase, offset), construire la grille par glider_collision(size=32, phase=phase, offset=offset)
-    # Etape 2 : lire le destin par collision_outcome(grille, horizon=96)
-    # Etape 3 : rendre un dict {(phase, offset): classe} -- ou une table imprimee
+def population_par_generation(pattern, steps=12, size=24):
+    # Etape 1 : grille = embed(canonical_pattern(pattern), size)
+    # Etape 2 : traj = trajectory(grille, steps) -- steps + 1 grilles, de t=0 a t=steps
+    # Etape 3 : compter les cellules vivantes de chaque grille avec live_cells
+    # Etape 4 : rendre la liste des populations, une par generation
     # TODO etudiant
-    # Indice : la cellule de la section 4 fait exactement ce geste pour deux paires ; il suffit de boucler et de collecter.
+    # Indice : len(live_cells(g)) pour chaque g de traj ; attendu constant pour un glider (5).
     return None  # TODO etudiant
 
-print(""Exercice 1 a completer : table des destins d'une famille de collisions glider-glider"")
-print(table_offsets([0, 2], [0, 4, 8]))",,,,,,,,91acdced8835ea1d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,54d65f7d,code,fr,9118e1f5a456cb96,"# Exercice 2 -- Le certificat vivant, re-mesure sur un pattern de votre choix.
+print(""Exercice 1 a completer : population d'un motif canonique le long de sa trajectoire"")
+print(population_par_generation(""glider""))",,,,,,,,53ea9025c20221e1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,54d65f7d,code,fr,8a88349c53ab2d33,"# Exercice 2 -- Le certificat vivant, re-mesure sur un pattern de votre choix.
 # L'egalite Hashlife <-> naif vit dans Lean (section 2, citee) ; les DEUX jambes python du
 # pont se re-mesurent : (a) le verdict de calibration du pattern, (b) l'invariance de sa
-# periode par la taille d'encastrement. Consomme la machinerie du pont (ICT-Life c19-21).
+# periode par la taille d'encastrement. Reutilise la machinerie du pont (ICT-Life c19-21).
 
 def certificat_vivant(pattern, tailles=(24, 32, 48)):
     # Etape 1 : verdict de calibration -- calibrate(pattern) doit rendre (True, constantes)
@@ -1442,46 +1229,45 @@ def certificat_vivant(pattern, tailles=(24, 32, 48)):
     return None  # TODO etudiant
 
 print(""Exercice 2 a completer : le certificat vivant, re-mesure (calibration + periode invariante)"")
-print(certificat_vivant(""glider""))",,,,,,,,9118e1f5a456cb96,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,9a7830bb,code,fr,24ea7014b488a054,"# Exercice 3 -- Densite de transporteurs dans une soupe.
-# A quelle densite initiale les soupes produisent-elles des gliders ? Relie la propriete
-# citee (l'universalite CONSOMME des transporteurs, section 3) et la propriete mesuree
-# (la fragilite qui les menace, section 4). Materiau : les soupes seuil d'ICT-33.
+print(certificat_vivant(""glider""))",,,,,,,,8a88349c53ab2d33,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,9a7830bb,code,fr,88a9ad3ec2a19062,"# Exercice 3 -- Retour exact d'un motif canonique (oscillateurs et still lifes).
+# La section 3 mesure le glider par contenu canonique (translation ignoree) ; ici,
+# on regarde le retour exact sur place : trois motifs canoniques sont stationnaires
+# ou oscillants (block, blinker, pulsar), le glider non.
 
-def densite_transporteurs(densites, par_densite=40, horizon=96, seed=5726):
-    # Etape 1 : pour chaque densite, tirer par_densite soupes random_soup(32, densite, rng)
-    # Etape 2 : faire evoluer chaque soupe horizon generations (next_generation en boucle)
-    # Etape 3 : compter les soupes dont le destin contient au moins un glider (connected_components + is_glider)
-    # Etape 4 : rendre {densite: taux} -- le taux de soupes porteuses d'au moins un glider
+def periode_retour_exact(pattern, size=16, max_steps=16):
+    # Etape 1 : grille = embed(canonical_pattern(pattern), size)
+    # Etape 2 : avancer par next_generation jusqu'a retrouver la grille initiale
+    # Etape 3 : rendre le plus petit k >= 1 tel que next^k(grille) == grille, sinon None
     # TODO etudiant
-    # Indice : une rng par densite (default_rng(seed + int(densite * 1000))) evite de re-tirer la meme soupe.
+    # Indice : rejouez next_generation en comparant avec np.array_equal (grille exacte, sans translation).
     return None  # TODO etudiant
 
-print(""Exercice 3 a completer : taux de soupes produisant au moins un glider, par densite initiale"")
-print(densite_transporteurs([0.2, 0.35, 0.5]))",,,,,,,,24ea7014b488a054,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,eda4e968,markdown,fr,cef7e373937fb473,"## À retenir
+print(""Exercice 3 a completer : periode de retour exact d'un motif canonique (blinker, block, pulsar)"")
+print(periode_retour_exact(""blinker""))",,,,,,,,88a9ad3ec2a19062,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,eda4e968,markdown,fr,7d1551fb28aabf7a,"## À retenir
 
-- **Trois faces, trois statuts épistémiques** — une égalité est **établie** en Lean (énoncé lu dans le lake, `sorry` au niveau code compté à 0 sur son fichier, build non rejoué ici), l'universalité est **citée**, et des destins de collision sont **mesurés**. La calibration Python reste distincte de la preuve formelle.
+- **Trois faces, trois statuts épistémiques** — une égalité est **établie** en Lean (énoncé lu dans le lake, `sorry` au niveau code compté à 0 sur son fichier, build non rejoué ici), l'universalité est **citée**, et la fragilité est **calculée sur place** (deux collisions, §4 ; la batterie complète vit dans ICT-33). La calibration Python reste distincte de la preuve formelle.
 - **Le statut se re-mesure, la preuve ne se rejoue pas** — calibration 5/5 et absence de `sorry` réel dans `HashlifeCorrectness.lean` se re-mesurent avec les organes utilisés ci-dessus ; le build Lean n'est pas relancé dans ce carnet, et rien de tout cela ne prouve la correction générale du code Python.
 - **Le glider transporte une forme localisée** — période 4 et vitesse diagonale c/4 sont mesurées ici ; cette mesure ne re-prouve pas l'universalité.
-- **L'alignement compte** — offset 0 annihile, offset 8 laisse repartir un glider ; les deux configurations partagent la même population initiale et la même densité, et seul leur alignement diffère. Deux expériences ne prouvent pas que la fragilité est nécessaire à l'expressivité.
-- **Une lecture causale multi-échelle** — sur le tore 3×3, la partition par destin donne une effectiveness de 0.998 et celle par population 0.278 ; le glouton est évalué séparément sur le tore 2×2.
-- **Témoin, pas champion** — ICT-31 compare trois substrats ; chaque instrument a ses propres limites.",,,,,,,,cef7e373937fb473,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,2184404f,markdown,fr,185c06b8e0e6cdbb,"## Vérifiez votre compréhension
+- **L'alignement peut changer le destin** — deux configurations de même population initiale s'annihilent à offset 0 ou laissent repartir un glider à offset 8 : c'est la fragilité calculée sur place, et sa batterie complète appartient à ICT-33.
+- **Une question instruite par un comptage, pas par une mesure** — sur le tore 3×3, une classe de population mêle plusieurs destins (la classe 4 : 126 états, 126 destins distincts) ; les mesures d'information qui répondent à la question de Hoel vivent dans ICT-32.
+- **Navigation vers les instruments** — ICT-31 (contraste des substrats), ICT-32 (stratification causale) et ICT-33 (soupes et collisions) portent les mesures correspondantes, jamais prérequis ; ICT-Life (phase-zero) porte la calibration et le pont Lean.",,,,,,,,7d1551fb28aabf7a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,2184404f,markdown,fr,244e9860af4544bd,"## Vérifiez votre compréhension
 
-1. Pourquoi le capstone cite-t-il Cook (2004) au lieu de re-prouver l'universalité — et que mesure-t-il *à la place*, exactement ?
+1. Pourquoi ce carnet cite-t-il Cook (2004) au lieu de re-prouver l'universalité — et que mesure-t-il *à la place*, exactement ?
 2. `hashlife_correct` est vrai et pourtant la section 2 ne s'appuie pas sur lui : quelle est la différence précise avec `evolveHashlifeFastAtN_correct_uncond` ?
-3. Deux collisions de gliders de même masse rendent « annihilation » et « 1-glider survivant » : citez une grandeur macroscopique qui ne peut PAS les distinguer, et dites où vit la différence.
-4. Sur le tore 3×3, la partition par population fait *pire* que le micro : quel geste de la règle B3/S23 l'explique ?
-5. `I_stake` ne voit pas le glider : quel type d'invariant faudrait-il mesurer à la place, et pourquoi ?
+3. Les deux collisions de la section 4 partagent la même population et la même densité initiales. Qu'est-ce qui les distingue, et quels destins l'organe `collision_outcome` leur attribue-t-il ? Où la batterie complète des collisions est-elle instrumentée (ICT-33) ?
+4. Sur le tore 3×3, combien de classes de population mêlent plusieurs destins, et laquelle ? Pourquoi ce comptage ne suffit-il pas à dire si une macro-échelle « bat » le micro-état — et quel carnet porte la mesure (ICT-32) ?
+5. La calibration Python et le théorème Lean sont deux vérifications : que couvre chacune exactement, et pourquoi ne se remplacent-elles pas ?
 
 ***
 
-**Références** — Cook, M. (2004). *Universality in Elementary Cellular Automata*. Complex Systems 15(1), 1-40. — Berlekamp, E., Conway, J. H., & Guy, R. (1982). *Winning Ways for Your Mathematical Plays*, vol. 2, ch. 25 « What is Life? ». — Johnston, N., & Greene, D. (2022). *Conway's Game of Life: Mathematics and Construction*, ch. 9 « Universal Computation ». — Gardner, M. (1970). *Mathematical Games*. Scientific American 223(4). — Hoel, E. (2013). *When the Map Is Better Than the Territory*. Entropy 15(6). — Rendell, P. (2000). *A Turing Machine in Conway's Game of Life, extendable to a Universal Turing Machine* (page web). — Rendell, P. (2001). *A Turing Machine in Conway's Game Life* (papier).
+**Références** — Cook, M. (2004). *Universality in Elementary Cellular Automata*. Complex Systems 15(1), 1-40. — Berlekamp, E., Conway, J. H., & Guy, R. (1982). *Winning Ways for Your Mathematical Plays*, vol. 2, ch. 25 « What is Life? ». — Johnston, N., & Greene, D. (2022). *Conway's Game of Life: Mathematics and Construction*, ch. 9 « Universal Computation ». — Gardner, M. (1970). *Mathematical Games*. Scientific American 223(4). — Hoel, E. (2013). *When the Map Is Better Than the Territory*. Entropy 15(6). — Rendell, P. (2000). *A Turing Machine in Conway's Game of Life, extendable to a Universal Turing Machine* (page web). — Rendell, P. (2001). *A Turing Machine in Conway Game Life* (papier).
 
-**Module** : `ict/life.py`, `ict/causal_emergence.py`, `scripts/lean/count_code_sorry.py` — **Notebook pédagogique** : des exercices jalonnent le texte.
+**Modules** : `ict/life.py`, `scripts/lean/count_code_sorry.py` — **Notebook pédagogique** : des exercices jalonnent le texte.
 
-**Navigation** : [Index](README.md) | Suivant : [ICT-02 — Trajectoires de $\Phi$](ICT-02-PhiTrajectories-Python.ipynb) | Parents : [ICT-Life](ICT-Life-SubstratCertifie-Python.ipynb) · [ICT-31](ICT-31-ContrasteTroisSubstrats-Python.ipynb) · [ICT-32](ICT-32-StratificationCausaleLife-Python.ipynb) · ICT-33 | [jumeau C#](ICT-01-UniverselFragile-CSharp.ipynb)",,,,,,,,185c06b8e0e6cdbb,,,,,,,,,,,,,,,
+**Navigation** : [Index](README.md) | Suivant : [ICT-02 — Trajectoires de $\Phi$](ICT-02-PhiTrajectories-Python.ipynb) | Matériau phase-zero : [ICT-Life](ICT-Life-SubstratCertifie-Python.ipynb) | Pour aller plus loin, jamais prérequis : [ICT-32](ICT-32-StratificationCausaleLife-Python.ipynb) après ICT-04 (émergence causale) · [ICT-31](ICT-31-ContrasteTroisSubstrats-Python.ipynb) après ICT-08/09 (contraste des substrats) · [ICT-33](ICT-33-SoupCollisions-Python.ipynb) (batterie de collisions et soupes) | [jumeau C#](ICT-01-UniverselFragile-CSharp.ipynb)",,,,,,,,244e9860af4544bd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-02-PhiTrajectories-CSharp.ipynb,cell-000,markdown,fr,39ce8ac54e9a4596,"# ICT-02 — Trajectoires de $\Phi$
 
 **Série ICT** | Précédent : [ICT-46-Strate7-FreeCoordinates](./ICT-46-Strate7-FreeCoordinates-Python.ipynb) | Suivant : [ICT-05-AttractorLandscapesEWS](./ICT-05-AttractorLandscapesEWS-Python.ipynb) | [↑ Série ICT](README.md) | [Version Python](./ICT-02-PhiTrajectories-Python.ipynb)
@@ -78512,7 +78298,8 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Greffe5-AttributionCausale-Python.ipynb,dd3
 
 - **[ICT-21-Synthèse — CrossSubstrat](ICT-21-Synthese-CrossSubstrat-Python.ipynb)** : le capstone qui branche les greffes sur les cinq substrats.
 - **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.",,,,,,,,1a64279b49b4b7ff,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,42aa5142,markdown,fr,77c840462529e396,"# ICT-Life — Substrat de calibration certifié : le Jeu de la Vie entre dans la batterie ICT
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,42aa5142,markdown,fr,ca6d09cac0bb9540,"# ICT-Life — Substrat de calibration certifié : le Jeu de la Vie entre dans la batterie ICT
+**Navigation** : [Index](README.md) | [<< ICT-Greffe5-AttributionCausale-Python](ICT-Greffe5-AttributionCausale-Python.ipynb) | [ICT-MUH-FibreTegmark-Python >>](ICT-MUH-FibreTegmark-Python.ipynb)
 
 > **Série ICT** (Integrated Causal Trajectories) — calibration du Jeu de la Vie comme substrat certifié. Le Jeu de la Vie de Conway (règle **B3/S23** ; M. Gardner, *Mathematical Games*, Scientific American 1970) devient un substrat mesurable de la batterie ICT : une morphodynamique **2-D** à propagation d'information **localisée** — les gliders y jouent le rôle de « particules » transportant une information sur de grands horizons temporels. Et c'est la nouveauté qui fonde ce notebook : le calcul de trajectoire y est **certifié par une preuve formelle**. Le théorème `evolveHashlifeFastAtN_correct_uncond` (Lean 4, `conway_lean/Conway/Life/HashlifeCorrectness.lean`, déclaration atteignable en cherchant le nom du théorème) garantit, **sans hypothèse supplémentaire**, que l'évaluation **Hashlife** (quadtree mémoïsé, sauts temporels $2^k$) calcule *la même chose* que la simulation naïve pas-à-pas — celle-là même qu'implémente `ict.life`. Le théorème `hashlife_correct` du même fichier, lui, est **vacuously true** dès que le saut s'exerce (`p5_large_n_hyps_unsat`) : son hypothèse `BoxAssezGrand g n` est cappée à `n ≤ 2` sur grilles non-vides. La garantie non-vacuous vient donc de `evolveHashlifeFastAtN_correct_uncond` ; `hashlife_correct` n'est cité que pour sa vacuité.
 
@@ -78525,7 +78312,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,42aa5142
 5. Le **pont Lean** — ce que `hashlife_correct` garantit exactement, et pourquoi la calibration Python reste nécessaire ;
 6. Synthèse — le contraste avec les substrats S2 (bistable) et S5 (Gray-Scott), et la route vers le branchement batterie (`ict.agency`, `ict.stake`).
 
-**Module** : `ict/life.py`. **Notebook pédagogique** : des exercices jalonnent le texte.",,,,,,,,77c840462529e396,,,,,,,,,,,,,,,
+**Module** : `ict/life.py`. **Notebook pédagogique** : des exercices jalonnent le texte.",,,,,,,,ca6d09cac0bb9540,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,statut-epistemique,markdown,fr,0c5285cc1505b6e4,> **Statut épistémique** — **Sans verdict à ce jour** : la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne pas encore ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,0c5285cc1505b6e4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,98fc1295,code,fr,b6a76854612c2fa8,"import os, sys
 import numpy as np
@@ -78648,20 +78435,20 @@ plt.show()
 
 for nom, (mn, mx, fin) in resumes.items():
     print(f""{nom:<8} population min={mn:<3} max={mx:<3} finale={fin}"")",,,,,,,,638cb13d375336e8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,2228e830,markdown,fr,f183400b2e475418,"### Lecture du résultat — le contraste des trois substrats
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,2228e830,markdown,fr,3e1dc86545857436,"### Lecture du résultat — le contraste des trois substrats
 
 Deux régimes nets : les **oscillateurs** (blinker, pulsar) présentent une population **oscillante bornée** — un attracteur périodique local ; les **vaisseaux** (glider, LWSS) se **translatent**. Attention : le discriminant n'est **pas** la constance de population — le glider la maintient exactement (5), mais le LWSS **oscille entre 9 et 12** sur sa période 4 (sortie ci-dessus : `min=9 max=12 finale=9`). Ce qui sépare un vaisseau d'un oscillateur, c'est la **translation** de la forme, pas le régime de population. C'est ce second régime — information transportée — que ni le bistable ni la réaction-diffusion ne fournissent :
 
 | Substrat | Notebook | Dimension | Attracteurs | Information localisée transportée | Certification |
 |---|---|---|---|---|---|
-| Paturage de May (bistable) | ICT-8 | 0-D continu | 2 puits (bifurcation pli) | non (pas d'espace) | — |
-| Gray-Scott | ICT-9 | 2-D continu | motifs Turing auto-entretenus | non (morphogenèse sans particule stable) | — |
+| Paturage de May (bistable) | ICT-05 | 0-D continu | 2 puits (bifurcation pli) | non (pas d'espace) | — |
+| Gray-Scott | ICT-05b | 2-D continu | motifs Turing auto-entretenus | non (morphogenèse sans particule stable) | — |
 | **Jeu de la Vie (B3/S23)** | ce notebook | **2-D discret** | oscillateurs + vaisseaux | **oui** (glider $c/4$, LWSS $c/2$) | **Lean `evolveHashlifeFastAtN_correct_uncond`** (#6724, #11781) — `hashlife_correct` est vacuously true dès `n ≥ 8` |
 
-Le Jeu de la Vie est le seul des trois à offrir des **trajectoires longues d'objets transporteurs** — et le seul dont le moteur de calcul est **prouvé correct dans le régime non-vacuous** (`evolveHashlifeFastAtN_correct_uncond`, sans hypothèse, Lean 4). Le théorème historique `hashlife_correct` (même fichier) reste vrai techniquement, mais par vacuité dès que le saut s'exerce — il n'établit rien dans le régime où le moteur est réellement utilisé.",,,,,,,,f183400b2e475418,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,39ca7247,markdown,fr,f73982174c49ce05,"## 5. Le pont Lean — ce que `evolveHashlifeFastAtN_correct_uncond` garantit, et où `hashlife_correct` s'arrête
+Le Jeu de la Vie est le seul des trois à offrir des **trajectoires longues d'objets transporteurs** — et le seul dont le moteur de calcul est **prouvé correct dans le régime non-vacuous** (`evolveHashlifeFastAtN_correct_uncond`, sans hypothèse, Lean 4). Le théorème historique `hashlife_correct` (même fichier) reste vrai techniquement, mais par vacuité dès que le saut s'exerce — il n'établit rien dans le régime où le moteur est réellement utilisé.",,,,,,,,3e1dc86545857436,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,39ca7247,markdown,fr,75b2514d533c3bf7,"## 5. Le pont Lean — ce que `evolveHashlifeFastAtN_correct_uncond` garantit, et où `hashlife_correct` s'arrête
 
-La track `conway_lean` (`MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/`) formalise l'algorithme **Hashlife** de Gosper — évaluation par quadtree mémoïsé avec sauts temporels $2^k$. Le théorème central, dans `Conway/Life/HashlifeCorrectness.lean` (déclaration `evolveHashlifeFastAtN_correct_uncond`, cherchable par son nom) :
+La track `conway_lean` (`MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/`) formalise l'algorithme **Hashlife** de Gosper — évaluation par quadtree mémoïsé avec sauts temporels $2^k$. Le théorème central, dans `Conway/Life/HashlifeCorrectness.lean` (déclaration `evolveHashlifeFastAtN_correct_uncond`, cherchable par son nom) :
 
 > **`evolveHashlifeFastAtN_correct_uncond`** — pour toute grille `g` et tout horizon `n`, sans hypothèse supplémentaire, l'évaluation Hashlife (variante `evolveHashlifeFastAtN` à moteur décorrélé) et la simulation naïve pas-à-pas produisent **le même film** : `evolveHashlifeFastAtN n g = evolve n g`.
 
@@ -78669,8 +78456,8 @@ Ce théorème est **entièrement prouvé, sans hypothèse, non-vacuous** : il se
 
 **Pourquoi ne pas citer `hashlife_correct` ici ?** Le théorème historique `hashlife_correct` (même fichier, cherchable par son nom) est, lui, **vacuously true** dès que le saut s'exerce (`p5_large_n_hyps_unsat`, l. 6382) : son hypothèse `BoxAssezGrand g n` est cappée à `n ≤ 2` sur grilles non-vides (`boxAssezGrand_nonempty_le_two`), tandis que la garde de saut du Hashlife exige `n ≥ jumpSize ≥ 8`. Les deux ensembles sont disjoints — la preuve est valide, mais le contenu de la garantie est vide dans le régime du saut. Le `evolveHashlifeFastAtN_correct_uncond` non-vacuous est ce qui porte le substrat ; `hashlife_correct` n'est mentionné ici que pour nommer sa vacuité.
 
-**Pourquoi la calibration Python reste nécessaire** : le théorème Lean garantit l'*égalité* Hashlife ↔ naïf **dans le monde formel** — il ne garantit pas que l'implémentation Python de la branche naïve est fidèle à la règle B3/S23. Cette fidélité, c'est la calibration de la section 2 qui l'établit, contre les constantes canoniques des patterns. Les deux jambes ensemble fondent le substrat : un moteur **vérifié** (calibration) dont l'accélération éventuelle est **prouvée inoffensive** (`evolveHashlifeFastAtN_correct_uncond`, sans hypothèse). Vérifions l'état du gate sur l'arbre courant :",,,,,,,,f73982174c49ce05,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,f97a2c0c,code,fr,32181a32725f464c,"import sys
+**Pourquoi la calibration Python reste nécessaire** : le théorème Lean garantit l'*égalité* Hashlife ↔ naïf **dans le monde formel** — il ne garantit pas que l'implémentation Python de la branche naïve est fidèle à la règle B3/S23. Cette fidélité, c'est la calibration de la section 2 qui l'établit, contre les constantes canoniques des patterns. Les deux jambes ensemble fondent le substrat : un moteur **vérifié** (calibration) dont l'accélération éventuelle est **prouvée inoffensive** (`evolveHashlifeFastAtN_correct_uncond`, sans hypothèse). Vérifions l'état du gate sur l'arbre courant :",,,,,,,,75b2514d533c3bf7,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,f97a2c0c,code,fr,353b9726733373f5,"import sys
 from pathlib import Path
 
 
@@ -78683,7 +78470,7 @@ def _racine_depot(depart):
 
 
 racine = _racine_depot(Path.cwd().resolve())
-lake = racine / ""MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean"" if racine else None
+lake = racine / ""MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean"" if racine else None
 fichier = lake / ""Conway/Life/HashlifeCorrectness.lean"" if lake else None
 
 if fichier is None or not fichier.exists():
@@ -78724,7 +78511,7 @@ else:
         _, _, r = scan_file(f, lake)
         if r:
             print(f""  -> {f.relative_to(lake)} : {r}"")
-",,,,,,,,32181a32725f464c,,,,,,,,,,,,,,,
+",,,,,,,,353b9726733373f5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Life-SubstratCertifie-Python.ipynb,f403567a,markdown,fr,1c3401513d995793,"### Lecture du résultat
 
 Le fichier `HashlifeCorrectness.lean` porte les déclarations de `hashlife_correct` (cas de base) et `hashlife_correctN` (horizon arbitraire), sans `sorry` au niveau code.
@@ -87962,9 +87749,9 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36-FLens-FactoredGeometry-Python.
 
 - **[ICT-36b — Ruzsa sur la geometrie factorisee](ICT-36b-RuzsaOnFactorGeometry-Python.ipynb)** : la première borne externe sur ces sous-espaces -- la distance de Ruzsa de l'organe ANALYSE-04, importee verbatim, avec le protocole organ-first et un témoin négatif de plus.
 - **[ICT-0 — Cadrage de la serie](../ICT-0-Framing.md)** : le principe directeur de la série ICT.",,,,,,,,de30323e6f0d1671,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb,hdr-cs,markdown,fr,1d2c1e4b95c919df,"# ICT-36b -- Distance de Ruzsa appliquee a la factor geometry -- jumeau C#
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb,hdr-cs,markdown,fr,865b29031151e061,"# ICT-36b -- Distance de Ruzsa appliquee a la factor geometry -- jumeau C#
 
-*Jumeau C# de [ICT-36b-RuzsaOnFactorGeometry-Python.ipynb](ICT-36b-RuzsaOnFactorGeometry-Python.ipynb). Voir [ICT-36](ICT-36-FLens-FactoredGeometry-Python.ipynb) (source du module `ict/factor_geometry.py`), [issue #18405](https://github.com/jsboige/CoursIA/issues/18405) (greffe des primitives entropiques de PFR, op 3 table #12204), [ANALYSE-04-PFR-Primitives-Python.ipynb](../../../SymbolicAI/Lean/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb) (organ source de `d_ruzsa` -- cellule 2).*
+*Jumeau C# de [ICT-36b-RuzsaOnFactorGeometry-Python.ipynb](ICT-36b-RuzsaOnFactorGeometry-Python.ipynb). Voir [ICT-36](ICT-36-FLens-FactoredGeometry-Python.ipynb) (source du module `ict/factor_geometry.py`), [issue #18405](https://github.com/jsboige/CoursIA/issues/18405) (greffe des primitives entropiques de PFR, op 3 table #12204), [ANALYSE-04-PFR-Primitives-Python.ipynb](../../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb) (organ source de `d_ruzsa` -- cellule 2).*
 
 **Navigation** : [Index ICT-Series](README.md) | [Version Python](ICT-36b-RuzsaOnFactorGeometry-Python.ipynb) | [ICT-36 parent](ICT-36-FLens-FactoredGeometry-Python.ipynb) | [>> ICT-36c](ICT-36c-FLens-HiguchiBridge-Python.ipynb)
 
@@ -87983,7 +87770,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.
 **Duree estimee** : 5-10 min (execution bout-en-bout sur le noyau `.net-csharp`, code execute).
 
 **Statut epistemique** -- **Temoin de limite delivre** (identique a la source) : l'organ `d_ruzsa` fonctionne sur son terrain (groupes abeliens, X uniforme sur un coset de sous-groupe) mais **ne transporte pas** tel quel sur les objets ICT factorises. L'op 3 de la table #12204 reste en file d'attente, complete par le present temoin.
-",,,,,,,,1d2c1e4b95c919df,,,,,,,,,,,,,,,
+",,,,,,,,865b29031151e061,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb,plan-cs,markdown,fr,f34b48e2490fdc5e,"## 1. Plan
 
 1. **Source organ et le contrat sur-revendique** : citer ANALYSE-04, premiere cellule d'invariants (invariants), cellule 2 (formule), cellule 4 (test de limite). Constat ([#18405](https://github.com/jsboige/CoursIA/issues/18405)) : `d[X;X] = 0` n'est vrai que pour X uniforme sur un **coset d'un sous-groupe** de G -- l'uniforme sur G entier n'en est que le cas `H = G`.
@@ -87993,9 +87780,9 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.
 5. **Temoin de limite** : faire varier la quantification. Le resultat de `d_ruzsa` change alors que les activations sont les memes -- c'est la definition du ""mapping affine"" que l'organ cellule 5 denonce.
 6. **Verdict** : organ-first 5 questions (cf [organ-first-implementation.md](../../../../.claude/rules/organ-first-implementation.md)), statut du contrat, suite.
 ",,,,,,,,f34b48e2490fdc5e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb,cite-organ-cs,markdown,fr,885328834d184198,"## 2. Source organ : ANALYSE-04, cellules d'invariants / formule / test de limite
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb,cite-organ-cs,markdown,fr,79b9730a329ff9a0,"## 2. Source organ : ANALYSE-04, cellules d'invariants / formule / test de limite
 
-L'organ source est la **cellule 2 d'[ANALYSE-04-PFR-Primitives-Python.ipynb](../../../SymbolicAI/Lean/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb)**, carnet de digestion PFR-Tao (PR #12252). La formule :
+L'organ source est la **cellule 2 d'[ANALYSE-04-PFR-Primitives-Python.ipynb](../../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb)**, carnet de digestion PFR-Tao (PR #12252). La formule :
 
 ```
 d[X; Y] = H(X' - Y') - 0.5 H(X) - 0.5 H(Y)
@@ -88024,18 +87811,18 @@ Le verdict cellule 5 conclue : *""Transportable sous condition : `d_ruzsa[X;Y]` 
 
 **Portee de l'organ-first** : la source Python **invoque** l'organ en l'important verbatim (cellule 3 de la source). Le jumeau ne peut pas l'importer depuis un noyau .NET -- il **porte** la formule en C# (cellule 3 ci-dessous), avec la meme attribution SPDX, et la verifie par les memes assertions que la source (cellule 4).
 
-**L'organ a deja son jumeau C#** : [ANALYSE-04-PFR-Primitives-CSharp.ipynb](../../../SymbolicAI/Lean/Analyse/ANALYSE-04-PFR-Primitives-CSharp.ipynb) (cellule 2, « 1.2 -- Distance de Ruzsa sur un groupe additif fini »), enregistre dans le registre des paires sous `analyse-04-pfr-primitives-c` (niveau `native-both`). La semantique de l'operation est donc **deja portee en C#** : le present carnet en **suit** la formule (loi de la difference par accumulation des masses, puis `H(X'-Y') - 0.5 H(X) - 0.5 H(Y)`) plutot que de la reinventer. Ce qui n'existe pas encore, c'est l'**export** de l'organ sous forme de module importable -- c'est le suivi propose en section 7.
-",,,,,,,,885328834d184198,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb,moteur-cs,code,fr,f24745df0d7d120c,"// ---------------------------------------------------------------------------
+**L'organ a deja son jumeau C#** : [ANALYSE-04-PFR-Primitives-CSharp.ipynb](../../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-CSharp.ipynb) (cellule 2, « 1.2 -- Distance de Ruzsa sur un groupe additif fini »), enregistre dans le registre des paires sous `analyse-04-pfr-primitives-c` (niveau `native-both`). La semantique de l'operation est donc **deja portee en C#** : le present carnet en **suit** la formule (loi de la difference par accumulation des masses, puis `H(X'-Y') - 0.5 H(X) - 0.5 H(Y)`) plutot que de la reinventer. Ce qui n'existe pas encore, c'est l'**export** de l'organ sous forme de module importable -- c'est le suivi propose en section 7.
+",,,,,,,,79b9730a329ff9a0,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb,moteur-cs,code,fr,8c43d884643d5be5,"// ---------------------------------------------------------------------------
 // Portage C# de l'organ vendored (d_ruzsa, entropy_bits) et de l'API locale
 // `ict/factor_geometry.py` utilisee par la source.
 //
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Source de l'organ : MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/
+// Source de l'organ : MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/
 //                     ANALYSE-04-PFR-Primitives-Python.ipynb, cellule 2
 //                     (PR #12252), repris verbatim en Python dans
 //                     ICT-36b-RuzsaOnFactorGeometry-Python.ipynb, cellule 3.
-// Reference C# : MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/
+// Reference C# : MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/
 //                ANALYSE-04-PFR-Primitives-CSharp.ipynb, cellule 2
 //                (""1.2 -- Distance de Ruzsa sur un groupe additif fini"") --
 //                l'organ dispose deja de son jumeau C# (paire
@@ -88570,7 +88357,7 @@ Console.WriteLine(""d_ruzsa vendorisee (portage C#) : "" + DocDRuzsa);
 Console.WriteLine(""  (entree : Dictionary<int,double> {k: p} ; n = taille du groupe Z/nZ)"");
 Console.WriteLine($""Environnement d'execution : {RuntimeInformation.FrameworkDescription} (kernel .net-csharp)"");
 Console.WriteLine(""Generateur : xorshift64* + Box-Muller ; la source utilise numpy PCG64 + ziggurat."");
-Console.WriteLine(""  -> Les quantites stochastiques different ; l'ecart est nomme a chaque cellule."");",,,,,,,,f24745df0d7d120c,,,,,,,,,,,,,,,
+Console.WriteLine(""  -> Les quantites stochastiques different ; l'ecart est nomme a chaque cellule."");",,,,,,,,8c43d884643d5be5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb,contrat-cs,code,fr,49efa2b46d4cfb14,"// ---------------------------------------------------------------------------
 // Cellule 4 -- verification firsthand du contrat de l'organ (issue #18405).
 // Les cinq cas, leurs predicats et leurs valeurs attendues sont ceux du
@@ -89122,12 +88909,12 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.
 
 **Portage et parite -- ce qui est porte, ce qui ne l'est pas.** Ce carnet est le **jumeau C#** de `ICT-36b-RuzsaOnFactorGeometry-Python.ipynb` (issue #29792). Il rejoue le meme protocole et **retrouve les memes valeurs** la ou elles sont deterministes (les cinq cas du contrat, les comptes et marginales par quantiles, les dimensions) ; la ou elles sont stochastiques, il rend **ses propres** mesures et nomme l'ecart. Il ajoute deux choses que la source n'a pas : un **oracle en forme close** (`d[X;X] = h2(2pq) - h2(p)` pour une marginale sur Z/2Z), qui verifie les marginales stochastiques sans dependre d'aucun tirage, et une **sonde du generateur** (equilibre du dernier bit sur les tirages bruts), qui **localise l'ecart** : le dernier bit des tirages bruts du jumeau est equilibre, celui des activations ne l'est pas -- le biais du schema hash vient donc de l'**arithmetic** de l'activation (somme ponderee de termes, arrondi non symetrique), et non du generateur.
 ",,,,,,,,ea37ee1194172b21,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb,a-retenir-cs,markdown,fr,be9790b94de28f49,"## À retenir
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb,a-retenir-cs,markdown,fr,9fb12c3cac14912b,"## À retenir
 
-*La distance de Ruzsa lit la geometrie factorisee d'ICT-36, mais l'organe qui la porte est le carnet ANALYSE-04-PFR-Primitives (serie SymbolicAI/Lean/Analyse), porte ici en C# avec son attribution -- et ce carnet y ajoute un troisieme temoin negatif : l'identite `d[X;X] = 0` ne tient que sur les distributions uniformes sur un coset d'un sous-groupe de G (l'uniforme sur G entier n'en est que le cas `H = G`).*
+*La distance de Ruzsa lit la geometrie factorisee d'ICT-36, mais l'organe qui la porte est le carnet ANALYSE-04-PFR-Primitives (serie SciencesCalcul/Mathematiques/Analyse), porte ici en C# avec son attribution -- et ce carnet y ajoute un troisieme temoin negatif : l'identite `d[X;X] = 0` ne tient que sur les distributions uniformes sur un coset d'un sous-groupe de G (l'uniforme sur G entier n'en est que le cas `H = G`).*
 
 - Les deux temoins de l'organe restent valables : deux lois de groupe differentes donnent deux valeurs differentes pour les memes distributions ; sans inversibilite de `x -> x - y`, la distance devient negative.
-- **La mesure depend du plongement, pas seulement de l'objet** : un meme jeu d'activations rend des valeurs differentes selon le schema de quantification -- c'est le « mapping affine » que l'organ source denonceait deja. Le schema hash est le plus radical : il lit le **dernier bit de la mantisse float64**, sa valeur n'est donc pas reproductible d'une machine a l'autre (la source elle-meme le signale : 0.072061 sur sa premiere pile, 0.064937 sur celle qu'elle a commitee) -- c'est la meme lecon, poussee a sa limite. Le jumeau mesure `0.059163` pour sa part, et sa **sonde** localise l'origine du biais : le dernier bit des **tirages bruts** du generateur est equilibre (`2048 / 1952`), celui des **activations** ne l'est pas (`0.64875 / 0.35125`). Le biais vient donc de l'**arithmetic** de l'activation -- la somme ponderee de termes et son arrondi non symetrique -- et non du generateur. Un schema qui lit la representation mesure l'**implementation**, pas l'objet.
+- **La mesure depend du plongement, pas seulement de l'objet** : un meme jeu d'activations rend des valeurs differentes selon le schema de quantification -- c'est le « mapping affine » que l'organ source denonceait deja. Le schema hash est le plus radical : il lit le **dernier bit de la mantisse float64**, sa valeur n'est donc pas reproductible d'une machine a l'autre (la source elle-meme le signale : 0.072061 sur sa premiere pile, 0.064937 ensuite -- la valeur que citent les cellules ci-dessus --, 0.066838 dans sa version actuelle) -- c'est la meme lecon, poussee a sa limite. Le jumeau mesure `0.059163` pour sa part, et sa **sonde** localise l'origine du biais : le dernier bit des **tirages bruts** du generateur est equilibre (`2048 / 1952`), celui des **activations** ne l'est pas (`0.64875 / 0.35125`). Le biais vient donc de l'**arithmetic** de l'activation -- la somme ponderee de termes et son arrondi non symetrique -- et non du generateur. Un schema qui lit la representation mesure l'**implementation**, pas l'objet.
 - **Ce que l'objet porte, et ce qu'il ne porte pas** : en regime orthogonal, les trois sous-espaces de dimension 8 pavent R^24 -- les activations sont une gaussienne isotrope dont la factorisation est absorbee par la rotation. Leur second ordre ne porte donc pas la factorisation : l'etendue de leur spectre empirique tombe dans la bande nulle d'une gaussienne isotrope, la ou le regime superpose la rend visible. La valeur quasi nulle que `d_ruzsa` rend sur la marginale quantifiee mesure donc l'isotropie de l'objet, non l'absence de structure -- l'instrument qui lit la factorisation est celui des sous-espaces (`max_principal_angle`, `weighted_pca`, `nc_at`).
 - **L'invariance exacte est la translation commune** : `d[X+a; Y+a] = d[X;Y]`, et non `d[X; X+a] = 0` -- le Cas 3 le tient par la mesure. Et `d[X;X] = 0` demande X uniforme sur un coset d'un sous-groupe : les quatre temoins du Cas 5 le mesurent, et le Cas 2 (qui n'est pas sur un coset) rend `0.500000`.
 - **Ce que le portage C# change, et ce qu'il ne change pas** : la formule de l'organ, les dimensions, les comptes et les verdicts sont identiques ; le **tirage** ne l'est pas (xorshift64* contre PCG64), donc les valeurs stochastiques different. La regle suivie ici est simple : **la parite chiffree la ou le protocole est deterministe, l'invariant executable la ou il est stochastique**.
@@ -89145,7 +88932,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.
 <summary>Réponses</summary>
 
 1. L'identité `d[X;X] = 0` **ne tient que sur les distributions uniformes sur un coset d'un sous-groupe de G** — l'uniforme sur G entier n'en est que le cas `H = G` ; en dehors (et le cas `{0: 0.5, 1: 0.5}` sur Z/4Z en est un exemple), la « distance » d'une distribution à elle-même n'est pas nulle.
-2. Il vient du carnet **ANALYSE-04-PFR-Primitives** (série SymbolicAI/Lean/Analyse), importé verbatim en Python et porté en C# ici, avec son attribution. Ses deux témoins : deux lois de groupe différentes donnent deux valeurs différentes pour les mêmes distributions ; sans inversibilité de `x -> x - y`, la distance devient négative.
+2. Il vient du carnet **ANALYSE-04-PFR-Primitives** (série SciencesCalcul/Mathematiques/Analyse), importé verbatim en Python et porté en C# ici, avec son attribution. Ses deux témoins : deux lois de groupe différentes donnent deux valeurs différentes pour les mêmes distributions ; sans inversibilité de `x -> x - y`, la distance devient négative.
 3. Parce que la source tire avec `numpy.random.default_rng` (PCG64 + ziggurat) et le jumeau avec un **xorshift64\*** + Box-Muller : les tirages, donc les activations et les marginales, ne sont pas les mêmes. Le jumeau assert alors ce qui ne depend **pas** du tirage : l'equilibre et l'entropie de la marginale, la positivite de `d`, et l'egalite en forme close `d[X;X] = h2(2pq) - h2(p)`, qui verifie la marginale mesuree sans jamais la presupposer.
 4. En régime orthogonal, les trois sous-espaces de dimension 8 forment une base orthonormée **complète** de R^24 : les activations sont `X = W . Z` avec `W` orthogonale et `Z` gaussienne isotrope — la factorisation est absorbée par la rotation. L'étendue de leur spectre empirique tombe donc dans la bande nulle d'une gaussienne isotrope, là où le régime superposé la dépasse. Une marginale d'une gaussienne isotrope est symétrique et quasi équilibrée, d'où un `d_ruzsa(X;X)` quasi nul : cette mesure est celle de l'isotropie, pas d'une absence de structure.
 5. Parce qu'il lit le **dernier bit de la mantisse** : il mesure une propriete de la **representation** des flottants, pas de la geometrie. C'est la que le ""mapping affine"" de l'organ se montre le plus brutal — et la ou la non-reproductibilite d'une machine a l'autre est la plus visible (la source elle-meme rapporte deux valeurs differentes pour deux piles de la meme version).
@@ -89157,7 +88944,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.
 Trois exercices non resolus, a completer. Les trois cellules precedentes (« Exemple guide 1 » a « Exemple guide 3 ») resolvent des variantes du meme objet : les garder sous les yeux pour s'en inspirer, mais **aucune n'est a recopier**-- chaque exercice mesure quelque chose de **neuf**.
 
 Regle C.1 : les stubs s'executent sans erreur (`Console.WriteLine(""Exercice a completer"")`, `resultat = null; // TODO etudiant`), aucun `raise`.
-",,,,,,,,be9790b94de28f49,,,,,,,,,,,,,,,
+",,,,,,,,9fb12c3cac14912b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb,exercice1-cs,markdown,fr,b6d613e314b5f507,"### Exercice 1 -- d_ruzsa sur la jointure de deux coordonnees
 
 Les « Exemple guide » appliquent `d_ruzsa` a une **marginale** (une seule coordonnee quantifiee). Ici, mesurer la **jointure** de deux coordonnees `(x_i, x_j)`.
@@ -89224,9 +89011,9 @@ using System.Collections.Generic;
 // [(n_bins, d_ruzsa_value), ...].
 List<(int, double)> resultatBalayageEx3 = new List<(int, double)>();  // TODO etudiant
 Console.WriteLine(""Exercice a completer"");",,,,,,,,3d470dbf9f15ba9f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb,aller-plus-loin-cs,markdown,fr,2583bb804f76dc5c,"## Pour aller plus loin
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb,aller-plus-loin-cs,markdown,fr,179d2cef1af95347,"## Pour aller plus loin
 
-- **Source organ** : [ANALYSE-04-PFR-Primitives-Python.ipynb](../../../SymbolicAI/Lean/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb) (cellules 1, 2, 4, 5) et son **jumeau C#** [ANALYSE-04-PFR-Primitives-CSharp.ipynb](../../../SymbolicAI/Lean/Analyse/ANALYSE-04-PFR-Primitives-CSharp.ipynb) (cellule 2, « 1.2 -- Distance de Ruzsa sur un groupe additif fini ») -- la semantique de l'operation est deja portee dans les deux langages (paire `analyse-04-pfr-primitives-c`, niveau `native-both`).
+- **Source organ** : [ANALYSE-04-PFR-Primitives-Python.ipynb](../../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb) (cellules 1, 2, 4, 5) et son **jumeau C#** [ANALYSE-04-PFR-Primitives-CSharp.ipynb](../../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-CSharp.ipynb) (cellule 2, « 1.2 -- Distance de Ruzsa sur un groupe additif fini ») -- la semantique de l'operation est deja portee dans les deux langages (paire `analyse-04-pfr-primitives-c`, niveau `native-both`).
 - **Jumeau Python de ce carnet** : [ICT-36b-RuzsaOnFactorGeometry-Python.ipynb](ICT-36b-RuzsaOnFactorGeometry-Python.ipynb) (meme protocole, tirage PCG64 ; le portage C# est ici).
 - **Module importe** : [ict/factor_geometry.py](../ict/factor_geometry.py) (PR #15514).
 - **Issue de coordination** : [#18405](https://github.com/jsboige/CoursIA/issues/18405) (greffe PFR / op 3 table #12204).
@@ -89236,10 +89023,10 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-CSharp.
 - **[ICT-36c — FLens, pont Higuchi](ICT-36c-FLens-HiguchiBridge-Python.ipynb)** : le pont vers la regularite temporelle -- la dimension de Higuchi croise les instruments geometriques de la famille FLens.
 - [ICT-36e -- FLens-SNR](ICT-36e-FLens-SNR-Python.ipynb) : cette référence au plancher de bruit, construite et mesurée.
 - [ICT-36 -- FactoredGeometry](ICT-36-FLens-FactoredGeometry-Python.ipynb) : le carnet parent, source du module `ict/factor_geometry.py`.
-- **[ICT-0 — Cadrage de la serie](../ICT-0-Framing.md)** : le principe directeur de la serie ICT.",,,,,,,,2583bb804f76dc5c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.ipynb,header,markdown,fr,c8b8cbf916bd1150,"# ICT-36b -- Distance de Ruzsa appliquee a la factor geometry
+- **[ICT-0 — Cadrage de la serie](../ICT-0-Framing.md)** : le principe directeur de la serie ICT.",,,,,,,,179d2cef1af95347,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.ipynb,header,markdown,fr,e0905e3c0c62cc9b,"# ICT-36b -- Distance de Ruzsa appliquee a la factor geometry
 
-*See [ICT-36](ICT-36-FLens-FactoredGeometry-Python.ipynb) (le notebook source du module `ict/factor_geometry.py`), [issue #18405](https://github.com/jsboige/CoursIA/issues/18405) (greffe des primitives entropiques de PFR, op 3 table #12204), [ANALYSE-04-PFR-Primitives-Python.ipynb](../../../SymbolicAI/Lean/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb) (organ source de `d_ruzsa` -- cellule 2).*
+*See [ICT-36](ICT-36-FLens-FactoredGeometry-Python.ipynb) (le notebook source du module `ict/factor_geometry.py`), [issue #18405](https://github.com/jsboige/CoursIA/issues/18405) (greffe des primitives entropiques de PFR, op 3 table #12204), [ANALYSE-04-PFR-Primitives-Python.ipynb](../../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb) (organ source de `d_ruzsa` -- cellule 2).*
 
 **Navigation** : [Index ICT-Series](README.md) | [Version C#](ICT-36b-RuzsaOnFactorGeometry-CSharp.ipynb) | [ICT-36 parent](ICT-36-FLens-FactoredGeometry-Python.ipynb) | [>> ICT-36c](ICT-36c-FLens-HiguchiBridge-Python.ipynb)
 
@@ -89254,7 +89041,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.
 **Duree estimee** : 5-10 min (papermill local, execution bout-en-bout, code execute).
 
 **Statut epistemique** -- **Temoin de limite delivre** : l'organ `d_ruzsa` fonctionne sur son terrain (groupes abeliens, X uniforme sur un coset de sous-groupe) mais **ne transporte pas** tel quel sur les objets ICT factorises. L'op 3 de la table #12204 reste en file d'attente (cf [#18405](https://github.com/jsboige/CoursIA/issues/18405)), complete par le present temoin.
-",,,,,,,,c8b8cbf916bd1150,,,,,,,,,,,,,,,
+",,,,,,,,e0905e3c0c62cc9b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.ipynb,plan,markdown,fr,5bd3cb4c96625a1b,"## 1. Plan
 
 1. **Source organ et le contrat sur-revendique** : citer ANALYSE-04, premiere cellule d'invariants (invariants), cellule 2 (formule), cellule 4 (test de limite). Constat ([#18405](https://github.com/jsboige/CoursIA/issues/18405)) : `d[X;X] = 0` n'est vrai que pour X uniforme sur un **coset d'un sous-groupe** de G -- l'uniforme sur G entier n'en est que le cas `H = G`.
@@ -89264,9 +89051,9 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.
 5. **Temoin de limite** : faire varier la quantification. Le resultat de `d_ruzsa` change alors que les activations sont les memes -- c'est la definition du ""mapping affine"" que l'organ cellule 5 denonce.
 6. **Verdict** : organ-first 5 questions (cf [organ-first-implementation.md](../../../../.claude/rules/organ-first-implementation.md)), statut du contrat, suite.
 ",,,,,,,,5bd3cb4c96625a1b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.ipynb,cite-organ,markdown,fr,8c79bad0c4d30fe7,"## 2. Source organ : ANALYSE-04, cellules d'invariants / formule / test de limite
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.ipynb,cite-organ,markdown,fr,84d5b261a4bbf48f,"## 2. Source organ : ANALYSE-04, cellules d'invariants / formule / test de limite
 
-L'organ source est la **cellule 2 d'[ANALYSE-04-PFR-Primitives-Python.ipynb](../../../SymbolicAI/Lean/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb)**, carnet de digestion PFR-Tao (PR #12252). La formule :
+L'organ source est la **cellule 2 d'[ANALYSE-04-PFR-Primitives-Python.ipynb](../../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb)**, carnet de digestion PFR-Tao (PR #12252). La formule :
 
 ```
 d[X; Y] = H(X' - Y') - 0.5 H(X) - 0.5 H(Y)
@@ -89292,10 +89079,10 @@ Le carnet organ cellule 2 ne teste que des cas ou X est uniforme sur n=8, ce qui
 **Le test de limite cellule 4** denonce un autre piege : la valeur de `d` depend du couple (distributions, loi de groupe) -- deux lois sur le meme ensemble `{0, 1, 2, 3}` donnent deux valeurs differentes. Et sans inversibilite de `x ⇒ x - y`, `d` peut devenir **negative** et cesser d'etre une distance.
 
 Le verdict cellule 5 conclue : *""Transportable sous condition : `d_ruzsa[X;Y]` exige une structure de groupe additif `(G, +)`.""* -- la condition porte sur le **groupe** (presence d'une loi de groupe), pas sur la **distribution marginale** (X uniforme ou non). L'overclaim `d[X;X] = 0` est un raccourci de la cellule 1 qui merite correction.
-",,,,,,,,8c79bad0c4d30fe7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.ipynb,vendor,code,fr,49640a201a1dd7f7,"# Vendoring verbatim de d_ruzsa et entropy_bits (organ source, formule en cellule 2)
+",,,,,,,,84d5b261a4bbf48f,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.ipynb,vendor,code,fr,813b1fd55a173390,"# Vendoring verbatim de d_ruzsa et entropy_bits (organ source, formule en cellule 2)
 # SPDX-License-Identifier: GPL-2.0-or-later
-# Source : MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb
+# Source : MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb
 #          cellule 2 (lignes 1-22 du code source), PR #12252.
 # Vendoring sans rewrite : identite syntaxique au diff, identite numerique
 # verifiee par les tests du carnet organ (cellule 2).
@@ -89328,7 +89115,7 @@ def d_ruzsa(X_dist, Y_dist, n):
 
 print(f""d_ruzsa vendorisee : {d_ruzsa.__doc__.splitlines()[0]}"")
 print(f""  (entree : dicts {{k: p}} ; n = taille du groupe Z/nZ)"")
-",,,,,,,,49640a201a1dd7f7,,,,,,,,,,,,,,,
+",,,,,,,,813b1fd55a173390,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.ipynb,verify-contract,code,fr,b3242bf9c63985d5,"# Verification firsthand du contrat (issue #18405).
 # Cas 1 : X = Y uniformes sur Z/8Z -- la cellule 2 d'ANALYSE-04 affirme
 # d[X;Y] = 0 (X' - X = X, entropies egales) -- ATTENDU ~ 0.
@@ -89794,9 +89581,9 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.
 
 **Statut op 3 de la table #12204** : reste en **file d'attente** (1 attestation locale ANALYSE-04 + 1 attestation pedagogique non-independante Infer-20). Le present carnet **ne promeut pas** l'op 3 -- il documente un test de limite, qui est l'un des deux aboutissants acceptables par #18405 (point 3 du A faire : ""Distance de Ruzsa : application sur un objet ICT a structure de groupe, ou test de limite documente""). Le temoin negatif delivre (cellule 8) est exactement le deuxieme aboutissant.
 ",,,,,,,,55d8be8b82a287ce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.ipynb,a6b6ddd4,markdown,fr,e9f263bf26732232,"## À retenir
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.ipynb,a6b6ddd4,markdown,fr,cf67d186e3dac588,"## À retenir
 
-*La distance de Ruzsa lit la geometrie factorisee d'ICT-36, mais l'organe qui la porte est le carnet ANALYSE-04-PFR-Primitives (serie SymbolicAI/Lean/Analyse), importe ici verbatim avec son attribution -- et ce carnet y ajoute un troisieme temoin negatif : l'identite `d[X;X] = 0` ne tient que sur les distributions uniformes sur un coset d'un sous-groupe de G (l'uniforme sur G entier n'en etant que le cas `H = G`).*
+*La distance de Ruzsa lit la geometrie factorisee d'ICT-36, mais l'organe qui la porte est le carnet ANALYSE-04-PFR-Primitives (serie SciencesCalcul/Mathematiques/Analyse), importe ici verbatim avec son attribution -- et ce carnet y ajoute un troisieme temoin negatif : l'identite `d[X;X] = 0` ne tient que sur les distributions uniformes sur un coset d'un sous-groupe de G (l'uniforme sur G entier n'en etant que le cas `H = G`).*
 
 - Les deux temoins de l'organe restent valables : deux lois de groupe differentes donnent deux valeurs differentes pour les memes distributions ; sans inversibilite de `x -> x - y`, la distance devient negative.
 - **La mesure dépend du plongement, pas seulement de l'objet** : un même jeu d'activations rend `d_ruzsa` = 0.000058 (signe, Z/2Z), 0.000000 (3- et 5-quantiles) et 0.066838 (hash LSB) selon le schéma de quantification -- c'est le « mapping affine » que l'organ source dénonçait déjà. Le schéma hash est le plus radical : il lit le **dernier bit de la mantisse float64**, sa valeur n'est donc pas reproductible d'une machine à l'autre (0.072061 dans la version initiale, 0.064937 lors de l’exécution archivée et 0.066838 à la cellule 9 ci-dessus) -- c'est la même leçon, poussée à sa limite.
@@ -89815,7 +89602,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.
 <summary>Réponses</summary>
 
 1. L'identité `d[X;X] = 0` **ne tient que sur les distributions uniformes sur un coset d'un sous-groupe de G** — l'uniforme sur G entier n'en est que le cas `H = G` ; en dehors (et le cas `{0: 0.5, 1: 0.5}` sur Z/4Z en est un exemple), la « distance » d'une distribution à elle-même n'est pas nulle.
-2. Il vient du carnet **ANALYSE-04-PFR-Primitives** (série SymbolicAI/Lean/Analyse), importé verbatim avec son attribution. Ses deux témoins : deux lois de groupe différentes donnent deux valeurs différentes pour les mêmes distributions ; sans inversibilité de `x -> x - y`, la distance devient négative.
+2. Il vient du carnet **ANALYSE-04-PFR-Primitives** (série SciencesCalcul/Mathematiques/Analyse), importé verbatim avec son attribution. Ses deux témoins : deux lois de groupe différentes donnent deux valeurs différentes pour les mêmes distributions ; sans inversibilité de `x -> x - y`, la distance devient négative.
 3. Extraire `d_ruzsa` et `entropy_bits` dans `symbolicai/lean/analyse/ruzsa.py` rendrait la greffe triviale — mais c'est une issue ou PR sur la **série source**, hors périmètre de ce carnet.
 4. En régime orthogonal, les trois sous-espaces de dimension 8 forment une base orthonormée **complète** de R^24 : les activations sont `X = W . Z` avec `W` orthogonale et `Z` gaussienne isotrope — la factorisation est absorbée par la rotation. L'étendue de leur spectre empirique tombe donc dans la bande nulle d'une gaussienne isotrope (0.331660 contre une bande [0.276650, 0.361326]), là où le régime superposé la dépasse (1.281399). Une marginale d'une gaussienne isotrope est symétrique et quasi équilibrée, d'où un `d_ruzsa(X;X)` quasi nul : cette mesure est celle de l'isotropie, pas d'une absence de structure.
 
@@ -89826,7 +89613,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.
 Trois exercices non resolus, a completer. Les trois cellules precedentes (« Exemple guide 1 » a « Exemple guide 3 ») resolvent des variantes du meme objet : les garder sous les yeux pour s'en inspirer, mais **aucune n'est a recopier** -- chaque exercice mesure quelque chose de **neuf**.
 
 Regle C.1 : les stubs s'executent sans erreur (`print(""Exercice a completer"")`, `result = None  # TODO etudiant`), aucun `raise`.
-",,,,,,,,e9f263bf26732232,,,,,,,,,,,,,,,
+",,,,,,,,cf67d186e3dac588,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.ipynb,3064f839,markdown,fr,c7a42ed637196940,"### Exercice 1 -- d_ruzsa sur la jointure de deux coordonnees
 
 Les « Exemple guide » appliquent `d_ruzsa` a une **marginale** (une seule coordonnee quantifiee). Ici, mesurer la **jointure** de deux coordonnees `(x_i, x_j)`.
@@ -89899,9 +89686,9 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.
 result_sweep_ex3 = None  # TODO etudiant
 print(""Exercice a completer"")
 ",,,,,,,,51acb4bc51f2d1e3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.ipynb,c3a4bea7,markdown,fr,3b3630560da88193,"## Pour aller plus loin
+MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.ipynb,c3a4bea7,markdown,fr,0f746de4a35627f2,"## Pour aller plus loin
 
-- **Source organ** : [ANALYSE-04-PFR-Primitives-Python.ipynb](../../../SymbolicAI/Lean/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb) (cellules 1, 2, 4, 5).
+- **Source organ** : [ANALYSE-04-PFR-Primitives-Python.ipynb](../../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb) (cellules 1, 2, 4, 5).
 - **Module importe** : [ict/factor_geometry.py](../ict/factor_geometry.py) (PR #15514).
 - **Issue de coordination** : [#18405](https://github.com/jsboige/CoursIA/issues/18405) (greffe PFR / op 3 table #12204).
 - **Verification independante** : reproduction du meme overclaim dans la discussion [#18405](https://github.com/jsboige/CoursIA/issues/18405).
@@ -89909,7 +89696,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36b-RuzsaOnFactorGeometry-Python.
 - **[ICT-36c — FLens, pont Higuchi](ICT-36c-FLens-HiguchiBridge-Python.ipynb)** : le pont vers la regularite temporelle -- la dimension de Higuchi croise les instruments geometriques de la famille FLens.
 - [ICT-36e -- FLens-SNR](ICT-36e-FLens-SNR-Python.ipynb) : cette référence au plancher de bruit, construite et mesurée.
 - [ICT-36 -- FactoredGeometry](ICT-36-FLens-FactoredGeometry-Python.ipynb) : le carnet parent, source du module `ict/factor_geometry.py`.
-- **[ICT-0 — Cadrage de la serie](../ICT-0-Framing.md)** : le principe directeur de la serie ICT.",,,,,,,,3b3630560da88193,,,,,,,,,,,,,,,
+- **[ICT-0 — Cadrage de la serie](../ICT-0-Framing.md)** : le principe directeur de la serie ICT.",,,,,,,,0f746de4a35627f2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36c-FLens-HiguchiBridge-Python.ipynb,def67639,markdown,fr,a7af83a04f031d04,"# ICT-36c — Pont F-Lens x Higuchi : quatre instruments de dimensionnalite face a un terrain a facteurs controles
 
 Ce notebook est le premier livrable du grain [#20463](https://github.com/jsboige/CoursIA/issues/20463) : la
@@ -116033,3 +115820,151 @@ MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-36i-FLens-TroisSpectres-Python.ip
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-18c-FlecheCompression-MDL-Python.ipynb,3d0e461f,markdown,fr,4053541223410427,"## La question prédictive
 
 La flèche se lit ici comme une asymétrie de **description** entre passé et futur. La question prédictive la prolonge : si le modèle court du passé est le bon, à quelle cote annonce-t-il le prochain état, et un modèle plus long que lui ferait-il mieux ? Le carnet [Compression-06c — Le prior universel, calculé](../../SciencesCalcul/Informatique/Compression/Compression-06c-Prior-Universel-Melange-Bayesien-Python.ipynb) calcule ce pas sur une classe finie de modèles — prior `2^-longueur`, mélange bayésien, expectimax.",,,,,,,,4053541223410427,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,1049f36e,code,fr,0be266705e8a636a,"// Témoins de fragilité : même masse (2 gliders, 10 cases), seul l'offset varie.
+// Life.GliderCollision pose la paire ; Life.CollisionOutcome rend
+// {class, live, components, gliders} — classes : annihilation / 2-gliders / 1-glider / debris.
+// Les deux témoins suffisent ici ; les autres phases et offsets, la statistique
+// des soupes et la batterie complète appartiennent à ICT-33 (section 3).
+// La population et la densité initiales sont comptées sur la grille de départ,
+// avant toute évolution : c'est la grandeur que les deux configurations partagent.
+var ci = System.Globalization.CultureInfo.InvariantCulture;
+var configurations = new[] { (phase: 0, offset: 0, etiquette: ""offset 0""), (phase: 0, offset: 8, etiquette: ""offset 8"") };
+Console.WriteLine(string.Format(ci, ""{0,-16}{1,15}{2,14}{3,14}{4,10}{5,9}"", ""configuration"", ""pop. initiale"", ""densite init."", ""classe"", ""vivantes"", ""gliders""));
+var resultats = new List<(string etiquette, int population, string classe)>();
+foreach (var (phase, offset, etiquette) in configurations)
+{
+    int[,] grille = Life.GliderCollision(32, phase, offset);
+    int population = 0;
+    for (int i = 0; i < 32; i++)
+        for (int j = 0; j < 32; j++)
+            population += grille[i, j];
+    double densite = population / 1024.0;
+    var sortie = Life.CollisionOutcome(grille, 96);
+    string classe = (string)sortie[""class""];
+    resultats.Add((etiquette, population, classe));
+    Console.WriteLine(string.Format(ci, ""{0,-16}{1,15}{2,14:F4}{3,14}{4,10}{5,9}"", etiquette, population, densite, classe, (int)sortie[""live""], (int)sortie[""gliders""]));
+}
+
+// Contrôle imprimé, sans assertion : les deux témoins partagent la population
+// initiale et ne partagent pas la classe de destin.
+var masses = resultats.Select(r => r.population).Distinct().OrderBy(x => x).ToList();
+int nDestins = resultats.Select(r => r.classe).Distinct().Count();
+Console.WriteLine($""\ncontrole : populations initiales distinctes [{string.Join("", "", masses)}] | classes de destin distinctes {nDestins}"");
+",,,,,,,,0be266705e8a636a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,ef9c6a8f,markdown,fr,b3f044c9e46c806b,"### Lecture du résultat — le destin dépend de détails que la masse ne code pas
+
+Deux configurations de même population initiale rendent des destins opposés : à l'un des alignements, la collision mène à l'annihilation à l'horizon mesuré ; à l'autre, un glider repart. La population initiale ne distingue pas ces deux cas, mais leur alignement relatif, lui, diffère. Les valeurs mesurées figurent dans le tableau produit par l'exécution ci-dessus.
+
+**Ce que la table montre** : pour ces configurations, la classe du destin dépend de l'alignement. C'est une mesure, distincte de l'universalité citée et du théorème formel de la section 2.
+
+**Ce qu'elle ne montre pas** : elle ne dit rien des autres phases et offsets, ni de la fréquence de chaque destin ; elle ne démontre ni que tous les alignements sont fragiles, ni que la fragilité est nécessaire à l'expressivité du substrat. La batterie plus large d'ICT-33 (section 3) porte ces mesures.",,,,,,,,b3f044c9e46c806b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,806dd593,code,fr,f75d25ff627c80b1,"// La question de Hoel, au palier 0 : un comptage, pas une mesure d'information.
+// Les 512 graines du tore 3x3, la dynamique deterministe B3/S23 calculee une fois
+// (Life.TorusEnsembleTpm), puis les deux regroupements dessines par les organes de la serie :
+//   - FateStrata : une strate = un successeur commun (un destin) ;
+//   - LiveCountStrata : une strate = un nombre de cases vivantes.
+var (_, succ3) = Life.TorusEnsembleTpm(3);
+var destins = Life.FateStrata(succ3);
+var population = Life.LiveCountStrata(3, succ3);
+
+int PopulationDe(int s)
+{
+    int c = 0;
+    for (int b = 0; b < 9; b++) c += (s >> b) & 1;
+    return c;
+}
+
+Console.WriteLine($""tore 3x3 : {succ3.Length} graines | {destins.Count} destins | {population.Count} classes de population"");
+Console.WriteLine(string.Format(""{0,12}{1,8}{2,20}"", ""population"", ""etats"", ""destins distincts""));
+var melangees = new List<(int pop, int etats, int nDestins)>();
+foreach (var classe in population)
+{
+    var distincts = new HashSet<int>(classe.Select(s => succ3[s]));
+    Console.WriteLine(string.Format(""{0,12}{1,8}{2,20}"", PopulationDe(classe[0]), classe.Count, distincts.Count));
+    if (distincts.Count > 1) melangees.Add((PopulationDe(classe[0]), classe.Count, distincts.Count));
+}
+
+Console.WriteLine($""\nclasses de population qui melent plusieurs destins : {melangees.Count}/{population.Count}"");
+foreach (var (pop, etats, nDestins) in melangees)
+    Console.WriteLine($""  population {pop} : {etats} etats, {nDestins} destins distincts"");
+
+// Sur le tore 3x3, toutes les graines de population 4 sont des points fixes.
+var etatsPop4 = population.Single(classe => PopulationDe(classe[0]) == 4);
+int fixesPop4 = etatsPop4.Count(s => succ3[s] == s);
+Console.WriteLine($""points fixes de population 4 : {fixesPop4}/{etatsPop4.Count}"");
+if (fixesPop4 != etatsPop4.Count)
+    throw new InvalidOperationException($""population 4 : {fixesPop4}/{etatsPop4.Count} points fixes"");
+",,,,,,,,f75d25ff627c80b1,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-CSharp.ipynb,daeb8d8e,markdown,fr,37228de9c508ce5b,"### Lecture du résultat — la population prédit le prochain compte, pas toujours la grille
+
+Sur le tore 3×3, les 512 graines se répartissent en 128 destins et en 10 classes de population, depuis la grille vide jusqu'à sa saturation. Dans chacune des dix classes, la population présente détermine la population au pas suivant. Elle ne détermine pas toujours la grille exacte : la classe de population 4 regroupe 126 états pour 126 destins distincts — dans cette classe, aucune graine ne partage son successeur avec une autre. C'est **1 classe sur 10** qui mêle plusieurs destins.
+
+Sur ce tore, la population au pas suivant dépend de la population présente, tandis que la grille successeure peut encore dépendre de l'arrangement. Le successeur est vide pour les populations autres que trois et quatre ; avec trois cases vivantes, il est plein. Dans la classe exceptionnelle, chaque case vivante survit tandis qu'aucune case vide ne naît : chaque configuration reste donc telle quelle, arrangement compris. Les états de cette classe sont des points fixes distincts.
+
+Le comptage distingue ainsi deux questions : le regroupement par population prédit toujours la population suivante, mais il perd la grille exacte pour la classe 4. Il ne dit pas si une macro-échelle gagne en netteté causale : déterminisme, dégénérescence, *effectiveness* et information effective sont des mesures d'information, qui demandent leurs propres organes et vivent dans **ICT-32** (section 5). Le regroupement par destin, construit comme les fibres du successeur, ne mêle jamais plusieurs successeurs : par construction, cette fois, et non par mesure.",,,,,,,,37228de9c508ce5b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,b5c1cab0,code,fr,7c6418c32597e72b,"# Temoins de fragilite : meme masse (2 gliders, 10 cellules), seul l'offset varie.
+# glider_collision pose la paire ; collision_outcome rend
+# {class, live, components, gliders} -- classes : annihilation / 2-gliders / 1-glider / debris.
+# Les deux temoins suffisent ici ; les autres phases et offsets, la statistique
+# des soupes et la batterie complete appartiennent a ICT-33 (section 3).
+# La population et la densite initiales sont comptees sur la grille de depart,
+# avant toute evolution : c'est la grandeur que les deux configurations partagent.
+configurations = [(0, 0, ""offset 0""), (0, 8, ""offset 8"")]
+print(f""{'configuration':<16}{'pop. initiale':>15}{'densite init.':>14}{'classe':>14}{'vivantes':>10}{'gliders':>9}"")
+resultats = []
+for phase, offset, etiquette in configurations:
+    grille = glider_collision(size=32, phase=phase, offset=offset)
+    tableau = np.asarray(grille)
+    population = int(np.count_nonzero(tableau))
+    densite = population / float(tableau.size)
+    sortie = collision_outcome(grille, horizon=96)
+    resultats.append((etiquette, population, sortie[""class""]))
+    print(f""{etiquette:<16}{population:>15}{densite:>14.4f}{sortie['class']:>14}{sortie['live']:>10}{sortie['gliders']:>9}"")
+
+# Controle imprime, sans assertion : les deux temoins partagent la population
+# initiale et ne partagent pas la classe de destin.
+masses = sorted({r[1] for r in resultats})
+n_destins = len({r[2] for r in resultats})
+print(f""\ncontrole : populations initiales distinctes {masses} | classes de destin distinctes {n_destins}"")
+",,,,,,,,7c6418c32597e72b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,87d84de8,markdown,fr,b3f044c9e46c806b,"### Lecture du résultat — le destin dépend de détails que la masse ne code pas
+
+Deux configurations de même population initiale rendent des destins opposés : à l'un des alignements, la collision mène à l'annihilation à l'horizon mesuré ; à l'autre, un glider repart. La population initiale ne distingue pas ces deux cas, mais leur alignement relatif, lui, diffère. Les valeurs mesurées figurent dans le tableau produit par l'exécution ci-dessus.
+
+**Ce que la table montre** : pour ces configurations, la classe du destin dépend de l'alignement. C'est une mesure, distincte de l'universalité citée et du théorème formel de la section 2.
+
+**Ce qu'elle ne montre pas** : elle ne dit rien des autres phases et offsets, ni de la fréquence de chaque destin ; elle ne démontre ni que tous les alignements sont fragiles, ni que la fragilité est nécessaire à l'expressivité du substrat. La batterie plus large d'ICT-33 (section 3) porte ces mesures.",,,,,,,,b3f044c9e46c806b,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,085ccc6c,code,fr,ac8569f9ffcc0eb2,"# La question de Hoel, au palier 0 : un comptage, pas une mesure d'information.
+# Les 512 graines du tore 3x3, la dynamique deterministe B3/S23 calculee une fois
+# (torus_ensemble_tpm), puis les deux regroupements dessines par les organes de la serie :
+#   - fate_strata : une strate = un successeur commun (un destin) ;
+#   - live_count_strata : une strate = un nombre de cellules vivantes.
+_, succ3 = torus_ensemble_tpm(3)
+destins = fate_strata(succ3)
+population = live_count_strata(3, succ3)
+print(f""tore 3x3 : {len(succ3)} graines | {len(destins)} destins | {len(population)} classes de population"")
+print(f""{'population':>12}{'etats':>8}{'destins distincts':>20}"")
+melangees = []
+for classe in population:
+    n_destins = len({int(succ3[s]) for s in classe})
+    print(f""{bin(classe[0]).count('1'):>12}{len(classe):>8}{n_destins:>20}"")
+    if n_destins > 1:
+        melangees.append((bin(classe[0]).count(""1""), len(classe), n_destins))
+print(f""\nclasses de population qui melent plusieurs destins : {len(melangees)}/{len(population)}"")
+for pop, etats, n_destins in melangees:
+    print(f""  population {pop} : {etats} etats, {n_destins} destins distincts"")
+
+# Sur le tore 3x3, toutes les graines de population 4 sont des points fixes.
+etats_pop4 = next(classe for classe in population if bin(classe[0]).count(""1"") == 4)
+fixes_pop4 = sum(int(succ3[s]) == s for s in etats_pop4)
+print(f""points fixes de population 4 : {fixes_pop4}/{len(etats_pop4)}"")
+if fixes_pop4 != len(etats_pop4):
+    raise ValueError(f""population 4 : {fixes_pop4}/{len(etats_pop4)} points fixes"")
+",,,,,,,,ac8569f9ffcc0eb2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-01-UniverselFragile-Python.ipynb,06ec1788,markdown,fr,37228de9c508ce5b,"### Lecture du résultat — la population prédit le prochain compte, pas toujours la grille
+
+Sur le tore 3×3, les 512 graines se répartissent en 128 destins et en 10 classes de population, depuis la grille vide jusqu'à sa saturation. Dans chacune des dix classes, la population présente détermine la population au pas suivant. Elle ne détermine pas toujours la grille exacte : la classe de population 4 regroupe 126 états pour 126 destins distincts — dans cette classe, aucune graine ne partage son successeur avec une autre. C'est **1 classe sur 10** qui mêle plusieurs destins.
+
+Sur ce tore, la population au pas suivant dépend de la population présente, tandis que la grille successeure peut encore dépendre de l'arrangement. Le successeur est vide pour les populations autres que trois et quatre ; avec trois cases vivantes, il est plein. Dans la classe exceptionnelle, chaque case vivante survit tandis qu'aucune case vide ne naît : chaque configuration reste donc telle quelle, arrangement compris. Les états de cette classe sont des points fixes distincts.
+
+Le comptage distingue ainsi deux questions : le regroupement par population prédit toujours la population suivante, mais il perd la grille exacte pour la classe 4. Il ne dit pas si une macro-échelle gagne en netteté causale : déterminisme, dégénérescence, *effectiveness* et information effective sont des mesures d'information, qui demandent leurs propres organes et vivent dans **ICT-32** (section 5). Le regroupement par destin, construit comme les fibres du successeur, ne mêle jamais plusieurs successeurs : par construction, cette fois, et non par mesure.",,,,,,,,37228de9c508ce5b,,,,,,,,,,,,,,,

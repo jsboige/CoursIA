@@ -1,0 +1,14 @@
+date: '2026-12-29'
+by: myia-po-2025:roo-extensions
+python_sha: 5ccdfddc5866af474bae461e0e307215a0fd01be
+csharp_sha: 46d7e2d23de21f9c5c1921cba1497266d2d2810b
+content_python_sha: 72305d42769f94f1e14fe222cf0cb948678f8b5b039f11c8d4b5f61397f0bddf
+content_csharp_sha: d2c552d364e85ebe8edbfd93ab34d06aa800b5837dc5c48779e8e10ef83ce574
+rust_sha: ca341b2278ed751c090e8d4cac0f26bd75c6214a
+content_rust_sha: c0e240ffe580f94db349049750dfb3e2e3d20e0af417bc8ff1ff98695e73cc34
+reason: 'Re-scellage apres fusion de main : main a edite les carnets Python (#35179
+  references publiques) et C# de la paire 05-0c ; les empreintes de contenu de l''attestation
+  0012 (0106cf60 / a6a1bea6) ne decrivent plus les carnets ports par la branche. Attestation
+  ecrite en DERNIERE operation, apres le commit de fusion d94b63b2181 (carnets deja
+  dans l''arbre).'
+audit_kind: manual

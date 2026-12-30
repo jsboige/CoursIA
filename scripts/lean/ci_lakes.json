@@ -625,7 +625,7 @@
     },
     {
       "lake": "conway",
-      "project-path": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean",
+      "project-path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean",
       "display-name": "conway_lean",
       "lake-cache": "true",
       "sorry-baseline": "1",
@@ -640,11 +640,11 @@
       "godel-rewrite": "true",
       "build-threads": "1",
       "paths": [
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/**.lean",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lakefile.lean",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lakefile.toml",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lean-toolchain",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lake-manifest.json",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/**.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/lakefile.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/lakefile.toml",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/lean-toolchain",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/lake-manifest.json",
         "scripts/lean/allow_axioms_conway.txt",
         "scripts/lean/godel_rewrite.py",
         "scripts/lean/count_code_sorry.py",
@@ -731,17 +731,17 @@
     },
     {
       "lake": "kls",
-      "project-path": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean",
+      "project-path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/kls_lean",
       "display-name": "kls_lean",
       "sorry-baseline": "0",
       "sorry-filter-mode": "real",
       "axiom-target-modules": "*",
       "axiom-declarations": "KLS.convexOn_half_sq,KLS.gaussProfile_logConcave,KLS.thick_Icc,KLS.thick_mono,KLS.thick_subset",
       "paths": [
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean/**.lean",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean/lakefile.lean",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean/lean-toolchain",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean/lake-manifest.json"
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/kls_lean/**.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/kls_lean/lakefile.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/kls_lean/lean-toolchain",
+        "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/kls_lean/lake-manifest.json"
       ],
       "axiom-include-i18n-siblings": "false"
     },
@@ -794,6 +794,20 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean/lake-manifest.json"
       ],
       "axiom-include-i18n-siblings": "false"
+    },
+    {
+      "lake": "compactnesslean",
+      "project-path": "MyIA.AI.Notebooks/SymbolicAI/Lean/compactness_lean",
+      "display-name": "compactness_lean",
+      "sorry-baseline": "0",
+      "sorry-filter-mode": "real",
+      "axiom-target-modules": "*",
+      "paths": [
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/compactness_lean/**.lean",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/compactness_lean/lakefile.lean",
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/compactness_lean/lean-toolchain"
+      ],
+      "axiom-include-i18n-siblings": "true"
     }
   ]
 }

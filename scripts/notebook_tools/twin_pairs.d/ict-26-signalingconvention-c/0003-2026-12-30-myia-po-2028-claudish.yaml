@@ -1,0 +1,10 @@
+date: '2026-12-30'
+by: myia-po-2028:claudish
+python_sha: bf2c2f7f9b284acdba80bcda4c7576b0eaeafab5
+csharp_sha: 1a0a1bee3ca6709ef512b7c79f0185d105959179
+content_python_sha: f27be7ab4ca18acafbf2e59406c86d8d996c94c42fbc03ae33f137df00516e5f
+content_csharp_sha: b373aca56406f9baca0671c82038e6b58795e5e48f941122832c57d5be2ac85b
+reason: Read Python and C# exercise cells; replaced C# stubs with executable examples
+  and executed the notebook. Outputs differ across implementations; G3 remains failed.
+  This records the reviewed revisions, not numerical equivalence or independent approval.
+audit_kind: manual
