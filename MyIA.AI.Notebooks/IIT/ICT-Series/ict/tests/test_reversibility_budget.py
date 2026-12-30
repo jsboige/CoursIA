@@ -178,6 +178,126 @@ def test_final_occupancy_is_not_first_passage(monkeypatch):
 
 
 # --------------------------------------------------------------------------- #
+#  Gate 2 bis : premier passage et occupation sont deux mesures distinctes     #
+#  (#35086, tranche 1)                                                         #
+# --------------------------------------------------------------------------- #
+
+
+def _fixed_perturbation(monkeypatch, value: float) -> None:
+    """Injecte une perturbation unique et deterministe dans ``sample_ball``."""
+    monkeypatch.setattr(
+        rb,
+        "sample_ball",
+        lambda radius, n_dims, n_samples, rng: np.full((n_samples, n_dims), value),
+    )
+
+
+def test_first_passage_succeeds_where_final_occupancy_fails(monkeypatch):
+    """Entree a t=1 puis sortie a t=2 : succes au passage, echec a l'occupation."""
+    _fixed_perturbation(monkeypatch, 0.8)
+
+    def flip(x: np.ndarray) -> np.ndarray:
+        return np.where(x > 0.5, 0.0, 1.0)
+
+    anchor = np.array([0.0])
+    kwargs = dict(radius=1.0, n_samples=3, consigne_radius=0.1)
+    # A t=1 l'etat est dans la consigne : les deux mesures reussissent.
+    assert rb.state_space_budget_occupation(flip, anchor, tau=1, **kwargs) == 1.0
+    assert rb.state_space_budget_first_passage(flip, anchor, tau=1, **kwargs) == 1.0
+    # A t=2 l'etat est sorti : l'occupation echoue, le passage reussit.
+    assert rb.state_space_budget_occupation(flip, anchor, tau=2, **kwargs) == 0.0
+    assert rb.state_space_budget_first_passage(flip, anchor, tau=2, **kwargs) == 1.0
+
+
+def test_first_passage_negative_control_without_any_passage(monkeypatch):
+    """Controle negatif : une trajectoire qui n'entre jamais ne passe pas."""
+    _fixed_perturbation(monkeypatch, 0.8)
+
+    def diverge(x: np.ndarray) -> np.ndarray:
+        return x + 1.0
+
+    anchor = np.array([0.0])
+    kwargs = dict(radius=1.0, n_samples=5, consigne_radius=0.1)
+    assert rb.state_space_budget_first_passage(diverge, anchor, tau=6, **kwargs) == 0.0
+    assert rb.state_space_budget_occupation(diverge, anchor, tau=6, **kwargs) == 0.0
+
+
+def test_first_passage_is_monotone_in_horizon(monkeypatch):
+    """Horizon croissant : le premier passage ne peut pas retrograder."""
+    _fixed_perturbation(monkeypatch, 0.8)
+
+    def flip(x: np.ndarray) -> np.ndarray:
+        return np.where(x > 0.5, 0.0, 1.0)
+
+    anchor = np.array([0.0])
+    kwargs = dict(radius=1.0, n_samples=4, consigne_radius=0.1)
+    values = [
+        rb.state_space_budget_first_passage(flip, anchor, tau=t, **kwargs)
+        for t in (1, 2, 3, 4, 5)
+    ]
+    for a, b in zip(values[:-1], values[1:]):
+        assert b >= a, f"premier passage monotone en horizon, recu {values}"
+    assert values[0] == 1.0
+    # L'occupation finale, elle, n'est pas monotone : elle tombe a 0 des t=2.
+    occupancies = [
+        rb.state_space_budget_occupation(flip, anchor, tau=t, **kwargs)
+        for t in (1, 2, 3)
+    ]
+    assert occupancies[0] == 1.0
+    assert occupancies[1] == 0.0
+
+
+def test_initial_state_inside_consigne_is_a_passage_only_when_allowed(monkeypatch):
+    """Traitement explicite d'un etat initial deja dans la consigne."""
+    # Perturbation nulle : x_0 = anchor = 0, deja dans la consigne (rayon 0.1).
+    _fixed_perturbation(monkeypatch, 0.0)
+
+    def flee(x: np.ndarray) -> np.ndarray:
+        return x + 1.0
+
+    anchor = np.array([0.0])
+    kwargs = dict(radius=1.0, n_samples=4, consigne_radius=0.1)
+    assert rb.state_space_budget_first_passage(
+        flee, anchor, tau=1, include_initial=True, **kwargs
+    ) == 1.0
+    assert rb.state_space_budget_first_passage(
+        flee, anchor, tau=1, include_initial=False, **kwargs
+    ) == 0.0
+
+
+def test_state_space_budget_keeps_the_occupancy_semantics():
+    """Le nom historique reste l'occupation finale : aucun resultat ne bouge."""
+    rng = _rng_for(7)
+
+    def drift(x: np.ndarray) -> np.ndarray:
+        return 0.7 * x + 0.05
+
+    anchor = np.array([0.1, 0.1])
+    kwargs = dict(radius=0.6, tau=5, n_samples=120, consigne_radius=0.15)
+    historical = rb.state_space_budget(drift, anchor, rng=_rng_for(8), **kwargs)
+    occupation = rb.state_space_budget_occupation(drift, anchor, rng=_rng_for(8), **kwargs)
+    assert historical == occupation
+
+
+def test_first_passage_curve_dominates_the_occupancy_curve():
+    """Sur les memes perturbations, le premier passage domine l'occupation."""
+    def threshold(x: np.ndarray) -> np.ndarray:
+        return np.clip(x, -1.0, 1.0)
+
+    anchor = np.array([0.0])
+    radii = [0.2, 0.5, 1.0, 2.0, 5.0]
+    kwargs = dict(tau=3, n_samples=400, consigne_radius=0.2)
+    occupancy = rb.budget_curve(threshold, anchor, radii, rng=_rng_for(9), **kwargs)
+    passage = rb.budget_curve_first_passage(
+        threshold, anchor, radii, rng=_rng_for(9), **kwargs
+    )
+    for occ, fp in zip(occupancy, passage):
+        assert fp >= occ - 1e-9, (
+            f"le premier passage domine l'occupation, recu {occupancy} / {passage}"
+        )
+
+
+# --------------------------------------------------------------------------- #
 #  Gate 3 : B_work = 0 sur une chaine reversible, > 0 sinon                    #
 # --------------------------------------------------------------------------- #
 
