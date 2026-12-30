@@ -2,7 +2,7 @@
 
 [← CaseStudies](../README.md) | [↑ GenAI](../../README.md)
 
-Cas d'étude d'un générateur automatisé de recettes culinaires : des agents IA orchestrent la composition d'une recette et la rendent en PDF. Le carnet français [CaseStudy-02-receipe_maker-Python](CaseStudy-02-receipe_maker-Python.ipynb) et son jumeau anglais [CaseStudy-02-receipe_maker-Python_en](CaseStudy-02-receipe_maker-Python_en.ipynb) partagent la même mécanique, en deux langues.
+Cas d'étude d'un générateur automatisé de recettes culinaires : des agents IA orchestrent la composition d'une recette et la rendent en PDF. Le carnet français [CaseStudy-02-receipe_maker-Python](CaseStudy-02-receipe_maker-Python.ipynb) et son jumeau anglais [CaseStudy-02-receipe_maker-Python_en](CaseStudy-02-receipe_maker-Python_en.ipynb) · [jumeau C#](CaseStudy-02-receipe_maker-Python_en-CSharp.ipynb) partagent la même mécanique, en deux langues.
 
 ## Comment lire ce README — Découverte
 
