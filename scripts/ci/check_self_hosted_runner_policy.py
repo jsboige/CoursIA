@@ -193,7 +193,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     "windows-self-hosted-tests.yml",
     "linux-self-hosted-tests.yml",
     "banner-guard.yml",
-    "prose-counts-guard.yml",
     # prose-output-numbers-sweep.yml (#27231) : balayage cron hebdomadaire
     #   (schedule + workflow_dispatch) pur-Python stdlib, exit 0 PAR
     #   CONSTRUCTION, GITHUB_TOKEN absent (contents: read seul). Aucun
@@ -203,7 +202,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     "prose-output-numbers-sweep.yml",
     "notebook-interp-positioning.yml",
     "cell-order-gate.yml",
-    "pip-leak-guard.yml",
     "hooks-parity.yml",
     # 2026-10-27 (lane myia-ai-01:CoursIA, lot 2 de l'extension Q35 etape 2) :
     #   ces 11 workflows MIGRENT vers ubuntu-latest -- l'organe
@@ -213,8 +211,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   garde anti-fork est conservee dans chaque fichier. Sortis de
     #   SELF_HOSTED_WORKFLOW_ALLOWLIST dans le meme commit. Precedent :
     #   repeated-prose-advisory.yml (#17443).
-    "notebook-navlink-check.yml",
-    "notebook-nav-chain-guard.yml",
     # 2026-12-01 (lane myia-ai-01:CoursIA-2, issue #24224) : le troisieme
     #   garde de navigation (deficit de BARRE par dossier). Meme profil que
     #   les deux soeurs ci-dessus (#13378 tranche 1) : garde Python pur
@@ -830,7 +826,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   Rollback = revert de la PR (les entrees reviennent).
     "concurrency-conj-guard.yml",
     "pr-path-collision-advisory.yml",
-    "repeated-prose-advisory.yml",
     "repo-size-advisory.yml",
     # 2026-12-20 (#33009, lane myia-ai-01:CoursIA-2) : `repo-growth-cron.yml`
     #   releve HEBDOMADAIRE de la CROISSANCE de l'historique (octets de blobs
