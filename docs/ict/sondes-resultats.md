@@ -10,7 +10,7 @@ applique les mêmes seuils est
 
 - **Issue** : #35181, § « Les sondes : ce que nous avons, ce qui manque ».
 - **Lane** : `myia-ai-01:CoursIA-2`.
-- **Date des mesures** : 30/12/2026, de 21:57:58Z à 23:11:10Z.
+- **Date des mesures** : 30/12/2026 (la fiche ne conserve pas d'horodatages de run vérifiables à la source).
 - **Modèles** : base `Qwen/Qwen3-1.7B-Base`, jumeau conversationnel
   `Qwen/Qwen3-1.7B` (mêmes dimensions, entraînement différent) ; SAE
   `Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50`, couche 14/28, `k = 50`.
@@ -29,19 +29,26 @@ témoins, les commandes, l'ordre réel — **aucun seuil**).
 | Critère | Ce qu'il demandait | Ce qui est mesuré | Verdict |
 |---|---|---|---|
 | **C1(a)** | `fvu_jumeau ≤ fvu_base + 0,05` | 0,7104 ≤ 0,7355 | **franchi** (marge 0,0251) |
-| **C1(b)** | `l0_measured = 50` | 50,0 | **franchi** |
+| **C1(b)** | `l0_measured = 50` | 50,0 (top-k de la release) | **franchi mécaniquement** ; ce n'est pas une preuve de transfert des statistiques d'activation |
 | **C1 — ampleur** | `fvu_jumeau < 0,7704` (FVU de la base à la couche 7) | 0,7104 | **franchi** |
 | **C1 — témoin 1** | reconstruction constante : FVU ≈ 1 | 1,0090 | **conforme** |
 | **C1 — témoin 2** | décodeur permuté : FVU ≈ 1 | 2,0429 | **conforme** (pires que la constante) |
 | **C2** | rho strictement au-dessus du maximum de la nulle (1 000 permutations, graine 0) | 0,8072 > 0,3755, p = 0,0010 | **franchi** |
 | **C2 — plancher de signes** | au moins 32 / 64 gardent leur signe | 61 / 62 comparables | **franchi** |
 | **C3** | part divergente ≤ 2 % | 0,83 % | **franchi** |
-| **A4** | les mots seuls ne doivent pas reproduire le classement | rho lexical 0,1286 contre rho d'activation 0,8072 | **non déclenché** |
+| **A4** | les mots seuls ne doivent pas reproduire le classement | le témoin bag-of-words donne rho 0,1286, mais le contrôle fort same-token donne rho 0,8868 sur 57,95 % des positions couvertes | **non tranché par le témoin faible ; requalification requise** |
 | **A5** | cas cachés publiés avant la première mesure | **aucun cas caché : la désignation n'a pas été faite** | **déclenché** |
 
 La clause « ce qui réfute » de la fiche, pour M1 (C1(a) franchi, C1(b)
 franchi, FVU du jumeau sous 0,7704), s'applique : **le transfert de fidélité
-est établi pour cette lentille, à cette taille**.
+est établi pour cette lentille, à cette taille**, sur la métrique agrégée
+scellée. C1(b) constate que le L0 mesuré vaut le top-k fixé à 50 par la
+release ; ce point mécanique ne démontre pas à lui seul un transfert des
+statistiques d'activation.
+
+Le tableau ci-dessus est la **mesure scellée** : il est inchangé. L'analyse
+postérieure du §3 (le premier jeton porte le panneau ; le transfert sur des
+textes disjoints) est **ajoutée après coup** et ne déplace aucun seuil.
 
 ---
 
@@ -66,13 +73,20 @@ tombe à 2,043 — **pires que de ne rien reconstruire**. La reconstruction SAE
 du jumeau (0,7104) est donc nettement meilleure que les deux témoins, et c'est
 ce qui rend 0,71 un chiffre et non un artefact.
 
-**Réserve de mesure, à ne pas perdre de vue.** 97,48 % des features du code
-ne s'activent sur **aucun** des 2 759 tokens de la campagne (97,32 % sur la
-base). Le code est saturé : le top-50 n'a pas plus de slots que la release
-n'en prévoit, et une grande partie du dictionnaire reste muette. Ce n'est pas
-une réserve sur la transplantation du SAE au jumeau ; c'est une réserve sur ce
-qu'un SAE top-k à 50 peut montrer sur un contexte long. Un SAE plus large
-(l0 > 50) n'est pas dans le périmètre de cette campagne.
+**Réserve de mesure, à ne pas perdre de vue.** 97,48 % des features du jumeau
+(31 943 / 32 768) sont classées mortes par le critère du calibrateur : actives
+sur moins de 1 % des 2 759 tokens. Cela ne signifie pas qu'elles ont toutes
+une activation nulle : exactement 18 419 / 32 768 (56,21 %) ont un compteur
+`counts_total == 0`. Cette forte sparsité borne ce qu'un SAE top-k à 50 peut
+montrer sur un contexte long. Un SAE plus large (l0 > 50) n'est pas dans le
+périmètre de cette campagne.
+
+La FVU sans le premier jeton n'est **pas disponible** : les archives commitées
+ne contiennent ni activations cachées, ni reconstructions, ni résidus par
+jeton permettant de recalculer la métrique. Une nouvelle extraction est
+nécessaire ; elle n'a pas été lancée, car la garde de mémoire hôte était
+ORANGE. La FVU agrégée scellée ne permet donc pas de conclure sur la FVU
+postérieure sans premier jeton.
 
 ---
 
@@ -93,18 +107,97 @@ permutations, graine 0).
 Les deux paires supplémentaires sont calculées **en plus** de la paire
 scellée, jamais à sa place ; elles ne modifient aucun seuil.
 
-**Le témoin lexical (A4).** Le témoin 3 du protocole demande ce que **les
-mots seuls** portent : un sac de mots, sans aucune magnitude d'activation.
-Le profil lexical du panneau (écart de fréquence de mots, moyen sur les
-positions où la feature s'active) a un rho de **0,1286** avec le profil
-d'activation de la base, contre **0,8072** pour l'activation. **A4 ne se
-déclenche pas** : ce que le panneau mesure n'est pas dans le texte. C'est le
-point le plus important du banc — un rho de 0,8 obtenu par une différence
-lexicale n'aurait rien dit des états.
+**Le témoin lexical (A4) est requalifié.** Le témoin initial bag-of-words
+(rho 0,1286) est trop faible pour soutenir l'affirmation que le classement
+mesuré « n'est pas dans le texte ». Un contrôle plus fort, leave-one-prompt-out,
+compare chaque prompt jumeau aux activations du **même jeton** sur les autres
+prompts de base, en excluant la position initiale. Sur les positions où le
+contrôle fournit un témoin lexical, les rho vers le profil de base sont :
+
+| Paire | rho vers base | rho même position | couverture |
+|---|---:|---:|---:|
+| `code_python` vs `prose_fr` | 0,8868 | 0,8984 | 660 / 1 139 (57,95 %) |
+| `dialogue` vs `narrative_en` | 0,8465 | 0,8730 | 512 / 968 (52,89 %) |
+| `code_python` vs `math` | 0,6668 | 0,6765 | 802 / 1 253 (64,01 %) |
+
+Ce contrôle reproduit fortement les profils d'activation sur les positions
+couvertes. Il ne prouve pas une causalité lexicale et ne couvre pas toutes les
+positions, mais suffit à invalider la conclusion tirée du seul rho bag-of-words.
+Le verdict A4 doit donc rester **ouvert / non tranché** par ce témoin faible ;
+la campagne ne peut plus affirmer que le classement n'est pas dans le texte.
+
+### L'analyse postérieure : le premier jeton porte le panneau
+
+Cette analyse est **postérieure** : elle est écrite après la mesure, elle ne
+modifie ni la mesure scellée ni aucun seuil, et elle est produite par le même
+organe (`scripts/analyse_sondes_panneau.py`, clé `posthoc` du rapport JSON).
+
+Ce qu'elle mesure : quelle part de la masse du panneau vient du **premier jeton
+seul** — la position 0 de chaque séquence.
+
+| Ce qui est mesuré | Valeur |
+|---|---|
+| Part de la masse du panneau portée par le seul premier jeton (toutes features) | **91,7 %** |
+| Part médiane par feature | **99,8 %** |
+| Features dont plus de 90 % de la masse vient du premier jeton | **54 / 64** |
+
+Autrement dit : le panneau publié est fortement dominé par le premier jeton
+(54 / 64 features ont plus de 90 % de leur masse à cette position). Le panneau
+recalculé sur les mêmes traces sans la première position ne partage avec lui
+que **13 / 64** features.
+
+Le transfert, lui, ne s'appuie pas sur ce premier mot. Sur le panneau
+recalculé sans premier jeton et les positions sans première position :
+
+| Paire | rho base/jumeau | rho nulle (max) | p | Signes |
+|---|---:|---:|---:|---:|
+| `code_python` vs `prose_fr` | **0,882** | 0,391 | 0,0010 | 53 / 55 |
+| `dialogue` vs `narrative_en` | **0,922** | 0,318 | 0,0010 | 37 / 39 |
+| `code_python` vs `math` | **0,970** | 0,381 | 0,0010 | 51 / 53 |
+
+Les rho post-hoc sans position initiale sont supérieurs à celui de la paire
+scellée complète. Cela montre que le transfert M2 n'est pas limité à la
+position initiale ; cela ne résout pas A4, puisque le contrôle same-token
+reproduit lui aussi fortement le profil de base sur les positions couvertes.
+
+### Le transfert sur des textes disjoints
+
+Chaque jeu compte 4 prompts ; on les coupe en deux moities (les 6 découpes
+possibles) et on compare le contraste calculé sur une moitié à celui calculé sur
+la moitié **complémentaire**. `base/base` est la cohérence interne du contraste
+sur des textes qu'il n'a pas vus ; `base/jumeau` est le **transfert** mesuré
+sur des textes disjoints. Les valeurs sont les moyennes des 6 découpes ; le
+détail des découpes est dans le rapport JSON.
+
+| Paire | Configuration | base/base | base/jumeau |
+|---|---|---:|---:|
+| `code_python` vs `prose_fr` | scellée | 0,747 | 0,637 |
+| `dialogue` vs `narrative_en` | scellée | 0,769 | 0,772 |
+| `code_python` vs `math` | scellée | **−0,114** | **−0,238** |
+| `code_python` vs `prose_fr` | sans premier jeton | 0,768 | 0,706 |
+| `dialogue` vs `narrative_en` | sans premier jeton | 0,860 | 0,827 |
+| `code_python` vs `math` | sans premier jeton | 0,656 | 0,633 |
+
+**Lecture.** Dans la configuration scellée, le transfert sur `code_python` vs
+`math` **change de signe** sur des textes disjoints (−0,114 et −0,238) : le
+classement de cette paire ne survit pas au changement de moitié. C'est
+compatible avec une forte contribution de la position initiale, mais ne
+l'établit pas à lui seul. Sans le premier jeton, les trois estimations
+base/jumeau sur textes disjoints sont positives (0,706 / 0,827 / 0,633).
+
+Ce que la campagne dit du transfert est donc **borné** : il est établi sur la
+batterie canonique, il est plus net une fois le premier jeton retiré, et il ne
+survit pas à une découpe des textes pour la paire `code_python` vs `math` tant
+que le panneau porte le premier jeton.
 
 ---
 
 ## 4. M3 — le contrôle de relecture
+
+La production est un appel `in_process_generate` sur des prompts bruts ; aucun
+serveur vLLM ni gabarit de conversation (chat template) n'a été utilisé. M3
+vérifie la relecture cohérente de ces générations contrôlées, pas la
+reproduction complète d'une session d'agent servie en production.
 
 Cinq prompts (un par jeu), 96 tokens générés par prompt, 480 positions
 générées comparées.
@@ -114,19 +207,28 @@ générées comparées.
 | Paire appariée | 480 | 4 | **0,83 %** (plafond 2 %) |
 | Témoin « texte étranger » | 96 | 96 | **100 %** |
 
-Verdict de l'instrument : `TEMOINS_CONSISTANTS`. Le moteur relit bien l'agent
-qu'il expose, et l'instrument distingue bien une relecture fidèle d'une
-relecture qui n'a plus le sens.
+Verdict de l'instrument : `TEMOINS_CONSISTANTS`. Le seuil C3 porte sur les
+480 positions agrégées. Par jeu, `prose_fr` diverge sur 3/96 positions (3,12 %)
+et `narrative_en` sur 1/96 (1,04 %) ; les trois autres jeux ont 0/96. Le
+franchissement agrégé ne signifie donc pas que chaque jeu reste sous 2 %.
+
+Le moteur relit de façon cohérente ces générations in-process, et l'instrument
+distingue la relecture appariée du témoin étranger ; cela ne certifie pas un
+agent servi en production.
 
 ---
 
 ## 5. Ce que la campagne dit, et ce qu'elle ne dit pas
 
 **Elle dit.** À cette taille (1,7 B), un SAE appris sur `Qwen3-1.7B-Base`
-**transfère** à son jumeau conversationnel : il reconstruit ses états presque
-aussi bien (C1), il y porte **les mêmes distinctions** (C2), sur deux paires de
-régime supplémentaires, et ce classement ne se réduit pas à une différence de
-mots (A4). Le contrôle de relecture est passé (C3).
+**transfère** à son jumeau conversationnel sur les mesures agrégées scellées
+(C1, C2). L'analyse M2 postérieure sans premier jeton donne des rho de 0,882 /
+0,922 / 0,970 et un transfert positif sur les trois découpes de textes
+complémentaires. En revanche, A4 n'est pas résolu : le témoin bag-of-words est
+insuffisant et le contrôle same-token reproduit fortement les profils sur
+~53–64 % des positions couvertes. Le contrôle M3 est cohérent pour la
+production `in_process_generate` décrite ci-dessus, pas une preuve de rejeu
+d'un agent servi en production.
 
 **Elle ne dit pas.**
 
@@ -138,8 +240,20 @@ mots (A4). Le contrôle de relecture est passé (C3).
   cas cachés n'a pas été faite, aucun fichier de cas cachés n'a été fourni,
   et la campagne porte sur la seule batterie canonique. Le mot « caché » n'a
   qu'un sens quand une autre lane choisit les cas ; ici, il n'y en a pas.
-- **Rien sur un SAE à `l0 > 50`** : la saturation du code (97,48 % de
-  features muettes) est un fait de la release, pas une mesure de transfert.
+- **Rien sur la FVU sans premier jeton** : les traces conservées ne portent
+  pas les activations cachées, reconstructions et résidus par jeton requis.
+  Le recalcul demande une nouvelle extraction ; elle n'a pas été lancée, car
+  la garde de mémoire hôte était ORANGE.
+- **Rien sur un SAE à `l0 > 50`** : la forte proportion de features mortes
+  (seuil d'activité <1 % des tokens, et non activation strictement nulle)
+  borne la lecture de cette release ; ce n'est pas une mesure de transfert.
+- **Rien sur la reproduction d'un agent servi** : prompts bruts et génération
+  in-process, sans template conversationnel ni serveur vLLM.
+- **Rien sur un panneau qui ne serait pas un panneau de premier jeton** : le
+  panneau mesuré est un panneau de premier jeton (91,7 % de sa masse), et le
+  transfert de la paire `code_python` vs `math` ne survit pas à une découpe
+  des textes tant que ce panneau est conservé (§3). Ce qui est établi, c'est
+  le transfert **sans** le premier jeton.
 
 **Ce que cela ouvre.** La question de #35181 — « règle-t-on une lentille sur
 le modèle de l'agent, ou garde-t-on le modèle de base ? » — reçoit une

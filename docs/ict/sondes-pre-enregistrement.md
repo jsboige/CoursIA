@@ -15,21 +15,21 @@ modèle **hors campagne**, et chaque provenance est donnée.
   toute mesure, quatre témoins, cas cachés choisis par une autre lane,
   résultats donnés par taille de modèle (#20299).
 - **Lane** : `myia-ai-01:CoursIA-2`. **Échéance** : 10/01.
-- **Amendements** : un, daté du **30/12/2026 23:10Z** (voir « Amendements »
-  ci-dessous). Il fixe des paramètres que la fiche laissait ouverts, il
-  n'enchange aucun seuil et ne publie aucun chiffre de mesure.
+- **Amendements** : deux, datés des 30 et 31/12/2026 (voir « Amendements »
+  ci-dessous). Le premier fixe des paramètres laissés ouverts sans changer
+  les seuils ; le second gèle un suivi postérieur des cas cachés avant leur
+  remise et ne modifie pas les critères scellés de la campagne canonique.
 
 ---
 
 ## Amendements
 
-### Amendement n° 1 — 30/12/2026, 23:10Z
+### Amendement n° 1 — 30/12/2026
 
 **Pourquoi cet amendement existe.** La fiche était scellée avant le premier
-appel CUDA de la campagne (30/12, 21:57:33Z). Entre le gel et la publication
-du présent amendement, deux mesures ont été produites : M1 (terminée à
-21:59:34Z) et M2 (terminée à 22:02:43Z). L'amendement est publié **avant**
-le lancement des deux témoins de M1 et du contrôle M3.
+appel CUDA de la campagne. M1 et M2 ont été produites avant cet amendement ;
+les deux témoins de M1 et le contrôle M3 ont été lancés ensuite. Les heures
+précises ne sont pas conservées ici, faute d'une source UTC vérifiable.
 
 **Ce que cet amendement ne fait pas.** Il ne modifie **aucun** seuil, il ne
 déplace **aucun** critère, il ne publie **aucun** chiffre de mesure et il ne
@@ -114,6 +114,61 @@ stable depuis ICT-21. Conséquence écrite d'avance : ce qui suit est un
 dire « la lentille se transfère, y compris sur des cas que la lane n'a pas
 choisis » ; elle le dira sur la batterie canonique, et le cas caché restera
 une extension à faire quand la désignation sera faite.
+
+### Amendement n° 2 — critère de validation cachée, 31/12/2026
+
+**Portée temporelle.** La campagne canonique et ses critères scellés sont déjà
+terminés ; A5 reste déclenché pour cette campagne. Le présent amendement fixe,
+avant la remise du contenu caché, un **test de suivi postérieur** sur une
+batterie dont seule l'empreinte et les longueurs ont été publiées. Il ne rend
+pas rétroactivement les cas cachés antérieurs à la première mesure.
+
+**Fichier gelé.** La lane désignée a publié l'empreinte
+`56bb9aac2b76ee99cfd72d8ea290f4fe12d434492e43549b7b3b165813adb625`, 40
+textes (8 par jeu), 6 321 jetons, clés `code_python`, `math`, `prose_fr`,
+`dialogue`, `narrative_en`. `narrative_en` est retenu : c'est la clé canonique
+de `PROMPT_SETS`; aucun renommage ne sera fait. Le contenu n'a pas été remis ni
+lu au moment de ce gel.
+
+**Question unique.** Sur ces textes indépendants de la batterie de
+construction, le profil M2 appris sur la base est-il conservé par le jumeau,
+une fois exclue la position de tête qui dominait l'analyse canonique ? Ce test
+porte sur M2 seulement ; il ne prétend pas mesurer M1/FVU ni M3.
+
+**Protocole fixe.**
+
+1. Utiliser les **mêmes 40 textes** pour la base et le jumeau, sur les mêmes
+   modèles, SAE, couche 14/28, précision et organes que la mesure canonique.
+   Vérifier à la source l'empreinte SHA-256 avant la première exécution.
+2. Pour chaque séquence, exclure exactement **la position 0** (le premier
+   jeton) avant d'agréger les activations. Agréger les positions restantes
+   par jeton, comme `mean_activation_by_set`; ne pas équilibrer ou repondérer
+   les prompts, ne pas choisir une autre longueur de tête après lecture.
+3. Garder **sans changement** les 64 indices du panneau scellé sélectionné
+   sur les prompts canoniques de base. Ne pas resélectionner de features sur
+   les 40 textes cachés.
+4. Comparaison principale : contraste signé `code_python − prose_fr` sur la
+   base cachée contre le même contraste sur le jumeau caché. Statistique :
+   rho de Spearman sur les 64 features ; nulle : 1 000 permutations des
+   valeurs du jumeau sur ces 64 features, graine 0.
+5. **Seuil principal, conjonctif** : rho observé strictement supérieur au
+   maximum des 1 000 permutations (équivalent `p ≤ 1/1001`) **et** au moins
+   32 des 64 features ont le même signe non nul dans les deux contrastes.
+   Toute autre issue est rapportée « critère principal non franchi » ; aucun
+   seuil ne sera ajusté.
+6. Les deux comparaisons déjà désignées (`dialogue − narrative_en` et
+   `code_python − math`) sont **secondaires descriptives** : publier rho,
+   maximum nul et accord de signe avec les mêmes calculs, sans les substituer
+   au critère principal ni sélectionner un résultat favorable.
+7. Mesurer une fois, publier toutes les valeurs (positives ou négatives),
+   l'empreinte, les commandes et les artefacts. Pas de relance sélective,
+   d'exclusion supplémentaire, de correction de prompt ou de seuil après
+   révélation du contenu.
+
+**Limite de lecture.** Le témoin nul permute les features, comme C2 ; ce test
+ne constitue pas un intervalle de confiance sur une population de prompts.
+La batterie cachée fournit une validation indépendante de contenu, pas une
+preuve de généralisation à tous les textes.
 
 ---
 
@@ -461,11 +516,11 @@ leur conséquence.
   permanent de la flotte, non réservables.
 - **Deux gardes d'admission, mesurées juste avant le lancement** : charge de
   commit de l'hôte < 90 % (instrument : `scripts/ci/gpu_register.py --json`)
-  et GPU 2 libre. Mesure du 28/12 18:09Z : charge **66,9 %** (plafond 90 %),
+  et GPU 2 libre. Mesure du 28/12 : charge **66,9 %** (plafond 90 %),
   marge 126,9 Gio ; GPU 2 à 46 Mio utilisés, 0 % d'utilisation, 0 processus ;
   D: 323,8 Gio libres. La raison datée est publiée sur #1454.
-- **Ordre** : la campagne ICT-25 occupe le GPU 2 **le 29/12 de 07:45Z à
-  12:15Z** ; la présente campagne passe **après**. Le 1,7 B tient en quelques
+- **Ordre** : la campagne ICT-25 occupait le GPU 2 le 29/12 ; la présente
+  campagne passe après. Le 1,7 B tient en quelques
   Gio : la marge est large, la contention n'est pas le facteur limitant.
 - **Un seul run à la fois** sur le device ; la trace écrite après le run,
   jamais avant.
