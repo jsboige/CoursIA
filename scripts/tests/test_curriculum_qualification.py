@@ -87,7 +87,7 @@ _NLP_PILOT_SOURCES = frozenset({
     'MyIA.AI.Notebooks/NLP/NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/NLP-05b-Joint-Discrete-Diffusion-Python.ipynb',
-    'MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb',
+    'MyIA.AI.Notebooks/NLP/NLP-03-HMM-Viterbi-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb',
@@ -175,6 +175,39 @@ def test_champ_difficulte_expose_pour_le_generateur():
     assert found["difficulte"] == "D3"
     assert found["recherche"] == "R2"
     assert cq.qualification_for(manifest, "MyIA.AI.Notebooks/NLP/99_absent.ipynb") is None
+
+
+def test_second_pilote_iit_est_qualifie_et_expose_pour_le_generateur():
+    """Second pilote (#34288) : la serie IIT est qualifiee a la racine, lue par le generateur.
+
+    Le perimetre est le glob non recursif de la racine (`MyIA.AI.Notebooks/IIT/*.ipynb`) :
+    les sous-series (`ICT-Series/`, `iit_lean/`) ne sont pas qualifiees ici. La couverture
+    carnet par carnet reste portee par `check_manifest` (test_manifeste_livre_est_valide).
+    """
+    manifest = cq.load_manifest()
+    series = {s["id"]: s for s in manifest["series"]}
+    assert "IIT" in series
+    notebooks = series["IIT"]["notebooks"]
+    paths = [entry["path"] for entry in notebooks]
+    assert paths, "serie IIT vide"
+    assert len(paths) == len(set(paths)), "entree IIT dupliquee"
+    for entry in notebooks:
+        assert entry["path"].startswith("MyIA.AI.Notebooks/IIT/")
+        assert entry["path"].count("/") == 2, "la qualification IIT porte sur la racine seule"
+        assert entry["difficulte"] in cq.DIFFICULTY_LEVELS
+        assert entry["recherche"] in cq.RESEARCH_LEVELS
+        assert len(entry["justification"].strip()) >= cq.MIN_JUSTIFICATION_CHARS
+    # Le chemin vient du manifeste, jamais d'un litteral : un litteral de chemin
+    # racine dans un test est un angle mort du filtre `paths:` (#31204).
+    iit06 = next(p for p in paths if p.rsplit("/", 1)[-1].startswith("IIT-06-"))
+    found = cq.qualification_for(manifest, iit06)
+    assert found is not None
+    assert found["difficulte"] == "D4"
+    assert found["recherche"] == "R2"
+    # Une sous-serie n'est pas qualifiee par le pilote de la racine.
+    dossier, _nom = iit06.rsplit("/", 1)
+    sous_serie = dossier + "/ICT-Series/99_absent" + ".ipynb"
+    assert cq.qualification_for(manifest, sous_serie) is None
 
 
 # ---------------------------------------------------------------------------
