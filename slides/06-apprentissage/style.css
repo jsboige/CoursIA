@@ -187,11 +187,42 @@
  *    suppose de recomposer les equations en KaTeX -- une tache de contenu,
  *    pas de mise en page (issue #36053).
  *
- *    Restent a traiter : diapos 40, 46, 56, 77, 111 (`two-cols` a figures
- *    composees), 108, 109 et 113 (equations exportees, cf. ci-dessus),
- *    5, 17, 29, 31, 107, 110 (`two-cols` sans figure : le filet du titre
- *    reste coupe), 78 (ligne de source du pseudocode a 11 px sous le bas
- *    du contenu ; sans figure) et 69 (apres la PR #35667). */
+ *    Lot 4 (fournée appliquee) : diapos 11, 30, 38, 40, 46, 49, 56, 106,
+ *    111 -- les bandes des lots 1 et 2, dont le budget vertical ne suivait
+ *    pas la geometrie de la diapo, et les quatre composites `two-cols` a
+ *    figures composees (40, 46, 56, 111). La geometrie de chaque diapo est
+ *    recalculee : largeur de la colonne de texte, largeur de la bande,
+ *    repartition des figures en rangees. Chaque candidat est MESURE sur le
+ *    rendu servi ; sont ecartees ceux qui agrandissent une figure, en font
+ *    sortir une du cadre, laissent le texte recouvrir la bande, ou peignent
+ *    une taille autre que celle du modele (ecart > 5 %). L'objectif est la
+ *    surface peinte ; a moins de 5 % du maximum, le texte qui se replie le
+ *    moins l'emporte ; un candidat plus grand mais qui retrecit une figure
+ *    est ecarte (diapos 40 et 115). Deux repartitions de la largeur d'une
+ *    rangee sont mesurees : cellules egales, ou cellules proportionnelles
+ *    aux largeurs naturelles -- dans ce second cas les figures d'une rangee
+ *    sont a la meme echelle tant que la largeur de la bande les limite
+ *    (diapo 30 : deux figures a 0,59). Surface peinte des figures, mesure
+ *    avant / apres : diapo 11 x1,71 ; 30 x2,20 ; 38 x1,15 ; 40 x1,74 ;
+ *    46 x1,81 ; 49 x2,06 ; 56 x1,80 ; 106 x2,21 ; 111 x2,94. Total des neuf
+ *    diapos : 834861 -> 1536764 px carres (x1,84). Aucune figure n'est
+ *    agrandie : la plus grande echelle atteinte est 1,00 (diapos 40, 56,
+ *    106, 111) ; aucune ne sort du cadre. Sur les diapos 40, 46 et 56, la
+ *    place va vers la figure la plus grande, dont les annotations deviennent
+ *    lisibles, et les figures secondaires reculent (de 17 % a 48 % en
+ *    largeur sur les diapos 40 et 46) : elles restent sous le seuil de
+ *    lisibilite, ce qui releve du contenu (decouper la diapo), pas de la
+ *    mise en page. La diapo 56 garde une colonne de texte large (540 px) :
+ *    son bloc de deux formules en affichage passe sous le cadre des que la
+ *    colonne descend sous 520 px (bas du bloc a 546 px pour 500 px de
+ *    colonne, a 506 px pour 520 px ; le cadre finit a 520 px).
+ *
+ *    Restent a traiter, residuel mesure : diapos 8, 47, 48, 52 et 53
+ *    (grilles propres de diapos a etapes, hors contrat), 77 (`two-cols` a
+ *    figure composee), 108, 109 et 113 (equations exportees, cf. ci-dessus,
+ *    issue #36053), 5, 17, 29, 31, 107, 110 (`two-cols` sans figure : le
+ *    filet du titre reste coupe), 78 (ligne de source du pseudocode a 11 px
+ *    sous le bas du contenu ; sans figure) et 69 (apres la PR #35667). */
 .slidev-layout .fig-band {
   position: absolute;
   display: flex;
@@ -213,7 +244,11 @@
  *     par remplissage d'eau) et chaque figure la largeur de sa cellule
  *     (`max-width` en style inline). Bornee en largeur ET en hauteur, la
  *     figure garde son rapport d'aspect et sa boite EST son contenu peint :
- *     c'est la regle (b) du contrat, appliquee aux grilles. */
+ *     c'est la regle (b) du contrat, appliquee aux grilles. La largeur de
+ *     cellule est calculee, pas devinee : cellules egales, ou cellules
+ *     proportionnelles aux largeurs naturelles (lot 4) -- dans ce dernier
+ *     cas les figures d'une rangee sont a la meme echelle tant que la
+ *     largeur de la bande les limite. */
 .slidev-layout .fig-band.grid {
   flex-direction: column;
   align-items: stretch;

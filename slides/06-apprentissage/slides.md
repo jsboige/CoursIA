@@ -216,14 +216,12 @@ layout: dense
 
 # Arbres de décision
 
-<div class="fig-col" style="--text-w: 50%;">
-
+<div class="fig-col" style="--text-w: 300px;">
 
 - Un type de représentation pour les hypothèses
 - Logiquement équivalent à une proposition disjonctive:
 - But ⇔ (Chemin1 ∨ Chemin2 ∨ Chemin3)
 - Exemple du restaurant:
-
 
 <!-- Frontiere de decision : arbre = decoupage orthogonal, foret = ensemble lisse -->
 
@@ -231,14 +229,14 @@ layout: dense
 
 </div>
 
-<div class="fig-band" style="right:40px; top:96px; width:440px; height:380px; --fig-h: 380px;">
+<div class="fig-band grid" style="right:40px; top:90px; width:576px; height:382px; --fig-h: 382px; gap: 10px;">
 
-<img src="./images/img_005.png" alt="Arbre de decision du restaurant : Clients, AttenteEstimee, Faim, Reservation">
+<div class="fig-row" style="height: 382px;">
+<img src="./images/img_005.png" alt="Arbre de decision du restaurant : Clients, AttenteEstimee, Faim, Reservation" style="max-width: 576px;">
 
 </div>
 
-
-
+</div>
 ---
 
 
@@ -644,8 +642,7 @@ layout: default
 
 # Choix de la meilleure hypothèse
 
-
-<div class="fig-col" style="--text-w: 50%;">
+<div class="fig-col" style="--text-w: 300px;">
 
 <div class="dense-list">
 
@@ -670,20 +667,18 @@ layout: default
 
 <p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.10-Optimisation-Hyperparametres.ipynb">2.10-Optimisation-Hyperparametres.ipynb</a>.</p>
 
+</div>
 
+<div class="fig-band grid" style="right:40px; top:90px; width:576px; height:429px; --fig-h: 429px; gap: 10px;">
 
+<div class="fig-row" style="height: 429px;">
+<img src="./images/img_014.png" style="max-width: 236px;">
 
+<img src="./images/img_015.png" style="max-width: 330px;">
 
 </div>
 
-<div class="fig-band cols2" style="right: 40px; top: 96px; width: 400px; height: 424px; --fig-h: 320px;">
-
-<img src="./images/img_014.png">
-<img src="./images/img_015.png">
-
 </div>
-
-
 ---
 layout: two-cols
 ---
@@ -840,9 +835,7 @@ layout: section
 
 # Réseau de neurones artificiels
 
-<div class="fig-col" style="--text-w: 55%;">
-
-
+<div class="fig-col" style="--text-w: 300px;">
 
 <div class="dense-list">
 
@@ -868,10 +861,17 @@ layout: section
 
 </div>
 
-<div class="fig-band stack" style="right:40px; top:90px; width:400px; height:411px; --fig-h: 228px; gap: 16px;">
+<div class="fig-band grid" style="right:40px; top:90px; width:576px; height:433px; --fig-h: 433px; gap: 10px;">
 
-<img src="./images/img_023.png" style="--h: 167px;">
-<img src="./images/img_024.png" style="--h: 228px;">
+<div class="fig-row" style="height: 177px;">
+<img src="./images/img_023.png" style="max-width: 576px;">
+
+</div>
+
+<div class="fig-row" style="height: 246px;">
+<img src="./images/img_024.png" style="max-width: 576px;">
+
+</div>
 
 </div>
 ---
@@ -904,11 +904,11 @@ layout: section
 
 
 ---
-layout: two-cols
----
 
 
 # Réseaux feed-forward multi-couches
+
+<div class="fig-col" style="--text-w: 400px;">
 
 - **Structure** : des couches, en général entièrement connectées. Le nombre d'unités cachées se choisit empiriquement.
 - **Expressivité** : le réseau réalise une régression non linéaire.
@@ -916,21 +916,25 @@ layout: two-cols
   - Avec **3 couches**, **toute fonction**, même discontinue : deux crêtes croisées donnent une bosse.
 - **Niveaux d'abstraction** : ajouter des couches revient à ajouter des dimensions. La dernière couche est alors semblable à une classification par hyperplan dans l'espace qu'ont construit les couches précédentes.
 
-::right::
-
-<img src="./images/img_027.png" alt="Réseau à couches entièrement connectées" style="display:block; margin:6px auto 8px; max-width:50%;">
-<div class="ff-row">
-<img src="./images/img_028.png" alt="Crête obtenue par deux seuils opposés">
-<img src="./images/img_029.png" alt="Bosse obtenue par deux crêtes croisées">
 </div>
-<img src="./images/img_030.png" alt="Classes non séparables dans l'entrée, séparées par un hyperplan après transformation" style="display:block; margin:8px auto 0; max-width:62%;">
 
-<style scoped>
-:deep(.ff-row) { display: flex; justify-content: center; gap: 10px; }
-:deep(.ff-row img) { width: 46%; }
-</style>
+<div class="fig-band grid" style="right:40px; top:90px; width:476px; height:413px; --fig-h: 413px; gap: 10px;">
 
+<div class="fig-row" style="height: 305px;">
+<img src="./images/img_027.png" alt="Réseau à couches entièrement connectées" style="max-width: 440px;">
 
+</div>
+
+<div class="fig-row" style="height: 98px;">
+<img src="./images/img_028.png" alt="Crête obtenue par deux seuils opposés" style="max-width: 152px;">
+
+<img src="./images/img_029.png" alt="Bosse obtenue par deux crêtes croisées" style="max-width: 152px;">
+
+<img src="./images/img_030.png" alt="Classes non séparables dans l'entrée, séparées par un hyperplan après transformation" style="max-width: 152px;">
+
+</div>
+
+</div>
 ---
 layout: two-cols-header
 ---
@@ -1165,11 +1169,11 @@ dW1 = X.T @ dZ1</pre>
 :deep(.slidev-layout) { padding-top: 24px; padding-bottom: 16px; }
 </style>
 ---
-layout: two-cols
----
 
 
 # Auto-encodeurs
+
+<div class="fig-col" style="--text-w: 460px;">
 
 - **Auto-encodeur** : reconstruire le signal d'entrée à travers un goulot, $X \to z \to X'$ ; $z$ est une **représentation latente** de dimension réduite.
   - Son espace latent n'est pas régulier : risque de sur-apprentissage, faibles capacités génératives.
@@ -1180,25 +1184,32 @@ layout: two-cols
 - **Dérivation** : $p(z \mid x)$ est intraitable ; l'inférence variationnelle l'approche par $q_x(z) = \mathcal{N}(g(x), h(x))$.
   - L'échantillonnage bloque la descente de gradient : on **reparamétrise**, $z = \sigma_x \zeta + \mu_x$ avec $\zeta \sim \mathcal{N}(0, I)$.
 
-::right::
-
-<div class="img-grid ae-grid">
-<img src="./images/img_042.png" alt="Auto-encodeur : encodeur, code z, décodeur">
-<img src="./images/img_043.png" alt="VAE : encodeur vers une loi normale, échantillonnage, décodeur">
-<img src="./images/img_044.png" alt="Espace latent régularisé : groupes continus">
-<img src="./images/img_045.png" alt="Règle de Bayes pour p(z|x)">
-<img src="./images/img_046.png" alt="Reparamétrisation dans le VAE">
-<img src="./images/img_047.png" alt="Perte du VAE après reparamétrisation">
 </div>
 
-<style scoped>
-/* Six images en grille 2 x 3 dans la colonne droite : le theme impose
-   300 px de haut a chaque `.img-grid:not(.absolute)` ; hauteur auto pour
-   que la grille se tasse et tienne dans le canvas. */
-:deep(.img-grid) { height: auto !important; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 24px; }
-</style>
+<div class="fig-band grid" style="right:40px; top:90px; width:416px; height:421px; --fig-h: 421px; gap: 10px;">
 
+<div class="fig-row" style="height: 98px;">
+<img src="./images/img_042.png" alt="Auto-encodeur : encodeur, code z, décodeur" style="max-width: 132px;">
 
+<img src="./images/img_043.png" alt="VAE : encodeur vers une loi normale, échantillonnage, décodeur" style="max-width: 132px;">
+
+<img src="./images/img_044.png" alt="Espace latent régularisé : groupes continus" style="max-width: 132px;">
+
+</div>
+
+<div class="fig-row" style="height: 41px;">
+<img src="./images/img_045.png" alt="Règle de Bayes pour p(z|x)" style="max-width: 203px;">
+
+<img src="./images/img_046.png" alt="Reparamétrisation dans le VAE" style="max-width: 203px;">
+
+</div>
+
+<div class="fig-row" style="height: 262px;">
+<img src="./images/img_047.png" alt="Perte du VAE après reparamétrisation" style="max-width: 416px;">
+
+</div>
+
+</div>
 ---
 
 
@@ -1245,8 +1256,7 @@ layout: default
 
 # Réseaux antagonistes génératifs (GANs)
 
-<div class="fig-col" style="--text-w: 55%;">
-
+<div class="fig-col" style="--text-w: 300px;">
 
 <div class="dense-list xl-dense">
 
@@ -1272,15 +1282,14 @@ layout: default
 
 </div>
 
-<div class="fig-band" style="right:40px; top:96px; width:400px; height:428px; --fig-h: 428px;">
+<div class="fig-band grid" style="right:40px; top:90px; width:576px; height:300px; --fig-h: 300px; gap: 10px;">
 
-<img src="./images/img_054.png" alt="img_054.png">
+<div class="fig-row" style="height: 300px;">
+<img src="./images/img_054.png" alt="img_054.png" style="max-width: 576px;">
 
 </div>
 
-
-
-
+</div>
 ---
 
 
@@ -1481,11 +1490,11 @@ layout: default
 :deep(ul ul) { font-size: 1em; }
 </style>
 ---
-layout: two-cols
----
 
 
 # Réseaux de neurones de graphes
+
+<div class="fig-col" style="--text-w: 540px;">
 
 - **Graphe** $G = (V, E)$ : le GNN opère sur sa structure, par exemple pour classer les nœuds ($\mathbf{x}_v \to t_v$).
 - Chaque nœud $v$ porte des caractéristiques $\mathbf{x}_v$ et un **plongement** $\mathbf{h}_v$, calculé en agrégeant ses voisins. L'agrégation itérée est une contraction : elle converge vers un point fixe (théorème de Banach). La sortie $\mathbf{o}_v$ dépend de $\mathbf{h}_v$ et de $\mathbf{x}_v$ ; la perte s'optimise par descente de gradient.
@@ -1495,8 +1504,6 @@ layout: two-cols
   - **GraphSAGE** : DeepWalk ne s'adapte pas aux nœuds nouveaux, d'où l'agrégation du voisinage (moyenne, max-pooling).
 - **Bibliothèques** : PyTorch Geometric, Deep Graph Library, tf_geometric.
 
-::right::
-
 <div class="gnn-formulas">
 
 $$\mathbf{h}_v = f\big(\mathbf{x}_v, \mathbf{x}_{co[v]}, \mathbf{h}_{ne[v]}, \mathbf{x}_{ne[v]}\big) \qquad \mathbf{o}_v = g(\mathbf{h}_v, \mathbf{x}_v)$$
@@ -1505,22 +1512,30 @@ $$\mathbf{H}^{t+1} = F(\mathbf{H}^t, \mathbf{X}) \qquad \mathit{loss} = \sum_{i=
 
 </div>
 
-<div class="gnn-row">
-<img src="./images/img_083.png" alt="Passage de messages : chaque nœud agrège les messages de ses voisins">
-<img src="./images/img_081.png" alt="Pseudocode de GraphSAGE : agrégation puis concaténation, couche par couche">
 </div>
-<img src="./images/img_080.png" alt="Plongements de nœuds appris, projetés en deux dimensions" style="display:block; margin:6px auto 0; max-width:80%;">
+
+<div class="fig-band grid" style="right:40px; top:90px; width:336px; height:397px; --fig-h: 397px; gap: 10px;">
+
+<div class="fig-row" style="height: 329px;">
+<img src="./images/img_083.png" alt="Passage de messages : chaque nœud agrège les messages de ses voisins" style="max-width: 295px;">
+
+</div>
+
+<div class="fig-row" style="height: 58px;">
+<img src="./images/img_081.png" alt="Pseudocode de GraphSAGE : agrégation puis concaténation, couche par couche" style="max-width: 163px;">
+
+<img src="./images/img_080.png" alt="Plongements de nœuds appris, projetés en deux dimensions" style="max-width: 163px;">
+
+</div>
+
+</div>
 
 <style scoped>
 :deep(ul) { font-size: 0.86em; }
 :deep(ul ul) { font-size: 1em; }
 :deep(.gnn-formulas) { font-size: 0.74em; margin-top: 6px; }
 :deep(.gnn-formulas p) { margin: 2px 0; }
-:deep(.gnn-row) { display: flex; justify-content: center; align-items: center; gap: 10px; }
-:deep(.gnn-row img) { width: 46%; max-height: 150px; object-fit: contain; }
 </style>
-
-
 ---
 
 
@@ -2583,6 +2598,9 @@ $$U^\pi(s) = R(s) + \gamma \sum_{s'} P(s' \mid s, \pi(s))\, U^\pi(s')$$
 
 
 # Apprentissage des différences temporelles
+
+<div class="fig-col" style="--text-w: 320px;">
+
 <div class="dense-list">
 
 - TDL
@@ -2600,25 +2618,30 @@ $$U^\pi(s) = R(s) + \gamma \sum_{s'} P(s' \mid s, \pi(s))\, U^\pi(s')$$
 - Borner le nombre d’ajustements
 - Heuristique pour prioriser les ajustements :  « prioritized sweeping » / balayage hierachisé
 
-
 <p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb">RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb</a> (MDP, ADP, TD, Q-learning).</p>
-
 
 </div>
 
+</div>
 
-<div class="fig-band cols2" style="left:40px; right:40px; top:356px; height:168px; --fig-h: 168px;">
+<div class="fig-band grid" style="right:40px; top:90px; width:556px; height:293px; --fig-h: 293px; gap: 10px;">
 
-<img src="./images/img_105.png" alt="img_105.png">
+<div class="fig-row" style="height: 258px;">
+<img src="./images/img_105.png" alt="img_105.png" style="max-width: 538px;">
 
-<img src="./images/img_106.png" alt="img_106.png">
+</div>
+
+<div class="fig-row" style="height: 25px;">
+<img src="./images/img_106.png" alt="img_106.png" style="max-width: 283px;">
+
+</div>
 
 </div>
 
 <style scoped>
 /* #24171 (point 3) : cette diapo sortait de 162 px sous le canvas 980x552
    (mesure scan_slidev_composition, 2026-11-11, deck 06). Les figures sont
-   desormais posees en bande absolue (`.fig-band cols2`) -- la grille
+   desormais posees en bande absolue (`.fig-band grid`) -- la grille
    `.img-grid` a largeur fixe est retiree -- et la liste dense se resserre
    pour leur laisser la place. */
 :deep(.dense-list ul) { font-size: 0.72em; }
@@ -2777,11 +2800,11 @@ $$\nabla_\theta \rho(\theta) \approx \frac{1}{N} \sum_{j=1}^{N} \frac{\big(\nabl
 
 
 ---
-layout: two-cols
----
 
 
 # Applications
+
+<div class="fig-col" style="--text-w: 400px;">
 
 <div class="dense-list">
 
@@ -2793,21 +2816,28 @@ layout: two-cols
 
 </div>
 
-::right::
-
-<div class="img-grid apps-grid">
-<img src="./images/img_127.png" alt="Atari : deux écrans de jeu appris à partir des pixels">
-<img src="./images/img_124.png" alt="Chariot et bâton : le pendule inversé">
-<img src="./images/img_125.png" alt="Chaîne de trading supervisée : de l'analyse des données au trading réel">
-<img src="./images/img_126.png" alt="Chaîne de trading par renforcement : entraînement en simulation puis trading réel">
 </div>
 
-<style scoped>
-:deep(.apps-grid) { height: auto !important; margin-top: 30px; }
-:deep(.apps-grid img) { width: 46% !important; max-height: 150px !important; }
-</style>
+<div class="fig-band grid" style="right:40px; top:90px; width:476px; height:430px; --fig-h: 430px; gap: 10px;">
 
+<div class="fig-row" style="height: 186px;">
+<img src="./images/img_127.png" alt="Atari : deux écrans de jeu appris à partir des pixels" style="max-width: 233px;">
 
+<img src="./images/img_124.png" alt="Chariot et bâton : le pendule inversé" style="max-width: 233px;">
+
+</div>
+
+<div class="fig-row" style="height: 86px;">
+<img src="./images/img_125.png" alt="Chaîne de trading supervisée : de l'analyse des données au trading réel" style="max-width: 476px;">
+
+</div>
+
+<div class="fig-row" style="height: 138px;">
+<img src="./images/img_126.png" alt="Chaîne de trading par renforcement : entraînement en simulation puis trading réel" style="max-width: 476px;">
+
+</div>
+
+</div>
 ---
 layout: dense
 ---
