@@ -16,7 +16,7 @@ Pour le savoir, suivez le travail du noyau Python. Semantic Kernel invoque une f
 
 ## Parcours principal — Découverte
 
-| Étape du [carnet 04](../SemanticKernel-04-Filters-Observability-Python.ipynb) | Observation | Ce qu'on y apprend |
+| Étape du [carnet SemanticKernel-04](../SemanticKernel-04-Filters-Observability-Python.ipynb) | Observation | Ce qu'on y apprend |
 |---|---|---|
 | Entourer une fonction | Le filtre écrit une ligne avant `math.add`, puis une autre avec le résultat 8. | Pour déterminer ce qui s’est passé, on peut commencer par encadrer une seule opération. |
 | Interrompre un calcul | Le filtre de validation refuse un argument négatif. | Une invocation commencée peut s’arrêter avant le calcul. Le journal aide à localiser la décision. |
@@ -56,7 +56,7 @@ aspire dashboard run \
 
 ### Émettre et relire
 
-Ouvrez le [carnet 04](../SemanticKernel-04-Filters-Observability-Python.ipynb) depuis son dossier avec les dépendances Python de la [série](../README.md), le SDK OpenTelemetry et l’exportateur `opentelemetry-exporter-otlp-proto-grpc`. La cellule d’appel de la section 6 utilise le service configuré dans le carnet et demande sa clé dédiée `CLAUDISH_PROXY_KEY`. Elle charge `../.env` depuis le dossier du carnet. La seule clé `OPENAI_API_KEY` des exemples précédents ne suffit pas. Sans accès autorisé à ce service, utilisez les sorties enregistrées.
+Ouvrez le [carnet SemanticKernel-04](../SemanticKernel-04-Filters-Observability-Python.ipynb) depuis son dossier avec les dépendances Python de la [série](../README.md), le SDK OpenTelemetry et l’exportateur `opentelemetry-exporter-otlp-proto-grpc`. La cellule d’appel de la section 6 utilise le service configuré dans le carnet et demande sa clé dédiée `CLAUDISH_PROXY_KEY`. Elle charge `../.env` depuis le dossier du carnet. La seule clé `OPENAI_API_KEY` des exemples précédents ne suffit pas. Sans accès autorisé à ce service, utilisez les sorties enregistrées.
 
 Avec un noyau neuf, exécutez la configuration, l’appel et la relecture dans cet ordre. Si le tableau de bord a démarré trop tard, repartez d’un noyau neuf pour réinstaller correctement le fournisseur de traces. Dans un second terminal, vous pouvez aussi examiner les spans reçus.
 
@@ -84,7 +84,7 @@ Démarrez un noyau neuf avec le tableau de bord arrêté. Prévoyez ce que vous 
 
 ## Ressources — Tous niveaux
 
-- Le [carnet 03 sur les agents](../SemanticKernel-03-Agents-Python.ipynb) fournit un autre exemple de chaîne d’invocations.
+- Le [carnet SemanticKernel-03 sur les agents](../SemanticKernel-03-Agents-Python.ipynb) fournit un autre exemple de chaîne d’invocations.
 - La [documentation OpenTelemetry sur les traces](https://opentelemetry.io/docs/concepts/signals/traces/) relie les spans entre eux.
 - Les [considérations de sécurité du tableau de bord](https://learn.microsoft.com/dotnet/aspire/fundamentals/dashboard/security-considerations) détaillent les protections à prévoir hors de cette démonstration locale.
 - L’issue [#10474](https://github.com/jsboige/CoursIA/issues/10474) porte ce grain, la section 6 du carnet 04. Elle décrit ici sa forme de parité la plus forte : un outil .NET, le tableau de bord Aspire, rend service à une chaîne Python sans que celle-ci change de langage. La frontière est le protocole OTLP.

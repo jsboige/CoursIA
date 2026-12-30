@@ -1,0 +1,8 @@
+date: '2026-12-28'
+by: myia-po-2028:CoursIA-2
+python_sha: ae8f6414f1722f8268f99f512ddd3b87ae4c71d6
+csharp_sha: 9d7e2358bf9fe72487fe9f5b931110ededdedeb6
+content_python_sha: 0602e4ff47ca392dde33b73fc9ff2d8944b2266bd823234ebe2732a2ac2784e2
+content_csharp_sha: 5bd7dd8228f8795e52c3cc32659cf6e27ec6cbdd9470dbdc5189c7e450235834
+reason: source re-executee 2026-12-28, jumeau 102/102 identiques
+audit_kind: measured

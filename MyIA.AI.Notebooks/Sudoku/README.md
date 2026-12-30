@@ -4,9 +4,9 @@ pagetitle: "Sudoku — comparer les méthodes de résolution"
 
 <!-- CATALOG-STATUS
 series: Sudoku
-pedagogical_count: 66
-breakdown: root=66
-maturity: BETA=65, DRAFT=1
+pedagogical_count: 69
+breakdown: root=69
+maturity: BETA=69
 -->
 
 [↑ Parcours de notebooks](../README.md) · [Search : recherche et contraintes](../Search/README.md)

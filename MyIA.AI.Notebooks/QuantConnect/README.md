@@ -4,9 +4,9 @@ pagetitle: "QuantConnect AI Trading - Série Éducative CoursIA"
 
 <!-- CATALOG-STATUS
 series: QuantConnect
-pedagogical_count: 185
-breakdown: Python=88, projects=61, ML-Training-Pipeline=18, kelly_lean=16, CSharp=2
-maturity: BETA=129, DRAFT=44, ALPHA=11, TEMPLATE=1
+pedagogical_count: 186
+breakdown: Python=89, projects=61, ML-Training-Pipeline=18, kelly_lean=16, CSharp=2
+maturity: BETA=130, DRAFT=44, ALPHA=11, TEMPLATE=1
 -->
 
 [← Notebooks](../README.md) | [↑ ..](../README.md) | [→ CaseStudies](../CaseStudies/README.md)
