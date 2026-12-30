@@ -77,7 +77,6 @@ from ict.sae_traces import (  # noqa: E402
     check_sae_pairing,
     resolve_capture_layer,
 )
-from ict.model_loading import low_cpu_mem_kwargs  # noqa: E402  (apres sys.path)
 from extract_sae_traces import (  # noqa: E402
     PROMPT_SETS,
     declared_lineage,
@@ -259,12 +258,10 @@ def main() -> None:
         model = AutoModelForCausalLM.from_pretrained(
             args.model, torch_dtype=torch.bfloat16, device_map="auto",
             max_memory={0: f"{args.max_gpu_gib}GiB", "cpu": "64GiB"},
-            **low_cpu_mem_kwargs(AutoModelForCausalLM.from_pretrained),
         )
     else:
         model = AutoModelForCausalLM.from_pretrained(
             args.model, torch_dtype=torch.bfloat16, device_map=device,
-            **low_cpu_mem_kwargs(AutoModelForCausalLM.from_pretrained),
         )
     model.eval()
     tokenizer = AutoTokenizer.from_pretrained(args.model)
