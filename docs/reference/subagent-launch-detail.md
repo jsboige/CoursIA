@@ -1,6 +1,6 @@
 # Lancement des sous-agents — détail : mesure, refus d'isolation et plafond
 
-> REFERENCE — vivante — dernière révision 2026-12-17
+> REFERENCE — vivante — dernière révision 2026-12-29
 
 Détail durable de [`.claude/rules/model-delegation.md`](../../.claude/rules/model-delegation.md), point 8 (« Lancement ») et point 9 (« Arrière-plan et plafond »). La règle porte les prescriptions ; ce fichier porte la **mesure** (713 appels `Agent` du coordinateur ai-01, du 19 au 28/11/2026), les **constats** et le tableau **ce qui relève de la machine**.
 
@@ -171,6 +171,20 @@ Angle mort connu de la lecture par Swift : juge le texte, pas le code ; a pris u
 **Point 9, forme longue** : toute lecture de plus d'un lot part en arriere-plan (`run_in_background: true`). Le client limite a **20 sous-agents simultanes** : au-dela il refuse l'appel sans le mettre en file ; la vague se bride.
 
 **Capacité vision, phrase retirée** : la formulation precedente routait « vers les lanes CoursIA-2 ou ai-01 » : c'est faux, et c'est faux d'une maniere qui coute.
+
+## Précis toujours chargé (HARD)
+
+*Descendu de `.claude/rules/model-delegation.md` le 29/12 (campagne d'amincissement #29600) — la règle passe en chargement à la demande et garde son nom, son précis et ce pointeur ; les neuf points ci-dessous sont **verbatim**, mot pour mot.*
+
+1. **Modèle explicite obligatoire** : `model` dans l'appel, ou `model:` dans le fichier d'agent appelé. Sans l'un ni l'autre, le sous-agent hérite du parent et l'économie de la délégation disparaît.
+2. **`sonnet` par défaut, `haiku` pour le volume** (comptage, extraction format-imposé, scan, vérification mécanique). `swift-reader` est **suspendu**. `opus`/`fable` **interdits sur po-***, même justifiés : une tâche qui semblerait l'exiger remonte à ai-01, sauf sur ai-01 et les lanes autorisées nommément par le user (à ce jour `myia-po-2024:CoursIA-3`), sur justification écrite d'une ligne dans le prompt.
+3. **`subagent_type` = nom d'agent déclaré** ; une valeur mal formée échoue avant tout travail.
+4. **Déléguer le read-heavy borné, garder la décision** : labels, verdicts, merges, closes, cross-check G.1 restent chez l'appelant.
+5. **Livrable structuré + preuve citée** (`file:line`, sha, sortie de commande), jamais de prose libre, jamais de champ « verdict » : l'agent rend des faits.
+6. **Local-git-only** quand l'appelant tient une fenêtre `gh auth` (pas de `gh` côté sous-agent).
+7. **Jamais de paramètre `isolation`** (ni `worktree`, ni `remote`) : refusé sur ce dépôt ; un sous-agent qui écrit reçoit un worktree créé à la main.
+8. **En arrière-plan, au plus 20 sous-agents simultanés** (au-delà, le client refuse l'appel) ; journal de qualité de délégation après chaque vague (`.claude/agent-memory-local/delegation-quality.md`, gitignore).
+9. **Vision** : le QA d'un rendu visuel se confie à un agent qui voit — jamais un `test -f` ni un `Read` textuel présenté comme un rendu vérifié. La capacité appartient au **modèle**, pas à la machine : un agent qui ne voit pas le dit et passe la main. `sk-agent` est au mieux un complément, jamais la preuve qui remplace un regard. Le défaut à attraper : figure réduite à des blocs plats / image blanche / placeholder / rendu cassé **alors que le vrai outil était invocable** → régénérer, jamais consacrer. Table de capacité par modèle, mécanisme concret et incident fondateur : [subagent-launch-detail.md §vision](../../docs/reference/subagent-launch-detail.md#slim-29600-vision-tranche4b) et [cluster-agents.md](../../docs/reference/cluster-agents.md).
 
 ## Voir aussi
 
