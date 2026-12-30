@@ -166,7 +166,7 @@ L'inventaire établit **3 tailles** candidates, dont **2 déjà câblées** (ext
 - **Code harnais** : `MyIA.AI.Notebooks/IIT/ICT-Series/scripts/extract_sae_traces.py` + `MyIA.AI.Notebooks/IIT/ICT-Series/ict/sae_traces.py` + `MyIA.AI.Notebooks/IIT/ICT-Series/tests/test_sae_cross_scale.py`
 - **Notebooks consommateurs** : `ICT-21-SAETrajectoires-Python.ipynb` (Gate 10/11 PASS) + `ICT-SAE-JLens-TeteATete-Python.ipynb` (Gate 22-24 #5635)
 - **Traces committées** : `MyIA.AI.Notebooks/IIT/ICT-Series/traces/ict21_sae_layer16_{trained,control}.npz` + `ict21_sae_qwen35-2b-base_layer12of24_{trained,control}.npz`
-- **Qwen-Scope paper** : arXiv:2605.11887 — *Scaling Sparse Autoencoders on Qwen3.5*
+- **Qwen-Scope paper** : arXiv:2605.11887 — *Qwen-Scope: Turning Sparse Features into Development Tools for Large Language Models* (Deng et al.)
 - **Phase 1 autres livrables** : #10360 (survey SOTA MERGED) + #10363 (Jessynoo extraction MERGED) ; reste deliverable 2 (datasets landscape)
 
 ---

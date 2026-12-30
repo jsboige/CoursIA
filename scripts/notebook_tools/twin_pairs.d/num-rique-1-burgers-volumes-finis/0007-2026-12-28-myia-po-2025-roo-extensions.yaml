@@ -1,0 +1,16 @@
+date: '2026-12-28'
+by: myia-po-2025:roo-extensions
+python_sha: 9576c7a4353db1454cf5fb25d800491b2cafa376
+csharp_sha: 7082e73822ffe63a28351d098b682fb0620ab9ad
+content_python_sha: 28a73de44b05d2e3346f810c930981b58d28bf42c6d65d1e56efbca47a5f5f6a
+content_csharp_sha: 835b0ba5f1c837df6efedf6c3aa9b9d50785ba7db29d2ea2eb6c52073e2d995c
+rust_sha: 35a73715096db05000620b84ee3be971159e7741
+content_rust_sha: e32b633a992e81b6197fa43466f08b1d2342cd5386fa069570553d93172bbe84
+reason: 'auto:nav_filter v2 — insertion canonique added-final-pointer+extended-nav-bar
+  de [Numerique-01-Burgers-Volumes-Finis-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01-Burgers-Volumes-Finis-Python.ipynb
+  (libellé « Version Rust, version Rust », cellules 0,24) ; comparée exactement au
+  blob attesté c575d1e5d34a / contenu cf62802407a9 (attestation scripts/notebook_tools/twin_pairs.d/num-rique-1-burgers-volumes-finis/0006-2026-12-23-myia-ai-01-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
