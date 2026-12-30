@@ -654,7 +654,17 @@ CI_EXCLUDED_PLAN: dict[str, str] = {
 # reelles PyMC skip sans pymc, 44 passed / 2 skipped mesures en venv
 # sans pymc). 22 - 1 = 21 marqueurs, 61 - 3 = 58 fichiers,
 # 1047 - 26 = 1021 items, re-mesure par cet organe sur la branche.
-CI_EXCLUDED_BASELINE = {"marqueurs": 21, "fichiers": 58, "items": 1021}
+# #29605 : `Compression/tests/test_recette_structure.py` (8 tests
+# collectibles) entre dans la population exclue : le marqueur du dossier
+# `Compression/tests` reste au niveau du DOSSIER, donc tout test ajoute
+# dans ses limites compte dans la population meme lorsqu'une jambe le
+# joue. Le fichier est cable dans le bloc pytest partage de
+# `scripts-tests.yml` (declencheur + suite), comme le precedent #19694
+# pour `test_p5_audiocpp_fish_route.py` : la croissance est donc
+# declaree ici plutot que silencieuse, et le plan de la tranche reste
+# `jambe-pr` pour le reste du dossier. Mesure par cet organe sur la
+# branche : 21 marqueurs, 58 + 1 = 59 fichiers, 1021 + 8 = 1029 items.
+CI_EXCLUDED_BASELINE = {"marqueurs": 21, "fichiers": 59, "items": 1029}
 
 # Une suite de tests de la famille `scripts/**/tests/` : le repertoire doit
 # porter au moins un `test_*.py` pour compter comme suite (#22735).
