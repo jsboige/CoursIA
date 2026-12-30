@@ -1397,6 +1397,11 @@
       "resolution": "racine"
     },
     {
+      "test": "scripts/tests/test_tapis_hors_marqueur.py",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-15-Graphes-Maillage-Python.ipynb",
+      "resolution": "racine"
+    },
+    {
       "test": "scripts/tests/test_twin_parity_drift.py",
       "path": "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-CSharp.ipynb",
       "resolution": "racine"
