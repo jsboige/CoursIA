@@ -16,7 +16,7 @@ Le ledger `gpu-reservation` catalogue **une entrée par réservation GPU**, clé
 |---|---|---|
 | `state` | enum | `'held'` (workload en cours), `'released'` (terminal, GPU libre), `'stale'` (`held` passé `expected_end` sans release). |
 | `holder` | lane | la lane qui tient le device (ex : `myia-ai-01:CoursIA-2`). |
-| `workload` | text | une ligne décrivant ce qui tourne sur le device. |
+| `workload` | text | une ligne décrivant ce qui tourne sur le device ; elle porte l'**identité de la carte** que la réservation désigne (`carte=<UUID>`, cf. [#35490](#la-reservation-nomme-une-carte-pas-un-emplacement-35490)). |
 | `started_at` | ISO-8601 UTC | début de la fenêtre d'usage. |
 | `expected_end` | ISO-8601 UTC | fin prévue de la fenêtre ; sert de base à la détection `stale`. |
 | `issue` | issue-ref | issue d'exécution servie par cette réservation (`owner/repo#N`), si elle existe. |
@@ -141,6 +141,28 @@ La garde 3 ci-dessus exige la réservation **avant** le lancement. L'organe l'ap
 **Mesure sur le registre réel** (relevée le 2026-12-17 sur le registre privé, 307 observations) : **155 enveloppes `held`**, dont **154 avec une fenêtre datée** — la règle ne s'applique pas à la 155ᵉ, qui n'en porte pas — et 1 sans. Sur les 154 : **20 publiées avant le début de leur fenêtre** (réservations pre-run), **123 publiées dans la tolérance de 60 s** (dont 4 avec une dérive de quelques secondes et **119 autres** : 110 quasi simultanées, 9 avec une dérive de 8 à 57 s), et **11 annonces tardives** — dont 7 premières annonces d'une fenêtre déjà commencée (le cas à interdire) et 4 renouvellements (le cas à admettre). Les quatre formes nommées ci-dessus ne désignent donc que **35 des 154** : les **119 autres** sont les enveloppes admises par la tolérance. Incident fondateur : la chaîne 8B du 2026-12-16, lancée à 08:32:24Z, observation `held` publiée à 21:17Z — 12 h 44 de retard, et rien ne le disait.
 
 La décision est dans `scripts/coordination/ledger/debt_ledger_prerun.py` (fonctions pures : l'écart, la tolérance, les fenêtres déjà annoncées, l'identité du device, le motif du refus) ; le temoin est `scripts/tests/test_debt_ledger_prerun.py` : les deux témoins d'organe (annonce tardive sur un **autre device**, renouvellement d'une fenêtre **non publiée**) **échouent sur l'organe d'avant le correctif** — l'enveloppe y était acceptée, sortie 0 — et passent après.
+
+### La reservation nomme une CARTE, pas un emplacement (#35490)
+
+La clé d'une réservation est `<machine>#gpu<n>` : un **emplacement**, pas une carte. Les deux ne divergent qu'au moment où une carte bouge — et le 2026-12-30 à 09:00Z, la visite de `myia-ai-01` a **échangeé deux cartes** : les index ont changé, les UUID non. Une réservation qui ne nomme qu'un emplacement promet alors « le device 2 », sans plus : rien ne garantit plus que le job occupe la carte promise.
+
+La règle, en deux points :
+
+1. **La réservation porte l'identité de la carte qu'elle désigne au moment de la prise.** Le lanceur (`scripts/ci/run_guarded.py`) mesure la carte qui occupe l'emplacement (`scripts/ci/gpu_register.py` lit l'UUID réel) et l'écrit dans la réservation ; `--gpu-uuid` permet à l'appelant de **déclarer** la carte (un emprunt entre machines, que la mesure locale ne voit pas) — la déclaration est une parole, la mesure une mesure, et le lanceur les distingue.
+2. **La résolution est fail-CLOSED.** Une réservation vivante qui désigne **une autre carte** que celle que le job va occuper **ne vaut plus rien** : elle ne se déplace pas silencieusement de l'emplacement vers la carte. Le verdict rendu est `HOLD` (code 1), et le motif nomme les deux cartes. Pour sortir de cet état, le détenteur doit **relâcher** sa réservation et en prendre une nouvelle qui nomme la carte voulue — le geste est explicite, jamais automatique.
+
+**Le transport : pourquoi le champ `workload`.** L'identité voyage dans le champ libre `workload`, sous la forme `<charge> carte=<UUID>`. Un champ **dédié** (`fields.gpu_card`) aurait été plus propre — mais les versions **antérieures** de l'organe refusent un champ inconnu (`unknown_field`), et la ligne entière **disparaît** de leur réduction : une réservation invisible vaut **pire** qu'une réservation désignée par convention, parce qu'elle rouvre le double lancement. La convention est donc documentée ici, testée (`scripts/tests/test_debt_ledger_carte.py`) et lisible par un humain sur le tableau de bord.
+
+**Les options nouvelles** :
+
+| Option | Organe | Effet |
+|---|---|---|
+| `--card-uuid <UUID>` | `debt_ledger.py check_pending` | la carte que l'appelant va occuper ; la réservation vivante doit désigner **cette** carte, sinon `HOLD`. |
+| `--gpu-uuid <UUID>` | `run_guarded.py` | la carte **déclarée** par l'appelant ; sans elle, la carte **mesurée** à l'emplacement est désignée. |
+
+**Ce qui ne change pas** : une réservation antérieure à ce protocole ne désigne aucune carte ; elle ne prouve rien, mais elle ne contredit pas non plus — le verdict reste ce qu'il était, et la prise suivante capture l'identité. Le refus est donc **strictement nouveau** pour les réservations qui, elles, désignent une carte.
+
+**La mesure du temoin** (2026-12-30, sur `origin/main` et sur l'arbre de la branche) : une réservation `held` qui désigne `GPU-aaaaaaaa-…`, demandée sur `GPU-bbbbbbbb-…` par son propre détenteur, rendait `OK_TO_RUN` **avant** (l'organe d'avant ne connaissait pas l'identité de carte : `carte_demandee` n'existait pas dans sa signature) et rend `HOLD` **après**. Le contrôle positif (la carte demandée *est* celle désignée) reste `OK_TO_RUN`. La décision est dans `scripts/coordination/ledger/debt_ledger_carte.py` (fonctions pures) ; le temoin est `scripts/tests/test_debt_ledger_carte.py`.
 
 ## La preuve des trois etages, et le registre produit par l'organe
 

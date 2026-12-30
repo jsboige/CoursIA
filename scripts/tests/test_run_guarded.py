@@ -598,6 +598,27 @@ def _faux_organ_factory(calls, gate_verdict="NO_OBS", gate_rc=0,
     return faux_organ
 
 
+#: La carte designee dans les tests du lanceur (#35490). Elle est FIGEE : les
+#: tests ne doivent dependre ni de la machine qui les porte, ni de la presence
+#: d'un GPU -- et le lanceur REFUSE un lancement dont la carte ne peut pas etre
+#: etablie (fail-CLOSED).
+CARTE_TEST = "GPU-test0000-1111-2222-3333-444444444444"
+
+
+@pytest.fixture(autouse=True)
+def _carte_de_test(guarded, monkeypatch):
+    """Fige la carte designee par la reservation.
+
+    La mesure reelle (`nvidia-smi`) n'est pas une dependance de test : elle
+    rendrait le resultat different d'une machine a l'autre, et elle ferait
+    echouer les tests sur une machine sans GPU. Un test qui veut la mesure
+    reelle la declare explicitement.
+    """
+    monkeypatch.setattr(
+        guarded, "_gpu_designer_carte",
+        lambda entity, gpu_uuid=None: (CARTE_TEST, "carte de test"))
+
+
 def _gpu_argv(log, expected_end=None):
     """Argv type d'un lancement garde avec device declare."""
     argv = ["--limit-gib", "8", "--reserve-gib", "1", "--poll", "0.2",
@@ -697,15 +718,73 @@ def test_gpu_sequence_hold_puis_released(guarded, tmp_path, monkeypatch):
     held, released = appends
     assert held["state"] == "held"
     assert held["holder"] == "myia-ai-01:CoursIA-2"
-    assert held["workload"] == "smoke-test"
+    assert held["workload"] == f"smoke-test carte={CARTE_TEST}", (
+        "la reservation doit nommer la carte qu'elle designe (#35490)")
     assert held["expected_end"] == "2026-10-26T18:00:00Z"
     assert held["started_at"].endswith("Z"), "le stamp doit etre UTC explicite"
     assert released["state"] == "released"
+    assert released["workload"] == held["workload"], (
+        "le released doit fermer LA MEME reservation : la carte qu'il cite "
+        "est celle que le held designait")
     assert released["started_at"] == held["started_at"], (
         "le released doit citer l'instant du held qu'il ferme")
     assert released["expected_end"] >= held["started_at"], (
         "l'expected_end du released est l'heure reelle de fin")
     assert "held ecrit" in journal and "released ecrit" in journal, journal
+
+
+def test_le_gate_recoit_la_carte_que_le_job_va_occuper(guarded, tmp_path, monkeypatch):
+    """Le gate doit savoir QUELLE carte le job va occuper (#35490).
+
+    Sans cette identite, le gate ne peut comparer la carte designee par la
+    reservation a la carte reellement occupee : la reservation suivrait
+    silencieusement l'emplacement.
+    """
+    calls = []
+    monkeypatch.setattr(guarded, "_run_ledger_organ", _faux_organ_factory(calls))
+    log = tmp_path / "gpu_carte.log"
+    rc = guarded.main(_gpu_argv(log) + ["--", sys.executable, "-c", TRIVIAL_CHILD])
+    journal = log.read_text(encoding="utf-8")
+    assert rc == 0, f"rc {rc} attendu (0), journal :\n{journal}"
+    gates = [c for c in calls if c[0] == "check_pending"]
+    assert len(gates) == 1, calls
+    assert "--card-uuid" in gates[0], (
+        f"le gate doit recevoir la carte occupee : {gates[0]}")
+    assert gates[0][gates[0].index("--card-uuid") + 1] == CARTE_TEST, gates[0]
+
+
+def test_sans_carte_etablie_le_lancement_est_refuse(guarded, tmp_path, monkeypatch):
+    """Fail-CLOSED : une reservation qui ne nomme pas sa carte ne reserve rien.
+
+    Le launcher refuse AVANT le gate : inutile de consulter un registre pour
+    une reservation dont on ne sait pas ce qu'elle designe.
+    """
+    calls = []
+    monkeypatch.setattr(guarded, "_run_ledger_organ", _faux_organ_factory(calls))
+    monkeypatch.setattr(
+        guarded, "_gpu_designer_carte",
+        lambda entity, gpu_uuid=None: (None, "carte illisible sur l'emplacement 2"))
+    log = tmp_path / "gpu_sans_carte.log"
+    rc = guarded.main(_gpu_argv(log) + ["--", sys.executable, "-c", TRIVIAL_CHILD])
+    journal = log.read_text(encoding="utf-8")
+    assert rc == 5, f"rc {rc} attendu (5 = refus), journal :\n{journal}"
+    assert "TRIVIAL_OK" not in journal, "rien ne doit etre lance sans carte designee"
+    assert calls == [], f"le registre ne doit pas etre consulte : {calls}"
+    assert "carte" in journal, journal
+
+
+def test_la_carte_declaree_par_l_appelant_est_la_carte_designee(guarded, monkeypatch):
+    """Une carte DECLAREE par l'appelant est designee telle quelle.
+
+    La declaration est une PAROLE, la mesure une MESURE : un emprunt de carte
+    entre machines ne se mesure pas ici. Elle n'est remplacee par la mesure
+    que si l'appelant n'en donne pas.
+    """
+    monkeypatch.undo()  # la carte figee du fixture laisse la place a la vraie
+    carte, detail = guarded._gpu_designer_carte(
+        "myia-ai-01#gpu2", "GPU-declaree-1111-2222-3333-444444444444")
+    assert carte == "GPU-declaree-1111-2222-3333-444444444444"
+    assert "declar" in detail.lower()
 
 
 def test_gpu_released_manquant_est_signale(guarded, tmp_path, monkeypatch):
