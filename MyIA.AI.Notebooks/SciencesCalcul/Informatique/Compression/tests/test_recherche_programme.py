@@ -74,8 +74,9 @@ def test_le_cout_du_chercheur_ne_croit_pas_avec_l_echelle(
 ) -> None:
     """Le cout du chercheur quadratique est constant : la structure est decrite une fois.
 
-    C'est ce qui fait la recettes utile : elle decrit la structure une fois
-    pour tout le corpus, quel que soit le nombre d'enregistrements.
+    C'est ce qui rend la recherche proche de la recette : l'une et l'autre
+    decrivent la structure une fois pour tout le corpus, quel que soit le
+    nombre d'enregistrements.
     """
     court = rp.chercher_programme(evaluation[:, :16], modele, degre=2)
     long = rp.chercher_programme(evaluation, modele, degre=2)

@@ -266,7 +266,7 @@ def comparer(
     """Compare la recette a trois apprenants, pour chaque echelle mesuree.
 
     Les trois apprenants :
-    * `table_pl ate` : un type de `log2(K)` bits par position reguliere ;
+    * `table_plate` : un type de `log2(K)` bits par position reguliere ;
     * `table_alphabet` : l'apprenant note l'alphabet de chaque document avant
       de coder ses positions ;
     * `recherche_d<N>` : l'apprenant cherche un programme dans la famille des
