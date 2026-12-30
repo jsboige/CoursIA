@@ -1,0 +1,16 @@
+date: '2026-12-30'
+by: myia-po-2025:roo-extensions
+python_sha: c69649af840bd9f0ecbb0b3f7574e9de80a77435
+csharp_sha: e1fc962d676f6026587bfa5fde8d53dcbae059d4
+content_python_sha: 772af39910ff4cd0c17dcb56557756b525da7591958b40b23cbdcb93a2e7a315
+content_csharp_sha: 9e90f8b1072509a7b5de0cdc549e8ab619a5318a27487eeb6552827a318c74a3
+rust_sha: 7b1dbd882f83fb410dfcf2fc7eb0c21f39a4a361
+content_rust_sha: 28996a0ea47c0d02f60ccda5db76fdf951b0b4261e55232abe49c14bed8487a4
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [RAG-05-Stockage-Vectoriel-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-Python.ipynb
+  (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté fb279a0fa4db
+  / contenu ed1964a091f5 (attestation scripts/notebook_tools/twin_pairs.d/rag-05-stockage-vectoriel/0008-2026-12-14-myia-po-2023-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
