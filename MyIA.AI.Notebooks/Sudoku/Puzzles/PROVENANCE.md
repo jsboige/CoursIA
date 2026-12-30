@@ -79,8 +79,10 @@ pas d'auteur unique.
 Cette grille ne figure dans aucune des listes consultées ci-dessous et son
 auteur n'est pas établi. La plus ancienne copie publique repérée est le dépôt
 [`jsboige/MSMIN4IN32-22-MIN1-Sudoku`](https://github.com/jsboige/MSMIN4IN32-22-MIN1-Sudoku)
-(commit `b67bc9e05947`, 24 janvier 2023), dont le fichier `easy51.txt` est
-identique octet pour octet à celui du dépôt. Droits : non établis.
+(commit `b67bc9e05947`, du 24 janvier 2023 ; seul commit touchant ce
+fichier) : son fichier `Puzzles/Sudoku_Easy51.txt` y porte le même identifiant
+de blob Git que celui du dépôt (`62ff66b1ac5cfa4cd337bb544a2380be914894b9`),
+donc les mêmes octets. Droits : non établis.
 
 **Indices 1 à 50 — le bloc du problème 96 de Project Euler.** Empreinte du
 contenu : `42e6745e6dad9c8a35e73254b9e3b5fcfb203995a72f87f5df6cf598f1c47d05`.
@@ -99,8 +101,8 @@ déclare : « All of the main problem content that appears in the Archives and
 the Recent problems sections is licensed under a Creative Commons (CC) Licence:
 Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0) ».
 Elle précise l'attribution attendue : « If you choose to use the content as it
-appears on the website, then you could say something like, The following
-problem is taken from Project Euler. »
+appears on the website, then you could say something like, "The following
+problem is taken from Project Euler." »
 
 Droits — ce qui n'est pas tranché par la source. La page ne nomme pas les
 fichiers de données, et sa clause de réserve ne les nomme pas davantage :
@@ -122,7 +124,7 @@ le fichier du dépôt est identique octet pour octet à
 [`https://norvig.com/hardest.txt`](https://norvig.com/hardest.txt).
 
 L'essai les présente comme une compilation, non comme une création : « eleven
-puzzles I found under a search for [ hardest sudoku ] ». Il nomme l'auteur des
+puzzles I found under a search for [hardest sudoku] ». Il nomme l'auteur des
 deux premières : « Finnish mathematician Arto Inkala described his 2006 puzzle
 as "the most difficult sudoku-puzzle known so far" and his 2010 puzzle as "the
 most difficult puzzle I've ever created." », puis les résout sous le libellé
@@ -146,6 +148,10 @@ octet à la copie [`https://norvig.com/top95.txt`](https://norvig.com/top95.txt)
 que Norvig publie avec son essai. L'original, tel qu'il répondait ce jour-là,
 porte les mêmes 95 grilles et compte un octet de plus (7 791) : la marque de
 fin de fichier du DOS (`0x1A`) en dernière position.
+
+L'essai de Norvig renvoie lui-même sa liste à cette adresse : « Here is the
+first example from a list of hard puzzles », l'ancre pointant sur
+`http://magictour.free.fr/top95`.
 
 Droits — cités. La [page sudoku du site](http://magictour.free.fr/sudoku.htm),
 datée « last updated:21thNov.2005 », déclare : « no copyright on this webpage,
@@ -213,6 +219,8 @@ Norvig l'était déjà, rayon `Constraint Programming`.
 | magictour, `top95` | http://magictour.free.fr/top95 | l'original : mêmes grilles, un octet de plus |
 | magictour, page sudoku | http://magictour.free.fr/sudoku.htm | déclaration de domaine public et sa réserve |
 | magictour, page d'accueil | http://magictour.free.fr/ | date de création et créateurs du site |
+| copie dans `jsboige/MSMIN4IN32-22-MIN1-Sudoku` | https://github.com/jsboige/MSMIN4IN32-22-MIN1-Sudoku/blob/b67bc9e05947/Puzzles/Sudoku_Easy51.txt | plus ancienne copie publique repérée du fichier entier ; même blob Git |
+| copie dans `touikss/cross-paradigm-solver-benchmark` | https://github.com/touikss/cross-paradigm-solver-benchmark/blob/main/data/sudoku/easy51.txt | copie tierce du fichier entier ; même blob Git |
 
 Une empreinte indépendante pour le bloc Project Euler : l'Internet Archive a
 capturé le 13 novembre 2007 le fichier `sudoku.txt` de Project Euler
