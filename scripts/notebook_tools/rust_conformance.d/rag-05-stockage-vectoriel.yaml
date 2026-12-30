@@ -1,0 +1,213 @@
+# Conformité différentielle de RAG-05-Stockage-Vectoriel (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Empreinte des lignes de tolérance lues à la génération : 965d52c0b2b53307
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c4: figure côté Python, aucune ligne chiffrée à comparer
+#   - c7_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35241, Tolerances, cellule 7) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée
+#   - c14_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35241, Tolerances, cellule 14) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée
+#   - c21_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35241, Tolerances, cellule 21) : invariants : 8 lignes, mêmes étiquettes dans le même ordre ; le résultat dépend d'un tirage fait plus haut dans le carnet : le port refait ce tirage avec son propre générateur ; la structure et les grandeurs exactes sont conservées ; les valeurs flottantes ne sont pas recopiées ; les temps d'exécution ne sont pas comparés ; valeurs des colonnes du tableau dans [0.01, 1042]
+#   - c23: figure côté Python, 1 ligne(s) de son texte mesurée(s)
+#   - c26_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35241, Tolerances, cellule 26) : invariants : 3 lignes, mêmes étiquettes dans le même ordre ; le résultat dépend d'un tirage fait plus haut dans le carnet : le port refait ce tirage avec son propre générateur ; la structure et les grandeurs exactes sont conservées ; les valeurs flottantes ne sont pas recopiées ; les temps d'exécution ne sont pas comparés
+#   - c30_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35241, Tolerances, cellule 30) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée
+#   - c34_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35241, Tolerances, cellule 34) : invariants : 2 lignes, mêmes étiquettes dans le même ordre ; le résultat dépend d'un tirage fait plus haut dans le carnet : le port refait ce tirage avec son propre générateur ; la structure et les grandeurs exactes sont conservées ; les valeurs flottantes ne sont pas recopiées ; les temps d'exécution ne sont pas comparés ; « en dessous de N » = 10000
+- name: "RAG-05-Stockage-Vectoriel"
+  family: "GenAI/RAG-et-Memoire-Semantique"
+  python: MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05-Stockage-Vectoriel-Rust.ipynb
+  measures:
+    - id: c7_text
+      description: "Sortie de la cellule 7, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35241, Tolerances, cellule 7) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée"
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 7 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c9_text
+      description: "Sortie de la cellule 9, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 9 diffère du texte Python (ligne 1 : « N=10,000, d=128 : 4.77 ms, 3 passages » contre « collection 'chunks' créée sur disque -> rag05__lcreiky » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c11_text
+      description: "Sortie de la cellule 11, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 11 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c14_text
+      description: "Sortie de la cellule 14, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35241, Tolerances, cellule 14) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée"
+        csharp:
+          absent: "La cellule C# 14 diffère du texte Python (ligne 1 : « Ressources propres au carnet : conteneur rag05-01d460b57ee74… » contre « greedy atteint le vrai plus-proche : 8/10, évaluations moyen… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c21_text
+      description: "Sortie de la cellule 21, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35241, Tolerances, cellule 21) : invariants : 8 lignes, mêmes étiquettes dans le même ordre ; le résultat dépend d'un tirage fait plus haut dans le carnet : le port refait ce tirage avec son propre générateur ; la structure et les grandeurs exactes sont conservées ; les valeurs flottantes ne sont pas recopiées ; les temps d'exécution ne sont pas comparés ; valeurs des colonnes du tableau dans [0.01, 1042]"
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 21 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c23_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 23"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 23
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(courbe\\ signature\\ :\\ recall\\ ↗\\ et\\ latence\\ ↗\\ avec\\ ef,\\ le\\ rappel\\ plafonne\\ sous\\ 1\\.0)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 23
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(courbe\\ signature\\ :\\ recall\\ ↗\\ et\\ latence\\ ↗\\ avec\\ ef,\\ le\\ rappel\\ plafonne\\ sous\\ 1\\.0)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 23 n'imprime pas cette ligne : côté déclaré absent, mesuré à la génération ; la comparaison porte sur Python et Rust."
+    - id: c26_text
+      description: "Sortie de la cellule 26, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35241, Tolerances, cellule 26) : invariants : 3 lignes, mêmes étiquettes dans le même ordre ; le résultat dépend d'un tirage fait plus haut dans le carnet : le port refait ce tirage avec son propre générateur ; la structure et les grandeurs exactes sont conservées ; les valeurs flottantes ne sont pas recopiées ; les temps d'exécution ne sont pas comparés"
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 26 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c30_text
+      description: "Sortie de la cellule 30, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35241, Tolerances, cellule 30) : invariants du carnet Rust : propriétés et invariants vérifiés, aucune valeur recopiée"
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 30 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c32_text
+      description: "Sortie de la cellule 32, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 32
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 32 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c34_text
+      description: "Sortie de la cellule 34, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35241, Tolerances, cellule 34) : invariants : 2 lignes, mêmes étiquettes dans le même ordre ; le résultat dépend d'un tirage fait plus haut dans le carnet : le port refait ce tirage avec son propre générateur ; la structure et les grandeurs exactes sont conservées ; les valeurs flottantes ne sont pas recopiées ; les temps d'exécution ne sont pas comparés ; « en dessous de N » = 10000"
+        csharp:
+          absent: "La cellule C# 34 diffère du texte Python (ligne 1 : « ef= 32 rappel@10=0.475, 0.27 ms, cœur=292.1, total=492.1 dis… » contre « Exercice 2 : (ef, recall@10, évaluations) : [(32, 0.40499999… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c36_text
+      description: "Sortie de la cellule 36, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 36
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 36
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 36 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_text
+      description: "Sortie de la cellule 38, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 38 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c40_text
+      description: "Sortie de la cellule 40, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 40
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 40
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "Le carnet C# n'a pas de cellule de code à l'index 40 (structure de cellules différente du jumeau Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
