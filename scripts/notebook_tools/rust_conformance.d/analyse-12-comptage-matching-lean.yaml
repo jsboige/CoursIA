@@ -265,17 +265,20 @@
           pattern: "(?m:^pont\\ card_eq_permanent\\ recoupé\\ sur\\ les\\ témoins\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c19_text
-      description: "Sortie de la cellule 19, texte identique au jumeau Python"
+      # 2026-12-30 (#35768, revue ai-01) : le libellé Rust de la ligne « contre-épreuve » perd « Python »
+      # (les valeurs sont calculées en Rust). Les deux côtés comparent donc le texte hors cette ligne ;
+      # ses quatre valeurs restent couvertes par c19_contre_epreuve_python.
+      description: "Sortie de la cellule 19, texte identique au jumeau Python hors la ligne « contre-épreuve »"
       tolerance: 0
       reference: python
       sides:
         python:
           cell: 19
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "\\A\\s*(.*?)\\s*\\r?\\n\\s*\\r?\\ncontre-épreuve[^\\n]*\\s*\\Z"
           transform: text
         rust:
           cell: 19
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          pattern: "\\A\\s*(.*?)\\s*\\r?\\n\\s*\\r?\\ncontre-épreuve[^\\n]*\\s*\\Z"
           transform: text
         csharp:
           absent: "La cellule C# 19 diffère du texte Python (ligne 1 : « CITÉ — sortie stockée du carnet Python (cellule 19), recopié… » contre « @permanent_zero : ∀ {n : Type u_1} [inst : DecidableEq n] [i… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
@@ -348,7 +351,7 @@
           pattern: "(?m:^'Matrix\\.permanent_one'\\ depends\\ on\\ axioms:[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c19_contre_epreuve_python
-      description: "« contre-épreuve Python : » de la cellule 19, même valeur sur les trois côtés"
+      description: "« contre-épreuve » de la cellule 19 (libellé « contre-épreuve Python : » côté Python et C#), même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
@@ -357,8 +360,9 @@
           pattern: "(?m:^contre\\-épreuve\\ Python\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
+          # 2026-12-30 (#35768, revue ai-01) : le libellé Rust perd « Python » — les valeurs sont calculées en Rust.
           cell: 19
-          pattern: "(?m:^contre\\-épreuve\\ Python\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          pattern: "(?m:^contre\\-épreuve\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
           cell: 19
