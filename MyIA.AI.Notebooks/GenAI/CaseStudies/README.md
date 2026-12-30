@@ -65,6 +65,17 @@ Les séries thématiques de GenAI démontent chaque composant ; ces quatre proje
 
 **[Medical-Chatbot](Medical-Chatbot/README.md)** est le plus proche d'un système de production : ses plugins de vérification, de journalisation et de terminaison par limite d'échanges montrent comment on encadre un LLM dans un domaine sensible. La leçon dépasse le cas médical — la valeur n'est pas dans la réponse du modèle, mais dans les garde-fous qui l'entourent.
 
+### Comparer les règles d’arrêt
+
+Lisez les quatre cas dans cet ordre, en relevant à chaque étape ce que la boucle observe pour s’arrêter :
+
+1. [Fort Boyard](Fort-Boyard/README.md) : comparez une réponse qui contient le mot attendu à une réponse qui cite ce mot pour le nier. Cherchez si le test distingue leur sens.
+2. [Duel verbal](Barbie-Schreck/README.md) : comptez les messages inscrits dans l’historique, amorce comprise, puis comptez les seules répliques des agents.
+3. [Générateur de recettes](Recipe-Maker/README.md) : distinguez une recette prête à exporter d’un PDF effectivement créé. Relevez à quel moment le chemin du fichier devient disponible.
+4. [Consultation simulée](Medical-Chatbot/README.md) : comparez la fin du dialogue au dernier appel d’outil réussi. Une limite d’échanges ne prouve pas qu’une vérification a abouti.
+
+Sur un historique fixe, notez d’abord où vous vous seriez arrêté, puis appliquez la règle du carnet. Expliquez le premier écart sans inventer ce que les agents auraient répondu ensuite.
+
 ## Objectifs d'apprentissage
 
 À l'issue de ces projets, vous serez capable de :

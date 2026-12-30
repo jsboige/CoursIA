@@ -22,8 +22,6 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-import pytest
-
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from coordination import tapis_diff as td
@@ -565,4 +563,102 @@ def test_main_laisse_une_negation_livrer(capsys):
             "--attribution", ",".join(PERIMETRE_ATTRIBUE), "--etat", "OPEN"]
     assert td.main(argv) == 0
     assert "couvre" in capsys.readouterr().out
+
+
+# ======================================================================
+# Le cumul des livraisons (#26364) : une issue livree en plusieurs tranches.
+# ======================================================================
+
+ATTRIBUTION_CUMUL = ("[CLAIMED] lane myia-ai-01:CoursIA-2 -- paths: "
+                     "scripts/coordination/tapis_diff.py, scripts/tests/test_tapis_diff.py")
+TRANCHE_MOTEUR = ("[DELIVERED] lane myia-ai-01:CoursIA-2 -- PR #27242 -- "
+                  "paths: scripts/coordination/tapis_diff.py")
+TRANCHE_TEST = ("[DELIVERED] lane myia-ai-01:CoursIA-2 -- PR #27243 -- "
+                "paths: scripts/tests/test_tapis_diff.py")
+TRANCHE_AVEC_RESTE = ("[DELIVERED] lane myia-ai-01:CoursIA-2 -- PR #27242 -- "
+                      "paths: scripts/coordination/tapis_diff.py -- reste la "
+                      "tranche de test")
+
+
+def _preuve_cumul(numero: int) -> Preuve:
+    if numero == 27243:
+        return _preuve(["scripts/tests/test_tapis_diff.py"], "MERGED", True)
+    return _preuve(["scripts/coordination/tapis_diff.py"], "MERGED", True)
+
+
+def test_une_issue_livree_en_deux_tranches_est_livree():
+    """L'union des diffs de deux PRs couvre l'attribution (#26364).
+
+    Mesure d'origine, 21/12 cycle c0394 : 4 issues sur 15 etaient livrees ET
+    mergees mais restaient servies, parce que la seconde tranche ne couvrait
+    pas seule l'attribution. Le cumul des diffs doit fermer ce trou.
+    """
+    commentaires = _issue(TRANCHE_MOTEUR,
+                          autres=[ATTRIBUTION_CUMUL, TRANCHE_TEST])["comments"]
+    e, rendu = _decider(commentaires, preuve=_preuve_cumul)
+    assert rendu == "LIVREE", e.notes
+    assert "cumul" in e.motif
+    assert "#27242" in e.motif and "#27243" in e.motif
+
+
+def test_une_seule_livraison_garde_le_verdict_unitaire():
+    commentaires = _issue(MARQUEUR, autres=[ATTRIBUTION_EGALE])["comments"]
+    e, rendu = _decider(commentaires)
+    assert rendu == "LIVREE", e.notes
+    assert "cumul" not in e.motif
+
+
+def test_une_tranche_non_fusionnee_empeche_le_cumul():
+    def preuve(numero: int) -> Preuve:
+        if numero == 27243:
+            return _preuve(["scripts/tests/test_tapis_diff.py"], "CLOSED", False)
+        return _preuve_cumul(numero)
+
+    commentaires = _issue(TRANCHE_MOTEUR,
+                          autres=[ATTRIBUTION_CUMUL, TRANCHE_TEST])["comments"]
+    e, rendu = _decider(commentaires, preuve=preuve)
+    assert rendu is None
+    assert any("fermee sans fusion" in n for n in e.notes)
+
+
+def test_une_tranche_sans_diff_empeche_le_cumul():
+    def preuve(numero: int):
+        return None if numero == 27243 else _preuve_cumul(numero)
+
+    commentaires = _issue(TRANCHE_MOTEUR,
+                          autres=[ATTRIBUTION_CUMUL, TRANCHE_TEST])["comments"]
+    e, rendu = _decider(commentaires, preuve=preuve)
+    assert rendu is None
+    assert any("diff absent ou illisible" in n for n in e.notes)
+
+
+def test_l_attribution_inconnue_ou_globale_ne_passe_pas_par_le_cumul():
+    inconnue = _issue(TRANCHE_MOTEUR, autres=[TRANCHE_TEST])["comments"]
+    e, rendu = _decider(inconnue, preuve=_preuve_cumul)
+    assert rendu is None
+    assert any("attribution inconnue" in n for n in e.notes)
+
+    globale = _issue(TRANCHE_MOTEUR,
+                     autres=[CLAIM_GLOBAL, TRANCHE_TEST])["comments"]
+    e, rendu = _decider(globale, preuve=_preuve_cumul)
+    assert rendu is None
+    assert any("attribution globale" in n for n in e.notes)
+
+
+def test_le_cumul_est_portee_par_un_module_pur():
+    from coordination import tapis_cumul
+
+    assert tapis_cumul.verdict_cumule.__module__ == "coordination.tapis_cumul"
+    code, detail = tapis_cumul.verdict_cumule(
+        [TRANCHE_MOTEUR, TRANCHE_TEST], _preuve_cumul,
+        PERIMETRE_ATTRIBUE)
+    assert code == td.COUVRE, detail
+
+
+def test_reste_annonce_sur_une_tranche_degrade_le_cumul():
+    commentaires = _issue(TRANCHE_AVEC_RESTE,
+                          autres=[ATTRIBUTION_CUMUL, TRANCHE_TEST])["comments"]
+    e, rendu = _decider(commentaires, preuve=_preuve_cumul)
+    assert rendu is None
+    assert any("nomme un reste" in n for n in e.notes)
 
