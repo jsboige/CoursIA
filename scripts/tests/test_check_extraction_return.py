@@ -163,3 +163,18 @@ def test_le_cli_json_rend_unknown_quand_la_mesure_est_impossible(
     assert organ.main() == 2
     payload = json.loads(capsys.readouterr().out)
     assert payload["status"] == "UNKNOWN"
+
+
+def test_le_cli_json_rend_unknown_sur_timeout_gh(monkeypatch, capsys):
+    import json
+    import subprocess
+
+    def _timeout(*_args, **_kwargs):
+        raise subprocess.TimeoutExpired(
+            cmd=["gh", "pr", "view"], timeout=60)
+
+    monkeypatch.setattr(organ, "fetch_pr", _timeout)
+    sys.argv = ["check_extraction_return.py", "--pr", "1", "--json"]
+    assert organ.main() == 2
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["status"] == "UNKNOWN"

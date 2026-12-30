@@ -171,7 +171,8 @@ def main() -> int:
 
     try:
         pr = fetch_pr(args.pr, args.repo)
-    except (RuntimeError, OSError, json.JSONDecodeError) as exc:
+    except (RuntimeError, OSError, json.JSONDecodeError,
+            subprocess.SubprocessError) as exc:
         if args.json:
             print(json.dumps({"status": "UNKNOWN", "reason": str(exc)},
                              ensure_ascii=False))
