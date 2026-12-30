@@ -56,7 +56,14 @@ vraies SIMULTANEMENT :
        - une **construction** (`new PlotSvg(...)`) ou un **appel**
          (`BuildScatterSvg(...)`, `ScatterSvg(...)`) d'un builder SVG inline
          (ex Infer-16 #6946, MGS-15 #6960) ;
-       - un `display(...)` dans une cellule qui **mentionne** un builder SVG.
+       - un chart du **helper** construit dans la cellule et affiche sous un
+         autre nom (`var chart = SvgChartHelper.Bar(v); display(chart);`), ou
+         rendu par la **derniere expression** (`SvgChartHelper.Bar(v);`) : le
+         canon pose qu'une derniere expression rend comme `display(chart)`
+         (#6967), donc elle porte le meme blanc ;
+       - un `display(...)` dans une cellule qui **mentionne** un builder SVG
+         (repli prudent : il signale des cellules qui n'affichent pas de
+         chart -- limite connue, mesuree, cf `TestLimiteKnownueDuRepli`).
 
      La combinaison (display-intention + execution reussie + zero output) est la
      **signature exacte** du blanc-sur-GitHub.
@@ -169,6 +176,18 @@ _BUILDER_RE = re.compile(
 
 # Appel d'affichage : `display(...)`, `Display(...)`, `DisplayAs(...)`.
 _DISPLAY_CALL_RE = re.compile(r"\b(?:display|displayas)\s*\(", re.IGNORECASE)
+
+# Chart du HELPER construit sous un autre nom : `var chart = SvgChartHelper.Bar(v);`
+_HELPER_ASSIGN_RE = re.compile(
+    r"(?P<var>[A-Za-z_][A-Za-z0-9_]*)\s*=\s*SvgChartHelper\s*\.",
+    re.IGNORECASE,
+)
+
+# Chart du HELPER en DERNIERE EXPRESSION de la cellule : `SvgChartHelper.Bar(v);`
+_HELPER_LAST_RE = re.compile(
+    r"^\s*SvgChartHelper\s*\.\s*[A-Za-z_][A-Za-z0-9_]*\s*\(",
+    re.IGNORECASE,
+)
 
 # Mots-cles C# qui introduisent un TYPE : places devant un nom de builder, ils
 # signifient DECLARATION (ni construction, ni appel).
@@ -284,6 +303,55 @@ def _builder_construction(code: str) -> str:
     return ""
 
 
+def _display_arguments(code: str) -> list[str]:
+    """Arguments de chaque appel `display(...)` / `DisplayAs(...)`.
+
+    Le source est deja neutralise (commentaires et chaines vides) : les
+    parenthetes imbriquees sont comptees, l'argument est le texte entre la
+    parenthese ouvrante et sa fermeture.
+    """
+    args: list[str] = []
+    for m in _DISPLAY_CALL_RE.finditer(code):
+        i = m.end()  # juste apres la parenthese ouvrante
+        depth = 1
+        j = i
+        while j < len(code) and depth:
+            if code[j] == "(":
+                depth += 1
+            elif code[j] == ")":
+                depth -= 1
+            j += 1
+        args.append(code[i:j - 1] if depth == 0 else code[i:])
+    return args
+
+
+def _helper_chart_intent(code: str) -> str | None:
+    """Chart du HELPER construit dans la cellule et Affiche (canon #6942).
+
+    Deux formes que la reconnaissance des builders ne voit pas :
+
+      - le chart est construit puis affiche **sous un autre nom**
+        (`var chart = SvgChartHelper.Bar(v); display(chart);`) : le nom affiche
+        n'est pas celui du chart ;
+      - le chart est la **derniere expression** de la cellule
+        (`SvgChartHelper.Bar(v);`) : le canon pose qu'une derniere expression
+        rend comme `display(chart)` (#6967), donc elle porte le meme blanc.
+
+    Les deux formes passent sous les patterns d'affichage directs : le nom
+    `SvgChartHelper` n'est suivi d'aucun `display(` dans la meme cellule.
+    """
+    helper_vars = {m.group("var") for m in _HELPER_ASSIGN_RE.finditer(code)}
+    if helper_vars:
+        for arg in _display_arguments(code):
+            for var in helper_vars:
+                if re.search(rf"\b{re.escape(var)}\b", arg):
+                    return "display(<chart SVG du helper>)"
+    lines = [ln for ln in code.splitlines() if ln.strip()]
+    if lines and _HELPER_LAST_RE.match(lines[-1]):
+        return "SvgChartHelper.<chart> (derniere expression)"
+    return None
+
+
 def _chart_display_intent(src: str) -> str | None:
     """Pattern d'affichage de chart detecte dans la cellule (None sinon).
 
@@ -298,6 +366,9 @@ def _chart_display_intent(src: str) -> str | None:
     builder = _builder_construction(code)
     if builder:
         return f"{builder} builder"
+    helper = _helper_chart_intent(code)
+    if helper:
+        return helper
     if _DISPLAY_CALL_RE.search(code) and _BUILDER_RE.search(src):
         # display(...) dans une cellule qui parle d'un builder SVG.
         return "display(<chart SVG>)"
