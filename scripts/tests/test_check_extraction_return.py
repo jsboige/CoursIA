@@ -135,6 +135,30 @@ def test_ne_rend_rien_de_plus_est_un_constat():
     assert verdict == "MANQUANT"
 
 
+def test_ne_rend_a_l_amont_que_du_bruit_est_un_constat():
+    """Contre-exemple secretaire (30/12) : « ne rend a l'amont que du
+    bruit » nie le retour utile — le match positif sous negation ne
+    rend pas CONFORME."""
+    verdict, _ = organ.classify(
+        "Cette extraction Argumentum ne rend à l’amont que du bruit.\n",
+        [SUB_PATH],
+    )
+    assert verdict == "MANQUANT"
+
+
+def test_negation_ailleurs_ne_veto_pas_une_vraie_section():
+    """Une negation dans une phrase ne veto pas une section de retour
+    declaree dans une autre phrase."""
+    verdict, _ = organ.classify(
+        "Extraction d'une carte Argumentum vers CoursIA. La premiere "
+        "tentative ne rend a l'amont que du bruit.\n\n"
+        "## Retour à l'amont\n\n"
+        "Une fiche de retour est ouverte dans Argumentum.\n",
+        [SUB_PATH],
+    )
+    assert verdict == "CONFORME"
+
+
 def test_sous_module_en_sous_chaine_n_est_pas_touche():
     """`ArgumentumX` dans le body ne touche pas le sous-module `Argumentum`."""
     verdict, _ = organ.classify(

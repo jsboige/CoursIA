@@ -86,6 +86,31 @@ NON_RETOUR_RE = re.compile(
     re.IGNORECASE,
 )
 
+def _unnegated_positive(text: str) -> bool:
+    """True si une declaration de retour positive n'est pas sous negation.
+
+    « ne rend a l'amont que du bruit » fait matcher POSITIVE_RETOUR_RE sur
+    « rend a l'amont », alors que la phrase nie le retour utile : le match
+    est veto si la clause (depuis le dernier . ; ! ? ou retour de ligne)
+    porte ``ne`` devant le verbe. Une vraie section de retour dans une
+    autre phrase n'est pas vetoee par une negation ailleurs dans le body.
+    """
+    for match in POSITIVE_RETOUR_RE.finditer(text):
+        before = text[: match.start()]
+        boundary = max(
+            before.rfind("."), before.rfind("\n"), before.rfind(";"),
+            before.rfind("!"), before.rfind("?"),
+        )
+        segment = before[boundary + 1:]
+        # Le verbe (rend/retour) est le match lui-même : la negation se
+        # lit en fin de segment, ou sur un « ne <verbe> » deja complet.
+        if not re.search(
+            r"\bne\s*$|\bne\s+(?:rend|retour)\b", segment, re.IGNORECASE
+        ):
+            return True
+    return False
+
+
 FINDING_VERDICTS = {"MANQUANT"}
 
 
@@ -117,7 +142,7 @@ def classify(body: str | None, files: list[str] | None) -> tuple[str, list[str]]
             "le body -- le contrat de retour vise les sous-modules, pas "
             "les extractions internes."
         ]
-    if POSITIVE_RETOUR_RE.search(text) or (
+    if _unnegated_positive(text) or (
         NE_REND_RIEN_RE.search(text) and not NON_RETOUR_RE.search(text)
     ):
         return "CONFORME", [
