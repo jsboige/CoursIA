@@ -1,0 +1,11 @@
+- name: "Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean C#"
+  family: SymbolicAI/Lean
+  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-CSharp.ipynb
+  parity_level: semantic
+  engines:
+      python: {engine: "lean_notebook_utils", entry: "importe par le jumeau Python (cellules 3) : lean_notebook_utils"}
+      csharp: {engine: "code du carnet", entry: ".NET seul : aucun paquet NuGet, aucun appel a Python (21 cellule(s) de code)"}
+  implementation_independence: independent-rewrite
+  known_differences:
+    - "Enregistrement de livraison (myia-po-2025:roo-extensions, harnais nb_coder stages 0-5) : portage C# de Lean-13e-Conway-Theoreme-Libre-Arbitre-Lean-Python.ipynb. Execution reelle sur kernel .net-csharp : 21 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage C# ecrit a la main, sans appel a Python lu dans ses cellules (ni Python.Runtime, ni Py.Import, ni PythonEngine). Moteurs des deux cotes lus dans leurs cellules de code. Aucun verdict de pont porte : jugement de premiere main, laisse a la review."
