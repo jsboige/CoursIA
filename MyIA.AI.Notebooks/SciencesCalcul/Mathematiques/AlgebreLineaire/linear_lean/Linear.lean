@@ -16,7 +16,11 @@
   - `Linear.Dualite` — chapitre 3, section 3.F : espace dual, base duale,
     application duale, annihilateur, matrice de l'application duale ;
   - `Linear.Polynomes` — chapitre 4 : facteur linéaire et zéro (4.6),
-    factorisation et zéros d'un exemple exact.
+    factorisation et zéros d'un exemple exact ;
+  - `Linear.ProduitScalaire` — chapitre 6 : produit scalaire (6.2),
+    norme (6.7, 6.9), orthogonalité (6.10–6.13), Cauchy–Schwarz (6.14),
+    inégalité triangulaire (6.17), égalité du parallélogramme (6.21) et
+    familles orthonormées (6.22).
 
   Chaque module porte l'ordre d'Axler et délègue les résultats à Mathlib.
   Cette tranche est FR seule ; les jumeaux `_en` (convention #4980) sont une
@@ -28,3 +32,4 @@ import Linear.ApplicationsLineaires
 import Linear.Matrices
 import Linear.Dualite
 import Linear.Polynomes
+import Linear.ProduitScalaire
