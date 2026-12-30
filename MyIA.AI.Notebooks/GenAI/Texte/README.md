@@ -44,7 +44,7 @@ Sur le [banc des moteurs de décision](Texte-03b-Typed_Decisions_System1-Part1-M
 | # | Notebook | Ce qu’on y apprend | Public | Durée | Pour approfondir |
 |---|---|---|---|---|---|
 | 1 | [Texte-01-OpenAI_Intro-Python.ipynb](Texte-01-OpenAI_Intro-Python.ipynb) | Introduction à l'API OpenAI, tokens, Chat Completions, Responses API | Découverte | 45 min | — |
-| 2 | [Texte-02-PromptEngineering-Python.ipynb](Texte-02-PromptEngineering-Python.ipynb) | Zero-shot, few-shot, Chain-of-Thought, modèles raisonnants | Découverte | 50 min | — |
+| 2 | [Texte-02-PromptEngineering-Python.ipynb](Texte-02-PromptEngineering-Python.ipynb) · [jumeau C#](Texte-02-PromptEngineering-CSharp.ipynb) | Zero-shot, few-shot, Chain-of-Thought, modèles raisonnants | Découverte | 50 min | — |
 | 3 | [Texte-03-Structured_Outputs-Python.ipynb](Texte-03-Structured_Outputs-Python.ipynb) | JSON Schema, Pydantic, mode strict, extraction de données | Intermédiaire | 55 min | [Autour de 3](#autour-de-03) |
 | 4 | [Texte-04-Function_Calling-Python.ipynb](Texte-04-Function_Calling-Python.ipynb) | Tools API, appels parallèles, boucle agentique | Intermédiaire | 60 min | — |
 | 5 | [Texte-05-RAG_Modern-Python.ipynb](Texte-05-RAG_Modern-Python.ipynb) | RAG, embeddings, chunking, Responses API multi-turn, citations | Intermédiaire | 65 min | — |
