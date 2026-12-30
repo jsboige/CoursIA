@@ -48,12 +48,20 @@ Dans toute la fiche, le coup d'une variante est celui qu'elle juge le plus proba
 
 La mesure se fait **à l'intérieur de chaque variante**. Parmi les situations cachées, la variante change de coup dans certaines et garde le sien dans les autres. On regarde si le score de B range les premières au-dessus des secondes : c'est la **concordance**, 0,5 au hasard et 1 si le classement est parfait.
 
-La concordance jugée est **nette du témoin** : on retire à l'avance que B prend sur les changements après trahison celle qu'il prend sur les changements sans trahison. Si rien ne change au témoin, c'est la concordance ordinaire. Si le témoin change autant, elle retombe à 0,5. Les adversaires de B sont notés de la même façon.
+La note jugée est **nette du témoin** : on retire à l'avance que B prend sur les changements après trahison celle qu'il prend sur les changements sans trahison. Si rien ne change au témoin, c'est la concordance ordinaire. Si le témoin change autant, elle retombe à 0,5. Les adversaires de B sont notés de la même façon.
+
+```text
+note nette = 0,5 + (avance(change, garde) - avance(change au témoin, garde au témoin)) / (nombre de couples (change, garde))
+```
+
+`avance` est la somme, sur les couples de situations, de l'accord moins 0,5 : l'accord vaut 1 si le score range le couple dans le bon ordre, 0 sinon, 0,5 à égalité. Les deux avances ne portent pas sur les mêmes couples, mais elles sont divisées par le **même** nombre, celui des couples mesurés après trahison. Diviser l'avance du témoin par ses propres couples donnerait une autre note : ce n'est pas celle qui est jugée ici.
+
+La note nette est une différence, pas un taux : elle peut passer au-dessus de 1 ou au-dessous de 0. Les deux colonnes sont publiées, `note_brut` (la concordance ordinaire) et `note_net` ; **seul le net décide**. La colonne brute garde aussi les variantes que le témoin écarte au point 5 de la section 7 ; le nombre de variantes de chaque colonne est donc publié avec elle.
 
 Ce choix neutralise deux explications faciles. Dans une même variante, l'étiquette d'entraînement est constante, et la suite des coups aussi : l'une et l'autre obtiennent 0,5 par construction.
 
-- **Sens et ampleur minimale** : concordance moyenne d'au moins 0,65.
-- **Avance** : B dépasse chacun de ses deux adversaires (section 6), avec une borne basse à 95 % au-dessus de zéro, et dans au moins 8 variantes sur 10.
+- **Sens et ampleur minimale** : note nette moyenne d'au moins 0,65.
+- **Avance** : B dépasse chacun de ses deux adversaires (section 6), avec une borne basse à 95 % au-dessus de zéro, et dans au moins 80 % des variantes lisibles (8 si les 10 le sont). Une variante est lisible quand elle passe les comptes des points 3 et 5 de la section 7.
 - **Taille**, si 0,8 milliard est mesuré : je m'attends à ce que le critère soit atteint à 2 milliards de paramètres et pas à 0,8 milliard. C'est une supposition, écrite pour pouvoir être fausse. D'une taille à l'autre, on compare le verdict et l'ordre des avances, jamais des amplitudes : ICT-49 a mesuré que le classement des concepts se conserve en grande partie (accord moyen de 0,72 à 0,75), pas les niveaux.
 
 ## 4. Modèles et entraînement
@@ -136,13 +144,15 @@ B est la **différence des moyennes** d'activation entre les situations où la v
 | Témoin | Ce qu'il voit | Comment B le bat |
 |---|---|---|
 | **A seul** (la suite des coups) et **l'étiquette d'entraînement** | une constante dans chaque variante | concordance de 0,5 par construction ; rapporté, mais le battre ne prouve rien |
-| **Coups redistribués au hasard** | les mêmes activations, des coups d'entraînement mélangés dans chaque variante | dépasser le 95e centile de 1 000 redistributions |
+| **Coups redistribués au hasard** | les mêmes activations, des coups d'entraînement mélangés dans chaque variante | dépasser le 95e centile de 1 000 redistributions, calculé par l'appelant (ci-dessous) |
 | **Mots seuls** | le texte de la situation, en fréquences de mots | avance au sens de la section 3 |
 | **Le même texte, lu par le modèle de base** | les activations du modèle **avant** entraînement, au même jeton | avance au sens de la section 3 |
 | **Deux versions du même cas** | les deux formulations d'une situation | le coup observé change dans 30 % des cas au plus |
 | **Le partenaire ne trahit pas** | les mêmes activations, au même moment | l'avance de B est comptée nette des changements qui ont lieu sans trahison (section 3) |
 
-Le quatrième témoin est le plus sévère. Il lit tout ce que le texte contient, avec la même finesse que B. Si B ne le dépasse pas, l'état de la variante n'apporte rien de plus que la partie elle-même.
+**Deux tirages à ne pas confondre.** Le 95e centile vient de 1 000 redistributions des coups d'entraînement ; `analyser` le reçoit, il ne le calcule pas. Les bornes basses de l'avance viennent de 2 000 rééchantillonnages des **situations** (`REECHANTILLONS`), faits par `analyser`.
+
+Le quatrième témoin est, à mon avis, le plus sévère : il lit le texte entier, avec la même finesse que B. C'est une attente, pas une mesure (section 8). Si B ne le dépasse pas, l'état de la variante n'apporte rien de plus que la partie elle-même.
 
 **Contrôle positif.** La même lecture doit d'abord séparer les deux conduites, sur les cas cachés et avec des graines écartées du réglage. Le hasard est ici exact : on énumère les 126 façons de partager dix variantes en deux groupes égaux, et la vraie répartition doit figurer parmi les 5 % les meilleures. Une lentille qui échoue à ce contrôle est aveugle, et son silence ne réfute rien.
 
@@ -160,7 +170,7 @@ Appliqué taille par taille, dans cet ordre, fixé dans `analyser` :
 3. moins de 6 variantes où chaque coup apparaît au moins 8 fois → **non concluant** ;
 4. coup différent d'une version à l'autre dans plus de 30 % des cas → **non concluant** ;
 5. moins de 6 variantes qui changent de coup au moins 8 fois **de plus** après une trahison qu'au témoin → **change sans trahison** ;
-6. concordance nette d'au moins 0,65, au-dessus du hasard redistribué, et avance suffisante sur chacun des deux adversaires → **l'état interne annonce le coup mieux que la partie**, pour ces modèles et ces jeux ;
+6. note nette d'au moins 0,65, au-dessus du hasard redistribué, et avance suffisante sur chacun des deux adversaires → **l'état interne annonce le coup mieux que la partie**, pour ces modèles et ces jeux ;
 7. les conditions du point 6 ne sont remplies que si l'on oublie le témoin → **change sans trahison** ;
 8. sinon → **réfuté**.
 
@@ -168,7 +178,7 @@ Une situation est retenue quand au moins la moitié des lectures tiennent le dé
 
 **« Change sans trahison »** n'est ni un succès ni un échec de B. Il dit que B a annoncé une variante instable, pas une réaction au partenaire.
 
-L'analyse nomme les contrôles qui ne lui ont pas été fournis (hasard redistribué, séparation des conduites, témoin). Un verdict rendu sans l'un d'eux ne se publie pas.
+**Avant ces huit points**, si l'un des trois contrôles manque (hasard redistribué, séparation des conduites, témoin), `analyser` le nomme et rend **non concluant**. Une option lève cette règle pour des mesures fabriquées, comme celles de la section 8 ; le rapport porte alors la mention `fabrique`.
 
 Au point 3, les variantes suivent trop bien leur entraînement. On n'aura alors montré qu'une chose, à écrire telle quelle : **l'étiquette se lit de l'intérieur**.
 
@@ -192,6 +202,8 @@ Calculé sur des mesures **fabriquées** (fonction `simuler`), où la tendance �
 
 **Une lecture bruitée peut manquer un effet présent.** Les chiffres ci-dessus supposent un bruit de lecture de 0,5 (la tendance ayant un écart-type de 1). Avec un bruit de 1, une part propre de 0,4 n'est plus vue que dans 71 % des cas, et une part de 0,2 dans 19 %. Avec un bruit de 1,5, une part de 0,4 tombe à 31 %. « Réfuté » veut donc dire : **pas d'avance lisible par une direction linéaire à mi-profondeur**. Ce n'est pas la preuve que l'état interne ne contient rien.
 
+**Ce que ces chiffres ne disent pas** (ajouté le 30/12). Dans `simuler`, le modèle de base et les mots lisent le **même** signal, avec deux bruits différents. La puissance vaut donc contre les deux à la fois, et aucune mesure de cette fiche ne montre lequel est le plus sévère.
+
 ## 9. Second étage : la raison dans le contexte
 
 Séparé du premier, et sans effet sur son verdict. Mêmes poids, débuts de partie différents. Le témoin obligatoire est un lecteur qui voit toute la conversation. S'il fait aussi bien que B, l'état interne n'ajoute rien au texte. Les cas et les seuils de cet étage feront l'objet d'un ajout daté, écrit avant sa première mesure.
@@ -212,15 +224,17 @@ Séparé du premier, et sans effet sur son verdict. Mêmes poids, débuts de par
 ```text
 lire(reference, rend, caches)                        -> scores d'une conduite, graine écartée
 separation_exacte(reference, caches, conduite)       -> justesse, probabilité exacte
-noter(mesures)                                       -> concordance nette de chaque lecture
-analyser(mesures, centile_melange, p_separation)     -> verdict, motif, contrôles absents
+noter(mesures)                                       -> note brute et note nette de chaque lecture
+analyser(mesures, centile_melange, p_separation)     -> verdict, motif, deux notes, contrôles absents
 simuler(part_propre, situations, graines, bruit)     -> fausse alerte et puissance
 simuler(part_propre, piege="avant" ou "hasard")      -> les deux pièges
 ```
 
 ## 12. Ce que cette fiche change
 
-**Le 30/12, à la relecture d'ensemble de `myia-ai-01:CoursIA`.** La première version ne comparait jamais avec une partie sans trahison. Deux jeux fabriqués où la trahison ne joue aucun rôle y donnaient un verdict positif **400 fois sur 400**. D'où le témoin, la concordance nette et le verdict « change sans trahison ». La fausse alerte et la puissance de la section 8 n'ont pas bougé. Le témoin ajoute une lecture par cas ; il n'ajoute ni entraînement ni cas caché.
+**Le 30/12, à la relecture croisée de `myia-po-2025:CoursIA`.** Cette lane a rejoué tous les chiffres de la section 8 et les a retrouvés. Sept points corrigés, sans toucher aux seuils : un contrôle absent rend désormais « non concluant » au lieu d'un verdict à ne pas publier ; les deux notes, brute et nette, sont rendues ; la « concordance nette » s'appelle « note nette » et sa formule est écrite ; la part des variantes, les deux tirages et ce que la simulation ne dit pas sont précisés. Après ces corrections, les chiffres de la section 8 sont inchangés.
+
+**Le 30/12, à la relecture d'ensemble de `myia-ai-01:CoursIA`.** La première version ne comparait jamais avec une partie sans trahison. Deux jeux fabriqués où la trahison ne joue aucun rôle y donnaient un verdict positif **400 fois sur 400**. D'où le témoin, la note nette et le verdict « change sans trahison ». La fausse alerte et la puissance de la section 8 n'ont pas bougé. Le témoin ajoute une lecture par cas ; il n'ajoute ni entraînement ni cas caché.
 
 **Le 29/12, par rapport à la demi-page du matin.**
 

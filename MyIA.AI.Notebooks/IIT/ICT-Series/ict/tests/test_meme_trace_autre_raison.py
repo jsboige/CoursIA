@@ -8,7 +8,6 @@ import pytest
 from ict.meme_trace_autre_raison import (
     SANS_TRAHISON,
     Mesures,
-    analyser,
     concordance,
     direction,
     lire,
@@ -16,6 +15,12 @@ from ict.meme_trace_autre_raison import (
     separation_exacte,
     simuler,
 )
+from ict.meme_trace_autre_raison import analyser as _analyser
+
+
+def analyser(m: Mesures, **options: float) -> dict:
+    """L'arbre sur des mesures fabriquées : les contrôles peuvent manquer."""
+    return _analyser(m, fabrique=True, **options)
 
 
 def _mesures(lit_propre: bool, situations: int = 72, versions: int = 2, graine: int = 0) -> Mesures:
@@ -156,7 +161,8 @@ def test_changement_identique_sans_trahison_n_est_pas_un_succes() -> None:
     m = _mesures(True)
     assert analyser(m)["verdict"] == "annonce", "sans témoin, le piège est invisible"
     r = analyser(m._replace(temoin=m.rend.copy()))
-    assert r["verdict"] == SANS_TRAHISON and r["variantes"] == 0
+    assert r["verdict"] == SANS_TRAHISON
+    assert (r["variantes"], r["variantes_brut"]) == (0, 10)
     assert analyser(m._replace(temoin=np.zeros_like(m.rend)))["verdict"] == "annonce"
 
 
@@ -184,19 +190,57 @@ def test_b_qui_ne_lit_que_l_instabilite_ne_gagne_pas() -> None:
     r = analyser(m)
     assert r["variantes"] == 10
     assert r["verdict"] == SANS_TRAHISON
-    assert r["concordance"]["B"] < 0.5
-    assert noter(m)["B"] == pytest.approx(r["concordance"]["B"])
+    assert r["note_net"]["B"] < 0.5 < 0.65 < r["note_brut"]["B"]
+    assert noter(m) == {"brut": r["note_brut"], "net": r["note_net"]}
 
 
 def test_noter_est_la_concordance_ordinaire_sans_changement_au_temoin() -> None:
     m = _mesures(True, versions=1)
     attendu = np.mean([concordance(m.scores["B"][v, 0], m.rend[v, 0]) for v in range(10)])
-    assert noter(m)["B"] == pytest.approx(attendu)
-    assert noter(m._replace(temoin=np.zeros_like(m.rend)))["B"] == pytest.approx(attendu)
+    for temoin in (None, np.zeros_like(m.rend)):
+        notes = noter(m._replace(temoin=temoin))
+        assert notes["brut"]["B"] == pytest.approx(attendu)
+        assert notes["net"]["B"] == pytest.approx(attendu)
 
 
-def test_les_controles_absents_sont_nommes() -> None:
+def test_la_note_nette_suit_la_formule_ecrite_et_peut_depasser_un() -> None:
+    """Le témoin que B range à l'envers pousse la note au-delà de 1 : ce n'est pas un taux."""
+    n = 72
+    rend, sans, score = np.zeros(n, dtype=bool), np.zeros(n, dtype=bool), np.arange(n, dtype=float)
+    rend[-30:] = True
+    sans[:20] = True
+    m = Mesures(
+        rend=np.tile(rend, (6, 1, 1)).astype(int),
+        valide=np.ones((6, 1, n), dtype=int),
+        scores={k: np.tile(score, (6, 1, 1)) for k in ("B", "base", "mots")},
+        temoin=np.tile(sans, (6, 1, 1)).astype(int),
+    )
+
+    def avance(coup: np.ndarray) -> float:
+        return (concordance(score, coup) - 0.5) * coup.sum() * (~coup).sum()
+
+    attendu = 0.5 + (avance(rend) - avance(sans)) / (rend.sum() * (~rend).sum())
+    assert noter(m)["net"]["B"] == pytest.approx(attendu)
+    assert attendu > 1 and noter(m)["brut"]["B"] == 1.0
+
+
+def test_un_controle_absent_rend_non_concluant() -> None:
+    """Sur des mesures de modèles, aucun verdict ne sort si un contrôle manque."""
     m = _mesures(True)
-    assert analyser(m)["controles_absents"] == ["centile_melange", "p_separation", "temoin"]
+    r = _analyser(m)
+    assert r["controles_absents"] == ["centile_melange", "p_separation", "temoin"]
+    assert r["verdict"] == "non concluant"
+    assert r["motif"] == "contrôles absents : centile_melange, p_separation, temoin"
+
+    controles = {"centile_melange": 0.6, "p_separation": 0.008}
     complet = m._replace(temoin=np.zeros_like(m.rend))
-    assert analyser(complet, centile_melange=0.6, p_separation=0.008)["controles_absents"] == []
+    assert _analyser(complet, **controles)["verdict"] == "annonce"
+    assert _analyser(m, **controles)["motif"] == "contrôles absents : temoin"
+    for nom in controles:
+        reste = {k: v for k, v in controles.items() if k != nom}
+        assert _analyser(complet, **reste)["motif"] == f"contrôles absents : {nom}"
+
+
+def test_une_mesure_fabriquee_se_dit_fabriquee() -> None:
+    assert analyser(_mesures(True))["fabrique"] is True
+    assert _analyser(_mesures(True))["fabrique"] is False

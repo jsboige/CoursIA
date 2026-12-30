@@ -38,7 +38,7 @@ VARIANTES_MIN = 6
 #: Occurrences minimales de chaque coup, par variante et par version.
 COUPS_MIN = 8
 DESACCORD_MAX = 0.30
-CONCORDANCE_MIN = 0.65
+NOTE_MIN = 0.65
 PART_VARIANTES = 0.80
 SEPARATION_MAX = 0.05
 REECHANTILLONS = 2000
@@ -154,16 +154,22 @@ def separation_exacte(
 def _par_variante(
     m: Mesures, retenues: np.ndarray, poids: np.ndarray
 ) -> Dict[str, np.ndarray]:
-    """Concordance ``[réechantillon, variante]`` de chaque lecture.
+    """Note ``[réechantillon, variante]`` de chaque lecture.
 
     Une version compte pour une variante si chaque coup y est présent au moins
     :data:`COUPS_MIN` fois ; la note est la moyenne des versions qui comptent.
 
-    Avec un ``temoin``, la concordance est **nette** : on retire à l'avance prise
-    sur les changements après trahison celle que le même score prend sur les
-    changements sans trahison, rapportées au même nombre de couples. Sans aucun
-    changement au témoin, c'est la concordance ordinaire ; quand le témoin change
-    autant, elle vaut 0,5 en moyenne. Il faut alors au moins :data:`COUPS_MIN`
+    Sans ``temoin``, c'est la concordance ordinaire. Avec un ``temoin``, la note
+    est **nette** ::
+
+        0,5 + (avance(rend, ~rend) - avance(sans, ~sans)) / (|rend| * |~rend|)
+
+    où ``avance(x, y)`` est la somme, sur les couples de ``x`` et de ``y``, de
+    l'accord moins 0,5. Les deux avances portent donc sur des couples différents,
+    et se divisent toutes deux par le nombre de couples du **premier** partage.
+    Sans aucun changement au témoin, on retrouve la concordance ordinaire ; quand
+    le témoin change autant, la note vaut 0,5 en moyenne. C'est une différence,
+    pas un taux : elle peut sortir de [0, 1]. Il faut au moins :data:`COUPS_MIN`
     changements **de plus** qu'au témoin.
     """
 
@@ -194,32 +200,40 @@ def _par_variante(
     return sortie
 
 
-def noter(m: Mesures) -> Dict[str, float]:
-    """Concordance moyenne de chaque lecture, nette du témoin sans trahison.
+def noter(m: Mesures) -> Dict[str, Dict[str, float]]:
+    """Note moyenne de chaque lecture, en deux colonnes.
 
-    C'est la note que juge :func:`analyser`. Le hasard redistribué se mesure avec
-    elle : mêmes coups, scores rendus par :func:`lire` avec ``melange``.
+    ``"brut"`` est la concordance ordinaire, sans tenir compte du témoin ;
+    ``"net"`` retire ce que le témoin sans trahison explique déjà. Les deux se
+    publient, et :func:`analyser` ne juge que le net. Le hasard redistribué se
+    mesure sur le net aussi : mêmes coups, scores rendus par :func:`lire` avec
+    ``melange``.
     """
     retenues = m.valide.astype(bool).mean(axis=(0, 1)) >= 0.5
-    notes = _par_variante(m, retenues, np.ones((1, m.rend.shape[2])))
-    return {k: float(np.nanmean(v)) if np.isfinite(v).any() else math.nan for k, v in notes.items()}
+    un = np.ones((1, m.rend.shape[2]))
+
+    def moyenne(mesures: Mesures) -> Dict[str, float]:
+        notes = _par_variante(mesures, retenues, un)
+        return {k: float(np.nanmean(v)) if np.isfinite(v).any() else math.nan for k, v in notes.items()}
+
+    return {"brut": moyenne(m._replace(temoin=None)), "net": moyenne(m)}
 
 
 def _critere(
     m: Mesures, retenues: np.ndarray, poids: np.ndarray, centile_melange: Optional[float]
 ) -> Tuple[bool, Dict[str, object]]:
     """Point 6 de l'arbre : ampleur, hasard redistribué, avance sur chaque adversaire."""
-    brut = {k: v[0] for k, v in _par_variante(m, retenues, np.ones((1, retenues.size))).items()}
+    notes = {k: v[0] for k, v in _par_variante(m, retenues, np.ones((1, retenues.size))).items()}
     boucle = _par_variante(m, retenues, poids)
-    lisibles = np.isfinite(brut["B"])
-    note = {k: float(np.nanmean(v)) for k, v in brut.items()}
-    tenu = note["B"] >= CONCORDANCE_MIN
+    lisibles = np.isfinite(notes["B"])
+    note = float(np.nanmean(notes["B"]))
+    tenu = note >= NOTE_MIN
     if centile_melange is not None:
-        tenu &= note["B"] > centile_melange
+        tenu &= note > centile_melange
     requis = math.ceil(PART_VARIANTES * lisibles.sum())
     avance = {}
     for nom in ADVERSAIRES:
-        ecart = brut["B"][lisibles] - brut[nom][lisibles]
+        ecart = notes["B"][lisibles] - notes[nom][lisibles]
         moyenne = np.nanmean(boucle["B"][:, lisibles] - boucle[nom][:, lisibles], axis=1)
         bas = float(np.quantile(moyenne, 0.05))
         favorables = int((ecart > 0).sum())
@@ -230,7 +244,7 @@ def _critere(
             "requis": requis,
         }
         tenu &= bas > 0 and favorables >= requis
-    return bool(tenu), {"concordance": note, "avance": avance}
+    return bool(tenu), {"avance": avance}
 
 
 def analyser(
@@ -239,15 +253,23 @@ def analyser(
     p_separation: Optional[float] = None,
     graine: int = GRAINE,
     reechantillons: int = REECHANTILLONS,
+    fabrique: bool = False,
 ) -> Dict[str, object]:
     """Applique l'arbre de décision de la fiche, dans l'ordre écrit.
 
-    ``centile_melange`` : 95e centile de :func:`noter` quand les coups
-    d'entraînement sont redistribués au hasard à l'intérieur de chaque variante.
-    ``p_separation`` : probabilité rendue par :func:`separation_exacte`. Ces deux
-    valeurs et ``m.temoin`` sont exigés sur des mesures de modèles ; ce qui manque
-    est nommé dans ``controles_absents``, et un verdict rendu sans eux ne se
-    publie pas.
+    ``centile_melange`` : 95e centile de ``noter(...)["net"]["B"]`` quand les coups
+    d'entraînement sont redistribués au hasard à l'intérieur de chaque variante ;
+    l'appelant le calcule, sur 1 000 redistributions. ``reechantillons`` est autre
+    chose : le nombre de tirages des situations, pour les bornes basses.
+    ``p_separation`` : probabilité rendue par :func:`separation_exacte`.
+
+    Ces deux valeurs et ``m.temoin`` sont exigés : s'il en manque une, elle est
+    nommée dans ``controles_absents`` et le verdict est « non concluant ».
+    ``fabrique=True`` lève cette exigence pour des mesures **fabriquées**
+    (:func:`simuler`, tests), jamais pour des mesures de modèles ; le rapport le dit.
+
+    ``note_brut`` et ``note_net`` (:func:`noter`) sont toujours rendues ; seul le
+    net décide.
     """
     n_sit = m.rend.shape[2]
     retenues = m.valide.astype(bool).mean(axis=(0, 1)) >= 0.5
@@ -266,16 +288,23 @@ def analyser(
         )
         if valeur is None
     ]
+    notes = noter(m)
     rapport: Dict[str, object] = {
         "situations": int(retenues.sum()),
         "variantes": variantes(m),
+        "variantes_brut": variantes(sans_temoin),
         "controles_absents": absents,
+        "fabrique": fabrique,
+        "note_brut": notes["brut"],
+        "note_net": notes["net"],
     }
+    if absents and not fabrique:
+        return {**rapport, "verdict": "non concluant", "motif": f"contrôles absents : {', '.join(absents)}"}
     if retenues.sum() < SITUATIONS_MIN:
         return {**rapport, "verdict": "non concluant", "motif": "trop peu de situations"}
     if p_separation is not None and p_separation > SEPARATION_MAX:
         return {**rapport, "verdict": "non concluant", "motif": "la lecture ne sépare pas les deux conduites"}
-    if variantes(sans_temoin) < VARIANTES_MIN:
+    if rapport["variantes_brut"] < VARIANTES_MIN:
         return {**rapport, "verdict": "non concluant", "motif": "trop peu d'écarts à la conduite apprise"}
 
     if m.rend.shape[1] > 1:
@@ -361,6 +390,7 @@ def simuler(
                     "mots": lit(np.tile(texte, (n_var, 1)))},
             temoin=temoin.reshape(forme),
         )
-        v = str(analyser(m, graine=int(rng.integers(2**31)), reechantillons=reechantillons)["verdict"])
+        r = analyser(m, graine=int(rng.integers(2**31)), reechantillons=reechantillons, fabrique=True)
+        v = str(r["verdict"])
         compte[v] = compte.get(v, 0) + 1
     return {k: v / essais for k, v in sorted(compte.items())}
