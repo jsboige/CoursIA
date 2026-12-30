@@ -23,7 +23,7 @@ d'entrée curaté vers :
 
 ## La trajectoire
 
-Les **46 modules leaf** (0 `sorry`, 0 axiome ajouté) tracent un chemin cohérent,
+Les **49 modules leaf** (0 `sorry`, 0 axiome ajouté) tracent un chemin cohérent,
 du site brut jusqu'à la cohomologie :
 
 ```mermaid
@@ -92,7 +92,7 @@ treillis des topologies.
 
 ## Structure du code
 
-La formalisation couvre **46 modules leaf** + **1 umbrella** `Grothendieck.lean`
+La formalisation couvre **49 modules leaf** + **1 umbrella** `Grothendieck.lean`
 (imports-only, bilingue inline FR/EN). Les trois sous-modules de
 `SheafCohomology/` sont les Parties 20, 22 et 23 du tableau.
 
@@ -145,6 +145,9 @@ La formalisation couvre **46 modules leaf** + **1 umbrella** `Grothendieck.lean`
 | 44 | `Grothendieck/CoversTopologies.lean` | `CoversTopologies_en.lean` | Forme flèche de la topologie dense : `dense_covers_iff`, `dense_covers_precomp` (stabilité par précomposition), `dense_covers_id` (#11244, Phase 5 de #2159) | 115 |
 | 45 | `Grothendieck/CoversBind.lean` | `CoversBind_en.lean` | Composition séquentielle de la forme flèche `J.Covers` : `covers_bind`, `covers_bind_assoc`, `covers_bind_id_left/right`, `covers_bind_of_covering` (PR #11285 MERGED 2026-08-16 par po-2025, Partie 46 de #2159) | 138 |
 | 46 | `Grothendieck/CoversPushforward.lean` | `CoversPushforward_en.lean` | Image directe de la forme flèche le long d'un foncteur : `covers_pushforward`, `covers_pushforward_comp`, `covers_pushforward_iso`, `covers_pushforward_of_covering` (PR #11262 MERGED 2026-08-16 par po-2025, Partie 45 de #2159) | 152 |
+| 52 | `Grothendieck/CoversCoverageArrow.lean` | `CoversCoverageArrow_en.lean` | Forme flèche de la topologie engendrée par une couverture (`Coverage.toGrothendieck`) (PR #11396 MERGED, Phase 5 de #2159 — row absente du README avant c.2026-08-18, réconciliée par l'audit §E de la Partie 58) | 174 |
+| 53 | `Grothendieck/CoversPrecoverageArrow.lean` | `CoversPrecoverageArrow_en.lean` | Forme flèche de `Precoverage.toGrothendieck` (PR #11402 MERGED, Phase 5 de #2159 — row absente du README avant c.2026-08-18, réconciliée par l'audit §E de la Partie 58) | 187 |
+| 58 | `Grothendieck/CoversEtaleArrow.lean` | `CoversEtaleArrow_en.lean` | Forme flèche de la **topologie étale** (`Scheme.etaleTopology`) : pont `etale_topology_eq_pretopology`, `covers_iff_etale` (central, via `mem_grothendieckTopology_iff`), monotonicité `zariski_covers_etale`, `covers_etale_of_cover/of_mem`, stabilité `covers_etale_precomp`, retombées `covers_etale_id/top` (Phase 5 de #2159) | 177 |
 
 *La colonne `Lignes` compte le **fichier FR seul** ; le sibling `_en` ajoute
 approximativement autant.*
@@ -155,9 +158,9 @@ approximativement autant.*
 - **Build** : `lake build` (WSL requis). La cible défaut (`globs := #[`Grothendieck.*]` du `lakefile.lean`) compile **tous** les modules FR et `_en`. Dernier build vérifié : 2026-08-16, « Build completed successfully » (46 leaf + 46 siblings `_en` + 1 umbrella, `ExceptionalDirect` désormais importé — #11286 clos).
 - **Preuves** : **0 `sorry`, 0 axiome ajouté** — tous les modules sont complets à la création. (Un `grep sorry` naïf matche des mentions en prose dans les docstrings bilingues, notamment deux dans `ExceptionalDirect.lean` ; la CI compte en mode `real` — après strip des commentaires — et vaut 0.)
 - **Dépendances** : Mathlib 4 (via `lakefile.lean`)
-- **i18n** (EPIC #4980, convention Option A ratifiée 2026-07-04) : couverture bilingue complète — **47 fichiers FR** (1 umbrella + 46 leaf canoniques) et **46 siblings `_en.lean`** (le `_en` manque pour **`PullbackFunctor.lean`** uniquement — pas bloquant, gap historique 08-15 absorbé via `README.en.md` + lakefile `globs := #[`Grothendieck.*]` qui auto-découvre tous les modules présents). Namespaces `_en` anti-collision, contenu non-docstring byte-identique, vérifiable par CI. L'umbrella est bilingue inline *by design* (FR canonique d'abord, EN en miroir dans le même fichier). **[`README.en.md`](./README.en.md)** est le miroir EN du présent fichier. Hors-scope : `.lake/packages/`, libs vendored.
+- **i18n** (EPIC #4980, convention Option A ratifiée 2026-07-04) : couverture bilingue complète — **50 fichiers FR** (1 umbrella + 49 leaf canoniques) et **49 siblings `_en.lean`**, ratio 1:1 intégral. La prose antérieure « gap `PullbackFunctor_en` manquant » était **périmée** — le fichier est présent sur disque sur `main` (constat déjà fait par les audits §E des Parties 56/57, c.2026-08-18 ; cette branche aligne les compteurs). Namespaces `_en` anti-collision, contenu non-docstring byte-identique, vérifiable par CI. L'umbrella est bilingue inline *by design* (FR canonique d'abord, EN en miroir dans le même fichier). **[`README.en.md`](./README.en.md)** est le miroir EN du présent fichier. Hors-scope : `.lake/packages/`, libs vendored.
 
-*Note de cohérence* : la discordance 46 leaf FR canoniques vs 46 siblings `_en` est documentée plus haut (1 module : `PullbackFunctor`). Pas un blocker à la compilation ni à la cohérence mathématique — le `globs` du lakefile tolère les feuilles sans sibling `_en` (la CI i18n vérifie le ratio cible 1:1, deviation 1 = dette technique nommée).
+*Note de cohérence* : la note antérieure sur une « discordance 46/46 + gap `PullbackFunctor` » est caduque — `PullbackFunctor_en.lean` est présent sur disque (vérifié c.2026-08-18) et le ratio FR leaf/`_en` est 1:1. Le `globs` du lakefile auto-découvre toutes les feuilles ; la CI i18n vérifie le ratio cible 1:1. Les rows 52/53 (PRs #11396/#11402, déjà mergées) manquaient dans la table avant cette réconciliation — l'audit §E fichier-entier de la Partie 58 les a réintégrées.
 
 ## Références
 

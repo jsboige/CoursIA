@@ -12,6 +12,8 @@ import Grothendieck.CoversArrow
 import Grothendieck.CoversBind
 import Grothendieck.CoversCoverageArrow
 import Grothendieck.CoversCoverageArrow_en
+import Grothendieck.CoversEtaleArrow
+import Grothendieck.CoversEtaleArrow_en
 import Grothendieck.CoversLattice
 import Grothendieck.CoversOrder
 import Grothendieck.CoversPrecoverageArrow
