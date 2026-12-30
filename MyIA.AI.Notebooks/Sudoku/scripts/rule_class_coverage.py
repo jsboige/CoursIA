@@ -98,7 +98,7 @@ CLASS_LABELS: Dict[str, str] = {
     "unicite": "Unicite",
 }
 
-# Partition complete des 30 regles nommees de ``InferenceSolver.RULE_ORDER``.
+# Partition complete des 31 regles nommees de ``InferenceSolver.RULE_ORDER``.
 # Le critere de chaque affectation est cite dans la docstring du module.
 RULE_CLASSES: Dict[str, str] = {
     # Denombrement et intersections : aucune hypothese, aucun cas examine.
@@ -115,11 +115,12 @@ RULE_CLASSES: Dict[str, str] = {
     "x_wing": "denombrement",
     "swordfish": "denombrement",
     "jellyfish": "denombrement",
-    # Propagation et chaines : liens forts et faibles sur une valeur, sans cas.
+    # Propagation et chaines : liens entre candidats, sans cas examines.
     "x_chain": "chaine",
     "remote_pairs": "chaine",
     "simple_coloring": "chaine",
     "xor_coloring": "chaine",
+    "aic": "chaine",
     "skyscraper": "chaine",
     "two_string_kite": "chaine",
     # Cas bornes : deux ou trois cas examines explicitement, sans essai.
