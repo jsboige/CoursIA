@@ -1,6 +1,6 @@
 # Qualification des carnets — difficulté et dimension recherche
 
-> REFERENCE — vivante — dernière révision 2026-12-29
+> REFERENCE — vivante — dernière révision 2026-12-31
 
 Ce répertoire qualifie chaque carnet du corpus sur **deux axes distincts** :
 
@@ -27,7 +27,7 @@ veut empêcher.
 | [echelle-difficulte.md](echelle-difficulte.md) | l'échelle `D1..D4`, ses trois critères, la règle de dérivation |
 | [dimension-recherche.md](dimension-recherche.md) | l'axe `R0..R3` et sa justification par carnet |
 | [manifest.json](manifest.json) | **la donnée** : une entrée par carnet, avec la justification et les mesures |
-| [pilot-nlp.md](pilot-nlp.md) | la série pilote (`NLP`, 11 carnets) qualifiée et lue |
+| [pilot-nlp.md](pilot-nlp.md) | la série pilote (`NLP`, 25 carnets au manifeste ; 23 lus dans la page) qualifiée et lue |
 | [pilot-iit.md](pilot-iit.md) | le second pilote (`IIT`, 16 carnets) qualifié et lu |
 
 ## L'organe
