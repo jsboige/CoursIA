@@ -53,7 +53,9 @@ import os
 import shutil
 import json
 import platform
+import sys
 import uuid
+import argparse
 from pathlib import Path
 from dataclasses import dataclass, field
 from typing import Optional, List, Literal
@@ -541,8 +543,18 @@ class LeanRunner:
                 ),
                 code=code, exit_code=-1, backend="wsl",
             )
+        # The `cd` is guarded: without it, a missing lake makes the whole
+        # chain fail silently, `lean` never runs, stdout stays empty and the
+        # parser — which only looks at stdout — declared the proof
+        # successful. Measured 2026-12-29 on myia-ai-01: the default
+        # `~/lean-projects/notebook_context` does not exist (and is
+        # forbidden by rule #16181), so EVERY call returned
+        # success=True on an empty output — a false proof. The guard turns
+        # that into an explicit, named failure.
         heredoc = (
-            f"cd {self.wsl_project_dir} && source ~/.elan/env && "
+            f"cd {self.wsl_project_dir} || {{ echo \"LEANRUNNER_WSL_LAKE_MISSING: "
+            f"{self.wsl_project_dir}\" >&2; exit 3; }}\n"
+            f"source ~/.elan/env && "
             f"cat > {wsl_lean_path_for_cmd} <<'{eom}'\n"
             f"{wrapped_code}\n"
             f"{eom}\n"
@@ -605,6 +617,35 @@ class LeanRunner:
                 capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=5
             )
 
+            # A launch failure is not a proof. When `lean` never ran (lake
+            # missing, `elan` not sourced, binary absent), stdout is empty
+            # and stderr carries the reason; the parser would otherwise
+            # read that empty stdout as "nothing to complain about" and
+            # declare the proof successful. Both cases are reported as
+            # failures, with the stderr that explains them.
+            if result.returncode == 3:
+                return LeanResult(
+                    success=False,
+                    output="",
+                    errors=(
+                        f"Lac Lean introuvable ou inutilisable : {self.wsl_project_dir} "
+                        "(le `cd` a echoue dans WSL, Lean n'a donc pas ete execute). "
+                        "Le stub ~/lean-projects/notebook_context est interdit (regle #16181) : "
+                        "passer wsl_project_dir=<un lac reel>."
+                    ),
+                    code=code, exit_code=-1, backend="wsl",
+                )
+            if result.returncode != 0 and not outputs and not errors:
+                return LeanResult(
+                    success=False,
+                    output="",
+                    errors=(
+                        "Lean n'a emis aucun message et le processus a rendu "
+                        f"{result.returncode} : {(result.stderr or '').strip()}"
+                    ),
+                    code=code, exit_code=-1, backend="wsl",
+                )
+
             success = not saw_error
             return LeanResult(
                 success=success,
@@ -641,7 +682,8 @@ class LeanRunner:
     # LeanDojo-specific methods for ML/LLM theorem proving
     # =========================================================================
 
-    def trace_repo(self, repo_url: str, commit: str, force: bool = False):
+    def trace_repo(self, repo_url: str, commit: str, force: bool = False,
+                   build_deps: bool = True):
         """
         Trace a Lean Git repository to extract theorems and their states.
 
@@ -649,6 +691,12 @@ class LeanRunner:
             repo_url: GitHub repository URL (e.g., "https://github.com/yangky11/lean4-example")
             commit: Commit hash to trace
             force: Force re-tracing even if cached
+            build_deps: Trace the dependencies too (Lean standard library,
+                Mathlib). `False` traces the repository only — the cache then
+                holds the user theorems alone, and the trace is orders of
+                magnitude faster (measured: 9.9 s from cache on the
+                `lean4-example` repository, against several minutes with the
+                dependencies).
 
         Returns:
             TracedRepo object from LeanDojo
@@ -668,7 +716,7 @@ class LeanRunner:
         if not force and is_available_in_cache(repo):
             print(f"Repository found in cache")
 
-        traced_repo = trace(repo)
+        traced_repo = trace(repo, build_deps=build_deps)
         self._leandojo_repo = traced_repo
         return traced_repo
 
@@ -687,7 +735,14 @@ class LeanRunner:
         if traced_repo is None:
             raise RuntimeError("No traced repository. Call trace_repo() first.")
 
-        return list(traced_repo.get_theorems())
+        # `TracedRepo` expose `get_traced_theorems()` (LeanDojo 2.2.0 et
+        # 4.20.0) ; `get_theorems()` n'existe sur aucune des deux versions
+        # mesurees. On appelle donc la methode reellement presente, avec un
+        # repli sur l'autre nom si une version future renomme encore.
+        extract = getattr(traced_repo, "get_traced_theorems", None)
+        if extract is None:
+            extract = traced_repo.get_theorems
+        return list(extract())
 
     def create_dojo(self, theorem):
         """
@@ -921,8 +976,251 @@ def run_lean(code: str, timeout: int = 30, backend: str = "subprocess") -> LeanR
         runner.cleanup()
 
 
+def _theorem_object(traced_theorem):
+    """Return the `Theorem` carried by a traced theorem.
+
+    `TracedRepo.get_traced_theorems()` yields `TracedTheorem` objects, whose
+    `Theorem` lives in the `theorem` attribute; the `Dojo` expects the
+    `Theorem` itself (it asserts on the type).
+    """
+    return getattr(traced_theorem, "theorem", traced_theorem)
+
+
+def _theorem_payload(theorem) -> dict:
+    """Serialize a LeanDojo theorem in a version-tolerant way.
+
+    `lean_dojo` changed the attribute names of `Theorem` between 2.2.0 and
+    4.20.0 (`stmt` vs `statement`, `file_path` vs `path`): every attribute is
+    read through `getattr` with a fallback so the same organ serves both.
+    """
+    target = _theorem_object(theorem)
+    statement = getattr(target, "stmt", None) or getattr(target, "statement", None)
+    return {
+        "full_name": str(getattr(target, "full_name", "")),
+        "file_path": str(getattr(target, "file_path", "") or getattr(target, "path", "")),
+        "statement": str(statement) if statement is not None else "",
+    }
+
+
+def _state_goals(state) -> Optional[int]:
+    """Number of remaining goals of a Dojo state (None when the state is unknown).
+
+    A finished proof yields a `ProofFinished` object (no goal left, value 0);
+    an error state yields no goal information at all (value None).
+    """
+    if state is None:
+        return None
+    if type(state).__name__ == "ProofFinished":
+        return 0
+    goals = getattr(state, "goals", None)
+    if goals is None:
+        return None
+    try:
+        return len(goals)
+    except TypeError:
+        return None
+
+
+def _state_kind(state) -> str:
+    """Name of the state type, for diagnostics ('TacticState', 'ProofFinished')."""
+    return type(state).__name__ if state is not None else "None"
+
+
+def _classify_state(state) -> tuple:
+    """Classify the value returned by `Dojo.run_tac`.
+
+    LeanDojo does not signal a failed tactic by raising, nor by returning
+    `None`: it returns an error object (`LeanError`), whose type differs
+    between versions. Only two outcomes mean "the tactic was applied": a
+    `TacticState` (goals remaining) and a `ProofFinished` (proof closed).
+    Anything else is a failure, and its message is worth reporting.
+    """
+    kind = _state_kind(state)
+    if state is None:
+        return False, None, "", kind
+    if kind == "ProofFinished":
+        return True, 0, "", kind
+    if hasattr(state, "goals"):
+        return True, _state_goals(state), "", kind
+    return False, None, str(state), kind
+
+
+def _leandojo_trace_payload(
+    repo_url: str,
+    commit: str,
+    tactics: Optional[List[str]] = None,
+    theorem_name: str = "",
+    timeout: int = 30,
+    build_deps: bool = True,
+) -> dict:
+    """Trace a Git repository with LeanDojo and probe a tactic sequence.
+
+    This is the organ's LeanDojo capability, exposed as data so that a
+    foreign language (the C# twin, via a `pythonnet` bridge or a WSL call)
+    can consume it without re-implementing the Lean semantics.
+
+    Returns a JSON-serialisable payload; raises on unrecoverable errors.
+    """
+    import time
+
+    from lean_dojo import LeanGitRepo, Dojo, is_available_in_cache
+
+    repo = LeanGitRepo(repo_url, commit)
+    cache_hit = bool(is_available_in_cache(repo))
+
+    runner = LeanRunner(timeout=timeout, backend=Backend.LEANDOJO)
+    started = time.time()
+    traced = runner.trace_repo(repo_url, commit, build_deps=build_deps)
+    trace_seconds = round(time.time() - started, 3)
+
+    theorems = [_theorem_payload(t) for t in runner.get_theorems(traced)]
+    payload = {
+        "ok": True,
+        "backend": "leandojo",
+        "repo_url": repo_url,
+        "commit": commit,
+        "cache_hit": cache_hit,
+        "trace_seconds": trace_seconds,
+        "theorems": theorems,
+        "tactics": [],
+        "proof_complete": False,
+    }
+
+    if not tactics:
+        return payload
+
+    target = None
+    for candidate in runner.get_theorems(traced):
+        nom = getattr(_theorem_object(candidate), "full_name", "")
+        if not theorem_name or nom == theorem_name:
+            target = candidate
+            break
+    if target is None:
+        payload["error"] = (
+            f"Theorem not found in traced repository: {theorem_name!r}"
+        )
+        return payload
+
+    with Dojo(_theorem_object(target)) as (dojo, state):
+        current = state
+        for tactic in tactics:
+            goals_before = _state_goals(current)
+            if goals_before is None or goals_before == 0:
+                break
+            try:
+                new_state = runner.run_tactic(dojo, current, tactic)
+                ok_tactic, goals_after, message, kind = _classify_state(new_state)
+                payload["tactics"].append({
+                    "tactic": tactic,
+                    "success": ok_tactic,
+                    "goals_before": goals_before,
+                    "goals_after": goals_after,
+                    "state_type": kind,
+                    "message": message,
+                })
+                if not ok_tactic:
+                    # La tactique a echoue : l'etat de preuve ne change pas,
+                    # on essaie la suivante (meme politique que le prouveur
+                    # automatique de la serie).
+                    continue
+                current = new_state
+            except Exception as exc:  # LeanDojo raises LeanError on a failed tactic
+                payload["tactics"].append({
+                    "tactic": tactic,
+                    "success": False,
+                    "goals_before": goals_before,
+                    "goals_after": None,
+                    "state_type": "None",
+                    "message": str(exc),
+                })
+        payload["proof_complete"] = _state_goals(current) is None
+        payload["remaining_goals"] = _state_goals(current)
+
+    return payload
+
+
+# Marqueurs qui encadrent la charge utile JSON sur stdout. LeanDojo ecrit
+# ses barres de progression et ses journaux Ray sur la sortie standard : sans
+# marqueurs, un consommateur (le jumeau C#) ne peut pas isoler le JSON.
+CLI_JSON_BEGIN = "__LEANRUNNER_JSON_BEGIN__"
+CLI_JSON_END = "__LEANRUNNER_JSON_END__"
+
+
+def _cli_main(argv: List[str]) -> int:
+    """Command-line entry point: JSON on stdout, exit code 0/1.
+
+    `--leandojo-trace URL COMMIT [--tactics a,b,c] [--theorem NAME]`
+    """
+    parser = argparse.ArgumentParser(
+        prog="lean_runner",
+        description="Pilot the LeanRunner organ (CLI, JSON output).",
+    )
+    parser.add_argument(
+        "--leandojo-trace", nargs=2, metavar=("URL", "COMMIT"),
+        help="Trace a Git repository with LeanDojo and report its theorems.",
+    )
+    parser.add_argument(
+        "--tactics", default="",
+        help="Comma-separated tactic sequence to probe after the trace.",
+    )
+    parser.add_argument(
+        "--theorem", default="",
+        help="Full name of the theorem to probe (default: first traced).",
+    )
+    parser.add_argument(
+        "--timeout", type=int, default=30,
+        help="Timeout in seconds for the underlying runner.",
+    )
+    parser.add_argument(
+        "--no-build-deps", action="store_true",
+        help="Trace the repository only, without its dependencies (fast path).",
+    )
+    parser.add_argument(
+        "--output", default="",
+        help="Write the JSON payload to this file instead of stdout.",
+    )
+    args = parser.parse_args(argv)
+
+    if not args.leandojo_trace:
+        parser.print_help()
+        return 2
+
+    repo_url, commit = args.leandojo_trace
+    tactics = [t.strip() for t in args.tactics.split(",") if t.strip()]
+    try:
+        payload = _leandojo_trace_payload(
+            repo_url, commit, tactics, args.theorem, args.timeout,
+            build_deps=not args.no_build_deps,
+        )
+    except Exception as exc:
+        import traceback as _traceback
+        payload = {
+            "ok": False,
+            "error": f"{type(exc).__name__}: {exc}",
+            "traceback": _traceback.format_exc(),
+        }
+
+    # LeanDojo ecrit ses journaux (Ray) sur la sortie d'erreur, melangees a
+    # la sortie standard : un consommateur qui lit stdout peut donc lire du
+    # journal au milieu du JSON. `--output` ecrit la charge utile dans un
+    # fichier, seul canal fiable.
+    texte = json.dumps(payload, ensure_ascii=False)
+    if args.output:
+        with open(args.output, "w", encoding="utf-8") as handle:
+            handle.write(texte)
+        print(f"{CLI_JSON_BEGIN} payload ecrit dans {args.output}")
+    else:
+        print(CLI_JSON_BEGIN)
+        print(texte)
+        print(CLI_JSON_END)
+    sys.stdout.flush()
+    return 0 if payload.get("ok") else 1
+
+
 # Test when run directly
 if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        sys.exit(_cli_main(sys.argv[1:]))
     print("Testing LeanRunner...")
     print(f"Available backends: {LeanRunner.available_backends()}")
 
