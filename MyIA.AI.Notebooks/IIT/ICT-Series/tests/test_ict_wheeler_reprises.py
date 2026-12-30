@@ -66,6 +66,46 @@ def test_trois_branches_intersection_globale_vide() -> None:
     assert MODULE.intersection_globale(table, [], branches) == set()
 
 
+def test_premiere_sauvegarde_et_absence_de_monotonie() -> None:
+    import random
+
+    table = [[0, 0, 0, 0], [1, 1, 1, 1]]
+    for joueur in ("coherent", "fixe_reprise"):
+        premiere, compatibles = MODULE.premieres_sauvegardes(
+            table, [], [[0], [1], [2]], [0], joueur, random.Random(7))
+        assert premiere == (0 if compatibles[0] else None)
+        assert len(compatibles) == 1
+    class Tirages:
+        def __init__(self) -> None:
+            self.indices = iter([0, 0, 0, 0, 1, 0])
+
+        def choice(self, candidats: list[int]) -> int:
+            return candidats[next(self.indices)]
+
+    table_non_monotone = [[0, 0], [0, 1]]
+    assert MODULE.premieres_sauvegardes(
+        table_non_monotone, [(0, 0)], [[1], [1], [1]], [0, 1],
+        "fixe_reprise", Tirages()) == (0, [True, False])
+    table_unique = [[0, 0, 0, 0]]
+    assert MODULE.premieres_sauvegardes(
+        table_unique, [(0, 0)], [[1], [2], [3]], [0, 1],
+        "coherent", random.Random(0)) == (0, [True, True])
+    with pytest.raises(ValueError):
+        MODULE.premieres_sauvegardes(table_unique, [(0, 1)], [[1]], [1],
+                                    "coherent", random.Random(0))
+
+
+def test_mesure_sauvegardes_reproductible_et_comptable() -> None:
+    resultat = MODULE.mesurer_sauvegardes(20, 42)
+    assert resultat == MODULE.mesurer_sauvegardes(20, 42)
+    assert resultat["longueurs"] == [0, 2, 4, 6]
+    for joueur in ("coherent", "fixe_reprise"):
+        assert sum(resultat["premiere"][joueur].values()) == 20
+        assert all(0 <= n <= 20 for n in resultat["compatibles_par_longueur"][joueur])
+    with pytest.raises(ValueError):
+        MODULE.mesurer_sauvegardes(0, 42)
+
+
 def test_loi_reponse_sans_mot_egale_au_tirage_par_reprise() -> None:
     from fractions import Fraction
     from itertools import product

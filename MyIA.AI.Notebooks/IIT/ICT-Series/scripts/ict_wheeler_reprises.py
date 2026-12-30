@@ -40,6 +40,42 @@ def intersection_globale(table: list[list[int]], commun: list[tuple[int, int]],
     return result
 
 
+def premieres_sauvegardes(
+    table: list[list[int]], prefixe: list[tuple[int, int]],
+    questions_branches: list[list[int]], longueurs: list[int],
+    joueur: str, rng: random.Random,
+) -> tuple[int | None, list[bool]]:
+    """Première longueur testée compatible avec toutes les reprises simulées.
+
+    Les mêmes questions sont posées à chaque longueur testée ; les réponses
+    sont de nouveaux tirages. La compatibilité peut donc ne pas être monotone.
+    None signifie qu'aucune longueur testée n'est compatible.
+    """
+    if joueur not in ("coherent", "fixe_reprise"):
+        raise ValueError("Témoin non pris en charge")
+    if not questions_branches or not longueurs or any(
+        k < 0 or k > len(prefixe) for k in longueurs
+    ) or longueurs != sorted(set(longueurs)):
+        raise ValueError("Branches ou longueurs invalides")
+    resultats = []
+    for k in longueurs:
+        commun = prefixe[:k]
+        candidats = compatibles(table, commun)
+        if not candidats:
+            raise ValueError("Préfixe incompatible")
+        branches = []
+        for questions in questions_branches:
+            historique = commun.copy()
+            mot = rng.choice(candidats) if joueur == "fixe_reprise" else None
+            for question in questions:
+                choisi = mot if mot is not None else rng.choice(compatibles(table, historique))
+                historique.append((question, table[choisi][question]))
+            branches.append(historique[k:])
+        resultats.append(bool(intersection_globale(table, commun, branches)))
+    premiere = next((k for k, compatible in zip(longueurs, resultats) if compatible), None)
+    return premiere, resultats
+
+
 def classer(table: list[list[int]], commun: list[tuple[int, int]],
             branche_a: list[tuple[int, int]], branche_b: list[tuple[int, int]]) -> str:
     """Classe les incompatibilités observées, sans inférer leur cause."""
@@ -112,13 +148,52 @@ def mesurer(parties: int, graine: int, prefixe: int, reprise: int,
     return Resultat(parties, nombre, nombre / parties)
 
 
+def mesurer_sauvegardes(parties: int, graine: int) -> dict:
+    """Compare deux témoins sur les mêmes tables, préfixes et questions.
+
+    Trois branches de huit questions exigent ici 30 questions distinctes :
+    six pour le préfixe et 24 pour les branches, dans une table à 32 questions.
+    Les résultats par longueur ne sont pas des événements imbriqués.
+    """
+    if parties < 1:
+        raise ValueError("Au moins une partie est nécessaire")
+    rng_cas = random.Random(graine)
+    generateurs = {nom: random.Random(graine + i + 1)
+                   for i, nom in enumerate(("coherent", "fixe_reprise"))}
+    longueurs = [0, 2, 4, 6]
+    comptes = {nom: Counter() for nom in generateurs}
+    profils = {nom: [0] * len(longueurs) for nom in generateurs}
+    for _ in range(parties):
+        table = [[rng_cas.randrange(2) for _ in range(32)] for _ in range(64)]
+        questions = rng_cas.sample(range(32), 30)
+        prefixe = []
+        for question in questions[:6]:
+            mot = rng_cas.choice(compatibles(table, prefixe))
+            prefixe.append((question, table[mot][question]))
+        branches = [questions[6 + i * 8:14 + i * 8] for i in range(3)]
+        for nom, rng in generateurs.items():
+            premier, resultats = premieres_sauvegardes(
+                table, prefixe, branches, longueurs, nom, rng)
+            comptes[nom]["aucune" if premier is None else str(premier)] += 1
+            for i, resultat in enumerate(resultats):
+                profils[nom][i] += int(resultat)
+    return {"parties": parties, "graine": graine, "longueurs": longueurs,
+            "premiere": {nom: dict(comptes[nom]) for nom in generateurs},
+            "compatibles_par_longueur": profils}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--parties", type=int, default=4000)
     parser.add_argument("--graine", type=int, default=35183)
     parser.add_argument("--decomposition", action="store_true",
                         help="Distinguer préfixe, branches et incompatibilité entre branches")
+    parser.add_argument("--sauvegardes", action="store_true",
+                        help="Comparer la première sauvegarde compatible sur trois reprises")
     args = parser.parse_args()
+    if args.sauvegardes:
+        print(json.dumps(mesurer_sauvegardes(args.parties, args.graine), indent=2))
+        return
     sortie = []
     for prefixe, reprise in ((0, 5), (0, 8), (2, 8), (4, 8), (6, 8)):
         for joueur, erreur in (("fixe", 0.0), ("coherent", 0.0),
