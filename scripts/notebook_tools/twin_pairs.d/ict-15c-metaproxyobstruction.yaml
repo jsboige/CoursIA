@@ -1,7 +1,7 @@
 - name: "ICT-15c MetaProxyObstruction"
   family: IIT/ICT-Series
-  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15c-MetaProxyObstruction-Python.ipynb
-  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/ICT-15c-MetaProxyObstruction-CSharp.ipynb
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15c-MetaProxyObstruction-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15c-MetaProxyObstruction-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Solver-free by design des deux cotes : les six organes du meta-proxy (transition_matrix, transition_graph, laplacien + valeurs propres, observed_adjacency, local_sensitivity, obstruction_vector) sont une implementation maison -- paquet ict Python d'un cote, port BCL .NET 9 de l'autre. Aucun moteur externe n'est contourne : NumPy/SciPy n'ont pas d'equivalent installe a invoquer dans le kernel .net-csharp, et le port remplace chaque primitive par un equivalent declare (cf known_differences)."

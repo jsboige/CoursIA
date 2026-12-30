@@ -15,8 +15,8 @@ Les deux requêtes peuvent recevoir le même code HTTP `200`. Pour savoir si le 
 | Étape | Support | Ce qu'on y apprend |
 |---|---|---|
 | Modéliser | [Z3-02, sections 1 à 3](../Z3-02-Sudoku-Python.ipynb) | Donner à chaque case un entier entre 1 et 9, fixer les indices et imposer des valeurs distinctes par ligne, colonne et bloc. |
-| Exposer | [Section 4 du carnet](../Z3-02-Sudoku-Python.ipynb) et [cœur du service](z3_sudoku_core.py) | Passer du texte à la grille puis du modèle de Z3 à un objet JSON. |
-| Interroger | [Lanceur](run_gateway.py) et [tests de la cellule HTTP](test_flagship_endpoint.py) | Vérifier séparément que le noyau démarre, que la requête est décodée et que les indices sont respectés. |
+| Exposer | [Section 4 du carnet](../Z3-02-Sudoku-Python.ipynb) : cœur et endpoint | Passer du texte à la grille puis du modèle de Z3 à un objet JSON. |
+| Interroger | [Lanceur](run_gateway.py) et [tests de la cellule HTTP](test_z3_02_notebook_endpoint.py) | Vérifier séparément que le noyau démarre, que la requête est décodée et que les indices sont respectés. |
 
 Hors serveur, la cellule annotée `# POST /sudoku/solve` reprend le puzzle de démonstration. La sortie enregistrée donne `sat` et confirme que les 81 chiffres obtenus coïncident avec ceux de `resoudre_sudoku`, la fonction pédagogique du début du carnet. C’est une comparaison locale entre deux chemins de calcul. Pour tester aussi le transport HTTP, il faut envoyer une requête à la passerelle.
 
@@ -36,7 +36,7 @@ python run_gateway.py --check-only
 python run_gateway.py -- --KernelGatewayApp.ip=127.0.0.1
 ```
 
-Le premier contrôle renvoie 0 si le carnet est présent, si Python importe `kernel_gateway` et si le cœur s’importe avec sa fonction `solve_request`. Un refus renvoie 2 et indique la cause. Laissez le processus suivant ouvert. Pour utiliser un autre port, lancez par exemple `python run_gateway.py --port 8900 -- --KernelGatewayApp.ip=127.0.0.1` et adaptez l’URL du client. Vérifiez que le noyau `python3` choisi par Jupyter dispose lui aussi des bibliothèques nécessaires.
+Le premier contrôle renvoie 0 si le carnet est présent, si Python importe `kernel_gateway` et `z3`, si la cellule annotée `# POST /sudoku/solve` est présente et si, avant elle, une cellule de cœur définit `solve_request`, compile et s’exécute dans un namespace neuf. Un refus renvoie 2 et indique la cause. Laissez le processus suivant ouvert. Pour utiliser un autre port, lancez par exemple `python run_gateway.py --port 8900 -- --KernelGatewayApp.ip=127.0.0.1` et adaptez l’URL du client. Vérifiez que le noyau `python3` choisi par Jupyter dispose lui aussi des bibliothèques nécessaires.
 
 ### Une grille et deux variantes
 
@@ -88,7 +88,7 @@ Les trois réponses suivantes ont été enregistrées le 13 novembre 2026 avec l
 La première correspond au puzzle facile ci-dessus, la seconde à deux 5 sur sa première ligne et la troisième à une entrée trop courte. En cas de cœur introuvable, une réponse historique du noyau encore actif était :
 
 ```json
-{"status": "error", "error": "kernel core unavailable", "detail": "module z3_sudoku_core.py introuvable ; dossiers essayes : ..."}
+{"status": "error", "error": "kernel core unavailable", "detail": "coeur introuvable ; dossiers essayes : ..."}
 ```
 
 Le journal suivant montre un démarrage historique du 13 novembre 2026, sur le port 8901 ; il ne constitue pas un nouveau test :
@@ -109,7 +109,7 @@ $ python run_gateway.py --check-only          # depuis le bon dossier
 [gateway] preflight OK : <dossier gateway>
 
 $ python run_gateway.py --check-only          # cœur absent
-[gateway] coeur absent : <dossier>/z3_sudoku_core.py
+[gateway] coeur absent : aucune cellule de coeur trouvee
 [gateway] demarrage refuse : dans cet etat le service repondrait 200
 sur /_api/spec/swagger.json sans jamais repondre sur /sudoku/solve (voir #22439).
 $ echo $?
@@ -121,6 +121,8 @@ Le descripteur OpenAPI historique servi par Kernel Gateway 3.x était :
 ```json
 {"swagger": "2.0", "paths": {"/sudoku/solve": {"post": {"responses": {"200": {"description": "Success"}}}}}, "info": {"version": "0.0.0", "title": "Z3-02-Sudoku-Python"}}
 ```
+
+Depuis la tranche 2 de #35056, le cœur vit dans la section 4 du carnet : le pré-contrôle vérifie la cellule annotée et la cellule de cœur du carnet, pas un module séparé — les traces ci-dessus sont donc historiques. Cas de panne à rejouer : un pré-contrôle refusé sort `2` avant le démarrage ; si le noyau démarre sans cœur, la route répond `{"status": "error", "error": "kernel core unavailable", ...}` (trace historique du 13 novembre 2026).
 
 Il décrit la route et son code HTTP, mais pas les quatre formes applicatives ci-dessus ; interrogez aussi la route pour vérifier le noyau.
 
@@ -170,9 +172,7 @@ La passerelle accepte plusieurs formes de `REQUEST` et de son champ `body`, dict
 ### Contrôles hors réseau
 
 ```bash
-python test_z3_sudoku_core.py
-python test_run_gateway.py
-python test_flagship_endpoint.py
+python -m pytest test_z3_02_notebook_endpoint.py test_run_gateway.py -q
 ```
 
-Les [tests du cœur](test_z3_sudoku_core.py) couvrent la lecture des cases, les contradictions et le respect des indices. Les [tests du lanceur](test_run_gateway.py) contrôlent le choix du fichier et le refus d’un cœur absent ou défectueux. Les [tests de la cellule](test_flagship_endpoint.py) exécutent son code avec plusieurs formes de `REQUEST`, notamment un dictionnaire, du JSON sérialisé ou un corps enveloppé une fois de trop. L’essai HTTP complète ces contrôles en faisant réellement circuler la grille jusqu’au noyau. Les trois fichiers sont également exécutés dans [le workflow de tests des scripts](../../../../../.github/workflows/scripts-tests.yml).
+Les [tests de la cellule](test_z3_02_notebook_endpoint.py) exécutent le cœur et l’endpoint extraits du carnet, avec plusieurs formes de `REQUEST`, notamment un dictionnaire, du JSON sérialisé ou un corps enveloppé une fois de trop. Les [tests du lanceur](test_run_gateway.py) contrôlent le pré-contrôle, y compris le refus d’un carnet sans annotation ou sans cœur exécutable. Les deux fichiers sont exécutés sans réseau ni service, et dans [le workflow de tests des scripts](../../../../../.github/workflows/scripts-tests.yml).

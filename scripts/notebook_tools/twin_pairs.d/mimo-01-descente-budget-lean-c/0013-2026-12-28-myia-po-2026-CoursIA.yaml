@@ -1,0 +1,11 @@
+date: '2026-12-28'
+by: myia-po-2026:CoursIA
+python_sha: 4c44b6b3a4e985213840729d1cfbc2d10c5ef987
+csharp_sha: bc8e379995d563d14f2a581beb33fc96f6acf973
+content_python_sha: 24527a44e97faa8ef8466e35dad3498705f9c6cb25ba9b1960f1971771bef467
+content_csharp_sha: 8cafdb4dbaf6f775be1479ba8ce2780d557ddfdcbdbaf7a56f096c0e72c36a39
+reason: 'Tranche Verif du deplacement #29533 : reecriture des liens VERIF de la cellule
+  markdown 14 des deux cotes (../Verif/VERIF-xx -> ../../../SciencesCalcul/Informatique/Verification/VERIF-xx)
+  ; aucune cellule de code, aucune sortie touchee ; meme motif de chemin des deux
+  cotes.'
+audit_kind: manual
