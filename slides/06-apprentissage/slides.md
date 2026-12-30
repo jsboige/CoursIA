@@ -166,7 +166,9 @@ Six observations suffisent-elles à déterminer la fonction entre deux points ?
 <style>
 .induction-step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 39%); align-items: center; gap: 24px; margin-bottom: 6px; font-size: 17px; line-height: 1.2; }
 .induction-step h2, .induction-step p { margin: 3px 0; }
-.induction-step img { width: auto; max-width: 100%; max-height: 106px; margin: auto; object-fit: contain; }
+.induction-step img { width: auto; max-width: 100%; max-height: 116px; margin: auto; object-fit: contain; }
+    /* la derniere etape est bornee par son texte (159 px), pas par le cadre */
+    .induction-step:last-of-type img { max-height: 159px; }
 </style>
 ---
 layout: dense
@@ -1222,9 +1224,12 @@ Pourquoi ajouter des couches peut-il rendre un réseau plus difficile à entraî
 <div v-click="2" class="resnet-frame"><div><h2>Suivre les deux chemins</h2><p>À l’addition, on obtient <strong>x + F(x)</strong>. Si la correction F est nulle, l’entrée est transmise intacte. Quand les dimensions changent, une convolution 1 × 1 adapte le raccourci.</p></div><LearningFigure file="img_049.png" alt="Blocs résiduels avec raccourci identité ou projection 1 × 1" /></div>
 
 <style scoped>
-.resnet-frame { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 46%); align-items:center; gap:24px; margin-bottom:12px; font-size:17px; line-height:1.25; }
+.resnet-frame { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 46%); align-items:center; gap:24px; margin-bottom:4px; font-size:17px; line-height:1.25; }
+    /* la premiere etape porte un schema large (1584 px) : colonne elargie a 58 % */
+    .resnet-frame:nth-of-type(1) { grid-template-columns:minmax(0, 1fr) minmax(0, 58%); }
+    .resnet-frame:nth-of-type(2) img { max-height:186px; }
 .resnet-frame h2, .resnet-frame p { margin:3px 0; }
-.resnet-frame img { width:auto; max-width:100%; max-height:170px; margin:auto; object-fit:contain; }
+.resnet-frame img { width:auto; max-width:100%; max-height:200px; margin:auto; object-fit:contain; }
 </style>
 
 ---
@@ -1246,7 +1251,8 @@ layout: default
 <style scoped>
 .architecture-pair { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:28px; margin:12px 0 18px; }
 .architecture-pair figure { margin:0; }
-.architecture-pair img { display:block; width:100%; height:135px; object-fit:contain; }
+.architecture-pair img { display:block; width:100%; height:145px; object-fit:contain; }
+    .architecture-pair:nth-of-type(2) img { height:155px; }
 .architecture-pair figcaption { margin-top:4px; font-size:17px; line-height:1.25; }
 </style>
 
@@ -1405,9 +1411,10 @@ De quelle information a-t-on besoin pour produire **ce mot-ci** ?
 <div v-click="2" class="attn-pair"><section><h2>Encoder la source</h2><LearningFigure file="img_066.png" alt="Chaîne récurrente encodeur-décodeur pour la traduction" /><p>Dans le modèle récurrent de base, un état final doit résumer toute la source.</p></section><section><h2>Relire à chaque sortie</h2><LearningFigure file="img_067.png" alt="Le décodeur reçoit un contexte à chaque pas" /><p>Avec attention, le décodeur reçoit aussi un contexte propre au mot en cours. Il n’est plus limité au seul résumé final.</p></section></div>
 
 <style scoped>
-.attn-pair { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:24px; margin-bottom:10px; }
+.attn-pair { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; margin-bottom:0px; }
 .attn-pair h2, .attn-pair p { margin:3px 0; font-size:16px; line-height:1.2; }
-.attn-pair img { width:auto; max-width:100%; max-height:110px; margin:auto; }
+    .attn-pair p { font-size:15px; line-height:1.15; }
+.attn-pair img { width:auto; max-width:100%; max-height:126px; margin:auto; }
 </style>
 
 ---
@@ -1425,9 +1432,9 @@ layout: default
 
 <style scoped>
 .attn-pair { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:24px; margin-bottom:8px; }
-.attn-pair section { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 43%); column-gap:10px; align-items:center; }
+.attn-pair section { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 55%); column-gap:10px; align-items:center; }
 .attn-pair h2 { grid-column:1 / -1; font-size:17px; margin:3px 0; }
-.attn-pair img { grid-column:2; grid-row:2; width:auto; max-width:100%; max-height:83px; margin:auto; object-fit:contain; }
+.attn-pair img { grid-column:2; grid-row:2; width:auto; max-width:100%; max-height:170px; margin:auto; object-fit:contain; }
 .attn-pair p { grid-column:1; grid-row:2; margin:0; font-size:15px; line-height:1.2; }
 </style>
 
@@ -2911,7 +2918,11 @@ Le réseau reçoit l’état $s$ (par exemple, une pile d’images Atari) et pr�
    bornee, liste resserree : deux rangees au lieu de trois. */
 :deep(.img-grid) { height: auto !important; }
 :deep(.img-grid.cols3 img) { width: 23%; max-height: 60px; }
-:deep(ul) { font-size: 0.76em; line-height: 1.18; }
+    /* les deux diagrammes (1er et 3e) passent a 150 px de hauteur et 30 % de largeur */
+    :deep(.img-grid.cols3 img:nth-child(1)),
+    :deep(.img-grid.cols3 img:nth-child(3)) { width: 30%; max-height: 150px; }
+:deep(ul) { font-size: 0.76em; line-height: 1.18; column-count: 2; column-gap: 28px; }
+    :deep(li) { break-inside: avoid; }
 </style>
 
 <p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-13-Curiosite-RND-Python.ipynb">RL-13-Curiosite-RND-Python.ipynb</a> (exploration et curiosité).</p>
