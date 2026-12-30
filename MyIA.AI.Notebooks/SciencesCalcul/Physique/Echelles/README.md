@@ -12,7 +12,7 @@ Cette sous-série apprend à comparer des grandeurs physiques sur plusieurs ordr
 
 ## Arc proposé — dix carnets
 
-Les dix étapes ci-dessous forment le parcours de la sous-série. Les carnets disponibles et leurs vérifications sont présentés après le tableau ; l'étape 10 reste à construire.
+Les dix étapes ci-dessous forment le parcours de la sous-série. Les carnets disponibles et leurs vérifications sont présentés après le tableau ; le parcours est complet.
 
 | Carnet | Ce qu'on y apprend | Prérequis |
 |---|---|---|
@@ -57,6 +57,8 @@ Le jumeau [Échelles-06 en C#](Echelles-06-Analyse-Dimensionnelle-CSharp.ipynb) 
 
 [Échelles-09 — Âge et horizon cosmologiques](Echelles-09-Horizons-Cosmologiques-Python.ipynb) calcule l'âge et l'horizon des particules dans un modèle plat matière–constante cosmologique sans rayonnement. Le cas matière seule fournit des valeurs analytiques ; un contre-témoin distingue l'horizon de la distance parcourue en temps d'âge dans un espace statique. Le carnet comporte trois exercices non résolus et utilise la bibliothèque standard.
 
+[Échelles-10 — Flot de renormalisation et changement d'échelle](Echelles-10-Flot-Renormalisation-Python.ipynb) ferme le parcours. Il pose la fonction bêta d'un **modèle jouet** à un seul couplage, lit ses points fixes et leur attractivité, intègre le flot par Runge-Kutta et le confronte à la forme fermée obtenue par séparation des variables. Le carnet comporte trois contrôles indépendants — accord numérique et analytique, limite dans l'infrarouge, instant du pole — et deux contre-témoins : l'instrument de comparaison refuse une valeur fausse, et il détecte un modèle faux dont la fonction bêta a été opposée. Il comporte trois exercices non résolus et utilise la bibliothèque standard.
+
 ## Approfondissements
 
 Les grandeurs de cette sous-série se retrouvent ailleurs dans Physique. [Numérique](../Numerique/README.md) travaille les ordres de grandeur d'un solveur ; [Intégrales](../Integrales/README.md) pratique la comparaison de plusieurs voies de calcul avant d'interpréter un nombre. Le carnet Échelles-01 signale ses propres limites : une position sur un axe n'est pas une mesure, et un accord numérique n'établit que lui-même.
@@ -75,4 +77,6 @@ Le carnet 05 cite le même *Review of Particle Physics 2020* (tableau 1.1, p. 13
 
 Le carnet 08 cite le même *Review of Particle Physics 2020* (tableau 1.1, p. 137, pour les constantes, l'énergie de Rydberg et la constante de Wien ; tableau 2.1, p. 138, pour le Soleil nominal, le fond diffus cosmologique et la densité de baryons ; note 30, p. 139, pour les densités du rayonnement). Le facteur de Boltzmann, la loi de Planck et le modèle d'ionisation à l'équilibre n'y sont pas lus dans une publication archivée : ce sont des hypothèses de modèle, annoncées comme telles.
 
-Noyau : `python3`. Pour le carnet 01, Python 3.10 ou plus récent ; les calculs utilisent la bibliothèque standard, et `numpy` et `matplotlib` servent au tracé de l'axe. Les carnets 02 à 06 utilisent uniquement la bibliothèque standard ; le carnet 06 emploie notamment `fractions` et `math`. Les carnets 07 et 08 nécessitent Python 3.10 ou plus récent, `numpy` et `matplotlib`.
+Le carnet 10 ne cite **aucune** publication archivée : la fonction bêta qu'il étudie est postulée par le carnet lui-même, comme hypothèse de modèle annoncée. Le carnet dit explicitement qu'il ne s'agit pas de la chromodynamique quantique et qu'il ne prétend rien établir sur une théorie réelle.
+
+Noyau : `python3`. Pour le carnet 01, Python 3.10 ou plus récent ; les calculs utilisent la bibliothèque standard, et `numpy` et `matplotlib` servent au tracé de l'axe. Les carnets 02 à 06 utilisent uniquement la bibliothèque standard ; le carnet 06 emploie notamment `fractions` et `math`. Les carnets 07 et 08 nécessitent Python 3.10 ou plus récent, `numpy` et `matplotlib`. Les carnets 09 et 10 utilisent uniquement la bibliothèque standard ; le carnet 10 emploie notamment `math`.

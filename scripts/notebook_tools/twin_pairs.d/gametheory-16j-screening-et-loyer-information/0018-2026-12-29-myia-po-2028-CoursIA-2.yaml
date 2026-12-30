@@ -1,0 +1,10 @@
+date: '2026-12-29'
+by: myia-po-2028:CoursIA-2
+python_sha: 8f727caf95ee4fc4a8dba31df389c52c7af10965
+csharp_sha: 82cd97b95a08ebbc8f5c56d1a38b55636dabc831
+content_python_sha: 442619ca9303a90d3baf662e5bf3dea84a5a8d4dbb5267a1d180edb5310075fc
+content_csharp_sha: 4cc5c331efdda050f57e5935823358f51b85fcf3f68682e88624c96f342b7f68
+reason: '#30244 tranche 16j : lien carnets voisins du seul jumeau C# vers GameTheory-16-MechanismDesign-CSharp
+  (au lieu du jumeau Python) ; jumeau Python inchange, aucune cellule de code touchee,
+  parite semantique preservee, audit firsthand.'
+audit_kind: manual
