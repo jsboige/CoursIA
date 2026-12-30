@@ -19,7 +19,7 @@ second-order property "the set is finite".
 This is exactly what first-order compactness does not see: finiteness is
 not a first-order sentence. The module assumes no axiom beyond Lean's
 classical ones (`propext`, `Classical.choice`, `Quot.sound`):
-`#print axioms` verifies this in the Lean-49 notebook.
+`#print axioms` verifies this in the VERIF-09 notebook.
 
 "At least `n` elements" is expressed by the existence of an injection
 `Fin n ↪ α`: that is the shape the first-order sentence "there exist `n`

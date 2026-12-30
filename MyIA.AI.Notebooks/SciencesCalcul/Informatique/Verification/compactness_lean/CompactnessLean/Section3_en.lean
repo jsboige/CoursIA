@@ -32,7 +32,7 @@ reals in `ℝ*`.
 
 The module assumes no axiom beyond Lean's classical ones (`propext`,
 `Classical.choice`, `Quot.sound`): `#print axioms` verifies this in the
-Lean-49 notebook.
+VERIF-09 notebook.
 -/
 
 /-- The reals are archimedean: for every positive `x`, some positive

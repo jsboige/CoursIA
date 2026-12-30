@@ -1,6 +1,6 @@
-# Compacité — les sections 3 et 4 de Lean-49
+# Compacité — les sections 3 et 4 de VERIF-09
 
-Module Lean du carnet **Lean-49 — La compacité du premier ordre** (pli 1 de
+Module Lean du carnet **VERIF-09 — La compacité du premier ordre** (ex Lean-49 ; pli 1 de
 l'Epic Origami #35214). Il formalise l'exemple canonique de Sheydvasser,
 *Calculus and Second-Order Logic* (19/12/2026) : la collection des phrases
 « l'ensemble a au moins `n` éléments » pour chaque `n`, complétée par la
