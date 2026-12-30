@@ -65,39 +65,37 @@ theorem nombre_zeros_distincts_le_degre [DecidableEq K] (p : Polynomial K) :
 /-! ### 4.9 — Algorithme de division des polynômes
 
 Pour `d ≠ 0`, tout `p` s'écrit de façon unique `p = q * d + r` avec
-`deg r < deg d` (avec la convention `deg 0 = -∞`, traduite ici par
-`natDegree r < natDegree d`, vraie aussi pour `r = 0` puisque
-`natDegree d ≠ 0`). Existence : `EuclideanDomain.div_add_mod` et
-`Polynomial.natDegree_mod_lt` ; unicité : un argument de degré. -/
+`deg r < deg d` — la convention `deg 0 = -∞` est native à `degree`,
+de type `WithBot ℕ`. Existence : `EuclideanDomain.div_add_mod` et
+`Polynomial.degree_mod_lt` ; unicité : un argument de degré. -/
 
 /-- **Axler 4.9** (existence) : division de `p` par `d ≠ 0` en quotient
 et reste de degré strictement inférieur à celui de `d`. -/
-theorem division_existence (p d : Polynomial K) (hd : d.natDegree ≠ 0) :
-    ∃ q r : Polynomial K, p = q * d + r ∧ r.natDegree < d.natDegree := by
-  refine ⟨p / d, p % d, ?_, natDegree_mod_lt p hd⟩
+theorem division_existence (p d : Polynomial K) (hd : d ≠ 0) :
+    ∃ q r : Polynomial K, p = q * d + r ∧ r.degree < d.degree := by
+  refine ⟨p / d, p % d, ?_, degree_mod_lt p hd⟩
   rw [mul_comm]; exact (EuclideanDomain.div_add_mod p d).symm
 
 /-- **Axler 4.9** (unicité) : deux divisions de `p` par `d ≠ 0` en
 restes de degré inférieur à celui de `d` coïncident. -/
 theorem division_unicite (p d q₁ q₂ r₁ r₂ : Polynomial K)
-    (hd : d.natDegree ≠ 0) (h₁ : p = q₁ * d + r₁) (h₂ : p = q₂ * d + r₂)
-    (hr₁ : r₁.natDegree < d.natDegree) (hr₂ : r₂.natDegree < d.natDegree) :
+    (hd : d ≠ 0) (h₁ : p = q₁ * d + r₁) (h₂ : p = q₂ * d + r₂)
+    (hr₁ : r₁.degree < d.degree) (hr₂ : r₂.degree < d.degree) :
     q₁ = q₂ ∧ r₁ = r₂ := by
-  have hd0 : d ≠ 0 := fun hd0 => hd (by simp [hd0])
   have hsub : r₁ - r₂ = (q₂ - q₁) * d := by linear_combination -h₁ + h₂
   have hr : r₁ = r₂ := by
     by_contra hne
     have hdvd : d ∣ r₁ - r₂ := ⟨q₂ - q₁, hsub.trans (mul_comm (q₂ - q₁) d)⟩
     have hne' : r₁ - r₂ ≠ 0 := sub_ne_zero.mpr hne
-    have hle := Polynomial.natDegree_le_of_dvd hdvd hne'
-    have hdeg : (r₁ - r₂).natDegree < d.natDegree :=
-      lt_of_le_of_lt (natDegree_sub_le r₁ r₂) (max_lt hr₁ hr₂)
+    have hle := Polynomial.degree_le_of_dvd hdvd hne'
+    have hdeg : (r₁ - r₂).degree < d.degree :=
+      lt_of_le_of_lt (degree_sub_le r₁ r₂) (max_lt hr₁ hr₂)
     exact absurd (hle.trans_lt hdeg) (lt_irrefl _)
   have hq : q₁ * d = q₂ * d := by
     have h : q₁ * d + r₁ = q₂ * d + r₂ := by rw [← h₁, ← h₂]
     rw [hr] at h
     exact add_right_cancel h
-  exact ⟨mul_right_cancel₀ hd0 hq, hr⟩
+  exact ⟨mul_right_cancel₀ hd hq, hr⟩
 
 /-! ### Exemple exact — factoriser avant de lire les zéros
 
@@ -134,7 +132,9 @@ theorem zeros_exemple_distincts : (1 : ℝ) ≠ 2 := by
 Sur ℂ (corps algébriquement clos), tout polynôme non constant a un zéro
 (4.12) et se factorise en facteurs de degré 1 (4.13). La preuve
 d'existence repose sur l'analyse ; Mathlib la porte par l'instance
-`IsAlgClosed ℂ`, énoncée ici sous les numéros d'Axler. -/
+`IsAlgClosed ℂ`, énoncée ici sous les numéros d'Axler. L'unicité de
+cette factorisation, au sens du multiset des facteurs de degré 1, n'est
+pas énoncée ici. -/
 
 /-- **Axler 4.12** : tout polynôme non constant à coefficients complexes
 a un zéro. Organe Mathlib : `IsAlgClosed.exists_root`. -/
@@ -176,8 +176,8 @@ theorem zero_conjugue_est_zero (p : Polynomial ℂ)
 Le trinôme `a x² + b x + c` (avec `a ≠ 0`) se factorise en `(x - r₁)(x - r₂)`
 avec `r₁, r₂ ∈ ℝ` si et seulement si le discriminant `b² - 4ac` est positif
 ou nul. La direction suffisante est prouvée ici par complétion du carré,
-avec `Real.sqrt` ; la direction nécessaire suit de 4.8 appliquée au
-trinôme factorisé. -/
+avec `Real.sqrt` ; la direction nécessaire lit les coefficients en
+évaluant en `0` et en `1`. -/
 
 /-- **Axler 4.15** (suffisance) : le trinôme `a X² + b X + c` avec
 `a ≠ 0` et discriminant `b² - 4ac ≥ 0` se factorise en deux facteurs de
@@ -227,7 +227,7 @@ theorem discriminant_nonneg_iff {a b c : ℝ} (ha : a ≠ 0) :
 /-- **Axler 4.15** (forme zéro) : si `a ≠ 0` et `b² - 4ac < 0`, le trinôme
 `a X² + b X + c` n'a aucun zéro réel. Complétion du carré : un zéro réel
 imposerait `(2ax + b)² = b² - 4ac < 0`. -/
-theorem pas_de_zero_reel_si_discriminant_negatif {a b c : ℝ} (ha : a ≠ 0)
+theorem pas_de_zero_reel_si_discriminant_negatif {a b c : ℝ} (_ha : a ≠ 0)
     (hd : b ^ 2 - 4 * a * c < 0) (x : ℝ) :
     (C a * X ^ 2 + C b * X + C c).eval x ≠ 0 := by
   intro hx
