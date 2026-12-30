@@ -664,7 +664,13 @@ CI_EXCLUDED_PLAN: dict[str, str] = {
 # declaree ici plutot que silencieuse, et le plan de la tranche reste
 # `jambe-pr` pour le reste du dossier. Mesure par cet organe sur la
 # branche : 21 marqueurs, 58 + 1 = 59 fichiers, 1021 + 8 = 1029 items.
-CI_EXCLUDED_BASELINE = {"marqueurs": 21, "fichiers": 59, "items": 1029}
+# #29605 (suite) : `Compression/tests/test_recherche_programme.py` (10 tests
+# collectibles) est cable de la meme facon (declencheur + bloc pytest
+# partage) ; le module `recherche_programme.py` relit `recette_structure.py`
+# et declenche donc la suite lui aussi. Meme marqueur de dossier, donc meme
+# population exclue. Mesure par cet organe sur la branche : 21 marqueurs,
+# 59 + 1 = 60 fichiers, 1029 + 10 = 1039 items.
+CI_EXCLUDED_BASELINE = {"marqueurs": 21, "fichiers": 60, "items": 1039}
 
 # Une suite de tests de la famille `scripts/**/tests/` : le repertoire doit
 # porter au moins un `test_*.py` pour compter comme suite (#22735).
