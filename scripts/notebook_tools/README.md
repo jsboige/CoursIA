@@ -31,6 +31,41 @@ Ce README présente l'organisation et l'usage des outils de `notebook_tools`.
 
 Tests unitaires dans `scripts/notebook_tools/tests/`.
 
+## Ce qu'un agent tape au clavier
+
+Le tableau ci-dessus est **choisi** ; il ne couvre pas les 349 outils du dossier (mesure
+du 29/12/2026). La
+version exhaustive et mécanique est la page générée
+[`docs/reference/notebook-tools-index.md`](../../docs/reference/notebook-tools-index.md)
+(une ligne par outil : rôle, fichiers de CI qui citent son nom, régénération par
+`python scripts/notebook_tools/notebook_tools_index.py --write`). Cette liste-ci
+est l'autre moitié : les outils qu'un agent lance **lui-même**, avec la commande
+telle que `--help` la rend (relue le 29/12/2026).
+
+| Script | Quand je le tape | Commande (`--help` relu) |
+|---|---|---|
+| `notebook_tools.py` | CLI multi-famille : valider, exécuter, squelette, figures | `notebook_tools.py {validate,skeleton,analyze,count-by-subdir,check-env,execute,golden-set,normalize-source-newlines,normalize-source-charsplit,figures-list,figures-extract}` |
+| `notebook_lint.py` | Lint d'un carnet ou d'une série | `notebook_lint.py [--serie SERIE] [--maturity {PRODUCTION,BETA,ALPHA,DRAFT}] [--all] [--check CHECK] [--json] [path]` |
+| `validate_pr_notebooks.py` | Valider les carnets touchés par une PR | `validate_pr_notebooks.py [--json] [base] [paths ...]` |
+| `batch_reexecute.py` | Ré-exécuter un lot (C.2) | `batch_reexecute.py [--serie SERIE] [--path PATH] [--dry-run] [--max MAX] [--timeout TIMEOUT] [--cwd {repo,notebook}]` |
+| `check_null_exec.py` | Refuser un carnet non exécuté (H.3) | `check_null_exec.py [--all] [--check] [--explain] [--verbose] [files ...]` |
+| `check_kernel_drift.py` | Dérive de noyau entre la base et la PR | `check_kernel_drift.py [--json] [--explain] base_ref` |
+| `check_exec_ratchet.py` | Ratchet d'exécution d'une PR | `check_exec_ratchet.py [--json] [--pr-number PR_NUMBER] [--head-sha HEAD_SHA] base` |
+| `check_stale_index_labels.py` | Dette des libellés de liens affichés | `check_stale_index_labels.py [--json] [--fail] [--self-test]` |
+| `scan_cell_ordering.py` | Ordre et enchaînement des cellules | `scan_cell_ordering.py [--family FAMILY] [--all] [--json] [--severity {LOW,MED,HIGH}] [--fail-on {LOW,MED,HIGH}] [notebook]` |
+| `check_twin_parity.py` | Parité des jumeaux Python / C# | `check_twin_parity.py [--registry REGISTRY] [--family FAMILY] [--check] [--json] [--summary-by-verdict]` |
+| `check_prose_quantitative_claims.py` | Compteurs écrits à la main dans la prose | `check_prose_quantitative_claims.py (--all \| --diff RANGE) [--class {artifact,machine,env,stochastic,structural,all}] [--strict]` |
+| `check_c2_compliance.py` | Conformité C.2 d'un carnet ou d'une série | `check_c2_compliance.py [--serie SERIE] [--path PATH] [--fix] [--json] [notebook]` |
+| `fix_missing_kernelspec.py` | Poser un `kernelspec` manquant | `fix_missing_kernelspec.py [--root ROOT] [--apply CHEMIN ...] [--align-alias CHEMIN ...] [--json]` |
+| `notebook_ids.py` | Identifiants stables d'un carnet | `notebook_ids.py {mint,check,resolve} ...` |
+| `measure_kernels_runtime.py` | Mesurer les runtimes des noyaux | `measure_kernels_runtime.py [--timeout TIMEOUT] [--kernel KERNELS] [--output OUTPUT]` |
+| `pyodide_eligibility.py` | Éligibilité Pyodide d'un lot | `pyodide_eligibility.py [--repo REPO] [--format {md,json}] [--out OUT] [--limit-series LIMIT_SERIES]` |
+| `diagnose_broken.py` | Diagnostiquer les carnets BROKEN | `diagnose_broken.py [--serie SERIE] [--summary] [--json] [--output OUTPUT]` |
+| `check_encoding_corruption.py` | Double encodage UTF-8 / cp1252 dans les carnets | `check_encoding_corruption.py [--base BASE] [--self-test] [--json] [paths ...]` |
+
+Les gardes que **seule la CI** appelle restent dans la page générée : elles ne se
+tapent pas au clavier.
+
 ## Manifester les dépendances du cursus par famille de noyau
 
 `dependances/dependency_manifest.py` repond a la question du pli 1 de l'Epic #27543 :
