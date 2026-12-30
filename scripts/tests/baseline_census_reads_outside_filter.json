@@ -1402,6 +1402,11 @@
       "resolution": "racine"
     },
     {
+      "test": "scripts/tests/test_tapis_renommages_perimetre.py",
+      "path": "MyIA.AI.Notebooks/GameTheory/GameTheory-11g-Microstructure-Ordres-Informes-Python.ipynb",
+      "resolution": "racine"
+    },
+    {
       "test": "scripts/tests/test_twin_parity_drift.py",
       "path": "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-CSharp.ipynb",
       "resolution": "racine"
