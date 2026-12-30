@@ -41,7 +41,7 @@ Cette série s'adresse aux lecteurs qui connaissent les classes et les interface
 | 03 | [Trois décideurs sur le même corpus](AgentSystems-03-Trois-Cerveaux-Meme-Banc-Python.ipynb) | Comparer la place occupée, les appels au modèle et la reconstruction des fichiers. | Licence avancée | [Une mauvaise généralisation](#autour-de-03--une-mauvaise-généralisation) |
 | 04 | [Un modèle et trois façons de guider ses appels](AgentSystems-04-Un-Modele-Trois-Harnais-Python.ipynb) | Lire la trace d'un appel d'outil, diagnostiquer une erreur et évaluer le coût d'une tentative de réparation. | Recherche | [Les limites d'une reprise](#autour-de-04--les-limites-dune-reprise) |
 | 05 | [Reprise et révision d'une décision rejouée](AgentSystems-05-Reprise-Revision-Decision-Rejouee-Python.ipynb) | Constater qu'une recette rejouée ne convient plus, restreindre la croyance fautive, puis réparer le plan ou déclarer l'impossibilité. | Licence avancée | [La recette qui ne vaut plus](#autour-de-05--la-recette-qui-ne-vaut-plus) |
-| 06 | [Trois agents, une seule source](AgentSystems-06-Accord-Sources-Python.ipynb) | Comparer un accord sur cache commun à des sources indépendantes et chiffrer une vérification avec abstention. | Licence | [L'accord et ses sources](#autour-de-06--laccord-et-ses-sources) |
+| 06 | [Trois agents, une seule source](AgentSystems-06-Accord-Sources-Python.ipynb) | Comparer à prix égal quatre politiques de lecture et mesurer l'effet d'une panne commune. | Licence | [L'accord et ses sources](#autour-de-06--laccord-et-ses-sources) |
 
 ### Progression, prérequis et exercices
 
@@ -130,7 +130,7 @@ Le carnet confronte enfin ses résultats à des prévisions publiées avant le c
 
 ### Autour de 06 — L'accord et ses sources
 
-Trois agents consultent le même cache de stock : leur unanimité ne corrige pas une erreur commune. Le [carnet 06](AgentSystems-06-Accord-Sources-Python.ipynb) énumère les cas d'un modèle fini, compare cette situation à des sources conditionnellement indépendantes, puis chiffre un contrôle indépendant et l'abstention en cas de désaccord. Les coûts et l'indépendance sont des hypothèses explicites ; aucun appel à un modèle de langage n'est simulé comme réel.
+Trois agents consultent le même cache de stock : leur unanimité ne corrige pas une erreur commune. Le [carnet 06](AgentSystems-06-Accord-Sources-Python.ipynb) compare quatre politiques à prix égal, dont une troisième lecture uniquement en cas de désaccord. Il fait varier la probabilité d'une panne commune et confronte fréquence et fiabilité de l'unanimité. Les coûts et l'indépendance sont des hypothèses explicites ; aucun appel à un modèle de langage n'est simulé comme réel.
 
 ## Installation — Pratique
 
@@ -138,7 +138,7 @@ Trois agents consultent le même cache de stock : leur unanimité ne corrige pas
 - **03.** Prévoyez Python, `semantic-kernel` et `openai`. Le carnet attend le modèle `swift-1.5-27b` sur le service vLLM déclaré par `VLLM_BASE_URL` dans la [configuration GenAI](../../GenAI/.env.example), avec les droits d'accès nécessaires. La sonde initiale vérifie le service. Conservez les données synthétiques pour l'essai, car des extraits de segments sont transmis au modèle.
 - **04.** Ajoutez `httpx` et `matplotlib`. La capture utilise `qwen2.5:7b` sur Ollama à l'adresse `http://localhost:11434/v1`. Les variables `OLLAMA_BASE` et `OLLAMA_MODEL` permettent de changer la destination et le modèle. Le client emploie une clé factice adaptée au service local. Une API authentifiée demanderait aussi de modifier la configuration du client.
 - **05.** Python 3.10 ou plus et `matplotlib` pour la figure. Le carnet charge les primitives du 01 et le module `truth_maintenance.py` de la série ICT : lancez-le depuis son dossier, dans un clone complet du dépôt.
-- **06.** Python 3.10 ou plus ; bibliothèque standard seule, sans service de modèles.
+- **06.** Python 3.10 ou plus et `matplotlib` pour la figure ; aucun service de modèles n'est nécessaire pour le modèle fini.
 
 ### Jumeaux C# et Rust
 
