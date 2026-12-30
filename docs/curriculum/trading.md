@@ -20,9 +20,9 @@ Stratégies de trading algorithmique avec QuantConnect, pipeline ML (Transformer
 
 | Métrique | Valeur |
 |----------|--------|
-| Notebooks | 455 |
+| Notebooks | 466 |
 | PRODUCTION | 0 |
-| BETA | 438 |
+| BETA | 449 |
 | ALPHA | 17 |
 
 ## ML/AgentsDonnees (7 notebooks)
@@ -37,7 +37,50 @@ Stratégies de trading algorithmique avec QuantConnect, pipeline ML (Transformer
 | 6 | [Lab 6 - Anatomie de votre premier Agent d'IA](../../MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab6-First-Agent/AgD-06-First-Agent-Python.ipynb) | BETA | Non |
 | 7 | [Lab 7 - Votre premier Agent Analyste de Données](../../MyIA.AI.Notebooks/ML/AgentsDonnees/Day3-Data-Agents/Labs/Lab7-Data-Analysis-Agent/AgD-07-Data-Analysis-Agent-Python.ipynb) | BETA | Non |
 
-## ML/DataScienceWithAgents (102 notebooks)
+## ML/ApprentissageProfond (38 notebooks)
+
+| # | Notebook | Maturité | Exécutable |
+|---|----------|----------|------------|
+| 1 | [3.0 — Théorie de l'information : entropie, KL,…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-00-Theorie-Information-CSharp.ipynb) | BETA | Oui |
+| 2 | [3.0 — Théorie de l'information : entropie, KL,…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-00-Theorie-Information-Python.ipynb) | BETA | Oui |
+| 3 | [3.0b — Tenseurs : strides, vues et mémoire](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-00b-Tenseurs-Strides-Vues-CSharp.ipynb) | BETA | Oui |
+| 4 | [3.0b — Tenseurs : strides, vues et mémoire](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-00b-Tenseurs-Strides-Vues-Python.ipynb) | BETA | Oui |
+| 5 | [3.0c — Le neurone formel avant le MLP](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-00c-Le-Neurone-Formel-Python.ipynb) | BETA | Non |
+| 6 | [3.0c — Le neurone formel avant le MLP (version Rust)](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-00c-Le-Neurone-Formel-Rust.ipynb) | BETA | Non |
+| 7 | [3.1 — La rétropropagation : la chaîne des gradients à…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-01-Retropropagation-CSharp.ipynb) | BETA | Oui |
+| 8 | [3.1 — La rétropropagation : la chaîne des gradients à…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-01-Retropropagation-Python.ipynb) | BETA | Oui |
+| 9 | [3.2 — Les optimisateurs : de SGD à Adam, ce qui change…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-02-Optimisateurs-CSharp.ipynb) | BETA | Oui |
+| 10 | [3.2 — Les optimisateurs : de SGD à Adam, ce qui change…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-02-Optimisateurs-Python.ipynb) | BETA | Oui |
+| 11 | [3.3 — Régularisation : dropout, weight decay, early…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-03-Regularisation-Python.ipynb) | BETA | Oui |
+| 12 | [3.4 — Attention et Transformer from scratch : jusqu'au…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04-Attention-Transformer-From-Scratch-Python.ipynb) | BETA | Oui |
+| 13 | [3.4c — Mixture of Experts : router les jetons, croître…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04c-MoE-from-scratch-Python.ipynb) | BETA | Non |
+| 14 | [3.4d — Fourier features et biais spectral : quand le…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-CSharp.ipynb) | ALPHA | Oui |
+| 15 | [3.4d — Fourier features et biais spectral : quand le…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-Python.ipynb) | ALPHA | Oui |
+| 16 | [3.4e — Initialisations apprises : partir d'un point qui…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04e-Initialisations-Apprises-Python.ipynb) | ALPHA | Non |
+| 17 | [3.5 — Grokking et double descente : quand la…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb) | BETA | Oui |
+| 18 | [3.6 — Modèles génératifs : trois objectifs, trois…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-06-Modeles-Generatifs-Python.ipynb) | BETA | Oui |
+| 19 | [3.6b — Modèles génératifs en PyTorch : VAE, GAN et…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-06b-Modeles-Generatifs-PyTorch-Python.ipynb) | BETA | Oui |
+| 20 | [3.6c — Modèles génératifs par diffusion : DDPM *from…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-06c-Modeles-Generatifs-Diffusion-from-scratch-Python.ipynb) | BETA | Non |
+| 21 | [3.6d — Modèles génératifs : Score-SDE *from scratch*](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-06d-Modeles-Generatifs-Score-SDE-from-scratch-Python.ipynb) | BETA | Non |
+| 22 | [3.6e — Génération conditionnelle et *classifier-free…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-06e-Modeles-Generatifs-Conditionnels-from-scratch-Python.ipynb) | BETA | Non |
+| 23 | [3.6f — L'espace latent : ce que l'encodeur garde, ce…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-06f-Espace-Latent-Autoencodeur-Python.ipynb) | BETA | Non |
+| 24 | [3.7 — Distillation maître-élève : transférer le savoir,…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-07-Distillation-Maitre-Eleve-Python.ipynb) | BETA | Non |
+| 25 | [Représentations contrastives modernes — du skip-gram…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-08-Representations-Contrastives-Python.ipynb) | BETA | Oui |
+| 26 | [Accrétion C# from scratch — représentations…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-08a-Representations-Contrastives-From-Scratch-CSharp.ipynb) | BETA | Oui |
+| 27 | [3.8b — Comprendre l’effondrement des représentations…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-08b-JEPA-Collapse-Python.ipynb) | BETA | Non |
+| 28 | [3.9 — Quantization from scratch : formats flottants](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-09-Compression-Quantization-FP-Python.ipynb) | BETA | Oui |
+| 29 | [3.9b — Compression par élagage : le réseau amputé qui…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-09b-Compression-Pruning-from-scratch-Python.ipynb) | BETA | Non |
+| 30 | [3.9c — Pruning from scratch sur CPU : le compagnon…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-09c-Pruning-From-Scratch-Python.ipynb) | BETA | Non |
+| 31 | [3.9d — Quantification INT8 : calibration et falaise…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-09d-Quantization-INT8-Calibration-Python.ipynb) | BETA | Non |
+| 32 | [3.9e — Compression SOTA : quantization et élagage par…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-09e-Compression-SOTA-Python.ipynb) | BETA | Non |
+| 33 | [3.9g — Comparatif compression : from scratch (Bloc A)…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-09g-Compression-Comparatif-A-vs-B-Python.ipynb) | BETA | Non |
+| 34 | [3.10 — Le pendant SOTA : la bibliothèque diffusers…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-10-Modeles-Generatifs-Diffusion-SOTA-Python.ipynb) | BETA | Non |
+| 35 | [3.11 — Le budget mémoire d'un entraînement : quatre…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-11-Budget-Memoire-Entrainement-Python.ipynb) | BETA | Non |
+| 36 | [3.12 — Les collectives : l'anneau à la main contre…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-12-Les-Collectives-Python.ipynb) | BETA | Non |
+| 37 | [3.14 - Debogage d un entrainement qui tourne mais n…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-14-Debug-Entrainement-N-Apprend-Pas-Python.ipynb) | BETA | Oui |
+| 38 | [3.15 — Le réseau récurrent à la main : mémoire mesurée,…](../../MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-15-Reseau-Recurrent-a-la-Main-Python.ipynb) | BETA | Oui |
+
+## ML/DataScienceWithAgents (68 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
@@ -62,87 +105,53 @@ Stratégies de trading algorithmique avec QuantConnect, pipeline ML (Transformer
 | 19 | [2.2 — La descente de gradient : comment un modèle…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-CSharp.ipynb) | BETA | Oui |
 | 20 | [2.2 — La descente de gradient : comment un modèle…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb) | BETA | Oui |
 | 21 | [2.2 — La descente de gradient : comment un modèle…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Rust.ipynb) | BETA | Oui |
-| 22 | [2.3 — Régression linéaire et régression logistique](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb) | BETA | Oui |
-| 23 | [2.3 — Régression linéaire et régression logistique…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Rust.ipynb) | BETA | Oui |
-| 24 | [Naive Bayes génératif vs régression logistique…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-CSharp.ipynb) | BETA | Oui |
-| 25 | [Naive Bayes génératif vs régression logistique…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-Python.ipynb) | BETA | Oui |
-| 26 | [Naive Bayes génératif vs régression logistique…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-Rust.ipynb) | BETA | Oui |
-| 27 | [Régression en grande dimension — quand p > n : ridge,…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-CSharp.ipynb) | BETA | Oui |
-| 28 | [Régression en grande dimension — quand p > n : ridge,…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Python.ipynb) | BETA | Oui |
-| 29 | [2.3c — Régression en grande dimension : quand p > n…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Rust.ipynb) | BETA | Oui |
-| 30 | [Modèle gaussien, frontière LDA / QDA](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-CSharp.ipynb) | BETA | Oui |
-| 31 | [Modèle gaussien, frontière LDA / QDA](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-Python.ipynb) | BETA | Oui |
-| 32 | [Modèle gaussien, frontière LDA / QDA — version Rust](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-Rust.ipynb) | BETA | Oui |
-| 33 | [2.4 — Arbres de décision, forêts aléatoires et boosting](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb) | BETA | Oui |
-| 34 | [2.4 — Arbres de décision, forêts aléatoires et boosting…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Rust.ipynb) | BETA | Oui |
-| 35 | [2.4b — AdaBoost *from scratch* : booster des apprenants…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04b-AdaBoost-From-Scratch-Python.ipynb) | BETA | Oui |
-| 36 | [2.4b — AdaBoost *from scratch* : booster des apprenants…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04b-AdaBoost-From-Scratch-Rust.ipynb) | BETA | Oui |
-| 37 | [2.5 — Biais, variance, validation croisée et courbe ROC…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-CSharp.ipynb) | BETA | Oui |
-| 38 | [2.5 — Biais, variance, validation croisée et courbe ROC](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb) | BETA | Oui |
-| 39 | [2.5b — C# — Calibration des probabilités : reliability…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-CSharp.ipynb) | BETA | Oui |
-| 40 | [2.5b — Calibration des probabilités : reliability…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Python.ipynb) | BETA | Oui |
-| 41 | [2.5b — Calibration des probabilités : reliability…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Rust.ipynb) | BETA | Oui |
-| 42 | [2.5c — C# — Equite par sous-groupe : compromis…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-CSharp.ipynb) | BETA | Oui |
-| 43 | [2.5c — Equite par sous-groupe : compromis…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-Python.ipynb) | BETA | Oui |
-| 44 | [2.5d — Dérive de distribution au déploiement :…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05d-Derive-Distribution-Deploiement-Python.ipynb) | BETA | Oui |
-| 45 | [2.6 — Clustering (KMeans) et réduction de dimension…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Python.ipynb) | BETA | Oui |
-| 46 | [2.6 — Clustering (KMeans) et réduction de dimension…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Rust.ipynb) | BETA | Oui |
-| 47 | [2.7 — Modèles non paramétriques : SVM et k plus proches…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-CSharp.ipynb) | BETA | Non |
-| 48 | [2.7 — Modèles non paramétriques : SVM et k plus proches…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb) | BETA | Oui |
-| 49 | [2.7 — Modèles non paramétriques : SVM et k plus proches…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Rust.ipynb) | BETA | Oui |
-| 50 | [2.7b — SMO : SVM à marge souple, KKT et dualité](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07b-SMO-From-Scratch-CSharp.ipynb) | BETA | Oui |
-| 51 | [2.7b — SMO from scratch : SVM soft-margin, boucle…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07b-SMO-From-Scratch-Python.ipynb) | BETA | Oui |
-| 52 | [2.7c — LIBSVM sous l'interface SVC](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07c-SVM-SOTA-Comparison-CSharp.ipynb) | BETA | Oui |
-| 53 | [2.7c — SVM SOTA : LIBSVM sous le capot de…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07c-SVM-SOTA-Comparison-Python.ipynb) | BETA | Oui |
-| 54 | [2.8 — Théorie de l'apprentissage : PAC et dimension de…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb) | BETA | Oui |
-| 55 | [2.8c — Borne + Témoin extrémal + Concentration : le…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-CSharp.ipynb) | BETA | Oui |
-| 56 | [2.8c — Borne + Témoin extrémal + Concentration : ce que…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb) | BETA | Oui |
-| 57 | [Novikoff : la convergence du perceptron, démontrée et…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb) | BETA | Oui |
-| 58 | [2.9 — Grokking : la généralisation qui arrive en retard](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb) | BETA | Oui |
-| 59 | [2.9b — GenEFT : une théorie effective de la…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09b-GenEFT-Theorie-Effective-Python.ipynb) | BETA | Oui |
-| 60 | [2.9c — Grokking : le diagramme de phases](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09c-Grokking-Diagrammes-Phases-Python.ipynb) | BETA | Oui |
-| 61 | [2.9d — Features circulaires et hélice des nombres](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09d-Features-Circulaires-Helice-Nombres-Python.ipynb) | BETA | Non |
-| 62 | [2.9e — MIPS : du réseau au programme](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09e-MIPS-Extraction-Programme-Python.ipynb) | BETA | Non |
-| 63 | [2.9f - Théorie effective du grokking en Lean :…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09f-Grokking-Theorie-Effective-Lean.ipynb) | BETA | Oui |
-| 64 | [2.9g — La géométrie de la vérité : une direction dans…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb) | BETA | Non |
-| 65 | [2.9h — Le théorème de R02 à l'épreuve : checkpoints,…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09h-Grokking-Theoreme-Checkpoints-SAE-Python.ipynb) | BETA | Non |
-| 66 | [3.0b — Tenseurs : strides, vues et mémoire](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0b-Tenseurs-Strides-Vues-CSharp.ipynb) | BETA | Oui |
-| 67 | [3.0b — Tenseurs : strides, vues et mémoire](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0b-Tenseurs-Strides-Vues-Python.ipynb) | BETA | Oui |
-| 68 | [3.0c — Le neurone formel avant le MLP](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0c-Le-Neurone-Formel-Python.ipynb) | BETA | Non |
-| 69 | [3.0c — Le neurone formel avant le MLP (version Rust)](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.0c-Le-Neurone-Formel-Rust.ipynb) | BETA | Non |
-| 70 | [3.10 — Le pendant SOTA : la bibliothèque diffusers…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.10-Modeles-Generatifs-Diffusion-SOTA.ipynb) | BETA | Non |
-| 71 | [3.11 — Le budget mémoire d'un entraînement : quatre…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.11-Budget-Memoire-Entrainement.ipynb) | BETA | Non |
-| 72 | [3.12 — Les collectives : l'anneau à la main contre…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.12-Les-Collectives.ipynb) | BETA | Non |
-| 73 | [3.14 - Debogage d un entrainement qui tourne mais n…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.14-Debug-Entrainement-N-Apprend-Pas-Python.ipynb) | BETA | Oui |
-| 74 | [3.15 — Le réseau récurrent à la main : mémoire mesurée,…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.15-Reseau-Recurrent-a-la-Main.ipynb) | BETA | Oui |
-| 75 | [3.4 — Attention et Transformer from scratch : jusqu'au…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4-Attention-Transformer-From-Scratch.ipynb) | BETA | Oui |
-| 76 | [3.4c — Mixture of Experts : router les jetons, croître…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4c-MoE-from-scratch.ipynb) | BETA | Non |
-| 77 | [3.4d — Fourier features et biais spectral : quand le…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-CSharp.ipynb) | ALPHA | Oui |
-| 78 | [3.4d — Fourier features et biais spectral : quand le…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb) | ALPHA | Oui |
-| 79 | [3.4e — Initialisations apprises : partir d'un point qui…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4e-Initialisations-Apprises-Python.ipynb) | ALPHA | Non |
-| 80 | [3.6 — Modèles génératifs : trois objectifs, trois…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb) | BETA | Oui |
-| 81 | [3.6b — Modèles génératifs en PyTorch : VAE, GAN et…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6b-Modeles-Generatifs-PyTorch.ipynb) | BETA | Oui |
-| 82 | [3.6c — Modèles génératifs par diffusion : DDPM *from…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6c-Modeles-Generatifs-Diffusion-from-scratch.ipynb) | BETA | Non |
-| 83 | [3.6d — Modèles génératifs : Score-SDE *from scratch*](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6d-Modeles-Generatifs-Score-SDE-from-scratch.ipynb) | BETA | Non |
-| 84 | [3.6e — Génération conditionnelle et *classifier-free…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6e-Modeles-Generatifs-Conditionnels-from-scratch.ipynb) | BETA | Non |
-| 85 | [3.6f — L'espace latent : ce que l'encodeur garde, ce…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6f-Espace-Latent-Autoencodeur-Python.ipynb) | BETA | Non |
-| 86 | [3.7 — Distillation maître-élève : transférer le savoir,…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.7-Distillation-Maitre-Eleve.ipynb) | BETA | Non |
-| 87 | [3.9 — Quantization from scratch : formats flottants](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9-Compression-Quantization-FP.ipynb) | BETA | Oui |
-| 88 | [3.9b — Compression par élagage : le réseau amputé qui…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9b-Compression-Pruning-from-scratch.ipynb) | BETA | Non |
-| 89 | [3.9c — Pruning from scratch sur CPU : le compagnon…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9c-Pruning-From-Scratch.ipynb) | BETA | Non |
-| 90 | [3.9d — Quantification INT8 : calibration et falaise…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9d-Quantization-INT8-Calibration-Python.ipynb) | BETA | Non |
-| 91 | [3.9e — Compression SOTA : quantization et élagage par…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9e-Compression-SOTA.ipynb) | BETA | Non |
-| 92 | [3.9g — Comparatif compression : from scratch (Bloc A)…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.9g-Compression-Comparatif-A-vs-B.ipynb) | BETA | Non |
-| 93 | [3.0 — Théorie de l'information : entropie, KL,…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-00-Theorie-Information-CSharp.ipynb) | BETA | Oui |
-| 94 | [3.0 — Théorie de l'information : entropie, KL,…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-00-Theorie-Information-Python.ipynb) | BETA | Oui |
-| 95 | [3.1 — La rétropropagation : la chaîne des gradients à…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-01-Retropropagation-CSharp.ipynb) | BETA | Oui |
-| 96 | [3.1 — La rétropropagation : la chaîne des gradients à…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-01-Retropropagation-Python.ipynb) | BETA | Oui |
-| 97 | [3.2 — Les optimisateurs : de SGD à Adam, ce qui change…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-02-Optimisateurs-CSharp.ipynb) | BETA | Oui |
-| 98 | [3.2 — Les optimisateurs : de SGD à Adam, ce qui change…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-02-Optimisateurs-Python.ipynb) | BETA | Oui |
-| 99 | [3.3 — Régularisation : dropout, weight decay, early…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-03-Regularisation-Python.ipynb) | BETA | Oui |
-| 100 | [3.5 — Grokking et double descente : quand la…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-05-Phenomenes-de-Generalisation-Python.ipynb) | BETA | Oui |
-| 101 | [Représentations contrastives modernes — du skip-gram…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-08-Representations-Contrastives-Python.ipynb) | BETA | Oui |
-| 102 | [3.8b — Comprendre l’effondrement des représentations…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-08b-JEPA-Collapse-Python.ipynb) | BETA | Non |
+| 22 | [2.3 — Régression linéaire et régression logistique](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-CSharp.ipynb) | BETA | Oui |
+| 23 | [2.3 — Régression linéaire et régression logistique](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Python.ipynb) | BETA | Oui |
+| 24 | [2.3 — Régression linéaire et régression logistique…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03-Regression-lineaire-logistique-Rust.ipynb) | BETA | Oui |
+| 25 | [Naive Bayes génératif vs régression logistique…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-CSharp.ipynb) | BETA | Oui |
+| 26 | [Naive Bayes génératif vs régression logistique…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-Python.ipynb) | BETA | Oui |
+| 27 | [Naive Bayes génératif vs régression logistique…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03b-Naive-Bayes-Generatif-Rust.ipynb) | BETA | Oui |
+| 28 | [Régression en grande dimension — quand p > n : ridge,…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-CSharp.ipynb) | BETA | Oui |
+| 29 | [Régression en grande dimension — quand p > n : ridge,…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Python.ipynb) | BETA | Oui |
+| 30 | [2.3c — Régression en grande dimension : quand p > n…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03c-Regression-Grande-Dimension-Rust.ipynb) | BETA | Oui |
+| 31 | [Modèle gaussien, frontière LDA / QDA](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-CSharp.ipynb) | BETA | Oui |
+| 32 | [Modèle gaussien, frontière LDA / QDA](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-Python.ipynb) | BETA | Oui |
+| 33 | [Modèle gaussien, frontière LDA / QDA — version Rust](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-03d-Modele-Gaussien-LDA-QDA-Rust.ipynb) | BETA | Oui |
+| 34 | [2.4 — Arbres de décision, forêts aléatoires et boosting](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-CSharp.ipynb) | BETA | Oui |
+| 35 | [2.4 — Arbres de décision, forêts aléatoires et boosting](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb) | BETA | Oui |
+| 36 | [2.4 — Arbres de décision, forêts aléatoires et boosting…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Rust.ipynb) | BETA | Oui |
+| 37 | [2.4b — AdaBoost *from scratch* : booster des apprenants…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04b-AdaBoost-From-Scratch-CSharp.ipynb) | BETA | Oui |
+| 38 | [2.4b — AdaBoost *from scratch* : booster des apprenants…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04b-AdaBoost-From-Scratch-Python.ipynb) | BETA | Oui |
+| 39 | [2.4b — AdaBoost *from scratch* : booster des apprenants…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04b-AdaBoost-From-Scratch-Rust.ipynb) | BETA | Oui |
+| 40 | [2.5 — Biais, variance, validation croisée et courbe ROC…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-CSharp.ipynb) | BETA | Oui |
+| 41 | [2.5 — Biais, variance, validation croisée et courbe ROC](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb) | BETA | Oui |
+| 42 | [2.5b — C# — Calibration des probabilités : reliability…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-CSharp.ipynb) | BETA | Oui |
+| 43 | [2.5b — Calibration des probabilités : reliability…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Python.ipynb) | BETA | Oui |
+| 44 | [2.5b — Calibration des probabilités : reliability…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Rust.ipynb) | BETA | Oui |
+| 45 | [2.5c — C# — Equite par sous-groupe : compromis…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-CSharp.ipynb) | BETA | Oui |
+| 46 | [2.5c — Equite par sous-groupe : compromis…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-Python.ipynb) | BETA | Oui |
+| 47 | [2.5d — Dérive de distribution au déploiement :…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-05d-Derive-Distribution-Deploiement-Python.ipynb) | BETA | Oui |
+| 48 | [2.6 — Clustering (KMeans) et réduction de dimension…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Python.ipynb) | BETA | Oui |
+| 49 | [2.6 — Clustering (KMeans) et réduction de dimension…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Rust.ipynb) | BETA | Oui |
+| 50 | [2.7 — Modèles non paramétriques : SVM et k plus proches…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-CSharp.ipynb) | BETA | Oui |
+| 51 | [2.7 — Modèles non paramétriques : SVM et k plus proches…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb) | BETA | Oui |
+| 52 | [2.7 — Modèles non paramétriques : SVM et k plus proches…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Rust.ipynb) | BETA | Oui |
+| 53 | [2.7b — SMO : SVM à marge souple, KKT et dualité](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07b-SMO-From-Scratch-CSharp.ipynb) | BETA | Oui |
+| 54 | [2.7b — SMO from scratch : SVM soft-margin, boucle…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07b-SMO-From-Scratch-Python.ipynb) | BETA | Oui |
+| 55 | [2.7c — LIBSVM sous l'interface SVC](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07c-SVM-SOTA-Comparison-CSharp.ipynb) | BETA | Oui |
+| 56 | [2.7c — SVM SOTA : LIBSVM sous le capot de…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07c-SVM-SOTA-Comparison-Python.ipynb) | BETA | Oui |
+| 57 | [2.8 — Théorie de l'apprentissage : PAC et dimension de…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb) | BETA | Oui |
+| 58 | [2.8c — Borne + Témoin extrémal + Concentration : le…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-CSharp.ipynb) | BETA | Oui |
+| 59 | [2.8c — Borne + Témoin extrémal + Concentration : ce que…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb) | BETA | Oui |
+| 60 | [Novikoff : la convergence du perceptron, démontrée et…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb) | BETA | Oui |
+| 61 | [2.9 — Grokking : la généralisation qui arrive en retard](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb) | BETA | Oui |
+| 62 | [2.9b — GenEFT : une théorie effective de la…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09b-GenEFT-Theorie-Effective-Python.ipynb) | BETA | Oui |
+| 63 | [2.9c — Grokking : le diagramme de phases](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09c-Grokking-Diagrammes-Phases-Python.ipynb) | BETA | Oui |
+| 64 | [2.9d — Features circulaires et hélice des nombres](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09d-Features-Circulaires-Helice-Nombres-Python.ipynb) | BETA | Non |
+| 65 | [2.9e — MIPS : du réseau au programme](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09e-MIPS-Extraction-Programme-Python.ipynb) | BETA | Non |
+| 66 | [2.9f - Théorie effective du grokking en Lean :…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09f-Grokking-Theorie-Effective-Lean.ipynb) | BETA | Oui |
+| 67 | [2.9g — La géométrie de la vérité : une direction dans…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09g-Geometrie-de-la-Verite-Python.ipynb) | BETA | Non |
+| 68 | [2.9h — Le théorème de R02 à l'épreuve : checkpoints,…](../../MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09h-Grokking-Theoreme-Checkpoints-SAE-Python.ipynb) | BETA | Non |
 
 ## ML/ML.Net (31 notebooks)
 
@@ -199,43 +208,45 @@ Stratégies de trading algorithmique avec QuantConnect, pipeline ML (Transformer
 | 13 | [Lab 16: Data Science Agent avec GCP BigQuery](../../MyIA.AI.Notebooks/ML/OrchestrationAgents/Day7-Production/OA-16-Data-Science-Agent-Python.ipynb) | BETA | Oui |
 | 14 | [Lab 17: Projet Final - Pipeline DS-STAR Complet](../../MyIA.AI.Notebooks/ML/OrchestrationAgents/Day7-Production/OA-17-Final-Project-Python.ipynb) | BETA | Oui |
 
-## ML/PythonDonnees (12 notebooks)
+## ML/PythonDonnees (14 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
 | 1 | [1.1 - Python pour la Data Science](../../MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-01-Python_pour_la_Data_Science-CSharp.ipynb) | BETA | Oui |
 | 2 | [1.1 - Python pour la Data Science](../../MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-01-Python_pour_la_Data_Science-Python.ipynb) | BETA | Oui |
-| 3 | [1.2 - Manipulation de Données avec NumPy](../../MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-02-Manipulation_de_Donnees_avec_NumPy-CSharp.ipynb) | BETA | Oui |
-| 4 | [1.2 - Manipulation de Données avec NumPy](../../MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb) | BETA | Oui |
-| 5 | [1.3 - Analyse de données avec Pandas (C#)](../../MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-03-Analyse_de_Donnees_avec_Pandas-CSharp.ipynb) | BETA | Oui |
-| 6 | [1.3 - Analyse de donnees avec Pandas (C# from scratch)](../../MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-03-Analyse_de_Donnees_avec_Pandas-From-Scratch-CSharp.ipynb) | BETA | Oui |
-| 7 | [1.3 - Analyse de Données avec Pandas](../../MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb) | BETA | Oui |
-| 8 | [1.4 - Visualisation : Matplotlib puis Seaborn](../../MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb) | BETA | Oui |
-| 9 | [1.5 - Exploration et nettoyage de données réelles](../../MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb) | BETA | Oui |
-| 10 | [1.5 - Exploration et nettoyage de données réelles](../../MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb) | BETA | Oui |
-| 11 | [1.6 — Statistiques descriptives en C#](../../MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-06-Statistiques_Descriptives-CSharp.ipynb) | BETA | Oui |
-| 12 | [1.6 - Statistiques descriptives](../../MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-06-Statistiques_Descriptives-Python.ipynb) | BETA | Oui |
+| 3 | [1.1 - Python pour la Data Science](../../MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-01-Python_pour_la_Data_Science-Rust.ipynb) | BETA | Oui |
+| 4 | [1.2 - Manipulation de Données avec NumPy](../../MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-02-Manipulation_de_Donnees_avec_NumPy-CSharp.ipynb) | BETA | Oui |
+| 5 | [1.2 - Manipulation de Données avec NumPy](../../MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb) | BETA | Oui |
+| 6 | [1.3 - Analyse de données avec Pandas (C#)](../../MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-03-Analyse_de_Donnees_avec_Pandas-CSharp.ipynb) | BETA | Oui |
+| 7 | [1.3 - Analyse de donnees avec Pandas (C# from scratch)](../../MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-03-Analyse_de_Donnees_avec_Pandas-From-Scratch-CSharp.ipynb) | BETA | Oui |
+| 8 | [1.3 - Analyse de Données avec Pandas](../../MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb) | BETA | Oui |
+| 9 | [1.4 - Visualisation : écrire sa boîte à outils de tracé…](../../MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb) | BETA | Oui |
+| 10 | [1.4 - Visualisation : Matplotlib puis Seaborn](../../MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb) | BETA | Oui |
+| 11 | [1.5 - Exploration et nettoyage de données réelles](../../MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-CSharp.ipynb) | BETA | Oui |
+| 12 | [1.5 - Exploration et nettoyage de données réelles](../../MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-05-Exploration_Nettoyage_Donnees_Reelles-Python.ipynb) | BETA | Oui |
+| 13 | [1.6 — Statistiques descriptives en C#](../../MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-06-Statistiques_Descriptives-CSharp.ipynb) | BETA | Oui |
+| 14 | [1.6 - Statistiques descriptives](../../MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-06-Statistiques_Descriptives-Python.ipynb) | BETA | Oui |
 
 ## ML/Vision (20 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
-| 1 | [Le gradient qui s'évanouit, le gradient qui survit :…](../../MyIA.AI.Notebooks/ML/Vision/CV-02b-Lean-GradientFlow-Vanishing-Lean.ipynb) | BETA | Oui |
-| 2 | [4.4 — Détection d'objets from scratch : la grille…](../../MyIA.AI.Notebooks/ML/Vision/CV-04-Detection-Anchor-From-Scratch-Python.ipynb) | BETA | Non |
-| 3 | [4.5 — Détection SOTA : fine-tuner torchvision plutôt…](../../MyIA.AI.Notebooks/ML/Vision/CV-05-Detection-SOTA-Torchvision-Python.ipynb) | BETA | Non |
-| 4 | [4.5b — Détection SOTA : YOLO sous ultralytics, la…](../../MyIA.AI.Notebooks/ML/Vision/CV-05b-Detection-SOTA-Ultralytics-Python.ipynb) | BETA | Non |
-| 5 | [4.5d — Détection SOTA : un second wrapper, LibreYOLO,…](../../MyIA.AI.Notebooks/ML/Vision/CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb) | BETA | Non |
-| 6 | [4.6b — Détection SOTA : le renversement — le camouflage…](../../MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb) | BETA | Non |
-| 7 | [4.6c — Du patch collé au vêtement porté : le dazzle…](../../MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb) | BETA | Non |
-| 8 | [4.1 — Le neurone convolutif from scratch : kernel C#,…](../../MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-CSharp.ipynb) | BETA | Oui |
-| 9 | [4.1 — Le neurone convolutif from scratch : kernel…](../../MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb) | BETA | Oui |
-| 10 | [4.1 — Le neurone convolutif from scratch : kernel…](../../MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-Rust.ipynb) | BETA | Oui |
-| 11 | [4.2 — ConvNet profonde : pourquoi les résiduelles](../../MyIA.AI.Notebooks/ML/Vision/CV-02-ConvNet-Profonde-Residuelles-Python.ipynb) | BETA | Non |
-| 12 | [4.3 — Transfer learning : réutiliser un ResNet18…](../../MyIA.AI.Notebooks/ML/Vision/CV-03-TransferLearning-ResNet-Python.ipynb) | BETA | Non |
-| 13 | [4.4b — Détection d'objets anchor-free : le renversement…](../../MyIA.AI.Notebooks/ML/Vision/CV-04b-Detection-AnchorFree-From-Scratch-Python.ipynb) | BETA | Non |
-| 14 | [4.4c — Détection d'objets from scratch : la Focal Loss](../../MyIA.AI.Notebooks/ML/Vision/CV-04c-Detection-FocalLoss-From-Scratch-Python.ipynb) | BETA | Non |
-| 15 | [4.5c — Bench yolov5nu sur le terrain du 4.4 (chunk 2/3,…](../../MyIA.AI.Notebooks/ML/Vision/CV-05c-YOLOv5-Bench-Ultralytics-Python.ipynb) | BETA | Non |
-| 16 | [4.6 — Détection SOTA : YOLO sous ultralytics, scènes…](../../MyIA.AI.Notebooks/ML/Vision/CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb) | BETA | Non |
+| 1 | [4.1 — Le neurone convolutif from scratch : kernel C#,…](../../MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-CSharp.ipynb) | BETA | Oui |
+| 2 | [4.1 — Le neurone convolutif from scratch : kernel…](../../MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-Python.ipynb) | BETA | Oui |
+| 3 | [4.1 — Le neurone convolutif from scratch : kernel…](../../MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-Rust.ipynb) | BETA | Oui |
+| 4 | [4.2 — ConvNet profonde : pourquoi les résiduelles](../../MyIA.AI.Notebooks/ML/Vision/CV-02-ConvNet-Profonde-Residuelles-Python.ipynb) | BETA | Non |
+| 5 | [Le gradient qui s'évanouit, le gradient qui survit :…](../../MyIA.AI.Notebooks/ML/Vision/CV-02b-Lean-GradientFlow-Vanishing-Lean.ipynb) | BETA | Oui |
+| 6 | [4.3 — Transfer learning : réutiliser un ResNet18…](../../MyIA.AI.Notebooks/ML/Vision/CV-03-TransferLearning-ResNet-Python.ipynb) | BETA | Non |
+| 7 | [4.4 — Détection d'objets from scratch : la grille…](../../MyIA.AI.Notebooks/ML/Vision/CV-04-Detection-Anchor-From-Scratch-Python.ipynb) | BETA | Non |
+| 8 | [4.4b — Détection d'objets anchor-free : le renversement…](../../MyIA.AI.Notebooks/ML/Vision/CV-04b-Detection-AnchorFree-From-Scratch-Python.ipynb) | BETA | Non |
+| 9 | [4.4c — Détection d'objets from scratch : la Focal Loss](../../MyIA.AI.Notebooks/ML/Vision/CV-04c-Detection-FocalLoss-From-Scratch-Python.ipynb) | BETA | Non |
+| 10 | [4.5 — Détection SOTA : fine-tuner torchvision plutôt…](../../MyIA.AI.Notebooks/ML/Vision/CV-05-Detection-SOTA-Torchvision-Python.ipynb) | BETA | Non |
+| 11 | [4.5b — Détection SOTA : YOLO sous ultralytics, la…](../../MyIA.AI.Notebooks/ML/Vision/CV-05b-Detection-SOTA-Ultralytics-Python.ipynb) | BETA | Non |
+| 12 | [4.5c — Bench yolov5nu sur le terrain du 4.4 (chunk 2/3,…](../../MyIA.AI.Notebooks/ML/Vision/CV-05c-YOLOv5-Bench-Ultralytics-Python.ipynb) | BETA | Non |
+| 13 | [4.5d — Détection SOTA : un second wrapper, LibreYOLO,…](../../MyIA.AI.Notebooks/ML/Vision/CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb) | BETA | Non |
+| 14 | [4.6 — Détection SOTA : YOLO sous ultralytics, scènes…](../../MyIA.AI.Notebooks/ML/Vision/CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb) | BETA | Non |
+| 15 | [4.6b — Détection SOTA : le renversement — le camouflage…](../../MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb) | BETA | Non |
+| 16 | [4.6c — Du patch collé au vêtement porté : le dazzle…](../../MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb) | BETA | Non |
 | 17 | [WS-00c — Scattering 2D *from scratch* : le module rend…](../../MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00c-Scattering-from-scratch-Python.ipynb) | BETA | Oui |
 | 18 | [WS-00d — Scattering 1D *from scratch* : le module rend…](../../MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00d-Scattering-1D-from-scratch-Python.ipynb) | BETA | Oui |
 | 19 | [WS-02 — Scattering SOTA : kymatio contre le moteur…](../../MyIA.AI.Notebooks/ML/Vision/Scattering/WS-02-Scattering-SOTA-Python.ipynb) | BETA | Non |
@@ -278,7 +289,7 @@ Stratégies de trading algorithmique avec QuantConnect, pipeline ML (Transformer
 | 25 | [Quotients, fibres et recollement : ce qui survit à la…](../../MyIA.AI.Notebooks/Probas/Applications/Quotients-01-Fibres-Recollement-Rust.ipynb) | BETA | Oui |
 | 26 | [Le Framework Rational Speech Act (RSA)](../../MyIA.AI.Notebooks/Probas/Applications/RSA-01-Rational-Speech-Act-Python.ipynb) | BETA | Oui |
 
-## Probas/Causalite (17 notebooks)
+## Probas/Causalite (18 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
@@ -291,53 +302,57 @@ Stratégies de trading algorithmique avec QuantConnect, pipeline ML (Transformer
 | 7 | [Causalite-03 — Le contrefactuel individuel : quand…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-03-DoWhy-Contrefactuel-Individuel-Python.ipynb) | BETA | Oui |
 | 8 | [Causalite-04 — La découverte de structure : le graphe…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-04-DoWhy-Decouverte-Structure-Python.ipynb) | BETA | Oui |
 | 9 | [Causalite-04b — Apprentissage de la représentation…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-04b-Apprentissage-Representation-Causale-Python.ipynb) | BETA | Oui |
-| 10 | [Causalite-05 — Le confondeur non observé : sensibilité,…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-05-DoWhy-Sensibilite-Confondeur-Python.ipynb) | BETA | Oui |
-| 11 | [Causalite-06 — Méthodes quasi-expérimentales —…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-06-Quasi-Experimentales-CSharp.ipynb) | BETA | Oui |
-| 12 | [Causalite-06 — Méthodes quasi-expérimentales —…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-06-Quasi-Experimentales-Python.ipynb) | BETA | Oui |
-| 13 | [Causalite-07 — L'instrument faible : quand le pipeline…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-07-DoWhy-Instrument-Faible-Python.ipynb) | BETA | Oui |
-| 14 | [Équité causale — Décomposer la discrimination :…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-08-Equite-Causale-Python.ipynb) | BETA | Oui |
-| 15 | [Causalite-09 — Émuler un essai ciblé : confounding…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-09-Hernan-Emulation-Essai-Cible-Python.ipynb) | BETA | Oui |
-| 16 | [Causalite-10 — Automated Social Science : des agents…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-10-Science-Sociale-Automatisee-Python.ipynb) | BETA | Non |
-| 17 | [Causalite-10b — Effets de traitement individuels :…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-10b-ML-CATE-CFRNet-TARNet-Python.ipynb) | BETA | Oui |
+| 10 | [Causalite-04c — Apprendre dans le sens de la cause ou à…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-04c-Apprentissage-Causal-Anticausal-Python.ipynb) | BETA | Oui |
+| 11 | [Causalite-05 — Le confondeur non observé : sensibilité,…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-05-DoWhy-Sensibilite-Confondeur-Python.ipynb) | BETA | Oui |
+| 12 | [Causalite-06 — Méthodes quasi-expérimentales —…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-06-Quasi-Experimentales-CSharp.ipynb) | BETA | Oui |
+| 13 | [Causalite-06 — Méthodes quasi-expérimentales —…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-06-Quasi-Experimentales-Python.ipynb) | BETA | Oui |
+| 14 | [Causalite-07 — L'instrument faible : quand le pipeline…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-07-DoWhy-Instrument-Faible-Python.ipynb) | BETA | Oui |
+| 15 | [Équité causale — Décomposer la discrimination :…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-08-Equite-Causale-Python.ipynb) | BETA | Oui |
+| 16 | [Causalite-09 — Émuler un essai ciblé : confounding…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-09-Hernan-Emulation-Essai-Cible-Python.ipynb) | BETA | Oui |
+| 17 | [Causalite-10 — Automated Social Science : des agents…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-10-Science-Sociale-Automatisee-Python.ipynb) | BETA | Non |
+| 18 | [Causalite-10b — Effets de traitement individuels :…](../../MyIA.AI.Notebooks/Probas/Causalite/Causalite-10b-ML-CATE-CFRNet-TARNet-Python.ipynb) | BETA | Oui |
 
-## Probas/DecisionTheory (34 notebooks)
+## Probas/DecisionTheory (37 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
 | 1 | [Actuariat-01 — Du risque à la prime en C#](../../MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement-CSharp.ipynb) | BETA | Oui |
 | 2 | [Actuariat-01 : Du risque à la prime — prime pure,…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement-Python.ipynb) | BETA | Oui |
-| 3 | [Actuariat-02 — Fréquence × sévérité hiérarchique en C#](../../MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique-CSharp.ipynb) | BETA | Oui |
-| 4 | [Actuariat-02 — Fréquence × sévérité hiérarchique : le…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique-Python.ipynb) | BETA | Oui |
-| 5 | [Actuariat-03 — Crédibilité actuarielle de…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-03-Actuarial-Credibility-CSharp.ipynb) | BETA | Oui |
-| 6 | [Actuariat-03 — Crédibilité actuarielle de…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-03-Actuarial-Credibility-Python.ipynb) | BETA | Oui |
-| 7 | [Actuariat-04 : Ruine et capital — le processus de…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-04-Ruine-Lundberg-Python.ipynb) | BETA | Oui |
-| 8 | [Actuariat-05 — Valeur de l'information en souscription](../../MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb) | BETA | Oui |
-| 9 | [DecInfer-01-Utility-Foundations-CSharp : Axiomes et…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb) | BETA | Oui |
-| 10 | [DecInfer-01b-Théorème de représentation de von…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb) | BETA | Oui |
-| 11 | [DecInfer-01c-Coherence-Lean : Dutch Book et bornes de…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01c-Coherence-Lean.ipynb) | BETA | Oui |
-| 12 | [DecInfer-02-Utility-Money-CSharp : Utilite de l'Argent…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb) | BETA | Oui |
-| 13 | [DecInfer-03-Multi-Attribute-CSharp : Utilite…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb) | BETA | Oui |
-| 14 | [DecInfer-04-Decision-Networks-CSharp : Réseaux de…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb) | BETA | Oui |
-| 15 | [DecInfer-05-Value-Information-CSharp : Valeur de…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb) | BETA | Oui |
-| 16 | [DecInfer-06-Expert-Systems-CSharp : Decisions Robustes…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb) | BETA | Oui |
-| 17 | [DecInfer-07-Sequential-CSharp : MDPs, Bandits et POMDPs](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb) | BETA | Oui |
-| 18 | [DecInfer-07b-Preuves formelles — Indice de Gittins](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb) | BETA | Oui |
-| 19 | [DecInfer-08-Thompson-Sampling-CSharp : Bandits…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb) | BETA | Oui |
-| 20 | [DecPyMC-01-Utility-Foundations-Python : Axiomes et…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb) | BETA | Oui |
-| 21 | [DecPyMC-02-Utility-Money-Python : Utilite de l'Argent…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb) | BETA | Oui |
-| 22 | [DecPyMC-03-Multi-Attribute-Python : Utilite…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb) | BETA | Oui |
-| 23 | [DecPyMC-04-Decision-Networks-Python : Réseaux de…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb) | BETA | Oui |
-| 24 | [DecPyMC-05-Valeur de l'Information](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb) | ALPHA | Oui |
-| 25 | [DecPyMC-06-Expert-Systems-CSharp](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-CSharp.ipynb) | BETA | Oui |
-| 26 | [DecPyMC-06-Systèmes Experts et Decisions Robustes](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb) | BETA | Oui |
-| 27 | [DecPyMC-07 - MDPs, planification et controle](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb) | BETA | Oui |
-| 28 | [DecPyMC-07 - MDPs, planification et controle](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Rust.ipynb) | BETA | Oui |
-| 29 | [DecPyMC-07b - Bandits multi-bras, indice de Gittins et…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb) | BETA | Oui |
-| 30 | [DecPyMC-07c - POMDPs, belief states et diagnostics…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb) | BETA | Oui |
-| 31 | [DecPyMC-08 : Capstone — la sous-série Actuariat…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-08-Actuariat-Capstone-CSharp.ipynb) | BETA | Oui |
-| 32 | [DecPyMC-08 : Capstone — la sous-série Actuariat](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-08-Actuariat-Capstone-Python.ipynb) | BETA | Oui |
-| 33 | [Règles de décision : EDT, CDT, CCDT et la lignée UDT](../../MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01-EDT-CDT-CCDT-UDT-Python.ipynb) | BETA | Oui |
-| 34 | [ReglesDeDecision-01b — Théories de la décision face à…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) | BETA | Oui |
+| 3 | [Actuariat-01 : Du risque à la prime — prime pure,…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-01-Prime-Pure-Chargement-Rust.ipynb) | BETA | Oui |
+| 4 | [Actuariat-02 — Fréquence × sévérité hiérarchique en C#](../../MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique-CSharp.ipynb) | BETA | Oui |
+| 5 | [Actuariat-02 — Fréquence × sévérité hiérarchique : le…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique-Python.ipynb) | BETA | Oui |
+| 6 | [Actuariat-02 — Fréquence × sévérité hiérarchique : le…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-02-Freq-Sev-Hierarchique-Rust.ipynb) | BETA | Oui |
+| 7 | [Actuariat-03 — Crédibilité actuarielle de…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-03-Actuarial-Credibility-CSharp.ipynb) | BETA | Oui |
+| 8 | [Actuariat-03 — Crédibilité actuarielle de…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-03-Actuarial-Credibility-Python.ipynb) | BETA | Oui |
+| 9 | [Actuariat-03 — Crédibilité actuarielle de…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-03-Actuarial-Credibility-Rust.ipynb) | BETA | Oui |
+| 10 | [Actuariat-04 : Ruine et capital — le processus de…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-04-Ruine-Lundberg-Python.ipynb) | BETA | Oui |
+| 11 | [Actuariat-05 — Valeur de l'information en souscription](../../MyIA.AI.Notebooks/Probas/DecisionTheory/Actuariat/Actuariat-05-Valeur-Info-Souscription-Python.ipynb) | BETA | Oui |
+| 12 | [DecInfer-01-Utility-Foundations-CSharp : Axiomes et…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01-Utility-Foundations-CSharp.ipynb) | BETA | Oui |
+| 13 | [DecInfer-01b-Théorème de représentation de von…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01b-ExpectedUtility-Lean.ipynb) | BETA | Oui |
+| 14 | [DecInfer-01c-Coherence-Lean : Dutch Book et bornes de…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-01c-Coherence-Lean.ipynb) | BETA | Oui |
+| 15 | [DecInfer-02-Utility-Money-CSharp : Utilite de l'Argent…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-02-Utility-Money-CSharp.ipynb) | BETA | Oui |
+| 16 | [DecInfer-03-Multi-Attribute-CSharp : Utilite…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-03-Multi-Attribute-CSharp.ipynb) | BETA | Oui |
+| 17 | [DecInfer-04-Decision-Networks-CSharp : Réseaux de…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb) | BETA | Oui |
+| 18 | [DecInfer-05-Value-Information-CSharp : Valeur de…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb) | BETA | Oui |
+| 19 | [DecInfer-06-Expert-Systems-CSharp : Decisions Robustes…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb) | BETA | Oui |
+| 20 | [DecInfer-07-Sequential-CSharp : MDPs, Bandits et POMDPs](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb) | BETA | Oui |
+| 21 | [DecInfer-07b-Preuves formelles — Indice de Gittins](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb) | BETA | Oui |
+| 22 | [DecInfer-08-Thompson-Sampling-CSharp : Bandits…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb) | BETA | Oui |
+| 23 | [DecPyMC-01-Utility-Foundations-Python : Axiomes et…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-01-Utility-Foundations-Python.ipynb) | BETA | Oui |
+| 24 | [DecPyMC-02-Utility-Money-Python : Utilite de l'Argent…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python.ipynb) | BETA | Oui |
+| 25 | [DecPyMC-03-Multi-Attribute-Python : Utilite…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-03-Multi-Attribute-Python.ipynb) | BETA | Oui |
+| 26 | [DecPyMC-04-Decision-Networks-Python : Réseaux de…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb) | BETA | Oui |
+| 27 | [DecPyMC-05-Valeur de l'Information](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb) | ALPHA | Oui |
+| 28 | [DecPyMC-06-Expert-Systems-CSharp](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-CSharp.ipynb) | BETA | Oui |
+| 29 | [DecPyMC-06-Systèmes Experts et Decisions Robustes](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb) | BETA | Oui |
+| 30 | [DecPyMC-07 - MDPs, planification et controle](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb) | BETA | Oui |
+| 31 | [DecPyMC-07 - MDPs, planification et controle](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Rust.ipynb) | BETA | Oui |
+| 32 | [DecPyMC-07b - Bandits multi-bras, indice de Gittins et…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb) | BETA | Oui |
+| 33 | [DecPyMC-07c - POMDPs, belief states et diagnostics…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb) | BETA | Oui |
+| 34 | [DecPyMC-08 : Capstone — la sous-série Actuariat…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-08-Actuariat-Capstone-CSharp.ipynb) | BETA | Oui |
+| 35 | [DecPyMC-08 : Capstone — la sous-série Actuariat](../../MyIA.AI.Notebooks/Probas/DecisionTheory/DecPyMC/DecPyMC-08-Actuariat-Capstone-Python.ipynb) | BETA | Oui |
+| 36 | [Règles de décision : EDT, CDT, CCDT et la lignée UDT](../../MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01-EDT-CDT-CCDT-UDT-Python.ipynb) | BETA | Oui |
+| 37 | [ReglesDeDecision-01b — Théories de la décision face à…](../../MyIA.AI.Notebooks/Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) | BETA | Oui |
 
 ## Probas/Fondations (7 notebooks)
 
@@ -365,7 +380,7 @@ Stratégies de trading algorithmique avec QuantConnect, pipeline ML (Transformer
 | 8 | [Infer-06-Skills-IRT-CSharp : Évaluation de Competences…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-06-Skills-IRT-CSharp.ipynb) | BETA | Oui |
 | 9 | [Infer-07-TrueSkill-CSharp : Système de Classement et…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-07-TrueSkill-CSharp.ipynb) | BETA | Oui |
 | 10 | [Infer-07b-TrueSkill-Formules-Fermees : la mise a jour…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb) | BETA | Oui |
-| 11 | [Infer.NET 07b (Python) — TrueSkill : formules fermées,…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb) | BETA | Non |
+| 11 | [Infer.NET 07b (Python) — TrueSkill : formules fermées,…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-07b-TrueSkill-Formules-Fermees-Python.ipynb) | BETA | Oui |
 | 12 | [Infer-08-Classification-CSharp : Classification…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-08-Classification-CSharp.ipynb) | BETA | Oui |
 | 13 | [Infer-09-Model-Sélection : Sélection et Comparaison de…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-09-Model-Selection-CSharp.ipynb) | BETA | Oui |
 | 14 | [Infer-10-Topic-Models-CSharp : Latent Dirichlet…](../../MyIA.AI.Notebooks/Probas/Infer/Infer-10-Topic-Models-CSharp.ipynb) | BETA | Oui |
@@ -430,7 +445,7 @@ Stratégies de trading algorithmique avec QuantConnect, pipeline ML (Transformer
 | 13 | [M11e - Ensemble HAR-Kelly : la dilution confirmee (3e…](../../MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-14-M11e-Ensemble-Research-Python.ipynb) | BETA | Non |
 | 14 | [M12 - HAR-RV-J : Décomposition de sauts…](../../MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-15-M12-HAR-RV-J-Research-Python.ipynb) | BETA | Non |
 
-## QuantConnect/Python (58 notebooks)
+## QuantConnect/Python (59 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
@@ -438,31 +453,31 @@ Stratégies de trading algorithmique avec QuantConnect, pipeline ML (Transformer
 | 2 | [Objectifs d'Apprentissage](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-04-Research-Workflow-Python.ipynb) | BETA | Non |
 | 3 | [QC-Py-05b - F-Score de Piotroski : l'article, le…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-05b-FScore-Piotroski-Python.ipynb) | BETA | Non |
 | 4 | [QC-Py-14b - Liquidité et coûts d'exécution : ce que le…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14b-Liquidity-Execution-Costs-Python.ipynb) | BETA | Non |
-| 5 | [QC-Py-18 - Feature Engineering pour Machine Learning…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-18-ML-Features-Engineering-Python.ipynb) | BETA | Non |
-| 6 | [Objectifs d'Apprentissage](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-19-ML-Supervised-Classification-Python.ipynb) | ALPHA | Non |
-| 7 | [Objectifs d'Apprentissage](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-20-ML-Regression-Prediction-Python.ipynb) | BETA | Non |
-| 8 | [QC-Py-20c - Régression : l'ancrage canonique, mesuré](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-20c-Regression-Canonical-Anchoring-Python.ipynb) | BETA | Non |
-| 9 | [QC-Py-21 - Portfolio Optimization avec Machine Learning](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-21-Portfolio-Optimization-ML-Python.ipynb) | BETA | Non |
-| 10 | [Objectifs d'Apprentissage](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-22-Deep-Learning-LSTM-Python.ipynb) | BETA | Non |
-| 11 | [QC-Py-22c — Le classement dépend-il du substrat ?](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-22c-Regime-Substrates-Python.ipynb) | BETA | Non |
-| 12 | [QC-Py-23b - PatchTST et iTransformer pour Prevision…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-23b-PatchTST-iTransformer-Python.ipynb) | BETA | Non |
-| 13 | [QC-Py-23c — Modèles de fondation pour séries…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-23c-TimesFM-Foundation-Models-Python.ipynb) | BETA | Non |
-| 14 | [QC-Py-28b - Macro et régimes : du cycle économique au…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-28b-Macro-Cycle-Regimes-Python.ipynb) | BETA | Non |
-| 15 | [QC-Py-28c - Prétraitement de facteurs pour la détection…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-28c-Factor-Preprocessing-Regime-Python.ipynb) | BETA | Non |
-| 16 | [QC-Py-29 - Valorisation d'un dérivé : trois moteurs, un…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-29-Derivatives-Valuation-Python.ipynb) | BETA | Non |
-| 17 | [QC-Py-30 - LSTM Training Multi-Asset (GPU)](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-30-LSTM-Training-Python.ipynb) | BETA | Non |
-| 18 | [QC-Py-31 - Transformer Encoder Multi-Asset (GPU)](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-31-Transformer-Training-Python.ipynb) | BETA | Non |
-| 19 | [QC-Py-32 - Reinforcement Learning DQN pour le Trading](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-32-RL-DQN-Trading-Python.ipynb) | BETA | Non |
-| 20 | [QC-Py-33 - Reinforcement Learning PPO pour le Trading](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-33-RL-PPO-Trading-Python.ipynb) | BETA | Non |
-| 21 | [QC-Py-34 - SAC et A2C : Comparaison d'Agents RL pour le…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-34-RL-SAC-A2C-Trading-Python.ipynb) | BETA | Non |
-| 22 | [QC-Py-35 - Reinforcement Learning pour la Construction…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-35-RL-Portfolio-Construction-Python.ipynb) | BETA | Non |
-| 23 | [QC-Py-27b : Paper Trading Binance - Mean Reversion…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-27b-PaperTrading-Binance-Python.ipynb) | BETA | Non |
-| 24 | [QC-Py-27c : Paper Trading IBKR - SP500 Momentum](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-27c-PaperTrading-IBKR-Python.ipynb) | BETA | Non |
-| 25 | [QC-Py-24b — Données financières synthétiques par…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-24b-Diffusion-Series-Synthetiques-Python.ipynb) | BETA | Non |
-| 26 | [QC-Py-26c — Agent de trading multi-LLM : analystes,…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26c-Agent-Trading-Multi-LLM-Python.ipynb) | BETA | Non |
-| 27 | [QC-Py-26d — Noyau de risque déterministe : stops,…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26d-Noyau-Risque-Deterministe-Python.ipynb) | BETA | Non |
-| 28 | [QC-Py-26e — FinanceBench : étalon externe pour les LLM…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26e-External-Etalon-FinanceBench-Python.ipynb) | ALPHA | Non |
-| 29 | [QC-Py-14c — Écologie de marché : que devient une…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14c-Ecologie-Marche-Python.ipynb) | ALPHA | Non |
+| 5 | [QC-Py-14c — Écologie de marché : que devient une…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-14c-Ecologie-Marche-Python.ipynb) | ALPHA | Non |
+| 6 | [QC-Py-18 - Feature Engineering pour Machine Learning…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-18-ML-Features-Engineering-Python.ipynb) | BETA | Non |
+| 7 | [Objectifs d'Apprentissage](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-19-ML-Supervised-Classification-Python.ipynb) | ALPHA | Non |
+| 8 | [Objectifs d'Apprentissage](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-20-ML-Regression-Prediction-Python.ipynb) | BETA | Non |
+| 9 | [QC-Py-20c - Régression : l'ancrage canonique, mesuré](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-20c-Regression-Canonical-Anchoring-Python.ipynb) | BETA | Non |
+| 10 | [QC-Py-21 - Portfolio Optimization avec Machine Learning](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-21-Portfolio-Optimization-ML-Python.ipynb) | BETA | Non |
+| 11 | [Objectifs d'Apprentissage](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-22-Deep-Learning-LSTM-Python.ipynb) | BETA | Non |
+| 12 | [QC-Py-22c — Le classement dépend-il du substrat ?](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-22c-Regime-Substrates-Python.ipynb) | BETA | Non |
+| 13 | [QC-Py-23b - PatchTST et iTransformer pour Prevision…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-23b-PatchTST-iTransformer-Python.ipynb) | BETA | Non |
+| 14 | [QC-Py-23c — Modèles de fondation pour séries…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-23c-TimesFM-Foundation-Models-Python.ipynb) | BETA | Non |
+| 15 | [QC-Py-24b — Données financières synthétiques par…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-24b-Diffusion-Series-Synthetiques-Python.ipynb) | BETA | Non |
+| 16 | [QC-Py-26c — Agent de trading multi-LLM : analystes,…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26c-Agent-Trading-Multi-LLM-Python.ipynb) | BETA | Non |
+| 17 | [QC-Py-26d — Noyau de risque déterministe : stops,…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26d-Noyau-Risque-Deterministe-Python.ipynb) | BETA | Non |
+| 18 | [QC-Py-26e — FinanceBench : étalon externe pour les LLM…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-26e-External-Etalon-FinanceBench-Python.ipynb) | ALPHA | Non |
+| 19 | [QC-Py-27b : Paper Trading Binance - Mean Reversion…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-27b-PaperTrading-Binance-Python.ipynb) | BETA | Non |
+| 20 | [QC-Py-27c : Paper Trading IBKR - SP500 Momentum](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-27c-PaperTrading-IBKR-Python.ipynb) | BETA | Non |
+| 21 | [QC-Py-28b - Macro et régimes : du cycle économique au…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-28b-Macro-Cycle-Regimes-Python.ipynb) | BETA | Non |
+| 22 | [QC-Py-28c - Prétraitement de facteurs pour la détection…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-28c-Factor-Preprocessing-Regime-Python.ipynb) | BETA | Non |
+| 23 | [QC-Py-29 - Valorisation d'un dérivé : trois moteurs, un…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-29-Derivatives-Valuation-Python.ipynb) | BETA | Non |
+| 24 | [QC-Py-30 - LSTM Training Multi-Asset (GPU)](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-30-LSTM-Training-Python.ipynb) | BETA | Non |
+| 25 | [QC-Py-31 - Transformer Encoder Multi-Asset (GPU)](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-31-Transformer-Training-Python.ipynb) | BETA | Non |
+| 26 | [QC-Py-32 - Reinforcement Learning DQN pour le Trading](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-32-RL-DQN-Trading-Python.ipynb) | BETA | Non |
+| 27 | [QC-Py-33 - Reinforcement Learning PPO pour le Trading](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-33-RL-PPO-Trading-Python.ipynb) | BETA | Non |
+| 28 | [QC-Py-34 - SAC et A2C : Comparaison d'Agents RL pour le…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-34-RL-SAC-A2C-Trading-Python.ipynb) | BETA | Non |
+| 29 | [QC-Py-35 - Reinforcement Learning pour la Construction…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-35-RL-Portfolio-Construction-Python.ipynb) | BETA | Non |
 | 30 | [QC-Py-Cloud-01 : Analyse de Sentiment FinBERT sur QC…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-01-FinBERT-Sentiment-Python.ipynb) | BETA | Non |
 | 31 | [QC-Py-Cloud-02 : Classification de Texte et Sentiment…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-02-ML-Classification-Python.ipynb) | BETA | Non |
 | 32 | [QC-Py-Cloud-03 : Parité de Risque (Risk Parity)](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-03-Risk-Parity-Python.ipynb) | BETA | Non |
@@ -487,11 +502,12 @@ Stratégies de trading algorithmique avec QuantConnect, pipeline ML (Transformer
 | 51 | [QC-Py-Cloud-12 — Rotation sectorielle et momentum…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-12-SectorRotation-Momentum-CSharp.ipynb) | BETA | Non |
 | 52 | [QC-Py-Cloud-12 — Rotation sectorielle et momentum…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-12-SectorRotation-Momentum-Python.ipynb) | BETA | Non |
 | 53 | [QC-Py-Cloud-12 — Rotation sectorielle et momentum…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-12-SectorRotation-Momentum-Rust.ipynb) | BETA | Non |
-| 54 | [QC-Py-Cloud-13 — Ciblage de volatilité : régler le…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-13-VolTargeting-Python.ipynb) | BETA | Non |
-| 55 | [QC-Py-Cloud-13 — Ciblage de volatilité : régler le…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-13-VolTargeting-Rust.ipynb) | BETA | Non |
-| 56 | [QC-Py-Cloud-14 — Dual Momentum : le choix des actifs…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-14-DualMomentum-Python.ipynb) | BETA | Non |
-| 57 | [QC-Py-Cloud-14 — Dual Momentum : le choix des actifs…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-14-DualMomentum-Rust.ipynb) | BETA | Non |
-| 58 | [Workflow : Téléchargement et gestion des datasets](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Outils-01-Dataset-Workflow-Python.ipynb) | ALPHA | Non |
+| 54 | [QC-Py-Cloud-13 — Ciblage de volatilité : régler le…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-13-VolTargeting-CSharp.ipynb) | BETA | Non |
+| 55 | [QC-Py-Cloud-13 — Ciblage de volatilité : régler le…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-13-VolTargeting-Python.ipynb) | BETA | Non |
+| 56 | [QC-Py-Cloud-13 — Ciblage de volatilité : régler le…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-13-VolTargeting-Rust.ipynb) | BETA | Non |
+| 57 | [QC-Py-Cloud-14 — Dual Momentum : le choix des actifs…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-14-DualMomentum-Python.ipynb) | BETA | Non |
+| 58 | [QC-Py-Cloud-14 — Dual Momentum : le choix des actifs…](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-14-DualMomentum-Rust.ipynb) | BETA | Non |
+| 59 | [Workflow : Téléchargement et gestion des datasets](../../MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Outils-01-Dataset-Workflow-Python.ipynb) | ALPHA | Non |
 
 ## QuantConnect/kelly_lean (16 notebooks)
 

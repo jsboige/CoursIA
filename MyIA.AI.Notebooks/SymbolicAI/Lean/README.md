@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: SymbolicAI-Lean
-pedagogical_count: 152
-breakdown: Lean=152
-maturity: BETA=143, ALPHA=5, DRAFT=4
+pedagogical_count: 126
+breakdown: Lean=126
+maturity: BETA=117, ALPHA=5, DRAFT=4
 -->
 
 [← SemanticWeb](../SemanticWeb/README.md) | [↑ SymbolicAI](../README.md) | [Planners →](../Planners/README.md)
@@ -338,7 +338,7 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 | 0 | [Lean-00-Entrer-Par-Le-Jeu-Python](Lean-00-Entrer-Par-Le-Jeu-Python.ipynb) | 10 | 3 | **NOUVEAU** (kernel python3) |
 | 1 | [Lean-01-Setup-Lean-Python](Lean-01-Setup-Lean-Python.ipynb) | 8 | 0 | **COMPLET** |
 | 2 | [Lean-02-Dependent-Types-Lean](Lean-02-Dependent-Types-Lean.ipynb) | 29 | 2 | **COMPLET** |
-| 3 | [Lean-03-Propositions-Proofs-Lean](Lean-03-Propositions-Proofs-Lean.ipynb) | 25 | 2 | **COMPLET** |
+| 3 | [Lean-03-Propositions-Proofs-Lean](Lean-03-Propositions-Proofs-Lean.ipynb) | 26 | 2 | **COMPLET** |
 | 3b | [Lean-03b-Formalized-Formal-Logic-Lean-Python](Lean-03b-Formalized-Formal-Logic-Lean-Python.ipynb) | 9 | 3 | **NOUVEAU** (kernel python3 + lake `formal_logic_lean`) |
 | 4 | [Lean-04-Quantifiers-Lean](Lean-04-Quantifiers-Lean.ipynb) | 25 | 3 | **COMPLET** |
 | 5 | [Lean-05-Tactics-Lean](Lean-05-Tactics-Lean.ipynb) | 34 | 3 | **COMPLET** |

@@ -1816,10 +1816,10 @@ class TacticTools:
         content instead and snapshots both the rejected edit and, when it
         differs, the entry state (``entry_state_path``).
 
-        ``parsed_errors_sink`` (#1453, passe 37) : liste où l'organe verse
-        les diagnostics ANALYSÉS du build échoué, en entier — le verdict ne
-        porte que les huit premiers. La sonde d'environnement de
-        ``file_insert_lines`` y lit les erreurs des lignes ``#check``.
+        ``parsed_errors_sink`` (#1453, passe 37) : liste où l'organe verse,
+        dès leur analyse, les diagnostics ANALYSÉS du build échoué (retour à
+        l'original ou veto ; aucun si le vérificateur plante) — le verdict ne
+        porte que les huit premiers. La sonde de ``file_insert_lines`` les lit.
 
         La décision (quels diagnostics sont fatals, quel contenu restaurer,
         quels instantanés prendre, quelle FORME du verdict rendre) vit dans
@@ -1881,8 +1881,11 @@ class TacticTools:
         # When sorry exists in a file, lake build always fails — but the
         # replacement might still be valid if no new syntax errors were introduced.
         raw_output = build_check_policy.raw_output_of(result)
-        fatal_errors = build_check_policy.non_sorry_errors(
-            _parse_lean_errors(raw_output))  # #6790: authoritative parser
+        errors = _parse_lean_errors(raw_output)  # #6790: authoritative parser
+        fatal_errors = build_check_policy.non_sorry_errors(errors)
+        # #1453 (Hermes review): handed over as soon as analysed, veto exit included.
+        if parsed_errors_sink is not None and fatal_errors:
+            parsed_errors_sink.extend(errors)
 
         # If only sorry-related errors, accept the replacement (don't revert)
         if not fatal_errors:
@@ -1945,9 +1948,6 @@ class TacticTools:
 
         # Build failed with real errors — revert to original.
         Path(self._filepath).write_text(original_content, encoding="utf-8")
-        errors = _parse_lean_errors(raw_output)  # #6790: authoritative parser
-        if parsed_errors_sink is not None:
-            parsed_errors_sink.extend(errors)
         # #1453 forensic (cycle-98): the dominant-path gap — this is the branch
         # that fired 14x invisibly on Voting L338. Bump the streak so the
         # workflow / intra-turn guards can finally see a build_check fail storm.
