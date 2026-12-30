@@ -146,3 +146,31 @@ def test_une_marge_illisible_ne_casse_pas_la_lecture_de_l_observation():
     observation = gd.parse_observation(payload)
     assert observation is not None
     assert observation.vram_free_gib is None
+
+
+def test_le_plan_privilegie_la_marge_et_non_la_capacite():
+    """TEMOIN : deux cartes a taux egal, le plan prend celle qui a de la marge.
+
+    La regle ecrite du plan dit « celui qui a le plus de marge VRAM » ; le
+    code comparait la **capacite**. Sur le registre reel du 30/12, cela
+    expediait les trois sondes vers la carte de 24 Go du po-2023 (24 Go de
+    capacite, 8,09 Go libres) plutot que vers une carte de 8 Go mesuree libre.
+    """
+    grosse_marginale = gd.DeviceState(
+        device="myia-po-2023#gpu1", machine="myia-po-2023", gpu_index=1,
+        state="released", evidence_age_h=0.6, occupancy_pct=0.2,
+        vram_gib=24.0, vram_free_gib=1.0,
+    )
+    petite_ample = gd.DeviceState(
+        device="myia-po-2024#gpu0", machine="myia-po-2024", gpu_index=0,
+        state="released", evidence_age_h=0.5, occupancy_pct=0.2,
+        vram_gib=8.0, vram_free_gib=7.5,
+    )
+    job = gd.Job(job_id="sondes-m3-relecture", vram_gib=5.0, ram_gib=4.0)
+
+    assignments = gd.plan_jobs(
+        [job], [grosse_marginale, petite_ample], max_evidence_age_h=24.0,
+    )
+
+    assert assignments[0].verdict == gd.VERDICT_ASSIGNED
+    assert assignments[0].device == "myia-po-2024#gpu0"

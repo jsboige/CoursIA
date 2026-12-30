@@ -74,6 +74,19 @@ VERDICT_MEMORY = "MEMORY_GATE"
 VERDICT_BLOCKED = "BLOCKED"
 
 
+def _effective_margin(device: DeviceState) -> float:
+    """La marge reellement disponible sur un device (Go).
+
+    La marge **mesuree** prime sur la capacite : une carte de 24 Go dont il
+    reste 1 Go libres n'accueille pas mieux un job qu'une carte de 8 Go
+    libre. Quand la marge n'est pas mesuree, la capacite est la seule chose
+    que l'on sache -- et le plan le dit dans ses motifs.
+    """
+    if device.vram_free_gib is not None:
+        return device.vram_free_gib
+    return device.vram_gib or 0.0
+
+
 def _device_admissibility(
     device: DeviceState,
     job: Job,
@@ -324,7 +337,11 @@ def plan_jobs(
             continue
         chosen, chosen_reasons = sorted(
             admissible,
-            key=lambda item: (item[0].occupancy_pct, -(item[0].vram_gib or 0.0), item[0].device),
+            key=lambda item: (
+                item[0].occupancy_pct,
+                -_effective_margin(item[0]),
+                item[0].device,
+            ),
         )[0]
         reasons = list(chosen_reasons) + [
             f"{chosen.device} : taux d'occupation {chosen.occupancy_pct:.1f} % sur la fenetre",
