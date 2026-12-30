@@ -121,9 +121,9 @@ L'organe est **consultatif** : il ne lit que les cellules markdown des carnets.
 | Noeuds | 17 | oui | 0 | 0 | non | non | n/a | 14 | 0 | marche, descente, remontee, capstone |
 | Nombres | 4 | oui | 1 | 0 | non | non | n/a | 0 | 0 | descente, remontee, capstone |
 | Riemann200 | 34 | oui | 1 | 0 | non | non (max 2/34) | n/a | 18 | 0 | descente, remontee, capstone |
-| Serre100 | 76 | oui | 1 | 0 | non | non (max 3/76) | n/a | 38 | 2 | descente, remontee, capstone, traductions |
+| Serre100 | 76 | oui | 0 | 0 | non | non (max 3/76) | n/a | 38 | 2 | marche, descente, remontee, capstone, traductions |
 
-Ce qui reste mesuré après cette carte : aucun carnet de la racine ne descend vers une sous-série (`Descente` = 0), aucun dernier carnet ne remonte vers la racine (`Remontee` = non), et aucun carnet nommé `Capstone` n'en cite une (`Capstone` = non). Ces trois manques se lèvent dans les carnets, pas dans ce README. `Marche` vaut 5 pour `GeometrieDifferentielle` — les cinq liens de ce README vers la sous-série — et 0 pour `Grothendieck` et `Noeuds`, qui ont bien un répertoire et un README mais aucune ligne dans le tableau « Une théorie par répertoire ».
+Ce qui reste mesuré après cette carte : aucun carnet de la racine ne descend vers une sous-série (`Descente` = 0), aucun dernier carnet ne remonte vers la racine (`Remontee` = non), et aucun carnet nommé `Capstone` n'en cite une (`Capstone` = non). Ces trois manques se lèvent dans les carnets, pas dans ce README. `Marche` vaut 5 pour `GeometrieDifferentielle` — les cinq liens de ce README vers la sous-série — et 0 pour `Grothendieck`, `Noeuds` et `Serre100`, qui ont bien un répertoire et un README mais aucune ligne dans le tableau « Une théorie par répertoire ». `Marche` vaut 5 pour `GeometrieDifferentielle` — les cinq liens de ce README vers la sous-série — et 0 pour `Grothendieck`, `Noeuds` et `Serre100`, qui ont bien un répertoire et un README mais aucune ligne dans le tableau « Une théorie par répertoire ».
 
 ### Reproduire la mesure
 
