@@ -403,6 +403,18 @@ def test_origine_nest_pas_une_loi():
     assert any(m < 0 for m in res.origine)
 
 
+def test_origine_est_une_loi_sur_le_temoin_uniforme():
+    """L'origine n'est pas une loi en general, mais elle peut l'etre.
+
+    Sur les marges uniformes, la borne basse de p(1, 1, 1) vaut 0 : le point
+    de la famille ou s = 0 est alors la loi extreme basse.
+    """
+    res = cpo.analyser_paires(TABLE_U, TABLE_U, TABLE_U)
+    assert res.origine is not None
+    assert all(m >= 0 for m in res.origine)
+    assert tuple(res.origine) == tuple(res.lois[0])
+
+
 def test_origine_absente_si_contradiction_algebrique():
     """Une contradiction lineaire ne laisse pas de famille canonique."""
     table = (Fraction(1, 2), Fraction(1, 2), Fraction(0), Fraction(0))
