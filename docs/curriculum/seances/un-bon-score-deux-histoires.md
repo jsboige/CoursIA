@@ -96,41 +96,58 @@ on quotiente par renommage des actions (144) puis par échange des joueurs
 
 L'instrument est joué sur 4 substrats (Gray-Scott, Axelrod, Grokking, May) et
 3 colonnes (proxys `spectral_gap`, `sens_mean`, `sens_max`). On balaie les
-**6 ordres** des colonnes et les **5 fenêtres** (20, 25, 30, 35, 40) : 30
-configurations par substrat.
+**6 ordres** des colonnes et les **5 nombres de fenêtres** du carnet (20, 25,
+30, 35, 40) : 30 configurations par substrat. La largeur d'une fenêtre n'est
+pas donnée : le carnet vise un nombre de fenêtres et en déduit la largeur
+(`max(2, longueur // nombre de fenêtres)`, soit 136 pour Gray-Scott, 66 pour
+Grokking et May, 13 pour Axelrod quand il vise 30 fenêtres). L'exercice du
+carnet fait varier la largeur directement : ce n'est pas le même balayage.
 
-| Substrat | NON_TRIVIAL sur 30 configurations | Verdict dans les 5 configurations non triviales |
+| Substrat | NON_TRIVIAL sur 30 configurations | Configurations qui rendent TRIVIAL |
 |---|---:|---|
-| Gray-Scott | 25 / 30 | `sens_mean+sens_max+spectral_gap` en fenêtre 20, 25, 30, 35 et `sens_max+sens_mean+spectral_gap` en fenêtre 40 : TRIVIAL |
-| May | 26 / 30 | `sens_mean+sens_max+spectral_gap` en 25 et 30, `sens_max+sens_mean+spectral_gap` en 30 et 35 : TRIVIAL |
+| Gray-Scott | 25 / 30 | l'ordre `sens_max+sens_mean+spectral_gap`, aux 5 nombres de fenêtres (largeurs 204, 163, 136, 117, 102) |
+| May | 28 / 30 | le même ordre, à 35 et 40 fenêtres (largeurs 57 et 50) |
 | Grokking | 30 / 30 | aucune |
-| Axelrod | 0 / 30 | TRIVIAL partout |
+| Axelrod | 0 / 30 | toutes |
 
-Puis le bruit pur : **trois colonnes de bruit indépendant donnent NON_TRIVIAL
-200 fois sur 200** (score moyen 1,012).
+Chaque témoin est rejoué sur ces mêmes 30 configurations, avec la même
+statistique. Le bruit pur : **trois colonnes de bruit indépendant, de même
+longueur et dans les mêmes ordres, donnent NON_TRIVIAL 210 fois sur 210** sur
+chacun des quatre substrats (score moyen 1,098 pour Gray-Scott, 1,071 pour
+Grokking, 1,039 pour May, 1,002 pour Axelrod).
 
-Et le témoin des fenêtres mélangées (si le temps le permet) : les vraies
+Le témoin des fenêtres mélangées (si le temps le permet) : les vraies
 colonnes, mais avec les fenêtres mélangées séparément, donnent NON_TRIVIAL
-**500 / 500** pour Gray-Scott, Grokking et May, avec un score moyen de 1,001 /
-1,009 / 1,015, contre 1,180 / 0,595 / 0,989 pour les vraies colonnes alignées.
+**210 / 210** pour Gray-Scott, Grokking et May, **0 / 210** pour Axelrod. Le
+score moyen des colonnes mélangées contre celui des vraies colonnes : 1,020
+contre 1,378 pour Gray-Scott, 1,024 contre 1,157 pour May, 1,024 contre 0,649
+pour Grokking, 0,000 contre 0,000 pour Axelrod.
+
+Le témoin de la re-mesure : une seule grandeur (le `spectral_gap` de
+Gray-Scott, à 30 fenêtres) mesurée trois fois, avec un bruit qui grandit,
+rend NON_TRIVIAL **0 fois sur 2 000** sans bruit et avec un bruit de 10 % de
+la dispersion de la grandeur, puis 17,6 % des essais à 20 %, 82,7 % à 30 % et
+100 % à 50 %.
 
 ### La lecture (les trois questions du bloc)
 
 - **Qu'a-t-on observé ?** Le verdict n'est pas stable : les mêmes données,
   dans un autre ordre de colonnes, donnent TRIVIAL — 5 configurations sur 30
-  pour Gray-Scott, 4 sur 30 pour May. Et le verdict NON_TRIVIAL est exactement
-  ce que donne du bruit pur, 200 fois sur 200.
+  pour Gray-Scott, 2 sur 30 pour May. Et le verdict NON_TRIVIAL est exactement
+  ce que donne du bruit pur, 210 fois sur 210 sur chaque substrat.
 - **Quelle explication est exclue ?** « Le verdict NON_TRIVIAL montre que les
   données ont une structure » est exclue : du bruit pur affiche le même
-  verdict. « Le verdict dépend de la fenêtre » est aussi exclue : pour
-  Gray-Scott, les retournements viennent de l'**ordre** des colonnes (les
-  configurations fautives sont celles où `sens_mean` passe en tête), la
-  fenêtre n'en change que le nombre.
+  verdict. « Le verdict dépend de la fenêtre » est aussi exclue : à nombre de
+  fenêtres égal, un ordre rend TRIVIAL là où les cinq autres rendent
+  NON_TRIVIAL, et c'est chaque fois le même — celui où `sens_max` passe en
+  tête. Pour Gray-Scott, cet ordre retourne le verdict aux 5 nombres de
+  fenêtres ; pour May, à 35 et 40 seulement.
 - **Laquelle survit encore ?** Ce qui survit, c'est le **score** et son
   **écart** entre les vraies colonnes et les colonnes mélangées — mais
-  seulement pour certains substrats : Grokking sort à 0,595 quand toutes les
-  versions mélangées sont autour de 1,0, tandis que Gray-Scott sort à 1,180,
-  plus haut que ses versions mélangées. La phrase « le score prouve qu'il y a
+  seulement pour certains substrats : Grokking sort à 0,649 quand ses
+  versions mélangées sont autour de 1,0, tandis que Gray-Scott sort à 1,378
+  et May à 1,157, plus hauts que leurs versions mélangées (1,020 et 1,024) ;
+  Axelrod reste à 0,000 des deux côtés. La phrase « le score prouve qu'il y a
   une structure » ne survit pas ; « le score se lit par contraste avec sa
   version mélangée, et cette lecture est substrat par substrat » survit.
 
@@ -274,7 +291,7 @@ décomposition des deux tableaux.
 
 Si l'on manque **encore** 20 minutes : garder les blocs 1 et 3 (les deux plus
 autonomes), et traiter le bloc 2 en version courte — verdict sur un seul
-substrat (Grokking, 30/30) puis bruit pur (200/200) ; le bloc 4 se remplace
+substrat (Grokking, 30/30) puis bruit pur (210/210) ; le bloc 4 se remplace
 par la lecture de la réponse attendue.
 
 ---

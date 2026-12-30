@@ -12,9 +12,10 @@ d'une autre fiche : les quatre blocs ci-dessous sont les quatre Hoppings.
    sur B paire par paire.
 3. Les trois joueurs de Wheeler : l'égalité exacte des lois de réponses et le
    cas des trois reprises compatibles {a, b}, {b, c}, {a, c}.
-4. Le banc de Čech d'ICT-15d : le tableau ordre × fenêtre et les témoins (colonnes
-   de bruit indépendant, fenêtres mélangées séparément, une grandeur mesurée
-   trois fois).
+4. Le banc de Čech d'ICT-15d : le tableau ordre × cible (la largeur se déduit
+   du nombre de fenêtres, règle du carnet) et ses trois témoins (colonnes de
+   bruit indépendant, fenêtres mélangées séparément, une grandeur mesurée
+   trois fois), rejoués sur les mêmes réglages que le côté réel.
 
 Usage :
     python scripts/curriculum/seance_un_bon_score_deux_histoires.py
@@ -24,8 +25,10 @@ Usage :
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
+import sys
 from collections import Counter
 from fractions import Fraction
 from itertools import permutations, product
@@ -422,7 +425,30 @@ def bloc_wheeler(tirages: int = 20) -> dict:
 # Les substrats et les trois proxys sont ceux du carnet publié : on rejoue ses
 # cellules de génération, on ne réécrit pas la science du carnet.
 
-FENETRES = (20, 25, 30, 35, 40)
+# Le carnet ICT-15d ne balaie pas des largeurs : sa cellule « Calculer les
+# sections locales » fixe un NOMBRE de fenêtres (cible) et en déduit la
+# largeur :
+#
+#     window_size = max(2, n_total // cible)
+#
+# On balaie donc les cinq cibles (20, 25, 30, 35, 40) ; chaque substrat en a
+# sa propre largeur, déduite de son nombre d'états. Passer 20 à 40 comme
+# largeur change le nombre de fenêtres (204 pour Gray-Scott au lieu de 20) et
+# change les verdicts : c'est la règle du carnet qu'on rejoue ici.
+CIBLES = (20, 25, 30, 35, 40)
+
+# Nombre d'essais par réglage pour les deux témoins (bruit, mélange) : les
+# mêmes essais sont faits sur les mêmes 30 réglages que le côté réel, pour que
+# les deux moyennes se comparent réglage par réglage.
+ESSAIS_PAR_REGLAGE = 7
+
+# Nombre d'essais pour la grandeur remesurée (bruit croissant).
+ESSAIS_REMESURE = 2000
+
+
+def largeur_du_carnet(n_total: int, cible: int) -> int:
+    """Largeur déduite du nombre de fenêtres voulu, règle du carnet."""
+    return max(2, n_total // cible)
 
 
 def cellules_du_carnet(marqueur: str) -> str:
@@ -455,8 +481,18 @@ def verdict_de_sections(CO, sections: dict[str, object]) -> str:
     return CO.cech_obstruction_verdict(rapport)
 
 
-def bloc_cech(essais_bruit: int = 200, essais_melange: int = 500) -> dict:
-    """Tableau ordre × fenêtre et témoins (bruit, mélange, grandeur remesurée)."""
+def bloc_cech(
+    essais_par_reglage: int = ESSAIS_PAR_REGLAGE,
+    essais_remeasure: int = ESSAIS_REMESURE,
+) -> dict:
+    """Tableau ordre × cible et témoins (bruit, mélange, grandeur remesurée).
+
+    Tout est rejoué sur les **mêmes réglages** que le côté réel : 6 ordres de
+    colonnes × 5 cibles, la largeur étant déduite du nombre de fenêtres par la
+    règle du carnet. Les deux témoins refont exactement ces réglages, avec la
+    même statistique (`obstruction_ratio`) et les mêmes longueurs de sections :
+    une moyenne sur 30 réglages n'est plus comparée à un réglage unique.
+    """
     import numpy as np
 
     espace = environnement_carnet()
@@ -465,70 +501,106 @@ def bloc_cech(essais_bruit: int = 200, essais_melange: int = 500) -> dict:
     substrats = espace["substrats_info"]
 
     ordres = list(permutations(proxys.keys()))
+    rng = np.random.default_rng(35130)
     par_substrat = {}
-    for nom, (etats, n_symboles) in substrats.items():
+    bruit_independant = {}
+    melange = {}
+
+    for nom, (etats, n_symbols) in substrats.items():
+        n_total = len(etats)
         compte = {"NON_TRIVIAL": 0, "TRIVIAL": 0, "INCONCLUSIVE": 0}
         detail = {}
         somme_ratios = 0.0
-        for ordre in ordres:
-            proxies_ordonnes = {nom_proxy: proxys[nom_proxy] for nom_proxy in ordre}
-            for fenetre in FENETRES:
-                sections = CO.proxy_sections(etats, n_symboles, fenetre, proxies_ordonnes)
-                if len(set(len(v) for v in sections.values())) != 1:
+        sections_par_cible = {}
+        for cible in CIBLES:
+            largeur = largeur_du_carnet(n_total, cible)
+            sections = CO.proxy_sections(etats, n_symbols, largeur, proxys)
+            sections_par_cible[cible] = sections
+            for ordre in ordres:
+                sections_ordonnes = {cle: sections[cle] for cle in ordre}
+                if len(set(len(v) for v in sections_ordonnes.values())) != 1:
                     continue
-                rapport = CO.cech_obstruction_class(sections)
+                rapport = CO.cech_obstruction_class(sections_ordonnes)
                 verdict = CO.cech_obstruction_verdict(rapport)
                 somme_ratios += float(rapport["obstruction_ratio"])
                 compte[verdict] = compte.get(verdict, 0) + 1
-                detail[f"{'+'.join(ordre)}_f{fenetre}"] = verdict
+                detail[f"{'+'.join(ordre)}_cible{cible}"] = {
+                    "verdict": verdict,
+                    "largeur": largeur,
+                    "n_windows": int(len(next(iter(sections_ordonnes.values())))),
+                    "ratio": float(rapport["obstruction_ratio"]),
+                }
         par_substrat[nom] = {
             "non_trivial": compte.get("NON_TRIVIAL", 0),
             "essais": sum(compte.values()),
             "verdicts": detail,
             "score_moyen": somme_ratios / max(1, sum(compte.values())),
+            "n_total": n_total,
         }
 
-    # Témoin 1 : trois colonnes de bruit indépendant.
-    rng = np.random.default_rng(35130)
-    bruit_non_trivial = 0
-    somme_bruit = 0.0
-    for _ in range(essais_bruit):
-        colonnes = {
-            f"bruit_{k}": rng.normal(size=30) for k in range(3)
+        # Témoin 1 : trois colonnes de bruit indépendant, aux mêmes longueurs
+        # et dans les mêmes ordres que les colonnes réelles.
+        compte_bruit = 0
+        somme_bruit = 0.0
+        essais_bruit = 0
+        for cible in CIBLES:
+            sections = sections_par_cible[cible]
+            longueur = int(len(next(iter(sections.values()))))
+            for _ in range(essais_par_reglage):
+                tirages = [rng.normal(size=longueur) for _ in range(3)]
+                for ordre in ordres:
+                    colonnes = {
+                        nom_proxy: tirages[pos]
+                        for pos, nom_proxy in enumerate(ordre)
+                    }
+                    rapport = CO.cech_obstruction_class(colonnes)
+                    somme_bruit += float(rapport["obstruction_ratio"])
+                    essais_bruit += 1
+                    if CO.cech_obstruction_verdict(rapport) == "NON_TRIVIAL":
+                        compte_bruit += 1
+        bruit_independant[nom] = {
+            "non_trivial": compte_bruit,
+            "essais": essais_bruit,
+            "score_moyen": somme_bruit / max(1, essais_bruit),
         }
-        rapport = CO.cech_obstruction_class(colonnes)
-        somme_bruit += float(rapport["obstruction_ratio"])
-        if CO.cech_obstruction_verdict(rapport) == "NON_TRIVIAL":
-            bruit_non_trivial += 1
 
-    # Témoin 2 : les vraies colonnes, fenêtres mélangées séparément.
-    melange = {}
-    for nom, (etats, n_symboles) in substrats.items():
-        sections = CO.proxy_sections(etats, n_symboles, 30, proxys)
-        compte = 0
-        somme_scores = 0.0
-        for _ in range(essais_melange):
-            melanges = {cle: rng.permutation(valeurs) for cle, valeurs in sections.items()}
-            rapport = CO.cech_obstruction_class(melanges)
-            somme_scores += float(rapport["obstruction_ratio"])
-            if CO.cech_obstruction_verdict(rapport) == "NON_TRIVIAL":
-                compte += 1
+        # Témoin 2 : les vraies colonnes, fenêtres mélangées séparément, sur
+        # les mêmes réglages que le côté réel.
+        compte_melange = 0
+        somme_melange = 0.0
+        essais_melange = 0
+        for cible in CIBLES:
+            sections = sections_par_cible[cible]
+            for _ in range(essais_par_reglage):
+                melanges = {
+                    cle: rng.permutation(valeurs) for cle, valeurs in sections.items()
+                }
+                for ordre in ordres:
+                    colonnes = {nom_proxy: melanges[nom_proxy] for nom_proxy in ordre}
+                    rapport = CO.cech_obstruction_class(colonnes)
+                    somme_melange += float(rapport["obstruction_ratio"])
+                    essais_melange += 1
+                    if CO.cech_obstruction_verdict(rapport) == "NON_TRIVIAL":
+                        compte_melange += 1
         melange[nom] = {
-            "non_trivial": compte,
+            "non_trivial": compte_melange,
             "essais": essais_melange,
             "score_moyen_reel": par_substrat[nom]["score_moyen"],
-            "score_moyen_melange": somme_scores / essais_melange,
+            "score_moyen_melange": somme_melange / max(1, essais_melange),
         }
 
-    # Témoin 3 : une seule grandeur mesurée trois fois, bruit croissant.
+    # Témoin 3 : une seule grandeur mesurée trois fois, bruit croissant. La
+    # grandeur est celle du carnet, au réglage de référence du carnet
+    # (cible 30), donc à la longueur de sections qu'il utilise.
     etats, n_symbols = substrats["gray_scott"]
-    sections = CO.proxy_sections(etats, n_symbols, 30, proxys)
+    largeur = largeur_du_carnet(len(etats), 30)
+    sections = CO.proxy_sections(etats, n_symbols, largeur, proxys)
     base = sections["spectral_gap"]
     ecarts = base.std()
     remeasure = {}
     for sigma in (0.0, 0.1, 0.2, 0.3, 0.5):
         compte = 0
-        for _ in range(essais_bruit):
+        for _ in range(essais_remeasure):
             colonnes = {
                 f"mesure_{k}": base + rng.normal(scale=sigma * ecarts, size=base.size)
                 for k in range(3)
@@ -537,19 +609,21 @@ def bloc_cech(essais_bruit: int = 200, essais_melange: int = 500) -> dict:
                 compte += 1
         remeasure[f"sigma_{sigma}"] = {
             "non_trivial": compte,
-            "essais": essais_bruit,
+            "essais": essais_remeasure,
         }
     return {
-        "fenetres": list(FENETRES),
+        "cibles": list(CIBLES),
         "ordres": ["+".join(o) for o in ordres],
         "par_substrat": par_substrat,
-        "bruit_independant": {
-            "non_trivial": bruit_non_trivial,
-            "essais": essais_bruit,
-            "score_moyen": somme_bruit / essais_bruit,
-        },
+        "bruit_independant": bruit_independant,
         "fenetres_melangees": melange,
         "une_grandeur_remeasuree": remeasure,
+        "grandeur_remeasuree": {
+            "substrat": "gray_scott",
+            "grandeur": "spectral_gap",
+            "largeur": largeur,
+            "n_windows": int(len(base)),
+        },
     }
 
 
@@ -586,6 +660,22 @@ def rendre_tableaux(bloc: dict) -> str:
     return "\n".join(lignes)
 
 
+def calculer(
+    section: str, essais_par_reglage: int, essais_re_mesure: int
+) -> dict[str, object]:
+    """Recalcule le bloc demandé (ou les quatre) et renvoie le résultat."""
+    resultat: dict[str, object] = {}
+    if section in ("tout", "2x2"):
+        resultat["jeux_2x2"] = bloc_jeux_2x2()
+    if section in ("tout", "tableaux"):
+        resultat["tableaux_sans_legende"] = bloc_tableaux()
+    if section in ("tout", "wheeler"):
+        resultat["joueurs_wheeler"] = bloc_wheeler()
+    if section in ("tout", "cech"):
+        resultat["banc_cech"] = bloc_cech(essais_par_reglage, essais_re_mesure)
+    return resultat
+
+
 def main() -> None:
     analyseur = argparse.ArgumentParser(
         description="Recalcule les chiffres de la séance « Un bon score, deux histoires »."
@@ -596,24 +686,39 @@ def main() -> None:
         default="tout",
         help="bloc de chiffres à recalculer (défaut : tout)",
     )
-    analyseur.add_argument("--essais-bruit", type=int, default=200)
-    analyseur.add_argument("--essais-melange", type=int, default=500)
+    analyseur.add_argument(
+        "--essais-par-reglage",
+        type=int,
+        default=ESSAIS_PAR_REGLAGE,
+        help="essais par réglage pour les témoins (défaut : %(default)s)",
+    )
+    analyseur.add_argument(
+        "--essais-re-mesure",
+        type=int,
+        default=ESSAIS_REMESURE,
+        help="essais par niveau de bruit pour la grandeur remesurée (défaut : %(default)s)",
+    )
     analyseur.add_argument("--json", action="store_true", help="sortie JSON")
     arguments = analyseur.parse_args()
 
-    resultat: dict[str, object] = {}
-    if arguments.section in ("tout", "2x2"):
-        resultat["jeux_2x2"] = bloc_jeux_2x2()
-    if arguments.section in ("tout", "tableaux"):
-        resultat["tableaux_sans_legende"] = bloc_tableaux()
-    if arguments.section in ("tout", "wheeler"):
-        resultat["joueurs_wheeler"] = bloc_wheeler()
-    if arguments.section in ("tout", "cech"):
-        resultat["banc_cech"] = bloc_cech(arguments.essais_bruit, arguments.essais_melange)
-
+    sortie = sys.stdout
     if arguments.json:
-        print(json.dumps(resultat, ensure_ascii=False, indent=2))
+        # Les cellules rejouées du carnet écrivent sur la sortie standard : en
+        # mode JSON ces diagnostics partent sur stderr, la sortie reste du JSON.
+        with contextlib.redirect_stdout(sys.stderr):
+            resultat = calculer(
+                arguments.section,
+                arguments.essais_par_reglage,
+                arguments.essais_re_mesure,
+            )
+        print(json.dumps(resultat, ensure_ascii=False, indent=2), file=sortie)
         return
+
+    resultat = calculer(
+        arguments.section,
+        arguments.essais_par_reglage,
+        arguments.essais_re_mesure,
+    )
 
     if "jeux_2x2" in resultat:
         print("== Jeux 2x2 (equilibres purs : 0 | 1 | 2) ==")
@@ -640,22 +745,39 @@ def main() -> None:
         print()
     if "banc_cech" in resultat:
         cech = resultat["banc_cech"]
-        print("== Banc de Cech d'ICT-15d ==")
+        print("== Banc de Cech d'ICT-15d (regle de fenetre du carnet) ==")
         for nom, entree in cech["par_substrat"].items():
             print(f"{nom:>12s} : NON_TRIVIAL {entree['non_trivial']}/{entree['essais']}")
-        bruit = cech["bruit_independant"]
-        print(
-            f"bruit independant : {bruit['non_trivial']}/{bruit['essais']} "
-            f"(score moyen {bruit['score_moyen']:.3f})"
-        )
+            fautifs = [
+                f"{cle.replace('_cible', ' / cible ')}, largeur "
+                f"{details['largeur']}, {details['n_windows']} fenetres : {details['verdict']}"
+                for cle, details in entree["verdicts"].items()
+                if details["verdict"] != "NON_TRIVIAL"
+            ]
+            for fautif in fautifs:
+                print(f"{'':>15s}{fautif}")
+        for nom, entree in cech["bruit_independant"].items():
+            print(
+                f"bruit independant {nom:>12s} : {entree['non_trivial']}/{entree['essais']} "
+                f"(score moyen {entree['score_moyen']:.3f})"
+            )
         for nom, entree in cech["fenetres_melangees"].items():
             print(
                 f"fenetres melangees {nom:>12s} : {entree['non_trivial']}/{entree['essais']} "
-                f"(score moyen {entree['score_moyen_reel']:.3f} contre "
-                f"{entree['score_moyen_melange']:.3f})"
+                f"(score moyen melange {entree['score_moyen_melange']:.3f} contre reel "
+                f"{entree['score_moyen_reel']:.3f} sur les memes reglages)"
             )
+        grandeur = cech["grandeur_remeasuree"]
+        print(
+            f"une grandeur remesuree ({grandeur['substrat']} / {grandeur['grandeur']}, "
+            f"largeur {grandeur['largeur']}, {grandeur['n_windows']} fenetres) :"
+        )
         for cle, entree in cech["une_grandeur_remeasuree"].items():
-            print(f"une grandeur remesuree {cle} : {entree['non_trivial']}/{entree['essais']}")
+            part = 100.0 * entree["non_trivial"] / max(1, entree["essais"])
+            print(
+                f"    {cle.replace('_', ' = ')} : NON_TRIVIAL {entree['non_trivial']}/"
+                f"{entree['essais']} ({part:.1f} %)"
+            )
 
 
 if __name__ == "__main__":
