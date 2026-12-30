@@ -54,7 +54,7 @@ Le carnet 01 pose la boucle, ses interfaces et la *safety bound* qui arrête une
 
 ## Approfondissements — Licence et recherche
 
-- **02b — [Perception active à deux étapes](AgentSystems-02b-Perception-Active-Deux-Etapes-Python.ipynb)** : après le 02, comparez une règle myope et une politique qui tient compte de la possibilité d'acheter une seconde lecture. Vérifiez le coût de chaque politique sur toutes les branches, puis ramenez le budget à une seule lecture pour isoler l'effet de l'horizon.
+- **02b — [Perception active à deux étapes](AgentSystems-02b-Perception-Active-Deux-Etapes-Python.ipynb) · [jumeau C#](AgentSystems-02b-Perception-Active-Deux-Etapes-CSharp.ipynb)** : après le 02, comparez une règle myope et une politique qui tient compte de la possibilité d'acheter une seconde lecture. Vérifiez le coût de chaque politique sur toutes les branches, puis ramenez le budget à une seule lecture pour isoler l'effet de l'horizon.
 
 ### Autour de 01 — Le plan incomplet
 
