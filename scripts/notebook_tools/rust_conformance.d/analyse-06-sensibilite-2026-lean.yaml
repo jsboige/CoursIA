@@ -13,7 +13,7 @@
 #
 # Empreinte des lignes de tolérance lues à la génération : 44136fa355b3678a
 - name: "ANALYSE-06-Sensibilite-2026-Lean"
-  family: "SymbolicAI/Lean/Analyse"
+  family: "SciencesCalcul/Mathematiques/Analyse"
   python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb
   csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-CSharp.ipynb
   rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Rust.ipynb
