@@ -519,7 +519,7 @@
           }
         },
         {
-          "path": "GenAI/Plateformes-Conversationnelles/differencier-les-assistants.ipynb",
+          "path": "GenAI/Plateformes-Conversationnelles/Plateformes-04-Differencier-les-assistants-Python.ipynb",
           "title": "Différencier plusieurs assistants — mesurer ce qu'un prompt promet",
           "duration_minutes": 30,
           "kernel": "Python 3",

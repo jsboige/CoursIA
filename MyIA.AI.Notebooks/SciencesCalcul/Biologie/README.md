@@ -32,9 +32,9 @@ Les sous-séries sont indépendantes. Les numéros indiquent l’ordre des expé
 | Comment distinguer les effets de la sélection de ceux du hasard ? | [Évolution](Evolution/README.md) · [Théorie de l’assemblage](Evolution/Evolution-01-Theorie-Assemblage-Python.ipynb) | Mesurer le coût de construction d’un objet, expliquer le nombre de ses copies sous un modèle neutre et simuler l’effet de la recombinaison génétique. | Licence à licence avancée, combinatoire, probabilités et génétique des populations | [Assemblage et avantage de la reproduction sexuée](#évolution-sélection-et-recombinaison-génétique) |
 | Comment un neurone émet-il un potentiel d’action ? | [Neurones](Neurones/README.md) · [Le neurone](Neurones/Neurones-01-Le-Neurone-Python.ipynb) | Suivre une impulsion, étudier l’activité d’une population de neurones et mesurer la complexité d’un signal cérébral simulé. | Licence avancée à master, systèmes dynamiques et probabilités | [De l’impulsion à l’activité collective](#du-potentiel-daction-aux-signaux-cérébraux) |
 
-### Méthode — Cinq questions pour les travaux pratiques
+## Méthode — Cinq questions pour les travaux pratiques
 
-Gardez une page de notes en cinq parties. Ce sont les mêmes questions que dans la [série Physique](../Physique/README.md).
+Gardez une page de notes en cinq parties. Elles reprennent le [contrat des cinq points du hub](../README.md#méthode--le-contrat-des-cinq-points).
 
 1. **Modèle.** Quelle hypothèse rend le problème calculable ? Que laisse-t-elle de côté ?
 2. **Calcul.** Écrivez les étapes de l’algorithme. Quelle grandeur sort du programme ? Précisez l’unité, le domaine exploré et, pour une simulation, la durée de l’observation.
@@ -159,7 +159,7 @@ Ajoutons une liaison directe de l’extérieur présent vers l’intérieur pré
 Vous pouvez lire les résultats dans les carnets ou les reproduire sur CPU. Depuis la racine du dépôt, ces commandes préparent un noyau Python pour Dynamiques, Structures et Séquences dans un shell Bash.
 
 ```bash
-python -m venv .venv-biomedecine
+python -m venv .venv-biomedecine   # python3 si la commande python n'existe pas
 source .venv-biomedecine/bin/activate
 python -m pip install jupyterlab ipykernel numpy scipy matplotlib biopython brian2 dit
 python -m ipykernel install --user --name coursia-biomedecine --display-name "Python — Bio & Médecine"
@@ -193,7 +193,7 @@ jupyter lab MyIA.AI.Notebooks/SciencesCalcul/Biologie/Sequences/Sequences-01-Ali
 ## Pour aller plus loin — Recherche
 
 - **Comment reconnaître deux modèles impossibles à départager avec la seule valeur finale ?** Les [méthodes numériques de Physique](../Physique/Numerique/README.md) aident à estimer l’erreur de calcul. [L’inférence probabiliste](../../Probas/Infer/README.md) et [PyMC](../../Probas/PyMC/README.md) permettent d’aborder l’incertitude sur les paramètres.
-- **Que vaut un optimum quand plusieurs chemins l’atteignent ?** Comparez le [décodage de Viterbi](../../NLP/03-HMM-Viterbi.ipynb) aux chemins de la grille de Séquences. Les séries [Recherche](../../Search/README.md) et [Intelligence artificielle symbolique](../../SymbolicAI/README.md) donnent d’autres moyens d’explorer ou de contraindre cet espace.
+- **Que vaut un optimum quand plusieurs chemins l’atteignent ?** Comparez le [décodage de Viterbi](../../NLP/NLP-03-HMM-Viterbi-Python.ipynb) aux chemins de la grille de Séquences. Les séries [Recherche](../../Search/README.md) et [Intelligence artificielle symbolique](../../SymbolicAI/README.md) donnent d’autres moyens d’explorer ou de contraindre cet espace.
 - **Quand une régularité collective peut-elle apparaître ?** Poursuivez le travail sur les populations avec [la dynamique des réplicateurs](../../GameTheory/Dynamics/README.md), celui sur les motifs avec [la morphogenèse](../../IIT/ICT-Series/ICT-06c-Turing1952-Thom-Morphogenese-Python.ipynb) et celui sur les échanges d’information avec [les conventions de signalisation](../../IIT/ICT-Series/ICT-26-SignalingConvention-Python.ipynb).
 
 ### Questions à explorer
@@ -205,7 +205,7 @@ Ces pistes situent les prolongements de la série. Les deux premières n’ont e
 | Comment un réseau de gènes produit-il un comportement ? | Relier la loi d’action de masse, les cinétiques de Michaelis-Menten et de Hill à un interrupteur bistable ou à un oscillateur, le répressilateur. Étudier l’apparition de motifs de Turing. | Licence avancée, cinétique chimique et équations différentielles. Comparer à la réaction-diffusion de Gray-Scott dans [ICT](../../IIT/ICT-Series/README.md). L’étude des réseaux pourrait faire appel à `networkx`. |
 | Comment reconstruire une image médicale ou estimer une grandeur à partir de mesures indirectes ? | Étudier la transformée de Radon et la rétroprojection filtrée en tomographie, l’espace $k$ en IRM, puis la pharmacocinétique compartimentaire, les tests imparfaits et l’analyse de survie. | Master, algèbre linéaire, probabilités et statistique. [Inférence bayésienne](../../Probas/Infer/README.md) pour l’état caché et `scikit-survival` pour la survie. |
 | Comment quantifier l’incertitude sur une épidémie ? | Comparer la simulation stochastique de Gillespie à l’équation déterministe et estimer les paramètres du modèle. | [PyMC](../../Probas/PyMC/README.md) pour l’inférence. |
-| Comment rechercher un motif inconnu dans l’ADN ? | Inférer un motif implanté dans des séquences simulées, étudier les modèles de Markov cachés de profil et les heuristiques de recherche par graines. | [Inférence probabiliste](../../Probas/Infer/README.md) et [Viterbi](../../NLP/03-HMM-Viterbi.ipynb). |
+| Comment rechercher un motif inconnu dans l’ADN ? | Inférer un motif implanté dans des séquences simulées, étudier les modèles de Markov cachés de profil et les heuristiques de recherche par graines. | [Inférence probabiliste](../../Probas/Infer/README.md) et [Viterbi](../../NLP/NLP-03-HMM-Viterbi-Python.ipynb). |
 | Comment relier l’activité neuronale à sa localisation sur le cortex ? | Passer de l’anneau à des cartes corticales et comparer les équations de câble aux schémas numériques utilisés en physique. | [Physique numérique](../Physique/Numerique/README.md) pour les équations aux dérivées partielles. |
 
 ### Données et statut des résultats

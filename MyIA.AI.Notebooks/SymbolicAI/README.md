@@ -6,9 +6,9 @@ pagetitle: "SymbolicAI - Intelligence Artificielle Symbolique"
 
 <!-- CATALOG-STATUS
 series: SymbolicAI
-pedagogical_count: 529
-breakdown: Lean=185, SMT=83, ArgumentAnalysis=79, SemanticWeb=53, SmartContracts=44, Tweety=40, Planners=33, SymPy=9, Clips=2, root=1
-maturity: BETA=502, ALPHA=17, DRAFT=10
+pedagogical_count: 478
+breakdown: Lean=126, SMT=84, ArgumentAnalysis=82, SemanticWeb=56, SmartContracts=44, Tweety=41, Planners=33, SymPy=9, Clips=2, root=1
+maturity: BETA=455, ALPHA=16, DRAFT=7
 -->
 
 L'intelligence artificielle n'est pas qu'apprentissage automatique et réseaux de neurones. Une grande partie de l'IA classique repose sur le **raisonnement symbolique** : représenter la connaissance sous forme de propositions, de règles et de structures logiques, puis dériver mécaniquement de nouvelles conclusions. C'est cette tradition — des systèmes experts des années 80 aux assistants de preuve modernes comme Lean 4 — que cette famille de séries explore.
@@ -176,7 +176,7 @@ Légende : ● couverture large ; ◐ couverture partielle ou compagnon ; — ab
 |---|---|---|
 | Dung, du raisonneur à la preuve | [Tweety-05](Tweety/Tweety-05-Abstract-Argumentation-Python.ipynb) → [Tweety-05b](Tweety/Tweety-05b-Argumentation-Lean.ipynb) → [Tweety-12](Tweety/Tweety-12-Grounded-Via-TweetyProject-Python.ipynb) ; [Argumentation-03](ArgumentAnalysis/Argumentation-03-Dung-AF-Semantics-Python.ipynb) ; [SW-15](SemanticWeb/SW-15-Coup-Argumentatif-Python.ipynb) | La même sémantique calculée par Tweety, prouvée au noyau Lean, rebouclée entre Python et Lean, réutilisée par le pipeline d'analyse, puis greffée dans un graphe RDF |
 | Du solveur au certificat | [Tweety-05d](Tweety/Tweety-05d-Stable-Synthesis-Lean-Python.ipynb) ; [Lean-03b](Lean/Lean-03b-Formalized-Formal-Logic-Lean-Python.ipynb) ; [SW-16](SemanticWeb/SW-16-ProofCarryingOntologies-Python.ipynb) | Un résultat produit par Z3 ou par un raisonneur, puis vérifié par un organe indépendant : le noyau Lean, ou un checker découplé |
-| Un invariant de conservation | [SC-07](SmartContracts/02-Solidity-Advanced/SC-07-Token-Standards-Python.ipynb) → [SC-07b](SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb) → [SC-07c](SmartContracts/02-Solidity-Advanced/SC-07c-ERC20-Lean.ipynb) ; [VERIF](Lean/Verif/README.md) | `Σ balances = totalSupply` observé sur des traces, puis prouvé dans `erc20_lean` et interrogé au noyau |
+| Un invariant de conservation | [SC-07](SmartContracts/02-Solidity-Advanced/SC-07-Token-Standards-Python.ipynb) → [SC-07b](SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb) → [SC-07c](SmartContracts/02-Solidity-Advanced/SC-07c-ERC20-Lean.ipynb) ; [VERIF](../SciencesCalcul/Informatique/Verification/README.md) | `Σ balances = totalSupply` observé sur des traces, puis prouvé dans `erc20_lean` et interrogé au noyau |
 | Une figure, des garanties croissantes | [Geometry-01](../SciencesCalcul/Mathematiques/Geometry/Geometry-01-From-Figure-To-Equation-Python.ipynb) → [Geometry-05](../SciencesCalcul/Mathematiques/Geometry/Geometry-05-Pont-Formel-Python.ipynb) ; [Lean-38](../SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb) | Le même théorème vérifié numériquement, démontré par l'algèbre, puis prouvé au noyau |
 | Les heuristiques prouvées | [Planners-05](Planners/02-Classical/Planners-05-Heuristics-Python.ipynb) → [Planners-05b](Planners/02-Classical/Planners-05b-Lean-Relaxation-Lean.ipynb) ; [Search-03e](../Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb) | $h^{+} \leq h^{*}$ prouvé dans `planning_lean`, et l'optimalité de A* sous heuristique admissible |
 | L'ordonnancement d'atelier | [Z3-08](SMT/Z3-API/Z3-08-Ordonnancement-Python.ipynb) ; [Z3-Linq2Z3 11](SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb) ; [Planners-07](Planners/03-Advanced/Planners-07-OR-Tools-Python.ipynb) | Le même problème posé à un solveur SMT, en Python puis en LINQ, et à CP-SAT |
@@ -230,15 +230,15 @@ Chaque sous-série a son dossier, son README et son lake ; son arc interne va de
 | Sous-série | Ce qu'on y apprend | Escalier depuis le parcours | Lake |
 |---|---|---|---|
 | [ANALYSE](Lean/Analyse/README.md) | Des formalisations de recherche en analyse : Sendov, *Analysis I*, PFR et ses primitives, KLS, pavage apériodique, Euler et Navier–Stokes | [Lean-20](Lean/Lean-20-Capstone-Digestions-Tao-Python.ipynb) · [C#](Lean/Lean-20-Capstone-Digestions-Tao-CSharp.ipynb) | `kls_lean` et lakes externes cités |
-| [MIMO](Lean/MIMO/README.md) | La détection MIMO par flips de coordonnées : budget de descente, seuil `2·log N`, frontière de ce que le lake établit | [Lean-21](Lean/Lean-21-Capstone-MIMO-Python.ipynb) | `mimo_lean` |
+| [MIMO](../SciencesCalcul/Informatique/InformationTheory/README.md) | La détection MIMO par flips de coordonnées : budget de descente, seuil `2·log N`, frontière de ce que le lake établit | [Lean-21](Lean/Lean-21-Capstone-MIMO-Python.ipynb) | `mimo_lean` |
 | [Galois](../SciencesCalcul/Mathematiques/Galois/README.md) | Le problème inverse de Galois pour le groupe de Mathieu M₂₃, exposé avec son lake en entier | îlot à une entrée : [GALOIS-03](../SciencesCalcul/Mathematiques/Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb) | `galois_lean` |
 | [Grothendieck](../SciencesCalcul/Mathematiques/Grothendieck/README.md) | Le langage grothendieckien dans Mathlib — catégories, cribles, topologies, faisceaux, schémas —, un atelier, un compagnon natif, les groupes formels, puis la capacité : la dimension de Gelfand-Kirillov mesurée comme exposant de croissance, le théorème du trou, et la quantité que sa preuve formelle introduit, avec ses deux bornes de croissance sous le noyau ([GROTH-07](../SciencesCalcul/Mathematiques/Grothendieck/GROTH-07-Capacity-Python.ipynb) et son [compagnon Lean](../SciencesCalcul/Mathematiques/Grothendieck/GROTH-07-Capacity-Lean.ipynb)) | [Lean-15](Lean/Lean-15-Lean-Grothendieck-Visuel-Python.ipynb) (visite visuelle) | `grothendieck_lean`, `formal_groups_lean`, `gkdim_lean` |
 | [Langlands](../SciencesCalcul/Mathematiques/Langlands/README.md) | Formes modulaires, Moonshine et invariant j, opérateurs de Hecke : chaque identité calculée dans une sortie | [Lean-29](Lean/Lean-29-Capstone-Langlands-Python.ipynb) · [Rust](Lean/Lean-29-Capstone-Langlands-Rust.ipynb) | `hecke_lean` |
 | [Serre 100](../SciencesCalcul/Mathematiques/Serre100/README.md) | La distillation : un énoncé de Serre rendu calculé dans une sortie, prouvé en Lean quand Mathlib le permet, et exerçable | [Lean-37](Lean/Lean-37-Capstone-Serre100-Python.ipynb) | `serre100_lean` |
 | [Riemann 200](../SciencesCalcul/Mathematiques/Riemann200/README.md) | Le même geste sur les textes fondateurs de Riemann, pour son bicentenaire | pas d'escalier dédié | `riemann200_lean` |
 | [Nœuds](../SciencesCalcul/Mathematiques/Noeuds/README.md) | Le nœud de Conway et la question de sa sliceness, les invariants calculés puis le lake interrogé par ses déclarations ; enfin des descentes vers la géométrie hyperbolique des complémentaires, la dynamique des tresses (avec un jumeau C#), les empilements de cercles et leur convergence vers la carte conforme, mise en regard de la carte de Riemann 200 (en Python et en C#), et les feuilletages | [Lean-16](Lean/Lean-16-Conway-Homme-et-Oeuvre-Lean-Python.ipynb), puis le portail [Lean-17](Lean/Lean-17-Conway-Bridge-to-Knots-Python.ipynb) | `knot_lean` |
-| [Jeu de la Vie](Lean/JeuDeLaVie/README.md) | La règle B3/S23 au noyau Lean, les motifs et les canons, un translateur synthétisé par énumération SAT, la correction de Hashlife | [Lean-39](Lean/Lean-39-Capstone-GOL-Python.ipynb) | `conway_lean` |
-| [VERIF](Lean/Verif/README.md) | Des propriétés exhibées plutôt que déclarées : invariant de conservation ERC-20, cibles de calibration du prouveur, fiabilité d'un certificat formel, cohérence et témoin de Dutch book, calculabilité et diagonalisation, FairBot et théorème de Löb | îlots sans escalier commun | `erc20_lean`, `calibration_lean`… |
+| [Jeu de la Vie](../SciencesCalcul/Informatique/Automata/README.md) | La règle B3/S23 au noyau Lean, les motifs et les canons, un translateur synthétisé par énumération SAT, la correction de Hashlife | [Lean-39](Lean/Lean-39-Capstone-GOL-Python.ipynb) | `conway_lean` |
+| [VERIF](../SciencesCalcul/Informatique/Verification/README.md) | Des propriétés exhibées plutôt que déclarées : invariant de conservation ERC-20, cibles de calibration du prouveur, fiabilité d'un certificat formel, cohérence et témoin de Dutch book, calculabilité et diagonalisation, FairBot et théorème de Löb | îlots sans escalier commun | `erc20_lean`, `calibration_lean`… |
 | [LINEAR](../SciencesCalcul/Mathematiques/AlgebreLineaire/README.md) | L'algèbre linéaire marche par marche en carnets natifs : espaces vectoriels, applications linéaires, noyau, image et théorème du rang | [Lean-11c](Lean/Lean-11c-Escalier-Algebre-Lineaire-Lean.ipynb) | `linear_lean` (noyau `lean4-wsl-linear`) |
 | [Geometry](../SciencesCalcul/Mathematiques/Geometry/README.md) | La série Geometry, décrite juste après | [Lean-38](../SciencesCalcul/Mathematiques/Geometry/Lean-38-Capstone-Geometry-Lean-Python.ipynb) | `geometry_lean` |
 
@@ -314,7 +314,7 @@ SymbolicAI/
 ├── SemanticWeb/         # RDF, SPARQL, OWL, SHACL, graphes de connaissances (C#, Python, Rust)
 ├── Lean/                # tutoriel, chapitres et escaliers ; lakes *_lean
 │   ├── Analyse/  Galois/  Geometry/  Grothendieck/  JeuDeLaVie/  LINEAR/
-│   └── Langlands/  MIMO/  Noeuds/  Riemann200/  Serre100/  Verif/
+│   └── Langlands/  Noeuds/  Riemann200/  Serre100/
 ├── SMT/
 │   ├── Z3-API/          # z3-py, jumeaux C# et Rust, service gateway/
 │   ├── Z3-Linq2Z3/      # Z3.Linq (C#)
@@ -328,6 +328,8 @@ SymbolicAI/
 ```
 
 La série Geometry vit dans `SciencesCalcul/Mathematiques/Geometry/`, à côté de son lake `geometry_lean`.
+
+La série Verif (VERIF-01 à VERIF-07, README et carnets) vit dans `SciencesCalcul/Informatique/Verification/`, sous-série entière descendue le 2026-12-26 ; ses trois lacs (`erc20_lean`, `calibration_lean`, `formal_logic_lean`) restent sous `SymbolicAI/`.
 
 La série SymbolicLearning vit dans `ML/ApprentissageSymbolique/` : l'apprentissage à partir de connaissances est rangé sous la série ML. Elle reste l'étape 9 du parcours ci-dessus, et ses carnets gardent leur préfixe `SL-`.
 

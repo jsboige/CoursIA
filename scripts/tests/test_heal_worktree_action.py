@@ -71,6 +71,7 @@ EXPECTED_WORKFLOWS = (
     "harness-coauthor-guard.yml",
     "hooks-parity.yml",
     "lane-claim-guard.yml",
+    "learning-lock-pr.yml",
     "linux-runner-version-pin-advisory.yml",
     "markdown-table-guard.yml",
     "orphaned-delivery-scan.yml",

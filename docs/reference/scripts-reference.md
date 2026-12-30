@@ -1,6 +1,6 @@
 # Scripts du dépôt — référence maintenance & alignement d'environnement
 
-> REFERENCE — vivante — dernière révision 2026-12-27
+> REFERENCE — vivante — dernière révision 2026-12-29
 
 Référence des scripts réutilisables du dépôt CoursIA. **Règle générale (CLAUDE.md)** : ne jamais écrire un script ad-hoc d'exécution / validation / maintenance — il existe presque toujours un outil dédié ici. Si manquant, l'ajouter dans `scripts/notebook_tools/` (pas à la racine `scripts/`).
 
@@ -21,6 +21,39 @@ Les scripts `scripts/fix_*.py` / `scripts/recycle_*.py` à la racine sont des on
 | `pyodide_suffisance.py` | Suffisance d'un carnet pour le bundle JupyterLite (publie des fichiers, n'installe rien) : un import n'est fourni que par la distribution, l'installation du carnet lui-meme, ou un module de sa serie livre avec le carnet. Trois classes d'ecart (`dependance_locale`, `hors_serie`, `absent_distribution`). **Organe natif** : le deploiement (#27699) l'importe, il ne le reimplemente pas |
 | `fix_epic_refs.py` | Retire la clause de coordination EPIC des en-tetes de carnets (phase 3 de l'EPIC #20250) et depose une note de pied. `--scan` mesure sans ecrire ; par defaut ne lit que les carnets suivis par git (`--include-untracked` pour le disque) ; un carnet au JSON illisible est signale et ignore, jamais une avortee. Ecrit via le writer canonique `write_notebook` (un carnet non canonique est normalise, pas refuse) |
 | `notebook_size_census.py` | Recense les sources des carnets dans un ref Git, sans checkout ni lecture des sorties : cellules, mots de markdown, lignes de code, titres, charge. Classe les béhémoths, les gros et les carnets trop petits (une seule classe par carnet, priorité behemoth > gros > trop petit) et compte ceux qui n'ont pas de verdict écrit. Périmètre et seuils versionnés : #29161 / Epic #29160 |
+
+### Ce qu'un agent tape au clavier
+
+Le dossier `scripts/notebook_tools/` compte 349 outils de premier niveau (mesure du
+29/12/2026) : la
+version exhaustive et mécanique est la page générée
+[`notebook-tools-index.md`](notebook-tools-index.md) (une ligne par outil : rôle,
+fichiers de CI qui citent son nom ; régénérée par
+`python scripts/notebook_tools/notebook_tools_index.py --write`, vérifiée par
+`--check`). La liste ci-dessous est l'autre moitié : les **outils qu'un agent
+lance lui-même**, avec la commande telle que `--help` la rend (relue le
+29/12/2026). Les gardes que seule la CI appelle restent dans la page générée.
+
+| Script | Quand je le tape | Commande (`--help` relu) |
+|---|---|---|
+| `notebook_tools.py` | CLI multi-famille : valider, exécuter, squelette, figures | `notebook_tools.py {validate,skeleton,analyze,count-by-subdir,check-env,execute,golden-set,normalize-source-newlines,normalize-source-charsplit,figures-list,figures-extract}` |
+| `notebook_lint.py` | Lint d'un carnet ou d'une série | `notebook_lint.py [--serie SERIE] [--maturity {PRODUCTION,BETA,ALPHA,DRAFT}] [--all] [--check CHECK] [--json] [path]` |
+| `validate_pr_notebooks.py` | Valider les carnets touchés par une PR | `validate_pr_notebooks.py [--json] [base] [paths ...]` |
+| `batch_reexecute.py` | Ré-exécuter un lot (C.2) | `batch_reexecute.py [--serie SERIE] [--path PATH] [--dry-run] [--max MAX] [--timeout TIMEOUT] [--cwd {repo,notebook}]` |
+| `check_null_exec.py` | Refuser un carnet non exécuté (H.3) | `check_null_exec.py [--all] [--check] [--explain] [--verbose] [files ...]` |
+| `check_kernel_drift.py` | Dérive de noyau entre la base et la PR | `check_kernel_drift.py [--json] [--explain] base_ref` |
+| `check_exec_ratchet.py` | Ratchet d'exécution d'une PR | `check_exec_ratchet.py [--json] [--pr-number PR_NUMBER] [--head-sha HEAD_SHA] base` |
+| `check_stale_index_labels.py` | Dette des libellés de liens affichés | `check_stale_index_labels.py [--json] [--fail] [--self-test]` |
+| `scan_cell_ordering.py` | Ordre et enchaînement des cellules | `scan_cell_ordering.py [--family FAMILY] [--all] [--json] [--severity {LOW,MED,HIGH}] [--fail-on {LOW,MED,HIGH}] [notebook]` |
+| `check_twin_parity.py` | Parité des jumeaux Python / C# | `check_twin_parity.py [--registry REGISTRY] [--family FAMILY] [--check] [--json] [--summary-by-verdict]` |
+| `check_prose_quantitative_claims.py` | Compteurs écrits à la main dans la prose | `check_prose_quantitative_claims.py (--all \| --diff RANGE) [--class {artifact,machine,env,stochastic,structural,all}] [--strict]` |
+| `check_c2_compliance.py` | Conformité C.2 d'un carnet ou d'une série | `check_c2_compliance.py [--serie SERIE] [--path PATH] [--fix] [--json] [notebook]` |
+| `fix_missing_kernelspec.py` | Poser un `kernelspec` manquant | `fix_missing_kernelspec.py [--root ROOT] [--apply CHEMIN ...] [--align-alias CHEMIN ...] [--json]` |
+| `notebook_ids.py` | Identifiants stables d'un carnet | `notebook_ids.py {mint,check,resolve} ...` |
+| `measure_kernels_runtime.py` | Mesurer les runtimes des noyaux | `measure_kernels_runtime.py [--timeout TIMEOUT] [--kernel KERNELS] [--output OUTPUT]` |
+| `pyodide_eligibility.py` | Éligibilité Pyodide d'un lot | `pyodide_eligibility.py [--repo REPO] [--format {md,json}] [--out OUT] [--limit-series LIMIT_SERIES]` |
+| `diagnose_broken.py` | Diagnostiquer les carnets BROKEN | `diagnose_broken.py [--serie SERIE] [--summary] [--json] [--output OUTPUT]` |
+| `check_encoding_corruption.py` | Double encodage UTF-8 / cp1252 dans les carnets | `check_encoding_corruption.py [--base BASE] [--self-test] [--json] [paths ...]` |
 
 ### Parite entre jumeaux — tables de reference
 | Script | Usage |
@@ -179,7 +212,7 @@ python scripts/notebook_tools/notebook_tools.py execute <notebook> --cell-by-cel
 | Script | Usage |
 |--------|-------|
 | `naming_canon.py` | Grammaire partagée du nommage (`INDEX_RE`, `LANG_SUFFIXES`, `SERIES_NUM_RE`, `index_key`, `strip_lang`) — source unique, importée par les instruments de nommage : aucune regex dupliquée |
-| `rename_ledger_io.py` | **Lecteur et écrivain partagés du registre des renommages** (#30717). `iter_rows` / `read_rows` rendent les lignes du fichier gelé `docs/reference/rename-ledger.tsv` puis celles de `docs/reference/rename-ledger.d/*.tsv` (un fichier par PR de déplacement, triés par nom, en-tête sauté) ; `append_rows` écrit `<date>-<slug>.tsv` sans jamais toucher le fichier gelé ; le sous-commande `absorb --slug <slug>` rapatrie dans le répertoire les lignes qu'une PR en vol aurait ajoutées au fichier gelé, puis restaure ce dernier octet pour octet. Tous les lecteurs du registre passent par ce module. Répertoire : [rename-ledger.d/README.md](rename-ledger.d/README.md) |
+| `nommage/rename_ledger_io.py` | **Lecteur et écrivain partagés du registre des renommages** (#30717). `iter_rows` / `read_rows` rendent les lignes du fichier gelé `docs/reference/rename-ledger.tsv` puis celles de `docs/reference/rename-ledger.d/*.tsv` (un fichier par PR de déplacement, triés par nom, en-tête sauté) ; `append_rows` écrit `<date>-<slug>.tsv` sans jamais toucher le fichier gelé ; le sous-commande `absorb --slug <slug>` rapatrie dans le répertoire les lignes qu'une PR en vol aurait ajoutées au fichier gelé, puis restaure ce dernier octet pour octet. Tous les lecteurs du registre passent par ce module. Répertoire : [rename-ledger.d/README.md](rename-ledger.d/README.md) |
 | `inventory_notebook_names.py` | Inventaire canonique des noms de carnets (canon #5081, W0 #15488). Mesure une révision (`--base <ref>`) : la liste **et** le contenu sont lus dans la révision (`git ls-tree` + `git cat-file --batch`), jamais dans l'arbre local — la mesure est une fonction de la révision seule (#23623). Chaque entrée porte sa classe (`conforme` / `rename_proposed` / `exception` / `ambigu`) **et la raison qui la fonde** (`reason`, code ASCII avant `:`) : un nom au nom canonique n'a pas à être rouvert pour savoir pourquoi il est dans la liste. Un noyau est « connu » quand son nom est dans la table des familles — langues du dépôt + noyaux d'environnement déclarés, chacun avec sa source publiée (`docs/reference/kernels-runtime.md`, `docs/reference/launch-buttons.md`, `COURSE_CATALOG.generated.json`, README de série) ; la table ne s'élargit que par mesure publiée, et un test relit chaque source citée. Un noyau lu et absent de la table reste `ambigu` (contrôle négatif conservé). Les carnets témoins du notebook-runner Docker sortent du corpus pédagogique par une règle de chemin explicite, jamais par déduction. Sur un **clone partiel** (`blob:none` — la jambe CI `Naming canon advisory` en fait un), les blobs absents sont **rapatriés en lot** avant lecture (`git fetch --stdin` sur les OIDs des seuls chemins demandés, **une** requête) au lieu du rapatriement paresseux de `git cat-file --batch`, qui en demandait **un par carnet** (#32221 : 40 blobs = 41 s et 40 requêtes ; le plafond de 1800 s de la jambe CI était franchi pour une mesure qui prend 10 s sur un clone complet). Un dépôt complet n'est jamais touché ; `COURSIA_INVENTORY_PREFETCH=0` désactive le lot. `--json` (UTF-8) ou sortie humaine ; `--self-test` (contrôles positifs et négatifs, dont le noyau inconnu). La sortie porte l'**identité de l'instrument exécuté** (`instrument` : commit, empreinte du contenu, grammaire ; identité `None` quand le script est modifié non commité) : une mesure se publie avec elle, et une mesure ne se compare à une autre qu'à instrument identique. Tests : `scripts/notebook_tools/tests/test_inventory_notebook_names.py`, `scripts/notebook_tools/tests/test_inventory_prefetch.py` |
 | `fix_missing_kernelspec.py` | Fixer canonique des carnets sans `metadata.kernelspec` (classe `ambigu / noyau-absent` de l'inventaire, #16231) et de ceux dont le noyau est un alias mesuré d'un canon (#33432). Sans argument : recense l'**arbre local** (`--root`), signale les alias alignables par `a-aligner` et rend 1 tant qu'un carnet est à doter ou à aligner — la mesure de référence reste l'inventaire, qui lit une révision ; cet organe écrit, donc il agit sur l'arbre. `--apply CHEMIN...` pose **seulement** `metadata.kernelspec`, en tête de `metadata` comme nbformat ; sorties, `execution_count` et sources préservés octet pour octet. `--align-alias CHEMIN...` (#33432) remplace le bloc alias par le bloc canonique de sa technologie, sur les seuls chemins nommés ; la clé garde sa place dans `metadata`, seuls ses trois champs changent et aucun rejeu n'est dû pour cette normalisation de métadonnées. Les deux modes s'excluent ; un alias non alignable reste un refus motivé du recensement, jamais `a-aligner`. Fail-closed : noyau posé uniquement si la technologie est résolue (`catalog_technologies.resolve_technology`) **et** mesurée (le mode de chaque technologie sur l'arbre), round-trip JSON byte-identique exigé (`round-trip-non-fidele` sinon), un noyau déjà présent n'est jamais remplacé. Deux refus d'environnement : un dossier qui porte un **noyau d'environnement dédié** pour la même technologie (`noyau-dedie-dans-la-serie`, candidats nommés) et une **ligne d'interpréteur** hors de la ligne canonique de la technologie (`version-incompatible-avec-le-noyau-canonique`, mesuré : `python3` 3.13 pour 1350 carnets sur 1472). En alignement : nom hors table (`alias-inconnu`, y compris un bloc différent du canon portant un nom canonique), `kernelspec-absent`, technologie lue différente du canon visé (`alias-d-une-autre-technologie`), carnet illisible ; les gardes de ligne d'interpréteur et de round-trip s'appliquent comme à la pose, et rien n'est écrit sur un refus. Il ne sait pas quel environnement un carnet attend : un carnet qui importe un paquet d'environnement (`torch` sous un noyau dédié) se tranche par le propriétaire de sa série. Tests : `scripts/notebook_tools/tests/test_fix_missing_kernelspec.py` |
 
@@ -259,7 +292,7 @@ La migration Plotly-CDN → SVG inline `text/html` (canon ai-01 `svg-6927-canon.
 | `detect_papermill_failed_state.py` | Détecte les notebooks dont l'exécution papermill ne s'est pas terminée proprement (#7079) : inspecte le bloc **top-level** `metadata.papermill` → deux classes `papermill_hard_failure` (exception non-None) et `papermill_pending` (status="pending") |
 | `detect_papermill_cell_level_state.py` | Companion **cell-level** du précédent : papermill écrit un status par-cellule que le détecteur top-level ne voit pas. Inspecte `metadata.papermill` de chaque cellule pour les échecs granulaires |
 | `detect_papermill_path_leak.py` | Détecteur **read-only** des fuites de chemins machine-locales dans les notebooks (companion de `scrub_papermill_paths.py`). Deux classes content-based : leak `metadata.papermill` chemin absolu + fuites dans les outputs. Cf secrets-hygiene §6 Stop & Repair (on ré-exécute, on ne scrubbe pas les outputs) |
-| `scrub_papermill_paths.py` | Scrub des chemins absolus machine-locaux du metadata papermill (`metadata.papermill.output_path`/`input_path` au basename). **Seule normalisation manuelle tolérée** hors outputs (metadata, pas une sortie de cellule) — cf secrets-hygiene §6 exceptions |
+| `environnement/scrub_papermill_paths.py` | Scrub des chemins absolus machine-locaux du metadata papermill (`metadata.papermill.output_path`/`input_path` au basename). **Seule normalisation manuelle tolérée** hors outputs (metadata, pas une sortie de cellule) — cf secrets-hygiene §6 exceptions |
 
 ### Cure des accents FR & gates de régression — #2876
 | Script | Usage |
@@ -423,7 +456,8 @@ Pipeline d'audit qualité et de **matrice de coût** (EPIC #8056) + audit séman
 | **slides/** | 2 | slides/post_bake_slides.py, slides/check_slidev_structure.py |
 | **ml/** | 1 | garch_baseline |
 | **quantconnect/** | 3 | validate_qc_projects, check_quantconnect_notebook_freshness, relabel_qc_exercises |
-| **autres (top-level + misc)** | 20 | check_docs_links, render_envs (secrets), update_navigation, execute_qcpy_docker, translation_sync, translate_csv, detect_{ascii_workaround,blank_figures,svg_decimal_commas}, verify_{prosody,transcript}, audit_exposed_services, auth_manager, configure_max_quantization, container_startup, download_yfinance, manage_crypto_archive, notebook_tools_pure, validation_dispatch |
+| **docs/** | 4 | `scripts/docs/` : check_docs_links, check_docs_reference_lane, check_docs_transients_lane, docs_links_analyse (racine = shims, implémentations sous `scripts/docs/`) |
+| **autres (top-level + misc)** | 19 | render_envs (secrets), update_navigation, execute_qcpy_docker, translation_sync, translate_csv, detect_{ascii_workaround,blank_figures,svg_decimal_commas}, verify_{prosody,transcript}, audit_exposed_services, auth_manager, configure_max_quantization, container_startup, download_yfinance, manage_crypto_archive, notebook_tools_pure, validation_dispatch |
 
 Lancer la suite : `python -m pytest scripts/tests/ -v` (depuis la racine du repo).
 

@@ -1,8 +1,8 @@
 <!-- CATALOG-STATUS
 series: QuantConnect-Python
-pedagogical_count: 84
-breakdown: Python=84
-maturity: BETA=48, DRAFT=30, ALPHA=6
+pedagogical_count: 89
+breakdown: Python=89
+maturity: BETA=52, DRAFT=30, ALPHA=7
 -->
 
 # QuantConnect Python — le trading algorithmique sous LEAN
@@ -19,11 +19,11 @@ Elle s'adresse aux étudiants et enseignants qui savent programmer en Python et 
 
 Le parcours suit le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) : les numéros nus donnent la progression, les lettres approfondissent un palier.
 
-- **Vous découvrez** : suivez le parcours principal de 01 à 47. Chaque étape suppose la précédente ; les prérequis de sa ligne disent à partir de quoi elle se lit.
+- **Vous découvrez** : suivez le parcours principal de 01 à 35. Chaque étape suppose la précédente ; les prérequis de sa ligne disent à partir de quoi elle se lit.
 - **Vous creusez un palier** : ouvrez l'approfondissement correspondant — les paliers lettrés, recensés dans la table [Paliers lettrés](#paliers-lettrés), traitent une question que l'étape mère ne fait qu'ouvrir. Ils ne la remplacent pas : le numéro nu reste l'étape du parcours.
-- **Vous cherchez des prolongements** : les stratégies Cloud forment une sous-série à part, les six carnets de recherche (42 à 47) portent chacun une conclusion transférable, et « Pour aller plus loin » rassemble la méthode commune, l'état d'exécution honnête et les ressources.
+- **Vous cherchez des prolongements** : les stratégies Cloud forment une sous-série à part, les six carnets de recherche (14c, 24b, 26b à 26e) portent chacun une conclusion transférable, et « Pour aller plus loin » rassemble la méthode commune, l'état d'exécution honnête et les ressources.
 
-Le fil du parcours : les fondations de la plateforme (01-04), les classes d'actifs et l'exécution (05-10), l'analyse et la stratégie (11-17), l'apprentissage automatique et profond (18-31), le renforcement (32-35), la mise en production (40-41), puis six expériences de recherche dont la valeur est la méthode de validation autant que le résultat (42-47).
+Le fil du parcours : les fondations de la plateforme (01-04), les classes d'actifs et l'exécution (05-10), l'analyse et la stratégie (11-17), l'apprentissage automatique et profond (18-31), le renforcement (32-35), la mise en production (27b et 27c), puis six expériences de recherche dont la valeur est la méthode de validation autant que le résultat (14c, 24b, 26b à 26e).
 
 ### Reconstituer une journée de la stratégie
 
@@ -55,21 +55,21 @@ Cette chronologie reste utile pour les nouvelles et les modèles appris. Une dé
 | 10 | [Gestion du risque : la position](QC-Py-10-Risk-Portfolio-Management-Python.ipynb) | Dimensionner une position (fraction fixe, Kelly et ses fractions), puis comparer stops fixe, ATR et suiveur. | Après 09 ; statistiques élémentaires. | Risque du portefeuille en 10b, risk models du framework en 10c ; [Aperçu](#aperçu--le-trading-quantitatif-en-images) figure 10. |
 | 11 | [Indicateurs techniques](QC-Py-11-Technical-Indicators-Python.ipynb) | Utiliser les indicateurs natifs et écrire les siens. | Après 10. | Fenêtres et paramètres en 15. |
 | 12 | [Backtesting et analyse](QC-Py-12-Backtesting-Analysis-Python.ipynb) | Lire un backtest autrement que par un Sharpe : dispersion, queues, bêta au benchmark. | Après 11. | Validité statistique en 12b ; [aperçu](#aperçu--le-trading-quantitatif-en-images) figure 12. |
-| 13 | [Modèles alpha](QC-Py-13-Alpha-Models-Python.ipynb) | Composer des signaux dans l'Alpha Framework et les combiner. | Après 12. | Recherche d'alphas en 42. |
+| 13 | [Modèles alpha](QC-Py-13-Alpha-Models-Python.ipynb) | Composer des signaux dans l'Alpha Framework et les combiner. | Après 12. | Recherche d'alphas en 26b. |
 | 14 | [Construction de portefeuille et exécution](QC-Py-14-Portfolio-Construction-Execution-Python.ipynb) | Passer du poids cible à l'ordre exécuté. | Après 13. | Liquidité et coûts en 14b. |
 | 15 | [Optimisation de paramètres](QC-Py-15-Parameter-Optimization-Python.ipynb) | Optimiser une grille sans se raconter d'histoire : walk-forward et hors-échantillon. | Après 14. | Multiplication des tests en 12b. |
 | 16 | [Données alternatives](QC-Py-16-Alternative-Data-Python.ipynb) | Brancher des données alternatives, du sentiment et des fondamentaux. | Après 15. | Texte en signal en 17. |
 | 17 | [Analyse de sentiment](QC-Py-17-Sentiment-Analysis-Python.ipynb) | Transformer un texte en signal mesurable. | Après 16 ; notions de NLP. | Sentiment financier en Cloud-01. |
 | 18 | [Ingénierie de features](QC-Py-18-ML-Features-Engineering-Python.ipynb) | Fabriquer des features qui ne fuient pas le futur. | Après 17 ; bases de scikit-learn. | Fuite temporelle en 20. |
 | 19 | [Classification supervisée](QC-Py-19-ML-Supervised-Classification-Python.ipynb) | Classer, produire des signaux d'achat et de vente, valider en walk-forward. | Après 18. | [Aperçu](#aperçu--le-trading-quantitatif-en-images) figure 19. |
-| 20 | [Régression et prédiction](QC-Py-20-ML-Regression-Prediction-Python.ipynb) | Prédire une valeur : modèles linéaires régularisés, arbres, SVR, métriques, détection de régimes par OPTICS. | Après 19. | Signal et coûts en 20b, protocole falsifiable en 20c ; doctrine de validation en 42. |
+| 20 | [Régression et prédiction](QC-Py-20-ML-Regression-Prediction-Python.ipynb) | Prédire une valeur : modèles linéaires régularisés, arbres, SVR, métriques, détection de régimes par OPTICS. | Après 19. | Signal et coûts en 20b, protocole falsifiable en 20c ; doctrine de validation en 26b. |
 | 21 | [Optimisation de portefeuille par ML](QC-Py-21-Portfolio-Optimization-ML-Python.ipynb) | Confier les poids à un modèle plutôt qu'à une formule. | Après 20. | Intégration QuantConnect en 21b ; contraintes de risque en 35. |
 | 22 | [Apprentissage profond — LSTM](QC-Py-22-Deep-Learning-LSTM-Python.ipynb) | Situer les architectures de séries temporelles (LSTM, Transformers, DLinear), préparer des fenêtres glissantes et entraîner la baseline DLinear. | Après 21 ; PyTorch. | TimeMixer et intégration QC en 22b, robustesse au régime en 22c ; entraînement complet en 30. |
 | 23 | [Modèles à espace d'état](QC-Py-23-State-Space-Models-Python.ipynb) | Remplacer l'attention par un état récurrent (S4, Mamba) sur des séries financières. | Après 22. | Variantes en 23b et 23c. |
 | 24 | [Autoencodeurs et détection d'anomalies](QC-Py-24-Autoencoders-Anomaly-Python.ipynb) | Détecter l'anomalie par défaut de reconstruction. | Après 23. | Régimes en 28. |
 | 25 | [Apprentissage par renforcement — introduction](QC-Py-25-Reinforcement-Learning-Python.ipynb) | Poser un environnement de trading et un premier agent. | Après 24. | DQN en 32, PPO en 33, SAC et A2C en 34. |
-| 26 | [Signaux de trading par LLM](QC-Py-26-LLM-Trading-Signals-Python.ipynb) | Interroger un modèle de langage et en tirer un signal utilisable — avec ses coûts et sa variance. | Après 25 ; clé API. | Agent multi-LLM en 44 ; étalon en 46. |
-| 27 | [Mise en production](QC-Py-27-Production-Deployment-Python.ipynb) | Déployer, surveiller, et savoir quand arrêter. | Après 26. | Paper trading en 40 et 41. |
+| 26 | [Signaux de trading par LLM](QC-Py-26-LLM-Trading-Signals-Python.ipynb) | Interroger un modèle de langage et en tirer un signal utilisable — avec ses coûts et sa variance. | Après 25 ; clé API. | Agent multi-LLM en 26c ; étalon en 26e. |
+| 27 | [Mise en production](QC-Py-27-Production-Deployment-Python.ipynb) | Déployer, surveiller, et savoir quand arrêter. | Après 26. | Paper trading en 27b et 27c. |
 | 28 | [Détection de régimes de marché](QC-Py-28-Market-Regime-Detection-Python.ipynb) | Segmenter le marché en régimes et en tirer une allocation. | Après 27 ; séries temporelles. | Régimes macro en 28b, prétraitement des facteurs en 28c. |
 | 29 | [Valorisation d'un dérivé](QC-Py-29-Derivatives-Valuation-Python.ipynb) | Valoriser le même contrat par Black-Scholes, arbre binomial et Monte-Carlo : précision, convergence, flexibilité, coût, liquidité. | Après 28 ; calcul stochastique élémentaire. | Moteurs reconstruits à la main en 06b. |
 | 30 | [Entraînement d'un LSTM](QC-Py-30-LSTM-Training-Python.ipynb) | Entraîner un LSTM multi-actifs avec checkpoints et suivi des courbes. | Après 29 ; GPU. | Évaluation honnête en 12b. |
@@ -77,17 +77,7 @@ Cette chronologie reste utile pour les nouvelles et les modèles appris. Une dé
 | 32 | [Agent DQN](QC-Py-32-RL-DQN-Trading-Python.ipynb) | Entraîner un agent par essais et erreurs : récompense, exploration, évaluation périodique. | Après 31 ; GPU. | [Aperçu](#aperçu--le-trading-quantitatif-en-images) figure 32. |
 | 33 | [Agent PPO](QC-Py-33-RL-PPO-Trading-Python.ipynb) | Passer au *clipped surrogate* de PPO et comparer au DQN. | Après 32. | Comparatif d'algorithmes en 34. |
 | 34 | [SAC et A2C](QC-Py-34-RL-SAC-A2C-Trading-Python.ipynb) | Comparer deux familles d'acteurs-critiques sur le même environnement. | Après 33. | Allocation par agent en 35. |
-| 35 | [Construction de portefeuille par RL](QC-Py-35-RL-Portfolio-Construction-Python.ipynb) | Faire décider l'allocation par l'agent, sous contrainte de risque. | Après 34. | Noyau de risque déterministe en 45. |
-| 40 | [Paper trading — Binance](QC-Py-40-PaperTrading-Binance-Python.ipynb) | Passer du backtest au paper trading sur un exchange crypto. | Après 35 ; comptes de courtage. | Contrôle de risque en 45. |
-| 41 | [Paper trading — Interactive Brokers](QC-Py-41-PaperTrading-IBKR-Python.ipynb) | Le même passage côté actions et contrats à terme. | Après 40. | Étalon de compétence en 46. |
-| 42 | [Alpha mining par évolution](QC-Py-42-Alpha-Mining-Evolution-Python.ipynb) | Faire évoluer des expressions alpha (arbres d'opérateurs) et confronter le moteur à une baseline de facteurs fixes, à budget égal. | Après 41 ; algorithmes évolutionnaires. | Conclusion transférable ci-dessous. |
-| 43 | [Séries synthétiques par diffusion](QC-Py-43-Diffusion-Series-Synthetiques-Python.ipynb) | Écrire un DDPM en `torch`, engendrer des fenêtres de rendements et juger le générateur contre les faits stylisés de la série réelle. | Après 42 ; PyTorch ; réseau. | Contrôle négatif bootstrap ci-dessous. |
-| 44 | [Agent de trading multi-LLM](QC-Py-44-Agent-Trading-Multi-LLM-Python.ipynb) | Réduire le cadre TradingAgents : deux analystes, un débat bull/bear borné, un PM qui tranche, une mémoire soldée — et mesurer ce que la délibération apporte. | Après 43 ; clé API ; semantic-kernel. | Rejeu depuis journal ci-dessous. |
-| 45 | [Noyau de risque déterministe](QC-Py-45-Noyau-Risque-Deterministe-Python.ipynb) | Ablations d'un noyau invariant de règles de risque, sans LLM, contre des témoins qui séparent son effet de la simple baisse d'exposition. | Après 44 ; réseau. | Détail des six variantes ci-dessous. |
-| 46 | [Étalon externe FinanceBench](QC-Py-46-External-Etalon-FinanceBench-Python.ipynb) | Juger l'organ LLM de la série contre un étalon indépendant, avec témoin négatif et comparaison cross-LLM. | Après 45 ; clé API ; dataset hors dépôt. | Protocole des trois bras ci-dessous. |
-| 47 | [Écologie de marché](QC-Py-47-Ecologie-Marche-Python.ipynb) | Montrer, sur un marché simulé dont les prix sont faits par les stratégies elles-mêmes, que le rendement d'une stratégie dépend du capital engagé par les autres. | Après 46 ; QC-Py-12b, QC-Py-14b. | Les numéros 36 à 39 restent des trous historiques. |
-
-Les numéros 36 à 39 ne sont pas attribués : la numérotation conserve les trous historiques du fil plutôt que de les combler après coup.
+| 35 | [Construction de portefeuille par RL](QC-Py-35-RL-Portfolio-Construction-Python.ipynb) | Faire décider l'allocation par l'agent, sous contrainte de risque. | Après 34. | Noyau de risque déterministe en 26d ; paper trading en 27b. |
 
 ## Approfondissements — Recherche
 
@@ -104,6 +94,7 @@ Des carnets approfondissent une étape du parcours sans la remplacer. Leur numé
 | 10c | [Risk models et stratégie en couches](QC-Py-10c-Risk-Models-Layered-Strategy-Python.ipynb) | Les mêmes protections sous forme de risk models QuantConnect, l'ordre dans lequel on les compose, la stratégie qui les empile et la comparaison des backtests mesurés (Sharpe, drawdown, Pain Ratio). |
 | 12b | [Validité du backtest](QC-Py-12b-Backtest-Validity-Python.ipynb) | La question que 12 laisse ouverte : un Sharpe de 0,2 prouve-t-il quelque chose ? Erreur-type asymptotique (Lo, 2002), PSR et ses deux pièges de saisie, multiplication des tests et faux positifs. |
 | 14b | [Liquidité et coûts d'exécution](QC-Py-14b-Liquidity-Execution-Costs-Python.ipynb) | Ce que 14 suppose gratuit : proxys de liquidité (ADV, Amihud, Corwin-Schultz), loi racine, capacité d'une stratégie, stress COVID réel. |
+| 14c | [Écologie de marché](QC-Py-14c-Ecologie-Marche-Python.ipynb) | Montrer, sur un marché simulé dont les prix sont faits par les stratégies elles-mêmes, que le rendement d'une stratégie dépend du capital engagé par les autres. Après 12b et 14b. |
 | 20b | [De la prédiction au signal de trading](QC-Py-20b-Regression-Trading-Signals-Python.ipynb) | Ce que 20 laisse en suspens : convertir une prédiction en position, juger le rendement net de coûts, mesurer avec un cadran de régime ce qu'un classement vaut sur un random walk, puis assembler la stratégie QuantConnect de référence. |
 | 20c | [L'ancrage canonique, mesuré](QC-Py-20c-Regression-Canonical-Anchoring-Python.ipynb) | La hiérarchie linéaire, arbres et réseau de 20 soumise à un protocole falsifiable : walk-forward, multi-graines, Diebold-Mariano, contrôle négatif et signal dosé, net de coûts, confrontée à Gu, Kelly et Xiu (2020). |
 | 21b | [Intégration QuantConnect : le portefeuille ML en production](QC-Py-21b-QuantConnect-ML-Portfolio-Integration-Python.ipynb) | Ce que 21 laisse en local : le Portfolio Construction Model QuantConnect qui reçoit les insights de l'alpha et recalcule les poids cibles, la stratégie complète qui l'entoure (univers, alpha momentum, exécution), et le coût in-sample du plafond de 25 % par actif, mesuré avec l'optimiseur du modèle. Les gabarits QuantConnect y sont en référence ; leur backtest se lance sur QC Cloud. |
@@ -111,36 +102,43 @@ Des carnets approfondissent une étape du parcours sans la remplacer. Leur numé
 | 22c | [Le classement dépend-il du substrat ?](QC-Py-22c-Regime-Substrates-Python.ipynb) | Le classement de 22b mis à l'épreuve : un cadran de régime sur trois substrats et quatre graines, face à la prévision naïve, puis un régime où le signal est directement prévisible et où la lecture s'inverse. |
 | 23b | [PatchTST et iTransformer](QC-Py-23b-PatchTST-iTransformer-Python.ipynb) | Les transformers spécialisés séries temporelles, à comparer aux modèles à espace d'état de 23 sur les mêmes données. |
 | 23c | [TimesFM, modèle de fondation](QC-Py-23c-TimesFM-Foundation-Models-Python.ipynb) | Le zéro-shot d'un modèle de fondation : univarié, multivarié, covariables et quantiles — ce qu'apporte un modèle pré-entraîné face à 22 et 23. |
+| 24b | [Séries synthétiques par diffusion](QC-Py-24b-Diffusion-Series-Synthetiques-Python.ipynb) | Écrire un DDPM en `torch`, engendrer des fenêtres de rendements et juger le générateur contre les faits stylisés de la série réelle. Après 26b ; PyTorch ; réseau. Contrôle négatif bootstrap ci-dessous. |
+| 26b | [Alpha mining par évolution](QC-Py-26b-Alpha-Mining-Evolution-Python.ipynb) | Faire évoluer des expressions alpha (arbres d'opérateurs) et confronter le moteur à une baseline de facteurs fixes, à budget égal. Après 26 ; algorithmes évolutionnaires. Conclusion transférable ci-dessous. |
+| 26c | [Agent de trading multi-LLM](QC-Py-26c-Agent-Trading-Multi-LLM-Python.ipynb) | Réduire le cadre TradingAgents : deux analystes, un débat bull/bear borné, un PM qui tranche, une mémoire soldée — et mesurer ce que la délibération apporte. Après 26 et 26b ; clé API ; semantic-kernel. Rejeu depuis journal ci-dessous. |
+| 26d | [Noyau de risque déterministe](QC-Py-26d-Noyau-Risque-Deterministe-Python.ipynb) | Ablations d'un noyau invariant de règles de risque, sans LLM, contre des témoins qui séparent son effet de la simple baisse d'exposition. Après 26c ; réseau. Détail des six variantes ci-dessous. |
+| 26e | [Étalon externe FinanceBench](QC-Py-26e-External-Etalon-FinanceBench-Python.ipynb) | Juger l'organ LLM de la série contre un étalon indépendant, avec témoin négatif et comparaison cross-LLM. Après 26d ; clé API ; dataset hors dépôt. Protocole des trois bras ci-dessous. |
+| 27b | [Paper trading — Binance](QC-Py-27b-PaperTrading-Binance-Python.ipynb) | Passer du backtest au paper trading sur un exchange crypto. Après 09, 12 et 27 ; comptes de courtage. Contrôle de risque en 26d. |
+| 27c | [Paper trading — Interactive Brokers](QC-Py-27c-PaperTrading-IBKR-Python.ipynb) | Le même passage côté actions et contrats à terme. Après 09, 12, 27 et 27b. Étalon de compétence en 26e. |
 | 28b | [Macro et cycles](QC-Py-28b-Macro-Cycle-Regimes-Python.ipynb) | Le diagnostic de 28 étendu : indicateur composite borné, passage des indicateurs à un budget de risque, avec un run QC Cloud 2016-2026. |
 | 28c | [Prétraitement des facteurs](QC-Py-28c-Factor-Preprocessing-Regime-Python.ipynb) | Ce que la détection de régime suppose acquis : différenciation fractionnaire, standardisation et ACP, comparées à la classe majoritaire (port du livre 06/02). |
 
-### Autour de 42 — ce qu'un moteur de recherche peut produire
+### Autour de 26b — ce qu'un moteur de recherche peut produire
 
 Plutôt que de coder un facteur à la main, le carnet **fait évoluer des expressions alpha** avec `deap`, puis les confronte à une baseline de facteurs fixes. Un bras LLM propose des expressions dans la même grammaire, au même budget d'évaluations et avec la même fitness : c'est le pont entre la série [Search](../../Search/README.md) (algorithmes évolutionnaires), les carnets LLM et la série QuantConnect (validation financière).
 
 La méthode de validation est l'objet du carnet autant que le résultat : walk-forward en 5 blocs, 4 graines, coûts de transaction de 10 points de base, Diebold-Mariano à critère directionnel. Le verdict hors échantillon **net de frais** est `BEATS` pour le bras évolution — le passage aux Sharpe nets renverse le verdict brut d'avant coûts — et `INCONCLUSIVE` pour le bras LLM, plus précis au quotidien mais quatre fois plus dispersé entre graines. Le bras évolution rejoue hors ligne ; le bras LLM fait de vrais appels d'API (clé requise, graine passée au modèle).
 
-### Autour de 43 — un générateur se juge sur ce qu'il engendre
+### Autour de 24b — un générateur se juge sur ce qu'il engendre
 
 Le carnet écrit un **DDPM** en `torch` — pas une bibliothèque — qui apprend la distribution de fenêtres de rendements et en engendre de nouvelles. Ce qui compte n'est pas la perte d'entraînement mais la **fidélité aux faits stylisés** de la série réelle et l'utilité mesurée des données engendrées : contrôle négatif par bootstrap i.i.d., augmentation évaluée sur 5 blocs et 4 graines.
 
 Le générateur bat le bootstrap sur le regroupement de volatilité (`acf_r2_1` à +0,206 contre −0,018) sans égaler le réel (+0,460) ; l'augmentation reste `INCONCLUSIF` (écart/σ de −0,44, Diebold-Mariano non significatif). Données prises sur yfinance (SPY, 2 515 rendements log quotidiens) : le carnet demande un accès réseau. Sa conclusion transférable est méthodologique — une perte de débruitage qui décroît ne dit rien de la qualité du générateur.
 
-### Autour de 44 — ce que la délibération apporte
+### Autour de 26c — ce que la délibération apporte
 
 Réduction pédagogique du cadre **TradingAgents** (Xiao et al., arXiv:2412.20138) : deux analystes (momentum, risque) nourrissent un débat bull/bear borné à deux tours via `AgentGroupChat` (semantic-kernel, organe natif de la série SemanticKernel), un PM tranche LONG/FLAT/SHORT avec une prévision chiffrée, et une mémoire de décisions soldées journalise chaque décision puis la solde contre le rendement réalisé.
 
 Le protocole compare le cadre complet à un appel single-shot sur les mêmes contextes : 4 graines, pertes appariées, Diebold-Mariano Newey-West, 10 points de base par côté, 288 appels inscrits dans un journal JSONL. Le rejeu strict refait la campagne sans aucun appel, à l'identique ; le rejeu mixte teste une consigne modifiée à coût nul. Verdict : `INCONCLUSIVE` (écart de −0,085 point de pourcentage, ratio de −0,45 σ, p = 0,45) — quatre exécutions du même code ont rendu des ratios de −0,45 à +2,41, et quatre graines ne mesurent pas cette variance.
 
-### Autour de 45 — une règle de risque se juge par ablation
+### Autour de 26d — une règle de risque se juge par ablation
 
 Le système **Steward** (Feng et al., arXiv:2610.30557) confie le choix des lignes à des agents LLM mais fait passer chaque ordre par un noyau invariant de règles fixes : stop à 2 ATR sous l'entrée, plafond de 40 % par groupe, exposition nette d'au plus 90 %, aucune vente à découvert, coupe-circuit après une séance à −3 %. Le carnet reproduit l'ablation du noyau **seul**, sans LLM, sur un univers d'ETF en quatre groupes, avec 5 points de base par côté.
 
 Moteur journalier vectorisé (yfinance, 2015-2026), mêmes entrées avec et sans noyau, tirages aléatoires sur 50 graines, six variantes d'ablation et un verdict pré-enregistré à trois jambes contre deux témoins — dont une exposition de 90 % sans aucune autre règle. Le noyau réduit le drawdown maximal sur chacune des 50 graines sans coûter de rendement médian : verdict `BEATS`. La répartition entre règles s'inverse par rapport au papier : sur ces ETF, ce sont les stops qui font le travail et le coupe-circuit presque rien.
 
-### Autour de 46 — un étalon externe, avec témoin négatif
+### Autour de 26e — un étalon externe, avec témoin négatif
 
-L'organ LLM des carnets (`gpt-5.6-luna`) est jugé contre un **étalon indépendant** : la strate numérique intégrale de **FinanceBench**, 50 items sans échantillonnage, chargée hors dépôt (licence CC BY-NC 4.0 — ni le jeu de données ni les réponses brutes n'entrent dans le dépôt). Trois bras, 150 appels, même point d'accès que 26 et 44.
+L'organ LLM des carnets (`gpt-5.6-luna`) est jugé contre un **étalon indépendant** : la strate numérique intégrale de **FinanceBench**, 50 items sans échantillonnage, chargée hors dépôt (licence CC BY-NC 4.0 — ni le jeu de données ni les réponses brutes n'entrent dans le dépôt). Trois bras, 150 appels, même point d'accès que 26 et 26c.
 
 Le témoin négatif porte le sens de la mesure : le même modèle, question nue, s'effondre de 92,1 % à 25,0 % (46 réponses sur 50 sans nombre). L'étalon mesure donc la compétence du pipeline — rôle, contexte, format — et non la question seule. À protocole identique, `luna` (92,1 %) est deux fois plus efficace que `sonnet` (47,7 %) sur l'extraction numérique de 10-K. Tolérance relative de 1 %, déclarée et non implicite.
 
@@ -184,7 +182,7 @@ Quinze carnets exécutés sur QuantConnect Cloud, hors du parcours principal : i
 | 10 | [DQN](QC-Py-Cloud-10-RL-DQN-Trading-Python.ipynb) | Renforcement profond (variante avancée) |
 | 11 | [Changement de régime](QC-Py-Cloud-11-RegimeSwitching-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-11-RegimeSwitching-Rust.ipynb) · [jumeau C#](QC-Py-Cloud-11-RegimeSwitching-CSharp.ipynb) | Régime switching |
 | 12 | [Rotation sectorielle](QC-Py-Cloud-12-SectorRotation-Momentum-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-12-SectorRotation-Momentum-Rust.ipynb) · [jumeau C#](QC-Py-Cloud-12-SectorRotation-Momentum-CSharp.ipynb) | Rotation sectorielle et momentum multi-actifs |
-| 13 | [Ciblage de volatilité](QC-Py-Cloud-13-VolTargeting-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-13-VolTargeting-Rust.ipynb) | Volatility targeting |
+| 13 | [Ciblage de volatilité](QC-Py-Cloud-13-VolTargeting-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-13-VolTargeting-Rust.ipynb) · [jumeau C#](QC-Py-Cloud-13-VolTargeting-CSharp.ipynb) | Volatility targeting |
 | 14 | [Dual Momentum](QC-Py-Cloud-14-DualMomentum-Python.ipynb) · [jumeau Rust](QC-Py-Cloud-14-DualMomentum-Rust.ipynb) | Dual momentum |
 
 ## État d'exécution — audit daté
@@ -241,9 +239,9 @@ Suite à l'audit du 5 mai 2026, voici l'état honnête de chaque carnet, mis à 
 | QC-Py-30-LSTM-Training-Python | EXÉCUTÉ | |
 | QC-Py-31-Transformer-Training-Python | EXÉCUTÉ | |
 | QC-Py-32-RL-DQN-Trading-Python | EXÉCUTÉ | |
-| QC-Py-40-PaperTrading-Binance-Python | EXÉCUTÉ | |
-| QC-Py-41-PaperTrading-IBKR-Python | EXÉCUTÉ | |
-| QC-Py-42-Alpha-Mining-Evolution-Python | EXÉCUTÉ | panier crypto local (10 actifs, 2020-09 à 2025-03), verdicts nets de frais : évolution `BEATS`, bras LLM `INCONCLUSIVE` |
+| QC-Py-27b-PaperTrading-Binance-Python | EXÉCUTÉ | |
+| QC-Py-27c-PaperTrading-IBKR-Python | EXÉCUTÉ | |
+| QC-Py-26b-Alpha-Mining-Evolution-Python | EXÉCUTÉ | panier crypto local (10 actifs, 2020-09 à 2025-03), verdicts nets de frais : évolution `BEATS`, bras LLM `INCONCLUSIVE` |
 | QC-Py-Cloud-01-FinBERT-Sentiment-Python | EXÉCUTÉ | |
 | QC-Py-Cloud-02-ML-Classification-Python | EXÉCUTÉ | |
 | QC-Py-Cloud-12-SectorRotation-Momentum-Python | doc cloud | markdown seul — backtest sur QC Cloud |
@@ -263,11 +261,11 @@ Suite à l'audit du 5 mai 2026, voici l'état honnête de chaque carnet, mis à 
 | QC-Py-34-RL-SAC-A2C-Trading-Python | EXÉCUTÉ | |
 | QC-Py-35-RL-Portfolio-Construction-Python | EXÉCUTÉ | |
 | QC-Py-Outils-01-Dataset-Workflow-Python | NON EXÉCUTÉ | |
-| QC-Py-43-Diffusion-Series-Synthetiques-Python | EXÉCUTÉ | cellules locales sur SPY (yfinance, 2 515 rendements log) — diffusion contre bootstrap, augmentation `INCONCLUSIF` |
-| QC-Py-44-Agent-Trading-Multi-LLM-Python | EXÉCUTÉ | campagne de 288 appels LLM journalisés, rejeu strict et mixte, noyau de risque de 45 greffé — verdicts §C `INCONCLUSIVE` |
-| QC-Py-45-Noyau-Risque-Deterministe-Python | EXÉCUTÉ | ablation du noyau de Steward sur ETF (yfinance, 2015-2026), sans LLM — `BEATS` sur le drawdown |
-| QC-Py-46-External-Etalon-FinanceBench-Python | EXÉCUTÉ | FinanceBench (50 items numériques, strate intégrale), 3 bras × 50 items : `luna-plein` 92,1 %, `luna-naif` 25,0 %, `sonnet-plein` 47,7 %, tolérance 1 % |
-| QC-Py-47-Ecologie-Marche-Python | EXÉCUTÉ | El Farol, modèle à deux groupes (seuil calculé 2,398 retrouvé par la simulation, contrôle négatif sous le seuil), encombrement : profit des suiveurs en fonction du capital relatif K |
+| QC-Py-24b-Diffusion-Series-Synthetiques-Python | EXÉCUTÉ | cellules locales sur SPY (yfinance, 2 515 rendements log) — diffusion contre bootstrap, augmentation `INCONCLUSIF` |
+| QC-Py-26c-Agent-Trading-Multi-LLM-Python | EXÉCUTÉ | campagne de 288 appels LLM journalisés, rejeu strict et mixte, noyau de risque de 26d greffé — verdicts §C `INCONCLUSIVE` |
+| QC-Py-26d-Noyau-Risque-Deterministe-Python | EXÉCUTÉ | ablation du noyau de Steward sur ETF (yfinance, 2015-2026), sans LLM — `BEATS` sur le drawdown |
+| QC-Py-26e-External-Etalon-FinanceBench-Python | EXÉCUTÉ | FinanceBench (50 items numériques, strate intégrale), 3 bras × 50 items : `luna-plein` 92,1 %, `luna-naif` 25,0 %, `sonnet-plein` 47,7 %, tolérance 1 % |
+| QC-Py-14c-Ecologie-Marche-Python | EXÉCUTÉ | El Farol, modèle à deux groupes (seuil calculé 2,398 retrouvé par la simulation, contrôle négatif sous le seuil), encombrement : profit des suiveurs en fonction du capital relatif K |
 
 **Politique** : un carnet NON EXÉCUTÉ qui porte du code réel vaut mieux qu'un carnet aux outputs théâtraux. Les motifs suivants sont détectés comme erreurs par [`scripts/validate_qc_notebooks.py`](../scripts/validate_qc_notebooks.py) : `print("Algorithme charge : {len(qc_code)} caracteres")` (métadonnée d'une chaîne), `print("Workflow de deploiement...")` (workflow imprimé comme texte), `print("Placeholder pour les resultats")` (résultats codés en dur), `print("Resultats sync depuis QC Cloud projet XXXX")` (sans récupération réelle). Un carnet NON EXÉCUTÉ doit être exécuté — kernel local pour les indépendants, QC Cloud pour ceux qui exigent un `QuantBook` — avant de pouvoir être marqué EXÉCUTÉ. Aucun raccourci n'est toléré.
 
@@ -312,14 +310,14 @@ Ouvrir les carnets depuis un clone du dépôt : plusieurs lisent des modules voi
 - **Python** : noyau Python 3 avec `pandas`, `numpy`, `scipy`, `matplotlib`, `scikit-learn`. Les carnets de série temporelle (22-24, 30-31) et de renforcement (32-35) ajoutent `torch` et `stable-baselines3` ; les carnets 30 à 32 écrivent des checkpoints et demandent un GPU.
 - **QuantConnect Cloud** : les carnets marqués `[QC CLOUD]` et la sous-série Cloud supposent un projet sur la plateforme ; le backtest n'est pas rejouable hors ligne.
 - **Lean** : les variantes formelles et les vérifications associées utilisent les lakes de la série GameTheory et SymbolicAI ; voir leurs README respectifs.
-- **Réseau** : les carnets 05b, 42, 43 et 45 lisent yfinance à l'exécution ; leurs sorties committées sont le résultat d'un vrai appel, et un environnement sans réseau ne les rejoue pas.
-- **Modèles de langage** : 26, 44 et 46 appellent un service externe et demandent `OPENAI_API_KEY`, lue depuis `.secrets/master.env` hors dépôt. Le journal d'appels de 44 est écrit hors dépôt et permet le rejeu strict sans clé.
+- **Réseau** : les carnets 05b, 26b, 24b et 26d lisent yfinance à l'exécution ; leurs sorties committées sont le résultat d'un vrai appel, et un environnement sans réseau ne les rejoue pas.
+- **Modèles de langage** : 26, 26c et 26e appellent un service externe et demandent `OPENAI_API_KEY`, lue depuis `.secrets/master.env` hors dépôt. Le journal d'appels de 26c est écrit hors dépôt et permet le rejeu strict sans clé.
 
 ## Pour aller plus loin — recherche
 
 ### Le fil rouge : ce qui survit à un backtest aligné
 
-Les carnets 12b, 15, 42 à 47 partagent une même doctrine, appliquée à des objets différents : une mesure ne vaut que par sa variance, son hors-échantillon et ses coûts. Un Sharpe se lit avec son erreur-type ; une stratégie se juge nette de frais ; une comparaison de modèles se tranche par une perte appariée et un test de Diebold-Mariano ; un générateur se juge sur les statistiques de ce qu'il engendre, pas sur sa perte ; un organ LLM se juge contre un étalon externe avec un témoin négatif.
+Les carnets 12b, 15, 26b à 26e et 14c partagent une même doctrine, appliquée à des objets différents : une mesure ne vaut que par sa variance, son hors-échantillon et ses coûts. Un Sharpe se lit avec son erreur-type ; une stratégie se juge nette de frais ; une comparaison de modèles se tranche par une perte appariée et un test de Diebold-Mariano ; un générateur se juge sur les statistiques de ce qu'il engendre, pas sur sa perte ; un organ LLM se juge contre un étalon externe avec un témoin négatif.
 
 Le corollaire est inconfortable et répété dans les carnets : plusieurs expériences de cette sous-série rendent `INCONCLUSIVE` ou `INCONCLUSIF`, et ces verdicts sont le résultat, pas un échec de la démonstration.
 
@@ -341,7 +339,7 @@ Le corollaire est inconfortable et répété dans les carnets : plusieurs expér
 - **Plateforme** : [documentation QuantConnect](https://www.quantconnect.com/docs) et [QuantConnect Lab](https://www.quantconnect.com/lab) pour exécuter les carnets `[QC CLOUD]`.
 - **Livre** : [*Hands-On AI Trading*](https://www.hands-on-ai-trading.com/), Jared Broad.
 - **Méthode de validation** : Lo (2002) sur l'erreur-type du Sharpe, Bailey et López de Prado (2012) sur le PSR — traités en 12b.
-- **Sources des carnets de recherche** : TradingAgents (Xiao et al., arXiv:2412.20138) en 44 ; Steward (Feng et al., arXiv:2610.30557) en 45 ; FinanceBench en 46. Les copies archivées figurent au gisement partagé de bibliographie du dépôt, qui fait foi pour toute attribution.
+- **Sources des carnets de recherche** : TradingAgents (Xiao et al., arXiv:2412.20138) en 26c ; Steward (Feng et al., arXiv:2610.30557) en 26d ; FinanceBench en 26e. Les copies archivées figurent au gisement partagé de bibliographie du dépôt, qui fait foi pour toute attribution.
 - **Catalogue** : [COURSE_CATALOG.generated.md](../../../COURSE_CATALOG.generated.md) pour l'inventaire complet et les compteurs tenus par l'automatisation.
 
 > **Rappel honnête** : le trading algorithmique est un domaine où l'overfitting est la règle. La discipline du walk-forward, du multi-graine et de l'out-of-sample strict — enseignée tout au long de cette sous-série — est ce qui sépare une stratégie robuste d'une illusion statistique.

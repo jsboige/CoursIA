@@ -19,7 +19,7 @@ Ce README présente l'organisation et l'usage des outils de `notebook_tools`.
 | **Versions de bibliothèques** | `notebook_lib_versions.py`, `lib_version_manifest.json` | Recense les littéraux de version des cellules de code (`#r "nuget: X, v"`, `pip install x==v`, URL de build Tweety) et classe chaque site contre les canoniques du manifeste (#23073) |
 | **Manifeste des dépendances** | `dependances/dependency_manifest.py`, `dependency_manifest_policy.json` | Table des dépendances par famille de noyau (verdict d'inclusion dans l'image CPU, motifs mesurés ou déclarés, conflits de versions, manifeste consolidé) — Epic #27543 pli 1 (#27544) |
 | **QC quantbooks** | `qc_quantbook_execute.py`, `qc_classify.py`, `execute_qcpy_docker.py`, `fix_qc_notebooks.py` | Subset QuantConnect (QuantBook non-executable via MCP) |
-| **Anti-banner / hygiene** | `strip_probe_banner.py`, `strip_machine_paths.py`, `scrub_papermill_paths.py`, `audit_pip_install_cells.py`, `dependances/pip_leak_delta.py` | Stop & Repair (secrets-hygiene §6) + banner #6309 + pip leaks |
+| **Anti-banner / hygiene** | `environnement/strip_probe_banner.py`, `environnement/strip_machine_paths.py`, `environnement/scrub_papermill_paths.py`, `audit_pip_install_cells.py`, `dependances/pip_leak_delta.py` | Stop & Repair (secrets-hygiene §6) + banner #6309 + pip leaks |
 | **Catalogue & dashboards** | `generate_catalog.py`, `generate_curriculum_rdf.py`, `curriculum/query_curriculum.py`, `verify_catalog_readme.py`, `catalog_coverage.py`, `catalog_health.py`, `fix_catalog_drift.py`, `generate_health_dashboard.py`, `weekly_digest.py`, `extract_readme_figures.py` | Catalogue, export RDF interrogeable du cursus, verdict de montrabilité et ledger d'attestations (#29415), figures README + dashboards |
 | **Audit & regression** | `audit_c1_c3.py`, `audit_solution_leaks.py`, `regression_scan.py`, `forensic_scan.py`, `diagnose_broken.py`, `check_exercise_numbering.py` | Audits structurels C.1/C.3 + fuite solution (#4970) + regression cluster + diagnostics + **G7 de la grille d'audit pedagogique (#31402) : continuite de la numerotation des exercices lue au niveau du LECTEUR (trou, doublon, suite qui ne repart pas a 1), exemple guide avant l'exercice, contradiction stub/en-tete** |
 | **Census Semantic Kernel** | `sk_surface_census.py` | Surface Semantic Kernel **reellement utilisee** par les cellules de code de chaque carnet, et correspondance Microsoft Agent Framework **verifiee par introspection** du paquet installe (`PRESENT` / `ABSENT` / `SANS_EQUIVALENT`) — cartographie de la migration SK → MAF (#34061) |
@@ -28,8 +28,44 @@ Ce README présente l'organisation et l'usage des outils de `notebook_tools`.
 | **Leak-fix batch (legacy)** | `_fix_leaks_batch1.py` (archivé), `restructure_sw_2613.py` | Migration SW (#2613) + de-leak batch 1 legacy 2026 ; batches 2-5 archivés 2026-10-01 (`_archive/README.md` palier 1 #18153) |
 | **Divers** | `_alpha_diag.py`, `cell_order_ci.py`, `fix_audio_dependencies.py`, `flatten_import_notebook.py`, `generate_16e.py`, `generate_parcours.py`, `epita_prcon_autograde.py`, `sudoku_validate_outputs.py` | Cibles specifiques (diagnostics, EPITA autograde, parcours 16e) ; `optimize_dvs.py` archivé 2026-10-01 (`_archive/README.md` palier 1 #18153) |
 | **Rendu pédagogique** | `knot_diagram.py` | Diagrammes de nœuds 2D depuis un PD-code SnapPy — Python pur (faces par système de rotation, plongement de Tutte, arcs Bezier, halo sur/sous), substitut portable au rendu POSIX `draw`+`mpost` de Spherogram (#21908) |
+| **Exécution confinée d'un programme 3D** | `sand3d_runner.py` | Exécute un programme Sand3D (Python qui pilote `bpy`) comme code non fiable : analyse syntaxique, sous-processus jetable avec délai, export GLB, relecture de l'en-tête glTF côté carnet, rendu depuis le seul fichier exporté (#32346) |
 
 Tests unitaires dans `scripts/notebook_tools/tests/`.
+
+## Ce qu'un agent tape au clavier
+
+Le tableau ci-dessus est **choisi** ; il ne couvre pas les 349 outils du dossier (mesure
+du 29/12/2026). La
+version exhaustive et mécanique est la page générée
+[`docs/reference/notebook-tools-index.md`](../../docs/reference/notebook-tools-index.md)
+(une ligne par outil : rôle, fichiers de CI qui citent son nom, régénération par
+`python scripts/notebook_tools/notebook_tools_index.py --write`). Cette liste-ci
+est l'autre moitié : les outils qu'un agent lance **lui-même**, avec la commande
+telle que `--help` la rend (relue le 29/12/2026).
+
+| Script | Quand je le tape | Commande (`--help` relu) |
+|---|---|---|
+| `notebook_tools.py` | CLI multi-famille : valider, exécuter, squelette, figures | `notebook_tools.py {validate,skeleton,analyze,count-by-subdir,check-env,execute,golden-set,normalize-source-newlines,normalize-source-charsplit,figures-list,figures-extract}` |
+| `notebook_lint.py` | Lint d'un carnet ou d'une série | `notebook_lint.py [--serie SERIE] [--maturity {PRODUCTION,BETA,ALPHA,DRAFT}] [--all] [--check CHECK] [--json] [path]` |
+| `validate_pr_notebooks.py` | Valider les carnets touchés par une PR | `validate_pr_notebooks.py [--json] [base] [paths ...]` |
+| `batch_reexecute.py` | Ré-exécuter un lot (C.2) | `batch_reexecute.py [--serie SERIE] [--path PATH] [--dry-run] [--max MAX] [--timeout TIMEOUT] [--cwd {repo,notebook}]` |
+| `check_null_exec.py` | Refuser un carnet non exécuté (H.3) | `check_null_exec.py [--all] [--check] [--explain] [--verbose] [files ...]` |
+| `check_kernel_drift.py` | Dérive de noyau entre la base et la PR | `check_kernel_drift.py [--json] [--explain] base_ref` |
+| `check_exec_ratchet.py` | Ratchet d'exécution d'une PR | `check_exec_ratchet.py [--json] [--pr-number PR_NUMBER] [--head-sha HEAD_SHA] base` |
+| `check_stale_index_labels.py` | Dette des libellés de liens affichés | `check_stale_index_labels.py [--json] [--fail] [--self-test]` |
+| `scan_cell_ordering.py` | Ordre et enchaînement des cellules | `scan_cell_ordering.py [--family FAMILY] [--all] [--json] [--severity {LOW,MED,HIGH}] [--fail-on {LOW,MED,HIGH}] [notebook]` |
+| `check_twin_parity.py` | Parité des jumeaux Python / C# | `check_twin_parity.py [--registry REGISTRY] [--family FAMILY] [--check] [--json] [--summary-by-verdict]` |
+| `check_prose_quantitative_claims.py` | Compteurs écrits à la main dans la prose | `check_prose_quantitative_claims.py (--all \| --diff RANGE) [--class {artifact,machine,env,stochastic,structural,all}] [--strict]` |
+| `check_c2_compliance.py` | Conformité C.2 d'un carnet ou d'une série | `check_c2_compliance.py [--serie SERIE] [--path PATH] [--fix] [--json] [notebook]` |
+| `fix_missing_kernelspec.py` | Poser un `kernelspec` manquant | `fix_missing_kernelspec.py [--root ROOT] [--apply CHEMIN ...] [--align-alias CHEMIN ...] [--json]` |
+| `notebook_ids.py` | Identifiants stables d'un carnet | `notebook_ids.py {mint,check,resolve} ...` |
+| `measure_kernels_runtime.py` | Mesurer les runtimes des noyaux | `measure_kernels_runtime.py [--timeout TIMEOUT] [--kernel KERNELS] [--output OUTPUT]` |
+| `pyodide_eligibility.py` | Éligibilité Pyodide d'un lot | `pyodide_eligibility.py [--repo REPO] [--format {md,json}] [--out OUT] [--limit-series LIMIT_SERIES]` |
+| `diagnose_broken.py` | Diagnostiquer les carnets BROKEN | `diagnose_broken.py [--serie SERIE] [--summary] [--json] [--output OUTPUT]` |
+| `check_encoding_corruption.py` | Double encodage UTF-8 / cp1252 dans les carnets | `check_encoding_corruption.py [--base BASE] [--self-test] [--json] [paths ...]` |
+
+Les gardes que **seule la CI** appelle restent dans la page générée : elles ne se
+tapent pas au clavier.
 
 ## Manifester les dépendances du cursus par famille de noyau
 
@@ -534,7 +570,7 @@ Le merge-gate d'une conversion #6927 (Plotly-CDN -> SVG inline) est une
 2. `detect_svg_decimal_commas.py == 0` (pas de virgule-coord fr-FR)
 3. `detect_blank_figures.py == 0` (pas de PNG degenere)
 4. `check_plotly_static_risk.py == 0` (plus de `<script src=cdn.plot.ly>`)
-5. banniere probeAddresses strippee (`strip_probe_banner.py --apply` post re-exec)
+5. banniere probeAddresses strippee (`environnement/strip_probe_banner.py --apply` post re-exec)
 
 **Design-gate tranche (ai-01 2026-07-17)** : ces gates deterministes SONT
 le merge-gate. Comma + blanc -- les deux seuls defauts vision-only -- sont
@@ -588,13 +624,13 @@ python scripts/notebook_tools/check_twin_parity.py --json
 > **Ordre des outils** (#8957) : `--update` ecrit le **git blob SHA** courant des
 > jumeaux. Toute edition du notebook deplace ce blob -- y compris une
 > normalisation outillee qui ne touche aucun contenu calcule
-> (`strip_probe_banner.py`, `strip_machine_paths.py`, `scrub_papermill_paths.py`).
+> (`environnement/strip_probe_banner.py`, `environnement/strip_machine_paths.py`, `environnement/scrub_papermill_paths.py`).
 > Le rebaseline va donc **en dernier**, apres toute mutation du notebook, sinon
 > l'attestation est invalidee par le strip qui suit et le gate `--per-pair` sort
 > DRIFT-INTRO :
 >
 >     1. re-exec locale (.net-csharp / papermill)
->     2. normalisations outillees (strip_probe_banner.py --apply, ...)
+>     2. normalisations outillees (environnement/strip_probe_banner.py --apply, ...)
 >     3. check_twin_parity.py --update   <-- TOUJOURS en dernier
 >
 > Inverser les etapes 2 et 3 (attester la parite PUIS stripper le banner) est le
@@ -682,7 +718,7 @@ exemple un fix doc-honesty sur un seul cote), le worker doit :
 
 1. **Re-auditer la paire firsthand** (lecture cellule-par-cellule des deux
    jumeaux, verdict ecrit dans `known_differences` du registre).
-2. **Rebaseline les SHAs** : `python scripts/notebook_tools/check_twin_parity.py --update --pair "<nom>"` (ou `--family <f>`). **En dernier** -- apres toute normalisation outillee du notebook (`strip_probe_banner.py --apply` deplace le blob SHA ; cf. *Ordre des outils* ci-dessus, #8957). Depuis #22267, un cote qui a derive seul est une variation `asymetrique` : l'organe refuse d'ecrire l'attestation tant que la relecture n'est pas nommee -- `--reason "<verdict de la relecture>" --audit-kind manual` (cf. *Ce qui a bouge depuis le dernier audit* ci-dessus) ; le verdict de l'etape 1 est cette raison.
+2. **Rebaseline les SHAs** : `python scripts/notebook_tools/check_twin_parity.py --update --pair "<nom>"` (ou `--family <f>`). **En dernier** -- apres toute normalisation outillee du notebook (`environnement/strip_probe_banner.py --apply` deplace le blob SHA ; cf. *Ordre des outils* ci-dessus, #8957). Depuis #22267, un cote qui a derive seul est une variation `asymetrique` : l'organe refuse d'ecrire l'attestation tant que la relecture n'est pas nommee -- `--reason "<verdict de la relecture>" --audit-kind manual` (cf. *Ce qui a bouge depuis le dernier audit* ci-dessus) ; le verdict de l'etape 1 est cette raison.
 3. Committer le registre rebaseline **dans la meme PR** que l'edit du cote
    modifie (le PR porte a la fois le diff du notebook et le diff du
    registre).
@@ -741,7 +777,7 @@ progressive pedagogique.
 
 ## Anti-banner / hygiene (Stop & Repair, secrets-hygiene §6)
 
-### `strip_probe_banner.py` (#6309, #6312)
+### `environnement/strip_probe_banner.py` (#6309, #6312)
 
 Le banner `probeAddresses` du kernel .NET Interactive est injecte dans
 le PREMIER output `text/html` d'un notebook et embed les **interfaces
@@ -761,7 +797,7 @@ blob SHA : rebaselinez la parite (`check_twin_parity.py --update`) **apres**
 le strip, jamais avant -- sinon le strip invalide l'attestation et le gate
 sort DRIFT-INTRO (#8957).
 
-### `strip_machine_paths.py`, `scrub_papermill_paths.py`
+### `environnement/strip_machine_paths.py`, `environnement/scrub_papermill_paths.py`
 
 Normalisent les chemins absolus machine dans les outputs :
 `metadata.papermill.input/output_path` au `basename` (autorise par
@@ -941,6 +977,46 @@ font échouer toute requête au chargement de l'export.
 - `expand_catalog_markers.py` : expansion marqueurs `<!-- @dsCard -->` etc.
 - `golden_set.yml` + `golden_set.lock.txt` : golden set de notebooks
   canoniques (regression baseline).
+
+## Exécution confinée d'un programme 3D
+
+### `sand3d_runner.py` (#32346)
+
+Un programme Sand3D (bibliothèque `sand3d`, posée sur `bpy`) est du Python qui
+pilote Blender. Quand il vient d'un modèle de langue ou d'un étudiant, il ne
+s'exécute pas dans le noyau du carnet. Le runner l'analyse, l'exécute dans un
+sous-processus jetable, exporte un GLB et relit l'en-tête du fichier.
+
+```python
+import importlib.util  # depuis une cellule du carnet
+
+spec = importlib.util.spec_from_file_location("sand3d_runner", chemin)
+runner = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(runner)
+
+rapport = runner.executer(programme, sortie_glb)  # statut : ok, refuse_analyse, erreur_programme, echec, delai_depasse
+en_tete = runner.lire_glb(sortie_glb)             # magic, version, noeuds, maillages, materiaux
+verbes = runner.verbes()                          # vocabulaire public de sand3d, lu dans un interpreteur jetable
+                                                # (meme environnement reduit que l'execution confinee, sauf si env= est donne)
+```
+
+Trois étapes, et ce que chacune garantit :
+
+| Étape | Garantie | Non-garantie |
+|-------|----------|--------------|
+| `analyse(source)` | les imports hors `sand3d` et `math`, et les noms ou attributs qui ouvrent sur le système (`open`, `exec`, `__builtins__`, `__init__`, `system`, `environ`…), sont refusés avant exécution | ce n'est pas un bac à sable : le capteur refuse les deux voies qu'il connaît (`getattr(__builtins__, '__import__')`, `s3d.box.__init__`), mais un programme décidé peut en construire une autre |
+| `executer(programme, sortie, rendre=True, delai_s=180)` | interpréteur séparé, répertoire de travail vide, environnement réduit ; un programme qui boucle est tué au délai ; un plantage de Blender n'emporte pas le noyau | aucun confinement au niveau du système d'exploitation : le programme a l'accès disque et réseau du compte qui lance le carnet |
+| `lire_glb(chemin)` | l'en-tête glTF lu côté carnet, sans importer Blender | ce n'est pas un parseur glTF (copie pédagogique déclarée) |
+
+Le rendu (option `--render`) part d'une scène vide dans laquelle le seul GLB
+exporté est réimporté : il montre ce que contient le **fichier**. Le statut
+`ok` ne dit rien de la conformité de l'objet à une demande ; les
+avertissements de la bibliothèque (par exemple `MissedCut`, une coupe qui ne
+touche pas la pièce) sont rapportés et doivent se lire.
+
+Prérequis, dans l'environnement du noyau : `bpy` (GPL-3.0, Python 3.13) et
+`sand3d` (Apache-2.0). Consommateur :
+`MyIA.AI.Notebooks/GenAI/3D/Gen3D-14-Dust-Sand3D-Programme-3D-Python.ipynb`.
 
 ---
 

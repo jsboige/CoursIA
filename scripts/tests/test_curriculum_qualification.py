@@ -78,8 +78,8 @@ def test_manifeste_livre_est_valide():
     assert errors == [], "\n".join(f"{f.kind} {f.path}: {f.message}" for f in errors)
 
 
-# Les onze sources du pilote restent obligatoires. Les compagnons C# sont
-# admis individuellement ; leur qualification et la couverture de l'arbre
+# Les onze sources du pilote restent obligatoires. Les compagnons C# et Rust
+# sont admis individuellement ; leur qualification et la couverture de l'arbre
 # restent controlees par check_manifest, sans compteur global fige.
 _NLP_PILOT_SOURCES = frozenset({
     'MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb',
@@ -87,30 +87,33 @@ _NLP_PILOT_SOURCES = frozenset({
     'MyIA.AI.Notebooks/NLP/NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/NLP-05b-Joint-Discrete-Diffusion-Python.ipynb',
-    'MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb',
+    'MyIA.AI.Notebooks/NLP/NLP-03-HMM-Viterbi-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb',
-    'MyIA.AI.Notebooks/NLP/08-Word2Vec-CBOW-SkipGram.ipynb',
-    'MyIA.AI.Notebooks/NLP/09-FastText-Subword-Vectors.ipynb',
+    'MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb',
+    'MyIA.AI.Notebooks/NLP/NLP-09-FastText-Subword-Vectors-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/NLP-10-Classement-Texte-NaiveBayes-FromScratch-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/NLP-11-Classement-Texte-RegressionLogistique-FromScratch-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/NLP-12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb',
 })
-def _csharp_companion(path):
-    """Companion C# d'un carnet source Python.
+def _companion(path, language):
+    """Compagnon C# ou Rust d'un carnet source Python.
 
-    Les carnets canoniques portent le suffixe `-Python` ; leur jumeau C#
-    le remplace, il ne s'y ajoute pas (`NLP-02-...-Python` ->
-    `NLP-02-...-CSharp`). Les sources sans suffixe gardent l'ajout simple.
+    Les carnets canoniques portent le suffixe `-Python` ; leur jumeau le
+    remplace, il ne s'y ajoute pas (`NLP-02-...-Python` ->
+    `NLP-02-...-CSharp`, `NLP-02-...-Rust`). Les sources sans suffixe
+    gardent l'ajout simple.
     """
     stem = path.removesuffix(".ipynb")
     if stem.endswith("-Python"):
         stem = stem[: -len("-Python")]
-    return stem + "-CSharp.ipynb"
+    return f"{stem}-{language}.ipynb"
 
 
 _NLP_PILOT_COMPANIONS = frozenset(
-    _csharp_companion(path) for path in _NLP_PILOT_SOURCES
+    _companion(path, language)
+    for path in _NLP_PILOT_SOURCES
+    for language in ("CSharp", "Rust")
 )
 
 
@@ -155,6 +158,7 @@ def test_pilote_refuse_source_omise_meme_si_le_total_reste_onze():
 
 @pytest.mark.parametrize("extra_path", [
     "MyIA.AI.Notebooks/NLP/99-Sans-Source-CSharp.ipynb",
+    "MyIA.AI.Notebooks/NLP/99-Sans-Source-Rust.ipynb",
     sorted(_NLP_PILOT_SOURCES)[0],
 ])
 def test_pilote_refuse_orphelin_et_doublon(extra_path):

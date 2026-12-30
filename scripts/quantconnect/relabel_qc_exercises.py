@@ -25,7 +25,7 @@ RELABEL_MAP = {
     "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-35-RL-Portfolio-Construction-Python.ipynb": [
         (6, 2, 1), (8, 1, 2), (14, 2, 4),
     ],
-    "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-40-PaperTrading-Binance-Python.ipynb": [
+    "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-27b-PaperTrading-Binance-Python.ipynb": [
         (14, 3, 1), (17, 1, 2),
     ],
     "MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-12-SectorRotation-Momentum-Python.ipynb": [

@@ -1,0 +1,12 @@
+date: '2026-12-29'
+by: myia-po-2027:CoursIA
+python_sha: 827e8b7b1c0200dfa43ebaa7c0741001fff438d0
+csharp_sha: fc513a310a3abd6e19b2a41985df6d14bc1dc531
+content_python_sha: 0ae1b4ef745f84608525b0c280fe61af51cafc9d6772426bb63bca1d5e7c10e4
+content_csharp_sha: 05c5405f4bea65507983fa24512665f3f4f2b0326a4f5696a3b29345f4c8c7cb
+reason: 'sections 5 et 6 des deux jumeaux relues apres fusion de origin/main : les
+  cellules d''interpretation citent desormais les AUC imprimees par la re-execution
+  du 29/12 (SPC 0.1949 et 0.1743 sous le hasard, profil au moins 0.9781, tiltAPB4
+  0.5722 en brut contre 0.9996 et 1.0000 en couvrantes) ; controle relu sur l''etiquette
+  [67994, 67995] (rangs 27 et 109492 sur 127970) ; markdown seul, sorties conservees'
+audit_kind: manual

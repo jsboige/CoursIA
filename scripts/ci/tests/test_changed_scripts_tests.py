@@ -44,7 +44,6 @@ SUITES = [
     "scripts/notebook_tools/tests",
     "scripts/sudoku/tests",
     "MyIA.AI.Notebooks/GameTheory/tests",
-    "MyIA.AI.Notebooks/GameTheory/gateway/test_openspiel_cfr_core.py",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_bg_tree_lock.py",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_guards.py",
     "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/tests/test_narration.py",
@@ -121,14 +120,15 @@ def test_source_agent_tests_selectionne_ses_5_fichiers():
     ]
 
 
-def test_gametheory_regroupe_ses_deux_entrees():
+def test_gametheory_regroupe_sa_suite_dossier():
+    # La suite fichier gateway CFR a ete retiree avec le module de coeur
+    # (tranche 3 de #35056) : il ne reste que la suite dossier GameTheory.
     mode, suites, _ = _scope("pull_request", [
         "MyIA.AI.Notebooks/GameTheory/game_theory_utils.py",
     ])
     assert mode == "restricted"
     assert suites == [
         "MyIA.AI.Notebooks/GameTheory/tests",
-        "MyIA.AI.Notebooks/GameTheory/gateway/test_openspiel_cfr_core.py",
     ]
 
 
@@ -399,7 +399,7 @@ def test_watch_areas_derivation_parent():
     # prosody_lab relu via ancres __file__,
     # arete #25360 setup_wsl_lean4.sh, arete #26269 carnet ChoixSocial 08,
     # arete #29742 argumentation_lib d'ArgumentAnalysis,
-    # arete #33637 setup_wsl_python.sh).
+    # arete #33637 setup_wsl_python.sh, arete #35385 outils Tweety).
     assert mod.watch_areas("scripts/tests") == (
         "scripts/", "docs/reference/arxiv_attributions_registry.yaml",
         "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/",
@@ -408,7 +408,8 @@ def test_watch_areas_derivation_parent():
         "MyIA.AI.Notebooks/GameTheory/SocialChoice/"
         "ChoixSocial-08-Kemeny-RankedPairs-Dodgson-Python.ipynb",
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/scripts/setup_wsl_python.sh")
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/scripts/setup_wsl_python.sh",
+        "MyIA.AI.Notebooks/SymbolicAI/Tweety/scripts/")
 
 
 def test_watch_areas_overrides():

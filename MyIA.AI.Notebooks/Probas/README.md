@@ -4,9 +4,9 @@ pagetitle: "Probas - Programmation Probabiliste"
 
 <!-- CATALOG-STATUS
 series: Probas
-pedagogical_count: 130
-breakdown: DecisionTheory=34, Applications=26, Infer=23, PyMC=22, Causalite=17, Fondations=7, root=1
-maturity: BETA=128, ALPHA=1, DRAFT=1
+pedagogical_count: 134
+breakdown: DecisionTheory=37, Applications=26, Infer=23, PyMC=22, Causalite=18, Fondations=7, root=1
+maturity: BETA=132, ALPHA=1, DRAFT=1
 -->
 
 # Programmation probabiliste — des observations à la décision
@@ -21,7 +21,7 @@ Vous pouvez [choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#c
 
 - Vous découvrez : choisissez un langage et lisez les paliers numérotés dans l'ordre.
 - Vous creusez un palier : ouvrez son jumeau ou suivez la dernière colonne ; les lettres désignent des détours facultatifs.
-- Vous cherchez la recherche en cours : ouvrez le projet de percolation ou les formalisations pour distinguer constat numérique et garantie théorique.
+- Vous cherchez la recherche en cours : ouvrez le [capstone de la série mère](Probas-Capstone-Percolation-Bayesienne-Python.ipynb) ou les formalisations pour distinguer constat numérique et garantie théorique.
 
 ## Quel stack choisir ? — découverte
 
@@ -93,6 +93,8 @@ Sur le mélange du cycliste, VMP attribue à la première composante une moyenne
 
 ## Sous-séries — de la licence à la recherche
 
+Le [capstone de la série mère](Probas-Capstone-Percolation-Bayesienne-Python.ipynb) se lit au-dessus des sous-séries : sur un seul problème, le seuil de percolation traité comme problème inverse bayésien, il consomme les sous-séries Fondations, Applications, DecisionTheory, Infer et PyMC, en réinvestissant des mesures déjà committées par [Applications/Percolation](Applications/Percolation/README.md).
+
 | Dossier | Point d'entrée | Ce qu'on y apprend |
 |---|---|---|
 | [Fondations](Fondations/README.md) | [Le théorème central limite mesuré](Fondations/Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb) | Mesurer l'erreur d'une approximation gaussienne, puis diagnostiquer une chaîne qui reste dans un seul mode. Les expériences existent en Python et C#. |
@@ -129,8 +131,8 @@ Sur le mélange du cycliste, VMP attribue à la première composante une moyenne
 | 04 | [DecInfer 04](DecisionTheory/DecInfer/DecInfer-04-Decision-Networks-CSharp.ipynb) · [DecPyMC 04](DecisionTheory/DecPyMC/DecPyMC-04-Decision-Networks-Python.ipynb) | Relier observations, actions et conséquences dans un réseau de décision. | Master | — |
 | 05 | [DecInfer 05](DecisionTheory/DecInfer/DecInfer-05-Value-Information-CSharp.ipynb) · [DecPyMC 05](DecisionTheory/DecPyMC/DecPyMC-05-Value-Information-Python.ipynb) | Comparer le prix d’un test au gain attendu en décision. | Master | — |
 | 06 | [DecInfer 06](DecisionTheory/DecInfer/DecInfer-06-Expert-Systems-CSharp.ipynb) · [DecPyMC 06](DecisionTheory/DecPyMC/DecPyMC-06-Expert-Systems-Python.ipynb) | Décider à partir d’informations imparfaites dans un système expert. | Master | — |
-| 07 | [DecInfer 07](DecisionTheory/DecInfer/DecInfer-07-Sequential.ipynb) · [DecPyMC 07](DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb) | Choisir une politique plutôt qu’une action isolée ; comparer exploration et exploitation quand les récompenses changent. | Master | [DecInfer 07b — Gittins](DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb) · [DecPyMC 07b — Bandits](DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb) · [DecPyMC 07c — POMDP](DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb) |
-| 08 | [DecInfer 08](DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling.ipynb) · [DecPyMC 08](DecisionTheory/DecPyMC/DecPyMC-08-Actuariat-Capstone-Python.ipynb) | En C#, mesurer le regret d’une politique de bandit ; en Python, passer de la perte attendue à la prime d’assurance. | Master | — |
+| 07 | [DecInfer 07](DecisionTheory/DecInfer/DecInfer-07-Sequential-CSharp.ipynb) · [DecPyMC 07](DecisionTheory/DecPyMC/DecPyMC-07-Sequential-Python.ipynb) | Choisir une politique plutôt qu’une action isolée ; comparer exploration et exploitation quand les récompenses changent. | Master | [DecInfer 07b — Gittins](DecisionTheory/DecInfer/DecInfer-07b-Gittins-Lean.ipynb) · [DecPyMC 07b — Bandits](DecisionTheory/DecPyMC/DecPyMC-07b-Bandits-Python.ipynb) · [DecPyMC 07c — POMDP](DecisionTheory/DecPyMC/DecPyMC-07c-POMDP-Python.ipynb) |
+| 08 | [DecInfer 08](DecisionTheory/DecInfer/DecInfer-08-Thompson-Sampling-CSharp.ipynb) · [DecPyMC 08](DecisionTheory/DecPyMC/DecPyMC-08-Actuariat-Capstone-Python.ipynb) | En C#, mesurer le regret d’une politique de bandit ; en Python, passer de la perte attendue à la prime d’assurance. | Master | — |
 | 09 | [ReglesDeDecision-01b](DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) | Comparer les prescriptions des règles de décision face à un prédicteur. | Master | — |
 
 ![Utilité de la richesse : racine carrée, logarithme et droite neutre au risque](assets/readme/probas-utility-functions.png)
@@ -139,7 +141,7 @@ Dans [Utilité et argent](DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python
 
 ### Projet de synthèse : inférer le seuil de percolation — master et recherche
 
-[Le seuil comme problème inverse](Probas-Capstone-Percolation-Bayesienne-Python.ipynb) reprend les mesures sur réseaux finis. Metropolis, NUTS et le calcul sur grille s'accordent pour le modèle à deux paramètres. Pourtant, dans le modèle hiérarchique à exposant libre, l'intervalle de `p_c` va de 0,5084 à 0,5178 : il exclut le seuil théorique de 0,5. L'accord entre algorithmes n'est pas une validation du modèle physique. Le projet se termine sur une question de décision : que gagnerait-on à payer une simulation sur une grille plus grande ?
+[Le seuil comme problème inverse](Probas-Capstone-Percolation-Bayesienne-Python.ipynb), capstone de la série mère, reprend les mesures sur réseaux finis. Metropolis, NUTS et le calcul sur grille s'accordent pour le modèle à deux paramètres. Pourtant, dans le modèle hiérarchique à exposant libre, l'intervalle de `p_c` va de 0,5084 à 0,5178 : il exclut le seuil théorique de 0,5. L'accord entre algorithmes n'est pas une validation du modèle physique. Le projet se termine sur une question de décision : que gagnerait-on à payer une simulation sur une grille plus grande ?
 
 ## Prérequis, concepts clés et domaines d’application — licence
 

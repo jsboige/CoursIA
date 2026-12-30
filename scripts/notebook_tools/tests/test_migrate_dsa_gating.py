@@ -30,7 +30,7 @@ import pytest
 # site-packages -- le projet n'est pas installe en editable.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import migrate_dsa_mlpython as migration  # noqa: E402
+from nommage import migrate_dsa_mlpython as migration  # noqa: E402
 
 PLAN_A = "MyIA.AI.Notebooks/ML/DataScienceWithAgents/01/a.ipynb"
 PLAN_B = "MyIA.AI.Notebooks/ML/DataScienceWithAgents/01/b.py"
@@ -501,7 +501,7 @@ def test_est_archive_reconnait_le_dossier():
 def test_carnet_archive_ne_declenche_pas_le_fail_closed(monkeypatch):
     """Le carnet archive suit le dossier sans changer de nom, et sans erreur."""
     arch = f"{migration.HUB_OLD}/03-Deep-Learning/_archive/3.9f-Pruning.ipynb"
-    vivant = f"{migration.HUB_OLD}/03-Deep-Learning/3.9e-Compression-SOTA.ipynb"
+    vivant = f"{migration.HUB_OLD}/03-Deep-Learning/DL-09e-Compression-SOTA-Python.ipynb"
     monkeypatch.setattr(migration, "git", _fake_git(files_old=[arch, vivant]))
 
     plan, errors = migration.build_plan()

@@ -90,7 +90,7 @@
         "scripts/tests/test_check_arxiv_attributions.py",
         ".github/workflows/arxiv-attributions-guard.yml",
         "MyIA.AI.Notebooks/GameTheory/GameTheory-13b-Safe-Subgame-Solving-Python.ipynb",
-        "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-05-Phenomenes-de-Generalisation-Python.ipynb",
+        "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb",
         "MyIA.AI.Notebooks/ML/DataScienceWithAgents/07-Agent-Orchestration/Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb",
         "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-07-L4-Decision-Transformer-Python.ipynb",
         "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb",
@@ -125,7 +125,7 @@
       "paths_count": 3,
       "paths_list": [
         "**.ipynb",
-        "scripts/notebook_tools/strip_probe_banner.py",
+        "scripts/notebook_tools/environnement/strip_probe_banner.py",
         ".github/workflows/banner-guard.yml"
       ],
       "pr_target_filter_excludes_main": false
@@ -890,10 +890,10 @@
       "name": "lean-conway.yml",
       "paths_count": 7,
       "paths_list": [
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/**.lean",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lakefile.lean",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lakefile.toml",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lean-toolchain",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/**.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/lakefile.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/lakefile.toml",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/lean-toolchain",
         ".github/workflows/lean-conway.yml",
         ".github/workflows/lean-axiom.yml",
         "scripts/lean/check_target_coverage.py"
@@ -1259,10 +1259,10 @@
       "name": "lean-mimo.yml",
       "paths_count": 4,
       "paths_list": [
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/mimo_lean/**.lean",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/mimo_lean/lakefile.lean",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/mimo_lean/lakefile.toml",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/mimo_lean/lean-toolchain"
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/**.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/lakefile.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/lakefile.toml",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/lean-toolchain"
       ],
       "pr_target_filter_excludes_main": false
     },
@@ -2316,10 +2316,10 @@
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/run_prover_bg.py",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/forensic_guards.py",
         "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_forensic_guards.py",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/**.lean",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lakefile.lean",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lakefile.toml",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lean-toolchain",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/**.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/lakefile.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/lakefile.toml",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/lean-toolchain",
         "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/syllable_pitch.py",
         ".github/workflows/pr-gate-rerun.yml",
         ".github/workflows/**",

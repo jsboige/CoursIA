@@ -14,13 +14,15 @@ Que fait une carte au calcul ? Un système d'information géographique (SIG) ne 
 
 ## Méthode — le contrat des cinq points
 
-Chaque carnet suit le même contrat que les autres séries du hub :
+Chaque carnet suit le [contrat des cinq points du hub](../README.md#méthode--le-contrat-des-cinq-points) :
 
 1. **Modèle** — il énonce les hypothèses (système de coordonnées de référence, zone de l'étude, résolution des données, unité retenue).
 2. **Calcul** — il implémente la transformation à partir de l'outil réel (pyproj, GeoPandas), pour qu'on voie ce qu'il fait.
 3. **Contrôle indépendant** — il compare le résultat à une voie qui ne partage pas son code : une mesure géodésique face à une mesure planaire, une superficie calculée sur la surface de la Terre face à une aire sur la projection.
 4. **Contre-témoin** — il construit une variante volontairement défaillante (mauvais code EPSG, projection ignorée) et montre qu'elle est réfutée.
 5. **Statut** — il sépare par écrit ce qui est **mesuré** dans le carnet, ce qui est **cité** d'une source (ODbL, documentation EPSG), et ce qui reste **ouvert** — au premier chef, les choix de projection que la carte n'impose pas.
+
+La règle « données simulées d'abord » s'y applique autrement (état au 27/12/2026) : la série part de données ouvertes réelles, avec leur source et leur licence (voir [Sources et licences](#sources-et-licences)), parce que les déformations qu'elle mesure sont celles de cartes réelles.
 
 ## Parcours principal — six carnets
 
@@ -61,7 +63,7 @@ Les données sont téléchargées par URL stable et mises en cache **hors du dé
 ## Installation — pratique, tous niveaux
 
 ```bash
-python -m venv .venv-geographie
+python -m venv .venv-geographie   # python3 si la commande python n'existe pas
 source .venv-geographie/bin/activate
 pip install -r MyIA.AI.Notebooks/SciencesCalcul/Geographie/requirements.txt
 python -m ipykernel install --user --name coursia-geographie --display-name "Python — Géographie"

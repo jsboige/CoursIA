@@ -4,7 +4,7 @@
    "name": "probeAddresses banner guard (main-repo notebooks)",
    "argv": [
     "python",
-    "scripts/notebook_tools/strip_probe_banner.py",
+    "scripts/notebook_tools/environnement/strip_probe_banner.py",
     "--scan-all",
     "--check",
     "--exclude-submodules"
@@ -12,7 +12,7 @@
    "source": "banner-guard.yml",
    "paths": [
     "**/*.ipynb",
-    "scripts/notebook_tools/strip_probe_banner.py",
+    "scripts/notebook_tools/environnement/strip_probe_banner.py",
     ".github/workflows/banner-guard.yml"
    ],
    "blocking": true,
@@ -466,7 +466,7 @@
    "paths": [
     "**/*.ipynb",
     "scripts/notebook_tools/check_duplicate_notebook_index.py",
-    "scripts/notebook_tools/naming_canon.py"
+    "scripts/notebook_tools/nommage/naming_canon.py"
    ],
    "blocking": true,
    "needs_base": true,
@@ -498,7 +498,7 @@
     "**/*.ipynb",
     "scripts/notebook_tools/check_kernel_suffix_canon.py",
     "scripts/notebook_tools/kernel_suffix_canon.json",
-    "scripts/notebook_tools/naming_canon.py"
+    "scripts/notebook_tools/nommage/naming_canon.py"
    ],
    "blocking": true,
    "needs_base": true,
@@ -531,7 +531,7 @@
     "**/*.ipynb",
     "scripts/notebook_tools/check_slot_reservation.py",
     "scripts/notebook_tools/slot_reservations.json",
-    "scripts/notebook_tools/naming_canon.py"
+    "scripts/notebook_tools/nommage/naming_canon.py"
    ],
    "blocking": true,
    "needs_base": true,
@@ -565,7 +565,7 @@
     "**/*.ipynb",
     "scripts/notebook_tools/check_slot_reservation.py",
     "scripts/notebook_tools/slot_reservations.json",
-    "scripts/notebook_tools/naming_canon.py"
+    "scripts/notebook_tools/nommage/naming_canon.py"
    ],
    "blocking": false,
    "needs_base": true,
@@ -593,7 +593,7 @@
     "docs/reference/rename-ledger.tsv",
     "docs/reference/rename-ledger.d/**",
     "scripts/notebook_tools/check_rename_ledger.py",
-    "scripts/notebook_tools/rename_ledger_io.py",
+    "scripts/notebook_tools/nommage/rename_ledger_io.py",
     "scripts/notebook_tools/tests/test_check_rename_ledger.py",
     "scripts/notebook_tools/tests/test_rename_ledger_io.py",
     "scripts/notebook_tools/rename_notebooks.py",
@@ -695,7 +695,7 @@
     "MyIA.AI.Notebooks/SymbolicAI/Tweety/**",
     "scripts/notebook_tools/zero_pad_series.json",
     "scripts/notebook_tools/check_series_zero_pad.py",
-    "scripts/notebook_tools/naming_canon.py",
+    "scripts/notebook_tools/nommage/naming_canon.py",
     ".github/workflows/series-naming-gate.yml"
    ],
    "blocking": true,
@@ -1727,6 +1727,33 @@
    "pre_argv": [],
    "commenters": [],
    "body_lane": false
+  },
+  {
+   "name": "portability ratchet (new Windows-only sites)",
+   "argv": [
+    "python",
+    "scripts/ci/check_portabilite.py",
+    "--base",
+    "{base_ref}"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [],
+   "blocking": true,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [
+    2
+   ],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE18": [
@@ -1813,26 +1840,26 @@
     "scripts/ci/fast_lane_registry.py",
     "scripts/ci/fast_lane_registry.d/**",
     "scripts/tests/test_fast_lane.py",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life/Pillars.lean",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/Conway/Life/Pillars.lean",
     "MyIA.AI.Notebooks/GameTheory/game_theory_lean/Swaps/Basic.lean",
     "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames/Stage.lean",
     "MyIA.AI.Notebooks/GameTheory/game_theory_lean/CooperativeGames/ConeKernel.lean",
     "MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/SortedListCounting.lean",
     "MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean/SocialChoice/_SmokeTest.lean",
     "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames/Panel.lean",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life.lean",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life/Spaceships.lean",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/Life/Oscillators.lean",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/Conway/Life.lean",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/Conway/Life/Spaceships.lean",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/Conway/Life/Oscillators.lean",
     "MyIA.AI.Notebooks/GameTheory/conway_cgt_lean/CGTTour.lean",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/FreeWillTheorem.lean",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/Conway/FreeWillTheorem.lean",
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean/Galois/M23Lean4Web.lean",
     "MyIA.AI.Notebooks/GameTheory/game_theory_lean/Abstraction/Basic.lean",
     "MyIA.AI.Notebooks/GameTheory/assignment_lean/Assignment/Counting.lean",
     "MyIA.AI.Notebooks/GameTheory/assignment_lean/Assignment/Counting.lean",
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean/Hecke/FltRoute.lean",
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean/Grothendieck.lean",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/CHSH.lean",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway/CHSHRandomized.lean",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/Conway/CHSH.lean",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/Conway/CHSHRandomized.lean",
     "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/datasets/le_horla_1887.txt",
     "MyIA.AI.Notebooks/GameTheory/game_theory_lean/LegalLoophole/Toy.lean",
     "MyIA.AI.Notebooks/GameTheory/game_theory_lean/CooperativeGames/Shapley.lean",
@@ -2517,7 +2544,7 @@
    "body_lane": false
   },
   {
-   "name": "Obsolete chat model outputs advisory (#28606)",
+   "name": "Obsolete chat model outputs (#28606)",
    "argv": [
     "python",
     "scripts/notebook_tools/check_obsolete_chat_model_outputs.py",
@@ -2534,7 +2561,7 @@
     "scripts/ci/fast_lane_registry.py",
     "scripts/ci/fast_lane_registry.d/**"
    ],
-   "blocking": false,
+   "blocking": true,
    "needs_base": false,
    "diff_bounded": false,
    "delta_argv": [],
@@ -2710,7 +2737,7 @@
    "paths": [
     "**/*.ipynb",
     "scripts/ci/check_papermill_machine_paths.py",
-    "scripts/notebook_tools/scrub_papermill_paths.py",
+    "scripts/notebook_tools/environnement/scrub_papermill_paths.py",
     "scripts/ci/fast_lane.py",
     "scripts/ci/fast_lane_registry.py",
     "scripts/ci/fast_lane_registry.d/**"
@@ -3469,7 +3496,7 @@
    "name": "No machine-path leak (NuGet banner) in changed notebooks",
    "argv": [
     "python",
-    "scripts/notebook_tools/strip_machine_paths.py",
+    "scripts/notebook_tools/environnement/strip_machine_paths.py",
     "--scan",
     "{changed_paths}",
     "--check"
@@ -3477,7 +3504,7 @@
    "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
    "paths": [
     "MyIA.AI.Notebooks/**/*.ipynb",
-    "scripts/notebook_tools/strip_machine_paths.py"
+    "scripts/notebook_tools/environnement/strip_machine_paths.py"
    ],
    "blocking": true,
    "needs_base": false,
@@ -4386,6 +4413,51 @@
    ],
    "commenters": [],
    "body_lane": false
+  },
+  {
+   "name": "arXiv attributions detect advisory (label, non-blocking)",
+   "argv": [
+    "python",
+    "scripts/check_arxiv_attributions.py",
+    "--detect",
+    "--cache-only",
+    "--json",
+    "--paths",
+    "{changed_paths}"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "MyIA.AI.Notebooks/**/*.ipynb",
+    "MyIA.AI.Notebooks/**/*.md",
+    "docs/**/*.md",
+    "scripts/**/*.py",
+    "scripts/check_arxiv_attributions.py",
+    "scripts/notebook_tools/verify_arxiv_ids.py",
+    "scripts/ci/arxiv_attributions_cache.json",
+    "scripts/ci/fast_lane_registry.d/tranche60.yaml",
+    "scripts/tests/test_check_arxiv_attributions.py"
+   ],
+   "blocking": false,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": true,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [
+    1
+   ],
+   "fail_on_all_warn": false,
+   "iterate_paths": [
+    "MyIA.AI.Notebooks/**/*.ipynb",
+    "MyIA.AI.Notebooks/**/*.md",
+    "docs/**/*.md",
+    "scripts/**/*.py"
+   ],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE61": [
@@ -4777,7 +4849,7 @@
     "MyIA.AI.Notebooks/GenAI/PostTraining/PT-16-vericoding_formal_verification-Python.ipynb",
     "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-37-FLens-BeliefState-Python.ipynb",
     "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09d-Features-Circulaires-Helice-Nombres-Python.ipynb",
-    "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-05-Phenomenes-de-Generalisation-Python.ipynb",
+    "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb",
     "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb",
     "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-07-L4-Decision-Transformer-Python.ipynb",
     "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb",
@@ -5555,6 +5627,141 @@
    "pre_argv": [],
    "commenters": [],
    "body_lane": true
+  },
+  {
+   "name": "script-size-ratchet (#26364)",
+   "argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-q",
+    "scripts/tests/test_script_size_ratchet.py"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "scripts/**",
+    "pytest.ini",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "census-test-reads-outside-filter (#31204)",
+   "argv": [
+    "python",
+    "scripts/ci/census_test_reads_outside_filter.py",
+    "--repo-root",
+    ".",
+    "--ref",
+    "HEAD",
+    "--baseline",
+    "scripts/tests/baseline_census_reads_outside_filter.json"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "scripts/**",
+    ".github/workflows/scripts-tests.yml",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": false,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "tests des modules modifies (scripts/** et fichiers de test)",
+   "argv": [
+    "python",
+    "scripts/ci/run_changed_module_tests.py",
+    "--base",
+    "{base_ref}"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "scripts/**",
+    "**/tests/**",
+    "**/test_*.py",
+    "**/*_test.py"
+   ],
+   "blocking": true,
+   "needs_base": true,
+   "diff_bounded": false,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "Rust twin registry ratchet (carnet Rust ajoute sans entree)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/rust_twin_registry.py",
+    "check",
+    "--base",
+    "{merge_base}",
+    "--head",
+    "{head_sha}"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "MyIA.AI.Notebooks/**/*-Rust.ipynb",
+    "scripts/notebook_tools/twin_pairs.d/**",
+    "scripts/notebook_tools/rust_twin_registry.py",
+    "scripts/notebook_tools/tests/test_rust_twin_registry.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [
+    2
+   ],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE63": [
