@@ -19,6 +19,31 @@ def test_compatibilite_et_contradiction() -> None:
     assert MODULE.compatibles(table, [(0, 0), (1, 1)]) == []
 
 
+def test_decomposition_categories() -> None:
+    table = [[0, 0], [1, 1]]
+    contradiction = [(0, 0), (1, 1)]
+    assert MODULE.classer(table, contradiction, [], []) == "prefixe"
+    assert MODULE.classer(table, [], contradiction, []) == "branche_a"
+    assert MODULE.classer(table, [], [], contradiction) == "branche_b"
+    assert MODULE.classer(table, [], contradiction, contradiction) == "deux_branches"
+    assert MODULE.classer(table, [], [(0, 0)], [(1, 1)]) == "inter_branches"
+    assert MODULE.classer(table, [], [(0, 0)], [(1, 0)]) == "compatible"
+
+
+def test_decomposition_rejoue_meme_contradiction() -> None:
+    import random
+
+    for joueur, erreur in (("fixe", 0.02), ("coherent", 0.0)):
+        rng_detail = random.Random(42)
+        rng_total = random.Random(42)
+        for _ in range(100):
+            categorie = MODULE.partie_detail(rng_detail, 64, 24, 4, 8, joueur, erreur)
+            contradictoire = MODULE.partie(rng_total, 64, 24, 4, 8, joueur, erreur)
+            assert (categorie != "compatible") == contradictoire
+            if joueur == "coherent":
+                assert categorie in ("compatible", "inter_branches")
+
+
 def test_temoin_fixe_sans_erreur() -> None:
     resultat = MODULE.mesurer(100, 11, 4, 8, "fixe")
     assert resultat.contradictions == 0
