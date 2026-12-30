@@ -34,7 +34,7 @@ Le registre **n'est pas une spec** — il est une **photographie** honnête du d
 
 ## Grains fantômes L1500-B — diagnostic révisé au 2026-08-26 : tous livrés, le fantôme était la mesure
 
-**Correction 2026-08-26 (firsthand, PR-by-PR)** : les lignes ci-dessous affirmaient « 0 PR, aucun notebook sur disque » — c'était **faux sur les deux comptes** pour les 3 issues distinctes. Les livraisons existent et sont MERGED ; la mesure du 2026-08-20 les a ratées (les chemins réels diffèrent de ceux spécfiés dans les bodies : le notebook CSharpRepl vit dans `Vibe-Coding/docs/`, pas `GenAI/CSharpRepl/` — et la recherche par `closedByPullRequestsReferences` est muette quand une PR écrit `See #N` au lieu de `Closes #N`, exactement la convention que cette série impose).
+**Correction 2026-08-26 (firsthand, PR-by-PR)** : les 4 lignes ci-dessous affirmaient « 0 PR, 0 notebook sur disque » — c'était **faux sur les deux comptes** pour les 3 issues distinctes. Les livraisons existent et sont MERGED ; la mesure du 2026-08-20 les a ratées (les chemins réels diffèrent de ceux spécfiés dans les bodies : le notebook CSharpRepl vit dans `Vibe-Coding/docs/`, pas `GenAI/CSharpRepl/` — et la recherche par `closedByPullRequestsReferences` est muette quand une PR écrit `See #N` au lieu de `Closes #N`, exactement la convention que cette série impose).
 
 | Issue | Titre | Livraison réelle (vérifiée 2026-08-26) |
 |---|---|---|
