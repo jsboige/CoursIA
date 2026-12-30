@@ -1008,6 +1008,28 @@ class TestSectionReferenceFilter:
         pos = prose.find("0,09")
         assert not _is_section_reference(prose, pos)
 
+    def test_paren_percent_is_a_measurement(self):
+        # #35724 (coordinateur c0472) : la parenthese ne doit pas excuser
+        # une mesure suivie d'une unite.
+        prose = "la section (3.1 %) des parametres est couverte"
+        pos = prose.find("3.1")
+        assert not _is_section_reference(prose, pos, pos + 3)
+
+    def test_paren_unit_is_a_measurement(self):
+        prose = "le theoreme (12.5 ms) est prouve en pratique"
+        pos = prose.find("12.5")
+        assert not _is_section_reference(prose, pos, pos + 4)
+
+    def test_paren_closed_reference_still_exempt(self):
+        prose = "la section (3.1) est couverte"
+        pos = prose.find("3.1")
+        assert _is_section_reference(prose, pos, pos + 3)
+
+    def test_paren_list_reference_still_exempt(self):
+        prose = "les sections (3.1, 4.2) sont couvertes"
+        pos = prose.find("3.1")
+        assert _is_section_reference(prose, pos, pos + 3)
+
     def test_not_section_at_start(self):
         prose = "0.09% de parametres"
         assert not _is_section_reference(prose, 0)

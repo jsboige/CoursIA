@@ -413,7 +413,7 @@ _SECTION_REF_PREFIX_RE = re.compile(
     # findings concernes sur GameTheory/** etaient des faux positifs).
     # « figures » et « tables » restent ABSENTS au pluriel : en francais
     # « les figures 3,4 » peut vouloir dire « les nombres 3,4 ».
-    r"th[eé]or[eè]me|theorem|thm|th|"
+    r"sections|th[eé]or[eè]me|theorem|thm|th|"
     r"d[ée]finition|definition|def|d[ée]f|"
     r"remarque|remark|rem|"
     r"proposition|prop|"
@@ -538,9 +538,20 @@ def _is_section_reference(
     prefix_start = max(0, match_pos - 40)
     prefix = prose[prefix_start:match_pos]
     stripped = prefix.rstrip()
-    if not stripped:
+    if not stripped or not _SECTION_REF_PREFIX_RE.search(stripped):
         return False
-    return bool(_SECTION_REF_PREFIX_RE.search(stripped))
+    # #35724 (coordinateur c0472) : une parenthese ouvrante devant le
+    # nombre n'exempte que si le nombre est suivi de `)`, `,`, `;` ou
+    # d'un autre numero (renvoi type « (3.1, 4.2) »). Suivi d'une unite
+    # (« section (3.1 %) », « theoreme (12.5 ms) »), c'est une mesure.
+    if match_end is not None and stripped.endswith("("):
+        rest = prose[match_end:].lstrip()
+        if rest[:1] in {")", ",", ";"} or rest[:1].isdigit():
+            return True
+        if rest[:1] == "-" and rest[1:2].isdigit():
+            return True
+        return False
+    return True
 
 
 # Hints that mark an inline-code span as QUOTED text (exception message,
