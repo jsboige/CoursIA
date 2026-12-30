@@ -262,6 +262,42 @@ class TestNoiseFamilies33843:
         assert result["verdict"] == "FABRICATION_DETECTED", result
         assert any(f["normalized"] == "3.1" for f in result["findings"]), result
 
+    def test_definition_entre_parentheses_non_signalee(self, tmp_path):
+        """« la définition (3.43) » : la forme parenthésée du renvoi est elle
+        aussi une liste d'un seul numéro (LINEAR-02b, cellule 30)."""
+        cells = [
+            _code_cell("x = 1\n", [_stream_output("rien\n")]),
+            _md_cell("Le lac énonce cette formule en général, puis le théorème "
+                     "qui justifie toute la définition (3.43) : la matrice d'une "
+                     "composée est le produit des matrices.\n"),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "CLEAN", result
+
+    def test_mesure_entre_parentheses_apres_definition_restre_signalee(self, tmp_path):
+        """Temoin : une mesure entre parenthèses après le mot « définition »
+        n'est pas un renvoi (« la définition (3.1 %) du taux »)."""
+        cells = [
+            _code_cell("print(part)\n", [_stream_output("part 0.12\n")]),
+            _md_cell("Le cours retient la définition (3.1 %) du taux.\n"),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert any(f["normalized"] == "3.1" for f in result["findings"]), result
+
+    def test_decimal_de_partie_entiere_nulle_apres_un_mot_de_renvoi_reste_signale(self, tmp_path):
+        """Temoin : « la probabilité de la branche ouverte 0.72 » est une
+        mesure, pas un renvoi -- la numerotation des objets d'un document
+        commence a 1, meme frontiere que `_is_section_reference`."""
+        cells = [
+            _code_cell("print(part)\n", [_stream_output("part 0.61\n")]),
+            _md_cell("La probabilité de la branche ouverte 0.72 est "
+                     "significative.\n"),
+        ]
+        result = self._scan_tmp(tmp_path, cells)
+        assert result["verdict"] == "FABRICATION_DETECTED", result
+        assert any(f["normalized"] == "0.72" for f in result["findings"]), result
+
     def test_etiquette_de_lien_vers_un_carnet_non_signalee(self, tmp_path):
         """« [2.9](../02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb) » :
         le nombre est l'etiquette du lien, il designe le carnet vise."""
