@@ -1,0 +1,12 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 435bee8185d8bbb7a230bb251dfddda077a4f332
+csharp_sha: e7d59d6e3b00763e6c8a02b9365d36498dcac706
+content_python_sha: 7cf3104fa0a6052606e311ac6a6b89d547e4a0140dc731e4056871d91fe6f588
+content_csharp_sha: 362c1522d427b99fc4bca5e5fd4b4efcb779426c7f397e00c4ccf8296e77c8e9
+rust_sha: 19d133aa6b54a9974d71dbd0d8783dd6eac033b8
+content_rust_sha: 5f827798decc956eebf885fd83f38db07d36f7b918d5605783ae39dbd9cb7221
+reason: 'Identifiant stable du carnet Rust re-emis : il portait celui d''ICT-34, dont
+  il etait parti comme modele. Aucune cellule ne change ; Python et C# ne changent
+  pas depuis la derniere attestation.'
+audit_kind: manual

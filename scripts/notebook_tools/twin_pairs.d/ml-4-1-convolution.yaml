@@ -7,6 +7,7 @@
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Corrélation et gradient manuels comparés aux véritables Conv2d et backward TorchSharp ; Pillow prépare l'image figée."
   known_differences:
+    - "2026-12-29 (reindexage des index affiches, #35635, lane myia-po-2024:CoursIA) : dans les cotes Python et Rust, les libelles markdown des jumeaux CV-01 affichent desormais les index canoniques CV-NN (4.1 -> CV-01 dans le titre de la cellule 0, 4.2 -> CV-02 et 4.3 -> CV-03 dans la liste des Labs de la cellule 32, 4.2 -> CV-02 dans le lien de navigation de la cellule 37) ; meme jeu de 4 cellules markdown des deux cotes, aucune cellule de code ni aucune sortie modifiee. La cote CSharp n a pas bouge : la PR ouverte #35501 (lane myia-po-2025:CoursIA) edite le meme fichier CV-01-Conv-NumPy-Torch-Allclose-CSharp.ipynb, collision mesuree en hunks sans recouvrement (lignes touchees 10, 12, 26 et 1087 contre des hunks 222-228, 296-302, 402-408, 528-536, 725-731, 940-946 et 1003-1011), donc le reindexage du cote CSharp est reporte a la lane qui porte cette PR."
     - "Python utilise NumPy et PyTorch ; C# utilise boucles, unfold/matmul et TorchSharp."
     - "Les générateurs aléatoires diffèrent ; les mêmes données et poids sont utilisés dans chaque comparaison."
     - "Pillow est appelé par Python.NET uniquement pour le prétraitement de l'image."

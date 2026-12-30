@@ -94,7 +94,8 @@ def split_formulas(content: str) -> List[str]:
     — la SYNTAXE est validee par le VRAI parseur du moteur (PlParser refuse
     `->`, les connecteurs inconnus) ; la garde anti-prose de ce module
     (`non_propositional_line`) intercepte en amont ce que le parseur
-    accepte a tort (les phrases en langage naturel, mesure #23120).
+    accepte a tort (les phrases en langage naturel, mesure #23120, et les
+    fleches repetees sans parentheses).
     """
     if not content:
         return []
@@ -136,30 +137,65 @@ def normalize_implication(formula: str) -> str:
     return str(formula).replace("->", "=>")
 
 
-def non_propositional_line(lines: Sequence[str]) -> Optional[str]:
-    """Premiere ligne qui n'est pas une formule propositionnelle, sinon None.
+def _repeated_arrow(line: str) -> Optional[str]:
+    """Fleche repetee au meme niveau de parentheses, sinon None.
+
+    `PlParser` ne refuse pas ces formes, il en lit une autre. Mesure :
+    `a => b => c` devient `(a=>bc)`, avec un atome `bc` que personne n'a
+    ecrit ; `a => b && c => d` devient `(a=>b&&cd)` ; `a => => b` et
+    `a => b =>` deviennent `(a=>b)`. `<=>` lie moins fort que `=>` :
+    `a => b <=> c => d` est lu correctement et reste accepte.
+    """
+    levels: List[set] = [set()]
+    for token in re.findall(r"[()]|[^()\s]+", str(line)):
+        if token == "(":
+            levels.append(set())
+        elif token == ")":
+            if len(levels) > 1:
+                levels.pop()
+        elif token in ("=>", "<=>"):
+            if token in levels[-1]:
+                return token
+            if token == "<=>":
+                levels[-1].discard("=>")
+            levels[-1].add(token)
+    return None
+
+
+def pl_refusal_reason(line: str) -> Optional[str]:
+    """Pourquoi cette ligne n'est pas une formule utilisable, sinon None.
 
     Mesure #23120 (28/10) : `PlParser` ACCEPTe une phrase en langage
     naturel — chaque mot devient un atome, conjonction implicite — et le
     solveur rend alors un verdict sur des atomes-mots sans sens. Un belief
     set propositionnel = des atomes sans espaces ni ponctuation relies par
-    des connecteurs EXPLICITES. Deux motifs sont refuses :
+    des connecteurs EXPLICITES. Trois motifs sont refuses :
     - deux atomes adjacents separes par un espace sans connecteur (prose) ;
-    - un token qui n'est pas un identifiant (ponctuation, accents, etc.).
+    - un token qui n'est pas un identifiant (ponctuation, accents, etc.) ;
+    - une fleche repetee sans parentheses (`_repeated_arrow`).
     """
-    for line in lines:
-        prev_was_atom = False
-        for token in str(line).split():
-            if token in _PL_CONNECTIVES:
-                prev_was_atom = False
-                continue
-            core = _bare_atom(token)
-            if not core or not _ATOM_PATTERN.fullmatch(core):
-                return line
-            if prev_was_atom:
-                return line
-            prev_was_atom = True
+    prev_was_atom = False
+    for token in str(line).split():
+        if token in _PL_CONNECTIVES:
+            prev_was_atom = False
+            continue
+        core = _bare_atom(token)
+        if not core or not _ATOM_PATTERN.fullmatch(core) or prev_was_atom:
+            return "une phrase n'est pas une formule"
+        prev_was_atom = True
+    arrow = _repeated_arrow(line)
+    if arrow is not None:
+        return (
+            f"`{arrow}` est repete sans parentheses, le parseur lirait une "
+            f"autre formule ; ecrire `a {arrow} (b {arrow} c)` ou "
+            f"`(a {arrow} b) {arrow} c`"
+        )
     return None
+
+
+def non_propositional_line(lines: Sequence[str]) -> Optional[str]:
+    """Premiere ligne refusee par `pl_refusal_reason`, sinon None."""
+    return next((line for line in lines if pl_refusal_reason(line)), None)
 
 
 class TweetyPLEngine:
@@ -327,7 +363,7 @@ class PLReasonerPlugin:
             return (
                 f"CONTENT_ERROR: le belief set '{belief_set_id}' contient "
                 f"une ligne qui n'est pas une formule propositionnelle "
-                f"({bad_line[:80]!r}) ; une phrase n'est pas une formule. "
+                f"({bad_line[:80]!r}) ; {pl_refusal_reason(bad_line)}. "
                 "Ecrivez des atomes sans espaces ni ponctuation, relies "
                 f"par des connecteurs explicites. {PL_SYNTAX_HINT}"
             )
@@ -335,8 +371,8 @@ class PLReasonerPlugin:
         if bad_query is not None:
             return (
                 f"CONTENT_ERROR: la requete {query[:80]!r} n'est pas une "
-                "formule propositionnelle ; une phrase n'est pas une "
-                f"formule. {PL_SYNTAX_HINT}"
+                f"formule propositionnelle ; {pl_refusal_reason(query)}. "
+                f"{PL_SYNTAX_HINT}"
             )
         try:
             engine = self._get_engine()

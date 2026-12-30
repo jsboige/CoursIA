@@ -1,0 +1,12 @@
+date: '2026-12-29'
+by: myia-po-2025:CoursIA
+python_sha: 9872ef365ce2ba145894ef56c353b9c962eca657
+csharp_sha: 2f4ecce04679a73efbd3cf052c64e8e1a0accae2
+content_python_sha: fc356dc2e5953f95af8a1427cc9dbd0e47c4812b71b0be44831a0db0a44b4853
+content_csharp_sha: fdd83f1130f20e636d3abc01ed91c47eed517702a3642deaf49132bcf515bd36
+rust_sha: ae72b9f0d545181988a85544884ea818866a2bb3
+content_rust_sha: 0fb1c87dec41b9aa09823e17423bc44e8b71a48d84d32611ecd0dfc0f4851416
+reason: 'Relecture du delta de la PR #35608 : une phrase markdown du carnet C# (cellule
+  de lecture, 62,5 % reformule et mention du format machine 62.5%), aucune cellule
+  de code ni sortie modifiee ; Python et Rust inchanges, parite de contenu preservee.'
+audit_kind: manual
