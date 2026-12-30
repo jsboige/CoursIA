@@ -7,6 +7,7 @@
   engines:
     python: {engine: "code du carnet (bibliotheque standard Python)", entry: "moteur STRIPS ecrit dans le carnet : Operateur, prop, successeurs, bfs_budget, expansions_pour_but ; seul import : collections.deque ; aucun solveur externe"}
     csharp: {engine: "code du carnet (BCL .NET)", entry: "moteur STRIPS reecrit en C# : Etat, Operateur, Successeurs, BfsBudget ; usings : System, System.Collections.Generic, System.Globalization, System.Linq ; aucun solveur externe"}
+    rust: {engine: "code du carnet (bibliotheque standard Rust)", entry: "moteur STRIPS ecrit dans le carnet : struct Op (precond, ajouts, dels), Op::applicable, successeurs, bfs_budget ; imports : std::collections::{BTreeSet, HashMap, VecDeque} uniquement ; aucun solveur externe"}
   implementation_independence: independent-rewrite
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Solver-free by design : le banc est un moteur STRIPS jouet (copie declaree de Planners-5c des deux cotes, reecrite sur la seule BCL en C#). Aucun solveur externe canonique : les deux cotes rejouent la meme BFS budjetee sur le meme domaine deux-rives-un-gouffre et recomptent les memes espaces atteignables."
