@@ -3616,17 +3616,17 @@
   },
   {
    "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/compactness_lean/CompactnessLean/Basic.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/compactness_lean/CompactnessLean/Basic_en.lean",
-   "sha1_fr": "47234aff36f3926d1a3d32cd50fa42525cb1759d",
-   "sha1_en": "db7a9d7eadc5680d01e352e86a480d6bb7dd0bf1"
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/compactness_lean/CompactnessLean/Basic.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/compactness_lean/CompactnessLean/Basic_en.lean",
+   "sha1_fr": "549772680c6f65068bf494646c4177da1eb3faac",
+   "sha1_en": "c18a62431f6ec6e2fb258345a4c86a15fea0a892"
   },
   {
    "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/compactness_lean/CompactnessLean/Section3.lean",
-   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/compactness_lean/CompactnessLean/Section3_en.lean",
-   "sha1_fr": "e299cf50efa9b0471e1346ed17e22f09ece5b2f8",
-   "sha1_en": "01f6d0bcf09b114eca9d52eac5635c7a1927af88"
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/compactness_lean/CompactnessLean/Section3.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/compactness_lean/CompactnessLean/Section3_en.lean",
+   "sha1_fr": "cebefb1b48c264cf359914d48b7451e8b0a957b3",
+   "sha1_en": "a941c52bfb5cd9c5750e0ded69535e3b495214de"
   },
   {
    "kind": "lean",
