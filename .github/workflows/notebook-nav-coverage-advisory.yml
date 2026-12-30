@@ -49,7 +49,7 @@ jobs:
     # la tranche 1 (#13378) : garde Python pur, sans secret ni usage du
     # GITHUB_TOKEN. La garde same-repo ci-dessous saute les PRs de fork
     # (pr_gate.py compte `skipped` comme OK).
-    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
+    runs-on: ubuntu-latest
     if: github.event.pull_request.head.repo.full_name == null || github.event.pull_request.head.repo.full_name == github.repository
     timeout-minutes: 10
     steps:

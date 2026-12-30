@@ -221,7 +221,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   (stdlib seule), aucun secret, aucun usage du GITHUB_TOKEN au-dela
     #   de `contents: read`, garde same-repo dans le job (les PRs de fork
     #   sont sautees), declencheur `workflow_dispatch` seul.
-    "notebook-nav-coverage-advisory.yml",
     # tranche 3b (#14283, meme decision, meme owner) : suite des gardes PR
     #   pure-Python. Fondue dans la meme PR que 3a -- les scinder aurait produit
     #   un conflit sur cette meme ancre pour zero benefice de relecture.
@@ -550,11 +549,9 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     "markdown-table-guard.yml",
     "md-content-loss-gate.yml",
     "ml-tests.yml",
-    "notebook-output-failure-ratchet.yml",
     # jumeau output-flood (#14959, meme forme moteur que le failure-ratchet
     #   ci-dessus : garde Python pur stdlib, garde same-repo au niveau job,
     #   shell workflow_dispatch-only absorbe par fast-lane TRANCHE2).
-    "notebook-output-flood-ratchet.yml",
     # jumeau output-collapse (#15327, owner myia-po-2023:CoursIA) : verdict
     #   BLOQUANT depuis T2 de #21424, rendu par fast-lane TRANCHE2 (entree 5,
     #   check-run `Output-collapse ratchet (base vs PR)`), shell
@@ -599,7 +596,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     # besoin local REEL : l'organe `audit_self_hosted_needs.py` ne le voit pas
     # (il classifie le workflow, pas la suite qu'il execute).
     "scripts-tests.yml",
-    "series-naming-gate.yml",
     # registre TRANCHE14 (issue #16762, owner myia-po-2023:CoursIA) : meme
     #   profil que repeated-prose-advisory.yml (TRANCHE7) ci-dessus --
     #   vehicule workflow_dispatch-ONLY servant de cible d'identite au
@@ -831,7 +827,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     "concurrency-conj-guard.yml",
     "pr-path-collision-advisory.yml",
     "repeated-prose-advisory.yml",
-    "repo-size-advisory.yml",
     # 2026-12-20 (#33009, lane myia-ai-01:CoursIA-2) : `repo-growth-cron.yml`
     #   releve HEBDOMADAIRE de la CROISSANCE de l'historique (octets de blobs
     #   ajoutes sur sept jours). Meme runner que `repo-size-advisory.yml` : le
