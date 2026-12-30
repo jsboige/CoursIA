@@ -1,0 +1,23 @@
+warning: mathlib: repository 'D:\Dev\CoursIA-1453-passe39\MyIA.AI.Notebooks\GameTheory\Dynamics\dynamics_lean\.lake/packages\mathlib' has local changes
+warning: batteries: repository 'D:\Dev\CoursIA-1453-passe39\MyIA.AI.Notebooks\GameTheory\Dynamics\dynamics_lean\.lake/packages\batteries' has local changes
+⚠ [3007/3009] Replayed RepeatedGames.Discounting
+warning: RepeatedGames/Discounting.lean:49:5: Variable name `h0` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _h0
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [3009/3009] Replayed RepeatedGames.Folk
+warning: RepeatedGames/Folk.lean:525:19: Variable name `hd1` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hd1
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: RepeatedGames/Folk.lean:659:25: Variable name `g` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _g
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+Build completed successfully (3009 jobs).

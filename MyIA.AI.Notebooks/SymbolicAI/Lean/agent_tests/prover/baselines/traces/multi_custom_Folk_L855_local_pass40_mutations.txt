@@ -1,0 +1,15 @@
+Mutations de la passe 40 (custom_Folk_L855, mode multi, 25 iterations)
+
+07:50:42 + 322.3s file_replace_sorry   args={'sorry_line': 855, 'build_check': True}
+    resultat={'replaced': 'sorry', 'reverted': True, 'restored_from': 'entry_state'}
+    erreurs=[(879, 'Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  ∑ i, w₀ i * payoffRow'), (888, 'Unknown identifier `n`'), (None, 'build failed')]
+    complete_proof_probe={'kept': False, 'success': False, 'persisted': False, 'error_type': 'unsolved_goals'}
+07:53:23 + 483.4s file_replace_sorry   args={'sorry_line': 855, 'build_check': True}
+    resultat={'replaced': 'sorry', 'new_lines': 44, 'new_sorry_count': 0, 'best_sorry_count': 0, 'build_check': 'passed'}
+
+-- evenements TacticTools / guards --
+07:52:25 + 425.9s TacticTools.lost_progress_veto: LOST_PROGRESS VETO: sorry 1->0 but 3 non-sorry errors. Progress preserved at C:\Users\jsboi\AppData\Local\Temp\prover_lost_progress\Folk_20261230T085225_660b2e7
+07:54:08 + 528.3s TacticTools.zero_sorry_reached: a build returned 0 sorry (session started with 1): nothing is left to prove in this session
+07:54:11 + 531.6s VerifyExecutor.zero_sorry_yield: a build already returned 0 sorry: yielding, nothing left to prove
+07:54:50 + 571.1s guard-fx13.verdict: STRUCTURAL_PROOF_PROVED: sorry 1 -> 0 with 0 verified tactic through 1 build-verified structural edit(s); reason=None, decl=RepeatedGames.folk_theorem_discounte
+07:54:50 + 571.2s guard-verdict.verdict: VERDICT_INTEGRITY_PROVED: controlled=1 uncontrolled=0 checks=[RepeatedGames.folk_theorem_discounted: text] (#29828).

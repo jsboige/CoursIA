@@ -1,0 +1,13 @@
+{
+  "lakes": [
+    {
+      "lake": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean",
+      "files": 24,
+      "naive_sorry": 27,
+      "code_sorry": 2,
+      "distinct_code_sorry": 1,
+      "vacuous": []
+    }
+  ]
+}
+exit=0

@@ -1,0 +1,135 @@
+spans: 88 | statuts: {'UNSET': 88}
+borne basse 1798616719769041600 | borne haute 1798617290988871800 | etendue s: 571.2
+debut UTC 07:45:19Z | fin UTC 07:54:50Z
+
+-- spans par nom (nb, duree cumulee s) --
+    1      571.2 s  proof_session.multi
+    1      531.5 s  workflow.run
+   23      268.9 s  chat qwen3.6-35b-a3b
+    1      259.3 s  executor.process TacticAgent
+    1      259.3 s  invoke_agent TacticAgent
+    1      191.1 s  executor.process SearchAgent
+    1      191.1 s  invoke_agent SearchAgent
+    2      148.5 s  execute_tool file_replace_sorry
+    2      114.0 s  execute_tool search_mathlib_lemmas
+    1       81.1 s  executor.process CoordinatorAgent
+    1       81.1 s  invoke_agent CoordinatorAgent
+    4        0.3 s  execute_tool add_discovered_lemma
+   13        0.0 s  execute_tool file_read_lines
+    1        0.0 s  execute_tool file_find_sorry_lines
+    1        0.0 s  workflow.build
+    1        0.0 s  executor.process verify_executor
+    1        0.0 s  SearchAgent.search_consulted
+    3        0.0 s  execute_tool get_proof_state
+    4        0.0 s  SearchAgent.tool.add_discovered_lemma
+    3        0.0 s  message.send
+    2        0.0 s  SearchAgent.tool.search_mathlib_lemmas
+    2        0.0 s  edge_group.process SingleEdgeGroup
+    1        0.0 s  CoordinatorAgent.receive
+    1        0.0 s  CoordinatorAgent.plan.set_attack_plan
+    1        0.0 s  execute_tool set_attack_plan
+    1        0.0 s  CoordinatorAgent.respond
+    1        0.0 s  edge_group.process SwitchCaseEdgeGroup
+    1        0.0 s  SearchAgent.receive
+    1        0.0 s  SearchAgent.tool.lookup_proven_pattern
+    1        0.0 s  execute_tool lookup_proven_pattern
+    1        0.0 s  SearchAgent.absent_names
+    1        0.0 s  SearchAgent.respond
+    1        0.0 s  TacticAgent.receive
+    1        0.0 s  TacticTools.lost_progress_veto
+    1        0.0 s  TacticTools.zero_sorry_reached
+    1        0.0 s  TacticAgent.respond
+    1        0.0 s  VerifyExecutor.zero_sorry_yield
+    1        0.0 s  TacticAgent.compile.compile
+    1        0.0 s  guard-fx13.verdict
+    1        0.0 s  guard-verdict.verdict
+
+-- chronologie (relatif au premier span, secondes) --
+07:45:19 +    0.0s      1.1ms workflow.build                             UNSET
+07:45:19 +    0.0s 571207.6ms proof_session.multi                        UNSET
+07:45:19 +    0.0s      0.0ms CoordinatorAgent.receive                   UNSET
+07:45:19 +    0.0s  81119.7ms executor.process CoordinatorAgent          UNSET
+07:45:19 +    0.0s 531549.8ms workflow.run                               UNSET
+07:45:19 +    0.0s  81110.5ms invoke_agent CoordinatorAgent              UNSET
+07:45:19 +    0.0s   6907.6ms chat qwen3.6-35b-a3b                       UNSET
+07:45:26 +    6.9s      0.0ms execute_tool get_proof_state               UNSET
+07:45:26 +    6.9s   2916.1ms chat qwen3.6-35b-a3b                       UNSET
+07:45:29 +    9.8s      1.0ms execute_tool file_read_lines               UNSET
+07:45:29 +    9.8s   4574.1ms chat qwen3.6-35b-a3b                       UNSET
+07:45:34 +   14.4s      1.6ms execute_tool file_read_lines               UNSET
+07:45:34 +   14.4s   5895.8ms chat qwen3.6-35b-a3b                       UNSET
+07:45:40 +   20.3s      0.7ms execute_tool get_proof_state               UNSET
+07:45:40 +   20.3s      1.3ms execute_tool file_read_lines               UNSET
+07:45:40 +   20.3s  45010.0ms chat qwen3.6-35b-a3b                       UNSET
+07:46:25 +   65.3s      0.0ms CoordinatorAgent.plan.set_attack_plan      UNSET
+07:46:25 +   65.3s      0.0ms execute_tool set_attack_plan               UNSET
+07:46:25 +   65.3s  15795.2ms chat qwen3.6-35b-a3b                       UNSET
+07:46:40 +   81.1s      0.0ms CoordinatorAgent.respond                   UNSET
+07:46:40 +   81.1s      0.0ms message.send                               UNSET
+07:46:40 +   81.1s      0.0ms edge_group.process SwitchCaseEdgeGroup     UNSET
+07:46:40 +   81.1s      0.0ms SearchAgent.receive                        UNSET
+07:46:40 +   81.1s 191080.1ms executor.process SearchAgent               UNSET
+07:46:40 +   81.1s   3907.9ms chat qwen3.6-35b-a3b                       UNSET
+07:46:40 +   81.1s 191062.5ms invoke_agent SearchAgent                   UNSET
+07:46:44 +   85.0s      0.0ms execute_tool get_proof_state               UNSET
+07:46:44 +   85.0s   5393.3ms chat qwen3.6-35b-a3b                       UNSET
+07:46:50 +   90.4s      0.0ms SearchAgent.tool.lookup_proven_pattern     UNSET
+07:46:50 +   90.4s      0.0ms execute_tool lookup_proven_pattern         UNSET
+07:46:50 +   90.4s  54074.6ms execute_tool search_mathlib_lemmas         UNSET
+07:47:44 +  144.5s      0.0ms SearchAgent.tool.search_mathlib_lemmas     UNSET
+07:47:44 +  144.5s  23899.9ms chat qwen3.6-35b-a3b                       UNSET
+07:48:08 +  168.4s      1.0ms execute_tool file_read_lines               UNSET
+07:48:08 +  168.4s  59922.3ms execute_tool search_mathlib_lemmas         UNSET
+07:49:08 +  228.3s      0.0ms SearchAgent.tool.search_mathlib_lemmas     UNSET
+07:49:08 +  228.3s   3919.0ms chat qwen3.6-35b-a3b                       UNSET
+07:49:12 +  232.3s      1.3ms execute_tool file_read_lines               UNSET
+07:49:12 +  232.3s   2475.2ms chat qwen3.6-35b-a3b                       UNSET
+07:49:14 +  234.7s      1.1ms execute_tool file_read_lines               UNSET
+07:49:14 +  234.7s   2654.2ms chat qwen3.6-35b-a3b                       UNSET
+07:49:17 +  237.4s      1.0ms execute_tool file_read_lines               UNSET
+07:49:17 +  237.4s   6027.7ms chat qwen3.6-35b-a3b                       UNSET
+07:49:23 +  243.4s      0.5ms execute_tool file_read_lines               UNSET
+07:49:23 +  243.4s  19196.6ms chat qwen3.6-35b-a3b                       UNSET
+07:49:42 +  262.6s     75.5ms execute_tool add_discovered_lemma          UNSET
+07:49:42 +  262.6s     75.5ms execute_tool add_discovered_lemma          UNSET
+07:49:42 +  262.6s     75.5ms execute_tool add_discovered_lemma          UNSET
+07:49:42 +  262.6s     75.5ms execute_tool add_discovered_lemma          UNSET
+07:49:42 +  262.7s      0.0ms SearchAgent.tool.add_discovered_lemma      UNSET
+07:49:42 +  262.7s      0.0ms SearchAgent.tool.add_discovered_lemma      UNSET
+07:49:42 +  262.7s      0.0ms SearchAgent.tool.add_discovered_lemma      UNSET
+07:49:42 +  262.7s      0.0ms SearchAgent.tool.add_discovered_lemma      UNSET
+07:49:42 +  262.7s   9501.1ms chat qwen3.6-35b-a3b                       UNSET
+07:49:51 +  272.2s      1.0ms SearchAgent.search_consulted               UNSET
+07:49:51 +  272.2s      0.0ms SearchAgent.absent_names                   UNSET
+07:49:51 +  272.2s      0.0ms SearchAgent.respond                        UNSET
+07:49:51 +  272.2s      0.0ms message.send                               UNSET
+07:49:52 +  272.3s      0.0ms edge_group.process SingleEdgeGroup         UNSET
+07:49:52 +  272.3s      0.0ms TacticAgent.receive                        UNSET
+07:49:52 +  272.3s 259284.6ms executor.process TacticAgent               UNSET
+07:49:52 +  272.3s 259276.7ms invoke_agent TacticAgent                   UNSET
+07:49:52 +  272.3s   3478.0ms chat qwen3.6-35b-a3b                       UNSET
+07:49:55 +  275.8s     12.5ms execute_tool file_find_sorry_lines         UNSET
+07:49:55 +  275.8s   3107.9ms chat qwen3.6-35b-a3b                       UNSET
+07:49:58 +  278.9s      1.5ms execute_tool file_read_lines               UNSET
+07:49:58 +  278.9s   6293.9ms chat qwen3.6-35b-a3b                       UNSET
+07:50:04 +  285.2s      2.0ms execute_tool file_read_lines               UNSET
+07:50:04 +  285.2s      2.0ms execute_tool file_read_lines               UNSET
+07:50:04 +  285.2s   3422.0ms chat qwen3.6-35b-a3b                       UNSET
+07:50:08 +  288.6s      1.0ms execute_tool file_read_lines               UNSET
+07:50:08 +  288.6s   3893.9ms chat qwen3.6-35b-a3b                       UNSET
+07:50:12 +  292.5s      1.5ms execute_tool file_read_lines               UNSET
+07:50:12 +  292.5s  29752.0ms chat qwen3.6-35b-a3b                       UNSET
+07:50:42 +  322.3s 103600.3ms execute_tool file_replace_sorry            UNSET
+07:52:25 +  425.9s      0.0ms TacticTools.lost_progress_veto             UNSET
+07:52:25 +  425.9s  57550.3ms chat qwen3.6-35b-a3b                       UNSET
+07:53:23 +  483.4s  44878.2ms execute_tool file_replace_sorry            UNSET
+07:54:08 +  528.3s      0.0ms TacticTools.zero_sorry_reached             UNSET
+07:54:08 +  528.3s   3278.9ms chat qwen3.6-35b-a3b                       UNSET
+07:54:11 +  531.6s      0.0ms TacticAgent.respond                        UNSET
+07:54:11 +  531.6s      0.0ms message.send                               UNSET
+07:54:11 +  531.6s      0.0ms edge_group.process SingleEdgeGroup         UNSET
+07:54:11 +  531.6s      0.0ms VerifyExecutor.zero_sorry_yield            UNSET
+07:54:11 +  531.6s      1.1ms executor.process verify_executor           UNSET
+07:54:25 +  546.1s      0.0ms TacticAgent.compile.compile                UNSET
+07:54:50 +  571.1s      0.0ms guard-fx13.verdict                         UNSET
+07:54:50 +  571.2s      0.0ms guard-verdict.verdict                      UNSET

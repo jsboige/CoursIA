@@ -1,0 +1,3 @@
+warning: mathlib: repository 'D:\Dev\CoursIA-1453-passe39\MyIA.AI.Notebooks\GameTheory\Dynamics\dynamics_lean\.lake/packages\mathlib' has local changes
+warning: batteries: repository 'D:\Dev\CoursIA-1453-passe39\MyIA.AI.Notebooks\GameTheory\Dynamics\dynamics_lean\.lake/packages\batteries' has local changes
+'RepeatedGames.folk_theorem_discounted' depends on axioms: [propext, Classical.choice, Quot.sound]

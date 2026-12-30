@@ -1,0 +1,73 @@
+C:\Users\jsboi\AppData\Local\Programs\Python\Python311\Lib\site-packages\agent_framework\_skills.py:121: ExperimentalWarning: [SKILLS] SkillResource is experimental and may change or be removed in future versions without notice.
+C:\Users\jsboi\AppData\Local\Programs\Python\Python311\Lib\site-packages\agent_framework\_harness\_memory.py:651: ExperimentalWarning: [HARNESS] MemoryStore is experimental and may change or be removed in future versions without notice.
+[TREE_LOCK] D:\Dev\CoursIA-1453-passe39\MyIA.AI.Notebooks\GameTheory\Dynamics\dynamics_lean\.prover.lock
+[WALL] armed: 7200s (--wall-seconds); at the wall: arrest snapshot, trace, _result.json (wall_clock_exceeded), exit 124
+Target: custom_Folk_L855
+  File: D:/Dev/CoursIA-1453-passe39/MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames/Folk.lean (line 855)
+  Mode: multi, Iterations: 25
+  Provider: local, Local: local, Tactic: local, Coordinator: local
+  Initial sorry count: 1
+
+  [OTEL] spans -> D:\Dev\CoursIA-1453-passe39\MyIA.AI.Notebooks\SymbolicAI\Lean\agent_tests\prover\baselines\traces\multi_custom_Folk_L855_local_1798615928.spans.jsonl
+
+======================================================================
+MULTI-AGENT PROVER: custom_Folk_L855
+File: D:/Dev/CoursIA-1453-passe39/MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/RepeatedGames/Folk.lean:855
+Original sorry count: 1
+======================================================================
+  [GoalExtract] Probe 'exact ()': error: RepeatedGames/_GoalExtract.lean:855:2: Type mismatch
+  ()
+has type
+  Unit
+of sort `Type` but is expected to have type
+  ∀ (u_row u_col : ℝ),
+    IndividuallyRational g u_row u_col →
+      Feasible g u_row u_col →
+        u_row > g.P ∧ u_col > g.P →
+          ∃ δ_star < 1,
+            ∀ d ≥ δ_
+  [Feature1] Loaded 12 sibling files: Discounting.lean, Discounting_en.lean, Folk.lean, Folk_en.lean, GrimTrigger.lean, GrimTrigger_en.lean, Panel.lean, Panel_en.lean, Perfect.lean, Perfect_en.lean, Stage.lean, Stage_en.lean
+  [DIRECTOR] not wired - F9 gate auto-bypassed
+  [+791.6s] CoordinatorAgent [receive]: Prouve le sorry a la ligne 855 du fichier Folk.lean.  BUT LEAN (ligne 855): ``` ∀ (u_row u_col : ℝ),...
+  [+857.0s] CoordinatorAgent -> set_attack_plan({"steps_count": 4, "reason": "limit_identity (d\u00e9j\u00e0 prouv\u00e9, lignes) -> 0.01s
+  [+872.8s] CoordinatorAgent [respond]: Plan d'attaque fixé (4 étapes) :  1. **Extraire les poids** de `Feasible` et choisir `δ_star = 3/4` ...
+  [+872.8s] SearchAgent [receive]: Plan d'attaque fixé (4 étapes) :  1. **Extraire les poids** de `Feasible` et choisir `δ_star = 3/4` ...
+  [+882.1s] SearchAgent -> lookup_proven_pattern({"goal": "custom_Folk_L855 limit_identity Feasible discountedPayoff"}) -> 0.01s
+  [+936.1s] SearchAgent -> search_mathlib_lemmas({"goal": "limit_identity payoffRowOf payoffColOf weightSeq pickMax actionOf"}) -> 0.01s
+  [+1020.0s] SearchAgent -> search_mathlib_lemmas({"goal": "Feasible IndividuallyRational discountedPayoff"}) -> 0.01s
+  [+1054.3s] SearchAgent -> add_discovered_lemma([no args] -> lake) -> 0.00s
+  [+1054.3s] SearchAgent -> add_discovered_lemma([no args] -> lake) -> 0.00s
+  [+1054.3s] SearchAgent -> add_discovered_lemma([no args] -> lake) -> 0.00s
+  [+1054.3s] SearchAgent -> add_discovered_lemma([no args] -> lean-environment) -> 0.00s
+  [+1063.8s] SearchAgent [search_consulted]: SearchAgent ran — intractable gate satisfied...
+  [+1063.8s] SearchAgent [absent_names]: Lean's environment does not hold: u_row, u_col...
+  [+1063.8s] SearchAgent [respond]: HARNESS EXISTENCE CHECK (exact oracle leanprover-lean4-v4.33.0__db584cd6d46c): the text below puts f...
+  [+1063.9s] TacticAgent [receive]: HARNESS EXISTENCE CHECK (exact oracle leanprover-lean4-v4.33.0__db584cd6d46c): the text below puts f...
+  [+1217.5s] TacticTools [lost_progress_veto]: LOST_PROGRESS VETO: sorry 1->0 but 3 non-sorry errors. Progress preserved at C:\Users\jsboi\AppData\Local\Temp\prover_lo...
+  [+1319.9s] TacticTools [zero_sorry_reached]: a build returned 0 sorry (session started with 1): nothing is left to prove in this session...
+  [+1323.2s] TacticAgent [respond]: La preuve compile sans `sorry` : la trajectoire `actionOf (pickMax (weightSeq d w₀ n))` avec `δ* = 3...
+  [+1323.2s] VerifyExecutor [zero_sorry_yield]: a build already returned 0 sorry: yielding, nothing left to prove...
+  [+1337.7s] TacticAgent -> compile([no args] -> ⚠ [3007/3009] Replayed RepeatedGames.Discounting
+warning: Re) -> 14.49s
+  STRUCTURAL_PROOF_PROVED: sorry 1 -> 0 with 0 verified tactic through 1 build-verified structural edit(s); reason=None, decl=RepeatedGames.folk_theorem_discounted (#24581).
+  [+1362.7s] guard-fx13 [verdict]: STRUCTURAL_PROOF_PROVED: sorry 1 -> 0 with 0 verified tactic through 1 build-verified structural edit(s); reason=None, d...
+  VERDICT_INTEGRITY_PROVED: controlled=1 uncontrolled=0 checks=[RepeatedGames.folk_theorem_discounted: text] (#29828).
+  [+1362.8s] guard-verdict [verdict]: VERDICT_INTEGRITY_PROVED: controlled=1 uncontrolled=0 checks=[RepeatedGames.folk_theorem_discounted: text] (#29828)....
+
+============================================================
+RESULT: SUCCESS
+  Sorry: 1 -> 0
+  Total time: 531.6s
+============================================================
+Trace saved: D:\Dev\CoursIA-1453-passe39\MyIA.AI.Notebooks\SymbolicAI\Lean\agent_tests\prover\traces\multi_custom_Folk_L855_local.json (22 entries)
+Trace saved: D:\Dev\CoursIA-1453-passe39\MyIA.AI.Notebooks\SymbolicAI\Lean\agent_tests\prover\traces\multi_custom_Folk_L855_local.json (22 entries)
+
+============================================================
+RESULT: SUCCESS
+  Verdict: sorry_decreased
+  Sorry: 1 → 0
+  Iterations: 3/25 (actual/budget)
+  Time: 1362.8s
+  Trace: D:\Dev\CoursIA-1453-passe39\MyIA.AI.Notebooks\SymbolicAI\Lean\agent_tests\prover\traces\multi_custom_Folk_L855_local.json
+============================================================
+Summary: D:\Dev\CoursIA-1453-passe39\MyIA.AI.Notebooks\SymbolicAI\Lean\agent_tests\prover\traces\multi_custom_Folk_L855_local_result.json

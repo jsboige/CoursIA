@@ -1,0 +1,54 @@
+--- D:/Dev/CoursIA/.tmp/reprise_16636e09/p36t/a7_p1453/p40_start_Folk.lean	2026-12-30 08:56:07.667122200 +0100
++++ D:/Dev/CoursIA/.tmp/reprise_16636e09/p36t/a7_p1453/p40_stop_Folk.lean	2026-12-30 08:55:25.490842300 +0100
+@@ -852,7 +852,50 @@
+   -- u ≠ 0 n'est réalisable (témoin : g = ⟨3, 2, 1, 0⟩, u = (2, 2), d = 2).
+   -- La borne « d < 1 » répare sans renforcer : le prouveur choisit δ* ≥ 0,
+   -- donc d ∈ [δ*, 1) ⊆ [0, 1) et les séries convergent absolument.
+-  sorry
++  intro u_row u_col _hir hfeas _hstrict
++  obtain ⟨pCC, pCD, pDC, pDD, hsum, hpCC, hpCD, hpDC, hpDD, hr, hc⟩ := hfeas
++  refine ⟨3 / 4, by norm_num, ?_⟩
++  intro d hd_ge hd_lt
++  have hd0 : 0 < d := by linarith
++  have hd34 : (3 : ℝ) / 4 ≤ d := hd_ge
++  set w₀ : Fin 4 → ℝ := fun i =>
++    if i = 0 then pCC else if i = 1 then pCD else if i = 2 then pDC else pDD with hw₀def
++  have hw₀ : ∀ i, 0 ≤ w₀ i := by
++    intro i
++    fin_cases i <;> simp [hw₀def, hpCC, hpCD, hpDC, hpDD]
++  have hwsum : ∑ i, w₀ i = 1 := by
++    rw [Fin.sum_univ_four]
++    simp [hw₀def, hsum]
++  refine ⟨fun n => actionOf (pickMax (weightSeq d w₀ n)), ?_, ?_⟩
++  · have hlim := limit_identity g hd0 hd_lt hd34 w₀ hw₀ hwsum (payoffRowOf g)
++    have hdp : discountedPayoff g d (fun n => actionOf (pickMax (weightSeq d w₀ n)))
++        = ∑' k : ℕ, d ^ k * payoffRowOf g (pickMax (weightSeq d w₀ k)) := by
++      unfold discountedPayoff payoffRowOf
++      rfl
++    rw [hdp, hlim]
++    rw [Fin.sum_univ_four]
++    obtain ⟨v0, v1, v2, v3⟩ := payoffRowOf_values g
++    rw [v0, v1, v2, v3]
++    simp only [hw₀def]
++    simp
++    exact hr.symm
++  · show (1 - d) * discountedPayoff g d
++        (fun n => ((actionOf (pickMax (weightSeq d w₀ n))).2,
++                   (actionOf (pickMax (weightSeq d w₀ n))).1)) = u_col
++    have hlim := limit_identity g hd0 hd_lt hd34 w₀ hw₀ hwsum (payoffColOf g)
++    have hdp : discountedPayoff g d
++        (fun n => ((actionOf (pickMax (weightSeq d w₀ n))).2,
++                   (actionOf (pickMax (weightSeq d w₀ n))).1))
++        = ∑' k : ℕ, d ^ k * payoffColOf g (pickMax (weightSeq d w₀ k)) := by
++      unfold discountedPayoff payoffColOf
++      rfl
++    rw [hdp, hlim]
++    rw [Fin.sum_univ_four]
++    obtain ⟨v0, v1, v2, v3⟩ := payoffColOf_values g
++    rw [v0, v1, v2, v3]
++    simp only [hw₀def]
++    simp
++    exact hc.symm
+ 
+ /-- Cas limite δ = 0 : sans poids sur le futur, les valeurs actualisées se
+     réduisent aux paiements de stage — le jeu répété collapse au jeu one-shot.

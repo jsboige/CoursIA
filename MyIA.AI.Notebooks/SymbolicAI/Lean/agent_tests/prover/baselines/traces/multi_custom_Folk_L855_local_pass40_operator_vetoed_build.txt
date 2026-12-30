@@ -1,0 +1,84 @@
+warning: mathlib: repository 'D:\Dev\CoursIA-1453-passe39\MyIA.AI.Notebooks\GameTheory\Dynamics\dynamics_lean\.lake/packages\mathlib' has local changes
+warning: batteries: repository 'D:\Dev\CoursIA-1453-passe39\MyIA.AI.Notebooks\GameTheory\Dynamics\dynamics_lean\.lake/packages\batteries' has local changes
+⚠ [3007/3009] Replayed RepeatedGames.Discounting
+warning: RepeatedGames/Discounting.lean:49:5: Variable name `h0` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _h0
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✖ [3009/3009] Building RepeatedGames.Folk (37s)
+trace: .> LEAN_PATH=D:\Dev\CoursIA-1453-passe39\MyIA.AI.Notebooks\GameTheory\Dynamics\dynamics_lean\.lake\packages\Cli\.lake\build\lib\lean;D:\Dev\CoursIA-1453-passe39\MyIA.AI.Notebooks\GameTheory\Dynamics\dynamics_lean\.lake\packages\batteries\.lake\build\lib\lean;D:\Dev\CoursIA-1453-passe39\MyIA.AI.Notebooks\GameTheory\Dynamics\dynamics_lean\.lake\packages\Qq\.lake\build\lib\lean;D:\Dev\CoursIA-1453-passe39\MyIA.AI.Notebooks\GameTheory\Dynamics\dynamics_lean\.lake\packages\aesop\.lake\build\lib\lean;D:\Dev\CoursIA-1453-passe39\MyIA.AI.Notebooks\GameTheory\Dynamics\dynamics_lean\.lake\packages\proofwidgets\.lake\build\lib\lean;D:\Dev\CoursIA-1453-passe39\MyIA.AI.Notebooks\GameTheory\Dynamics\dynamics_lean\.lake\packages\importGraph\.lake\build\lib\lean;D:\Dev\CoursIA-1453-passe39\MyIA.AI.Notebooks\GameTheory\Dynamics\dynamics_lean\.lake\packages\LeanSearchClient\.lake\build\lib\lean;D:\Dev\CoursIA-1453-passe39\MyIA.AI.Notebooks\GameTheory\Dynamics\dynamics_lean\.lake\packages\plausible\.lake\build\lib\lean;D:\Dev\CoursIA-1453-passe39\MyIA.AI.Notebooks\GameTheory\Dynamics\dynamics_lean\.lake\packages\mathlib\.lake\build\lib\lean;D:\Dev\CoursIA-1453-passe39\MyIA.AI.Notebooks\GameTheory\Dynamics\dynamics_lean\.lake\build\lib\lean c:\Users\jsboi\.elan\toolchains\leanprover--lean4---v4.33.0\bin\lean.exe D:\Dev\CoursIA-1453-passe39\MyIA.AI.Notebooks\GameTheory\Dynamics\dynamics_lean\RepeatedGames\Folk.lean -o D:\Dev\CoursIA-1453-passe39\MyIA.AI.Notebooks\GameTheory\Dynamics\dynamics_lean\.lake\build\lib\lean\RepeatedGames\Folk.olean -i D:\Dev\CoursIA-1453-passe39\MyIA.AI.Notebooks\GameTheory\Dynamics\dynamics_lean\.lake\build\lib\lean\RepeatedGames\Folk.ilean -c D:\Dev\CoursIA-1453-passe39\MyIA.AI.Notebooks\GameTheory\Dynamics\dynamics_lean\.lake\build\ir\RepeatedGames\Folk.c --setup D:\Dev\CoursIA-1453-passe39\MyIA.AI.Notebooks\GameTheory\Dynamics\dynamics_lean\.lake\build\ir\RepeatedGames\Folk.setup.json --json
+warning: RepeatedGames/Folk.lean:525:19: Variable name `hd1` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hd1
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: RepeatedGames/Folk.lean:659:25: Variable name `g` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _g
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+error: RepeatedGames/Folk.lean:867:32: unsolved goals
+g : PrisonersDilemma
+u_row u_col : ℝ
+_hir : IndividuallyRational g u_row u_col
+_hstrict : u_row > g.P ∧ u_col > g.P
+pCC pCD pDC pDD : ℝ
+hsum : pCC + pCD + pDC + pDD = 1
+hpCC : pCC ≥ 0
+hpCD : pCD ≥ 0
+hpDC : pDC ≥ 0
+hpDD : pDD ≥ 0
+hr : u_row = pCC * g.R + pCD * g.S + pDC * g.T + pDD * g.P
+hc : u_col = pCC * g.R + pCD * g.T + pDC * g.S + pDD * g.P
+d : ℝ
+hd_ge : d ≥ 3 / 4
+hd_lt : d < 1
+hd0 : 0 < d
+hd34 : 3 / 4 ≤ d
+w₀ : Fin 4 → ℝ := fun i ↦ if i = 0 then pCC else if i = 1 then pCD else if i = 2 then pDC else pDD
+hw₀def : w₀ = fun i ↦ if i = 0 then pCC else if i = 1 then pCD else if i = 2 then pDC else pDD
+hw₀ : ∀ (i : Fin 4), 0 ≤ w₀ i
+⊢ ((pCC + pCD + if 2 = 0 then pCC else if 2 = 1 then pCD else pDC) +
+      if 3 = 0 then pCC else if 3 = 1 then pCD else if 3 = 2 then pDC else pDD) =
+    1
+error: RepeatedGames/Folk.lean:879:13: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∑ i, w₀ i * payoffRowOf g i
+in the target expression
+  (1 - d) * ∑' (k : ℕ), d ^ k * payoffRowOf g (pickMax (weightSeq d w₀ k)) = u_row
+
+case refine_1
+g : PrisonersDilemma
+u_row u_col : ℝ
+_hir : IndividuallyRational g u_row u_col
+_hstrict : u_row > g.P ∧ u_col > g.P
+pCC pCD pDC pDD : ℝ
+hsum : pCC + pCD + pDC + pDD = 1
+hpCC : pCC ≥ 0
+hpCD : pCD ≥ 0
+hpDC : pDC ≥ 0
+hpDD : pDD ≥ 0
+hr : u_row = pCC * g.R + pCD * g.S + pDC * g.T + pDD * g.P
+hc : u_col = pCC * g.R + pCD * g.T + pDC * g.S + pDD * g.P
+d : ℝ
+hd_ge : d ≥ 3 / 4
+hd_lt : d < 1
+hd0 : 0 < d
+hd34 : 3 / 4 ≤ d
+w₀ : Fin 4 → ℝ := fun i ↦ if i = 0 then pCC else if i = 1 then pCD else if i = 2 then pDC else pDD
+hw₀def : w₀ = fun i ↦ if i = 0 then pCC else if i = 1 then pCD else if i = 2 then pDC else pDD
+hw₀ : ∀ (i : Fin 4), 0 ≤ w₀ i
+hwsum : ∑ i, w₀ i = 1
+hlim : (1 - d) * ∑' (k : ℕ), d ^ k * payoffRowOf g (pickMax (weightSeq d w₀ k)) = ∑ i, w₀ i * payoffRowOf g i
+hdp :
+  (discountedPayoff g d fun n ↦ actionOf (pickMax (weightSeq d w₀ n))) =
+    ∑' (k : ℕ), d ^ k * payoffRowOf g (pickMax (weightSeq d w₀ k))
+⊢ (1 - d) * ∑' (k : ℕ), d ^ k * payoffRowOf g (pickMax (weightSeq d w₀ k)) = u_row
+error: RepeatedGames/Folk.lean:888:70: Unknown identifier `n`
+error: Lean exited with code 1
+Some required targets logged failures:
+- RepeatedGames.Folk
+error: build failed
