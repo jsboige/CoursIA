@@ -1042,6 +1042,8 @@ dW1 = X.T @ dZ1</pre>
 
 # Apprentissage profond
 
+<div class="fig-col" style="--text-w: 300px;">
+
 - Classificateurs multicouches traditionnels:
 - Les caractéristiques intermédiaires sont non supervisées
 - Réseaux profonds
@@ -1063,33 +1065,55 @@ dW1 = X.T @ dZ1</pre>
   - le monde est hiérarchique
 - Librairies de Deep learning
 
-<div class="img-grid">
-<img src="./images/img_033.png" alt="img_033.png">
-<img src="./images/img_034.png" alt="img_034.png">
-<img src="./images/img_035.jpg" alt="img_035.jpg">
-<img src="./images/img_036.png" alt="img_036.png">
+
 </div>
-<img src="./images/img_037.png" alt="img_037.png" class="img-fit">
+
+</div>
 
 <!-- Architecture NN : entrée → couches cachees (activation ReLU/sigmoid) → sortie -->
+
+<div v-click="3">
+
+<div class="fig-band grid" style="right:40px; top:90px; width:576px; height:434px; --fig-h: 434px; gap: 10px;">
+
+<div class="fig-row" style="height: 240px;">
+<img src="./images/img_033.png" alt="img_033.png" style="max-width: 576px;">
+
+</div>
+
+<div class="fig-row" style="height: 62px;">
+<img src="./images/img_034.png" alt="img_034.png" style="max-width: 576px;">
+
+</div>
+
+<div class="fig-row" style="height: 112px;">
+<img src="./images/img_035.jpg" alt="img_035.jpg" style="max-width: 185px;">
+<img src="./images/img_036.png" alt="img_036.png" style="max-width: 185px;">
+<img src="./images/img_037.png" alt="img_037.png" style="max-width: 185px;">
+
+</div>
+
+</div>
+
 </div>
 
 <style scoped>
 /* La diapo empilait texte + grille de 4 images + une image `img-fit` jusqu'a
    1323 px de haut dans un canvas de 552 : les deux dernieres images tombaient
    sous le champ. `dense-list` n'est definie nulle part dans le theme (classe
-   heritee du port Marp), donc le texte gardait sa taille par defaut. Ici :
-   texte condense, grille sur UNE rangee de 4 colonnes, image isolee bornee. */
+   heritee du port Marp), donc le texte gardait sa taille par defaut : le
+   texte reste condense. Les figures, elles, passent en bande absolue
+   `.fig-band grid` (contrat figure, lot 3) : la grille leur donnait une
+   boite a largeur fixe et laissait deux d'entre elles sous le cadre. */
 :deep(ul) { font-size: 0.74em; }
 :deep(li) { margin: 0; line-height: 1.14; }
-:deep(.img-grid) { height: 130px !important; grid-template-columns: repeat(4, 1fr) !important; }
-img { max-height: 130px !important; object-fit: contain; }
-img.img-fit { max-height: 60px !important; }
 </style>
 ---
 
 
 # Réseaux Convolués LeNet
+
+<div class="fig-col" style="--text-w: 300px;">
 
 - Fonction d’activation non linéaire:
 - Rectified Linear Unit
@@ -1108,26 +1132,38 @@ img.img-fit { max-height: 60px !important; }
 - + normalisation
 - + mise en série
 
-<div class="img-grid">
-<img src="./images/img_038.png" alt="img_038.png">
-<img src="./images/img_039.png" alt="img_039.png">
-<img src="./images/img_040.png" alt="img_040.png">
-<img src="./images/img_041.png" alt="img_041.png">
 </div>
 
 <!-- CNN : convolution → feature maps → pooling → couches denses → classification -->
+<div class="fig-band grid" style="right:40px; top:90px; width:576px; height:434px; --fig-h: 434px; gap: 10px;">
+
+<div class="fig-row" style="height: 154px;">
+<img src="./images/img_038.png" alt="img_038.png" style="max-width: 576px;">
+
+</div>
+
+<div class="fig-row" style="height: 171px;">
+<img src="./images/img_039.png" alt="img_039.png" style="max-width: 283px;">
+<img src="./images/img_040.png" alt="img_040.png" style="max-width: 283px;">
+
+</div>
+
+<div class="fig-row" style="height: 89px;">
+<img src="./images/img_041.png" alt="img_041.png" style="max-width: 576px;">
+
+</div>
+
+</div>
 
 <style scoped>
 /* 16 puces puis quatre images empilees en flux vertical (chacune a sa taille
    naturelle, le `max-width` inline ne borne que la largeur) : la diapo montait
-   a 1239 px. Les images passent en grille sur une rangee, le texte se condense. */
+   a 1239 px. Le texte reste condense ; les quatre figures passent en bande
+   absolue `.fig-band grid` (contrat figure, lot 3), en trois rangees. */
 :deep(ul) { font-size: 0.72em; }
 :deep(li) { margin: 0; line-height: 1.12; }
-:deep(.img-grid) { height: 100px !important; grid-template-columns: repeat(4, 1fr) !important; }
 :deep(.slidev-layout) { padding-top: 24px; padding-bottom: 16px; }
 </style>
-
-
 ---
 layout: two-cols
 ---
@@ -1250,6 +1286,8 @@ layout: default
 
 # Réseaux récurrents - RNNs
 
+<div class="fig-col" style="--text-w: 300px;">
+
 <div class="dense-list">
 
 - Réseaux récurrents
@@ -1266,29 +1304,44 @@ layout: default
 - Ex. Sujet de la phrase
 </div>
 
-<div class="img-grid">
-<img src="./images/img_055.png" alt="img_055.png">
-<img src="./images/img_056.png" alt="img_056.png">
-<img src="./images/img_057.png" alt="img_057.png">
-<img src="./images/img_058.png" alt="img_058.png">
+</div>
+
+<div class="fig-band grid" style="right:40px; top:90px; width:576px; height:434px; --fig-h: 434px; gap: 10px;">
+
+<div class="fig-row" style="height: 116px;">
+<img src="./images/img_055.png" alt="img_055.png" style="max-width: 576px;">
+
+</div>
+
+<div class="fig-row" style="height: 159px;">
+<img src="./images/img_056.png" alt="img_056.png" style="max-width: 576px;">
+
+</div>
+
+<div class="fig-row" style="height: 139px;">
+<img src="./images/img_057.png" alt="img_057.png" style="max-width: 283px;">
+<img src="./images/img_058.png" alt="img_058.png" style="max-width: 283px;">
+
+</div>
+
 </div>
 
 <style scoped>
 /* 24 puces puis SEPT images empilees en flux vertical : la diapo montait a
    1794 px, soit trois canvas. `dense-list` ne condensait rien (classe heritee
-   du port Marp, definie depuis dans styles/index.css) ; les images passent en
-   grille de 4 colonnes sur deux rangees a budget fixe. */
+   du port Marp, definie depuis dans styles/index.css) : le texte garde sa
+   densite propre ; les quatre figures passent en bande absolue
+   `.fig-band grid` (contrat figure, lot 3), en trois rangees. */
 :deep(ul) { font-size: 0.64em; }
 :deep(li) { margin: 0; line-height: 1.08; }
-:deep(.img-grid) { height: 80px !important; grid-template-columns: repeat(4, 1fr) !important; }
 :deep(.slidev-layout) { padding-top: 22px; padding-bottom: 14px; }
 </style>
-
-
 ---
 
 
 # Réseaux récurrents - portes et variantes
+
+<div class="fig-col" style="--text-w: 300px;">
 
 <div class="dense-list">
 
@@ -1305,21 +1358,31 @@ layout: default
 - But= tirer profit du futur
 </div>
 
-<div class="img-grid">
-<img src="./images/img_059.png" alt="img_059.png">
-<img src="./images/img_060.png" alt="img_060.png">
-<img src="./images/img_061.png" alt="img_061.png">
+</div>
+
+<div class="fig-band grid" style="right:40px; top:90px; width:576px; height:434px; --fig-h: 434px; gap: 10px;">
+
+<div class="fig-row" style="height: 134px;">
+<img src="./images/img_059.png" alt="img_059.png" style="max-width: 576px;">
+
+</div>
+
+<div class="fig-row" style="height: 290px;">
+<img src="./images/img_060.png" alt="img_060.png" style="max-width: 283px;">
+<img src="./images/img_061.png" alt="img_061.png" style="max-width: 283px;">
+
+</div>
+
 </div>
 
 <style scoped>
 /* Suite de la diapo precedente, scindee : 24 puces et SEPT images ne
-   tenaient pas dans un canvas de 552 px (mesure 1794 px avant correction). */
+   tenaient pas dans un canvas de 552 px (mesure 1794 px avant correction).
+   Les trois figures passent en bande absolue `.fig-band grid` (contrat
+   figure, lot 3), en deux rangees. */
 :deep(ul) { font-size: 0.8em; }
 :deep(li) { margin: 0; line-height: 1.18; }
-:deep(.img-grid) { height: 150px !important; grid-template-columns: repeat(4, 1fr) !important; }
 </style>
-
-
 ---
 layout: default
 ---
@@ -2846,6 +2909,8 @@ Le réseau reçoit l’état $s$ (par exemple, une pile d’images Atari) et pr�
 
 # Minimisation de regret hypothétique
 
+<div class="fig-col" style="--text-w: 300px;">
+
 <div class="dense-list">
 
 - Jeux à information imparfaite:
@@ -2868,26 +2933,36 @@ Le réseau reçoit l’état $s$ (par exemple, une pile d’images Atari) et pr�
 - → = DL utilisé pour subgame solving
 </div>
 
-<div class="img-grid onerow">
-<img src="./images/img_137.gif" alt="img_137.gif">
-<img src="./images/img_138.png" alt="img_138.png">
-<img src="./images/img_139.png" alt="img_139.png">
-<img src="./images/img_140.png" alt="img_140.png">
-</div>
 
 <p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb">RL-04-Bandits-Manchots-Python.ipynb</a> (bandits et regret).</p>
+
+</div>
+
+<div class="fig-band grid" style="right:40px; top:90px; width:576px; height:434px; --fig-h: 434px; gap: 10px;">
+
+<div class="fig-row" style="height: 247px;">
+<img src="./images/img_137.gif" alt="img_137.gif" style="max-width: 283px;">
+<img src="./images/img_138.png" alt="img_138.png" style="max-width: 283px;">
+
+</div>
+
+<div class="fig-row" style="height: 177px;">
+<img src="./images/img_139.png" alt="img_139.png" style="max-width: 283px;">
+<img src="./images/img_140.png" alt="img_140.png" style="max-width: 283px;">
+
+</div>
+
+</div>
 
 <style scoped>
 /* #24171 (point 3) : cette diapo sortait de 262 px sous le canvas 980x552
    (mesure scan_slidev_composition, 2026-11-11, deck 06). La grille des
    quatre figures gardait le budget fixe de 300 px du theme alors que ses
-   figures tiennent sur une rangee de 90 px. Hauteur auto + liste resserree. */
-:deep(.img-grid) { height: auto !important; }
-:deep(.img-grid.onerow img) { max-height: 70px; }
+   figures tiennent sur une rangee de 90 px : le texte garde sa liste
+   resserree, les quatre figures passent en bande absolue `.fig-band grid`
+   (contrat figure, lot 3), en deux rangees. */
 :deep(.dense-list ul) { font-size: 0.72em; }
 </style>
-
-
 ---
 
 

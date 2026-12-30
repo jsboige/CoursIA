@@ -157,10 +157,41 @@
  *    ou la mise en page d'origine les placait : colonne de texte (diapos
  *    28, 54, 55, 104) ou sous les figures (diapos 32, 34).
  *
+ *    Lot 3 (fournée appliquee) : diapos 44, 45, 50, 51, 115 -- les grilles
+ *    `.img-grid` dont les figures sont des schemas. Le texte passe en
+ *    `.fig-col` (300 px) et les figures dans une bande absolue a droite
+ *    (576 px de large, 434 px de haut sous le titre). La bande est une PILE
+ *    de rangees (`.fig-row`), chacune portant la hauteur que donne le
+ *    remplissage d'eau : la hauteur d'une rangee est le plus haut plafond de
+ *    ses figures, et si la somme des rangees depasse le budget, TOUTES les
+ *    rangees sont reduites du meme facteur (aucune figure n'est sacrifiee au
+ *    profit d'une autre). Chaque figure est bornee en largeur (largeur de sa
+ *    cellule) ET en hauteur (hauteur de sa rangee) : sa boite EST son
+ *    contenu peint, donc plus de letterbox -- c'est la regle (b) du
+ *    contrat, appliquee aux grilles. Surface peinte des figures, mesure
+ *    avant / apres : diapo 44 x1,31 (131875 -> 172151 px car la grille
+ *    laissait passer deux figures sous le cadre -- 120906 px visibles sur
+ *    les 131875 peints -- et en agrandissait une de 1,10) ; diapo 45 x2,34 ;
+ *    diapo 50 x2,86 ; diapo 51 x2,93 ; diapo 115 x5,28. Total des cinq
+ *    diapos : 345438 -> 827327 px car (x2,40).
+ *    Aucune figure n'est agrandie : la plus grande echelle atteinte est 1,00
+ *    (diapo 51, `img_059`, a l'echelle naturelle). La grille laissait aussi
+ *    passer une figure sous le cadre sur les diapos 45 (`img_040`) et 51
+ *    (`img_061`).
+ *
+ *    Ecartees du lot 3, et dit ici : diapos 108, 109 et 113. Leurs figures
+ *    sont, pour l'essentiel, des equations exportees en basse resolution
+ *    (largeurs de 82 a 426 px, hauteurs de 21 a 63 px) : peintes a l'echelle
+ *    naturelle, elles seraient illisibles, et le contrat interdit
+ *    l'agrandissement (huit le sont aujourd'hui, jusqu'a 2,09). Les traiter
+ *    suppose de recomposer les equations en KaTeX -- une tache de contenu,
+ *    pas de mise en page (issue #36053).
+ *
  *    Restent a traiter : diapos 40, 46, 56, 77, 111 (`two-cols` a figures
- *    composees), 44, 45, 50, 51, 109, 113, 115 (grilles `.img-grid`),
+ *    composees), 108, 109 et 113 (equations exportees, cf. ci-dessus),
  *    5, 17, 29, 31, 107, 110 (`two-cols` sans figure : le filet du titre
- *    reste coupe) et 69 (apres la PR #35667). */
+ *    reste coupe), 78 (ligne de source du pseudocode a 11 px sous le bas
+ *    du contenu ; sans figure) et 69 (apres la PR #35667). */
 .slidev-layout .fig-band {
   position: absolute;
   display: flex;
@@ -176,6 +207,26 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
   justify-items: center;
+}
+/* 7b. Bande en rangees (lot 3) : les grilles `.img-grid` deviennent une
+ *     pile de rangees `.fig-row`. Chaque rangee porte sa hauteur (calculee
+ *     par remplissage d'eau) et chaque figure la largeur de sa cellule
+ *     (`max-width` en style inline). Bornee en largeur ET en hauteur, la
+ *     figure garde son rapport d'aspect et sa boite EST son contenu peint :
+ *     c'est la regle (b) du contrat, appliquee aux grilles. */
+.slidev-layout .fig-band.grid {
+  flex-direction: column;
+  align-items: stretch;
+}
+.slidev-layout .fig-band.grid .fig-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  min-height: 0;
+}
+.slidev-layout .fig-band.grid .fig-row img {
+  max-height: 100%;
 }
 .slidev-layout .fig-band img {
   width: auto;
