@@ -30,6 +30,7 @@ import argparse
 import json
 import os
 import re
+import socket
 import subprocess
 import sys
 import time
@@ -725,8 +726,8 @@ def _pid_windows(pid: int) -> tuple[bool, float | None]:
 
     handle = k32.OpenProcess(process_query_limited_information | synchronize, False, pid)
     if not handle:
-        # 5 = acces refuse (il vit, eleve) ; 87 = parametre invalide (absent).
-        return (ctypes.get_last_error() == 5, None)
+        # 87 prouve un PID absent ; toute autre erreur est une sonde incomplete.
+        return (ctypes.get_last_error() != 87, None)
     try:
         # Un objet processus reste ouvrable apres sa terminaison tant qu'un
         # handle le reference. OpenProcess/GetProcessTimes seuls ne mesurent
@@ -926,7 +927,11 @@ def trouver_ancetre_session(depart: int | None = None,
 
 
 def _lire_verrou(path: Path) -> dict:
-    """Le verrou lu : dict lane -> entree ; illisible = absent (remplace plus tard)."""
+    """Lecture historique : illisible ou non-objet donne un dictionnaire vide.
+
+    Ne pas utiliser pour decider une reprise : la transaction active lit le
+    registre elle-meme et refuse toute donnee illisible sans la remplacer.
+    """
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -951,10 +956,50 @@ def _entree_verrou(pid: int, session_id: str, maintenant: float | None,
             "session": session_id or os.environ.get("CLAUDE_SESSION_ID", ""),
             "proc": nom,
             "machine": os.environ.get("COMPUTERNAME")
-            or os.environ.get("HOSTNAME") or ""}
+            or os.environ.get("HOSTNAME") or socket.gethostname()}
 
 
 def check_lane_lock(root: Path, lane: str, pid: int | None = None,
+                    session_id: str = "", maintenant: float | None = None,
+                    etat_pid=pid_etat,
+                    session_proc: Callable[[], tuple[int, str] | None] | None = None,
+                    ) -> list[Check]:
+    """Serialise la transaction entiere sur un fichier stable, jamais remplace."""
+    guard = root / ".tmp" / "lane-session.guard"
+    try:
+        guard.parent.mkdir(parents=True, exist_ok=True)
+        with guard.open("a+b") as handle:
+            if os.name == "nt":
+                import msvcrt
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+            else:
+                import fcntl
+                deadline = time.monotonic() + 10.0
+                while True:
+                    try:
+                        fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                        break
+                    except BlockingIOError:
+                        if time.monotonic() >= deadline:
+                            raise TimeoutError("verrou de transaction occupe")
+                        time.sleep(0.1)
+            try:
+                return _check_lane_lock_transaction(
+                    root, lane, pid, session_id, maintenant, etat_pid, session_proc)
+            finally:
+                if os.name == "nt":
+                    handle.seek(0)
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+                else:
+                    fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+    except OSError as exc:
+        return [Check("session-double", RED,
+                      f"transaction du verrou non mesurable : {exc}",
+                      "ne pas editer ; reparer l'acces au verrou", {"lane": lane})]
+
+
+def _check_lane_lock_transaction(root: Path, lane: str, pid: int | None = None,
                     session_id: str = "", maintenant: float | None = None,
                     etat_pid=pid_etat,
                     session_proc: Callable[[], tuple[int, str] | None] | None = None,
@@ -968,7 +1013,7 @@ def check_lane_lock(root: Path, lane: str, pid: int | None = None,
     verrou inerte (review 5908186749, #26634). Un PID de session vivant
     different du mien est un ROUGE nomme ; une session enregistree non vide
     qui differe de la mienne est dite explicitement dans le detail. Aucun
-    ancetre de session trouve = AMBER « non mesurable », sans ecriture.
+    ancetre de session trouve = ROUGE « non mesurable », sans ecriture.
 
     Deux sessions d'une meme lane sont indiscernables pour le protocole de
     claim (#14323), et c'est le doublon qui se supprime -- `CronList` puis
@@ -988,7 +1033,7 @@ def check_lane_lock(root: Path, lane: str, pid: int | None = None,
             # l'air valide.
             return [Check(
                 "session-double",
-                AMBER,
+                RED,
                 "non mesurable : aucun processus de session (claude/node) dans la chaine "
                 "des parents -- le verrou n'est PAS pose et aucune session concurrente "
                 "n'a pu etre ecartee",
@@ -999,8 +1044,30 @@ def check_lane_lock(root: Path, lane: str, pid: int | None = None,
         mon_pid, mon_nom = trouve
     ma_session = session_id or os.environ.get("CLAUDE_SESSION_ID", "")
     path = root / LANE_LOCK_NAME
-    verrous = _lire_verrou(path)
+    try:
+        path.lstat()
+    except FileNotFoundError:
+        verrous = {}
+    except OSError as exc:
+        return [Check("session-double", RED,
+                      f"registre non mesurable, conserve sans modification : {exc}",
+                      "ne pas editer ; examiner le registre", {"lane": lane})]
+    else:
+        try:
+            verrous = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(verrous, dict):
+                raise ValueError("le registre n'est pas un objet")
+        except (OSError, ValueError) as exc:
+            return [Check("session-double", RED,
+                          f"registre illisible, conserve sans modification : {exc}",
+                          "ne pas editer ; examiner le registre", {"lane": lane})]
     entree = verrous.get(lane)
+    if lane in verrous and (not isinstance(entree, dict)
+                            or type(entree.get("pid")) is not int
+                            or entree["pid"] <= 0):
+        return [Check("session-double", RED,
+                      "entree de verrou invalide, conservee sans modification",
+                      "ne pas editer ; examiner le registre", {"lane": lane})]
     autre = entree.get("pid") if isinstance(entree, dict) else None
     if isinstance(autre, int) and autre > 0 and autre != mon_pid:
         vivant, creation = etat_pid(autre)
@@ -1046,6 +1113,15 @@ def check_lane_lock(root: Path, lane: str, pid: int | None = None,
         recycle = (isinstance(creation, float) and isinstance(debut_proc, float)
                    and abs(creation - debut_proc) > 1.0)
         if not recycle:
+            session_enregistree = str(entree.get("session") or "").strip()
+            if session_enregistree and ma_session and session_enregistree != ma_session:
+                return [Check("session-double", RED,
+                              f"PID {mon_pid} commun mais identifiants de session differents",
+                              "verifier les deux sessions avant toute edition",
+                              {"lane": lane, "pid": mon_pid})]
+            if not session_enregistree and ma_session:
+                entree["session"] = ma_session
+                _ecrire_verrou(path, verrous)
             return [Check(
                 "session-double", GREEN,
                 f"verrou deja pose par ce processus (meme session, pid {mon_pid}"
@@ -1058,12 +1134,9 @@ def check_lane_lock(root: Path, lane: str, pid: int | None = None,
             f"verrou repris : le numero {mon_pid} a ete reutilise par un autre processus",
             data={"lane": lane, "reprise": True},
         )]
-    illisible = path.exists() and not verrous  # lu avant d'y poser sa propre entree
     verrous[lane] = _entree_verrou(mon_pid, ma_session, maintenant, etat_pid, mon_nom)
     _ecrire_verrou(path, verrous)
     detail = f"verrou de lane pose (pid {mon_pid}{', ' + mon_nom if mon_nom else ''})"
-    if illisible:
-        detail = f"verrou illisible, remplace -- {detail}"
     return [Check("session-double", GREEN, detail,
                   data={"lane": lane, "pid": mon_pid, "proc": mon_nom})]
 
