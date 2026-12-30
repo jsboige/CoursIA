@@ -198,7 +198,7 @@ jobs:
       # the pages CONFORMES. A non-zero exit here is a hard failure -- the
       # regenerated tree is not canonical, and shipping it would install a
       # drift of our own making.
-      - name: Verify with the organs (after)
+      - name: Verify with the two organs (after)
         run: |
           set -euo pipefail
           python scripts/ci/check_pyodide_census_fresh.py

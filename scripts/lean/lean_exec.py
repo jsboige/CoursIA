@@ -137,6 +137,7 @@ existante n'est pas re-sondee — chemin rapide — et garde son backend),
 from __future__ import annotations
 
 import argparse
+import base64
 import ctypes
 import hashlib
 import json
@@ -1121,6 +1122,57 @@ def _host_is_windows() -> bool:
     return os.name == "nt"
 
 
+#: Source unique de la declaration `safe.directory` (#35443) : ce fichier
+#: est lu et INLINE dans la commande WSL, pour que le shell n'ait pas a
+#: retrouver un fichier sur le disque invite. `setup_shared_mathlib.sh` le
+#: source directement.
+_GIT_SAFE_DIRECTORY_SCRIPT = Path(__file__).resolve().parent / "git_safe_directory.sh"
+
+
+def git_safe_directory_prefix(wsl_cwd: str) -> str:
+    """Prefixe shell qui rend Git conscient de la propriete du depot vise.
+
+    #35443 -- `safe.directory` doit nommer la **RACINE** d'un depot, et
+    l'unique depot reellement vise : un joker (`*`) accordait la confiance
+    a tout depot monte sur la machine. La source unique est
+    `scripts/lean/git_safe_directory.sh` (voir ce fichier pour le
+    perimetre assume) ; elle est INLINEe ici parce que le shell invite
+    n'a pas forcement le depot sur son disque.
+
+    **Transport en base64, mesure (#35443).** L'argument de la commande
+    WSL traverse DEUX shells : `wsl.exe` fait evaluer la ligne de
+    commande par un shell de l'invite AVANT le `bash -lc` vise. Le texte
+    du helper evalue tel quel voyait donc ses backticks et ses `$(...)`
+    executes par le shell externe, sur ses propres variables -- les
+    commentaires du helper devenaient des commandes, et la fonction
+    recueillait un `$(find ...)` deja developpe. Le texte est donc
+    transporte en base64 : il n'est decode et source QUE dans le shell
+    vise (mesure : `echo VALEUR=$(echo INJECTE)` passe tel quel a
+    l'invite, `X=VALEUR; echo $X` y rend une valeur vide -- preuve de
+    la double evaluation).
+
+    Repertoire de travail hors depot : aucune declaration, le comportement
+    d'avant.
+    """
+    try:
+        corps = _GIT_SAFE_DIRECTORY_SCRIPT.read_text(encoding="utf-8")
+    except OSError:
+        return ""
+    charge = base64.b64encode(corps.encode("utf-8")).decode("ascii")
+    # Aucun `$` ni backtick dans la chaine : le shell externe de `wsl.exe`
+    # developpe les variables de son propre environnement, et un
+    # developpement de variable ici laisserait le shell vise avec un nom
+    # vide (`> ""` -> « : No such file or directory », mesure #35443).
+    # `$$` est resolu par le premier shell qui voit la chaine : les trois
+    # occurrences designent le meme fichier.
+    return (
+        f"printf %s '{charge}' | base64 -d > /tmp/coursia_git_safe_$$.sh "
+        "&& . /tmp/coursia_git_safe_$$.sh "
+        "&& rm -f /tmp/coursia_git_safe_$$.sh "
+        f"&& coursia_git_safe_directory {shlex.quote(wsl_cwd)} && "
+    )
+
+
 def backend_command(
     cmd: list[str], backend: str, env: dict,
     cwd: str | None = None,
@@ -1158,6 +1210,7 @@ def backend_command(
                 "(backend wsl epingle, refus plutot que repli natif)"
             )
     joined = " ".join(shlex.quote(c) for c in cmd)
+    joined = git_safe_directory_prefix(wsl_cwd) + joined
     threads = env.get("LEAN_NUM_THREADS")
     if threads:
         joined = (
