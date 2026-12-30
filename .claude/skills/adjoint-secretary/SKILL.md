@@ -63,6 +63,18 @@ Depuis le 2026-11-05, plus de dossier pour le merge (§ « Depuis le 2026-11-05 
 
 **Budget : le quota mesuré, pas un compte d'appels.** 5 000 points par heure pour toute la flotte (utilisateur `jsboige`), REST et GraphQL à part. Relire les en-têtes avant chaque PR : sous 1 000 points sur l'un des deux, finir la PR en cours, consigner l'heure du reset, reprendre après. Sinon, autant de PRs que possible en 30 minutes ([détail](../../../docs/reference/adjoint-secretary-detail.md#slim-29600-cycle)).
 
+## Cycle long — dossiers et dispatchs (mandat user 30/12/2026)
+
+> « Tu dois faire des cycles secrétaire beaucoup plus longs, préparer les dossiers issues, PRs, et les dispatchs. »
+
+Le cycle de 30 min ci-dessus reste le plancher de circulation (inbox `deep:true`, dashboards `section:"all"`, re-mesure des portes, delta nominatif à ai-01). Par-dessus, chaque cycle long produit **un livrable** supplémentaire, annoncé sur `workspace-CoursIA-3` avant traitement :
+
+1. **Dossier d'issue** — tournée `[CLOSURE PREFLIGHT]` (section suivante) : crible `candidate_delivered.py` (fenêtres `--offset` successives, `--dry-run` d'abord), puis `verifier_cleanup.py`, puis lecture G.9 firsthand (body complet, fil, état des PR citées, présence sur `main`) avant tout verdict. Un `KEEP` validé par le gate (exit 3) est un livrable complet : il nomme le `followup` ouvert qui garde l'issue ouverte. Mesure fondatrice du 30/12 : 80 issues criblées, 0 `candidate` ; les deux dossiers KEEP émis (#35448, #35631) avaient des PR ouvertes non fusionnées — le gate refuse toute PR non fusionnée citée dans l'acceptance (preuve par fichier/lane) et exige `residue: followup #<M>` exact, sans suffixe.
+2. **Dossier de PR** — attestation tierce exact-head uniquement (tête, porte `PR gate`, fil). Le ban du 2026-11-05 reste entier : **aucun dossier `[ADJOINT PREFLIGHT]` pour le merge**, `merge_ready` revérifie.
+3. **Dispatch préparé** — tranches partitionnées par fichier (`paths:`), règles du coordinateur incluses, arbitrage réservé au titulaire/coordinateur ; le secrétaire prépare et notifie, il ne dispatch pas un grain non assigné.
+
+**Non-duplication** : lire les posts récents du co-secrétaire sur `workspace-CoursIA-3` avant de choisir le lot ; un lot déjà annoncé par l'autre lane ne se reprend pas. La fin de cycle reste un delta nominatif à ai-01 puis `[DONE][SECRETARY]` — sans cumul recopié d'un cycle à l'autre.
+
 ## Tournée issues — dossiers `[CLOSURE PREFLIGHT]` (Grain C, #17956)
 
 **Forme** du geste : [Phase 4bis de `coordinate/SKILL.md`](../coordinate/SKILL.md#phase-4bis---passe-issues-sur-dossiers-de-fermeture-mandat-user-2026-09-26). Ici, la différence côté secrétaire ([détail](../../../docs/reference/adjoint-secretary-detail.md#slim-29600-issues)).
