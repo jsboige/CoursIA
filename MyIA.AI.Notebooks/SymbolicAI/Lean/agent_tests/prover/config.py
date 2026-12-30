@@ -482,6 +482,11 @@ def create_client(provider: str = "zai", model_key: str = "reasoning",
 
 # ── Demo Theorems ──
 
+# Reproduction #35514 (campagne #31453, cible 66) : lake linear_lean.
+LINEAR_LEAN_DIR = _workspace_relative(
+    "SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean"
+)
+
 DEMOS = {
     1: {
         "name": "DEMO_1_REFLEXIVITY",
@@ -2148,6 +2153,23 @@ DEMOS = {
             "c.6228696735). LEAN_PROJECT must be knot_lean."
         ),
         "difficulty": "open_problem",
+    },
+    66: {
+        "name": "LINEAR_ESPACES_VECTORIELS_1B_3",
+        "file": str(
+            (LINEAR_LEAN_DIR or Path(".")) / "Linear" / "EspacesVectoriels.lean"
+        ),
+        "line": 128,
+        "sorry_type": "sorry_replacement",
+        "theorem_name": "exercice_1B_3",
+        "theorem": "exercice_1B_3",
+        "imports": "import Linear.EspacesVectoriels",
+        "description": (
+            "Reproduction #35514 (campagne #31453, cible 66) : existence et\n"
+            "unicite de x tel que v + 3 x = w dans un espace vectoriel de\n"
+            "caracteristique nulle (Axler 1B.3)."
+        ),
+        "difficulty": "easy",
     },
 }
 # (gale_shapley_stable) was proved in PR #1194. The prover skips any DEMO
