@@ -662,7 +662,12 @@ def test_changed_files_deepens_a_shallow_checkout_and_retries(tmp_path, monkeypa
     # as_uri() forces the fetch-pack transport: a plain local-path clone
     # hardlinks the whole object store and silently ignores --depth, which
     # would defeat the premise this test builds.
-    sp.run(["git", "clone", "-q", "--depth", "1", src.as_uri(), str(clone)],
+    # protocol.file.allow=always: hosted runners may forbid the file
+    # transport by global config, which rejected this clone with exit 128
+    # in 2 ms before any premise was built (#36038). The flag is scoped to
+    # this one invocation, never written to any config.
+    sp.run(["git", "-c", "protocol.file.allow=always", "clone", "-q",
+            "--depth", "1", src.as_uri(), str(clone)],
            check=True, capture_output=True, text=True)
 
     # Guard the premise: at depth 1 the four intermediate commits are absent
