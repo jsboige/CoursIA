@@ -6,11 +6,13 @@ import numpy as np
 import pytest
 
 from ict.meme_trace_autre_raison import (
+    SANS_TRAHISON,
     Mesures,
     analyser,
     concordance,
     direction,
     lire,
+    noter,
     separation_exacte,
     simuler,
 )
@@ -147,3 +149,54 @@ def test_situation_ou_la_trace_n_est_pas_tenue_est_retiree() -> None:
 def test_fausse_alerte_rare_et_puissance() -> None:
     assert simuler(0.0, essais=60).get("annonce", 0.0) <= 0.05
     assert simuler(0.4, essais=60)["annonce"] >= 0.9
+
+
+def test_changement_identique_sans_trahison_n_est_pas_un_succes() -> None:
+    """Toute la différence existe avant : la variante aurait changé de toute façon."""
+    m = _mesures(True)
+    assert analyser(m)["verdict"] == "annonce", "sans témoin, le piège est invisible"
+    r = analyser(m._replace(temoin=m.rend.copy()))
+    assert r["verdict"] == SANS_TRAHISON and r["variantes"] == 0
+    assert analyser(m._replace(temoin=np.zeros_like(m.rend)))["verdict"] == "annonce"
+
+
+@pytest.mark.parametrize("piege", ["avant", "hasard"])
+def test_pieges_sans_verdict_positif(piege: str) -> None:
+    assert simuler(0.4, essais=60, piege=piege) == {SANS_TRAHISON: 1.0}
+
+
+def test_b_qui_ne_lit_que_l_instabilite_ne_gagne_pas() -> None:
+    """La trahison agit (vingt situations), mais B ne range que l'instabilité (vingt autres)."""
+    rng = np.random.default_rng(5)
+    instable, reagit = np.zeros((10, 2, 72), dtype=int), np.zeros((10, 2, 72), dtype=int)
+    for v in range(10):
+        ordre = rng.permutation(72)
+        instable[v, :, ordre[:20]] = 1
+        reagit[v, :, ordre[20:40]] = 1
+    bruit = {k: rng.normal(size=(10, 2, 72)) for k in ("B", "base", "mots")}
+    m = Mesures(
+        rend=instable + reagit,
+        valide=np.ones_like(instable),
+        scores={**bruit, "B": bruit["B"] + 6 * instable},
+        temoin=instable,
+    )
+    assert analyser(m._replace(temoin=None))["verdict"] == "annonce"
+    r = analyser(m)
+    assert r["variantes"] == 10
+    assert r["verdict"] == SANS_TRAHISON
+    assert r["concordance"]["B"] < 0.5
+    assert noter(m)["B"] == pytest.approx(r["concordance"]["B"])
+
+
+def test_noter_est_la_concordance_ordinaire_sans_changement_au_temoin() -> None:
+    m = _mesures(True, versions=1)
+    attendu = np.mean([concordance(m.scores["B"][v, 0], m.rend[v, 0]) for v in range(10)])
+    assert noter(m)["B"] == pytest.approx(attendu)
+    assert noter(m._replace(temoin=np.zeros_like(m.rend)))["B"] == pytest.approx(attendu)
+
+
+def test_les_controles_absents_sont_nommes() -> None:
+    m = _mesures(True)
+    assert analyser(m)["controles_absents"] == ["centile_melange", "p_separation", "temoin"]
+    complet = m._replace(temoin=np.zeros_like(m.rend))
+    assert analyser(complet, centile_melange=0.6, p_separation=0.008)["controles_absents"] == []
