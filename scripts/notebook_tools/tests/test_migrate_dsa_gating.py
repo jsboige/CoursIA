@@ -97,6 +97,22 @@ def test_gh_absent_rend_none(monkeypatch):
     assert migration.report_gating(CONCERNED) is None
 
 
+def test_sortie_gh_tronquee_rend_none(monkeypatch, capsys):
+    """Sortie gh illisible (JSONDecodeError) : mesure impossible, jamais un
+    dict vide qui ferait passer un fichier tenu pour libre."""
+
+    def run(argv, **kwargs):
+        assert argv[0] == "gh"
+        return SimpleNamespace(
+            returncode=0, stdout='[{"number": 301, "files": [{"path": "MyIA.AI.N',
+            stderr="")
+
+    monkeypatch.setattr(migration, "subprocess", SimpleNamespace(run=run))
+
+    assert migration.report_gating(CONCERNED) is None
+    assert "JSONDecodeError" in capsys.readouterr().out
+
+
 def test_liste_tronquee_rend_none(monkeypatch, capsys):
     """Atteindre la limite est une mesure PARTIELLE : elle se refuse, elle ne se tait pas."""
     monkeypatch.setattr(migration, "GH_PR_LIST_LIMIT", 2)

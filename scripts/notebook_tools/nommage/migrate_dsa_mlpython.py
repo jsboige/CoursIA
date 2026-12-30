@@ -610,7 +610,13 @@ def fetch_open_pr_files() -> dict[str, set[str]] | None:
     except FileNotFoundError:
         print("[gating] gh absent -- mesure impossible")
         return None
-    prs = json.loads(out.stdout or "[]")
+    try:
+        prs = json.loads(out.stdout or "[]")
+    except json.JSONDecodeError:
+        # Sortie gh tronquee/illisible : refuser, comme le chemin REST --
+        # une liste partielle ferait passer un fichier tenu pour libre.
+        print("[gating] sortie gh illisible (JSONDecodeError) -- mesure impossible")
+        return None
     if len(prs) >= GH_PR_LIST_LIMIT:
         print(f"[gating] TRONCATURE : {len(prs)} PRs lues (limite {GH_PR_LIST_LIMIT} atteinte) "
               "-- les PRs plus anciennes ne sont pas mesurees, mesure impossible")
