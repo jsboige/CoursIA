@@ -1973,8 +1973,10 @@ def _is_heading_number_reference(
 
 
 # #35359 : un nombre qui est l'etiquette ENTIERE d'un lien vers un carnet du
-# depot (« [2.9](../02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb) »)
-# designe le carnet vise : un numero de chapitre, jamais une valeur mesuree.
+# depot (« [2.9](<chemin relatif vers le carnet>) ») designe le carnet vise :
+# un numero de chapitre, jamais une valeur mesuree. Cible de l'exemple mesure
+# dans le corpus :
+# MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb
 # Etroite par construction : l'etiquette doit etre le nombre seul (une
 # etiquette plus longue, « [precision de 0.85](carnet.ipynb) », reste un
 # signalement) et la cible un chemin RELATIF vers un carnet (un lien image,
@@ -1994,7 +1996,7 @@ _DOC_LINK_LABEL_RE = re.compile(
 def _is_document_link_label(prose: str, match_pos: int, match_end: int) -> bool:
     """Le nombre examine est-il l'etiquette entiere d'un lien vers un carnet ?
 
-    « [2.9](../02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb) » :
+    « [2.9](<chemin relatif vers le carnet>) » :
     la plage du nombre doit tomber ENTIERE dans l'etiquette d'un lien qui
     qualifie ; un jeton plus large qu'une etiquette n'est pas un renvoi.
     Mesure sur le corpus du depot (3 148 carnets, 2026-12-29) : toute
@@ -2264,7 +2266,7 @@ def check_notebook(path: Path, window: int = WINDOW) -> dict:
             ):
                 continue
             # #35359 : etiquette entiere d'un lien vers un carnet du depot
-            # (« [2.9](../02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb) »).
+            # (« [2.9](<chemin relatif vers le carnet>) »).
             if _is_document_link_label(prose, match_pos, match_end):
                 continue
             # #24289 famille 2: a number glued to a word by a slug
