@@ -1,0 +1,9 @@
+date: '2026-12-30'
+by: myia-po-2023:CoursIA
+python_sha: 1834d6b24a52bf691312ab5a9068d957c4756c50
+csharp_sha: 4a26dd03a09be629884c67089474c89e7a4e9036
+content_python_sha: 6217d620a199decaab5bba517aaa91077c1177af369be11ec741e21eba4f3ec7
+content_csharp_sha: 49e2e97d93aade873d5e1872332ff6a59b10a32dfb3bd198f693e670eeb73fc9
+reason: 'Lecture des deux réponses et correction de la définition du seuil selon dead_features
+  : fréquence de tokens, non masse d''activation.'
+audit_kind: manual
