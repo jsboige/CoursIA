@@ -146,7 +146,6 @@ DEDICATED_LABEL_SETS = (REQUIRED_LABELS, LINUX_RUNNER_LABELS, WAITER_LABELS)
 SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     # Issue #25136 / PR #25168 (owner jsboige): CPU-only notebook ID ratchet;
     # same-repository PR guard, read-only contents permission, no secrets.
-    "notebook-cell-id-ratchet.yml",
     # naming-canon-advisory.yml (#31801) : inventaire Git revisionne de tous
     # les notebooks (base + PR), blobless et couteux en lecture ; job borne,
     # contents: read, meme depot uniquement. Routage hybride conserve le pool
@@ -158,7 +157,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   Entree ajoutee par le repair du rouge WORKFLOW_NOT_ALLOWED (check-run
     #   149912480993) : la PR routait le job self-hosted sans toucher cette
     #   allowlist fail-closed. Rollback = revert de la PR.
-    "frozen-aggregates-witness.yml",
     # tranche 3d (#14283) : premier consommateur GitHub-hosted du depot une
     # fois secret-scan bascule -- 2650 runs same-repo du 2026-08-28 au
     # 2026-09-02, timeout 25 min, aucun filtre `paths:`.
@@ -468,10 +466,8 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     # dans le meme commit. Precedent : #17443 (po-2023, 4 agregateurs).
     "degenerate-figure-gate.yml",
     "docs-link-check.yml",
-    "exercise-leak-ci.yml",
     "fabricated-output-gate.yml",
     "fast-lane-shadow.yml",
-    "lane-claim-guard.yml",
     # linux-runner-version-pin-advisory.yml (#15201, owner
     #   myia-po-2023:CoursIA) : organe cron schedule+workflow_dispatch
     #   UNIQUEMENT (advisory par construction, doctrine #12817), runs-on
@@ -843,7 +839,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   self-hosted sans toucher cette allowlist fail-closed. Rollback =
     #   revert de la PR (l'entree disparait de l'allowlist).
     "repo-growth-cron.yml",
-    "testpaths-coverage-guard.yml",
     "notebook-outputs-required.yml",
     # 2026-10-27 (#22461, lane myia-ai-01:CoursIA-2) : les 26 workflows
     #   deports vers ubuntu-latest par #22820/#22821/#22822 REDEVIENNENT

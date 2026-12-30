@@ -35,6 +35,20 @@ SWEEPS = [
     "adjacency-stale-sweep.yml",
 ]
 
+# Gardes routés vers ubuntu-latest par les lots #17397 étape 4 livrés
+# par cette lane (lots 5-10). Les lots 5-9 vivent dans leurs propres PR
+# tant qu'elles ne sont pas mergées sur main ; ce lot 10 ajoute les
+# cinq workflows ci-dessous.
+GUARDS = [
+    "exercise-leak-ci.yml",
+    "frozen-aggregates-witness.yml",
+    "lane-claim-guard.yml",
+    "notebook-cell-id-ratchet.yml",
+    "testpaths-coverage-guard.yml",
+]
+
+ROUTED = SWEEPS + GUARDS
+
 
 def _runs_on(path: Path) -> dict[str, object]:
     """Les `runs-on` de chaque job du workflow, nom du job -> valeur."""
@@ -48,7 +62,7 @@ def _runs_on(path: Path) -> dict[str, object]:
     }
 
 
-@pytest.mark.parametrize("workflow_name", SWEEPS)
+@pytest.mark.parametrize("workflow_name", ROUTED)
 def test_le_sweep_ne_tourne_pas_sur_le_parc_quelle_surveille(workflow_name: str):
     runs = _runs_on(REPO_ROOT / ".github" / "workflows" / workflow_name)
     assert runs, "le workflow doit exposer au moins un job"
@@ -59,7 +73,7 @@ def test_le_sweep_ne_tourne_pas_sur_le_parc_quelle_surveille(workflow_name: str)
         )
 
 
-@pytest.mark.parametrize("workflow_name", SWEEPS)
+@pytest.mark.parametrize("workflow_name", ROUTED)
 def test_le_sweep_est_hors_de_l_allowlist_des_workflows_locaux(
     workflow_name: str,
 ):
@@ -68,7 +82,7 @@ def test_le_sweep_est_hors_de_l_allowlist_des_workflows_locaux(
     assert workflow_name not in policy.SELF_HOSTED_WORKFLOW_ALLOWLIST
 
 
-@pytest.mark.parametrize("workflow_name", SWEEPS)
+@pytest.mark.parametrize("workflow_name", ROUTED)
 def test_le_certificat_de_besoins_locaux_survit_au_routage(
     tmp_path, workflow_name: str
 ):
