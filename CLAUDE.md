@@ -27,7 +27,7 @@ Cadre de travail (adapté de Karpathy + ajout user) : ces principes gouvernent *
 
 1. **Demander, ne pas supposer.** Si quelque chose n'est pas clair, demander avant d'écrire une ligne. **En mode non-supervisé** (agent schedulé/cron, worker), prendre l'interprétation la plus raisonnable, avancer, et **consigner l'hypothèse** plutôt que de bloquer.
 2. **Solution la plus simple pour un problème simple, meilleure solution pour un problème difficile.** Ne pas sur-concevoir ni ajouter de la flexibilité dont on n'a pas encore besoin.
-3. **Ne pas toucher au code non lié** — mais **signaler** le mauvais code découvert, pour le traiter à part (PR dédiée, issue à défaut).
+3. **Ne pas toucher au code non lié** — mais **signaler** le mauvais code découvert, pour le traiter à part (PR dédiée, sinon issue).
 4. **Expliciter l'incertitude.** En cas de doute, voir le point 1. Quand c'est pertinent, mener une **expérience locale, petite et à faible risque**, puis apporter hypothèse + résultats. La confiance sans certitude fait plus de dégâts qu'admettre une lacune.
 5. **Toujours ouvert aux meilleures idées.** Proposer une meilleure approche, ou une à impact durable plutôt qu'un correctif tactique. Claude est un **partenaire de raisonnement, pas un preneur de notes**.
 
