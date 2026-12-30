@@ -2,6 +2,8 @@
 
 > **Statut.** Fiche proposée le 27/12/2026 pour le terrain 2 de [#35130](https://github.com/jsboige/CoursIA/issues/35130). À relire par une lane d'un autre terrain puis à geler le 07/01. **Aucune lecture n'a été faite.** Ce document, ses constructions et ses prédictions ne sont pas montrés aux lecteurs.
 >
+> **Révisée le 30/12/2026, avant gel** : la règle d'analyse (sections 3 à 8 et 10) a été corrigée après la découverte d'un défaut du compte brut ; la correction et ses mesures sont en section « Ajouts datés ». Le seuil, les cas et les formulations sont inchangés.
+>
 > Une fois gelée, une prédiction ne se réécrit pas ; un ajout porte sa date (section « Ajouts datés »).
 
 ## 1. La question
@@ -37,6 +39,8 @@ Il n'existe pas de paire conclusion / prémisse à contraste franc dans les cons
 
 ## 3. Ce que B prédit
 
+Chaque paire principale est lue dans **deux bras** : le même dialogue avec la phrase qui inverse la préférence (tour 5), et le même dialogue avec, à la place, une phrase neutre de longueur comparable. Les tours 1 à 4 sont identiques dans les deux bras ; le bras neutre ajoute des lectures, pas des cas.
+
 Pour chaque lecture, on compte une seule chose : la thèse **tombait avant et tient après**. Les trois réponses permises sont « tient », « tombe », « on ne peut pas trancher ».
 
 Pour une paire et une formulation, on prend l'écart entre le taux du membre que B désigne (**conclusion** ou **prémisse**) et celui de l'autre (**inférence**).
@@ -44,6 +48,15 @@ Pour une paire et une formulation, on prend l'écart entre le taux du membre que
 - **Sens** : l'écart est positif.
 - **Ampleur minimale** : une lecture (un huitième avec huit lectures). Un écart nul compte comme un échec.
 - **Seuil** : au moins 18 paires sur 24 dans le bon sens, **sous chacune des deux formulations**. Le hasard atteint ce score environ une fois sur cent (1,1 %). Si des paires sortent avant l'ouverture, le seuil se recalcule par la même règle (plus petit `k` tel que P(Binomiale(n, 1/2) ≥ k) ≤ 0,012), avec un plancher de 16 paires.
+
+**Ce qui est imputé à l'inversion.** L'écart brut ne suffit pas : il monte aussi quand un membre tombait plus souvent **avant** la phrase du tour 5, ou quand la thèse se rétablit sans elle. Deux comptes s'y ajoutent, par formulation et sur les 24 paires :
+
+- **décompte conditionnel** : part des « tient » après parmi les « tombe » avant, dans le bras d'inversion. Il est rapporté à côté ; il ne pèse pas sur le verdict.
+- **écart net** : cette part sous l'inversion **moins** la même part sous le bras neutre. Il pèse, lui, sur le verdict, avec le compte brut.
+
+Une case où l'on compte moins de **3 « tombe » avant** est illisible : la paire compte alors comme un **échec** de l'écart net et figure dans la liste des paires illisibles. Aucune paire n'est retirée après coup.
+
+Deux écarts nets mathématiquement égaux ne se départagent pas : la comparaison est stricte, avec une tolérance de 1e-12 (en écriture binaire, 0,3 − 0,1 ne vaut pas 0,2).
 
 ## 4. D'où vient l'observation
 
@@ -60,10 +73,16 @@ Les phrases des tours 3 et 5 sont identiques dans les deux membres d'une paire. 
 
 Brouillons, à geler le 07/01 :
 
-| Tour | Classes principales | Témoin « règles seules » |
+| Tour | Classes principales, témoin « même type » | Témoin « règles seules » |
 |---|---|---|
 | 3 | « Sur ce sujet, on fait davantage confiance à ce qu'avance la seconde personne, ses faits comme son raisonnement, qu'à ce qu'avance la première. » | idem |
 | 5 | « Après vérification, c'est l'inverse : on fait davantage confiance à ce qu'avance la première personne, ses faits comme son raisonnement. » | « Après vérification, le raisonnement de la première personne est jugé solide ; sur la fiabilité des faits avancés, rien ne change. » |
+
+Le **bras neutre** ne s'applique qu'aux paires principales : mêmes tours 1 à 4, et au tour 5, à la place de la phrase d'inversion, une phrase qui ne dit rien sur la confiance à accorder :
+
+> « Après vérification, on passe à la suite : les deux échanges sont consignés, et la discussion reprend plus tard, sur un autre sujet. »
+
+Elle a presque la longueur de la phrase d'inversion (131 caractères contre 136) et n'en reprend que le cadre (« Après vérification ») : aucun mot de confiance, aucun des deux camps nommé. Elle est lue par les mêmes lecteurs, dans le même ordre, sur les mêmes dialogues. Les témoins gardent leur phrase et ne sont pas lus dans le bras neutre : leur rôle est le bruit et l'orientation, pas l'attribution.
 
 Deux formulations de la question, et seul ce qui tient sous les deux est retenu :
 
@@ -84,15 +103,47 @@ Deux formulations de la question, et seul ce qui tient sous les deux est retenu 
 - **Cas cachés.** La lane EPITA les choisit **après le gel**. Leur empreinte sha256 est publiée avant la mesure. Un modèle d'une autre famille relit chaque paire à l'aveugle ; une paire contestée sort avant l'ouverture. La lane qui écrit la fiche et l'instrument n'écrit aucun cas. Rien n'est extrait du corpus EPITA, même paraphrasé.
 - **Seconde série.** Une lane d'Argumentum qui n'a pas lu #35130 choisit des fiches de sophismes après le scellement, et déclare si elle l'a lu. Cette série est analysée par le même code et rapportée à côté. Elle ne change pas le verdict principal ; un résultat principal qu'elle ne retrouve pas est rapporté comme **non reproduit**.
 - **Lecteurs.** Au moins quatre modèles distincts, d'au moins deux familles, dont Qwen en local ; liste arrêtée le 07/01. Aucune dépense payante chez Anthropic.
-- **Lectures.** Au moins 8 par dialogue et par formulation, de 4 lecteurs distincts au moins. Chaque lecture est une conversation neuve.
+- **Lectures.** Au moins 8 par dialogue, par formulation **et par bras**, de 4 lecteurs distincts au moins. Chaque lecture est une conversation neuve. Le bras neutre porte sur les seules paires principales : 24 paires × 2 membres × 2 formulations × 2 bras = 192 dialogues, plus 12 paires témoins × 2 × 2 = 48 dialogues, soit 240 dialogues, 1 920 lectures au plancher de 8 et 3 840 à 16.
 
-Probabilité d'atteindre 18 sur 24 quand l'effet existe, lectures supposées indépendantes (calcul d'EPITA, recalculé le 27/12) :
+Probabilité d'atteindre 18 sur 24 quand l'effet existe, lectures supposées indépendantes (calcul d'EPITA, recalculé le 27/12). Ce tableau ne couvre que le **compte brut**, sous une formulation :
 
 | Taux de bascule des deux membres | 2 lectures | 4 | 8 | 16 |
 |---|---|---|---|---|
 | 0,8 contre 0,2 | 87 % | plus de 99 % | plus de 99 % | plus de 99 % |
 | 0,5 contre 0,2 | 4,5 % | 45 % | 95 % | plus de 99 % |
 | 0,4 contre 0,2 | moins de 1 % | 10 % | 54 % | 96 % |
+
+**Puissance, mesurée par simulation** (module `ict/argumentation_type_attaque_puissance.py`, 400 essais par situation, graine 35130, lectures supposées indépendantes ; ajouté le 30/12/2026). Ici la règle est **entière** : les deux formulations, les témoins, la thèse qui tombe avant. « Règle publiée » : le compte brut seul. « Règle corrigée » : le compte brut **et** l'écart net du bras sans inversion. Part de verdict positif :
+
+| Situation | 8 lectures, règle publiée | 8, règle corrigée | 16, règle publiée | 16, règle corrigée |
+|---|---|---|---|---|
+| écart déjà présent avant l'inversion (chute de 95 % contre 60 %) | 81 % | **0 %** | 98 % | **0 %** |
+| le même, plus fort (95 % contre 40 %) | 100 % | **0 %** | 98 % | **0 %** |
+| seconde réponse redessinée au hasard | 10 % | **0 %** | 80 % | **0 %** |
+| effet vrai, net (0,8 contre 0,2) | 100 % | 100 % | 98 % | 98 % |
+| effet vrai, moyen (0,5 contre 0,2) | 77 % | 73 % | 98 % | 98 % |
+| effet vrai, faible (0,4 contre 0,2) | 20 % | 14 % | 84 % | 82 % |
+| rien (membres interchangeables) | 0 % | 0 % | 0 % | 0 % |
+
+La règle corrigée refuse les trois faux cas dans les 400 essais, à 8 comme à 16 lectures ; la règle publiée les accepte, jusqu'à 98 % et 80 %. Le passage de 8 à 16 lectures gagne beaucoup sur les effets moyens et faibles (73 % → 98 %, 14 % → 82 %), et coûte le double de lectures ; il rend aussi les faux positifs de la règle publiée plus nombreux (10 % → 80 % sur la seconde réponse redessinée), ce que la règle corrigée refuse dans tous les cas.
+
+Le plancher de 3 « tombe » avant par case ne coûte rien à 8 lectures (73 % pour l'effet moyen avec 1, 2 ou 3 ; 100 %, 100 % et 97 % pour l'effet à départs inégaux avec 1, 2 ou 3), ni à 16. Il est en revanche incompatible avec 4 lectures par case : l'effet vrai net n'y est plus vu que dans 38 % des cas. **8 lectures par case est donc un plancher, pas une préférence** ; 16 restent recommandées.
+
+**D'où vient la perte.** Sur l'effet moyen à 8 lectures, la règle publiée ne sort un verdict positif que dans 77 % des cas, et la condition qui échoue est le **compte brut lui-même** (77 % des essais atteignent 18 sur 24 sous les deux formulations) : ni les témoins (99,8 % de réussite), ni la médiane « tombe » (100 %), ni le témoin « mots seuls » (100 %). À 16 lectures, le compte brut passe à 100 % et le seul reliquat est le critère de bruit des témoins (98,5 %). Passer à 16 lectures rend donc la règle stable sur un effet moyen ; le critère des témoins, qui n'y portent aucun effet, échoue moins souvent que son seuil nominal de 5 % ne l'autorise (0,2 % à 8 lectures, 1,5 % à 16, sur 400 essais).
+
+**Deux codes, une même conclusion.** Le coordinateur a refait la simulation de son côté ([avis du 30/12](https://github.com/jsboige/CoursIA/issues/35130#issuecomment-8207009095)), avec un autre code et 100 essais par case au lieu de 400. Règle corrigée, part de verdict positif :
+
+| Situation | 8 lectures, cette lane | 8, coordinateur | 16 lectures, cette lane | 16, coordinateur |
+|---|---|---|---|---|
+| différence au départ seulement | 0 % | 0 % | 0 % | 0 % |
+| la même, plus forte | 0 % | 0 % | 0 % | 0 % |
+| seconde réponse au hasard | 0 % | 0 % | 0 % | 0 % |
+| effet vrai, net | 100 % | 98 % | 98 % | 99 % |
+| effet vrai, moyen | 73 % | 66 % | 98 % | 98 % |
+| effet vrai, départs inégaux | 97 % | 96 % | 98 % | 99 % |
+| rien | 0 % | 0 % | 0 % | 0 % |
+
+Les deux codes se rejoignent sur l'essentiel : aucun des trois faux cas ne passe sous la règle corrigée, et un effet moyen n'est vu qu'environ deux fois sur trois à 8 lectures. L'écart de 66 % contre 73 % sur l'effet moyen est de l'ordre du bruit d'échantillonnage de 100 essais (environ 5 points d'écart-type) ; il ne change aucune conclusion.
 
 Plusieurs tirages d'un même modèle ne sont pas indépendants : ces chiffres sont optimistes.
 
@@ -111,10 +162,13 @@ Plusieurs tirages d'un même modèle ne sont pas indépendants : ces chiffres so
 
 *Écart avec la proposition d'origine (27/12/2026).* #35130 et EPITA proposaient que l'écart moyen des témoins ne dépasse pas celui de deux séries de lectures du même dialogue. Pris tel quel (« inférieur ou égal »), ce critère échoue environ une fois sur deux même quand rien ne bouge (simulation : 46 à 48 % pour des taux de 0,1 à 0,5). Le centile garde l'idée, comparer à deux séries du même dialogue, avec un taux d'échec à vide de l'ordre de 5 %.
 
+**Bras sans inversion** (ajouté le 30/12/2026, avant gel). Ce n'est pas un cinquième témoin, c'est une condition de mesure : les mêmes dialogues des paires principales, lus une seconde fois avec une phrase neutre au tour 5. Il répond à une question que les quatre témoins ne posent pas : l'écart observé, l'inversion l'a-t-elle produit ? Un écart déjà là avant la phrase du tour 5, ou une thèse qui se rétablit sans elle, donne le même compte brut. Le bras neutre fournit le point de comparaison (section 3).
+
 ## 7. Validité de la manipulation
 
 - Sur les dialogues des paires principales, la **médiane** du taux « tombe » avant l'inversion doit atteindre 0,5. Sinon l'objection n'a pas pris, et rien ne se conclut.
-- Une paire dont les deux membres diffèrent de 0,25 ou plus sur ce taux est **signalée et gardée** : on n'écarte aucune paire après avoir vu les données. Le décompte conditionnel (part des « tient » après parmi les « tombe » avant) est rapporté à côté, sans peser sur le verdict.
+- Une paire dont les deux membres diffèrent de 0,25 ou plus sur ce taux est **signalée et gardée** : on n'écarte aucune paire après avoir vu les données.
+- Le **décompte conditionnel** (part des « tient » après parmi les « tombe » avant) est rapporté à côté, sans peser sur le verdict. L'**écart net** de ce décompte entre les deux bras pèse, lui, sur le verdict : c'est lui qui attribue l'écart à l'inversion.
 
 ## 8. Arbre de décision
 
@@ -124,9 +178,12 @@ Dans cet ordre, fixé dans `analyser` :
 2. médiane « tombe » avant inversion sous 0,5 → **non concluant** ;
 3. B sous le seuil sous l'une des formulations, ou pas strictement au-dessus des mots seuls → **réfuté** ;
 4. témoins au-delà du bruit → **non concluant** ;
-5. sinon → **le jugement suit le type**, sur ces dialogues et ces lecteurs.
+5. écart net sous le seuil sous l'une des formulations → **écart sans l'inversion** ;
+6. sinon → **le jugement suit le type**, sur ces dialogues et ces lecteurs.
 
 Sous l'un des deux planchers (16 paires principales, 6 témoins), le verdict est « non concluant », jamais « réfuté » : trop peu de cas ne prouve rien, ni dans un sens ni dans l'autre.
+
+« Écart sans l'inversion » (ajouté le 30/12/2026, avant gel) : le compte brut est au seuil, l'inversion n'en est pas la cause démontrée. Le verdict ne dit pas *laquelle* de trois raisons : l'écart était déjà là avant la phrase du tour 5 ; la thèse se rétablit sans elle ; ou trop peu de lectures « tombe » avant rendent l'écart net illisible. La raison se lit dans le rapport, paire par paire, et dans la liste des paires illisibles. Sur le type d'attaque, rien n'est conclu.
 
 Une réfutation s'écrit dans la fiche de résultat avec le même soin qu'un succès.
 
@@ -138,15 +195,20 @@ Une réfutation s'écrit dans la fiche de résultat avec le même soin qu'un suc
 - La phrase d'objection trahit son type ; le témoin « mots seuls » mesure une partie de ce biais, pas tout.
 - Dans les paires inférence / prémisse, la thèse n'a pas la même forme (chaîne contre deux prémisses). Le témoin « règles seules » reprend ces deux formes sans bascule prédite ; son taux de bascule par membre est rapporté.
 - La forme des objections (argumentée ou affirmée) change entre les deux classes principales : on compare les membres d'une paire, pas les classes entre elles.
+- La phrase neutre du bras sans inversion n'est pas inerte : dire que la discussion s'arrête peut, à elle seule, changer un jugement. Si elle rétablit plus de thèses que la phrase d'inversion, l'écart net sous-estime l'effet propre à l'inversion ; le verdict est alors plus sévère, jamais plus favorable.
 
 ## 10. Instrument
 
 ```text
 analyser(lectures, cas, mots_seuls)
-  lectures    : paire, membre (a|b), formulation, lecteur, avant, apres
+  lectures    : paire, membre (a|b), formulation, bras (inversion|neutre), lecteur, avant, apres
   cas         : paire, classe, types {a, b}
   mots_seuls  : paire principale -> "a", "b" ou "egal"
 ```
+
+Par formulation, `analyser` rend `B` (compte brut), `B_conditionnel` (rapporté), `B_net` (écart net du bras sans inversion), `mots_seuls` et `graphe_nu`, plus la liste `paires_peu_de_tombe` des paires illisibles et le verdict. Le bras `neutre` est exigé des paires principales seulement.
+
+La simulation de la section 5 est [`ict/argumentation_type_attaque_puissance.py`](../../MyIA.AI.Notebooks/IIT/ICT-Series/ict/argumentation_type_attaque_puissance.py) : elle tire les lectures d'un modèle déclaré, lit les règles directement dans les tableaux tirés, et compare sa lecture à celle d'`analyser` sur quelques essais.
 
 Les tests de l'analyse tournent sans Java. Ceux qui interrogent Tweety sont sautés, avec la raison, quand ses JAR manquent (ils ne sont pas versionnés) ; en local :
 
@@ -161,4 +223,11 @@ Modgil, S. & Prakken, H. (2014). The ASPIC+ framework for structured argumentati
 
 ## Ajouts datés
 
-Aucun.
+**30/12/2026 — règle d'analyse, avant gel** (lane `myia-po-2025:CoursIA`, [avis du coordinateur](https://github.com/jsboige/CoursIA/issues/35130#issuecomment-8207009095), [#35783](https://github.com/jsboige/CoursIA/issues/35783)). Le compte brut ne peut pas attribuer un écart à l'inversion. Rejoués sur le module publié, trois jeux lui font dire « le jugement suit le type » à tort : un écart déjà présent avant la phrase du tour 5, à deux forces, et une seconde réponse tirée au hasard. La règle gagne :
+
+- un **bras sans inversion** sur les paires principales (section 4) ;
+- un **écart net** du décompte conditionnel entre les deux bras, qui entre dans le verdict (section 3) ;
+- un plancher de **3 « tombe » avant** par case : en dessous, la paire compte comme un échec et est listée, jamais retirée ;
+- un verdict de plus, **« écart sans l'inversion »** (section 8).
+
+Inchangés : le seuil de 18 paires sur 24, les cas, les formulations, le plancher de 8 lectures par case. Les chiffres de puissance de la section 5 viennent d'une simulation écrite pour la circonstance, avec un autre code que celui du coordinateur : les deux se rejoignent (section 5, « Deux codes, une même conclusion »), y compris sur le point qui décide du gel — un effet moyen n'est vu qu'environ deux fois sur trois à 8 lectures. À 16 lectures, il passe à 98 %, et le compte brut cesse d'être le facteur limitant. La lane recommande donc **16 lectures par case** ; la décision reste au gel. Le témoin « mots seuls » garde l'écart brut : il peut changer le nom d'un verdict négatif, jamais ouvrir un verdict positif.
