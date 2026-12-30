@@ -160,7 +160,7 @@ hors catalogue généré et hors `docs/`) ·
 | `Galois/GALOIS-03-Probleme-Inverse-M23-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/` | le groupe de Galois devient calculable ; sujet : le lake `galois_lean` par ses énoncés — compagnon formel natif | `galois_lean` | 1 | — |
 | `Galois/GALOIS-03-Probleme-Inverse-M23-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/` | le groupe de Galois devient calculable ; sujet : Le problème inverse de Galois — M₂₃ refermé le 9 août 2026 | `galois_lean, grothendieck_lean` | 18 | #29192 |
 
-> Etat mesure au 2026-12-30 : la tranche Galois est livree (#32395, 2026-12-16). La PR a renomme 5 fichiers `.ipynb` et le lac `galois_lean` vers `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/`, et a reecrit les surfaces de CI (matrice Lean, manifeste, naissances, attestations de paires). La table ci-dessus garde la mesure de la PR 1 (2 lignes) ; elle est conservee pour la tracabilite.
+> Etat mesure au 2026-12-30 : la tranche Galois est livree (#32395, 2026-12-16). La PR a renomme les carnets `.ipynb` et le lac `galois_lean` vers `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/`, et a reecrit les surfaces de CI (matrice Lean, manifeste, naissances, attestations de paires). La table ci-dessus garde la mesure de la PR 1 ; elle est conservee pour la tracabilite.
 
 ### `Grothendieck` — 9 carnets
 
@@ -176,7 +176,7 @@ hors catalogue généré et hors `docs/`) ·
 | `Grothendieck/GROTH-07-Capacity-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/` | Lean digère un résultat de géométrie algébrique ; sujet : les bornes de croissance — compagnon natif | `gkdim_lean` | 3 | — |
 | `Grothendieck/GROTH-07-Capacity-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/` | Lean digère un résultat de géométrie algébrique ; sujet : la capacité — le cœur de la preuve formelle du trou de Smoktunowicz | `gkdim_lean` | 3 | — |
 
-> Etat mesure au 2026-12-30 : la tranche Grothendieck est livree (#34659, 2026-12-26). La PR a renomme 20 fichiers `.ipynb` et les trois lacs `formal_groups_lean`, `gkdim_lean` et `grothendieck_lean` vers `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/`, et a reecrit les surfaces de CI (matrice Lean, manifeste, naissances, attestations de paires). La table ci-dessus garde la mesure de la PR 1 (9 lignes) ; elle est conservee pour la tracabilite.
+> Etat mesure au 2026-12-30 : la tranche Grothendieck est livree (#34659, 2026-12-26). La PR a renomme les carnets `.ipynb` et les trois lacs `formal_groups_lean`, `gkdim_lean` et `grothendieck_lean` vers `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/`, et a reecrit les surfaces de CI (matrice Lean, manifeste, naissances, attestations de paires). La table ci-dessus garde la mesure de la PR 1 ; elle est conservee pour la tracabilite.
 
 ### `Langlands` — 7 carnets
 
@@ -190,7 +190,7 @@ hors catalogue généré et hors `docs/`) ·
 | `Langlands/06-operateurs-de-hecke-natif.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/` | Lean digère un résultat de théorie des représentations ; sujet : les opérateurs de Hecke $T_p$ et $U_p$ — compagnon natif du lake `hecke_lean` | `hecke_lean, mimo_lean, sensitivity_lean` | 15 | #29192 |
 | `Langlands/LANGLANDS-07-chabauty-kim-iwasawa-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/` | Lean digère un résultat de théorie des représentations ; sujet : Chabauty–Kim : l'inégalité dimensionnelle par Iwasawa non commutative | `hecke_lean` (dir.) | 2 | — |
 
-> Etat mesure au 2026-12-30 : la tranche Langlands est livree (#32423, 2026-12-21). La PR a renomme 7 fichiers `.ipynb` et le lac `hecke_lean` vers `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/`, et a reecrit les surfaces de CI (matrice Lean, manifeste, naissances, attestations de paires). La table ci-dessus garde la mesure de la PR 1 (7 lignes) ; elle est conservee pour la tracabilite.
+> Etat mesure au 2026-12-30 : la tranche Langlands est livree (#32423, 2026-12-21). La PR a renomme les carnets `.ipynb` et le lac `hecke_lean` vers `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/`, et a reecrit les surfaces de CI (matrice Lean, manifeste, naissances, attestations de paires). La table ci-dessus garde la mesure de la PR 1 ; elle est conservee pour la tracabilite.
 
 ### `MIMO` — 4 carnets
 
@@ -201,7 +201,7 @@ hors catalogue généré et hors `docs/`) ·
 | `MIMO/MIMO-03-Converse-Native-Lean.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/` | la mesure d'information devient prouvée ; sujet : le lake `mimo_lean` par ses énoncés — compagnon formel natif | `mimo_lean` | 11 | — |
 | `MIMO/MIMO-04-Capstone-Digestion-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/` | la mesure d'information devient prouvée ; sujet : Capstone — digérer la détection MIMO par flips | `mimo_lean` | 8 | — |
 
-> Etat mesure au 2026-12-30 : la tranche MIMO est livree (#32401, 2026-12-28). La PR a renomme 6 fichiers `.ipynb` et le lac `mimo_lean` vers `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/`, et a reecrit les surfaces de CI (matrice Lean, manifeste, naissances, attestations de paires). La table ci-dessus garde la mesure de la PR 1 (4 lignes) ; elle est conservee pour la tracabilite.
+> Etat mesure au 2026-12-30 : la tranche MIMO est livree (#32401, 2026-12-28). La PR a renomme les carnets `.ipynb` et le lac `mimo_lean` vers `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/`, et a reecrit les surfaces de CI (matrice Lean, manifeste, naissances, attestations de paires). La table ci-dessus garde la mesure de la PR 1 ; elle est conservee pour la tracabilite.
 
 ### `Riemann200` — 16 carnets
 
@@ -224,7 +224,7 @@ hors catalogue généré et hors `docs/`) ·
 | `Riemann200/14-deux-annonces-grh-meme-jour.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/` | Lean digère un résultat d'analyse réelle ; sujet : Deux annonces de GRH le même jour — lire une annonce, pas une preuve | `riemann200_lean` (dir.) | 5 | #29536 |
 | `Riemann200/15-espace-tangent-par-les-courbes.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/` | Lean digère un résultat d'analyse réelle ; sujet : L'espace tangent par les courbes — les vecteurs que le mémoire n'avait pas nommés | `riemann200_lean` | 3 | — |
 
-> Etat mesure au 2026-12-30 : la tranche Riemann200 est livree (#33124, 2026-12-20). La PR a renomme 18 fichiers `.ipynb` et le lac `riemann200_lean` vers `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/`, et a reecrit les surfaces de CI (matrice Lean, manifeste, naissances, attestations de paires). La table ci-dessus garde la mesure de la PR 1 (16 lignes) ; elle est conservee pour la tracabilite.
+> Etat mesure au 2026-12-30 : la tranche Riemann200 est livree (#33124, 2026-12-20). La PR a renomme les carnets `.ipynb` et le lac `riemann200_lean` vers `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/`, et a reecrit les surfaces de CI (matrice Lean, manifeste, naissances, attestations de paires). La table ci-dessus garde la mesure de la PR 1 ; elle est conservee pour la tracabilite.
 
 ### `VERIF` — 7 carnets
 
@@ -246,7 +246,7 @@ mesure de la PR 1.
 | `Verif/VERIF-06-Calculabilite-et-Limites-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/` | la limite de calcul devient une borne prouvée ; sujet : Calculabilité et limites : de l'arrêt aux théorèmes de Gödel | `formal_logic_lean` | 7 | — |
 | `Verif/VERIF-07-FairBot-Loeb-Lean-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/` | la dynamique de jeu devient prouvée ; sujet : FairBot par le théorème de Löb : coopérer parce que la coopération est prouvable | `formal_logic_lean` | 8 | — |
 
-> Etat mesure au 2026-12-30 : la tranche VERIF est livree (#35335, 2026-12-29). La PR a renomme 11 fichiers `.ipynb` et aucun lac (décision du 26/12 : les lacs de la sous-série gardent leur chemin) vers `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/`, et a reecrit les surfaces de CI (matrice Lean, manifeste, naissances, attestations de paires). La table ci-dessus garde la mesure de la PR 1 (7 lignes) ; elle est conservee pour la tracabilite.
+> Etat mesure au 2026-12-30 : la tranche VERIF est livree (#35335, 2026-12-29). La PR a renomme les carnets `.ipynb` et aucun lac (décision du 26/12 : les lacs de la sous-série gardent leur chemin) vers `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/`, et a reecrit les surfaces de CI (matrice Lean, manifeste, naissances, attestations de paires). La table ci-dessus garde la mesure de la PR 1 ; elle est conservee pour la tracabilite.
 
 ### `Geometry` — 9 carnets
 
@@ -262,7 +262,7 @@ mesure de la PR 1.
 | `Geometry/Geometry-04b-IMO-AG-30-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/` | la preuve géométrique devient exécutable ; sujet : Geometry 04b — IMO-AG-30 : la revanche de la méthode de Wu | `geometry_lean` (dir.) | 7 | — |
 | `Geometry/Geometry-05-Pont-Formel-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/` | la preuve géométrique devient exécutable ; sujet : Geometry 05 — Prouvé par Gröbner, prouvé par le noyau | `geometry_lean` | 8 | — |
 
-> Etat mesure au 2026-12-30 : la tranche Geometry est livree (#30518, 2026-12-06). La PR a renomme 11 fichiers `.ipynb` et le lac `geometry_lean` vers `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/`, et a reecrit les surfaces de CI (matrice Lean, manifeste, naissances, attestations de paires). La table ci-dessus garde la mesure de la PR 1 (9 lignes) ; elle est conservee pour la tracabilite.
+> Etat mesure au 2026-12-30 : la tranche Geometry est livree (#30518, 2026-12-06). La PR a renomme les carnets `.ipynb` et le lac `geometry_lean` vers `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/`, et a reecrit les surfaces de CI (matrice Lean, manifeste, naissances, attestations de paires). La table ci-dessus garde la mesure de la PR 1 ; elle est conservee pour la tracabilite.
 
 ### `JeuDeLaVie` — 12 carnets
 
@@ -313,7 +313,7 @@ mesure de la PR 1.
 | `Noeuds/KNOTS-06-Empilements-Cercles-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/` | Lean digère un résultat de théorie des nœuds ; sujet : Empilements de cercles : Koebe–Andreev–Thurston et le Riemann mapping discret | `knot_lean` (dir.) | 7 | #29366 |
 | `Noeuds/KNOTS-07-Feuilletages-Godbillon-Vey-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/` | Lean digère un résultat de théorie des nœuds ; sujet : Feuilletages : la classe de Godbillon–Vey, du critère de Frobenius au flot géodésique | `knot_lean` (dir.) | 4 | #29548 |
 
-> Etat mesure au 2026-12-30 : la tranche Noeuds est livree (#32517, 2026-12-26). La PR a renomme 13 fichiers `.ipynb` et le lac `knot_lean` vers `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/`, et a reecrit les surfaces de CI (matrice Lean, manifeste, naissances, attestations de paires). La table ci-dessus garde la mesure de la PR 1 (9 lignes) ; elle est conservee pour la tracabilite.
+> Etat mesure au 2026-12-30 : la tranche Noeuds est livree (#32517, 2026-12-26). La PR a renomme les carnets `.ipynb` et le lac `knot_lean` vers `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/`, et a reecrit les surfaces de CI (matrice Lean, manifeste, naissances, attestations de paires). La table ci-dessus garde la mesure de la PR 1 ; elle est conservee pour la tracabilite.
 
 ### `Serre100` — 34 carnets
 
@@ -354,7 +354,7 @@ mesure de la PR 1.
 | `Serre100/SERRE-30-fonction-partition-nombres-pentagonaux-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/` | Lean digère un résultat de théorie des groupes ; sujet : Carnet 30 : la fonction de partition p(n) par le théorème des nombres pentagonaux | `serre100_lean` (dir.) | 5 | — |
 | `Serre100/SERRE-31-squelette-soule-sl3-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/` | Lean digère un résultat de théorie des groupes ; sujet : Le squelette de Soulé : de l'arbre de Farey à SL₃(ℤ) | `hecke_lean, serre100_lean` | 2 | — |
 
-> Etat mesure au 2026-12-30 : la tranche Serre100 est livree (#33135, 2026-12-25). La PR a renomme 35 fichiers `.ipynb` et le lac `serre100_lean` vers `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/`, et a reecrit les surfaces de CI (matrice Lean, manifeste, naissances, attestations de paires). La table ci-dessus garde la mesure de la PR 1 (34 lignes) ; elle est conservee pour la tracabilite.
+> Etat mesure au 2026-12-30 : la tranche Serre100 est livree (#33135, 2026-12-25). La PR a renomme les carnets `.ipynb` et le lac `serre100_lean` vers `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/`, et a reecrit les surfaces de CI (matrice Lean, manifeste, naissances, attestations de paires). La table ci-dessus garde la mesure de la PR 1 ; elle est conservee pour la tracabilite.
 
 ### `(racine)` — 76 carnets
 
@@ -368,8 +368,8 @@ La colonne *Lac* garde la méthode de la PR 1 (nom du lac cherché dans le corps
 mais ne porte plus la mention `(dir.)`. À la racine, cette mention était un repli : elle
 désignait le lac `busybeaver_lean` pour un carnet qui n'en citait aucun. Ce lac a quitté la
 racine le 2026-12-12 (#31289), et un carnet qui n'en cite aucun lit donc `—`. Sur les
-56 lignes reprises de la PR 1 : 23 rendent la même valeur, 9 ne diffèrent que par la mise
-en forme (un accent grave par lac), 22 lisaient le repli et lisent `—`, et 2 citent
+lignes reprises de la PR 1 : la plupart rendent la même valeur, d'autres ne diffèrent que par la mise
+en forme (un accent grave par lac), d'autres lisaient le repli et lisent `—`, et certaines citent
 aujourd'hui un lac que leur corps ne citait pas à cette date (`Lean-03`, `Lean-08b`). Les
 lacs qui restent sont en section 6.
 
@@ -484,7 +484,7 @@ sont arbitrés ici. Chaque arbitrage est écrit.
 ### Les arbitrages du rafraîchissement du 2026-12-30
 
 Les 20 carnets que la PR 1 ne décrivait pas à la racine ont été lus un à un
-(cellule d'ouverture de chaque carnet) et classés. Les 8 lignes
+(cellule d'ouverture de chaque carnet) et classés. Les lignes
 ci-dessous sont celles qui demandaient une décision : point d'entrée de la série, harnais
 de relecture, compagnon d'un lac, ou sujet sans série d'accueil évidente. Les autres sont
 des jumeaux de carnets déjà classés, ou des sujets dont la destination découle de la
