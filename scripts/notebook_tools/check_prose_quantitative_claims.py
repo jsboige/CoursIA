@@ -213,23 +213,6 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
         ),
     ),
     ArtifactExemption(
-        path="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/README.md",
-        motif=re.compile(r"Gosper Glider Gun \(36 cellules vivantes"),
-        raison=(
-            "« 36 cellules » = cellules VIVANTES du canon de Gosper dans le Jeu "
-            "de la Vie, pas des cellules de carnet. Le nombre est une propriete "
-            "du motif (il definit le canon), il ne derive pas avec le depot."
-        ),
-    ),
-    ArtifactExemption(
-        path="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/README.md",
-        motif=re.compile(r"Pulsar \(48 cellules\)"),
-        raison=(
-            "« 48 cellules » = periode-3 Pulsar du Jeu de la Vie, cite comme cas "
-            "a la limite de native_decide ; ce sont des cellules de l'automate."
-        ),
-    ),
-    ArtifactExemption(
         path="MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/README.en.md",
         motif=re.compile(r"Pulsar \(48 cells\)"),
         raison=(
@@ -1803,6 +1786,176 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "et cites verbatim dans le detail : ils ne decrivent aucun etat du "
             "depot -- le perimetre reel d'une PR se mesure par "
             "check_pr_perimeter.py, pas par cette phrase."
+        ),
+    ),
+    # #17636 volet 2, tranche serie Sudoku (re-mesure firsthand 2026-12-29 :
+    # 53 compteurs sur 18 fichiers, chaque cellule flaguee lue). Aucune
+    # occurrence n'est un etat du depot : constantes de domaine (grille 9x9,
+    # dimensions des patterns humains, tables de verite du mini-Sudoku),
+    # faits de donnees (puzzle temoin charge) ou resultats mesures sur
+    # puzzle fixe et solveur deterministe. Supprimer le nombre retirerait
+    # le propos, pas un compteur a resynchroniser.
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/Sudoku/Sudoku-02-DancingLinks-Python.ipynb",
+        motif=re.compile(r"2N colonnes, N\^2 lignes"),
+        raison=(
+            "Dimensions de la matrice de couverture exacte du probleme "
+            "N-Reines (2N colonnes, N^2 lignes) : mathematiques du modele, "
+            "pas un etat du depot."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/Sudoku/Sudoku-03-Genetic-Python.ipynb",
+        motif=re.compile(
+            r"Puzzle facile avec 36 cellules vides|Chaque bloc 3x3 a 9 cellules|"
+            r"~ 40 cellules fixes reparties dans 9 blocs"
+        ),
+        raison=(
+            "36 cellules vides = propriete du puzzle temoin charge ; "
+            "9 cellules = structure du bloc 3x3 ; ~40 fixes = ordre de "
+            "grandeur de la methode par permutations de blocs."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/Sudoku/Sudoku-04-SimulatedAnnealing-Python.ipynb",
+        motif=re.compile(r"Echange de 2 cellules non-fixees"),
+        raison="Definition du voisinage du recuit simule : un echange de 2 cellules.",
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/Sudoku/Sudoku-06-AIMA-CSP-CSharp.ipynb",
+        motif=re.compile(
+            r"les 81 cellules|81 assignations|81 cellules remplies|"
+            r"36 cellules vides sur 81|81/81 cellules"
+        ),
+        raison=(
+            "81 = cellules de la grille 9x9 ; 36 vides / 45 imposees = fait "
+            "du puzzle temoin AIMA ; 81 assignations, 0 backtrack = resultat "
+            "mesure du MAC, deterministe sur ce puzzle fixe."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/Sudoku/Sudoku-07-Norvig-CSharp.ipynb",
+        motif=re.compile(
+            r"64 cellules à déduire au lieu de 36|20 cellules par cellule|"
+            r"soit 20 cellules"
+        ),
+        raison=(
+            "64 / 36 = cellules vides des grilles temoins (81 - 17, 81 - 45) ; "
+            "20 = voisins d'une cellule, definition de la structure de peers."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/Sudoku/Sudoku-08-HumanStrategies-CSharp.ipynb",
+        motif=re.compile(
+            r"X-Wing \| 2 lignes ou|Y-Wing \| Chaîne de 3 cellules|"
+            r"Swordfish \| Extension de X-Wing a 3 lignes|"
+            r"Jellyfish \| Extension de X-Wing a 4 lignes|"
+            r"exactement 2 colonnes\*\* dans \*\*2 lignes|"
+            r"dans les 2 lignes, alors|"
+            r"Swordfish \(3 lignes, 3 colonnes\) et le Jellyfish \(4 lignes|"
+            r"les mêmes 2 cellules|Y-Wing utilisé 3 cellules|"
+            r"Unique Rectangle\*\* : 4 cellules|"
+            r"generalisant le X-Wing a 3 lignes et 3 colonnes|"
+            r"de chacune de 3 lignes|"
+            r"dans 23 fichiers C#"
+        ),
+        raison=(
+            "Dimensions des patterns de strategies humaines (X-Wing 2, "
+            "Swordfish 3, Jellyfish 4) : constantes du domaine ; 23 fichiers "
+            "C# = fait sur le depot externe Sudoku.Human, pas sur ce depot."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/Sudoku/Sudoku-08-HumanStrategies-Python.ipynb",
+        motif=re.compile(
+            r"que dans deux cellules d'une même unité|les mêmes 2 cellules"
+        ),
+        raison="Definition de la technique Hidden Pair : deux valeurs, deux cellules.",
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/Sudoku/Sudoku-09-GraphColoring-CSharp.ipynb",
+        motif=re.compile(r"sur 81 cellules|nombre total de cellules \(81\)"),
+        raison="81 = sommets du graphe de coloration, c'est-a-dire cellules de la grille 9x9.",
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/Sudoku/Sudoku-11-Choco-CSharp.ipynb",
+        motif=re.compile(r"36 cellules à déduire"),
+        raison="36 = cellules vides du puzzle de validation partage avec Sudoku-06.",
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/Sudoku/Sudoku-12b-Z3-Linq2Z3-CSharp.ipynb",
+        motif=re.compile(r"81 cellules, index"),
+        raison="Grille 1D aplatissement de la grille 9x9 : 81 cellules par construction.",
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-CSharp.ipynb",
+        motif=re.compile(
+            r"chacune des 9 lignes d'une grille|3 cellules = \*\*6 variables|"
+            r"2\^6 = 64 lignes|énumération exhaustive des 64 lignes|"
+            r"\*\*64 lignes\*\* en \*\*90 nœuds\*\*, dénombre exactement les \*\*6 lignes valides\*\*|"
+            r"énumération brute des 64 lignes|vraie ligne Sudoku \(9 cellules|"
+            r"6 lignes valides"
+        ),
+        raison=(
+            "Table de verite du mini-Sudoku a 3 cellules : 2^6 = 64 lignes, "
+            "6 permutations valides ; resultats mesures identiques au jumeau "
+            "Python, deterministes."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/Sudoku/Sudoku-13-SymbolicAutomata-Python.ipynb",
+        motif=re.compile(
+            r"table de verite de 64 lignes|les 6 lignes valides|"
+            r"vraie ligne Sudoku \(9 cellules"
+        ),
+        raison=(
+            "Table de verite du mini-Sudoku a 3 cellules : 64 lignes, 6 "
+            "permutations valides ; resultat mesure deterministe."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/Sudoku/Sudoku-14-BDD-CSharp.ipynb",
+        motif=re.compile(
+            r"ligne de 9 cellules|Sudoku complet \(81 cellules\)|bloc 3x3 \(9 cellules"
+        ),
+        raison="9 cellules par ligne ou bloc 3x3, 81 pour la grille complete : geometrie du Sudoku.",
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/Sudoku/Sudoku-14-BDD-Python.ipynb",
+        motif=re.compile(r"81 cellules de Sudoku|\(3 cellules, valeurs 1-3\)"),
+        raison="81 cellules = grille complete ; 3 cellules = grille 3x3 de test.",
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/Sudoku/Sudoku-15-Infer-Python.ipynb",
+        motif=re.compile(
+            r"36 cellules a determiner|Chaque étape fixe 1 cellule|"
+            r"modèle C# : 81 cellules|avec 6 cellules données"
+        ),
+        raison=(
+            "36 cellules a determiner = fait du puzzle Easy charge ; 1 cellule "
+            "par etape = parametre cells_per_iteration ; 81 = graphe complet ; "
+            "6 cellules donnees = construction de la demonstration Hall."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/Sudoku/Sudoku-19-Lean-Propagation-Lean.ipynb",
+        motif=re.compile(r"chaque portée a 9 cellules pour 9 valeurs"),
+        raison="Hypothese pleine maison du theoreme capstone : 9 cellules pour 9 valeurs par portee.",
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/Sudoku/sudoku_lean/README.md",
+        motif=re.compile(r"27 portées \(9 lignes · 9 colonnes · 9 blocs\)"),
+        raison="27 portees = 9 lignes + 9 colonnes + 9 blocs : structure du Sudoku 9x9.",
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/Sudoku/assets/readme/MANIFEST.md",
+        motif=re.compile(
+            r"9 lignes × 9 colonnes|sur les 81 cellules|sur 81 cellules|"
+            r"capté sur 81 cellules|1 sous-dossier, 6 fichiers|\(6/6 fichiers conservés"
+        ),
+        raison=(
+            "Descriptions de figures (grille 9x9) et inventaire du MANIFEST "
+            "lui-meme : pas des compteurs de carnet."
         ),
     ),
     # PR #35777 (carne 19 de la serie Riemann200, reecrit) : les mesures de ce

@@ -21,7 +21,7 @@ if str(TOOLS_DIR) not in sys.path:
 import check_stale_index_labels as org  # noqa: E402
 
 TARGET = "DL-09-Compression-Quantization-FP-Python.ipynb"
-MAPPING = {TARGET: "3.9-Compression-Quantization-FP.ipynb"}
+MAPPING = {TARGET: ["3.9-Compression-Quantization-FP.ipynb"]}
 
 
 def test_ledger_new_to_old(tmp_path: Path) -> None:
@@ -33,15 +33,114 @@ def test_ledger_new_to_old(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     (ledger / "sans_entete.tsv").write_text("x\ny\n", encoding="utf-8")
-    assert org.load_rename_index(ledger) == {"DL-09-C-Python.ipynb": "3.9-C.ipynb"}
-    assert org.load_rename_index(tmp_path / "absent") == {}
+    assert org.load_rename_chains(ledger) == {"DL-09-C-Python.ipynb": ["3.9-C.ipynb"]}
+    assert org.load_rename_chains(tmp_path / "absent") == {}
+
+
+def test_ledger_keeps_old_index_across_later_move(tmp_path: Path) -> None:
+    ledger = tmp_path / "ledger"
+    ledger.mkdir()
+    (ledger / "2026-12-20-rename.tsv").write_text(
+        "ancien\tnouveau\tdate\tlane\n"
+        "A/4.1-Conv.ipynb\tA/CV-01-Conv-Python.ipynb\t2026-12-20\tlane\n",
+        encoding="utf-8",
+    )
+    (ledger / "2026-12-22-move.tsv").write_text(
+        "ancien\tnouveau\tdate\tlane\n"
+        "B/CV-01-Conv-Python.ipynb\tC/CV-01-Conv-Python.ipynb\t2026-12-22\tlane\n",
+        encoding="utf-8",
+    )
+    assert org.load_rename_chains(ledger) == {"CV-01-Conv-Python.ipynb": ["4.1-Conv.ipynb"]}
+
+
+def test_ledger_follows_rename_chain(tmp_path: Path) -> None:
+    ledger = tmp_path / "ledger"
+    ledger.mkdir()
+    (ledger / "a.tsv").write_text(
+        "ancien\tnouveau\tdate\tlane\n"
+        "4.1-Conv.ipynb\tCV-01-Conv.ipynb\t2026-12-20\tlane\n"
+        "CV-01-Conv.ipynb\tCV-01-Conv-Python.ipynb\t2026-12-21\tlane\n",
+        encoding="utf-8",
+    )
+    assert org.load_rename_chains(ledger) == {
+        "CV-01-Conv.ipynb": ["4.1-Conv.ipynb"],
+        "CV-01-Conv-Python.ipynb": ["4.1-Conv.ipynb"],
+    }
+
+
+def test_ledger_remonte_la_chaine_jusqu_a_la_racine(tmp_path: Path) -> None:
+    """Trois maillons : la chaine entiere est connue, racine comprise (#35398).
+
+    Cas releve le 29/12 : `03_CRF` -> `05_CRF` -> `NLP-05`. Un lecteur qui
+    remonte depuis `NLP-05` doit voir `03`, pas s'arreter a `05` ; et un
+    libelle qui porte encore `05` est perime lui aussi.
+    """
+    ledger = tmp_path / "ledger"
+    ledger.mkdir()
+    (ledger / "a.tsv").write_text(
+        "ancien\tnouveau\tdate\tlane\n"
+        "NLP/03_CRF_Etiquetage_Sequentiel.ipynb\tNLP/05_CRF_Etiquetage_Sequentiel.ipynb\t2026-12-13\tlane\n"
+        "NLP/05_CRF_Etiquetage_Sequentiel.ipynb\tNLP/NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb\t2026-12-26\tlane\n",
+        encoding="utf-8",
+    )
+    chains = org.load_rename_chains(ledger)
+    assert chains == {
+        "05_CRF_Etiquetage_Sequentiel.ipynb": ["03_CRF_Etiquetage_Sequentiel.ipynb"],
+        "NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb": [
+            "05_CRF_Etiquetage_Sequentiel.ipynb",
+            "03_CRF_Etiquetage_Sequentiel.ipynb",
+        ],
+    }
+    assert org.chain_indexes(
+        chains["NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb"]
+    ) == ["05", "03"]
+
+    # La mesure voit l'index de la racine, pas celui du maillon intermediaire.
+    findings = org.scan_text(
+        "[03 - CRF](NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb)",
+        "t.md",
+        chains,
+    )
+    assert [finding["old_index"] for finding in findings] == ["03"]
+    assert [finding["new_index"] for finding in findings] == ["NLP-05"]
+
+    # Le maillon intermediaire reste mesure : la chaine entiere compte.
+    findings = org.scan_text(
+        "[05 - CRF](NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb)",
+        "t.md",
+        chains,
+    )
+    assert [finding["old_index"] for finding in findings] == ["05"]
+    assert findings[0]["old_indexes"] == ["05", "03"]
+
+
+def test_registre_boucle_ne_boucle_pas(tmp_path: Path) -> None:
+    """Un registre qui se renvoie sur lui-meme ne doit pas boucler l'organe."""
+    ledger = tmp_path / "ledger"
+    ledger.mkdir()
+    (ledger / "a.tsv").write_text(
+        "ancien\tnouveau\tdate\tlane\n"
+        "A/3.1-X.ipynb\tA/4.1-X.ipynb\t2026-12-13\tlane\n"
+        "A/4.1-X.ipynb\tA/3.1-X.ipynb\t2026-12-14\tlane\n",
+        encoding="utf-8",
+    )
+    chains = org.load_rename_chains(ledger)
+    assert chains, "le registre produit une table"
+    for name, chain in chains.items():
+        assert chain, "chaque entree garde au moins un ancetre"
+        assert name not in chain, "aucune entree ne doit se auto-referencer"
+        for ancestor in chain:
+            assert ancestor in chains, "le parcours s'arrete sur un maillon connu"
 
 
 def test_indexes_of_names() -> None:
     assert org.old_index_of("3.9-Compression.ipynb") == "3.9"
     assert org.old_index_of("2.3b-Naive-Bayes.ipynb") == "2.3b"
     assert org.old_index_of("04-Filters.ipynb") == "04"
+    assert org.old_index_of("03_CRF_Etiquetage_Sequentiel.ipynb") == "03"
+    assert org.old_index_of("10h_Roofline_Memory_Bandwidth.ipynb") == "10h"
     assert org.old_index_of("DL-09-C.ipynb") is None
+    assert org.old_index_of("3D_CNN.ipynb") is None
     assert org.new_index_of(TARGET) == "DL-09"
     assert org.new_index_of("MLC-03b-Naive-Bayes-Python.ipynb") == "MLC-03b"
     assert org.new_index_of("3.9-C.ipynb") is None
@@ -76,7 +175,7 @@ def test_scan_text_positive_and_negative() -> None:
 
 
 def test_series_prefix_with_space_is_aligned() -> None:
-    rag = {"RAG-01-Hands-On-Grounding-Python.ipynb": "01-Hands-On-Grounding.ipynb"}
+    rag = {"RAG-01-Hands-On-Grounding-Python.ipynb": ["01-Hands-On-Grounding.ipynb"]}
     assert org.scan_text("[RAG 01 — Hands-On](RAG-01-Hands-On-Grounding-Python.ipynb)", "t.md", rag) == []
     assert len(org.scan_text("[01 — Hands-On](RAG-01-Hands-On-Grounding-Python.ipynb)", "t.md", rag)) == 1
 
@@ -96,8 +195,8 @@ def test_scan_tree_reads_prose_and_markdown_cells_only(tmp_path: Path) -> None:
     (tmp_path / "node_modules").mkdir()
     (tmp_path / "node_modules" / "x.md").write_text("[3.1](DL-01-Retropropagation-Python.ipynb)\n", encoding="utf-8")
 
-    mapping = {"DL-01-Retropropagation-Python.ipynb": "3.1-Retropropagation.ipynb"}
-    findings = org.scan(tmp_path, mapping)
+    chains = {"DL-01-Retropropagation-Python.ipynb": ["3.1-Retropropagation.ipynb"]}
+    findings = org.scan(tmp_path, chains)
     origins = sorted(finding["origin"] for finding in findings)
     assert origins == ["MyIA.AI.Notebooks/README.md", "MyIA.AI.Notebooks/nb.ipynb#cell0"]
     summary = org.summarize(findings)

@@ -28,6 +28,7 @@ Ce README présente l'organisation et l'usage des outils de `notebook_tools`.
 | **Leak-fix batch (legacy)** | `_fix_leaks_batch1.py` (archivé), `restructure_sw_2613.py` | Migration SW (#2613) + de-leak batch 1 legacy 2026 ; batches 2-5 archivés 2026-10-01 (`_archive/README.md` palier 1 #18153) |
 | **Divers** | `_alpha_diag.py`, `cell_order_ci.py`, `fix_audio_dependencies.py`, `flatten_import_notebook.py`, `generate_16e.py`, `generate_parcours.py`, `epita_prcon_autograde.py`, `sudoku_validate_outputs.py` | Cibles specifiques (diagnostics, EPITA autograde, parcours 16e) ; `optimize_dvs.py` archivé 2026-10-01 (`_archive/README.md` palier 1 #18153) |
 | **Rendu pédagogique** | `knot_diagram.py` | Diagrammes de nœuds 2D depuis un PD-code SnapPy — Python pur (faces par système de rotation, plongement de Tutte, arcs Bezier, halo sur/sous), substitut portable au rendu POSIX `draw`+`mpost` de Spherogram (#21908) |
+| **Exécution confinée d'un programme 3D** | `sand3d_runner.py` | Exécute un programme Sand3D (Python qui pilote `bpy`) comme code non fiable : analyse syntaxique, sous-processus jetable avec délai, export GLB, relecture de l'en-tête glTF côté carnet, rendu depuis le seul fichier exporté (#32346) |
 
 Tests unitaires dans `scripts/notebook_tools/tests/`.
 
@@ -976,6 +977,46 @@ font échouer toute requête au chargement de l'export.
 - `expand_catalog_markers.py` : expansion marqueurs `<!-- @dsCard -->` etc.
 - `golden_set.yml` + `golden_set.lock.txt` : golden set de notebooks
   canoniques (regression baseline).
+
+## Exécution confinée d'un programme 3D
+
+### `sand3d_runner.py` (#32346)
+
+Un programme Sand3D (bibliothèque `sand3d`, posée sur `bpy`) est du Python qui
+pilote Blender. Quand il vient d'un modèle de langue ou d'un étudiant, il ne
+s'exécute pas dans le noyau du carnet. Le runner l'analyse, l'exécute dans un
+sous-processus jetable, exporte un GLB et relit l'en-tête du fichier.
+
+```python
+import importlib.util  # depuis une cellule du carnet
+
+spec = importlib.util.spec_from_file_location("sand3d_runner", chemin)
+runner = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(runner)
+
+rapport = runner.executer(programme, sortie_glb)  # statut : ok, refuse_analyse, erreur_programme, echec, delai_depasse
+en_tete = runner.lire_glb(sortie_glb)             # magic, version, noeuds, maillages, materiaux
+verbes = runner.verbes()                          # vocabulaire public de sand3d, lu dans un interpreteur jetable
+                                                # (meme environnement reduit que l'execution confinee, sauf si env= est donne)
+```
+
+Trois étapes, et ce que chacune garantit :
+
+| Étape | Garantie | Non-garantie |
+|-------|----------|--------------|
+| `analyse(source)` | les imports hors `sand3d` et `math`, et les noms ou attributs qui ouvrent sur le système (`open`, `exec`, `__builtins__`, `__init__`, `system`, `environ`…), sont refusés avant exécution | ce n'est pas un bac à sable : le capteur refuse les deux voies qu'il connaît (`getattr(__builtins__, '__import__')`, `s3d.box.__init__`), mais un programme décidé peut en construire une autre |
+| `executer(programme, sortie, rendre=True, delai_s=180)` | interpréteur séparé, répertoire de travail vide, environnement réduit ; un programme qui boucle est tué au délai ; un plantage de Blender n'emporte pas le noyau | aucun confinement au niveau du système d'exploitation : le programme a l'accès disque et réseau du compte qui lance le carnet |
+| `lire_glb(chemin)` | l'en-tête glTF lu côté carnet, sans importer Blender | ce n'est pas un parseur glTF (copie pédagogique déclarée) |
+
+Le rendu (option `--render`) part d'une scène vide dans laquelle le seul GLB
+exporté est réimporté : il montre ce que contient le **fichier**. Le statut
+`ok` ne dit rien de la conformité de l'objet à une demande ; les
+avertissements de la bibliothèque (par exemple `MissedCut`, une coupe qui ne
+touche pas la pièce) sont rapportés et doivent se lire.
+
+Prérequis, dans l'environnement du noyau : `bpy` (GPL-3.0, Python 3.13) et
+`sand3d` (Apache-2.0). Consommateur :
+`MyIA.AI.Notebooks/GenAI/3D/Gen3D-14-Dust-Sand3D-Programme-3D-Python.ipynb`.
 
 ---
 

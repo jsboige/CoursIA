@@ -1,0 +1,19 @@
+# KNOTS-11 — du nombre d'enlacement au symbole de Legendre — dependances Python
+# Install: pip install -r KNOTS-11-Entrelacs-Legendre-Python-requirements.txt
+#
+# numpy sert a discretiser les courbes (l'integrale de Gauss sur le tore, la
+# famille de Hopf) ; sympy fournit le symbole de Legendre et la factorisation
+# des polynomes sur F_p (Frobenius dans F_p[x]/(x^2 - q*)) ; snappy fournit
+# les deux temoins negatifs (L2a1 et L5a1) avec leur nombre d'enlacement et la
+# geometrie de leur exterieur.
+#
+# Versions de l'execution enregistree dans le carnet : numpy 2.3.4, sympy 1.14.0, snappy 3.3.2.
+
+# numpy — discretisation des courbes, integrale de Gauss, produits vectoriels
+numpy>=2.2
+
+# sympy — symbole de Legendre, factorisation modulo p, arithmetique des entiers
+sympy>=1.14
+
+# snappy — liens L2a1 (Hopf) et L5a1 (Whitehead), nombre d'enlacement, homologie, volume
+snappy>=3.3
