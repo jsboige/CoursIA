@@ -18,10 +18,10 @@
 # nommée seule est masquée) :
 #   - c6_text : lignes déclarées par la spec (#35254, Tolerances, cellule 6) : réconciliation de séquences -- absent côté Rust : « fichier : ..\..\..\GameTheory\assignment_lean\Assignment\Counting.lean (82 lignes) » (1 ligne(s) retirée(s) côté Python) ; propres à Rust : aucun (0 ligne(s) retirée(s) côté Rust) ; 28 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 5 ligne(s) vide(s) côté Python, 5 côté Rust -- tolérance : absentes côté Rust -- 1 mesure de séquence
 - name: "ANALYSE-12-Comptage-Matching-Lean"
-  family: "SymbolicAI/Lean/Analyse"
-  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Rust.ipynb
+  family: "SciencesCalcul/Mathematiques/Analyse"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Rust.ipynb
   measures:
     - id: c4_text
       description: "Sortie de la cellule 4, texte identique au jumeau Python"
