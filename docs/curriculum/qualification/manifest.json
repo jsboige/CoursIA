@@ -358,8 +358,8 @@
             "exercices": 3,
             "cellules_code": 11,
             "cellules_md": 11,
-            "prose_chars": 15620,
-            "densite": 1420,
+            "prose_chars": 15839,
+            "densite": 1439,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -388,6 +388,32 @@
             "densite": 1289,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Rust.ipynb",
+          "difficulte": "D2",
+          "recherche": "R1",
+          "criteres": {
+            "prerequis": 2,
+            "outillage": 1,
+            "autonomie": 2
+          },
+          "justification": "L'en-tête demande le logarithme et des notions de matrice ; la décomposition en valeurs singulières et le cosinus relèvent de l'algèbre linéaire de licence (P2). La SVD est écrite dans le carnet, par rotations de Jacobi sur les colonnes, avec la bibliothèque standard seule : aucune crate n'est à installer ni à configurer (O1). Les exercices demandent mon_coo, mon_ppmi et plus_proche, trois fonctions courtes à partir de tables et de formules déjà posées, vérifiées sur les valeurs affichées ; la SVD, elle, est fournie (A2). La section 5 compare l'écart congénère / autre domaine sous quatre représentations, dont une SVD sans centrage qui sert de témoin : la mesure est réutilisable sur un autre corpus, et le carnet limite ses conclusions aux trois paires et aux treize phrases retenues, sans poser de question ouverte (R1).",
+          "mesures": {
+            "exercices": 3,
+            "cellules_code": 11,
+            "cellules_md": 11,
+            "prose_chars": 15898,
+            "densite": 1445,
+            "densite_plancher": 1200,
+            "kernel": "Rust",
             "exigences": {
               "api": false,
               "gpu": false,
