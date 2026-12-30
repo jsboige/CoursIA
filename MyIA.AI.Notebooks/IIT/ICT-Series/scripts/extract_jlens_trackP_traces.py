@@ -97,6 +97,7 @@ from extract_sae_traces import (
 # Reutilisation DRY du readout J-lens + chargement lens depuis le miroir Track S :
 # le readout top-k token logits est IDENTIQUE (seul le model/prompt change).
 from extract_jlens_traces import (
+    SKIP_FIRST_N_POSITIONS,
     jlens_readout_topk,
     load_jlens,
     probe_lens_fit_n,
@@ -332,6 +333,7 @@ def main() -> None:
             "variant": args.variant, "seed": args.seed,
             # --- identification de l'appareil (EXIGÉ par ict.jlens_trackP_traces) ---
             "lens": "jacobian",
+            "first_position": SKIP_FIRST_N_POSITIONS,
             "readout": "topk_token_logits (jlens.apply -> logits base unembedding "
                        "-> topk k=K par position)",
             # --- dimension de l'espace de readout (CLE d_sae pour compat sae_traces) ---
