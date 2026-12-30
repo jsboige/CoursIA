@@ -1,0 +1,13 @@
+date: '2026-12-29'
+by: myia-po-2027:CoursIA-2
+python_sha: 09409379e3cda7747c55c31957a6f397203f7198
+csharp_sha: 6c840324d6ee87a96092585dc79e7d711f613fa5
+content_python_sha: 351e5785c2bb07fb1a1ab7a4efae918720877a5df69a2241a10de7176bd5793e
+content_csharp_sha: 6b7c39e9366ed8939f7a8cdde0079586b7d8976588b4d33eb0cb57fee9f02a94
+rust_sha: 705ba24035e2f95f125ee8d4589c88818c0ce286
+content_rust_sha: 50234aff606a19ba270f17bf3501ad8e02c5c033d21c1ffd10c746a900244bd4
+reason: 'Relecture firsthand apres fusion origin/main : seul le cote C# bouge, une
+  ligne markdown (Ancrage manuel BOOK_MAPPING Shoham & Leyton-Brown, reference publique,
+  #35179) ; Python et Rust inchanges. Aucune cellule de code ni sortie modifiee (diff
+  1 insertion / 1 suppression, cellule markdown).'
+audit_kind: manual

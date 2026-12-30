@@ -46,6 +46,7 @@ __all__ = [
     # Garde-fous cross-echelle (9B/W64K <-> 2B/W32K)
     "resolve_capture_layer",
     "check_sae_model_match",
+    "check_sae_pairing",
     "assert_bf16_readout",
     "assert_sae_topk_compatible",
     "trace_filename",
@@ -333,6 +334,162 @@ def check_sae_model_match(sae_d_model: int, model_d_model: int,
             f"{model_d_model}. Apparier les familles : "
             "Qwen3.5-9B-Base <-> SAE-Res-Qwen3.5-9B-Base-W64K-*, "
             "Qwen3.5-2B(-Base) <-> SAE-Res-Qwen3.5-2B-Base-W32K-*.")
+
+
+def normalize_model_id(model: str) -> str:
+    """Identifiant de modele normalise, pour comparer deux noms HF.
+
+    ``"Qwen/Qwen3-1.7B-Base"`` et ``"qwen3-1.7b-base"`` doivent se reconnaitre
+    comme le meme modele ; le prefixe d'organisation, les tirets, les
+    soulignes et les espaces ne portent aucune information ici.
+    """
+    name = str(model or "").strip().lower()
+    if "/" in name:
+        name = name.rsplit("/", 1)[-1]
+    return (name.replace("-", "").replace("_", "").replace(" ", "")
+            .replace(".", ""))
+
+
+def check_sae_pairing(sae_cfg: dict, model_facts: dict, model: str,
+                      sae_repo: str = "", allow_sibling: bool = False,
+                      base_facts: dict | None = None,
+                      lineage: str | None = None) -> dict:
+    """Verifie que le SAE et le modele vise relevent de la meme famille.
+
+    :func:`check_sae_model_match` ne compare que ``d_model``. C'est
+    insuffisant, et le defaut est **mesure** : ``Qwen/Qwen3-1.7B-Base`` et
+    ``Qwen/Qwen3.5-2B-Base`` ont tous deux ``d_model = 2048``, mais 28
+    couches contre 24. Un SAE appris sur le 1,7 B applique au 2 B passe donc
+    la garde existante et lit des features a la **mauvaise profondeur**, sans
+    lever la moindre erreur.
+
+    Cette garde compare trois choses :
+
+    * l'**identite exacte** du modele que le SAE a appris
+      (``sae_cfg["base_model"]``) ;
+    * en mode jumeau, la **lignee declaree** par la carte du modele vise
+      (balise HF ``base_model:finetune:<base>``) -- elle doit designer le
+      modele que le SAE a appris, pas un cousin de meme taille ;
+    * l'**architecture** : ``d_model``, nombre de couches, taille de
+      vocabulaire.
+
+    Deux modes sont possibles :
+
+    ``exact``
+        le modele vise est celui sur lequel le SAE a ete appris. Les
+       wiches doivent concorder : un ``config.json`` qui contredit la fiche
+        du modele est refuse.
+    ``sibling``
+        le modele vise est un **jumeau** du modele de base (meme
+        architecture, poids differents : c'est le transfert de sonde que
+        #35181 veut mesurer). Ce mode n'est accessible qu'avec
+        ``allow_sibling=True``, et il exige *deux* preuves : la lignee
+        declaree, et l'egalite d'architecture avec le modele de base.
+
+    Parameters
+    ----------
+    sae_cfg : dict
+        ``config.json`` du depot SAE (cles ``base_model``, ``d_model``,
+        ``num_layers``).
+    model_facts : dict
+        Faits d'architecture du modele vise : ``d_model``, ``n_layers``,
+        ``vocab_size`` (``None`` si inconnu).
+    model : str
+        Identifiant HF du modele vise.
+    sae_repo : str
+        Depot SAE, pour le message d'erreur.
+    allow_sibling : bool
+        Autorise le mode jumeau. Sans lui, tout modele autre que celui du
+        SAE est refuse.
+    base_facts : dict | None
+        Faits d'architecture du **modele de base** (celui du SAE). Requis en
+        mode jumeau : l'egalite d'architecture se verifie base contre vise.
+    lineage : str | None
+        Modele de base declare par la carte du modele vise (balise HF
+        ``base_model:``). Requis en mode jumeau.
+
+    Returns
+    -------
+    dict
+        Verdict : ``mode``, ``base_model``, ``model``, ``d_model``,
+        ``n_layers``, ``vocab_size``.
+
+    Raises
+    ------
+    ValueError
+        Si l'appariement n'est pas etabli, avec le remedy dans le message.
+    """
+    base_model = str((sae_cfg or {}).get("base_model") or "")
+    if not base_model:
+        raise ValueError(
+            f"le config.json du SAE {sae_repo or '(?)'} ne dit pas sur quel "
+            "modele il a ete appris (cle 'base_model' absente) : "
+            "l'appariement ne peut pas etre verifie, donc il n'est pas "
+            "suppose. Utiliser un depot Qwen-Scope (qui publie cette cle) "
+            "ou passer explicitement par un chemin verifie a la main.")
+
+    sae_d_model = int((sae_cfg or {}).get("d_model") or 0)
+    sae_n_layers = int((sae_cfg or {}).get("num_layers") or 0)
+
+    if normalize_model_id(base_model) == normalize_model_id(model):
+        # Mode exact : leswiches doivent concorder avec la fiche du modele.
+        if sae_d_model and int(model_facts.get("d_model") or 0) != sae_d_model:
+            raise ValueError(
+                f"contradiction : le SAE {sae_repo} declare d_model="
+                f"{sae_d_model} mais le modele {model} en produit "
+                f"{model_facts.get('d_model')}.")
+        if sae_n_layers and int(model_facts.get("n_layers") or 0) != sae_n_layers:
+            raise ValueError(
+                f"contradiction : le SAE {sae_repo} a ete appris sur "
+                f"{sae_n_layers} couches, le modele {model} en a "
+                f"{model_facts.get('n_layers')}.")
+        return {"mode": "exact", "base_model": base_model, "model": model,
+                "d_model": sae_d_model, "n_layers": sae_n_layers,
+                "vocab_size": model_facts.get("vocab_size")}
+
+    if not allow_sibling:
+        raise ValueError(
+            f"le SAE {sae_repo} a ete appris sur {base_model}, pas sur "
+            f"{model}. Refus par defaut : appliquer un SAE a un autre modele "
+            "est une mesure, pas une approximation. Si {model} est le "
+            "**jumeau** de {base_model} (meme architecture, poids "
+            "differents) et que le transfert est l'objet de la mesure, "
+            "passer --allow-sibling : la garde verifiera alors la lignee "
+            "declaree et l'egalite d'architecture.")
+
+    # Mode jumeau : deux preuves exigees.
+    if not lineage:
+        raise ValueError(
+            f"mode jumeau refuse : la carte de {model} ne declare aucun "
+            f"modele de base (balise HF 'base_model:'), donc rien ne prouve "
+            f"que {model} descend de {base_model}. Sans cette preuve, "
+            "--allow-sibling autoriserait n'importe quel appariement.")
+    if normalize_model_id(lineage) != normalize_model_id(base_model):
+        raise ValueError(
+            f"mode jumeau refuse : {model} declare descendre de {lineage}, "
+            f"or le SAE {sae_repo} a ete appris sur {base_model}. Ce sont "
+            "deux lignees differentes : la sonde ne transfererait pas.")
+    if base_facts is None:
+        raise ValueError(
+            f"mode jumeau refuse : l'architecture du modele de base "
+            f"({base_model}) est inconnue, donc l'egalite avec {model} ne "
+            "peut pas etre verifiee.")
+    for key, label in (("d_model", "d_model"),
+                       ("n_layers", "nombre de couches"),
+                       ("vocab_size", "taille de vocabulaire")):
+        base_value = base_facts.get(key)
+        model_value = model_facts.get(key)
+        if base_value is None or model_value is None:
+            continue
+        if int(base_value) != int(model_value):
+            raise ValueError(
+                f"mode jumeau refuse : {label} different entre {base_model} "
+                f"({base_value}) et {model} ({model_value}). Deux modeles "
+                "d'architecture differente ne sont pas des jumeaux, meme si "
+                "un seul d_model coincide.")
+    return {"mode": "sibling", "base_model": base_model, "model": model,
+            "d_model": sae_d_model, "n_layers": sae_n_layers,
+            "vocab_size": model_facts.get("vocab_size")}
 
 
 def assert_bf16_readout(quantization_config: object | None,
