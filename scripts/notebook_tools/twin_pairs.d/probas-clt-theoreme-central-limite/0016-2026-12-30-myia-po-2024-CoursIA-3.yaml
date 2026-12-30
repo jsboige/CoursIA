@@ -1,0 +1,12 @@
+date: '2026-12-30'
+by: myia-po-2024:CoursIA-3
+python_sha: c9d668c9ce3707fb906c3a0afa151e1c4f37ea9c
+csharp_sha: badf17a16e1528b667fd516ea8ac3249954802a9
+content_python_sha: ecbc2970164a3b7d1c89cc2dfd9cabed61ec10d66fb23f5ffa47e38763e5947f
+content_csharp_sha: ce286b8a5477ba2b5d80fa7aedc87d6ed6829a23cf87886dcf8765d1b4ee9895
+rust_sha: 78a208cfc5bd33bff12f8a633d254c866645969f
+content_rust_sha: 1c7fe3bb1caa0909989416f5e489e36764e2c4b058fbc02e99305f4f6fb17f84
+reason: '#35877, markdown seul cote Python (cellules 6b62089b et 634e9a2b) : la variance
+  finie est une condition suffisante et decide de l''echelle sqrt(n), ce que le jumeau
+  C# disait deja ; le Rust ne porte pas la phrase. Aucune cellule de code changee.'
+audit_kind: manual
