@@ -150,13 +150,17 @@ Le terrain d'application le plus direct de la [Partie 1](../Part1-Foundations/RE
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|----------|--------------------|--------|------------------|
-| 1 | [App-25-RushHour-Admissible-Astar-Python](App-25-RushHour-Admissible-Astar-Python.ipynb) · [jumeau Rust](App-25-RushHour-Admissible-Astar-Rust.ipynb) | Rush Hour 6x6 : BFS, A\* (heuristique admissible par comptage des voitures bloquantes) et recherche gloutonne *from-scratch* (stdlib Python seule), instances générées par scramble, benchmark à l'état près | Découverte | — |
+| 1 | [App-25-RushHour-Admissible-Astar-Python](App-25-RushHour-Admissible-Astar-Python.ipynb) · [jumeau Rust](App-25-RushHour-Admissible-Astar-Rust.ipynb) | Rush Hour 6x6 : BFS, A\* (heuristique admissible par comptage des voitures bloquantes) et recherche gloutonne *from-scratch* (stdlib Python seule), instances générées par scramble, benchmark à l'état près | Découverte | [Base de motifs](App-25b-Base-Motifs-RushHour-Python.ipynb) |
 | 2 | [App-26-15Puzzle-Admissible-Astar-Python](App-26-15Puzzle-Admissible-Astar-Python.ipynb) — jumeau [C#](App-26-15Puzzle-Admissible-Astar-CSharp.ipynb) · [Rust](App-26-15Puzzle-Admissible-Astar-Rust.ipynb) | 15-puzzle : A\* et heuristiques admissibles **mesurées** (Manhattan contre linear conflict), résolvabilité par parité des inversions, contraste avec un glouton sous-optimal. Le jumeau C# refait l'espace d'états en .NET avec l'état encodé dans un `ulong` (4 bits par case, parité #4956) | Licence | — |
 | 3 | [App-27-8Puzzle-PBeFS-vs-Astar-Python](App-27-8Puzzle-PBeFS-vs-Astar-Python.ipynb) | 8-puzzle : **deux moteurs** sur la même instance — l'A\* du dépôt, chargé depuis `Search-03-Informed-Python` (aucune réimplémentation), et **PBeFS** (C++20, LGPL-3.0, construit depuis un commit épinglé). But de Korf aligné, chemins vérifiés coup par coup, **coûts comparables** (26) et **compteurs non comparables** (départages et conventions de comptage différents) ; témoin non admissible : le score de séquence annonce 69 coups là où il en reste 26 ; section 9 : HDA\* parallèle contre l'A\* séquentiel (optimalité conservée, prix de la communication mesuré) | Licence | [#30951](https://github.com/jsboige/CoursIA/issues/30951) · témoin séquentiel [#31474](https://github.com/jsboige/CoursIA/issues/31474) |
 
 ## Approfondissements
 
 Les extensions lettrées creusent un palier du parcours ; elles ne le font pas avancer.
+
+### Autour de 25 — Rush Hour et bases de motifs
+
+La [base de motifs Rush Hour](App-25b-Base-Motifs-RushHour-Python.ipynb) construit une relaxation et vérifie son admissibilité sur une composante explorée exhaustivement. Elle compare A* avec cette borne à une heuristique de blocage, en distinguant le coût de construction de la table du coût de recherche ; le résultat dépend de la composante et ne garantit pas un gain de temps général.
 
 ### Autour de 2 — GraphColoring
 
@@ -249,6 +253,7 @@ Le [pont SOTA Rustuna vs Optuna](App-18c-HyperparameterTuning-Rustuna-vs-Optuna-
 | Notebook | Fondations requises | Dépendances |
 |----------|--------------------|-------------|
 | App-25 RushHour | Search-1 (espace d'états), Search-2 (BFS), Search-3 (A*) | Python 3.10+ (stdlib seule) |
+| App-25b Base de motifs Rush Hour | App-25 (Rush Hour, A*), Search-03b (bases de motifs) | Python 3.10+ (stdlib seule) |
 | App-26 15Puzzle | Search-1 (espace d'états), Search-2 (BFS), Search-3 (A*) | numpy, matplotlib |
 | App-26-CSharp 15Puzzle | Search-1 (espace d'états), Search-2 (BFS), Search-3 (A*) | dotnet-interactive |
 | App-27 8Puzzle PBeFS vs A* | Search-1 (espace d'états), Search-3 (A*) | PBeFS (C++20, construit depuis git), stdlib |
