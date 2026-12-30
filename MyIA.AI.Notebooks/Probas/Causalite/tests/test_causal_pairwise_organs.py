@@ -4,9 +4,9 @@ Le module repond a une question de faisabilite lineaire : quelles lois
 jointes sur trois variables binaires sont compatibles avec les trois tables
 de probabilites deux a deux, et que sait-on de p(1, 1, 1) ?
 
-Les temoins verifies ici sont ceux annonces par la feuille des graines du
-30/12/2026 (commentaire de `myia-ai-01` sur #19309), recalcules de facon
-independante en arithmetique rationnelle exacte :
+Les temoins verifies ici sont ceux qu'annonce la feuille des graines du
+30/12/2026 pour la serie Causalite (graine C1, commentaire sur #19309),
+recalcules ici en arithmetique rationnelle exacte :
 
 * trois paires (4, 1, 1, 4)/10  -> p(1, 1, 1) dans [3/10, 2/5] ;
 * trois paires (1, 4, 4, 1)/10  -> aucune loi compatible ;
@@ -78,12 +78,12 @@ def test_temoin_a_p111_aux_bornes():
 # (b) Temoin B : aucune loi compatible
 # ---------------------------------------------------------------------------
 def test_temoin_b_infeasible():
-    """(1, 4, 4, 1)/10 sur les trois paires : le systeme est contradictoire."""
+    """(1, 4, 4, 1)/10 sur les trois paires : aucune loi compatible."""
     res = cpo.analyser_paires(TABLE_B, TABLE_B, TABLE_B)
     assert not res.faisable
     assert res.p111_min is None
     assert res.p111_max is None
-    assert res.contradictions
+    assert res.obstruction == "positivite"
 
 
 def test_temoin_b_contradiction_nommee():
@@ -207,6 +207,61 @@ def test_parite_refusee_si_marges_incoherentes():
 
 
 # ---------------------------------------------------------------------------
+# (f) La quatrieme issue : la loi unique
+# ---------------------------------------------------------------------------
+# Table (1, 0, 0, 0) : la marginale de X est toujours nulle.
+TABLE_POINT = (Fraction(1), Fraction(0), Fraction(0), Fraction(0))
+# Table (1/6, 1/3, 1/3, 1/6) : marges symetriques, aucune variable deterministe.
+TABLE_UNIF_2 = (Fraction(1, 6), Fraction(1, 3), Fraction(1, 3), Fraction(1, 6))
+
+
+def test_loi_unique_marges_point():
+    """Les tables (1, 0, 0, 0) : une seule loi, et p(1, 1, 1) = 0."""
+    res = cpo.analyser_paires(TABLE_POINT, TABLE_POINT, TABLE_POINT)
+    assert res.faisable
+    assert res.p111_min == res.p111_max == Fraction(0)
+    assert res.p111_largeur == 0
+    assert res.lois[0] == (Fraction(1), Fraction(0), Fraction(0), Fraction(0),
+                           Fraction(0), Fraction(0), Fraction(0), Fraction(0))
+
+
+def test_loi_unique_sans_variable_deterministe():
+    """Les tables (1/6, 1/3, 1/3, 1/6) : une seule loi, et aucune variable
+    deterministe -- les six atomes qui portent un ou deux 1 se partagent la
+    masse a parts egales.
+    """
+    res = cpo.analyser_paires(TABLE_UNIF_2, TABLE_UNIF_2, TABLE_UNIF_2)
+    assert res.faisable
+    assert res.p111_min == res.p111_max
+    assert res.p111_largeur == 0
+    assert res.lois[0] == (Fraction(0), Fraction(1, 6), Fraction(1, 6), Fraction(1, 6),
+                           Fraction(1, 6), Fraction(1, 6), Fraction(1, 6), Fraction(0))
+
+
+def test_marges_strictement_comprises():
+    """Sur la loi unique (1/6, 1/3, 1/3, 1/6), chaque variable prend ses deux
+    valeurs : aucune n'est deterministe.
+    """
+    res = cpo.analyser_paires(TABLE_UNIF_2, TABLE_UNIF_2, TABLE_UNIF_2)
+    loi = res.lois[0]
+    for variable in range(3):
+        un = sum(loi[i] for i in range(8) if cpo.ATOMS[i][variable] == 1)
+        zero = sum(loi[i] for i in range(8) if cpo.ATOMS[i][variable] == 0)
+        assert 0 < un < 1
+        assert 0 < zero < 1
+
+
+def test_parite_reduite_a_un_point():
+    """Quand la loi est unique, la plage de parite se reduit a un point."""
+    assert cpo.parite_compatible(TABLE_POINT, TABLE_POINT, TABLE_POINT) == (
+        Fraction(0), Fraction(0),
+    )
+    assert cpo.parite_compatible(TABLE_UNIF_2, TABLE_UNIF_2, TABLE_UNIF_2) == (
+        Fraction(1, 2), Fraction(1, 2),
+    )
+
+
+# ---------------------------------------------------------------------------
 # (g) Les deux obstructions, distinguees
 # ---------------------------------------------------------------------------
 def test_obstruction_de_positivite():
@@ -246,7 +301,7 @@ def test_carnet_importe_lorgane():
 
 
 def test_carnet_ne_reimplemente_pas_lalgebre():
-    """Le carnet ne redonne ni l'elimination ni lesequations des marges."""
+    """Le carnet ne redonne ni l'elimination ni les equations des marges."""
     source = _sources_code_carnet()
     assert "def _rref" not in source
     assert "def _equations" not in source
@@ -316,3 +371,68 @@ def test_entiers_acceptes():
     res = cpo.analyser_paires((4, 1, 1, 4), (4, 1, 1, 4), (4, 1, 1, 4))
     assert res.faisable
     assert res.p111_min == Fraction(3, 10)
+
+
+# ---------------------------------------------------------------------------
+# (j) La famille canonique : origine et le parametre s
+# ---------------------------------------------------------------------------
+def test_origine_a_masse_nulle_en_111():
+    """L'origine est la solution algebrique dont l'atome (1, 1, 1) est vide."""
+    res = cpo.analyser_paires(TABLE_A, TABLE_A, TABLE_A)
+    assert res.origine is not None
+    assert res.origine[7] == 0
+    assert sum(res.origine) == 1
+
+
+def test_lois_sont_origine_moins_s_parite():
+    """Chaque loi rendue est origine - s * PARITE, avec s = p(1, 1, 1)."""
+    res = cpo.analyser_paires(TABLE_A, TABLE_A, TABLE_A)
+    assert res.origine is not None
+    for loi in res.lois:
+        s = loi[7]
+        for i in range(8):
+            assert loi[i] == res.origine[i] - s * cpo.PARITE[i]
+
+
+def test_origine_nest_pas_une_loi():
+    """L'origine porte des masses negatives : c'est un point de depart, pas
+    un point du segment.
+    """
+    res = cpo.analyser_paires(TABLE_A, TABLE_A, TABLE_A)
+    assert res.origine is not None
+    assert any(m < 0 for m in res.origine)
+
+
+def test_origine_absente_si_contradiction_algebrique():
+    """Une contradiction lineaire ne laisse pas de famille canonique."""
+    table = (Fraction(1, 2), Fraction(1, 2), Fraction(0), Fraction(0))
+    res = cpo.analyser_paires(table, table, table)
+    assert res.obstruction == "lineaire"
+    assert res.origine is None
+
+
+def test_origine_present_meme_si_il_ny_a_pas_de_loi():
+    """Le temoin B : famille algebrique presente, famille probabiliste vide.
+
+    Le certificat du carnet s'y lit : p(0, 0, 0) + p(1, 1, 1) vaut -1/5 sur
+    toute la famille, donc aucune de ses solutions n'est une distribution.
+    """
+    res = cpo.analyser_paires(TABLE_B, TABLE_B, TABLE_B)
+    assert res.origine is not None
+    assert res.origine[0] < 0
+    assert res.origine[0] + res.origine[7] == Fraction(-1, 5)
+
+
+def test_rref_renvoie_les_colonnes_pivots():
+    """La reduction echelonnee renvoie les colonnes pivots, pas les indices
+    de ligne : un systeme dont la premiere colonne est nulle doit pivoter en
+    colonnes 1 et 2.
+    """
+    eqs = [
+        ([0, 1, 0], Fraction(3)),
+        ([0, 0, 1], Fraction(4)),
+        ([0, 1, 1], Fraction(7)),
+    ]
+    lignes, membres, pivots, contradictions = cpo._rref(eqs)
+    assert pivots == [1, 2]
+    assert contradictions == []

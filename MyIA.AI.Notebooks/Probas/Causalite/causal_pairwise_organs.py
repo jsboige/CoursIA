@@ -8,17 +8,29 @@ Reponse courte : pour trois variables binaires, les marges deux a deux
 semblent sur-determiner le triplet, mais elles ne le fixent pas. Elles fixent
 12 equations lineaires sur les 8 masses de la loi jointe ; le rang du systeme
 est 7, donc le noyau est de dimension 1 et porte le caractere de parite
-w(x, y, z) = (-1)^(x + y + z). Toute loi compatible s'ecrit
+w(x, y, z) = (-1)^(x + y + z). Toute solution algebrique s'ecrit
 
-    p = p0 + t * w
+    p(i) = origine[i] - s * PARITE[i],     avec s = p(1, 1, 1)
 
-pour une famille a un parametre t, et p(1, 1, 1) parcourt un intervalle
-ferme dont les bornes viennent de la non-negativite des huit masses. Selon les
-donnees, cet intervalle peut etre vide : aucune loi compatible n'existe.
+ou `origine` est l'unique solution dont l'atome (1, 1, 1) a masse nulle. Le
+parametre s parcourt un intervalle ferme dont les bornes viennent de la
+non-negativite des huit masses. Selon les donnees, cet intervalle peut etre
+vide : aucune loi compatible n'existe.
+
+Quatre issues, et quatre seulement :
+
+1. contradiction algebrique -- une ligne du systeme reduit s'ecrit 0 = b
+   (`obstruction == "lineaire"`, `origine is None`) ;
+2. impossibilite de probabilite -- le systeme est soluble, aucune de ses
+   solutions n'a ses huit masses positives ou nulles
+   (`obstruction == "positivite"`) ;
+3. loi unique -- l'intervalle de s est reduit a un point ;
+4. intervalle de largeur positive.
 
 L'arithmetique est rationnelle exacte (fractions.Fraction) : aucun flottant,
-donc aucune erreur d'arrondi sur les bornes. L'enumeration des sommets du
-polytope fournit les extremites sans solveur lineaire externe.
+donc aucune erreur d'arrondi sur les bornes. Les extremites sont les deux lois
+ou une masse s'annule : aucune enumeration de sommets n'est necessaire, le
+polytope compatible est un segment.
 
 Usage :
 
@@ -28,13 +40,16 @@ Usage :
     True
     >>> res.p111_min, res.p111_max
     (Fraction(3, 10), Fraction(2, 5))
+    >>> res.origine[0]
+    Fraction(7, 10)
 
-Reference bibliographique (methode) : J. Henson, R. Lal et M. F. Pusey,
+Reference bibliographique (cadrage) : J. Henson, R. Lal et M. F. Pusey,
 "Theory-independent limits on correlations from generalised Bayesian networks",
-arXiv:1405.2572v2, section 4.1 "The triangle" (p. 17), ou l'existence d'une
-loi compatible avec des marges donnees est elle-meme un probleme de faisabilite
-lineaire. Le module ci-dessous resout ce probleme de facon exacte et classique
-(sans variable latente).
+arXiv:1405.2572v2, section 4.1 "The triangle" (p. 17), theoreme 23 : a toute
+loi du modele correspond une autre loi qui reproduit les marges de deux des
+paires, et l'existence d'une telle loi est un probleme de faisabilite
+lineaire. Le module ci-dessous traite une question de la meme famille dans le
+cas le plus simple, trois variables binaires sans variable latente.
 """
 
 from __future__ import annotations
@@ -52,7 +67,6 @@ __all__ = [
     "analyser_paires",
     "p111_determine_par_parite",
     "parite_compatible",
-    "solution_particuliere",
 ]
 
 #: Les huit atomes du triplet, dans l'ordre (0,0,0) ... (1,1,1).
@@ -103,6 +117,14 @@ class ResultatPaires:
     lois :
         Les lois jointes compatibles aux sommets du polytope (au plus deux
         points quand le noyau est de dimension 1).
+    origine :
+        Les huit masses de l'unique solution algebrique dont l'atome (1, 1, 1)
+        a masse nulle. Toute solution algebrique du systeme des marges s'ecrit
+        p(i) = origine[i] - s * PARITE[i], avec s = p(1, 1, 1) ; une solution
+        est une loi compatible si et seulement si ses huit masses sont
+        positives ou nulles. `origine` lui-meme n'est en general pas une loi.
+        None quand le systeme est contradictoire (obstruction lineaire) ou que
+        le noyau n'est pas porte par la parite.
     """
 
     faisable: bool
@@ -114,6 +136,7 @@ class ResultatPaires:
     lois: tuple[tuple[Fraction, ...], ...] = ()
     contradictions: tuple[str, ...] = ()
     obstruction: str | None = None
+    origine: tuple[Fraction, ...] | None = None
 
     @property
     def p111_largeur(self) -> Fraction | None:
@@ -151,7 +174,7 @@ def _vers_fraction(valeur: object) -> Fraction:
     if isinstance(valeur, float):
         raise TypeError(
             "Les tables deux a deux doivent etre rationnelles : "
-            f"{valeur!r} est un flottant, dont l'approximation biaxerait les bornes."
+            f"{valeur!r} est un flottant, dont l'approximation biaiserait les bornes."
         )
     if isinstance(valeur, str):
         return Fraction(valeur)
@@ -214,17 +237,19 @@ def _equations(
 
 def _rref(
     eqs: list[tuple[list[int], Fraction]],
-) -> tuple[list[list[int]], list[Fraction], list[int], list[str]]:
-    """Reduit le systeme en echelonne reduite (fraction exacte).
+) -> tuple[list[list[Fraction]], list[Fraction], list[int], list[str]]:
+    """Met le systeme sous forme echelonnee reduite (fraction exacte).
 
-    Renvoie (lignes, membres de droite, indices pivots, contradictions). Les
+    Renvoie (lignes, membres de droite, colonnes pivots, contradictions). Les
     contradictions sont les lignes 0 = b avec b != 0 : le systeme est alors
-    infaisable.
+    infaisable. Les lignes reduites portent des Fraction (les pivots y valent
+    1).
     """
-    lignes = [list(sel) for sel, _ in eqs]
+    lignes = [[Fraction(c) for c in sel] for sel, _ in eqs]
     membres = [val for _, val in eqs]
     contradiction: list[str] = []
     pivot_lignes = 0
+    colonnes_pivot: list[int] = []
     n = len(lignes[0])
     for col in range(n):
         # Cherche une ligne pivot a partir de la position courante.
@@ -248,6 +273,7 @@ def _rref(
             facteur = lignes[r][col]
             lignes[r] = [a - facteur * b for a, b in zip(lignes[r], lignes[pivot_lignes])]
             membres[r] = membres[r] - facteur * membres[pivot_lignes]
+        colonnes_pivot.append(col)
         pivot_lignes += 1
         if pivot_lignes == len(lignes):
             break
@@ -255,11 +281,11 @@ def _rref(
     for r in range(pivot_lignes, len(lignes)):
         if all(c == 0 for c in lignes[r]) and membres[r] != 0:
             contradiction.append(f"0 = {membres[r]}")
-    return lignes, membres, list(range(pivot_lignes)), contradiction
+    return lignes, membres, colonnes_pivot, contradiction
 
 
 def _solution_particuliere(
-    lignes: list[list[int]],
+    lignes: list[list[Fraction]],
     membres: list[Fraction],
     pivots: list[int],
     libres: Sequence[int],
@@ -278,7 +304,7 @@ def _solution_particuliere(
 
 
 def _base_noyau(
-    lignes: list[list[int]],
+    lignes: list[list[Fraction]],
     membres: list[Fraction],
     pivots: list[int],
     libres: Sequence[int],
@@ -351,6 +377,12 @@ def analyser_paires(
         )
     v = noyau[0]
     p0 = _solution_particuliere(lignes, membres, pivots, libres)
+    # Famille canonique p(i) = origine[i] - s * PARITE[i], avec s = p(1, 1, 1).
+    # C'est la famille p0 + t * v reparametree par s : le noyau porte par la
+    # parite verifie PARITE[7] = -1, donc t = p0[7] - s.
+    origine: tuple[Fraction, ...] | None = None
+    if v == PARITE:
+        origine = tuple(p0[i] + p0[7] * v[i] for i in range(len(p0)))
     # Bornes de t telles que p0 + t * v >= 0.
     borne_basse: Fraction | None = None
     borne_haute: Fraction | None = None
@@ -369,6 +401,7 @@ def analyser_paires(
             noyau=noyau,
             contradictions=("aucune loi non-negative sur la famille",),
             obstruction="positivite",
+            origine=origine,
         )
     lois = []
     for t in (borne_basse, borne_haute):
@@ -385,6 +418,7 @@ def analyser_paires(
         p111_min=valeurs_111[0],
         p111_max=valeurs_111[-1],
         lois=tuple(lois),
+        origine=origine,
     )
 
 
@@ -414,15 +448,15 @@ def p111_determine_par_parite(
     table_yz: TablePaires,
     p_impair: Fraction,
 ) -> Fraction | None:
-    """p(1, 1, 1) determination par une observation de plus : la parite.
+    """p(1, 1, 1) determine par une observation de plus : la parite.
 
     Une observation supplementaire de la parite du triplet (le bit
-    X + Y + Z mod 2, observe sur les memes trials) fixe la valeur de
+    X + Y + Z mod 2, observee sur les memes essais) fixe la valeur de
     p(1, 1, 1) : elle selectionne un point unique de la famille
-    p = p0 + t * w.
+    p = origine - s * PARITE.
 
     Renvoie None si la parite observee est hors de la plage compatible avec
-    les marges deux a deux (le donnee serait alors incoherente).
+    les marges deux a deux (la donnee serait alors incoherente).
     """
     p_impair = _vers_fraction(p_impair)
     plage = parite_compatible(table_xy, table_xz, table_yz)
