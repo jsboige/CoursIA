@@ -75,4 +75,4 @@ Pour la pédagogie Lean (notebooks étudiants), voir [`MyIA.AI.Notebooks/Symboli
 ## Voir aussi
 
 - [`docs/reference/lean-dev-disk-hygiene.md`](../reference/lean-dev-disk-hygiene.md) — hygiène disque machine de dev Lean (#8924).
-- [`docs/lean/`](.) (ce répertoire) est pointé depuis [`CLAUDE.md`](../../CLAUDE.md) § « Documentation déportée ».
+- `docs/lean/` (ce répertoire) est pointé depuis [`CLAUDE.md`](../../CLAUDE.md) § « Documentation déportée ».
