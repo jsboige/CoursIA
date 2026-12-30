@@ -1,0 +1,16 @@
+date: '2026-12-30'
+by: myia-po-2025:roo-extensions
+python_sha: f85df69f455252b7ba9aadaa032aefe15601cec9
+csharp_sha: 0e7b27f1db17ca8cbd66ab1511f3c22543a2273f
+content_python_sha: b6f42eb74cce8f2904ce674df297fcb7652838e837ca9d7a7886c8064aa432a7
+content_csharp_sha: faa1a313444fcd925286f5bbb899feb82237330c7c1578dbf1c1553b4ad76124
+rust_sha: 8e5c23d93c6c3f580dcbb5a3c7623b5f9a94e10d
+content_rust_sha: 65ac0c355d54b2054f5b20d41685bddc5feb8962ec8e5235030fe9da07b6a0aa
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [App-04-JobShopScheduling-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/Search/Part3-Cas-pratiques/App-04-JobShopScheduling-Python.ipynb
+  (libellé « jumeau Rust », cellules 0,71) ; comparée exactement au blob attesté 15ebeed052a5
+  / contenu c8100b49dde4 (attestation scripts/notebook_tools/twin_pairs.d/app-4-jobshopscheduling/0018-2026-12-13-myia-po-2028-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
