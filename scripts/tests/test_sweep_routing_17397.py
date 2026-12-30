@@ -35,6 +35,18 @@ SWEEPS = [
     "adjacency-stale-sweep.yml",
 ]
 
+#: Lots #17397 etape 4 routes depuis les PRs de cette lane (les lots 5 et 6
+#: vivent dans leurs propres temoins tant que leurs PRs ne sont pas fusionnees).
+GUARDS = [
+    "epic-charter-advisory.yml",
+    "machine-dep-timing-inventory.yml",
+    "orphan-branch-scan.yml",
+    "queue-ghost-watch.yml",
+    "notebook-interp-positioning.yml",
+]
+
+ROUTED = SWEEPS + GUARDS
+
 
 def _runs_on(path: Path) -> dict[str, object]:
     """Les `runs-on` de chaque job du workflow, nom du job -> valeur."""
@@ -48,7 +60,7 @@ def _runs_on(path: Path) -> dict[str, object]:
     }
 
 
-@pytest.mark.parametrize("workflow_name", SWEEPS)
+@pytest.mark.parametrize("workflow_name", ROUTED)
 def test_le_sweep_ne_tourne_pas_sur_le_parc_quelle_surveille(workflow_name: str):
     runs = _runs_on(REPO_ROOT / ".github" / "workflows" / workflow_name)
     assert runs, "le workflow doit exposer au moins un job"
@@ -59,7 +71,7 @@ def test_le_sweep_ne_tourne_pas_sur_le_parc_quelle_surveille(workflow_name: str)
         )
 
 
-@pytest.mark.parametrize("workflow_name", SWEEPS)
+@pytest.mark.parametrize("workflow_name", ROUTED)
 def test_le_sweep_est_hors_de_l_allowlist_des_workflows_locaux(
     workflow_name: str,
 ):
@@ -68,7 +80,7 @@ def test_le_sweep_est_hors_de_l_allowlist_des_workflows_locaux(
     assert workflow_name not in policy.SELF_HOSTED_WORKFLOW_ALLOWLIST
 
 
-@pytest.mark.parametrize("workflow_name", SWEEPS)
+@pytest.mark.parametrize("workflow_name", ROUTED)
 def test_le_certificat_de_besoins_locaux_survit_au_routage(
     tmp_path, workflow_name: str
 ):

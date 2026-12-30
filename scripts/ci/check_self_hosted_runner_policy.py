@@ -201,7 +201,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   #14283, meme profil que grain-orphans-sweep). Rollback = revert de
     #   la PR (l'entree disparait de l'allowlist).
     "prose-output-numbers-sweep.yml",
-    "notebook-interp-positioning.yml",
     "cell-order-gate.yml",
     "pip-leak-guard.yml",
     "hooks-parity.yml",
@@ -346,7 +345,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     "derived-pages-cron.yml",
     "detect-dup-selftest.yml",
     "dotnet-nuget-block-advisory.yml",
-    "epic-charter-advisory.yml",
     "epic-neglect-sweep.yml",
     "exercises-advisory.yml",
     "grain-orphans-sweep.yml",
@@ -368,7 +366,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   l'erreur : 12 runs, 12 `failure`, du 2026-09-03 au 2026-09-14, zero
     #   balayage effectif. Le job est repasse sur `ubuntu-latest`.
     "machine-dep-timing-advisory.yml",
-    "machine-dep-timing-inventory.yml",
     "mermaid-fill-color-advisory.yml",
     # #26459/#26465 (owner myia-ai-01:CoursIA-2, PR #26465) : advisory de
     #   l'etat du MIROIR D'OBJETS du pool de runners. L'etat (le compteur
@@ -410,7 +407,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   classe que organ-duplication-advisory.yml et live-read-freshness.yml.
     #   Rollback = revert de la PR (l'entree disparait de l'allowlist).
     "mirror-state-pr-advisory.yml",
-    "orphan-branch-scan.yml",
     "outputs-text-fragmentation-advisory.yml",
     "pedagogy-density-advisory.yml",
     # pr-gate-missing-advisory.yml : supprime par #14477 -- sa detection est
@@ -433,7 +429,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   cote job pour les operations de decision -- uniquement pour ouvrir
     #   l'issue (token du runner, scope contenu par les permissions).
     #   Rollback = revert de la PR (l'entree disparait de l'allowlist).
-    "queue-ghost-watch.yml",
     "qc-research-monitor.yml",
     # repo-size-advisory.yml : migre ubuntu-latest par Q35 etape 2 (#17397,
     # PR dediee myia-ai-01:CoursIA-2 c.206, 5 workflows agregateurs,
