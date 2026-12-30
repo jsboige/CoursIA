@@ -20,7 +20,11 @@
   - `Linear.Eigenvalues` — chapitre 5 : opérateurs et sous-espaces
     invariants (5.1–5.2), valeurs et vecteurs propres (5.5–5.8),
     indépendance des vecteurs propres (5.11), borne du nombre de valeurs
-    propres (5.12), existence sur `ℂ` (5.19).
+    propres (5.12), existence sur `ℂ` (5.19) ;
+  - `Linear.ProduitScalaire` — chapitre 6 : produit scalaire (6.2),
+    norme (6.7, 6.9), orthogonalité (6.10–6.13), Cauchy–Schwarz (6.14),
+    inégalité triangulaire (6.17), égalité du parallélogramme (6.21) et
+    familles orthonormées (6.22).
 
   Chaque module porte l'ordre d'Axler et délègue les résultats à Mathlib.
   Cette tranche est FR seule ; les jumeaux `_en` (convention #4980) sont une
@@ -33,3 +37,4 @@ import Linear.Matrices
 import Linear.Dualite
 import Linear.Polynomes
 import Linear.Eigenvalues
+import Linear.ProduitScalaire
