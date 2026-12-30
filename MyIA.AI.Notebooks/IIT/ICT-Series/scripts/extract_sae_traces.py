@@ -93,6 +93,7 @@ from ict.sae_traces import (  # noqa: E402  (necessairement apres sys.path)
     w_dec_needs_transpose,
     witness_alpha,
 )
+from ict.model_loading import low_cpu_mem_kwargs  # noqa: E402  (apres sys.path)
 
 # ---------------------------------------------------------------------------
 # Jeux de prompts contrastifs (>=5 jeux = multi-graines du Gate 12, cf #5102).
@@ -1079,6 +1080,10 @@ def main() -> None:
     print(f"[load] {args.model} (bf16, forward-only) ...")
     tokenizer = AutoTokenizer.from_pretrained(args.model)
     kwargs: dict = {"dtype": torch.bfloat16}
+    # Chemin le plus sobre en RAM hote (meta-device puis copie tenseur par
+    # tenseur) : sans lui, un siege dont la limite de commit est juste echoue
+    # en `safe_open` (os error 1455) avant d'atteindre la carte.
+    kwargs.update(low_cpu_mem_kwargs(AutoModelForCausalLM.from_pretrained))
     if args.attn:
         kwargs["attn_implementation"] = args.attn
     model = AutoModelForCausalLM.from_pretrained(args.model, **kwargs).to(device)

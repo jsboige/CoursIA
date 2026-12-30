@@ -60,6 +60,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 # batterie de prompts differente, donc mesure incomparable.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from ict.reread_metrics import divergence_positions  # noqa: E402
+from ict.model_loading import low_cpu_mem_kwargs  # noqa: E402
 from extract_sae_traces import PROMPT_SETS  # noqa: E402
 
 DEFAULT_MODEL = "Qwen/Qwen3-1.7B"
@@ -106,14 +107,21 @@ def load_model(model_id: str, device: torch.device,
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     tokenizer = AutoTokenizer.from_pretrained(model_id)
+    # Chemin le plus sobre en RAM hote : sans ce drapeau, transformers
+    # materialise une copie CPU complete du state dict, et un siege dont la
+    # limite de commit (RAM + pagefile) est juste echoue en `safe_open`
+    # (os error 1455) AVANT d'atteindre la carte -- mesure : un 1,7 B non
+    # lancable sur une carte 8 Go de siege au pagefile court.
+    ram_kwargs = low_cpu_mem_kwargs(AutoModelForCausalLM.from_pretrained)
     if max_gpu_gib is not None:
         model = AutoModelForCausalLM.from_pretrained(
             model_id, dtype=torch.bfloat16, device_map="auto",
             max_memory={0: f"{max_gpu_gib}GiB", "cpu": "64GiB"},
+            **ram_kwargs,
         )
     else:
         model = AutoModelForCausalLM.from_pretrained(
-            model_id, dtype=torch.bfloat16).to(device)
+            model_id, dtype=torch.bfloat16, **ram_kwargs).to(device)
     model.eval()
     return tokenizer, model
 
