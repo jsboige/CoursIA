@@ -9,8 +9,10 @@ directe les declare etrangers : la livraison est alors notee « tranche », et
 l'ISSUE RESTE DANS LA ROTATION pour toujours.
 
 **Mesure du 30/12 (issue #34962, verifiee firsthand)** : le carnet
-`MyIA.AI.Notebooks/GameTheory/GameTheory-24-Microstructure-Ordres-Informes-Python.ipynb`
-a ete renomme `GameTheory-11g-Microstructure-Ordres-Informes-Python.ipynb`
+`MyIA.AI.Notebooks/GameTheory/GameTheory-11g-Microstructure-Ordres-Informes-Python.ipynb`
+-- nom precedent : `GameTheory-24-Microstructure-Ordres-Informes-Python.ipynb`,
+nom cite dans le marqueur de l'ancien temps --
+a ete renomme le 26/12
 (registre `docs/reference/rename-ledger.d/2026-12-26-fix-34962-rename-11g.tsv`,
 ligne portee par cette lane). Le diff de la PR #35010 porte le nom **nouveau** ;
 le marqueur `[DELIVERED]` du 26/12 porte le nom **ancien**. La preuve rendue
