@@ -2,9 +2,11 @@
   family: GenAI/Image/05-History
   python: MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0c-Low-Complexity-Art-Python.ipynb
   csharp: MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0c-Low-Complexity-Art-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GenAI/Image/05-History/Image-05-0c-Low-Complexity-Art-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
-  bridge_verdict_reason: "Les deux carnets calculent la géométrie, la fermeture du treillis, les arcs et les coûts Elias gamma. Le C# rasterise avec librsvg, encode les PNG avec ImageMagick et mesure des flux XZ réels au preset 9, y compris les neuf déclarations de son schéma."
+  bridge_verdict_reason: "Les carnets Python et C# calculent la géométrie, la fermeture du treillis, les arcs et les coûts Elias gamma. Le C# rasterise avec librsvg, encode les PNG avec ImageMagick et mesure des flux XZ réels au preset 9, y compris les neuf déclarations de son schéma. Côté Rust (evcxr) : bibliothèque standard seule, sans les bibliothèques importées par le jumeau Python (matplotlib, numpy)."
   known_differences:
   - "Le rasteriseur et le code source mesuré diffèrent. Chaque carnet mesure ses propres coûts PNG, XZ et L(C)."
   - "Random de .NET tire d’autres arcs à la graine nominale 1997. Les critères du témoin et les coûts structurels sont conservés."
+  - "2026-12-28 (myia-po-2025:roo-extensions, harnais nb_coder) : côté Rust ajouté, Image-05-0c-Low-Complexity-Art-Rust.ipynb, 38 cellules dont 15 de code, toutes exécutées sous evcxr sans erreur. figures : matplotlib côté Python, SVG écrit à la main côté Rust (cellules 17, 25). bibliothèques Python remplacées par un calcul en bibliothèque standard Rust : matplotlib, numpy. conformité : 15 mesure(s) dans rust_conformance.d/image-05-0c-low-complexity-art.yaml. écarts et cellules non mesurées : c1: bannière d'environnement (versions) côté Python, non mesurée ; c17: figure côté Python, 3 ligne(s) de son texte mesurée(s) ; c25: figure côté Python, aucune ligne chiffrée à comparer ; c28_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35241, Tolerances, cellule 28) : invariants du carnet Rust ; c31_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35241, Tolerances, cellule 31) : invariants du carnet Rust"
