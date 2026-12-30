@@ -134,6 +134,7 @@ Tous les notebooks incluent une **barre de navigation** en haut et en bas permet
 | 8 | [Lean-08-Agentic-Proving-Python](Lean-08-Agentic-Proving-Python.ipynb) | Agents autonomes, APOLLO, problèmes Erdos | 55 min |
 | 8b | [Lean-08b-Erdos-Formal-Conjectures-Lean](Lean-08b-Erdos-Formal-Conjectures-Lean.ipynb) | Companion **natif** (kernel Lean) : le programme Erdős et le pattern conjecture-as-sorry — EGZ importé de Mathlib (`#print axioms` = `[propext, Classical.choice, Quot.sound]`), équation d'Erdős–Moser restatée (`[sorryAx]` visible), témoin calculé dans `ZMod 3` | 25 min |
 | 8c | [Lean-08c-TauCeti-Feuille-Route-Noyau-Grille](Lean-08c-TauCeti-Feuille-Route-Noyau-Grille-Lean-Python.ipynb) | Tau Ceti en kernel : lecture d'une feuille de route réelle et de son rapport généré (couches et états), paquet épinglé Tau Ceti + Mathlib dont le noyau vérifie un énoncé, boucle proposition de modèle → verdict du noyau → grille de relecture écrite, témoin négatif refusé par le noyau | 2 h |
+| 8d | [Lean-08d-Apt-Zvesper-Formalisation-Publiee-Lean](Lean-08d-Apt-Zvesper-Formalisation-Publiee-Lean.ipynb) | Formalisation publiée lue dans le noyau : le théorème 1 d'Apt et Zvesper (arXiv:1010.5595) dans le paquet `arxiv-1010-5595` de *formal-papers* — `#print axioms` = `[propext, Classical.choice, Quot.sound]`, l'item (iii) échoue sur un cas limite que le papier autorise et la formalisation le répare par une garde prouvée nécessaire | 1 h 30 |
 | 9 | [Lean-09-SK-Multi-Agents-Lean-Python](Lean-09-SK-Multi-Agents-Lean-Python.ipynb) | Semantic Kernel, orchestration multi-agents | 45 min |
 | 10 | [Lean-10-LeanDojo-Lean-Python](Lean-10-LeanDojo-Lean-Python.ipynb) · [jumeau C#](Lean-10-LeanDojo-Lean-CSharp.ipynb) | LeanDojo: tracing, theorems, Dojo interactif ; jumeau C# : pont Python.NET 3.1.0 vers l'organe `lean_runner.py` (LeanDojo 2.2.0 + Lean 4), tracing et exécution Lean réellement calculés | 45 min |
 | 10b | [Lean-10b-LeanDojo-v2-Pantograph-Lean-Python](Lean-10b-LeanDojo-v2-Pantograph-Lean-Python.ipynb) · [jumeau C#](Lean-10b-LeanDojo-v2-Pantograph-Lean-CSharp.ipynb) | LeanDojo-**v2** : base dynamique (`DynamicDatabase`, curriculum random/novel_premises), serveur RPC **Pantograph** (but → tactique → état, pas à pas et preuve entière `check_compile`), pipeline « tracage → politique → vérification Lean » qui réalise l'exercice 3 de Lean-10 ; port pédagogique .NET à données citées, sans exécution Lean en C# | 40 min |
@@ -348,6 +349,7 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 | 8 | [Lean-08-Agentic-Proving-Python](Lean-08-Agentic-Proving-Python.ipynb) | 12 | 3 | **COMPLET** |
 | 8b | [Lean-08b-Erdos-Formal-Conjectures-Lean](Lean-08b-Erdos-Formal-Conjectures-Lean.ipynb) | 11 | 0 | **NOUVEAU** (kernel `lean4-wsl-groth16200`) |
 | 8c | [Lean-08c-TauCeti-Feuille-Route-Noyau-Grille](Lean-08c-TauCeti-Feuille-Route-Noyau-Grille-Lean-Python.ipynb) | 21 | 3 | **NOUVEAU** (kernel `python3-lean`) |
+| 8d | [Lean-08d-Apt-Zvesper-Formalisation-Publiee-Lean](Lean-08d-Apt-Zvesper-Formalisation-Publiee-Lean.ipynb) | 10 | 3 | **NOUVEAU** (kernel `lean4-wsl-fp1010-5595`) |
 | 9 | [Lean-09-SK-Multi-Agents-Lean-Python](Lean-09-SK-Multi-Agents-Lean-Python.ipynb) | 24 | 3 | **COMPLET** |
 | 10 | [Lean-10-LeanDojo-Lean-Python](Lean-10-LeanDojo-Lean-Python.ipynb) | 26 | 3 | **COMPLET** |
 | 10b | [Lean-10b-LeanDojo-v2-Pantograph-Lean-Python](Lean-10b-LeanDojo-v2-Pantograph-Lean-Python.ipynb) | 14 | 0 | **NOUVEAU** (Python `leandojo-v2` ; C# `.net-csharp`) |
@@ -617,6 +619,7 @@ Lean/
 ├── Lean-08-Agentic-Proving-Python.ipynb    # Python kernel - orchestration
 ├── Lean-08b-Erdos-Formal-Conjectures-Lean.ipynb # Lean4 (WSL, grothendieck-16200) kernel - pattern conjecture-as-sorry : EGZ Mathlib + Erdős-Moser restatée
 ├── Lean-08c-TauCeti-Feuille-Route-Noyau-Grille-Lean-Python.ipynb # Python kernel (python3-lean) - Tau Ceti : feuille de route lue, paquet épinglé, boucle noyau/grille, témoin négatif
+├── Lean-08d-Apt-Zvesper-Formalisation-Publiee-Lean.ipynb # Lean4 (WSL, fp1010-5595) kernel - formalisation publiee : theoreme 1 d'Apt et Zvesper, ecart du cas limite
 ├── Lean-09-SK-Multi-Agents-Lean-Python.ipynb    # Python kernel - Semantic Kernel
 ├── Lean-10-LeanDojo-Lean-Python.ipynb          # Python kernel - LeanDojo
 ├── Lean-10-LeanDojo-Lean-CSharp.ipynb          # .NET C# - pont Python.NET 3.1.0 vers l'organe lean_runner.py : LeanDojo 2.2.0 et Lean 4 exécutés réellement
