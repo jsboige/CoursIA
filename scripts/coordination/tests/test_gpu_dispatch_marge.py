@@ -21,6 +21,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from coordination import gpu_dispatch as gd  # noqa: E402
@@ -174,3 +176,74 @@ def test_le_plan_privilegie_la_marge_et_non_la_capacite():
 
     assert assignments[0].verdict == gd.VERDICT_ASSIGNED
     assert assignments[0].device == "myia-po-2024#gpu0"
+
+
+# ---------------------------------------------------------------------------
+# Le SCHEMA : les champs de marge doivent etre PUBLIABLES
+# ---------------------------------------------------------------------------
+#
+# Le plan lit `vram_free_gib` et `ram_level` sur la ligne de reservation du
+# device. Sans les declarer dans le schema de la LECTURE, l'ecriture est
+# refusee (`unknown_field`) : la machine qui porte la carte ne peut pas
+# publier sa marge, et le plan ne peut jamais la voir -- la porte que la PR
+# ajoute resterait donc un verrou sans clef.
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "coordination" / "ledger"))
+
+import debt_ledger as dl  # noqa: E402
+import debt_ledger_parsing as parsing  # noqa: E402
+
+
+def _spec_gpu(nom: str):
+    """La spec d'un champ de la reservation GPU, lue dans le vocabulaire du module."""
+    return dl.LEDGER_FIELD_SPECS[dl.GPU_RESERVATION][nom]
+
+
+def test_le_schema_declare_les_deux_champs_de_marge():
+    """Le schema nomme la marge et la porte de RAM : sans cela, rien n'est publiable."""
+    noms = {spec.name for spec in parsing.GPU_RESERVATION_FIELDS}
+    assert "vram_free_gib" in noms
+    assert "ram_level" in noms
+
+
+def test_la_marge_se_publie_avec_un_nombre_et_un_verdict_de_porte():
+    """Un nombre non signe et un verdict de porte : rien d'autre n'est accepte."""
+    entite = {"machine": "myia-ai-01", "gpu_index": 2}
+    assert parsing.normalize_field_value(
+        _spec_gpu("vram_free_gib"), 24.0, entite
+    ) == 24.0
+    assert parsing.normalize_field_value(
+        _spec_gpu("ram_level"), "VERT", entite
+    ) == "VERT"
+    with pytest.raises(dl.ObservationError):
+        parsing.normalize_field_value(_spec_gpu("vram_free_gib"), -1.0, entite)
+    with pytest.raises(dl.ObservationError):
+        parsing.normalize_field_value(_spec_gpu("ram_level"), "VERT_FOX", entite)
+
+
+def test_une_observation_de_marge_se_lit():
+    """TEMOIN DE BOUT EN BOUT : l'observation publiee par la carte se relit."""
+    observation = dl.parse_observation(
+        {
+            "schema": dl.OBSERVATION_SCHEMA,
+            "ledger": dl.GPU_RESERVATION,
+            "actor": "myia-ai-01:CoursIA-2",
+            "observed_at": "2026-12-30T21:45:20Z",
+            "confidence": "high",
+            "evidence": "nvidia-smi -i 2 : 46 MiB sur 24 564",
+            "entity": {"machine": "myia-ai-01", "gpu_index": 2},
+            "fields": {
+                "state": "released",
+                "holder": "myia-ai-01:CoursIA-2",
+                "workload": "sonde M1 (fidelite SAE sur le jumeau)",
+                "started_at": "2026-12-30T21:50:00Z",
+                "expected_end": "2026-12-30T22:40:00Z",
+                "issue": "jsboige/CoursIA#35181",
+                "vram_free_gib": 24.0,
+                "ram_level": "VERT",
+            },
+        },
+        dl.GPU_RESERVATION,
+    )
+    assert observation["fields"]["vram_free_gib"] == 24.0
+    assert observation["fields"]["ram_level"] == "VERT"
