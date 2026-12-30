@@ -280,7 +280,14 @@ def test_state_space_budget_keeps_the_occupancy_semantics():
 
 
 def test_first_passage_curve_dominates_the_occupancy_curve():
-    """Sur les memes perturbations, le premier passage domine l'occupation."""
+    """Sur les memes perturbations, le premier passage domine l'occupation.
+
+    L'appariement vient des temoins : chaque courbe recoit un generateur
+    **distinct** reinitialise a la meme graine. Les deux fonctions de courbe
+    ne tirent que par ``state_space_trajectories``, avec les memes arguments
+    et dans le meme ordre, donc les deux generateurs produisent les memes
+    perturbations, rayon par rayon.
+    """
     def threshold(x: np.ndarray) -> np.ndarray:
         return np.clip(x, -1.0, 1.0)
 
@@ -291,10 +298,81 @@ def test_first_passage_curve_dominates_the_occupancy_curve():
     passage = rb.budget_curve_first_passage(
         threshold, anchor, radii, rng=_rng_for(9), **kwargs
     )
-    for occ, fp in zip(occupancy, passage):
+    for radius, occ, fp in zip(radii, occupancy, passage):
         assert fp >= occ - 1e-9, (
             f"le premier passage domine l'occupation, recu {occupancy} / {passage}"
+            f" au rayon {radius}"
         )
+
+
+def test_paired_reads_match_a_single_realization():
+    """Deux generateurs distinct, meme graine : une seule realisation lue deux fois.
+
+    Le contrat dit que les deux mesures, appelees chacune avec un generateur
+    distinct reinitialise a la meme graine, lisent la meme realisation. Ce
+    temoin le verifie contre la lecture directe : trajectoires tirees une
+    fois par ``state_space_trajectories``, puis les deux colonnes de
+    ``measure_returns`` sur ce tableau. Les deux primitives doivent
+    retrouver exactement ces deux valeurs.
+    """
+    def drift(x: np.ndarray) -> np.ndarray:
+        return np.clip(0.5 * x - 0.1, -1.0, 1.0)
+
+    anchor = np.array([0.0])
+    radii = [0.4, 1.5, 3.0]
+    tau, n_samples, consigne_radius = 4, 300, 0.2
+
+    for radius in radii:
+        # Reference : une seule realisation, lue deux fois.
+        trajectories = rb.state_space_trajectories(
+            drift, anchor, radius, tau, n_samples=n_samples, rng=_rng_for(11)
+        )
+        direct = measure_returns(trajectories, anchor, consigne_radius)
+        # Lectures appariees : un generateur distinct par mesure, meme graine
+        # que la reference.
+        occupation = rb.state_space_budget(
+            drift, anchor, radius=radius, tau=tau, n_samples=n_samples,
+            consigne_radius=consigne_radius, rng=_rng_for(11),
+        )
+        passage = rb.state_space_budget_first_passage(
+            drift, anchor, radius=radius, tau=tau, n_samples=n_samples,
+            consigne_radius=consigne_radius, rng=_rng_for(11),
+        )
+        assert occupation == direct.occupancy[-1], (
+            f"occupation non appariee au rayon {radius} : "
+            f"{occupation} != {direct.occupancy[-1]}"
+        )
+        assert passage == direct.first_passage[-1], (
+            f"premier passage non apparie au rayon {radius} : "
+            f"{passage} != {direct.first_passage[-1]}"
+        )
+
+
+def test_a_shared_generator_object_does_not_pair_two_calls():
+    """Un meme objet generateur passe a deux appels ne les apparie pas.
+
+    Chaque appel tire ses propres trajectoires : le generateur a avance
+    depuis le premier appel, le second tire d'autres perturbations. C'est la
+    condition que le contrat de la primitive pose a l'appelant.
+    """
+    def identity(x: np.ndarray) -> np.ndarray:
+        return x
+
+    anchor = np.array([0.0])
+    shared = _rng_for(13)
+    first = rb.state_space_trajectories(identity, anchor, 1.0, 2, n_samples=64, rng=shared)
+    second = rb.state_space_trajectories(identity, anchor, 1.0, 2, n_samples=64, rng=shared)
+    assert not np.array_equal(first, second), (
+        "un meme objet generateur doit avancer entre deux appels : "
+        "les deux tirages ne sont pas la meme realisation"
+    )
+    reseeded = rb.state_space_trajectories(
+        identity, anchor, 1.0, 2, n_samples=64, rng=_rng_for(13)
+    )
+    assert np.array_equal(first, reseeded), (
+        "un generateur distinct reinitialise a la meme graine doit redonner "
+        "la meme realisation"
+    )
 
 
 # --------------------------------------------------------------------------- #

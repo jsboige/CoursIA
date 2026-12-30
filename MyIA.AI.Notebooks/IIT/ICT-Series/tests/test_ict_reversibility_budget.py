@@ -536,7 +536,10 @@ def test_first_passage_matches_the_native_organ_on_the_same_trajectories():
 
     L'organe natif (:func:`ict.first_passage.measure_returns`) fait foi : la
     primitive l'appelle, elle ne le reimplemente pas. Les deux mesures se
-    lisent sur les **memes** trajectoires.
+    lisent sur les **memes** trajectoires parce que chaque appel recoit un
+    generateur **distinct** reinitialise a la meme graine ; un meme objet
+    generateur passe a plusieurs appels ne les apparierait pas (chaque appel
+    tire ses propres perturbations).
     """
     from ict.first_passage import measure_returns
 

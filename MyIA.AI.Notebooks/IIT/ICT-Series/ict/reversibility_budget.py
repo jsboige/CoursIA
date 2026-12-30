@@ -21,8 +21,37 @@ comparees honnetement (aucune privilegiee a priori) :
    n'exige pas de discretiser l'etat (le piege qui annulait ``sigma`` sur les
    substrats continus dans ICT-18), et se mesure sur tous les substrats.
 
-**Contrat temporel ( tranche #35086)** : deux mesures se partagent les memes
-trajectoires, et la primitive les expose sous deux noms distincts.
+**Contrat temporel ( tranche #35086)** : deux mesures distinctes, exposees
+sous deux noms distincts.
+
+.. attention::
+
+   Les deux mesures se lisent sur la **meme loi** de perturbation, mais
+   **chaque appel tire ses propres trajectoires** : la primitive n'est pas un
+   multiplexeur de realisation, et « les memes trajectoires » n'est vrai que
+   sous une condition que l'appelant fournit.
+
+   - Un **meme objet** ``rng`` passe aux deux appels ne fait pas l'affaire :
+     le generateur a avance depuis le premier appel, le second tire d'autres
+     perturbations.
+   - Sans ``rng`` (nouveau ``default_rng()`` a chaque appel), les deux appels
+     sont des tirages independants.
+
+   Pour une lecture **appariee** des deux mesures sur une **seule**
+   realisation, deux voies :
+
+   - tirer les trajectoires **une fois** avec
+     :func:`state_space_trajectories`, puis lire les deux colonnes de
+     :func:`ict.first_passage.measure_returns` sur ce tableau --
+     ``first_passage[-1]`` (premier passage) et ``occupancy[-1]``
+     (occupation a l'instant ``tau``) ;
+   - ou fournir a chaque appel un **generateur distinct, reinitialise a la
+     meme graine**. Les deux mesures ne tirent que par
+     :func:`state_space_trajectories`, avec les memes arguments et dans le
+     meme ordre, et :func:`ict.first_passage.measure_returns` ne tire rien :
+     les deux generateurs produisent donc les memes perturbations, pour les
+     primitives comme pour les courbes (rayon par rayon). C'est ce que font
+     les temoins de cette tranche.
 
   - :func:`state_space_budget_occupation` (nom historique :
     :func:`state_space_budget`) -- **occupation finale** : l'etat est dans la
@@ -276,9 +305,16 @@ def state_space_budget_first_passage(
     vaut un **succes** : la mesure porte sur l'instant de la premiere entree,
     pas sur l'etat final.
 
-    L'occupation finale et le premier passage se lisent sur les **memes**
-    trajectoires : ils sont deux lectures de la meme realisation, pas deux
-    tirages distincts. Le maintien (entree et jamais sortie depuis) reste
+    L'occupation finale et le premier passage portent sur la **meme loi** de
+    perturbation, mais **cet appel tire ses propres trajectoires** : il ne
+    partage pas la realisation d'un autre appel, et la domination du premier
+    passage sur l'occupation ne se lit que sur une realization commune. Pour
+    lire les deux mesures sur une **seule** realization, tirer les
+    trajectoires une fois avec :func:`state_space_trajectories` et lire
+    ``measure_returns(trajectories, anchor, consigne_radius)`` --
+    ``first_passage[-1]`` et ``occupancy[-1]`` -- ou donner a chaque appel un
+    generateur distinct reinitialise a la meme graine (voir le contrat en
+    tete de module). Le maintien (entree et jamais sortie depuis) reste
     accessible par :func:`ict.first_passage.measure_returns`.
 
     **Traitement d'un etat initial deja dans la consigne** : l'option
@@ -326,9 +362,15 @@ def budget_curve_first_passage(
     """Courbe de **premier passage** sur une grille de rayons de perturbation.
 
     Companion de :func:`budget_curve`, qui trace l'**occupation finale**.
-    Les deux courbes se lisent sur les memes perturbations : leur ecart mesure
-    la part des trajectoires qui entrent dans la consigne puis en ressortent
-    avant l'horizon.
+    Avec un generateur **distinct, reinitialise a la meme graine** que celui
+    de :func:`budget_curve`, les deux courbes se lisent sur les memes
+    perturbations, rayon par rayon (les deux fonctions ne tirent que par
+    :func:`state_space_trajectories`, avec les memes arguments et dans le
+    meme ordre). Leur ecart mesure alors la part des trajectoires qui
+    entrent dans la consigne puis en ressortent avant l'horizon. Un **meme
+    objet** generateur passe aux deux appels ne fait pas l'affaire : il a
+    avance depuis le premier appel, et les deux courbes ne sont plus
+    comparees perturbation a perturbation.
 
     Retourne un ``np.ndarray`` 1-D de meme longueur que ``radii``.
     """
