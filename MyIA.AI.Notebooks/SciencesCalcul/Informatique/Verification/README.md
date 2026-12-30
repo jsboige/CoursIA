@@ -27,7 +27,7 @@ Les anciens identifiants (ex. `Lean-23` → `VERIF-02`, `Lean-34b` → `VERIF-07
 
 **Prérequis d'entrée** : les deux compagnons ERC-20 (VERIF-02 puis VERIF-03) forment le cœur et suffisent à la première lecture ; VERIF-05/06/07 reprennent le vocabulaire de la logique formelle (théorème, axiome, témoin) sans l'avoir formalisé. VERIF-08 est autonome : il demande seulement de savoir lire une fonction Python et une sortie de solveur SMT. VERIF-09 introduit au fil de ses sections le vocabulaire du premier ordre qu'il lit (théorie, modèle, satisfiabilité) et se lit seul ; VERIF-06 apporte le vocabulaire de la logique formelle qu'il réutilise. VERIF-10 se lit après la compacité (VERIF-09) : il en réutilise le vocabulaire et compte les modèles que la compacité ne distingue pas.
 
-Le plus court chemin qui montre tout le geste : VERIF-02 (l'invariant en Python) → VERIF-03 (le même invariant évalué au noyau) → VERIF-01 (comment on compte les axiomes qui ont rendu les deux crédibles). Les carnets de logique (05, 06, 09, 10) forment une autre porte, indépendante, et le carnet de calibration (04) s'adresse au prover multi-agents plutôt qu'au lecteur de proofs.
+Le plus court chemin qui montre tout le geste : VERIF-02 (l'invariant en Python) → VERIF-03 (le même invariant évalué au noyau) → VERIF-01 (comment on compte les axiomes qui ont rendu les deux crédibles). Les carnets de logique (05, 06, 09, 10) forment une autre porte, indépendante, et le carnet de calibration (04) s'adresse au prouveur multi-agents plutôt qu'au lecteur de proofs.
 
 ## Approfondissements
 
