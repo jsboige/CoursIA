@@ -226,22 +226,33 @@ def ledger_exits(
     return exits
 
 
-def rename_chain(path: str, aliases_ci: dict[str, str]) -> list[str]:
-    """Les noms successifs d'un chemin, registre compris.
+def rename_chain(
+    path: str, aliases: dict[str, str],
+    aliases_ci: dict[str, set[str]] | None = None,
+) -> list[str]:
+    """Suit le chemin exact ; sans correspondance exacte, refuse l'ambiguite.
 
-    La table est indexee SANS CASSE : le depot ecrit `-Csharp` et `-CSharp`
-    pour deux noms distincts, et c'est le second qui porte l'historique du
-    premier. Une chaine s'arrete sur un cycle -- le registre est un graphe --
-    plutot que de boucler.
+    Deux cles Git distinctes peuvent differer seulement par leur casse. Un
+    index replie ne doit ni ecraser une arete ni interdire un vrai changement
+    de casse. Le repli sans casse n'est accepte que pour une destination unique.
     """
+    if aliases_ci is None:
+        aliases_ci = {}
+        for old, new in aliases.items():
+            aliases_ci.setdefault(old.lower(), set()).add(new)
     chain = [path]
-    vus = {path.lower()}
+    vus = {path}
     current = path
-    while current.lower() in aliases_ci:
-        suivant = aliases_ci[current.lower()]
-        if suivant.lower() in vus:
+    while True:
+        suivant = aliases.get(current)
+        if suivant is None:
+            candidates = aliases_ci.get(current.lower(), set())
+            if len(candidates) != 1:
+                break
+            suivant = next(iter(candidates))
+        if suivant in vus:
             break
-        vus.add(suivant.lower())
+        vus.add(suivant)
         chain.append(suivant)
         current = suivant
     return chain
@@ -379,7 +390,9 @@ def unresolved_renames(
     - orphelins : les renommages non expliques dont AUCUN carnet actuel n'est
       identifiable -- le registre ne dit pas par quel nom il a ete renomme.
     """
-    aliases_ci = {k.lower(): v for k, v in aliases.items()}
+    aliases_ci: dict[str, set[str]] = {}
+    for old, new in aliases.items():
+        aliases_ci.setdefault(old.lower(), set()).add(new)
     non_resolus: set[str] = set()
     for commit in commits:
         ajoutes = [p for p in commit["added"] if p.endswith(".ipynb")]
@@ -394,7 +407,7 @@ def unresolved_renames(
                 continue
             if any(noeud.lower() == neuf.lower()
                    for ancien in memes_dossier
-                   for noeud in rename_chain(ancien, aliases_ci)):
+                   for noeud in rename_chain(ancien, aliases, aliases_ci)):
                 continue                    # rename connu : rien a signaler
             for ancien in memes_dossier:
                 base_a = ancien.rsplit("/", 1)[1]
