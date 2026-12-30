@@ -67,7 +67,7 @@ pas entrer dans la comparaison, son protocole different la fait refuser) :
 ``ict/results/humor_llm_chain_scales_20299.md`` est **tenu a la main** : il
 porte une lecture redactee (la section « Variante de graine », comparee au
 rejeu de graine du palier 0.8B) que cet organe ne sait pas produire, et le
-regenerer effacerait **54 lignes** de prose commitee. Le fichier porte donc la
+regenerer effacerait de la prose commitee. Le fichier porte donc la
 sentinelle ``SENTINELLE_TENU_A_LA_MAIN`` en tete, et l'organe **refuse de
 l'ecraser** -- il dit le chemin et le nombre de lignes qui auraient disparu,
 et sort en code 3 sans rien ecrire.
@@ -85,7 +85,7 @@ lui-meme :
 Une redirection shell (``> rapport.md``) **contourne** cette garde : elle
 n'ecrit que sur stdout, l'organe ne voit donc pas la cible. Le garde vaut
 pour le chemin d'ecriture de l'organe ; la redirection reste un geste
-manuel, dont l'effet est mesurable (54 lignes de prose perduees).
+manuel, dont l'effet est mesurable (des lignes de prose perduees).
 
 Le mode ``--stabilite`` mesure, pour un **meme** palier, l'ecart entre deux
 runs de meme protocole : c'est la largeur de la mesure, et elle se lit avant
