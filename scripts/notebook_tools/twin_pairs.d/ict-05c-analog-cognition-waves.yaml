@@ -1,0 +1,13 @@
+- name: "ICT-05c Analog Cognition Waves"
+  family: IIT/ICT-Series
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05c-AnalogCognitionWaves-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-05c-AnalogCognitionWaves-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: "Dependances standard numpy/scipy seulement (np.random.default_rng -> PCG64 + ziggurat, scipy.ndimage.gaussian_filter, scipy.signal.hilbert, np.linalg.svd, matplotlib) : aucune machinerie SOTA externe n'est sautee d'un cote seulement. Le jumeau reimplemente chaque primitive en BCL pure (PCG64 sur 128 bits et ziggurat avec les tables de numpy embarquees et leurs empreintes, filtres gaussiens et Hilbert en sommes directes, SVD par rotations de Jacobi, SVG construit a la main) et porte chaque valeur affichee par une assertion executable."
+  known_differences:
+    - "Deux valeurs affichees par la source ne sont pas retrouvees : les angles de sous-espace de dimension 2 de principal_angle des cellules 15 et 24 (40,0 et 78,4 degres). Les nuages sont de rang 1 (sigma2/sigma1 mesure a 2e-16) : la deuxieme direction de vt[:2] est un residu d'arrondi LAPACK, et l'angle affiche en depend. Le jumeau journalise les deux ecarts comme ecarts documentes (assertion : exactement 2) et affirme a cote l'angle bien defini entre les directions de codage : 39.91606028962277 et 33.772173639200176 degres (tolerance 1e-6). Defaut de la source signale en #35861."
+    - "Les temoins numeriques du jumeau ont ete releves sous numpy 2.3.4 / Python 3.13.13 (graine 20260918) ; la sortie commitee de la source affiche numpy 2.3.5. Meme generation PCG64 et memes tables ziggurat : la ligne de version est citee telle quelle, sans etre recalculee."
+    - "Les figures des cellules 6, 9, 12, 15, 18, 21, 24 et 27 sont rendues en SVG construit a la main (10 SVG) ; les valeurs qu'elles tracent sont imprimees et assertees avant affichage. Les signes -0.00 de l'affichage matriciel de la cellule 21 sont ramenes a 0.00 pour lire comme la source."
+    - "Le jumeau renforce les impressions de la source par des assertions executables (Verif.Egale / Entier / Vecteur / Vrai) qui levent sur ecart ; le Python imprime les memes valeurs sans lever. Attestation finale (cellule 37) : 9 sections, 255 valeurs (92 entiers exacts, 163 flottants), 127 empreintes SHA-256 identiques, ecart maximal 6.82e-12, 2 ecarts documentes."
+    - "Les trois exercices (cellules 31, 33, 35) sont portes dans l'etat ou la source les laisse : TODO explicites, cellule executable de bout en bout, aucune erreur volontaire ; le contexte nullable est declare dans les cellules qui utilisent des types reference nullables pour ne pas introduire l'avertissement CS8632."
