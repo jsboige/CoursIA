@@ -10528,7 +10528,7 @@
       ]
     },
     {
-      "group": "MyIA.AI.Notebooks/ML/PythonDonnees/notebooks",
+      "group": "MyIA.AI.Notebooks/ML/PythonDonnees",
       "series": "ML",
       "subseries": "PythonDonnees",
       "kernel_families": [
