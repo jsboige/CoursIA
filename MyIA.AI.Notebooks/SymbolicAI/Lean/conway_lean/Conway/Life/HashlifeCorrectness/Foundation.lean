@@ -1177,8 +1177,9 @@ last geometric question before `p5_large_n_jump` can be assembled:
 
 This is the **pure-arithmetic half** of the light-cone ↔ padding
 bridge. It is independently provable (no coordinate hypotheses, no
-`MacroCell` arguments), so it can be wired into `p5_large_n_jump`
-once the P4 inductive step (`p4_succ_membership`) closes.
+`MacroCell` arguments), so it is available to wire into `p5_large_n_jump`.
+(The P4 inductive step `p4_succ_membership` is now closed and sorry-free;
+the remaining obstacle is the large-`n` leap itself — see `p5_large_n_jumpN`.)
 
 Sorry-free, additive, no existing sorries modified (§D anti-regression
 safe). EPIC #3846 (N2 step 3, research-Long dedicated session). -/
@@ -2030,12 +2031,12 @@ the closed P4 step.
 | `p4_double_nine_shape`     | P4.1 (structural) | The 9 sub-cells `n_i` tile `c` and each has level `k+1` + is wf |
 | `p4_wave1_ih`              | P4.2 (IH application) | Each `r_i = hashlifeResultAux (k+1) n_i` matches `evolve 2^(k-1)` on the `n_i` window (by IH at level `k`) |
 | `p4_wave2_ih`              | P4.3 (IH application) | Each `out_* = hashlifeResultAux (k+1) q_*` matches `evolve 2^(k-1)` on the `q_*` window (by IH at level `k`) |
-| ~~`p4_half_steps_compose`~~ | P4.4 (compositional) — **SUBSUMED** | The pure `evolve` half-step composition is `evolve_add` (L2353) + `evolve_half_step` (L2370), both proven sorry-free; the wave-assembly obligation is carried by the residual `sorry` of `p4_succ_membership`. The standalone `: True` placeholder theorem was deleted (N2-bis) as a vacuous dup of an already-closed obligation |
+| ~~`p4_half_steps_compose`~~ | P4.4 (compositional) — **SUBSUMED** | The pure `evolve` half-step composition is `evolve_add` (L2353) + `evolve_half_step` (L2370), both proven sorry-free; the wave-assembly obligation is discharged by the proven arms of `p4_succ_membership` (which is itself sorry-free). The standalone `: True` placeholder theorem was deleted (N2-bis) as a vacuous dup of an already-closed obligation |
 
-Once all four are proven, `p4_succ_membership` glues them. The ordering
-P4.1 → P4.2 → P4.3 → P4.4 reflects dependency: P4.2/P4.3 need P4.1's shape
-facts, P4.4 needs P4.2/P4.3. Each is **self-contained**: a session can
-eliminate one without re-deriving the others.
+All four are proven; `p4_succ_membership` glues them (sorry-free). The
+ordering P4.1 → P4.2 → P4.3 → P4.4 reflects dependency: P4.2/P4.3 need
+P4.1's shape facts, P4.4 needs P4.2/P4.3. Each was **self-contained** while
+still open: a session could eliminate one without re-deriving the others.
 
 See `agent_tests/prover/RUNBOOK.md` for the iteration protocol. -/
 
@@ -2655,13 +2656,13 @@ of milestones with clear interfaces (the same methodology that isolated
   `centralCorrect q_j (k-1)` facts from P4.3 (`p4_wave2_ih`) to conclude the
   pointwise membership agreement that `p4_succ_membership` needs.
 
-S1 (composition) and S2 (no-leak) are closed; the remaining open surface is
-the sub-cell-coverage + assembly argument (S3, S4), carried by the residual
-`sorry` of `p4_succ_membership`. The standalone `p4_half_steps_compose`
-theorem (former `: True` placeholder) was deleted in N2-bis: its pure-evolve
-content is exactly `evolve_add` + `evolve_half_step` (both proven), and its
-wave-assembly content is exactly the S3/S4 residual, so it duplicated an
-already-closed obligation — a vacuous placeholder (G.2). -/
+S1 (composition) and S2 (no-leak) are closed; the sub-cell-coverage + assembly
+argument (S3, S4) is now PROVEN too (discharged by the quadrant arms of
+`p4_succ_membership`, which carries no sorry). The standalone
+`p4_half_steps_compose` theorem (former `: True` placeholder) was deleted in
+N2-bis: its pure-evolve content is exactly `evolve_add` + `evolve_half_step`
+(both proven), and its wave-assembly content is exactly the S3/S4 argument, so
+it duplicated an already-closed obligation — a vacuous placeholder (G.2). -/
 
 /-- **S1** (CLOSED): `evolve (a + b) g = evolve a (evolve b g)`.
 

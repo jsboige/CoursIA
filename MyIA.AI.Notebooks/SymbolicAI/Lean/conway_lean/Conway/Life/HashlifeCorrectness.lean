@@ -141,12 +141,14 @@ noncomputable def p4_succ_membership
   -- q_* (k-1)` from `_h3`, then bridged to the RHS window via `evolve_half_step`
   -- (the `2^k` half-step) + `evolve_add` (G1). The offsets `2^out_*.level` vs
   -- `2^k` and the ih at level (k-1) vs goal at level k are the matching core.
-  -- G3 wave-assembly: decomposed into 5 named sub-sorries (4 quadrants + mpr),
-  -- per the ai-01 plan step 8. Each sub-sorry is independently attackable:
-  -- the 4 mp cases apply centralCorrect_mem_shift (G2) on the corresponding
-  -- q_j from _h3, then evolve_half_step (G3) + evolve_cone_agree (locality)
-  -- to bridge to the global evolve 2^k window; mpr uses quad_partition_bounds
-  -- to route p to the correct quadrant.
+  -- G3 wave-assembly: the four quadrant memberships and the mpr case are now
+  -- PROVEN (no longer staged as sorries). Each mp case applies
+  -- centralCorrect_mem_shift (G2) on the corresponding q_j from _h3, then
+  -- evolve_half_step (G3) + evolve_cone_agree (locality) to bridge to the
+  -- global evolve 2^k window; mpr uses quad_partition_bounds to route p to the
+  -- correct quadrant. Earlier iterations staged these as 5 named sub-sorries
+  -- (per the ai-01 plan step 8); the arms `p4_{nw,ne,sw,se}_membership_arm(_rev)`
+  -- now discharge them, so `p4_succ_membership` carries no sorry.
   refine ⟨?mp, ?mpr⟩
   case mp =>
     intro hlhs
@@ -196,11 +198,12 @@ noncomputable def p4_succ_membership
         ih p hnw
 
     · -- ne quadrant: p ∈ out_ne.toGrid (2^k, 2^k + 2^level)
-      -- Factorization (c.8122 — defensive extraction): the residual sorry is the
-      -- mirror of the NW wall (off-by-shift `{2,3,5,6}` vs `{1,2,4,5}`). Build
-      -- the 4 NE wave-1 sub-cells n2/n3/n5/n6 + wave-0 results R2/R3/R5/R6, then
-      -- apply the opaque-binder `p4_ne_membership_arm`. The whnf-hard step is
-      -- encapsulated in the arm over opaque `R_j` (fresh heartbeat budget).
+      -- Factorization (c.8122 — defensive extraction): the NE arm mirrors the
+      -- proven NW wall (off-by-shift `{2,3,5,6}` vs `{1,2,4,5}`). Build the 4 NE
+      -- wave-1 sub-cells n2/n3/n5/n6 + wave-0 results R2/R3/R5/R6, then apply
+      -- the opaque-binder `p4_ne_membership_arm` (proven, no sorry). The
+      -- whnf-hard step is encapsulated in the arm over opaque `R_j` (fresh
+      -- heartbeat budget).
       obtain ⟨hnw_nw_l, hnw_nw_w, hnw_ne_l, hnw_ne_w, hnw_sw_l, hnw_sw_w, hnw_se_l, hnw_se_w,
               hne_nw_l, hne_nw_w, hne_ne_l, hne_ne_w, hne_sw_l, hne_sw_w, hne_se_l, hne_se_w,
               hsw_nw_l, hsw_nw_w, hsw_ne_l, hsw_ne_w, hsw_sw_l, hsw_sw_w, hsw_se_l, hsw_se_w,
@@ -1121,10 +1124,13 @@ concrete Game-of-Life patterns by `box_assez_grandN_block_8` /
 on the *spec* (a non-vacuous large-`n` correctness statement, witnessed at
 `n = 8` on real patterns) and is the honest framing of the remaining work. The
 genuine large-`n` Hashlife jump, however, remains an **open named sorry**
-`p5_large_n_jumpN` (P5.2, P4-gated) — it is **not** closed by any vacuity
-argument, and its body is `sorry` pending the P4 unlock (`p4_succ_membership`,
-the offset-matching assembly, ai-01 turf). A gated-meaningful sorry is honest
-progress; a vacuous-worthless proof would not be. -/
+`p5_large_n_jumpN` (P5.2) — it is **not** closed by any vacuity argument. This
+sorry is **not gated** on any upstream step: the P4 inductive step
+(`p4_succ_membership`, the offset-matching assembly) is now **closed and
+sorry-free**, so what remains is the large-`n` Hashlife leap itself — an
+independent research obstacle (the genuine P5.2 jump, outside the `c = 1`
+fixed-step cone). An open named sorry describing a real obstacle is honest; a
+vacuous-worthless proof would not be. -/
 
 /-- **Non-vacuity witness, propositional form (gate W2, ai-01 garde-fou 1).**
     `BoxAssezGrandN block 8` holds — the 2×2 still-life carries margin `≥ 8` on
@@ -1173,16 +1179,17 @@ private theorem jumpCaptured_iff (c : MacroCell) :
     simp only [Bool.and_eq_true, decide_eq_true_eq]
     tauto
 
-/-- **P5.2 genuine large-`n` jump (N2, P4-gated) — the sole remaining open
+/-- **P5.2 genuine large-`n` jump (N2) — the sole remaining open
     target of the P5 layer.** When `n ≥ jumpSize lvl` (the MacroCell level)
     on the n-aware frame, `evolveHashlifeFast` makes one Hashlife jump of
     `jumpSize lvl = 2^lvl` generations (via `hashlifeJump = hashlifeResult
     (padCenter2 c)` on the level-`lvl+2` padded cell, certified by P4
-    `hashlifeResult_central_correct`) then recurses on `n - jumpSize lvl`,
-    with the light cone staying inside the `gridFrameN` margin
-    (`window_cheb_cone_in_domain`, now in `Conway.Life.ConeGeometry`). This is
-    the real P5.2 target — **open named sorry, P4-gated** (`p4_succ_membership`,
-    ai-01 turf), NOT closed by vacuity.
+    `hashlifeResult_central_correct`, now sorry-free) then recurses on
+    `n - jumpSize lvl`, with the light cone staying inside the `gridFrameN`
+    margin (`window_cheb_cone_in_domain`, now in `Conway.Life.ConeGeometry`).
+    This is the real P5.2 target — **open named sorry, NOT gated**: P4
+    (`p4_succ_membership`) is closed and sorry-free, so the remaining sorry is
+    the large-`n` leap itself, not a pending upstream unlock.
 
     **Re-signed (c.1035, finding #6724 — voie (a)).** The hypothesis was
     `BoxAssezGrandN g n`, which is **tautological** (proved by
@@ -1195,8 +1202,9 @@ private theorem jumpCaptured_iff (c : MacroCell) :
     hypothesis is **non-tautological** (witnessed by `jumpCaptured_block`,
     `jumpCaptured_glider`, `jumpCaptured_not_trivial` in `JumpCapture.lean`),
     so this restatement carries real geometric content. Body remains `sorry`
-    (P4-gated); `restrictGridTo_eq_self` lives in `JumpCapture.lean` (not
-    Foundation), tracked as a known constraint for the eventual sorry discharge.
+    (open, non-gated — the large-`n` leap obstacle, independent of the now-closed
+    P4); `restrictGridTo_eq_self` lives in `JumpCapture.lean` (not Foundation),
+    tracked as a known constraint for the eventual sorry discharge.
 
     **Moved above `hashlife_correctN` (c.95)** so the latter can consume it: the
     N-frame statement is now *derived* from this jump plus the padding-free
@@ -1226,8 +1234,8 @@ theorem p5_large_n_jumpN (n : Nat) (g : Grid)
     own. Splitting on the jump guard discharges it entirely:
     - `n < jumpSize` : `p5_small_n_fallback`, which takes **no padding
       hypothesis whatsoever** — it holds on any frame, the n-aware one included;
-    - `n ≥ jumpSize` : `p5_large_n_jumpN`, the genuine P4-gated jump, which
-      now also consumes `jumpCaptured` (see its doc above).
+    - `n ≥ jumpSize` : `p5_large_n_jumpN`, the genuine large-`n` jump (open
+      sorry, non-gated), which now also consumes `jumpCaptured` (see its doc above).
 
     This is a structural reduction, **not** a vacuity closure: the whole
     remaining content of the N-frame statement is now localized in the single

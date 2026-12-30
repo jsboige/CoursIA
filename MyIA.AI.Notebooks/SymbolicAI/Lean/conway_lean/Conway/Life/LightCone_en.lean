@@ -338,15 +338,16 @@ scope here):
   giving per-side margin `(4·2^k − 2^k)/2 = 3·2^(k-1)`.
 - `level_padCenter2` (`HashlifeCorrectness` L1638): `(padCenter2 c).level =
   c.level + 2` — the level companion certifying the frame lift.
-- `hashlifeResult_central_correct` (`HashlifeCorrectness` L2753): the P4
-  decompose-compose theorem; its `succ` arm carries one of the two residual
-  sorries (L2734), so the MacroCell offset-wire is blocked on the P4 inductive
-  step (`p4_succ_membership`).
+- `hashlifeResult_central_correct` (`HashlifeCorrectness` L666): the P4
+  decompose-compose theorem, **sorry-free** (its `succ` arm delegates to
+  `p4_ext_bridge` + `p4_succ_membership`, both proven). The MacroCell
+  offset-wire is no longer blocked: P4 is closed.
 
 This capstone is the **Grid-level / set-distance half** of the bridge — proved
 from already-sorry-free ingredients, so it is itself sorry-free and additive
-(anti-regression §D: the two residual sorries of `HashlifeCorrectness` are
-untouched). EPIC #3846, N2 step 3. -/
+(anti-regression §D: the sole residual sorry of `HashlifeCorrectness`,
+`p5_large_n_jumpN`, is untouched — an open, non-gated large-`n` leap obstacle).
+EPIC #3846, N2 step 3. -/
 
 /-- **Reach ⊆ padCenter2 margin** (N2 step 3, sorry-free capstone).
     After `2^k` generations of evolution, every alive cell `q` has each

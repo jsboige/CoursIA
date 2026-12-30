@@ -489,15 +489,16 @@ hors scope ici) :
 - `level_padCenter2` (`HashlifeCorrectness` L1638) :
   `(padCenter2 c).level = c.level + 2` — le compagnon de niveau certifiant le
   lift de cadre.
-- `hashlifeResult_central_correct` (`HashlifeCorrectness` L2753) : le théorème
-  P4 de décompose-compose ; son bras `succ` porte l'un des deux sorries
-  résiduels (L2734), donc le câblage d'offset MacroCell est bloqué sur l'étape
-  inductive P4 (`p4_succ_membership`).
+- `hashlifeResult_central_correct` (`HashlifeCorrectness` L666) : le théorème
+  P4 de décompose-compose, **sorry-free** (son bras `succ` délègue à
+  `p4_ext_bridge` + `p4_succ_membership`, tous deux prouvés). Le câblage
+  d'offset MacroCell n'est plus bloqué : P4 est clos.
 
 Ce couronnement est la **moitié Grid-level / distance-ensembliste** du pont —
 prouvé à partir d'ingrédients déjà sans sorry, il est donc lui-même sans sorry
-et additif (anti-régression §D : les deux sorries résiduels de
-`HashlifeCorrectness` sont intouchés). EPIC #3846, N2 étape 3. -/
+et additif (anti-régression §D : le seul sorry résiduel de `HashlifeCorrectness`,
+`p5_large_n_jumpN`, est intouché — sorry ouvert, non gaté, obstacle de saut
+large-`n`). EPIC #3846, N2 étape 3. -/
 
 /-- **Atteinte ⊆ marge padCenter2** (N2 étape 3, couronnement sans sorry).
     Après `2^k` générations d'évolution, toute cellule vivante `q` a chaque
