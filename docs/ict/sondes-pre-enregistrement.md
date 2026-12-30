@@ -15,8 +15,105 @@ modèle **hors campagne**, et chaque provenance est donnée.
   toute mesure, quatre témoins, cas cachés choisis par une autre lane,
   résultats donnés par taille de modèle (#20299).
 - **Lane** : `myia-ai-01:CoursIA-2`. **Échéance** : 10/01.
-- **Amendements** : aucun à ce jour. Le premier sera daté quand la mesure
-  commence.
+- **Amendements** : un, daté du **30/12/2026 23:10Z** (voir « Amendements »
+  ci-dessous). Il fixe des paramètres que la fiche laissait ouverts, il
+  n'enchange aucun seuil et ne publie aucun chiffre de mesure.
+
+---
+
+## Amendements
+
+### Amendement n° 1 — 30/12/2026, 23:10Z
+
+**Pourquoi cet amendement existe.** La fiche était scellée avant le premier
+appel CUDA de la campagne (30/12, 21:57:33Z). Entre le gel et la publication
+du présent amendement, deux mesures ont été produites : M1 (terminée à
+21:59:34Z) et M2 (terminée à 22:02:43Z). L'amendement est publié **avant**
+le lancement des deux témoins de M1 et du contrôle M3.
+
+**Ce que cet amendement ne fait pas.** Il ne modifie **aucun** seuil, il ne
+déplace **aucun** critère, il ne publie **aucun** chiffre de mesure et il ne
+change rien à la clause « ce qui réfute ». La lecture des résultats ne peut
+donc pas s'ajuster après coup : ce qui était scellé reste scellé.
+
+**Ce qui était déjà scellé, et reste inchangé** : le protocole ; le seuil
+C1(a) (`fvu_jumeau ≤ fvu_base + 0,05`) ; le seuil C1(b) (`l0_measured = 50`) ;
+le plancher d'ampleur de M1 (`fvu_jumeau` sous 0,7704 à la couche 7) ; la
+clause « ce qui réfute » de M1 ; le seuil C2 (rho **strictement** supérieur au
+maximum de la distribution nulle, 1000 permutations, **graine 0** — la graine
+par défaut de l'organe `permutation_null_spearman`) et son plancher de
+32/64 ; le seuil C3 (part divergente ≤ 2 %) ; les quatre témoins et leurs
+valeurs attendues ; les issues affaiblissantes A1 à A4.
+
+**Ce que cet amendement fixe** :
+
+1. **La graine `G` du décodeur permuté : `G = 0`.** La fiche (§5, témoin 2)
+   laissait `G` en paramètre libre ; or `--permute-decoder G` tire une
+   permutation par graine, et un témoin dont la graine n'est pas fixée n'est
+   pas rejouable par un tiers. La graine est fixée à `0` **avant** le
+   lancement du témoin.
+2. **Le répertoire de sortie des témoins : `traces/temoin/`.** La fiche
+   annonçait `traces/temoin/…_temoin_constant_…npz` sans dire que l'organe
+   compose lui-même le nom complet. Les noms réellement produits sont
+   `traces/temoin/calib_fidelity_qwen3-1-7b_temoin_constant_layer14of28.npz`
+   et `traces/temoin/calib_fidelity_qwen3-1-7b_temoin_permute0_layer14of28.npz`.
+3. **Les commandes exactes, l'interpréteur et l'environnement.** Les trois
+   sondes sont lancées par l'agent natif
+   [extract_sae_fidelity.py](../../MyIA.AI.Notebooks/IIT/ICT-Series/scripts/extract_sae_fidelity.py)
+   et [extract_sae_traces.py](../../MyIA.AI.Notebooks/IIT/ICT-Series/scripts/extract_sae_traces.py),
+   avec l'interpréteur `C:\Users\MYIA\miniconda3\envs\coursia-sae\python.exe`
+   (conda `coursia-sae`), depuis le répertoire
+   `MyIA.AI.Notebooks/IIT/ICT-Series`, sous le lanceur gardé
+   `scripts/ci/run_guarded.py` (deux gardes d'admission, verrou N=1 sur le
+   device, réservation `held` écrite **avant** le premier appel CUDA et
+   `released` au teardown, publication sur `ops/gpu-ledger`). Les commandes
+   sont :
+
+   ```text
+   # M1 — fidélité du jumeau
+   python scripts/extract_sae_fidelity.py \
+     --model Qwen/Qwen3-1.7B \
+     --sae-repo Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50 \
+     --layer-frac 0.5 --allow-sibling
+
+   # M2 — traces sparse du jumeau
+   python scripts/extract_sae_traces.py \
+     --model Qwen/Qwen3-1.7B \
+     --sae-repo Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50 \
+     --stage full --variant trained --allow-sibling --layer-frac 0.5
+
+   # M3 — contrôle de relecture
+   python scripts/reread_control.py \
+     --model Qwen/Qwen3-1.7B --max-new-tokens 96 --max-gpu-gib 5 --self-test \
+     --out runs/reread_control_qwen3-1-7b.json
+
+   # témoins de M1 (§5) — deux lancements distincts, graine G = 0
+   python scripts/extract_sae_fidelity.py ... --recon constant --out-dir traces/temoin
+   python scripts/extract_sae_fidelity.py ... --permute-decoder 0 --out-dir traces/temoin
+   ```
+
+   L'artefact M1 est nommé `traces/calib_fidelity_qwen3-1-7b_layer14of28.npz`
+   ; celui de M2 `traces/ict21_sae_qwen3-17b_layer14of28_trained.npz`. Les
+   traces du **modèle de base** ne sont pas re-produites : elles sont déjà
+   dans le dépôt (`traces/ict21_sae_qwen3-17b-base_layer14of28_trained.npz`,
+   produit par le même organe sur les mêmes jeux), et la fiche les renvoyait
+   déjà comme référence publiée (§2.2).
+4. **L'ordre réel d'exécution.** M1 puis M2, puis (après le présent
+   amendement) les deux témoins de M1, puis M3. La fiche annonçait un ordre ;
+   l'ordre effective est celui-ci, et il ne change rien aux seuils.
+
+**A5 — les cas cachés n'ont pas été publiés (issue de procédure).** La §6
+exige que l'empreinte sha256 du fichier de cas cachés soit publiée **avant la
+première mesure**, et que les cas cachés soient choisis par une autre lane.
+Cette désignation est une **dépendance externe non levée** : aucun fichier
+de cas cachés n'a été fourni, donc aucune empreinte n'a été publiée et la
+campagne a porté sur la seule batterie canonique `PROMPT_SETS` — publique et
+stable depuis ICT-21. Conséquence écrite d'avance : ce qui suit est un
+**étalonnage sur batterie connue**, et l'accord ou le désaccord sur un jeu
+**caché** reste **non mesuré**. La conclusion de la campagne ne pourra pas
+dire « la lentille se transfère, y compris sur des cas que la lane n'a pas
+choisis » ; elle le dira sur la batterie canonique, et le cas caché restera
+une extension à faire quand la désignation sera faite.
 
 ---
 
@@ -346,6 +443,14 @@ leur conséquence.
   dans le texte. Conséquence écrite d'avance : la campagne conclut que le
   banc **ne discrimine pas** et n'est pas réutilisable tel quel pour des
   agents ; elle le dit, elle ne le présente pas comme un succès.
+- **A5 — les cas cachés n'ont pas été publiés** (issue de procédure ; voir
+  l'amendement n° 1). La §6 exige l'empreinte sha256 du fichier de cas cachés
+  **avant la première mesure**, et le choix des cas par une autre lane. Cette
+  désignation n'a pas été faite : aucun fichier de cas cachés n'a été fourni,
+  et la campagne a porté sur la seule batterie canonique `PROMPT_SETS`.
+  Conséquence écrite d'avance : ce qui suit est un **étalonnage sur batterie
+  connue** ; l'accord ou le désaccord sur un jeu **caché** reste **non
+  mesuré**, et la conclusion ne pourra pas le revendiquer.
 
 ---
 
