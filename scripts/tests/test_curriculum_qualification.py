@@ -356,3 +356,206 @@ def test_refresh_ne_touche_pas_les_valeurs_declarees(tmp_path, champ, valeur):
     cq.refresh_manifest(manifest, root=root)
     assert entry[champ] == valeur
     assert "mesures" in entry
+
+
+# ---------------------------------------------------------------------------
+# Mode selection (#35050, decision (b))
+# ---------------------------------------------------------------------------
+
+
+def _selection_manifest(selection, notebooks) -> dict:
+    """Un manifeste d'une serie a selection explicite."""
+    return {
+        "version": 1,
+        "series": [
+            {
+                "id": "SELECTION",
+                "path": "notebooks",
+                cq.SELECTION_KEY: selection,
+                "notebooks": notebooks,
+            }
+        ],
+    }
+
+
+def _errors(findings) -> list:
+    return [f for f in findings if f.severity == "error"]
+
+
+def test_mode_selection_ne_reclame_rien_pour_le_reste_du_dossier(tmp_path):
+    """Le carnet non selectionne n'est reclame a rien (c'est tout l'objet du mode)."""
+    root = _fake_repo(tmp_path, ["a.ipynb", "b.ipynb", "c.ipynb", "d.ipynb"])
+    manifest = _selection_manifest(
+        ["notebooks/a.ipynb", "notebooks/b.ipynb"],
+        [_entry("notebooks/a.ipynb"), _entry("notebooks/b.ipynb")],
+    )
+    findings = cq.check_manifest(manifest, root=root)
+    assert _errors(findings) == [], "\n".join(f.message for f in _errors(findings))
+
+
+def test_carnet_retire_de_la_selection_fait_echouer_le_controle(tmp_path):
+    """Le temoin demande par #35050 : retirer un carnet de la liste doit echouer.
+
+    Deux directions, parce qu'une selection qui se vide en silence est le
+    piege : la fiche qui reste (sans carnet dans la selection) et le carnet
+    retire de la selection (fiche conservee) sont deux fautes distinctes.
+    """
+    root = _fake_repo(tmp_path, ["a.ipynb", "b.ipynb"])
+    manifest = _selection_manifest(
+        ["notebooks/a.ipynb"],
+        [_entry("notebooks/a.ipynb"), _entry("notebooks/b.ipynb")],
+    )
+    findings = cq.check_manifest(manifest, root=root)
+    erreurs = _errors(findings)
+    assert erreurs, "une fiche hors de la selection doit etre une erreur"
+    assert any(f.kind == "couverture" and f.path == "notebooks/b.ipynb" for f in erreurs)
+
+
+def test_carnet_de_la_selection_sans_fiche_fait_echouer_le_controle(tmp_path):
+    """L'autre direction : la selection exige une fiche que le carnet n'a pas."""
+    root = _fake_repo(tmp_path, ["a.ipynb", "b.ipynb"])
+    manifest = _selection_manifest(
+        ["notebooks/a.ipynb", "notebooks/b.ipynb"],
+        [_entry("notebooks/a.ipynb")],
+    )
+    findings = cq.check_manifest(manifest, root=root)
+    erreurs = _errors(findings)
+    assert erreurs, "un carnet de la selection sans fiche doit etre une erreur"
+    assert any(f.kind == "couverture" and f.path == "notebooks/b.ipynb" for f in erreurs)
+
+
+@pytest.mark.parametrize(
+    "selection",
+    [
+        [],
+        "notebooks/a.ipynb",
+        None,
+        42,
+        ["notebooks/a.ipynb", "notebooks/a.ipynb"],
+        ["notebooks/a.ipynb", 7],
+    ],
+)
+def test_selection_malformee_est_une_erreur(tmp_path, selection):
+    root = _fake_repo(tmp_path, ["a.ipynb"])
+    manifest = _selection_manifest(selection, [_entry("notebooks/a.ipynb")])
+    findings = cq.check_manifest(manifest, root=root)
+    erreurs = _errors(findings)
+    assert erreurs, f"une selection malformee doit etre une erreur : {selection!r}"
+    assert all(f.kind == "structure" for f in erreurs)
+
+
+def test_selection_hors_du_dossier_de_la_serie_est_une_erreur(tmp_path):
+    root = _fake_repo(tmp_path, ["a.ipynb"])
+    (root / "ailleurs").mkdir()
+    (root / "ailleurs" / "z.ipynb").write_text(
+        json.dumps({"cells": [], "metadata": {}, "nbformat": 4, "nbformat_minor": 5}),
+        encoding="utf-8",
+    )
+    manifest = _selection_manifest(
+        ["notebooks/a.ipynb", "ailleurs/z.ipynb"],
+        [_entry("notebooks/a.ipynb"), _entry("ailleurs/z.ipynb")],
+    )
+    findings = cq.check_manifest(manifest, root=root)
+    erreurs = _errors(findings)
+    assert erreurs
+    assert any(f.kind == "structure" and f.path == "ailleurs/z.ipynb" for f in erreurs)
+
+
+def test_carnet_de_la_selection_absent_de_larbre_est_une_erreur(tmp_path):
+    root = _fake_repo(tmp_path, ["a.ipynb"])
+    manifest = _selection_manifest(
+        ["notebooks/a.ipynb", "notebooks/disparu.ipynb"],
+        [_entry("notebooks/a.ipynb"), _entry("notebooks/disparu.ipynb")],
+    )
+    findings = cq.check_manifest(manifest, root=root)
+    erreurs = _errors(findings)
+    assert erreurs
+    assert any(f.kind == "couverture" and f.path == "notebooks/disparu.ipynb" for f in erreurs)
+
+
+def test_fiche_dupliquee_est_une_erreur(tmp_path):
+    root = _fake_repo(tmp_path, ["a.ipynb"])
+    manifest = _selection_manifest(
+        ["notebooks/a.ipynb"],
+        [_entry("notebooks/a.ipynb"), _entry("notebooks/a.ipynb")],
+    )
+    findings = cq.check_manifest(manifest, root=root)
+    erreurs = _errors(findings)
+    assert erreurs
+    assert any(f.kind == "structure" and "dupliquee" in f.message for f in erreurs)
+
+
+# ---------------------------------------------------------------------------
+# Le manifeste livre : la serie a selection
+# ---------------------------------------------------------------------------
+
+
+def _series_with_selection(manifest: dict) -> list:
+    return [s for s in manifest["series"] if cq.SELECTION_KEY in s]
+
+
+def test_manifeste_livre_declare_une_serie_a_selection_bijective():
+    """La serie a selection du parcours est declaree, et la bijection tient.
+
+    Les chemins viennent du manifeste, jamais d'un litteral (#31204).
+    """
+    manifest = cq.load_manifest()
+    series = _series_with_selection(manifest)
+    assert series, "aucune serie a selection dans le manifeste livre"
+    for serie in series:
+        selection = serie[cq.SELECTION_KEY]
+        fiches = [e["path"] for e in serie["notebooks"]]
+        assert selection, f"selection vide pour {serie.get('id')}"
+        assert len(selection) == len(set(selection)), "carnet declare deux fois"
+        assert sorted(selection) == sorted(fiches), "selection et fiches hors bijection"
+        for path in selection:
+            assert (REPO_ROOT / path).exists(), f"carnet absent de l'arbre : {path}"
+        dossier = serie["path"].rstrip("/")
+        for path in selection:
+            assert path.startswith(dossier + "/"), f"carnet hors du dossier : {path}"
+
+
+def test_manifeste_livre_qualifie_chque_carnet_de_la_selection():
+    manifest = cq.load_manifest()
+    for serie in _series_with_selection(manifest):
+        for path in serie[cq.SELECTION_KEY]:
+            found = cq.qualification_for(manifest, path)
+            assert found is not None, f"carnet non qualifie : {path}"
+            assert found["difficulte"] in cq.DIFFICULTY_LEVELS
+            assert found["recherche"] in cq.RESEARCH_LEVELS
+
+
+def test_manifeste_livre_ne_qualifie_pas_les_carnets_hors_selection():
+    """Un carnet du meme dossier mais hors selection n'est pas qualifie."""
+    manifest = cq.load_manifest()
+    for serie in _series_with_selection(manifest):
+        dossier = serie["path"].rstrip("/")
+        hors = [
+            p
+            for p in sorted(
+                str(q.relative_to(REPO_ROOT)).replace("\\", "/")
+                for q in (REPO_ROOT / dossier).glob("*.ipynb")
+            )
+            if p not in set(serie[cq.SELECTION_KEY])
+        ]
+        assert hors, f"le dossier {dossier} ne contient que les carnets selectionnes"
+        assert cq.qualification_for(manifest, hors[0]) is None
+
+
+def test_retirer_un_carnet_de_la_selection_du_manifeste_livre_echoue():
+    """Sur le manifeste livre, retirer un carnet de la selection fait echouer le controle.
+
+    Le chemin est derive du manifeste (jamais un litteral) et la copie du
+    manifeste est modifiee en memoire : le fichier livre n'est pas touche.
+    """
+    manifest = cq.load_manifest()
+    serie = _series_with_selection(manifest)[0]
+    retire = serie[cq.SELECTION_KEY][0]
+    copie = json.loads(json.dumps(manifest))
+    for s in copie["series"]:
+        if s.get("id") == serie.get("id"):
+            s[cq.SELECTION_KEY] = [p for p in s[cq.SELECTION_KEY] if p != retire]
+    findings = cq.check_manifest(copie)
+    erreurs = _errors(findings)
+    assert erreurs, "retirer un carnet de la selection doit faire echouer le controle"
+    assert any(f.kind == "couverture" and f.path == retire for f in erreurs)

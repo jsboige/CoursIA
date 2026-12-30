@@ -73,6 +73,33 @@ fraîcheur — pas le jugement.
    jamais) ;
 5. relancer `--check`.
 
+## Séries à sélection — le carnet Explicitement désigné
+
+Une série peut déclarer une **sélection** : la liste explicite des carnets
+qu'elle qualifie (chemins relatifs au dépôt). La série est alors en **mode
+sélection** : l'organe exige une **bijection** entre la `selection` et les
+fiches de la série.
+
+En mode sélection, le reste du dossier **n'est pas qualifié** : l'organe ne
+demande rien de lui et ne prétend pas le couvrir. Une série **sans** la clé
+`selection` reste en **mode dossier** : tous les carnets du dossier doivent
+y figurer.
+
+`--check` échoue (exit 1) sur :
+
+- une `selection` mal formée (liste vide, ce n'est pas une liste, une entrée
+  qui n'est pas un chemin relatif) ;
+- une entrée dupliquée dans la `selection`, ou une fiche en double ;
+- un chemin de la `selection` qui sort du dossier de la série ;
+- un chemin de la `selection` absent de l'arbre ;
+- un chemin de la `selection` sans fiche, ou une fiche absente de la
+  `selection`.
+
+Le mode sélection est ce qui permet de qualifier un **parcours** — une
+partie d'une série — sans prétendre avoir qualifié la série entière. Il ne
+dit rien du reste du dossier : un carnet non sélectionné n'a **ni** niveau
+**ni** axe recherche, et l'organe ne le réclame pas.
+
 ## Séquencement dans l'EPIC #24993
 
 | Issue | Objet | Qui la porte |

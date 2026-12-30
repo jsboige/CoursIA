@@ -7,10 +7,21 @@ l'arbre courant. Il ne calcule aucune valeur de difficulte ni de recherche :
 ces deux axes sont **declares, justifies** (une ligne par carnet), l'organe
 en controle la forme et la derivation.
 
+Deux modes de couverture. Une serie **sans** cle ``selection`` couvre son
+dossier entier : tout carnet ``.ipynb`` directement sous son ``path`` doit
+avoir sa fiche. Une serie **avec** une selection explicite (#35050, decision
+(b)) ne s'engage que sur les carnets de cette liste : la selection et les
+fiches sont en bijection, et rien n'est reclame pour le reste du dossier --
+qualifier un parcours de 18 carnets dans une serie qui en compte près de 200
+n'ecrit pas 177 qualifications que personne n'a demandees.
+
 Ce qu'il refuse (exit 1) :
 
 - un carnet de la serie pilote absent du manifeste, ou une entree dont le
   fichier n'existe plus ;
+- pour une serie a selection : un carnet de la selection sans fiche, une
+  fiche hors de la selection, une selection vide, un doublon, un carnet de
+  la selection hors du dossier de la serie ;
 - une valeur hors enumeration, une justification absente ou trop courte ;
 - un niveau qui ne se derive pas de la regle documentee
   (``niveau = max(prerequis, autonomie)``) ;
@@ -41,7 +52,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import posixpath
 import sys
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -66,6 +79,12 @@ DIFFICULTY_RULE = "max(prerequis, autonomie)"
 
 #: Une justification trop courte n'est pas une justification.
 MIN_JUSTIFICATION_CHARS = 40
+
+#: Cle d'une serie a selection explicite (#35050, decision (b)) : la liste
+#: des carnets du dossier que la serie s'engage a qualifier. La cle absente
+#: signifie couverture entiere du dossier ; presente, elle doit etre une
+#: liste non vide, en bijection avec les fiches de la serie.
+SELECTION_KEY = "selection"
 
 
 def _repo_root() -> Path:
@@ -247,6 +266,104 @@ def _measure_notebook(path: Path) -> dict:
 _DRIFT_FIELDS = ("exercices", "cellules_code", "cellules_md", "prose_chars", "densite")
 
 
+def _check_selection(
+    serie: dict, serie_path: str, on_disk: set, fiches: list
+) -> list[Finding]:
+    """Controle de couverture d'une serie a selection explicite (#35050).
+
+    Le contrat tient en une bijection : chaque carnet de ``selection`` a sa
+    fiche, chaque fiche est dans ``selection``. Ce qui n'est pas selectionne
+    n'est reclame a rien. Un carnet retire de la selection laisse une fiche
+    orpheline, une fiche retiree laisse un carnet de la selection non qualifie
+    -- les deux sens font echouer le controle, et c'est ce qui empeche une
+    selection de se vider en silence.
+    """
+    label = serie.get("id", "?")
+    selection = serie.get(SELECTION_KEY)
+    findings: list[Finding] = []
+    if not isinstance(selection, list) or not selection:
+        message = (
+            f"serie {label} : '{SELECTION_KEY}' doit etre une liste non vide de carnets "
+            "-- une selection vide eteindrait le controle de couverture"
+        )
+        return [Finding("structure", "error", MANIFEST_RELPATH, message)]
+
+    selected: list[str] = []
+    for item in selection:
+        if not isinstance(item, str) or not item:
+            findings.append(
+                Finding(
+                    "structure",
+                    "error",
+                    MANIFEST_RELPATH,
+                    f"serie {label} : entree de '{SELECTION_KEY}' invalide : {item!r}",
+                )
+            )
+        else:
+            selected.append(item.replace("\\", "/"))
+
+    folder = serie_path.replace("\\", "/").rstrip("/")
+    for path, count in sorted(Counter(selected).items()):
+        if count > 1:
+            findings.append(
+                Finding(
+                    "structure",
+                    "error",
+                    path,
+                    f"serie {label} : carnet declare {count} fois dans '{SELECTION_KEY}'",
+                )
+            )
+        elif posixpath.dirname(path) != folder:
+            findings.append(
+                Finding(
+                    "structure",
+                    "error",
+                    path,
+                    f"serie {label} : carnet de la selection hors du dossier de la serie "
+                    f"({folder or 'racine'})",
+                )
+            )
+        elif path not in on_disk:
+            findings.append(
+                Finding(
+                    "couverture",
+                    "error",
+                    path,
+                    f"serie {label} : carnet de la selection absent de l'arbre "
+                    "(fichier deplace ou supprime ?)",
+                )
+            )
+        elif path not in fiches:
+            findings.append(
+                Finding(
+                    "couverture",
+                    "error",
+                    path,
+                    f"serie {label} : carnet de la selection sans fiche : il n'est pas qualifie",
+                )
+            )
+
+    chosen = set(selected)
+    for path, count in sorted(Counter(fiches).items()):
+        if count > 1:
+            findings.append(
+                Finding(
+                    "structure", "error", path, f"serie {label} : fiche dupliquee ({count} fois)"
+                )
+            )
+        elif path not in chosen:
+            findings.append(
+                Finding(
+                    "couverture",
+                    "error",
+                    path,
+                    f"serie {label} : fiche hors de la selection declaree -- l'ajouter a "
+                    f"'{SELECTION_KEY}' ou retirer la fiche",
+                )
+            )
+    return findings
+
+
 def check_manifest(manifest: dict, root: Path | None = None) -> list[Finding]:
     """Verifie le manifeste contre lui-meme et contre l'arbre courant."""
     root = root or _repo_root()
@@ -255,30 +372,35 @@ def check_manifest(manifest: dict, root: Path | None = None) -> list[Finding]:
 
     for serie in manifest.get("series", []):
         serie_path = serie.get("path", "")
-        declared = {e.get("path") for e in serie.get("notebooks", [])}
+        fiches = [e.get("path", "") for e in serie.get("notebooks", [])]
+        declared = set(fiches)
         on_disk = {
             str(p.relative_to(root)).replace("\\", "/")
             for p in sorted((root / serie_path).glob("*.ipynb"))
         } if serie_path else set()
 
-        for missing in sorted(on_disk - declared):
-            findings.append(
-                Finding(
-                    "couverture",
-                    "error",
-                    missing,
-                    "carnet present sur l'arbre et absent du manifeste : il n'est pas qualifie",
+        if SELECTION_KEY in serie:
+            # Mode selection : le reste du dossier n'est pas reclame.
+            findings.extend(_check_selection(serie, serie_path, on_disk, fiches))
+        else:
+            for missing in sorted(on_disk - declared):
+                findings.append(
+                    Finding(
+                        "couverture",
+                        "error",
+                        missing,
+                        "carnet present sur l'arbre et absent du manifeste : il n'est pas qualifie",
+                    )
                 )
-            )
-        for extra in sorted(declared - on_disk):
-            findings.append(
-                Finding(
-                    "couverture",
-                    "error",
-                    extra,
-                    "entree du manifeste sans carnet sur l'arbre (fichier deplace ou supprime ?)",
+            for extra in sorted(declared - on_disk):
+                findings.append(
+                    Finding(
+                        "couverture",
+                        "error",
+                        extra,
+                        "entree du manifeste sans carnet sur l'arbre (fichier deplace ou supprime ?)",
+                    )
                 )
-            )
 
         for entry in serie.get("notebooks", []):
             nb_path = entry.get("path", "")
@@ -392,6 +514,12 @@ def _render_report(manifest: dict) -> str:
     for serie in manifest.get("series", []):
         lines.append("=" * 78)
         lines.append(f"serie {serie.get('id')} ({serie.get('path')})")
+        if SELECTION_KEY in serie:
+            selected = serie.get(SELECTION_KEY) or []
+            lines.append(
+                f"couverture : selection de {len(selected)} carnet(s) -- "
+                "le reste du dossier n'est pas qualifie ici"
+            )
         lines.append("-" * 78)
         header = f"{'carnet':<46} {'niv':<4} {'rech':<5} {'P':<3} {'O':<3} {'A':<3} {'ex':<4} {'dens':<5}"
         lines.append(header)
