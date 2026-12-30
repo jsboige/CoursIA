@@ -1,0 +1,16 @@
+date: '2026-12-30'
+by: myia-po-2025:roo-extensions
+python_sha: eefea6a37d8fcc06b8800afa7bc3c1eaeb398d0b
+csharp_sha: 0c7ebd67b1ae3b33e8dc782d821c0dc65b98bb0a
+content_python_sha: fb71319b849e078cc07bff8eef81fa4ddab29e6b4ef532951f0ef24be7629725
+content_csharp_sha: bb1bd52ea30d2317db4fad8aa10abf354e4d51afc2fb0dc37689cfc02741ae6a
+rust_sha: 76cc6cff0507d6f99ed639dba8a8770e33fc2f86
+content_rust_sha: 157efc62adc73577ffd2a0e0ecacbd556d1b2b5562c6c58c52674be528ab06ee
+reason: 'auto:nav_filter v2 — insertion canonique added-final-pointer de [ICT-15i-Bridge1bis-2DLandscape-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15i-Bridge1bis-2DLandscape-Python.ipynb
+  (libellé « jumeau Rust », cellules 27) ; comparée exactement au blob attesté 87a455187c34
+  / contenu bf2497711a2d (attestation scripts/notebook_tools/twin_pairs.d/ict-15i-bridge1bis-2dlandscape-c/0005-2026-12-27-myia-po-2023-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
