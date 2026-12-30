@@ -23,8 +23,10 @@ from types import SimpleNamespace
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from coordination import gh_bulk, tapis_rapide  # noqa: E402
 from coordination import tapis_fil_complet  # noqa: E402
 from coordination import tapis_leger_fenetre as fenetre  # noqa: E402
+from coordination import tapis_qualification as tq  # noqa: E402
 
 MAINTENANT = datetime(2026, 12, 30, 7, 0, tzinfo=timezone.utc)
 
@@ -35,6 +37,29 @@ NON_MESURE = "NON_MESURE"
 def _classe(nums):
     return {"grains": [SimpleNamespace(numero=n) for n in nums], "conteneurs": [],
             "prs": [], "metas": [], "etats": [], "occupation": None}
+
+
+def test_le_refus_faute_de_temps_porte_le_code_non_mesure(monkeypatch):
+    """Le refus faute de temps dit que rien n'a ete mesure.
+
+    Ce contrat est isole ici plutot que dans le grand module de la voie
+    legere ; le code NON_MESURE reste un refus de lecture, pas une decision.
+    """
+    def faux_fil(repo, number):
+        raise AssertionError("le fil ne doit pas etre lu apres l'echeance")
+
+    monkeypatch.setattr(tq.tapis_fenetre.gh_snapshot, "fetch_issue_comments", faux_fil)
+    lec = gh_bulk.Lecture(issues=[{
+        "number": 7, "title": "Grain 7", "body": "", "created_at": "2026-11-01T00:00:00Z",
+        "updated_at": "2026-11-01T00:00:00Z", "labels": [], "comments_total": 40,
+        "comments": []}], prs=[], citations={}, lu_a="2026-11-18T08:00:00Z")
+    etats = tapis_rapide.etats(lec, "lane", MAINTENANT)
+    confirmes, rejetes, _echecs, _appels = tq.tapis_fil_complet.confirmer(
+        etats, lec, "lane", MAINTENANT, 45, echeance=0.0, horloge=lambda: 10.0)
+    assert not confirmes
+    assert rejetes[0]["code"] == NON_MESURE
+    assert "non mesure" in rejetes[0]["motif"]
+    assert NON_MESURE in tq.tapis_fil_complet.CODES_REFUS
 
 
 def test_l_echeance_deja_passee_ne_coupe_plus_la_qualification(monkeypatch):

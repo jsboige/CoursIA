@@ -391,34 +391,6 @@ def test_le_marqueur_decisif_hors_fenetre_ecarte_le_grain(monkeypatch):
     assert ecartees[7]["fenetre_suffit"] is False
 
 
-def test_le_refus_faute_de_temps_porte_le_code_non_mesure(monkeypatch):
-    """Le refus faute de temps REFUSE la prise en charge : le grain n'est pas
-    servi en catimini, il porte son code de refus -- et ce code dit ce qui
-    s'est passe : rien n'a ete MESURE (arbitrage du 30/12, #35798).
-
-    Le code `ECHEANCE` se lisait comme « issue indisponible » : il est
-    devenu `NON_MESURE`, et le motif le dit en toutes lettres.
-    """
-    def faux_fil(repo, number):
-        raise AssertionError("le fil ne doit pas etre lu apres l'echeance")
-
-    monkeypatch.setattr(tq.tapis_fenetre.gh_snapshot, "fetch_issue_comments", faux_fil)
-    lec = gh_bulk.Lecture(issues=[{
-        "number": 7, "title": "Grain 7", "body": "", "created_at": "2026-11-01T00:00:00Z",
-        "updated_at": "2026-11-01T00:00:00Z", "labels": [], "comments_total": 40,
-        "comments": []}], prs=[], citations={}, lu_a="2026-11-18T08:00:00Z")
-    etats = tapis_rapide.etats(lec, LANE, NOW)
-    confirmes, rejetes, echecs, appels = tq.tapis_fil_complet.confirmer(
-        etats, lec, LANE, NOW, 45, echeance=0.0, horloge=lambda: 10.0)
-    assert not confirmes
-    assert rejetes[0]["code"] == "NON_MESURE"
-    assert "non mesure" in rejetes[0]["motif"]
-    assert rejetes[0]["motif"]
-    # Le refus reste un refus de LECTURE : il ne fait pas avancer le curseur
-    # de la rotation (le grain n'a pas ete decide).
-    assert "NON_MESURE" in tq.tapis_fil_complet.CODES_REFUS
-
-
 def test_le_mur_de_lectures_refuse_la_prise_en_charge(monkeypatch):
     """Le mur de lectures REST atteint REFUSE aussi : un grain dont le fil
     n'a pas etre lu n'est pas servi."""
