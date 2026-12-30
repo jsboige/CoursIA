@@ -159,15 +159,13 @@ def classify(body: str | None, files: list[str] | None) -> tuple[str, list[str]]
     ]
 
 
-def _gh_pr_view(pr_number: int, repo: str, fields: str) -> dict:
+def _gh_json(args: list[str]) -> dict:
     proc = subprocess.run(
-        ["gh", "pr", "view", str(pr_number), "--repo", repo,
-         "--json", fields],
-        capture_output=True, text=True, encoding="utf-8", timeout=60,
+        args, capture_output=True, text=True, encoding="utf-8", timeout=60,
     )
     if proc.returncode != 0:
         raise RuntimeError(
-            f"gh pr view {pr_number} --json {fields} : rc={proc.returncode} "
+            f"{' '.join(args)} : rc={proc.returncode} "
             f"{proc.stderr.strip()[:200]}"
         )
     return json.loads(proc.stdout or "{}")
@@ -181,8 +179,10 @@ def fetch_pr(pr_number: int, repo: str) -> dict:
     qui declare ce script consommateur du body. Les fichiers viennent
     d'un second appel, pour ne pas degrader cette reconnaissance.
     """
-    body_data = _gh_pr_view(pr_number, repo, "body,author")
-    files_data = _gh_pr_view(pr_number, repo, "files")
+    body_data = _gh_json(["gh", "pr", "view", str(pr_number), "--repo", repo,
+                          "--json", "body,author"])
+    files_data = _gh_json(["gh", "pr", "view", str(pr_number), "--repo", repo,
+                           "--json", "files"])
     files = [
         entry.get("path")
         for entry in files_data.get("files") or []
