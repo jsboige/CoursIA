@@ -160,7 +160,7 @@ Les extensions lettrées creusent un palier du parcours ; elles ne le font pas a
 
 ### Autour de 25 — Rush Hour et bases de motifs
 
-La [base de motifs Rush Hour](App-25b-Base-Motifs-RushHour-Python.ipynb) construit une relaxation et vérifie son admissibilité sur une composante explorée exhaustivement. Elle compare A* avec cette borne à une heuristique de blocage, en distinguant le coût de construction de la table du coût de recherche ; le résultat dépend de la composante et ne garantit pas un gain de temps général.
+La [base de motifs Rush Hour](App-25b-Base-Motifs-RushHour-Python.ipynb) construit une relaxation et vérifie son admissibilité sur des composantes explorées exhaustivement, dont une grille synthétique à treize véhicules. Elle compare plusieurs choix de motifs à une heuristique de blocage, en distinguant le coût de construction de la table du coût de recherche ; le résultat dépend de la composante et ne garantit pas un gain de temps général.
 
 ### Autour de 2 — GraphColoring
 
