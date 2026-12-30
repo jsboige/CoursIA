@@ -3,6 +3,15 @@
   "comment": "Cellules qui lisent en direct un fichier du depot et en committent la sortie. Chaque entree est verifiee par check_live_read_freshness.py : la sortie committee doit rester coherente avec l'etat COURANT du fichier lu. Ajouter une entree des qu'une cellule declare une telle lecture.",
   "cells": [
     {
+      "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-42-Poincare-Conjecture-Lean.ipynb",
+      "cell_id": "397a501c",
+      "source": "DifferentialGeometry/Topology/ThreeManifold/Poincare.lean",
+      "source_kind": "external",
+      "pin": "qinz1yang/differential-geometry@7a48598d35109aa99d1cc678e2724c213cdf4ff3",
+      "sha256": "d4c8441788aa7e101fa2cafed792d08678f79ea6bc3ec53519a8a7e15f578ddc",
+      "note": "Lecture du module amont epingle ; empreinte calculee sur les octets effectivement lus."
+    },
+    {
       "notebook": "MyIA.AI.Notebooks/SymbolicAI/Lean/GOL/GOL-01-Regles-Vie-Lean.ipynb",
       "cell_id": "50dcfe8c",
       "source": "MyIA.AI.Notebooks/SymbolicAI/Lean/conway_lean/Conway/Life/Pillars.lean",
