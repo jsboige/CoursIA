@@ -5669,7 +5669,7 @@
    "body_lane": false
   },
   {
-   "name": "tests des modules modifies (scripts/**)",
+   "name": "tests des modules modifies (scripts/** et fichiers de test)",
    "argv": [
     "python",
     "scripts/ci/run_changed_module_tests.py",
@@ -5678,7 +5678,10 @@
    ],
    "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
    "paths": [
-    "scripts/**"
+    "scripts/**",
+    "**/tests/**",
+    "**/test_*.py",
+    "**/*_test.py"
    ],
    "blocking": true,
    "needs_base": true,
