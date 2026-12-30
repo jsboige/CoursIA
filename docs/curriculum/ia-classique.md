@@ -20,9 +20,9 @@ Algorithmes de recherche classique, satisfaction de contraintes (CSP), résoluti
 
 | Métrique | Valeur |
 |----------|--------|
-| Notebooks | 326 |
+| Notebooks | 327 |
 | PRODUCTION | 0 |
-| BETA | 326 |
+| BETA | 327 |
 | ALPHA | 0 |
 
 ## Search/Part1-Foundations (86 notebooks)
@@ -307,7 +307,7 @@ Algorithmes de recherche classique, satisfaction de contraintes (CSP), résoluti
 | 29 | [Frontières-13 — Audit de garanties d'approximation : le…](../../MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-13-Approximation-Guarantee-Audit-Python.ipynb) | BETA | Oui |
 | 30 | [Frontières-13 — Audit de garanties d'approximation : le…](../../MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-13-Approximation-Guarantee-Audit-Rust.ipynb) | BETA | Oui |
 
-## Sudoku (69 notebooks)
+## Sudoku (70 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
 |---|----------|----------|------------|
@@ -380,3 +380,4 @@ Algorithmes de recherche classique, satisfaction de contraintes (CSP), résoluti
 | 67 | [Sudoku-23 — AlexNot : le programme comme objet…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-23-AlexNot-ProgramSearch-Python.ipynb) | BETA | Oui |
 | 68 | [Sudoku-24 — AlexNot : la comparaison à grammaire égale](../../MyIA.AI.Notebooks/Sudoku/Sudoku-24-AlexNot-BudgetComparison-Python.ipynb) | BETA | Oui |
 | 69 | [Sudoku-25 — AlexNot : comparer à budget d’audits égal](../../MyIA.AI.Notebooks/Sudoku/Sudoku-25-AlexNot-EqualOracleBudget-Python.ipynb) | BETA | Oui |
+| 70 | [Sudoku-26 — Deux lectures de la difficulté, comparées…](../../MyIA.AI.Notebooks/Sudoku/Sudoku-26-DifficultyCalibration-Python.ipynb) | BETA | Oui |

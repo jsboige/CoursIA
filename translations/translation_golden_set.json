@@ -1647,7 +1647,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/projects/Vol-Ensemble-Conservative/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/projects/Vol-Ensemble-Conservative/README.en.md",
-   "sha1_fr": "b88da837ff9456b6c3b6e5fa3f6b2aa491fced9f",
+   "sha1_fr": "4fb8d6c96cff53fd3b38e37b6d6aeaa0e88c68db",
    "sha1_en": "21a7de934f98d95b3f637f54f6d4708c969c170c"
   },
   {
@@ -2068,6 +2068,20 @@
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean/Objective_en.lean",
    "sha1_fr": "a61ce29466a6a998928ecaa51b5b707ad2acb1dc",
    "sha1_en": "eaff4d0221f1486084534928cf059b18de9e5a14"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/compactness_lean/CompactnessLean/Basic.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/compactness_lean/CompactnessLean/Basic_en.lean",
+   "sha1_fr": "549772680c6f65068bf494646c4177da1eb3faac",
+   "sha1_en": "c18a62431f6ec6e2fb258345a4c86a15fea0a892"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/compactness_lean/CompactnessLean/Section3.lean",
+   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/compactness_lean/CompactnessLean/Section3_en.lean",
+   "sha1_fr": "cebefb1b48c264cf359914d48b7451e8b0a957b3",
+   "sha1_en": "a941c52bfb5cd9c5750e0ded69535e3b495214de"
   },
   {
    "kind": "notebook",
@@ -3443,8 +3457,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku.lean",
    "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku_en.lean",
-   "sha1_fr": "c6a2342fd33f6f99139611ccddbce659c2ed9c92",
-   "sha1_en": "0ddab1155e6e4bc61196bbfcedcd4083a453d168"
+   "sha1_fr": "763ee10fda8f4d4cb25a056eda40c5523aa1a3b8",
+   "sha1_en": "61e467322b580f638b17f9035c3f6e213fe81713"
   },
   {
    "kind": "lean",
@@ -3534,8 +3548,15 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Stalled.lean",
    "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/Stalled_en.lean",
-   "sha1_fr": "1cef51d5cfbc81efff3256f5062536ccf44c17a4",
-   "sha1_en": "142191e47022a700828c11e53a972fe29b63c57f"
+   "sha1_fr": "e447170210009973b041a8fc7857f615ac0e3ce1",
+   "sha1_en": "b0a5a22034bea14cbd6bb4f9f5459343f0c06e00"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/StalledUnique.lean",
+   "en": "MyIA.AI.Notebooks/Sudoku/sudoku_lean/Sudoku/StalledUnique_en.lean",
+   "sha1_fr": "3f7ca54934fa6386d87581d4e15cecec9cedc650",
+   "sha1_en": "bd6eec196bf95f011e8551f5f9e0c6a0c9294821"
   },
   {
    "kind": "lean",
@@ -3613,20 +3634,6 @@
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/calibration_lean/README.en.md",
    "sha1_fr": "6321c5799b10b1623bb4277a904cf658d8925ded",
    "sha1_en": "e020a7a78e278b9a1b26abd8596577c249b77818"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/compactness_lean/CompactnessLean/Basic.lean",
-   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/compactness_lean/CompactnessLean/Basic_en.lean",
-   "sha1_fr": "549772680c6f65068bf494646c4177da1eb3faac",
-   "sha1_en": "c18a62431f6ec6e2fb258345a4c86a15fea0a892"
-  },
-  {
-   "kind": "lean",
-   "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/compactness_lean/CompactnessLean/Section3.lean",
-   "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/compactness_lean/CompactnessLean/Section3_en.lean",
-   "sha1_fr": "cebefb1b48c264cf359914d48b7451e8b0a957b3",
-   "sha1_en": "a941c52bfb5cd9c5750e0ded69535e3b495214de"
   },
   {
    "kind": "lean",
@@ -3982,7 +3989,7 @@
  "counts": {
   "notebook": 29,
   "readme": 96,
-  "lean": 435
+  "lean": 436
  },
  "orphans_en": [
   "MyIA.AI.Notebooks/GameTheory/minimax_lean/Minimax.en.md",
