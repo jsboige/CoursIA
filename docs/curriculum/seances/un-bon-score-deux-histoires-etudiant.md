@@ -71,8 +71,9 @@ Ce que j'observe :
 ## 3. Deux tableaux, le même score (20 min)
 
 Huit lecteurs jugent une thèse, **avant** puis **après** une phrase qui
-change la confiance. On compte ceux qui passent de « tombe » à « tient ».
-Les 24 paires sont les mêmes pour A et pour B.
+change la confiance. On compte ceux qui passent de « tombe » à « tient » : ce
+nombre s'appelle le **score** du texte. Les 24 paires sont les mêmes pour A
+et pour B.
 
 **Tableau 1**
 
@@ -92,12 +93,17 @@ Les 24 paires sont les mêmes pour A et pour B.
 | tombe → tombe | 0 | 1 |
 | tient → tombe | 0 | 0 |
 
-Dans les deux tableaux, **A bat B sur 24 paires sur 24** : même score. Une
-**paire** est un tirage de lecture : chaque lecteur a un verdict avant et après
-pour chacune des 24 paires, et son verdict final est celui qui revient le plus
-souvent. « A bat B sur 24 paires sur 24 » veut dire que, sur chacune des 24
+Le score est **le même dans les deux tableaux : 8 pour A, 7 pour B**. Et dans
+les deux tableaux, **A bat B sur 24 paires sur 24** : sur chacune des 24
 paires, le nombre de lecteurs passés de « tombe » à « tient » est strictement
-plus grand pour A que pour B.
+plus grand pour A que pour B. Les tableaux donnent le total, pas le détail
+paire par paire.
+
+Une **paire** est un tirage de lecture : chaque lecteur a un verdict avant et
+après pour chacune des 24 paires, et son verdict final est celui qui revient
+le plus souvent — ici sans égalité possible, car sur ses 24 paires un lecteur
+donne toujours le même verdict. Le tableau classe les huit lecteurs selon ce
+verdict final.
 
 **Questions :**
 
@@ -124,18 +130,22 @@ Trois joueurs répondent à des questions **oui / non**.
 - **Joueur 2 — le mot tiré** : au début de chaque reprise, il tire un mot et
   s'y tient pendant toute cette reprise.
 - **Joueur 3 — le joueur sans mot** : il n'a pas de mot. À chaque question, il
-  choisit au hasard un mot parmi ceux qui restent compatibles avec ses
-  réponses précédentes, puis il répond comme ce mot ; il reste donc toujours
-  compatible avec au moins un mot.
+  choisit au hasard (tous autant) un mot parmi ceux qui restent compatibles
+  avec ses réponses précédentes, puis il répond comme ce mot ; il ne garde
+  pas ce mot pour la question suivante, et il reste donc toujours compatible
+  avec au moins un mot.
 
 Une **reprise** est une série de questions posées à la suite. On en fait
 plusieurs : rien n'interdit de poser à nouveau une question déjà posée à une
-reprise précédente.
+reprise précédente. Au début de chaque reprise, le joueur 3 repart des mots
+tous : ce qu'il a répondu dans la reprise précédente ne le contraint plus.
 
-Matériel : 8 mots écrits sur des fiches, 6 questions.
+Matériel : 8 mots écrits sur des fiches, 6 questions — en trois reprises de
+deux questions, dont une question reposée à chaque reprise.
 
-**Votre travail : trouver un test qui distingue ces joueurs.** Une question
-est un test si sa réponse dépend du joueur.
+**Votre travail : trouver un test qui distingue ces joueurs.** Un test est une
+question qui ne peut pas donner la même réponse aux trois joueurs : s'il
+élimine ne serait-ce qu'un joueur, c'est déjà un test.
 
 Testez, notez, et dites quel test vous retenez (ou pourquoi il n'existe pas) :
 

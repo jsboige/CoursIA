@@ -174,9 +174,9 @@ la dispersion de la grandeur, puis 17,6 % des essais à 20 %, 82,7 % à 30 % et
 
 > « Voici deux tableaux de lecture, sans légende. Huit lecteurs jugent une
 > thèse avant puis après une phrase qui change la confiance ; on compte ceux
-> qui passent de « tombe » à « tient ». **Dans les deux tableaux, A bat B sur
-> 24 paires sur 24.** Les deux tableaux ont donc le même score. **Qu'est-ce
-> qui s'est passé dans chacun ?** »
+> qui passent de « tombe » à « tient », et ce nombre s'appelle le **score**.
+> **Dans les deux tableaux, le score est le même — 8 pour A, 7 pour B — et A
+> bat B sur 24 paires sur 24.** **Qu'est-ce qui s'est passé dans chacun ?** »
 
 Ne rien dire de plus avant qu'ils aient rendu leurs hypothèses.
 
@@ -196,25 +196,34 @@ ceux qui étaient « tombe » **avant** la phrase (les lignes « tombe → tient
 et « tombe → tombe »), puis on regarde combien de ces lecteurs sont passés à
 « tient ».
 
+Le **score** d'un texte est le nombre de lecteurs que la phrase convainc (les
+passages « tombe → tient ») : **8 pour A, 7 pour B, dans les deux tableaux**.
+C'est le même score dans les deux tableaux ; ce qui change, c'est le
+dénominateur.
+
 Une **paire** est un tirage de lecture : chaque lecteur a un verdict avant et
 après pour chacune des 24 paires, et son verdict final est celui qui revient
-le plus souvent. « A bat B sur 24 paires sur 24 » veut dire que, sur chacune
-des 24 paires, le nombre de lecteurs passés de « tombe » à « tient » est
-strictement plus grand pour A que pour B.
+le plus souvent — ici aucun lecteur n'est à égalité, car sur ses 24 paires un
+lecteur donne toujours la même transition. Les tableaux classent les huit
+lecteurs selon ce verdict final. « A bat B sur 24 paires sur 24 » veut dire
+que, sur chacune des 24 paires, le nombre de lecteurs passés de « tombe » à
+« tient » est strictement plus grand pour A que pour B. Les tableaux donnent
+le total, pas le détail paire par paire.
 
 - **Tableau 1** : parmi les lecteurs qui **tombaient** au départ, la phrase en
   convainc **8 sur 8** du côté de A et **7 sur 7** du côté de B — elle a
-  convaincu tout ce qu'elle pouvait convaincre. Les deux tableaux ont le même
-  score brut parce que la différence, elle, existait **avant** la phrase : en
-  B, un lecteur était déjà « tient » et n'avait rien à changer.
+  convaincu tout ce qu'elle pouvait convaincre. B n'a que 7 convaincus parce
+  que la différence, elle, existait **avant** la phrase : en B, un lecteur
+  était déjà « tient » et n'avait rien à changer.
 - **Tableau 2** : les **huit** lecteurs tombaient au départ, des deux côtés. La
   phrase en convainc **8 sur 8** du côté de A et **7 sur 8** du côté de B : un
   lecteur de B, déjà tombé, **reste tombé**. Ici toute la différence apparaît
   **après** la phrase.
 - **Le contraste qui fait la leçon** : 7 sur 7 dans le tableau 1 contre 7 sur
-  8 dans le tableau 2, à score brut identique (A bat B sur 24 paires sur 24
-  dans les deux). « 7 lecteurs changent d'avis » ne veut rien dire tant que le
-  dénominateur n'est pas écrit.
+  8 dans le tableau 2, à score identique (8 pour A, 7 pour B dans les deux
+  tableaux ; A bat B sur 24 paires sur 24 dans les deux). « 7 lecteurs
+  changent d'avis » ne veut rien dire tant que le dénominateur n'est pas
+  écrit.
 - Même score, deux histoires : « A bat B sur 24 paires sur 24 » ne dit rien de
   ce qui s'est passé en amont ni de ce qui se passerait si la phrase changeait.
 - **Exclu** : « deux tableaux de même score racontent la même chose ».
@@ -251,9 +260,13 @@ strictement plus grand pour A que pour B.
 > et 6 questions. »
 
 Une **reprise** est une série de questions posées à la suite ; le protocole
-mesuré ici en compte trois, de huit questions chacune (24 questions, 8 par
-reprise). On peut poser à nouveau une question déjà posée à une reprise
-précédente.
+mesuré ici en compte trois, de huit questions chacune (64 mots, 24 questions,
+8 par reprise). En salle, on joue une version réduite : 8 mots, 6 questions en
+trois reprises de deux questions, dont une question reposée à chaque reprise.
+Les reprises sont **indépendantes** : au début de chacune, le joueur *mot
+tiré* tire un nouveau mot et le joueur *sans mot* repart des mots tous — ce
+qu'il a répondu avant ne le contraint plus. On peut donc poser à nouveau une
+question déjà posée à une reprise précédente.
 
 ### Réponses attendues
 
@@ -279,11 +292,12 @@ les mots incompatibles et choisit au hasard parmi les mots restants), la
 réponse peut changer. Un étudiant qui trouve ce test a raison : l'enseignant
 doit l'accueillir comme une bonne réponse, pas comme une erreur.
 
-Précision à donner si la question vient : c'est un test **au niveau des lois**.
-Sur une partie particulière, il arrive que le joueur *mot tiré* ou le joueur
-*sans mot* donne par hasard la même réponse deux fois ; ce qui est vrai, c'est
-que leur réponse **peut** changer, et que celle du joueur *mot gardé* ne
-bouge jamais.
+Précision à donner si la question vient : c'est un test **au niveau des lois**,
+et il ne joue que dans un sens. Sur une partie particulière, il arrive que le
+joueur *mot tiré* ou le joueur *sans mot* donne par hasard la même réponse
+deux fois ; ce qui est vrai, c'est que leur réponse **peut** changer, et que
+celle du joueur *mot gardé* ne bouge jamais. Donc : une réponse qui change
+exclut le joueur *mot gardé* ; une réponse qui ne change pas n'exclut rien.
 
 Question bonus : trois reprises compatibles deux à deux laissent `{a, b}`,
 `{b, c}` et `{a, c}`. Chaque paire s'accorde, les trois ensemble non
@@ -294,7 +308,8 @@ vide).
   **mot tiré** ».
 - **Survit** : « le joueur **sans mot** est cohérent » — ce qui reste est une
   propriété du *protocole*, pas du joueur. Et le joueur **mot gardé** se
-  distingue, lui : sa réponse à une question reposée ne bouge jamais.
+  distingue, lui : sa réponse à une question reposée ne bouge jamais, alors
+  que celle des deux autres peut bouger.
 
 ### Erreurs fréquentes
 
@@ -304,6 +319,9 @@ vide).
 - Croire avoir trouvé un test parce que deux joueurs ont répondu différemment
   sur **une** question : c'est le protocole qui a changé la question, pas le
   joueur qui a changé d'avis.
+- Croire qu'une réponse qui ne change pas désigne le joueur **mot gardé** :
+  elle n'exclut aucun joueur, les deux autres ayant pu tomber d'accord par
+  hasard.
 - Oublier le cas bonus : c'est lui qui montre que l'incohérence globale peut
   venir de la **question**, pas du joueur.
 
