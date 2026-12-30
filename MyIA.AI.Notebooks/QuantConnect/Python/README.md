@@ -58,7 +58,7 @@ Cette chronologie reste utile pour les nouvelles et les modèles appris. Une dé
 | 13 | [Modèles alpha](QC-Py-13-Alpha-Models-Python.ipynb) | Composer des signaux dans l'Alpha Framework et les combiner. | Après 12. | Recherche d'alphas en 26b. |
 | 14 | [Construction de portefeuille et exécution](QC-Py-14-Portfolio-Construction-Execution-Python.ipynb) | Passer du poids cible à l'ordre exécuté. | Après 13. | Liquidité et coûts en 14b. |
 | 15 | [Optimisation de paramètres](QC-Py-15-Parameter-Optimization-Python.ipynb) | Optimiser une grille sans se raconter d'histoire : walk-forward et hors-échantillon. | Après 14. | Multiplication des tests en 12b. |
-| 16 | [Données alternatives](QC-Py-16-Alternative-Data-Python.ipynb) | Brancher des données alternatives, du sentiment et des fondamentaux. | Après 15. | Texte en signal en 17. |
+| 16 | [Données alternatives](QC-Py-16-Alternative-Data-Python.ipynb) · [jumeau C#](QC-Py-16-Alternative-Data-CSharp.ipynb) | Brancher des données alternatives, du sentiment et des fondamentaux. | Après 15. | Texte en signal en 17. |
 | 17 | [Analyse de sentiment](QC-Py-17-Sentiment-Analysis-Python.ipynb) | Transformer un texte en signal mesurable. | Après 16 ; notions de NLP. | Sentiment financier en Cloud-01. |
 | 18 | [Ingénierie de features](QC-Py-18-ML-Features-Engineering-Python.ipynb) | Fabriquer des features qui ne fuient pas le futur. | Après 17 ; bases de scikit-learn. | Fuite temporelle en 20. |
 | 19 | [Classification supervisée](QC-Py-19-ML-Supervised-Classification-Python.ipynb) | Classer, produire des signaux d'achat et de vente, valider en walk-forward. | Après 18. | [Aperçu](#aperçu--le-trading-quantitatif-en-images) figure 19. |
