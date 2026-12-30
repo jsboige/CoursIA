@@ -143,8 +143,8 @@ from ict import reaction_diffusion as RD
 from ict import sensitivity as SE
 from ict import spectral as SP
 from ict import strategic_morphodynamics as SM
-from ict.adjonction_saillance_pregnance import CouplingConfig, couple_engagement
-from ict.salience_valence_dissociation import partial_spearman
+from .adjonction_saillance_pregnance import CouplingConfig, couple_engagement
+from .salience_valence_dissociation import partial_spearman
 
 __all__ = [
     "ARMS",
