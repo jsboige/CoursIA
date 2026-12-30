@@ -431,10 +431,34 @@ guards:
     # du 27/12 sur `scripts/lean/attest_local_build.py` : 15 fichiers lies
     # (dont `scripts/tests/test_attest_local_build_pivots.py`), 9,5 s de
     # pytest, 8 tests rouges a la tete de #35110 -- la PR aurait ete rouge.
-    name: "tests des modules modifies (scripts/**)"
+    #
+    # Lot 2 (28/12, proposition du point 1 de la mission c0443) : deux classes
+    # restaient hors du garde.
+    #
+    # (a) Une FICHE DE REGISTRE invalide : l'organe ne regardait que les
+    #     modules Python, donc un registre modifie (`.yaml`, `.json`) ne
+    #     selectionnait aucun temoin. Mesure du 28/12 sur
+    #     `scripts/ci/fast_lane_registry.d/tranche61.yaml` : 8 fichiers lies
+    #     par la regle de citation, qui chargent le registre et lisent ses
+    #     tranches -- un registre casse les rougit.
+    # (b) Un FICHIER DE TEST ajoute hors de `scripts/**` : #35157 (arrrete
+    #     avant fusion le 27/12) ajoutait
+    #     `MyIA.AI.Notebooks/Search/Part4-Metaheuristics/test_mgs_tsp_core.py`
+    #     -- la jambe `Scripts Tests (CPU)` ne rejoue pas les PR en mode lot et
+    #     le chemin n'etait pas dans ses `paths` : rien ne jouait le fichier
+    #     avant sa fusion. Les `paths` du garde couvrent donc les fichiers de
+    #     test du depot, ou qu'ils vivent.
+    #
+    # Phase de COLLECTE d'abord (`pytest --collect-only` sur les seuls fichiers
+    # selectionnes) : un import oublie ou un chemin d'API deplace (#35189) est
+    # un echec de collecte, nomme comme tel, et les tests ne sont pas joues.
+    # Une collecte generale des suites ne rentre pas dans le budget : mesure du
+    # 28/12, `scripts/tests` + `scripts/ci/tests` = 25 431 tests collectes en
+    # 188 s ; la collecte des fichiers selectionnes coute quelques secondes.
+    name: "tests des modules modifies (scripts/** et fichiers de test)"
     argv: ["python", "scripts/ci/run_changed_module_tests.py", "--base", "{base_ref}"]
     source: "native"
-    paths: ["scripts/**"]
+    paths: ["scripts/**", "**/tests/**", "**/test_*.py", "**/*_test.py"]
     blocking: true
     needs_base: true
     absorbed: true
