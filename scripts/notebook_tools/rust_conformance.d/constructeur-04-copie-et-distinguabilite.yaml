@@ -68,3 +68,19 @@
         python: {cell: 12, pattern: 'distinguer \|0> et \|\+\> : s = 0\.707107 \| succès optimal ([0-9.]+)', transform: float}
         csharp: {cell: 12, pattern: 'distinguer \|0> et \|\+\> : s = 0\.707107 \| succès optimal ([0-9.]+)', transform: float}
         rust: {cell: 12, pattern: 'distinguer \|0> et \|\+\> : s = 0\.707107 \| succès optimal ([0-9.]+)', transform: float}
+    - id: diagonale_mesures
+      description: "Marges, corrélations ZZ et XX des trois états de même diagonale, puis copie par le CNOT"
+      reference: python
+      tolerance: 0
+      sides:
+        python: {cell: 17, pattern: 'Phi\+ \| marges \(0\.500000, 0\.000000, 0\.000000, 0\.500000\) \| ZZ = 1\.000000 \| XX = 1\.000000 \| ZZ de la copie = 0\.000000 \| XX de la copie = 0\.000000 \| fidélité de la copie = 0\.250000\r?\nPhi- \|[^\n]*\r?\nmelange 00/11 \|[^\n]*', transform: text_lf}
+        csharp: {cell: 17, pattern: 'Phi\+ \| marges \(0\.500000, 0\.000000, 0\.000000, 0\.500000\) \| ZZ = 1\.000000 \| XX = 1\.000000 \| ZZ de la copie = 0\.000000 \| XX de la copie = 0\.000000 \| fidélité de la copie = 0\.250000\r?\nPhi- \|[^\n]*\r?\nmelange 00/11 \|[^\n]*', transform: text_lf}
+        rust: {cell: 17, pattern: 'Phi\+ \| marges \(0\.500000, 0\.000000, 0\.000000, 0\.500000\) \| ZZ = 1\.000000 \| XX = 1\.000000 \| ZZ de la copie = 0\.000000 \| XX de la copie = 0\.000000 \| fidélité de la copie = 0\.250000\r?\nPhi- \|[^\n]*\r?\nmelange 00/11 \|[^\n]*', transform: text_lf}
+    - id: diagonale_xx_phi_moins
+      description: "Corrélation XX de l'état Phi- : seule XX sépare les trois états de même diagonale"
+      reference: python
+      tolerance: 0.000000001
+      sides:
+        python: {cell: 17, pattern: 'Phi- \|[^\n]* \| XX = (-?[0-9.]+) \|', transform: float}
+        csharp: {cell: 17, pattern: 'Phi- \|[^\n]* \| XX = (-?[0-9.]+) \|', transform: float}
+        rust: {cell: 17, pattern: 'Phi- \|[^\n]* \| XX = (-?[0-9.]+) \|', transform: float}
