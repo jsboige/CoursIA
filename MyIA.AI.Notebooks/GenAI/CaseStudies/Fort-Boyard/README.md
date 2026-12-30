@@ -41,7 +41,7 @@ Aucun carnet de cette série ne porte de palier lettré : le parcours principal 
 
 - les **exemples guidés** — personnaliser les personnages du duel, une terminaison avec détection de renoncement, un système de score — donnent des variantes directement réutilisables ;
 - les **exercices non résolus** — duel au protocole binaire, terminaison sur question répétée, mesure de la concision des indices — reprennent chacun une stratégie du duel ;
-- le carnet jumeau [CaseStudy-04-fort-boyard-Python_en](CaseStudy-04-fort-boyard-Python_en.ipynb) en donne la version anglaise.
+- le carnet jumeau [CaseStudy-04-fort-boyard-Python_en](CaseStudy-04-fort-boyard-Python_en.ipynb) · [jumeau C#](CaseStudy-04-fort-boyard-Python_en-CSharp.ipynb) en donne la version anglaise.
 
 La série qui possède l'organe de l'orchestration d'agents est [SemanticKernel](../../SemanticKernel/README.md) : ce cas d'usage en est une application, pas le cours.
 
