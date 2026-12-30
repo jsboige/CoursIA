@@ -236,5 +236,179 @@ theorem pas_de_zero_reel_si_discriminant_negatif {a b c : ℝ} (ha : a ≠ 0)
     linear_combination 4 * a * hx
   nlinarith [sq_nonneg (2 * a * x + b), hkey, hd]
 
+/-! ### 4.16 — Factorisation d'un polynôme sur `ℝ` (existence)
+
+Tout polynôme à coefficients réels non constant se factorise en facteurs
+linéaires et quadratiques `X² + bX + c` de discriminant négatif. La preuve
+suit Axler : un zéro complexe `z` non réel fournit, avec son conjugué, le
+facteur quadratique réel `X² - 2(Re z) X + ‖z‖²`, qui divise `p` ; le
+reste de la division, de degré `< 2`, s'annule en `z` et en `star z`
+(distincts), donc est nul par 4.8. Induction forte sur le degré. L'unicité
+de 4.16 (via 4.13) est différée. -/
+
+/-- Le facteur quadratique réel attaché à un zéro complexe `z` : en forme
+`X² + bX + c`, son discriminant est `-4 (Im z)² < 0` si `Im z ≠ 0`. -/
+theorem quad_form (z : ℂ) :
+    X ^ 2 - C (2 * z.re) * X + C (Complex.normSq z)
+      = X ^ 2 + C (-(2 * z.re)) * X + C (Complex.normSq z) := by
+  rw [sub_eq_add_neg, map_neg, neg_mul]
+
+/-- Le facteur quadratique réel s'annule en `z` (et, par symétrie, en
+`star z`). -/
+theorem eval_quad_zero (z : ℂ) :
+    ((X ^ 2 - C (2 * z.re) * X + C (Complex.normSq z)).map Complex.ofRealHom).eval z = 0 := by
+  rw [eval_map]
+  simp only [eval₂_sub, eval₂_add, eval₂_mul, eval₂_pow, eval₂_X, eval₂_C]
+  have hhom : ∀ x : ℝ, Complex.ofRealHom x = (x : ℂ) := fun _ => rfl
+  apply Complex.ext <;>
+    simp only [pow_two, Complex.add_re, Complex.sub_re, Complex.mul_re, Complex.mul_im,
+      hhom, Complex.ofReal_re, Complex.ofReal_im, Complex.normSq_apply,
+      Complex.add_im, Complex.sub_im, Complex.zero_re, Complex.zero_im] <;>
+    ring
+
+/-- **Axler 4.16, pas quadratique** : si `z` non réel est un zéro de `p`
+vu dans `ℂ[X]`, le facteur quadratique réel `X² - 2(Re z) X + ‖z‖²`
+divise `p` dans `ℝ[X]`. -/
+theorem dvd_quad_si_zero_non_reel (p : Polynomial ℝ) {z : ℂ}
+    (hz : IsRoot (p.map Complex.ofRealHom) z) (hzi : z.im ≠ 0) :
+    (X ^ 2 - C (2 * z.re) * X + C (Complex.normSq z)) ∣ p := by
+  set Q : Polynomial ℝ := X ^ 2 - C (2 * z.re) * X + C (Complex.normSq z) with hQ
+  have hQdeg : Q.natDegree = 2 := by
+    rw [hQ]; compute_degree!
+  obtain ⟨q, r, hdiv, hr⟩ := division_existence p Q (by rw [hQdeg]; norm_num)
+  have hmap : (p.map Complex.ofRealHom)
+      = (q.map Complex.ofRealHom) * (Q.map Complex.ofRealHom) + r.map Complex.ofRealHom := by
+    rw [hdiv]; simp
+  have hrdeg : (r.map Complex.ofRealHom).natDegree ≤ 1 := by
+    have hle : (r.map Complex.ofRealHom).natDegree ≤ r.natDegree := natDegree_map_le
+    omega
+  have hrz : IsRoot (r.map Complex.ofRealHom) z := by
+    rw [IsRoot.def] at hz ⊢
+    have hq := congrArg (fun s : Polynomial ℂ => s.eval z) hmap
+    rw [hQ] at hq
+    simp only [eval_add, eval_mul, eval_quad_zero] at hq
+    linear_combination -hq + hz
+  have hstar : IsRoot (p.map Complex.ofRealHom) (star z) := by
+    apply zero_conjugue_est_zero _ _ hz
+    intro n
+    simp
+  have hrst : IsRoot (r.map Complex.ofRealHom) (star z) := by
+    rw [IsRoot.def] at hstar ⊢
+    have hq := congrArg (fun s : Polynomial ℂ => s.eval (star z)) hmap
+    have hstarquad : (Q.map Complex.ofRealHom).eval (star z) = 0 := by
+      rw [hQ]
+      simpa [Complex.normSq_apply] using eval_quad_zero (star z)
+    simp only [eval_add, eval_mul, hstarquad] at hq
+    linear_combination -hq + hstar
+  have hne : star z ≠ z := by
+    intro h
+    have h2 := congrArg Complex.im h
+    simp only [Complex.star_def, Complex.conj_im] at h2
+    have h0 : z.im = 0 := by linarith
+    exact hzi h0
+  have hr0 : r.map Complex.ofRealHom = 0 := by
+    by_contra hrne
+    have hmem : ({z, star z} : Finset ℂ) ⊆ (r.map Complex.ofRealHom).roots.toFinset := by
+      intro x hx
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+      rcases hx with rfl | rfl
+      · exact Multiset.mem_toFinset.mpr ((Polynomial.mem_roots hrne).mpr hrz)
+      · exact Multiset.mem_toFinset.mpr ((Polynomial.mem_roots hrne).mpr hrst)
+    have hcard : (2 : ℕ) ≤ Multiset.card (r.map Complex.ofRealHom).roots :=
+      le_trans (le_trans (Finset.card_pair hne.symm).ge (Finset.card_le_card hmem))
+        (Multiset.toFinset_card_le _)
+    have := card_roots' (r.map Complex.ofRealHom)
+    omega
+  have hr_eq : r = 0 := by
+    have hinj : Function.Injective (Polynomial.map Complex.ofRealHom) :=
+      Polynomial.map_injective Complex.ofRealHom Complex.ofReal_injective
+    exact hinj (by rw [hr0]; simp)
+  refine ⟨q, ?_⟩
+  rw [hdiv, hr_eq, add_zero, mul_comm]
+
+/-- **Axler 4.16** (existence) : tout polynôme à coefficients réels non
+constant se factorise en `a` fois un produit de facteurs linéaires
+`X - r` et de quadratiques `X² + bX + c` de discriminant `b² - 4c < 0`.
+Induction forte sur `natDegree` ; voir le commentaire de section. -/
+theorem factorisation_reelle_existence (p : Polynomial ℝ) (hp : p ≠ 0)
+    (_hpdeg : p.degree ≠ 0) :
+    ∃ (a : ℝ) (rs : List ℝ) (qs : List (ℝ × ℝ)),
+      p = C a * (rs.map fun r => X - C r).prod
+        * (qs.map fun bc => X ^ 2 + C bc.1 * X + C bc.2).prod
+      ∧ ∀ bc ∈ qs, bc.1 ^ 2 - 4 * bc.2 < 0 := by
+  have key : ∀ n : ℕ, ∀ q : Polynomial ℝ, q ≠ 0 → q.natDegree ≤ n →
+      ∃ (a : ℝ) (rs : List ℝ) (qs : List (ℝ × ℝ)),
+        q = C a * (rs.map fun r => X - C r).prod
+          * (qs.map fun bc => X ^ 2 + C bc.1 * X + C bc.2).prod
+        ∧ ∀ bc ∈ qs, bc.1 ^ 2 - 4 * bc.2 < 0 := by
+    intro n
+    induction n using Nat.strong_induction_on with
+    | _ n ih =>
+      intro q hq hqn
+      by_cases h0 : q.natDegree = 0
+      · refine ⟨q.coeff 0, [], [], ?_, ?_⟩
+        · rw [eq_C_of_natDegree_eq_zero h0]
+          simp
+        · intro bc hbc; simp at hbc
+      · have hdeg0 : q.degree ≠ 0 := by
+          intro h
+          apply h0
+          have h' := Polynomial.degree_eq_natDegree hq
+          rw [h] at h'
+          simpa using h'.symm
+        obtain ⟨z, hz⟩ := zero_complexe_existe (q.map Complex.ofRealHom) (by
+          rw [degree_map_eq_of_injective Complex.ofReal_injective]
+          exact hdeg0)
+        by_cases hreal : ∃ r : ℝ, z = (r : ℂ)
+        · obtain ⟨r, rfl⟩ := hreal
+          have hroot : IsRoot q r := by
+            rw [IsRoot.def] at hz ⊢
+            have h : q.eval₂ Complex.ofRealHom (Complex.ofRealHom r) = 0 := by
+              rw [← eval_map]; exact hz
+            rw [Polynomial.eval₂_at_apply] at h
+            exact Complex.ofReal_injective h
+          obtain ⟨s, hs⟩ := dvd_iff_isRoot.mpr hroot
+          have hsne : s ≠ 0 := by
+            intro h; rw [h, mul_zero] at hs; exact hq hs
+          have hsdeg : (X - C r).natDegree = 1 := natDegree_X_sub_C r
+          have hfacne : (X - C r) ≠ 0 := by
+            intro h; rw [h] at hsdeg; simp at hsdeg
+          have hqdeg : q.natDegree = s.natDegree + 1 := by
+            rw [hs, natDegree_mul hfacne hsne, hsdeg]
+            omega
+          obtain ⟨a, rs, qs, hfac, hdisc⟩ := ih s.natDegree (by omega) s hsne (by omega)
+          refine ⟨a, r :: rs, qs, ?_, hdisc⟩
+          rw [hs, hfac, List.map_cons, List.prod_cons]
+          ring
+        · push Not at hreal
+          have hzi : z.im ≠ 0 := by
+            intro him
+            apply hreal (z.re)
+            apply Complex.ext <;> simp [him]
+          have hdvd := dvd_quad_si_zero_non_reel q hz hzi
+          obtain ⟨s, hs⟩ := hdvd
+          have hqdeg : (X ^ 2 - C (2 * z.re) * X + C (Complex.normSq z)).natDegree = 2 := by
+            compute_degree!
+          have hfacne : (X ^ 2 - C (2 * z.re) * X + C (Complex.normSq z)) ≠ 0 := by
+            intro h; rw [h] at hqdeg; simp at hqdeg
+          have hsne : s ≠ 0 := by
+            intro h; rw [h, mul_zero] at hs; exact hq hs
+          have hqdeg2 : q.natDegree = s.natDegree + 2 := by
+            rw [hs, natDegree_mul hfacne hsne, hqdeg]
+            omega
+          obtain ⟨a, rs, qs, hfac, hdisc⟩ := ih s.natDegree (by omega) s hsne (by omega)
+          refine ⟨a, rs, qs ++ [(-(2 * z.re), Complex.normSq z)], ?_, ?_⟩
+          · rw [hs, hfac, List.map_append, List.prod_append, List.map_cons, List.prod_cons,
+              List.map_nil, List.prod_nil, mul_one, quad_form]
+            ring
+          · intro bc hbc
+            simp only [List.mem_append, List.mem_singleton] at hbc
+            rcases hbc with hbc | rfl
+            · exact hdisc bc hbc
+            · simp [Complex.normSq_apply]
+              have hpos : 0 < z.im ^ 2 := sq_pos_of_ne_zero hzi
+              nlinarith
+  exact key p.natDegree p hp le_rfl
+
 end
 end Linear
