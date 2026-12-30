@@ -585,6 +585,28 @@ def test_job_bloque_est_lu_et_ne_recoit_aucune_commande(tmp_path):
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 CITED_PATH = re.compile(r"(?:MyIA\.AI\.Notebooks|scripts|docs)/[A-Za-z0-9_./+-]+")
+CITED_RELATIVE = re.compile(
+    r"[A-Za-z0-9_.-]+/[A-Za-z0-9_./+-]*\.(?:md|json|py|ps1|ipynb|txt|yml|yaml|cfg|toml)"
+)
+
+
+def _cited_paths(text: str) -> set[str]:
+    """Les chemins cites par un texte, sans les doublons de suffixe.
+
+    Le chemin a prefixe de depot (`MyIA.AI.Notebooks/...`, `scripts/...`,
+    `docs/...`) est prioritaire : une sous-chaine du meme chemin relevee par
+    la forme relative ne se resout pas depuis la racine, elle est donc
+    ecartee. Les chemins absolus (Windows, POSIX) et les outils locaux sans
+    barre oblique restent hors perimetre : ils ne sont pas des chemins du
+    depot.
+    """
+    prefixes = list(CITED_PATH.finditer(text))
+    cites = {match.group(0).rstrip(".") for match in prefixes}
+    for match in CITED_RELATIVE.finditer(text):
+        if any(match.start() < p.end() and p.start() < match.end() for p in prefixes):
+            continue
+        cites.add(match.group(0).rstrip("."))
+    return cites
 
 
 def test_les_sources_citees_par_les_jobs_se_resolvent_ou_nominent_leur_pr():
@@ -599,14 +621,23 @@ def test_les_sources_citees_par_les_jobs_se_resolvent_ou_nominent_leur_pr():
 
     Regle : une source citee doit **se resoudre** dans le depot ; si elle
     n'existe pas encore, le job doit nommer la PR qui l'apporte.
+
+    Perimetre (borne, et dit) : la garde lit **toutes les valeurs texte** du
+    job — pas seulement `source`, `note` et `blocked` : une citation dans
+    `cmd` l'echappait. Elle couvre les chemins a prefixe de depot et les
+    chemins relatifs termines par une extension connue ; un chemin absolu
+    (machine) ou un outil local sans barre oblique n'est pas un chemin du
+    depot et reste hors perimetre.
     """
     jobs_path = REPO_ROOT / "scripts" / "coordination" / "gpu_jobs.json"
     payload = json.loads(jobs_path.read_text(encoding="utf-8"))
     jobs = payload["jobs"] if isinstance(payload, dict) else payload
 
     for job in jobs:
-        text = " ".join(str(job.get(key, "")) for key in ("source", "note", "blocked"))
-        for path in sorted({p.rstrip(".") for p in CITED_PATH.findall(text)}):
+        text = " ".join(
+            str(value) for value in job.values() if isinstance(value, str)
+        )
+        for path in sorted(_cited_paths(text)):
             if (REPO_ROOT / path).exists():
                 continue
             assert re.search(r"PR #\d+", text), (
