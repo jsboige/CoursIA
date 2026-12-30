@@ -24,8 +24,13 @@ jpype1>=1.4              # pont Java vers Tweety (Lean-03b) ; demande un JDK
 lean-interact>=0.11
 
 # LeanDojo v2 (Lean-10b) : pile lourde (torch, ray), Linux ou WSL, Python 3.11+.
-# A installer a part :
-#   pip install lean-dojo-v2==1.0.9
+# Le carnet annonce lean-dojo-v2==1.0.9 et pantograph==0.3.15 ; pantograph est le
+# serveur RPC Lean que le carnet pilote (from pantograph.server import Server) et il
+# exige un binaire `lean` d'elan sur le PATH. Le marqueur système les saute sous
+# Windows et macOS au lieu de faire échouer l'installation de la série (#35420) ;
+# sous Linux, `pip install -r` les installe avec le reste, ce qui reste lourd.
+lean-dojo-v2==1.0.9; sys_platform == "linux"
+pantograph==0.3.15; sys_platform == "linux"
 
 # Visualization
 matplotlib>=3.7.0

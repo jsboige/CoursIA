@@ -1,0 +1,16 @@
+# Clips — dépendances Python de la sous-série CLIPS (issues #31476 et #35420)
+#
+# Fichier dédié à la sous-série : CLIPS-01 et CLIPS-02 tournent sur le noyau
+# `clipspy-31476` (Python 3.13.14) et importent le module `clips`, fourni par
+# clipspy. Le paquet n'est déclaré nulle part ailleurs dans le dépôt : il reste ici
+# plutôt que dans un fichier partagé pour que la dépendance au moteur CLIPS ne
+# s'impose pas aux autres sous-séries de SymbolicAI.
+#
+# FuzzyCLIPS n'est pas un paquet Python : il est vendu dans le dossier de la série
+# (fuzzy.clp, source MIT de dmeoli/FuzzyCLIPS @ 94e9493) et chargé par le carnet.
+#
+# Installation :
+#   pip install -r requirements.txt
+#
+# Version : clipspy 1.0.6, version annoncée au README de la série.
+clipspy==1.0.6

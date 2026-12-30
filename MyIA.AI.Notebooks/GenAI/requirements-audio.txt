@@ -29,6 +29,13 @@ audiocraft>=1.3.0; python_version < "3.13"
 # --- Separation de sources ---
 demucs>=4.0.1                # Meta Demucs v4 (SOTA source separation)
 
+# --- Modèles et orchestration vocale (importés par les carnets Audio, #35420) ---
+speechbrain                  # Audio-06-2 : vocodeur HiFi-GAN (import speechbrain, 1.1.1 mesurée)
+audio-separator              # Audio-04-21 : registres MDX23C et BS-RoFormer (import audio_separator)
+pipecat-ai                   # Audio-03-4 : orchestration vocale temps réel (import pipecat, 1.16.0 mesurée)
+# basic-pitch n'est pas ici : Audio-04-18 demande un environnement Python 3.11 dédié
+# et l'extra onnx ; son fichier est requirements-audio-basic-pitch.txt, a la racine de GenAI.
+
 # --- Utilitaires ---
 websockets>=12.0             # OpenAI Realtime API (WebSocket)
 resemblyzer>=0.1.3           # Speaker verification / embeddings

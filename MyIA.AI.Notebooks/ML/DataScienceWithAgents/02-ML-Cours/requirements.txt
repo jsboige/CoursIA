@@ -34,3 +34,10 @@ dice-ml
 # MLC-15-Donnee-Comme-Responsabilite-Python
 # pins mesurees sous py3.13 (PR #18247) : diffprivlib 0.6.6 exige scipy 1.14.1 + scikit-learn 1.5.2 (pins ci-dessus)
 diffprivlib==0.6.6
+
+# MLC-05d-Derive-Distribution-Deploiement-Python (from alibi_detect.cd import
+# KSDrift, ClassifierDrift, MMDDrift). Le carnet tourne dans le noyau coursia-drift
+# (Python 3.11) et non python3 (3.13) : aucun marqueur n'est posé ici, la
+# compatibilité 3.13 n'ayant pas été mesurée, et il cite la version 0.13 dans ses
+# sources sans la fixer.
+alibi-detect

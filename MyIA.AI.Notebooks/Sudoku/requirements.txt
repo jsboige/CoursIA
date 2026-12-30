@@ -41,3 +41,9 @@ openai>=1.0
 
 # Jupyter
 papermill>=2.4
+
+# Statistiques (Sudoku-18b C#, appelé depuis C# par Python.NET)
+# Le carnet C# importe statsmodels.stats.multitest (multipletests, correction de Holm)
+# par Py.Import ; la version mesurée dans ses sorties est 0.15.0. NumPy et SciPy, lus
+# par le même pont, sont déjà déclarés plus haut.
+statsmodels>=0.15

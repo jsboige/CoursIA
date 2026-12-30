@@ -99,6 +99,14 @@ pyfolio>=0.9.2
 arch>=6.1.0  # GARCH models for volatility baseline tests
 
 # ===============================
+# Modèles de fondation (séries temporelles)
+# ===============================
+# QC-Py-23c : from timesfm import TimesFM_2p5_200M_torch ; le paquet exige torch, laissé
+# en commentaire plus haut (installation séparée, CPU ou CUDA), et les poids sont
+# chargés depuis le hub HuggingFace. Aucune version n'est annoncée dans le carnet.
+timesfm
+
+# ===============================
 # Configuration & Environment
 # ===============================
 python-dotenv>=1.0.0

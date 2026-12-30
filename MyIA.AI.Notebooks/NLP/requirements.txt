@@ -21,3 +21,8 @@ seqeval>=1.2.2               # mesures par entite (05)
 
 # Noyau Jupyter
 ipykernel>=6.0
+
+# Diffusion discrète conjointe (NLP-05b), version annoncée dans le carnet :
+# joint-diffusion==1.0.2. Le carnet importe aussi torch, déclaré dans
+# GenAI/requirements.txt et non ici (#35420).
+joint-diffusion==1.0.2

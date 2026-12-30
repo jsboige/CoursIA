@@ -1,0 +1,21 @@
+# Noyau gsplat310 — 3D Gaussian Splatting avec le moteur gsplat (Gen3D-04, Gen3D-05)
+#
+# Fichier dédié sous GenAI/3D/ : les carnets Gen3D-04 et Gen3D-05 exigent un GPU CUDA
+# et un noyau conda séparé (`gsplat310` : Python 3.10, torch 2.4.1+cu124), alors que le
+# reste de la série 3D tourne sur le noyau python3 (Python 3.13). Ces deux paquets ne
+# peuvent pas entrer dans un fichier commun sans faire échouer l'installation de toute
+# la série : gsplat distribue des roues étroites, publiées par couple (version de
+# PyTorch × version de CUDA), et la roue retenue n'existe pas pour Python 3.13.
+#
+# Installation dans le noyau gsplat310 :
+#   pip install -r requirements.txt
+#
+# gsplat 1.5.3 : roue officielle `gsplat-1.5.3+pt24cu124-cp310-cp310-win_amd64.whl`,
+# publiée en pièce jointe de la version v1.5.3 de nerfstudio-project/gsplat (SHA
+# 937e29912570c372bed6747a5c9bf85fed877bae) ; c'est aussi le pin des deux carnets.
+# torch 2.4.1+cu124, torchvision 0.19.1+cu124 et torchmetrics 1.9.0 complètent le
+# noyau (cf. Gen3D-04) mais ne figurent pas dans le relevé #35420.
+gsplat==1.5.3
+# lpips 0.1.4 : mesuré dans le même noyau (Gen3D-04, table d'acceptance) ; télécharge
+# les poids AlexNet de torchvision au premier appel, donc réseau requis une fois.
+lpips==0.1.4

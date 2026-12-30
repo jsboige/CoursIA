@@ -1,0 +1,25 @@
+# PhysiqueML — dépendances Python de la série
+#
+# Deux noyaux cohabitent : le noyau python3 (Python 3.13 : PhysiqueML-04, 05, 16) et
+# l'environnement dédié `physiqueml14` (Python 3.11, CUDA facultatif) pour le seul
+# PhysiqueML-14. D'où les marqueurs `python_version == "3.11"` : sans eux, pip
+# résoudrait dans le python3 de la série deux piles qui n'y sont pas installées et
+# ferait échouer `pip install -r` pour toute la série (#35420).
+#
+# Installation :
+#   pip install -r requirements.txt                 # noyau python3 (3.13)
+#   python3.11 -m pip install -r requirements.txt   # environnement physiqueml14
+#
+# torch n'est pas déclaré ici : il est exigé par les métadonnées de torchdiffeq, de
+# nvidia-physicsnemo et de neuraloperator, et reste donc tiré par pip.
+
+# Équations différentielles et filtrage (noyau python3)
+torchdiffeq                 # PhysiqueML-04, 05, 16 : from torchdiffeq import odeint
+filterpy                    # PhysiqueML-16 : from filterpy.kalman import UnscentedKalmanFilter, ExtendedKalmanFilter
+
+# PhysiqueML-14 (environnement physiqueml14, Python 3.11, CUDA facultatif). Versions
+# annoncées dans la fiche du carnet : nvidia-physicsnemo==2.3.0, neuraloperator==2.0.0.
+# Les modules importés sont `physicsnemo` et `neuralop` : le nom d'import diffère du
+# nom de distribution.
+nvidia-physicsnemo==2.3.0; python_version == "3.11"
+neuraloperator==2.0.0; python_version == "3.11"

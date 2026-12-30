@@ -10,3 +10,9 @@ jsonschema>=4.23,<5
 openai>=1.55,<3
 pydantic>=2.7,<3
 uvicorn>=0.30,<1
+
+# Évaluation (Texte-22) et décodage contraint (Texte-03c), absents de tous les fichiers
+# de dépendances du dépôt (#35420). Ce fichier est le seul de la sous-série Texte : les
+# deux paquets y sont déclarés ici plutôt que dans GenAI/requirements.txt.
+rouge-score                 # Texte-22 : from rouge_score import rouge_scorer
+lm-format-enforcer          # Texte-03c : import lmformatenforcer

@@ -85,5 +85,25 @@ pillow-heif>=0.13.0
 # Authentication
 bcrypt>=4.0.0
 
+# Dépendances importées par des carnets de la série et absentes de tous les fichiers
+# du dépôt (#35420). Elles vont dans ce fichier partagé, pas dans un fichier par
+# sous-série : leurs carnets tournent sur le noyau python3 de GenAI, comme le reste
+# de ce fichier.
+qdrant-client                   # RAG-05, RAG-05b, RAG-12 (qdrant_client)
+sentence-transformers           # RAG-03b, Image-04-7, Texte-24 (sentence_transformers)
+mcp                             # SemanticKernel-08a, AIEngine-08b (mcp)
+# RAG-05b importe les trois suivants en tête de cellule, hors condition : la sonde de
+# disponibilité du carnet ne protège pas l'import (#35420).
+faiss-cpu                       # RAG-05b (import faiss)
+psycopg[binary]                 # RAG-05b (import psycopg)
+pgvector                        # RAG-05b (pgvector.psycopg)
+knowledge-storm                 # RAG-12 (knowledge_storm)
+langchain-huggingface           # RAG-12 (langchain_huggingface)
+# pythonnet charge le CLR : un runtime .NET (CoreCLR ou Mono) doit exister sur la
+# machine, hors pip ; SemanticKernel-09 démarre CoreCLR 9 depuis son runtimeconfig.json.
+pythonnet                       # SemanticKernel-09 (import clr)
+# cairosvg s'appuie sur la bibliothèque système cairo (libcairo2 sous Linux), hors pip.
+cairosvg                        # Image-05-3 (import cairosvg)
+
 # Generation automatique Phase 2.1 - 20251008_050730
 # Mise a jour Audio/Video - 20250216
