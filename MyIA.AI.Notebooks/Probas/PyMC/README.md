@@ -22,7 +22,7 @@ Pour [choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#choisir-
 | 02 | [Les trajets du cycliste](PyMC-02-Gaussian-Mixtures-Python.ipynb) | Une moyenne peut tomber entre deux régimes peuplés. Comparer la prédiction d’une gaussienne à celle d’un mélange, puis examiner les poids des composantes. | Licence | [Diagnostics](PyMC-02b-Debugging-Python.ipynb) |
 | 03 | [Une enquête discrète](PyMC-03-Factor-Graphs-Python.ipynb) | Réviser les probabilités des suspects après un indice. Le jeu des portes montre pourquoi la manière de révéler une information compte. | Licence | — |
 | 04 | [La pelouse mouillée](PyMC-04-Bayesian-Networks-Python.ipynb) | Une fois la pelouse mouillée observée, apprendre que l’arroseur a fonctionné change la probabilité de pluie : deux causes initialement indépendantes deviennent dépendantes. | Licence | — |
-| 05 | [Observer ou intervenir](PyMC-05-Causal-Inference-Python.ipynb) | Utiliser `pm.do`, comparer les ajustements par cause commune ou médiateur, puis distinguer effet direct et effet indirect. | Licence | — |
+| 05 | [Observer ou intervenir](PyMC-05-Causal-Inference-Python.ipynb) · [jumeau C#](PyMC-05-Causal-Inference-CSharp.ipynb) | Utiliser `pm.do`, comparer les ajustements par cause commune ou médiateur, puis distinguer effet direct et effet indirect. | Licence | — |
 
 ### Apprendre des paramètres partagés — licence avancée
 
