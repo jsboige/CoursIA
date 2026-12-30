@@ -27,7 +27,7 @@ Une statuation ne s'appuie pas sur la mesure d'un autre sans relire (G.1). Toute
 |---|---|---|---|
 | `Search/Part1-Foundations/Search-03b-PatternDatabases-Python.ipynb` | 24 | 0 | 0 |
 | `Search/Part1-Foundations/Search-03f-Reparer-Localement-Sous-Garantie-Python.ipynb` | 31 | 0 | 0 |
-| `SymbolicAI/Lean/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb` | 11 | 0 | 0 |
+| `SciencesCalcul/Mathematiques/Analyse/ANALYSE-04-PFR-Primitives-Python.ipynb` | 11 | 0 | 0 |
 | `GameTheory/GameTheory-13e-Revision-Croyances-Adversaire-Python.ipynb` | 13 | 0 | 0 |
 
 Les empreintes numériques des témoins ont été vérifiées **dans les sorties committées** (pas seulement en source) :
