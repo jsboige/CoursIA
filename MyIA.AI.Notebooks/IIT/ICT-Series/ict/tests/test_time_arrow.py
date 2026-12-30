@@ -598,3 +598,70 @@ def test_reversible_sigma_zero_and_directed_cycle_sigma_positive():
         f"cycle oriente : sigma doit rester >> 0, recu "
         f"{time_arrow.entropy_production(P_cyc, pi_cyc)}"
     )
+
+
+# --------------------------------------------------------------------------- #
+#  Gate 10 : semantique de `eta` et grandeur bornee `pair_total_variation`     #
+# --------------------------------------------------------------------------- #
+
+
+def test_eta_is_not_a_bounded_total_variation():
+    """`eta` n'est PAS une variation totale bornee par 1 (#35129, lot 14).
+
+    Sur le cycle 0 -> 1 -> 2 -> 0 repete, les matrices de transition reelle et
+    inverse different sur six couples : la somme des demi-ecarts vaut 3,0. La
+    description historique -- "variation totale (L1/2) entre les distributions
+    de paires, donc au plus 1" -- etait fausse sur les deux points (ce n'est
+    pas une loi de paires, et la somme n'est pas bornee). Ce test verrouille
+    la semantique corrigee.
+    """
+    states = [i % 3 for i in range(300)]
+    out = time_arrow.trajectory_asymmetry(states, n_symbols=3)
+    eta = out["eta_L1half_transitions"]
+    assert eta == pytest.approx(3.0, abs=1e-6), (
+        f"eta doit valoir 3,0 sur le cycle 012, recu {eta}"
+    )
+    assert eta > 1.0, "eta n'est pas bornee par 1 : c'est une somme par couple d'etats"
+
+
+def test_pair_total_variation_is_bounded_and_saturates_on_directed_cycle():
+    """`pair_total_variation` reste entre 0 et 1, et atteint 1 sur un cycle dirige.
+
+    Les deux lois de paires (trajectoire et reversal) y sont disjointes : la
+    distance totale vaut exactement 1.
+    """
+    states = [i % 3 for i in range(300)]
+    tv = time_arrow.pair_total_variation(states, n_symbols=3)
+    assert 0.0 <= tv <= 1.0
+    assert tv == pytest.approx(1.0, abs=1e-6), (
+        f"cycle 012 : les deux lois de paires sont disjointes, recu {tv}"
+    )
+
+
+def test_pair_total_variation_is_symmetric_under_reversal():
+    """Inverser la trajectoire ne change pas la valeur : la distance est symetrique."""
+    rng = _rng_for(7)
+    states = rng.integers(0, 4, size=500).tolist()
+    tv = time_arrow.pair_total_variation(states, n_symbols=4)
+    tv_back = time_arrow.pair_total_variation(states[::-1], n_symbols=4)
+    assert tv == pytest.approx(tv_back, abs=1e-12)
+
+
+def test_pair_total_variation_sees_nothing_on_a_block_carried_asymmetry():
+    """Limite de l'instrument d'ordre 1, verifiee (tanche 2 du lot 14).
+
+    Sur ``001011`` repete, la loi des paires de la trajectoire coincide avec
+    celle de sa reversal : la distance totale vaut ~0 (le seul ecart vient de
+    la paire de bord, 1/299). L'instrument d'ordre 1 ne voit donc pas la
+    fleche du temps de cette trajectoire -- elle est portee par les blocs
+    (longueur 4 lus a l'endroit et a l'envers : 0,667 d'ecart). C'est la
+    limite que le carnet doit ecrire.
+    """
+    period = [0, 0, 1, 0, 1, 1]
+    states = (period * 50)[:300]
+    tv = time_arrow.pair_total_variation(states, n_symbols=2)
+    assert 0.0 <= tv < 0.01, f"distance totale attendue ~0 sur 001011, recu {tv}"
+    out = time_arrow.trajectory_asymmetry(states, n_symbols=2)
+    assert out["sigma_real"] < 1e-9, (
+        f"sigma attendue ~0 sur 001011, recu {out['sigma_real']}"
+    )

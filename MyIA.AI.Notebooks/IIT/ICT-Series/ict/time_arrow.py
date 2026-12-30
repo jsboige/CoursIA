@@ -574,8 +574,13 @@ def trajectory_asymmetry(states: Sequence, n_symbols: int = None) -> Dict:
     distributions de paires consecutives (frequences de bigrammes ``(i, j)``
     sur la fenetre d'ordre 1). L'asymetrie est :
 
-      - ``eta`` : variation totale (L1/2) entre les distributions de paires
-        de la trajectoire reelle et de sa reversal ;
+      - ``eta`` : demi-ecart L1 entre les **matrices de transition** estimees
+        sur la trajectoire reelle et sur sa reversal -- ``0.5 * sum_ij
+        |P_real[i, j] - P_back[i, j]|``, une somme sur les couples d'etats.
+        Ce n'est **pas** une variation totale entre distributions de paires :
+        la somme n'est **pas bornee par 1** (elle vaut 3,0 sur le cycle
+        0 -> 1 -> 2 -> 0 repete, ou les six couples perces different de 1).
+        Pour une grandeur bornee entre 0 et 1, voir ``pair_total_variation`` ;
       - ``entropy_real`` / ``entropy_back`` : entropies de Shannon de ces
         distributions ;
       - ``detailed_balance_error_real`` / ``detailed_balance_error_back`` :
@@ -602,7 +607,9 @@ def trajectory_asymmetry(states: Sequence, n_symbols: int = None) -> Dict:
     pi_back = stationary_distribution(P_back)
     db_back = detailed_balance_error(P_back, pi_back)
     sigma_back = entropy_production(P_back, pi_back)
-    # L1/2 entre matrices de transition (distribution de bigrammes associee).
+    # L1/2 entre matrices de transition : une somme sur les couples d'etats,
+    # NON bornee par 1 (3,0 sur le cycle 012). La grandeur bornee est
+    # `pair_total_variation`.
     eta = 0.5 * float(np.sum(np.abs(P_real - P_back)))
     return {
         "P_real": P_real,
@@ -617,6 +624,56 @@ def trajectory_asymmetry(states: Sequence, n_symbols: int = None) -> Dict:
         "n_symbols": int(n_symbols),
         "mapping": dict(mapping),
     }
+
+
+def _pair_frequency_matrix(encoded: np.ndarray, n_symbols: int) -> np.ndarray:
+    """Frequences empiriques des paires consecutives ``(i, j)``, somme 1.
+
+    La matrice renvoyee est la loi empirique des transitions observees sur la
+    fenetre d'ordre 1 : ``f[i, j] = n(i -> j) / n(transitions)``.
+    """
+    counts = np.zeros((n_symbols, n_symbols), dtype=float)
+    for s, t in zip(encoded[:-1], encoded[1:]):
+        counts[int(s), int(t)] += 1.0
+    total = float(counts.sum())
+    if total <= 0.0:
+        return counts
+    return counts / total
+
+
+def pair_total_variation(states: Sequence, n_symbols: int | None = None) -> float:
+    """Distance totale entre les distributions de paires de la trajectoire et de sa reversal.
+
+    Cette grandeur est **bornee entre 0 et 1** : c'est la distance totale
+    (variation totale) entre deux lois de probabilite, ici les lois empiriques
+    des paires consecutives ``(i, j)`` de la trajectoire et de sa reversal
+    (trajectoire lue a l'envers). Elle vaut 0 quand la trajectoire a les memes
+    frequencies de paires que son inverse, et 1 quand les deux lois n'ont
+    aucune transition en commun.
+
+    Elle complete -- sans le remplacer -- ``eta_L1half_transitions`` (et
+    ``dist_real_vs_reversed``), qui sont des demi-ecarts L1 entre matrices de
+    transition et dont la somme n'est **pas** bornee par 1.
+
+    Attention : l'instrument d'ordre 1 ne voit pas la fleche du temps d'une
+    trajectoire dont l'asymetrie est portee par les **blocs** (ordre > 1).
+    Sur la trajectoire ``001011`` repete, la presente grandeur vaut ~0 comme
+    ``sigma`` et ``eta`` : c'est une limite de l'instrument, pas une absence
+    de structure (les blocs de longueur 4 lus a l'endroit et a l'envers
+    different de 0,667).
+
+    Parametres :
+      - ``states`` : sequence d'etats (entiers ou labels ; l'encodage est
+        automatique).
+      - ``n_symbols`` : taille du vocabulaire ; si ``None``, deduit de
+        ``encode_states``.
+    """
+    encoded, mapping = encode_states(states)
+    if n_symbols is None:
+        n_symbols = len(mapping)
+    f_real = _pair_frequency_matrix(encoded, n_symbols)
+    f_back = _pair_frequency_matrix(encoded[::-1], n_symbols)
+    return 0.5 * float(np.sum(np.abs(f_real - f_back)))
 
 
 # --------------------------------------------------------------------------- #
@@ -649,7 +706,9 @@ def compare_real_reversed_reversibilized(
         emergente).
       - ``dist_real_vs_reversed`` : L1/2 entre la chaine reelle et son
         inverse ; mesure si le renversement du temps change qualitativement
-        la dynamique.
+        la dynamique. Comme ``eta``, cette somme porte sur les couples
+        d'etats et n'est **pas bornee par 1** (3,0 sur le cycle 012) ; la
+        grandeur bornee entre 0 et 1 est ``pair_total_variation``.
       - ``dist_reversed_vs_reversibilized`` : L1/2 entre l'inverse et la
         reversible ; pour une chaine reelle reversible, ces deux sont
         identiques a la chaine reelle, donc cette distance tend vers 0 ;
