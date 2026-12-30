@@ -27,7 +27,7 @@ Le principe général — les vitesses de lecture et comment les reconnaître da
 
 | # | Notebook | Ce qu'on y apprend |
 |---|----------|--------------------|
-| 1 | [CaseStudy-03-medical_chatbot-Python](CaseStudy-03-medical_chatbot-Python.ipynb) | Faire travailler ensemble un médecin généraliste, une IA d'analyse et un pharmacien — prompts système par rôle, plugins `@kernel_function` (questions de suivi, gravité, recommandation), auto function calling et terminaison métier dans un `AgentGroupChat` |
+| 1 | [CaseStudy-03-medical_chatbot-Python](CaseStudy-03-medical_chatbot-Python.ipynb) · [jumeau C#](CaseStudy-03-medical_chatbot-CSharp.ipynb) | Faire travailler ensemble un médecin généraliste, une IA d'analyse et un pharmacien — prompts système par rôle, plugins `@kernel_function` (questions de suivi, gravité, recommandation), auto function calling et terminaison métier dans un `AgentGroupChat` |
 
 ## Approfondissements
 

@@ -1,0 +1,11 @@
+- name: "CaseStudy-03-medical_chatbot C#"
+  family: GenAI/CaseStudies/Medical-Chatbot
+  python: MyIA.AI.Notebooks/GenAI/CaseStudies/Medical-Chatbot/CaseStudy-03-medical_chatbot-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GenAI/CaseStudies/Medical-Chatbot/CaseStudy-03-medical_chatbot-CSharp.ipynb
+  parity_level: semantic
+  engines:
+      python: {engine: "dotenv et semantic_kernel", entry: "importe par le jumeau Python (cellules 4, 7, 55) : dotenv, semantic_kernel, semantic_kernel.agents, semantic_kernel.agents.strategies, semantic_kernel.connectors.ai, semantic_kernel.connectors.ai.open_ai, semantic_kernel.contents, semantic_kernel.functions"}
+      csharp: {engine: "code du carnet", entry: ".NET seul : aucun paquet NuGet, aucun appel a Python (20 cellule(s) de code)"}
+  implementation_independence: independent-rewrite
+  known_differences:
+    - "Enregistrement de livraison (myia-po-2025:roo-extensions, harnais nb_coder stages 0-5) : portage C# de CaseStudy-03-medical_chatbot-Python.ipynb. Execution reelle sur kernel .net-csharp : 20 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage C# ecrit a la main, sans appel a Python lu dans ses cellules (ni Python.Runtime, ni Py.Import, ni PythonEngine). Moteurs des deux cotes lus dans leurs cellules de code. Aucun verdict de pont porte : jugement de premiere main, laisse a la review."
