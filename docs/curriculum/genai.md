@@ -188,7 +188,7 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 | 4 | [Image Generation and Analysis via Multimodal API](../../MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-2-Generation-Image-API-Python_en.ipynb) | BETA | Non |
 | 5 | [Opérations de Base sur les Images](../../MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-3-Basic-Image-Operations-Python.ipynb) | BETA | Non |
 | 6 | [Génération d'images locale via Forge](../../MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-4-Generation-Image-Locale-Forge-Python.ipynb) | BETA | Non |
-| 7 | [Qwen Image-Edit 2.5 - API ComfyUI](../../MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-5-Edition-Image-Prompt-Python.ipynb) | BETA | Non |
+| 7 | [Qwen Image-Edit MLC-05 - API ComfyUI](../../MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-5-Edition-Image-Prompt-Python.ipynb) | BETA | Non |
 | 8 | [Qwen Image Edit 2509 - Édition Avancée d'Images](../../MyIA.AI.Notebooks/GenAI/Image/01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb) | BETA | Non |
 | 9 | [Génération d'images de pointe (MMDiT)](../../MyIA.AI.Notebooks/GenAI/Image/02-Advanced/02-3-Generation-Image-MMDiT.ipynb) | BETA | Non |
 | 10 | [Génération d'images haute qualité](../../MyIA.AI.Notebooks/GenAI/Image/02-Advanced/Image-02-2-Generation-Image-Haute-Qualite-Python.ipynb) | BETA | Non |
@@ -456,10 +456,10 @@ Génération d'images (DALL-E, Stable Diffusion, Qwen, ComfyUI), synthèse vocal
 | 6 | [AnimateDiff - Introduction a la Generation…](../../MyIA.AI.Notebooks/GenAI/Video/01-Foundation/Video-01-5-Generation-Text-to-Video-Intro-Python.ipynb) | BETA | Non |
 | 7 | [HunyuanVideo](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-1-Generation-Video-Locale-Python.ipynb) | BETA | Non |
 | 8 | [LTX-Video - Generation Video Rapide et Legere](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-2-Generation-Video-Legere-Python.ipynb) | BETA | Non |
-| 9 | [Generation Video Multilingue avec Wan 2.1/2.2](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Generation-Video-Multilingue-Python.ipynb) | BETA | Non |
+| 9 | [Generation Video Multilingue avec Wan MLC-01/MLC-02](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-3-Generation-Video-Multilingue-Python.ipynb) | BETA | Non |
 | 10 | [SVD - Stable Video Diffusion (Image-to-Video)](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-4-Image-to-Video-Diffusion-Python.ipynb) | BETA | Non |
 | 11 | [Generation Audiovisuelle Conjointe avec LTX-2 (Video +…](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-5-Video-Audio-Conjoint-Python.ipynb) | BETA | Non |
-| 12 | [MiniMax H3 (Hailuo 3.0) — Architecture, capacités… et…](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-6-Video-Architecture-Licensing-Python.ipynb) | BETA | Non |
+| 12 | [MiniMax H3 (Hailuo DL-00) — Architecture, capacités… et…](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-6-Video-Architecture-Licensing-Python.ipynb) | BETA | Non |
 | 13 | [MiniMax H3 (Hailuo 3.0) — Architecture, capacités… et…](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-6-Video-Architecture-Licensing-Rust.ipynb) | BETA | Non |
 | 14 | [CogVideoX - Génération Vidéo depuis Texte (Open…](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-7-Text-to-Video-Poids-Ouverts-Python.ipynb) | BETA | Non |
 | 15 | [Modèle du monde et raisonnement simulatif avec PAN 2…](../../MyIA.AI.Notebooks/GenAI/Video/02-Advanced/Video-02-8-Modele-du-Monde-GLP-Python.ipynb) | BETA | Non |

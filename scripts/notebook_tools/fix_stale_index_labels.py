@@ -178,6 +178,10 @@ def build_pattern(mapping: dict[str, str]) -> re.Pattern[str]:
 
     ``4.5`` ne designe pas ``4.5b`` ni ``4.5.1`` ni ``4.5-Suivi`` : le motif
     rejette une lettre, un chiffre derriere un point, et un nom de fichier.
+    La forme ``2.9-Grokking`` dans un libelle de lien est traitee par une
+    seconde passe dediee a la surface ``link`` (``build_link_pattern``),
+    dont la cible est deja un carnet renomme : la protection des noms de
+    fichiers reste donc en vigueur partout ailleurs (#35398).
     """
     if not mapping:
         return re.compile(r"(?!x)x")
@@ -185,6 +189,22 @@ def build_pattern(mapping: dict[str, str]) -> re.Pattern[str]:
     alternation = "|".join(re.escape(token) for token in tokens)
     return re.compile(
         r"(?<![\w.\-])(?:%s)(?![\w])(?!\.?\d)(?!-[\w])" % alternation
+    )
+
+
+def build_link_pattern(mapping: dict[str, str]) -> re.Pattern[str]:
+    """Motif des index dans un libelle de lien vers un carnet renomme.
+
+    Meme frontiere que ``build_pattern`` sauf le tiret : ``2.9-Grokking``
+    y est un libelle, pas un nom de fichier. Ne s'applique qu'aux
+    libelles de liens dont la cible est dans ``renamed_targets``.
+    """
+    if not mapping:
+        return re.compile(r"(?!x)x")
+    tokens = sorted(mapping, key=len, reverse=True)
+    alternation = "|".join(re.escape(token) for token in tokens)
+    return re.compile(
+        r"(?<![\w.\-])(?:%s)(?![\w])(?!\.?\d)" % alternation
     )
 
 
@@ -247,7 +267,45 @@ def _rewrite_line(body: str, ctx: Context) -> tuple[str, list[tuple[str, str, st
         last = match.end()
         changes.append((surface, old, new))
     pieces.append(body[last:])
-    return "".join(pieces), changes
+    rewritten = "".join(pieces)
+    if "link" not in ctx.surfaces:
+        return rewritten, changes
+    # Seconde passe : libelles de liens en forme ``2.9-Grokking``, que la
+    # garde anti-nom-de-fichier du motif strict laisse de cote. Les
+    # portees sont recalculees sur la ligne reecrite ; la cible de chaque
+    # lien a deja ete validee par surface_spans.
+    link_spans = [
+        (start, end)
+        for start, end, surface in surface_spans(rewritten, ctx)
+        if surface == "link"
+    ]
+    if not link_spans:
+        return rewritten, changes
+    relaxed = build_link_pattern(ctx.mapping)
+    protected = hard_protected(rewritten, ctx) + soft_protected(rewritten, ctx)
+    out: list[str] = []
+    extra: list[tuple[str, str, str]] = []
+    last = 0
+    for start, end in link_spans:
+        out.append(rewritten[last:start])
+        segment = rewritten[start:end]
+        seg_pieces: list[str] = []
+        seg_last = 0
+        for match in relaxed.finditer(segment):
+            if overlaps((start + match.start(), start + match.end()), protected):
+                continue
+            old = match.group(0)
+            if old not in ctx.mapping:
+                continue
+            seg_pieces.append(segment[seg_last : match.start()])
+            seg_pieces.append(ctx.mapping[old])
+            seg_last = match.end()
+            extra.append(("link", old, ctx.mapping[old]))
+        seg_pieces.append(segment[seg_last:])
+        out.append("".join(seg_pieces))
+        last = end
+    out.append(rewritten[last:])
+    return "".join(out), changes + extra
 
 
 def _rewrite_anchors(
@@ -483,13 +541,14 @@ def _self_test() -> int:
         pattern=build_pattern(mapping),
         surfaces=frozenset(SURFACES_DEFAULT),
         keep=(),
-        renamed_targets=frozenset({"CV-01-Conv-Python.ipynb"}),
+        renamed_targets=frozenset({"CV-01-Conv-Python.ipynb", "CV-05b-Suivi-Python.ipynb"}),
     )
     positive = [
         ("# 4.1 — titre\n", "heading"),
         ("| 4.1 | [x](CV-01-Conv-Python.ipynb) |\n", "cell"),
         ("**4.1** — [4.1 — carnet](CV-01-Conv-Python.ipynb)\n", "bold"),
         ("le carnet 4.5b tourne\n", "prose"),
+        ("[4.5b-Suivi](CV-05b-Suivi-Python.ipynb)\n", "link"),
     ]
     for text, surface in positive:
         surfaces = ctx.surfaces | {"prose"}
@@ -554,7 +613,7 @@ def _self_test() -> int:
     if fenced != "```\n4.1\n~~~\n4.1\n```\n" or fence_changes:
         print("ECHEC : une fence mal close a ete reecrite : %r" % fenced, file=sys.stderr)
         return 1
-    print("SELF-TEST OK : 4 positifs, 5 negatifs, 3 ancres protegees, 1 fence")
+    print("SELF-TEST OK : 5 positifs, 5 negatifs, 3 ancres protegees, 1 fence")
     return 0
 
 
