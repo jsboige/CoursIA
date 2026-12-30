@@ -320,11 +320,11 @@ arbre.fit(X_train, y_train)                       # deduit recursivement les cou
 
 
 ---
-layout: two-cols
----
-
 
 # Utilité de la théorie de l’information
+
+<div class="fig-col" style="--text-w: 50%;">
+
 
 - Pour implémenter la fonction `Importance` de l’algorithme d’apprentissage d’arbres de décision.
 - **Entropie d’une variable aléatoire** : mesure du contenu informationnel.
@@ -339,11 +339,13 @@ $$I\!\left(\tfrac{p}{p+n}, \tfrac{n}{p+n}\right) = -\tfrac{p}{p+n}\log_2\tfrac{p
 - Un dé non pipé : $\frac{6}{6}\log_2 6 \approx 2{,}58$ bits.
 - Distribution uniforme → plus d’information.
 
-::right::
+</div>
 
-<img src="./images/img_009.png" alt="Entropie binaire H(X) en fonction de Pr(X = 1), maximale à 0,5" style="display:block; margin:60px auto 0; max-width:100%;">
+<div class="fig-band" style="right:40px; top:90px; width:440px; height:300px; --fig-h: 300px; gap: 16px;">
 
+<img src="./images/img_009.png" alt="Entropie binaire H(X) en fonction de Pr(X = 1), maximale à 0,5" style="--h: 300px;">
 
+</div>
 ---
 layout: two-cols
 ---
@@ -554,11 +556,11 @@ layout: section
 
 
 ---
-layout: two-cols
----
-
 
 # Mesure de performance
+
+<div class="fig-col" style="--text-w: 55%;">
+
 <div class="dense-list">
 
 
@@ -592,16 +594,18 @@ layout: two-cols
   - dans l’apprentissage.
 </div>
 </div>
-<!-- fermeture dense-list AVANT ::right:: : un div ouvert qui traverse le separateur de colonnes atterrit dans deux conteneurs Slidev et casse le template Vue (Element is missing end tag, build head 22472d3c1828). -->
 
 
 <p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs.ipynb">2.13-Analyse-Erreurs.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb">MLC-09-Grokking-Generalisation-Python.ipynb</a> (double-descente).</p>
 
-::right::
+</div>
 
+<div class="fig-band stack" style="right:40px; top:90px; width:400px; height:430px; --fig-h: 228px; gap: 16px;">
 
-<img src="./images/img_011.png" width="380">
-<img src="./images/img_012.png" width="380">
+<img src="./images/img_011.png" style="--h: 228px;">
+<img src="./images/img_012.png" style="--h: 186px;">
+
+</div>
 ---
 layout: two-cols
 ---
@@ -717,11 +721,11 @@ $$\hat{h}^* = \operatorname*{argmin}_{h \in \mathcal{H}} \operatorname{Coût}(h)
 
 
 ---
-layout: two-cols
----
-
 
 # Théorie de l'apprentissage
+
+<div class="fig-col" style="--text-w: 55%;">
+
 
 - **Apprentissage PAC** (probablement approximativement correct) : combien d'exemples pour qu'un $h$ soit bon ? Cette **complexité d'échantillonnage** croît avec la taille de l'espace d'hypothèses $\mathcal{H}$.
 - **Stationnarité** : apprentissage et test suivent la même loi $P(X, Y)$ ; des travaux récents la relâchent.
@@ -729,14 +733,16 @@ layout: two-cols
 - **Borne** : un $h$ mauvais survit à $N$ exemples indépendants avec probabilité $\le (1-\epsilon)^N$, d'où $N \ge \frac{1}{\epsilon}\left(\ln\frac{1}{\delta} + \ln\lvert\mathcal{H}\rvert\right)$. Au-delà : dimension VC.
 - **Listes de décision** : un arbre à une seule branche de conjonctions ; avec au plus $k$ littéraux, le langage $k$-DL s'apprend aussi bien que les arbres.
 
-::right::
+</div>
 
-<img src="./images/img_018.png" alt="Définition du taux d'erreur comme perte 0/1 espérée" style="display:block; margin:40px auto 18px; max-width:100%;">
-<img src="./images/img_019.png" alt="Liste de décision du restaurant : deux tests en cascade" style="display:block; margin:10px auto; max-width:100%;">
+<div class="fig-band stack" style="right:40px; top:90px; width:400px; --fig-h: 67px; gap: 16px;">
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb">MLC-08-Theorie-PAC-Python.ipynb</a>.</p>
+<img src="./images/img_018.png" alt="Définition du taux d'erreur comme perte 0/1 espérée" style="--h: 40px;">
+<img src="./images/img_019.png" alt="Liste de décision du restaurant : deux tests en cascade" style="--h: 67px;">
 
+<p class="notebook-reference" style="width: 100%;">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb">MLC-08-Theorie-PAC-Python.ipynb</a>.</p>
 
+</div>
 ---
 
 # PAC learning en Lean : la théorie, prouvée formellement
@@ -755,11 +761,11 @@ layout: two-cols
 <p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb">MLC-08b-Theorie-PAC-Lean.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb">MLC-08c-Borne-Temoin-Concentration-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb">MLC-08d-Novikoff-Convergence-Lean.ipynb</a>.</p>
 
 ---
-layout: two-cols
----
-
 
 # Méthodes d'ensemble
+
+<div class="fig-col" style="--text-w: 55%;">
+
 
 <div class="dense-list">
 
@@ -773,15 +779,17 @@ layout: two-cols
 
 </div>
 
-::right::
+</div>
 
-<img src="./images/img_020.png" alt="Pseudocode ADABOOST (AIMA)" style="display:block; margin:30px auto 0; max-width:100%;">
+<div class="fig-band stack" style="right:40px; top:90px; width:400px; --fig-h: 242px; gap: 16px;">
+
+<img src="./images/img_020.png" alt="Pseudocode ADABOOST (AIMA)" style="--h: 242px;">
+
+<p class="notebook-reference" style="width: 100%;">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb">MLC-04-Arbres-Forets-Ensembles-Python.ipynb</a> (arbre seul, forêt aléatoire, même partition).</p>
+
+</div>
 
 <!-- Bagging = echantillons paralleles, Boosting = echantillons séquentiels ponderes -->
-
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb">MLC-04-Arbres-Forets-Ensembles-Python.ipynb</a> (arbre seul, forêt aléatoire, même partition).</p>
-
-
 ---
 layout: section
 ---
@@ -791,11 +799,11 @@ layout: section
 
 
 ---
-layout: two-cols
----
-
 
 # Classification linéaire
+
+<div class="fig-col" style="--text-w: 50%;">
+
 
 - **Classificateur linéaire** ⇔ une seule frontière de décision linéaire : on cherche à « ajuster » la droite qui sépare les classes.
 - **Équation** : $\sum_j w_j x_j = \mathbf{w}^\top \mathbf{x} = 0$, où les $w_j$ sont les **poids**. En dimension $N$, la frontière est un hyperplan de dimension $N-1$.
@@ -804,11 +812,13 @@ layout: two-cols
 - Elle ne converge pas si les données ne sont pas séparables : on fait alors décroître $\alpha(t)$ avec le temps.
 - **Limites** : le seuil dur n'est pas dérivable et ne nuance rien ; le XOR n'est pas séparable.
 
-::right::
+</div>
 
-<img src="./images/img_021.png" alt="Nuage à deux classes et frontière de décision linéaire d'erreur minimale" style="display:block; margin:60px auto 0; max-width:100%;" width="372">
+<div class="fig-band" style="right:40px; top:90px; width:440px; height:355px; --fig-h: 355px; gap: 16px;">
 
+<img src="./images/img_021.png" alt="Nuage à deux classes et frontière de décision linéaire d'erreur minimale" style="--h: 355px;">
 
+</div>
 ---
 
 
@@ -827,11 +837,11 @@ layout: two-cols
 
 
 ---
-layout: two-cols
----
-
 
 # Réseau de neurones artificiels
+
+<div class="fig-col" style="--text-w: 55%;">
+
 
 
 <div class="dense-list">
@@ -856,14 +866,14 @@ layout: two-cols
 - → mémoire à court terme mais plus complexe à comprendre / maîtriser
 </div>
 
+</div>
 
-::right::
+<div class="fig-band stack" style="right:40px; top:90px; width:400px; height:411px; --fig-h: 228px; gap: 16px;">
 
+<img src="./images/img_023.png" style="--h: 167px;">
+<img src="./images/img_024.png" style="--h: 228px;">
 
-<img src="./images/img_023.png" width="380">
-<img src="./images/img_024.png" width="380">
-
-
+</div>
 ---
 
 
@@ -1357,31 +1367,33 @@ layout: default
 
 
 ---
-layout: two-cols
----
-
 
 # Modèles multimodaux
+
+<div class="fig-col" style="--text-w: 50%;">
+
 
 - **Combiner plusieurs modalités** : texte et image, mais aussi 3D ou audio. Il faut des jeux de données qui fournissent ces combinaisons, par exemple des images légendées.
 - **Un encodeur par modalité** : chacun projette sa modalité dans un espace de plongement commun.
 - **Entraînement** : on rapproche les plongements des paires associées (une image et sa légende) et l'on éloigne les autres ; c'est l'apprentissage contrastif de CLIP.
 - Les encodeurs obtenus sont **réutilisables**, par exemple pour conditionner par du texte un modèle de diffusion (slide suivante).
 
-::right::
-
-<img src="./images/img_070.png" alt="Images et légendes associées, exemples d'un jeu de données multimodal" style="display:block; margin:24px auto 16px; max-width:96%;">
-<img src="./images/img_071.png" alt="CLIP : encodeurs d'image et de texte, comparaison des plongements, mise à jour" style="display:block; margin:0 auto; max-width:90%;">
-
 <p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-08-Representations-Contrastives-Python.ipynb">DL-08-Representations-Contrastives-Python.ipynb</a> (apprentissage contrastif).</p>
 
+</div>
 
----
-layout: two-cols
----
+<div class="fig-band stack" style="right:40px; top:90px; width:440px; height:362px; --fig-h: 193px; gap: 16px;">
 
+<img src="./images/img_070.png" alt="Images et légendes associées, exemples d'un jeu de données multimodal" style="--h: 153px;">
+<img src="./images/img_071.png" alt="CLIP : encodeurs d'image et de texte, comparaison des plongements, mise à jour" style="--h: 193px;">
+
+</div>
+---
 
 # Modèles de diffusion
+
+<div class="fig-col" style="--text-w: 50%;">
+
 
 - **Diffusion simple**, un modèle bayésien :
   - on ajoute pas à pas un bruit gaussien, $q(x_t \mid x_{t-1}) = \mathcal{N}\big(x_t ; \sqrt{1-\beta_t}\, x_{t-1}, \beta_t I\big)$, selon un calendrier de variance $\beta_t$ ;
@@ -1389,20 +1401,22 @@ layout: two-cols
   - le réseau est un auto-encodeur U-Net à blocs ResNet, avec des blocs d'attention et un encodage positionnel de $t$.
 - **Modèles de diffusion latents** (Stable Diffusion) : un encodeur de texte (CLIP) ; un débruiteur U-Net, avec son ordonnanceur, qui travaille dans un espace latent d'image ; un VAE qui encode vers cet espace et en décode ; le texte conditionne le débruiteur par attention croisée.
 
-::right::
-
-<img src="./images/img_072.png" alt="Chaîne de diffusion : bruitage q et débruitage appris p" style="display:block; margin:16px auto 12px; max-width:96%;">
-<img src="./images/img_073.png" alt="Stable Diffusion : encodeur de texte, créateur d'information d'image, décodeur" style="display:block; margin:0 auto 12px; max-width:86%;">
-<img src="./images/img_074.png" alt="Diffusion latente : espace latent, U-Net débruiteur, conditionnement par attention croisée" style="display:block; margin:0 auto; max-width:62%;">
-
 <p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-06c-Modeles-Generatifs-Diffusion-from-scratch-Python.ipynb">DL-06c-Modeles-Generatifs-Diffusion-from-scratch-Python.ipynb</a> (DDPM), <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-10-Modeles-Generatifs-Diffusion-SOTA-Python.ipynb">DL-10-Modeles-Generatifs-Diffusion-SOTA-Python.ipynb</a>.</p>
+
+</div>
+
+<div class="fig-band stack" style="right:40px; top:90px; width:440px; height:430px; --fig-h: 168px; gap: 10px;">
+
+<img src="./images/img_072.png" alt="Chaîne de diffusion : bruitage q et débruitage appris p" style="--h: 74px;">
+<img src="./images/img_073.png" alt="Stable Diffusion : encodeur de texte, créateur d'information d'image, décodeur" style="--h: 168px;">
+<img src="./images/img_074.png" alt="Diffusion latente : espace latent, U-Net débruiteur, conditionnement par attention croisée" style="--h: 168px;">
+
+</div>
 
 <style scoped>
 :deep(ul) { font-size: 0.86em; }
 :deep(ul ul) { font-size: 1em; }
 </style>
-
-
 ---
 layout: two-cols
 ---
@@ -1567,11 +1581,11 @@ layout: two-cols-header
 
 
 ---
-layout: two-cols
----
-
 
 # K plus proches voisins
+
+<div class="fig-col" style="--text-w: 50%;">
+
 
 - **Données bruitées** : on généralise aux $k$ plus proches voisins. On cherche les $k$ exemples d'entraînement les plus proches de $Y$, et l'on prédit sa classe par vote majoritaire, ou mieux, par un vote pondéré par la distance.
 - **Choisir $k$** : impair, pour éviter les égalités ; trop petit, le modèle surapprend ; trop grand, il sous-apprend.
@@ -1579,16 +1593,18 @@ layout: two-cols
 - **Vitesse** : les arbres k-d accélèrent la recherche, jusqu'à la dimension 10 environ avec des milliers d'exemples, ou 20 avec des millions. Au-delà, le hachage sensible à la localité (LSH) projette les données au hasard.
 - **Régression par les $k$ plus proches voisins** : relier deux voisins ne suffit pas ; on fait mieux en moyennant ou en régressant sur $k$ voisins, et mieux encore en pondérant les voisins par un noyau, idée reprise par les SVM.
 
-::right::
+</div>
 
-<img src="./images/img_085.png" alt="Quatre régressions non paramétriques : relier les points, moyenne et régression sur k voisins, régression pondérée localement" style="display:block; margin:24px auto 12px; max-width:78%;">
-<img src="./images/img_084.png" alt="Noyau quadratique de pondération des voisins" style="display:block; margin:0 auto; max-width:58%;">
+<div class="fig-band stack" style="right:40px; top:90px; width:440px; height:430px; --fig-h: 253px; gap: 16px;">
+
+<img src="./images/img_085.png" alt="Quatre régressions non paramétriques : relier les points, moyenne et régression sur k voisins, régression pondérée localement" style="--h: 253px;">
+<img src="./images/img_084.png" alt="Noyau quadratique de pondération des voisins" style="--h: 161px;">
+
+</div>
 
 <style scoped>
 :deep(ul), :deep(ol) { font-size: 0.84em; }
 </style>
-
-
 ---
 
 
@@ -1816,11 +1832,11 @@ layout: two-cols-header
 .fol73 ul > li { line-height: 1.20; margin: 0.05em 0; }
 </style>
 ---
-layout: two-cols
----
-
 
 # Exploration à moindre engagement
+
+<div class="fig-col" style="--text-w: 50%;">
+
 
 - **Principe d'élimination**, incrémental : on part de la disjonction des hypothèses $h_1 \lor h_2 \lor \dots \lor h_n$ et l'on **élimine** les mauvais candidats ; ce qui reste forme l'**espace des versions**.
 - **Problème : sa taille.** L'espace étant partiellement ordonné, on n'en garde que les deux bornes : $S$, la plus spécifique, et $G$, la plus générale.
@@ -1828,17 +1844,19 @@ layout: two-cols
 - **Limites** : le bruit fait s'effondrer l'espace (plus aucune hypothèse) ; avec des disjonctions illimitées, la cardinalité explose. On restreint donc les disjonctions, par exemple par une hiérarchie de généralisation :
   $\mathit{WaitEstimate}(x, 30\text{–}60) \lor \mathit{WaitEstimate}(x, {>}60) \Leftrightarrow \mathit{LongWait}(x)$.
 
-::right::
+</div>
 
-<img src="./images/img_089.png" alt="Espace des versions : bornes S et G, exemples positifs et négatifs" style="display:block; margin:24px auto 14px; max-width:62%;">
-<img src="./images/img_088.png" alt="Pseudocode VERSION-SPACE-LEARNING et VERSION-SPACE-UPDATE" style="display:block; margin:0 auto; max-width:96%;">
+<div class="fig-band stack" style="right:40px; top:90px; width:440px; height:395px; --fig-h: 201px; gap: 16px;">
+
+<img src="./images/img_089.png" alt="Espace des versions : bornes S et G, exemples positifs et négatifs" style="--h: 201px;">
+<img src="./images/img_088.png" alt="Pseudocode VERSION-SPACE-LEARNING et VERSION-SPACE-UPDATE" style="--h: 178px;">
+
+</div>
 
 <style scoped>
 :deep(ul), :deep(ol) { font-size: 0.86em; }
 :deep(li .katex) { font-size: 1em; }
 </style>
-
-
 ---
 
 
@@ -1858,11 +1876,11 @@ layout: two-cols
 
 
 ---
-layout: two-cols
----
-
 
 # Apprentissage par explication (EBL)
+
+<div class="fig-col" style="--text-w: 50%;">
+
 
 - **Principe** : $\text{Hypothèse} \land \text{Descriptions} \models \text{Classifications}$, et $\text{Contexte} \models \text{Hypothèse}$. Extraire des règles de l'observation va plus loin que la mémoïsation. Exemples : $\text{Inconnue}(u) \Rightarrow \text{Dérivée}(u^2, u) = 2u$ ; simplifier $1 \times (0 + X)$.
 - **Extraire une règle générale d'un exemple** :
@@ -1873,19 +1891,21 @@ layout: two-cols
 - **Efficacité** : élaguer les branches donne des règles plus générales. Mais chaque règle ajoutée augmente le facteur de branchement $b$ : les gains doivent compenser. Le critère est l'**opérationnalité** de chaque sous-but : $\text{Primitive}$ est opérationnel, $\text{Simplifier}(x+z, w)$ ne l'est pas. C'est un compromis avec la généralité, qui s'évalue mathématiquement (difficile) ou empiriquement (plus simple).
 - EBL vise l'efficacité d'une base de connaissances, comme la mémoïsation ; il suppose une distribution stationnaire, comme le cadre PAC.
 
-::right::
+</div>
 
-<img src="./images/img_090.png" alt="Règles de réécriture pour la simplification arithmétique" style="display:block; margin:14px auto 8px; max-width:92%;">
-<img src="./images/img_091.png" alt="Arbre de preuve et arbre généralisé pour Simplify" style="display:block; margin:0 auto 8px; max-width:62%;">
-<img src="./images/img_092.png" alt="Règle extraite : ArithmeticUnknown(z) implique Simplify(1 × (0 + z), z)" style="display:block; margin:0 auto; max-width:88%;">
+<div class="fig-band stack" style="right:40px; top:90px; width:440px; height:430px; --fig-h: 226px; gap: 10px;">
+
+<img src="./images/img_090.png" alt="Règles de réécriture pour la simplification arithmétique" style="--h: 155px;">
+<img src="./images/img_091.png" alt="Arbre de preuve et arbre généralisé pour Simplify" style="--h: 226px;">
+<img src="./images/img_092.png" alt="Règle extraite : ArithmeticUnknown(z) implique Simplify(1 × (0 + z), z)" style="--h: 29px;">
+
+</div>
 
 <style scoped>
 :deep(ul), :deep(ol) { font-size: 0.78em; }
 :deep(li .katex) { font-size: 1em; }
 :deep(li ol) { font-size: 1em; }
 </style>
-
-
 ---
 layout: two-cols
 ---
@@ -2396,11 +2416,11 @@ layout: section
 
 
 ---
-layout: two-cols
----
-
 
 # Apprentissage par renforcement
+
+<div class="fig-col" style="--text-w: 55%;">
+
 
 <div class="dense-list">
 
@@ -2413,14 +2433,16 @@ layout: two-cols
 
 </div>
 
-::right::
-
-<img src="./images/img_100.png" alt="Boucle agent-environnement : action, état, récompense" style="display:block; margin:8px auto 10px; max-width:82%;">
-<img src="./images/img_101.png" alt="MDP à états et transitions probabilistes" style="display:block; margin:0 auto; max-width:62%;">
-
 <p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb">RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb</a>.</p>
 
+</div>
 
+<div class="fig-band stack" style="right:40px; top:90px; width:400px; height:430px; --fig-h: 208px; gap: 16px;">
+
+<img src="./images/img_100.png" alt="Boucle agent-environnement : action, état, récompense" style="--h: 206px;">
+<img src="./images/img_101.png" alt="MDP à états et transitions probabilistes" style="--h: 208px;">
+
+</div>
 ---
 layout: two-cols-header
 ---

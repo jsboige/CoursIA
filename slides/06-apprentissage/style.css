@@ -92,7 +92,7 @@
  *    le thème. Elle sert toujours la slide « Généralisation et
  *    surapprentissage », dont les longues lignes se replient deux fois. */
 
-/* 7. CONTRAT FIGURE (campagne deck 06, #31388, lot 1).
+/* 7. CONTRAT FIGURE (campagne deck 06, #31388, lots 1 et 2).
  *
  *    Trois défauts mesurés sur le rendu servi (deck 06, 127 diapos
  *    mesurees sur le serveur servi, lot `img-metrics4.json` et suivants) :
@@ -114,25 +114,53 @@
  *        (position, largeur et `--fig-h` en style inline). Jamais dans
  *        le flot.
  *      - `.fig-band img` : `width: auto` (pas de boite a largeur fixe),
- *        `max-height: var(--fig-h)`, `max-width: 100%`. La figure est
- *        donc peinte a son rapport naturel, bornee par le budget de la
+ *        `max-height: var(--h, var(--fig-h))`, `max-width: 100%`. La figure
+ *        est donc peinte a son rapport naturel, bornee par le budget de la
  *        diapo -- et non etiree dans une boite.
+ *      - `--h` : budget de hauteur PROPRE a une figure, pose sur le `<img>`
+ *        (`style="--h: 200px;"`). Il permet a une bande de plusieurs
+ *        figures de partager le budget vertical entre elles : la regle
+ *        `.fig-band img` lit `--h` avant `--fig-h`.
  *      - `.fig-col` : la colonne de texte qui cede la place a la figure
  *        (`--text-w`).
  *
  *    Le titre reste en pleine largeur : le layout `two-cols` est
  *    abandonne pour les diapos a figure (le filet du `h1` du theme suit
- *    la colonne et coupe la barre de titre en deux).
+ *    la colonne et coupe la barre de titre en deux). Exception declaree :
+ *    la diapo 114 est une fiche plein cadre, sans titre ni texte.
  *
  *    Lot 1 (fournée appliquee) : diapos 10, 11, 12, 14, 15, 19, 30, 39,
- *    47, 49, 69, 106, 114. Surface peinte des figures, mesure avant /
- *    apres : diapo 49 x4,3 ; diapo 114 x1,5 ; diapo 39 et 10 et 19 x1,3 ;
- *    diapo 47 x1,4 ; diapos 12 et 15 : surface egale ou inferieure, mais
- *    figure peinte a son echelle naturelle (elle etait etiree, donc
- *    floue). Les diapos 16, 28, 32, 34, 36, 38, 54, 62, 74, 77, 104
- *    (layout `two-cols`) et 40, 44, 45, 46, 50, 51, 109, 111, 113, 115
- *    (grilles `.img-grid`) restent a traiter : meme contrat, lot
- *    suivant. */
+ *    49, 106, 114. Surface peinte des figures, mesure avant / apres :
+ *    diapo 49 x4,3 ; diapo 114 x1,5 ; diapos 39, 10 et 19 x1,3 ; diapos 12
+ *    et 15 : surface egale ou inferieure, mais figure peinte a son echelle
+ *    naturelle (elle etait etiree, donc floue). Hors contrat, mais
+ *    touchées par le lot : la diapo 47 garde sa grille propre
+ *    (`.resnet-frame`, deux cadres `v-click` apparies) et voit seulement le
+ *    plafond de sa figure passer de 135 px a 170 px (surface x1,4) ; la
+ *    diapo 69 est ecartee, sa figure etant remplacee par la PR #35667.
+ *
+ *    Lot 2 (fournée appliquee) : diapos 16, 28, 32, 34, 36, 38, 54, 55,
+ *    62, 74, 76, 104 -- les diapos `two-cols` qui portent une figure. Le
+ *    layout `two-cols` cede la place a `default` (le filet du titre
+ *    redevient continu : 475 px -> 884 px de large), le texte passe en
+ *    `.fig-col` (50 % ou 55 % de la largeur utile) et les figures dans une
+ *    bande absolue a droite (400 px ou 440 px de large, budget vertical de
+ *    430 px sous le titre). La geometrie de chaque bande est calculee par
+ *    remplissage d'eau : aucune figure n'est agrandie au-dela de son
+ *    echelle naturelle, et quand la somme des hauteurs naturelles depasse
+ *    le budget, la plus haute des figures est reduite la premiere, jusqu'a
+ *    ce que l'ensemble tienne. Surface peinte des figures des 12 diapos :
+ *    1279028 -> 1500720 (x1,17) ; diapo 55 x1,66 ; diapo 54 x1,44 ; diapo
+ *    74 x1,41 ; diapo 36 x1,40. La diapo 28 recule (x0,86) : sa figure y
+ *    etait etiree a 1,17 de son echelle naturelle, elle est desormais
+ *    peinte a son echelle. Les references de carnet restent dans la colonne
+ *    ou la mise en page d'origine les placait : colonne de texte (diapos
+ *    28, 54, 55, 104) ou sous les figures (diapos 32, 34).
+ *
+ *    Restent a traiter : diapos 40, 46, 56, 77, 111 (`two-cols` a figures
+ *    composees), 44, 45, 50, 51, 109, 113, 115 (grilles `.img-grid`),
+ *    5, 17, 29, 31, 107, 110 (`two-cols` sans figure : le filet du titre
+ *    reste coupe) et 69 (apres la PR #35667). */
 .slidev-layout .fig-band {
   position: absolute;
   display: flex;
@@ -154,7 +182,7 @@
   height: auto;
   min-width: 0;
   max-width: 100%;
-  max-height: var(--fig-h, 220px);
+  max-height: var(--h, var(--fig-h, 220px));
   object-fit: contain;
 }
 .slidev-layout .fig-col {
