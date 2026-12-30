@@ -39,7 +39,7 @@ Aucun carnet de cette série ne porte de palier lettré : le parcours principal 
 
 - l'**exemple guidé** sur le plugin de vérification des allergies montre le chemin complet d'une compétence ajoutée à un agent ;
 - les **exercices non résolus** — vérifier une ordonnance face au dossier d'allergies, adapter les prompts à un scénario pédiatrique, terminer sur détection du diagnostic — reprennent chacun une brique de la consultation ;
-- le carnet jumeau [CaseStudy-03-medical_chatbot-Python_en](CaseStudy-03-medical_chatbot-Python_en.ipynb) en donne la version anglaise.
+- le carnet jumeau [CaseStudy-03-medical_chatbot-Python_en](CaseStudy-03-medical_chatbot-Python_en.ipynb) · [jumeau C#](CaseStudy-03-medical_chatbot-Python_en-CSharp.ipynb) en donne la version anglaise.
 
 La série qui possède l'organe de l'orchestration d'agents est [SemanticKernel](../../SemanticKernel/README.md) : ce cas d'usage en est une application, pas le cours. Pour un second duel d'agents complet (sélection du locuteur, score, historique), voir [Fort-Boyard](../Fort-Boyard/README.md).
 
