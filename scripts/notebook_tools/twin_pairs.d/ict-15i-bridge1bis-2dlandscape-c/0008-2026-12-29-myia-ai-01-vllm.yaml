@@ -1,0 +1,17 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 41c08a65b1517e406f887a936d1aa7b554ca4217
+csharp_sha: a0ac531247f079c80b23014c3accf8387b3fbf6b
+content_python_sha: 4b8ac534fc03ef6bad9974bb2b48df13648570ee3ee95eae3fb64ca30d1d3168
+content_csharp_sha: becedbc23b8b6a5d09be088c36283cf1dbd5c6c94552e90108b30bcc574948aa
+reason: 'Deux phrases de la revue de po-2028:CoursIA-3 (relayees par le coordinateur
+  le 29/12 a 18:01Z) : les lectures 6 et 7 nomment desormais le verdict de la section
+  4 (partielle FWL a 3 covariables contre son seuil nul, 60 essais par minimum) au
+  lieu de « le protocole », et portent la reserve mesuree -- en Python le contraste
+  direct sort du bruit sur une graine sur quatre (+2,6 erreurs-types, graine 42, 60
+  essais, c = 3) ; en C# il reste dans le bruit (au mieux +1,6). Le commentaire de
+  diagnostic du module dit desormais comme sa docstring que le decouplage n''est garanti
+  qu''a couplage nul. Texte et commentaire seuls : aucune cellule de code ni sortie
+  changee ; les 21 tests du module passent. Parite relue sur le diff des deux jumeaux
+  : les trois cellules modifiees portent le meme texte, au marqueur de langue pres.'
+audit_kind: manual

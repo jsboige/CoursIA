@@ -1,0 +1,9 @@
+date: '2026-12-27'
+by: myia-po-2027:CoursIA-2
+python_sha: 0b4e84be622c62370bba9244e8d2f63c48ca3eb7
+csharp_sha: dd91f3697d4a70a02239cad7023e3a087a78cd67
+content_python_sha: bae7b3190e9f24991889bff69d0cd11a641943313a0cf55c4019d9517ada95cd
+content_csharp_sha: a39c86e46ec7c7e5035f76bdac8df686c4d32e8eff1a12cb661ea6d783fb7e60
+reason: 'P2-1 Hermes review 6517401233 : drift de referents seul (liens 2.1x -> MLC-1x),
+  prose/code inchanges ; re-attestation apres renommages #27170 tranche 2.10-2.16.'
+audit_kind: manual
