@@ -1,6 +1,6 @@
 # Documentation Lean 4 — index de référence
 
-> REFERENCE — vivante — dernière révision 2026-12-20
+> REFERENCE — vivante — dernière révision 2026-12-30
 
 Références durables pour le travail Lean 4 du dépôt : prover multi-agent, i18n FR/EN, toolchain Windows, et pièges tactiques. Cette note sert d'**index de découvrabilité** : les documents ci-dessous étaient orphelins (aucun pointeur ne les reliait entre eux ni depuis le reste du dépôt), d'où le risque qu'un piège durement appris — par ex. la non-propagation d'instance `Decidable` — reste invisible au prochain worker qui le rencontre.
 
