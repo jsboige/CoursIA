@@ -114,7 +114,9 @@ l'énoncé du problème, qui le décrit —, mais c'est une lecture.
 
 Un détail que la page du problème ne dit pas : elle annonce « fifty different
 Su Doku puzzles », et deux grilles du fichier sont identiques (indices 9 et
-41). Ce doublon exact est mesuré et figé par `scripts/sudoku/core/symmetry.py`.
+41, soit les lignes 10 et 42 en numérotation à partir de 1). Ce doublon exact
+est mesuré par `scripts/sudoku/core/symmetry.py` et figé par
+`scripts/sudoku/tests/test_core_symmetry.py`.
 
 ## `Sudoku_hardest.txt` — une compilation sans licence déclarée
 
