@@ -78,8 +78,8 @@ def test_manifeste_livre_est_valide():
     assert errors == [], "\n".join(f"{f.kind} {f.path}: {f.message}" for f in errors)
 
 
-# Les onze sources du pilote restent obligatoires. Les compagnons C# sont
-# admis individuellement ; leur qualification et la couverture de l'arbre
+# Les onze sources du pilote restent obligatoires. Les compagnons C# et Rust
+# sont admis individuellement ; leur qualification et la couverture de l'arbre
 # restent controlees par check_manifest, sans compteur global fige.
 _NLP_PILOT_SOURCES = frozenset({
     'MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb',
@@ -87,7 +87,7 @@ _NLP_PILOT_SOURCES = frozenset({
     'MyIA.AI.Notebooks/NLP/NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/NLP-05b-Joint-Discrete-Diffusion-Python.ipynb',
-    'MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb',
+    'MyIA.AI.Notebooks/NLP/NLP-03-HMM-Viterbi-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb',
@@ -96,21 +96,24 @@ _NLP_PILOT_SOURCES = frozenset({
     'MyIA.AI.Notebooks/NLP/NLP-11-Classement-Texte-RegressionLogistique-FromScratch-Python.ipynb',
     'MyIA.AI.Notebooks/NLP/NLP-12-Sens-Lexicaux-WordNet-Similarite-Python.ipynb',
 })
-def _csharp_companion(path):
-    """Companion C# d'un carnet source Python.
+def _companion(path, language):
+    """Compagnon C# ou Rust d'un carnet source Python.
 
-    Les carnets canoniques portent le suffixe `-Python` ; leur jumeau C#
-    le remplace, il ne s'y ajoute pas (`NLP-02-...-Python` ->
-    `NLP-02-...-CSharp`). Les sources sans suffixe gardent l'ajout simple.
+    Les carnets canoniques portent le suffixe `-Python` ; leur jumeau le
+    remplace, il ne s'y ajoute pas (`NLP-02-...-Python` ->
+    `NLP-02-...-CSharp`, `NLP-02-...-Rust`). Les sources sans suffixe
+    gardent l'ajout simple.
     """
     stem = path.removesuffix(".ipynb")
     if stem.endswith("-Python"):
         stem = stem[: -len("-Python")]
-    return stem + "-CSharp.ipynb"
+    return f"{stem}-{language}.ipynb"
 
 
 _NLP_PILOT_COMPANIONS = frozenset(
-    _csharp_companion(path) for path in _NLP_PILOT_SOURCES
+    _companion(path, language)
+    for path in _NLP_PILOT_SOURCES
+    for language in ("CSharp", "Rust")
 )
 
 
@@ -155,6 +158,7 @@ def test_pilote_refuse_source_omise_meme_si_le_total_reste_onze():
 
 @pytest.mark.parametrize("extra_path", [
     "MyIA.AI.Notebooks/NLP/99-Sans-Source-CSharp.ipynb",
+    "MyIA.AI.Notebooks/NLP/99-Sans-Source-Rust.ipynb",
     sorted(_NLP_PILOT_SOURCES)[0],
 ])
 def test_pilote_refuse_orphelin_et_doublon(extra_path):
@@ -171,6 +175,39 @@ def test_champ_difficulte_expose_pour_le_generateur():
     assert found["difficulte"] == "D3"
     assert found["recherche"] == "R2"
     assert cq.qualification_for(manifest, "MyIA.AI.Notebooks/NLP/99_absent.ipynb") is None
+
+
+def test_second_pilote_iit_est_qualifie_et_expose_pour_le_generateur():
+    """Second pilote (#34288) : la serie IIT est qualifiee a la racine, lue par le generateur.
+
+    Le perimetre est le glob non recursif de la racine (`MyIA.AI.Notebooks/IIT/*.ipynb`) :
+    les sous-series (`ICT-Series/`, `iit_lean/`) ne sont pas qualifiees ici. La couverture
+    carnet par carnet reste portee par `check_manifest` (test_manifeste_livre_est_valide).
+    """
+    manifest = cq.load_manifest()
+    series = {s["id"]: s for s in manifest["series"]}
+    assert "IIT" in series
+    notebooks = series["IIT"]["notebooks"]
+    paths = [entry["path"] for entry in notebooks]
+    assert paths, "serie IIT vide"
+    assert len(paths) == len(set(paths)), "entree IIT dupliquee"
+    for entry in notebooks:
+        assert entry["path"].startswith("MyIA.AI.Notebooks/IIT/")
+        assert entry["path"].count("/") == 2, "la qualification IIT porte sur la racine seule"
+        assert entry["difficulte"] in cq.DIFFICULTY_LEVELS
+        assert entry["recherche"] in cq.RESEARCH_LEVELS
+        assert len(entry["justification"].strip()) >= cq.MIN_JUSTIFICATION_CHARS
+    # Le chemin vient du manifeste, jamais d'un litteral : un litteral de chemin
+    # racine dans un test est un angle mort du filtre `paths:` (#31204).
+    iit06 = next(p for p in paths if p.rsplit("/", 1)[-1].startswith("IIT-06-"))
+    found = cq.qualification_for(manifest, iit06)
+    assert found is not None
+    assert found["difficulte"] == "D4"
+    assert found["recherche"] == "R2"
+    # Une sous-serie n'est pas qualifiee par le pilote de la racine.
+    dossier, _nom = iit06.rsplit("/", 1)
+    sous_serie = dossier + "/ICT-Series/99_absent" + ".ipynb"
+    assert cq.qualification_for(manifest, sous_serie) is None
 
 
 # ---------------------------------------------------------------------------

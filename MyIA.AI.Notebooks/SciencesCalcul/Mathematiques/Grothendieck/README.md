@@ -91,6 +91,8 @@ d'un faisceau de groupes abéliens à ses sections globales est l'isomorphisme
 | 09 | [Sites et topologies : du tag Stacks à la déclaration du lac](GROTH-09-Sites-Topologies-Python.ipynb) | Lire un préfaisceau, un site et un faisceau dans le chapitre 7 du Stacks Project ; calculer sur un site fini les cribles, l'image inverse et les trois axiomes d'une topologie de Grothendieck, avec un témoin d'échec ; former `H⁰` d'un préfaisceau et distinguer un faisceau du préfaisceau constant homonyme ; comparer deux couvertures raffinées ; construire le faisceau associé `F⁺` et vérifier que c'en est un ; relier chaque énoncé à la déclaration qui l'implémente dans `grothendieck_lean` | Master ; Python seul, théorie des catégories élémentaire | [GROTH-08](GROTH-08-Stacks-Enonce-Faux-Python.ipynb) |
 | 10 | [Tiges, faisceaux constants, gratte-ciel : du tag Stacks à la déclaration du lac](GROTH-10-SheavesOnSpaces-Python.ipynb) | Lire les tags du chapitre 6 du Stacks Project et calculer sur un espace fini à trois points la condition de faisceau, les tiges et la séparation ; distinguer l'échec d'existence du préfaisceau constant de l'échec d'unicité du préfaisceau fantôme ; vérifier la dichotomie des tiges du gratte-ciel sur la clôture de son point d'attache ; appliquer la faisceautisation au préfaisceau constant ; relier chaque énoncé à la déclaration qui l'implémente dans `grothendieck_lean` | Master ; Python seul, topologie élémentaire | [GROTH-09](GROTH-09-Sites-Topologies-Python.ipynb) |
 | 11 | [Métamathématique empirique : le graphe de dépendances de nos propres lacs](GROTH-11-Metamathematique-Empirique-Python.ipynb) | Mesurer sur les trois lacs de la série le graphe de dépendances des modules — nœuds, arêtes d'import, profondeurs, composantes connexes, frontière Mathlib — puis lire la chaîne la plus longue, de la cohomologie des faisceaux au foncteur de Godement ; dire ce que la mesure ne dit pas : le graphe des modules est une sur-approximation des dépendances possibles entre modules, par accessibilité | Master ; Python seul, aucun paquet | [GROTH-10](GROTH-10-SheavesOnSpaces-Python.ipynb) |
+| 12 | [Cohomologie des faisceaux : Čech, Godement, Mayer–Vietoris](GROTH-12-CohomologieDesFaisceaux-Python.ipynb) | Lire les tags du chapitre 20 du Stacks Project — complexe de Čech, Mayer–Vietoris, flasque, résolution de Godement — et calculer sur un espace fini à trois points, coefficients Z/2 : `d ∘ d = 0`, `H⁰` des deux couvertures, l'exactitude de la suite de Mayer–Vietoris qui distingue un faisceau d'un préfaisceau, la flasquitude du préfaisceau de Godement ; relier chaque énoncé à la déclaration qui l'implémente dans `grothendieck_lean` | Master ; Python seul, topologie élémentaire | [GROTH-11](GROTH-11-Metamathematique-Empirique-Python.ipynb) |
+| 13 | [Objets injectifs et prolongements](GROTH-13-Injectifs-Python.ipynb) | Tester le prolongement de morphismes entre groupes cycliques ; distinguer un contre-exemple d'un test fini sans échec, lire le critère de Baer et les hypothèses d'injectivité utilisées par le lac | Master ; groupes abéliens, Python | [GROTH-12](GROTH-12-CohomologieDesFaisceaux-Python.ipynb) |
 
 **Des familles d'algèbres aux hypothèses du théorème.** GROTH-05b calcule la suite `dim A_n`
 des dimensions des espaces engendrés par les monômes de degré au plus `n`. Pour `k[x,y]`, le
@@ -188,6 +190,13 @@ des modules est une **sur-approximation** des dépendances possibles entre modul
 accessibilité, deux modules peuvent se trouver liés sans qu'aucune citation ne soit visible
 au niveau des fichiers. Ce n'est pas une borne sur le graphe nu des théorèmes.
 
+**Prolonger un morphisme.** GROTH-13 examine des inclusions de groupes cycliques et cherche
+les prolongements vers une cible donnée. Un diagramme sans prolongement réfute l'injectivité ;
+un balayage fini sans échec ne démontre pas la propriété générale. Le carnet situe le critère
+de Baer et le théorème d'existence des injectifs pour les faisceaux par rapport aux hypothèses
+`EnoughInjectives` et `hInjFlasque` des déclarations du lac, sans prétendre les démontrer par
+le calcul fini.
+
 ## Installation — pratique, tous niveaux
 
 Les carnets Python utilisent le noyau `python3` ; les carnets natifs utilisent le noyau
@@ -197,6 +206,7 @@ Les carnets Python utilisent le noyau `python3` ; les carnets natifs utilisent l
 |---|---|
 | GROTH-05b, GROTH-07 (Python), GROTH-08, GROTH-09 et GROTH-10 | Python 3 et sa bibliothèque standard seule ; aucun paquet, aucune clé d'API. GROTH-09 et GROTH-10 lisent en plus l'archive `.tex` du Stacks Project quand elle est montée, et le signalent quand elle ne l'est pas |
 | GROTH-11 | Python 3 et sa bibliothèque standard seule ; aucun paquet, aucune clé d'API. Le carnet appelle l'organe `scripts/lean/lemma_dependency_graph.py` sur les trois lacs de la série ; il lit les copies archivées des trois sources citées quand le gisement partagé est monté, et le signale quand il ne l'est pas |
+| GROTH-13 | Python 3.10+ et sa bibliothèque standard ; sources du lac `grothendieck_lean` présentes dans le dossier pour la lecture des signatures |
 | GROTH-07b | Python 3 avec `numpy` et `matplotlib` : le carnet dessine trois figures ; aucun service, aucune clé d'API |
 | GROTH-07b (jumeau C#) | .NET 9 et le noyau `.net-csharp` ; BCL seule, aucun paquet NuGet, aucun appel réseau ; les trois figures sont dessinées en SVG par le carnet lui-même |
 | GROTH-02 et GROTH-03 | Python 3 ; `lean` et l'environnement Lake du projet (sous Windows, dans WSL) ; sources du lac [`grothendieck_lean`](grothendieck_lean/README.md) présentes sur le disque, le build étant lancé là où `lean` est installé |
