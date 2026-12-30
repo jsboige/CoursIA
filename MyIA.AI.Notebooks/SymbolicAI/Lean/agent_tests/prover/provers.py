@@ -699,6 +699,57 @@ def _consume_autonomous_final_unknown(trace, filepath: str,
             "final_sorry": original_sorry_count}
 
 
+_FINAL_VERIFY_WAIT_CAP_S = 600.0
+
+
+def _organ_refusal_retryable(reason: str | None) -> bool:
+    """#35514 point 3 (arbitrage ai-01 29/12) : faut-il attendre et
+    re-essayer apres un refus d'admission de l'organe ?
+
+    Seuls les refus d'attente (file pleine, plafond/cap machine-wide,
+    budget momentane) se re-essaient. Une epingle de backend ou une
+    telemetrie indisponible ne changera pas en attendant : retour
+    immediat. Les raisons citées sont celles de ``scripts/lean/lean_exec.py``
+    (``cap machine-wide``, ``budget insuffisant``, ``telemetrie
+    indisponible``, ``population non mesurable``, epingle du backend).
+    """
+    texte = (reason or "").lower()
+    if any(marqueur in texte for marqueur in (
+            "telemetrie", "telemetry", "non mesurable",
+            "epingle", "backend", "introuvable")):
+        return False
+    return True
+
+
+def _compile_final_verify(tactic_tools, *, deadline_s: float | None = None,
+                          premier: dict | None = None,
+                          sleep=time.sleep, monotonic=time.monotonic) -> dict:
+    """Final verify avec attente bornee sur refus d'admission (#35514 pt 3).
+
+    Premier compile (``premier`` si deja obtenu, par la validation de l'etat
+    meilleur) ; si l'organe refuse pour un motif retirable, re-essais
+    pendant ``min(600, deadline_s)`` secondes. Un refus non retirable ou
+    un verdict quelconque est rendu immediatement. Rend le dernier
+    verdict JSON parse. Les re-essais re-soumettent l'admission : le
+    plomberage ``--wait`` de l'organe vit dans lean_server, hors du
+    perimetre prover, et la file se vide entre deux soumissions.
+    """
+    result = premier if premier is not None else json.loads(tactic_tools.compile())
+    if not result.get("organ_refused") \
+            or not _organ_refusal_retryable(result.get("organ_refusal_reason")):
+        return result
+    borne = _FINAL_VERIFY_WAIT_CAP_S if deadline_s is None \
+        else max(0.0, min(_FINAL_VERIFY_WAIT_CAP_S, deadline_s))
+    debut = monotonic()
+    while borne - (monotonic() - debut) > 0:
+        sleep(min(30.0, borne - (monotonic() - debut)))
+        result = json.loads(tactic_tools.compile())
+        if not result.get("organ_refused") \
+                or not _organ_refusal_retryable(result.get("organ_refusal_reason")):
+            break
+    return result
+
+
 class MultiAgentSorryProver:
     """Multi-agent sorry replacement using WorkflowBuilder graph.
 
@@ -1203,8 +1254,12 @@ class MultiAgentSorryProver:
             if _gv is not None:
                 type(_gv).invalidate(filepath)
             try:
-                final_verify_raw = tactic_tools.compile()
-                final_verify = json.loads(final_verify_raw)
+                # #35514 point 3 : attendre la file (bornee) sur refus
+                # retirable avant de conclure a un refus definitif.
+                final_verify = _compile_final_verify(
+                    tactic_tools,
+                    deadline_s=max(0.0, workflow_timeout_s
+                                   - (time.time() - session_start)))
             except Exception as _e:
                 final_verify = {"overall": False, "level_1_build": False,
                                 "errors": [{"message": f"final-verify crashed: {_e}"}]}
@@ -1214,6 +1269,10 @@ class MultiAgentSorryProver:
             reverify_unknown = False
             reverify_patch: Optional[str] = None
             reverify_restore_skipped = False
+            # #35514 point 3 : refus persistant apres attente = run non
+            # mesure (ni succes, ni echec, ni no_progress).
+            unmeasured = False
+            unmeasured_reason: Optional[str] = None
             if final_verify.get("organ_refused"):
                 # #1453 iteration-2 guard: a REGRESSED, unproven candidate is
                 # restored even when the scaffold archive failed -- otherwise
@@ -1231,6 +1290,8 @@ class MultiAgentSorryProver:
                 final_sorry = original_sorry_count
                 structural_progress = False
                 reverify_unknown = True
+                unmeasured = True
+                unmeasured_reason = final_verify.get("organ_refused_reason")
                 reverify_patch = _res["patch"]
                 reverify_restore_skipped = not _res["restored"]
                 regressed = _res["regressed"]
@@ -1567,6 +1628,10 @@ class MultiAgentSorryProver:
                 **({"reverify_restore_skipped": True}
                    if reverify_restore_skipped else {})}
                if reverify_unknown else {}),
+            # #35514 point 3 : final verify refuse apres attente bornee —
+            # le run sort du denominateur (derive_result_kind -> unmeasured).
+            **({"unmeasured": True, "unmeasured_reason": unmeasured_reason}
+               if unmeasured else {}),
             # P5a-search (#7477 forensic): session-level reasoning wall-clock
             # latched either in the multi-agent `except _asyncio.TimeoutError`
             # or the autonomous WALL-CLOCK CAP branch. Surfaced so
@@ -2365,7 +2430,10 @@ class AutonomousProver:
             print(f"  Validating best state ({tactic_tools.best_sorry_count} vs {final_sorry})...",
                   flush=True)
             Path(filepath).write_text(tactic_tools.best_content, encoding="utf-8")
-            _validate_result = json.loads(tactic_tools.compile())
+            _validate_result = _compile_final_verify(
+                tactic_tools,
+                deadline_s=max(0.0, _wallclock_cap
+                               - (time.time() - _session_start)))
             if _validate_result.get("success", False):
                 final_sorry = tactic_tools.best_sorry_count
                 print(f"  Best state validated (build OK, sorry={final_sorry})", flush=True)
@@ -2391,9 +2459,14 @@ class AutonomousProver:
         reverify_unknown = False
         reverify_patch: Optional[str] = None
         reverify_restore_skipped = False
+        # #35514 point 3 : refus persistant apres attente = run non mesure.
+        unmeasured = False
+        unmeasured_reason: Optional[str] = None
         print("  Final verification build...", flush=True)
-        verify_result = (_validation_refused if _validation_refused is not None
-                         else json.loads(tactic_tools.compile()))
+        verify_result = _compile_final_verify(
+            tactic_tools,
+            deadline_s=max(0.0, _wallclock_cap - (time.time() - _session_start)),
+            premier=_validation_refused)
         # P4 fuller fix (#7477 forensic, #6790 '(b)/(c) await'): gate the
         # build-OK verdict on the authoritative ": error:" substring contract
         # (#6831) -- not on level_1_build alone, which is manifest/cache-
@@ -2430,6 +2503,9 @@ class AutonomousProver:
                     detail=verify_result.get("organ_refused_reason"),
                 )
                 reverify_unknown = True
+                if verify_result.get("organ_refused"):
+                    unmeasured = True
+                    unmeasured_reason = verify_result.get("organ_refused_reason")
                 reverify_patch = _r["patch"]
                 reverify_restore_skipped = not _r["restored"]
                 final_sorry = _r["final_sorry"]
@@ -2447,7 +2523,10 @@ class AutonomousProver:
                     Path(filepath).write_text(original_file_content, encoding="utf-8")
                     final_sorry = original_sorry_count
                 print("  Final verification build (post-revert)...", flush=True)
-                verify_result = json.loads(tactic_tools.compile())
+                verify_result = _compile_final_verify(
+                    tactic_tools,
+                    deadline_s=max(0.0, _wallclock_cap
+                                   - (time.time() - _session_start)))
                 # P4 fuller fix: same primary/subordinate split on the post-revert
                 # re-verify -- a false-negative must not force a second revert.
                 # #18432: same carve-out — a post-revert timeout has empty
@@ -2458,6 +2537,9 @@ class AutonomousProver:
                     print("  Post-revert verification produced no verdict — "
                           "no compile verdict on the restored original; "
                           "leaving it in place (#18432).", flush=True)
+                    if verify_result.get("organ_refused"):
+                        unmeasured = True
+                        unmeasured_reason = verify_result.get("organ_refused_reason")
                     final_verify_ok = False
                     final_sorry = original_sorry_count
                 else:
@@ -2559,7 +2641,9 @@ class AutonomousProver:
         # Persist outcome to cross-session history (best-effort, never raises)
         try:
             outcome = "success" if success else (
-                "build_fail" if not final_build_ok else "no_progress"
+                "unmeasured" if unmeasured else (
+                    "build_fail" if not final_build_ok else "no_progress"
+                )
             )
             recent_attempts = [a for a in state.tactic_history[-5:] if a.tactic]
             for att in recent_attempts:
@@ -2624,6 +2708,10 @@ class AutonomousProver:
                 **({"reverify_restore_skipped": True}
                    if reverify_restore_skipped else {})}
                if reverify_unknown else {}),
+            # #35514 point 3 : final verify refuse apres attente bornee —
+            # le run sort du denominateur (derive_result_kind -> unmeasured).
+            **({"unmeasured": True, "unmeasured_reason": unmeasured_reason}
+               if unmeasured else {}),
             # P5a (#7477 forensic): latched in TacticTools.compile() via
             # tools._is_heartbeat_timeout. Surfaced so _derive_result_kind
             # classifies the run heartbeat_budget_exceeded (distinct from
