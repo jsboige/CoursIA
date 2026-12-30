@@ -1,0 +1,17 @@
+date: '2026-12-30'
+by: myia-po-2024:CoursIA
+python_sha: 85ca2fd538e88036a62047401d44e27424125617
+csharp_sha: 0d1b755b2c50f70d865b8cc0cb2eccdcb8b0d25d
+content_python_sha: 499182e48cad839019d8372b4987a1329724b20fb9c693c4064a19304e8b2a2a
+content_csharp_sha: 73057f849c6a7191cce2d985605ff4537705948405dbe1a98f64bedccb7a8971
+reason: 'Lot 14 tranche 2 (#35129) : la source Python gagne la section 7.bis (grandeurs
+  bornees TV paires et dist/k, calibration du cycle 012, exemple 001011 avec la limite
+  de resolution de eta) ; le jumeau C# gagne la section 7.bis native, comparee ligne
+  a ligne par Resolution, et sa table de parite est rendue dans un bloc de sortie
+  unique. Audit firsthand : 156 lignes de parite, 156 identiques, 0 ecart ; recap
+  du eta natif sur 8 trajectoires, ecart max 0.000000000000 ; 110 lignes numeriques
+  de la source, 108 comparees, 2 non comparees (numpy 1.26.4 et matplotlib 3.9.4,
+  versions imprimees par la source). Re-execution reelle des deux cotes (noyau .net-csharp,
+  19 cellules de code, 0 erreur). Divergence structurelle des deux cotes assumee :
+  la tranche ajoute le meme contenu des deux cotes.'
+audit_kind: manual
