@@ -11,10 +11,10 @@ name: Learning lock (PR)
 # Ce workflow les joue sur toute PR qui touche l'un des trois artefacts,
 # la politique ou les dépendances d'une série. Il régénère aussi le manifeste
 # pour détecter les conflits ; une différence de projection reste indicative.
-# Les deux contrôles du triple s'exécutent lorsque la régénération réussit :
-# un verrou périmé ne masque pas une projection périmée, ni l'inverse. Un
-# contrôle en échec met la jambe en rouge ; `PR gate` agrège toute jambe
-# rouge, la PR est donc bloquée tant que le triple n'est pas cohérent.
+# Une erreur de régénération arrête la jambe avant les contrôles du triple.
+# Sinon, ces deux contrôles s'exécutent tous deux : un verrou périmé ne masque
+# pas une projection périmée, ni l'inverse. Un échec rend la jambe rouge ;
+# `PR gate` agrège toute jambe rouge.
 #
 # La régénération (projection, puis verrou) se fait par les organes, jamais à
 # la main : `docs/reference/verrou-learning-contraintes.md`, section 7.
