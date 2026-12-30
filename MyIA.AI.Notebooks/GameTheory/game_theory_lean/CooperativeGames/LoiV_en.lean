@@ -8,7 +8,9 @@
   scanned, that predecessor set ranges over every subset not containing the
   player. The equivalence is therefore proved at the coalition level
   (exchange lemma, then induction on the predecessor coalition), and carried
-  to orders by `orderGain_eq_singleton`.
+  to orders by `orderGain_eq_singleton`. The converse at order level
+  (independence of gains ⇒ vanishing second differences) is not proved
+  here; it follows from the exchange lemma.
 
   What is proved here:
   - the exchange lemma: swapping two consecutive entries changes the gain
@@ -18,7 +20,9 @@
   - the equivalence: all second differences vanish if and only if the game
     is additive (weights `w i = v {i}`);
   - a counterexample that compiles: `v {0} = v {1} = 1`, `v {0,1} = 3` —
-    the order matters, and the second player gains *more*.
+    the order matters (player 0's marginal gain is 2 when entering after
+    1, 1 when entering first — the values follow from the definition; the
+    theorem states the difference, `≠`).
 
   Docstrings in French (lean-i18n rule); the `_en` twin is byte-identical
   except for comments.
@@ -172,8 +176,9 @@ theorem orderGain_eq_singleton_of_secondDiff_zero (G : TUGame N)
   marginal_eq_singleton_of_secondDiff_zero G h i _ (not_mem_predecessors π i)
 
 /--   Counterexample that compiles: two players, `v {0} = v {1} = 1` and
-    `v {0,1} = 3`. The order matters — and the second player gains *more*.
-    -/
+    `v {0,1} = 3`. The order matters — player 0's marginal gain is 2
+    when entering after 1, 1 when entering first; the theorem states
+    the difference (`≠`). -/
 def synergyGame : TUGame (Fin 2) where
   v := fun S => (S.card : ℝ) + if S = Finset.univ then 1 else 0
   empty_zero := by

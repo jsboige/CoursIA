@@ -9,6 +9,9 @@
   sous-ensembles ne contenant pas le joueur. L'équivalence est donc prouvée
   au niveau des coalitions (lemme d'échange, puis induction sur la coalition
   de prédécesseurs), et reportée aux ordres par `orderGain_eq_singleton`.
+  La réciproque aux ordres (indépendance des gains ⇒ annulation des
+  différences secondes) n'est pas prouvée ici ; elle suit du lemme
+  d'échange.
 
   Ce qui est prouvé ici :
   - le lemme d'échange : échanger deux entrées consécutives change le gain
@@ -18,7 +21,9 @@
   - l'équivalence : toutes les différences secondes nulles si et seulement
     si le jeu est additif (poids `w i = v {i}`) ;
   - un contre-exemple qui compile : `v {0} = v {1} = 1`, `v {0,1} = 3` —
-    l'ordre compte, et le second gagne *plus*.
+    l'ordre compte (le gain marginal de 0 vaut 2 s'il entre après 1,
+    1 s'il entre premier — les valeurs suivent de la définition ; le
+    théorème énonce la différence, `≠`).
 
   Docstrings en français (règle lean-i18n) ; le jumeau `_en` est
   byte-identique hors commentaires.
@@ -172,7 +177,9 @@ theorem orderGain_eq_singleton_of_secondDiff_zero (G : TUGame N)
   marginal_eq_singleton_of_secondDiff_zero G h i _ (not_mem_predecessors π i)
 
 /-- Contre-exemple qui compile : deux joueurs, `v {0} = v {1} = 1` et
-    `v {0,1} = 3`. L'ordre compte — et le second gagne *plus*. -/
+    `v {0,1} = 3`. L'ordre compte — le gain marginal de 0 vaut 2 s'il
+    entre après 1, 1 s'il entre premier ; le théorème énonce la
+    différence (`≠`). -/
 def synergyGame : TUGame (Fin 2) where
   v := fun S => (S.card : ℝ) + if S = Finset.univ then 1 else 0
   empty_zero := by
