@@ -35737,16 +35737,16 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-20
 `Build completed successfully` : le lac compile en entier — racines agrégatrices `Sensitivity.lean` (FR) et `Sensitivity_en.lean` (convention i18n #4980), modules `Sensitivity/*` et leurs jumeaux `_en`, 0 erreur. Et **aucun `sorry` de code** : la mesure est celle du compteur canonique du dépôt (`count_code_sorry.py --lake`, champ `distinct_code_sorry`), exécuté ci-dessus — le comptage naïf `grep -c sorry` est proscrit pour cette mesure (il compte la prose des docstrings ; voir `.claude/rules/anti-regression.md`).
 
 Outillage : toolchain `leanprover/lean4:v4.33.0`, Mathlib épinglé `db584cd6d46c` — le rev **partagé par la majorité des lacs du dépôt** : ce carnet n'introduit **aucun** rev Mathlib supplémentaire en CI, là où le lac KLS du carnet 05 en introduisait un.",,,,,,,,85d088fa490b96f4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb,e73fea22,code,fr,509d714e50ce89cf,"# Lecture du socle : definitions de Separations.lean + ajout Sens2026.lean (extraits numerotes)
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb,e73fea22,code,fr,3690a56a1f307a40,"# Lecture du socle : definitions de Separations.lean + ajout Sens2026.lean (extraits numerotes)
 r = subprocess.run(SHELL + [
                     ""cd "" + LAKE_DIR + "" && cat -n Sensitivity/Separations.lean | sed -n '/Sensibilité locale de `F`/,/Finset.card$/p'""],
                    capture_output=True, text=True, encoding=""utf-8"", errors=""replace"")
 print(r.stdout)
 print(""="" * 70)
 r = subprocess.run(SHELL + [
-                    ""cd "" + LAKE_DIR + "" && cat -n Sensitivity/Sens2026.lean | sed -n '/open Bool/,/set_option maxRecDepth/p'""],
+                    ""cd "" + LAKE_DIR + "" && cat -n Sensitivity/Sens2026.lean | sed -n '/open Bool/,/set_option maxRecDepth/{/set_option/!p;}'""],
                    capture_output=True, text=True, encoding=""utf-8"", errors=""replace"")
-print(r.stdout)",,,,,,,,509d714e50ce89cf,,,,,,,,,,,,,,,
+print(r.stdout)",,,,,,,,3690a56a1f307a40,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb,df185aef,code,fr,581d9a2d2364a497,"# Verification formelle depuis le lac : signatures + axiomes (lake env lean Check.lean)
 # Delai interne calibre par mesure : 240 s expiraient sur lac froid (sortie vide,
 # kill parti dans stderr jamais imprime) ; 600 s couvrent le typecheck a froid
