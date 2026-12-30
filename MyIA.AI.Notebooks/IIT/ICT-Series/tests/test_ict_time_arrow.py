@@ -171,3 +171,26 @@ def test_entropy_production_nonnegative():
         pi = time_arrow.stationary_distribution(P)
         sigma = time_arrow.entropy_production(P, pi)
         assert sigma >= -1e-9
+
+
+def test_eta_semantics_pinned_not_a_bounded_total_variation():
+    """`eta_L1half_transitions` n'est PAS une variation totale bornee par 1.
+
+    Epic #35129 (lot 14) : la description historique annoncait une variation
+    totale (L1/2) entre distributions de paires, "donc au plus 1". La mesure
+    contredit les deux points : la grandeur est une somme d'ecarts entre
+    **matrices de transition** (une par couple d'etats), et elle n'est pas
+    bornee -- elle vaut 3,0 sur le cycle 0 -> 1 -> 2 -> 0 repete, ou les six
+    couples different de 1.
+
+    La grandeur reellement bornee entre 0 et 1 est `pair_total_variation`, qui
+    compare les lois de paires de la trajectoire et de sa reversal.
+    """
+    states = [i % 3 for i in range(300)]
+    out = time_arrow.trajectory_asymmetry(states, n_symbols=3)
+    assert out["eta_L1half_transitions"] == pytest.approx(3.0, abs=1e-6)
+    assert out["eta_L1half_transitions"] > 1.0
+
+    tv = time_arrow.pair_total_variation(states, n_symbols=3)
+    assert 0.0 <= tv <= 1.0
+    assert tv == pytest.approx(1.0, abs=1e-6)
