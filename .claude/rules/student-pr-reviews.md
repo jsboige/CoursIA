@@ -1,3 +1,7 @@
+---
+paths: "{.claude/skills/pr-review/**,docs/reference/student-pr-reviews-detail.md}"
+---
+
 # Reviews PR étudiantes — pointeur (corps chargé à la demande)
 
 S'applique à **toute review humaine ou bot sur dépôts étudiants** : `jsboigeECE/*`, `jsboigeEpita/*`, `jsboigeEPF/*`, et `jsboige/CoursIA` quand la PR vient d'un étudiant (cas EPITA-IS qui forke). **Le corps de cette règle vit dans le skill `/pr-review`**, fichier frère [`.claude/skills/pr-review/student-pr-reviews.md`](../skills/pr-review/student-pr-reviews.md), à lire avec lui avant toute review d'un TP ; scope, format public, briefings internes, bypass CI, précédents : [student-pr-reviews-detail.md](../../docs/reference/student-pr-reviews-detail.md).
