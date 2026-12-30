@@ -1,3 +1,7 @@
+---
+paths: "{.claude/skills/variation-protocol/**,scripts/ci/variation*,.github/workflows/variation*}"
+---
+
 # Protocole de variation — pointeur (corps chargé à la demande)
 
 S'applique à **tous les workers** (`po-*`) **et au coordinateur `ai-01`**. Source : mandat user 2026-07-21.

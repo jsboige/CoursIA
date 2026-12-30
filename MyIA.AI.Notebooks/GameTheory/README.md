@@ -6,9 +6,9 @@ pagetitle: "Théorie des Jeux - Game Theory"
 
 <!-- CATALOG-STATUS
 series: GameTheory
-pedagogical_count: 320
-breakdown: root=195, SocialChoice=46, Dynamics=32, Metajeux=19, Coalitions=14, MultiAgentRL=13, gateway=1
-maturity: BETA=306, ALPHA=10, DRAFT=4
+pedagogical_count: 324
+breakdown: root=198, SocialChoice=46, Dynamics=33, Metajeux=19, Coalitions=15, MultiAgentRL=13
+maturity: BETA=311, ALPHA=10, DRAFT=3
 -->
 
 La théorie des jeux est le langage mathématique de la stratégie. Elle modélise les situations où des agents rationnels prennent des décisions dont le résultat dépend des choix des autres : enchères, négociations, élections, poker, allocation de ressources. Cette tension entre coopération et compétition traverse l'économie, les sciences politiques et l'informatique (mécanismes de vote, contrats, réseaux), et le prix Nobel d'économie a récompensé des théoriciens des jeux à sept reprises entre 1994 et 2020.
@@ -308,6 +308,8 @@ Le [carnet Python](GameTheory-04h-Routing-PriceOfAnarchy-Python.ipynb) et son [j
 | Lettre | Notebook | Ce qu'il ajoute | Noyau | Public |
 |--------|----------|-----------------|-------|--------|
 | 14b | Jeux répétés : le tournoi — [Python](GameTheory-14b-Jeux-Repetes-Tournoi-Axelrod-Python.ipynb) · [C#](GameTheory-14b-Jeux-Repetes-Tournoi-Axelrod-CSharp.ipynb) · [Rust](GameTheory-14b-Jeux-Repetes-Tournoi-Axelrod-Rust.ipynb) | Le mécanisme d'équilibre isolé et mesuré : récursion arrière qui dénoue la coopération sur horizon fini, seuil de patience δ* = (T−R)/(T−P) calculé puis vérifié numériquement, tournoi round-robin autonome NumPy / BCL .NET (huit stratégies), et l'effondrement mesuré de Tit-for-Tat sous bruit d'exécution multi-graine — le versant évolutionnaire vit au palier 06 | Python · C# | Licence |
+| 14d | Le dilemme itéré avec le moteur Axelrod — [Python](GameTheory-14d-Dilemme-Iteres-Axelrod-Python.ipynb) | La bibliothèque de recherche `axelrod` comme objet d'étude : conventions lues à la source (gains, répétition, bruit d'exécution, graines), tournoi sans bruit puis avec bruit, transformations de stratégies, processus de Moran (fixation mesurée sur 20 graines) et dynamique de réplicateur, deux figures tirées des sorties | Python | Licence |
+| 14e | Empreintes de stratégies dans le dilemme itéré — [Python](GameTheory-14e-Analyse-Axelrod-Python.ipynb) | L'empreinte d'Ashlock (`AshlockFingerprint`) comme objet d'étude : une sonde est un adversaire paramétré par un couple de coordonnées, une carte de scores se lit sous une échelle commune, et la moyenne sur la grille dépend du choix des sondes ; la carte décrit le protocole (durée, répétitions, graine), pas une propriété universelle de la stratégie | Python | Licence |
 
 ### Autour de 15 — coalitions et pouvoir
 
@@ -464,7 +466,7 @@ Les extensions autonomes de la série vivent dans des **escaliers** : des sous-d
 
 Le dossier [Metajeux/](Metajeux/README.md) descend des extensions 18-20c de la racine (tranche T6 de la restructuration #20316) : open games et lentilles (ex-18), casser la composition (ex-18b), abstraction à dette (ex-19), chemin minimal Robinson-Goforth (ex-20), témoins d'impossibilité (ex-20b) et chemin minimal 3×2 (ex-20c) y forment les marches `Metajeux-01` à `Metajeux-06` ; la marche 03 consomme le lake `Abstraction`. Le co-design bilevel (ex-`19b`) les rejoint comme [`Metajeux-03b`](Metajeux/Metajeux-03b-Bilevel-PPO-Python.ipynb), extension de la marche 03 : sa cellule 0 le place entre l'abstraction à dette et le chemin minimal, et son numéro nu mentait sur ce rang (décision du coordinateur c.6901721968).
 
-**Descentes vers d'autres séries** : des extensions nées ici ont rejoint leur série d'organe — [ReglesDeDecision-01b](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) (ex-04f, théories de la décision, série Probas), [SC-06b](SocialChoice/ChoixSocial-06b-Mobius-Coalitions-Lean-Python.ipynb) (ex-15d, décomposition de Möbius, sous-série SocialChoice) et [GOL-08 / GOL-09](../SymbolicAI/Lean/JeuDeLaVie/README.md) (ex-20d/20e, sous-série GOL de la série Lean, réorg #20204).
+**Descentes vers d'autres séries** : des extensions nées ici ont rejoint leur série d'organe — [ReglesDeDecision-01b](../Probas/DecisionTheory/ReglesDeDecision-01b-Theories-Decision-Predicteur-Python.ipynb) (ex-04f, théories de la décision, série Probas), [SC-06b](SocialChoice/ChoixSocial-06b-Mobius-Coalitions-Lean-Python.ipynb) (ex-15d, décomposition de Möbius, sous-série SocialChoice) et [GOL-08 / GOL-09](../SciencesCalcul/Informatique/Automata/README.md) (ex-20d/20e, sous-série GOL de la série Lean, réorg #20204).
 
 ### Extensions restées en racine
 

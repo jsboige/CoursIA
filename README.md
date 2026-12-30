@@ -53,6 +53,8 @@ Pour exécuter immédiatement, commencer par [Mise en route](#mise-en-route), pu
 
 Le répertoire [docs/](docs/README.md) rassemble ensuite les références d'infrastructure, de validation et de contribution.
 
+Pour savoir ce que le dépôt a produit, ce qu'il a consommé et comment une tâche va de l'issue à la fusion, lire [Ce que le dépôt a produit, et comment](docs/cadrage/cout-visible-production-jetons.md).
+
 ## Cartographie rapide du dépôt
 
 ```text
@@ -518,6 +520,7 @@ CoursIA/
     ML/                        Machine Learning (C#, Python)
       ApprentissageSymbolique/ Apprentissage à partir de connaissances (Python, C#, Lean 4)
       ApprentissageParRenforcement/ Apprentissage par renforcement (Python, C#)
+      ApprentissageProfond/ Apprentissage profond (Python, C#, Rust)
     NLP/                       Traitement automatique des langues (Python, C#)
     GenAI/                     IA générative (Python, C#)
       00-GenAI-Environment/ Image/ Audio/ Video/ 3D/ Texte/ SemanticKernel/ AgentFramework/ FineTuning/ PostTraining/
@@ -570,6 +573,8 @@ CoursIA/
 - Docker + GPU (optionnel, pour GenAI avancé)
 
 ### Installation rapide
+
+Utilisez `python3` si la commande `python` n'existe pas.
 
 ```bash
 # 1. Cloner

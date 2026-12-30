@@ -18,7 +18,7 @@ Le carnet [Sudoku](Z3-02-Sudoku-Python.ipynb) se lit et s'exécute comme les aut
 | Cours | Jupyter sur le carnet, ou `papermill Z3-02-Sudoku-Python.ipynb` | le carnet exécuté avec ses sorties ; la cellule d'endpoint affiche la démonstration locale et la compare au solveur de la section 2 |
 | Service | `pip install -r gateway/requirements.txt`, puis `python gateway/run_gateway.py` | `POST http://localhost:8899/sudoku/solve` avec `{"puzzle": "<81 caractères, 0 ou . pour vide>"}` |
 
-Contrat complet (`sat` / `unsat` / `invalid`, `time_ms`, cas d'erreur), démarrage manuel et rejeu des cas de panne : [`gateway/README.md`](gateway/README.md).
+Contrat complet (`sat` / `unsat` / `invalid`, `time_ms`, cas d'erreur) : section 4 du carnet [Sudoku](Z3-02-Sudoku-Python.ipynb). Démarrage et rejeu des cas de panne : [`gateway/README.md`](gateway/README.md).
 
 ## Ouverture — ce que cette série enseigne (Découverte)
 
@@ -38,7 +38,7 @@ Ce README suit la [signalétique de lecture du dépôt](https://github.com/jsboi
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|----------|---------------------|--------|------------------|
-| 01 | [Introduction](Z3-01-Introduction-Python.ipynb) — jumeau [C#](Z3-01-Introduction-CSharp.ipynb) | `Solver`, `Int`/`Bool`/`Real`, sat/unsat, `Optimize` | Découverte | [Autour de 01](#autour-de-01) |
+| 01 | [Introduction](Z3-01-Introduction-Python.ipynb) — jumeau [C#](Z3-01-Introduction-CSharp.ipynb) · [Rust](Z3-01-Introduction-Rust.ipynb) | `Solver`, `Int`/`Bool`/`Real`, sat/unsat, `Optimize` | Découverte | [Autour de 01](#autour-de-01) |
 | 02 | [Sudoku](Z3-02-Sudoku-Python.ipynb) — jumeau [C#](Z3-02-Sudoku-CSharp.ipynb) | Sudoku comme CSP, `Distinct`, visualisation matplotlib | Découverte | — |
 | 03 | [Tactiques et théories](Z3-03-Tactics-Python.ipynb) — jumeau [C#](Z3-03-Tactics-CSharp.ipynb) · [Rust](Z3-03-Tactics-Rust.ipynb) | `Tactic`, `BitVec`, `Array` | Découverte | — |
 | 04 | [Chaînes et expressions régulières](Z3-04-Strings-Regex-Python.ipynb) — jumeau [C#](Z3-04-Strings-Regex-CSharp.ipynb) | `String`, `Re` (théorie des chaînes Z3) | Découverte | — |

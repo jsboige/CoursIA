@@ -44,16 +44,54 @@ Usage:
                                                   # (clone+build+comparator,
                                                   #  ~35 min + toolchains)
 
-The checkout lives in WSL (ext4) because lake cache-get stalls on /mnt drvfs.
+Under Windows the checkout lives in WSL (ext4) because lake cache-get stalls on
+/mnt drvfs. On Linux the same commands run in the local bash, checkout in
+~/HopfProblem. ``full`` needs Linux (Windows: WSL): Landrun is Linux-only.
 """
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 PINNED_SHA = "9ac8a456b526527837d7082ff775213ca8bc9809"
-HOPF_DIR = "/home/jesse/HopfProblem"
+
+
+def default_hopf_dir() -> str:
+    """Checkout Hopf : chemin historique du WSL sous Windows, sinon ~/HopfProblem."""
+    if sys.platform == "win32":
+        return "/home/jesse/HopfProblem"
+    return str(Path.home() / "HopfProblem")
+
+
+def shell_argv() -> list[str]:
+    """Shell Linux qui porte le protocole : WSL sous Windows, bash ailleurs."""
+    if sys.platform == "win32":
+        return ["wsl", "-e", "bash", "-lc"]
+    return ["bash", "-c"]
+
+
+def shell_name() -> str:
+    """Nom du shell lance, pour les messages : WSL sous Windows, bash ailleurs."""
+    return "WSL" if sys.platform == "win32" else shell_argv()[0]
+
+
+def shell_env() -> dict:
+    """Arguments d'environnement de subprocess.run pour ``shell_argv``.
+
+    Sous Windows, rien : le shell de connexion WSL trouve elan seul. Ailleurs,
+    ``bash -c`` ne lit pas le profil : ``~/.elan/bin`` est ajoute au PATH.
+    """
+    if sys.platform == "win32":
+        return {}
+    elan_bin = str(Path.home() / ".elan" / "bin")
+    return {"env": {**os.environ,
+                    "PATH": elan_bin + os.pathsep + os.environ.get("PATH", "")}}
+
+
+HOPF_DIR = default_hopf_dir()
 HOPF_URL = "https://github.com/plby/HopfProblem.git"
 BUILD_LOG = f"{HOPF_DIR}/build.log"
 COMPARATOR_LOG = f"{HOPF_DIR}/comparator.log"
@@ -239,21 +277,27 @@ FULL_PROTOCOL = [
 
 
 def wsl(cmd: str, timeout: int = 120) -> str:
-    """Run a command inside the WSL distro (login shell for elan PATH)."""
+    """Run a command in the Linux shell (WSL under Windows, see shell_argv)."""
     proc = subprocess.run(
-        ["wsl", "-e", "bash", "-lc", cmd],
+        [*shell_argv(), cmd],
         capture_output=True, text=True, timeout=timeout, encoding="utf-8", errors="replace",
+        **shell_env(),
     )
     if proc.returncode != 0:
-        raise RuntimeError(f"WSL command failed (rc={proc.returncode}): {cmd}\n{proc.stderr}")
+        raise RuntimeError(
+            f"{shell_name()} command failed (rc={proc.returncode}): {cmd}\n{proc.stderr}")
     return proc.stdout.strip()
 
 
 def sh(cmd: str, default: str = "") -> str:
-    """WSL command that may legitimately fail (grep no-match) -> default."""
+    """Command that may legitimately fail (grep no-match) -> default.
+
+    FileNotFoundError (Windows sans WSL) rend aussi le defaut : ``check``
+    echoue alors ferme, avec son JSON, au lieu d'une trace.
+    """
     try:
         return wsl(cmd)
-    except (RuntimeError, subprocess.TimeoutExpired):
+    except (RuntimeError, subprocess.TimeoutExpired, FileNotFoundError):
         return default
 
 
@@ -396,6 +440,11 @@ def cmd_check() -> int:
 
 
 def cmd_full(dry_run: bool) -> int:
+    if not dry_run and sys.platform not in ("win32", "linux"):
+        print("refus: full demande Linux (sous Windows : WSL), le bac a sable Landrun "
+              "n'existant que sous Linux. full --dry-run affiche le protocole.",
+              file=sys.stderr)
+        return 2
     print("Full reproduction protocol (see docstring for hardware notes):")
     for step in FULL_PROTOCOL:
         print(f"  $ {step}")
@@ -407,7 +456,13 @@ def cmd_full(dry_run: bool) -> int:
         print(f"\n$ {step}")
         # Pas de timeout court ici (wsl() en applique un de 120 s) : les builds
         # Challenge/Solution et le comparator durent bien plus longtemps.
-        proc = subprocess.run(["wsl", "-e", "bash", "-lc", step])
+        try:
+            proc = subprocess.run([*shell_argv(), step], **shell_env())
+        except FileNotFoundError:
+            print(f"\nrefus: {shell_name()} introuvable (commande '{shell_argv()[0]}' "
+                  "absente du PATH) : rien n'a ete execute pour cette etape.",
+                  file=sys.stderr)
+            return 127
         if proc.returncode != 0:
             print(f"\nStep failed (rc={proc.returncode}): {step}", file=sys.stderr)
             return proc.returncode

@@ -16,7 +16,7 @@
 | Build de kernel | **un seul** : `microsoft.dotnet-interactive` **1.0.712001** (pin canonique #18766), exécuté tel quel sous les deux runtimes — seul le `DOTNET_ROOT` change |
 | Roll-forward | `DOTNET_ROLL_FORWARD=LatestMajor` + `DOTNET_ROLL_FORWARD_TO_PRERELEASE=1`, posés **à l'identique** pour les deux runtimes (la RC doit être atteignable) |
 | Preuve du runtime effectif | **dans la sortie**, pas supposée : `RuntimeInformation.FrameworkDescription`, `Environment.Version` et le répertoire de runtime chargé, rendus par une cellule de provenance exécutée **dans le même kernel** que la cellule mesurée |
-| Grandeur mesurée | §4 de `08-Aspire-AsyncFFI-Dotnet.ipynb` : **temps que le thread natif reste bloqué dans `SetResult`** pendant que la continuation s'exécute en ligne — la grandeur réellement sensible au runtime (le wall-clock du carnet est dominé par le démarrage kernel + Roslyn et ne distingue rien) |
+| Grandeur mesurée | §4 de `Aspire-08-AsyncFFI-Dotnet-CSharp.ipynb` : **temps que le thread natif reste bloqué dans `SetResult`** pendant que la continuation s'exécute en ligne — la grandeur réellement sensible au runtime (le wall-clock du carnet est dominé par le démarrage kernel + Roslyn et ne distingue rien) |
 | Passes | 5 répétitions par runtime, chaque répétition exécutant les 5 runs internes de l'instrument → **n = 25 runs** par runtime et par configuration |
 | Agrégation | médiane sur les 25 runs, min/max sur les 25 ; les médianes par répétition sont conservées (elles portent la dispersion) |
 | Verdict | `DELTA ETABLI` si les intervalles [min,max] des deux runtimes sont **disjoints** ; `INCONCLUSIF` sinon ; `NON RESOLU` sous le plancher de résolution (0,5 ms) |
@@ -109,7 +109,7 @@ n'est pas un détail de forme : c'est elle qui décide si un écart existe.
 
 ```bash
 python scripts/notebook_tools/multiruntime_probe.py \
-  --notebook MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/08-Aspire-AsyncFFI-Dotnet.ipynb \
+  --notebook MyIA.AI.Notebooks/GenAI/Integrations-DotNet/Aspire/Aspire-08-AsyncFFI-Dotnet-CSharp.ipynb \
   --index 8 \
   --runtime "net10=C:/Program Files/dotnet" \
   --runtime "net11=C:/Users/jsboi/.dotnet-r11" \
@@ -124,4 +124,4 @@ jetable et garde les sorties en mémoire.
 Le tableau de l'axe 1 de [`net11-runtime-deltas.md`](net11-runtime-deltas.md) porte désormais
 cette mesure, intégrée dans la même PR que le présent document. La ligne reportée est :
 
-> `08-Aspire-AsyncFFI-Dotnet.ipynb` | 11,0 s (mur) ; **80,04 ms [71,82 – 103,48]** (n=25, instrument §4) | **81,45 ms [70,59 – 116,79]** (n=25, instrument §4) | **+1,76 %** — **INCONCLUSIF** (intervalles chevauchants) ; compat .NET 11 **établie** (RC 11.0.0-rc.3.26522.148, instrument canon de la §4) ; voir `net11-async-ffi-deltas.md`
+> `Aspire-08-AsyncFFI-Dotnet-CSharp.ipynb` | 11,0 s (mur) ; **80,04 ms [71,82 – 103,48]** (n=25, instrument §4) | **81,45 ms [70,59 – 116,79]** (n=25, instrument §4) | **+1,76 %** — **INCONCLUSIF** (intervalles chevauchants) ; compat .NET 11 **établie** (RC 11.0.0-rc.3.26522.148, instrument canon de la §4) ; voir `net11-async-ffi-deltas.md`
