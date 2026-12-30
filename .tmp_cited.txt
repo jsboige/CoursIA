@@ -1,0 +1,17 @@
+jetons cites : 22500 occurrences dans 9472 fichiers
+exclus par famille : arbre-de-test=1422, arbre-tiers=6751, outil-embarque=4057, page-generee=36, sortie=1029, sortie-prefixe=134
+jetons non resolus : 453 (nouveaux hors baseline : 13)
+par surface : code-comment=146, md-prose=203, notebook=104
+  .claude/skills/pr-review/SKILL.md:96 [md-prose] docs/README/CLAUDE.md
+  MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-23-PersonaCatastrophe-Python.ipynb:1184 [notebook] ../../SymbolicAI/Lean/Noeuds/knot_lean/Knots/AlexanderTrivial.lean
+  MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-24-WorkspaceIgnition-Python.ipynb:593 [notebook] ../../../scripts/results/ict24_gate24_rerun.json
+  MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/shadow_replay.py:342 [code-comment] tests/x.py
+  MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/shadow_replay.py:346 [code-comment] tests/test_execution_settled.py
+  MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14d-Chronologie-Navier-Stokes-Python.ipynb:109 [notebook] docs/leiden-declaration-position.md
+  MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb:29 [notebook] scripts/build_m23.py
+  MyIA.AI.Notebooks/SymbolicAI/Lean/Galois/GALOIS-00-Groupe-M23-Design-Witt-Python.ipynb:489 [notebook] scripts/build_m23.py
+  docs/ict/lsd-pharmacomeg-pre-enregistrement.md:146 [md-prose] docs/ict/lsd-pharmacomeg-resultats.md
+  docs/ledgers/11690-ict-consolidation.md:1236 [md-prose] scripts/ict16_axe3_non_jouet.py
+  docs/ledgers/11690-ict-consolidation.md:1851 [md-prose] tests/test_analog_waves.py
+  docs/ledgers/11690-ict-consolidation.md:1852 [md-prose] tests/test_analog_waves.py
+  docs/reference/pyodide-eligibilite.md:633 [md-prose] MyIA.AI.Notebooks/GameTheory/GameTheory-19-Capstone-Dynamics-Python.ipynb
