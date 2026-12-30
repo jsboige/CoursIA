@@ -35,6 +35,21 @@ SWEEPS = [
     "adjacency-stale-sweep.yml",
 ]
 
+#: Gardes routées vers `ubuntu-latest` par les lots de l'étape 4 de #17397
+#: (Python pur, déclencheurs `push: main` / `schedule` / `workflow_dispatch`
+#: uniquement, aucun besoin local). Le lot du 30/12 (batch 6) ajoute les
+#: cinq ci-dessous ; les lots précédents vivent dans leur propre témoin
+#: tant que leurs PR ne sont pas fusionnées sur `main`.
+GUARDS = [
+    "banner-guard.yml",
+    "base-not-main-advisory.yml",
+    "ci-overflow-probe.yml",
+    "corroboration-python-nu.yml",
+    "detect-dup-selftest.yml",
+]
+
+ROUTED = SWEEPS + GUARDS
+
 
 def _runs_on(path: Path) -> dict[str, object]:
     """Les `runs-on` de chaque job du workflow, nom du job -> valeur."""
@@ -48,7 +63,7 @@ def _runs_on(path: Path) -> dict[str, object]:
     }
 
 
-@pytest.mark.parametrize("workflow_name", SWEEPS)
+@pytest.mark.parametrize("workflow_name", ROUTED)
 def test_le_sweep_ne_tourne_pas_sur_le_parc_quelle_surveille(workflow_name: str):
     runs = _runs_on(REPO_ROOT / ".github" / "workflows" / workflow_name)
     assert runs, "le workflow doit exposer au moins un job"
@@ -59,7 +74,7 @@ def test_le_sweep_ne_tourne_pas_sur_le_parc_quelle_surveille(workflow_name: str)
         )
 
 
-@pytest.mark.parametrize("workflow_name", SWEEPS)
+@pytest.mark.parametrize("workflow_name", ROUTED)
 def test_le_sweep_est_hors_de_l_allowlist_des_workflows_locaux(
     workflow_name: str,
 ):
@@ -68,7 +83,7 @@ def test_le_sweep_est_hors_de_l_allowlist_des_workflows_locaux(
     assert workflow_name not in policy.SELF_HOSTED_WORKFLOW_ALLOWLIST
 
 
-@pytest.mark.parametrize("workflow_name", SWEEPS)
+@pytest.mark.parametrize("workflow_name", ROUTED)
 def test_le_certificat_de_besoins_locaux_survit_au_routage(
     tmp_path, workflow_name: str
 ):

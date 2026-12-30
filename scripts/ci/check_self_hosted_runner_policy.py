@@ -192,7 +192,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     "pr-gate-stale-sweep.yml",
     "windows-self-hosted-tests.yml",
     "linux-self-hosted-tests.yml",
-    "banner-guard.yml",
     "prose-counts-guard.yml",
     # prose-output-numbers-sweep.yml (#27231) : balayage cron hebdomadaire
     #   (schedule + workflow_dispatch) pur-Python stdlib, exit 0 PAR
@@ -344,7 +343,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   (`--force-with-lease`) et ouvre une PR de livraison. Rollback = revert
     #   de la PR (l'entree disparait de l'allowlist).
     "derived-pages-cron.yml",
-    "detect-dup-selftest.yml",
     "dotnet-nuget-block-advisory.yml",
     "epic-charter-advisory.yml",
     "epic-neglect-sweep.yml",
@@ -461,7 +459,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   quarto-pages-deploy : jobs build/validate-pr routes en fin de chantier
     #   (tarball, voir l'entree dediee) ; seul `deploy` reste exclu (Pages/OIDC).
     "bare-cross-dir-load-gate.yml",
-    "base-not-main-advisory.yml",
     # concurrency-conj-guard.yml : migre ubuntu-latest par Q35 etape 2
     # (#17397, PR dediee myia-ai-01:CoursIA-2 c.206, 5 workflows
     # agregateurs, 2026-10-06). Sorti de SELF_HOSTED_WORKFLOW_ALLOWLIST
@@ -525,7 +522,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   le job self-hosted sans toucher cette allowlist fail-closed -- meme
     #   classe que ci-overflow-controller.yml.
     #   Rollback = revert de la PR (l'entree disparait de l'allowlist).
-    "ci-overflow-probe.yml",
     # runner-starvation-advisory.yml (#14846, owner myia-po-2027:CoursIA-2) :
     #   jumeau de linux-runner-starvation-advisory.yml (#13378) etendu aux
     #   2 labels waiter + lean (matrice GitHub Actions, 2 entrees include).
@@ -1101,7 +1097,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   organ-duplication-advisory.yml, docs-transients-guard.yml et
     #   live-read-freshness.yml.
     #   Rollback = revert de la PR (l'entree disparait de l'allowlist).
-    "corroboration-python-nu.yml",
 }
 LOCAL_REUSABLE_PREFIX = "./.github/workflows/"
 SAME_REPO_REUSABLE_PATTERN = re.compile(
