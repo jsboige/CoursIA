@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: SymbolicAI-Lean
-pedagogical_count: 152
-breakdown: Lean=152
-maturity: BETA=143, ALPHA=5, DRAFT=4
+pedagogical_count: 126
+breakdown: Lean=126
+maturity: BETA=117, ALPHA=5, DRAFT=4
 -->
 
 [← SemanticWeb](../SemanticWeb/README.md) | [↑ SymbolicAI](../README.md) | [Planners →](../Planners/README.md)
@@ -135,7 +135,7 @@ Tous les notebooks incluent une **barre de navigation** en haut et en bas permet
 | 8b | [Lean-08b-Erdos-Formal-Conjectures-Lean](Lean-08b-Erdos-Formal-Conjectures-Lean.ipynb) | Companion **natif** (kernel Lean) : le programme Erdős et le pattern conjecture-as-sorry — EGZ importé de Mathlib (`#print axioms` = `[propext, Classical.choice, Quot.sound]`), équation d'Erdős–Moser restatée (`[sorryAx]` visible), témoin calculé dans `ZMod 3` | 25 min |
 | 8c | [Lean-08c-TauCeti-Feuille-Route-Noyau-Grille](Lean-08c-TauCeti-Feuille-Route-Noyau-Grille-Lean-Python.ipynb) | Tau Ceti en kernel : lecture d'une feuille de route réelle et de son rapport généré (couches et états), paquet épinglé Tau Ceti + Mathlib dont le noyau vérifie un énoncé, boucle proposition de modèle → verdict du noyau → grille de relecture écrite, témoin négatif refusé par le noyau | 2 h |
 | 9 | [Lean-09-SK-Multi-Agents-Lean-Python](Lean-09-SK-Multi-Agents-Lean-Python.ipynb) | Semantic Kernel, orchestration multi-agents | 45 min |
-| 10 | [Lean-10-LeanDojo-Lean-Python](Lean-10-LeanDojo-Lean-Python.ipynb) · [jumeau C#](Lean-10-LeanDojo-Lean-CSharp.ipynb) | LeanDojo: tracing, theorems, Dojo interactif ; port pédagogique .NET à données citées, sans exécution Lean en C# | 45 min |
+| 10 | [Lean-10-LeanDojo-Lean-Python](Lean-10-LeanDojo-Lean-Python.ipynb) · [jumeau C#](Lean-10-LeanDojo-Lean-CSharp.ipynb) | LeanDojo: tracing, theorems, Dojo interactif ; jumeau C# : pont Python.NET 3.1.0 vers l'organe `lean_runner.py` (LeanDojo 2.2.0 + Lean 4), tracing et exécution Lean réellement calculés | 45 min |
 | 10b | [Lean-10b-LeanDojo-v2-Pantograph-Lean-Python](Lean-10b-LeanDojo-v2-Pantograph-Lean-Python.ipynb) · [jumeau C#](Lean-10b-LeanDojo-v2-Pantograph-Lean-CSharp.ipynb) | LeanDojo-**v2** : base dynamique (`DynamicDatabase`, curriculum random/novel_premises), serveur RPC **Pantograph** (but → tactique → état, pas à pas et preuve entière `check_compile`), pipeline « tracage → politique → vérification Lean » qui réalise l'exercice 3 de Lean-10 ; port pédagogique .NET à données citées, sans exécution Lean en C# | 40 min |
 | 11 | [Lean-11-TorchLean-Lean](Lean-11-TorchLean-Lean.ipynb) | TorchLean: réseaux de neurones vérifiés, IBP, CROWN | 1h30-2h |
 | 11b | [Lean-11b-TorchLean-Python](Lean-11b-TorchLean-Python.ipynb) | Implémentation Python des algorithmes de vérification (IBP, CROWN) | 1h30-2h |
@@ -195,7 +195,7 @@ Tous les notebooks incluent une **barre de navigation** en haut et en bas permet
 | # | Notebook | Contenu | Durée |
 |---|----------|---------|-------|
 | 19 | [Lean-19-Detection-MIMO-Index-Python](Lean-19-Detection-MIMO-Index-Python.ipynb) · [jumeau C#](Lean-19-Detection-MIMO-Index-CSharp.ipynb) | Banc d'essai Hoeffding pour la détection MIMO : vérification empirique de la loi de Bernoulli composée (p_hat ≈ p) sur 20 instances BSC, rapport écart/borne Hoeffding 0.016 à 0.698 (20/20 = 100 % des instances sous la borne) — étalon de référence pour la sous-série MIMO qui consumera Lean-19 comme baseline — kernel `python3`, 3 exercices | 20 min |
-| 19b | [Lean-19b-Borne-Chernoff-Python](Lean-19b-Borne-Chernoff-Python.ipynb) · [jumeau C#](Lean-19b-Borne-Chernoff-CSharp.ipynb) | Borne de Chernoff pour le BSC : dérivation depuis la fonction génératrice des moments exacte de la Bernoulli, puis comparaison des trois bornes (Hoeffding / Chernoff / Bernstein) sur les mêmes 20 instances — Chernoff domine Hoeffding sur 19/20 instances (égalité numérique à p = 0.50), le gain croissant quand `p` s'éloigne de 1/2 — kernel `python3` | 25 min |
+| 19b | [Lean-19b-Borne-Chernoff-Python](Lean-19b-Borne-Chernoff-Python.ipynb) · [jumeau C#](Lean-19b-Borne-Chernoff-CSharp.ipynb) · [jumeau Rust](Lean-19b-Borne-Chernoff-Rust.ipynb) | Borne de Chernoff pour le BSC : dérivation depuis la fonction génératrice des moments exacte de la Bernoulli, puis comparaison des trois bornes (Hoeffding / Chernoff / Bernstein) sur les mêmes 20 instances — Chernoff domine Hoeffding sur 19/20 instances (égalité numérique à p = 0.50), le gain croissant quand `p` s'éloigne de 1/2 — kernel `python3` | 25 min |
 | 19c | [Lean-19c-Borne-Bernstein-Python](Lean-19c-Borne-Bernstein-Python.ipynb) · [version C#](Lean-19c-Borne-Bernstein-CSharp.ipynb) · [jumeau Rust](Lean-19c-Borne-Bernstein-Rust.ipynb) | Borne de Bernstein pour le BSC : borne en `mu`/`sigma^2` sans fonction génératrice, tableau des ratios par instance et lecture par régime de `p` — les trois bornes y sont calculées et confrontées à la fréquence observée — kernel `python3` | 25 min |
 | 19d | [Lean-19d-Inference-Bayesian-Beta-Binomial-Python](Lean-19d-Inference-Bayesian-Beta-Binomial-Python.ipynb) · [jumeau C#](Lean-19d-Inference-Bayesian-Beta-Binomial-CSharp.ipynb) | Inférence bayésienne Beta-Binomial : posterior conjugué, intervalle de crédibilité HDI, confrontation aux bornes fréquentistes sur les mêmes 20 instances — le HDI reste plus étroit que Hoeffding à tout `N`, l'écart ne se refermant pas avec la taille d'échantillon — kernel `python3` | 25 min |
 
@@ -250,6 +250,7 @@ Tous les notebooks incluent une **barre de navigation** en haut et en bas permet
 | 46 | [Lean-46-Conjecture-De-Vaught-Python](Lean-46-Conjecture-De-Vaught-Python.ipynb) · [jumeau Rust](Lean-46-Conjecture-De-Vaught-Rust.ipynb) | La conjecture de Vaught (1961) et ses deux formulations — ensemble parfait contre cardinal, distinguées avant tout résultat : le contre-exemple de la chaîne AFK (`L_{ω₁,ω}`) et son transfert au premier ordre par la note Hexagon, la phrase du README de MatthewHT sur l'absence d'hypothèse sur le continu, le théorème de Morley (exactement ℵ₁ modèles pour tout contre-exemple) et son rôle, le statut de chaque maillon (préprint, dépôts Lean, note, page OLP qualifiée d'annuaire) et les limites déclarées par les dépôts (Comparator, licences) — kernel `python3`, exécuté sans erreur, 3 exercices | 45 min |
 | 47 | [Lean-47-Ultrafiltres-Tao-Sheydvasser-Python](Lean-47-Ultrafiltres-Tao-Sheydvasser-Python.ipynb) · [jumeau Rust](Lean-47-Ultrafiltres-Tao-Sheydvasser-Rust.ipynb) | Les ultrafiltres lus dans deux exposés archivés — le billet de T. Tao (2007) et la page de S. Sheydvasser (2026) — puis confrontés à l'API de Mathlib. Ce qui se **calcule** : les filtres d'un poset fini énumérés (12 sur les diviseurs de 60, dont 3 ultrafiltres, tous principaux), l'emboîtement des filtres `2^n Z` de la topologie 2-adique, la chaîne des extensions du filtre cofini sur des ensembles périodiques (ce que chaque filtre décide, ce qu'il laisse indécis), la suite alternée et ses `q`-limites, la dictature sur un électoral de trois votants ; ce qui se **lit** dans les sources : les quatre lois de la p-limite et l'invariance par translation que Tao abandonne, le prolongement non constructif de tout filtre en un ultrafiltre et ce que ZF laisse ouvert, les noms réels de Mathlib (`Ultrafilter.exists_le`, `Ultrafilter.of`, `Filter.cofinite`, théorème de Łoś), la faisabilité d'un carnet compagnon et la cartographie du dépôt ; kernel `python3`, exécuté sans erreur, 3 exercices | 90 min |
 | 48 | [Lean-48-MORPH-Compilateur-De-Proofs-Lean-Python](Lean-48-MORPH-Compilateur-De-Proofs-Lean-Python.ipynb) | MORPH lu de bout en bout : compilation d'un proof-sketch, vérification par le noyau Lean, décompilation déterministe et aller-retour ; un contre-exemple à l'inférence et des benchmarks recalculés depuis les lignes brutes, avec conclusions limitées par la taille de l'échantillon — kernel `python3`, exécution complète sans erreur, 3 exercices | 60 min |
+| 49 | [Lean-49-Compacite-Premier-Ordre-Python](Lean-49-Compacite-Premier-Ordre-Python.ipynb) | Compacité du premier ordre (Sheydvasser 2026) : coloration de graphes et `T > n`, puis trois théorèmes prouvés dans le lake `compactness_lean` (ensembles finis satisfiables, pas de modèle fini pour toutes les bornes, modèle infini) avec audit d'axiomes — kernel `python3`, exécution complète sans erreur, 3 exercices | 45 min |
 
 La sous-série **[Riemann 200](../../SciencesCalcul/Mathematiques/Riemann200/README.md)** (bicentenaire de Bernhard Riemann) s'ouvre par cette marche, sans escalier dédié pour l'instant : chaque texte fondateur y devient une **distillation calculée** — l'énoncé mesuré dans une sortie, démontrable en Lean quand Mathlib le permet, exerçable. Le versant preuves vit dans le lake compagnon [`riemann200_lean/`](../../SciencesCalcul/Mathematiques/Riemann200/riemann200_lean/) — le pôle en s = 1 et la divergence des inverses des premiers dans [`Memoire1859.lean`](../../SciencesCalcul/Mathematiques/Riemann200/riemann200_lean/Riemann200/Memoire1859.lean), la forme ε du liminf dans [`LiminfForme.lean`](../../SciencesCalcul/Mathematiques/Riemann200/riemann200_lean/Riemann200/LiminfForme.lean) — même maison que [`serre100_lean/`](../../SciencesCalcul/Mathematiques/Serre100/serre100_lean/). Le carnet capstone citant la sous-série depuis la racine reste à poser.
 
@@ -337,7 +338,7 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 | 0 | [Lean-00-Entrer-Par-Le-Jeu-Python](Lean-00-Entrer-Par-Le-Jeu-Python.ipynb) | 10 | 3 | **NOUVEAU** (kernel python3) |
 | 1 | [Lean-01-Setup-Lean-Python](Lean-01-Setup-Lean-Python.ipynb) | 8 | 0 | **COMPLET** |
 | 2 | [Lean-02-Dependent-Types-Lean](Lean-02-Dependent-Types-Lean.ipynb) | 29 | 2 | **COMPLET** |
-| 3 | [Lean-03-Propositions-Proofs-Lean](Lean-03-Propositions-Proofs-Lean.ipynb) | 25 | 2 | **COMPLET** |
+| 3 | [Lean-03-Propositions-Proofs-Lean](Lean-03-Propositions-Proofs-Lean.ipynb) | 26 | 2 | **COMPLET** |
 | 3b | [Lean-03b-Formalized-Formal-Logic-Lean-Python](Lean-03b-Formalized-Formal-Logic-Lean-Python.ipynb) | 9 | 3 | **NOUVEAU** (kernel python3 + lake `formal_logic_lean`) |
 | 4 | [Lean-04-Quantifiers-Lean](Lean-04-Quantifiers-Lean.ipynb) | 25 | 3 | **COMPLET** |
 | 5 | [Lean-05-Tactics-Lean](Lean-05-Tactics-Lean.ipynb) | 34 | 3 | **COMPLET** |
@@ -430,6 +431,7 @@ La table de réallocation de la série — pour chaque carnet : chemin actuel, d
 | 46 | [Lean-46-Conjecture-De-Vaught-Python](Lean-46-Conjecture-De-Vaught-Python.ipynb) | 7 | 3 | **NOUVEAU** (kernel `python3`) |
 | 47 | [Lean-47-Ultrafiltres-Tao-Sheydvasser-Python](Lean-47-Ultrafiltres-Tao-Sheydvasser-Python.ipynb) | 9 | 3 | **NOUVEAU** (kernel `python3`) |
 | 48 | [Lean-48-MORPH-Compilateur-De-Proofs-Lean-Python](Lean-48-MORPH-Compilateur-De-Proofs-Lean-Python.ipynb) | 13 | 3 | **NOUVEAU** (kernel `python3`) |
+| 49 | [Lean-49-Compacite-Premier-Ordre-Python](Lean-49-Compacite-Premier-Ordre-Python.ipynb) | 9 | 3 | **NOUVEAU** (kernel `python3`, lake `compactness_lean`) |
 | LINEAR-01 | [LINEAR-01-Espaces-Vectoriels-Lean](../../SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-01-Espaces-Vectoriels-Lean.ipynb) | 10 | 0 | **NOUVEAU** (kernel `lean4-wsl-linear`, lake `linear_lean`) |
 | LINEAR-02 | [LINEAR-02-Applications-Lineaires-Lean](../../SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb) | 9 | 0 | **NOUVEAU** (kernel `lean4-wsl-linear`, lake `linear_lean`) |
 
@@ -617,7 +619,7 @@ Lean/
 ├── Lean-08c-TauCeti-Feuille-Route-Noyau-Grille-Lean-Python.ipynb # Python kernel (python3-lean) - Tau Ceti : feuille de route lue, paquet épinglé, boucle noyau/grille, témoin négatif
 ├── Lean-09-SK-Multi-Agents-Lean-Python.ipynb    # Python kernel - Semantic Kernel
 ├── Lean-10-LeanDojo-Lean-Python.ipynb          # Python kernel - LeanDojo
-├── Lean-10-LeanDojo-Lean-CSharp.ipynb          # .NET C# - port pédagogique ; traces LeanDojo/REPL citées, filtres et formatage recalculés localement
+├── Lean-10-LeanDojo-Lean-CSharp.ipynb          # .NET C# - pont Python.NET 3.1.0 vers l'organe lean_runner.py : LeanDojo 2.2.0 et Lean 4 exécutés réellement
 ├── Lean-10b-LeanDojo-v2-Pantograph-Lean-Python.ipynb # Python kernel (WSL venv leandojo-v2) - LeanDojo-v2 : DynamicDatabase + serveur RPC Pantograph
 ├── Lean-10b-LeanDojo-v2-Pantograph-Lean-CSharp.ipynb # .NET C# - port pédagogique ; traces LeanDojo/Pantograph citées, agrégats recalculés localement
 ├── Lean-11-TorchLean-Lean.ipynb         # Lean4 kernel - NN verification
@@ -657,6 +659,7 @@ Lean/
 ├── Lean-46-Conjecture-De-Vaught-Python.ipynb # Python kernel - conjecture de Vaught : ensemble parfait contre cardinal, contre-exemple AFK (L_{ω₁,ω}) et transfert au premier ordre (Hexagon), théorème de Morley, statut de chaque maillon
 ├── Lean-47-Ultrafiltres-Tao-Sheydvasser-Python.ipynb # Python kernel - ultrafiltres : filtres d'un poset fini énumérés, topologie 2-adique, chaîne des extensions du filtre cofini, p-limite de Tao (2007) et dictature du vote, boîte noire et limites de ZF (Sheydvasser 2026), API Mathlib lue, faisabilité d'un carnet compagnon
 ├── Lean-48-MORPH-Compilateur-De-Proofs-Lean-Python.ipynb # Python kernel - MORPH : compilation d'un proof-sketch, vérification par le noyau Lean, décompilation déterministe, contre-exemple et lecture prudente de benchmarks recalculés
+├── Lean-49-Compacite-Premier-Ordre-Python.ipynb # Python kernel - compacité du premier ordre : coloration de graphes, T > n, trois théorèmes prouvés dans le lake compactness_lean avec audit d'axiomes
 ├── _run_lean_snippet.sh            # Helper WSL : run Lean snippet avec cache Mathlib
 ├── lean_runner.py                  # Module Python multi-backend
 ├── README.md

@@ -4,9 +4,9 @@ pagetitle: "Probas - Programmation Probabiliste"
 
 <!-- CATALOG-STATUS
 series: Probas
-pedagogical_count: 130
-breakdown: DecisionTheory=34, Applications=26, Infer=23, PyMC=22, Causalite=17, Fondations=7, root=1
-maturity: BETA=128, ALPHA=1, DRAFT=1
+pedagogical_count: 134
+breakdown: DecisionTheory=37, Applications=26, Infer=23, PyMC=22, Causalite=18, Fondations=7, root=1
+maturity: BETA=132, ALPHA=1, DRAFT=1
 -->
 
 # Programmation probabiliste — des observations à la décision
@@ -21,7 +21,7 @@ Vous pouvez [choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#c
 
 - Vous découvrez : choisissez un langage et lisez les paliers numérotés dans l'ordre.
 - Vous creusez un palier : ouvrez son jumeau ou suivez la dernière colonne ; les lettres désignent des détours facultatifs.
-- Vous cherchez la recherche en cours : ouvrez le projet de percolation ou les formalisations pour distinguer constat numérique et garantie théorique.
+- Vous cherchez la recherche en cours : ouvrez le [capstone de la série mère](Probas-Capstone-Percolation-Bayesienne-Python.ipynb) ou les formalisations pour distinguer constat numérique et garantie théorique.
 
 ## Quel stack choisir ? — découverte
 
@@ -93,6 +93,8 @@ Sur le mélange du cycliste, VMP attribue à la première composante une moyenne
 
 ## Sous-séries — de la licence à la recherche
 
+Le [capstone de la série mère](Probas-Capstone-Percolation-Bayesienne-Python.ipynb) se lit au-dessus des sous-séries : sur un seul problème, le seuil de percolation traité comme problème inverse bayésien, il consomme les sous-séries Fondations, Applications, DecisionTheory, Infer et PyMC, en réinvestissant des mesures déjà committées par [Applications/Percolation](Applications/Percolation/README.md).
+
 | Dossier | Point d'entrée | Ce qu'on y apprend |
 |---|---|---|
 | [Fondations](Fondations/README.md) | [Le théorème central limite mesuré](Fondations/Probas-01-CLT-Theoreme-Central-Limite-Python.ipynb) | Mesurer l'erreur d'une approximation gaussienne, puis diagnostiquer une chaîne qui reste dans un seul mode. Les expériences existent en Python et C#. |
@@ -139,7 +141,7 @@ Dans [Utilité et argent](DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python
 
 ### Projet de synthèse : inférer le seuil de percolation — master et recherche
 
-[Le seuil comme problème inverse](Probas-Capstone-Percolation-Bayesienne-Python.ipynb) reprend les mesures sur réseaux finis. Metropolis, NUTS et le calcul sur grille s'accordent pour le modèle à deux paramètres. Pourtant, dans le modèle hiérarchique à exposant libre, l'intervalle de `p_c` va de 0,5084 à 0,5178 : il exclut le seuil théorique de 0,5. L'accord entre algorithmes n'est pas une validation du modèle physique. Le projet se termine sur une question de décision : que gagnerait-on à payer une simulation sur une grille plus grande ?
+[Le seuil comme problème inverse](Probas-Capstone-Percolation-Bayesienne-Python.ipynb), capstone de la série mère, reprend les mesures sur réseaux finis. Metropolis, NUTS et le calcul sur grille s'accordent pour le modèle à deux paramètres. Pourtant, dans le modèle hiérarchique à exposant libre, l'intervalle de `p_c` va de 0,5084 à 0,5178 : il exclut le seuil théorique de 0,5. L'accord entre algorithmes n'est pas une validation du modèle physique. Le projet se termine sur une question de décision : que gagnerait-on à payer une simulation sur une grille plus grande ?
 
 ## Prérequis, concepts clés et domaines d’application — licence
 

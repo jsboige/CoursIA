@@ -2,8 +2,10 @@
   family: NLP
   python: MyIA.AI.Notebooks/NLP/NLP-06-Recherche-Information-TFIDF-BM25-Python.ipynb
   csharp: MyIA.AI.Notebooks/NLP/NLP-06-Recherche-Information-TFIDF-BM25-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/NLP/NLP-06-Recherche-Information-TFIDF-BM25-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
-  bridge_verdict_reason: "Les deux côtés implémentent depuis zéro, sans moteur de recherche externe, le corpus pédagogique, TF brut, TF-IDF cosinus, BM25 avec idf=ln(N/df), les classements déterministes et Recall@k. La formule est une variante pédagogique explicite; ce n’est pas l’IDF RSJ de Lucene."
+  bridge_verdict_reason: "Les côtés Python et C# implémentent depuis zéro, sans moteur de recherche externe, le corpus pédagogique, TF brut, TF-IDF cosinus, BM25 avec idf=ln(N/df), les classements déterministes et Recall@k. La formule est une variante pédagogique explicite; ce n’est pas l’IDF RSJ de Lucene. Côté Rust (evcxr) : bibliothèque standard seule, sans les bibliothèques importées par le jumeau Python (matplotlib, numpy)."
   known_differences:
     - "C# utilise uniquement les bibliothèques de base .NET et un SVG inline; Python utilise la bibliothèque standard, NumPy importé sans appel dans le calcul, et Matplotlib. Le corpus, les paramètres, les formules et les rangs repères sont les mêmes."
+    - "2026-12-28 (myia-po-2025:roo-extensions, harnais nb_coder) : côté Rust ajouté, NLP-06-Recherche-Information-TFIDF-BM25-Rust.ipynb, 34 cellules dont 14 de code, toutes exécutées sous evcxr sans erreur. figures : matplotlib côté Python, SVG écrit à la main côté Rust (cellules 20). bibliothèques Python remplacées par un calcul en bibliothèque standard Rust : matplotlib, numpy. conformité : 7 mesure(s) dans rust_conformance.d/nlp-06-recherche-information-tfidf-bm25.yaml. écarts et cellules non mesurées : c1: bannière d'environnement (versions) côté Python, non mesurée ; c20: figure côté Python, aucune ligne chiffrée à comparer"

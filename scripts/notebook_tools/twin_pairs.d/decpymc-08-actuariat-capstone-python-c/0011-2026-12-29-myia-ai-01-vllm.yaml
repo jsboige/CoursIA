@@ -1,0 +1,14 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: a0a6bcad9aa75214b61c17a8e2dc77c7bfee4785
+csharp_sha: 390bbf1f478bbcf68237ad86f4e7d1016a075e5d
+content_python_sha: 40fd8d31abcd5c02a5c066987e8ba7421986f563862fb02480c32dbcc0dbe583
+content_csharp_sha: dfa02b9c000b03bf1f79d6a151e2be992408f105599ae93c6aeb91baf6fecee7
+reason: 'Relu des deux carnets. Une seule cellule change de chaque cote (cellule 3)
+  : la liste des carnets d''Actuariat est prise par Actuariat-*-Python.ipynb au lieu
+  d''exclure le suffixe -CSharp, car les trois jumeaux Rust arrives le 28/12 y entraient
+  et arretaient les deux carnets (escalier discontinu cote Python, attendu 5 carnets
+  trouve 8 cote C#). Cellule Python executee et carnet C# execute en entier sur .net-csharp
+  le 2026-12-29 : sorties identiques a celles enregistrees. Le reste de la paire est
+  inchange.'
+audit_kind: manual

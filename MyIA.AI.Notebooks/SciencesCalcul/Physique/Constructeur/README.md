@@ -11,7 +11,7 @@ Elle s'adresse à un lecteur qui connaît les bases de Python et qui a déjà re
 Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture) distingue le parcours principal, les approfondissements et les prolongements de recherche.
 
 - **Vous découvrez** : suivez les deux premières étapes, du vocabulaire des tâches à leur composition.
-- **Vous creusez** : comparez l'effacement d'un bit et la copie d'états, puis revenez au témoin de non-classicité et aux exercices du premier carnet.
+- **Vous creusez** : revenez au témoin de non-classicité et aux exercices du premier carnet, puis comparez l'effacement d'un bit et la copie d'états.
 - **Vous cherchez la recherche en cours** : « Pour aller plus loin » situe les limites des modèles et les tests proposés pour cette théorie.
 
 ## Parcours principal — Découverte
@@ -23,11 +23,21 @@ Le principe [« Choisir sa vitesse de lecture »](https://github.com/jsboige/Cou
 
 ## Approfondissements — Licence et Master
 
+### Autour de 01 : le témoin de non-classicité
+
+Le carnet simule l'idée d'un test proposé pour la gravité. Deux sondes quantiques n'interagissent que par un médiateur. Si elles ressortent intriquées, le médiateur ne peut pas être classique. La cellule mesure l'intrication par la négativité : `0.500` avec un médiateur quantique, `0.000` avec un médiateur classique. Entre les deux, la négativité décroît de `0.318` à `0.038` quand la part classique du médiateur passe de 0,25 à 0,75.
+
+Le médiateur du carnet est un modèle choisi, une interaction de type Ising. Ce n'est pas la gravité : le calcul illustre le raisonnement, il ne tranche aucune question expérimentale.
+
+### Autour de 01 : exercices et auto-évaluation
+
+Les trois exercices demandent d'écrire la fonction qui dit si un constructeur accomplit une tâche, de tester si un objet « reste le même » après l'avoir accomplie, et de vérifier le principe d'interopérabilité (deux supports d'information composés forment encore un support). Les cellules s'exécutent sans erreur tant qu'elles ne sont pas complétées. Une section « Vérifiez votre compréhension » pose ensuite trois questions, avec leurs réponses repliées.
+
 ### Constructeur-03 — Effacer un bit : logique et chaleur
 
 [Python](Constructeur-03-Effacement-Bit-Python.ipynb) · [C#](Constructeur-03-Effacement-Bit-CSharp.ipynb) · [Rust](Constructeur-03-Effacement-Bit-Rust.ipynb)
 
-Après le chapitre 01, comparez le retournement d'un bit, sa remise à zéro et l'échange avec une mémoire auxiliaire. L'expérience numérique distingue la perte d'information sur le registre de la borne thermique, qui dépend de la distribution des entrées et du modèle physique.
+Après le chapitre 01, comparez le retournement d'un bit, sa remise à zéro et l'échange avec une mémoire auxiliaire. L'expérience distingue deux choses : la perte d'information sur le registre, et la borne thermique, qui dépend de la distribution des entrées et du modèle physique.
 
 ### Constructeur-04 — Copier et distinguer : la matrice de Gram
 
@@ -40,16 +50,6 @@ Comparez la matrice de Gram avant et après une copie, puis opposez une base ort
 [Python](Constructeur-05-Exclusion-Etats-PBR-Python.ipynb)
 
 Après le chapitre 04, demandez si une mesure peut exclure à tous les coups l'une de deux préparations d'un qubit décrites par des états non orthogonaux. Le carnet montre par le calcul que rien ne l'exclut sur un seul système, construit sur deux systèmes la mesure dont chaque issue exclut une paire de préparations, puis suit le circuit de l'article jusqu'à son seuil et regarde ce que les zéros deviennent sous un petit bruit. Un contre-modèle décrit l'état comme une connaissance et montre ce que le théorème laisse ouvert. Trois exercices portent sur la probabilité interdite, l'argument ontique et la frontière en nombre de systèmes.
-
-### Autour de 01 : le témoin de non-classicité
-
-Le carnet simule l'idée d'un test proposé pour la gravité. Deux sondes quantiques n'interagissent que par un médiateur. Si elles ressortent intriquées, le médiateur ne peut pas être classique. La cellule mesure l'intrication par la négativité : `0.500` avec un médiateur quantique, `0.000` avec un médiateur classique. Entre les deux, la négativité décroît de `0.318` à `0.038` quand la part classique du médiateur passe de 0,25 à 0,75.
-
-Le médiateur du carnet est un modèle choisi, une interaction de type Ising. Ce n'est pas la gravité : le calcul illustre le raisonnement, il ne tranche aucune question expérimentale.
-
-### Autour de 01 : exercices et auto-évaluation
-
-Les trois exercices demandent d'écrire la fonction qui dit si un constructeur accomplit une tâche, de tester si un objet « reste le même » après l'avoir accomplie, et de vérifier le principe d'interopérabilité (deux supports d'information composés forment encore un support). Les cellules s'exécutent sans erreur tant qu'elles ne sont pas complétées. Une section « Vérifiez votre compréhension » pose ensuite trois questions, avec leurs réponses repliées.
 
 ## Installation — pratique, tous niveaux
 
