@@ -1,6 +1,6 @@
 # Scripts du dépôt — référence maintenance & alignement d'environnement
 
-> REFERENCE — vivante — dernière révision 2026-12-28
+> REFERENCE — vivante — dernière révision 2026-12-29
 
 Référence des scripts réutilisables du dépôt CoursIA. **Règle générale (CLAUDE.md)** : ne jamais écrire un script ad-hoc d'exécution / validation / maintenance — il existe presque toujours un outil dédié ici. Si manquant, l'ajouter dans `scripts/notebook_tools/` (pas à la racine `scripts/`).
 
@@ -21,6 +21,39 @@ Les scripts `scripts/fix_*.py` / `scripts/recycle_*.py` à la racine sont des on
 | `pyodide_suffisance.py` | Suffisance d'un carnet pour le bundle JupyterLite (publie des fichiers, n'installe rien) : un import n'est fourni que par la distribution, l'installation du carnet lui-meme, ou un module de sa serie livre avec le carnet. Trois classes d'ecart (`dependance_locale`, `hors_serie`, `absent_distribution`). **Organe natif** : le deploiement (#27699) l'importe, il ne le reimplemente pas |
 | `fix_epic_refs.py` | Retire la clause de coordination EPIC des en-tetes de carnets (phase 3 de l'EPIC #20250) et depose une note de pied. `--scan` mesure sans ecrire ; par defaut ne lit que les carnets suivis par git (`--include-untracked` pour le disque) ; un carnet au JSON illisible est signale et ignore, jamais une avortee. Ecrit via le writer canonique `write_notebook` (un carnet non canonique est normalise, pas refuse) |
 | `notebook_size_census.py` | Recense les sources des carnets dans un ref Git, sans checkout ni lecture des sorties : cellules, mots de markdown, lignes de code, titres, charge. Classe les béhémoths, les gros et les carnets trop petits (une seule classe par carnet, priorité behemoth > gros > trop petit) et compte ceux qui n'ont pas de verdict écrit. Périmètre et seuils versionnés : #29161 / Epic #29160 |
+
+### Ce qu'un agent tape au clavier
+
+Le dossier `scripts/notebook_tools/` compte 349 outils de premier niveau (mesure du
+29/12/2026) : la
+version exhaustive et mécanique est la page générée
+[`notebook-tools-index.md`](notebook-tools-index.md) (une ligne par outil : rôle,
+fichiers de CI qui citent son nom ; régénérée par
+`python scripts/notebook_tools/notebook_tools_index.py --write`, vérifiée par
+`--check`). La liste ci-dessous est l'autre moitié : les **outils qu'un agent
+lance lui-même**, avec la commande telle que `--help` la rend (relue le
+29/12/2026). Les gardes que seule la CI appelle restent dans la page générée.
+
+| Script | Quand je le tape | Commande (`--help` relu) |
+|---|---|---|
+| `notebook_tools.py` | CLI multi-famille : valider, exécuter, squelette, figures | `notebook_tools.py {validate,skeleton,analyze,count-by-subdir,check-env,execute,golden-set,normalize-source-newlines,normalize-source-charsplit,figures-list,figures-extract}` |
+| `notebook_lint.py` | Lint d'un carnet ou d'une série | `notebook_lint.py [--serie SERIE] [--maturity {PRODUCTION,BETA,ALPHA,DRAFT}] [--all] [--check CHECK] [--json] [path]` |
+| `validate_pr_notebooks.py` | Valider les carnets touchés par une PR | `validate_pr_notebooks.py [--json] [base] [paths ...]` |
+| `batch_reexecute.py` | Ré-exécuter un lot (C.2) | `batch_reexecute.py [--serie SERIE] [--path PATH] [--dry-run] [--max MAX] [--timeout TIMEOUT] [--cwd {repo,notebook}]` |
+| `check_null_exec.py` | Refuser un carnet non exécuté (H.3) | `check_null_exec.py [--all] [--check] [--explain] [--verbose] [files ...]` |
+| `check_kernel_drift.py` | Dérive de noyau entre la base et la PR | `check_kernel_drift.py [--json] [--explain] base_ref` |
+| `check_exec_ratchet.py` | Ratchet d'exécution d'une PR | `check_exec_ratchet.py [--json] [--pr-number PR_NUMBER] [--head-sha HEAD_SHA] base` |
+| `check_stale_index_labels.py` | Dette des libellés de liens affichés | `check_stale_index_labels.py [--json] [--fail] [--self-test]` |
+| `scan_cell_ordering.py` | Ordre et enchaînement des cellules | `scan_cell_ordering.py [--family FAMILY] [--all] [--json] [--severity {LOW,MED,HIGH}] [--fail-on {LOW,MED,HIGH}] [notebook]` |
+| `check_twin_parity.py` | Parité des jumeaux Python / C# | `check_twin_parity.py [--registry REGISTRY] [--family FAMILY] [--check] [--json] [--summary-by-verdict]` |
+| `check_prose_quantitative_claims.py` | Compteurs écrits à la main dans la prose | `check_prose_quantitative_claims.py (--all \| --diff RANGE) [--class {artifact,machine,env,stochastic,structural,all}] [--strict]` |
+| `check_c2_compliance.py` | Conformité C.2 d'un carnet ou d'une série | `check_c2_compliance.py [--serie SERIE] [--path PATH] [--fix] [--json] [notebook]` |
+| `fix_missing_kernelspec.py` | Poser un `kernelspec` manquant | `fix_missing_kernelspec.py [--root ROOT] [--apply CHEMIN ...] [--align-alias CHEMIN ...] [--json]` |
+| `notebook_ids.py` | Identifiants stables d'un carnet | `notebook_ids.py {mint,check,resolve} ...` |
+| `measure_kernels_runtime.py` | Mesurer les runtimes des noyaux | `measure_kernels_runtime.py [--timeout TIMEOUT] [--kernel KERNELS] [--output OUTPUT]` |
+| `pyodide_eligibility.py` | Éligibilité Pyodide d'un lot | `pyodide_eligibility.py [--repo REPO] [--format {md,json}] [--out OUT] [--limit-series LIMIT_SERIES]` |
+| `diagnose_broken.py` | Diagnostiquer les carnets BROKEN | `diagnose_broken.py [--serie SERIE] [--summary] [--json] [--output OUTPUT]` |
+| `check_encoding_corruption.py` | Double encodage UTF-8 / cp1252 dans les carnets | `check_encoding_corruption.py [--base BASE] [--self-test] [--json] [paths ...]` |
 
 ### Parite entre jumeaux — tables de reference
 | Script | Usage |
