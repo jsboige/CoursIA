@@ -384,13 +384,8 @@ def _fetch_deepen() -> str:
     did not help. Swallowing it left #24506 with a bare traceback and no
     `fatal:` line at all -- an undiagnosable red is a defect of its own.
     """
-    # protocol.file.allow=always: some hosted runners forbid the file
-    # transport by global config, which made this deepen fail with
-    # "transport 'file' not allowed" and the retry die with it (#36038).
-    # The flag is scoped to this one fetch from the repo's own origin.
     r = subprocess.run(
-        ["git", "-c", "protocol.file.allow=always", "fetch", "--no-tags",
-         "--deepen=400", "origin"],
+        ["git", "fetch", "--no-tags", "--deepen=400", "origin"],
         cwd=REPO_ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     return (r.stderr or "").strip()

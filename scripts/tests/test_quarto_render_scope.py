@@ -29,6 +29,7 @@ under-match, and under-matching is the failure mode above.
 """
 from __future__ import annotations
 
+import subprocess as sp
 import sys
 from pathlib import Path
 
@@ -40,6 +41,23 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 import quarto_render_scope as qrs  # noqa: E402
+
+
+def git_ok(*args, cwd=None, gitcfg=None):
+    """Run git, failing the test with git's stderr in the message.
+
+    ``check=True`` raises ``CalledProcessError`` whose ``__str__`` is only
+    the exit code -- the bare ``exit status 128`` shape that made #36038
+    undiagnosable from its own CI log. Every setup call below goes through
+    here so the next red says *why*, not just a number.
+    """
+    cmd = ["git", *(gitcfg or []), *args]
+    r = sp.run(cmd, cwd=cwd, capture_output=True, text=True)
+    assert r.returncode == 0, (
+        "git %s failed (exit %s) in %s\n--- git stderr ---\n%s"
+        % (" ".join(args), r.returncode, cwd, (r.stderr or "").strip())
+    )
+    return r
 
 
 YML = """project:
@@ -636,25 +654,18 @@ def test_changed_files_deepens_a_shallow_checkout_and_retries(tmp_path, monkeypa
     failure is git plumbing -- a mock would test the mock. Positive control
     built from the #20220 incident shape: depth-1 clone, base far behind head,
     diff exits 128, deepen + retry recovers the rows."""
-    import subprocess as sp
-
     src = tmp_path / "src"
     src.mkdir()
     gitcfg = ["-c", "user.email=t@example.com", "-c", "user.name=t"]
 
-    def git(*args, cwd):
-        sp.run(["git", *gitcfg, *args], cwd=cwd, check=True,
-               capture_output=True, text=True)
-
-    git("init", "-q", "-b", "main", cwd=src)
+    git_ok("init", "-q", "-b", "main", cwd=src, gitcfg=gitcfg)
     for i in range(5):
         (src / ("f%d.txt" % i)).write_text(str(i), encoding="utf-8")
-        git("add", "-A", cwd=src)
-        git("commit", "-qm", ("c%d" % i), cwd=src)
+        git_ok("add", "-A", cwd=src, gitcfg=gitcfg)
+        git_ok("commit", "-qm", ("c%d" % i), cwd=src, gitcfg=gitcfg)
 
     def rev(spec):
-        return sp.run(["git", "rev-parse", spec], cwd=src, check=True,
-                      capture_output=True, text=True).stdout.strip()
+        return git_ok("rev-parse", spec, cwd=src).stdout.strip()
 
     base, head = rev("HEAD~4"), rev("HEAD")
 
@@ -662,20 +673,17 @@ def test_changed_files_deepens_a_shallow_checkout_and_retries(tmp_path, monkeypa
     # as_uri() forces the fetch-pack transport: a plain local-path clone
     # hardlinks the whole object store and silently ignores --depth, which
     # would defeat the premise this test builds.
-    # protocol.file.allow=always: hosted runners may forbid the file
-    # transport by global config, which rejected this clone with exit 128
-    # in 2 ms before any premise was built (#36038). The flag is scoped to
-    # this one invocation, never written to any config.
-    sp.run(["git", "-c", "protocol.file.allow=always", "clone", "-q",
-            "--depth", "1", src.as_uri(), str(clone)],
-           check=True, capture_output=True, text=True)
+    git_ok("clone", "-q", "--depth", "1", src.as_uri(), str(clone))
 
     # Guard the premise: at depth 1 the four intermediate commits are absent
     # and the three-dot diff really does exit 128 ("Could not read <sha>").
-    with pytest.raises(sp.CalledProcessError):
-        sp.run(["git", "diff", "--name-status", "--find-renames",
-                "%s...%s" % (base, head)],
-               cwd=clone, capture_output=True, text=True, check=True)
+    premise = sp.run(["git", "diff", "--name-status", "--find-renames",
+                      "%s...%s" % (base, head)],
+                     cwd=clone, capture_output=True, text=True)
+    assert premise.returncode == 128, premise
+    # Wording varies by git version ("Could not read <sha>" on older ones);
+    # the premise is only that the diff fails and says why.
+    assert premise.stderr.strip(), "premise diff must carry git's stderr"
 
     monkeypatch.setattr(qrs, "REPO_ROOT", clone)
     rows = qrs.changed_files(base, head)
@@ -691,23 +699,16 @@ def test_changed_files_reports_gits_stderr_on_a_real_failure(tmp_path, monkeypat
     it, so the job could not be diagnosed from its own output. The raised
     error must carry that line, and the deepen leg's own message with it.
     """
-    import subprocess as sp
-
     src = tmp_path / "src"
     src.mkdir()
     gitcfg = ["-c", "user.email=t@example.com", "-c", "user.name=t"]
 
-    def git(*args, cwd):
-        sp.run(["git", *gitcfg, *args], cwd=cwd, check=True,
-               capture_output=True, text=True)
-
-    git("init", "-q", "-b", "main", cwd=src)
+    git_ok("init", "-q", "-b", "main", cwd=src, gitcfg=gitcfg)
     (src / "f.txt").write_text("x", encoding="utf-8")
-    git("add", "-A", cwd=src)
-    git("commit", "-qm", "c0", cwd=src)
-    git("remote", "add", "origin", src.as_uri(), cwd=src)
-    head = sp.run(["git", "rev-parse", "HEAD"], cwd=src, check=True,
-                  capture_output=True, text=True).stdout.strip()
+    git_ok("add", "-A", cwd=src, gitcfg=gitcfg)
+    git_ok("commit", "-qm", "c0", cwd=src, gitcfg=gitcfg)
+    git_ok("remote", "add", "origin", src.as_uri(), cwd=src, gitcfg=gitcfg)
+    head = git_ok("rev-parse", "HEAD", cwd=src).stdout.strip()
 
     monkeypatch.setattr(qrs, "REPO_ROOT", src)
 
