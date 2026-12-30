@@ -2,7 +2,9 @@
 
 Prédictions avant calcul : le joueur à mot fixe et sans erreur ne produit aucune
 contradiction ; un joueur cohérent sans mot peut en produire après deux reprises ;
-des erreurs peuvent également rendre contradictoire le joueur à mot fixe.
+des erreurs peuvent également rendre contradictoire le joueur à mot fixe. Le joueur
+qui tire un mot compatible au début de chaque reprise suit la même loi observable
+que le joueur cohérent : seul le texte commun, pas le mot latent, est sauvegardé.
 La table, les questions et les générateurs sont synthétiques. Le résultat dépend
 de la politique du joueur et ne prouve rien sur un modèle de langage.
 """
@@ -27,6 +29,15 @@ def compatibles(table: list[list[int]], observations: list[tuple[int, int]]) -> 
     """Retourne les indices des mots qui satisfont toutes les réponses."""
     return [i for i, mot in enumerate(table)
             if all(mot[question] == reponse for question, reponse in observations)]
+
+
+def intersection_globale(table: list[list[int]], commun: list[tuple[int, int]],
+                         branches: list[list[tuple[int, int]]]) -> set[int]:
+    """Retourne les mots compatibles avec toutes les reprises à la fois."""
+    result = set(compatibles(table, commun))
+    for branche in branches:
+        result.intersection_update(compatibles(table, commun + branche))
+    return result
 
 
 def classer(table: list[list[int]], commun: list[tuple[int, int]],
@@ -68,8 +79,11 @@ def partie_detail(rng: random.Random, n_mots: int, n_questions: int, prefixe: in
     branches = []
     for debut in (prefixe, prefixe + reprise):
         historique = commun.copy()
+        # Seul le texte commun est sauvegardé : aucun mot latent ne traverse.
+        mot_branche = rng.choice(compatibles(table, commun)) if joueur == "fixe_reprise" else None
         for question in questions[debut:debut + reprise]:
-            historique.append((question, repondre(question, historique)))
+            reponse = table[mot_branche][question] if mot_branche is not None else repondre(question, historique)
+            historique.append((question, reponse))
         branches.append(historique[len(commun):])
     return classer(table, commun, branches[0], branches[1])
 
@@ -88,10 +102,10 @@ def mesurer(parties: int, graine: int, prefixe: int, reprise: int,
         raise ValueError("Paramètres de taille invalides")
     if prefixe + 2 * reprise > n_questions:
         raise ValueError("Pas assez de questions distinctes pour les deux reprises")
-    if joueur not in ("fixe", "coherent") or not 0 <= erreur <= 1:
+    if joueur not in ("fixe", "coherent", "fixe_reprise") or not 0 <= erreur <= 1:
         raise ValueError("Joueur ou taux d'erreur invalide")
-    if joueur == "coherent" and erreur:
-        raise ValueError("Le joueur cohérent ne peut pas produire d'erreur")
+    if joueur != "fixe" and erreur:
+        raise ValueError("Seul le joueur fixe admet des erreurs")
     rng = random.Random(graine)
     nombre = sum(partie(rng, n_mots, n_questions, prefixe, reprise, joueur, erreur)
                  for _ in range(parties))
@@ -107,7 +121,8 @@ def main() -> None:
     args = parser.parse_args()
     sortie = []
     for prefixe, reprise in ((0, 5), (0, 8), (2, 8), (4, 8), (6, 8)):
-        for joueur, erreur in (("fixe", 0.0), ("coherent", 0.0), ("fixe", 0.02)):
+        for joueur, erreur in (("fixe", 0.0), ("coherent", 0.0),
+                               ("fixe_reprise", 0.0), ("fixe", 0.02)):
             mesure = mesurer(args.parties, args.graine, prefixe, reprise, joueur, erreur)
             ligne = {"prefixe": prefixe, "reprise": reprise, "joueur": joueur,
                      "erreur": erreur, **asdict(mesure)}
