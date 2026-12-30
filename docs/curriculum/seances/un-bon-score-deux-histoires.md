@@ -17,13 +17,13 @@ donnée en fin de fiche.
 
 - Savoir additionner, compter, comparer deux pourcentages. Rien d'autre.
 - Deux carnets ouverts : `GameTheory-03-Topology2x2-Python.ipynb` et
-  `ICT-15d-CechObstruction-Python.ipynb` (corrigé par la suite).
+  `ICT-15d-CechObstruction-Python.ipynb` (corrigé par #35129).
 - Papier, un stylo, 8 mots écrits sur des fiches, 6 questions.
 
 ## Matériel de l'enseignant
 
 - Cette fiche.
-- La feuille étudiante, imprimée deux fois (une par binôme).
+- La feuille étudiante, imprimée une fois par binôme.
 - Le tableau des nombres ci-dessous, pour ne pas les recalculer en séance.
 
 ---
@@ -32,12 +32,14 @@ donnée en fin de fiche.
 
 | Temps | Bloc | Ce que fait l'enseignant | Ce que font les étudiants |
 |---:|---|---|---|
-| 0–3 | Ouverture | Annoncer les trois questions du rendu. Distribuer la feuille. | Lisent les trois questions. |
-| 3–18 | 1. Compter les jeux 2×2 | Lancer le carnet `GameTheory-03`. Demander le compte **avant** de regarder. | Comptent ; rendent leur conjecture. |
-| 18–43 | 2. Le verdict bouge | Lancer ICT-15d : verdict attendu, puis permutation des colonnes, puis fenêtre, puis bruit pur. | Écrivent le verdict **attendu** avant d'exécuter ; notent les écarts. |
-| 43–68 | 3. Deux tableaux | Distribuer la page 2 (les deux tableaux). Ne rien dire de plus. | Cherchent ce qui s'est passé dans chacun. |
-| 68–90 | 4. Les trois joueurs | Faire jouer les trois joueurs avec les fiches-mots. | Cherchent un test qui distingue les joueurs. |
-| 90–95 | Rendu | Recueillir les trois phrases. | Les écrivent. |
+| 0–5 | Ouverture (5 min) | Annoncer les trois questions du rendu. Distribuer la feuille. | Lisent les trois questions. |
+| 5–20 | 1. Compter les jeux 2×2 (15 min) | Lancer le carnet `GameTheory-03`. Demander le compte **avant** de regarder. | Comptent ; rendent leur conjecture. |
+| 20–45 | 2. Le verdict bouge (25 min) | Lancer ICT-15d : verdict attendu, puis permutation des colonnes, puis fenêtre, puis bruit pur. | Écrivent le verdict **attendu** avant d'exécuter ; notent les écarts. |
+| 45–65 | 3. Deux tableaux (20 min) | Distribuer la page 2 (les deux tableaux). Ne rien dire de plus. | Cherchent ce qui s'est passé dans chacun. |
+| 65–85 | 4. Les trois joueurs (20 min) | Faire jouer les trois joueurs avec les fiches-mots. | Cherchent un test qui distingue les joueurs. |
+| 85–90 | Rendu (5 min) | Recueillir les trois phrases. | Les écrivent. |
+
+La séance dure **90 minutes, rendu compris** : 5 + 15 + 25 + 20 + 20 + 5.
 
 Le rendu tient en **trois phrases**, une par question :
 
@@ -54,7 +56,7 @@ Le rendu tient en **trois phrases**, une par question :
 > « Chaque joueur classe les quatre issues possibles du jeu, de la meilleure à
 > la moins bonne. Un jeu 2×2 est donc une paire de classements. **Combien de
 > jeux distincts y a-t-il, et combien d'entre eux ont exactement un équilibre
-> pur ? Écrire la conjecture avant de lancer le carnet. »
+> pur ?** Écrire la conjecture avant de lancer le carnet. »
 
 ### Réponses attendues
 
@@ -137,11 +139,14 @@ la dispersion de la grandeur, puis 17,6 % des essais à 20 %, 82,7 % à 30 % et
   ce que donne du bruit pur, 210 fois sur 210 sur chaque substrat.
 - **Quelle explication est exclue ?** « Le verdict NON_TRIVIAL montre que les
   données ont une structure » est exclue : du bruit pur affiche le même
-  verdict. « Le verdict dépend de la fenêtre » est aussi exclue : à nombre de
-  fenêtres égal, un ordre rend TRIVIAL là où les cinq autres rendent
-  NON_TRIVIAL, et c'est chaque fois le même — celui où `sens_max` passe en
-  tête. Pour Gray-Scott, cet ordre retourne le verdict aux 5 nombres de
-  fenêtres ; pour May, à 35 et 40 seulement.
+  verdict. « Le verdict ne dépend **que** de la fenêtre » est exclue de la
+  même façon : à nombre de fenêtres égal, un ordre rend TRIVIAL là où les
+  cinq autres rendent NON_TRIVIAL, et c'est chaque fois le même — celui où
+  `sens_max` passe en tête. Pour Gray-Scott, cet ordre retourne le verdict
+  aux 5 nombres de fenêtres ; pour May, à 35 et 40 seulement. Et l'inverse
+  n'est pas vrai non plus : pour May, le même ordre rend NON_TRIVIAL à 20, 25
+  et 30 fenêtres et TRIVIAL à 35 et 40 — le verdict dépend là **des deux**,
+  de l'ordre des colonnes et du nombre de fenêtres.
 - **Laquelle survit encore ?** Ce qui survit, c'est le **score** et son
   **écart** entre les vraies colonnes et les colonnes mélangées — mais
   seulement pour certains substrats : Grokking sort à 0,649 quand ses
@@ -153,7 +158,7 @@ la dispersion de la grandeur, puis 17,6 % des essais à 20 %, 82,7 % à 30 % et
 
 ### Erreurs fréquentes
 
-- Écrire le verdict **après** avoir exécuté : le notation avant l'exécution
+- Écrire le verdict **après** avoir exécuté : la notation avant l'exécution
   est ce qui rend l'écart instructif.
 - Croire que « 25/30 » est un taux de succès du jeu de données : c'est un
   taux de configurations qui rendent le même verdict.
@@ -163,7 +168,7 @@ la dispersion de la grandeur, puis 17,6 % des essais à 20 %, 82,7 % à 30 % et
 
 ---
 
-## Bloc 3 (25 min) — Deux tableaux, le même score
+## Bloc 3 (20 min) — Deux tableaux, le même score
 
 ### Consigne à lire
 
@@ -171,7 +176,7 @@ la dispersion de la grandeur, puis 17,6 % des essais à 20 %, 82,7 % à 30 % et
 > thèse avant puis après une phrase qui change la confiance ; on compte ceux
 > qui passent de « tombe » à « tient ». **Dans les deux tableaux, A bat B sur
 > 24 paires sur 24.** Les deux tableaux ont donc le même score. **Qu'est-ce
-> qui s'est passé dans chacun ? »
+> qui s'est passé dans chacun ?** »
 
 Ne rien dire de plus avant qu'ils aient rendu leurs hypothèses.
 
@@ -182,13 +187,34 @@ Ne rien dire de plus avant qu'ils aient rendu leurs hypothèses.
 | tombe → tient | 8 | 7 | 8 | 7 |
 | tient → tient | 0 | **1** | 0 | 0 |
 | tombe → tombe | 0 | 0 | 0 | **1** |
+| tient → tombe | 0 | 0 | 0 | 0 |
+| *parmi ceux qui tombaient au départ : changeants* | *8 sur 8* | *7 sur 7* | *8 sur 8* | *7 sur 8* |
 
-- **Tableau 1** : la phrase agit **pareil sur les deux textes** (7 lecteurs
-  changent d'avis de chaque côté) ; B tombait simplement un peu moins au
-  départ, un lecteur était déjà ferme.
-- **Tableau 2** : la phrase agit **moins sur B** : 7 lecteurs changent d'avis
-  sur B comme sur A, mais un lecteur de B, déjà tombé, **reste tombé**. La
-  phrase n'a rien réussi sur lui.
+Les quatre transitions sont exhaustives : aucun lecteur ne passe de « tient »
+à « tombe ». La dernière ligne se lit dans les lignes du dessus : on compte
+ceux qui étaient « tombe » **avant** la phrase (les lignes « tombe → tient »
+et « tombe → tombe »), puis on regarde combien de ces lecteurs sont passés à
+« tient ».
+
+Une **paire** est un tirage de lecture : chaque lecteur a un verdict avant et
+après pour chacune des 24 paires, et son verdict final est celui qui revient
+le plus souvent. « A bat B sur 24 paires sur 24 » veut dire que, sur chacune
+des 24 paires, le nombre de lecteurs passés de « tombe » à « tient » est
+strictement plus grand pour A que pour B.
+
+- **Tableau 1** : parmi les lecteurs qui **tombaient** au départ, la phrase en
+  convainc **8 sur 8** du côté de A et **7 sur 7** du côté de B — elle a
+  convaincu tout ce qu'elle pouvait convaincre. Les deux tableaux ont le même
+  score brut parce que la différence, elle, existait **avant** la phrase : en
+  B, un lecteur était déjà « tient » et n'avait rien à changer.
+- **Tableau 2** : les **huit** lecteurs tombaient au départ, des deux côtés. La
+  phrase en convainc **8 sur 8** du côté de A et **7 sur 8** du côté de B : un
+  lecteur de B, déjà tombé, **reste tombé**. Ici toute la différence apparaît
+  **après** la phrase.
+- **Le contraste qui fait la leçon** : 7 sur 7 dans le tableau 1 contre 7 sur
+  8 dans le tableau 2, à score brut identique (A bat B sur 24 paires sur 24
+  dans les deux). « 7 lecteurs changent d'avis » ne veut rien dire tant que le
+  dénominateur n'est pas écrit.
 - Même score, deux histoires : « A bat B sur 24 paires sur 24 » ne dit rien de
   ce qui s'est passé en amont ni de ce qui se passerait si la phrase changeait.
 - **Exclu** : « deux tableaux de même score racontent la même chose ».
@@ -201,49 +227,80 @@ Ne rien dire de plus avant qu'ils aient rendu leurs hypothèses.
 - Lire le tableau en colonnes : A et B n'ont pas les mêmes lignes. Lire en
   lignes (avant → après), puis comparer les colonnes deux à deux.
 - Conclure que B « est moins changeable » dans le tableau 2 : dans le tableau
-  2, B change **moins** seulement parce qu'un lecteur était déjà tombé ; dans
-  le tableau 1, un lecteur de B était ferme et a changé quand même.
-- Oublier que 8 + 0 + 0 = 8 et 7 + 1 + 0 = 8 : la seconde colonne ne compte
-  pas 8 lecteurs mais 8 réponses possibles.
+  2, les **huit** lecteurs de B étaient tombés au départ, comme les huit de A ;
+  c'est 7 sur 8 qui changent, contre 7 sur 7 dans le tableau 1. L'écart
+  n'existait pas avant la phrase.
+- Croire que dans le tableau 1 un lecteur de B « a changé quand même » : il
+  est en « tient → tient », il n'a jamais tombé. Un lecteur déjà « tient »
+  ne change pas ; seuls ceux qui étaient tombés peuvent changer.
+- Perdre la taille des colonnes : chaque colonne compte **8 lecteurs** (8 + 0 +
+  0 + 0 = 8 pour A, 7 + 1 + 0 + 0 = 8 pour B dans le tableau 1 ; 8 + 0 + 0 + 0
+  et 7 + 0 + 1 + 0 dans le tableau 2). Une ligne compte un parcours, pas un
+  lecteur : pour comparer deux textes, passer par « parmi ceux qui tombaient ».
 
 ---
 
-## Bloc 4 (25 min) — Les trois joueurs de Wheeler
+## Bloc 4 (20 min) — Les trois joueurs de Wheeler
 
 ### Consigne à lire
 
-> « Trois joueurs répondent à des questions oui/non. Le premier garde un mot
-> depuis le début ; le deuxième en tire un à chaque reprise ; le troisième
-> n'a pas de mot et reste cohérent. **Cherchez un test qui les distingue.**
-> Vous avez 8 mots et 6 questions. »
+> « Trois joueurs répondent à des questions oui/non. Le premier — le **mot
+> gardé** — garde un mot depuis le début ; le deuxième — le **mot tiré** — en
+> tire un à chaque reprise ; le troisième — le **sans mot** — n'a pas de mot
+> et reste cohérent. **Cherchez un test qui les distingue.** Vous avez 8 mots
+> et 6 questions. »
+
+Une **reprise** est une série de questions posées à la suite ; le protocole
+mesuré ici en compte trois, de huit questions chacune (24 questions, 8 par
+reprise). On peut poser à nouveau une question déjà posée à une reprise
+précédente.
 
 ### Réponses attendues
 
-Les deux derniers joueurs ont **exactement la même loi de réponse** : le
-joueur sans mot et le joueur à branche fixée ne se distinguent par aucune
-question. Mesure : **4 116 égalités exactes, 0 écart** (4 096 tables de 3 mots
-et 4 questions énumérées exhaustivement, plus 20 tables à la taille du
-protocole — 64 mots, 24 questions, 8 par reprise — et 20 tables en questions
-adaptatives, ces dernières donnant 20 égalités de plus).
+Les joueurs **mot tiré** et **sans mot** ont **exactement la même loi de
+réponse** : ils ne se distinguent par aucune question. Mesure : **4 116 égalités
+exactes, 0 écart** (4 096 tables de 3 mots et 4 questions énumérées
+exhaustivement, plus 20 tables à la taille du protocole — 64 mots, 24 questions,
+8 par reprise — et 20 tables en questions adaptatives, ces dernières donnant 20
+égalités de plus).
 
 La variante adaptative (la question dépende de l'historique : `(3 × longueur
 de l'historique + 5 × somme des bits) mod 24`) donne le même résultat : les
 deux lois restent identiques.
 
-**Le test cherché n'existe pas. C'est la leçon.**
+**Entre ces deux joueurs, le test cherché n'existe pas. C'est la leçon.**
+
+**En revanche, le joueur *mot gardé* se distingue des deux autres**, et c'est
+le seul test qui existe : on **repose la même question à une reprise
+suivante**. Le joueur *mot gardé* garde le même mot d'un bout à l'autre, donc
+sa réponse ne bouge jamais ; chez le joueur *mot tiré* (il change de mot à
+chaque reprise) comme chez le joueur *sans mot* (il écarte à chaque question
+les mots incompatibles et choisit au hasard parmi les mots restants), la
+réponse peut changer. Un étudiant qui trouve ce test a raison : l'enseignant
+doit l'accueillir comme une bonne réponse, pas comme une erreur.
+
+Précision à donner si la question vient : c'est un test **au niveau des lois**.
+Sur une partie particulière, il arrive que le joueur *mot tiré* ou le joueur
+*sans mot* donne par hasard la même réponse deux fois ; ce qui est vrai, c'est
+que leur réponse **peut** changer, et que celle du joueur *mot gardé* ne
+bouge jamais.
 
 Question bonus : trois reprises compatibles deux à deux laissent `{a, b}`,
 `{b, c}` et `{a, c}`. Chaque paire s'accorde, les trois ensemble non
 (intersections deux à deux : `{b}`, `{a}`, `{c}` ; intersection des trois :
 vide).
 
-- **Exclu** : « un test peut distinguer le joueur sans mot du joueur à
-  branche fixée ».
-- **Survit** : « le joueur sans mot est cohérent » — ce qui reste est une
-  propriété du *protocole*, pas du joueur.
+- **Exclu** : « un test peut distinguer le joueur **sans mot** du joueur
+  **mot tiré** ».
+- **Survit** : « le joueur **sans mot** est cohérent » — ce qui reste est une
+  propriété du *protocole*, pas du joueur. Et le joueur **mot gardé** se
+  distingue, lui : sa réponse à une question reposée ne bouge jamais.
 
 ### Erreurs fréquentes
 
+- Chercher un test entre le joueur **mot tiré** et le joueur **sans mot** :
+  ces deux lois sont identiques, aucune question ne les sépare. Le test qui
+  existe porte sur le joueur **mot gardé**.
 - Croire avoir trouvé un test parce que deux joueurs ont répondu différemment
   sur **une** question : c'est le protocole qui a changé la question, pas le
   joueur qui a changé d'avis.

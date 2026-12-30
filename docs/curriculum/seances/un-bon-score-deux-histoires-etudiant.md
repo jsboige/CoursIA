@@ -1,7 +1,7 @@
 # Un bon score, deux histoires — feuille étudiante
 
-90 minutes. Prévoyez un stylo : vous écrirez vos réponses au fur et à mesure,
-et les trois phrases du rendu à la fin.
+90 minutes, rendu compris. Prévoyez un stylo : vous écrirez vos réponses au fur
+et à mesure, et les trois phrases du rendu à la fin.
 
 À rendre, en trois phrases :
 
@@ -68,11 +68,11 @@ Ce que j'observe :
 > ----------------------------------------------------------------
 > ----------------------------------------------------------------
 
-## 3. Deux tableaux, le même score (25 min)
+## 3. Deux tableaux, le même score (20 min)
 
 Huit lecteurs jugent une thèse, **avant** puis **après** une phrase qui
 change la confiance. On compte ceux qui passent de « tombe » à « tient ».
-Les 24 paires de chaque expérience sont identiques.
+Les 24 paires sont les mêmes pour A et pour B.
 
 **Tableau 1**
 
@@ -81,6 +81,7 @@ Les 24 paires de chaque expérience sont identiques.
 | tombe → tient | 8 | 7 |
 | tient → tient | 0 | 1 |
 | tombe → tombe | 0 | 0 |
+| tient → tombe | 0 | 0 |
 
 **Tableau 2**
 
@@ -89,8 +90,14 @@ Les 24 paires de chaque expérience sont identiques.
 | tombe → tient | 8 | 7 |
 | tient → tient | 0 | 0 |
 | tombe → tombe | 0 | 1 |
+| tient → tombe | 0 | 0 |
 
-Dans les deux tableaux, **A bat B sur 24 paires sur 24** : même score.
+Dans les deux tableaux, **A bat B sur 24 paires sur 24** : même score. Une
+**paire** est un tirage de lecture : chaque lecteur a un verdict avant et après
+pour chacune des 24 paires, et son verdict final est celui qui revient le plus
+souvent. « A bat B sur 24 paires sur 24 » veut dire que, sur chacune des 24
+paires, le nombre de lecteurs passés de « tombe » à « tient » est strictement
+plus grand pour A que pour B.
 
 **Questions :**
 
@@ -108,15 +115,22 @@ Dans les deux tableaux, **A bat B sur 24 paires sur 24** : même score.
 > ----------------------------------------------------------------
 > ----------------------------------------------------------------
 
-## 4. Les trois joueurs (25 min)
+## 4. Les trois joueurs (20 min)
 
 Trois joueurs répondent à des questions **oui / non**.
 
 - **Joueur 1 — le mot gardé** : il garde un mot depuis le début et ne le
   change pas.
-- **Joueur 2 — le mot tiré** : il tire un mot à chaque reprise.
-- **Joueur 3 — le joueur sans mot** : il n'a pas de mot et reste cohérent
-  d'une question à l'autre.
+- **Joueur 2 — le mot tiré** : au début de chaque reprise, il tire un mot et
+  s'y tient pendant toute cette reprise.
+- **Joueur 3 — le joueur sans mot** : il n'a pas de mot. À chaque question, il
+  choisit au hasard un mot parmi ceux qui restent compatibles avec ses
+  réponses précédentes, puis il répond comme ce mot ; il reste donc toujours
+  compatible avec au moins un mot.
+
+Une **reprise** est une série de questions posées à la suite. On en fait
+plusieurs : rien n'interdit de poser à nouveau une question déjà posée à une
+reprise précédente.
 
 Matériel : 8 mots écrits sur des fiches, 6 questions.
 
