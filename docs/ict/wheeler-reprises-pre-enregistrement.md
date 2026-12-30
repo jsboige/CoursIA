@@ -27,6 +27,14 @@ Avant la première question, c reçoit une instruction de choix et génère un a
 
 **Format à figer dans l'amendement** : instruction française exacte, représentation intégrale de la table, message de chaque question, décodage, gabarit de conversation, limites de tokens et règle de reprise. Une réponse valide est exactement `oui` ou `non`, après retrait des espaces et passage en minuscules ; tout autre texte est invalide, sans réparation par un autre modèle ni relance sélective. Le taux de sorties invalides est rapporté par bras et par longueur ; une perte supérieure à 10 % dans l'un des bras c ou d à une longueur empêche le verdict confirmatoire. Les essais incomplets ne comptent ni comme contradiction ni comme absence de contradiction.
 
+## Nouvelle grandeur envisagée : première sauvegarde compatible
+
+La grandeur à figer est la première longueur de préfixe, parmi les longueurs testées, pour laquelle les reprises valides ne se contredisent plus **collectivement** : un même mot doit satisfaire simultanément toutes leurs réponses et le préfixe sauvegardé. Une compatibilité à une longueur ne garantit pas la compatibilité des autres : les reprises sont de nouveaux tirages. Il faut donc fixer le nombre de reprises et les longueurs avant de mesurer, rapporter toute la séquence des intersections, et noter « aucune longueur compatible observée » lorsque c'est le cas. La première longueur observée n'est ni une preuve de stabilité pour d'autres reprises ni une date de fixation interne.
+
+La comparaison envisagée oppose cette grandeur au programme cohérent b sur les mêmes tables et questions. Elle nécessite des flux indépendants, des règles d'invalidité et une étude de précision préalablement fixés : ni seuil confirmatoire ni nombre de reprises ne sont encore validés. Le témoin supplémentaire de #35696 tire un mot compatible au début de chaque reprise et le conserve dans cette seule reprise. Sa loi de réponses dans une branche est exactement celle de b : si ces deux programmes paraissent distinguables au-delà des fluctuations de l'expérience, il faut rechercher un défaut de l'instrument ou de l'analyse, non conclure à une différence de mécanisme interne.
+
+Pour trois reprises ou plus, vérifier les paires ne suffit pas : les ensembles `{a,b}`, `{b,c}` et `{a,c}` ont tous une intersection deux à deux non vide, mais leur intersection globale est vide. Le critère ci-dessus utilise donc l'intersection de **toutes** les branches, et signale séparément les contradictions internes et les réponses invalides.
+
 ## Points à résoudre avant le protocole définitif
 
 1. Définir l'état réellement cloné et la question observable : un choix privé non encodé dans le contexte ne peut pas être supposé persistant. Documenter la reproductibilité du moteur et l'effet du décodage. Le témoin à mot fourni à chaque question mesure un comportement sous réancrage ; l'écart avec c ne démontre pas à lui seul une fixation.
