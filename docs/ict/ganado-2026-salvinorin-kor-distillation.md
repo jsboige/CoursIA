@@ -1,10 +1,10 @@
 # Distillation (#35630) — Ganado et al. 2026, « Opioid Receptors in Psychedelia »
 
-> **Statut.** Note de lecture **LIGHT** rattachée à [#20463](https://github.com/jsboige/CoursIA/issues/20463) (série ICT-36x, F-Lens / LSD) — **pas** un carnet, **pas** un grain ICT-36x. Revue de synthèse : **aucune donnée MEG ou EEG propre**, et **aucune** des méthodes de #20463 n'y est mentionnée (comptes mesurés, § 4). Issue-source : [#35630](https://github.com/jsboige/CoursIA/issues/35630).
+> **Statut.** Note de lecture **LIGHT** rattachée à [#20463](https://github.com/jsboige/CoursIA/issues/20463) (série ICT-36x, F-Lens / LSD) — **pas** un carnet, **pas** un grain ICT-36x. **Deux qualités à ne pas confondre** : le **document** est LIGHT (une synthèse de lecture, sans donnée ni méthode propre, sans carnet) ; le **grain** qui le livre (PR #35718) est tagué `MED/docs`, parce qu'il porte une **re-mesure** — dépôt de la source au gisement, contrôle d'identité et d'intégrité, recomptage des termes du § 5.1 sur la copie archivée — et non la seule rédaction. Revue de synthèse : **aucune donnée MEG ou EEG propre**, et **aucune** des méthodes de #20463 n'y est mentionnée (comptes mesurés, § 4). Issue-source : [#35630](https://github.com/jsboige/CoursIA/issues/35630).
 >
 > **Objet.** Ce que la revue neuropharmacologique du salvinorin A apporte à la lecture de #20463 : un **cadre interprétatif** (les psychédéliques classiques engagent le système opioïde *indirectement*, via la 5-HT2A ; le salvinorin A active le KOR *directement*), et une **hypothèse discriminante** entre ces deux voies — jamais une quantité calculable ni une figure reproductible.
 >
-> **Avertissement méthodologique.** Les décomptes du § 5 sont mesurés sur le **texte extrait du PDF archivé** (`pdftotext`, 121 629 caractères). Ils ne coïncident pas tous avec ceux de l'issue #35630, mesurés sur l'extraction de la **page HTML** (138 022 caractères) : l'HTML du éditeur porte en plus l'index des abréviations et les légendes de figures, d'où des fréquences plus élevées pour `BDNF`, `LSD`, `TrkB`, `mTOR`. **Aucune affirmation de l'issue n'est contredite** par la mesure PDF : les points structurants (absence de méthode, absence de donnée propre, présence/absence des noms) sont confirmés ; les écarts portent sur des fréquences, pas sur des faits.
+> **Avertissement méthodologique.** Les décomptes du § 5 sont mesurés sur le **texte extrait du PDF archivé** (`pdftotext -enc UTF-8`, 121 657 caractères hors séparateurs de page). Ils ne coïncident pas tous avec ceux de l'issue #35630, mesurés sur l'extraction de la **page HTML** (138 022 caractères) : l'HTML du éditeur porte en plus l'index des abréviations et les légendes de figures, d'où des fréquences plus élevées pour `BDNF`, `LSD`, `TrkB`, `mTOR`. **Aucune affirmation de l'issue n'est contredite** par la mesure PDF : les points structurants (absence de méthode, absence de donnée propre, présence/absence des noms) sont confirmés ; les écarts portent sur des fréquences, pas sur des faits.
 >
 > **Suite.** Grain proposé par l'issue : une note de lecture LIGHT rattachée à #20463 — c'est ce document. **Aucun carnet** : la revue n'offre ni données réutilisables, ni méthode, ni figure reproductible.
 
@@ -35,13 +35,13 @@ Le rayon choisi est `Consciousness/`, qui porte déjà le corpus psychédélique
 
 ## 3. Ce que la revue n'est pas
 
-- **Ce n'est pas une source de données MEG ou EEG.** Les occurrences de `MEG` et `EEG` (trois chacune, § 5) sont : une mention en prose d'approches neuroimagerie d'autrui, une entrée de la **liste des abréviations**, et un **artefact de sous-chaîne** dans un nom d'auteur (`Niemegeers`, `van Steeg`). Aucune n'est une méthode, un protocole, un appareil ni une donnée.
+- **Ce n'est pas une source de données MEG ou EEG.** `MEG` et `EEG` apparaissent **trois fois chacun par sous-chaîne, deux fois chacun en frontière de mot** (§ 5.1). Les trois sous-chaînes sont : une mention en prose d'approches neuroimagerie d'autrui, une entrée de la **liste des abréviations**, et un **artefact de sous-chaîne** dans un nom d'auteur (`Niemegeers`, `van Steeg`) — la troisième tombe dès qu'on impose une frontière de mot. Aucune n'est une méthode, un protocole, un appareil ni une donnée.
 - **Ce n'est pas une source de méthode pour #20463.** Aucune des quantités de la série F-Lens / Higuchi (dimension fractale, dimension de Higuchi, entropie, décodage, spectral, apprentissage automatique) n'y est calculée ni citée (§ 4).
 - **Ce n'est pas une revue systématique** : la revue « synthétise des données précliniques et cliniques » (abstract) sans protocole de recherche documentaire explicite.
 
 ## 4. Recouvrement avec les méthodes de #20463 — comptes mesurés
 
-Comptes **insensibles à la casse, par sous-chaîne**, sur le texte extrait du PDF archivé (121 629 caractères).
+Comptes **insensibles à la casse, par sous-chaîne**, sur le texte extrait du PDF archivé (121 657 caractères hors séparateurs de page).
 
 | Méthode de #20463 | Occurrences | Verdict |
 |---|---:|---|
@@ -107,6 +107,6 @@ Les cinq occurrences sont **dans la bibliographie** (lignes 600, 601, 602, 645, 
 | Absence de doublon dans le gisement | **CONFIRMÉ** — aucun fichier `Ganado` / `salvinorin` / `Opioid` avant dépôt |
 | Identité de la publication | **CONFIRMÉ** sur la première page (titre, 7 auteurs, DOI, licence, pagination) |
 | Comptes de l'issue #35630 | **CONFIRMÉS pour tous les points structurants** ; écarts de fréquence expliqués par la méthode d'extraction (PDF vs HTML) — voir § 5.1 |
-| Grain proposé (note LIGHT rattachée à #20463) | **RETENU** — ce document ; pas de carnet, pas de grain ICT-36x |
+| Grain proposé (note LIGHT rattachée à #20463) | **RETENU** — ce document ; pas de carnet, pas de grain ICT-36x. Le grain de livraison est `MED/docs` pour sa re-mesure ; le document reste LIGHT (Statut en tête) |
 
 **Rien n'est mesuré par nous au-delà des comptes de mots et de la relecture de la première page.** Aucune quantité de cette note ne doit être reprise comme un résultat de la série F-Lens.
