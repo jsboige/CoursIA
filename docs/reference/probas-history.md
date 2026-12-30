@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-25
+> REFERENCE — vivante — dernière révision 2026-12-30
 
 # Portage Infer.NET → Python — `MyIA.AI.Notebooks/Probas/`
 

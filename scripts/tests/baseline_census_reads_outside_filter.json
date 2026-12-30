@@ -103,7 +103,7 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_interp_positioning.py",
-      "path": "MyIA.AI.Notebooks/Probas/PyMC/PyMC-14-Recommenders.ipynb",
+      "path": "MyIA.AI.Notebooks/Probas/Recommenders/PyMC-14-Recommenders-Python.ipynb",
       "resolution": "racine"
     },
     {
