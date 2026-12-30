@@ -14,7 +14,7 @@
 # `.gitattributes` (`text eol=lf` sur le manifeste et les deux fichiers de
 # l'image) ecarte l'ecart : le working tree porte les memes octets que le
 # blob, sur Linux comme sur Windows. Le digest du manifeste ci-dessus est
-# donc celui du blob versionne (mesure du 2026-12-28).
+# donc celui du blob versionne (mesure du 2026-12-30).
 #
 # Commande de regeneration (dans docker-configurations/notebook-runner/) :
 #   python ../../scripts/notebook_tools/curriculum/emit_learning_requirements.py --write --uv-input .tmp/req-uv.txt
