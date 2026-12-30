@@ -60,6 +60,21 @@ def git_ok(*args, cwd=None, gitcfg=None):
     return r
 
 
+@pytest.fixture
+def private_object_store(monkeypatch):
+    """Throwaway repos must own every object they commit (#36038).
+
+    The Linux runners export ``GIT_ALTERNATE_OBJECT_DIRECTORIES`` (a mirror of
+    this repo, #18225) to every process. ``git add`` then skips writing a blob
+    the mirror already holds -- a one-byte file is enough -- while the
+    ``upload-pack`` behind a ``file://`` clone does NOT inherit the variable:
+    ``fatal: unable to read <blob>``, exit 128. Whether the test passed
+    depended on what the mirror had last fetched. Not autouse: the test that
+    reads the real repo needs the mirror on a runner.
+    """
+    monkeypatch.delenv("GIT_ALTERNATE_OBJECT_DIRECTORIES", raising=False)
+
+
 YML = """project:
   type: site
   output-dir: _site
@@ -649,7 +664,8 @@ def test_config_named_assets_finds_the_real_theme():
     assert "style.css" not in names  # the demo stylesheet is NOT a theme
 
 
-def test_changed_files_deepens_a_shallow_checkout_and_retries(tmp_path, monkeypatch):
+def test_changed_files_deepens_a_shallow_checkout_and_retries(
+        tmp_path, monkeypatch, private_object_store):
     """Real-git exception to the CPU-only rule (module docstring): the guarded
     failure is git plumbing -- a mock would test the mock. Positive control
     built from the #20220 incident shape: depth-1 clone, base far behind head,
@@ -691,7 +707,8 @@ def test_changed_files_deepens_a_shallow_checkout_and_retries(tmp_path, monkeypa
     assert ("A", "f0.txt") not in rows  # base side stays outside the diff
 
 
-def test_changed_files_reports_gits_stderr_on_a_real_failure(tmp_path, monkeypatch):
+def test_changed_files_reports_gits_stderr_on_a_real_failure(
+        tmp_path, monkeypatch, private_object_store):
     """A red that cannot say WHY is a defect of its own (#24506).
 
     On the measured failure the CI log showed only
