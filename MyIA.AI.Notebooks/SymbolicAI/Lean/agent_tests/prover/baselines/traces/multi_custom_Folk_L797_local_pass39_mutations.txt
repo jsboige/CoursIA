@@ -1,0 +1,8 @@
+mutations: 6
+t+  893.1s file_replace_lines failed_reverted 
+t+ 1533.8s file_insert_lines  failed_reverted 
+t+ 1679.8s file_insert_lines  failed_reverted 
+t+ 1772.5s file_insert_lines  loop_blocked 
+t+ 1792.0s file_insert_lines  loop_blocked 
+t+ 1880.6s file_replace_lines ACCEPTED decls=3 ['summable_pickMax', 'residual_tendsto_zero', 'limit_identity']
+accepted=1 failed=3 loop_blocked=2 other=0

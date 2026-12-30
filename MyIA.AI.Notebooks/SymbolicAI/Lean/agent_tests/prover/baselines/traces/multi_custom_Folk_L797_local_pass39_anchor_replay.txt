@@ -1,0 +1,48 @@
+stop file: D:\Dev\CoursIA-1453-passe39\MyIA.AI.Notebooks\GameTheory\Dynamics\dynamics_lean\RepeatedGames\Folk.lean
+sha256 (bytes on disk): 53ac8baafaa807fba0d7a801e00f94ac8adbd9890115c709433c67bb35b38a7c
+lines (harness split on \n): 868
+find_real_sorry_lines (comment-aware, whole file): [855]
+count_real_sorries: 1
+
+anchor sorry_line = 797 (the session's SorryContext line)
+  anchor line text: '      `u = (u_row, u_col)`, il existe δ* < 1 tel que pour tout δ ∈ [δ*, 1) le'
+  anchor line carries a sorry token: False
+  find_enclosing_declaration(anchor): name=RepeatedGames.limit_identity kind=theorem header_line=765
+
+lines matching \bsorry\b after a LINE-BY-LINE comment strip (what the P5 loop tests), and whether the whole-file comment scan still sees the token:
+  L15  real_token=False  "explicitement comme stretch avec ses sorries comptés — le 0-sorry n'est"
+  L29  real_token=False  'plus difficiles que GrimTrigger. Plusieurs lemmes portent un `sorry` comme'
+  L38  real_token=False  '`sorry` sur `folk_theorem_discounted` est la direction difficile authentique'
+  L812  real_token=False  '= u_row ∧ … = u_col`), pas un `True` : le `sorry` porte donc la dette'
+  L817  real_token=False  'la conclusion étant alors triviale, le `sorry` produirait un « −1 » sans'
+  L855  real_token=True  'sorry'
+  per-line hits: [15, 29, 38, 812, 817, 855]
+
+P5 replay (MAX_RELOCATION_RANGE = 30): candidates [(15, 812), (20, 817)] -> actual_line 812
+  candidate L812: '= u_row ∧ … = u_col`), pas un `True` : le `sorry` porte donc la dette'
+  candidate L817: 'la conclusion étant alors triviale, le `sorry` produirait un « −1 » sans'
+  real sorry L855 is 58 lines from the anchor: OUTSIDE the relocation range
+
+submit_tactic texts found in the spans: 2
+
+attempt_1: 1368 chars, 30 spliced lines
+  spliced at the real sorry L855  : count_real_sorries = 0
+  spliced where the harness did (L812): count_real_sorries = 1
+  harness view: line 812 replaced text starts '    intro u_row u_col _ hfeas _' ; doc block closes on the line after? see file
+
+attempt_2: 1764 chars, 38 spliced lines
+  spliced at the real sorry L855  : count_real_sorries = 0
+  spliced where the harness did (L812): count_real_sorries = 1
+  harness view: line 812 replaced text starts '    intro u_row u_col hIR hFeas hStrict' ; doc block closes on the line after? see file
+vetoed proof 1 <- Folk_20261230T032047_db85ec8b.lean.txt (47883 bytes)
+vetoed proof 2 <- Folk_20261230T032250_db85ec8b.lean.txt (47783 bytes)
+vetoed proof 3 <- Folk_20261230T032647_db85ec8b.lean.txt (47647 bytes)
+
+written:
+  FolkP39ScratchA1.lean 46960 bytes sha256=375cc517f10b14ff7041ecda3efd6490c971444553c67c042d3eb4b42a25d6e1
+  HarnessViewA1_812.lean 46898 bytes sha256=fafd4b6df28cfbbd9540e1bf8eea68ceaa595f097ba80ade425d7dbfe0883170
+  FolkP39ScratchA2.lean 47321 bytes sha256=9e25fb8de94e14eb3cc763ef3e4be9359aa1eb95f3dd1e030ef30cc093ff2dec
+  HarnessViewA2_812.lean 47275 bytes sha256=ea1f64375679901a5c919ee9ce554ab330e2e69a1b76ed91a7ffeb6b24df0a5c
+  FolkP39ScratchV1.lean 47883 bytes sha256=4cd3ae110352e723637eb1144a756774bbb6ed1abe231a742a860e142da0ae5e
+  FolkP39ScratchV2.lean 47783 bytes sha256=e0c4392214165f6d5b26108b8acd6af5caf73f2b64c137e8a5dc1d0969d12785
+  FolkP39ScratchV3.lean 47647 bytes sha256=6dd6f72196ff3c9a3aee8275cf1b643701510d84988bf062446345624a5f5fc0

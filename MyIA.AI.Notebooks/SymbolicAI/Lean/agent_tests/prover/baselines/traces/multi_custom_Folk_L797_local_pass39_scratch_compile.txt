@@ -1,0 +1,144 @@
+Compilation hors harnais des textes de preuve produits par le modele pendant la passe 39
+(mesure du 2026-12-30, apres l'arret de la passe) -- synthese de p39_scratch_*.out / .rc
+et de p39_scratch_src/*.lean (cote D:/Dev/CoursIA/.tmp/reprise_16636e09/p36t/a7_p1453).
+
+Outil : python scripts/lean/lean_exec.py run --caller myia-po-2026:CoursIA --backend native
+        --cwd <dynamics_lean du worktree D:/Dev/CoursIA-1453-passe39> --timeout 900
+        -- lake env lean RepeatedGames/FolkP39Scratch<variante>.lean
+Un seul lean.exe a la fois (engagement Maintenance du 29/12) ; lake env lean n'ecrit aucun olean.
+Le fichier d'arret RepeatedGames/Folk.lean n'est ni lu ni modifie : sha256
+53ac8baafaa807fba0d7a801e00f94ac8adbd9890115c709433c67bb35b38a7c avant et apres chaque
+jeu (p39_scratch_build*.rc). Les modules jetables ont ete retires du lac du worktree apres
+la mesure (rm isole sur fichiers nommes, 2026-12-30T03:41Z) ; leurs sources sont ici.
+
+But : separer ce qui revient au modele de ce qui revient au harnais. Les variantes A1/A2
+sont les deux textes soumis par submit_tactic (recoltes par le spliceur du harnais a la
+ligne 855, la vraie ligne du sorry) ; V1/V2/V3 sont les trois textes que le harnais a
+ecartes (LOST_PROGRESS VETO) et qui ont ete preserves (Folk_20261230T032047/032250/032647
+_db85ec8b.lean.txt) ; A1raw/A2raw/A1shift/A2shift re-testent l'indentation ; V3fix est un
+contrefactuel d'UNE ligne editee par l'operateur (pas une production du modele).
+
+=== Variante par variante ===
+[A1] attempt 1 (submit_tactic) : texte du modele tel que le harnais l'a recolle a L855 (spliceur submit_tactic)
+  source : FolkP39ScratchA1.lean 46960 octets sha256=375cc517f10b14ff7041ecda3efd6490c971444553c67c042d3eb4b42a25d6e1
+  rc     : A1 lean_rc=1
+  erreurs: 3
+    RepeatedGames/FolkP39ScratchA1.lean:864:4: error: linarith failed to find a contradiction
+    RepeatedGames/FolkP39ScratchA1.lean:869:2: error: unsolved goals
+    RepeatedGames/FolkP39ScratchA1.lean:870:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  axiomes: 'RepeatedGames.folk_theorem_discounted' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+  avertissements: 2
+
+[A2] attempt 2 (submit_tactic) : texte du modele recolle a L855 (spliceur submit_tactic)
+  source : FolkP39ScratchA2.lean 47321 octets sha256=9e25fb8de94e14eb3cc763ef3e4be9359aa1eb95f3dd1e030ef30cc093ff2dec
+  rc     : A2 lean_rc=1
+  erreurs: 3
+    RepeatedGames/FolkP39ScratchA2.lean:869:4: error: linarith failed to find a contradiction
+    RepeatedGames/FolkP39ScratchA2.lean:871:2: error: unsolved goals
+    RepeatedGames/FolkP39ScratchA2.lean:834:84: error: unsolved goals
+  axiomes: 'RepeatedGames.folk_theorem_discounted' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+  avertissements: 3
+
+[V1] texte preserve 2026-12-30T03:20:47Z (Folk_20261230T032047_db85ec8b.lean.txt), colle a L855
+  source : FolkP39ScratchV1.lean 47883 octets sha256=4cd3ae110352e723637eb1144a756774bbb6ed1abe231a742a860e142da0ae5e
+  rc     : V1 lean_rc=1
+  erreurs: 3
+    RepeatedGames/FolkP39ScratchV1.lean:814:4: error: linarith failed to find a contradiction
+    RepeatedGames/FolkP39ScratchV1.lean:847:30: error: Invalid argument name `g` for function `squeeze_zero_norm`
+    RepeatedGames/FolkP39ScratchV1.lean:848:6: error: No goals to be solved
+  axiomes: (ligne #print axioms absente de la sortie)
+  avertissements: 4
+
+[V2] texte preserve 2026-12-30T03:22:50Z, colle a L855
+  source : FolkP39ScratchV2.lean 47783 octets sha256=e0c4392214165f6d5b26108b8acd6af5caf73f2b64c137e8a5dc1d0969d12785
+  rc     : V2 lean_rc=1
+  erreurs: 3
+    RepeatedGames/FolkP39ScratchV2.lean:817:4: error: linarith failed to find a contradiction
+    RepeatedGames/FolkP39ScratchV2.lean:852:8: error: No goals to be solved
+    RepeatedGames/FolkP39ScratchV2.lean:857:8: error: Type mismatch
+  axiomes: (ligne #print axioms absente de la sortie)
+  avertissements: 4
+
+[V3] texte preserve 2026-12-30T03:26:47Z, colle a L855
+  source : FolkP39ScratchV3.lean 47647 octets sha256=6dd6f72196ff3c9a3aee8275cf1b643701510d84988bf062446345624a5f5fc0
+  rc     : V3 lean_rc=1
+  erreurs: 1
+    RepeatedGames/FolkP39ScratchV3.lean:853:8: error: Type mismatch
+  axiomes: (ligne #print axioms absente de la sortie)
+  avertissements: 2
+
+[A1raw] attempt 1, indentation d'origine du modele + 2 espaces (premiere ligne a la colonne 0)
+  source : FolkP39ScratchA1raw.lean 47054 octets sha256=72500b3c0828c8e03c6e6f5225efad079240763916a11d9076f9d5fe9f687112
+  rc     : A1raw lean_rc=1
+  erreurs: 2
+    RepeatedGames/FolkP39ScratchA1raw.lean:856:4: error: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce
+    RepeatedGames/FolkP39ScratchA1raw.lean:856:66: error: unexpected token ':='; expected command
+  axiomes: 'RepeatedGames.folk_theorem_discounted' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+  avertissements: 2
+
+[A2raw] attempt 2, idem A1raw
+  source : FolkP39ScratchA2raw.lean 47458 octets sha256=f076dcd397a4c2e26030225b4ee507a51443c75a3b8b181e5fc9c4269568ab39
+  rc     : A2raw lean_rc=1
+  erreurs: 2
+    RepeatedGames/FolkP39ScratchA2raw.lean:856:4: error: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce
+    RepeatedGames/FolkP39ScratchA2raw.lean:856:68: error: unexpected token ':='; expected command
+  axiomes: 'RepeatedGames.folk_theorem_discounted' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+  avertissements: 2
+
+[V3fix] V3 avec UNE ligne d'operateur remplacee par l'operateur (contrefactuel, PAS une production du modele) : rw [mul_comm (|f 0| + |f 1| + |f 2| + |f 3|) (d ^ n)] avant exact mul_le_mul_of_nonneg_left
+  source : FolkP39ScratchV3fix.lean 47784 octets sha256=55ece754d41ec1a1874f3ab481da42040de7fc6b4415453ecb1f6d9a1e9abc35
+  rc     : V3fix lean_rc=1
+  erreurs: 0
+  axiomes: 'RepeatedGames.folk_theorem_discounted' depends on axioms: [propext, Classical.choice, Quot.sound]
+  avertissements: 2
+
+[A1shift] attempt 1, premiere ligne ramenee a la colonne 2, corps a la colonne relative du modele (base 2)
+  source : FolkP39ScratchA1shift.lean 46996 octets sha256=bca8473ca97f105584c014bba264c7caca9fa184dea6be7428e0dd4122d61efb
+  rc     : A1shift lean_rc=1
+  erreurs: 3
+    RepeatedGames/FolkP39ScratchA1shift.lean:864:4: error: linarith failed to find a contradiction
+    RepeatedGames/FolkP39ScratchA1shift.lean:872:59: error: unsolved goals
+    RepeatedGames/FolkP39ScratchA1shift.lean:880:59: error: unsolved goals
+  axiomes: 'RepeatedGames.folk_theorem_discounted' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+  avertissements: 2
+
+[A2shift] attempt 2, idem A1shift
+  source : FolkP39ScratchA2shift.lean 47384 octets sha256=11fa720a12084ac0e88a22d99dfffade6ebbc89baaef9f10362d72c07465939c
+  rc     : A2shift lean_rc=1
+  erreurs: 3
+    RepeatedGames/FolkP39ScratchA2shift.lean:869:4: error: linarith failed to find a contradiction
+    RepeatedGames/FolkP39ScratchA2shift.lean:877:4: error: `simp` made no progress
+    RepeatedGames/FolkP39ScratchA2shift.lean:889:4: error: `simp` made no progress
+  axiomes: 'RepeatedGames.folk_theorem_discounted' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+  avertissements: 3
+
+[HarnessViewA1_812] fichier tel que le HARNAIS l'a compile pour l'essai 1 (splice a L812, sur une ligne de commentaire)
+  source : HarnessViewA1_812.lean 46898 octets sha256=fafd4b6df28cfbbd9540e1bf8eea68ceaa595f097ba80ade425d7dbfe0883170
+  non compile hors harnais : c'est le fichier tel que le harnais l'a compile (essai 1 : count_real_sorries = 1 a L812, la vraie ligne du sorry 855 restant hors du fichier splice) -- voir anchor_replay.
+
+[HarnessViewA2_812] fichier tel que le HARNAIS l'a compile pour l'essai 2 (splice a L812)
+  source : HarnessViewA2_812.lean 47275 octets sha256=ea1f64375679901a5c919ee9ce554ab330e2e69a1b76ed91a7ffeb6b24df0a5c
+  non compile hors harnais : c'est le fichier tel que le harnais l'a compile (essai 1 : count_real_sorries = 1 a L812, la vraie ligne du sorry 855 restant hors du fichier splice) -- voir anchor_replay.
+
+=== Lecture ===
+- A1, A2 (attempts submit_tactic, recollees a L855 par le spliceur submit_tactic qui
+  aplatit l'indentation des puces / have multi-lignes) : erreurs en cascade a partir
+  du linarith sur hwsum ; axiomes incluent sorryAx.
+- A1shift, A2shift (indentation du modele retablie) : les erreurs de format tombent,
+  les erreurs de fond restent -- hwsum (simp only [hwo_def, Fin.sum_univ_four] laisse
+  ![pCC, pCD, pDC, pDD] 0 non reduit, linarith echoue) ; A1shift laisse aussi deux buts
+  hsum4 non fermes (![...] 0 * g.R + ... = pCC * g.R + ...) ; A2shift a deux
+  `simp` made no progress dans les blocs hsum4. sorryAx present.
+- V1, V2 : 3 erreurs chacune (V1 : linarith sur hwsum, puis argument g invalide pour
+  squeeze_zero_norm, puis No goals to be solved ; V2 : linarith sur hwsum, No goals to
+  be solved, Type mismatch). Ces trois textes (premier jeu) n'avaient pas recu la ligne
+  d'observation #print axioms : le compte d'axiomes n'est pas lu pour V1/V2/V3.
+- V3 : UNE seule erreur (L853:8 type mismatch : mul_le_mul_of_nonneg_left hb
+  (pow_nonneg (LT.lt.le hd0) n) a le type d^n * |...| <= d^n * (|f 0| + ... + |f 3|),
+  attendu (|f 0| + ... + |f 3|) * d^n -- ordre de multiplication, contre sa propre borne
+  a := fun n => (somme |f i|) * d^n). Tout le reste du module (867 lignes) s'elabore.
+- V3fix (contrefactuel operateur, une ligne rw [mul_comm ...] ajoutee) : rc 0, aucun
+  error, axiomes [propext, Classical.choice, Quot.sound] SANS sorryAx -- le texte V3
+  du modele etait a une commutation de multiplication pres d'une preuve complete.
+- HarnessViewA1_812 / HarnessViewA2_812 : les deux fichiers que le harnais a compiles
+  (texte insere a L812, sur une ligne de commentaire) ; voir anchor_replay.

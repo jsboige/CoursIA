@@ -1,0 +1,89 @@
+797c797,882
+<   sorry
+---
+>   intro u_row u_col hIR hFeas hstrict
+>   obtain ⟨pCC, pCD, pDC, pDD, hsum, hpCC, hpCD, hpDC, hpDD, hrow, hcol⟩ := hFeas
+>   refine ⟨3 / 4, by norm_num, ?_⟩
+>   intro d hdstar hd1
+>   have hd34 : (3 : ℝ) / 4 ≤ d := hdstar
+>   have hd0 : 0 < d := by linarith
+>   have hdne : d ≠ 0 := ne_of_gt hd0
+>   -- Weights on `Fin 4`, in the order CC, CD, DC, DD.
+>   set w₀ : Fin 4 → ℝ := ![pCC, pCD, pDC, pDD] with hw₀def
+>   have hw₀nn : ∀ i, 0 ≤ w₀ i := by
+>     intro i
+>     fin_cases i <;> simp [hw₀def] <;> assumption
+>   have hw₀sum : ∑ i, w₀ i = 1 := by
+>     rw [Fin.sum_univ_four]
+>     simp only [hw₀def, Matrix.cons_val_zero, Matrix.cons_val_one,
+>       Matrix.head_cons, Matrix.cons_val_two, Matrix.cons_val_three,
+>       Matrix.head_cons, Matrix.cons_val_zero]
+>     linarith [hsum]
+>   have hrow_target : ∑ i, w₀ i * payoffRowOf g i = u_row := by
+>     obtain ⟨h0, h1, h2, h3⟩ := payoffRowOf_values g
+>     rw [Fin.sum_univ_four]
+>     show pCC * payoffRowOf g 0 + pCD * payoffRowOf g 1
+>         + pDC * payoffRowOf g 2 + pDD * payoffRowOf g 3 = u_row
+>     rw [h0, h1, h2, h3, hrow]
+>   have hcol_target : ∑ i, w₀ i * payoffColOf g i = u_col := by
+>     obtain ⟨h0, h1, h2, h3⟩ := payoffColOf_values g
+>     rw [Fin.sum_univ_four]
+>     show pCC * payoffColOf g 0 + pCD * payoffColOf g 1
+>         + pDC * payoffColOf g 2 + pDD * payoffColOf g 3 = u_col
+>     rw [h0, h1, h2, h3, hcol]
+>   -- Key limit, for an arbitrary payoff function.
+>   have key : ∀ f : Fin 4 → ℝ,
+>       (1 - d) * (∑' n, d ^ n * f (pickMax (weightSeq d w₀ n))) = ∑ i, w₀ i * f i := by
+>     intro f
+>     have hC : ∀ i, |f i| ≤ ∑ j, |f j| :=
+>       fun i => Finset.single_le_sum (fun j _ => abs_nonneg (f j)) (Finset.mem_univ i)
+>     have hsumm : Summable (fun n : ℕ => d ^ n * f (pickMax (weightSeq d w₀ n))) := by
+>       refine Summable.of_norm_bounded
+>         ⟨(1 - d)⁻¹ * ∑ i, |f i|,
+>           HasSum.mul_right (∑ i, |f i|) (hasSum_geometric_of_lt_one hd0.le hd1)⟩ ?_
+>       intro n
+>       rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (pow_nonneg hd0.le n)]
+>       exact mul_le_mul_of_nonneg_left (hC _) (pow_nonneg hd0.le n)
+>     have htend_partial : Filter.Tendsto
+>         (fun n : ℕ => ∑ k ∈ Finset.range n, d ^ k * f (pickMax (weightSeq d w₀ k)))
+>         Filter.atTop (nhds (∑' n, d ^ n * f (pickMax (weightSeq d w₀ n)))) :=
+>       hsumm.hasSum.tendsto_sum_nat
+>     have hres_tend : Filter.Tendsto
+>         (fun n : ℕ => d ^ n * ∑ i, weightSeq d w₀ n i * f i)
+>         Filter.atTop (nhds 0) := by
+>       apply squeeze_zero_norm (g := fun n : ℕ => (∑ i, |f i|) * d ^ n)
+>       · intro n
+>         rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (pow_nonneg hd0.le n)]
+>         have hb := residual_bound d w₀ hd0 hd1 hd34 hw₀nn hw₀sum f n
+>         rw [Fin.sum_univ_four] at hb
+>         have hsum_abs : ∑ i, |f i| = |f 0| + |f 1| + |f 2| + |f 3| := by
+>           rw [Fin.sum_univ_four]
+>         rw [hsum_abs]
+>         exact mul_le_mul_of_nonneg_left hb (pow_nonneg hd0.le n)
+>       · exact tendsto_const_nhds.mul (tendsto_pow_atTop_nhds_zero_of_lt_one hd0.le hd1)
+>     have hsum_tend : Filter.Tendsto
+>         (fun n : ℕ => (1 - d) * (∑ k ∈ Finset.range n, d ^ k * f (pickMax (weightSeq d w₀ k)))
+>           + d ^ n * ∑ i, weightSeq d w₀ n i * f i)
+>         Filter.atTop
+>         (nhds ((1 - d) * (∑' n, d ^ n * f (pickMax (weightSeq d w₀ n))) + 0)) :=
+>       (htend_partial.const_mul _).add hres_tend
+>     simp only [add_zero] at hsum_tend
+>     have hid : ∀ n : ℕ,
+>         (1 - d) * (∑ k ∈ Finset.range n, d ^ k * f (pickMax (weightSeq d w₀ k)))
+>           + d ^ n * ∑ i, weightSeq d w₀ n i * f i = ∑ i, w₀ i * f i :=
+>       fun n => finite_identity g d w₀ hdne f n
+>     have hseq_eq : (fun n : ℕ => (1 - d) * (∑ k ∈ Finset.range n, d ^ k * f (pickMax (weightSeq d w₀ k)))
+>           + d ^ n * ∑ i, weightSeq d w₀ n i * f i)
+>         = fun _ : ℕ => ∑ i, w₀ i * f i := funext hid
+>     rw [hseq_eq] at hsum_tend
+>     exact tendsto_nhds_unique hsum_tend tendsto_const_nhds
+>   refine ⟨fun n => actionOf (pickMax (weightSeq d w₀ n)), ?_, ?_⟩
+>   · have hrow_eq : discountedPayoff g d (fun n => actionOf (pickMax (weightSeq d w₀ n)))
+>         = ∑' n, d ^ n * payoffRowOf g (pickMax (weightSeq d w₀ n)) := rfl
+>     rw [hrow_eq]
+>     exact key (payoffRowOf g) |> fun h => h.trans hrow_target
+>   · have hcol_eq : discountedPayoff g d
+>         (fun n => ((actionOf (pickMax (weightSeq d w₀ n))).2, (actionOf (pickMax (weightSeq d w₀ n))).1))
+>         = ∑' n, d ^ n * payoffColOf g (pickMax (weightSeq d w₀ n)) := rfl
+>     rw [hcol_eq]
+>     exact key (payoffColOf g) |> fun h => h.trans hcol_target

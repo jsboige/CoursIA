@@ -1,0 +1,208 @@
+spans: 294 | statuts: {'UNSET': 293, 'ERROR': 1}
+borne basse ns: 1798596681271084200 | borne haute ns: 1798599637486476700 | etendue s: 2956.2
+
+-- spans par nom (nb, duree cumulee s) --
+   80    2427.5 s  chat qwen3.6-35b-a3b
+   31       0.1 s  execute_tool file_read_lines
+   13       0.0 s  message.send
+   10       0.0 s  SearchAgent.tool.add_discovered_lemma
+   10       1.8 s  execute_tool add_discovered_lemma
+    8       0.0 s  edge_group.process SwitchCaseEdgeGroup
+    8     134.7 s  execute_tool search_mathlib_lemmas
+    7       0.0 s  execute_tool get_proof_state
+    6       0.1 s  execute_tool file_find_sorry_lines
+    6      70.0 s  execute_tool file_replace_sorry
+    5       0.0 s  SearchAgent.tool.search_mathlib_lemmas
+    5       0.0 s  edge_group.process SingleEdgeGroup
+    4     113.7 s  execute_tool file_insert_lines
+    3       0.0 s  CoordinatorAgent.receive
+    3       0.0 s  CoordinatorAgent.plan.set_attack_plan
+    3       0.0 s  execute_tool set_attack_plan
+    3     284.2 s  invoke_agent CoordinatorAgent
+    3       0.0 s  CoordinatorAgent.respond
+    3     284.2 s  executor.process CoordinatorAgent
+    3     295.9 s  executor.process SearchAgent
+    3       0.0 s  TacticAgent.receive
+    3       0.0 s  execute_tool generate_tactics
+    3       0.0 s  TacticTools.lost_progress_veto
+    3    1916.1 s  invoke_agent TacticAgent
+    3       0.0 s  TacticAgent.respond
+    3    1916.1 s  executor.process TacticAgent
+    3     117.5 s  executor.process verify_executor
+    2       0.0 s  SearchAgent.receive
+    2       0.0 s  SearchAgent.tool.lookup_proven_pattern
+    2       0.0 s  execute_tool lookup_proven_pattern
+    2       0.0 s  SearchAgent.absent_names.search_mathlib_lemmas
+    2       0.0 s  SearchAgent.search_cap_refused.search_mathlib_lemmas
+    2     295.8 s  invoke_agent SearchAgent
+    2       0.0 s  SearchAgent.search_consulted
+    2       0.0 s  SearchAgent.absent_names
+    2       0.0 s  SearchAgent.respond
+    2     101.2 s  execute_tool file_replace_lines
+    2       0.0 s  TacticTools.tool.file_insert_lines
+    2       0.0 s  TacticTools.build_check
+    2       0.0 s  TacticTools.environment_check.file_insert_lines
+    2       0.0 s  TacticAgent.loop_detected.file_insert_lines
+    2       0.0 s  execute_tool submit_tactic
+    2       0.0 s  TacticAgent.tactic_bridge
+    2       0.0 s  VerifyExecutor.verify.verify_sorry_replacement
+    2       0.0 s  CriticAgent.receive
+    2       0.0 s  execute_tool analyze_failure
+    2       0.0 s  execute_tool designate_next_agent
+    2     330.0 s  invoke_agent CriticAgent
+    2       0.0 s  CriticAgent.route_designate
+    2       0.0 s  CriticAgent.respond
+    2     330.0 s  executor.process CriticAgent
+    1       0.0 s  workflow.build
+    1       0.1 s  execute_tool try_constructive_existential
+    1       0.0 s  CoordinatorAgent.request_director.request_director_guidance
+    1       0.0 s  execute_tool request_director_guidance
+    1       0.0 s  CoordinatorAgent.route_designate
+    1       0.0 s  TacticAgent.loop_detected.file_replace_sorry
+    1       0.0 s  execute_tool compile_probe_goal
+    1       0.0 s  SearchAgent.iteration_cap
+    1    2944.2 s  workflow.run
+    1       0.0 s  TacticAgent.compile.compile
+    1    2956.2 s  proof_session.multi
+
+-- spans non UNSET ou avec events d'erreur --
+   execute_tool try_constructive_existential ERROR {'gen_ai.operation.name': 'execute_tool', 'gen_ai.tool.name': 'try_constructive_existential', 'gen_ai.tool.call.id': 'chatcmpl-tool-ba49cc643cc6bd01', 'gen_ai.tool.type': 'function', 'gen_ai.tool.desc
+  EV execute_tool try_constructive_existential {"name": "exception", "timestamp_ns": 1798596772650096600, "attributes": {"exception.type": "IndexError", "exception.message": "no such group", "exception.stacktrace": "Traceback (most recent call last):\n  File \"C:\\Users\\jsboi\\AppData\\Local\\Programs\\Py
+
+-- attributs distinctifs (modeles, outils, tokens) --
+   edge_group.delivery_status -> {'delivered': 13}
+   gen_ai.provider.name -> {'openai': 80, 'microsoft.agent_framework': 10}
+   gen_ai.request.choice.count -> {'1': 90}
+   gen_ai.request.max_tokens -> {'16384': 10}
+   gen_ai.request.model -> {'qwen3.6-35b-a3b': 90}
+   gen_ai.response.model -> {'qwen4-35b-a3b': 80}
+   gen_ai.tool.call.arguments -> {'None': 14, '{"after_line": 732, "content": "\\ntheorem summable_pickMax {d : ℝ} (hd0 : 0 < d)': 4, '{"sorry_line": 797, "replacement": "  intro u_row u_col hIR hFeas hstrict\\n  obt': 3, '{"start": 700, "end": 900, "path": ""}': 2, '{"start": 1, "end": 120, "path": ""}': 2, '{"start": 1, "end": 200, "path": ""}': 2, '{"name": "finite_identity", "statement": "finite_identity (g) (d) (w₀) (hd : d ≠': 2, '{"start": 120, "end": 450, "path": ""}': 1}
+   gen_ai.tool.call.id -> {'chatcmpl-tool-bbf67bf4a9143d70': 1, 'chatcmpl-tool-992c5cf9a3bd6361': 1, 'chatcmpl-tool-847fd42a1d5f3ffa': 1, 'chatcmpl-tool-8ba0faed682647f7': 1, 'chatcmpl-tool-a1117072dcbdd132': 1, 'chatcmpl-tool-88c26cd5c2645e67': 1, 'chatcmpl-tool-ba49cc643cc6bd01': 1, 'chatcmpl-tool-92c020198ab83039': 1}
+   gen_ai.tool.call.result -> {'1: /-\n2:   Jeux répétés — Théorème de Folk (STRETCH)\n3:   ======================': 8, '{\n  "session_id": "905a986a",\n  "theorem": "custom_Folk_L797",\n  "goal": "∀ (u_r': 5, '700:           intro i _; ring\n701:         rw [Finset.sum_congr rfl hterm2, Fin': 5, '{"sorry_count": 1, "sorry_lines": [{"line": 855, "content": "sorry", "context": ': 4, '120: noncomputable def discountedPayoff (g : PrisonersDilemma) (δ : ℝ)\n121:     ': 2, '450:         + stagePayoff folkCounterexample (a n).2 (a n).1 :=\n451:       stag': 2, 'Enonce: custom_Folk_L797\nBut courant: ∀ (u_row u_col : ℝ), IndividuallyRational ': 2, '{\n  "kb_size": 8,\n  "exact_match": null,\n  "similar": []\n}': 2}
+   gen_ai.tool.definitions -> {'[{"type": "function", "function": {"name": "get_proof_state", "description": "Ge': 3, '[{"type": "function", "function": {"name": "generate_tactics", "description": "G': 3, '[{"type": "function", "function": {"name": "search_mathlib_lemmas", "description': 2, '[{"type": "function", "function": {"name": "analyze_failure", "description": "An': 2}
+   gen_ai.tool.description -> {'Read a specific range of lines from the .lean file (1-based inclusive).\n        ': 31, 'Add a discovered lemma to the shared state.\n\n        D9 (#1453): ``namespace`` i': 10, 'Search for Mathlib lemmas relevant to a proof goal.\n\n        Sources, in priorit': 7, 'Find the lines holding a real `sorry` token, with their line numbers and surroun': 6, 'Replace the sorry at a given line with a tactic. Auto-detects indentation.\n\n    ': 6, 'Get a summary of the current proof state.': 5, 'Insert new lines AFTER a given line. For adding helper lemmas.\n\n        Args:\n  ': 4, 'Set an explicit attack plan for the proof session (B.3).\n\n        The Coordinato': 3}
+   gen_ai.tool.name -> {'file_read_lines': 31, 'add_discovered_lemma': 10, 'search_mathlib_lemmas': 8, 'get_proof_state': 7, 'file_find_sorry_lines': 6, 'file_replace_sorry': 6, 'file_insert_lines': 4, 'set_attack_plan': 3}
+   gen_ai.tool.type -> {'function': 91}
+   gen_ai.usage.cache_read.input_tokens -> {'0': 8, '22592': 2, '6144': 2, '25216': 2, '6208': 2, '19136': 2, '1472': 2, '6592': 1}
+   gen_ai.usage.input_tokens -> {'6616': 1, '6904': 1, '11544': 1, '18658': 1, '23739': 1, '24282': 1, '24391': 1, '24752': 1}
+   gen_ai.usage.output_tokens -> {'59': 6, '277': 2, '71': 2, '73': 2, '72': 2, '85': 1, '130': 1, '111': 1}
+   gen_ai.usage.reasoning.output_tokens -> {'0': 10, '10': 4, '3': 4, '2': 3, '7': 3, '5': 3, '13': 2, '4': 2}
+   tool -> {'add_discovered_lemma': 10, 'search_mathlib_lemmas': 9, 'file_insert_lines': 6, 'set_attack_plan': 3, 'lookup_proven_pattern': 2, 'verify_sorry_replacement': 2, 'request_director_guidance': 1, 'file_replace_sorry': 1}
+
+-- chronologie des spans de plus de 5 s (heure relative en s depuis le debut) --
+  +    0.0 s  duree  108.2 s  executor.process CoordinatorAgent              
+  +    0.0 s  duree 2944.2 s  workflow.run                                   
+  +    0.0 s  duree 2956.2 s  proof_session.multi                            
+  +    0.0 s  duree    6.6 s  chat qwen3.6-35b-a3b                           
+  +    0.0 s  duree  108.1 s  invoke_agent CoordinatorAgent                  
+  +    6.6 s  duree   23.6 s  chat qwen3.6-35b-a3b                           
+  +   30.1 s  duree    5.5 s  chat qwen3.6-35b-a3b                           
+  +   40.3 s  duree   45.0 s  chat qwen3.6-35b-a3b                           
+  +   85.3 s  duree    6.1 s  chat qwen3.6-35b-a3b                           
+  +   91.5 s  duree   12.4 s  chat qwen3.6-35b-a3b                           
+  +  108.2 s  duree  179.2 s  executor.process SearchAgent                   
+  +  108.2 s  duree  179.2 s  invoke_agent SearchAgent                       
+  +  112.3 s  duree    5.6 s  chat qwen3.6-35b-a3b                           
+  +  117.9 s  duree   39.3 s  execute_tool search_mathlib_lemmas             
+  +  157.2 s  duree   11.9 s  chat qwen3.6-35b-a3b                           
+  +  172.6 s  duree    5.5 s  chat qwen3.6-35b-a3b                           
+  +  178.1 s  duree   25.4 s  chat qwen3.6-35b-a3b                           
+  +  203.5 s  duree   33.4 s  execute_tool search_mathlib_lemmas             
+  +  203.5 s  duree   13.5 s  execute_tool search_mathlib_lemmas             
+  +  236.8 s  duree   10.2 s  chat qwen3.6-35b-a3b                           
+  +  247.0 s  duree   28.2 s  chat qwen3.6-35b-a3b                           
+  +  275.5 s  duree   11.8 s  chat qwen3.6-35b-a3b                           
+  +  287.5 s  duree  648.4 s  executor.process TacticAgent                   
+  +  287.5 s  duree  648.4 s  invoke_agent TacticAgent                       
+  +  287.5 s  duree   11.1 s  chat qwen3.6-35b-a3b                           
+  +  305.5 s  duree    5.0 s  chat qwen3.6-35b-a3b                           
+  +  310.5 s  duree  223.8 s  chat qwen3.6-35b-a3b                           
+  +  534.3 s  duree   32.4 s  execute_tool file_replace_sorry                
+  +  566.7 s  duree   84.6 s  chat qwen3.6-35b-a3b                           
+  +  651.3 s  duree   37.6 s  execute_tool file_replace_sorry                
+  +  688.9 s  duree   93.5 s  chat qwen3.6-35b-a3b                           
+  +  782.5 s  duree  110.6 s  chat qwen3.6-35b-a3b                           
+  +  893.1 s  duree   33.1 s  execute_tool file_replace_lines                
+  +  926.2 s  duree    9.7 s  chat qwen3.6-35b-a3b                           
+  +  935.9 s  duree 1141.3 s  invoke_agent TacticAgent                       
+  +  935.9 s  duree 1141.3 s  executor.process TacticAgent                   
+  +  935.9 s  duree    9.3 s  chat qwen3.6-35b-a3b                           
+  +  948.0 s  duree    8.3 s  chat qwen3.6-35b-a3b                           
+  +  960.9 s  duree  275.0 s  chat qwen3.6-35b-a3b                           
+  + 1236.0 s  duree  297.9 s  chat qwen3.6-35b-a3b                           
+  + 1533.8 s  duree   71.7 s  execute_tool file_insert_lines                 
+  + 1605.5 s  duree   74.3 s  chat qwen3.6-35b-a3b                           
+  + 1679.8 s  duree   42.0 s  execute_tool file_insert_lines                 
+  + 1721.8 s  duree   50.7 s  chat qwen3.6-35b-a3b                           
+  + 1772.5 s  duree   19.6 s  chat qwen3.6-35b-a3b                           
+  + 1792.0 s  duree   17.2 s  chat qwen3.6-35b-a3b                           
+  + 1809.3 s  duree   71.3 s  chat qwen3.6-35b-a3b                           
+  + 1880.6 s  duree   68.1 s  execute_tool file_replace_lines                
+  + 1948.7 s  duree   23.5 s  chat qwen3.6-35b-a3b                           
+  + 1975.1 s  duree   72.0 s  chat qwen3.6-35b-a3b                           
+  + 2047.1 s  duree   24.2 s  chat qwen3.6-35b-a3b                           
+  + 2071.3 s  duree    5.8 s  chat qwen3.6-35b-a3b                           
+  + 2077.2 s  duree   71.3 s  executor.process verify_executor               
+  + 2148.5 s  duree   48.4 s  executor.process CriticAgent                   
+  + 2148.5 s  duree   48.4 s  invoke_agent CriticAgent                       
+  + 2148.5 s  duree   12.8 s  chat qwen3.6-35b-a3b                           
+  + 2161.3 s  duree   13.5 s  chat qwen3.6-35b-a3b                           
+  + 2174.8 s  duree   15.5 s  chat qwen3.6-35b-a3b                           
+  + 2190.3 s  duree    6.7 s  chat qwen3.6-35b-a3b                           
+  + 2197.0 s  duree   97.1 s  executor.process CoordinatorAgent              
+  + 2197.0 s  duree   97.1 s  invoke_agent CoordinatorAgent                  
+  + 2197.0 s  duree   15.6 s  chat qwen3.6-35b-a3b                           
+  + 2216.5 s  duree   12.5 s  chat qwen3.6-35b-a3b                           
+  + 2229.0 s  duree    9.6 s  chat qwen3.6-35b-a3b                           
+  + 2238.6 s  duree    6.8 s  chat qwen3.6-35b-a3b                           
+  + 2245.4 s  duree   23.2 s  chat qwen3.6-35b-a3b                           
+  + 2268.7 s  duree   25.5 s  chat qwen3.6-35b-a3b                           
+  + 2294.2 s  duree  116.7 s  executor.process SearchAgent                   
+  + 2294.2 s  duree    8.8 s  chat qwen3.6-35b-a3b                           
+  + 2294.2 s  duree  116.7 s  invoke_agent SearchAgent                       
+  + 2303.0 s  duree   11.6 s  chat qwen3.6-35b-a3b                           
+  + 2314.7 s  duree    8.2 s  execute_tool search_mathlib_lemmas             
+  + 2314.7 s  duree   40.4 s  execute_tool search_mathlib_lemmas             
+  + 2355.1 s  duree    5.3 s  chat qwen3.6-35b-a3b                           
+  + 2360.4 s  duree    5.3 s  chat qwen3.6-35b-a3b                           
+  + 2365.7 s  duree    8.1 s  chat qwen3.6-35b-a3b                           
+  + 2373.8 s  duree   25.7 s  chat qwen3.6-35b-a3b                           
+  + 2399.6 s  duree   11.2 s  chat qwen3.6-35b-a3b                           
+  + 2410.9 s  duree  126.5 s  executor.process TacticAgent                   
+  + 2410.9 s  duree  126.5 s  invoke_agent TacticAgent                       
+  + 2410.9 s  duree   17.7 s  chat qwen3.6-35b-a3b                           
+  + 2435.4 s  duree    6.8 s  chat qwen3.6-35b-a3b                           
+  + 2442.2 s  duree    8.7 s  chat qwen3.6-35b-a3b                           
+  + 2450.8 s  duree   56.6 s  chat qwen3.6-35b-a3b                           
+  + 2507.4 s  duree    5.9 s  chat qwen3.6-35b-a3b                           
+  + 2513.4 s  duree   22.0 s  chat qwen3.6-35b-a3b                           
+  + 2537.4 s  duree   46.2 s  executor.process verify_executor               
+  + 2583.6 s  duree  281.6 s  invoke_agent CriticAgent                       
+  + 2583.6 s  duree  281.6 s  executor.process CriticAgent                   
+  + 2583.6 s  duree   44.9 s  chat qwen3.6-35b-a3b                           
+  + 2628.4 s  duree  187.7 s  chat qwen3.6-35b-a3b                           
+  + 2816.1 s  duree   43.8 s  chat qwen3.6-35b-a3b                           
+  + 2859.9 s  duree    5.2 s  chat qwen3.6-35b-a3b                           
+  + 2865.2 s  duree   78.9 s  executor.process CoordinatorAgent              
+  + 2865.2 s  duree   78.9 s  invoke_agent CoordinatorAgent                  
+  + 2865.2 s  duree    5.8 s  chat qwen3.6-35b-a3b                           
+  + 2878.9 s  duree    8.7 s  chat qwen3.6-35b-a3b                           
+  + 2887.6 s  duree    6.5 s  chat qwen3.6-35b-a3b                           
+  + 2894.1 s  duree   41.2 s  chat qwen3.6-35b-a3b                           
+  + 2935.3 s  duree    8.9 s  chat qwen3.6-35b-a3b                           
+
+-- derniers spans (fin la plus tardive, 14) --
+  + 2935.3 s  fin  duree   41.2 s  chat qwen3.6-35b-a3b                           UNSET
+  + 2935.3 s  fin  duree    0.0 s  CoordinatorAgent.plan.set_attack_plan          UNSET
+  + 2935.3 s  fin  duree    0.0 s  execute_tool set_attack_plan                   UNSET
+  + 2944.1 s  fin  duree    8.9 s  chat qwen3.6-35b-a3b                           UNSET
+  + 2944.1 s  fin  duree   78.9 s  invoke_agent CoordinatorAgent                  UNSET
+  + 2944.1 s  fin  duree    0.0 s  CoordinatorAgent.respond                       UNSET
+  + 2944.1 s  fin  duree    0.0 s  message.send                                   UNSET
+  + 2944.1 s  fin  duree   78.9 s  executor.process CoordinatorAgent              UNSET
+  + 2944.2 s  fin  duree    0.0 s  edge_group.process SwitchCaseEdgeGroup         UNSET
+  + 2944.2 s  fin  duree    0.0 s  SearchAgent.iteration_cap                      UNSET
+  + 2944.2 s  fin  duree    0.0 s  executor.process SearchAgent                   UNSET
+  + 2944.2 s  fin  duree 2944.2 s  workflow.run                                   UNSET
+  + 2956.2 s  fin  duree    0.0 s  TacticAgent.compile.compile                    UNSET
+  + 2956.2 s  fin  duree 2956.2 s  proof_session.multi                            UNSET

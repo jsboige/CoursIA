@@ -1,0 +1,34 @@
+Elaboration hors harnais du fichier d'arret de la passe 39 (mesure du 2026-12-30,
+apres l'arret de la passe) -- derive de p39_build1.rc / p39_build1.out / p39_build1.err
+et de p39_sorry_count.json (cote D:/Dev/CoursIA/.tmp/reprise_16636e09/p36t/a7_p1453).
+
+Outil : python scripts/lean/lean_exec.py run --caller myia-po-2026:CoursIA --backend native
+        --cwd MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean
+        (worktree D:/Dev/CoursIA-1453-passe39, HEAD ce3a880092) --timeout 2400
+        -- lake build -Kjobs=1 RepeatedGames
+periode : start 2026-12-30T03:05:54Z ; fin 2026-12-30T03:06:29Z
+lean_exec : ok exit=0 duration=34.8s orphans=0 ; build_rc=0
+fichier d'arret : RepeatedGames/Folk.lean, 867 lignes, 46 367 octets,
+        sha256 53ac8baafaa807fba0d7a801e00f94ac8adbd9890115c709433c67bb35b38a7c
+        (= le fichier d'arret de la passe 38 + un seul hunk 732a733,790 : 58 lignes
+        summable_pickMax, residual_tendsto_zero, limit_identity, sans sorry)
+
+Sortie : "Build completed successfully (3020 jobs)." -- diagnostics :
+- RepeatedGames/Discounting.lean:49:5   warning: Variable name `h0` is not explicitly referenced.
+- RepeatedGames/Folk.lean:525:19         warning: Variable name `hd1` is not explicitly referenced.
+- RepeatedGames/Folk.lean:659:25         warning: Variable name `g` is not explicitly referenced.
+- RepeatedGames/Folk.lean:825:8          warning: declaration uses `sorry`   <-- folk_theorem_discounted (cible ; sorry a L855)
+- RepeatedGames/Discounting_en.lean:61:5 warning: Variable name `h0` is not explicitly referenced.
+- RepeatedGames/Folk_en.lean:531:8       warning: declaration uses `sorry`   <-- jumeau EN, preexistant, non touche par la passe
+stderr : deux avertissements lake ("mathlib ... has local changes", "batteries ... has local changes").
+
+Compte de sorry (python scripts/lean/count_code_sorry.py --json, dans le worktree) :
+  lake .../dynamics_lean | files 24 | naive_sorry 27 | code_sorry 2 | distinct_code_sorry 1 | vacuous []
+-> un seul sorry de code distinct dans le lac : Folk.lean:855 (et son jumeau Folk_en.lean:531).
+   Les 3 declarations ajoutees par la passe s'elaborent (aucun error) ; le theoreme cible
+   reste avec son sorry.
+
+Note d'arete : le script p39_build1.sh reecrit ses propres sorties p39_build1.rc/.out/.err ;
+il avait deja servi au build de reference d'avant-passe (meme nom de fichier) -- ces sorties
+d'avant-passe ont ete ecrasees par le present run. Le fichier d'arret, lui, est identique
+avant et apres la passe (sha256 ci-dessus) et c'est bien lui qui est elabore ici.
