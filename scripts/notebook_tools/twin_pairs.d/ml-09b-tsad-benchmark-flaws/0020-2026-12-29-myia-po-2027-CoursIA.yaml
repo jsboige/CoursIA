@@ -1,0 +1,12 @@
+date: '2026-12-29'
+by: myia-po-2027:CoursIA
+python_sha: eab9f4313090506bd94ab2df81011caa9d0de789
+csharp_sha: 961fe682d839c5d61dad86ec815bbac0cb5c560a
+content_python_sha: cefa25eaacba5709b897be5daddbc5e0ec43c204ad569a362a26f259b98ba126
+content_csharp_sha: da75710c56cd040473b9f840cb9dd7932d298c889cb230b5d7b36d1060dafb53
+reason: 'fusion de origin/main dans #35256 : conflit resolu cellule par cellule (8
+  cellules reprises de main cote Python, 11 cote C# dont 089d40f8 culture par thread)
+  ; re-execution complete des deux jumeaux (Python 14/14, C# 15/15, 0 erreur) ; bannieres
+  probeAddresses retirees par le hook (normalisation toleree) ; md-content-loss 0
+  finding des deux cotes ; prose OK'
+audit_kind: manual

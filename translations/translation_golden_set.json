@@ -4,8 +4,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/ProgramGames/Basic.lean",
    "en": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/ProgramGames/Basic_en.lean",
-   "sha1_fr": "06720cde1322527db6601bb6e82215294e7e5bdd",
-   "sha1_en": "527c286aed069769d55745c1dda74646eff23eb6"
+   "sha1_fr": "adc92c7076b5dd9aac2f17a0a32df983a1e937d0",
+   "sha1_en": "26d96ea01b0cd8e32f845efaa35385bd183f8115"
   },
   {
    "kind": "lean",
@@ -18,8 +18,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/ProgramGames/FairBot.lean",
    "en": "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean/ProgramGames/FairBot_en.lean",
-   "sha1_fr": "c4b2341cf97cad83669973c266d2acd2603ef4e9",
-   "sha1_en": "37d1c0e31ae4737db659306558b41ad0b4089ff4"
+   "sha1_fr": "a198bb23df04a5b6d2fcee83d61414ec4635b657",
+   "sha1_en": "472fdaa6d4f46bacac0211ddce15fcfe60f84bc0"
   },
   {
    "kind": "lean",
@@ -1057,7 +1057,7 @@
    "fr": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/README.en.md",
    "sha1_fr": "6e63eb06426955819d330c285b5cf94e632fede7",
-   "sha1_en": "e079eb51db568df111f29e7b6abb8725edaa8fa3"
+   "sha1_en": "3406a3a050aba48ba1da96e61f79695db49260eb"
   },
   {
    "kind": "readme",
@@ -1119,7 +1119,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/README.en.md",
-   "sha1_fr": "22e1a6a3b23950d9364a0b864fa6386aeaa2fb6a",
+   "sha1_fr": "d5883fc08ea6a73f545d238278863abe7ad07a72",
    "sha1_en": "89311a8fe4cbb1a925d63e49027cd6233d5822f7"
   },
   {
@@ -1171,7 +1171,7 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/README.md",
    "en": "MyIA.AI.Notebooks/QuantConnect/partner-course-quant-trading/kit-transitoire/README.en.md",
-   "sha1_fr": "68d40dc5d9c011d4dda332009daf458e4514535b",
+   "sha1_fr": "c5c288293b1588dd94dfe239e469377b2a33dd29",
    "sha1_en": "b9375395d95f5f8f0a222015e5a8984b181dc21a"
   },
   {
@@ -1850,8 +1850,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/Conway/Life/HashlifeMarginFragment.lean",
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/Conway/Life/HashlifeMarginFragment_en.lean",
-   "sha1_fr": "e5512184bb7238c6a7bbf0e12559e7e510507675",
-   "sha1_en": "a200fddd20a17bb4288c54bda116e83a73c14fb5"
+   "sha1_fr": "cf6414649a24db25f374417c4cfbb9ec5c96df2c",
+   "sha1_en": "a9f3202fe1c4b7b1a0388a5dc5d7ce9c19bc3815"
   },
   {
    "kind": "lean",
@@ -1992,9 +1992,9 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python.ipynb",
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/Complexity-08f-Independance-Arithmetique-BusyBeaver-Lean-Python_en.ipynb",
-   "sha1_fr": "76687eb81fd5a6ea4e124bf84f3b3a1cce0d6afb",
+   "sha1_fr": "6caa8732ad9a7e1e9b717c07cb135f46b1220786",
    "sha1_en": "c481030cc4135b66893dc07095ba28c5ed993695",
-   "sources_sha1_fr": "ef5e5f6247813ca30537980609603389b3303fa6",
+   "sources_sha1_fr": "d6ae34c6937af34d857ee3c7d6a005b0625c3231",
    "sources_sha1_en": "74169046f8806d6f0cf86cc22418923c51298c42"
   },
   {
@@ -2927,8 +2927,8 @@
    "kind": "lean",
    "fr": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Basic.lean",
    "en": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean/Knots/Basic_en.lean",
-   "sha1_fr": "d555cd05efe6b827c8357bbc0b3269220f0e66d5",
-   "sha1_en": "6767a4653c3942285ffb09fbdbe38d914f08f566"
+   "sha1_fr": "85c13083403d96a4f1d3181516c232940c6ece1d",
+   "sha1_en": "a69c0f82a6d4510e278a03e3ff648def95f41423"
   },
   {
    "kind": "lean",
@@ -3522,9 +3522,9 @@
    "kind": "notebook",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python_en.ipynb",
-   "sha1_fr": "744f1ec84d1857323e0e649c8ce16755e236c29f",
+   "sha1_fr": "4c48016654538526ab7e7614c7e4bd5eb11b0aaa",
    "sha1_en": "59905aff98347fa4b194d5310b649e2ed8b7497c",
-   "sources_sha1_fr": "3490d5b943c683d7d283d4afef4426b45823075b",
+   "sources_sha1_fr": "ac2f9cc8d9c2cb23d28bc7a4bd58ded9ab95941b",
    "sources_sha1_en": "266429e3134f72b678f969745b1a56680794b955"
   },
   {
@@ -3616,6 +3616,20 @@
   },
   {
    "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/compactness_lean/CompactnessLean/Basic.lean",
+   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/compactness_lean/CompactnessLean/Basic_en.lean",
+   "sha1_fr": "47234aff36f3926d1a3d32cd50fa42525cb1759d",
+   "sha1_en": "db7a9d7eadc5680d01e352e86a480d6bb7dd0bf1"
+  },
+  {
+   "kind": "lean",
+   "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/compactness_lean/CompactnessLean/Section3.lean",
+   "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/compactness_lean/CompactnessLean/Section3_en.lean",
+   "sha1_fr": "e299cf50efa9b0471e1346ed17e22f09ece5b2f8",
+   "sha1_en": "01f6d0bcf09b114eca9d52eac5635c7a1927af88"
+  },
+  {
+   "kind": "lean",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/DifferentialTour.lean",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/DifferentialTour_en.lean",
    "sha1_fr": "fd5999e1abdc05a25081092524e8b98db4443019",
@@ -3688,8 +3702,8 @@
    "kind": "readme",
    "fr": "MyIA.AI.Notebooks/SymbolicAI/Lean/finiteness_lean/README.md",
    "en": "MyIA.AI.Notebooks/SymbolicAI/Lean/finiteness_lean/README.en.md",
-   "sha1_fr": "a334cc950c10980aeb2ae6f33bd225bf32a9a034",
-   "sha1_en": "55ba54abe7cc23f151739e8832983e7c62e42bb2"
+   "sha1_fr": "9cb369897d915908299384e3648c93ef2e25d708",
+   "sha1_en": "764d93cbe624d25468545586f051b7b330cc82f2"
   },
   {
    "kind": "lean",
@@ -3968,7 +3982,7 @@
  "counts": {
   "notebook": 29,
   "readme": 96,
-  "lean": 433
+  "lean": 435
  },
  "orphans_en": [
   "MyIA.AI.Notebooks/GameTheory/minimax_lean/Minimax.en.md",
