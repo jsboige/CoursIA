@@ -44,7 +44,7 @@ Le parcours commence par les fondations Python, puis va des agents et de leurs o
 | 02 | [SK-2-Functions](SemanticKernel-02-Functions-Advanced-Python.ipynb) | Function Calling moderne, Memory, Groundedness | 50 min | — |
 | 03 | [SK-3-Agents](SemanticKernel-03-Agents-Python.ipynb) | ChatCompletionAgent, AgentGroupChat, OpenAIAssistant | 90 min | — |
 | 04 | [SK-4-Filters](SemanticKernel-04-Filters-Observability-Python.ipynb) | Filtres, Logging, OpenTelemetry | 45 min | — |
-| 05 | [SK-5-VectorStores](SemanticKernel-05-VectorStores-Python.ipynb) | RAG, Embeddings, Qdrant | 50 min | — |
+| 05 | [SK-5-VectorStores](SemanticKernel-05-VectorStores-Python.ipynb) · [jumeau C#](SemanticKernel-05-VectorStores-CSharp.ipynb) | RAG, Embeddings, Qdrant | 50 min | — |
 | 06 | [SK-6-ProcessFramework](SemanticKernel-06-ProcessFramework-Python.ipynb) | Workflows, Orchestration, State | 40 min | — |
 | 07 | [SK-7-MultiModal](SemanticKernel-07-MultiModal-Python.ipynb) | gpt-image-1 (génération), Whisper (transcription), GPT-5.6 (analyse visuelle) | 45 min | — |
 | 08 | [SK-8-MCP](SemanticKernel-08-MCP-Python.ipynb) | Model Context Protocol, Interopérabilité | 50 min | [08a](SemanticKernel-08a-MCP-Remote-HTTP-Python.ipynb) · [version Agent Framework](../AgentFramework/AgentFramework-08-MCP-Python.ipynb) |
