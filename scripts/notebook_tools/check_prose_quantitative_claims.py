@@ -1805,6 +1805,38 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "check_pr_perimeter.py, pas par cette phrase."
         ),
     ),
+    # PR #35777 (carne 19 de la serie Riemann200, reecrit) : les mesures de ce
+    # carnet portent sur un DEPOT EXTERNE epingle (constantterm/gln, commit
+    # 2e2c0bf), dont la copie archivee au gisement est verifiee par empreinte
+    # sha256 (controle H0). Aucun de ces chiffres ne derive avec CE depot :
+    # les retirer de la prose detruirait la comparaison que le carnet fait
+    # entre ce qu'il mesure lui-meme et ce que la page publie. Meme categorie
+    # que l'exemption plby/HopfProblem plus haut.
+    ArtifactExemption(
+        path=(
+            "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/"
+            "19-baez-post-millennium-1.ipynb"
+        ),
+        motif=re.compile(
+            r"37 779 lignes|18 164 373 lignes|129 496 fichiers|516 lignes"
+            r"|29 lignes|29\*\* lignes|779 lines|667 lines|000 000 lignes"
+        ),
+        raison=(
+            "Mesures du depot EXTERNE epingle constantterm/gln (commit 2e2c0bf), "
+            "relues sur la copie archivee au gisement et verifiees par empreinte "
+            "sha256 (controle H0 du carnet) : elles ne derivent pas avec le depot "
+            "CoursIA, et la prose doit pouvoir les opposer a ce que publie la "
+            "page de verification. Motif etroit : les seuls nombres cites."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/README.md",
+        motif=re.compile(r"37 779 lignes"),
+        raison=(
+            "Index de serie : meme mesure du depot externe epingle que dans le "
+            "carnet, citee pour que le lecteur sache de quoi il parle."
+        ),
+    ),
 )
 
 # ----------------------------------------------------------------------------
