@@ -2040,7 +2040,10 @@ class TacticTools:
                     original_content, current_content, complete_proof)
                 if probe_verdict is None:
                     return None
-                current_content = Path(self._filepath).read_text(encoding="utf-8")
+                # #1453 passe 40 : la sonde refusee a laisse la cible a
+                # original_content (_keep_complete_proof) ; current_content
+                # porte deja l'edition rejetee et ne se relit pas, sinon
+                # l'instantane garde l'etat d'entree (trace 30/12).
             preserved_path = self._preserve_lost_progress(current_content)
             plan = build_check_policy.restore_plan(
                 original_content, self._last_build_ok_content)

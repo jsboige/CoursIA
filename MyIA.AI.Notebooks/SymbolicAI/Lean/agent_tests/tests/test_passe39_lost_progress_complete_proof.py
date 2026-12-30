@@ -149,6 +149,10 @@ def test_complete_proof_refused_by_the_organ_keeps_the_veto(monkeypatch, tmp_pat
     assert probe["error_type"] == "tactic_failed"
     assert fake.read_text(encoding="utf-8") == original
     assert tt._last_build_ok_content is None
+    # #1453 passe 40 (trace du 30/12) : l'instantane « Progress preserved »
+    # doit garder l'edition rejetee, pas l'etat d'entree laisse par la sonde.
+    assert Path(result["preserved_path"]).read_text(
+        encoding="utf-8") == proof
 
 
 def test_complete_proof_probe_raising_restores_and_keeps_the_veto(
