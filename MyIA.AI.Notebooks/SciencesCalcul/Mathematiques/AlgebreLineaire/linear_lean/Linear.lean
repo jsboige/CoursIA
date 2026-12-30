@@ -15,6 +15,8 @@
     application linéaire, produit matriciel, rang et transposée ;
   - `Linear.Dualite` — chapitre 3, section 3.F : espace dual, base duale,
     application duale, annihilateur, matrice de l'application duale ;
+  - `Linear.Dualite_en` — jumeau anglais de `Linear.Dualite` (convention
+    i18n #4980) ;
   - `Linear.Polynomes` — chapitre 4 : facteur linéaire et zéro (4.6),
     factorisation et zéros d'un exemple exact.
 
@@ -27,4 +29,5 @@ import Linear.DimensionFinie
 import Linear.ApplicationsLineaires
 import Linear.Matrices
 import Linear.Dualite
+import Linear.Dualite_en
 import Linear.Polynomes
