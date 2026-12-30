@@ -2,7 +2,7 @@
 
 Sous-série de la série [Lean](../../../SymbolicAI/Lean/README.md) — **îlots de vérification formelle** de la gradation #17545 : les carnets qui ne se contentent pas de **déclarer** une propriété, mais l'**exhibent** — un invariant de conservation mesuré sur un état concret, un témoin de Dutch book qui certifie l'absence de livre, des limites de calculabilité certifiées au noyau — en lecture statique Python et en exécution **native** (kernel `lean4-wsl`, `#check` / `#eval` / `#print axioms`). Le fil rouge : **la preuve est un témoin, pas une assertion** — qu'un énoncé *type-checke* n'est pas la même chose qu'il soit *résolu*, et un axiome se compte, il ne se suppose pas.
 
-Les anciens identifiants (ex. `Lean-23` → `VERIF-02`, `Lean-34b` → `VERIF-07`, `Lean-49` → `VERIF-09`) sont consignés dans `docs/reference/rename-ledger.tsv`.
+Les anciens identifiants (ex. `Lean-23` → `VERIF-02`, `Lean-34b` → `VERIF-07`, `Lean-49` → `VERIF-09`) sont consignés dans le registre des renommages : le fichier gelé `docs/reference/rename-ledger.tsv`, complété par le répertoire `docs/reference/rename-ledger.d/` (une entrée par PR de déplacement ; les lecteurs lisent les deux).
 
 ## Parcours principal
 
