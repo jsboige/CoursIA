@@ -2810,6 +2810,11 @@ Le réseau reçoit l’état $s$ (par exemple, une pile d’images Atari) et pr�
 
 <div class="fig-band" style="left:0px; right:0px; top:0px; height:552px; --fig-h: 552px;">
 
+<!-- Fiche plein cadre : cette diapo n'a ni titre ni texte, la bande couvre
+     tout le canvas (980x552) pour que la fiche recapitulative AlphaGo Zero
+     reste lisible. Choix declare -- exception au principe "le titre reste en
+     pleine largeur" du contrat figure. -->
+
 <img src="./images/img_136.png" alt="Fiche récapitulative AlphaGo Zero : self-play, réseau, MCTS">
 
 </div>
