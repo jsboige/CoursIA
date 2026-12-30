@@ -1888,6 +1888,57 @@ class TestMergeCuratedFields:
         assert result[0]["last_validator"] == "remote@test.com"
         assert result[0]["issue_pr_associee"] == "#2161"
 
+    def test_preserves_fields_after_rename_by_basename(self):
+        """Renamed notebook (C2 move of #17417) keeps curated fields.
+
+        The fresh entry lives one level up (``notebooks/`` dropped); the
+        exact-path lookup misses, so the unique basename match on
+        ``origin/main`` must carry the curated fields over.
+        """
+        fresh = [
+            self._entry("Series/PyDS-04-Visualisation.ipynb",
+                        last_validation="", last_validator="",
+                        issue_pr_associee=""),
+        ]
+        fresh[0].update({
+            "last_success_sha": "",
+            "executed_at": "",
+            "resource_cost": {"creation": "UNKNOWN"},
+        })
+        main_entry = self._entry(
+            "Series/notebooks/PyDS-04-Visualisation.ipynb",
+            last_validation="2026-12-01", last_validator="dev@example.com",
+            issue_pr_associee="#17417")
+        main_entry.update({
+            "last_success_sha": "abc1234",
+            "executed_at": "2026-12-01T10:00:00Z",
+        })
+        main = {"Series/notebooks/PyDS-04-Visualisation.ipynb": main_entry}
+        result = _merge_curated_fields(fresh, main)
+        assert result[0]["last_validation"] == "2026-12-01"
+        assert result[0]["last_validator"] == "dev@example.com"
+        assert result[0]["issue_pr_associee"] == "#17417"
+        assert result[0]["last_success_sha"] == "abc1234"
+        assert result[0]["executed_at"] == "2026-12-01T10:00:00Z"
+
+    def test_ambiguous_basename_does_not_merge(self):
+        """Two origin/main entries sharing a basename: no merge (fail-closed)."""
+        fresh = [
+            self._entry("A/nb.ipynb", last_validation="", last_validator="",
+                        issue_pr_associee=""),
+        ]
+        main = {
+            "X/nb.ipynb": self._entry("X/nb.ipynb", last_validation="2026-06-01",
+                                      last_validator="x@test.com",
+                                      issue_pr_associee="#1"),
+            "Y/nb.ipynb": self._entry("Y/nb.ipynb", last_validation="2026-06-02",
+                                      last_validator="y@test.com",
+                                      issue_pr_associee="#2"),
+        }
+        result = _merge_curated_fields(fresh, main)
+        assert result[0]["last_validation"] == ""
+        assert result[0]["last_validator"] == ""
+
     def test_curated_fields_constant_contains_expected_fields(self):
         """CURATED_GIT_FIELDS must contain the 8 git-derived fields curated by c.763.
 

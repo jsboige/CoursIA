@@ -97,8 +97,65 @@ def categorize_notebook(path: Path) -> dict:
     }
 
 
+_LAST_COMMIT_INDEX: dict[str, dict[str, tuple[str, str]]] = {}
+
+
+def _build_last_commit_index(repo_root: Path) -> dict[str, tuple[str, str]]:
+    """One batched `git log` -> {rel_path: (sha7, cI_date)} for the newest commit.
+
+    Walking newest-first, the first occurrence of a path is its last commit,
+    matching `git log -1 -- <path>`. Rename detection (`-M`) with attribution
+    to both the old and the new name preserves the follow semantics of the
+    per-file call (a commit touching the file before a rename belongs to the
+    file at its current name too). Returns {} on any failure; callers then
+    fall back to the per-file subprocess.
+    """
+    key = str(repo_root)
+    if key in _LAST_COMMIT_INDEX:
+        return _LAST_COMMIT_INDEX[key]
+    index: dict[str, tuple[str, str]] = {}
+    try:
+        out = subprocess.run(
+            [
+                "git", "-C", key, "log", "--abbrev=7", "-M", "--name-status",
+                "--format=%H%x09%h%x09%cI",
+            ],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=1800,
+        )
+        if out.returncode != 0:
+            _LAST_COMMIT_INDEX[key] = index
+            return index
+        current: tuple[str, str] | None = None
+        for line in out.stdout.splitlines():
+            parts = line.split("\t")
+            if len(parts) == 3 and len(parts[0]) == 40 and all(
+                c in "0123456789abcdef" for c in parts[0]
+            ):
+                # Commit header from --format: full SHA, short SHA, %cI date.
+                current = (parts[1][:7], parts[2])
+                continue
+            if not line or line[0] not in "AMDRTC" or len(parts) < 2:
+                continue
+            if current is None:
+                continue
+            if parts[0].startswith(("R", "C")) and len(parts) >= 3:
+                index.setdefault(parts[1], current)
+                index.setdefault(parts[2], current)
+            else:
+                index.setdefault(parts[1], current)
+        _LAST_COMMIT_INDEX[key] = index
+        return index
+    except (subprocess.TimeoutExpired, OSError):
+        _LAST_COMMIT_INDEX[key] = index
+        return index
+
+
 def get_last_commit_date(path: Path, repo_root: Path) -> str | None:
     rel = path.relative_to(repo_root).as_posix()
+    hit = _build_last_commit_index(repo_root).get(rel)
+    if hit is not None:
+        return hit[1] or None
     try:
         out = subprocess.run(
             ["git", "-C", str(repo_root), "log", "-1", "--format=%cI", "--", rel],
@@ -118,6 +175,9 @@ def get_last_commit_sha(path: Path, repo_root: Path) -> str | None:
     `last_success_sha` and `executed_at` (cf docs/PARCOURS.md axe reproductibilite).
     """
     rel = path.relative_to(repo_root).as_posix()
+    hit = _build_last_commit_index(repo_root).get(rel)
+    if hit is not None:
+        return hit[0] or None
     try:
         out = subprocess.run(
             ["git", "-C", str(repo_root), "log", "-1", "--abbrev=7", "--format=%h", "--", rel],

@@ -1144,6 +1144,24 @@ def _load_production_scope(scope_path=None) -> dict:
     return catalog_maturity.parse_production_scope(text)
 
 
+def _main_entry_for(path: str, main_catalog: dict[str, dict]) -> dict | None:
+    """Find the ``origin/main`` entry for a freshly generated notebook.
+
+    Exact path first. When the notebook was renamed on the branch (e.g. the
+    C2 move of #17417, which lifted ``notebooks/`` one level up), the path
+    no longer matches, so fall back to the file name: accept only when
+    exactly one ``origin/main`` entry shares the basename, so an ambiguous
+    name never merges curated fields across distinct notebooks.
+    """
+    main_entry = main_catalog.get(path)
+    if main_entry:
+        return main_entry
+    basename = path.rsplit("/", 1)[-1]
+    matches = [e for p, e in main_catalog.items()
+               if p.rsplit("/", 1)[-1] == basename]
+    return matches[0] if len(matches) == 1 else None
+
+
 def _merge_curated_fields(
     entries: list[dict],
     main_catalog: dict[str, dict],
@@ -1164,7 +1182,7 @@ def _merge_curated_fields(
     merged_count = 0
     for entry in entries:
         path = entry.get("path", "")
-        main_entry = main_catalog.get(path)
+        main_entry = _main_entry_for(path, main_catalog)
         if not main_entry:
             continue
 

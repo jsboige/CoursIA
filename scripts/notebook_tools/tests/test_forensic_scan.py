@@ -5,17 +5,21 @@ Filesystem methods use tmp_path for isolation.
 """
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import forensic_scan
 from forensic_scan import (
     EXCLUDE_DIRS,
     RULE_C2_DATE,
     categorize_notebook,
     collect_notebooks,
+    get_last_commit_date,
+    get_last_commit_sha,
     get_series,
     is_excluded,
 )
@@ -270,3 +274,90 @@ class TestConstants:
         assert "_archives" in EXCLUDE_DIRS
         assert ".ipynb_checkpoints" in EXCLUDE_DIRS
         assert "node_modules" in EXCLUDE_DIRS
+
+
+# ---------------------------------------------------------------------------
+# Batched last-commit index (#35747)
+# ---------------------------------------------------------------------------
+
+def _git(repo: Path, *args: str, env_extra: dict | None = None) -> str:
+    import os
+    env = dict(os.environ)
+    env.update({
+        "GIT_AUTHOR_NAME": "Test", "GIT_AUTHOR_EMAIL": "t@example.com",
+        "GIT_COMMITTER_NAME": "Test", "GIT_COMMITTER_EMAIL": "t@example.com",
+    })
+    if env_extra:
+        env.update(env_extra)
+    out = subprocess.run(["git", "-C", str(repo), *args], capture_output=True,
+                         text=True, env=env, check=True)
+    return out.stdout.strip()
+
+
+class TestLastCommitIndex:
+    def test_rename_attributed_to_both_names(self, tmp_path, monkeypatch):
+        """A commit touching a file before a rename belongs to both names."""
+        repo = tmp_path / "repo"
+        repo.mkdir()
+        _git(repo, "init", "-q", "-b", "main")
+        (repo / "sub").mkdir()
+        (repo / "sub" / "nb.ipynb").write_text("{}", encoding="utf-8")
+        _git(repo, "add", ".")
+        _git(repo, "commit", "-q", "-m", "initial", env_extra={
+            "GIT_AUTHOR_DATE": "2026-01-01T00:00:00+00:00",
+            "GIT_COMMITTER_DATE": "2026-01-01T00:00:00+00:00"})
+        initial_sha = _git(repo, "rev-parse", "--short=7", "HEAD")
+        _git(repo, "mv", "sub/nb.ipynb", "nb.ipynb")
+        _git(repo, "commit", "-q", "-m", "rename", env_extra={
+            "GIT_AUTHOR_DATE": "2026-02-01T00:00:00+00:00",
+            "GIT_COMMITTER_DATE": "2026-02-01T00:00:00+00:00"})
+        rename_sha = _git(repo, "rev-parse", "--short=7", "HEAD")
+        forensic_scan._LAST_COMMIT_INDEX.clear()
+
+        # Current name: last commit is the rename itself.
+        assert get_last_commit_sha(repo / "nb.ipynb", repo) == rename_sha
+        assert get_last_commit_date(repo / "nb.ipynb", repo).startswith("2026-02-01")
+        # Old name: `git log -1 -- sub/nb.ipynb` also returns the rename
+        # commit (the path is present on its deleted side), so the index
+        # attributes the rename commit to both names -- same as per-file.
+        assert get_last_commit_sha(repo / "sub" / "nb.ipynb", repo) == rename_sha
+        assert get_last_commit_date(repo / "sub" / "nb.ipynb", repo).startswith("2026-02-01")
+        assert initial_sha != rename_sha
+
+    def test_uncommitted_file_returns_none(self, tmp_path):
+        repo = tmp_path / "repo"
+        repo.mkdir()
+        _git(repo, "init", "-q", "-b", "main")
+        (repo / "nb.ipynb").write_text("{}", encoding="utf-8")
+        forensic_scan._LAST_COMMIT_INDEX.clear()
+        assert get_last_commit_sha(repo / "nb.ipynb", repo) is None
+        assert get_last_commit_date(repo / "nb.ipynb", repo) is None
+
+    def test_index_matches_per_file_on_real_repo(self, monkeypatch):
+        """Indexed lookups equal per-file `git log -1` on a real sample."""
+        repo_root = Path(__file__).resolve().parents[3]
+        samples = [
+            "scripts/notebook_tools/generate_catalog.py",
+            "scripts/notebook_tools/forensic_scan.py",
+            "README.md",
+        ]
+        expected = {}
+        for rel in samples:
+            path = repo_root / rel
+            if not path.is_file():
+                continue
+            sha = subprocess.run(
+                ["git", "-C", str(repo_root), "log", "-1", "--abbrev=7",
+                 "--format=%h", "--", rel],
+                capture_output=True, text=True, check=True).stdout.strip()[:7]
+            date = subprocess.run(
+                ["git", "-C", str(repo_root), "log", "-1", "--format=%cI",
+                 "--", rel],
+                capture_output=True, text=True, check=True).stdout.strip()
+            expected[rel] = (sha, date)
+        if not expected:
+            pytest.skip("no sample files present")
+        forensic_scan._LAST_COMMIT_INDEX.clear()
+        for rel, (sha, date) in expected.items():
+            assert get_last_commit_sha(repo_root / rel, repo_root) == sha
+            assert get_last_commit_date(repo_root / rel, repo_root) == date
