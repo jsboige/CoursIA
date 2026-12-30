@@ -186,8 +186,9 @@ def test_block_opener_predicate(line, expected):
 
 def test_probe_handed_to_the_verifier_keeps_the_nesting(tmp_path, monkeypatch):
     """Wiring: the probe file read by the verifier is the spliced text."""
+    import sys
+    import types
     import prover.lean_utils as lu
-    import prover.verifier as verifier_module
 
     target = tmp_path / "RepeatedGames" / "Panel.lean"
     target.parent.mkdir()
@@ -202,7 +203,9 @@ def test_probe_handed_to_the_verifier_keeps_the_nesting(tmp_path, monkeypatch):
             return {"raw_output": "900:0: error: far away", "success": False}
 
     monkeypatch.setattr(lu, "resolve_lake_module", lambda _fp: (str(tmp_path), "Panel"))
-    monkeypatch.setattr(verifier_module, "get_verifier", lambda _pd: _FakeVerifier())
+    verifier_module = types.ModuleType("prover.verifier")
+    verifier_module.get_verifier = lambda _pd: _FakeVerifier()
+    monkeypatch.setitem(sys.modules, "prover.verifier", verifier_module)
     res = lu.verify_sorry_replacement(
         str(target), 2,
         "have h : True ∧ True := by\n  exact ⟨trivial, trivial⟩\nexact h.1")

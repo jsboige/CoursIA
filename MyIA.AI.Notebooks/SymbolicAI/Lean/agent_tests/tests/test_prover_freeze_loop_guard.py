@@ -29,9 +29,6 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT))
 
-from prover.workflow import AgentExecutor, ProofMessage  # noqa: E402
-
-
 # --- helpers ---------------------------------------------------------------
 
 
@@ -75,6 +72,8 @@ def _make_executor(agent_name, threshold=3, init_no_tool_call=0):
     runtime hooks we don't need for a pure-logic unit test. The attribute
     surface (`_agent.name`, `_trace`) is what the guard branch reads.
     """
+    from prover.workflow import AgentExecutor
+
     exe = AgentExecutor.__new__(AgentExecutor)
     exe._agent = SimpleNamespace(name=agent_name)
     exe._trace = _FakeTrace()
@@ -158,6 +157,8 @@ def test_guard_routing_forces_coordinator_handoff_at_threshold():
     it routes to Coordinator so the plan can be revised."""
     exe = _make_executor(agent_name="TacticAgent", threshold=3)
     exe._state = _make_state()
+    from prover.workflow import ProofMessage
+
     msg = ProofMessage(content="placeholder")
     msg.tactic = None
     ctx = _FakeCtx()
@@ -220,6 +221,8 @@ def test_guard_does_not_fire_when_msg_tactic_already_set_by_earlier_run():
     productive tool_call?') and not msg.tactic itself."""
     exe = _make_executor(agent_name="TacticAgent", threshold=3)
     exe._state = _make_state()
+    from prover.workflow import ProofMessage
+
     msg = ProofMessage(content="placeholder")
     msg.tactic = "rfl"  # set by earlier run, route-by-Verifier-success
     # tactic_history does NOT grow this turn (no new submit_tactic), so
@@ -257,13 +260,15 @@ def _make_tactic_tools(tmp_path):
 
 def _patch_compile_deps(monkeypatch, verifier):
     """Isolate compile() from lake: fake module resolution + verifier."""
+    import sys
+    import types
     from prover import tools as tools_mod
-    import prover.verifier as verifier_mod
 
     monkeypatch.setattr(tools_mod, "resolve_lake_module",
                         lambda p: ("/proj", "Mod"))
-    monkeypatch.setattr(verifier_mod, "get_verifier",
-                        lambda project_dir: verifier)
+    verifier_mod = types.ModuleType("prover.verifier")
+    verifier_mod.get_verifier = lambda project_dir: verifier
+    monkeypatch.setitem(sys.modules, "prover.verifier", verifier_mod)
 
 
 def test_compile_first_call_forced_repeats_served_from_cache(tmp_path, monkeypatch):

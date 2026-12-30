@@ -40,10 +40,10 @@ def _stub_llm_stack_if_absent() -> tuple:
     utilisee telle quelle -- le stub ne s'active que sur ImportError.
 
     Retourne ``(saved, pre_existing)``. ``saved`` porte les entrees
-    ``sys.modules`` precedentes des deux paquets stubbe. ``pre_existing``
-    porte l'ensemble des modules ``prover*`` deja charges AVANT le stub, ou
+    ``sys.modules`` precedentes des deux paquets stubbes. ``pre_existing``
+    conserve les attributs des modules ``prover*`` charges AVANT le stub, ou
     ``None`` quand rien n'a ete stubbe -- et ce ``None`` n'est pas
-    cosmetique : avec ``set()`` la purge prendrait *tous* les ``prover.*``
+    cosmetique : avec ``{}`` la purge prendrait *tous* les ``prover.*``
     de la session pour des modules neufs et les retirerait sur une machine
     de dev ou la vraie stack est presente.
 
@@ -100,14 +100,15 @@ def _stub_llm_stack_if_absent() -> tuple:
     afo = types.ModuleType("agent_framework_openai")
     afo.OpenAIChatCompletionClient = _Placeholder
     saved = {key: sys.modules.get(key) for key in _STUB_KEYS}
-    pre_existing = {name for name in sys.modules
-                    if name == "prover" or name.startswith("prover.")}
+    pre_existing = {name: vars(module).copy() for name, module in sys.modules.copy().items()
+                    if (name == "prover" or name.startswith("prover."))
+                    and isinstance(module, types.ModuleType)}
     sys.modules["agent_framework"] = af
     sys.modules["agent_framework_openai"] = afo
     return saved, pre_existing
 
 
-def _restore_stack_modules(saved: dict, pre_existing: set) -> None:
+def _restore_stack_modules(saved: dict, pre_existing: dict | None) -> None:
     """Retire les placeholders installes par ``_stub_llm_stack_if_absent``.
 
     Purge aussi les sous-modules ``prover.*`` apparus depuis ``pre_existing``
@@ -124,7 +125,15 @@ def _restore_stack_modules(saved: dict, pre_existing: set) -> None:
     for name in [n for n in sys.modules
                  if (n == "prover" or n.startswith("prover."))
                  and n not in pre_existing]:
-        del sys.modules[name]
+        module = sys.modules.pop(name)
+        parent_name, _, child_name = name.rpartition(".")
+        parent = sys.modules.get(parent_name)
+        if parent is not None and vars(parent).get(child_name) is module:
+            previous = pre_existing.get(parent_name, {})
+            if child_name in previous:
+                setattr(parent, child_name, previous[child_name])
+            else:
+                delattr(parent, child_name)
 
 
 _SAVED_STACK, _PRE_EXISTING_PROVER = _stub_llm_stack_if_absent()
@@ -152,6 +161,35 @@ def _llm_stack_stub_scope():
     saved, pre_existing = _stub_llm_stack_if_absent()
     yield
     _restore_stack_modules(saved, pre_existing)
+
+def test_restore_stack_removes_only_temporary_parent_binding(monkeypatch):
+    """La purge retire la reference temporaire sans toucher aux autres objets."""
+    parent = types.ModuleType("prover._cleanup_test")
+    retained = types.ModuleType("prover._cleanup_test.retained")
+    temporary = types.ModuleType("prover._cleanup_test.temporary")
+    new_child = types.ModuleType("prover._cleanup_test.new_child")
+    monkeypatch.setitem(sys.modules, parent.__name__, parent)
+    monkeypatch.setitem(sys.modules, retained.__name__, retained)
+    parent.retained = retained
+    original = object()
+    parent.temporary = original
+    pre_existing = {name: vars(module).copy() for name, module in sys.modules.copy().items()
+                    if (name == "prover" or name.startswith("prover."))
+                    and isinstance(module, types.ModuleType)}
+    monkeypatch.setitem(sys.modules, temporary.__name__, temporary)
+    monkeypatch.setitem(sys.modules, new_child.__name__, new_child)
+    parent.temporary = temporary
+    parent.new_child = new_child
+
+    _restore_stack_modules({}, pre_existing)
+
+    assert temporary.__name__ not in sys.modules
+    assert new_child.__name__ not in sys.modules
+    assert parent.temporary is original
+    assert "new_child" not in vars(parent)
+    assert parent.retained is retained
+    assert sys.modules[retained.__name__] is retained
+
 
 # Fixture providers : zai distant sans cle (le cas fondateur), local
 # keyless-by-design sur localhost, openrouter distant avec cle.

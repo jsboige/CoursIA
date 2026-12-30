@@ -6,47 +6,12 @@ import importlib.util
 import json
 import sys
 from pathlib import Path
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 
-def _charger_verifier():
-    """Charge ``prover.verifier`` sans trainer la stack LLM (#29123).
-
-    ``prover/verifier.py`` tire ``LEAN_PROJECT_DIR`` de ``prover.config``, qui
-    importe ``agent_framework_openai`` au top-level : sur un runner CI nu,
-    l'import du module meurt a la COLLECTE -- le garde-fou de
-    ``tests/conftest.py`` ne reclasse que les ``ModuleNotFoundError`` survenus
-    dans un test ou une fixture, pas ceux de l'import du module de test.
-
-    On installe donc un ``prover.config`` minimal -- la seule constante
-    consommee par ``verifier.py``, avec la meme valeur que le vrai module --
-    le temps de l'import, puis on le retire : la session reste dans l'etat
-    d'un runner nu (les suites qui genuinely besoin de la stack LLM
-    continuent d'etre skippees par le conftest).
-    """
-    try:
-        from prover import verifier
-        return verifier
-    except ModuleNotFoundError as exc:
-        if exc.name not in ("agent_framework", "agent_framework_openai"):
-            raise
-    import os
-    import types
-
-    config = types.ModuleType("prover.config")
-    config.LEAN_PROJECT_DIR = os.getenv("LEAN_PROJECT_DIR")
-    sys.modules["prover.config"] = config
-    try:
-        from prover import verifier
-        return verifier
-    finally:
-        del sys.modules["prover.config"]
-
-
-verifier_mod = _charger_verifier()
 from prover import prover_gates
 from prover.state import ProofState, SorryContext
 from prover.tools import TacticTools
@@ -89,7 +54,9 @@ def test_refus_propage_et_archive_avant_restauration(tmp_path, monkeypatch, caps
     class FauxVerificateur:
         def verify_project_file(self, *args, **kwargs):
             return resultat
-    monkeypatch.setattr(verifier_mod, "get_verifier", lambda *a: FauxVerificateur())
+    verifier_mod = ModuleType("prover.verifier")
+    verifier_mod.get_verifier = lambda *a: FauxVerificateur()
+    monkeypatch.setitem(sys.modules, "prover.verifier", verifier_mod)
     monkeypatch.setattr(FauxVerificateur, "invalidate", lambda *a: None, raising=False)
     outils = TacticTools(ProofState(theorem_statement="t"), str(cible), SorryContext(filepath=str(cible), sorry_line=1, indentation=0, indent_str="", full_file=original))
     payload = json.loads(outils.compile())

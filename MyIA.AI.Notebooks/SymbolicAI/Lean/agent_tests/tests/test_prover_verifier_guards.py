@@ -20,8 +20,10 @@ Run from ``agent_tests/``:
 
 from __future__ import annotations
 
+import importlib.util
 import sys
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
@@ -30,8 +32,26 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT))
 
-from prover.verifier import verify_with_lean  # noqa: E402
 from prover.trace import TraceLogger  # noqa: E402
+
+
+@pytest.fixture
+def verifier_mod(monkeypatch):
+    """Load the real verifier without importing or caching the LLM stack."""
+    config = ModuleType("prover.config")
+    config.LEAN_PROJECT_DIR = None
+    monkeypatch.setitem(sys.modules, "prover.config", config)
+    spec = importlib.util.spec_from_file_location(
+        "prover._verifier_guards_test", ROOT / "prover" / "verifier.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture
+def verify_with_lean(verifier_mod):
+    return verifier_mod.verify_with_lean
 
 
 # ──────────────────────────────────────────────────────────────────────────
@@ -47,36 +67,36 @@ class TestVerifyWithLeanRejectsDegenerateInputs:
     demo or a failed LLM extraction can null out. See #7596, #7477.
     """
 
-    def test_none_theorem_raises_value_error(self):
+    def test_none_theorem_raises_value_error(self, verify_with_lean):
         with pytest.raises(ValueError, match="theorem: expected str, got NoneType"):
             verify_with_lean(theorem=None, tactic="rfl", imports=None,
                              project_dir="/tmp/dummy", trace=TraceLogger())
 
-    def test_none_tactic_raises_value_error(self):
+    def test_none_tactic_raises_value_error(self, verify_with_lean):
         with pytest.raises(ValueError, match="tactic: expected str, got NoneType"):
             verify_with_lean(theorem="theorem t : True := by", tactic=None,
                              imports=None, project_dir="/tmp/dummy",
                              trace=TraceLogger())
 
-    def test_non_str_theorem_raises_value_error(self):
+    def test_non_str_theorem_raises_value_error(self, verify_with_lean):
         # An int theorem (e.g. a JSON field accidentally typed as a number)
         # must be rejected, not stringified into bogus Lean code.
         with pytest.raises(ValueError, match="theorem: expected str, got int"):
             verify_with_lean(theorem=42, tactic="rfl", imports=None,
                              project_dir="/tmp/dummy", trace=TraceLogger())
 
-    def test_empty_theorem_raises_value_error(self):
+    def test_empty_theorem_raises_value_error(self, verify_with_lean):
         with pytest.raises(ValueError, match="theorem: expected non-empty str"):
             verify_with_lean(theorem="", tactic="rfl", imports=None,
                              project_dir="/tmp/dummy", trace=TraceLogger())
 
-    def test_empty_tactic_raises_value_error(self):
+    def test_empty_tactic_raises_value_error(self, verify_with_lean):
         with pytest.raises(ValueError, match="tactic: expected non-empty str"):
             verify_with_lean(theorem="theorem t : True := by", tactic="",
                              imports=None, project_dir="/tmp/dummy",
                              trace=TraceLogger())
 
-    def test_theorem_guarded_before_tactic(self):
+    def test_theorem_guarded_before_tactic(self, verify_with_lean):
         # Both degenerate: the first guard (theorem) fires, naming theorem.
         with pytest.raises(ValueError, match="theorem: expected str, got NoneType"):
             verify_with_lean(theorem=None, tactic=None, imports=None,
@@ -93,8 +113,8 @@ class TestVerifyWithLeanGuardFiresBeforeBuild:
     fire (the test would see the trap's AssertionError, not the expected ValueError).
     """
 
-    def test_guard_short_circuits_before_get_verifier(self, monkeypatch):
-        import prover.verifier as vmod
+    def test_guard_short_circuits_before_get_verifier(self, monkeypatch, verifier_mod, verify_with_lean):
+        vmod = verifier_mod
 
         def _build_must_not_run(*args, **kwargs):
             raise AssertionError(

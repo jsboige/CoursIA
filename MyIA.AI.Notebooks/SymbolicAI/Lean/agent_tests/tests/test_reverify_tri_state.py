@@ -18,8 +18,10 @@ Run from ``agent_tests/``:
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -28,12 +30,40 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT))
 
-from prover import provers  # noqa: E402
-from prover import verifier as verifier_mod  # noqa: E402
+def _framework_available():
+    """Ignore temporary modules without an import specification."""
+    try:
+        return all(importlib.util.find_spec(name) is not None for name in
+                   ("agent_framework", "agent_framework_openai"))
+    except (ValueError, ImportError):
+        return False
 
-_reverify_compiles_clean = provers._reverify_compiles_clean
-_ReverifyUnknown = provers._ReverifyUnknown
-_unknown_outcome_message = provers._unknown_outcome_message
+
+if _framework_available():
+    # Exercise the actual module integration when its dependencies exist.
+    from prover import provers
+
+    _reverify_compiles_clean = provers._reverify_compiles_clean
+    _ReverifyUnknown = provers._ReverifyUnknown
+    _unknown_outcome_message = provers._unknown_outcome_message
+else:
+    # The existing loader executes the source function bodies without the
+    # optional framework; this is not a substitute for the integration test.
+    _spec = importlib.util.spec_from_file_location(
+        "_organ_refused_helpers", HERE / "test_prover_organ_refused.py"
+    )
+    _helpers = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(_helpers)
+    _functions = _helpers._fonctions()
+    _reverify_compiles_clean = _functions["_reverify_compiles_clean"]
+    _ReverifyUnknown = _functions["_ReverifyUnknown"]
+    _unknown_outcome_message = _functions["_unknown_outcome_message"]
+
+
+def test_framework_probe_rejects_stub_without_spec(monkeypatch):
+    """A preloaded placeholder must not break dependency detection."""
+    monkeypatch.setitem(sys.modules, "agent_framework", types.ModuleType("agent_framework"))
+    assert not _framework_available()
 
 
 class _FakeTacticTools:
@@ -55,7 +85,9 @@ class _FakeTacticTools:
 @pytest.fixture(autouse=True)
 def _no_lean_verifier(monkeypatch):
     """Keep the gate hermetic: no Lean project, no cache to invalidate."""
-    monkeypatch.setattr(verifier_mod, "get_verifier", lambda: None)
+    verifier_mod = types.ModuleType("prover.verifier")
+    verifier_mod.get_verifier = lambda: None
+    monkeypatch.setitem(sys.modules, "prover.verifier", verifier_mod)
 
 
 def _run(tmp_path, payload=None, raises=None):

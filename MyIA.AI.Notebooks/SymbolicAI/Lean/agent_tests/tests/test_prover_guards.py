@@ -11,8 +11,10 @@ Run from `agent_tests/`:
 
 from __future__ import annotations
 
+import importlib.util
 import sys
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
@@ -25,14 +27,36 @@ from prover.state import ProofState, SorryContext  # noqa: E402
 from prover.tools import TacticTools  # noqa: E402
 
 
+def _fake_verifier_module(monkeypatch):
+    """Install a verifier double without importing the real module."""
+    module = ModuleType("prover.verifier")
+    module.get_verifier = None
+    monkeypatch.setitem(sys.modules, "prover.verifier", module)
+    return module
+
+
 # ──────────────────────────────────────────────────────────────────────────
 # CRITICAL #1 — lean_server import is path-independent
 # ──────────────────────────────────────────────────────────────────────────
 
 
-def test_lean_server_class_loads_via_spec_import():
+@pytest.fixture
+def real_verifier(monkeypatch):
+    """Load the real verifier without leaking its config into other tests."""
+    config = ModuleType("prover.config")
+    config.LEAN_PROJECT_DIR = None
+    monkeypatch.setitem(sys.modules, "prover.config", config)
+    spec = importlib.util.spec_from_file_location(
+        "prover._verifier_guard_test", ROOT / "prover" / "verifier.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_lean_server_class_loads_via_spec_import(real_verifier):
     """The verifier's spec-based loader finds lean_server.py one level up."""
-    from prover.verifier import _load_lean_verifier_class
+    _load_lean_verifier_class = real_verifier._load_lean_verifier_class
 
     cls = _load_lean_verifier_class()
     assert cls.__name__ == "LeanVerifier"
@@ -40,9 +64,9 @@ def test_lean_server_class_loads_via_spec_import():
     assert _load_lean_verifier_class() is cls
 
 
-def test_get_verifier_instantiates_without_lean_project():
+def test_get_verifier_instantiates_without_lean_project(real_verifier):
     """get_verifier() must not crash when project_dir is set explicitly."""
-    from prover import verifier as vmod
+    vmod = real_verifier
 
     # Reset per-project cache so each test starts clean. (Previously this
     # was a single `_verifier = None`; the cache is now a dict keyed by
@@ -53,7 +77,7 @@ def test_get_verifier_instantiates_without_lean_project():
     assert v.project_dir == "/tmp/dummy-not-real"
 
 
-def test_get_verifier_cross_project_no_lockin():
+def test_get_verifier_cross_project_no_lockin(real_verifier):
     """Regression: distinct project_dirs must yield distinct verifier instances.
 
     Before the fix, the module held a single `_verifier` singleton bound to
@@ -61,7 +85,7 @@ def test_get_verifier_cross_project_no_lockin():
     that same instance (locked to pd_a), silently building pd_a's files in
     pd_b's name. The per-project_dir dict cache closes this gap (See #1453).
     """
-    from prover import verifier as vmod
+    vmod = real_verifier
 
     vmod._verifiers.clear()
     v_a = vmod.get_verifier(project_dir="/tmp/dummy-proj-a")
@@ -797,7 +821,7 @@ def _patch_verifier_and_reverify(monkeypatch, build_success=True, raw_output="")
     sorry" warning so the build-aware latch guard (#1500) can be exercised
     without a real lake build.
     """
-    import prover.verifier as vmod
+    vmod = _fake_verifier_module(monkeypatch)
     import prover.lean_utils as lu
 
     class _FakeVerifier:
@@ -1628,7 +1652,7 @@ def test_autonomous_gate_structural_flag_feeds_result():
 
 def _patch_verifier_success(monkeypatch, raw_output):
     """Mock verify_project_file to return a successful build with given log."""
-    import prover.verifier as vmod
+    vmod = _fake_verifier_module(monkeypatch)
 
     class _FakeVerifier:
         def verify_project_file(self, rel, force=False):
@@ -1713,7 +1737,7 @@ def test_compile_implicit_sorry_clamped_on_build_failure(tmp_path, monkeypatch):
     field is trace/report-only).
     """
     import json
-    import prover.verifier as vmod
+    vmod = _fake_verifier_module(monkeypatch)
     import prover.tools as tmod
 
     # File with 8 explicit sorries -> text_sorry_count = 8.
@@ -1767,7 +1791,7 @@ def test_build_check_or_revert_forces_independent_build(tmp_path, monkeypatch):
     passes to verify_project_file: before the fix it was False (cache trusted),
     after the fix it must be True (independent fresh build).
     """
-    import prover.verifier as vmod
+    vmod = _fake_verifier_module(monkeypatch)
 
     proved = (
         "import Mathlib.Tactic\n"
@@ -2557,7 +2581,7 @@ def test_file_replace_sorry_allows_theorem_target(tactic_tools):
 
 def _mock_probe_verifier(monkeypatch, raw_output):
     """Point get_verifier at a fake whose compile returns `raw_output`."""
-    import prover.verifier as vmod
+    vmod = _fake_verifier_module(monkeypatch)
 
     class _FakeVerifier:
         def verify_project_file(self, rel, force=False):
@@ -2617,7 +2641,7 @@ def test_is_true_placeholder_goal_false_on_probe_timeout(tmp_path, monkeypatch):
     genuine Fudenberg–Maskin stretch goal refused after the 600s probe build
     timed out under host memory pressure). Ambiguity must never refuse."""
     from prover.lean_utils import is_true_placeholder_goal
-    import prover.verifier as vmod
+    vmod = _fake_verifier_module(monkeypatch)
 
     class _TimeoutVerifier:
         def verify_project_file(self, rel, force=False):
@@ -2635,7 +2659,7 @@ def test_is_true_placeholder_goal_false_on_probe_timeout(tmp_path, monkeypatch):
 
 def _mock_probe_result(monkeypatch, result):
     """Point get_verifier at a fake whose compile returns `result` verbatim."""
-    import prover.verifier as vmod
+    vmod = _fake_verifier_module(monkeypatch)
 
     class _FakeVerifier:
         def verify_project_file(self, rel, force=False):
@@ -3479,7 +3503,7 @@ def _build_search_tools(monkeypatch, tactic_results, calls):
     """Build a SearchTools whose verifier.search_lean records calls and
     returns per-tactic results. ``tactic_results`` maps tactic -> suggestions
     list (or Exception instance to raise)."""
-    import prover.verifier as vmod
+    vmod = _fake_verifier_module(monkeypatch)
     import prover.lean_utils as lu
     from prover.state import ProofState
     from prover.tools import SearchTools
@@ -3545,7 +3569,7 @@ def test_search_via_lsp_resilient_to_one_tactic_failing(monkeypatch):
 
 def test_search_via_lsp_empty_when_verifier_unavailable(monkeypatch):
     """A dead verifier channel returns [] (logged), never propagates."""
-    import prover.verifier as vmod
+    vmod = _fake_verifier_module(monkeypatch)
     import prover.lean_utils as lu
     from prover.state import ProofState
     from prover.tools import SearchTools
@@ -3877,7 +3901,7 @@ def test_reverify_compiles_clean_false_on_fresh_build_failure(monkeypatch):
     MISLEADING (the snapshot is truly broken). Preserving on this signal would
     leave a broken file committed; the gate's False forces a revert instead."""
     import json
-    import prover.verifier as vmod
+    vmod = _fake_verifier_module(monkeypatch)
     from prover.provers import _reverify_compiles_clean
 
     class _BrokenVerifier:
@@ -3908,7 +3932,7 @@ def test_reverify_compiles_clean_true_on_fresh_build_success(monkeypatch):
     zero parseable errors). This confirms the false-negative verify and permits
     preservation of the build-passing snapshot (DEMO 62 decomposition case)."""
     import json
-    import prover.verifier as vmod
+    vmod = _fake_verifier_module(monkeypatch)
     from prover.provers import _reverify_compiles_clean
 
     class _CleanVerifier:
@@ -3938,7 +3962,7 @@ def test_reverify_compiles_clean_false_on_crash(monkeypatch):
     conservatively return False (do NOT preserve on unknown state) — the prior
     safe behavior is revert."""
     import json
-    import prover.verifier as vmod
+    vmod = _fake_verifier_module(monkeypatch)
     from prover.provers import _reverify_compiles_clean
 
     class _CrashVerifier:
@@ -3966,7 +3990,7 @@ def test_reverify_compiles_clean_requires_zero_errors_even_on_success(monkeypatc
     logs an error in raw_output). Belt-and-suspenders with the parser fix
     #6831."""
     import json
-    import prover.verifier as vmod
+    vmod = _fake_verifier_module(monkeypatch)
     from prover.provers import _reverify_compiles_clean
 
     class _Verifier:
@@ -4028,7 +4052,7 @@ def test_reverify_survives_errors_list_fallback(monkeypatch):
     (the exact run-4 shape) and return False (errors present -> revert), not
     die with AttributeError past its try/except."""
     import json
-    import prover.verifier as vmod
+    vmod = _fake_verifier_module(monkeypatch)
     from prover.provers import _reverify_compiles_clean
 
     class _Verifier:
@@ -4071,7 +4095,7 @@ def test_reverify_unknown_on_wall_clock_timeout(monkeypatch):
     "false + zero errors" as 'truly broken' and REVERTED real work on a
     verdict that never existed."""
     import json
-    import prover.verifier as vmod
+    vmod = _fake_verifier_module(monkeypatch)
     from prover.provers import _reverify_compiles_clean, _ReverifyUnknown
 
     class _Verifier:
@@ -4128,7 +4152,7 @@ def test_reverify_real_errors_without_marker_still_false(monkeypatch):
     #6790 real-errors semantics — False (revert). The tri-state must not turn
     a genuine build failure into an UNKNOWN."""
     import json
-    import prover.verifier as vmod
+    vmod = _fake_verifier_module(monkeypatch)
     from prover.provers import _reverify_compiles_clean
 
     class _Verifier:
@@ -4282,7 +4306,7 @@ def test_compile_confirmed_errors_beat_timeout_unknown(tmp_path, monkeypatch):
     TacticTools.compile() must surface error_count > 0 and wall_clock_timeout
     False — the reverify/consume chain then takes the plain ERRORS leg."""
     import json
-    import prover.verifier as vmod
+    vmod = _fake_verifier_module(monkeypatch)
 
     class _FakeVerifier:
         def verify_project_file(self, rel, force=False):
@@ -4312,7 +4336,7 @@ def test_compile_propagates_wall_clock_timeout_marker(tmp_path, monkeypatch):
     here (compile() rebuilds errors from an empty raw_output), so the
     downstream JSON looked exactly like a zero-error outcome."""
     import json
-    import prover.verifier as vmod
+    vmod = _fake_verifier_module(monkeypatch)
 
     class _FakeVerifier:
         def verify_project_file(self, rel, force=False):
@@ -4430,7 +4454,7 @@ def test_consume_reverify_tri_state_unknown_restores_and_never_success(tmp_path,
     BEFORE restoring the original, (b) restore the original on disk, (c)
     return final_build_ok=False so the caller's success gate (``... and
     final_build_ok``) can NEVER fire on UNKNOWN, (d) cite the patch path."""
-    import prover.verifier as vmod
+    vmod = _fake_verifier_module(monkeypatch)
     from prover.provers import _consume_reverify_tri_state
 
     class _Verifier:
@@ -4501,7 +4525,7 @@ def test_consume_reverify_tri_state_real_errors_revert(tmp_path, monkeypatch):
     #6790 revert semantics — restore original, final_build_ok False, patch
     None (nothing to archive: the snapshot is proven broken)."""
     import json
-    import prover.verifier as vmod
+    vmod = _fake_verifier_module(monkeypatch)
     from prover.provers import _consume_reverify_tri_state
 
     class _Verifier:
@@ -4550,7 +4574,7 @@ def test_consume_reverify_tri_state_clean_preserves(tmp_path, monkeypatch):
     -> preserve. final_sorry / structural_progress pass through UNCHANGED
     (#6790 behavior intact)."""
     import json
-    import prover.verifier as vmod
+    vmod = _fake_verifier_module(monkeypatch)
     from prover.provers import _consume_reverify_tri_state
 
     class _Verifier:
@@ -4600,7 +4624,7 @@ def test_consume_reverify_tri_state_archive_impossible_keeps_candidate(tmp_path,
     the consumer must KEEP the candidate on disk, skip the restore, and
     still return final_build_ok=False (explicit UNKNOWN, never a success)."""
     import json
-    import prover.verifier as vmod
+    vmod = _fake_verifier_module(monkeypatch)
     from prover.provers import _consume_reverify_tri_state
 
     class _Verifier:
@@ -4657,7 +4681,7 @@ def test_consume_reverify_tri_state_trace_log_failure_loses_nothing(tmp_path,
     """#18432: a broken trace backend (trace.log raises) must lose NOTHING —
     the archive is still written and the original still restored."""
     import json
-    import prover.verifier as vmod
+    vmod = _fake_verifier_module(monkeypatch)
     from prover.provers import _consume_reverify_tri_state
 
     class _Verifier:
@@ -5306,7 +5330,7 @@ def _success_verifier_factory():
 
 
 def _patch_verifier(monkeypatch, factory):
-    import prover.verifier as vmod
+    vmod = _fake_verifier_module(monkeypatch)
     monkeypatch.setattr(vmod, "get_verifier", factory)
 
 
@@ -5531,7 +5555,7 @@ class _GuardFakeVerifier:
 
 
 def _patch_guard_verifier(monkeypatch, fake):
-    import prover.verifier as vmod
+    vmod = _fake_verifier_module(monkeypatch)
     monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: fake)
     return fake
 

@@ -130,12 +130,15 @@ def test_file_find_sorry_lines_without_file_says_so():
 
 
 def test_submit_tactic_says_it_did_not_edit(tmp_path, monkeypatch):
-    import prover.verifier as verifier_mod
+    import sys
+    import types
 
     def _no_build(_project_dir):
         raise AssertionError("submit_tactic must not reach the verifier")
 
-    monkeypatch.setattr(verifier_mod, "get_verifier", _no_build)
+    verifier_mod = types.ModuleType("prover.verifier")
+    verifier_mod.get_verifier = _no_build
+    monkeypatch.setitem(sys.modules, "prover.verifier", verifier_mod)
     tools = _tactic_tools(tmp_path, PANEL_LIKE)
     answer = json.loads(tools.submit_tactic("trivial"))
     assert answer["status"] == "submitted"

@@ -36,7 +36,6 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT))
 
-from prover import run_prover_bg  # noqa: E402
 from prover.state import ProofState  # noqa: E402
 from prover.tools import TacticTools, _is_heartbeat_timeout  # noqa: E402
 
@@ -104,6 +103,8 @@ def test_is_heartbeat_timeout_rejects_non_heartbeat(msg):
 
 def _derive(result, final_sorry, original_sorry):
     """Thin wrapper so each test reads as the verdict for one scenario."""
+    from prover import run_prover_bg
+
     return run_prover_bg._derive_result_kind(result, final_sorry, original_sorry)
 
 
@@ -183,13 +184,16 @@ def test_heartbeat_plumbs_through_classification_from_result_fields():
 def _patch_verifier_raw_output(monkeypatch, raw_output, build_success=False):
     """Mock the LeanVerifier so compile() sees ``raw_output`` without a real
     lake build (same pattern as test_prover_guards._patch_verifier_and_reverify)."""
-    import prover.verifier as vmod
+    import sys
+    import types
 
     class _FakeVerifier:
         def verify_project_file(self, rel, force=False):
             return {"success": build_success, "errors": "", "raw_output": raw_output}
 
-    monkeypatch.setattr(vmod, "get_verifier", lambda *a, **k: _FakeVerifier())
+    verifier = types.ModuleType("prover.verifier")
+    verifier.get_verifier = lambda *a, **k: _FakeVerifier()
+    monkeypatch.setitem(sys.modules, "prover.verifier", verifier)
 
 
 def test_compile_latches_heartbeat_on_build_error(tmp_path, monkeypatch):
