@@ -230,7 +230,7 @@ def rename_chain(
     path: str, aliases: dict[str, str],
     aliases_ci: dict[str, set[str]] | None = None,
 ) -> list[str]:
-    """Suit le chemin exact ; sans correspondance exacte, refuse l'ambiguite.
+    """Suit le chemin exact ou, a defaut, un repli sans casse unique.
 
     Deux cles Git distinctes peuvent differer seulement par leur casse. Un
     index replie ne doit ni ecraser une arete ni interdire un vrai changement
