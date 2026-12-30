@@ -101,7 +101,7 @@ Le cœur de la série est la **Phase 3** (argumentation, surlignée) — les fon
 
 | # | Notebook | Ce qu'on y apprend | Stack | Pour approfondir |
 |---|---|---|---|---|
-| 01 | [Tweety-01-Setup-Python](Tweety-01-Setup-Python.ipynb) | Chaîne JVM → JPype → JARs → solveurs externes | Python | — |
+| 01 | [Tweety-01-Setup-Python](Tweety-01-Setup-Python.ipynb) · [jumeau C#](Tweety-01-Setup-CSharp.ipynb) | Chaîne JVM → JPype → JARs → solveurs externes | Python | — |
 | 02 | [Tweety-02-Basic-Logics-Python](Tweety-02-Basic-Logics-Python.ipynb) | Logique propositionnelle (SAT, pySAT) et du premier ordre (FOL, EProver) | Python · [C#](Tweety-02-Basic-Logics-CSharp.ipynb) | [02b](Tweety-02b-Semantics-CSharp.ipynb) · [02c](Tweety-02c-FOL-CSharp.ipynb) · [02d](Tweety-02d-FOL-Lab-Lean-Python.ipynb) · [02e](Tweety-02e-Preuves-Hilbert-Gentzen-Lean-Python.ipynb) · [02f](Tweety-02f-Modal-Zoo-Lean-Python.ipynb) · renvoi transversal : [05e](Tweety-05e-Propositional-Lab-Lean-Python.ipynb) |
 | 03 | [Tweety-03-Advanced-Logics-Python](Tweety-03-Advanced-Logics-Python.ipynb) | Ontologies OWL (DL), logique modale (SPASS), QBF, conditionnelle | Python · [C#](Tweety-03-Advanced-Logics-CSharp.ipynb) | [03b](Tweety-03b-Modal-Lab-Lean-Python.ipynb) · [Conditionnelle C#](Tweety-03-Conditional-Logics-CSharp.ipynb) · [Modale C#](Tweety-03-ModalLogic-CSharp.ipynb) · [QBF C#](Tweety-03-QBF-CSharp.ipynb) |
 | 04 | [Tweety-04-Belief-Revision-Python](Tweety-04-Belief-Revision-Python.ipynb) | MUS, MaxSAT, Mesures d'incohérence, AGM | Python · [C#](Tweety-04-Belief-Revision-CSharp.ipynb) | — |
