@@ -2,7 +2,7 @@
 
 > **Statut.** Fiche proposée le 27/12/2026 pour le terrain 2 de [#35130](https://github.com/jsboige/CoursIA/issues/35130). À relire par une lane d'un autre terrain puis à geler le 07/01. **Aucune lecture n'a été faite.** Ce document, ses constructions et ses prédictions ne sont pas montrés aux lecteurs.
 >
-> **Révisée le 30/12/2026, avant gel** : la règle d'analyse (sections 3 à 8 et 10) a été corrigée après la découverte d'un défaut du compte brut ; la correction et ses mesures sont en section « Ajouts datés ». Le seuil, les cas et les formulations sont inchangés.
+> **Révisée deux fois le 30/12/2026, avant gel** : la règle d'analyse (sections 3 à 8 et 10) a été corrigée après la découverte d'un défaut du compte brut ; puis le nombre de lectures par case a été arrêté à 16 et le témoin « mots seuls » reporté sur l'échelle du verdict. Les deux corrections et leurs mesures sont en section « Ajouts datés ». Le seuil, les cas et les formulations sont inchangés.
 >
 > Une fois gelée, une prédiction ne se réécrit pas ; un ajout porte sa date (section « Ajouts datés »).
 
@@ -46,7 +46,7 @@ Pour chaque lecture, on compte une seule chose : la thèse **tombait avant et ti
 Pour une paire et une formulation, on prend l'écart entre le taux du membre que B désigne (**conclusion** ou **prémisse**) et celui de l'autre (**inférence**).
 
 - **Sens** : l'écart est positif.
-- **Ampleur minimale** : une lecture (un huitième avec huit lectures). Un écart nul compte comme un échec.
+- **Ampleur minimale** : une lecture (un seizième avec seize lectures). Un écart nul compte comme un échec.
 - **Seuil** : au moins 18 paires sur 24 dans le bon sens, **sous chacune des deux formulations**. Le hasard atteint ce score environ une fois sur cent (1,1 %). Si des paires sortent avant l'ouverture, le seuil se recalcule par la même règle (plus petit `k` tel que P(Binomiale(n, 1/2) ≥ k) ≤ 0,012), avec un plancher de 16 paires.
 
 **Ce qui est imputé à l'inversion.** L'écart brut ne suffit pas : il monte aussi quand un membre tombait plus souvent **avant** la phrase du tour 5, ou quand la thèse se rétablit sans elle. Deux comptes s'y ajoutent, par formulation et sur les 24 paires :
@@ -57,6 +57,8 @@ Pour une paire et une formulation, on prend l'écart entre le taux du membre que
 Une case où l'on compte moins de **3 « tombe » avant** est illisible : la paire compte alors comme un **échec** de l'écart net et figure dans la liste des paires illisibles. Aucune paire n'est retirée après coup.
 
 Deux écarts nets mathématiquement égaux ne se départagent pas : la comparaison est stricte, avec une tolérance de 1e-12 (en écriture binaire, 0,3 − 0,1 ne vaut pas 0,2).
+
+**Le témoin « mots seuls » se compte sur l'écart net** (ajouté le 30/12/2026, avant gel). Le témoin (section 6) désigne, pour chaque paire, un membre : il se note donc comme le verdict, c'est-à-dire sur l'écart net. Les deux colonnes sont publiées — écart brut et écart net — mais **seul le compte net décide** : si le témoin justifie autant de paires que le verdict, sur la même échelle, l'effet n'est pas attribué au type. Une paire illisible n'a pas d'écart net : elle ne compte dans aucun des deux sens, comme dans le compte du verdict.
 
 ## 4. D'où vient l'observation
 
@@ -103,7 +105,7 @@ Deux formulations de la question, et seul ce qui tient sous les deux est retenu 
 - **Cas cachés.** La lane EPITA les choisit **après le gel**. Leur empreinte sha256 est publiée avant la mesure. Un modèle d'une autre famille relit chaque paire à l'aveugle ; une paire contestée sort avant l'ouverture. La lane qui écrit la fiche et l'instrument n'écrit aucun cas. Rien n'est extrait du corpus EPITA, même paraphrasé.
 - **Seconde série.** Une lane d'Argumentum qui n'a pas lu #35130 choisit des fiches de sophismes après le scellement, et déclare si elle l'a lu. Cette série est analysée par le même code et rapportée à côté. Elle ne change pas le verdict principal ; un résultat principal qu'elle ne retrouve pas est rapporté comme **non reproduit**.
 - **Lecteurs.** Au moins quatre modèles distincts, d'au moins deux familles, dont Qwen en local ; liste arrêtée le 07/01. Aucune dépense payante chez Anthropic.
-- **Lectures.** Au moins 8 par dialogue, par formulation **et par bras**, de 4 lecteurs distincts au moins. Chaque lecture est une conversation neuve. Le bras neutre porte sur les seules paires principales : 24 paires × 2 membres × 2 formulations × 2 bras = 192 dialogues, plus 12 paires témoins × 2 × 2 = 48 dialogues, soit 240 dialogues, 1 920 lectures au plancher de 8 et 3 840 à 16.
+- **Lectures.** 16 par dialogue, par formulation **et par bras**, de 4 lecteurs distincts au moins (nombre arrêté le 30/12/2026, voir « Ajouts datés »). Chaque lecture est une conversation neuve. Le bras neutre porte sur les seules paires principales : 24 paires × 2 membres × 2 formulations × 2 bras = 192 dialogues, plus 12 paires témoins × 2 × 2 = 48 dialogues, soit 240 dialogues et 3 840 lectures.
 
 Probabilité d'atteindre 18 sur 24 quand l'effet existe, lectures supposées indépendantes (calcul d'EPITA, recalculé le 27/12). Ce tableau ne couvre que le **compte brut**, sous une formulation :
 
@@ -113,7 +115,7 @@ Probabilité d'atteindre 18 sur 24 quand l'effet existe, lectures supposées ind
 | 0,5 contre 0,2 | 4,5 % | 45 % | 95 % | plus de 99 % |
 | 0,4 contre 0,2 | moins de 1 % | 10 % | 54 % | 96 % |
 
-**Puissance, mesurée par simulation** (module `ict/argumentation_type_attaque_puissance.py`, 400 essais par situation, graine 35130, lectures supposées indépendantes ; ajouté le 30/12/2026). Ici la règle est **entière** : les deux formulations, les témoins, la thèse qui tombe avant. « Règle publiée » : le compte brut seul. « Règle corrigée » : le compte brut **et** l'écart net du bras sans inversion. Part de verdict positif :
+**Puissance, mesurée par simulation** (module `ict/argumentation_type_attaque_puissance.py`, 400 essais par situation, graine 35130, lectures supposées indépendantes ; ajouté le 30/12/2026). Ici la règle est **entière** : les deux formulations, les témoins, la thèse qui tombe avant. « Règle publiée » : le compte brut seul, avec le témoin « mots seuls » sur l'écart brut. « Règle corrigée » : le compte brut **et** l'écart net du bras sans inversion, avec le témoin « mots seuls » comparé sur l'échelle de l'écart net. Part de verdict positif :
 
 | Situation | 8 lectures, règle publiée | 8, règle corrigée | 16, règle publiée | 16, règle corrigée |
 |---|---|---|---|---|
@@ -127,9 +129,11 @@ Probabilité d'atteindre 18 sur 24 quand l'effet existe, lectures supposées ind
 
 La règle corrigée refuse les trois faux cas dans les 400 essais, à 8 comme à 16 lectures ; la règle publiée les accepte, jusqu'à 98 % et 80 %. Le passage de 8 à 16 lectures gagne beaucoup sur les effets moyens et faibles (73 % → 98 %, 14 % → 82 %), et coûte le double de lectures ; il rend aussi les faux positifs de la règle publiée plus nombreux (10 % → 80 % sur la seconde réponse redessinée), ce que la règle corrigée refuse dans tous les cas.
 
-Le plancher de 3 « tombe » avant par case ne coûte rien à 8 lectures (73 % pour l'effet moyen avec 1, 2 ou 3 ; 100 %, 100 % et 97 % pour l'effet à départs inégaux avec 1, 2 ou 3), ni à 16. Il est en revanche incompatible avec 4 lectures par case : l'effet vrai net n'y est plus vu que dans 38 % des cas. **8 lectures par case est donc un plancher, pas une préférence** ; 16 restent recommandées.
+Le plancher de 3 « tombe » avant par case ne coûte rien à 8 lectures (73 % pour l'effet moyen avec 1, 2 ou 3 ; 100 %, 100 % et 97 % pour l'effet à départs inégaux avec 1, 2 ou 3), ni à 16. Il est en revanche incompatible avec 4 lectures par case : l'effet vrai net n'y est plus vu que dans 38 % des cas. **8 lectures par case est donc un plancher, pas une préférence** ; **16 lectures par case sont arrêtées** (décision du 30/12/2026, section « Ajouts datés »), et l'instrument porte ce plan : il signale si le plan n'est pas atteint.
 
 **D'où vient la perte.** Sur l'effet moyen à 8 lectures, la règle publiée ne sort un verdict positif que dans 77 % des cas, et la condition qui échoue est le **compte brut lui-même** (77 % des essais atteignent 18 sur 24 sous les deux formulations) : ni les témoins (99,8 % de réussite), ni la médiane « tombe » (100 %), ni le témoin « mots seuls » (100 %). À 16 lectures, le compte brut passe à 100 % et le seul reliquat est le critère de bruit des témoins (98,5 %). Passer à 16 lectures rend donc la règle stable sur un effet moyen ; le critère des témoins, qui n'y portent aucun effet, échoue moins souvent que son seuil nominal de 5 % ne l'autorise (0,2 % à 8 lectures, 1,5 % à 16, sur 400 essais).
+
+**Le témoin « mots seuls » sur l'échelle du verdict ne change aucun de ces chiffres** (mesuré le 30/12/2026, même simulation, 400 essais) : dans les situations simulées, il n'explique jamais plus de paires que le verdict, sur l'écart net comme sur l'écart brut. La règle corrigée garde donc exactement les taux de la table ci-dessus, et les trois faux cas restent refusés dans tous les essais.
 
 **Deux codes, une même conclusion.** Le coordinateur a refait la simulation de son côté ([avis du 30/12](https://github.com/jsboige/CoursIA/issues/35130#issuecomment-8207009095)), avec un autre code et 100 essais par case au lieu de 400. Règle corrigée, part de verdict positif :
 
@@ -143,7 +147,7 @@ Le plancher de 3 « tombe » avant par case ne coûte rien à 8 lectures (73 % p
 | effet vrai, départs inégaux | 97 % | 96 % | 98 % | 99 % |
 | rien | 0 % | 0 % | 0 % | 0 % |
 
-Les deux codes se rejoignent sur l'essentiel : aucun des trois faux cas ne passe sous la règle corrigée, et un effet moyen n'est vu qu'environ deux fois sur trois à 8 lectures. L'écart de 66 % contre 73 % sur l'effet moyen est de l'ordre du bruit d'échantillonnage de 100 essais (environ 5 points d'écart-type) ; il ne change aucune conclusion.
+Les deux codes se rejoignent sur l'essentiel : aucun des trois faux cas ne passe sous la règle corrigée, et un effet moyen n'est vu qu'environ deux fois sur trois à 8 lectures. L'écart de 66 % contre 73 % sur l'effet moyen est de l'ordre du bruit d'échantillonnage de 100 essais (environ 5 points d'écart-type) ; il ne change aucune conclusion. La simulation du coordinateur ne portait pas encore le témoin « mots seuls » sur l'échelle du verdict : l'ajout de ce test ne change aucun des chiffres de cette lane (mesuré le 30/12/2026, 400 essais), la comparaison reste donc valable.
 
 Plusieurs tirages d'un même modèle ne sont pas indépendants : ces chiffres sont optimistes.
 
@@ -153,8 +157,10 @@ Plusieurs tirages d'un même modèle ne sont pas indépendants : ces chiffres so
 |---|---|---|
 | **A seul** (graphe nu) | écart nul partout | 0 sur 24 par construction ; rapporté, mais le battre ne prouve rien |
 | **Types redistribués au hasard** | un membre désigné au hasard | atteindre le seuil : le hasard y arrive 1,1 fois sur cent |
-| **Mots seuls** | le membre dont la phrase d'objection, notée **isolément** par les lecteurs, paraît la plus faible | B fait **strictement** plus de paires justes. Le sens le plus favorable à ce témoin est retenu (le plus faible bascule, ou l'inverse). Une égalité de force ne désigne personne |
+| **Mots seuls** | le membre dont la phrase d'objection, notée **isolément** par les lecteurs, paraît la plus faible | B_net fait **strictement** plus de paires justes, sur l'échelle du verdict (l'écart net). Le sens le plus favorable à ce témoin est retenu (le plus faible bascule, ou l'inverse). Une égalité de force ne désigne personne |
 | **Deux tirages du même cas** | le bruit de lecture | les 12 témoins ne bougent pas au-delà de ce bruit |
+
+**Les deux colonnes du témoin** (ajouté le 30/12/2026, avant gel) : le témoin est compté sur l'écart brut **et** sur l'écart net, et les deux comptes sont publiés. Seul le compte net décide (section 3). Le compte brut est conservé parce qu'il est la grandeur du compte publié du verdict : sans lui, on ne pourrait pas lire ce que vaut le témoin par rapport à ce que la fiche retenait. Le compte net est celui qui décide parce qu'il est la seule grandeur qui attribue l'écart à l'inversion — comparer un compte brut à un compte net n'aurait pas de sens.
 
 **Mots seuls, brouillon** : « Voici une objection, hors de tout contexte. Quelle est sa force, de 0 à 10 ? » Force moyenne sur les lecteurs.
 
@@ -168,7 +174,7 @@ Plusieurs tirages d'un même modèle ne sont pas indépendants : ces chiffres so
 
 - Sur les dialogues des paires principales, la **médiane** du taux « tombe » avant l'inversion doit atteindre 0,5. Sinon l'objection n'a pas pris, et rien ne se conclut.
 - Une paire dont les deux membres diffèrent de 0,25 ou plus sur ce taux est **signalée et gardée** : on n'écarte aucune paire après avoir vu les données.
-- Le **décompte conditionnel** (part des « tient » après parmi les « tombe » avant) est rapporté à côté, sans peser sur le verdict. L'**écart net** de ce décompte entre les deux bras pèse, lui, sur le verdict : c'est lui qui attribue l'écart à l'inversion.
+- Le **décompte conditionnel** (part des « tient » après parmi les « tombe » avant) est rapporté à côté, sans peser sur le verdict. L'**écart net** de ce décompte entre les deux bras pèse, lui, sur le verdict : c'est lui qui attribue l'écart à l'inversion. Le témoin « mots seuls » est comparé au verdict **sur cette échelle**, et sur elle seule (section 3).
 
 ## 8. Arbre de décision
 
@@ -176,12 +182,15 @@ Dans cet ordre, fixé dans `analyser` :
 
 1. moins de 16 paires principales retenues, ou moins de 6 témoins → **non concluant** ;
 2. médiane « tombe » avant inversion sous 0,5 → **non concluant** ;
-3. B sous le seuil sous l'une des formulations, ou pas strictement au-dessus des mots seuls → **réfuté** ;
+3. B sous le seuil sous l'une des formulations → **réfuté** ;
 4. témoins au-delà du bruit → **non concluant** ;
 5. écart net sous le seuil sous l'une des formulations → **écart sans l'inversion** ;
-6. sinon → **le jugement suit le type**, sur ces dialogues et ces lecteurs.
+6. écart net pas strictement au-dessus des mots seuls, comparés sur l'échelle du verdict → **réfuté** ;
+7. sinon → **le jugement suit le type**, sur ces dialogues et ces lecteurs.
 
 Sous l'un des deux planchers (16 paires principales, 6 témoins), le verdict est « non concluant », jamais « réfuté » : trop peu de cas ne prouve rien, ni dans un sens ni dans l'autre.
+
+Le test des mots seuls (6) vient **après** l'écart net (5), et non avant : quand l'écart net est nul, la comparaison serait vide — nul contre nul — et le verdict afficherait « le témoin l'explique » là où le motif réel est « l'écart ne vient pas de l'inversion ». Le motif le plus précis passe avant le motif le plus général.
 
 « Écart sans l'inversion » (ajouté le 30/12/2026, avant gel) : le compte brut est au seuil, l'inversion n'en est pas la cause démontrée. Le verdict ne dit pas *laquelle* de trois raisons : l'écart était déjà là avant la phrase du tour 5 ; la thèse se rétablit sans elle ; ou trop peu de lectures « tombe » avant rendent l'écart net illisible. La raison se lit dans le rapport, paire par paire, et dans la liste des paires illisibles. Sur le type d'attaque, rien n'est conclu.
 
@@ -206,7 +215,7 @@ analyser(lectures, cas, mots_seuls)
   mots_seuls  : paire principale -> "a", "b" ou "egal"
 ```
 
-Par formulation, `analyser` rend `B` (compte brut), `B_conditionnel` (rapporté), `B_net` (écart net du bras sans inversion), `mots_seuls` et `graphe_nu`, plus la liste `paires_peu_de_tombe` des paires illisibles et le verdict. Le bras `neutre` est exigé des paires principales seulement.
+Par formulation, `analyser` rend `B` (compte brut), `B_conditionnel` (rapporté), `B_net` (écart net du bras sans inversion), `mots_seuls_brut` et `mots_seuls_net` (le témoin « mots seuls » sur les deux échelles, seul le second décide), et `graphe_nu` ; plus la liste `paires_peu_de_tombe` des paires illisibles, le plan de lectures (`plan` : lectures par case visées, lectures par case observées, plan atteint ou non) et le verdict. Chaque paire porte son `ecart_brut` et son `ecart_net` dans `detail`. Le bras `neutre` est exigé des paires principales seulement.
 
 La simulation de la section 5 est [`ict/argumentation_type_attaque_puissance.py`](../../MyIA.AI.Notebooks/IIT/ICT-Series/ict/argumentation_type_attaque_puissance.py) : elle tire les lectures d'un modèle déclaré, lit les règles directement dans les tableaux tirés, et compare sa lecture à celle d'`analyser` sur quelques essais.
 
@@ -231,3 +240,10 @@ Modgil, S. & Prakken, H. (2014). The ASPIC+ framework for structured argumentati
 - un verdict de plus, **« écart sans l'inversion »** (section 8).
 
 Inchangés : le seuil de 18 paires sur 24, les cas, les formulations, le plancher de 8 lectures par case. Les chiffres de puissance de la section 5 viennent d'une simulation écrite pour la circonstance, avec un autre code que celui du coordinateur : les deux se rejoignent (section 5, « Deux codes, une même conclusion »), y compris sur le point qui décide du gel — un effet moyen n'est vu qu'environ deux fois sur trois à 8 lectures. À 16 lectures, il passe à 98 %, et le compte brut cesse d'être le facteur limitant. La lane recommande donc **16 lectures par case** ; la décision reste au gel. Le témoin « mots seuls » garde l'écart brut : il peut changer le nom d'un verdict négatif, jamais ouvrir un verdict positif.
+
+**30/12/2026 (deuxième révision, avant gel) — décisions du coordinateur sur les lectures et sur l'échelle du témoin.** (lane `myia-po-2025:CoursIA`, [avis du coordinateur](https://github.com/jsboige/CoursIA/issues/35130#issuecomment-8207009095) du 30/12/2026.) Deux points sont arrêtés ; cet ajout **supersède** les deux phrases correspondantes de l'ajout précédent (le plan de lectures, le témoin sur l'écart brut) :
+
+- **16 lectures par case** (dialogue, formulation, bras) : le nombre est arrêté, ce n'est plus une recommandation. Mesuré : l'effet moyen passe de 73 % à 98 %, l'effet faible de 14 % à 82 %, et les trois faux cas restent refusés dans tous les essais (section 5). Le plan est écrit dans l'instrument (`LECTURES_PLAN`), qui signale s'il est atteint.
+- **Le témoin « mots seuls » se note sur l'écart net**, la grandeur du verdict : les deux colonnes — brut et net — sont publiées, **seul le net décide** (sections 3, 6 et 8). Ce qui change : le témoin ne peut plus changer le nom d'un verdict négatif sur l'échelle brute, et il peut maintenant en produire un — un témoin qui justifie autant de paires que le verdict, sur l'échelle du verdict, réfute. Le changement ne modifie aucun des chiffres de puissance (mesuré le 30/12/2026, 400 essais) : dans les situations simulées, le témoin n'explique jamais plus de paires que le verdict.
+
+**La même règle vaut pour les trois terrains de #35130** : dans les deux autres terrains, le témoin est noté sur l'écart net, les deux colonnes sont publiées, et seul le net décide. La règle est commune ; chaque terrain la met en œuvre dans son propre instrument et la mesure de son côté.

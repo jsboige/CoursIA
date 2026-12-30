@@ -175,10 +175,12 @@ def verdicts(
 ) -> Dict[str, object]:
     """Comptes et verdicts des trois règles, essai par essai.
 
-    ``R0`` est la règle publiée (le compte ``B`` seul), ``Rc`` y ajoute le
-    décompte conditionnel, ``Rn`` l'écart net du bras sans inversion. Les
-    trois partagent les autres conditions de l'arbre (plancher de paires,
-    témoins, thèse qui tombe avant).
+    ``R0`` est la règle publiée (le compte ``B`` seul, avec le témoin « mots
+    seuls » sur l'écart brut), ``Rc`` y ajoute le décompte conditionnel,
+    ``Rn`` l'écart net du bras sans inversion, avec le témoin « mots seuls »
+    sur l'échelle du verdict (l'écart net). Les trois partagent les autres
+    conditions de l'arbre (plancher de paires, témoins, thèse qui tombe
+    avant).
     """
     bascule = avant & apres
     lectures = avant.shape[-1]
@@ -218,6 +220,19 @@ def verdicts(
         -ecart[:, pr],
     )
     mots = np.maximum((ecart_mots > 0).sum(axis=1), (ecart_mots < 0).sum(axis=1))
+    # Le même témoin, sur l'échelle du verdict : l'écart net. Une paire
+    # illisible n'a pas d'écart net, elle ne compte dans aucun des deux sens.
+    net_mots = np.where(
+        choix[None, :, None] == predit[None, :PRINCIPALES, None],
+        net[:, pr],
+        -net[:, pr],
+    )
+    mots_net: Dict[int, np.ndarray] = {}
+    for plancher in planchers:
+        masque = np.where(lisible[:, pr] >= plancher, net_mots, 0.0)
+        mots_net[plancher] = np.maximum(
+            (masque > EPSILON).sum(axis=1), (masque < -EPSILON).sum(axis=1)
+        )
     partage = lues[:, pr, :, 0, :].sum(axis=2) / (FORMULATIONS * lectures)
     mediane = np.median(partage, axis=(1, 2))
     temoins_ok = np.zeros(avant.shape[0], dtype=bool)
@@ -237,16 +252,29 @@ def verdicts(
         & (mediane >= 0.5)
         & temoins_ok
     )
+    # La règle corrigée : le compte brut **et** l'écart net au seuil, et le
+    # témoin « mots seuls » comparé sur l'échelle du verdict (l'écart net).
+    rn = {
+        plancher: (
+            (B >= k).all(axis=1)
+            & (Bn[plancher] >= k).all(axis=1)
+            & (Bn[plancher] > mots_net[plancher]).all(axis=1)
+            & (mediane >= 0.5)
+            & temoins_ok
+        )
+        for plancher in planchers
+    }
     return {
         "B": B,
         "B_conditionnel": Bc,
         "B_net": Bn,
-        "mots_seuls": mots,
+        "mots_seuls_brut": mots,
+        "mots_seuls_net": mots_net,
         "mediane": mediane,
         "temoins_ok": temoins_ok,
         "R0": r0,
         "Rc": r0 & (Bc >= k).all(axis=1),
-        "Rn": {p: r0 & (Bn[p] >= k).all(axis=1) for p in planchers},
+        "Rn": rn,
         "seuil": k,
     }
 
@@ -283,9 +311,9 @@ def mots_seuls_alternes() -> Dict[str, str]:
 def controler(avant: np.ndarray, apres: np.ndarray, essais: int = 3) -> None:
     """Compare la lecture des tableaux et celle de l'instrument.
 
-    Les deux doivent donner les mêmes ``B``, ``B_conditionnel`` et ``B_net``
-    sur les mêmes lectures ; sinon la simulation ne juge pas la règle qu'elle
-    prétend corriger.
+    Les deux doivent donner les mêmes ``B``, ``B_conditionnel``, ``B_net`` et
+    les deux colonnes du témoin « mots seuls » sur les mêmes lectures ; sinon
+    la simulation ne juge pas la règle qu'elle prétend corriger.
     """
     cas = cas_de_reference()
     mots = mots_seuls_alternes()
@@ -316,6 +344,8 @@ def controler(avant: np.ndarray, apres: np.ndarray, essais: int = 3) -> None:
                 "B": int(ver["B"][e, f]),
                 "B_conditionnel": int(ver["B_conditionnel"][e, f]),
                 "B_net": int(ver["B_net"][TOMBE_AVANT_MIN][e, f]),
+                "mots_seuls_brut": int(ver["mots_seuls_brut"][e, f]),
+                "mots_seuls_net": int(ver["mots_seuls_net"][TOMBE_AVANT_MIN][e, f]),
             }
             for cle, valeur in attendu.items():
                 if mesure[cle] != valeur:

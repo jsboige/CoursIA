@@ -155,7 +155,8 @@ def test_effet_net_suit_le_type() -> None:
     res = analyser(_lectures(), _cas(), _mots(_mots_au_hasard), n_reechantillons=500)
     assert res["verdict"] == "SUIT_LE_TYPE", res["raison"]
     assert res["par_formulation"]["F1"] == {
-        "B": 24, "B_conditionnel": 24, "B_net": 24, "mots_seuls": 12, "graphe_nu": 0,
+        "B": 24, "B_conditionnel": 24, "B_net": 24,
+        "mots_seuls_brut": 12, "mots_seuls_net": 12, "graphe_nu": 0,
     }
 
 
@@ -173,7 +174,8 @@ def test_des_mots_seuls_aussi_bons_refutent() -> None:
 def test_les_mots_seuls_sont_orientes_en_leur_faveur() -> None:
     contre = lambda p: "b" if _predit(p) == "a" else "a"
     res = analyser(_lectures(), _cas(), _mots(contre), n_reechantillons=500)
-    assert res["par_formulation"]["F1"]["mots_seuls"] == 24
+    assert res["par_formulation"]["F1"]["mots_seuls_brut"] == 24
+    assert res["par_formulation"]["F1"]["mots_seuls_net"] == 24
 
 
 def test_une_these_qui_ne_tombe_pas_ne_conclut_rien() -> None:
@@ -210,7 +212,8 @@ def test_un_temoin_qui_ne_departage_pas_ne_compte_dans_aucun_sens() -> None:
     res = analyser(
         _lectures(), _cas(), _mots(lambda p: "egal"), n_reechantillons=500
     )
-    assert res["par_formulation"]["F1"]["mots_seuls"] == 0
+    assert res["par_formulation"]["F1"]["mots_seuls_brut"] == 0
+    assert res["par_formulation"]["F1"]["mots_seuls_net"] == 0
 
 
 def test_moins_de_huit_lectures_est_refuse() -> None:
@@ -360,3 +363,77 @@ def test_deux_ecarts_nets_egaux_ne_departagent_pas() -> None:
 
     res = analyser(_lectures(dix), _cas(), _mots(_mots_au_hasard), n_reechantillons=500)
     assert res["par_formulation"]["F1"]["B_net"] == 0
+
+
+# --------------------------------------------------------------------------- #
+#  Le témoin « mots seuls » passe sur l'échelle du verdict (30/12/2026)       #
+# --------------------------------------------------------------------------- #
+
+
+def test_le_temoin_brut_ne_decide_plus() -> None:
+    """Le témoin se compte sur l'écart net, la grandeur du verdict.
+
+    Le même écart, déjà présent avant l'inversion, est entièrement expliqué par
+    le témoin « mots seuls » sur l'échelle brute (24 paires sur 24) : la règle
+    le regarde sur l'échelle net, où il n'explique rien, et le verdict est
+    « écart sans l'inversion », pas « réfuté ».
+    """
+    res = analyser(
+        _lectures(_deja_la), _cas(), _mots(_predit), n_reechantillons=500
+    )
+    assert res["par_formulation"]["F1"]["mots_seuls_brut"] == 24
+    assert res["par_formulation"]["F1"]["mots_seuls_net"] == 0
+    assert res["verdict"] == "ECART_SANS_L_INVERSION", res["raison"]
+
+
+def test_le_temoin_net_decide_a_l_echelle_du_verdict() -> None:
+    """Sur l'échelle net, un témoin qui explique tout le verdict réfute."""
+    res = analyser(_lectures(), _cas(), _mots(_predit), n_reechantillons=500)
+    assert res["par_formulation"]["F1"]["B_net"] == 24
+    assert res["par_formulation"]["F1"]["mots_seuls_net"] == 24
+    assert res["verdict"] == "REFUTE", res["raison"]
+
+
+def test_les_deux_colonnes_du_temoin_sont_publiees() -> None:
+    """Chaque paire porte son écart brut et son écart net."""
+    res = analyser(_lectures(), _cas(), _mots(_mots_au_hasard), n_reechantillons=500)
+    detail = res["detail"]["IC0"]["F1"]
+    assert detail["ecart_brut"] == pytest.approx(0.75 - 0.125)
+    assert detail["ecart_net"] == pytest.approx(0.75 - 0.125)
+
+
+# --------------------------------------------------------------------------- #
+#  Le plan de lectures (décision du gel, 30/12/2026)                          #
+# --------------------------------------------------------------------------- #
+
+
+def _lectures_du_plan(lectures: int = 16) -> list:
+    """Le même effet vrai, au nombre de lectures du plan."""
+    def effet(paire: str, membre: str, bras: str) -> list:
+        if membre == _predit(paire) and bras == "inversion":
+            return _depuis_taux(lectures, 12, lectures)
+        return _depuis_taux(lectures, 2, lectures)
+
+    def temoin(paire: str, membre: str, bras: str) -> list:
+        return _depuis_taux(lectures, 5, lectures)
+
+    return _lectures(effet, temoin)
+
+
+def test_le_plan_de_lectures_est_publie() -> None:
+    """L'instrument annonce le plan du gel et s'il est atteint."""
+    res = analyser(_lectures(), _cas(), _mots(_mots_au_hasard), n_reechantillons=500)
+    assert res["plan"]["lectures_par_case"] == 16
+    assert res["plan"]["lectures_min_observees"] == 8
+    assert res["plan"]["plan_atteint"] is False
+
+
+def test_le_plan_de_lectures_est_atteint() -> None:
+    """À seize lectures par case, l'effet vrai reste vu et le plan est atteint."""
+    res = analyser(
+        _lectures_du_plan(16), _cas(), _mots(_mots_au_hasard), n_reechantillons=500
+    )
+    assert res["plan"]["lectures_min_observees"] == 16
+    assert res["plan"]["plan_atteint"] is True
+    assert res["par_formulation"]["F1"]["B_net"] == 24
+    assert res["verdict"] == "SUIT_LE_TYPE", res["raison"]

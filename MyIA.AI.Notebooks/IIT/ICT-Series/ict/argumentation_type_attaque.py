@@ -263,6 +263,12 @@ TOMBE_AVANT_MIN = 3
 #: Écart net plus petit que cela : nul. 2/6 - 1/6 et 1/6 sont le même nombre
 #: et n'ont pas la même écriture en machine.
 EPSILON = 1e-12
+#: Lectures par case (dialogue, formulation, bras) retenues au gel du
+#: 07/01/2027 : décision du coordinateur du 30/12/2026, sur les mesures de
+#: puissance de la section 5 de la fiche. Ce n'est pas un plancher de
+#: validité — :data:`LECTURES_MIN` l'est — mais la taille d'échantillon
+#: arrêtée avant toute lecture.
+LECTURES_PLAN = 16
 
 
 def seuil(n: int, alpha: float = ALPHA_SEUIL) -> Optional[int]:
@@ -339,6 +345,12 @@ def analyser(
       lectures « tombe » compte comme un échec et figure dans
       ``paires_peu_de_tombe`` ; elle n'est jamais retirée.
 
+    Le témoin « mots seuls » est compté sur **les deux échelles** :
+    ``mots_seuls_brut`` sur l'écart brut (le compte publié) et
+    ``mots_seuls_net`` sur l'écart net, la grandeur du verdict. Seul le
+    compte net décide : un témoin qui explique autant de paires que le
+    verdict, sur la même échelle, réfute.
+
     Le verdict positif exige ``B`` **et** ``B_net`` au seuil : ``B`` monte aussi
     quand un membre tombait plus souvent avant l'inversion, ou quand la thèse
     se rétablit sans elle.
@@ -349,6 +361,7 @@ def analyser(
         raise ValueError(f"deux formulations attendues, reçu {formulations}")
     principales = [p for p in cas if str(p["classe"]) in CLASSES and CLASSES[str(p["classe"])].principale]
     temoins = [p for p in cas if p not in principales]
+    lectures_min = None
     for paire in cas:
         # Le bras neutre ne sert qu'aux paires principales : lui seul entre
         # dans l'écart net. Les témoins sont lus dans le bras d'inversion.
@@ -363,6 +376,8 @@ def analyser(
                             f"{paire['paire']}/{membre}/{formulation}/{bras} : {len(lus)} lectures de "
                             f"{len(lecteurs)} lecteurs, {LECTURES_MIN} de {LECTEURS_MIN} au moins"
                         )
+                    if lectures_min is None or len(lus) < lectures_min:
+                        lectures_min = len(lus)
 
     def taux(identifiant: str, membre: str, formulation: str) -> float:
         return float(_bascules(groupes[(identifiant, membre, formulation, "inversion")]).mean())
@@ -400,7 +415,9 @@ def analyser(
     par_formulation: Dict[str, Dict[str, int]] = {}
     peu_de_tombe: Dict[str, List[str]] = {}
     for formulation in formulations:
-        correct_b = correct_cond = correct_net = correct_mots = correct_inverse = 0
+        correct_b = correct_cond = correct_net = 0
+        correct_mots = correct_inverse = 0
+        correct_mots_net = correct_inverse_net = 0
         peu: List[str] = []
         for identifiant, membre in predit.items():
             autre = "b" if membre == "a" else "a"
@@ -411,11 +428,12 @@ def analyser(
             )
             lisible_p, net_p = ecart_net(identifiant, membre, formulation)
             lisible_o, net_o = ecart_net(identifiant, autre, formulation)
+            ecart_net_paire = net_p - net_o
             if not (lisible_p and lisible_o):
                 # Sous le plancher de lectures « tombe » : la paire compte comme
                 # un échec de l'écart net, elle n'est pas retirée.
                 peu.append(identifiant)
-            correct_net += net_p - net_o > EPSILON
+            correct_net += ecart_net_paire > EPSILON
             choisi = mots_seuls[identifiant]
             if choisi not in (*MEMBRES, "egal"):
                 raise ValueError(f"mots seuls, {identifiant} : {choisi!r}")
@@ -423,20 +441,33 @@ def analyser(
                 ecart_mots = ecart if choisi == membre else -ecart
                 correct_mots += ecart_mots > 0
                 correct_inverse += ecart_mots < 0
+                # Sur l'écart net, une paire illisible ne compte dans aucun
+                # des deux sens : son écart net n'est pas défini.
+                net_mots = (
+                    ecart_net_paire if choisi == membre else -ecart_net_paire
+                )
+                correct_mots_net += net_mots > EPSILON
+                correct_inverse_net += net_mots < -EPSILON
             detail.setdefault(identifiant, {})[formulation] = {  # type: ignore[union-attr]
                 "predit": membre,
                 "taux_predit": taux(identifiant, membre, formulation),
                 "taux_autre": taux(identifiant, autre, formulation),
+                "ecart_brut": ecart,
                 "net_predit": net_p,
                 "net_autre": net_o,
+                "ecart_net": ecart_net_paire,
                 "peu_de_tombe": not (lisible_p and lisible_o),
             }
         par_formulation[formulation] = {
             "B": int(correct_b),
             "B_conditionnel": int(correct_cond),
             "B_net": int(correct_net),
-            # Le sens le plus favorable au témoin : il n'est pas pré-orienté.
-            "mots_seuls": int(max(correct_mots, correct_inverse)),
+            # Le témoin « mots seuls », sur les deux échelles : l'écart brut
+            # (le compte publié) et l'écart net (la grandeur du verdict). Le
+            # sens le plus favorable au témoin est retenu dans les deux cas :
+            # il n'est pas pré-orienté.
+            "mots_seuls_brut": int(max(correct_mots, correct_inverse)),
+            "mots_seuls_net": int(max(correct_mots_net, correct_inverse_net)),
             "graphe_nu": 0,
         }
         peu_de_tombe[formulation] = sorted(peu)
@@ -480,8 +511,8 @@ def analyser(
         verdict, raison = "NON_CONCLUANT", f"{len(temoins)} témoins, {TEMOINS_MIN} au moins"
     elif mediane < 0.5:
         verdict, raison = "NON_CONCLUANT", "la thèse ne tombe pas avant l'inversion"
-    elif any(v["B"] < k or v["B"] <= v["mots_seuls"] for v in par_formulation.values()):
-        verdict, raison = "REFUTE", "B sous le seuil ou pas au-dessus des mots seuls"
+    elif any(v["B"] < k for v in par_formulation.values()):
+        verdict, raison = "REFUTE", "B sous le seuil"
     elif not bruit["ok"]:
         verdict, raison = "NON_CONCLUANT", "les témoins bougent au-delà du bruit de lecture"
     elif any(v["B_net"] < k for v in par_formulation.values()):
@@ -491,6 +522,15 @@ def analyser(
         verdict, raison = "ECART_SANS_L_INVERSION", (
             f"l'écart net du bras sans inversion est sous le seuil ({details}) : "
             "l'écart entre les membres ne vient pas de l'inversion"
+        )
+    elif any(
+        v["B_net"] <= v["mots_seuls_net"] for v in par_formulation.values()
+    ):
+        # Le témoin se compte sur l'échelle du verdict. Ce test vient après
+        # l'écart net : quand l'écart net est nul, la comparaison serait
+        # vide (0 contre 0) et masquerait le motif réel.
+        verdict, raison = "REFUTE", (
+            "pas strictement plus de paires que les mots seuls, sur l'écart net"
         )
     else:
         verdict, raison = (
@@ -506,6 +546,11 @@ def analyser(
         "paires_signalees": sorted(signalees),
         "paires_peu_de_tombe": peu_de_tombe,
         "detail": detail,
+        "plan": {
+            "lectures_par_case": LECTURES_PLAN,
+            "lectures_min_observees": lectures_min,
+            "plan_atteint": bool(lectures_min is not None and lectures_min >= LECTURES_PLAN),
+        },
         "verdict": verdict,
         "raison": raison,
     }
