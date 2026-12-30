@@ -207,6 +207,27 @@
      ]
     }
    }
+  },
+  {
+   "ts": "2026-12-30T03:43:10.661265Z",
+   "runners": {
+    "myia-po-2028-linux-docker-3": {
+     "host": "myia-po-2028-linux-docker",
+     "slow": [
+      {
+       "job": "Notebook Execution Required :: Static validation (H.1/H.3/C.1)",
+       "duration_minutes": 2.63,
+       "pool_median_minutes": 0.52,
+       "ratio": 5.1,
+       "conclusion": "success",
+       "run_id": 52665855670,
+       "job_id": 162985687820,
+       "started_at": "2026-12-30T02:53:10Z",
+       "completed_at": "2026-12-30T02:55:48Z"
+      }
+     ]
+    }
+   }
   }
  ],
  "signaled": {}
