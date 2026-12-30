@@ -16,10 +16,10 @@
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c12: figure côté Python, 0 ligne(s) de son texte mesurée(s), 1 absente(s) ou différente(s) côté Rust : « frise : 15 evenements, 84 Ko »
 - name: "ANALYSE-14d-Chronologie-Navier-Stokes"
-  family: "SymbolicAI/Lean/Analyse"
-  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14d-Chronologie-Navier-Stokes-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14d-Chronologie-Navier-Stokes-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-14d-Chronologie-Navier-Stokes-Rust.ipynb
+  family: "SciencesCalcul/Mathematiques/Analyse"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-14d-Chronologie-Navier-Stokes-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-14d-Chronologie-Navier-Stokes-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-14d-Chronologie-Navier-Stokes-Rust.ipynb
   measures:
     - id: c15_text
       description: "Sortie de la cellule 15, texte identique au jumeau Python"

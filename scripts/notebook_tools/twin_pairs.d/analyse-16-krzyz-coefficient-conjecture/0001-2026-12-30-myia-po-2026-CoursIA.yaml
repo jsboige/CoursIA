@@ -1,0 +1,20 @@
+date: '2026-12-30'
+by: myia-po-2026:CoursIA
+python_sha: 40ffc421f02c858ac6339a6d666e8e6e729f0c45
+content_python_sha: 52f24544ab130377b0f3dd326c9e352e6be7623c69e632daa2582dffa3d8f88e
+rust_sha: 91cc054561783640ff385e74e7117830a48c0043
+content_rust_sha: 44c1343514f7a9271705559a3ce97f097d0626556e7783e22ad9fde8bd6a1e02
+reason: 'PR #35433 (tranche Analyse, #29533, deplacement de la sous-serie vers SciencesCalcul/Mathematiques/Analyse/)
+  : attestation due par l''inscription de la cle rust au registre des jumeaux, emise
+  apres le commit des fiches et de la fusion de main, en derniere operation (cf #8957).
+  Fiche nouvelle (new-pair, parite semantique) : le portage ANALYSE-16-Krzyz-Coefficient-Conjecture-Rust
+  suit son jumeau Python au nouveau chemin. Audit firsthand : plan de 27 cellules
+  identique (8 de code, 0 erreur sous evcxr) ; sorties identiques sur 6 cellules de
+  code sur 8 ; ecart mesure sur les cellules de code 0 et 1 : colonne residus 0.00e+00
+  cote Rust contre 2.61e-17 a 8.88e-16 cote Python (ordre des operations flottantes,
+  ecart sous la precision affichee) ; la prose de chaque cote cite ses propres valeurs
+  (cellules 6, 24, 25 : environ 1e-16 cote Python, 0.00e+00 cote Rust) et decrit les
+  types Rust (tuple a cinq elements au lieu de dictionnaire a cinq cles : cellules
+  18, 20, 22) ; 16 mesures de conformite OK ; aucun jumeau C# ; markdown : 9 cellules
+  differentes sur 19 -- navigation, prerequis, valeurs et types propres au portage.'
+audit_kind: manual

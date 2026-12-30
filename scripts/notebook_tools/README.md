@@ -13,6 +13,7 @@ Ce README présente l'organisation et l'usage des outils de `notebook_tools`.
 |-----------|---------|------|
 | **Detecteurs anti-regression** | `detect_blank_figures.py`, `detect_fabricated_outputs.py`, `detect_svg_decimal_commas.py`, `detect_svg_empty_display.py`, `detect_ascii_workaround.py`, `detect_accent_stripping.py`, `detect_link_target_regression.py`, `detect_solution_leaks.py`, `detect_cjk_residue.py`, `detect_paragraph_length.py`, `detect_mermaid_fill_without_color.py` | Flags deterministes par regle C.1 / H.1 / SOTA / #2876 (axe-1 texte + **axe-3 link-targets** triade) / #3801 / #4970 / **#6927** (SVG inline rollout) / **#6891 axe-2 fabrication textuelle** (sibling detector) / **#8428** (CJK LLM-translation residue, regression-guard post-fleet-sweep) / **#15405** (paragraphes markdown > 2000 c, wall-of-text guard) / **#15022** (mermaid fill sans color, clair-sur-clair theme sombre) |
 | **Validateurs CI** | `validate_pr_notebooks.py`, `check_c2_compliance.py`, `check_notebook_navlinks.py`, `check_plotly_static_risk.py` | Gates pre-merge, `--check` exit-code CI-ready |
+| **Index affiche apres renommage** | `check_stale_index_labels.py`, `fix_stale_index_labels.py`, `notebook_source_patch.py`, `stale_index_surfaces.py` | Mesure puis reecrit les index AFFICHES perimes apres un renommage de serie (`4.1` -> `CV-01`) : source de verite = registre des renommages ; ecriture chirurgicale, markdown seul (#35635) — voir la section dediee plus bas |
 | **Scanners structurels** | `scan_cell_ordering.py`, `scan_md_hierarchy.py`, `scan_figure_visual_signature.py` | Audit hierarchie markdown + ordre cellules pedagogiques + **signature visuelle des figures PNG (consolidation L777-L1/L778-L1/L2/L779-L1/L2/L780-L1/L2/L3/L781-L1/L2/L3 du rollout MANIFEST c.754-c.781, EPIC #5780)** |
 | **Execution kernels** | `dotnet_executor.py`, `exec_dotnet_persist.py`, `exec_single_cell.py`, `batch_reexecute.py`, `wsl_papermill.py` | .NET Interactive + Python Papermill via WSL |
 | **Relevé runtime kernels** | `measure_kernels_runtime.py` | Lance les kernelspecs Jupyter et exporte les versions Python/numpy effectives en JSON |
@@ -579,6 +580,47 @@ backstop PERIODIQUE** (spot-check de batch) et non un gate par-PR bloquant
 chaque merge. Une lane vision (MiniMax / ai-01) self-vision-QA sa propre
 figure en bonus ; une lane no-vision merge sur la sequence + spot-check
 aval. Reference canon : `svg-6927-canon` (memoire ai-01).
+
+---
+
+## Index affiche apres renommage (#35635)
+
+Un renommage de serie change le NOM du carnet, pas ce que le LECTEUR voit : les
+titres, les libelles de liens, les ancres et les cellules de tableau restent
+sur l'ancien index (`4.1` pour un carnet devenu `CV-01-...`). La source de
+verite est le REGISTRE des renommages (`docs/reference/rename-ledger.d/*.tsv`),
+jamais une table d'index ecrite a la main.
+
+| Organe | Role |
+|--------|------|
+| `check_stale_index_labels.py` | **Mesure** la dette de navigation : les libelles de liens qui portent un index perime, sur tout le depot. `--json`, `--fail` (sortie 1 si une dette est mesuree), `--self-test` |
+| `fix_stale_index_labels.py` | **Reecrit** ces index vers l'index canonique : titres, libelles de liens, cellules de tableau, etiquettes en gras, ancres ; la prose est optionnelle (`--prose`). Perimetre par famille (`--family`) et par cible (`--target`). Ecriture **chirurgicale** dans un `.ipynb` : seuls les litteraux JSON modifies sont reecrits, cellules de code, sorties, `execution_count`, identifiants et metadonnees restent byte-identiques |
+| `notebook_source_patch.py` | Module **pur** (ni reseau, ni disque, ni horloge, ni journal) : le patch chirurgical des tableaux `source`, reutilisable par d'autres organes |
+| `stale_index_surfaces.py` | Module **pur** (ni reseau, ni disque, ni horloge, ni journal) : les SURFACES markdown (motifs, zones protegees, titres, cellules de tableau, blocs de code) portees hors de l'organe, pour le tenir sous le plafond de taille des scripts neufs ; une fence ne s'y ferme que sur le meme caractere, avec une longueur au moins egale a celle de l'ouverture |
+
+```bash
+# mesurer la dette de navigation
+python scripts/notebook_tools/check_stale_index_labels.py --json
+
+# reecrire (apres la mesure, sur le perimetre annonce)
+python scripts/notebook_tools/fix_stale_index_labels.py \
+    --family MyIA.AI.Notebooks/ML/Vision \
+    --target MyIA.AI.Notebooks/ML/Vision --prose --apply
+
+# auto-controle de l'organe
+python scripts/notebook_tools/fix_stale_index_labels.py --self-test
+```
+
+Zones protegees (rien ne s'y reecrit) : code en ligne, bloc de code, cible de
+lien, commentaire HTML (les deux fermetures, `-->` et `--!>`), fragment
+`--keep-file`, URL. Les ancres sont reecrites dans le meme pipeline que les
+index : une cellule de CODE d'un carnet n'est jamais donnee au patch (donc
+aucune re-execution n'est due), un bloc de code n'est jamais reecrit, et une
+fence ne se ferme que sur le MEME caractere, avec une longueur au moins egale
+a celle de l'ouverture. La famille est un DOSSIER : `--family A/Vision` ne
+contient pas `A/VisionX`. Un ancien index **ambigu** (deux index canoniques
+differents) n'est jamais reecrit. Une chaine de CODE qui porte un index exige une
+RE-EXECUTION (regle C.2) : elle n'est pas du ressort de cet organe.
 
 ---
 

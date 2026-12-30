@@ -1,0 +1,11 @@
+- name: "ANALYSE-16-Krzyz-Coefficient-Conjecture"
+  family: "SciencesCalcul/Mathematiques/Analyse"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-16-Krzyz-Coefficient-Conjecture-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-16-Krzyz-Coefficient-Conjecture-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "2026-12-30 (myia-po-2026:CoursIA, #29533 tranche Analyse) : paire inscrite apres le deplacement de la sous-serie vers SciencesCalcul/Mathematiques/Analyse/ -- le portage ANALYSE-16-Krzyz-Coefficient-Conjecture-Rust.ipynb (cree hors de cette lane, avant la tranche) n'avait pas de fiche : il reprend le plan de 27 cellules du jumeau Python (8 de code, 0 erreur sous evcxr ; aucune crate declaree cote Rust, cmath et math cote Python) ; le texte de ses sorties est identique a celui du cote Python sur 6 des 8 cellules de code, lignes vides pres ; ecart residuel mesure sur les cellules de code 0 et 1 (temoins 1 et 2) : les colonnes de residu valent 0.00e+00 cote Rust contre des residus de 2.61e-17 a 8.88e-16 cote Python (ordre de l'epsilon machine), les autres colonnes identiques ; aucun jumeau C# ; 16 mesures de conformite differentielle dans rust_conformance.d/analyse-16-krzyz-coefficient-conjecture.yaml."
+  engines:
+    python: {engine: "Actual, Krzyz, Mathlib", entry: "Actual.lean, Krzyz.model, Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas"}
+    rust: {engine: "bibliotheque standard Rust", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+  implementation_independence: distinct-engines
