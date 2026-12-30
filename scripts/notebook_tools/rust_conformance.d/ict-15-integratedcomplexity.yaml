@@ -1,0 +1,176 @@
+# Conformité différentielle de ICT-15-IntegratedComplexity (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Empreinte des lignes de tolérance lues à la génération : aa3078935c6ab8fb
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c5_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35721, Tolerances, cellule 5) : invariants : 3 lignes, mêmes étiquettes dans le même ordre ; générateur propre au port (noyau standard) ; aucune valeur tirée n'est recopiée de la source ; un booléen ou un verdict peut changer de valeur d'un tirage à l'autre ; les temps d'exécution ne sont pas comparés ; « longueur » dans [108, 6021] ; « etats distincts » dans [3, 25]
+#   - c7_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35721, Tolerances, cellule 7) : invariants : 5 lignes, mêmes étiquettes dans le même ordre ; générateur propre au port (noyau standard) ; aucune valeur tirée n'est recopiée de la source ; un booléen ou un verdict peut changer de valeur d'un tirage à l'autre ; les temps d'exécution ne sont pas comparés
+#   - c9_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35721, Tolerances, cellule 9) : invariants : 9 lignes, mêmes étiquettes dans le même ordre ; générateur propre au port (noyau standard) ; aucune valeur tirée n'est recopiée de la source ; un booléen ou un verdict peut changer de valeur d'un tirage à l'autre ; les temps d'exécution ne sont pas comparés
+#   - c13: figure côté Python, 1 ligne(s) de son texte mesurée(s), 2 absente(s) ou différente(s) côté Rust : « changepoints (index dans c_grid) : Phi=6 F=4 K=2 | pli=4 »
+- name: "ICT-15-IntegratedComplexity"
+  family: "IIT/ICT-Series/ICT-11-Capstone-PhiFK"
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15-IntegratedComplexity-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15-IntegratedComplexity-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15-IntegratedComplexity-Rust.ipynb
+  measures:
+    - id: c3_text
+      description: "Sortie de la cellule 3, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 3 diffère du texte Python (ligne 3 : « S1_tri       longueur=  251  etats distincts= 10 » contre « <fin> » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c3_appareil
+      description: "« Appareil : » de la cellule 3, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(?m:^Appareil\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "(?m:^Appareil\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 3
+          pattern: "(?m:^Appareil\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c3_substrats
+      description: "« Substrats : » de la cellule 3, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 3
+          pattern: "(?m:^Substrats\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 3
+          pattern: "(?m:^Substrats\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 3
+          pattern: "(?m:^Substrats\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_text
+      description: "Sortie de la cellule 5, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35721, Tolerances, cellule 5) : invariants : 3 lignes, mêmes étiquettes dans le même ordre ; générateur propre au port (noyau standard) ; aucune valeur tirée n'est recopiée de la source ; un booléen ou un verdict peut changer de valeur d'un tirage à l'autre ; les temps d'exécution ne sont pas comparés ; « longueur » dans [108, 6021] ; « etats distincts » dans [3, 25]"
+        csharp:
+          absent: "La cellule C# 5 diffère du texte Python (ligne 1 : « Exercice 0 a completer : etats distincts de S2 par sigma = (… » contre « S1_tri        longueur=  216  etats distincts= 12 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c7_text
+      description: "Sortie de la cellule 7, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 7
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35721, Tolerances, cellule 7) : invariants : 5 lignes, mêmes étiquettes dans le même ordre ; générateur propre au port (noyau standard) ; aucune valeur tirée n'est recopiée de la source ; un booléen ou un verdict peut changer de valeur d'un tirage à l'autre ; les temps d'exécution ne sont pas comparés"
+        csharp:
+          absent: "La cellule C# 7 diffère du texte Python (ligne 3 : « …tri                 0.7065      1.9437     0.3725  non » contre « …tri                 3.8080      2.1439     0.3412  oui » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c9_text
+      description: "Sortie de la cellule 9, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35721, Tolerances, cellule 9) : invariants : 9 lignes, mêmes étiquettes dans le même ordre ; générateur propre au port (noyau standard) ; aucune valeur tirée n'est recopiée de la source ; un booléen ou un verdict peut changer de valeur d'un tirage à l'autre ; les temps d'exécution ne sont pas comparés"
+        csharp:
+          absent: "La cellule C# 9 diffère du texte Python (ligne 1 : « graine    ec|fe     ec|k     fe|k » contre « graine    ec|fe    ec|k_    fe|k_ » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c13_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 13"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(pli\\ de\\ GrazingModel\\ :\\ c_fold\\ =\\ 2\\.604)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(pli\\ de\\ GrazingModel\\ :\\ c_fold\\ =\\ 2\\.604)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 13
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(pli\\ de\\ GrazingModel\\ :\\ c_fold\\ =\\ 2\\.604)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c18_text
+      description: "Sortie de la cellule 18, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 18 diffère du texte Python (ligne 1 : « …verdict Gate 4 sous Brotli = (a completer) » contre « …verdict Gate 4 sous LZMA = None » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_text
+      description: "Sortie de la cellule 20, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 diffère du texte Python (ligne 1 : « …(F_ordre2 vs Phi) = (a completer) » contre « …(F_ordre2 vs Phi) = None » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c22_text
+      description: "Sortie de la cellule 22, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 22 diffère du texte Python (ligne 1 : « …5 sur S3, verdict = (a completer) » contre « …5 sur S3, verdict = None » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."

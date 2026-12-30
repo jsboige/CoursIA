@@ -29,7 +29,7 @@ Le fil de méthode est constant d'un bout à l'autre : une hypothèse est écrit
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 15 | [ICT-15-IntegratedComplexity-Python](ICT-15-IntegratedComplexity-Python.ipynb) · [C#](ICT-15-IntegratedComplexity-CSharp.ipynb) | **La convergence des trois scalaires.** Φ, F et K sont mesurés sur la même graine de trois substrats (tri morphogénétique, régime bistable, opinion majoritaire), et contrastés à un contrôle commun : une permutation de la trajectoire. On y apprend à construire un contrôle qui sert aux trois mesures, à lire un verdict de convergence, et à documenter un plafond : la formule intégrale de Φ n'est pas calculée, le carnet dit ce que son proxy préserve et ce qu'il perd. | Recherche | 15b, 15g |
+| 15 | [ICT-15-IntegratedComplexity-Python](ICT-15-IntegratedComplexity-Python.ipynb) · [C#](ICT-15-IntegratedComplexity-CSharp.ipynb) · [Rust](ICT-15-IntegratedComplexity-Rust.ipynb) | **La convergence des trois scalaires.** Φ, F et K sont mesurés sur la même graine de trois substrats (tri morphogénétique, régime bistable, opinion majoritaire), et contrastés à un contrôle commun : une permutation de la trajectoire. On y apprend à construire un contrôle qui sert aux trois mesures, à lire un verdict de convergence, et à documenter un plafond : la formule intégrale de Φ n'est pas calculée, le carnet dit ce que son proxy préserve et ce qu'il perd. | Recherche | 15b, 15g |
 
 ## Approfondissements
 
