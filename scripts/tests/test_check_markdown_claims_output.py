@@ -1116,6 +1116,24 @@ class TestSectionReferenceFilter:
             assert pos > 0, (prose, needle)
             assert not _is_section_reference(prose, pos), (prose, needle)
 
+    def test_marker_does_not_exempt_decimal_value_35704(self):
+        """Secretary c0471 (#35724): a reference word exempts an integer
+        or a dot-decimal with integer part >= 1, never a decimal value.
+        "La cellule 0.72 est significative" must stay a claim to check."""
+        prose = "La cellule 0.72 est significative"
+        pos = prose.find("0.72")
+        assert not _is_section_reference(prose, pos, pos + 4)
+        prose = "La cellule 0,72 est significative"
+        pos = prose.find("0,72")
+        assert not _is_section_reference(prose, pos, pos + 4)
+        # Positive controls: integer and dotted numbering stay pointers.
+        prose = "Le calcul complet est en cellule 28"
+        pos = prose.find("28")
+        assert _is_section_reference(prose, pos, pos + 2)
+        prose = "La section 4.5 vient de montrer que VCG peut perdre"
+        pos = prose.find("4.5")
+        assert _is_section_reference(prose, pos, pos + 3)
+
     def test_version_prefixes_35704(self):
         """#35704 D: SPARQL / RDF / Tweety / Fable / Ubuntu versions are
         not measurements."""
