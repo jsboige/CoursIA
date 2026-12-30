@@ -492,10 +492,86 @@ theorem natDegree_prod_quadratique (qs : List (ℝ × ℝ)) :
         List.length_cons]; ring
     · exact mul_ne_zero hne ihne
 
+/-- Un quadratique monique est non nul. -/
+theorem quadratique_ne_zero (b c : ℝ) :
+    (X ^ 2 + C b * X + C c : Polynomial ℝ) ≠ 0 := by
+  have hdeg : (X ^ 2 + C b * X + C c : Polynomial ℝ).natDegree = 2 := by
+    compute_degree!
+  intro h; rw [h] at hdeg; simp at hdeg
+
+/-- Un quadratique de discriminant négatif n'a pas de zéro réel : son
+multi-ensemble de zéros est vide. -/
+theorem roots_quadratique_neg_discr {b c : ℝ} (h : b ^ 2 - 4 * c < 0) :
+    (X ^ 2 + C b * X + C c : Polynomial ℝ).roots = 0 := by
+  rw [roots_eq_zero_iff_isRoot_eq_bot (quadratique_ne_zero b c)]
+  ext x
+  change (Polynomial.eval x (X ^ 2 + C b * X + C c : Polynomial ℝ) = 0) ↔ False
+  rw [iff_false]
+  intro hx
+  have heval : Polynomial.eval x (X ^ 2 + C b * X + C c : Polynomial ℝ) = 0 := hx
+  simp only [eval_add, eval_pow, eval_mul, eval_X, eval_C] at heval
+  have hsq : (2 * x + b) ^ 2 = 4 * (x ^ 2 + b * x + c) + (b ^ 2 - 4 * c) := by ring
+  rw [heval] at hsq
+  have hnonneg : 0 ≤ (2 * x + b) ^ 2 := sq_nonneg _
+  simp at hsq
+  linarith
+
+/-- Le produit des facteurs linéaires `x - r` a pour multi-ensemble de zéros
+exactement la liste des `r`, avec multiplicités. -/
+theorem roots_prod_lineaire (rs : List ℝ) :
+    ((rs.map fun r => X - C r).prod).roots = (rs : Multiset ℝ) := by
+  induction rs with
+  | nil => simp
+  | cons r rs ih =>
+    rw [List.map_cons, List.prod_cons,
+      roots_mul (mul_ne_zero (X_sub_C_ne_zero r) (natDegree_prod_lineaire rs).2),
+      roots_X_sub_C, ih]
+    simp
+
+/-- Le produit de quadratiques de discriminant négatif n'a aucun zéro réel. -/
+theorem roots_prod_quadratique (qs : List (ℝ × ℝ))
+    (h : ∀ bc ∈ qs, bc.1 ^ 2 - 4 * bc.2 < 0) :
+    ((qs.map fun (bc : ℝ × ℝ) => X ^ 2 + C bc.1 * X + C bc.2).prod).roots = 0 := by
+  induction qs with
+  | nil => simp
+  | cons head tail ih =>
+    rw [List.map_cons, List.prod_cons,
+      roots_mul (mul_ne_zero (quadratique_ne_zero head.1 head.2)
+        (natDegree_prod_quadratique tail).2),
+      roots_quadratique_neg_discr (h head (by simp)),
+      ih (fun bc hbc => h bc (List.mem_cons_of_mem head hbc))]
+    simp
+
+/-- **Comptage en zéros** : dans la factorisation réelle de `p`, le
+multi-ensemble des zéros réels de `p` est exactement la liste `rs` des
+facteurs linéaires, avec multiplicités. C'est ce qui fixe `rs` (et donc le
+nombre de facteurs de chaque type) là où l'équation de degré seule ne le
+peut pas. -/
+theorem roots_factorisation_reelle (p : Polynomial ℝ) (hp : p ≠ 0)
+    (_hpdeg : p.degree ≠ 0) :
+    ∃ (a : ℝ) (rs : List ℝ) (qs : List (ℝ × ℝ)),
+      p = C a * (rs.map fun r => X - C r).prod
+        * (qs.map fun bc => X ^ 2 + C bc.1 * X + C bc.2).prod
+      ∧ (∀ bc ∈ qs, bc.1 ^ 2 - 4 * bc.2 < 0)
+      ∧ p.roots = (rs : Multiset ℝ) := by
+  obtain ⟨a, rs, qs, hfac, hdisc⟩ := factorisation_reelle_existence p hp _hpdeg
+  refine ⟨a, rs, qs, hfac, hdisc, ?_⟩
+  have ha : a ≠ 0 := by
+    intro h; rw [h] at hfac; simp at hfac; exact hp hfac
+  obtain ⟨_, hlinne⟩ := natDegree_prod_lineaire rs
+  obtain ⟨_, hquadne⟩ := natDegree_prod_quadratique qs
+  rw [hfac,
+    roots_mul (mul_ne_zero (mul_ne_zero (C_ne_zero.mpr ha) hlinne) hquadne),
+    roots_mul (mul_ne_zero (C_ne_zero.mpr ha) hlinne),
+    roots_C, roots_prod_lineaire rs, roots_prod_quadratique qs hdisc]
+  simp
+
 /-- **Axler 4.16, comptage des facteurs** : dans la factorisation réelle de
 `p`, le degré de `p` est le nombre de facteurs linéaires plus deux fois le
-nombre de facteurs quadratiques. Le degré détermine donc le nombre de
-facteurs de chaque type. -/
+nombre de facteurs quadratiques. L'équation de degré seule ne détermine ni
+le nombre de facteurs linéaires ni celui des quadratiques (par exemple
+`X² - 1` et `X² + 1`, tous deux de degré 2) ; ce sont les zéros réels qui
+les fixent, voir `roots_factorisation_reelle`. -/
 theorem deg_factorisation_reelle (p : Polynomial ℝ) (hp : p ≠ 0)
     (_hpdeg : p.degree ≠ 0) :
     ∃ (a : ℝ) (rs : List ℝ) (qs : List (ℝ × ℝ)),
