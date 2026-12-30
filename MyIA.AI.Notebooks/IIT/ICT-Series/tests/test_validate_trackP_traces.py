@@ -3,8 +3,9 @@
 Couvrent :
 * le **positif** : les deux traces Track P committées (``trained`` et
   ``control``) passent le contrat de schéma complet ;
-* les **négatifs** : une trace SAE et une fixture Track S sont **refusées**
-  par l'organe (garde anti-mélange du tête-à-tête #5681) ;
+* les **négatifs** : les traces SAE et Track S sont refusées par l'organe ;
+  des panneaux de forme `k` incohérente, des valeurs hors ordre et des ids
+  hors vocabulaire sont refusés par le validateur ;
 * le **témoin de différence** entre ``trained`` et ``control`` : les deux
   variantes se distinguent, et le contrôle d'identité (une trace comparée à
   elle-même) donne un écart nul.
@@ -124,6 +125,37 @@ def test_refus_panneau_incomplet(tmp_path):
     rapport = verifier_trace(tmp_path / "incomplet.npz")
     assert rapport["ok"] is False
     assert "incomplet" in rapport["erreur"].lower()
+
+
+def test_refus_forme_incoherente_avec_k(tmp_path):
+    ids = np.zeros((2, 2), dtype=np.int32)
+    vals = np.zeros((2, 2), dtype=np.float32)
+    trace = _ecrire_fixture(tmp_path / "k_incoherent.npz", META_BASE, ids=ids, vals=vals)
+
+    rapport = verifier_trace(trace)
+    controle = next(c for c in rapport["controles"] if c["nom"] == "forme_panneaux")
+    assert controle["ok"] is False
+    assert rapport["ok"] is False
+
+
+def test_refus_vals_non_decroissantes(tmp_path):
+    vals = np.array([[1.0, 2.0, 0.0], [3.0, 2.0, 1.0]], dtype=np.float32)
+    trace = _ecrire_fixture(tmp_path / "vals_non_decroissantes.npz", META_BASE, vals=vals)
+
+    rapport = verifier_trace(trace)
+    controle = next(c for c in rapport["controles"] if c["nom"] == "vals_decroissantes")
+    assert controle["ok"] is False
+    assert rapport["ok"] is False
+
+
+def test_refus_ids_hors_vocabulaire(tmp_path):
+    ids = np.array([[0, 1, 100], [3, 4, 5]], dtype=np.int32)
+    trace = _ecrire_fixture(tmp_path / "ids_hors_vocabulaire.npz", META_BASE, ids=ids)
+
+    rapport = verifier_trace(trace)
+    controle = next(c for c in rapport["controles"] if c["nom"] == "ids_dans_vocabulaire")
+    assert controle["ok"] is False
+    assert rapport["ok"] is False
 
 
 # --- temoin de difference --------------------------------------------------- #

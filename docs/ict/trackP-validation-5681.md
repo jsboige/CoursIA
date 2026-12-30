@@ -19,7 +19,7 @@
 | `lens_repo` / fichier | `neuronpedia/jacobian-lens` / `qwen3.5-4b/jlens/Salesforce-wikitext/Qwen3.5-4B_jacobian_lens.pt` |
 | `lens_fit_n` | 417 |
 | `d_sae` | 248 320 |
-| personas | 5 (`cautious`, `casual`, `devil`, `enthusiastic`, `formal`) × 4 prompts = **20 panneaux** |
+| personas | 5 (`persona_cautious`, `persona_casual`, `persona_devil`, `persona_enthusiastic`, `persona_formal`) × 4 prompts = **20 panneaux** |
 | positions capturées | **1 002** par variante |
 | readout | `topk_token_logits` — `jlens.apply` → logits de l'unembedding **de base** → top-k des logits par position |
 
@@ -47,15 +47,19 @@ python scripts/validate_trackP_traces.py \
 ```
 
 Code de sortie `0` si toutes les traces passent, `1` sinon. Les témoins sont
-dans `MyIA.AI.Notebooks/IIT/ICT-Series/tests/test_validate_trackP_traces.py` (10 tests, GPU-free : positif sur
+dans `MyIA.AI.Notebooks/IIT/ICT-Series/tests/test_validate_trackP_traces.py` (13 tests, GPU-free : positif sur
 les deux traces committées, refus SAE, refus Track S, refus panneau incomplet,
+forme incohérente avec `k`, vals non décroissantes, ids hors vocabulaire,
 contrôle d'identité, témoin de différence).
 
 ## 3. Reproductibilité (mesurée le 2026-12-28, GPU 2 — RTX 4090)
 
-Rejeu de `MyIA.AI.Notebooks/IIT/ICT-Series/scripts/extract_jlens_trackP_traces.py --stage full` sur les deux
-variantes : **les tableaux sont identiques** aux `.npz` committés, clé par
-clé ; seul `__meta__` diffère, et uniquement par le champ `date`.
+Rejeu de `MyIA.AI.Notebooks/IIT/ICT-Series/scripts/extract_jlens_trackP_traces.py --stage full` séparément
+pour chaque variante : dans chaque cas, **les tableaux sont identiques** au
+`.npz` committé correspondant, clé par clé ; seul `__meta__` diffère, et
+uniquement par le champ `date`. `trained` et `control` sont deux conditions
+distinctes : `control` permute les lignes d'embeddings d'entrée (voir §5), ce
+n'est pas attendu qu'il reproduise les tableaux de `trained`.
 
 | Variante | Durée | Pic vram | Positions |
 |---|---|---|---|
