@@ -13,6 +13,7 @@ Ce README présente l'organisation et l'usage des outils de `notebook_tools`.
 |-----------|---------|------|
 | **Detecteurs anti-regression** | `detect_blank_figures.py`, `detect_fabricated_outputs.py`, `detect_svg_decimal_commas.py`, `detect_svg_empty_display.py`, `detect_ascii_workaround.py`, `detect_accent_stripping.py`, `detect_link_target_regression.py`, `detect_solution_leaks.py`, `detect_cjk_residue.py`, `detect_paragraph_length.py`, `detect_mermaid_fill_without_color.py` | Flags deterministes par regle C.1 / H.1 / SOTA / #2876 (axe-1 texte + **axe-3 link-targets** triade) / #3801 / #4970 / **#6927** (SVG inline rollout) / **#6891 axe-2 fabrication textuelle** (sibling detector) / **#8428** (CJK LLM-translation residue, regression-guard post-fleet-sweep) / **#15405** (paragraphes markdown > 2000 c, wall-of-text guard) / **#15022** (mermaid fill sans color, clair-sur-clair theme sombre) |
 | **Validateurs CI** | `validate_pr_notebooks.py`, `check_c2_compliance.py`, `check_notebook_navlinks.py`, `check_plotly_static_risk.py` | Gates pre-merge, `--check` exit-code CI-ready |
+| **Index affiche apres renommage** | `check_stale_index_labels.py`, `fix_stale_index_labels.py`, `notebook_source_patch.py`, `stale_index_surfaces.py` | Mesure puis reecrit les index AFFICHES perimes apres un renommage de serie (`4.1` -> `CV-01`) : source de verite = registre des renommages ; ecriture chirurgicale, markdown seul (#35635) — voir la section dediee plus bas |
 | **Scanners structurels** | `scan_cell_ordering.py`, `scan_md_hierarchy.py`, `scan_figure_visual_signature.py` | Audit hierarchie markdown + ordre cellules pedagogiques + **signature visuelle des figures PNG (consolidation L777-L1/L778-L1/L2/L779-L1/L2/L780-L1/L2/L3/L781-L1/L2/L3 du rollout MANIFEST c.754-c.781, EPIC #5780)** |
 | **Execution kernels** | `dotnet_executor.py`, `exec_dotnet_persist.py`, `exec_single_cell.py`, `batch_reexecute.py`, `wsl_papermill.py` | .NET Interactive + Python Papermill via WSL |
 | **Relevé runtime kernels** | `measure_kernels_runtime.py` | Lance les kernelspecs Jupyter et exporte les versions Python/numpy effectives en JSON |
@@ -28,6 +29,7 @@ Ce README présente l'organisation et l'usage des outils de `notebook_tools`.
 | **Leak-fix batch (legacy)** | `_fix_leaks_batch1.py` (archivé), `restructure_sw_2613.py` | Migration SW (#2613) + de-leak batch 1 legacy 2026 ; batches 2-5 archivés 2026-10-01 (`_archive/README.md` palier 1 #18153) |
 | **Divers** | `_alpha_diag.py`, `cell_order_ci.py`, `fix_audio_dependencies.py`, `flatten_import_notebook.py`, `generate_16e.py`, `generate_parcours.py`, `epita_prcon_autograde.py`, `sudoku_validate_outputs.py` | Cibles specifiques (diagnostics, EPITA autograde, parcours 16e) ; `optimize_dvs.py` archivé 2026-10-01 (`_archive/README.md` palier 1 #18153) |
 | **Rendu pédagogique** | `knot_diagram.py` | Diagrammes de nœuds 2D depuis un PD-code SnapPy — Python pur (faces par système de rotation, plongement de Tutte, arcs Bezier, halo sur/sous), substitut portable au rendu POSIX `draw`+`mpost` de Spherogram (#21908) |
+| **Exécution confinée d'un programme 3D** | `sand3d_runner.py` | Exécute un programme Sand3D (Python qui pilote `bpy`) comme code non fiable : analyse syntaxique, sous-processus jetable avec délai, export GLB, relecture de l'en-tête glTF côté carnet, rendu depuis le seul fichier exporté (#32346) |
 
 Tests unitaires dans `scripts/notebook_tools/tests/`.
 
@@ -262,10 +264,14 @@ cause-level propagation post-c.628).
 
 Flag l'autre mode d'echec du rollout #6927 : une cellule qui INTENDE
 d'afficher une figure SVG mais commite un output VIDE (`execution_count`
-non-null AND `outputs == []` AND source match un pattern d'emission de
-chart). 0 faux positif. Complementaire de `detect_svg_decimal_commas.py`
-et `check_plotly_static_risk.py` : ces deux-la passent AUSSI sur un output
-vide (rien a flaguer) -> ce detecteur mecanise le gate `out_len > 0`.
+non-null AND `outputs == []` AND la cellule affiche ou construit un chart
+SVG). L'intention se mesure sur une CONSTRUCTION (`new PlotSvg(...)`) ou un
+APPEL (`BuildScatterSvg(...)`), pas sur la simple mention d'un builder : une
+cellule de preambule C# qui declare `record PlotSvg(...)` et l'enregistre
+dans le formatter n'affiche rien (faux positif corrige, #35657).
+Complementaire de `detect_svg_decimal_commas.py` et
+`check_plotly_static_risk.py` : ces deux-la passent AUSSI sur un output vide
+(rien a flaguer) -> ce detecteur mecanise le gate `out_len > 0`.
 
 ```bash
 python scripts/notebook_tools/detect_svg_empty_display.py NB.ipynb --check
@@ -578,6 +584,47 @@ backstop PERIODIQUE** (spot-check de batch) et non un gate par-PR bloquant
 chaque merge. Une lane vision (MiniMax / ai-01) self-vision-QA sa propre
 figure en bonus ; une lane no-vision merge sur la sequence + spot-check
 aval. Reference canon : `svg-6927-canon` (memoire ai-01).
+
+---
+
+## Index affiche apres renommage (#35635)
+
+Un renommage de serie change le NOM du carnet, pas ce que le LECTEUR voit : les
+titres, les libelles de liens, les ancres et les cellules de tableau restent
+sur l'ancien index (`4.1` pour un carnet devenu `CV-01-...`). La source de
+verite est le REGISTRE des renommages (`docs/reference/rename-ledger.d/*.tsv`),
+jamais une table d'index ecrite a la main.
+
+| Organe | Role |
+|--------|------|
+| `check_stale_index_labels.py` | **Mesure** la dette de navigation : les libelles de liens qui portent un index perime, sur tout le depot. `--json`, `--fail` (sortie 1 si une dette est mesuree), `--self-test` |
+| `fix_stale_index_labels.py` | **Reecrit** ces index vers l'index canonique : titres, libelles de liens, cellules de tableau, etiquettes en gras, ancres ; la prose est optionnelle (`--prose`). Perimetre par famille (`--family`) et par cible (`--target`). Ecriture **chirurgicale** dans un `.ipynb` : seuls les litteraux JSON modifies sont reecrits, cellules de code, sorties, `execution_count`, identifiants et metadonnees restent byte-identiques |
+| `notebook_source_patch.py` | Module **pur** (ni reseau, ni disque, ni horloge, ni journal) : le patch chirurgical des tableaux `source`, reutilisable par d'autres organes |
+| `stale_index_surfaces.py` | Module **pur** (ni reseau, ni disque, ni horloge, ni journal) : les SURFACES markdown (motifs, zones protegees, titres, cellules de tableau, blocs de code) portees hors de l'organe, pour le tenir sous le plafond de taille des scripts neufs ; une fence ne s'y ferme que sur le meme caractere, avec une longueur au moins egale a celle de l'ouverture |
+
+```bash
+# mesurer la dette de navigation
+python scripts/notebook_tools/check_stale_index_labels.py --json
+
+# reecrire (apres la mesure, sur le perimetre annonce)
+python scripts/notebook_tools/fix_stale_index_labels.py \
+    --family MyIA.AI.Notebooks/ML/Vision \
+    --target MyIA.AI.Notebooks/ML/Vision --prose --apply
+
+# auto-controle de l'organe
+python scripts/notebook_tools/fix_stale_index_labels.py --self-test
+```
+
+Zones protegees (rien ne s'y reecrit) : code en ligne, bloc de code, cible de
+lien, commentaire HTML (les deux fermetures, `-->` et `--!>`), fragment
+`--keep-file`, URL. Les ancres sont reecrites dans le meme pipeline que les
+index : une cellule de CODE d'un carnet n'est jamais donnee au patch (donc
+aucune re-execution n'est due), un bloc de code n'est jamais reecrit, et une
+fence ne se ferme que sur le MEME caractere, avec une longueur au moins egale
+a celle de l'ouverture. La famille est un DOSSIER : `--family A/Vision` ne
+contient pas `A/VisionX`. Un ancien index **ambigu** (deux index canoniques
+differents) n'est jamais reecrit. Une chaine de CODE qui porte un index exige une
+RE-EXECUTION (regle C.2) : elle n'est pas du ressort de cet organe.
 
 ---
 
@@ -976,6 +1023,46 @@ font échouer toute requête au chargement de l'export.
 - `expand_catalog_markers.py` : expansion marqueurs `<!-- @dsCard -->` etc.
 - `golden_set.yml` + `golden_set.lock.txt` : golden set de notebooks
   canoniques (regression baseline).
+
+## Exécution confinée d'un programme 3D
+
+### `sand3d_runner.py` (#32346)
+
+Un programme Sand3D (bibliothèque `sand3d`, posée sur `bpy`) est du Python qui
+pilote Blender. Quand il vient d'un modèle de langue ou d'un étudiant, il ne
+s'exécute pas dans le noyau du carnet. Le runner l'analyse, l'exécute dans un
+sous-processus jetable, exporte un GLB et relit l'en-tête du fichier.
+
+```python
+import importlib.util  # depuis une cellule du carnet
+
+spec = importlib.util.spec_from_file_location("sand3d_runner", chemin)
+runner = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(runner)
+
+rapport = runner.executer(programme, sortie_glb)  # statut : ok, refuse_analyse, erreur_programme, echec, delai_depasse
+en_tete = runner.lire_glb(sortie_glb)             # magic, version, noeuds, maillages, materiaux
+verbes = runner.verbes()                          # vocabulaire public de sand3d, lu dans un interpreteur jetable
+                                                # (meme environnement reduit que l'execution confinee, sauf si env= est donne)
+```
+
+Trois étapes, et ce que chacune garantit :
+
+| Étape | Garantie | Non-garantie |
+|-------|----------|--------------|
+| `analyse(source)` | les imports hors `sand3d` et `math`, et les noms ou attributs qui ouvrent sur le système (`open`, `exec`, `__builtins__`, `__init__`, `system`, `environ`…), sont refusés avant exécution | ce n'est pas un bac à sable : le capteur refuse les deux voies qu'il connaît (`getattr(__builtins__, '__import__')`, `s3d.box.__init__`), mais un programme décidé peut en construire une autre |
+| `executer(programme, sortie, rendre=True, delai_s=180)` | interpréteur séparé, répertoire de travail vide, environnement réduit ; un programme qui boucle est tué au délai ; un plantage de Blender n'emporte pas le noyau | aucun confinement au niveau du système d'exploitation : le programme a l'accès disque et réseau du compte qui lance le carnet |
+| `lire_glb(chemin)` | l'en-tête glTF lu côté carnet, sans importer Blender | ce n'est pas un parseur glTF (copie pédagogique déclarée) |
+
+Le rendu (option `--render`) part d'une scène vide dans laquelle le seul GLB
+exporté est réimporté : il montre ce que contient le **fichier**. Le statut
+`ok` ne dit rien de la conformité de l'objet à une demande ; les
+avertissements de la bibliothèque (par exemple `MissedCut`, une coupe qui ne
+touche pas la pièce) sont rapportés et doivent se lire.
+
+Prérequis, dans l'environnement du noyau : `bpy` (GPL-3.0, Python 3.13) et
+`sand3d` (Apache-2.0). Consommateur :
+`MyIA.AI.Notebooks/GenAI/3D/Gen3D-14-Dust-Sand3D-Programme-3D-Python.ipynb`.
 
 ---
 

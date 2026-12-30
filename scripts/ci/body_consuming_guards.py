@@ -470,6 +470,16 @@ REFERENCE: dict[str, dict[str, dict]] = {
             },
         },
     },
+    "scripts/ci/check_extraction_return.py": {
+        "channels": {
+            "api-gh": {
+                "cabled_in": [],
+                "uncabled_reason": (
+                    "va chercher le body lui-meme (`gh pr view --json body,author`) ; `extraction-return-advisory.yml` ne lui passe que le numero de la PR."
+                ),
+            },
+        },
+    },
     "scripts/ci/check_hr_substitution.py": {
         "channels": {
             "api-gh": {

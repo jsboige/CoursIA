@@ -41,7 +41,7 @@ Une **politique** indique comment choisir une action à partir de ce que l’age
 | # | Notebook | Ce qu'on y apprend | Durée indicative | Pour approfondir |
 |---|---|---|---|---|
 | 01 | [Le chariot et la perche](RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb) · [C#](RL-01-Premiers-Pas-Stable-Baselines3-CSharp.ipynb) | Utiliser Stable-Baselines3 pour entraîner une politique PPO et comparer son retour à celui d’un joueur aléatoire. | 25 à 30 min | [01b](#retour-sur-la-piste) · [01c](#retour-sur-la-piste) |
-| 02 | [Suivre et reprendre une expérience](RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb) · [C#](RL-02-Wrappers-Sauvegarde-Callbacks-CSharp.ipynb) | Transformer les observations, suivre plusieurs parties en parallèle, sauvegarder les poids et contrôler la reprise. | 35 à 40 min | [Deux boucles de mesure](#deux-boucles-de-mesure) |
+| 02 | [Suivre et reprendre une expérience](RL-02-Wrappers-Sauvegarde-Callbacks-Python.ipynb) · [C#](RL-02-Wrappers-Sauvegarde-Callbacks-CSharp.ipynb) · [Rust](RL-02-Wrappers-Sauvegarde-Callbacks-Rust.ipynb) | Transformer les observations, suivre plusieurs parties en parallèle, sauvegarder les poids et contrôler la reprise. | 35 à 40 min | [Deux boucles de mesure](#deux-boucles-de-mesure) |
 | 03 | [Se garer à une place donnée](RL-03-Experience-Replay-HER-Python.ipynb) · [C#](RL-03-Experience-Replay-HER-CSharp.ipynb) | Réutiliser les transitions d’une manœuvre avec un autre but et recalculer la récompense pour SAC ou DDPG. | 40 à 45 min | [Changer de but](#la-mémoire-et-le-but) |
 | 04 | [Choisir le bras d’une machine à sous](RL-04-Bandits-Manchots-Python.ipynb) · [C#](RL-04-Bandits-Manchots-CSharp.ipynb) · [Rust](RL-04-Bandits-Manchots-Rust.ipynb) | Estimer le manque à gagner quand on explore les bras ou qu’on revient vers le meilleur connu. | 25 à 30 min | [04b](#le-prix-de-la-curiosité) |
 | 05 | [Traverser un lac gelé](RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb) · [C#](RL-05-MDP-Programmation-Dynamique-Q-Learning-CSharp.ipynb) | Résoudre un processus de décision markovien par l’équation de Bellman, puis apprendre à partir des passages observés. | 45 à 50 min | [La grille incertaine](gateway/README.md) |
@@ -95,7 +95,7 @@ Les expériences suivantes repartent du même problème avec leurs propres contr
 
 | # | Carnet | Durée indicative | Expérience |
 |---|---|---|---|
-| 01b | [Lire les bits de signe](RL-01b-Synthese-Logique-Bitwise-Python.ipynb) · [C#](RL-01b-Synthese-Logique-Bitwise-CSharp.ipynb) | 20 à 25 min | Comparer un contrôleur à quatre règles à un régulateur linéaire et à PPO. Retirer une règle ou ajouter du bruit. |
+| 01b | [Lire les bits de signe](RL-01b-Synthese-Logique-Bitwise-Python.ipynb) · [C#](RL-01b-Synthese-Logique-Bitwise-CSharp.ipynb) · [Rust](RL-01b-Synthese-Logique-Bitwise-Rust.ipynb) | 20 à 25 min | Comparer un contrôleur à quatre règles à un régulateur linéaire et à PPO. Retirer une règle ou ajouter du bruit. |
 | 01c | [Distiller une politique en Prolog](RL-01c-Distillation-Politique-Prolog-Python.ipynb) | 45 à 60 min | Apprendre des clauses à partir des réponses du réseau, vérifier leur traduction puis redonner le chariot à l’élève. |
 
 Le contrôleur de 01b tient 500 pas sur chacune des séries d’essais présentées au départ. Sur les états traversés par le régulateur linéaire, il propose pourtant des milliers de gestes différents. À proximité de l’équilibre, plusieurs façons de maintenir la perche debout donnent le même score. La limite de temps les rend difficiles à départager.
