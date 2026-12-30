@@ -1,43 +1,7 @@
 {
   "schema": "gpu-jobs/v1",
-  "note": "La DEMANDE GPU de la flotte, declaree par le tenancier du registre. Ce fichier n'est pas l'etat d'un device : c'est ce qu'il reste a lancer. Chaque job porte sa SOURCE (la ligne qui l'etablit) et son ETAT : un job `bloque` n'est pas une cible, il attend un evenement nomme. Le plan (`scripts/coordination/gpu_dispatch.py plan --jobs scripts/coordination/gpu_jobs.json`) refuse un job dont le device n'a pas de preuve d'etat fraiche ; il ne dispense d'aucune condition de `bloque`.",
+  "note": "La DEMANDE GPU de la flotte, declaree par le tenancier du registre. Ce fichier n'est pas l'etat d'un device : c'est ce qu'il reste a lancer. Chaque job porte sa SOURCE (la ligne qui l'etablit) et son ETAT : un job `bloque` n'est pas une cible, il attend un evenement nomme. Le plan (`scripts/coordination/gpu_dispatch.py plan --jobs scripts/coordination/gpu_jobs.json`) refuse un job dont le device n'a pas de preuve d'etat fraiche ; il ne dispense d'aucune condition de `bloque`. Les trois sondes M1/M2/M3 (#35181) ont ete retirees de la demande le 30/12 : elles sont mesurees (carte 2 de myia-ai-01), et leurs resultats sont livres par la PR #36063 (fiche docs/ict/sondes-resultats.md, artefacts traces/ et runs/). Une demande mesuree ne se relit pas comme une demande a lancer.",
   "jobs": [
-    {
-      "id": "sondes-m3-relecture",
-      "vram_gib": 5.0,
-      "est_minutes": 15,
-      "priority": 2,
-      "issue": "jsboige/CoursIA#35181",
-      "actor": "myia-ai-01:CoursIA-2",
-      "note": "Jambe de RELECTURE du controle M3 : le serveur produit le texte, ce job le rejoue en teacher forcing sur Qwen3-1.7B et compare les positions generees. Candidat naturel a la carte 8 Go (poids bf16 ~3,4 Go + cache KV court). Condition levee le 30/12 : la PR #35380 (fiche + organe de relecture) est mergee sur main depuis le 30/12 05:53Z, verifie sur origin/main ; le controle M3 (C3) attendait exactement cette fusion.",
-      "source": "fiche docs/ict/sondes-pre-enregistrement.md §4 (C3) ; PR #35380 (organe MyIA.AI.Notebooks/IIT/ICT-Series/scripts/reread_control.py) ; besoins MESURES sur le run du 30/12 18:24Z (carte 2, echantillonneur 1 s) : VRAM pic 4 700 MiB (4,59 Go), RSS hote pic 3 651 MiB (3,56 Go), run de 65,9 s -> vram_gib 5,0 et ram_gib 4,0 declares sont couverturees ; porte : check_memory_headroom.ps1 -NeedGB 4 = VERT le 30/12 18:12Z (35,9 Go disponibles sur 191,8, plancher 24,9 Go)",
-      "ram_gib": 4.0,
-      "cmd": "/c/Users/MYIA/miniconda3/envs/coursia-sae/python.exe -u MyIA.AI.Notebooks/IIT/ICT-Series/scripts/reread_control.py --model Qwen/Qwen3-1.7B --max-new-tokens 96 --max-gpu-gib 5 --self-test --out MyIA.AI.Notebooks/IIT/ICT-Series/runs/reread_control_qwen3-1-7b.json"
-    },
-    {
-      "id": "sondes-m1-fidelite",
-      "vram_gib": 8.0,
-      "est_minutes": 45,
-      "priority": 2,
-      "issue": "jsboige/CoursIA#35181",
-      "actor": "myia-ai-01:CoursIA-2",
-      "note": "Jambe M1 du controle : fidelite de reconstruction du SAE sur le JUMEAU conversationnel (Qwen/Qwen3-1.7B), memes textes (batterie PROMPT_SETS), couche 14/28 (--layer-frac 0.5), k = 50 lu du config.json du depot SAE. Mode `sibling` (--allow-sibling) : la garde exige la lignee declaree (balise HF base_model:finetune:Qwen/Qwen3-1.7B-Base) ET l'egalite d'architecture avec la base ; sans les deux, le transfert est refuse. La reference de la base est deja dans le depot (MyIA.AI.Notebooks/IIT/ICT-Series/traces/calib_fidelity_qwen3-1-7b-base_layer14of28.npz : fvu corpus 0,6855, l0_measured 50,0, 97,32 % de features mortes). Seuil C1 : fvu_jumeau <= fvu_base + 0,05. Sortie attendue : le fichier calib_fidelity_qwen3-1-7b_layer14of28.npz, ecrit dans le dossier traces/ de la serie ICT.",
-      "source": "fiche docs/ict/sondes-pre-enregistrement.md §4.1 (C1) et §2.1 (mode sibling) ; organe MyIA.AI.Notebooks/IIT/ICT-Series/scripts/extract_sae_fidelity.py (CLI relue et **parsee** le 30/12 : --model, --sae-repo, --layer-frac, --allow-sibling ; --max-gpu-gib est un budget device_map, pas un garde de taille de carte) ; VRAM : 8 Go, l'organe est dimensionne pour les cartes 8 Go de la serie (sa docstring) ; RAM : 5 Go, RSS pic 3 651 MiB (3,56 Go) mesure le 30/12 sur le meme modele en bf16 (run M3, echantillonneur a 1 s), arrondi au Go superieur",
-      "ram_gib": 5.0,
-      "cmd": "/c/Users/MYIA/miniconda3/envs/coursia-sae/python.exe -u MyIA.AI.Notebooks/IIT/ICT-Series/scripts/extract_sae_fidelity.py --model Qwen/Qwen3-1.7B --sae-repo Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50 --layer-frac 0.5 --allow-sibling"
-    },
-    {
-      "id": "sondes-m2-panneau",
-      "vram_gib": 8.0,
-      "est_minutes": 60,
-      "priority": 2,
-      "issue": "jsboige/CoursIA#35181",
-      "actor": "myia-ai-01:CoursIA-2",
-      "note": "Jambe M2 du controle : reponse connue d'avance. La GPU ne fait ici que le STADE D'EXTRACTION : traces sparse du jumeau (Qwen/Qwen3-1.7B), meme batterie, meme couche 14/28, mode sibling. Le PANNEAU de 64 features et les metriques sont CPU (numpy) : MyIA.AI.Notebooks/IIT/ICT-Series/ict/sae_traces.py (differential_features) (variance inter-jeux sur les comptes de la base, deja dans le depot) puis MyIA.AI.Notebooks/IIT/ICT-Series/ict/reread_metrics.py (signed_contrast, permutation_null_spearman) sur ce panneau, 1000 permutations, graine scellee. Seuil C2 : rho observe STRICTEMENT superieur au maximum de la nulle ; ampleur minimale : 32 des 64 features gardent le signe. L'organe n'expose pas le panneau en CLI (--random-panel et --matched-panel sont d'autres controles) : le panneau est applique au stade metrique.",
-      "source": "fiche docs/ict/sondes-pre-enregistrement.md §4.2 (C2) ; organe MyIA.AI.Notebooks/IIT/ICT-Series/scripts/extract_sae_traces.py (CLI relue et **parsee** le 30/12 : --stage full, --variant trained, --allow-sibling, --layer-frac, --sae-repo ; ATTENTION : --variant control = permutation seedee des embeddings, ce n'est pas le modele de base ; le --sae-repo par defaut de l'organe est celui du **9B** (Qwen/SAE-Res-Qwen3.5-9B-Base-W64K-L0_50) : il est ecarte ici, sinon la garde de paire refuserait le 1.7B) ; metriques : MyIA.AI.Notebooks/IIT/ICT-Series/ict/sae_traces.py (differential_features) et MyIA.AI.Notebooks/IIT/ICT-Series/ict/reread_metrics.py (signed_contrast, permutation_null_spearman) ; VRAM : 8 Go (carte de la serie, meme organe que M1) ; RAM : 5 Go (RSS M3, meme modele en bf16)",
-      "ram_gib": 5.0,
-      "cmd": "/c/Users/MYIA/miniconda3/envs/coursia-sae/python.exe -u MyIA.AI.Notebooks/IIT/ICT-Series/scripts/extract_sae_traces.py --model Qwen/Qwen3-1.7B --sae-repo Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50 --stage full --variant trained --allow-sibling --layer-frac 0.5"
-    },
     {
       "id": "ict25-v7-creneau-2912",
       "vram_gib": 20.0,
