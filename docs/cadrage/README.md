@@ -40,4 +40,5 @@ Une **veille** (texte connu et non traité) figure dans le tableau comme une lig
 
 - `docs/README.md` — index général de la documentation du dépôt
 - `docs/PARCOURS.md` — schéma maturité 3 axes (#8051)
+- [`relecture-specialistes.md`](relecture-specialistes.md) — accueil d'un relecteur extérieur : page d'accueil, pas un texte de cadrage, donc hors du sommaire ci-dessus
 - `docs/audit/` — audits cross-famille
