@@ -1,0 +1,16 @@
+date: '2026-12-28'
+by: myia-po-2025:roo-extensions
+python_sha: 6caed63c330fe3c42ea5d3c9de750595a925b59f
+csharp_sha: 173a2d6925520ffc2356acfb2d920d8f85c85f3a
+content_python_sha: f535f98ea51bfb54cdd050381c6cf20344d77a9cdcccb56fd3294b8c0286a530
+content_csharp_sha: de21464f3cbd61120093b922341ed57b958484ba869c6dc2a657dfbf859b7aa9
+rust_sha: f6d83cf780bd5a6251f921f5646272e756354324
+content_rust_sha: e898b995e068d99855d880781daa1ae8d5864548ba5b9628616c64bcf4224bc1
+reason: 'auto:nav_filter v2 — insertion canonique added-marker-free-link de [ANALYSE-06-Sensibilite-2026-Lean-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb
+  (libellé « ANALYSE-06-Sensibilite-2026-Lean-Rust », cellules 0) ; comparée exactement
+  au blob attesté 350b4fe960dd / contenu 9fdff604789c (attestation scripts/notebook_tools/twin_pairs.d/analyse-06-sensibilite-2026-lean-c/0005-2026-12-25-myia-po-2026-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

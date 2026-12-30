@@ -141,6 +141,56 @@ def test_pl_query_prose_query_rejected():
     assert "requête non propositionnelle" in out["error"]
 
 
+@pytest.mark.parametrize(
+    "formula",
+    [
+        "a => b => c",
+        "a <=> b <=> c",
+        "a => b && c => d",
+        "a && (b => c => d)",
+        "a => => b",
+        "a => b =>",
+    ],
+)
+def test_repeated_arrow_rejected_with_its_own_reason(formula):
+    """PlParser accepte ces formes et en lit une autre : la garde les refuse,
+    et la raison donnee est la fleche, pas « une phrase »."""
+    out = json.loads(LogicAgentPlugin().parse_pl_formula(formula))
+    assert out["is_valid"] is False
+    assert "sans parentheses" in out["error"]
+    assert "phrase" not in out["error"]
+
+
+@pytest.mark.parametrize(
+    "formula",
+    [
+        "a => (b => c)",
+        "( a => b ) => c",
+        "(a => b) && (b => c)",
+        "a => b <=> c => d",
+        "a && b && c",
+        "a => ! b",
+    ],
+)
+def test_grouped_arrows_pass_the_guard(formula):
+    """La garde ne refuse pas ce que le parseur lit correctement."""
+    from argumentation_lib._pl_reasoner import pl_refusal_reason
+
+    assert pl_refusal_reason(formula) is None
+
+
+def test_pl_query_repeated_arrow_named_in_belief_set_and_query():
+    plugin = LogicAgentPlugin()
+    bad_set = json.dumps({"belief_set": "a\na => b => c", "query": "c"})
+    out = json.loads(plugin.execute_pl_query(bad_set))
+    assert "ligne non propositionnelle 'a => b => c'" in out["error"]
+    assert "sans parentheses" in out["error"]
+    bad_query = json.dumps({"belief_set": "a => b\na", "query": "a => b => c"})
+    out = json.loads(plugin.execute_pl_query(bad_query))
+    assert "requête non propositionnelle" in out["error"]
+    assert "sans parentheses" in out["error"]
+
+
 def test_pl_query_empty_belief_set():
     plugin = LogicAgentPlugin()
     out = json.loads(plugin.execute_pl_query(json.dumps({"belief_set": "", "query": "b"})))

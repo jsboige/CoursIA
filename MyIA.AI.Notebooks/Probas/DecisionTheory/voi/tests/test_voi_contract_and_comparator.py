@@ -2,6 +2,7 @@
 # logique du comparateur (accord ET desaccord), controls sur valeurs mesurees,
 # execution reelle PyMC sur les deux problemes.
 
+import importlib.util
 import json
 import subprocess
 import sys
@@ -84,6 +85,11 @@ def test_control_negative_on_measured_values():
     assert not all(c[1] for c in bad)
 
 
+@pytest.mark.skipif(
+    importlib.util.find_spec("pymc") is None,
+    reason="pymc absent de l'env : l'execution reelle PyMC n'est pas hermetique ; "
+           "le reste de la suite joue sans pymc (cf. #35249)",
+)
 @pytest.mark.parametrize("name,expect_decision", [
     ("forage-petrolier.json", "observer"),
     ("forage-non-informatif.json", "agir_sans_test"),

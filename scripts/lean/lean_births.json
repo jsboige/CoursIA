@@ -19,9 +19,9 @@
     "MyIA.AI.Notebooks/Search/discrepancy_lean": "2026-08-25",
     "MyIA.AI.Notebooks/Search/search_lean": "2026-07-09",
     "MyIA.AI.Notebooks/Sudoku/sudoku_lean": "2026-06-24",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean": "2026-10-08",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/kls_lean": "2026-10-08",
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Galois/galois_lean": "2026-10-31",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean": "2026-05-28",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean": "2026-05-28",
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean": "2026-05-31",
     "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/gkdim_lean": "2026-11-26",
     "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/chaines_lean": "2026-12-08",
@@ -42,7 +42,7 @@
     "MyIA.AI.Notebooks/SymbolicAI/Lean/finiteness_lean": "2026-06-15",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/formal_logic_lean": "2026-09-11",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples": "2026-01-29",
-    "MyIA.AI.Notebooks/SymbolicAI/Lean/mimo_lean": "2026-08-15",
+    "MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/mimo_lean": "2026-08-15",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/sensitivity_lean": "2026-05-15",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/tegmark_muh_lean": "2026-09-21",
     "MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean": "2026-10-22",
@@ -52,6 +52,7 @@
     "docs/lean/darksnail/build-evidence-2026-10-31": "2026-10-31",
     "MyIA.AI.Notebooks/GameTheory/SocialChoice/social_choice_core_lean": "2026-11-08",
     "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/nf_bb_lean": "2026-12-22",
-    "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean": "2026-12-24"
+    "MyIA.AI.Notebooks/GameTheory/Dynamics/dynamics_lean": "2026-12-24",
+    "MyIA.AI.Notebooks/SymbolicAI/Lean/compactness_lean": "2026-12-29"
   }
 }

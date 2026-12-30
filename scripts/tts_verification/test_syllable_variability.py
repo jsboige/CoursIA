@@ -28,11 +28,24 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import pytest
+
+# La garde `tests des modules modifies` (fast-lane) rejoue ce fichier des que
+# n'importe quel module de scripts/tts_verification/ bouge (regle de suite
+# locale) ; le runner de la voie rapide n'installe ni numpy, ni soundfile, ni
+# librosa. Saut propre quand les dependances ou le lab sont absents : la
+# suite lourde, qui les a, continue de le jouer.
+pytest.importorskip("numpy")
+pytest.importorskip("soundfile")
+pytest.importorskip("librosa")
+
 import numpy as np
 import soundfile as sf
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 LAB = REPO_ROOT / "MyIA.AI.Notebooks" / "GenAI" / "Audio" / "04-Applications" / "v4" / "prosody_lab"
+if not (LAB / "syllable_pitch.py").is_file():
+    pytest.skip("prosody_lab/syllable_pitch.py absent de ce checkout", allow_module_level=True)
 sys.path.insert(0, str(LAB))
 
 import syllable_pitch as sp  # noqa: E402

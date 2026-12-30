@@ -1,0 +1,10 @@
+date: '2026-12-29'
+by: myia-po-2025:CoursIA
+python_sha: acb3c59d6bcec90be38fe4c9d203c2207f00d3f0
+csharp_sha: 61f95b884be41e98ce450c983799bb037d395777
+content_python_sha: a445457231bc4ec264c2be1e711a21b259b6d892ea0ef26f6d04e3d23cc19a06
+content_csharp_sha: b44352a566793aaf35fd590d983dd292b93e9dad23d26e38eea65ab1f4d3a63f
+reason: 'Trois cellules d''exercice a completer ajoutees des trois cotes (Python,
+  C#, Rust) : structure et sorties identiques des trois cotes, nombres inchanges (2,
+  1 ; 4, 1 ; 2.870979 zJ ; 1.346476 zJ) ; trois noyaux rejoues, 0 echec.'
+audit_kind: measured

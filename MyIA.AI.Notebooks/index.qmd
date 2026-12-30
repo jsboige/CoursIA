@@ -1,105 +1,95 @@
 ---
 title: "Notebooks"
-subtitle: "Séries pédagogiques niveau 1"
-description: "Liste des séries niveau 1 du dépôt CoursIA — Search, Sudoku, ML, RL, GameTheory, GenAI, Probas, SymbolicAI, QuantConnect, CaseStudies, IIT. SemanticKernel et FallacyDetection sont des sous-séries de GenAI (couvertes par le README GenAI)."
+subtitle: "Séries pédagogiques"
+description: "Explorez les séries de notebooks du dépôt CoursIA, des fondements aux applications."
 ---
 
 # Séries de notebooks
 
-Chaque série est un dossier thématique sous `MyIA.AI.Notebooks/`. Chaque série a son propre README avec table des matières, prérequis, et durée estimée.
+Chaque série est un dossier thématique sous `MyIA.AI.Notebooks/`. Son README présente les sujets, les prérequis et les parcours proposés. Le [catalogue](../COURSE_CATALOG.generated.md) donne l'inventaire et les comptes actualisés.
 
-**Vous débutez ?** Suivez l'un des [parcours d'apprentissage](../docs/parcours.qmd) — chaque série ci-dessous indique son parcours et son niveau.
+**Vous débutez ?** Consultez les [parcours d'apprentissage](../docs/parcours.qmd) et les prérequis propres à chaque carnet.
 
 ## Vue d'ensemble
 
 ::: {.series-card}
 ### [Search](Search/README.md) — Algorithmes de recherche
 
-BFS, DFS, Dijkstra, A*, métaheuristiques (recuit simulé, essaims), CSP. Point d'entrée idéal pour débutants.
-
-**Notebooks** : 19+ (3 parties : Foundations, CSP, Advanced) · **Kernels** : python3, .net-csharp · **GPU** : non
+BFS, DFS, A*, métaheuristiques et satisfaction de contraintes, notamment en Python, C# et Rust.
 :::
 
 ::: {.series-card}
 ### [Sudoku](Sudoku/README.md) — Résolution multi-paradigme
 
-Un seul problème, plusieurs approches : backtracking, propagation de contraintes, recherche locale, ILP/Z3.
-
-**Notebooks** : 15+ · **Kernels** : python3, .net-csharp · **GPU** : non
+Un problème, plusieurs approches : backtracking, propagation de contraintes, recherche locale et solveurs déclaratifs, avec des carnets Python, C#, Rust et Lean.
 :::
 
 ::: {.series-card}
-### [ML](ML/README.md) — Machine Learning (.NET ML.NET)
+### [ML](ML/README.md) — Apprentissage automatique
 
-Classification, régression, clustering, séries temporelles, ML.NET tutorials.
-
-**Notebooks** : 9+ · **Kernels** : .net-csharp · **GPU** : non
+Classification, régression, apprentissage profond et séries temporelles en Python et C#, ainsi que des carnets Rust.
 :::
 
 ::: {.series-card}
-### [RL](ML/ApprentissageParRenforcement/README.md) — Reinforcement Learning
+### [Apprentissage par renforcement](ML/ApprentissageParRenforcement/README.md)
 
-PPO, DQN, Stable Baselines3, Decision Transformer, LSTM-RL, mamba, PatchTST, iTransformer.
-
-**Notebooks** : 7+ · **Kernels** : python3 · **GPU** : recommandé (entraînement)
+PPO, DQN, Stable Baselines3, Decision Transformer, LSTM-RL, mamba, PatchTST et iTransformer. Les besoins de calcul, notamment pour l'entraînement, dépendent du carnet.
 :::
 
 ::: {.series-card}
-### [GameTheory](GameTheory/README.md) — Théorie des jeux + Lean
+### [GameTheory](GameTheory/README.md) — Théorie des jeux
 
-Jeux combinatoires, équilibre de Nash, théorème de Folk, choix social (Arrow, Sen), preuves formelles Lean.
-
-**Notebooks** : 6+ (GT-1 à GT-6 + variantes) · **Kernels** : python3, .net-csharp, lean4 · **GPU** : non
+Jeux combinatoires, équilibres, jeux répétés et choix social, avec simulation en Python, C# ou Rust et preuves Lean.
 :::
 
 ::: {.series-card}
 ### [GenAI](GenAI/README.md) — IA générative multimodale
 
-Image (Stable Diffusion, FLUX, Qwen-VL), audio (Whisper, music), texte (transformers, agents), vibe-coding. Sous-séries : SemanticKernel, FallacyDetection (détection de sophismes via Qwen FT + SAE, EPIC #10355).
-
-**Notebooks** : 60+ · **Kernels** : python3 · **GPU** : OBLIGATOIRE (RTX 3090+)
+Image (Stable Diffusion, FLUX, Qwen-VL), audio (Whisper), texte, agents et vibe-coding ; les sous-séries comprennent SemanticKernel et FallacyDetection. Certains exemples utilisent une API ou un serveur distant, tandis que l'exécution locale de modèles peut nécessiter un GPU. Consulter les prérequis de chaque sous-série.
 :::
 
 ::: {.series-card}
-### [Probas](Probas/README.md) — Probabilités & décision
+### [Probas](Probas/README.md) — Probabilités et décision
 
-Infer.NET (modèles graphiques), PyMC (MCMC, NUTS, ArviZ), Decision Theory (EVPI, EVPII), théorie de la décision bayésienne.
-
-**Notebooks** : 25+ · **Kernels** : .net-csharp (Infer), python3 (PyMC) · **GPU** : non
+Modèles graphiques avec Infer.NET, inférence avec PyMC et théorie de la décision, accompagnés de preuves Lean.
 :::
 
 ::: {.series-card}
 ### [SymbolicAI](SymbolicAI/README.md) — Raisonnement formel
 
-Lean 4 (preuves formelles), Tweety (argumentation), SemanticWeb (RDF, OWL), Planning (OR-tools), SmartContract (Solidity).
+Preuves Lean, argumentation Tweety, Web sémantique et planification.
+:::
 
-**Notebooks** : 30+ · **Kernels** : lean4, .net-csharp, python3 · **GPU** : non
+::: {.series-card}
+### [SciencesCalcul](SciencesCalcul/index.qmd) — Sciences du calcul
+
+Mathématiques, physique et informatique : des modèles et expériences numériques aux preuves formelles.
+:::
+
+::: {.series-card}
+### [NLP](NLP/README.md) — Traitement automatique des langues
+
+Modèles et méthodes pour analyser le langage naturel, avec des exemples exécutables.
 :::
 
 ::: {.series-card}
 ### [QuantConnect](QuantConnect/README.md) — Trading algorithmique
 
-50+ stratégies (Alpha, Momentum, Trend-Following, Options, Mean-Reversion), 27 notebooks, backtest Sharpe/CAGR/MaxDD.
-
-**Notebooks** : 27 + 50 stratégies · **Kernels** : python3 · **GPU** : non (QC Cloud)
+Stratégies et backtests, avec leurs mesures de performance et les prérequis propres à QuantConnect.
 :::
 
 ::: {.series-card}
 ### [CaseStudies](CaseStudies/README.md) — Études de cas transverses
 
-Diagnostic médical, oncology planning, Barbie-Schreck, Fort-Boyard, Recipe-Maker, SmartGrid.
-
-**Notebooks** : 6+ · **Kernels** : variable · **GPU** : variable
+Des problèmes applicatifs abordés avec plusieurs techniques d'IA. Les environnements nécessaires varient selon le cas.
 :::
 
 ::: {.series-card}
-### [IIT](IIT/README.md) — Integrated Information Theory
+### [IIT](IIT/README.md) — Théorie de l'information intégrée
 
-PyPhi, φ (phi) computation, causal analysis, théorème de Tononi.
-
-**Notebooks** : 4+ · **Kernels** : python3 · **GPU** : non
+Mesures d'information intégrée, analyse causale et modèles expérimentaux.
 :::
 
-## Cross-series
+## Séries transverses
 
-[`cross-series/`](cross-series/README.md) — notebooks transverses (multi-séries) : agents de coordination, IPC, validation inter-langages.
+[`cross-series/`](cross-series/README.md) rassemble des notebooks à la croisée de plusieurs domaines, notamment autour des agents et de l'interopérabilité.

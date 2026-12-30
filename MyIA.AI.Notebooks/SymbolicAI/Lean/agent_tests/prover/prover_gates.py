@@ -10,6 +10,7 @@ appellent (le multi-agent et l'autonome) :
 * l'echeance qui garde une preuve verrouillee (_deadline_keeps_latched_proof) ;
 * le verdict de preuve re-derive de l'organe, jamais du message d'agent
   (_proof_verdict_from_organ) ;
+* l'arret du flot multi-agent a zero sorry (zero_sorry_reached, passe 36) ;
 * le triage a trois etats de la re-verification (_ReverifyUnknown,
   decide_reverify_leg, reverify_leg_verdict) ;
 * les refus de tete : sorry honnete, sorry en enonce, corps de definition,
@@ -356,6 +357,36 @@ def _proof_verdict_from_organ(agent_flow_claim: bool,
 
 
 # ---------------------------------------------------------------------------
+# Passe 36 (#1453) : l'arret a zero sorry du flot multi-agent
+# ---------------------------------------------------------------------------
+
+
+def zero_sorry_reached(tactic_tools, state) -> bool:
+    """Passe 36 (#1453) : une compilation de la session a-t-elle deja rendu
+    zero sorry ?
+
+    Un seul verrou, deux lectures : ``TacticTools._zero_sorry_reached`` (pose
+    par ``_record_sorry_count``, site unique de capture de ``compile()`` et
+    des controles de compilation des editions) et son miroir sur l'etat
+    partage, ``ProofState.zero_sorry_reached``. Lecture par ``getattr`` : le
+    noeud de verification du flot est construit avec ou sans outils de
+    tactic, et un objet absent n'est jamais une raison de tomber.
+
+    Decision pure : le module dit si la condition est remplie, il n'arrete
+    rien. L'orchestration (le noeud de verification, seule arete sortante du
+    noeud Tactic) rend la main sur ce verdict, a l'entree du noeud, avant
+    tout routage. Le verdict de la SESSION reste aux portes de fin de session
+    (compilation finale, FX-13, integrite, axiomes) : l'arret termine la
+    boucle, il ne prouve rien par lui-meme. Dans la trace de la passe 36
+    (Panel.lean L88, 2026-12-27), le run a poursuivi quatre tours Tactic de
+    plus sur un fichier deja complet, jusqu'au plafond delta0.
+    """
+    if bool(getattr(tactic_tools, "_zero_sorry_reached", False)):
+        return True
+    return bool(getattr(state, "zero_sorry_reached", False))
+
+
+# ---------------------------------------------------------------------------
 # Le triage a trois etats de la re-verification
 # ---------------------------------------------------------------------------
 
@@ -379,18 +410,23 @@ class _ReverifyUnknown:
     etat testent isinstance(rv, _ReverifyUnknown).
     """
 
-    __slots__ = ("reason", "timeout_s")
+    __slots__ = ("reason", "timeout_s", "detail")
 
-    def __init__(self, reason: str, timeout_s=None):
+    def __init__(self, reason: str, timeout_s=None, detail=None):
         self.reason = reason
         self.timeout_s = timeout_s
+        # #35514 : la raison d'admission de l'organe (``organ_refused_reason``)
+        # quand un refus l'a produite ; ``None`` quand elle n'a pas ete
+        # capturee -- le message final le dit explicitement au lieu de la
+        # perdre silencieusement.
+        self.detail = detail
 
     def __bool__(self) -> bool:
         return False
 
     def __repr__(self) -> str:
         return (f"_ReverifyUnknown(reason={self.reason!r}, "
-                f"timeout_s={self.timeout_s!r})")
+                f"timeout_s={self.timeout_s!r}, detail={self.detail!r})")
 
 
 #: Jambe « la re-verification confirme : on preserve ».

@@ -329,7 +329,10 @@ def _reverify_compiles_clean(filepath: str, tactic_tools) -> bool | _ReverifyUnk
         print(f"  RE-VERIFY crashed: {_e} — conservatively revert (do NOT preserve).")
         return False
     if rv.get("organ_refused"):
-        return _ReverifyUnknown("organ_refused", None)
+        # #35514 : la raison d'admission de l'organe voyage avec l'etat
+        # INCONNU jusqu'au message final, au lieu d'etre jettee ici.
+        return _ReverifyUnknown("organ_refused", None,
+                                detail=rv.get("organ_refused_reason"))
     if rv.get("wall_clock_timeout"):
         # Checked BEFORE the error parse: on a verdict-less timeout the raw
         # output parses to 0 errors, which historically fell through to the
@@ -540,18 +543,28 @@ def _archive_and_restore_unknown(trace, filepath: str, original_content: str,
 
 
 def _unknown_outcome_message(patch, restored, timeout_s,
-                             reason: str = "wall_clock_timeout") -> str:
+                             reason: str = "wall_clock_timeout",
+                             detail=None) -> str:
     """#18432: the citable UNKNOWN verdict (stdout + trace event).
 
     ``reason`` is carried through from the tri-state: a second route reaches
     UNKNOWN without any timeout (#1453), and a message that hard-wires
     ``wall_clock_timeout`` would misreport it.
+
+    #35514: for ``organ_refused``, ``detail`` carries the organ's admission
+    reason (``organ_refused_reason``) so the next table does not lose the
+    cause; when it was not captured, the message says so explicitly instead
+    of silently dropping it.
     """
     if reason == "organ_refused":
         suffix = (f"Original restored; candidate archived as scaffold patch: {patch}"
                   if restored else "NO verified archive possible — RESTORE SKIPPED; "
                   "the UNVERIFIED candidate stays on disk; success cannot fire.")
-        return f"FINAL VERIFY ORGAN_REFUSED: no build was run. {suffix}"
+        if detail:
+            return (f"FINAL VERIFY ORGAN_REFUSED: no build was run. "
+                    f"Admission refused by the organ: {detail}. {suffix}")
+        return (f"FINAL VERIFY ORGAN_REFUSED: no build was run. "
+                f"Admission reason not captured. {suffix}")
     if reason == "wall_clock_timeout":
         what = f"wall_clock_timeout, timeout_s={timeout_s}"
     else:
@@ -572,7 +585,7 @@ def _unknown_outcome_message(patch, restored, timeout_s,
 def _apply_refusal_leg(trace, filepath: str, original_content: str,
                        patch_name: str, reason: str,
                        pending_regression: bool,
-                       timeout_s=None) -> dict:
+                       timeout_s=None, detail=None) -> dict:
     """#1453 iteration-2 write-guard, applied to a REFUSED final verify.
 
     ``_archive_and_restore_unknown`` restores the original only when the
@@ -594,7 +607,8 @@ def _apply_refusal_leg(trace, filepath: str, original_content: str,
             Path(filepath).write_text(original_content, encoding="utf-8")
             restored = True
         regressed = True
-    msg = _unknown_outcome_message(out["patch"], restored, timeout_s, reason=reason)
+    msg = _unknown_outcome_message(out["patch"], restored, timeout_s,
+                                   reason=reason, detail=detail)
     print(f"  {msg}")
     _trace_verdict_safe(trace, msg)
     return {"patch": out["patch"], "restored": restored, "regressed": regressed,
@@ -637,7 +651,8 @@ def _consume_reverify_tri_state(filepath: str, tactic_tools, trace,
             _rv_state.timeout_s, reason=_rv_state.reason)
         _msg = _unknown_outcome_message(out["patch"], out["restored"],
                                         _rv_state.timeout_s,
-                                        reason=_rv_state.reason)
+                                        reason=_rv_state.reason,
+                                        detail=_rv_state.detail)
         print(f"  {_msg}")
         _trace_verdict_safe(trace, _msg)
         tactic_tools._best_content = None
@@ -666,7 +681,8 @@ def _consume_autonomous_final_unknown(trace, filepath: str,
                                       original_file_content: str,
                                       original_sorry_count: int,
                                       demo_name: str, provider: str,
-                                      timeout_s, reason="wall_clock_timeout") -> dict:
+                                      timeout_s, reason="wall_clock_timeout",
+                                      detail=None) -> dict:
     """#18432: autonomous final-verify UNKNOWN leg — same archive-then-restore
     contract as ``_consume_reverify_tri_state`` (verified archive first;
     restore skipped, candidate kept, if archiving is impossible).
@@ -675,7 +691,8 @@ def _consume_autonomous_final_unknown(trace, filepath: str,
     out = _archive_and_restore_unknown(
         trace, filepath, original_file_content,
         f"auto_{demo_name}_{provider}_reverify_unknown.patch", timeout_s, reason=reason)
-    _msg = _unknown_outcome_message(out["patch"], out["restored"], timeout_s, reason=reason)
+    _msg = _unknown_outcome_message(out["patch"], out["restored"], timeout_s,
+                                    reason=reason, detail=detail)
     print(f"  {_msg}", flush=True)
     _trace_verdict_safe(trace, _msg)
     return {"patch": out["patch"], "restored": out["restored"],
@@ -1206,7 +1223,8 @@ class MultiAgentSorryProver:
                     f"multi_{demo['name']}_{self.provider}_reverify_unknown.patch",
                     reason="organ_refused",
                     pending_regression=_pending_regression,
-                    timeout_s=None)
+                    timeout_s=None,
+                    detail=final_verify.get("organ_refused_reason"))
                 tactic_tools._best_content = None
                 tactic_tools._best_sorry_count = original_sorry_count
                 final_build_ok = False
@@ -1572,7 +1590,9 @@ class MultiAgentSorryProver:
             "freeze_loop_escalations": getattr(state, "freeze_loop_escalations", 0),
             # FX-12 (#6790 pathology 3): count of build-verified *structural*
             # edits (file_replace_lines / file_insert_lines whose build_check
-            # passed). Distinct from ``structural_progress`` (a boolean
+            # passed; since passe 36 (#1453) also a file_replace_sorry whose
+            # build check passed and lowered the sorry count). Distinct from
+            # ``structural_progress`` (a boolean
             # success-gate decision) and from ``iterations``/``attempts``
             # (tactic-submission turns): a run that aborted after 1 build-
             # verified structural edit reports ``iterations=0 / attempts=0
@@ -2407,6 +2427,7 @@ class AutonomousProver:
                     verify_result.get("timeout_s"),
                     reason=("organ_refused" if verify_result.get("organ_refused")
                             else "wall_clock_timeout"),
+                    detail=verify_result.get("organ_refused_reason"),
                 )
                 reverify_unknown = True
                 reverify_patch = _r["patch"]
@@ -2630,7 +2651,9 @@ class AutonomousProver:
             "freeze_loop_escalations": getattr(state, "freeze_loop_escalations", 0),
             # FX-12 (#6790 pathology 3): count of build-verified *structural*
             # edits (file_replace_lines / file_insert_lines whose build_check
-            # passed). Distinct from ``structural_progress`` (boolean success
+            # passed; since passe 36 (#1453) also a file_replace_sorry whose
+            # build check passed and lowered the sorry count). Distinct from
+            # ``structural_progress`` (boolean success
             # gate) and ``iterations``/``attempts`` (tactic-submission turns):
             # a run that aborted after a build-verified structural edit reports
             # ``iterations=0 / attempts=0 / structural_progress=False`` yet
