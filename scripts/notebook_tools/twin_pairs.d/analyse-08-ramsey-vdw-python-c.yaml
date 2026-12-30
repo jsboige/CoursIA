@@ -2,6 +2,8 @@
   family: SciencesCalcul/Mathematiques/Analyse
   python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-08-Ramsey-VdW-Python.ipynb
   csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-08-Ramsey-VdW-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-08-Ramsey-VdW-Rust.ipynb
   parity_level: native-both
   known_differences:
     - "Enregistrement de livraison (myia-po-2028:claudish, harnais nb_coder stages 0-5) : portage C# de ANALYSE-08-Ramsey-VdW-Python.ipynb. Execution reelle sur kernel .net-csharp : 11 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957)."
+    - "2026-12-30 (myia-po-2026:CoursIA, #29533 tranche Analyse) : cote Rust rattache a la fiche existante apres le deplacement de la sous-serie vers SciencesCalcul/Mathematiques/Analyse/ -- le portage ANALYSE-08-Ramsey-VdW-Rust.ipynb (cree hors de cette lane, avant la tranche) y a suivi son jumeau Python et n'avait jamais ete declare par la cle rust : il reprend le plan de 30 cellules du jumeau (11 de code, 0 erreur sous evcxr ; aucune crate declaree), et le texte de ses sorties est identique a celui du cote Python sur les 11 cellules de code, lignes vides pres (46 lignes non vides) ; 11 mesures de conformite differentielle dans rust_conformance.d/analyse-08-ramsey-vdw.yaml."

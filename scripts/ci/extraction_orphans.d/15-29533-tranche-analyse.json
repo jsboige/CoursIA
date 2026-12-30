@@ -1,5 +1,10 @@
 {
-  "excluded_files": [],
+  "excluded_files": [
+    {
+      "path": "scripts/coordination/origami_aveugle_32606.json",
+      "reason": "#29533 tranche Analyse : echantillon d'aveugle FIGE du pli 1 de l'Origami (#35502, livre par #35505 le 2026-12-29, arrive sur main apres le deplacement de la sous-serie du 2026-12-28). Son corpus capture, a la date du 2026-12-29 (meta.date), le corps de 62 dossiers d'issue/PR, tronque a 4000 caracteres (meta.corps_tronque) : un chemin y est l'ETAT DATE du corps capture, pas une reference vivante -- le reecrire vers SciencesCalcul/Mathematiques/Analyse/ falsifierait la capture. Le fichier est scelle : scripts/coordination/origami_famille.py (ligne 174) refuse une capture dont l'empreinte reconstituee differe de meta.aveugle_empreinte, valeur que scripts/tests/test_origami_famille.py (ligne 338) epingle a la constante EMPREINTE_AVEUGLE. Il n'est donc un consommateur vivant d'AUCUN chemin : exemption par chemin exact. Faux positif mesure sur la PR #35433 (forme path, 3 occurrences, 2 jetons : ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb et ANALYSE-06-Sensibilite-2026-Lean-CSharp.ipynb sous SymbolicAI/Lean/Analyse/)."
+    }
+  ],
   "generic_mentions": [
     {
       "consumer": "docs/ledgers/12204-ict-chantier-1-a11.md",
