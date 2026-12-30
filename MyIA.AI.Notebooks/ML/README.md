@@ -4,9 +4,9 @@ pagetitle: "Machine learning — données, modèles et agents"
 
 <!-- CATALOG-STATUS
 series: ML
-pedagogical_count: 296
-breakdown: DataScienceWithAgents=105, ApprentissageParRenforcement=74, ApprentissageSymbolique=33, ML.Net=31, Vision=20, OrchestrationAgents=14, PythonDonnees=12, AgentsDonnees=7
-maturity: BETA=284, ALPHA=8, DRAFT=4
+pedagogical_count: 301
+breakdown: ApprentissageParRenforcement=72, DataScienceWithAgents=69, ApprentissageProfond=40, ApprentissageSymbolique=34, ML.Net=31, Vision=20, OrchestrationAgents=14, PythonDonnees=14, AgentsDonnees=7
+maturity: BETA=291, ALPHA=7, DRAFT=3
 -->
 
 [↑ Parcours de notebooks](../README.md) · [Cours et supports sur l'apprentissage](../../slides/06-apprentissage/)
@@ -135,7 +135,7 @@ Les carnets lettrés ne sont pas des étapes : chacun approfondit un palier et s
 - [4.2b](Vision/CV-02b-Lean-GradientFlow-Vanishing-Lean.ipynb) : l'évanouissement du gradient formalisé en Lean.
 - [4.4b](Vision/CV-04b-Detection-AnchorFree-From-Scratch-Python.ipynb) et [4.4c](Vision/CV-04c-Detection-FocalLoss-From-Scratch-Python.ipynb) : la détection sans anchors et la focal loss, écrites à la main.
 - [4.5b](Vision/CV-05b-Detection-SOTA-Ultralytics-Python.ipynb), [4.5c](Vision/CV-05c-YOLOv5-Bench-Ultralytics-Python.ipynb) et [4.5d](Vision/CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb) : les détecteurs d'`ultralytics`, un banc YOLOv5, puis LibreYOLO.
-- [4.6b](Vision/4.6b-Detection-Adversarial-Camouflage.ipynb) et [4.6c](Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb) : le camouflage adversarial, puis un vêtement « dazzle » obtenu par transfert de style.
+- [4.6b](Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb) et [4.6c](Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb) : le camouflage adversarial, puis un vêtement « dazzle » obtenu par transfert de style.
 
 ### Autour des ondelettes (05)
 

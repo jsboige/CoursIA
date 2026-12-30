@@ -20,6 +20,9 @@
 #   - c18: figure côté Python, aucune ligne chiffrée à comparer
 #   - c20: figure côté Python, 9 ligne(s) de son texte mesurée(s), 1 absente(s) ou différente(s) côté Rust : « raie 50 Hz -- notch spectral : 6.4e-16 »
 # Corrigé à la main le 25/12 : le résidu de la cellule 16 est du bruit machine (e-16), borné et non comparé chiffre à chiffre.
+# Corrigé à la main le 29/12 (PR #35435) : trois cellules markdown « Lecture du résultat »
+# ajoutées côté C# (nouveaux index 2, 5, 19) ; les cellules C# comparées 11 et 20
+# sont relues en 13 et 23 (Python et Rust inchangés).
 - name: "SignalProcessing-02-Convolution-Et-Filtrage"
   family: "SciencesCalcul/Informatique/SignalProcessing"
   python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-02-Convolution-Et-Filtrage-Python.ipynb
@@ -40,7 +43,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          cell: 11
+          cell: 13
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c11_fir_passe_bas_moyenne_glissante_l_11
@@ -57,7 +60,7 @@
           pattern: "(?m:^FIR\\ passe\\-bas\\ \\(moyenne\\ glissante\\ L=11\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 11
+          cell: 13
           pattern: "(?m:^FIR\\ passe\\-bas\\ \\(moyenne\\ glissante\\ L=11\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c11_iir_passe_bas_1er_ordre_a_0_2
@@ -74,7 +77,7 @@
           pattern: "(?m:^IIR\\ passe\\-bas\\ 1er\\ ordre\\ \\(a=0\\.2\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 11
+          cell: 13
           pattern: "(?m:^IIR\\ passe\\-bas\\ 1er\\ ordre\\ \\(a=0\\.2\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c16_residu
@@ -121,7 +124,7 @@
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(raie\\ 50\\ Hz\\ \\-\\-\\ mesure\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ 0\\.800)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
-          cell: 20
+          cell: 23
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(raie\\ 50\\ Hz\\ \\-\\-\\ mesure\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ 0\\.800)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c20_fig2
@@ -153,7 +156,7 @@
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\|H\\(\\ 1\\ Hz\\)\\|\\ =\\ 0\\.999)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
-          cell: 20
+          cell: 23
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\|H\\(\\ 1\\ Hz\\)\\|\\ =\\ 0\\.999)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c20_fig5
@@ -170,7 +173,7 @@
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\|H\\(10\\ Hz\\)\\|\\ =\\ 0\\.936)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
-          cell: 20
+          cell: 23
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\|H\\(10\\ Hz\\)\\|\\ =\\ 0\\.936)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c20_fig6
@@ -187,7 +190,7 @@
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\|H\\(20\\ Hz\\)\\|\\ =\\ 0\\.759)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
-          cell: 20
+          cell: 23
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\|H\\(20\\ Hz\\)\\|\\ =\\ 0\\.759)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c20_fig7
@@ -204,7 +207,7 @@
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\|H\\(30\\ Hz\\)\\|\\ =\\ 0\\.508)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
-          cell: 20
+          cell: 23
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\|H\\(30\\ Hz\\)\\|\\ =\\ 0\\.508)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c20_fig8
@@ -221,7 +224,7 @@
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\|H\\(40\\ Hz\\)\\|\\ =\\ 0\\.236)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
-          cell: 20
+          cell: 23
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(\\|H\\(40\\ Hz\\)\\|\\ =\\ 0\\.236)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c20_fig9
@@ -238,7 +241,7 @@
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Energie\\ 0,5\\-40\\ Hz\\ conservee\\ \\-\\-\\ notch\\ spectral\\ :\\ 100\\.00\\ %)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
-          cell: 20
+          cell: 23
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Energie\\ 0,5\\-40\\ Hz\\ conservee\\ \\-\\-\\ notch\\ spectral\\ :\\ 100\\.00\\ %)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c20_fig10

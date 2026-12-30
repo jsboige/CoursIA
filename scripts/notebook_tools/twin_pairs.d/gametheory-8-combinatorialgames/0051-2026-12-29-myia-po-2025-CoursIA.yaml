@@ -1,0 +1,14 @@
+date: '2026-12-29'
+by: myia-po-2025:CoursIA
+python_sha: c9be4c87d696d3237f554bd38775c970f129c98a
+csharp_sha: 9e201d90ac474c090936c5483de1de6c21d79e45
+content_python_sha: 43077a879338dfaf4de516d12dfbd14e6bc32cfbf13d2bd0ac4b61ced9006bb0
+content_csharp_sha: b6bff088d34cc6cf1ad3cd02b11758191dc619ae9656123d0e34ddc4917b5018
+reason: '#35169 : apres fusion de origin/main (a5b49a83b27c) dans la branche, les
+  deux cotes sont pris sur le resultat de la fusion. Mesure sur les JSON parses (base
+  = attestation 0050) : cote Python 41 cellules, 2 cellules markdown differentes (remplacement
+  du chemin prive par la reference publique), 0 cellule de code, 0 sortie, 0 execution_count
+  deplace ; cote C# 33 cellules, 2 cellules markdown differentes, 0 cellule de code,
+  0 sortie, 0 execution_count deplace. Parite semantique inchangee : le contenu des
+  cellules de code est byte-identique a l''attestation precedente.'
+audit_kind: manual
