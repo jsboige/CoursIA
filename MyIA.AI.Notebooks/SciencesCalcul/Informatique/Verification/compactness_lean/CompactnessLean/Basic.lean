@@ -17,7 +17,7 @@ propriété second-ordre « l'ensemble est fini ».
 C'est exactement ce que la compacité du premier ordre ne voit pas : la
 finitude n'est pas une phrase du premier ordre. Le module ne suppose aucun
 axiome au-delà des classiques de Lean (`propext`, `Classical.choice`,
-`Quot.sound`) : `#print axioms` le vérifie dans le carnet Lean-49.
+`Quot.sound`) : `#print axioms` le vérifie dans le carnet VERIF-09.
 
 On exprime « au moins `n` éléments » par l'existence d'une injection
 `Fin n ↪ α` : c'est la forme que prendrait la phrase du premier ordre

@@ -32,7 +32,7 @@ réels standard dans `ℝ*`.
 
 Le module ne suppose aucun axiome au-delà des classiques de Lean
 (`propext`, `Classical.choice`, `Quot.sound`) : `#print axioms` le vérifie
-dans le carnet Lean-49.
+dans le carnet VERIF-09.
 -/
 
 /-- Les réels sont archimédiens : pour tout `x > 0`, il existe un entier

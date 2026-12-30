@@ -590,7 +590,7 @@ project:
     - "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/prover/session_state/reference_docs/stable_marriage/upstream/README.md"
     - "MyIA.AI.Notebooks/SymbolicAI/Lean/calibration_lean/README.md"
     - "MyIA.AI.Notebooks/SymbolicAI/Lean/combinators_lean/README.md"
-    - "MyIA.AI.Notebooks/SymbolicAI/Lean/compactness_lean/README.md"
+    - "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/compactness_lean/README.md"
     - "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean/README.md"
     - "MyIA.AI.Notebooks/SymbolicAI/Lean/differential_poincare_lean/README.md"
     - "MyIA.AI.Notebooks/SymbolicAI/Lean/examples/README.md"
