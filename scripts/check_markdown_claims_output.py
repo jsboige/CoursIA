@@ -1935,6 +1935,15 @@ def _is_structural_pointer(prose: str, match_pos: int, match_end: int) -> bool:
     segment qui les separe ne peut etre qu'un qualificatif et une liste de
     nombres.
     """
+    # #35359 : controle negatif. La numerotation des objets d'un document
+    # commence a 1 : un decimal de partie entiere nulle (« la probabilite de
+    # la branche ouverte 0.72 ») ou un decimal a virgule (« 0,72 ») est une
+    # valeur mesuree, jamais un renvoi. Meme regle que celle du predicat
+    # `_is_section_reference` (#35704, PR #35724) : les deux predicats
+    # partagent la meme frontiere.
+    token = prose[match_pos:match_end]
+    if re.match(r"^\d*,\d", token) or re.match(r"^0\.\d", token):
+        return False
     p_start, p_end = _prose_paragraph(prose, match_pos, match_end)
     paragraph = prose[p_start:p_end]
     if not paragraph:
