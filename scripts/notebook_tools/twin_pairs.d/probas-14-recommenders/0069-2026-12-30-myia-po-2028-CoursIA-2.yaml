@@ -1,0 +1,9 @@
+date: '2026-12-30'
+by: myia-po-2028:CoursIA-2
+python_sha: 461f64e95882e7edda01d2039fa1a0e924bed562
+csharp_sha: 3b2f228f3e8c95186387a1227562cfd6b04275c7
+content_python_sha: 845ebfd76433e5a660a3571610e639738ec3a51b291b5a742119c51f9800f22c
+content_csharp_sha: 07274dcd042269a295d59b05753d88700db9005b0a440974a26359d90f17a7d0
+reason: 'Rebaseline: fix #load in Infer-14 CSharp cell 4 (commit 8d901f8b65); source-only
+  change, outputs unchanged'
+audit_kind: manual
