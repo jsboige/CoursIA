@@ -1,0 +1,259 @@
+{
+  "schema_version": 1,
+  "series": "SciencesCalcul",
+  "hierarchy": ["series", "subseries", "notebook", "example", "exercise"],
+  "notebooks": [
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Rust.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-CSharp.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-04-Indiscernabilite-Spin-Statistique-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-05-Energie-Hamiltonien-Premiere-Puissance-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-06-Integrale-Chemin-Somme-Finie-Enregistrements-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-07-Fonction-Wigner-Signe-N-Corps-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-08-Corollaires-Quantique-Racines-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-09-Coordonnee-Ordre-Chaine-Serie-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-11-Groupe-Lorentz-Signature-Un-Contre-Trois-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-12-Boosts-Et-L-Unite-Une-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-13-Spin-Helicite-Groupe-Spin-C-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-14-P-C-T-Et-CPT-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-15-Theoreme-D-Ordre-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-04-Points-Spineurs-Twisteurs-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb",
+    "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb"
+  ],
+  "notebook_tree": [
+    {"level": "series", "path": "SciencesCalcul", "decimal_path": "1", "depth": 0, "label_fr": "Sciences du calcul"},
+    {"level": "subseries", "path": "SciencesCalcul/Chaines", "decimal_path": "1.1", "depth": 1, "label_fr": "Physique : chaînes"},
+    {"level": "notebook", "path": "SciencesCalcul/Chaines/01", "decimal_path": "1.1.1", "depth": 2, "label_fr": "Axiome et intrication", "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Python.ipynb"},
+    {"level": "notebook", "path": "SciencesCalcul/Chaines/01-csharp", "decimal_path": "1.1.18", "depth": 2, "label_fr": "Axiome et intrication — C#", "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-CSharp.ipynb"},
+    {"level": "notebook", "path": "SciencesCalcul/Chaines/01-rust", "decimal_path": "1.1.19", "depth": 2, "label_fr": "Axiome et intrication — Rust", "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Rust.ipynb"},
+    {"level": "notebook", "path": "SciencesCalcul/Chaines/02", "decimal_path": "1.1.2", "depth": 2, "label_fr": "Born et unitarité", "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-Python.ipynb"},
+    {"level": "notebook", "path": "SciencesCalcul/Chaines/02-csharp", "decimal_path": "1.1.20", "depth": 2, "label_fr": "Born et unitarité — C#", "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-CSharp.ipynb"},
+    {"level": "notebook", "path": "SciencesCalcul/Chaines/03", "decimal_path": "1.1.3", "depth": 2, "label_fr": "Mesure et POVM", "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-Python.ipynb"},
+    {"level": "notebook", "path": "SciencesCalcul/Chaines/03-csharp", "decimal_path": "1.1.21", "depth": 2, "label_fr": "Mesure et POVM — C#", "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-CSharp.ipynb"},
+    {"level": "notebook", "path": "SciencesCalcul/Chaines/04", "decimal_path": "1.1.4", "depth": 2, "label_fr": "Indiscernabilité et échange", "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-04-Indiscernabilite-Spin-Statistique-Python.ipynb"},
+    {"level": "notebook", "path": "SciencesCalcul/Chaines/05", "decimal_path": "1.1.5", "depth": 2, "label_fr": "Énergie et première puissance", "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-05-Energie-Hamiltonien-Premiere-Puissance-Python.ipynb"},
+    {"level": "notebook", "path": "SciencesCalcul/Chaines/06", "decimal_path": "1.1.6", "depth": 2, "label_fr": "Somme finie d'enregistrements", "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-06-Integrale-Chemin-Somme-Finie-Enregistrements-Python.ipynb"},
+    {"level": "notebook", "path": "SciencesCalcul/Chaines/07", "decimal_path": "1.1.7", "depth": 2, "label_fr": "Wigner et signe à N corps", "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-07-Fonction-Wigner-Signe-N-Corps-Python.ipynb"},
+    {"level": "notebook", "path": "SciencesCalcul/Chaines/08", "decimal_path": "1.1.8", "depth": 2, "label_fr": "Corollaires quantiques", "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-08-Corollaires-Quantique-Racines-Python.ipynb"},
+    {"level": "notebook", "path": "SciencesCalcul/Chaines/09", "decimal_path": "1.1.9", "depth": 2, "label_fr": "Coordonnée d'ordre", "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-09-Coordonnee-Ordre-Chaine-Serie-Python.ipynb"},
+    {"level": "notebook", "path": "SciencesCalcul/Chaines/10", "decimal_path": "1.1.10", "depth": 2, "label_fr": "Groupe des rotations", "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-Python.ipynb"},
+    {"level": "notebook", "path": "SciencesCalcul/Chaines/11", "decimal_path": "1.1.11", "depth": 2, "label_fr": "Lorentz et signature", "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-11-Groupe-Lorentz-Signature-Un-Contre-Trois-Python.ipynb"},
+    {"level": "notebook", "path": "SciencesCalcul/Chaines/12", "decimal_path": "1.1.12", "depth": 2, "label_fr": "Boosts et unité", "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-12-Boosts-Et-L-Unite-Une-Python.ipynb"},
+    {"level": "notebook", "path": "SciencesCalcul/Chaines/13", "decimal_path": "1.1.13", "depth": 2, "label_fr": "Spin et groupe spin-c", "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-13-Spin-Helicite-Groupe-Spin-C-Python.ipynb"},
+    {"level": "notebook", "path": "SciencesCalcul/Chaines/14", "decimal_path": "1.1.14", "depth": 2, "label_fr": "Symétries discrètes", "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-14-P-C-T-Et-CPT-Python.ipynb"},
+    {"level": "notebook", "path": "SciencesCalcul/Chaines/15", "decimal_path": "1.1.15", "depth": 2, "label_fr": "Paramètre d'ordre", "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-15-Theoreme-D-Ordre-Python.ipynb"},
+    {"level": "notebook", "path": "SciencesCalcul/Chaines/16", "decimal_path": "1.1.16", "depth": 2, "label_fr": "Invariance de jauge et groupe de face", "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb"},
+    {"level": "notebook", "path": "SciencesCalcul/Chaines/17", "decimal_path": "1.1.17", "depth": 2, "label_fr": "Cône nul et quantification algébrique", "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb"},
+    {"level": "subseries", "path": "SciencesCalcul/Mathematiques", "decimal_path": "1.2", "depth": 1, "label_fr": "Mathématiques"},
+    {"level": "notebook", "path": "SciencesCalcul/Mathematiques/01", "decimal_path": "1.2.1", "depth": 2, "label_fr": "Résidu fractionnaire", "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb"},
+    {"level": "notebook", "path": "SciencesCalcul/Mathematiques/02", "decimal_path": "1.2.2", "depth": 2, "label_fr": "Série de Ramanujan pour pi", "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb"},
+    {"level": "subseries", "path": "SciencesCalcul/Jauge", "decimal_path": "1.3", "depth": 1, "label_fr": "Physique : jauge"},
+    {"level": "notebook", "path": "SciencesCalcul/Jauge/04", "decimal_path": "1.3.4", "depth": 2, "label_fr": "Points, spineurs et twisteurs", "repository_path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-04-Points-Spineurs-Twisteurs-Python.ipynb"}
+  ],
+  "concepts": [
+    {
+      "id": "99f0606f-4f4f-4c70-8a11-e9232d09a101",
+      "path": "sciencescalcul/paire-intriquee", "decimal_path": "1", "depth": 0,
+      "label_fr": "Paire maximalement intriquée", "label_en": "Maximally entangled pair",
+      "definition_fr": "Paire de systèmes dont l'état est maximalement intriqué sur leur support commun ; son emploi comme entrée du modèle est un axiome.",
+      "definition_en": "A pair of systems maximally entangled on their common support; its use as the model's starting point is an axiom.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Python.ipynb", "cell_id": "axiome"},
+        {"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-CSharp.ipynb", "cell_id": "axiome"},
+        {"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-01-Axiome-Intrication-Constante-Structure-Fine-Rust.ipynb", "cell_id": "cell-004"},
+        {"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-Python.ipynb", "cell_id": "paire-md"}
+      ], "prerequisites": []
+    },
+    {
+      "id": "99f0606f-4f4f-4c70-8a11-e9232d09a102",
+      "path": "sciencescalcul/envariance", "decimal_path": "2", "depth": 0,
+      "label_fr": "Envariance d'une paire", "label_en": "Envariance of a pair",
+      "definition_fr": "Pour la paire canonique et les bases appariées du carnet, l'action conjointe de U et de sa conjuguée laisse l'état invariant.",
+      "definition_en": "For the canonical pair and the paired bases used in the notebook, the joint action of U and its conjugate leaves the state invariant.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-Python.ipynb", "cell_id": "envariance-md"},
+        {"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-CSharp.ipynb", "cell_id": "9c4acb3e"}
+      ],
+      "prerequisites": ["99f0606f-4f4f-4c70-8a11-e9232d09a101"]
+    },
+    {
+      "id": "99f0606f-4f4f-4c70-8a11-e9232d09a103",
+      "path": "sciencescalcul/regle-de-born", "decimal_path": "3", "depth": 0,
+      "label_fr": "Règle de Born", "label_en": "Born rule",
+      "definition_fr": "Pour un état rho et un projecteur P, la probabilité est Tr(rho P) ; la dérivation présentée dans le carnet dépend des prémisses de son modèle.",
+      "definition_en": "For a state rho and a projector P, the probability is Tr(rho P); the derivation presented in the notebook depends on its model's premises.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-Python.ipynb", "cell_id": "born-md"},
+        {"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-02-Born-Unitarite-Incertitude-CSharp.ipynb", "cell_id": "3c70d508"}
+      ],
+      "prerequisites": ["99f0606f-4f4f-4c70-8a11-e9232d09a102"]
+    },
+    {
+      "id": "99f0606f-4f4f-4c70-8a11-e9232d09a104",
+      "path": "sciencescalcul/povm", "decimal_path": "4", "depth": 0,
+      "label_fr": "Mesure généralisée POVM", "label_en": "POVM measurement",
+      "definition_fr": "Une POVM est une famille d'effets positifs de somme identité ; la probabilité d'un effet E dans l'état rho est Tr(rho E).",
+      "definition_en": "A POVM is a family of positive effects summing to the identity; the probability of effect E in state rho is Tr(rho E).",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-Python.ipynb", "cell_id": "4e627330"},
+        {"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-CSharp.ipynb", "cell_id": "cell-012"}
+      ],
+      "prerequisites": ["99f0606f-4f4f-4c70-8a11-e9232d09a103"]
+    },
+    {
+      "id": "99f0606f-4f4f-4c70-8a11-e9232d09a105",
+      "path": "sciencescalcul/swap-intrication", "decimal_path": "5", "depth": 0,
+      "label_fr": "Échange d'intrication", "label_en": "Entanglement swapping",
+      "definition_fr": "Une mesure conjointe de deux systèmes centraux issus de paires intriquées peut produire un état intriqué entre les systèmes éloignés.",
+      "definition_en": "A joint measurement on two central systems from entangled pairs can produce an entangled state between the distant systems.",
+      "citations": [
+        {"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-Python.ipynb", "cell_id": "a046436e"},
+        {"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-03-Mesure-Lavage-POVM-CSharp.ipynb", "cell_id": "cell-009"}
+      ],
+      "prerequisites": ["99f0606f-4f4f-4c70-8a11-e9232d09a101"]
+    },
+    {
+      "id": "99f0606f-4f4f-4c70-8a11-e9232d09a106",
+      "path": "sciencescalcul/permutation-echange", "decimal_path": "6", "depth": 0,
+      "label_fr": "Permutation des étiquettes par échange", "label_en": "Exchange permutation of labels",
+      "definition_fr": "L'échange de deux sous-systèmes de dimension d permute leurs étiquettes produit en d(d-1)/2 transpositions ; son signe ne doit pas être confondu avec l'amplitude d'échange de l'état.",
+      "definition_en": "Exchanging two d-dimensional subsystems permutes their product labels in d(d-1)/2 transpositions; its sign must not be confused with the exchange amplitude of the state.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-04-Indiscernabilite-Spin-Statistique-Python.ipynb", "cell_id": "0b82a874"}],
+      "prerequisites": []
+    },
+    {
+      "id": "99f0606f-4f4f-4c70-8a11-e9232d09a107",
+      "path": "sciencescalcul/somme-premiere-puissance", "decimal_path": "7", "depth": 0,
+      "label_fr": "Somme à première puissance", "label_en": "First-power sum",
+      "definition_fr": "Dans le modèle cité, la somme à première puissance d'une toile est le produit de sa mesure et de son produit hub ; le carnet en vérifie un calcul arithmétique, non la règle physique.",
+      "definition_en": "In the cited model, the first-power sum of a web is the product of its measure and hub product; the notebook checks one arithmetic calculation, not the physical rule.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-05-Energie-Hamiltonien-Premiere-Puissance-Python.ipynb", "cell_id": "0f7f67ab"}],
+      "prerequisites": []
+    },
+    {
+      "id": "99f0606f-4f4f-4c70-8a11-e9232d09a108",
+      "path": "sciencescalcul/somme-chemins-finis", "decimal_path": "8", "depth": 0,
+      "label_fr": "Somme finie de chemins", "label_en": "Finite sum over paths",
+      "definition_fr": "L'image d'une amplitude comme somme de produits d'amplitudes de transfert sur des chemins est reliée dans le carnet à une somme finie d'enregistrements ; l'identification centrale reste un résultat ouvert du modèle cité.",
+      "definition_en": "The picture of an amplitude as a sum of products of transfer amplitudes over paths is connected in the notebook to a finite sum of records; the central identification remains an open result of the cited model.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-06-Integrale-Chemin-Somme-Finie-Enregistrements-Python.ipynb", "cell_id": "3be14619"}, {"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-06-Integrale-Chemin-Somme-Finie-Enregistrements-Python.ipynb", "cell_id": "dbe4d565"}],
+      "prerequisites": ["99f0606f-4f4f-4c70-8a11-e9232d09a107"]
+    },
+    {
+      "id": "99f0606f-4f4f-4c70-8a11-e9232d09a109",
+      "path": "sciencescalcul/wigner-swap", "decimal_path": "9", "depth": 0,
+      "label_fr": "Correspondance Wigner et lecture d'échange", "label_en": "Wigner and exchange-reading correspondence",
+      "definition_fr": "Le modèle compare une fonction de Wigner à une lecture d'échange ; la correspondance est conditionnelle et son étape de recouvrement reste ouverte sur les cas examinés.",
+      "definition_en": "The model compares a Wigner function to an exchange reading; the correspondence is conditional and its overlap step remains open on the cases examined.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-07-Fonction-Wigner-Signe-N-Corps-Python.ipynb", "cell_id": "49ad065d"}],
+      "prerequisites": []
+    },
+    {
+      "id": "99f0606f-4f4f-4c70-8a11-e9232d09a110",
+      "path": "sciencescalcul/cartes-signees-born", "decimal_path": "10", "depth": 0,
+      "label_fr": "Cartes signées et appariement de Born", "label_en": "Signed maps and Born pairing",
+      "definition_fr": "Dans le cas à trois axes, les permutations signées agissent sur six états d'axe et préservent leur appariement de Born ; le carnet vérifie le comptage fini en utilisant sa définition standard.",
+      "definition_en": "In the three-axis case, signed permutations act on six axis states and preserve their Born pairing; the notebook checks the finite count using its standard definition.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-08-Corollaires-Quantique-Racines-Python.ipynb", "cell_id": "d27f8378"}, {"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-14-P-C-T-Et-CPT-Python.ipynb", "cell_id": "c14-t591"}],
+      "prerequisites": ["99f0606f-4f4f-4c70-8a11-e9232d09a103"]
+    },
+    {
+      "id": "99f0606f-4f4f-4c70-8a11-e9232d09a111",
+      "path": "sciencescalcul/coordonnee-ordre", "decimal_path": "11", "depth": 0,
+      "label_fr": "Coordonnée d'ordre", "label_en": "Order coordinate",
+      "definition_fr": "Dans le modèle cité, la coordonnée d'ordre compte des pas unitaires plutôt qu'un flux ; l'énoncé est conditionnel et le pas de profondeur est posé sans dérivation.",
+      "definition_en": "In the cited model, the order coordinate counts unit steps rather than a flow; the statement is conditional and the depth step is assumed without derivation.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-09-Coordonnee-Ordre-Chaine-Serie-Python.ipynb", "cell_id": "ch09-cell-02"}],
+      "prerequisites": []
+    },
+    {
+      "id": "99f0606f-4f4f-4c70-8a11-e9232d09a112",
+      "path": "sciencescalcul/rotations-cube", "decimal_path": "12", "depth": 0,
+      "label_fr": "Rotations du cube et stabilisateur d'axe", "label_en": "Cube rotations and axis stabilizer",
+      "definition_fr": "Les matrices de permutation signée de déterminant un réalisent les rotations du cube ; celles qui préservent un axe à signe près forment un stabilisateur d'ordre huit.",
+      "definition_en": "Signed permutation matrices of determinant one realise cube rotations; those preserving an axis up to sign form an eight-element stabilizer.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-10-Groupe-Rotations-Automorphismes-Directions-Python.ipynb", "cell_id": "ch10-cell-05"}],
+      "prerequisites": []
+    },
+    {
+      "id": "99f0606f-4f4f-4c70-8a11-e9232d09a113",
+      "path": "sciencescalcul/signature-lorentzienne", "decimal_path": "13", "depth": 0,
+      "label_fr": "Signature lorentzienne", "label_en": "Lorentzian signature",
+      "definition_fr": "Les formes diagonales étudiées dans le carnet ont une direction positive et trois négatives : leur signature est (1, 3).",
+      "definition_en": "The diagonal forms studied in the notebook have one positive and three negative directions: their signature is (1, 3).",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-11-Groupe-Lorentz-Signature-Un-Contre-Trois-Python.ipynb", "cell_id": "ch11-cell-11"}],
+      "prerequisites": []
+    },
+    {
+      "id": "99f0606f-4f4f-4c70-8a11-e9232d09a114",
+      "path": "sciencescalcul/boost-invariant", "decimal_path": "14", "depth": 0,
+      "label_fr": "Boost et invariant de coquille", "label_en": "Boost and shell invariant",
+      "definition_fr": "Un boost est une isométrie de la forme lorentzienne : il mélange niveau et direction tout en préservant l'invariant quadratique de coquille.",
+      "definition_en": "A boost is an isometry of the Lorentzian form: it mixes level and direction while preserving the quadratic shell invariant.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-12-Boosts-Et-L-Unite-Une-Python.ipynb", "cell_id": "ch12-cell-10"}],
+      "prerequisites": ["99f0606f-4f4f-4c70-8a11-e9232d09a113"]
+    },
+    {
+      "id": "99f0606f-4f4f-4c70-8a11-e9232d09a115",
+      "path": "sciencescalcul/algebre-identification-paire", "decimal_path": "15", "depth": 0,
+      "label_fr": "Algèbre d'identification d'une paire de qubits", "label_en": "Identification algebra of a qubit pair",
+      "definition_fr": "La construction étudiée associe à une paire de qubits une algèbre à sept générateurs : trois à chaque bout et une direction centrale sans trace.",
+      "definition_en": "The construction studied associates a seven-generator algebra with a qubit pair: three generators at each end and a traceless central direction.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-13-Spin-Helicite-Groupe-Spin-C-Python.ipynb", "cell_id": "c13-t581"}],
+      "prerequisites": []
+    },
+    {
+      "id": "99f0606f-4f4f-4c70-8a11-e9232d09a116",
+      "path": "sciencescalcul/parametre-ordre-toile", "decimal_path": "16", "depth": 0,
+      "label_fr": "Paramètre d'ordre d'une toile", "label_en": "Web order parameter",
+      "definition_fr": "Dans la construction citée, le paramètre W est le produit des dimensions de support commun sur les liens d'une toile ; les mouvements sont classés selon son évolution.",
+      "definition_en": "In the cited construction, the parameter W is the product of common-support dimensions over the links of a web; moves are classified according to how it changes.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-15-Theoreme-D-Ordre-Python.ipynb", "cell_id": "c15-cadre"}],
+      "prerequisites": []
+    },
+    {
+      "id": "99f0606f-4f4f-4c70-8a11-e9232d09a117",
+      "path": "sciencescalcul/groupe-face", "decimal_path": "17", "depth": 0,
+      "label_fr": "Groupe de face d'un lien", "label_en": "Face group of a link",
+      "definition_fr": "Pour le lien de type (2, 3) étudié, le groupe de face est l'image des unitaires locaux ; le carnet compare deux constructions de son algèbre, de dimension 12, avec une dérivée de dimension 11 et un centre de dimension 1.",
+      "definition_en": "For the studied link of type (2, 3), the face group is the image of the local unitaries; the notebook compares two constructions of its twelve-dimensional algebra, with an eleven-dimensional derived algebra and a one-dimensional centre.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-16-Invariance-Jauge-Groupe-Face-Python.ipynb", "cell_id": "c16-algebres-md"}],
+      "prerequisites": []
+    },
+    {
+      "id": "99f0606f-4f4f-4c70-8a11-e9232d09a118",
+      "path": "sciencescalcul/derivee-riemann-liouville", "decimal_path": "18", "depth": 0,
+      "label_fr": "Dérivée de Riemann–Liouville", "label_en": "Riemann–Liouville derivative",
+      "definition_fr": "La dérivée fractionnaire de Riemann–Liouville combine une intégrale à noyau de puissance et une dérivation entière ; à ordre non entier, sa borne inférieure intervient dans le résultat.",
+      "definition_en": "The Riemann–Liouville fractional derivative combines a power-kernel integral with an integer derivative; at non-integer order, its lower limit affects the result.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-01-Residu-Fractionnaire-Python.ipynb", "cell_id": "b7d86ed0"}],
+      "prerequisites": []
+    },
+    {
+      "id": "99f0606f-4f4f-4c70-8a11-e9232d09a119",
+      "path": "sciencescalcul/serie-ramanujan-pi", "decimal_path": "19", "depth": 0,
+      "label_fr": "Série de Ramanujan pour l'inverse de pi", "label_en": "Ramanujan series for the reciprocal of pi",
+      "definition_fr": "Une série à coefficients factoriels donne l'inverse de pi ; le carnet en vérifie numériquement des sommes partielles sans reproduire la démonstration de la formule citée.",
+      "definition_en": "A series with factorial coefficients gives the reciprocal of pi; the notebook checks partial sums numerically without reproducing a proof of the cited formula.",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Mathematiques-02-Ramanujan-Series-Pi-Python.ipynb", "cell_id": "3dc67b5a"}],
+      "prerequisites": []
+    },
+    {
+      "id": "99f0606f-4f4f-4c70-8a11-e9232d09a120",
+      "path": "sciencescalcul/cone-nul", "decimal_path": "20", "depth": 0,
+      "label_fr": "Cône nul lorentzien", "label_en": "Lorentzian null cone",
+      "definition_fr": "Le cône nul rassemble les vecteurs de norme quadratique lorentzienne nulle ; le carnet vérifie deux directions pour la métrique diagonale (4, -1, -1, -1).",
+      "definition_en": "The null cone consists of vectors with zero Lorentzian quadratic norm; the notebook checks two directions for the diagonal metric (4, -1, -1, -1).",
+      "citations": [{"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Chaines/Chaines-17-Cone-Nul-Quantification-Algebrique-Gravite-Python.ipynb", "cell_id": "c17-geo"}, {"notebook": "MyIA.AI.Notebooks/SciencesCalcul/Physique/Jauge/Jauge-04-Points-Spineurs-Twisteurs-Python.ipynb", "cell_id": "f8ba3a06"}],
+      "prerequisites": ["99f0606f-4f4f-4c70-8a11-e9232d09a113"]
+    }
+  ]
+}
