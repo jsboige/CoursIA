@@ -75,17 +75,22 @@ def test_build_indexes_maps_all_sides_and_ignores_meta(registry: Path) -> None:
 def test_touched_pairs_by_declared_path(registry: Path) -> None:
     indexes = vtp.build_indexes(registry)
     touched = vtp.touched_pairs(
-        ["nb/Beta-02-Rust.ipynb", "README.md"], registry, *indexes
+        ["nb/Beta-02-Rust.ipynb", "README.md"], registry, registry.parent, *indexes
     )
     assert touched == {"Beta-02"}
 
 
 def test_touched_pairs_by_registry_entry_and_audit(registry: Path) -> None:
+    # Chemins relatifs à la racine, comme `git diff --name-only` les rend :
+    # un préfixe de registre absolu ne matcherait jamais (bug corrigé).
     indexes = vtp.build_indexes(registry)
-    prefix = registry.as_posix() + "/"
     touched = vtp.touched_pairs(
-        [f"{prefix}alpha.yaml", f"{prefix}alpha/0001-2026-01-01-lane.yaml"],
+        [
+            "twin_pairs.d/alpha.yaml",
+            "twin_pairs.d/alpha/0001-2026-01-01-lane.yaml",
+        ],
         registry,
+        registry.parent,
         *indexes,
     )
     assert touched == {"Alpha-01"}

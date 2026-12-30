@@ -93,22 +93,29 @@ def build_indexes(registry_dir: Path) -> tuple[dict[str, str], dict[str, list[st
 def touched_pairs(
     changed: list[str],
     registry_dir: Path,
+    repo_root: Path,
     path_to_name: dict[str, str],
     slug_to_names: dict[str, list[str]],
 ) -> set[str]:
-    """Noms des paires touchées par la liste de chemins modifiés."""
+    """Noms des paires touchées par la liste de chemins modifiés.
+
+    Les chemins de `git diff` sont relatifs à la racine du dépôt : le
+    préfixe du registre doit l'être aussi (un préfixe absolu ne matcherait
+    jamais — bug corrigé au contrôle négatif de #32027).
+    """
     touched: set[str] = set()
-    registry_prefix = registry_dir.as_posix().rstrip("/") + "/"
-    # Le registre lu est relatif à la racine du dépôt ; les chemins de diff
-    # le sont aussi. On normalise les deux en formes POSIX.
-    registry_rel = registry_prefix
+    try:
+        registry_rel = registry_dir.resolve().relative_to(repo_root.resolve()).as_posix()
+    except ValueError:
+        return touched
+    registry_prefix = registry_rel.rstrip("/") + "/"
     for path in changed:
         normalized = path.replace("\\", "/")
         if normalized in path_to_name:
             touched.add(path_to_name[normalized])
             continue
-        if normalized.startswith(registry_rel):
-            slug = normalized[len(registry_rel):].split("/", 1)[0]
+        if normalized.startswith(registry_prefix):
+            slug = normalized[len(registry_prefix):].split("/", 1)[0]
             touched.update(slug_to_names.get(slug, []))
     return touched
 
@@ -215,7 +222,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     names = sorted(
-        touched_pairs(changed, registry_dir, path_to_name, slug_to_names)
+        touched_pairs(changed, registry_dir, repo_root, path_to_name, slug_to_names)
     )
     reports: list[dict | None] = []
     n_ok = n_mismatch = n_tool_failure = 0
