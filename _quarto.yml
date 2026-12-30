@@ -4003,7 +4003,7 @@ project:
     - "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-47-Ultrafiltres-Tao-Sheydvasser-Python.ipynb"
     - "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-47-Ultrafiltres-Tao-Sheydvasser-Rust.ipynb"
     - "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-48-MORPH-Compilateur-De-Proofs-Lean-Python.ipynb"
-    - "MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-49-Compacite-Premier-Ordre-Python.ipynb"
+    - "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/VERIF-09-Compacite-Premier-Ordre-Python.ipynb"
     - "MyIA.AI.Notebooks/SymbolicAI/OR-tools-Stiegler.ipynb"
     - "MyIA.AI.Notebooks/SymbolicAI/Planners/00-Environment/Planners-00-Setup-Python.ipynb"
     - "MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-01-Introduction-CSharp.ipynb"
