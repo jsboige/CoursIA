@@ -15,13 +15,14 @@ import Gittins.Panel
   - `Gittins.Basic` : Types de bras, politique, fonction de valeur
   - `Gittins.Discount` : Identités d'escompte géométrique (prouvées)
   - `Gittins.GittinsTheorem` : Définition et optimalité de l'indice
-    de Gittins (sorry)
-  - `Gittins.Panel` : Terrains du programme prover #1453 (sorry documentés)
+    de Gittins (prouvée dans le modèle à moyennes connues)
+  - `Gittins.Panel` : Terrains du programme prover #1453 (prouvés)
 
   ## Statut
   - Lemmes prouvés : convergence géométrique, valeur présente,
     monotonie de l'escompte
-  - Énoncés `sorry` : théorème d'optimalité de Gittins, calcul de l'indice
+  - Énoncés `sorry` : aucun ; le théorème d'optimalité `gittins_optimality`
+    est prouvé dans le modèle à moyennes connues
 
   ## Références
   - J.C. Gittins, « Bandit Processes and Dynamic Allocation Indices »

@@ -14,17 +14,19 @@ n'entrent pas dans ce compte).
 
 | Lake | Toolchain | sorry (production) | Modules | Notebook câblé | Classe | Suivi |
 |------|-----------|--------------------:|--------:|---------------:|--------|-------|
-| `decision_theory_lean` | v4.33.0 | 2¹ | 13 (3 libs) | 2² | PEDA/REF | #4049, #4050, #4039 |
+| `decision_theory_lean` | v4.33.0 | **0**¹ | 13 (3 libs) | 2² | PEDA/REF | #4049, #4050, #4039 |
 | `percolation_lean`³ | v4.33.0 | **0** | 6 (1 lib) | 1⁴ | PEDA/REF | #14871, #14927 |
-| **Total** | — | **2** | **19** | **3** | — | — |
+| **Total** | — | **0** | **19** | **3** | — | — |
 
-¹ Les 2 `sorry` (real-mode) de `decision_theory_lean` sont **tous** dans
-`Gittins/GittinsTheorem.lean` (théorème d'optimalité de l'index de Gittins — l'opérateur
-de valeur `V := sorry` et la preuve d'inégalité, tous deux INTRINSIC). Le fichier documente
-**explicitement** en-tête : la preuve complète est INTRACTABLE dans l'état actuel de
-Mathlib (pas de machinerie MDP/bandit/Bellman) → classification **INTRINSIC**, pas un gap
-pédagogique. Historique : 5 sorry à la création, déchargés à **2** (baseline CI suivie,
-`lean-ci-matrix.yml` (clé `decisiontheory`) real-mode baseline 2). Les libs `Utility` et `Coherence` sont
+¹ Aucun `sorry` (real-mode) dans `decision_theory_lean` : le dernier site — la preuve de
+`gittins_optimality` dans `Gittins/GittinsTheorem.lean` et son miroir `_en` — est fermé
+(#1453, 2026-12-30). Le théorème est prouvé dans le modèle à moyennes connues que le lac
+formalise : la politique d'indice atteint le maximum des moyennes à chaque pas
+(`policyMeanAt_gittins`), puis `tsum_mono` compare les sommes actualisées terme à terme ;
+axiomes `propext`, `Classical.choice`, `Quot.sound`. L'ancienne classification
+« INTRINSIC / INTRACTABLE » ne portait que le régime à bras incertains, resté hors du lac.
+Historique : 5 sorry à la création, déchargés à 2 puis 1 (baseline CI `decisiontheory`),
+puis 0 ; gate `axiom-fail-on-sorry` passé à `true`. Les libs `Utility` et `Coherence` sont
 **0 sorry**.
 
 ² Deux notebooks câblés sous `Probas/DecisionTheory/DecInfer/` : **DecInfer-01b**
@@ -61,7 +63,7 @@ escompte géométrique).
 - **Toolchain** : v4.33.0 · **Dépendance** : Mathlib4
 - **libs** (`lean_lib`) : `Gittins`, `Utility`, `Coherence` (modules FR et miroirs
   `_en`)
-- **sorry (production)** : **2** (tous INTRINSIC dans Gittins, voir note ¹). CI verte sur
+- **sorry (production)** : **0** (lake entièrement prouvé, voir note ¹). CI verte sur
   main (`lean-ci-matrix.yml`, clé `decisiontheory`).
 
 #### `Utility/` — 0 sorry · PEDA/REF · #4049
@@ -109,20 +111,18 @@ lecture **actuariale** dans `Premium.lean` ; caractérisation **probabilité** d
   (dualité programmation linéaire sur livrets multi-tickets) — le cadre mono-livret fini
   est livré ci-dessus, pas un `sorry`.
 
-#### `Gittins/` — 2 sorry (INTRINSIC) · REF · #4039
+#### `Gittins/` — 0 sorry · REF · #4039
 
 Index de Gittins pour les bandits manchots à escompte géométrique.
 
 - **Prouvé (0 sorry)** : `Basic.lean` (types purs : `BanditArm`, `BanditInstance`,
   `Policy`, sans dépendance Mathlib) + `Discount.lean` (identités d'escompte géométrique via
-  `tsum_geometric_of_lt_one`, `geometricPartialSum`).
-- **INTRINSIC (2 sorry)** : `GittinsTheorem.lean` — théorème d'optimalité de l'index de
-  Gittins. **Plafond atteignable honnête** : la preuve complète nécessite la machinerie
-  MDP / programmation dynamique / équation de Bellman, **absente** de Mathlib à ce jour. Le
-  théorème est **énoncé** avec placeholders `sorry` documentés en-tête (pas maquillés en
-  résultat prouvé). Quand Mathlib gagnera un formalisme MDP, ces `sorry` deviennent la
-  prochaine cible. *(Historique : 5 sorry à la création, décharge partielle à 2 — l'en-tête
-  du fichier documente « ses deux sites `sorry`.)*
+  `tsum_geometric_of_lt_one`, `geometricPartialSum`) + `GittinsTheorem.lean` —
+  `gittins_optimality` prouvé dans le modèle à moyennes connues (lemmes d'appui
+  `meanOpt` / `bestMean` / `gstep`, `policyMeanAt_gittins`, `policyMeanAt_le`, `tsum_mono` ;
+  axiomes `propext`, `Classical.choice`, `Quot.sound`), miroir `_en` identique.
+  *(Historique : 5 sorry à la création, décharge partielle à 2 puis 1, fermeture complète
+  par la preuve d'optimalité — #1453, 2026-12-30.)*
 
 ---
 
@@ -166,9 +166,10 @@ documenté historiquement — a été supprimé du dépôt.)*
   (`Applications/Percolation/`, intégré ici par P3 de #14873 ; le Total historique
   ne comptait pas `percolation_lean` (créé après lui, #14927)).
 - **Honnêteté des jalons ouverts (G.3/G.9)** : `decision_theory_lean` documente ses jalons
-  non atteints (existence Herstein–Milnor, caractérisation multi-tickets complète,
-  théorème de Gittins) **explicitement comme OPEN / INTRINSIC** — jamais masqués en
-  résultats prouvés, jamais sorry-stubbés pour faire passer une métrique. La direction
+  non atteints (existence Herstein–Milnor, caractérisation multi-tickets complète)
+  **explicitement comme OPEN** — jamais masqués en résultats prouvés, jamais sorry-stubbés
+  pour faire passer une métrique. Le théorème de Gittins, autrefois classé INTRINSIC, est
+  désormais prouvé dans le modèle à moyennes connues (#1453, 2026-12-30). La direction
   *sound* de chaque résultat est livrée 0 sorry (et le jalon
   `coherent_iff_probability` est livré en cadre mono-livret fini, `Probability.lean`).
 - **WDAC workaround** (historique, cohorte d'alors v4.30.0-rc2) : `decision_theory_lean`
@@ -176,7 +177,9 @@ documenté historiquement — a été supprimé du dépôt.)*
   (wholesale `cp -r sibling/.lake` + `lake-manifest.json`, révision Mathlib identique). Cf.
   `lean-wdac-olean-wholesale-copy`.
 - **CI** : `.github/workflows/lean-ci-matrix.yml` (clé `decisiontheory` ; `sorry-filter-mode: real`,
-  baseline `"2"` — historiquement `standalone-tactic` baseline 4, corrigé par #11688).
+  baseline `"0"` et gate `axiom-fail-on-sorry: true` — historiquement `standalone-tactic`
+  baseline 4, corrigé par #11688, puis real-mode 2, 1 et 0 après la fermeture du dernier
+  `sorry` par #1453 le 2026-12-30).
 - **Coordination finitude-derivatives (#2978)** : `decision_theory_lean` Gittins est
   coordonné avec `finiteness_lean` (#3111) — pas de chevauchement (Gittins = décision
   séquentielle, finiteness = résultat de finitude standalone).

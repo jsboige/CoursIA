@@ -12,12 +12,12 @@ for multi-armed bandits with geometric discounting.
 ## Contents
 - `Gittins.Basic`: Bandit arm types, policy, value function
 - `Gittins.Discount`: Geometric discount identities (proved)
-- `Gittins.GittinsTheorem`: Gittins Index definition and optimality (sorry)
-- `Gittins.Panel`: prover program #1453 terrains (documented sorries)
+- `Gittins.GittinsTheorem`: Gittins Index definition and optimality (proved in the known-mean model)
+- `Gittins.Panel`: prover program #1453 terrains (proved)
 
 ## Status
 - Proved lemmas: geometric convergence, present value, discount monotonicity
-- Sorry statements: Gittins optimality theorem, index computation
+- Sorry statements: none; the Gittins optimality theorem `gittins_optimality` is proved in the known-mean model
 
 ## References
 - J.C. Gittins, "Bandit Processes and Dynamic Allocation Indices" (1979)

@@ -32,7 +32,7 @@ Le résultat `geometricPartialSum_closed` donne la somme des puissances sous la 
 
 Ouvrez [la définition d’un bras](Gittins/Basic.lean), puis [celle de l’indice](Gittins/GittinsTheorem.lean). La moyenne `trueMean` est connue. La fonction `gittinsIndex` renvoie cette moyenne quels que soient l’historique et le facteur d’actualisation. Dans ce modèle, attendre une observation de plus ne change donc pas l’indice.
 
-Le théorème `gittinsPolicy_eq_greedyPolicy` établit que la politique d’indice choisit comme la politique qui prend la meilleure moyenne. L’énoncé `gittins_optimality` demande davantage. Pour `0 < γ < 1` et des moyennes positives ou nulles, il compare la valeur actualisée obtenue à celle de toute autre politique. Sa preuve contient encore `sorry`, y compris dans la [version anglaise](Gittins/GittinsTheorem_en.lean). Pour étudier un bras dont on apprend progressivement le rendement, il faudrait aussi enrichir le modèle d’incertitude.
+Le théorème `gittinsPolicy_eq_greedyPolicy` établit que la politique d’indice choisit comme la politique qui prend la meilleure moyenne. L’énoncé `gittins_optimality` demande davantage. Pour `0 < γ < 1` et des moyennes positives ou nulles, il compare la valeur actualisée obtenue à celle de toute autre politique. Sa preuve est écrite ici, dans la [version française](Gittins/GittinsTheorem.lean) comme dans la [version anglaise](Gittins/GittinsTheorem_en.lean) : la politique d’indice atteint à chaque pas la moyenne maximale, chaque terme de la série de toute autre politique est borné par le terme correspondant, et la comparaison des sommes conclut. Pour étudier un bras dont on apprend progressivement le rendement, il faudrait aussi enrichir le modèle d’incertitude.
 
 ## Installation — Reproduire une vérification
 
@@ -51,7 +51,7 @@ import Gittins
 #print axioms Gittins.gittins_optimality
 ```
 
-Avec `lake env lean Essai.lean`, cherchez `sorryAx` dans le second résultat. Une compilation peut aboutir en présence d’une preuve admise. Le carnet 07b explore aussi des formulations avec des nombres flottants. Pour savoir exactement ce qui est établi sur les réels avec Mathlib, revenez aux fichiers de la bibliothèque.
+Avec `lake env lean Essai.lean`, les deux résultats se limitent aux axiomes usuels (`propext`, `Classical.choice`, `Quot.sound`) et ne mentionnent pas `sorryAx`. Le carnet 07b explore aussi des formulations avec des nombres flottants. Pour savoir exactement ce qui est établi sur les réels avec Mathlib, revenez aux fichiers de la bibliothèque.
 
 ## Approfondissements — Deux sens du mot cohérence
 
@@ -77,7 +77,7 @@ Reprenez la machine du début et supposez que sa moyenne soit inconnue. Après u
 
 ### Ce qui est formalisé
 
-Le problème général du bandit actualisé consiste à choisir des bras incertains en tenant compte des observations et de leur valeur future. Le théorème de Gittins porte sur ce problème : l'indice d'un bras s'y définit par un problème d'arrêt optimal sur sa loi a posteriori, et la politique qui joue le bras d'indice le plus élevé y est optimale pour l'actualisation géométrique. Le projet en formalise ici un **modèle à moyennes connues** : `BanditArm` porte `trueMean`, l'indice est défini comme cette moyenne et la valeur actualisée somme les moyennes choisies. Ce n'est ni une définition de l'indice général par arrêt optimal, ni une espérance probabiliste formalisée. Dans ce modèle, l'indice ne dépend ni de `γ` ni de l'historique, et la politique d'indice coïncide avec la politique gloutonne (`gittinsPolicy_eq_greedyPolicy`). Les identités géométriques sont prouvées ; l'optimalité de la politique dans ce modèle est énoncée mais sa preuve reste admise.
+Le problème général du bandit actualisé consiste à choisir des bras incertains en tenant compte des observations et de leur valeur future. Le théorème de Gittins porte sur ce problème : l'indice d'un bras s'y définit par un problème d'arrêt optimal sur sa loi a posteriori, et la politique qui joue le bras d'indice le plus élevé y est optimale pour l'actualisation géométrique. Le projet en formalise ici un **modèle à moyennes connues** : `BanditArm` porte `trueMean`, l'indice est défini comme cette moyenne et la valeur actualisée somme les moyennes choisies. Ce n'est ni une définition de l'indice général par arrêt optimal, ni une espérance probabiliste formalisée. Dans ce modèle, l'indice ne dépend ni de `γ` ni de l'historique, et la politique d'indice coïncide avec la politique gloutonne (`gittinsPolicy_eq_greedyPolicy`). Les identités géométriques sont prouvées ; l'optimalité de la politique dans ce modèle est prouvée.
 
 La représentation de von Neumann–Morgenstern relie les préférences entre loteries à l'espérance d'une fonction d'utilité. Ici, l'existence d'une représentation entraîne les axiomes de rationalité ; la construction inverse reste ouverte. La complétude et la transitivité découlent de l'ordre des réels, l'indépendance de l'affinité de l'espérance et la continuité d'une interpolation. Une transformation affine positive préserve une représentation existante : ce résultat ne démontre pas à lui seul l'unicité de toutes les représentations. Les primitives comprennent les loteries finies, leur espérance et leur mélange convexe.
 
@@ -106,7 +106,7 @@ L'argument relie les prix de paris cohérents à des contraintes que satisfont l
 | [Gittins/Basic.lean](Gittins/Basic.lean) | Bras, instances, politiques et historiques. |
 | [Gittins/Discount.lean](Gittins/Discount.lean) | Sommes géométriques et actualisation. |
 | [Gittins/Panel.lean](Gittins/Panel.lean) | Exemples et convergence des sommes partielles actualisées. |
-| [Gittins/GittinsTheorem.lean](Gittins/GittinsTheorem.lean) | Indice à moyenne connue, politique et énoncé d'optimalité admis. |
+| [Gittins/GittinsTheorem.lean](Gittins/GittinsTheorem.lean) | Indice à moyenne connue, politique et optimalité prouvée dans ce modèle. |
 | [Gittins.lean](Gittins.lean) | Imports du module. |
 | [Utility/Basic.lean](Utility/Basic.lean) | Loteries, espérance et mélange convexe. |
 | [Utility/Axioms.lean](Utility/Axioms.lean) | Axiomes de préférence. |
@@ -118,19 +118,19 @@ L'argument relie les prix de paris cohérents à des contraintes que satisfont l
 | [Coherence/Premium.lean](Coherence/Premium.lean) | Application des prix cohérents aux primes d'assurance. |
 | [Coherence.lean](Coherence.lean) | Imports du module. |
 
-### État du verrou Gittins
+### État des résultats Gittins
 
 | Élément | État dans le modèle | Limite |
 |---|---|---|
 | `gittinsIndex` et `gittins_index_known_arm` | Définition par `trueMean` et égalité définitionnelle | Aucun apprentissage ni arrêt optimal général. |
 | `discountedValue` | Somme actualisée des moyennes des bras choisis | Pas d'espérance sur une loi de récompense. |
-| `gittins_optimality` | Énoncé pour le modèle à moyennes connues | Preuve admise par `sorry`. |
+| `gittins_optimality` | Prouvé pour le modèle à moyennes connues (axiomes usuels, aucun `sorry`) | Le régime à bras incertains reste hors du lac. |
 
-L'ancien obstacle d'ordre sur `Float` a été évité par le passage à `ℝ` (#5272) : la réflexivité s'applique aux réels, tandis que `NaN ≤ NaN` ne vaut pas pour les flottants. Dans le modèle actuel, `gittins_index_monotone_discount` ne fait que redire que l'indice ne dépend pas de `γ` : sa preuve se réduit à `le_refl`. Cette monotonie ne démontre donc aucune propriété non triviale de l'indice sous croyance incertaine ; dans le cas général, c'est le terme d'exploration qui porte la dépendance en `γ`, et ce terme est absent quand les moyennes sont connues. `gittins_beats_greedy` n'est plus déclaré dans le lake : le carnet [DecInfer-07b-Gittins-Lean](../DecInfer/DecInfer-07b-Gittins-Lean.ipynb) le porte encore dans son propre modèle sur `Float`, comme un témoin `True := trivial` sans portée comparative. La définition de `discountedValue` a remplacé un ancien site admis (#24705) ; elle donne un sens à l'énoncé indépendamment de sa preuve.
+L'ancien obstacle d'ordre sur `Float` a été évité par le passage à `ℝ` (#5272) : la réflexivité s'applique aux réels, tandis que `NaN ≤ NaN` ne vaut pas pour les flottants. Dans le modèle actuel, `gittins_index_monotone_discount` ne fait que redire que l'indice ne dépend pas de `γ` : sa preuve se réduit à `le_refl`. Cette monotonie ne démontre donc aucune propriété non triviale de l'indice sous croyance incertaine ; dans le cas général, c'est le terme d'exploration qui porte la dépendance en `γ`, et ce terme est absent quand les moyennes sont connues. `gittins_beats_greedy` n'est plus déclaré dans le lake : le carnet [DecInfer-07b-Gittins-Lean](../DecInfer/DecInfer-07b-Gittins-Lean.ipynb) le porte encore dans son propre modèle sur `Float`, comme un témoin `True := trivial` sans portée comparative. La définition de `discountedValue` a remplacé un ancien site admis (#24705) ; elle donne un sens à l'énoncé avant que sa preuve ne soit écrite. Celle-ci est désormais établie sans `sorry` : la politique d'indice atteint le maximum des moyennes `bestMean` à chaque pas (`policyMeanAt_gittins`), puis `tsum_mono` compare les sommes actualisées terme à terme.
 
 #### Pourquoi la question générale reste ouverte
 
-Pour le problème général, une formalisation devrait représenter l'incertitude, l'évolution des connaissances et l'arrêt optimal, puis justifier le choix d'une politique. La note historique mentionne notamment programmation dynamique, décomposabilité des indices et récurrence sur l'horizon. Ces besoins ne prouvent pas que l'énoncé simplifié actuel exige toutes ces constructions : sa preuve reste à examiner séparément. Voir [l'issue #34879](https://github.com/jsboige/CoursIA/issues/34879).
+Pour le problème général, une formalisation devrait représenter l'incertitude, l'évolution des connaissances et l'arrêt optimal, puis justifier le choix d'une politique. La note historique mentionne notamment programmation dynamique, décomposabilité des indices et récurrence sur l'horizon. L'énoncé simplifié du modèle à moyennes connues n'a eu besoin d'aucune de ces constructions : il est prouvé par comparaison terme à terme des sommes actualisées. Voir [l'issue #34879](https://github.com/jsboige/CoursIA/issues/34879).
 
 Dans `Discount.lean`, `geometric_series_converges`, `present_value_constant` et `discount_monotone` établissent les identités d'actualisation ; les sommes partielles et leur forme close sont également présentes (#4252). Dans `Representation.lean`, `rep_complete`, `rep_transitive`, `rep_independent` et `rep_continuous` contribuent à la direction de représentation vers rationalité ; `rep_strict_iff` et `rep_indifference_iff` caractérisent préférence stricte et indifférence (#4250).
 

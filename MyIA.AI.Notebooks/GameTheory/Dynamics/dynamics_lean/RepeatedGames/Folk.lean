@@ -590,22 +590,6 @@ private theorem residual_identity (d : ℝ) (w₀ : Fin 4 → ℝ) (hd : d ≠ 0
   field_simp
   ring
 
-/-- Le poids initial est la somme actualisée des prélèvements déjà faits, plus le résidu `d ^ n * w n`. -/
-private theorem residual_formula (d : ℝ) (w₀ : Fin 4 → ℝ) (hd : d ≠ 0) :
-    ∀ n, w₀ = fun i => (1 - d) * ∑ k ∈ Finset.range n, d ^ k *
-          (if i = pickMax (weightSeq d w₀ k) then (1:ℝ) else 0)
-        + d ^ n * weightSeq d w₀ n i := by
-  intro n
-  induction n with
-  | zero => simp [weightSeq_zero]
-  | succ n ih =>
-      ext i
-      have hri := residual_identity d w₀ hd n i
-      have ihn := congrFun ih i
-      rw [ihn, hri]
-      simp only [Finset.sum_range_succ]
-      ring
-
 /-- Action jointe correspondant au sommet `i : Fin 4` (ordre : CC, CD, DC, DD). -/
 private def actionOf : Fin 4 → PDAction × PDAction
   | ⟨0, _⟩ => (PDAction.cooperate, PDAction.cooperate)

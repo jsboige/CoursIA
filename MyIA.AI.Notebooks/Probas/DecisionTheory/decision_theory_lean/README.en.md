@@ -32,7 +32,7 @@ The result `geometricPartialSum_closed` gives the sum of the powers in the form 
 
 Open [the definition of an arm](Gittins/Basic.lean), then [the one of the index](Gittins/GittinsTheorem.lean). The mean `trueMean` is known. The function `gittinsIndex` returns that mean whatever the history and the discount factor. In this model, waiting for one more observation therefore does not change the index.
 
-The theorem `gittinsPolicy_eq_greedyPolicy` establishes that the index policy chooses the same arm as the policy that takes the best mean. The statement `gittins_optimality` asks for more. For `0 < γ < 1` and non-negative means, it compares the discounted value obtained with the value of any other policy. Its proof still contains `sorry`, including in the [English version](Gittins/GittinsTheorem_en.lean). To study an arm whose yield is learned progressively, the model would also have to be enriched with uncertainty.
+The theorem `gittinsPolicy_eq_greedyPolicy` establishes that the index policy chooses the same arm as the policy that takes the best mean. The statement `gittins_optimality` asks for more. For `0 < γ < 1` and non-negative means, it compares the discounted value obtained with the value of any other policy. Its proof is written here, in the [French version](Gittins/GittinsTheorem.lean) as in the [English version](Gittins/GittinsTheorem_en.lean): the index policy reaches the maximal mean at each step, every term of the series of any other policy is bounded by the corresponding term, and the comparison of the sums concludes. To study an arm whose yield is learned progressively, the model would also have to be enriched with uncertainty.
 
 ## Installation — Reproducing a check
 
@@ -51,7 +51,7 @@ import Gittins
 #print axioms Gittins.gittins_optimality
 ```
 
-With `lake env lean Essai.lean`, look for `sorryAx` in the second result. A build can succeed in the presence of an admitted proof. The 07b notebook also explores formulations with floating-point numbers. To know exactly what is established on the reals with Mathlib, come back to the library files.
+With `lake env lean Essai.lean`, both results are limited to the usual axioms (`propext`, `Classical.choice`, `Quot.sound`) and do not mention `sorryAx`. The 07b notebook also explores formulations with floating-point numbers. To know exactly what is established on the reals with Mathlib, come back to the library files.
 
 ## Going further — Two senses of the word coherence
 
@@ -84,8 +84,8 @@ Start the machine over and assume that its mean is unknown. After a weak reward,
 ## Appendix — Module reference
 
 Kept from the previous version of this page, so that nothing is lost: the file-by-file
-inventory, the status of the proofs and the reasons why the optimality theorem is
-intractable. The sections above follow the current French page.
+inventory, the status of the proofs and the former reasons why the optimality theorem
+was deemed intractable. The sections above follow the current French page.
 
 ### Modules delivered
 
@@ -93,8 +93,8 @@ intractable. The sections above follow the current French page.
   (Gittins 1979, Weber 1992): the optimal policy for the discounted
   infinite-horizon bandit. The **geometric-discount building blocks are fully
   proven** (PR #2911, plus the finite partial-sum companion #4252); the **marquee
-  optimality theorem is stated but its proof is intractable** (it needs a complete
-  MDP / optimal-stopping formalization, see below), held as `sorry`.
+  optimality theorem is proven too**, in the known-mean model this lake
+  formalizes, with no `sorry` (see below).
 - **Utility** (#4049, #4250) — the **von Neumann–Morgenstern** expected-utility
   representation. Proves **sorry-free** the **sound direction** (a utility
   representation ⟹ rationality, i.e. the four axioms), **affine stability**
@@ -118,12 +118,12 @@ by [lakefile.lean](lakefile.lean).
 ### Status
 
 - **Toolchain**: `leanprover/lean4:v4.33.0` (as pinned in `lean-toolchain`).
-- **Sorry**: **1 distinct site** — the proof of `gittins_optimality`
-  (`Gittins/GittinsTheorem.lean` and its English sibling
-  `Gittins/GittinsTheorem_en.lean`, two code tokens for the same declaration),
-  measured with `scripts/lean/count_code_sorry.py --lake
+- **Sorry**: **0** — the proof of `gittins_optimality` is written in
+  `Gittins/GittinsTheorem.lean` and its English sibling
+  `Gittins/GittinsTheorem_en.lean`, measured with
+  `scripts/lean/count_code_sorry.py --lake
   MyIA.AI.Notebooks/Probas/DecisionTheory/decision_theory_lean --json`
-  (`distinct_code_sorry`: 1).
+  (`distinct_code_sorry`: 0).
   `Gittins/Discount.lean` = **0 sorry** (fully proven), `Gittins/Basic.lean` = 0,
   `Gittins/Panel.lean` = 0. The **entire `Utility` and `Coherence` modules = 0
   sorry** (fully proven, open milestones documented, not `sorry`-backed).
@@ -139,7 +139,7 @@ by [lakefile.lean](lakefile.lean).
 | `Gittins/Basic.lean` | 0 | Core types — `BanditArm`, `BanditInstance` (arms + discount γ), `Policy := Nat → Nat`, `RewardHistory`, `pullCount`, `empiricalMean`. Pure Lean 4, no Mathlib. |
 | `Gittins/Discount.lean` | 0 | Geometric discounting **proven** via Mathlib real analysis: `geometric_series_converges`, `one_minus_gamma_pos`, `present_value_constant`, `discount_monotone`. **Finite partial-sum companion** (PR #4252): `geometricPartialSum γ n` with `_zero`/`_succ` (telescoping recurrence) and `_closed` (closed form `(1−γ^n)/(1−γ)`). |
 | `Gittins/Panel.lean` | 0 | Training grounds of the prover programme (#1453): `panel_quarter_partial_sum` (γ = 1/4, three terms give 21/16), `panel_constant_stream_monotone` and `panel_partial_sums_tendsto` — the three are proven today. |
-| `Gittins/GittinsTheorem.lean` | 1 | The marquee theorem **partially proven**: `gittinsIndex` (def proven = `trueMean` in the known-mean model), `gittinsPolicy` (argmax), `gittins_index_known_arm` (**proven** `rfl`), `gittins_index_monotone_discount` (**proven** PR #5272 — `Float→ℝ` port, barrier B closed), `discountedValue` (the value operator `V`, **def** — non-circular statement), `gittins_optimality` (sorry — MDP-intrinsic). (`gittins_beats_greedy` is no longer declared in the lake — the `gittinsPolicy_eq_greedyPolicy` docstring recalls the former statement as vacuous, and it survives only in the DecInfer-07b companion notebook's own `Float` model as `: True := trivial`, not a sorry.) |
+| `Gittins/GittinsTheorem.lean` | 0 | The marquee theorem **proven**: `gittinsIndex` (def proven = `trueMean` in the known-mean model), `gittinsPolicy` (argmax), `gittins_index_known_arm` (**proven** `rfl`), `gittins_index_monotone_discount` (**proven** PR #5272 — `Float→ℝ` port, barrier B closed), `discountedValue` (the value operator `V`, **def** — non-circular statement), `gittins_optimality` (**proven** — the index policy reaches the maximal mean `bestMean` at each step, `policyMeanAt_gittins`, then `tsum_mono`; axioms `propext`, `Classical.choice`, `Quot.sound`). (`gittins_beats_greedy` is no longer declared in the lake — the `gittinsPolicy_eq_greedyPolicy` docstring recalls the former statement as vacuous, and it survives only in the DecInfer-07b companion notebook's own `Float` model as `: True := trivial`, not a sorry.) |
 | `Gittins.lean` | 0 | Umbrella imports |
 | `Utility/Basic.lean` | 0 | vNM primitives — `Lottery` (lottery on `Fintype`), `expectation`, convex `mix`, affine expectation identities (`expectation_mix`, `expectation_add`, `expectation_smul`, `expectation_const`, `expectation_affine`). |
 | `Utility/Axioms.lean` | 0 | The **four vNM axioms** — `IsComplete`, `IsTransitive`, `IsIndependent`, `IsContinuous` (mixture solvability), `IsRational`, plus `StrictPref`. |
@@ -150,24 +150,25 @@ by [lakefile.lean](lakefile.lean).
 | `Coherence/Probability.lean` | 0 | **Single-ticket coherence** (PR #4193: `single_coherent_iff_prob_bounds` — iff between single-ticket coherence and probability bounds `0 ≤ q ≤ 1`, via trichotomy on stake sign + explicit Dutch Books) + **weights-to-coherence** (PR #4244: `priceFromWeights_single_coherent`). The full `coherent_iff_probability` (arbitrary book sizes) remains open. |
 | `Coherence/Premium.lean` | 0 | The four-ticket case read as an insurance tariff: `PremiumSchedule`, `InsurerNet`, `TariffArbitrage`, `NoSureProfit`, then `coherent_on_iff_no_sure_profit`, `incoherent_premium_sure_insurer_loss`, `coherent_premium_disjoint_additive` and `pure_premium_tariff_unarbitrageable`. |
 | `Coherence.lean` | 0 | Umbrella imports + status doc |
-| `*_en.lean` (siblings) | 1 | English version of each module; the only `sorry` is the English twin of `gittins_optimality`. |
+| `*_en.lean` (siblings) | 0 | English version of each module; the English twin of `gittins_optimality` is proven too. |
 
-### Why the optimality theorem is intractable
+### Status of the optimality theorem
 
 The statement is restricted to the regime this lake formalizes: arms with a known
 mean. There the index equals `trueMean` and the index policy coincides with the
 greedy one, so the statement is the optimality of the greedy policy with known
-means, and it is true in that capacity. The uncertain regime — the theorem in its
-real scope, where the index arbitrates between exploration and exploitation —
-remains the barrier.
+means, and it is true in that capacity. It is **proven** here: the argmax fold of
+`gittinsPolicy` reaches the maximal mean `bestMean` at each step
+(`policyMeanAt_gittins`), every term `γⁿ · μ(π n)` of any policy is bounded by
+`γⁿ · bestMean` (`policyMeanAt_le`) with non-negative terms, and `tsum_mono`
+concludes. The uncertain regime — the theorem in its real scope, where the index
+arbitrates between exploration and exploitation — remains outside this lake.
 
-According to the `INTRINSIC` note of the theorem's docstring (#4039), the proof
-requires the **Bellman operator / dynamic programming**, the **decomposability of
-the index across arms** and a **recurrence on the planning horizon**, that is, a
-complete MDP / optimal-stopping formalization. The statement itself is no longer
-circular: `discountedValue` gives it a meaning independent of what is to be
-proved. The theorem is therefore **stated** rather than silently weakened, and its
-proof is the single `sorry` site of the lake.
+The former `INTRINSIC` note of the theorem's docstring (#4039) predicted that the
+proof required the **Bellman operator / dynamic programming**, the
+**decomposability of the index across arms** and a **recurrence on the planning
+horizon**. None of these was needed for the known-mean statement: `discountedValue`
+gives it a meaning, and the comparison of the discounted sums is termwise.
 
 ### See also
 
