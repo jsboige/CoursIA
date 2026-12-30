@@ -91,3 +91,72 @@
 /* 6. Variante ultra-dense (`.dense-list.xl-dense`) : définition portée par
  *    le thème. Elle sert toujours la slide « Généralisation et
  *    surapprentissage », dont les longues lignes se replient deux fois. */
+
+/* 7. CONTRAT FIGURE (campagne deck 06, #31388, lot 1).
+ *
+ *    Trois défauts mesurés sur le rendu servi (deck 06, 127 diapos
+ *    mesurees sur le serveur servi, lot `img-metrics4.json` et suivants) :
+ *
+ *      (a) les figures sont posees DANS LE FLOT : une image en flux se
+ *          centre, pousse le texte et laisse la moitie de la diapo
+ *          vide (motif `docs/reference/slides-layout-pattern.md`, regle 3) ;
+ *      (b) les grilles `.img-grid` donnent a chaque figure une BOITE A
+ *          LARGEUR FIXE (`width: 46%`) : `object-fit: contain` letterbox
+ *          alors la figure dans la boite et laisse une bande vide ;
+ *      (c) les plafonds de hauteur sont poses DIAPO PAR DIAPO dans les
+ *          `<style scoped>` de `slides.md` (60 px a 150 px), sans que
+ *          le budget corresponde a la geometrie de la diapo.
+ *
+ *    Le contrat remplace (b) et (c) par une regle unique : la figure
+ *    garde son rapport d'aspect, la diapo declare son budget.
+ *
+ *      - `.fig-band` : le bloc de figures, pose EN ABSOLU par la diapo
+ *        (position, largeur et `--fig-h` en style inline). Jamais dans
+ *        le flot.
+ *      - `.fig-band img` : `width: auto` (pas de boite a largeur fixe),
+ *        `max-height: var(--fig-h)`, `max-width: 100%`. La figure est
+ *        donc peinte a son rapport naturel, bornee par le budget de la
+ *        diapo -- et non etiree dans une boite.
+ *      - `.fig-col` : la colonne de texte qui cede la place a la figure
+ *        (`--text-w`).
+ *
+ *    Le titre reste en pleine largeur : le layout `two-cols` est
+ *    abandonne pour les diapos a figure (le filet du `h1` du theme suit
+ *    la colonne et coupe la barre de titre en deux).
+ *
+ *    Lot 1 (fournée appliquee) : diapos 10, 11, 12, 14, 15, 19, 30, 39,
+ *    47, 49, 69, 106, 114. Surface peinte des figures, mesure avant /
+ *    apres : diapo 49 x4,3 ; diapo 114 x1,5 ; diapo 39 et 10 et 19 x1,3 ;
+ *    diapo 47 x1,4 ; diapos 12 et 15 : surface egale ou inferieure, mais
+ *    figure peinte a son echelle naturelle (elle etait etiree, donc
+ *    floue). Les diapos 16, 28, 32, 34, 36, 38, 54, 62, 74, 77, 104
+ *    (layout `two-cols`) et 40, 44, 45, 46, 50, 51, 109, 111, 113, 115
+ *    (grilles `.img-grid`) restent a traiter : meme contrat, lot
+ *    suivant. */
+.slidev-layout .fig-band {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.slidev-layout .fig-band.stack {
+  flex-direction: column;
+}
+.slidev-layout .fig-band.cols2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+}
+.slidev-layout .fig-band img {
+  width: auto;
+  height: auto;
+  min-width: 0;
+  max-width: 100%;
+  max-height: var(--fig-h, 220px);
+  object-fit: contain;
+}
+.slidev-layout .fig-col {
+  max-width: var(--text-w, 52%);
+}
