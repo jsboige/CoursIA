@@ -1,0 +1,11 @@
+- name: "Lean-13-Kochen-Specker-Lean C#"
+  family: SymbolicAI/Lean
+  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker-Lean-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-13-Kochen-Specker-Lean-CSharp.ipynb
+  parity_level: semantic
+  engines:
+      python: {engine: "count_code_sorry, IPython, lean_notebook_utils, Matplotlib et NumPy", entry: "importe par le jumeau Python (cellules 2, 15, 24, 26) : count_code_sorry, IPython.display, lean_notebook_utils, matplotlib, matplotlib.pyplot, numpy"}
+      csharp: {engine: "code du carnet", entry: ".NET seul : aucun paquet NuGet, aucun appel a Python (20 cellule(s) de code)"}
+  implementation_independence: independent-rewrite
+  known_differences:
+    - "Enregistrement de livraison (myia-po-2025:roo-extensions, harnais nb_coder stages 0-5) : portage C# de Lean-13-Kochen-Specker-Lean-Python.ipynb. Execution reelle sur kernel .net-csharp : 20 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage C# ecrit a la main, sans appel a Python lu dans ses cellules (ni Python.Runtime, ni Py.Import, ni PythonEngine). Moteurs des deux cotes lus dans leurs cellules de code. Aucun verdict de pont porte : jugement de premiere main, laisse a la review."
