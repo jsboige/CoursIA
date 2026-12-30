@@ -136,14 +136,17 @@ on:
       - 'MyIA.AI.Notebooks/GameTheory/GameTheory-06-EvolutionTrust-Python.ipynb'
       # #21886 (miroir du bloc push ci-dessus).
       - 'MyIA.AI.Notebooks/GameTheory/tests/**'
-      # #29605 : le module `recette_structure.py` de la serie Compression et
-      # son fichier de test. Le DOSSIER reste marqueur CI-EXCLUDED (les
-      # autres tests du dossier ne sont pas joues par la CI), mais CE
-      # fichier est cable dans le bloc pytest partage : sans declencheur, une
-      # PR qui ne touche que lui n'executerait jamais la suite (le motif
-      # #10416). Le declencheur suit aussi la SOURCE que le test relit.
+      # #29605 : les modules `recette_structure.py` et `recherche_programme.py`
+      # de la serie Compression et leurs fichiers de test. Le DOSSIER reste
+      # marqueur CI-EXCLUDED (les autres tests du dossier ne sont pas joues
+      # par la CI), mais CES fichiers sont cables dans le bloc pytest
+      # partage : sans declencheur, une PR qui ne touche que eux
+      # n'executerait jamais la suite (le motif #10416). Le declencheur suit
+      # aussi les SOURCES que les tests relisent.
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/recette_structure.py'
       - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests/test_recette_structure.py'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/recherche_programme.py'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests/test_recherche_programme.py'
       - 'MyIA.AI.Notebooks/GameTheory/game_theory_utils.py'
       - 'MyIA.AI.Notebooks/GameTheory/limit_sets.py'
       - 'MyIA.AI.Notebooks/GameTheory/trust_simulation/**'
@@ -1097,6 +1100,7 @@ jobs:
             scripts/humor_detection/tests \
             MyIA.AI.Notebooks/GameTheory/tests \
             MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests/test_recette_structure.py \
+            MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests/test_recherche_programme.py \
             MyIA.AI.Notebooks/IIT/ICT-Series/scripts/tests \
             MyIA.AI.Notebooks/QuantConnect/scripts/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/HalloweenIndicator-QC/tests \
