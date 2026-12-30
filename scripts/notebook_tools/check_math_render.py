@@ -55,6 +55,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -121,25 +122,82 @@ def cell_text(source) -> str:
 
 
 def katex_remede() -> str:
-    """Chemin de reparation quand la jambe KaTeX est sautee (#31733).
+    """Chemin de reparation quand la jambe KaTeX est sautee (#31733, #35523).
 
     Un organe qui degrade doit nommer le geste qui retablit la jambe : un
-    simple « skipped » se lit comme une panne sans issue.
+    simple « skipped » se lit comme une panne sans issue. Le remede nomme
+    les DEUX gestes : `npm i -g katex` ne suffit pas, Node ne met pas les
+    paquets globaux sur le chemin de resolution de `require` -- sans
+    NODE_PATH designant la racine globale, la jambe reste sautee.
     """
     if shutil.which("node") is None:
-        return "installer Node.js puis `npm i -g katex`"
-    return "`npm i -g katex`"
+        return ("installer Node.js puis `npm i -g katex` "
+                "puis `NODE_PATH=$(npm root -g)`")
+    return "`npm i -g katex` puis `NODE_PATH=$(npm root -g)`"
+
+
+def _npm_global_root() -> str | None:
+    """Racine globale de npm (`npm root -g`), ou None si npm absent ou en echec.
+
+    Sur Windows, `npm` se resout en `npm.CMD` : subprocess ne lance pas un
+    shim .CMD/.BAT sans `shell=True` (FileNotFoundError), et le chemin
+    resolu par `shutil.which` doit etre passe tel quel (espaces inclus).
+    Un echec de lancement degrade en None, jamais en exception (#14849).
+    """
+    npm = shutil.which("npm")
+    if npm is None:
+        return None
+    try:
+        proc = subprocess.run(
+            [npm, "root", "-g"],
+            capture_output=True, text=True,
+            encoding="utf-8", errors="replace",
+            shell=(os.name == "nt"),
+        )
+    except OSError:
+        return None
+    if proc.returncode != 0:
+        return None
+    return proc.stdout.strip() or None
+
+
+def _katex_env() -> dict:
+    """Environnement Node avec la racine globale npm sur NODE_PATH (#35523).
+
+    Seconde chance pour `require.resolve('katex')` apres un `npm i -g` :
+    sans NODE_PATH, un paquet global ne se resout pas depuis la racine du
+    depot. Un NODE_PATH existant est preserve, la racine globale le precede.
+    """
+    env = dict(os.environ)
+    root = _npm_global_root()
+    if root:
+        existing = env.get("NODE_PATH", "")
+        env["NODE_PATH"] = (
+            root + os.pathsep + existing if existing else root
+        )
+    return env
+
+
+def _katex_resolves(env: dict | None) -> bool:
+    try:
+        probe = subprocess.run(
+            ["node", "-e", "require.resolve('katex')"],
+            capture_output=True, text=True,
+            encoding="utf-8", errors="replace",
+            env=env,
+        )
+    except OSError:
+        return False
+    return probe.returncode == 0
 
 
 def katex_available() -> bool:
     if shutil.which("node") is None:
         return False
-    probe = subprocess.run(
-        ["node", "-e", "require.resolve('katex')"],
-        capture_output=True, text=True,
-        encoding="utf-8", errors="replace",
-    )
-    return probe.returncode == 0
+    if _katex_resolves(None):
+        return True
+    # Seconde chance : racine globale de npm sur NODE_PATH (#35523).
+    return _katex_resolves(_katex_env())
 
 
 def katex_failures(scopes: list[dict]) -> list[dict]:
@@ -149,6 +207,7 @@ def katex_failures(scopes: list[dict]) -> list[dict]:
         ["node", "-e", KATEX_PROBE],
         input=json.dumps(payload),
         capture_output=True, text=True, encoding="utf-8",
+        env=_katex_env(),
     )
     if proc.returncode != 0:
         raise RuntimeError(f"katex probe failed: {proc.stderr[:200]}")

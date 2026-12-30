@@ -2,11 +2,13 @@
   family: NLP/Word-Representations
   python: MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb
   csharp: MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
-  bridge_verdict_reason: "Les deux notebooks enseignent le comptage de cooccurrences et le PPMI depuis zéro puis effectuent une véritable SVD via NumPy (Python) et MathNet.Numerics 5.0.0 (C#). Le calcul pédagogique est solver-free by design, tandis que l'étape de factorisation utilise le moteur matriciel natif de chaque écosystème ; aucun pont interlangage n'est nécessaire."
+  bridge_verdict_reason: "Les notebooks Python et C# enseignent le comptage de cooccurrences et le PPMI depuis zéro puis effectuent une véritable SVD via NumPy (Python) et MathNet.Numerics 5.0.0 (C#). Le calcul pédagogique est solver-free by design, tandis que l'étape de factorisation utilise le moteur matriciel natif de chaque écosystème ; aucun pont interlangage n'est nécessaire. Côté Rust (evcxr) : bibliothèque standard seule, sans les bibliothèques importées par le jumeau Python (matplotlib, numpy)."
   known_differences:
     - "Socle commun : corpus construit de 13 phrases, vocabulaire trié de 41 mots, fenêtre symétrique ±3 sans position centrale, PPMI et réduction de rang k=2 après centrage par ligne."
     - "Parité conceptuelle, pas bitwise : le Python délègue sa SVD à NumPy.linalg.svd et le C# à MathNet.Numerics 5.0.0 (DenseMatrix.OfArray puis Svd(true)). Les comparaisons se font sur valeurs singulières, reconstruction et cosinus ; le signe des vecteurs singuliers est arbitraire."
     - "C# from scratch pour tokenisation, cooccurrences, marges, PPMI et cosinus ; MathNet est la bibliothèque tierce requise pour la vraie SVD. Python utilise NumPy pour la SVD et ses tableaux."
     - "Le centrage par ligne est un choix pédagogique propre à ce carnet. Le petit corpus a été construit pour illustrer les mesures et ne garantit pas la formation d'amas sémantiques sur des textes généraux."
+    - "2026-12-29 (myia-ai-01:vllm, harnais nb_coder) : côté Rust ajouté, NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Rust.ipynb, 22 cellules dont 11 de code, toutes exécutées sous evcxr sans erreur. figures : matplotlib côté Python, SVG écrit à la main côté Rust (cellules 13). bibliothèques Python remplacées par un calcul en bibliothèque standard Rust : matplotlib, numpy. conformité : 7 mesure(s) dans rust_conformance.d/nlp-07-vecteurs-de-mots-coocc-ppmi-svd.yaml. écarts et cellules non mesurées : c1_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35257, Tolerances, cellule 1) : invariants du carnet Rust ; c13: figure côté Python, aucune ligne chiffrée à comparer"

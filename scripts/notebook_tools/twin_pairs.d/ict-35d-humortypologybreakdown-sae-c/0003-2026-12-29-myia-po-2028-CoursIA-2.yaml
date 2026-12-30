@@ -1,0 +1,10 @@
+date: '2026-12-29'
+by: myia-po-2028:CoursIA-2
+python_sha: 215315eb1acf9becbd563b45fe81da4034073748
+csharp_sha: 32cbca7f7b4f938196349c6ef76d60881046dcb9
+content_python_sha: 7471044bdc88a127a3314ba72b05f3b1dd78c93f221559e1476738eb8f2af096
+content_csharp_sha: b0a428180fc6622fe1b094a104b6fd9ef1c534b85d0bdc001749f4f0fbe54cdf
+reason: 'Rescellage apres correctif #35252 (T35dLegs -> T35dHelpers.LegsRows, borne
+  sociale 10,66) : attestation 0002 emise avant le correctif, rescellee en derniere
+  operation ; re-execution Papermill 13/13, 0 erreur, audit firsthand du jumeau C#.'
+audit_kind: manual
