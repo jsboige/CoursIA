@@ -35652,25 +35652,39 @@ Pourquoi le lac ne contient que le maillon 1 ? Parce que c'est lui le théorème
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb,75e3c74d,markdown,fr,9349ddf7a99b513e,"## 3. Le socle Lean — d'abord, un audit du pin
 
 Avant de lire une ligne du lac : **qu'existe-t-il déjà dans Mathlib au pin de ce lac ?** Le lac `sensitivity_lean` tourne sous le toolchain `v4.33.0`, Mathlib épinglé `db584cd6d46c` — le rev **majoritaire** du dépôt (contrairement au lac du carnet 05-KLS, qui introduisait un rev minoritaire). L'audit sonde Mathlib propre et l'Archive du paquet.",,,,,,,,9349ddf7a99b513e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb,c4990162,code,fr,0804884c4112ae3d,"# Audit Mathlib au pin v4.33.0 (db584cd6d46c) : les notions du chainon existent-elles ?
-import subprocess, os
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb,c4990162,code,fr,15908b540da25305,"# Audit Mathlib au pin v4.33.0 (db584cd6d46c) : les notions du chainon existent-elles ?
+import subprocess, os, shutil, shlex
 # La distro WSL par defaut peut etre docker-desktop (sans bash) : cible explicite,
 # surchargeable par WSL_DISTRO (convention scripts/lean/setup_lean4_all.py).
-WSL = [""wsl"", ""-d"", os.environ.get(""WSL_DISTRO"", ""Ubuntu"")]
-LAKE_DIR = subprocess.run(WSL + [""wslpath"", ""-a"", os.getcwd().replace(""\\"", ""/"")],
-                          capture_output=True, text=True,
-                          encoding=""utf-8"", errors=""replace"").stdout.strip() + ""/../../../SymbolicAI/Lean/sensitivity_lean""
+# Sous Windows, Lake tourne dans WSL ; sous Linux/macOS, nativement
+# (lake pris dans le PATH, sinon dans ~/.elan/bin).
+NATIF = os.name != ""nt""
+SHELL = [""bash"", ""-c""] if NATIF else [""wsl"", ""-d"", os.environ.get(""WSL_DISTRO"", ""Ubuntu""), ""-e"", ""bash"", ""-lc""]
+if NATIF:
+    os.environ[""PATH""] += os.pathsep + os.path.expanduser(""~/.elan/bin"")
+
+def garde(secondes):
+    # `timeout` (coreutils) est absent de macOS par défaut : subprocess borne alors seul.
+    return f""timeout {secondes} "" if not NATIF or shutil.which(""timeout"") else """"
+
+if NATIF:
+    LAKE_DIR = shlex.quote(os.getcwd()) + ""/../../../SymbolicAI/Lean/sensitivity_lean""  # espaces proteges
+else:
+    LAKE_DIR = subprocess.run([""wsl"", ""-d"", os.environ.get(""WSL_DISTRO"", ""Ubuntu""),
+                               ""wslpath"", ""-a"", os.getcwd().replace(""\\"", ""/"")],
+                              capture_output=True, text=True,
+                              encoding=""utf-8"", errors=""replace"").stdout.strip() + ""/../../../SymbolicAI/Lean/sensitivity_lean""
 MATHLIB = LAKE_DIR + ""/.lake/packages/mathlib""
 
 def grep_count(pattern, where):
     cmd = ""grep -rli --include='*.lean' -m1 -E '"" + pattern + ""' "" + where + "" 2>/dev/null | wc -l""
-    r = subprocess.run(WSL + [""-e"", ""bash"", ""-lc"", cmd], capture_output=True, text=True,
+    r = subprocess.run(SHELL + [cmd], capture_output=True, text=True,
                        encoding=""utf-8"", errors=""replace"")
     return int(r.stdout.strip() or 0)
 
 def count_lean_files(where):
     cmd = ""find "" + where + "" -name '*.lean' 2>/dev/null | wc -l""
-    r = subprocess.run(WSL + [""-e"", ""bash"", ""-lc"", cmd], capture_output=True,
+    r = subprocess.run(SHELL + [cmd], capture_output=True,
                        text=True, encoding=""utf-8"", errors=""replace"")
     return int(r.stdout.strip() or 0)
 
@@ -35687,23 +35701,23 @@ print(""-"" * 76)
 for label, pat in notions:
     print(f""{label:<52s} {grep_count(pat, MATHLIB + '/Mathlib'):>22d}"")
 # et l'Archive du paquet ?
-r = subprocess.run(WSL + [""-e"", ""bash"", ""-lc"", ""ls "" + MATHLIB + ""/Archive/Sensitivity.lean 2>&1""],
+r = subprocess.run(SHELL + [""ls "" + MATHLIB + ""/Archive/Sensitivity.lean 2>&1""],
                    capture_output=True, text=True, encoding=""utf-8"", errors=""replace"")
 # La sortie de ls est un chemin absolu dependant du poste (classe machine-path,
 # EPIC #11044) : seul le suffixe relatif a la racine du paquet mathlib est imprime.
 archive = r.stdout.strip()
 print()
 print(""Archive/Sensitivity.lean (racine du paquet) :"",
-      archive[len(MATHLIB):] if archive.startswith(MATHLIB) else archive)",,,,,,,,0804884c4112ae3d,,,,,,,,,,,,,,,
+      ""/Archive/Sensitivity.lean"" if archive.endswith(""/Archive/Sensitivity.lean"") else archive)",,,,,,,,15908b540da25305,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb,5db2205e,markdown,fr,ea09c0845d088b8c,"### Lecture de l'audit
 
 **Zéro dans Mathlib propre, un fichier dans l'Archive.** Au pin `v4.33.0`, Mathlib n'a ni sensibilité, ni sensibilité de bloc, ni influence, ni degré booléen : ces objets vivent dans la recherche, pas dans la librairie. L'exception est `Archive/Sensitivity.lean` — **à la racine du paquet**, hors de l'espace de noms `Mathlib.*` — la formalisation du théorème de Huang par Reid Barton, Johan Commelin, Jesse Michael Han, Chris Hughes, Robert Y. Lewis et Patrick Massot.
 
 Le lac `sensitivity_lean` est précisément le **dust-off autonome** de cette Archive : le théorème de Huang extrait dans son propre workspace Lake, licence Apache 2.0 conservée (voir [`NOTICE.md`](../../../SymbolicAI/Lean/sensitivity_lean/NOTICE.md)). Ce que l'Archive ne porte pas — et que le lac ajoute — : les définitions `sensitivity`/`blockSensitivity` au sens de Nisan–Szegedy et leurs séparations calculables (`Separations.lean`, 2026), auxquelles ce carnet ajoute `Sens2026.lean`. L'audit se conclut donc à l'inverse du carnet 05 : le maillon difficile **existait** en amont, notre travail est l'extraction, l'extension additive et la vérification.",,,,,,,,ea09c0845d088b8c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb,d74bb843,code,fr,17145231e4ea069b,"# Compilation reelle du lac sensitivity_lean (WSL + lake, toolchain v4.33.0)
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb,d74bb843,code,fr,e9ed8cf2b118a051,"# Compilation reelle du lac sensitivity_lean (lake, toolchain v4.33.0 ; dans WSL sous Windows)
 # + compteur canonique de sorry du depot (distinct_code_sorry, pas grep -c).
 import subprocess, sys
-r = subprocess.run(WSL + [""-e"", ""bash"", ""-lc"",
+r = subprocess.run(SHELL + [
                     ""cd "" + LAKE_DIR + "" && lake build 2>&1 | tail -3""],
                    capture_output=True, text=True, encoding=""utf-8"", errors=""replace"",
                    timeout=600)
@@ -35717,35 +35731,35 @@ r2 = subprocess.run([sys.executable, os.path.join(ROOT, ""scripts"", ""lean"", "
                     capture_output=True, text=True, encoding=""utf-8"", errors=""replace"",
                     timeout=120)
 print(""compteur canonique --lake sensitivity_lean :"")
-print(r2.stdout.strip()[-700:] or r2.stderr.strip()[-700:])",,,,,,,,17145231e4ea069b,,,,,,,,,,,,,,,
+print(r2.stdout.strip()[-700:] or r2.stderr.strip()[-700:])",,,,,,,,e9ed8cf2b118a051,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb,0ffadd1a,markdown,fr,85d088fa490b96f4,"### Lecture du résultat
 
 `Build completed successfully` : le lac compile en entier — racines agrégatrices `Sensitivity.lean` (FR) et `Sensitivity_en.lean` (convention i18n #4980), modules `Sensitivity/*` et leurs jumeaux `_en`, 0 erreur. Et **aucun `sorry` de code** : la mesure est celle du compteur canonique du dépôt (`count_code_sorry.py --lake`, champ `distinct_code_sorry`), exécuté ci-dessus — le comptage naïf `grep -c sorry` est proscrit pour cette mesure (il compte la prose des docstrings ; voir `.claude/rules/anti-regression.md`).
 
 Outillage : toolchain `leanprover/lean4:v4.33.0`, Mathlib épinglé `db584cd6d46c` — le rev **partagé par la majorité des lacs du dépôt** : ce carnet n'introduit **aucun** rev Mathlib supplémentaire en CI, là où le lac KLS du carnet 05 en introduisait un.",,,,,,,,85d088fa490b96f4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb,e73fea22,code,fr,c5c474af1045ca5f,"# Lecture du socle : definitions de Separations.lean + ajout Sens2026.lean (extraits numerotes)
-r = subprocess.run(WSL + [""-e"", ""bash"", ""-lc"",
-                    ""cd "" + LAKE_DIR + "" && cat -n Sensitivity/Separations.lean | sed -n '33,57p'""],
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb,e73fea22,code,fr,509d714e50ce89cf,"# Lecture du socle : definitions de Separations.lean + ajout Sens2026.lean (extraits numerotes)
+r = subprocess.run(SHELL + [
+                    ""cd "" + LAKE_DIR + "" && cat -n Sensitivity/Separations.lean | sed -n '/Sensibilité locale de `F`/,/Finset.card$/p'""],
                    capture_output=True, text=True, encoding=""utf-8"", errors=""replace"")
 print(r.stdout)
 print(""="" * 70)
-r = subprocess.run(WSL + [""-e"", ""bash"", ""-lc"",
-                    ""cd "" + LAKE_DIR + "" && cat -n Sensitivity/Sens2026.lean | sed -n '44,68p'""],
+r = subprocess.run(SHELL + [
+                    ""cd "" + LAKE_DIR + "" && cat -n Sensitivity/Sens2026.lean | sed -n '/open Bool/,/set_option maxRecDepth/p'""],
                    capture_output=True, text=True, encoding=""utf-8"", errors=""replace"")
-print(r.stdout)",,,,,,,,c5c474af1045ca5f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb,df185aef,code,fr,b641257829f423fb,"# Verification formelle depuis le lac : signatures + axiomes (lake env lean Check.lean)
+print(r.stdout)",,,,,,,,509d714e50ce89cf,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb,df185aef,code,fr,581d9a2d2364a497,"# Verification formelle depuis le lac : signatures + axiomes (lake env lean Check.lean)
 # Delai interne calibre par mesure : 240 s expiraient sur lac froid (sortie vide,
 # kill parti dans stderr jamais imprime) ; 600 s couvrent le typecheck a froid
 # sur IO 9p (cf. Lean-15e : 298 s mesurees pour un seul jeu de #check).
-r = subprocess.run(WSL + [""-e"", ""bash"", ""-lc"",
-                    ""cd "" + LAKE_DIR + "" && timeout 600 lake env lean Check.lean 2>&1""],
+r = subprocess.run(SHELL + [
+                    ""cd "" + LAKE_DIR + "" && "" + garde(600) + ""lake env lean Check.lean 2>&1""],
                    capture_output=True, text=True, encoding=""utf-8"", errors=""replace"", timeout=620)
 if not r.stdout.strip():
     print(""ECHEC verification formelle : stdout vide -- stderr/rc ci-dessous, jamais silencieux"")
     print(""stderr:"", r.stderr.strip() or ""(vide)"")
     print(""rc ="", r.returncode)
 else:
-    print(r.stdout)",,,,,,,,b641257829f423fb,,,,,,,,,,,,,,,
+    print(r.stdout)",,,,,,,,581d9a2d2364a497,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb,4c94b53a,markdown,fr,903900327e00d1bf,"### Lecture des `#check` et `#print axioms`
 
 Onze déclarations rendent leurs signatures **réelles** — élaborées par le compilateur au pin, pas recopiées :
@@ -35930,7 +35944,7 @@ MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-20
 Le premier témoin (`fid = 7128` dans l'ordre de l'énumération) est affiché par sa table de vérité — un objet fini, que le lecteur peut re-mesurer. Notons ce que ce résultat **n'est pas** : une borne sur les constructions de la littérature (Rubinstein, famille 132). Il dit seulement qu'à l'échelle calculable exhaustive, l'écart global $bs > s$ apparaît dès $n = 4$ et y reste modeste (ratio $3/2$) ; la séparation superquadratique $bs \ge s^{2+\epsilon}$ de la famille 132 vit nécessairement à bien plus grande dimension — c'est cité avec son statut au §8, pas re-produit ici.
 
 Enfin, la coexistence est instructive : `orOfAnds` — **nôtre**, $n = 4$, prouvée au lac — a $bs = s = 2$ globalement : elle n'est **pas** parmi les 24. Les 24 témoins sont ses voisines dans l'espace des fonctions, et la preuve formelle du lac (séparation locale) reste la seule chose qu'on peut certifier à coût raisonnable.",,,,,,,,cbeeaa2ada08feff,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb,f3e1c1b8,markdown,fr,87c430cf19713835,"## 7. Friction et chemin de découverte
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb,f3e1c1b8,markdown,fr,4f2e91805b1fb2d9,"## 7. Friction et chemin de découverte
 
 Ce que la construction de l'ajout 2026 a réellement coûté — consigné parce que c'est la partie réutilisable :
 
@@ -35939,8 +35953,8 @@ Ce que la construction de l'ajout 2026 a réellement coûté — consigné parce
 3. **`3 ≤ bs` ne s'unifie pas avec le but `0 < bs` via `exact`** — il faut `Nat.lt_of_lt_of_le (by decide) h` ; le `decide` seul dépasse la profondeur par défaut sur les `flipBlock` imbriqués (d'où le `maxRecDepth 8192`).
 4. **L'adressage à 2 bits exige 4 bits de données** ($2^k$ bits pour $k$ bits d'adresse) : un premier `addr4` cassait avec `IndexError` — la dimension correcte est $n = k + 2^k = 6$.
 5. **$bs$ exact : la récursion naïve set-packing explose à $n = 6$** (interruption au bout de plusieurs minutes) ; la DP sur sous-ensembles du §5 rend le même chiffre exact en une fraction de seconde. Un instrument se juge par ses faux négatifs : ici, la récursion « marchait » et mentait par le temps.
-6. **Le PATH WSL** : `lake` n'est pas dans le PATH d'un bash non-login — `export PATH=$HOME/.elan/bin:$PATH` en tête de chaque commande (leçon déjà consignée au carnet 05, toujours vraie).
-7. **L'hypothèse addr6 réfutée par la mesure** (§6, question A) : une intuition d'auteur qui avait survécu au design et mort à l'instrument — le même geste que la réfutation `decide`, appliqué à soi-même.",,,,,,,,87c430cf19713835,,,,,,,,,,,,,,,
+6. **Le PATH** : `lake` n'est pas toujours dans le PATH d'un shell. Sous Windows, les commandes passent par un bash de login (`bash -lc`) dans WSL, qui charge le profil où elan s'inscrit ; sous Linux et macOS, le carnet ajoute `~/.elan/bin` au PATH avant de les lancer.
+7. **L'hypothèse addr6 réfutée par la mesure** (§6, question A) : une intuition d'auteur qui avait survécu au design et mort à l'instrument — le même geste que la réfutation `decide`, appliqué à soi-même.",,,,,,,,4f2e91805b1fb2d9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb,fe639264,markdown,fr,7d1b505e7d8a3c57,"## 8. La veille 2026 — le dépôt openai/math, cité avec son statut
 
 Le dépôt `openai/math` (publié 2026-10-06, Apache-2.0, 719 manuscrits / 372 familles dont 242 à squelette Lean publié) est une **source tierce non vérifiée par nous**. L'Epic Origami (#19898) impose une discipline d'écriture à trois statuts, inscrite dans chaque carnet :
@@ -80403,28 +80417,42 @@ Le theoreme 1.1 du premier manuscrit s'ecrit alors : pour `n >= 2`, `2 <= p < in
 
 A `p = 2`, on peut prendre `eps = 0`. C'est le seul point ou la perte disparait.
 ",,,,,,,,248c6387ca56ef9a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python.ipynb,985c0027,code,fr,76096e2949504755,"# Organe d'abord (organ-first-implementation) : quel lake porte les SchwartzMap que ce carnet interroge ?
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python.ipynb,985c0027,code,fr,ea30568c93af74b0,"# Organe d'abord (organ-first-implementation) : quel lake porte les SchwartzMap que ce carnet interroge ?
 # Aucune redefinition : on mesure l'environnement, on ne le remplace pas.
-import subprocess, os
+import subprocess, os, shlex
+
+# Sous Windows, Lake tourne dans WSL ; sous Linux/macOS, nativement
+# (lake pris dans le PATH, sinon dans ~/.elan/bin).
+NATIF = os.name != ""nt""
+SHELL = [""bash"", ""-c""] if NATIF else [""wsl"", ""-e"", ""bash"", ""-lc""]
+if NATIF:
+    os.environ[""PATH""] += os.pathsep + os.path.expanduser(""~/.elan/bin"")
+
+def chemin_shell(chemin):
+    """"""Chemin vu par ce shell : sous Windows, calculé par WSL (wslpath).""""""
+    if NATIF:
+        return shlex.quote(chemin)  # un dossier avec espace reste un seul mot
+    return subprocess.run([""wsl"", ""wslpath"", ""-a"", chemin.replace(""\\"", ""/"")],
+                          capture_output=True, text=True,
+                          encoding=""utf-8"", errors=""replace"").stdout.strip()
 
 def wsl_sh(cmd, timeout=600):
-    r = subprocess.run([""wsl"", ""-e"", ""bash"", ""-lc"", cmd],
+    r = subprocess.run(SHELL + [cmd],
                        capture_output=True, text=True, encoding=""utf-8"",
                        errors=""replace"", timeout=timeout)
     return (r.stdout or """") + (r.stderr or """")
 
 def lake_path(*parts):
     p = os.path.abspath(os.path.join(os.getcwd(), "".."", "".."", "".."", ""SymbolicAI"", ""Lean"", ""calibration_lean"", *parts))
-    return subprocess.run([""wsl"", ""wslpath"", ""-a"", p.replace(os.sep, ""/"")],
-                          capture_output=True, text=True, encoding=""utf-8"", errors=""replace"").stdout.strip()
+    return chemin_shell(p)
 
 LAKE = lake_path()
-print(""lac            :"", LAKE.rsplit(""/"", 1)[-1])
+print(""lac            :"", LAKE.rsplit(""/"", 1)[-1].strip(""'""))
 print(""toolchain      :"", wsl_sh(""cat "" + LAKE + ""/lean-toolchain"").strip())
 print(""version lean   :"", wsl_sh(""cd "" + LAKE + "" && lake env lean --version"").strip()[:90])
 print(""module du socle:"", ""Calibration/Distribution.lean"",
       ""present"" if wsl_sh(""ls "" + LAKE + ""/Calibration/Distribution.lean"").strip() else ""ABSENT"")
-",,,,,,,,76096e2949504755,,,,,,,,,,,,,,,
+",,,,,,,,ea30568c93af74b0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python.ipynb,1968f83e,markdown,fr,ba8f0776fd4aecda,"## 2. Lire l'ordre de Sobolev — ou la perte disparait, et ou elle ne disparait pas
 
 L'exposant `s_+(p) = max(0, (n-1)/2 - n/p)` porte deux regimes separes par le point critique
@@ -80468,7 +80496,7 @@ en frequence.
 necessaire. Le cas **sans perte** (`eps = 0`) n'est pas traite — le manuscrit le dit explicitement. Un
 carnet qui annoncerait « lissage local sans perte en dimension 3 » aurait lu l'enonce de travers.
 ",,,,,,,,6a3d8024c093e5c3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python.ipynb,fe85ba63,code,fr,24617ba0393361a4,"# Les objets de Schwartz existent chez nous : on les INTERROGE, on ne les redefinit pas.
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python.ipynb,fe85ba63,code,fr,3e7c628dda4217ff,"# Les objets de Schwartz existent chez nous : on les INTERROGE, on ne les redefinit pas.
 probe = """"""import Calibration.Distribution
 
 #check @SchwartzMap
@@ -80481,11 +80509,10 @@ probe = """"""import Calibration.Distribution
 nom = ""_analyse13_probe_schwartz.lean""
 with open(nom, ""w"", encoding=""utf-8"", newline=""\n"") as f:
     f.write(probe)
-probe_wsl = subprocess.run([""wsl"", ""wslpath"", ""-a"", (os.getcwd() + os.sep + nom).replace(os.sep, ""/"")],
-                           capture_output=True, text=True, encoding=""utf-8"", errors=""replace"").stdout.strip()
+probe_wsl = chemin_shell(os.getcwd() + os.sep + nom)
 sortie = wsl_sh(""cd "" + LAKE + "" && lake env lean "" + probe_wsl, timeout=900)
 print(sortie.strip() or ""(aucune sortie : les six #check passent)"")
-",,,,,,,,24617ba0393361a4,,,,,,,,,,,,,,,
+",,,,,,,,3e7c628dda4217ff,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python.ipynb,d740a40c,markdown,fr,2c43d9b4dea9ef51,"## 3. Les six enonces de la surface de confiance
 
 `lean/ComparatorChallenges/LocalSmoothing.lean` declare six theoremes. Ils portent `sorry` **par
@@ -80721,10 +80748,10 @@ honnete. Les objets qui porteraient le reste du theoreme **n'existent pas** dans
 La cellule suivante mesure ces absences au lieu de les affirmer — c'est la seule facon de distinguer « nous
 ne l'avons pas » de « nous ne l'avons pas cherche ».
 ",,,,,,,,2eae5ee7ac008534,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python.ipynb,6796e848,code,fr,852d518de7e7eec9,"# Mesure des faux amis : chaque motif est cherche dans les lacs Lean (*.lean), et le resultat est dit tel quel.
+MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python.ipynb,6796e848,code,fr,350f3dc4a17ce1e4,"# Mesure des faux amis : chaque motif est cherche dans les lacs Lean (*.lean), et le resultat est dit tel quel.
 import subprocess
 
-def grep_count(motif, chemin=""../../*.lean""):
+def grep_count(motif, chemin="":/*.lean""):
     r = subprocess.run([""git"", ""grep"", ""-il"", motif, ""--"", chemin],
                        capture_output=True, text=True, encoding=""utf-8"", errors=""replace"")
     fichiers = [l for l in (r.stdout or """").splitlines() if l.strip()]
@@ -80736,7 +80763,7 @@ for motif in (""kakeya"", ""bochner"", ""restriction spherique"", ""stein square
 print()
 print(""Conclusion : aucune occurrence pertinente. Le seul 'bochner' est l'integrale de Bochner"")
 print(""(MeasureTheory), pas le multiplicateur de Bochner-Riesz -- faux ami nomme, pas ancre."")
-",,,,,,,,852d518de7e7eec9,,,,,,,,,,,,,,,
+",,,,,,,,350f3dc4a17ce1e4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python.ipynb,3df53fda,markdown,fr,d560f9e357a09bc7,"## 7. Exercices
 
 Trois exercices, non bloquants : le carnet s'execute de bout en bout meme non resolus (regle C.1). Aucun
