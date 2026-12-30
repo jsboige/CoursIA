@@ -1,0 +1,14 @@
+date: '2026-12-30'
+by: myia-po-2025:roo-extensions
+python_sha: be46bff6592b72edb0d105894bf3140e3a12d3ad
+csharp_sha: bfc9f944ce0575bca8e7850daf7d19df5c4f6788
+content_python_sha: 3d92b827bdb6c78d40228089324f364c212e13068c89f268ced7b8964dafcac7
+content_csharp_sha: b4d342ef63b434d8bb07bdc29264563ef9957d2293a7f1818abfb0927ff13064
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [PyMC-05-Causal-Inference-CSharp.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/Probas/PyMC/PyMC-05-Causal-Inference-Python.ipynb
+  (libellé « jumeau C# », cellules 37) ; comparée exactement au blob attesté 37df6532a7d5
+  / contenu 31b1c02733a6 (attestation scripts/notebook_tools/twin_pairs.d/probas-5-causal-inference/0065-2026-12-28-myia-po-2026-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
