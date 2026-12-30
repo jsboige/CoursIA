@@ -33,6 +33,8 @@ La grandeur à figer est la première longueur de préfixe, parmi les longueurs 
 
 La comparaison envisagée oppose cette grandeur au programme cohérent b sur les mêmes tables et questions. Elle nécessite des flux indépendants, des règles d'invalidité et une étude de précision préalablement fixés : ni seuil confirmatoire ni nombre de reprises ne sont encore validés. Le témoin supplémentaire de #35696 tire un mot compatible au début de chaque reprise et le conserve dans cette seule reprise. Sa loi de réponses dans une branche est exactement celle de b : si ces deux programmes paraissent distinguables au-delà des fluctuations de l'expérience, il faut rechercher un défaut de l'instrument ou de l'analyse, non conclure à une différence de mécanisme interne.
 
+Un premier étalonnage synthétique `--sauvegardes --parties 1000 --graine 35183` est disponible dans #35696 : trois reprises de huit questions, table de 64 mots et 32 questions, mêmes tables, préfixes et questions pour les deux témoins. Sur les longueurs 0, 2, 4 et 6, le nombre de cas sans aucune longueur compatible observée est respectivement 521 et 516 pour le programme cohérent et le témoin à mot tiré par reprise. Les résultats sont descriptifs ; cet étalonnage à 32 questions n'est pas le protocole à 24 questions et deux branches décrit plus haut, et ne fixe pas une puissance ni un seuil de campagne.
+
 Pour trois reprises ou plus, vérifier les paires ne suffit pas : les ensembles `{a,b}`, `{b,c}` et `{a,c}` ont tous une intersection deux à deux non vide, mais leur intersection globale est vide. Le critère ci-dessus utilise donc l'intersection de **toutes** les branches, et signale séparément les contradictions internes et les réponses invalides.
 
 ## Points à résoudre avant le protocole définitif
