@@ -265,3 +265,41 @@ def test_les_deux_echelles_de_rentabilite_coincident(mesures: rs.Mesures) -> Non
     """
     assert mesures.echelle_rentabilite is not None
     assert mesures.echelle_rentabilite_alphabet == mesures.echelle_rentabilite
+
+
+def test_le_seuil_echantillonne_ne_depend_pas_de_la_taille_du_corpus(
+    mesures: rs.Mesures, modele: rs.Modele
+) -> None:
+    """Le point de rentabilite echantillonne ne bouge pas avec l'ampleur du corpus.
+
+    Le gain de la recette ne lit ni les charges ni les types : il est la
+    difference des deux couts de structure, qui ne dependent que du nombre de
+    documents evalues et du nombre d'enregistrements. Le seuil se calcule donc
+    sans generer de corpus, pour autant de documents qu'on veut. La suite
+    mesure sur un corpus court (8 documents evalues) ; le corpus de reference
+    du module en a 32. Sur la grille des puissances de deux, les deux seuils
+    sont le meme ; le seuil exact, lui, bouge d'un enregistrement au plus,
+    parce que le programme est amorti sur moins de documents.
+    """
+    echantillons = (2, 4, 8, 16, 32, 64, 128, 256, 512)
+
+    def premier_gain_positif(nb_documents: int, grille: tuple[int, ...]) -> int:
+        for r in grille:
+            nb_irregulieres = (r + modele.periodicite - 1) // modele.periodicite
+            nb_regulieres = r - nb_irregulieres
+            gain = (
+                nb_documents * nb_regulieres * modele.nb_bits_type
+                - rs.bits_recette(modele, nb_documents)
+            )
+            if gain > 0:
+                return r
+        raise AssertionError("la recette ne paie sur aucune echelle de la grille")
+
+    assert mesures.echelle_rentabilite is not None
+    for nb_documents in (8, 32, 64, 512):
+        assert premier_gain_positif(nb_documents, echantillons) == mesures.echelle_rentabilite
+    seuils_exacts = [
+        premier_gain_positif(nb_documents, tuple(range(1, 513)))
+        for nb_documents in (8, 32, 64, 512)
+    ]
+    assert max(seuils_exacts) - min(seuils_exacts) <= 1
