@@ -3,6 +3,14 @@
   python: MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21b-SAECalibration-Python.ipynb
   csharp: MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21b-SAECalibration-CSharp.ipynb
   parity_level: semantic
+  engines:
+    python:
+      engine: "NumPy"
+      entry: "np.load des traces NPZ, rangs et np.corrcoef, permutations default_rng"
+    csharp:
+      engine: ".NET BCL"
+      entry: "ZipFile et lecteur NPY, calcul des rangs et corrélation, permutations System.Random"
+  implementation_independence: independent-rewrite
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: >-
     Les rapports de fidélité et les vecteurs J-lens proviennent des mêmes traces
