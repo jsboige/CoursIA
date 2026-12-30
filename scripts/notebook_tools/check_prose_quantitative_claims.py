@@ -1990,6 +1990,52 @@ ARTIFACT_EXEMPTIONS: tuple[ArtifactExemption, ...] = (
             "carnet, citee pour que le lecteur sache de quoi il parle."
         ),
     ),
+    # Revue du 22/12 sur #33428 (commentaire 7938465099) : ces quatre tournures
+    # chiffrees sont des CONSIGNES de redaction (gabarit de message, longueur
+    # conseillee d'un exemple, ordre de grandeur illustratif, regle de
+    # repetition d'un fait critique) -- pas un etat du depot. Le guard les
+    # signalait avant #33428, qui les avait neutralisees ; la revue demande de
+    # les retablir, d'ou ces exemptions motivees. Motifs etroits : la phrase
+    # exacte, toute reecriture re-signale l'occurrence.
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claw-Systems/docs/08-Multi-Bot-Coordination.md",
+        motif=re.compile(r"<corps concis — 3 à 10 lignes max>"),
+        raison=(
+            "Longueur conseillee du corps d'un message de coordination dans le "
+            "gabarit (3 a 10 lignes) : consigne de redaction, pas une mesure "
+            "d'un artefact du depot. Tournure retablie par la revue du 22/12 "
+            "(#33428)."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claude-Code/04-creation-code/demo-3-documentation/README.md",
+        motif=re.compile(r"Exemple minimal fonctionnel en 5 lignes max\."),
+        raison=(
+            "Longueur conseillee de l'exemple Quick Start (5 lignes max) : "
+            "consigne de redaction, pas une mesure d'un artefact du depot. "
+            "Tournure retablie par la revue du 22/12 (#33428)."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claw-Systems/docs/00-Philosophie-Agentic-Engineering.md",
+        motif=re.compile(r"Un humain qui lit un fichier de 1500 lignes scrolle"),
+        raison=(
+            "Ordre de grandeur illustratif pour un lecteur humain (un fichier "
+            "de 1500 lignes), pas la taille mesuree d'un fichier du depot. "
+            "Tournure retablie par la revue du 22/12 (#33428, point "
+            "facultatif)."
+        ),
+    ),
+    ArtifactExemption(
+        path="MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claw-Systems/docs/00-Philosophie-Agentic-Engineering.md",
+        motif=re.compile(r"un fait critique répété 3 fois dans 3 fichiers proches"),
+        raison=(
+            "Regle de redaction (un fait critique repete dans trois fichiers "
+            "proches -- CLAUDE.md, MEMORY.md, rule file), pas un compte de "
+            "fichiers du depot. Tournure retablie par la revue du 22/12 "
+            "(#33428)."
+        ),
+    ),
 )
 
 # ----------------------------------------------------------------------------
