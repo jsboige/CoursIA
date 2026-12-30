@@ -309,7 +309,7 @@ Niveau Licence (compagnon du carnet 01).
 Niveau Recherche.
 
 - [12b — Synthèse logique spectrale : Fourier booléen et poids ternaires](SL-12b-SpectralLogicSynthesis-Python.ipynb) · [jumeau C#](SL-12b-SpectralLogicSynthesis-CSharp.ipynb) : au lieu d'apprendre des portes, représenter une fonction booléenne par ses caractères de Walsh et en sélectionner les coefficients — poids ternaires, polynômes à seuil ternaire, routage par Sinkhorn, recherche discrète (balayage glouton, énumération exhaustive).
-- [12c — Pavlov DLS : reproduction](SL-12c-PavlovDLS-Reproduction-Python.ipynb) : la reproduction sur CPU des deux premières phases du papier de Pavlov : les masques ternaires et la composition par routage signé se retrouvent, le rôle du départ identité et la liste des opérations hors de portée sont corrigés (voir [Questions de recherche ouvertes](#questions-de-recherche-ouvertes)) ; [exécution conservée](SL-12c-PavlovDLS-Reproduction-output-Python.ipynb) du même carnet, aux cellules identiques.
+- [12c — Pavlov DLS : reproduction](SL-12c-PavlovDLS-Reproduction-Python.ipynb) : la reproduction sur CPU des deux premières phases du papier de Pavlov : les masques ternaires et la composition par routage signé se retrouvent, le rôle du départ identité et la liste des opérations hors de portée sont corrigés (voir [Questions de recherche ouvertes](#questions-de-recherche-ouvertes)) ; [exécution conservée](SL-12c-PavlovDLS-Reproduction-output-Python.ipynb) · [jumeau C#](SL-12c-PavlovDLS-Reproduction-output-CSharp.ipynb) du même carnet, aux cellules identiques.
 
 ### Autour de 13 — Dictionnaire creux et exécutions conservées
 
