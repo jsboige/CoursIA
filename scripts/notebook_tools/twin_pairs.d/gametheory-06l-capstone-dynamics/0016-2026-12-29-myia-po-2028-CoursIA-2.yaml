@@ -1,0 +1,10 @@
+date: '2026-12-29'
+by: myia-po-2028:CoursIA-2
+python_sha: 10003c4b356fc62da508618b8bf2b7f5b4a30652
+csharp_sha: 78eb5097926fb9591bb5bc23716574d47d32de74
+content_python_sha: a8a0b46ad7f15907e2c8e97ccfe9f335debb74d701e42017c1485c6dcf390ca7
+content_csharp_sha: c3909cca2157172c8d8fd2aa6a0ecaa1e2d160f1f2158ab1914ff56cbd6e4bb4
+reason: '#30244 tranche 06l : navigation du seul jumeau C# vers les jumeaux C# 15g
+  et 16l (au lieu des jumeaux Python) ; jumeau Python inchange, aucune cellule de
+  code touchee, parite semantique preservee, audit firsthand des deux carnets.'
+audit_kind: manual

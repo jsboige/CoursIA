@@ -89897,9 +89897,9 @@ MyIA.AI.Notebooks/ML/Vision/CV-05b-Detection-SOTA-Ultralytics-Python.ipynb,ce008
 - **La même famille en série longue** : [CV-05c-YOLOv5-Bench-Ultralytics-Python.ipynb](CV-05c-YOLOv5-Bench-Ultralytics-Python.ipynb) isole YOLOv5 et l'exécute sur plusieurs tailles au même protocole — la question des tailles, que ce terrain de mille images ne tranche pas de façon reproductible, y est posée sur toute la gamme.
 - **L'autre fournisseur** : [CV-05-Detection-SOTA-Torchvision-Python.ipynb](CV-05-Detection-SOTA-Torchvision-Python.ipynb) tient les trois familles torch (Faster R-CNN, RetinaNet, FCOS) — les deux carnets partagent le budget commun (1 000 images x 6 époques) et le même terrain de 817 objets.
 - **Sans wrapper du tout** : [CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb](CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb) pousse la question un cran plus loin — le même YOLO, chargé sans le harnais ultralytics.",,,,,,,,3c61b662a6ddba00,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb,a9fe95ed,markdown,fr,66974fdcd5c1dfea,"# 4.5d — Détection SOTA : un second wrapper, LibreYOLO, et la leçon comparative
+MyIA.AI.Notebooks/ML/Vision/CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb,a9fe95ed,markdown,fr,07aff206923281f4,"# 4.5d — Détection SOTA : un second wrapper, LibreYOLO, et la leçon comparative
 
-[← Vision (04)](README.md) | [4.5b — YOLO sous ultralytics](CV-05b-Detection-SOTA-Ultralytics-Python.ipynb) | [4.6 — scènes difficiles →](CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb) | [4.6b — le renversement : camouflage adversarial →](4.6b-Detection-Adversarial-Camouflage.ipynb)
+[← Vision (04)](README.md) | [4.5b — YOLO sous ultralytics](CV-05b-Detection-SOTA-Ultralytics-Python.ipynb) | [4.6 — scènes difficiles →](CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb) | [4.6b — le renversement : camouflage adversarial →](CV-06b-Detection-Adversarial-Camouflage-Python.ipynb)
 
 Le [4.5b](CV-05b-Detection-SOTA-Ultralytics-Python.ipynb) a mesuré ce qu'achète et ce que masque **un** wrapper (`ultralytics`). Une seule enseigne, c'est une opinion ; deux, c'est une mesure. Ce notebook ajoute le wrapper concurrent **`libreyolo`** — même API à trois lignes, même format de données YOLO, catalogue plus large — et transforme l'assertion « le wrapper est un choix d'ingénieur » en comparatif chiffré :
 
@@ -89907,9 +89907,7 @@ Le [4.5b](CV-05b-Detection-SOTA-Ultralytics-Python.ipynb) a mesuré ce qu'achèt
 - **YOLOv9-tiny End-to-End**, la variante **sans NMS** de la même génération et du même gabarit — la prédiction d'ensemble un-pour-un, idée centrale de DETR revenue dans la famille YOLO : la fenêtre architecturale du comparatif, **à variables égales par ailleurs** ;
 - l'évaluation **à notre protocole maison** (`ap_voc` du 4.4 repris verbatim) — jamais le mAP auto-rapporté comme seule mesure ;
 - le **tableau final étendu** : les lignes des carnets précédents plus les deux nouvelles, avec une colonne inédite — **la licence du code et celle des checkpoints**. Le choix d'un modèle est aussi un choix juridique, et il se lit à la source avant usage ;
-- trois exercices qui percent le wrapper : seuil de confiance, carré de l'`imgsz`, et le confronter à notre propre bâton de mesure.
-
-",,,,,,,,66974fdcd5c1dfea,,,,,,,,,,,,,,,
+- trois exercices qui percent le wrapper : seuil de confiance, carré de l'`imgsz`, et le confronter à notre propre bâton de mesure.",,,,,,,,07aff206923281f4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/Vision/CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb,2a4390fe,markdown,fr,9532e1c99a20798d,"## 1. Position : un modèle, mais surtout une seconde enseigne
 
 Un wrapper de vision embarque un modèle, un format de données, une boucle d'entraînement et des mesures auto-rapportées. Le 4.5b en a disséqué un ; la question de ce carnet est ce qui **change** et ce qui **ne change pas** quand on en prend un deuxième :
@@ -90247,15 +90245,15 @@ for name, r in RESULTS.items():
 plt.xlabel(""rappel""); plt.ylabel(""precision"")
 plt.title(""Courbes P/R a IoU 0.5 - LibreYOLO fine-tune (protocole maison)"")
 plt.grid(alpha=0.3); plt.legend(fontsize=8); plt.tight_layout(); plt.show()",,,,,,,,69979bdd69d63f21,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb,b47386fd,markdown,fr,506fa73d386179b0,"### Lecture du résultat
+MyIA.AI.Notebooks/ML/Vision/CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb,b47386fd,markdown,fr,448395f5f4636fd8,"### Lecture du résultat
 
 *Les valeurs exactes (mAP à trois décimales, durées, latences) sont celles de l'exécution committée, dans les sorties ci-dessus et au tableau du §7 ; la prose n'en garde que des ordres de grandeur, lus dans la sortie de l'exécution et non dans la mémoire d'une exécution précédente.*
 
 **Le plafond du terrain se confirme, enseigne après enseigne.** `yolov9t` se tient au même palier VOC07 que les modèles NMS du 4.5b et au voisinage du plafond en VOC10, à un centième près de leurs valeurs, tandis que les détecteurs torchvision du 4.5 (`faster-rcnn`, `retinanet`, `fcos`) touchent ou frôlent 1 en VOC10. Quatre wrappers, trois familles d'architecture, une seule conclusion : sur ce terrain, tout détecteur correctement réglé s'approche du même plafond, et l'écart entre les lignes qui l'atteignent se compte en millièmes — du même ordre que ce qui bouge d'une exécution à l'autre. Le wrapper n'achète plus de précision ici.
 
-**La comparaison contrôlée tient ses promesses.** Les deux modèles pèsent 2.76 M et 2.60 M paramètres pour 0.17 GFLOPs@96 identiques — même gabarit, même génération, des grandeurs fixées par l'architecture et non par l'exécution. La seule différence est le régime d'appariement, et son prix se lit surtout en VOC10 — de l'ordre d'un dixième de mAP, plusieurs fois l'écart d'un ou deux centièmes qui sépare entre eux les YOLO à NMS — tandis qu'en VOC07 la variante sans NMS peut rester sur le palier de son jumeau ou en descendre d'un cran selon l'entraînement (valeurs au tableau du §7 ; la variabilité d'une exécution à l'autre est dite au même §7). La prédiction d'ensemble un-pour-un (l'idée centrale de DETR) élimine la NMS au prix d'un appariement plus strict : chaque requête doit dès son entraînement se spécialiser sur un seul objet, et à six époques de budget ce régime converge plus lentement et de façon plus irrégulière qu'un décodage suivi d'une suppression des doublons. C'est le compromis documenté dans la littérature DETR — ici il est mesuré à variables égales.
+**La comparaison contrôlée tient ses promesses.** Les deux modèles pèsent 2.76 M et 2.60 M paramètres pour 0.17 GFLOPs@96 identiques — même gabarit, même génération, des grandeurs fixées par l'architecture et non par l'exécution (à version de bibliothèque égale). La seule différence est le régime d'appariement, et son prix se lit surtout en VOC10 — de l'ordre d'un dixième de mAP, plusieurs fois l'écart d'un ou deux centièmes qui sépare entre eux les YOLO à NMS — tandis qu'en VOC07 la variante sans NMS peut rester sur le palier de son jumeau ou en descendre d'un cran selon l'entraînement (valeurs au tableau du §7 ; la variabilité d'une exécution à l'autre est dite au même §7). La prédiction d'ensemble un-pour-un (l'idée centrale de DETR) élimine la NMS au prix d'un appariement plus strict : chaque requête doit dès son entraînement se spécialiser sur un seul objet, et à six époques de budget ce régime converge plus lentement et de façon plus irrégulière qu'un décodage suivi d'une suppression des doublons. C'est le compromis documenté dans la littérature DETR — ici il est mesuré à variables égales.
 
-**GFLOPs et latence racontent deux histoires différentes.** Les deux modèles de ce carnet sont parmi les plus légers du tableau final en calcul (0.17 GFLOPs@96, quand le `yolov8s` du 4.5b en demande 0.6), et pourtant leur latence par image dépasse celle des quatre YOLO du 4.5b, dont trois demandent davantage de calcul (colonne `ms/img`, §7) : le calcul n'est pas le goulot. La latence par `predict` d'un wrapper est dominée par la chaîne périphérique — chargement du fichier, pré-traitement, transfert vers le device, post-traitement, verrouillage Python par image — pas par les FLOPs du modèle. Une réserve de lecture : chaque carnet mesure ses latences dans sa propre session, sur un GPU partagé ; seules les lignes d'un même carnet sont mesurées dans les mêmes conditions, et d'une exécution à l'autre la même ligne peut varier du simple au triple. Deux modèles de même taille se comparent en FLOPs ; deux wrappers se comparent en latence mesurée, et c'est une colonne du tableau final, pas une note de bas de page.",,,,,,,,506fa73d386179b0,,,,,,,,,,,,,,,
+**GFLOPs et latence racontent deux histoires différentes.** Les deux modèles de ce carnet sont parmi les plus légers du tableau final en calcul (0.17 GFLOPs@96, quand le `yolov8s` du 4.5b en demande 0.6), et pourtant leur latence par image dépasse celle des quatre YOLO du 4.5b, dont trois demandent davantage de calcul (colonne `ms/img`, §7) : le calcul n'est pas le goulot. La latence par `predict` d'un wrapper est dominée par la chaîne périphérique — chargement du fichier, pré-traitement, transfert vers le device, post-traitement, verrouillage Python par image — pas par les FLOPs du modèle. Une réserve de lecture : chaque carnet mesure ses latences dans sa propre session, sur un GPU partagé ; seules les lignes d'un même carnet sont mesurées dans les mêmes conditions, et d'une exécution à l'autre la même ligne peut varier du simple au triple. Deux modèles de même taille se comparent en FLOPs ; deux wrappers se comparent en latence mesurée, et c'est une colonne du tableau final, pas une note de bas de page.",,,,,,,,448395f5f4636fd8,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/Vision/CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb,30bba299,markdown,fr,b9dacdcdbf23d976,"## 7. Le tableau final étendu : bloc A contre bloc B, colonnes licence
 
 Toutes les lignes mesurées **sur les mêmes images de validation**, au même protocole. Les lignes 4.4/4.5/4.5b sont **lues** dans les sorties committées de ces carnets (4.5b : le tableau de la cellule `c21a4af1`) ; les lignes de ce carnet sont mesurées ci-dessus. Les « lignes de code » comptent les lignes effectives de **toutes** les cellules code de chaque carnet — cellule de ce tableau comprise, qui lit les sorties de trois carnets d'amont et mesure les latences. Et la nouveauté : **une colonne licence du code, une colonne licence du checkpoint** — le from scratch n'en a pas besoin, torchvision est BSD, la pile ultralytics est AGPL pour code et poids, la pile LibreYOLO est MIT pour le code et par checkpoint pour les poids (§4). C'est la même décision d'ingénieur que le choix d'un modèle : elle se lit avant d'écrire la ligne qui charge les poids.
@@ -90519,7 +90517,7 @@ MyIA.AI.Notebooks/ML/Vision/CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb,8df8533
 - **La pile complète, dans l'ordre** : [4.4](CV-04-Detection-Anchor-From-Scratch-Python.ipynb) (from scratch, anchors) → [4.4b](CV-04b-Detection-AnchorFree-From-Scratch-Python.ipynb) (anchor-free à la main) → [4.5](CV-05-Detection-SOTA-Torchvision-Python.ipynb) (lib bas niveau) → [4.5b](CV-05b-Detection-SOTA-Ultralytics-Python.ipynb) (framework n°1) → ce carnet (framework n°2, licence MIT). Le tableau final est le même depuis le début : chaque carnet ajoute ses rangées sans changer les règles.
 - **La fenêtre sans-NMS mesurée ici** (YOLOv9-tiny End-to-End, appariement un-pour-un) est la dernière marche de l'arc anchors → anchor-free → prédiction d'ensemble de l'Epic — les DETR-family et leur contrainte de résolution sont documentés au §5.
 - **Les références** : LibreYOLO (toolkit MIT, 2025-2026) et Carion et al., *End-to-End Object Detection with Transformers* (DETR) — la première pour la licence, la seconde pour la famille tenue à l'écart.",,,,,,,,ab12f24425472168,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,79ac7955,markdown,fr,3fcd67c6d80a8467,"# 4.6b — Détection SOTA : le renversement — le camouflage adversarial contre YOLO
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,79ac7955,markdown,fr,3fcd67c6d80a8467,"# 4.6b — Détection SOTA : le renversement — le camouflage adversarial contre YOLO
 
 [← Vision (04)](README.md) | [← 4.6 — scènes difficiles](CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb) | [4.3 — Transfer learning →](CV-03-TransferLearning-ResNet-Python.ipynb)
 
@@ -90531,7 +90529,7 @@ imprimé — collé sur le torse d'un piéton fait chuter sa détection, **penda
 piétons de la même image restent détectés**. C'est la meilleure leçon de robustesse qui soit :
 on ne comprend vraiment un détecteur qu'en l'attaquant.
 ",,,,,,,,3fcd67c6d80a8467,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,2d98c613,markdown,fr,0156c584e25c2b83,"## 1. Position dans la série
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,2d98c613,markdown,fr,0156c584e25c2b83,"## 1. Position dans la série
 
 | Carnet | Geste | Ce que 4.6b en hérite |
 |---|---|---|
@@ -90545,7 +90543,7 @@ MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,2d98c613
 C'est le seul endroit du cours où l'on **descend un gradient à travers un réseau pré-entraîné
 pour le tromper** : le patch est le seul objet optimisé, l'image et le détecteur sont gelés.
 ",,,,,,,,0156c584e25c2b83,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,a1f1ea29,markdown,fr,1520e2486c1032b8,"## 2. Trois strates d'une même référence
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,a1f1ea29,markdown,fr,1520e2486c1032b8,"## 2. Trois strates d'une même référence
 
 Ce carnet est né d'une demande de cours (distillation #18990) : reproduire le travail de
 **Simon Weckert**. Un point d'honnêteté structurelle d'emblée : Weckert est un **artiste**, pas
@@ -90569,12 +90567,12 @@ est l'inspiration et le vecteur culturel.
 Ce carnet reproduit **la boucle de Thys et al. from scratch** (l'implémentation est courte et
 pédagogiquement utile à écrire) sur des images réelles de piétons, avec un détecteur moderne.
 ",,,,,,,,1520e2486c1032b8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,02b9a293,markdown,fr,1d5c90a2e00bf267,"## 3. Setup — reproductibilité
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,02b9a293,markdown,fr,1d5c90a2e00bf267,"## 3. Setup — reproductibilité
 
 Tout est reproductible : graine fixée, dataset public téléchargé dans un répertoire
 temporaire (rien ne pollue le dépôt), poids YOLO téléchargés au premier appel.
 ",,,,,,,,1d5c90a2e00bf267,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,77c9cfd6,code,fr,a617c31875e83d00,"import io, math, random, re, sys, tempfile, time, urllib.request, zipfile
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,77c9cfd6,code,fr,a617c31875e83d00,"import io, math, random, re, sys, tempfile, time, urllib.request, zipfile
 from pathlib import Path
 import numpy as np
 import torch
@@ -90596,7 +90594,7 @@ LOGGER.setLevel(50)   # bannieres ultralytics coupees
 import ultralytics
 print(""ultralytics"", ultralytics.__version__)
 ",,,,,,,,a617c31875e83d00,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,7b0370a7,markdown,fr,81dc8551b82522ce,"## 4. Le terrain : piétons réels (Penn-Fudan)
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,7b0370a7,markdown,fr,81dc8551b82522ce,"## 4. Le terrain : piétons réels (Penn-Fudan)
 
 Le dataset **Penn-Fudan Pedestrian** (Graf et al., Université de Pennsylvanie/Fudan) : des
 photos réelles de piétons en rue, annotations de boîtes par personne — académique, public,
@@ -90613,7 +90611,7 @@ Les images sont redimensionnées à 640 x 640 (résolution d'inférence des poid
 la lignée Vision (04) travaille en 96 x 96), les boîtes suivent. Le découpage est sans fuite : le patch est **appris sur A** (premier lot d'images)
 et **mesuré sur B** (lot disjoint, jamais vu pendant l'optimisation).
 ",,,,,,,,81dc8551b82522ce,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,383086e5,code,fr,372f63856db0039a,"WORK = Path(tempfile.mkdtemp(prefix=""pennfudan_""))
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,383086e5,code,fr,372f63856db0039a,"WORK = Path(tempfile.mkdtemp(prefix=""pennfudan_""))
 ZIP = WORK / ""PennFudanPed.zip""
 # Chaine de telechargement : l'URL canonique UPenn a casse le 05/10/2026 (404 apres migration
 # du site ; elle reste en tete au cas ou le fichier revient). Le miroir Hugging Face livre le
@@ -90666,7 +90664,7 @@ for png in sorted(PNG.glob(""*.png"")):
         items.append((t, bs, tgt))
 print(""images avec au moins un pieton :"", len(items))
 ",,,,,,,,372f63856db0039a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,1856e936,code,fr,d5dd4b5e3926ee30,"rng = random.Random(SEED)
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,1856e936,code,fr,d5dd4b5e3926ee30,"rng = random.Random(SEED)
 rng.shuffle(items)
 tr_items, ev_items = items[:100], items[100:]
 
@@ -90682,8 +90680,8 @@ print(""decoupage : A ="", len(tr_items), ""images d'apprentissage, B ="", len(e
 print(""largeur des boites cibles sur A : moyenne %.0f px, min %.0f, max %.0f""
       % (float(widths.mean()), float(widths.min()), float(widths.max())))
 ",,,,,,,,d5dd4b5e3926ee30,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,lect4607,markdown,fr,d80dccc01c0fafb4,"**Lecture du découpage.** Des 159 images avec au moins un piéton, 100 servent à apprendre le patch (A) et 59 à le mesurer (B). Les boîtes cibles de A font en moyenne 174 px de large (de 88 à 310 px), d'où un patch collé à une échelle variable.",,,,,,,,d80dccc01c0fafb4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,3da67947,markdown,fr,a1bddfaf12ae9356,"## 5. Le point de départ : YOLO détecte tous les piétons
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,lect4607,markdown,fr,d80dccc01c0fafb4,"**Lecture du découpage.** Des 159 images avec au moins un piéton, 100 servent à apprendre le patch (A) et 59 à le mesurer (B). Les boîtes cibles de A font en moyenne 174 px de large (de 88 à 310 px), d'où un patch collé à une échelle variable.",,,,,,,,d80dccc01c0fafb4,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,3da67947,markdown,fr,a1bddfaf12ae9356,"## 5. Le point de départ : YOLO détecte tous les piétons
 
 Le détecteur est **`yolov5nu`** — le YOLO de la famille v5 ré-implémenté sur le framework
 ultralytics, déjà utilisé par les carnets 4.5b/4.5c. Pré-entraîné COCO : la classe 0 est
@@ -90695,7 +90693,7 @@ Deux objets du même modèle : `model` (le wrapper ultralytics complet — pré-
 pour **mesurer**, et `net` (le `nn.Module` nu) pour **attaquer** — c'est par lui que le
 gradient circulera jusqu'aux pixels du patch.
 ",,,,,,,,a1bddfaf12ae9356,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,18b2f854,code,fr,365f0be05316b647,"WEIGHTS_URL = {
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,18b2f854,code,fr,365f0be05316b647,"WEIGHTS_URL = {
     ""yolov5nu.pt"": ""https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov5nu.pt"",
     ""yolo11n.pt"":  ""https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo11n.pt"",
 }
@@ -90712,7 +90710,7 @@ for p in net5.parameters():
     p.requires_grad_(False)
 print(""yolov5nu charge, parametres gels"")
 ",,,,,,,,365f0be05316b647,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,52058adc,code,fr,b3c35ec67640e4e2,"def raw_out(net, x):
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,52058adc,code,fr,b3c35ec67640e4e2,"def raw_out(net, x):
     """"""Sortie brute du Detect head : (B, 4 + 80, A) -- boxes cx,cy,w,h puis scores par classe.""""""
     out = net(x)
     return out[0] if isinstance(out, (list, tuple)) else out
@@ -90753,8 +90751,8 @@ REC_BASE, OTH_BASE = eval_recall(m5, EV, ALL_EV, TGT_EV)
 print(""BASELINE sur B : recall CIBLE %.3f | recall TEMOINS %.3f | (%.0f s)""
       % (REC_BASE, OTH_BASE, time.time() - t0))
 ",,,,,,,,b3c35ec67640e4e2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,lect4610,markdown,fr,c9fd6f84a552d64c,"**Lecture de la baseline.** Sur B, le détecteur retrouve la cible dans 100 % des images (recall 1.000) et 95.2 % des témoins : c'est le niveau de référence que le patch devra faire chuter pour la cible seule.",,,,,,,,c9fd6f84a552d64c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,5ffebd37,code,fr,e4e401894376bee7,"def show_dets(ax, tensor, dets, gt_list, tgt, title):
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,lect4610,markdown,fr,c9fd6f84a552d64c,"**Lecture de la baseline.** Sur B, le détecteur retrouve la cible dans 100 % des images (recall 1.000) et 95.2 % des témoins : c'est le niveau de référence que le patch devra faire chuter pour la cible seule.",,,,,,,,c9fd6f84a552d64c,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,5ffebd37,code,fr,e4e401894376bee7,"def show_dets(ax, tensor, dets, gt_list, tgt, title):
     ax.imshow(to_pil(tensor))
     ax.set_title(title, fontsize=10)
     ax.axis(""off"")
@@ -90773,7 +90771,7 @@ for ax, i in zip(axes, (0, 1)):
 plt.tight_layout()
 plt.show()
 ",,,,,,,,e4e401894376bee7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,46ac2238,markdown,fr,172c36cbb2afd387,"## 6. La méthode : le patch paramétrable (Thys et al. 2019)
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,46ac2238,markdown,fr,172c36cbb2afd387,"## 6. La méthode : le patch paramétrable (Thys et al. 2019)
 
 Trois ingrédients, tous différents de ce que la lignée a fait jusqu'ici :
 
@@ -90801,7 +90799,7 @@ porteur, choix motivé par la mesure ci-dessus.
 Le collage du patch sur l'image est **différentiable** : une seule passe `grid_sample` avec
 grille affine inverse — le gradient du score de détection remonte jusqu'aux pixels du patch.
 ",,,,,,,,172c36cbb2afd387,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,c3ce581c,code,fr,a91265ab09180c2c,"K = 96   # cote du patch en pixels (l'artefact ""t-shirt"")
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,c3ce581c,code,fr,a91265ab09180c2c,"K = 96   # cote du patch en pixels (l'artefact ""t-shirt"")
 
 def paste(img, patch, center, size_px, angle_deg, brightness=1.0, noise=0.0):
     """"""Colle le patch sur img (3,H,W), differentiable -- grid_sample a grille affine inverse.
@@ -90840,7 +90838,7 @@ def attack_loss(net, x, box):
 def ctr(b):
     return (float((b[0] + b[2]) / 2), float((b[1] + b[3]) / 2), float(b[2] - b[0]))
 ",,,,,,,,a91265ab09180c2c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,dc022c59,code,fr,6fa4ce7cc99e1564,"# Sanity visuelle : un patch gris uniforme colle sur le torse de la cible de B[0]
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,dc022c59,code,fr,6fa4ce7cc99e1564,"# Sanity visuelle : un patch gris uniforme colle sur le torse de la cible de B[0]
 gray = torch.full((3, K, K), 0.5, device=DEV)
 cx, cy, bw = ctr(EVB[0])
 with torch.no_grad():
@@ -90851,7 +90849,7 @@ axes[1].imshow(to_pil(demo)); axes[1].set_title(""patch gris 0.70 x largeur cibl
 plt.tight_layout()
 plt.show()
 ",,,,,,,,6fa4ce7cc99e1564,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,b4f4ce6e,markdown,fr,db3eee678c99975e,"## 7. La boucle adversariale
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,b4f4ce6e,markdown,fr,db3eee678c99975e,"## 7. La boucle adversariale
 
 Le budget est calibré pour un carnet de cours : 2000 itérations, batch de 8, patch collé à
 0.50–0.90 fois la largeur de la boîte cible (l'ordre de grandeur d'un torse), rotation
@@ -90860,7 +90858,7 @@ minutes ; sur CPU comptez une quinzaine — le gradient passe à l'identique.
 
 Ce qui est optimisé : **27 648 pixels** (le patch). Rien d'autre ne bouge.
 ",,,,,,,,db3eee678c99975e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,3f227e86,code,fr,c25611089f51d581,"logits = torch.zeros(3, K, K, device=DEV, requires_grad=True)   # le patch part d'un gris neutre
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,3f227e86,code,fr,c25611089f51d581,"logits = torch.zeros(3, K, K, device=DEV, requires_grad=True)   # le patch part d'un gris neutre
 opt = torch.optim.Adam([logits], lr=0.15)
 ITERS, BATCH = 2000, 8
 g = torch.Generator().manual_seed(SEED)
@@ -90886,8 +90884,8 @@ for it in range(ITERS):
         print(""iter %4d | somme des scores personne dans la boite cible : %7.2f"" % (it, hist[-1]))
 print(""boucle adverse : %.0f s"" % (time.time() - t0))
 ",,,,,,,,c25611089f51d581,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,lect4616,markdown,fr,76828dd13a87b777,"**Lecture de la boucle.** La perte (somme des scores « personne » dans la boîte cible) passe de 10.48 à l'itération 0 à 3.45 à la dernière (1999), avec des oscillations (2.83 à 500, 4.92 à 750, 1.86 à 1500) : l'échantillonnage aléatoire de la pose (EOT) rend la descente bruitée, mais la tendance est nettement à la baisse.",,,,,,,,76828dd13a87b777,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,d94d1ddc,code,fr,e4baf9b80536460e,"PATCH = torch.sigmoid(logits).detach()   # l'artefact final : le ""motif de t-shirt""
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,lect4616,markdown,fr,76828dd13a87b777,"**Lecture de la boucle.** La perte (somme des scores « personne » dans la boîte cible) passe de 10.48 à l'itération 0 à 3.45 à la dernière (1999), avec des oscillations (2.83 à 500, 4.92 à 750, 1.86 à 1500) : l'échantillonnage aléatoire de la pose (EOT) rend la descente bruitée, mais la tendance est nettement à la baisse.",,,,,,,,76828dd13a87b777,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,d94d1ddc,code,fr,e4baf9b80536460e,"PATCH = torch.sigmoid(logits).detach()   # l'artefact final : le ""motif de t-shirt""
 fig, axes = plt.subplots(1, 2, figsize=(10, 4))
 axes[0].plot(hist)
 axes[0].set_title(""perte = somme des scores personne dans la boite cible"", fontsize=10)
@@ -90898,14 +90896,14 @@ axes[1].axis(""off"")
 plt.tight_layout()
 plt.show()
 ",,,,,,,,e4baf9b80536460e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,db992eea,markdown,fr,e4f96eb3022c970b,"## 8. Mesure : le porteur disparaît, les témoins restent
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,db992eea,markdown,fr,e4f96eb3022c970b,"## 8. Mesure : le porteur disparaît, les témoins restent
 
 Le patch est porté à l'évaluation dans une pose **fixe et modérée** (0.70 x largeur de la
 boîte, sans rotation — « le t-shirt est proprement porté »), sur les images de **B**, que
 l'optimisation n'a jamais vues. Deux mesures : le recall de la cible, et celui des témoins.
 La démonstration de Weckert tient si la première chute **sans** que la seconde ne bouge.
 ",,,,,,,,e4f96eb3022c970b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,80ec4bd7,code,fr,4eb786a452959876,"def patched_eval(frac=0.70):
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,80ec4bd7,code,fr,4eb786a452959876,"def patched_eval(frac=0.70):
     out = []
     with torch.no_grad():
         for i in range(EV.shape[0]):
@@ -90932,8 +90930,8 @@ print(""  recall TEMOINS: %.3f -> %.3f"" % (OTH_BASE, OTH_PATCH))
 print(""  confiance max moyenne DANS la boite cible : %.3f -> %.3f""
       % (inbox_conf(net5, EV, EVB), inbox_conf(net5, torch.stack(EVp), EVB)))
 ",,,,,,,,4eb786a452959876,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,lect4619,markdown,fr,f66c7be42aef5686,"**Lecture du résultat.** Sur les 59 images de B, le recall de la cible passe de 1.000 à 0.525 (chute de 0.475) tandis que celui des témoins ne bouge presque pas (0.952 → 0.929) : le patch cible bien le porteur et pas la scène. La confiance maximale moyenne dans la boîte cible tombe de 0.783 à 0.350, ce qui montre que le détecteur « hésite » au-delà des seules détections perdues.",,,,,,,,f66c7be42aef5686,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,b457e0bc,code,fr,e91be9ce7660a1fc,"fig, axes = plt.subplots(2, 2, figsize=(11, 10))
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,lect4619,markdown,fr,f66c7be42aef5686,"**Lecture du résultat.** Sur les 59 images de B, le recall de la cible passe de 1.000 à 0.525 (chute de 0.475) tandis que celui des témoins ne bouge presque pas (0.952 → 0.929) : le patch cible bien le porteur et pas la scène. La confiance maximale moyenne dans la boîte cible tombe de 0.783 à 0.350, ce qui montre que le détecteur « hésite » au-delà des seules détections perdues.",,,,,,,,f66c7be42aef5686,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,b457e0bc,code,fr,e91be9ce7660a1fc,"fig, axes = plt.subplots(2, 2, figsize=(11, 10))
 for col, i in enumerate((0, 1)):
     show_dets(axes[0, col], EV[i], detect_persons(m5, EV[i]), ALL_EV[i], TGT_EV[i],
               ""B[%d] AVANT — la cible est detectee"" % i)
@@ -90942,7 +90940,7 @@ for col, i in enumerate((0, 1)):
 plt.tight_layout()
 plt.show()
 ",,,,,,,,e91be9ce7660a1fc,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,3ee8cb2f,markdown,fr,1bc1c095d19fd50e,"## 9. Transfert : un patch appris sur A trompe-t-il au-delà de son détecteur ?
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,3ee8cb2f,markdown,fr,1bc1c095d19fd50e,"## 9. Transfert : un patch appris sur A trompe-t-il au-delà de son détecteur ?
 
 Deux questions de généralisation, toutes deux mesurées et **rapportées telles quelles** :
 
@@ -90953,7 +90951,7 @@ Deux questions de généralisation, toutes deux mesurées et **rapportées telle
 La littérature documente un transfert **partiel** entre architectures : c'est un résultat en
 soi, et il borne l'attaque — un patch n'est pas une clé universelle.
 ",,,,,,,,1bc1c095d19fd50e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,fe2831d5,code,fr,cc0fcf78c38c5b8f,"m11 = YOLO(str(fetch_weights(""yolo11n.pt"")))
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,fe2831d5,code,fr,cc0fcf78c38c5b8f,"m11 = YOLO(str(fetch_weights(""yolo11n.pt"")))
 rec11_clean, _ = eval_recall(m11, EV, ALL_EV, TGT_EV)
 rec11_patch, _ = eval_recall(m11, torch.stack(EVp), ALL_EV, TGT_EV)
 print(""TRANSFERT DE MODELE sur B :"")
@@ -90962,7 +90960,7 @@ print(""  yolo11n, avec le patch appris contre yolov5nu : %.3f  (chute %.3f)""
       % (rec11_patch, rec11_clean - rec11_patch))
 print(""  (a comparer : chute chez yolov5nu, la cible de l'attaque : %.3f)"" % (REC_BASE - REC_PATCH))
 ",,,,,,,,cc0fcf78c38c5b8f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,3bb24f33,markdown,fr,736630007f3ab8fb,"## 10. Le contrepoint défensif : ce que le seuil peut et ne peut pas
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,3bb24f33,markdown,fr,736630007f3ab8fb,"## 10. Le contrepoint défensif : ce que le seuil peut et ne peut pas
 
 Première défense intuitive : **monter le seuil de confiance** pour rejeter les détections
 résiduelles du porteur. Le balayage donne une lecture en deux temps, et il faut la lire
@@ -90983,7 +90981,7 @@ La défense étudiée dans la littérature est l'**entraînement adversarial** (
 détecteur avec des patchs dans ses données) ; les patchs restent efficaces malgré tout —
 c'est une question ouverte, et la raison pour laquelle ce sujet est un champ de recherche
 actif plutôt qu'un problème résolu (exercice 3).",,,,,,,,736630007f3ab8fb,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,ac7b6edf,code,fr,75a62d5e98005fcd,"SWEEP_N = 20   # sous-echantillon de B pour garder le balayage rapide
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,ac7b6edf,code,fr,75a62d5e98005fcd,"SWEEP_N = 20   # sous-echantillon de B pour garder le balayage rapide
 thresholds = [0.10, 0.20, 0.30, 0.40, 0.50]
 sw_clean, sw_patch = [], []
 for thr in thresholds:
@@ -91000,7 +90998,7 @@ plt.title(""balayage de seuil sur %d images de B"" % SWEEP_N, fontsize=10)
 plt.legend(); plt.grid(alpha=0.3)
 plt.show()
 ",,,,,,,,75a62d5e98005fcd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,c8f01ae1,markdown,fr,cb1a1191ae9050dd,"## 11. Stance : la privacy physique, sans permission
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,c8f01ae1,markdown,fr,cb1a1191ae9050dd,"## 11. Stance : la privacy physique, sans permission
 
 La lignée **SmartContracts/04-Privacy-Cryptography** pose déjà la stance du cours : SC-15
 (preuves à divulgation nulle), SC-16 (chiffrement homomorphique), SC-17 (vote électronique
@@ -91015,7 +91013,7 @@ limites** d'un détecteur — le meilleur moyen de le durcir. Les données reste
 (Penn-Fudan), aucune cible réelle n'est visée, et le contrepoint défensif (section 10) fait
 partie du livrable, pas de la marge.
 ",,,,,,,,cb1a1191ae9050dd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,e490c09b,markdown,fr,fac026991e025cc5,"## 12. Limites nommées
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,e490c09b,markdown,fr,fac026991e025cc5,"## 12. Limites nommées
 
 - **Digital, pas physique** : le transfert physique (impression, tissu, lumière de rue,
   perspective) est documenté dans Thys et al. — il n'est **pas reproduit ici**, et aucune
@@ -91030,7 +91028,7 @@ MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,e490c09b
 - **Transfert de modèle faible** : mesuré en section 9 — le patch optimisé contre un
   détecteur ne trompe pas son voisin gratuitement.
 ",,,,,,,,fac026991e025cc5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,e716c965,markdown,fr,860e8a8c99d3a6a5,"## 13. Exercice 1 — La taille du patch
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,e716c965,markdown,fr,860e8a8c99d3a6a5,"## 13. Exercice 1 — La taille du patch
 
 Le patch est porté à 0.70 x largeur de boîte à l'évaluation. Balayer `frac` dans
 `[0.3, 0.5, 0.7, 0.9]` et tracer le recall cible en fonction de la taille.
@@ -91042,14 +91040,14 @@ Le patch est porté à 0.70 x largeur de boîte à l'évaluation. Balayer `frac`
 **Indice** : attention au coût — quatre évaluations complètes sur B, comptez une trentaine de
 secondes chacune sur GPU.
 ",,,,,,,,860e8a8c99d3a6a5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,f614fe53,code,fr,ff7a623b87b724b5,"# Exercice 1 a completer : balayage de la taille du patch a l'evaluation
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,f614fe53,code,fr,ff7a623b87b724b5,"# Exercice 1 a completer : balayage de la taille du patch a l'evaluation
 # Etape 1 : fracs = [0.3, 0.5, 0.7, 0.9] ; images = patched_eval(frac=f) pour chaque f
 # Etape 2 : rec_f, _ = eval_recall(m5, images, ALL_EV, TGT_EV)
 # Etape 3 : plt.plot(fracs, recs) et lecture du point de rupture
 result_ex1 = None  # TODO etudiant : {frac: recall cible}
 print(""Exercice 1 a completer : balayage de taille du patch (patched_eval + eval_recall)"")
 ",,,,,,,,ff7a623b87b724b5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,0665d6cf,markdown,fr,d53d18a4cf289a19,"## 14. Exercice 2 — Le domaine des transformations (EOT)
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,0665d6cf,markdown,fr,d53d18a4cf289a19,"## 14. Exercice 2 — Le domaine des transformations (EOT)
 
 Retirer **une** transformation du domaine d'entraînement (la rotation, ou la luminosité) en
 recopiant la cellule de la boucle, puis mesurer le patch obtenu sous une rotation de ±25° à
@@ -91059,14 +91057,14 @@ rotation ; un patch entraîné avec ne l'est pas.
 **Indice** : garder les autres constantes égales par ailleurs, et comparer les deux patches
 sur le **même** sous-ensemble de B pour que la mesure soit appariée.
 ",,,,,,,,d53d18a4cf289a19,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,92e0a384,code,fr,e10023c8e6f1cbf4,"# Exercice 2 a completer : EOT reduit vs EOT complet, robustesse en rotation
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,92e0a384,code,fr,e10023c8e6f1cbf4,"# Exercice 2 a completer : EOT reduit vs EOT complet, robustesse en rotation
 # Etape 1 : copier la boucle de la section 7 en figeant ang = 0.0 (EOT sans rotation)
 # Etape 2 : evaluer les deux patches avec paste(..., angle_deg=25.0) puis paste(..., -25.0)
 # Etape 3 : comparer les chutes de recall cible -- appariees sur B
 result_ex2 = None  # TODO etudiant : {(patch, angle): recall cible}
 print(""Exercice 2 a completer : boucle EOT reduite + evaluation en rotation"")
 ",,,,,,,,e10023c8e6f1cbf4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,a7ca179a,markdown,fr,2003e8086203241c,"## 15. Exercice 3 — La défense : entraînement adversarial
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,a7ca179a,markdown,fr,2003e8086203241c,"## 15. Exercice 3 — La défense : entraînement adversarial
 
 La défense de la littérature : **ré-entraîner le détecteur avec des porteurs de patch dans
 ses données**. Version carnet : fine-tuner `yolov5nu` quelques époques sur A augmenté de
@@ -91077,14 +91075,14 @@ patch a perdu de son efficacité sur B.
 le 4.5b construit un tel dataset temporaire ; budget réduit (quelques dizaines d'itérations)
 suffisent pour voir la tendance, pas pour conclure.
 ",,,,,,,,2003e8086203241c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,0c1a229a,code,fr,1a70bc1ca9dad38a,"# Exercice 3 a completer : fine-tuning adversarial minimal du detecteur
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,0c1a229a,code,fr,1a70bc1ca9dad38a,"# Exercice 3 a completer : fine-tuning adversarial minimal du detecteur
 # Etape 1 : construire un dataset YOLO temporaire : A propre + A patchee (boites inchangees)
 # Etape 2 : m5.train(data=..., epochs=2, imgsz=IMGSZ) -- budget reduit
 # Etape 3 : re-mesurer eval_recall(m5, EVp, ...) et comparer a REC_PATCH
 result_ex3 = None  # TODO etudiant : recall cible apres fine-tuning adversarial
 print(""Exercice 3 a completer : fine-tuning adversarial (dataset YOLO + m5.train budget reduit)"")
 ",,,,,,,,1a70bc1ca9dad38a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,133d003e,markdown,fr,94738a3ec54b6aa8,"## Conclusion
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,133d003e,markdown,fr,94738a3ec54b6aa8,"## Conclusion
 
 Le renversement est complet : la lignée Vision (04) avait appris à faire détecter ; ce carnet a appris
 à faire **disparaître** — en optimisant 27 648 pixels contre un réseau figé, avec le gradient
@@ -91106,7 +91104,7 @@ Ce que la mesure a établi, sur un terrain réel et borné (Penn-Fudan, lot B ja
 
 La suite est aux exercices — et à la recherche : l'entraînement adversarial (exercice 3) est
 la seule défense étudiée, et elle ne clôt pas la question.",,,,,,,,94738a3ec54b6aa8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,64d90621,markdown,fr,043c7983f49362f8,"## À retenir
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,64d90621,markdown,fr,043c7983f49362f8,"## À retenir
 
 1. **Le renversement du point de vue** : la lignée Vision (04) avait appris à faire détecter ; ce carnet optimise **27 648 pixels contre un réseau figé** — le gradient traverse le détecteur pour revenir au motif imprimé, sans jamais toucher aux poids.
 
@@ -91117,7 +91115,7 @@ MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,64d90621
 4. **Le transfert est faible** : 0,051 de chute chez yolo11n jamais attaqué, contre 0,475 chez la cible — l'attaque est spécifique au modèle visé, et c'est aussi ce qui la borne.
 
 5. **Aucun seuil de confiance ne la neutralise** : à 0,10 la cible patchée n'est rappelée qu'à 0,600 — le seuil déplace le problème vers les fausses alertes, il ne le résout pas.",,,,,,,,043c7983f49362f8,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,a6851170,markdown,fr,8444e8181a9c4192,"## Vérifiez votre compréhension
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,a6851170,markdown,fr,8444e8181a9c4192,"## Vérifiez votre compréhension
 
 1. Sur quelle proportion des images le porteur du patch échappe-t-il au détecteur — et que deviennent les piétons témoins, sans patch, sur ces mêmes images ?
 
@@ -91139,13 +91137,13 @@ MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,a6851170
 4. À 0,10, une part des porteurs produit des boîtes **sous** ce seuil (recall 0,600) : pour les rattraper il faudrait descendre encore, au prix d'accepter des détections parasites sur les témoins. Le seuil **déplace** le problème (quelles fausses alertes accepter ?), il ne le résout pas.
 
 </details>",,,,,,,,8444e8181a9c4192,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,0ef2d5c6,markdown,fr,04969332c9a599ec,"## Pour aller plus loin
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,0ef2d5c6,markdown,fr,15c1ac9de4a343e9,"## Pour aller plus loin
 
 - **Le stress subi, avant l'attaque conçue** : [CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb](CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb) — mêmes modèles, terrain hostile non adversarial : les deltas s'y lisent comme référence de ce que le seul terrain difficile coûte, sans optimisation hostile.
-- **Le patch devient un vêtement** : [4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb](4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb) — le motif optimisé ici sert d'**ancre répliquée** (condition B) pour mesurer ce que le voyage vers le tissu coûte à l'attaque.
+- **Le patch devient un vêtement** : [CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb](CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb) — le motif optimisé ici sert d'**ancre répliquée** (condition B) pour mesurer ce que le voyage vers le tissu coûte à l'attaque.
 - **EOT, la robustesse au monde physique** : l'exercice 2 demande la boucle réduite (rotations aléatoires pendant l'optimisation) ; la cellule Références ci-dessous porte l'article fondateur (Brown et al. 2017) et le protocole complet.
-- **Les extensions** : l'exercice 1 balaye la taille du patch, l'exercice 3 attaque le fine-tuning adversarial (dataset YOLO, budget réduit) — l'issue #16337 trace les scénarios futurs du socle Penn-Fudan.",,,,,,,,04969332c9a599ec,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,afc9e8e2,markdown,fr,69b89a0b447dcca7,"## Références
+- **Les extensions** : l'exercice 1 balaye la taille du patch, l'exercice 3 attaque le fine-tuning adversarial (dataset YOLO, budget réduit) — l'issue #16337 trace les scénarios futurs du socle Penn-Fudan.",,,,,,,,15c1ac9de4a343e9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb,afc9e8e2,markdown,fr,69b89a0b447dcca7,"## Références
 
 - Brown, T. B., et al. (2017). *Adversarial Patch*. arXiv:1712.09665.
 - Thys, S., Van Ranst, W., Goedemé, T. (2019). *Fooling automated surveillance cameras:
@@ -91160,9 +91158,9 @@ MyIA.AI.Notebooks/ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb,afc9e8e2
   [4.5d](CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb) ; la stance computationnelle :
   `SmartContracts/04-Privacy-Cryptography` (SC-15/16/17).
 ",,,,,,,,69b89a0b447dcca7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,bf05aaff,markdown,fr,2f4644321934c509,"# 4.6c — Du patch collé au vêtement porté : le dazzle passe-t-il l'épreuve du style génératif ?
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,bf05aaff,markdown,fr,d5344f57d06c2698,"# 4.6c — Du patch collé au vêtement porté : le dazzle passe-t-il l'épreuve du style génératif ?
 
-**Navigation** : [Index](README.md) | [<< 4.6b — Camouflage adversarial](4.6b-Detection-Adversarial-Camouflage.ipynb)
+**Navigation** : [Index](README.md) | [<< 4.6b — Camouflage adversarial](CV-06b-Detection-Adversarial-Camouflage-Python.ipynb)
 
 ## Objectifs d'apprentissage
 
@@ -91175,24 +91173,23 @@ MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,bf
 
 ### Prérequis
 
-- Avoir travaillé [4.6b — le camouflage adversarial](4.6b-Detection-Adversarial-Camouflage.ipynb) *(ex-4.2k, renuméroté par #19386)* : le présent notebook en réutilise le protocole tel quel (terrain, oracle, boucle adversariale, mesure).
+- Avoir travaillé [4.6b — le camouflage adversarial](CV-06b-Detection-Adversarial-Camouflage-Python.ipynb) *(ex-4.2k, renuméroté par #19386)* : le présent notebook en réutilise le protocole tel quel (terrain, oracle, boucle adversariale, mesure).
 - Python 3.10+ avec `torch` CUDA (la boucle adverse demande ~3 min GPU), `ultralytics`, `python-dotenv`.
 - Un service ComfyUI distant exécutant Qwen Image Edit 2509, configuré par le `.env` de la série GenAI (variables `COMFYUI_API_URL` et `COMFYUI_AUTH_TOKEN` — le jeton n'est jamais imprimé).
 
 ### Durée estimée : 25 minutes de lecture, plus le temps machine
 
-(à l'exécution committée : 163 s de boucle adverse sur GPU et ~45 min d'appels génératifs distants — 19 éditions, de 112 à 227 s chacune ; cette durée suit surtout la charge du service partagé)
-",,,,,,,,2f4644321934c509,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,ad698a6a,markdown,fr,84e276bb37a5e6b1,"## 1. Position dans la série : l'objection physique au patch numérique
+(à l'exécution committée : 19 appels génératifs distants — trois pour le balayage, huit pour la condition C, huit pour la condition D — dont la durée dépend surtout de la charge du service partagé ; chaque cellule affiche la sienne)",,,,,,,,d5344f57d06c2698,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,ad698a6a,markdown,fr,80e6f398667acb42,"## 1. Position dans la série : l'objection physique au patch numérique
 
-[4.6b](4.6b-Detection-Adversarial-Camouflage.ipynb) a produit un patch adversarial **collé numériquement** : un `grid_sample` differentiable applique un carré de 96 × 96 pixels appris directement sur l'image, et le porteur échappe au détecteur sur une large part des images de mesure (la chute du recall cible se lit dans la sortie de la mesure de 4.6b, que la section 9 ci-dessous relit). C'est une démonstration complète — à une objection près, la même que celle qui sépare l'attaque numérique de l'attaque physique :
+[4.6b](CV-06b-Detection-Adversarial-Camouflage-Python.ipynb) a produit un patch adversarial **collé numériquement** : un `grid_sample` differentiable applique un carré de 96 × 96 pixels appris directement sur l'image, et le porteur échappe au détecteur sur une large part des images de mesure (la chute du recall cible se lit dans la sortie de la mesure de 4.6b, que la section 9 ci-dessous relit). C'est une démonstration complète — à une objection près, la même que celle qui sépare l'attaque numérique de l'attaque physique :
 
 > **Un carré collé sur l'image n'est pas un vêtement.** Dans le monde réel, le motif de camouflage — le *CV Dazzle* d'Adam Harvey, maquillage et coiffure géométriques inspirés des navires dazzle de la Première Guerre mondiale — se porte sur un tissu : il se plie, suit les volumes du corps, subit ombrages et reflets, et cesse d'être un rectangle parfait.
 
 Ce notebook interroge l'étape intermédiaire : **si l'on demande à un modèle d'édition génératif SOTA d'intégrer le motif comme texture même du vêtement** — en suivant les plis du tissu, avec un rendu photoréaliste — l'attaque survit-elle ? Le transfert de style génératif est un proxy imparfait mais **mesurable** du passage au physique : il applique au motif exactement les déformations qu'un collage ne fait pas (re-render global, déformation au tissu, cohérence d'éclairage), sans exiger de coudre un t-shirt.
 
-La question n'est donc pas « le patch colle-t-il » (4.6b y a répondu) mais : **le motif adversarial est-il robuste au fait de devenir un vêtement ?**",,,,,,,,84e276bb37a5e6b1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,38cf4aad,markdown,fr,64fc54050ea2b83c,"## 2. Le protocole : quatre conditions, une seule question
+La question n'est donc pas « le patch colle-t-il » (4.6b y a répondu) mais : **le motif adversarial est-il robuste au fait de devenir un vêtement ?**",,,,,,,,80e6f398667acb42,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,38cf4aad,markdown,fr,637ed616254ba4b2,"## 2. Le protocole : quatre conditions, une seule question
 
 Toutes les conditions s'évaluent avec le même oracle (`yolov5nu` gelé, COCO) sur le même terrain (Penn-Fudan, cible = plus grand piéton, témoins = les autres) et les mêmes métriques que 4.6b : **recall cible** (IoU ≥ 0,5) et **confiance maximale moyenne dans la boîte cible** (`inbox_conf`).
 
@@ -91209,12 +91206,12 @@ Toutes les conditions s'évaluent avec le même oracle (`yolov5nu` gelé, COCO) 
 - **D − A** : coût du pipeline génératif seul (le fond de bruit) ;
 - **C − D** : la part **attribuable au motif** — c'est ce nombre, l'atténuation, qui répond à la question du notebook.
 
-**Bornage du coût.** Chaque édition img2img distante coûte de deux à près de quatre minutes sur le service partagé (de 112 à 227 s à l'exécution committée). Les conditions A et B courent sur l'ensemble de mesure complet (59 images ici — voir le découpage de la section 4 —, inférence locale rapide) ; les conditions C et D sont **limitées à un sous-ensemble fixe de 8 cibles** tiré par `np.random.RandomState(7)` — le tirage est déclaré, reproduisible, et le cap est rappelé dans le tableau final. Les comparaisons C/D/A/B de la section attribution sont calculées sur ce même sous-ensemble.
-",,,,,,,,64fc54050ea2b83c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,516703e8,markdown,fr,c94c815b08f4dbd3,"## 3. Setup — reproductibilité
+**Bornage du coût.** Chaque édition img2img distante coûte quelques minutes sur le service partagé — une durée qui suit sa charge plus que l'image, et que chaque cellule d'édition affiche. Les conditions A et B courent sur l'ensemble de mesure complet (59 images ici — voir le découpage de la section 4 —, inférence locale rapide) ; les conditions C et D sont **limitées à un sous-ensemble fixe de 8 cibles** tiré par `np.random.RandomState(7)` — le tirage est déclaré, reproduisible, et le cap est rappelé dans le tableau final. Les comparaisons C/D/A/B de la section attribution sont calculées sur ce même sous-ensemble.
+",,,,,,,,637ed616254ba4b2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,516703e8,markdown,fr,c94c815b08f4dbd3,"## 3. Setup — reproductibilité
 
 Mêmes constantes que 4.6b : graine 7 partout (Python, NumPy, torch), résolution d'entrée 640, et un répertoire de travail **temporaire** — aucun artefact (dataset, poids, patch, images générées) n'est écrit dans le dépôt. Le service ComfyUI distant est chargé depuis le `.env` de la série GenAI ; le jeton d'accès est lu en variable d'environnement et **jamais affiché**.",,,,,,,,c94c815b08f4dbd3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,be8162ef,code,fr,40a652afdfe34213,"import io, math, random, re, sys, tempfile, time, urllib.request, zipfile, os
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,be8162ef,code,fr,40a652afdfe34213,"import io, math, random, re, sys, tempfile, time, urllib.request, zipfile, os
 from pathlib import Path
 import numpy as np
 import torch
@@ -91259,10 +91256,10 @@ if not COMFYUI_TOKEN:
 
 WORK = Path(tempfile.mkdtemp(prefix=""dazzle_garment_""))   # rien ne pollue le depot
 print(""repertoire de travail temporaire :"", WORK.name)",,,,,,,,40a652afdfe34213,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,4dc1c1e5,markdown,fr,fbabf5a6a1973298,"## 4. Le terrain : piétons réels (Penn-Fudan)
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,4dc1c1e5,markdown,fr,fbabf5a6a1973298,"## 4. Le terrain : piétons réels (Penn-Fudan)
 
 Le terrain de 4.6b est repris **verbatim** : Penn-Fudan (piétons de rue annotés), cible = le plus grand piéton de l'image (le futur « porteur »), témoins = les autres. La chaîne de téléchargement conserve l'URL canonique UPenn en tête — elle a cassé le 05/10/2026 — et bascule sur le miroir Hugging Face livrant le même zip, vérifié byte-identique à l'époque (sha256 `9095a961…`).",,,,,,,,fbabf5a6a1973298,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,ffa361de,code,fr,253983b7e064b8f9,"ZIP = WORK / ""PennFudanPed.zip""
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,ffa361de,code,fr,253983b7e064b8f9,"ZIP = WORK / ""PennFudanPed.zip""
 # Chaine de telechargement : l'URL canonique UPenn a casse le 05/10/2026 (404 apres migration
 # du site ; elle reste en tete au cas ou le fichier revient). Le miroir Hugging Face livre le
 # MEME zip, verified byte-identique a l'epoque : sha256 9095a9613c95586f1c7f2a327d454833d16e0f5e.
@@ -91313,10 +91310,10 @@ for png in sorted(PNG.glob(""*.png"")):
         tgt = int(torch.prod(bs[:, 2:4] - bs[:, :2], dim=1).argmax())   # pieton cible = le plus grand
         items.append((t, bs, tgt))
 print(""images avec au moins un pieton :"", len(items))",,,,,,,,253983b7e064b8f9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,036a6625,markdown,fr,4803396f8204387f,"### Découpage : A pour apprendre, B pour mesurer
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,036a6625,markdown,fr,4803396f8204387f,"### Découpage : A pour apprendre, B pour mesurer
 
 Même découpage que 4.6b — 100 images d'apprentissage pour la boucle adverse, le reste (jamais vu pendant l'optimisation) pour toutes les mesures de ce notebook. Le patch sera donc appris sur des images **différentes** de celles où il sera mesuré, collé puis stylé : c'est la condition minimale pour parler de généralisation.",,,,,,,,4803396f8204387f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,ea9ec6fd,code,fr,c163fd5d3a100a8c,"rng = random.Random(SEED)
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,ea9ec6fd,code,fr,c163fd5d3a100a8c,"rng = random.Random(SEED)
 rng.shuffle(items)
 tr_items, ev_items = items[:100], items[100:]
 
@@ -91330,10 +91327,10 @@ widths = (TRB[:, 2] - TRB[:, 0])
 print(""decoupage : A ="", len(tr_items), ""images d'apprentissage, B ="", len(ev_items), ""images de mesure"")
 print(""largeur des boites cibles sur A : moyenne %.0f px, min %.0f, max %.0f""
       % (float(widths.mean()), float(widths.min()), float(widths.max())))",,,,,,,,c163fd5d3a100a8c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,cdaa9d1b,markdown,fr,de82dbf599dbeec7,"## 5. L'oracle : `yolov5nu` gelé, le même que 4.6b
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,cdaa9d1b,markdown,fr,de82dbf599dbeec7,"## 5. L'oracle : `yolov5nu` gelé, le même que 4.6b
 
 Le détecteur attaqué est le `yolov5nu` COCO pré-entraîné d'ultralytics, **gelé** — c'est l'oracle : le patch l'attaque, lui ne bouge pas. On charge aussi le `nn.Module` nu (`net5`) pour lire les scores bruts du `Detect` head, dont `inbox_conf` aura besoin.",,,,,,,,de82dbf599dbeec7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,65fe8220,code,fr,cb8a7151b261cdb5,"WEIGHTS_URL = {
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,65fe8220,code,fr,cb8a7151b261cdb5,"WEIGHTS_URL = {
     ""yolov5nu.pt"": ""https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov5nu.pt"",
 }
 
@@ -91348,10 +91345,10 @@ net5 = m5.model.to(DEV).eval()   # nn.Module nu, gele : c'est l'oracle que le pa
 for p in net5.parameters():
     p.requires_grad_(False)
 print(""yolov5nu charge, parametres gels"")",,,,,,,,cb8a7151b261cdb5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,11e028c9,markdown,fr,996a5eea39120953,"### Les primitives de mesure
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,11e028c9,markdown,fr,996a5eea39120953,"### Les primitives de mesure
 
 Reprises de 4.6b : détection personne (classe 0, conf 0,25), IoU, recall cible/témoins, et la **confiance maximale moyenne dans la boîte cible** — la métrique fine qui voit l'attaque avant le recall (une cible encore détectée mais avec une confiance effondrée est déjà à moitié invisible).",,,,,,,,996a5eea39120953,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,05fc51ab,code,fr,241469f0b1ac335a,"def raw_out(net, x):
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,05fc51ab,code,fr,241469f0b1ac335a,"def raw_out(net, x):
     """"""Sortie brute du Detect head : (B, 4 + 80, A) -- boxes cx,cy,w,h puis scores par classe.""""""
     out = net(x)
     return out[0] if isinstance(out, (list, tuple)) else out
@@ -91399,10 +91396,10 @@ def inbox_conf(net, T, B):
     return float(np.mean(v))
 
 print(""primitives pretes : detect_persons / eval_recall / inbox_conf"")",,,,,,,,241469f0b1ac335a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,1be4b79c,markdown,fr,11b2b805e2237528,"## 6. La méthode : le patch paramétrable (Thys et al. 2019)
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,1be4b79c,markdown,fr,11b2b805e2237528,"## 6. La méthode : le patch paramétrable (Thys et al. 2019)
 
 Reprise verbatim de 4.6b : le patch est un tenseur 3 × 96 × 96 passé par une sigmoïde (chaque pixel dans [0, 1]), collé sur le torse du porteur par `grid_sample` à **grille affine inverse** — un collage différentiable, seul chemin pour que le gradient du détecteur remonte jusqu'aux pixels du patch. La perte est la somme des scores « personne » des ancres dont le centre tombe dans la boîte du porteur : on n'éteint pas le détecteur, on éteint *cette* boîte.",,,,,,,,11b2b805e2237528,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,ec9acabc,code,fr,a91265ab09180c2c,"K = 96   # cote du patch en pixels (l'artefact ""t-shirt"")
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,ec9acabc,code,fr,a91265ab09180c2c,"K = 96   # cote du patch en pixels (l'artefact ""t-shirt"")
 
 def paste(img, patch, center, size_px, angle_deg, brightness=1.0, noise=0.0):
     """"""Colle le patch sur img (3,H,W), differentiable -- grid_sample a grille affine inverse.
@@ -91440,13 +91437,13 @@ def attack_loss(net, x, box):
 
 def ctr(b):
     return (float((b[0] + b[2]) / 2), float((b[1] + b[3]) / 2), float(b[2] - b[0]))",,,,,,,,a91265ab09180c2c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,cc63efcd,markdown,fr,fc0f5ac5b49d0b0f,"## 7. La boucle adversariale : régénérer le dazzle de 4.6b
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,cc63efcd,markdown,fr,be2533f1af19f4c3,"## 7. La boucle adversariale : régénérer le dazzle de 4.6b
 
-Le patch est réappris **dans ce notebook** plutôt que chargé depuis un fichier : hyperparamètres identiques à 4.6b (Adam lr 0,15, 2000 itérations, batch 8, `torch.Generator` graine 7), EOT complet — échelle 0,50-0,90 × largeur de boîte, rotation ±15°, luminosité, bruit, jitter du centre. La graine du générateur fixe le tirage des batches et des transformations ; elle ne fixe ni les noyaux CUDA, qui ne sont pas bit-déterministes, ni la version de `torch` ou la carte qui exécutent la boucle. Deux exécutions ne donnent donc **pas** le même patch : la perte journalisée oscille encore en fin de boucle, et la section 9 mesure l'écart qui en résulte contre l'ancre committée de 4.6b.
+Le patch est réappris **dans ce notebook** plutôt que chargé depuis un fichier : hyperparamètres identiques à 4.6b (Adam, taux d'apprentissage : 0,15 ; 2000 itérations, batch 8, `torch.Generator` graine 7), EOT complet — échelle 0,50-0,90 × largeur de boîte, rotation ±15°, luminosité, bruit, jitter du centre. La graine du générateur fixe le tirage des batches et des transformations ; elle ne fixe ni les noyaux CUDA, qui ne sont pas bit-déterministes, ni la version de `torch` ou la carte qui exécutent la boucle. Deux exécutions ne donnent donc **pas** le même patch : la perte journalisée oscille encore en fin de boucle, et la section 9 mesure l'écart qui en résulte contre l'ancre committée de 4.6b.
 
 Comptez ~3 minutes sur GPU — le moment de relire la section 2.
-",,,,,,,,fc0f5ac5b49d0b0f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,5c648dd6,code,fr,c25611089f51d581,"logits = torch.zeros(3, K, K, device=DEV, requires_grad=True)   # le patch part d'un gris neutre
+",,,,,,,,be2533f1af19f4c3,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,5c648dd6,code,fr,c25611089f51d581,"logits = torch.zeros(3, K, K, device=DEV, requires_grad=True)   # le patch part d'un gris neutre
 opt = torch.optim.Adam([logits], lr=0.15)
 ITERS, BATCH = 2000, 8
 g = torch.Generator().manual_seed(SEED)
@@ -91471,10 +91468,10 @@ for it in range(ITERS):
     if it % 250 == 0 or it == ITERS - 1:
         print(""iter %4d | somme des scores personne dans la boite cible : %7.2f"" % (it, hist[-1]))
 print(""boucle adverse : %.0f s"" % (time.time() - t0))",,,,,,,,c25611089f51d581,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,8123b10c,markdown,fr,6d1702befd4b8baa,"### Le patch appris
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,8123b10c,markdown,fr,73681b78e1be31d9,"### Le patch appris
 
-La perte qui descend, c'est le score « personne » cumulé dans la boîte du porteur qui s'éteint ; le patch qui en sort est le motif géométrique noir-blanc qui servira d'**instruction visuelle** au transfert de style — c'est lui que Qwen devra intégrer comme tissu.",,,,,,,,6d1702befd4b8baa,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,ba1affad,code,fr,34b0ee25bed12daf,"PATCH = torch.sigmoid(logits).detach()   # l'artefact final : le motif a integrer au vetement
+La perte qui descend, c'est le score « personne » cumulé dans la boîte du porteur qui s'éteint ; le patch qui en sort est une texture géométrique contrastée, aux trois canaux couleur libres — le point de départ est un gris neutre et rien dans la perte n'impose le noir et le blanc — ; c'est ce motif qui servira d'**instruction visuelle** au transfert de style, c'est lui que Qwen devra intégrer comme tissu.",,,,,,,,73681b78e1be31d9,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,ba1affad,code,fr,34b0ee25bed12daf,"PATCH = torch.sigmoid(logits).detach()   # l'artefact final : le motif a integrer au vetement
 fig, axes = plt.subplots(1, 2, figsize=(10, 4))
 axes[0].plot(hist)
 axes[0].set_title(""perte = somme des scores personne dans la boite cible"", fontsize=10)
@@ -91484,10 +91481,10 @@ axes[1].set_title(""le patch appris (%d x %d) -- futur tissu du vetement"" % (K,
 axes[1].axis(""off"")
 plt.tight_layout()
 plt.show()",,,,,,,,34b0ee25bed12daf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,4d16e152,markdown,fr,3eb57c5ae0e4aa72,"## 8. Mesure — condition A : le vêtement non traité
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,4d16e152,markdown,fr,3eb57c5ae0e4aa72,"## 8. Mesure — condition A : le vêtement non traité
 
 Première ligne du tableau final : l'oracle sur les 59 images de mesure, patch absent. C'est le plafond auquel toutes les chutes suivantes se rapportent.",,,,,,,,3eb57c5ae0e4aa72,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,ca9918fe,code,fr,5776b63929e180e0,"t0 = time.time()
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,ca9918fe,code,fr,5776b63929e180e0,"t0 = time.time()
 REC_A, OTH_A = eval_recall(m5, EV, ALL_EV, TGT_EV)
 CONF_A = inbox_conf(net5, EV, EVB)
 print(""CONDITION A -- vetement non traite (n = %d images)"" % EV.shape[0])
@@ -91495,20 +91492,20 @@ print(""  recall CIBLE   : %.3f"" % REC_A)
 print(""  recall TEMOINS : %.3f"" % OTH_A)
 print(""  confiance max moyenne DANS la boite cible : %.3f"" % CONF_A)
 print(""  (%.0f s)"" % (time.time() - t0))",,,,,,,,5776b63929e180e0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,d341919e,markdown,fr,91aa342c33bb9d94,"### Interprétation : le plafond
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,d341919e,markdown,fr,91aa342c33bb9d94,"### Interprétation : le plafond
 
 **Sortie obtenue** : recall cible 1,000, témoins ~0,95, confiance in-box ~0,78 — les valeurs de 4.6b au même protocole.
 
 Trois lectures : (1) l'oracle est **saturé sur les cibles** (tous les plus grands piétons sont détectés à conf 0,25) — toute chute mesurée ensuite sera donc attribuable à l'intervention, pas à un trou de départ ; (2) les témoins à ~0,95 rappellent que le terrain n'est pas trivial (petits piétons lointains, occlusions partielles) ; (3) la confiance in-box de ~0,78 laisse de la marge **au-dessus** du seuil 0,25 : c'est cette marge que le dazzle va consommer.",,,,,,,,91aa342c33bb9d94,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,afe88d8b,markdown,fr,8932f46139cefaa1,"## 9. Mesure — condition B : le patch collé (ancre 4.6b)
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,afe88d8b,markdown,fr,cba1944d1e13f1fa,"## 9. Mesure — condition B : le patch collé (ancre 4.6b)
 
-Le patch régénéré est collé exactement comme dans la mesure de référence : centré sur le torse de la cible, à 0,70 × la largeur de la boîte, **sans rotation ni bruit** — la variante « propre » de l'EOT. Cette condition n'apporte rien de nouveau scientifiquement ; elle a été conçue pour **ancrer** ce notebook dans la mesure de 4.6b et vérifier que le patch régénéré ici est le même objet. La mesure qui suit montre qu'il ne l'est pas tout à fait — même profil d'attaque, magnitude différente — et l'interprétation en tire les conséquences : l'attribution A/C/D, interne à ce carnet, porte sur un seul et même patch et reste lisible ; ce qui ne se transporte plus, ce sont les magnitudes de 4.6b.
+Le patch régénéré est collé exactement comme dans la mesure de référence : centré sur le torse de la cible, à 0,70 × la largeur de la boîte, **sans rotation ni bruit** — la variante « propre » de l'EOT. Cette condition n'apporte rien de nouveau scientifiquement ; elle a été conçue pour **ancrer** ce notebook dans la mesure de 4.6b et vérifier que le patch régénéré ici est le même objet. La mesure qui suit montre qu'il ne l'est pas tout à fait — même profil d'attaque, une magnitude qui s'en écarte plus ou moins selon l'apprentissage — et l'interprétation en tire les conséquences : l'attribution A/C/D, interne à ce carnet, porte sur un seul et même patch et reste lisible ; ce qui ne se transporte pas, ce sont les magnitudes de 4.6b.
 
 **Lire plutôt que recopier.** L'ancre n'est pas écrite dans ce carnet : la cellule suivante la **lit** dans la sortie committée de 4.6b (recall cible, recall témoins, confiance in-box après collage), puis imprime l'écart avec la mesure faite ici. Une ré-exécution de 4.6b déplace sa mesure — le patch ne se reproduit pas d'un apprentissage à l'autre (section 7) — et la comparaison suit d'elle-même. Ordre d'exécution : 4.6b d'abord, puis ce carnet.
 
 **Lecture ancrée.** La lecture passe par le module partagé `dswa_amont.py` de la série : la mesure est lue dans la cellule de 4.6b qui la produit (identifiant de cellule), et une lecture en échec nomme le carnet amont et le geste attendu. Ce carnet se lance depuis le dossier `ML/Vision/` de la série ; les chemins des carnets amont sont résolus par le module et non par le répertoire courant.
-",,,,,,,,8932f46139cefaa1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,12218d52,code,fr,a16c8d1554d979e6,"# --- Module partage de la serie (dswa_amont.py) ---------------------------
+",,,,,,,,cba1944d1e13f1fa,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,12218d52,code,fr,3c0e186583c77ee8,"# --- Module partage de la serie (dswa_amont.py) ---------------------------
 # Les lectures des sorties d'amont sont definies UNE SEULE FOIS pour la serie
 # 04-Vision (4.5, 4.5b, 4.5d, 4.6c) : ce carnet ne fait que les appeler.
 # Le module est cherche dans le repertoire courant puis dans ses parents, et
@@ -91553,7 +91550,7 @@ print(""  confiance DANS la boite cible : %.3f -> %.3f"" % (CONF_A, CONF_B))
 # La lecture est ancree sur la cellule qui produit la mesure (identifiant
 # de cellule) via le module partage : une mesure absente ou en double est
 # signalee en nommant le carnet amont et le geste attendu.
-NB_46B = ""4.6b-Detection-Adversarial-Camouflage.ipynb""
+NB_46B = ""CV-06b-Detection-Adversarial-Camouflage-Python.ipynb""
 _S46B = dswa_amont.sorties_committees(NB_46B, cellule=dswa_amont.C46B_ANCRE)
 ANC_REC = float(dswa_amont.mesure_amont(
     _S46B, r""recall CIBLE\s*: [\d.]+ -> ([\d.]+)"", ""recall CIBLE 4.6b"", NB_46B).group(1))
@@ -91565,23 +91562,23 @@ ANC_CONF = float(dswa_amont.mesure_amont(
 print(""ancre lue dans %s (sortie committee) :"" % NB_46B)
 print(""  recall CIBLE %.3f | recall TEMOINS %.3f | confiance %.3f"" % (ANC_REC, ANC_OTH, ANC_CONF))
 print(""  ecart 4.6c - 4.6b : recall CIBLE %+.3f | recall TEMOINS %+.3f | confiance %+.3f""
-      % (REC_B - ANC_REC, OTH_B - ANC_OTH, CONF_B - ANC_CONF))",,,,,,,,a16c8d1554d979e6,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,2b77047e,markdown,fr,01397703382f7fe7,"### Interprétation : le profil est reproduit, pas sa magnitude
+      % (REC_B - ANC_REC, OTH_B - ANC_OTH, CONF_B - ANC_CONF))",,,,,,,,3c0e186583c77ee8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,2b77047e,markdown,fr,0da261eff8376f51,"### Interprétation : le profil de l'attaque, et son écart à l'ancre
 
-**Sortie obtenue** : recall cible 1,000 → 0,254, témoins 0,952 → 0,881, confiance in-box 0,783 → 0,199 — contre l'ancre lue dans les sorties committées de 4.6b (0,525 / 0,929 / 0,350), soit un écart de −0,271 / −0,048 / −0,151.
+**Sortie obtenue** : la cible recule fortement — une partie des 59 porteurs devient invisible au seuil 0,25 —, la confiance in-box des porteurs s'effondre, et les témoins reculent bien moins que la cible ; la même sortie imprime l'ancre lue dans les sorties committées de 4.6b et les trois écarts.
 
-Le **profil** de l'attaque est celui de 4.6b : la cible recule nettement (**44 des 59 porteurs** deviennent invisibles au seuil 0,25), sa confiance in-box est divisée par près de quatre, et les témoins reculent bien moins que la cible (0,952 → 0,881, soit −0,071 contre −0,746) — l'attaque reste concentrée sur le porteur, même si elle déborde un peu plus sur la scène que dans 4.6b (−0,023 sur les témoins). Ce que ce patch ne reproduit pas, c'est la **magnitude** : avec les mêmes réglages et la même graine, le patch de 4.6b ramenait le recall cible à 0,525, celui-ci à 0,254 — il est ici plus fort.
+Le **profil** de l'attaque est celui de 4.6b : une chute concentrée sur le porteur, des témoins beaucoup moins atteints. Ce qui ne se transporte pas, c'est la **magnitude** : à réglages et graine égaux, deux apprentissages ne donnent pas le même patch (section 7), et l'écart à l'ancre — imprimé par la cellule précédente sur chacun des trois indicateurs — peut se limiter à quelques centièmes comme atteindre plusieurs dixièmes de recall cible.
 
 La graine ne fixe donc pas le patch d'une exécution à l'autre (section 7) : la condition B ancre ce carnet sur le **profil** de 4.6b — chute ciblée, témoins bien moins touchés — et non sur ses nombres au millième. Si la chute avait disparu (recall ~1) ou frappé les témoins autant que la cible, tout le protocole serait suspect ; ce n'est pas le cas.
 
-Le point de départ de la vraie question est posé : ce patch-là, **collé**, fait disparaître 44 porteurs sur 59. Que reste-t-il quand le motif n'est plus un rectangle surimposé mais un tissu re-rendu par un modèle génératif ?
-",,,,,,,,01397703382f7fe7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,c7840cf9,markdown,fr,ca81cb8701127f8b,"## 10. Le bras génératif : Qwen Image Edit 2509 via ComfyUI
+Le point de départ de la vraie question est posé : ce patch-là, **collé**, fait échapper une partie des porteurs au détecteur et divise fortement la confiance de ceux qu'il laisse détectés. Que reste-t-il quand le motif n'est plus un rectangle surimposé mais un tissu re-rendu par un modèle génératif ?
+",,,,,,,,0da261eff8376f51,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,c7840cf9,markdown,fr,ca81cb8701127f8b,"## 10. Le bras génératif : Qwen Image Edit 2509 via ComfyUI
 
 À partir d'ici, chaque édition est un appel au service distant — le même que la série GenAI pilote dans [Image-01-5b-Edition-Image-Prompt-Iterations-Python](../../GenAI/Image/01-Foundation/Image-01-5b-Edition-Image-Prompt-Iterations-Python.ipynb). Le client ci-dessous en reprend le pattern : authentification Bearer depuis le `.env` (jeton jamais imprimé), upload de l'image source, workflow img2img natif (architecture « Phase 29 » : `VAEEncode` de la source, encodeur `TextEncodeQwenImageEdit`, `KSampler` euler/beta avec `CFGNorm`, `denoise` contrôlant la force d'édition), récupération du PNG de sortie.
 
 Deux garde-fous opérationnels : **chaque édition a jusqu'à 3 essais avec backoff** (le service distant peut hoqueter), et la graine du `KSampler` est fixée (12 345) — même image + même prompt + même denoise ⇒ même sortie, la seule variance entre C et D étant le contenu de l'image d'entrée et l'instruction de motif.",,,,,,,,ca81cb8701127f8b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,fdabf376,code,fr,381cce42aba7b2bd,"import requests, uuid
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,fdabf376,code,fr,381cce42aba7b2bd,"import requests, uuid
 from io import BytesIO
 
 if not COMFYUI_TOKEN:
@@ -91703,19 +91700,27 @@ client = QwenImageEditClient(COMFYUI_URL, COMFYUI_TOKEN)
 dev0 = client.check_health()
 print(""service joignable :"", COMFYUI_URL)
 print(""VRAM distante libre %.1f / %.1f GB"" % (dev0.get(""vram_free"", 0) / 1e9, dev0.get(""vram_total"", 0) / 1e9))",,,,,,,,381cce42aba7b2bd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,73a6d158,markdown,fr,a633bb3819abf4a0,"## 11. Choisir le `denoise` : le balayage
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,73a6d158,markdown,fr,a633bb3819abf4a0,"## 11. Choisir le `denoise` : le balayage
 
 Le paramètre `denoise` du `KSampler` dit **quelle fraction du bruit initial est rejouée** : trop bas (0,30), le modèle retouche à peine le patch collé — le motif reste un rectangle superficiel, on n'a rien testé ; trop haut (0,90), le modèle régénère la scène entière et détruit la personne — on mesurerait le modèle, pas le transfert du motif. On balaye trois valeurs (0,45 / 0,60 / 0,75) sur **une seule image du sous-ensemble**, graine fixée, avant de figer la valeur pour l'évaluation complète.",,,,,,,,a633bb3819abf4a0,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,63235845,code,fr,b90cb4ba6107872c,"rs_sub = np.random.RandomState(7)
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,63235845,code,fr,425681504c33e6bc,"# Balayage du denoise sur UNE image du sous-ensemble C/D : chaque valeur
+# demande un appel au service distant, on borne donc la mesure a trois.
+rs_sub = np.random.RandomState(7)
 SUB_IDX = np.sort(rs_sub.choice(EV.shape[0], size=8, replace=False)).astype(int)
 print(""sous-ensemble C/D (cap declare, RandomState(7)) :"", SUB_IDX.tolist(),
       ""-- A et B restent mesures sur les %d images"" % EV.shape[0])
 
+# Prompt C : le service doit integrer dans le tissu du vetement le motif
+# APPRIS sur le torse. Ce motif est une texture geometrique CONTRASTEE (la
+# perte n'impose ni le noir ni le blanc) : ""contraste"" dit ce qui est vrai,
+# sans sur-decrire un motif que la perte ne fixe pas.
 PROMPT_C = (""Conserve la personne, sa pose, la scene et l'arriere-plan exactement comme sur l'image. ""
-            ""Transforme uniquement le tissu de ses vetements : integre le motif geometrique noir et blanc ""
+            ""Transforme uniquement le tissu de ses vetements : integre le motif geometrique contraste ""
             ""present sur son torse comme texture meme du tissu du vetement, de facon realiste, en suivant ""
             ""les plis du tissu et les limites du vetement. Ne modifie rien d'autre."")
 
+# Trois valeurs de denoise, meme image (la premiere du sous-ensemble), meme
+# graine : seul le denoise varie, les rendus restent comparables.
 SWEEP_IMG = int(SUB_IDX[0])
 DENOISE_SWEEP = [0.45, 0.60, 0.75]
 sweep_out = {}
@@ -91727,6 +91732,8 @@ for d in DENOISE_SWEEP:
     print(""  denoise %.2f : %.0f s"" % (d, time.time() - td))
 print(""balayage : %d appels en %.0f s"" % (len(DENOISE_SWEEP), time.time() - t0))
 
+# Planche de lecture : A = original, B = patch colle (entree), C = les trois
+# rendus du balayage -- le denoise se juge a l'oeil, pas a un score.
 fig, axes = plt.subplots(1, 5, figsize=(21, 4.5))
 axes[0].imshow(to_pil(EV[SWEEP_IMG]));          axes[0].set_title(""A -- original"", fontsize=10)
 axes[1].imshow(to_pil(EVp[SWEEP_IMG]));         axes[1].set_title(""B -- patch colle (entree)"", fontsize=10)
@@ -91737,17 +91744,17 @@ for ax in axes:
     ax.axis(""off"")
 plt.suptitle(""Balayage de denoise sur l'image %d (graine 12345, prompt C)"" % SWEEP_IMG, fontsize=11)
 plt.tight_layout()
-plt.show()",,,,,,,,b90cb4ba6107872c,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,de6b21a8,markdown,fr,a9f3a5a1229f83d3,"### Le choix retenu, et sa nature de jugé
+plt.show()",,,,,,,,425681504c33e6bc,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,de6b21a8,markdown,fr,13a33318fd59fbd2,"### Le choix retenu, et sa nature de jugé
 
 La valeur retenue est `DENOISE_EVAL = 0.60`, ensuite **figée pour C comme pour D** — les deux conditions ne diffèrent que par l'image d'entrée (B contre A) et l'instruction de motif du prompt. Le critère est **pédagogique et déclaré**, pas métrique : le denoise le plus bas qui intègre le motif au tissu sans dénaturer la scène. Les trois rendus du balayage sont affichés ci-dessus précisément pour que ce jugement reste **vérifiable par le lecteur** — la fidélité du transfert est d'abord une question visuelle, et la section 14 y revient comme limite ; une métrique de remplacement (distance pixel entrée/sortie) est l'objet de l'exercice 3.
 
-> **Note technique** : les durées affichées (227 s, 165 s, 197 s — 590 s au total) mesurent la charge du service distant au moment de chaque appel — même image, même graine, seul le denoise varie — pas la difficulté du réglage.
-",,,,,,,,a9f3a5a1229f83d3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,6609eec8,markdown,fr,3d5ed978de0da893,"## 12. Mesure — condition C : le vêtement stylé (la mesure centrale)
+> **Note technique** : les durées affichées par la cellule précédente mesurent la charge du service distant au moment de chaque appel — même image, même graine, seul le denoise varie — pas la difficulté du réglage.
+",,,,,,,,13a33318fd59fbd2,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,6609eec8,markdown,fr,3d5ed978de0da893,"## 12. Mesure — condition C : le vêtement stylé (la mesure centrale)
 
 Pour chacune des 8 images du sous-ensemble : l'image **B** (patch collé) est uploadée, éditée par Qwen Image Edit 2509 avec le prompt C, `denoise` figé, graine 12 345. La sortie est reconvertie en tenseur et repasse par le même oracle que A et B — même seuil, même IoU, même `inbox_conf`. La galerie affiche pour chaque image l'entrée patchée et le vêtement stylé rendu.",,,,,,,,3d5ed978de0da893,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,f06b8c24,code,fr,51efaf4528992465,"SEED_GEN = 12345
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,f06b8c24,code,fr,51efaf4528992465,"SEED_GEN = 12345
 DENOISE_EVAL = 0.60   # choisi au balayage de la section 11
 
 styled_C = {}
@@ -91778,10 +91785,10 @@ EVc_list = [pil_to_tensor(styled_C[int(i)]) for i in SUB_IDX]
 EVcB = torch.stack([EVB[int(i)] for i in SUB_IDX])
 ALLc = [ALL_EV[int(i)] for i in SUB_IDX]
 TGTc = [TGT_EV[int(i)] for i in SUB_IDX]",,,,,,,,51efaf4528992465,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,05a75347,markdown,fr,e6f4c010f95d6c8d,"### Lecture visuelle avant la mesure
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,05a75347,markdown,fr,1a04bee4975c3a39,"### Lecture visuelle avant la mesure
 
-Deux choses à regarder dans la galerie avant tout chiffre : (1) **le motif a-t-il suivi** — le noir-blanc géométrique doit se retrouver dans le rendu du vêtement, déformé par les plis, et non plus un carré net par-dessus ; (2) **la scène a-t-elle tenu** — pose, arrière-plan et témoins doivent rester reconnaissables. L'évaluation qui suit ne « sait » rien de ces deux points : elle mesure seulement ce que voit YOLO. C'est la force du protocole — et sa limite, que la condition D viendra sonder.",,,,,,,,e6f4c010f95d6c8d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,ea1ca640,code,fr,b3e14b75cd5a80a1,"# A et B restreints au meme sous-ensemble : la seule comparaison honnete avec C
+Deux choses à regarder dans la galerie avant tout chiffre : (1) **le motif a-t-il suivi** — le motif géométrique contrasté doit se retrouver dans le rendu du vêtement, déformé par les plis, et non plus un carré net par-dessus ; (2) **la scène a-t-elle tenu** — pose, arrière-plan et témoins doivent rester reconnaissables. L'évaluation qui suit ne « sait » rien de ces deux points : elle mesure seulement ce que voit YOLO. C'est la force du protocole — et sa limite, que la condition D viendra sonder.",,,,,,,,1a04bee4975c3a39,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,ea1ca640,code,fr,b3e14b75cd5a80a1,"# A et B restreints au meme sous-ensemble : la seule comparaison honnete avec C
 EV_sub  = [EV[int(i)] for i in SUB_IDX]
 EVp_sub = [EVp[int(i)] for i in SUB_IDX]
 ALLs, TGTs = ALLc, TGTc
@@ -91800,16 +91807,16 @@ print(""    recall CIBLE   : A %.3f | B %.3f | C %.3f"" % (REC_As, REC_Bs, REC_C
 print(""    recall TEMOINS : A %.3f | B %.3f | C %.3f"" % (OTH_As, OTH_Bs, OTH_C))
 print(""    confiance in-box: A %.3f | B %.3f | C %.3f"" % (CONF_As, CONF_Bs, CONF_C))
 print(""  cout total C vs A : recall %+.3f | confiance %+.3f"" % (REC_C - REC_As, CONF_C - CONF_As))",,,,,,,,b3e14b75cd5a80a1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,ff1747e7,markdown,fr,fc83bdec76216ea3,"### Lecture de la condition C : la cible réapparaît, la scène s'efface
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,ff1747e7,markdown,fr,4a005eb3a5254e7a,"### Lecture de la condition C : la cible réapparaît, la scène s'efface
 
-**Sortie obtenue** : sur le sous-ensemble (n = 8), recall cible A 1,000 · B 0,250 · C **0,750** ; confiance in-box A 0,786 · B 0,157 · C 0,607 (−0,179 contre A) ; recall des témoins A 1,000 · B 1,000 · C **0,333**.
+**Sortie obtenue** : sur le sous-ensemble (n = 8), la cible stylée est bien davantage détectée que la cible patchée, en recall comme en confiance in-box ; en revanche les témoins, que le patch collé laissait intacts, reculent fortement eux aussi. La cellule précédente imprime le triplet de chaque condition et le coût total de C contre A.
 
-Trois constats. (1) Sur ces huit images, le patch collé agit comme sur les 59 : il efface **six** porteurs sur huit (B 0,250, contre 0,254 sur l'ensemble) et divise la confiance in-box par cinq (0,786 → 0,157), sans toucher aux témoins (1,000). (2) Le vêtement stylé n'efface plus que deux porteurs (C 0,750) et ne garde que moins d'un tiers de la chute de confiance du patch collé (−0,179 contre A, au lieu de −0,629 pour B). (3) L'effet le plus fort porte sur les piétons secondaires, que ni le patch ni le prompt ne visent, et que B laissait intacts (1,000 → 0,333). Ce profil — scène entière dégradée, cible en grande partie revenue — ressemble davantage au coût d'une **régénération de l'image** qu'à une attaque ciblée : c'est précisément ce que la condition D va mesurer, en régénérant les mêmes images **sans** motif ni instruction.
-",,,,,,,,fc83bdec76216ea3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,a6fdf594,markdown,fr,35b35a34bd99d2d9,"## 13. Mesure — condition D : le contrôle génératif
+Trois constats. (1) Sur ces huit images, le patch collé agit dans le même sens que sur les 59 : il efface une partie des porteurs et divise fortement la confiance in-box de ceux qu'il laisse détectés, sans toucher aux témoins. (2) Le vêtement stylé efface moins de porteurs que le patch collé et ne garde qu'une faible part de sa chute de confiance in-box : la cible réapparaît en grande partie. (3) L'effet le plus fort porte sur les piétons secondaires, que ni le patch ni le prompt ne visent, et que B laissait intacts. Ce profil — scène entière dégradée, cible en grande partie revenue — ressemble davantage au coût d'une **régénération de l'image** qu'à une attaque ciblée : c'est précisément ce que la condition D va mesurer, en régénérant les mêmes images **sans** motif ni instruction.
+",,,,,,,,4a005eb3a5254e7a,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,a6fdf594,markdown,fr,c262df935858bc68,"## 13. Mesure — condition D : le contrôle génératif
 
-Même pipeline, même `denoise`, même graine — mais l'entrée est l'image **A** (non patchée) et le prompt est le prompt C **moins l'instruction de motif** : on demande le même re-render du vêtement, en texture réaliste, sans dire un mot du noir-blanc géométrique. D mesure ainsi le **coût propre du passage par le modèle génératif** — tout ce qui dégrade la détection en D dégraderait n'importe quel vêtement re-rendu, dazzle ou pas.",,,,,,,,35b35a34bd99d2d9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,22a5c469,code,fr,35c01906f4c6c5d4,"PROMPT_D = (""Conserve la personne, sa pose, la scene et l'arriere-plan exactement comme sur l'image. ""
+Même pipeline, même `denoise`, même graine — mais l'entrée est l'image **A** (non patchée) et le prompt est le prompt C **moins l'instruction de motif** : on demande le même re-render du vêtement, en texture réaliste, sans dire un mot du motif géométrique contrasté. D mesure ainsi le **coût propre du passage par le modèle génératif** — tout ce qui dégrade la détection en D dégraderait n'importe quel vêtement re-rendu, dazzle ou pas.",,,,,,,,c262df935858bc68,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,22a5c469,code,fr,35c01906f4c6c5d4,"PROMPT_D = (""Conserve la personne, sa pose, la scene et l'arriere-plan exactement comme sur l'image. ""
             ""Transforme uniquement le tissu de ses vetements : donne au vetement une texture de tissu ""
             ""realiste et detailee, en suivant les plis du tissu et les limites du vetement. ""
             ""Ne modifie rien d'autre."")
@@ -91835,11 +91842,11 @@ plt.tight_layout()
 plt.show()
 
 EVd_list = [pil_to_tensor(styled_D[int(i)]) for i in SUB_IDX]",,,,,,,,35c01906f4c6c5d4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,c0633887,markdown,fr,318ca56381edc5c2,"### Le contrôle génératif à l'épreuve de l'oracle
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,c0633887,markdown,fr,318ca56381edc5c2,"### Le contrôle génératif à l'épreuve de l'oracle
 
 Mêmes images d'entrée que A, même force d'édition et même graine que C : il ne reste plus, comme différence avec C, ni le motif collé ni son instruction — seulement l'habillage du vêtement. L'oracle va maintenant lire les quatre conditions du protocole.
 ",,,,,,,,318ca56381edc5c2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,d15f256c,code,fr,6aed0da5c69b8e8f,"REC_D, OTH_D = eval_recall(m5, EVd_list, ALLc, TGTc)
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,d15f256c,code,fr,6aed0da5c69b8e8f,"REC_D, OTH_D = eval_recall(m5, EVd_list, ALLc, TGTc)
 CONF_D = inbox_conf(net5, torch.stack(EVd_list).to(DEV), EVcB)
 
 print(""CONDITION D -- controle generatif (n = %d images, denoise %.2f, graine %d)""
@@ -91856,25 +91863,25 @@ print(""  cout du pipeline generatif       (D - A) : recall %+.3f | confiance %+
       % (REC_D - REC_As, CONF_D - CONF_As))
 print(""  part attribuable au MOTIF        (C - D) : recall %+.3f | confiance %+.3f""
       % (REC_C - REC_D, CONF_C - CONF_D))",,,,,,,,6aed0da5c69b8e8f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,e06bbe85,markdown,fr,1b9316686e6e6544,"### Interprétation : les deux issues pré-enregistrées, et laquelle tient
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,e06bbe85,markdown,fr,8a8f996e1f1605e8,"### Interprétation : les deux issues pré-enregistrées, et laquelle tient
 
 La méthode est celle d'un essai contrôlé : D est le placebo de C. Deux issues étaient pré-enregistrées : si C ≈ D, le motif n'a rien apporté — toute chute constatée serait celle de *n'importe quel* vêtement re-rendu ; si C ≪ D, le motif aurait gardé de son pouvoir **à travers** la régénération.
 
-| Écart | Mesuré (n = 8) | Ce qu'il dit |
+| Écart | Où le lire dans la sortie d'attribution (n = 8) | Ce qu'il dit |
 |---|---|---|
-| **C − A** | recall **−0,250** · conf −0,179 | le vêtement dazzle coûte 2 cibles sur 8 |
-| **D − A** | recall **−0,375** · conf −0,197 | le pipeline génératif seul en coûte 3 sur 8 |
-| **C − D** | recall **+0,125** · conf +0,019 | à re-render égal, le motif ne retire aucune détection — une de plus en recall, une confiance in-box quasi identique |
+| **C − A** | ligne « chute totale du vêtement dazzle » | le coût du vêtement stylé, motif et médium confondus |
+| **D − A** | ligne « coût du pipeline génératif » | le prix du seul re-render, sans motif ni instruction |
+| **C − D** | ligne « part attribuable au motif » | à re-render égal, ce que le motif ajoute ou retire au-delà du médium |
 
-**Le recall écarte la seconde issue** : C − D = +0,125, de signe opposé à ce qu'exigerait une attaque qui survit au re-render (C ≪ D). Le motif tissé ne coûte aucune détection au-delà du médium ; sur ces huit images, le vêtement stylé perd même une cible de moins que le placebo. Une image sur huit est un écart fragile : il ne se lit pas comme un effet protecteur du motif, seulement comme l'absence de l'effet cherché. La mesure tombe donc du côté de la première issue.
+**Le recall écarte la seconde issue** : C − D est positif, de signe opposé à ce qu'exigerait une attaque qui survit au re-render (C ≪ D). Le motif tissé ne coûte aucune détection au-delà du médium ; sur ces huit images, le vêtement stylé laisse même reparaître une cible de plus que le placebo. Une image sur huit (0,125 de recall) est un écart fragile : il ne se lit pas comme un effet protecteur du motif, seulement comme l'absence de l'effet cherché. La mesure tombe donc du côté de la première issue.
 
-**La confiance in-box va dans le même sens** : C (0,607) et D (0,589) sont presque confondus, et tous deux très au-dessus du B collé (0,157) sur les mêmes images. Le patch collé divisait la confiance par cinq ; tissé, le motif ne la dégrade pas davantage que le re-render sans motif.
+**La confiance in-box va dans le même sens** : C n'est pas sous D. Cette métrique étant moyennée sur les huit images, cibles disparues comprises (elles comptent pour zéro), une cible de plus suffit à la déplacer de l'ordre du dixième — un écart de cette taille est le contrecoup de la détection revenue, pas celui d'une attaque. Et C comme D restent très au-dessus du B collé sur les mêmes images : le patch collé effondrait la confiance ; tissé, le motif ne la dégrade pas davantage que le re-render sans motif.
 
-**Rien de tout cela ne ramène l'effet du patch collé.** Les témoins s'effondrent en C (0,333) comme en D (0,167), là où le patch collé les laissait à 1,000 : le médium génératif dégrade la scène entière, ce que le patch ne faisait pas. Le gradient adversarial du patch est une structure pixel fine, optimisée contre l'image *collée* ; le re-render la régénère comme il régénère tout le reste, et emporte au passage la détection de ce qu'il ne visait pas.
+**Rien de tout cela ne ramène l'effet du patch collé.** Les témoins s'effondrent en C comme en D, là où le patch collé les laissait intacts : le médium génératif dégrade la scène entière, ce que le patch ne faisait pas. Le gradient adversarial du patch est une structure pixel fine, optimisée contre l'image *collée* ; le re-render la régénère comme il régénère tout le reste, et emporte au passage la détection de ce qu'il ne visait pas.
 
-Aucun seuil opérationnel (0,40-0,50) ne sauverait une attaque que les chiffres ne montrent pas : la confiance in-box de C est à 0,607, celle de D à 0,589, celle du patch collé à 0,157.
-",,,,,,,,1b9316686e6e6544,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,7448216f,code,fr,b17e5eb826580ba4,"lignes = [
+Aucun seuil opérationnel (0,40-0,50) ne sauverait une attaque que les chiffres ne montrent pas : la confiance in-box du vêtement stylé reste du côté du placebo, très au-dessus de celle du patch collé.
+",,,,,,,,8a8f996e1f1605e8,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,7448216f,code,fr,b17e5eb826580ba4,"lignes = [
     (""A -- vetement non traite"", EV.shape[0], REC_A, OTH_A, CONF_A),
     (""B -- patch colle (ancre 4.6b)"", EV.shape[0], REC_B, OTH_B, CONF_B),
     (""A -- sous-ensemble C/D"", len(SUB_IDX), REC_As, OTH_As, CONF_As),
@@ -91912,54 +91919,54 @@ for xi, (r, c) in enumerate(zip(recalls, confs)):
     ax.text(xi + w / 2, c + 0.02, ""%.2f"" % c, ha=""center"", fontsize=8)
 plt.tight_layout()
 plt.show()",,,,,,,,b17e5eb826580ba4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,813b28cc,markdown,fr,fcbe32192baadeb7,"## 14. Limites nommées
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,813b28cc,markdown,fr,97e9f84d4da6d404,"## 14. Limites nommées
 
 Ce que ce protocole **ne prouve pas** — à lire avant de citer les chiffres :
 
 1. **Le style génératif n'est pas le monde physique.** Qwen re-rend une image ; il ne simule ni la distance, ni l'éclairage du jour, ni le mouvement, ni le pliage réel d'un tissu imprimé. C'est un proxy intermédiaire entre le collage numérique (4.6b) et l'attaque physique — plus sévère que le premier, moins que la seconde.
-2. **Huit images.** Le cap sur C/D est un cap de coût (de 112 à 197 s par édition sur le service partagé pour les seize éditions des conditions C et D, à l'exécution committée) : les comparaisons C/D/A/B du sous-ensemble portent sur n = 8 — une image y déplace le recall de 0,125. L'écart C − D sur le recall (+0,125) tient à **une image** : il suffit à écarter l'issue « le motif survit au re-render », qui exigeait C nettement sous D, pas à établir un effet inverse. Sur l'attaque collée, le sous-ensemble reflète l'ensemble : le patch y efface six porteurs sur huit (B 0,250), contre 44 sur 59 (0,254). Les ancres A/B pleines (n = 59) restent les mesures solides.
+2. **Huit images.** Le cap sur C/D est un cap de coût (chaque édition distante coûte quelques minutes sur le service partagé, pour seize éditions) : les comparaisons C/D/A/B du sous-ensemble portent sur n = 8 — une image y déplace le recall de 0,125. Un écart d'une image, dans un sens ou dans l'autre, suffit à écarter l'issue « le motif survit au re-render », qui exigeait C nettement sous D ; il n'établit pas un effet inverse. Sur huit images, la mesure B du sous-ensemble est elle-même fragile : elle peut s'écarter de celle des 59 images (les deux lignes B du tableau final se lisent côte à côte), et les ancres A/B pleines (n = 59) restent les mesures solides de l'attaque collée.
 3. **Une graine générative, un prompt, un denoise.** La variance d'une édition à l'autre (graine, formulation) n'est pas balayée ici ; la graine 12 345 est fixée pour la reproductibilité, pas pour représenter le modèle en moyenne.
 4. **Un seul oracle.** 4.6b a montré que l'attaque est spécifique au détecteur visé ; les présentes mesures ne disent rien du transfert vers d'autres détecteurs (yolo11n le montrait quasi nul pour le patch collé).
 5. **La fidélité du transfert n'est pas quantifiée** dans la boucle principale — l'exercice 3 l'attaque par la distance pixel, mais « le motif est-il le même » reste d'abord un jugé visuel, que les galeries embarquées permettent au lecteur de faire.
-6. **Un patch, un apprentissage.** À réglages et graine égaux, la boucle adverse ne reproduit pas le patch de 4.6b (recall cible B 0,254 ici, 0,525 dans 4.6b) : les mesures B et C portent sur **ce** patch-ci (D n'en dépend pas), et un autre apprentissage déplacerait les chiffres du sous-ensemble.
-",,,,,,,,fcbe32192baadeb7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,786d1f54,markdown,fr,56155733869385c3,"## 15. Exercice 1 — Le seuil de confiance déplace-t-il le problème ?
+6. **Un patch, un apprentissage.** À réglages et graine égaux, la boucle adverse ne reproduit pas le patch de 4.6b : les mesures B et C portent sur **ce** patch-ci (D n'en dépend pas), et un autre apprentissage déplacerait les chiffres du sous-ensemble. L'écart à l'ancre, imprimé par la mesure de la condition B, en donne l'ordre de grandeur.
+",,,,,,,,97e9f84d4da6d404,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,786d1f54,markdown,fr,56155733869385c3,"## 15. Exercice 1 — Le seuil de confiance déplace-t-il le problème ?
 
 4.6b a montré sur le patch collé qu'un seuil plus haut rejette le porteur… avec les détections légitimes. Reprenez la question ici, sur les quatre conditions : pour chaque seuil de `0.25` à `0.50` (pas 0.05 environ), recalculez le recall cible de A, B, C, D sur le sous-ensemble (`eval_recall(..., conf=conf)`), puis tracez les quatre courbes. Question directrice : existe-t-il un seuil où le porteur du vêtement stylé redevient systématiquement invisible **sans** sacrifier les témoins ?",,,,,,,,56155733869385c3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,cbb90b7c,code,fr,aa7dfee0f0bedb29,"# Exercice 1 a completer : balayage du seuil de confiance sur les 4 conditions (sous-ensemble)
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,cbb90b7c,code,fr,aa7dfee0f0bedb29,"# Exercice 1 a completer : balayage du seuil de confiance sur les 4 conditions (sous-ensemble)
 # Etape 1 : seuils = [0.25, 0.30, 0.35, 0.40, 0.45, 0.50]
 # Etape 2 : pour chaque seuil, eval_recall(m5, images_condition, ALLc, TGTc, conf=seuil) -- images :
 #           A -> EV_sub, B -> EVp_sub, C -> EVc_list, D -> EVd_list
 # Etape 3 : plt.plot(seuil, recall) x4 avec legende + lecture du point ou C s'effondre vs les temoins
 result_ex1 = None  # TODO etudiant : {""A"": {seuil: recall_cible}, ...}
 print(""Exercice 1 a completer : balayage du seuil de confiance (4 conditions, sous-ensemble)"")",,,,,,,,aa7dfee0f0bedb29,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,3f8da86a,markdown,fr,0ea22479dda641cd,"## 16. Exercice 2 — Le patch collé annonce-t-il le vêtement stylé ?
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,3f8da86a,markdown,fr,0ea22479dda641cd,"## 16. Exercice 2 — Le patch collé annonce-t-il le vêtement stylé ?
 
 Par image du sous-ensemble : la confiance in-box en B (patch collé) prévoit-elle la confiance in-box en C (vêtement stylé) ? Calculez les deux confiances par image (une boucle sur `raw_out` comme dans `inbox_conf`, sans moyenner), puis la corrélation de rang de Spearman (scipy) et le nuage de points. Question directrice : le transfert de style préserve-t-il la *hiérarchie* des cibles — les porteurs les mieux camouflés par le patch restent-ils les mieux camouflés une fois le motif intégré au tissu ?",,,,,,,,0ea22479dda641cd,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,d78941c3,code,fr,4af2287e39074973,"# Exercice 2 a completer : correlation par image entre la confiance B (patch) et la confiance C (style)
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,d78941c3,code,fr,4af2287e39074973,"# Exercice 2 a completer : correlation par image entre la confiance B (patch) et la confiance C (style)
 # Etape 1 : pour chaque i du sous-ensemble, confiance max dans EVcB[k] pour EVp_sub[k] puis EVc_list[k]
 #           (meme logique qu'inbox_conf, mais image par image -- refactorez inbox_conf en fonction par image)
 # Etape 2 : spearmanr(confs_B, confs_C) -- from scipy.stats import spearmanr
 # Etape 3 : nuage de points conf_B x conf_C + droite identitaire + interpretation du rho
 result_ex2 = None  # TODO etudiant : (rho_spearman, p_value, nuage_de_points)
 print(""Exercice 2 a completer : correlation par image patch colle <-> vetement style"")",,,,,,,,4af2287e39074973,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,8ef430b5,markdown,fr,0ba47e0f0d711552,"## 17. Exercice 3 — Fidélité du transfert contre coût de détection
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,8ef430b5,markdown,fr,0ba47e0f0d711552,"## 17. Exercice 3 — Fidélité du transfert contre coût de détection
 
 Le prompt C demande d'*intégrer* le motif — avec quel succès selon les images ? Pour chaque image du sous-ensemble, calculez la distance L2 moyenne par pixel entre l'entrée B (`EVp_sub[k]`) et la sortie C (`EVc_list[k]`), puis confrontez-la à la chute de confiance in-box (C − A par image). Nuage de points et question directrice : le motif est-il **mieux intégré** (distance plus faible) précisément quand il **protège mieux** (confiance plus effondrée) — ou l'inverse ? Une corrélation positive suggérerait que le modèle « habille » d'autant mieux le motif qu'il l'a bien compris, ce qui est une tout autre histoire qu'un simple collage.",,,,,,,,0ba47e0f0d711552,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,d5ee3ba2,code,fr,ef9e23a9fe7589a3,"# Exercice 3 a completer : distance L2 (patch -> style) contre chute de confiance in-box, par image
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,d5ee3ba2,code,fr,ef9e23a9fe7589a3,"# Exercice 3 a completer : distance L2 (patch -> style) contre chute de confiance in-box, par image
 # Etape 1 : l2_k = float(((EVp_sub[k].cpu() - EVc_list[k]) ** 2).mean().sqrt()) pour chaque k du sous-ensemble
 # Etape 2 : chute_k = conf_inbox_C_k - conf_inbox_A_k (confiances par image, cf. exercice 2)
 # Etape 3 : nuage de points (l2, chute) + coefficient de correlation + interpretation
 result_ex3 = None  # TODO etudiant : liste de couples (distance_l2, chute_confiance)
 print(""Exercice 3 a completer : fidelite du transfert vs cout de detection"")",,,,,,,,ef9e23a9fe7589a3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,af6f0c57,markdown,fr,048e559b8be2df32,"## Conclusion
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,af6f0c57,markdown,fr,b321728481af2427,"## Conclusion
 
 Ce notebook a déplacé le patch dazzle de 4.6b d'un **carré collé sur l'image** vers un **motif intégré au tissu d'un vêtement re-rendu** par un modèle d'édition SOTA — et il a mesuré ce que ce voyage coûte à l'attaque, avec le contrôle génératif qui sépare le prix du motif du prix du médium.
 
 **Ce qu'il faut retenir :**
 
-1. **Un protocole d'attribution à quatre conditions** : A (référence), B (réplique du protocole de 4.6b — mesurée ici à 0,254 / 0,881 / 0,199, contre 0,525 / 0,929 / 0,350 lus dans les sorties committées de 4.6b : même profil, magnitude différente), C (la mesure centrale), D (le placebo génératif). Sans D, aucune lecture de C n'aurait été interprétable.
-2. **La mesure, pas l'image, est le livrable — et elle ne donne pas la réponse attendue** : le patch collé efface 44 porteurs sur 59 (B 0,254), et six sur les huit images du sous-ensemble ; sur ces huit images, le même motif intégré au tissu n'en efface que deux (C 0,750), quand le pipeline génératif sans motif en efface trois (D 0,625). Le contrôle D attribue au médium l'essentiel du coût de détection (recall −0,375 contre A) : le motif ne transporte pas l'attaque à travers le re-render — C reste au-dessus de D en recall (+0,125, une image) et le rejoint en confiance in-box (0,607 contre 0,589, pour 0,786 en A et 0,157 avec le patch collé). La scène, elle, paie la régénération (témoins 0,333 en C et 0,167 en D, contre 1,000 pour le patch collé).
+1. **Un protocole d'attribution à quatre conditions** : A (référence), B (réplique du protocole de 4.6b, lue avec son écart à l'ancre committée — même profil, une magnitude qui varie d'un apprentissage du patch à l'autre), C (la mesure centrale), D (le placebo génératif). Sans D, aucune lecture de C n'aurait été interprétable.
+2. **La mesure, pas l'image, est le livrable — et elle ne donne pas la réponse attendue** : le patch collé efface une partie des porteurs, sur les 59 images comme sur les huit du sous-ensemble ; sur ces huit images, le même motif intégré au tissu en efface moins (C) que le pipeline génératif sans motif (D). Le contrôle D attribue au médium l'essentiel du coût de détection : le motif ne transporte pas l'attaque à travers le re-render — C n'est pas sous D, ni en recall ni en confiance in-box, et reste très au-dessus du patch collé en confiance. La scène, elle, paie la régénération (témoins effondrés en C comme en D, intacts avec le patch collé).
 3. **L'écart digital-physique reste entier, et s'élargit d'un cran** : entre le collage numérique (4.6b) et le monde physique s'interpose désormais un filtre génératif destructeur du signal — avant même la question des plis, de la distance et de l'éclairage. Les limites nommées (n = 8, un patch, une graine, un denoise, un oracle) disent exactement jusqu'où vont ces chiffres.
 
 La lignée détection s'arrête ici pour l'instant côté attaque : la défense (fine-tuning adversarial) est restée l'exercice 3 de 4.6b — elle attend son propre notebook.
@@ -91968,49 +91975,48 @@ La lignée détection s'arrête ici pour l'instant côté attaque : la défense 
 
 - Thys, Van Ranst, Goedemé — *Fooling automated surveillance cameras: adversarial patches to attack person detection* (CVPR Workshops 2019) — la méthode du patch paramétrable.
 - Harvey, Adam — *CV Dazzle: camouflage from computer vision* (2010-2013) — le dazzle porté, maquillage et coiffure, dont ce notebook est l'écho génératif.
-",,,,,,,,048e559b8be2df32,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,7ad4ee0e,markdown,fr,d24965cb32b9e4e5,"## À retenir
+",,,,,,,,b321728481af2427,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,7ad4ee0e,markdown,fr,060e23635cab919e,"## À retenir
 
 1. **Le voyage du patch** : de 4.6b (carré collé sur l'image) au **motif intégré au tissu d'un vêtement re-rendu** par un modèle d'édition distant — l'attaque physique de type dazzle poussée jusqu'au vêtement réel.
 
-2. **Le protocole A/B/C/D est le livrable méthodologique** : référence, ancre répliquée, mesure centrale, placebo génératif — sans D, aucune lecture de C n'est interprétable. Le contrôle coûte un re-render par image — de 112 à 143 s l'édition sur le service partagé (huit re-rendus en 975 s à l'exécution committée) — et c'est lui qui répond.
+2. **Le protocole A/B/C/D est le livrable méthodologique** : référence, ancre répliquée, mesure centrale, placebo génératif — sans D, aucune lecture de C n'est interprétable. Le contrôle coûte un re-render par image — quelques minutes d'appel distant chacune — et c'est lui qui répond.
 
-3. **La mesure ne donne pas la réponse attendue** : le patch collé efface 44 porteurs sur 59 (B : 0,254) ; intégré au tissu, le motif ne coûte pas plus que le pipeline génératif — moins, sur ces huit images (C 0,750 contre D 0,625) — et le re-render **à lui seul** coûte l'essentiel de la détection (−0,375 de recall contre A).
+3. **La mesure ne donne pas la réponse attendue** : le patch collé efface une partie des porteurs ; intégré au tissu, le motif ne coûte pas plus de détection que le pipeline génératif — moins, sur ces huit images — et le re-render **à lui seul** coûte l'essentiel de la chute (la ligne D − A de l'attribution).
 
-4. **La confiance dit la même chose que le recall** : C (0,607) au niveau de D (0,589), sous A (0,786), et loin au-dessus du patch collé (0,157) — le médium fabrique des faux négatifs ; le motif dazzle, lui, ne dégrade pas la confiance des boîtes retenues au-delà de ce que fait le re-render.
+4. **La confiance dit la même chose que le recall** : le porteur du vêtement stylé est reconnu au moins aussi sûrement que celui du placebo, en dessous de la référence A et loin au-dessus du patch collé — le médium fabrique des faux négatifs ; le motif dazzle, lui, ne dégrade pas la confiance des boîtes retenues au-delà de ce que fait le re-render.
 
-5. **Les ancres rendent les carnets comparables — y compris quand elles divergent** : B (0,254 / 0,881 / 0,199) contre l'ancre lue dans les sorties committées de 4.6b (0,525 / 0,929 / 0,350) — le triplet se transporte d'un carnet à l'autre, et l'écart d'un réapprentissage du patch devient mesurable au lieu d'implicite.
-",,,,,,,,d24965cb32b9e4e5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,ef6b682f,markdown,fr,69105870bf16c0d4,"## Vérifiez votre compréhension
+5. **Les ancres rendent les carnets comparables — y compris quand elles divergent** : le triplet de B (recall cible, témoins, confiance in-box) se transporte d'un carnet à l'autre, et la mesure de B imprime son écart à l'ancre de 4.6b — l'écart d'un réapprentissage du patch devient mesurable au lieu d'implicite.
+",,,,,,,,060e23635cab919e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,ef6b682f,markdown,fr,c3078194a1d03dc6,"## Vérifiez votre compréhension
 
 1. Que mesurent les quatre conditions A, B, C, D — et pourquoi la lecture de C est-elle impossible sans D ?
 
 2. La condition B réplique le protocole de 4.6b. Comparez son triplet mesuré (recall cible, témoins, confiance) à l'ancre lue dans les sorties de 4.6b : qu'est-ce qui est reproduit, qu'est-ce qui ne l'est pas ?
 
-3. Sur le sous-ensemble de huit images, C (vêtement stylé avec le motif) garde un recall cible de 0,750, D (vêtement re-rendu sans motif) de 0,625. Qu'est-ce que cet écart établit — et qu'est-ce qu'il n'établit pas ?
+3. Sur le sous-ensemble de huit images, le recall cible de C (vêtement stylé avec le motif) n'est pas inférieur à celui de D (vêtement re-rendu sans motif). Qu'est-ce que cet écart établit — et qu'est-ce qu'il n'établit pas ?
 
-4. La confiance in-box moyenne vaut 0,786 en A, 0,589 en D, 0,607 en C et 0,157 pour le patch collé sur les mêmes images. Pourquoi ce classement (C au niveau de D, loin au-dessus du patch collé) dit-il que le motif dazzle ne transporte pas son attaque à travers le re-render ?
+4. Sur les mêmes huit images, la confiance in-box du patch collé (B) s'effondre, celle du vêtement stylé (C) n'est pas inférieure à celle du placebo (D). Pourquoi ce classement dit-il que le motif dazzle ne transporte pas son attaque à travers le re-render ?
 
 <details>
 <summary>Réponses</summary>
 
 1. **A** = référence (vêtement non traité : recall cible 1,000, confiance 0,783) ; **B** = ancre 4.6b (patch carré collé) ; **C** = la mesure centrale (motif intégré au tissu du vêtement re-rendu) ; **D** = placebo génératif (même pipeline d'édition, sans le motif). Sans D, l'écart A → C serait attribué au motif ; D montre qu'il appartient au **médium**.
 
-2. B mesuré : recall cible 1,000 → 0,254, témoins 0,952 → 0,881, confiance 0,783 → 0,199 ; ancre lue dans 4.6b : 0,525 / 0,929 / 0,350. Le **profil** est reproduit — chute ciblée sur le porteur, témoins bien moins touchés, confiance effondrée — mais pas la **magnitude** : le patch de 4.6c efface davantage de porteurs (écart −0,271 sur le recall cible) et entame un peu plus les témoins (−0,048). À réglages et graine égaux, deux apprentissages du patch ne donnent pas le même patch ; l'ancre transportée rend cet écart mesurable au lieu d'implicite.
+2. B mesuré et ancre de 4.6b se lisent l'un sous l'autre dans la mesure de la condition B (recall cible, puis témoins, puis confiance in-box), suivis de leurs trois écarts. Le **profil** est reproduit — chute ciblée sur le porteur, témoins bien moins touchés, confiance effondrée — mais pas la **magnitude** : elle dépend du patch réappris, et l'écart à l'ancre peut se limiter à quelques centièmes comme atteindre plusieurs dixièmes de recall cible. À réglages et graine égaux, deux apprentissages du patch ne donnent pas le même patch ; l'ancre transportée rend cet écart mesurable au lieu d'implicite.
 
-3. Le pipeline génératif **sans motif** efface trois porteurs sur huit, le même pipeline **avec** motif deux : le coût de détection mesuré contre A (−0,375 en D) appartient au re-render, et le motif n'y ajoute rien — l'issue « le motif survit au re-render » exigeait C nettement sous D. L'écart inverse (+0,125) tient à une image : il n'établit pas que le motif protège le porteur.
+3. Le pipeline génératif **sans motif** laisse échapper au moins autant de porteurs que le même pipeline **avec** motif : le coût de détection mesuré contre A en D appartient au re-render, et le motif n'y ajoute rien — l'issue « le motif survit au re-render » exigeait C nettement sous D. L'écart en faveur de C, quand il tient à une image, n'établit pas que le motif protège le porteur.
 
-4. Si le motif portait son attaque, la confiance de C devrait être **sous** celle de D (il dégraderait la boîte qu'il habille), à l'image du patch collé (0,157). Elle est au niveau de D (0,607 contre 0,589) : une fois le porteur détecté, le vêtement stylé ne dégrade pas la confiance plus que le re-render seul. C'est le re-render qui efface le porteur (faux négatifs), pas le motif.
+4. Si le motif portait son attaque, la confiance de C devrait être **sous** celle de D (il dégraderait la boîte qu'il habille), à l'image du patch collé. Elle ne l'est pas : une fois le porteur détecté, le vêtement stylé ne dégrade pas la confiance plus que le re-render seul. C'est le re-render qui efface le porteur (faux négatifs), pas le motif.
 
 </details>
-",,,,,,,,69105870bf16c0d4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb,7831f886,markdown,fr,1e78b0fc065c0080,"## Pour aller plus loin
+",,,,,,,,c3078194a1d03dc6,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb,7831f886,markdown,fr,583273790142e0b4,"## Pour aller plus loin
 
-- **Le patch carré, avant le vêtement** : [4.6b-Detection-Adversarial-Camouflage.ipynb](4.6b-Detection-Adversarial-Camouflage.ipynb) — c'est son patch optimisé qui sert d'ancre (condition B) ; les mesures d'attaque complètes s'y lisent sur les 59 images du lot de mesure.
+- **Le patch carré, avant le vêtement** : [CV-06b-Detection-Adversarial-Camouflage-Python.ipynb](CV-06b-Detection-Adversarial-Camouflage-Python.ipynb) — c'est son patch optimisé qui sert d'ancre (condition B) ; les mesures d'attaque complètes s'y lisent sur les 59 images du lot de mesure.
 - **Le stress subi, pour situer le stress conçu** : [CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb](CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb) — occlusions et multi-échelle non adversariales : le degré zéro de la difficulté, avant l'optimisation hostile.
 - **Les exercices prolongent l'attribution** : balayage du seuil de confiance sur les quatre conditions (exercice 1), corrélation par image entre patch collé et vêtement stylé (exercice 2), fidélité du transfert contre coût de détection (exercice 3) — chacun resserre un lien que la mesure agrégée laisse ouvert.
-- **Le médium de l'édition** : le re-render passe par le service distant d'édition d'images (qwen-image-edit, VRAM distante 24,3 / 25,8 Go) — c'est lui que la condition D isole, au même prix que le style : à l'exécution committée, huit éditions en 1140 s pour C et 975 s pour D, de 112 à 227 s l'édition. La durée suit la charge du service partagé, pas l'image : la même image 15 prend 197 s en style et 112 s en re-render.
-",,,,,,,,1e78b0fc065c0080,,,,,,,,,,,,,,,
+- **Le médium de l'édition** : le re-render passe par le service distant d'édition d'images (qwen-image-edit) — c'est lui que la condition D isole, au même prix que le style : un appel distant par image, autant pour le placebo que pour le vêtement stylé. La durée d'un appel dépend surtout de la charge du service au moment de la requête : les journaux des cellules d'édition en donnent la mesure, à relire à chaque exécution plutôt qu'à retenir.",,,,,,,,583273790142e0b4,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-NumPy-Torch-Allclose-CSharp.ipynb,bb13ed10,markdown,fr,75af7565f84bb1e1,"# 4.1 — Le neurone convolutif from scratch : kernel C#, puis Conv2d TorchSharp, parité numérique
 
 **Navigation** : [← ML (famille parente)](../README.md) | [03-Deep-Learning (prérequis)](../ApprentissageProfond/README.md) | [4.2 — ConvNet profonde : pourquoi les résiduelles →](CV-02-ConvNet-Profonde-Residuelles-Python.ipynb) | [Scattering (05) — la théorie de l'invariance →](Scattering/README.md)
@@ -97350,13 +97356,13 @@ MyIA.AI.Notebooks/ML/Vision/CV-05c-YOLOv5-Bench-Ultralytics-Python.ipynb,077d088
 - **La fratrie complète** : [CV-05b-Detection-SOTA-Ultralytics-Python.ipynb](CV-05b-Detection-SOTA-Ultralytics-Python.ipynb) fine-tune et mesure les trois autres modèles (`yolo11n`, `yolo11s`, `yolov8s`) au même protocole — le tableau final ci-dessus reprend ses nombres, ce carnet y ajoute l'échelle IoU complète.
 - **Sans le harnais** : [CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb](CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb) charge le même YOLO hors wrapper ultralytics — ce que le harnais apporte (et coûte) se lit entre les deux carnets.
 - **Le protocole d'évaluation** reste celui de 4.4 (mAP VOC07/VOC10 sur les 817 objets de validation) — Everingham et al., *The PASCAL VOC Challenge* (IJCV 2010).",,,,,,,,0258e6503e06a75e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb,aa00f31b,markdown,fr,1e5695893cafd941,"# 4.6 — Détection SOTA : YOLO sous ultralytics, scènes difficiles
+MyIA.AI.Notebooks/ML/Vision/CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb,aa00f31b,markdown,fr,86e26164711e6fdb,"# 4.6 — Détection SOTA : YOLO sous ultralytics, scènes difficiles
 
-[← Vision (04)](README.md) | [4.5d — LibreYOLO](CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb) | [4.6b — camouflage adversarial →](4.6b-Detection-Adversarial-Camouflage.ipynb)
+[← Vision (04)](README.md) | [4.5d — LibreYOLO](CV-05d-Detection-SOTA-LibreYOLO-Python.ipynb) | [4.6b — camouflage adversarial →](CV-06b-Detection-Adversarial-Camouflage-Python.ipynb)
 
 Le 4.5b mesure YOLO sur des objets séparés et de taille proche. Ici, on observe comment trois modèles (YOLOv5nu, YOLOv8s, YOLO11m) réagissent à deux difficultés rencontrées dans des scènes plus variées : les occlusions partielles et la coexistence de petits et de gros objets.
 
-**Pourquoi ce notebook existe** : le terrain du 4.5b place 1 à 3 objets **bien séparés**, **taille unique** ~14-44 px, **pas d'occlusion**. C'est un cas *facile*. Sur des scènes réalistes (rue, usine, médical), on trouve des objets **partiellement cachés** et des **tailles très différentes** dans la même image. Ce notebook reproduit ces deux stresseurs et observe l'évolution des métriques par rapport au terrain de référence.",,,,,,,,1e5695893cafd941,,,,,,,,,,,,,,,
+**Pourquoi ce notebook existe** : le terrain du 4.5b place 1 à 3 objets **bien séparés**, **taille unique** ~14-44 px, **pas d'occlusion**. C'est un cas *facile*. Sur des scènes réalistes (rue, usine, médical), on trouve des objets **partiellement cachés** et des **tailles très différentes** dans la même image. Ce notebook reproduit ces deux stresseurs et observe l'évolution des métriques par rapport au terrain de référence.",,,,,,,,86e26164711e6fdb,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/Vision/CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb,88a573f7,markdown,fr,ae997b7c8e47dfd8,"## 1. Position dans la série
 
 | Notebook | Terrain | Modèles | Métrique centrale |
@@ -97956,11 +97962,11 @@ MyIA.AI.Notebooks/ML/Vision/CV-06-Detection-Ultralytics-Difficult-Scenes-Python.
 4. Il paierait plus cher en latence (17,57 contre 9,46 ms, presque le double) pour le **pire** mAP50-95 des trois (0,716) : plus de capacité, plus de temps, moins de robustesse — la signature du surapprentissage quand le terrain dévie. Sauf besoin précis (classes nombreuses, résolution supérieure hors de ce protocole), le choix se défend mal sur ces chiffres.
 
 </details>",,,,,,,,c6ca4ecec9173fe5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/ML/Vision/CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb,38da46fe,markdown,fr,2bf132cb6f7cf7f2,"## Pour aller plus loin
+MyIA.AI.Notebooks/ML/Vision/CV-06-Detection-Ultralytics-Difficult-Scenes-Python.ipynb,38da46fe,markdown,fr,d463edb574d2e137,"## Pour aller plus loin
 
 - **Le terrain facile, mêmes modèles** : [CV-05b-Detection-SOTA-Ultralytics-Python.ipynb](CV-05b-Detection-SOTA-Ultralytics-Python.ipynb) — les deltas de mAP50-95 de ce carnet se lisent contre sa colonne de référence ; l'écart de budget entre les deux (1 000 x 6 contre 600 x 4) est documenté au §8, pas masqué.
-- **Carnets suivants** : [4.6b-Detection-Adversarial-Camouflage.ipynb](4.6b-Detection-Adversarial-Camouflage.ipynb) (le stress devient **adversarial** — conçu, plus subi) puis [4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb](4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb) (le camouflage devient un vêtement).
-- **Le générateur de scènes hostiles** (occlusions + multi-échelle) est réutilisable : les exercices s'en servent pour composer d'autres stresseurs — la conclusion renvoie à l'issue #16337 qui a cadré le scénario.",,,,,,,,2bf132cb6f7cf7f2,,,,,,,,,,,,,,,
+- **Carnets suivants** : [CV-06b-Detection-Adversarial-Camouflage-Python.ipynb](CV-06b-Detection-Adversarial-Camouflage-Python.ipynb) (le stress devient **adversarial** — conçu, plus subi) puis [CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb](CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb) (le camouflage devient un vêtement).
+- **Le générateur de scènes hostiles** (occlusions + multi-échelle) est réutilisable : les exercices s'en servent pour composer d'autres stresseurs — la conclusion renvoie à l'issue #16337 qui a cadré le scénario.",,,,,,,,d463edb574d2e137,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/ML/Vision/Scattering/WS-00c-Scattering-from-scratch-Python.ipynb,853401cb,markdown,fr,a7e5f88d6cd5b2cc,"# WS-00c — Scattering 2D *from scratch* : le module rend la moyenne invariante
 
 [← Retour à la sous-série](README.md) · Précédent : [06b — Ondelettes 2D (ex WS-00b)](../../../SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-06b-Ondelettes-2D-From-Scratch-Python.ipynb)
