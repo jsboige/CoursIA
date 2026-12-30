@@ -1,0 +1,11 @@
+date: '2026-12-29'
+by: myia-po-2026:CoursIA-2
+python_sha: fc58d86d369963284d979091eac0255213d8a013
+csharp_sha: 4c83f0b859157589448857d0efa7841601f4739b
+content_python_sha: 2f7f41c320f6ee5f2020e484b9fc40ce1b29184c6d96b79914893bee5ec517ca
+content_csharp_sha: cc07d2937eb94692af44f70ab9542f94789709c3244c33d13724ac97aeec9970
+rust_sha: a5523a2dd5c3ae6fdbfe203d0f0a726f95c74ed2
+content_rust_sha: a4b3f82e2564a1569b4f53d57e35840b655cc8d698311f37e5e7c60464050132
+reason: 'Lot 11 navigation : lien RL-16 Rust ajoute dans la ligne Navigation du carnet
+  RL-14 Rust (markdown seulement)'
+audit_kind: manual
