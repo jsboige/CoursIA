@@ -16,7 +16,11 @@
   - `Linear.Dualite` — chapitre 3, section 3.F : espace dual, base duale,
     application duale, annihilateur, matrice de l'application duale ;
   - `Linear.Polynomes` — chapitre 4 : facteur linéaire et zéro (4.6),
-    factorisation et zéros d'un exemple exact.
+    factorisation et zéros d'un exemple exact ;
+  - `Linear.Eigenvalues` — chapitre 5 : opérateurs et sous-espaces
+    invariants (5.1–5.2), valeurs et vecteurs propres (5.5–5.8),
+    indépendance des vecteurs propres (5.11), borne du nombre de valeurs
+    propres (5.12), existence sur `ℂ` (5.19).
 
   Chaque module porte l'ordre d'Axler et délègue les résultats à Mathlib.
   Cette tranche est FR seule ; les jumeaux `_en` (convention #4980) sont une
@@ -28,3 +32,4 @@ import Linear.ApplicationsLineaires
 import Linear.Matrices
 import Linear.Dualite
 import Linear.Polynomes
+import Linear.Eigenvalues
