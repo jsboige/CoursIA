@@ -114,7 +114,10 @@ def main() -> None:
     args = parser.parse_args()
     report = {"protocole": "docs/ict/whitehead-a16-ordre-pre-enregistrement.md",
               "recensements": [census(size) for size in (5, 6)]}
-    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    args.output.write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8", newline="\n",
+    )
 
 
 if __name__ == "__main__":
