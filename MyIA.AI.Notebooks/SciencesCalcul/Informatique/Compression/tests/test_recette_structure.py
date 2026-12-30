@@ -12,6 +12,7 @@ proviennent de `recette_structure`, mesure a la graine fixee.
 
 from __future__ import annotations
 
+import math
 import sys
 from pathlib import Path
 
@@ -159,3 +160,108 @@ def test_les_types_sont_bien_typiques(modele: rs.Modele) -> None:
     proportions = comptes / comptes.sum()
     entropie = float(-(proportions[proportions > 0] * np.log2(proportions[proportions > 0])).sum())
     assert entropie == pytest.approx(np.log2(modele.nb_types), abs=0.2)
+
+
+def test_les_positions_regulieres_n_utilisent_que_quatre_types(modele: rs.Modele) -> None:
+    """La regle de la source ne prend que quatre valeurs sur une periode.
+
+    `c(t) = (7 t + 3 t^2) mod 8` vaut `[0, 2, 2, 0, 4, 6, 6, 4]` pour
+    `t = 0..7` : les positions regulieres d'un document n'utilisent donc que
+    la moitie des types. Une table qui l'ignore paie `log2(8) = 3` bits par
+    position la ou `log2(4) = 2` bits suffisent.
+    """
+    images = {(7 * t + 3 * t * t) % modele.nb_types for t in range(modele.nb_types)}
+    assert images == {0, 2, 4, 6}
+    lois = rs.generer_lois(modele)
+    corpus = rs.generer_corpus(modele, lois, 16, 64)
+    for r in (12, 16, 32, 64):
+        regulieres = [t for t in range(r) if t % modele.periodicite != 0]
+        alphabets = {len(set(int(corpus.types[d, t]) for t in regulieres)) for d in range(16)}
+        assert alphabets == {4}
+
+
+def test_le_cout_de_la_table_a_alphabet_est_celui_de_sa_formule(
+    mesures: rs.Mesures, modele: rs.Modele
+) -> None:
+    """La table qui apprend l'alphabet paie l'alphabet, puis chaque position dans cet alphabet.
+
+    La formule est recalculee ici independamment du module : par document,
+    `plafond(log2 C(K, A))` bits pour nommer les `A` types utilises, puis
+    `plafond(log2 A)` bits par position reguliere.
+    """
+    for c in mesures.comptabilisations:
+        nb_irregulieres = (c.nb_enregistrements + modele.periodicite - 1) // modele.periodicite
+        nb_regulieres = c.nb_enregistrements - nb_irregulieres
+        attendu = 0.0
+        for alphabet in c.alphabets:
+            attendu += math.ceil(np.log2(math.comb(modele.nb_types, alphabet)))
+            attendu += nb_regulieres * math.ceil(np.log2(alphabet))
+        assert c.bits_structure_apprenant_alphabet == pytest.approx(attendu, abs=1e-9)
+
+
+def test_la_table_a_alphabet_est_la_table_plate_quand_tous_les_types_sont_utilises(
+    modele: rs.Modele,
+) -> None:
+    """Avec l'alphabet complet, la table a alphabet est exactement la table plate."""
+    complet = (modele.nb_types,) * 5
+    assert rs.bits_table_alphabet(complet, modele.nb_types, 40) == pytest.approx(
+        5 * 40 * modele.nb_bits_type
+    )
+
+
+def test_la_phase_est_absorbee_par_la_permutation(modele: rs.Modele) -> None:
+    """La phase et la permutation ne decrivent qu'une seule permutation effective.
+
+    Le type d'une position reguliere est `pi[(phi + c(t)) mod K]`, c'est-a-dire
+    `pi'[c(t)]` avec `pi' = pi composee avec le decalage de `phi`. Le code
+    declare paie pourtant la permutation et la phase : il porte trois bits
+    redondants par document.
+    """
+    lois = rs.generer_lois(modele)
+    corpus = rs.generer_corpus(modele, lois, 8, 32)
+    for d in range(corpus.nb_documents):
+        permutation = corpus.permutations[d]
+        phase = int(corpus.phases[d])
+        effective = permutation[(np.arange(modele.nb_types) + phase) % modele.nb_types]
+        for t in range(corpus.nb_enregistrements):
+            if t % modele.periodicite == 0:
+                continue
+            assert int(corpus.types[d, t]) == int(effective[(7 * t + 3 * t * t) % modele.nb_types])
+    assert modele.nb_bits_phase == modele.nb_bits_type
+
+
+def test_le_gain_contre_la_table_a_alphabet_est_inferieur_et_annonce(
+    mesures: rs.Mesures, modele: rs.Modele
+) -> None:
+    """Contre l'apprenant qui apprend l'alphabet, le gain de la recette est plus petit.
+
+    A la plus grande echelle mesuree, les documents utilisent quatre types sur
+    leurs positions regulieres : l'apprenant paie `plafond(log2 70) = 7` bits
+    pour les nommer, puis `2` bits par position. Le gain par document vaut
+    donc exactement ce cout moins le cout declare de la recette.
+    """
+    dernier = mesures.comptabilisations[-1]
+    nb_irregulieres = (dernier.nb_enregistrements + modele.periodicite - 1) // modele.periodicite
+    nb_regulieres = dernier.nb_enregistrements - nb_irregulieres
+    cout_apprenant = 7 + nb_regulieres * 2
+    cout_recette = (
+        modele.nb_bits_permutation
+        + modele.nb_bits_phase
+        + modele.nb_bits_description / dernier.nb_documents
+    )
+    assert set(dernier.alphabets) == {4}
+    assert dernier.gain_alphabet_par_document == pytest.approx(
+        cout_apprenant - cout_recette, abs=1e-9
+    )
+    assert dernier.gain_alphabet_par_document < dernier.gain_par_document
+
+
+def test_les_deux_echelles_de_rentabilite_coincident(mesures: rs.Mesures) -> None:
+    """L'echelle a laquelle la recette commence a payer ne depend pas de la table.
+
+    Sur la grille mesuree, la recette paie a partir de la meme echelle contre
+    la table plate et contre la table qui apprend l'alphabet : ce qui change
+    d'un apprenant a l'autre est la pente du gain, pas le seuil.
+    """
+    assert mesures.echelle_rentabilite is not None
+    assert mesures.echelle_rentabilite_alphabet == mesures.echelle_rentabilite

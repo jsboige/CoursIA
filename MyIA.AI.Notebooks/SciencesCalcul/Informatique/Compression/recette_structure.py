@@ -21,19 +21,26 @@ l'enregistrement `t` porte un **type** et une **charge**.
 * La **charge** suit une loi conditionnelle au type (melange de gaussiennes
   tronquees centrees sur le type) : la charge ne dit qu'une partie du type.
 
-Les deux encodeurs
-------------------
-1. **l'apprenant** (pas de recette) : il *apprend* la structure du document,
-   c'est-a-dire qu'il stocke le type de chaque position reguliere -- une table
-   de `log2(K)` bits par position reguliere ;
-2. **la recette** : il envoie le programme (une fois pour tout le corpus) et,
+Les trois encodeurs
+-------------------
+1. **l'apprenant qui stocke** (pas de recette) : il *apprend* la structure du
+   document, c'est-a-dire qu'il stocke le type de chaque position reguliere --
+   une table de `log2(K)` bits par position reguliere. C'est la table *plate* :
+   elle ignore que les positions regulieres d'un document n'utilisent qu'un
+   sous-ensemble des types ;
+2. **l'apprenant qui apprend l'alphabet** : il note d'abord quels types le
+   document utilise sur ses positions regulieres (un ensemble parmi les
+   `C(K, A)` possibles), puis code chaque position dans cet alphabet. Ce
+   second apprenant est plus fort que le premier, et c'est contre lui que le
+   gain de la recette doit etre mesure ;
+3. **la recette** : il envoie le programme (une fois pour tout le corpus) et,
    par document, la permutation et la phase -- quelques dizaines de bits.
 
-Les deux codecs produisent la meme sequence de types ; ils different seulement
-par le cout qu'il faut payer pour que le decodeur la connaisse. La charge est
-codee par le *meme* predicteur type dans les deux voies : une fois la structure
-connue, le predicteur la consomme de facon identique. C'est precisement ce que
-le module mesure.
+Les trois voies produisent la meme sequence de types ; elles different
+seulement par le cout qu'il faut payer pour que le decodeur la connaisse. La
+charge est codee par le *meme* predicteur type dans les trois voies : une fois
+la structure connue, le predicteur la consomme de facon identique. C'est
+precisement ce que le module mesure.
 
 Les trois precautions
 ---------------------
@@ -44,9 +51,9 @@ Les trois precautions
 * la limite du modele est ecrite dans le module : un apprenant capable de
   *chercher un programme court* verrait son cout passer de `log2(K)` bits par
   position a quelques dizaines de bits, et le gain de la recette
-  s'annulerait. Cette recherche de programme n'est pas modelisee ici ; la
-  mesure situe donc le gain de la recette dans le cadre "structure stockee
-  contre structure programmee".
+  s'annulerait. Cette recherche de programme est modelisee dans le module
+  voisin `recherche_programme` ; le present module mesure les deux apprenants
+  qui *stockent* la structure.
 
 Aucun chiffre de ce module n'est repris d'une publication : toutes les
 grandeurs sont mesurees ici, a la graine fixee.
@@ -123,6 +130,70 @@ class Modele:
         return bits_k + bits_multiplicite + bits_decalage + bits_periodicite + bits_convention
 
 
+def bits_choix(nb_elements: int, plafonds: bool = True) -> float:
+    """Cout pour designer un element parmi `nb_elements` possibilites.
+
+    `plafonds = True` : longueurs entieres (plafond de `log2`), la convention
+    declaree du module. `plafonds = False` : longueur ideale (`log2`), qui
+    autorise des codes non entiers.
+    """
+    if nb_elements <= 1:
+        return 0.0
+    exact = math.log2(nb_elements)
+    return float(math.ceil(exact)) if plafonds else exact
+
+
+def bits_alphabet(alphabet: int, nb_types: int, plafonds: bool = True) -> float:
+    """Cout pour designer l'ensemble des types utilises par un document.
+
+    L'ensemble est choisi parmi les `C(K, A)` sous-ensembles possibles.
+    """
+    return bits_choix(math.comb(nb_types, alphabet), plafonds)
+
+
+def bits_type_dans_alphabet(alphabet: int, plafonds: bool = True) -> float:
+    """Cout d'un type pris dans un alphabet donne."""
+    return bits_choix(alphabet, plafonds)
+
+
+def bits_table_alphabet(
+    alphabets: Tuple[int, ...],
+    nb_types: int,
+    nb_positions: int,
+    plafonds: bool = True,
+) -> float:
+    """Cout d'une table qui apprend l'alphabet de chaque document.
+
+    L'apprenant note d'abord quels types le document utilise sur ses positions
+    regulieres, puis code chaque position reguliere dans cet alphabet. La
+    table *plate* correspond au cas `alphabet = nb_types` pour tous les
+    documents : elle n'est donc jamais moins chere.
+    """
+    total = 0.0
+    for alphabet in alphabets:
+        total += bits_alphabet(alphabet, nb_types, plafonds)
+        total += nb_positions * bits_type_dans_alphabet(alphabet, plafonds)
+    return float(total)
+
+
+def bits_recette(modele: "Modele", nb_documents: int, plafonds: bool = True) -> float:
+    """Cout de la description de la structure par la recette.
+
+    `plafonds = True` : la convention declaree du module (programme une fois,
+    puis permutation + phase par document). `plafonds = False` : longueurs
+    ideales -- la phase y est absorbee par la permutation (les deux parametres
+    ne decrivent qu'une seule permutation effective), et le cout par document
+    tombe a `log2(K!)`.
+    """
+    if plafonds:
+        return float(
+            modele.nb_bits_description
+            + nb_documents * (modele.nb_bits_permutation + modele.nb_bits_phase)
+        )
+    partages = 2 * math.log2(modele.nb_types) + math.log2(modele.periodicite)
+    return float(partages + nb_documents * math.log2(math.factorial(modele.nb_types)))
+
+
 @dataclass(frozen=True)
 class Lois:
     """Lois de la source : types generiques et charges conditionnelles."""
@@ -151,7 +222,13 @@ class Corpus:
 
 @dataclass(frozen=True)
 class Comptabilisation:
-    """Bits comptes pour une echelle donnee (nombre d'enregistrements par document)."""
+    """Bits comptes pour une echelle donnee (nombre d'enregistrements par document).
+
+    `bits_structure_apprenant` est la table plate (un type de `log2(K)` bits par
+    position reguliere) ; `bits_structure_apprenant_alphabet` est la table qui
+    apprend d'abord l'alphabet de chaque document. `alphabets` donne, par
+    document, le nombre de types utilises sur les positions regulieres.
+    """
 
     nb_enregistrements: int
     nb_documents: int
@@ -161,16 +238,29 @@ class Comptabilisation:
     bits_charges: float
     bits_total_apprenant: float
     bits_total_recette: float
+    bits_structure_apprenant_alphabet: float = 0.0
+    bits_total_apprenant_alphabet: float = 0.0
+    alphabets: Tuple[int, ...] = ()
 
     @property
     def gain(self) -> float:
-        """Bits gagnes par la recette sur le corpus entier."""
+        """Bits gagnes par la recette sur le corpus entier (table plate)."""
         return self.bits_total_apprenant - self.bits_total_recette
 
     @property
     def gain_par_document(self) -> float:
-        """Bits gagnes par la recette, par document."""
+        """Bits gagnes par la recette, par document (table plate)."""
         return self.gain / self.nb_documents
+
+    @property
+    def gain_alphabet(self) -> float:
+        """Bits gagnes par la recette sur le corpus entier (table a alphabet)."""
+        return self.bits_total_apprenant_alphabet - self.bits_total_recette
+
+    @property
+    def gain_alphabet_par_document(self) -> float:
+        """Bits gagnes par la recette, par document (table a alphabet)."""
+        return self.gain_alphabet / self.nb_documents
 
 
 @dataclass(frozen=True)
@@ -188,6 +278,8 @@ class Mesures:
     echelle_rentabilite: Optional[int]
     bits_par_enregistrement_apprenant: float
     bits_par_enregistrement_recette: float
+    echelle_rentabilite_alphabet: Optional[int] = None
+    bits_par_enregistrement_apprenant_alphabet: float = 0.0
 
 
 def generer_lois(modele: Modele) -> Lois:
@@ -506,12 +598,15 @@ def mesurer(
 
         n_doc = evaluation.nb_documents
         bits_structure_apprenant = float(n_doc * nb_regulieres * modele.nb_bits_type)
-        bits_structure_recette = float(
-            modele.nb_bits_description
-            + n_doc * (modele.nb_bits_permutation + modele.nb_bits_phase)
+        bits_structure_recette = bits_recette(modele, n_doc)
+
+        alphabets = tuple(
+            int(len(np.unique(types_eval[d, ~positions_irregulieres]))) for d in range(n_doc)
         )
+        bits_structure_alphabet = bits_table_alphabet(alphabets, modele.nb_types, nb_regulieres)
 
         total_apprenant = bits_structure_apprenant + bits_irreguliers + bits_charges
+        total_alphabet = bits_structure_alphabet + bits_irreguliers + bits_charges
         total_recette = bits_structure_recette + bits_irreguliers + bits_charges
 
         comptabilisations.append(
@@ -524,6 +619,9 @@ def mesurer(
                 bits_charges=bits_charges,
                 bits_total_apprenant=total_apprenant,
                 bits_total_recette=total_recette,
+                bits_structure_apprenant_alphabet=bits_structure_alphabet,
+                bits_total_apprenant_alphabet=total_alphabet,
+                alphabets=alphabets,
             )
         )
 
@@ -558,6 +656,12 @@ def mesurer(
             echelle = c.nb_enregistrements
             break
 
+    echelle_alphabet = None
+    for c in comptabilisations:
+        if c.gain_alphabet > 0:
+            echelle_alphabet = c.nb_enregistrements
+            break
+
     dernier = comptabilisations[-1]
     n_final = evaluation.nb_documents * dernier.nb_enregistrements
     return Mesures(
@@ -572,6 +676,10 @@ def mesurer(
         echelle_rentabilite=echelle,
         bits_par_enregistrement_apprenant=dernier.bits_total_apprenant / n_final,
         bits_par_enregistrement_recette=dernier.bits_total_recette / n_final,
+        echelle_rentabilite_alphabet=echelle_alphabet,
+        bits_par_enregistrement_apprenant_alphabet=(
+            dernier.bits_total_apprenant_alphabet / n_final
+        ),
     )
 
 
@@ -583,9 +691,11 @@ def tableau_mesures(mesures: Mesures) -> List[Dict[str, float]]:
             {
                 "enregistrements": float(c.nb_enregistrements),
                 "bits_apprenant": c.bits_total_apprenant,
+                "bits_apprenant_alphabet": c.bits_total_apprenant_alphabet,
                 "bits_recette": c.bits_total_recette,
                 "gain": c.gain,
                 "gain_par_document": c.gain_par_document,
+                "gain_alphabet_par_document": c.gain_alphabet_par_document,
             }
         )
     return lignes
@@ -606,14 +716,20 @@ def main() -> None:  # pragma: no cover - point d'entree manuel
     print(f"entropie croisee avec type       : {mesures.entropie_charges_avec_type:.4f} bits")
     print(f"controle negatif                 : {mesures.entropie_charges_controle_negatif:.4f} bits")
     print(f"typage irregulier                : {mesures.entropie_types_generique:.4f} bits")
-    print(f"echelle de rentabilite            : {mesures.echelle_rentabilite}")
+    print(f"echelle de rentabilite (table plate)    : {mesures.echelle_rentabilite}")
+    print(f"echelle de rentabilite (table alphabet) : {mesures.echelle_rentabilite_alphabet}")
     print()
-    print("| enregistrements | bits apprenant | bits recette | gain | gain par document |")
-    print("|---|---|---|---|---|")
-    for ligne in tableau_mesures(mesures):
+    print(
+        "| enregistrements | alphabet | bits table plate | bits table alphabet "
+        "| bits recette | gain/doc plate | gain/doc alphabet |"
+    )
+    print("|---|---|---|---|---|---|---|")
+    for c in mesures.comptabilisations:
         print(
-            f"| {int(ligne['enregistrements'])} | {ligne['bits_apprenant']:.0f} "
-            f"| {ligne['bits_recette']:.0f} | {ligne['gain']:.0f} | {ligne['gain_par_document']:.1f} |"
+            f"| {c.nb_enregistrements} | {sorted(set(c.alphabets))} "
+            f"| {c.bits_total_apprenant:.0f} | {c.bits_total_apprenant_alphabet:.0f} "
+            f"| {c.bits_total_recette:.0f} | {c.gain_par_document:.1f} "
+            f"| {c.gain_alphabet_par_document:.1f} |"
         )
 
 
