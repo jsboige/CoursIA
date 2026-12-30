@@ -1,0 +1,16 @@
+date: '2026-12-30'
+by: myia-po-2025:roo-extensions
+python_sha: a01e25befc089c97dec8a325fedfda51c245ba97
+csharp_sha: 988f12e836c3dcdac97eebf2426c00f3429fd44d
+content_python_sha: 68ec6f1f54ae6ba62b6dd303c0f07c8961efeb8e58d378902dce6a9b7a462a23
+content_csharp_sha: 2b3f3c76b6eb97eb57ae9fefafd4b6c147d93333248adf88b76e709d61ca5654
+rust_sha: d5231793713162ec6515e5961caf00cc7962bc51
+content_rust_sha: 4bba961db0e279cc6b43c651b0eedd4d6f899507b6c4534ee4ea9fcc9f4a44cb
+reason: 'auto:nav_filter v2 — insertion canonique added-final-pointer+extended-nav-bar
+  de [NLP-03-HMM-Viterbi-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/NLP/NLP-03-HMM-Viterbi-Python.ipynb
+  (libellé « Rust », cellules 0,49,51) ; comparée exactement au blob attesté f13b49543ee8
+  / contenu 277de8af19e7 (attestation scripts/notebook_tools/twin_pairs.d/nlp-05-hmm-viterbi/0015-2026-12-29-myia-po-2024-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
