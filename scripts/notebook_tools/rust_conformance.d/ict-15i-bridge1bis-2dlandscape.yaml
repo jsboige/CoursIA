@@ -1,0 +1,179 @@
+# Conformité différentielle de ICT-15i-Bridge1bis-2DLandscape (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Empreinte des lignes de tolérance lues à la génération : 73cf9a6f6d48e187
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c3: figure côté Python, aucune ligne chiffrée à comparer
+#   - c8_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35721, Tolerances, cellule 8) : invariants : 6 lignes, mêmes étiquettes dans le même ordre ; le résultat dépend d'un tirage fait plus haut dans le carnet : le port refait ce tirage avec son propre générateur ; la structure et les grandeurs exactes sont conservées ; les valeurs flottantes ne sont pas recopiées ; les temps d'exécution ne sont pas comparés ; « lambda_y » = 2 ; valeurs des colonnes du tableau dans [0.5, 16]
+#   - c11_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35721, Tolerances, cellule 11) : invariants : 3 lignes, mêmes étiquettes dans le même ordre ; générateur propre au port (noyau standard) ; aucune valeur tirée n'est recopiée de la source ; un booléen ou un verdict peut changer de valeur d'un tirage à l'autre ; les temps d'exécution ne sont pas comparés ; « la direction d » = 0.8 ; « std » dans [0, 1] ; « Recuperation sans kick » dans [0, 1] ; « avec kick » dans [0, 1] ; « Barriere faible » dans [0, 1] ; « haute » dans [0, 1]
+#   - c16_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35721, Tolerances, cellule 16) : invariants : 9 lignes, mêmes étiquettes dans le même ordre ; le résultat dépend d'un tirage fait plus haut dans le carnet : le port refait ce tirage avec son propre générateur ; la structure et les grandeurs exactes sont conservées ; les valeurs flottantes ne sont pas recopiées ; les temps d'exécution ne sont pas comparés ; « rho_smin_w » dans [0, 1] ; « rho_smean_w » dans [0, 1] ; « partial_min » dans [-1, 1] ; « partial_mean » dans [-1, 1] ; « null p95 » dans [0, 1]
+#   - c21_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35721, Tolerances, cellule 21) : invariants : 4 lignes, mêmes étiquettes dans le même ordre ; le résultat dépend d'un tirage fait plus haut dans le carnet : le port refait ce tirage avec son propre générateur ; la structure et les grandeurs exactes sont conservées ; les valeurs flottantes ne sont pas recopiées ; les temps d'exécution ne sont pas comparés ; « width) » dans [0, 1] ; « null_p95 » dans [0, 1]
+- name: "ICT-15i-Bridge1bis-2DLandscape"
+  family: "IIT/ICT-Series/ICT-11-Capstone-PhiFK"
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15i-Bridge1bis-2DLandscape-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15i-Bridge1bis-2DLandscape-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15i-Bridge1bis-2DLandscape-Rust.ipynb
+  measures:
+    - id: c5_text
+      description: "Sortie de la cellule 5, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c5_lambda_x_attendu_4b_8_00
+      description: "« lambda_x (attendu 4b=8.00) : » de la cellule 5, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^lambda_x\\ \\(attendu\\ 4b=8\\.00\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^lambda_x\\ \\(attendu\\ 4b=8\\.00\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^lambda_x\\ \\(attendu\\ 4b=8\\.00\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_lambda_y_attendu_2d_6_00
+      description: "« lambda_y (attendu 2d=6.00) : » de la cellule 5, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^lambda_y\\ \\(attendu\\ 2d=6\\.00\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^lambda_y\\ \\(attendu\\ 2d=6\\.00\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^lambda_y\\ \\(attendu\\ 2d=6\\.00\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_anisotropie_lambda_max_lambda_min
+      description: "« anisotropie lambda_max/lambda_min : » de la cellule 5, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^anisotropie\\ lambda_max/lambda_min\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^anisotropie\\ lambda_max/lambda_min\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^anisotropie\\ lambda_max/lambda_min\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_width_attendu_sqrt_b_2a_1_000
+      description: "« width (attendu sqrt(b/2a)=1.000) : » de la cellule 5, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^width\\ \\(attendu\\ sqrt\\(b/2a\\)=1\\.000\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^width\\ \\(attendu\\ sqrt\\(b/2a\\)=1\\.000\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^width\\ \\(attendu\\ sqrt\\(b/2a\\)=1\\.000\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_barrier_attendu_b_2_4a_1_00
+      description: "« barrier (attendu b^2/4a=1.00) : » de la cellule 5, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "(?m:^barrier\\ \\(attendu\\ b\\^2/4a=1\\.00\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "(?m:^barrier\\ \\(attendu\\ b\\^2/4a=1\\.00\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 5
+          pattern: "(?m:^barrier\\ \\(attendu\\ b\\^2/4a=1\\.00\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c8_text
+      description: "Sortie de la cellule 8, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35721, Tolerances, cellule 8) : invariants : 6 lignes, mêmes étiquettes dans le même ordre ; le résultat dépend d'un tirage fait plus haut dans le carnet : le port refait ce tirage avec son propre générateur ; la structure et les grandeurs exactes sont conservées ; les valeurs flottantes ne sont pas recopiées ; les temps d'exécution ne sont pas comparés ; « lambda_y » = 2 ; valeurs des colonnes du tableau dans [0.5, 16]"
+        csharp:
+          absent: "La cellule C# 8 diffère du texte Python (ligne 7 : « …ariant (ecart max 4.68E-013) ; lambda_y varie de 1.0 a 8.0 -… » contre « …ariant (ecart max 4.32e-13) ; lambda_y varie de 1.0 a 8.0 ->… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c11_text
+      description: "Sortie de la cellule 11, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 11
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35721, Tolerances, cellule 11) : invariants : 3 lignes, mêmes étiquettes dans le même ordre ; générateur propre au port (noyau standard) ; aucune valeur tirée n'est recopiée de la source ; un booléen ou un verdict peut changer de valeur d'un tirage à l'autre ; les temps d'exécution ne sont pas comparés ; « la direction d » = 0.8 ; « std » dans [0, 1] ; « Recuperation sans kick » dans [0, 1] ; « avec kick » dans [0, 1] ; « Barriere faible » dans [0, 1] ; « haute » dans [0, 1]"
+        csharp:
+          absent: "La cellule C# 11 diffère du texte Python (ligne 1 : « … famille 2D : std=0.187 (min 0.27, max 1.00) -> NON triviale… » contre « … famille 2D : std=0.203 (min 0.27, max 1.00) -> NON triviale… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c16_text
+      description: "Sortie de la cellule 16, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35721, Tolerances, cellule 16) : invariants : 9 lignes, mêmes étiquettes dans le même ordre ; le résultat dépend d'un tirage fait plus haut dans le carnet : le port refait ce tirage avec son propre générateur ; la structure et les grandeurs exactes sont conservées ; les valeurs flottantes ne sont pas recopiées ; les temps d'exécution ne sont pas comparés ; « rho_smin_w » dans [0, 1] ; « rho_smean_w » dans [0, 1] ; « partial_min » dans [-1, 1] ; « partial_mean » dans [-1, 1] ; « null p95 » dans [0, 1]"
+        csharp:
+          absent: "La cellule C# 16 diffère du texte Python (ligne 2 : « …rue (rho_smin_w=+0.163, rho_smean_w=+0.379) » contre « …rue (rho_smin_w=+0.148, rho_smean_w=+0.373) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c21_text
+      description: "Sortie de la cellule 21, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35721, Tolerances, cellule 21) : invariants : 4 lignes, mêmes étiquettes dans le même ordre ; le résultat dépend d'un tirage fait plus haut dans le carnet : le port refait ce tirage avec son propre générateur ; la structure et les grandeurs exactes sont conservées ; les valeurs flottantes ne sont pas recopiées ; les temps d'exécution ne sont pas comparés ; « width) » dans [0, 1] ; « null_p95 » dans [0, 1]"
+        csharp:
+          absent: "La cellule C# 21 diffère du texte Python (ligne 2 : « …idth)        = +0.995   (re-couple : > 0.6 attendu) » contre « …idth)        = +0.993   (re-couple : > 0.6 attendu) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
