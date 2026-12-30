@@ -2,9 +2,10 @@
   family: SymbolicAI/Lean
   python: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-10-LeanDojo-Lean-Python.ipynb
   csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-10-LeanDojo-Lean-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-10-LeanDojo-Lean-Rust.ipynb
   parity_level: semantic
   bridge_verdict: RECOVERABLE-LOCAL
-  bridge_verdict_reason: "RECOVERABLE-LOCAL : le pont lean_dojo / lean_interact pilote par pythonnet 3.1.0 n'est pas implemente dans le jumeau C#, qui cite explicitement les sorties du jumeau Python (tracing LeanDojo 2.2.0 et REPL lean_interact) et ne recalcule que les filtres, le formatage de prompt et les verdicts de tactiques rejoues. Le C# ne pretend pas tracer ni executer Lean ; l'issue #30968 reste ouverte pour le pont. La paire n'est pas declaree SOTA-OK."
+  bridge_verdict_reason: "RECOVERABLE-LOCAL : le pont lean_dojo / lean_interact pilote par pythonnet 3.1.0 n'est pas implemente dans le jumeau C#, qui cite explicitement les sorties du jumeau Python (tracing LeanDojo 2.2.0 et REPL lean_interact) et ne recalcule que les filtres, le formatage de prompt et les verdicts de tactiques rejoues. Le C# ne pretend pas tracer ni executer Lean ; l'issue #30968 reste ouverte pour le pont. La paire n'est pas declaree SOTA-OK. Côté Rust (evcxr) : bibliothèque standard seule."
   engines:
     python:
       engine: "code du carnet (WSL)"
@@ -12,8 +13,10 @@
     csharp:
       engine: "code du carnet"
       entry: "bibliotheque standard .NET seule (noyau .net-csharp), resultats LeanDojo/REPL cites"
+    rust: {engine: "code du carnet", entry: "bibliotheque standard seule (noyau evcxr), aucun :dep (26 cellule(s) de code)"}
   implementation_independence: independent-rewrite
   known_differences:
     - "Copie pedagogique declaree, motif : comparer les concepts de tracing LeanDojo, de Dojo/REPL et de preuve automatique entre Python et C#, tout en rendant visible la frontiere entre sorties Python citees et calcul .NET autonome."
     - "Python trace lean4-example (cache), extrait 2 theoremes et execute des tactiques via lean_interact ; C# BCL ne clone aucun depot, n'execute ni LeanDojo ni Lean, et rejoue les verdicts cites (apply h / exact hp, sequence intro..omega, extraction hello_world/foo)."
     - "Les deux carnets comptent 26 cellules de code et 3 exercices ; les exercices du jumeau C# sont des stubs compiles avec consignes conservees."
+    - "2026-12-30 (myia-po-2025:roo-extensions, harnais nb_coder) : côté Rust ajouté, Lean-10-LeanDojo-Lean-Rust.ipynb, 74 cellules dont 26 de code, toutes exécutées sous evcxr sans erreur. conformité : 53 mesure(s) dans rust_conformance.d/lean-10-leandojo-lean.yaml. écarts et cellules non mesurées : c4_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35235, Tolerances, cellule 4) : invariants du carnet Rust ; c9_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35235, Tolerances, cellule 9) : invariants du carnet Rust ; c12_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35235, Tolerances, cellule 12) : invariants du carnet Rust ; c17_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35235, Tolerances, cellule 17) : invariants du carnet Rust ; c28_seg1: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35235, Tolerances, cellule 28) : invariants du carnet Rust : seules les lignes de résultat sont reprises ; c28_seg2: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35235, Tolerances, cellule 28) : invariants du carnet Rust : seules les lignes de résultat sont reprises ; c52_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35235, Tolerances, cellule 52) : invariants du carnet Rust ; suite dans rust_conformance.d/lean-10-leandojo-lean.yaml"

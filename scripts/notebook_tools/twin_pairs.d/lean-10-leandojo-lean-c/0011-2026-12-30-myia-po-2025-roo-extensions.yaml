@@ -1,0 +1,16 @@
+date: '2026-12-30'
+by: myia-po-2025:roo-extensions
+python_sha: f9adecd549b2de34618904900095636df443ed99
+csharp_sha: 21dae4805a610582801cb12ea08cdc3e1bc38d70
+content_python_sha: 176474ff19c2ecd5ae5cedea4e3560c05058f70584af9d679f68f89ec3d1cda9
+content_csharp_sha: 4ed020c8d2a34ce0df328ef088e7843036ae5dba0034be94a83bd08151d18d2a
+rust_sha: 7094100d8ed38bf33ecbace01882ebcde8089e4d
+content_rust_sha: 296b213147b131a5ac87f2929dc4e0656c757a751bc2d6c81bf3f6435b4d7910
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [Lean-10-LeanDojo-Lean-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-10-LeanDojo-Lean-Python.ipynb
+  (libellé « Version Rust », cellules 0,73) ; comparée exactement au blob attesté
+  e1396bbe50fb / contenu 426887c069bf (attestation scripts/notebook_tools/twin_pairs.d/lean-10-leandojo-lean-c/0007-2026-12-28-myia-po-2025-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
