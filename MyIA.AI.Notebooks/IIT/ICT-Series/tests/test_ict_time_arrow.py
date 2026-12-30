@@ -194,3 +194,30 @@ def test_eta_semantics_pinned_not_a_bounded_total_variation():
     tv = time_arrow.pair_total_variation(states, n_symbols=3)
     assert 0.0 <= tv <= 1.0
     assert tv == pytest.approx(1.0, abs=1e-6)
+
+
+def test_block_total_variation_sees_what_order_one_cannot_see():
+    """A cette resolution, l'instrument d'ordre 1 ne detecte pas de fleche du temps.
+
+    Epic #35129 (lot 14) : sur le mot periodique ``001011`` lu sur le cycle,
+    ``sigma`` et ``eta`` valent 0. La fleche est portee par les blocs : la
+    distance totale des blocs de longueur 4 vaut 2/3, celle des blocs de
+    longueur 5 vaut 1. Les deux lectures sont bornees entre 0 et 1.
+    """
+    period = [0, 0, 1, 0, 1, 1]
+    states = period * 50
+    ferme = states + [period[0]]
+
+    out = time_arrow.trajectory_asymmetry(ferme, n_symbols=2)
+    assert out["eta_L1half_transitions"] == pytest.approx(0.0, abs=1e-9)
+    assert out["sigma_real"] == pytest.approx(0.0, abs=1e-9)
+
+    for longueur in (1, 2, 3, 4, 5, 6):
+        tv = time_arrow.block_total_variation(states, longueur, cyclic=True)
+        assert 0.0 <= tv <= 1.0
+    assert time_arrow.block_total_variation(states, 4, cyclic=True) == pytest.approx(
+        2.0 / 3.0, abs=1e-12
+    )
+    assert time_arrow.block_total_variation(states, 5, cyclic=True) == pytest.approx(
+        1.0, abs=1e-12
+    )

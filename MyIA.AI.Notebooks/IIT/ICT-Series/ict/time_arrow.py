@@ -657,10 +657,11 @@ def pair_total_variation(states: Sequence, n_symbols: int | None = None) -> floa
 
     Attention : l'instrument d'ordre 1 ne voit pas la fleche du temps d'une
     trajectoire dont l'asymetrie est portee par les **blocs** (ordre > 1).
-    Sur la trajectoire ``001011`` repete, la presente grandeur vaut ~0 comme
-    ``sigma`` et ``eta`` : c'est une limite de l'instrument, pas une absence
-    de structure (les blocs de longueur 4 lus a l'endroit et a l'envers
-    different de 0,667).
+    Sur le mot periodique ``001011`` lu sur le cycle, la presente grandeur
+    vaut 0, comme ``sigma`` et ``eta`` : c'est une limite de l'instrument, pas
+    une absence de structure. Les blocs de longueur 4 lus a l'endroit et a
+    l'envers different de 2/3, ceux de longueur 5 de 1 : c'est ce que mesure
+    ``block_total_variation``.
 
     Parametres :
       - ``states`` : sequence d'etats (entiers ou labels ; l'encodage est
@@ -674,6 +675,81 @@ def pair_total_variation(states: Sequence, n_symbols: int | None = None) -> floa
     f_real = _pair_frequency_matrix(encoded, n_symbols)
     f_back = _pair_frequency_matrix(encoded[::-1], n_symbols)
     return 0.5 * float(np.sum(np.abs(f_real - f_back)))
+
+
+def _block_law(
+    encoded: np.ndarray, block_length: int, cyclic: bool
+) -> Dict[Tuple[int, ...], float]:
+    """Loi empirique des blocs consecutifs de longueur donnee, somme 1.
+
+    Chaque bloc est un tuple de ``block_length`` etats consecutifs. En lecture
+    lineaire, les blocs commencent aux positions ``0 .. n - block_length`` ; en
+    lecture cyclique (``cyclic=True``), a toutes les positions, le dernier etat
+    etant suivi du premier.
+    """
+    n = len(encoded)
+    counts: Dict[Tuple[int, ...], float] = {}
+    starts = range(n) if cyclic else range(n - block_length + 1)
+    for t in starts:
+        block = tuple(int(encoded[(t + k) % n]) for k in range(block_length))
+        counts[block] = counts.get(block, 0.0) + 1.0
+    total = sum(counts.values())
+    if total <= 0.0:
+        return counts
+    return {block: count / total for block, count in counts.items()}
+
+
+def block_total_variation(
+    states: Sequence, block_length: int, cyclic: bool = False
+) -> float:
+    """Distance totale entre les blocs de longueur L lus a l'endroit et a l'envers.
+
+    Generalise ``pair_total_variation`` (retrouvee pour ``block_length = 2`` en
+    lecture lineaire) aux blocs de ``block_length`` etats consecutifs. La
+    trajectoire est lue par fenetres glissantes de cette longueur ; la loi
+    empirique des blocs lus a l'endroit est comparee a celle des blocs de la
+    trajectoire inversee, c'est-a-dire des memes blocs lus a l'envers. La
+    distance totale entre ces deux lois est **bornee entre 0 et 1** : 0 si
+    chaque bloc a la meme frequence que son image miroir, 1 si aucun bloc n'est
+    partage.
+
+    C'est l'instrument qui voit une fleche du temps portee par les blocs, la
+    ou l'ordre 1 (``sigma``, ``eta``, ``pair_total_variation``) ne voit rien.
+    Sur le mot periodique ``001011`` lu sur le cycle, les trois grandeurs
+    d'ordre 1 valent 0, alors que la presente distance vaut 2/3 pour les blocs
+    de longueur 4 et 1 pour ceux de longueur 5.
+
+    Sur un echantillon fini, la distance croit avec la longueur des blocs meme
+    sans fleche du temps : les blocs deviennent rares, puis uniques. Elle ne se
+    lit donc sur une trajectoire reelle qu'avec un temoin de meme taille.
+
+    Parametres :
+      - ``states`` : sequence d'etats (entiers ou labels ; l'encodage est
+        automatique).
+      - ``block_length`` : longueur L des blocs, entier >= 1.
+      - ``cyclic`` : si vrai, la trajectoire est lue comme un cycle (le dernier
+        etat est suivi du premier) ; sinon lecture lineaire.
+
+    Leve ``ValueError`` si ``block_length`` n'est pas un entier >= 1, ou si la
+    trajectoire compte moins de ``block_length`` etats.
+    """
+    if int(block_length) != block_length or block_length < 1:
+        raise ValueError(
+            f"block_length doit etre un entier >= 1, recu {block_length!r}"
+        )
+    block_length = int(block_length)
+    encoded, _ = encode_states(states)
+    if len(encoded) < block_length:
+        raise ValueError(
+            "trajectoire trop courte : "
+            f"{len(encoded)} etats pour des blocs de longueur {block_length}"
+        )
+    law_forward = _block_law(encoded, block_length, cyclic)
+    law_backward = _block_law(encoded[::-1], block_length, cyclic)
+    return 0.5 * sum(
+        abs(law_forward.get(block, 0.0) - law_backward.get(block, 0.0))
+        for block in set(law_forward) | set(law_backward)
+    )
 
 
 # --------------------------------------------------------------------------- #

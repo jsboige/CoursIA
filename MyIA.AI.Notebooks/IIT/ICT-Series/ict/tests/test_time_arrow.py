@@ -648,14 +648,14 @@ def test_pair_total_variation_is_symmetric_under_reversal():
 
 
 def test_pair_total_variation_sees_nothing_on_a_block_carried_asymmetry():
-    """Limite de l'instrument d'ordre 1, verifiee (tanche 2 du lot 14).
+    """Limite de l'instrument d'ordre 1, verifiee (tranche 2 du lot 14).
 
     Sur ``001011`` repete, la loi des paires de la trajectoire coincide avec
     celle de sa reversal : la distance totale vaut ~0 (le seul ecart vient de
     la paire de bord, 1/299). L'instrument d'ordre 1 ne voit donc pas la
     fleche du temps de cette trajectoire -- elle est portee par les blocs
-    (longueur 4 lus a l'endroit et a l'envers : 0,667 d'ecart). C'est la
-    limite que le carnet doit ecrire.
+    (longueur 4 lus a l'endroit et a l'envers : 2/3 d'ecart, mesure par
+    ``block_total_variation``). C'est la limite que le carnet doit ecrire.
     """
     period = [0, 0, 1, 0, 1, 1]
     states = (period * 50)[:300]
@@ -665,3 +665,91 @@ def test_pair_total_variation_sees_nothing_on_a_block_carried_asymmetry():
     assert out["sigma_real"] < 1e-9, (
         f"sigma attendue ~0 sur 001011, recu {out['sigma_real']}"
     )
+
+
+# --------------------------------------------------------------------------- #
+#  Gate 11 : distance totale des blocs (ordre superieur a 1)                     #
+# --------------------------------------------------------------------------- #
+
+
+def test_block_total_variation_matches_pair_total_variation_at_length_2():
+    """Longueur 2, lecture lineaire : la distance des blocs est celle des paires."""
+    rng = _rng_for(11)
+    states = rng.integers(0, 3, size=400).tolist()
+    assert time_arrow.block_total_variation(states, 2) == pytest.approx(
+        time_arrow.pair_total_variation(states), abs=1e-12
+    )
+
+
+def test_block_total_variation_sees_the_arrow_carried_by_001011():
+    """Les blocs de ``001011`` portent une fleche que l'ordre 1 ne voit pas.
+
+    Sur le mot periodique ``001011`` lu sur le cycle, les trois grandeurs
+    d'ordre 1 valent exactement 0 (``sigma``, ``eta``, distance totale des
+    paires) : l'instrument d'ordre 1 ne detecte aucune fleche du temps. Les
+    blocs, eux, la portent : 2/3 a la longueur 4, 1 a la longueur 5.
+    """
+    period = [0, 0, 1, 0, 1, 1]
+    states = period * 50
+    ferme = states + [period[0]]
+
+    out = time_arrow.trajectory_asymmetry(ferme, n_symbols=2)
+    assert out["sigma_real"] == pytest.approx(0.0, abs=1e-9)
+    assert out["eta_L1half_transitions"] == pytest.approx(0.0, abs=1e-9)
+    assert time_arrow.pair_total_variation(ferme, n_symbols=2) == pytest.approx(
+        0.0, abs=1e-12
+    )
+
+    attendu = {1: 0.0, 2: 0.0, 3: 0.0, 4: 2.0 / 3.0, 5: 1.0, 6: 1.0}
+    for longueur, valeur in attendu.items():
+        tv = time_arrow.block_total_variation(states, longueur, cyclic=True)
+        assert 0.0 <= tv <= 1.0
+        assert tv == pytest.approx(valeur, abs=1e-12), (
+            f"bloc de longueur {longueur} : attendu {valeur}, recu {tv}"
+        )
+
+
+def test_block_total_variation_cyclic_reading_is_rotation_invariant():
+    """Lire la trajectoire comme un cycle ne depend pas du point de depart."""
+    period = [0, 0, 1, 0, 1, 1]
+    for decalage in range(6):
+        tournee = period[decalage:] + period[:decalage]
+        assert time_arrow.block_total_variation(
+            tournee, 4, cyclic=True
+        ) == pytest.approx(2.0 / 3.0, abs=1e-12)
+    # Un cycle inverse de lui-meme ne porte aucune fleche.
+    assert time_arrow.block_total_variation(
+        [0, 1, 1, 0, 0], 5, cyclic=True
+    ) == pytest.approx(0.0, abs=1e-12)
+
+
+def test_block_total_variation_linear_reading_keeps_the_edge_effect():
+    """Lecture lineaire : le bord du segment laisse un residu (0,670 en L=4).
+
+    Sur 300 etats (50 periodes), il manque le dernier bloc de chaque lecture :
+    la distance des blocs de longueur 4 vaut ``1 - 2*(N-1)/(6N-3) = 0,670``, au
+    lieu des 2/3 de la lecture cyclique.
+    """
+    period = [0, 0, 1, 0, 1, 1]
+    states = (period * 50)[:300]
+    tv = time_arrow.block_total_variation(states, 4)
+    assert tv == pytest.approx(1.0 - 98.0 / 297.0, abs=1e-12)
+    assert tv > time_arrow.block_total_variation(states, 4, cyclic=True)
+    assert time_arrow.block_total_variation(states, 5) == pytest.approx(1.0, abs=1e-12)
+
+
+def test_block_total_variation_is_symmetric_under_reversal():
+    """Inverser la trajectoire ne change pas la distance des blocs."""
+    period = [0, 0, 1, 0, 1, 1]
+    states = period * 50
+    assert time_arrow.block_total_variation(states, 4, cyclic=True) == pytest.approx(
+        time_arrow.block_total_variation(states[::-1], 4, cyclic=True), abs=1e-12
+    )
+
+
+def test_block_total_variation_refuses_impossible_blocks():
+    """Une longueur de bloc invalide est refusee, pas silencieusement corrigee."""
+    with pytest.raises(ValueError):
+        time_arrow.block_total_variation([0, 1, 0], 0)
+    with pytest.raises(ValueError):
+        time_arrow.block_total_variation([0, 1, 0], 4)
