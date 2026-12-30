@@ -51,9 +51,7 @@ Mesure : 186 grilles distinctes, 186 documents acceptés, 0 refusés ; 152 réso
 | `sue_de_coq` | 0 | 1 | 0 | 1 |
 
 Documents : 186 ; acceptes 186 ; refuses 0 ; resolues 152 ; residuelles 34 ; 10101 pas comptes.
-Regles qui ne tirent dans aucun document accepte : `jellyfish`, `skyscraper`, `remote_pairs`, `simple_coloring`, `avoidable_rectangle`, `bug_plus_one`
+Un compte dit combien de fois une règle est la première applicable dans `RULE_ORDER`, pas combien de fois elle s'appliquait : une règle placée après une règle plus générale peut rester à zéro sans être inutile sur ces corpus.
+Règles qui ne tirent dans aucun document accepté : `jellyfish`, `skyscraper`, `remote_pairs`, `simple_coloring`, `avoidable_rectangle`, `bug_plus_one`
 Source : sha256 51c3ca6ff17a230e02f79889cd3476063a24da4ed004bb7343b811b2fea1c2c8.
-
-6 règle(s) ne tirent dans aucun document accepté : la couverture est une mesure sur ces corpus, pas une preuve que la règle est inutile ailleurs.
-
 Généré par `scripts/coverage_report.py --write` ; fraicheur contrôlée par `--check` dans la suite Sudoku de la CI.

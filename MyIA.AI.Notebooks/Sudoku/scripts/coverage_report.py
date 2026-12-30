@@ -237,13 +237,6 @@ def render_page(rapport: Dict[str, object]) -> str:
     lignes.append("## Par règle et par strate")
     lignes.append("")
     lignes.append(render_coverage(rapport))
-    lignes.append("")
-    if rapport["rules_never_fired"]:
-        lignes.append(
-            f"{len(rapport['rules_never_fired'])} règle(s) ne tirent dans aucun "
-            "document accepté : la couverture est une mesure sur ces corpus, "
-            "pas une preuve que la règle est inutile ailleurs.")
-        lignes.append("")
     lignes.append(
         "Généré par `scripts/coverage_report.py --write` ; fraicheur contrôlée "
         "par `--check` dans la suite Sudoku de la CI.")
