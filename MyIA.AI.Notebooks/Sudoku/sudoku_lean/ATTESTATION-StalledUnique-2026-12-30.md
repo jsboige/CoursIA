@@ -23,11 +23,11 @@ LAKE_EXIT=0
 
 ```text
 $ python scripts/lean/count_code_sorry.py --json
-MyIA.AI.Notebooks/Sudoku/sudoku_lean : files=41, naive_sorry=46,
-code_sorry=0, distinct_code_sorry=0, vacuous=[]
+MyIA.AI.Notebooks/Sudoku/sudoku_lean : code_sorry=0, distinct_code_sorry=0,
+vacuous=[]
 ```
 
-Le même organe sur `origin/main` donne 39 fichiers et `distinct_code_sorry=0` :
+Le même organe sur `origin/main` donne `distinct_code_sorry=0` également :
 les deux fichiers ajoutés par cette PR (`StalledUnique.lean`, `StalledUnique_en.lean`)
 n'ajoutent aucun `sorry`.
 
