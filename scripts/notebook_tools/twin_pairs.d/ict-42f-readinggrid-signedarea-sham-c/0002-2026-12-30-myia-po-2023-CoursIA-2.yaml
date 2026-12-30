@@ -1,0 +1,10 @@
+date: '2026-12-30'
+by: myia-po-2023:CoursIA-2
+python_sha: fc0152fd275092d1e671e20273cef898a5c1d7cd
+csharp_sha: 9d1e353e58854fd4cb3bda201421b8642730f37f
+content_python_sha: 961a3e70fb734c7b03bcbbb06661b70fa9932341f42f2f3a1d1fcc45d0a29f4a
+content_csharp_sha: 4b2fb7111cbf8910e452433cc732f5b37f0896349a11c4dbf4d9f770f712957c
+reason: 'Limite langue/genre ajoutee en markdown seul au cote Python (lecture par
+  modele + A retenir, #8236) ; cote C# inchange, portage de la prose limite a suivre
+  par la lane du jumeau (#35700).'
+audit_kind: manual
