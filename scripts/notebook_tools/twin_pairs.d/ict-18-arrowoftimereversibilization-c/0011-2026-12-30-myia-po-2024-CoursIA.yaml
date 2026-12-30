@@ -1,0 +1,14 @@
+date: '2026-12-30'
+by: myia-po-2024:CoursIA
+python_sha: 8ddcbdb79dcacfc076eca067376e7344eb3b0811
+csharp_sha: b1b520f7832f4f919515482e94ef2880af6511e1
+content_python_sha: 478f3d75bc6534e75e8158b28aadc723d31711bffb5402c1882fcc7ba3d6dd3c
+content_csharp_sha: fee234c33780abfabc69ecc4cc0990459bb31e52312f2b944523a00bada437ce
+reason: 'symetrique : tous les cotes ont bouge de facon equivalente (python, csharp)
+  : python : aucun compteur bouge ; sections ajoutees : ict14 fleche du temps et reversibilisation
+  ; sections retirees : ict18 fleche du temps et reversibilisation ; csharp : aucun
+  compteur bouge ; sections ajoutees : ict14 fleche du temps et reversibilisation
+  jumeau c ; sections retirees : ict18 fleche du temps et reversibilisation jumeau
+  c. Parite structurelle plausible ; cette mesure est structurelle : elle ne compare
+  ni la valeur des sorties ni le texte des cellules.'
+audit_kind: measured
