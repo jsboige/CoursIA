@@ -157,8 +157,10 @@ impl<E, A> NoeudMcts<E, A> {
     /// La convention change le signe de l'exploitation, parce qu'elle change ce
     /// que le noeud compte : en negamax, le noeud compte la valeur de son
     /// propre camp et le parent (son adversaire) prend l oppose ; en victoires
-    /// par joueur, le noeud compte deja les victoires du camp du parent et la
-    /// proportion se lit telle quelle.
+    /// par joueur, le noeud compte deja les victoires du camp qui vient de
+    /// jouer vers ce noeud -- le meme camp que celui du parent -- et la
+    /// proportion se lit telle quelle : le parent maximise ainsi les
+    /// victoires qu'il a lui-meme obtenues.
     pub fn ucb1_avec(&self, arene: &[Self], c: f64, convention: Convention) -> f64 {
         if self.visites == 0 {
             return f64::INFINITY;
@@ -267,7 +269,7 @@ impl<E, A> NoeudMcts<E, A> {
 /// | Convention | Ce que le noeud compte | Ce que la selection maximise |
 /// |---|---|---|
 /// | [`Convention::NegamaxRacine`] | la valeur du camp qui joue A ce noeud | l oppose de cette valeur (le parent est l adversaire) |
-/// | [`Convention::VictoiresParJoueur`] | les victoires du camp qui vient de jouer | cette proportion |
+/// | [`Convention::VictoiresParJoueur`] | les victoires du camp qui vient de jouer vers ce noeud (le camp du parent) | cette proportion |
 ///
 /// La difference se voit surtout sur une nulle : en negamax, une nulle vaut
 /// `0.0` et les deux camps se neutralisent ; en victoires par joueur, une
@@ -279,9 +281,12 @@ pub enum Convention {
     /// C'est la convention du carnet Search-07.
     NegamaxRacine,
     /// Compte de victoires : chaque noeud compte les victoires du camp qui
-    /// vient de jouer (le joueur dont le coup a mene a ce noeud), une nulle
-    /// valant un demi-point pour chacun des deux camps. C'est la convention du
-    /// carnet App-12 (Puissance 4).
+    /// vient de jouer VERS ce noeud -- c'est-a-dire le joueur dont le coup a
+    /// mene a ce noeud, qui est le camp du parent -- une nulle valant un
+    /// demi-point pour chacun des deux camps. C'est la convention du carnet
+    /// App-12 (Puissance 4) et celle de son jumeau Python, dont le noeud
+    /// porte `player` = « le joueur qui vient de jouer pour atteindre ce
+    /// noeud ».
     VictoiresParJoueur,
 }
 
@@ -593,8 +598,9 @@ impl<'a, J: JeuSommeNulle + ?Sized, P: PolitiqueRollout<J::Action>, E: Politique
     /// racine, oppose sinon.
     ///
     /// En victoires par joueur, chaque noeud compte les victoires du camp qui
-    /// vient de jouer -- c'est-a-dire du camp adverse de celui qui joue a ce
-    /// noeud -- et une nulle vaut un demi-point pour chacun des deux camps.
+    /// vient de jouer vers ce noeud -- c'est-a-dire du camp adverse de celui
+    /// qui joue a ce noeud, qui est le camp du parent -- et une nulle vaut un
+    /// demi-point pour chacun des deux camps.
     fn backpropagation(&mut self, mut noeud: usize, etat_final: &J::Etat, joueur_racine: Joueur) {
         self.stats.backprops += 1;
 
