@@ -203,5 +203,38 @@ theorem factorisation_trinome {a b c : ℝ} (ha : a ≠ 0)
     exact hs
   linear_combination hs'
 
+/-- **Axler 4.15** (équivalence complète) : pour `a ≠ 0`, le trinôme
+`a X² + b X + c` se factorise en deux facteurs de degré 1 à coefficients
+réels si et seulement si son discriminant `b² - 4ac` est positif ou nul.
+La direction suffisante est `factorisation_trinome` ; la nécessaire lit
+les coefficients en évaluant en `0` et en `1`. -/
+theorem discriminant_nonneg_iff {a b c : ℝ} (ha : a ≠ 0) :
+    (∃ r₁ r₂ : ℝ, C a * X ^ 2 + C b * X + C c
+      = C a * (X - C r₁) * (X - C r₂)) ↔ 0 ≤ b ^ 2 - 4 * a * c := by
+  constructor
+  · rintro ⟨r₁, r₂, h⟩
+    have h0 := congrArg (fun p : Polynomial ℝ => p.eval 0) h
+    have h1 := congrArg (fun p : Polynomial ℝ => p.eval 1) h
+    simp only [eval_add, eval_mul, eval_sub, eval_C, eval_X, eval_pow] at h0 h1
+    have hb : b = -a * (r₁ + r₂) := by linear_combination h1 - h0
+    have hdisc : b ^ 2 - 4 * a * c = (a * (r₁ - r₂)) ^ 2 := by
+      rw [hb]
+      linear_combination -4 * a * h0
+    rw [hdisc]
+    exact sq_nonneg _
+  · exact fun hd => factorisation_trinome ha hd
+
+/-- **Axler 4.15** (forme zéro) : si `a ≠ 0` et `b² - 4ac < 0`, le trinôme
+`a X² + b X + c` n'a aucun zéro réel. Complétion du carré : un zéro réel
+imposerait `(2ax + b)² = b² - 4ac < 0`. -/
+theorem pas_de_zero_reel_si_discriminant_negatif {a b c : ℝ} (ha : a ≠ 0)
+    (hd : b ^ 2 - 4 * a * c < 0) (x : ℝ) :
+    (C a * X ^ 2 + C b * X + C c).eval x ≠ 0 := by
+  intro hx
+  simp only [eval_add, eval_mul, eval_C, eval_X, eval_pow] at hx
+  have hkey : (2 * a * x + b) ^ 2 = b ^ 2 - 4 * a * c := by
+    linear_combination 4 * a * hx
+  nlinarith [sq_nonneg (2 * a * x + b), hkey, hd]
+
 end
 end Linear
