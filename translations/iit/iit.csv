@@ -73719,9 +73719,9 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipyn
 
 > Carnet issu de l'EPIC #4588.
 ",,,,,,,,24dd634f192615ef,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-000,markdown,fr,0f5bf3c7aa818a00,"# ICT-Greffe2 — Le quadruplet $(A, F, r, \pi)$ : rendre « élargir son espace » testable
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-000,markdown,fr,df952b74ff860638,"# ICT-30b — Le quadruplet $(A, F, r, \pi)$ : rendre « élargir son espace » testable
 
-**Navigation** : [Index](README.md) | [<< ICT-30 Inhibited Invention](ICT-30-InhibitedInvention-Python.ipynb) | [Version Python](ICT-Greffe2-EspaceAtteignable-Python.ipynb)
+**Navigation** : [Index](README.md) | [<< ICT-30 Inhibited Invention](ICT-30-InhibitedInvention-Python.ipynb) | [Version Python](ICT-30b-EspaceAtteignable-Python.ipynb)
 
 **Greffe 2 de la strate 7** (#13568). La strate 7 dit que les agents « élargissent leur espace ». La formule est nébuleuse — ce notebook la rend **mesurable** en nommant quatre objets, et en montrant que chacun des quatre peut bouger **indépendamment** des trois autres. Le banc consomme deux instruments déjà livrés par la série [Planners](../../SymbolicAI/Planners/README.md) :
 
@@ -73729,7 +73729,7 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-000
 - **[Planners-10b](../../SymbolicAI/Planners/04-NeuroSymbolic/Planners-10b-LLM-Space-Reducer-Python.ipynb)** — le LLM comme *réducteur d'espace* (bras **restriction**, moteur [aicpp](https://github.com/Julien-Livet/aicpp)).
 
 Aucun des deux ne nomme le quadruplet complet ; aucun ne mesure le **noyau** (ce que l'ajout rend *inatteignable*). C'est ce que cette greffe ajoute — sur le **même domaine** que Planners-5c, en consommant son socle sans le re-dériver.
-",,,,,,,,0f5bf3c7aa818a00,,,,,,,,,,,,,,,
+",,,,,,,,df952b74ff860638,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-001,markdown,fr,16e8778ab95eef31,"> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.
 ",,,,,,,,16e8778ab95eef31,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-002,markdown,fr,cf98a1b6364a44e3,"## Le quadruplet, nommé
@@ -74714,16 +74714,16 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-CSharp.ipynb,cell-032
 - **[ICT-Greffe4 — Le vote argumenté sur chaîne](ICT-Greffe4-VoteOnChain-Python.ipynb)** : fermer la boucle argumentation, choix social et exécution on-chain.
 - **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.
 ",,,,,,,,5a4ebcb2414856d9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,4c0d8f94,markdown,fr,91861dccac9443ee,"# ICT-Greffe2 — Le quadruplet $(A, F, r, \pi)$ : rendre « élargir son espace » testable
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,4c0d8f94,markdown,fr,2a79b32956e6a644,"# ICT-30b — Le quadruplet $(A, F, r, \pi)$ : rendre « élargir son espace » testable
 
-**Navigation** : [Index](README.md) | [<< ICT-30 Inhibited Invention](ICT-30-InhibitedInvention-Python.ipynb) | [Version C#](ICT-Greffe2-EspaceAtteignable-CSharp.ipynb) | [Version Rust](ICT-Greffe2-EspaceAtteignable-Rust.ipynb)
+**Navigation** : [Index](README.md) | [<< ICT-30 Inhibited Invention](ICT-30-InhibitedInvention-Python.ipynb) | [Version C#](ICT-30b-EspaceAtteignable-CSharp.ipynb) | [Version Rust](ICT-30b-EspaceAtteignable-Rust.ipynb)
 
 **Greffe 2 de la strate 7** (#13568). La strate 7 dit que les agents « élargissent leur espace ». La formule est nébuleuse — ce notebook la rend **mesurable** en nommant quatre objets, et en montrant que chacun des quatre peut bouger **indépendamment** des trois autres. Le banc consomme deux instruments déjà livrés par la série [Planners](../../SymbolicAI/Planners/README.md) :
 
 - **[Planners-5c](../../SymbolicAI/Planners/02-Classical/Planners-05c-Differentiel-Atteignabilite-Python.ipynb)** — le *différentiel d'atteignabilité* : ce que l'ajout d'une primitive rend possible (bras **élargissement**) ;
 - **[Planners-10b](../../SymbolicAI/Planners/04-NeuroSymbolic/Planners-10b-LLM-Space-Reducer-Python.ipynb)** — le LLM comme *réducteur d'espace* (bras **restriction**, moteur [aicpp](https://github.com/Julien-Livet/aicpp)).
 
-Aucun des deux ne nomme le quadruplet complet ; aucun ne mesure le **noyau** (ce que l'ajout rend *inatteignable*). C'est ce que cette greffe ajoute — sur le **même domaine** que Planners-5c, en consommant son socle sans le re-dériver.",,,,,,,,91861dccac9443ee,,,,,,,,,,,,,,,
+Aucun des deux ne nomme le quadruplet complet ; aucun ne mesure le **noyau** (ce que l'ajout rend *inatteignable*). C'est ce que cette greffe ajoute — sur le **même domaine** que Planners-5c, en consommant son socle sans le re-dériver.",,,,,,,,2a79b32956e6a644,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,statut-epistemique,markdown,fr,16e8778ab95eef31,> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,16e8778ab95eef31,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,55f739aa,markdown,fr,cf98a1b6364a44e3,"## Le quadruplet, nommé
 
@@ -75013,16 +75013,16 @@ MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Python.ipynb,945ed9e8
 - **[ICT-Greffe4 — Le vote argumenté sur chaîne](ICT-Greffe4-VoteOnChain-Python.ipynb)** : fermer la boucle argumentation, choix social et exécution on-chain.
 - **[ICT-0 — Cadrage de la série](ICT-0-Framing.md)** : le principe directeur de la série ICT.
 ",,,,,,,,f19f7c3b4d170bf9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-000,markdown,fr,9199ccc1a69f4685,"# ICT-Greffe2 — Le quadruplet $(A, F, r, \pi)$ : rendre « élargir son espace » testable
+MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-000,markdown,fr,fedc805261b1dce5,"# ICT-30b — Le quadruplet $(A, F, r, \pi)$ : rendre « élargir son espace » testable
 
-**Navigation** : [Index](README.md) | [<< ICT-30 Inhibited Invention](ICT-30-InhibitedInvention-Python.ipynb) | [Version Python](ICT-Greffe2-EspaceAtteignable-Python.ipynb) | [Version C#](ICT-Greffe2-EspaceAtteignable-CSharp.ipynb)
+**Navigation** : [Index](README.md) | [<< ICT-30 Inhibited Invention](ICT-30-InhibitedInvention-Python.ipynb) | [Version Python](ICT-30b-EspaceAtteignable-Python.ipynb) | [Version C#](ICT-30b-EspaceAtteignable-CSharp.ipynb)
 
 **Greffe 2 de la strate 7** (#13568). La strate 7 dit que les agents « élargissent leur espace ». La formule est nébuleuse — ce notebook la rend **mesurable** en nommant quatre objets, et en montrant que chacun des quatre peut bouger **indépendamment** des trois autres. Le banc consomme deux instruments déjà livrés par la série [Planners](../../SymbolicAI/Planners/README.md) :
 
 - **[Planners-5c](../../SymbolicAI/Planners/02-Classical/Planners-05c-Differentiel-Atteignabilite-Python.ipynb)** — le *différentiel d'atteignabilité* : ce que l'ajout d'une primitive rend possible (bras **élargissement**) ;
 - **[Planners-10b](../../SymbolicAI/Planners/04-NeuroSymbolic/Planners-10b-LLM-Space-Reducer-Python.ipynb)** — le LLM comme *réducteur d'espace* (bras **restriction**, moteur [aicpp](https://github.com/Julien-Livet/aicpp)).
 
-Aucun des deux ne nomme le quadruplet complet ; aucun ne mesure le **noyau** (ce que l'ajout rend *inatteignable*). C'est ce que cette greffe ajoute — sur le **même domaine** que Planners-5c, en consommant son socle sans le re-dériver.",,,,,,,,9199ccc1a69f4685,,,,,,,,,,,,,,,
+Aucun des deux ne nomme le quadruplet complet ; aucun ne mesure le **noyau** (ce que l'ajout rend *inatteignable*). C'est ce que cette greffe ajoute — sur le **même domaine** que Planners-5c, en consommant son socle sans le re-dériver.",,,,,,,,fedc805261b1dce5,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-001,markdown,fr,16e8778ab95eef31,> **Statut épistémique** — **Sans verdict à ce jour** : aucune ligne de la [matrice de dissociations](../../../docs/ict/dissociations-matrix.md) ne concerne ce notebook ; son statut épistémique sera porté par la matrice le cas échéant.,,,,,,,,16e8778ab95eef31,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/IIT/ICT-Series/ICT-30b-EspaceAtteignable-Rust.ipynb,cell-002,markdown,fr,cf98a1b6364a44e3,"## Le quadruplet, nommé
 
