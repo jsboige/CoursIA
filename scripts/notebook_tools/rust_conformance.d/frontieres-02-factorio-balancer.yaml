@@ -1,0 +1,583 @@
+# Conformité différentielle de Frontieres-02-Factorio-Balancer (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Empreinte des lignes de tolérance lues à la génération : 9912aef1307c2ddf
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c4: bannière d'environnement (versions) côté Python, non mesurée
+#   - c9: figure côté Python, aucune ligne chiffrée à comparer
+#   - c11: figure côté Python, aucune ligne chiffrée à comparer
+#   - c14: figure côté Python, 2 ligne(s) de son texte mesurée(s)
+#   - c18: figure côté Python, 6 ligne(s) de son texte mesurée(s), 3 absente(s) ou différente(s) côté Rust : « Objectif : 11 »
+#   - c22_seg1: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35241, Tolerances, cellule 22) : invariants : 24 lignes, mêmes étiquettes dans le même ordre ; le résultat dépend d'un tirage fait plus haut dans le carnet : le port refait ce tirage avec son propre générateur ; la structure et les grandeurs exactes sont conservées ; les valeurs flottantes ne sont pas recopiées ; les temps d'exécution ne sont pas comparés ; « P » parmi 8, 9 ; « N » parmi 2, 3, 4, 5 ; « err » = 0 ; « part » = 3 ; « erreur » dans [0, 1] ; « objectif » dans [13, 61]
+#   - c22_seg2: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35241, Tolerances, cellule 22) : invariants : 24 lignes, mêmes étiquettes dans le même ordre ; le résultat dépend d'un tirage fait plus haut dans le carnet : le port refait ce tirage avec son propre générateur ; la structure et les grandeurs exactes sont conservées ; les valeurs flottantes ne sont pas recopiées ; les temps d'exécution ne sont pas comparés ; « P » parmi 8, 9 ; « N » parmi 2, 3, 4, 5 ; « err » = 0 ; « part » = 3 ; « erreur » dans [0, 1] ; « objectif » dans [13, 61]
+#   - c24: figure côté Python, aucune ligne chiffrée à comparer
+#   - c26_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35241, Tolerances, cellule 26) : invariants : 14 lignes, mêmes étiquettes dans le même ordre ; le résultat dépend d'un tirage fait plus haut dans le carnet : le port refait ce tirage avec son propre générateur ; la structure et les grandeurs exactes sont conservées ; les valeurs flottantes ne sont pas recopiées ; les temps d'exécution ne sont pas comparés ; « P » = 8 ; « Pour N » = 3
+#   - c32_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35241, Tolerances, cellule 32) : invariants : 21 lignes, mêmes étiquettes dans le même ordre ; le résultat dépend d'un tirage fait plus haut dans le carnet : le port refait ce tirage avec son propre générateur ; la structure et les grandeurs exactes sont conservées ; les valeurs flottantes ne sont pas recopiées ; les temps d'exécution ne sont pas comparés ; « Lecture » 0/6 ; « P » parmi 8, 9 ; « N » parmi 2, 3, 4 ; « part » = 3
+#   - c34_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35241, Tolerances, cellule 34) : invariants : 10 lignes, mêmes étiquettes dans le même ordre ; le résultat dépend d'un tirage fait plus haut dans le carnet : le port refait ce tirage avec son propre générateur ; la structure et les grandeurs exactes sont conservées ; les valeurs flottantes ne sont pas recopiées ; les temps d'exécution ne sont pas comparés ; « P » parmi 8, 9 ; « Controle N » = 3 ; « Limite N » = 5
+- name: "Frontieres-02-Factorio-Balancer"
+  family: "Search/Part5-Frontieres"
+  python: MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-02-Factorio-Balancer-Python.ipynb
+  csharp: MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-02-Factorio-Balancer-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/Search/Part5-Frontieres/Frontieres-02-Factorio-Balancer-Rust.ipynb
+  measures:
+    - id: c0_text
+      description: "Sortie de la cellule 0, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 0
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 0
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 0
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c0_parametres
+      description: "« Parametres : » de la cellule 0, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 0
+          pattern: "(?m:^Parametres\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 0
+          pattern: "(?m:^Parametres\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 0
+          pattern: "(?m:^Parametres\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c6_text
+      description: "Sortie de la cellule 6, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 6 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c6_composants
+      description: "« Composants : » de la cellule 6, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m:^Composants\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "(?m:^Composants\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 6
+          pattern: "(?m:^Composants\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c6_mixers_redistributifs
+      description: "« Mixers redistributifs : » de la cellule 6, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m:^Mixers\\ redistributifs\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "(?m:^Mixers\\ redistributifs\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 6
+          pattern: "(?m:^Mixers\\ redistributifs\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c6_src_kinds_acceptent_l_injection_w
+      description: "« SRC_KINDS (acceptent l'injection W) : » de la cellule 6, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m:^SRC_KINDS\\ \\(acceptent\\ l'injection\\ W\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "(?m:^SRC_KINDS\\ \\(acceptent\\ l'injection\\ W\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 6
+          pattern: "(?m:^SRC_KINDS\\ \\(acceptent\\ l'injection\\ W\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c6_out_kinds_evacuent_vers_e
+      description: "« OUT_KINDS (evacuent vers E)         : » de la cellule 6, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m:^OUT_KINDS\\ \\(evacuent\\ vers\\ E\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "(?m:^OUT_KINDS\\ \\(evacuent\\ vers\\ E\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 6
+          pattern: "(?m:^OUT_KINDS\\ \\(evacuent\\ vers\\ E\\)\\ \\ \\ \\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c14_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 14"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Baseline\\ 3x3\\ :\\ le\\ mixer\\ isole\\ ne\\ peut\\ pas\\ redistribuer\\ entre\\ lignes\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Baseline\\ 3x3\\ :\\ le\\ mixer\\ isole\\ ne\\ peut\\ pas\\ redistribuer\\ entre\\ lignes\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 14
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Baseline\\ 3x3\\ :\\ le\\ mixer\\ isole\\ ne\\ peut\\ pas\\ redistribuer\\ entre\\ lignes\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c14_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 14"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Le\\ LP\\ multicommodite\\ de\\ la\\ section\\ 7\\ testera\\ cette\\ prediction\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Le\\ LP\\ multicommodite\\ de\\ la\\ section\\ 7\\ testera\\ cette\\ prediction\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 14
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Le\\ LP\\ multicommodite\\ de\\ la\\ section\\ 7\\ testera\\ cette\\ prediction\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c16_text
+      description: "Sortie de la cellule 16, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 16
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 16 diffère du texte Python (ligne 2 : «  » contre « <fin> » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c18_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 18"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Test\\ MIP\\ \\-\\ N\\ sources/sorties\\ sur\\ grilles\\ N\\ x\\ \\(N\\+1\\),\\ P\\ =\\ 8)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Test\\ MIP\\ \\-\\ N\\ sources/sorties\\ sur\\ grilles\\ N\\ x\\ \\(N\\+1\\),\\ P\\ =\\ 8)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Test\\ MIP\\ \\-\\ N\\ sources/sorties\\ sur\\ grilles\\ N\\ x\\ \\(N\\+1\\),\\ P\\ =\\ 8)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c18_fig2
+      description: "Ligne 2 du texte imprimé avec la figure de la cellule 18"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Resolution\\ MIP\\ N=2,\\ grille\\ 2x3\\.\\.\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Resolution\\ MIP\\ N=2,\\ grille\\ 2x3\\.\\.\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Resolution\\ MIP\\ N=2,\\ grille\\ 2x3\\.\\.\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c18_fig3
+      description: "Ligne 3 du texte imprimé avec la figure de la cellule 18"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Objectif\\ \\ :\\ 6)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Objectif\\ \\ :\\ 6)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Objectif\\ \\ :\\ 6)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c18_fig4
+      description: "Ligne 4 du texte imprimé avec la figure de la cellule 18"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Err\\ P/N\\ \\ \\ :\\ 0\\.00e\\+00)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Err\\ P/N\\ \\ \\ :\\ 0\\.00e\\+00)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Err\\ P/N\\ \\ \\ :\\ 0\\.00e\\+00)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c18_fig5
+      description: "Ligne 5 du texte imprimé avec la figure de la cellule 18"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Resolution\\ MIP\\ N=3,\\ grille\\ 3x4\\.\\.\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Resolution\\ MIP\\ N=3,\\ grille\\ 3x4\\.\\.\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Resolution\\ MIP\\ N=3,\\ grille\\ 3x4\\.\\.\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c18_fig8
+      description: "Ligne 8 du texte imprimé avec la figure de la cellule 18"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Resolution\\ MIP\\ N=4,\\ grille\\ 4x5\\.\\.\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Resolution\\ MIP\\ N=4,\\ grille\\ 4x5\\.\\.\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        csharp:
+          cell: 18
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Resolution\\ MIP\\ N=4,\\ grille\\ 4x5\\.\\.\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c20_text
+      description: "Sortie de la cellule 20, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c22_seg1
+      description: "Sortie de la cellule 22, texte identique au jumeau Python (segment 1/2 ; durées murales en présence seule, valeurs jamais comparées) ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*(?m:^Limite\\ de\\ taille\\ :\\ N=5,\\ grille\\ 5x6,\\ CP\\-SAT\\ bande\\ \\(\\d+(?:[.,]\\d+)?\\ s\\)\\r?$)"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35241, Tolerances, cellule 22) : invariants : 24 lignes, mêmes étiquettes dans le même ordre ; le résultat dépend d'un tirage fait plus haut dans le carnet : le port refait ce tirage avec son propre générateur ; la structure et les grandeurs exactes sont conservées ; les valeurs flottantes ne sont pas recopiées ; les temps d'exécution ne sont pas comparés ; « P » parmi 8, 9 ; « N » parmi 2, 3, 4, 5 ; « err » = 0 ; « part » = 3 ; « erreur » dans [0, 1] ; « objectif » dans [13, 61]"
+        csharp:
+          absent: "La cellule C# 22 diffère du texte Python (ligne 5 : « …x3       OPTIMAL    62.1        0          [4, 4]   0.0000  … » contre « …x3       OPTIMAL    72.8        0          [4, 4]   0.0000  … » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c22_seg2
+      description: "Sortie de la cellule 22, texte identique au jumeau Python (segment 2/2 ; durées murales en présence seule, valeurs jamais comparées) ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "\\A(?:.*?)(?m:^Limite\\ de\\ taille\\ :\\ N=5,\\ grille\\ 5x6,\\ CP\\-SAT\\ bande\\ \\(\\d+(?:[.,]\\d+)?\\ s\\)\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35241, Tolerances, cellule 22) : invariants : 24 lignes, mêmes étiquettes dans le même ordre ; le résultat dépend d'un tirage fait plus haut dans le carnet : le port refait ce tirage avec son propre générateur ; la structure et les grandeurs exactes sont conservées ; les valeurs flottantes ne sont pas recopiées ; les temps d'exécution ne sont pas comparés ; « P » parmi 8, 9 ; « N » parmi 2, 3, 4, 5 ; « err » = 0 ; « part » = 3 ; « erreur » dans [0, 1] ; « objectif » dans [13, 61]"
+        csharp:
+          absent: "La cellule C# 22 diffère du texte Python (ligne 1 : « …EASIBLE, objectif=27, erreur=0.6000 » contre « …EASIBLE, objectif=27.0, erreur=0.6000 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c22_cp_sat_bande_n_sources_sorties_sur_grill
+      description: "« CP-SAT bande - N sources/sorties sur grilles N x (N+1), P = » de la cellule 22, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^CP\\-SAT\\ bande\\ \\-\\ N\\ sources/sorties\\ sur\\ grilles\\ N\\ x\\ \\(N\\+1\\),\\ P\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^CP\\-SAT\\ bande\\ \\-\\ N\\ sources/sorties\\ sur\\ grilles\\ N\\ x\\ \\(N\\+1\\),\\ P\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 22
+          pattern: "(?m:^CP\\-SAT\\ bande\\ \\-\\ N\\ sources/sorties\\ sur\\ grilles\\ N\\ x\\ \\(N\\+1\\),\\ P\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c22_controle_de_divisibilite
+      description: "« Controle de divisibilite : » de la cellule 22, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "(?m:^Controle\\ de\\ divisibilite\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "(?m:^Controle\\ de\\ divisibilite\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 22
+          pattern: "(?m:^Controle\\ de\\ divisibilite\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c26_text
+      description: "Sortie de la cellule 26, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35241, Tolerances, cellule 26) : invariants : 14 lignes, mêmes étiquettes dans le même ordre ; le résultat dépend d'un tirage fait plus haut dans le carnet : le port refait ce tirage avec son propre générateur ; la structure et les grandeurs exactes sont conservées ; les valeurs flottantes ne sont pas recopiées ; les temps d'exécution ne sont pas comparés ; « P » = 8 ; « Pour N » = 3"
+        csharp:
+          absent: "La cellule C# 26 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c26_comparaison_directe_sur_la_meme_capacite
+      description: "« Comparaison directe sur la meme capacite physique (P = » de la cellule 26, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 26
+          pattern: "(?m:^Comparaison\\ directe\\ sur\\ la\\ meme\\ capacite\\ physique\\ \\(P\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 26
+          pattern: "(?m:^Comparaison\\ directe\\ sur\\ la\\ meme\\ capacite\\ physique\\ \\(P\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 26
+          pattern: "(?m:^Comparaison\\ directe\\ sur\\ la\\ meme\\ capacite\\ physique\\ \\(P\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c28_text
+      description: "Sortie de la cellule 28, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 28
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c30_text
+      description: "Sortie de la cellule 30, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 30 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c32_text
+      description: "Sortie de la cellule 32, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35241, Tolerances, cellule 32) : invariants : 21 lignes, mêmes étiquettes dans le même ordre ; le résultat dépend d'un tirage fait plus haut dans le carnet : le port refait ce tirage avec son propre générateur ; la structure et les grandeurs exactes sont conservées ; les valeurs flottantes ne sont pas recopiées ; les temps d'exécution ne sont pas comparés ; « Lecture » 0/6 ; « P » parmi 8, 9 ; « N » parmi 2, 3, 4 ; « part » = 3"
+        csharp:
+          absent: "La cellule C# 32 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c32_lecture
+      description: "« Lecture : » de la cellule 32, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: "(?m:^Lecture\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 32
+          pattern: "(?m:^Lecture\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 32
+          pattern: "(?m:^Lecture\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c32_re_resolution_cp_sat_avec_c9_actif_memes
+      description: "« Re-resolution CP-SAT avec C9 actif (memes cas, meme bande, P = » de la cellule 32, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: "(?m:^Re\\-resolution\\ CP\\-SAT\\ avec\\ C9\\ actif\\ \\(memes\\ cas,\\ meme\\ bande,\\ P\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 32
+          pattern: "(?m:^Re\\-resolution\\ CP\\-SAT\\ avec\\ C9\\ actif\\ \\(memes\\ cas,\\ meme\\ bande,\\ P\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 32
+          pattern: "(?m:^Re\\-resolution\\ CP\\-SAT\\ avec\\ C9\\ actif\\ \\(memes\\ cas,\\ meme\\ bande,\\ P\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c32_controle_divisible_durci
+      description: "« Controle divisible durci : » de la cellule 32, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: "(?m:^Controle\\ divisible\\ durci\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 32
+          pattern: "(?m:^Controle\\ divisible\\ durci\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 32
+          pattern: "(?m:^Controle\\ divisible\\ durci\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c34_text
+      description: "Sortie de la cellule 34, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35241, Tolerances, cellule 34) : invariants : 10 lignes, mêmes étiquettes dans le même ordre ; le résultat dépend d'un tirage fait plus haut dans le carnet : le port refait ce tirage avec son propre générateur ; la structure et les grandeurs exactes sont conservées ; les valeurs flottantes ne sont pas recopiées ; les temps d'exécution ne sont pas comparés ; « P » parmi 8, 9 ; « Controle N » = 3 ; « Limite N » = 5"
+        csharp:
+          absent: "La cellule C# 34 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c34_tableau_recapitulatif_du_verdict_p
+      description: "« Tableau recapitulatif du verdict (P = » de la cellule 34, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 34
+          pattern: "(?m:^Tableau\\ recapitulatif\\ du\\ verdict\\ \\(P\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 34
+          pattern: "(?m:^Tableau\\ recapitulatif\\ du\\ verdict\\ \\(P\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 34
+          pattern: "(?m:^Tableau\\ recapitulatif\\ du\\ verdict\\ \\(P\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c37_text
+      description: "Sortie de la cellule 37, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 37
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 37
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 37
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c39_text
+      description: "Sortie de la cellule 39, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 39
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 39
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 39
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c41_text
+      description: "Sortie de la cellule 41, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 41
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 41
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 41
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
