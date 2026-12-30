@@ -204,7 +204,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     "notebook-interp-positioning.yml",
     "cell-order-gate.yml",
     "pip-leak-guard.yml",
-    "hooks-parity.yml",
     # 2026-10-27 (lane myia-ai-01:CoursIA, lot 2 de l'extension Q35 etape 2) :
     #   ces 11 workflows MIGRENT vers ubuntu-latest -- l'organe
     #   `scripts/ci/audit_self_hosted_needs.py` les certifie sans aucun besoin
@@ -329,8 +328,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     "ascii-flowchart-advisory.yml",
     "candidate-delivered-advisory.yml",
     "catalog-cron.yml",
-    "check-resync-only.yml",
-    "cjk-residue-advisory.yml",
     "degraded-mode-advisory.yml",
     # Issue #28841 voie 2 (PR #29504, lane myia-ai-01:CoursIA-2) : regeneration
     #   des pages a proprietaire sur `main` (census Pyodide + pages Lean).
@@ -467,7 +464,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     # agregateurs, 2026-10-06). Sorti de SELF_HOSTED_WORKFLOW_ALLOWLIST
     # dans le meme commit. Precedent : #17443 (po-2023, 4 agregateurs).
     "degenerate-figure-gate.yml",
-    "docs-link-check.yml",
     "exercise-leak-ci.yml",
     "fabricated-output-gate.yml",
     "fast-lane-shadow.yml",
@@ -828,7 +824,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   locaux les certifie sans besoin local (`audit_self_hosted_needs.py` :
     #   `has_local_need = false`, `families = []`, re-mesure du 28/12).
     #   Rollback = revert de la PR (les entrees reviennent).
-    "concurrency-conj-guard.yml",
     "pr-path-collision-advisory.yml",
     "repeated-prose-advisory.yml",
     "repo-size-advisory.yml",

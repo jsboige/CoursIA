@@ -1,9 +1,12 @@
-"""Temoin de routage des trois sweeps restants (#17397, 28/12).
+"""Temoin de routage des sweeps et gardes restants (#17397, 28/12 puis 30/12).
 
 Les sweeps `pr-gate-rerun`, `stale-guard-red-sweep` et
 `adjacency-stale-sweep` surveillent le parc (rouges du gate, gardes
-stale, adjacence) : ils ne doivent pas y tourner. Ce temoin verrouille
-le routage heberge et la sortie de l'allowlist locale, et re-lance le
+stale, adjacence) : ils ne doivent pas y tourner. Le lot du 30/12 ajoute
+cinq gardes dormants ou sur `schedule`/`push: main` sans besoin local
+(`concurrency-conj-guard`, `check-resync-only`, `docs-link-check`,
+`hooks-parity`, `cjk-residue-advisory`). Ce temoin verrouille le
+routage heberge et la sortie de l'allowlist locale, et re-lance le
 certificat de besoins locaux (`audit_self_hosted_needs.py`) sur une
 copie re-laquee en forme locale : si quelqu'un ajoute un secret de
 depot, un `container:` ou un `uses:` qui exige la toolchain locale,
@@ -35,6 +38,18 @@ SWEEPS = [
     "adjacency-stale-sweep.yml",
 ]
 
+#: Gardes du lot du 30/12 (#17397, etape 4) : vehicules dormants
+#: (workflow_dispatch seul) ou schedule/push: main, pur-Python, 5-10 min.
+GUARDS = [
+    "concurrency-conj-guard.yml",
+    "check-resync-only.yml",
+    "docs-link-check.yml",
+    "hooks-parity.yml",
+    "cjk-residue-advisory.yml",
+]
+
+ROUTED = SWEEPS + GUARDS
+
 
 def _runs_on(path: Path) -> dict[str, object]:
     """Les `runs-on` de chaque job du workflow, nom du job -> valeur."""
@@ -48,7 +63,7 @@ def _runs_on(path: Path) -> dict[str, object]:
     }
 
 
-@pytest.mark.parametrize("workflow_name", SWEEPS)
+@pytest.mark.parametrize("workflow_name", ROUTED)
 def test_le_sweep_ne_tourne_pas_sur_le_parc_quelle_surveille(workflow_name: str):
     runs = _runs_on(REPO_ROOT / ".github" / "workflows" / workflow_name)
     assert runs, "le workflow doit exposer au moins un job"
@@ -59,7 +74,7 @@ def test_le_sweep_ne_tourne_pas_sur_le_parc_quelle_surveille(workflow_name: str)
         )
 
 
-@pytest.mark.parametrize("workflow_name", SWEEPS)
+@pytest.mark.parametrize("workflow_name", ROUTED)
 def test_le_sweep_est_hors_de_l_allowlist_des_workflows_locaux(
     workflow_name: str,
 ):
@@ -68,7 +83,7 @@ def test_le_sweep_est_hors_de_l_allowlist_des_workflows_locaux(
     assert workflow_name not in policy.SELF_HOSTED_WORKFLOW_ALLOWLIST
 
 
-@pytest.mark.parametrize("workflow_name", SWEEPS)
+@pytest.mark.parametrize("workflow_name", ROUTED)
 def test_le_certificat_de_besoins_locaux_survit_au_routage(
     tmp_path, workflow_name: str
 ):
