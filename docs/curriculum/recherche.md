@@ -25,6 +25,12 @@ Inférence probabiliste (Infer.NET, Pyro, PyMC), théorie de l'information inté
 | BETA | 728 |
 | ALPHA | 13 |
 
+## Séances
+
+| Séance | Durée | Fiche | Feuille |
+|---|---|---|---|
+| Un bon score, deux histoires | 90 minutes | [fiche de l'enseignant](seances/un-bon-score-deux-histoires.md) | [feuille étudiante](seances/un-bon-score-deux-histoires-etudiant.md) |
+
 ## GameTheory (198 notebooks)
 
 | # | Notebook | Maturité | Exécutable |
