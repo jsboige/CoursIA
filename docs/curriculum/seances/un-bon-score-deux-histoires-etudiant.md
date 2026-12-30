@@ -24,7 +24,7 @@ Ouvrez `GameTheory-03-Topology2x2-Python.ipynb`.
 
 - Combien y a-t-il de jeux distincts ?
 - Combien de ces jeux ont exactement **un** équilibre pur ? (un équilibre pur
-  est une issue où chacun des deux joueurs joue optimally face à ce que fait
+  est une issue où chacun des deux joueurs joue au mieux face à ce que fait
   l'autre)
 
 | | Ma conjecture | Ce que je trouve |
@@ -71,9 +71,10 @@ Ce que j'observe :
 ## 3. Deux tableaux, le même score (20 min)
 
 Huit lecteurs jugent une thèse, **avant** puis **après** une phrase qui
-change la confiance. On compte ceux qui passent de « tombe » à « tient » : ce
-nombre s'appelle le **score** du texte. Les 24 paires sont les mêmes pour A
-et pour B.
+change la confiance. Chacun dit si la thèse **tombe** (il la rejette) ou si
+elle **tient** (il l'accepte). On compte ceux qui passent de « tombe » à
+« tient » : ce nombre s'appelle le **score** du texte. Les 24 paires sont les
+mêmes pour A et pour B.
 
 **Tableau 1**
 
@@ -99,11 +100,9 @@ paires, le nombre de lecteurs passés de « tombe » à « tient » est strictem
 plus grand pour A que pour B. Les tableaux donnent le total, pas le détail
 paire par paire.
 
-Une **paire** est un tirage de lecture : chaque lecteur a un verdict avant et
-après pour chacune des 24 paires, et son verdict final est celui qui revient
-le plus souvent — ici sans égalité possible, car sur ses 24 paires un lecteur
-donne toujours le même verdict. Le tableau classe les huit lecteurs selon ce
-verdict final.
+Une **paire** est une thèse et l'objection qu'on lui oppose. Chaque lecteur
+en lit 24. Ici, un lecteur réagit de la même façon aux 24 ; le tableau peut
+donc compter les lecteurs, une fois chacun.
 
 **Questions :**
 
@@ -130,22 +129,23 @@ Trois joueurs répondent à des questions **oui / non**.
 - **Joueur 2 — le mot tiré** : au début de chaque reprise, il tire un mot et
   s'y tient pendant toute cette reprise.
 - **Joueur 3 — le joueur sans mot** : il n'a pas de mot. À chaque question, il
-  choisit au hasard (tous autant) un mot parmi ceux qui restent compatibles
-  avec ses réponses précédentes, puis il répond comme ce mot ; il ne garde
-  pas ce mot pour la question suivante, et il reste donc toujours compatible
-  avec au moins un mot.
+  choisit au hasard, chacun avec la même chance, un mot parmi ceux qui restent
+  compatibles avec ses réponses précédentes, puis il répond comme ce mot ; il
+  ne garde pas ce mot pour la question suivante, et il reste donc toujours
+  compatible avec au moins un mot.
 
 Une **reprise** est une série de questions posées à la suite. On en fait
 plusieurs : rien n'interdit de poser à nouveau une question déjà posée à une
-reprise précédente. Au début de chaque reprise, le joueur 3 repart des mots
-tous : ce qu'il a répondu dans la reprise précédente ne le contraint plus.
+reprise précédente. Au début de chaque reprise, le joueur 3 repart de tous
+les mots : ce qu'il a répondu dans la reprise précédente ne le contraint plus.
 
 Matériel : 8 mots écrits sur des fiches, 6 questions — en trois reprises de
 deux questions, dont une question reposée à chaque reprise.
 
-**Votre travail : trouver un test qui distingue ces joueurs.** Un test est une
-question qui ne peut pas donner la même réponse aux trois joueurs : s'il
-élimine ne serait-ce qu'un joueur, c'est déjà un test.
+**Votre travail : trouver un test qui distingue ces joueurs.** Un joueur
+répond, vous ne savez pas lequel. Un **test** est une suite de questions dont
+au moins une réponse possible — une réponse qu'un des trois joueurs peut
+donner — élimine un des trois joueurs.
 
 Testez, notez, et dites quel test vous retenez (ou pourquoi il n'existe pas) :
 

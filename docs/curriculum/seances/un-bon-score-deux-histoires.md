@@ -141,8 +141,9 @@ la dispersion de la grandeur, puis 17,6 % des essais à 20 %, 82,7 % à 30 % et
   données ont une structure » est exclue : du bruit pur affiche le même
   verdict. « Le verdict ne dépend **que** de la fenêtre » est exclue de la
   même façon : à nombre de fenêtres égal, un ordre rend TRIVIAL là où les
-  cinq autres rendent NON_TRIVIAL, et c'est chaque fois le même — celui où
-  `sens_max` passe en tête. Pour Gray-Scott, cet ordre retourne le verdict
+  cinq autres rendent NON_TRIVIAL, et c'est chaque fois le même — l'ordre
+  `sens_max`, `sens_mean`, `spectral_gap`, celui où `sens_max` passe en tête.
+  Pour Gray-Scott, cet ordre retourne le verdict
   aux 5 nombres de fenêtres ; pour May, à 35 et 40 seulement. Et l'inverse
   n'est pas vrai non plus : pour May, le même ordre rend NON_TRIVIAL à 20, 25
   et 30 fenêtres et TRIVIAL à 35 et 40 — le verdict dépend là **des deux**,
@@ -201,14 +202,12 @@ passages « tombe → tient ») : **8 pour A, 7 pour B, dans les deux tableaux**
 C'est le même score dans les deux tableaux ; ce qui change, c'est le
 dénominateur.
 
-Une **paire** est un tirage de lecture : chaque lecteur a un verdict avant et
-après pour chacune des 24 paires, et son verdict final est celui qui revient
-le plus souvent — ici aucun lecteur n'est à égalité, car sur ses 24 paires un
-lecteur donne toujours la même transition. Les tableaux classent les huit
-lecteurs selon ce verdict final. « A bat B sur 24 paires sur 24 » veut dire
-que, sur chacune des 24 paires, le nombre de lecteurs passés de « tombe » à
-« tient » est strictement plus grand pour A que pour B. Les tableaux donnent
-le total, pas le détail paire par paire.
+Une **paire** est une thèse et l'objection qu'on lui oppose. Chaque lecteur en
+lit 24. Ici, un lecteur réagit de la même façon aux 24 ; les tableaux peuvent
+donc compter les lecteurs, une fois chacun. « A bat B sur 24 paires sur 24 »
+veut dire que, sur chacune des 24 paires, le nombre de lecteurs passés de
+« tombe » à « tient » est strictement plus grand pour A que pour B. Les
+tableaux donnent le total, pas le détail paire par paire.
 
 - **Tableau 1** : parmi les lecteurs qui **tombaient** au départ, la phrase en
   convainc **8 sur 8** du côté de A et **7 sur 7** du côté de B — elle a
@@ -233,14 +232,11 @@ le total, pas le détail paire par paire.
 
 ### Erreurs fréquentes
 
-- Lire le tableau en colonnes : A et B n'ont pas les mêmes lignes. Lire en
-  lignes (avant → après), puis comparer les colonnes deux à deux.
-- Conclure que B « est moins changeable » dans le tableau 2 : dans le tableau
-  2, les **huit** lecteurs de B étaient tombés au départ, comme les huit de A ;
-  c'est 7 sur 8 qui changent, contre 7 sur 7 dans le tableau 1. L'écart
-  n'existait pas avant la phrase.
+- Conclure, dans le tableau 1, que le texte B convainc moins bien : il a
+  convaincu 7 lecteurs sur les 7 qui restaient à convaincre. Cette conclusion
+  n'est juste que dans le tableau 2.
 - Croire que dans le tableau 1 un lecteur de B « a changé quand même » : il
-  est en « tient → tient », il n'a jamais tombé. Un lecteur déjà « tient »
+  est en « tient → tient », il n'est jamais tombé. Un lecteur déjà « tient »
   ne change pas ; seuls ceux qui étaient tombés peuvent changer.
 - Perdre la taille des colonnes : chaque colonne compte **8 lecteurs** (8 + 0 +
   0 + 0 = 8 pour A, 7 + 1 + 0 + 0 = 8 pour B dans le tableau 1 ; 8 + 0 + 0 + 0
@@ -264,8 +260,8 @@ mesuré ici en compte trois, de huit questions chacune (64 mots, 24 questions,
 8 par reprise). En salle, on joue une version réduite : 8 mots, 6 questions en
 trois reprises de deux questions, dont une question reposée à chaque reprise.
 Les reprises sont **indépendantes** : au début de chacune, le joueur *mot
-tiré* tire un nouveau mot et le joueur *sans mot* repart des mots tous — ce
-qu'il a répondu avant ne le contraint plus. On peut donc poser à nouveau une
+tiré* tire un nouveau mot et le joueur *sans mot* repart de tous les mots —
+ce qu'il a répondu avant ne le contraint plus. On peut donc poser à nouveau une
 question déjà posée à une reprise précédente.
 
 ### Réponses attendues
@@ -283,14 +279,14 @@ deux lois restent identiques.
 
 **Entre ces deux joueurs, le test cherché n'existe pas. C'est la leçon.**
 
-**En revanche, le joueur *mot gardé* se distingue des deux autres**, et c'est
-le seul test qui existe : on **repose la même question à une reprise
-suivante**. Le joueur *mot gardé* garde le même mot d'un bout à l'autre, donc
-sa réponse ne bouge jamais ; chez le joueur *mot tiré* (il change de mot à
-chaque reprise) comme chez le joueur *sans mot* (il écarte à chaque question
-les mots incompatibles et choisit au hasard parmi les mots restants), la
-réponse peut changer. Un étudiant qui trouve ce test a raison : l'enseignant
-doit l'accueillir comme une bonne réponse, pas comme une erreur.
+**En revanche, le joueur *mot gardé* se distingue des deux autres**, et le
+test le plus simple est le suivant : on **repose la même question à une
+reprise suivante**. Le joueur *mot gardé* garde le même mot d'un bout à
+l'autre, donc sa réponse ne bouge jamais ; chez le joueur *mot tiré* (il
+change de mot à chaque reprise) comme chez le joueur *sans mot* (il écarte à
+chaque question les mots incompatibles et choisit au hasard parmi les mots
+restants), la réponse peut changer. Un étudiant qui trouve ce test a raison :
+l'enseignant doit l'accueillir comme une bonne réponse, pas comme une erreur.
 
 Précision à donner si la question vient : c'est un test **au niveau des lois**,
 et il ne joue que dans un sens. Sur une partie particulière, il arrive que le
@@ -298,11 +294,18 @@ joueur *mot tiré* ou le joueur *sans mot* donne par hasard la même réponse
 deux fois ; ce qui est vrai, c'est que leur réponse **peut** changer, et que
 celle du joueur *mot gardé* ne bouge jamais. Donc : une réponse qui change
 exclut le joueur *mot gardé* ; une réponse qui ne change pas n'exclut rien.
+Dans une même reprise, il n'y a aucun test : les trois joueurs restent toujours
+compatibles avec au moins un mot, et une suite de réponses qu'aucun d'eux ne
+peut donner n'en est pas un. Un test ne joue donc qu'entre des reprises.
 
 Question bonus : trois reprises compatibles deux à deux laissent `{a, b}`,
 `{b, c}` et `{a, c}`. Chaque paire s'accorde, les trois ensemble non
 (intersections deux à deux : `{b}`, `{a}`, `{c}` ; intersection des trois :
 vide).
+
+C'est aussi un test : le joueur *mot gardé* laisse toujours son mot dans les
+trois ensembles. Une intersection vide l'exclut, même si aucune question n'a
+été reposée.
 
 - **Exclu** : « un test peut distinguer le joueur **sans mot** du joueur
   **mot tiré** ».
@@ -317,13 +320,13 @@ vide).
   ces deux lois sont identiques, aucune question ne les sépare. Le test qui
   existe porte sur le joueur **mot gardé**.
 - Croire avoir trouvé un test parce que deux joueurs ont répondu différemment
-  sur **une** question : c'est le protocole qui a changé la question, pas le
-  joueur qui a changé d'avis.
+  à **une** question : *mot tiré* et *sans mot* suivent la même loi, et deux
+  parties de même loi peuvent différer par hasard.
 - Croire qu'une réponse qui ne change pas désigne le joueur **mot gardé** :
   elle n'exclut aucun joueur, les deux autres ayant pu tomber d'accord par
   hasard.
-- Oublier le cas bonus : c'est lui qui montre que l'incohérence globale peut
-  venir de la **question**, pas du joueur.
+- Oublier le cas bonus : sans qu'aucune question soit reposée, il exclut lui
+  aussi le joueur **mot gardé**.
 
 ---
 
