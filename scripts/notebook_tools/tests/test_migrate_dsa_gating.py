@@ -513,6 +513,38 @@ def test_carnet_archive_ne_declenche_pas_le_fail_closed(monkeypatch):
     assert deplaces[vivant].endswith("DL-09e-Compression-SOTA-Python.ipynb")
 
 
+# --- #32046 : les cibles de 02-ML-Cours suivent #27170, jamais MLPy- --------
+#
+# #27170 renomme la serie en MLC-<NN><lettre>-<Titre>-<Noyau>. Les tranches
+# laissent l'organe de renommage reecrire les CLES de NOTEBOOK_MAP (une cle
+# suit le nom reel), mais pas les CIBLES : tant qu'une cible etait MLPy-,
+# un --apply proposerait un second renommage de la serie, defaisant #27170.
+# Le fix aligne les 39 cibles sur les noms MLC de #27170 : identite pour les
+# 27 entrees deja clees MLC-*, nom MLC de la PR #34989 pour les 12 encore
+# clees 2.N-* (la fusion de #34989 reecrit leurs cles, et les 39 deviennent
+# alors des identites). Ce temoin garde l'invariant, sans dependre de l'etat
+# de #34989 : aucune cible 02-ML-Cours ne porte MLPy-, et toute cible qui
+# differe de sa cle provient d'une cle historique 2.*.
+
+
+def test_cibles_02_ml_cours_suivent_27170_pas_mlpy():
+    entrees = {k: v for k, v in migration.NOTEBOOK_MAP.items()
+               if k.startswith("02-ML-Cours/")}
+    assert len(entrees) == 39, "la serie compte 39 entrees dans la table"
+    for cle, cible in entrees.items():
+        base_cle, base_cible = cle.rsplit("/", 1)[1], cible.rsplit("/", 1)[1]
+        assert cible.startswith("02-ML-Cours/"), f"sous-repertoire deplace : {cle}"
+        assert base_cible.startswith("MLC-"), (
+            f"cible hors #27170 : {cle} -> {cible}")
+        assert base_cible == base_cle or base_cle.startswith("2."), (
+            f"renommage en desaccord avec #27170 : {cle} -> {cible}")
+    # le cas special 08d : la cible ne porte pas le segment parasite `Lean-`
+    # de l'ancienne forme MLPy-08d-Lean-Novikoff-Convergence-Lean.
+    assert migration.NOTEBOOK_MAP[
+        "02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb"] == \
+        "02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb"
+
+
 def test_balayage_ne_reecrit_pas_un_dossier_archive(monkeypatch):
     """Temoin negatif : le meme fichier hors `_archive/` EST balaye."""
     vivant = f"{migration.HUB_OLD}/03-Deep-Learning/3.9f-Pruning.ipynb"
