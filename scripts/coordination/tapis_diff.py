@@ -27,8 +27,7 @@ Le **perimetre** vit dans `coordination.tapis_perimetre`, la **preuve** (diff et
 
 **Quelles livraisons la preuve a le droit de lire (#24461, tranche 2)** : un
 `[DELIVERED]` **sans PR designee** (ou sans clause `paths:`) n'est lisible par
-aucun diff ; il ne leve donc pas la preuve de la livraison verifiable qui le
-precede, et une **revocation** desarme les livraisons qui la precedent.
+aucun diff ; une **revocation** desarme les livraisons qui la precedent.
 
 Aucune lecture n'est reecrite : la clause `paths:`, la PR designee et le matcher de chemins sont ceux de `scripts/check_lane_claim.py`, l'organe qui fait autorite sur les claims.
 
@@ -43,7 +42,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from coordination.tapis_lisibles import (lanes_sans_perimetre, ligne, perimetre,
                                          pr_designee, revocation, verifiables)
-from coordination import tapis_cumul, tapis_livree
+from coordination import tapis_cumul, tapis_joker, tapis_livree
 from coordination.tapis_cumul import A_VERIFIER, COUVRE, TRANCHE
 from coordination.tapis_marqueurs import evenements
 from coordination.tapis_perimetre import attribution, couvert_par, couverture
@@ -53,12 +52,14 @@ NOTE_INFO = ("[INFO] candidate-delivered : une route vers l'urne de cloture, "
              "pas une preuve -- c'est le diff de la PR qui decide")
 
 
-def verdict(ligne: str, preuve, attribution: list[str] | None = None) -> tuple[str, str]:
+def verdict(ligne: str, preuve, attribution: list[str] | None = None, suits=None) -> tuple[str, str]:
     """(verdict, detail) -- sans preuve, l'issue reste dans la rotation.
 
     `preuve` porte les fichiers modifies de la PR **et l'etat de la PR** (`Preuve`) ; une liste de fichiers seule est une preuve **incomplete**
     (etat inconnu), fail-CLOSED. `attribution` est le perimetre porte par l'issue : la livraison doit le couvrir ; inconnu (`None`) ou global (`[]`), le diff n'atteste qu'une **tranche**, l'issue reste dans la rotation.
+    `suivis` est la liste des fichiers suivis : elle dit ce qu'un **joker** designe (arbitrage du 30/12) ; `None` : la mesure est prise au depot.
     """
+    mesure = tapis_joker.suivis() if suits is None else suits
     pr = pr_designee(ligne)
     per = perimetre(ligne)
     if pr is None:
@@ -75,7 +76,7 @@ def verdict(ligne: str, preuve, attribution: list[str] | None = None) -> tuple[s
     if not p.integree:
         return A_VERIFIER, (f"PR #{pr} : fermee sans fusion -- la livraison n'a pas "
                             "eu lieu, l'issue reste dans la rotation")
-    couverts, partiels, manquants = couverture(list(p.fichiers), per)
+    couverts, partiels, manquants = couverture(list(p.fichiers), per, mesure)
     if manquants:
         return TRANCHE, f"PR #{pr} : diff partiel -- manque {', '.join(manquants)}"
     if partiels:
@@ -90,7 +91,7 @@ def verdict(ligne: str, preuve, attribution: list[str] | None = None) -> tuple[s
         return TRANCHE, (f"PR #{pr} : attribution globale (marqueur sans clause "
                          "`paths:`) -- le diff atteste une tranche, l'issue reste "
                          "dans la rotation")
-    etroits = [a for a in attribution if not couvert_par(a, per)]
+    etroits = [a for a in attribution if not couvert_par(a, per, mesure)]
     if etroits:
         return TRANCHE, (f"PR #{pr} : livraison complete mais perimetre plus etroit "
                          f"que l'issue -- manque {', '.join(etroits)}")
@@ -127,15 +128,16 @@ def decider(e, comments: list[dict], code: str | None, preuve) -> str | None:
     marque, num = ligne(ev), pr_designee(ligne(ev))
     marques = [ligne(x) for x in livres]
     attr = attribution(evts)
+    mesure = tapis_joker.suivis()
     preuve_recente = preuve(num)
-    etat, detail = verdict(marque, preuve_recente, attr)
+    etat, detail = verdict(marque, preuve_recente, attr, mesure)
     if code == "LIVREE" and len(marques) > 1 and etat != COUVRE:
         # Une PR recente non integree reste decisionnaire ; le cumul ne peut
         # pas la masquer. Si elle est integree mais ne couvre qu'une tranche,
         # l'union des livraisons integrees peut completer l'attribution.
         derniere = comme_preuve(preuve_recente) if preuve_recente is not None else None
         if derniere is not None and derniere.integree:
-            etat, detail = tapis_cumul.verdict_cumule(marques, preuve, attr)
+            etat, detail = tapis_cumul.verdict_cumule(marques, preuve, attr, mesure)
     # Un reste annonce par l'un des marqueurs degrade la livraison en tranche.
     restes = [r for r in (tapis_livree.reste_annonce(m) for m in marques) if r]
     if etat == COUVRE:

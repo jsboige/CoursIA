@@ -1068,7 +1068,8 @@ def test_tapis_rapide_ne_lance_aucun_processus():
                                               ("tapis_leger_texte_occupation.py", 33),
                                               ("tapis_blocs.py", 60),
                                               ("tapis_citations_merges.py", 60),
-                                              ("tapis_lisibles.py", 100)])
+                                              ("tapis_lisibles.py", 100),
+                                              ("tapis_joker.py", 80)])
 
 def test_plafonds_de_lignes(nom, plafond):
     texte = (COORD / nom).read_text(encoding="utf-8")

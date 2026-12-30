@@ -178,6 +178,11 @@ ORGANES = (
     "scripts/coordination/tapis_fenetre.py",
     "scripts/coordination/tapis_fil_complet.py",
     "scripts/coordination/tapis_hors_flotte.py",
+    # `tapis_joker.py` (la mesure d'un joker a un seul fichier suivi) entre
+    # dans le chemin du tirage avec sa premiere livraison : il pese sur la
+    # preuve par le diff, donc il doit correspondre a origin/main comme les
+    # autres modules du tirage.
+    "scripts/coordination/tapis_joker.py",
     "scripts/coordination/tapis_labels.py",
     "scripts/coordination/tapis_leger.py",
     "scripts/coordination/tapis_leger_fenetre.py",

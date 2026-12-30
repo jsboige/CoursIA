@@ -52,14 +52,17 @@ def _liste_prs(nums: list[int]) -> str:
     return " + ".join(f"#{n}" for n in nums)
 
 
-def verdict_cumule(marques: list[str], preuves, attribution: list[str] | None = None
-                   ) -> tuple[str, str]:
+def verdict_cumule(marques: list[str], preuves, attribution: list[str] | None = None,
+                   suits=None) -> tuple[str, str]:
     """(verdict, detail) -- la preuve **cumulee** de plusieurs livraisons.
 
     `marques` : les marqueurs de livraison lisibles, dans l'ordre du fil.
     `preuves` : la fonction qui rend la preuve d'une PR (fichiers + etat).
     `attribution` : le perimetre **attribue** de l'issue (`None` : inconnu,
     `[]` : global).
+    `suivis` : la liste des fichiers suivis (ce qu'un **joker** designe) ;
+    `None` : aucune mesure, donc aucun joker resolu. Le module reste **pur** :
+    la mesure vient de l'appelant.
     """
     nums = [pr_designee(m) for m in marques]
     per: list[str] = []
@@ -96,7 +99,7 @@ def verdict_cumule(marques: list[str], preuves, attribution: list[str] | None = 
                          "couvre pas l'attribution : l'issue reste dans la "
                          "rotation")
     nom = _liste_prs(retenues)
-    couverts, partiels, manquants = couverture(fichiers, per)
+    couverts, partiels, manquants = couverture(fichiers, per, suits)
     if manquants:
         return TRANCHE, (f"PR {nom} : diffs cumules partiels -- manque "
                          f"{', '.join(manquants)}")
@@ -114,7 +117,7 @@ def verdict_cumule(marques: list[str], preuves, attribution: list[str] | None = 
         return TRANCHE, (f"PR {nom} : attribution globale (marqueur sans clause "
                          "`paths:`) -- les diffs cumules attestent une tranche, "
                          "l'issue reste dans la rotation")
-    etroits = [a for a in attribution if not couvert_par(a, per)]
+    etroits = [a for a in attribution if not couvert_par(a, per, suits)]
     if etroits:
         return TRANCHE, (f"PR {nom} : livraison complete mais perimetre plus "
                          f"etroit que l'issue -- manque {', '.join(etroits)}")

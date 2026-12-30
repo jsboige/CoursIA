@@ -3,8 +3,7 @@
 
 Decision du coordinateur (21/12/2026, DM `ai01-c0391-sister-decisions`, issue
 #33309) : un marqueur de livraison qui porte une clause `paths:` et designe une
-PR **fusionnee** retire l'issue de la rotation, meme quand le claim d'origine
-portait un perimetre plus large ou global.
+PR **fusionnee** retire l'issue, meme quand le claim d'origine portait plus large.
 
 Le claim porte l'*intention* d'une lane, la livraison prouvee porte le
 *resultat* : la **fuite de rotation** mesuree sur quatre issues livrees et
@@ -42,7 +41,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from coordination import requalify_merged_exclusions, tapis_livree
+from coordination import requalify_merged_exclusions, tapis_joker, tapis_livree
 from coordination.tapis_lisibles import perimetre, pr_designee, revocation
 from coordination.tapis_marqueurs import OUVRE, claims_ouverts, evenements
 from coordination.tapis_perimetre import couvert_par, couverture
@@ -126,7 +125,7 @@ def _claim_en_vigueur(evts, lane: str | None, quand):
     return courant
 
 
-def _bloque(evts, preuve) -> str | None:
+def _bloque(evts, preuve, mesure) -> str | None:
     """La lane dont le claim vivant n'est pas arrive sur `main` : soit elle n'a
     **jamais livre** (#24461) ; soit son claim vivant est POSTERIEUR a sa
     derniere livraison et le diff de celle-ci ne couvre pas ce qu'il reclame
@@ -141,7 +140,7 @@ def _bloque(evts, preuve) -> str | None:
         p = comme_preuve(preuve(pr))
         reclame = perimetre(f"[{claim.marque}] {claim.reste}")
         couvre = reclame and fusionnee(p) and all(
-            couvert_par(a, list(p.fichiers)) for a in reclame)
+            couvert_par(a, list(p.fichiers), mesure) for a in reclame)
         if claim.quand > dernier.quand and not couvre:
             return lane
     return None
@@ -158,7 +157,8 @@ def retrait(comments: list[dict], preuve) -> str | None:
     evts = evenements(comments)
     if not evts or preuve is None:
         return None
-    if _bloque(evts, preuve):
+    mesure = tapis_joker.suivis()
+    if _bloque(evts, preuve, mesure):
         return None
     derniere = _derniere_livraison(comments)
     if derniere is not None:
@@ -175,13 +175,13 @@ def retrait(comments: list[dict], preuve) -> str | None:
     p = comme_preuve(preuve(pr))
     if not p.etat_known or not fusionnee(p):
         return None
-    couverts, partiels, manquants = couverture(list(p.fichiers), chemins)
+    couverts, partiels, manquants = couverture(list(p.fichiers), chemins, mesure)
     if manquants or partiels:
         return None
     claim = _claim_en_vigueur(evts, ev.lane, ev.quand)
     if claim is not None:
         reclame = perimetre(f"[{claim.marque}] {claim.reste}")
-        if reclame and not all(couvert_par(a, chemins) for a in reclame):
+        if reclame and not all(couvert_par(a, chemins, mesure) for a in reclame):
             return None
     motif = (f"livraison prouvee : PR #{pr} est fusionnee et son diff couvre "
              f"le perimetre declare ({len(couverts)} chemin(s)) -- l'issue "
