@@ -72,8 +72,8 @@
             "exercices": 3,
             "cellules_code": 12,
             "cellules_md": 34,
-            "prose_chars": 19542,
-            "densite": 1628,
+            "prose_chars": 19575,
+            "densite": 1631,
             "densite_plancher": 1200,
             "kernel": "coursia-ml-training",
             "exigences": {
@@ -98,8 +98,8 @@
             "exercices": 3,
             "cellules_code": 12,
             "cellules_md": 34,
-            "prose_chars": 20423,
-            "densite": 1701,
+            "prose_chars": 20456,
+            "densite": 1704,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -111,7 +111,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-03-HMM-Viterbi-Python.ipynb",
           "difficulte": "D3",
           "recherche": "R2",
           "criteres": {
@@ -124,8 +124,8 @@
             "exercices": 3,
             "cellules_code": 19,
             "cellules_md": 33,
-            "prose_chars": 36600,
-            "densite": 1926,
+            "prose_chars": 36615,
+            "densite": 1927,
             "densite_plancher": 1200,
             "kernel": "Python 3 (ipykernel)",
             "exigences": {
@@ -137,7 +137,7 @@
           }
         },
         {
-          "path": "MyIA.AI.Notebooks/NLP/03-HMM-Viterbi-CSharp.ipynb",
+          "path": "MyIA.AI.Notebooks/NLP/NLP-03-HMM-Viterbi-CSharp.ipynb",
           "difficulte": "D3",
           "recherche": "R2",
           "criteres": {
@@ -150,8 +150,8 @@
             "exercices": 3,
             "cellules_code": 16,
             "cellules_md": 30,
-            "prose_chars": 30311,
-            "densite": 1894,
+            "prose_chars": 30322,
+            "densite": 1895,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -176,7 +176,7 @@
             "exercices": 3,
             "cellules_code": 17,
             "cellules_md": 32,
-            "prose_chars": 29993,
+            "prose_chars": 30004,
             "densite": 1764,
             "densite_plancher": 1200,
             "kernel": "Python 3 (coursia-ml-training)",
@@ -202,8 +202,8 @@
             "exercices": 3,
             "cellules_code": 17,
             "cellules_md": 33,
-            "prose_chars": 30123,
-            "densite": 1771,
+            "prose_chars": 30134,
+            "densite": 1772,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
             "exigences": {
@@ -228,8 +228,8 @@
             "exercices": 3,
             "cellules_code": 19,
             "cellules_md": 34,
-            "prose_chars": 41754,
-            "densite": 2197,
+            "prose_chars": 41776,
+            "densite": 2198,
             "densite_plancher": 1200,
             "kernel": "Python 3 (ipykernel)",
             "exigences": {
@@ -280,8 +280,8 @@
             "exercices": 3,
             "cellules_code": 14,
             "cellules_md": 20,
-            "prose_chars": 19887,
-            "densite": 1420,
+            "prose_chars": 20106,
+            "densite": 1436,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -319,6 +319,32 @@
           }
         },
         {
+          "path": "MyIA.AI.Notebooks/NLP/NLP-06-Recherche-Information-TFIDF-BM25-Rust.ipynb",
+          "difficulte": "D2",
+          "recherche": "R1",
+          "criteres": {
+            "prerequis": 1,
+            "outillage": 1,
+            "autonomie": 2
+          },
+          "justification": "Le corpus de huit documents est écrit dans le carnet ; fréquence documentaire, TF-IDF, BM25 et Recall@k y sont définis avant d'être employés, et seule la pratique du langage Rust est supposée (P1). Les tables, les classements, les scores et la figure SVG sortent de la bibliothèque standard seule, sans crate tierce : l'en-tête le déclare (O1). Les trois exercices demandent mon_idf, bm25_term et mon_recall, trois fonctions courtes dont la formule est donnée et dont le résultat se contrôle sur un cas chiffré : idf de « note » nul, contribution nulle sur tout document, rappel de 2/3 (A2). La section 5 balaie les 231 requêtes d'un ou deux termes et compte où les classements divergent (56 pour BM25 contre TF-IDF, 108 pour TF-IDF contre le comptage brut) : c'est un instrument réutilisable, mais les formules annoncent ces divergences et le carnet dit qu'il ne tranche pas lequel gagne (R1).",
+          "mesures": {
+            "exercices": 3,
+            "cellules_code": 14,
+            "cellules_md": 20,
+            "prose_chars": 21511,
+            "densite": 1536,
+            "densite_plancher": 1200,
+            "kernel": "Rust",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
           "path": "MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Python.ipynb",
           "difficulte": "D2",
           "recherche": "R1",
@@ -332,8 +358,8 @@
             "exercices": 3,
             "cellules_code": 11,
             "cellules_md": 11,
-            "prose_chars": 15620,
-            "densite": 1420,
+            "prose_chars": 15839,
+            "densite": 1439,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -362,6 +388,32 @@
             "densite": 1289,
             "densite_plancher": 1200,
             "kernel": ".NET (C#)",
+            "exigences": {
+              "api": false,
+              "gpu": false,
+              "cloud": false,
+              "wsl": false
+            }
+          }
+        },
+        {
+          "path": "MyIA.AI.Notebooks/NLP/NLP-07-Vecteurs-de-Mots-Coocc-PPMI-SVD-Rust.ipynb",
+          "difficulte": "D2",
+          "recherche": "R1",
+          "criteres": {
+            "prerequis": 2,
+            "outillage": 1,
+            "autonomie": 2
+          },
+          "justification": "L'en-tête demande le logarithme et des notions de matrice ; la décomposition en valeurs singulières et le cosinus relèvent de l'algèbre linéaire de licence (P2). La SVD est écrite dans le carnet, par rotations de Jacobi sur les colonnes, avec la bibliothèque standard seule : aucune crate n'est à installer ni à configurer (O1). Les exercices demandent mon_coo, mon_ppmi et plus_proche, trois fonctions courtes à partir de tables et de formules déjà posées, vérifiées sur les valeurs affichées ; la SVD, elle, est fournie (A2). La section 5 compare l'écart congénère / autre domaine sous quatre représentations, dont une SVD sans centrage qui sert de témoin : la mesure est réutilisable sur un autre corpus, et le carnet limite ses conclusions aux trois paires et aux treize phrases retenues, sans poser de question ouverte (R1).",
+          "mesures": {
+            "exercices": 3,
+            "cellules_code": 11,
+            "cellules_md": 11,
+            "prose_chars": 15898,
+            "densite": 1445,
+            "densite_plancher": 1200,
+            "kernel": "Rust",
             "exigences": {
               "api": false,
               "gpu": false,
