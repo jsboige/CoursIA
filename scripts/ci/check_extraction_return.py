@@ -76,13 +76,13 @@ EXTRACTION_RE = re.compile(
 # negation (« ne rend pas a l'amont », « ne rend rien de plus ») ne doit
 # veto que la declaration, jamais une vraie section de retour.
 POSITIVE_RETOUR_RE = re.compile(
-    r"(rend(?:u|ue|ant)?\s+a\s+l[' ]amont|retour\s+a\s+l[' ]amont|"
+    r"(rend(?:u|ue|ant)?\s+[aà]\s+l['’ ]amont|retour\s+[aà]\s+l['’ ]amont|"
     r"ce\s+que\s+cette\s+extraction\s+rend)",
     re.IGNORECASE,
 )
 NE_REND_RIEN_RE = re.compile(r"ne\s+rend\s+rien(?!\s+de\s+plus)", re.IGNORECASE)
 NON_RETOUR_RE = re.compile(
-    r"(ne\s+rend\s+(?:pas\s+)?a\s+l[' ]amont|ne\s+rend\s+rien\s+de\s+plus)",
+    r"(ne\s+rend\s+(?:pas\s+)?[aà]\s+l['’ ]amont|ne\s+rend\s+rien\s+de\s+plus)",
     re.IGNORECASE,
 )
 

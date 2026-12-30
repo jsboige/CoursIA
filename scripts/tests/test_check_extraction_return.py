@@ -103,6 +103,28 @@ def test_ne_rend_pas_a_l_amont_est_un_constat():
     assert verdict == "MANQUANT"
 
 
+def test_retour_accentue_et_apostrophe_typographique_conforme():
+    """« Retour à l’amont » (accent + apostrophe typographique U+2019)
+    est une section de retour."""
+    verdict, _ = organ.classify(
+        "Extraction d’une carte Argumentum vers CoursIA.\n\n"
+        "## Retour à l’amont\n\n"
+        "Une fiche de retour est ouverte dans Argumentum.\n",
+        [SUB_PATH],
+    )
+    assert verdict == "CONFORME"
+
+
+def test_ne_rend_pas_a_l_amont_accentue_est_un_constat():
+    """« ne rend pas à l’amont » reste une negation, pas un retour."""
+    verdict, _ = organ.classify(
+        "Extraction d’une carte Argumentum vers CoursIA ; cette extraction "
+        "ne rend pas à l’amont.\n",
+        [SUB_PATH],
+    )
+    assert verdict == "MANQUANT"
+
+
 def test_ne_rend_rien_de_plus_est_un_constat():
     """« ne rend rien de plus » ne doit pas matcher « ne rend rien »."""
     verdict, _ = organ.classify(
