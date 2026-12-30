@@ -61,7 +61,7 @@ Le compagnon C# utilise .NET Interactive `.net-csharp`, .NET 9 et la BCL. Les li
 
 ### Autour de 03 — LZMA et LZMA2 (Recherche)
 
-[03b — LZMA et LZMA2 : un codeur à portée guidé par un modèle](Compression-03b-LZMA-LZMA2-Python.ipynb) prolonge le 03 en remplaçant les champs de largeur fixe par un codeur à portée et des compteurs de probabilité, comme dans un codec réel. Le carnet réécrit depuis la spécification le codeur à portée, les arbres de longueur et de distance, les répétitions, la machine à 12 états puis l'encapsulation LZMA2 en chunks ; il vérifie l'aller-retour octet pour octet contre la bibliothèque `lzma` de Python et mesure sur un extrait du Horla ce que chaque ingrédient apporte.
+[03b — LZMA et LZMA2 : un codeur à portée guidé par un modèle](Compression-03b-LZMA-LZMA2-Python.ipynb) · [jumeau C#](Compression-03b-LZMA-LZMA2-CSharp.ipynb) prolonge le 03 en remplaçant les champs de largeur fixe par un codeur à portée et des compteurs de probabilité, comme dans un codec réel. Le carnet réécrit depuis la spécification le codeur à portée, les arbres de longueur et de distance, les répétitions, la machine à 12 états puis l'encapsulation LZMA2 en chunks ; il vérifie l'aller-retour octet pour octet contre la bibliothèque `lzma` de Python et mesure sur un extrait du Horla ce que chaque ingrédient apporte.
 
 ### Autour de 03 — DEFLATE, zlib et gzip sous Lean (Recherche)
 
