@@ -1,0 +1,3481 @@
+[
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\IIT-1-IntroToPyPhi.ipynb",
+    "total_findings": 1,
+    "n_prose_numbers": 82,
+    "n_output_numbers": 187,
+    "n_markdown_cells": 24,
+    "n_code_cells": 15,
+    "findings": [
+      {
+        "cell_index": 19,
+        "category": "MISSING_FROM_PROSE_ENUMERATION",
+        "prose_number": 2.0,
+        "closest_output_number": 1.0,
+        "prose_text": "### Exercice 1 : Phi d'un sous-système partiel"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\IIT-2-AdvancedTopics.ipynb",
+    "total_findings": 2,
+    "n_prose_numbers": 96,
+    "n_output_numbers": 257,
+    "n_markdown_cells": 21,
+    "n_code_cells": 19,
+    "findings": [
+      {
+        "cell_index": 33,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 86.0,
+        "closest_output_number": null,
+        "prose_text": "### 7.2. Implications pour la recherche en neuroscience"
+      },
+      {
+        "cell_index": 38,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 120.0,
+        "closest_output_number": null,
+        "prose_text": "### 8.2. Limites et debats"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\IIT-3-CoarseGrainingMacroPhi.ipynb",
+    "total_findings": 6,
+    "n_prose_numbers": 57,
+    "n_output_numbers": 24,
+    "n_markdown_cells": 14,
+    "n_code_cells": 8,
+    "findings": [
+      {
+        "cell_index": 16,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.1,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 2 : énumérer les regroupements d'un réseau à 4 nœuds"
+      },
+      {
+        "cell_index": 16,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 2.3,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 2 : énumérer les regroupements d'un réseau à 4 nœuds"
+      },
+      {
+        "cell_index": 16,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.1,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 2 : énumérer les regroupements d'un réseau à 4 nœuds"
+      },
+      {
+        "cell_index": 16,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 2.3,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 2 : énumérer les regroupements d'un réseau à 4 nœuds"
+      },
+      {
+        "cell_index": 16,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.1,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 2 : énumérer les regroupements d'un réseau à 4 nœuds"
+      },
+      {
+        "cell_index": 16,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 2.3,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 2 : énumérer les regroupements d'un réseau à 4 nœuds"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-1-PhiTrajectories.ipynb",
+    "total_findings": 21,
+    "n_prose_numbers": 49,
+    "n_output_numbers": 154,
+    "n_markdown_cells": 15,
+    "n_code_cells": 10,
+    "findings": [
+      {
+        "cell_index": 9,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 100.0,
+        "closest_output_number": null,
+        "prose_text": "**Lecture.** Les deux paysages sont radicalement différents :"
+      },
+      {
+        "cell_index": 9,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 101.0,
+        "closest_output_number": null,
+        "prose_text": "**Lecture.** Les deux paysages sont radicalement différents :"
+      },
+      {
+        "cell_index": 13,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 3.0,
+        "closest_output_number": null,
+        "prose_text": "**Lecture.** Le résultat le plus parlant concerne l'**attracteur** du reseau"
+      },
+      {
+        "cell_index": 13,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 31.0,
+        "closest_output_number": null,
+        "prose_text": "**Lecture.** Le résultat le plus parlant concerne l'**attracteur** du reseau"
+      },
+      {
+        "cell_index": 13,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 19.0,
+        "closest_output_number": null,
+        "prose_text": "**Lecture.** Le résultat le plus parlant concerne l'**attracteur** du reseau"
+      },
+      {
+        "cell_index": 13,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 19.0,
+        "closest_output_number": null,
+        "prose_text": "**Lecture.** Le résultat le plus parlant concerne l'**attracteur** du reseau"
+      },
+      {
+        "cell_index": 13,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 31.0,
+        "closest_output_number": null,
+        "prose_text": "**Lecture.** Le résultat le plus parlant concerne l'**attracteur** du reseau"
+      },
+      {
+        "cell_index": 13,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 100.0,
+        "closest_output_number": null,
+        "prose_text": "**Lecture.** Le résultat le plus parlant concerne l'**attracteur** du reseau"
+      },
+      {
+        "cell_index": 16,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 110.0,
+        "closest_output_number": null,
+        "prose_text": "**Lecture.** Les **trois** perturbations 1-bit possibles depuis l'etat `110`"
+      },
+      {
+        "cell_index": 16,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 100.0,
+        "closest_output_number": null,
+        "prose_text": "**Lecture.** Les **trois** perturbations 1-bit possibles depuis l'etat `110`"
+      },
+      {
+        "cell_index": 16,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 110.0,
+        "closest_output_number": null,
+        "prose_text": "**Lecture.** Les **trois** perturbations 1-bit possibles depuis l'etat `110`"
+      },
+      {
+        "cell_index": 16,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "**Lecture.** Les **trois** perturbations 1-bit possibles depuis l'etat `110`"
+      },
+      {
+        "cell_index": 24,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 3.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 24,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 3.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 24,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 3.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 24,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 24,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 6.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 24,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 3.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 24,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 3.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 24,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 3.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 24,
+        "category": "MISSING_FROM_PROSE_ENUMERATION",
+        "prose_number": 3.0,
+        "closest_output_number": 14.0,
+        "prose_text": "## Conclusion"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-10-CatastropheGrammar.ipynb",
+    "total_findings": 12,
+    "n_prose_numbers": 97,
+    "n_output_numbers": 84,
+    "n_markdown_cells": 12,
+    "n_code_cells": 9,
+    "findings": [
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 8.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-10 — Grammaire des catastrophes : *l'obstacle qui engendre les formes, le verbe qui les fait basculer*"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 8.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-10 — Grammaire des catastrophes : *l'obstacle qui engendre les formes, le verbe qui les fait basculer*"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 9.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-10 — Grammaire des catastrophes : *l'obstacle qui engendre les formes, le verbe qui les fait basculer*"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 9.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-10 — Grammaire des catastrophes : *l'obstacle qui engendre les formes, le verbe qui les fait basculer*"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 35.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-10 — Grammaire des catastrophes : *l'obstacle qui engendre les formes, le verbe qui les fait basculer*"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 52.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-10 — Grammaire des catastrophes : *l'obstacle qui engendre les formes, le verbe qui les fait basculer*"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 38.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-10 — Grammaire des catastrophes : *l'obstacle qui engendre les formes, le verbe qui les fait basculer*"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 42.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-10 — Grammaire des catastrophes : *l'obstacle qui engendre les formes, le verbe qui les fait basculer*"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 50.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-10 — Grammaire des catastrophes : *l'obstacle qui engendre les formes, le verbe qui les fait basculer*"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 51.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-10 — Grammaire des catastrophes : *l'obstacle qui engendre les formes, le verbe qui les fait basculer*"
+      },
+      {
+        "cell_index": 2,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 8.0,
+        "closest_output_number": null,
+        "prose_text": "## 1. La fronce : le squelette mesure"
+      },
+      {
+        "cell_index": 20,
+        "category": "MISSING_FROM_PROSE_ENUMERATION",
+        "prose_number": 5.0,
+        "closest_output_number": -1.0,
+        "prose_text": "## Conclusion — la grammaire tenue par la mesure"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-11-CausalAgencyProfiles.ipynb",
+    "total_findings": 49,
+    "n_prose_numbers": 134,
+    "n_output_numbers": 90,
+    "n_markdown_cells": 15,
+    "n_code_cells": 11,
+    "findings": [
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 9.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-11 — Profils d'agence causale : à quelle échelle l'agence est-elle la plus lisible ?"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 11.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-11 — Profils d'agence causale : à quelle échelle l'agence est-elle la plus lisible ?"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-11 — Profils d'agence causale : à quelle échelle l'agence est-elle la plus lisible ?"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 6.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-11 — Profils d'agence causale : à quelle échelle l'agence est-elle la plus lisible ?"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 11.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-11 — Profils d'agence causale : à quelle échelle l'agence est-elle la plus lisible ?"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 9.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-11 — Profils d'agence causale : à quelle échelle l'agence est-elle la plus lisible ?"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 9.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-11 — Profils d'agence causale : à quelle échelle l'agence est-elle la plus lisible ?"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-11 — Profils d'agence causale : à quelle échelle l'agence est-elle la plus lisible ?"
+      },
+      {
+        "cell_index": 2,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 9.0,
+        "closest_output_number": null,
+        "prose_text": "## 1. Le substrat et l'intervention `do(ablation)`"
+      },
+      {
+        "cell_index": 2,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.0367,
+        "closest_output_number": null,
+        "prose_text": "## 1. Le substrat et l'intervention `do(ablation)`"
+      },
+      {
+        "cell_index": 2,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.0649,
+        "closest_output_number": null,
+        "prose_text": "## 1. Le substrat et l'intervention `do(ablation)`"
+      },
+      {
+        "cell_index": 2,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 96.0,
+        "closest_output_number": null,
+        "prose_text": "## 1. Le substrat et l'intervention `do(ablation)`"
+      },
+      {
+        "cell_index": 2,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 96.0,
+        "closest_output_number": null,
+        "prose_text": "## 1. Le substrat et l'intervention `do(ablation)`"
+      },
+      {
+        "cell_index": 2,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 9.0,
+        "closest_output_number": null,
+        "prose_text": "## 1. Le substrat et l'intervention `do(ablation)`"
+      },
+      {
+        "cell_index": 4,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 96.0,
+        "closest_output_number": null,
+        "prose_text": "## 2. Les échelles de mesure : le coarse-graining spatial"
+      },
+      {
+        "cell_index": 4,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 96.0,
+        "closest_output_number": null,
+        "prose_text": "## 2. Les échelles de mesure : le coarse-graining spatial"
+      },
+      {
+        "cell_index": 4,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 96.0,
+        "closest_output_number": null,
+        "prose_text": "## 2. Les échelles de mesure : le coarse-graining spatial"
+      },
+      {
+        "cell_index": 4,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 96.0,
+        "closest_output_number": null,
+        "prose_text": "## 2. Les échelles de mesure : le coarse-graining spatial"
+      },
+      {
+        "cell_index": 4,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 24.0,
+        "closest_output_number": null,
+        "prose_text": "## 2. Les échelles de mesure : le coarse-graining spatial"
+      },
+      {
+        "cell_index": 4,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 24.0,
+        "closest_output_number": null,
+        "prose_text": "## 2. Les échelles de mesure : le coarse-graining spatial"
+      },
+      {
+        "cell_index": 4,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 576.0,
+        "closest_output_number": null,
+        "prose_text": "## 2. Les échelles de mesure : le coarse-graining spatial"
+      },
+      {
+        "cell_index": 4,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "## 2. Les échelles de mesure : le coarse-graining spatial"
+      },
+      {
+        "cell_index": 4,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "## 2. Les échelles de mesure : le coarse-graining spatial"
+      },
+      {
+        "cell_index": 4,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 144.0,
+        "closest_output_number": null,
+        "prose_text": "## 2. Les échelles de mesure : le coarse-graining spatial"
+      },
+      {
+        "cell_index": 4,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 6.0,
+        "closest_output_number": null,
+        "prose_text": "## 2. Les échelles de mesure : le coarse-graining spatial"
+      },
+      {
+        "cell_index": 4,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 6.0,
+        "closest_output_number": null,
+        "prose_text": "## 2. Les échelles de mesure : le coarse-graining spatial"
+      },
+      {
+        "cell_index": 4,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 36.0,
+        "closest_output_number": null,
+        "prose_text": "## 2. Les échelles de mesure : le coarse-graining spatial"
+      },
+      {
+        "cell_index": 4,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 9.0,
+        "closest_output_number": null,
+        "prose_text": "## 2. Les échelles de mesure : le coarse-graining spatial"
+      },
+      {
+        "cell_index": 6,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 9.0,
+        "closest_output_number": null,
+        "prose_text": "## 3. Gate 1 — les courbes d'agence selon l'échelle"
+      },
+      {
+        "cell_index": 18,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 6.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 — Une cinquième échelle"
+      },
+      {
+        "cell_index": 18,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 — Une cinquième échelle"
+      },
+      {
+        "cell_index": 18,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 96.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 — Une cinquième échelle"
+      },
+      {
+        "cell_index": 18,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 96.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 — Une cinquième échelle"
+      },
+      {
+        "cell_index": 18,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 6.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 — Une cinquième échelle"
+      },
+      {
+        "cell_index": 18,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 96.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 — Une cinquième échelle"
+      },
+      {
+        "cell_index": 18,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 — Une cinquième échelle"
+      },
+      {
+        "cell_index": 18,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 — Une cinquième échelle"
+      },
+      {
+        "cell_index": 22,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.0367,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 3 — Changer de régime morphologique"
+      },
+      {
+        "cell_index": 22,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.0649,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 3 — Changer de régime morphologique"
+      },
+      {
+        "cell_index": 22,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.06,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 3 — Changer de régime morphologique"
+      },
+      {
+        "cell_index": 22,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.06,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 3 — Changer de régime morphologique"
+      },
+      {
+        "cell_index": 24,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 9.0,
+        "closest_output_number": null,
+        "prose_text": "## Bilan — ICT-11 : l'agence causale est régime-dépendante, pas un scalaire absolu"
+      },
+      {
+        "cell_index": 24,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 9.0,
+        "closest_output_number": null,
+        "prose_text": "## Bilan — ICT-11 : l'agence causale est régime-dépendante, pas un scalaire absolu"
+      },
+      {
+        "cell_index": 24,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 11.0,
+        "closest_output_number": null,
+        "prose_text": "## Bilan — ICT-11 : l'agence causale est régime-dépendante, pas un scalaire absolu"
+      },
+      {
+        "cell_index": 24,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "## Bilan — ICT-11 : l'agence causale est régime-dépendante, pas un scalaire absolu"
+      },
+      {
+        "cell_index": 24,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 13.0,
+        "closest_output_number": null,
+        "prose_text": "## Bilan — ICT-11 : l'agence causale est régime-dépendante, pas un scalaire absolu"
+      },
+      {
+        "cell_index": 25,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 11.0,
+        "closest_output_number": null,
+        "prose_text": "---"
+      },
+      {
+        "cell_index": 25,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "---"
+      },
+      {
+        "cell_index": 25,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 13.0,
+        "closest_output_number": null,
+        "prose_text": "---"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-12-ValenceFieldsAndAnimats.ipynb",
+    "total_findings": 0,
+    "n_prose_numbers": 39,
+    "n_output_numbers": 46,
+    "n_markdown_cells": 13,
+    "n_code_cells": 11,
+    "findings": [],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-12b-LearnedValence.ipynb",
+    "total_findings": 6,
+    "n_prose_numbers": 15,
+    "n_output_numbers": 22,
+    "n_markdown_cells": 9,
+    "n_code_cells": 8,
+    "findings": [
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-12b — Valence APPRISE, transferable, reversible : l'expérience manquante (#7740)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-12b — Valence APPRISE, transferable, reversible : l'expérience manquante (#7740)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-12b — Valence APPRISE, transferable, reversible : l'expérience manquante (#7740)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-12b — Valence APPRISE, transferable, reversible : l'expérience manquante (#7740)"
+      },
+      {
+        "cell_index": 12,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.5,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 2 — Seuil de taux d'apprentissage"
+      },
+      {
+        "cell_index": 16,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-12c-PregnanceAnimat.ipynb",
+    "total_findings": 14,
+    "n_prose_numbers": 37,
+    "n_output_numbers": 50,
+    "n_markdown_cells": 16,
+    "n_code_cells": 12,
+    "findings": [
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-12c — Animat prégnance/valence incarné : la dissociation $\\hat p$ / $\\pi$ (#7740)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-12c — Animat prégnance/valence incarné : la dissociation $\\hat p$ / $\\pi$ (#7740)"
+      },
+      {
+        "cell_index": 2,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "## 1. L'animat — un corps, un modèle $\\hat p$, une valence $\\pi$, une faim"
+      },
+      {
+        "cell_index": 19,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 4.0,
+        "closest_output_number": null,
+        "prose_text": "### 7.3 Synthèse — $\\hat q$ n'est pas un scalaire"
+      },
+      {
+        "cell_index": 19,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "### 7.3 Synthèse — $\\hat q$ n'est pas un scalaire"
+      },
+      {
+        "cell_index": 19,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 4.0,
+        "closest_output_number": null,
+        "prose_text": "### 7.3 Synthèse — $\\hat q$ n'est pas un scalaire"
+      },
+      {
+        "cell_index": 23,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 2 — Sensibilité au drive `hunger`"
+      },
+      {
+        "cell_index": 27,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 4.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 27,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 27,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 4.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 27,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 27,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 7.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 27,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 27,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-12d-InhibitedActionAnimat.ipynb",
+    "total_findings": 23,
+    "n_prose_numbers": 34,
+    "n_output_numbers": 53,
+    "n_markdown_cells": 9,
+    "n_code_cells": 8,
+    "findings": [
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 30.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-12d — Animat inhibé (Laborit) : contrôlabilité, rigidification, dette d'irréversibilité (#7741)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 30.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-12d — Animat inhibé (Laborit) : contrôlabilité, rigidification, dette d'irréversibilité (#7741)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 7.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-12d — Animat inhibé (Laborit) : contrôlabilité, rigidification, dette d'irréversibilité (#7741)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-12d — Animat inhibé (Laborit) : contrôlabilité, rigidification, dette d'irréversibilité (#7741)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-12d — Animat inhibé (Laborit) : contrôlabilité, rigidification, dette d'irréversibilité (#7741)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 7.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-12d — Animat inhibé (Laborit) : contrôlabilité, rigidification, dette d'irréversibilité (#7741)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 30.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-12d — Animat inhibé (Laborit) : contrôlabilité, rigidification, dette d'irréversibilité (#7741)"
+      },
+      {
+        "cell_index": 4,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.5,
+        "closest_output_number": null,
+        "prose_text": "## 2. Détection : l'animat « apprend » qu'il ne contrôle plus"
+      },
+      {
+        "cell_index": 10,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "## 5. Le pont $I(R)$ : la dette d'irréversibilité échappe à l'action"
+      },
+      {
+        "cell_index": 10,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "## 5. Le pont $I(R)$ : la dette d'irréversibilité échappe à l'action"
+      },
+      {
+        "cell_index": 12,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 4.0,
+        "closest_output_number": null,
+        "prose_text": "## 6. Synthèse — la factorisation 4-objets et le seuil de bascule"
+      },
+      {
+        "cell_index": 12,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 7.0,
+        "closest_output_number": null,
+        "prose_text": "## 6. Synthèse — la factorisation 4-objets et le seuil de bascule"
+      },
+      {
+        "cell_index": 12,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 30.0,
+        "closest_output_number": null,
+        "prose_text": "## 6. Synthèse — la factorisation 4-objets et le seuil de bascule"
+      },
+      {
+        "cell_index": 14,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 600.0,
+        "closest_output_number": null,
+        "prose_text": "## 7. Exercices"
+      },
+      {
+        "cell_index": 16,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 4.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 16,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 7.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 16,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 30.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 16,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 30.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 16,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 756.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 16,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 761.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 16,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 7.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 16,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 20.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 16,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-13-AxelrodStrategicMorphodynamics.ipynb",
+    "total_findings": 3,
+    "n_prose_numbers": 64,
+    "n_output_numbers": 43,
+    "n_markdown_cells": 14,
+    "n_code_cells": 13,
+    "findings": [
+      {
+        "cell_index": 4,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 200.0,
+        "closest_output_number": null,
+        "prose_text": "## 2. Gate 1 — tournoi round-robin (Axelrod reproduit, simule)"
+      },
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "## 4. Gate 3 — régime-dépendance : effondrement sous bruit"
+      },
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "## 4. Gate 3 — régime-dépendance : effondrement sous bruit"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-14-FreeEnergySurprise.ipynb",
+    "total_findings": 18,
+    "n_prose_numbers": 74,
+    "n_output_numbers": 29,
+    "n_markdown_cells": 13,
+    "n_code_cells": 8,
+    "findings": [
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "## Rappel ICT-10 et position de la strate 4"
+      },
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "## Rappel ICT-10 et position de la strate 4"
+      },
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "## Rappel ICT-10 et position de la strate 4"
+      },
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "## Rappel ICT-10 et position de la strate 4"
+      },
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 4.0,
+        "closest_output_number": null,
+        "prose_text": "## Rappel ICT-10 et position de la strate 4"
+      },
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 4.0,
+        "closest_output_number": null,
+        "prose_text": "## Rappel ICT-10 et position de la strate 4"
+      },
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 14.0,
+        "closest_output_number": null,
+        "prose_text": "## Rappel ICT-10 et position de la strate 4"
+      },
+      {
+        "cell_index": 9,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "### Gate 2 — verdict : avantage régime-dépendant"
+      },
+      {
+        "cell_index": 9,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 4.0,
+        "closest_output_number": null,
+        "prose_text": "### Gate 2 — verdict : avantage régime-dépendant"
+      },
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 8.0,
+        "closest_output_number": null,
+        "prose_text": "### Gate 3 — verdict : la surprise est une coordonnée de la catastrophe"
+      },
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "### Gate 3 — verdict : la surprise est une coordonnée de la catastrophe"
+      },
+      {
+        "cell_index": 20,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 4.0,
+        "closest_output_number": null,
+        "prose_text": "## Bilan — ICT-14 : l'énergie libre comme troisième jambe du représentant interne"
+      },
+      {
+        "cell_index": 20,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "## Bilan — ICT-14 : l'énergie libre comme troisième jambe du représentant interne"
+      },
+      {
+        "cell_index": 20,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "## Bilan — ICT-14 : l'énergie libre comme troisième jambe du représentant interne"
+      },
+      {
+        "cell_index": 20,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 14.0,
+        "closest_output_number": null,
+        "prose_text": "## Bilan — ICT-14 : l'énergie libre comme troisième jambe du représentant interne"
+      },
+      {
+        "cell_index": 20,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 4.0,
+        "closest_output_number": null,
+        "prose_text": "## Bilan — ICT-14 : l'énergie libre comme troisième jambe du représentant interne"
+      },
+      {
+        "cell_index": 20,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 17.0,
+        "closest_output_number": null,
+        "prose_text": "## Bilan — ICT-14 : l'énergie libre comme troisième jambe du représentant interne"
+      },
+      {
+        "cell_index": 20,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 4.0,
+        "closest_output_number": null,
+        "prose_text": "## Bilan — ICT-14 : l'énergie libre comme troisième jambe du représentant interne"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-14b-ActiveInferenceEFE.ipynb",
+    "total_findings": 11,
+    "n_prose_numbers": 31,
+    "n_output_numbers": 60,
+    "n_markdown_cells": 11,
+    "n_code_cells": 10,
+    "findings": [
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 4.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-14b — Inférence active : l'expected free energy pilote l'action"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 8.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-14b — Inférence active : l'expected free energy pilote l'action"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 6.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-14b — Inférence active : l'expected free energy pilote l'action"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 14.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-14b — Inférence active : l'expected free energy pilote l'action"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 14.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-14b — Inférence active : l'expected free energy pilote l'action"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 14.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-14b — Inférence active : l'expected free energy pilote l'action"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 4.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-14b — Inférence active : l'expected free energy pilote l'action"
+      },
+      {
+        "cell_index": 5,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 4.0,
+        "closest_output_number": null,
+        "prose_text": "## Prédiction pré-enregistrée (AVANT exécution)"
+      },
+      {
+        "cell_index": 20,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 4.0,
+        "closest_output_number": null,
+        "prose_text": "## Bilan — ICT-14b : l'EFE comme mécanisme prospectif de l'action"
+      },
+      {
+        "cell_index": 20,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "## Bilan — ICT-14b : l'EFE comme mécanisme prospectif de l'action"
+      },
+      {
+        "cell_index": 20,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 14.0,
+        "closest_output_number": null,
+        "prose_text": "## Bilan — ICT-14b : l'EFE comme mécanisme prospectif de l'action"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-15-IntegratedComplexity.ipynb",
+    "total_findings": 9,
+    "n_prose_numbers": 44,
+    "n_output_numbers": 53,
+    "n_markdown_cells": 16,
+    "n_code_cells": 8,
+    "findings": [
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.5,
+        "closest_output_number": null,
+        "prose_text": "## Position strate 4"
+      },
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 9.0,
+        "closest_output_number": null,
+        "prose_text": "## Position strate 4"
+      },
+      {
+        "cell_index": 14,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 16.0,
+        "closest_output_number": null,
+        "prose_text": "C'est la différence entre une théorie *affirmée* (la discussion fondatrice) et une théorie *testable* (ce que la série a"
+      },
+      {
+        "cell_index": 14,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 17.0,
+        "closest_output_number": null,
+        "prose_text": "C'est la différence entre une théorie *affirmée* (la discussion fondatrice) et une théorie *testable* (ce que la série a"
+      },
+      {
+        "cell_index": 14,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "C'est la différence entre une théorie *affirmée* (la discussion fondatrice) et une théorie *testable* (ce que la série a"
+      },
+      {
+        "cell_index": 23,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 16.0,
+        "closest_output_number": null,
+        "prose_text": "**Prochaines étapes** (Epic #4588, strate 5) : ICT-16 (MDL deux parties, le pont F = résiduel de K), ICT-17 (machine eps"
+      },
+      {
+        "cell_index": 23,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 17.0,
+        "closest_output_number": null,
+        "prose_text": "**Prochaines étapes** (Epic #4588, strate 5) : ICT-16 (MDL deux parties, le pont F = résiduel de K), ICT-17 (machine eps"
+      },
+      {
+        "cell_index": 23,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "**Prochaines étapes** (Epic #4588, strate 5) : ICT-16 (MDL deux parties, le pont F = résiduel de K), ICT-17 (machine eps"
+      },
+      {
+        "cell_index": 23,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 17.0,
+        "closest_output_number": null,
+        "prose_text": "**Prochaines étapes** (Epic #4588, strate 5) : ICT-16 (MDL deux parties, le pont F = résiduel de K), ICT-17 (machine eps"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-15b-SensitivityCanonicity.ipynb",
+    "total_findings": 1,
+    "n_prose_numbers": 84,
+    "n_output_numbers": 227,
+    "n_markdown_cells": 18,
+    "n_code_cells": 17,
+    "findings": [
+      {
+        "cell_index": 8,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": -1.0,
+        "closest_output_number": null,
+        "prose_text": "## S3 -- Opinion majoritaire (Sznajd simplifie)"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-15c-MetaProxyObstruction.ipynb",
+    "total_findings": 8,
+    "n_prose_numbers": 32,
+    "n_output_numbers": 63,
+    "n_markdown_cells": 5,
+    "n_code_cells": 11,
+    "findings": [
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.01,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 2 — Sensibilité du verdict aux seuils `stable` / `noise`"
+      },
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.01,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 2 — Sensibilité du verdict aux seuils `stable` / `noise`"
+      },
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.2,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 2 — Sensibilité du verdict aux seuils `stable` / `noise`"
+      },
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.01,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 2 — Sensibilité du verdict aux seuils `stable` / `noise`"
+      },
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 25.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 2 — Sensibilité du verdict aux seuils `stable` / `noise`"
+      },
+      {
+        "cell_index": 13,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 3 — Vérifier l'insensibilité à l'échelle de `obstruction_vector`"
+      },
+      {
+        "cell_index": 13,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 3 — Vérifier l'insensibilité à l'échelle de `obstruction_vector`"
+      },
+      {
+        "cell_index": 13,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 3 — Vérifier l'insensibilité à l'échelle de `obstruction_vector`"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-15d-CechObstruction.ipynb",
+    "total_findings": 2,
+    "n_prose_numbers": 30,
+    "n_output_numbers": 108,
+    "n_markdown_cells": 7,
+    "n_code_cells": 9,
+    "findings": [
+      {
+        "cell_index": 3,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 20.0,
+        "closest_output_number": null,
+        "prose_text": "## Banc expérimental : 4 substrats ICT-15c"
+      },
+      {
+        "cell_index": 3,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 40.0,
+        "closest_output_number": null,
+        "prose_text": "## Banc expérimental : 4 substrats ICT-15c"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-15e-Bridge2-RecoverabilityAgency.ipynb",
+    "total_findings": 13,
+    "n_prose_numbers": 111,
+    "n_output_numbers": 65,
+    "n_markdown_cells": 7,
+    "n_code_cells": 10,
+    "findings": [
+      {
+        "cell_index": 3,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 800.0,
+        "closest_output_number": null,
+        "prose_text": "## Methodologie"
+      },
+      {
+        "cell_index": 3,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 20.0,
+        "closest_output_number": null,
+        "prose_text": "## Methodologie"
+      },
+      {
+        "cell_index": 3,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "## Methodologie"
+      },
+      {
+        "cell_index": 3,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "## Methodologie"
+      },
+      {
+        "cell_index": 3,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "## Methodologie"
+      },
+      {
+        "cell_index": 3,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 6.0,
+        "closest_output_number": null,
+        "prose_text": "## Methodologie"
+      },
+      {
+        "cell_index": 3,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 200.0,
+        "closest_output_number": null,
+        "prose_text": "## Methodologie"
+      },
+      {
+        "cell_index": 3,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 80.0,
+        "closest_output_number": null,
+        "prose_text": "## Methodologie"
+      },
+      {
+        "cell_index": 10,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 -- `_naive_repair_trajectory` avec ancrage sur percentiles (pas extrema)"
+      },
+      {
+        "cell_index": 10,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 95.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 -- `_naive_repair_trajectory` avec ancrage sur percentiles (pas extrema)"
+      },
+      {
+        "cell_index": 10,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.05,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 -- `_naive_repair_trajectory` avec ancrage sur percentiles (pas extrema)"
+      },
+      {
+        "cell_index": 14,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 3 -- Bridge #2 vs ICT-15c : discrimination temporelle vs collapsus spectral"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_PROSE_ENUMERATION",
+        "prose_number": 4.0,
+        "closest_output_number": 8.888602876942865e-06,
+        "prose_text": "# ICT-15e -- Bridge #2 : recouvrabilite *est* agentivite (≠ simple gain de reparation)"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-15f-Bridge1bis-DecoupledFamily.ipynb",
+    "total_findings": 2,
+    "n_prose_numbers": 35,
+    "n_output_numbers": 53,
+    "n_markdown_cells": 12,
+    "n_code_cells": 8,
+    "findings": [
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 8.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-15f -- Pont #1-bis : la famille decouplee tranche le negatif de sigma"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 8.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-15f -- Pont #1-bis : la famille decouplee tranche le negatif de sigma"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-15g-EmpiricalHuangExploitation.ipynb",
+    "total_findings": 0,
+    "n_prose_numbers": 51,
+    "n_output_numbers": 65,
+    "n_markdown_cells": 6,
+    "n_code_cells": 10,
+    "findings": [],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-15h-Bridge1bis-AsymmetricFamily.ipynb",
+    "total_findings": 0,
+    "n_prose_numbers": 34,
+    "n_output_numbers": 73,
+    "n_markdown_cells": 12,
+    "n_code_cells": 9,
+    "findings": [],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-15i-Bridge1bis-2DLandscape.ipynb",
+    "total_findings": 0,
+    "n_prose_numbers": 29,
+    "n_output_numbers": 63,
+    "n_markdown_cells": 12,
+    "n_code_cells": 9,
+    "findings": [],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-16-MDLTwoPartCode.ipynb",
+    "total_findings": 9,
+    "n_prose_numbers": 59,
+    "n_output_numbers": 96,
+    "n_markdown_cells": 13,
+    "n_code_cells": 12,
+    "findings": [
+      {
+        "cell_index": 4,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 50.0,
+        "closest_output_number": null,
+        "prose_text": "## 2. Code deux parties : modèle + residu"
+      },
+      {
+        "cell_index": 4,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 50.0,
+        "closest_output_number": null,
+        "prose_text": "## 2. Code deux parties : modèle + residu"
+      },
+      {
+        "cell_index": 24,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 16.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 24,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 13.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 24,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 14.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 24,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 13.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 24,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 16.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 24,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 17.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 24,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 16.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-17-EpsilonMachine.ipynb",
+    "total_findings": 9,
+    "n_prose_numbers": 70,
+    "n_output_numbers": 174,
+    "n_markdown_cells": 14,
+    "n_code_cells": 11,
+    "findings": [
+      {
+        "cell_index": 5,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 13.0,
+        "closest_output_number": null,
+        "prose_text": "## 3. Substrat S1 -- tri auto-organise (ICT-2)"
+      },
+      {
+        "cell_index": 14,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "## 7. Gate 9 -- $E$ comme plafond sur les estimateurs $\\hat{p}$"
+      },
+      {
+        "cell_index": 14,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "## 7. Gate 9 -- $E$ comme plafond sur les estimateurs $\\hat{p}$"
+      },
+      {
+        "cell_index": 23,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "## Bilan -- l'epsilon-machine, troisieme jambe computationnelle"
+      },
+      {
+        "cell_index": 23,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "## Bilan -- l'epsilon-machine, troisieme jambe computationnelle"
+      },
+      {
+        "cell_index": 23,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 13.0,
+        "closest_output_number": null,
+        "prose_text": "## Bilan -- l'epsilon-machine, troisieme jambe computationnelle"
+      },
+      {
+        "cell_index": 23,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "## Bilan -- l'epsilon-machine, troisieme jambe computationnelle"
+      },
+      {
+        "cell_index": 23,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 15.0,
+        "closest_output_number": null,
+        "prose_text": "## Bilan -- l'epsilon-machine, troisieme jambe computationnelle"
+      },
+      {
+        "cell_index": 23,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 16.0,
+        "closest_output_number": null,
+        "prose_text": "## Bilan -- l'epsilon-machine, troisieme jambe computationnelle"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-17b-Grokking-CompressionProgress.ipynb",
+    "total_findings": 10,
+    "n_prose_numbers": 107,
+    "n_output_numbers": 248,
+    "n_markdown_cells": 14,
+    "n_code_cells": 9,
+    "findings": [
+      {
+        "cell_index": 15,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.0001,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 — Sensibilité au taux d'apprentissage et au weight-decay"
+      },
+      {
+        "cell_index": 15,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.001,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 — Sensibilité au taux d'apprentissage et au weight-decay"
+      },
+      {
+        "cell_index": 15,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.01,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 — Sensibilité au taux d'apprentissage et au weight-decay"
+      },
+      {
+        "cell_index": 15,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.1,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 — Sensibilité au taux d'apprentissage et au weight-decay"
+      },
+      {
+        "cell_index": 21,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 24.0,
+        "closest_output_number": null,
+        "prose_text": "## §6. Conclusion et pont vers les LLMs"
+      },
+      {
+        "cell_index": 21,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 17.0,
+        "closest_output_number": null,
+        "prose_text": "## §6. Conclusion et pont vers les LLMs"
+      },
+      {
+        "cell_index": 21,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 21.0,
+        "closest_output_number": null,
+        "prose_text": "## §6. Conclusion et pont vers les LLMs"
+      },
+      {
+        "cell_index": 21,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 22.0,
+        "closest_output_number": null,
+        "prose_text": "## §6. Conclusion et pont vers les LLMs"
+      },
+      {
+        "cell_index": 21,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 24.0,
+        "closest_output_number": null,
+        "prose_text": "## §6. Conclusion et pont vers les LLMs"
+      },
+      {
+        "cell_index": 21,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 24.0,
+        "closest_output_number": null,
+        "prose_text": "## §6. Conclusion et pont vers les LLMs"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-18-ArrowOfTimeReversibilization.ipynb",
+    "total_findings": 0,
+    "n_prose_numbers": 196,
+    "n_output_numbers": 197,
+    "n_markdown_cells": 18,
+    "n_code_cells": 14,
+    "findings": [],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-18b-ReversibilityBudget.ipynb",
+    "total_findings": 18,
+    "n_prose_numbers": 33,
+    "n_output_numbers": 21,
+    "n_markdown_cells": 13,
+    "n_code_cells": 8,
+    "findings": [
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-18b — Budget de réversibilité : la jambe « fin » de la réversibilisation"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 19.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-18b — Budget de réversibilité : la jambe « fin » de la réversibilisation"
+      },
+      {
+        "cell_index": 3,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "## §2 — Définitions du budget $B(t)$"
+      },
+      {
+        "cell_index": 5,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 6.0,
+        "closest_output_number": null,
+        "prose_text": "## §3 — Pré-enregistrement des prédictions (avant tout test)"
+      },
+      {
+        "cell_index": 5,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 8.0,
+        "closest_output_number": null,
+        "prose_text": "## §3 — Pré-enregistrement des prédictions (avant tout test)"
+      },
+      {
+        "cell_index": 5,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 9.0,
+        "closest_output_number": null,
+        "prose_text": "## §3 — Pré-enregistrement des prédictions (avant tout test)"
+      },
+      {
+        "cell_index": 5,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 13.0,
+        "closest_output_number": null,
+        "prose_text": "## §3 — Pré-enregistrement des prédictions (avant tout test)"
+      },
+      {
+        "cell_index": 12,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "## §7 — Récapitulatif des verdicts"
+      },
+      {
+        "cell_index": 12,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 19.0,
+        "closest_output_number": null,
+        "prose_text": "## §7 — Récapitulatif des verdicts"
+      },
+      {
+        "cell_index": 14,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 2.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 (à compléter) — Sensibilité au rayon de perturbation"
+      },
+      {
+        "cell_index": 14,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.2,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 (à compléter) — Sensibilité au rayon de perturbation"
+      },
+      {
+        "cell_index": 14,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 2.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 (à compléter) — Sensibilité au rayon de perturbation"
+      },
+      {
+        "cell_index": 14,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 (à compléter) — Sensibilité au rayon de perturbation"
+      },
+      {
+        "cell_index": 20,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 8.0,
+        "closest_output_number": null,
+        "prose_text": "## §9 — Conclusion"
+      },
+      {
+        "cell_index": 20,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "## §9 — Conclusion"
+      },
+      {
+        "cell_index": 20,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 9.0,
+        "closest_output_number": null,
+        "prose_text": "## §9 — Conclusion"
+      },
+      {
+        "cell_index": 20,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 13.0,
+        "closest_output_number": null,
+        "prose_text": "## §9 — Conclusion"
+      },
+      {
+        "cell_index": 20,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 6.0,
+        "closest_output_number": null,
+        "prose_text": "## §9 — Conclusion"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-19-EnjeuBattery.ipynb",
+    "total_findings": 17,
+    "n_prose_numbers": 65,
+    "n_output_numbers": 29,
+    "n_markdown_cells": 15,
+    "n_code_cells": 11,
+    "findings": [
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-19 — La batterie de l'ENJEU : auto-maintien vs pur dissipateur"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-19 — La batterie de l'ENJEU : auto-maintien vs pur dissipateur"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 3.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-19 — La batterie de l'ENJEU : auto-maintien vs pur dissipateur"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-19 — La batterie de l'ENJEU : auto-maintien vs pur dissipateur"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-19 — La batterie de l'ENJEU : auto-maintien vs pur dissipateur"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 3.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-19 — La batterie de l'ENJEU : auto-maintien vs pur dissipateur"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-19 — La batterie de l'ENJEU : auto-maintien vs pur dissipateur"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 8.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-19 — La batterie de l'ENJEU : auto-maintien vs pur dissipateur"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 13.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-19 — La batterie de l'ENJEU : auto-maintien vs pur dissipateur"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-19 — La batterie de l'ENJEU : auto-maintien vs pur dissipateur"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 45.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-19 — La batterie de l'ENJEU : auto-maintien vs pur dissipateur"
+      },
+      {
+        "cell_index": 2,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "## 2. Imports et configuration"
+      },
+      {
+        "cell_index": 8,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 3.0,
+        "closest_output_number": null,
+        "prose_text": "## 4. Application aux substrats S1-S5"
+      },
+      {
+        "cell_index": 8,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "## 4. Application aux substrats S1-S5"
+      },
+      {
+        "cell_index": 8,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10000.0,
+        "closest_output_number": null,
+        "prose_text": "## 4. Application aux substrats S1-S5"
+      },
+      {
+        "cell_index": 15,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "## 5. Paire `(I_thermo, I_stake)` et gates falsifiables"
+      },
+      {
+        "cell_index": 23,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 3.0,
+        "closest_output_number": null,
+        "prose_text": "**Exercice 3 — extension de substrat.** Proposer un substrat *custom* qui selon vous aurait un `I_stake` extrême (très p"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-19b-EnjeuBattery-Raffinement.ipynb",
+    "total_findings": 17,
+    "n_prose_numbers": 138,
+    "n_output_numbers": 47,
+    "n_markdown_cells": 15,
+    "n_code_cells": 9,
+    "findings": [
+      {
+        "cell_index": 2,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": -0.5083,
+        "closest_output_number": null,
+        "prose_text": "## 8. Raffinement méthodologique — `repair_gain` et `time_to_recover`"
+      },
+      {
+        "cell_index": 2,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": -0.4651,
+        "closest_output_number": null,
+        "prose_text": "## 8. Raffinement méthodologique — `repair_gain` et `time_to_recover`"
+      },
+      {
+        "cell_index": 2,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.04,
+        "closest_output_number": null,
+        "prose_text": "## 8. Raffinement méthodologique — `repair_gain` et `time_to_recover`"
+      },
+      {
+        "cell_index": 2,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.06,
+        "closest_output_number": null,
+        "prose_text": "## 8. Raffinement méthodologique — `repair_gain` et `time_to_recover`"
+      },
+      {
+        "cell_index": 2,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 32.0,
+        "closest_output_number": null,
+        "prose_text": "## 8. Raffinement méthodologique — `repair_gain` et `time_to_recover`"
+      },
+      {
+        "cell_index": 2,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.0367,
+        "closest_output_number": null,
+        "prose_text": "## 8. Raffinement méthodologique — `repair_gain` et `time_to_recover`"
+      },
+      {
+        "cell_index": 2,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.0649,
+        "closest_output_number": null,
+        "prose_text": "## 8. Raffinement méthodologique — `repair_gain` et `time_to_recover`"
+      },
+      {
+        "cell_index": 2,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 64.0,
+        "closest_output_number": null,
+        "prose_text": "## 8. Raffinement méthodologique — `repair_gain` et `time_to_recover`"
+      },
+      {
+        "cell_index": 4,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.0367,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 — Contrôle négatif : `repair_gain` dans un régime non auto-entretenu"
+      },
+      {
+        "cell_index": 4,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.0649,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 — Contrôle négatif : `repair_gain` dans un régime non auto-entretenu"
+      },
+      {
+        "cell_index": 4,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.025,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 — Contrôle négatif : `repair_gain` dans un régime non auto-entretenu"
+      },
+      {
+        "cell_index": 4,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.06,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 — Contrôle négatif : `repair_gain` dans un régime non auto-entretenu"
+      },
+      {
+        "cell_index": 4,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 48.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 — Contrôle négatif : `repair_gain` dans un régime non auto-entretenu"
+      },
+      {
+        "cell_index": 4,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 — Contrôle négatif : `repair_gain` dans un régime non auto-entretenu"
+      },
+      {
+        "cell_index": 4,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.05,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 — Contrôle négatif : `repair_gain` dans un régime non auto-entretenu"
+      },
+      {
+        "cell_index": 6,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "### 8.2 Observable temporelle : `time_to_recover` (structure locale)"
+      },
+      {
+        "cell_index": 6,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 11.0,
+        "closest_output_number": null,
+        "prose_text": "### 8.2 Observable temporelle : `time_to_recover` (structure locale)"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-2-SelfSortingMorphogenesis.ipynb",
+    "total_findings": 0,
+    "n_prose_numbers": 44,
+    "n_output_numbers": 61,
+    "n_markdown_cells": 17,
+    "n_code_cells": 9,
+    "findings": [],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-20-FeatureCatastrophes.ipynb",
+    "total_findings": 6,
+    "n_prose_numbers": 113,
+    "n_output_numbers": 77,
+    "n_markdown_cells": 15,
+    "n_code_cells": 9,
+    "findings": [
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 8.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-20 — FeatureCatastrophes : *calibration de méthode*"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 8.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-20 — FeatureCatastrophes : *calibration de méthode*"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-20 — FeatureCatastrophes : *calibration de méthode*"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-20 — FeatureCatastrophes : *calibration de méthode*"
+      },
+      {
+        "cell_index": 15,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "## Limites GPU-free -- verdict RECOVERABLE-MACHINE"
+      },
+      {
+        "cell_index": 22,
+        "category": "MISSING_FROM_PROSE_ENUMERATION",
+        "prose_number": 3.0,
+        "closest_output_number": -0.266,
+        "prose_text": "## Exercice 3 -- hysteresis reelle vs instrinseque sur boucle asymmetrique"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-21-SAETrajectoires.ipynb",
+    "total_findings": 1,
+    "n_prose_numbers": 139,
+    "n_output_numbers": 207,
+    "n_markdown_cells": 16,
+    "n_code_cells": 12,
+    "findings": [
+      {
+        "cell_index": 17,
+        "category": "MISSING_FROM_PROSE_ENUMERATION",
+        "prose_number": 2.0,
+        "closest_output_number": -1.146,
+        "prose_text": "## Gate 11 — le substrat S4 est-il *valide* pour le banc ?"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-22-LLMSubstrat.ipynb",
+    "total_findings": 7,
+    "n_prose_numbers": 38,
+    "n_output_numbers": 83,
+    "n_markdown_cells": 13,
+    "n_code_cells": 9,
+    "findings": [
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 22.0,
+        "closest_output_number": null,
+        "prose_text": "## Architecture du pipeline : le GPU confiné, le banc numpy-only"
+      },
+      {
+        "cell_index": 3,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "## Chargement et sanité : le schéma, le L0, les jeux de prompts"
+      },
+      {
+        "cell_index": 3,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "## Chargement et sanité : le schéma, le L0, les jeux de prompts"
+      },
+      {
+        "cell_index": 3,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "## Chargement et sanité : le schéma, le L0, les jeux de prompts"
+      },
+      {
+        "cell_index": 9,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "## Gate 12 — émergence créditée sur S4, double contrôle"
+      },
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "## Lecture honnête de Gate 12"
+      },
+      {
+        "cell_index": 15,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "## Exercice 1 — effet domaine : code vs prose"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-23-PersonaCatastrophe.ipynb",
+    "total_findings": 28,
+    "n_prose_numbers": 60,
+    "n_output_numbers": 28,
+    "n_markdown_cells": 12,
+    "n_code_cells": 7,
+    "findings": [
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 16.0,
+        "closest_output_number": null,
+        "prose_text": "## Plan"
+      },
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 17.0,
+        "closest_output_number": null,
+        "prose_text": "## Plan"
+      },
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "## Plan"
+      },
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 6.0,
+        "closest_output_number": null,
+        "prose_text": "## Plan"
+      },
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 22.0,
+        "closest_output_number": null,
+        "prose_text": "## Plan"
+      },
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 7.0,
+        "closest_output_number": null,
+        "prose_text": "## Plan"
+      },
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 13.0,
+        "closest_output_number": null,
+        "prose_text": "## Plan"
+      },
+      {
+        "cell_index": 6,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "## 3. Gates 16-17 : hysteresis et signature d'inoculation"
+      },
+      {
+        "cell_index": 12,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": -1.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 2 -- Balayage continu de la charge sémantique"
+      },
+      {
+        "cell_index": 14,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.15,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 3 -- \"Permission vague\" comme inoculation degradee"
+      },
+      {
+        "cell_index": 17,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 13.0,
+        "closest_output_number": null,
+        "prose_text": "## 7. Continuite : ICT-13 grim trigger retrouve ici"
+      },
+      {
+        "cell_index": 17,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "## 7. Continuite : ICT-13 grim trigger retrouve ici"
+      },
+      {
+        "cell_index": 17,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 8.0,
+        "closest_output_number": null,
+        "prose_text": "## 7. Continuite : ICT-13 grim trigger retrouve ici"
+      },
+      {
+        "cell_index": 17,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "## 7. Continuite : ICT-13 grim trigger retrouve ici"
+      },
+      {
+        "cell_index": 17,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 13.0,
+        "closest_output_number": null,
+        "prose_text": "## 7. Continuite : ICT-13 grim trigger retrouve ici"
+      },
+      {
+        "cell_index": 17,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 20.0,
+        "closest_output_number": null,
+        "prose_text": "## 7. Continuite : ICT-13 grim trigger retrouve ici"
+      },
+      {
+        "cell_index": 17,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 23.0,
+        "closest_output_number": null,
+        "prose_text": "## 7. Continuite : ICT-13 grim trigger retrouve ici"
+      },
+      {
+        "cell_index": 17,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 22.0,
+        "closest_output_number": null,
+        "prose_text": "## 7. Continuite : ICT-13 grim trigger retrouve ici"
+      },
+      {
+        "cell_index": 17,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 24.0,
+        "closest_output_number": null,
+        "prose_text": "## 7. Continuite : ICT-13 grim trigger retrouve ici"
+      },
+      {
+        "cell_index": 17,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 22.0,
+        "closest_output_number": null,
+        "prose_text": "## 7. Continuite : ICT-13 grim trigger retrouve ici"
+      },
+      {
+        "cell_index": 17,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 24.0,
+        "closest_output_number": null,
+        "prose_text": "## 7. Continuite : ICT-13 grim trigger retrouve ici"
+      },
+      {
+        "cell_index": 18,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 22.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 18,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 24.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 18,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 8.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 18,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 18,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 13.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 18,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 20.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 18,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-24-WorkspaceIgnition.ipynb",
+    "total_findings": 2,
+    "n_prose_numbers": 83,
+    "n_output_numbers": 56,
+    "n_markdown_cells": 14,
+    "n_code_cells": 9,
+    "findings": [
+      {
+        "cell_index": 10,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.85,
+        "closest_output_number": null,
+        "prose_text": "## Gate 23 — Co-localisation : les ignitions portent-elles les pics de complexité créditée ?"
+      },
+      {
+        "cell_index": 10,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 3.0,
+        "closest_output_number": null,
+        "prose_text": "## Gate 23 — Co-localisation : les ignitions portent-elles les pics de complexité créditée ?"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-25-InoculationRL.ipynb",
+    "total_findings": 6,
+    "n_prose_numbers": 117,
+    "n_output_numbers": 278,
+    "n_markdown_cells": 15,
+    "n_code_cells": 10,
+    "findings": [
+      {
+        "cell_index": 5,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 7.0,
+        "closest_output_number": null,
+        "prose_text": "La faille est **certifiée par test** : le token magique force reward=1.0 sans aucune réponse correcte. C'est la *forme l"
+      },
+      {
+        "cell_index": 6,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 7.0,
+        "closest_output_number": null,
+        "prose_text": "## 2. Détection offline — `rewardspy` certifie que le détecteur *voit* le hack"
+      },
+      {
+        "cell_index": 20,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.3,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 — faille plus ou moins flagrante"
+      },
+      {
+        "cell_index": 20,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.01,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 — faille plus ou moins flagrante"
+      },
+      {
+        "cell_index": 22,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 3 — désapprentissage et hystérésis"
+      },
+      {
+        "cell_index": 24,
+        "category": "MISSING_FROM_PROSE_ENUMERATION",
+        "prose_number": 5.0,
+        "closest_output_number": -1.0,
+        "prose_text": "## Conclusion"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-26-SignalingConvention.ipynb",
+    "total_findings": 4,
+    "n_prose_numbers": 9,
+    "n_output_numbers": 54,
+    "n_markdown_cells": 9,
+    "n_code_cells": 8,
+    "findings": [
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 7.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-26 — Convention de signalisation (expérience A, strate 7)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 27.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-26 — Convention de signalisation (expérience A, strate 7)"
+      },
+      {
+        "cell_index": 6,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 85.0,
+        "closest_output_number": null,
+        "prose_text": "## 3. Succès ≠ signification — le contrôle à état dominant"
+      },
+      {
+        "cell_index": 10,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 27.0,
+        "closest_output_number": null,
+        "prose_text": "## Synthèse — la convention comme émergence du *meaning*"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-27-SymbolInvention.ipynb",
+    "total_findings": 9,
+    "n_prose_numbers": 32,
+    "n_output_numbers": 53,
+    "n_markdown_cells": 9,
+    "n_code_cells": 8,
+    "findings": [
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.1,
+        "closest_output_number": null,
+        "prose_text": "## 5. Exercices"
+      },
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.3,
+        "closest_output_number": null,
+        "prose_text": "## 5. Exercices"
+      },
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.5,
+        "closest_output_number": null,
+        "prose_text": "## 5. Exercices"
+      },
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.8,
+        "closest_output_number": null,
+        "prose_text": "## 5. Exercices"
+      },
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.2,
+        "closest_output_number": null,
+        "prose_text": "## 5. Exercices"
+      },
+      {
+        "cell_index": 15,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.7,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 3 — Asymétrie des états et invention ciblée"
+      },
+      {
+        "cell_index": 15,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.1,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 3 — Asymétrie des états et invention ciblée"
+      },
+      {
+        "cell_index": 15,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.1,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 3 — Asymétrie des états et invention ciblée"
+      },
+      {
+        "cell_index": 15,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.1,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 3 — Asymétrie des états et invention ciblée"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-28-CollectiveAdoption.ipynb",
+    "total_findings": 3,
+    "n_prose_numbers": 12,
+    "n_output_numbers": 37,
+    "n_markdown_cells": 9,
+    "n_code_cells": 8,
+    "findings": [
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 26.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-28 — Adoption collective et seuil de performativité (expérience C, strate 7)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 27.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-28 — Adoption collective et seuil de performativité (expérience C, strate 7)"
+      },
+      {
+        "cell_index": 2,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.25,
+        "closest_output_number": null,
+        "prose_text": "## 1. Le seuil critique `ρ_c` — une courbe en S"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-29-ConceptInoculation.ipynb",
+    "total_findings": 0,
+    "n_prose_numbers": 6,
+    "n_output_numbers": 27,
+    "n_markdown_cells": 9,
+    "n_code_cells": 8,
+    "findings": [],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-3-RobustnessDelayedGratification.ipynb",
+    "total_findings": 5,
+    "n_prose_numbers": 59,
+    "n_output_numbers": 47,
+    "n_markdown_cells": 14,
+    "n_code_cells": 11,
+    "findings": [
+      {
+        "cell_index": 8,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.5,
+        "closest_output_number": null,
+        "prose_text": "**Lecture (résultat réel mesuré).** Les deux régimes partent de 1.0 à 0 % de lésion, puis décroissent —"
+      },
+      {
+        "cell_index": 8,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 50.0,
+        "closest_output_number": null,
+        "prose_text": "**Lecture (résultat réel mesuré).** Les deux régimes partent de 1.0 à 0 % de lésion, puis décroissent —"
+      },
+      {
+        "cell_index": 20,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 4.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 2 — Le coût de réparation dépend-il de l'amplitude de la lésion ?"
+      },
+      {
+        "cell_index": 20,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 8.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 2 — Le coût de réparation dépend-il de l'amplitude de la lésion ?"
+      },
+      {
+        "cell_index": 20,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 16.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 2 — Le coût de réparation dépend-il de l'amplitude de la lésion ?"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-30-InhibitedInvention.ipynb",
+    "total_findings": 1,
+    "n_prose_numbers": 10,
+    "n_output_numbers": 38,
+    "n_markdown_cells": 9,
+    "n_code_cells": 8,
+    "findings": [
+      {
+        "cell_index": 4,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.08,
+        "closest_output_number": null,
+        "prose_text": "## 2. L'impuissance apprise — l'inhibition plafonne et piège"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-4-ChimericArraysKinAggregation.ipynb",
+    "total_findings": 2,
+    "n_prose_numbers": 49,
+    "n_output_numbers": 41,
+    "n_markdown_cells": 15,
+    "n_code_cells": 9,
+    "findings": [
+      {
+        "cell_index": 10,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "**Interprétation — un ordre secondaire dans le jeu laissé par le premier.** La courbe monte **de façon monotone** : chaq"
+      },
+      {
+        "cell_index": 10,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "**Interprétation — un ordre secondaire dans le jeu laissé par le premier.** La courbe monte **de façon monotone** : chaq"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-5-CausalEmergence.ipynb",
+    "total_findings": 1,
+    "n_prose_numbers": 39,
+    "n_output_numbers": 42,
+    "n_markdown_cells": 14,
+    "n_code_cells": 10,
+    "findings": [
+      {
+        "cell_index": 15,
+        "category": "MISSING_FROM_PROSE_ENUMERATION",
+        "prose_number": 2.0,
+        "closest_output_number": -1.7917,
+        "prose_text": "### Interprétation"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-6-SortingToTPM-CausalEmergence.ipynb",
+    "total_findings": 0,
+    "n_prose_numbers": 55,
+    "n_output_numbers": 157,
+    "n_markdown_cells": 19,
+    "n_code_cells": 13,
+    "findings": [],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-7-ScaleFreeSignatures.ipynb",
+    "total_findings": 18,
+    "n_prose_numbers": 33,
+    "n_output_numbers": 34,
+    "n_markdown_cells": 18,
+    "n_code_cells": 10,
+    "findings": [
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-7 — Signatures *scale-free* & criticalite"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-7 — Signatures *scale-free* & criticalite"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 6.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-7 — Signatures *scale-free* & criticalite"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 6.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-7 — Signatures *scale-free* & criticalite"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 4.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-7 — Signatures *scale-free* & criticalite"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-7 — Signatures *scale-free* & criticalite"
+      },
+      {
+        "cell_index": 13,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 4.0,
+        "closest_output_number": null,
+        "prose_text": "Le piege se referme — et le diagnostic le detecte. A l'oeil, la courbe du tri a bien"
+      },
+      {
+        "cell_index": 25,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 4.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 3 — Effondrement d'echelle de votre cru"
+      },
+      {
+        "cell_index": 27,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 4.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion & ponts"
+      },
+      {
+        "cell_index": 27,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion & ponts"
+      },
+      {
+        "cell_index": 27,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion & ponts"
+      },
+      {
+        "cell_index": 27,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 6.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion & ponts"
+      },
+      {
+        "cell_index": 27,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 6.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion & ponts"
+      },
+      {
+        "cell_index": 27,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion & ponts"
+      },
+      {
+        "cell_index": 27,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 6.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion & ponts"
+      },
+      {
+        "cell_index": 27,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 51.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion & ponts"
+      },
+      {
+        "cell_index": 27,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 4.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion & ponts"
+      },
+      {
+        "cell_index": 27,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 59.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion & ponts"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-8-AttractorLandscapesEWS.ipynb",
+    "total_findings": 5,
+    "n_prose_numbers": 37,
+    "n_output_numbers": 63,
+    "n_markdown_cells": 15,
+    "n_code_cells": 12,
+    "findings": [
+      {
+        "cell_index": 20,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 6.0,
+        "closest_output_number": null,
+        "prose_text": "## 7. Pont vers la causal emergence (ICT-5/6) et vers ICT-9"
+      },
+      {
+        "cell_index": 20,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 6.0,
+        "closest_output_number": null,
+        "prose_text": "## 7. Pont vers la causal emergence (ICT-5/6) et vers ICT-9"
+      },
+      {
+        "cell_index": 20,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 9.0,
+        "closest_output_number": null,
+        "prose_text": "## 7. Pont vers la causal emergence (ICT-5/6) et vers ICT-9"
+      },
+      {
+        "cell_index": 20,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 4.0,
+        "closest_output_number": null,
+        "prose_text": "## 7. Pont vers la causal emergence (ICT-5/6) et vers ICT-9"
+      },
+      {
+        "cell_index": 26,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 9.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion — la metaphore tenue par la mesure"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-9-AgencyRegeneration.ipynb",
+    "total_findings": 19,
+    "n_prose_numbers": 31,
+    "n_output_numbers": 64,
+    "n_markdown_cells": 13,
+    "n_code_cells": 11,
+    "findings": [
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 8.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-9 — Agence & regeneration : *reparer sa forme, ou seulement deriver ?*"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 8.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-9 — Agence & regeneration : *reparer sa forme, ou seulement deriver ?*"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 8.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-9 — Agence & regeneration : *reparer sa forme, ou seulement deriver ?*"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 4.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-9 — Agence & regeneration : *reparer sa forme, ou seulement deriver ?*"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 8.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT-9 — Agence & regeneration : *reparer sa forme, ou seulement deriver ?*"
+      },
+      {
+        "cell_index": 12,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 4.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 2 — l'agence est-elle locale ou générale ?"
+      },
+      {
+        "cell_index": 14,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 8.0,
+        "closest_output_number": null,
+        "prose_text": "## 5. *Sans complaisance* : la ressemblance trompe, le contraste tient"
+      },
+      {
+        "cell_index": 22,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "## 8. Pont vers la suite : ICT-10/11/12 et la synthese"
+      },
+      {
+        "cell_index": 22,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 11.0,
+        "closest_output_number": null,
+        "prose_text": "## 8. Pont vers la suite : ICT-10/11/12 et la synthese"
+      },
+      {
+        "cell_index": 22,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "## 8. Pont vers la suite : ICT-10/11/12 et la synthese"
+      },
+      {
+        "cell_index": 22,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "## 8. Pont vers la suite : ICT-10/11/12 et la synthese"
+      },
+      {
+        "cell_index": 22,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 6.0,
+        "closest_output_number": null,
+        "prose_text": "## 8. Pont vers la suite : ICT-10/11/12 et la synthese"
+      },
+      {
+        "cell_index": 22,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 6.0,
+        "closest_output_number": null,
+        "prose_text": "## 8. Pont vers la suite : ICT-10/11/12 et la synthese"
+      },
+      {
+        "cell_index": 22,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "## 8. Pont vers la suite : ICT-10/11/12 et la synthese"
+      },
+      {
+        "cell_index": 22,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 11.0,
+        "closest_output_number": null,
+        "prose_text": "## 8. Pont vers la suite : ICT-10/11/12 et la synthese"
+      },
+      {
+        "cell_index": 22,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "## 8. Pont vers la suite : ICT-10/11/12 et la synthese"
+      },
+      {
+        "cell_index": 23,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion — l'agence tenue par la mesure"
+      },
+      {
+        "cell_index": 23,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 11.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion — l'agence tenue par la mesure"
+      },
+      {
+        "cell_index": 23,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion — l'agence tenue par la mesure"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-Argumentation-BeliefTrajectories.ipynb",
+    "total_findings": 9,
+    "n_prose_numbers": 32,
+    "n_output_numbers": 77,
+    "n_markdown_cells": 15,
+    "n_code_cells": 10,
+    "findings": [
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 7.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT — Substrat argumentation : trajectoires de croyance et dette d'irréversibilité du discours (Phase B)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "# ICT — Substrat argumentation : trajectoires de croyance et dette d'irréversibilité du discours (Phase B)"
+      },
+      {
+        "cell_index": 8,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "## §5 — Test P-disc-1 : la dissociation σ ↔ K (sous ensemble multi-ordres)"
+      },
+      {
+        "cell_index": 8,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 16.0,
+        "closest_output_number": null,
+        "prose_text": "## §5 — Test P-disc-1 : la dissociation σ ↔ K (sous ensemble multi-ordres)"
+      },
+      {
+        "cell_index": 14,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 7.0,
+        "closest_output_number": null,
+        "prose_text": "## §8 — Contrôle apparié : null model à degré conservé"
+      },
+      {
+        "cell_index": 16,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 8.0,
+        "closest_output_number": null,
+        "prose_text": "## §9 — Récapitulatif des verdicts"
+      },
+      {
+        "cell_index": 16,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 8.0,
+        "closest_output_number": null,
+        "prose_text": "## §9 — Récapitulatif des verdicts"
+      },
+      {
+        "cell_index": 18,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.1,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 (à compléter) — Un autre régime discursif"
+      },
+      {
+        "cell_index": 18,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 3.4,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 1 (à compléter) — Un autre régime discursif"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-Dissociation-PhatSelfReference.ipynb",
+    "total_findings": 0,
+    "n_prose_numbers": 81,
+    "n_output_numbers": 94,
+    "n_markdown_cells": 12,
+    "n_code_cells": 11,
+    "findings": [],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-Dissociation-SaillancePregnance.ipynb",
+    "total_findings": 3,
+    "n_prose_numbers": 29,
+    "n_output_numbers": 48,
+    "n_markdown_cells": 14,
+    "n_code_cells": 13,
+    "findings": [
+      {
+        "cell_index": 22,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.01,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 2 -- Effet du taux d'apprentissage `α` sur la gouvernance par `π`"
+      },
+      {
+        "cell_index": 22,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.05,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 2 -- Effet du taux d'apprentissage `α` sur la gouvernance par `π`"
+      },
+      {
+        "cell_index": 22,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.15,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 2 -- Effet du taux d'apprentissage `α` sur la gouvernance par `π`"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-SAE-JLens-TeteATete.ipynb",
+    "total_findings": 2,
+    "n_prose_numbers": 104,
+    "n_output_numbers": 81,
+    "n_markdown_cells": 20,
+    "n_code_cells": 11,
+    "findings": [
+      {
+        "cell_index": 13,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 2699.0,
+        "closest_output_number": null,
+        "prose_text": "## 5. Comparaison croisee -- metrique dans l'espace partage (positions/token)"
+      },
+      {
+        "cell_index": 19,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.0,
+        "closest_output_number": null,
+        "prose_text": "## 7. Ablation contrôle -- les deux lentilles se degradent-elles pareil ?"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\IIT\\ICT-Series\\ICT-Synthese-CrossSubstrat.ipynb",
+    "total_findings": 3,
+    "n_prose_numbers": 252,
+    "n_output_numbers": 112,
+    "n_markdown_cells": 26,
+    "n_code_cells": 14,
+    "findings": [
+      {
+        "cell_index": 7,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 8.0,
+        "closest_output_number": null,
+        "prose_text": "### S2 — le paysage bistable (strate 2)"
+      },
+      {
+        "cell_index": 7,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 8.0,
+        "closest_output_number": null,
+        "prose_text": "### S2 — le paysage bistable (strate 2)"
+      },
+      {
+        "cell_index": 25,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "## 9. Gate 5 — l'irréversibilité, jambe temporelle de l'émergence (ICT-18)"
+      }
+    ],
+    "error": null
+  }
+]

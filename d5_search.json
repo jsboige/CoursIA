@@ -1,0 +1,1996 @@
+[
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\CSP\\App-1-NQueens.ipynb",
+    "total_findings": 0,
+    "n_prose_numbers": 135,
+    "n_output_numbers": 132,
+    "n_markdown_cells": 31,
+    "n_code_cells": 23,
+    "findings": [],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\CSP\\App-11-Picross.ipynb",
+    "total_findings": 47,
+    "n_prose_numbers": 201,
+    "n_output_numbers": 110,
+    "n_markdown_cells": 30,
+    "n_code_cells": 21,
+    "findings": [
+      {
+        "cell_index": 18,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.5,
+        "closest_output_number": null,
+        "prose_text": "### Interpretation : solveur naif sur 5x5"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.5,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.5,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.5,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.5,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.5,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.5,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.5,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.5,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.5,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.5,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.5,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.5,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.5,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.1,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.5,
+        "closest_output_number": null,
+        "prose_text": "#### Exercice 1b : Resolvez un nouveau puzzle 15x15"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\CSP\\App-11b-Picross-CSharp.ipynb",
+    "total_findings": 3,
+    "n_prose_numbers": 52,
+    "n_output_numbers": 33,
+    "n_markdown_cells": 13,
+    "n_code_cells": 11,
+    "findings": [
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 15.0,
+        "closest_output_number": null,
+        "prose_text": "## 6. Résolution d'un puzzle réaliste (15×15)"
+      },
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 15.0,
+        "closest_output_number": null,
+        "prose_text": "## 6. Résolution d'un puzzle réaliste (15×15)"
+      },
+      {
+        "cell_index": 21,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": -1.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 3 : propagation incomplète → backtracking"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\CSP\\App-15-SportsScheduling.ipynb",
+    "total_findings": 5,
+    "n_prose_numbers": 124,
+    "n_output_numbers": 93,
+    "n_markdown_cells": 28,
+    "n_code_cells": 17,
+    "findings": [
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 11.0,
+        "closest_output_number": null,
+        "prose_text": "# App-15 : Planification de Calendrier Sportif (CSP)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 11.0,
+        "closest_output_number": null,
+        "prose_text": "# App-15 : Planification de Calendrier Sportif (CSP)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 16.0,
+        "closest_output_number": null,
+        "prose_text": "# App-15 : Planification de Calendrier Sportif (CSP)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 16.0,
+        "closest_output_number": null,
+        "prose_text": "# App-15 : Planification de Calendrier Sportif (CSP)"
+      },
+      {
+        "cell_index": 42,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 7.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 3 : Contraintes de repos minimum"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\CSP\\App-15b-SportsScheduling-CSharp.ipynb",
+    "total_findings": 0,
+    "n_prose_numbers": 164,
+    "n_output_numbers": 124,
+    "n_markdown_cells": 25,
+    "n_code_cells": 15,
+    "findings": [],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\CSP\\App-16-Crossword-CSP-Csharp.ipynb",
+    "total_findings": 11,
+    "n_prose_numbers": 19,
+    "n_output_numbers": 51,
+    "n_markdown_cells": 13,
+    "n_code_cells": 11,
+    "findings": [
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 15.0,
+        "closest_output_number": null,
+        "prose_text": "# App-16-Crossword-CSP (C#)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 17.0,
+        "closest_output_number": null,
+        "prose_text": "# App-16-Crossword-CSP (C#)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 17.0,
+        "closest_output_number": null,
+        "prose_text": "# App-16-Crossword-CSP (C#)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 16.0,
+        "closest_output_number": null,
+        "prose_text": "# App-16-Crossword-CSP (C#)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 16.0,
+        "closest_output_number": null,
+        "prose_text": "# App-16-Crossword-CSP (C#)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 9.0,
+        "closest_output_number": null,
+        "prose_text": "# App-16-Crossword-CSP (C#)"
+      },
+      {
+        "cell_index": 23,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 16.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 23,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 16.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 23,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 9.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 23,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 15.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 23,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 15.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\CSP\\App-16-Crossword-CSP.ipynb",
+    "total_findings": 13,
+    "n_prose_numbers": 18,
+    "n_output_numbers": 15,
+    "n_markdown_cells": 14,
+    "n_code_cells": 11,
+    "findings": [
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 15.0,
+        "closest_output_number": null,
+        "prose_text": "# App-16 : Générateur de Mots Croises (CSP)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 15.0,
+        "closest_output_number": null,
+        "prose_text": "# App-16 : Générateur de Mots Croises (CSP)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 17.0,
+        "closest_output_number": null,
+        "prose_text": "# App-16 : Générateur de Mots Croises (CSP)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 17.0,
+        "closest_output_number": null,
+        "prose_text": "# App-16 : Générateur de Mots Croises (CSP)"
+      },
+      {
+        "cell_index": 8,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 2.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice : Validation d'une solution de mots croises"
+      },
+      {
+        "cell_index": 8,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 3.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice : Validation d'une solution de mots croises"
+      },
+      {
+        "cell_index": 18,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 2.0,
+        "closest_output_number": null,
+        "prose_text": "## 8. Resume"
+      },
+      {
+        "cell_index": 18,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 3.0,
+        "closest_output_number": null,
+        "prose_text": "## 8. Resume"
+      },
+      {
+        "cell_index": 18,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 4.0,
+        "closest_output_number": null,
+        "prose_text": "## 8. Resume"
+      },
+      {
+        "cell_index": 18,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 15.0,
+        "closest_output_number": null,
+        "prose_text": "## 8. Resume"
+      },
+      {
+        "cell_index": 21,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 15.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 2 : Generation de Grille Optimisee"
+      },
+      {
+        "cell_index": 24,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 15.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 24,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 15.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\CSP\\App-19-ProceduralGeneration-WFC-Csharp.ipynb",
+    "total_findings": 4,
+    "n_prose_numbers": 16,
+    "n_output_numbers": 74,
+    "n_markdown_cells": 12,
+    "n_code_cells": 10,
+    "findings": [
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 19.0,
+        "closest_output_number": null,
+        "prose_text": "# App-19 (C#) — Génération procédurale par Wave Function Collapse (WFC) from-scratch"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 19.0,
+        "closest_output_number": null,
+        "prose_text": "# App-19 (C#) — Génération procédurale par Wave Function Collapse (WFC) from-scratch"
+      },
+      {
+        "cell_index": 7,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "## 4. Génération d'un niveau"
+      },
+      {
+        "cell_index": 7,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "## 4. Génération d'un niveau"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\CSP\\App-19-ProceduralGeneration-WFC.ipynb",
+    "total_findings": 0,
+    "n_prose_numbers": 47,
+    "n_output_numbers": 58,
+    "n_markdown_cells": 18,
+    "n_code_cells": 16,
+    "findings": [],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\CSP\\App-1b-NQueens-CSharp.ipynb",
+    "total_findings": 4,
+    "n_prose_numbers": 43,
+    "n_output_numbers": 84,
+    "n_markdown_cells": 15,
+    "n_code_cells": 13,
+    "findings": [
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 11.0,
+        "closest_output_number": null,
+        "prose_text": "## 3. Approche 2 : Min-Conflicts (recherche locale)"
+      },
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 11.0,
+        "closest_output_number": null,
+        "prose_text": "## 3. Approche 2 : Min-Conflicts (recherche locale)"
+      },
+      {
+        "cell_index": 23,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 30.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 2 : seuil de bascule backtracking / min-conflicts"
+      },
+      {
+        "cell_index": 25,
+        "category": "MISSING_FROM_PROSE_ENUMERATION",
+        "prose_number": 2.0,
+        "closest_output_number": 40320.0,
+        "prose_text": "### Exercice 3 : briser la symétrie directement dans l'énumération"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\CSP\\App-2-GraphColoring-Statistical-Validity-Python.ipynb",
+    "total_findings": 15,
+    "n_prose_numbers": 27,
+    "n_output_numbers": 51,
+    "n_markdown_cells": 20,
+    "n_code_cells": 11,
+    "findings": [
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 2.0,
+        "closest_output_number": null,
+        "prose_text": "# Coloration de graphes — validité statistique d'une comparaison de stratégies"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 2.0,
+        "closest_output_number": null,
+        "prose_text": "# Coloration de graphes — validité statistique d'une comparaison de stratégies"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 2.0,
+        "closest_output_number": null,
+        "prose_text": "# Coloration de graphes — validité statistique d'une comparaison de stratégies"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "# Coloration de graphes — validité statistique d'une comparaison de stratégies"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 22.0,
+        "closest_output_number": null,
+        "prose_text": "# Coloration de graphes — validité statistique d'une comparaison de stratégies"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 2.0,
+        "closest_output_number": null,
+        "prose_text": "# Coloration de graphes — validité statistique d'une comparaison de stratégies"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 2.0,
+        "closest_output_number": null,
+        "prose_text": "# Coloration de graphes — validité statistique d'une comparaison de stratégies"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "# Coloration de graphes — validité statistique d'une comparaison de stratégies"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 6.0,
+        "closest_output_number": null,
+        "prose_text": "# Coloration de graphes — validité statistique d'une comparaison de stratégies"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 2.0,
+        "closest_output_number": null,
+        "prose_text": "# Coloration de graphes — validité statistique d'une comparaison de stratégies"
+      },
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 2.0,
+        "closest_output_number": null,
+        "prose_text": "## 1. Mise en place — trois stratégies de coloration"
+      },
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 2.0,
+        "closest_output_number": null,
+        "prose_text": "## 1. Mise en place — trois stratégies de coloration"
+      },
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 42.0,
+        "closest_output_number": null,
+        "prose_text": "## 1. Mise en place — trois stratégies de coloration"
+      },
+      {
+        "cell_index": 19,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 2.0,
+        "closest_output_number": null,
+        "prose_text": "Ici $r \\approx 1$ partout : chaque stratégie domine la précédente sur **pratiquement toutes** les instances. L'effet n'e"
+      },
+      {
+        "cell_index": 23,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 2.0,
+        "closest_output_number": null,
+        "prose_text": "## 8. Synthèse — relire `App-2` à la lumière des intervalles"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\CSP\\App-2-GraphColoring.ipynb",
+    "total_findings": 1,
+    "n_prose_numbers": 107,
+    "n_output_numbers": 257,
+    "n_markdown_cells": 30,
+    "n_code_cells": 26,
+    "findings": [
+      {
+        "cell_index": 23,
+        "category": "MISSING_FROM_PROSE_ENUMERATION",
+        "prose_number": 2.0,
+        "closest_output_number": 10271.0,
+        "prose_text": "### Comparaison Greedy vs DSATUR sur le graphe de Petersen"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\CSP\\App-20-SudokuBenchmark-Python.ipynb",
+    "total_findings": 15,
+    "n_prose_numbers": 86,
+    "n_output_numbers": 41,
+    "n_markdown_cells": 13,
+    "n_code_cells": 10,
+    "findings": [
+      {
+        "cell_index": 5,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.0,
+        "closest_output_number": null,
+        "prose_text": "## 3. Solveur 1 — Backtracking simple"
+      },
+      {
+        "cell_index": 5,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 9.0,
+        "closest_output_number": null,
+        "prose_text": "## 3. Solveur 1 — Backtracking simple"
+      },
+      {
+        "cell_index": 7,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.0,
+        "closest_output_number": null,
+        "prose_text": "## 4. Solveur 2 — Backtracking + MRV (Minimum Remaining Values)"
+      },
+      {
+        "cell_index": 9,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.0,
+        "closest_output_number": null,
+        "prose_text": "## 5. Solveur 3 — AC-3 (Arc Consistency 3) + backtracking"
+      },
+      {
+        "cell_index": 9,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 9.0,
+        "closest_output_number": null,
+        "prose_text": "## 5. Solveur 3 — AC-3 (Arc Consistency 3) + backtracking"
+      },
+      {
+        "cell_index": 9,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 810.0,
+        "closest_output_number": null,
+        "prose_text": "## 5. Solveur 3 — AC-3 (Arc Consistency 3) + backtracking"
+      },
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 9.0,
+        "closest_output_number": null,
+        "prose_text": "## 6. Solveur 4 — Dancing Links (Knuth 2000)"
+      },
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.0,
+        "closest_output_number": null,
+        "prose_text": "## 6. Solveur 4 — Dancing Links (Knuth 2000)"
+      },
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 9.0,
+        "closest_output_number": null,
+        "prose_text": "## 6. Solveur 4 — Dancing Links (Knuth 2000)"
+      },
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.0,
+        "closest_output_number": null,
+        "prose_text": "## 6. Solveur 4 — Dancing Links (Knuth 2000)"
+      },
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 324.0,
+        "closest_output_number": null,
+        "prose_text": "## 6. Solveur 4 — Dancing Links (Knuth 2000)"
+      },
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 729.0,
+        "closest_output_number": null,
+        "prose_text": "## 6. Solveur 4 — Dancing Links (Knuth 2000)"
+      },
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 9.0,
+        "closest_output_number": null,
+        "prose_text": "## 6. Solveur 4 — Dancing Links (Knuth 2000)"
+      },
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.0,
+        "closest_output_number": null,
+        "prose_text": "## 6. Solveur 4 — Dancing Links (Knuth 2000)"
+      },
+      {
+        "cell_index": 18,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.0,
+        "closest_output_number": null,
+        "prose_text": "## Exercice 2 — Compteur de noeuds explores pour DLX"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\CSP\\App-20b-SudokuBenchmark-CSharp.ipynb",
+    "total_findings": 10,
+    "n_prose_numbers": 73,
+    "n_output_numbers": 38,
+    "n_markdown_cells": 12,
+    "n_code_cells": 10,
+    "findings": [
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 20.0,
+        "closest_output_number": null,
+        "prose_text": "# App-20b : Benchmark compare des solveurs Sudoku (jumeau C#)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 20.0,
+        "closest_output_number": null,
+        "prose_text": "# App-20b : Benchmark compare des solveurs Sudoku (jumeau C#)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 20.0,
+        "closest_output_number": null,
+        "prose_text": "# App-20b : Benchmark compare des solveurs Sudoku (jumeau C#)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 20.0,
+        "closest_output_number": null,
+        "prose_text": "# App-20b : Benchmark compare des solveurs Sudoku (jumeau C#)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 7.0,
+        "closest_output_number": null,
+        "prose_text": "# App-20b : Benchmark compare des solveurs Sudoku (jumeau C#)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 7.0,
+        "closest_output_number": null,
+        "prose_text": "# App-20b : Benchmark compare des solveurs Sudoku (jumeau C#)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 2.0,
+        "closest_output_number": null,
+        "prose_text": "# App-20b : Benchmark compare des solveurs Sudoku (jumeau C#)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 9.0,
+        "closest_output_number": null,
+        "prose_text": "# App-20b : Benchmark compare des solveurs Sudoku (jumeau C#)"
+      },
+      {
+        "cell_index": 4,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 9.0,
+        "closest_output_number": null,
+        "prose_text": "---"
+      },
+      {
+        "cell_index": 19,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 2.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 3 -- Generation de grilles de difficulte controlee"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\CSP\\App-2b-GraphColoring-CSharp.ipynb",
+    "total_findings": 1,
+    "n_prose_numbers": 38,
+    "n_output_numbers": 114,
+    "n_markdown_cells": 14,
+    "n_code_cells": 12,
+    "findings": [
+      {
+        "cell_index": 21,
+        "category": "MISSING_FROM_PROSE_ENUMERATION",
+        "prose_number": 1.0,
+        "closest_output_number": 0.01,
+        "prose_text": "### Exercice 2 : Greedy vs optimal sur le dodécaèdre"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\CSP\\App-3-NurseScheduling.ipynb",
+    "total_findings": 0,
+    "n_prose_numbers": 115,
+    "n_output_numbers": 88,
+    "n_markdown_cells": 34,
+    "n_code_cells": 25,
+    "findings": [],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\CSP\\App-3b-NurseScheduling-CSharp.ipynb",
+    "total_findings": 0,
+    "n_prose_numbers": 29,
+    "n_output_numbers": 33,
+    "n_markdown_cells": 14,
+    "n_code_cells": 10,
+    "findings": [],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\CSP\\App-4-JobShopScheduling.ipynb",
+    "total_findings": 0,
+    "n_prose_numbers": 149,
+    "n_output_numbers": 277,
+    "n_markdown_cells": 41,
+    "n_code_cells": 28,
+    "findings": [],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\CSP\\App-4b-JobShopScheduling-CSharp.ipynb",
+    "total_findings": 4,
+    "n_prose_numbers": 23,
+    "n_output_numbers": 49,
+    "n_markdown_cells": 13,
+    "n_code_cells": 9,
+    "findings": [
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 6.0,
+        "closest_output_number": null,
+        "prose_text": "## 1. Contexte — le Job-Shop Scheduling Problem"
+      },
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 6.0,
+        "closest_output_number": null,
+        "prose_text": "## 1. Contexte — le Job-Shop Scheduling Problem"
+      },
+      {
+        "cell_index": 10,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 6.0,
+        "closest_output_number": null,
+        "prose_text": "## 5. Instance plus large — ft06 (6×6)"
+      },
+      {
+        "cell_index": 10,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 6.0,
+        "closest_output_number": null,
+        "prose_text": "## 5. Instance plus large — ft06 (6×6)"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\CSP\\App-5-Timetabling-CSharp.ipynb",
+    "total_findings": 9,
+    "n_prose_numbers": 64,
+    "n_output_numbers": 28,
+    "n_markdown_cells": 15,
+    "n_code_cells": 9,
+    "findings": [
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 80.0,
+        "closest_output_number": null,
+        "prose_text": "---"
+      },
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 640.0,
+        "closest_output_number": null,
+        "prose_text": "---"
+      },
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.0,
+        "closest_output_number": null,
+        "prose_text": "---"
+      },
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 30.0,
+        "closest_output_number": null,
+        "prose_text": "---"
+      },
+      {
+        "cell_index": 11,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 50.0,
+        "closest_output_number": null,
+        "prose_text": "---"
+      },
+      {
+        "cell_index": 13,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.0,
+        "closest_output_number": null,
+        "prose_text": "### Interpretation : B&B vs glouton"
+      },
+      {
+        "cell_index": 13,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.0,
+        "closest_output_number": null,
+        "prose_text": "### Interpretation : B&B vs glouton"
+      },
+      {
+        "cell_index": 13,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "### Interpretation : B&B vs glouton"
+      },
+      {
+        "cell_index": 17,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.0,
+        "closest_output_number": null,
+        "prose_text": "---"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\CSP\\App-5-Timetabling.ipynb",
+    "total_findings": 0,
+    "n_prose_numbers": 99,
+    "n_output_numbers": 118,
+    "n_markdown_cells": 27,
+    "n_code_cells": 20,
+    "findings": [],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\CSP\\App-6-Minesweeper-Csharp.ipynb",
+    "total_findings": 0,
+    "n_prose_numbers": 57,
+    "n_output_numbers": 119,
+    "n_markdown_cells": 12,
+    "n_code_cells": 10,
+    "findings": [],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\CSP\\App-6-Minesweeper.ipynb",
+    "total_findings": 3,
+    "n_prose_numbers": 114,
+    "n_output_numbers": 89,
+    "n_markdown_cells": 32,
+    "n_code_cells": 23,
+    "findings": [
+      {
+        "cell_index": 54,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 22.0,
+        "closest_output_number": null,
+        "prose_text": "---"
+      },
+      {
+        "cell_index": 54,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 9.0,
+        "closest_output_number": null,
+        "prose_text": "---"
+      },
+      {
+        "cell_index": 54,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 15.0,
+        "closest_output_number": null,
+        "prose_text": "---"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\CSP\\App-7-Wordle.ipynb",
+    "total_findings": 1,
+    "n_prose_numbers": 120,
+    "n_output_numbers": 217,
+    "n_markdown_cells": 34,
+    "n_code_cells": 21,
+    "findings": [
+      {
+        "cell_index": 4,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 2300.0,
+        "closest_output_number": null,
+        "prose_text": "---"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\CSP\\App-7b-Wordle-CSharp.ipynb",
+    "total_findings": 0,
+    "n_prose_numbers": 50,
+    "n_output_numbers": 185,
+    "n_markdown_cells": 22,
+    "n_code_cells": 19,
+    "findings": [],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\CSP\\App-8-MiniZinc-Csharp.ipynb",
+    "total_findings": 2,
+    "n_prose_numbers": 17,
+    "n_output_numbers": 112,
+    "n_markdown_cells": 12,
+    "n_code_cells": 14,
+    "findings": [
+      {
+        "cell_index": 25,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 529.0,
+        "closest_output_number": null,
+        "prose_text": "---"
+      },
+      {
+        "cell_index": 25,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 543.0,
+        "closest_output_number": null,
+        "prose_text": "---"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\CSP\\App-8-MiniZinc.ipynb",
+    "total_findings": 2,
+    "n_prose_numbers": 136,
+    "n_output_numbers": 542,
+    "n_markdown_cells": 29,
+    "n_code_cells": 19,
+    "findings": [
+      {
+        "cell_index": 47,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 529.0,
+        "closest_output_number": null,
+        "prose_text": "---"
+      },
+      {
+        "cell_index": 47,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 543.0,
+        "closest_output_number": null,
+        "prose_text": "---"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\Hybrid\\App-10-Portfolio.ipynb",
+    "total_findings": 2,
+    "n_prose_numbers": 82,
+    "n_output_numbers": 166,
+    "n_markdown_cells": 30,
+    "n_code_cells": 19,
+    "findings": [
+      {
+        "cell_index": 41,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 40.0,
+        "closest_output_number": null,
+        "prose_text": "## 8. Exercices"
+      },
+      {
+        "cell_index": 41,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.4,
+        "closest_output_number": null,
+        "prose_text": "## 8. Exercices"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\Hybrid\\App-10b-Portfolio-CSharp.ipynb",
+    "total_findings": 16,
+    "n_prose_numbers": 34,
+    "n_output_numbers": 11,
+    "n_markdown_cells": 11,
+    "n_code_cells": 8,
+    "findings": [
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "# App-10b : Optimisation de portefeuille par algorithme génétique (C#)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "# App-10b : Optimisation de portefeuille par algorithme génétique (C#)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.0,
+        "closest_output_number": null,
+        "prose_text": "# App-10b : Optimisation de portefeuille par algorithme génétique (C#)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 2.0,
+        "closest_output_number": null,
+        "prose_text": "# App-10b : Optimisation de portefeuille par algorithme génétique (C#)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 3.0,
+        "closest_output_number": null,
+        "prose_text": "# App-10b : Optimisation de portefeuille par algorithme génétique (C#)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 4.0,
+        "closest_output_number": null,
+        "prose_text": "# App-10b : Optimisation de portefeuille par algorithme génétique (C#)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 9.0,
+        "closest_output_number": null,
+        "prose_text": "# App-10b : Optimisation de portefeuille par algorithme génétique (C#)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "# App-10b : Optimisation de portefeuille par algorithme génétique (C#)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "# App-10b : Optimisation de portefeuille par algorithme génétique (C#)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "# App-10b : Optimisation de portefeuille par algorithme génétique (C#)"
+      },
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "**Navigation** : [Index](../../../README.md) | [<< App-10 Python](App-10-Portfolio.ipynb)"
+      },
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 10.0,
+        "closest_output_number": null,
+        "prose_text": "**Navigation** : [Index](../../../README.md) | [<< App-10 Python](App-10-Portfolio.ipynb)"
+      },
+      {
+        "cell_index": 5,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.0,
+        "closest_output_number": null,
+        "prose_text": "## Définition du chromosome pour l'algorithme génétique"
+      },
+      {
+        "cell_index": 16,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.1,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 3 : Frontiere Efficiente"
+      },
+      {
+        "cell_index": 16,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 3.0,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 3 : Frontiere Efficiente"
+      },
+      {
+        "cell_index": 16,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.3,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 3 : Frontiere Efficiente"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\Hybrid\\App-13-TSP-Metaheuristics.ipynb",
+    "total_findings": 0,
+    "n_prose_numbers": 127,
+    "n_output_numbers": 72,
+    "n_markdown_cells": 28,
+    "n_code_cells": 22,
+    "findings": [],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\Hybrid\\App-13b-TSP-Metaheuristics-CSharp.ipynb",
+    "total_findings": 4,
+    "n_prose_numbers": 47,
+    "n_output_numbers": 120,
+    "n_markdown_cells": 12,
+    "n_code_cells": 10,
+    "findings": [
+      {
+        "cell_index": 21,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 11.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 21,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 11.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 21,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 13.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 21,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 13.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\Hybrid\\App-17-VRP-Logistics.ipynb",
+    "total_findings": 4,
+    "n_prose_numbers": 114,
+    "n_output_numbers": 74,
+    "n_markdown_cells": 24,
+    "n_code_cells": 15,
+    "findings": [
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 16.0,
+        "closest_output_number": null,
+        "prose_text": "# App-17 : Vehicle Routing Problem (VRP)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 16.0,
+        "closest_output_number": null,
+        "prose_text": "# App-17 : Vehicle Routing Problem (VRP)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "# App-17 : Vehicle Routing Problem (VRP)"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "# App-17 : Vehicle Routing Problem (VRP)"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\Hybrid\\App-17b-VRP-Logistics-Csharp.ipynb",
+    "total_findings": 0,
+    "n_prose_numbers": 51,
+    "n_output_numbers": 97,
+    "n_markdown_cells": 17,
+    "n_code_cells": 13,
+    "findings": [],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\Hybrid\\App-17b-VRP-Logistics-Python.ipynb",
+    "total_findings": 1,
+    "n_prose_numbers": 38,
+    "n_output_numbers": 48,
+    "n_markdown_cells": 16,
+    "n_code_cells": 14,
+    "findings": [
+      {
+        "cell_index": 22,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 17.0,
+        "closest_output_number": null,
+        "prose_text": "**Véracité démontrée (SOTA-OK, #3801).** OR-Tools est la référence industrielle ; notre recuit from-scratch est **légère"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\Hybrid\\App-18-HyperparameterTuning.ipynb",
+    "total_findings": 2,
+    "n_prose_numbers": 39,
+    "n_output_numbers": 70,
+    "n_markdown_cells": 20,
+    "n_code_cells": 14,
+    "findings": [
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 17.0,
+        "closest_output_number": null,
+        "prose_text": "# App-18: Optimisation d'Hyperparametres - Approches Hybrides"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 17.0,
+        "closest_output_number": null,
+        "prose_text": "# App-18: Optimisation d'Hyperparametres - Approches Hybrides"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\Hybrid\\App-18b-HyperparameterTuning-CSharp.ipynb",
+    "total_findings": 8,
+    "n_prose_numbers": 50,
+    "n_output_numbers": 80,
+    "n_markdown_cells": 16,
+    "n_code_cells": 12,
+    "findings": [
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "# App-18b : Optimisation d'Hyperparametres - Jumeau C#"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "# App-18b : Optimisation d'Hyperparametres - Jumeau C#"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 19.0,
+        "closest_output_number": null,
+        "prose_text": "# App-18b : Optimisation d'Hyperparametres - Jumeau C#"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 19.0,
+        "closest_output_number": null,
+        "prose_text": "# App-18b : Optimisation d'Hyperparametres - Jumeau C#"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "# App-18b : Optimisation d'Hyperparametres - Jumeau C#"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 9.0,
+        "closest_output_number": null,
+        "prose_text": "# App-18b : Optimisation d'Hyperparametres - Jumeau C#"
+      },
+      {
+        "cell_index": 15,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.1,
+        "closest_output_number": null,
+        "prose_text": "## 6. Algorithme Génétique (GA)"
+      },
+      {
+        "cell_index": 5,
+        "category": "MISSING_FROM_PROSE_ENUMERATION",
+        "prose_number": 3.0,
+        "closest_output_number": -1.58,
+        "prose_text": "## 3. Méthode de reference - Grid Search"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\Hybrid\\App-18b-HyperparameterTuning-Python.ipynb",
+    "total_findings": 24,
+    "n_prose_numbers": 38,
+    "n_output_numbers": 3,
+    "n_markdown_cells": 16,
+    "n_code_cells": 13,
+    "findings": [
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "<< [App-17b VRP-Logistics (Python)](App-17b-VRP-Logistics-Python.ipynb) | [Index Search](../README.md) | [App-18 Hyperpa"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "<< [App-17b VRP-Logistics (Python)](App-17b-VRP-Logistics-Python.ipynb) | [Index Search](../README.md) | [App-18 Hyperpa"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "<< [App-17b VRP-Logistics (Python)](App-17b-VRP-Logistics-Python.ipynb) | [Index Search](../README.md) | [App-18 Hyperpa"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "<< [App-17b VRP-Logistics (Python)](App-17b-VRP-Logistics-Python.ipynb) | [Index Search](../README.md) | [App-18 Hyperpa"
+      },
+      {
+        "cell_index": 0,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "<< [App-17b VRP-Logistics (Python)](App-17b-VRP-Logistics-Python.ipynb) | [Index Search](../README.md) | [App-18 Hyperpa"
+      },
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 3.0,
+        "closest_output_number": null,
+        "prose_text": "## Objectifs d'apprentissage"
+      },
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 3.0,
+        "closest_output_number": null,
+        "prose_text": "## Objectifs d'apprentissage"
+      },
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "## Objectifs d'apprentissage"
+      },
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 3.0,
+        "closest_output_number": null,
+        "prose_text": "## Objectifs d'apprentissage"
+      },
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "## Objectifs d'apprentissage"
+      },
+      {
+        "cell_index": 1,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 4.0,
+        "closest_output_number": null,
+        "prose_text": "## Objectifs d'apprentissage"
+      },
+      {
+        "cell_index": 6,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "## 3. Methode de reference - Grid Search"
+      },
+      {
+        "cell_index": 6,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 3.0,
+        "closest_output_number": null,
+        "prose_text": "## 3. Methode de reference - Grid Search"
+      },
+      {
+        "cell_index": 6,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 125.0,
+        "closest_output_number": null,
+        "prose_text": "## 3. Methode de reference - Grid Search"
+      },
+      {
+        "cell_index": 22,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 90.0,
+        "closest_output_number": null,
+        "prose_text": "## 8. Pont SOTA - verification contre Optuna"
+      },
+      {
+        "cell_index": 22,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 95.0,
+        "closest_output_number": null,
+        "prose_text": "## 8. Pont SOTA - verification contre Optuna"
+      },
+      {
+        "cell_index": 24,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 125.0,
+        "closest_output_number": null,
+        "prose_text": "## 9. Comparaison des methodes - courbes de convergence"
+      },
+      {
+        "cell_index": 28,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 28,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 28,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 18.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 28,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 12.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 28,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 3.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 28,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 5.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      },
+      {
+        "cell_index": 28,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 3.0,
+        "closest_output_number": null,
+        "prose_text": "## Conclusion"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\Hybrid\\App-9-EdgeDetection.ipynb",
+    "total_findings": 1,
+    "n_prose_numbers": 76,
+    "n_output_numbers": 152,
+    "n_markdown_cells": 27,
+    "n_code_cells": 17,
+    "findings": [
+      {
+        "cell_index": 13,
+        "category": "MISSING_FROM_PROSE_ENUMERATION",
+        "prose_number": 2.0,
+        "closest_output_number": 35074.0,
+        "prose_text": "### Interpretation : calibration de la fitness"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\Hybrid\\App-9b-EdgeDetection-CSharp.ipynb",
+    "total_findings": 3,
+    "n_prose_numbers": 58,
+    "n_output_numbers": 884,
+    "n_markdown_cells": 18,
+    "n_code_cells": 12,
+    "findings": [
+      {
+        "cell_index": 27,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 1.2,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 4 : Taux de mutation adaptatif"
+      },
+      {
+        "cell_index": 27,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.01,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 4 : Taux de mutation adaptatif"
+      },
+      {
+        "cell_index": 27,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 0.5,
+        "closest_output_number": null,
+        "prose_text": "### Exercice 4 : Taux de mutation adaptatif"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\Search\\App-12-ConnectFour-CSharp.ipynb",
+    "total_findings": 2,
+    "n_prose_numbers": 83,
+    "n_output_numbers": 220,
+    "n_markdown_cells": 13,
+    "n_code_cells": 16,
+    "findings": [
+      {
+        "cell_index": 10,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 100000.0,
+        "closest_output_number": null,
+        "prose_text": "## 4. IA 2 : Minimax avec elagage alpha-beta"
+      },
+      {
+        "cell_index": 10,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": -100000.0,
+        "closest_output_number": null,
+        "prose_text": "## 4. IA 2 : Minimax avec elagage alpha-beta"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\Search\\App-12-ConnectFour.ipynb",
+    "total_findings": 0,
+    "n_prose_numbers": 205,
+    "n_output_numbers": 243,
+    "n_markdown_cells": 37,
+    "n_code_cells": 22,
+    "findings": [],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\Search\\App-14-ConnectFour-Adversarial-CSharp.ipynb",
+    "total_findings": 1,
+    "n_prose_numbers": 64,
+    "n_output_numbers": 71,
+    "n_markdown_cells": 12,
+    "n_code_cells": 10,
+    "findings": [
+      {
+        "cell_index": 7,
+        "category": "MISSING_FROM_OUTPUTS",
+        "prose_number": 100000.0,
+        "closest_output_number": null,
+        "prose_text": "## 3. Minimax et Alpha-Beta"
+      }
+    ],
+    "error": null
+  },
+  {
+    "path": "MyIA.AI.Notebooks\\Search\\Applications\\Search\\App-14-ConnectFour-Adversarial.ipynb",
+    "total_findings": 1,
+    "n_prose_numbers": 356,
+    "n_output_numbers": 148,
+    "n_markdown_cells": 32,
+    "n_code_cells": 18,
+    "findings": [
+      {
+        "cell_index": 10,
+        "category": "MISSING_FROM_PROSE_ENUMERATION",
+        "prose_number": 2.0,
+        "closest_output_number": 137257.0,
+        "prose_text": "### Interprétation : Test de la fonction d'évaluation"
+      }
+    ],
+    "error": null
+  }
+]
