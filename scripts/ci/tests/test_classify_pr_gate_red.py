@@ -20,13 +20,18 @@ import io
 import pathlib
 import subprocess
 import sys
+from datetime import datetime, timedelta, timezone
 
 
 HERE = pathlib.Path(__file__).resolve().parent.parent
 SCRIPT = HERE / "classify_pr_gate_red.py"
 
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent))
 import classify_pr_gate_red as organ  # noqa: E402
+import merge_dwell_decision  # noqa: E402
+import pr_gate  # noqa: E402
+import pr_gate_main  # noqa: E402
 
 
 JOURNAL_SHARD_REEL = """2026-12-15T23:14:29.5502495Z =========================== short test summary info ============================
@@ -787,3 +792,51 @@ def test_la_population_des_check_runs_est_complete(monkeypatch):
     runs = organ.read_check_runs("a" * 40)
     assert len(runs) == 101, f"population tronquee : {len(runs)} check-runs"
     assert any(run.get("name") == "PR gate" for run in runs)
+
+
+# --- Le message REELLEMENT emis par le gate (#35736) --------------------
+#
+# Depuis #35729, le gate ne rend plus « DWELL -- tete du ... » : le
+# detail porte l'ATTENTE en tete (`pr_gate_main.dwell_attente_detail`),
+# et la FORME « DWELL -- » est posee devant par `pr_gate.VERDICT_FORMS`.
+# Le message emis est donc « DWELL -- EN ATTENTE jusqu'a ... : tete du
+# ... ». Ce test le reconstruit par la CHAINE DE PRODUCTION (evaluate ->
+# dwell_attente_detail -> VERDICT_FORMS), jamais par une recopie : une
+# recopie deriverait en silence, exactement comme la premiere version.
+
+
+def _journal_dwell_emis():
+    """Le journal du DWELL, tel que le gate l'ecrit aujourd'hui."""
+    committed_at = datetime(2026, 12, 16, 2, 17, 38, tzinfo=timezone.utc)
+    now = committed_at + timedelta(minutes=42)
+    ok, reste, dwell_msg = merge_dwell_decision.evaluate(committed_at, now, 120)
+    assert not ok, "le plancher n'est pas ecoule : le cas n'est pas un DWELL"
+    assert reste == 78
+    detail = pr_gate_main.dwell_attente_detail(dwell_msg, "2026-12-16T05:07:00Z")
+    return "##[error][pr-gate] " + pr_gate.VERDICT_FORMS["dwell"] + detail
+
+
+def test_le_dwell_attente_emis_est_toujours_lu():
+    """Le message reellement emis doit rester lisible par le lecteur.
+
+    Regression : le prefixe d'attente s'intercale entre la FORME et la
+    clause, et `parse_dwell` rendait None -- les outils qui expliquent un
+    rouge ne reconnaisaient plus une simple attente.
+    """
+    dwell = organ.parse_dwell(_journal_dwell_emis())
+    assert dwell is not None
+    assert dwell["head"] == "2026-12-16T02:17:38Z"
+    assert dwell["age"] == 42
+    assert dwell["floor"] == 120
+    assert dwell["rest"] == 78
+
+
+def test_l_attente_et_l_ancien_texte_donnent_les_memes_chiffres():
+    """Les deux formes se lisent pareil : l'attente ne perd pas le minuteur.
+
+    `JOURNAL_DWELL_REEL` est le journal VERBATIM du 16/12, ecrit avant
+    #35729 (forme sans prefixe) ; il doit rester lisible.
+    """
+    assert organ.parse_dwell(_journal_dwell_emis()) == organ.parse_dwell(
+        JOURNAL_DWELL_REEL
+    )
