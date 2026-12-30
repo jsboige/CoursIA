@@ -1,0 +1,15 @@
+- name: "ICT-21b-SAECalibration C#"
+  family: IIT/ICT-Series
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21b-SAECalibration-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-21b-SAECalibration-CSharp.ipynb
+  parity_level: semantic
+  bridge_verdict: SOTA-OK
+  bridge_verdict_reason: >-
+    Les rapports de fidélité et les vecteurs J-lens proviennent des mêmes traces
+    NPZ commitées que la source Python. Le portage C# lit ces données avec les
+    bibliothèques standard, sans recalculer les extractions GPU ; les agrégations
+    et le test de permutation sont recalculés localement. Le générateur aléatoire
+    .NET diffère de NumPy, différence explicitée dans le carnet.
+  known_differences:
+    - "La permutation bilatérale utilise Random(0) de .NET et non le générateur NumPy : 20000 tirages, même statistique et mêmes points, séquences différentes."
+    - "Les figures sont des SVG construits en C# BCL ; les mesures proviennent des mêmes traces NPZ préexistantes, sans nouvelle extraction GPU."
