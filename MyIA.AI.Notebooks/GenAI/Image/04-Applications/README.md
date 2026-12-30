@@ -4,13 +4,13 @@
 
 Ce module présente des cas d'usage concrets et des workflows de production pour la génération d'images.
 
-**Dans le cadre du fil rouge contenu visuel éducatif** : ce niveau met en oeuvre les workflows complets. [04-1](Image-04-1-Educational-Content-Generation-Python.ipynb) automatise la création de visuels pédagogiques (brief texte vers images). [04-2](Image-04-2-Creative-Workflows-Python.ipynb) gère les workflows créatifs. [04-3](Image-04-3-Production-Integration-Python.ipynb) intègre le pipeline en production.
+**Dans le cadre du fil rouge contenu visuel éducatif** : ce niveau met en oeuvre les workflows complets. [Image-04-1](Image-04-1-Educational-Content-Generation-Python.ipynb) automatise la création de visuels pédagogiques (brief texte vers images). [Image-04-2](Image-04-2-Creative-Workflows-Python.ipynb) gère les workflows créatifs. [Image-04-3](Image-04-3-Production-Integration-Python.ipynb) intègre le pipeline en production.
 
 ## Comment lire ce README
 
-- Vous voulez **voir un pipeline complet du brief au visuel** : [04-1](Image-04-1-Educational-Content-Generation-Python.ipynb) est le cas d'usage canonique (texte → GPT-5 brief → gpt-image-1 → post-processing), puis [04-2](Image-04-2-Creative-Workflows-Python.ipynb) en variante créative multi-étapes.
-- Vous voulez **passer en production** : [04-3](Image-04-3-Production-Integration-Python.ipynb) ajoute batch, file d'attente, QC et monitoring (~10 GB de VRAM, services mixtes).
-- Vous cherchez **un usage spécialisé** : [04-4](Image-04-4-Cross-Stitch-Pattern-Maker-Legacy-Python.ipynb) (conversion en patrons de point de croix, legacy), [04-5](Image-04-5-Generation-Image-Cloud-Python.ipynb) (API cloud Hailuo quand la licence des poids exclut l'auto-hébergement en UE), [04-6](Image-04-6-AesCode-Visual-Documents-Python.ipynb) (posters et dashboards HTML/CSS générés par un VLM local, avec vérification mécanique du contenu) et [04-7](Image-04-7-Description-Ecart-Humain-Python.ipynb) (l'opération inverse : un modèle de vision décrit des images libres et l'écart à la légende humaine est mesuré) se lisent indépendamment.
+- Vous voulez **voir un pipeline complet du brief au visuel** : [Image-04-1](Image-04-1-Educational-Content-Generation-Python.ipynb) est le cas d'usage canonique (texte → GPT-5 brief → gpt-image-1 → post-processing), puis [Image-04-2](Image-04-2-Creative-Workflows-Python.ipynb) en variante créative multi-étapes.
+- Vous voulez **passer en production** : [Image-04-3](Image-04-3-Production-Integration-Python.ipynb) ajoute batch, file d'attente, QC et monitoring (~10 GB de VRAM, services mixtes).
+- Vous cherchez **un usage spécialisé** : [Image-04-4](Image-04-4-Cross-Stitch-Pattern-Maker-Legacy-Python.ipynb) (conversion en patrons de point de croix, legacy), [Image-04-5](Image-04-5-Generation-Image-Cloud-Python.ipynb) (API cloud Hailuo quand la licence des poids exclut l'auto-hébergement en UE), [Image-04-6](Image-04-6-AesCode-Visual-Documents-Python.ipynb) (posters et dashboards HTML/CSS générés par un VLM local, avec vérification mécanique du contenu) et [04-7](Image-04-7-Description-Ecart-Humain-Python.ipynb) (l'opération inverse : un modèle de vision décrit des images libres et l'écart à la légende humaine est mesuré) se lisent indépendamment.
 
 Cette navigation par niveaux suit le principe des séries à plusieurs vitesses décrit dans [« Choisir sa vitesse de lecture »](https://github.com/jsboige/CoursIA#choisir-sa-vitesse-de-lecture).
 
@@ -104,9 +104,9 @@ Batch → Queue → Processing → QC → Output → Analytics
 
 ## Approfondissements
 
-- **La voie cloud quand la licence ferme la voie locale** : [04-5](Image-04-5-Generation-Image-Cloud-Python.ipynb) documente l'arbitrage (API Hailuo, artefacts PNG + `metadata.json` commités) et se lit en regard de la voie locale des carnets [02-Advanced](../02-Advanced/README.md).
-- **Le VLM qui écrit du code plutôt que des pixels** : [04-6](Image-04-6-AesCode-Visual-Documents-Python.ipynb) remplace la génération d'image par la génération de HTML/CSS éditable, avec une checklist de conformité qui vérifie le contenu produit — le contre-modèle des carnets de diffusion du niveau.
-- **Le legacy assumé** : [04-4](Image-04-4-Cross-Stitch-Pattern-Maker-Legacy-Python.ipynb) est conservé pour l'usage (conversion de patrons), pas comme modèle de pipeline ; les pipelines actuels passent par 04-1 à 04-3.
+- **La voie cloud quand la licence ferme la voie locale** : [Image-04-5](Image-04-5-Generation-Image-Cloud-Python.ipynb) documente l'arbitrage (API Hailuo, artefacts PNG + `metadata.json` commités) et se lit en regard de la voie locale des carnets [02-Advanced](../02-Advanced/README.md).
+- **Le VLM qui écrit du code plutôt que des pixels** : [Image-04-6](Image-04-6-AesCode-Visual-Documents-Python.ipynb) remplace la génération d'image par la génération de HTML/CSS éditable, avec une checklist de conformité qui vérifie le contenu produit — le contre-modèle des carnets de diffusion du niveau.
+- **Le legacy assumé** : [Image-04-4](Image-04-4-Cross-Stitch-Pattern-Maker-Legacy-Python.ipynb) est conservé pour l'usage (conversion de patrons), pas comme modèle de pipeline ; les pipelines actuels passent par 04-1 à 04-3.
 
 ## Ressources
 

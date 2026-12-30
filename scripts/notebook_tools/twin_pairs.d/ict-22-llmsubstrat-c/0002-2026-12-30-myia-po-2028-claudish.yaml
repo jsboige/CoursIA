@@ -1,0 +1,11 @@
+date: '2026-12-30'
+by: myia-po-2028:claudish
+python_sha: d7517f6d9d70f4a3db46c085a5db89e5e5d36c1b
+csharp_sha: 2005ba42a2bbecd3b424e4f974eb2f2f47c8e3a7
+content_python_sha: a304ff0373cd1d06024d1bb01d576ebe8a6199246c726170e0f77a1ddbd8f5a3
+content_csharp_sha: c6a6b83bd9347d482cd066bdbd2b08b90bd471b5055996f166041130e49e62e1
+reason: Corrections limitees aux references d'API et consignes du port C# ; execution
+  des 9 cellules sans erreur, sorties numeriques inchangees. La comparaison numerique
+  approfondie des gates Python et C# reste a verifier ; aucun nouveau verdict de parite
+  numerique.
+audit_kind: manual

@@ -1,0 +1,12 @@
+date: '2026-12-28'
+by: myia-po-2024:CoursIA
+python_sha: 8c379961fa56eaf78ee72cb77b2904100ad14290
+csharp_sha: a1ad7d393aaf818652cf4417b5aed31b54f8e3b0
+content_python_sha: 5a0bf9f217a540cb9d8d1f3850e95345b84068a0f377e80b0982f6ac9212cff1
+content_csharp_sha: ffb58d96185b0e6f176f914b9035d38ac1d1cf388efd799ebe5a8a720db26084
+reason: 'Re-attestation apres le commit afe4f64ef72 : dans les deux jumeaux DL-04d,
+  le libelle du lien vers le carnet DL-04 porte desormais l identifiant canonique
+  de sa cible (DL-04-Attention-Transformer) au lieu de l ancien (3.4-Attention-Transformer)
+  ; la reecriture est identique des deux cotes. Cellule markdown seulement : aucune
+  cellule de code ni aucune sortie ne change.'
+audit_kind: manual
