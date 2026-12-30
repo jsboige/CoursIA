@@ -159,6 +159,79 @@ def test_le_controle_negatif_ne_trouve_pas_de_structure(
     assert resultat.nb_erreurs > reference.nb_erreurs
 
 
+def test_le_paiement_decrit_le_document_entier(
+    evaluation: np.ndarray, modele: rs.Modele
+) -> None:
+    """Ce que le chercheur paie suffit a reconstruire les types.
+
+    Le decodeur recoit la regle, la permutation du document, les types des
+    exceptions et le rang de leur placement -- rien d'autre. Il doit
+    retrouver la suite des types aux positions regulieres, a l'identique.
+    """
+    positions = [
+        t for t in range(evaluation.shape[1]) if t % modele.periodicite != 0
+    ]
+    for degre in (1, 2):
+        resultat = rp.chercher_programme(evaluation, modele, degre=degre)
+        details = rp.details_documents(evaluation, modele, resultat)
+        assert len(details) == evaluation.shape[0]
+        for d, detail in enumerate(details):
+            decode = rp.decoder_document(
+                resultat.regle,
+                detail.permutation,
+                detail.types_exceptions,
+                detail.rang_placement,
+                positions,
+                modele.nb_types,
+            )
+            assert decode == tuple(int(v) for v in evaluation[d, positions])
+
+
+def test_le_cout_des_emplacements_est_celui_quil_est_annonce(
+    evaluation: np.ndarray, modele: rs.Modele
+) -> None:
+    """Le terme `bits_emplacements` est le prix du placement des exceptions.
+
+    Par document, `log2(C(n, e))` bits : `n` positions regulieres, `e`
+    exceptions. Le total du resultat les contient, avec les autres termes.
+    """
+    resultat = rp.chercher_programme(evaluation, modele, degre=1)
+    nb_regulieres = len(
+        [t for t in range(evaluation.shape[1]) if t % modele.periodicite != 0]
+    )
+    attendu = sum(
+        rs.bits_choix(math.comb(nb_regulieres, e))
+        for e in resultat.exceptions_par_document
+    )
+    assert resultat.bits_emplacements == pytest.approx(attendu, abs=1e-9)
+    assert resultat.bits_emplacements > 0
+    assert resultat.bits_total == pytest.approx(
+        resultat.bits_famille
+        + resultat.bits_permutations
+        + resultat.bits_erreurs
+        + resultat.bits_emplacements,
+        abs=1e-9,
+    )
+
+
+def test_le_rang_se_decode_comme_une_reference_exhaustive() -> None:
+    """Le rang du placement est l'index, dans l'ordre lexicographique.
+
+    La reference est exhaustive : elle enumere les combinaisons, elle ne
+    reutilise pas l'implementation du module.
+    """
+    for nb_positions in range(1, 8):
+        for nb_exceptions in range(nb_positions + 1):
+            for rang, combinaison in enumerate(
+                itertools.combinations(range(nb_positions), nb_exceptions)
+            ):
+                assert rp.rang_placement(combinaison, nb_positions) == rang
+                assert (
+                    rp.positions_depuis_rang(rang, nb_exceptions, nb_positions)
+                    == combinaison
+                )
+
+
 def test_la_recherche_est_reproductible(evaluation: np.ndarray, modele: rs.Modele) -> None:
     """Deux recherches avec la meme graine donnent le meme resultat."""
     premiere = rp.chercher_programme(evaluation, modele, degre=2)
@@ -173,15 +246,16 @@ def test_la_comparaison_place_les_quatre_couts(
     """Le tableau de comparaison ordonne les couts comme le modele l'annonce.
 
     A la plus grande echelle mesuree : la table plate est la plus chere, puis
-    la table qui apprend l'alphabet, puis le chercheur affine, puis le
-    chercheur quadratique ; la recette declaree se place entre le chercheur
-    affine et le chercheur quadratique.
+    le chercheur affine -- qui paie l'emplacement de ses exceptions -- puis
+    la table qui apprend l'alphabet, puis la recette declaree, puis le
+    chercheur quadratique. Chercher dans une famille qui ne contient pas la
+    regle ne rapporte rien, face a une simple table.
     """
     lignes = rp.comparer(evaluation, modele, echantillons=(16, 512), degres=(1, 2))
     grande = lignes[-1]
-    assert grande["bits_table"] > grande["bits_alphabet"]
-    assert grande["bits_alphabet"] > grande["bits_recherche_1"]
-    assert grande["bits_recherche_1"] > grande["bits_recherche_2"]
+    assert grande["bits_table"] > grande["bits_recherche_1"]
+    assert grande["bits_recherche_1"] > grande["bits_alphabet"]
+    assert grande["bits_alphabet"] > grande["bits_recette"]
     assert grande["bits_recette"] > grande["bits_recherche_2"]
     assert grande["gain_table_par_document"] > 0
     assert grande["gain_alphabet_par_document"] > 0

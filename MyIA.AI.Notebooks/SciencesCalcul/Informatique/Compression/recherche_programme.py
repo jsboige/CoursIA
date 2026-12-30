@@ -23,6 +23,17 @@ chercher la famille qui contient la regle paie presque autant que la recette
 (la description est la meme information) ; un apprenant qui cherche une famille
 qui ne contient pas la regle paie le prix de ses exceptions.
 
+Ce que le chercheur paie pour ses exceptions, au-dela de leur **type** : leur
+**emplacement**. Une exception est un couple (position, type) ; dire seulement
+le type ne dit pas ou elle se trouve. Un decodeur qui recoit la regle, la
+permutation et la liste des types d'exceptions ne sait pas reconstruire le
+document sans savoir, en plus, quelles positions portent ces exceptions. Le
+module facture donc ce choix : par document, le nombre d'exceptions `e`, puis
+le rang de leur placement parmi les `C(n, e)` combinaisons possibles, soit
+`log2(C(n, e))` bits. `details_documents` expose ce que le chercheur a paye,
+document par document ; `decoder_document` reconstruit la suite des types a
+partir du seul contenu paye.
+
 Cout : deux conventions sont possibles et les deux sont calculees.
 * `plafonds = True` : longueurs entieres (plafond de `log2`), la convention
   declaree de `recette_structure` ;
@@ -38,6 +49,7 @@ from __future__ import annotations
 import math
 import sys
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -58,7 +70,9 @@ class ResultatRecherche:
     bits_famille: float
     bits_permutations: float
     bits_erreurs: float
+    bits_emplacements: float
     nb_erreurs: int
+    exceptions_par_document: Tuple[int, ...]
     nb_positions: int
     nb_documents: int
     bits_total: float
@@ -180,6 +194,176 @@ def affectation_maximale(comptes: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
     return permutations, scores[:, total - 1]
 
 
+@dataclass(frozen=True)
+class DetailDocument:
+    """Ce que le chercheur paie pour un document.
+
+    `permutation` : l'image base -> type, propre au document.
+    `positions_exceptions` : les positions regulieres mal decrites, en ordre
+    croissant.
+    `types_exceptions` : le type observe a chacune de ces positions.
+    `rang_placement` : le rang paye parmi les `C(n, e)` placements possibles.
+    """
+
+    permutation: Tuple[int, ...]
+    positions_exceptions: Tuple[int, ...]
+    types_exceptions: Tuple[int, ...]
+    rang_placement: int
+
+
+@lru_cache(maxsize=None)
+def _combinaison(nb_positions: int, nb_exceptions: int) -> int:
+    """Nombre de placements possibles de `nb_exceptions` exceptions.
+
+    C'est le nombre d'ensembles de positions parmi lesquels le placement est
+    designe : son logarithme est le cout du terme `bits_emplacements`.
+    """
+    return math.comb(nb_positions, nb_exceptions)
+
+
+def rang_placement(positions: Sequence[int], nb_positions: int) -> int:
+    """Rang d'un ensemble de positions parmi les combinaisons possibles.
+
+    L'enumeration est lexicographique sur les suites croissantes : c'est
+    l'ordre que le decodeur parcourt quand il recoit le rang paye. Le rang
+    porte donc `log2(C(n, e))` bits, et le decodeur en tire les positions
+    sans connaitre le document.
+    """
+    positions = tuple(sorted(int(position) for position in positions))
+    nb_exceptions = len(positions)
+    rang = 0
+    for i, position in enumerate(positions):
+        premier = 0 if i == 0 else positions[i - 1] + 1
+        for candidat in range(premier, position):
+            rang += math.comb(nb_positions - candidat - 1, nb_exceptions - i - 1)
+    return rang
+
+
+def positions_depuis_rang(
+    rang: int, nb_exceptions: int, nb_positions: int
+) -> Tuple[int, ...]:
+    """Les positions decodees a partir du rang paye.
+
+    Enumeration lexicographique, comme `rang_placement`. Le rang doit designer
+    une combinaison parmi les `C(nb_positions, nb_exceptions)` possibles.
+    """
+    if nb_exceptions < 0 or nb_exceptions > nb_positions:
+        raise ValueError("nombre d'exceptions hors du nombre de positions")
+    if not 0 <= rang < math.comb(nb_positions, nb_exceptions):
+        raise ValueError("rang de placement hors des combinaisons possibles")
+    positions: List[int] = []
+    reste = rang
+    debut = 0
+    for i in range(nb_exceptions):
+        candidat = debut
+        while True:
+            bloc = math.comb(nb_positions - candidat - 1, nb_exceptions - i - 1)
+            if reste < bloc:
+                break
+            reste -= bloc
+            candidat += 1
+        positions.append(candidat)
+        debut = candidat + 1
+    return tuple(positions)
+
+
+def decoder_document(
+    regle: Sequence[int],
+    permutation: Sequence[int],
+    types_exceptions: Sequence[int],
+    rang: int,
+    positions_regulieres: Sequence[int],
+    nb_types: int,
+) -> Tuple[int, ...]:
+    """Reconstruit la suite des types d'un document, a partir du seul contenu paye.
+
+    Le decodeur recoit la regle (partagee par le corpus), la permutation du
+    document, les types des exceptions et le rang de leur placement. Il n'en
+    sait pas davantage, et n'en a pas besoin. `positions_regulieres` est la
+    liste des numeros d'enregistrement reguliers : c'est une propriete du
+    format, la meme pour tous les documents, et non une information payee.
+    """
+    positions = positions_depuis_rang(
+        rang, len(types_exceptions), len(positions_regulieres)
+    )
+    ensemble = set(positions)
+    suite: List[int] = []
+    suivant = 0
+    for rang_position, t in enumerate(positions_regulieres):
+        if rang_position in ensemble:
+            suite.append(int(types_exceptions[suivant]))
+            suivant += 1
+        else:
+            suite.append(int(permutation[regle_polynomiale(regle, int(t), nb_types)]))
+    return tuple(suite)
+
+
+def _appariement(
+    regle: Sequence[int],
+    types: np.ndarray,
+    modele: rs.Modele,
+    index: np.ndarray,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Permutations et correspondances d'une regle, pour chaque document.
+
+    `index` est la suite des positions regulieres ; la correspondance est le
+    nombre de positions regulieres correctement decrites par la regle et la
+    permutation.
+    """
+    n_doc = types.shape[0]
+    nb_types = modele.nb_types
+    if index.size == 0:
+        return (
+            np.zeros((n_doc, nb_types), dtype=np.int64),
+            np.zeros(n_doc, dtype=np.int64),
+        )
+    bases = np.array(
+        [regle_polynomiale(regle, int(t), nb_types) for t in index], dtype=np.int64
+    )
+    comptes = np.zeros((n_doc, nb_types, nb_types), dtype=np.int64)
+    lignes = np.arange(n_doc)[:, None]
+    np.add.at(comptes, (lignes, bases[None, :], types[:, index]), 1)
+    return affectation_maximale(comptes)
+
+
+def details_documents(
+    types: np.ndarray,
+    modele: rs.Modele,
+    resultat: ResultatRecherche,
+) -> Tuple[DetailDocument, ...]:
+    """Ce que le chercheur a paye, document par document.
+
+    La regle du resultat est reappliquee au corpus : on en releve la
+    permutation, les positions mal decrites, leurs types, et le rang paye
+    pour leur placement.
+    """
+    n_doc, nb_enregistrements = types.shape
+    positions = np.array(
+        [t % modele.periodicite != 0 for t in range(nb_enregistrements)], dtype=bool
+    )
+    index = np.flatnonzero(positions)
+    permutations, _ = _appariement(resultat.regle, types, modele, index)
+    details: List[DetailDocument] = []
+    for d in range(n_doc):
+        perm = [int(v) for v in permutations[d]]
+        positions_exceptions: List[int] = []
+        types_exceptions: List[int] = []
+        for position_reguliere, t in enumerate(index):
+            base = regle_polynomiale(resultat.regle, int(t), modele.nb_types)
+            if perm[base] != int(types[d, t]):
+                positions_exceptions.append(position_reguliere)
+                types_exceptions.append(int(types[d, t]))
+        details.append(
+            DetailDocument(
+                permutation=tuple(perm),
+                positions_exceptions=tuple(positions_exceptions),
+                types_exceptions=tuple(types_exceptions),
+                rang_placement=rang_placement(positions_exceptions, int(index.size)),
+            )
+        )
+    return tuple(details)
+
+
 def chercher_programme(
     types: np.ndarray,
     modele: rs.Modele,
@@ -212,23 +396,26 @@ def chercher_programme(
 
     meilleur: Optional[ResultatRecherche] = None
     for regle in regles:
-        if nb_regulieres == 0:
-            correspondances = np.zeros(n_doc, dtype=np.int64)
-        else:
-            bases = np.array(
-                [regle_polynomiale(regle, int(t), nb_types) for t in index], dtype=np.int64
-            )
-            comptes = np.zeros((n_doc, nb_types, nb_types), dtype=np.int64)
-            lignes = np.arange(n_doc)[:, None]
-            np.add.at(comptes, (lignes, bases[None, :], types[:, positions]), 1)
-            _, correspondances = affectation_maximale(comptes)
+        _, correspondances = _appariement(regle, types, modele, index)
         erreurs = nb_regulieres - correspondances
         bits_erreurs = 0.0
+        bits_emplacements = 0.0
+        exceptions: List[int] = []
         for d in range(n_doc):
-            bits_erreurs += int(erreurs[d]) * rs.bits_type_dans_alphabet(
+            nb_exceptions = int(erreurs[d])
+            exceptions.append(nb_exceptions)
+            bits_erreurs += nb_exceptions * rs.bits_type_dans_alphabet(
                 alphabets[d], plafonds
             )
-        bits_total = bits_famille + n_doc * bits_permutation + bits_erreurs
+            bits_emplacements += rs.bits_choix(
+                _combinaison(nb_regulieres, nb_exceptions), plafonds
+            )
+        bits_total = (
+            bits_famille
+            + n_doc * bits_permutation
+            + bits_erreurs
+            + bits_emplacements
+        )
         candidat = ResultatRecherche(
             degre=degre,
             regle=tuple(int(a) for a in regle),
@@ -236,7 +423,9 @@ def chercher_programme(
             bits_famille=bits_famille,
             bits_permutations=n_doc * bits_permutation,
             bits_erreurs=bits_erreurs,
+            bits_emplacements=bits_emplacements,
             nb_erreurs=int(erreurs.sum()),
+            exceptions_par_document=tuple(exceptions),
             nb_positions=nb_regulieres * n_doc,
             nb_documents=n_doc,
             bits_total=bits_total,
@@ -309,6 +498,8 @@ def comparer(
             ) / n_doc
             ligne[f"erreurs_recherche_{degre}"] = float(resultat.nb_erreurs)
             ligne[f"taux_erreur_recherche_{degre}"] = resultat.taux_erreur
+            ligne[f"bits_erreurs_recherche_{degre}"] = resultat.bits_erreurs
+            ligne[f"bits_emplacements_recherche_{degre}"] = resultat.bits_emplacements
         lignes.append(ligne)
     return lignes
 
