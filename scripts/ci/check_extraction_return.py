@@ -71,10 +71,18 @@ EXTRACTION_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Section de retour a l'amont, ou declaration explicite « ne rend rien ».
-RETOUR_RE = re.compile(
+# Section de retour a l'amont (positive), ou declaration explicite
+# « ne rend rien ». Les deux familles sont gardees separement : une
+# negation (« ne rend pas a l'amont », « ne rend rien de plus ») ne doit
+# veto que la declaration, jamais une vraie section de retour.
+POSITIVE_RETOUR_RE = re.compile(
     r"(rend(?:u|ue|ant)?\s+a\s+l[' ]amont|retour\s+a\s+l[' ]amont|"
-    r"ce\s+que\s+cette\s+extraction\s+rend|ne\s+rend\s+rien)",
+    r"ce\s+que\s+cette\s+extraction\s+rend)",
+    re.IGNORECASE,
+)
+NE_REND_RIEN_RE = re.compile(r"ne\s+rend\s+rien(?!\s+de\s+plus)", re.IGNORECASE)
+NON_RETOUR_RE = re.compile(
+    r"(ne\s+rend\s+(?:pas\s+)?a\s+l[' ]amont|ne\s+rend\s+rien\s+de\s+plus)",
     re.IGNORECASE,
 )
 
@@ -87,7 +95,11 @@ def touches_submodule(files: list[str] | None, body: str | None) -> bool:
         if any(path == sub or path.startswith(sub + "/") for sub in SUBMODULE_PATHS):
             return True
     text = body or ""
-    return any(name in text for name in SUBMODULE_NAMES)
+    # Frontieres de mot : `ArgumentumX` ne touche pas le sous-module
+    # `Argumentum` (sous-chaine nue = faux positif).
+    return any(
+        re.search(rf"\b{re.escape(name)}\b", text) for name in SUBMODULE_NAMES
+    )
 
 
 def classify(body: str | None, files: list[str] | None) -> tuple[str, list[str]]:
@@ -105,7 +117,9 @@ def classify(body: str | None, files: list[str] | None) -> tuple[str, list[str]]
             "le body -- le contrat de retour vise les sous-modules, pas "
             "les extractions internes."
         ]
-    if RETOUR_RE.search(text):
+    if POSITIVE_RETOUR_RE.search(text) or (
+        NE_REND_RIEN_RE.search(text) and not NON_RETOUR_RE.search(text)
+    ):
         return "CONFORME", [
             "CONFORME : extraction depuis un sous-module declaree, et le "
             "body porte une section de retour a l'amont (ou une "

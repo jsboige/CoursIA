@@ -93,6 +93,35 @@ def test_body_vide_hors_perimetre():
     assert verdict == "HORS-PERIMETRE"
 
 
+def test_ne_rend_pas_a_l_amont_est_un_constat():
+    """« ne rend pas a l'amont » n'est pas une section de retour."""
+    verdict, _ = organ.classify(
+        "Extraction d'une carte Argumentum vers CoursIA ; cette extraction "
+        "ne rend pas a l'amont.\n",
+        [SUB_PATH],
+    )
+    assert verdict == "MANQUANT"
+
+
+def test_ne_rend_rien_de_plus_est_un_constat():
+    """« ne rend rien de plus » ne doit pas matcher « ne rend rien »."""
+    verdict, _ = organ.classify(
+        "Extraction d'une carte Argumentum vers CoursIA. Le retour amont "
+        "existant ne rend rien de plus.\n",
+        [SUB_PATH],
+    )
+    assert verdict == "MANQUANT"
+
+
+def test_sous_module_en_sous_chaine_n_est_pas_touche():
+    """`ArgumentumX` dans le body ne touche pas le sous-module `Argumentum`."""
+    verdict, _ = organ.classify(
+        "Extraction d'une primitive depuis ArgumentumX vers CoursIA.\n",
+        [OTHER_PATH],
+    )
+    assert verdict == "HORS-PERIMETRE"
+
+
 def test_les_verdicts_non_constat_ne_sont_pas_des_constats():
     for verdict in ("HORS-PERIMETRE", "CONFORME"):
         assert verdict not in organ.FINDING_VERDICTS

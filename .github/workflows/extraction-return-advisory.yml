@@ -74,14 +74,13 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           rc=0
-          python scripts/ci/check_extraction_return.py --pr "$PR" --json 2>&1 \
-            | tee -a "$GITHUB_STEP_SUMMARY" || rc="${PIPESTATUS[0]}"
+          out=$(python scripts/ci/check_extraction_return.py --pr "$PR" --json 2>&1) || rc=$?
+          printf '%s\n' "$out" | tee -a "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           if [ "$rc" -eq 2 ]; then
             echo "::warning::extraction-return: mesure IMPOSSIBLE (rc=2) -- aucun constat n'est porte sur la PR"
           elif [ "$rc" -eq 0 ]; then
-            verdict=$(python scripts/ci/check_extraction_return.py --pr "$PR" --json 2>/dev/null \
-              | python -c "import json,sys; print(json.load(sys.stdin).get('verdict',''))" 2>/dev/null || echo '')
+            verdict=$(printf '%s' "$out" | python -c "import json,sys; print(json.load(sys.stdin).get('verdict',''))" 2>/dev/null || echo '')
             case "$verdict" in
               MANQUANT)
                 echo "::warning::extraction-return: MANQUANT -- extraction depuis un sous-module sans section de retour a l'amont"
