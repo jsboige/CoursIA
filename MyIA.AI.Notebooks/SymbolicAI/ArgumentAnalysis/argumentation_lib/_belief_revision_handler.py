@@ -45,6 +45,17 @@
 # a validation of ``method`` against ``REVISION_METHODS`` at the very top of
 # ``revise()``, BEFORE the try block: an out-of-set value raises
 # ``ValueError`` naming the accepted methods, without touching the JVM.
+#
+# SECOND DECLARED DEVIATION (2026-12-30, #16457 -- upstream #4303, commit
+# f1e926061): the name ``dalal`` is withdrawn. Tweety ships the metric
+# (``logics.pl.analysis.DalalDistance``) but no revision operator that uses it
+# (class census of the 1.30 and 1.31 jars), and the two names ran the same Levi
+# pattern: a result carried ``method=dalal`` for an operator that did not run.
+# ``REVISION_METHODS`` is now ``{"levi"}``, the default is ``"levi"``, and
+# ``dalal`` is refused with that reason. The upstream cast that lifts the JPype
+# ambiguity on ``p&&q`` / ``p||q`` in ``revise()`` (commit 22d483715) is NOT
+# taken here: ``Argumentation-06c`` section 7 measures that ambiguity.
+#
 # Everything else is byte-identical to the upstream source (SHA1 above).
 # Declared in ``argumentation_lib/NOTICE-EPITA`` (Adaptations locales
 # declarees), same mechanism as ``_adf_handler.py`` (2026-10-29).
@@ -52,12 +63,15 @@
 """Handler for Belief Revision via TweetyProject.
 
 Implements AGM-style belief revision operators:
-- Dalal revision (distance-based)
 - Levi revision (contraction + expansion)
 - Kernel contraction
 - Credibility-based multi-agent revision (CrMas)
 
 All operators work on propositional logic belief sets.
+
+The distance-based revision is NOT among them: Tweety ships the metric
+(``logics.pl.analysis.DalalDistance``) but no operator that uses it, so the
+name ``dalal`` is refused rather than answered by the Levi pattern.
 """
 
 import jpype
@@ -70,7 +84,8 @@ logger = logging.getLogger(__name__)
 class BeliefRevisionHandler:
     """AGM belief revision using Tweety's beliefdynamics module."""
 
-    REVISION_METHODS = {"dalal", "levi"}
+    #: One name, one operator: only the names of operators that really run.
+    REVISION_METHODS = {"levi"}
 
     def __init__(self, initializer_instance=None):
         if initializer_instance and not initializer_instance.is_jvm_ready():
@@ -99,9 +114,8 @@ class BeliefRevisionHandler:
         # The self-contained ctor is
         # ``org.tweetyproject.beliefdynamics.operators.RandomKernelContractionOperator``
         # (no-arg: wires its own incision + kernel provider), so we use that.
-        # Tweety exposes no distance-based ``DalalRevision`` operator class;
-        # the ``dalal`` method maps to the same Levi pattern as ``levi``. See
-        # ``revise()`` below.
+        # Tweety exposes no distance-based revision operator class, so there
+        # is nothing to load under the name ``dalal``: ``revise()`` refuses it.
         self.KernelContraction = jpype.JClass(
             "org.tweetyproject.beliefdynamics.operators.RandomKernelContractionOperator"
         )
@@ -125,7 +139,7 @@ class BeliefRevisionHandler:
         self,
         belief_set: List[str],
         new_belief: str,
-        method: str = "dalal",
+        method: str = "levi",
     ) -> Dict[str, Any]:
         """Revise a belief set with new information.
 
@@ -133,8 +147,9 @@ class BeliefRevisionHandler:
             belief_set: List of PL formula strings (current beliefs).
             new_belief: Formula to incorporate.
             method: Revision method -- must be one of ``REVISION_METHODS``
-                (``"dalal"``, ``"levi"``); anything else raises ``ValueError``
-                (declared local deviation, see module header).
+                (``"levi"``); anything else raises ``ValueError``, and
+                ``"dalal"`` is refused with its reason (declared local
+                deviations, see module header).
 
         Returns:
             Dict with revised belief set and statistics.
@@ -144,6 +159,12 @@ class BeliefRevisionHandler:
         # was silently routed through the Levi pattern and echoed verbatim in
         # the result. Validate BEFORE the try block: the refusal raises
         # without touching the JVM (JVM-free contract test pins this).
+        if method == "dalal":
+            raise ValueError(
+                "revision method 'dalal' is not offered: Tweety ships the "
+                "metric (DalalDistance) but no revision operator that uses "
+                f"it. Expected one of {sorted(self.REVISION_METHODS)}"
+            )
         if method not in self.REVISION_METHODS:
             raise ValueError(
                 f"Unknown revision method {method!r}: expected one of "
@@ -155,12 +176,9 @@ class BeliefRevisionHandler:
             parser = self.PlParser()
             new_formula = parser.parseFormula(new_belief)
 
-            # Both ``dalal`` and ``levi`` methods use the Levi pattern
-            # (contraction + expansion) — the only AGM revision operator
-            # family Tweety 1.28 exposes. ``dalal`` has no dedicated Tweety
-            # class (see __init__ note), so it maps to the same path. We do
-            # NOT fabricate a DalalRevision class. RandomKernelContractionOperator
-            # is no-arg (self-contained incision + kernel provider).
+            # The one offered method runs the Levi pattern (contraction +
+            # expansion). RandomKernelContractionOperator is no-arg
+            # (self-contained incision + kernel provider).
             contraction = self.KernelContraction()
             expansion = self.DefaultExpansion()
             operator = self.LeviRevision(contraction, expansion)
