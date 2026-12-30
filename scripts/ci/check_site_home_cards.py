@@ -33,7 +33,10 @@ Deux modes :
 Mesure de reference (2026-12-30, ``origin/main`` a ``ef495470b7c2``) : 12
 series suivies, 10 cartes -- ``NLP`` et ``SciencesCalcul`` sans carte, exit 1.
 Le meme controle rend 12 cartes et exit 0 sur la page corrigee de #35733
-(tete ``2fddb7d8c5bf``), l'arbre des series etant inchange.
+(tete ``2fddb7d8c5bf``), l'arbre des series etant inchange. Depuis la fusion
+de #35733, ``origin/main`` a ``e0d3a6970f477`` rend egalement 12 cartes et
+exit 0 : le backlog est solde, et le controle ne rougit plus que sur une
+carte retiree ou une serie creee sans carte.
 
 Usage :
     python scripts/ci/check_site_home_cards.py
