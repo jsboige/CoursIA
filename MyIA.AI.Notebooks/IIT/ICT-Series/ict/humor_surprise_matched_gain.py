@@ -162,10 +162,12 @@ def analyser(
     redistribuées » étant lu comme une seule permutation, la première du
     tirage. Le verdict positif exige en outre les ``conditions_nettes`` : chaque
     dépassement doit tenir au-delà du 95e centile obtenu en redistribuant les
-    préférences entre paires (``n_reechantillons`` tirages). Le témoin « deux
-    ordres » est un critère de bruit : l'écart entre ordres ne doit pas
-    dépasser son 95e centile quand les lectures des deux ordres sont mises en
-    commun puis redistribuées.
+    préférences entre paires (``n_reechantillons`` tirages). Les quatre
+    conditions nettes lisent le même tirage de permutations — un seul espace de
+    redistribution — : leurs centiles ne sont pas quatre tirages indépendants.
+    Le témoin « deux ordres » est un critère de bruit : l'écart entre ordres ne
+    doit pas dépasser son 95e centile quand les lectures des deux ordres sont
+    mises en commun puis redistribuées.
     """
     if not cas:
         raise ValueError("aucune paire")

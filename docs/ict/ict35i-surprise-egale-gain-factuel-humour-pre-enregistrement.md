@@ -119,6 +119,8 @@ Pour chaque dépassement, la valeur observée est comparée au 95ᵉ centile de 
 3. **surprise seule** : le compte du 35B-A3B moins celui de son témoin A seul dépasse le 95ᵉ centile du même écart sous étiquettes redistribuées ;
 4. **mots seuls** : le compte du 35B-A3B moins celui des mots seuls dépasse le 95ᵉ centile du même écart sous étiquettes redistribuées.
 
+Les quatre conditions lisent le même tirage de 10 000 permutations — un seul espace de redistribution : leurs centiles ne sont pas quatre tirages indépendants.
+
 ### 10.3 Critère de bruit des deux ordres
 
 Pour chaque paire, la majorité stricte des lectures des deux ordres mises en commun donne la préférence ; séparément, la majorité de l’ordre 1 et celle de l’ordre 2 donnent `p_1` et `p_2`. L’écart entre ordres est la part des paires où `p_1 ≠ p_2` (y compris quand un ordre reste sans majorité). Le critère : cet écart observé ne doit pas dépasser le 95ᵉ centile du même écart obtenu en mettant en commun les lectures de la paire puis en y tirant au hasard, 10 000 fois (graine 35130), le même nombre de lectures d’ordre 1 et d’ordre 2. Au-delà, l’observation est trop bruitée : **non concluant**, jamais réfuté.
