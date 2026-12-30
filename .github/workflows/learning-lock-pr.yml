@@ -8,8 +8,10 @@ name: Learning lock (PR)
 # voyait : #35157 a régénéré le manifeste sans la projection ni le verrou, et
 # le défaut a atteint `main` (#35261).
 #
-# Ce workflow les joue sur toute PR qui touche l'un des trois artefacts, ou
-# la politique que les deux lisent. Les deux contrôles s'exécutent toujours :
+# Ce workflow les joue sur toute PR qui touche l'un des trois artefacts,
+# la politique ou les dépendances d'une série. Il régénère aussi le manifeste
+# pour détecter les conflits ; une différence de projection reste indicative.
+# Les deux contrôles du triple s'exécutent lorsque la régénération réussit :
 # un verrou périmé ne masque pas une projection périmée, ni l'inverse. Un
 # contrôle en échec met la jambe en rouge ; `PR gate` agrège toute jambe
 # rouge, la PR est donc bloquée tant que le triple n'est pas cohérent.
