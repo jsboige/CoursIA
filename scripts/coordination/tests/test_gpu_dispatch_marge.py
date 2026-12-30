@@ -1,0 +1,148 @@
+"""Dispatch GPU : la MARGE d'un device distant, pas sa capacite.
+
+Fichier dedie (et non `test_gpu_dispatch.py`) : la PR meree sur les
+conditions du plan touche deja ce dernier fichier ; deux PR ouvertes de la
+meme lane sur le **meme** fichier se marchent dessus au merge (#33188).
+
+Ce qui est prouve :
+
+- une carte de 24 Go dont il ne reste que 8,09 Go libres **refuse** un job
+  de 12 Go (la marge prime sur la capacite) ;
+- la porte de RAM de l'hote **distant** est une porte : ORANGE refuse un job
+  qui declare un besoin de RAM ;
+- un device distant VERT et ample est accepte (la porte ne bloque que ce
+  qu'elle doit bloquer) ;
+- une marge absente se **dit** dans le plan : un plan qui n'a mesure que la
+  capacite ne doit pas se lire comme un plan qui a mesure la carte ;
+- la lecture d'une observation tolerate un champ mal forme.
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from coordination import gpu_dispatch as gd  # noqa: E402
+
+
+
+# ---------------------------------------------------------------------------
+# La MARGE d'un device distant : ce que le plan ne savait pas le 30/12
+# ---------------------------------------------------------------------------
+#
+# Incident mesure (myia-po-2023:CoursIA, 30/12) : la carte 1 du po-2023
+# portait 16 287 MiB occupes sur 24 576, son hote etait en porte de RAM
+# ORANGE, et les trois sondes ICT de l'issue #35181 lui etaient routees malgre
+# tout. Le plan ne l'a pas su parce qu'il jugeait la CAPACITE (24 Go) et la
+# FRAICHEUR de la reservation ("released"), jamais l'OCCUPATION reelle.
+#
+# Une reservation qui dit "released" prouve qu'aucune lane ne tient la carte ;
+# elle ne prouve pas que la carte est libre.
+
+def _device_distant(**kwargs):
+    """Le device distant du cas mesure, avec des defauts explicites."""
+    base = dict(
+        device="myia-po-2023#gpu1",
+        machine="myia-po-2023",
+        gpu_index=1,
+        state="released",
+        evidence_age_h=0.5,
+        occupancy_pct=1.0,
+        vram_gib=24.0,
+    )
+    base.update(kwargs)
+    return gd.DeviceState(**base)
+
+
+def test_le_plan_juge_la_marge_mesuree_d_un_device_distant():
+    """TEMOIN NEGATIF : 24 Go de capacite ne valent pas 24 Go de marge.
+
+    La carte porte 16 287 MiB occupes : il reste 8,09 Go libres. Un job de
+    12 Go y refusait le plan d'avant, qui ne voyait que la capacite.
+    """
+    device = _device_distant(vram_free_gib=8.09)
+    job = gd.Job(job_id="sondes-m1-fidelite", vram_gib=12.0, ram_gib=5.0)
+
+    assignments = gd.plan_jobs([job], [device], max_evidence_age_h=24.0)
+
+    assert assignments[0].verdict == gd.VERDICT_NO_DEVICE
+    assert any("marge libre mesuree" in reason for reason in assignments[0].reasons)
+
+
+def test_le_plan_refuse_un_device_dont_la_porte_de_ram_distante_n_est_pas_verte():
+    """TEMOIN NEGATIF : la porte de RAM de l'hote distant est une porte.
+
+    C'est celle qui a refuse le lot chez po-2023 (ORANGE, 10,84 Go
+    disponibles) : le plan ne l'interrogeait que sur la machine locale.
+    """
+    device = _device_distant(vram_free_gib=8.09, ram_level="ORANGE")
+    job = gd.Job(job_id="sondes-m1-fidelite", vram_gib=8.0, ram_gib=5.0)
+
+    assignments = gd.plan_jobs([job], [device], max_evidence_age_h=24.0)
+
+    assert assignments[0].verdict == gd.VERDICT_NO_DEVICE
+    assert any("porte de RAM de l'hote ORANGE" in reason
+               for reason in assignments[0].reasons)
+
+
+def test_le_plan_accepte_un_device_distant_vert_et_ample():
+    """TEMOIN POSITIF : la porte ne bloque que ce qu'elle doit bloquer."""
+    device = _device_distant(vram_free_gib=20.0, ram_level="VERT")
+    job = gd.Job(job_id="sondes-m1-fidelite", vram_gib=8.0, ram_gib=5.0)
+
+    assignments = gd.plan_jobs([job], [device], max_evidence_age_h=24.0)
+
+    assert assignments[0].verdict == gd.VERDICT_ASSIGNED
+    assert assignments[0].device == "myia-po-2023#gpu1"
+
+
+def test_le_plan_dit_quand_la_marge_n_est_pas_mesuree():
+    """TEMOIN : une marge absente se DIT, elle ne se cache pas.
+
+    Sans cette ligne, un plan qui n'a mesure que la capacite se lit comme
+    un plan qui a mesure la carte -- c'est exactement la confusion du 30/12.
+    """
+    device = _device_distant()
+    job = gd.Job(job_id="sondes-m3-relecture", vram_gib=5.0)
+
+    assignments = gd.plan_jobs([job], [device], max_evidence_age_h=24.0)
+
+    assert assignments[0].verdict == gd.VERDICT_ASSIGNED
+    assert any("marge libre NON mesuree" in reason for reason in assignments[0].reasons)
+
+
+def test_une_observation_publiee_transporte_la_marge_et_la_porte_de_ram():
+    """La lecture de l'observation : les deux champs montants sont lus."""
+    payload = {
+        "actor": "myia-po-2023:CoursIA",
+        "entity": {"gpu_index": 1, "machine": "myia-po-2023"},
+        "observed_at": "2026-12-30T20:32:09Z",
+        "observation_id": "obs-x",
+        "evidence": "nvidia-smi : 16 287 MiB occupes sur 24 576",
+        "fields": {
+            "state": "released",
+            "holder": "",
+            "workload": "",
+            "vram_free_gib": 8.09,
+            "ram_level": "orange",
+        },
+    }
+    observation = gd.parse_observation(payload)
+    assert observation is not None
+    assert observation.vram_free_gib == 8.09
+    assert observation.ram_level == "ORANGE"
+
+
+def test_une_marge_illisible_ne_casse_pas_la_lecture_de_l_observation():
+    """Une observation publiee par une machine tierce reste lisible."""
+    payload = {
+        "actor": "myia-po-2023:CoursIA",
+        "entity": {"gpu_index": 1, "machine": "myia-po-2023"},
+        "observation_id": "obs-x",
+        "evidence": "e",
+        "fields": {"state": "released", "vram_free_gib": "beaucoup"},
+    }
+    observation = gd.parse_observation(payload)
+    assert observation is not None
+    assert observation.vram_free_gib is None

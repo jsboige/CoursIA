@@ -103,7 +103,40 @@ def _device_admissibility(
         return False, VERDICT_TOO_SMALL, [
             f"{device.device} : {device.vram_gib} Go < {job.vram_gib} Go demandes"
         ]
-    if local_admission is not None and device.machine == local_admission.get("machine"):
+    # La **marge** mesuree prime sur la capacite : une carte de 24 Go dont il
+    # reste 8 Go libres n'accueille pas un job de 8 Go si la porte de RAM de
+    # l'hote n'est pas verte. La marge et le niveau de RAM sont publies par
+    # la machine qui porte la carte -- une reservation qui dit "released"
+    # prouve qu'aucune lane ne tient la carte, pas qu'elle est libre.
+    # Sur la machine locale, la mesure vive (gpu_register + porte de RAM)
+    # reste la reference : elle est plus recente que l'observation publiee.
+    is_local = local_admission is not None and device.machine == local_admission.get("machine")
+    if not is_local:
+        if device.vram_free_gib is not None:
+            if job.vram_gib and device.vram_free_gib < job.vram_gib:
+                return False, VERDICT_TOO_SMALL, [
+                    f"{device.device} : marge libre mesuree {device.vram_free_gib:.2f} Go "
+                    f"< {job.vram_gib} Go demandes"
+                ]
+            reasons.append(
+                f"marge libre mesuree {device.vram_free_gib:.2f} Go "
+                f"(capacite {device.vram_gib} Go)"
+                if device.vram_gib is not None else
+                f"marge libre mesuree {device.vram_free_gib:.2f} Go"
+            )
+        else:
+            reasons.append(
+                "marge libre NON mesuree (observation sans vram_free_gib) : "
+                "le plan ne juge que la capacite"
+            )
+        if device.ram_level and job.ram_gib and device.ram_level != "VERT":
+            return False, VERDICT_MEMORY, [
+                f"{device.device} : porte de RAM de l'hote {device.ram_level} "
+                f"pour un besoin declare de {job.ram_gib} Go"
+            ]
+        if device.ram_level:
+            reasons.append(f"porte de RAM de l'hote {device.ram_level}")
+    if is_local:
         if local_admission.get("blocked"):
             return False, VERDICT_EVIDENCE_STALE, [
                 f"{device.device} : admission locale refusee ({local_admission.get('reason')})"
