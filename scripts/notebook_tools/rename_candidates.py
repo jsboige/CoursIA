@@ -148,8 +148,6 @@ def find_changed_name_candidates(
             old_name = old.rsplit("/", 1)[-1]
             for new in new_paths:
                 new_name = new.rsplit("/", 1)[-1]
-                if old_name == new_name:
-                    continue  # Déjà couvert par find_rename_candidates.
                 ratio = SequenceMatcher(None, old_name.casefold(),
                                         new_name.casefold(), autojunk=False).ratio()
                 if ratio >= min_ratio:
@@ -161,7 +159,11 @@ def find_changed_name_candidates(
                                         or other["nouveau"] == match["nouveau"])
                 for other in matches
             )
-        candidates.extend(matches)
+        # Les noms identiques sont déjà servis par l'autre diagnostic, mais
+        # comptent comme alternatives lorsqu'on qualifie l'ambiguïté.
+        candidates.extend(match for match in matches
+                          if match["ancien"].rsplit("/", 1)[-1]
+                          != match["nouveau"].rsplit("/", 1)[-1])
     return {"candidats": candidates, "commits_omis": skipped}
 
 

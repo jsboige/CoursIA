@@ -164,6 +164,16 @@ def test_noms_modifies_ambiguite_et_borne():
         module.find_changed_name_candidates(commits, max_pairs=0)
 
 
+def test_ambiguite_inclut_alternative_de_meme_nom():
+    prefix = "MyIA.AI.Notebooks/"
+    commits = [{"sha": "abc", "deleted": [prefix + "a/Foo.ipynb"],
+                "added": [prefix + "b/Foo.ipynb", prefix + "b/foo.ipynb"]}]
+    result = catalog.rename_candidates.find_changed_name_candidates(commits)
+    assert len(result["candidats"]) == 1
+    assert result["candidats"][0]["nouveau"] == prefix + "b/foo.ipynb"
+    assert result["candidats"][0]["ambigu"] is True
+
+
 def test_noms_modifies_sur_vrai_depot_git(tmp_path, monkeypatch):
     git(tmp_path, "init", "-q")
     old = "MyIA.AI.Notebooks/ancien/Cours-01.ipynb"
