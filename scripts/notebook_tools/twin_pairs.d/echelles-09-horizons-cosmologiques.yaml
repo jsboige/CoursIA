@@ -1,0 +1,11 @@
+- name: "Echelles-09-Horizons-Cosmologiques"
+  family: "SciencesCalcul/Physique/Echelles"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-09-Horizons-Cosmologiques-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-09-Horizons-Cosmologiques-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "2026-12-30 (myia-ai-01:vllm, #35911) : portage Rust std du carnet Echelles-09 (18 cellules dont 8 de code, 0 erreur, 3 cellules d'exercice en stub, aucune figure, aucune crate tierce). Seule la ligne de navigation du jumeau Python diffeere ; les valeurs imprimees sont celles de la source (porte `rust-conformance` : 1 conforme, 0 divergence)."
+  engines:
+    python: {engine: "bibliotheque standard Python", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+    rust: {engine: "bibliotheque standard Rust", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+  implementation_independence: independent-rewrite
