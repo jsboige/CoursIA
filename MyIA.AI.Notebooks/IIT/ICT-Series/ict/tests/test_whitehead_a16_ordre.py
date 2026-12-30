@@ -77,7 +77,8 @@ def test_banc_reproduit_un_petit_recensement():
 def test_artefact_et_partitions():
     path = Path(study.RESULTS)
     data = json.loads(path.read_text(encoding="utf-8"))
-    for result, size in zip(data["recensements"], (5, 6), strict=True):
+    assert len(data["recensements"]) == 2
+    for result, size in zip(data["recensements"], (5, 6)):
         assert result["taille"] == size
         assert result["relations"] == 1 << (size * (size - 1) // 2)
         assert sum(result["paires_statuts"].values()) == result["relations"]
