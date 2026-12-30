@@ -347,9 +347,7 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     "detect-dup-selftest.yml",
     "dotnet-nuget-block-advisory.yml",
     "epic-charter-advisory.yml",
-    "epic-neglect-sweep.yml",
     "exercises-advisory.yml",
-    "grain-orphans-sweep.yml",
     "h1-hygiene-advisory.yml",
     # #12156 piste 1 (owner myia-po-2024:CoursIA) : advisory epic-wide-sur-
     #   umbrella. Balayage cron hebdomadaire (schedule + workflow_dispatch)
@@ -443,8 +441,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     "slides-build-advisory.yml",
     "slow-lane.yml",
     "translation-parity.yml",
-    "twin-parity-cron.yml",
-    "twin-parity-drift-audit.yml",
     # twin-rebaseline-cron.yml (#32027) : cron quotidien pure-Python qui
     # rebaseline les attestations orphelines par squash (contenu identique
     # prouve par content_<side>_sha) ; declencheurs schedule +
@@ -842,7 +838,6 @@ SELF_HOSTED_WORKFLOW_ALLOWLIST = {
     #   `Scripts Tests (CPU) (3)` du 20/12, PR #33078) : la PR routait le job
     #   self-hosted sans toucher cette allowlist fail-closed. Rollback =
     #   revert de la PR (l'entree disparait de l'allowlist).
-    "repo-growth-cron.yml",
     "testpaths-coverage-guard.yml",
     "notebook-outputs-required.yml",
     # 2026-10-27 (#22461, lane myia-ai-01:CoursIA-2) : les 26 workflows

@@ -45,7 +45,7 @@ jobs:
     # defaut, donc aucun code de fork ne peut l'atteindre et aucune garde
     # same-repo n'est requise (cf en-tete de check_self_hosted_runner_policy.py).
     # Retour arriere = remettre `runs-on: ubuntu-latest` + retrait de l'allowlist.
-    runs-on: [self-hosted, coursia-ephemeral, coursia-linux]
+    runs-on: ubuntu-latest
     # #23349 : borne explicite. Mesure du 2026-11-09 sur les 4 derniers
     # runs mesurables (dont 3 verts) : max 15.1 min (run 42489432803).
     # Le defaut d'Actions est 6 h, et un job fige tient son slot tout ce
