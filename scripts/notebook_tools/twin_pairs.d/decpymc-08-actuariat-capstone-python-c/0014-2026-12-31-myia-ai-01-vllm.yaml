@@ -1,0 +1,21 @@
+date: '2026-12-31'
+by: myia-ai-01:vllm
+python_sha: f5a4ca5510ed2cdd2658a750bb6c288d1af535bb
+csharp_sha: 390bbf1f478bbcf68237ad86f4e7d1016a075e5d
+content_python_sha: 9ee95df1514f570aab6bd3b2e4e2f03a9e83a6eab6fd7ba636fecbbbea632768
+content_csharp_sha: dfa02b9c000b03bf1f79d6a151e2be992408f105599ae93c6aeb91baf6fecee7
+rust_sha: e9e1c65fab887b1f2fc6961a974100779ad99128
+content_rust_sha: bce8ad5db2930f1f6bbbf7cd190f00fe690e7042ca956b2ab73330be59ecd6c0
+reason: 'Fusion de origin/main (4c7bb960d53) dans la branche, puis lecture en première
+  main sur l''arbre fusionné. La fusion change la page Python par une seule cellule
+  de code (cellule 3 : le choix des carnets de la sous-série Actuariat, `-Python.ipynb`
+  au lieu de `*.ipynb` moins les `-CSharp`, changement venu de main par #35510) :
+  0 sortie modifiée, 0 cellule de texte modifiée, metadata de carnet inchangée, 19
+  cellules avant et après. Contre la page Python, texte imprimé comparé cellule à
+  cellule : le jumeau Rust donne 5 lignes identiques sur 5 cellules de code ; le jumeau
+  C# donne 3 lignes identiques sur 5, les deux autres étant les messages d''exercice
+  (cellules 11 et 13), de formulation différente et sans valeur mesurée. Jumeau Rust
+  : blob inchangé depuis son attestation du 29/12. Jumeau C# : celui de main (blob
+  390bbf1f, #35510). Non rejoué ici : ni le jumeau Rust sous evcxr, ni le jumeau C#
+  sous .net-csharp.'
+audit_kind: manual
