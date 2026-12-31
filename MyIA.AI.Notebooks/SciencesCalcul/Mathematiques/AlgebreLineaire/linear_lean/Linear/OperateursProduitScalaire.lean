@@ -1286,6 +1286,78 @@ theorem isometrie_valeursSingulieres_eq_one {S : E →ₗ[𝕜] F} (hS : isometr
   · have hsle : s ≤ 0 := by rw [h]; norm_num
     exact absurd (le_antisymm hsle hs.1) (by rw [h]; norm_num)
 
+/-- **Vers 7.70** — `T* ∘ₗ T` est auto-adjoint : l'adjoint d'une composée
+est la composée renversée des adjoints, et `T** = T`. -/
+theorem auto_adjoint_adjoint_comp_self (T : E →ₗ[𝕜] F) :
+    auto_adjoint (LinearMap.adjoint T ∘ₗ T) := by
+  rw [auto_adjoint_iff_adjoint, adjoint_comp, adjoint_adjoint]
+
+/-- **Vers 7.70** — `T* ∘ₗ T` est positif, pour `T : E →ₗ[𝕜] F` quelconque
+(généralisation de 7.38 (f) ⇒ (a) aux opérateurs entre espaces distincts) :
+`⟪T* (T x), x⟫ = ⟪T x, T x⟫ ≥ 0`. -/
+theorem positif_adjoint_comp_self_general (T : E →ₗ[𝕜] F) :
+    positif (LinearMap.adjoint T ∘ₗ T) := by
+  rw [positif_iff]
+  refine ⟨auto_adjoint_adjoint_comp_self T, fun x => ?_⟩
+  have h1 : inner 𝕜 (LinearMap.adjoint T (T x)) x = inner 𝕜 (T x) (T x) := by
+    rw [LinearMap.adjoint_inner_left]
+  rw [LinearMap.comp_apply, h1, inner_self_eq_norm_sq]
+  positivity
+
+/-- **Vers 7.70** — pour un vecteur propre unitaire `v` de `T* ∘ₗ T` de
+valeur propre réelle `μ`, `‖T v‖² = μ`. -/
+theorem norm_sq_T_of_eigenvector_adjoint_comp_self {T : E →ₗ[𝕜] F} {μ : ℝ}
+    {v : E} (hv : (LinearMap.adjoint T ∘ₗ T) v = (μ : 𝕜) • v) (hv1 : ‖v‖ = 1) :
+    ‖T v‖ ^ 2 = μ := by
+  have h1 : inner 𝕜 (T v) (T v) = inner 𝕜 ((LinearMap.adjoint T) (T v)) v :=
+    (LinearMap.adjoint_inner_left T v (T v)).symm
+  have hcast : (starRingEnd 𝕜) (μ : 𝕜) = (μ : 𝕜) := by simp
+  rw [← LinearMap.comp_apply, hv, inner_smul_left, hcast, inner_self_eq_norm_sq_to_K,
+    inner_self_eq_norm_sq_to_K, hv1] at h1
+  simp at h1
+  exact_mod_cast h1
+
+/-- **Vers 7.70** — les valeurs propres de `T* ∘ₗ T`, lues dans une base
+orthonormée de vecteurs propres, sont non négatives : ce sont des carrés
+de normes. -/
+theorem eigenvalues_adjoint_comp_self_nonneg (T : E →ₗ[𝕜] F) :
+    ∃ (b : OrthonormalBasis (Fin (Module.finrank 𝕜 E)) 𝕜 E)
+      (μ : Fin (Module.finrank 𝕜 E) → ℝ),
+      (∀ i, (LinearMap.adjoint T ∘ₗ T) (b i) = (μ i : 𝕜) • b i) ∧ ∀ i, 0 ≤ μ i := by
+  obtain ⟨b, μ, hμ⟩ :=
+    auto_adjoint_orthonormalBasis_eigenvectors (LinearMap.adjoint T ∘ₗ T)
+      (auto_adjoint_adjoint_comp_self T)
+  refine ⟨b, μ, hμ, fun i => ?_⟩
+  have hn := norm_sq_T_of_eigenvector_adjoint_comp_self (hμ i) (b.orthonormal.norm_eq_one i)
+  rw [← hn]
+  positivity
+
+/-- **Vers 7.70** — les images par `T` de vecteurs propres de `T* ∘ₗ T`
+pour des valeurs propres distinctes sont orthogonales :
+`⟪T v, T w⟫ = μ ⟪v, w⟫ = ν ⟪v, w⟫`, d'où `⟪v, w⟫ = 0` dès que `μ ≠ ν`. -/
+theorem inner_T_of_eigenvectors_adjoint_comp_self {T : E →ₗ[𝕜] F} {μ ν : ℝ}
+    {v w : E} (hμ : (LinearMap.adjoint T ∘ₗ T) v = (μ : 𝕜) • v)
+    (hν : (LinearMap.adjoint T ∘ₗ T) w = (ν : 𝕜) • w) (hμν : μ ≠ ν) :
+    inner 𝕜 (T v) (T w) = 0 := by
+  have step : ∀ {a b : E} {ρ : ℝ}, (LinearMap.adjoint T ∘ₗ T) a = (ρ : 𝕜) • a →
+      inner 𝕜 (T a) (T b) = (ρ : 𝕜) * inner 𝕜 a b := by
+    intro a b ρ ha
+    rw [LinearMap.comp_apply] at ha
+    have hcast : (starRingEnd 𝕜) (ρ : 𝕜) = (ρ : 𝕜) := by simp
+    rw [← LinearMap.adjoint_inner_left T b (T a), ha, inner_smul_left, hcast]
+  have h2 := step (b := w) hμ
+  have h1 : inner 𝕜 (T v) (T w) = (ν : 𝕜) * inner 𝕜 v w := by
+    have hcast : (starRingEnd 𝕜) (ν : 𝕜) = (ν : 𝕜) := by simp
+    rw [← inner_conj_symm, step (b := v) hν, map_mul, hcast, inner_conj_symm]
+  have hdiff : ((ν : ℝ) : 𝕜) * inner 𝕜 v w = (μ : 𝕜) * inner 𝕜 v w := by rw [← h1, h2]
+  have hsub : (((ν : ℝ) : 𝕜) - (μ : 𝕜)) * inner 𝕜 v w = 0 := by
+    rw [sub_mul, hdiff, sub_self]
+  rcases mul_eq_zero.mp hsub with h | h
+  · have : ((ν : ℝ) : 𝕜) = (μ : 𝕜) := sub_eq_zero.mp h
+    exact absurd (by exact_mod_cast this : ν = μ) (Ne.symm hμν)
+  · rw [h1, h]
+    simp
+
 end ValeursSingulieres
 
 end
