@@ -85,6 +85,7 @@ from ict.sae_traces import (  # noqa: E402  (necessairement apres sys.path)
     assert_bf16_readout,
     assert_sae_topk_compatible,
     check_sae_model_match,
+    check_sae_pairing,
     ramp_alpha,
     ramp_band_mask,
     resolve_capture_layer,
@@ -355,6 +356,18 @@ def parse_args() -> argparse.Namespace:
                            "32 couches, 12 sur un 24 couches.")
     p.add_argument("--model", default=DEFAULT_MODEL)
     p.add_argument("--sae-repo", default=DEFAULT_SAE_REPO)
+    p.add_argument("--allow-sibling", action="store_true",
+                   help="autorise l'application du SAE a un JUMEAU du modele "
+                        "sur lequel il a ete appris (meme architecture, poids "
+                        "differents : c'est le transfert de sonde mesure par "
+                        "#35181). La garde exige alors deux preuves : la "
+                        "lignee declaree par la carte du modele vise "
+                        "(balise HF 'base_model:') et l'egalite d'architecture "
+                        "(d_model, nombre de couches, vocabulaire) avec le "
+                        "modele de base. Sans ce drapeau, tout modele autre "
+                        "que celui du SAE est refuse : d_model seul ne suffit "
+                        "pas (2048 est partage par Qwen3-1.7B-Base et "
+                        "Qwen3.5-2B-Base).")
     p.add_argument("--out-dir", default=str(Path(__file__).resolve().parent.parent / "traces"))
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--clamp-ids", default="",
@@ -540,7 +553,57 @@ def fetch_sae_config(sae_repo: str) -> dict:
         "d_sae": int(cfg["d_sae"]),
         "k": int(cfg.get("k", cfg.get("top_k", 50))),
         "num_layers": int(cfg.get("num_layers", cfg.get("n_layers", 0))),
+        # Le modele sur lequel le SAE a ete appris. Les depots Qwen-Scope le
+        # publient ; sans cette cle, l'appariement ne peut pas etre verifie
+        # (cf :func:`ict.sae_traces.check_sae_pairing`).
+        "base_model": str(cfg.get("base_model") or ""),
     }
+
+
+def model_facts_from_config(cfg) -> dict:
+    """Faits d'architecture d'un ``AutoConfig`` : d_model, couches, vocabulaire.
+
+    Les modeles Qwen3.5 imbriquent leur configuration sous ``text_config`` ;
+    on lit donc ce niveau d'abord, comme le fait deja
+    ``scripts/extract_sae_fidelity.py``.
+    """
+    text_cfg = getattr(cfg, "text_config", cfg)
+    vocab = int(getattr(text_cfg, "vocab_size", 0) or 0)
+    return {
+        "d_model": int(getattr(text_cfg, "hidden_size", 0) or 0),
+        "n_layers": int(getattr(text_cfg, "num_hidden_layers", 0) or 0),
+        "vocab_size": vocab or None,
+    }
+
+
+def declared_lineage(model_id: str) -> str | None:
+    """Modele de base declare par la carte HF du modele vise.
+
+    Les cartes des modeles post-entraines portent une balise
+    ``base_model:finetune:<base>`` (par exemple ``Qwen/Qwen3-1.7B`` pour
+    ``Qwen/Qwen3-1.7B-Base``). C'est la **seule** preuve disponible que deux
+    modeles sont des jumeaux : leur ``config.json`` ne dit rien de la
+    descendance (mesure : les deux ``config.json`` de la paire 1,7 B sont
+    identiques sur l'architecture et ne portent aucun champ ``base_model``).
+
+    Renvoie ``None`` quand la carte ne declare aucune lignee : c'est une
+    information, pas une panne — l'appelant decide alors ce qu'il en fait.
+    """
+    from huggingface_hub import model_info
+    try:
+        info = model_info(model_id)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[lignee] impossible de lire la carte de {model_id} : {exc}")
+        return None
+    for tag in (info.tags or []):
+        if not tag.startswith("base_model:"):
+            continue
+        value = tag.split(":", 1)[1].strip()
+        if value.startswith("finetune:"):
+            value = value.split(":", 1)[1].strip()
+        if value:
+            return value
+    return None
 
 
 def normalize_w_dec(w_dec: torch.Tensor, w_enc: torch.Tensor) -> torch.Tensor:
@@ -953,6 +1016,35 @@ def main() -> None:
     # On recupere le k officiel via config.json (qq Ko) avant tout chargement
     # de poids — un refus ici ne coute rien.
     sae_cfg = _guard(fetch_sae_config, args.sae_repo)
+
+    # --- Garde d'appariement SAE / modele (#35181) ------------------------- #
+    # `check_sae_model_match` ne compare que d_model, et 2048 est partage par
+    # Qwen3-1.7B-Base (28 couches) et Qwen3.5-2B-Base (24 couches) : un SAE
+    # du 1,7 B passe donc la garde sur le 2 B et lit les features a la
+    # mauvaise profondeur, sans lever la moindre erreur. La garde
+    # d'appariement exige l'identite du modele de base ; en mode jumeau
+    # (--allow-sibling) elle exige la lignee declaree ET l'egalite
+    # d'architecture avec le modele de base.
+    model_facts = model_facts_from_config(cfg)
+    base_facts = None
+    lineage = None
+    if args.allow_sibling:
+        base_id = str(sae_cfg.get("base_model") or "")
+        lineage = declared_lineage(args.model)
+        if base_id:
+            try:
+                base_facts = model_facts_from_config(
+                    AutoConfig.from_pretrained(base_id))
+            except Exception as exc:  # noqa: BLE001
+                print(f"[appariement] architecture du modele de base "
+                      f"inconnue ({base_id}) : {exc}")
+    pairing = _guard(check_sae_pairing, sae_cfg, model_facts, args.model,
+                     args.sae_repo, args.allow_sibling, base_facts, lineage)
+    print(f"[appariement] mode={pairing['mode']} "
+          f"sae_ appris sur {pairing['base_model']} / modele vise "
+          f"{pairing['model']} (d_model={pairing['d_model']}, "
+          f"couches={pairing['n_layers']})")
+
     k_official = int(sae_cfg["k"])
     if args.k is None:
         k = k_official

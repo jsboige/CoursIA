@@ -1,0 +1,16 @@
+date: '2026-12-28'
+by: myia-po-2025:roo-extensions
+python_sha: 5007aee2d3c109be87577ff49ebacdf3e97d7a11
+csharp_sha: 267a551d8f115d45956143860212a4ef6a16c821
+content_python_sha: 96bc2c4d4560bea064c53dffe47ad0c89426d0c580353226208cfeee4df13043
+content_csharp_sha: bbdc85f0c6a8e57f643c4c88304886f13912d2dd27a1750d5903475e6e6ad767
+rust_sha: 307361b2489a3a758930f050b297233bda650aaf
+content_rust_sha: a6ba23b72e4ef26b4792ec7b9c585de18b4fb7f3044986adcb4a5906619f66d7
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [ICT-32-StratificationCausaleLife-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/IIT/ICT-Series/ICT-32-StratificationCausaleLife-Python.ipynb
+  (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté 9cd86c4b1a58
+  / contenu 150aefbc610a (attestation scripts/notebook_tools/twin_pairs.d/ict-32-stratificationcausalelife-c/0004-2026-12-23-myia-ai-01-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
