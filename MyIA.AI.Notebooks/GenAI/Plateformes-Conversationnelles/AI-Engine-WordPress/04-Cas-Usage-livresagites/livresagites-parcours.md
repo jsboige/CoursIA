@@ -49,8 +49,8 @@ d'embeddings** coexistants, ~1600 vecteurs indexés.
 
 **Relevé du 31/12/2026, même méthode** : AI-Engine Pro 3.8.7,
 **95 outils MCP exposés** sur la route HTTP (94 à l'index REST), toujours
-**6 environnements d'embeddings**, 1 818 lignes dans le magasin de
-vecteurs dont 1 563 à jour. La suite du parcours — ce que le
+**6 environnements d'embeddings**, 1 818 vecteurs dans le magasin,
+dont 1 563 à jour. La suite du parcours — ce que le
 protocole et l'exploitation ont changé depuis la première rédaction —
 est en [Parcours 3](#ce-que-le-protocole-a-changé-depuis-la-première-rédaction)
 et en [Parcours 5](#parcours-5--faire-tourner-lensemble).
@@ -676,16 +676,16 @@ latence n'est publiée ici.
 | Environnements de modèles (fournisseurs) | — | 4 |
 | Serveurs MCP externes consommés | — | 2 |
 | Chatbots | — | 6 (1 de repli sans fonction, 4 à 5 fonctions, 1 à 12) |
-| Lignes dans le magasin de vecteurs | ~1600 | 1 818 |
+| Vecteurs dans le magasin | ~1600 | 1 818 |
 | — dont à jour (`ok`) | — | 1 563 |
-| — dont périmées (`stale`) | — | 143 |
-| — dont orphelines (`orphan`) | — | 112 |
+| — dont périmés (`stale`) | — | 143 |
+| — dont orphelins (`orphan`) | — | 112 |
 | Familles de modules AI-Engine | 3 (Client, Server, Admin) | inchangé |
 
-**Ce que le second relevé ajoute.** Le nombre de lignes du magasin de
-vecteurs n'est pas un corpus : 255 lignes sur 1 818 (14 %) sont
-périmées ou orphelines. Le compte brut embellit l'index ; l'état par
-ligne dit ce qui sert vraiment.
+**Ce que le second relevé ajoute.** Le nombre de vecteurs du magasin
+n'est pas un corpus : 255 sur 1 818 (14 %) sont périmés ou orphelins.
+Le compte brut embellit l'index ; l'état de chaque vecteur dit ce qui
+sert vraiment.
 
 > **Ce que ces chiffres ne disent pas.** Ni la latence, ni le coût
 > par requête, ni la qualité du retrieval. Ces grandeurs-là dépendent
