@@ -615,7 +615,7 @@
       "sorry-filter-mode": "real",
       "axiom-target-modules": "*",
       "axiom-fail-on-sorry": "false",
-      "axiom-include-i18n-siblings": "false",
+      "axiom-include-i18n-siblings": "true",
       "paths": [
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean/**.lean",
         "MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean/lakefile.lean",

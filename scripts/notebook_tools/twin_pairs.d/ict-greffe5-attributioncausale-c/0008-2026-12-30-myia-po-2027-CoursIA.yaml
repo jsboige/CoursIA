@@ -1,0 +1,10 @@
+date: '2026-12-30'
+by: myia-po-2027:CoursIA
+python_sha: d344bc587e1c9ed07a74b7779369ffb5f2d7e18f
+csharp_sha: 8129fe6b68266f72d2e7b549615b24b504cdeadf
+content_python_sha: dd7ce1a3e920b9727acddeab4994ee9b134bcc09d95c9b1508c4a66b23d96639
+content_csharp_sha: 1071f1636689c5f99b37b46b739b257ab027fc8312b957bc7e5068eab48111bc
+reason: 'renvoi seul : le lien de navigation vers ICT-Greffe2-EspaceAtteignable a
+  ete renomme en ICT-30b-EspaceAtteignable ; diff origin/main...HEAD relu ligne a
+  ligne, aucune cellule de code ni prose pedagogique modifiee'
+audit_kind: manual

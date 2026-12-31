@@ -1,0 +1,11 @@
+date: '2026-12-30'
+by: myia-po-2023:CoursIA-2
+python_sha: 78eabbf5179948e185ca05199670e82afbe143d4
+csharp_sha: f68c410e3a9ed621612064b55477d1b37407a417
+content_python_sha: 7c50b2fe6416c4481b8e4ead78ab2b04e0fcc83ab97eb3e02a216d483d6a0893
+content_csharp_sha: c603b6acc13378527573af6a2226149e152930b203cc240f7d9b718d20330c1e
+rust_sha: d0f4e05e6911ae250447ef3b9cea742395adbd62
+content_rust_sha: a1864479f9092e26c8bea06f7e4b7af4887cfe91997d5da4777f3fb914c5e594
+reason: Figure a la premiere apparition du jeu de Stackelberg cote Python uniquement
+  (cellule figure + lecture) ; asymetrie declaree, jumeaux C#/Rust inchanges
+audit_kind: manual
