@@ -488,6 +488,36 @@ python scripts/analyse_sondes_panneau_caches_posthoc.py \
 L'empreinte de la batterie cachée est relue **avant** toute lecture, par le
 même code que le banc gelé (`analyse_sondes_panneau_caches._verifier_empreinte`).
 
+**Le contrôle indépendant du 31/12 (lane `myia-ai-01:CoursIA-2`).** Le même
+organe, rejoué **depuis les archives de traces** — et non depuis le rapport
+déjà produit — rend les six rho **au chiffre près**, signe concordant compris :
+
+| Paire | Mesure | rho reproduit | Accord de signe | Nulle reproduite |
+|---|---|---:|---:|---:|
+| `code_python` vs `prose_fr` | cachés / cachés | 0,9396 | 47 / 49 | 0,3985 |
+| `code_python` vs `prose_fr` | canonique → caché | 0,8254 | 45 / 48 | 0,3982 |
+| `dialogue` vs `narrative_en` | cachés / cachés | 0,9195 | 35 / 37 | 0,3645 |
+| `dialogue` vs `narrative_en` | canonique → caché | 0,9275 | 36 / 37 | 0,4109 |
+| `code_python` vs `math` | cachés / cachés | 0,9775 | 51 / 52 | 0,3556 |
+| `code_python` vs `math` | canonique → caché | 0,8061 | 44 / 51 | 0,4056 |
+
+Les six dépassent leur maximum de nulle (1 000 permutations, graine 0, panneau
+de 64 features dont 13 communes avec le panneau publié). Les **empreintes des
+entrées** relues par ce contrôle :
+
+| Entrée | sha256 |
+|---|---|
+| `runs/i2_cas_caches.json` (batterie cachée) | `56bb9aac2b76ee99cfd72d8ea290f4fe12d434492e43549b7b3b165813adb625` |
+| `traces/ict21_sae_qwen3-17b-base_layer14of28_trained.npz` | `b3ea0120ad5b484a6ef50fa62cff587d03fb20125c27f1113f4aa23d08963b01` |
+| `traces/ict21_sae_qwen3-17b_layer14of28_trained.npz` | `28e4c6d09d57925a074517cb754f98b3714dd4524920546a27f128892d16fa85` |
+| `traces/ict51_caches_qwen3-17b-base_layer14of28_trained.npz` | `3c03800da14c3d00ab09fb67615cfe3203b361d087fad3980e94acc43b7ea736` |
+| `traces/ict51_caches_qwen3-17b_layer14of28_trained.npz` | `c6726852156c2589c076b1461d79ab8a74ddff90b939704a6512558e10ebac35` |
+| `runs/sondes_m2_panneau.json` (rapport canonique) | `139ea5f79aa4de4e3a79a4601272ce942abdb4c8fdd4e0e772f26f312df5a85a` |
+
+Ce contrôle ne modifie **aucune** mesure scellée et **aucun** seuil : il
+établit que le §7.4 se rejoue depuis ses sources, et non seulement depuis le
+rapport qu'il a produit.
+
 ---
 
 ## 8. M1 — la fidélité sans la position initiale (mesure postérieure, 31/12/2026)
