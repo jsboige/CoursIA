@@ -80,6 +80,49 @@ def _head(page) -> str:
         return ""
 
 
+def _visible_slide_no(page) -> str:
+    """Numero `data-slidev-no` de la diapositive visible au centre du viewport."""
+    try:
+        return page.evaluate(
+            """() => {
+              const el = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2);
+              let pg = el;
+              while (pg && !pg.classList?.contains('slidev-page')) pg = pg.parentElement;
+              if (!pg) return '';
+              return pg.getAttribute('data-slidev-no') || '';
+            }"""
+        )
+    except Exception:
+        return ""
+
+
+def _wait_for_slide(page, n: int, timeout_ms: int = 5000) -> str:
+    """Attend que la diapositive AFFICHEE soit bien la numero n.
+
+    Mesure du 31/12/2026 (#36186, deck 03-logique, 151 captures) : 4 PNG
+    montraient la diapositive voisine alors que le titre lu par `_head`
+    etait le bon. Le DOM Slidev garde les pages voisines pendant la
+    transition : une capture prise apres un delai fixe peut photographier
+    l'ancienne page. On attend ici que la page visible au centre du
+    viewport porte `data-slidev-no` egal a n, puis qu'elle le porte encore
+    apres une courte pause (stabilite). Attribut absent (DOM d'une autre
+    version) : aucune attente, le comportement d'origine s'applique.
+    Retourne le numero vu au dernier controle ('' si inconnu).
+    """
+    seen = ""
+    deadline = time.monotonic() + timeout_ms / 1000.0
+    while time.monotonic() < deadline:
+        seen = _visible_slide_no(page)
+        if seen == str(n):
+            page.wait_for_timeout(150)
+            if _visible_slide_no(page) == str(n) and _head(page):
+                return seen
+        elif seen == "":
+            return seen
+        page.wait_for_timeout(100)
+    return seen
+
+
 def render(
     deck: str,
     base: str,
@@ -100,12 +143,14 @@ def render(
             try:
                 page.goto(url, wait_until="networkidle", timeout=30000)
                 page.wait_for_timeout(800)  # Tailwind compile
+                seen = _wait_for_slide(page, n)
                 h1 = _head(page)
                 fname = outdir / f"slide-{n:03d}.png"
                 page.screenshot(path=str(fname), full_page=False)
                 rendered += 1
                 title_short = h1[:50].strip() if h1 else "(no h1)"
-                print(f"[{deck}] slide {n} : {title_short!r}")
+                note = "" if seen in ("", str(n)) else f"  [DOM: slide {seen}]"
+                print(f"[{deck}] slide {n} : {title_short!r}{note}")
             except Exception as e:
                 print(f"[{deck}] slide {n} : ERROR {e}", file=sys.stderr)
                 break
