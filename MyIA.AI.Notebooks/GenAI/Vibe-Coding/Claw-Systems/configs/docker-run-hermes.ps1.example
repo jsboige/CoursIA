@@ -7,9 +7,13 @@
 #   - Lancer en PowerShell (PAS Git Bash : la conversion de chemins casse les -v).
 #   - Aucun token en clair ici : les secrets proviennent de /opt/data/.env.secrets,
 #     charge par le script de restore au demarrage conteneur.
+#   - Un conteneur d'essai de la meme image porte TOUJOURS --entrypoint sh : sans
+#     cela, il lance une seconde passerelle sur le volume vivant et la vraie
+#     passerelle refuse ensuite d'ecrire (stale_epoch).
+#   - Toujours donner la commande "gateway run" : l'image n'a pas de CMD.
 #
 # Voir docs/06-Hermes-Deploy-s6-Overlay.md pour le detail (boot sequence,
-# patches Windows, restore script, watchdog MCP).
+# patches Windows, restore script, organes de surveillance).
 
 # ----------------------------------------------------------------------------
 # Variables a adapter (PAS de valeurs par defaut contenant des secrets)
@@ -19,16 +23,18 @@
 # Survit aux rebuilds d'image (sessions, skills, config, cron jobs).
 $HermesHome = "C:\Users\<your-user>\.hermes"
 
-# Volume roo-state-manager (host) -> /opt/roo-state-manager (montage read-only).
-# Sert de fallback MCP local quand le proxy LAN est injoignable.
-$RooStateManagerSrc = "C:\dev\roo-extensions\mcps\internal\servers\roo-state-manager"
+# Volume Docker natif de la base de sessions -> /opt/state (depuis le 27/12/2026).
+# Cree au premier lancement qui le nomme ; /opt/data/state.db est un lien vers
+# /opt/state/state.db. Un conteneur recree SANS ce montage demarre sur une base vide.
+$StateVolume = "hermes-state"
 
-# Tag d'image Hermes. Build local depuis le fork (PAS un pull upstream).
-$Image = "hermes-agent:s6-20260528"
+# Tag d'image Hermes. Build local depuis le fork (PAS un pull upstream), un tag
+# par synchronisation amont.
+$Image = "hermes-agent:sync-YYYYMMDD"
 
-# Mapping de port : host -> conteneur (dashboard web sur 9119 dans le conteneur).
-$HostPort = "9120"
-$ContainerPort = "9119"
+# Bornes du conteneur (valeurs du siege de production).
+$Memory = "8g"
+$PidsLimit = "1024"
 
 # ----------------------------------------------------------------------------
 # Lancement
@@ -36,11 +42,14 @@ $ContainerPort = "9119"
 
 docker run -d --name hermes `
   --restart unless-stopped `
+  --memory $Memory --memory-swap $Memory --pids-limit $PidsLimit `
   -v "${HermesHome}:/opt/data" `
-  -v "${RooStateManagerSrc}:/opt/roo-state-manager:ro" `
-  --add-host=host.docker.internal:host-gateway `
-  -p "${HostPort}:${ContainerPort}" `
+  -v "${StateVolume}:/opt/state" `
   $Image gateway run
+
+# Aucun port n'est publie : le tableau de bord du conteneur n'est pas expose.
+# Pour arreter : docker stop -t 60 hermes (le delai par defaut tue avant la fin
+# du drain des sessions).
 
 # ----------------------------------------------------------------------------
 # Verification post-lancement
@@ -48,12 +57,12 @@ docker run -d --name hermes `
 
 if ($LASTEXITCODE -eq 0) {
     Write-Host "Hermes lance. Verification :" -ForegroundColor Green
-    docker ps --filter "name=hermes" --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
+    docker ps --filter "name=hermes" --format "table {{.Names}}\t{{.Status}}"
     Write-Host ""
     Write-Host "Logs (Ctrl+C pour quitter) :" -ForegroundColor Cyan
     Write-Host "  docker logs -f hermes"
     Write-Host ""
-    Write-Host "Dashboard : http://localhost:${HostPort}"
+    Write-Host "Etat reel : le journal de la passerelle, dans le volume ($HermesHome/logs)."
 } else {
     Write-Host "Echec du lancement (exit code $LASTEXITCODE)." -ForegroundColor Red
     Write-Host "Verifier : image presente (docker images | findstr hermes), chemins <$...> adaptes."
