@@ -1,0 +1,11 @@
+- name: "Echelles-09-Horizons-Cosmologiques C#"
+  family: SciencesCalcul/Physique/Echelles
+  python: MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-09-Horizons-Cosmologiques-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-09-Horizons-Cosmologiques-CSharp.ipynb
+  parity_level: semantic
+  engines:
+      python: {engine: "code du carnet", entry: "bibliotheque standard Python seule (math)"}
+      csharp: {engine: "code du carnet", entry: ".NET seul : aucun paquet NuGet, aucun appel a Python (9 cellules de code)"}
+  implementation_independence: independent-rewrite
+  known_differences:
+    - "2026-12-31 (myia-ai-01:CoursIA, revue de #36216) : descripteur ajoute a la revue, la livraison n'avait rescelle que la paire Python/Rust. Portage C# de la source (24 cellules, 9 de code, 0 erreur) ; Simpson y est ecrit a la main comme dans la source, et les valeurs imprimees sont celles du carnet Python (ages, horizons, sensibilite a la matiere, age a un decalage donne)."
