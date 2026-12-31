@@ -18,7 +18,7 @@ actifs liés économiquement :
 Mécanisme (Gatev, Goetzmann & Rouwenhorst 2006 ; Vidyamurthy 2004) :
 1. Tracking du spread logarithmique entre les deux jambes
 2. Calcul du **z-score roulant** (lookback 60 jours)
-3. **Entrée** : z-score > +2 (long spread) ou < -2 (short spread)
+3. **Entrée** : z-score > +2 (short spread, spread trop haut) ou < -2 (long spread, spread trop bas)
 4. **Exit** : z-score croise 0 (mean-reversion complétée)
 5. **Stop-loss** : |z-score| > 4 (cointégration rompue / blowout)
 

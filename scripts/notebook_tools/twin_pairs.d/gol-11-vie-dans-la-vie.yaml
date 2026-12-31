@@ -1,0 +1,11 @@
+- name: "GOL-11-Vie-dans-la-vie"
+  family: "SciencesCalcul/Informatique/Automata"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-11-Vie-dans-la-vie-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-11-Vie-dans-la-vie-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "2026-12-30 (myia-ai-01:vllm, #35909) : portage Rust du carnet GOL-11 (20 cellules dont 7 de code, 0 erreur, 1 cellule d'exercice en stub, deux figures reecrites en SVG inline). Les tirages sont rejoues par la crate locale `myia_nb` du depot (`nprandom`) ; le booleen Python `True` est ecrit `true` dans la prose de la cellule 17 et dans les commentaires de la cellule 18 (le code est identique, les commentaires `//` remplaces par `///`). Les valeurs imprimees sont celles de la source (porte `rust-conformance` : 1 conforme, 0 divergence)."
+  engines:
+    python: {engine: "matplotlib, numpy", entry: "matplotlib.pyplot, numpy.lib.stride_tricks"}
+    rust: {engine: "bibliotheque standard Rust", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+  implementation_independence: distinct-engines

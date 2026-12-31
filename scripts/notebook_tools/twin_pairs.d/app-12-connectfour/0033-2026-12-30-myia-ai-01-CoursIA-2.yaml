@@ -1,0 +1,25 @@
+date: '2026-12-30'
+by: myia-ai-01:CoursIA-2
+python_sha: acd936e966a04c6c412338fb5d7a9c2e98bf4b34
+csharp_sha: 225f32949df32d0e440769ccb0f7a0bb3cf9ff6f
+content_python_sha: 639b4995ee6555b4d5e0ecb3a5df7a1c5a08e3bb2bfda783229d7ed968c53000
+content_csharp_sha: b2bf5474d143f9ebd3dad9261cf5793eaaef4340932b55e17fc48ad4569582da
+rust_sha: 7f3ac8c76f5028f320df172ff7632c5856af7b55
+content_rust_sha: 488210e44c45948a1eabfa78cf9a1e4113ea44eff0a4dcedf14130180937c151
+reason: 'Relecture integrale des trois cotes (2026-12-30, lane myia-ai-01:CoursIA-2).
+  Cote Python : cellule 30 relue -- noeud ''Joueur qui vient de jouer pour atteindre
+  ce noeud'', backprop ''wins += 1'' si le vainqueur est ce joueur, ''wins += 0.5''
+  sur nulle, expansion ''random.choice(node.untried_moves)'' puis ''.remove(move)'',
+  UCB1 = wins/visits + c*sqrt(ln(visits parent)/visits). Cote C# : cellule 24 relue
+  -- meme regle, demi-point sur nulle. Cote Rust : cellule 28 reecrite en impl JeuSommeNulle
+  qui consomme le module ''mcts'' de la crate myia_nb, convention VictoiresParJoueur
+  (demi-point sur nulle) et ExpansionAleatoire (un tirage par expansion, comme le
+  random.choice Python) ; le module partage a ete etendu pour cela, son comportement
+  par defaut restant inchange (Search-06 et Search-07 intouches). Preuve mesuree :
+  le carnet Rust re-execute avec le noyau ''rust'' produit des sorties identiques
+  aux sorties committes -- memes colonnes jouees, memes resultats, meme classement
+  de tournoi, meme matrice des confrontations -- a la seule exception des durees ;
+  les 20 mesures de rust_conformance.d/app-12-connectfour.yaml (tolerance 0, comparaison
+  des trois cotes) sont vertes (498 conformes, 0 divergence). Aucune valeur, aucun
+  indice de cellule, aucun intitule de mesure n''a bouge cote Python et C#.'
+audit_kind: manual

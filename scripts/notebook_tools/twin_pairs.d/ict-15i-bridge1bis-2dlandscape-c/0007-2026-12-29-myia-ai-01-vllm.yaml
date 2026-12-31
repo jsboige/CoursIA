@@ -1,0 +1,12 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 178d988da2997be07736b5396de79d41d3caf313
+csharp_sha: b574807a7cfb9590dd69cf58d1c7150fdd09d202
+content_python_sha: 07acea0a6cb658fefb012268f25f1bb3d117e14b86657c531c3ca845e031e2c5
+content_csharp_sha: a932c777ff0d4ac838d89e31c97c7749bb6cfcf7bec0b73a25e61de18013de9a
+reason: 'Only the .NET Interactive banner was removed from the C# page (ten probe
+  lines and the discovery bootstrap output); the 33 cells, their sources, their outputs
+  and the SVG figure are unchanged, checked line by line against the file before the
+  strip. The pages remain those re-executed and re-read after the correction of #35639:
+  same family of 54 minima, same section 6 (coupled axes), same verdicts.'
+audit_kind: manual

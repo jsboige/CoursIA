@@ -1,0 +1,20 @@
+date: '2026-12-30'
+by: myia-po-2026:CoursIA
+python_sha: 94046f9694bfaface111dc7a920366a255a957f8
+content_python_sha: a7768d48ec62fbd3bf16d8b0fcb21e961c1498d6548171f9f1357603d754629e
+rust_sha: 084934a431b1638250e9d997dad8857549e73a18
+content_rust_sha: a4d55e26a575ae67af4c6501dee4db454c61cca12024ac441300a3fc1f8afda4
+reason: 'PR #35433 (tranche Analyse, #29533, deplacement de la sous-serie vers SciencesCalcul/Mathematiques/Analyse/)
+  : attestation due par l''inscription de la cle rust au registre des jumeaux, emise
+  apres le commit des fiches et de la fusion de main, en derniere operation (cf #8957).
+  Fiche nouvelle (new-pair, parite semantique) : le portage ANALYSE-14-Euler-Navier-Stokes-Rust
+  suit son jumeau Python au nouveau chemin ; aucune fiche n''existait, ni a l''ancien
+  ni au nouveau. Audit firsthand : plan de 19 cellules identique (4 de code, 0 erreur
+  sous evcxr, std seul) ; sorties identiques sur les 4 cellules de code, lignes vides
+  pres (8 lignes non vides) ; 4 mesures de conformite OK ; aucun jumeau C# ; markdown
+  : 9 cellules differentes sur 15, toutes de portage ou de navigation -- liens source
+  du portage de chaque cote, prerequis (Rust, bibliotheque standard seule), consignes
+  d''exercice adaptees aux types Rust (cellules 10, 12, 14), libelle du lien leiden
+  avec docs/cadrage cote Rust, phrase de cloture propre au carnet Rust (cellule 18).
+  Aucune difference de code executable ni de sortie.'
+audit_kind: manual

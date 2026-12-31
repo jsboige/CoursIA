@@ -120,7 +120,8 @@ class _Wall:
     ``state`` est le rendez-vous avec le corps du run (``_run_prover_locked``
     y dépose le compte initial, la trace, son nom, son instant de départ et,
     en mode ``multi``, le moyen d'arrêter la tâche en vol). Un mur de
-    ``seconds <= 0`` est inerte : jamais armé, jamais armable.
+    ``seconds <= 0`` est inerte : jamais armé, jamais armable. Désarmé par un
+    run fini (``disarm()``), un mur ne se réarme pas.
     """
 
     def __init__(self, seconds: float, *, name: str, filepath: str, mode: str,
@@ -150,7 +151,11 @@ class _Wall:
         self._release = hook
 
     def arm(self) -> None:
-        """Déclenche le compte à rebours (sans effet sur un mur inerte ou armé)."""
+        """Déclenche le compte à rebours.
+
+        Sans effet sur un mur inerte, armé ou désarmé : un run fini ne se
+        réarme pas (armé une fois par exécution).
+        """
         if self._closed or self._timer is not None:
             return
         self._armed_at = time.time()
@@ -162,11 +167,16 @@ class _Wall:
               f"exit {WALL_EXIT_CODE}", flush=True)
 
     def disarm(self) -> None:
-        """Éteint le mur : un run fini n'a plus à être coupé."""
+        """Éteint le mur : un run fini n'a plus à être coupé.
+
+        Le minuteur annulé est lâché (``_timer`` revient à ``None``) : l'état
+        dit « plus de compte à rebours ». Le mur reste fermé.
+        """
         with self._lock:
             self._closed = True
-        if self._timer is not None:
-            self._timer.cancel()
+            timer, self._timer = self._timer, None
+        if timer is not None:
+            timer.cancel()
 
     def fire(self) -> None:
         """L'échéance. Termine le processus ; ne revient que sous test."""

@@ -1,0 +1,14 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 594aee99e7b1cd11757980da30187b8a3303e636
+csharp_sha: 72d0bb8cf618aaf519ccc2477d35727ae1227924
+content_python_sha: 53dd40f65995db109306265d14b1d2662fe0ecf1a1297cdc447d951928a07a26
+content_csharp_sha: 61b26aab45b56b24033bf180265da165f20641fce7c9a57850a83b89b562f6df
+rust_sha: 814ca58514fc6c7c448ad9ef06a6ff56dc434ef9
+content_rust_sha: 6f104bc49bee92fcb90c1723cc982dd61ad8d23a972ba2633cc7a69edc29a021
+reason: 'Suite a la demande du coordinateur (18:01Z) : les deux autres pages ANALYSE-14d
+  (Python et C#) citent encore le chemin mort docs/leiden-declaration-position.md
+  comme libelle du lien ; l''adresse du lien etait deja la bonne (docs/cadrage/).
+  Libelle corrige sur les deux pages, texte seul, aucune re-execution ; attestation
+  de parite refresh.'
+audit_kind: manual
