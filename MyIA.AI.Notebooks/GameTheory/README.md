@@ -162,9 +162,9 @@ Dans la même famille d'exposition, le palier 13 est aussi un service : sa secti
 
 Les trois figures suivantes échantillonnent cette phase : l'apprentissage d'un équilibre en information imparfaite, la stabilité coopérative, la convergence d'agents en auto-apprentissage.
 
-![CFR sur le poker de Kuhn : à gauche la valeur du jeu converge vers le Nash −0,0556 en 10 000 itérations, à droite les probabilités de mise par carte (J/Q/K) rejoignent le Nash théorique (étoiles).](assets/readme/gt13-cfr.png)
+![CFR sur le poker de Kuhn : à gauche la moyenne mobile de l'utilité espérée oscille autour du Nash −0,0556 sans s'y stabiliser, à droite les probabilités de mise apprises (J ≈ 0,22 ; Q = 0 ; K ≈ 0,67) restent en deçà du Nash théorique (étoiles : J = 0,33 ; K = 1,0).](assets/readme/gt13-cfr.png)
 
-*`GameTheory-13-ImperfectInfo-CFR-Python` — le Counterfactual Regret Minimization sur le poker de Kuhn. À gauche, la moyenne mobile (rouge) de l'utilité de J1 converge vers la valeur de Nash du jeu (−0,0556, pointillé vert) malgré le bruit par itération. À droite, les probabilités de mise apprises pour chaque carte (J/Q/K) rejoignent les étoiles du Nash théorique : l'algorithme reconstruit le bluff optimal sans jamais connaître la stratégie adverse.*
+*`GameTheory-13-ImperfectInfo-CFR-Python` — le Counterfactual Regret Minimization sur le poker de Kuhn. À gauche, la moyenne mobile (rouge) de l'utilité de J1 oscille autour de la valeur de Nash du jeu (−0,0556, pointillé vert) sans s'y stabiliser, le bruit par itération restant visible sur toute la plage. À droite, les probabilités de mise apprises pour chaque carte (J/Q/K) restent **en deçà** des étoiles du Nash théorique (J : 0,22 contre 0,33 ; K : 0,67 contre 1,0) : à 10 000 itérations, CFR n'a pas encore reconstruit le bluff optimal, sans jamais connaître la stratégie adverse.*
 
 ![Simplexe des allocations d'un jeu coopératif à 3 firmes (v(N) = 9) : le Core en vert, la valeur de Shapley marquée d'une étoile rouge au centre.](assets/readme/gt15-shapley.png)
 
