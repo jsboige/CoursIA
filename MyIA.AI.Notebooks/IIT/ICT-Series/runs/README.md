@@ -264,3 +264,24 @@ couple `N / I` est dans
 [`docs/ict/ict25a-2b-resultats-2b.md`](../../../../docs/ict/ict25a-2b-resultats-2b.md),
 section 7. Les valeurs publiees pour `N` et `Np` ne sont pas modifiees : ce sont
 les memes artefacts.
+
+## Les sondes (#35181) — panneau M2 et suivi sur cas caches
+
+Ces fichiers ne portent pas de regime de troncature au sens des artefacts
+`onset` : ils portent un **protocole** (couche, `k`, position exclue, graine de
+la nulle, jeu de prompts), lui-meme scelle dans
+[`docs/ict/sondes-pre-enregistrement.md`](../../../../docs/ict/sondes-pre-enregistrement.md).
+
+| Artefact | Nature | Regime |
+|---|---|---|
+| `sondes_m2_panneau.json` | M2 canonique : panneau de 64 features, contrastes, nulle de permutation, temoin lexical | batterie `PROMPT_SETS` (5 jeux de 4 prompts), 2 759 jetons, position 0 incluse ; SAE `Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50`, couche 14/28, `k = 50` |
+| `i2_cas_caches.json` | **batterie cachee du suivi** : 40 textes (8 par jeu), remise en prive puis publiee avec son resultat | SHA-256 `56bb9aac2b76ee99cfd72d8ea290f4fe12d434492e43549b7b3b165813adb625`, 6 321 jetons ; identique pour la base et le jumeau |
+| `sondes_m2_panneau_caches.json` | M2 du suivi postérieur sur la batterie cachee : contrastes, nulle, verdicts | position 0 **exclue**, agregation ponderee par jeton, panneau de 64 repris tel quel du rapport canonique (aucune reselection), nulle de 1 000 permutations, graine 0 |
+
+Les traces sparse qui portent ces deux mesures vivent dans `../traces/` :
+`ict21_sae_qwen3-17b{,-base}_layer14of28_trained.npz` pour la campagne
+canonique, `ict51_caches_qwen3-17b{,-base}_layer14of28_trained.npz` pour le
+suivi sur cas caches. Les bancs qui les lisent sont
+`../scripts/analyse_sondes_panneau.py` (canonique) et
+`../scripts/analyse_sondes_panneau_caches.py` (suivi), qui revérifie
+l'empreinte du fichier de cas caches **avant** d'en lire le contenu.

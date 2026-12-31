@@ -11,6 +11,9 @@ applique les mêmes seuils est
 - **Issue** : #35181, § « Les sondes : ce que nous avons, ce qui manque ».
 - **Lane** : `myia-ai-01:CoursIA-2`.
 - **Date des mesures** : 30/12/2026 (la fiche ne conserve pas d'horodatages de run vérifiables à la source).
+- **Suivi postérieur** : 31/12/2026 — sur une batterie de cas cachés choisie par
+  une autre lane (amendement n° 2), voir §7 ; la mesure scellée ci-dessus n'est
+  pas modifiée.
 - **Modèles** : base `Qwen/Qwen3-1.7B-Base`, jumeau conversationnel
   `Qwen/Qwen3-1.7B` (mêmes dimensions, entraînement différent) ; SAE
   `Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50`, couche 14/28, `k = 50`.
@@ -276,6 +279,11 @@ choisis par une autre lane.
 | `runs/sondes_m2_panneau.json` | M2, panneau, contrastes, nulle, témoin lexical |
 | `runs/reread_control_qwen3-1-7b.json` | M3, contrôle de relecture et témoins |
 | `scripts/analyse_sondes_panneau.py` | l'organe du panneau (appelle les organes natifs de la série) |
+| `runs/i2_cas_caches.json` | la batterie cachée du suivi postérieur (40 textes, 8 par jeu) |
+| `traces/ict51_caches_qwen3-17b-base_layer14of28_trained.npz` | suivi postérieur, traces sparse de la base |
+| `traces/ict51_caches_qwen3-17b_layer14of28_trained.npz` | suivi postérieur, traces sparse du jumeau |
+| `runs/sondes_m2_panneau_caches.json` | suivi postérieur, contrastes, nulle, verdicts |
+| `scripts/analyse_sondes_panneau_caches.py` | l'organe du suivi postérieur (revérifie l'empreinte avant de lire) |
 
 Les traces de la **base** pour M2 (`traces/ict21_sae_qwen3-17b-base_layer14of28_trained.npz`)
 ne sont pas re-produites : elles sont déjà dans le dépôt, produites par le
@@ -290,3 +298,109 @@ python scripts/analyse_sondes_panneau.py \
   --twin-traces traces/ict21_sae_qwen3-17b_layer14of28_trained.npz \
   --out runs/sondes_m2_panneau.json
 ```
+
+---
+
+## 7. Le suivi postérieur sur cas cachés (amendement n° 2, 31/12/2026)
+
+**Ce que ce suivi est, et ce qu'il n'est pas.** Il applique le test gelé par
+l'amendement n° 2 de
+[`sondes-pre-enregistrement.md`](sondes-pre-enregistrement.md) — un test de
+suivi **postérieur** sur une batterie choisie par une autre lane, indépendant
+de la batterie de construction. Il **ne modifie aucun** des seuils ni aucune
+des valeurs du §1 : les §1 à §6 sont la mesure scellée du 30/12 et restent
+inchangés. En particulier, le bullet « rien sur un jeu caché (A5) » du §5 est
+**daté du 30/12** : il décrivait la campagne à ce jour ; le présent §7 le
+depasse, sans le réécrire.
+
+**La batterie.** Fichier `runs/i2_cas_caches.json`, 23 836 octets, SHA-256
+`56bb9aac2b76ee99cfd72d8ea290f4fe12d434492e43549b7b3b165813adb625` — l'empreinte
+a été **relue avant la première lecture du contenu**, et le banc s'arrête si
+elle diverge (`scripts/analyse_sondes_panneau_caches.py`, fonction
+`_verifier_empreinte`). 40 textes, 8 par jeu, clés `code_python`, `math`,
+`prose_fr`, `dialogue`, `narrative_en` (aucun renommage).
+
+**Le protocole, appliqué tel quel.** Mêmes modèles (base `Qwen/Qwen3-1.7B-Base`,
+jumeau `Qwen/Qwen3-1.7B`), même SAE `Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50`,
+couche 14/28, `k = 50`, variante `trained`, mêmes organes. Position 0 exclue
+sur chaque séquence ; agrégation pondérée par jeton (`mean_activation_by_set`
+avec `skip=1`) ; **panneau de 64 repris tel quel** du rapport canonique, sans
+reselection sur les textes cachés ; rho de Spearman contre une nulle de
+1 000 permutations, graine 0 ; critère principal conjonctif : rho observé
+strictement au-dessus du maximum de la nulle **et** au moins 32 des 64
+features de même signe non nul dans les deux contrastes.
+
+### 7.1 Les valeurs
+
+| Paire | Rôle | rho observé | rho nulle (max) | p | Signes concordants | Comparables | Critère principal |
+|---|---|---:|---:|---:|---:|---:|---|
+| **`code_python` vs `prose_fr`** | primaire | **0,8700** | 0,3375 | 0,0010 | **36** | 38 / 64 | **franchi** |
+| `dialogue` vs `narrative_en` | secondaire descriptive | 0,8798 | 0,4155 | 0,0010 | 28 | 29 / 64 | sans objet |
+| `code_python` vs `math` | secondaire descriptive | 0,8411 | 0,3663 | 0,0010 | 29 | 32 / 64 | sans objet |
+
+**Verdict.** Le critère principal est **franchi** : 0,8700 > 0,3375 (soit
+`p = 0,0010`) et 36 signes non nuls concordants, pour un plancher de 32. Les
+deux paires secondaires dépassent aussi leur maximum nul, mais leur accord de
+signe (28 et 29) reste **sous le plancher de 32** : elles restent ce qu'elles
+sont, des mesures descriptives, et le seuil de 32 ne leur est pas appliqué.
+
+### 7.2 Lecture — ce que le suivi ajoute, et ce qu'il fait apparaître
+
+**Le transfert de rang se confirme sur des textes indépendants.** Le rho de la
+paire primaire est **plus élevé** que sur la batterie canonique (0,8700 contre
+0,8072) alors que le texte n'a jamais été vu par la sélection du panneau : le
+classement des 64 features scellées survit à un changement de contenu.
+
+**L'accord de signe est en revanche plus faible, et il faut en dire la
+raison.** Sur la batterie canonique, 61 des 62 features comparables gardaient
+leur signe ; ici, 36 sur 38. L'écart ne vient pas d'un désaccord de signe : il
+vient du **dénominateur**. Sur les textes cachés, seules **38 des 64**
+features du panneau ont un contraste non nul dans les deux modèles — les 26
+autres ont un contraste nul d'un côté ou de l'autre. Le panneau a été choisi
+sur les prompts canoniques ; sur des textes nouveaux, une partie des features
+qu'il retient ne s'active simplement pas. Le plancher de 32 reste franchi
+(36), mais il l'est **avec une marge plus étroite**, et sur un support plus
+étroit : c'est la donnée honnête du suivi.
+
+**Ce que le suivi ne dit pas.** Il ne mesure que M2, pas M1/FVU ni M3 ; il
+porte sur 40 textes, pas sur une population ; la nulle permute les features,
+comme C2, donc ce n'est pas un intervalle de confiance. Il dit qu'à 1,7 B, sur
+une batterie **de contenu indépendant**, le profil appris sur la base reste
+lu comme le même contraste par le jumeau — ce qui était la question posée.
+
+### 7.3 Les commandes
+
+Extraction (deux lancements successifs, GPU 2 de `myia-ai-01`, carte désignée
+par UUID `GPU-b2d7d542-280b-79f8-2d92-56e57409784d`, sous
+`scripts/ci/run_guarded.py` ; réservation `held`/`released` publiée sur
+`ops/gpu-ledger`) :
+
+```text
+# base
+python scripts/extract_sae_traces.py --model Qwen/Qwen3-1.7B-Base \
+  --sae-repo Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50 --layer-frac 0.5 \
+  --stage full --variant trained --prompts-json runs/i2_cas_caches.json \
+  --prefix ict51_caches --out-dir traces
+
+# jumeau (le SAE a été appris sur la base : le mode « sibling » est demandé)
+python scripts/extract_sae_traces.py --model Qwen/Qwen3-1.7B \
+  --sae-repo Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50 --layer-frac 0.5 \
+  --stage full --variant trained --allow-sibling \
+  --prompts-json runs/i2_cas_caches.json --prefix ict51_caches --out-dir traces
+```
+
+Analyse (CPU, quelques secondes) :
+
+```bash
+python scripts/analyse_sondes_panneau_caches.py \
+  --prompts runs/i2_cas_caches.json \
+  --base-traces traces/ict51_caches_qwen3-17b-base_layer14of28_trained.npz \
+  --twin-traces traces/ict51_caches_qwen3-17b_layer14of28_trained.npz \
+  --sealed-panel runs/sondes_m2_panneau.json \
+  --out runs/sondes_m2_panneau_caches.json
+```
+
+Les deux extractions ont rendu 6 321 jetons, L0 moyen 50, et le banc revérifie
+à la source le compte de jetons, l'égalité jeton pour jeton des deux modèles
+et les métadonnées des traces (couche 14/28, `k = 50`, variante `trained`,
+8 prompts par jeu).
