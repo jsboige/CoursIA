@@ -1,15 +1,17 @@
 /-
-  Linear.OperateursProduitScalaire — marche 7A (chapitre 7 d'Axler)
-  =================================================================
+  Linear.OperateursProduitScalaire — chapitre 7 d'Axler
+  ======================================================
 
   Source : Sheldon Axler, *Linear Algebra Done Right*, 4e éd., Springer 2024,
   licence CC BY-NC 4.0, version du 30 octobre 2026. Copie archivée au gisement
   partagé ; voir le README du lake pour le chemin et la provenance.
 
-  Cette marche suit la section 7A du chapitre 7 : adjoints (7.1, 7.4, 7.5,
-  7.6, 7.9), opérateurs auto-adjoints (7.10, 7.12, 7.14, 7.16) et opérateurs
-  normaux (7.18, 7.20, 7.21, 7.22). Les sections 7B (théorème spectral,
-  opérateurs positifs) et 7C (opérateurs unitaires) sont la marche suivante.
+  Ce module couvre le chapitre 7 : adjoints (7.1, 7.4, 7.5, 7.6, 7.9),
+  opérateurs auto-adjoints (7.10, 7.12, 7.14, 7.16), opérateurs normaux
+  (7.18, 7.20, 7.21, 7.22), parties réelle et imaginaire (7.23), expressions
+  quadratiques (7.26), théorème spectral (7.29) et théorème spectral
+  complexe, direction (c) ⇒ (a) (7.31). Les énoncés 7.27, 7.30, 7.32 et
+  la section 7C (opérateurs unitaires) sont la marche suivante.
 
   Les espaces sont de dimension finie : Mathlib y fournit l'adjoint d'une
   application linéaire (`LinearMap.adjoint`, `≃ₗ⋆`) et l'algèbre de star
@@ -42,36 +44,47 @@ theorem adjoint_def (A : E →ₗ[𝕜] F) (x : E) (y : F) :
   show star (inner 𝕜 (A x) y) = star (inner 𝕜 x (LinearMap.adjoint A y))
   rw [LinearMap.adjoint_inner_right]
 
-/-- **Axler 7.5(a)** — l'adjoint est involutif. Délégation à
-`LinearMap.adjoint_adjoint`. -/
-theorem adjoint_adjoint (A : E →ₗ[𝕜] F) : LinearMap.adjoint (LinearMap.adjoint A) = A :=
-  LinearMap.adjoint_adjoint A
-
-/-- **Axler 7.5(b)** — l'adjoint d'une composée est la composée des adjoints,
-dans l'ordre inverse. Délégation à `LinearMap.adjoint_comp`. -/
-theorem adjoint_comp {G : Type*} [NormedAddCommGroup G] [InnerProductSpace 𝕜 G]
-    [FiniteDimensional 𝕜 G] (A : F →ₗ[𝕜] G) (B : E →ₗ[𝕜] F) :
-    LinearMap.adjoint (A ∘ₗ B) = LinearMap.adjoint B ∘ₗ LinearMap.adjoint A :=
-  LinearMap.adjoint_comp A B
-
-/-- **Axler 7.5(c)** — l'adjoint d'une somme est la somme des adjoints.
+/-- **Axler 7.5(a)** — l'adjoint d'une somme est la somme des adjoints.
 L'équivalence `LinearMap.adjoint` est additive (`map_add`). -/
 theorem adjoint_add (A B : E →ₗ[𝕜] F) :
     LinearMap.adjoint (A + B) = LinearMap.adjoint A + LinearMap.adjoint B :=
   map_add _ _ _
 
-/-- **Axler 7.5(d)** — l'adjoint d'un multiple scalaire est le multiple
+/-- **Axler 7.5(b)** — l'adjoint d'un multiple scalaire est le multiple
 scalaire conjugué : `adjoint (c • A) = conj c • adjoint A`. L'équivalence
 est semi-linéaire en `starRingEnd 𝕜` (`map_smulₛₗ`). -/
 theorem adjoint_smul (c : 𝕜) (A : E →ₗ[𝕜] F) :
     LinearMap.adjoint (c • A) = starRingEnd 𝕜 c • LinearMap.adjoint A :=
   map_smulₛₗ _ _ _
 
+/-- **Axler 7.5(c)** — l'adjoint est involutif. Délégation à
+`LinearMap.adjoint_adjoint`. -/
+theorem adjoint_adjoint (A : E →ₗ[𝕜] F) : LinearMap.adjoint (LinearMap.adjoint A) = A :=
+  LinearMap.adjoint_adjoint A
+
+/-- **Axler 7.5(d)** — l'adjoint d'une composée est la composée des adjoints,
+dans l'ordre inverse. Délégation à `LinearMap.adjoint_comp`. -/
+theorem adjoint_comp {G : Type*} [NormedAddCommGroup G] [InnerProductSpace 𝕜 G]
+    [FiniteDimensional 𝕜 G] (A : F →ₗ[𝕜] G) (B : E →ₗ[𝕜] F) :
+    LinearMap.adjoint (A ∘ₗ B) = LinearMap.adjoint B ∘ₗ LinearMap.adjoint A :=
+  LinearMap.adjoint_comp A B
+
 /-- **Axler 7.5(e)** — l'adjoint de l'application identité est l'identité.
 Délégation à `LinearMap.adjoint_id`. -/
 theorem adjoint_id : LinearMap.adjoint (LinearMap.id : E →ₗ[𝕜] E)
     = (LinearMap.id : E →ₗ[𝕜] E) :=
   LinearMap.adjoint_id
+
+/-- **Axler 7.5(f)** — si `A` est inversible (avec `B` pour inverse bilatère),
+alors `adjoint A` est inversible, d'inverse `adjoint B`. Par 7.5(d) et
+7.5(e) appliqués à `A ∘ₗ B = id` et `B ∘ₗ A = id`. -/
+theorem adjoint_inv {A B : E →ₗ[𝕜] E} (hAB : A ∘ₗ B = LinearMap.id)
+    (hBA : B ∘ₗ A = LinearMap.id) :
+    LinearMap.adjoint B ∘ₗ LinearMap.adjoint A = LinearMap.id ∧
+      LinearMap.adjoint A ∘ₗ LinearMap.adjoint B = LinearMap.id := by
+  constructor
+  · rw [← LinearMap.adjoint_comp, hAB, LinearMap.adjoint_id]
+  · rw [← LinearMap.adjoint_comp, hBA, LinearMap.adjoint_id]
 
 /-- **Axler 7.6(a)** — le noyau de l'adjoint est l'orthogonal de l'image.
 Délégation à `LinearMap.orthogonal_range`. -/
@@ -116,28 +129,28 @@ theorem toMatrix_adjoint {ι₁ ι₂ : Type*} [Fintype ι₁] [DecidableEq ι�
 
 end Adjoint
 
-section AutoAdjacent
+section AutoAdjoint
 
 variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
   [FiniteDimensional 𝕜 E]
 
 /-- **Axler 7.10** — un opérateur est auto-adjoint si son adjoint est lui-même,
 c'est-à-dire `IsSelfAdjoint T` dans Mathlib. -/
-def auto_adjacent (T : E →ₗ[𝕜] E) : Prop := IsSelfAdjoint T
+def auto_adjoint (T : E →ₗ[𝕜] E) : Prop := IsSelfAdjoint T
 
 /-- Critère 7.10 — `T` est auto-adjoint si et seulement si son adjoint est
 lui-même. Délégation à `LinearMap.isSelfAdjoint_iff'`. -/
-theorem auto_adjacent_iff_adjoint (T : E →ₗ[𝕜] E) :
-    auto_adjacent T ↔ LinearMap.adjoint T = T :=
+theorem auto_adjoint_iff_adjoint (T : E →ₗ[𝕜] E) :
+    auto_adjoint T ↔ LinearMap.adjoint T = T :=
   LinearMap.isSelfAdjoint_iff'
 
 /-- Critère 7.10 — `T` est auto-adjoint si et seulement si
 `⟨Tx, y⟩ = ⟨x, Ty⟩` pour tous `x, y` (convention d'Axler). Délégation à
 `LinearMap.eq_adjoint_iff` par le pont `produitScalaire`. -/
-theorem auto_adjacent_iff_inner (T : E →ₗ[𝕜] E) :
-    auto_adjacent T ↔ ∀ x y, produitScalaire (𝕜 := 𝕜) (T x) y
+theorem auto_adjoint_iff_inner (T : E →ₗ[𝕜] E) :
+    auto_adjoint T ↔ ∀ x y, produitScalaire (𝕜 := 𝕜) (T x) y
       = produitScalaire (𝕜 := 𝕜) x (T y) := by
-  rw [auto_adjacent_iff_adjoint, eq_comm]
+  rw [auto_adjoint_iff_adjoint, eq_comm]
   constructor
   · intro h x y
     show star (inner 𝕜 (T x) y) = star (inner 𝕜 x (T y))
@@ -151,35 +164,35 @@ theorem auto_adjacent_iff_inner (T : E →ₗ[𝕜] E) :
     exact star_injective hxy
 
 /-- Équivalence avec la symétrie de Mathlib (`LinearMap.IsSymmetric`). -/
-theorem auto_adjacent_iff_isSymmetric (T : E →ₗ[𝕜] E) :
-    auto_adjacent T ↔ LinearMap.IsSymmetric T :=
+theorem auto_adjoint_iff_isSymmetric (T : E →ₗ[𝕜] E) :
+    auto_adjoint T ↔ LinearMap.IsSymmetric T :=
   (LinearMap.isSymmetric_iff_isSelfAdjoint T).symm
 
 /-- **Axler 7.12** — les valeurs propres d'un opérateur auto-adjoint sont
 réelles, c'est-à-dire fixes par la conjugaison. Délégation à
 `LinearMap.IsSymmetric.conj_eigenvalue_eq_self`. -/
-theorem valeur_propre_auto_adjacent (T : E →ₗ[𝕜] E) (hT : auto_adjacent T) {μ : 𝕜}
+theorem valeur_propre_auto_adjoint (T : E →ₗ[𝕜] E) (hT : auto_adjoint T) {μ : 𝕜}
     (hμ : Module.End.HasEigenvalue T μ) : star μ = μ := by
-  have h := ((auto_adjacent_iff_isSymmetric T).mp hT).conj_eigenvalue_eq_self hμ
+  have h := ((auto_adjoint_iff_isSymmetric T).mp hT).conj_eigenvalue_eq_self hμ
   simp only [starRingEnd_apply] at h
   exact h
 
 /-- **Axler 7.14** (sur `ℂ`) — `T` est auto-adjoint si et seulement si
 `⟨Tx, x⟩` est réel pour tout `x`. Délégation à
 `LinearMap.isSymmetric_iff_inner_map_self_real`. -/
-theorem auto_adjacent_iff_inner_map_self_real {V : Type*}
+theorem auto_adjoint_iff_inner_map_self_real {V : Type*}
     [NormedAddCommGroup V] [InnerProductSpace ℂ V] [FiniteDimensional ℂ V]
     (T : V →ₗ[ℂ] V) :
-    auto_adjacent T ↔ ∀ v, star (inner ℂ (T v) v) = inner ℂ (T v) v :=
-  (auto_adjacent_iff_isSymmetric T).trans (LinearMap.isSymmetric_iff_inner_map_self_real T)
+    auto_adjoint T ↔ ∀ v, star (inner ℂ (T v) v) = inner ℂ (T v) v :=
+  (auto_adjoint_iff_isSymmetric T).trans (LinearMap.isSymmetric_iff_inner_map_self_real T)
 
 /-- **Axler 7.16** — un opérateur auto-adjoint dont `⟨Tx, x⟩ = 0` pour tout
 `x` est nul. Délégation à `LinearMap.IsSymmetric.inner_map_self_eq_zero`. -/
-theorem auto_adjacent_inner_map_self_eq_zero (T : E →ₗ[𝕜] E) (hT : auto_adjacent T) :
+theorem auto_adjoint_inner_map_self_eq_zero (T : E →ₗ[𝕜] E) (hT : auto_adjoint T) :
     (∀ x, inner 𝕜 (T x) x = 0) → T = 0 :=
-  ((auto_adjacent_iff_isSymmetric T).mp hT).inner_map_self_eq_zero.mp
+  ((auto_adjoint_iff_isSymmetric T).mp hT).inner_map_self_eq_zero.mp
 
-end AutoAdjacent
+end AutoAdjoint
 
 section Normal
 
@@ -269,15 +282,15 @@ theorem normal_range_eq_range_adjoint (T : E →ₗ[𝕜] E) (hT : normal T) :
     rwa [LinearMap.adjoint_adjoint] at h
   rw [h1, range_eq_orth_null_adjoint T, normal_null_eq_null_adjoint T hT]
 
-/-- **Axler 7.21(c)** — le noyau et l'image d'un opérateur normal sont
-orthogonaux : `range T = (null T)ᗮ` (par 7.21(b) et 7.6(d)), donc
-`Disjoint (null T) (range T)`. -/
-theorem normal_disjoint_null_range (T : E →ₗ[𝕜] E) (hT : normal T) :
-    Disjoint T.ker T.range := by
+/-- **Axler 7.21(c)** — le noyau et l'image d'un opérateur normal forment
+une somme directe orthogonale : `range T = (null T)ᗮ` (par 7.21(b) et
+7.6(d)), donc `IsCompl (null T) (range T)`. -/
+theorem normal_isCompl_null_range (T : E →ₗ[𝕜] E) (hT : normal T) :
+    IsCompl T.ker T.range := by
   have hr : T.range = T.kerᗮ := by
     rw [normal_range_eq_range_adjoint T hT, range_adjoint_eq_orth_null T]
   rw [hr]
-  exact Submodule.orthogonal_disjoint _
+  exact Submodule.isCompl_orthogonal _
 
 /-- **Axler 7.21(d)** — la translation d'un opérateur normal par un
 multiple scalaire de l'identité reste normale. Écriture en algèbre de
@@ -324,6 +337,24 @@ theorem normal_adjoint_eigenvector (T : E →ₗ[𝕜] E) {μ : 𝕜} {v : E}
   have hvv : LinearMap.adjoint T v = (starRingEnd 𝕜 μ) • v := sub_eq_zero.mp hadj
   rw [starRingEnd_apply] at hvv
   exact hvv
+
+/-- **Axler 7.21(e), réciproque** — la normalité passe à l'adjoint, et le
+théorème précédent appliqué à `T†` donne le sens manquant : `v` est vecteur
+propre de `T†` pour `conj μ` si et seulement si `v` est vecteur propre de
+`T` pour `μ`. -/
+theorem normal_adjoint_eigenvector_iff (T : E →ₗ[𝕜] E) (hT : normal T)
+    {μ : 𝕜} {v : E} :
+    Module.End.HasEigenvector T μ v ↔
+      Module.End.HasEigenvector (LinearMap.adjoint T) (star μ) v := by
+  constructor
+  · exact normal_adjoint_eigenvector T hT
+  · intro h
+    have hTadj : normal (LinearMap.adjoint T) := by
+      have : IsStarNormal T := hT
+      rw [normal, ← LinearMap.star_eq_adjoint]
+      infer_instance
+    have h' := normal_adjoint_eigenvector (LinearMap.adjoint T) hTadj h
+    rwa [LinearMap.adjoint_adjoint, star_star] at h'
 
 /-- **Axler 7.22** — les vecteurs propres d'un opérateur normal associés
 à des valeurs propres distinctes sont orthogonaux. Preuve par 7.21(e) :
@@ -439,6 +470,27 @@ theorem normal_iff_parties_commute (T : V →ₗ[ℂ] V) :
       rw [← sub_eq_zero, hdiff, hab, sub_self, smul_zero, smul_zero]
     exact (normal_iff_commute T).mpr hcomm
 
+/-- **Axler 7.23, cas général** — si `A` et `B` sont auto-adjoints, alors
+l'adjoint de `A + i • B` est `A - i • B`, par 7.5 et la conjugaison de `i`. -/
+theorem adjoint_decomposition_of_auto_adjoint {A B : V →ₗ[ℂ] V}
+    (hA : auto_adjoint A) (hB : auto_adjoint B) :
+    LinearMap.adjoint (A + Complex.I • B) = A - Complex.I • B := by
+  rw [map_add, adjoint_smul, starRingEnd_apply, Complex.star_def, Complex.conj_I,
+    (auto_adjoint_iff_adjoint A).mp hA, (auto_adjoint_iff_adjoint B).mp hB,
+    sub_eq_add_neg, neg_smul]
+
+/-- **Axler 7.23, réciproque pour des parties quelconques** — si `A` et
+`B` sont auto-adjoints et commutent, alors `A + i • B` est normal :
+par `adjoint_decomposition_of_auto_adjoint`, le commutateur ne retient
+que `i • (B * A - A * B)`. -/
+theorem normal_of_decomposition {A B : V →ₗ[ℂ] V}
+    (hA : auto_adjoint A) (hB : auto_adjoint B) (hAB : A * B = B * A) :
+    normal (A + Complex.I • B) := by
+  rw [normal_iff_commute, adjoint_decomposition_of_auto_adjoint hA hB]
+  simp only [add_mul, mul_add, sub_mul, mul_sub, smul_mul_assoc, mul_smul_comm]
+  rw [hAB]
+  module
+
 end PartiesReelles
 
 section TheoremeSpectral
@@ -449,21 +501,21 @@ variable {𝕜 : Type*} [RCLike 𝕜] {V : Type*} [NormedAddCommGroup V]
 /-- **Axler 7.29 (a) ⇒ (c)** — un opérateur auto-adjoint admet une base
 orthonormée de vecteurs propres, à valeurs propres réelles. Délégation
 à l'organe Mathlib `LinearMap.IsSymmetric.eigenvectorBasis`. -/
-theorem auto_adjacent_orthonormalBasis_eigenvectors (T : V →ₗ[𝕜] V)
-    (hT : auto_adjacent T) :
+theorem auto_adjoint_orthonormalBasis_eigenvectors (T : V →ₗ[𝕜] V)
+    (hT : auto_adjoint T) :
     ∃ (b : OrthonormalBasis (Fin (Module.finrank 𝕜 V)) 𝕜 V)
       (μ : Fin (Module.finrank 𝕜 V) → ℝ), ∀ i, T (b i) = (μ i : 𝕜) • b i := by
-  have hsym : T.IsSymmetric := (auto_adjacent_iff_isSymmetric T).mp hT
+  have hsym : T.IsSymmetric := (auto_adjoint_iff_isSymmetric T).mp hT
   exact ⟨hsym.eigenvectorBasis rfl, hsym.eigenvalues rfl,
     fun i => hsym.apply_eigenvectorBasis rfl i⟩
 
 /-- **Axler 7.29 (c) ⇒ (a)** — un opérateur diagonal dans une base
 orthonormée, à valeurs propres réelles, est auto-adjoint. La symétrie
 se lit dans la double expansion sur la base orthonormée. -/
-theorem auto_adjacent_of_orthonormalBasis_eigenvectors {n : ℕ}
+theorem auto_adjoint_of_orthonormalBasis_eigenvectors {n : ℕ}
     (b : OrthonormalBasis (Fin n) 𝕜 V) (μ : Fin n → ℝ) (T : V →ₗ[𝕜] V)
-    (hT : ∀ i, T (b i) = (μ i : 𝕜) • b i) : auto_adjacent T := by
-  rw [auto_adjacent_iff_isSymmetric]
+    (hT : ∀ i, T (b i) = (μ i : 𝕜) • b i) : auto_adjoint T := by
+  rw [auto_adjoint_iff_isSymmetric]
   intro x y
   have hx : x = ∑ i, b.repr x i • b i := (b.sum_repr x).symm
   have hy : y = ∑ j, b.repr y j • b j := (b.sum_repr y).symm
@@ -489,9 +541,9 @@ theorem auto_adjacent_of_orthonormalBasis_eigenvectors {n : ℕ}
 
 /-- Conséquence de 7.29 : tout opérateur auto-adjoint sur un espace
 nontrivial a une valeur propre. -/
-theorem auto_adjacent_hasEigenvalue [Nontrivial V] (T : V →ₗ[𝕜] V)
-    (hT : auto_adjacent T) : ∃ μ : 𝕜, Module.End.HasEigenvalue T μ := by
-  obtain ⟨b, μ, hμ⟩ := auto_adjacent_orthonormalBasis_eigenvectors T hT
+theorem auto_adjoint_hasEigenvalue [Nontrivial V] (T : V →ₗ[𝕜] V)
+    (hT : auto_adjoint T) : ∃ μ : 𝕜, Module.End.HasEigenvalue T μ := by
+  obtain ⟨b, μ, hμ⟩ := auto_adjoint_orthonormalBasis_eigenvectors T hT
   have hpos : 0 < Module.finrank 𝕜 V := Module.finrank_pos
   obtain ⟨i⟩ := Fin.pos_iff_nonempty.mp hpos
   exact ⟨(μ i : 𝕜), Module.End.hasEigenvalue_of_hasEigenvector
@@ -508,11 +560,11 @@ variable {𝕜 : Type*} [RCLike 𝕜] {V : Type*} [NormedAddCommGroup V]
 `α • T² + β • T + γ • 1` est inversible : l'expression quadratique
 `(α T² + β T + γ I) x` a un produit scalaire avec `x` de signe strict
 (discriminant négatif), donc l'opérateur est injectif. -/
-theorem invertible_expression_quadratique (T : V →ₗ[𝕜] V) (hT : auto_adjacent T)
+theorem invertible_expression_quadratique (T : V →ₗ[𝕜] V) (hT : auto_adjoint T)
     (α β γ : ℝ) (hdisc : β ^ 2 < 4 * α * γ) :
     Function.Bijective
       ((α : 𝕜) • T * T + (β : 𝕜) • T + (γ : 𝕜) • (1 : V →ₗ[𝕜] V)) := by
-  have hsym : T.IsSymmetric := (auto_adjacent_iff_isSymmetric T).mp hT
+  have hsym : T.IsSymmetric := (auto_adjoint_iff_isSymmetric T).mp hT
   set S : V →ₗ[𝕜] V := (α : 𝕜) • T * T + (β : 𝕜) • T + (γ : 𝕜) • (1 : V →ₗ[𝕜] V) with hS
   have hinj : Function.Injective S := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
