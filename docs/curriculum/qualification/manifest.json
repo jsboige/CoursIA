@@ -253,9 +253,9 @@
           "mesures": {
             "exercices": 0,
             "cellules_code": 5,
-            "cellules_md": 10,
-            "prose_chars": 9818,
-            "densite": 1963,
+            "cellules_md": 13,
+            "prose_chars": 13748,
+            "densite": 2749,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -1585,10 +1585,10 @@
           "justification": "Prérequis : la section « Prérequis » annonce les notebooks 1 à 13, en particulier le notebook 11 (types, équilibres bayésiens de Nash) — prérequis explicite dans la série (P2). Le principe de révélation, VCG et Gale-Shapley ne sont pas hors corpus (Search Part5-Frontieres CombinatorialAuctions-WDP-VCG). Outillage : numpy et matplotlib ; les classes `Mechanism` et l'algorithme de Gale-Shapley sont écrits dans le carnet (O1). Autonomie : les six exercices font implémenter une enchère tout-payer et la vérifier par `is_ic`, compter les paires bloquantes, calculer VCG pour des biens publics, examiner la manipulation dans Gale-Shapley et traiter une enchère combinatoire (A3). Niveau D3 = max(2, 3). Recherche R1 : les mécanismes et leur vérificateur (`is_ic`) sont un instrument réutilisable, dont le verdict (compatibilité avec les incitations, stabilité) est connu d'avance.",
           "mesures": {
             "exercices": 3,
-            "cellules_code": 17,
-            "cellules_md": 43,
-            "prose_chars": 47379,
-            "densite": 2787,
+            "cellules_code": 18,
+            "cellules_md": 44,
+            "prose_chars": 52382,
+            "densite": 2910,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
