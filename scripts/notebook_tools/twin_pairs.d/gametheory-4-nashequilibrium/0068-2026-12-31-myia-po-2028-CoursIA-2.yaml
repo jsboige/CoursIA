@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: 0e6f08099508265034d379ac05662f9daaeb678e
+csharp_sha: c82863f26471a9f33dc4f50d182bffa8ea4a6d04
+content_python_sha: 9cb8f0120c0a0db3842722c4aa48a67c93ebb7b5609749acfdb94f551c83791d
+content_csharp_sha: ccfaa582469c6775eed8dbb757926f33f4a7347a54009f235d810fe9365fa382
+rust_sha: 90ad2cc2ee4eb9321948ded8de37a8171d89af8d
+content_rust_sha: a5c379c20e38abdfe39261753397d2fe8190c13841b1612d7206469800decaea
+reason: 'PR #33471 : bloc de references en fin de carnet (prose seule) ; 08 : renvoi
+  en avant vers grundy_subtraction.'
+audit_kind: manual
