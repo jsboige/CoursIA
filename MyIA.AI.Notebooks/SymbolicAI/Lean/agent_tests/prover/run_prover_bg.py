@@ -38,6 +38,7 @@ from prover.provers import MultiAgentSorryProver, AutonomousProver
 from prover.config import create_client, PROVIDERS
 from prover.provider_gate import (
     effective_agent_providers,
+    format_routing_summary,
     validate_provider_credentials,
 )
 from prover.lean_utils import (
@@ -431,6 +432,7 @@ def run_prover(demo_num: int = None, filepath: str = None, line: int = None,
         # AutonomousProver dials a single agent on ``provider`` — gating the
         # multi-agent map here would false-refuse the launch.
         eff = {"reasoning": provider}
+    print(f"[GATE] ROUTING (carte de contrôle) {format_routing_summary(eff)}", flush=True)
     gate_problems = validate_provider_credentials(eff, PROVIDERS)
     if gate_problems:
         for _p in gate_problems:

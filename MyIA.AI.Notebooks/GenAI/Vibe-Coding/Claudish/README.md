@@ -55,6 +55,7 @@ Client (Claude Code / bot / client OpenAI)
 | [MCP-Capability-Negotiation.md](docs/MCP-Capability-Negotiation.md) | Proposition d'août 2026 : laisser l'agent négocier ses capacités à la condensation — et ce que le fork en a construit depuis (§0) |
 | [claudish.env.secrets.example](configs/claudish.env.secrets.example) | Gabarit de configuration (placeholders uniquement — remplir avec vos valeurs) |
 | [Vibe-01-claude-code-via-claudish-Python.ipynb](notebooks/Vibe-01-claude-code-via-claudish-Python.ipynb) | Carnet pédagogique : interroger Claudish depuis Python |
+| [Vibe-02-mesurer-le-trafic-claudish.ipynb](notebooks/Vibe-02-mesurer-le-trafic-claudish.ipynb) | Carnet pédagogique : mesurer ce qu'un siège voit passer par le proxy, à partir du journal de son conteneur — et ce que ces compteurs ne disent pas |
 
 ## Leçon fondatrice — le trick du nom Claude
 

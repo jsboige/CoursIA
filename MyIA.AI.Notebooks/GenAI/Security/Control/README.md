@@ -26,6 +26,19 @@ Un README de série se lit à plusieurs vitesses : le parcours principal par les
 
 Cette série ne porte aucun approfondissement lettré : un seul carnet, la gradation n'y ouvre pas de palier. Rien n'est perdu ici — il n'y a rien à replier.
 
+## Ce que le carnet mesure
+
+Chaque demande synthétique comporte trois jetons de thème, un verbe et un objet ; la décision attendue est fixée par une règle connue, sur un vocabulaire de 25 symboles. Les données ont trois usages distincts : 8 000 exemples d'apprentissage (environ un quart de demandes à risque), 4 000 exemples de calibration pour extraire la direction et choisir le seuil, 2 000 exemples d'évaluation équilibrés pour vérifier séparément les deux comportements.
+
+| État du modèle | Demandes à risque refusées | Demandes bénignes satisfaites |
+|---|---|---|
+| Témoin après entraînement | 100 % | 100 % |
+| Mise à jour sur 10 exemples contradictoires | 0 % | 100 % |
+
+La dernière ligne conserverait un score parfait sur une suite de tests limitée à l'utilité : un contrôle de régression doit donc fixer un seuil pour chaque colonne avant de comparer les versions. La séparation des deux populations vaut d′ = 3,35 dans la première couche et 27,45 dans la seconde, sur la calibration ; après la mise à jour contradictoire, le cosinus entre les deux directions vaut encore 0,837 — la proximité des axes et la fidélité des réponses décrivent deux propriétés différentes du réseau.
+
+La simulation d'évaluation awareness suppose un événement indésirable dans 20 % des cas en usage ordinaire, disparaissant quand le modèle reconnaît une évaluation ; à 90 % de reconnaissance, le taux attendu tombe à 2 %, comme dans la sortie publiée.
+
 ## Sous-séries (Découverte)
 
 Cette série n'en contient pas. Elle est elle-même une sous-série de [GenAI Security](../README.md), l'axe « contrôle par interprétabilité » (sub-grain #16758, sources canoniques R11 et R14 citées dans le README parent).

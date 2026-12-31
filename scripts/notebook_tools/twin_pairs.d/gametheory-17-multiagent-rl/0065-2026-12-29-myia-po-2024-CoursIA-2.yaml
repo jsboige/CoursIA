@@ -1,0 +1,12 @@
+date: '2026-12-29'
+by: myia-po-2024:CoursIA-2
+python_sha: b5125471be13d86680355574af7ac7f59ebb1fc4
+csharp_sha: 6c840324d6ee87a96092585dc79e7d711f613fa5
+content_python_sha: 1a985b9db70848ab5261b6c7336813185f9be575672fa3f25d007918c4af6939
+content_csharp_sha: 6b7c39e9366ed8939f7a8cdde0079586b7d8976588b4d33eb0cb57fee9f02a94
+rust_sha: c98ecdf0a13f37a889e197f14ef077228e7fcea7
+content_rust_sha: c45999088c138bc5dbb49134d1fb9a1b6148a25849cb44f419151817b54c9597
+reason: 'Fusion de origin/main dans fix/35120-gt17 (PR #35333) : le jumeau Python
+  a derive en contenu depuis la derniere attestation, attestation refaite sur la tete
+  fusionnee'
+audit_kind: manual
