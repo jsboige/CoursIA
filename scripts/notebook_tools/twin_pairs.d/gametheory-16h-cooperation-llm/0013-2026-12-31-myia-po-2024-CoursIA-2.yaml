@@ -1,0 +1,9 @@
+date: '2026-12-31'
+by: myia-po-2024:CoursIA-2
+python_sha: 324c534cd61b2193e73c6c9851d45491eff7d38e
+csharp_sha: 2979f256797e7df767fe7a709f8e7c258d5061d0
+content_python_sha: e6cd0ec6512660487e1e08141aa3bbd795c3f195a46a374139a47c273a071bb2
+content_csharp_sha: c6725edb4ed26306ced796d623fa171ba2ece0fb4f888f621d9b0e75cd7f3110
+reason: 'promotion prose Prérequis en section ## (tranche #34292) ; drift Python pré-existant
+  rescellé'
+audit_kind: manual
