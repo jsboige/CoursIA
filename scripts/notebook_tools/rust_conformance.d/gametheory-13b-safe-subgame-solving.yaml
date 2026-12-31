@@ -30,7 +30,7 @@
       reference: python
       sides:
         python:
-          cell: 3
+          cell: 4
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -45,7 +45,7 @@
       reference: python
       sides:
         python:
-          cell: 5
+          cell: 6
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -60,7 +60,7 @@
       reference: python
       sides:
         python:
-          cell: 7
+          cell: 8
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -75,7 +75,7 @@
       reference: python
       sides:
         python:
-          cell: 10
+          cell: 11
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -90,7 +90,7 @@
       reference: python
       sides:
         python:
-          cell: 12
+          cell: 13
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -105,7 +105,7 @@
       reference: python
       sides:
         python:
-          cell: 14
+          cell: 15
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -120,7 +120,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 18
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -135,7 +135,7 @@
       reference: python
       sides:
         python:
-          cell: 19
+          cell: 20
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -150,7 +150,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 22
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -165,7 +165,7 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 24
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -180,7 +180,7 @@
       reference: python
       sides:
         python:
-          cell: 27
+          cell: 28
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:

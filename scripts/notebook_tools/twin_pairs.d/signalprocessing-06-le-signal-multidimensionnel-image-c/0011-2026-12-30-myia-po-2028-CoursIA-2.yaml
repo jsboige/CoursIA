@@ -1,0 +1,12 @@
+date: '2026-12-30'
+by: myia-po-2028:CoursIA-2
+python_sha: 63a8526c5f58c234ad8d913acb890ac10a4ac7f2
+csharp_sha: 0d87b1e3293fbec0882eecffcc181dc8d1a42a6d
+content_python_sha: 39d412f3350c7da86903442de9630d93ea4382fb913aacb1a9c7d5fda86210f3
+content_csharp_sha: 5552d83ae96d1e34d306b2bd3a7792d7428dbec014f2d71c9a733d3959fda534
+rust_sha: 56e1e51b4e373a8fffc845fd88451e04b7e077cb
+content_rust_sha: f09b8b5192565cf0739dd939d67cb54f09d8ec514100f9974c66458bf7b6f825
+reason: Python seul modifie (5 cellules markdown, corrections deja faites cote Rust
+  portees); C# et Rust inchanges. Prose Python relue contre Rust, aucune cellule de
+  code touchee.
+audit_kind: manual

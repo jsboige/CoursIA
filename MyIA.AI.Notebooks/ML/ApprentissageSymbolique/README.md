@@ -4,9 +4,9 @@
 
 <!-- CATALOG-STATUS
 series: ML-ApprentissageSymbolique
-pedagogical_count: 34
-breakdown: ApprentissageSymbolique=34
-maturity: BETA=32, ALPHA=2
+pedagogical_count: 35
+breakdown: ApprentissageSymbolique=35
+maturity: BETA=33, ALPHA=2
 -->
 
 ## Découverte — apprendre à partir de connaissances, pas seulement de données
