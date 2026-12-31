@@ -1192,7 +1192,7 @@
             "outillage": 2,
             "autonomie": 2
           },
-          "justification": "Prérequis : la section « Prérequis » annonce la tranche 1 du notebook 2 et l'algèbre linéaire (système linéaire, élimination de Gauss) — prérequis explicite dans la série (P2). Outillage : nashpy (O2). Autonomie : les trois exercices appliquent une méthode donnée : relever les trois équilibres de la bataille des sexes, résoudre une matrice 5x5 par la bibliothèque, calculer le nombre C(2N, N) - 1 d'équilibres en stratégies mixtes pour N pris dans un ensemble fourni (A2). Niveau D2 = max(2, 2). Recherche R0 : chaque exercice a un résultat attendu, fixé par la théorie.",
+          "justification": "Prérequis : la section « Prérequis » annonce la tranche 1 du notebook 2 et l'algèbre linéaire (système linéaire, élimination de Gauss) — prérequis explicite dans la série (P2). Outillage : nashpy (O2). Autonomie : les trois exercices appliquent une méthode donnée : relever les trois équilibres de la bataille des sexes, résoudre une matrice 5x5 par la bibliothèque, calculer le nombre C(2N, N) - 1 de paires de supports à examiner pour N pris dans un ensemble fourni (A2). Niveau D2 = max(2, 2). Recherche R0 : chaque exercice a un résultat attendu, fixé par la théorie.",
           "mesures": {
             "exercices": 3,
             "cellules_code": 15,
