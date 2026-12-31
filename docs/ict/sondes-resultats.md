@@ -139,7 +139,7 @@ la campagne ne peut plus affirmer que le classement n'est pas dans le texte.
 
 Cette analyse est **postérieure** : elle est écrite après la mesure, elle ne
 modifie ni la mesure scellée ni aucun seuil, et elle est produite par le même
-organe (`scripts/analyse_sondes_panneau.py`, clé `posthoc` du rapport JSON).
+organe (`MyIA.AI.Notebooks/IIT/ICT-Series/scripts/analyse_sondes_panneau.py`, clé `posthoc` du rapport JSON).
 
 Ce qu'elle mesure : quelle part de la masse du panneau vient du **premier jeton
 seul** — la position 0 de chaque séquence.
@@ -291,17 +291,17 @@ choisis par une autre lane.
 | `traces/ict21_sae_qwen3-17b_layer14of28_trained.npz` | M2, traces sparse du jumeau |
 | `runs/sondes_m2_panneau.json` | M2, panneau, contrastes, nulle, témoin lexical |
 | `runs/reread_control_qwen3-1-7b.json` | M3, contrôle de relecture et témoins |
-| `scripts/analyse_sondes_panneau.py` | l'organe du panneau (appelle les organes natifs de la série) |
+| `MyIA.AI.Notebooks/IIT/ICT-Series/scripts/analyse_sondes_panneau.py` | l'organe du panneau (appelle les organes natifs de la série) |
 | `runs/i2_cas_caches.json` | la batterie cachée du suivi postérieur (40 textes, 8 par jeu) |
 | `traces/ict51_caches_qwen3-17b-base_layer14of28_trained.npz` | suivi postérieur, traces sparse de la base |
 | `traces/ict51_caches_qwen3-17b_layer14of28_trained.npz` | suivi postérieur, traces sparse du jumeau |
 | `runs/sondes_m2_panneau_caches.json` | suivi postérieur, contrastes, nulle, verdicts |
-| `scripts/analyse_sondes_panneau_caches.py` | l'organe du suivi postérieur (revérifie l'empreinte avant de lire) |
+| `MyIA.AI.Notebooks/IIT/ICT-Series/scripts/analyse_sondes_panneau_caches.py` | l'organe du suivi postérieur (revérifie l'empreinte avant de lire) |
 | `runs/sondes_m2_panneau_caches_posthoc.json` | §7.4, panneau sans premier jeton appliqué aux cas cachés |
-| `scripts/analyse_sondes_panneau_caches_posthoc.py` | l'organe du §7.4 (panneau du §3 appliqué aux cas cachés) |
+| `MyIA.AI.Notebooks/IIT/ICT-Series/scripts/analyse_sondes_panneau_caches_posthoc.py` | l'organe du §7.4 (panneau du §3 appliqué aux cas cachés) |
 | `traces/calib_fidelity_qwen3-1-7b-base_sanspos0_layer14of28.npz` | §8, M1 de la base, population sans la position initiale |
 | `traces/jumeau/calib_fidelity_qwen3-1-7b_sanspos0_layer14of28.npz` | §8, M1 du jumeau, population sans la position initiale |
-| `scripts/analyse_m1_positions.py` | l'organe du §8 (met les deux populations en regard) |
+| `MyIA.AI.Notebooks/IIT/ICT-Series/scripts/analyse_m1_positions.py` | l'organe du §8 (met les deux populations en regard) |
 
 Les traces de la **base** pour M2 (`traces/ict21_sae_qwen3-17b-base_layer14of28_trained.npz`)
 ne sont pas re-produites : elles sont déjà dans le dépôt, produites par le
@@ -343,7 +343,7 @@ depasse, sans le réécrire.
 **La batterie.** Fichier `runs/i2_cas_caches.json`, 23 836 octets, SHA-256
 `56bb9aac2b76ee99cfd72d8ea290f4fe12d434492e43549b7b3b165813adb625` — l'empreinte
 a été **relue avant la première lecture du contenu**, et le banc s'arrête si
-elle diverge (`scripts/analyse_sondes_panneau_caches.py`, fonction
+elle diverge (`MyIA.AI.Notebooks/IIT/ICT-Series/scripts/analyse_sondes_panneau_caches.py`, fonction
 `_verifier_empreinte`). 40 textes, 8 par jeu, clés `code_python`, `math`,
 `prose_fr`, `dialogue`, `narrative_en` (aucun renommage).
 
