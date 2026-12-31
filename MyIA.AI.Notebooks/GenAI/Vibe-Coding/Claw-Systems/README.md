@@ -52,7 +52,7 @@ Utilisateur Telegram
 
 Hermes est un **fork autonome** de [`nousresearch/hermes-agent`](https://github.com/nousresearch/hermes-agent) (sous [`jsboige/hermes-agent`](https://github.com/jsboige/hermes-agent)) déployé sur la machine `po-2026` du cluster CoursIA jusqu'en octobre 2026, et depuis sur le siège `ai-01` (lane `myia-ai-01:hermes-agent`). Il joue **deux rôles superposés** :
 
-- **Gateway Telegram active** : un bot Telegram 24/7 dont le modèle principal est servi par le hub multi-providers du cluster (clé dédiée au bot, identifiant exact de modèle), les rôles auxiliaires restant sur l'API native z.ai ; 3 serveurs MCP (`roo-state-manager`, `sk-agent`, `searxng`) et 6 cron jobs (relecture de PRs deux fois par heure, tour du cluster toutes les 12 h, audit de carnets toutes les 2 h, contrôle du tableau de coordination, lecture de la boîte de messages, brief matinal).
+- **Gateway Telegram active** : un bot Telegram 24/7 dont le modèle principal est servi par le hub multi-providers du cluster (clé dédiée au bot, identifiant exact de modèle), les rôles auxiliaires (déclarés `provider: "zai"`) passant eux aussi par le hub, la base de ce fournisseur y étant réglée ; 3 serveurs MCP (`roo-state-manager`, `sk-agent`, `searxng`) et 6 cron jobs (relecture de PRs deux fois par heure, tour du cluster toutes les 12 h, audit de carnets toutes les 2 h, contrôle du tableau de coordination, lecture de la boîte de messages, brief matinal).
 - **Cluster coordinator read-only** : lit les dashboards de tous les workspaces, route des tâches, audite la santé du cluster, alerte sur anomalies. Il **n'écrit pas dans les repos** des autres workspaces — discipline de portée.
 
 L'isolation entre le code upstream et nos additions est nette : tous nos scripts, configurations et patches déploiement vivent dans `roosync-cluster/` au sein du fork (`hermes-restore-config.sh`, `docker/cont-init.d/`, etc.). Le reste du code reste alignable avec l'upstream sans conflit.
@@ -122,10 +122,10 @@ Claw-Systems/
 | **Hermes** | Gateway Telegram + cluster coordinator | ai-01 (cluster, depuis octobre 2026) | Bot Telegram + dashboards |
 | **ASR Whisper** | Transcription vocale (faster-whisper large-v3-turbo) | po-2023 (cluster) | `whisper-api.myia.io` |
 | **LLM principal NanoClaw** | Raisonnement | Claudish (proxy multi-providers) | wire Anthropic → GLM-5.2 / Qwen / Opus selon le tier |
-| **LLM principal Hermes** | Raisonnement | Hub du cluster (Claudish, clé dédiée au bot) | identifiant exact de modèle (`local-agent` au 31/12/2026) ; rôles auxiliaires via z.ai natif |
+| **LLM principal Hermes** | Raisonnement | Hub du cluster (Claudish, clé dédiée au bot) | identifiant exact de modèle (`local-agent` au 31/12/2026) ; rôles auxiliaires servis par le hub (provider `zai` → `GLM_BASE_URL`) |
 | **MCP roo-state-manager** | Dashboards + sessions | ai-01 (proxy MCP du cluster) | mcp-remote → proxy du cluster, jeton porteur |
 
-Les Claw systems sont conçus pour fonctionner **avec ou sans le cluster CoursIA**. Tous les éléments sont remplaçables : NanoClaw consomme le LLM via **Claudish**, un proxy Anthropic-compatible qui peut basculer entre GLM, Qwen et Anthropic d'un simple changement de `MODEL_NAME` (voir [`Claudish/docs/Claudish-Proxy.md`](../Claudish/docs/Claudish-Proxy.md)) ; Hermes parle l'API OpenAI-compatible (son modèle principal passe par le hub du cluster, ses rôles auxiliaires par z.ai natif) et peut pointer vers un autre provider du même contrat, Telegram peut être remplacé par n'importe quelle plateforme (Discord, Slack, WhatsApp, Signal — Hermes upstream supporte les six), Whisper auto-hébergé peut être remplacé par l'API Whisper d'OpenAI.
+Les Claw systems sont conçus pour fonctionner **avec ou sans le cluster CoursIA**. Tous les éléments sont remplaçables : NanoClaw consomme le LLM via **Claudish**, un proxy Anthropic-compatible qui peut basculer entre GLM, Qwen et Anthropic d'un simple changement de `MODEL_NAME` (voir [`Claudish/docs/Claudish-Proxy.md`](../Claudish/docs/Claudish-Proxy.md)) ; Hermes parle l'API OpenAI-compatible (son modèle principal passe par le hub du cluster, ses rôles auxiliaires aussi sur ce siège) et peut pointer vers un autre provider du même contrat, Telegram peut être remplacé par n'importe quelle plateforme (Discord, Slack, WhatsApp, Signal — Hermes upstream supporte les six), Whisper auto-hébergé peut être remplacé par l'API Whisper d'OpenAI.
 
 ## Prérequis
 
@@ -139,7 +139,7 @@ Les Claw systems sont conçus pour fonctionner **avec ou sans le cluster CoursIA
 - **Docker Desktop sur Windows 11** (ou environnement Docker équivalent)
 - **Fork** de [`nousresearch/hermes-agent`](https://github.com/nousresearch/hermes-agent) avec drift `roosync-cluster/`
 - **Telegram Bot Token** dédié (différent de NanoClaw)
-- **Clé du hub du cluster, dédiée au bot** (modèle principal et compression de contexte), et une **clé z.ai** (compte `provider: "zai"` natif — PAS la couche de compatibilité Anthropic) pour les rôles auxiliaires
+- **Clé du hub du cluster, dédiée au bot** (modèle principal, compression de contexte et, sur ce siège, les rôles auxiliaires déclarés `provider: "zai"` — la base de ce fournisseur est `GLM_BASE_URL`, réglée sur le hub ; jamais la couche de compatibilité Anthropic de z.ai)
 - **MCP roo-state-manager** accessible (LAN ou proxy)
 - **Volume persistant** Windows (typiquement `C:\Users\<user>\.hermes`)
 - Détails complets et template de lancement : [06-Hermes-Deploy-s6-Overlay.md](docs/06-Hermes-Deploy-s6-Overlay.md), [configs/docker-run-hermes.ps1.example](configs/docker-run-hermes.ps1.example), [configs/hermes.env.secrets.example](configs/hermes.env.secrets.example)
