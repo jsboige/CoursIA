@@ -129,9 +129,9 @@ Les sections précédentes ([Claude Code](#claude-code---ateliers), [Roo Code](#
 
 ### roo-state-manager — le MCP d'orchestration
 
-[`roo-state-manager`](https://github.com/jsboige/roo-extensions) est un MCP maison qui regroupe **15 outils** d'orchestration inter-agents et de mémoire collective. La doc pérenne détaille le rôle de chacun : [HARNESS-OVERVIEW.md §2](https://github.com/jsboige/roo-extensions/blob/main/docs/harness/HARNESS-OVERVIEW.md) (6 coordination + 4 mémoire/recherche + 5 infrastructure). Pour le cycle de vie et le diagnostic des serveurs MCP eux-mêmes, voir [docs/reference/architecture_mcp_roo.md](../../../docs/reference/architecture_mcp_roo.md).
+[`roo-state-manager`](https://github.com/jsboige/roo-extensions) est un MCP maison qui regroupe **18 outils** d'orchestration inter-agents et de mémoire collective. La doc pérenne détaille le rôle de chacun : [HARNESS-OVERVIEW.md §2](https://github.com/jsboige/roo-extensions/blob/main/docs/harness/HARNESS-OVERVIEW.md) (6 coordination + 4 mémoire/recherche + 6 infrastructure + 2 campagnes de flotte). Pour le cycle de vie et le diagnostic des serveurs MCP eux-mêmes, voir [docs/reference/architecture_mcp_roo.md](../../../docs/reference/architecture_mcp_roo.md).
 
-Les 15 outils, dans les trois catégories de `HARNESS-OVERVIEW.md` :
+Les 18 outils, dans les quatre catégories de `HARNESS-OVERVIEW.md` :
 
 | Catégorie | Outil | Rôle |
 |-----------|-------|------|
@@ -144,16 +144,19 @@ Les 15 outils, dans les trois catégories de `HARNESS-OVERVIEW.md` :
 | **Mémoire & recherche** (4) | `codebase_search` | Recherche sémantique dans le code par concept, pas par mot-clé. |
 | | `roosync_search` | Recherche sémantique ou plein-texte dans l'historique des tâches. |
 | | `conversation_browser` | Navigation dans les sessions d'agents (lister d'abord, puis voir / arborer / résumer). |
-| | `roosync_indexing` | Index Qdrant, cache, archivage — la mémoire collective elle-même. |
-| **Infrastructure** (5) | `roosync_diagnose` | Diagnostic d'environnement, cycle de vie d'agent, santé du harnais. |
+| | `export_data` | Export XML / JSON / CSV / Markdown d'une tâche, conversation ou projet. |
+| **Infrastructure** (6) | `roosync_diagnose` | Diagnostic d'environnement, cycle de vie d'agent, santé du harnais. |
 | | `roosync_mcp_management` | Gestion des serveurs MCP (lecture / écriture de config, rebuild, reload). |
 | | `roosync_storage_management` | Inspection du stockage et maintenance (reconstruction de cache, réparation BOM). |
 | | `read_vscode_logs` | Lecture des logs Extension Host / Renderer — le diagnostic de dernier recours. |
-| | `export_data` | Export XML / JSON / CSV / Markdown d'une tâche, conversation ou projet. |
+| | `roosync_indexing` | Index Qdrant, cache, archivage — la mémoire collective elle-même. |
+| | `claudish_traffic` | Lecture des traces du routeur de modèles : volume de requêtes par heure, date du dernier appel. |
+| **Campagnes de flotte** (2) | `roosync_harmonization` | Porter un même fichier de réglages sur toutes les machines, avec confirmation par relecture. |
+| | `roosync_claudish_cascade` | Publier, comparer et appliquer la configuration de référence du routeur de modèles. |
 
-**Un point de modèle mental** qui trompe souvent quand on découvre MCP : dans cet écosystème, **une action n'est pas un outil**. `roosync_dashboard` est *un* outil dont le comportement est piloté par un paramètre (`action: "read" | "append" | "write" | …`) ; il n'existe pas de `roosync_dashboard_update` à côté. C'est un choix de conception délibéré — regrouper une famille d'actions derrière un outil paramétré garde la surface d'outils lisible pour l'agent (15 descriptions à charger, pas 60), au prix d'un schéma d'entrée plus riche. Un agent qui invente `<outil>_<action>` par analogie échoue à l'appel : la liste ci-dessus est exhaustive.
+**Un point de modèle mental** qui trompe souvent quand on découvre MCP : dans cet écosystème, **une action n'est pas un outil**. `roosync_dashboard` est *un* outil dont le comportement est piloté par un paramètre (`action: "read" | "append" | "write" | …`) ; il n'existe pas de `roosync_dashboard_update` à côté. C'est un choix de conception délibéré — regrouper une famille d'actions derrière un outil paramétré garde la surface d'outils lisible pour l'agent (18 descriptions à charger, pas 60), au prix d'un schéma d'entrée plus riche. Un agent qui invente `<outil>_<action>` par analogie échoue à l'appel : la liste ci-dessus est exhaustive.
 
-Ces outils sont le **câblage** sans lequel les agents travailleraient en silos : un dashboard workspace, c'est ce qui fait qu'un worker sur une machine sait ce que le coordinateur attend de lui, et inversement. Le détail de l'architecture (processus, cycle de vie, configuration `mcp_settings.json`, redémarrage Python avec nettoyage `.pyc`) est dans [architecture_mcp_roo.md](../../../docs/reference/architecture_mcp_roo.md).
+Ces outils sont le **câblage** sans lequel les agents travailleraient en silos : un dashboard workspace, c'est ce qui fait qu'un worker sur une machine sait ce que le coordinateur attend de lui, et inversement. Le détail de l'architecture (processus, cycle de vie, configuration, diagnostic) est dans [architecture_mcp_roo.md](../../../docs/reference/architecture_mcp_roo.md).
 
 ### MCPs maison de domaine
 
@@ -441,7 +444,7 @@ Le relevé, son mode opératoire et son calendrier vivent dans [l'issue de suivi
 
 - Pour aller plus loin sur ce qui précède (anatomie d'un cycle worker `/continue`, garde-fous auto-chargés, situation dans le parcours pédagogique) : [CLUSTER-ORCHESTRATION.md](docs/CLUSTER-ORCHESTRATION.md)
 - Pour le passage de la topologie anonymisée à la galerie nominative fonctionnelle et la liste des séries-workspaces accessibles depuis la flotte : [CLUSTER-ORCHESTRATION.md § Séries-workspaces et page collective](docs/CLUSTER-ORCHESTRATION.md#séries-workspaces-et-page-collective)
-- Architecture des MCPs (processus, cycle de vie, redémarrage Python) : [docs/reference/architecture_mcp_roo.md](../../../docs/reference/architecture_mcp_roo.md)
+- Architecture des MCPs (processus, démarrage, mise à jour, diagnostic) : [docs/reference/architecture_mcp_roo.md](../../../docs/reference/architecture_mcp_roo.md)
 - Spécialisations infrastructure (machines, GPUs, dispatch par mission) : [docs/reference/cluster-agents.md](../../../docs/reference/cluster-agents.md)
 - Mémoire sémantique (Qdrant, embeddings, indexation, notebook Hands-On) : [RAG et Mémoire Sémantique](../RAG-et-Memoire-Semantique/)
 - Règles de coordination auto-chargées : [coordinator-discipline.md](../../../.claude/rules/coordinator-discipline.md), [proactive-coordination.md](../../../.claude/rules/proactive-coordination.md)
@@ -456,6 +459,7 @@ Le répertoire `docs/` contient :
 |----------|-------------|
 | [INTRO-GENAI.md](docs/INTRO-GENAI.md) | Introduction pratique à l'IA générative |
 | [CLUSTER-ORCHESTRATION.md](docs/CLUSTER-ORCHESTRATION.md) | Orchestration cluster (coordinateur/workers, MCPs maison, RooSync) — le vibe-coding à l'échelle d'une flotte |
+| [exploitation-roosync.md](docs/exploitation-roosync.md) | Exploiter RooSync : ce qui tient la flotte ensemble (tableaux, messages, réservations), les pannes datées et ce qu'on en a tiré |
 | [CARTE-ESPACES.md](docs/CARTE-ESPACES.md) | Carte des espaces de la série (#14526) : inventaire mesuré des workspaces et voisins, classification, arborescence cible et plan de PRs atomiques |
 | [ROSTER-MACHINES.md](docs/ROSTER-MACHINES.md) | Roster daté des identités machine:workspace du cluster (#14527) : quatre groupes (actifs, dormants, joignables par WAKE, redondants) par faisceau de preuves, en attente du choix utilisateur |
 | [Claude-Code/docs/](Claude-Code/docs/) | Documentation Claude Code (installation, concepts, aide-mémoire) |
