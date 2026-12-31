@@ -32,7 +32,7 @@ projets plus ambitieux (`calibration_lean`, `SciencesCalcul/Informatique/Automat
 | [`MathLibExamples/CartierMillerQuarterPoint.lean`](MathLibExamples/CartierMillerQuarterPoint.lean) | [`MathLibExamples/CartierMillerQuarterPoint_en.lean`](MathLibExamples/CartierMillerQuarterPoint_en.lean) | 0 | Le facteur `8⁻ⁿ` entre les deux énoncés du point de quart : `a_n · 8ⁿ = C(2n,n)`, l'équivalence sous `τ ≡ C(2n,n)`, et le contre-exemple chiffré `p = 97`, `n = 24` |
 | [`MathLibExamples/CartierMillerTrace.lean`](MathLibExamples/CartierMillerTrace.lean) | [`MathLibExamples/CartierMillerTrace_en.lean`](MathLibExamples/CartierMillerTrace_en.lean) | 0 | La trace de Frobenius de la courbe `j = 1728` sur l'objet de Mathlib : comptage des points, `a_p = -∑ x, χ (x³ + x)`, et le cas chiffré `p = 97` calculé par le noyau |
 | [`MathLibExamples/CartierMillerOperator.lean`](MathLibExamples/CartierMillerOperator.lean) | [`MathLibExamples/CartierMillerOperator_en.lean`](MathLibExamples/CartierMillerOperator_en.lean) | 0 | L'opérateur de Cartier sur `R[X]` : lecture des coefficients, linéarité, identité de descente `C(expand_p(f) · g) = f · C(g)`, et sa forme `C(fᵖ · g) = f · C(g)` sur `F_p` |
-| [`MathLibExamples/CartierMillerSerre.lean`](MathLibExamples/CartierMillerSerre.lean) | [`MathLibExamples/CartierMillerSerre_en.lean`](MathLibExamples/CartierMillerSerre_en.lean) | 0 | La formule de Serre sur `j = 1728` : pour tout premier impair, le coefficient de `X^(p - 1)` dans `(X³ + X)^((p - 1) / 2)` est la trace de Frobenius dans `ZMod p` ; raccord à l'opérateur polynomial, cas `p = 97` |
+| [`MathLibExamples/CartierMillerSerre.lean`](MathLibExamples/CartierMillerSerre.lean) | [`MathLibExamples/CartierMillerSerre_en.lean`](MathLibExamples/CartierMillerSerre_en.lean) | 0 | La formule de Serre sur `j = 1728` : pour tout premier impair, le coefficient de `X^(p - 1)` dans `(X³ + X)^((p - 1) / 2)` est la trace de Frobenius dans `ZMod p` ; raccord à l'opérateur polynomial, cas `p = 97` ; congruence du coefficient binomial central `C(2n,n) ≡ a_p (mod p)` pour tout premier `p = 4n + 1`, et critère de coïncidence `a_n = a_p` |
 | [`MathLibExamples/CartierMillerExceptional.lean`](MathLibExamples/CartierMillerExceptional.lean) | [`MathLibExamples/CartierMillerExceptional_en.lean`](MathLibExamples/CartierMillerExceptional_en.lean) | 0 | Le cas exceptionnel `τ = ±1` est vide sur `j = 1728` : `(0, 0)` est de 2-torsion, `#E(F_p)` et `a_p` sont pairs, donc `a_p ≠ ±1` |
 | [`MathLibExamples/CartierMillerIdentity.lean`](MathLibExamples/CartierMillerIdentity.lean) | [`MathLibExamples/CartierMillerIdentity_en.lean`](MathLibExamples/CartierMillerIdentity_en.lean) | 0 | Réduction du scalaire de Cartier ↔ trace sur `j = 1728` : le scalaire de Cartier au degré `1`, celui de l'opérateur de [`CartierMillerOperator.lean`](MathLibExamples/CartierMillerOperator.lean), est l'opposée de la somme de caractère `∑ x, (x³ + x)^((p - 1) / 2)` ; descente le long du polynôme de la courbe, cas supersingulier `p ≡ 3 (mod 4)` et cas chiffré `p = 97` |
 
@@ -104,6 +104,12 @@ comptage de points ; il est ensuite le terme de degré `1` de l'image de
 `X² (X³ + X)^((p - 1) / 2)` par `CartierMillerOperator.cartier`
 (`scalaireCartierE1728_eq_cartier`). En `p = 97`, il vaut `18` : le module
 transporte la trace déjà calculée par le noyau, sans recalcul du polynôme.
+Le module établit aussi la congruence du coefficient binomial central. Pour tout
+premier `p = 4n + 1`, le terme de degré `4n` de `(X³ + X)^(2n)` est `C(2n,n)`
+(`coeff_pow_e1728`), donc `C(2n,n) ≡ a_p (mod p)` (`gauss_e1728`) et
+`a_n · 8ⁿ ≡ a_p (mod p)` (`binomialSeq_mul_pow_eq_trace`). Il en déduit le
+critère de coïncidence (`binomialSeq_eq_trace_iff`) : `a_n = a_p` dans `ZMod p`
+si et seulement si `8ⁿ = 1` modulo `p` ou la trace est nulle.
 [`CartierMillerExceptional.lean`](MathLibExamples/CartierMillerExceptional.lean)
 ferme, pour cette courbe, le cas exceptionnel laissé ouvert par le manuscrit :
 le point `(0, 0)` est de `2`-torsion, donc `#E(F_p)` et `a_p` sont pairs pour
@@ -120,17 +126,20 @@ quand `p ≡ 3 (mod 4)` ; l'identité explicite du manuscrit, sur une courbe
 générale, y reste énoncée sans preuve.
 
 Ce que la couche **ne** prouve pas, et qu'il ne faut pas y lire : l'identification
-de la somme des coefficients à l'évaluation de Cartier–Miller, l'égalité de `a_n`
-avec la trace de Frobenius de la courbe, et, au-delà de la base de Weierstrass,
-du comptage des points et de la congruence de `CartierMillerSerre`, tout énoncé
-sur les courbes elliptiques. La trace est
-construite et calculée en `p = 97`, mais sa congruence avec `C(2n,n)` n'y est
-établie que pour cette valeur : le cas général demande la théorie de la
-multiplication complexe, absente de Mathlib. Le module `CartierMillerSerre` ne
-construit pas l'action géométrique de Cartier sur les différentielles — le
-scalaire de `dx / y` y est représenté par un coefficient polynomial — et ne prouve
-ni la formule générale de Serre, ni le cas exceptionnel `τ = χ`, ni l'identité
-explicite du manuscrit. Les énoncés sont transcrits des
+de la somme des coefficients à l'évaluation de Cartier–Miller, et, au-delà de la
+base de Weierstrass, du comptage des points et des congruences de
+`CartierMillerSerre`, tout énoncé sur les courbes elliptiques. La trace est
+construite et calculée en `p = 97`, et sa congruence avec `C(2n,n)` vaut pour tout
+premier `p = 4n + 1` (`gauss_e1728`). Ce qui demande la théorie de la
+multiplication complexe, absente de Mathlib, est la **valeur entière** de la trace
+(`a_p = 2u` pour `p = u² + v²`). L'égalité `a_n = a_p` n'est pas un théorème
+général : elle vaut exactement quand `8ⁿ = 1` modulo `p` ou que la trace est nulle
+(`binomialSeq_eq_trace_iff`), et elle est fausse à `p = 97`. Le module
+`CartierMillerSerre` ne construit pas l'action géométrique de Cartier sur les
+différentielles — le scalaire de `dx / y` y est représenté par un coefficient
+polynomial — et ne prouve ni la formule générale de Serre, ni le cas exceptionnel
+`τ = χ`, ni l'identité explicite du manuscrit sur une courbe générale. Les énoncés
+sont transcrits des
 transcriptions du dépôt d'un manuscrit de travail non révisé par les pairs ;
 l'oracle numérique de `scripts/cartier_miller/` corrobore les calculs par
 l'exécution, il ne les prouve pas.

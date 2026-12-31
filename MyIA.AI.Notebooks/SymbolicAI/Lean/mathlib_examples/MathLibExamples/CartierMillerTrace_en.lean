@@ -53,12 +53,15 @@ What each strategy teaches: the canonical statement shows the mechanism of count
 fibres, from scratch; this one shows how to anchor that count on the library's elliptic
 curve object.
 
-**Not established here, and not to be read into these statements**: the identification
-`a_n = a_p` for every `p ≡ 1 (mod 4)`. It requires CM theory (`p = u² + v²`,
-`a_p = 2u`), which Mathlib does not carry; the only formal anchor of the connection is
-the `p = 97` instance. Gauss's congruence `C(2n,n) ≡ a_p` remains a numerical
-observation (43/43 primes, `scripts/cartier_miller/verify_trace_identification.py`),
-never a proof. The count at `p = 97` is made by the kernel; the character sum follows
+**Not established here, and not to be read into these statements**: the integer value
+of the trace for `p ≡ 1 (mod 4)`, which CM theory writes `a_p = 2u` for `p = u² + v²`
+and which Mathlib does not carry; the only formal anchor of this connection is the
+`p = 97` instance. Gauss's congruence `C(2n,n) ≡ a_p (mod p)`, on the other hand, is
+proved, in the `CartierMillerSerre` module (`gauss_e1728`), with its form for the
+binomial sequence, `a_n · 8ⁿ ≡ a_p`, and the criterion `binomialSeq_eq_trace_iff`:
+`a_n = a_p` in `ZMod p` if and only if `8ⁿ = 1` or the trace is zero. The
+identification `a_n = a_p` is therefore not a general statement: it is false at
+`p = 97`. The count at `p = 97` is made by the kernel; the character sum follows
 from it by the identity — this is **not** a second independent measurement. The source
 manuscript is an unrefereed preprint, pinned at `37a9b72`.
 -/

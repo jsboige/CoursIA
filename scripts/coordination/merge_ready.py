@@ -325,6 +325,12 @@ import lot_reel  # noqa: E402 -- verdict du lot quand la suite lourde est sautee
 # recopies -- deux listes de signatures divergeraient en silence, et c'est
 # la classe entiere qui redeviendrait invisible a l'un des deux organes.
 import classify_job_deaths as job_deaths  # noqa: E402
+# #25510 (revue ai-01 du 31/12) : le listing des runs du workflow CI repond a
+# la meme question que la lecture d'un check-run par commit, en une lecture
+# par page. Le module ne PREND AUCUN VERDICT : il ecarte les commits dont le
+# verdict ne peut pas etre un verdict de code, et laisse tout le reste a la
+# lecture d today's check-runs.
+import main_red_runs  # noqa: E402
 
 # La couche PURE du VERDICT de disponibilite a la fusion (#26364, tranche T7) :
 # elle recoit du texte et des structures deja lues et rend des structures, sans
@@ -1694,8 +1700,17 @@ def _est_retenue_de_la_sentinelle(ligne: str) -> bool:
 #: (`ea8b84a5a`, vert) : il etait au rang 22, et plus aucune fusion n'etait
 #: possible alors que rien n'etait rouge. La remontee s'arrete au premier
 #: commit juge : hors salve, la borne large ne coute aucun appel de plus.
-#: Elle reste sous 100, la taille d'une page de l'API des commits.
-MAIN_RED_HISTORY_LIMIT = 60
+#:
+#: 60 -> 100 (#25510, revue ai-01 du 2026-12-31) : chaque poussee annule le
+#: run du commit precedent AVANT qu'il ne demarre (concurrence du workflow),
+#: donc la fenetre se remplit de commits dont le check n'existe meme pas. A
+#: 03:00Z, le verdict jugeable etait au 59e commit de 60 : la sentinelle ne
+#: trouvait rien et refusait de demarrer (fail-closed) alors que rien n'etait
+#: rouge. La borne 100 est legerement plus large que la page du listing des
+#: runs (100 runs), donc le listing couvre la fenetre entiere en UNE lecture.
+#: Elle reste la taille d'une page de l'API des commits : au-dela, le listing
+#: ne couvre plus la fenetre et le chemin court s'arrete.
+MAIN_RED_HISTORY_LIMIT = 100
 
 #: Conclusions qui portent un VERDICT DE CODE. Seul `failure` pose la
 #: retenue, `success` la retire. Tout le reste -- `cancelled`,
@@ -2087,6 +2102,18 @@ def refresh_main_red_hold(
 
     La ligne posee par cette sentinelle est la seule que le chemin vert peut
     retirer ; les retenues du coordinateur ne sont jamais touchees.
+
+    7. **Le chemin court ne change pas le verdict, il change son cout**
+       (#25510, revue ai-01 du 2026-12-31). La remontee lit d'abord le
+       LISTING des runs du workflow CI (`actions/workflows/scripts-tests.yml/
+       runs`), une lecture par page : il dit, pour chaque commit, si un run
+       existe et comment il s'est termine. Un commit dont le run a ete
+       annule, ou qui n'a aucun run, ne peut pas porter de verdict de code
+       : il est ecarte SANS lecture de ses check-runs. Tout le reste passe
+       par la lecture d today's check-runs, donc par le chemin deja eprouve.
+       Mesure du 31/12 : la remontee descendait a 59 lectures de check-runs
+       (~200 requetes) pour decouvrir qu'aucun commit de la fenetre ne
+       portait de jambe ; elle en fait 4 avec le listing.
     """
     history = _main_commit_history(runner, gh_env, MAIN_RED_HISTORY_LIMIT)
     if not history:
@@ -2094,10 +2121,22 @@ def refresh_main_red_hold(
             "historique de main vide pour la sentinelle CI ; refus fail-closed"
         )
 
+    # Le listing des runs du workflow CI : UNE lecture pour toute la fenetre.
+    # Il ne PREND AUCUN VERDICT : il ecarte les commits dont le verdict ne
+    # peut pas etre un verdict de code (run annule avant demarrage, check
+    # absent) sans lire leurs check-runs. Un listing illisible rend la
+    # couverture nulle : on retombe alors sur la lecture d today's
+    # check-runs -- plus chere, mais exactement la meme.
+    runs, couvert = main_red_runs.listing(runner, gh_env, history)
+
     judged = None
     skipped = []
     strict_skipped = []
-    for sha in history:
+    for index, sha in enumerate(history):
+        motif = main_red_runs.ecart(sha, index, runs, couvert)
+        if motif is not None:
+            skipped.append((sha, motif))
+            continue
         check = _scripts_tests_check(runner, gh_env, sha, strict_in_progress=True)
         if check is None:
             skipped.append((sha, "check-absent"))
