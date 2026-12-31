@@ -107,6 +107,7 @@ from lean_backend_request import (  # noqa: E402
 from prover.config import DEMOS, PROVIDERS  # noqa: E402
 from prover.provider_gate import (  # noqa: E402  (#18709: gate partage)
     effective_agent_providers,
+    format_routing_summary,
     validate_provider_credentials,
 )
 from prover.provers import MultiAgentSorryProver  # noqa: E402
@@ -283,12 +284,12 @@ async def main(args: argparse.Namespace) -> int:
         f"director={args.director_provider or 'none'} "
         f"max_iter={args.max_iter} workflow_timeout={args.workflow_timeout}s"
     )
+    eff = _effective_agent_providers(args)
+    _bg(f"PROVIDER_GATE_ROUTING {format_routing_summary(eff)}")
 
     # #1453 fail-fast: refuse to launch when a routed provider has no
     # credentials, BEFORE stubbing the target or taking the tree lock.
-    _gate_problems = _validate_provider_credentials(
-        _effective_agent_providers(args)
-    )
+    _gate_problems = _validate_provider_credentials(eff)
     if _gate_problems:
         for _p in _gate_problems:
             _bg(f"PROVIDER_GATE {_p}")

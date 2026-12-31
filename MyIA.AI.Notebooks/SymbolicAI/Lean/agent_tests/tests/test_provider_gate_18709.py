@@ -255,7 +255,8 @@ class TestInnerLauncherGate(unittest.TestCase):
     """Le lanceur inner doit refuser AVANT le tree lock (#18709)."""
 
     def test_gate_refuses_before_tree_lock(self):
-        with mock.patch.object(inner, "PROVIDERS", KEYLESS), \
+        with mock.patch("builtins.print") as output, \
+             mock.patch.object(inner, "PROVIDERS", KEYLESS), \
              mock.patch.object(inner, "acquire_tree_lock") as lock, \
              mock.patch.object(inner, "find_lean_project_root"):
             summary = inner.run_prover(
@@ -263,6 +264,12 @@ class TestInnerLauncherGate(unittest.TestCase):
                 provider="zai", local_provider="local",
             )
         lock.assert_not_called()
+        lines = [str(call.args[0]) for call in output.call_args_list if call.args]
+        routing = next(i for i, line in enumerate(lines) if line.startswith("[GATE] ROUTING "))
+        refusal = next(i for i, line in enumerate(lines) if "refusing to launch" in line)
+        self.assertLess(routing, refusal)
+        self.assertIn("coordinator=openrouter", lines[routing])
+        self.assertIn("search=zai", lines[routing])
         self.assertEqual(summary["result_kind"], "provider_gate")
         self.assertIn("ZAI_API_KEY", summary["reason"])
 
