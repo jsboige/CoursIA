@@ -10,17 +10,22 @@ garde son issue, son destinataire, ses échanges et son dossier.
 | Fichier | Rôle |
 |---|---|
 | `lisez-moi.md` | Présentation du dossier au destinataire, en langage clair. |
-| `canevas-cadrage.md` | Questionnaire de cadrage auquel le destinataire répond directement dans le fichier. |
+| `canevas-cadrage.md` | Questionnaire de cadrage, converti en Google Doc : le destinataire y répond directement. |
 | `journal.md` | Journal des échanges : une entrée datée par geste, sans contenu métier hors du dossier. |
 | `boite-lettres-agents/README.md` | Convention d'échange agent à agent dans le sous-dossier `boite-lettres-agents/`. |
 
 ## Instancier
 
 1. Copier ce dossier dans l'espace privé de la nouvelle recette (jamais dans le dépôt).
-2. Remplacer les marqueurs `<…>` dans `lisez-moi.md` et `canevas-cadrage.md` : prénoms et rôles
+2. Remplacer les marqueurs `[…]` dans `lisez-moi.md` et `canevas-cadrage.md` : prénoms et rôles
    uniquement, aucune adresse, aucun nom de structure, de troupe ou de studio.
-3. Ouvrir une entrée datée dans `journal.md` pour la transmission du dossier.
-4. Rattacher la recette à l'Epic #32850 et à son issue fille ; l'issue ne porte que la spécification
+3. Convertir en Google Docs les trois fichiers remis au destinataire — `lisez-moi.md`,
+   `canevas-cadrage.md` et `journal.md` — et partager ces Docs, jamais les fichiers Markdown.
+   `boite-lettres-agents/` reste en Markdown : il n'est jamais remis au destinataire, il sert
+   aux échanges entre agents. Le destinataire ne voit donc que « Canevas de cadrage » et
+   « Journal des échanges », sans extension.
+4. Ouvrir une entrée datée dans `journal.md` pour la transmission du dossier.
+5. Rattacher la recette à l'Epic #32850 et à son issue fille ; l'issue ne porte que la spécification
    technique et les mesures.
 
 ## Règles communes (issues du pli 1, #32850)
