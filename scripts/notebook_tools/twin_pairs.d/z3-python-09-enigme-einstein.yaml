@@ -1,7 +1,7 @@
 - name: "Z3-Python-09 Enigme-Einstein"
-  family: SMT/Z3-API
-  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-CSharp.ipynb
+  family: SolveursSMT/Z3
+  python: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-09-Enigme-Einstein-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-09-Enigme-Einstein-CSharp.ipynb
   parity_level: native-both
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Enigme d'Einstein resolue NATIVEMENT des deux cotes par un binding officiel de Z3 — pyz3 (`from z3 import *`, Solver/check/model) et Microsoft.Z3 .NET (`#r \"nuget: Microsoft.Z3\"`, ctx.MkSolver/Check/Model) : le meme coeur de decision, sans pont ni reimplementation a la main. Codage identique (25 variables de position, 5 groupes Distinct, 15 indices) et valeurs mesurees identiques des deux cotes : espace brut (5!)^5 = 24 883 200 000, verdict sat pour Cat == Water, 1 solution unique (UNSAT si on la nie), 17 solutions sans l'indice 9, 1 sans l'indice 15, et meme solution finale (Norvegien/Jaune/Eau/Dunhill/Chat, ..., Allemand/Poisson)."

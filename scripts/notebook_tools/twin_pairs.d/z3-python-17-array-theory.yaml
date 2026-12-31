@@ -1,7 +1,7 @@
 - name: "Z3-Python-17 Array Theory"
-  family: SMT/Z3-API
-  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-17-Array-Theory-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-17-Array-Theory-CSharp.ipynb
+  family: SolveursSMT/Z3
+  python: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-17-Array-Theory-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-17-Array-Theory-CSharp.ipynb
   parity_level: native-both
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Theorie des tableaux de Z3 branchee NATIVEMENT des deux cotes : pyz3 (`from z3 import *`, Array/Select/Store) et Microsoft.Z3 .NET (`#r \"nuget: Microsoft.Z3\"`, ctx.MkArrayConst/MkSelect/MkStore) sont les deux bindings officiels du meme coeur C++ Z3 — pas de pont intermediaire. Verdicts mesures identiques sur les quatre terrains : contraintes ponctuelles sat, negations des deux axiomes de McCarthy unsat, tableau croissant taille 5 sat, propriete impossible (croissant ET u[0]>u[4]) unsat attendu."

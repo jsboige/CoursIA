@@ -35,7 +35,7 @@ sujets          = "S:<catalogue>:<partie>:<code>"
                                              catalogue de sujets, partie du cours, code de l'enseignant
 ```
 
-Exemples : `p:MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01b-Style-Declaratif-Linq-Python.ipynb/compter toutes les colorations valides par blocage de modele` · `nb-3f2a91c4d0/double verification code tests generes` · `S:IA2:P1:S01`.
+Exemples : `p:MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-01b-Style-Declaratif-Linq-Python.ipynb/compter toutes les colorations valides par blocage de modele` · `nb-3f2a91c4d0/double verification code tests generes` · `S:IA2:P1:S01`.
 
 Trois propriétés, chacune vérifiée :
 

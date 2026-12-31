@@ -363,8 +363,8 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
         # #35056 : les deux suites de services ont été remplacées par un
         # témoin unique du point de terminaison embarqué dans RL-05.
         "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_notebook_endpoint.py",
-        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py",
-        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_02_notebook_endpoint.py",
+        "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/gateway/test_run_gateway.py",
+        "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/gateway/test_z3_02_notebook_endpoint.py",
         # #25366 T4 : quatre fichiers de test qu'aucune jambe ne collectait,
         # mesures hermetiques en local (stdlib + pytest, zero reseau, zero
         # Docker, zero GPU) : 8 verts + 1 saut (test_daily_scan), 17 verts

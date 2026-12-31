@@ -1,7 +1,7 @@
 - name: "Z3-18 Sudoku Modes"
-  family: SymbolicAI/SMT/Z3-API
-  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-18-Sudoku-Modes-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-18-Sudoku-Modes-CSharp.ipynb
+  family: SymbolicAI/SolveursSMT/Z3
+  python: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-18-Sudoku-Modes-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-18-Sudoku-Modes-CSharp.ipynb
   parity_level: native-both
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Meme moteur Z3 des deux cotes (bindings natives) : Python via z3-solver 4.16.0, C# via Microsoft.Z3 4.12.2 (NuGet). Les resultats witness (solution unique de la grille 4x4, comparaison Constants vs Array) coincident malgre l'ecart de version ; aucune difference de comportement observee sur cette instance."

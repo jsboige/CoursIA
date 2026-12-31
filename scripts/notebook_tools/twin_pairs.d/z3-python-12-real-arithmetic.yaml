@@ -1,7 +1,7 @@
 - name: "Z3-Python-12 Real Arithmetic"
-  family: SMT/Z3-API
-  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-12-Real-Arithmetic-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-12-Real-Arithmetic-CSharp.ipynb
+  family: SolveursSMT/Z3
+  python: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-12-Real-Arithmetic-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-12-Real-Arithmetic-CSharp.ipynb
   parity_level: native-both
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les deux cotes resolvent nativement par le meme coeur C++ Z3 : pyz3 (`from z3 import *`, `Solver()` x7 puis `.check()` x10 et `.model()` x3) et Microsoft.Z3 .NET (`#r nuget: Microsoft.Z3, 4.12.2`, un `Context`, `MkSolver` x7 puis `.Check()` x8 et `.Model` x2) ; aucune reimplementation de la resolution a la main. Mesure du 2026-12-05 sur origin/main ec99c4a8d0e, comptages par expression reguliere sur les cellules de code."

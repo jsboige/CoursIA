@@ -73,14 +73,14 @@
         "infer-net"
       ],
       "notebooks": [
-        "SymbolicAI/SMT/Z3-API/Z3-01-Introduction-CSharp.ipynb",
-        "SymbolicAI/SMT/Z3-API/Z3-02-Sudoku-CSharp.ipynb",
-        "SymbolicAI/SMT/Z3-API/Z3-03-Tactics-CSharp.ipynb",
-        "SymbolicAI/SMT/Z3-API/Z3-06-Advanced-Optimization-CSharp.ipynb",
-        "SymbolicAI/SMT/Z3-API/Z3-10-Cryptarithmetic-CSharp.ipynb",
-        "SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb",
-        "SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb",
-        "SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb"
+        "SymbolicAI/SolveursSMT/Z3/Z3-01-Introduction-CSharp.ipynb",
+        "SymbolicAI/SolveursSMT/Z3/Z3-02-Sudoku-CSharp.ipynb",
+        "SymbolicAI/SolveursSMT/Z3/Z3-03-Tactics-CSharp.ipynb",
+        "SymbolicAI/SolveursSMT/Z3/Z3-06-Advanced-Optimization-CSharp.ipynb",
+        "SymbolicAI/SolveursSMT/Z3/Z3-10-Cryptarithmetic-CSharp.ipynb",
+        "SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb",
+        "SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb",
+        "SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb"
       ]
     }
   ],

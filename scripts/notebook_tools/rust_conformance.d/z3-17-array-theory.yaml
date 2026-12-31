@@ -60,10 +60,10 @@
 # (cellule 1) n'est donc pas mesurée : aucun des trois côtés n'est comparable
 # aux deux autres.
 - name: "Z3-17-Array-Theory"
-  family: "SymbolicAI/SMT/Z3-API"
-  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-17-Array-Theory-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-17-Array-Theory-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-17-Array-Theory-Rust.ipynb
+  family: "SymbolicAI/SolveursSMT/Z3"
+  python: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-17-Array-Theory-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-17-Array-Theory-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-17-Array-Theory-Rust.ipynb
   measures:
     - id: c4_statut
       description: "Cellule 4 — verdict du solveur sur les contraintes ponctuelles (ligne ancrée ; le jumeau C# rend « SATISFIABLE », il est donc déclaré absent)"

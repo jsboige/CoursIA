@@ -1,8 +1,8 @@
 - name: "Z3-01-Introduction"
-  family: "SymbolicAI/SMT/Z3-API"
-  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-01-Introduction-Rust.ipynb
+  family: "SymbolicAI/SolveursSMT/Z3"
+  python: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-01-Introduction-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-01-Introduction-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-01-Introduction-Rust.ipynb
   measures:
     - id: c1_banniere
       description: "Banniere d'environnement (cellule 1) : les trois cotes annoncent leurs dependances par le meme prefixe ; les versions annoncees sont declarees différentes (paquet PyPI, crate et bibliotheque native liee)"

@@ -784,7 +784,7 @@ class TestAccretionOnRealHistory(unittest.TestCase):
 
 # ---------------------------------------------------------------- series alphabetiques (#21959)
 
-Z3 = "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API"
+Z3 = "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3"
 GT = "MyIA.AI.Notebooks/GameTheory"
 
 

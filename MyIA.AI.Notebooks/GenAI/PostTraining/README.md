@@ -207,7 +207,7 @@ La série modern-llm de JohnEnev offre un retour d’expérience externe : [pré
 
 [PT-08 C#](PT-08-grpo_from_scratch_toy_env-CSharp.ipynb) reprend [PT-08 Python](PT-08-grpo_from_scratch_toy_env-Python.ipynb) avec TorchSharp-cpu 0.107.0/libtorch CPU 2.10.0 pour les réseaux et Microsoft.Z3 4.12.2 pour les vérifications. La fast-path tensorielle d'entraînement est contrôlée contre 2400 vrais checks SMT ; elle ne lance pas Z3 à chaque action. Les générateurs et trajectoires diffèrent entre langages. Le jouet a 96 prompts sans jeu séparé et n'inclut ni séquence ni pénalité KL.
 
-Le paquet NuGet `Microsoft.Z3` 4.12.2 ne livre la bibliothèque native du solveur que pour Windows x64 et macOS Intel. Ailleurs (Linux, macOS Apple Silicon), les trois carnets C# la chargent par [`Z3NativeLoader.cs`](../../SymbolicAI/SMT/Z3-API/Z3NativeLoader.cs), qui cherche dans l'ordre : le dossier désigné par `Z3_LIBRARY_PATH` (prioritaire s'il est défini), le dossier `lib/` du paquet `z3-solver` vu par `python3` puis `python` du `PATH`, enfin les dossiers système. Préparer un environnement Python isolé et l'activer **avant de démarrer le noyau .NET** :
+Le paquet NuGet `Microsoft.Z3` 4.12.2 ne livre la bibliothèque native du solveur que pour Windows x64 et macOS Intel. Ailleurs (Linux, macOS Apple Silicon), les trois carnets C# la chargent par [`Z3NativeLoader.cs`](../../SymbolicAI/SolveursSMT/Z3/Z3NativeLoader.cs), qui cherche dans l'ordre : le dossier désigné par `Z3_LIBRARY_PATH` (prioritaire s'il est défini), le dossier `lib/` du paquet `z3-solver` vu par `python3` puis `python` du `PATH`, enfin les dossiers système. Préparer un environnement Python isolé et l'activer **avant de démarrer le noyau .NET** :
 
 ```bash
 python3 -m venv .venv-pt08

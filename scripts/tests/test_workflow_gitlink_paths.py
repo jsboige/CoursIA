@@ -1,6 +1,6 @@
 """Garde : le gitlink du sous-module Z3.Linq declenche les workflows consommateurs (#32168).
 
-Un bump de sous-module modifie le chemin gitlink `MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq`,
+Un bump de sous-module modifie le chemin gitlink `MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3.Linq`,
 sans barre finale. Le glob `Z3.Linq/**` ne matche que des fichiers situes sous le dossier :
 il ne matche pas le gitlink lui-meme. Chaque workflow qui consomme les binaires `.deploy`
 doit donc lister le chemin exact, dans `push` et dans `pull_request`.
@@ -19,7 +19,7 @@ yaml = pytest.importorskip("yaml")
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 WORKFLOWS_DIR = REPO_ROOT / ".github" / "workflows"
-GITLINK_PATH = "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq"
+GITLINK_PATH = "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3.Linq"
 
 CONSUMER_WORKFLOWS = [
     "dotnet-Shared.Tests.yml",

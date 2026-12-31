@@ -39,8 +39,8 @@ from fast_lane_registry import (  # noqa: E402
 rust_conformance_twin_paths = crc.twin_paths
 
 GUARD_NAME = "Rust conformance (grandeurs-pivots vs jumeaux)"
-Z3_13_PY = "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Python.ipynb"
-Z3_13_RS = "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Rust.ipynb"
+Z3_13_PY = "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-13-UnsatCores-Python.ipynb"
+Z3_13_RS = "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-13-UnsatCores-Rust.ipynb"
 Z3_13_SPEC = (ROOT / "scripts" / "notebook_tools" / "rust_conformance.d"
               / "z3-13-unsat-cores.yaml")
 

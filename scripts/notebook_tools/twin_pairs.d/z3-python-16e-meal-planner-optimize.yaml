@@ -1,7 +1,7 @@
 - name: "Z3-Python-16e Meal Planner Optimize"
-  family: SMT/Z3-API
-  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16e-Meal-Planner-Optimize-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16e-Meal-Planner-Optimize-CSharp.ipynb
+  family: SolveursSMT/Z3
+  python: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16e-Meal-Planner-Optimize-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16e-Meal-Planner-Optimize-CSharp.ipynb
   parity_level: native-both
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Z3 optimisation (MaxSAT pondere via add_soft/AssertSoft, multi-objectif natif box/pareto, Optimize hierarchique) branchee NATIVEMENT des deux cotes : pyz3 (`from z3 import *`, Optimize/minimize/maximize/assert_soft) et Microsoft.Z3 .NET (`#r \"nuget: Microsoft.Z3\"`, ctx.MkOptimize/MkMinimize/MkMaximize/AssertSoft) sont les deux bindings officiels du meme coeur C++ Z3 — pas de pont intermediaire. Meme cache de recettes Ciqual x RecipeML, meme encodage pseudo-booleen, memes optima mesures cote a cote (sel min 0 / prot max 1763, plan hebdo sel total 2, plan jouet 24 plats = 7940 centimes)."

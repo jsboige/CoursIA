@@ -108,7 +108,7 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_interp_positioning.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
+      "path": "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-09-Meal-Planner-Convergence-Scale-CSharp.ipynb",
       "resolution": "racine"
     },
     {
@@ -213,7 +213,7 @@
     },
     {
       "test": "scripts/notebook_tools/tests/test_check_outputs_text_fragmentation.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
+      "path": "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-08-Meal-Planner-Patient-Capstone-CSharp.ipynb",
       "resolution": "racine"
     },
     {
@@ -1178,12 +1178,12 @@
     },
     {
       "test": "scripts/tests/test_fast_lane_rust_conformance_paths.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-13-UnsatCores-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/tests/test_fast_lane_rust_conformance_paths.py",
-      "path": "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Rust.ipynb",
+      "path": "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-13-UnsatCores-Rust.ipynb",
       "resolution": "racine"
     },
     {

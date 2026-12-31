@@ -3,7 +3,7 @@
 Objet
 -----
 Le carnet `Z3-Linq2Z3/Linq2Z3-19-Solver-Choice-and-Tactics-CSharp.ipynb` (et
-`Z3-API/Z3-03-Tactics-Python.ipynb`) declarent des chaines de tactiques
+`Z3/Z3-03-Tactics-Python.ipynb`) declarent des chaines de tactiques
 (`Then(simplify, solve-eqs)`, `Then(simplify, propagate-values, ctx-solver-simplify)`)
 et les opposent au solveur par defaut. Ces carnets mesurent le **cout** et le
 **verdict** sur **une seule** instance (le Sudoku 9x9 a 30 indices), et concluent
@@ -31,8 +31,8 @@ chronometre n'est pas un resultat.
 
 Provenance des instances
 ------------------------
-Le corpus vient de la **serie Z3-API** elle-meme : le module
-`MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/z3_instances.py` **exporte** les
+Le corpus vient de la **serie Z3** elle-meme : le module
+`MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/z3_instances.py` **exporte** les
 encodages que les carnets portent dans leurs cellules (`Z3-11` pour le
 graphe de Petersen, `Z3-10` pour le cryptarithme `SEND + MORE = MONEY`), et
 la sonde l'**importe** au lieu de porter une copie.
@@ -58,11 +58,11 @@ from pathlib import Path
 
 import z3
 
-#: Racine du depot : le corpus est exporte par la serie Z3-API.
+#: Racine du depot : le corpus est exporte par la serie Z3.
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-#: Dossier de la serie Z3-API, qui porte l'export du corpus.
-SERIES_DIR = REPO_ROOT / "MyIA.AI.Notebooks" / "SymbolicAI" / "SMT" / "Z3-API"
+#: Dossier de la serie Z3, qui porte l'export du corpus.
+SERIES_DIR = REPO_ROOT / "MyIA.AI.Notebooks" / "SymbolicAI" / "SolveursSMT" / "Z3"
 
 if str(SERIES_DIR) not in sys.path:
     sys.path.insert(0, str(SERIES_DIR))
@@ -113,19 +113,19 @@ def instances() -> list[Instance]:
     return [
         Instance(
             name="petersen_k3",
-            source="Z3-API/Z3-11-Graph-Coloring-Python.ipynb (coloration a 3 couleurs)",
+            source="Z3/Z3-11-Graph-Coloring-Python.ipynb (coloration a 3 couleurs)",
             build=lambda: petersen(3),
             fingerprint=_fingerprint,
         ),
         Instance(
             name="petersen_k2",
-            source="Z3-API/Z3-11-Graph-Coloring-Python.ipynb (coloration a 2 couleurs : chi(G) > 2)",
+            source="Z3/Z3-11-Graph-Coloring-Python.ipynb (coloration a 2 couleurs : chi(G) > 2)",
             build=lambda: petersen(2),
             fingerprint=_fingerprint,
         ),
         Instance(
             name="send_more_money",
-            source="Z3-API/Z3-10-Cryptarithmetic-Python.ipynb (SEND + MORE = MONEY)",
+            source="Z3/Z3-10-Cryptarithmetic-Python.ipynb (SEND + MORE = MONEY)",
             build=send_more_money,
             fingerprint=_fingerprint,
         ),
@@ -135,7 +135,7 @@ def instances() -> list[Instance]:
 # --- Configurations ----------------------------------------------------------
 
 #: Chaines comparees : le solveur par defaut, puis les chaines declarees par
-#: les carnets `Z3-API/Z3-03-Tactics-*.ipynb` (memes noms de tactiques).
+#: les carnets `Z3/Z3-03-Tactics-*.ipynb` (memes noms de tactiques).
 CONFIGS: dict[str, tuple[str, ...]] = {
     "solveur_par_defaut": (),
     "simplify": ("simplify",),

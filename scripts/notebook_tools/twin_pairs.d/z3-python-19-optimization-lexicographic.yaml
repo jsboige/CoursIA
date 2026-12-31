@@ -1,7 +1,7 @@
 - name: "Z3-Python-19 Optimization Lexicographic"
-  family: SMT/Z3-API
-  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-19-Optimization-Lexicographic-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-19-Optimization-Lexicographic-CSharp.ipynb
+  family: SolveursSMT/Z3
+  python: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-19-Optimization-Lexicographic-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-19-Optimization-Lexicographic-CSharp.ipynb
   parity_level: native-both
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Multi-objectif Z3 branche NATIVEMENT des deux cotes : Microsoft.Z3 .NET (ctx.MkOptimize, MkMaximize/MkMinimize pour la priorite lexicographique par ordre de declaration, enumeration du front par contrainte d'exclusion MkOr/MkNot, MkReal pour les poids rationnels) et pyz3 (Optimize, maximize/minimize, Or des x_p != m[x_p]) sont les deux bindings officiels du meme coeur C++ Z3 -- pas un pont intermediaire. Aucune asymetrie de machinerie a corriger."

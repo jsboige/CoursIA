@@ -16,10 +16,10 @@
 #   - c23_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#34326, Tolerances, cellule 23) : invariants, témoin non comparé au commit
 #   - c25_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#34326, Tolerances, cellule 25) : invariants, ordre non comparé au commit
 - name: "Z3-10-Cryptarithmetic"
-  family: "SymbolicAI/SMT/Z3-API"
-  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-10-Cryptarithmetic-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-10-Cryptarithmetic-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-10-Cryptarithmetic-Rust.ipynb
+  family: "SymbolicAI/SolveursSMT/Z3"
+  python: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-10-Cryptarithmetic-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-10-Cryptarithmetic-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-10-Cryptarithmetic-Rust.ipynb
   measures:
     - id: c1_text
       description: "Sortie de la cellule 1, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"

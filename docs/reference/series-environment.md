@@ -115,7 +115,7 @@ Liste des parties et de leurs requirements (mesuré le 2026-12-08) :
 | SymbolicAI | Lean | `SymbolicAI/Lean/requirements.txt` (+ `Lean/agent_tests/requirements.txt`) |
 | SymbolicAI | Planners | `SymbolicAI/Planners/requirements.txt` |
 | SymbolicAI | SemanticWeb | `SymbolicAI/SemanticWeb/requirements.txt` |
-| SymbolicAI | SMT | `SymbolicAI/SMT/Z3-API/requirements.txt` (+ `gateway/requirements.txt`) |
+| SymbolicAI | SMT | `SymbolicAI/SolveursSMT/Z3/requirements.txt` (+ `gateway/requirements.txt`) |
 | SymbolicAI | SmartContracts | `SymbolicAI/SmartContracts/requirements.txt` (+ `requirements-optional.txt`) |
 | SymbolicAI | Tweety | `SymbolicAI/Tweety/requirements.txt` |
 | ML | ApprentissageSymbolique | `ML/ApprentissageSymbolique/requirements.txt` (+ `vendor/difflogic/experiments/requirements.txt`) |

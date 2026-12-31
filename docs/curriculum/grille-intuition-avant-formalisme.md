@@ -89,10 +89,10 @@ Avant de merger une ouverture de carnet :
 - Une **situation non vérifiable** : elle doit se prêter à un calcul ou à une
   figure, pas seulement à une lecture plausible.
 
-## Pilote — la série SMT / Z3-API
+## Pilote — la série SolveursSMT / Z3
 
 Le pilote porte sur
-[SMT/Z3-API](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/), le bloc SMT du
+[SolveursSMT/Z3](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/), le bloc SMT du
 parcours de #15806 — celui qui fait le lien direct entre « le symbole se
 résout » et « la preuve se certifie ».
 

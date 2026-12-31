@@ -31,7 +31,7 @@ public sealed record FolAskResult(bool Entailed, long Cost, string CostUnit);
 /// <summary>
 /// Procedures de deduction du premier ordre : chainage avant, chainage arriere,
 /// et la famille de resolution branchee sur l'organe <c>Z3.Linq</c> du sous-module
-/// <c>SymbolicAI/SMT/Z3.Linq</c>.
+/// <c>SymbolicAI/SolveursSMT/Z3.Linq</c>.
 /// </summary>
 /// <remarks>
 /// Port de la surface <c>FolKbInferInfo</c> du patrimoine Aricie (EPIC #7265,

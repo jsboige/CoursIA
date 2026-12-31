@@ -1,8 +1,8 @@
 - name: "Z3-Python-14 BitVectors Overflow"
-  family: SMT/Z3-API
-  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-14-BitVectors-Overflow-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-14-BitVectors-Overflow-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-14-BitVectors-Overflow-Rust.ipynb
+  family: SolveursSMT/Z3
+  python: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-14-BitVectors-Overflow-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-14-BitVectors-Overflow-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-14-BitVectors-Overflow-Rust.ipynb
   parity_level: native-both
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les cotes Python et C# prouvent les proprietes de debordement nativement par le meme coeur C++ Z3 : pyz3 (`from z3 import *`, `Solver()` x6 puis `.check()` x6 et `.model()` x2) et Microsoft.Z3 .NET (`#r nuget: Microsoft.Z3`, un `Context`, `MkSolver` x6 puis `.Check()` x6 et `.Model` x2) ; aucune simulation manuelle du debordement. Mesure du 2026-12-05 sur origin/main ec99c4a8d0e, comptages par expression reguliere sur les cellules de code. Côté Rust (evcxr) : crates z3, z3-sys."

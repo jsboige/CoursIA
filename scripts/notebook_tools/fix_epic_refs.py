@@ -69,7 +69,7 @@ from notebook_helpers import write_notebook
 
 # La clause de coordination retiree de l'en-tete.
 #
-# Forme canonique mesuree (serie SMT/Z3-API, 4 carnets) :
+# Forme canonique mesuree (serie SolveursSMT/Z3, 4 carnets) :
 #     « ... . EPIC #1206, Prong B. »
 #     « ... . EPIC #1206, Prong B. (La section B7 Rational du C#, ...) »
 #

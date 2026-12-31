@@ -955,7 +955,7 @@ def _submodule_gitdirs(modules_dir: Path) -> list[Path]:
 
     La disposition reelle est IMBRIQUEE : un worktree enregistre ses
     sous-modules sous `modules/<chemin-du-sous-module>`, par exemple
-    `modules/MyIA.AI.Notebooks/SymbolicAI/SMT/Z3.Linq` (mesure,
+    `modules/MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3.Linq` (mesure,
     #25838). Un seul niveau de profondeur ne voyait que
     `MyIA.AI.Notebooks`, qui n'est pas un gitdir -- la preuve de
     preservation concluait alors `objects-absent` sur la disposition

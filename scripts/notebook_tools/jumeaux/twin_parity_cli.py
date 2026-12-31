@@ -26,7 +26,7 @@ def build_parser(default_registry, description):
                         "(mini-depot tmp_path) et le cron CI qui pointe sur le checkout "
                         "explicite.")
     p.add_argument("--family", default=None,
-                   help="Restreindre a une famille (ex. SMT/Z3-API)")
+                   help="Restreindre a une famille (ex. SolveursSMT/Z3)")
     p.add_argument("--check", action="store_true",
                    help="Exit 1 si DRIFT/MISSING/NUMBERING-DRIFT detecte (CI-ready)")
     p.add_argument("--update", action="store_true",

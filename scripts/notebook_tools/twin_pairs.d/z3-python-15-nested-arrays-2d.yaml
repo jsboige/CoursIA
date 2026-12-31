@@ -1,8 +1,8 @@
 - name: "Z3-Python-15 Nested Arrays 2D"
-  family: SMT/Z3-API
-  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-15-Nested-Arrays-2D-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-15-Nested-Arrays-2D-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-15-Nested-Arrays-2D-Rust.ipynb
+  family: SolveursSMT/Z3
+  python: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-15-Nested-Arrays-2D-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-15-Nested-Arrays-2D-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-15-Nested-Arrays-2D-Rust.ipynb
   parity_level: native-both
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les cotes Python et C# resolvent les grilles (carre latin, Sudoku 4x4, carre magique, API brute Array de Array) nativement par le meme coeur C++ Z3 : pyz3 (`import z3`, `Solver()` x4 puis `.check()` x5 et `.model()` x4) et Microsoft.Z3 .NET (`#r nuget: Microsoft.Z3`, un `Context`, `MkSolver` x4 puis `.Check()` x5 et `.Model` x4) ; aucune recherche de grille ecrite a la main. Mesure du 2026-12-05 sur origin/main ec99c4a8d0e, comptages par expression reguliere sur les cellules de code. Côté Rust (evcxr) : crates z3, z3-sys."

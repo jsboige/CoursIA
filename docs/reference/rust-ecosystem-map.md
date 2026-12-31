@@ -311,7 +311,7 @@ Versions relevées sur crates.io le 2026-12-22 ; écritures des carnets relevée
 | `highs` | 2.4.0 | 2026-07-09 | MIT | — | compile HiGHS depuis ses sources C++ : compilateur C++ requis |
 | `cp_sat` | 0.4.1 | 2026-07-08 | Apache-2.0 | — | demande la bibliothèque OR-Tools : `ORTOOLS_PREFIX=/opt/ortools` et `RUSTFLAGS='-Clink-arg=-lprotobuf'` sous WSL ; pas d’énumération par fonction de rappel, on boucle en excluant chaque solution trouvée |
 | `clarabel` | 0.11.1 | 2025-06-11 | Apache-2.0 | 1.70.0 | cône semi-défini derrière la feature `sdp`, non essayée |
-| `z3` | 0.24.0 | 2026-11-20 | MIT | 1.88.0 | `features = ["gh-release"]` télécharge la bibliothèque z3 déjà compilée ; Sudoku-12 et Z3-09 écrivent 0.24.0 sans cette option ; les autres carnets de la série Z3-API emploient 0.23.0 (six), 0.24.0 (Z3-11) et 0.25.0 (Z3-12) ; dernière : 0.25.1 (2026-12-23) |
+| `z3` | 0.24.0 | 2026-11-20 | MIT | 1.88.0 | `features = ["gh-release"]` télécharge la bibliothèque z3 déjà compilée ; Sudoku-12 et Z3-09 écrivent 0.24.0 sans cette option ; les autres carnets de la série Z3 emploient 0.23.0 (six), 0.24.0 (Z3-11) et 0.25.0 (Z3-12) ; dernière : 0.25.1 (2026-12-23) |
 | `resharp` | 0.8.2 | 2026-12-06 | MIT | 1.70 | `Regex::find_all` prend des octets (`as_bytes()`) et rend un `Result` ; aucun carnet ne l’utilise encore |
 | `rustsat` | 0.7.5 | 2026-01-30 | MIT | 1.76.0 |  |
 | `rustsat-batsat` | 0.7.5 | 2026-01-30 | MIT | 1.76.0 | va avec `rustsat` et `batsat` 0.6.0 |
@@ -350,7 +350,7 @@ La station 4 se découpe ainsi, d’après le même décompte :
 | Repère | Série | Pages du lot | Portées | À porter |
 |---|---|---:|---:|---:|
 | 4a | SMT | 42 | 9 | 33 |
-| 4a | — dont Z3-API | 24 | 9 | 15 |
+| 4a | — dont la série Z3 | 24 | 9 | 15 |
 | 4a | — dont Z3-Linq2Z3 | 18 | 0 | 18 |
 | 4b | SemanticWeb | 16 | 10 | 6 |
 | 4c | ArgumentAnalysis | 15 | 14 | 1 |
@@ -371,8 +371,8 @@ Les 44 pages portées donnent la mesure des versions résolues : la cellule [SW-
 
 | Bibliothèque | Pages | Cible Rust | Verdict | Preuve exécutée |
 |---|---|---|---|---|
-| `z3` | 24 (4a, 4h) | `z3` 0.25.1, `features = ["gh-release"]` ; les carnets fusionnés écrivent 0.23.0 (six), 0.24.0 (Z3-09, Z3-11) et `=0.25.0` (Z3-12) | natif | [Z3-09-Enigme-Einstein](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-Rust.ipynb) c. 3 |
-| `Microsoft.Z3` (C#) | 23 (4a) | `z3` 0.25.1, `features = ["gh-release"]` | natif | [Z3-09-Enigme-Einstein](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-09-Enigme-Einstein-Rust.ipynb) c. 3 |
+| `z3` | 24 (4a, 4h) | `z3` 0.25.1, `features = ["gh-release"]` ; les carnets fusionnés écrivent 0.23.0 (six), 0.24.0 (Z3-09, Z3-11) et `=0.25.0` (Z3-12) | natif | [Z3-09-Enigme-Einstein](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-09-Enigme-Einstein-Rust.ipynb) c. 3 |
+| `Microsoft.Z3` (C#) | 23 (4a) | `z3` 0.25.1, `features = ["gh-release"]` | natif | [Z3-09-Enigme-Einstein](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-09-Enigme-Einstein-Rust.ipynb) c. 3 |
 | `Z3.Linq` (C#, sous-module, chargé par un chemin) | 18 (4a) | `z3` 0.25.1 : les contraintes s’écrivent directement, sans requête LINQ à traduire | natif | à prouver (aucune page de la sous-série Z3-Linq2Z3 n’est portée) |
 | `pysat` | 2 (4h) | `rustsat` 0.7.5 | natif | [ChoixSocial-01-Arrow-Impossibility-Theorem](../../MyIA.AI.Notebooks/GameTheory/SocialChoice/ChoixSocial-01-Arrow-Impossibility-Theorem-Rust.ipynb) c. 29 (hors lot) |
 | `ortools`, `Google.OrTools` (C#) | 2 (4d) | `cp_sat` 0.4.1, `highs` 2.4.0 | natif, bibliothèque OR-Tools requise | [CSP-04-Scheduling](../../MyIA.AI.Notebooks/Search/Part2-CSP/CSP-04-Scheduling-Rust.ipynb) c. 3 (hors lot) |

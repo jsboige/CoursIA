@@ -1,6 +1,6 @@
 # SymbolicLearning - Apprentissage Symbolique
 
-[← ArgumentAnalysis](../../SymbolicAI/ArgumentAnalysis/README.md) | [↑ ML (série parente)](../README.md) | [SMT →](../../SymbolicAI/SMT/README.md)
+[← ArgumentAnalysis](../../SymbolicAI/ArgumentAnalysis/README.md) | [↑ ML (série parente)](../README.md) | [SMT →](../../SymbolicAI/SolveursSMT/README.md)
 
 <!-- CATALOG-STATUS
 series: ML-ApprentissageSymbolique

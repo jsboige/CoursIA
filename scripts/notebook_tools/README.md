@@ -660,7 +660,7 @@ python scripts/notebook_tools/check_twin_parity.py
 # exit 1 si DRIFT/MISSING (CI-ready via --check)
 python scripts/notebook_tools/check_twin_parity.py --check
 # restreindre a une famille
-python scripts/notebook_tools/check_twin_parity.py --family SMT/Z3-API
+python scripts/notebook_tools/check_twin_parity.py --family SolveursSMT/Z3
 # rebaseline apres audit firsthand (ecrit les SHAs courants)
 python scripts/notebook_tools/check_twin_parity.py --update
 # sortie machine (json)

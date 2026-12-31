@@ -35,10 +35,10 @@
 #     « Pareto : N solutions non-dominnees trouvees ». La mesure compare donc le NOMBRE
 #     d'affectations (groupe capture commun aux trois motifs), pas le libelle.
 - name: "Z3-19-Optimization-Lexicographic"
-  family: "SymbolicAI/SMT/Z3-API"
-  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-19-Optimization-Lexicographic-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-19-Optimization-Lexicographic-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-19-Optimization-Lexicographic-Rust.ipynb
+  family: "SymbolicAI/SolveursSMT/Z3"
+  python: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-19-Optimization-Lexicographic-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-19-Optimization-Lexicographic-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-19-Optimization-Lexicographic-Rust.ipynb
   measures:
     - id: c1_contraintes
       description: "Cellule 1 — modèle et contraintes posés (ligne ancrée ; la bannière « Moteur » du jumeau C# est hors capture)"

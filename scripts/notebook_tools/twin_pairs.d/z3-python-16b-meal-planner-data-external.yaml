@@ -1,7 +1,7 @@
 - name: "Z3-Python-16b Meal Planner Data External"
-  family: SMT/Z3-API
-  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb
+  family: SolveursSMT/Z3
+  python: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16b-Meal-Planner-Data-External-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-16b-Meal-Planner-Data-External-CSharp.ipynb
   parity_level: surface
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Paire solver-free by design des deux cotes : ce carnet est la couche de donnees (Ciqual x RecipeML) qui alimente les carnets solveur de la serie, et son premier commentaire C# se declare `0 Z3 : purement data-engineering`. Aucune asymetrie de machinerie : les deux cotes n'utilisent que la bibliotheque standard (Python : xml.etree.ElementTree, json, re, unicodedata, collections ; C# : System.Xml, System.Text.Json, System.Text.RegularExpressions, System.Linq). Mesure du 2026-12-05 sur origin/main ec99c4a8d0e : liste des imports et des references de paquet des cellules de code."

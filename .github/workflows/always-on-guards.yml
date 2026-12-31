@@ -315,7 +315,7 @@ jobs:
       # notebook-structure` ne peut pas lire un carnet et rend rouge.
       # z3-solver et jupyter_kernel_gateway pour le garde « tests des
       # modules modifies » (run_changed_module_tests.py) : il collecte les
-      # tests des gateways Z3-API et Probas/Infer des qu'une PR touche ces
+      # tests des gateways Z3 et Probas/Infer des qu'une PR touche ces
       # modules ; sans les deux paquets, leurs suites echouent sur
       # ModuleNotFoundError alors que le code est vert (preuve : #35108,
       # 37 passed en local avec les paquets presents).

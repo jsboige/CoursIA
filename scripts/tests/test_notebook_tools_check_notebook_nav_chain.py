@@ -2,7 +2,7 @@
 
 Couvre la discrimination 3-niveaux de `_looks_nav` et le scan `link_404`
 (organe qui ferme la classe de defaut stale-navigation fondateur
-sur TOUTES les series, pas seulement Z3-API : c'etait la limite du sweep
+sur TOUTES les series, pas seulement Z3 : c'etait la limite du sweep
 d'origine check_z3_navigation.py, retire comme doublon structurel de
 check_notebook_navlinks.py + nav_chain.py).
 
@@ -139,12 +139,12 @@ class TestScanBrokenNav:
         # quand le test est importe (cf. conftest). On l'appelle directement.
         from check_notebook_navlinks import _iter_notebooks
         notebooks = list(_iter_notebooks(None, tracked_only=True))
-        # On filtre pour n'inclure que les notebooks de la famille SMT/Z3-API
+        # On filtre pour n'inclure que les notebooks de la famille SolveursSMT/Z3
         # (le test fondateur de la PR d'origine). On accepte un link_404 dans
         # d'autres familles si le depot en a (auquel cas le garde universel
         # aurait deja du le voir).
         z3_nb = [nb for nb in notebooks
-                 if "SMT/Z3-API" in nb.parts and "Z3-08" in nb.name]
+                 if "SolveursSMT/Z3" in nb.parts and "Z3-08" in nb.name]
         findings = nav_chain.scan_broken_nav(z3_nb)
         # Le fondateur (Z3-08 -> Z3-01b-Style-Declaratif-Linq-Python) N'EST PAS un 404 :
         # le fichier existe (kernelspec Python, juste un nom a suffixe -Linq).

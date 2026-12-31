@@ -152,14 +152,14 @@ on:
       - 'MyIA.AI.Notebooks/GameTheory/trust_simulation/**'
       - 'MyIA.AI.Notebooks/GameTheory/requirements.txt'
       # #21100 pli 0 Origami (Kernel Gateway) (mirror of the push path above).
-      - 'MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/**'
+      - 'MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/gateway/**'
       # #19571 pli 1 HMM/Viterbi (mirror of the push path above).
       - 'MyIA.AI.Notebooks/NLP/gateway/**'
       # #28370 export du corpus Z3 par la serie : une modification de l'export
       # doit rejouer le test de parite (scripts/notebook_tools/tests/
       # test_z3_instances_parity.py), sans quoi la derive export/carnets
       # s'installerait en silence.
-      - 'MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/z3_instances.py'
+      - 'MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/z3_instances.py'
       # #23423 (mirror of the push path above).
       - 'MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/scripts/launchers/launch_capped.sh'
       # #25366 T4 : quatre fichiers de test qu'AUCUNE jambe ne collectait,
@@ -1121,8 +1121,8 @@ jobs:
             MyIA.AI.Notebooks/GenAI/Vibe-Coding/Claudish/notebooks/helpers/test_claudish_needs.py \
             MyIA.AI.Notebooks/GameTheory/gateway/test_gt13_cfr_notebook_endpoint.py \
             MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/gateway/test_mdp_notebook_endpoint.py \
-            MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_02_notebook_endpoint.py \
-            MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py \
+            MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/gateway/test_z3_02_notebook_endpoint.py \
+            MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/gateway/test_run_gateway.py \
             MyIA.AI.Notebooks/QuantConnect/projects/Cloud-MeanReversion-Sectors/test_daily_scan.py \
             MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/test_target_guard.py \
             MyIA.AI.Notebooks/SymbolicAI/Tweety/scripts/test_validate_syntax.py \

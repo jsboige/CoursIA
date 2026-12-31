@@ -16,8 +16,8 @@ import sys
 
 import pytest
 
-# Le binding z3 est une dependance declaree de la serie Z3-API
-# (`MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/requirements.txt`). Sur un runner
+# Le binding z3 est une dependance declaree de la serie Z3
+# (`MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/requirements.txt`). Sur un runner
 # qui ne l'a pas installe, le module entier est ignore plutot que rouge : la
 # sonde s'execute la ou la serie est outillee.
 z3 = pytest.importorskip("z3")

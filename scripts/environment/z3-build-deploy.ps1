@@ -14,18 +14,18 @@
 #   ExpressionUtils.dll from the NuGet cache alongside it.
 #
 # Result: a fresh checkout with --recurse-submodules + .NET SDK can run every
-# SMT/Z3-Linq2Z3 notebook self-contained (no publish account, offline-friendly).
+# SolveursSMT/Z3-Linq2Z3 notebook self-contained (no publish account, offline-friendly).
 #
 # Dual-TFM (CoursIA #32168): .deploy/ root = net10.0 wrapper (the .NET 10
 # notebooks) + .deploy/net8.0/ = net8.0 wrapper variant consumed by the
 # net9.0 family (MyIA.AI.Shared csproj HintPath and its dependents).
 #
 # Decision: ai-01 [DECISION COORD] 2026-06-13, option (b) refined.
-# See: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb (cell 1)
+# See: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-05-Nested-Arrays-2D-CSharp.ipynb (cell 1)
 
 param(
     # Path to the Z3.Linq submodule (auto-detected relative to this script).
-    [string]$SubmoduleDir = (Resolve-Path (Join-Path $PSScriptRoot "..\..\MyIA.AI.Notebooks\SymbolicAI\SMT\Z3.Linq")),
+    [string]$SubmoduleDir = (Resolve-Path (Join-Path $PSScriptRoot "..\..\MyIA.AI.Notebooks\SymbolicAI\SolveursSMT\Z3.Linq")),
 
     # Build configuration.
     [string]$Configuration = "Release",

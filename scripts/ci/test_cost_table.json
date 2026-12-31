@@ -220,7 +220,7 @@
     "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_calibration_stub.py": 1.34,
     "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_local_base_url_env_alias.py": 20.14,
     "MyIA.AI.Notebooks/SymbolicAI/Lean/agent_tests/tests/test_prover_guards.py": 2.78,
-    "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py": 2.18,
+    "MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/gateway/test_run_gateway.py": 2.18,
     "scripts/audit/tests/test_audit_genai_corruption.py": 1.14,
     "scripts/audit/tests/test_check_cost_metadata.py": 1.48,
     "scripts/audit/tests/test_regen_img1_dalle3.py": 2.02,

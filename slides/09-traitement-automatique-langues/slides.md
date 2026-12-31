@@ -74,7 +74,7 @@ layout: default
 | HMM, décodage de Viterbi (étiquetage POS) | [NLP-03-HMM-Viterbi-Python](../../MyIA.AI.Notebooks/NLP/NLP-03-HMM-Viterbi-Python.ipynb) — gap comblé (#17695) |
 | IR : métriques, reranking, HyDE · recherche hybride | [RAG-02-Retrieval-Avance-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb) · [RAG-08-KernelMemory-Hybrid-Search-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-08-KernelMemory-Hybrid-Search-Python.ipynb) |
 | Embeddings (skip-gram) · vectoriel serveur (HNSW) | [RAG-03-Embeddings-From-Scratch-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-03-Embeddings-From-Scratch-Python.ipynb) · [RAG-05b-Stockage-Vectoriel-Serveur-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb) |
-| Automates finis, transducteurs | sous-module [SMT/Automata](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Automata/) (C#) |
+| Automates finis, transducteurs | sous-module [SolveursSMT/Automata](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Automata/) (C#) |
 | CRF / structured prediction · parsing CFG/PCFG, CYK | [NLP-05-CRF_Etiquetage_Sequentiel-Python](../../MyIA.AI.Notebooks/NLP/NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb) · [NLP-04-PCFG_CYK_Parsing-Python](../../MyIA.AI.Notebooks/NLP/NLP-04-PCFG_CYK_Parsing-Python.ipynb) — gaps comblés (#16252/#16253) |
 | Sémantique, graphes de connaissances | [SW-11-KnowledgeGraphs-Python](../../MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb) · [SW-13-Reasoners-Python](../../MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-Python.ipynb) |
 | Fouille d'arguments, sophismes | [AA-1-informal](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-02-Fallacies-Detection-Python.ipynb) · [AA-5-jtms](../../MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/Argumentation-06-JTMS/Argumentation-06-JTMS-Python.ipynb) |
@@ -220,7 +220,7 @@ $$P(\text{spam} | \text{message}) \propto P(\text{message} | \text{spam}) P(\tex
 **Pattern Hearst** : « NP such as NP (, NP)* ((and|or) NP)? » extrait des
 hyperonymes (sous-catégories) depuis le web.
 
-*Notebooks : [NLP-01-TAL_Du_Mot_Aux_Dependances-Python](../../MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb) (§5 : entités nommées sur corpus juridique et technique français, avec mesure contre un jeu d'or) · sous-module [SMT/Automata](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Automata/) (automates finis et transducteurs exécutables en C#)*
+*Notebooks : [NLP-01-TAL_Du_Mot_Aux_Dependances-Python](../../MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb) (§5 : entités nommées sur corpus juridique et technique français, avec mesure contre un jeu d'or) · sous-module [SolveursSMT/Automata](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Automata/) (automates finis et transducteurs exécutables en C#)*
 
 ---
 
@@ -618,7 +618,7 @@ layout: section
 |---|---|
 | Token, BPE | [RAG-04-Tokenisation-From-Scratch-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-04-Tokenisation-From-Scratch-Python.ipynb) |
 | Lemmes, POS, dépendances, NER | [NLP-01-TAL_Du_Mot_Aux_Dependances-Python](../../MyIA.AI.Notebooks/NLP/NLP-01-TAL_Du_Mot_Aux_Dependances-Python.ipynb) |
-| Automates finis, transducteurs | sous-module [SMT/Automata](../../MyIA.AI.Notebooks/SymbolicAI/SMT/Automata/) |
+| Automates finis, transducteurs | sous-module [SolveursSMT/Automata](../../MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Automata/) |
 | IR : métriques, reranking | [RAG-02-Retrieval-Avance-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-02-Retrieval-Avance-Python.ipynb) · [RAG-08-KernelMemory-Hybrid-Search-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-08-KernelMemory-Hybrid-Search-Python.ipynb) |
 | Embeddings, sémantique vectorielle | [RAG-03-Embeddings-From-Scratch-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-03-Embeddings-From-Scratch-Python.ipynb) · [RAG-05b-Stockage-Vectoriel-Serveur-Python](../../MyIA.AI.Notebooks/GenAI/RAG-et-Memoire-Semantique/RAG-05b-Stockage-Vectoriel-Serveur-Python.ipynb) |
 | Sémantique, graphes | [SW-11-KnowledgeGraphs-Python](../../MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-11-KnowledgeGraphs-Python.ipynb) · [SW-13-Reasoners-Python](../../MyIA.AI.Notebooks/SymbolicAI/SemanticWeb/SW-13-Reasoners-Python.ipynb) |

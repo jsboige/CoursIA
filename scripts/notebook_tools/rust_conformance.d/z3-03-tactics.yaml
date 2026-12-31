@@ -15,10 +15,10 @@
 #   - c1: bannière d'environnement (versions) côté Python, non mesurée
 #   - c29_text: côté Rust déclaré absent -- durees en presence seule (spec #34327, Tolerances, cellule 29) : `Solveur generique : sat en ` et `SolverFor QF_LIA : sat en ` : UN check chronométré par solveur, comme la source ; les verdicts sat et les lignes de configuration sont strictement comparés ; forme seulement
 - name: "Z3-03-Tactics"
-  family: "SymbolicAI/SMT/Z3-API"
-  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-03-Tactics-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-03-Tactics-CSharp.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-03-Tactics-Rust.ipynb
+  family: "SymbolicAI/SolveursSMT/Z3"
+  python: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-03-Tactics-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-03-Tactics-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-03-Tactics-Rust.ipynb
   measures:
     - id: c4_text
       description: "Sortie de la cellule 4, texte identique au jumeau Python"

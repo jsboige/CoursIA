@@ -445,7 +445,7 @@
       ],
       "notebooks": [
         {
-          "path": "SymbolicAI/SMT/Z3-API/Z3-01-Introduction-CSharp.ipynb",
+          "path": "SymbolicAI/SolveursSMT/Z3/Z3-01-Introduction-CSharp.ipynb",
           "title": "Z3 (C# / .NET) — Introduction au solveur SMT",
           "duration_minutes": 30,
           "kernel": ".NET (C#)",
@@ -458,7 +458,7 @@
           }
         },
         {
-          "path": "SymbolicAI/SMT/Z3-API/Z3-02-Sudoku-CSharp.ipynb",
+          "path": "SymbolicAI/SolveursSMT/Z3/Z3-02-Sudoku-CSharp.ipynb",
           "title": "Z3 (C# / .NET) — Sudoku par contraintes",
           "duration_minutes": 30,
           "kernel": ".NET (C#)",
@@ -471,7 +471,7 @@
           }
         },
         {
-          "path": "SymbolicAI/SMT/Z3-API/Z3-03-Tactics-CSharp.ipynb",
+          "path": "SymbolicAI/SolveursSMT/Z3/Z3-03-Tactics-CSharp.ipynb",
           "title": "Z3 (C# / .NET) — Tactiques, théories BitVec et Array",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -484,7 +484,7 @@
           }
         },
         {
-          "path": "SymbolicAI/SMT/Z3-API/Z3-06-Advanced-Optimization-CSharp.ipynb",
+          "path": "SymbolicAI/SolveursSMT/Z3/Z3-06-Advanced-Optimization-CSharp.ipynb",
           "title": "Z3-Python 06 -- Optimisation avancee (twin C#)",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -497,7 +497,7 @@
           }
         },
         {
-          "path": "SymbolicAI/SMT/Z3-API/Z3-10-Cryptarithmetic-CSharp.ipynb",
+          "path": "SymbolicAI/SolveursSMT/Z3/Z3-10-Cryptarithmetic-CSharp.ipynb",
           "title": "10. Cryptarithmes (SEND + MORE = MONEY) — jumeau C#",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -510,7 +510,7 @@
           }
         },
         {
-          "path": "SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb",
+          "path": "SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-01-Intro-CSharp.ipynb",
           "title": "LINQ to Z3 - Résolution de Contraintes Déclarative",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -523,7 +523,7 @@
           }
         },
         {
-          "path": "SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb",
+          "path": "SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-02-Sudoku-Theorem-vs-Array-CSharp.ipynb",
           "title": "Sudoku : Théorème Explicite vs Modèle Implicite par Arrays",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",
@@ -536,7 +536,7 @@
           }
         },
         {
-          "path": "SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
+          "path": "SymbolicAI/SolveursSMT/Z3-Linq2Z3/Linq2Z3-11-Job-Shop-Scheduling-CSharp.ipynb",
           "title": "Notebook 11 — Ordonnancement d'atelier (Job Shop Scheduling) avec Z3.Linq",
           "duration_minutes": 45,
           "kernel": ".NET (C#)",

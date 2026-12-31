@@ -97,7 +97,7 @@ def test_le_pool_du_depot_est_coherent() -> None:
     ("Search/Part5-Frontieres/X-CSharp.ipynb", 5),
     ("GameTheory/GameTheory-04-NashEquilibrium-CSharp.ipynb", 3),
     ("GameTheory/SocialChoice/ChoixSocial-01-CSharp.ipynb", 3),
-    ("SymbolicAI/SMT/SMT-01-CSharp.ipynb", 4),
+    ("SymbolicAI/SolveursSMT/SMT-01-CSharp.ipynb", 4),
     ("SymbolicAI/Tweety/Tweety-01-CSharp.ipynb", 4),
     ("ML/DataScienceWithAgents/02-ML-Cours/X-CSharp.ipynb", 6),
     ("ML/ApprentissageParRenforcement/RL-01-X-CSharp.ipynb", 6),

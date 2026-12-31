@@ -246,7 +246,7 @@ def main():
         lines.append("2. **GameTheory/GameTheory-*Csharp** (C548-L2 also used here, scope broader than #6927)")
         lines.append("3. **Search/Part3-Cas-pratiques** (App-7b App-8 — used by Search-series)")
         lines.append("4. **ML.Net** (ML-5-TimeSeries)")
-        lines.append("5. **Sudoku**, **SymbolicAI/SMT/Z3** (lower priority)")
+        lines.append("5. **Sudoku**, **SymbolicAI/SolveursSMT/Z3** (lower priority)")
         lines.append("")
         lines.append("## Reference")
         lines.append("")

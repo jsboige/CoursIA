@@ -996,13 +996,13 @@ _site/
 _freeze/
 
 # Meal-planner corpus (Z3-Linq2Z3 series) — regenerable data, downloaded on demand
-# by SMT/Z3-Linq2Z3/download_meal_data.py (Ciqual ANSES 2025 + RecipeML archive.org
+# by SolveursSMT/Z3-Linq2Z3/download_meal_data.py (Ciqual ANSES 2025 + RecipeML archive.org
 # ~11k recettes + fork recipes). ~93 MB / 5500+ XML files. The notebooks + script
 # already document data/meals/ as gitignored ("il est regenere"), but the rule was
 # missing, so the corpus surfaced as 5500+ untracked files in the IDE. The `**`
 # covers both the canonical target (Z3-Linq2Z3/data/meals/) and the stale wrong-CWD
-# location (Z3/data/meals/, from the old Z3/ series name before the Z3-API/Z3-Linq2Z3
-# split). Delete the stale Z3/data/ copy locally; it is orphaned (no notebook reads it there).
+# location (SMT/Z3/data/meals/, from the series name before the Z3-API/Z3-Linq2Z3 split,
+# itself renamed SolveursSMT/Z3 and SolveursSMT/Z3-Linq2Z3 by #32231). Delete the stale Z3/data/ copy locally; it is orphaned (no notebook reads it there).
 # EXCEPTION (#8901) : le cache derive data/meals/mealplan_cache.json (~205 Ko) est EPIINGLE
 # (derive stable consommee par 07/08/09 + port Python 16b/16c/16d) pour stopper la derive de
 # millesime. Le brut volumineux reste ignore ; seul le cache est tracke (cf Z3-Linq2Z3/.gitignore).
@@ -1010,11 +1010,11 @@ _freeze/
 # le vestige SMT/Z3/data/meals/ (ancien nom de serie, vintage 270 Ko 2026-07-02) en ?? sur les
 # machines qui le portent -> risque de committer le mauvais millesime que #8905 a deplace (#8901).
 # L'ignore (ligne du dessus) reste large pour couvrir les autres fichiers du vestige stale.
-MyIA.AI.Notebooks/SymbolicAI/SMT/**/data/meals/*
-!MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/data/meals/mealplan_cache.json
-# EXCEPTION (#1206) : pin Python mirror du pin C# — le cache derive de Z3-API/16b est egalement
+MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/**/data/meals/*
+!MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3-Linq2Z3/data/meals/mealplan_cache.json
+# EXCEPTION (#1206) : pin Python mirror du pin C# — le cache derive de Z3-16b est egalement
 # EPINGLE pour la meme raison (millesime stable consomme par 16c/16d/16e, re-exec autonome).
-!MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/data/meals/mealplan_cache.json
+!MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/data/meals/mealplan_cache.json
 
 # PR body scratchpad (root-level) — #9535 item 2
 # A PR body is a scratchpad composed outside the worktree (gh pr create --body-file),

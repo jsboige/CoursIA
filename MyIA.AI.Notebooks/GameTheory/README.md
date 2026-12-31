@@ -699,7 +699,7 @@ Les anciens lakes autonomes du choix social, des jeux coopératifs, du mariage s
 | Apprentissage multi-agent (NFSP, PSRO) | [RL](../ML/ApprentissageParRenforcement/README.md) | Stratégies d'équilibre apprises par interaction plutôt que calculées |
 | Arbres de jeu, induction arrière, minimax | [Search](../Search/README.md) | Même structure d'arbre, du minimax à MCTS |
 | Mécanismes VCG, appariement de Gale-Shapley | [SymbolicAI/SmartContracts](../SymbolicAI/SmartContracts/README.md) | La conception de mécanismes se prolonge en gouvernance on-chain |
-| Encodage SAT/Z3 d'Arrow | [SymbolicAI/SMT](../SymbolicAI/SMT/README.md) | Même solveur Z3 |
+| Encodage SAT/Z3 d'Arrow | [SymbolicAI/SolveursSMT](../SymbolicAI/SolveursSMT/README.md) | Même solveur Z3 |
 
 ### Organisation du dossier
 

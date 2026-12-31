@@ -44,9 +44,9 @@
 # compare le côté Rust à une référence déclarée ici — la comparaison à trois
 # côtés est portée par l'organe de parité des jumeaux, pas par celui-ci.
 - name: "Z3-13-UnsatCores"
-  family: "SymbolicAI/SMT/Z3-API"
-  python: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Python.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/Z3-13-UnsatCores-Rust.ipynb
+  family: "SymbolicAI/SolveursSMT/Z3"
+  python: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-13-UnsatCores-Python.ipynb
+  rust: MyIA.AI.Notebooks/SymbolicAI/SolveursSMT/Z3/Z3-13-UnsatCores-Rust.ipynb
   measures:
     - id: verdict_contradiction
       description: "Verdict du système contradictoire ' a->b, a, !b ' — unsat des deux côtés"

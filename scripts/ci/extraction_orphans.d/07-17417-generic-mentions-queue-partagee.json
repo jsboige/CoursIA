@@ -116,7 +116,7 @@
       "tokens": [
         "gateway/requirements.txt"
       ],
-      "reason": "#17417 geste A : le deplacement de RL/ sous ML/ApprentissageParRenforcement retire RL/gateway/requirements.txt et RL/gateway/README.md, dont la queue `gateway/...` est aussi portee par des mentions generiques : - series-environment.md cite `gateway/requirements.txt` de SymbolicAI/SMT ; - naming_canon_exceptions.json cite GameTheory/gateway/README.md dans sa note."
+      "reason": "#17417 geste A : le deplacement de RL/ sous ML/ApprentissageParRenforcement retire RL/gateway/requirements.txt et RL/gateway/README.md, dont la queue `gateway/...` est aussi portee par des mentions generiques : - series-environment.md cite `gateway/requirements.txt` de SymbolicAI/SolveursSMT ; - naming_canon_exceptions.json cite GameTheory/gateway/README.md dans sa note."
     },
     {
       "consumer": "scripts/notebook_tools/naming_canon_exceptions.json",

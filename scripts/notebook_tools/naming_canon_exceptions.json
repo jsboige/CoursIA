@@ -71,7 +71,7 @@
     },
     {
       "path_glob": "MyIA.AI.Notebooks/*/gateway/*",
-      "note": "Carnets de SERVICE Kernel Gateway (Epic #19571) : le nom est IMPOSÉ par le contrat REST du endpoint porté (ex. GameTheory/gateway : openspiel-cfr-service.ipynb ↔ POST /gametheory/cfr, README.md:13 et :45). Les README des dossiers gateway déclarent que le carnet pédagogique n'est pas modifié (GameTheory/gateway/README.md:8-9 : « ce dossier ajoute un carnet de service à côté ») — renommer casserait le lien carnet/service. Couvre openspiel-cfr-service (GameTheory), hmm-viterbi-service (NLP), mdp-policy-iteration-service et mdp-value-iteration-service (RL) ; les dossiers gateway de Probas/Infer et SymbolicAI/SMT/Z3-API ne portent pas de carnet (glob sans effet là)."
+      "note": "Carnets de SERVICE Kernel Gateway (Epic #19571) : le nom est IMPOSÉ par le contrat REST du endpoint porté (ex. GameTheory/gateway : openspiel-cfr-service.ipynb ↔ POST /gametheory/cfr, README.md:13 et :45). Les README des dossiers gateway déclarent que le carnet pédagogique n'est pas modifié (GameTheory/gateway/README.md:8-9 : « ce dossier ajoute un carnet de service à côté ») — renommer casserait le lien carnet/service. Couvre openspiel-cfr-service (GameTheory), hmm-viterbi-service (NLP), mdp-policy-iteration-service et mdp-value-iteration-service (RL) ; les dossiers gateway de Probas/Infer et SymbolicAI/SolveursSMT/Z3 ne portent pas de carnet (glob sans effet là)."
     },
     {
       "path_glob": "scripts/notebook_tools/verify_runtime_smoke.ipynb",

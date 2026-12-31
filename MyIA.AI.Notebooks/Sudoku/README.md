@@ -296,7 +296,7 @@ L'inventaire des modules et des toolchains figure dans [LEAN_INVENTORY.md](LEAN_
 ### Prolonger le problème commun
 
 - La propagation de 06–07 ouvre sur [Search/Part2-CSP](../Search/Part2-CSP/README.md), où variables, domaines et contraintes s'appliquent à d'autres problèmes.
-- L'encodage Z3 de 12 prépare la [série SMT](../SymbolicAI/SMT/README.md), qui utilise la satisfiabilité pour explorer et vérifier d'autres modèles.
+- L'encodage Z3 de 12 prépare la [série SMT](../SymbolicAI/SolveursSMT/README.md), qui utilise la satisfiabilité pour explorer et vérifier d'autres modèles.
 - Le palier 15 donne un point de départ vers [Probas/Infer](../Probas/Infer/README.md) pour approfondir la modélisation et l'inférence probabilistes.
 
 Une application possible est de reprendre le benchmark 18 avec un solveur hybride : utiliser un réseau pour proposer un ordre de variables, puis une recherche sous contraintes pour contrôler les solutions.
