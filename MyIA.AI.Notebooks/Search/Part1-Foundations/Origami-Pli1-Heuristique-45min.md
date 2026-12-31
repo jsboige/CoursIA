@@ -18,7 +18,7 @@ Conserve tes réponses : le contrôle des acquis (fin de fiche) y reviendra.
 |---|---:|---|---|
 | 1 | 10 min | [Search-02-Uninformed-Python.ipynb](Search-02-Uninformed-Python.ipynb) | La recherche sans heuristique : BFS minimise le nombre d'étapes ; Dijkstra minimise le coût lorsque les arcs sont pondérés positivement. |
 | 2 | 13 min | [Search-03-Informed-Python.ipynb](Search-03-Informed-Python.ipynb) | L'heuristique admissible (Manhattan) guide A* tout en conservant la garantie d'optimalité sous les conditions du carnet. |
-| 3 | 20 min | [Search-03d-WeightedAstar-Python.ipynb](Search-03d-WeightedAstar-Python.ipynb) | Le compromis mesuré : le poids `W` de l'heuristique achète de la vitesse contre la garantie. C'est le cœur de la question du pli. |
+| 3 | 20 min | [Search-03d — WeightedAstar](InformedSearch/Search-03d-WeightedAstar-Python.ipynb) | Le compromis mesuré : le poids `W` de l'heuristique achète de la vitesse contre la garantie. C'est le cœur de la question du pli. |
 
 Tu peux sauter le carnet 2 si tu sais déjà ce qu'est une heuristique admissible : le carnet 3 suppose la notion, pas la démarche.
 
@@ -33,7 +33,7 @@ Sur la grille 25×25 de graine 42 du carnet 3 (coûts contrastés : route 1, her
 | Weighted A\* (`W = 3`) | 89 | 57 | coût ≤ 3 × optimal |
 | Greedy (`f = h`, `g` ignoré) | **143** (1,83 × optimal) | 60 | aucune borne |
 
-Source : `Search-03d-WeightedAstar-Python.ipynb`, cellule `aa008f41` (repères A\* / Greedy) et cellule `02135c13` (balayage de `W`).
+Source : `InformedSearch/Search-03d-WeightedAstar-Python.ipynb`, cellule `aa008f41` (repères A\* / Greedy) et cellule `02135c13` (balayage de `W`).
 
 Le compteur affiché comme « nœuds développés » dans le carnet compte les extractions de la file, y compris d'éventuelles ré-extractions d'un même état : ce n'est pas nécessairement un nombre d'états distincts. `W = 2` divise les extractions par presque 6 **sans perdre l'optimalité sur cette instance** ; `W = 3` en effectue encore moins mais augmente le coût de 11. Greedy donne ici le chemin le plus coûteux du tableau : foncer vers le but ne dit rien du prix du trajet. Ces comptes ne mesurent pas le temps d'exécution.
 
@@ -55,6 +55,6 @@ Si tu n'as que 22 minutes : carnet 2 en diagonale (section heuristique admissibl
 
 ## Suite
 
-- La preuve formelle d'optimalité : [Search-03e-AStar-Optimality-Lean-Python.ipynb](Search-03e-AStar-Optimality-Lean-Python.ipynb).
+- La preuve formelle d'optimalité : [Search-03e — optimalité d'A*](InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb).
 - Le TP enseignant de 90 minutes (même question, production différente) : tranche suivante de #34970.
 - La version guidée par IA de cette fiche : Epic Origami #32596.

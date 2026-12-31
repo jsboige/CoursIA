@@ -1,0 +1,14 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: f358929fdbf98a829f0fde5e2bf056e81a2b817d
+csharp_sha: 96418752317149b476d37501e2dff895c10a9b37
+content_python_sha: aa330aa18383e157c9b9165b9150013e2f6c20209c8cf523d856622c737d0277
+content_csharp_sha: 354b85d13c47bc488ed7a7c6feb9951cf49ecda98e255a1201bb421e1c17e409
+rust_sha: 6365ef536ad7aef22bb9b67bb1f881765931605f
+content_rust_sha: 4e4da35623c8d4c1bdfde7682b3d898cad61948b531a07b6b19882a54c8356e9
+reason: 'Relecture de la serie 7 : la cellule 9 du cote Rust parlait de deux tirages
+  « en argsort », la cellule 18 donnait pour indice une liste en comprehension, le
+  commentaire de la cellule 21 ecrivait une affectation de couple Python. Aucune des
+  486 pages Rust de main ne porte ces formes. La cellule 21 est une cellule de code
+  (une ligne de commentaire) : page rejouee, 8 cellules sans erreur, sorties identiques.'
+audit_kind: manual

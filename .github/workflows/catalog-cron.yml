@@ -460,6 +460,7 @@ jobs:
             CURRICULUM.generated.ttl docs/archive/reference/HEALTH_DASHBOARD.md \
             _quarto.yml translations/translation_golden_set.json \
             docs/curriculum/manifeste-dependances.json \
+            docs/curriculum/manifeste-dependances.md \
             docker-configurations/notebook-runner/requirements-learning.txt \
             docker-configurations/notebook-runner/requirements-learning.lock.txt
           # Stage the 5 generated curriculum (parcours) pages if they drifted.

@@ -1,0 +1,14 @@
+date: '2026-12-28'
+by: myia-po-2027:CoursIA-2
+python_sha: 09409379e3cda7747c55c31957a6f397203f7198
+csharp_sha: 073ccb43b665ffbedc02149dd50a634d1c462927
+content_python_sha: 351e5785c2bb07fb1a1ab7a4efae918720877a5df69a2241a10de7176bd5793e
+content_csharp_sha: e48572f941318239a34e6294220ca444c8ec84ee9200ffca08bf2d11ae96aa45
+rust_sha: 705ba24035e2f95f125ee8d4589c88818c0ce286
+content_rust_sha: 50234aff606a19ba270f17bf3501ad8e02c5c033d21c1ffd10c746a900244bd4
+reason: 'Relecture MCP des trois jumeaux (Python 42 cellules, C# 28, Rust 44) : seul
+  le cote Rust est edite — cellule de travail 41 (ex. 2) et stubs 42 (ex. 1, 3, 4)
+  et libelle « Ou travailler » corrige avec accent. Les enonces Python sont en cellule
+  37, travaux en 38 (ex. 2) et 39 (ex. 1, 3, 4) ; les cellules C# 21-23 traitent d''autres
+  taches, asymetrie preexistante. Aucune cellule de code ni sortie existante modifiee.'
+audit_kind: manual

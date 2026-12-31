@@ -37,8 +37,8 @@ notebook, path relatif casse, cross-family sans override de cwd) emet
 silencieusement un output vide -> l'objectif explicite de la PR « render on
 GitHub/nbviewer » est non atteint. Les 21 PRs soeurs du rollout #6927 sont a risque.
 
-Ce que l'outil DETECTE (DETERMINISTE, zero faux-positif)
--------------------------------------------------------
+Ce que l'outil DETECTE (DETERMINISTE)
+------------------------------------
 Pour chaque cellule **code** d'un notebook, flagge si les 3 conditions sont
 vraies SIMULTANEMENT :
 
@@ -49,18 +49,35 @@ vraies SIMULTANEMENT :
      `error` (probleme different, attrape par H.1) ; une cellule qui print a un
      output `stream`. Ici on cible le cas precis ou l'execution reussit
      (`execution_count` set) mais n'emet AUCUN output.
-  3. **La source contient un pattern de DISPLAY de chart** -- la cellule a
-     l'intention declaree de produire un graphique :
+  3. **La cellule AFFICHE un chart SVG, ou le CONSTRUIT pour l'afficher** --
+     elle a l'intention declaree de produire un graphique :
        - `display(SvgChartHelper.`  (canon helper #6942)
        - `display(HTML(`            (wrapper HTML inline, ex GT-3 #6961)
-       - `ScatterSvg` / `PlotSvg` / `BuildScatterSvg` (builders inline,
-         ex Infer-17 #6946, MGS-15 #6960)
+       - une **construction** (`new PlotSvg(...)`) ou un **appel**
+         (`BuildScatterSvg(...)`, `ScatterSvg(...)`) d'un builder SVG inline
+         (ex Infer-16 #6946, MGS-15 #6960) ;
+       - un `display(...)` dans une cellule qui **mentionne** un builder SVG.
 
      La combinaison (display-intention + execution reussie + zero output) est la
-     **signature exacte** du blanc-sur-GitHub. **Zero faux-positif** : aucune
-     cellule legitime n'ecrit `display(SvgChartHelper.Bar(...))` (ou un builder
-     SVG) en attendant un output vide -- une cellule qui construit un chart
-     sans l'afficher ne contient pas ces patterns de display.
+     **signature exacte** du blanc-sur-GitHub.
+
+Pourquoi « affiche ou construit », et PAS « mentionne »
+-------------------------------------------------------
+Mentionner un builder SVG ne prouve **aucune** intention d'affichage. Une
+cellule de preambule C# fait exactement cela (PR #35657, cell 4) :
+
+    record PlotSvg(string Content);
+    Formatter.Register<PlotSvg>((v, w) => w.Write(v.Content), "text/html");
+    Formatter.SetPreferredMimeTypesFor(typeof(PlotSvg), "image/svg+xml");
+
+Elle **declare** un type, l'**enregistre** dans le formatter et n'affiche
+RIEN : le pattern « nom nu » la flaggait a tort (faux positif). La regle
+appliquee distingue la **declaration** d'un type (mot-cle de type devant le
+nom : `record`, `string`, ...) de la **construction** (`new PlotSvg(...)`) et de
+l'**appel** (`BuildScatterSvg(...)`) -- seuls ces deux-la prouvent une
+intention d'affichage. Un cast (`((PlotSvg)obj).Markup`) ou une inscription de
+formatter (`Formatter.Register<PlotSvg>(...)`) ne comptent pas non plus : le
+nom n'y est ni construit ni appele.
 
 Ce qu'il NE corrige PAS
 -----------------------
@@ -130,16 +147,161 @@ from pathlib import Path
 
 # Pattern de DISPLAY de chart : la cellule a l'intention declaree de produire
 # un graphique SVG inline (canon helper #6942, wrapper HTML inline, ou builders
-# ScatterSvg/PlotSvg/BuildScatterSvg utilises par Infer-17/MGS-15). Zero-FP :
-# aucun code legitime n'ecrit ces constructs sans en attendre un output.
-_CHART_DISPLAY_RE = re.compile(
-    r"display\s*\(\s*SvgChartHelper\."  # canon: display(SvgChartHelper.Bar(...))
-    r"|display\s*\(\s*HTML\s*\("         # wrapper HTML inline (display(HTML(...)))
-    r"|ScatterSvg"                        # builder inline (Infer-17 #6946)
-    r"|PlotSvg"                           # builder inline (GT-3 #6961)
-    r"|BuildScatterSvg",                  # builder inline (MGS-15 #6960)
+# ScatterSvg/PlotSvg/BuildScatterSvg utilises par Infer-16/MGS-15).
+#
+# Le point dur : un builder SVG **mentionne** ne vaut pas intention d'affichage.
+# Seuls la CONSTRUCTION (`new PlotSvg(...)`) et l'APPEL (`BuildScatterSvg(...)`)
+# la prouvent -- une DECLARATION de type (`record PlotSvg(string Content);`),
+# une inscription de formatter (`Formatter.Register<PlotSvg>(...)`) ou un cast
+# (`((PlotSvg)obj).Markup`) n'affichent rien (faux positif #35657).
+
+_SVG_BUILDER_NAMES = ("PlotSvg", "ScatterSvg", "BuildScatterSvg")
+
+# Recherche d'un builder SVG : meme reconnaissance de NOM que l'ancien pattern
+# « nom nu » (sous-chaine, sans frontiere de mot) -- le depot porte des
+# variantes (`PlotSvgFiabilite`, `ScatterSvgFiabilite`, ...) qui doivent rester
+# couvertes. C'est la detection DECLARATION/CONSTRUCTION/APPEL qui decide
+# ensuite, pas le nom.
+_BUILDER_RE = re.compile(
+    "|".join(_SVG_BUILDER_NAMES),
     re.IGNORECASE,
 )
+
+# Appel d'affichage : `display(...)`, `Display(...)`, `DisplayAs(...)`.
+_DISPLAY_CALL_RE = re.compile(r"\b(?:display|displayas)\s*\(", re.IGNORECASE)
+
+# Mots-cles C# qui introduisent un TYPE : places devant un nom de builder, ils
+# signifient DECLARATION (ni construction, ni appel).
+_TYPE_KEYWORDS = frozenset({
+    "bool", "byte", "char", "class", "decimal", "delegate", "double", "dynamic",
+    "enum", "float", "interface", "int", "long", "object", "record", "short",
+    "string", "struct", "task", "valuetask", "var", "void",
+})
+
+# Dernier mot d'un fragment de source (vide si le fragment ne finit pas par un mot).
+_LAST_WORD_RE = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*$")
+
+
+def _neutralize(src: str) -> str:
+    """Remplace commentaires et litteraux de chaine par des espaces.
+
+    La longueur est conservee (offsets preserves) : le code restant ne contient
+    plus ni commentaire ni contenu de chaine, donc ni `display(` ecrit dans un
+    commentaire, ni `PlotSvg(` ecrit dans une chaine de texte.
+
+    Les deux langages du depot sont couverts : C# (commentaires `//` et
+    `/* */`, chaines "..." et '...') et Python (commentaire `#`, chaines
+    triple-quotes). Une apostrophe non fermee s'arrete a la fin de ligne
+    (elle ouvre souvent un commentaire francais : `// l'image`) au lieu
+    d'avaler le reste de la cellule.
+    """
+    out = list(src)
+
+    def _blank(debut: int, fin: int) -> None:
+        for k in range(debut, min(fin, n)):
+            if src[k] != "\n":
+                out[k] = " "
+
+    i, n = 0, len(src)
+    while i < n:
+        ch = src[i]
+        if ch == "/" and src.startswith("//", i):          # commentaire de ligne C#
+            j = src.find("\n", i)
+            j = n if j == -1 else j
+            _blank(i, j)
+            i = j
+        elif ch == "#":                                    # commentaire de ligne Python
+            j = src.find("\n", i)
+            j = n if j == -1 else j
+            _blank(i, j)
+            i = j
+        elif ch == "/" and src.startswith("/*", i):        # commentaire de bloc C#
+            j = src.find("*/", i + 2)
+            j = n if j == -1 else j + 2
+            _blank(i, j)
+            i = j
+        elif src.startswith('"""', i) or src.startswith("'''", i):   # chaine triple
+            delim = src[i:i + 3]
+            j = src.find(delim, i + 3)
+            j = n if j == -1 else j + 3
+            _blank(i, j)
+            i = j
+        elif ch == '"' or ch == "'":                       # chaine simple / caractere
+            j = i + 1
+            while j < n:
+                if src[j] == "\\":
+                    j += 2
+                    continue
+                if src[j] == ch:
+                    j += 1
+                    break
+                if src[j] == "\n" and ch == "'":
+                    break                                  # apostrophe non fermee
+                j += 1
+            _blank(i, j)
+            i = j
+        else:
+            i += 1
+    return "".join(out)
+
+
+def _last_word(text: str) -> str:
+    """Dernier mot d'un fragment de source ("" si le fragment n'en finit pas par un)."""
+    m = _LAST_WORD_RE.search(text)
+    return m.group(1) if m else ""
+
+
+def _is_declaration(prev_word: str, prev_char: str) -> bool:
+    """True si l'occurrence est une DECLARATION de type, pas une construction/appel."""
+    if not prev_word:
+        return False
+    if prev_word.lower() in _TYPE_KEYWORDS:
+        return True
+    if prev_char == ".":
+        return False  # appel de membre : Type.Method(...)
+    return prev_word[0].isupper()  # type personnalise : MyType Builder(...)
+
+
+def _builder_construction(code: str) -> str:
+    """Nom du builder SVG CONSTRUIT ou APPELE dans `code` ("" sinon).
+
+    Une occurrence est retenue si elle est :
+      - une construction : precedee du mot-cle `new` (`new PlotSvg(...)`) ;
+      - un appel : le nom est suivi de `(` ET n'est pas une declaration.
+    """
+    for m in _BUILDER_RE.finditer(code):
+        name = m.group(0)
+        start, end = m.span()
+        before = code[:start].rstrip()
+        prev_word = _last_word(before)
+        if prev_word.lower() == "new":
+            return name
+        if not code[end:].lstrip().startswith("("):
+            continue  # type mentionne mais ni construit ni appele
+        if _is_declaration(prev_word, before[-1:] or " "):
+            continue
+        return name
+    return ""
+
+
+def _chart_display_intent(src: str) -> str | None:
+    """Pattern d'affichage de chart detecte dans la cellule (None sinon).
+
+    Renvoie le nom lisible du pattern (pour le rapport) ou None si la cellule
+    n'a pas d'intention declaree d'afficher un chart SVG.
+    """
+    code = _neutralize(src)
+    if re.search(r"display\s*\(\s*SvgChartHelper\.", code, re.IGNORECASE):
+        return "display(SvgChartHelper.<chart>)"
+    if re.search(r"display\s*\(\s*HTML\s*\(", code, re.IGNORECASE):
+        return "display(HTML(<svg>))"
+    builder = _builder_construction(code)
+    if builder:
+        return f"{builder} builder"
+    if _DISPLAY_CALL_RE.search(code) and _BUILDER_RE.search(src):
+        # display(...) dans une cellule qui parle d'un builder SVG.
+        return "display(<chart SVG>)"
+    return None
 
 # Un bloc <svg ...> dans un output (preuve qu'un chart a bien ete emis).
 _SVG_RE = re.compile(r"<svg\b", re.IGNORECASE)
@@ -170,10 +332,11 @@ def _output_has_svg(outputs: list) -> bool:
 def detect_cell(cell: dict) -> bool:
     """True si la cellule code porte le signature blanc-sur-GitHub.
 
-    3 conditions co-necessaires (zero-FP) :
+    3 conditions co-necessaires :
       1. execution_count non-null (cellule rellement executee)
       2. outputs == [] (strictement vide -- pas d'erreur, pas de stream)
-      3. source contient un pattern display(chart) (intention declaree)
+      3. la cellule AFFICHE un chart SVG, ou le CONSTRUIT pour l'afficher
+         (intention declaree -- voir `_chart_display_intent`)
     """
     if cell.get("cell_type") != "code":
         return False
@@ -184,7 +347,7 @@ def detect_cell(cell: dict) -> bool:
         return False
     if _output_has_svg(outputs):  # defensive (vide -> toujours False)
         return False
-    return bool(_CHART_DISPLAY_RE.search(_cell_source(cell)))
+    return _chart_display_intent(_cell_source(cell)) is not None
 
 
 def detect_cell_detail(cell: dict) -> dict | None:
@@ -199,19 +362,8 @@ def detect_cell_detail(cell: dict) -> dict | None:
 
 
 def _matched_pattern(src: str) -> str:
-    """Human-readable name of the first chart-display pattern matched."""
-    s = src
-    if re.search(r"display\s*\(\s*SvgChartHelper\.", s, re.IGNORECASE):
-        return "display(SvgChartHelper.<chart>)"
-    if re.search(r"display\s*\(\s*HTML\s*\(", s, re.IGNORECASE):
-        return "display(HTML(<svg>))"
-    if re.search(r"ScatterSvg", s, re.IGNORECASE):
-        return "ScatterSvg builder"
-    if re.search(r"PlotSvg", s, re.IGNORECASE):
-        return "PlotSvg builder"
-    if re.search(r"BuildScatterSvg", s, re.IGNORECASE):
-        return "BuildScatterSvg builder"
-    return "chart-display"
+    """Human-readable name of the chart-display pattern matched."""
+    return _chart_display_intent(src) or "chart-display"
 
 
 def scan_notebook(path: Path) -> dict:

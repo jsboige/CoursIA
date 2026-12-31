@@ -2,10 +2,12 @@
   family: NLP
   python: MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Python.ipynb
   csharp: MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/NLP/NLP-08-Word2Vec-CBOW-SkipGram-Rust.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
-  bridge_verdict_reason: "Les deux versions implémentent les calculs pédagogiques from scratch ; aucune bibliothèque de modèle externe n'est invoquée par la source."
+  bridge_verdict_reason: "Les versions Python et C# implémentent les calculs pédagogiques from scratch ; aucune bibliothèque de modèle externe n'est invoquée par la source. Côté Rust (evcxr) : crates myia_nb."
   known_differences:
     - "Python emploie NumPy et Matplotlib ; C# utilise MathNet pour le tirage normal et BCL pour les gradients, avec un graphique SVG statique."
     - "Les générateurs aléatoires diffèrent, donc les pertes et voisinages observés ne sont pas identiques."
     - "Tranche d'accents #16638 (01/12) : les carnets Python et C# ont ete retouches cote par cote sur les accents du markdown seul ; aucun ecart de contenu introduit."
+    - "2026-12-29 (myia-ai-01:vllm, harnais nb_coder) : côté Rust ajouté, NLP-08-Word2Vec-CBOW-SkipGram-Rust.ipynb, 38 cellules dont 14 de code, toutes exécutées sous evcxr sans erreur. figures : matplotlib côté Python, SVG écrit à la main côté Rust (cellules 17). bibliothèques Python remplacées par un calcul en bibliothèque standard Rust : matplotlib, numpy. conformité : 29 mesure(s) dans rust_conformance.d/nlp-08-word2vec-cbow-skipgram.yaml. écarts et cellules non mesurées : c17: figure côté Python, 1 ligne(s) de son texte mesurée(s) ; c9_text : valeur non comparée, déclarée par la spec (#35257, Tolerances, cellule 9) : lignes 2 et 3 et 4 et 5 et 8 et 9 et 10 et 11 : un seul nombre peut différer, déclaré ici -- 12 morceaux mesurés ; c25_text : valeur non comparée, déclarée par la spec (#35257, Tolerances, cellule 25) : ligne 3 : un seul nombre peut différer, déclaré ici -- 5 morceaux mesurés"

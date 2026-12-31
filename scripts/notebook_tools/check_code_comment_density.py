@@ -47,6 +47,16 @@ Le ratchet (spec point 2), bloquant, borne au diff comme ses freres
     -- c'est le coeur de la demande user (« le CI devrait le rejeter ») ;
   - carnet MODIFIE : rouge si >= 40 lignes de code ET la densite PASSE sous
     5 % (base >= 5 % -> tete < 5 %) ;
+  - APPORT de la PR (les CELLULES AJOUTEES, mesurees a part du stock) :
+    rouge si l'apport a >= 40 lignes de code ET sa densite est < 5 %. Une
+    PR qui ajoute 45 lignes de code sans commentaire est donc rouge meme
+    dans un carnet propre, et meme quand le carnet porte une dette
+    heritee -- sans cette regle, l'apport invisible d'un carnet propre
+    passait, et celui d'un carnet endette ne rougissait pas non plus
+    (ALREADY_BELOW, advisory). L'apport est identifie par l'ID des
+    cellules (nbformat 4.5) : une cellule MODIFIEE garde son id et n'est
+    donc pas un apport ; sans id, l'alignement des sources distingue
+    l'insertion d'une modification ;
   - le stock de main n'est JAMAIS juge par le gate : un carnet deja sous le
     seuil a la base qui y reste est signale ADVISORY (ALREADY_BELOW), pas
     rouge -- c'est la dette du plan de remediation (§I de #26782), pas celle
@@ -132,6 +142,7 @@ MIN_CODE_LINES = comment_density_classify.MIN_CODE_LINES
 classify_python = comment_density_classify.classify_python
 classify_csharp = comment_density_classify.classify_csharp
 verdict = comment_density_classify.verdict
+added_cells = comment_density_classify.added_cells
 
 # Seuils de l'axe lisibilite (spec #26782, point 3) : ils restent ici, ils ne
 # servent qu'aux statistiques de l'organe.
@@ -415,6 +426,29 @@ def read_notebook_at(ref, path, cwd=None):
         return None
 
 
+# ---------------------------------------------------------------------------
+# L'APPORT de la PR : les cellules AJOUTEES, pas le stock du carnet.
+# ---------------------------------------------------------------------------
+
+
+def added_stats(base_nb: dict | None, head_nb: dict) -> dict | None:
+    """Mesure des cellules ajoutees : lignes de code, commentaires, densite.
+
+    ``None`` quand la PR n'ajoute aucune cellule : il n'y a alors rien a
+    juger sur l'apport, et les regles du carnet entier s'appliquent seules.
+    """
+    cells = added_cells(base_nb, head_nb)
+    if not cells:
+        return None
+    sous = {"cells": cells,
+            "metadata": head_nb.get("metadata") or {},
+            "nbformat": 4, "nbformat_minor": 5}
+    stats = notebook_stats(sous)
+    if not stats["code_lines"]:
+        return None
+    return {k: stats[k] for k in ("code_lines", "comment_lines", "density")}
+
+
 def compare(base_ref, head_ref, paths, cwd=None):
     rows = []
     for entry in paths:
@@ -468,10 +502,18 @@ def compare(base_ref, head_ref, paths, cwd=None):
                     "measured_languages": sorted(base_stats["per_language"]),
                     "unknown_language_cells": unknown,
                 }
-        v = verdict(base_stats, head_stats, base_remeasure)
+        # L'APPORT : les cellules ajoutees par la PR, mesurees a part du
+        # stock. Un carnet AJOUTE n'a pas de base : son apport est le
+        # carnet lui-meme, et le message « carnet ajoute sous le seuil »
+        # reste le plus juste.
+        ajout = added_stats(base_nb, head_nb) if base_nb is not None else None
+        v = verdict(base_stats, head_stats, base_remeasure, ajout)
         rows.append({
             "notebook": path,
             "added": base_nb is None,
+            # Mesure de l'apport (cellules ajoutees) : publiee comme la
+            # densite de la tete, elle aussi.
+            "added_cells": ajout,
             "base": ({k: base_stats[k] for k in
                       ("code_lines", "comment_lines", "density")}
                      if base_stats else None),
@@ -631,6 +673,39 @@ def self_test() -> int:
     check("dette heritee sous le seuil -> ALREADY_BELOW (advisory)",
           verdict(base_below, head_below)["verdict"] == "ALREADY_BELOW")
 
+    # --- Les cellules AJOUTEES sont jugees pour elles-memes -------------
+    kv = {"kernelspec": {"name": "python3", "display_name": "python3"}}
+    base_cells = [{"cell_type": "code", "execution_count": 1, "metadata": {},
+                   "outputs": [], "id": "c0",
+                   "source": PY_45_UNCOMMENTED.splitlines(True)}]
+    sans_comment = {"cell_type": "code", "execution_count": 1, "metadata": {},
+                    "outputs": [], "id": "c1",
+                    "source": ("\n".join(f"w{i} = {i} * 3" for i in range(45))
+                               + "\n").splitlines(True)}
+    avec_comment = {"cell_type": "code", "execution_count": 1, "metadata": {},
+                    "outputs": [], "id": "c2",
+                    "source": ("\n".join([f"# etape {i} : produit" for i in range(45)]
+                                         + [f"w{i} = {i} * 3" for i in range(45)])
+                               + "\n").splitlines(True)}
+    base_nb = {"cells": base_cells, "metadata": kv,
+               "nbformat": 4, "nbformat_minor": 5}
+    head_nb = {"cells": base_cells + [sans_comment], "metadata": kv,
+               "nbformat": 4, "nbformat_minor": 5}
+    apport = added_stats(base_nb, head_nb)
+    check("apport mesure : la cellule ajoutee seule, pas le stock",
+          apport is not None and apport["code_lines"] == 45
+          and apport["density"] == 0, str(apport))
+    v = verdict(notebook_stats(base_nb), notebook_stats(head_nb), None, apport)
+    check("cellule ajoutee sans commentaire -> RED",
+          v["verdict"] == "RED", str(v))
+    head_ok = {"cells": base_cells + [avec_comment], "metadata": kv,
+               "nbformat": 4, "nbformat_minor": 5}
+    apport_ok = added_stats(base_nb, head_ok)
+    v_ok = verdict(notebook_stats(base_nb), notebook_stats(head_ok), None,
+                   apport_ok)
+    check("cellule ajoutee commentee -> pas rouge sur l'apport",
+          v_ok["verdict"] != "RED", str(v_ok))
+
     # Base sans code mesurable : le motif distingue « la PR l'introduit » d'une
     # remesure IMPOSSIBLE (tete polyglotte, #30625 R1).
     base_none = {"code_lines": 0, "comment_lines": 0, "density": None}
@@ -784,6 +859,12 @@ def main(argv=None) -> int:
                          + str(remeasure.get("reason") or "partielle") + " ; "
                          + str(remeasure.get("unknown_language_cells", "?"))
                          + " cellule(s) sans langue)")
+            apport = r.get("added_cells")
+            if apport:
+                dens_apport = (f"{apport['density']:.1%}"
+                               if apport["density"] is not None else "n/a")
+                line += (f"  -- cellules ajoutees : {apport['code_lines']} "
+                         f"lignes, {dens_apport}")
             if r.get("reason"):
                 line += "  -- " + r["reason"]
             print(line)

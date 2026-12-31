@@ -1,0 +1,13 @@
+date: '2026-12-29'
+by: myia-po-2025:CoursIA
+python_sha: 8585e85e945433a42f1a5c857f4bd65da2453e83
+csharp_sha: b1ad6334971393716f76ec30616389266414ce1d
+content_python_sha: ac48165d9ed87bcfad739a5fc3398a7994b8224911d6dcf7c87d92e0c39593af
+content_csharp_sha: 9b3f66009b290418380176563e65230014e299f01276ddcd2fe9996e6312599e
+reason: 'relecture coordinator #17824 point 5 : etats de croyance T1/T2/T3 decrits
+  par leurs champs mesures, acceptation conditionnelle de A comptee par la cellule
+  de code (7 sur 12 avec C present, 3 sur 7 sans), UtilityFunction localisee dans
+  org.tweetyproject.arg.prob.lotteries, deux cellules de fermeture replacees en fin
+  de carnet ; reexecution complete via le MCP jupyter-papermill ; jumeau C# inchange
+  dans cette PR'
+audit_kind: manual

@@ -1,0 +1,24 @@
+date: '2026-12-30'
+by: myia-po-2025:CoursIA
+python_sha: 4330af6416037d63eb21a97efaabf9dc0d041fad
+csharp_sha: 69312d9a103fd431247252b8dd8aa6f8e4591f34
+content_python_sha: 88d3b220cf388d3033c27ab58ee57d203bde558328a8721e2698c7b1c7e767c7
+content_csharp_sha: 10f9c6389d28a52a0a2fcbe99e5eb1d1dcd5b1363cc65654b3b71ad7c0f0ea02
+rust_sha: d1bcc1ba3718cc439945ef55f49583050950cbcf
+content_rust_sha: 30a2ef09ccc9b677fecf9d4028269329a4a2f1216ad122206606c06584ff5b7b
+reason: 'Relecture manuelle des trois cotes sur le carnet fusionne (branche a jour
+  de origin/main apres update-branch, tete 7369043b2b0ac) : le delta de la PR porte
+  sur une seule cellule markdown du carnet Rust (cellule 14, rs-p2-14) -- symetrie
+  remplacee par isotropie et ajout que l antisymetrie seule n impose pas l uniformite,
+  avec renvoi au jeu biaise de la section suivante (equilibre mesure 0,25 ; 0,50 ;
+  0,25) ; 34 cellules des deux cotes, 0 ajoutee, 0 supprimee, ordre des identifiants
+  preserve, aucune cellule de code ni sortie ni execution_count modifie ; les lectures
+  sont relues contre les sorties mesurees des trois cotes (equilibre uniforme 0.333/0.333/0.333,
+  valeur nulle pour les deux joueurs, 1 equilibre de Nash mixte, jeu biaise a 50 %
+  pour Paper et 25 % pour Rock et Scissors) ; les cotes Python et C# sont celles de
+  main apres #35518 (ancres BOOK_MAPPING, aucune cellule de code ni sortie modifiee)
+  et restent semantiquement d accord avec le cote Rust sur les faits mesures -- l
+  enrichissement du cote Rust est declare au manifeste (known_differences) ; l attestation
+  0031 de la branche est masquee pour les cotes Python et C# par les mouvements de
+  main (#35518).'
+audit_kind: manual

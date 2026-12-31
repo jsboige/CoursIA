@@ -286,6 +286,12 @@ import pool_review_verdicts as review_canon  # noqa: E402
 # « depuis quand le contenu n'a-t-il pas bouge ? » ne divergent jamais.
 import merge_dwell  # noqa: E402
 import session_hygiene  # noqa: E402 -- pid_etat fail-closed, partage avec l'organe de session
+# Les EVENEMENTS de la sentinelle main-red (demande du coordinateur du
+# 30/12) : la pose et la levee de la retenue doivent etre POSTABLES sur le
+# tableau `workspace`. L'organe les ecrit et rend la ligne ; il ne poste
+# rien (aucun script du depot n'ecrit sur un dashboard RooSync -- le canal
+# est le MCP, tenu par les agents). Importe, jamais recopie.
+import sentinelle_evenements  # noqa: E402
 # Le format de l'attestation de build Lean local (#24989) : un seul lecteur,
 # partage avec l'organe qui ecrit l'attestation.
 import lean_build_attestation  # noqa: E402
@@ -319,6 +325,12 @@ import lot_reel  # noqa: E402 -- verdict du lot quand la suite lourde est sautee
 # recopies -- deux listes de signatures divergeraient en silence, et c'est
 # la classe entiere qui redeviendrait invisible a l'un des deux organes.
 import classify_job_deaths as job_deaths  # noqa: E402
+# #25510 (revue ai-01 du 31/12) : le listing des runs du workflow CI repond a
+# la meme question que la lecture d'un check-run par commit, en une lecture
+# par page. Le module ne PREND AUCUN VERDICT : il ecarte les commits dont le
+# verdict ne peut pas etre un verdict de code, et laisse tout le reste a la
+# lecture d today's check-runs.
+import main_red_runs  # noqa: E402
 
 # La couche PURE du VERDICT de disponibilite a la fusion (#26364, tranche T7) :
 # elle recoit du texte et des structures deja lues et rend des structures, sans
@@ -1664,6 +1676,18 @@ MAIN_RED_HOLD_PREFIX = "main-red-sentinel "
 MAIN_RED_HOLD_NUMBER = 0  # identifiant global reserve, jamais un numero de PR
 SCRIPTS_TESTS_CHECK = "Scripts Tests (CPU)"
 
+
+def _est_retenue_de_la_sentinelle(ligne: str) -> bool:
+    """Cette ligne de retenue est-elle celle de la sentinelle `main-red` ?
+
+    Un predicat UNIQUE : les trois chemins qui regardent la retenue (la
+    pose, la levee, la ligne du chemin vert) doivent reconnaitre la meme
+    ligne. Deux predicats divergents feraient poser un evenement de levee
+    sur une retenue qui n'a pas ete levee.
+    """
+    return (ligne or "").strip().startswith(
+        f"{MAIN_RED_HOLD_NUMBER} {MAIN_RED_HOLD_PREFIX}")
+
 #: Borne ECRITE de la remontee dans l'historique de `main` (#24828, revue
 #: ai-01 du 2026-11-10, point 1). On juge le dernier commit qui porte un
 #: VERDICT TERMINE de `Scripts Tests (CPU)` ; au-dela de cette borne, et
@@ -1676,8 +1700,17 @@ SCRIPTS_TESTS_CHECK = "Scripts Tests (CPU)"
 #: (`ea8b84a5a`, vert) : il etait au rang 22, et plus aucune fusion n'etait
 #: possible alors que rien n'etait rouge. La remontee s'arrete au premier
 #: commit juge : hors salve, la borne large ne coute aucun appel de plus.
-#: Elle reste sous 100, la taille d'une page de l'API des commits.
-MAIN_RED_HISTORY_LIMIT = 60
+#:
+#: 60 -> 100 (#25510, revue ai-01 du 2026-12-31) : chaque poussee annule le
+#: run du commit precedent AVANT qu'il ne demarre (concurrence du workflow),
+#: donc la fenetre se remplit de commits dont le check n'existe meme pas. A
+#: 03:00Z, le verdict jugeable etait au 59e commit de 60 : la sentinelle ne
+#: trouvait rien et refusait de demarrer (fail-closed) alors que rien n'etait
+#: rouge. La borne 100 est legerement plus large que la page du listing des
+#: runs (100 runs), donc le listing couvre la fenetre entiere en UNE lecture.
+#: Elle reste la taille d'une page de l'API des commits : au-dela, le listing
+#: ne couvre plus la fenetre et le chemin court s'arrete.
+MAIN_RED_HISTORY_LIMIT = 100
 
 #: Conclusions qui portent un VERDICT DE CODE. Seul `failure` pose la
 #: retenue, `success` la retire. Tout le reste -- `cancelled`,
@@ -2069,6 +2102,18 @@ def refresh_main_red_hold(
 
     La ligne posee par cette sentinelle est la seule que le chemin vert peut
     retirer ; les retenues du coordinateur ne sont jamais touchees.
+
+    7. **Le chemin court ne change pas le verdict, il change son cout**
+       (#25510, revue ai-01 du 2026-12-31). La remontee lit d'abord le
+       LISTING des runs du workflow CI (`actions/workflows/scripts-tests.yml/
+       runs`), une lecture par page : il dit, pour chaque commit, si un run
+       existe et comment il s'est termine. Un commit dont le run a ete
+       annule, ou qui n'a aucun run, ne peut pas porter de verdict de code
+       : il est ecarte SANS lecture de ses check-runs. Tout le reste passe
+       par la lecture d today's check-runs, donc par le chemin deja eprouve.
+       Mesure du 31/12 : la remontee descendait a 59 lectures de check-runs
+       (~200 requetes) pour decouvrir qu'aucun commit de la fenetre ne
+       portait de jambe ; elle en fait 4 avec le listing.
     """
     history = _main_commit_history(runner, gh_env, MAIN_RED_HISTORY_LIMIT)
     if not history:
@@ -2076,10 +2121,22 @@ def refresh_main_red_hold(
             "historique de main vide pour la sentinelle CI ; refus fail-closed"
         )
 
+    # Le listing des runs du workflow CI : UNE lecture pour toute la fenetre.
+    # Il ne PREND AUCUN VERDICT : il ecarte les commits dont le verdict ne
+    # peut pas etre un verdict de code (run annule avant demarrage, check
+    # absent) sans lire leurs check-runs. Un listing illisible rend la
+    # couverture nulle : on retombe alors sur la lecture d today's
+    # check-runs -- plus chere, mais exactement la meme.
+    runs, couvert = main_red_runs.listing(runner, gh_env, history)
+
     judged = None
     skipped = []
     strict_skipped = []
-    for sha in history:
+    for index, sha in enumerate(history):
+        motif = main_red_runs.ecart(sha, index, runs, couvert)
+        if motif is not None:
+            skipped.append((sha, motif))
+            continue
         check = _scripts_tests_check(runner, gh_env, sha, strict_in_progress=True)
         if check is None:
             skipped.append((sha, "check-absent"))
@@ -2121,7 +2178,7 @@ def refresh_main_red_hold(
     sha, check, conclusion, test_name = judged
 
     lines = hold_path.read_text(encoding="utf-8-sig").splitlines() if hold_path.exists() else []
-    owned = [line for line in lines if line.strip().startswith(f"{MAIN_RED_HOLD_NUMBER} {MAIN_RED_HOLD_PREFIX}")]
+    owned = [line for line in lines if _est_retenue_de_la_sentinelle(line)]
     retained = [line for line in lines if line not in owned]
     # Le numero d'issue inscrit par un run precedent est la voie
     # DETERMINISTE de reutilisation : l'index de recherche de GitHub peut
@@ -2144,6 +2201,8 @@ def refresh_main_red_hold(
         tmp_path = hold_path.with_name(hold_path.name + ".tmp")
         tmp_path.write_text("\n".join(updated) + ("\n" if updated else ""), encoding="utf-8")
         tmp_path.replace(hold_path)
+        _enregistrer_evenement_de_sentinelle(hold_path, lines, updated, sha,
+                                             conclusion, test_name, known_issue)
 
     # L'issue canonique du rouge (#26706) : c'est elle que la lane de
     # reparation reclame. Elle est traitee APRES la retenue, qui est deja
@@ -2192,6 +2251,39 @@ def refresh_main_red_hold(
             _record_issue_in_hold(hold_path, numero)
 
 
+def _sha_de_ligne_de_retenue(lines: list[str]) -> str:
+    """Le commit designe par la ligne de retenue de la sentinelle."""
+    for ligne in lines:
+        if _est_retenue_de_la_sentinelle(ligne):
+            match = re.search(r"(?:^|\s)sha=([0-9a-f]{7,40})(?:\s|$)", ligne)
+            if match:
+                return match.group(1)
+    return ""
+
+
+def _enregistrer_evenement_de_sentinelle(hold_path: Path, avant: list[str],
+                                         apres: list[str], sha: str,
+                                         conclusion: str | None,
+                                         test_name: str | None,
+                                         issue: int | None) -> None:
+    """La transition de la retenue devient un EVENEMENT postable.
+
+    La POSE et la LEVEE de la retenue globale `main-red` sont les deux
+    moments ou les fusions s'arretent ou reprennent : sans ligne sur le
+    tableau `workspace`, la flotte l'apprend trois heures plus tard
+    (demande du coordinateur du 30/12). L'evenement est ecrit A COTE de la
+    retenue ; sa ligne de tableau est rendue par l'organe, il ne poste
+    rien.
+    """
+    kind = sentinelle_evenements.transition(avant, apres,
+                                            _est_retenue_de_la_sentinelle)
+    if kind is None:
+        return
+    sentinelle_evenements.enregistrer(
+        hold_path, kind, sha=sha, check=SCRIPTS_TESTS_CHECK,
+        conclusion=conclusion, test=test_name, issue=issue)
+
+
 def clear_main_red_hold(hold_path: Path) -> bool:
     """Retire UNIQUEMENT la ligne de la sentinelle du fichier de retenues.
 
@@ -2206,14 +2298,21 @@ def clear_main_red_hold(hold_path: Path) -> bool:
     lines = hold_path.read_text(encoding="utf-8-sig").splitlines()
     kept = [
         line for line in lines
-        if not line.strip().startswith(
-            f"{MAIN_RED_HOLD_NUMBER} {MAIN_RED_HOLD_PREFIX}")
+        if not _est_retenue_de_la_sentinelle(line)
     ]
     if kept == lines:
         return False
     tmp_path = hold_path.with_name(hold_path.name + ".tmp")
     tmp_path.write_text("\n".join(kept) + ("\n" if kept else ""), encoding="utf-8")
     tmp_path.replace(hold_path)
+    # La levee manuelle est un EVENEMENT comme la levee du chemin vert : la
+    # ligne du tableau dit que les fusions reprennent (demande du
+    # coordinateur du 30/12). Le sha est celui du commit rouge que la
+    # retenue designait -- c'est lui que la ligne nomme.
+    _enregistrer_evenement_de_sentinelle(
+        hold_path, lines, kept, _sha_de_ligne_de_retenue(lines),
+        "success", None, _issue_number_from_line(
+            next((l for l in lines if _est_retenue_de_la_sentinelle(l)), "")))
     return True
 
 
