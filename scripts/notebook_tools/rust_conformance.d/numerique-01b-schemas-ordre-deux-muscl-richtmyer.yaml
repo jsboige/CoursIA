@@ -210,15 +210,15 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 18
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 16
+          cell: 18
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          cell: 16
+          cell: 18
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c16_exercice_1_a_completer
@@ -227,15 +227,15 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 18
           pattern: "(?m:^Exercice\\ 1\\ à\\ compléter\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 16
+          cell: 18
           pattern: "(?m:^Exercice\\ 1\\ à\\ compléter\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 16
+          cell: 18
           pattern: "(?m:^Exercice\\ 1\\ à\\ compléter\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c18_text
@@ -244,11 +244,11 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 20
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 18
+          cell: 20
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
@@ -259,15 +259,15 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 20
           pattern: '(?m)^Godunov\s+ordre global\s+([0-9.]+)'
           transform: float
         rust:
-          cell: 18
+          cell: 20
           pattern: '(?m)^Godunov\s+ordre global\s+([0-9.]+)'
           transform: float
         csharp:
-          cell: 18
+          cell: 20
           pattern: '(?m)^Godunov\s+ordre global\s+([0-9.]+)'
           transform: float
     - id: c18_reproduction_de_numerique_01
@@ -276,15 +276,15 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 20
           pattern: "(?m:^reproduction\\ de\\ Numérique\\-01\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
-          cell: 18
+          cell: 20
           pattern: "(?m:^reproduction\\ de\\ Numérique\\-01\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         csharp:
-          cell: 18
+          cell: 20
           pattern: "(?m:^reproduction\\ de\\ Numérique\\-01\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
     - id: c21_text
@@ -293,15 +293,15 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 23
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 21
+          cell: 23
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          cell: 21
+          cell: 23
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c23_fig1
@@ -310,15 +310,15 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(t\\*\\ =\\ 1/pi\\ =\\ 0\\.318310)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(t\\*\\ =\\ 1/pi\\ =\\ 0\\.318310)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(t\\*\\ =\\ 1/pi\\ =\\ 0\\.318310)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c23_fig2
@@ -327,15 +327,15 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(0\\.100000\\ \\ \\ \\ 0\\.314\\ \\ \\ 1\\.000000000000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.110e\\-16)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(0\\.100000\\ \\ \\ \\ 0\\.314\\ \\ \\ 1\\.000000000000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.110e\\-16)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(0\\.100000\\ \\ \\ \\ 0\\.314\\ \\ \\ 1\\.000000000000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.110e\\-16)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c23_fig3
@@ -344,15 +344,15 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(0\\.150000\\ \\ \\ \\ 0\\.471\\ \\ \\ 1\\.000000000000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\.886e\\-16)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(0\\.150000\\ \\ \\ \\ 0\\.471\\ \\ \\ 1\\.000000000000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\.886e\\-16)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(0\\.150000\\ \\ \\ \\ 0\\.471\\ \\ \\ 1\\.000000000000\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\.886e\\-16)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c23_fig4
@@ -361,15 +361,15 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(0\\.300000\\ \\ \\ \\ 0\\.942\\ \\ \\ 1\\.000000095586\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.117e\\-06)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(0\\.300000\\ \\ \\ \\ 0\\.942\\ \\ \\ 1\\.000000095586\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.117e\\-06)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(0\\.300000\\ \\ \\ \\ 0\\.942\\ \\ \\ 1\\.000000095586\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 1\\.117e\\-06)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c23_fig5
@@ -378,15 +378,15 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(0\\.318310\\ \\ \\ \\ 1\\.000\\ \\ \\ 1\\.004117191786\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\.844e\\-02)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(0\\.318310\\ \\ \\ \\ 1\\.000\\ \\ \\ 1\\.004117191786\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\.844e\\-02)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(0\\.318310\\ \\ \\ \\ 1\\.000\\ \\ \\ 1\\.004117191786\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 3\\.844e\\-02)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c23_fig6
@@ -395,15 +395,15 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(0\\.350141\\ \\ \\ \\ 1\\.100\\ \\ \\ 1\\.058236512065\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\.384e\\-01)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(0\\.350141\\ \\ \\ \\ 1\\.100\\ \\ \\ 1\\.058236512065\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\.384e\\-01)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(0\\.350141\\ \\ \\ \\ 1\\.100\\ \\ \\ 1\\.058236512065\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ 2\\.384e\\-01)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c23_fig7
@@ -412,15 +412,15 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Burgers\\ lisse,\\ t\\ =\\ 0\\.100\\ \\(0\\.31\\ t\\*\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Burgers\\ lisse,\\ t\\ =\\ 0\\.100\\ \\(0\\.31\\ t\\*\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Burgers\\ lisse,\\ t\\ =\\ 0\\.100\\ \\(0\\.31\\ t\\*\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c23_fig8
@@ -429,15 +429,15 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Godunov\\ \\ \\ \\ \\ 4\\.847e\\-03\\ \\ 2\\.445e\\-03\\ \\ 1\\.230e\\-03\\ \\ 6\\.170e\\-04\\ \\ 3\\.090e\\-04\\ \\ \\ ordre\\ \\ 0\\.993)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Godunov\\ \\ \\ \\ \\ 4\\.847e\\-03\\ \\ 2\\.445e\\-03\\ \\ 1\\.230e\\-03\\ \\ 6\\.170e\\-04\\ \\ 3\\.090e\\-04\\ \\ \\ ordre\\ \\ 0\\.993)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Godunov\\ \\ \\ \\ \\ 4\\.847e\\-03\\ \\ 2\\.445e\\-03\\ \\ 1\\.230e\\-03\\ \\ 6\\.170e\\-04\\ \\ 3\\.090e\\-04\\ \\ \\ ordre\\ \\ 0\\.993)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c23_fig9
@@ -446,15 +446,15 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(MUSCL\\ \\ \\ \\ \\ \\ \\ 3\\.355e\\-04\\ \\ 8\\.968e\\-05\\ \\ 2\\.395e\\-05\\ \\ 6\\.271e\\-06\\ \\ 1\\.630e\\-06\\ \\ \\ ordre\\ \\ 1\\.921)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(MUSCL\\ \\ \\ \\ \\ \\ \\ 3\\.355e\\-04\\ \\ 8\\.968e\\-05\\ \\ 2\\.395e\\-05\\ \\ 6\\.271e\\-06\\ \\ 1\\.630e\\-06\\ \\ \\ ordre\\ \\ 1\\.921)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(MUSCL\\ \\ \\ \\ \\ \\ \\ 3\\.355e\\-04\\ \\ 8\\.968e\\-05\\ \\ 2\\.395e\\-05\\ \\ 6\\.271e\\-06\\ \\ 1\\.630e\\-06\\ \\ \\ ordre\\ \\ 1\\.921)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c23_fig10
@@ -463,15 +463,15 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Richtmyer\\ \\ \\ 1\\.462e\\-04\\ \\ 3\\.661e\\-05\\ \\ 9\\.166e\\-06\\ \\ 2\\.293e\\-06\\ \\ 5\\.735e\\-07\\ \\ \\ ordre\\ \\ 1\\.998)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Richtmyer\\ \\ \\ 1\\.462e\\-04\\ \\ 3\\.661e\\-05\\ \\ 9\\.166e\\-06\\ \\ 2\\.293e\\-06\\ \\ 5\\.735e\\-07\\ \\ \\ ordre\\ \\ 1\\.998)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Richtmyer\\ \\ \\ 1\\.462e\\-04\\ \\ 3\\.661e\\-05\\ \\ 9\\.166e\\-06\\ \\ 2\\.293e\\-06\\ \\ 5\\.735e\\-07\\ \\ \\ ordre\\ \\ 1\\.998)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c23_fig11
@@ -480,15 +480,15 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Burgers\\ lisse,\\ t\\ =\\ 0\\.150\\ \\(0\\.47\\ t\\*\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Burgers\\ lisse,\\ t\\ =\\ 0\\.150\\ \\(0\\.47\\ t\\*\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Burgers\\ lisse,\\ t\\ =\\ 0\\.150\\ \\(0\\.47\\ t\\*\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c23_fig12
@@ -497,15 +497,15 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Godunov\\ \\ \\ \\ \\ 7\\.523e\\-03\\ \\ 3\\.826e\\-03\\ \\ 1\\.927e\\-03\\ \\ 9\\.678e\\-04\\ \\ 4\\.850e\\-04\\ \\ \\ ordre\\ \\ 0\\.989)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Godunov\\ \\ \\ \\ \\ 7\\.523e\\-03\\ \\ 3\\.826e\\-03\\ \\ 1\\.927e\\-03\\ \\ 9\\.678e\\-04\\ \\ 4\\.850e\\-04\\ \\ \\ ordre\\ \\ 0\\.989)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Godunov\\ \\ \\ \\ \\ 7\\.523e\\-03\\ \\ 3\\.826e\\-03\\ \\ 1\\.927e\\-03\\ \\ 9\\.678e\\-04\\ \\ 4\\.850e\\-04\\ \\ \\ ordre\\ \\ 0\\.989)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c23_fig13
@@ -514,15 +514,15 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(MUSCL\\ \\ \\ \\ \\ \\ \\ 4\\.899e\\-04\\ \\ 1\\.366e\\-04\\ \\ 3\\.659e\\-05\\ \\ 9\\.690e\\-06\\ \\ 2\\.534e\\-06\\ \\ \\ ordre\\ \\ 1\\.901)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(MUSCL\\ \\ \\ \\ \\ \\ \\ 4\\.899e\\-04\\ \\ 1\\.366e\\-04\\ \\ 3\\.659e\\-05\\ \\ 9\\.690e\\-06\\ \\ 2\\.534e\\-06\\ \\ \\ ordre\\ \\ 1\\.901)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(MUSCL\\ \\ \\ \\ \\ \\ \\ 4\\.899e\\-04\\ \\ 1\\.366e\\-04\\ \\ 3\\.659e\\-05\\ \\ 9\\.690e\\-06\\ \\ 2\\.534e\\-06\\ \\ \\ ordre\\ \\ 1\\.901)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c23_fig14
@@ -531,15 +531,15 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Richtmyer\\ \\ \\ 2\\.432e\\-04\\ \\ 6\\.101e\\-05\\ \\ 1\\.528e\\-05\\ \\ 3\\.823e\\-06\\ \\ 9\\.561e\\-07\\ \\ \\ ordre\\ \\ 1\\.998)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Richtmyer\\ \\ \\ 2\\.432e\\-04\\ \\ 6\\.101e\\-05\\ \\ 1\\.528e\\-05\\ \\ 3\\.823e\\-06\\ \\ 9\\.561e\\-07\\ \\ \\ ordre\\ \\ 1\\.998)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Richtmyer\\ \\ \\ 2\\.432e\\-04\\ \\ 6\\.101e\\-05\\ \\ 1\\.528e\\-05\\ \\ 3\\.823e\\-06\\ \\ 9\\.561e\\-07\\ \\ \\ ordre\\ \\ 1\\.998)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c23_fig15
@@ -548,15 +548,15 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Burgers\\ lisse,\\ t\\ =\\ 0\\.300\\ \\(0\\.94\\ t\\*\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Burgers\\ lisse,\\ t\\ =\\ 0\\.300\\ \\(0\\.94\\ t\\*\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Burgers\\ lisse,\\ t\\ =\\ 0\\.300\\ \\(0\\.94\\ t\\*\\))[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c23_fig16
@@ -565,15 +565,15 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Godunov\\ \\ \\ \\ \\ 1\\.888e\\-02\\ \\ 1\\.031e\\-02\\ \\ 5\\.537e\\-03\\ \\ 2\\.928e\\-03\\ \\ 1\\.529e\\-03\\ \\ \\ ordre\\ \\ 0\\.907)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Godunov\\ \\ \\ \\ \\ 1\\.888e\\-02\\ \\ 1\\.031e\\-02\\ \\ 5\\.537e\\-03\\ \\ 2\\.928e\\-03\\ \\ 1\\.529e\\-03\\ \\ \\ ordre\\ \\ 0\\.907)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Godunov\\ \\ \\ \\ \\ 1\\.888e\\-02\\ \\ 1\\.031e\\-02\\ \\ 5\\.537e\\-03\\ \\ 2\\.928e\\-03\\ \\ 1\\.529e\\-03\\ \\ \\ ordre\\ \\ 0\\.907)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c23_fig17
@@ -582,15 +582,15 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(MUSCL\\ \\ \\ \\ \\ \\ \\ 2\\.620e\\-03\\ \\ 8\\.898e\\-04\\ \\ 2\\.753e\\-04\\ \\ 8\\.013e\\-05\\ \\ 2\\.164e\\-05\\ \\ \\ ordre\\ \\ 1\\.731)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(MUSCL\\ \\ \\ \\ \\ \\ \\ 2\\.620e\\-03\\ \\ 8\\.898e\\-04\\ \\ 2\\.753e\\-04\\ \\ 8\\.013e\\-05\\ \\ 2\\.164e\\-05\\ \\ \\ ordre\\ \\ 1\\.731)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(MUSCL\\ \\ \\ \\ \\ \\ \\ 2\\.620e\\-03\\ \\ 8\\.898e\\-04\\ \\ 2\\.753e\\-04\\ \\ 8\\.013e\\-05\\ \\ 2\\.164e\\-05\\ \\ \\ ordre\\ \\ 1\\.731)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c23_fig18
@@ -599,15 +599,15 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Richtmyer\\ \\ \\ 2\\.811e\\-03\\ \\ 1\\.090e\\-03\\ \\ 3\\.572e\\-04\\ \\ 1\\.038e\\-04\\ \\ 2\\.696e\\-05\\ \\ \\ ordre\\ \\ 1\\.680)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Richtmyer\\ \\ \\ 2\\.811e\\-03\\ \\ 1\\.090e\\-03\\ \\ 3\\.572e\\-04\\ \\ 1\\.038e\\-04\\ \\ 2\\.696e\\-05\\ \\ \\ ordre\\ \\ 1\\.680)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Richtmyer\\ \\ \\ 2\\.811e\\-03\\ \\ 1\\.090e\\-03\\ \\ 3\\.572e\\-04\\ \\ 1\\.038e\\-04\\ \\ 2\\.696e\\-05\\ \\ \\ ordre\\ \\ 1\\.680)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c23_fig19
@@ -616,15 +616,15 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(référence\\ recalculée\\ par\\ dichotomie,\\ t\\ =\\ 0\\.300)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(référence\\ recalculée\\ par\\ dichotomie,\\ t\\ =\\ 0\\.300)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(référence\\ recalculée\\ par\\ dichotomie,\\ t\\ =\\ 0\\.300)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c23_fig20
@@ -633,15 +633,15 @@
       reference: python
       sides:
         python:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Godunov\\ \\ \\ \\ ordre\\ \\ 0\\.907\\ \\ \\ plus\\ petite\\ erreur\\ L1\\ 1\\.529e\\-03)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         rust:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Godunov\\ \\ \\ \\ ordre\\ \\ 0\\.907\\ \\ \\ plus\\ petite\\ erreur\\ L1\\ 1\\.529e\\-03)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
         csharp:
-          cell: 23
+          cell: 25
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Godunov\\ \\ \\ \\ ordre\\ \\ 0\\.907\\ \\ \\ plus\\ petite\\ erreur\\ L1\\ 1\\.529e\\-03)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c26_text
@@ -650,15 +650,15 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 28
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 26
+          cell: 28
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
-          cell: 26
+          cell: 28
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c28_text
@@ -667,11 +667,11 @@
       reference: python
       sides:
         python:
-          cell: 28
+          cell: 30
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 28
+          cell: 30
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         csharp:
