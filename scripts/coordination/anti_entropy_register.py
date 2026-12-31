@@ -411,39 +411,28 @@ REGISTRE: tuple[Entree, ...] = (
         # soit le jour du squash.
         #
         # DIX-SEPTIEME rebasage (2026-12-31, #23175, lane
-        # myia-po-2026:CoursIA) -- et le septieme qui change la GRANDEUR :
-        # trois noyaux d'environnement, mesures `python` dans leur carnet
-        # porteur et publies dans `docs/reference/kernels-runtime.md`,
-        # entrent dans la table (`acestep`, `clipspy-31476`,
-        # `coursia-maf`). Sur le meme arbre aligne (origin/main =
-        # ba710e8ce9), l'instrument d'avant rend 5 et l'instrument corrige
-        # 1 : 4 carnets au nom canonique y etaient `ambigu` pour un noyau
-        # mesure et publie mais absent de la table ; celui qui reste nomme
-        # sa raison (`noyau-inconnu` : PhysiqueML-14, noyau `physiqueml14`,
-        # mesure `python`, publie nulle part hors le manifeste de
-        # dependances genere). Comparer 1 a 5 fabriquerait un verdict sur
-        # deux grandeurs : la reference repart NEUVE, comme le demande le
-        # critere 2 de l'issue, et la reference precedente (0) rejoint
-        # l'historique.
+        # myia-po-2026:CoursIA) -- actualisation de l'identite :
+        # quatre noyaux d'environnement entrent dans la table : `acestep`,
+        # `clipspy-31476`, `coursia-maf` et `physiqueml14`. Ce dernier est
+        # documente par le carnet PhysiqueML-14 et kernels-runtime.md. La
+        # reference reste a zero ; son identite d'instrument est actualisee.
         #
         # Le code de l'instrument change pour un autre motif que la table :
         # depuis le 2026-12-12 elle vit dans le module de classification
         # voisin, hors de l'identite `path@commit` du seul script -- une
         # extension de la table n'y changeait ni l'identite ni l'empreinte,
-        # et la serie du registre aurait lu la baisse 5 -> 1 comme un
+        # et la serie du registre aurait lu la baisse 5 -> 0 comme un
         # progres du depot. La docstring de l'instrument date l'extension.
         # L'identite declaree est le commit de branche (le squash de la PR
         # la remplacera ; l'empreinte du code normalise est la voie qui
         # tient apres la fusion) ; une identite d'instrument a plusieurs
         # fichiers reste a ecrire.
-        reference=Reference(1.0, "2026-12-31",
+        reference=Reference(0.0, "2026-12-31",
                             "issue #23175 (noyaux mesures et publies), visite "
                             "du 2026-12-31 -- instrument corrige : les noyaux "
-                            "`acestep`, `clipspy-31476` et `coursia-maf`, "
-                            "publies dans kernels-runtime.md, entrent dans la "
-                            "table ; les 4 carnets porteurs, au nom "
-                            "canonique, repassent en conforme ; reste 1 "
-                            "(`physiqueml14`, noyau non publie)",
+                            "`acestep`, `clipspy-31476`, `coursia-maf` et "
+                            "`physiqueml14` entrent dans la table ; les cinq "
+                            "carnets porteurs repassent en conforme",
                             instrument=("scripts/notebook_tools/"
                                         "inventory_notebook_names.py"
                                         "@e9b0839080724a8c55019948168a2e3c2efe4670"),

@@ -118,10 +118,9 @@ WITNESS_HINTS = ("docker-configurations/notebook-runner/witness/",)
 # 2026-12-08 (#30552) : `coursia-argumentanalysis`, env conda dedie,
 # kernelspec pose par #31140 ; nom publie dans `docs/reference/kernels-runtime.md`.
 #
-# 2026-12-31 (#23175) : trois noyaux d'environnement, publies dans
-# `docs/reference/kernels-runtime.md` et mesures `python` dans leur carnet
-# porteur, entrent dans la table : `acestep`, `clipspy-31476`, `coursia-maf`.
-# Sur l'arbre aligne ba710e8ce9, `ambigu` passe de 5 a 1.
+# 2026-12-31 (#23175) : quatre noyaux d'environnement documentes dans
+# `docs/reference/kernels-runtime.md` entrent dans la table : `acestep`,
+# `clipspy-31476`, `coursia-maf` et `physiqueml14`.
 #
 # Familles canoniques : (prefixe, famille). Les langues du depot.
 # `conda` est python : l'unique noyau `conda-torch` du corpus declare
@@ -179,6 +178,7 @@ KERNEL_LOCAL = (
     ("leandojo-v2", "python", "MyIA.AI.Notebooks/SymbolicAI/Lean/README.md"),
     ("mert2-gpu", "python", "docs/reference/kernels-runtime.md"),
     ("ml313-cuda", "python", "docs/reference/kernels-runtime.md"),
+    ("physiqueml14", "python", "docs/reference/kernels-runtime.md"),
     ("pipecat-kokoro", "python", "docs/reference/kernels-runtime.md"),
     ("py310-gpu", "python", "docs/reference/launch-buttons.md"),
     ("py311-po2028", "python", "docs/reference/kernels-runtime.md"),
