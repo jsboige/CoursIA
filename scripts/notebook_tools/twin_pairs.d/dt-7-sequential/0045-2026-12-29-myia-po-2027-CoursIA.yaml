@@ -1,0 +1,19 @@
+date: '2026-12-29'
+by: myia-po-2027:CoursIA
+python_sha: 512c381f7150adcb61c94dbb71d10fb283d2ca32
+csharp_sha: acdb404138951735480e47f2f7de47ebe2089665
+content_python_sha: e8825d8ffe8d38f549205fca3052b1ca8261fe27ea3b7cb1bf50738d2d1363c4
+content_csharp_sha: 74ec8ca93aef39c32bedef0ee08a78decfb802f29ce95ed2153224da3da55d50
+rust_sha: 9fa35548e01ba302bb56cdb63dbec6b5473c4c8a
+content_rust_sha: 9a3a0a0d5386f038d33d5cc08854436cae9646500b3d81c8c213787f56d060d1
+reason: 'Lecture des deux cotes modifies au 2026-12-29 (Python et Rust de DecPyMC-07-Sequential)
+  apres re-execution : 43 cellules relues de chaque cote, 13 cellules de code executees
+  sans erreur par cote (kernel arviz110 cote Python, evcxr cote Rust), sorties comparees
+  cellule par cellule via rust_conformance.d/decpymc-07-sequential.yaml (31 mesures
+  OK, 0 divergence, egalite stricte du texte sur les cellules 5, 10, 12, 17, 20, 23,
+  28, 36 et sur le segment 2/2 de la cellule 25). Le meme correctif d''initialisation
+  optimiste de RTDP a ete applique aux deux cotes ; le motif de la mesure c25_seg2
+  a ete corrige a la main sur les deux cotes (0.6342 -> 0.0014), correction tracee
+  en tete du registre de conformite. Le cote C# DecInfer-07-Sequential-CSharp.ipynb
+  n''est pas modifie par cette PR : asymetrie voulue, parite des identifiants intacte.'
+audit_kind: manual

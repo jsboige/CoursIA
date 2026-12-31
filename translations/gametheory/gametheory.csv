@@ -57268,13 +57268,13 @@ et `05b`), optimiser (ce carnet), borner (`03g`).
 **Navigation série** : [Metajeux-04](../Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) ·
 [GOL-08](../../SciencesCalcul/Informatique/Automata/GOL-08-Loi-II-Translateur-Life-Python.ipynb) ·
 [GameTheory-6i](../GameTheory-06i-Ensembles-Limites-Poincare-Bendixson-Python.ipynb) · **GT-23**",,,,,,,,b3425c8688196a4a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb,8e4fb8ab,markdown,fr,d8df9879d29dd088,"# Coalitions-05 — Le lake `assignment_lean` par son certificat (compagnon natif)
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb,8e4fb8ab,markdown,fr,bf94a43c67645dae,"# Coalitions-05 — Le lake `assignment_lean` par son certificat (compagnon natif)
 
-**Navigation** : [<< Coalitions-04 Munkres-Affectation (track principal)](Coalitions-04-Munkres-Affectation-Python.ipynb) | [Index](../README.md) | [`assignment_lean/`](../assignment_lean/)
+**Navigation** : [<< Coalitions-04 Munkres-Affectation (track principal)](Coalitions-04-Munkres-Affectation-Python.ipynb) | [Index](../README.md) | [`assignment_lean/`](../assignment_lean/) | [Coalitions-06 Topologie des jeux simples >>](Coalitions-06-Topologie-Jeux-Simples-Python.ipynb)
 
 **Autruche pédagogique** : le notebook [Coalitions-04](Coalitions-04-Munkres-Affectation-Python.ipynb) *implémente* la méthode hongroise en Python (labels, arbre hongrois, `scipy.optimize.linear_sum_assignment`) et vérifie son triple test **numériquement**. Ce compagnon 23b exécute le **lake Lean `assignment_lean`** sous kernel natif `lean4-wsl` : les mêmes énoncés — dualité faible, certificat à gap nul, invariant de sortie, resserrement hongrois — deviennent des théorèmes **prouvés par le noyau**, et nous terminons sur une preuve complète qu'une affectation concrète 3×3 est optimale, sans énumérer les factorielles.
 
-Hommage : James R. Munkres (1930–2026), co-éponyme de l'algorithme de Kuhn-Munkres (Kuhn 1955 ; Munkres 1957) — le récit historique est dans le [Coalitions-04](Coalitions-04-Munkres-Affectation-Python.ipynb).",,,,,,,,d8df9879d29dd088,,,,,,,,,,,,,,,
+Hommage : James R. Munkres (1930–2026), co-éponyme de l'algorithme de Kuhn-Munkres (Kuhn 1955 ; Munkres 1957) — le récit historique est dans le [Coalitions-04](Coalitions-04-Munkres-Affectation-Python.ipynb).",,,,,,,,bf94a43c67645dae,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb,92e52352,markdown,fr,6bb27e5c78b45a92,"***
 ## 1. Le lake importé — quatre modules, une chaîne
 
@@ -57520,20 +57520,20 @@ Il change le **couple**, pas la valeur. Le `#eval` rend **0** : les hypothéses 
 
 </details>
 ",,,,,,,,eb0dc663c1ef28f7,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb,coal05-plus-loin,markdown,fr,db71d597f9b02045,"## Pour aller plus loin
+MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb,coal05-plus-loin,markdown,fr,50b578f4d5c28242,"## Pour aller plus loin
 
 - [Index de la sous-série Coalitions](README.md) — le fil de la sous-série et ce que chaque carnet y ajoute.
 - [Index de la série GameTheory](../README.md) — la place du certificat Lean parmi les autres carnets de la série.
 
 - [Complexity-05 — Compter est plus dur que vérifier](../../SciencesCalcul/Informatique/Complexity/Complexity-05-CountingHarder-Permanent-Python.ipynb) — la permanente et sa #P-difficulté (théorème de Valiant) : le module `Counting` du lake relie le permanent de la matrice d'adjacence au nombre de couplages parfaits (`card_eq_permanent`), nombre difficile à calculer en général, alors que l'affectation optimale de ce carnet se trouve en temps polynomial ; [Complexity-05b](../../SciencesCalcul/Informatique/Complexity/Complexity-05b-AaronsonArkhipov-PermanenteBosonSampling-Python.ipynb) en donne la formule de Ryser.
-- [ANALYSE-12 — Compter les couplages parfaits](../../SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) — le même pont permanente ↔ couplages que `card_eq_permanent`, lu depuis la série Analyse.
+- [ANALYSE-12 — Compter les couplages parfaits](../../SciencesCalcul/Mathematiques/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb) — le même pont permanente ↔ couplages que `card_eq_permanent`, lu depuis la série Analyse.
 - [Sudoku-15 — Solveurs probabilistes](../../Sudoku/Sudoku-15-Infer-Python.ipynb) — l'affectation hongroise comme message max-product exact d'un facteur *AllDiff* d'arité 9, la permanente de Ryser comme message sum-product.
 - [Complexity-05c — la permanente en circuits arithmétiques](../../SciencesCalcul/Informatique/Complexity/Complexity-05c-Permanente-Circuits-Arithmetiques-VP-VNP-Python.ipynb) — le même pont `card_eq_permanent` replacé dans le modèle des circuits : la permanente comme polynôme à évaluer, et la disparition du signe en caractéristique 2, où permanente et déterminant sont le même polynôme.
 - [Sudoku-15 — Solveurs probabilistes (C#)](../../Sudoku/Sudoku-15-Infer-CSharp.ipynb) — le jumeau Infer.NET du carnet cité plus haut : le Kuhn-Munkres y tourne comme message max-product, la permanente de Ryser comme message sum-product, sur les mêmes corpus.
 - [assignment_lean — le README du lake](../assignment_lean/README.md) — la charpente, les déclarations publiques de la chaîne importée, et ce que le lake laisse hors de son périmètre.
 
 Le carnet `Coalitions-04` traite la même affectation côté Python (`scipy.optimize.linear_sum_assignment`) et la vérifie numériquement : lire les deux ensemble fait apparaître ce qui sépare une affectation d'une preuve. Le lake reste la référence — `assignment_lean/` expose les déclarations publiques de la chaîne importée, toutes vérifiées ici, dont le certificat d'optimalité et le lemme de resserrement.
-",,,,,,,,db71d597f9b02045,,,,,,,,,,,,,,,
+",,,,,,,,50b578f4d5c28242,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Coalitions/Coalitions-05-Lean-Affectation-Lean.ipynb,d787de17-refs,markdown,fr,554f983f00b0cc58,"## Références
 
 - Lake : [`assignment_lean/`](../assignment_lean/) — README (charpente, hors-scope, build), issue #12598 (hommage Munkres 1930–2026)
@@ -60917,17 +60917,17 @@ MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04-Open-Source-Game-Theory-Python
 - Math-for-AI-Safety — *MAIS, agendas* A1–A8 (A1 : Löb borné quantitatif — coût minimal F(k,n) et seuils de coopération pour agents à ressources bornées ; MAIS-O16 : budget de coopération minimal de FairBot). Repo `Math-for-AI-Safety/MAIS`, pin `1cb9f003d111`.
 - Robertboy18 — *TorchLean-Verified-Examples*, `week-07-program-equilibrium` et `week-08-bounded-lob` : les agents modaux de Barasz et al. (2014) évalués sur la chaîne des mondes GL, et le Löb borné paramétrique prouvé. Repo `Robertboy18/TorchLean-Verified-Examples`, pin `5afa0589a4d9`.
 ",,,,,,,,ca9eb3172bf15b66,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,57cdb3b8,markdown,fr,abce91700bb8fdcd,"# Dynamics 04b — FairBot par le théorème de Löb (compagnon natif de `ProgramGames.FairBot`)
+MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,57cdb3b8,markdown,fr,4f0648deb5b9d587,"# Dynamics 04b — FairBot par le théorème de Löb (compagnon natif de `ProgramGames.FairBot`)
 
 **Navigation** : [<< 06e-OpenSource](Dynamics-04-Open-Source-Game-Theory-Python.ipynb) | [Index](../README.md) | [compagnon L1](Dynamics-05-Agents-Bornes-Lean.ipynb) | [04c-Payorien >>](Dynamics-04c-Cooperation-Payorienne-Kripke-Python.ipynb)
 
-Ce carnet est le **compagnon natif** du module [`ProgramGames.FairBot`](../game_theory_lean/ProgramGames/FairBot.lean) du lake [`game_theory_lean`](../game_theory_lean/README.md) — le niveau **L2** de l'équilibre en programmes de l'EPIC #15062 « Math for AI Safety ». Il câble le consommateur pédagogique qui manquait au module.
+Ce carnet est le **compagnon natif** du module [`ProgramGames.FairBot`](dynamics_lean/ProgramGames/FairBot.lean) du lake [`dynamics_lean`](dynamics_lean/README.md) — le niveau **L2** de l'équilibre en programmes « Math for AI Safety ». Il câble le consommateur pédagogique qui manquait au module.
 
 Trois voisins le situent :
 
 - [`Dynamics-04-Open-Source-Game-Theory`](Dynamics-04-Open-Source-Game-Theory-Python.ipynb) implémente `FairBot_toy` et le déclare lui-même : *« heuristiques ad hoc (locales au notebook) [...] **non** une reproduction »*. Ici, on exécute le **vrai** FairBot du lake.
 - [`Dynamics-05-Agents-Bornes-Lean`](Dynamics-05-Agents-Bornes-Lean.ipynb) (niveau L1, agents à budget) se clôt sur une limite explicite : *« Le notebook ne formalise ni logique de prouvabilité ni théorème de Löb ni Gödel [...] Aucune cellule ne franchit cette limite. »* Ce carnet est le prolongement exact de cette limite — par le module conçu pour la franchir honnêtement.
-- Le pont L3 ([`GLBridge`](../../SymbolicAI/Lean/formal_logic_lean/FormalLogic/GLBridge.lean), lake `formal_logic_lean`) fournit le témoin noyau-vérifié du schéma de Löb dans la logique GL — **cité par référence, jamais importé** ici.",,,,,,,,abce91700bb8fdcd,,,,,,,,,,,,,,,
+- Le pont L3 ([`GLBridge`](../../SymbolicAI/Lean/formal_logic_lean/FormalLogic/GLBridge.lean), lake `formal_logic_lean`) fournit le témoin noyau-vérifié du schéma de Löb dans la logique GL — **cité par référence, jamais importé** ici.",,,,,,,,4f0648deb5b9d587,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,fbd08650,markdown,fr,828444dbe4470e74,"## 0. Ce que ce carnet fait — et ne fait pas
 
 **Fait** : charger `ProgramGames.FairBot`, rendre chacun des théorèmes-phare par le noyau `lean4-wsl` (`#check` + `#print axioms` — aucune alternative `sorry`, aucun axiome au-delà des trois standard), rappeler la faille L1 (`ProgramGames.Basic`), et faire tourner un duel concret sur une **instance-témoin pédagogique** explicitement étiquetée.
@@ -60941,7 +60941,7 @@ open RepeatedGames PDAction
 
 -- Le théorème central du module, chargé et vérifié par le noyau :
 #print axioms ProgramGames.fairBot_fairBot_cooperation",,,,,,,,70a0acca8b4764be,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,41f59de1,markdown,fr,9b7b4828fc1e974e,"L'import passe : le lake `game_theory_lean` est construit sur cette machine, et le théorème `fairBot_fairBot_cooperation` — FairBot × FairBot = (C, C) — ne dépend que des trois axiomes standard de Lean (`propext`, `Classical.choice`, `Quot.sound`). **Aucun `sorry`, aucun axiome ajouté** : la coopération mutuelle est un théorème rendu par le noyau, pas une promesse.",,,,,,,,9b7b4828fc1e974e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,41f59de1,markdown,fr,07071e3f252b08f9,"L'import passe : le module `ProgramGames.FairBot` est construit sur cette machine, et le théorème `fairBot_fairBot_cooperation` — FairBot × FairBot = (C, C) — ne dépend que des trois axiomes standard de Lean (`propext`, `Classical.choice`, `Quot.sound`). **Aucun `sorry`, aucun axiome ajouté** : la coopération mutuelle est un théorème rendu par le noyau, pas une promesse.",,,,,,,,07071e3f252b08f9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,4115df80,markdown,fr,79d1a8ae30a1339c,"## 2. L'interface `ModalProvability` — `box` + D1/D2/D3 + Löb postulé
 
 Le module capture la prouvabilité par une **interface**, pas par une instance. Quatre champs : les trois dérivées de Hilbert-Bernays-Löb, puis le schéma de Löb lui-même comme *hypothèse explicite*.",,,,,,,,79d1a8ae30a1339c,,,,,,,,,,,,,,,
@@ -60963,7 +60963,7 @@ MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,a4ccc
 Une interface à quatre champs où le quatrième dériverait des trois premiers serait une interface à trois champs déguisée. Le module le **mesure** : la modalité témoin `bump p := p ∨ (0 = 1)` satisfait D1/D2/D3 mais viole le schéma de Löb.",,,,,,,,1346becc870b99d3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,63190a66,code,fr,672a8a7d36eb7265,"#check @ProgramGames.bump_loeb_fails
 #print axioms ProgramGames.bump_loeb_fails",,,,,,,,672a8a7d36eb7265,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,9b621786,markdown,fr,2642c8e2579eefec,"`bump_loeb_fails` énonce `¬ (bump (bump False → False) → bump False)` : l'antécédent du schéma est vrai (réfuter `0 = 1` est une tautologie décidable), la conclusion est fausse. **Aucune preuve de Löb ne peut donc sortir des seules dérivées HBL** — le champ `loeb` a un contenu propre. Sa non-vacuité (le fait qu'une vraie instance existe) est attestée par le témoin externe noyau-vérifié `FormalLogic.GLBridge.loeb_schema`, dans le lake `formal_logic_lean` — cité par référence, le build de `game_theory_lean` n'étant volontairement pas couplé au lake GL.",,,,,,,,2642c8e2579eefec,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,9b621786,markdown,fr,34f8a94847296619,"`bump_loeb_fails` énonce `¬ (bump (bump False → False) → bump False)` : l'antécédent du schéma est vrai (réfuter `0 = 1` est une tautologie décidable), la conclusion est fausse. **Aucune preuve de Löb ne peut donc sortir des seules dérivées HBL** — le champ `loeb` a un contenu propre. Sa non-vacuité (le fait qu'une vraie instance existe) est attestée par le témoin externe noyau-vérifié `FormalLogic.GLBridge.loeb_schema`, dans le lake `formal_logic_lean` — cité par référence, le build de `dynamics_lean` n'étant volontairement pas couplé au lake GL.",,,,,,,,34f8a94847296619,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,49357823,markdown,fr,e3fb2283a6a655bc,"## 4. FairBot : la définition
 
 `modalAction P` coopère si `P` tient, dévie sinon — non calculable (`Prop` abstraite) : le contenu du module est dans les **théorèmes**, pas dans l'exécution. FairBot instancie `P := box r` : coopérer exactement quand la coopération **de cet adversaire** est *prouvable*.",,,,,,,,e3fb2283a6a655bc,,,,,,,,,,,,,,,
@@ -60972,9 +60972,9 @@ MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,c0a79
 #check @ProgramGames.fairBot_cooperates_with_provable_cooperator
 #check @ProgramGames.fairBot_defects_without_proof",,,,,,,,fc88272586caa511,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,6dfc69d9,markdown,fr,fc03e2f77944f337,"De théorèmes jumeaux fixent la lecture : FairBot **coopère dès que** la coopération adverse est prouvable, et **dévie en l'absence de preuve**. La décision ne regarde ni le comportement ni la surface de l'adversaire — seulement un fait de prouvabilité.",,,,,,,,fc03e2f77944f337,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,54f85e89,markdown,fr,efbe8327a012ad88,"## 5. L1 contre L2 : la faille du sondage de surface
+MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,54f85e89,markdown,fr,414031a3ff3d6731,"## 5. L1 contre L2 : la faille du sondage de surface
 
-Pourquoi changer de niveau ? Parce que le niveau borné (L1, [`ProgramGames.Basic`](../game_theory_lean/ProgramGames/Basic.lean)) a une faille **prouvée** : `probeBot`, le surrogate de FairBot à budget fini, sonde le *comportement* de l'adversaire — et ce sondage a une signature de surface, lisible par un agent borné.",,,,,,,,efbe8327a012ad88,,,,,,,,,,,,,,,
+Pourquoi changer de niveau ? Parce que le niveau borné (L1, [`ProgramGames.Basic`](dynamics_lean/ProgramGames/Basic.lean)) a une faille **prouvée** : `probeBot`, le surrogate de FairBot à budget fini, sonde le *comportement* de l'adversaire — et ce sondage a une signature de surface, lisible par un agent borné.",,,,,,,,414031a3ff3d6731,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,6bfc7f17,code,fr,35c0d7bfbcfd8ba7,"#check @ProgramGames.probeBot
 #check @ProgramGames.exploiterBot
 #check @ProgramGames.probeBot_exploited_by_exploiterBot",,,,,,,,35c0d7bfbcfd8ba7,,,,,,,,,,,,,,,
@@ -61124,13 +61124,18 @@ MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,336c4
    **Réponse.** Sous fiabilité locale sur la clause adverse (`box r → r`), `fairBot_unexploitable` exclut que FairBot coopère pendant que l'adversaire dévie ; et `opponent_cooperates_of_sound` va plus loin : la version russe appliquée à la clause adverse force l'adversaire fiable à coopérer — la fiabilité transforme « pas exploitable » en « coopération garantie ».
 
    </details>",,,,,,,,7d09ed332e71644b,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,09ac0f25,markdown,fr,d24555291d690b08,"## Pour aller plus loin
+MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04b-FairBot-Loeb-Lean.ipynb,09ac0f25,markdown,fr,d0ed51ee200909d3,"## Pour aller plus loin
 
 **Carnet suivant.** [Dynamics-05-Agents-Bornes-Python](Dynamics-05-Agents-Bornes-Python.ipynb) - les agents-programmes à budget explicite, versant calcul fini de la série.
 
-**Carnets voisins.** Les `_toy` de [06e](Dynamics-04-Open-Source-Game-Theory-Python.ipynb) (heuristiques déclarées), la limite explicite de [06f-Lean](Dynamics-05-Agents-Bornes-Lean.ipynb) (L1 s'arrête avant Löb — ce carnet la franchit), le pont GL de [Lean-34b](../../SymbolicAI/Lean/Verif/VERIF-07-FairBot-Loeb-Lean-Python.ipynb) (L3, logique de la prouvabilité).
+**Carnets voisins.** Les `_toy` de [06e](Dynamics-04-Open-Source-Game-Theory-Python.ipynb) (heuristiques déclarées), la limite explicite de [06f-Lean](Dynamics-05-Agents-Bornes-Lean.ipynb) (L1 s'arrête avant Löb — ce carnet la franchit), le pont GL de [Lean-34b](../../SciencesCalcul/Informatique/Verification/VERIF-07-FairBot-Loeb-Lean-Python.ipynb) (L3, logique de la prouvabilité).
 
-**Lectures.** Barasz, Christiano, Fallenstein, Herreshoff, LaVictore & Yudkowsky (2014), « Robust Cooperation in the Prisoner's Dilemma: Program Equilibrium via Succinct Circuit Representation », arXiv:1401.5577 ; LaVictor (2015), « Robust cooperation in the Prisoner's Dilemma: program equilibrium via provability logic », arXiv:1401.5577 appendices ; Critch (2016), « Parametric Bounded Löb's Theorem and Robust Cooperation of Bounded Agents », arXiv:1602.04184.",,,,,,,,d24555291d690b08,,,,,,,,,,,,,,,
+**Lectures.** Barasz, Christiano, Fallenstein, Herreshoff, LaVictore & Yudkowsky (2014), « Robust Cooperation in the Prisoner's Dilemma: Program Equilibrium via Succinct Circuit Representation », arXiv:1401.5577 ; LaVictor (2015), « Robust cooperation in the Prisoner's Dilemma: program equilibrium via provability logic », arXiv:1401.5577 appendices ; Critch (2016), « Parametric Bounded Löb's Theorem and Robust Cooperation of Bounded Agents », arXiv:1602.04184.
+
+***
+
+> Carnet issu de l'EPIC #15062.
+",,,,,,,,d0ed51ee200909d3,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/Dynamics/Dynamics-04c-Cooperation-Payorienne-Kripke-CSharp.ipynb,cell-000,markdown,fr,a3a1ec75fcbbd724,"# Dynamics 04c (C#) — Coopération payorienne : le FairBot qui se prouve par cadres de Kripke
 
 **Navigation** : [<< Dynamics-03 (C#)](Dynamics-03-Sympathie-vs-Engagement-CSharp.ipynb) | [compagnon formel 04b](Dynamics-04b-FairBot-Loeb-Lean.ipynb) | [Version Python](Dynamics-04c-Cooperation-Payorienne-Kripke-Python.ipynb) | [Version Rust](Dynamics-04c-Cooperation-Payorienne-Kripke-Rust.ipynb) | [Index](README.md) | [Dynamics-05-Agents-Bornes-Python >>](Dynamics-05-Agents-Bornes-Python.ipynb)
@@ -166898,9 +166903,9 @@ Ni l’un ni l’autre. Un gain de planification se mesure en évaluant une poli
 ",,,,,,,,01294cc195231481,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-22-Jeux-Stochastiques-Shapley-Rust.ipynb,b7d2c584,markdown,fr,c76459d8a114b485,"**Navigation** : [Version Python](GameTheory-22-Jeux-Stochastiques-Shapley-Python.ipynb) | [Version C#](GameTheory-22-Jeux-Stochastiques-Shapley-CSharp.ipynb) | [Carnet de référence RL — 17](GameTheory-17-MultiAgent-RL-Python.ipynb) | [Index](README.md)
 ",,,,,,,,c76459d8a114b485,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c00,markdown,fr,3f46e69d3bc5a62f,"# GameTheory-23 : Trouver des failles légales — recherche bornée contre preuve Lean (Lexifina, 2026)
+MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c00,markdown,fr,50d5601d1bd71b0e,"# GameTheory-23 : Trouver des failles légales — recherche bornée contre preuve Lean (Lexifina, 2026)
 
-**Navigation** : [<< 22-Jeux stochastiques](GameTheory-22-Jeux-Stochastiques-Shapley-Python.ipynb) | [Index](README.md)
+**Navigation** : [<< 22-Jeux stochastiques](GameTheory-22-Jeux-Stochastiques-Shapley-Python.ipynb) | [Index](README.md) | [MultiAgentRL-06 — SelfPlay PettingZoo >>](MultiAgentRL/MultiAgentRL-06-SelfPlay-Tabulaire-vers-PettingZoo-Python.ipynb)
 
 ## Le droit comme espace de jeu
 
@@ -166934,14 +166939,14 @@ théorèmes qui donnent à ce plan son statut — il existe, et rien ne fait mie
 **Prérequis.** La double lecture témoin/théorème des carnets
 [Metajeux-04](Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) et
 [Metajeux-05](Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb), et du carnet
-[Lean-25](../SymbolicAI/Lean/Verif/VERIF-05-Coherence-et-Temoin-Python.ipynb) ; le point de
+[Lean-25](../SciencesCalcul/Informatique/Verification/VERIF-05-Coherence-et-Temoin-Python.ipynb) ; le point de
 vue « règles = programme à gardes » de la librairie `ProgramGames` du même lake. Aucun
 prérequis fiscal : toutes les règles du jouet sont déclarées ci-dessous.
 
 > **Avertissement.** Modèle pédagogique à montants symboliques (1 unité = 1 000 $) — ceci
 > n'est pas un conseil fiscal, et le jouet écarte délibérément la plupart des règles réelles
-> (voir §5).",,,,,,,,3f46e69d3bc5a62f,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c01,markdown,fr,20c95b1f5df97bf3,"## 1. Des règles fiscales à un jeu formel
+> (voir §5).",,,,,,,,50d5601d1bd71b0e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c01,markdown,fr,890d9f216932ccdd,"## 1. Des règles fiscales à un jeu formel
 
 Une règle fiscale dit « qui a le droit de déplacer combien, vers où, en payant quoi ». Chacun de
 ces mots devient un champ d'état ou une garde de coup :
@@ -166958,7 +166963,7 @@ Le compte **traditionnel** est ventilé en deux parts : **pre-tax** (déduite à
 à la sortie) et **basis** (déjà taxée). C'est cette ventilation qui rend le pro-rata calculable —
 et c'est elle que la faille du §2 exploite. Le point de vue « un coup est un programme à
 gardes » est exactement celui de la librairie `ProgramGames`
-(`game_theory_lean/ProgramGames/`) : là où ses agents se sondent mutuellement par des
+(`Dynamics/dynamics_lean/ProgramGames/`) : là où ses agents se sondent mutuellement par des
 programmes, ici les gardes portent sur des montants.
 
 Les quatre coups du jouet, chacun dérivé d'une provision citée par l'article :
@@ -166968,7 +166973,7 @@ Les quatre coups du jouet, chacun dérivé d'une provision citée par l'article 
 | `direct n` | cash → Roth, sans taxe | interdit si `income_restricted` |
 | `deductible n` | cash → part pre-tax | budget annuel partagé |
 | `nondeductible n` | cash → basis | budget annuel partagé |
-| `convert n` | traditionnel → Roth | taxe pro-rata `convert_tax(n)` |",,,,,,,,20c95b1f5df97bf3,,,,,,,,,,,,,,,
+| `convert n` | traditionnel → Roth | taxe pro-rata `convert_tax(n)` |",,,,,,,,890d9f216932ccdd,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c02,code,fr,96b99c381c7f7e6b,"from dataclasses import dataclass
 
 # --- Miroir Python exact du module Lean LegalLoophole.Toy -------------------
@@ -167276,7 +167281,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c
     """"""
     # TODO etudiant
     return None  # TODO etudiant",,,,,,,,4f3852b25bd5720d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c20,markdown,fr,d5000e6318187f8c,"## 4. Témoin et théorème — la double lecture d'une faille
+MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c20,markdown,fr,7bf0f1c086c9286b,"## 4. Témoin et théorème — la double lecture d'une faille
 
 | Question | Recherche bornée (§2) | Théorème Lean (§3) |
 |---|---|---|
@@ -167287,7 +167292,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c
 C'est la dualité travaillée aux carnets
 [Metajeux-04](Metajeux/Metajeux-04-Chemin-Minimal-Robinson-Goforth-Python.ipynb) et
 [Metajeux-05](Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb),
-et au carnet [Lean-25](../SymbolicAI/Lean/Verif/VERIF-05-Coherence-et-Temoin-Python.ipynb) : un **témoin**
+et au carnet [Lean-25](../SciencesCalcul/Informatique/Verification/VERIF-05-Coherence-et-Temoin-Python.ipynb) : un **témoin**
 démontre la possibilité par l'exemple, un **théorème** démontre l'universel — et
 `backdoor_optimal` est la **jonction** des deux : le témoin atteint exactement la borne, donc
 il est optimal. La recherche seule ne pourrait jamais conclure à l'optimalité (il reste
@@ -167300,7 +167305,7 @@ Le contraste avec la conception de mécanismes est net : un mécanisme **DSIC** 
 [GameTheory-16c](GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Python.ipynb)) est un mécanisme
 **prouvé sans faille de manipulation**. Ici, le théorème prouve le contraire — les règles du
 jouet **ont** une faille — et la même technique formelle sert aux deux verdicts. La question
-« ce mécanisme a-t-il un loophole ? » est littéralement décidable dans le modèle.",,,,,,,,d5000e6318187f8c,,,,,,,,,,,,,,,
+« ce mécanisme a-t-il un loophole ? » est littéralement décidable dans le modèle.",,,,,,,,7bf0f1c086c9286b,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c21,markdown,fr,32705ac6b15c6496,"## 5. Ce que la recherche bornée ne sait pas — limites honnêtes
 
 **Bornes de recherche.** Profondeur ≤ 4, montants ≤ plafond : « optimal » au §2 veut dire
@@ -167347,7 +167352,7 @@ MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c
 Le BFS répond « oui, en voici une » ; `roth_ceiling` répond « et voici jusqu'où elle peut
 aller ». Qu'est-ce qui manque aux deux pour répondre « ... et le législateur peut la fermer » ?
 (Indice : §6 — il manque le coup du législateur dans le jeu.)",,,,,,,,926f465da4dd7655,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c24,markdown,fr,4ae3a4503b76c4ef,"## À retenir
+MyIA.AI.Notebooks/GameTheory/GameTheory-23-Loopholes-Fiscaux-Lean-Python.ipynb,c24,markdown,fr,a8ddc4760a3162f2,"## À retenir
 
 - Une règle fiscale se lit comme un jeu formel : état, coups à gardes, sémantique exécutable
   (`step`/`run`).
@@ -167419,14 +167424,14 @@ Le §3 ne devient donc pas faux ; il devient daté, ce qui est précisément le 
   de la théorie des jeux, et le fil des sous-séries.
 - [Metajeux-05](Metajeux/Metajeux-05-Temoins-Impossibilite-Python.ipynb) — témoins et
   impossibilité : la même dualité, du côté de la preuve négative.
-- [Lean-25](../SymbolicAI/Lean/Verif/VERIF-05-Coherence-et-Temoin-Python.ipynb) — cohérence et témoin, le
+- [Lean-25](../SciencesCalcul/Informatique/Verification/VERIF-05-Coherence-et-Temoin-Python.ipynb) — cohérence et témoin, le
   vocabulaire formel employé ici.
 - [GameTheory-16c](GameTheory-16c-Extraction-de-Revenu-DSIC-IR-Python.ipynb) — un mécanisme
   prouvé **sans** faille de manipulation : le contraste exact avec les règles du jouet.
 - [GameTheory-13e](GameTheory-13e-Revision-Croyances-Adversaire-Python.ipynb) — l'adversaire
   apprend : ce que devient le §6 quand la règle est un joueur.
 - Le module [`Toy.lean`](game_theory_lean/LegalLoophole/Toy.lean), sa racine
-  `LegalLoophole.lean` et la carte [`LEAN_INVENTORY.md`](LEAN_INVENTORY.md) §1.",,,,,,,,4ae3a4503b76c4ef,,,,,,,,,,,,,,,
+  `LegalLoophole.lean` et la carte [`LEAN_INVENTORY.md`](LEAN_INVENTORY.md) §1.",,,,,,,,a8ddc4760a3162f2,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/GameTheory/gateway/openspiel-cfr-service.ipynb,gt-cfr-intro,markdown,fr,a958f2fb3cd984d7,"# Service Kernel Gateway — CFR OpenSpiel
 
 Service du **pli 0** de l'Epic #19571 : exposer le carnet phare

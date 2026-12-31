@@ -30,7 +30,7 @@ Les numéros nus forment le fil de la sous-série : le Python strict-minimum d'a
 
 | # | Notebook | Ce qu'on y apprend | Public et prérequis | Pour approfondir |
 |---|---|---|---|---|
-| 1.1 | [1.1-Python pour la data science](notebooks/PyDS-01-Python_pour_la_Data_Science-Python.ipynb) | Le strict-minimum de Python : types et conversions, structures (`list`/`tuple`/`dict`/`set`), fonctions et `return`, compréhensions, lecture-écriture de fichiers, lecture d'un *traceback* | Licence. Noyau `python3`, bibliothèque standard seule. Aucune connaissance préalable de NumPy ou Pandas. | [Autour de 1.1](#autour-de-11) : le carnet en détail. |
+| 1.1 | [1.1-Python pour la data science](notebooks/PyDS-01-Python_pour_la_Data_Science-Python.ipynb) · [Version C#](notebooks/PyDS-01-Python_pour_la_Data_Science-CSharp.ipynb) · [Version Rust](notebooks/PyDS-01-Python_pour_la_Data_Science-Rust.ipynb) | Le strict-minimum de Python : types et conversions, structures (`list`/`tuple`/`dict`/`set`), fonctions et `return`, compréhensions, lecture-écriture de fichiers, lecture d'un *traceback* | Licence. Noyau `python3`, bibliothèque standard seule. Aucune connaissance préalable de NumPy ou Pandas. | [Autour de 1.1](#autour-de-11) : le carnet en détail. |
 | 1.2 | [1.2-Manipulation de données avec NumPy](notebooks/PyDS-02-Manipulation_de_Donnees_avec_NumPy-Python.ipynb) | Le `ndarray` : forme (`shape`) et type (`dtype`), vectorisation contre boucle, broadcasting et son message d'erreur, masques booléens, sémantique de `axis`, tirage reproductible par graine | Licence. Noyau `python3`, NumPy. S'appuie sur 1.1 (listes, indexation, compréhensions). | [Autour de 1.2](#autour-de-12) : le carnet en détail. |
 | 1.3 | [1.3-Analyse de données avec Pandas](notebooks/PyDS-03-Analyse_de_Donnees_avec_Pandas-Python.ipynb) | Le `DataFrame` : sélection et filtrage, jointures selon `how`, valeurs manquantes (`isna`/`dropna`/`fillna`), séries temporelles (`to_datetime`, `resample`), `read_csv` et ses arguments décisifs | Licence. Noyau `python3`, Pandas. S'appuie sur 1.2 (tableau, masque, indexation). | [Autour de 1.3](#autour-de-13) : le carnet en détail. |
 | 1.4 | [1.4-Visualisation Matplotlib / Seaborn](notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-Python.ipynb) · [Version C#](notebooks/PyDS-04-Visualisation_Matplotlib_Seaborn-CSharp.ipynb) | Choisir le graphique selon la question posée ; construire une figure lisible ; reconnaître les erreurs classiques (axe tronqué, surcharge) ; passer à seaborn (`hue`, `pairplot`, heatmap) | Licence. Python : noyau `python3`, matplotlib et seaborn. C# : noyau `.net-csharp`, `Microsoft.Data.Analysis` (NuGet) et une boîte à outils de tracé SVG écrite pour l'exercice. Les deux s'appuient sur 1.3 (tables et colonnes). | [Autour de 1.4](#autour-de-14) : le carnet en détail. |
@@ -86,6 +86,10 @@ La figure : une question, un graphique, des unités dans les libellés.
 - *Noyau* : python3 (matplotlib, seaborn) pour la version Python, `.net-csharp` pour la version C#. *Dataset* : manchots de Palmer (`data/penguins.csv`).
 - *Mesure* : la heatmap de corrélation donne +0,87 pour les ailes et la masse, mais −0,24 pour la longueur et la profondeur du bec sur l'ensemble — alors qu'elles montent à +0,39…+0,65 au sein de chaque espèce ; la démonstration du plafond d'axe coupe 12 bandes alors que la plus peuplée atteint 39.
 
+![À droite, l'axe des effectifs s'arrête à 12 et coupe les sommets de l'histogramme de gauche.](assets/readme/echelle.png)
+
+Les deux panneaux répartissent les mêmes masses en grammes dans les mêmes intervalles. À gauche, l'axe va jusqu'à 40 : on lit que la bande la plus peuplée atteint 39 manchots et que les hauteurs de barres se distinguent. À droite, l'axe s'arrête à 12 : toutes les barres qui dépassent ce seuil sont tronquées au même niveau, et deux bandes de populations très différentes paraissent égales. Aucune donnée n'a changé — seule l'échelle affichée. Comparer deux groupes commence donc par vérifier les deux bouts de l'axe.
+
 ### Autour de 1.5
 
 Le terrain réel : quatre verbes — auditer, statuer, consigner, comparer.
@@ -105,6 +109,10 @@ Les chiffres : ce qu'ils résument, et ce qu'ils ne concluent pas.
 - *Ce qu'on y apprend* : choisir la bonne statistique de tendance centrale, mesurer la dispersion (étendue, écart-type, coefficient de variation, quartiles), lire une asymétrie et sa décomposition par sous-groupe, et tenir une corrélation à distance de la causalité.
 - *Noyau* : python3 (Pandas). *Dataset* : la table propre issue de 1.5, et ses 342 mesures complètes.
 - *Mesure* : masse moyenne 4201,8 g contre médiane 4050,0 g et mode Adelie (152 individus) ; étendue 3600 g, écart-type 802 g, coefficient de variation 19,1 % ; quartiles `[3550, 4050, 4750]` (IQR 1200 g) ; skewness +0,47 sur le mélange, décomposée en +0,29 (Adelie), +0,25 (Chinstrap) et +0,07 (Gentoo) ; la corrélation du bec vaut −0,235 sur l'ensemble contre +0,391, +0,654 et +0,643 par espèce.
+
+![La droite descend quand on réunit les manchots et monte dans chacune des trois espèces.](assets/readme/correlation.png)
+
+Le paradoxe de Simpson se lit sur ces deux panneaux. À gauche, tous les manchots confondus, la droite de régression descend : longueur et profondeur du bec paraissent anticorrelées. À droite, la même relation calculée dans chaque espèce monte dans les trois cas. C'est la répartition des espèces le long des deux axes qui produit la pente descendante du mélange, et non une relation inverse à l'intérieur d'une espèce. Une corrélation calculée sur un ensemble hétérogène décrit l'ensemble, pas les groupes : on la décompose avant de la discuter.
 
 ## L'arc pédagogique — découverte
 

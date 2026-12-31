@@ -13,6 +13,7 @@ exactement l'effet mesure par #20299.
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 
@@ -64,6 +65,7 @@ def _artefact(
     sources=None,
     served=_DEFAUT,
     confusion=None,
+    serving=None,
 ):
     predicted = predicted or {
         "humour_reussi": 2,
@@ -75,17 +77,20 @@ def _artefact(
         "rien": 2,
     }
     servis = [model] if served is _DEFAUT else list(served)
+    trace = {
+        "model_asked": model,
+        "served_models": servis,
+        "base_url": "http://127.0.0.1:5003/v1",
+        "seed": seed,
+        "prompt_version": prompt_version,
+        "temperature": temperature,
+        "top_p": top_p,
+        "max_tokens": max_tokens,
+    }
+    if serving is not None:
+        trace["serving"] = dict(serving)
     return {
-        "trace": {
-            "model_asked": model,
-            "served_models": servis,
-            "base_url": "http://127.0.0.1:5003/v1",
-            "seed": seed,
-            "prompt_version": prompt_version,
-            "temperature": temperature,
-            "top_p": top_p,
-            "max_tokens": max_tokens,
-        },
+        "trace": trace,
         "measures": {
             "n_items": len(items) if n_items is None else n_items,
             "n_records": 2 * len(items) if n_records is None else n_records,
@@ -557,3 +562,229 @@ def test_markdown_variabilite_distingue_les_sources_controlees():
     assert "Reproductibilite" in texte
     assert "| arg | 1 | **non** | **non** |" in texte
     assert "| manuel | 1 | oui | oui |" in texte
+
+
+# --------------------------------------------------------------------------
+# Regime de chargement (28/12/2026, lane myia-ai-01:CoursIA-2)
+#
+# Le protocole compare (graine, prompt, temperature, top_p, budget) ; il ne
+# compare pas ce que le service a fait du modele (moteur, dtype,
+# quantification, device). Deux paliers peuvent donc differer sur ce point
+# sans que la comparaison le signale : l'organe l'affiche plutot que de le
+# laisser croire a une egalite.
+# --------------------------------------------------------------------------
+
+
+def test_palier_lit_le_regime_de_chargement_de_la_trace():
+    artefact = _artefact(
+        model="qwen3.5-2b",
+        serving={
+            "engine": "transformers-local",
+            "organ": "scripts/serve_local_chat.py",
+            "dtype": "bfloat16",
+            "quantization": "none",
+            "device": "cuda:0",
+        },
+    )
+    ligne = palier(artefact)
+    assert ligne["serving"]["engine"] == "transformers-local"
+    assert ligne["serving"]["dtype"] == "bfloat16"
+    assert ligne["serving_connu"] is True
+
+
+def test_artefact_anterieur_ne_pretend_pas_de_regime_de_chargement():
+    ligne = palier(_artefact(model="qwen3.5-0.8b"))
+    assert ligne["serving_connu"] is False
+    assert set(ligne["serving"].values()) == {None}
+
+
+def test_markdown_affiche_le_regime_de_chargement_par_palier():
+    rapport = comparer(
+        [
+            ("p_0p8b", _artefact(model="qwen3.5-0.8b")),
+            (
+                "p_2b",
+                _artefact(
+                    model="qwen3.5-2b",
+                    serving={
+                        "engine": "transformers-local",
+                        "dtype": "bfloat16",
+                        "quantization": "none",
+                    },
+                ),
+            ),
+        ]
+    )
+    texte = markdown(rapport)
+    assert "## Regime de chargement" in texte
+    # Le palier sans regime le dit ; celui qui en porte un l'affiche.
+    assert "non enregistre" in texte
+    assert "engine=transformers-local / dtype=bfloat16 / quantization=none" in texte
+    assert "regime de chargement : hors protocole controle" in texte
+
+
+def test_deux_paliers_de_regimes_differents_ne_sont_pas_refuses():
+    """Le regime n'est pas un champ de protocole : la comparaison ne refuse pas."""
+    rapport = comparer(
+        [
+            (
+                "p_2b",
+                _artefact(
+                    model="qwen3.5-2b",
+                    serving={"engine": "transformers-local", "dtype": "bfloat16"},
+                ),
+            ),
+            (
+                "p_4b",
+                _artefact(
+                    model="qwen3.5-4b",
+                    serving={"engine": "vllm", "dtype": "float16"},
+                ),
+            ),
+        ]
+    )
+    regimes = rapport["regimes"]
+    assert regimes["p_2b"] != regimes["p_4b"]
+    assert "regime_de_chargement" in rapport["regles"]
+
+
+# --- garde de non-ecrasement (#35334) ---------------------------------------
+
+
+def _artefact_ecrit(tmp_path, nom="palier.json", **kwargs):
+    """Ecrit un artefact lisible par le CLI et renvoie son chemin."""
+    chemin = tmp_path / nom
+    chemin.write_text(json.dumps(_artefact(**kwargs)), encoding="utf-8")
+    return chemin
+
+
+def _rapport_commite():
+    """Le rapport des paliers tel qu'il est commite dans la serie."""
+    return (
+        Path(__file__).resolve().parents[1]
+        / "results"
+        / "humor_llm_chain_scales_20299.md"
+    )
+
+
+def test_le_compte_des_lignes_disparues_est_une_soustraction_de_diff():
+    """Le compte annonce par le refus se mesure : c'est un diff, pas un chiffre pose."""
+    from ict.humor_scales import lignes_disparues
+
+    assert lignes_disparues("a\nb\nc\n", "a\nc\n") == 1
+    assert lignes_disparues("a\nb\n", "a\nb\n") == 0
+    # une ligne deplacee est comptee comme retiree : le compte est celui d'un
+    # diff de lignes, c'est-a-dire ce que la regeneration retirerait du texte.
+    assert lignes_disparues("a\nb\n", "b\na\n") == 1
+
+
+def test_un_rapport_tenu_a_la_main_n_est_pas_ecrase(tmp_path, capsys):
+    """Le garde refuse d'ecraser et ne touche pas au fichier (#35334)."""
+    from ict.humor_scales import (
+        CODE_REFUS_ECRASEMENT,
+        SENTINELLE_TENU_A_LA_MAIN,
+    )
+
+    artefact = _artefact_ecrit(tmp_path, model="qwen3.5-0.8b")
+    rapport = tmp_path / "rapport.md"
+    avant = (
+        "# rapport\n\n"
+        f"{SENTINELLE_TENU_A_LA_MAIN}\n\n"
+        "## Variante de graine\n\n"
+        "une lecture redigee que l'organe ne sait pas produire\n"
+    )
+    rapport.write_text(avant, encoding="utf-8")
+
+    rc = main(
+        [str(artefact), "--markdown", "--markdown-fichier", str(rapport)]
+    )
+    err = capsys.readouterr().err
+
+    assert rc == CODE_REFUS_ECRASEMENT
+    assert rapport.read_text(encoding="utf-8") == avant  # rien n'a ete ecrit
+    assert str(rapport) in err
+    assert "auraient disparu" in err
+    assert "Rien n'a ete ecrit" in err
+
+
+def test_un_rapport_non_marque_est_regenere(tmp_path):
+    """Sans sentinelle, le rapport se regenere comme aujourd'hui."""
+    from ict.humor_scales import CODE_REFUS_ECRASEMENT  # noqa: F401 (constante lue)
+
+    artefact = _artefact_ecrit(tmp_path, model="qwen3.5-0.8b")
+    rapport = tmp_path / "rapport.md"
+    rapport.write_text("contenu obsolete\n", encoding="utf-8")
+
+    rc = main(
+        [str(artefact), "--markdown", "--markdown-fichier", str(rapport)]
+    )
+
+    assert rc == 0
+    ecrit = rapport.read_text(encoding="utf-8")
+    assert ecrit != "contenu obsolete\n"
+    # le contenu ecrit est exactement le markdown que le CLI produit sur stdout
+    attendu = markdown(comparer([(artefact.stem, _artefact(model="qwen3.5-0.8b"))]))
+    assert ecrit == attendu
+
+
+def test_le_rapport_commite_des_paliers_est_declare_tenu_a_la_main():
+    """Le rapport commite porte la sentinelle : c'est la declaration elle-meme."""
+    from ict.humor_scales import SENTINELLE_TENU_A_LA_MAIN
+
+    chemin = _rapport_commite()
+    assert chemin.is_file()
+    contenu = chemin.read_text(encoding="utf-8")
+    assert SENTINELLE_TENU_A_LA_MAIN in contenu
+    # la sentinelle est en tete, avant le corps du rapport
+    assert contenu.index(SENTINELLE_TENU_A_LA_MAIN) < contenu.index("| palier |")
+
+
+def test_le_rapport_commite_refuse_la_regeneration_et_nombre_la_prose_perdue(
+    tmp_path, capsys
+):
+    """End-to-end sur les artefacts reels : le garde parle, et son compte se reverifie.
+
+    Le compte est recalcule ici **par un diff independant** (le module `difflib`
+    directement), jamais par la fonction de production -- un temoin qui ne
+    verrait que le code qu'il teste ne prouverait rien.
+    """
+    import difflib
+
+    from ict.humor_scales import CODE_REFUS_ECRASEMENT, _load
+
+    dossier = _rapport_commite().parent
+    noms = [
+        "humor_llm_chain_20299_0p8b.json",
+        "humor_llm_chain_20299_2b.json",
+        "humor_llm_chain_20299_4b.json",
+        "humor_llm_chain_20299_35b_a3b.json",
+    ]
+    artefacts = [(Path(nom).stem, _load(dossier / nom)) for nom in noms]
+
+    # cible : une copie du rapport commite (le garde ne doit rien y ecrire)
+    copie = tmp_path / "rapport_commite.md"
+    copie.write_text(_rapport_commite().read_text(encoding="utf-8"), encoding="utf-8")
+    avant = copie.read_text(encoding="utf-8")
+
+    rc = main(
+        [str(dossier / nom) for nom in noms]
+        + ["--markdown", "--markdown-fichier", str(copie)]
+    )
+    err = capsys.readouterr().err
+
+    assert rc == CODE_REFUS_ECRASEMENT
+    assert copie.read_text(encoding="utf-8") == avant  # rien n'a ete ecrit
+    assert str(copie) in err
+
+    # recomptage independant : le nombre de lignes retirees par le diff
+    regenere = markdown(comparer(artefacts))
+    attendu = sum(
+        1
+        for ligne in difflib.unified_diff(
+            avant.splitlines(), regenere.splitlines(), lineterm=""
+        )
+        if ligne.startswith("-") and not ligne.startswith("---")
+    )
+    assert attendu > 0
+    assert f"{attendu} ligne(s)" in err
+

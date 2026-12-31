@@ -2,9 +2,9 @@
 
 <!-- CATALOG-STATUS
 series: GenAI-Texte
-pedagogical_count: 63
-breakdown: Texte=63
-maturity: BETA=52, DRAFT=7, ALPHA=4
+pedagogical_count: 64
+breakdown: Texte=64
+maturity: BETA=53, DRAFT=7, ALPHA=4
 -->
 
 [← Documentation GenAI](../README.md) | [↑ ..](../README.md) | [→ Semantic Kernel](../SemanticKernel/README.md)
@@ -91,7 +91,7 @@ Les lettres prolongent le numéro nu du même palier. Les prérequis techniques 
 - **10c — [Texte-10c-Long_Context_Strategies-Python.ipynb](Texte-10c-Long_Context_Strategies-Python.ipynb)** : Stratégies pour contextes longs : budget de tokens (comptage avec le tokenizer réel), biais de position, map-reduce, prefix caching — quatre mesures sur notre vLLM — **50 min**
 - **10d — [Texte-10d-TensorSharp_DotNet_Inference-CSharp.ipynb](Texte-10d-TensorSharp_DotNet_Inference-CSharp.ipynb)** : Bake-off bindings .NET en deux parties : pilote TensorSharp (défaut `<pad>` rendu falsifiable, `RECOVERABLE-LOCAL`), puis jambe ORT GenAI (ONNX int4, EP CUDA prouvée) qui rejoue le protocole commun, dresse le tableau à trois moteurs et tranche le go/no-go par axe — **100 min**
 - **10e — [Texte-10e-LLamaSharp_DotNet_BakeOff-Python.ipynb](Texte-10e-LLamaSharp_DotNet_BakeOff-Python.ipynb)** : Bake-off Phase 2 du [#12353](https://github.com/jsboige/CoursIA/issues/12353) : binding .NET de `llama.cpp` 0.27.0, charge Qwen3-4B Q4_K_M en local sur RTX 3080 Ti 16 Go, produit 4 réponses Phase 1 en français avec 0% pad à 70,11 tok/s GPU (vs 99.4% pad TensorSharp) — subprocess .NET 8 self-contained, harnais versionné `tools/llamasharp-bakeoff/` (#15570) — **50 min**
-- **10g — [Texte-10g-Speculative_Decoding-Python.ipynb](Texte-10g-Speculative_Decoding-Python.ipynb)** : Décodage spéculatif from scratch : un b-gramme (draft) propose *k* tokens, un 4-gramme (cible) les vérifie en un passage ; taux d'acceptation **décroissant** avec *k* (0,59 → 0,17), tokens par passage qui **sature** (→ 2,3), et speedup `mu/(1+k.r)` balayé sur k×r — le point de bascule où le décodage redevient plus lent que la cible seule. Auto-contenu, CPU, sans vLLM ; le speedup réel sur endpoint est `RECOVERABLE-MACHINE` — **55 min**
+- **10g — [Texte-10g-Speculative_Decoding-Python.ipynb](Texte-10g-Speculative_Decoding-Python.ipynb) · [jumeau Rust](Texte-10g-Speculative_Decoding-Rust.ipynb)** : Décodage spéculatif from scratch : un b-gramme (draft) propose *k* tokens, un 4-gramme (cible) les vérifie en un passage ; taux d'acceptation **décroissant** avec *k* (0,59 → 0,17), tokens par passage qui **sature** (→ 2,3), et speedup `mu/(1+k.r)` balayé sur k×r — le point de bascule où le décodage redevient plus lent que la cible seule. Auto-contenu, CPU, sans vLLM ; le speedup réel sur endpoint est `RECOVERABLE-MACHINE` — **55 min**
 - **10h — [Texte-10h-Roofline_Memory_Bandwidth-Python.ipynb](Texte-10h-Roofline_Memory_Bandwidth-Python.ipynb)** : Roofline from scratch sur CPU : les deux plafonds (calcul et bande passante) et l'intensité arithmétique qui tranche — le décodage (1 token) est limité par la **bande passante**, le prefill par le **calcul** ; le batch et le décodage spéculatif (10g) comme deux leviers qui élèvent l'intensité vers la crête, mesures à l'appui *(prérequis : voir la description et la section « Prérequis » ci-dessus ; les lettres prolongent le palier 10.)* — **40 min**
 
 ### Autour de 11
@@ -99,7 +99,7 @@ Les lettres prolongent le numéro nu du même palier. Les prérequis techniques 
 
 ### Autour de 13
 - **13b — [Texte-13b-Agent_Evaluation-Python.ipynb](Texte-13b-Agent_Evaluation-Python.ipynb)** : Versant **mesure** du 13 : taux de succès par correcteur déterministe, coût par trajectoire (tours/appels/tokens/latence), delta d'ablation (retrait d'un moteur de la boîte à outils) et sûreté (instruction hostile dissimulée dans le contenu d'un outil) ; route LLM déclarée à l'exécution (routeur DeepSeek self-hosted, repli OpenAI gpt-5.2 affiché), juge LLM avec garde-fou anti-biais A/B puis B/A, 3 exercices C.1 — **45 min**
-- **13c — [Texte-13c-Agent_Gouvernance-Python.ipynb](Texte-13c-Agent_Gouvernance-Python.ipynb)** ([version C#](Texte-13c-Agent_Gouvernance-CSharp.ipynb)) : Versant **contrôle** du 13 : une boucle d'outils simulée et instrumentée (trace, coût, horloge), trois dérives qu'une garde sur le nombre de tours ne voit pas, trois détecteurs qui lisent la trace et coupent tôt (répétition, série d'échecs, vitesse de dépense) avec le coût évité mesuré, un gouverneur de budget à trois échelles (accepter, dégrader, refuser, arrêter), fiabilité d'une chaîne d'appels (`p ** n`) et effet des réessais vérifié par Monte Carlo ; CPU seul, sans appel réseau ni clé, 3 exercices C.1 — **60 min**
+- **13c — [Texte-13c-Agent_Gouvernance-Python.ipynb](Texte-13c-Agent_Gouvernance-Python.ipynb)** ([version C#](Texte-13c-Agent_Gouvernance-CSharp.ipynb) · [version Rust](Texte-13c-Agent_Gouvernance-Rust.ipynb)) : Versant **contrôle** du 13 : une boucle d'outils simulée et instrumentée (trace, coût, horloge), trois dérives qu'une garde sur le nombre de tours ne voit pas, trois détecteurs qui lisent la trace et coupent tôt (répétition, série d'échecs, vitesse de dépense) avec le coût évité mesuré, un gouverneur de budget à trois échelles (accepter, dégrader, refuser, arrêter), fiabilité d'une chaîne d'appels (`p ** n`) et effet des réessais vérifié par Monte Carlo ; CPU seul, sans appel réseau ni clé, 3 exercices C.1 — **60 min**
 
 ### Autour de 14
 - **14b — [Texte-14b-Paginated_Memory-Python.ipynb](Texte-14b-Paginated_Memory-Python.ipynb)** : Mémoire paginée d'agent (Python) — fenêtre glissante, résumé progressif, éviction LRU/MRU, mémoire vectorielle paginée, mémoire multi-domaine ; 3 exercices (#18330) — **70 min**
@@ -120,7 +120,7 @@ Fixer un plafond de tours borne le travail autorisé. Pour savoir si l’agent p
 
 ### TransformerVariants — variantes modernes du Transformer
 
-La sous-série part du notebook [TV-00a — RoPE from scratch](TransformerVariants/TV-00a-RoPE-from-scratch-Python.ipynb), puis confronte les variantes codées à la main aux modèles industriels. Son [README](TransformerVariants/README.md) donne le parcours détaillé, les prérequis d’exécution et les résultats mesurés. Le notebook MoE du parcours initial a été livré dans la série [DataScienceWithAgents](../../ML/DataScienceWithAgents/03-Deep-Learning/3.4c-MoE-from-scratch.ipynb), comme le documente le README de la sous-série.
+La sous-série part du notebook [TV-00a — RoPE from scratch](TransformerVariants/TV-00a-RoPE-from-scratch-Python.ipynb), puis confronte les variantes codées à la main aux modèles industriels. Son [README](TransformerVariants/README.md) donne le parcours détaillé, les prérequis d’exécution et les résultats mesurés. Le notebook MoE du parcours initial a été livré dans la série [DataScienceWithAgents](../../ML/ApprentissageProfond/DL-04c-MoE-from-scratch-Python.ipynb), comme le documente le README de la sous-série.
 
 | # | Notebook | Ce qu’on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|

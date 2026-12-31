@@ -42,9 +42,9 @@
       ],
       "notebooks": [
         "ML/DataScienceWithAgents/02-ML-Cours/MLC-05-Biais-Variance-CV-ROC-Python.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.10-Optimisation-Hyperparametres.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.12-Donnees-Desequilibrees.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs.ipynb"
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-10-Optimisation-Hyperparametres-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-12-Donnees-Desequilibrees-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-13-Analyse-Erreurs-Python.ipynb"
       ]
     },
     {
@@ -57,7 +57,7 @@
         "ML/DataScienceWithAgents/02-ML-Cours/MLC-05b-Calibration-Probabilites-Python.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/MLC-05c-Equite-Sous-Groupes-Python.ipynb",
         "ML/DataScienceWithAgents/02-ML-Cours/MLC-05d-Derive-Distribution-Deploiement-Python.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.15-Donnee-Comme-Responsabilite-Python.ipynb"
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-15-Donnee-Comme-Responsabilite-Python.ipynb"
       ]
     },
     {
@@ -67,8 +67,8 @@
         "apprentissage-supervise"
       ],
       "notebooks": [
-        "ML/DataScienceWithAgents/02-ML-Cours/2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.14b-XAI-Shap-Attribution-Causal-Bridge.ipynb"
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-14-Explicabilite-SHAP-LIME-Contrefactuels-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-14b-XAI-Shap-Attribution-Causal-Bridge-Python.ipynb"
       ]
     },
     {
@@ -78,12 +78,12 @@
         "evaluation-validation"
       ],
       "notebooks": [
-        "ML/DataScienceWithAgents/03-Deep-Learning/DL-01-Retropropagation-Python.ipynb",
-        "ML/DataScienceWithAgents/03-Deep-Learning/DL-02-Optimisateurs-Python.ipynb",
-        "ML/DataScienceWithAgents/03-Deep-Learning/DL-03-Regularisation-Python.ipynb",
-        "ML/DataScienceWithAgents/03-Deep-Learning/3.4-Attention-Transformer-From-Scratch.ipynb",
-        "ML/DataScienceWithAgents/03-Deep-Learning/3.11-Budget-Memoire-Entrainement.ipynb",
-        "ML/DataScienceWithAgents/03-Deep-Learning/3.13-Decouper-le-Modele-DDP-ZeRO-FSDP.ipynb"
+        "ML/ApprentissageProfond/DL-01-Retropropagation-Python.ipynb",
+        "ML/ApprentissageProfond/DL-02-Optimisateurs-Python.ipynb",
+        "ML/ApprentissageProfond/DL-03-Regularisation-Python.ipynb",
+        "ML/ApprentissageProfond/DL-04-Attention-Transformer-From-Scratch-Python.ipynb",
+        "ML/ApprentissageProfond/DL-11-Budget-Memoire-Entrainement-Python.ipynb",
+        "ML/ApprentissageProfond/DL-13-Decouper-le-Modele-DDP-ZeRO-FSDP-Python.ipynb"
       ]
     }
   ],
@@ -107,11 +107,11 @@
       "description": "Detour mise en service : compression (quantization INT8, FP, pruning), distillation maitre-eleve. Le ML Engineer qui doit deployer sur du materiel contraint (mobile, edge) ou reduire le cout d'inference utilise ces techniques ; elles ne sont pas au coeur du parcours.",
       "branch": "deep-learning-budget",
       "notebooks": [
-        "ML/DataScienceWithAgents/03-Deep-Learning/3.9-Compression-Quantization-FP.ipynb",
-        "ML/DataScienceWithAgents/03-Deep-Learning/3.9b-Compression-Pruning-from-scratch.ipynb",
-        "ML/DataScienceWithAgents/03-Deep-Learning/3.9c-Pruning-From-Scratch.ipynb",
-        "ML/DataScienceWithAgents/03-Deep-Learning/3.9e-Compression-SOTA.ipynb",
-        "ML/DataScienceWithAgents/03-Deep-Learning/3.7-Distillation-Maitre-Eleve.ipynb"
+        "ML/ApprentissageProfond/DL-09-Compression-Quantization-FP-Python.ipynb",
+        "ML/ApprentissageProfond/DL-09b-Compression-Pruning-from-scratch-Python.ipynb",
+        "ML/ApprentissageProfond/DL-09c-Pruning-From-Scratch-Python.ipynb",
+        "ML/ApprentissageProfond/DL-09e-Compression-SOTA-Python.ipynb",
+        "ML/ApprentissageProfond/DL-07-Distillation-Maitre-Eleve-Python.ipynb"
       ]
     },
     {
@@ -120,9 +120,9 @@
       "branch": "evaluation-validation",
       "notebooks": [
         "ML/DataScienceWithAgents/02-ML-Cours/MLC-06-Clustering-KMeans-PCA-Python.ipynb",
-        "ML/DataScienceWithAgents/03-Deep-Learning/DL-08-Representations-Contrastives-Python.ipynb",
-        "ML/DataScienceWithAgents/03-Deep-Learning/3.10-Modeles-Generatifs-Diffusion-SOTA.ipynb",
-        "ML/DataScienceWithAgents/03-Deep-Learning/3.6-Modeles-Generatifs.ipynb"
+        "ML/ApprentissageProfond/DL-08-Representations-Contrastives-Python.ipynb",
+        "ML/ApprentissageProfond/DL-10-Modeles-Generatifs-Diffusion-SOTA-Python.ipynb",
+        "ML/ApprentissageProfond/DL-06-Modeles-Generatifs-Python.ipynb"
       ]
     },
     {
@@ -139,11 +139,11 @@
       "description": "Detour optimisation : operateurs proximaux, comparaison LASSO SOTA, ADMM from scratch, CVXPY. Ce detour eclaire la mecanique des optimiseurs de la branche deep-learning-budget ; il n'est pas un pre-requis pour les algorithmes classiques.",
       "branch": "deep-learning-budget",
       "notebooks": [
-        "ML/DataScienceWithAgents/02-ML-Cours/2.11b-Proximal-Operators-From-Scratch.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.11c-Lasso-SOTA-Comparison.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.11d-Optimisation-ADMM-From-Scratch.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.11e-CVXPY-Optimisation.ipynb",
-        "ML/DataScienceWithAgents/02-ML-Cours/2.11f-Comparaison-Optimisation-Convexe.ipynb"
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-11b-Proximal-Operators-From-Scratch-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-11c-Lasso-SOTA-Comparison-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-11d-Optimisation-ADMM-From-Scratch-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-11e-CVXPY-Optimisation-Python.ipynb",
+        "ML/DataScienceWithAgents/02-ML-Cours/MLC-11f-Comparaison-Optimisation-Convexe-Python.ipynb"
       ]
     },
     {

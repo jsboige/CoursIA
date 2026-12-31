@@ -52,7 +52,7 @@ attributions:
     date: "2026-08-23"
 
   - arxiv_id: "1710.03667"
-    notebook: "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-05-Phenomenes-de-Generalisation-Python.ipynb"
+    notebook: "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb"
     cell_index: 18
     expected_citation: "5. Advani, M. & Saxe, A. (2017). *High-dimensional dynamics of generalization error in neural networks*. NeurIPS 2017. [arXiv:1710.03667](https://arxiv.org/abs/1710.03667)"
     source_pr: "#12824"
@@ -62,7 +62,7 @@ attributions:
   # ===== Passe 3 — GameTheory / RL / Sudoku (PR #12838) =====
   - arxiv_id: "1705.02955"
     notebook: "MyIA.AI.Notebooks/GameTheory/GameTheory-13b-Safe-Subgame-Solving-Python.ipynb"
-    cell_index: 0
+    cell_index: 1
     expected_citation: "Brown & Sandholm (2017, arXiv:1705.02955) construisent quand meme le geste"
     source_pr: "#12838"
     correction: "Brown-Sandholm arXiv ID: 1612.06947 (Foerster, mauvais auteur) -> 1705.02955 (Safe and Nested Subgame Solving, ID réel)"

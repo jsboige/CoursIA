@@ -1,0 +1,11 @@
+- name: "GameTheory-04l-Complexite-PPAD"
+  family: "GameTheory"
+  python: MyIA.AI.Notebooks/GameTheory/GameTheory-04l-Complexite-PPAD-Python.ipynb
+  rust: MyIA.AI.Notebooks/GameTheory/GameTheory-04l-Complexite-PPAD-Rust.ipynb
+  parity_level: semantic
+  known_differences:
+    - "cote Rust ajoute (28/12/2026, myia-ai-01:vllm, harnais nb_coder) : GameTheory-04l-Complexite-PPAD-Rust.ipynb, 10 cellules dont 4 de code, toutes executees sous le noyau rust sans erreur (execution_count 2 a 5), aucune crate : la bibliotheque standard seule, avec une structure Fraction ecrite a la main dans le carnet (pgcd, Add/Mul/Sub/Neg, Display). Le jumeau Python (GameTheory-04l-Complexite-PPAD-Python.ipynb, 10 cellules dont 4 de code, 0 erreur) n'importe que fractions.Fraction de la bibliotheque standard. Ecarts de forme, declares : le rendu des fractions est reecrit a la main pour reprendre le repr de Python (Fraction(-1, 2) et non -1/2) et les booleens passent par une aide qui affiche True/False ; le noyau rust emet un flux par println! (2, 10, 4 puis 2 sorties) la ou Python en emet un par cellule (1, 1, 1, 1) -- le texte rendu est identique. Aucune figure, aucune ligne de duree, aucun bandeau de runtime des deux cotes. Ecarts de fond : l'equilibre mixte 2x2, la parite du graphe END-OF-LINE et le verificateur d'equilibre de Nash sont calcules par des formules et des graphes ecrits a la main des deux cotes (aucun solveur externe d'un cote ni de l'autre). Mesures : rust_conformance.d/gametheory-04l-complexite-ppad.yaml."
+  engines:
+    python: {engine: "bibliotheque standard Python", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+    rust: {engine: "bibliotheque standard Rust", entry: "implementation ecrite dans le carnet (aucun moteur externe)"}
+  implementation_independence: independent-rewrite

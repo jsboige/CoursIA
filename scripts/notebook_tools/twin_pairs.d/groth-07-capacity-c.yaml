@@ -2,6 +2,8 @@
   family: SciencesCalcul/Mathematiques/Grothendieck
   python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-07-Capacity-Python.ipynb
   csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-07-Capacity-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/GROTH-07-Capacity-Rust.ipynb
   parity_level: semantic
   known_differences:
     - "Enregistrement de livraison (myia-ai-01:vllm, harnais nb_coder stages 0-5) : portage C# de GROTH-07-Capacity-Python.ipynb. Execution reelle sur kernel .net-csharp : 9 cellules, 0 erreur. Verification independente : approve. Premiere attestation ecrite par l'integration de livraison (check_twin_parity --update), en DERNIERE operation (cf #8957). Parite semantic : portage ecrit a la main des deux cotes, sans moteur externe nommable (le niveau natif des deux cotes en exige un par cote). Aucun verdict de pont porte : jugement de premiere main, laisse a la review."
+    - "2026-12-28 (myia-po-2025:roo-extensions, harnais nb_coder) : côté Rust ajouté, GROTH-07-Capacity-Rust.ipynb, 26 cellules dont 9 de code, toutes exécutées sous evcxr sans erreur. conformité : 15 mesure(s) dans rust_conformance.d/groth-07-capacity.yaml. écarts et cellules non mesurées : c16_text : lignes déclarées par la spec (#35254, Tolerances, cellule 16) : réconciliation de séquences -- absent côté Rust : « compagnon Lean : gkdim_lean/GKdim/Core.lean » (1 ligne(s) retirée(s) côté Python) ; propres à Rust : aucun (0 ligne(s) retirée(s) côté Rust) ; 8 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 2 ligne(s) vide(s) côté Python, 2 côté Rust -- tolérance : absentes côté Rust -- 1 mesure de séquence"

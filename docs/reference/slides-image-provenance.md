@@ -60,8 +60,8 @@ porte. `rang_manquant` mesure un retrait dans l'arbre (ou un rang jamais extrait
 erreur de l'organe.
 
 Témoin à réponse connue, rejoué par `pytest tests/test_image_provenance.py -k temoin` : un mot
-de contenu de l'`alt` se retrouve dans le texte de la diapositive PPTX reconstituée **68 fois
-sur 128 essais**, contre **8** pour une diapositive tirée au hasard (graine 7, 4 decks
+de contenu de l'`alt` se retrouve dans le texte de la diapositive PPTX reconstituée **83 fois
+sur 144 essais**, contre **11** pour une diapositive tirée au hasard (graine 7, 4 decks
 certifiés). Sans cet écart, deux erreurs de cumul pourraient se compenser sans qu'on le voie.
 L'écart agrégé ne dit pas qu'il tient deck par deck :
 
@@ -70,12 +70,12 @@ L'écart agrégé ne dit pas qu'il tient deck par deck :
 | `05-theorie-des-jeux` | 47 | 19 | 2 | 3.0 | 2.6e-13 | soutient |
 | `06-apprentissage` | 45 | 25 | 2 | 4.1 | 6.5e-18 | soutient |
 | `S1-argumentation` | 8 | 1 | 0 | 0.3 | 0.247 | non concluant |
-| `S2-ia-exploratoire-symbolique` | 28 | 23 | 4 | 7.9 | 3.3e-14 | soutient |
+| `S2-ia-exploratoire-symbolique` | 44 | 38 | 7 | 9.3 | 2.1e-30 | soutient |
 
-« Hasard tiré » est la part de chaque deck dans les 8 du tirage au sort ; « hasard attendu » est
-l'espérance exacte du même tirage ; la colonne suivante est la probabilité d'obtenir au moins
-autant de touches par hasard. Le témoin **soutient** un deck tant que cette probabilité reste au
-plus de 1 %.
+« Hasard tiré » est la part de chaque deck dans les 11 du tirage au sort ; « hasard attendu »
+est l'espérance exacte du même tirage ; la colonne suivante est la probabilité d'obtenir au
+moins autant de touches par hasard. Le témoin **soutient** un deck tant que cette probabilité
+reste au plus de 1 %.
 
 Sur `S1-argumentation` (1 touche sur 8 essais), le témoin est **non concluant** : la
 certification « PPTX » de ce deck repose sur le compte des rangs, pas sur le témoin.
@@ -268,7 +268,7 @@ Ces images sortent de l'EPIC : leur origine est déclarée et leur licence est �
 
 ### 06-apprentissage — 1 image(s)
 
-- `images/learning_curve_ours.png` — sortie de la cellule index 13 de MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-01-Retropropagation-Python.ipynb (execution_count 5) ; remplaçable : non
+- `images/learning_curve_ours.png` — sortie de la cellule index 13 de MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-01-Retropropagation-Python.ipynb (execution_count 5) ; remplaçable : non
 
 ### S1-argumentation — 1 image(s)
 
