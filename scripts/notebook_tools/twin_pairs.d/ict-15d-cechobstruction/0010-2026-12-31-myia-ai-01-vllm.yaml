@@ -1,0 +1,16 @@
+date: '2026-12-31'
+by: myia-ai-01:vllm
+python_sha: 8152ac36117ef9050df9375aa4874bc4812a2ada
+csharp_sha: 01d23f9663bf37c18eb43c51bed70ef82be8e699
+content_python_sha: 308e28df6a396eca133789def99cf0f669872a69a8703c1f1c004dc69147bfa7
+content_csharp_sha: 9488fecd998b174d708c40194c16ff04389901e56f3756552f3b26def45c23a7
+rust_sha: 9fd1ce674401b98b9a4be1bac235bdfa1b034a0c
+content_rust_sha: c219e8ad6fe2280d42eee7fee811ae4e865fe766f49a46bafee8df0c4cd694a0
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [ICT-15d-CechObstruction-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15d-CechObstruction-Python.ipynb
+  (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté b23e44f12dac
+  / contenu fd2b7f4a7666 (attestation scripts/notebook_tools/twin_pairs.d/ict-15d-cechobstruction/0009-2026-12-30-myia-po-2025-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured
