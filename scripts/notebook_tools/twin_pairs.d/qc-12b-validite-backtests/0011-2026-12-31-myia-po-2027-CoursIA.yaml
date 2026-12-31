@@ -1,13 +1,14 @@
 date: '2026-12-31'
 by: myia-po-2027:CoursIA
-python_sha: 86c43743743b777f7ccf169bba3e5c42d3f46c6f
+python_sha: 7b975c35939487d0e2397394410b5c68d20c9907
 csharp_sha: 1838a4167be023fc0491d849317aa4339762aaa3
-content_python_sha: a2802b16597e3e41615195215a828477d41a2b7f45bfc6507fba25ed792ae3fa
+content_python_sha: be8a5458b02807e450bdbd029d101bec1adfbd5d1dd714fc33019ea3f7609693
 content_csharp_sha: bc229c14927b9403239672eb3cb918ae9aeb911dd219a323851a226093a0c2ce
 reason: 'Contre-exemple a la dispersion de Lo ajoute cote Python seul (cellules 7
   a 9 : iid gaussien, AR(1) rho=+0,2 et -0,2, Student-t(4) ; sigma simule 0,379/0,460/0,308/0,377
   pour 0,378/0,463/0,309/0,378 attendus ; P(bruit>=0,2)=29,5/33,7/25,8/29,8 %). Cote
   C# inchange. Relecture des cellules d''origine : meme table de section 1 (47,2/66,6/69,2/93,6
   %), meme seuil lu dans LEAN, memes rapports 47 a 1 280 ; sorties identiques au blob
-  d''origine. Difference declaree dans known_differences.'
+  d''origine. Difference declaree dans known_differences. Cellule 9 : formulation
+  corrigee apres relecture (0,377 = presque la meme valeur que 0,379), markdown seul.'
 audit_kind: manual
