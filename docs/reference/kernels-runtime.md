@@ -887,6 +887,19 @@ Le carnet `GenAI/Audio/02-Advanced/02-11-SVS-Singing-Voice-RVC.ipynb` (conversio
 
 **Sémantique du cwd, mesurée.** Papermill exécuté avec le carnet **à son emplacement final** (`02-Advanced/`) démarre le kernel avec cwd = ce répertoire : `Path("assets/...")` résout. En revanche un kernel géré par MCP (`execute_on_kernel`) démarre avec cwd = home WSL — le carnet ne doit donc être exécuté que via Papermill depuis son répertoire, pas cellule par cellule via MCP.
 
+### Env dédié DiffSinger — `diffsinger` (py3.10 + DiffSinger CPU, 2026-12-31, #25355)
+
+La section 8 du carnet `GenAI/Audio/02-Advanced/Audio-02-12-Conversion-Voix-Chantee-Python.ipynb` (synthèse de voix chantée) pilote le code amont `openvpi/DiffSinger` (branche `master`, commit `d32e41d`), qui ne tourne pas dans l'env `rvc` : il importe `scipy.signal.kaiser`, une fonction fenêtre que scipy 1.13 a retirée de l'espace de noms `scipy.signal`. **La cellule crée l'env elle-même** (clone de `rvc`, puis pip, puis pins) : aucune installation manuelle n'est due. La ligne est ici pour la relecture, et pour un siège qui voudrait préparer l'env avant la première exécution.
+
+| Élément | Valeur |
+|---------|--------|
+| Env conda | `diffsinger`, Python **3.10**, dans WSL (Ubuntu) — `conda create -n diffsinger --clone rvc` puis pip (voir ligne Construction) |
+| Construction | `pip install pycwt PyWavelets PyYAML resampy pretty-midi miditoolkit pyloudnorm praat-parselmouth "scikit-image<0.22" jieba webrtcvad g2pM pypinyin munch h5py lightning einops tqdm pandas matplotlib soundfile`, puis `pip install --no-deps numpy==1.23.5 scipy==1.11.4` |
+| Code amont | `~/DiffSinger2` (clone de `openvpi/DiffSinger`, branche `master`, commit `d32e41d701aef199e885ac8077f8449a07e0393f`, licence MIT) ; entrée `inference/svs/ds_e2e.py`, config `usr/configs/midi/e2e/opencpop/ds100_adj_rel.yaml` |
+| Poids | 6 fichiers de l'espace Hugging Face `Silentlin/DiffSinger` (modèle acoustique `0228_opencpop_ds100_rel`, estimateur de hauteur `0102_xiaoma_pe`, vocodeur `0109_hifigan_bigpopcs_hop128`, et leurs `config.yaml`), 239 Mo au total, téléchargés à la première exécution et contrôlés par sha256 par la cellule |
+| Stack mesurée (2026-12-31, po-2027) | Python 3.10.21 · torch 2.4.1+cpu · numpy 1.23.5 · scipy 1.11.4 · lightning 2.6.6 · librosa 0.11.0 · soundfile 0.14.0 |
+| Usage | Exécution de la section 8 du carnet 02-12 sur **CPU** — pas de GPU requis ; le carnet reste sous le kernelspec `rvc-wsl` et pilote cet env par sous-processus |
+
 ### Env dédié ArgumentAnalysis — `coursia-argumentanalysis` (2026-12-08, #30552)
 
 La série `MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis` a son **propre** env conda, distinct de l'env Python partagé du siège. Ce n'est pas une préférence : les deux contraintes ne tiennent pas ensemble dans un même env.
