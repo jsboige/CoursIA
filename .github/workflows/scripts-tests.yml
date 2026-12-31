@@ -192,6 +192,18 @@ on:
       - 'MyIA.AI.Notebooks/NLP/NLP-05b-Joint-Discrete-Diffusion-Python.ipynb'
       - 'MyIA.AI.Notebooks/GenAI/Texte/Texte-10b-Inference_Mechanics-Python.ipynb'
       - 'MyIA.AI.Notebooks/GenAI/Texte/Texte-10c-Long_Context_Strategies-Python.ipynb'
+      # #34919 : la selection du lot reel nomme les sujets jamais joues
+      # seuls (les quatre tests que #25510 reserve a la fournaise). Deux de
+      # ces sujets sont des fichiers du depot, relus par des tests collectes
+      # (le manifeste de qualification du curriculum, et la page de
+      # reference du tapis rapide) : sans ces declencheurs, une PR qui ne
+      # touche QUE l'un de ces deux fichiers n'executerait jamais le test
+      # qui la relit, et son defaut ne serait vu qu'apres la fusion
+      # (motif #10416 / #31204 volet b). Meme traitement que les quatre
+      # ci-dessus : couvrir fait tourner le test sur la PR qui les casse,
+      # au lieu d'accumuler la dette dans la baseline du cliquet.
+      - 'docs/curriculum/qualification/manifest.json'
+      - 'docs/reference/tapis-rapide.md'
       # #32054 : le renommage canon de la serie RAG a deplace la reference de
       # trois tests (test_check_issue_concerns, test_check_lane_claim,
       # test_rag02_sona_protocol) vers ces carnets, creant autant d'angles
