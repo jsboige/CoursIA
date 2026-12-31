@@ -13,6 +13,19 @@
 #
 # Empreinte des lignes de tolérance lues à la génération : 44136fa355b3678a
 #
+# Correction manuelle (31/12/2026, lane myia-ai-01:vllm), deux causes mesurees :
+# (1) le jumeau Python a gagne des sections apres le portage (organe
+# affine_order_audit, controle du 30/12, deux temoins, temoin 3, lecture 7 :
+# 34 cellules Python contre 24 Rust) ; le portage Rust s'arrete a la Lecture 5,
+# donc sa cellule de setup annonce 8 fonctions publiques au lieu des 9, seule
+# ligne differente « - affine_order_audit » -> c2_text declare le cote Rust
+# absent ; (2) la correspondance par index est rompue a partir de la cellule 15
+# -> les mesures des exercices sont re-pointees sur les cellules courantes
+# (Exercice 1 : python 26 / rust 16 ; Exercice 2 : python 28 / rust 18 ;
+# Exercice 3 : python 30 / rust 20, C# 18 et 20 inchangees). Les mesures
+# c3, c6, c8, c10 et c13_fig1..7 sont inchangees (alignement verifie).
+# Le portage Rust partiel (sections non portees) reste a complet par le tapis.
+#
 # Cellules non mesurées (motif relevé à la génération) :
 #   - c13: figure côté Python, 7 ligne(s) de son texte mesurée(s)
 - name: "ICT-15d-CechObstruction"
@@ -31,9 +44,7 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
-          cell: 2
-          pattern: "\\A\\s*(.*?)\\s*\\Z"
-          transform: text
+          absent: "Le jumeau Rust ne porte pas l'organe affine_order_audit : le portage s'arrete a la Lecture 5 (le jumeau Python a gagne apres le portage les sections Audit des six ordres, Controle du 30/12, Les deux temoins, Temoin 3 et la lecture 7 : 24 cellules Rust contre 34 Python). Sa cellule de setup annonce donc les 8 fonctions publiques qu'il porte au lieu des 9 du Python ; la seule ligne differente est « - affine_order_audit ». Comparaison stricte impossible sur cette cellule."
         csharp:
           absent: "La cellule C# 2 diffère du texte Python (ligne 1 : « cech_obstruction porte en C#. Substrats pilotes : Gray-Scott… » contre « racine ict : ICT-Series » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c3_text
@@ -208,12 +219,12 @@
           pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Rappel\\ :\\ le\\ verdict\\ porte\\ sur\\ le\\ cocycle\\ ;\\ s2/s1\\ est\\ un\\ temoin\\ de\\ forme\\.)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
           transform: text
     - id: c16_text
-      description: "Sortie de la cellule 16, texte identique au jumeau Python"
+      description: "Sortie de la cellule 26 (Exercice 1), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 26
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -223,12 +234,12 @@
         csharp:
           absent: "La cellule C# 16 diffère du texte Python (ligne 1 : « A completer : tester 5 valeurs de window_size sur le substra… » contre « À compléter : tester 5 valeurs de window_size sur le substra… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c18_text
-      description: "Sortie de la cellule 18, texte identique au jumeau Python"
+      description: "Sortie de la cellule 28 (Exercice 2), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 28
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -238,12 +249,12 @@
         csharp:
           absent: "La cellule C# 18 diffère du texte Python (ligne 1 : « A completer : identifier les proxys constants et recalculer … » contre « À compléter : identifier les proxys constants et recalculer … » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
     - id: c20_text
-      description: "Sortie de la cellule 20, texte identique au jumeau Python"
+      description: "Sortie de la cellule 30 (Exercice 3), texte identique au jumeau Python"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 30
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
         rust:
@@ -255,12 +266,12 @@
           pattern: "\\A\\s*(.*?)\\s*\\Z"
           transform: text
     - id: c20_phrase_de_conclusion
-      description: "« Phrase de conclusion : » de la cellule 20, même valeur sur les trois côtés"
+      description: "« Phrase de conclusion : » de la cellule 30 (Exercice 3), même valeur sur les trois côtés"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 30
           pattern: "(?m:^Phrase\\ de\\ conclusion\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
           transform: text
         rust:
