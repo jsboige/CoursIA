@@ -1,7 +1,7 @@
 - name: "Lean-19c Bernstein bound for the BSC"
   family: SymbolicAI/Lean
-  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19c-Borne-Bernstein-Python.ipynb
-  csharp: MyIA.AI.Notebooks/SymbolicAI/Lean/Lean-19c-Borne-Bernstein-CSharp.ipynb
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-19c-Borne-Bernstein-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/Lean-19c-Borne-Bernstein-CSharp.ipynb
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Formules close deterministes des deux cotes (Hoeffding sqrt(L/2N), Chernoff sqrt(2Lp(1-p)/N), Bernstein par resolution quadratique, Poisson t_B) : aucune library statistique, aucun moteur externe, aucun tirage aleatoire -- les deux carnets derivent les memes bornes en arithmetique IEEE 754 double. La parite est prouvee par execution differentielle : les sorties de flux commitees sont identiques ligne a ligne (45/45 lignes : tableau BSC 20 instances, agregats MOYENNE/MEDIANE, bilans 12/20 et 20/20, tableau Poisson 5 instances)."
