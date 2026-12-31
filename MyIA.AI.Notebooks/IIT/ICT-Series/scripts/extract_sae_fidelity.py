@@ -70,6 +70,7 @@ from ict.sae_calibration import (  # noqa: E402
     fraction_variance_unexplained,
     l0_measured,
     reconstruction_mse,
+    sommes_carres,
 )
 from ict.sae_traces import (  # noqa: E402
     assert_sae_topk_compatible,
@@ -362,16 +363,28 @@ def main() -> None:
             live = i.reshape(-1)[v.reshape(-1).astype(np.float32) > 0]
             np.add.at(counts_set, live, 1)
         counts_total += counts_set
+        sommes_set = sommes_carres(h_set, r_set)
+        sommes_set_sans0 = (sommes_carres(h_set_sans0, r_set_sans0)
+                            if h_set_sans0.shape[0] > 0 else None)
         per_set[set_name] = {
             "n_tokens": int(h_set.shape[0]),
             "reconstruction_mse": round(reconstruction_mse(h_set, r_set), 6),
             "fvu": round(fraction_variance_unexplained(h_set, r_set), 4),
             "l0_measured": round(l0_measured(v_set), 2),
+            # Les deux sommes de chaque population : elles se comparent
+            # population contre population (part de la position initiale dans
+            # l'inexplique), sans deduire une moyenne a la main.
+            "sse_residual": sommes_set["sse_residual"],
+            "ssq_total": sommes_set["ssq_total"],
             "n_tokens_sans_premier_jeton": int(h_set_sans0.shape[0]),
             "fvu_sans_premier_jeton": (
                 round(fraction_variance_unexplained(h_set_sans0, r_set_sans0), 4)
                 if h_set_sans0.shape[0] > 0 else None
             ),
+            "sse_residual_sans_premier_jeton": (
+                sommes_set_sans0["sse_residual"] if sommes_set_sans0 else None),
+            "ssq_total_sans_premier_jeton": (
+                sommes_set_sans0["ssq_total"] if sommes_set_sans0 else None),
         }
         arrays[f"counts_{set_name}"] = counts_set
         arrays[f"l0_vals_{set_name}"] = v_set.astype(np.float16)
@@ -403,6 +416,13 @@ def main() -> None:
         round(fraction_variance_unexplained(h_corpus_sans0, r_corpus_sans0), 4)
         if h_corpus_sans0.shape[0] > 0 else None
     )
+    # Les deux sommes de la population « sans premier jeton » : elles se
+    # comparent a celles de la population complete (meme extraction), et le
+    # rapport des residus donne la part que porte la position initiale.
+    if h_corpus_sans0.shape[0] > 0:
+        sommes_corpus_sans0 = sommes_carres(h_corpus_sans0, r_corpus_sans0)
+        report["sse_residual_sans_premier_jeton"] = sommes_corpus_sans0["sse_residual"]
+        report["ssq_total_sans_premier_jeton"] = sommes_corpus_sans0["ssq_total"]
     report["sae_repo"] = args.sae_repo
     report["model"] = args.model
     report["layer_frac"] = depth["layer_frac"]

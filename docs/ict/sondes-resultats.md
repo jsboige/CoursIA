@@ -32,7 +32,7 @@ témoins, les commandes, l'ordre réel — **aucun seuil**).
 
 | Critère | Ce qu'il demandait | Ce qui est mesuré | Verdict |
 |---|---|---|---|
-| **C1(a)** | `fvu_jumeau ≤ fvu_base + 0,05` | 0,7104 ≤ 0,7355 | **franchi** (marge 0,0251) |
+| **C1(a)** | `fvu_jumeau ≤ fvu_base + 0,05` | 0,7104 ≤ 0,7355 (population scellée) | **franchi** (marge 0,0251) |
 | **C1(b)** | `l0_measured = 50` | 50,0 (top-k de la release) | **franchi mécaniquement** ; ce n'est pas une preuve de transfert des statistiques d'activation |
 | **C1 — ampleur** | `fvu_jumeau < 0,7704` (FVU de la base à la couche 7) | 0,7104 | **franchi** |
 | **C1 — témoin 1** | reconstruction constante : FVU ≈ 1 | 1,0090 | **conforme** |
@@ -543,6 +543,13 @@ d'une population à partir de l'autre.
 | Base | 0,6855 (scellée) · **0,685** (ce run) | **0,2930** | 2 759 → 2 739 | 31,5 % → **70,7 %** |
 | Jumeau | 0,7104 | **0,3811** | 2 759 → 2 739 | 29,0 % → **61,9 %** |
 
+Les deux archives portent, pour chaque population, les **deux sommes** : le
+résidu (`sse_residual`, somme des carrés de H − R) et la variance totale
+(`ssq_total`, somme des carrés de H − H̄). C'est ce couple — et non un rapport
+de FVU approché — qui donne la part exacte de la variance inexpliquée portée
+par les vingt premiers jetons ; le §5.3 du carnet l'affiche, calculé sur
+l'archive.
+
 **Deux valeurs pour la base, et pourquoi.** La valeur **scellée** de la base
 (0,6855 — FVU 522,005148, 31 889 features mortes) vient de l'exécution
 d'origine de l'archive `traces/calib_fidelity_qwen3-1-7b-base_layer14of28.npz`
@@ -582,11 +589,13 @@ FVU par jeu, sans la position initiale — base : `code_python` 0,2995 ·
 jumeau : 0,3719 · 0,3961 · 0,4241 · 0,4150 · 0,4468.
 
 **Lecture.** Retirer 20 jetons sur 2 759 — **un par texte** — fait tomber la
-FVU de 0,6855 à 0,2930 pour la base, et de 0,7104 à 0,3811 pour le jumeau.
-Autrement dit : **plus de la moitié de la variance inexpliquée de la mesure
-scellée venait des vingt premiers jetons.** Le SAE explique 70,7 % de la
-variance du signal ordinaire de la base, contre 31,5 % quand on y laisse la
-tête de chaque texte.
+FVU de 0,685 à 0,2930 pour la base (0,6855 sur l'archive scellée), et de
+0,7104 à 0,3811 pour le jumeau. Les deux sommes le disent plus précisément :
+**99,4 %** de la variance inexpliquée de la base et **99,3 %** de celle du
+jumeau étaient portées par ces vingt jetons ; il n'en reste que **1,36 %** et
+**1,24 %** de la variance totale. Le SAE explique 70,7 % de la variance du
+signal ordinaire de la base, contre 31,5 % quand on y laisse la tête de chaque
+texte.
 
 **Ce que cela dit du verdict C1(a).** L'écart entre les deux modèles
 **grandit** quand on retire la position initiale : +0,0249 de FVU sur la
@@ -627,7 +636,9 @@ python scripts/analyse_m1_positions.py \
 **Ce que la mesure ne dit pas.** Elle porte sur la seule batterie
 canonique, à 1,7 B, sur une couche (14/28) et un SAE (`l0 = 50`) donnés. Le
 témoin « reconstruction constante » n'a pas été rejoué sur la population sans
-premier jeton : le rapport n'affirme donc pas que 0,2930 et 0,3811 sont
-meilleurs que ce que donnerait une reconstruction nulle sur cette population.
+premier jeton, et n'a pas besoin de l'être : par construction, la meilleure
+reconstruction constante d'une population est la moyenne de son signal, et
+son FVU y vaut 1 — les valeurs mesurées, 0,2930 et 0,3811, lui sont donc
+strictement supérieures, par définition et non par une mesure séparée.
 La mesure est **postérieure** : elle ne modifie ni le §1, ni le §2, ni aucun
 seuil.
