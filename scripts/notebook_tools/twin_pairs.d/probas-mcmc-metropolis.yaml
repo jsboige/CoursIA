@@ -6,6 +6,11 @@
   parity_level: semantic
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Les carnets Python et C# enseignent MH et Gibbs en les construisant ; MathNet et NumPy fournissent les primitives statistiques adaptées. Côté Rust (evcxr) : bibliothèque standard seule, sans les bibliothèques importées par le jumeau Python (matplotlib, numpy)."
+  engines:
+    python: {engine: "NumPy + matplotlib", entry: "import numpy as np ; import matplotlib.pyplot as plt"}
+    csharp: {engine: "MathNet.Numerics 5.0.0 (distributions/statistiques)", entry: "#r nuget: MathNet.Numerics ; MathNet.Numerics.Distributions/Statistics"}
+    rust: {engine: "bibliotheque standard Rust", entry: "PCG64 code a la main (struct NpRng)"}
+  implementation_independence: independent-rewrite
   known_differences:
   - "2026-11-21 (myia-po-2028:CoursIA, tranche nav-chain #17284) : les DEUX cotes edites, markdown seul -- une barre de navigation en tete de chaque carnet, dans l'ordre de lecture declare par le README Fondations (TCL Python, TCL C#, MCMC Python, MCMC C#, retour du dernier vers le premier). Aucune cellule de code ni sortie touchee : les generateurs restent distincts et les comparaisons portent toujours sur les verites analytiques. Le hash de contenu de la paire couvre le markdown, d'ou un DRIFT content des deux cotes -- attestation refaite a l'ordinal 0004 APRES l'edition et le commit (cf #8957). Effet mesure : le finding nav-chain `independent_chain` de Probas/Fondations disparait, `check_notebook_nav_chain.py --check` rend 0 NEW vs baseline et la serie passe `wrapped: true`."
   - "Générateurs NumPy et .NET distincts : trajectoires et diagnostics numériques diffèrent ; mêmes cibles et budgets, comparaisons aux vérités analytiques."

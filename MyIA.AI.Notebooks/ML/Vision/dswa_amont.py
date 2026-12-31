@@ -1,13 +1,13 @@
 """dswa_amont.py -- lectures ancrees des sorties d'amont de la serie Vision (04).
 
-Module partage par 4.5, 4.5b, 4.5d (issue #32352) et 4.6c (issue #32994).
+Module partage par CV-05, CV-05b, CV-05d (issue #32352) et CV-06c (issue #32994).
 
 Pourquoi un module partage
 ---------------------------
 Les trois carnets lisaient leurs rangees d'amont dans les sorties commitees des
 carnets precedents. Les fonctions de lecture etaient dupliquees (deux fois
 `sorties_committees`, deux fois `lignes_effectives`), les motifs de lecture des
-rangees 4.5 / 4.5b etaient recopi, les chemins etaient relatifs au repertoire
+rangees CV-05 / CV-05b etaient recopi, les chemins etaient relatifs au repertoire
 courant, et un echec de lecture levait `AttributeError` / `TypeError` sans nommer
 le carnet amont ni le geste attendu. Ce module definit UNE SEULE FOIS :
 
@@ -28,7 +28,7 @@ dans la cellule ancree sont signalees "en double", distinctement de
 "introuvables".
 
 Une ancre peut declarer la forme attendue de sa cellule : le journal
-d'entrainement du 4.4 doit porter une ligne par epoque du budget canonique.
+d'entrainement du CV-04 doit porter une ligne par epoque du budget canonique.
 Une cellule tronquee (execution interrompue) est alors signalee au lieu d'etre
 lue comme une mesure complete -- retenant la derniere occurrence d'un journal
 tronque donnerait un budget faux, sans aucune erreur.
@@ -59,23 +59,23 @@ C44_PARAMS = "7576661b"    # "AnchorNet : 74,717 parametres, sortie objectness 5
 C44_VOC = "8a8c5740"       # "mAP@0.5 ... : VOC07 11-point 0.853 | VOC10 all-point 0.914"
 C44_EPOQUES = "175357eb"   # "epoque N : loss ... (T s)", une ligne par epoque
 C44_SPLIT = "dfe2fb0c"     # "train: (2000, 1, 96, 96) | val: (400, 1, 96, 96) ..."
-C45_TABLEAU = "3984d42c"   # tableau comparatif du 4.5 (une ligne par modele)
-C45B_TABLEAU = "c21a4af1"  # tableau comparatif du 4.5b (une ligne par modele)
-C46B_ANCRE = "80ec4bd7"    # ancre 4.6c : recall/confiance apres collage du patch dans 4.6b
+C45_TABLEAU = "3984d42c"   # tableau comparatif du CV-05 (une ligne par modele)
+C45B_TABLEAU = "c21a4af1"  # tableau comparatif du CV-05b (une ligne par modele)
+C46B_ANCRE = "80ec4bd7"    # ancre CV-06c : recall/confiance apres collage du patch dans CV-06b
 
-# Budget canonique du 4.4 : `EPOCHS = 12` dans sa source (temoin de test
+# Budget canonique du CV-04 : `EPOCHS = 12` dans sa source (temoin de test
 # `test_le_budget_attendu_suit_la_source_du_44`), donc douze lignes de journal.
 # Le module ne lit pas la source du carnet amont : il attend cette forme, et
 # signale toute cellule qui ne la porte pas.
 C44_EPOQUES_ATTENDUES = 12
 
 # Motifs de lecture des rangees des tableaux amont : definis UNE SEULE FOIS pour
-# la serie, et utilises tels quels par 4.5b et 4.5d.
+# la serie, et utilises tels quels par CV-05b et CV-05d.
 MOTIF_LIGNE_45 = re.compile(
     r"^(faster-rcnn|retinanet|fcos)\s+([\d,]+)\s+([\d.]+)\s+([\d.]+)\s+"
     r"([\d.]+)\s+(\d+) img x (\d+) ep en (\d+) s\s*$", re.M)
 MOTIF_LIGNE_45B = re.compile(
-    r"^4\.5b (\S+)\s+([\d,]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+"
+    r"^CV-05b (\S+)\s+([\d,]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+"
     r"([\d.]+)\s+(\d+) x (\d+) en (\d+) s\s+(\d+)\s*$", re.M)
 
 
@@ -91,7 +91,7 @@ _MOTIF_EPOQUE_LIGNE = re.compile(r"^epoque\s+(\d+)", re.M)
 
 
 def _valider_journal_4_4(texte: str, chemin: Path) -> None:
-    """Verifie que le journal ancre du 4.4 porte le budget canonique complet.
+    """Verifie que le journal ancre du CV-04 porte le budget canonique complet.
 
     Le journal est lu par `mesure_amont(..., dernier=True)`, qui retient la
     derniere occurrence : sans cette garde, un journal tronque (execution
@@ -115,7 +115,7 @@ def _valider_journal_4_4(texte: str, chemin: Path) -> None:
             f"journal d'entrainement AnchorNet tronque dans les sorties de "
             f"{chemin.name} : {len(occurrences)} epoque(s) au lieu de "
             f"{C44_EPOQUES_ATTENDUES} -- re-executer {chemin.name} (budget "
-            f"canonique du 4.4 : 2000 img x {C44_EPOQUES_ATTENDUES} ep)")
+            f"canonique du CV-04 : 2000 img x {C44_EPOQUES_ATTENDUES} ep)")
     indices = [int(occurrence.group(1)) for occurrence in occurrences]
     if indices != list(range(C44_EPOQUES_ATTENDUES)):
         raise ErreurLectureAmont(

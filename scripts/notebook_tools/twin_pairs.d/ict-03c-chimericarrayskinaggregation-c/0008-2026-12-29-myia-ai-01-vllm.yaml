@@ -1,0 +1,13 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 431b68a1a25e2bf4386ad0441db17f7830ca5e3e
+csharp_sha: ce46f01f07436920342f1277736ed4f1e0960b1c
+content_python_sha: 50cacf4f9b22bcd1f8993e9035451f6a9878c91a0264d03ddaa5d271712ae00b
+content_csharp_sha: 120607ec9a839c1b181db39d6b052e63a9d3503a8492d78d565a0bdc62b88542
+reason: '#35066 : axes gradues dans le seul code de trace du jumeau C#. Carnet re-execute
+  dans un noyau neuf, sorties textuelles comparees une a une aux precedentes et inchangees.
+  Titre de la cellule 8 et phrase de la cellule 7 corriges : les graines C# finissent
+  a -0,6, +0,5 et +0,1, le cote Python (-0,5, -0,3, -0,6) garde son enonce. Attestation
+  refaite a la tete : le bloc papermill perime du carnet C# a ete retire apres la
+  premiere, sans autre changement.'
+audit_kind: manual

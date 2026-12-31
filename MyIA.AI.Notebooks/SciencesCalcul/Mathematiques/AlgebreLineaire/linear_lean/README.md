@@ -20,7 +20,7 @@ l'Epic #24838 sanctionne « `.lean` quand c'est possible » (veto notebooks du
   pas son texte : les définitions sont portées par les organes natifs de
   Mathlib, déclarées et citées.
 
-## Structure (marches 1-4 : chapitres 1-4)
+## Structure (chapitres 1 à 7)
 
 | Module | Contenu | Numéros Axler |
 | --- | --- | --- |
@@ -28,16 +28,21 @@ l'Epic #24838 sanctionne « `.lean` quand c'est possible » (veto notebooks du
 | `Linear/DimensionFinie.lean` | familles libres, bases, dimension finie, Grassmann | 2.19, 2.22, 2.28, 2.33, 2.35, 2.37-2.43 |
 | `Linear/ApplicationsLineaires.lean` | applications linéaires, noyau, image, théorème fondamental 3.21, inversibilité, isomorphismes | 3.A, 3.B, 3.D |
 | `Linear/Matrices.lean` | matrices, matrice d'une application linéaire, produit matriciel, rang, transposée | 3.C (3.29-3.58) |
-| `Linear/Polynomes.lean` | facteur linéaire et zéro ; exemple exact évalué | 4.6 (sens « facteur ⇒ zéro » seul ; le dénombrement 4.8 n'est pas prouvé) |
+| `Linear/ProduitsQuotients.lean` | produits et quotients d'espaces vectoriels, application induite | 3.E (3.87-3.107) |
+| `Linear/Dualite.lean` | espace dual, base duale, application duale, annihilateur, matrice de l'application duale | 3.F (3.110-3.133) |
+| `Linear/Polynomes.lean` | facteur linéaire et zéro, nombre de zéros, division, factorisations sur `ℂ` et sur `ℝ` | 4.6, 4.8, 4.9, 4.12-4.16 |
+| `Linear/Eigenvalues.lean` | sous-espaces invariants, valeurs et vecteurs propres, existence sur `ℂ`, polynôme minimal | 5.1, 5.2, 5.5, 5.8, 5.11, 5.12, 5.15-5.19, 5.22, 5.27 |
+| `Linear/ProduitScalaire.lean` | produit scalaire dans la convention d'Axler, norme, orthogonalité, Cauchy–Schwarz, familles orthonormées | 6.2, 6.6-6.14, 6.17, 6.21, 6.22 |
+| `Linear/OperateursProduitScalaire.lean` | adjoint, opérateurs auto-adjoints et normaux, théorème spectral, trois exemples, opérateurs positifs, isométries et unitaires, valeurs singulières | 7.1, 7.5, 7.6, 7.9, 7.10, 7.12, 7.14, 7.16, 7.18-7.23, 7.26, 7.27, 7.29, 7.30, 7.31 (sens (c) ⇒ (a)), 7.33, 7.34, 7.38 (sens (a) ⇒ (b) et (f) ⇒ (a)), 7.43, 7.44, 7.49 ((a) ⇔ (b) ⇔ (c)), 7.51, 7.53 ((a) ⇔ (b)), 7.64 (b), 7.65, 7.68 (a), 7.69 (sens direct), exercice 7E.2 |
 | `Linear.lean` | agrégateur racine | — |
 
 Les compagnons `LINEAR-01` (chapitres 1-2) et `LINEAR-02` (applications
-linéaires) existent. Cette tranche ajoute le module Lean `Linear.Polynomes` ; le
-compagnon `LINEAR-03` sur les polynômes reste à écrire et à exécuter. Du
-chapitre 3, les sections 3.E (produits et quotients) et 3.F (dualité) restent à
-écrire. Les chapitres 5-9 (valeurs propres, produits scalaires, opérateurs, formes
-bilinéaires et déterminants) restent des marches à écrire ; aucun contenu
-préparatoire de ces chapitres n'est déclaré livré par cette tranche.
+linéaires) existent ; le compagnon sur les polynômes reste à écrire et à
+exécuter. Restent à écrire en Lean : la fin des chapitres 5 et 6
+(diagonalisation, Gram–Schmidt, projections), l'autre direction de 7.31 et les
+sections 7C à 7F (opérateurs positifs, isométries, valeurs singulières), puis
+les chapitres 8 et 9 (sous-espaces propres généralisés, formes multilinéaires et
+déterminants).
 
 ## Correspondance Axler → Mathlib
 

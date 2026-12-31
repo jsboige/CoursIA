@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import datetime
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -552,6 +553,81 @@ def test_jobs_sont_ordonnes_par_priorite_puis_par_taille():
     assert [a.job.job_id for a in assignments] == ["urgent", "gros", "petit"]
 
 
+def test_le_registre_des_jobs_gpu_ne_comporte_aucune_entree_muette():
+    """Aucun job du registre ne doit etre muet.
+
+    Un job sans `cmd` ni `blocked` n'est ni launchable (le plan n'invente pas
+    de commande : cf. `launch_command`) ni explicable (personne ne sait ce
+    qui l'attend) ; il occupe une place dans la file sans rien dire.
+
+    Ce temoin garde l'invariant le plus faible, qui reste vrai **hors ligne** :
+    la peremption des conditions (une condition qui nomme un evenement deja
+    passe) ne se voit qu'avec GitHub, et elle a ete traitee a la main le
+    30/12 -- la PR #35380 etait fusionnee depuis le 30/12 05:53Z alors que la
+    condition du job `sondes-m3-relecture` disait encore « non mergee ».
+    """
+    registre = Path(__file__).resolve().parents[1] / "gpu_jobs.json"
+    jobs = gd._load_jobs(registre)
+    assert jobs, "le registre des jobs GPU est vide"
+
+    for job in jobs:
+        assert job.cmd or job.blocked, (
+            f"job {job.job_id} muet : ni commande ni condition bloquante")
+        assert job.vram_gib > 0, f"job {job.job_id} : besoin de VRAM absent"
+        assert job.est_minutes > 0, f"job {job.job_id} : duree estimee absente"
+        assert job.issue, f"job {job.job_id} : issue absente"
+        assert job.actor, f"job {job.job_id} : acteur absent"
+
+
+def test_les_commandes_du_registre_designent_un_interpreteur_explicite():
+    """TEMOIN NEGATIF : une commande qui dit « python » sans dire lequel echoue.
+
+    Mesure du 30/12 18:33Z sur la machine de la lane : le `python` du PATH est
+    `C:\\Python314\\python.exe`, qui n'a **ni `trl` ni `peft`** — la commande
+    declaree pour le bras GRPO 9B echouait donc au premier import, sans
+    toucher la carte. La commande doit nommer l'interpreteur qui porte la
+    pile (ici `coursia-ml-training`, valide par le selftest du probe :
+    60/60 le 30/12 18:29Z).
+    """
+    registre = Path(__file__).resolve().parents[1] / "gpu_jobs.json"
+    jobs = gd._load_jobs(registre)
+
+    for job in jobs:
+        if not job.cmd:
+            continue
+        first = job.cmd.split()[0]
+        assert first not in ("python", "python3", "python.exe"), (
+            f"job {job.job_id} : commande ambigue ({first}) — "
+            "l'interpreteur doit etre nomme (le `python` du PATH n'a pas la pile)")
+        assert "/" in first or "\\" in first, (
+            f"job {job.job_id} : interpreteur non explicite ({first})")
+
+
+def test_les_conditions_statiques_ne_figent_pas_la_porte_de_ram():
+    """TEMOIN NEGATIF : une porte instantanee figee dans le registre le tue.
+
+    La porte de RAM de l'hote est interrogee a **chaque plan** par l'organe
+    (`gpu_dispatch.py plan` interroge `check_memory_headroom.ps1` avec le
+    besoin declare du job et refuse en `MEMORY_GATE`). Ecrire son verdict
+    dans la condition statique d'un job figeait une mesure qui perime en
+    quelques minutes : les sept jobs du registre etaient `BLOCKED` sur des
+    verdicts de RAM deja depasses (lecon : une condition bloquante perimee
+    garde le plan mort).
+    """
+    registre = Path(__file__).resolve().parents[1] / "gpu_jobs.json"
+    jobs = gd._load_jobs(registre)
+
+    for job in jobs:
+        if not job.blocked:
+            continue
+        assert "check_memory_headroom" not in job.blocked, (
+            f"job {job.job_id} : condition statique figee sur la porte de RAM "
+            "(elle est interrogee a chaque plan)")
+        assert "ORANGE" not in job.blocked, (
+            f"job {job.job_id} : condition statique figee sur un verdict "
+            "instantane (ORANGE) — le plan la lit comme une cause permanente")
+
+
 def test_job_bloque_est_lu_et_ne_recoit_aucune_commande(tmp_path):
     jobs_path = tmp_path / "jobs.json"
     jobs_path.write_text(json.dumps({
@@ -576,3 +652,95 @@ def test_job_bloque_est_lu_et_ne_recoit_aucune_commande(tmp_path):
     assert assignment.reservation == ""
     assert assignment.launch == ""
     assert assignment.to_dict()["blocked"] == "PR #35380 non mergee"
+
+
+# --------------------------------------------------------------------------
+# Les sources citees par les jobs : elles doivent exister, ou nommer leur PR
+# --------------------------------------------------------------------------
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+CITED_PATH = re.compile(r"(?:MyIA\.AI\.Notebooks|scripts|docs)/[A-Za-z0-9_./+-]+")
+CITED_RELATIVE = re.compile(
+    r"[A-Za-z0-9_.-]+/[A-Za-z0-9_./+-]*\.(?:md|json|py|ps1|ipynb|txt|yml|yaml|cfg|toml)"
+)
+
+
+def _cited_paths(text: str) -> set[str]:
+    """Les chemins cites par un texte, sans les doublons de suffixe.
+
+    Le chemin a prefixe de depot (`MyIA.AI.Notebooks/...`, `scripts/...`,
+    `docs/...`) est prioritaire : une sous-chaine du meme chemin relevee par
+    la forme relative ne se resout pas depuis la racine, elle est donc
+    ecartee. Les chemins absolus (Windows, POSIX) et les outils locaux sans
+    barre oblique restent hors perimetre : ils ne sont pas des chemins du
+    depot.
+    """
+    prefixes = list(CITED_PATH.finditer(text))
+    cites = {match.group(0).rstrip(".") for match in prefixes}
+    for match in CITED_RELATIVE.finditer(text):
+        if any(match.start() < p.end() and p.start() < match.end() for p in prefixes):
+            continue
+        cites.add(match.group(0).rstrip("."))
+    return cites
+
+
+def test_les_sources_citees_par_les_jobs_se_resolvent_ou_nominent_leur_pr():
+    """TEMOIN : une source citee est un chemin **vivant** dans le depot.
+
+    Constat du 29/12 : le job `grpo-qwen35-9b-seed-0` citait
+    `scripts/results/m19_minicpm5_grpo/qwen35_9b_seed42_smoke.json` — un chemin
+    qui n'existe pas : l'artefact est sous
+    `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/`. Le cout annonce du
+    smoke 9B (247,1 s/step) n'etait donc pas verifiable depuis le depot, et
+    l'agent qui lisait la source ne pouvait pas la retrouver.
+
+    Regle : une source citee doit **se resoudre** dans le depot ; si elle
+    n'existe pas encore, le job doit nommer la PR qui l'apporte.
+
+    Perimetre (borne, et dit) : la garde lit **toutes les valeurs texte** du
+    job — pas seulement `source`, `note` et `blocked` : une citation dans
+    `cmd` l'echappait. Elle couvre les chemins a prefixe de depot et les
+    chemins relatifs termines par une extension connue ; un chemin absolu
+    (machine) ou un outil local sans barre oblique n'est pas un chemin du
+    depot et reste hors perimetre.
+    """
+    jobs_path = REPO_ROOT / "scripts" / "coordination" / "gpu_jobs.json"
+    payload = json.loads(jobs_path.read_text(encoding="utf-8"))
+    jobs = payload["jobs"] if isinstance(payload, dict) else payload
+
+    for job in jobs:
+        text = " ".join(
+            str(value) for value in job.values() if isinstance(value, str)
+        )
+        for path in sorted(_cited_paths(text)):
+            if (REPO_ROOT / path).exists():
+                continue
+            assert re.search(r"PR #\d+", text), (
+                f"{job['id']} cite {path}, qui n'existe pas dans le depot, "
+                f"sans nommer la PR qui l'apporte"
+            )
+
+
+def test_le_taux_annonce_est_un_taux_de_reservation():
+    """TEMOIN : le rendu dit ce que le registre sait, et rien de plus.
+
+    Le registre enregistre des **reservations**, pas une occupation de carte
+    mesuree : un `held` compte jusqu'a sa liberation, ou jusqu'a la fin de la
+    fenetre demandee s'il reste ouvert. Le bloc publie doit le dire, sinon le
+    lecteur prend un taux de reservation pour une mesure de calcul.
+    """
+    since = gd.parse_ts("2026-12-01T00:00:00Z")
+    until = gd.parse_ts("2026-12-02T00:00:00Z")
+    observations = gd.parse_journal(_journal(
+        _obs(state="held", observed="2026-12-01T10:00:00Z",
+             started="2026-12-01T10:00:00Z", expected="2026-12-01T12:00:00Z"),
+        _obs(state="released", observed="2026-12-01T12:00:00Z",
+             started="2026-12-01T10:00:00Z", expected="2026-12-01T12:00:00Z"),
+    ))
+    windows = gd.build_windows(observations)
+    states = gd.device_states(observations, windows, since, until)
+    rendered = gd.render_occupancy(states, windows, since, until,
+                                   daily=gd.daily_series(windows, since, until))
+
+    assert "taux de reservation" in rendered, rendered
+    assert "mesuree" not in rendered, rendered

@@ -36,16 +36,17 @@
 
 ## Top combos ensemble vs K60
 
-Aucun combo ne franchit p<0.05. Top "positifs" :
+Aucun combo ne franchit p<0.05. Top "positifs" (Δ Sharpe décroissant) :
 - LTC-USD h=5 : Δ=+0.356 p=0.085 (le seul significatif p<0.10 pour ens vs K60)
+- LTC-USD h=10 : Δ=+0.2955 p=0.133 (4 décimales : l'arrondi à 3 décimales est indécidable depuis l'agrégat, arrondi à 10^-4)
 - ADA-USD h=5 : Δ=+0.264 p=0.138
 - SOL-USD h=1 : Δ=+0.263 p=0.188
 
-Top "négatifs" (ensemble HURTS vs K60) :
+Top "négatifs" (ensemble HURTS vs K60), par Δ Sharpe croissant — 15 combos négatifs au total :
 - LTC-USD h=20 : Δ=-0.475 (K60 -0.328 Sharpe, ensemble -0.803) — alt-coin downtrend : les deux sont négatifs, K60 reste le moins dégradé (buy_hold -1.089), l'ensemble dilue
-- LTC-USD h=15 : Δ=-0.348
 - DOT-USD h=20 : Δ=-0.421
-- ADA-USD h=20 : Δ=-0.152
+- LTC-USD h=15 : Δ=-0.348
+- 10e plus faible Δ : ADA-USD h=20 : Δ=-0.152
 
 ## Pourquoi l'ensemble échoue
 
@@ -69,7 +70,7 @@ Le script imprime `VERDICT: HELPS vs kelly_har_mu60 (ensemble adds value)` parce
 
 ## Pourquoi M11e échoue là où M11a/b/c convainquent
 
-- M11a (raw BEATS 14/21) + M11b (13/14) + M11c (sign-test p≈0.001) : **K60 single** porte le signal au niveau population (cf `project_m11a_har_kelly_beats.md`)
+- M11a (raw BEATS 14/21) + M11b (13/14) + M11c (sign-test p≈0.001) : **K60 single** porte le signal au niveau population (cf `M11b_HAR_KELLY_LONG_HORIZONS.md` et les agrégats `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/results/m11a_har_kelly_simulation/results.json`, `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/results/m11b_har_kelly_long_horizons/results.json`)
 - M11d : conditionnement HMM HURTS K60 (anti-mémoire sur alt-coins)
 - M11e : averaging avec composantes moins optimales DILUE K60
 
@@ -91,7 +92,7 @@ Le script imprime `VERDICT: HELPS vs kelly_har_mu60 (ensemble adds value)` parce
 
 ## Cross-references
 
-- M11a/b : `project_m11a_har_kelly_beats.md` + `m11b_har_kelly_long_horizons/_verdict.md` (K60 27/35 raw BEATS)
+- M11a/b : `M11b_HAR_KELLY_LONG_HORIZONS.md` + `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/results/m11a_har_kelly_simulation/results.json` + `MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/results/m11b_har_kelly_long_horizons/results.json` (K60 27/35 raw BEATS)
 - M11c : `M11c_DM_SIGNIFICANCE.md` (DM test rétroactif, sign-test p≈0.001)
 - M11d : `M11d_HMM_REGIME_KELLY.md` (HMM HURTS K60)
 - M11f : `M11f_TX_COST_SWEEP.md` (fee sensitivity K60)

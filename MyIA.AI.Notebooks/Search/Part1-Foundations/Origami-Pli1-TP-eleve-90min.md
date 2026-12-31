@@ -53,7 +53,7 @@ Reprenez vos trois réponses initiales et corrigez-les. Remettez le tableau, les
 
 ## 5. Extension — 10 min
 
-Recommencez sur une autre graine avec les mêmes trois algorithmes. La méthode la plus rapide en nombre d'extractions donne-t-elle encore le chemin le plus coûteux ? Notez l'instance et les trois mesures ; ne généralisez pas à partir d'une seule exécution. Pour la preuve d'optimalité d'A*, voir [Search-03e](./Search-03e-AStar-Optimality-Lean-Python.ipynb).
+Recommencez sur une autre graine avec les mêmes trois algorithmes. La méthode la plus rapide en nombre d'extractions donne-t-elle encore le chemin le plus coûteux ? Notez l'instance et les trois mesures ; ne généralisez pas à partir d'une seule exécution. Pour la preuve d'optimalité d'A*, voir [Search-03e](./InformedSearch/Search-03e-AStar-Optimality-Lean-Python.ipynb).
 
 ## Si la séance est réduite à 45 min
 

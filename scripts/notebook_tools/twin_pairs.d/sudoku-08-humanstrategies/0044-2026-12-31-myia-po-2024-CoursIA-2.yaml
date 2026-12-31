@@ -1,0 +1,10 @@
+date: '2026-12-31'
+by: myia-po-2024:CoursIA-2
+python_sha: d3277f1936e60f61674e5804abbae673d73c09c1
+csharp_sha: 9d3a13884ae8bf11a8ea7ef0260c7e8bb89ed916
+content_python_sha: df52d83114e7c89c25dd83779946f92cf815d64184a9776866ca17785170e5e6
+content_csharp_sha: 7b1240f3e6feac4eeb62b1cbde9eb2ef0d1d03e4ee7ce8d434aeea8f0f17fe85
+rust_sha: b1df4e8f1180ffcf91b7dbfab8c8a318f91703ea
+content_rust_sha: 82665b5d3493ff8bf4e953d2b0f9498a76591fd48c4a95e4e74adb85a70d8a1a
+reason: 'promotion prose Prérequis en section ### sur Py et Rust (tranche #34292)'
+audit_kind: manual

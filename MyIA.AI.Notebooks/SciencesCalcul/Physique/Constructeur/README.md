@@ -47,9 +47,9 @@ Comparez la matrice de Gram avant et après une copie, puis opposez une base ort
 
 ### Constructeur-05 — Exclure un état : le théorème de Pusey, Barrett et Rudolph
 
-[Python](Constructeur-05-Exclusion-Etats-PBR-Python.ipynb)
+[Python](Constructeur-05-Exclusion-Etats-PBR-Python.ipynb) · [C#](Constructeur-05-Exclusion-Etats-PBR-CSharp.ipynb)
 
-Après le chapitre 04, demandez si une mesure peut exclure à tous les coups l'une de deux préparations d'un qubit décrites par des états non orthogonaux. Le carnet montre par le calcul que rien ne l'exclut sur un seul système, construit sur deux systèmes la mesure dont chaque issue exclut une paire de préparations, puis suit le circuit de l'article jusqu'à son seuil et regarde ce que les zéros deviennent sous un petit bruit. Un contre-modèle décrit l'état comme une connaissance et montre ce que le théorème laisse ouvert. Trois exercices portent sur la probabilité interdite, l'argument ontique et la frontière en nombre de systèmes.
+Après le chapitre 04, demandez si une mesure peut exclure à tous les coups l'une de deux préparations d'un qubit décrites par des états non orthogonaux. Le carnet montre par le calcul que rien ne l'exclut sur un seul système, construit sur deux systèmes la mesure dont chaque issue exclut une paire de préparations, puis suit le circuit de l'article jusqu'à son seuil, établit que ce seuil vaut pour toute mesure et non pour ce seul circuit, et regarde ce que les zéros deviennent sous un petit bruit. Un contre-modèle décrit l'état comme une connaissance et montre ce que le théorème laisse ouvert. Trois exercices portent sur la probabilité interdite, l'argument ontique et la frontière en nombre de systèmes.
 
 ## Installation — pratique, tous niveaux
 
@@ -91,7 +91,7 @@ L'environnement commun aux sous-séries est décrit dans la section « Installat
 
 **Tests proposés.** L'article *Tests of constructor theory* (arXiv:2606.07352) recense les expériences envisagées, dont celle que le carnet simule.
 
-**L'état quantique est-il une connaissance ?** [Constructeur-05](Constructeur-05-Exclusion-Etats-PBR-Python.ipynb) suit le théorème de Pusey, Barrett et Rudolph : si deux préparations d'un même système pouvaient laisser le même état de réalité, alors, sur plusieurs systèmes préparés indépendamment, une mesure jointe prédirait un résultat de probabilité nulle que ce modèle devrait parfois donner. Le carnet calcule cette mesure, ce qu'elle devient sous un petit bruit, et un contre-modèle où l'état est une connaissance, qui renonce à l'indépendance des préparations. Il rapproche ensuite ce calcul du principe IX de Deutsch et Marletto, selon qui deux attributs intrinsèques disjoints sont discernables sur un ensemble d'instances ; ce rapprochement est le sien, l'article ne cite pas le théorème.
+**L'état quantique est-il une connaissance ?** [Constructeur-05](Constructeur-05-Exclusion-Etats-PBR-Python.ipynb) suit le théorème de Pusey, Barrett et Rudolph : si deux préparations d'un même système pouvaient laisser le même état de réalité, alors, sur plusieurs systèmes préparés indépendamment, une mesure jointe prédirait un résultat de probabilité nulle que ce modèle devrait parfois donner. Le carnet calcule cette mesure, ce qu'elle devient sous un petit bruit, et un contre-modèle où l'état est une connaissance, qui renonce à l'indépendance des préparations. Il montre aussi que le seuil en nombre de systèmes n'est pas une limite du circuit de l'article : aucune mesure ne fait mieux, et la même inégalité borne par en dessous ce que toute mesure laisse passer. Il rapproche ensuite ce calcul du principe IX de Deutsch et Marletto, selon qui deux attributs intrinsèques disjoints sont discernables sur un ensemble d'instances ; ce rapprochement est le sien, l'article ne cite pas le théorème.
 
 ## Ressources — tous niveaux
 
