@@ -60,16 +60,37 @@ ou par URL directe `/channels/{id}`.
 | Channels — naviguer | Accéder à un canal via API + URL directe | API + navigateur combinés |
 | Channels — poster | Envoyer un message dans un canal | TipTap dans un autre contexte |
 
+Précisions de terrain relevées sur la suite :
+
+- Le scénario RAG clique sur la base dont le nom correspond au filtre, envoie la
+  question et attend une **réponse de plus de cinquante caractères** — ce seuil
+  écarte une réponse trop courte, sans prouver que le bon passage a été retrouvé.
+- Le scénario de recherche web active l'option, puis contrôle une **réponse de plus
+  de vingt caractères** ; une trace de l'appel au service donnerait une
+  information supplémentaire.
+- Le scénario de canaux s'appuie sur l'API pour obtenir les canaux disponibles : le
+  navigateur ouvre ensuite un canal précis, le dernier scénario y publie un
+  message et vérifie qu'il devient visible.
+
 ## Couche pédagogique (notebook)
 
 Le notebook [`OWUI-04-RAG-Tools-QA-Python.ipynb`](OWUI-04-RAG-Tools-QA-Python.ipynb) est la quatrième étape de la mission (voir le notebook chapeau [`OWUI-00-Parcours-QA-Python.ipynb`](../OWUI-00-Parcours-QA-Python.ipynb)). Il porte sur les fonctionnalités avancées d'Open WebUI : RAG avec des Knowledge Bases attachées au chat, outils MCP et Channels. Il explique les tests conditionnels (un test non applicable est sauté à l'exécution, sans échouer), l'évolution de l'interface entre versions, et le choix entre un sélecteur robuste et un sélecteur positionnel, avec l'astuce API + navigateur. Il lit `04-rag-tools.spec.ts`, en dresse l'inventaire (`npx playwright test --list`, sans exécution) et propose des exercices en Python : robustesse d'un sélecteur, relation test/concept, assertion de comptage d'outils. Sur une instance minimale, un rapport composé majoritairement de tests `skipped` y est présenté comme un résultat sain. Ses cellules tournent sans instance configurée — ni base de connaissances, ni outil MCP, ni canal requis — et leurs sorties committées viennent d'une exécution complète sur le noyau Python 3.13 (appels de sous-processus à encodage explicite). Sa note de reproductibilité rappelle que la suite a été revalidée sur la flotte v0.11.0 (campagne #9854), dont les pièges mesurés sont consignés dans [`WHATS-NEW-v0.11.md`](../WHATS-NEW-v0.11.md).
+La cellule de bilan affiche **deux réussites et cinq sauts** : un cas marqué
+`skipped` a laissé une partie du parcours sans vérification ; la condition qui a
+interrompu chaque scénario est à retrouver avant de comparer deux bilans.
 
 ## Commandes
 
 ```bash
 npm run test:module4
 npx playwright test --grep "04" --headed
+npx playwright test 04-rag-tools-avances --list
 ```
+
+> **Réservation.** Réservez `npm run test:module4` à une instance de cours avec
+> des canaux de test : la suite peut y écrire et interroger des services
+> externes. Relevez les fonctions effectivement configurées avant de comparer
+> deux bilans.
 
 ## Points clés à retenir
 
@@ -78,3 +99,14 @@ npx playwright test --grep "04" --headed
 - Les canaux utilisent le même éditeur TipTap que le chat principal
 - Combiner API (pour obtenir les IDs) + navigateur (pour tester l'UI) = tests robustes en headless
 - Les sélecteurs positionnels (`nth(1)`) sont un dernier recours quand il n'y a pas d'aria-label stable
+- Le repère `nth(1)` dépend de l'ordre des boutons : un bouton inséré devant lui
+  change la cible du test
+- Une réponse de plus de cinquante caractères ne prouve pas que le bon passage a
+  été retrouvé : rapprochez-la d'une source précise
+
+### Ressources
+
+- [Sélecteurs partagés](../helpers/selectors.ts) — repères stables réutilisés par
+  les scénarios du module
+- [Opérations sur les données](../helpers/api.ts) — accès API utilisé pour obtenir
+  les canaux disponibles

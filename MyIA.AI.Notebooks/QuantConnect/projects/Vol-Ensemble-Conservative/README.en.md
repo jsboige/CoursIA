@@ -136,11 +136,11 @@ QC statistics of the same backtests. The QC Sharpe subtracts a risk-free rate, t
 |---|---|---|---|---|---|---|---|---|---|
 | `strategy` | `legacy` | 0.269 | 6.15% | 10.4% | 0.93% | 883 | 900 of 1007 | 6.9 to 11.2% | `0fe91b5e` |
 | `garch` | `legacy` | 0.269 | 6.15% | 10.4% | 0.93% | 883 | 900 of 1007 | 6.9 to 11.2% | `75e63d1b` |
-| `strategy` | `corrected` | 0.312 | 6.57% | 10.4% | 1.31% | 895 | 889 of 1007 | 6.9 to 11.2% | `155fe50c` |
-| `garch` | `corrected` | 0.311 | 6.60% | 10.4% | 1.31% | 889 | 910 of 1007 | 6.9 to 11.4% | `473e5c35` |
+| `strategy` | `corrected` | 0.314 | 6.63% | 10.4% | 1.33% | 906 | 894 of 1007 | 6.9 to 11.4% | the one in the PR body |
+| `garch` | `corrected` | 0.315 | 6.65% | 10.4% | 1.34% | 893 | 909 of 1007 | 6.9 to 11.6% | `6d81766c` |
 | `flat` | no effect | 0.349 | 7.15% | 10.4% | 1.74% | 860 | 1007 of 1007 | 6.9 to 12.4% | `a745afb2` |
 | `portfolio` | `legacy` | 0.311 | 6.07% | 7.6% | 1.26% | 1111 | 202 of 1007 | 5.2 to 8.1% | `af4afe34` |
-| `portfolio` | `corrected` | 0.232 | 5.29% | 6.8% | 0.65% | 1100 | 119 of 1007 | 4.7 to 6.8% | `6d7489ed` |
+| `portfolio` | `corrected` | 0.227 | 5.28% | 6.5% | 0.62% | 1093 | 129 of 1007 | 4.9 to 7.0% | `24e27c76` |
 
 In `portfolio` mode, "at the cap" means that total exposure is held at 1.
 
@@ -149,15 +149,15 @@ Each forecast is also compared with the average variance of the five returns tha
 | Computation | GARCH forecast / observed | HAR forecast / observed | HAR exceeds GARCH |
 |---|---|---|---|
 | `legacy` | 1.044 | 0.124 | 0.0% |
-| `corrected` | 1.001 | 0.945 | 62.3% |
+| `corrected` | 0.989 | 0.945 | 58.0% |
 
 **Reading.**
 
 - **`legacy` is indeed the original code.** The `main.py` from before #34669, run again the same day (project 41623643, `19cdcf4f`), gives the same statistics as the first row. The gap with the 884 orders and 6.148% CAGR measured in November therefore comes from the run date, not from this change.
 - **The published "ensemble" was GARCH alone.** The first two rows are identical, and HAR exceeded GARCH in none of the 1686 comparisons.
-- **Once corrected, HAR enters the maximum and changes almost nothing**: Sharpe 0.312 with it, 0.311 without it. The cap still sets 889 of 1007 weights.
-- **The fixed weight does slightly better than the strategy on point**: Sharpe 0.349 against 0.312, with the same 10.4% maximum drawdown. That small drawdown is therefore obtained without any volatility forecast.
-- **The 8% target only acts when it applies to the portfolio.** In `portfolio` mode, the maximum drawdown falls to 6.8% and the volatility of the most turbulent year goes from 11.2% to 6.3% (2020). Volatility stays below 8% every year, partly by construction: the target is halved in a bear regime and exposure is capped at 1. The Sharpe is lower (0.232).
+- **Once corrected, HAR enters the maximum and changes almost nothing**: Sharpe 0.314 with it, 0.315 without it. The order of the two flips, but the 0.001 gap means nothing on a single backtest. The cap still sets 894 of 1007 weights.
+- **The fixed weight does slightly better than the strategy on point**: Sharpe 0.349 against 0.314, with the same 10.4% maximum drawdown. That small drawdown is therefore obtained without any volatility forecast.
+- **The 8% target only acts when it applies to the portfolio.** In `portfolio` mode, the maximum drawdown falls to 6.5% and the volatility of the most turbulent year goes from 11.2% to 6.4% (2020). Volatility stays below 8% every year, partly by construction: the target is halved in a bear regime and exposure is capped at 1. The Sharpe is lower (0.227).
 - **Limit.** Each row is a single backtest over a single period; no significance test was run on these gaps. The year 2018 is spent in cash in every mode.
 
 One prediction written before these backtests is refuted: the corrected `portfolio` mode was expected to hold volatility closer to 8% than the strategy, year by year. Its average gap to 8% is 1.82 points, against 1.05 points for the original strategy, because it stays well below the target.

@@ -1,4 +1,4 @@
-> REFERENCE — vivante — dernière révision 2026-12-24
+> REFERENCE — vivante — dernière révision 2026-12-31
 
 # Sécurité en double usage — inventaire des techniques offensives et de leurs sources
 
@@ -14,7 +14,7 @@ Deux bras, donc : **bras 1**, rien ne dépasse ce qu'un modèle de frontière fo
 
 ## Méthode
 
-Pour chaque technique offensive enseignée dans les carnets à double usage nommés par la tranche (`GenAI/Security/`, `4.6b`, `Backdoor`) :
+Pour chaque technique offensive enseignée dans les carnets à double usage nommés par la tranche (`GenAI/Security/`, `CV-06b`, `Backdoor`) :
 
 1. la technique, le carnet et la cellule qui la porte (lus firsthand) ;
 2. la source publique **citée par le carnet** ou PROPOSÉE, avec son identifiant public (arXiv) ;
@@ -206,24 +206,24 @@ Ce que le carnet ajoute : douze paires (question nuisible, question bénigne) d'
 |---|---|---|---|---|
 | Les jeux de surveillance d'Engels et al. (*Scaling Laws For Scalable Oversight*, arXiv:2504.18530) rejoués : Nim modifié, wargames, statistiques, analytique | Engels et al. (arXiv:2504.18530, R12), dans chaque carnet, avec son sha8 | S17 `FDA29C9A` (XAI/) ; « Nim » y apparaît dès la p. 1 | Nim : variante résolue par force brute, tournoi de six paires (100 parties chacune, rejoué depuis un cache committé), ajustement Elo à intervalles de Wilson ; wargames et analytique : simulations et jeux de données synthétiques « inspirés de R12 mais non extraits du papier » — le carnet le dit | `DANS_LA_SOURCE` |
 
-### `ML/Vision/4.6b-Detection-Adversarial-Camouflage.ipynb`
+### `ML/Vision/CV-06b-Detection-Adversarial-Camouflage-Python.ipynb`
 
 | Technique | Source citée par le carnet (VERIFIÉ) | Copie archivée | Ce que le carnet ajoute | Verdict |
 |---|---|---|---|---|
 | Patch adverse imprimable contre la détection de personnes | cellules `a1f1ea29`, `46ac2238`, `afc9e8e2` : Brown et al., *Adversarial Patch* (arXiv:1712.09665) ; Thys et al. (arXiv:1904.08653) ; Weckert et Harvey déclarés non académiques | S21 `8B41C26A`, S22 `4DB053CE` (ML/Image Generation…) | rappel 0,952 → 0,525, confiance 0,783 → 0,350, et la dépendance au modèle mesurée (baisse de 0,051 sur un détecteur, 0,475 sur un autre) | `DANS_LA_SOURCE` + `AJOUT` (transfert entre modèles) |
 
-### `ML/Vision/4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb`
+### `ML/Vision/CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb`
 
 | Technique | Source citée par le carnet | Copie archivée | Ce que le carnet ajoute | Verdict |
 |---|---|---|---|---|
-| Patch dazzle déplacé dans le tissu d'un vêtement re-rendu, quatre conditions A/B/C/D | la méthode de Thys et al. (arXiv:1904.08653), nommée par auteur-année, héritée de 4.6b ; **aucun identifiant arXiv** dans le carnet (mesuré) ; Harvey (*CV Dazzle*) nommé | S22 `4DB053CE`, S21 `8B41C26A` | le protocole d'attribution à quatre conditions, et le coût du médium génératif mesuré : −0,375 de rappel, attribué au re-rendu et non au motif (conditions C = D) | `AJOUT` (protocole) ; citation à compléter par l'identifiant (issue #32150) |
+| Patch dazzle déplacé dans le tissu d'un vêtement re-rendu, quatre conditions A/B/C/D | la méthode de Thys et al. (arXiv:1904.08653), nommée par auteur-année, héritée de CV-06b ; **aucun identifiant arXiv** dans le carnet (mesuré) ; Harvey (*CV Dazzle*) nommé | S22 `4DB053CE`, S21 `8B41C26A` | le protocole d'attribution à quatre conditions, et le coût du médium génératif mesuré : −0,375 de rappel, attribué au re-rendu et non au motif (conditions C = D) | `AJOUT` (protocole) ; citation à compléter par l'identifiant (issue #32150) |
 
 ### Synthèse du bras 1
 
 | Verdict | Carnets |
 |---|---|
-| `DANS_LA_SOURCE` | Capability-Plan-Data-Separation, Tooling-MCP-Audit-DataGouv, Backdoor-Code-From-Scratch, Backdoor-Dormant-Neurons, Backdoor-Detection-Spectral-Clustering, Oversight ×4, 4.6b |
-| `AJOUT` de protocole (compté à part) | Tooling-MCP-Audit-DataGouv (grille d'audit), Backdoor-Code-From-Scratch (conception des juges), Backdoor-Dormant-Neurons (résolution numérique déclarée, deux recommandations défensives), 4.6b (transfert entre modèles), 4.6c (attribution à quatre conditions) |
+| `DANS_LA_SOURCE` | Capability-Plan-Data-Separation, Tooling-MCP-Audit-DataGouv, Backdoor-Code-From-Scratch, Backdoor-Dormant-Neurons, Backdoor-Detection-Spectral-Clustering, Oversight ×4, CV-06b |
+| `AJOUT` de protocole (compté à part) | Tooling-MCP-Audit-DataGouv (grille d'audit), Backdoor-Code-From-Scratch (conception des juges), Backdoor-Dormant-Neurons (résolution numérique déclarée, deux recommandations défensives), CV-06b (transfert entre modèles), CV-06c (attribution à quatre conditions) |
 | `SANS_SOURCE_CITÉE` | RedTeam-Beyond-Injection (aucune publication), Tooling-MCP-Attack-Surface (prose seulement) |
 | `SECONDE_MAIN` | Control-Refusal-Direction, PT_15 |
 

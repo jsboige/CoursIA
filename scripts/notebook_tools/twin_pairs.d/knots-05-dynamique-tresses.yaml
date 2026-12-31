@@ -2,7 +2,9 @@
   family: SciencesCalcul/Mathematiques/Noeuds
   python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-05-Dynamique-Tresses-Python.ipynb
   csharp: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-05-Dynamique-Tresses-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-05-Dynamique-Tresses-Rust.ipynb
   parity_level: semantic
   known_differences:
     - "2026-12-07 (myia-po-2027:CoursIA, #29531 fille 2) : paire declaree apres audit firsthand. 25 cellules de chaque cote dont 9 de code, 20 titres identiques dans le meme ordre, exercices 1 a 3 des deux cotes, 0 cellule non executee, 0 erreur."
     - "Implementation independante : Python avec `numpy` et `math` pour les permutations et le produit de tresses, C# en BCL seule (`System`, `System.Linq`, `System.Collections.Generic`), la permutation etant un tableau d'entiers construit a la main. Aucun moteur de theorie des noeuds n'est invoque d'un cote ni de l'autre."
+    - "2026-12-29 (myia-ai-01:vllm, harnais nb_coder) : côté Rust ajouté, KNOTS-05-Dynamique-Tresses-Rust.ipynb, 25 cellules dont 9 de code, toutes exécutées sous evcxr sans erreur. bibliothèques Python remplacées par un calcul en bibliothèque standard Rust : numpy. conformité : 15 mesure(s) dans rust_conformance.d/knots-05-dynamique-tresses.yaml. écarts et cellules non mesurées : c1: bannière d'environnement (versions) côté Python, non mesurée"

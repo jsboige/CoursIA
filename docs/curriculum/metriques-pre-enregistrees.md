@@ -103,6 +103,26 @@ Reprise des non-objectifs de l'Epic, valables pour cette fille :
 
 **v1.0 reste publiée** ci-dessus et citée par les rapports qui l'utilisent. Les rapports produits à partir de cette version portent `version: v1.1`. L'organe `scripts/curriculum/curriculum_metrics.py` implémente les deux modes (`--windows active` par défaut, `--windows civil` pour le contrôle négatif : sur la cohorte ci-dessus, les semaines civiles donnent bien 28 décrochages sur 28 en S17).
 
+## 8. Correctifs de l'organe — 2026-12-29 (définitions inchangées)
+
+La relecture de l'organe avant le premier relevé (#34547) a trouvé trois défauts. Ils portaient sur le code, pas sur les métriques : la version reste **v1.1**. Aucun relevé n'avait été publié avec l'organe.
+
+1. **Soustraction.** Une case omise se retrouvait à partir du numérateur, publié sur la même ligne. Désormais, la plus petite valeur publiée est omise à son tour dans deux cas : ce qui manque au total vaut 1 ou 2 groupes, ou il vaut exactement 2 groupes par carnet omis (complété le 31/12). Tous les carnets qui ont cette valeur partent ensemble : en garder un dirait lequel a été retiré. S'il n'y a plus rien à retirer, la ligne entière est masquée, comme une ligne de moins de 3 groupes : par exemple quatre carnets rendus par 2 groupes chacun. Le rapport dit que des carnets sont omis, sans dire lesquels ni combien.
+2. **Semaines civiles.** Les semaines sans aucun rendu n'étaient pas créées, et le contrôle de v1.0 donnait le même résultat que les semaines actives. Elles sont maintenant toutes là, de la première à la dernière.
+3. **Lecture.** L'organe s'arrêtait à la millième PR du dépôt sans le dire. Il lit maintenant une période donnée, la découpe quand elle dépasse le plafond de l'API, et s'arrête avec une erreur plutôt que de rendre un relevé incomplet.
+
+**Vérification sur la cohorte du §7**, relue le 29/12 (PR ouvertes du 01/03 au 31/07/2026) : 46 comptes avec fork, 38 avec au moins une PR, 94 PR dont 20 fusionnées, 72 à un seul carnet, 87 dans une seule des deux familles. En S17, les semaines civiles donnent 28 décrochages sur 28, les semaines actives 12 sur 28. Ce sont les chiffres de #34547.
+
+**Trois faits à connaître avant le premier relevé** :
+
+- La règle des 3 groupes rend active une quatrième semaine, S24, avec tout juste 3 comptes. Le §7 en comptait trois. Le résultat de S17 n'en dépend pas ; en revanche S21 devient observable à l'échelle de la cohorte.
+- **Cours par cours, M2 est vide.** Chacun des deux cours n'a que deux semaines actives, et les deux dernières fenêtres sont censurées. Sur cette cohorte, le décrochage ne se mesure que pour les deux cours réunis : une seule entrée du fichier de cohorte, avec les deux dépôts.
+- 14 comptes ont rendu un carnet dans la famille d'un cours dont ils n'ont pas le fork. La définition du dénominateur (§3, M1) les écarte de ce cours : le nombre de rendus par cours est donc un minimum.
+
+**Ce que vérifient les tests.** Un lecteur qui connaît la règle et la liste des carnets proposés ne peut déduire aucune case omise : pour chaque sortie possible, au moins deux répartitions restent ouvertes. Toutes les répartitions de 2 à 5 carnets sont essayées, jusqu'à 12 groupes par carnet pour 2 carnets et 4 pour 5, y compris quand un groupe rend plusieurs carnets (jusqu'à 4 carnets).
+
+**Pas encore rendu** : le **taux de fusion par fenêtre** (§3, M1).
+
 ## Voir aussi
 
 - EPIC [#31411](https://github.com/jsboige/CoursIA/issues/31411) — mesurer la compréhension réelle des apprenants.

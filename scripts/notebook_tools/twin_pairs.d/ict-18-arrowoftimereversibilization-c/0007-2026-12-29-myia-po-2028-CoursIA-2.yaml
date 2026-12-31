@@ -1,0 +1,8 @@
+date: '2026-12-29'
+by: myia-po-2028:CoursIA-2
+python_sha: 610a517a11acda161e93fbf3d520870fbc97ea16
+csharp_sha: 553898c627e06df5998dc82e61c9f8bce3054157
+content_python_sha: cd41bb3abc3c9804877299a711f8aac5030f59bb2ee29c48cbba78174dfd0364
+content_csharp_sha: 67b85a6d0e229bfa49c15d258f1a8ef27c0fd7247b9b7eecc42854f8ad17e604
+reason: re-execution ICT-14 apres renommage main, jumeau 102/102
+audit_kind: measured

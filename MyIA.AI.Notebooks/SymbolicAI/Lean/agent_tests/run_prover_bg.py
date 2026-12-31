@@ -2,7 +2,7 @@
 
 Usage:
     python -u run_prover_bg.py <demo_id> [--provider local|zai] [--max-iter N] \
-                               [--workflow-timeout S]
+                               [--workflow-timeout S] [--lean-backend native|wsl]
 
 Designed to be launched via Bash run_in_background. Writes structured
 progress + final verdict to stdout (use -u so it streams) and reads/writes
@@ -23,10 +23,15 @@ Output format (parseable by harvest scripts):
     [BG] DO_NOT_TARGET_REDIRECT requested_line=N -> M   (--line hit a DO NOT TARGET region; auto-redirected to CURRENT TARGET)
     [BG] DO_NOT_TARGET_REFUSED requested_line=N ...      (no safe CURRENT TARGET -> exit 4, workflow never launched)
     [BG] EXIT code=<rc>            (always printed, even on exception path)
+    [BG] LEAN_BACKEND <backend|unset> (<motif>)
+                                   (backend d'execution Lean demande par
+                                   l'appelant ; sans demande, l'organe
+                                   tranche et refuse si l'origine du cache
+                                   est inconnue -- #35514)
 
 Exit codes: 0 success, 2 bad demo_id, 3 tree locked (#6790), 4 target refused
 (DO NOT TARGET, #7477 P2b), 5 provider credential gate (#1453, 2026-09-19),
-130 died before returning (#6790).
+6 demande de backend Lean fautive (#35514), 130 died before returning (#6790).
 
 Launch WITHOUT piping through `tail`/`head`: `... | tee log | tail -30`
 makes the task exit code tail's (0) and loses python's real one (run-6
@@ -90,9 +95,19 @@ from target_guard import (  # noqa: E402
     DO_NOT_TARGET_EXIT,
     resolve_target_line,
 )
+# #35514 : le choix du backend d'execution Lean appartient a l'appelant.
+# L'organe refuse de trancher quand l'origine du cache est inconnue ; ce
+# module separe la demande explicite de l'absence de demande, sans jamais
+# choisir a la place de l'organe.
+from lean_backend_request import (  # noqa: E402
+    BACKENDS_ORGANE,
+    DemandeBackendInvalide,
+    appliquer_backend,
+)
 from prover.config import DEMOS, PROVIDERS  # noqa: E402
 from prover.provider_gate import (  # noqa: E402  (#18709: gate partage)
     effective_agent_providers,
+    format_routing_summary,
     validate_provider_credentials,
 )
 from prover.provers import MultiAgentSorryProver  # noqa: E402
@@ -119,6 +134,13 @@ from prover.tree_lock import (  # noqa: E402
 def _bg(line: str) -> None:
     """Print a parseable [BG] line, flushing immediately."""
     print(f"[BG] {line}", flush=True)
+
+
+#: Sortie du lanceur quand la demande de backend d'execution Lean est
+#: fautive (option ou variable d'environnement hors de {native, wsl}).
+#: Distincte du 2 (demo_id inconnu) pour qu'un log dise quelle faute a ete
+#: commise.
+LEAN_BACKEND_EXIT = 6
 
 
 def _peek_sorry_count(filepath: str) -> int:
@@ -206,6 +228,19 @@ async def main(args: argparse.Namespace) -> int:
         _bg(f"ERROR demo_id={args.demo_id} not in DEMOS")
         return 2
 
+    # #35514 : le backend d'execution Lean se DEMANDE, il ne se devine pas.
+    # L'organe refuse de trancher quand l'origine du cache est inconnue ;
+    # l'appelant fait la demande quand il en a une, et l'absence de
+    # demande laisse l'organe trancher (refus compris).
+    try:
+        backend, motif_backend = appliquer_backend(
+            getattr(args, "lean_backend", None), os.environ
+        )
+    except DemandeBackendInvalide as exc:
+        _bg(f"ERROR lean_backend={exc}")
+        return LEAN_BACKEND_EXIT
+    _bg(f"LEAN_BACKEND {backend or 'unset'} ({motif_backend})")
+
     # #7477 P2b: enforce the DEMO's DO NOT TARGET markers BEFORE launching the
     # workflow. A locus the description marks DO NOT TARGET (founder case:
     # DEMO 62 NW L2970, already factored into p4_nw_shift_lemma #6869) is
@@ -249,12 +284,12 @@ async def main(args: argparse.Namespace) -> int:
         f"director={args.director_provider or 'none'} "
         f"max_iter={args.max_iter} workflow_timeout={args.workflow_timeout}s"
     )
+    eff = _effective_agent_providers(args)
+    _bg(f"PROVIDER_GATE_ROUTING (carte de contrôle) {format_routing_summary(eff)}")
 
     # #1453 fail-fast: refuse to launch when a routed provider has no
     # credentials, BEFORE stubbing the target or taking the tree lock.
-    _gate_problems = _validate_provider_credentials(
-        _effective_agent_providers(args)
-    )
+    _gate_problems = _validate_provider_credentials(eff)
     if _gate_problems:
         for _p in _gate_problems:
             _bg(f"PROVIDER_GATE {_p}")
@@ -487,6 +522,14 @@ def parse_args() -> argparse.Namespace:
                    help="Provider for DiagnosisAgent (see --search-provider). "
                         "Only consumed when the diagnosis lane is enabled; "
                         "the P6 pin applies otherwise (#18709).")
+    p.add_argument("--lean-backend", default=None,
+                   choices=list(BACKENDS_ORGANE),
+                   help="Backend d'execution Lean demande explicitement "
+                        "(native|wsl). #35514 : l'organe refuse de choisir "
+                        "quand un lac porte un cache d'origine inconnue ; "
+                        "cette demande explicite lui est transmise par "
+                        "LEAN_EXEC_BACKEND. Sans demande, l'organe tranche "
+                        "et refuse si la preuve manque.")
     p.add_argument("--force-lock", action="store_true",
                    help="Break an existing .prover.lock even if its holder "
                         "looks alive or is on a foreign host (WSL<->Windows). "

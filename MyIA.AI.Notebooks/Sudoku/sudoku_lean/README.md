@@ -12,6 +12,12 @@ Voir `See #4055` (roadmap Lean `See #4038`). Coordination `See #2978` vérifiée
 l'angle Lean de #2978 est la terminaison de reconnaisseur regex (`finiteness-derivatives`),
 sans chevauchement avec la propagation/exact-cover formalisés ici.
 
+## Comment lire ce README — que préserve une élimination ?
+
+Partez d'une solution complète compatible avec les indices, puis masquez les chiffres que le joueur ignore. Une règle de propagation retire un candidat. La preuve doit permettre d'affirmer que le chiffre masqué de **toute** solution compatible reste dans le domaine. Gardez cette formulation en tête en passant du [solveur de Norvig](../Sudoku-07-Norvig-Python.ipynb) aux [stratégies humaines](../Sudoku-08-HumanStrategies-Python.ipynb).
+
+Un chiffre imposé dans une case exclut sa présence chez les voisines. Un chiffre qui ne peut apparaître qu'à un endroit d'une ligne impose à son tour la valeur de cette case. Dans le [module des singles](Sudoku/Singles.lean), cherchez à quel endroit de la seconde justification intervient l'obligation de placer le chiffre quelque part. L'absence de répétition prend ici toute sa force parce que la portée doit être complète.
+
 ## À qui
 
 Ce lake s'adresse à trois publics, par ordre de dépendance :
@@ -79,8 +85,14 @@ les builds suivants utilisent le cache.
   résoudre tout Sudoku (d'où le recours au backtracking). `Sudoku.Stalled` établit un
   témoin d'arrêt : un état qui garde des solutions compatibles alors qu'aucune des
   quinze règles comptées par `rule_class_coverage.py` ne s'y applique. Ce témoin a
-  deux solutions : la question d'un arrêt sur un état à **solution unique** — et donc
-  la complétude du système — reste **ouverte**, non `sorry`-backed.
+  deux solutions. `Sudoku.StalledUnique` formalise l'instance **non dégénérée** que
+  la mesure fournit — un état 9×9 réel à **solution unique** (23 cases libres,
+  48 candidats) dont le noyau Lean **refuse** les prémisses du naked single et du
+  hidden single (`stalledUnique_singles_stop`) ; l'unicité y est certifiée par
+  l'organe `scripts/stalled_unique_witness.py`, pas prouvée en Lean, et les six
+  autres familles de règles (ensembles nus et cachés, candidats verrouillés,
+  poissons, ailes) n'y sont pas réfutées. La complétude du système reste donc
+  **ouverte**, non `sorry`-backed.
 - **Minimum 17 indices** — résultat de calcul massif (recherche exhaustive),
   **non formalisable**, explicitement **hors scope**.
 - Cette structure (soundness prouvée + réduction prouvée + complétude ouverte
@@ -185,6 +197,12 @@ flowchart TD
     KEY -->|"absurde : idem sur la cellule restante"| HIDDEN
 ```
 
+## Approfondissements — passer d'une case à un ensemble
+
+Deux cases d'une ligne n'admettent toutes deux que 3 et 7. On ignore laquelle vaut 3, mais ces deux chiffres sont réservés et disparaissent des autres domaines de la ligne. Renversez maintenant le point de vue. Si 3 et 7 n'ont de place que dans ces deux cases, on peut en retirer les autres chiffres. La paire nue et la paire cachée partent de deux informations différentes pour exploiter la même obligation de placement.
+
+Les [candidats verrouillés](Sudoku/LockedCandidates.lean) font intervenir deux portées. Si, dans un bloc, toutes les places possibles du 7 tombent sur une même ligne, le reste de la ligne peut perdre ce candidat. Dans le [carnet Lean](../Sudoku-19-Lean-Propagation-Lean.ipynb), identifiez les hypothèses sur les domaines et sur le recouvrement des portées. Revenez ensuite au tableau de couverture des règles. Chaque résultat autorise une transformation locale. La terminaison d'une stratégie qui les enchaîne et l'unicité de la solution initiale demandent chacune leur propre argument.
+
 ## Portée
 
 La formalisation porte sur **tout CSP à portées toutes-distinctes** : pas seulement
@@ -281,6 +299,7 @@ ouverte documentée**.
 | `Sudoku/Wings.lean` | Les ailes — motifs `XYWing`/`XYZWing`, soundness `xy_wing_elim_justified`, `xy_wing_preserves`, `xyz_wing_elim_justified`, `xyz_wing_preserves` + témoins (`witness_*_fires`) et contre-exemples (cible aveugle à l'aile / au pivot). |
 | `Sudoku/TraceCheck.lean` | Le checker calculable des prémisses et le rejeu d'une trace — `Scope9`, `isPeer9`, `candB`, `StepCert` des quinze règles, `checkStep`, `checkTrace` ; témoins décidés par le noyau : `trace_corpus_acceptee` (52 pas), `trace_faussee_valeur`, `trace_faussee_portee`. |
 | `Sudoku/Stalled.lean` | Le témoin d'un état où les règles s'arrêtent — `stalledScopes` / `stalledState` (`Fin 2`), `stalled_two_solutions`, `stalled_not_unique`, `stalled_no_place`, `stalled_no_elim`, `stalled_system_stops`, huit enveloppes `stalled_no_*` pour les quinze règles ; la question d'un arrêt à solution unique est écrite dans la docstring. |
+| `Sudoku/StalledUnique.lean` | Le témoin d'arrêt **non dégénéré** de T7 étape 2 — un état 9×9 réel (23 cases libres, 48 candidats), sa solution unique, la compatibilité, la réfutation par `decide` des prémisses du naked single et du hidden single (`stalledUnique_no_naked_single`, `stalledUnique_no_hidden_single`), et `stalledUnique_singles_stop` ; l'unicité est certifiée par l'organe `scripts/stalled_unique_witness.py`, pas prouvée en Lean. |
 | `Sudoku.lean` | Imports parapluie + doc de statut. |
 
 Chaque module a un jumeau anglais `Sudoku/*_en.lean` (même code, docstrings en
@@ -302,7 +321,9 @@ couverts : `finned_x_wing`, `finned_swordfish`, `empty_rectangle`, `xy_chain`,
 `w_wing`, `bug_plus_one`, `xor_coloring`, `aic`, `als_xz` et `sue_de_coq`.
 `rule_class_coverage.py` mesure en plus la frontière des **quinze** règles de l'objectif
 T7 sur 186 grilles du pilote : 104 résolues, 82 états d'arrêt (tous à solution unique,
-le plus simple à 23 cases vides) — c'est l'arrière-plan de `Sudoku.Stalled`.
+le plus simple à 23 cases vides) — c'est l'arrière-plan de `Sudoku.Stalled` (témoin
+dégénéré à deux solutions) et de `Sudoku.StalledUnique` (témoin 9×9 à solution
+unique, certifié par `scripts/stalled_unique_witness.py`).
 Ce décompte porte sur les entrées de `RULE_ORDER` : pour `unique_rectangle`, les
 types 1 à 4 et 6 sont formalisés (le type 5 n'est pas formé ; le type 6 est formé
 (#34578)) ; pour `avoidable_rectangle`, seul le type 1 l'est.

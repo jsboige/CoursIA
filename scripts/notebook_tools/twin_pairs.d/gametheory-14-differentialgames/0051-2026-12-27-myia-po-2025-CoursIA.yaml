@@ -1,0 +1,12 @@
+date: '2026-12-27'
+by: myia-po-2025:CoursIA
+python_sha: 5a39299ec6917639aee83b14372d5885a620992b
+csharp_sha: 13bc64124f9f622db92492662e4fbb28de8cd7f7
+content_python_sha: 9c6d850147331ce1a9ba686b20136f0c9432666e4d8ea3cb80f4e4b57e565cce
+content_csharp_sha: 2bce7d8ee63be623c717e4abb472dabadabfaa108270da8c850e3c4edcbbfcd1
+rust_sha: fa8bb247305554be7348a41d2b7f545d86055ffa
+content_rust_sha: 186ab08446c0303d99c95c40ae47bdb7b339df41f3db5cb7917d87cce1fa18b9
+reason: '#34209 : côtés C# et Rust modifiés (adresses publiques des notes de Bressan
+  et Cardaliaguet) ; le jumeau Python porte encore son chemin, il est tenu par une
+  PR ouverte et sera traité ensuite. Source markdown seule.'
+audit_kind: manual

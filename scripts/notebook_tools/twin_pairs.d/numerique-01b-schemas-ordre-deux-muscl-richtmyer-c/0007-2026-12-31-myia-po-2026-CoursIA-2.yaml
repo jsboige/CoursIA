@@ -1,0 +1,12 @@
+date: '2026-12-31'
+by: myia-po-2026:CoursIA-2
+python_sha: 7a42ef13edd4d9260fbfaca9b76d8a71fb729370
+csharp_sha: c54cbc8929c1f2fc3cbd720b5e4e856edee17240
+content_python_sha: f57188f8c82cc81f80a29b5a88f28a4b9ad70ad408cb2420287a651d4b17d61d
+content_csharp_sha: f2008b8aa4f210614f788dfb595cae1c5ffdc01abf9a821a40715435baad6f05
+rust_sha: dd64bf183987473dea4d0203b49d65dc3ba56de4
+content_rust_sha: bbd083203828b2761debadf46046d439e1a3885e1fcc010556a88c4673853409
+reason: 'Lecture comparee des trois cellules de valeurs fermees et de leurs sorties
+  : meme correction markdown, code et sorties inchanges ; bornes et note C# deja conformes
+  sur main.'
+audit_kind: manual

@@ -31,6 +31,12 @@ Le principe général — les vitesses de lecture et comment les reconnaître da
 
 ## Approfondissements
 
+### Distinguer une règle d’arrêt d’un score
+
+La stratégie de base cherche le mot attendu dans le dernier message ; la variante de renoncement accepte aussi certaines phrases d’abandon. Comparez un mot affirmé, un mot nié et un abandon sans le mot : quels cas arrêtent la boucle, et lesquels constituent une réussite ?
+
+Le score est calculé séparément sur les messages attribués à Laurent Jalabert. Il part de 100 et retire 10 points par tentative, sans descendre sous zéro, si le mot apparaît dans sa dernière réplique ; sinon il vaut zéro. Une partie arrêtée n’obtient donc pas nécessairement de points.
+
 Aucun carnet de cette série ne porte de palier lettré : le parcours principal ci-dessus couvre tout ce qui s'exécute dans le dossier. Les approfondissements vivent dans le carnet lui-même, à ouvrir au moment où ils servent :
 
 - les **exemples guidés** — personnaliser les personnages du duel, une terminaison avec détection de renoncement, un système de score — donnent des variantes directement réutilisables ;

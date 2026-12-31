@@ -277,6 +277,37 @@ def test_une_reprise_interrompue_preserve_les_mesures_deja_acquises(
     assert rapport["motif"] == "interruption avant nouvelle mesure"
 
 
+def test_le_resume_du_job_donne_le_chemin_du_checkpoint(
+    tmp_path: Path, monkeypatch,
+) -> None:
+    """Le resume doit dire OUV se trouve le checkpoint, pas seulement combien
+    de verdicts sont acquis (#34944, item 2 de la tranche du 28/12).
+
+    Le criterion 5 du body exige « au minimum le chemin et le nombre de
+    resultats acquis » : sans le chemin, un job interrompu laisse un
+    resume qui ne dit rien de ce qu'il faut relire.
+    """
+    lot = {"base": "base", "prs": [{"pr": 1, "tete": "t1"}]}
+    monkeypatch.setattr(lot_arbre, "exiger_git", lambda _depot: None)
+    monkeypatch.setattr(lot_arbre, "lire_lot", lambda _depot: lot)
+    monkeypatch.setattr(lot_arbre, "lire_echecs", lambda *_args: {"t"})
+    resume = tmp_path / "resume.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(resume))
+    sortie = tmp_path / "attribution.json"
+
+    def interrompre(*_args):
+        raise RuntimeError("interruption avant la premiere mesure")
+
+    monkeypatch.setattr(lot_arbre, "composer", interrompre)
+    lot_arbre.main([
+        "attribuer", "--echecs", str(tmp_path / "e"), "--jambes", "1",
+        "--sortie", str(sortie),
+    ])
+    texte = resume.read_text(encoding="utf-8")
+    assert str(sortie) in texte
+    assert "mesure(s) conservee(s)" in texte
+
+
 # --- les jambes --------------------------------------------------------------------
 
 
@@ -422,3 +453,17 @@ def test_le_workflow_attend_autant_de_jambes_qu_il_en_lance() -> None:
     texte = _texte_du_workflow()
     jambes = re.search(r"shard: \[([\d, ]+)\]", texte).group(1).split(",")
     assert f"--jambes {len(jambes)}\n" in texte
+
+
+def test_le_checkpoint_d_attribution_est_publie_meme_si_le_job_est_interrompu() -> None:
+    """Une annulation ne doit pas sauter la publication du checkpoint.
+
+    L'annulation peut survenir avant la creation du premier checkpoint : le
+    fichier absent est donc un avertissement, pas un echec du job.
+    """
+    texte = _texte_du_workflow()
+    pos = texte.index("name: lot-attribution")
+    etape = texte[texte.rfind("- uses: actions/upload-artifact@v4", 0, pos):
+                  texte.index("retention-days: 7", pos)]
+    assert "if: always()" in etape
+    assert "if-no-files-found: warn" in etape

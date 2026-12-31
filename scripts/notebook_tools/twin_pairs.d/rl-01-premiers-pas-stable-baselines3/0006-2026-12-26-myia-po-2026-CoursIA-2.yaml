@@ -1,0 +1,9 @@
+date: '2026-12-26'
+by: myia-po-2026:CoursIA-2
+python_sha: b2e1908fb578713644d6069711b881365cbd6006
+csharp_sha: 733accbb0f38df6ef1f476bfca7c4e8fcc6dc66f
+content_python_sha: 463dcf6b37b5d5fa27d21177f1741e91b3b2e8231a5cf52344f3a5cbf819ecae
+content_csharp_sha: 1bffb13a8fbd2cca7e456d8307007d96a8e49e640fb982c957fb71763a2c04dc
+reason: 'Barre de navigation ajoutee (c0427 points 5-7, PR #34994) : markdown seul,
+  aucune cellule de code ni sortie modifiee'
+audit_kind: manual

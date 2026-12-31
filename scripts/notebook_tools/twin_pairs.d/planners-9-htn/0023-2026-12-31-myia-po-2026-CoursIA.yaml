@@ -1,0 +1,9 @@
+date: '2026-12-31'
+by: myia-po-2026:CoursIA
+python_sha: 97464e23ba3815ed2a0956a106bb288d087e797a
+csharp_sha: aa4f51189c09ac2bc6eaac5e2afdfad805006a48
+content_python_sha: 48cb72fc593dc13040b5cfa3c05fa68dbabde0b45412af64ba58028c6291438d
+content_csharp_sha: dc78613651acb7571d61f2236917bf56bff2196d23221fa4f4d13fa1a0b6054b
+reason: 'Relecture des jumeaux et du correctif markdown : substance pedagogique precisee,
+  code et sorties inchanges.'
+audit_kind: manual
