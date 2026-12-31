@@ -252,12 +252,12 @@ dans l'environnement du conteneur. L'écart est documenté, avec sa condition de
 (une liste d'environnement par groupe d'agents, côté amont), et il a un coût mesuré : le
 25 décembre 2026, des valeurs de secrets ont été trouvées dans des transcripts de
 session — sorties par des vidages d'environnement, par des lignes de processus et par
-une configuration MCP développée en clair sur une ligne de commande ; onze jetons
-retrouvés. Trois règles en découlent, en service depuis le 26
-décembre : une référence `${VAR}` se transmet telle quelle à l'exécution de l'agent, qui
-la développe lui-même — jamais dans un argument de processus (#57) ; une garde d'outil
-bloque chez l'agent les vidages d'environnement et les listes de processus (elle n'est
-pas une sandbox) ; et une sonde lit les transcripts à chaque cycle de surveillance.
+une configuration MCP développée en clair sur une ligne de commande. Trois règles en
+découlent, en service depuis le 26 décembre : une référence `${VAR}` se transmet telle
+quelle à l'exécution de l'agent, qui la développe lui-même — jamais dans un argument de
+processus (#57) ; une garde d'outil bloque chez l'agent les vidages d'environnement et
+les listes de processus (elle n'est pas une sandbox) ; et une sonde lit les transcripts à
+chaque cycle de surveillance.
 
 Conséquence pratique : un `401` depuis un conteneur sur une API dont le crédit est
 pourtant dans le coffre signale en général que les droits de cet agent ne sont pas
