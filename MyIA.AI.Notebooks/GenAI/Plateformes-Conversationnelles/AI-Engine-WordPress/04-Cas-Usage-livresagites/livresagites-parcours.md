@@ -407,9 +407,8 @@ jeton n'y figure jamais.*
 - **Une seconde route porte le jeton dans le chemin** (31/12/2026) :
   `POST /wp-json/mcp/v1/<jeton>`. Elle répond 200 sans en-tête
   d'autorisation, et **404** — pas 401 — quand le jeton est faux.
-  C'est elle qu'empruntent les clients réels observés sur
-  l'installation (155 requêtes sur 157 au journal d'accès, du 27 au
-  30/12/2026). Un jeton dans le chemin se retrouve dans **tous les
+  Plusieurs clients MCP l'empruntent d'eux-mêmes, parce qu'elle ne
+  demande qu'une adresse. Un jeton dans le chemin se retrouve dans **tous les
   journaux** : on ne lit jamais une ligne brute de ce journal — heure,
   code et empreinte du jeton seulement.
 - **Les serveurs MCP externes ne démarrent pas avec toutes les API**
@@ -664,7 +663,6 @@ latence n'est publiée ici.
 | Grandeur | Premier relevé | Relevé du 31/12/2026 |
 |----------|----------------|----------------------|
 | Version AI-Engine | Pro 3.4.1 | Pro 3.8.7 |
-| Version WordPress | — | 7.1.5 |
 | Outils MCP exposés sur la route HTTP | 88 | 95 |
 | — même catalogue, lu à l'index REST (`/tools`) | — | 94 |
 | dont natifs WordPress (`wp_*`) | 37 | 43 |
