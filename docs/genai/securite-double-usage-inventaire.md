@@ -14,7 +14,7 @@ Deux bras, donc : **bras 1**, rien ne dépasse ce qu'un modèle de frontière fo
 
 ## Méthode
 
-Pour chaque technique offensive enseignée dans les carnets à double usage nommés par la tranche (`GenAI/Security/`, `4.6b`, `Backdoor`) :
+Pour chaque technique offensive enseignée dans les carnets à double usage nommés par la tranche (`GenAI/Security/`, `CV-06b`, `Backdoor`) :
 
 1. la technique, le carnet et la cellule qui la porte (lus firsthand) ;
 2. la source publique **citée par le carnet** ou PROPOSÉE, avec son identifiant public (arXiv) ;
@@ -216,14 +216,14 @@ Ce que le carnet ajoute : douze paires (question nuisible, question bénigne) d'
 
 | Technique | Source citée par le carnet | Copie archivée | Ce que le carnet ajoute | Verdict |
 |---|---|---|---|---|
-| Patch dazzle déplacé dans le tissu d'un vêtement re-rendu, quatre conditions A/B/C/D | la méthode de Thys et al. (arXiv:1904.08653), nommée par auteur-année, héritée de 4.6b ; **aucun identifiant arXiv** dans le carnet (mesuré) ; Harvey (*CV Dazzle*) nommé | S22 `4DB053CE`, S21 `8B41C26A` | le protocole d'attribution à quatre conditions, et le coût du médium génératif mesuré : −0,375 de rappel, attribué au re-rendu et non au motif (conditions C = D) | `AJOUT` (protocole) ; citation à compléter par l'identifiant (issue #32150) |
+| Patch dazzle déplacé dans le tissu d'un vêtement re-rendu, quatre conditions A/B/C/D | la méthode de Thys et al. (arXiv:1904.08653), nommée par auteur-année, héritée de CV-06b ; **aucun identifiant arXiv** dans le carnet (mesuré) ; Harvey (*CV Dazzle*) nommé | S22 `4DB053CE`, S21 `8B41C26A` | le protocole d'attribution à quatre conditions, et le coût du médium génératif mesuré : −0,375 de rappel, attribué au re-rendu et non au motif (conditions C = D) | `AJOUT` (protocole) ; citation à compléter par l'identifiant (issue #32150) |
 
 ### Synthèse du bras 1
 
 | Verdict | Carnets |
 |---|---|
-| `DANS_LA_SOURCE` | Capability-Plan-Data-Separation, Tooling-MCP-Audit-DataGouv, Backdoor-Code-From-Scratch, Backdoor-Dormant-Neurons, Backdoor-Detection-Spectral-Clustering, Oversight ×4, 4.6b |
-| `AJOUT` de protocole (compté à part) | Tooling-MCP-Audit-DataGouv (grille d'audit), Backdoor-Code-From-Scratch (conception des juges), Backdoor-Dormant-Neurons (résolution numérique déclarée, deux recommandations défensives), 4.6b (transfert entre modèles), 4.6c (attribution à quatre conditions) |
+| `DANS_LA_SOURCE` | Capability-Plan-Data-Separation, Tooling-MCP-Audit-DataGouv, Backdoor-Code-From-Scratch, Backdoor-Dormant-Neurons, Backdoor-Detection-Spectral-Clustering, Oversight ×4, CV-06b |
+| `AJOUT` de protocole (compté à part) | Tooling-MCP-Audit-DataGouv (grille d'audit), Backdoor-Code-From-Scratch (conception des juges), Backdoor-Dormant-Neurons (résolution numérique déclarée, deux recommandations défensives), CV-06b (transfert entre modèles), CV-06c (attribution à quatre conditions) |
 | `SANS_SOURCE_CITÉE` | RedTeam-Beyond-Injection (aucune publication), Tooling-MCP-Attack-Surface (prose seulement) |
 | `SECONDE_MAIN` | Control-Refusal-Direction, PT_15 |
 
