@@ -1,0 +1,15 @@
+date: '2026-12-30'
+by: myia-ai-01:CoursIA-2
+python_sha: 04fab9f605d1805d63b80d7dfd60b9a1222ce4f1
+csharp_sha: 390bbf1f478bbcf68237ad86f4e7d1016a075e5d
+content_python_sha: 79db727977b3c66b4a421452a6ddb172f48efc234fc60312a2c6366d0cfd04c6
+content_csharp_sha: dfa02b9c000b03bf1f79d6a151e2be992408f105599ae93c6aeb91baf6fecee7
+reason: 'Relu les deux carnets (DecPyMC-08 Python et C#) au 30/12 : 19 cellules et
+  5 cellules de code des deux cotes, 0 erreur, toutes les cellules de code executees.
+  Le seul delta du cote Python depuis l''audit du 29/12 est la cellule 0 (markdown)
+  : la ligne de navigation gagne le lien vers DecPyMC-09, carnet Python seul (aucun
+  jumeau C# de 09 n''existe au 30/12) ; le cote C# est inchange (blob 390bbf1f, content
+  dfa02b9c). Aucune cellule de code, aucune sortie, aucun resultat n''a bouge : la
+  parite semantique tient, l''asymetrie de navigation est celle d''un carnet sans
+  jumeau.'
+audit_kind: manual

@@ -280,8 +280,8 @@
             "exercices": 3,
             "cellules_code": 14,
             "cellules_md": 20,
-            "prose_chars": 20106,
-            "densite": 1436,
+            "prose_chars": 20360,
+            "densite": 1454,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -332,8 +332,8 @@
             "exercices": 3,
             "cellules_code": 14,
             "cellules_md": 20,
-            "prose_chars": 21511,
-            "densite": 1536,
+            "prose_chars": 21765,
+            "densite": 1554,
             "densite_plancher": 1200,
             "kernel": "Rust",
             "exigences": {
@@ -1353,8 +1353,8 @@
             "exercices": 3,
             "cellules_code": 15,
             "cellules_md": 23,
-            "prose_chars": 31432,
-            "densite": 2095,
+            "prose_chars": 30062,
+            "densite": 2004,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -1535,8 +1535,8 @@
             "exercices": 4,
             "cellules_code": 20,
             "cellules_md": 36,
-            "prose_chars": 45308,
-            "densite": 2265,
+            "prose_chars": 46238,
+            "densite": 2311,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -1611,10 +1611,10 @@
           "justification": "Prérequis : la section « Prérequis » annonce les notebooks 1 à 14 et les bases de l'apprentissage par renforcement — prérequis explicite dans la série (P2). L'apprentissage par renforcement n'est pas hors corpus : il est enseigné dans la série QuantConnect et dans ML ApprentissageParRenforcement. Outillage : pyspiel et `open_spiel.python.algorithms` (fictitious play, exploitabilité, `rl_environment`), avec installation d'OpenSpiel à la charge de l'étudiant (O3). Autonomie : les six exercices font calculer l'exploitabilité d'une stratégie, suivre la convergence du fictitious play, jouer un RPS biaisé, un matching pennies, l'apprentissage Q indépendant et le suivi du taux de victoire (A3). Niveau D3 = max(2, 3). Recherche R1 : les algorithmes self-play, fictitious play, NFSP et PSRO forment un instrument réutilisable, dont le comportement attendu (la convergence vers l'uniforme sur pierre-feuille-ciseaux) est connu d'avance.",
           "mesures": {
             "exercices": 6,
-            "cellules_code": 14,
-            "cellules_md": 27,
-            "prose_chars": 25867,
-            "densite": 1847,
+            "cellules_code": 16,
+            "cellules_md": 30,
+            "prose_chars": 25731,
+            "densite": 1608,
             "densite_plancher": 1200,
             "kernel": "Python (GameTheory WSL + OpenSpiel)",
             "exigences": {

@@ -1,6 +1,6 @@
 # Kernels & Runtime — Cluster CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-12-30
+> REFERENCE — vivante — dernière révision 2026-12-31
 
 Document de référence détaillant l'inventaire kernels obligatoire sur toute machine du cluster (cf CLAUDE.md règle H.2).
 
@@ -778,6 +778,7 @@ des sièges manquants et à la publication de leurs mesures réelles.
 | **coursia-ml-training** | 3.11.15 | `%USERPROFILE%\miniconda3\envs\coursia-ml-training` | ML training (PyTorch CUDA 12.6 RTX 4090, sklearn, scipy, hmmlearn, pyarrow) |
 | **coursia-sae** | 3.12.13 | `%USERPROFILE%\miniconda3\envs\coursia-sae` | Traces SAE / substrat LLM série ICT (ICT-21+, #5643) : torch 2.12 CUDA 12.6, transformers 5.x. Extraction GPU = `CUDA_VISIBLE_DEVICES=2` obligatoire (cf Quick Reference GPU) |
 | **coursia-argumentanalysis** | **3.13.16** | `%USERPROFILE%\miniconda3\envs\coursia-argumentanalysis` | Série `SymbolicAI/ArgumentAnalysis` — env **dédié** (semantic-kernel 1.47.0), cf. § « Env dédié ArgumentAnalysis » ci-dessous |
+| **physiqueml14** | **3.11** | Chemin non mesuré | [PhysiqueML-14](../../MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-14-PhysicsNeMo-NeuralOperator-Python.ipynb) : environnement dédié avec `nvidia-physicsnemo==2.3.0`, `neuraloperator==2.0.0` et PyTorch ; CUDA facultatif. Versions des paquets et noyau déclarés dans le carnet, sans présumer leur installation sur ai-01. |
 | `mcp-jupyter` | 3.10+ | `%USERPROFILE%\miniconda3\envs\mcp-jupyter` | MCP Jupyter server (kernels Python du MCP) |
 | `epita_symbolic_ai` | 3.10+ | `%USERPROFILE%\.conda\envs\epita_symbolic_ai` | EPITA SymbolicAI : `rdflib`, `owlready2`, `reasonable`, `pyshacl` |
 | `epita_symbolic_ai_sherlock` | 3.10+ | `%USERPROFILE%\.conda\envs\epita_symbolic_ai_sherlock` | Variante Sherlock |
@@ -885,6 +886,19 @@ Le carnet `GenAI/Audio/02-Advanced/02-11-SVS-Singing-Voice-RVC.ipynb` (conversio
 | Usage | Exécution du carnet 02-11 (SVS/RVC) sur **CPU** — pas de GPU requis ; checkpoint v2 ungated ~55 Mo téléchargé depuis Hugging Face au premier chargement |
 
 **Sémantique du cwd, mesurée.** Papermill exécuté avec le carnet **à son emplacement final** (`02-Advanced/`) démarre le kernel avec cwd = ce répertoire : `Path("assets/...")` résout. En revanche un kernel géré par MCP (`execute_on_kernel`) démarre avec cwd = home WSL — le carnet ne doit donc être exécuté que via Papermill depuis son répertoire, pas cellule par cellule via MCP.
+
+### Env dédié DiffSinger — `diffsinger` (py3.10 + DiffSinger CPU, 2026-12-31, #25355)
+
+La section 8 du carnet `GenAI/Audio/02-Advanced/Audio-02-12-Conversion-Voix-Chantee-Python.ipynb` (synthèse de voix chantée) pilote le code amont `openvpi/DiffSinger` (branche `master`, commit `d32e41d`), qui ne tourne pas dans l'env `rvc` : il importe `scipy.signal.kaiser`, une fonction fenêtre que scipy 1.13 a retirée de l'espace de noms `scipy.signal`. **La cellule crée l'env elle-même** (clone de `rvc`, puis pip, puis pins) : aucune installation manuelle n'est due. La ligne est ici pour la relecture, et pour un siège qui voudrait préparer l'env avant la première exécution.
+
+| Élément | Valeur |
+|---------|--------|
+| Env conda | `diffsinger`, Python **3.10**, dans WSL (Ubuntu) — `conda create -n diffsinger --clone rvc` puis pip (voir ligne Construction) |
+| Construction | `pip install pycwt PyWavelets PyYAML resampy pretty-midi miditoolkit pyloudnorm praat-parselmouth "scikit-image<0.22" jieba webrtcvad g2pM pypinyin munch h5py lightning einops tqdm pandas matplotlib soundfile`, puis `pip install --no-deps numpy==1.23.5 scipy==1.11.4` |
+| Code amont | `~/DiffSinger2` (clone de `openvpi/DiffSinger`, branche `master`, commit `d32e41d701aef199e885ac8077f8449a07e0393f`, licence MIT) ; entrée `inference/svs/ds_e2e.py`, config `usr/configs/midi/e2e/opencpop/ds100_adj_rel.yaml` |
+| Poids | Ceux de l'espace Hugging Face `Silentlin/DiffSinger` : modèle acoustique `0228_opencpop_ds100_rel`, estimateur de hauteur `0102_xiaoma_pe`, vocodeur `0109_hifigan_bigpopcs_hop128`, chacun avec son `config.yaml` ; 239 Mo au total, téléchargés à la première exécution et contrôlés par sha256 par la cellule |
+| Stack mesurée (2026-12-31, po-2027) | Python 3.10.21 · torch 2.4.1+cpu · numpy 1.23.5 · scipy 1.11.4 · lightning 2.6.6 · librosa 0.11.0 · soundfile 0.14.0 |
+| Usage | Exécution de la section 8 du carnet 02-12 sur **CPU** — pas de GPU requis ; le carnet reste sous le kernelspec `rvc-wsl` et pilote cet env par sous-processus |
 
 ### Env dédié ArgumentAnalysis — `coursia-argumentanalysis` (2026-12-08, #30552)
 

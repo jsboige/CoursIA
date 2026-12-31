@@ -1,0 +1,24 @@
+date: '2026-12-30'
+by: myia-po-2025:CoursIA
+python_sha: 88e6bb71f4c12f45ba442a72022cb5fbce220a22
+csharp_sha: cc05eb2b24a7437fed26e1c65b7a41e79c355064
+content_python_sha: 5609bde99e35212137deecf108eb6706dda0a5964096f407c8b688b804e06c98
+content_csharp_sha: 1aaaa2559d80eb5f698908ba7ea4a8eefd810f151229d35713a56494e56172cc
+rust_sha: deda86274b8c2600e48b9f1f57501cde1ef229c7
+content_rust_sha: 1291b9f88132a4c161d8f8fdf3a33094fd6c33eab1d0baf9a21b5b0f84050d64
+reason: 'Relecture manuelle des deux cotes sur le carnet fusionne (branche a jour
+  de origin/main 3cb61e9f3f42) : la PR ne touche que le jumeau C#, delta relue cellule
+  par cellule = 7 cellules markdown completees (6, 9, 13, 17, 21, 27, 29) + reindexage
+  des libelles affiches CV-01 / CV-02 / CV-03 sur les cellules markdown 0 et 32 (#35635,
+  meme geste que #35653 sur les cotes Python et Rust) ; 36 cellules des deux cotes,
+  0 ajoutee, 0 supprimee, ordre des identifiants preserve, cellules de code, sorties,
+  execution_count et metadonnees de carnet identiques a main ; les 7 lectures sont
+  relues contre le code et les sorties du carnet fusionne (verification directe ecart
+  0.000E+000 sur Y[0,0], unfold+matmul ecart 8.882E-016 sous le seuil 1e-12 en Float64,
+  gradient ecart 8.867E-009 et backward natif 2.842E-014, Conv2d Float32 2.473E-006
+  et Float64 3.553E-015, image figee 5309 octets sha256 b04b15ce..., maxima des cartes
+  18x18 en colonnes 8 et 11 pour un decalage de 3, pooling maxima colonnes 4 et 4)
+  ; jumeaux Python et Rust relus a l identique des libelles affiches CV-01, asymetrie
+  de densite declaree au manifeste (#13410) ; l attestation 0022 de la branche est
+  masquee par la 0023 publiee sur main, d ou cette nouvelle attestation.'
+audit_kind: manual

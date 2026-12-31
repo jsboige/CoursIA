@@ -1,0 +1,9 @@
+date: '2026-12-30'
+by: myia-po-2024:CoursIA-2
+python_sha: df2f1353e047f32d05d6fe0a8812e380ff44192e
+csharp_sha: c37c82e33c976d4bf817d29d4588df69abd78e10
+content_python_sha: d371f8940a99e605be30c7e95e63ffe9cbe3dd5379cae8573c2b2b7d7b0ce96d
+content_csharp_sha: f712fb3a0894aa64ca8829f7ed4429459f2385ded6df35f1eacdc0c33c7aca46
+reason: strip_probe_banner --variant both sur PyDS-05 C# et commentaire + re-execution
+  de PyDS-05 Python (garde uncommented code) ; sources des deux jumeaux modifiees
+audit_kind: manual

@@ -61,7 +61,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 13
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -74,7 +74,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 15
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -87,7 +87,7 @@
       reference: python
       sides:
         python:
-          cell: 16
+          cell: 18
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -100,7 +100,7 @@
       reference: python
       sides:
         python:
-          cell: 18
+          cell: 20
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -113,7 +113,7 @@
       reference: python
       sides:
         python:
-          cell: 21
+          cell: 23
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
@@ -126,7 +126,7 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 26
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:

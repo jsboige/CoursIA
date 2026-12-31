@@ -1,0 +1,16 @@
+date: '2026-12-29'
+by: myia-ai-01:vllm
+python_sha: 21b3c7b8d8b015adacede64037fb908851eef6ca
+csharp_sha: ffe3b2b9cccd4ccb9963d4a07e6ea77f13bef36a
+content_python_sha: 13d97cf60166644033d43959de2e0c0110b87b22894859d08bc264a7eae67ee1
+content_csharp_sha: 1601d2e3c91ab4b2ed2b409e125541c0f7720003c0c7f3006663cea04d8846d3
+rust_sha: 96c22b8aa0e37e40709f2f8f02bad20d1666c3cb
+content_rust_sha: d317fb0266577afc51d912c33951325033886a5a7d74ceca621961f75b245596
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [ICT-Dissociation-SaillancePregnance-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/IIT/ICT-Series/ICT-Dissociation-SaillancePregnance-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté fbe9c372a3e8
+  / contenu 5cd7da3706af (attestation scripts/notebook_tools/twin_pairs.d/ict-dissociation-saillance-pregnance-c/0007-2026-12-27-myia-po-2023-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

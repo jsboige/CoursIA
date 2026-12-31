@@ -165,7 +165,7 @@
       reference: python
       sides:
         python:
-          cell: 11
+          cell: 13
           pattern: 'plus petit seuil d''équilibre \(robuste\)\s+k\* = ([0-9.]+)'
           transform: float
         csharp:
@@ -182,7 +182,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 15
           pattern: '\n\s+0\.300\s+(\d+)\s+[0-9.]+'
           transform: int
         csharp:
@@ -199,7 +199,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 15
           pattern: '\n\s+0\.300\s+\d+\s+([0-9.]+)'
           transform: float
         csharp:
@@ -216,7 +216,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 15
           pattern: '\n\s+0\.200\s+(\d+)\s+[0-9.]+'
           transform: int
         csharp:
@@ -233,7 +233,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 15
           pattern: '\n\s+0\.200\s+\d+\s+([0-9.]+)'
           transform: float
         csharp:
@@ -250,7 +250,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 15
           pattern: '\n\s+0\.100\s+(\d+)\s+[0-9.]+'
           transform: int
         csharp:
@@ -267,7 +267,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 15
           pattern: '\n\s+0\.100\s+\d+\s+([0-9.]+)'
           transform: float
         csharp:
@@ -284,7 +284,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 15
           pattern: '\n\s+0\.050\s+(\d+)\s+[0-9.]+'
           transform: int
         csharp:
@@ -301,7 +301,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 15
           pattern: '\n\s+0\.050\s+\d+\s+([0-9.]+)'
           transform: float
         csharp:
@@ -318,7 +318,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 15
           pattern: '\n\s+0\.010\s+(\d+)\s+[0-9.]+'
           transform: int
         csharp:
@@ -335,7 +335,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 15
           pattern: '\n\s+0\.010\s+\d+\s+([0-9.]+)'
           transform: float
         csharp:
@@ -352,7 +352,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 15
           pattern: '\n\s+0\.001\s+(\d+)\s+[0-9.]+'
           transform: int
         csharp:
@@ -369,7 +369,7 @@
       reference: python
       sides:
         python:
-          cell: 13
+          cell: 15
           pattern: '\n\s+0\.001\s+\d+\s+([0-9.]+)'
           transform: float
         csharp:
@@ -386,7 +386,7 @@
       reference: python
       sides:
         python:
-          cell: 15
+          cell: 17
           pattern: 'P\(jouer H à l''équilibre\) = ([0-9.]+)'
           transform: float
         csharp:
@@ -403,7 +403,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 19
           pattern: 'theta = \+1\.2.*?\n\s+0\.300\s+[0-9.]+\s+([0-9.]+)'
           transform: float
         csharp:
@@ -420,7 +420,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 19
           pattern: 'theta = \+1\.2.*?\n\s+0\.200\s+[0-9.]+\s+([0-9.]+)'
           transform: float
         csharp:
@@ -437,7 +437,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 19
           pattern: 'theta = \+1\.2.*?\n\s+0\.100\s+[0-9.]+\s+([0-9.]+)'
           transform: float
         csharp:
@@ -454,7 +454,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 19
           pattern: 'theta = \+1\.2.*?\n\s+0\.050\s+[0-9.]+\s+([0-9.]+)'
           transform: float
         csharp:
@@ -471,7 +471,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 19
           pattern: 'theta = \+1\.2.*?\n\s+0\.010\s+[0-9.]+\s+([0-9.]+)'
           transform: float
         csharp:
@@ -488,7 +488,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 19
           pattern: 'theta = \+1\.2.*?\n\s+0\.001\s+[0-9.]+\s+([0-9.]+)'
           transform: float
         csharp:
@@ -505,7 +505,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 19
           pattern: 'theta = \+0\.8.*?\n\s+0\.300\s+[0-9.]+\s+([0-9.]+)'
           transform: float
         csharp:
@@ -522,7 +522,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 19
           pattern: 'theta = \+0\.8.*?\n\s+0\.200\s+[0-9.]+\s+([0-9.]+)'
           transform: float
         csharp:
@@ -539,7 +539,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 19
           pattern: 'theta = \+0\.8.*?\n\s+0\.100\s+[0-9.]+\s+([0-9.]+)'
           transform: float
         csharp:
@@ -556,7 +556,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 19
           pattern: 'theta = \+0\.8.*?\n\s+0\.050\s+[0-9.]+\s+([0-9.]+)'
           transform: float
         csharp:
@@ -573,7 +573,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 19
           pattern: 'theta = \+0\.8.*?\n\s+0\.010\s+[0-9.]+\s+([0-9.]+)'
           transform: float
         csharp:
@@ -590,7 +590,7 @@
       reference: python
       sides:
         python:
-          cell: 17
+          cell: 19
           pattern: 'theta = \+0\.8.*?\n\s+0\.001\s+[0-9.]+\s+([0-9.]+)'
           transform: float
         csharp:
@@ -607,7 +607,7 @@
       reference: python
       sides:
         python:
-          cell: 24
+          cell: 26
           pattern: '^\s*(\w+)\s*$'
           transform: text
         csharp:
@@ -625,7 +625,7 @@
       reference: python
       sides:
         python:
-          cell: 25
+          cell: 27
           pattern: '^\s*(\w+)\s*$'
           transform: text
         csharp:
@@ -643,7 +643,7 @@
       reference: python
       sides:
         python:
-          cell: 26
+          cell: 28
           pattern: '^\s*(\w+)\s*$'
           transform: text
         csharp:
@@ -661,7 +661,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 22
           pattern: 'signal s = 100\.0000\s+->\s+E\[U_H \| s\] = ([-+][0-9.]+)'
           transform: float
         csharp:
@@ -678,7 +678,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 22
           pattern: 'k\*\* = ([0-9.]+)'
           transform: float
         csharp:
@@ -695,7 +695,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 22
           pattern: 'g_sym\(\s*0\.0\) = ([-+][0-9.]+)'
           transform: float
         csharp:
@@ -712,7 +712,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 22
           pattern: 'g_sym\(\s*3\.0\) = ([-+][0-9.]+)'
           transform: float
         csharp:
@@ -729,7 +729,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 22
           pattern: 'g_sym\(\s*10\.0\) = ([-+][0-9.]+)'
           transform: float
         csharp:
@@ -746,7 +746,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 22
           pattern: 'g_sym\(\s*1000\.0\) = ([-+][0-9.]+)'
           transform: float
         csharp:
@@ -763,7 +763,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 22
           pattern: '\n\s+-inf\s+([0-9.]+)'
           transform: float
         csharp:
@@ -780,7 +780,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 22
           pattern: '\n\s+-inf(?:\s+[0-9.]+){4}\s+([0-9.]+)'
           transform: float
         csharp:
@@ -797,7 +797,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 22
           pattern: '\n\s+4\.0(?:\s+[0-9.]+){4}\s+([0-9.]+)'
           transform: float
         csharp:
@@ -814,7 +814,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 22
           pattern: '\n\s+5\.0(?:\s+[0-9.]+){3}\s+([0-9.]+)'
           transform: float
         csharp:
@@ -831,7 +831,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 22
           pattern: '\n\s+5\.0(?:\s+[0-9.]+){4}\s+(>10000)'
           transform: text
         csharp:
@@ -848,7 +848,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 22
           pattern: '\n\s+0\.30\s+(\d+)\s'
           transform: int
         csharp:
@@ -865,7 +865,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 22
           pattern: '\n\s+0\.34\s+(\d+)\s'
           transform: int
         csharp:
@@ -882,7 +882,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 22
           pattern: '\n\s+0\.34\s+\d+\s+([0-9.]+)'
           transform: float
         csharp:
@@ -899,7 +899,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 22
           pattern: '\n\s+0\.35\s+(\d+)\s'
           transform: int
         csharp:
@@ -916,7 +916,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 22
           pattern: '\n\s+0\.50\s+(\d+)\s'
           transform: int
         csharp:
@@ -933,7 +933,7 @@
       reference: python
       sides:
         python:
-          cell: 20
+          cell: 22
           pattern: '\n\s+1\.00\s+(\d+)\s'
           transform: int
         csharp:
