@@ -8,10 +8,15 @@
 
   Ce module couvre le chapitre 7 : adjoints (7.1, 7.4, 7.5, 7.6, 7.9),
   opérateurs auto-adjoints (7.10, 7.12, 7.14, 7.16), opérateurs normaux
-  (7.18, 7.20, 7.21, 7.22), parties réelle et imaginaire (7.23), expressions
-  quadratiques (7.26), théorème spectral (7.29) et théorème spectral
-  complexe, direction (c) ⇒ (a) (7.31). Les énoncés 7.27, 7.30, 7.32 et
-  la section 7C (opérateurs unitaires) sont la marche suivante.
+  (7.18, 7.20, 7.21, 7.22) et un exemple normal non auto-adjoint (7.19),
+  parties réelle et imaginaire (7.23), expressions quadratiques (7.26),
+  polynôme minimal d'un opérateur auto-adjoint (7.27), théorème spectral
+  (7.29) et son exemple sur `ℝ³` (7.30), théorème spectral complexe,
+  direction (c) ⇒ (a) (7.31). Restent à écrire : l'autre direction de 7.31
+  (un opérateur normal sur `ℂ` est diagonalisable dans une base
+  orthonormée, par le théorème de Schur 6.38), puis les sections 7C
+  (opérateurs positifs), 7D (isométries et opérateurs unitaires), 7E et 7F
+  (valeurs singulières).
 
   Les espaces sont de dimension finie : Mathlib y fournit l'adjoint d'une
   application linéaire (`LinearMap.adjoint`, `≃ₗ⋆`) et l'algèbre de star
