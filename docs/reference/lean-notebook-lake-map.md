@@ -170,6 +170,7 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 | `SciencesCalcul/Informatique/Verification/VERIF-02-ERC20-Invariant-Lean-Python.ipynb` | `python3` | `SymbolicAI/SmartContracts/erc20_lean` | `v4.33.0` |
 | `SciencesCalcul/Informatique/Verification/VERIF-06-Calculabilite-et-Limites-Lean-Python.ipynb` | `python3` | `SymbolicAI/Lean/formal_logic_lean` | `v4.33.1` |
 | `SciencesCalcul/Informatique/Verification/VERIF-07-FairBot-Loeb-Lean-Python.ipynb` | `python3` | `SymbolicAI/Lean/formal_logic_lean` | `v4.33.1` |
+| `SciencesCalcul/Informatique/Verification/VERIF-09-Compacite-Premier-Ordre-Python.ipynb` | `python3` | `SciencesCalcul/Informatique/Verification/compactness_lean` | `v4.33.0` |
 | `SciencesCalcul/Mathematiques/Analyse/ANALYSE-05-KLS-Lean-Python.ipynb` | `python3` | `SciencesCalcul/Mathematiques/Analyse/kls_lean` | `v4.32.1` |
 | `SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-CSharp.ipynb` | `.net-csharp` | `SymbolicAI/Lean/sensitivity_lean` | `v4.33.0` |
 | `SciencesCalcul/Mathematiques/Analyse/ANALYSE-06-Sensibilite-2026-Lean-Python.ipynb` | `python3` | `SymbolicAI/Lean/sensitivity_lean` | `v4.33.0` |
@@ -234,7 +235,6 @@ Ces notebooks n'importent aucun module d'un lake du dépôt. Le lanceur leur dem
 | `SymbolicAI/Lean/Lean-29-Capstone-Langlands-Rust.ipynb` | `rust` | `SciencesCalcul/Mathematiques/Langlands/hecke_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Lean-39-Capstone-GOL-Python.ipynb` | `python3-lean` | `SciencesCalcul/Informatique/Automata/conway_lean` | `v4.33.0` |
 | `SymbolicAI/Lean/Lean-42-Poincare-Conjecture-Python.ipynb` | `python3` | `SymbolicAI/Lean/differential_lean` | `v4.33.1` |
-| `SymbolicAI/Lean/Lean-49-Compacite-Premier-Ordre-Python.ipynb` | `python3` | `SymbolicAI/Lean/compactness_lean` | `v4.33.0` |
 | `SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Python.ipynb` | `python3` | `SymbolicAI/SmartContracts/erc20_lean` | `v4.33.0` |
 | `SymbolicAI/SmartContracts/02-Solidity-Advanced/SC-07b-ERC20-Invariant-Verification-Rust.ipynb` | `rust` | `SymbolicAI/SmartContracts/erc20_lean` | `v4.33.0` |
 | `SymbolicAI/SymPy/SymPy-08-Dialogue-Avec-Lean-Python.ipynb` | `python3` | `SciencesCalcul/Mathematiques/Geometry/geometry_lean` | `v4.33.0` |
@@ -280,6 +280,7 @@ Un `lean-toolchain` suivi qui ne pend à aucun lakefile épingle la toolchain d'
 | `SciencesCalcul/Informatique/Compression/Compression_deflate_lean` | `lakefile.lean` | `v4.37.0` | non | oui | 1 | 0 |
 | `SciencesCalcul/Informatique/Compression/Compression_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 2 | 0 |
 | `SciencesCalcul/Informatique/InformationTheory/mimo_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 1 | 6 |
+| `SciencesCalcul/Informatique/Verification/compactness_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 0 | 1 |
 | `SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 4 | 1 |
 | `SciencesCalcul/Mathematiques/Analyse/kls_lean` | `lakefile.lean` | `v4.32.1` | oui | oui | 0 | 3 |
 | `SciencesCalcul/Mathematiques/Galois/galois_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 1 | 2 |
@@ -297,7 +298,6 @@ Un `lean-toolchain` suivi qui ne pend à aucun lakefile épingle la toolchain d'
 | `Sudoku/sudoku_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 1 | 0 |
 | `SymbolicAI/Lean/calibration_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 2 | 2 |
 | `SymbolicAI/Lean/combinators_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 0 | 0 |
-| `SymbolicAI/Lean/compactness_lean` | `lakefile.lean` | `v4.33.0` | oui | oui | 0 | 1 |
 | `SymbolicAI/Lean/differential_lean` | `lakefile.lean` | `v4.33.1` | oui | oui | 0 | 1 |
 | `SymbolicAI/Lean/differential_poincare_lean` | `lakefile.lean` | `v4.33.1` | oui | oui | 0 | 0 |
 | `SymbolicAI/Lean/finiteness_lean` | `lakefile.lean` | `v4.33.0` | non | oui | 0 | 1 |

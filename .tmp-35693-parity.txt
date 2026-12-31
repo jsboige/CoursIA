@@ -1,0 +1,7 @@
+::error title=Twin parity SHA mismatch (#9399 volet b)::1 paire(s) ont un SHA enregistre dans le YAML qui ne correspond pas au SHA reel du carnet a HEAD. L'integrite du registre est corrompue (sha invente / stale / modifie a la main). Remediation : lancer `python scripts/notebook_tools/check_twin_parity.py --update --pair "<nom>" --by "<machine:workspace>"` APRES audit firsthand de la parite. Le selecteur --pair est obligatoire (cf #8508).
+[MISMATCH] ICT-01-UniverselFragile C# (IIT/ICT-Series)
+       - rust_sha: recorded=19d133aa6b54 calculated=86777dd1f691
+       - content_rust_sha: recorded=5f827798decc calculated=c4482c2d7971
+
+Total : 1 paire(s) | OK=0 MISMATCH=1 NO_AUDIT=0
+parity_exit=1

@@ -1,0 +1,11 @@
+date: '2026-12-28'
+by: myia-po-2028:CoursIA-2
+python_sha: 215315eb1acf9becbd563b45fe81da4034073748
+csharp_sha: 290ba17c12733d2b3f1bd658bfe960cf3dfa96e4
+content_python_sha: 7471044bdc88a127a3314ba72b05f3b1dd78c93f221559e1476738eb8f2af096
+content_csharp_sha: 0fb73663d7313eba2062e217f4e75aa1d8c93913a1ba9f76fdf7be2a111f022b
+reason: 'Relus les deux carnets apres correctif P0 markdown-only du jumeau C# (e0a5520ebb)
+  : identifiant nb-de741ff466 minté, profondeur lien matrice corrigée, H1 déplacé
+  en première cellule markdown, compteur ''9 lignes'' retiré ; aucune cellule code
+  ni sortie modifiée, assertions et verdict AUCUNE_FEATURE_STABLE inchangés.'
+audit_kind: manual

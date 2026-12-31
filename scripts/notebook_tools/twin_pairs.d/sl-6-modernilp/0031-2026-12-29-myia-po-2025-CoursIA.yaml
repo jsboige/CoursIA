@@ -1,0 +1,10 @@
+date: '2026-12-29'
+by: myia-po-2025:CoursIA
+python_sha: 9d13589e6bcc1d9a467ff63e61383146cd5d07a1
+csharp_sha: 8232cf51b743b3d2fb8cc4cafe9178393eba2e8d
+content_python_sha: 3cb45f328d114b40e91553752a87741f3db854c3952de7e5cad11082b7a5ada8
+content_csharp_sha: a291326e74e56db3972ed330e8199cd12d5c829847c95e5a182d1711004b26eb
+reason: 'Lecture dILP corrigee cote Python (cellule c32 seule : la perte ne decroit
+  pas regulierement, la confiance est la part de softmax des clauses) -- jumeau C#
+  non touche, code et sorties identiques'
+audit_kind: manual

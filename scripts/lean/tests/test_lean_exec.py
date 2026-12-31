@@ -57,6 +57,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import lean_exec as le  # noqa: E402
+import lean_exec_pids as pids  # noqa: E402
 
 LEAN_EXEC = str(Path(__file__).resolve().parent.parent / "lean_exec.py")
 PY = sys.executable
@@ -2384,3 +2385,198 @@ def test_le_helper_nomme_la_racine_du_depot_et_pas_un_joker(tmp_path):
     assert _declarations(projet) == f"1|safe.directory|{projet}"
     # Hors de tout depot : aucune declaration (pas de joker non plus).
     assert _declarations(hors) == "||"
+
+
+# ---------------------------------------------------------------------------
+# #31773, point 3 -- motif sur stderr, outil mort vs refus, pid attribues
+# ---------------------------------------------------------------------------
+
+def _env_organe(monkeypatch, state: Path) -> None:
+    """Le meme environnement qu'un run de test : etat isole, WSL coupe,
+    portes ressources neutralisees."""
+    monkeypatch.setenv("LEAN_EXEC_STATE_DIR", str(state))
+    monkeypatch.setenv("LEAN_EXEC_WSL", "off")
+    for cle, valeur in NEUTRAL_RESOURCE_GATE.items():
+        monkeypatch.setenv(cle, valeur)
+
+
+def _sleeper_isole(cmd: list[str] | None = None) -> subprocess.Popen:
+    """Un sleeper dans son PROPRE groupe de processus.
+
+    Le nettoyage POSIX tue le groupe (`killpg`) : un enfant partageant le
+    groupe du test emporterait le test avec lui.
+    """
+    if os.name == "nt":
+        return subprocess.Popen(
+            cmd or SLEEP_CMD, creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)
+    return subprocess.Popen(cmd or SLEEP_CMD, start_new_session=True)
+
+
+def test_le_motif_reste_sur_stderr_en_mode_json(
+        monkeypatch, neutralized_native_pop, tmp_path, capfd):
+    """En mode `--json`, stdout porte le JSON et stderr porte le MOTIF.
+
+    Avant la correction, un run interrompu par une erreur en mode `--json`
+    ne laissait AUCUNE trace de la raison sur stderr : l'appelant qui
+    parseait stdout voyait un statut, jamais le motif (#31773, point 3).
+    """
+    state = tmp_path / "state"
+    _env_organe(monkeypatch, state)
+    rc = le.run_command([PY, "-c", "raise SystemExit(3)"], timeout_s=60,
+                        as_json=True)
+    capture = capfd.readouterr()
+    payload = json.loads(capture.out)  # stdout reste du JSON pur
+    assert rc == le.EXIT_CHILD, payload
+    assert payload["status"] == "child_failed", payload
+    assert "[lean_exec]" in capture.err, (
+        f"aucun motif sur stderr en mode --json : {capture.err!r}")
+    assert "child_exit_code" in capture.err, capture.err
+
+
+def test_un_outil_absent_est_un_outil_mort_pas_un_refus(
+        monkeypatch, neutralized_native_pop, tmp_path, capfd):
+    """Le binaire qui n'existe pas n'est pas un REFUS de l'organe.
+
+    Un refus se remedie en attendrant une place ; un outil mort se remedie
+    en l'installant. Les deux doivent se distinguer, sur le statut ET sur
+    le code de sortie (#31773, point 3).
+    """
+    state = tmp_path / "state"
+    _env_organe(monkeypatch, state)
+    rc = le.run_command(["lean_exec-outil-absent-xyz"], timeout_s=60,
+                        as_json=True)
+    capture = capfd.readouterr()
+    payload = json.loads(capture.out)
+    assert payload["status"] == "dead_tool", payload
+    assert payload["exit_code"] == le.EXIT_DEAD_TOOL, payload
+    assert "lean_exec-outil-absent-xyz" in payload["reason"], payload
+    assert rc == le.EXIT_DEAD_TOOL, rc
+    assert "outil absent" in capture.err, capture.err
+
+
+def test_un_refus_de_l_organe_reste_un_refus(
+        monkeypatch, neutralized_native_pop, tmp_path, capfd):
+    """Le refus de l'organe garde son statut et son code : la distinction
+    avec l'outil mort ne doit pas avaler les refus."""
+    state = tmp_path / "state"
+    _env_organe(monkeypatch, state)
+    rc = le.run_command(["lake", "build"], timeout_s=60, as_json=True,
+                        cwd=str(tmp_path), guest_cwd="/tmp/invite")
+    capture = capfd.readouterr()
+    payload = json.loads(capture.out)
+    assert payload["status"] == "refused", payload
+    assert payload["exit_code"] == le.EXIT_REFUSED, payload
+    assert rc == le.EXIT_REFUSED, rc
+    assert "[lean_exec]" in capture.err, capture.err
+
+
+def test_le_nettoyage_ne_tue_pas_un_pid_non_attribue(
+        monkeypatch, neutralized_native_pop, tmp_path, capfd):
+    """Un pid RECYCLE n'est pas tue par le nettoyage d'un run.
+
+    Le record porte le pid d'un processus vivant -- mais ce pid n'est plus
+    celui du run (le systeme l'a attribue a un autre processus depuis la
+    mort du notre). La preuve d'appartenance est le couple (pid,
+    naissance) : ici elle ne correspond pas, donc rien n'est tue.
+    """
+    state = tmp_path / "state"
+    runs = state / "runs"
+    runs.mkdir(parents=True)
+    _env_organe(monkeypatch, state)
+    proc = _sleeper_isole()
+    try:
+        record = {
+            "pid": proc.pid,
+            "pid_birth": (pids.birth(proc.pid) or 0.0) - 3600.0,
+            "host": le.host_id(),
+            "cmd": SLEEP_CMD,
+            "caller": "test-recycle",
+            "budget": 1,
+        }
+        (runs / "run-recycle.json").write_text(
+            json.dumps(record), encoding="utf-8")
+        le.emergency_stop(run_ids=["run-recycle"], confirm=True, as_json=True)
+        payload = json.loads(capfd.readouterr().out)
+        assert payload["failed"], payload
+        assert "non attribue" in payload["failed"][0]["error"], payload
+        assert not payload["stopped"], payload
+        assert le.pid_alive(proc.pid), (
+            "le processus etranger a ete tue : le nettoyage a suivi le pid "
+            "au lieu de la preuve d'appartenance")
+    finally:
+        proc.kill()
+        proc.wait(timeout=30)
+
+
+def test_le_nettoyage_tue_le_pid_attribue(
+        monkeypatch, neutralized_native_pop, tmp_path, capfd):
+    """Le CONTROLE POSITIF du precedent : un record dont la naissance
+    correspond tue bien son processus.
+
+    Sans ce temoin, le refus precedent passerait aussi quand le nettoyage
+    ne tue plus jamais rien.
+    """
+    state = tmp_path / "state"
+    runs = state / "runs"
+    runs.mkdir(parents=True)
+    _env_organe(monkeypatch, state)
+    proc = _sleeper_isole()
+    try:
+        record = {
+            "pid": proc.pid,
+            "pid_birth": pids.birth(proc.pid),
+            "host": le.host_id(),
+            "cmd": SLEEP_CMD,
+            "caller": "test-attribue",
+            "budget": 1,
+        }
+        (runs / "run-attribue.json").write_text(
+            json.dumps(record), encoding="utf-8")
+        le.emergency_stop(run_ids=["run-attribue"], confirm=True, as_json=True)
+        payload = json.loads(capfd.readouterr().out)
+        assert payload["stopped"] == ["run-attribue"], payload
+        assert not payload["failed"], payload
+        deadline = time.time() + 10
+        while time.time() < deadline and le.pid_alive(proc.pid):
+            time.sleep(0.2)
+        assert not le.pid_alive(proc.pid), (
+            "le processus attribue n'a pas ete tue : le nettoyage ne fait "
+            "plus son travail")
+    finally:
+        proc.kill()
+        proc.wait(timeout=30)
+
+
+def test_find_orphans_ignore_une_racine_recyclee(tmp_path):
+    """Les descendants d'une racine RECYCLEE ne sont pas attribues a ce run.
+
+    La racine est la preuve : si elle n'est plus NOTRE processus, la chaine
+    de descendants ne prouve plus rien, et le nettoyage ne touche a
+    personne (#31773, point 3).
+    """
+    pidfile = tmp_path / "enfant.pid"
+    commande = (
+        "import subprocess,sys,time;"
+        "p=subprocess.Popen([sys.executable,'-c',"
+        "'import time;time.sleep(120)']);"
+        f"open(r'{pidfile}','w').write(str(p.pid));"
+        "time.sleep(120)"
+    )
+    parent = _sleeper_isole([PY, "-c", commande])
+    try:
+        deadline = time.time() + 15
+        while time.time() < deadline and not pidfile.exists():
+            time.sleep(0.2)
+        assert pidfile.exists(), "le parent n'a pas ecrit le pid de l'enfant"
+        enfant = int(pidfile.read_text().strip())
+        naissance = pids.birth(parent.pid)
+        assert naissance is not None
+        assert le.find_orphans(parent.pid, None, naissance), (
+            "la racine vivante et son descendant doivent etre listes")
+        assert le.find_orphans(parent.pid, None, naissance - 3600.0) == [], (
+            "une racine recyclee ne doit attribuer aucun descendant")
+    finally:
+        if pidfile.exists():
+            le.kill_pids([int(pidfile.read_text().strip())])
+        le.kill_pids([parent.pid])
+        parent.wait(timeout=30)
