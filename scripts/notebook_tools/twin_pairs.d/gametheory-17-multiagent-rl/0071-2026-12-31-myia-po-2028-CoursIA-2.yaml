@@ -1,0 +1,12 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: 212f2dd66d78e805b24199d6a6658a980cfe674a
+csharp_sha: a7a60b5e49bc50222f7a734cafc284702cc9a133
+content_python_sha: 7b912f8c5ec79966fca390246a75d949fb305e17ea2e3b5d1954be5538747e06
+content_csharp_sha: 8befa3a60756ce1adea56b99ccc2fc81157efb5f44e578a77776ef5d84b4a529
+rust_sha: 6ce7f6f03863bafa62579f455eebdc6b3977a00a
+content_rust_sha: 1e5c5e07b8d0fe3c92680b10db183d9a24a3b7f8e6cf732f0682cf454888ef36
+reason: 'Renumerotation des commentaires d''exercices 1-4 en 3-6 dans les jumeaux
+  Python et Rust (reserve #36266), accents corriges ; les deux carnets re-executes
+  de bout en bout'
+audit_kind: manual
