@@ -104,7 +104,11 @@ QUALIFYING_LANES = frozenset({
 # `myia-po-2023:CoursIA-2.`, and a lane named ONLY under the punctuated form is
 # absent from the set -- its own self-attesting dossier then passes the gate.
 LANE_TOKEN = r"[A-Za-z0-9_.-]*[A-Za-z0-9_-]:[A-Za-z0-9_.-]*[A-Za-z0-9_-]"
-GRAIN_LANE_RE = re.compile(r"Grain:[^\n]*?\blane\s+(" + LANE_TOKEN + r")")
+# #35798 -- le motif tolere les **backticks** autour du token : le lecteur
+# canonique (`grain_tag_parse.extract_lane`) les supprime par le bruit
+# markdown, cette copie non -- une PR dont le tag est ``lane `m:w` ``
+# devenait invisible du dossier de l'adjoint.
+GRAIN_LANE_RE = re.compile(r"Grain:[^\n]*?\blane\s*:?\s+`?(" + LANE_TOKEN + r")`?")
 # The gate's only consumer. Every worker lane signs SHARED_GITHUB_LOGIN, so this
 # login is the one surface author the coordinator can recognise as itself.
 SHARED_GITHUB_LOGIN = "jsboige"

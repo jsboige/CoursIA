@@ -136,6 +136,29 @@ def test_chaque_lac_de_la_page_porte_une_epingle():
     )
 
 
+def test_tout_lac_du_depot_porte_une_epingle():
+    """Un lac nouveau rougit dans la PR qui l'AJOUTE, pas a la regeneration.
+
+    Le test precedent lit la page, regeneree par un passage planifie ou par
+    une autre PR : `compactness_lean` (#35238) est arrive sans epingle le
+    29/12 et n'a rougi `main` que le 30/12, quand #35433 a regenere la page
+    (#35964). Celui-ci lit les lakefiles suivis par git.
+    """
+    lakefiles = mod._git_paths("*lakefile.lean", "*lakefile.toml")
+    lacs = {chemin.rsplit("/", 1)[0] for chemin in lakefiles if "/" in chemin}
+    assert lacs, "aucun lakefile lu : git n'a pas repondu, rien n'est mesure"
+
+    epingles = set(mod._pinned_births())
+    assert not lacs - epingles, (
+        f"lacs sans epingle : {sorted(lacs - epingles)} -- ajouter l'entree"
+        " (date du premier ajout du lakefile) dans scripts/lean/lean_births.json"
+    )
+    assert not epingles - lacs, (
+        f"epingles sans lac dans le depot : {sorted(epingles - lacs)} -- lac"
+        " deplace : rekeyer l'entree en conservant sa date"
+    )
+
+
 def test_les_epingles_valent_la_colonne_de_la_page():
     """L'epingle et la page disent la meme chose : c'est le contrat du generateur."""
     page = _lignes_de_la_page()

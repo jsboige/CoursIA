@@ -1,0 +1,11 @@
+date: '2026-12-29'
+by: myia-po-2027:CoursIA
+python_sha: dae6ec5bbf2417e9946a73f4885eba760e48d96b
+csharp_sha: 4bfa1353fc7a477a156bc4af495abded06e709bb
+content_python_sha: 963e5c9932d84a4f3275bb922ef0bd0a1ee550fec92acf40d61b73ddf6897f53
+content_csharp_sha: cb2410a1c2d89891876c569cfb207cba56dca31415310594ce685e7f06d6d825
+reason: 'Rejeu .NET du jumeau C# ICT-02 apres l''ajout de la mention de licence du
+  moteur Phi (issue #35658) : 11 cellules de code, 0 erreur, sorties identiques a
+  la base sauf la ligne de version de l''environnement d''execution ; bannieres .NET
+  retirees par l''outil canonique, registre de parite mis a jour.'
+audit_kind: measured
