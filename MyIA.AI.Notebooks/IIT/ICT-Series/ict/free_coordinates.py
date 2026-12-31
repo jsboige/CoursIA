@@ -809,9 +809,12 @@ def verifier_equivalence(
     carte qui fusionne deux actions aux **profils de paiements divergents** ne
     quotiente pas un habillage — elle efface une difference comportementale
     reelle, et le verdict 'decoratif' qu'elle produit est un faux. Cette garde
-    nomme chaque paire fusionnee dont les paiements divergent, lus avant/apres
-    (``g0`` porte l'original, ``g1`` porte la copie) : une carte coherente
-    rend ``()``.
+    nomme chaque paire fusionnee dont les paiements divergent : la copie est
+    lue dans ``g1`` et l'original dans ``g0`` (avant le changement) **et**,
+    quand l'original existe encore dans ``g1``, dans ``g1`` aussi (apres le
+    changement). Comparer la copie a l'original d'avant seul laissait passer
+    une copie qui suit l'ancien paiement alors que l'original a change
+    (#35129 lot 3). Une carte coherente rend ``()``.
 
     La comparaison porte sur le vecteur des paiements sur l'union des agents
     (paiement absent = 0.0, la convention de ``EvolutiveGame.payoff``) : deux
@@ -825,18 +828,31 @@ def verifier_equivalence(
     def _profil(game: EvolutiveGame, action: str) -> tuple[float, ...]:
         return tuple(round(game.payoff(ag, action), 9) for ag in agents)
 
+    def _divergence(copie: str, original: str, p_copie: tuple[float, ...],
+                    p_original: tuple[float, ...], quand: str) -> str | None:
+        if p_copie == p_original:
+            return None
+        divergents = [ag for ag, x, y in zip(agents, p_copie, p_original) if x != y]
+        return (
+            f"classe {original!r} : {copie!r} paie {p_copie} "
+            f"tandis que {original!r} paie {p_original} {quand} — la fusion "
+            f"efface une difference comportementale pour {divergents}"
+        )
+
     violations: list[str] = []
     for copie, original in sorted(equivalence.items()):
         if copie == original:
             continue
-        p_copie, p_original = _profil(g1, copie), _profil(g0, original)
-        if p_copie != p_original:
-            divergents = [ag for ag, x, y in zip(agents, p_copie, p_original) if x != y]
-            violations.append(
-                f"classe {original!r} : {copie!r} paie {p_copie} "
-                f"tandis que {original!r} paie {p_original} — la fusion "
-                f"efface une difference comportementale pour {divergents}"
-            )
+        p_copie = _profil(g1, copie)
+        avant = _divergence(copie, original, p_copie, _profil(g0, original),
+                            "avant le changement")
+        if avant is not None:
+            violations.append(avant)
+        if original in g1.actions:
+            apres = _divergence(copie, original, p_copie, _profil(g1, original),
+                                "apres le changement")
+            if apres is not None:
+                violations.append(apres)
     return tuple(violations)
 
 
