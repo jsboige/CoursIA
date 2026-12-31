@@ -25,7 +25,8 @@ Ranked by what a coordinator does next; first match wins.
 
 from __future__ import annotations
 
-__all__ = ["derive_result_kind"]
+__all__ = ["derive_result_kind", "table_verdict", "UNMEASURED_KIND",
+           "UNMEASURED_QUARTER"]
 
 
 def derive_result_kind(result, final_sorry, original_sorry) -> str:
@@ -192,3 +193,56 @@ def derive_result_kind(result, final_sorry, original_sorry) -> str:
     if isinstance(result, dict) and result.get("unmeasured"):
         return "unmeasured"
     return "no_progress"
+
+
+# --- #35514 point 3 : la regle du TABLEAU -------------------------------
+#
+# ``derive_result_kind`` juge UN run. La regle qui juge un TABLEAU de runs
+# ("a table with more than a quarter of unmeasured runs has no conclusion")
+# etait ecrite dans la docstring ci-dessus et implementee NULLE PART : les
+# organes de recolte comptaient des verdicts sans jamais demander si le
+# tableau pouvait conclure. Un seuil ecrit dans une docstring n'est pas
+# applique ; il l'est quand un module le rend appelable et que la recolte
+# l'appelle.
+#
+# Lecture retenue (fail-closed) : la part se calcule sur le nombre TOTAL de
+# runs du tableau -- un run non mesure compte au denominateur de la TABLE,
+# sinon le seuil ne se déclencherait jamais. "Plus d'un quart" est lu
+# strictement : 25 % exactement laisse le tableau conclure.
+
+UNMEASURED_KIND = "unmeasured"
+UNMEASURED_QUARTER = 0.25
+
+
+def table_verdict(kinds, reasons=None) -> dict:
+    """Verdict d'un TABLEAU de runs : la part de runs non mesures decide.
+
+    ``kinds`` : suite des verdicts de run (comme rendus par
+    :func:`derive_result_kind`). ``reasons`` : suite facultative des raisons
+    de refus, de meme longueur -- la raison de refus d'un run non mesure
+    doit survivre jusqu'au tableau, sinon le tableau dit "non mesure" sans
+    dire pourquoi.
+
+    Un run dont la verification finale a ete refusee par l'organe confine
+    laisse le denominateur des tables et porte sa raison de refus : plus
+    d'un quart de ces runs, et le tableau n'a AUCUNE conclusion, quels que
+    soient les autres runs mesures.
+
+    Retourne le compte des runs, la part de non mesures, le seuil, le
+    verdict ("conclusion" / "sans_conclusion") et les raisons de refus.
+    """
+    kinds = list(kinds)
+    reasons = list(reasons) if reasons is not None else []
+    total = len(kinds)
+    non_mesures = [i for i, kind in enumerate(kinds) if kind == UNMEASURED_KIND]
+    part = (len(non_mesures) / total) if total else 0.0
+    return {
+        "total": total,
+        "non_mesures": len(non_mesures),
+        "part_non_measuree": round(part, 4),
+        "seuil": UNMEASURED_QUARTER,
+        "conclusion": ("sans_conclusion" if part > UNMEASURED_QUARTER
+                       else "conclusion"),
+        "raisons_refus": [reasons[i] for i in non_mesures
+                          if i < len(reasons) and reasons[i]],
+    }
