@@ -458,7 +458,12 @@ WORKFLOW_COVERAGE: dict[str, list[str]] = {
     # fichier était alors tenu par la PR ouverte #32206 ; celle-ci a fusionné
     # le 2026-12-16, l'écart se referme ici. Plancher mesuré sur les onze
     # cibles : 400.
+    # #27214 residu : `test_coverage_report.py` (11 tests, generation des
+    # documents verifies et fraicheur de COUVERTURE.md) rejoint la jambe
+    # sudoku dans la PR qui l'ajoute ; sa cible est declaree ici le jour
+    # meme. Plancher releve a la mesure des seize cibles.
     ".github/workflows/sudoku-tests.yml": [
+        "MyIA.AI.Notebooks/Sudoku/tests/test_coverage_report.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_dlx_certificates.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_ecarts_27533.py",
         "MyIA.AI.Notebooks/Sudoku/tests/test_frontier_v2.py",
@@ -654,7 +659,27 @@ CI_EXCLUDED_PLAN: dict[str, str] = {
 # reelles PyMC skip sans pymc, 44 passed / 2 skipped mesures en venv
 # sans pymc). 22 - 1 = 21 marqueurs, 61 - 3 = 58 fichiers,
 # 1047 - 26 = 1021 items, re-mesure par cet organe sur la branche.
-CI_EXCLUDED_BASELINE = {"marqueurs": 21, "fichiers": 58, "items": 1021}
+# #29605 : `Compression/tests/test_recette_structure.py` (15 tests
+# collectibles) entre dans la population exclue : le marqueur du dossier
+# `Compression/tests` reste au niveau du DOSSIER, donc tout test ajoute
+# dans ses limites compte dans la population meme lorsqu'une jambe le
+# joue. Le fichier est cable dans le bloc pytest partage de
+# `scripts-tests.yml` (declencheur + suite), comme le precedent #19694
+# pour `test_p5_audiocpp_fish_route.py` : la croissance est donc
+# declaree ici plutot que silencieuse, et le plan de la tranche reste
+# `jambe-pr` pour le reste du dossier. Mesure par cet organe sur la
+# branche : 21 marqueurs, 58 + 1 = 59 fichiers, 1021 + 15 = 1036 items.
+# #29605 (suite) : `Compression/tests/test_recherche_programme.py` (10 tests
+# collectibles) est cable de la meme facon (declencheur + bloc pytest
+# partage) ; le module `recherche_programme.py` relit `recette_structure.py`
+# et declenche donc la suite lui aussi. Meme marqueur de dossier, donc meme
+# population exclue. Mesure par cet organe sur la branche : 21 marqueurs,
+# 59 + 1 = 60 fichiers, 1036 + 10 = 1046 items.
+# #29605 (suite, 30/12) : trois tests s'ajoutent dans ce fichier (decodage
+# du paiement, cout annonce des exceptions, rang contre une reference
+# exhaustive), joues par la meme jambe ; marqueurs et fichiers ne bougent
+# pas. 1046 + 3 = 1049 items, mesure par la jambe CI sur l'arbre fusionne.
+CI_EXCLUDED_BASELINE = {"marqueurs": 21, "fichiers": 60, "items": 1049}
 
 # Une suite de tests de la famille `scripts/**/tests/` : le repertoire doit
 # porter au moins un `test_*.py` pour compter comme suite (#22735).
