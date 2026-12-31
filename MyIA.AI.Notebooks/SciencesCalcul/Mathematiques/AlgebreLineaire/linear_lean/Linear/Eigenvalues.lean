@@ -95,7 +95,7 @@ homomorphisme d'algèbres. Le polynôme minimal est le polynôme minimal de
 Mathlib (`minpoly K f`) : monique, annulant `f`, divisant tout polynôme
 annulant `f`, de degré borné par la dimension. -/
 
--- **Axler 5.15** : appliquer un polynôme `p` à un opérateur `f` donne un
+-- **Axler 5.14** : appliquer un polynôme `p` à un opérateur `f` donne un
 -- opérateur, via `Polynomial.aeval f p` :
 
 /-- **Axler 5.17, produit** : `(p * q)(f) = p(f) * q(f)`. -/
@@ -103,13 +103,13 @@ theorem aeval_mul_polynome (f : Module.End K V) (p q : K[X]) :
     Polynomial.aeval f (p * q) = Polynomial.aeval f p * Polynomial.aeval f q :=
   map_mul _ _ _
 
-/-- **Axler 5.17, somme** : `(p + q)(f) = p(f) + q(f)`. -/
+/-- **Somme** : `(p + q)(f) = p(f) + q(f)`. 5.17 ne parle que du produit. -/
 theorem aeval_add_polynome (f : Module.End K V) (p q : K[X]) :
     Polynomial.aeval f (p + q) = Polynomial.aeval f p + Polynomial.aeval f q :=
   map_add _ _ _
 
-/-- **Axler 5.15** : `p(f)` commute avec `f`, car `f = X(f)` et les
-produits de polynômes commutent. -/
+/-- **Axler 5.17(b), cas `q = X`** : `p(f)` commute avec `f`, car
+`f = X(f)` et les produits de polynômes commutent. -/
 theorem aeval_commute (f : Module.End K V) (p : K[X]) :
     Polynomial.aeval f p * f = f * Polynomial.aeval f p := by
   have hX : Polynomial.aeval f (X : K[X]) = f := Polynomial.aeval_X f
@@ -152,6 +152,14 @@ divise tout polynôme qui annule `f`. -/
 theorem polynome_minimal_dvd [FiniteDimensional K V] (f : Module.End K V)
     {q : K[X]} (hq : Polynomial.aeval f q = 0) : minpoly K f ∣ q :=
   minpoly.dvd K f hq
+
+/-- **Axler 5.22, unicité** : le polynôme minimal de `f` est l'unique
+polynôme monique de degré minimal annulant `f`. Délégation à
+`minpoly.unique_of_degree_le_degree_minpoly`. -/
+theorem polynome_minimal_unique [FiniteDimensional K V] (f : Module.End K V)
+    {q : K[X]} (hqmonic : q.Monic) (hq : Polynomial.aeval f q = 0)
+    (hdeg : q.degree ≤ (minpoly K f).degree) : q = minpoly K f :=
+  minpoly.unique_of_degree_le_degree_minpoly K f hqmonic hq hdeg
 
 /-- **Axler 5.22, degré** : le degré du polynôme minimal de `f` est borné
 par la dimension de `V`. Le polynôme minimal divise le polynôme

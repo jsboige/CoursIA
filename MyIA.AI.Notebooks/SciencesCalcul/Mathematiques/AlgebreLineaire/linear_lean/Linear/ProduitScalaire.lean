@@ -13,7 +13,7 @@
   parallélogramme (6.21) et familles orthonormées (6.22).
 
   **Convention d'Axler.** Le produit scalaire d'Axler est linéaire dans la
-  **première** place et semi-linéaire (conjugé) dans la seconde. Mathlib
+  **première** place et semi-linéaire (conjugée) dans la seconde. Mathlib
   inverse la convention : `inner` est conjugué-linéaire dans la première place.
   Le pont est explicite : `produitScalaire 𝕜 v w := star (inner 𝕜 v w)`. Chaque
   axiome de 6.2 est traduit par cette conjugaison et délégué aux organes
@@ -84,12 +84,12 @@ theorem produitScalaire_self_eq_zero (v : E) :
 
 /-! ### 6.6 — Propriétés de base d'un produit scalaire -/
 
-/-- **Axler 6.6(b)** — le vecteur nul est orthogonale à tout vecteur (première
+/-- **Axler 6.6(b)** — le vecteur nul est orthogonal à tout vecteur (première
 place). -/
 theorem produitScalaire_zero_left (w : E) : produitScalaire (𝕜 := 𝕜) 0 w = 0 := by
   simp [produitScalaire, inner_zero_left]
 
-/-- **Axler 6.6(c)** — le vecteur nul est orthogonale à tout vecteur (seconde
+/-- **Axler 6.6(c)** — le vecteur nul est orthogonal à tout vecteur (seconde
 place), par conjugué-symétrie et 6.6(b). -/
 theorem produitScalaire_zero_right (v : E) : produitScalaire (𝕜 := 𝕜) v 0 = 0 := by
   rw [produitScalaire_conj_symm, produitScalaire_zero_left]

@@ -149,7 +149,8 @@ theorem dimension_annihilateur [FiniteDimensional K V] :
   have h := Subspace.finrank_add_finrank_dualAnnihilator_eq W
   omega
 
-/-- **Équation de la preuve de 3.125** : la dimension de l'image de `T`
+/-- **Conséquence d'Axler 3.125 et 3.130, qui n'est pas un énoncé
+numéroté du livre** : la dimension de l'image de `T`
 plus celle de l'annihilateur de l'image de l'application duale égale la
 dimension de `V₁` — l'annihilateur de `range T*` est pris dans `V**`,
 dont la dimension égale celle de `V₁` par 3.111, ce qui évite toute
