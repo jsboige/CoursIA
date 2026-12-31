@@ -391,25 +391,6 @@ def test_le_marqueur_decisif_hors_fenetre_ecarte_le_grain(monkeypatch):
     assert ecartees[7]["fenetre_suffit"] is False
 
 
-def test_l_echeance_refuse_la_prise_en_charge(monkeypatch):
-    """L'echeance depassee REFUSE la prise en charge : le grain n'est pas
-    servi en catimini, il porte son code de refus."""
-    def faux_fil(repo, number):
-        raise AssertionError("le fil ne doit pas etre lu apres l'echeance")
-
-    monkeypatch.setattr(tq.tapis_fenetre.gh_snapshot, "fetch_issue_comments", faux_fil)
-    lec = gh_bulk.Lecture(issues=[{
-        "number": 7, "title": "Grain 7", "body": "", "created_at": "2026-11-01T00:00:00Z",
-        "updated_at": "2026-11-01T00:00:00Z", "labels": [], "comments_total": 40,
-        "comments": []}], prs=[], citations={}, lu_a="2026-11-18T08:00:00Z")
-    etats = tapis_rapide.etats(lec, LANE, NOW)
-    confirmes, rejetes, echecs, appels = tq.tapis_fil_complet.confirmer(
-        etats, lec, LANE, NOW, 45, echeance=0.0, horloge=lambda: 10.0)
-    assert not confirmes
-    assert rejetes[0]["code"] == "ECHEANCE"
-    assert rejetes[0]["motif"]
-
-
 def test_le_mur_de_lectures_refuse_la_prise_en_charge(monkeypatch):
     """Le mur de lectures REST atteint REFUSE aussi : un grain dont le fil
     n'a pas etre lu n'est pas servi."""

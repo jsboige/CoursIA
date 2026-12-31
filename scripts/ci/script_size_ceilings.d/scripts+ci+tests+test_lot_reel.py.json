@@ -1,0 +1,5 @@
+{
+  "path": "scripts/ci/tests/test_lot_reel.py",
+  "lines": 880,
+  "note": "Plafond pose dans #35946 (PR #35950) : 880 lignes mesurees sur l'arbre de la PR. Six tests ajoutes pour la branche partielle de decider() : temoin reel du run 52711850774 (25 PRs, verdict non-attribue, trois coupables nommees, un test d'interaction inexplique) et cinq points (coupables nommees sans dependante, scission des paires d'interaction, main rouge toujours tous verts, aucune coupable renommee = relance inchangee, demi-lots disjoints). Avant : 792 lignes."
+}

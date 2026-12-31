@@ -22,7 +22,7 @@ La table suit un ordre de lecture : chaque étape tient dans un carnet, et les p
 |---|---|---|---|
 | 1 | [ICT-20-FeatureCatastrophes-Python](ICT-20-FeatureCatastrophes-Python.ipynb) · [jumeau C#](ICT-20-FeatureCatastrophes-CSharp.ipynb) | Ce que les méthodes de détection de transition mesurent sur une **transition anodine** : changepoints (CUSUM), signaux d'alerte précoce (variance, autocorrélation de retard 1) et hystérésis — d'où le fond de non-retour de l'instrument que les lectures suivantes doivent soustraire | |
 | 2 | [ICT-21-SAETrajectoires-Python](ICT-21-SAETrajectoires-Python.ipynb) | Comment un **Sparse Autoencoder** posé sur le flux résiduel d'un transformer (Qwen3.5-9B couche 16, Qwen3.5-2B couche 12) fournit le substrat S4 : sélection différentielle des features, trajectoires d'états discrets, crédit d'émergence au-dessus du shuffle et du modèle-contrôle | [21b](ICT-21b-SAECalibration-Python.ipynb) · [21c](ICT-21c-SAECatastrophes-Python.ipynb) |
-| 3 | [ICT-22-LLMSubstrat-Python](ICT-22-LLMSubstrat-Python.ipynb) | Ce qu'exige le **double contrôle** — shuffle temporel et modèle-contrôle — pour créditer une émergence causale sur un transformer, et pourquoi le même panel de features différentielles sert de capteur aux deux variantes de poids | [22b](ICT-22b-CausalInterventionEngine-Python.ipynb) |
+| 3 | [ICT-22-LLMSubstrat-Python](ICT-22-LLMSubstrat-Python.ipynb) · [jumeau C#](ICT-22-LLMSubstrat-CSharp.ipynb) | Ce qu'exige le **double contrôle** — shuffle temporel et modèle-contrôle — pour créditer une émergence causale sur un transformer, et pourquoi le même panel de features différentielles sert de capteur aux deux variantes de poids | [22b](ICT-22b-CausalInterventionEngine-Python.ipynb) |
 | 4 | [ICT-23-PersonaCatastrophe-Python](ICT-23-PersonaCatastrophe-Python.ipynb) | Comment la **fronce de Thom** — potentiel V(p ; a, b), avec a = −transgression × charge et b = récompense — rend compte du désalignement émergent : bistabilité, hystérésis, signaux d'alerte de Wissel et Scheffer, signature d'inoculation | |
 | 5 | [ICT-24-WorkspaceIgnition-Python](ICT-24-WorkspaceIgnition-Python.ipynb) | Ce que la lecture **Global Workspace** (Baars ; Dehaene) ajoute à la batterie IIT sur le même substrat S4 : sous-ensemble à fan-out d'influence disproportionné, co-localisation des ignitions et des pics de complexité créditée, ablation sélective des features-workspace | |
 | 6 | [ICT-Dissociation-DehaeneF2-SelfReport-Python](ICT-Dissociation-DehaeneF2-SelfReport-Python.ipynb) | Ce que le test F2 de Dehaene demande au self-model — reconnaît-il sa propre trajectoire quand le **store étendu** est vidé ? — et comment les régimes A (store plein), B (store vidé) et C (self-model ablate) tranchent la prédiction | |
@@ -130,7 +130,7 @@ Une représentation se laisse-t-elle déplacer par un préfixe, et à quel prix 
 | [ICT-42c-InoculationHysteresis-Python](ICT-42c-InoculationHysteresis-Python.ipynb) | **Hystérésis de l'inoculation** — insertion contrastive séquentielle |
 | [ICT-42d-InoculationMatchedPair-Python](ICT-42d-InoculationMatchedPair-Python.ipynb) | **Contrôle apparié** — la divergence dépend-elle de l'histoire ou de la position ? |
 | [ICT-42e-InoculationNegativeWitness-Python](ICT-42e-InoculationNegativeWitness-Python.ipynb) | **Témoin négatif** — la signature d'histoire survit-elle à un préfixe vierge ? |
-| [ICT-42f-ReadingGrid-SignedArea-Sham-Python](ICT-42f-ReadingGrid-SignedArea-Sham-Python.ipynb) | **Grille de lecture corrigée** — aire signée, seuil sur l'aire, sham de discrétisation |
+| [ICT-42f-ReadingGrid-SignedArea-Sham-Python](ICT-42f-ReadingGrid-SignedArea-Sham-Python.ipynb) · [jumeau C#](ICT-42f-ReadingGrid-SignedArea-Sham-CSharp.ipynb) | **Grille de lecture corrigée** — aire signée, seuil sur l'aire, sham de discrétisation |
 
 ## Escalier douleur — un carnet
 
@@ -172,7 +172,7 @@ Les paliers lettrés ne sont pas des étapes du parcours principal : chacun appr
 - [42c — Hystérésis de l'inoculation](ICT-42c-InoculationHysteresis-Python.ipynb) — insertion contrastive séquentielle : inoculer, relâcher, ré-inoculer dans le même contexte, puis lire l'aire d'hystérésis et le retour à l'état initial.
 - [42d — Contrôle apparié](ICT-42d-InoculationMatchedPair-Python.ipynb) — apparier l'intensité et la position avant de soustraire, pour séparer ce qui tient à l'histoire de ce qui tient au niveau local du clamp.
 - [42e — Témoin négatif](ICT-42e-InoculationNegativeWitness-Python.ipynb) — même intensité et même position avec un préfixe vierge : la signature d'histoire survit-elle ?
-- [42f — Grille de lecture corrigée](ICT-42f-ReadingGrid-SignedArea-Sham-Python.ipynb) — aire signée, seuil sur l'aire et sham de discrétisation, en réponse aux findings de l'audit du contrôle apparié.
+- [42f — Grille de lecture corrigée](ICT-42f-ReadingGrid-SignedArea-Sham-Python.ipynb) · [jumeau C#](ICT-42f-ReadingGrid-SignedArea-Sham-CSharp.ipynb) — aire signée, seuil sur l'aire et sham de discrétisation, en réponse aux findings de l'audit du contrôle apparié.
 
 ## Ce que le dossier ne contient pas
 
