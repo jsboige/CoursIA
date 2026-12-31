@@ -65,6 +65,12 @@ Un README de série se lit à plusieurs vitesses : le parcours principal par les
 
 Cette partie se compose de carnets .NET Interactive (C#), hébergés dans ce répertoire et consommant le sous-module voisin [`MetaGeneticSharp/`](../MetaGeneticSharp/). Trois exceptions : le carnet MGS-17b tourne sous un noyau Python ; MGS-20 existe en deux jumeaux — le Python d'origine et son portage C#, liés depuis la même ligne ; et la sous-série `MGS-vs-mealpy/` compte deux portages Rust, de MGS-28 et de MGS-29, exécutés par le noyau `evcxr`. Les comptes sont délégués au [catalogue vivant](../../../COURSE_CATALOG.generated.md).
 
+### Comparer des îles sans attribuer trop vite la cause
+
+Dans le [premier essai de coopération](MGS-11-IslandSynergy-CSharp.ipynb), trois archipels de même structure sont comparés à budget égal : deux populations homogènes et un mélange par moitiés. Sur les fonctions testées, le mélange ne bat pas ses deux constituants. Le [second essai](MGS-14-IslandSynergyFound-CSharp.ipynb) explore notamment une répartition différente et des migrations plus espacées ; son verdict dépend de la fonction et du réglage.
+
+La comparaison invite à distinguer **composition** et **migration** : les deux essais changent plusieurs conditions, donc leur différence ne permet pas, à elle seule, d'attribuer le résultat à une seule d'entre elles. Pour prolonger l'expérience, gardez le même budget et faites varier séparément la proportion d'îles et la fréquence des migrations, sur plusieurs graines. Comparez aussi les constituants homogènes soumis au même protocole.
+
 ## Parcours principal (Découverte)
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
