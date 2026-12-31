@@ -1,0 +1,13 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: 3af68158dd58cdd5b48598e970e3c53ce84ca12e
+csharp_sha: d99cfc65ec705f0b3a15925c6b7c365055a13ff1
+content_python_sha: 863a8fc503a901c824ac628745595578040baade79c35fc21f85b1e72836670f
+content_csharp_sha: 574d1d438d109a8d3f38e4ba4ff7e7fbc9c4e187fdf2ef1a6bc8465a8f8aabd3
+rust_sha: 7610bff6f8d67120d24b77b0aeafb6d14cc296d4
+content_rust_sha: d8c0159c17ca80bb75eb5120f49a9c53438869bd65638ca91a48a10c19674d54
+reason: 'Reparation CHANGES_REQUESTED #36305 (review myia-ai-01 2026-12-31T19:50Z)
+  : fusion du ### Prerequis ajoute dans la cellule ## Prerequis existante (11f, sans
+  perte). Edition markdown seule, outputs et execution_count preserves (verifie contre
+  HEAD).'
+audit_kind: manual
