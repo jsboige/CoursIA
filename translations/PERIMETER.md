@@ -95,7 +95,7 @@ Recouvrements (carnets cités par deux CSV, cellules de même clé
 
 ## Ru-orphelins (résorption, Epic #10038 §4 D3)
 
-51 cellules `text_ru` existaient sur `main` avant cette PR (état mesuré
+Des cellules `text_ru` existaient sur `main` avant cette PR (état mesuré
 firsthand `c.1301+21`, sha `c8dad3457`). **Aucune n'est retirée** : les
 données sont des traductions russes valides de notebooks existants,
 produites par un POC antérieur au gate T3 (avant #6949 / Epic #4957).
@@ -122,7 +122,7 @@ re-render `*_ru.ipynb` n'est prévu dans l'immédiat (Epic #10038 §4 D3
 
 - [x] `en` déclaré in-scope pour 4 CSV (casestudies, finetuning, image, partner-course)
 - [x] `ru` déclaré in-scope pour 2 CSV (casestudies, image) avec justification écrite
-- [x] 51 cellules `text_ru` préservées (POC justifié, pas de destruction)
+- [x] cellules `text_ru` préservées (POC justifié, pas de destruction)
 - [x] 6 autres langues (es/ar/fa/zh/pt) explicitement out-of-scope avec motif
 - [x] `scripts/translation/check_perimeter.py` codifie la matrice → exit 1 sur défaut
 

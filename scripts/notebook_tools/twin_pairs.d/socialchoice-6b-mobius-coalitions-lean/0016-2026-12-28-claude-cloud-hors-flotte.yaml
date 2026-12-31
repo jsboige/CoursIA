@@ -1,0 +1,11 @@
+date: '2026-12-28'
+by: claude-cloud:hors-flotte
+python_sha: 514838594bc600022b65b7114ab93ff7973d393b
+csharp_sha: 2dffa6be1e628a37cc29275fa2e40567a7426e89
+content_python_sha: a51427d6f0bf75ec26ea611d19d1d7ae3cb9272df3860cb40f47a6dbe1d82666
+content_csharp_sha: 7e2ee0171b52d954191c80696aab32513c2983db5555f4685404e1627729f3db
+rust_sha: 73bf5f7112b235d9f27ff9e084a4ef3c0bf54ff2
+content_rust_sha: 67442fa5df1145eda021baad9e2a1d68e345c2f3b68e9df8ec307801a4974f0b
+reason: 'Cellule 9 : le comptage des sorry lance sys.executable au lieu de python
+  ; carnet Python re-execute, sorties inchangees, jumeaux C# et Rust non concernes.'
+audit_kind: manual

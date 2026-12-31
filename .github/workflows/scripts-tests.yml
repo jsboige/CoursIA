@@ -33,6 +33,10 @@ on:
       - '.github/workflows/scripts-tests.yml'
       # #17850 : ce registre est relu par la suite de scripts.
       - 'docs/reference/arxiv_attributions_registry.yaml'
+      # Les taxonomies du curriculum sont relues par les tests
+      # test_*_taxonomy.py : sans ce motif, une PR qui ne touche que les
+      # donnees casse la suite sur `main` sans jamais l'avoir jouee (#35542).
+      - 'docs/curriculum/taxonomy/**'
       # See the push: block above for why these two are pinned here.
       - '.github/workflows/catalog-cron.yml'
       - '.github/workflows/translation-sync.yml'
@@ -132,6 +136,17 @@ on:
       - 'MyIA.AI.Notebooks/GameTheory/GameTheory-06-EvolutionTrust-Python.ipynb'
       # #21886 (miroir du bloc push ci-dessus).
       - 'MyIA.AI.Notebooks/GameTheory/tests/**'
+      # #29605 : les modules `recette_structure.py` et `recherche_programme.py`
+      # de la serie Compression et leurs fichiers de test. Le DOSSIER reste
+      # marqueur CI-EXCLUDED (les autres tests du dossier ne sont pas joues
+      # par la CI), mais CES fichiers sont cables dans le bloc pytest
+      # partage : sans declencheur, une PR qui ne touche que eux
+      # n'executerait jamais la suite (le motif #10416). Le declencheur suit
+      # aussi les SOURCES que les tests relisent.
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/recette_structure.py'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests/test_recette_structure.py'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/recherche_programme.py'
+      - 'MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests/test_recherche_programme.py'
       - 'MyIA.AI.Notebooks/GameTheory/game_theory_utils.py'
       - 'MyIA.AI.Notebooks/GameTheory/limit_sets.py'
       - 'MyIA.AI.Notebooks/GameTheory/trust_simulation/**'
@@ -172,7 +187,7 @@ on:
       # La carte des pages derivees (`lean-notebook-lake-map.md`) reste du
       # ressort de la baseline : c'est un fichier genere, dont le generateur
       # est deja dans le filtre (remarque de #32460).
-      - 'MyIA.AI.Notebooks/NLP/03-HMM-Viterbi.ipynb'
+      - 'MyIA.AI.Notebooks/NLP/NLP-03-HMM-Viterbi-Python.ipynb'
       - 'MyIA.AI.Notebooks/NLP/NLP-05-CRF_Etiquetage_Sequentiel-Python.ipynb'
       - 'MyIA.AI.Notebooks/NLP/NLP-05b-Joint-Discrete-Diffusion-Python.ipynb'
       - 'MyIA.AI.Notebooks/GenAI/Texte/Texte-10b-Inference_Mechanics-Python.ipynb'
@@ -1084,6 +1099,8 @@ jobs:
             scripts/fallacy_detection/tests \
             scripts/humor_detection/tests \
             MyIA.AI.Notebooks/GameTheory/tests \
+            MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests/test_recette_structure.py \
+            MyIA.AI.Notebooks/SciencesCalcul/Informatique/Compression/tests/test_recherche_programme.py \
             MyIA.AI.Notebooks/IIT/ICT-Series/scripts/tests \
             MyIA.AI.Notebooks/QuantConnect/scripts/tests \
             MyIA.AI.Notebooks/QuantConnect/projects/HalloweenIndicator-QC/tests \
