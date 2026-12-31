@@ -66,8 +66,8 @@ from typing import Callable, Dict, List, Sequence
 
 import numpy as np
 
-from ict.causal_emergence import effectiveness, partition_profile
-from ict.life import next_generation
+from .causal_emergence import effectiveness, partition_profile
+from .life import next_generation
 
 _RUZSA = (
     Path(__file__).resolve().parents[3] / "SciencesCalcul" / "Mathematiques" / "Analyse" / "ruzsa.py"

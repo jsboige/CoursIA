@@ -19,7 +19,7 @@ complet que des candidats **retenus** coute 1 appel REST par candidat retenu.
 
 **fail-CLOSED.** Un candidat dont la decision n'a pas pu etre prise n'est PAS
 servi : le fil illisible (FIL_ILLISIBLE), le mur de lectures atteint
-(MUR_EPUISE) et l'echeance depassee (ECHEANCE) REFUSENT la prise en charge,
+(MUR_EPUISE) et le temps manque (NON_MESURE) REFUSENT la prise en charge,
 chacun avec son code et son motif. Le temps d'action engage un grain dont le
 fil a ete lu et la decision prise -- le tapis propose, il ne fait pas
 autorite, et un grain non qualifie ne s'engage pas.
@@ -38,9 +38,14 @@ from coordination import gh_bulk, tapis_fenetre, tapis_rapide, tapis_reprise_liv
 #: Borne des lectures REST du fil complet (les candidats retenus).
 APPELS_MAX = 16
 
+#: Le refus faute de TEMPS : la decision n'a pas pu etre prise, faute de
+#: place pour lire le fil. Distinct de l'ECHEANCE (le contrat du grain) :
+#: c'est le temps de l'etage qui a manque. Le grain n'a pas ete mesure.
+NON_MESURE = "NON_MESURE"
+
 #: Les refus de LECTURE : le grain n'est pas servi, il est refuse.
 #: distincts des ecarts de REGLE (les neuf), qui sont une decision.
-CODES_REFUS = ("FIL_ILLISIBLE", "MUR_EPUISE", "ECHEANCE")
+CODES_REFUS = ("FIL_ILLISIBLE", "MUR_EPUISE", NON_MESURE)
 
 
 def confirmer(retenus: list, lecture, lane: str, maintenant: datetime, jours: int,
@@ -76,9 +81,11 @@ def confirmer(retenus: list, lecture, lane: str, maintenant: datetime, jours: in
                                       "grain n'a pas ete lu")})
             continue
         if echeance is not None and horloge() > echeance:
-            rejetes.append({"numero": e.numero, "code": "ECHEANCE",
-                            "motif": "echeance de la qualification depassee : "
-                                     "le fil de ce grain n'a pas ete lu"})
+            rejetes.append({"numero": e.numero, "code": NON_MESURE,
+                            "motif": "non mesure : l'echeance de la "
+                                     "qualification est depassee -- le fil de "
+                                     "ce grain n'a pas ete lu ; le grain "
+                                     "reste candidat"})
             continue
         try:
             fil = tapis_fenetre.fil_complet(e.numero)

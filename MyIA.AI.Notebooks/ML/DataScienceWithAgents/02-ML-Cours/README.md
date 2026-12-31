@@ -201,7 +201,7 @@ Les carnets suivants approfondissent ce palier.
 - **2.8b** — [MLC-08b-Theorie-PAC-Lean](MLC-08b-Theorie-PAC-Lean.ipynb)
   - *Ce qu'on y apprend* : la même borne, **démontrée** plutôt que mesurée — Hoeffding, borne de l'union, ERM, complexité d'échantillon, avec les noms de déclarations du lake.
   - *Noyau* : lean4-wsl. *Dataset* : aucun (arithmétique exacte).
-- **2.8c** — [MLC-08c-Borne-Temoin-Concentration-Python](MLC-08c-Borne-Temoin-Concentration-Python.ipynb) · [C#](MLC-08c-Borne-Temoin-Concentration-CSharp.ipynb)
+- **2.8c** — [MLC-08c-Borne-Temoin-Concentration-Python](MLC-08c-Borne-Temoin-Concentration-Python.ipynb) · [C#](MLC-08c-Borne-Temoin-Concentration-CSharp.ipynb) · [Rust](MLC-08c-Borne-Temoin-Concentration-Rust.ipynb)
   - *Ce qu'on y apprend* : Novikoff, témoin extrémal et Hoeffding bilatérale sur des instances seedées — la carte transversale et le compagnon numérique, en Python et en C#.
   - *Noyau* : coursia-ml-training (version Python) et `.net-csharp` (jumeau C#, BCL seule). *Dataset* : synthétique seedé.
 - **2.8d** — [MLC-08d-Novikoff-Convergence-Lean](MLC-08d-Novikoff-Convergence-Lean.ipynb)

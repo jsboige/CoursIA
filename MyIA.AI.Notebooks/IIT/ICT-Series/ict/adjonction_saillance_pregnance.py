@@ -24,7 +24,7 @@ from typing import Iterable
 
 import numpy as np
 
-from ict.salience_valence_dissociation import (
+from .salience_valence_dissociation import (
     learn_valences,
     measure_decision_given_detected,
     partial_spearman,

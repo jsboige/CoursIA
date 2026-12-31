@@ -1,0 +1,16 @@
+date: '2026-12-30'
+by: myia-po-2025:roo-extensions
+python_sha: 2c2d8e083baff3ddacb104d4844aba90e70248b7
+csharp_sha: d454a1717fe5fe78e0aecbba8f68bce9b52530b2
+content_python_sha: fd8897525f4917f1643506d302e2a42757ff262ebcda68faeaa3131b9d1f73c5
+content_csharp_sha: 0c59aae86fec5f7ab3fcb301d063b519acca24d733d59de97ed9930afb9ca6c1
+rust_sha: f4d6abfde2877ab2fd0321bd90a336d64b714b31
+content_rust_sha: 13ae66db93a3624e3a5baf7fefe5b94a01de88fc7263988cd408923077b4304e
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [DL-08-Representations-Contrastives-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-08-Representations-Contrastives-Python.ipynb
+  (libellé « Version Rust », cellules 0) ; comparée exactement au blob attesté d70522f29c60
+  / contenu 05fcdecfa6a6 (attestation scripts/notebook_tools/twin_pairs.d/dl-08-representations-contrastives-c/0002-2026-12-29-myia-po-2025-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

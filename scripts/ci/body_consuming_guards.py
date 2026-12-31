@@ -385,6 +385,9 @@ def find_cabling(root: Path, script: str, channel: str) -> list[str]:
 #: Delta #34061 (2026-12-24) : `check_output_flood.py` devient consommateur de
 #: body (canal `cli:--pr-body-file`, porte de restauration declaree), declare
 #: ici ; les autres entrees sont inchangees.
+#: Delta #35723 (2026-12-30) : `variation_prev_guard.py` devient consommateur de
+#: body (canal `api-gh`, il va chercher le body lui-meme), declare ici ; les
+#: autres entrees sont inchangees (comparees une a une avec `--emit-reference`).
 #: Chaque entree : canal -> `cabled_in` (workflows qui cablent reellement ce
 #: canal **pour ce script**) et, quand `cabled_in` est vide, `uncabled_reason`.
 #: Regenerer : `python scripts/ci/body_consuming_guards.py --emit-reference`,
@@ -526,6 +529,16 @@ REFERENCE: dict[str, dict[str, dict]] = {
                 "cabled_in": [],
                 "uncabled_reason": (
                     "va chercher le body lui-meme (`gh pr view --json body,comments,...`, l.142) ; aucun workflow ne le lui passe."
+                ),
+            },
+        },
+    },
+    "scripts/ci/variation_prev_guard.py": {
+        "channels": {
+            "api-gh": {
+                "cabled_in": [],
+                "uncabled_reason": (
+                    "va chercher le body lui-meme (`gh pr view --json ...,body`, l.757) ; aucun workflow ne le lui passe."
                 ),
             },
         },
