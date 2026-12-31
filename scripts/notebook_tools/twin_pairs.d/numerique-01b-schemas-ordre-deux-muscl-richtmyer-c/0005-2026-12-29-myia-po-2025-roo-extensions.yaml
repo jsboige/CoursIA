@@ -1,0 +1,17 @@
+date: '2026-12-29'
+by: myia-po-2025:roo-extensions
+python_sha: 13dbe31002be0be860ea8e426f779764775fa8e8
+csharp_sha: cb09cc760537f0c5accc1efe002678f75af5f325
+content_python_sha: 2f170b36e2d1def97fa20aa910bfe0cd40e35b80878b0f72a0c74b40f016fab9
+content_csharp_sha: cb472da73fc221b2ed6eb016fb44f3d23b436d518f5e6951151f2eff793aa85d
+rust_sha: 49afabb0fd7d97b20d15eca7dd627ebca8e959a4
+content_rust_sha: 460d0b8f3e0010cfcc1c388f2f5f3c2fb8bff8cb46f7ef1bb4f8927dd5b06f20
+reason: 'auto:nav_filter v2 — insertion canonique added-final-pointer+extended-nav-bar
+  de [Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Rust.ipynb] dans le jumeau
+  Python MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb
+  (libellé « jumeau Rust », cellules 0,31) ; comparée exactement au blob attesté 02dc0a3ed0b5
+  / contenu 5141451cd738 (attestation scripts/notebook_tools/twin_pairs.d/numerique-01b-schemas-ordre-deux-muscl-richtmyer-c/0004-2026-12-25-myia-po-2028-CoursIA-2.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

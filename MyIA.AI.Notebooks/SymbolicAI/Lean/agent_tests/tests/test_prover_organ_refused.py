@@ -83,6 +83,8 @@ def test_refus_propage_et_archive_avant_restauration(tmp_path, monkeypatch, caps
     assert not env["_final_verify_is_false_negative"]({"organ_refused": True, "error_count": 0})
     etat = env["_reverify_compiles_clean"](str(cible), outils)
     assert isinstance(etat, env["_ReverifyUnknown"]) and etat.reason == "organ_refused"
+    # #35514 : la raison d'admission traverse la re-verification jusqu'au message.
+    assert etat.detail == "error: admission refusée"
     trace = SimpleNamespace(output_dir=str(tmp_path), log=lambda *a: None)
     ecrire_archive = env["_write_verified_archive"]
     def verifier_avant_restauration(path, texte):
@@ -140,6 +142,40 @@ def test_candidate_non_regressee_conserve_le_contrat_18432(tmp_path):
     assert resultat["restored"] is False
     assert resultat["regressed"] is False
     assert cible.read_text(encoding="utf-8") == candidate
+
+
+def test_message_final_organ_refused_porte_la_raison_d_admission():
+    """#35514 point 2 : le motif d'admission de l'organe doit atteindre le
+    message final citable, au lieu d'etre jete en ``None`` a la lecture du
+    refus."""
+    env = _fonctions()
+    msg = env["_unknown_outcome_message"](
+        "p.patch", True, None, reason="organ_refused",
+        detail="error: admission refusée (file pleine)")
+    assert msg.startswith("FINAL VERIFY ORGAN_REFUSED: no build was run.")
+    assert "Admission refused by the organ: error: admission refusée (file pleine)." in msg
+    assert "Admission reason not captured" not in msg
+
+
+def test_message_final_organ_refused_sans_raison_le_dit_explicitement():
+    """#35514 : une raison non capturee est dite, jamais tue silencieusement."""
+    env = _fonctions()
+    for absent in (None, ""):
+        msg = env["_unknown_outcome_message"](
+            None, False, None, reason="organ_refused", detail=absent)
+        assert "Admission reason not captured." in msg
+        assert "Admission refused by the organ" not in msg
+    # Le parametre reste optionnel : les appelants historiques ne bougent pas.
+    msg = env["_unknown_outcome_message"](None, False, None, reason="organ_refused")
+    assert "Admission reason not captured." in msg
+
+
+def test_etat_reverify_unknown_porte_detail_par_defaut_none():
+    """#35514 : ``detail`` est optionnel, le contrat de falsite est intact."""
+    etat = prover_gates._ReverifyUnknown("organ_refused", None)
+    assert etat.detail is None and not etat
+    etat = prover_gates._ReverifyUnknown("organ_refused", None, detail="cap machine-wide")
+    assert etat.detail == "cap machine-wide" and not etat
 
 
 def test_branche_organ_refused_passe_la_regression_au_garde():

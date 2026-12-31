@@ -1,0 +1,12 @@
+date: '2026-12-31'
+by: myia-ai-01:vllm
+python_sha: 7555f4f87ecdb7b12c261a12bf4f43cb2412c4d7
+content_python_sha: 370f4d41f86d73f512755a31b6bd6d5a62606ccbe530c55716e0b5d3d8ac95ce
+rust_sha: 01bbaeab100627ac0ed07f297840340b9e6e17ce
+content_rust_sha: fdb143a7fa951989194e14102176973b9169ee22845b6cf48c4314a38158d70a
+reason: 'audit a la main de ce cycle, apres l''ajout des assertions de seconde voie
+  en cellules 9 et 12 : re-execution dans un noyau rust neuf (10 cellules, 0 erreur,
+  compteurs sequentiels 3 a 12), texte identique aux sorties commitees sur chaque
+  cellule ; controle negatif mesure : une assertion fausse se lit sur stderr, pas
+  comme une erreur'
+audit_kind: manual
