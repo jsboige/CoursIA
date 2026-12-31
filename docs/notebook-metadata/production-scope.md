@@ -318,9 +318,9 @@ l'Epic) ; un dossier de revue est alors préparé (T2).*
 - [ ] `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-01-Conway-Proofs-Lean-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/KNOTS-02-Invariants-Python.ipynb`
 - [ ] `MyIA.AI.Notebooks/Search/Part1-Foundations/Search-03e-AStar-Optimality-Lean-Python.ipynb`
-- [ ] `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb`
-- [ ] `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-02-Tao-Lean-Python.ipynb`
-- [ ] `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-03-PFR-Lean.ipynb`
+- [ ] `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-01-Sendov-Lean-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-02-Tao-Lean-Python.ipynb`
+- [ ] `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-03-PFR-Lean.ipynb`
 - [ ] `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-02-Detection-Flips-Lean-Python.ipynb`
 <!-- MyIA.AI.Notebooks/SymbolicAI/SemanticWeb -->
 

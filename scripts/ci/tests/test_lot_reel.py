@@ -373,6 +373,94 @@ def test_une_pr_seule_et_rouge_deux_fois_est_la_coupable() -> None:
     assert suite["rouges"] == {5: ["t"]} and suite["sans_verdict"] == {}
 
 
+def test_le_cas_reel_25_prs_avec_trois_coupables_et_une_interaction() -> None:
+    """#35946, run 52711850774 : trois coupables nommes, un echec d'interaction
+    restant inexplique. Le verdict `non-attribue` ne doit plus faire taire les
+    coupables : rouges des le premier essai, le reste coupe en deux."""
+    numeros = [35651, 35653, 35661, 35662, 35664, 35665, 35666, 35668, 35669, 35670,
+               35671, 35672, 35673, 35679, 35680, 35684, 35687, 35689, 35692, 35696,
+               35713, 35715, 35716, 35719, 35723]
+    rapport = {
+        "verdict": "non-attribue",
+        "coupables": {
+            "35670": ["test_a", "test_b", "test_c"],
+            "35719": ["test_d"],
+            "35723": ["test_e", "test_f"],
+        },
+        "inexpliques": ["test_audit_shas_exist_in_file_history"],
+        "dependantes": [],
+    }
+    suite = lot_reel.decider(_lot(*numeros), _run("failure"), rapport)
+    assert suite["rouges"] == {
+        35670: ["test_a", "test_b", "test_c"],
+        35719: ["test_d"],
+        35723: ["test_e", "test_f"],
+    }
+    assert suite["relancer"] is False and suite["verts"] == []
+    assert sorted(n for moitie in suite["scinder"] for n in moitie["prs"]) == sorted(
+        n for n in numeros if n not in (35670, 35719, 35723))
+    assert len(suite["scinder"]) == 2
+
+
+def test_une_attribution_partielle_garde_les_dependantes_dans_les_moitie() -> None:
+    """Les PRs non constructibles ne sont ni accusees ni verdies : elles
+    rejoignent les moities a rejouer, pas le silence."""
+    rapport = {"verdict": "non-attribue", "inexpliques": ["t"],
+               "coupables": {"2": ["x"]}, "dependantes": [4]}
+    suite = lot_reel.decider(_lot(1, 2, 3, 4, 5), _run("failure", 2), rapport)
+    assert suite["rouges"] == {2: ["x"]} and suite["relancer"] is False
+    assert sorted(n for moitie in suite["scinder"] for n in moitie["prs"]) == [1, 3, 4, 5]
+
+
+def test_une_paire_d_interaction_connue_est_separee_dans_les_moitie() -> None:
+    """Deux PRs vertes seules et rouges ensemble : la coupe doit les mettre
+    dans des moities differentes, sans quoi l'interaction n'est jamais isolee."""
+    rapport = {
+        "verdict": "non-attribue",
+        "inexpliques": ["test_audit_shas_exist_in_file_history"],
+        "coupables": {"35670": ["test_a"], "35723": ["test_b"]},
+        "mesures": [
+            {"prs": [], "rouges": []},
+            {"prs": [35673], "rouges": []},
+            {"prs": [35679], "rouges": []},
+            {"prs": [35673, 35679], "rouges": ["test_audit_shas_exist_in_file_history"]},
+        ],
+    }
+    suite = lot_reel.decider(_lot(35670, 35673, 35679, 35723), _run("failure"), rapport)
+    assert suite["rouges"] == {35670: ["test_a"], 35723: ["test_b"]}
+    assert [m["prs"] for m in suite["scinder"]] == [[35673], [35679]]
+
+
+def test_sans_paire_connue_le_reste_est_coupe_en_deux() -> None:
+    """Interaction pas encore mesuree : dichotomie ordinaire sur le reste,
+    coupables exclus, aucune relance."""
+    rapport = {"verdict": "non-attribue", "inexpliques": ["t"], "coupables": {"1": ["x"]}}
+    suite = lot_reel.decider(_lot(1, 2, 3, 4), _run("failure"), rapport)
+    assert suite["rouges"] == {1: ["x"]} and suite["relancer"] is False
+    assert sorted(n for moitie in suite["scinder"] for n in moitie["prs"]) == [2, 3, 4]
+    assert len(suite["scinder"]) == 2
+
+
+def test_une_attribution_partielle_ne_verdit_pas_les_prs_restantes() -> None:
+    """Tant que l'attribution n'est pas complete, les PRs non nominees ne sont
+    ni vertes ni rouges : elles sont rejouees en moitie."""
+    rapport = {"verdict": "non-attribue", "inexpliques": ["t"], "coupables": {"1": ["x"]}}
+    suite = lot_reel.decider(_lot(1, 2, 3), _run("failure", 2), rapport)
+    assert suite["verts"] == [] and suite["rouges"] == {1: ["x"]}
+    assert sorted(n for moitie in suite["scinder"] for n in moitie["prs"]) == [2, 3]
+
+
+def test_une_coupable_hors_lot_ou_sans_test_ne_rougit_pas() -> None:
+    """Une cle du rapport hors du lot, ou une liste de tests vide, ne pose
+    aucun verdict : le lot repasse par relance puis dichotomie."""
+    rapport = {"verdict": "non-attribue", "inexpliques": ["t"],
+               "coupables": {"99": ["x"], "1": []}}
+    assert lot_reel.decider(_lot(1, 2), _run("failure"), rapport)["relancer"] is True
+    suite = lot_reel.decider(_lot(1, 2), _run("failure", 2), rapport)
+    assert suite["rouges"] == {}
+    assert sorted(n for moitie in suite["scinder"] for n in moitie["prs"]) == [1, 2]
+
+
 @pytest.mark.parametrize("rapport, motif", [
     ({"verdict": "non-attribue", "motif": "2 jambe(s) sur 3", "coupables": {}}, "2 jambe(s) sur 3"),
     (None, "voir le run"),  # le job de recherche n'a rien publie
