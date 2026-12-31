@@ -613,6 +613,48 @@ theorem invertible_expression_quadratique (T : V →ₗ[𝕜] V) (hT : auto_adja
 
 end ExpressionsQuadratiques
 
+section OperateursNormaux
+
+variable {𝕜 : Type*} [RCLike 𝕜] {V : Type*} [NormedAddCommGroup V]
+  [InnerProductSpace 𝕜 V] [FiniteDimensional 𝕜 V]
+
+/-- Un vecteur propre de `T` est un vecteur propre de son adjoint,
+avec la valeur propre conjuguée. Délégation à
+`LinearMap.adjoint_inner_right` et à l'orthogonalité de la base. -/
+theorem adjoint_eigenvector_of_orthonormalBasis_eigenvectors {n : ℕ}
+    (b : OrthonormalBasis (Fin n) 𝕜 V) (μ : Fin n → 𝕜) (T : V →ₗ[𝕜] V)
+    (hT : ∀ i, T (b i) = μ i • b i) (i : Fin n) :
+    LinearMap.adjoint T (b i) = (starRingEnd 𝕜) (μ i) • b i := by
+  apply b.toBasis.ext_elem
+  intro j
+  show b.repr (LinearMap.adjoint T (b i)) j = b.repr ((starRingEnd 𝕜) (μ i) • b i) j
+  rw [b.repr_apply_apply, b.repr_apply_apply, LinearMap.adjoint_inner_right, hT j,
+    inner_smul_left, inner_smul_right, starRingEnd_apply]
+  by_cases hij : j = i
+  · subst hij
+    have hdiag : inner 𝕜 (b j) (b j) = 1 := by
+      rw [inner_self_eq_norm_sq_to_K, b.orthonormal.1 j]; simp
+    rw [hdiag, mul_one, mul_one, RCLike.star_def]
+  · have hij' : inner 𝕜 (b j) (b i) = 0 := b.orthonormal.2 hij
+    simp only [hij', mul_zero]
+
+/-- Axler 7.31, direction (c) ⇒ (a) : un opérateur admettant une base
+orthonormée de vecteurs propres est normal, puisque `T` et son adjoint
+ont la même base propre et donc commutent. -/
+theorem normal_of_orthonormalBasis_eigenvectors {n : ℕ}
+    (b : OrthonormalBasis (Fin n) 𝕜 V) (μ : Fin n → 𝕜) (T : V →ₗ[𝕜] V)
+    (hT : ∀ i, T (b i) = μ i • b i) : normal T := by
+  rw [normal_iff_commute]
+  apply b.toBasis.ext
+  intro i
+  show T (LinearMap.adjoint T (b i)) = LinearMap.adjoint T (T (b i))
+  rw [adjoint_eigenvector_of_orthonormalBasis_eigenvectors b μ T hT i,
+    map_smul, hT i, map_smul,
+    adjoint_eigenvector_of_orthonormalBasis_eigenvectors b μ T hT i,
+    smul_smul, smul_smul, mul_comm]
+
+end OperateursNormaux
+
 end
 
 end Linear
