@@ -568,7 +568,7 @@ PR de déplacement**.
 | `busybeaver_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean` | déplacé (#31289) | 0 | oui | oui | oui |
 | `calibration_lean` | `MyIA.AI.Notebooks/SymbolicAI/Lean/calibration_lean` | `MyIA.AI.Notebooks/SymbolicAI/Lean/calibration_lean` | reste en place | 0 | oui | oui | oui |
 | `combinators_lean` | `MyIA.AI.Notebooks/SymbolicAI/Lean/combinators_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/combinators_lean` | à déplacer | 0 | oui | oui | oui |
-| `compactness_lean` | `MyIA.AI.Notebooks/SymbolicAI/Lean/compactness_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/compactness_lean` | à déplacer | 0 | oui | oui | non |
+| `compactness_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/compactness_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/compactness_lean` | déplacé (#35917) | 0 | oui | oui | oui |
 | `conway_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean` | déplacé (#35293) | 1 | oui | oui | oui |
 | `covering_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/covering_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/covering_lean` | déplacé (#33834) | 0 | oui | oui | oui |
 | `differential_lean` | `MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/differential_lean` | à déplacer | 0 | oui | oui | oui |

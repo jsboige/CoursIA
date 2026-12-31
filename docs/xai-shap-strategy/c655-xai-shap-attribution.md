@@ -23,7 +23,7 @@ Le **point clé** ([CLAUDE.md § G.1](../../CLAUDE.md) vérif biblio c.741 — a
 
 | PR | Tranche | Substance | Statut |
 |---|---|---|---|
-| **#16619** (PR-16619) | P2-1 | `2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb` (02-ML-Cours) — SHAP (Tree exact + Kernel brut), LIME, contrefactuels DiCE sur German Credit (vendé offline). Acceptance 7/7 — additivité Tree SHAP 1.1e-16, LIME R² 0.496 + instabilité σ≤0.0352 (6 seeds) | ✓ LIVRÉ (Hermès CONCERN LEVÉ) |
+| **#16619** (PR-16619) | P2-1 | `MLC-14-Explicabilite-SHAP-LIME-Contrefactuels-Python.ipynb` (02-ML-Cours) — SHAP (Tree exact + Kernel brut), LIME, contrefactuels DiCE sur German Credit (vendé offline). Acceptance 7/7 — additivité Tree SHAP 1.1e-16, LIME R² 0.496 + instabilité σ≤0.0352 (6 seeds) | ✓ LIVRÉ (Hermès CONCERN LEVÉ) |
 | #16627 (PR-16627) | P1 EPIC #16620 | tree-SHAP correction sur feature catégorielle | ✓ LIVRÉ |
 | #16629 (PR-16629) | P3 EPIC #16620 | `Causalite-08-Equite-Causale-Python.ipynb` — famille TV (TV/TE/Exp-SE/NDE/NIE) | ✓ LIVRÉ |
 | #16632 (PR-16632) | P4 EPIC #16620 | `Do-Calculus-Bridge.ipynb` enrichi 30→43 cellules — 4 tâches data-fusion R4, CHT L1→L2, jonction do-calculus ≅ conditional Shapley T9 | ✓ LIVRÉ |
@@ -61,7 +61,7 @@ Ce document. Lecture first-hand Causalite/README.md + Do-Calculus-Bridge.ipynb +
 
 - Création du notebook `XAI-Shap-Attribution.ipynb` (kernel `coursia-ml-training`) :
   - Cellule 1 : setup (seed 16616, import shap/lime/dice-ml/dowhy/sklearn).
-  - **Section 1 — Kernel SHAP** : `shap.KernelExplainer` sur un classifieur tabulaire (German Credit, déjà vendé offline dans `2.14-Explicabilite-SHAP-LIME-Contrefactuels.ipynb`).
+  - **Section 1 — Kernel SHAP** : `shap.KernelExplainer` sur un classifieur tabulaire (German Credit, déjà vendé offline dans `MLC-14-Explicabilite-SHAP-LIME-Contrefactuels-Python.ipynb`).
     - 2 visualisations : summary plot (impact global) + force plot local (instance unique).
   - **Section 2 — Tree SHAP** : `shap.TreeExplainer` sur RandomForest.
     - Additivité vérifiée à 1e-16 (acceptance).

@@ -120,8 +120,15 @@ GATE_CHECK_ENTRY = re.compile(
 )
 #: Clause de DWELL du gate : « DWELL -- tete du <horodatage>, <age> min --
 #: plancher <plancher> min, reste <reste> min ».
+#:
+#: Depuis #35729, le gate pose l'ATTENTE en tete du detail
+#: (`pr_gate_main.dwell_attente_detail`) : le message emis porte donc
+#: « DWELL -- EN ATTENTE jusqu'a ... : tete du ... ». Le prefixe est
+#: OPTIONNEL ici : un journal deja ecrit (l'ancien texte) doit rester
+#: lisible, et un message qui presente l'attente ne doit pas devenir
+#: illisible pour les outils qui expliquent un rouge.
 GATE_CLAUSE_DWELL = re.compile(
-    r"DWELL -- tete du (?P<head>[^,]+), (?P<age>\d+) min -- "
+    r"DWELL -- (?:EN ATTENTE.*? : )?tete du (?P<head>[^,]+), (?P<age>\d+) min -- "
     r"plancher (?P<floor>\d+) min, reste (?P<rest>\d+) min"
 )
 
