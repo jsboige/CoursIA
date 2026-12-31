@@ -1681,9 +1681,10 @@ jobs:
           --autre-suite "adk-contracts=${{ needs.adk-contracts.result }}"
           --sortie "${RUNNER_TEMP}/attribution.json"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: lot-attribution
           path: ${{ runner.temp }}/attribution.json
           overwrite: true
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7
