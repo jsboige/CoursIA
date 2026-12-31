@@ -106,7 +106,7 @@ grande majorité, et c'est la mesure, pas un oubli.
 | 03-logique | 40 | 0 | 33 | 7 | PPTX-media 38, nomme 2 | partiel (39/45) | 1 | 67 | 0 |
 | 04-probabilites | 64 | 57 | 0 | 7 | PPTX-media 57, genere 7 | partiel (64/110) | 7 | 105 | 0 |
 | 05-theorie-des-jeux | 47 | 46 | 0 | 1 | PPTX-media 47 | certifié | 7 | 36 | 0 |
-| 06-apprentissage | 100 | 93 | 3 | 4 | PPTX-media 95, nomme 5 | certifié | 45 | 173 | 0 |
+| 06-apprentissage | 100 | 93 | 3 | 4 | PPTX-media 95, nomme 5 | certifié | 31 | 159 | 14 |
 | 07-elargissements | 8 | 2 | 6 | 0 | PPTX-media 2, nomme 6 | — | — | 37 | 0 |
 | 08-ia-generative | 33 | 33 | 0 | 0 | PPTX-media 33 | partiel (33/36) | 0 | 20 | 0 |
 | 09-traitement-automatique-langues | 0 | 0 | 0 | 0 | — | — | — | 6 | 0 |
@@ -119,8 +119,8 @@ grande majorité, et c'est la mesure, pas un oubli.
 établie, hors EPIC. Les fichiers d'image qu'aucun `slides.md` ne montre sont hors du census,
 comptés par deck dans la dernière colonne du tableau.
 
-**76 médias du PPTX sont sur le disque sans être montrés** par le `slides.md` de leur deck
-(`06-apprentissage` en porte 45) : un lecteur du PPTX les voit, pas un lecteur du deck. Ils ont
+**62 médias du PPTX sont sur le disque sans être montrés** par le `slides.md` de leur deck
+(`06-apprentissage` en porte 31) : un lecteur du PPTX les voit, pas un lecteur du deck. Ils ont
 leur propre colonne et restent compris dans « sur disque, non référencées » ; l'univers des
 lignes est l'image montrée.
 
