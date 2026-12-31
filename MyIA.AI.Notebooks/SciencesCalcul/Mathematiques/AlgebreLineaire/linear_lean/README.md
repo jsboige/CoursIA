@@ -28,6 +28,7 @@ l'Epic #24838 sanctionne « `.lean` quand c'est possible » (veto notebooks du
 | `Linear/DimensionFinie.lean` | familles libres, bases, dimension finie, Grassmann | 2.19, 2.22, 2.28, 2.33, 2.35, 2.37-2.43 |
 | `Linear/ApplicationsLineaires.lean` | applications linéaires, noyau, image, théorème fondamental 3.21, inversibilité, isomorphismes | 3.A, 3.B, 3.D |
 | `Linear/Matrices.lean` | matrices, matrice d'une application linéaire, produit matriciel, rang, transposée | 3.C (3.29-3.58) |
+| `Linear/ProduitsQuotients.lean` | produits et quotients d'espaces vectoriels, application induite | 3.E (3.87-3.107) |
 | `Linear/Dualite.lean` | espace dual, base duale, application duale, annihilateur, matrice de l'application duale | 3.F (3.110-3.133) |
 | `Linear/Polynomes.lean` | facteur linéaire et zéro, nombre de zéros, division, factorisations sur `ℂ` et sur `ℝ` | 4.6, 4.8, 4.9, 4.12-4.16 |
 | `Linear/Eigenvalues.lean` | sous-espaces invariants, valeurs et vecteurs propres, existence sur `ℂ`, polynôme minimal | 5.1, 5.2, 5.5, 5.8, 5.11, 5.12, 5.15-5.19, 5.22, 5.27 |
@@ -37,11 +38,11 @@ l'Epic #24838 sanctionne « `.lean` quand c'est possible » (veto notebooks du
 
 Les compagnons `LINEAR-01` (chapitres 1-2) et `LINEAR-02` (applications
 linéaires) existent ; le compagnon sur les polynômes reste à écrire et à
-exécuter. Restent à écrire en Lean : la section 3.E (produits et quotients), la
-fin des chapitres 5 et 6 (diagonalisation, Gram–Schmidt, projections), l'autre
-direction de 7.31 et les sections 7C à 7F (opérateurs positifs, isométries,
-valeurs singulières), puis les chapitres 8 et 9 (sous-espaces propres
-généralisés, formes multilinéaires et déterminants).
+exécuter. Restent à écrire en Lean : la fin des chapitres 5 et 6
+(diagonalisation, Gram–Schmidt, projections), l'autre direction de 7.31 et les
+sections 7C à 7F (opérateurs positifs, isométries, valeurs singulières), puis
+les chapitres 8 et 9 (sous-espaces propres généralisés, formes multilinéaires et
+déterminants).
 
 ## Correspondance Axler → Mathlib
 
