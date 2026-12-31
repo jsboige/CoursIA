@@ -12,8 +12,9 @@ applique les mêmes seuils est
 - **Lane** : `myia-ai-01:CoursIA-2`.
 - **Date des mesures** : 30/12/2026 (la fiche ne conserve pas d'horodatages de run vérifiables à la source).
 - **Suivi postérieur** : 31/12/2026 — sur une batterie de cas cachés choisie par
-  une autre lane (amendement n° 2), voir §7 ; la mesure scellée ci-dessus n'est
-  pas modifiée.
+  une autre lane (amendement n° 2), voir §7 ; et sur une **nouvelle extraction**
+  de la M1, sans la position initiale de chaque texte, voir §8 ; la mesure
+  scellée ci-dessus n'est pas modifiée.
 - **Modèles** : base `Qwen/Qwen3-1.7B-Base`, jumeau conversationnel
   `Qwen/Qwen3-1.7B` (mêmes dimensions, entraînement différent) ; SAE
   `Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50`, couche 14/28, `k = 50`.
@@ -51,7 +52,11 @@ statistiques d'activation.
 
 Le tableau ci-dessus est la **mesure scellée** : il est inchangé. L'analyse
 postérieure du §3 (le premier jeton porte le panneau ; le transfert sur des
-textes disjoints) est **ajoutée après coup** et ne déplace aucun seuil.
+textes disjoints) est **ajoutée après coup** et ne déplace aucun seuil. Le
+suivi du §7 (batterie de cas cachés choisie par une autre lane) et la mesure
+du §8 (M1 sans la position initiale) sont eux aussi **postérieurs** : ils
+dépassent les lignes datées du §1 et du §5 sans les réécrire — en particulier
+la ligne A5, franchie le 31/12, et la FVU sans premier jeton, mesurée.
 
 ---
 
@@ -84,12 +89,13 @@ une activation nulle : exactement 18 419 / 32 768 (56,21 %) ont un compteur
 montrer sur un contexte long. Un SAE plus large (l0 > 50) n'est pas dans le
 périmètre de cette campagne.
 
-La FVU sans le premier jeton n'est **pas disponible** : les archives commitées
-ne contiennent ni activations cachées, ni reconstructions, ni résidus par
-jeton permettant de recalculer la métrique. Une nouvelle extraction est
-nécessaire ; elle n'a pas été lancée, car la garde de mémoire hôte était
-ORANGE. La FVU agrégée scellée ne permet donc pas de conclure sur la FVU
-postérieure sans premier jeton.
+La FVU sans le premier jeton a été **mesurée après coup**, sur une nouvelle
+extraction des deux modèles (§8, 31/12/2026) : **0,2930** pour la base et
+**0,3811** pour le jumeau, contre 0,6855 et 0,7104 sur la population scellée.
+Les archives commitées ne portaient ni activations cachées, ni reconstructions,
+ni résidus par jeton : le recalcul demandait bien une nouvelle extraction.
+La mesure scellée ci-dessus est inchangée ; le §8 est une analyse postérieure
+et ne déplace aucun seuil.
 
 ---
 
@@ -223,6 +229,13 @@ agent servi en production.
 
 ## 5. Ce que la campagne dit, et ce qu'elle ne dit pas
 
+**Datation de ce paragraphe.** Il décrit la campagne au **30/12/2026**, tel
+qu'il était écrit ce jour-là ; il n'est pas réécrit. Le §7 (suivi postérieur
+sur une batterie de cas cachés choisie par une autre lane) et le §8 (FVU sans
+la position initiale, mesurée sur une nouvelle extraction) le **dépassent**
+sans le corriger : ce qui est devenu faux depuis l'est écrit en clair dans
+ces deux sections, ici reste daté.
+
 **Elle dit.** À cette taille (1,7 B), un SAE appris sur `Qwen3-1.7B-Base`
 **transfère** à son jumeau conversationnel sur les mesures agrégées scellées
 (C1, C2). L'analyse M2 postérieure sans premier jeton donne des rho de 0,882 /
@@ -284,6 +297,11 @@ choisis par une autre lane.
 | `traces/ict51_caches_qwen3-17b_layer14of28_trained.npz` | suivi postérieur, traces sparse du jumeau |
 | `runs/sondes_m2_panneau_caches.json` | suivi postérieur, contrastes, nulle, verdicts |
 | `scripts/analyse_sondes_panneau_caches.py` | l'organe du suivi postérieur (revérifie l'empreinte avant de lire) |
+| `runs/sondes_m2_panneau_caches_posthoc.json` | §7.4, panneau sans premier jeton appliqué aux cas cachés |
+| `scripts/analyse_sondes_panneau_caches_posthoc.py` | l'organe du §7.4 (panneau du §3 appliqué aux cas cachés) |
+| `traces/calib_fidelity_qwen3-1-7b-base_sanspos0_layer14of28.npz` | §8, M1 de la base, population sans la position initiale |
+| `traces/calib_fidelity_qwen3-1-7b_sanspos0_layer14of28.npz` | §8, M1 du jumeau, population sans la position initiale |
+| `scripts/analyse_m1_positions.py` | l'organe du §8 (met les deux populations en regard) |
 
 Les traces de la **base** pour M2 (`traces/ict21_sae_qwen3-17b-base_layer14of28_trained.npz`)
 ne sont pas re-produites : elles sont déjà dans le dépôt, produites par le
@@ -356,11 +374,19 @@ raison.** Sur la batterie canonique, 61 des 62 features comparables gardaient
 leur signe ; ici, 36 sur 38. L'écart ne vient pas d'un désaccord de signe : il
 vient du **dénominateur**. Sur les textes cachés, seules **38 des 64**
 features du panneau ont un contraste non nul dans les deux modèles — les 26
-autres ont un contraste nul d'un côté ou de l'autre. Le panneau a été choisi
-sur les prompts canoniques ; sur des textes nouveaux, une partie des features
-qu'il retient ne s'active simplement pas. Le plancher de 32 reste franchi
-(36), mais il l'est **avec une marge plus étroite**, et sur un support plus
-étroit : c'est la donnée honnête du suivi.
+autres ont un contraste nul d'un côté ou de l'autre.
+
+**La cause de ces 26 features n'est pas « le panneau a été choisi sur les
+prompts canoniques ».** C'est que le panneau scellé est un **panneau de
+premier jeton** : 54 features sur 64 portent plus de 90 % de leur masse sur la
+seule position 0 (§3), et le suivi postérieur **retire** cette position. Les
+features retenues par le panneau n'existent donc presque que là. Le §7.4 le
+contrôle : avec le panneau **re-sélectionné sans premier jeton** (choisi sur
+la seule batterie canonique), 48 à 52 features parlent sur ces mêmes textes
+cachés.
+
+Le plancher de 32 reste franchi (36), mais il l'est **avec une marge plus
+étroite**, et sur un support plus étroit : c'est la donnée honnête du suivi.
 
 **Ce que le suivi ne dit pas.** Il ne mesure que M2, pas M1/FVU ni M3 ; il
 porte sur 40 textes, pas sur une population ; la nulle permute les features,
@@ -404,3 +430,140 @@ Les deux extractions ont rendu 6 321 jetons, L0 moyen 50, et le banc revérifie
 à la source le compte de jetons, l'égalité jeton pour jeton des deux modèles
 et les métadonnées des traces (couche 14/28, `k = 50`, variante `trained`,
 8 prompts par jeu).
+
+### 7.4 L'analyse postérieure : le panneau sans premier jeton, appliqué aux cas cachés
+
+**Ce que c'est.** Une analyse **postérieure**, qui ne modifie ni le critère
+gelé, ni les seuils, ni les valeurs du §1. Elle applique aux cas cachés le
+panneau **re-sélectionné sans la position initiale** que le §3 avait déjà
+calculé sur la seule batterie canonique
+(`posthoc.sans_premier_jeton.panel_sans_premier_jeton`, 64 features,
+13 communes avec le panneau publié). Aucune feature n'est choisie sur les
+textes cachés : le panneau reste une décision de la base, prise ailleurs.
+
+**Deux mesures.** La première met la base et le jumeau sur les **mêmes**
+textes cachés ; la seconde croise deux batteries — le contraste de la base
+sur les textes **canoniques**, le contraste du jumeau sur les textes
+**cachés**. C'est la seconde qui porte la question de #35181 : ce que la
+lentille a appris sur des textes se retrouve-t-il chez le jumeau, sur des
+textes choisis par une autre lane ?
+
+| Paire | Même batterie (cachés / cachés) | Base canonique → jumeau caché | Maximum de la nulle |
+|---|---:|---:|---:|
+| `code_python` vs `prose_fr` | **0,9396** (47 / 49) | **0,8254** (45 / 48) | 0,3985 |
+| `dialogue` vs `narrative_en` | 0,9195 (35 / 37) | 0,9275 (36 / 37) | 0,3645 |
+| `code_python` vs `math` | 0,9775 (51 / 52) | 0,8061 (44 / 51) | 0,3556 |
+
+Les parenthèses donnent l'accord de signe non nul ; le maximum de la nulle
+(1 000 permutations, graine 0) est entre 0,36 et 0,40 pour les trois paires
+dans les deux colonnes.
+
+**Lecture.** Sur les textes cachés, le panneau **sans** premier jeton se
+transpose : les trois rho dépassent leur maximum de nulle, avec des accords
+de signe de 35 à 51 features selon la paire. Le résultat le plus fort est la
+seconde colonne : **ce que la base a appris sur la batterie canonique se
+retrouve chez le jumeau sur une batterie inconnue** (0,825 / 0,928 / 0,806),
+à un accord de signe de 36 à 45 features. C'est la question de l'issue, et
+elle reçoit une réponse positive sur les trois paires.
+
+**Ce que cela ne change pas.** Le critère gelé du §7.1 reste mesuré sur le
+panneau scellé ; ces valeurs sont **postérieures** et plus fortes, mais elles
+ne remplacent pas le test d'amendement n° 2 : elles en expliquent le
+dénominateur étroit. Un panneau choisi sans le premier jeton **n'est pas** le
+panneau scellé, et le §7.1 reste la mesure de référence.
+
+**Les commandes** (CPU, quelques secondes) :
+
+```bash
+python scripts/analyse_sondes_panneau_caches_posthoc.py \
+  --prompts runs/i2_cas_caches.json \
+  --base-traces-canoniques traces/ict21_sae_qwen3-17b-base_layer14of28_trained.npz \
+  --twin-traces-canoniques traces/ict21_sae_qwen3-17b_layer14of28_trained.npz \
+  --base-traces-caches traces/ict51_caches_qwen3-17b-base_layer14of28_trained.npz \
+  --twin-traces-caches traces/ict51_caches_qwen3-17b_layer14of28_trained.npz \
+  --rapport-canonique runs/sondes_m2_panneau.json \
+  --out runs/sondes_m2_panneau_caches_posthoc.json
+```
+
+L'empreinte de la batterie cachée est relue **avant** toute lecture, par le
+même code que le banc gelé (`analyse_sondes_panneau_caches._verifier_empreinte`).
+
+---
+
+## 8. M1 — la fidélité sans la position initiale (mesure postérieure, 31/12/2026)
+
+**Pourquoi cette mesure.** Le §3 a établi que le premier jeton de chaque
+texte porte une **activation massive** (Sun, Chen, Kolter et Liu, *Massive
+Activations in Large Language Models*, COLM 2024, arXiv 2402.17762) : il
+domine la norme du signal, donc la variance que le SAE doit expliquer. La
+FVU du §2 — 0,6855 pour la base, 0,7104 pour le jumeau — compte ces premiers
+jetons. La question est alors : **que vaut la fidélité sur les positions
+ordinaires ?** Elle demandait une nouvelle extraction : les archives
+commitées ne portent ni activations cachées, ni reconstructions, ni résidus
+par jeton.
+
+**La mesure.** Les deux modèles ont été ré-extraits sur la **même** batterie
+canonique (`PROMPT_SETS`), et chaque extraction a produit **deux
+populations** : tous les jetons, et les mêmes jetons **sans la position
+initiale de chaque texte**. Le plan est interne au run — aucune reconstruction
+d'une population à partir de l'autre.
+
+| Modèle | FVU tous jetons | FVU **sans** la position initiale | Jetons | Variance expliquée (tous → sans) |
+|---|---:|---:|---:|---:|
+| Base | 0,6855 | **0,2930** | 2 759 → 2 739 | 31,5 % → **70,7 %** |
+| Jumeau | 0,7104 | **0,3811** | 2 759 → 2 739 | 29,0 % → **61,9 %** |
+
+FVU par jeu, sans la position initiale — base : `code_python` 0,2995 ·
+`prose_fr` 0,3103 · `dialogue` 0,3205 · `math` 0,3336 · `narrative_en` 0,3222 ;
+jumeau : 0,3719 · 0,3961 · 0,4241 · 0,4150 · 0,4468.
+
+**Lecture.** Retirer 20 jetons sur 2 759 — **un par texte** — fait tomber la
+FVU de 0,6855 à 0,2930 pour la base, et de 0,7104 à 0,3811 pour le jumeau.
+Autrement dit : **plus de la moitié de la variance inexpliquée de la mesure
+scellée venait des vingt premiers jetons.** Le SAE explique 70,7 % de la
+variance du signal ordinaire de la base, contre 31,5 % quand on y laisse la
+tête de chaque texte.
+
+**Ce que cela dit du verdict C1(a).** L'écart entre les deux modèles
+**grandit** quand on retire la position initiale : +0,0249 de FVU sur la
+population scellée, **+0,0881** sur la population sans premier jeton (0,3811
+contre 0,2930). Le seuil scellé « `fvu_jumeau ≤ fvu_base + 0,05` » reste
+franchi sur la population scellée — **il ne le serait pas** sur la population
+sans premier jeton. Ce constat est **postérieur** et ne modifie aucun
+verdict : il indique que l'écart entre base et jumeau est lui aussi
+sensible à la position initiale, et que le critère C1(a) doit être lu comme
+un résultat **de la population scellée**, non comme une propriété du couple
+de modèles. C'est le même mécanisme que celui qui renverse le verdict
+d'ICT-21 (8 B), décrit dans #8236.
+
+**Les commandes.** Extraction (GPU 2 de `myia-ai-01`, carte désignée par UUID
+`GPU-b2d7d542-280b-79f8-2d92-56e57409784d`, sous `scripts/ci/run_guarded.py`
+; réservation `held`/`released` publiée sur `ops/gpu-ledger`) :
+
+```text
+# base
+python scripts/extract_sae_fidelity.py --model Qwen/Qwen3-1.7B-Base \
+  --sae-repo Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50 --layer-frac 0.5 \
+  --variant-tag sanspos0 --out-dir traces
+
+# jumeau (le SAE a été appris sur la base : la lignee doit être declaree)
+python scripts/extract_sae_fidelity.py --model Qwen/Qwen3-1.7B \
+  --sae-repo Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50 --layer-frac 0.5 \
+  --variant-tag sanspos0 --allow-sibling --out-dir traces
+```
+
+Analyse (CPU, quelques secondes) :
+
+```bash
+python scripts/analyse_m1_positions.py \
+  --base-trace traces/calib_fidelity_qwen3-1-7b-base_sanspos0_layer14of28.npz \
+  --twin-trace traces/calib_fidelity_qwen3-1-7b_sanspos0_layer14of28.npz
+```
+
+**Ce que la mesure ne dit pas.** Elle porte sur la seule batterie
+canonique, à 1,7 B, sur une couche (14/28) et un SAE (`l0 = 50`) donnés. Le
+témoin « reconstruction constante » n'a pas été rejoué sur la population sans
+premier jeton : le rapport n'affirme donc pas que 0,2930 et 0,3811 sont
+meilleurs que ce que donnerait une reconstruction nulle sur cette population.
+La mesure est **postérieure** : elle ne modifie ni le §1, ni le §2, ni aucun
+seuil.

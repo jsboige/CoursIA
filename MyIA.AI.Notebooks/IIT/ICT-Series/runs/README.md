@@ -277,6 +277,7 @@ la nulle, jeu de prompts), lui-meme scelle dans
 | `sondes_m2_panneau.json` | M2 canonique : panneau de 64 features, contrastes, nulle de permutation, temoin lexical | batterie `PROMPT_SETS` (5 jeux de 4 prompts), 2 759 jetons, position 0 incluse ; SAE `Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50`, couche 14/28, `k = 50` |
 | `i2_cas_caches.json` | **batterie cachee du suivi** : 40 textes (8 par jeu), remise en prive puis publiee avec son resultat | SHA-256 `56bb9aac2b76ee99cfd72d8ea290f4fe12d434492e43549b7b3b165813adb625`, 6 321 jetons ; identique pour la base et le jumeau |
 | `sondes_m2_panneau_caches.json` | M2 du suivi postérieur sur la batterie cachee : contrastes, nulle, verdicts | position 0 **exclue**, agregation ponderee par jeton, panneau de 64 repris tel quel du rapport canonique (aucune reselection), nulle de 1 000 permutations, graine 0 |
+| `sondes_m2_panneau_caches_posthoc.json` | M2 postérieur : le panneau **sans premier jeton** (re-sélectionné sur la seule batterie canonique) appliqué aux cas cachés | deux mesures : base/jumeau sur les memes textes cachés, et base (textes canoniques) contre jumeau (textes cachés) ; position 0 exclue, nulle de 1 000 permutations, graine 0 |
 
 Les traces sparse qui portent ces deux mesures vivent dans `../traces/` :
 `ict21_sae_qwen3-17b{,-base}_layer14of28_trained.npz` pour la campagne
@@ -285,3 +286,17 @@ suivi sur cas caches. Les bancs qui les lisent sont
 `../scripts/analyse_sondes_panneau.py` (canonique) et
 `../scripts/analyse_sondes_panneau_caches.py` (suivi), qui revérifie
 l'empreinte du fichier de cas caches **avant** d'en lire le contenu.
+
+Le suivi postérieur du 31/12/2026 ajoute deux lectures :
+
+- `../scripts/analyse_sondes_panneau_caches_posthoc.py` écrit
+  `sondes_m2_panneau_caches_posthoc.json` (panneau sans premier jeton appliqué
+  aux cas cachés) ;
+- `../scripts/analyse_m1_positions.py` met en regard les deux populations de
+  la M1. Il lit les archives
+  `../traces/calib_fidelity_qwen3-1-7b{,-base}_sanspos0_layer14of28.npz`,
+  produites par une **seule** extraction par modèle (variante `sanspos0`) :
+  chaque archive porte à la fois la population complète et la population sans
+  la position initiale de chaque texte. Meme protocole GPU que la campagne
+  (couche 14/28, `k = 50`), SAE `Qwen/SAE-Res-Qwen3-1.7B-Base-W32K-L0_50`,
+  declaree `--allow-sibling` pour le jumeau.
