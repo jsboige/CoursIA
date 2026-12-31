@@ -2609,7 +2609,7 @@ def test_un_siege_a_plusieurs_series_couvre_chacune_d_elles(tmp_path):
     assert manifest.seats[0].series == ("ML/Vision", "ML/PythonDonnees")
     for covered in (
         "MyIA.AI.Notebooks/ML/Vision/CV-01-Conv-CSharp.ipynb",
-        "MyIA.AI.Notebooks/ML/PythonDonnees/notebooks/PyDS-01-CSharp.ipynb",
+        "MyIA.AI.Notebooks/ML/PythonDonnees/PyDS-01-CSharp.ipynb",
     ):
         assert clv.seats_for_notebook(manifest, covered, _csharp([BANNER])) == manifest.seats
     for uncovered in (
