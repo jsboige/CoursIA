@@ -1032,7 +1032,7 @@ def test_tapis_rapide_ne_lance_aucun_processus():
 # - `tapis_diff.py` passe de 200 a 204 lignes (+4 : la meme mesure, prise
 #   dans `decider` sur les perimetres de TOUS les marqueurs et sur
 #   l'attribution) ; le plafond passe de 200 a 205.
-# Rien a extraire : la mesure est la.frontiere entre le module pur
+# Rien a extraire : la mesure est la frontiere entre le module pur
 # (`tapis_cumul`, qui ne doit mesurer que ce que l'appelant lui donne) et
 # l'organe qui lit le depot ; l'extraire de `tapis_diff` la disperserait
 # dans un module de plus pour gagner quatre lignes.
