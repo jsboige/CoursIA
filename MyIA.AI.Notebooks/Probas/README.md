@@ -4,9 +4,9 @@ pagetitle: "Probas - Programmation Probabiliste"
 
 <!-- CATALOG-STATUS
 series: Probas
-pedagogical_count: 130
-breakdown: DecisionTheory=34, Applications=26, Infer=23, PyMC=22, Causalite=17, Fondations=7, root=1
-maturity: BETA=128, ALPHA=1, DRAFT=1
+pedagogical_count: 134
+breakdown: DecisionTheory=37, Applications=26, Infer=23, PyMC=22, Causalite=18, Fondations=7, root=1
+maturity: BETA=132, ALPHA=1, DRAFT=1
 -->
 
 # Programmation probabiliste — des observations à la décision
@@ -23,7 +23,7 @@ Le guide [Choisir sa vitesse de lecture](https://github.com/jsboige/CoursIA#choi
 
 - Vous découvrez : choisissez un langage et lisez les paliers numérotés dans l'ordre.
 - Vous creusez un palier : ouvrez son jumeau ou suivez la dernière colonne ; les lettres désignent des détours facultatifs.
-- Vous cherchez la recherche en cours : ouvrez le projet de percolation ou les formalisations pour distinguer constat numérique et garantie théorique.
+- Vous cherchez la recherche en cours : ouvrez le [capstone de la série mère](Probas-Capstone-Percolation-Bayesienne-Python.ipynb) ou les formalisations pour distinguer constat numérique et garantie théorique.
 
 ## Quel stack choisir ? — découverte
 
@@ -71,7 +71,7 @@ Changer de modèle pour mieux représenter les trajets longs et partir plus tôt
 | 08 | Classifier : [C#](Infer/Infer-08-Classification-CSharp.ipynb) · [Python](PyMC/PyMC-08-Classification-Python.ipynb) | Transformer un score latent en probabilité, puis vérifier si les fréquences observées correspondent aux probabilités annoncées. | Master | [15 — processus gaussien (C#)](Infer/Infer-15-Sparse-Gaussian-Process.ipynb) · [en Python](PyMC/PyMC-15-Sparse-Gaussian-Process.ipynb) |
 | 09 | Choisir un modèle : [C#](Infer/Infer-09-Model-Selection-CSharp.ipynb) · [Python](PyMC/PyMC-09-Model-Selection-Python.ipynb) | Un ajustement plus précis aux observations n’est pas forcément plus prédictif. Comparer l’évidence en C# et la validation par retrait d’une observation en Python. | Master | — |
 | 10 | Extraire des thèmes : [C#](Infer/Infer-10-Topic-Models-CSharp.ipynb) · [Python](PyMC/PyMC-10-Topic-Models-Python.ipynb) | Relier documents, thèmes et mots ; étudier comment les lois a priori influencent les thèmes que l’on peut distinguer. | Master | — |
-| 11 | Partager entre groupes : [C#](Infer/Infer-11-Modeles-Hierarchiques-CSharp.ipynb) · [Python](PyMC/PyMC-11-Modeles-Hierarchiques-Python.ipynb) | Entre une moyenne commune et une moyenne indépendante par groupe, le partage partiel ramène davantage les groupes peu observés vers la population. | Master | [Instrumentation](PyMC/PyMC-Observabilite-OTel.ipynb) |
+| 11 | Partager entre groupes : [C#](Infer/Infer-11-Modeles-Hierarchiques-CSharp.ipynb) · [Python](PyMC/PyMC-11-Modeles-Hierarchiques-Python.ipynb) | Entre une moyenne commune et une moyenne indépendante par groupe, le partage partiel ramène davantage les groupes peu observés vers la population. | Master | [Instrumentation](PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb) |
 | 12 | Agréger des annotations : [C#](Infer/Infer-12-Crowdsourcing-CSharp.ipynb) · [Python](PyMC/PyMC-12-Crowdsourcing-Python.ipynb) | Comparer le vote majoritaire à une estimation qui apprend la fiabilité des annotateurs en même temps que les étiquettes. | Master | — |
 
 ### Exploiter une structure temporelle ou spatiale — master
@@ -97,9 +97,11 @@ Sur le mélange du cycliste, VMP attribue à la première composante une moyenne
 
 ### Autour de 07 et 11 : isoler le calcul
 
-[Classement en forme fermée](Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb) retrouve la mise à jour EP pour un duel avant de coupler plusieurs rencontres. [Instrumenter le modèle hiérarchique](PyMC/PyMC-Observabilite-OTel.ipynb) sépare le coût de compilation du coût de chaque campagne de tirages.
+[Classement en forme fermée](Infer/Infer-07b-TrueSkill-Formules-Fermees-CSharp.ipynb) retrouve la mise à jour EP pour un duel avant de coupler plusieurs rencontres. [Instrumenter le modèle hiérarchique](PyMC/PyMC-11b-Observabilite-OTel-Python.ipynb) sépare le coût de compilation du coût de chaque campagne de tirages.
 
 ## Sous-séries — de la licence à la recherche
+
+Le [capstone de la série mère](Probas-Capstone-Percolation-Bayesienne-Python.ipynb) se lit au-dessus des sous-séries : sur un seul problème, le seuil de percolation traité comme problème inverse bayésien, il consomme les sous-séries Fondations, Applications, DecisionTheory, Infer et PyMC, en réinvestissant des mesures déjà committées par [Applications/Percolation](Applications/Percolation/README.md).
 
 | Dossier | Point d'entrée | Ce qu'on y apprend |
 |---|---|---|
@@ -151,7 +153,7 @@ Dans [Utilité et argent](DecisionTheory/DecPyMC/DecPyMC-02-Utility-Money-Python
 
 ### Projet de synthèse : inférer le seuil de percolation — master et recherche
 
-[Le seuil comme problème inverse](Probas-Capstone-Percolation-Bayesienne-Python.ipynb) reprend les mesures sur réseaux finis. Metropolis, NUTS et le calcul sur grille s'accordent pour le modèle à deux paramètres. Pourtant, dans le modèle hiérarchique à exposant libre, l'intervalle de `p_c` va de 0,5084 à 0,5178 : il exclut le seuil théorique de 0,5. L'accord entre algorithmes n'est pas une validation du modèle physique. Le projet se termine sur une question de décision : que gagnerait-on à payer une simulation sur une grille plus grande ?
+[Le seuil comme problème inverse](Probas-Capstone-Percolation-Bayesienne-Python.ipynb), capstone de la série mère, reprend les mesures sur réseaux finis. Metropolis, NUTS et le calcul sur grille s'accordent pour le modèle à deux paramètres. Pourtant, dans le modèle hiérarchique à exposant libre, l'intervalle de `p_c` va de 0,5084 à 0,5178 : il exclut le seuil théorique de 0,5. L'accord entre algorithmes n'est pas une validation du modèle physique. Le projet se termine sur une question de décision : que gagnerait-on à payer une simulation sur une grille plus grande ?
 
 ## Prérequis, concepts clés et domaines d’application — licence
 

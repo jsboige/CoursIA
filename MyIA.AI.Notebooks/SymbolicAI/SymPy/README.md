@@ -169,7 +169,7 @@ On peut tester cette formule pour plusieurs tailles, la déduire du dénombremen
 Les carnets Python s'exécutent sur CPU. Les étapes ne comportent pas de tirage aléatoire : à environnement et données inchangés, deux exécutions doivent redonner les mêmes résultats. Depuis la racine du dépôt, dans un terminal Bash, créez un environnement et enregistrez son noyau. La liste nomme explicitement `mpmath`, utilisée dans la comparaison des cibles numériques du carnet 07 ; l'ancienne commande ne la nommait pas.
 
 ```bash
-python -m venv .venv-sympy
+python -m venv .venv-sympy   # python3 si la commande python n'existe pas
 source .venv-sympy/bin/activate
 python -m pip install jupyterlab ipykernel numpy scipy sympy matplotlib mpmath
 python -m ipykernel install --user --name coursia-sympy --display-name "Python — SymPy"

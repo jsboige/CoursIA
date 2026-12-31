@@ -52,17 +52,17 @@ attributions:
     date: "2026-08-23"
 
   - arxiv_id: "1710.03667"
-    notebook: "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-05-Phenomenes-de-Generalisation-Python.ipynb"
-    cell_index: 18
+    notebook: "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb"
+    cell_index: 21
     expected_citation: "5. Advani, M. & Saxe, A. (2017). *High-dimensional dynamics of generalization error in neural networks*. NeurIPS 2017. [arXiv:1710.03667](https://arxiv.org/abs/1710.03667)"
     source_pr: "#12824"
-    correction: "Advani-Saxe titre: 'generalization in' -> 'generalization error in' (titre réel NeurIPS 2017)"
+    correction: "Advani-Saxe titre: 'generalization in' -> 'generalization error in' (titre réel NeurIPS 2017) ; cell_index 18 -> 22 le 2026-12-29 : #35667 a inséré la section « 4 bis » (quatre cellules : titre, code des quatre contrôles, lecture, séparateur) aux indices 14 à 17, avant la cellule Exercices, décalant de quatre rangs les cellules suivantes (citation vérifiée présente en cellule 22) ; cell_index 22 -> 21 le 2026-12-31 : #35667 a remplacé cette section 4 bis par un contre-exemple de deux cellules (titre, code du rang de Fourier) aux indices 14 et 15, la cellule de lecture des contrôles est supprimée (citation vérifiée présente en cellule 21)"
     date: "2026-08-23"
 
   # ===== Passe 3 — GameTheory / RL / Sudoku (PR #12838) =====
   - arxiv_id: "1705.02955"
     notebook: "MyIA.AI.Notebooks/GameTheory/GameTheory-13b-Safe-Subgame-Solving-Python.ipynb"
-    cell_index: 0
+    cell_index: 1
     expected_citation: "Brown & Sandholm (2017, arXiv:1705.02955) construisent quand meme le geste"
     source_pr: "#12838"
     correction: "Brown-Sandholm arXiv ID: 1612.06947 (Foerster, mauvais auteur) -> 1705.02955 (Safe and Nested Subgame Solving, ID réel)"

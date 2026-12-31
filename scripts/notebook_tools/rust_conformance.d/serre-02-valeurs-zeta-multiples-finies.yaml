@@ -1,0 +1,549 @@
+# Conformité différentielle de SERRE-02-valeurs-zeta-multiples-finies (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c24: figure côté Python, 1 ligne(s) de son texte mesurée(s), 1 absente(s) ou différente(s) côté Rust : « Chiffre p-adique (10 derniers) : [66, 280, 92, 328, 149, 19, 204, 269, 99, 157] »
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c1_text : lignes déclarées par la spec (#35132, Tolerances, cellule 1) : réconciliation de séquences -- absent côté Rust : « Bernoulli exacts jusqu'a B_89. », « 25 * inv(12) mod 5 = 0 » (2 ligne(s) retirée(s) côté Python) ; propres à Rust : « Bernoulli exacts jusqu'a B_14, modulo p^2 au-dela. », « H_4 mod 25 = 0 » (2 ligne(s) retirée(s) côté Rust) ; 0 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 1 ligne(s) vide(s) côté Python, 1 côté Rust -- tolérance : absentes côté Rust ; propres au jumeau Rust -- 1 mesure de séquence
+#   - c6_text : valeur non comparée, déclarée par la spec (#35132, Tolerances, cellule 6) : écart déclaré (libellé seul, nombres stricts) -- 6 morceaux mesurés
+#   - c10_text : valeur non comparée, déclarée par la spec (#35132, Tolerances, cellule 10) : écart déclaré (libellé seul, nombres stricts) -- 16 morceaux mesurés
+#   - c13_text : lignes déclarées par la spec (#35132, Tolerances, cellule 13) : réconciliation de séquences -- absent côté Rust : « certifie la FIDELITE de la formalisation », « jamais une validation independante de la mathematique » (2 ligne(s) retirée(s) côté Python) ; propres à Rust : « verifie que l'enonce formel est demontre », « il ne remplace ni la lecture de l'enonce » (2 ligne(s) retirée(s) côté Rust) ; 6 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 2 ligne(s) vide(s) côté Python, 2 côté Rust -- tolérance : absentes côté Rust ; propres au jumeau Rust -- 1 mesure de séquence
+#   - c14_text : valeur non comparée, déclarée par la spec (#35132, Tolerances, cellule 14) : écart déclaré (correction de prose) -- 7 morceaux mesurés
+- name: "SERRE-02-valeurs-zeta-multiples-finies"
+  family: "SciencesCalcul/Mathematiques/Serre100"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-02-valeurs-zeta-multiples-finies-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/SERRE-02-valeurs-zeta-multiples-finies-Rust.ipynb
+  measures:
+    - id: c1_text
+      description: "Sortie de la cellule 1 : séquence identique au jumeau Python après réconciliation des lignes déclarées (0 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#35132, Tolerances, cellule 1))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 1
+          pattern: "\\AOutils\\ charges\\ :\\ 25\\ premiers\\ <=\\ 100,\\ Bernoulli\\ exacts\\ jusqu'a\\ B_89\\.[ \\t]*(?:\\r\\n|\\r|\\n)Verification\\ :\\ H_4\\ =\\ 25/12\\ \\->\\ 25\\ \\*\\ inv\\(12\\)\\ mod\\ 5\\ =\\ 0\\ \\(nul\\ :\\ 5\\^2\\ =\\ 25\\ divise\\ le\\ numerateur,\\ c'est\\ Wolstenholme\\ pour\\ p\\ =\\ 5\\)\\.[ \\t]*(?:\\r\\n|\\r|\\n)()[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 1
+          pattern: "\\AOutils\\ charges\\ :\\ 25\\ premiers\\ <=\\ 100,\\ Bernoulli\\ exacts\\ jusqu'a\\ B_14,\\ modulo\\ p\\^2\\ au\\-dela\\.[ \\t]*(?:\\r\\n|\\r|\\n)Verification\\ :\\ H_4\\ =\\ 25/12\\ \\->\\ H_4\\ mod\\ 25\\ =\\ 0\\ \\(nul\\ :\\ 5\\^2\\ =\\ 25\\ divise\\ le\\ numerateur,\\ c'est\\ Wolstenholme\\ pour\\ p\\ =\\ 5\\)\\.[ \\t]*(?:\\r\\n|\\r|\\n)()[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c4_text
+      description: "Sortie de la cellule 4, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c6_text_l1
+      description: "Sortie de la cellule 6, ligne 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré (libellé seul, nombres stricts) » (#35132, Tolerances, cellule 6))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m:^(\\(a\\)\\ Wolstenholme\\ :\\ zeta_p\\(1\\)\\ mod\\ p\\^2\\ nul\\ pour\\ 14/14\\ premiers\\ p\\ >=\\ 5)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "(?m:^(\\(a\\)\\ Wolstenholme\\ :\\ zeta_p\\(1\\)\\ mod\\ p\\^2\\ nul\\ pour\\ 14/14\\ premiers\\ p\\ >=\\ 5)[ \\t]*\\r?$)"
+          transform: text
+    - id: c6_text_l2p1
+      description: "Sortie de la cellule 6, ligne 2, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré (libellé seul, nombres stricts) » (#35132, Tolerances, cellule 6))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m:^(\\(b\\))[ \\t\\f\\v]+(?:(?:Glaisher|Leudesdorf))[ \\t\\f\\v]+:\\ zeta_p\\(s\\)\\ mod\\ p\\^2\\ nul\\ pour\\ 24/24\\ cas\\ \\(s\\ impair,\\ p\\ >=\\ s\\+3\\)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "(?m:^(\\(b\\))[ \\t\\f\\v]+(?:(?:Glaisher|Leudesdorf))[ \\t\\f\\v]+:\\ zeta_p\\(s\\)\\ mod\\ p\\^2\\ nul\\ pour\\ 24/24\\ cas\\ \\(s\\ impair,\\ p\\ >=\\ s\\+3\\)[ \\t]*\\r?$)"
+          transform: text
+    - id: c6_text_l2p2
+      description: "Sortie de la cellule 6, ligne 2, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré (libellé seul, nombres stricts) » (#35132, Tolerances, cellule 6))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m:^\\(b\\)[ \\t\\f\\v]+(?:(?:Glaisher|Leudesdorf))[ \\t\\f\\v]+(:\\ zeta_p\\(s\\)\\ mod\\ p\\^2\\ nul\\ pour\\ 24/24\\ cas\\ \\(s\\ impair,\\ p\\ >=\\ s\\+3\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "(?m:^\\(b\\)[ \\t\\f\\v]+(?:(?:Glaisher|Leudesdorf))[ \\t\\f\\v]+(:\\ zeta_p\\(s\\)\\ mod\\ p\\^2\\ nul\\ pour\\ 24/24\\ cas\\ \\(s\\ impair,\\ p\\ >=\\ s\\+3\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c6_text_l3
+      description: "Sortie de la cellule 6, ligne 3 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré (libellé seul, nombres stricts) » (#35132, Tolerances, cellule 6))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m:^(\\ \\ \\ \\ bord\\ hors\\ condition\\ \\(s=3,\\ p=5\\)\\ :\\ zeta_p\\(3\\)\\ mod\\ 25\\ =\\ 20\\ \\ <\\-\\ NON\\ NUL\\ :\\ la\\ condition\\ p\\ >=\\ s\\+3\\ porte)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "(?m:^(\\ \\ \\ \\ bord\\ hors\\ condition\\ \\(s=3,\\ p=5\\)\\ :\\ zeta_p\\(3\\)\\ mod\\ 25\\ =\\ 20\\ \\ <\\-\\ NON\\ NUL\\ :\\ la\\ condition\\ p\\ >=\\ s\\+3\\ porte)[ \\t]*\\r?$)"
+          transform: text
+    - id: c6_text_l5
+      description: "Sortie de la cellule 6, ligne 5 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré (libellé seul, nombres stricts) » (#35132, Tolerances, cellule 6))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "(?m:^(\\(c\\)\\ les\\ s\\ PAIRS\\ portent\\ une\\ trace\\ non\\ triviale\\ :\\ zeta_p\\(2\\)\\ mod\\ p\\^2\\ =\\ \\[\\(11,\\ 110\\),\\ \\(13,\\ 156\\),\\ \\(17,\\ 238\\)\\])[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "(?m:^(\\(c\\)\\ les\\ s\\ PAIRS\\ portent\\ une\\ trace\\ non\\ triviale\\ :\\ zeta_p\\(2\\)\\ mod\\ p\\^2\\ =\\ \\[\\(11,\\ 110\\),\\ \\(13,\\ 156\\),\\ \\(17,\\ 238\\)\\])[ \\t]*\\r?$)"
+          transform: text
+    - id: c6_text_structure
+      description: "Sortie de la cellule 6 : ordre des lignes et des jetons identique au jumeau Python (tolérance « écart déclaré (libellé seul, nombres stricts) » (#35132, Tolerances, cellule 6) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\A\\s*\\s*(\\(a\\))[ \\t\\f\\v]+Wolstenholme[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(1\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+nul[ \\t\\f\\v]+pour[ \\t\\f\\v]+14/14[ \\t\\f\\v]+premiers[ \\t\\f\\v]+p[ \\t\\f\\v]+>=[ \\t\\f\\v]+5[ \\t]*\\r?\\n[ \\t]*\\(b\\)[ \\t\\f\\v]+(?:(?:Glaisher|Leudesdorf))[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(s\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+nul[ \\t\\f\\v]+pour[ \\t\\f\\v]+24/24[ \\t\\f\\v]+cas[ \\t\\f\\v]+\\(s[ \\t\\f\\v]+impair,[ \\t\\f\\v]+p[ \\t\\f\\v]+>=[ \\t\\f\\v]+s\\+3\\)[ \\t]*\\r?\\n[ \\t]*bord[ \\t\\f\\v]+hors[ \\t\\f\\v]+condition[ \\t\\f\\v]+\\(s=3,[ \\t\\f\\v]+p=5\\)[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(3\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+25[ \\t\\f\\v]+=[ \\t\\f\\v]+20[ \\t\\f\\v]+<\\-[ \\t\\f\\v]+NON[ \\t\\f\\v]+NUL[ \\t\\f\\v]+:[ \\t\\f\\v]+la[ \\t\\f\\v]+condition[ \\t\\f\\v]+p[ \\t\\f\\v]+>=[ \\t\\f\\v]+s\\+3[ \\t\\f\\v]+porte[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*\\(c\\)[ \\t\\f\\v]+les[ \\t\\f\\v]+s[ \\t\\f\\v]+PAIRS[ \\t\\f\\v]+portent[ \\t\\f\\v]+une[ \\t\\f\\v]+trace[ \\t\\f\\v]+non[ \\t\\f\\v]+triviale[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(2\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+\\[\\(11,[ \\t\\f\\v]+110\\),[ \\t\\f\\v]+\\(13,[ \\t\\f\\v]+156\\),[ \\t\\f\\v]+\\(17,[ \\t\\f\\v]+238\\)\\]\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "\\A\\s*\\s*(\\(a\\))[ \\t\\f\\v]+Wolstenholme[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(1\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+nul[ \\t\\f\\v]+pour[ \\t\\f\\v]+14/14[ \\t\\f\\v]+premiers[ \\t\\f\\v]+p[ \\t\\f\\v]+>=[ \\t\\f\\v]+5[ \\t]*\\r?\\n[ \\t]*\\(b\\)[ \\t\\f\\v]+(?:(?:Glaisher|Leudesdorf))[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(s\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+nul[ \\t\\f\\v]+pour[ \\t\\f\\v]+24/24[ \\t\\f\\v]+cas[ \\t\\f\\v]+\\(s[ \\t\\f\\v]+impair,[ \\t\\f\\v]+p[ \\t\\f\\v]+>=[ \\t\\f\\v]+s\\+3\\)[ \\t]*\\r?\\n[ \\t]*bord[ \\t\\f\\v]+hors[ \\t\\f\\v]+condition[ \\t\\f\\v]+\\(s=3,[ \\t\\f\\v]+p=5\\)[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(3\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+25[ \\t\\f\\v]+=[ \\t\\f\\v]+20[ \\t\\f\\v]+<\\-[ \\t\\f\\v]+NON[ \\t\\f\\v]+NUL[ \\t\\f\\v]+:[ \\t\\f\\v]+la[ \\t\\f\\v]+condition[ \\t\\f\\v]+p[ \\t\\f\\v]+>=[ \\t\\f\\v]+s\\+3[ \\t\\f\\v]+porte[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*\\(c\\)[ \\t\\f\\v]+les[ \\t\\f\\v]+s[ \\t\\f\\v]+PAIRS[ \\t\\f\\v]+portent[ \\t\\f\\v]+une[ \\t\\f\\v]+trace[ \\t\\f\\v]+non[ \\t\\f\\v]+triviale[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(2\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+\\[\\(11,[ \\t\\f\\v]+110\\),[ \\t\\f\\v]+\\(13,[ \\t\\f\\v]+156\\),[ \\t\\f\\v]+\\(17,[ \\t\\f\\v]+238\\)\\]\\s*\\s*\\Z"
+          transform: text
+    - id: c10_text_l1
+      description: "Sortie de la cellule 10, ligne 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré (libellé seul, nombres stricts) » (#35132, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(Le\\ monde\\ fini\\ donne\\ une\\ CONGRUENCE\\ p\\-adique\\ \\(pas\\ une\\ irrationalite\\)\\ :)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(Le\\ monde\\ fini\\ donne\\ une\\ CONGRUENCE\\ p\\-adique\\ \\(pas\\ une\\ irrationalite\\)\\ :)[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_text_l2p1
+      description: "Sortie de la cellule 10, ligne 2, partie 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré (libellé seul, nombres stricts) » (#35132, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(\\ \\ s\\ =\\ 5\\ \\(impair\\),)[ \\t\\f\\v]+(?:(?:Glaisher|Leudesdorf))[ \\t\\f\\v]+:\\ \\ zeta_p\\(5\\)\\ =\\ 0\\ mod\\ p\\^2\\ \\ pour\\ p\\ >=\\ 8[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(\\ \\ s\\ =\\ 5\\ \\(impair\\),)[ \\t\\f\\v]+(?:(?:Glaisher|Leudesdorf))[ \\t\\f\\v]+:\\ \\ zeta_p\\(5\\)\\ =\\ 0\\ mod\\ p\\^2\\ \\ pour\\ p\\ >=\\ 8[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_text_l2p2
+      description: "Sortie de la cellule 10, ligne 2, partie 2 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré (libellé seul, nombres stricts) » (#35132, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^\\ \\ s\\ =\\ 5\\ \\(impair\\),[ \\t\\f\\v]+(?:(?:Glaisher|Leudesdorf))[ \\t\\f\\v]+(:\\ \\ zeta_p\\(5\\)\\ =\\ 0\\ mod\\ p\\^2\\ \\ pour\\ p\\ >=\\ 8)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^\\ \\ s\\ =\\ 5\\ \\(impair\\),[ \\t\\f\\v]+(?:(?:Glaisher|Leudesdorf))[ \\t\\f\\v]+(:\\ \\ zeta_p\\(5\\)\\ =\\ 0\\ mod\\ p\\^2\\ \\ pour\\ p\\ >=\\ 8)[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_text_l3
+      description: "Sortie de la cellule 10, ligne 3 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré (libellé seul, nombres stricts) » (#35132, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(\\ \\ p\\ =\\ 11\\ :\\ \\ zeta_p\\(5\\)\\ mod\\ p\\^2\\ =\\ 0\\ \\ \\ \\(nul,\\ conforme\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(\\ \\ p\\ =\\ 11\\ :\\ \\ zeta_p\\(5\\)\\ mod\\ p\\^2\\ =\\ 0\\ \\ \\ \\(nul,\\ conforme\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_text_l4
+      description: "Sortie de la cellule 10, ligne 4 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré (libellé seul, nombres stricts) » (#35132, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(\\ \\ p\\ =\\ 13\\ :\\ \\ zeta_p\\(5\\)\\ mod\\ p\\^2\\ =\\ 0\\ \\ \\ \\(nul,\\ conforme\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(\\ \\ p\\ =\\ 13\\ :\\ \\ zeta_p\\(5\\)\\ mod\\ p\\^2\\ =\\ 0\\ \\ \\ \\(nul,\\ conforme\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_text_l5
+      description: "Sortie de la cellule 10, ligne 5 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré (libellé seul, nombres stricts) » (#35132, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(\\ \\ p\\ =\\ 17\\ :\\ \\ zeta_p\\(5\\)\\ mod\\ p\\^2\\ =\\ 0\\ \\ \\ \\(nul,\\ conforme\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(\\ \\ p\\ =\\ 17\\ :\\ \\ zeta_p\\(5\\)\\ mod\\ p\\^2\\ =\\ 0\\ \\ \\ \\(nul,\\ conforme\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_text_l6
+      description: "Sortie de la cellule 10, ligne 6 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré (libellé seul, nombres stricts) » (#35132, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(\\ \\ p\\ =\\ 19\\ :\\ \\ zeta_p\\(5\\)\\ mod\\ p\\^2\\ =\\ 0\\ \\ \\ \\(nul,\\ conforme\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(\\ \\ p\\ =\\ 19\\ :\\ \\ zeta_p\\(5\\)\\ mod\\ p\\^2\\ =\\ 0\\ \\ \\ \\(nul,\\ conforme\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_text_l7
+      description: "Sortie de la cellule 10, ligne 7 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré (libellé seul, nombres stricts) » (#35132, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(\\ \\ p\\ =\\ 23\\ :\\ \\ zeta_p\\(5\\)\\ mod\\ p\\^2\\ =\\ 0\\ \\ \\ \\(nul,\\ conforme\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(\\ \\ p\\ =\\ 23\\ :\\ \\ zeta_p\\(5\\)\\ mod\\ p\\^2\\ =\\ 0\\ \\ \\ \\(nul,\\ conforme\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_text_l8
+      description: "Sortie de la cellule 10, ligne 8 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré (libellé seul, nombres stricts) » (#35132, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(\\ \\ p\\ =\\ 29\\ :\\ \\ zeta_p\\(5\\)\\ mod\\ p\\^2\\ =\\ 0\\ \\ \\ \\(nul,\\ conforme\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(\\ \\ p\\ =\\ 29\\ :\\ \\ zeta_p\\(5\\)\\ mod\\ p\\^2\\ =\\ 0\\ \\ \\ \\(nul,\\ conforme\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_text_l9
+      description: "Sortie de la cellule 10, ligne 9 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré (libellé seul, nombres stricts) » (#35132, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(\\ \\ p\\ =\\ 31\\ :\\ \\ zeta_p\\(5\\)\\ mod\\ p\\^2\\ =\\ 0\\ \\ \\ \\(nul,\\ conforme\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(\\ \\ p\\ =\\ 31\\ :\\ \\ zeta_p\\(5\\)\\ mod\\ p\\^2\\ =\\ 0\\ \\ \\ \\(nul,\\ conforme\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_text_l10
+      description: "Sortie de la cellule 10, ligne 10 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré (libellé seul, nombres stricts) » (#35132, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(\\ \\ p\\ =\\ 37\\ :\\ \\ zeta_p\\(5\\)\\ mod\\ p\\^2\\ =\\ 0\\ \\ \\ \\(nul,\\ conforme\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(\\ \\ p\\ =\\ 37\\ :\\ \\ zeta_p\\(5\\)\\ mod\\ p\\^2\\ =\\ 0\\ \\ \\ \\(nul,\\ conforme\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_text_l11
+      description: "Sortie de la cellule 10, ligne 11 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré (libellé seul, nombres stricts) » (#35132, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(\\ \\ p\\ =\\ 41\\ :\\ \\ zeta_p\\(5\\)\\ mod\\ p\\^2\\ =\\ 0\\ \\ \\ \\(nul,\\ conforme\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(\\ \\ p\\ =\\ 41\\ :\\ \\ zeta_p\\(5\\)\\ mod\\ p\\^2\\ =\\ 0\\ \\ \\ \\(nul,\\ conforme\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_text_l12
+      description: "Sortie de la cellule 10, ligne 12 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré (libellé seul, nombres stricts) » (#35132, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(\\ \\ p\\ =\\ 43\\ :\\ \\ zeta_p\\(5\\)\\ mod\\ p\\^2\\ =\\ 0\\ \\ \\ \\(nul,\\ conforme\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(\\ \\ p\\ =\\ 43\\ :\\ \\ zeta_p\\(5\\)\\ mod\\ p\\^2\\ =\\ 0\\ \\ \\ \\(nul,\\ conforme\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_text_l13
+      description: "Sortie de la cellule 10, ligne 13 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré (libellé seul, nombres stricts) » (#35132, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(\\ \\ p\\ =\\ 47\\ :\\ \\ zeta_p\\(5\\)\\ mod\\ p\\^2\\ =\\ 0\\ \\ \\ \\(nul,\\ conforme\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(\\ \\ p\\ =\\ 47\\ :\\ \\ zeta_p\\(5\\)\\ mod\\ p\\^2\\ =\\ 0\\ \\ \\ \\(nul,\\ conforme\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_text_l14
+      description: "Sortie de la cellule 10, ligne 14 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré (libellé seul, nombres stricts) » (#35132, Tolerances, cellule 10))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^(\\ \\ p\\ =\\ 53\\ :\\ \\ zeta_p\\(5\\)\\ mod\\ p\\^2\\ =\\ 0\\ \\ \\ \\(nul,\\ conforme\\))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^(\\ \\ p\\ =\\ 53\\ :\\ \\ zeta_p\\(5\\)\\ mod\\ p\\^2\\ =\\ 0\\ \\ \\ \\(nul,\\ conforme\\))[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_text_structure
+      description: "Sortie de la cellule 10 : ordre des lignes et des jetons identique au jumeau Python (tolérance « écart déclaré (libellé seul, nombres stricts) » (#35132, Tolerances, cellule 10) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*\\s*(Le)[ \\t\\f\\v]+monde[ \\t\\f\\v]+fini[ \\t\\f\\v]+donne[ \\t\\f\\v]+une[ \\t\\f\\v]+CONGRUENCE[ \\t\\f\\v]+p\\-adique[ \\t\\f\\v]+\\(pas[ \\t\\f\\v]+une[ \\t\\f\\v]+irrationalite\\)[ \\t\\f\\v]+:[ \\t]*\\r?\\n[ \\t]*s[ \\t\\f\\v]+=[ \\t\\f\\v]+5[ \\t\\f\\v]+\\(impair\\),[ \\t\\f\\v]+(?:(?:Glaisher|Leudesdorf))[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(5\\)[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+pour[ \\t\\f\\v]+p[ \\t\\f\\v]+>=[ \\t\\f\\v]+8[ \\t]*\\r?\\n[ \\t]*p[ \\t\\f\\v]+=[ \\t\\f\\v]+11[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(5\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+\\(nul,[ \\t\\f\\v]+conforme\\)[ \\t]*\\r?\\n[ \\t]*p[ \\t\\f\\v]+=[ \\t\\f\\v]+13[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(5\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+\\(nul,[ \\t\\f\\v]+conforme\\)[ \\t]*\\r?\\n[ \\t]*p[ \\t\\f\\v]+=[ \\t\\f\\v]+17[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(5\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+\\(nul,[ \\t\\f\\v]+conforme\\)[ \\t]*\\r?\\n[ \\t]*p[ \\t\\f\\v]+=[ \\t\\f\\v]+19[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(5\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+\\(nul,[ \\t\\f\\v]+conforme\\)[ \\t]*\\r?\\n[ \\t]*p[ \\t\\f\\v]+=[ \\t\\f\\v]+23[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(5\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+\\(nul,[ \\t\\f\\v]+conforme\\)[ \\t]*\\r?\\n[ \\t]*p[ \\t\\f\\v]+=[ \\t\\f\\v]+29[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(5\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+\\(nul,[ \\t\\f\\v]+conforme\\)[ \\t]*\\r?\\n[ \\t]*p[ \\t\\f\\v]+=[ \\t\\f\\v]+31[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(5\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+\\(nul,[ \\t\\f\\v]+conforme\\)[ \\t]*\\r?\\n[ \\t]*p[ \\t\\f\\v]+=[ \\t\\f\\v]+37[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(5\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+\\(nul,[ \\t\\f\\v]+conforme\\)[ \\t]*\\r?\\n[ \\t]*p[ \\t\\f\\v]+=[ \\t\\f\\v]+41[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(5\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+\\(nul,[ \\t\\f\\v]+conforme\\)[ \\t]*\\r?\\n[ \\t]*p[ \\t\\f\\v]+=[ \\t\\f\\v]+43[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(5\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+\\(nul,[ \\t\\f\\v]+conforme\\)[ \\t]*\\r?\\n[ \\t]*p[ \\t\\f\\v]+=[ \\t\\f\\v]+47[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(5\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+\\(nul,[ \\t\\f\\v]+conforme\\)[ \\t]*\\r?\\n[ \\t]*p[ \\t\\f\\v]+=[ \\t\\f\\v]+53[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(5\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+\\(nul,[ \\t\\f\\v]+conforme\\)\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "\\A\\s*\\s*(Le)[ \\t\\f\\v]+monde[ \\t\\f\\v]+fini[ \\t\\f\\v]+donne[ \\t\\f\\v]+une[ \\t\\f\\v]+CONGRUENCE[ \\t\\f\\v]+p\\-adique[ \\t\\f\\v]+\\(pas[ \\t\\f\\v]+une[ \\t\\f\\v]+irrationalite\\)[ \\t\\f\\v]+:[ \\t]*\\r?\\n[ \\t]*s[ \\t\\f\\v]+=[ \\t\\f\\v]+5[ \\t\\f\\v]+\\(impair\\),[ \\t\\f\\v]+(?:(?:Glaisher|Leudesdorf))[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(5\\)[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+pour[ \\t\\f\\v]+p[ \\t\\f\\v]+>=[ \\t\\f\\v]+8[ \\t]*\\r?\\n[ \\t]*p[ \\t\\f\\v]+=[ \\t\\f\\v]+11[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(5\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+\\(nul,[ \\t\\f\\v]+conforme\\)[ \\t]*\\r?\\n[ \\t]*p[ \\t\\f\\v]+=[ \\t\\f\\v]+13[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(5\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+\\(nul,[ \\t\\f\\v]+conforme\\)[ \\t]*\\r?\\n[ \\t]*p[ \\t\\f\\v]+=[ \\t\\f\\v]+17[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(5\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+\\(nul,[ \\t\\f\\v]+conforme\\)[ \\t]*\\r?\\n[ \\t]*p[ \\t\\f\\v]+=[ \\t\\f\\v]+19[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(5\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+\\(nul,[ \\t\\f\\v]+conforme\\)[ \\t]*\\r?\\n[ \\t]*p[ \\t\\f\\v]+=[ \\t\\f\\v]+23[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(5\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+\\(nul,[ \\t\\f\\v]+conforme\\)[ \\t]*\\r?\\n[ \\t]*p[ \\t\\f\\v]+=[ \\t\\f\\v]+29[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(5\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+\\(nul,[ \\t\\f\\v]+conforme\\)[ \\t]*\\r?\\n[ \\t]*p[ \\t\\f\\v]+=[ \\t\\f\\v]+31[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(5\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+\\(nul,[ \\t\\f\\v]+conforme\\)[ \\t]*\\r?\\n[ \\t]*p[ \\t\\f\\v]+=[ \\t\\f\\v]+37[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(5\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+\\(nul,[ \\t\\f\\v]+conforme\\)[ \\t]*\\r?\\n[ \\t]*p[ \\t\\f\\v]+=[ \\t\\f\\v]+41[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(5\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+\\(nul,[ \\t\\f\\v]+conforme\\)[ \\t]*\\r?\\n[ \\t]*p[ \\t\\f\\v]+=[ \\t\\f\\v]+43[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(5\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+\\(nul,[ \\t\\f\\v]+conforme\\)[ \\t]*\\r?\\n[ \\t]*p[ \\t\\f\\v]+=[ \\t\\f\\v]+47[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(5\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+\\(nul,[ \\t\\f\\v]+conforme\\)[ \\t]*\\r?\\n[ \\t]*p[ \\t\\f\\v]+=[ \\t\\f\\v]+53[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(5\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+0[ \\t\\f\\v]+\\(nul,[ \\t\\f\\v]+conforme\\)\\s*\\s*\\Z"
+          transform: text
+    - id: c13_text
+      description: "Sortie de la cellule 13 : séquence identique au jumeau Python après réconciliation des lignes déclarées (6 lignes communes comparées à l'octet près ; lignes d'un seul côté déclarées par la spec (#35132, Tolerances, cellule 13))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 13
+          pattern: "\\A(Exercice\\ a\\ completer\\ :\\ remplissez\\ les\\ trois\\ champs\\ avec\\ les\\ valeurs\\ concretes\\ de)[ \\t]*(?:\\r\\n|\\r|\\n)l'annonce\\ zeta\\(5\\)\\ \\(Zenodo\\ 22826419\\ \\+\\ AxiomMath/Zeta5Irrational\\)\\.[ \\t]*(?:\\r\\n|\\r|\\n)Tant\\ qu'ils\\ sont\\ vides\\ \\(None\\),\\ les\\ sondes\\ le\\ disent\\.[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\[sonde\\ 1\\]\\ source\\ peer\\-reviewed\\ :\\ None[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\[sonde\\ 2\\]\\ DOI\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ None[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\[sonde\\ 3\\]\\ preuve\\ formelle\\ \\ \\ \\ \\ \\ :\\ a\\ completer[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Lecture\\ attendue\\ :\\ un\\ comparateur\\ Lean\\ certifie\\ la\\ FIDELITE\\ de\\ la\\ formalisation,[ \\t]*(?:\\r\\n|\\r|\\n)jamais\\ une\\ validation\\ independante\\ de\\ la\\ mathematique\\.\\ Les\\ trois\\ sondes\\ le\\ disent\\.[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 13
+          pattern: "\\A(Exercice\\ a\\ completer\\ :\\ remplissez\\ les\\ trois\\ champs\\ avec\\ les\\ valeurs\\ concretes\\ de)[ \\t]*(?:\\r\\n|\\r|\\n)l'annonce\\ zeta\\(5\\)\\ \\(Zenodo\\ 22826419\\ \\+\\ AxiomMath/Zeta5Irrational\\)\\.[ \\t]*(?:\\r\\n|\\r|\\n)Tant\\ qu'ils\\ sont\\ vides\\ \\(None\\),\\ les\\ sondes\\ le\\ disent\\.[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\[sonde\\ 1\\]\\ source\\ peer\\-reviewed\\ :\\ None[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\[sonde\\ 2\\]\\ DOI\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ :\\ None[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\[sonde\\ 3\\]\\ preuve\\ formelle\\ \\ \\ \\ \\ \\ :\\ a\\ completer[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)Lecture\\ attendue\\ :\\ un\\ comparateur\\ Lean\\ verifie\\ que\\ l'enonce\\ formel\\ est\\ demontre\\ ;[ \\t]*(?:\\r\\n|\\r|\\n)il\\ ne\\ remplace\\ ni\\ la\\ lecture\\ de\\ l'enonce\\ ni\\ la\\ relecture\\ de\\ l'article\\ par\\ les\\ pairs\\.[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c14_text_l1
+      description: "Sortie de la cellule 14, ligne 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré (correction de prose) » (#35132, Tolerances, cellule 14))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(?m:^(PONT\\ :\\ zeta_p\\(2\\)\\ =\\ \\(2/3\\)\\ p\\ B_\\(p\\-3\\)\\ mod\\ p\\^2\\ \\-\\-\\ 14/14\\ premiers\\ exacts)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "(?m:^(PONT\\ :\\ zeta_p\\(2\\)\\ =\\ \\(2/3\\)\\ p\\ B_\\(p\\-3\\)\\ mod\\ p\\^2\\ \\-\\-\\ 14/14\\ premiers\\ exacts)[ \\t]*\\r?$)"
+          transform: text
+    - id: c14_text_l3
+      description: "Sortie de la cellule 14, ligne 3 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré (correction de prose) » (#35132, Tolerances, cellule 14))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(?m:^(Exemple\\ developpe\\ p\\ =\\ 11\\ :\\ B_8\\ =\\ \\-1/30\\ \\ et\\ \\(2/3\\)\\*11\\*B_8\\ mod\\ 121\\ =\\ 110\\ \\ \\|\\ mesure\\ :\\ 110)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "(?m:^(Exemple\\ developpe\\ p\\ =\\ 11\\ :\\ B_8\\ =\\ \\-1/30\\ \\ et\\ \\(2/3\\)\\*11\\*B_8\\ mod\\ 121\\ =\\ 110\\ \\ \\|\\ mesure\\ :\\ 110)[ \\t]*\\r?$)"
+          transform: text
+    - id: c14_text_l4
+      description: "Sortie de la cellule 14, ligne 4 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré (correction de prose) » (#35132, Tolerances, cellule 14))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(?m:^(Les\\ valeurs\\ 'erratiques')[ \\t\\f\\v]+(?:(?:vues\\ plus\\ haut\\ s'expliquent\\ par\\ des\\ Bernoulli\\ :|de\\ la\\ cellule\\ precedente\\ sont\\ des\\ Bernoulli\\ exacts\\ :))[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "(?m:^(Les\\ valeurs\\ 'erratiques')[ \\t\\f\\v]+(?:(?:vues\\ plus\\ haut\\ s'expliquent\\ par\\ des\\ Bernoulli\\ :|de\\ la\\ cellule\\ precedente\\ sont\\ des\\ Bernoulli\\ exacts\\ :))[ \\t]*\\r?$)"
+          transform: text
+    - id: c14_text_l5
+      description: "Sortie de la cellule 14, ligne 5 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré (correction de prose) » (#35132, Tolerances, cellule 14))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(?m:^(\\ \\ p=11\\ :\\ B_8\\ =\\ \\-1/30,\\ \\ \\(2/3\\)\\ p\\ B\\ mod\\ p\\^2\\ =\\ 110)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "(?m:^(\\ \\ p=11\\ :\\ B_8\\ =\\ \\-1/30,\\ \\ \\(2/3\\)\\ p\\ B\\ mod\\ p\\^2\\ =\\ 110)[ \\t]*\\r?$)"
+          transform: text
+    - id: c14_text_l6
+      description: "Sortie de la cellule 14, ligne 6 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré (correction de prose) » (#35132, Tolerances, cellule 14))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(?m:^(\\ \\ p=13\\ :\\ B_10\\ =\\ 5/66,\\ \\ \\(2/3\\)\\ p\\ B\\ mod\\ p\\^2\\ =\\ 156)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "(?m:^(\\ \\ p=13\\ :\\ B_10\\ =\\ 5/66,\\ \\ \\(2/3\\)\\ p\\ B\\ mod\\ p\\^2\\ =\\ 156)[ \\t]*\\r?$)"
+          transform: text
+    - id: c14_text_l7
+      description: "Sortie de la cellule 14, ligne 7 : texte identique au jumeau Python hors de la valeur masquée (tolérance « écart déclaré (correction de prose) » (#35132, Tolerances, cellule 14))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(?m:^(\\ \\ p=17\\ :\\ B_14\\ =\\ 7/6,\\ \\ \\(2/3\\)\\ p\\ B\\ mod\\ p\\^2\\ =\\ 238)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "(?m:^(\\ \\ p=17\\ :\\ B_14\\ =\\ 7/6,\\ \\ \\(2/3\\)\\ p\\ B\\ mod\\ p\\^2\\ =\\ 238)[ \\t]*\\r?$)"
+          transform: text
+    - id: c14_text_structure
+      description: "Sortie de la cellule 14 : ordre des lignes et des jetons identique au jumeau Python (tolérance « écart déclaré (correction de prose) » (#35132, Tolerances, cellule 14) : la valeur qu'elle nomme est masquée, jamais comparée)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\A\\s*\\s*(PONT)[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(2\\)[ \\t\\f\\v]+=[ \\t\\f\\v]+\\(2/3\\)[ \\t\\f\\v]+p[ \\t\\f\\v]+B_\\(p\\-3\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+\\-\\-[ \\t\\f\\v]+14/14[ \\t\\f\\v]+premiers[ \\t\\f\\v]+exacts[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*Exemple[ \\t\\f\\v]+developpe[ \\t\\f\\v]+p[ \\t\\f\\v]+=[ \\t\\f\\v]+11[ \\t\\f\\v]+:[ \\t\\f\\v]+B_8[ \\t\\f\\v]+=[ \\t\\f\\v]+\\-1/30[ \\t\\f\\v]+et[ \\t\\f\\v]+\\(2/3\\)\\*11\\*B_8[ \\t\\f\\v]+mod[ \\t\\f\\v]+121[ \\t\\f\\v]+=[ \\t\\f\\v]+110[ \\t\\f\\v]+\\|[ \\t\\f\\v]+mesure[ \\t\\f\\v]+:[ \\t\\f\\v]+110[ \\t]*\\r?\\n[ \\t]*Les[ \\t\\f\\v]+valeurs[ \\t\\f\\v]+'erratiques'[ \\t\\f\\v]+(?:(?:vues\\ plus\\ haut\\ s'expliquent\\ par\\ des\\ Bernoulli\\ :|de\\ la\\ cellule\\ precedente\\ sont\\ des\\ Bernoulli\\ exacts\\ :))[ \\t]*\\r?\\n[ \\t]*p=11[ \\t\\f\\v]+:[ \\t\\f\\v]+B_8[ \\t\\f\\v]+=[ \\t\\f\\v]+\\-1/30,[ \\t\\f\\v]+\\(2/3\\)[ \\t\\f\\v]+p[ \\t\\f\\v]+B[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+110[ \\t]*\\r?\\n[ \\t]*p=13[ \\t\\f\\v]+:[ \\t\\f\\v]+B_10[ \\t\\f\\v]+=[ \\t\\f\\v]+5/66,[ \\t\\f\\v]+\\(2/3\\)[ \\t\\f\\v]+p[ \\t\\f\\v]+B[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+156[ \\t]*\\r?\\n[ \\t]*p=17[ \\t\\f\\v]+:[ \\t\\f\\v]+B_14[ \\t\\f\\v]+=[ \\t\\f\\v]+7/6,[ \\t\\f\\v]+\\(2/3\\)[ \\t\\f\\v]+p[ \\t\\f\\v]+B[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+238\\s*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "\\A\\s*\\s*(PONT)[ \\t\\f\\v]+:[ \\t\\f\\v]+zeta_p\\(2\\)[ \\t\\f\\v]+=[ \\t\\f\\v]+\\(2/3\\)[ \\t\\f\\v]+p[ \\t\\f\\v]+B_\\(p\\-3\\)[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+\\-\\-[ \\t\\f\\v]+14/14[ \\t\\f\\v]+premiers[ \\t\\f\\v]+exacts[ \\t]*\\r?\\n[ \\t]*[ \\t]*\\r?\\n[ \\t]*Exemple[ \\t\\f\\v]+developpe[ \\t\\f\\v]+p[ \\t\\f\\v]+=[ \\t\\f\\v]+11[ \\t\\f\\v]+:[ \\t\\f\\v]+B_8[ \\t\\f\\v]+=[ \\t\\f\\v]+\\-1/30[ \\t\\f\\v]+et[ \\t\\f\\v]+\\(2/3\\)\\*11\\*B_8[ \\t\\f\\v]+mod[ \\t\\f\\v]+121[ \\t\\f\\v]+=[ \\t\\f\\v]+110[ \\t\\f\\v]+\\|[ \\t\\f\\v]+mesure[ \\t\\f\\v]+:[ \\t\\f\\v]+110[ \\t]*\\r?\\n[ \\t]*Les[ \\t\\f\\v]+valeurs[ \\t\\f\\v]+'erratiques'[ \\t\\f\\v]+(?:(?:vues\\ plus\\ haut\\ s'expliquent\\ par\\ des\\ Bernoulli\\ :|de\\ la\\ cellule\\ precedente\\ sont\\ des\\ Bernoulli\\ exacts\\ :))[ \\t]*\\r?\\n[ \\t]*p=11[ \\t\\f\\v]+:[ \\t\\f\\v]+B_8[ \\t\\f\\v]+=[ \\t\\f\\v]+\\-1/30,[ \\t\\f\\v]+\\(2/3\\)[ \\t\\f\\v]+p[ \\t\\f\\v]+B[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+110[ \\t]*\\r?\\n[ \\t]*p=13[ \\t\\f\\v]+:[ \\t\\f\\v]+B_10[ \\t\\f\\v]+=[ \\t\\f\\v]+5/66,[ \\t\\f\\v]+\\(2/3\\)[ \\t\\f\\v]+p[ \\t\\f\\v]+B[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+156[ \\t]*\\r?\\n[ \\t]*p=17[ \\t\\f\\v]+:[ \\t\\f\\v]+B_14[ \\t\\f\\v]+=[ \\t\\f\\v]+7/6,[ \\t\\f\\v]+\\(2/3\\)[ \\t\\f\\v]+p[ \\t\\f\\v]+B[ \\t\\f\\v]+mod[ \\t\\f\\v]+p\\^2[ \\t\\f\\v]+=[ \\t\\f\\v]+238\\s*\\s*\\Z"
+          transform: text
+    - id: c17_text
+      description: "Sortie de la cellule 17, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c19_text
+      description: "Sortie de la cellule 19, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c21_text
+      description: "Sortie de la cellule 21, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c24_fig1
+      description: "Ligne 1 du texte imprimé avec la figure de la cellule 24"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Convergence\\ reelle\\ :\\ ecart\\ a\\ pi\\^2/6\\ =\\ 2\\.52e\\-03\\ a\\ p\\ =\\ 397)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+        rust:
+          cell: 24
+          pattern: "(?m:^(?:<Figure size [^>\\n]*>)*[ \\t]*(Convergence\\ reelle\\ :\\ ecart\\ a\\ pi\\^2/6\\ =\\ 2\\.52e\\-03\\ a\\ p\\ =\\ 397)[ \\t]*(?:<Figure size [^>\\n]*>)*\\r?$)"
+          transform: text
+    - id: c25_text
+      description: "Sortie de la cellule 25, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 25
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 25
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c29_text
+      description: "Sortie de la cellule 29, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 29
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 29
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c31_text
+      description: "Sortie de la cellule 31, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 31
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 31
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c33_text
+      description: "Sortie de la cellule 33, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 33
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 33
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

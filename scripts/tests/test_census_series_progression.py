@@ -20,11 +20,17 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "notebook_tools"))
 
-from census_series_progression import census, last_content_commit, _normalize_renamed_refs  # noqa: E402
+from census_series_progression import (  # noqa: E402
+    census,
+    find_accretion_runs,
+    last_content_commit,
+    _normalize_renamed_refs,
+)
 from subseries_forms import (  # noqa: E402
     FORME_A,
     FORME_B,
     FORME_MIXTE,
+    SUB_SERIES_FORMS,
     escalier_admis,
     forme_de,
 )
@@ -110,6 +116,23 @@ def test_sequenced_accretions_flaguee(repo: Path, reports: dict) -> None:
     assert [a.number for a in alpha.accretion_runs] == ["04"]
     assert alpha.accretion_runs[0].count == 8
     assert alpha.accretion_runs[0].letters == list("abcdefgh")
+
+
+def test_accretions_cinq_lettres_a_la_racine_sont_flaguees() -> None:
+    # Témoin positif : cinq lettres au même numéro à la racine de la
+    # série mesurée, l'alerte reste.
+    paths = ["Alpha/Alpha-03%s.ipynb" % L for L in "abcde"]
+    runs = find_accretion_runs(paths, "Alpha", root="Alpha")
+    assert [a.number for a in runs] == ["03"]
+    assert runs[0].count == 5
+
+
+def test_accretions_descendues_en_sous_dossier_ne_sont_pas_flaguees() -> None:
+    # Témoin négatif : les mêmes cinq lettres dans un sous-dossier
+    # (descente validée) ne rendent plus de séquence d'accrétions ;
+    # le sous-dossier est rendu à part par `census_series`.
+    paths = ["Alpha/Deep/Alpha-03%s.ipynb" % L for L in "abcde"]
+    assert find_accretion_runs(paths, "Alpha", root="Alpha") == []
 
 
 def test_trou_de_numerotation(repo: Path, reports: dict) -> None:
@@ -318,9 +341,10 @@ def test_registre_des_formes_classe_les_sous_series_connues() -> None:
 
 def test_une_sous_serie_inconnue_nest_pas_classee() -> None:
     assert forme_de("Alpha/Deep") is None
-    # Une serie racine qui n'est pas encore classee (les lectures de C1 se
-    # font serie par serie) garde la lecture par defaut et reste signalee.
-    assert forme_de("MyIA.AI.Notebooks/GenAI/FineTuning") is None
+    # Un dossier de premier niveau d'une série racine qui garde la lecture
+    # par defaut et reste signale : ici un portage, qui n'est pas une
+    # sous-série au sens de la doctrine §4ter et n'a donc pas d'entrée.
+    assert forme_de("MyIA.AI.Notebooks/GenAI/AgentFramework") is None
 
 
 def test_registre_des_formes_tranche_du_19_12() -> None:
@@ -334,6 +358,122 @@ def test_registre_des_formes_tranche_du_19_12() -> None:
     assert forme_de("MyIA.AI.Notebooks/Probas/PyMC") == FORME_A
     assert forme_de("MyIA.AI.Notebooks/Probas/Infer") == FORME_A
     assert forme_de("MyIA.AI.Notebooks/IIT/ICT-Series") == FORME_B
+
+
+# Tranche 3 de l'analyse étendue (livrable 1 de #29933, commentaires du 30/12,
+# formes retenues le 31/12) : les séries racines restantes. Clé relative à
+# `MyIA.AI.Notebooks` : forme attendue.
+TRANCHE_3: dict[str, str] = {
+    "GenAI/00-GenAI-Environment": FORME_A,
+    "GenAI/Image": FORME_A,
+    "GenAI/Audio": FORME_A,
+    "GenAI/Video": FORME_A,
+    "GenAI/Texte": FORME_A,
+    "GenAI/SemanticKernel": FORME_A,
+    "GenAI/FineTuning": FORME_A,
+    "GenAI/PostTraining": FORME_A,
+    "GenAI/Vibe-Coding": FORME_A,
+    "GenAI/RAG-et-Memoire-Semantique": FORME_A,
+    "GenAI/Plateformes-Conversationnelles": FORME_A,
+    "GenAI/CaseStudies": FORME_A,
+    "GenAI/Security": FORME_A,
+    "GenAI/3D": FORME_B,
+    "GenAI/FallacyDetection": FORME_B,
+    "GenAI/HumorDetection": FORME_B,
+    "ML/PythonDonnees": FORME_A,
+    "ML/ApprentissageProfond": FORME_A,
+    "ML/Vision": FORME_A,
+    "ML/Vision/Scattering": FORME_A,
+    "ML/AgentsDonnees": FORME_A,
+    "ML/OrchestrationAgents": FORME_A,
+    "ML/ML.Net": FORME_A,
+    "ML/ApprentissageSymbolique": FORME_A,
+    "ML/ApprentissageParRenforcement": FORME_A,
+    "SymbolicAI/Tweety": FORME_A,
+    "SymbolicAI/SMT": FORME_A,
+    "SymbolicAI/SymPy": FORME_A,
+    "SymbolicAI/ArgumentAnalysis": FORME_A,
+    "SymbolicAI/Planners": FORME_A,
+    "SymbolicAI/SemanticWeb": FORME_A,
+    "SymbolicAI/SmartContracts": FORME_A,
+    "QuantConnect/Python": FORME_A,
+    "QuantConnect/research": FORME_B,
+    "QuantConnect/ML-Training-Pipeline": FORME_B,
+    "QuantConnect/Python/research": FORME_B,
+    "Search/Part1-Foundations": FORME_A,
+    "Search/Part2-CSP": FORME_A,
+    "Search/Part3-Cas-pratiques": FORME_A,
+    "Search/Part4-Metaheuristics": FORME_A,
+    "Search/Part5-Frontieres": FORME_B,
+    "SciencesCalcul/Mathematiques": FORME_A,
+    "SciencesCalcul/Physique": FORME_A,
+    "SciencesCalcul/Biologie": FORME_A,
+    "SciencesCalcul/Informatique": FORME_A,
+    "SciencesCalcul/Droit": FORME_A,
+    "SciencesCalcul/Geographie": FORME_A,
+    "cross-series/AgentSystems": FORME_A,
+}
+
+# Dossiers qui ne sont pas des sous-séries au sens de la doctrine §4ter
+# (portage, hub, dossier de travail, conteneur, archive, catalogue, palier de
+# la série mère, projet d'un carnet), et `SymbolicAI/Lean`, hors périmètre.
+SANS_ENTREE_TRANCHE_3 = (
+    "GenAI/AgentFramework",
+    "GenAI/Integrations-DotNet",
+    "GenAI/_research",
+    "ML/DataScienceWithAgents",
+    "SymbolicAI/Clips",
+    "SymbolicAI/_archive",
+    "SymbolicAI/Lean",
+    "QuantConnect/CSharp",
+    "QuantConnect/kelly_lean",
+    "QuantConnect/partner-course-quant-trading",
+    "QuantConnect/projects",
+    "Search/_archive",
+    "cross-series/Evaluation-Livraison",
+    "cross-series/NotionsInteractives",
+    "cross-series/matching-cv",
+    "cross-series/socle-metadata-driven",
+    "CaseStudies/Diagnostic-Medical",
+    "CaseStudies/Planification-Oncologie",
+    "CaseStudies/Reseau-Electrique-Intelligent",
+    "CaseStudies/Audit-Algorithme",
+)
+
+
+def test_registre_des_formes_tranche_du_30_12() -> None:
+    # 48 lectures : 41 sous-domaines, 7 bancs de recherche, aucun cas mixte.
+    assert len(TRANCHE_3) == 48
+    assert sorted(TRANCHE_3.values()).count(FORME_A) == 41
+    assert sorted(TRANCHE_3.values()).count(FORME_B) == 7
+    for cle, forme in TRANCHE_3.items():
+        assert SUB_SERIES_FORMS[cle] == forme
+        assert forme_de("MyIA.AI.Notebooks/" + cle) == forme
+
+
+def test_les_dossiers_sans_entree_de_la_tranche_3_restent_non_classes() -> None:
+    # 19 dossiers « non applicables » et un dossier hors périmètre.
+    assert len(SANS_ENTREE_TRANCHE_3) == 20
+    for cle in SANS_ENTREE_TRANCHE_3:
+        assert cle not in SUB_SERIES_FORMS
+        assert forme_de("MyIA.AI.Notebooks/" + cle) is None
+
+
+def test_la_cle_la_plus_specifique_prime_sur_une_paire_reelle() -> None:
+    # Deux clés réelles de la tranche 3 sont imbriquées et de formes
+    # différentes : le banc de recherche `Python/research` n'hérite pas de la
+    # forme de sa mère `Python`.
+    assert forme_de("MyIA.AI.Notebooks/QuantConnect/Python/research") == FORME_B
+    assert forme_de("MyIA.AI.Notebooks/QuantConnect/Python") == FORME_A
+    assert forme_de("MyIA.AI.Notebooks/QuantConnect/research") == FORME_B
+
+
+def test_toute_cle_du_registre_nomme_un_dossier_du_depot() -> None:
+    # Une clé dont le dossier a été renommé ou déplacé ne répond plus jamais :
+    # c'est une entrée morte (cas de `GameTheory-17-MultiAgent-RL`, #33166).
+    racine = Path(__file__).resolve().parents[2] / "MyIA.AI.Notebooks"
+    mortes = [cle for cle in SUB_SERIES_FORMS if not (racine / cle).is_dir()]
+    assert mortes == []
 
 
 def test_la_cle_de_la_sous_serie_renommee_est_retiree() -> None:

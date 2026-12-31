@@ -97,7 +97,8 @@ def test_counter_increments_on_build_verified_replace(tmp_path, monkeypatch):
     made real progress that iterations/attempts cannot see)."""
     tt, sorry_line = _make_tactic_tools(tmp_path)
     # Mock the Lean build to report success (no lake build needed).
-    monkeypatch.setattr(tt, "_build_check_or_revert", lambda content, tag: None)
+    monkeypatch.setattr(tt, "_build_check_or_revert",
+                        lambda content, tag, **_kwargs: None)
 
     out = json.loads(tt.file_replace_lines(
         start=sorry_line, end=sorry_line,
@@ -120,7 +121,7 @@ def test_counter_unchanged_on_build_failure_replace(tmp_path, monkeypatch):
     # _build_check_or_revert does on compile error before reverting).
     monkeypatch.setattr(
         tt, "_build_check_or_revert",
-        lambda content, tag: {"error": "compile failed: unknown identifier"},
+        lambda content, tag, **_kwargs: {"error": "compile failed: unknown identifier"},
     )
     before = tt._structural_edits_verified
     out = json.loads(tt.file_replace_lines(
@@ -160,7 +161,10 @@ def test_counter_increments_on_build_verified_insert(tmp_path, monkeypatch):
     counter too — inserting a helper lemma that compiles is structural
     progress (the canonical decomposition move)."""
     tt, sorry_line = _make_tactic_tools(tmp_path)
-    monkeypatch.setattr(tt, "_build_check_or_revert", lambda content, tag: None)
+    # ``**_kwargs`` : file_insert_lines passe aussi ``parsed_errors_sink``
+    # (#1453, passe 37) ; un lambda a deux parametres leverait un TypeError.
+    monkeypatch.setattr(tt, "_build_check_or_revert",
+                        lambda content, tag, **_kwargs: None)
 
     out = json.loads(tt.file_insert_lines(
         after_line=2,  # insert right after `namespace TestSpace`
@@ -180,7 +184,7 @@ def test_counter_unchanged_on_build_failure_insert(tmp_path, monkeypatch):
     tt, sorry_line = _make_tactic_tools(tmp_path)
     monkeypatch.setattr(
         tt, "_build_check_or_revert",
-        lambda content, tag: {"error": "compile failed: unknown identifier"},
+        lambda content, tag, **_kwargs: {"error": "compile failed: unknown identifier"},
     )
     before = tt._structural_edits_verified
     out = json.loads(tt.file_insert_lines(
@@ -203,7 +207,8 @@ def test_counter_accumulates_across_verified_edits(tmp_path, monkeypatch):
     forensic rank a run that decomposed a goal into 3 sub-sorries above
     one that made a single edit."""
     tt, sorry_line = _make_tactic_tools(tmp_path)
-    monkeypatch.setattr(tt, "_build_check_or_revert", lambda content, tag: None)
+    monkeypatch.setattr(tt, "_build_check_or_revert",
+                        lambda content, tag, **_kwargs: None)
 
     # First verified structural edit (replace the sorry).
     out1 = json.loads(tt.file_replace_lines(

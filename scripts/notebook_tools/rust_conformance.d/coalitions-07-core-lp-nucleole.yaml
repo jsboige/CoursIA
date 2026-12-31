@@ -172,17 +172,17 @@
           cell: 46
           pattern: "(?s)^(.*)"
           transform: "text"
-    - id: cellule_52
-      description: "Cellule 52 : sortie textuelle complète identique"
+    - id: cellule_55
+      description: "Cellule 55 : sortie textuelle complète identique"
       tolerance: 0
       reference: python
       sides:
         python:
-          cell: 53
+          cell: 56
           pattern: "(?s)^(.*)"
           transform: "text"
         rust:
-          cell: 52
+          cell: 55
           pattern: "(?s)^(.*)"
           transform: "text"
     - id: banniere

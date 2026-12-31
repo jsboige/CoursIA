@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-ai-01:CoursIA
+python_sha: dc9baf7d4e75a6f5f7506d575d4017786a9a7b9f
+csharp_sha: 1171123ca4cfe1840226dc4997242febc536ca5f
+content_python_sha: f1637063e994835ca1773404159a9acebc41b8cbabb62520eaedf9fccf610f97
+content_csharp_sha: b63c4f3ece368b043709b6de4f4aa608e8307329a92eb24a91190b98a7823179
+reason: 'Lecture des deux carnets sur l''arbre fusionné avec main : le côté C# a changé
+  par #35702 (relecture de prose des deux jumeaux) ; le côté Python porte en plus
+  la note de version de Tweety de la section 5.2a. Aucun code ni aucune sortie ne
+  diffère.'
+audit_kind: manual

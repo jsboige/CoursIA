@@ -553,7 +553,7 @@ d'un notebook principal à un nouveau cas. Quelques exemples représentatifs :
 [ICT-15c-MetaProxyObstruction-Python](ICT-Series/ICT-11-Capstone-PhiFK/ICT-15c-MetaProxyObstruction-Python.ipynb) (obstructions adversariales au verdict
 de convergence — exploration des faux-positifs quand le triplet co-varie par construction),
 [ICT-13b-Grokking-CompressionProgress-Python](ICT-Series/ICT-13b-Grokking-CompressionProgress-Python.ipynb) (grokking comme
-cas d'application de l'instrumentation ε-machine d'ICT-17 à la compression post-généralisation tardive, Power
+cas d'application de l'instrumentation ε-machine d'ICT-13 à la compression post-généralisation tardive, Power
 et al. 2022), et [ICT-Argumentation-BeliefTrajectories-Python](ICT-Series/ICT-Argumentation-BeliefTrajectories-Python.ipynb)
 (Phase B du zoo ICT — application de l'instrumentation Φ-trajectoires d'ICT-1 aux trajectoires de croyances
 Argumentum 5 classes, banc T2 multilingue). La **liste complète** de ces raffinements (qui s'enrichit à
@@ -636,7 +636,7 @@ Voir la licence du repository principal.
 
 <!-- CATALOG-STATUS
 series: IIT
-pedagogical_count: 190
-breakdown: ICT-Series=174, root=16
-maturity: BETA=186, ALPHA=2, DRAFT=2
+pedagogical_count: 211
+breakdown: ICT-Series=195, root=16
+maturity: BETA=207, ALPHA=2, DRAFT=2
 -->

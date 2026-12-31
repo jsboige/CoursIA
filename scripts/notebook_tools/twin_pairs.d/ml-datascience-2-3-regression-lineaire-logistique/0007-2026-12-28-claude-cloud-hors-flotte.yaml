@@ -1,0 +1,12 @@
+date: '2026-12-28'
+by: claude-cloud:hors-flotte
+python_sha: 69d5449a04e43e20904d039a5baf57d8151e16d8
+csharp_sha: 746bc69014623a01494adf7ac73c062545ce1fa0
+content_python_sha: 8befe7abbb2717792ae0899c5b19af4881af49b930aa418c96f37acd1378dd7b
+content_csharp_sha: 1c3eff736cd1c52cd4ab39921cbe2b27302552beaa23b7e21c99fb9b5cbefb25
+rust_sha: ba7b4295ffa07a6e62b08e3e2b2c0cfe2707a697
+content_rust_sha: 71cd23a75fdea95046fa5b564a9befc18bd678c126e950174b2045150408fafd
+reason: PythonNetLoader exige statsmodels et sklearn (MLC-03) et python3 est essaye
+  dans le PATH (ChoixSocial-06b) ; re-execution complete cote CSharp, jumeaux Python
+  et Rust non modifies
+audit_kind: manual

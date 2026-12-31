@@ -1,0 +1,14 @@
+date: '2026-12-28'
+by: myia-po-2025:CoursIA
+python_sha: e2e5e8cecf90eb8fb338d06ddfa901a114dc0236
+csharp_sha: fd7ab572aa4b9e1d6fd2dba9e24ad54dbcafb1ce
+content_python_sha: 1ab63bdaa74306fe2d45cbcccfd1ef12b4fd2422c206efbc281a1b042e2f77c2
+content_csharp_sha: 726bd5c096d6e7f2b6196e2a429d2d358f04ff467c917c72bb7f11deac274c02
+reason: 'Relecture des deux cotes apres execution reelle du jumeau C# (noyau .net-csharp,
+  13 cellules de code, 0 erreur) : le jumeau reproduit cellule pour cellule la source
+  Python (40 cellules dont 13 de code des deux cotes), ses 50 assertions Parite controlent
+  les valeurs affichees par la source, et la comparaison de sortie ligne a ligne retrouve
+  chaque ligne de la source dans le jumeau ; les ecarts connus (MathNet.Numerics 5.0.0
+  pour eigvalsh, generateur PCG64 rejoue dans le carnet, figure en SVG inline au lieu
+  de PNG) sont consignes dans known_differences.'
+audit_kind: manual

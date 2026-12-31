@@ -1,0 +1,22 @@
+date: '2026-12-28'
+by: myia-po-2027:CoursIA
+python_sha: 4bf62d5cf5d11ee64bcee9137ce7f14af02cd9a6
+csharp_sha: 09ad14861a467e3945c2991705f10a8c1aa7071b
+content_python_sha: c1afb407ef946adcb544e0b6d1ab1557e40aae163f91283c9bc383e6fc2d955b
+content_csharp_sha: 070b30950a62d5fd73b058574153679c42d05baaf2ed5775baf5912a656e3b5f
+rust_sha: 14ed3ddb7b44e402ce360f15b01ca070453d99bb
+content_rust_sha: 45983db9cc265b710f970f41b8908023a9704f4f8eabeb05b03cdb16b12e45ee
+reason: 'Troisieme cote ajoutee a la paire (#32245 (station 2)) : Search-05d-TSP-Solveurs-Exacts-Rust.ipynb,
+  kernel evcxr, 35 cellules, 12 de code, execute de bout en bout (0 erreur). PORTAGE
+  RUST (page 8 de la station 2, #32245) : ajout du troisieme cote Search-05d-TSP-Solveurs-Exacts-Rust,
+  kernel evcxr, execute de bout en bout (35 cellules, 12 de code, 0 erreur). Memes
+  grandeurs deterministes que le jumeau Python (enfants PMX du controle, 2 520 circuits,
+  41,81, optima 28,73 / 31,66 / 36,99, bornes 67,64 / 95,59 / 101,83, genes retenus
+  2 / 4 / 6 / 7, positions changees par operateur). ECARTS DECLARES : la crate et
+  PyGAD ne puisent pas dans le meme generateur (distances trouvees, generation d''atteinte
+  et moyennes de population differentes) ; compte d''evaluations different (29 800
+  contre 30 100) ; elitisme et remplacement de la population differents ; operateurs
+  de permutation ecrits dans le carnet et branches par les traits publics Crossover
+  et Mutate Cote Python : seul le lien `jumeau Rust` de la navigation est ajoute (markdown
+  seul, 0 cellule de code, 0 sortie, 0 execution_count). Cote C# inchange.'
+audit_kind: measured

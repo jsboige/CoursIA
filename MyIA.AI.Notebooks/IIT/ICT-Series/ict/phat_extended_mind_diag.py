@@ -36,7 +36,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ict.extended_mind_store import ExtendedAgent, FactWorld, _run_arm
+from .extended_mind_store import ExtendedAgent, FactWorld, _run_arm
 
 __all__ = ["NoPinOtto", "otto_arm_metrics", "run_diag", "PREREG_REF"]
 

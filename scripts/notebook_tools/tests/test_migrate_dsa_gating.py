@@ -97,6 +97,22 @@ def test_gh_absent_rend_none(monkeypatch):
     assert migration.report_gating(CONCERNED) is None
 
 
+def test_sortie_gh_tronquee_rend_none(monkeypatch, capsys):
+    """Sortie gh illisible (JSONDecodeError) : mesure impossible, jamais un
+    dict vide qui ferait passer un fichier tenu pour libre."""
+
+    def run(argv, **kwargs):
+        assert argv[0] == "gh"
+        return SimpleNamespace(
+            returncode=0, stdout='[{"number": 301, "files": [{"path": "MyIA.AI.N',
+            stderr="")
+
+    monkeypatch.setattr(migration, "subprocess", SimpleNamespace(run=run))
+
+    assert migration.report_gating(CONCERNED) is None
+    assert "JSONDecodeError" in capsys.readouterr().out
+
+
 def test_liste_tronquee_rend_none(monkeypatch, capsys):
     """Atteindre la limite est une mesure PARTIELLE : elle se refuse, elle ne se tait pas."""
     monkeypatch.setattr(migration, "GH_PR_LIST_LIMIT", 2)
@@ -501,7 +517,7 @@ def test_est_archive_reconnait_le_dossier():
 def test_carnet_archive_ne_declenche_pas_le_fail_closed(monkeypatch):
     """Le carnet archive suit le dossier sans changer de nom, et sans erreur."""
     arch = f"{migration.HUB_OLD}/03-Deep-Learning/_archive/3.9f-Pruning.ipynb"
-    vivant = f"{migration.HUB_OLD}/03-Deep-Learning/3.9e-Compression-SOTA.ipynb"
+    vivant = f"{migration.HUB_OLD}/03-Deep-Learning/DL-09e-Compression-SOTA-Python.ipynb"
     monkeypatch.setattr(migration, "git", _fake_git(files_old=[arch, vivant]))
 
     plan, errors = migration.build_plan()
@@ -511,6 +527,38 @@ def test_carnet_archive_ne_declenche_pas_le_fail_closed(monkeypatch):
     assert deplaces[arch] == f"{migration.HUB_NEW}/03-Apprentissage-Profond/_archive/3.9f-Pruning.ipynb"
     # temoin positif : le carnet vivant, lui, est bien renomme par la table
     assert deplaces[vivant].endswith("DL-09e-Compression-SOTA-Python.ipynb")
+
+
+# --- #32046 : les cibles de 02-ML-Cours suivent #27170, jamais MLPy- --------
+#
+# #27170 renomme la serie en MLC-<NN><lettre>-<Titre>-<Noyau>. Les tranches
+# laissent l'organe de renommage reecrire les CLES de NOTEBOOK_MAP (une cle
+# suit le nom reel), mais pas les CIBLES : tant qu'une cible etait MLPy-,
+# un --apply proposerait un second renommage de la serie, defaisant #27170.
+# Le fix aligne les 39 cibles sur les noms MLC de #27170 : identite pour les
+# 27 entrees deja clees MLC-*, nom MLC de la PR #34989 pour les 12 encore
+# clees 2.N-* (la fusion de #34989 reecrit leurs cles, et les 39 deviennent
+# alors des identites). Ce temoin garde l'invariant, sans dependre de l'etat
+# de #34989 : aucune cible 02-ML-Cours ne porte MLPy-, et toute cible qui
+# differe de sa cle provient d'une cle historique 2.*.
+
+
+def test_cibles_02_ml_cours_suivent_27170_pas_mlpy():
+    entrees = {k: v for k, v in migration.NOTEBOOK_MAP.items()
+               if k.startswith("02-ML-Cours/")}
+    assert len(entrees) == 39, "la serie compte 39 entrees dans la table"
+    for cle, cible in entrees.items():
+        base_cle, base_cible = cle.rsplit("/", 1)[1], cible.rsplit("/", 1)[1]
+        assert cible.startswith("02-ML-Cours/"), f"sous-repertoire deplace : {cle}"
+        assert base_cible.startswith("MLC-"), (
+            f"cible hors #27170 : {cle} -> {cible}")
+        assert base_cible == base_cle or base_cle.startswith("2."), (
+            f"renommage en desaccord avec #27170 : {cle} -> {cible}")
+    # le cas special 08d : la cible ne porte pas le segment parasite `Lean-`
+    # de l'ancienne forme MLPy-08d-Lean-Novikoff-Convergence-Lean.
+    assert migration.NOTEBOOK_MAP[
+        "02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb"] == \
+        "02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb"
 
 
 def test_balayage_ne_reecrit_pas_un_dossier_archive(monkeypatch):

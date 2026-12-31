@@ -399,7 +399,7 @@ def test_watch_areas_derivation_parent():
     # prosody_lab relu via ancres __file__,
     # arete #25360 setup_wsl_lean4.sh, arete #26269 carnet ChoixSocial 08,
     # arete #29742 argumentation_lib d'ArgumentAnalysis,
-    # arete #33637 setup_wsl_python.sh).
+    # arete #33637 setup_wsl_python.sh, arete #35385 outils Tweety).
     assert mod.watch_areas("scripts/tests") == (
         "scripts/", "docs/reference/arxiv_attributions_registry.yaml",
         "MyIA.AI.Notebooks/GenAI/Audio/04-Applications/v4/prosody_lab/",
@@ -408,7 +408,8 @@ def test_watch_areas_derivation_parent():
         "MyIA.AI.Notebooks/GameTheory/SocialChoice/"
         "ChoixSocial-08-Kemeny-RankedPairs-Dodgson-Python.ipynb",
         "MyIA.AI.Notebooks/SymbolicAI/ArgumentAnalysis/",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/scripts/setup_wsl_python.sh")
+        "MyIA.AI.Notebooks/SymbolicAI/Lean/scripts/setup_wsl_python.sh",
+        "MyIA.AI.Notebooks/SymbolicAI/Tweety/scripts/")
 
 
 def test_watch_areas_overrides():

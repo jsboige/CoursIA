@@ -1,0 +1,11 @@
+date: '2026-12-30'
+by: myia-po-2024:CoursIA-2
+python_sha: c86aa4bad0df18550d6ce0969875034993d2628c
+csharp_sha: a0208ea0ba9b6301cca993ba053a59960515f70d
+content_python_sha: ef0b285591057b4a61e5c99220d3c6d162fdf4c358d78a4152a6f4aeb1986985
+content_csharp_sha: 67078cf99667858275f0da7f0849f4244e98ddcda7d54f0ffa455ebc7b84315a
+rust_sha: e0d3200c7fd9d3c1e0b76638f0f26fc3180a84eb
+content_rust_sha: 3954cb4308dd5113094a5e4ff5d1fc43c51f45f410f697c7e9c5c4e7280722a6
+reason: 'tranche 2 #35374 : section 4 C/CZ, dictionnaire et frontière, lockstep Python
+  + C# (frontière 134/133 octets selon la plateforme), Rust inchangé'
+audit_kind: manual

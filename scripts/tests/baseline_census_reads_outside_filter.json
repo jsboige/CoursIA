@@ -372,11 +372,6 @@
       "resolution": "racine"
     },
     {
-      "test": "scripts/notebook_tools/tests/test_gametheory_taxonomy.py",
-      "path": "docs/curriculum/taxonomy/gametheory.json",
-      "resolution": "racine"
-    },
-    {
       "test": "scripts/notebook_tools/tests/test_generate_catalog.py",
       "path": "docs/curriculum/qualification/manifest.json",
       "resolution": "racine"
@@ -389,11 +384,6 @@
     {
       "test": "scripts/notebook_tools/tests/test_generate_health_dashboard.py",
       "path": "docs/archive/reference/HEALTH_DASHBOARD.md",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/notebook_tools/tests/test_iit_taxonomy.py",
-      "path": "docs/curriculum/taxonomy/iit.json",
       "resolution": "racine"
     },
     {
@@ -444,16 +434,6 @@
     {
       "test": "scripts/notebook_tools/tests/test_notebook_tools.py",
       "path": "MyIA.AI.Notebooks/Sudoku/Sudoku-01-Backtracking-CSharp.ipynb",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/notebook_tools/tests/test_planners_taxonomy.py",
-      "path": "docs/curriculum/taxonomy/planners.json",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/notebook_tools/tests/test_probas_taxonomy.py",
-      "path": "docs/curriculum/taxonomy/probas.json",
       "resolution": "racine"
     },
     {
@@ -674,11 +654,6 @@
     {
       "test": "scripts/notebook_tools/tests/test_scrub_papermill_paths.py",
       "path": "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/00-Foundations/SC-01-Setup-Foundry-Python.ipynb",
-      "resolution": "racine"
-    },
-    {
-      "test": "scripts/notebook_tools/tests/test_search_taxonomy.py",
-      "path": "docs/curriculum/taxonomy/search.json",
       "resolution": "racine"
     },
     {
@@ -1422,33 +1397,43 @@
       "resolution": "racine"
     },
     {
-      "test": "scripts/tests/test_twin_parity_drift.py",
-      "path": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-CSharp.ipynb",
+      "test": "scripts/tests/test_tapis_hors_marqueur.py",
+      "path": "MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-15-Graphes-Maillage-Python.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_tapis_renommages_perimetre.py",
+      "path": "MyIA.AI.Notebooks/GameTheory/GameTheory-11g-Microstructure-Ordres-Informes-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/tests/test_twin_parity_drift.py",
-      "path": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-CSharp.ipynb",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/tests/test_twin_parity_drift.py",
+      "path": "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/tests/test_twin_parity_pair.py",
-      "path": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-CSharp.ipynb",
+      "path": "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-CSharp.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/tests/test_twin_parity_pair.py",
-      "path": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-Python.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/tests/test_twin_parity_verify_sha.py",
-      "path": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-CSharp.ipynb",
+      "path": "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-CSharp.ipynb",
       "resolution": "racine"
     },
     {
       "test": "scripts/tests/test_twin_parity_verify_sha.py",
-      "path": "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.4d-Fourier-Features-Biais-Spectral-Python.ipynb",
+      "path": "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-04d-Fourier-Features-Biais-Spectral-Python.ipynb",
       "resolution": "racine"
     },
     {
@@ -1544,6 +1529,26 @@
     {
       "test": "scripts/tests/test_catalog_cron_workflow.py",
       "path": "docs/curriculum/manifeste-dependances.json",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_rename_notebooks.py",
+      "path": "docker-configurations/notebook-runner/requirements-learning.lock.txt",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_rename_notebooks.py",
+      "path": "docker-configurations/notebook-runner/requirements-learning.txt",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_rename_notebooks.py",
+      "path": "docs/curriculum/manifeste-dependances.json",
+      "resolution": "racine"
+    },
+    {
+      "test": "scripts/notebook_tools/tests/test_rename_notebooks.py",
+      "path": "docs/curriculum/manifeste-dependances.md",
       "resolution": "racine"
     }
   ]

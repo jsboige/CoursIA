@@ -90,7 +90,10 @@ def test_le_module_n_importe_que_la_bibliotheque_standard():
             racines.update(a.name.split(".")[0] for a in noeud.names)
         elif isinstance(noeud, ast.ImportFrom):
             racines.add((noeud.module or "").split(".")[0])
-    assert racines <= {"__future__", "io", "re", "tokenize"}, racines
+    # ``difflib`` est venue avec l'identification des CELLULES AJOUTEES
+    # (``added_cells``) : c'est de la bibliotheque standard, sans porte sur
+    # le monde exterieur (elle n'ouvre ni fichier ni reseau).
+    assert racines <= {"__future__", "difflib", "io", "re", "tokenize"}, racines
 
 
 def test_le_module_ne_lit_pas_d_horloge():

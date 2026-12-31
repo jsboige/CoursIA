@@ -136,11 +136,11 @@ Statistiques QC des mêmes backtests. Le Sharpe QC déduit un taux sans risque, 
 |---|---|---|---|---|---|---|---|---|---|
 | `strategy` | `legacy` | 0,269 | 6,15 % | 10,4 % | 0,93 % | 883 | 900 sur 1007 | 6,9 à 11,2 % | `0fe91b5e` |
 | `garch` | `legacy` | 0,269 | 6,15 % | 10,4 % | 0,93 % | 883 | 900 sur 1007 | 6,9 à 11,2 % | `75e63d1b` |
-| `strategy` | `corrected` | 0,312 | 6,57 % | 10,4 % | 1,31 % | 895 | 889 sur 1007 | 6,9 à 11,2 % | `155fe50c` |
-| `garch` | `corrected` | 0,311 | 6,60 % | 10,4 % | 1,31 % | 889 | 910 sur 1007 | 6,9 à 11,4 % | `473e5c35` |
+| `strategy` | `corrected` | 0,314 | 6,63 % | 10,4 % | 1,33 % | 906 | 894 sur 1007 | 6,9 à 11,4 % | celui du corps de la PR |
+| `garch` | `corrected` | 0,315 | 6,65 % | 10,4 % | 1,34 % | 893 | 909 sur 1007 | 6,9 à 11,6 % | `6d81766c` |
 | `flat` | sans effet | 0,349 | 7,15 % | 10,4 % | 1,74 % | 860 | 1007 sur 1007 | 6,9 à 12,4 % | `a745afb2` |
 | `portfolio` | `legacy` | 0,311 | 6,07 % | 7,6 % | 1,26 % | 1111 | 202 sur 1007 | 5,2 à 8,1 % | `af4afe34` |
-| `portfolio` | `corrected` | 0,232 | 5,29 % | 6,8 % | 0,65 % | 1100 | 119 sur 1007 | 4,7 à 6,8 % | `6d7489ed` |
+| `portfolio` | `corrected` | 0,227 | 5,28 % | 6,5 % | 0,62 % | 1093 | 129 sur 1007 | 4,9 à 7,0 % | `24e27c76` |
 
 En mode `portfolio`, « au plafond » veut dire que l'exposition totale est bloquée à 1.
 
@@ -149,15 +149,15 @@ Chaque prévision est aussi comparée à la variance moyenne des cinq rendements
 | Calcul | GARCH prévue / observée | HAR prévue / observée | HAR dépasse GARCH |
 |---|---|---|---|
 | `legacy` | 1,044 | 0,124 | 0,0 % |
-| `corrected` | 1,001 | 0,945 | 62,3 % |
+| `corrected` | 0,989 | 0,945 | 58,0 % |
 
 **Lecture.**
 
 - **`legacy` est bien le code d'origine.** Le `main.py` d'avant #34669, relancé le même jour (projet 41623643, `19cdcf4f`), donne les mêmes statistiques que la première ligne. L'écart avec les 884 ordres et le CAGR de 6,148 % mesurés en novembre tient donc à la date d'exécution, pas à ce changement.
 - **L'« ensemble » publié était GARCH seul.** Les deux premières lignes sont identiques, et HAR n'a dépassé GARCH dans aucune des 1686 comparaisons.
-- **Corrigée, HAR entre dans le maximum et ne change presque rien** : Sharpe 0,312 avec elle, 0,311 sans elle. Le plafond fixe toujours 889 poids sur 1007.
-- **Le poids fixe fait un peu mieux que la stratégie en point** : Sharpe 0,349 contre 0,312, avec la même pire baisse de 10,4 %. Cette faible baisse s'obtient donc sans aucune prévision de volatilité.
-- **La cible de 8 % n'agit que si elle porte sur le portefeuille.** En mode `portfolio`, la pire baisse descend à 6,8 % et la volatilité de l'année la plus agitée passe de 11,2 % à 6,3 % (2020). La volatilité reste sous 8 % chaque année, en partie par construction : la cible est divisée par deux en régime baissier et l'exposition est plafonnée à 1. Le Sharpe est plus bas (0,232).
+- **Corrigée, HAR entre dans le maximum et ne change presque rien** : Sharpe 0,314 avec elle, 0,315 sans elle. L'ordre des deux s'inverse, mais l'écart de 0,001 ne veut rien dire sur un seul backtest. Le plafond fixe toujours 894 poids sur 1007.
+- **Le poids fixe fait un peu mieux que la stratégie en point** : Sharpe 0,349 contre 0,314, avec la même pire baisse de 10,4 %. Cette faible baisse s'obtient donc sans aucune prévision de volatilité.
+- **La cible de 8 % n'agit que si elle porte sur le portefeuille.** En mode `portfolio`, la pire baisse descend à 6,5 % et la volatilité de l'année la plus agitée passe de 11,2 % à 6,4 % (2020). La volatilité reste sous 8 % chaque année, en partie par construction : la cible est divisée par deux en régime baissier et l'exposition est plafonnée à 1. Le Sharpe est plus bas (0,227).
 - **Limite.** Chaque ligne est un seul backtest, sur une seule période ; aucun test de significativité n'a été fait sur ces écarts. L'année 2018 est passée en liquidités dans tous les modes.
 
 Une prédiction écrite avant ces backtests est réfutée : le mode `portfolio` corrigé devait tenir la volatilité plus près de 8 % que la stratégie, année par année. Son écart moyen à 8 % est de 1,82 point, contre 1,05 point pour la stratégie d'origine, parce qu'il reste nettement au-dessous de la cible.

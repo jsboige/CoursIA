@@ -1,7 +1,7 @@
 # Parcours d'apprentissage CoursIA
 
 Sept parcours narratifs — objectif, public, durée et sortie concrète — sont
-livrés par l'équipe `docs/curriculum/`, rejoints par quatre **parcours verticaux**
+livrés par l'équipe `docs/curriculum/`, rejoints par cinq **parcours verticaux**
 organisés par métier (section suivante). Cinq autres pages listent les notebooks
 par domaine thématique ; ce sont des **vues du catalogue**, pas des parcours
 d'apprentissage, et elles sont régénérées chaque jour par `catalog-cron.yml`.
@@ -77,7 +77,7 @@ faire partie, et il faut savoir où ils se traitent :
   conduire des ablations et des entraînements mesurés, c'est exactement l'aller-retour
   que cet EPIC organise.
 - **Lire ces parcours sur le site.** Les pages de `docs/curriculum/` rendues sur
-  `jsboige.github.io/CoursIA` sont listées dans [`_quarto.yml`](_quarto.yml). Les quatre
+  `jsboige.github.io/CoursIA` sont listées dans [`_quarto.yml`](_quarto.yml). Les cinq
   manifestes verticaux n'y figurent **pas encore** : ils sont lisibles dans le dépôt, pas
   sur le site. Leur rendu — navigation, mise en page des parcours, affichage des carnets —
   relève de l'EPIC [#10921 — Site GitHub Pages](https://github.com/jsboige/CoursIA/issues/10921),

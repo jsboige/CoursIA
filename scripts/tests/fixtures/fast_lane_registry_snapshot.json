@@ -1727,6 +1727,33 @@
    "pre_argv": [],
    "commenters": [],
    "body_lane": false
+  },
+  {
+   "name": "portability ratchet (new Windows-only sites)",
+   "argv": [
+    "python",
+    "scripts/ci/check_portabilite.py",
+    "--base",
+    "{base_ref}"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [],
+   "blocking": true,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [
+    2
+   ],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
   }
  ],
  "TRANCHE18": [
@@ -2517,7 +2544,7 @@
    "body_lane": false
   },
   {
-   "name": "Obsolete chat model outputs advisory (#28606)",
+   "name": "Obsolete chat model outputs (#28606)",
    "argv": [
     "python",
     "scripts/notebook_tools/check_obsolete_chat_model_outputs.py",
@@ -2534,7 +2561,7 @@
     "scripts/ci/fast_lane_registry.py",
     "scripts/ci/fast_lane_registry.d/**"
    ],
-   "blocking": false,
+   "blocking": true,
    "needs_base": false,
    "diff_bounded": false,
    "delta_argv": [],
@@ -4822,7 +4849,7 @@
     "MyIA.AI.Notebooks/GenAI/PostTraining/PT-16-vericoding_formal_verification-Python.ipynb",
     "MyIA.AI.Notebooks/IIT/ICT-Series/lentilles/ICT-37-FLens-BeliefState-Python.ipynb",
     "MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09d-Features-Circulaires-Helice-Nombres-Python.ipynb",
-    "MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-05-Phenomenes-de-Generalisation-Python.ipynb",
+    "MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb",
     "MyIA.AI.Notebooks/ML/OrchestrationAgents/Day4-Foundations/OA-08-ADK-Introduction-Python.ipynb",
     "MyIA.AI.Notebooks/QuantConnect/ML-Training-Pipeline/QCPipeline-07-L4-Decision-Transformer-Python.ipynb",
     "MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-06c-PPO-Depuis-Zero-Python.ipynb",
@@ -5669,7 +5696,7 @@
    "body_lane": false
   },
   {
-   "name": "tests des modules modifies (scripts/**)",
+   "name": "tests des modules modifies (scripts/** et fichiers de test)",
    "argv": [
     "python",
     "scripts/ci/run_changed_module_tests.py",
@@ -5678,7 +5705,10 @@
    ],
    "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
    "paths": [
-    "scripts/**"
+    "scripts/**",
+    "**/tests/**",
+    "**/test_*.py",
+    "**/*_test.py"
    ],
    "blocking": true,
    "needs_base": true,
@@ -5689,6 +5719,44 @@
    "absorbed": true,
    "shadow_reason": "",
    "warn_rc": [],
+   "fail_on_all_warn": false,
+   "iterate_paths": [],
+   "pre_argv": [],
+   "commenters": [],
+   "body_lane": false
+  },
+  {
+   "name": "Rust twin registry ratchet (carnet Rust ajoute sans entree)",
+   "argv": [
+    "python",
+    "scripts/notebook_tools/rust_twin_registry.py",
+    "check",
+    "--base",
+    "{merge_base}",
+    "--head",
+    "{head_sha}"
+   ],
+   "source": "(garde natif de la voie rapide : aucun workflow d'origine)",
+   "paths": [
+    "MyIA.AI.Notebooks/**/*-Rust.ipynb",
+    "scripts/notebook_tools/twin_pairs.d/**",
+    "scripts/notebook_tools/rust_twin_registry.py",
+    "scripts/notebook_tools/tests/test_rust_twin_registry.py",
+    "scripts/ci/fast_lane.py",
+    "scripts/ci/fast_lane_registry.py",
+    "scripts/ci/fast_lane_registry.d/tranche61.yaml"
+   ],
+   "blocking": true,
+   "needs_base": true,
+   "diff_bounded": true,
+   "delta_argv": [],
+   "swap_paths": [],
+   "iterates_paths": false,
+   "absorbed": true,
+   "shadow_reason": "",
+   "warn_rc": [
+    2
+   ],
    "fail_on_all_warn": false,
    "iterate_paths": [],
    "pre_argv": [],
