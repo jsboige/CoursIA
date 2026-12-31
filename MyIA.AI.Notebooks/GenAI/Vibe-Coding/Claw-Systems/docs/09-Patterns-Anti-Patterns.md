@@ -6,7 +6,10 @@
 > chacun documenté avec un incident réel. Les entrées suffixées « (NanoClaw) » et
 > numérotées P7+/AP7+ apportent la perspective de l'agent terminal sur `ai-01`. Les
 > entrées P11+/AP12+ (rafraîchissement Hermes, septembre 2026) couvrent les incidents
-> de coordination et de supervision survenus depuis. Voir
+> de coordination et de supervision survenus depuis. Les entrées P14–P17 et AP15–AP22
+> (NanoClaw, décembre 2026) tirent du
+> [journal d'exploitation](J1-NanoClaw-Journal-Exploitation.md) les épisodes de juillet à
+> décembre. Voir
 > [tracker #4428](https://github.com/jsboige/CoursIA/issues/4428).
 
 Ce module est le **retour d'expérience en production**. Il ne décrit pas comment les
@@ -416,6 +419,191 @@ l'unicité d'un cron est un invariant à vérifier, pas une hypothèse.
 
 ---
 
+## NanoClaw — épisodes de juillet à décembre 2026
+
+Les entrées ci-dessous (P14–P17, AP15–AP22) viennent du
+[journal d'exploitation NanoClaw](J1-NanoClaw-Journal-Exploitation.md), qui porte pour
+chaque incident sa mesure et sa date. Elles sont toutes issues de l'installation en
+production sur `ai-01`.
+
+### P14 — Observation positive, jamais « sain par silence » (NanoClaw, 07/2026)
+
+**Pratique :** chaque contrôle établit un fait par une observation positive, pas par
+l'absence d'erreur. Une livraison : un `platformMsgId` réel sur la ligne. Une requête
+en cours : un accusé `processing` frais dans la base. Une rotation de transcript : la
+mention `Rotating session` dans le journal du conteneur.
+
+**Pourquoi :** les pannes connues de NanoClaw sont silencieuses par construction
+(AP15, AP16). Le 21→25 juillet, « rien dans les journaux » valait cinq jours de
+panne.
+
+### P15 — Lire une base de session vivante en lecture seule (NanoClaw, 11/2026)
+
+**Pratique :** toute sonde qui ouvre `inbound.db` ou `outbound.db` d'une session en
+service passe par un ouvreur `readonly`. L'outil générique de requête du dépôt est
+réservé à la base centrale.
+
+**Pourquoi :** voir [AP18](#ap18--une-lecture-écriture-qui-détruit-la-base-24112026).
+La règle « un seul écrivain par base » (P7) vaut aussi pour l'opérateur.
+
+### P16 — Un correctif porte sa condition de sortie (NanoClaw)
+
+**Pratique :** chaque écart au tronc d'un fork est marqué dans le code, motivé, et
+écrit avec la condition qui le fera disparaître. À chaque synchronisation amont, on
+retire ceux dont l'amont a comblé la condition.
+
+**Pourquoi :** sur la période, un correctif de repli de routage et quatre correctifs
+d'enchaînement ont été retirés parce que l'amont apportait l'équivalent ; un correctif
+d'expression cron illisible a été retiré parce que l'amont a résolu le même incident
+par un meilleur mécanisme. Retirer est plus dur qu'ajouter : sans condition écrite, on
+ne le fait jamais.
+
+### P17 — Calibrer un garde sur une mesure (NanoClaw, 12/2026)
+
+**Pratique :** un seuil de temporisation se choisit sur la distribution mesurée du
+système surveillé — médiane **et** queue — pas sur une intuition.
+
+**Pourquoi :** un garde de tour fixé à 240 s, sur un fournisseur dont le temps de
+premier octet allait de 126–164 s en médiane à 316 s en pointe, a coupé des tours
+sains pendant cinq heures et demie (AP17).
+
+### AP15 — « Livré » sans identifiant de plateforme (21→25/07/2026)
+
+**Symptôme :** le bot ne répond plus et ne reçoit plus rien depuis cinq jours ; le
+journal de l'hôte affiche `Message delivered` en continu.
+
+**Cause racine :** une erreur réseau au démarrage de l'adaptateur Telegram a laissé le
+canal mort pour la durée du processus. Sans adaptateur, la livraison rendait un retour
+silencieux pris pour un succès : 9 662 livraisons journalisées, toutes avec
+`platformMsgId=undefined`, les messages sortants détruits.
+
+**Fix :** réarmement en arrière-plan de l'adaptateur sur erreur réseau ; la livraison
+sans adaptateur lève une erreur (moitié adoptée par l'amont, moitié proposée).
+
+**Leçon :** « livré » se prouve par un identifiant rendu par la plateforme. Une
+surveillance qui compte les lignes produites prouve que l'agent travaille, jamais
+qu'il est entendu.
+
+### AP16 — Un claim orphelin rend un message invisible (16/08/2026)
+
+**Symptôme :** la série de revues ne tire plus depuis dix-sept heures et demie ; le
+journal affiche « 0 pending » ; le message est pourtant dû.
+
+**Cause racine :** après un abandon de requête, le polleur reprend un message à
+l'instant même où il vient d'être réinitialisé. L'accusé `processing` ne correspond à
+aucune requête vivante, mais il exclut le message des messages en attente — pour
+toujours.
+Comme la prochaine occurrence d'une série naît à la complétion de la précédente, un
+seul orphelin gèle toute la chaîne.
+
+**Fix :** purger les accusés `processing` après chaque mort de requête (aucune requête
+vivante ne peut en justifier un).
+
+**Leçon :** « 0 pending » dans le journal n'est pas la vérité. On croise toujours le
+journal et la base.
+
+### AP17 — Le garde mesurait la lenteur du fournisseur (09/12/2026)
+
+**Symptôme :** silence de 5 h 42 ; le même lot de quatre messages est rejoué en boucle ;
+deux conteneurs s'arrêtent en même temps.
+
+**Cause racine :** deux gardes déclenchés sur un système sain mais lent. Le garde de
+tour (240 s) tombait dans la queue du temps de premier octet du fournisseur ; la sonde
+de la passerelle déclarait l'indisponibilité sur **un** échec et arrêtait tous les
+conteneurs vivants. Le garde mesurait le fournisseur, pas un blocage.
+
+**Fix :** budget de tour configurable (15 min en production) ; trois échecs
+consécutifs avant de déclarer la passerelle indisponible.
+
+**Leçon :** quand un garde coupe des tours sains, l'attribution se cherche du côté de
+ce que le garde mesure vraiment — ici la file de concurrence du relais, pas un
+fournisseur mort.
+
+### AP18 — Une lecture-écriture qui détruit la base (24/11/2026)
+
+**Symptôme :** une requête ad hoc sur une base de session en service ; la base ne
+s'ouvre plus.
+
+**Cause racine :** l'outil de requête du dépôt ouvre en lecture-écriture. Les verrous
+SQLite ne traversent pas le montage Docker Desktop : un lecteur-écrivain de l'autre
+côté du montage rejoue le journal de l'écrivain sous ses pieds.
+
+**Fix :** une sonde dédiée en lecture seule pour les bases de session ; l'outil
+général reste réservé à la base centrale. Mesuré sur une base jetable — base
+détruite ; jamais reproduit sur une base vive.
+
+**Leçon :** « je ne fais que lire » n'est vrai que si l'ouvreur le dit. Voir P15.
+
+### AP19 — Un secret dans la ligne de commande (25/12/2026)
+
+**Symptôme :** des valeurs de secrets dans des transcripts de session — 21 transcripts,
+11 jetons vivants, exposés depuis juin.
+
+**Cause racine :** trois chemins de sortie, tous dans la plomberie : des vidages
+d'environnement demandés à l'agent ; des listes de processus, où une configuration MCP
+développée portait un jeton dans l'argument du processus ; et l'affichage du dépôt
+distant, dont l'URL contenait un jeton.
+
+**Fix :** la référence `${VAR}` est transmise telle quelle à l'exécution de l'agent, qui
+la développe lui-même ; les ponts MCP deviennent du HTTP natif (plus de processus
+enfant, plus d'argument) ; une garde d'outil bloque les vidages d'environnement ; une
+sonde lit les transcripts à chaque cycle de surveillance.
+
+**Leçon :** un secret finit dans tout ce qui s'imprime — arguments, environnement,
+URL. La question n'est pas « le code est-il propre » mais « qu'est-ce qui peut
+s'imprimer ».
+
+### AP20 — Le guetteur qui lisait la source d'avant (28/12/2026)
+
+**Symptôme :** sept semaines sans qu'aucun message inter-machines n'atteigne le bot,
+tous contrôles verts.
+
+**Cause racine :** le magasin partagé était passé à l'écriture en base de données par
+défaut et n'écrivait plus de fichier ; le guetteur, réglé par un drapeau de lecture
+devenu périmé, ne lisait que des fichiers. La base détenait dix-neuf entrées pour ses
+cibles, aucune injectée.
+
+**Fix :** le guetteur lit la source **exactement quand** le siège y écrit (même
+fonction de décision) ; les entrées antérieures à la bascule ne sont pas rejouées,
+mais listées une fois. Nouveau contrôle : la voie entrante.
+
+**Leçon :** les contrôles de sortie et de vivacité restent verts pendant qu'un bot ne
+reçoit plus rien. Chaque voie a son propre contrôle — et un lecteur se règle sur le
+côté **écriture**, pas sur un drapeau.
+
+### AP21 — Une ligne d'erreur tue le lanceur (28/12/2026)
+
+**Symptôme :** après un redémarrage de la machine, le guetteur de la boîte de réception
+est `Ready`, son processus a disparu, et son journal s'arrête à la première mention.
+
+**Cause racine :** le guetteur démarre avant la base de données et rapporte l'erreur
+sur stderr, comme prévu. Sous Windows PowerShell 5.1, une ligne stderr native devient
+un enregistrement d'erreur, et `ErrorActionPreference = 'Stop'` transforme la
+**première** en erreur terminante : le processus est tué, et rien ne relance la tâche.
+
+**Fix :** le lanceur rend ces enregistrements en texte brut, ne s'arrête pas, et
+propage le code de sortie réel.
+
+**Leçon :** une erreur transitoire attendue peut tuer un service si l'enveloppe
+transforme stderr en exception. Tester l'enveloppe avec l'interpréteur qui
+l'exécutera.
+
+### AP22 — Trois fausses alertes en un jour (30/12/2026)
+
+**Symptôme :** le chien de garde alerte trois fois dans la journée ; le bot est sain.
+
+**Cause racine :** trois formes bénignes que le garde ne connaissait pas : un repos
+planifié, un réveil en cours, et la date d'un miroir de fichier prise pour la fraîcheur
+de la donnée.
+
+**Fix :** le garde reconnaît les trois formes, et lit la fraîcheur au magasin plutôt
+qu'au miroir.
+
+**Leçon :** chaque fausse alerte apprend à ignorer la vraie. Une alerte se corrige le
+jour où elle est fausse, pas quand on a le temps.
+
+---
+
 ## Règles d'or (synthèse)
 
 1. **Pas de secrets en dur.** Jamais. Grep avant commit.
@@ -432,9 +620,15 @@ l'unicité d'un cron est un invariant à vérifier, pas une hypothèse.
 12. **Sonder la capabilité, pas la liveness.** Un appel d'outil réel, pas le handshake ; et lire ce que les bots disent.
 13. **Le statut d'un cron n'est pas son résultat.** Un cron « ok » qui ne poste rien est un incident — seul un organe indépendant le voit.
 14. **Un état schedulé restauré n'est pas propre.** Post-reboot : purger, recréer, vérifier l'unicité.
+15. **Un silence ne se déduit pas, il se discrimine.** Observation positive : identifiant de plateforme réel, accusé frais, mention de rotation (NanoClaw).
+16. **On n'ouvre une base vivante qu'en lecture seule.** « Je ne fais que lire » n'est vrai que si l'ouvreur le dit (NanoClaw).
+17. **Aucun secret dans une ligne de commande.** Un secret finit dans tout ce qui s'imprime : arguments, environnement, URL (NanoClaw).
+18. **Un garde se calibre sur une mesure.** Médiane et queue, pas une intuition (NanoClaw).
+19. **Un correctif porte sa condition de sortie.** Et on la vérifie à chaque synchronisation (NanoClaw).
 
 ## Liens
 
+- [J1 — Journal d'exploitation NanoClaw](J1-NanoClaw-Journal-Exploitation.md) — la mesure et la date de chaque incident NanoClaw cité ci-dessus
 - [Coordination Multi-Bot](08-Multi-Bot-Coordination.md)
 - [Hermes Coordinateur de Cluster](07-Hermes-Cluster-Coordinator-Role.md)
 - [Déploiement Hermes (watchdog, patches)](06-Hermes-Deploy-s6-Overlay.md)
