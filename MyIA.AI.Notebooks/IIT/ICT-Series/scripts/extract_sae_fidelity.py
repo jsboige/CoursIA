@@ -261,7 +261,7 @@ def main() -> None:
         )
     else:
         model = AutoModelForCausalLM.from_pretrained(
-            args.model, torch_dtype=torch.bfloat16, device_map=device,
+            args.model, torch_dtype=torch.bfloat16, device_map=device
         )
     model.eval()
     tokenizer = AutoTokenizer.from_pretrained(args.model)
