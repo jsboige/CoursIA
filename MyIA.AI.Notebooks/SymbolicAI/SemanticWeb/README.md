@@ -114,7 +114,7 @@ Le dossier porte aussi : `data/` (ontologies et fixtures de test : `animals.ttl`
 
 Le socle : un fait élémentaire est un **triplet** sujet-prédicat-objet (SW-2), les triplets forment des **graphes** que l'on sérialise, fusionne et filtre (SW-3), et **SPARQL** les interroge comme SQL interroge une base relationnelle — projections, filtres, jointures implicites, `OPTIONAL`, `UNION`, pagination (SW-4). Le SW-1 pose la pile technologique W3C (Unicode → URI → RDF → RDFS → OWL → SPARQL) et le premier graphe « Hello World ». Les types de nœuds (URI, blank nodes, littéraux typés ou langués) et les formats de sérialisation (Turtle, N-Triples, RDF/XML) s'y manipulent concrètement, ainsi que la sélection pattern avec LINQ et les listes RDF. L'accrétion **SW-03b** approfondit ce socle côté .NET : charger une ressource distante par URI, filtrer les triplets pendant le parse, typer un littéral, interroger un endpoint SPARQL, persister un graphe et inspecter une liste RDF déjà construite.
 
-Chaque fondation .NET a son **miroir Python** au même numéro (rdflib) : suivre l'une ou l'autre pile mène au même socle.
+Les fondations SW-2 à SW-4 ont leur **miroir Python** au même numéro (rdflib) ; SW-1 n'en a pas : suivre l'une ou l'autre pile mène au même socle.
 
 ### Étape 2 : données liées et ontologies (SW-5 à SW-7)
 
