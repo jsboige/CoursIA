@@ -1,0 +1,210 @@
+# Conformité différentielle de ICT-15l-IndependanceGenerateur (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Empreinte des lignes de tolérance lues à la génération : 44136fa355b3678a
+- name: "ICT-15l-IndependanceGenerateur"
+  family: "IIT/ICT-Series/ICT-11-Capstone-PhiFK"
+  python: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15l-IndependanceGenerateur-Python.ipynb
+  csharp: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15l-IndependanceGenerateur-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/IIT/ICT-Series/ICT-11-Capstone-PhiFK/ICT-15l-IndependanceGenerateur-Rust.ipynb
+  measures:
+    - id: c2_text
+      description: "Sortie de la cellule 2, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 2 diffère du texte Python (ligne 1 : « recette observable chargee (replique ICT-15j). » contre « racine ict : ICT-Series » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c4_text
+      description: "Sortie de la cellule 4, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 4 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c6_text
+      description: "Sortie de la cellule 6, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 6
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 6 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c8_text
+      description: "Sortie de la cellule 8, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 8 diffère du texte Python (ligne 2 : « …max_persistence = 0.4147  (n_symboles=8) » contre « …max_persistence = 0.3989  (n_symboles=8) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c8_r1_generateur_a
+      description: "« R1 -- generateur A : » de la cellule 8, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "(?m:^R1\\ \\-\\-\\ generateur\\ A\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "(?m:^R1\\ \\-\\-\\ generateur\\ A\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 8
+          pattern: "(?m:^R1\\ \\-\\-\\ generateur\\ A\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_text
+      description: "Sortie de la cellule 10, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 10 diffère du texte Python (ligne 2 : « …max_persistence = 0.2025  (comportements nouveaux hors catal… » contre « …max_persistence = 0.3397  (comportements nouveaux hors catal… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_r2_generateur_b
+      description: "« R2 -- generateur B : » de la cellule 10, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^R2\\ \\-\\-\\ generateur\\ B\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^R2\\ \\-\\-\\ generateur\\ B\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 10
+          pattern: "(?m:^R2\\ \\-\\-\\ generateur\\ B\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c12_text
+      description: "Sortie de la cellule 12, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 12 diffère du texte Python (ligne 4 : « …ax_persistence = 0.3345  (n_symboles=8) » contre « …ax_persistence = 0.3531  (n_symboles=8) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c12_integers_0_12_2_integers_0_6_sur_200_000
+      description: "« integers(0,12)//2 == integers(0,6) sur 200 000 tirages : » de la cellule 12, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m:^integers\\(0,12\\)//2\\ ==\\ integers\\(0,6\\)\\ sur\\ 200\\ 000\\ tirages\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "(?m:^integers\\(0,12\\)//2\\ ==\\ integers\\(0,6\\)\\ sur\\ 200\\ 000\\ tirages\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 12
+          pattern: "(?m:^integers\\(0,12\\)//2\\ ==\\ integers\\(0,6\\)\\ sur\\ 200\\ 000\\ tirages\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c12_r3_interleaved_reproduit_r1_bit_a_bit_se
+      description: "« R3-interleaved reproduit R1 bit a bit (seed 20260720) : » de la cellule 12, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "(?m:^R3\\-interleaved\\ reproduit\\ R1\\ bit\\ a\\ bit\\ \\(seed\\ 20260720\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "(?m:^R3\\-interleaved\\ reproduit\\ R1\\ bit\\ a\\ bit\\ \\(seed\\ 20260720\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 12
+          pattern: "(?m:^R3\\-interleaved\\ reproduit\\ R1\\ bit\\ a\\ bit\\ \\(seed\\ 20260720\\)\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c14_text
+      description: "Sortie de la cellule 14, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 14 diffère du texte Python (ligne 4 : « …nt uniforme)   |  0.4147 |  0.2264 |  0.2468 |  0.2960 |    … » contre « …nt uniforme)   |  0.3989 |  0.2583 |  0.3949 |  0.3507 |    … » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c14_barplot
+      description: "« Barplot : » de la cellule 14, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "(?m:^Barplot\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "(?m:^Barplot\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 14
+          pattern: "(?m:^Barplot\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text

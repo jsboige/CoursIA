@@ -1,0 +1,370 @@
+# Conformité différentielle de MIMO-01-Descente-Budget-Lean (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Empreinte des lignes de tolérance lues à la génération : 0c6d86e4ca23b109
+#
+# Valeurs non comparées (lignes de tolérance de la spec, appliquées
+# comme un MASQUE : la mesure reste écrite, un morceau par jeton, la valeur
+# nommée seule est masquée) :
+#   - c9_text : lignes déclarées par la spec (#35257, Tolerances, cellule 9) : réconciliation de séquences -- absent côté Rust : « (reference : python scripts/lean/count_code_sorry.py --json, JAMAIS grep -c sorry) » (1 ligne(s) retirée(s) côté Python) ; propres à Rust : aucun (0 ligne(s) retirée(s) côté Rust) ; 18 ligne(s) commune(s) identique(s) à l'octet près ; bruit ignoré : 4 ligne(s) vide(s) côté Python, 4 côté Rust -- tolérance : absentes côté Rust -- 1 mesure de séquence
+- name: "MIMO-01-Descente-Budget-Lean"
+  family: "SciencesCalcul/Informatique/InformationTheory"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Python.ipynb
+  csharp: MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/MIMO-01-Descente-Budget-Lean-Rust.ipynb
+  measures:
+    - id: c2_text
+      description: "Sortie de la cellule 2, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 2 diffère du texte Python (ligne 5 : « A : temoin (4 etats)                        3          2    … » contre « A : temoin (5 etats)                        3          2    … » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c2_b
+      description: "« B : » de la cellule 2, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "(?m:^B\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "(?m:^B\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 2
+          pattern: "(?m:^B\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c2_c
+      description: "« C : » de la cellule 2, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "(?m:^C\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "(?m:^C\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 2
+          pattern: "(?m:^C\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c5_text
+      description: "Sortie de la cellule 5, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 5
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 5 diffère du texte Python (ligne 3 : « Variante 1 - cycle (hstrict violee par retour en arriere) » contre « Variante 1 - stagnation cyclique (hstrict violee par retour … » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c8_text
+      description: "Sortie de la cellule 8, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 8
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 8 diffère du texte Python (ligne 1 : « CALCULÉ — lecture directe du lac mimo_lean par ce noyau (Fil… » contre « [setup] lac mimo_lean : OK (chemin resolu) » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c9_text
+      description: "Sortie de la cellule 9 : séquence identique au jumeau Python après réconciliation des lignes déclarées (18 lignes communes comparées à l'octet près ; lignes d'un seul côté : lignes déclarées par la spec (#35257, Tolerances, cellule 9))"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\A(\\-\\-\\-\\ proprete\\ axiomatique\\ des\\ 5\\ theoremes\\ de\\ Descent\\.lean\\ \\-\\-\\-)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)run_tail_cost_lt\\ :\\ ligne\\ 53[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\->\\ PAS\\ DE\\ SORRY\\ /\\ AXIOM\\ /\\ native_decide[ \\t]*(?:\\r\\n|\\r|\\n)run_nodup\\ :\\ ligne\\ 72[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\->\\ PAS\\ DE\\ SORRY\\ /\\ AXIOM\\ /\\ native_decide[ \\t]*(?:\\r\\n|\\r|\\n)run_length_le_cost\\ :\\ ligne\\ 89[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\->\\ utilise\\ omega\\ \\(Nat\\)[ \\t]*(?:\\r\\n|\\r|\\n)descent_flips_le_barrier\\ :\\ ligne\\ 110[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\->\\ utilise\\ omega\\ \\(Nat\\)[ \\t]*(?:\\r\\n|\\r|\\n)descent_target_before_ceiling\\ :\\ ligne\\ 134[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\->\\ PAS\\ DE\\ SORRY\\ /\\ AXIOM\\ /\\ native_decide[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)\\-\\-\\-\\ axioms\\ declares\\ globalement\\ dans\\ Descent\\.lean\\ \\-\\-\\-[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ AUCUN\\ axiom\\ declare\\ dans\\ Descent\\.lean\\.[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\->\\ Les\\ theoremes\\ reposent\\ uniquement\\ sur\\ les\\ axiomes\\ standard\\ de\\ Lean\\ 4[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ \\(propext,\\ Classical\\.choice,\\ Quot\\.sound,\\ etc\\.\\)\\.[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)\\-\\-\\-\\ compte\\ canonique\\ distinct_code_sorry\\ du\\ lac\\ mimo_lean\\ \\-\\-\\-[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ count_code_sorry\\.distinct_code_sorry\\ \\(mimo_lean\\):\\ 0[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ code_sorry:\\ 0\\ \\|\\ naive_sorry:\\ 4\\ \\|\\ files:\\ 13[ \\t]*(?:\\r\\n|\\r|\\n)\\(reference\\ :\\ python\\ scripts/lean/count_code_sorry\\.py\\ \\-\\-json,\\ JAMAIS\\ grep\\ \\-c\\ sorry\\)[ \\t]*\\s*\\Z"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "\\A(\\-\\-\\-\\ proprete\\ axiomatique\\ des\\ 5\\ theoremes\\ de\\ Descent\\.lean\\ \\-\\-\\-)[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)run_tail_cost_lt\\ :\\ ligne\\ 53[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\->\\ PAS\\ DE\\ SORRY\\ /\\ AXIOM\\ /\\ native_decide[ \\t]*(?:\\r\\n|\\r|\\n)run_nodup\\ :\\ ligne\\ 72[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\->\\ PAS\\ DE\\ SORRY\\ /\\ AXIOM\\ /\\ native_decide[ \\t]*(?:\\r\\n|\\r|\\n)run_length_le_cost\\ :\\ ligne\\ 89[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\->\\ utilise\\ omega\\ \\(Nat\\)[ \\t]*(?:\\r\\n|\\r|\\n)descent_flips_le_barrier\\ :\\ ligne\\ 110[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\->\\ utilise\\ omega\\ \\(Nat\\)[ \\t]*(?:\\r\\n|\\r|\\n)descent_target_before_ceiling\\ :\\ ligne\\ 134[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\->\\ PAS\\ DE\\ SORRY\\ /\\ AXIOM\\ /\\ native_decide[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)\\-\\-\\-\\ axioms\\ declares\\ globalement\\ dans\\ Descent\\.lean\\ \\-\\-\\-[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ AUCUN\\ axiom\\ declare\\ dans\\ Descent\\.lean\\.[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\->\\ Les\\ theoremes\\ reposent\\ uniquement\\ sur\\ les\\ axiomes\\ standard\\ de\\ Lean\\ 4[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ \\ \\ \\ \\(propext,\\ Classical\\.choice,\\ Quot\\.sound,\\ etc\\.\\)\\.[ \\t]*(?:\\r\\n|\\r|\\n)[ \\t]*(?:\\r\\n|\\r|\\n)\\-\\-\\-\\ compte\\ canonique\\ distinct_code_sorry\\ du\\ lac\\ mimo_lean\\ \\-\\-\\-[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ count_code_sorry\\.distinct_code_sorry\\ \\(mimo_lean\\):\\ 0[ \\t]*(?:\\r\\n|\\r|\\n)\\ \\ code_sorry:\\ 0\\ \\|\\ naive_sorry:\\ 4\\ \\|\\ files:\\ 13[ \\t]*\\s*\\Z"
+          transform: text
+    - id: c9_run_tail_cost_lt
+      description: "« run_tail_cost_lt : » de la cellule 9, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^run_tail_cost_lt\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^run_tail_cost_lt\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "(?m:^run_tail_cost_lt\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c9_run_nodup
+      description: "« run_nodup : » de la cellule 9, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^run_nodup\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^run_nodup\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "(?m:^run_nodup\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c9_run_length_le_cost
+      description: "« run_length_le_cost : » de la cellule 9, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^run_length_le_cost\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^run_length_le_cost\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "(?m:^run_length_le_cost\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c9_descent_flips_le_barrier
+      description: "« descent_flips_le_barrier : » de la cellule 9, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^descent_flips_le_barrier\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^descent_flips_le_barrier\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "(?m:^descent_flips_le_barrier\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c9_descent_target_before_ceiling
+      description: "« descent_target_before_ceiling : » de la cellule 9, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "(?m:^descent_target_before_ceiling\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "(?m:^descent_target_before_ceiling\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 9
+          pattern: "(?m:^descent_target_before_ceiling\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_text
+      description: "Sortie de la cellule 10, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 10 diffère du texte Python (ligne 1 : « --- grille empirique de la Proposition 9.1 (Mimo.descent_tar… » contre « --- validation empirique de la Proposition 9.1 (Mimo.descent… » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c10_s2
+      description: "« S2 : » de la cellule 10, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^S2\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^S2\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 10
+          pattern: "(?m:^S2\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_s3
+      description: "« S3 : » de la cellule 10, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^S3\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^S3\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 10
+          pattern: "(?m:^S3\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c10_s4
+      description: "« S4 : » de la cellule 10, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 10
+          pattern: "(?m:^S4\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 10
+          pattern: "(?m:^S4\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 10
+          pattern: "(?m:^S4\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c15_text
+      description: "Sortie de la cellule 15, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 15
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c15_exercice_a_completer
+      description: "« Exercice a completer : » de la cellule 15, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 15
+          pattern: "(?m:^Exercice\\ a\\ completer\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 15
+          pattern: "(?m:^Exercice\\ a\\ completer\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 15
+          pattern: "(?m:^Exercice\\ a\\ completer\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c17_text
+      description: "Sortie de la cellule 17, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 17
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c17_exercice_a_completer
+      description: "« Exercice a completer : » de la cellule 17, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 17
+          pattern: "(?m:^Exercice\\ a\\ completer\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 17
+          pattern: "(?m:^Exercice\\ a\\ completer\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 17
+          pattern: "(?m:^Exercice\\ a\\ completer\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c19_text
+      description: "Sortie de la cellule 19, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 19
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c21_text
+      description: "Sortie de la cellule 21, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 21
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text

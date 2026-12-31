@@ -1,0 +1,10 @@
+date: '2026-12-30'
+by: myia-po-2023:CoursIA-2
+python_sha: 7c215507301279540f6a867c109813106d6d5495
+csharp_sha: bf4d1cb4f1151a772e444f12fc36407c3f8521ca
+content_python_sha: 1beebadbff495b24e0a607c13addce78a3d1b9c9947a05b9b43010f8207c0cde
+content_csharp_sha: 39f7a0e088597d382b84438a690f198ccd653117201162b1929a8b627e558025
+reason: 'corrections revue coordinateur #36021 : indécidable->impossible, suppression
+  comparaison Constructeur-02, renvoi cellule precedente, suppression calcul 300K->600K,
+  port C#'
+audit_kind: manual

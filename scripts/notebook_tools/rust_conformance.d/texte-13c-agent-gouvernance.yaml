@@ -1,0 +1,459 @@
+# Conformité différentielle de Texte-13c-Agent_Gouvernance (portage Rust nb_coder).
+#
+# Écrite à la livraison par nb_coder_integrate depuis les sorties COMMITÉES
+# des carnets : correspondance par index de cellule (le portage garde la
+# structure de cellules du jumeau Python, scellée par twin-parity), une
+# mesure par cellule qui imprime côté Python, égalité stricte du texte ;
+# les lignes de durée murale sont des ancres en présence seule. Le côté
+# C# est comparé où sa cellule alignée imprime le même texte, sinon
+# déclaré absent avec l'écart mesuré. À corriger À LA MAIN si une
+# divergence est un écart d'API documenté : une entrée corrigée à la main
+# n'est jamais réécrite par l'outil (celle qu'il a écrite sur la branche
+# d'une PR suit les révisions du carnet).
+#
+# Empreinte des lignes de tolérance lues à la génération : 7357d7b075afbc5e
+#
+# Cellules non mesurées (motif relevé à la génération) :
+#   - c6_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35241, Tolerances, cellule 6) : invariants : 8 lignes, mêmes étiquettes dans le même ordre ; générateur propre au port (noyau standard) ; aucune valeur tirée n'est recopiée de la source ; un booléen ou un verdict peut changer de valeur d'un tirage à l'autre ; les temps d'exécution ne sont pas comparés ; « coût » dans [0.1, 8.8] ; « t » dans [0, 6.6] ; « appels » dans [3, 15]
+#   - c17: figure côté Python, aucune ligne chiffrée à comparer
+#   - c38_text: côté Rust déclaré absent -- contrat a invariants declare par la spec (#35241, Tolerances, cellule 38) : invariants : 6 lignes, mêmes étiquettes dans le même ordre ; générateur propre au port (noyau standard) ; aucune valeur tirée n'est recopiée de la source ; un booléen ou un verdict peut changer de valeur d'un tirage à l'autre ; les temps d'exécution ne sont pas comparés ; « p » = 0.99 ; « n » = 0.778 ; « estimation » = 0.0013 ; « échec par appel observé » dans [0, 1] ; « écart » dans [0, 1]
+#   - c40: figure côté Python, aucune ligne chiffrée à comparer
+- name: "Texte-13c-Agent_Gouvernance"
+  family: "GenAI/Texte"
+  python: MyIA.AI.Notebooks/GenAI/Texte/Texte-13c-Agent_Gouvernance-Python.ipynb
+  csharp: MyIA.AI.Notebooks/GenAI/Texte/Texte-13c-Agent_Gouvernance-CSharp.ipynb
+  rust: MyIA.AI.Notebooks/GenAI/Texte/Texte-13c-Agent_Gouvernance-Rust.ipynb
+  measures:
+    - id: c2_text
+      description: "Sortie de la cellule 2, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 2
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 2 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c4_text
+      description: "Sortie de la cellule 4, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c4_plan
+      description: "« Plan : » de la cellule 4, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 4
+          pattern: "(?m:^Plan\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 4
+          pattern: "(?m:^Plan\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 4
+          pattern: "(?m:^Plan\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c6_text
+      description: "Sortie de la cellule 6, texte identique au jumeau Python (segment 1/1 ; durées murales en présence seule, valeurs jamais comparées) ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 6
+          pattern: "\\A(?:.*?)(?m:^\\ \\ tour\\ \\ 1\\ \\ recherche\\ \\ \\ \\ ÉCHEC\\ \\ coût=1\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 2\\ \\ recherche\\ \\ \\ \\ ok\\ \\ \\ \\ \\ coût=1\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 3\\ \\ lecture\\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ coût=0\\.5\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 4\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 5\\ \\ recherche\\ \\ \\ \\ ok\\ \\ \\ \\ \\ coût=1\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 6\\ \\ lecture\\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ coût=0\\.5\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 7\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35241, Tolerances, cellule 6) : invariants : 8 lignes, mêmes étiquettes dans le même ordre ; générateur propre au port (noyau standard) ; aucune valeur tirée n'est recopiée de la source ; un booléen ou un verdict peut changer de valeur d'un tirage à l'autre ; les temps d'exécution ne sont pas comparés ; « coût » dans [0.1, 8.8] ; « t » dans [0, 6.6] ; « appels » dans [3, 15]"
+        csharp:
+          cell: 6
+          pattern: "\\A(?:.*?)(?m:^\\ \\ tour\\ \\ 1\\ \\ recherche\\ \\ \\ \\ ÉCHEC\\ \\ coût=1\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 2\\ \\ recherche\\ \\ \\ \\ ok\\ \\ \\ \\ \\ coût=1\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 3\\ \\ lecture\\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ coût=0\\.5\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 4\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 5\\ \\ recherche\\ \\ \\ \\ ok\\ \\ \\ \\ \\ coût=1\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 6\\ \\ lecture\\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ coût=0\\.5\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 7\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c9_text
+      description: "Sortie de la cellule 9, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 9
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 9 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c12_text
+      description: "Sortie de la cellule 12, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 12
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c14_seg1
+      description: "Sortie de la cellule 14, texte identique au jumeau Python (segment 1/3 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*(?m:^\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ cause\\ d'arrêt\\ :\\ vitesse\\ de\\ dépense\\ :\\ 32\\.0\\ crédits\\ en\\ \\d+(?:[.,]\\d+)?\\ s\\r?$)"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "\\A\\s*(.*?)\\s*(?m:^\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ cause\\ d'arrêt\\ :\\ vitesse\\ de\\ dépense\\ :\\ 32\\.0\\ crédits\\ en\\ \\d+(?:[.,]\\d+)?\\ s\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 14 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c14_seg2
+      description: "Sortie de la cellule 14, texte identique au jumeau Python (segment 2/3 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\A(?:.*?)(?m:^\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ cause\\ d'arrêt\\ :\\ vitesse\\ de\\ dépense\\ :\\ 32\\.0\\ crédits\\ en\\ \\d+(?:[.,]\\d+)?\\ s\\r?$)\\s*(.*?)\\s*(?m:^\\ \\ tour\\ \\ 1\\ \\ recherche\\ \\ \\ \\ ÉCHEC\\ \\ coût=1\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "\\A(?:.*?)(?m:^\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ cause\\ d'arrêt\\ :\\ vitesse\\ de\\ dépense\\ :\\ 32\\.0\\ crédits\\ en\\ \\d+(?:[.,]\\d+)?\\ s\\r?$)\\s*(.*?)\\s*(?m:^\\ \\ tour\\ \\ 1\\ \\ recherche\\ \\ \\ \\ ÉCHEC\\ \\ coût=1\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)"
+          transform: text
+        csharp:
+          cell: 14
+          pattern: "\\A(?:.*?)(?m:^\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ cause\\ d'arrêt\\ :\\ vitesse\\ de\\ dépense\\ :\\ 32\\.0\\ crédits\\ en\\ \\d+(?:[.,]\\d+)?\\ s\\r?$)\\s*(.*?)\\s*(?m:^\\ \\ tour\\ \\ 1\\ \\ recherche\\ \\ \\ \\ ÉCHEC\\ \\ coût=1\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)"
+          transform: text
+    - id: c14_seg3
+      description: "Sortie de la cellule 14, texte identique au jumeau Python (segment 3/3 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 14
+          pattern: "\\A(?:.*?)(?m:^\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ cause\\ d'arrêt\\ :\\ vitesse\\ de\\ dépense\\ :\\ 32\\.0\\ crédits\\ en\\ \\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 1\\ \\ recherche\\ \\ \\ \\ ÉCHEC\\ \\ coût=1\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 2\\ \\ recherche\\ \\ \\ \\ ok\\ \\ \\ \\ \\ coût=1\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 3\\ \\ recherche\\ \\ \\ \\ ok\\ \\ \\ \\ \\ coût=1\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 4\\ \\ recherche\\ \\ \\ \\ ok\\ \\ \\ \\ \\ coût=1\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 14
+          pattern: "\\A(?:.*?)(?m:^\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ cause\\ d'arrêt\\ :\\ vitesse\\ de\\ dépense\\ :\\ 32\\.0\\ crédits\\ en\\ \\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 1\\ \\ recherche\\ \\ \\ \\ ÉCHEC\\ \\ coût=1\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 2\\ \\ recherche\\ \\ \\ \\ ok\\ \\ \\ \\ \\ coût=1\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 3\\ \\ recherche\\ \\ \\ \\ ok\\ \\ \\ \\ \\ coût=1\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 4\\ \\ recherche\\ \\ \\ \\ ok\\ \\ \\ \\ \\ coût=1\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 14
+          pattern: "\\A(?:.*?)(?m:^\\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ \\ cause\\ d'arrêt\\ :\\ vitesse\\ de\\ dépense\\ :\\ 32\\.0\\ crédits\\ en\\ \\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 1\\ \\ recherche\\ \\ \\ \\ ÉCHEC\\ \\ coût=1\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 2\\ \\ recherche\\ \\ \\ \\ ok\\ \\ \\ \\ \\ coût=1\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 3\\ \\ recherche\\ \\ \\ \\ ok\\ \\ \\ \\ \\ coût=1\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 4\\ \\ recherche\\ \\ \\ \\ ok\\ \\ \\ \\ \\ coût=1\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c20_text
+      description: "Sortie de la cellule 20, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 20 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c20_oscillation_sous_la_garde_composee
+      description: "« Oscillation sous la garde composée : » de la cellule 20, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^Oscillation\\ sous\\ la\\ garde\\ composée\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^Oscillation\\ sous\\ la\\ garde\\ composée\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 20
+          pattern: "(?m:^Oscillation\\ sous\\ la\\ garde\\ composée\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c20_sur_la_trace_a_b_a_b
+      description: "« Sur la trace A, B, A, B : » de la cellule 20, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^Sur\\ la\\ trace\\ A,\\ B,\\ A,\\ B\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^Sur\\ la\\ trace\\ A,\\ B,\\ A,\\ B\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 20
+          pattern: "(?m:^Sur\\ la\\ trace\\ A,\\ B,\\ A,\\ B\\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c20_sur_la_trace_saine
+      description: "« Sur la trace saine      : » de la cellule 20, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 20
+          pattern: "(?m:^Sur\\ la\\ trace\\ saine\\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 20
+          pattern: "(?m:^Sur\\ la\\ trace\\ saine\\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 20
+          pattern: "(?m:^Sur\\ la\\ trace\\ saine\\ \\ \\ \\ \\ \\ :[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c22_text
+      description: "Sortie de la cellule 22, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 22
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c24_text
+      description: "Sortie de la cellule 24, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 24
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 24 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c27_seg1
+      description: "Sortie de la cellule 27, texte identique au jumeau Python (segment 1/3 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "\\A\\s*(.*?)\\s*(?m:^\\ \\ tour\\ \\ 1\\ \\ modele_lourd\\ ÉCHEC\\ \\ décision=accepter\\ \\ coût=8\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "\\A\\s*(.*?)\\s*(?m:^\\ \\ tour\\ \\ 1\\ \\ modele_lourd\\ ÉCHEC\\ \\ décision=accepter\\ \\ coût=8\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)"
+          transform: text
+        csharp:
+          cell: 27
+          pattern: "\\A\\s*(.*?)\\s*(?m:^\\ \\ tour\\ \\ 1\\ \\ modele_lourd\\ ÉCHEC\\ \\ décision=accepter\\ \\ coût=8\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)"
+          transform: text
+    - id: c27_seg2
+      description: "Sortie de la cellule 27, texte identique au jumeau Python (segment 2/3 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "\\A(?:.*?)(?m:^\\ \\ tour\\ \\ 1\\ \\ modele_lourd\\ ÉCHEC\\ \\ décision=accepter\\ \\ coût=8\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 2\\ \\ modele_lourd\\ ok\\ \\ \\ \\ \\ décision=accepter\\ \\ coût=8\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 3\\ \\ modele_lourd\\ ÉCHEC\\ \\ décision=accepter\\ \\ coût=8\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 4\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ décision=degrader\\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 5\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ décision=degrader\\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 6\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ décision=degrader\\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 7\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ décision=degrader\\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 8\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ décision=degrader\\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)\\s*(.*?)\\s*(?m:^\\ \\ tour\\ \\ 1\\ \\ modele_lourd\\ ÉCHEC\\ \\ décision=accepter\\ \\ coût=8\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "\\A(?:.*?)(?m:^\\ \\ tour\\ \\ 1\\ \\ modele_lourd\\ ÉCHEC\\ \\ décision=accepter\\ \\ coût=8\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 2\\ \\ modele_lourd\\ ok\\ \\ \\ \\ \\ décision=accepter\\ \\ coût=8\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 3\\ \\ modele_lourd\\ ÉCHEC\\ \\ décision=accepter\\ \\ coût=8\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 4\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ décision=degrader\\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 5\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ décision=degrader\\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 6\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ décision=degrader\\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 7\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ décision=degrader\\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 8\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ décision=degrader\\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)\\s*(.*?)\\s*(?m:^\\ \\ tour\\ \\ 1\\ \\ modele_lourd\\ ÉCHEC\\ \\ décision=accepter\\ \\ coût=8\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)"
+          transform: text
+        csharp:
+          absent: "La cellule C# 27 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c27_seg3
+      description: "Sortie de la cellule 27, texte identique au jumeau Python (segment 3/3 ; durées murales en présence seule, valeurs jamais comparées)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 27
+          pattern: "\\A(?:.*?)(?m:^\\ \\ tour\\ \\ 1\\ \\ modele_lourd\\ ÉCHEC\\ \\ décision=accepter\\ \\ coût=8\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 2\\ \\ modele_lourd\\ ok\\ \\ \\ \\ \\ décision=accepter\\ \\ coût=8\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 3\\ \\ modele_lourd\\ ÉCHEC\\ \\ décision=accepter\\ \\ coût=8\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 4\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ décision=degrader\\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 5\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ décision=degrader\\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 6\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ décision=degrader\\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 7\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ décision=degrader\\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 8\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ décision=degrader\\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 1\\ \\ modele_lourd\\ ÉCHEC\\ \\ décision=accepter\\ \\ coût=8\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 2\\ \\ modele_lourd\\ ok\\ \\ \\ \\ \\ décision=accepter\\ \\ coût=8\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 27
+          pattern: "\\A(?:.*?)(?m:^\\ \\ tour\\ \\ 1\\ \\ modele_lourd\\ ÉCHEC\\ \\ décision=accepter\\ \\ coût=8\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 2\\ \\ modele_lourd\\ ok\\ \\ \\ \\ \\ décision=accepter\\ \\ coût=8\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 3\\ \\ modele_lourd\\ ÉCHEC\\ \\ décision=accepter\\ \\ coût=8\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 4\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ décision=degrader\\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 5\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ décision=degrader\\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 6\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ décision=degrader\\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 7\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ décision=degrader\\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 8\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ décision=degrader\\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 1\\ \\ modele_lourd\\ ÉCHEC\\ \\ décision=accepter\\ \\ coût=8\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 2\\ \\ modele_lourd\\ ok\\ \\ \\ \\ \\ décision=accepter\\ \\ coût=8\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          cell: 27
+          pattern: "\\A(?:.*?)(?m:^\\ \\ tour\\ \\ 1\\ \\ modele_lourd\\ ÉCHEC\\ \\ décision=accepter\\ \\ coût=8\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 2\\ \\ modele_lourd\\ ok\\ \\ \\ \\ \\ décision=accepter\\ \\ coût=8\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 3\\ \\ modele_lourd\\ ÉCHEC\\ \\ décision=accepter\\ \\ coût=8\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 4\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ décision=degrader\\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 5\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ décision=degrader\\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 6\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ décision=degrader\\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 7\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ décision=degrader\\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 8\\ \\ calcul\\ \\ \\ \\ \\ \\ \\ ok\\ \\ \\ \\ \\ décision=degrader\\ \\ coût=0\\.2\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 1\\ \\ modele_lourd\\ ÉCHEC\\ \\ décision=accepter\\ \\ coût=8\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)(?:.*?)(?m:^\\ \\ tour\\ \\ 2\\ \\ modele_lourd\\ ok\\ \\ \\ \\ \\ décision=accepter\\ \\ coût=8\\.0\\ \\ t=\\d+(?:[.,]\\d+)?\\ s\\r?$)\\s*(.*?)\\s*\\Z"
+          transform: text
+    - id: c30_text
+      description: "Sortie de la cellule 30, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 30
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 30 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c30_apres_la_session_large_un_appel_de_8_0_c
+      description: "« Après la session large, un appel de 8.0 crédits repasse à t = » de la cellule 30, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "(?m:^Après\\ la\\ session\\ large,\\ un\\ appel\\ de\\ 8\\.0\\ crédits\\ repasse\\ à\\ t\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 30
+          pattern: "(?m:^Après\\ la\\ session\\ large,\\ un\\ appel\\ de\\ 8\\.0\\ crédits\\ repasse\\ à\\ t\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 30
+          pattern: "(?m:^Après\\ la\\ session\\ large,\\ un\\ appel\\ de\\ 8\\.0\\ crédits\\ repasse\\ à\\ t\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c30_sur_un_gouverneur_vide_il_passe_des_t
+      description: "« Sur un gouverneur vide, il passe dès t = » de la cellule 30, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 30
+          pattern: "(?m:^Sur\\ un\\ gouverneur\\ vide,\\ il\\ passe\\ dès\\ t\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 30
+          pattern: "(?m:^Sur\\ un\\ gouverneur\\ vide,\\ il\\ passe\\ dès\\ t\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 30
+          pattern: "(?m:^Sur\\ un\\ gouverneur\\ vide,\\ il\\ passe\\ dès\\ t\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c32_text
+      description: "Sortie de la cellule 32, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 32
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 32
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 32 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c35_text
+      description: "Sortie de la cellule 35, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 35
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 35 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c35_effet_des_reessais_sur_une_chaine_de_25_
+      description: "« Effet des réessais sur une chaîne de 25 appels, p = » de la cellule 35, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 35
+          pattern: "(?m:^Effet\\ des\\ réessais\\ sur\\ une\\ chaîne\\ de\\ 25\\ appels,\\ p\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 35
+          pattern: "(?m:^Effet\\ des\\ réessais\\ sur\\ une\\ chaîne\\ de\\ 25\\ appels,\\ p\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 35
+          pattern: "(?m:^Effet\\ des\\ réessais\\ sur\\ une\\ chaîne\\ de\\ 25\\ appels,\\ p\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c38_text
+      description: "Sortie de la cellule 38, texte identique au jumeau Python ; côté Rust déclaré absent (contrat de la spec)"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          absent: "contrat a invariants declare par la spec (#35241, Tolerances, cellule 38) : invariants : 6 lignes, mêmes étiquettes dans le même ordre ; générateur propre au port (noyau standard) ; aucune valeur tirée n'est recopiée de la source ; un booléen ou un verdict peut changer de valeur d'un tirage à l'autre ; les temps d'exécution ne sont pas comparés ; « p » = 0.99 ; « n » = 0.778 ; « estimation » = 0.0013 ; « échec par appel observé » dans [0, 1] ; « écart » dans [0, 1]"
+        csharp:
+          absent: "La cellule C# 38 diffère du texte Python (ligne 2 : « …pel observé : 0.00996 » contre « …pel observé : 0.00994 » côté Python) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."
+    - id: c38_100000_chaines_de_25_appels_p
+      description: "« 100000 chaînes de 25 appels, p = » de la cellule 38, même valeur sur les trois côtés"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 38
+          pattern: "(?m:^100000\\ chaînes\\ de\\ 25\\ appels,\\ p\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        rust:
+          cell: 38
+          pattern: "(?m:^100000\\ chaînes\\ de\\ 25\\ appels,\\ p\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+        csharp:
+          cell: 38
+          pattern: "(?m:^100000\\ chaînes\\ de\\ 25\\ appels,\\ p\\ =[ \\t]+([^\\n]*?)[ \\t]*\\r?$)"
+          transform: text
+    - id: c43_text
+      description: "Sortie de la cellule 43, texte identique au jumeau Python"
+      tolerance: 0
+      reference: python
+      sides:
+        python:
+          cell: 43
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        rust:
+          cell: 43
+          pattern: "\\A\\s*(.*?)\\s*\\Z"
+          transform: text
+        csharp:
+          absent: "La cellule C# 43 ne diffère du Python que par ses fins de ligne CRLF (noyau .NET) : côté déclaré absent, mesuré à la génération ; la comparaison stricte porte sur Python et Rust."

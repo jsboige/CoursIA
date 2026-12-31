@@ -1,3 +1,7 @@
+---
+paths: "{.claude/commands/continue.md,.claude/skills/proactive-coordination/**,scripts/coordination/**}"
+---
+
 # Coordination proactive — pointeur (corps chargé à la demande)
 
 S'applique à **tous les workers du cluster CoursIA** (po-2023/2024/2025/2026) et au coordinateur `ai-01`.

@@ -46,7 +46,7 @@ import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, Iterator, List, Optional, Tuple
 
 # Verdict thresholds, sur le score composite (moyenne harmonique
 # couverture et score d'edition). Voir docstring du module.
@@ -245,13 +245,16 @@ _STOPWORDS = frozenset({
 _TOKEN_RE = re.compile(r"[\w]{4,}", re.UNICODE)
 
 
-def extract_atomes_from_text(text: str, max_atoms: int = 64) -> List[str]:
+def extract_atomes_from_text(
+    text: str, max_atoms: Optional[int] = None
+) -> List[str]:
     """Extrait une liste ordonnee d'atomes (mots significatifs) depuis un texte.
 
     Strategie : on tokenise, on filtre les stopwords et les mots < 4
     caracteres, on garde l'ordre de premiere apparition. `max_atoms` borne
-    la sortie (cf. RestitutionActs = 3 actes avec sous-atomes finis, un
-    corpus real depasse rarement 64 atomes distincts).
+    la sortie a la demande ; sans borne par defaut, parce qu'un acte de 300
+    mots porte plus de cent atomes distincts : une borne basse compterait
+    comme perdu tout ce que l'acte dit apres elle.
 
     C'est un proxy : le papier utilise un extracteur bi-LSTM contraste ;
     on n'a pas cet extracteur dans le scope de l'organe. La liste
@@ -268,7 +271,7 @@ def extract_atomes_from_text(text: str, max_atoms: int = 64) -> List[str]:
             continue
         seen.add(w)
         atoms.append(w)
-        if len(atoms) >= max_atoms:
+        if max_atoms is not None and len(atoms) >= max_atoms:
             break
     return atoms
 
@@ -281,52 +284,83 @@ def extract_atomes_from_text(text: str, max_atoms: int = 64) -> List[str]:
 _AXES = ["fallacies", "quality", "counter_arguments", "formal_pl",
          "formal_fol", "dung"]
 
+# Le nom que porte chaque axe dans un etat d'analyse reel (ETAT de 08d). Un
+# axe cherche sous son seul nom court y est introuvable, sans aucun signal.
+_STATE_KEYS = {
+    "fallacies": "identified_fallacies",
+    "quality": "argument_quality_scores",
+    "formal_pl": "propositional_analysis_results",
+    "formal_fol": "fol_analysis_results",
+    "dung": "dung_frameworks",
+}
+
+# Cles JSON structurelles : leur nom n'est pas un contenu.
+_STRUCTURAL_KEYS = frozenset({
+    "name", "text", "score", "value", "type", "id", "index",
+    "level", "kind", "category",
+})
+
+
+def _textes_d_un_axe(
+    noeud: object, passages: Dict[str, str]
+) -> Iterator[str]:
+    """Les textes d'un axe, dans l'ordre : les valeurs, jamais les cles.
+
+    Une exception : quand la valeur est un nombre, c'est la cle qui nomme ce
+    qui est note ({"clarte": 0.8}). Les booleens ne portent aucun texte. Un
+    identifiant d'argument est remplace par son passage : un recit cite le
+    passage, jamais `arg_3`.
+    """
+    if isinstance(noeud, str):
+        yield passages.get(noeud, noeud)
+    elif isinstance(noeud, (list, tuple)):
+        for item in noeud:
+            yield from _textes_d_un_axe(item, passages)
+    elif isinstance(noeud, dict):
+        for cle, valeur in noeud.items():
+            if isinstance(valeur, (int, float)) and not isinstance(valeur, bool):
+                if cle not in _STRUCTURAL_KEYS:
+                    yield str(cle)
+            else:
+                yield from _textes_d_un_axe(valeur, passages)
+
+
+def axes_lus(state: Dict[str, object]) -> List[str]:
+    """Les axes de l'etat qui apportent au moins un atome a la trace."""
+    return [axe for axe in _AXES if _atomes_d_un_axe(state, axe)]
+
+
+def _atomes_d_un_axe(state: Dict[str, object], axe: str) -> List[str]:
+    passages = {str(k): str(v) for k, v in
+                dict(state.get("identified_arguments") or {}).items()}
+    atoms: List[str] = []
+    for texte in _textes_d_un_axe(_axe(state, axe), passages):
+        atoms.extend(extract_atomes_from_text(texte))
+    return atoms
+
+
+def _axe(state: Dict[str, object], axe: str) -> object:
+    valeur = state.get(axe)
+    return valeur if valeur is not None else state.get(_STATE_KEYS.get(axe, axe))
+
 
 def extract_atomes_from_state(state: Dict[str, object]) -> List[str]:
     """Extrait une liste ordonnee d'atomes depuis un etat d'analyse Argument.
 
-    Convention : on itere les axes dans l'ordre AXES (defini dans 08d),
-    et pour chaque axe on extrait les valeurs (pas les cles JSON
-    structurelles comme 'name', 'text', 'score'). L'ordre resultant
-    reflete l'ordre de l'analyse.
+    Convention : on itere les axes dans l'ordre AXES (defini dans 08d). Chaque
+    axe est lu sous son nom court (corpus de reference) ou sous le nom qu'il
+    porte dans un etat d'analyse reel (`_STATE_KEYS`, cf. ETAT de
+    Argumentation-08d). Seules les valeurs comptent, pas les cles JSON ; un
+    mot repete garde sa premiere place.
 
-    Format de state attendu (cf. Argumentation-08d cell.9 ETAT de
-    reference) : dict par axe, chaque axe contient une liste d'elements
-    dont les valeurs portent les labels semantiques (name, text, etc.).
-
-    Tolerance : si un axe est absent ou vide, on l'ignore. Si le format
-    est inattendu (pas un dict), on extrait depuis la
-    representation str de l'etat.
+    Tolerance : un axe absent ou vide est ignore ; `axes_lus` dit lesquels
+    ont compte. Si l'etat n'est pas un dict, on extrait depuis sa
+    representation str.
     """
-    # Cles JSON structurelles a ignorer (pas de contenu semantique)
-    _STRUCTURAL_KEYS = frozenset({
-        "name", "text", "score", "value", "type", "id", "index",
-        "level", "kind", "category",
-    })
     if not isinstance(state, dict):
         return extract_atomes_from_text(str(state))
-    atoms: List[str] = []
-    for axe in _AXES:
-        bucket = state.get(axe)
-        if bucket is None:
-            continue
-        if isinstance(bucket, list):
-            for item in bucket:
-                if isinstance(item, dict):
-                    for k, v in item.items():
-                        if k in _STRUCTURAL_KEYS:
-                            atoms.extend(extract_atomes_from_text(str(v)))
-                        else:
-                            # cle non-structurelle : cle + valeur
-                            atoms.extend(extract_atomes_from_text(str(v)))
-                else:
-                    atoms.extend(extract_atomes_from_text(repr(item)))
-        elif isinstance(bucket, dict):
-            for k, v in bucket.items():
-                atoms.extend(extract_atomes_from_text(repr(v)))
-        else:
-            atoms.extend(extract_atomes_from_text(repr(bucket)))
-    return atoms
+    return _dedup_preserve_order(
+        [a for axe in _AXES for a in _atomes_d_un_axe(state, axe)])
 
 
 # ---------------------------------------------------------------------------

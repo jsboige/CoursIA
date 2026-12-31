@@ -107,7 +107,7 @@ This document accompanies the `grothendieck_lean/` workspace (Epic #1646).
 
 - Grothendieck, A. *Elements de Geometrie Algebrique* (EGA I-IV), 1960-1967.
 - Grothendieck, A. *Seminaire de Geometrie Algebrique* (SGA 1-7), 1960-1969.
-- The Mathlib Community. *The Mathlib Library*, arXiv:1910.09436 (2020).
+- The Mathlib Community. *The Lean mathematical library*, arXiv:1910.09336 (2020).
 - Commelin, J., Massot, P. *Natural number game* and Mathlib scheme formalization efforts.
 
 ## Scope Note
