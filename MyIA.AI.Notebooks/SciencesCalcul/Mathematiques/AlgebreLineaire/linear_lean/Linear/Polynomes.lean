@@ -6,11 +6,14 @@
   licence CC BY-NC 4.0, version du 30 octobre 2026. Copie archivée au gisement
   partagé ; voir le README du lake pour le chemin et la provenance.
 
-  Cette marche suit l'ordre du chapitre 4 : zéros et facteurs linéaires avant
-  la division des polynômes et les factorisations sur R et C. Mathlib porte la
-  représentation native `Polynomial K` et ses opérations ; ce module énonce une
-  conséquence générale de l'évaluation, puis la vérifie sur un exemple exact.
-  Aucun code n'est repris des compagnons externes.
+  Cette marche suit l'ordre du chapitre 4 : zéros et facteurs linéaires (4.6),
+  borne sur le nombre de zéros (4.8), division des polynômes (4.9), puis
+  factorisations sur `ℂ` et sur `ℝ` (4.12–4.15). Mathlib porte la
+  représentation native `Polynomial K` et ses opérations ; ce module y délègue
+  les organes (divisibilité par `X - C a`, borne des racines, algèbre
+  algébriquement fermée) et n'ajoute que ce qui manque (unicité de la
+  division, conjugué d'un zéro, trinôme). Un exemple exact vérifie la
+  factorisation sur `ℝ`. Aucun code n'est repris des compagnons externes.
 -/
 import Mathlib
 
@@ -26,8 +29,7 @@ variable {K : Type*} [Field K]
 
 Le sens « facteur ⇒ zéro » de la caractérisation d'Axler 4.6 est immédiat dans
 Mathlib : l'évaluation en `a` envoie `X - C a` sur zéro, et respecte le produit.
-Le sens réciproque et la division algorithmique sont les prochaines étapes de
-cette marche ; ils ne sont pas affirmés ici.
+Le sens réciproque est porté par `Polynomial.dvd_iff_isRoot`.
 -/
 
 /-- **Axler 4.6, sens « facteur ⇒ zéro »** : si `X - C a` divise `p`, alors `a` est un
@@ -35,6 +37,67 @@ zéro de `p`. Forme factorisée, portée par les lois natives d'évaluation. -/
 theorem racine_si_facteur (a : K) (q : Polynomial K) :
     eval a ((X - C a) * q) = 0 := by
   simp
+
+/-- **Axler 4.6** : `a` est un zéro de `p` si et seulement si `X - C a`
+divise `p`. Organe Mathlib : `Polynomial.dvd_iff_isRoot`. -/
+theorem facteur_si_racine (p : Polynomial K) (a : K) :
+    IsRoot p a ↔ (X - C a) ∣ p :=
+  dvd_iff_isRoot.symm
+
+/-! ### 4.8 — Le degré borne le nombre de zéros
+
+Un polynôme non nul de degré `n` a au plus `n` zéros, comptés avec
+multiplicités (`Polynomial.roots`). Organe Mathlib :
+`Polynomial.card_roots'`. -/
+
+/-- **Axler 4.8** : le nombre de zéros de `p`, multiplicités comprises,
+ne dépasse pas son degré. Organe Mathlib : `Polynomial.card_roots'`. -/
+theorem nombre_zeros_le_degre (p : Polynomial K) :
+    Multiset.card p.roots ≤ p.natDegree :=
+  card_roots' p
+
+/-- **Axler 4.8** (forme ensemble) : le nombre de zéros *distincts* de `p`
+ne dépasse pas son degré. -/
+theorem nombre_zeros_distincts_le_degre [DecidableEq K] (p : Polynomial K) :
+    p.roots.toFinset.card ≤ p.natDegree :=
+  le_trans (Multiset.toFinset_card_le _) (card_roots' p)
+
+/-! ### 4.9 — Algorithme de division des polynômes
+
+Pour `d ≠ 0`, tout `p` s'écrit de façon unique `p = q * d + r` avec
+`deg r < deg d` (avec la convention `deg 0 = -∞`, traduite ici par
+`natDegree r < natDegree d`, vraie aussi pour `r = 0` puisque
+`natDegree d ≠ 0`). Existence : `EuclideanDomain.div_add_mod` et
+`Polynomial.natDegree_mod_lt` ; unicité : un argument de degré. -/
+
+/-- **Axler 4.9** (existence) : division de `p` par `d ≠ 0` en quotient
+et reste de degré strictement inférieur à celui de `d`. -/
+theorem division_existence (p d : Polynomial K) (hd : d.natDegree ≠ 0) :
+    ∃ q r : Polynomial K, p = q * d + r ∧ r.natDegree < d.natDegree := by
+  refine ⟨p / d, p % d, ?_, natDegree_mod_lt p hd⟩
+  rw [mul_comm]; exact (EuclideanDomain.div_add_mod p d).symm
+
+/-- **Axler 4.9** (unicité) : deux divisions de `p` par `d ≠ 0` en
+restes de degré inférieur à celui de `d` coïncident. -/
+theorem division_unicite (p d q₁ q₂ r₁ r₂ : Polynomial K)
+    (hd : d.natDegree ≠ 0) (h₁ : p = q₁ * d + r₁) (h₂ : p = q₂ * d + r₂)
+    (hr₁ : r₁.natDegree < d.natDegree) (hr₂ : r₂.natDegree < d.natDegree) :
+    q₁ = q₂ ∧ r₁ = r₂ := by
+  have hd0 : d ≠ 0 := fun hd0 => hd (by simp [hd0])
+  have hsub : r₁ - r₂ = (q₂ - q₁) * d := by linear_combination -h₁ + h₂
+  have hr : r₁ = r₂ := by
+    by_contra hne
+    have hdvd : d ∣ r₁ - r₂ := ⟨q₂ - q₁, hsub.trans (mul_comm (q₂ - q₁) d)⟩
+    have hne' : r₁ - r₂ ≠ 0 := sub_ne_zero.mpr hne
+    have hle := Polynomial.natDegree_le_of_dvd hdvd hne'
+    have hdeg : (r₁ - r₂).natDegree < d.natDegree :=
+      lt_of_le_of_lt (natDegree_sub_le r₁ r₂) (max_lt hr₁ hr₂)
+    exact absurd (hle.trans_lt hdeg) (lt_irrefl _)
+  have hq : q₁ * d = q₂ * d := by
+    have h : q₁ * d + r₁ = q₂ * d + r₂ := by rw [← h₁, ← h₂]
+    rw [hr] at h
+    exact add_right_cancel h
+  exact ⟨mul_right_cancel₀ hd0 hq, hr⟩
 
 /-! ### Exemple exact — factoriser avant de lire les zéros
 
@@ -65,6 +128,80 @@ theorem zero_deux_exemple : polynome_exemple.eval 2 = 0 := by
 /-- Les deux zéros observés sont distincts. -/
 theorem zeros_exemple_distincts : (1 : ℝ) ≠ 2 := by
   norm_num
+
+/-! ### 4.12, 4.13 — Théorème fondamental de l'algèbre
+
+Sur ℂ (corps algébriquement clos), tout polynôme non constant a un zéro
+(4.12) et se factorise en facteurs de degré 1 (4.13). La preuve
+d'existence repose sur l'analyse ; Mathlib la porte par l'instance
+`IsAlgClosed ℂ`, énoncée ici sous les numéros d'Axler. -/
+
+/-- **Axler 4.12** : tout polynôme non constant à coefficients complexes
+a un zéro. Organe Mathlib : `IsAlgClosed.exists_root`. -/
+theorem zero_complexe_existe (p : Polynomial ℂ) (hp : p.degree ≠ 0) :
+    ∃ z : ℂ, IsRoot p z :=
+  IsAlgClosed.exists_root p hp
+
+/-- **Axler 4.13** : tout polynôme à coefficients complexes se factorise
+en facteurs de degré 1. Forme Mathlib : `Polynomial.Splits`, qui
+fournit aussi `Splits.eq_prod_roots`. -/
+theorem factorisation_complexe (p : Polynomial ℂ) :
+    Splits p :=
+  IsAlgClosed.splits p
+
+/-! ### 4.14 — Zéros non réels par paires conjuguées
+
+Pour un polynôme à coefficients réels, si `z` est un zéro alors son
+conjugué l'est aussi. La forme Mathlib garde l'hypothèse sur les
+coefficients : ils sont *autoconjugués* (`star c = c`), ce que satisfont
+les coefficients réels injectés dans ℂ. -/
+
+/-- **Axler 4.14** : si tous les coefficients de `p` sont autoconjugués,
+l'évaluation en `star z` est le conjugué de l'évaluation en `z`. -/
+theorem eval_star_of_selfConj_coeff (p : Polynomial ℂ)
+    (hp : ∀ n, star (p.coeff n) = p.coeff n) (z : ℂ) :
+    eval (star z) p = star (eval z p) := by
+  simp only [eval_eq_sum_range, star_sum, star_mul, star_pow]
+  exact Finset.sum_congr rfl fun i _ => by rw [hp i]; exact mul_comm _ _
+
+/-- **Axler 4.14** (forme zéro) : le conjugué d'un zéro est un zéro,
+sous l'hypothèse d'autoconjugaison des coefficients. -/
+theorem zero_conjugue_est_zero (p : Polynomial ℂ)
+    (hp : ∀ n, star (p.coeff n) = p.coeff n) {z : ℂ} (hz : IsRoot p z) :
+    IsRoot p (star z) := by
+  rw [IsRoot.def, eval_star_of_selfConj_coeff p hp z, hz, star_zero]
+
+/-! ### 4.15 — Factorisation d'un trinôme
+
+Le trinôme `a x² + b x + c` (avec `a ≠ 0`) se factorise en `(x - r₁)(x - r₂)`
+avec `r₁, r₂ ∈ ℝ` si et seulement si le discriminant `b² - 4ac` est positif
+ou nul. La direction suffisante est prouvée ici par complétion du carré,
+avec `Real.sqrt` ; la direction nécessaire suit de 4.8 appliquée au
+trinôme factorisé. -/
+
+/-- **Axler 4.15** (suffisance) : le trinôme `a X² + b X + c` avec
+`a ≠ 0` et discriminant `b² - 4ac ≥ 0` se factorise en deux facteurs de
+degré 1 à coefficients réels. -/
+theorem factorisation_trinome {a b c : ℝ} (ha : a ≠ 0)
+    (hd : 0 ≤ b ^ 2 - 4 * a * c) :
+    ∃ r₁ r₂ : ℝ, C a * X ^ 2 + C b * X + C c
+      = C a * (X - C r₁) * (X - C r₂) := by
+  refine ⟨-b / (2 * a) + Real.sqrt (b ^ 2 - 4 * a * c) / (2 * a),
+    -b / (2 * a) - Real.sqrt (b ^ 2 - 4 * a * c) / (2 * a), ?_⟩
+  have hs : (Real.sqrt (b ^ 2 - 4 * a * c)) ^ 2 = b ^ 2 - 4 * a * c :=
+    Real.sq_sqrt hd
+  have hd0 : (4 : ℝ) * a * a ≠ 0 := by
+    have h4 : (4 : ℝ) ≠ 0 := by norm_num
+    exact mul_ne_zero (mul_ne_zero h4 ha) ha
+  apply Polynomial.funext
+  intro x
+  simp only [eval_add, eval_sub, eval_mul, eval_C, eval_X, eval_pow]
+  apply mul_right_cancel₀ hd0
+  field_simp
+  have hs' : (Real.sqrt (b ^ 2 - a * c * 4)) ^ 2 = b ^ 2 - a * c * 4 := by
+    rw [show b ^ 2 - a * c * 4 = b ^ 2 - 4 * a * c by ring]
+    exact hs
+  linear_combination hs'
 
 end
 end Linear

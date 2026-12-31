@@ -1,0 +1,13 @@
+date: '2026-12-30'
+by: myia-ai-01:CoursIA-2
+python_sha: d657e9fb762f51b9942b532bc562e65897f02a34
+csharp_sha: 1f56c1d558cb11cfbb7c88b11e6def7c124d9e58
+content_python_sha: 06a829e4688eb08dfad09836bd61998a8815ac514b04fb9883036cfff39492b9
+content_csharp_sha: 491970fd1524d1b45cf48d4604925e47ebd0adcb9fc4f99b8f9d2859f99af624
+rust_sha: 728daa764f2c3e120848e13bec5d628f2d2c9546
+content_rust_sha: 6d8b66162833c18390ce4164a04a78173c26de73e26b556468942dc89aab4f91
+reason: 'PR #35758 (chaine de navigation de la sous-serie InformationQuantique) :
+  ajout d''une cellule markdown de navigation en tete de chacun des trois cotes (Python/C#/Rust)
+  ; aucun code, sortie ni index de cellule modifie. Re-signature du contenu sur la
+  tete de la PR, en DERNIERE operation (#8957).'
+audit_kind: manual

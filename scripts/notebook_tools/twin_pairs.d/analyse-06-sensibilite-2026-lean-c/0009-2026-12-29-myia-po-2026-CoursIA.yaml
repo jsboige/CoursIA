@@ -1,0 +1,17 @@
+date: '2026-12-29'
+by: myia-po-2026:CoursIA
+python_sha: bf1b39c19841c1cb552b1db4a1c42dfe2583efea
+csharp_sha: 3c743bab5c4c4522775474a3bef7d104135021a5
+content_python_sha: 20786f5d41e87a68c7d2f9e9bfc3f3de3e639554c6d17c46869f1f6998a87316
+content_csharp_sha: 7592884816a13c4c099bac13afd9d856016be054809c7273a8f4d5f8e7460e4c
+rust_sha: 44c17c1ec204a9638728c7210bca1bb8609007ba
+content_rust_sha: f2a2b7ad180cfc041f45e59297fa39928596aa73bc0c80f1d4831895c1555523
+reason: 'PR #35433, sixieme fusion de main (a95a2bdc22) : cote Python, cellule 0 markdown
+  gagne la ligne ''Jumeau Rust'' vers ANALYSE-06-Sensibilite-2026-Lean-Rust.ipynb
+  venue de origin/main (#35173) ; cote C# blob inchange depuis l''attestation 0008
+  ; cote Rust (carnet au nouveau chemin SciencesCalcul/Mathematiques/Analyse, absent
+  au dernier audit) relu sur HEAD : 29 cellules, liens relatifs re-pointes vers SymbolicAI/Lean
+  dans la resolution de conflit. Aucune cellule de code, aucune sortie, aucun compteur
+  touches. Parite de fond inchangee. Attestation emise apres le commit des carnets,
+  en derniere operation (cf #8957).'
+audit_kind: manual

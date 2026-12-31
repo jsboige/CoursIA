@@ -1,0 +1,14 @@
+date: '2026-12-29'
+by: myia-po-2026:CoursIA-2
+python_sha: b0130ebe775928ea125ded3300ed593c83185391
+csharp_sha: 6d295c95d3176c67b06ea592d7c7c13e1e4b1bcc
+content_python_sha: 35766670293dbd680472e302c8fd74a627c6d60cc0a8658cefb88a75d785ce26
+content_csharp_sha: 06dfd06c0aa025b841c60b8d5a24aae0eb90859411480eb57cccc498ef1b0a70
+reason: 'markdown seul dans Geometry-03-Wu-Method-Python (6 cellules : 0, 1, 2, 14,
+  25, 36 ; 0 cellule de code, 0 sortie, 0 execution_count, metadonnees identiques)
+  : millesime de Wu unifie a 1978 (cellules 0 et 1, alignees sur la reference « Wu
+  1978 » du carnet), durees volatiles retirees de la prose (cellules 14, 25, 36),
+  comparaison de cout avec Groebner reformulee en ecart de complexite (cellule 25),
+  coquille « y clôt » (cellule 2) ; jumeau C# byte-identique a main ; parite semantique
+  et registre inchanges.'
+audit_kind: manual

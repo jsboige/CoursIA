@@ -110,14 +110,16 @@ def test_chaque_lac_de_la_page_porte_une_epingle():
     ce test tant que son epingle n'a pas ete ajoutee explicitement.
     """
     page = _lignes_de_la_page()
-    # 52 : les 51 de `main` au commit de fusion -- les 49 de #31052 (dont
+    # 53 : d'abord les 51 de `main` au commit de fusion -- les 49 de #31052 (dont
     # `differential_poincare_lean` de #29472 et `chaines`), plus
     # `compression_deflate_lean` (#32465) et `nf_bb_lean` (#27537, Greffe D,
     # jalon 2) --, plus le lac `dynamics_lean` ajoute par #24183 (RepeatedGames
     # et ProgramGames sortis de `game_theory_lean`). Le nombre sort de la page
     # regeneree par `lean_material_map.py --write` apres le commit de fusion,
     # pas d'une addition a la main : 52 lacs, 50 propres + 2 dossiers vendus.
-    assert len(page) == 52, f"la page porte {len(page)} lacs, attendu 52"
+    # Puis `compactness_lean` (#35238, Lean-49), entre dans la page quand
+    # #35433 l'a regeneree : 53 lacs, 51 propres + 2 dossiers vendus.
+    assert len(page) == 53, f"la page porte {len(page)} lacs, attendu 53"
 
     epingles = mod._pinned_births()
     manquantes = sorted(set(page) - set(epingles))
@@ -131,6 +133,29 @@ def test_chaque_lac_de_la_page_porte_une_epingle():
         f"epingles sans lac dans la page : {orphelines} -- un renommage de lac a"
         " probablement laisse une cle sur l'ancien chemin : rekeyer vers le chemin"
         " actuel en conservant la date"
+    )
+
+
+def test_tout_lac_du_depot_porte_une_epingle():
+    """Un lac nouveau rougit dans la PR qui l'AJOUTE, pas a la regeneration.
+
+    Le test precedent lit la page, regeneree par un passage planifie ou par
+    une autre PR : `compactness_lean` (#35238) est arrive sans epingle le
+    29/12 et n'a rougi `main` que le 30/12, quand #35433 a regenere la page
+    (#35964). Celui-ci lit les lakefiles suivis par git.
+    """
+    lakefiles = mod._git_paths("*lakefile.lean", "*lakefile.toml")
+    lacs = {chemin.rsplit("/", 1)[0] for chemin in lakefiles if "/" in chemin}
+    assert lacs, "aucun lakefile lu : git n'a pas repondu, rien n'est mesure"
+
+    epingles = set(mod._pinned_births())
+    assert not lacs - epingles, (
+        f"lacs sans epingle : {sorted(lacs - epingles)} -- ajouter l'entree"
+        " (date du premier ajout du lakefile) dans scripts/lean/lean_births.json"
+    )
+    assert not epingles - lacs, (
+        f"epingles sans lac dans le depot : {sorted(epingles - lacs)} -- lac"
+        " deplace : rekeyer l'entree en conservant sa date"
     )
 
 
