@@ -12,6 +12,17 @@ Added notebooks (no base blob) carry no ratchet: their execution evidence is
 already enforced by notebook-execution-required.yml (H.3). They are reported
 for visibility only.
 
+The verdict is read PER KERNEL. The Rust kernel (evcxr) numbers its cells
+from 2, so 2..N+1 is the normal sequence of a re-executed Rust notebook --
+clean on the same footing as 1..N is for the other kernels. Every other
+defect (a hole, a disorder, a start at 3) stays reported. The kernel is read
+on each side of the comparison itself (base blob, head file), so a notebook
+that changed kernel is judged on what each side really is. Measured on
+`main` at the 31/12/2026 tip: of the 503 Rust notebooks, 466 run 2..N+1, 31
+run 1..N, 6 run something else (count by the coordinator ai-01, reproduced
+by this lane on the same commit) -- starting at 2 is this kernel's normal
+numbering, not a soiled sequence.
+
 Usage:
     python check_exec_ratchet.py <base-ref> [--json]
 
@@ -49,6 +60,11 @@ from fork_retry import run_with_fork_retry
 # research copies are not deliverable notebooks.
 EXCLUDE_MARKERS = ("/.ipynb_checkpoints/", "/archive/", "/_output/",
                    "/research/")
+
+# Kernels whose counter starts at 2 rather than 1 (evcxr / Rust). Declared
+# by name AND by language, so a kernelspec that only carries one of the two
+# is still recognised.
+RUST_KERNEL_NAMES = frozenset({"rust"})
 
 
 class InstrumentUnavailable(RuntimeError):
@@ -124,6 +140,54 @@ def changed_notebooks(base, cwd=None):
     return sorted(paths)
 
 
+def kernel_names(nb):
+    """Noms de noyau declares par un carnet (metadata.kernelspec).
+
+    Le noyau est lu sur le carnet lui-meme : la base et la tete sont donc
+    jugees chacune sur son propre noyau (un carnet qui change de noyau
+    n'est pas lu avec les regles de l'autre).
+    """
+    meta = nb.get("metadata") or {}
+    spec = meta.get("kernelspec") or {}
+    names = set()
+    for key in ("name", "language"):
+        value = spec.get(key)
+        if isinstance(value, str) and value.strip():
+            names.add(value.strip().lower())
+    return names
+
+
+def verdict_for(nb, ec=None):
+    """Verdict du carnet, lu au noyau.
+
+    Le verdict de reference (check_exec_sequence.sequence_verdict) qualifie
+    de CLEAN la seule sequence 1..N. Pour un carnet dont le noyau est Rust
+    (evcxr), le noyau numerote ses cellules a partir de 2 : la sequence
+    2..N+1 est donc propre au meme titre que 1..N.
+
+    Tout le reste reste signale : un trou, un desordre, un depart a 3 ou au
+    dela. Pour nommer le defaut reel (GAP, DUPLICATE, UNORDERED) sur une
+    sequence Rust qui commence par un depart accepte, la sequence est
+    classee depuis son propre debut -- le vocabulaire de verdict reste
+    celui de l'organe partage.
+    """
+    if ec is None:
+        ec = code_exec_counts(nb)
+    verdict = sequence_verdict(ec)
+    if verdict in ("CLEAN", "EMPTY", "PARTIAL"):
+        return verdict
+    if not (kernel_names(nb) & RUST_KERNEL_NAMES):
+        return verdict
+    n = len(ec)
+    if ec == list(range(2, n + 2)):
+        return "CLEAN"
+    if ec[0] not in (1, 2):
+        # Depart a 3 ou au-dela : le noyau Rust ne demarre pas la sorte.
+        return "NOT_FROM_1"
+    shifted = [value - ec[0] + 1 for value in ec]
+    return sequence_verdict(shifted)
+
+
 def verdict_at_base(base, path, cwd=None):
     """Verdict of the notebook blob at base ref.
 
@@ -133,10 +197,11 @@ def verdict_at_base(base, path, cwd=None):
     if content is None:
         return "ABSENT", []
     try:
-        ec = code_exec_counts(json.loads(content))
+        nb = json.loads(content)
+        ec = code_exec_counts(nb)
     except Exception:
         return "PARSE_ERROR", []
-    return sequence_verdict(ec), ec
+    return verdict_for(nb, ec), ec
 
 
 def verdict_at_head(path, cwd=None):
@@ -159,10 +224,11 @@ def verdict_at_head(path, cwd=None):
         # Permission denied, transient I/O: no readable file either, same class.
         return "MISSING", []
     try:
-        ec = code_exec_counts(json.loads(text))
+        nb = json.loads(text)
+        ec = code_exec_counts(nb)
     except Exception:
         return "PARSE_ERROR", []
-    return sequence_verdict(ec), ec
+    return verdict_for(nb, ec), ec
 
 
 def ratchet(base, cwd=None):

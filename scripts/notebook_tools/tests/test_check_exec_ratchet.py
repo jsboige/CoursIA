@@ -19,11 +19,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import check_exec_ratchet as ratchet
 
 
-def make_nb(exec_counts):
+def make_nb(exec_counts, kernel=None, tag=None):
+    suffix = "" if tag is None else f"  # {tag}"
     cells = [{"cell_type": "code", "execution_count": ec,
-              "source": f"print({i})", "outputs": [], "metadata": {}}
+              "source": f"print({i}){suffix}", "outputs": [], "metadata": {}}
              for i, ec in enumerate(exec_counts)]
-    return {"cells": cells, "metadata": {}, "nbformat": 4,
+    metadata = {}
+    if kernel is not None:
+        metadata["kernelspec"] = {"name": kernel, "language": kernel,
+                                  "display_name": kernel}
+    return {"cells": cells, "metadata": metadata, "nbformat": 4,
             "nbformat_minor": 5}
 
 
@@ -522,3 +527,94 @@ class TestConsultAckOrgan:
         assert verdict is None
         capture = capsys.readouterr()
         assert "guard_pass" in capture.err
+
+
+class TestRustKernelNumbering:
+    """Le noyau Rust (evcxr) numerote ses cellules a partir de 2.
+
+    Pour un carnet Rust, 2..N+1 est propre au meme titre que 1..N ; tout le
+    reste (trou, desordre, depart a 3) reste signale. Un carnet d'un autre
+    noyau qui part de 2 echoue toujours.
+    """
+
+    def test_verdict_for_accepts_two_to_n_plus_one_only_for_rust(self):
+        assert ratchet.verdict_for(
+            make_nb([2, 3, 4], kernel="rust")) == "CLEAN"
+        assert ratchet.verdict_for(make_nb([2, 3, 4])) == "NOT_FROM_1"
+        assert ratchet.verdict_for(
+            make_nb([2, 3, 4], kernel="python3")) == "NOT_FROM_1"
+
+    def test_rust_two_to_n_plus_one_is_clean(self, repo):
+        write_nb(repo, "a.ipynb", make_nb([1, 2, 3], kernel="rust"))
+        base = commit(repo, "base")
+        write_nb(repo, "a.ipynb", make_nb([2, 3, 4], kernel="rust"))
+        commit(repo, "head")
+        recs = ratchet.ratchet(base, cwd=repo)
+        assert recs == [{"notebook": "a.ipynb", "base": "CLEAN",
+                         "head": "CLEAN", "regression": False}]
+
+    def test_rust_already_two_to_n_plus_one_at_base_passes(self, repo):
+        write_nb(repo, "a.ipynb", make_nb([2, 3, 4], kernel="rust"))
+        base = commit(repo, "base")
+        write_nb(repo, "a.ipynb", make_nb([2, 3, 4], kernel="rust", tag="v2"))
+        commit(repo, "head")
+        recs = ratchet.ratchet(base, cwd=repo)
+        assert recs[0]["base"] == "CLEAN"
+        assert recs[0]["head"] == "CLEAN"
+        assert recs[0]["regression"] is False
+
+    def test_python_starting_at_two_still_regresses(self, repo):
+        write_nb(repo, "a.ipynb", make_nb([1, 2, 3], kernel="python3"))
+        base = commit(repo, "base")
+        write_nb(repo, "a.ipynb", make_nb([2, 3, 4], kernel="python3"))
+        commit(repo, "head")
+        recs = ratchet.ratchet(base, cwd=repo)
+        assert recs[0]["base"] == "CLEAN"
+        assert recs[0]["head"] == "NOT_FROM_1"
+        assert recs[0]["regression"] is True
+
+    def test_rust_starting_at_three_still_regresses(self, repo):
+        write_nb(repo, "a.ipynb", make_nb([1, 2, 3], kernel="rust"))
+        base = commit(repo, "base")
+        write_nb(repo, "a.ipynb", make_nb([3, 4, 5], kernel="rust"))
+        commit(repo, "head")
+        recs = ratchet.ratchet(base, cwd=repo)
+        assert recs[0]["head"] == "NOT_FROM_1"
+        assert recs[0]["regression"] is True
+
+    def test_rust_gap_is_reported_as_gap(self, repo):
+        write_nb(repo, "a.ipynb", make_nb([1, 2, 3], kernel="rust"))
+        base = commit(repo, "base")
+        write_nb(repo, "a.ipynb", make_nb([2, 4, 5], kernel="rust"))
+        commit(repo, "head")
+        recs = ratchet.ratchet(base, cwd=repo)
+        assert recs[0]["head"] == "GAP"
+        assert recs[0]["regression"] is True
+
+    def test_rust_duplicate_is_reported_as_duplicate(self, repo):
+        write_nb(repo, "a.ipynb", make_nb([1, 2, 3], kernel="rust"))
+        base = commit(repo, "base")
+        write_nb(repo, "a.ipynb", make_nb([2, 3, 3], kernel="rust"))
+        commit(repo, "head")
+        recs = ratchet.ratchet(base, cwd=repo)
+        assert recs[0]["head"] == "DUPLICATE"
+        assert recs[0]["regression"] is True
+
+    def test_rust_never_executed_cell_stays_partial(self, repo):
+        # Une cellule jamais executee n'est pas un "2..N+1" : PARTIAL reste.
+        write_nb(repo, "a.ipynb", make_nb([1, 2, 3], kernel="rust"))
+        base = commit(repo, "base")
+        write_nb(repo, "a.ipynb", make_nb([2, 3, None], kernel="rust"))
+        commit(repo, "head")
+        recs = ratchet.ratchet(base, cwd=repo)
+        assert recs[0]["head"] == "PARTIAL"
+        assert recs[0]["regression"] is True
+
+    def test_no_kernelspec_keeps_the_reference_verdict(self, repo):
+        write_nb(repo, "a.ipynb", make_nb([1, 2, 3]))
+        base = commit(repo, "base")
+        write_nb(repo, "a.ipynb", make_nb([2, 3, 4]))
+        commit(repo, "head")
+        recs = ratchet.ratchet(base, cwd=repo)
+        assert recs[0]["head"] == "NOT_FROM_1"
+        assert recs[0]["regression"] is True
