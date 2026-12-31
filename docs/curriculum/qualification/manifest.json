@@ -280,8 +280,8 @@
             "exercices": 3,
             "cellules_code": 14,
             "cellules_md": 20,
-            "prose_chars": 20106,
-            "densite": 1436,
+            "prose_chars": 20360,
+            "densite": 1454,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
@@ -332,8 +332,8 @@
             "exercices": 3,
             "cellules_code": 14,
             "cellules_md": 20,
-            "prose_chars": 21511,
-            "densite": 1536,
+            "prose_chars": 21765,
+            "densite": 1554,
             "densite_plancher": 1200,
             "kernel": "Rust",
             "exigences": {

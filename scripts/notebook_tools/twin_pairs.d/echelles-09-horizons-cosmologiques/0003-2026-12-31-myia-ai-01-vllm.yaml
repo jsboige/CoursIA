@@ -1,0 +1,16 @@
+date: '2026-12-31'
+by: myia-ai-01:vllm
+python_sha: a5b818f73b5c97d44f2d931f24e3a7948da2da66
+content_python_sha: cf0f7689f4580c78bd4729f9484514b529ef59e0c7d13a39072294eb9cbf44f5
+rust_sha: 4c10d7e30b0de5f81090da50527b641700a5e470
+content_rust_sha: 9848043dd01a64c74ed6650493bb69cf1499565efcab779dd2200848ceef1964
+reason: 'Relu en première main, cellule par cellule, la source Python (main, 24 cellules)
+  et le jumeau Rust porte a 24 cellules. La section 4 (cellule 13) a ete relue ligne
+  a ligne puis re-executee dans le noyau rust (evcxr) : les cinq lignes imprimees
+  sont identiques a la source, et l''assertion de controle relie age_at(0.315, 1.0)
+  a observables(0.315). Les trois cellules d''exercice (16, 18, 20) restent des stubs
+  dans les deux carnets, comme dans la source. Non relus : le contenu des exercices
+  et le bloc « Pour aller plus loin », qui sont du texte de la source recopie tel
+  quel. La porte rust-conformance passe sur les huit mesures (c2, c6, c8, c10, c13,
+  c16, c18, c20).'
+audit_kind: manual

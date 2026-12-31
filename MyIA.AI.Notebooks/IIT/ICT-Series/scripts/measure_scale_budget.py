@@ -1,9 +1,9 @@
 """Mesure MESUREE du budget d'echelle du protocole Geometry of Truth v2 (#16760, G1).
 
 Arbitrage ai-01 2026-09-26T13:48Z + amendement 13:53Z : G1 chiffre, mesure et
-pas estime, (a) les jambes 27B sur GPU 2 -- Qwen3.5-27B ET Swift-1.5 27B
+pas estime, (a) les jambes 27B sur la fenetre reservee -- Qwen3.5-27B ET Swift-1.5 27B
 (contraste generation a taille egale) -- et (b) ce que coute un echelon >= 70B
-voie (a) : 70B quantifie avec debordement CPU partiel sur GPU 2. Ce harness
+voie (a) : 70B quantifie avec debordement CPU partiel sur la fenetre reservee. Ce harness
 produit les artefacts ``traces/scale_budget_<slug>_<mode>.json`` : temps de
 chargement, empreinte VRAM apres chargement, pointe de passe (allouee et
 reservee), duree et debit de la batterie fixe de :mod:`ict.scale_budget`,
@@ -29,15 +29,17 @@ Conventions de la serie respectees :
 Usage (carte locale contrainte) :
     python measure_scale_budget.py --rung 2b --mode bf16-offload --max-gpu-gib 4.5
     python measure_scale_budget.py --rung 2b --mode nf4
-Usage (GPU 2, ai-01, fenetre reservee -- les trois mesures en UNE commande) :
-    CUDA_VISIBLE_DEVICES=2 python measure_scale_budget.py --suite gpu2
+Usage (fenetre reservee d'ai-01 -- les trois mesures en UNE commande) :
+    # la carte se designe par son IDENTITE (identifiant lu par `nvidia-smi -L`) ;
+    # un numero de carte n'est pas portable d'une machine a l'autre :
+    CUDA_VISIBLE_DEVICES=GPU-<uuid> python measure_scale_budget.py --suite gpu2
     # variante si les poids Swift sont deja sur disque (chemin local) :
-    CUDA_VISIBLE_DEVICES=2 python measure_scale_budget.py --suite gpu2 --model <chemin Swift>
+    CUDA_VISIBLE_DEVICES=GPU-<uuid> python measure_scale_budget.py --suite gpu2 --model <chemin Swift>
 Usage (sonde >= 70B) :
     # arithmetique seule :
     python measure_scale_budget.py --dry-run --model Qwen/Qwen3.5-72B --card-gib 24 --two-cards
-    # voie (a) mesuree : quantifie au chargement + debordement CPU sur GPU 2
-    CUDA_VISIBLE_DEVICES=2 python measure_scale_budget.py --model Qwen/Qwen3.5-72B --mode nf4 --max-gpu-gib 22
+    # voie (a) mesuree : quantifie au chargement + debordement CPU sur la fenetre reservee
+    CUDA_VISIBLE_DEVICES=GPU-<uuid> python measure_scale_budget.py --model Qwen/Qwen3.5-72B --mode nf4 --max-gpu-gib 22
 """
 from __future__ import annotations
 
@@ -71,9 +73,11 @@ for _entry in LADDER:
             RUNG_BY_KEY[_part] = _entry                    # 2b / 9b / 27b
 RUNG_BY_KEY["swift"] = RUNG_BY_KEY["swift27b"] = RUNG_BY_KEY["r4"]
 
-#: Amendement ai-01 13:53Z -- la commande unique de la fenetre GPU 2 :
+#: Amendement ai-01 13:53Z -- la commande unique de la fenetre reservee d'ai-01 :
 #: les deux lectures du 27B Qwen3.5 (cout nf4, metrique integre bf16-offload)
 #: puis l'echelon Swift as-is. Passe SAE incluse sur les echelons couverts.
+#: (le jeton de la CLI `--suite` nomme cette fenetre -- un lot de mesures -- et
+#: non une carte ; la carte se designe par son identite dans la commande, cf. Usage)
 GPU2_SUITE = (
     # (rung, mode, max_gpu_gib)
     ("r3", "nf4", None),
@@ -88,7 +92,8 @@ def parse_args() -> argparse.Namespace:
     rung.add_argument("--rung", choices=sorted(RUNG_BY_KEY), default=None,
                       help="rung du protocole v2 : 2b/9b/27b (R1-R3) ou swift (R4)")
     rung.add_argument("--suite", choices=("gpu2",), default=None,
-                      help="suite GPU 2 en une commande (amendement 13:53Z) : "
+                      help="suite de la fenetre reservee en une commande "
+                           "(amendement 13:53Z) : "
                            "27b nf4, 27b bf16-offload 22 Gio, swift as-is")
     p.add_argument("--model", default=None,
                    help="backbone explicite : sonde hors echelle seul (ex 72B), "
@@ -292,7 +297,7 @@ def measure(args: argparse.Namespace, entry: dict, model_override: str | None = 
             "tokens_per_second": round(n_tokens / pass_s, 2) if pass_s > 0 else None,
             "note": "extrapolation lineaire de la passe mesuree -- base du verdict "
                     "de faisabilite de la voie (a) (echelon >= 70B quantifie + "
-                    "debordement CPU sur GPU 2)",
+                    "debordement CPU sur la fenetre reservee)",
         },
         "model_peak_alloc_gib": round(peak_alloc, 3),
         "model_peak_reserved_gib": round(peak_reserved, 3),

@@ -1,0 +1,10 @@
+date: '2026-12-31'
+by: myia-ai-01:CoursIA
+python_sha: a5b818f73b5c97d44f2d931f24e3a7948da2da66
+content_python_sha: cf0f7689f4580c78bd4729f9484514b529ef59e0c7d13a39072294eb9cbf44f5
+rust_sha: 68ac32a8099c3132b898639c3bf00dc6d61948d6
+content_rust_sha: f5f81a3e19debbd18014e825438fa70da5b43cef5fb08e07ea6440a889f3432a
+reason: 'Relu contre la source enrichie par #35652 : les sections communes et leurs
+  valeurs sont identiques ; la section 4 (âge à un décalage vers le rouge) et les
+  questions finales de la source ne sont pas encore portées en Rust'
+audit_kind: manual
