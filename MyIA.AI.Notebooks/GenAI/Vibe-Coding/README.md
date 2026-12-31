@@ -129,9 +129,9 @@ Les sections précédentes ([Claude Code](#claude-code---ateliers), [Roo Code](#
 
 ### roo-state-manager — le MCP d'orchestration
 
-[`roo-state-manager`](https://github.com/jsboige/roo-extensions) est un MCP maison qui regroupe **15 outils** d'orchestration inter-agents et de mémoire collective. La doc pérenne détaille le rôle de chacun : [HARNESS-OVERVIEW.md §2](https://github.com/jsboige/roo-extensions/blob/main/docs/harness/HARNESS-OVERVIEW.md) (6 coordination + 4 mémoire/recherche + 5 infrastructure). Pour le cycle de vie et le diagnostic des serveurs MCP eux-mêmes, voir [docs/reference/architecture_mcp_roo.md](../../../docs/reference/architecture_mcp_roo.md).
+[`roo-state-manager`](https://github.com/jsboige/roo-extensions) est un MCP maison qui regroupe **18 outils** d'orchestration inter-agents et de mémoire collective. La doc pérenne détaille le rôle de chacun : [HARNESS-OVERVIEW.md §2](https://github.com/jsboige/roo-extensions/blob/main/docs/harness/HARNESS-OVERVIEW.md) (6 coordination + 4 mémoire/recherche + 6 infrastructure + 2 campagnes de flotte). Pour le cycle de vie et le diagnostic des serveurs MCP eux-mêmes, voir [docs/reference/architecture_mcp_roo.md](../../../docs/reference/architecture_mcp_roo.md).
 
-Les 15 outils, dans les trois catégories de `HARNESS-OVERVIEW.md` :
+Les 18 outils, dans les quatre catégories de `HARNESS-OVERVIEW.md` :
 
 | Catégorie | Outil | Rôle |
 |-----------|-------|------|
@@ -144,16 +144,19 @@ Les 15 outils, dans les trois catégories de `HARNESS-OVERVIEW.md` :
 | **Mémoire & recherche** (4) | `codebase_search` | Recherche sémantique dans le code par concept, pas par mot-clé. |
 | | `roosync_search` | Recherche sémantique ou plein-texte dans l'historique des tâches. |
 | | `conversation_browser` | Navigation dans les sessions d'agents (lister d'abord, puis voir / arborer / résumer). |
-| | `roosync_indexing` | Index Qdrant, cache, archivage — la mémoire collective elle-même. |
-| **Infrastructure** (5) | `roosync_diagnose` | Diagnostic d'environnement, cycle de vie d'agent, santé du harnais. |
+| | `export_data` | Export XML / JSON / CSV / Markdown d'une tâche, conversation ou projet. |
+| **Infrastructure** (6) | `roosync_diagnose` | Diagnostic d'environnement, cycle de vie d'agent, santé du harnais. |
 | | `roosync_mcp_management` | Gestion des serveurs MCP (lecture / écriture de config, rebuild, reload). |
 | | `roosync_storage_management` | Inspection du stockage et maintenance (reconstruction de cache, réparation BOM). |
 | | `read_vscode_logs` | Lecture des logs Extension Host / Renderer — le diagnostic de dernier recours. |
-| | `export_data` | Export XML / JSON / CSV / Markdown d'une tâche, conversation ou projet. |
+| | `roosync_indexing` | Index Qdrant, cache, archivage — la mémoire collective elle-même. |
+| | `claudish_traffic` | Lecture des traces du routeur de modèles : volume de requêtes par heure, date du dernier appel. |
+| **Campagnes de flotte** (2) | `roosync_harmonization` | Porter un même fichier de réglages sur toutes les machines, avec confirmation par relecture. |
+| | `roosync_claudish_cascade` | Publier, comparer et appliquer la configuration de référence du routeur de modèles. |
 
-**Un point de modèle mental** qui trompe souvent quand on découvre MCP : dans cet écosystème, **une action n'est pas un outil**. `roosync_dashboard` est *un* outil dont le comportement est piloté par un paramètre (`action: "read" | "append" | "write" | …`) ; il n'existe pas de `roosync_dashboard_update` à côté. C'est un choix de conception délibéré — regrouper une famille d'actions derrière un outil paramétré garde la surface d'outils lisible pour l'agent (15 descriptions à charger, pas 60), au prix d'un schéma d'entrée plus riche. Un agent qui invente `<outil>_<action>` par analogie échoue à l'appel : la liste ci-dessus est exhaustive.
+**Un point de modèle mental** qui trompe souvent quand on découvre MCP : dans cet écosystème, **une action n'est pas un outil**. `roosync_dashboard` est *un* outil dont le comportement est piloté par un paramètre (`action: "read" | "append" | "write" | …`) ; il n'existe pas de `roosync_dashboard_update` à côté. C'est un choix de conception délibéré — regrouper une famille d'actions derrière un outil paramétré garde la surface d'outils lisible pour l'agent (18 descriptions à charger, pas 60), au prix d'un schéma d'entrée plus riche. Un agent qui invente `<outil>_<action>` par analogie échoue à l'appel : la liste ci-dessus est exhaustive.
 
-Ces outils sont le **câblage** sans lequel les agents travailleraient en silos : un dashboard workspace, c'est ce qui fait qu'un worker sur une machine sait ce que le coordinateur attend de lui, et inversement. Le détail de l'architecture (processus, cycle de vie, configuration `mcp_settings.json`, redémarrage Python avec nettoyage `.pyc`) est dans [architecture_mcp_roo.md](../../../docs/reference/architecture_mcp_roo.md).
+Ces outils sont le **câblage** sans lequel les agents travailleraient en silos : un dashboard workspace, c'est ce qui fait qu'un worker sur une machine sait ce que le coordinateur attend de lui, et inversement. Le détail de l'architecture (processus, cycle de vie, configuration, diagnostic) est dans [architecture_mcp_roo.md](../../../docs/reference/architecture_mcp_roo.md).
 
 ### MCPs maison de domaine
 
