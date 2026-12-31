@@ -1,3 +1,0 @@
-[extraction-orphans] 1 chemin(s) supprime(s)/deplace(s), 0 consommateurs scannes (0 trop volumineux).
-OK: aucun consommateur ne reference un chemin retire par la PR.
-orphans_exit=0

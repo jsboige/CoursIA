@@ -50,6 +50,8 @@ COPIES = (
           ("Mt19937", "PyRandom", "NormalDist"), "cpython", "NextUInt32", (2024,),
           ("ScaleFree", ("SamplePowerLaw", "SampleExponential", "Poisson",
                          "BranchingAvalancheSize", "BranchingAvalancheSizes"))),
+    Copie("ICT12b", f"{_ICT}/ICT-12b-ModeleLePlusSimple-MDL-CSharp.ipynb",
+          ("PythonRandom",), "cpython", "GenRandInt32", (11, 12)),
     Copie("ICTProxy", f"{_ICT}/ICT-11-Capstone-PhiFK/ICT-Annexe-ProxyContextuality-CSharp.ipynb",
           ("GenerateurPython",), "cpython", "NextUInt32", (42, 99)),
     Copie("ICT35", f"{_ICT}/ICT-35-HumorCausalProbe-Pilot-CSharp.ipynb",

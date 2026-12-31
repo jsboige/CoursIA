@@ -336,7 +336,7 @@ _OPEN_PRS_CACHE_FORMAT = "open-prs-v4"
 # La voie retenue : enumeration PAGINEE explicite (GraphQL, `hasNextPage`
 # jusqu'a false -- la completude de la LISTE est etablie, pas supposee) +
 # refetch REST des seules PRs dont la liste de fichiers est plafonnee (le
-# `totalCount` de GraphQL dit exactement lesquelles). Quand la completude ne
+# `changedFiles` de GraphQL donne le nombre attendu). Quand la completude ne
 # peut pas etre etablie, l'enumeration leve `OpenPrsIncompleteError` et les
 # appelants rendent un verdict `UNKNOWN` -- fail-closed : une enumeration
 # incomplete ne prouve PAS la liberte d'un chemin.
@@ -1711,7 +1711,7 @@ query {
       pageInfo { hasNextPage endCursor }
       nodes {
         number title headRefName baseRefName body additions deletions createdAt
-        headRefOid
+        headRefOid changedFiles
         headRepository { nameWithOwner }
         files(first:100) { totalCount nodes { path changeType } }
       }
@@ -1728,7 +1728,7 @@ query($cursor: String) {
       pageInfo { hasNextPage endCursor }
       nodes {
         number title headRefName baseRefName body additions deletions createdAt
-        headRefOid
+        headRefOid changedFiles
         headRepository { nameWithOwner }
         files(first:100) { totalCount nodes { path changeType } }
       }
@@ -1912,8 +1912,8 @@ def _gh_pr_files_rest(owner: str, name: str, number: int,
     Utilisee pour les PRs dont la liste de fichiers est plafonnee par
     GraphQL (`files(first:100)`) -- mesure : 3 PRs ouvertes au 2026-10-21,
     jusqu'a 1070 fichiers -- et, depuis #25910, pour les PRs qui portent un
-    RENOMMAGE. L'endpoint REST `/pulls/{n}/files` n'a pas ce plafond ;
-    `--paginate` suit toutes les pages.
+    RENOMMAGE. L'endpoint REST `/pulls/{n}/files` est lui aussi plafonne
+    a 3 000 fichiers ; `--paginate` suit les pages disponibles seulement.
 
     Le champ REST est `filename` (pas `path`). On NE passe PAS `--jq` : mesure
     du 2026-10-21, `gh api --paginate ... --jq '.[].path'` rend un tableau de
@@ -1929,7 +1929,7 @@ def _gh_pr_files_rest(owner: str, name: str, number: int,
     `scripts/notebook_tools/credited_examples_sweep.py::_previous_filenames`.
 
     Le nombre de chemins de tete lus est compare a `expected` (le
-    `totalCount` GraphQL) : un ecart rend l'enumeration incomplete. Les
+    `changedFiles` GraphQL) : un ecart rend l'enumeration incomplete. Les
     ANCIENS chemins ne sont pas comptes dans ce total -- ce sont des
     chemins supplementaires, pas des fichiers de la PR.
     """
@@ -2058,9 +2058,9 @@ def _gh_open_prs_complete() -> list[dict]:
 
       - la LISTE : pagination GraphQL jusqu'a `hasNextPage == false` (plus
         aucune borne `--limit` susceptible de tronquer en silence) ;
-      - les FICHIERS de chaque PR : `files(first:100).totalCount` dit
-        exactement si la liste de chemins est plafonnee ; les PRs concernees
-        sont refetches en REST (pagination sans plafond), en parallele ;
+      - les FICHIERS de chaque PR : `changedFiles` donne le nombre attendu ;
+        les listes incompletes sont relues en REST, lui-meme plafonne a 3 000
+        fichiers. Un nombre insuffisant rend l'enumeration inconnue ;
       - les ANCIENS CHEMINS des renommages (#25910) : GraphQL expose
         `changeType == "RENAMED"` mais PAS l'ancien chemin ; la seule source
         est le champ REST `previous_filename`. Les PRs qui portent un
@@ -2111,8 +2111,13 @@ def _gh_open_prs_complete() -> list[dict]:
             files = node.get("files") or {}
             file_nodes = files.get("nodes") or []
             paths = [f["path"] for f in file_nodes if f.get("path")]
-            total = int(files.get("totalCount") or 0)
             number = int(node["number"])
+            total = node.get("changedFiles")
+            if isinstance(total, bool) or not isinstance(total, int) or total < 0:
+                raise OpenPrsIncompleteError(
+                    f"nombre de fichiers illisible pour la PR #{number}",
+                    f"changedFiles={total!r}",
+                )
             has_rename = any(
                 f.get("changeType") == "RENAMED" for f in file_nodes
             )
@@ -2297,8 +2302,8 @@ def _gh_open_prs_with_files() -> list[dict]:
       - la LISTE des PRs est paginee jusqu'a `hasNextPage == false` (le
         `--limit 200` d'avant tronquait silencieusement a 200 sur 362
         ouvertes) ;
-      - la liste de FICHIERS de chaque PR est complete (`totalCount` vs
-        chemins lus ; refetch REST pour les PRs plafonnees a 100).
+      - la liste de FICHIERS de chaque PR est complete (`changedFiles` vs
+        chemins lus ; refetch REST si necessaire, borne a 3 000 fichiers).
 
     Si la completude ne peut pas etre etablie, leve `OpenPrsIncompleteError`
     : l'appelant rend un verdict `UNKNOWN` (fail-closed) plutot qu'un
