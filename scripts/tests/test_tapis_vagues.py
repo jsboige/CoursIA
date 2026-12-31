@@ -26,7 +26,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from coordination import tapis_age, tapis_ancre, tapis_rotation, tapis_vagues  # noqa: E402
+from coordination import (tapis_age, tapis_ancre, tapis_joker, tapis_rotation,  # noqa: E402
+                          tapis_vagues)
 from coordination import tapis_qualification as tq  # noqa: E402
 from coordination.tapis_preuve import Preuve  # noqa: E402
 
@@ -199,6 +200,9 @@ def _vague_avec_lecture(monkeypatch, tmp_path, preuve_gh,
                         lambda numero: issue["comments"])
     monkeypatch.setattr(tapis_vagues.tapis_diff, "preuve_gh",
                         lambda run: preuve_gh)
+    # La mesure des fichiers suivis est INJECTEE : ce test ne doit lancer
+    # aucun processus (sentinelle `forbid_shell_escape`).
+    monkeypatch.setattr(tapis_joker, "suivis", lambda: [FICHIER])
     return tapis_vagues.vagues([_Grain(7)], [], LANE, MAINTENANT, 45, [],
                                 None, 1, 1, taille=1, echeance=None,
                                 debut=0.0)

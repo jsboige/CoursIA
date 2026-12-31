@@ -1,0 +1,10 @@
+date: '2026-12-30'
+by: myia-ai-01:2025-Epita-Intelligence-Symbolique
+python_sha: a5e95adefe4b1e88b583af28e070abdb1a4f4ab1
+csharp_sha: fb3df38af4ca4bf77050533a3920832b5017b293
+content_python_sha: 0d32e4331c1095cf148453fd2002be85025282828e676abc5008bd3b8d81515d
+content_csharp_sha: 36f92b532eebafb3964f4d6c8e9747062850a411c90ceaa03815ec725d0f22e0
+reason: 'Lecture des deux carnets : cote Python, une note Markdown de plus dans la
+  section 5.2a (cellule 9), qui nomme la version de Tweety portant les classes evidential.
+  Cote C#, inchange. Aucun code, aucune sortie.'
+audit_kind: manual

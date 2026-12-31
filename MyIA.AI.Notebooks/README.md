@@ -10,9 +10,9 @@ Le catalogue rassemble **plusieurs centaines de notebooks pédagogiques** répar
 
 <!-- CATALOG-STATUS
 series: ALL
-total: 2943
-breakdown: SciencesCalcul=565, SymbolicAI=498, GenAI=386, GameTheory=320, ML=296, Search=258, IIT=190, QuantConnect=185, Probas=130, Sudoku=66, NLP=23, cross-series=15, CaseStudies=11
-maturity: BETA=2726, DRAFT=110, ALPHA=103, TEMPLATE=4
+total: 3084
+breakdown: SciencesCalcul=718, SymbolicAI=427, GenAI=391, GameTheory=325, ML=306, Search=263, IIT=211, QuantConnect=186, Probas=134, Sudoku=70, NLP=25, cross-series=15, CaseStudies=13
+maturity: BETA=2867, DRAFT=107, ALPHA=106, TEMPLATE=4
 -->
 
 <sub>*Marqueur auto-régénéré quotidiennement par `.github/workflows/catalog-cron.yml` (file [`COURSE_CATALOG.generated.md`](../COURSE_CATALOG.generated.md) — source de vérité sur les volumes et la maturité). Toute PR qui modifierait ce bloc est signalée par `catalog-drift.yml` (read-only, catalog-pr-hygiene R1).*</sub>
@@ -172,6 +172,7 @@ GameTheory
 
 ML
 ├── ApprentissageParRenforcement/ - RL-01..20 : DQN, PPO, SAC, GRPO (DeepSeek-R1) from scratch + PostTraining/ (rlpt_*)
+├── ApprentissageProfond/ - DL-00..DL-15 : réseaux profonds, backprop, transformers, MoE, diffusion, distillation, compression (Python + jumeaux C#/Rust)
 ├── ApprentissageSymbolique/ - ILP, neuro-symbolique, KG-LLM, automates (L*)
 ├── ML.Net/ - Tutoriels ML.NET C# (classification, régression, clustering)
 └── DataScienceWithAgents/ - Agents Python sklearn + ONNX jumeaux

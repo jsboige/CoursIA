@@ -27,7 +27,7 @@ les précédentes — le contrôle est le même, et il est vert.
 | Répertoire | Toolchain | sorry (production) | Modules | Statut |
 |-----------|-----------|--------------------|---------|--------|
 | `game_theory_lean` | v4.33.0 | 0 | StableMarriage + CooperativeGames + Swaps + Abstraction + StackelbergBilevel + CongestionGames + LegalLoophole (33 `.lean` FR+EN, lakefile et umbrellas compris ; `SocialChoice`, `RepeatedGames` et `ProgramGames` en sont ressortis, #24183) | COMPLET (EPIC #4365) |
-| `Dynamics/dynamics_lean` | v4.33.0 | 1 (stretch Folk #4880) | RepeatedGames + ProgramGames (24 `.lean` FR+EN, lakefile et umbrellas compris) | lake autonome depuis #24183 ; CI clé `dynamics` |
+| `Dynamics/dynamics_lean` | v4.33.0 | 0 | RepeatedGames + ProgramGames (24 `.lean` FR+EN, lakefile et umbrellas compris) | COMPLET — lake autonome depuis #24183 ; CI clé `dynamics` ; dernier `sorry` fermé (passe 40, #1453) |
 | `SocialChoice/social_choice_core_lean` | v4.33.0 | 0 | SocialChoice : 10 FR + 9 `_en` + umbrella + 1 smoke (22 `.lean`, lakefile compris) ; 129 théorèmes/lemmes (modules FR, mesurés par le capstone GT-21) | COMPLET — lake autonome depuis #24183 (T3) ; CI clé `socialchoicecore` |
 | `lean_game_defs` | v4.33.0 | 0 | 12 (6 FR + 6 `_en`) | COMPLET (defs partagés) |
 | `lean_game_defs_ext` | v4.35.0 | 0 | 29 (15 FR + 14 `_en`) | COMPLET |
@@ -47,7 +47,7 @@ les précédentes — le contrôle est le même, et il est vert.
 
 Note : `SymbolicAI/Lean/examples/llm_assisted_proof.lean` (2 sorry) est un exemple pédagogique, pas du code de production. `asymmetric_information_lean` porte 2 *naive* sorry (prose/docstrings) pour 0 vrai sorry de code.
 
-**Série hommage Conway déplacée** : `conway_lean/` (hommage Conway — Doomsday, FRACTRAN, Look-and-Say, Nim, Angel) a été déplacé vers [`SymbolicAI/Lean/JeuDeLaVie/conway_lean/`](../SymbolicAI/Lean/JeuDeLaVie/conway_lean/) car il formalise des résultats Conway moins connus (pas du contenu game-théorique en soi). Les cibles de calibration du prover définies dans `agent_tests/prover/config.py` suivent le nouveau chemin.
+**Série hommage Conway déplacée** : `conway_lean/` (hommage Conway — Doomsday, FRACTRAN, Look-and-Say, Nim, Angel) a été déplacé vers [`SciencesCalcul/Informatique/Automata/conway_lean/`](../SciencesCalcul/Informatique/Automata/conway_lean/) car il formalise des résultats Conway moins connus (pas du contenu game-théorique en soi). Les cibles de calibration du prover définies dans `agent_tests/prover/config.py` suivent le nouveau chemin.
 
 **Calibration déplacée** : `calibration_lean/` a été déplacé vers [`SymbolicAI/Lean/calibration_lean/`](../SymbolicAI/Lean/calibration_lean/) (issue #1764) car c'est un composant de harnais prover, pas du contenu game-théorique.
 
@@ -127,7 +127,7 @@ consomme). Il porte les jeux répétés et les jeux de programmes des carnets `D
 
 | Groupe de modules | sorry | Contenu |
 |--------------|-------|---------|
-| `RepeatedGames/` (6 FR + 6 `_en`) | 1 (1 stretch) | `grim_trigger_sustains_iff` (théorème-phare, 0 sorry) ; `folk_theorem_discounted` / `folk_theorem_boundary` portent 1 sorry stretch (#4880) ; `panel_partial_coop_tendsto` est prouvé sans sorry (`Panel.lean` et son miroir, terrain P3 fermé par le harnais — passe 36, #1453) |
+| `RepeatedGames/` (6 FR + 6 `_en`) | 0 | `grim_trigger_sustains_iff` (théorème-phare, 0 sorry) ; `folk_theorem_discounted` est prouvé par une construction gloutonne de poids, avec `δ* = 3/4` (`Folk.lean` et son miroir, fermé par le harnais — passe 40, #1453) ; `panel_partial_coop_tendsto` est prouvé sans sorry (`Panel.lean` et son miroir, terrain P3 fermé par le harnais — passe 36, #1453) |
 | `ProgramGames/` (4 FR + 4 `_en`) | 0 | équilibre en programmes borné (Barasz et al. 2014, arXiv:1401.5577 ; Critch 2016, arXiv:1602.04184) : noyau L1 `outcome_probeBot_probeBot` / `programNash_probeBot_probeBot` / `probeBot_unexploitable_in_family` / `probeBot_exploited_by_exploiterBot` ; agents à budget explicite (`Bounded.lean`) ; FairBot par le théorème de Löb (`FairBot.lean`, `fairBot_fairBot_cooperation`) (grain #15176) ; cadre de Kripke et lemme de Payor (`Payor.lean`) |
 
 **Compilation** : `lake build` en CI (`lean-ci-matrix.yml`, clé `dynamics`).
@@ -242,7 +242,8 @@ build repris par `dynamics_lean` (`.github/workflows/lean-ci-matrix.yml`, clé `
 
 **Statut (historique, préservé dans le home canonique)** : `grim_trigger_sustains_iff`
 (préserve un Nash parfait en sous-jeux ssi δ ≥ seuil) prouvé intégralement, 0 sorry. Le théorème
-Folk (`folk_theorem_discounted`) porte 1 sorry stretch, toléré au titre de #4880.
+Folk (`folk_theorem_discounted`) a porté un sorry stretch, toléré au titre de #4880, jusqu'à sa
+fermeture dans le home canonique (passe 40, #1453 ; §1 bis).
 
 ---
 
@@ -373,9 +374,12 @@ Folk (`folk_theorem_discounted`) porte 1 sorry stretch, toléré au titre de #48
 
 | Priorité | Cible | Rép. | sorry | Faisabilité |
 |----------|--------|-----|-------|-------------|
-| P3 | `folk_theorem_discounted` / `folk_theorem_boundary` (stretch toléré) | `Dynamics/dynamics_lean/RepeatedGames/Folk.lean` (+ `_en`) | 1 stretch (#4880) | Faible — direction authentiquement difficile (`… = u_col`), grim couvre déjà le critère de fermeture |
 | P2 | non-vacuité du core d'approbation (BGP 2026, arXiv 2609.11912) | `SocialChoice/social_choice_lean_peters/ApprovalBGP2026.lean` (à créer) | 0 (fichier absent du lake) | Moyenne — les six tranches livrées (`ApprovalDefs` → `ApprovalPayment`) couvrent définitions, core, Pareto, quotas, non-vacuité sur profils de consensus et paiement ; la branche « caractérisation par systèmes de paiement » (théorème 3.3) est amorcée par `not_blocksCore_of_paymentCertificate` |
 
+> **Note (2026-12-30)** : l'ancienne ligne P3 « `folk_theorem_discounted` / `folk_theorem_boundary`
+> (stretch toléré) » est retirée : la cible est close (passe 40, #1453, §1 bis). Retirer une cible
+> fermée évite un cycle BG-iter inutile sur un sorry qui n'existe plus (cf. lean-merge-discipline §2).
+>
 > **Note (correction G.9, 2026-08-26) :** l'ancienne ligne P1 « Basic.lean L309 hCore / Very Low
 > (Hahn-Banach) » était stale (#3954 l'a close) ; l'ancien compte « 3 (Lattice) » pour
 > `game_theory_lean` était stale aussi — `StableMarriage/Lattice.lean` est à 0 sorry
@@ -388,7 +392,7 @@ Folk (`folk_theorem_discounted`) porte 1 sorry stretch, toléré au titre de #48
 | Projet | Décision | Justification |
 |---------|----------|-----------|
 | game_theory_lean | COMPLET | 0 sorry. StableMarriage : anciens énoncés faux réfutés, `exists_isManOptimal` honnête prouvé ; Lattice fermé. A absorbé `stable_marriage_lean/` + `cooperative_games_lean/` + `social_choice_lean/` + `repeated_games_lean/` (EPIC #4365) ; porte en outre `Abstraction`, `StackelbergBilevel`, `CongestionGames` et `LegalLoophole` (0 sorry chacune). Les jeux répétés et les jeux de programmes en sont sortis vers `Dynamics/dynamics_lean` (#24183). |
-| Dynamics/dynamics_lean | COMPLET | 1 sorry : énoncé stretch du Folk Theorem (#4880). `Panel.lean` : 0 sorry (P3 prouvé, passe 36 #1453). `ProgramGames` : 0 sorry. |
+| Dynamics/dynamics_lean | COMPLET | 0 sorry. `Folk.lean` : `folk_theorem_discounted` prouvé (passe 40 #1453). `Panel.lean` : 0 sorry (P3 prouvé, passe 36 #1453). `ProgramGames` : 0 sorry. |
 | ~~cooperative_games_lean~~ | **Supprimé** (rm #6587) | Absorbé byte-identique dans `game_theory_lean/CooperativeGames/`. |
 | SocialChoice/social_choice_core_lean | COMPLET | Lake autonome depuis #24183 T3 : 0 sorry (baseline 0 + gate d'axiomes), 10 FR + 9 `_en`, 129 théorèmes/lemmes sur les modules FR ; CI clé `socialchoicecore`. |
 | ~~social_choice_lean~~ | **Absorbé** (#6058), descendu puis coquille retirée (#24183 T3 + résidu 2026-12-14) | → `SocialChoice/social_choice_core_lean/` ; docs consolidés (README canonique, README peters, curriculum, instantané historique en §3). |
@@ -400,7 +404,7 @@ Folk (`folk_theorem_discounted`) porte 1 sorry stretch, toléré au titre de #48
 | SocialChoice/social_choice_lean_peters | EN COURS | 0 sorry. Tour de Peters (référence, `94a4c650`, Mathlib `520045ab`, v4.32.1) **plus** six libs de preuve du core d'approbation BGP 2026 (`Approval*`, plan #17988) — ces dernières sont une cible de preuve, pas seulement une référence ; le théorème de non-vacuité du core reste à livrer (cf. §Cibles de preuve restantes). |
 | conway_cgt_lean | N/A | Tour de référence (v4.31.0-rc2, suit l'amont). |
 
-Les cibles de calibration Conway (Doomsday / FRACTRAN / Look-and-Say / Nim / Angel) vivent dans `SymbolicAI/Lean/JeuDeLaVie/conway_lean/` et sont toujours consommées par `agent_tests/prover/config.py` (co-évolution du harnais prover #1453).
+Les cibles de calibration Conway (Doomsday / FRACTRAN / Look-and-Say / Nim / Angel) vivent dans `SciencesCalcul/Informatique/Automata/conway_lean/` et sont toujours consommées par `agent_tests/prover/config.py` (co-évolution du harnais prover #1453).
 
 ---
 

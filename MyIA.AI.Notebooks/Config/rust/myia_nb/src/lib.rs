@@ -44,14 +44,30 @@
 //! - [`skdata`] : jeux de donnees embarques dans la crate, et generateur
 //!   `make_regression`, qui rejoue celui de scikit-learn ;
 //! - [`pyrandom`] : module `random` de CPython (MT19937 amorce par
-//!   `init_by_array`), pour rejouer les tirages seedes des carnets Python.
+//!   `init_by_array`), pour rejouer les tirages seedes des carnets Python ;
+//! - [`mcts`] : Monte Carlo Tree Search partage -- trait de jeu a somme
+//!   nulle (`JeuSommeNulle`), noeud UCB1 (`NoeudMcts`), boucle a quatre phases
+//!   (`Mcts`) et politique de rollout (`PolitiqueRollout`), que les carnets
+//!   Rust de la serie Search utilisent au lieu de recopier l'algorithme ;
+//! - [`nprandom`] : `numpy.random.default_rng` (PCG64 amorce par
+//!   `SeedSequence`), pour rejouer les tirages de NumPy moderne ;
+//! - [`zlib`] : `zlib.compress` de Python octet pour octet (zlib 1.3, niveaux 1
+//!   a 9), pour les mesures de complexite par longueur compressee ;
+//! - [`table`] : tables en HTML (`html_table`, `affiche_table`), colonnes
+//!   numeriques alignees a droite, que les carnets affichent par le protocole
+//!   `text/html` d'evcxr au lieu d'imiter le tableau texte de pandas.
 
 pub mod isotonic;
+pub mod mcts;
+pub mod nprandom;
+mod nprandom_tables;
 pub mod pyrandom;
 pub mod sha256;
 pub mod skdata;
 pub mod skforest;
 pub mod sklogit;
+pub mod table;
+pub mod zlib;
 
 use std::fmt::Display;
 use std::time::{Duration, Instant};

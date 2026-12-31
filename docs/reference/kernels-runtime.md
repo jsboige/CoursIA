@@ -1,6 +1,6 @@
 # Kernels & Runtime — Cluster CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-12-24
+> REFERENCE — vivante — dernière révision 2026-12-31
 
 Document de référence détaillant l'inventaire kernels obligatoire sur toute machine du cluster (cf CLAUDE.md règle H.2).
 
@@ -290,21 +290,24 @@ La plupart des carnets Rust ne demandent rien de plus : leurs crates se téléch
 
 | Crate, dans la ligne `:dep` | Carnets | Ce qu'il faut | Message si cela manque |
 |---|---|---|---|
-| `z3` sans option | `Z3-08`, `09`, `12` (crate 0.25.0, non essayée avec cette recette), `13`, `13b`, `17`, `18`, `19`, `Sudoku-12` | la bibliothèque du paquet Python `z3-solver`, ci-dessous | ``linking with `cc` failed`` |
+| `z3` sans option | `Z3-01b`, `03`, `08`, `09`, `10`, `12`, `13`, `13b`, `14`, `15`, `17`, `18`, `19`, `Sudoku-12` | la bibliothèque du paquet Python `z3-solver`, ci-dessous | ``linking with `cc` failed`` |
 | `z3` avec `features = ["gh-release"]` | `Z3-11`, `CSP-10`, `Coalitions-01`, `GameTheory-13e`, `ChoixSocial-04`, `08`, `09`, `10` | rien à installer, mais un accès à `api.github.com` à chaque démarrage du noyau : la crate y cherche l'archive de Z3 | ``failed to run custom build command for `z3-sys` `` |
 | `cp_sat` | `CSP-04`, `App-01`, `Sudoku-10` | OR-Tools C++, ci-dessous | `OR-Tools installation not found` |
 | `highs` | `Coalitions-07`, `GameTheory-04j`, `04k`, `05c`, `17e`, `App-17` | `sudo apt install build-essential cmake libclang-dev` : HiGHS est compilé depuis ses sources par la première cellule, et un carnet complet a pris de cinq à sept minutes sur une machine de quatre cœurs déjà occupée | erreur de `cmake`, ou `libclang` introuvable (messages non mesurés) |
 | `plotters` avec ses options par défaut | `Sudoku-18`, `18b` | `sudo apt install pkg-config libfontconfig1-dev` | ``The system library `fontconfig` required by crate `yeslogic-fontconfig-sys` was not found`` |
-| `j4rs` | `Argumentation-00-Setup-Tweety-Rust`, `Tweety-11-Causal-Rust` | Java et les JAR de Tweety, que le dépôt ne suit pas : le carnet `Tweety-01-Setup-Python` les télécharge ([README de la série](../../MyIA.AI.Notebooks/SymbolicAI/Tweety/README.md)) | la cellule qui démarre la JVM affiche l'erreur (non mesuré) |
+| `j4rs` | `Argumentation-00-Setup-Tweety-Rust`, `Tweety-11-Causal-Rust` | Java et les JAR de Tweety, que le dépôt ne suit pas : le carnet `Tweety-01-Setup-Python` les télécharge ([README de la série](../../MyIA.AI.Notebooks/SymbolicAI/Tweety/README.md)) | le noyau s'arrête sur la cellule qui démarre la JVM : `signal 6 (SIGABRT)` (mesuré sur `Tweety-11`) |
 
-**Z3.** Le paquet `libz3-dev` d'Ubuntu 24.04 porte la version 4.8.12, et la crate demande au moins 4.13.3. Le paquet Python `z3-solver` contient une version récente de la même bibliothèque ; deux variables suffisent à la désigner, dans le terminal qui lance ensuite Jupyter :
+**Z3.** Le paquet Python `z3-solver` contient une version récente de la bibliothèque ; trois variables suffisent à la désigner, dans le terminal qui lance ensuite Jupyter :
 
 ```bash
 pip install z3-solver
 export Z3_LIBRARY_PATH_OVERRIDE="$(python -c 'import pathlib, z3; print(pathlib.Path(z3.__file__).parent / "lib")')"
+export Z3_NO_PKG_CONFIG=1   # sinon un libz3-dev déjà installé passe devant
 export LD_LIBRARY_PATH="$Z3_LIBRARY_PATH_OVERRIDE:$LD_LIBRARY_PATH"   # macOS : DYLD_LIBRARY_PATH (non mesuré)
 jupyter lab
 ```
+
+Mesuré le 2026-12-28 avec `z3-solver` 5.5.0 : les quatorze carnets du tableau s'exécutent en entier. Le paquet `libz3-dev` d'Ubuntu 24.04, resté à la version 4.8.12, ne le remplace pas : treize carnets s'exécutent, certains avec d'autres résultats affichés que ceux du dépôt, et `Z3-12` s'arrête sur `dlopen failed`, parce que la fonction `Z3_mk_real_int64` manque à cette version.
 
 **OR-Tools (`cp_sat`).** L'archive officielle se décompacte où l'on veut ; choisir celle de sa distribution sur la [page de la version 9.15](https://github.com/google/or-tools/releases/tag/v9.15) :
 
@@ -446,7 +449,7 @@ Papermill **n'a pas** de traducteur Rust (seuls `python`, `R`, `Julia`, `.NET` s
 | `rust` (apparu après le 14/11) | non-Python (evcxr) | - | `%USERPROFILE%/.cargo/bin/evcxr_jupyter.exe` |
 | `python3` / `python3-lean` / `mcp-jupyter` / `global-3.13` / `coursia-py313-argu` | 3.13.16 | 2.4.2 | `%USERPROFILE%/AppData/Local/Programs/Python/Python313/python.exe` |
 | `py310-gpu` (apparu après le 14/11) | **3.13.16** | 2.4.2 | `D:/Dev/venvs/py310-gpu/Scripts/python.exe` — **le nom annonce 3.10, le noyau lance 3.13.16** |
-| `audiogen-py310` (apparu après le 14/11) | 3.10.18 | 2.2.6 | `D:/Dev/CoursIA/.venvs/audiogen/Scripts/python.exe` — venv logé dans le checkout d'un **autre workspace** (`D:/Dev/CoursIA`), même classe que les pointeurs `search313` / `python313-tweety` d'ai-01 (voir « Résiduel de la classe ») |
+| `audiogen-py310` (apparu après le 14/11) | 3.10.18 | 2.2.6 | `D:/Dev/CoursIA/.venvs/audiogen/Scripts/python.exe` — venv logé dans le checkout d'un **autre workspace** (`D:/Dev/CoursIA`), même classe que les pointeurs `search313` / `python313-tweety` d'ai-01 (voir « Résiduel de la classe » — **clos sur ai-01 le 2026-12-29**, les deux enregs de ce siège ayant été retirés) |
 | `arviz110` / `coursia-arviz110` (apparus après le 14/11) | 3.13.16 | 2.5.5 | `D:/Dev/venvs/pymc6-arviz110/Scripts/python.exe` (deux noms, un exécutable) |
 | `coursia-pymc632` (apparu après le 14/11) | 3.13.16 | 2.5.5 | `D:/Dev/venvs/pymc6/Scripts/python.exe` |
 | `rl-grpo` (apparu après le 14/11) | 3.13.16 | 2.5.3 | `D:/Dev/venvs/rl-grpo/Scripts/python.exe` |
@@ -496,6 +499,8 @@ Le défaut est donc au **lancement**, pas dans les envs. `python3-wsl` et `pytho
 
 ### MYIA-PO-2027 (mesuré 2026-11-17T10:45Z — rangée d'origine : #24883, commentaire `6945968196`)
 
+> **Classe #23997 re-mesurée sur ce siège le 2026-12-30** : 40 enregs avant geste, **1 offender** (`sudoku15-numpyro`), **0** après le geste (40 enregs). Détail, geste et preuve d'exécution : « Réparation du 2026-12-30 » plus bas. La rangée ci-dessous reste le relevé daté du 17/11 : elle n'est pas re-mesurée par ce geste.
+
 | Kernelspec | Python | numpy | Executable |
 |---|---|---|---|
 | `.net-csharp` / `.net-fsharp` / `.net-powershell` | non-Python (dotnet-interactive) | - | `dotnet` |
@@ -519,7 +524,19 @@ Le défaut est donc au **lancement**, pas dans les envs. `python3-wsl` et `pytho
 
 Prédicat #23997 re-attesté après retrait : `check_kernelspec_temp_paths.py --check-exists` → `CLEAN : aucun interpreteur sous un chemin temporaire`.
 
+**Réparation du 2026-12-30 — la classe est à 0 sur ce siège.** Mesure **avant** : 40 enregs, **1 offender** ; son enregistrement, relu par le même organe sur la `kernel.json` d'avant geste : `{"kernel": "sudoku15-numpyro", "reason": "REPO_TMP", "interpreter": "D:\\dev\\CoursIA\\.tmp\\venv-sudoku15\\Scripts\\python.exe", "exists": true}`, verdict `OFFENDERS` (rc 1). Le noyau a été enregistré **après** le relevé du 17/11 : il n'apparaît ni dans la table ci-dessus, ni dans le dossier #23997.
+
+- **Geste dicté par l'usage, pas par la classe.** `git grep -l "sudoku15-numpyro" origin/main` → **aucun résultat** : aucun carnet ne déclare ce noyau, et le retrait semblait s'imposer (précédent `torch2121`). Mais le venv du projet — l'interpréteur de `python3` sur ce siège — n'a **ni `numpyro` ni `jax`** (`import numpyro` → `ModuleNotFoundError`), alors que deux carnets de `main` importent `numpyro` sous le noyau `python3` : `Probas/PyMC/PyMC-02-Gaussian-Mixtures-Python.ipynb` et `Sudoku/Sudoku-15-Infer-Python.ipynb`. Retirer le noyau aurait ôté la **seule** capacité numpyro du siège (règle H.2). Il est **repointé, pas retiré**.
+- **Repointage** : le venv est copié vers un emplacement durable, `%USERPROFILE%\.venvs\sudoku15-numpyro` (`robocopy /E`, rc 1 = fichiers copiés) ; `argv[0]` de `%APPDATA%\jupyter\kernels\sudoku15-numpyro\kernel.json` passe de `D:\dev\CoursIA\.tmp\venv-sudoku15\Scripts\python.exe` à `%USERPROFILE%\.venvs\sudoku15-numpyro\Scripts\python.exe`. Sauvegarde d'avant mutation : `kernel.json.bak-repo-tmp-argv-20261230`, à côté du fichier. Le venv d'origine est **laissé en place** : rien n'est supprimé.
+- **Preuve d'exécution** : noyau démarré **par son nom** (`jupyter_client.manager.start_new_kernel(kernel_name="sudoku15-numpyro")`), `sys.executable` → `%USERPROFILE%\.venvs\sudoku15-numpyro\Scripts\python.exe` ; `numpyro 0.20.0`, `jax 0.9.0.1`, `numpy 2.5.5`, Python 3.13.15, `status: ok`.
+- Mesure **après** : même organe, route par défaut (`sys.executable -m jupyter kernelspec list --json`), lancé par l'interpréteur canon du siège `D:/dev/CoursIA/venv` → `{"kernels": 40, "offenders": [], "verdict": "CLEAN"}` (rc 0). Les deux entrées documentées de l'organe rendent le même verdict sur la même population (40 noms) : `--kernelspec-dir "%APPDATA%\jupyter\kernels"` et `--from-json` alimenté par `python -m jupyter_client.kernelspecapp list --json`.
+- **Écart connu du siège, non réparé par ce geste** : le même organe lancé par le Python système (`C:\Program Files\Python313`, où `jupyter_client` 8.9.1 est en site utilisateur) rend `INCIDENT` (rc 2) — sa commande sous-jacente répond `Jupyter command 'jupyter-kernelspec' not found.` Le lanceur existe, dans `%APPDATA%\Python\Python313\Scripts`, qui n'est ni dans le `PATH` utilisateur persistant ni dans le `PATH` machine. Sur ce siège, lancer l'organe par le venv du projet.
+
+**Canon de re-exécution po-2027, précision du 30/12** : `python3` ne porte pas `numpyro` sur ce siège ; les carnets qui l'importent y disposent du noyau `sudoku15-numpyro` (Python 3.13.15, numpy 2.5.5, numpyro 0.20.0, jax 0.9.0.1), démarré et sondé par son nom — leur ré-exécution complète sous ce noyau n'a pas été refaite par ce geste.
+
 ### MYIA-AI-01 (mesuré 2026-11-25T16:21Z, re-mesuré 2026-12-01T01:26Z — rangée d'origine : #24883, commentaire `7168022065`)
+
+> **Classe #23997 re-mesurée sur ce siège le 2026-12-29** : 37 enregs avant geste, **3 offenders** (`c0407-flint`, `python313-tweety`, `search313`), **0** après les gestes (35 enregs). Détail, geste par geste et preuve d'exécution : « Réparation du 2026-12-29 » plus bas. La rangée ci-dessous reste le relevé daté du 25/11 / 01/12 : elle n'est pas re-mesurée par ce geste.
 
 32 enregs enregistrés sur ce siège : **24 lancés et sondés** (`status: ok`), 4 non-Python, 4 en échec de démarrage.
 
@@ -548,8 +565,9 @@ Prédicat #23997 re-attesté après retrait : `check_kernelspec_temp_paths.py --
 | `.net-csharp-test-712001` | **démarrage en échec** (RuntimeError) | - | `%LOCALAPPDATA%/Temp/dotnet-tools-test/dotnet-interactive.exe` — classe #23997 — **retiré le 2026-12-04** (déplacé, `kernel.json` préservée) |
 | `py313-mpl310` | 3.13.16 | 2.5.4 | `%USERPROFILE%/.venvs/mpl310-py313/Scripts/python.exe` — **repointé le 2026-12-04** (hors classe #23997) |
 | `python3-mpl310` | 3.12.13 | 2.5.4 | `%USERPROFILE%/.venvs/mpl310-py312/Scripts/python.exe` — **repointé le 2026-12-04** (hors classe #23997) |
-| `search313` | 3.13.16 | 2.5.4 | `D:/CoursIA/.tmp/venv-search313/Scripts/python.exe` — classe #23997 — **résiduel, autre workspace** |
-| `python313-tweety` | 3.13.16 | **numpy absent** | `D:/CoursIA/.tmp/venv-tweety313/Scripts/python.exe` — classe #23997 — **résiduel, autre workspace** |
+| `search313` | 3.13.16 | 2.5.4 | `D:/CoursIA/.tmp/venv-search313/Scripts/python.exe` — classe #23997 — **retiré le 2026-12-29** (interprèteur **déjà absent** au moment du geste, 0 consommateur dans le dépôt ; `kernel.json` déplacée vers `%APPDATA%/jupyter/kernels-retired/search313.retired-20261229/`, rien supprimé) |
+| `python313-tweety` | 3.13.16 | **numpy absent** | `D:/CoursIA/.tmp/venv-tweety313/Scripts/python.exe` — classe #23997 — **retiré le 2026-12-29** (l'environnement ne contenait **ni tweety ni numpy** — le nom promettait un package absent, donc aucun carnet ne pouvait s'en servir ; 0 consommateur dans le dépôt ; `kernel.json` déplacée vers `%APPDATA%/jupyter/kernels-retired/python313-tweety.retired-20261229/`) |
+| `c0407-flint` | 3.14.3 | **numpy absent** | `%USERPROFILE%/.venvs/flint314/Scripts/python.exe` — **repointé le 2026-12-29** (hors classe #23997) : venv durable créé depuis `C:\Python314` (3.14.3) avec `python-flint 0.9.0` + `ipykernel 7.4.0` ; l'ancien `argv[0]` (`D:/CoursIA/.tmp/c0407/scratch/venv-flint/…`) était **le seul** de ce siège qui importait `flint` — le retirer aurait coûté la capacité. Ce venv **n'est pas** le `.tmp` d'un autre workspace : le kernelspec est dans la config Jupyter **utilisateur** de ce siège, et son pointeur visait un scratch d'un checkout tiers |
 
 **Re-mesure du 2026-12-01T01:26Z** (sonde relancée, 32 enregs) : la rangée est **stable** — les **23 tuples** du relevé du 25/11 sont tous **inchangés** (comparaison ligne à ligne du JSON de la sonde), les 4 non-Python et les 4 échecs de démarrage sont les mêmes, et **un enreg s'est ajouté** : `coursia-ds-agents` (3.13.18, numpy 2.5.5). La seule variation du relevé est donc **un enreg de plus**, pas un tuple qui bouge : un environnement a été installé sur ce siège entre les deux mesures, et aucun canon de re-exécution n'a bougé avec lui.
 
@@ -582,6 +600,18 @@ Les cinq interpréteurs **existaient encore** (l'organe les classe `present`) : 
 Les deux venvs durables sont des **copies** (`cp -a`) des venvs éphémères : les sources `.tmp` sont laissées en place. Les deux enregs repointés ont été **relancés et sondés** après le geste (`measure_kernels_runtime.py`) : `status: ok`, `numpy_status: ok`, `executable` = le nouveau chemin durable, python 3.13.16 / 3.12.13, numpy 2.5.4.
 
 **Mesure après réparation (2026-12-04)** : `check_kernelspec_temp_paths.py --check-exists --json` → `{"kernels": 31, "offenders": [{"kernel": "python313-tweety", "reason": "REPO_TMP", "interpreter": "D:\\CoursIA\\.tmp\\venv-tweety313\\Scripts\\python.exe", "exists": true}, {"kernel": "search313", "reason": "REPO_TMP", "interpreter": "D:\\CoursIA\\.tmp\\venv-search313\\Scripts\\python.exe", "exists": true}], "verdict": "OFFENDERS"}` — **la classe passe de 5 à 2 sur ce siège**. Les deux survivants pointent dans le checkout **d'un autre workspace** (`D:/CoursIA`), où ils servent un travail hors dépôt : ce retrait relève du propriétaire de ce checkout, pas de cette rangée. **Résiduel nommé**, pas une réparation opportuniste — et le retrait n'y serait pas un geste neutre : `search313` est le noyau Python 3.13 que ce siège utilisait, et il embarque matplotlib **3.11.2**, la version qui produit des images **divergentes** de la base (cf. la preuve de la PR #25649 citée plus haut). Un de ces enregs porte donc un **écart de version mesuré**, pas seulement un chemin fragile.
+
+**Réparation du 2026-12-29 — la classe est à 0 sur ce siège.** Mesure **avant** : `check_kernelspec_temp_paths.py --check-exists --json` → `{"kernels": 37, "offenders": [{"kernel": "c0407-flint", "reason": "REPO_TMP", "interpreter": "D:\\CoursIA\\.tmp\\c0407\\scratch\\venv-flint\\Scripts\\python.exe", "exists": true}, {"kernel": "python313-tweety", "reason": "REPO_TMP", "interpreter": "D:\\CoursIA\\.tmp\\venv-tweety313\\Scripts\\python.exe", "exists": true}, {"kernel": "search313", "reason": "REPO_TMP", "interpreter": "D:\\CoursIA\\.tmp\\venv-search313\\Scripts\\python.exe", "exists": false}], "verdict": "OFFENDERS"}` — **trois** offenders, dont `c0407-flint`, **absent du dossier #23997 et de cette rangée** (le relevé du 04/12 s'arrêtait à deux survivants ; l'identification du troisième vient de la mesure, pas d'une hypothèse sur sa date de création). Le geste a été dicté par l'**usage**, comme le 04/12, et non par le nom de l'enreg :
+
+| Kernelspec | Usage réel (mesuré) | Geste (réversible) |
+|---|---|---|
+| `search313` | interpréteur **absent** (venv `.tmp` purgé) : noyau **mort** avant le geste ; 0 carnet du dépôt ne déclare ce nom | kernelspec **déplacé** vers `%APPDATA%/jupyter/kernels-retired/search313.retired-20261229/` — `kernel.json` préservée, rien supprimé |
+| `python313-tweety` | l'env ne contenait **ni tweety ni numpy** (`pip list` sur l'interprète) : le nom promettait un package que le noyau ne pouvait pas importer ; 0 carnet du dépôt ne déclare ce nom | kernelspec **déplacé** vers `%APPDATA%/jupyter/kernels-retired/python313-tweety.retired-20261229/` — `kernel.json` préservée |
+| `c0407-flint` | **seul** noyau de ce siège qui importe `flint` (l'env portait `python-flint 0.9.0`) : le retirer aurait **coûté la capacité** | venv **durable créé** dans `%USERPROFILE%/.venvs/flint314` depuis `C:\Python314` (3.14.3, la base du même env éphémère) avec `python-flint 0.9.0` + `ipykernel 7.4.0` ; `argv[0]` **repointé**, `kernel.json.bak-20261229` conservée à côté |
+
+Le retrait des deux premiers ne coûte **aucune** capability mesurée : le Python 3.13 de ce siège reste disponible par `python3` / `coursia-py313` (3.13.16, numpy 2.5.3, matplotlib 3.11.2) — donc l'**écart de version documenté** plus haut (matplotlib 3.11.2, images divergentes de la base) reste **inchangé**, ni corrigé ni aggravé. Le repointage du troisième est **exécuté, pas seulement écrit** : le noyau `c0407-flint` a été **démarré** (via `jupyter_client`) et a rendu `from flint import fmpq, arb` → `1/3` et `1024.00000000000`.
+
+Mesure **après** : `{"kernels": 35, "offenders": [], "verdict": "CLEAN"}` (rc 0) — **la classe #23997 passe de 3 à 0 sur ce siège**. Les venv éphémères eux-mêmes sont **laissés en place** : ils vivent dans le checkout d'un autre workspace (`D:/CoursIA/.tmp`), qui n'est pas le périmètre de ce siège — seul l'**enregistrement** dans la config Jupyter utilisateur de ce siège a été modifié.
 
 **Caveat de mesure (relevé sur po-2025 le 2026-12-04)** : le mode **par défaut** de l'organe ne regarde que la racine temporaire — il rend `CLEAN` sur un siège où deux interpréteurs sont morts. « 0 offender » au mode par défaut ne vaut donc que pour `%TEMP%`, **pas pour l'existence de l'interpréteur**. Toute attestation qui conclut à 0 doit citer le mode qui l'a produite ; ici c'est `--check-exists`.
 
@@ -656,7 +686,7 @@ Pour un carnet sans jumeau, `scripts/notebook_tools/check_execution_signature.py
 - **Classe #23997 (point 1) — les sept sièges sont mesurés.** ai-01 ([2026-11-14](https://github.com/jsboige/CoursIA/issues/23997#issuecomment-6883756924), [réparé et re-attesté le 2026-12-04](https://github.com/jsboige/CoursIA/issues/23997#issuecomment-7425859029)), po-2023 ([2026-11-13](https://github.com/jsboige/CoursIA/issues/23997#issuecomment-6848809793)), po-2024 ([2026-11-13](https://github.com/jsboige/CoursIA/issues/23997#issuecomment-6841624461), [re-attesté le 2026-11-14](https://github.com/jsboige/CoursIA/issues/23997#issuecomment-6872296805)), po-2025 ([2026-12-04](https://github.com/jsboige/CoursIA/issues/23997#issuecomment-7420806777)), po-2026 ([2026-12-04](https://github.com/jsboige/CoursIA/issues/23997#issuecomment-7415689553)), po-2027 ([2026-11-09](https://github.com/jsboige/CoursIA/issues/23997#issuecomment-6730361682)), po-2028 ([2026-11-21](https://github.com/jsboige/CoursIA/issues/23997#issuecomment-7065249690), [re-mesuré le 2026-12-03](https://github.com/jsboige/CoursIA/issues/23997#issuecomment-7372835383)).
 - **Relevé #24883 (couples Python/numpy) — `po-2025` reste à produire.** Pour `po-2025`, la mention « **CONFIRMÉ non joignable** » (issue #9976 : `HTTP 000`, 100 % de perte ping, LAN physiquement disjoint) **ne vaut plus** : la machine est revenue et a été mesurée le 2026-12-04 — mais **pour la classe #23997**, pas pour le relevé #24883, dont la rangée (les couples Python/numpy par kernelspec) manque toujours. Pour `po-2026`, la rangée est **publiée depuis le 2026-12-22** (mesure `2026-12-22T19:54:53Z`, 29 kernelspecs, section `MYIA-PO-2026` ci-dessus) ; son attestation du 2026-12-04 ne couvrait que la classe #23997. **La même sonde** (`measure_kernels_runtime.py`) produit l'une et l'autre.
 
-**Résiduel de la classe, hors périmètre de ce document** : les deux enregs `search313` et `python313-tweety` du siège ai-01 pointent dans `D:/CoursIA/.tmp` — le checkout d'un **autre workspace**, dont le propriétaire décide du sort. Ce ne sont donc pas des sièges non mesurés, mais des **pointeurs hors périmètre de cette rangée**.
+**Résiduel de la classe, hors périmètre de ce document** : les deux enregs `search313` et `python313-tweety` du siège ai-01 pointaient dans `D:/CoursIA/.tmp` — le checkout d'un **autre workspace**, dont le propriétaire décide du sort. Ce ne sont donc pas des sièges non mesurés, mais des **pointeurs hors périmètre de cette rangée**. **Clos sur ai-01 le 2026-12-29** : les deux *enregistrements* de ce siège ont été retirés (vers `%APPDATA%/jupyter/kernels-retired/`, `kernel.json` préservées) et le troisième offender du siège (`c0407-flint`) a été **repointé** vers un venv durable — mesure après : `{"kernels": 35, "offenders": [], "verdict": "CLEAN"}`. Les **venv éphémères eux-mêmes sont laissés en place** : ils appartiennent au checkout de l'autre workspace, que ce siège ne touche pas.
 
 ## Python 3.10+ (notebooks Python)
 
@@ -748,6 +778,7 @@ des sièges manquants et à la publication de leurs mesures réelles.
 | **coursia-ml-training** | 3.11.15 | `%USERPROFILE%\miniconda3\envs\coursia-ml-training` | ML training (PyTorch CUDA 12.6 RTX 4090, sklearn, scipy, hmmlearn, pyarrow) |
 | **coursia-sae** | 3.12.13 | `%USERPROFILE%\miniconda3\envs\coursia-sae` | Traces SAE / substrat LLM série ICT (ICT-21+, #5643) : torch 2.12 CUDA 12.6, transformers 5.x. Extraction GPU = `CUDA_VISIBLE_DEVICES=2` obligatoire (cf Quick Reference GPU) |
 | **coursia-argumentanalysis** | **3.13.16** | `%USERPROFILE%\miniconda3\envs\coursia-argumentanalysis` | Série `SymbolicAI/ArgumentAnalysis` — env **dédié** (semantic-kernel 1.47.0), cf. § « Env dédié ArgumentAnalysis » ci-dessous |
+| **physiqueml14** | **3.11** | Chemin non mesuré | [PhysiqueML-14](../../MyIA.AI.Notebooks/SciencesCalcul/Physique/PhysiqueML/PhysiqueML-14-PhysicsNeMo-NeuralOperator-Python.ipynb) : environnement dédié avec `nvidia-physicsnemo==2.3.0`, `neuraloperator==2.0.0` et PyTorch ; CUDA facultatif. Versions des paquets et noyau déclarés dans le carnet, sans présumer leur installation sur ai-01. |
 | `mcp-jupyter` | 3.10+ | `%USERPROFILE%\miniconda3\envs\mcp-jupyter` | MCP Jupyter server (kernels Python du MCP) |
 | `epita_symbolic_ai` | 3.10+ | `%USERPROFILE%\.conda\envs\epita_symbolic_ai` | EPITA SymbolicAI : `rdflib`, `owlready2`, `reasonable`, `pyshacl` |
 | `epita_symbolic_ai_sherlock` | 3.10+ | `%USERPROFILE%\.conda\envs\epita_symbolic_ai_sherlock` | Variante Sherlock |
@@ -1024,7 +1055,7 @@ Packages installes dans mcp-jupyter-py310 : web3, py-solc-x, pycryptodome, py_ec
 
 **Groupes BLOQUES** (6/14) : SC-1 (Foundry/forge), SC-2-10 (anvil), SC-12-14 (Foundry testing), SC-18 (Vyper+anvil), SC-24 (sepolia .env), SC-26 (anvil+phe).
 
-Installation : `python SymbolicAI/SmartContracts/setup_env.py`.
+Installation : `python MyIA.AI.Notebooks/SymbolicAI/SmartContracts/setup_env.py`.
 
 #### Install scripts dans le repo
 

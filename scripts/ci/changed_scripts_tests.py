@@ -153,8 +153,6 @@ WATCH_OVERRIDES: dict[str, tuple[str, ...]] = {
     f"{V4}/tests/test_qwen_tts_client.py": (f"{V4}/",),
     f"{V4}/tests/test_p2_segment_dedup.py": (f"{V4}/",),
     f"{V4}/tests/test_narration.py": (f"{V4}/",),
-    "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_z3_sudoku_core.py": (
-        "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/",),
     "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/gateway/test_run_gateway.py": (
         "MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API/",),
     # #25366 T4 : quatre cibles-FICHIER cables dans le bloc pytest partage
@@ -206,6 +204,9 @@ EXTRA_SELECTORS: dict[str, tuple[str, ...]] = {
         # arete #33637 : test_lean_python_setup_shell.py execute le script
         # d'installation du noyau python3-wsl via une ancre __file__
         "MyIA.AI.Notebooks/SymbolicAI/Lean/scripts/setup_wsl_python.sh",
+        # arete #35385 : test_verify_tweety_tools.py charge verify_all_tweety
+        # depuis Tweety/scripts via une ancre __file__ (parents[2])
+        "MyIA.AI.Notebooks/SymbolicAI/Tweety/scripts/",
     ),
     "tests": ("scripts/ci/", "scripts/notebook_tools/"),
     # arete #30906 : test_check_new_notebook_ids.py (garde cliquet des ids
@@ -229,8 +230,9 @@ EXTRA_SELECTORS: dict[str, tuple[str, ...]] = {
     # arete #29450 : la suite MyIA.AI.Notebooks/SymbolicAI/Lean/tests entre dans
     # le run partage ; sa derivation parent-dir fait de SymbolicAI/Lean/ une
     # aire de veille. Les cibles que scripts/lean/tests relit via une ancre
-    # __file__ (test_lean_exec_run_cwd.py -> SymbolicAI/Lean ;
-    # test_life_synthesize_sat.py -> JeuDeLaVie/conway_lean/.../Spaceships.lean)
+    # __file__ (test_lean_exec_run_cwd.py -> SymbolicAI/Lean ; a l'epoque #29450,
+    # test_life_synthesize_sat.py -> JeuDeLaVie/conway_lean/.../Spaceships.lean, lake
+    # depuis deleste sous SciencesCalcul/Informatique/Automata/, #29533)
     # tombent desormais dans l'aire d'une AUTRE suite : une PR qui les casse ne
     # selectionnerait que Lean/tests -- la suite qui les lit doit suivre.
     "scripts/lean/tests": ("scripts/ci/", "MyIA.AI.Notebooks/SymbolicAI/Lean/"),

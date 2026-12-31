@@ -1,0 +1,14 @@
+date: '2026-12-31'
+by: myia-ai-01:vllm
+python_sha: 0b9aa48960ca3b03237ca5c2037e434b721828e7
+csharp_sha: c58bc8063c96178482d49e08813d0c928623441b
+content_python_sha: e19255b1c4938f8af3af9288b1e7a4c0ebc4d2c06b14536ea4c54d3c4bc0519d
+content_csharp_sha: a1aef632bf64e7f2585a49483cb35d2ab46847b2a5f2053a0293d7a5ae1c398c
+rust_sha: 35fec3616492a09f2de0d323c97ab4a923752928
+content_rust_sha: 5b8fcaace1754ecd2f72674dfa57e5102d6bfc7575f8178c53fb9d38ea07df07
+reason: 'Revue du coordinateur (CoursIA#36174) : côté Rust retouché (cellules 14 et
+  18), tableaux des cellules 6 et 18 en HTML par myia_nb::table::affiche_table, registre
+  de conformité à jour (c6_text et c18_table sur trois côtés, text_spaces). Carnet
+  Rust rejoué en entier sous evcxr : 12/12 cellules de code, sorties identiques aux
+  commitées ; registre complet 530 conformes, 0 divergence. Côtés Python et C# inchangés.'
+audit_kind: measured

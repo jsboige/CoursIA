@@ -48,12 +48,21 @@ INVARIANTS
       echouait en pleine boucle, l'index deja partiellement renomme. Les fichiers
       non suivis de la source (cache d'un lac, p. ex.) ne bougent pas et sont
       signales.
+  I5  remontee vers le parent direct (lot 1 de #34916 : les carnets d'une serie
+      ranges sous `notebooks/`) : la destination existe deja et CONTIENT la
+      source. Le renommage a plat de I4 s'applique tel quel -- tout nom deja
+      pris par un frere reste un refus -- et le dossier source disparait une
+      fois vide. Un ancetre plus haut que le parent reste refuse : un dossier
+      intermediaire vide y resterait sans etre signale (`leftovers()` ne lit
+      que le niveau de la source).
 
 USAGE
 -----
     python scripts/notebook_tools/move_subtree.py MyIA.AI.Notebooks/Physique \\
         MyIA.AI.Notebooks/SciencesCalcul/Physique            (dry-run)
     python scripts/notebook_tools/move_subtree.py SRC DST --apply
+    python scripts/notebook_tools/move_subtree.py MyIA.AI.Notebooks/ML/Serie/notebooks \\
+        MyIA.AI.Notebooks/ML/Serie                             (remontee, dry-run)
 
 Sortie : 0 = plan ou execution complets ; 1 = refus (nom deja pris a la
 destination, carnet dont le code changerait) ; 2 = erreur d'invocation.
@@ -582,7 +591,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     repo = repo_root()
     src, dst = args.src.rstrip("/"), args.dst.rstrip("/")
-    if under(dst, src) or under(src, dst):
+    if under(dst, src) or (under(src, dst) and posixpath.dirname(src) != dst):
         print("source et destination imbriquees", file=sys.stderr)
         return 2
     plan = build_plan(repo, src, dst)

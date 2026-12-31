@@ -1,0 +1,10 @@
+date: '2026-12-31'
+by: myia-ai-01:vllm
+python_sha: 9d336937b5922eb855acb33289786484b84bcdc0
+content_python_sha: 80fa052ef2865b5fbe50fac9a1ac120b0da62cad58e0137abad25b8900c8a98f
+rust_sha: b9047c63a1cdd35c7af0d94bd5b0cf56a2857511
+content_rust_sha: 84c274e154e461fd8f32ab67b9bc97566cd6b2a8321521786cf1bc5f11f35896
+reason: 'PR #36058, revue du 30/12 22:16Z : la figure de la cellule 5 a change dans
+  les deux carnets (bord de D decrit une fois, puis T et S ; S(D) trace) ; les deux
+  carnets reexecutes, attestation re-emise sur l''arbre de la PR.'
+audit_kind: manual

@@ -32,14 +32,14 @@ Structure de la 4e édition lue dans le sommaire du PDF du gisement (p. vii-xiii
 | 11 | Automated Planning | `SymbolicAI/Planners/02-Classical` | Fast Downward (`Planners-04-Fast-Downward-Python`), PDDL, heuristiques (`Planners-5`) | 25 |
 | 12 | Quantifying Uncertainty | `Probas` | Infer.NET (probabilités, réseaux bayésiens) | 75 |
 | 13 | Probabilistic Reasoning | `Probas` · `Probas/Causalite` | Infer.NET, do-calculus (`Causalite-01-Calcul-Do-Python`) | 75 |
-| 14 | Probabilistic Reasoning over Time | `NLP/03-HMM-Viterbi` | HMM, décodage de Viterbi (module numpy dédié) | 5 |
+| 14 | Probabilistic Reasoning over Time | `NLP/NLP-03-HMM-Viterbi-Python` | HMM, décodage de Viterbi (module numpy dédié) | 5 |
 | 15 | Probabilistic Programming | `Probas` · `ML/ML.Net` | Infer.NET **est** un langage de programmation probabiliste (cf. `Infer.NETCacheHelper.cs`) | 75 |
 | 16 | Making Simple Decisions | `Probas/DecisionTheory/DecInfer` | fondations d'utilité (`DecInfer-01-Utility-Foundations-CSharp`, Infer.NET) | 75 |
 | 17 | Making Complex Decisions | `ML/ApprentissageParRenforcement` (MDP, POMDP) | PPO (`ppo_cartpole.zip`), `RL-11-POMDP-Croyances-Python` | 36 |
 | 18 | Multiagent Decision Making | `GameTheory` · `GameTheory/game_theory_lean` | OpenSpiel (jeux répétés, enchères, négociation), jeux coopératifs en Lean (Shapley) | 109 |
 | 19 | Learning from Examples | `ML/ML.Net` | ML.NET (classifieurs, régression, évaluation) | 23 |
 | 20 | Learning Probabilistic Models | `ML/ML.Net` · `Probas` | EM/clustering ML.NET, mélanges Infer.NET | — (transversal, pas de sous-série dédiée) |
-| 21 | Deep Learning | `ML/DataScienceWithAgents/03-Deep-Learning` · `GenAI` | torch (entraînements GPU), pile GenAI | 101 (série) |
+| 21 | Deep Learning | `ML/ApprentissageProfond` · `GenAI` | torch (entraînements GPU), pile GenAI | 101 (série) |
 | 22 | Reinforcement Learning | `ML/ApprentissageParRenforcement` · `QuantConnect/projects` (ML-Training-Pipeline) | PPO/Decision Transformer/LSTM du pipeline QC (multi-seed, DM) | 36+220 |
 | 23 | Natural Language Processing | `NLP` | n-grammes, CRF, PCFG/CYK (`01`–`05`) | 5 |
 | 24 | Deep Learning for NLP | `GenAI/Texte` · `GenAI/Integrations-DotNet` · `GenAI/RAG-et-Memoire-Semantique` | Semantic Kernel (`Microsoft.SemanticKernel`), vLLM/Qwen locaux, function calling, RAG | 41 |
@@ -91,11 +91,11 @@ grep -rlE "Modern Approach|Russell.{0,30}Norvig" MyIA.AI.Notebooks --include="*.
 
 # Comptes par série (colonnes « Notebooks » de la carte, exclus _archive/ et .lake/ ;
 # depuis l'éclatement #17417, l'ex-DataScienceWithAgents compte par sous-série,
-# le hub résiduel ne portant plus que les chapitres 02/03 reportés)
+# le hub résiduel ne portant plus que le chapitre 02 reporté)
 for d in Search Sudoku SymbolicAI/Planners SymbolicAI/Lean SymbolicAI/Tweety \
          SymbolicAI/SemanticWeb SymbolicAI/SMT SymbolicAI/ArgumentAnalysis \
          Probas ML/ML.Net ML/PythonDonnees ML/Vision ML/AgentsDonnees \
-         ML/OrchestrationAgents ML/DataScienceWithAgents \
+         ML/OrchestrationAgents ML/ApprentissageProfond ML/DataScienceWithAgents \
          NLP ML/ApprentissageParRenforcement GameTheory IIT \
          GenAI/Texte GenAI/Image GenAI/Security QuantConnect Complexity; do
   printf '%4d  %s\n' $(find "MyIA.AI.Notebooks/$d" -name "*.ipynb" \

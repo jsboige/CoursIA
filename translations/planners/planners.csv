@@ -3094,7 +3094,7 @@ MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-CSha
 
 Un **planificateur STRIPS complet from-scratch** — le même moteur résout Logistics (7 actions) et Gripper (5 actions). Vous avez déroulé à la main ce que `unified-planning.solve()` fait en un appel côté Python : la modélisation typée, le grounding et la recherche dans l'espace d'états.
 ",,,,,,,,ca83185456d5c80e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-CSharp.ipynb,d8a9b18c,markdown,fr,30357486d6b1bc7e,"***
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-CSharp.ipynb,d8a9b18c,markdown,fr,e959faba0841e8c0,"***
 
 ## Conclusion
 
@@ -3104,14 +3104,14 @@ Ce notebook a couvert les fondamentaux de PDDL en s'appuyant sur un **modèle ST
 
 La recherche BFS trouve le plan optimal en nombre d'actions, mais **l'espace d'états explose exponentiellement** avec le nombre d'objets. Pour les problèmes réalistes (des dizaines d'objets), il faut :
 
-- des **heuristiques admissibles** pour guider la recherche (A*, h-max, h-FF) — c'est l'objet de [Planners-05-Heuristics-CSharp](../02-Classical/Planners-05-Heuristics-CSharp.ipynb) ;
+- des **heuristiques** pour guider la recherche : h-max est admissible et garde l'optimalité d'A* ; h-FF ne l'est pas, elle guide souvent mieux mais sans cette garantie — c'est l'objet de [Planners-05-Heuristics-CSharp](../02-Classical/Planners-05-Heuristics-CSharp.ipynb) ;
 - ou des solveurs industriels qui compilent le problème vers SAT/CP — c'est ce que font Fast Downward et `unified-planning`.
 
 ### Prochaines étapes
 
 - **[Planners-03-State-Space-CSharp](Planners-03-State-Space-CSharp.ipynb)** : la structure des espaces d'états et pourquoi BFS explose.
 - **[Planners-05-Heuristics-CSharp](../02-Classical/Planners-05-Heuristics-CSharp.ipynb)** : les heuristiques qui rendent la recherche tractable.
-",,,,,,,,30357486d6b1bc7e,,,,,,,,,,,,,,,
+",,,,,,,,e959faba0841e8c0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-CSharp.ipynb,d7b5503d,markdown,fr,9603022450725b9c,"***
 
 ## Ressources
@@ -5656,15 +5656,15 @@ Dans le prochain notebook **Planners-04-Fast-Downward-Python**, nous explorerons
 ***
 
 **Notebook suivant** : [Planners-04-Fast-Downward-Python](../02-Classical/Planners-04-Fast-Downward-Python.ipynb) | [jumeau Rust](Planners-03-State-Space-Rust.ipynb)",,,,,,,,f116aac9b9f64a7e,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/Planners-04-Fast-Downward-CSharp.ipynb,f4bc7eae,markdown,fr,6cd495cc738ccf2a,"# Planners-04-Fast-Downward-Python (C#)
+MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/Planners-04-Fast-Downward-CSharp.ipynb,f4bc7eae,markdown,fr,e6bacd92522dce1e,"# Planners-04-Fast-Downward-CSharp - Planificateur Classique
 
 ## Architecture Fast Downward, SAS+, A\*, GBFS et Enforced Hill Climbing
 
 **Navigation** : [<< Planners-3 State-Space (C#)](../01-Foundation/Planners-03-State-Space-CSharp.ipynb) | [Index](../README.md) | [Planners-5 Heuristics (C#) >>](Planners-05-Heuristics-CSharp.ipynb)
 
-**Twin C# (.NET Interactive)** de [Planners-04-Fast-Downward-Python.ipynb](Planners-04-Fast-Downward-Python.ipynb) — marathon parite .NET <-> Python.
+**Twin C# (.NET Interactive)** de [Planners-04-Fast-Downward-Python.ipynb](Planners-04-Fast-Downward-Python.ipynb).
 
-[Fast Downward](https://www.fast-downward.org/) (Helmert 2006, gagnant a plusieurs reprises de l'IPC) est le planificateur de reference de la planification classique. Son architecture se decompose en trois étapes : un **translator** (PDDL -> **SAS+**), un preprocessor C++ et un **moteur de recherche** C++. Ce twin C# **rend visibles les internes** que le binaire Fast Downward cache : la représentation **SAS+** (variables multi-valuees), les opérateurs a **prevail/précondition/effect**, le **graphe de plan relaxation** (RPG) pour l'heuristique h^FF, et les trois stratégies de recherche **A\***, **Greedy Best-First** et **Enforced Hill Climbing**.
+[Fast Downward](https://www.fast-downward.org/) (Helmert 2006, gagnant a plusieurs reprises de l'IPC) est le planificateur de reference de la planification classique. Helmert (2006) le décrit en trois phases : traduction, compilation de connaissances, recherche. Le logiciel actuel lance deux programmes : un **translator** (PDDL -> **SAS+**, en Python) et un **moteur de recherche** (en C++), qui construit lui-même les structures de la deuxième phase. Ce twin C# **rend visibles les internes** que le binaire Fast Downward cache : la représentation **SAS+** (variables multi-valuees), les opérateurs a **prevail/précondition/effect**, le **graphe de plan relaxation** (RPG) pour l'heuristique h^FF, et les trois stratégies de recherche **A\***, **Greedy Best-First** et **Enforced Hill Climbing**.
 
 ### Objectifs d'apprentissage
 
@@ -5683,8 +5683,8 @@ A la fin de ce notebook, vous saurez :
 
 ### Durée estimee : 45 minutes
 
-> **Verdict SOTA.** Ce twin C# est un **planificateur SAS+ pédagogique from-scratch** (SOTA-OK pour le concept du moteur). Le notebook Python [Planners-04-Fast-Downward-Python](Planners-04-Fast-Downward-Python.ipynb) invoque le **vrai Fast Downward** (IPC winner, Helmert 2006) (service Docker ou plugin local `up-fast-downward`) + `unified-planning` ; la Tranche 2 de ce twin l'appelle aussi depuis .NET. Le twin from-scratch rend visibles les internes (représentation SAS+, opérateurs prevail/pre/eff, RPG, EHC) que Fast Downward cache dans son binaire C++ — compagnon pédagogique intentionnel, même pattern que le twin [App-19 WFC C#](../../../Search/Part3-Cas-pratiques/App-19-ProceduralGeneration-WFC-CSharp.ipynb). Implementation en BCL .NET 9 **pure, 0 NuGet**.",,,,,,,,6cd495cc738ccf2a,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/Planners-04-Fast-Downward-CSharp.ipynb,3b99f00d,markdown,fr,e9e0bcc05b0b35dc,"## 1. Pourquoi SAS+ ? L'apport cle de Fast Downward
+> **Ce que ce carnet exécute.** Un **planificateur SAS+ pédagogique écrit from-scratch** en C#. Le notebook Python [Planners-04-Fast-Downward-Python](Planners-04-Fast-Downward-Python.ipynb) appelle le **vrai Fast Downward** (Helmert 2006 ; service Docker ou plugin local `up-fast-downward`) avec `unified-planning`, et la section « Tranche 2 » de ce carnet l'appelle aussi depuis .NET. Le code from-scratch rend visibles les internes (représentation SAS+, opérateurs prevail/pre/eff, RPG, EHC) que Fast Downward garde dans son binaire C++. Même démarche que le twin [App-19 WFC C#](../../../Search/Part3-Cas-pratiques/App-19-ProceduralGeneration-WFC-CSharp.ipynb). Le planificateur from-scratch est écrit en BCL .NET 9 **pure, 0 NuGet**.",,,,,,,,e6bacd92522dce1e,,,,,,,,,,,,,,,
+MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/Planners-04-Fast-Downward-CSharp.ipynb,3b99f00d,markdown,fr,cb8d37e027b55e90,"## 1. Pourquoi SAS+ ? L'apport cle de Fast Downward
 
 Le **translator** de Fast Downward convertit un problème PDDL (prédicats booléens) en une représentation **SAS+** (Simplified Action Structures) ou l'état est un vecteur de **variables multi-valuees**. C'est le changement de représentation fondateur du planificateur.
 
@@ -5702,14 +5702,14 @@ Le **translator** de Fast Downward convertit un problème PDDL (prédicats bool�
 2. **Reformulation en domaine fini (FDR)** : chaque variable a un domaine fini connu -> l'espace d'états estborne et denombrable, ce qui permet des index compacts et des heuristiques structurelles (pattern databases, merge-and-shrink).
 3. **Opérateurs a prevail** : les conditions sur les variables **non modifiees** par l'opérateur (prevail) sont separees des préconditions sur les variables modifiees. Cela reflete la structure causale et accelere la recherche.
 
-### Architecture en trois étapes
+### Architecture du logiciel : deux programmes
+
+Helmert (2006) distingue trois phases ; la compilation de connaissances est aujourd'hui faite par le moteur de recherche.
 
 ```
 PDDL (domain + problem)
         |
-   [TRANSLATOR]   Python : parse PDDL, construit la tâche SAS+ (variables, domaines, opérateurs)
-        |
-   [PREPROCESSOR]  C++    : simplifie, elimine variables invariantes, construit le successor generator
+   [TRANSLATOR]   Python : parse PDDL, simplifie, construit la tâche SAS+ (variables, domaines, opérateurs)
         |
    [SEARCH]        C++    : A* / GBFS / EHC avec heuristique (h^max, LM-cut, h^FF, ...)
         |
@@ -5717,7 +5717,7 @@ PDDL (domain + problem)
 ```
 
 Ce twin C# implemente les **trois couches conceptuelles** (représentation SAS+, heuristique RPG, recherche) en code pédagogique lisible — Fast Downward les optimise en C++ industriel.
-",,,,,,,,e9e0bcc05b0b35dc,,,,,,,,,,,,,,,
+",,,,,,,,cb8d37e027b55e90,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Planners/02-Classical/Planners-04-Fast-Downward-CSharp.ipynb,175cc0d4,code,fr,72c83b5a49acc55f,"#r ""Microsoft.DotNet.Interactive""
 
 using System;
@@ -20860,18 +20860,18 @@ Console.WriteLine(""Moteur : "" + FastDownwardBackend.Description);
 Console.WriteLine();
 Console.WriteLine(ReportFD(""Logistics"", SolveFD(DOMAIN_LOG, PROB_LOG, ""astar(lmcut())""), 7));
 Console.WriteLine(ReportFD(""Gripper"", SolveFD(DOMAIN_GRIP, PROB_GRIP, ""astar(lmcut())""), 5));",,,,,,,,601fe5dbaed629d3,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-CSharp.ipynb,t2-interp,markdown,fr,2334178a7acfd13a,"### Interprétation : parité lib-vs-lib, scalabilité du SOTA
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-02-PDDL-Basics-CSharp.ipynb,t2-interp,markdown,fr,1e189a4393c604f6,"### Interprétation : mêmes coûts optimaux, effort de recherche différent
 
 | Domaine | BFS from-scratch (§4) | Fast Downward `lmcut` | États expansés (FD) |
 |---|---|---|---|
 | **Logistics** (1 camion, 2 colis, contrainte `empty`) | 7 actions | coût **7** | 9 |
 | **Gripper** (2 pinces, 2 balles) | 5 actions | coût **5** | 8 |
 
-**Parité exacte.** Le moteur réel Fast Downward retrouve les **mêmes plans optimaux** que le BFS from-scratch. C'est la preuve que la sémantique STRIPS réimplémentée §1–8 est correcte — un planificateur ""jouet"" cassé divergerait.
+**Coûts identiques.** Le moteur réel Fast Downward trouve des plans de **même coût optimal** que le BFS from-scratch. Cette comparaison vérifie, sur ces deux instances, que la sémantique STRIPS réimplémentée aux §1–8 conduit à la même solution optimale.
 
-**La nuance n'est pas le résultat, c'est le coût de recherche.** Sur ces instances minuscules, BFS (forward, en aveugle) et A*+lmcut trouvent l'optimum ; mais le BFS explore aveuglément (coût uniforme, aucune heuristic), tandis que `lmcut` (heuristique landmark-cut de Helmert & Domshlak 2009) **focalise** la recherche vers le but. Sur une instance plus grande (Logistics à 10 colis), le BFS exploserait exponentiellement quand FD reste polynomial-grâce-à-l'heuristique. Le from-scratch rend visible *ce que fait un planificateur* (grounding + search) ; le moteur SOTA montre *pourquoi l'heuristique compte*.
+**La nuance n'est pas le résultat, c'est le coût de recherche.** Sur ces instances minuscules, BFS (forward, en aveugle) et A*+lmcut trouvent l'optimum ; mais le BFS explore aveuglément (coût uniforme, sans heuristique), tandis que `lmcut` (heuristique landmark-cut de Helmert & Domshlak 2009) **focalise** la recherche vers le but. Sur une instance plus grande (Logistics à 10 colis, par exemple), le nombre d'états que le BFS doit parcourir croît exponentiellement avec le nombre de colis ; une heuristique informative réduit fortement cette exploration, sans rendre la planification optimale polynomiale. Le from-scratch rend visible *ce que fait un planificateur* (grounding + search) ; le moteur réel montre *pourquoi l'heuristique compte*.
 
-**Verdict `SOTA-OK`.** Le moteur réel Fast Downward est invoqué (service Docker ou plugin local, `returncode=0`), produit les vrais plans optimaux. Tranche 1 from-scratch préservée intacte. Niveau de parité `native-both` : le jumeau Python invoque `unified-planning` (qui wrap Fast Downward), le jumeau C# invoque le même engine par `FastDownwardBackend.cs` (la version exécutée est imprimée en tête de sortie).",,,,,,,,2334178a7acfd13a,,,,,,,,,,,,,,,
+**Périmètre de la comparaison.** Fast Downward est réellement appelé (service Docker ou plugin local, `returncode=0`) ; les §1–8 restent une implémentation from-scratch distincte, à visée pédagogique. Le jumeau Python appelle `unified-planning` (qui enveloppe Fast Downward), ce carnet C# appelle le même moteur par `FastDownwardBackend.cs` (la version exécutée est imprimée en tête de sortie).",,,,,,,,1e189a4393c604f6,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,2d42918e,markdown,fr,e841afebfa8a9d2d,"## 10. Tranche 2 : la recherche d'état via QuikGraph + Fast Downward (parité lib-vs-lib #10382)
 
 La Tranche 1 (cells 2-16) implémente **from-scratch** la recherche dans un espace d'états sur grille : BFS, Greedy, A* avec heuristique Manhattan, terrain uniforme et pondéré. C'est volontairement pédagogique — on voit chaque rouage. En **production**, on délègue à des **moteurs SOTA** de l'écosystème .NET et du planning classique :
@@ -28842,21 +28842,21 @@ Le point le plus instructif est une difference de **trois lignes** avec BFS : le
 
 Ces trois lignes suffisent a changer la nature de l'algorithme : la fermeture au depilage laisse un etat entrer plusieurs fois dans la pile avant d'etre ferme, et l'ordre d'empilement decide entierement du chemin trouve. La garde `maxDepth` est une rustine assumee : elle rend DFS complet sur cette grille finie, mais un DFS sans limite peut ne jamais terminer sur un espace infini.
 ",,,,,,,,6183830e20056edf,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,5ccb3331,markdown,fr,57c7fa8bed336fe9,"### 3.3 Comparaison BFS vs DFS
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,5ccb3331,markdown,fr,ca32246d60081629,"### 3.3 Comparaison BFS vs DFS
 
 | Critere | BFS | DFS |
 |---------|-----|-----|
 | **Structure** | File (FIFO) | Pile (LIFO) |
 | **Optimalite** | Oui (cout uniforme) | Non |
 | **Completude** | Oui | Oui (profondeur limitee) |
-| **Memoire** | $O(b^d)$ | $O(b \cdot d)$ |
+| **Memoire** | $O(b^d)$ | $O(b \cdot m)$ |
 | **Temps** | $O(b^d)$ | $O(b^m)$ |
 
 Ou :
 - $b$ = facteur de branchement moyen
 - $d$ = profondeur de la solution optimale
 - $m$ = profondeur maximale
-",,,,,,,,57c7fa8bed336fe9,,,,,,,,,,,,,,,
+",,,,,,,,ca32246d60081629,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,d95d7f11,code,fr,6f2e06d1a202e444,"// Comparaison cote a cote sur la meme instance.
 Console.WriteLine(""=== Comparaison BFS vs DFS ==="");
 Console.WriteLine($""{""Algorithme"",-10} {""Cout"",-10} {""Noeuds explores"",-20} {""Longueur chemin""}"");
@@ -28887,7 +28887,7 @@ MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSha
 
 Le tableau ne dit donc pas « DFS est mauvais » mais « DFS n'a aucune garantie ». Sur une instance ou le but est dans la premiere branche exploree, DFS serait imbattable ; ici il paie 4 pas de trop.
 ",,,,,,,,88793d960a551a45,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,0cd1d45a,markdown,fr,82a90843ff09dc2c,"### 3.4 Recherche en arrière — la régression
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,0cd1d45a,markdown,fr,35f905e4f48a99c0,"### 3.4 Recherche en arrière — la régression
 
 Toutes les recherches de la section 3 vont **en avant** : elles partent d'un etat initial et appliquent les actions jusqu'a atteindre le but. La planification admet une direction duale, la **recherche en arriere** (ou **regression**), qui part du **but** et **inverse** les actions pour retrouver les etats qui menent a lui.
 
@@ -28908,7 +28908,8 @@ Une action **applicable** peut servir n'importe quel but ; une action **pertinen
 **But partiel.** Les algorithmes de la section 3 comparaient l'etat courant a un **etat but unique**. La regression leve cette restriction : le but $G$ est un **ensemble de litteraux** (une description partielle de l'etat vise). C'est la que la duale devient reellement utile — on n'a pas besoin de materialiser un etat complet.
 
 **Note de modelisation.** Dans le Monde des Blocs, l'action `move(X,Y)` exige que `X` repose sur *un* support $Z$. En regression ce support est **inconnu** : on le note `on(X, ?)` (porteur libre). Le litteral `on(X, ?)` est vrai dans un etat des que `X` est pose sur un support reel.
-",,,,,,,,82a90843ff09dc2c,,,,,,,,,,,,,,,
+
+**Simplification assumée.** Le support quitté $Z$ n'est pas nommé, donc `move(X,Y)` ne rend pas `clear(Z)` vrai. Les plans trouvés restent valides, mais un bloc qui en a porté un autre reste marqué occupé après son départ : certains buts atteignables dans le vrai Monde des Blocs deviennent inatteignables ici. Un modèle fidèle instancie `move(X,Z,Y)` et ajoute `clear(Z)`.",,,,,,,,35f905e4f48a99c0,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,8a62b386,code,fr,2d7da56365dc093f,"#nullable enable
 // Monde des Blocs STRIPS minimal, porteur libre on(X, ?) -- port C# du modele de reference.
 // Tout est ecrit avec des types de la BCL : un litteral est un record struct (egalite structurelle).
@@ -29341,7 +29342,7 @@ Pourquoi s'en soucier : la coherence est la condition qui garantit qu'A* **ne ro
 
 La hierarchie a retenir : **coherence $\Rightarrow$ admissibilite** (mais pas l'inverse). Le test ci-dessus est donc le plus fort des deux — et il est passe.
 ",,,,,,,,c10b4f2e359b36c5,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,0172f10d,markdown,fr,a87c1851d977eb04,"### 5.3 Heuristiques admissibles vs non admissibles
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,0172f10d,markdown,fr,f8ecac5771ef7104,"### 5.3 Heuristiques admissibles vs non admissibles
 
 | Heuristique | Admissible | Resultat A* |
 |-------------|------------|-------------|
@@ -29349,10 +29350,10 @@ MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSha
 | **Euclidienne** | Oui | Optimal (distance vol d'oiseau) |
 | **Zero** | Oui | Optimal (equivalent a Dijkstra) |
 | **Double Manhattan** | Non | Sous-optimal possible |
-| **Carre de Manhattan** | Non | Sous-optimal certain |
+| **Carre de Manhattan** | Non | Sous-optimal possible |
 
 La grille 3x3 identifie l'optimum en si peu de noeuds que la qualite de l'heuristique n'y coute rien. On passe donc a un terrain 8x8 a obstacles, ou les detours rendent le guidage decisif.
-",,,,,,,,a87c1851d977eb04,,,,,,,,,,,,,,,
+",,,,,,,,f8ecac5771ef7104,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,6e9a0480,code,fr,4ee4cc0b89771491,"// Heuristiques a comparer : admissible informee, admissible triviale, non admissible.
 int DoubleManhattan(GridState a, GridState b) => 2 * Manhattan(a, b);
 int ZeroHeuristic(GridState a, GridState b) => 0;
@@ -29423,7 +29424,7 @@ La section 5.3 a mesure un **seul** terrain — le 8x8 a obstacles, ou le guidag
 
 **On reutilise les organes du carnet tels quels** — `Bfs`, `AStar`, `Manhattan`, `ZeroHeuristic` et `DoubleManhattan` — et l'on conserve la petite grille 3x3 : c'est le contre-exemple qui prouve qu'en deca d'un certain regime, l'admissibilite ne se paie pas.
 ",,,,,,,,f6c81708d84ba0d2,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,61be7f8a,code,fr,646e75ed11460923,"// Classement des heuristiques sur quatre terrains CROISSANTS : meme batterie, du regime
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,61be7f8a,code,fr,e539958952da31a9,"// Classement des heuristiques sur quatre terrains CROISSANTS : meme batterie, du regime
 // degenere (3x3) au terrain 8x8 de la section 5.3. Tous les organes sont ceux du carnet.
 var terrains = new (string label, GridWorld world, GridState start, GridState goal)[]
 {
@@ -29459,9 +29460,10 @@ foreach (var (label, world, start, goal) in terrains)
 }
 
 Console.WriteLine(""\nBFS fixe le cout optimal de chaque terrain. Manhattan (admissible) l'atteint"");
-Console.WriteLine(""partout en explorant le moins ; le Double Manhattan (non admissible) devient"");
+Console.WriteLine(""partout sans jamais explorer plus de noeuds que l'heuristique nulle ; le Double"");
+Console.WriteLine(""Manhattan (non admissible) explore souvent moins, mais devient"");
 Console.WriteLine(""sous-optimal (asterisque) a partir du 5x5 : la sur-estimation detourne A*."");
-",,,,,,,,646e75ed11460923,,,,,,,,,,,,,,,
+",,,,,,,,e539958952da31a9,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,9a87326e,markdown,fr,96d833fc27dce88a,"### Interprétation : le régime où la qualité de l'heuristique commence à compter
 
 Le tableau met en face **deux regimes**. Sur la petite grille 3x3 — et, a la limite, le 4x4 a un seul obstacle — **toutes** les heuristiques reviennent au meme cout optimal, et l'heuristique non admissible explore meme **moins** de noeuds. Sur un espace si petit que BFS le parcourt en une poignee d'etats, la qualite du guidage est **gratuite**.
@@ -29566,17 +29568,17 @@ C'est le point pedagogique du 8-puzzle : la meme fonction `AStar<T>` que la gril
 
 L'echelle est la vraie lecon : $9!/2 = 181\,440$ etats atteignables, et on en developpe 2. C'est exactement le rapport que l'explosion combinatoire de la section 1.2 rend necessaire — et que la qualite de l'heuristique rend possible.
 ",,,,,,,,19fae239a796553d,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,1d9b68c8,markdown,fr,2ddc8594177381a3,"## 7. Resume et Comparaison des Algorithmes
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,1d9b68c8,markdown,fr,c9b9486c3ca2e93e,"## 7. Resume et Comparaison des Algorithmes
 
 ### 7.1 Tableau comparatif final
 
 | Algorithme | Structure | Optimal ? | Complet ? | Memoire |
 |---|---|---|---|---|
 | **BFS** | file FIFO | Oui (cout uniforme) | Oui | $O(b^d)$ |
-| **DFS** | pile LIFO | Non | Oui (avec limite) | $O(b \cdot d)$ |
+| **DFS** | pile LIFO | Non | Oui (avec limite) | $O(b \cdot m)$ |
 | **Greedy** | file de priorite sur `h` | Non | Oui (espaces finis) | $O(b^m)$ |
 | **A*** | file de priorite sur `g + h` | Oui (h admissible) | Oui | $O(b^m)$ |
-",,,,,,,,2ddc8594177381a3,,,,,,,,,,,,,,,
+",,,,,,,,c9b9486c3ca2e93e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,52255d16,code,fr,ecca7c106fcfa6fa,"// Recapitulatif : le verdict d'optimalite de chaque algorithme sur la grille 3x3.
 Console.WriteLine(""=== Recapitulatif : 4 algorithmes, 1 instance ==="");
 Console.WriteLine($""{""Algorithme"",-20} {""Cout"",-8} {""Noeuds"",-8} {""Optimal ?""}"");
@@ -29832,17 +29834,17 @@ Dans le prochain notebook **Planners-04-Fast-Downward-CSharp**, nous explorerons
 - L'heuristique LM-cut pour la planification optimale.
 - L'integration avec PDDL et le service `coursia-fast-downward`.
 ",,,,,,,,1c5973c3cae7a6d1,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,1b44324d,markdown,fr,4c18f3a4550fd471,"## 10. Tranche 2 (QuikGraph, Fast Downward)
+MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,1b44324d,markdown,fr,2048b3fe9c50beaf,"## 10. Tranche 2 (QuikGraph, Fast Downward)
 
-Les sections 2 a 7 implementent **from-scratch** toute la recherche : c'est volontairement pedagogique, chaque rouage reste lisible. En **production**, on delegue a des **moteurs SOTA** de l'ecosysteme .NET et du planning classique :
+Les sections 2 à 7 implémentent **from-scratch** toute la recherche : c'est volontairement pédagogique, chaque rouage reste lisible. En **production**, on délègue à des **moteurs SOTA** de l'écosystème .NET et du planning classique :
 
-- **QuikGraph 2.5.0** (fork KeRNeLith de QuickGraph) fournit `BreadthFirstSearchAlgorithm` et `AStarShortestPathAlgorithm`. Le jumeau Python utilise `networkx` ; ici on reconstruit la **meme grille 11x11** en `BidirectionalGraph` pondere et on verifie la **parite chiffree** avec la section 7.4.
-- **Fast Downward** (Helmert 2006) est le moteur PDDL de production. Le jumeau Python l'atteint via `unified_planning` ; ici le C# invoque **le meme moteur** sans `unified_planning` — le service Docker `coursia-fast-downward` (port 8200) s'il repond, sinon le pilote local du paquet Python `up-fast-downward`, par [`FastDownwardBackend.cs`](../FastDownwardBackend.cs) — sur une instance **8-puzzle**.
+- **QuikGraph 2.5.0** (fork KeRNeLith de QuickGraph) fournit `BreadthFirstSearchAlgorithm` et `AStarShortestPathAlgorithm`. Le jumeau Python utilise `networkx` ; ici on reconstruit la **même grille 11x11** en `BidirectionalGraph` pondéré et on vérifie la **parité chiffrée** avec la section 7.4.
+- **Fast Downward** (Helmert 2006) est le moteur PDDL de production. Le jumeau Python l'atteint via `unified_planning` ; ici le C# invoque **le même moteur** sans `unified_planning` — le service Docker `coursia-fast-downward` (port 8200) s'il répond, sinon le pilote local du paquet Python `up-fast-downward`, par [`FastDownwardBackend.cs`](../FastDownwardBackend.cs) — sur une instance **8-puzzle**.
 
-**Verdict SOTA ecrit (Prong A)** : `SOTA-OK` pour les deux briques — QuikGraph charge via `#r ""nuget: QuikGraph, 2.5.0""`, Fast Downward invoque sur le moteur reel (service Docker ou pilote local par `Process.Start`, axe 3 : CLI). Aucun workaround degrade. **Périmètre Prong B** : la discrimination BFS vs A* (terrain pondere, 7.4) est deja demontree plus haut ; la tranche 2 sert de **verification croisee** — le meme probleme, la meme instance, traites par des moteurs de production distincts, doivent livrer les memes chiffres.
+**Les moteurs employés** : QuikGraph est chargé par `#r ""nuget: QuikGraph, 2.5.0""` ; Fast Downward est réellement appelé, par le service Docker ou par le pilote local lancé avec `Process.Start`. La discrimination BFS contre A* (terrain pondéré, 7.4) est déjà démontrée plus haut ; la tranche 2 sert de **vérification croisée** — le même problème, la même instance, traités par des moteurs distincts, doivent livrer les mêmes chiffres.
 
-Cette section est **propre au jumeau C#** : elle compare des bibliotheques .NET a l'implementation from-scratch, ce que le jumeau Python ne peut pas faire (il atteint le meme moteur Fast Downward par un autre chemin). Elle est donc declaree comme difference de langage dans le registre des jumeaux.
-",,,,,,,,4c18f3a4550fd471,,,,,,,,,,,,,,,
+Cette section est **propre au jumeau C#** : elle compare des bibliothèques .NET à l'implémentation from-scratch. Le jumeau Python, lui, s'appuie sur `networkx` et atteint le même moteur Fast Downward par `unified_planning`.
+",,,,,,,,2048b3fe9c50beaf,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-CSharp.ipynb,4bb55732,code,fr,32e2700039a6216c,"#r ""nuget: QuikGraph, 2.5.0""
 #nullable enable
 using QuikGraph;

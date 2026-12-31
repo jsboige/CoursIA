@@ -111,6 +111,53 @@ def test_length_neighbor_permutation_is_bijective_and_has_no_fixed_points(pairs_
     assert all(source != destination for source, destination in mapping.items())
 
 
+def test_hidden_pairs_preserve_gain_definition_and_shared_fact():
+    calls = []
+
+    def scorer(model, tokenizer, context, target):
+        calls.append((context, target))
+        return {"Setup: c\nFacts:": 10.0,
+                "Setup: c\nContinuation: a\nFacts:": 7.0,
+                "Setup: c\nContinuation: b\nFacts:": 9.0}[context]
+
+    rows = HSC.score_hidden_pairs(None, None, [
+        {"id": "hidden-1", "setup": "c", "facts": "f", "endings": ["a", "b"]}
+    ], scorer=scorer)
+    assert rows[0]["gain_bits"] == [3.0, 1.0]
+    assert rows[0]["delta_gain_bits"] == 2.0
+    assert [target for _, target in calls] == ["f", "f", "f"]
+
+
+def test_hidden_pairs_reject_duplicate_ids_and_invalid_scores():
+    pair = {"id": "x", "setup": "c", "facts": "f", "endings": ["a", "b"]}
+    with pytest.raises(ValueError, match="unique"):
+        HSC.score_hidden_pairs(None, None, [pair, pair], scorer=lambda *args: 1.0)
+    with pytest.raises(ValueError, match="finite"):
+        HSC.score_hidden_pairs(None, None, [pair], scorer=lambda *args: float("nan"))
+    with pytest.raises(ValueError, match="two"):
+        HSC.score_hidden_pairs(None, None, [{**pair, "endings": ["a"]}])
+
+
+def test_pinned_model_forwards_same_revision_to_both_loaders(monkeypatch):
+    calls = []
+    class FakeLoader:
+        @classmethod
+        def from_pretrained(cls, model_id, **kwargs):
+            calls.append((model_id, kwargs))
+            return SimpleNamespace(is_fast=True, to=lambda device: SimpleNamespace(eval=lambda: None))
+    monkeypatch.setitem(sys.modules, "transformers", SimpleNamespace(
+        AutoModelForCausalLM=FakeLoader, AutoTokenizer=FakeLoader))
+    HSC.load_pinned_model(model_id="example/model", revision="abc123")
+    assert [call[0] for call in calls] == ["example/model", "example/model"]
+    assert [call[1]["revision"] for call in calls] == ["abc123", "abc123"]
+    calls.clear()
+    HSC.load_pinned_model()
+    assert [call[0] for call in calls] == [HSC.MODEL_ID, HSC.MODEL_ID]
+    assert [call[1]["revision"] for call in calls] == [HSC.MODEL_REVISION] * 2
+    with pytest.raises(ValueError, match="non-empty"):
+        HSC.load_pinned_model(model_id="example/model", revision=" ")
+
+
 def test_sign_flip_test_uses_the_sealed_mean_statistic_and_is_deterministic():
     values = [2.0 + index / 100.0 for index in range(30)]
     first = HSC.paired_sign_flip_test(values, draws=1_000, seed=42)

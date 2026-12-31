@@ -166,7 +166,9 @@ Six observations suffisent-elles à déterminer la fonction entre deux points ?
 <style>
 .induction-step { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 39%); align-items: center; gap: 24px; margin-bottom: 6px; font-size: 17px; line-height: 1.2; }
 .induction-step h2, .induction-step p { margin: 3px 0; }
-.induction-step img { width: auto; max-width: 100%; max-height: 106px; margin: auto; object-fit: contain; }
+.induction-step img { width: auto; max-width: 100%; max-height: 116px; margin: auto; object-fit: contain; }
+    /* la derniere etape est bornee par son texte (159 px), pas par le cadre */
+    .induction-step:last-of-type img { max-height: 159px; }
 </style>
 ---
 layout: dense
@@ -202,7 +204,13 @@ layout: dense
 - Exemple pour le restaurant
 - La classification est positive ou négative
 
-<img src="./images/img_004.png" alt="Table des 12 exemples du restaurant : attributs d'entree et but Attendre" style="display:block; margin:10px auto; max-width:100%;" width="656">
+<div class="fig-band" style="left:40px; right:40px; top:182px; height:342px; --fig-h: 342px;">
+
+<img src="./images/img_004.png" alt="Table des 12 exemples du restaurant : attributs d'entree et but Attendre">
+
+</div>
+
+
 
 
 ---
@@ -210,18 +218,27 @@ layout: dense
 
 # Arbres de décision
 
+<div class="fig-col" style="--text-w: 300px;">
+
 - Un type de représentation pour les hypothèses
 - Logiquement équivalent à une proposition disjonctive:
 - But ⇔ (Chemin1 ∨ Chemin2 ∨ Chemin3)
 - Exemple du restaurant:
 
-<img src="./images/img_005.png" alt="Arbre de decision du restaurant : Clients, AttenteEstimee, Faim, Reservation" style="display:block; margin:10px auto; max-width:100%;" width="422">
-
 <!-- Frontiere de decision : arbre = decoupage orthogonal, foret = ensemble lisse -->
 
 <p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb">MLC-04-Arbres-Forets-Ensembles-Python.ipynb</a>.</p>
 
+</div>
 
+<div class="fig-band grid" style="right:40px; top:90px; width:576px; height:382px; --fig-h: 382px; gap: 10px;">
+
+<div class="fig-row" style="height: 382px;">
+<img src="./images/img_005.png" alt="Arbre de decision du restaurant : Clients, AttenteEstimee, Faim, Reservation" style="max-width: 576px;">
+
+</div>
+
+</div>
 ---
 
 
@@ -234,7 +251,13 @@ layout: dense
 - un chemin pour chaque exemple, mais il ne généralisera pas
 - On préfère un arbre plus compact
 
-<img src="./images/img_006.png" alt="Table de verite de A xor B et l'arbre de decision equivalent" style="display:block; margin:10px auto; max-width:100%;" width="628">
+<div class="fig-band" style="left:40px; right:40px; top:261px; height:263px; --fig-h: 263px;">
+
+<img src="./images/img_006.png" alt="Table de verite de A xor B et l'arbre de decision equivalent">
+
+</div>
+
+
 
 
 ---
@@ -263,7 +286,6 @@ layout: dense
 - But: trouver un petit arbre consistant avec les exemples
 - Idée: choisir (récursivement) l’attribut le plus important comme racine de l’arbre (du sous arbre)
 
-<img src="./images/img_007.png" alt="Pseudocode APPRENTISSAGE-ARBRE-DECISION (AIMA)" style="display:block; margin:8px auto 0; max-width:100%;" width="640">
 
 <div style="margin:6px auto 0; max-width:86%; background:#0f172a; color:#e2e8f0; border-left:4px solid #2563EB; border-radius:6px; padding:6px 12px; font-size:0.56em; line-height:1.3;">
 <strong style="color:#60a5fa;">Notre implémentation</strong> · <code style="color:#93c5fd;">MLC-04-Arbres-Forets-Ensembles-Python.ipynb</code> → <code style="color:#93c5fd;">DecisionTreeClassifier.fit</code>
@@ -271,6 +293,13 @@ layout: dense
 arbre.fit(X_train, y_train)                       # deduit recursivement les coupures
 # accuracy mesuree dans le carnet : entrainement 1.000, test 0.918 (jeu du sein)</pre>
 </div>
+
+<div class="fig-band" style="left:40px; right:40px; top:243px; height:281px; --fig-h: 281px;">
+
+<img src="./images/img_007.png" alt="Pseudocode APPRENTISSAGE-ARBRE-DECISION (AIMA)">
+
+</div>
+
 
 
 ---
@@ -281,15 +310,21 @@ arbre.fit(X_train, y_train)                       # deduit recursivement les cou
 - Idée: un bon attribut  divise les exemples en sous-ensembles discriminants (positifs ou négatifs)
 - Clients ? Est un meilleur choix
 
-<img src="./images/img_008.png" alt="Deux splits compares : Clients separe mieux les exemples que Type" style="display:block; margin:10px auto; max-width:100%;" width="900">
+<div class="fig-band" style="left:40px; right:40px; top:155px; height:369px; --fig-h: 369px;">
+
+<img src="./images/img_008.png" alt="Deux splits compares : Clients separe mieux les exemples que Type">
+
+</div>
+
+
 
 
 ---
-layout: two-cols
----
-
 
 # Utilité de la théorie de l’information
+
+<div class="fig-col" style="--text-w: 50%;">
+
 
 - Pour implémenter la fonction `Importance` de l’algorithme d’apprentissage d’arbres de décision.
 - **Entropie d’une variable aléatoire** : mesure du contenu informationnel.
@@ -304,11 +339,13 @@ $$I\!\left(\tfrac{p}{p+n}, \tfrac{n}{p+n}\right) = -\tfrac{p}{p+n}\log_2\tfrac{p
 - Un dé non pipé : $\frac{6}{6}\log_2 6 \approx 2{,}58$ bits.
 - Distribution uniforme → plus d’information.
 
-::right::
+</div>
 
-<img src="./images/img_009.png" alt="Entropie binaire H(X) en fonction de Pr(X = 1), maximale à 0,5" style="display:block; margin:60px auto 0; max-width:100%;">
+<div class="fig-band" style="right:40px; top:90px; width:440px; height:300px; --fig-h: 300px; gap: 16px;">
 
+<img src="./images/img_009.png" alt="Entropie binaire H(X) en fonction de Pr(X = 1), maximale à 0,5" style="--h: 300px;">
 
+</div>
 ---
 layout: two-cols
 ---
@@ -398,7 +435,13 @@ $$\operatorname{reste}(A) = \sum_{i=1}^{v} \frac{p_i+n_i}{p+n}\, I\!\left(\frac{
 - Substantiellement plus simple que l’arbre « naturel »
 - Une hypothèse plus complexe n’est pas requise par les données
 
-<img src="./images/img_010.png" alt="Arbre appris sur les 12 exemples du restaurant" style="display:block; margin:10px auto; max-width:100%;" width="482">
+<div class="fig-band" style="left:40px; right:40px; top:182px; height:342px; --fig-h: 342px;">
+
+<img src="./images/img_010.png" alt="Arbre appris sur les 12 exemples du restaurant">
+
+</div>
+
+
 
 
 ---
@@ -513,11 +556,11 @@ layout: section
 
 
 ---
-layout: two-cols
----
-
 
 # Mesure de performance
+
+<div class="fig-col" style="--text-w: 55%;">
+
 <div class="dense-list">
 
 
@@ -551,16 +594,21 @@ layout: two-cols
   - dans l’apprentissage.
 </div>
 </div>
-<!-- fermeture dense-list AVANT ::right:: : un div ouvert qui traverse le separateur de colonnes atterrit dans deux conteneurs Slidev et casse le template Vue (Element is missing end tag, build head 22472d3c1828). -->
 
 
-<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.13-Analyse-Erreurs.ipynb">2.13-Analyse-Erreurs.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb">MLC-09-Grokking-Generalisation-Python.ipynb</a> (double-descente).</p>
+<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-13-Analyse-Erreurs-Python.ipynb">MLC-13-Analyse-Erreurs-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-09-Grokking-Generalisation-Python.ipynb">MLC-09-Grokking-Generalisation-Python.ipynb</a> (double-descente).</p>
 
-::right::
+<p class="notebook-reference">Notre mesure : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb">DL-05-Phenomenes-de-Generalisation-Python.ipynb</a>.</p>
 
+</div>
 
-<img src="./images/img_011.png" width="380">
-<img src="./images/img_012.png" width="380">
+<div class="fig-band stack" style="right:40px; top:90px; width:400px; height:430px; --fig-h: 228px; gap: 16px;">
+
+<img src="./images/img_011.png" alt="Courbe d'apprentissage : la proportion correcte sur l'ensemble de test passe de 0,5 à près de 1 quand la taille de l'ensemble d'apprentissage croît de 0 à 100 exemples ; les oscillations de la fin sont du bruit d'échantillonnage" style="--h: 228px;">
+<img src="./images/double_descent_ours.png" alt="Double descente : erreur quadratique de test (trait plein : moyenne de 20 graines ; trait fin : leur médiane) et erreur d'entraînement (tirets) en fonction de la largeur M du modèle, échelles log-log (features ReLU en dimension 20) ; une bande claire marque la moitié centrale des 20 graines ; creux en M = 40 (0,5054), pic en M = n = 80 (157,23, moitié centrale de 12,62 à 198,66, erreur d'entraînement 0,000027), redescente en M = 800 (0,0717)" style="--h: 186px;">
+<!-- provenance : sortie de la cellule index 12 de MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-05-Phenomenes-de-Generalisation-Python.ipynb (execution_count 8), sha256 85c0079e55b9ec648bad1d2bca7709c62c5e10b738ff93692056c29854e06038 ; remplace img_012.png -->
+
+</div>
 ---
 layout: two-cols
 ---
@@ -593,12 +641,13 @@ $$T = \sum_{j=1}^{J} \frac{(N\hat{p}_j - N p_j)^2}{N p_j}$$
 
 
 ---
-layout: two-cols
+layout: default
 ---
 
 
 # Choix de la meilleure hypothèse
 
+<div class="fig-col" style="--text-w: 300px;">
 
 <div class="dense-list">
 
@@ -621,20 +670,20 @@ layout: two-cols
 
 </div>
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.10-Optimisation-Hyperparametres.ipynb">2.10-Optimisation-Hyperparametres.ipynb</a>.</p>
-
-
-::right::
-
-
-<div class="img-grid">
-
-<img src="./images/img_014.png">
-<img src="./images/img_015.png">
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-10-Optimisation-Hyperparametres-Python.ipynb">MLC-10-Optimisation-Hyperparametres-Python.ipynb</a>.</p>
 
 </div>
 
+<div class="fig-band grid" style="right:40px; top:90px; width:576px; height:429px; --fig-h: 429px; gap: 10px;">
 
+<div class="fig-row" style="height: 429px;">
+<img src="./images/img_014.png" alt="Précision et rappel : un plan croise les éléments pertinents et les éléments sélectionnés ; le cercle regroupe les vrais positifs, à gauche les faux négatifs, à droite les faux positifs, ailleurs les vrais négatifs ; la précision est la part des éléments sélectionnés qui sont pertinents, le rappel la part des éléments pertinents qui ont été sélectionnés" style="max-width: 236px;">
+
+<img src="./images/img_015.png" alt="Découpage des données : l'ensemble de données se sépare en ensemble de test et ensemble d'entraînement ; l'ensemble d'entraînement se sépare en estimation des paramètres (évaluation sur le test) et en sélection du modèle (validation, puis entraînement et modèle final)" style="max-width: 330px;">
+
+</div>
+
+</div>
 ---
 layout: two-cols
 ---
@@ -668,15 +717,15 @@ $$\hat{h}^* = \operatorname*{argmin}_{h \in \mathcal{H}} \operatorname{Coût}(h)
 :deep(.loss-stack p) { margin: 6px 0; }
 </style>
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/2.11-Regularisation-Sparse-LASSO.ipynb">2.11-Regularisation-Sparse-LASSO.ipynb</a> (pénalisation de la complexité).</p>
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-11-Regularisation-Sparse-LASSO-Python.ipynb">MLC-11-Regularisation-Sparse-LASSO-Python.ipynb</a> (pénalisation de la complexité).</p>
 
 
 ---
-layout: two-cols
----
-
 
 # Théorie de l'apprentissage
+
+<div class="fig-col" style="--text-w: 55%;">
+
 
 - **Apprentissage PAC** (probablement approximativement correct) : combien d'exemples pour qu'un $h$ soit bon ? Cette **complexité d'échantillonnage** croît avec la taille de l'espace d'hypothèses $\mathcal{H}$.
 - **Stationnarité** : apprentissage et test suivent la même loi $P(X, Y)$ ; des travaux récents la relâchent.
@@ -684,14 +733,16 @@ layout: two-cols
 - **Borne** : un $h$ mauvais survit à $N$ exemples indépendants avec probabilité $\le (1-\epsilon)^N$, d'où $N \ge \frac{1}{\epsilon}\left(\ln\frac{1}{\delta} + \ln\lvert\mathcal{H}\rvert\right)$. Au-delà : dimension VC.
 - **Listes de décision** : un arbre à une seule branche de conjonctions ; avec au plus $k$ littéraux, le langage $k$-DL s'apprend aussi bien que les arbres.
 
-::right::
+</div>
 
-<img src="./images/img_018.png" alt="Définition du taux d'erreur comme perte 0/1 espérée" style="display:block; margin:40px auto 18px; max-width:100%;">
-<img src="./images/img_019.png" alt="Liste de décision du restaurant : deux tests en cascade" style="display:block; margin:10px auto; max-width:100%;">
+<div class="fig-band stack" style="right:40px; top:90px; width:400px; --fig-h: 67px; gap: 16px;">
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb">MLC-08-Theorie-PAC-Python.ipynb</a>.</p>
+<img src="./images/img_018.png" alt="Définition du taux d'erreur comme perte 0/1 espérée" style="--h: 40px;">
+<img src="./images/img_019.png" alt="Liste de décision du restaurant : deux tests en cascade" style="--h: 67px;">
 
+<p class="notebook-reference" style="width: 100%;">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08-Theorie-PAC-Python.ipynb">MLC-08-Theorie-PAC-Python.ipynb</a>.</p>
 
+</div>
 ---
 
 # PAC learning en Lean : la théorie, prouvée formellement
@@ -710,11 +761,11 @@ layout: two-cols
 <p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08b-Theorie-PAC-Lean.ipynb">MLC-08b-Theorie-PAC-Lean.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08c-Borne-Temoin-Concentration-Python.ipynb">MLC-08c-Borne-Temoin-Concentration-Python.ipynb</a>, <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-08d-Novikoff-Convergence-Lean.ipynb">MLC-08d-Novikoff-Convergence-Lean.ipynb</a>.</p>
 
 ---
-layout: two-cols
----
-
 
 # Méthodes d'ensemble
+
+<div class="fig-col" style="--text-w: 55%;">
+
 
 <div class="dense-list">
 
@@ -728,15 +779,17 @@ layout: two-cols
 
 </div>
 
-::right::
+</div>
 
-<img src="./images/img_020.png" alt="Pseudocode ADABOOST (AIMA)" style="display:block; margin:30px auto 0; max-width:100%;">
+<div class="fig-band stack" style="right:40px; top:90px; width:400px; --fig-h: 242px; gap: 16px;">
+
+<img src="./images/img_020.png" alt="Pseudocode ADABOOST (AIMA)" style="--h: 242px;">
+
+<p class="notebook-reference" style="width: 100%;">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb">MLC-04-Arbres-Forets-Ensembles-Python.ipynb</a> (arbre seul, forêt aléatoire, même partition).</p>
+
+</div>
 
 <!-- Bagging = echantillons paralleles, Boosting = echantillons séquentiels ponderes -->
-
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-04-Arbres-Forets-Ensembles-Python.ipynb">MLC-04-Arbres-Forets-Ensembles-Python.ipynb</a> (arbre seul, forêt aléatoire, même partition).</p>
-
-
 ---
 layout: section
 ---
@@ -746,11 +799,11 @@ layout: section
 
 
 ---
-layout: two-cols
----
-
 
 # Classification linéaire
+
+<div class="fig-col" style="--text-w: 50%;">
+
 
 - **Classificateur linéaire** ⇔ une seule frontière de décision linéaire : on cherche à « ajuster » la droite qui sépare les classes.
 - **Équation** : $\sum_j w_j x_j = \mathbf{w}^\top \mathbf{x} = 0$, où les $w_j$ sont les **poids**. En dimension $N$, la frontière est un hyperplan de dimension $N-1$.
@@ -759,11 +812,14 @@ layout: two-cols
 - Elle ne converge pas si les données ne sont pas séparables : on fait alors décroître $\alpha(t)$ avec le temps.
 - **Limites** : le seuil dur n'est pas dérivable et ne nuance rien ; le XOR n'est pas séparable.
 
-::right::
+</div>
 
-<img src="./images/img_021.png" alt="Nuage à deux classes et frontière de décision linéaire d'erreur minimale" style="display:block; margin:60px auto 0; max-width:100%;" width="372">
+<div class="fig-band" style="right:40px; top:90px; width:440px; height:355px; --fig-h: 355px; gap: 16px;">
 
+<img src="./images/svm_lineaire_ours.png" alt="SVM à noyau linéaire sur les demi-lunes (make_moons, 300 points) : nuage à deux classes et droite de décision apprise, accuracy 0,850" style="--h: 355px;">
+<!-- provenance : sortie de la cellule index 5 de MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb (execution_count 3), sha256 c7c9bc6dfe871594a9cde6ee3edbb655070df0a2a6ef9b0cfd4e200ec666e36d ; remplace img_021.png -->
 
+</div>
 ---
 
 
@@ -782,12 +838,10 @@ layout: two-cols
 
 
 ---
-layout: two-cols
----
-
 
 # Réseau de neurones artificiels
 
+<div class="fig-col" style="--text-w: 300px;">
 
 <div class="dense-list">
 
@@ -811,14 +865,22 @@ layout: two-cols
 - → mémoire à court terme mais plus complexe à comprendre / maîtriser
 </div>
 
+</div>
 
-::right::
+<div class="fig-band grid" style="right:40px; top:90px; width:576px; height:433px; --fig-h: 433px; gap: 10px;">
 
+<div class="fig-row" style="height: 177px;">
+<img src="./images/img_023.png" alt="Neurone artificiel : les entrées pondérées (biais a₀ = −1 et poids W₀ᵢ, Wⱼᵢ) sont sommées, la somme passe par la fonction d'activation g, la sortie aᵢ alimente les liens de sortie" style="max-width: 576px;">
 
-<img src="./images/img_023.png" width="380">
-<img src="./images/img_024.png" width="380">
+</div>
 
+<div class="fig-row" style="height: 246px;">
+<img src="./images/neurone_biologique_fr.png" alt="Schéma d'un neurone biologique : dendrite, noyau, corps cellulaire ou soma, axone, terminaison neuronale et synapses ; l'axone d'une autre cellule forme une synapse sur le corps cellulaire" style="max-width: 576px;">
+<!-- provenance : copie de slides/S3-acculturation/images/img_005.png (media du PPTX du deck S3-acculturation) : meme schema du neurone biologique, libelles en francais et sans le pointeur de la souris, sha256 27e0d4d21a260610052dffda19346bb6f2726420e3f8ab48a236a912a591f98a ; remplace img_024.png -->
 
+</div>
+
+</div>
 ---
 
 
@@ -831,28 +893,29 @@ layout: two-cols
 - Apprend sur des datasets linéairement séparable
 - vs Arbre de décision: bon sur majorité, mauvais sur restaurant
 
-<div class="img-grid">
+
+
+<div class="fig-band cols2" style="left:40px; right:40px; top:261px; height:263px; --fig-h: 263px;">
+
 <img src="./images/img_025.png" alt="img_025.png">
+
 <img src="./images/img_026.png" alt="img_026.png">
+
 </div>
 
-<style scoped>
-/* Deux figures empilees en pleine largeur sous six puces : la seconde
-   commencait sous le bas du canvas. Mesure : ink 0.0068 (sous le seuil par
-   defaut de 0.01, parce que l'amorce visible est etroite — le seuil ne voit
-   pas un element dont seule une bande centrale depasse). Elles passent en
-   grille deux colonnes, hauteur auto (le theme impose sinon 300 px par
-   grille, dont 180 px de vide sous une rangee de 118 px). */
-:deep(.img-grid) { height: auto !important; }
-</style>
+<!-- Les deux figures passent en bande absolue (`.fig-band cols2`) : la grille
+   `.img-grid` leur donnait une boite a largeur fixe (46 %, plafond 118 px),
+   qui letterboxait les images. La bande garde leur rapport naturel et le
+   budget de hauteur declare par la diapo. -->
 
 
----
-layout: two-cols
+
 ---
 
 
 # Réseaux feed-forward multi-couches
+
+<div class="fig-col" style="--text-w: 400px;">
 
 - **Structure** : des couches, en général entièrement connectées. Le nombre d'unités cachées se choisit empiriquement.
 - **Expressivité** : le réseau réalise une régression non linéaire.
@@ -860,21 +923,25 @@ layout: two-cols
   - Avec **3 couches**, **toute fonction**, même discontinue : deux crêtes croisées donnent une bosse.
 - **Niveaux d'abstraction** : ajouter des couches revient à ajouter des dimensions. La dernière couche est alors semblable à une classification par hyperplan dans l'espace qu'ont construit les couches précédentes.
 
-::right::
-
-<img src="./images/img_027.png" alt="Réseau à couches entièrement connectées" style="display:block; margin:6px auto 8px; max-width:50%;">
-<div class="ff-row">
-<img src="./images/img_028.png" alt="Crête obtenue par deux seuils opposés">
-<img src="./images/img_029.png" alt="Bosse obtenue par deux crêtes croisées">
 </div>
-<img src="./images/img_030.png" alt="Classes non séparables dans l'entrée, séparées par un hyperplan après transformation" style="display:block; margin:8px auto 0; max-width:62%;">
 
-<style scoped>
-:deep(.ff-row) { display: flex; justify-content: center; gap: 10px; }
-:deep(.ff-row img) { width: 46%; }
-</style>
+<div class="fig-band grid" style="right:40px; top:90px; width:476px; height:413px; --fig-h: 413px; gap: 10px;">
 
+<div class="fig-row" style="height: 305px;">
+<img src="./images/img_027.png" alt="Réseau à couches entièrement connectées" style="max-width: 440px;">
 
+</div>
+
+<div class="fig-row" style="height: 98px;">
+<img src="./images/img_028.png" alt="Crête obtenue par deux seuils opposés" style="max-width: 152px;">
+
+<img src="./images/img_029.png" alt="Bosse obtenue par deux crêtes croisées" style="max-width: 152px;">
+
+<img src="./images/img_030.png" alt="Classes non séparables dans l'entrée, séparées par un hyperplan après transformation" style="max-width: 152px;">
+
+</div>
+
+</div>
 ---
 layout: two-cols-header
 ---
@@ -887,7 +954,7 @@ layout: two-cols-header
 - **Couches cachées** : on rétropropage la « cause » de l’erreur, $\Delta_j = g'(\mathit{in}_j) \sum_k w_{j,k} \Delta_k$, puis même mise à jour. C’est la règle de la chaîne appliquée couche par couche.
 - Une procédure ad hoc, sans fondement biologique ; elle entraîne pourtant les réseaux multicouches, clé du deep learning.
 
-<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-01-Retropropagation-Python.ipynb">DL-01-Retropropagation-Python.ipynb</a> (gradients écrits à la main, vérifiés par différences centrales), <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb">MLC-02-Descente-de-gradient-Python.ipynb</a> (la mise à jour des poids).</p>
+<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-01-Retropropagation-Python.ipynb">DL-01-Retropropagation-Python.ipynb</a> (gradients écrits à la main, vérifiés par différences centrales), <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-02-Descente-de-gradient-Python.ipynb">MLC-02-Descente-de-gradient-Python.ipynb</a> (la mise à jour des poids).</p>
 
 ::right::
 
@@ -955,7 +1022,7 @@ dZ1 = dA1 * (fwd["Z1"] &gt; 0)   # ReLU'(z) : 1 si z &gt; 0, sinon 0
 dW1 = X.T @ dZ1</pre>
 </div>
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-01-Retropropagation-Python.ipynb">DL-01-Retropropagation-Python.ipynb</a> (initialisation nulle contre initialisation de He).</p>
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-01-Retropropagation-Python.ipynb">DL-01-Retropropagation-Python.ipynb</a> (initialisation nulle contre initialisation de He).</p>
 
 <style>
 .retro-impl { margin-top: 8px; background: #0f172a; color: #e2e8f0; border-left: 4px solid #2563EB; border-radius: 6px; padding: 5px 12px 6px; font-size: 13px; line-height: 1.25; }
@@ -972,7 +1039,7 @@ dW1 = X.T @ dZ1</pre>
 
 <figure class="m-0">
 <img src="./images/learning_curve_ours.png" style="display:block; margin:4px auto 0; max-width:92%;" alt="Sortie du carnet DL-01-Retropropagation-Python. À gauche, la perte d'entraînement (entropie croisée) en fonction du nombre d'itérations : 0,6165 à l'itération 0, 0,1054 à l'itération 3000. À droite, les deux demi-lunes et la frontière de décision apprise qui les sépare, précision test 0,967">
-<figcaption class="fig-caption">Sortie de la cellule d’entraînement de <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-01-Retropropagation-Python.ipynb">DL-01-Retropropagation-Python.ipynb</a> — deux demi-lunes, 600 exemples (450 pour l’entraînement, 150 pour le test), 3 000 itérations full-batch, taux d’apprentissage 0,1. La figure est produite par le code du dépôt : le lecteur peut la reproduire.</figcaption>
+<figcaption class="fig-caption">Sortie de la cellule d’entraînement de <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-01-Retropropagation-Python.ipynb">DL-01-Retropropagation-Python.ipynb</a> — deux demi-lunes, 600 exemples (450 pour l’entraînement, 150 pour le test), 3 000 itérations full-batch, taux d’apprentissage 0,1. La figure est produite par le code du dépôt : le lecteur peut la reproduire.</figcaption>
 </figure>
 
 <style>
@@ -985,6 +1052,8 @@ dW1 = X.T @ dZ1</pre>
 
 
 # Apprentissage profond
+
+<div class="fig-col" style="--text-w: 300px;">
 
 - Classificateurs multicouches traditionnels:
 - Les caractéristiques intermédiaires sont non supervisées
@@ -1007,33 +1076,55 @@ dW1 = X.T @ dZ1</pre>
   - le monde est hiérarchique
 - Librairies de Deep learning
 
-<div class="img-grid">
-<img src="./images/img_033.png" alt="img_033.png">
-<img src="./images/img_034.png" alt="img_034.png">
-<img src="./images/img_035.jpg" alt="img_035.jpg">
-<img src="./images/img_036.png" alt="img_036.png">
+
 </div>
-<img src="./images/img_037.png" alt="img_037.png" class="img-fit">
+
+</div>
 
 <!-- Architecture NN : entrée → couches cachees (activation ReLU/sigmoid) → sortie -->
+
+<div v-click="3">
+
+<div class="fig-band grid" style="right:40px; top:90px; width:576px; height:434px; --fig-h: 434px; gap: 10px;">
+
+<div class="fig-row" style="height: 240px;">
+<img src="./images/img_033.png" alt="img_033.png" style="max-width: 576px;">
+
+</div>
+
+<div class="fig-row" style="height: 62px;">
+<img src="./images/img_034.png" alt="img_034.png" style="max-width: 576px;">
+
+</div>
+
+<div class="fig-row" style="height: 112px;">
+<img src="./images/img_035.jpg" alt="img_035.jpg" style="max-width: 185px;">
+<img src="./images/img_036.png" alt="img_036.png" style="max-width: 185px;">
+<img src="./images/img_037.png" alt="img_037.png" style="max-width: 185px;">
+
+</div>
+
+</div>
+
 </div>
 
 <style scoped>
 /* La diapo empilait texte + grille de 4 images + une image `img-fit` jusqu'a
    1323 px de haut dans un canvas de 552 : les deux dernieres images tombaient
    sous le champ. `dense-list` n'est definie nulle part dans le theme (classe
-   heritee du port Marp), donc le texte gardait sa taille par defaut. Ici :
-   texte condense, grille sur UNE rangee de 4 colonnes, image isolee bornee. */
+   heritee du port Marp), donc le texte gardait sa taille par defaut : le
+   texte reste condense. Les figures, elles, passent en bande absolue
+   `.fig-band grid` (contrat figure, lot 3) : la grille leur donnait une
+   boite a largeur fixe et laissait deux d'entre elles sous le cadre. */
 :deep(ul) { font-size: 0.74em; }
 :deep(li) { margin: 0; line-height: 1.14; }
-:deep(.img-grid) { height: 130px !important; grid-template-columns: repeat(4, 1fr) !important; }
-img { max-height: 130px !important; object-fit: contain; }
-img.img-fit { max-height: 60px !important; }
 </style>
 ---
 
 
 # Réseaux Convolués LeNet
+
+<div class="fig-col" style="--text-w: 300px;">
 
 - Fonction d’activation non linéaire:
 - Rectified Linear Unit
@@ -1052,32 +1143,44 @@ img.img-fit { max-height: 60px !important; }
 - + normalisation
 - + mise en série
 
-<div class="img-grid">
-<img src="./images/img_038.png" alt="img_038.png">
-<img src="./images/img_039.png" alt="img_039.png">
-<img src="./images/img_040.png" alt="img_040.png">
-<img src="./images/img_041.png" alt="img_041.png">
 </div>
 
 <!-- CNN : convolution → feature maps → pooling → couches denses → classification -->
+<div class="fig-band grid" style="right:40px; top:90px; width:576px; height:434px; --fig-h: 434px; gap: 10px;">
+
+<div class="fig-row" style="height: 154px;">
+<img src="./images/img_038.png" alt="img_038.png" style="max-width: 576px;">
+
+</div>
+
+<div class="fig-row" style="height: 171px;">
+<img src="./images/img_039.png" alt="img_039.png" style="max-width: 283px;">
+<img src="./images/img_040.png" alt="img_040.png" style="max-width: 283px;">
+
+</div>
+
+<div class="fig-row" style="height: 89px;">
+<img src="./images/img_041.png" alt="img_041.png" style="max-width: 576px;">
+
+</div>
+
+</div>
 
 <style scoped>
 /* 16 puces puis quatre images empilees en flux vertical (chacune a sa taille
    naturelle, le `max-width` inline ne borne que la largeur) : la diapo montait
-   a 1239 px. Les images passent en grille sur une rangee, le texte se condense. */
+   a 1239 px. Le texte reste condense ; les quatre figures passent en bande
+   absolue `.fig-band grid` (contrat figure, lot 3), en trois rangees. */
 :deep(ul) { font-size: 0.72em; }
 :deep(li) { margin: 0; line-height: 1.12; }
-:deep(.img-grid) { height: 100px !important; grid-template-columns: repeat(4, 1fr) !important; }
 :deep(.slidev-layout) { padding-top: 24px; padding-bottom: 16px; }
 </style>
-
-
----
-layout: two-cols
 ---
 
 
 # Auto-encodeurs
+
+<div class="fig-col" style="--text-w: 460px;">
 
 - **Auto-encodeur** : reconstruire le signal d'entrée à travers un goulot, $X \to z \to X'$ ; $z$ est une **représentation latente** de dimension réduite.
   - Son espace latent n'est pas régulier : risque de sur-apprentissage, faibles capacités génératives.
@@ -1088,25 +1191,32 @@ layout: two-cols
 - **Dérivation** : $p(z \mid x)$ est intraitable ; l'inférence variationnelle l'approche par $q_x(z) = \mathcal{N}(g(x), h(x))$.
   - L'échantillonnage bloque la descente de gradient : on **reparamétrise**, $z = \sigma_x \zeta + \mu_x$ avec $\zeta \sim \mathcal{N}(0, I)$.
 
-::right::
-
-<div class="img-grid ae-grid">
-<img src="./images/img_042.png" alt="Auto-encodeur : encodeur, code z, décodeur">
-<img src="./images/img_043.png" alt="VAE : encodeur vers une loi normale, échantillonnage, décodeur">
-<img src="./images/img_044.png" alt="Espace latent régularisé : groupes continus">
-<img src="./images/img_045.png" alt="Règle de Bayes pour p(z|x)">
-<img src="./images/img_046.png" alt="Reparamétrisation dans le VAE">
-<img src="./images/img_047.png" alt="Perte du VAE après reparamétrisation">
 </div>
 
-<style scoped>
-/* Six images en grille 2 x 3 dans la colonne droite : le theme impose
-   300 px de haut a chaque `.img-grid:not(.absolute)` ; hauteur auto pour
-   que la grille se tasse et tienne dans le canvas. */
-:deep(.img-grid) { height: auto !important; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 24px; }
-</style>
+<div class="fig-band grid" style="right:40px; top:90px; width:416px; height:421px; --fig-h: 421px; gap: 10px;">
 
+<div class="fig-row" style="height: 98px;">
+<img src="./images/img_042.png" alt="Auto-encodeur : encodeur, code z, décodeur" style="max-width: 132px;">
 
+<img src="./images/img_043.png" alt="VAE : encodeur vers une loi normale, échantillonnage, décodeur" style="max-width: 132px;">
+
+<img src="./images/img_044.png" alt="Espace latent régularisé : groupes continus" style="max-width: 132px;">
+
+</div>
+
+<div class="fig-row" style="height: 41px;">
+<img src="./images/img_045.png" alt="Règle de Bayes pour p(z|x)" style="max-width: 203px;">
+
+<img src="./images/img_046.png" alt="Reparamétrisation dans le VAE" style="max-width: 203px;">
+
+</div>
+
+<div class="fig-row" style="height: 262px;">
+<img src="./images/img_047.png" alt="Perte du VAE après reparamétrisation" style="max-width: 416px;">
+
+</div>
+
+</div>
 ---
 
 
@@ -1119,9 +1229,12 @@ Pourquoi ajouter des couches peut-il rendre un réseau plus difficile à entraî
 <div v-click="2" class="resnet-frame"><div><h2>Suivre les deux chemins</h2><p>À l’addition, on obtient <strong>x + F(x)</strong>. Si la correction F est nulle, l’entrée est transmise intacte. Quand les dimensions changent, une convolution 1 × 1 adapte le raccourci.</p></div><LearningFigure file="img_049.png" alt="Blocs résiduels avec raccourci identité ou projection 1 × 1" /></div>
 
 <style scoped>
-.resnet-frame { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 46%); align-items:center; gap:24px; margin-bottom:12px; font-size:17px; line-height:1.25; }
+.resnet-frame { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 46%); align-items:center; gap:24px; margin-bottom:4px; font-size:17px; line-height:1.25; }
+    /* la premiere etape porte un schema large (1584 px) : colonne elargie a 58 % */
+    .resnet-frame:nth-of-type(1) { grid-template-columns:minmax(0, 1fr) minmax(0, 58%); }
+    .resnet-frame:nth-of-type(2) img { max-height:186px; }
 .resnet-frame h2, .resnet-frame p { margin:3px 0; }
-.resnet-frame img { width:auto; max-width:100%; max-height:135px; margin:auto; object-fit:contain; }
+.resnet-frame img { width:auto; max-width:100%; max-height:200px; margin:auto; object-fit:contain; }
 </style>
 
 ---
@@ -1143,7 +1256,8 @@ layout: default
 <style scoped>
 .architecture-pair { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:28px; margin:12px 0 18px; }
 .architecture-pair figure { margin:0; }
-.architecture-pair img { display:block; width:100%; height:135px; object-fit:contain; }
+.architecture-pair img { display:block; width:100%; height:145px; object-fit:contain; }
+    .architecture-pair:nth-of-type(2) img { height:155px; }
 .architecture-pair figcaption { margin-top:4px; font-size:17px; line-height:1.25; }
 </style>
 
@@ -1152,6 +1266,8 @@ layout: default
 
 
 # Réseaux antagonistes génératifs (GANs)
+
+<div class="fig-col" style="--text-w: 300px;">
 
 <div class="dense-list xl-dense">
 
@@ -1175,13 +1291,22 @@ layout: default
 - Nettoyage audio
 </div>
 
-<img src="./images/img_054.png" alt="img_054.png" class="img-fit">
+</div>
 
+<div class="fig-band grid" style="right:40px; top:90px; width:576px; height:300px; --fig-h: 300px; gap: 10px;">
 
+<div class="fig-row" style="height: 300px;">
+<img src="./images/img_054.png" alt="img_054.png" style="max-width: 576px;">
+
+</div>
+
+</div>
 ---
 
 
 # Réseaux récurrents - RNNs
+
+<div class="fig-col" style="--text-w: 300px;">
 
 <div class="dense-list">
 
@@ -1199,29 +1324,44 @@ layout: default
 - Ex. Sujet de la phrase
 </div>
 
-<div class="img-grid">
-<img src="./images/img_055.png" alt="img_055.png">
-<img src="./images/img_056.png" alt="img_056.png">
-<img src="./images/img_057.png" alt="img_057.png">
-<img src="./images/img_058.png" alt="img_058.png">
+</div>
+
+<div class="fig-band grid" style="right:40px; top:90px; width:576px; height:434px; --fig-h: 434px; gap: 10px;">
+
+<div class="fig-row" style="height: 116px;">
+<img src="./images/img_055.png" alt="img_055.png" style="max-width: 576px;">
+
+</div>
+
+<div class="fig-row" style="height: 159px;">
+<img src="./images/img_056.png" alt="img_056.png" style="max-width: 576px;">
+
+</div>
+
+<div class="fig-row" style="height: 139px;">
+<img src="./images/img_057.png" alt="img_057.png" style="max-width: 283px;">
+<img src="./images/img_058.png" alt="img_058.png" style="max-width: 283px;">
+
+</div>
+
 </div>
 
 <style scoped>
 /* 24 puces puis SEPT images empilees en flux vertical : la diapo montait a
    1794 px, soit trois canvas. `dense-list` ne condensait rien (classe heritee
-   du port Marp, definie depuis dans styles/index.css) ; les images passent en
-   grille de 4 colonnes sur deux rangees a budget fixe. */
+   du port Marp, definie depuis dans styles/index.css) : le texte garde sa
+   densite propre ; les quatre figures passent en bande absolue
+   `.fig-band grid` (contrat figure, lot 3), en trois rangees. */
 :deep(ul) { font-size: 0.64em; }
 :deep(li) { margin: 0; line-height: 1.08; }
-:deep(.img-grid) { height: 80px !important; grid-template-columns: repeat(4, 1fr) !important; }
 :deep(.slidev-layout) { padding-top: 22px; padding-bottom: 14px; }
 </style>
-
-
 ---
 
 
 # Réseaux récurrents - portes et variantes
+
+<div class="fig-col" style="--text-w: 300px;">
 
 <div class="dense-list">
 
@@ -1238,21 +1378,31 @@ layout: default
 - But= tirer profit du futur
 </div>
 
-<div class="img-grid">
-<img src="./images/img_059.png" alt="img_059.png">
-<img src="./images/img_060.png" alt="img_060.png">
-<img src="./images/img_061.png" alt="img_061.png">
+</div>
+
+<div class="fig-band grid" style="right:40px; top:90px; width:576px; height:434px; --fig-h: 434px; gap: 10px;">
+
+<div class="fig-row" style="height: 134px;">
+<img src="./images/img_059.png" alt="img_059.png" style="max-width: 576px;">
+
+</div>
+
+<div class="fig-row" style="height: 290px;">
+<img src="./images/img_060.png" alt="img_060.png" style="max-width: 283px;">
+<img src="./images/img_061.png" alt="img_061.png" style="max-width: 283px;">
+
+</div>
+
 </div>
 
 <style scoped>
 /* Suite de la diapo precedente, scindee : 24 puces et SEPT images ne
-   tenaient pas dans un canvas de 552 px (mesure 1794 px avant correction). */
+   tenaient pas dans un canvas de 552 px (mesure 1794 px avant correction).
+   Les trois figures passent en bande absolue `.fig-band grid` (contrat
+   figure, lot 3), en deux rangees. */
 :deep(ul) { font-size: 0.8em; }
 :deep(li) { margin: 0; line-height: 1.18; }
-:deep(.img-grid) { height: 150px !important; grid-template-columns: repeat(4, 1fr) !important; }
 </style>
-
-
 ---
 layout: default
 ---
@@ -1266,9 +1416,10 @@ De quelle information a-t-on besoin pour produire **ce mot-ci** ?
 <div v-click="2" class="attn-pair"><section><h2>Encoder la source</h2><LearningFigure file="img_066.png" alt="Chaîne récurrente encodeur-décodeur pour la traduction" /><p>Dans le modèle récurrent de base, un état final doit résumer toute la source.</p></section><section><h2>Relire à chaque sortie</h2><LearningFigure file="img_067.png" alt="Le décodeur reçoit un contexte à chaque pas" /><p>Avec attention, le décodeur reçoit aussi un contexte propre au mot en cours. Il n’est plus limité au seul résumé final.</p></section></div>
 
 <style scoped>
-.attn-pair { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:24px; margin-bottom:10px; }
+.attn-pair { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; margin-bottom:0px; }
 .attn-pair h2, .attn-pair p { margin:3px 0; font-size:16px; line-height:1.2; }
-.attn-pair img { width:auto; max-width:100%; max-height:110px; margin:auto; }
+    .attn-pair p { font-size:15px; line-height:1.15; }
+.attn-pair img { width:auto; max-width:100%; max-height:126px; margin:auto; }
 </style>
 
 ---
@@ -1286,9 +1437,9 @@ layout: default
 
 <style scoped>
 .attn-pair { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:24px; margin-bottom:8px; }
-.attn-pair section { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 43%); column-gap:10px; align-items:center; }
+.attn-pair section { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 55%); column-gap:10px; align-items:center; }
 .attn-pair h2 { grid-column:1 / -1; font-size:17px; margin:3px 0; }
-.attn-pair img { grid-column:2; grid-row:2; width:auto; max-width:100%; max-height:83px; margin:auto; object-fit:contain; }
+.attn-pair img { grid-column:2; grid-row:2; width:auto; max-width:100%; max-height:170px; margin:auto; object-fit:contain; }
 .attn-pair p { grid-column:1; grid-row:2; margin:0; font-size:15px; line-height:1.2; }
 </style>
 
@@ -1300,31 +1451,33 @@ layout: default
 
 
 ---
-layout: two-cols
----
-
 
 # Modèles multimodaux
+
+<div class="fig-col" style="--text-w: 50%;">
+
 
 - **Combiner plusieurs modalités** : texte et image, mais aussi 3D ou audio. Il faut des jeux de données qui fournissent ces combinaisons, par exemple des images légendées.
 - **Un encodeur par modalité** : chacun projette sa modalité dans un espace de plongement commun.
 - **Entraînement** : on rapproche les plongements des paires associées (une image et sa légende) et l'on éloigne les autres ; c'est l'apprentissage contrastif de CLIP.
 - Les encodeurs obtenus sont **réutilisables**, par exemple pour conditionner par du texte un modèle de diffusion (slide suivante).
 
-::right::
+<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-08-Representations-Contrastives-Python.ipynb">DL-08-Representations-Contrastives-Python.ipynb</a> (apprentissage contrastif).</p>
 
-<img src="./images/img_070.png" alt="Images et légendes associées, exemples d'un jeu de données multimodal" style="display:block; margin:24px auto 16px; max-width:96%;">
-<img src="./images/img_071.png" alt="CLIP : encodeurs d'image et de texte, comparaison des plongements, mise à jour" style="display:block; margin:0 auto; max-width:90%;">
+</div>
 
-<p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/DL-08-Representations-Contrastives-Python.ipynb">DL-08-Representations-Contrastives-Python.ipynb</a> (apprentissage contrastif).</p>
+<div class="fig-band stack" style="right:40px; top:90px; width:440px; height:362px; --fig-h: 193px; gap: 16px;">
 
+<img src="./images/img_070.png" alt="Images et légendes associées, exemples d'un jeu de données multimodal" style="--h: 153px;">
+<img src="./images/img_071.png" alt="CLIP : encodeurs d'image et de texte, comparaison des plongements, mise à jour" style="--h: 193px;">
 
+</div>
 ---
-layout: two-cols
----
-
 
 # Modèles de diffusion
+
+<div class="fig-col" style="--text-w: 50%;">
+
 
 - **Diffusion simple**, un modèle bayésien :
   - on ajoute pas à pas un bruit gaussien, $q(x_t \mid x_{t-1}) = \mathcal{N}\big(x_t ; \sqrt{1-\beta_t}\, x_{t-1}, \beta_t I\big)$, selon un calendrier de variance $\beta_t$ ;
@@ -1332,26 +1485,28 @@ layout: two-cols
   - le réseau est un auto-encodeur U-Net à blocs ResNet, avec des blocs d'attention et un encodage positionnel de $t$.
 - **Modèles de diffusion latents** (Stable Diffusion) : un encodeur de texte (CLIP) ; un débruiteur U-Net, avec son ordonnanceur, qui travaille dans un espace latent d'image ; un VAE qui encode vers cet espace et en décode ; le texte conditionne le débruiteur par attention croisée.
 
-::right::
+<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-06c-Modeles-Generatifs-Diffusion-from-scratch-Python.ipynb">DL-06c-Modeles-Generatifs-Diffusion-from-scratch-Python.ipynb</a> (DDPM), <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageProfond/DL-10-Modeles-Generatifs-Diffusion-SOTA-Python.ipynb">DL-10-Modeles-Generatifs-Diffusion-SOTA-Python.ipynb</a>.</p>
 
-<img src="./images/img_072.png" alt="Chaîne de diffusion : bruitage q et débruitage appris p" style="display:block; margin:16px auto 12px; max-width:96%;">
-<img src="./images/img_073.png" alt="Stable Diffusion : encodeur de texte, créateur d'information d'image, décodeur" style="display:block; margin:0 auto 12px; max-width:86%;">
-<img src="./images/img_074.png" alt="Diffusion latente : espace latent, U-Net débruiteur, conditionnement par attention croisée" style="display:block; margin:0 auto; max-width:62%;">
+</div>
 
-<p class="notebook-reference">Références : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.6c-Modeles-Generatifs-Diffusion-from-scratch.ipynb">3.6c-Modeles-Generatifs-Diffusion-from-scratch.ipynb</a> (DDPM), <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/03-Deep-Learning/3.10-Modeles-Generatifs-Diffusion-SOTA.ipynb">3.10-Modeles-Generatifs-Diffusion-SOTA.ipynb</a>.</p>
+<div class="fig-band stack" style="right:40px; top:90px; width:440px; height:430px; --fig-h: 168px; gap: 10px;">
+
+<img src="./images/img_072.png" alt="Chaîne de diffusion : bruitage q et débruitage appris p" style="--h: 74px;">
+<img src="./images/img_073.png" alt="Stable Diffusion : encodeur de texte, créateur d'information d'image, décodeur" style="--h: 168px;">
+<img src="./images/img_074.png" alt="Diffusion latente : espace latent, U-Net débruiteur, conditionnement par attention croisée" style="--h: 168px;">
+
+</div>
 
 <style scoped>
 :deep(ul) { font-size: 0.86em; }
 :deep(ul ul) { font-size: 1em; }
 </style>
-
-
----
-layout: two-cols
 ---
 
 
 # Réseaux de neurones de graphes
+
+<div class="fig-col" style="--text-w: 540px;">
 
 - **Graphe** $G = (V, E)$ : le GNN opère sur sa structure, par exemple pour classer les nœuds ($\mathbf{x}_v \to t_v$).
 - Chaque nœud $v$ porte des caractéristiques $\mathbf{x}_v$ et un **plongement** $\mathbf{h}_v$, calculé en agrégeant ses voisins. L'agrégation itérée est une contraction : elle converge vers un point fixe (théorème de Banach). La sortie $\mathbf{o}_v$ dépend de $\mathbf{h}_v$ et de $\mathbf{x}_v$ ; la perte s'optimise par descente de gradient.
@@ -1361,8 +1516,6 @@ layout: two-cols
   - **GraphSAGE** : DeepWalk ne s'adapte pas aux nœuds nouveaux, d'où l'agrégation du voisinage (moyenne, max-pooling).
 - **Bibliothèques** : PyTorch Geometric, Deep Graph Library, tf_geometric.
 
-::right::
-
 <div class="gnn-formulas">
 
 $$\mathbf{h}_v = f\big(\mathbf{x}_v, \mathbf{x}_{co[v]}, \mathbf{h}_{ne[v]}, \mathbf{x}_{ne[v]}\big) \qquad \mathbf{o}_v = g(\mathbf{h}_v, \mathbf{x}_v)$$
@@ -1371,22 +1524,30 @@ $$\mathbf{H}^{t+1} = F(\mathbf{H}^t, \mathbf{X}) \qquad \mathit{loss} = \sum_{i=
 
 </div>
 
-<div class="gnn-row">
-<img src="./images/img_083.png" alt="Passage de messages : chaque nœud agrège les messages de ses voisins">
-<img src="./images/img_081.png" alt="Pseudocode de GraphSAGE : agrégation puis concaténation, couche par couche">
 </div>
-<img src="./images/img_080.png" alt="Plongements de nœuds appris, projetés en deux dimensions" style="display:block; margin:6px auto 0; max-width:80%;">
+
+<div class="fig-band grid" style="right:40px; top:90px; width:336px; height:397px; --fig-h: 397px; gap: 10px;">
+
+<div class="fig-row" style="height: 329px;">
+<img src="./images/img_083.png" alt="Passage de messages : chaque nœud agrège les messages de ses voisins" style="max-width: 295px;">
+
+</div>
+
+<div class="fig-row" style="height: 58px;">
+<img src="./images/img_081.png" alt="Pseudocode de GraphSAGE : agrégation puis concaténation, couche par couche" style="max-width: 163px;">
+
+<img src="./images/img_080.png" alt="Plongements de nœuds appris, projetés en deux dimensions" style="max-width: 163px;">
+
+</div>
+
+</div>
 
 <style scoped>
 :deep(ul) { font-size: 0.86em; }
 :deep(ul ul) { font-size: 1em; }
 :deep(.gnn-formulas) { font-size: 0.74em; margin-top: 6px; }
 :deep(.gnn-formulas p) { margin: 2px 0; }
-:deep(.gnn-row) { display: flex; justify-content: center; align-items: center; gap: 10px; }
-:deep(.gnn-row img) { width: 46%; max-height: 150px; object-fit: contain; }
 </style>
-
-
 ---
 
 
@@ -1510,11 +1671,11 @@ layout: two-cols-header
 
 
 ---
-layout: two-cols
----
-
 
 # K plus proches voisins
+
+<div class="fig-col" style="--text-w: 50%;">
+
 
 - **Données bruitées** : on généralise aux $k$ plus proches voisins. On cherche les $k$ exemples d'entraînement les plus proches de $Y$, et l'on prédit sa classe par vote majoritaire, ou mieux, par un vote pondéré par la distance.
 - **Choisir $k$** : impair, pour éviter les égalités ; trop petit, le modèle surapprend ; trop grand, il sous-apprend.
@@ -1522,16 +1683,18 @@ layout: two-cols
 - **Vitesse** : les arbres k-d accélèrent la recherche, jusqu'à la dimension 10 environ avec des milliers d'exemples, ou 20 avec des millions. Au-delà, le hachage sensible à la localité (LSH) projette les données au hasard.
 - **Régression par les $k$ plus proches voisins** : relier deux voisins ne suffit pas ; on fait mieux en moyennant ou en régressant sur $k$ voisins, et mieux encore en pondérant les voisins par un noyau, idée reprise par les SVM.
 
-::right::
+</div>
 
-<img src="./images/img_085.png" alt="Quatre régressions non paramétriques : relier les points, moyenne et régression sur k voisins, régression pondérée localement" style="display:block; margin:24px auto 12px; max-width:78%;">
-<img src="./images/img_084.png" alt="Noyau quadratique de pondération des voisins" style="display:block; margin:0 auto; max-width:58%;">
+<div class="fig-band stack" style="right:40px; top:90px; width:440px; height:430px; --fig-h: 253px; gap: 16px;">
+
+<img src="./images/img_085.png" alt="Quatre régressions non paramétriques : relier les points, moyenne et régression sur k voisins, régression pondérée localement" style="--h: 253px;">
+<img src="./images/img_084.png" alt="Noyau quadratique de pondération des voisins" style="--h: 161px;">
+
+</div>
 
 <style scoped>
 :deep(ul), :deep(ol) { font-size: 0.84em; }
 </style>
-
-
 ---
 
 
@@ -1652,7 +1815,10 @@ $$y_i(w \cdot x_i + b) \geq 1 \quad \forall i$$
 
 <!-- SVM : hyperplan optimal, vecteurs supports sur la marge maximale -->
 
-<img src="./images/img_086.png" alt="Astuce du noyau : données non séparables projetées en surface de décision" style="display:block; margin:6px auto 0; max-width:100%;" width="470">
+<img src="./images/kernel_trick_ours.png" alt="Le kernel trick mesuré sur les demi-lunes : à gauche le SVM à noyau linéaire (frontière droite, accuracy 0,850), à droite le SVM à noyau RBF (frontière courbe, accuracy 0,897, vecteurs supports entourés en vert)" style="display:block; margin:4px auto 0; max-width:100%;" width="400">
+
+<p class="notebook-reference">Mesuré dans <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb">MLC-07-Modeles-Non-Parametriques-Python.ipynb</a> (noyau linéaire contre RBF).</p>
+<!-- provenance : sortie de la cellule index 7 de MyIA.AI.Notebooks/ML/DataScienceWithAgents/02-ML-Cours/MLC-07-Modeles-Non-Parametriques-Python.ipynb (execution_count 4), sha256 1573e27fb08e480c31dd559fd23b0f0f0713d9513646c190863cd91dbb1c1c9a ; remplace img_086.png -->
 </div>
 ---
 
@@ -1759,11 +1925,11 @@ layout: two-cols-header
 .fol73 ul > li { line-height: 1.20; margin: 0.05em 0; }
 </style>
 ---
-layout: two-cols
----
-
 
 # Exploration à moindre engagement
+
+<div class="fig-col" style="--text-w: 50%;">
+
 
 - **Principe d'élimination**, incrémental : on part de la disjonction des hypothèses $h_1 \lor h_2 \lor \dots \lor h_n$ et l'on **élimine** les mauvais candidats ; ce qui reste forme l'**espace des versions**.
 - **Problème : sa taille.** L'espace étant partiellement ordonné, on n'en garde que les deux bornes : $S$, la plus spécifique, et $G$, la plus générale.
@@ -1771,17 +1937,19 @@ layout: two-cols
 - **Limites** : le bruit fait s'effondrer l'espace (plus aucune hypothèse) ; avec des disjonctions illimitées, la cardinalité explose. On restreint donc les disjonctions, par exemple par une hiérarchie de généralisation :
   $\mathit{WaitEstimate}(x, 30\text{–}60) \lor \mathit{WaitEstimate}(x, {>}60) \Leftrightarrow \mathit{LongWait}(x)$.
 
-::right::
+</div>
 
-<img src="./images/img_089.png" alt="Espace des versions : bornes S et G, exemples positifs et négatifs" style="display:block; margin:24px auto 14px; max-width:62%;">
-<img src="./images/img_088.png" alt="Pseudocode VERSION-SPACE-LEARNING et VERSION-SPACE-UPDATE" style="display:block; margin:0 auto; max-width:96%;">
+<div class="fig-band stack" style="right:40px; top:90px; width:440px; height:395px; --fig-h: 201px; gap: 16px;">
+
+<img src="./images/img_089.png" alt="Espace des versions : bornes S et G, exemples positifs et négatifs" style="--h: 201px;">
+<img src="./images/img_088.png" alt="Pseudocode VERSION-SPACE-LEARNING et VERSION-SPACE-UPDATE" style="--h: 178px;">
+
+</div>
 
 <style scoped>
 :deep(ul), :deep(ol) { font-size: 0.86em; }
 :deep(li .katex) { font-size: 1em; }
 </style>
-
-
 ---
 
 
@@ -1801,11 +1969,11 @@ layout: two-cols
 
 
 ---
-layout: two-cols
----
-
 
 # Apprentissage par explication (EBL)
+
+<div class="fig-col" style="--text-w: 50%;">
+
 
 - **Principe** : $\text{Hypothèse} \land \text{Descriptions} \models \text{Classifications}$, et $\text{Contexte} \models \text{Hypothèse}$. Extraire des règles de l'observation va plus loin que la mémoïsation. Exemples : $\text{Inconnue}(u) \Rightarrow \text{Dérivée}(u^2, u) = 2u$ ; simplifier $1 \times (0 + X)$.
 - **Extraire une règle générale d'un exemple** :
@@ -1816,19 +1984,21 @@ layout: two-cols
 - **Efficacité** : élaguer les branches donne des règles plus générales. Mais chaque règle ajoutée augmente le facteur de branchement $b$ : les gains doivent compenser. Le critère est l'**opérationnalité** de chaque sous-but : $\text{Primitive}$ est opérationnel, $\text{Simplifier}(x+z, w)$ ne l'est pas. C'est un compromis avec la généralité, qui s'évalue mathématiquement (difficile) ou empiriquement (plus simple).
 - EBL vise l'efficacité d'une base de connaissances, comme la mémoïsation ; il suppose une distribution stationnaire, comme le cadre PAC.
 
-::right::
+</div>
 
-<img src="./images/img_090.png" alt="Règles de réécriture pour la simplification arithmétique" style="display:block; margin:14px auto 8px; max-width:92%;">
-<img src="./images/img_091.png" alt="Arbre de preuve et arbre généralisé pour Simplify" style="display:block; margin:0 auto 8px; max-width:62%;">
-<img src="./images/img_092.png" alt="Règle extraite : ArithmeticUnknown(z) implique Simplify(1 × (0 + z), z)" style="display:block; margin:0 auto; max-width:88%;">
+<div class="fig-band stack" style="right:40px; top:90px; width:440px; height:430px; --fig-h: 226px; gap: 10px;">
+
+<img src="./images/img_090.png" alt="Règles de réécriture pour la simplification arithmétique" style="--h: 155px;">
+<img src="./images/img_091.png" alt="Arbre de preuve et arbre généralisé pour Simplify" style="--h: 226px;">
+<img src="./images/img_092.png" alt="Règle extraite : ArithmeticUnknown(z) implique Simplify(1 × (0 + z), z)" style="--h: 29px;">
+
+</div>
 
 <style scoped>
 :deep(ul), :deep(ol) { font-size: 0.78em; }
 :deep(li .katex) { font-size: 1em; }
 :deep(li ol) { font-size: 1em; }
 </style>
-
-
 ---
 layout: two-cols
 ---
@@ -2339,11 +2509,11 @@ layout: section
 
 
 ---
-layout: two-cols
----
-
 
 # Apprentissage par renforcement
+
+<div class="fig-col" style="--text-w: 55%;">
+
 
 <div class="dense-list">
 
@@ -2356,14 +2526,16 @@ layout: two-cols
 
 </div>
 
-::right::
-
-<img src="./images/img_100.png" alt="Boucle agent-environnement : action, état, récompense" style="display:block; margin:8px auto 10px; max-width:82%;">
-<img src="./images/img_101.png" alt="MDP à états et transitions probabilistes" style="display:block; margin:0 auto; max-width:62%;">
-
 <p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb">RL-01-Premiers-Pas-Stable-Baselines3-Python.ipynb</a>.</p>
 
+</div>
 
+<div class="fig-band stack" style="right:40px; top:90px; width:400px; height:430px; --fig-h: 208px; gap: 16px;">
+
+<img src="./images/img_100.png" alt="Boucle agent-environnement : action, état, récompense" style="--h: 206px;">
+<img src="./images/img_101.png" alt="MDP à états et transitions probabilistes" style="--h: 208px;">
+
+</div>
 ---
 layout: two-cols-header
 ---
@@ -2441,6 +2613,9 @@ $$U^\pi(s) = R(s) + \gamma \sum_{s'} P(s' \mid s, \pi(s))\, U^\pi(s')$$
 
 
 # Apprentissage des différences temporelles
+
+<div class="fig-col" style="--text-w: 320px;">
+
 <div class="dense-list">
 
 - TDL
@@ -2458,23 +2633,33 @@ $$U^\pi(s) = R(s) + \gamma \sum_{s'} P(s' \mid s, \pi(s))\, U^\pi(s')$$
 - Borner le nombre d’ajustements
 - Heuristique pour prioriser les ajustements :  « prioritized sweeping » / balayage hierachisé
 
-<div class="img-grid">
-<img src="./images/img_105.png" alt="img_105.png">
-<img src="./images/img_106.png" alt="img_106.png">
-</div>
-
 <p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb">RL-05-MDP-Programmation-Dynamique-Q-Learning-Python.ipynb</a> (MDP, ADP, TD, Q-learning).</p>
 
+</div>
+
+</div>
+
+<div class="fig-band grid" style="right:40px; top:90px; width:556px; height:293px; --fig-h: 293px; gap: 10px;">
+
+<div class="fig-row" style="height: 258px;">
+<img src="./images/img_105.png" alt="img_105.png" style="max-width: 538px;">
+
+</div>
+
+<div class="fig-row" style="height: 25px;">
+<img src="./images/img_106.png" alt="img_106.png" style="max-width: 283px;">
+
+</div>
 
 </div>
 
 <style scoped>
 /* #24171 (point 3) : cette diapo sortait de 162 px sous le canvas 980x552
-   (mesure scan_slidev_composition, 2026-11-11, deck 06). La grille gardait
-   le budget fixe de 300 px du theme alors que ses deux figures
-   n'occupaient qu'une rangee de 118 px. Hauteur auto + liste resserree. */
-:deep(.img-grid) { height: auto !important; }
-:deep(.dense-list ul) { font-size: 0.80em; }
+   (mesure scan_slidev_composition, 2026-11-11, deck 06). Les figures sont
+   desormais posees en bande absolue (`.fig-band grid`) -- la grille
+   `.img-grid` a largeur fixe est retiree -- et la liste dense se resserre
+   pour leur laisser la place. */
+:deep(.dense-list ul) { font-size: 0.72em; }
 </style>
 ---
 layout: two-cols
@@ -2630,11 +2815,11 @@ $$\nabla_\theta \rho(\theta) \approx \frac{1}{N} \sum_{j=1}^{N} \frac{\big(\nabl
 
 
 ---
-layout: two-cols
----
 
 
 # Applications
+
+<div class="fig-col" style="--text-w: 400px;">
 
 <div class="dense-list">
 
@@ -2646,21 +2831,28 @@ layout: two-cols
 
 </div>
 
-::right::
-
-<div class="img-grid apps-grid">
-<img src="./images/img_127.png" alt="Atari : deux écrans de jeu appris à partir des pixels">
-<img src="./images/img_124.png" alt="Chariot et bâton : le pendule inversé">
-<img src="./images/img_125.png" alt="Chaîne de trading supervisée : de l'analyse des données au trading réel">
-<img src="./images/img_126.png" alt="Chaîne de trading par renforcement : entraînement en simulation puis trading réel">
 </div>
 
-<style scoped>
-:deep(.apps-grid) { height: auto !important; margin-top: 30px; }
-:deep(.apps-grid img) { width: 46% !important; max-height: 150px !important; }
-</style>
+<div class="fig-band grid" style="right:40px; top:90px; width:476px; height:430px; --fig-h: 430px; gap: 10px;">
 
+<div class="fig-row" style="height: 186px;">
+<img src="./images/img_127.png" alt="Atari : deux écrans de jeu appris à partir des pixels" style="max-width: 233px;">
 
+<img src="./images/img_124.png" alt="Chariot et bâton : le pendule inversé" style="max-width: 233px;">
+
+</div>
+
+<div class="fig-row" style="height: 86px;">
+<img src="./images/img_125.png" alt="Chaîne de trading supervisée : de l'analyse des données au trading réel" style="max-width: 476px;">
+
+</div>
+
+<div class="fig-row" style="height: 138px;">
+<img src="./images/img_126.png" alt="Chaîne de trading par renforcement : entraînement en simulation puis trading réel" style="max-width: 476px;">
+
+</div>
+
+</div>
 ---
 layout: dense
 ---
@@ -2734,7 +2926,11 @@ Le réseau reçoit l’état $s$ (par exemple, une pile d’images Atari) et pr�
    bornee, liste resserree : deux rangees au lieu de trois. */
 :deep(.img-grid) { height: auto !important; }
 :deep(.img-grid.cols3 img) { width: 23%; max-height: 60px; }
-:deep(ul) { font-size: 0.76em; line-height: 1.18; }
+    /* les deux diagrammes (1er et 3e) passent a 150 px de hauteur et 30 % de largeur */
+    :deep(.img-grid.cols3 img:nth-child(1)),
+    :deep(.img-grid.cols3 img:nth-child(3)) { width: 30%; max-height: 150px; }
+:deep(ul) { font-size: 0.76em; line-height: 1.18; column-count: 2; column-gap: 28px; }
+    :deep(li) { break-inside: avoid; }
 </style>
 
 <p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-13-Curiosite-RND-Python.ipynb">RL-13-Curiosite-RND-Python.ipynb</a> (exploration et curiosité).</p>
@@ -2743,13 +2939,26 @@ Le réseau reçoit l’état $s$ (par exemple, une pile d’images Atari) et pr�
 ---
 
 
-<img src="./images/img_136.png" alt="Fiche récapitulative AlphaGo Zero : self-play, réseau, MCTS" style="display:block; margin:0 auto; height:450px; width:auto;">
 
+
+
+<div class="fig-band" style="left:0px; right:0px; top:0px; height:552px; --fig-h: 552px;">
+
+<!-- Fiche plein cadre : cette diapo n'a ni titre ni texte, la bande couvre
+     tout le canvas (980x552) pour que la fiche recapitulative AlphaGo Zero
+     reste lisible. Choix declare -- exception au principe "le titre reste en
+     pleine largeur" du contrat figure. -->
+
+<img src="./images/img_136.png" alt="Fiche récapitulative AlphaGo Zero : self-play, réseau, MCTS">
+
+</div>
 
 ---
 
 
 # Minimisation de regret hypothétique
+
+<div class="fig-col" style="--text-w: 300px;">
 
 <div class="dense-list">
 
@@ -2773,26 +2982,36 @@ Le réseau reçoit l’état $s$ (par exemple, une pile d’images Atari) et pr�
 - → = DL utilisé pour subgame solving
 </div>
 
-<div class="img-grid onerow">
-<img src="./images/img_137.gif" alt="img_137.gif">
-<img src="./images/img_138.png" alt="img_138.png">
-<img src="./images/img_139.png" alt="img_139.png">
-<img src="./images/img_140.png" alt="img_140.png">
-</div>
 
 <p class="notebook-reference">Référence : <a href="https://github.com/jsboige/CoursIA/blob/main/MyIA.AI.Notebooks/ML/ApprentissageParRenforcement/RL-04-Bandits-Manchots-Python.ipynb">RL-04-Bandits-Manchots-Python.ipynb</a> (bandits et regret).</p>
+
+</div>
+
+<div class="fig-band grid" style="right:40px; top:90px; width:576px; height:434px; --fig-h: 434px; gap: 10px;">
+
+<div class="fig-row" style="height: 247px;">
+<img src="./images/img_137.gif" alt="img_137.gif" style="max-width: 283px;">
+<img src="./images/img_138.png" alt="img_138.png" style="max-width: 283px;">
+
+</div>
+
+<div class="fig-row" style="height: 177px;">
+<img src="./images/img_139.png" alt="img_139.png" style="max-width: 283px;">
+<img src="./images/img_140.png" alt="img_140.png" style="max-width: 283px;">
+
+</div>
+
+</div>
 
 <style scoped>
 /* #24171 (point 3) : cette diapo sortait de 262 px sous le canvas 980x552
    (mesure scan_slidev_composition, 2026-11-11, deck 06). La grille des
    quatre figures gardait le budget fixe de 300 px du theme alors que ses
-   figures tiennent sur une rangee de 90 px. Hauteur auto + liste resserree. */
-:deep(.img-grid) { height: auto !important; }
-:deep(.img-grid.onerow img) { max-height: 70px; }
+   figures tiennent sur une rangee de 90 px : le texte garde sa liste
+   resserree, les quatre figures passent en bande absolue `.fig-band grid`
+   (contrat figure, lot 3), en deux rangees. */
 :deep(.dense-list ul) { font-size: 0.72em; }
 </style>
-
-
 ---
 
 

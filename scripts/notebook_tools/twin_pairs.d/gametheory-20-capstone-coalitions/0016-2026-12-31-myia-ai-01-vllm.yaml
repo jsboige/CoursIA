@@ -1,0 +1,19 @@
+date: '2026-12-31'
+by: myia-ai-01:vllm
+python_sha: 0b9aa48960ca3b03237ca5c2037e434b721828e7
+csharp_sha: c58bc8063c96178482d49e08813d0c928623441b
+content_python_sha: e19255b1c4938f8af3af9288b1e7a4c0ebc4d2c06b14536ea4c54d3c4bc0519d
+content_csharp_sha: a1aef632bf64e7f2585a49483cb35d2ab46847b2a5f2053a0293d7a5ae1c398c
+rust_sha: 9ddf1a8c877a7af956d30aa515c60706bfcc9698
+content_rust_sha: d6957501a37d85d2e3f479ceefab0e1ebb6050778d8e9900a29e847d4d91436f
+reason: 'auto:nav_filter v2 — insertion canonique added-final-pointer+extended-nav-bar
+  de [GameTheory-15g-Capstone-Coalitions-Rust.ipynb] dans le jumeau Python MyIA.AI.Notebooks/GameTheory/GameTheory-15g-Capstone-Coalitions-Python.ipynb
+  (libellé « Version Rust, version Rust », cellules 0,20) ; comparée exactement au
+  jumeau du commit parent (blob 66894deda963, contenu identique au content_python_sha
+  attesté 799fcd0a62d3 — hors métadonnées de premier niveau, à canonicalisation près
+  ; blob attesté 43017b924893 relu, contenu vérifié égal au content_python_sha) /
+  contenu 799fcd0a62d3 (attestation scripts/notebook_tools/twin_pairs.d/gametheory-20-capstone-coalitions/0015-2026-12-25-myia-ai-01-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

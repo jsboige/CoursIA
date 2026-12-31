@@ -7,6 +7,7 @@
   bridge_verdict: SOTA-OK
   bridge_verdict_reason: "Le JTMS et ses instruments sont une implémentation pédagogique BCL en C#. Les étiquettes et justifications sont versées dans le véritable UnifiedAnalysisState du dépôt via Python.NET."
   known_differences:
+    - "2026-12-29 (myia-ai-01:2025-Epita-Intelligence-Symbolique, PR #35565) : la meme puce Markdown ajoutee a la lecture du contrefactuel des cotes Python et Rust (cellule 16) -- « leur seule justification » vaut pour un reseau ecrit a la main, pas pour un reseau extrait d'un texte. Le port C# ne porte pas le contrefactuel (difference deja declaree le 2026-12-08), il n'a donc rien a recevoir. Aucun code ni sortie touche."
     - "Le C# énumère et affiche les noms dans un ordre déterministe. La cascade, Tarjan, l'application argumentative et les trois exercices suivent les cas du Python."
     - "Le calcul d'étiquetage est présenté dans son domaine de validité positif, avec un avertissement sur les cycles à conditions OUT. Le code ne démarre ni service ni JVM."
     - "2026-12-08 (myia-ai-01:CoursIA-2, #31158) : le Python range désormais les croyances dans l'ORDRE CANONIQUE (trié) — l'itération d'un `set` suivait le seed de hachage du processus, donc l'ordre des clés renvoyées par `label()` n'était pas reproductible. Les deux côtés versent alors les trois croyances du témoin dans le même ordre (`X_is_true`, `decide_X`, `expert_claims_X`) : l'ordre du port C# (SortedSet ordinal) et celui de la source Python coïncident."

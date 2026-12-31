@@ -1,0 +1,10 @@
+date: '2026-12-31'
+by: myia-ai-01:vllm
+python_sha: 177ade482c3b03b215189a4fb48822e4c9717214
+content_python_sha: 3aa5c337314fb4c266909ef853a590f0dfe6ffede346669605a55779e0a3ec4a
+rust_sha: b9047c63a1cdd35c7af0d94bd5b0cf56a2857511
+content_rust_sha: 84c274e154e461fd8f32ab67b9bc97566cd6b2a8321521786cf1bc5f11f35896
+reason: 'page Python reexecutee entiere apres la revue du 31/12 03:36Z : sortie de
+  la cellule 5 = l''image approuvee a baca3f6ba2 (arc vert S(D) present, 538 px),
+  cellule 15 re-executee ; jumeau Rust inchange'
+audit_kind: manual

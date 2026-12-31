@@ -1015,6 +1015,40 @@ class TestNoyauGsplat310(unittest.TestCase):
             self.assertIn("cible non canonique", table)
 
 
+class TestNoyauPy310Gpu(unittest.TestCase):
+    """#31802 : `py310-gpu` etait un NOYAU HORS TABLE, comme `gsplat310`
+    (#31805) et `dia-tts` (#31009). Le carnet `ML/Vision/4.6c` qui le porte
+    tombait en « A TRANCHER - noyau hors table » : le suffixe `-Python` ne se
+    decidiait pas. Le kernelspec mesure dans l'arbre :
+    `{"display_name": "Py310-Gpu", "language": "py310-gpu",
+    "name": "py310-gpu"}`."""
+
+    def test_le_noyau_py310_gpu_est_reconnu(self):
+        self.assertEqual(rn.kernel_to_suffix("py310-gpu"), "python")
+        self.assertEqual(rn.kernel_to_suffix("PY310-GPU"), "python")
+
+    def test_la_cible_canonique_est_determinee(self):
+        # Le prefixe `CV` vient de la table explicite de l'issue, jamais de
+        # l'organe : on mesure ici que le SUFFIXE se decide et que la cible
+        # complete satisfait la grammaire.
+        self.assertEqual(
+            rn.canonical_target("CV-06c-Detection-Dazzle-Garment-StyleTransfer.ipynb",
+                                "python", pad_ordinal=True),
+            "CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb")
+        self.assertIsNone(
+            rn.target_violation(
+                "CV-06c-Detection-Dazzle-Garment-StyleTransfer-Python.ipynb"))
+
+    def test_propose_ne_tombe_pas_en_noyau_hors_table(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _write_nb(repo, "MyIA.AI.Notebooks/ML/Vision/"
+                            "4.6c-Detection-Dazzle-Garment-StyleTransfer.ipynb",
+                      _nb([_md("Base.")], kernelspec="py310-gpu"))
+            table = rn.propose("MyIA.AI.Notebooks/ML/Vision", repo)
+            self.assertNotIn("noyau hors table", table)
+
+
 class TestCodeCellNeverRewritten(unittest.TestCase):
     """Defaut 6 : une reference dans une CELLULE DE CODE avait ete reecrite,
     forgeant une source que plus personne n'a executee (C.2). Invariant I2 :
@@ -2947,6 +2981,111 @@ class TestIndexedStemShortForms(unittest.TestCase):
                 self.assertEqual(rn.rebase_helper(apply=True, repo=repo), 0)
             self.assertIn(f"a voir : {self.NEW_I.rsplit('/', 1)[-1]}",
                           p.read_text(encoding="utf-8"))
+
+
+class TestDependencyManifestHorsRenommage(unittest.TestCase):
+    """#34971 : le manifeste de dependances et ses projections sont un fichier
+    GENERE a partir de l'arbre entier, et appartiennent a leur regeneration
+    planifiee (`.github/workflows/catalog-cron.yml`), comme
+    `COURSE_CATALOG.generated*` appartient au catalogue. Une PR de renommage les
+    prend dans la version de `main` : l'organe ne les reecrit pas, et sa sortie
+    le dit en une ligne."""
+
+    #: Liste litterale, independante de la constante de l'organe : le test doit
+    #: echouer sur le code d'avant (ou l'organe reecrivait bien ces quatre
+    #: fichiers), pas seulement sur l'absence de la constante.
+    FICHIERS = (
+        "docs/curriculum/manifeste-dependances.json",
+        "docs/curriculum/manifeste-dependances.md",
+        "docker-configurations/notebook-runner/requirements-learning.txt",
+        "docker-configurations/notebook-runner/requirements-learning.lock.txt",
+    )
+
+    def _quatre_generes(self, repo: Path) -> None:
+        _write(repo, "docs/curriculum/manifeste-dependances.json",
+               json.dumps({"needs": {"gpu_notebooks": [OLD]}}) + "\n")
+        _write(repo, "docs/curriculum/manifeste-dependances.md",
+               f"| carnet |\n| {OLD} |\n")
+        _write(repo, "docker-configurations/notebook-runner/requirements-learning.txt",
+               f"# emis depuis {OLD}\n")
+        _write(repo, "docker-configurations/notebook-runner/requirements-learning.lock.txt",
+               f"# {OLD} sha256 : 0\n")
+
+    def test_les_quatre_fichiers_generes_sont_laisses_de_cote(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _init_repo(repo)
+            self._quatre_generes(repo)
+            _write(repo, "MyIA.AI.Notebooks/S/README.md", f"Voir [{OLD}]({OLD}).\n")
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "generes")
+
+            plan = rn.scan_referents(_forms(), repo)
+            self.assertIn("MyIA.AI.Notebooks/S/README.md", plan.rewrites)
+            for rel in self.FICHIERS:
+                self.assertNotIn(rel, plan.rewrites)
+
+    def test_renommage_applique_laisse_les_quatre_fichiers_octet_pour_octet(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _init_repo(repo)
+            self._quatre_generes(repo)
+            _write(repo, "MyIA.AI.Notebooks/S/README.md", f"Voir [{OLD}]({OLD}).\n")
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "generes")
+            avant = {rel: (repo / rel).read_bytes() for rel in self.FICHIERS}
+            tsv = Path(str(repo) + ".table.tsv")
+            tsv.write_text(f"{OLD}\t{NEW}\n", encoding="utf-8")
+
+            cwd = os.getcwd()
+            os.chdir(repo)
+            try:
+                with mock.patch.object(rn, "run_organs", return_value=0):
+                    rc = rn.main(["--mapping", str(tsv), "--apply",
+                                  "--lane", "essai-34971"])
+            finally:
+                os.chdir(cwd)
+            self.assertEqual(rc, 0)
+            for rel in self.FICHIERS:
+                self.assertEqual((repo / rel).read_bytes(), avant[rel], rel)
+            c2 = _git(repo, "diff", "--name-status", "HEAD~1", "HEAD")
+            self.assertIn("M\tMyIA.AI.Notebooks/S/README.md", c2)
+            for rel in self.FICHIERS:
+                self.assertNotIn(rel, c2)
+
+    def test_la_sortie_dit_en_une_ligne_que_les_generes_sont_hors_renommage(self):
+        with mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+            rn.report(rn.Plan(), [])
+        lignes = [l for l in out.getvalue().splitlines() if "hors renommage" in l]
+        self.assertEqual(len(lignes), 1)
+        for rel in self.FICHIERS:
+            self.assertIn(rel, lignes[0])
+
+    def test_rebase_helper_ne_reecrit_pas_le_manifeste(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = Path(td)
+            _init_repo(repo)
+            _write_nb(repo, NEW, _nb([_md("Base.")]))
+            _write(repo, rn.LEDGER_RELPATH,
+                   "ancien\tnouveau\tdate\tlane\n"
+                   f"{OLD}\t{NEW}\t2026-12-30\ttest\n")
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "apres le renommage")
+            base = _git(repo, "rev-parse", "HEAD").strip()
+            _write(repo, "docs/curriculum/manifeste-dependances.json",
+                   json.dumps({"needs": {"gpu_notebooks": [OLD]}}) + "\n")
+            _write(repo, "docs/notes.md", f"a voir : {OLD}\n")
+            _git(repo, "add", "-A")
+            _git(repo, "commit", "-qm", "branche : manifeste regenere et ligne ajoutee")
+            _git(repo, "update-ref", "refs/remotes/origin/main", base)
+            manifeste = (repo / "docs/curriculum/manifeste-dependances.json").read_bytes()
+
+            with mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+                self.assertEqual(rn.rebase_helper(apply=True, repo=repo), 0)
+            self.assertEqual(
+                (repo / "docs/curriculum/manifeste-dependances.json").read_bytes(),
+                manifeste)
+            self.assertIn("docs/notes.md", out.getvalue())
 
 
 if __name__ == "__main__":

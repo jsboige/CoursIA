@@ -1,0 +1,11 @@
+date: '2026-12-28'
+by: myia-po-2026:CoursIA-2
+python_sha: 469fe2463692e18e6626e00c182543622b08964e
+csharp_sha: 93fc2d9ddbde164b2ecafa7d291351081dff8bc5
+content_python_sha: ea656f92bb91e54a83a24e0d2f61a5db8adf132a15f542e01f21940b48ed1305
+content_csharp_sha: e9491977864e1f44253076e9b1a20a98b0c61d30bda33fc5d25a6b0e24459f29
+rust_sha: 7dfef2bf0bbab8d406a58b986c3798ad13b5af38
+content_rust_sha: f842730af45b5e245d3b2305ecfe38f581c2f517eeacca72ca5ec4cc3abd909a
+reason: 'Re-attestation : le jumeau C# a bouge sur main (0d7c2cad2c5, #34890) apres
+  l''attestation 0050 ; blob reseelle a la tete courante apres fusion de main'
+audit_kind: manual

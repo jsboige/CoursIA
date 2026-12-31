@@ -2,6 +2,8 @@
 # Use one of: garde (reason), decoupe (PR reference), fusion (PR reference), etoffe (PR reference).
 # Décisions de conservation de #29164, étape 3 (commentaire 7288069003).
 verdicts:
+  MyIA.AI.Notebooks/SciencesCalcul/Physique/Echelles/Echelles-09-Horizons-Cosmologiques-Python.ipynb:
+    etoffe: "PR #35652 — §4 âge à z=0,1,2,10, interprétations §3/§4, blocs de fin H3."
   MyIA.AI.Notebooks/GameTheory/GameTheory-04h-Routing-PriceOfAnarchy-Lean.ipynb:
     garde: "Compagnon de preuve Lean au périmètre borné."
   MyIA.AI.Notebooks/GameTheory/GameTheory-05b-Lean-Minimax-Lean.ipynb:
@@ -18,7 +20,7 @@ verdicts:
     garde: "Carnet numéroté complet pour le format de la série, avec exercices et sorties interprétées."
   MyIA.AI.Notebooks/SciencesCalcul/Informatique/SignalProcessing/SignalProcessing-03-Quantification-Python.ipynb:
     garde: "Carnet numéroté complet pour le format de la série, avec exercices et sorties interprétées."
-  MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/Lab2-RFP-Analysis.ipynb:
+  MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab2-RFP-Analysis/AgD-02-RFP-Analysis-Python.ipynb:
     garde: "Laboratoire inscrit dans une progression de quatre travaux pratiques."
   MyIA.AI.Notebooks/ML/AgentsDonnees/Day2-Document-Agents/Labs/Lab3-CV-Screening/AgD-03-CV-Screening-Python.ipynb:
     garde: "Laboratoire inscrit dans une progression de quatre travaux pratiques."
@@ -34,7 +36,7 @@ verdicts:
     garde: "QuantBook d’un projet Cloud distinct, mesures rapportées et trois exercices."
   MyIA.AI.Notebooks/QuantConnect/Python/QC-Py-Cloud-14-DualMomentum-Python.ipynb:
     garde: "QuantBook d’un projet Cloud distinct, mesures rapportées et trois exercices."
-  MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/GOL-11-Vie-dans-la-vie-Python.ipynb:
+  MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/GOL-11-Vie-dans-la-vie-Python.ipynb:
     garde: "Carnet numéroté complet pour le format de la série, avec exercices et sorties interprétées."
   MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/LINEAR-02-Applications-Lineaires-Lean.ipynb:
     garde: "Compagnon de preuve Lean au périmètre borné."

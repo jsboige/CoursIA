@@ -63,6 +63,30 @@ pas entrer dans la comparaison, son protocole different la fait refuser) :
         ict/results/humor_llm_chain_20299_4b.json \\
         ict/results/humor_llm_chain_20299_35b_a3b.json --markdown
 
+**La garde de non-ecrasement (#35334).** Le rapport des paliers
+``ict/results/humor_llm_chain_scales_20299.md`` est **tenu a la main** : il
+porte une lecture redactee (la section « Variante de graine », comparee au
+rejeu de graine du palier 0.8B) que cet organe ne sait pas produire, et le
+regenerer effacerait de la prose commitee. Le fichier porte donc la
+sentinelle ``SENTINELLE_TENU_A_LA_MAIN`` en tete, et l'organe **refuse de
+l'ecraser** -- il dit le chemin et le nombre de lignes qui auraient disparu,
+et sort en code 3 sans rien ecrire.
+
+C'est pourquoi le rapport se regenere **par l'organe**, qui ecrit le fichier
+lui-meme :
+
+    python -m ict.humor_scales \\
+        ict/results/humor_llm_chain_20299_0p8b.json \\
+        ict/results/humor_llm_chain_20299_2b.json \\
+        ict/results/humor_llm_chain_20299_4b.json \\
+        ict/results/humor_llm_chain_20299_35b_a3b.json \\
+        --markdown-fichier ict/results/humor_llm_chain_scales_20299.md
+
+Une redirection shell (``> rapport.md``) **contourne** cette garde : elle
+n'ecrit que sur stdout, l'organe ne voit donc pas la cible. Le garde vaut
+pour le chemin d'ecriture de l'organe ; la redirection reste un geste
+manuel, dont l'effet est mesurable (des lignes de prose perduees).
+
 Le mode ``--stabilite`` mesure, pour un **meme** palier, l'ecart entre deux
 runs de meme protocole : c'est la largeur de la mesure, et elle se lit avant
 de lire un nombre. Il refuse tout ce qui n'est pas comparable (modele
@@ -79,6 +103,7 @@ mesure est celui du service -- pas celui d'un tirage :
 from __future__ import annotations
 
 import argparse
+import difflib
 import json
 import math
 import re
@@ -90,6 +115,16 @@ from typing import Any, Mapping, Sequence
 #: Champs de protocole qui doivent etre identiques entre paliers : sans cela,
 #: la comparaison porte sur deux experiences differentes.
 PROTOCOL_FIELDS = ("seed", "prompt_version", "temperature", "top_p", "max_tokens")
+
+#: Champs de **regime de chargement** : ce que le service a fait du modele
+#: (moteur, organe, dtype, quantification, device). Le protocole controle
+#: ci-dessus ne les couvre pas -- comparer deux paliers ne dit rien de leur
+#: regime -- et les artefacts anterieurs ne les portent pas dans leur trace.
+#: Constat du 28/12/2026 (lane myia-ai-01:CoursIA-2) : les paliers 0.8B / 4B /
+#: 35B-A3B ont ete mesures contre un endpoint vLLM, le palier 2B contre
+#: `scripts/serve_local_chat.py` (transformers, bfloat16), sur quatre sessions
+#: de service distinctes (ports 5003 / 5004 / 5005 / 5002).
+SERVING_FIELDS = ("engine", "organ", "dtype", "quantization", "device")
 
 #: Au-dela de cette part du label modal, le modele ne discrimine plus.
 DEGENERATE_SHARE = 0.8
@@ -116,6 +151,20 @@ CONTROL_SUFFIX = ":p2 vs reference"
 #: **stabilite** entre deux runs ait un sens : la seule graine peut differer.
 #: Un ecart sur l'un de ces champs rendrait l'ecart mesure inexpliquable.
 CHAMPS_STABILITE = ("prompt_version", "temperature", "top_p", "max_tokens")
+
+#: Sentinelle de la **garde de non-ecrasement** (#35334). Un rapport qui porte
+#: ce **jeton** est **tenu a la main** : il porte une lecture redactee que
+#: l'organe ne sait pas produire (la section « Variante de graine » du
+#: rapport des paliers), donc le regenerer effacerait de la prose commitee.
+#: L'organe refuse alors de l'ecrire et dit ce qui aurait disparu. Le jeton
+#: est cherche dans tout le fichier : la declaration peut le porter dans un
+#: commentaire (invisible au rendu) suivi de l'explication, en tete de page.
+SENTINELLE_TENU_A_LA_MAIN = "ICT:MAIN-PARTE-MAINS"
+
+#: Code de sortie du refus d'ecrasement : distinct du refus de comparaison
+#: (2) et de l'absence d'artefact (1), pour qu'un appelant sache que rien
+#: n'a ete ecrit et que le rapport est intact.
+CODE_REFUS_ECRASEMENT = 3
 
 
 class ProtocolMismatch(RuntimeError):
@@ -304,6 +353,11 @@ def palier(artifact: Mapping[str, Any]) -> dict:
     # doit le dire au lieu de l'appeler « servi » (#31142).
     provenance = "servie" if servis else "non etablie"
 
+    # Regime de chargement : lu, pas exige. Un artefact anterieur ne le
+    # porte pas -- l'absence se dit, elle ne se cache pas.
+    regime = trace.get("serving") or {}
+    regime_connu = any(regime.get(champ) for champ in SERVING_FIELDS)
+
     return {
         "model": demandes,
         "served_models": servis,
@@ -312,6 +366,8 @@ def palier(artifact: Mapping[str, Any]) -> dict:
         "provenance_coherente": (not servis) or (demandes in servis),
         "base_url": trace.get("base_url"),
         "protocole": {champ: trace.get(champ) for champ in PROTOCOL_FIELDS},
+        "serving": {champ: regime.get(champ) for champ in SERVING_FIELDS},
+        "serving_connu": regime_connu,
         "n_items": measures.get("n_items"),
         "n_records": measures.get("n_records"),
         "kappa_vs_reference": (vs_ref or {}).get("kappa"),
@@ -445,10 +501,17 @@ def comparer(artifacts: Sequence[tuple[str, Mapping[str, Any]]]) -> dict:
         "tete": tete_etiquette,
         "tete_model": tete["model"],
         "paliers": lignes,
+        "regimes": {
+            ligne["etiquette"]: _resume_serving(ligne) for ligne in lignes
+        },
         "regles": {
             "aggregation_inter_tailles": "aucune -- la sortie ne porte que des lignes par palier",
             "comparaison_de_protocole": "refus si graine, version de prompt, temperature, "
             "top_p ou budget de tokens different",
+            "regime_de_chargement": "le regime (moteur, dtype, quantification, device) "
+            "n'est ni controle ni enregistre dans les artefacts anterieurs : il est "
+            "affiche par palier, et la comparaison porte sur des experiences qui "
+            "peuvent differer sur ce point -- c'est au lecteur d'en tenir compte",
             "appariement": "refus si les ensembles d'items different",
             "palier_absent": "un rung sans artefact mesure sort dans non_atteints "
             "avec sa raison, jamais un zero",
@@ -1011,6 +1074,21 @@ def markdown_variabilite(rapport: Mapping[str, Any]) -> str:
     return "\n".join(lignes) + "\n"
 
 
+def _resume_serving(palier: Mapping[str, Any]) -> str:
+    """Resume lisible du regime de chargement d'un palier.
+
+    Un artefact anterieur a l'echelle ne porte pas ce regime : le resume
+    dit alors "non enregistre" plutot que de laisser croire a une egalite.
+    """
+    regime = palier.get("serving") or {}
+    morceaux = [
+        f"{champ}={regime[champ]}"
+        for champ in SERVING_FIELDS
+        if regime.get(champ)
+    ]
+    return " / ".join(morceaux) if morceaux else "non enregistre"
+
+
 def markdown(rapport: Mapping[str, Any]) -> str:
     """Rend le rapport en markdown (tableau par palier, sans agregation)."""
     lignes = ["# Chaine humour ICT-35 : comparaison inter-tailles (#20299)", ""]
@@ -1018,6 +1096,14 @@ def markdown(rapport: Mapping[str, Any]) -> str:
     lignes.append("- protocole identique a chaque palier : meme graine, meme version de prompt, "
                   "meme temperature, meme `top_p`, meme budget de tokens, meme ensemble d'items")
     lignes.append("- aucune moyenne entre paliers : chaque ligne est un palier")
+    lignes.append(
+        "- **regime de chargement : hors protocole controle** -- le protocole compare "
+        "graine, prompt, temperature, `top_p`, budget et ensemble d'items ; le "
+        "regime (moteur, dtype, quantification, device) n'est ni refuse ni enregistre "
+        "dans les artefacts anterieurs : il est affiche par palier dans la section "
+        "'Regime de chargement', et deux paliers peuvent differer sur ce point sans "
+        "que la comparaison le signale"
+    )
     lignes.append(
         "- **une seule graine par palier** dans le tableau (graine "
         f"{rapport['paliers'][0]['protocole'].get('seed')}) : la variante de graine "
@@ -1064,6 +1150,10 @@ def markdown(rapport: Mapping[str, Any]) -> str:
             + ("" if pal.get("served_model") else " -- liste servie absente, la taille se lit au modele demande")
             + ")"
         )
+        lignes.append(
+            f"- regime de chargement : {_resume_serving(pal)}"
+            + ("" if pal.get("serving_connu") else " (la trace de cet artefact ne le porte pas)")
+        )
         exact = pal.get("banc_exact") or {}
         if exact.get("p_exact") is not None:
             lignes.append(
@@ -1074,6 +1164,23 @@ def markdown(rapport: Mapping[str, Any]) -> str:
         else:
             lignes.append("- queue exacte du kappa (banc) : — (matrice de confusion absente)")
         lignes.append("")
+    lignes.append("## Regime de chargement")
+    lignes.append("")
+    lignes.append(
+        "Ce que le service a fait du modele n'est ni refuse par l'organe ni "
+        "enregistre dans les artefacts anterieurs : la comparaison porte donc sur "
+        "des experiences qui peuvent differer sur ce point. Un palier sans "
+        "regime enregistre le dit ; deux paliers de regime different ne sont pas "
+        "pour autant des experiences identiques."
+    )
+    lignes.append("")
+    lignes.append("| palier | modele | regime de chargement |")
+    lignes.append("|---|---|---|")
+    for pal in rapport["paliers"]:
+        lignes.append(
+            f"| {pal['etiquette']} | `{pal.get('model')}` | {_resume_serving(pal)} |"
+        )
+    lignes.append("")
     lignes.append("## Couverture de l'echelle (#20299)")
     lignes.append("")
     lignes.append(
@@ -1099,6 +1206,50 @@ def markdown(rapport: Mapping[str, Any]) -> str:
     return "\n".join(lignes) + "\n"
 
 
+def porte_la_sentinelle(contenu: str) -> bool:
+    """Le contenu porte-t-il la sentinelle de rapport **tenu a la main** ?"""
+    return SENTINELLE_TENU_A_LA_MAIN in contenu
+
+
+def lignes_disparues(ancien: str, nouveau: str) -> int:
+    """Nombre de lignes de l'ancien contenu que le nouveau ne contient plus.
+
+    C'est la mesure de ce qu'une regeneration **effacerait** : le diff unifie
+    compte les lignes retirees (presentes avant, absentes apres).
+    """
+    diff = difflib.unified_diff(
+        ancien.splitlines(), nouveau.splitlines(), lineterm=""
+    )
+    return sum(
+        1 for ligne in diff if ligne.startswith("-") and not ligne.startswith("---")
+    )
+
+
+def ecrire_markdown(chemin: str | Path, texte: str) -> int:
+    """Ecrit le rapport, ou refuse d'ecraser un rapport tenu a la main (#35334).
+
+    Renvoie 0 quand le fichier est ecrit, ``CODE_REFUS_ECRASEMENT`` quand la
+    sentinelle est presente : dans ce cas **rien n'est ecrit**, et le refus
+    nomme le chemin et le nombre de lignes qui auraient disparu. La lecture
+    se fait en UTF-8 et l'ecriture en LF, comme les fichiers commites.
+    """
+    cible = Path(chemin)
+    if cible.is_file():
+        ancien = cible.read_text(encoding="utf-8")
+        if porte_la_sentinelle(ancien):
+            perdues = lignes_disparues(ancien, texte)
+            print(
+                f"REFUS : {cible} est tenu a la main (sentinelle "
+                f"{SENTINELLE_TENU_A_LA_MAIN}) ; {perdues} ligne(s) "
+                "auraient disparu. Rien n'a ete ecrit.",
+                file=sys.stderr,
+            )
+            return CODE_REFUS_ECRASEMENT
+    with cible.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(texte)
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -1112,6 +1263,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         "meme population) au lieu de comparer des paliers",
     )
     parser.add_argument("--markdown", action="store_true")
+    parser.add_argument(
+        "--markdown-fichier",
+        metavar="CHEMIN",
+        help="ecrit le markdown dans CHEMIN au lieu de stdout ; refuse "
+        "d'ecraser un rapport tenu a la main (#35334)",
+    )
     parser.add_argument("--json", dest="as_json", action="store_true")
     args = parser.parse_args(argv)
 
@@ -1135,6 +1292,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"REFUS : {exc}", file=sys.stderr)
         return 2
 
+    if args.markdown_fichier:
+        if args.as_json:
+            print(
+                "REFUS : --markdown-fichier et --json sont exclusifs",
+                file=sys.stderr,
+            )
+            return 2
+        return ecrire_markdown(args.markdown_fichier, markdown(rapport))
+
     if args.as_json:
         print(json.dumps(rapport, ensure_ascii=False, indent=1))
     else:
@@ -1156,6 +1322,14 @@ def _main_stabilite(args: argparse.Namespace) -> int:
     except StabilityMismatch as exc:
         print(f"REFUS : {exc}", file=sys.stderr)
         return 2
+    if args.markdown_fichier:
+        if args.as_json:
+            print(
+                "REFUS : --markdown-fichier et --json sont exclusifs",
+                file=sys.stderr,
+            )
+            return 2
+        return ecrire_markdown(args.markdown_fichier, markdown_variabilite(rapport))
     if args.as_json:
         print(json.dumps(rapport, ensure_ascii=False, indent=1))
     else:

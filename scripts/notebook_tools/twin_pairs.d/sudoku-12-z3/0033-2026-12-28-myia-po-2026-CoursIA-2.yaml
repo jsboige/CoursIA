@@ -1,0 +1,9 @@
+date: '2026-12-28'
+by: myia-po-2026:CoursIA-2
+python_sha: 5ca2760bb20933cea1a8c50ba710d40b8914b55d
+csharp_sha: 3e9148360fc7149a380a66bb971ebdf4f700fa2f
+content_python_sha: 4a7aa7c2921a99168acaf5fbb98f997d65dd6ad05a16c611574f7508aa9aa85a
+content_csharp_sha: 0812bd0193e1de4d825f22a1623e5cb07d3a55d8dcb752118358e5b43655c618
+reason: Re-attestation apres liens entrants nav-chain a4fd8510 (cellule 0 markdown
+  du jumeau C#) ; reseelle a la tete courante
+audit_kind: manual

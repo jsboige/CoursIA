@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Tests du service TrueSkill porte par le carnet (Epic #19571, issues #27217 et #35056).
+"""Tests du service TrueSkill porte par le carnet (Epic #19571, issues #27217, #35056 et #35128).
 
 Le service n'a ni module de calcul ni carnet dedie : les formules, le contrat
 REST et la cellule annotee ``# POST /probas/trueskill`` vivent dans
@@ -242,20 +242,63 @@ def test_coeur_vs_reference_trueskill_1v1():
 
 
 def test_coeur_vs_reference_trueskill_2v2():
-    """Equipes 2v2 : mu egale la reference ; sigma n'est pas encore conforme.
+    """Equipes 2v2 : mu ET sigma egaux a la reference independante.
 
-    La repartition de la variance d'equipe au prorata des variances la reduit
-    trop (7.19 contre 7.78 pour la reference) : defaut suivi par #35128. On
-    verifie ici mu contre la reference et le domaine de sigma.
+    La reduction de variance se partage au carre du prorata : le
+    conditionnement gaussien retire a chaque joueur var_i^2 / c^2 * W, soit la
+    part (var_i / var_equipe)^2 de la reduction d'equipe. Une repartition
+    proportionnelle retirerait n fois trop (2 fois a deux joueurs) ; le defaut
+    est suivi par #35128.
     """
     payload = {"games": [{"teams": [["A", "B"], ["C", "D"]], "ranks": [1, 2]}]}
     out = solve_request(payload)
     assert out["status"] == "ok"
     ref = _ref_trueskill_online([((["A", "B"], ["C", "D"]), [1, 2])])
     for name in ("A", "B", "C", "D"):
-        mu_ref, _ = ref[name]
+        mu_ref, sigma_ref = ref[name]
         assert out["data"]["players"][name]["mu"] == pytest.approx(mu_ref, abs=1e-2)
-        assert 0 < out["data"]["players"][name]["sigma"] < DEFAULT_SIGMA
+        assert out["data"]["players"][name]["sigma"] == pytest.approx(sigma_ref, abs=1e-2)
+
+
+def test_coeur_vs_reference_trueskill_1v3():
+    """Un joueur seul contre une equipe de trois : meme repartition au carre.
+
+    Les trois coequipiers ont la meme variance ; une repartition
+    proportionnelle leur retirerait trois fois trop de reduction.
+    """
+    payload = {"games": [{"teams": [["A"], ["B", "C", "D"]], "ranks": [1, 2]}]}
+    out = solve_request(payload)
+    assert out["status"] == "ok"
+    ref = _ref_trueskill_online([((["A"], ["B", "C", "D"]), [1, 2])])
+    for name in ("A", "B", "C", "D"):
+        mu_ref, sigma_ref = ref[name]
+        assert out["data"]["players"][name]["mu"] == pytest.approx(mu_ref, abs=1e-2)
+        assert out["data"]["players"][name]["sigma"] == pytest.approx(sigma_ref, abs=1e-2)
+
+
+def test_coeur_vs_reference_trueskill_equipes_variades():
+    """Sequence avec equipes : la repartition se joue sur des variances inegales.
+
+    A bat B ; puis (A,C) bat (B,D) ; puis D bat (A,B,C). A la deuxieme partie,
+    A et le newcomer C n'ont pas la meme variance : la part au carre n'est donc
+    pas verifiee seulement a niveau egal.
+    """
+    games = [
+        {"teams": [["A"], ["B"]], "ranks": [1, 2]},
+        {"teams": [["A", "C"], ["B", "D"]], "ranks": [1, 2]},
+        {"teams": [["D"], ["A", "B", "C"]], "ranks": [1, 2]},
+    ]
+    out = solve_request({"games": games})
+    assert out["status"] == "ok"
+    ref = _ref_trueskill_online([
+        ((["A"], ["B"]), [1, 2]),
+        ((["A", "C"], ["B", "D"]), [1, 2]),
+        ((["D"], ["A", "B", "C"]), [1, 2]),
+    ])
+    for name in ("A", "B", "C", "D"):
+        mu_ref, sigma_ref = ref[name]
+        assert out["data"]["players"][name]["mu"] == pytest.approx(mu_ref, abs=1e-2)
+        assert out["data"]["players"][name]["sigma"] == pytest.approx(sigma_ref, abs=1e-2)
 
 
 def test_coeur_vs_reference_trueskill_sequence():

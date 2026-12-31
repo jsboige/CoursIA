@@ -698,6 +698,15 @@ class ScriptedRunner:
             return mr.RunResult(self.slot_rc, self.slot_stdout, "")
         if len(c) > 1 and "premerge_combined_check.py" in c[1]:
             return mr.RunResult(self.combined_rc, self.combined_stdout, "")
+        if c[:2] == ["gh", "api"] and "/actions/workflows/" in c[2]:
+            # #25510 (revue ai-01 du 31/12) : le listing des runs du workflow
+            # CI, lu par la sentinelle avant la remontee. Ce double ne
+            # modelise pas les runs : il rend un listing VIDE, donc la
+            # couverture est nulle et l'organe lit les check-runs comme
+            # avant. Les expectations de ces tests restent valides ; le
+            # chemin court a ses propres tests
+            # (`scripts/tests/test_main_red_runs.py`).
+            return mr.RunResult(0, "", "")
         raise AssertionError("commande non scriptee : " + " ".join(c))
 
     def sleep(self, seconds: float) -> None:
@@ -4768,7 +4777,7 @@ def test_combined_operator_rollback_env(tmp_path, monkeypatch):
 # la tete. La couverture de tete suit la meme regle que l'APPROVE (remontee
 # first-parent de merge_dwell).
 
-LEAN_FILE = "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/Conway.lean"
+LEAN_FILE = "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/Conway.lean"
 ATTESTED_SHA = "c0ffee00c0ffee00c0ffee00c0ffee00c0ffee00"
 
 
@@ -4827,10 +4836,10 @@ def test_outillage_lean_sans_attestation_donne_un_skip(tmp_path):
     """``lakefile.*``, ``lean-toolchain`` et ``lake-manifest.json`` sont des
     fichiers Lean : changer la toolchain change ce que le build doit prouver."""
     for path in (
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lakefile.lean",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lakefile.toml",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lean-toolchain",
-        "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lake-manifest.json",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/lakefile.lean",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/lakefile.toml",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/lean-toolchain",
+        "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/lake-manifest.json",
     ):
         runner = ScriptedRunner(views={123: default_view(files=(path,))})
         _, lines, _ = run_organ(tmp_path, runner, extra=("--apply",))
@@ -4909,7 +4918,7 @@ def test_attestation_a_une_tete_anterieure_et_commit_de_contenu_donne_un_skip(tm
 
 BUSYBEAVER = "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean"
 BUSYBEAVER_LAKEFILE = BUSYBEAVER + "/lakefile.lean"
-CONWAY_LAKEFILE = "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/lakefile.lean"
+CONWAY_LAKEFILE = "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/lakefile.lean"
 
 #: Manifeste des lakes declares en CI : `conway` y est, `busybeaver` non.
 CI_LAKES_MANIFEST = {
@@ -4917,9 +4926,9 @@ CI_LAKES_MANIFEST = {
     "lakes": [
         {
             "lake": "conway",
-            "project-path": "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean",
+            "project-path": "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean",
             "paths": [
-                "MyIA.AI.Notebooks/SymbolicAI/Lean/JeuDeLaVie/conway_lean/**.lean",
+                "MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean/**.lean",
             ],
         }
     ],

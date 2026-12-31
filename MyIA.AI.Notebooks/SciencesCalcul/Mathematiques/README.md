@@ -43,33 +43,58 @@ comptées par la baseline CI du lac — et les carnets les lisent dans l'ordre.
 Le capstone qui referme l'ascension, `Lean-11c-Escalier-Algebre-Lineaire-Lean`,
 reste dans la série [SymbolicAI/Lean](../../SymbolicAI/Lean/README.md).
 
+## Sous-série GEODIFF — la géométrie différentielle lue dans l'amont Lean
+
+Ouverte par le Pli 3 de l'EPIC Origami [#18205](https://github.com/jsboige/CoursIA/issues/18205)
+(issue [#35947](https://github.com/jsboige/CoursIA/issues/35947)), la sous-série
+[GEODIFF](GeometrieDifferentielle/README.md) lit deux pièces de la géométrie différentielle dans un
+**amont Lean** — [`qinz1yang/differential-geometry`](https://github.com/qinz1yang/differential-geometry),
+épinglé sur le tag `v0.1.3`, licence Apache-2.0 — et les **mesure** avant de les commenter : la
+mathématique d'abord, le calcul à la main ensuite, un contre-témoin qui doit échouer quand on retire
+une hypothèse, puis l'énoncé formel lu mot à mot et confronté à son manuel. L'amont reste une
+**dépendance** : le lac `differential_lean` ne bouge pas et **aucune source amont n'est recopiée**.
+
+| # | Notebook | Ce qu'on y apprend | Public |
+|---|---|---|---|
+| 01 | [Cohomologie de de Rham — une forme fermée qui n'est pas exacte](GeometrieDifferentielle/GEODIFF-01-Cohomologie-DeRham-Lean-Python.ipynb) | La forme d'angle sur le plan privé de l'origine : fermée, exacte sur le plan fendu, **pas** exacte sur le plan épointé — l'intégrale le long d'un lacet vaut $2\pi$ fois le nombre de tours, mesuré par deux routes indépendantes. Puis l'énoncé amont lu mot à mot : `isClosed`, `isExact`, `exact_closed`, le lemme de Poincaré local, le lemme global sous l'hypothèse de connexité simple, et le complexe de de Rham avec son image réciproque | Licence avancée / Master : intégration, formes différentielles, topologie algébrique. Outil : Python standard |
+| 02 | [Lemme de Morse — la forme quadratique lue au point critique](GeometrieDifferentielle/GEODIFF-02-Lemme-De-Morse-Lean-Python.ipynb) | La hauteur sur un tore debout : quatre points critiques non dégénérés, d'indices $2$, $1$, $0$, $1$ ; le polynôme de Morse et la relation $n_0 - n_1 + n_2 = 0$. Puis une carte **écrite** sur la sphère où la hauteur est exactement $1 - r^2/2$. Puis l'énoncé amont lu mot à mot : `exists_quadratic_chart_of_isLocalMin`, `exists_quadratic_chart_of_isLocalMax`, `morse_lemma`, et l'indice par la signature négative de la hessienne | Licence avancée / Master : matrices symétriques, valeurs propres, coordonnées locales. Outil : Python standard |
+
+Le [témoin Lean](GeometrieDifferentielle/README.md#le-témoin-lean) dit ce qui a été compilé (deux
+builds bornés, les modules amont élaborés, huit `#print axioms` sans `sorryAx`) et ce qui ne l'a
+**pas** été : la fermeture d'imports de la conjecture de Poincaré n'est jamais construite.
+
 ## La carte des théories — ce que contient le dossier, mesuré
 
-Le parcours principal ci-dessus et la sous-série LINEAR ne sont qu'une part du dossier. `Mathematiques` est la destination des sous-séries mathématiques délestées de [SymbolicAI/Lean](../../SymbolicAI/Lean/README.md) (EPIC [#30001](https://github.com/jsboige/CoursIA/issues/30001), délestage [#29533](https://github.com/jsboige/CoursIA/issues/29533)) : **sept sous-séries y ont leur répertoire**, une par sous-dossier. Cinq y sont descendues de `SymbolicAI/Lean` par le délestage #29533 ; `Nombres` y est née pour occuper un palier vide ([#31296](https://github.com/jsboige/CoursIA/issues/31296)) ; `Analyse` y est ouverte pour les parents Python de la série Analyse, écrits directement à destination. Les escaliers par palier — P0 à P3, prérequis, carnets existants placés, paliers vides — sont dans la [carte des théories du hub](../README.md#carte-des-théories) ; cette section donne le compte par répertoire et l'état mesuré de chacun. Les deux mesures datées qui suivent ont été prises sur `main` avant l'ouverture du répertoire `Analyse` de ce dossier : elles comptent encore six sous-séries, et l'`Analyse` qu'elles disent restée sous `SymbolicAI/Lean` y est toujours.
+Le parcours principal ci-dessus, la sous-série LINEAR et la sous-série GEODIFF ne sont qu'une part du dossier. `Mathematiques` est la destination des sous-séries mathématiques délestées de [SymbolicAI/Lean](../../SymbolicAI/Lean/README.md) (EPIC [#30001](https://github.com/jsboige/CoursIA/issues/30001), délestage [#29533](https://github.com/jsboige/CoursIA/issues/29533)) : **huit sous-séries ont leur ligne dans le tableau ci-dessous**, une par sous-dossier. Cinq y sont descendues de `SymbolicAI/Lean` par le délestage #29533 ; `Nombres` y est née pour occuper un palier vide ([#31296](https://github.com/jsboige/CoursIA/issues/31296)) ; `Analyse` y est ouverte pour les parents Python de la série Analyse, écrits directement à destination ; `GeometrieDifferentielle` y est ouverte par le Pli 3 de l'EPIC Origami ([#35947](https://github.com/jsboige/CoursIA/issues/35947)). Les escaliers par palier — P0 à P3, prérequis, carnets existants placés, paliers vides — sont dans la [carte des théories du hub](../README.md#carte-des-théories) ; cette section donne le compte par répertoire et l'état mesuré de chacun.
+
+**Le tableau ci-dessous est incomplet, et la mesure le dit.** L'organe de recensement trouve sur le disque **onze** répertoires de sous-série : à côté des huit lignes ci-dessous, `Serre100`, `Grothendieck` et `Noeuds` en sont trois autres, descendus sans que leur ligne ait été ajoutée ici. L'ouverture de `GeometrieDifferentielle` n'inscrit ici que sa propre ligne et laisse à la lane qui a descendu ces trois-là le soin d'inscrire les leurs — l'écart est signalé, pas comblé.
 
 ### Une théorie par répertoire
 
 | Répertoire | Classe (EPIC #30001) | Titre du README de la sous-série | Carnets |
 |---|---|---|---:|
-| [AlgebreLineaire](AlgebreLineaire/README.md) | théorie | Sous-série LINEAR — l'algèbre linéaire d'Axler en marches Lean | 2 |
-| [Analyse](Analyse/README.md) | théorie | Analyse — le théorème des résidus et les intégrales de contour | 1 |
+| [AlgebreLineaire](AlgebreLineaire/README.md) | théorie | Sous-série LINEAR — l'algèbre linéaire d'Axler en marches Lean | 3 |
+| [Analyse](Analyse/README.md) | théorie | Analyse — le théorème des résidus et les intégrales de contour | 51 |
 | [Galois](Galois/README.md) | théorie | GALOIS — le problème inverse de Galois, M₂₃ refermé | 5 |
-| [Geometry](Geometry/README.md) | théorie | Série Geometry — la preuve automatique en géométrie, de la figure à la preuve | 14 |
-| [Nombres](Nombres/README.md) | théorie | Nombres — la branche élémentaire de la théorie des nombres | 3 |
-| [Langlands](Langlands/README.md) | série hommage — parcours transversal | Langlands — formes modulaires et ponts | 8 |
-| [Riemann200](Riemann200/README.md) | série hommage — parcours transversal | Riemann 200 — Distillations | 20 |
+| [GeometrieDifferentielle](GeometrieDifferentielle/README.md) | théorie | GEODIFF — géométrie différentielle : de Rham et Morse, lus dans l'amont Lean | 2 |
+| [Geometry](Geometry/README.md) | théorie | Série Geometry — la preuve automatique en géométrie, de la figure à la preuve | 17 |
+| [Nombres](Nombres/README.md) | théorie | Nombres — la branche élémentaire de la théorie des nombres | 4 |
+| [Langlands](Langlands/README.md) | série hommage — parcours transversal | Langlands — formes modulaires et ponts | 13 |
+| [Riemann200](Riemann200/README.md) | série hommage — parcours transversal | Riemann 200 — Distillations | 34 |
 
-La colonne « Classe » suit l'EPIC : son chantier 4 nomme Serre100, Riemann200 et Langlands comme séries hommages, destinées à devenir des parcours transverses ; les autres répertoires portent une théorie. La colonne « Titre » recopie la première ligne du README de chaque sous-série. Chaque fichier `.ipynb` directement dans le répertoire compte pour un, jumeaux d'une même leçon compris (Python, C#, Lean, Rust).
+La colonne « Carnets » est le compte mesuré le 2026-12-30 par l'organe ci-dessous ; elle remplace des comptes plus anciens, pris avant la descente de `Analyse`, `Grothendieck`, `Noeuds` et `Serre100`. La colonne « Classe » suit l'EPIC : son chantier 4 nomme Serre100, Riemann200 et Langlands comme séries hommages, destinées à devenir des parcours transverses ; les autres répertoires portent une théorie. La colonne « Titre » recopie la première ligne du README de chaque sous-série. Chaque fichier `.ipynb` directement dans le répertoire compte pour un, jumeaux d'une même leçon compris (Python, C#, Lean, Rust).
 
 ### Mesure d'équilibre des sous-séries
 
-Mesure du 2026-12-22 (UTC) sur `origin/main` = `01e91e77627acff9a33110afb265e2ebe0b1d4fd`, produite par l'organe de recensement [`check_subseries_descent.py`](../../../scripts/notebook_tools/check_subseries_descent.py) (lecture seule) : **55 carnets** — 3 à la racine et **52 dans les six sous-séries**. Sur les six effectifs, la moyenne vaut **8,67**, l'écart-type de population **6,42** et l'étendue **18** (Riemann200 : 20 carnets ; AlgebreLineaire : 2). La racine est hors de cette distribution.
+Mesure du 2026-12-30 (UTC), reproduite à l'identique le 2026-12-31 (UTC), produite par l'organe de recensement [`check_subseries_descent.py`](../../../scripts/notebook_tools/check_subseries_descent.py) (lecture seule) : **250 carnets** — 3 à la racine et **247 dans les onze sous-séries** que l'organe trouve sur le disque. Sur ces onze effectifs, la moyenne vaut **22,45**, l'écart-type de population **22,18** et l'étendue **74** (Serre100 : 76 carnets ; GeometrieDifferentielle : 2). La racine est hors de cette distribution.
 
-Le déséquilibre que l'EPIC #30001 veut corriger n'est donc pas fermé. Riemann200, série hommage, pèse à elle seule 20 des 55 carnets du dossier. Et [Serre100](Serre100/README.md) **manque à la destination** : 35 carnets à la même révision, soit plus que les deux plus grosses sous-séries réunies (Riemann200 et Geometry : 34), et deux issues ouvertes lui sont encore consacrées — [#29835](https://github.com/jsboige/CoursIA/issues/29835) (« Serre100 : partitions et identités de Rogers–Ramanujan formalisées ») et [#29827](https://github.com/jsboige/CoursIA/issues/29827) (« Serre100 : de la borne de Deligne à la formalisation Ramanujan–Petersson »). C'est un **manque nommé**, pas une théorie d'effectif zéro : une série encore absente ne reçoit pas de zéro artificiel dans la mesure ci-dessus. `Analyse` (35 carnets), `Grothendieck` (19) et `Noeuds` (14) restent de même sous `SymbolicAI/Lean`.
+**Cette mesure remplace celle du 2026-12-22** (55 carnets, six sous-séries, moyenne 8,67), qui datait de l'état du dossier avant la descente de `Analyse`, `Grothendieck`, `Noeuds` et `Serre100`. Ses chiffres ne valent plus rien ; ceux de la section suivante sont datés et reproductibles.
+
+Le déséquilibre que l'EPIC #30001 veut corriger n'est donc pas fermé. Serre100 pèse à elle seule 76 des 250 carnets du dossier — environ trois carnets sur dix, plus que les sept plus petites sous-séries réunies — et deux issues ouvertes lui sont encore consacrées — [#29835](https://github.com/jsboige/CoursIA/issues/29835) (« Serre100 : partitions et identités de Rogers–Ramanujan formalisées ») et [#29827](https://github.com/jsboige/CoursIA/issues/29827) (« Serre100 : de la borne de Deligne à la formalisation Ramanujan–Petersson »). À l'autre bout, `GeometrieDifferentielle` entre avec 2 carnets et `AlgebreLineaire` en compte 3 : l'étendue de 74 carnets est la mesure de cet écart.
 
 ### État mesuré de chaque répertoire
 
-Table rendue par l'organe (`--markdown`, sortie verbatim) sur ce README publié, à la même révision. Avant cette carte, `Marche` valait 4 pour AlgebreLineaire et 0 pour les cinq autres, et `marche` figurait dans leurs manques. Une sous-série est dite finie quand aucune dimension ne lui manque : 0 sur 6. Colonnes :
+Table rendue par l'organe (`--markdown`, sortie verbatim) sur ce README publié, à la même révision. Une sous-série est dite finie quand aucune dimension ne lui manque : **0 sur 11**. Colonnes :
 
 - `Marche` : nombre de liens de ce README vers la sous-série ;
 - `Descente` : nombre de carnets de la racine qui lient la sous-série ;
@@ -82,18 +107,23 @@ Table rendue par l'organe (`--markdown`, sortie verbatim) sur ce README publié,
 
 L'organe est **consultatif** : il ne lit que les cellules markdown des carnets.
 
-**MyIA.AI.Notebooks/SciencesCalcul/Mathematiques** — 0/6 sous-series finies
+**MyIA.AI.Notebooks/SciencesCalcul/Mathematiques** — 0/11 sous-series finies
 
 | Sous-serie | Carnets | README | Marche | Descente | Remontee | Capstone | Accretions en racine | Ledger | Traductions | Manques |
 |---|---|---|---|---|---|---|---|---|---|---|
-| AlgebreLineaire | 2 | oui | 5 | 0 | non | non | n/a | 2 | 0 | descente, remontee, capstone |
-| Galois | 5 | oui | 1 | 0 | non | non | n/a | 5 | 0 | descente, remontee, capstone |
-| Geometry | 14 | oui | 1 | 0 | non | non | n/a | 14 | 0 | descente, remontee, capstone |
-| Langlands | 8 | oui | 1 | 0 | non | non | n/a | 7 | 0 | descente, remontee, capstone |
-| Nombres | 3 | oui | 1 | 0 | non | non | n/a | 0 | 0 | descente, remontee, capstone |
-| Riemann200 | 20 | oui | 1 | 0 | non | non (max 1/20) | n/a | 18 | 0 | descente, remontee, capstone |
+| AlgebreLineaire | 3 | oui | 5 | 0 | non | non | n/a | 2 | 0 | descente, remontee, capstone |
+| Analyse | 51 | oui | 1 | 0 | non | non (max 1/51) | n/a | 50 | 0 | descente, remontee, capstone |
+| Galois | 5 | oui | 1 | 0 | non | non (max 1/5) | n/a | 5 | 0 | descente, remontee, capstone |
+| GeometrieDifferentielle | 2 | oui | 5 | 0 | non | non | n/a | 0 | 0 | descente, remontee, capstone |
+| Geometry | 17 | oui | 1 | 0 | non | non | n/a | 14 | 0 | descente, remontee, capstone |
+| Grothendieck | 25 | oui | 0 | 0 | non | non (max 1/25) | n/a | 21 | 0 | marche, descente, remontee, capstone |
+| Langlands | 13 | oui | 1 | 0 | non | non (max 1/13) | n/a | 16 | 1 | descente, remontee, capstone, traductions |
+| Noeuds | 17 | oui | 0 | 0 | non | non | n/a | 14 | 0 | marche, descente, remontee, capstone |
+| Nombres | 4 | oui | 1 | 0 | non | non | n/a | 0 | 0 | descente, remontee, capstone |
+| Riemann200 | 34 | oui | 1 | 0 | non | non (max 2/34) | n/a | 18 | 0 | descente, remontee, capstone |
+| Serre100 | 76 | oui | 0 | 0 | non | non (max 3/76) | n/a | 38 | 2 | marche, descente, remontee, capstone, traductions |
 
-Ce qui reste mesuré après cette carte : aucun carnet de la racine ne descend vers une sous-série (`Descente` = 0), aucun dernier carnet ne remonte vers la racine (`Remontee` = non), et aucun carnet nommé `Capstone` n'en cite une (`Capstone` = non). Ces trois manques se lèvent dans les carnets, pas dans ce README.
+Ce qui reste mesuré après cette carte : aucun carnet de la racine ne descend vers une sous-série (`Descente` = 0), aucun dernier carnet ne remonte vers la racine (`Remontee` = non), et aucun carnet nommé `Capstone` n'en cite une (`Capstone` = non). Ces trois manques se lèvent dans les carnets, pas dans ce README. `Marche` vaut 5 pour `GeometrieDifferentielle` — les cinq liens de ce README vers la sous-série — et 0 pour `Grothendieck`, `Noeuds` et `Serre100`, qui ont bien un répertoire et un README mais aucune ligne dans le tableau « Une théorie par répertoire ».
 
 ### Reproduire la mesure
 
@@ -160,7 +190,7 @@ Les carnets sont livrés **avec leurs sorties**, obtenues par exécution de bout
 
 **Carnet 01, ouvert.** Le carnet ne dit rien du comportement de la dérivée fractionnaire pour une fonction à plusieurs points de branche, ni de la stabilité numérique du pseudo-résidu quand l'ordre $\nu$ devient grand — la dérivée entière que la formule prend alors pour dérivée fractionnaire devient coûteuse, et rien ici ne mesure ce coût.
 
-**Carnet 02, établi.** La vitesse de la série, mesurée point par point : 8,04 chiffres par terme, avant que la précision de travail ne plafonne. Le contre-témoin `float64`, où l'erreur tombe à zéro dès le troisième terme. Le module singulier $k_{58}$ retrouvé par bissection, et $x_{58} = 1/9801$ à cinquante-trois chiffres significatifs. Le plancher de cet écart, mesuré : il vient de l'évaluation de $K'$ près de $m = 1$ — l'arrondi de $1 - k^2$, amplifié par $dK'/dm \approx 1/(2k^2)$ — et non de l'arrondi final de la précision de travail. L'identité $g_{58}^{12} + g_{58}^{-12} = 19602$, et $g_{58}^{12}$ comme petite racine de $u^2 - 19602u + 1 = 0$. La relation de Legendre, le lemme 2.15 et les trois coïncidences arithmétiques, toutes mesurées. La comparaison avec Leibniz, dont l'erreur en $1/N$ demanderait $1{,}5\times10^{16}$ termes pour la précision que Ramanujan atteint en deux.
+**Carnet 02, établi.** La vitesse de la série, mesurée point par point : 8,04 chiffres par terme, avant que la précision de travail ne plafonne. Le contre-témoin `float64`, où l'erreur tombe à zéro dès le troisième terme. Le module singulier $k_{58}$ retrouvé par bissection, et $x_{58} = 1/9801$ à cinquante-trois chiffres significatifs. Le plancher de cet écart, mesuré : il vient de l'évaluation de $K'$ près de $m = 1$ — l'arrondi de $1 - k^2$, amplifié par $dK'/dm \approx 1/(2k^2)$ — et non de l'arrondi final de la précision de travail. L'identité $g_{58}^{12} + g_{58}^{-12} = 19602$, et $g_{58}^{12}$ comme grande racine de $u^2 - 19602u + 1 = 0$. La relation de Legendre, le lemme 2.15 et les trois coïncidences arithmétiques, toutes mesurées. La comparaison avec Leibniz, dont l'erreur en $1/N$ demanderait $1{,}5\times10^{16}$ termes pour la précision que Ramanujan atteint en deux.
 
 **Carnet 02, cité.** L'énoncé de la formule et son attribution à Ramanujan (1914). La définition des valeurs singulières $k_N$, et l'identité $x_{58} = 1/9801$ comme théorème. L'architecture de la preuve : séries hypergéométriques, sommes de réseau de Zucker–Robertson, formule du nombre de classes de Dirichlet. La forme close de $k_{58}$ et l'expression de $g_{58}$ comme produit infini.
 

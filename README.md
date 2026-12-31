@@ -18,7 +18,7 @@ Les notebooks utilisent Python, C# avec .NET Interactive, Rust avec evcxr et Lea
 
 [![Ouvrir dans GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://github.com/codespaces/new?hide_repo_select=true&repo=jsboige%2FCoursIA&ref=main&machine=basicLinux32gb&devcontainer_path=.devcontainer%2Fdevcontainer.json)
 
-Le bouton ci-dessus ouvre un Codespace déjà porteur des **sept noyaux canoniques** du dépôt (`python3`, `global-3.13`, `.net-csharp`, `.net-fsharp`, `.net-powershell`, `lean4`, `rust`) : le [`devcontainer`](.devcontainer/devcontainer.json) utilise l'image d'apprentissage publiée sur GHCR — rien à construire, un carnet Python ou C# s'exécute dès l'ouverture. **Le quota Codespaces consommé est celui de votre compte** : un compte GitHub personnel inclut 120 heures-cœur gratuites par mois (soit 60 heures sur la machine à 2 cœurs demandée par ce bouton) et 15 Go de stockage, puis la facturation s'applique — fermez le Codespace quand vous ne l'utilisez plus. Sans compte ou sans quota, le repli local est une seule commande ([sous-issue 1.3](docker-configurations/notebook-runner/README.md)) :
+Le bouton ci-dessus ouvre un Codespace déjà porteur des noyaux `python3`, `.net-csharp`, `.net-fsharp`, `.net-powershell` et `rust` : le [`devcontainer`](.devcontainer/devcontainer.json) tire l'image Codespaces publiée sur GHCR (`:codespaces`) — rien à construire, un carnet Python ou C# s'exécute dès l'ouverture. **Lean 4 s'installe à la demande**, en une commande : `sh docker-configurations/notebook-runner/coursia_lean_install.sh` (la chaîne Lean pèse 3,1 Gio et ne tient pas sur le disque de la machine gratuite ; l'image du poste local, `:latest`, l'embarque déjà). **Le quota Codespaces consommé est celui de votre compte** : un compte GitHub personnel inclut 120 heures-cœur gratuites par mois (soit 60 heures sur la machine à 2 cœurs demandée par ce bouton) et 15 Go de stockage, puis la facturation s'applique — fermez le Codespace quand vous ne l'utilisez plus. Sans compte ou sans quota, le repli local est une seule commande ([sous-issue 1.3](docker-configurations/notebook-runner/README.md)) :
 
 ```bash
 docker run -p 8888:8888 ghcr.io/jsboige/coursia-learning:latest
@@ -52,6 +52,8 @@ Quatre façons d'entrer dans le dépôt, sans parcourir tout le catalogue :
 Pour exécuter immédiatement, commencer par [Mise en route](#mise-en-route), puis ouvrir le notebook `Setup` ou `Environment` de la série choisie.
 
 Le répertoire [docs/](docs/README.md) rassemble ensuite les références d'infrastructure, de validation et de contribution.
+
+Pour savoir ce que le dépôt a produit, ce qu'il a consommé et comment une tâche va de l'issue à la fusion, lire [Ce que le dépôt a produit, et comment](docs/cadrage/cout-visible-production-jetons.md).
 
 ## Cartographie rapide du dépôt
 
@@ -518,6 +520,7 @@ CoursIA/
     ML/                        Machine Learning (C#, Python)
       ApprentissageSymbolique/ Apprentissage à partir de connaissances (Python, C#, Lean 4)
       ApprentissageParRenforcement/ Apprentissage par renforcement (Python, C#)
+      ApprentissageProfond/ Apprentissage profond (Python, C#, Rust)
     NLP/                       Traitement automatique des langues (Python, C#)
     GenAI/                     IA générative (Python, C#)
       00-GenAI-Environment/ Image/ Audio/ Video/ 3D/ Texte/ SemanticKernel/ AgentFramework/ FineTuning/ PostTraining/
@@ -570,6 +573,8 @@ CoursIA/
 - Docker + GPU (optionnel, pour GenAI avancé)
 
 ### Installation rapide
+
+Utilisez `python3` si la commande `python` n'existe pas.
 
 ```bash
 # 1. Cloner
