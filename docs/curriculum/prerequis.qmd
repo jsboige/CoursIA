@@ -153,7 +153,7 @@ flowchart LR
   click n13 href "../../MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-Linq2Z3/Linq2Z3-20-Theorem-Rewriters-CSharp.html" "Ouvrir le carnet"
 ```
 
-Mesuré à la génération : **33 arêtes** carnet→carnet sur **20 carnets**, 0 référence(s) de prérequis non résolue(s) sur 2666. Chaque flèche se lit « le carnet source est un prérequis du carnet cible » ; le nombre d'arêtes suit la taxonomie, pas un dessin.
+Mesuré à la génération : **33 arêtes** carnet→carnet sur **20 carnets**, 0 référence(s) de prérequis non résolue(s) sur 2933. Chaque flèche se lit « le carnet source est un prérequis du carnet cible » ; le nombre d'arêtes suit la taxonomie, pas un dessin.
 Dans les détails, un nœud **arrondi** est un carnet d'une autre plage, rappelé
 comme entrée : sans lui la plage paraîtrait sans prérequis.
 
@@ -208,6 +208,7 @@ site, et la garde de fraîcheur de la PR compare le reste de la page.
 | SciencesCalcul (`sciencescalcul-mathematiques-geometry`) | 84 / 84 | 14 / 17 | 82 % |
 | SciencesCalcul (`sciencescalcul-mathematiques-langlands`) | 59 / 59 | 8 / 13 | 61 % |
 | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | 27 / 27 | 3 / 4 | 75 % |
+| SciencesCalcul (`sciencescalcul-mathematiques-riemann200`) | 154 / 154 | 35 / 35 | complète |
 | SciencesCalcul (`sciencescalcul-physique`) | 100 / 100 | 18 / 49 | 36 % |
 | SciencesCalcul (`sciencescalcul-physique-constructeur`) | 46 / 46 | 12 / 13 | 92 % |
 | SciencesCalcul (`sciencescalcul-physique-echelles`) | 76 / 76 | 12 / 20 | 60 % |
@@ -223,7 +224,6 @@ site, et la garde de fraîcheur de la PR compare le reste de la page.
 
 
 Notes de mesure : `z3-linq2z3` : 1 carnet(s) cité(s) rangé(s) hors du dossier de la série (`MyIA.AI.Notebooks/SymbolicAI/SMT/Z3-API`), compté(s) à part — le dossier hôte n'entre pas dans l'inventaire.
-
 <!-- COVERAGE-INVENTAIRE-DISQUE:END -->
 
 ## Liens inter-séries
@@ -259,12 +259,13 @@ flowchart LR
     s15["Planners"]
     s16["SciencesCalcul (`sciencescalcul-mathematiques-algebre-lineaire`)"]
     s17["SciencesCalcul (`sciencescalcul-mathematiques-langlands`)"]
-    s18["SciencesCalcul (`sciencescalcul-physique`)"]
-    s19["SciencesCalcul (`sciencescalcul-physique-information-quantique`)"]
-    s20["SciencesCalcul (`sciencescalcul-physique-jauge`)"]
-    s21["SciencesCalcul (`sciencescalcul-physique-constructeur`)"]
-    s18 -.->|"2 prérequis"| s19
-    s18 -.->|"Plan du boost et directions nulles"| s20
+    s18["SciencesCalcul (`sciencescalcul-mathematiques-riemann200`)"]
+    s19["SciencesCalcul (`sciencescalcul-physique`)"]
+    s20["SciencesCalcul (`sciencescalcul-physique-information-quantique`)"]
+    s21["SciencesCalcul (`sciencescalcul-physique-jauge`)"]
+    s22["SciencesCalcul (`sciencescalcul-physique-constructeur`)"]
+    s19 -.->|"2 prérequis"| s20
+    s19 -.->|"Plan du boost et directions nulles"| s21
     s0 ---|"6 notions"| s1
     s0 ---|"4 notions"| s2
     s0 ---|"6 notions"| s3
@@ -290,12 +291,15 @@ flowchart LR
     s2 ---|"Première route, Kummer : la…"| s17
     s8 ---|"Pseudo-reste et pseudo-division"| s11
     s8 ---|"10 notions"| s12
+    s17 ---|"2 notions"| s18
     s17 ---|"2 notions"| s4
+    s14 ---|"L'énoncé de Mathlib lu à la source"| s18
     s14 ---|"Contrôle par témoins indépendants…"| s11
     s14 ---|"Largeur des entiers fixes et…"| s12
-    s18 ---|"2 notions"| s19
-    s21 ---|"2 notions"| s19
-    s21 ---|"Conservation de Noether relue…"| s20
+    s18 ---|"2 notions"| s5
+    s19 ---|"2 notions"| s20
+    s22 ---|"2 notions"| s20
+    s22 ---|"Conservation de Noether relue…"| s21
     s5 ---|"Régler Q et R : couverture et NIS"| s6
     s11 ---|"Ordonnancement d'atelier…"| s12
 ```
@@ -319,7 +323,7 @@ citée dans un carnet d'une autre série.
 |---|---|---|---|---|
 | Recherche en largeur (BFS) | Search | Planners | [Planners-03-State-Space-Python.ipynb](../../MyIA.AI.Notebooks/SymbolicAI/Planners/01-Foundation/Planners-03-State-Space-Python.html) | `cell-10`, `cell-11` |
 
-100 alignement(s) déclaré(s) entre séries :
+105 alignement(s) déclaré(s) entre séries :
 
 | Notion | Série | Notion alignée | Série | Alignement |
 |---|---|---|---|---|
@@ -372,6 +376,11 @@ citée dans un carnet d'une autre série.
 | Contrôle par témoins indépendants et valeur publiée | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | Validation d'une implémentation pédagogique par un moteur de référence | Planners | close |
 | Contrôle par témoins indépendants et valeur publiée | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | Validation d'une implémentation pédagogique par un moteur de référence | Search | close |
 | Largeur des entiers fixes et débordement arithmétique | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | Bit-vectors et débordement arithmétique | Z3-Linq2Z3 | close |
+| Compter N_p par le critère d'Euler | SciencesCalcul (`sciencescalcul-mathematiques-riemann200`) | a_p = p + 1 − #E(𝔽_p) : 11a1 et 37a1 | SciencesCalcul (`sciencescalcul-mathematiques-langlands`) | close |
+| La bande de Hasse \|a_p\| ≤ 2√p | SciencesCalcul (`sciencescalcul-mathematiques-riemann200`) | La borne de Hasse : zéro écart sur les bons premiers | SciencesCalcul (`sciencescalcul-mathematiques-langlands`) | close |
+| L'énoncé de Mathlib lu à la source | SciencesCalcul (`sciencescalcul-mathematiques-riemann200`) | Lire une déclaration Lean ligne à ligne | SciencesCalcul (`sciencescalcul-mathematiques-nombres`) | close |
+| Le problème de Riemann isotherme résolu exactement | SciencesCalcul (`sciencescalcul-mathematiques-riemann200`) | Problème de Riemann et sélection d'entropie | SciencesCalcul (`sciencescalcul-physique-numerique`) | close |
+| Temps de formation du choc t* = −1/min u₀′ | SciencesCalcul (`sciencescalcul-mathematiques-riemann200`) | Caractéristiques et temps de formation d'un choc | SciencesCalcul (`sciencescalcul-physique-numerique`) | close |
 | Simulation BMV : la négativité, de 0,500 à 0,000 | SciencesCalcul (`sciencescalcul-physique-constructeur`) | Critère PPT (transposée partielle) | SciencesCalcul (`sciencescalcul-physique-information-quantique`) | close |
 | Trace partielle : l'état réduit d'un registre | SciencesCalcul (`sciencescalcul-physique-constructeur`) | Décomposition de Schmidt et spectre de l'état réduit | SciencesCalcul (`sciencescalcul-physique-information-quantique`) | close |
 | Conservation de Noether relue comme tâche impossible | SciencesCalcul (`sciencescalcul-physique-constructeur`) | Théorème de Noether | SciencesCalcul (`sciencescalcul-physique-jauge`) | close |
