@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-ai-01:CoursIA
+python_sha: 8e47729b6fc4e1ed17dd903b39c0621b299cbca5
+csharp_sha: cf749fa77f7659df23660535883b9b9b5c2c2fd4
+content_python_sha: b164db31d03bf1588eacdec0c4e5de9d484ba202ba4aaf5bcd48d09f1165ec8f
+content_csharp_sha: 08395794f04a0de58ccc1837ba5715bb3f8c2ca9a4e0f9f4f780d9b57156182d
+rust_sha: faa8fca789d9ca29936717868486c95a1d25f202
+content_rust_sha: 4286f74d3a056527e472eb932212eb395ec56154a32cc3306372c84000b4f82f
+reason: 'Arbre fusionné avec main : libellés de sortie et arrondis déjà attestés,
+  le calcul des trois langages est inchangé.'
+audit_kind: manual

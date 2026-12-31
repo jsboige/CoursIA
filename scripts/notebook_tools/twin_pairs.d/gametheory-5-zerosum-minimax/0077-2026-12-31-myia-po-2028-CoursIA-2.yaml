@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: b3caa0bb429719b3b1fdb99f0cd2c453ef8f4b1e
+csharp_sha: fc7509d783743de505739cd0213443df0af99db8
+content_python_sha: 3ad39492b328f32f3a11233a5b10e622c9aac7502b3c64fbddfebbfd5eed244d
+content_csharp_sha: 6ddfe6a6e055a4360d2980e1215c4be2bdf0692a3943615b7d359ae1c5e14dda
+rust_sha: 62f769856916eed55cdca931bf37a0c72e323bb9
+content_rust_sha: bccef0a4b18240877735259a0c2903bc192522c462e050d32951d0eea064d1e1
+reason: '#30244 fournee residus unitaires : lien de fratrie retargete vers son jumeau
+  C# (markdown seul)'
+audit_kind: manual

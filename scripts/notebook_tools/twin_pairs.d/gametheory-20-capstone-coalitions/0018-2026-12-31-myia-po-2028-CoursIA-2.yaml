@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: 0b9aa48960ca3b03237ca5c2037e434b721828e7
+csharp_sha: de4accd4cb6e3bcd0bc2bd88396071dd767d4164
+content_python_sha: e19255b1c4938f8af3af9288b1e7a4c0ebc4d2c06b14536ea4c54d3c4bc0519d
+content_csharp_sha: b23f95768f39de3318063d413dee5d8dd292da73c2f46fe4e130e79c9d7d4ffa
+rust_sha: 35fec3616492a09f2de0d323c97ab4a923752928
+content_rust_sha: 5b8fcaace1754ecd2f72674dfa57e5102d6bfc7575f8178c53fb9d38ea07df07
+reason: '#30244 tranche GT-15g C# : navigation prev/suivant retargetee vers les jumeaux
+  C# 17 et 16l (markdown seul)'
+audit_kind: manual
