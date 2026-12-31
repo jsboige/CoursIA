@@ -280,6 +280,12 @@ theorem no_selection_of_empty (h : V → NNReal) (s : SearchState V)
   rw [empty] at hm
   simp at hm
 
+/-- Une frontière vide ne permet pas non plus un arrêt sur le but. -/
+theorem no_finish_of_empty (goal : V) (h : V → NNReal) (s t : SearchState V)
+    (empty : s.openEntries = []) (e : SearchEntry V) : ¬ Finish goal h s t e := by
+  intro hf
+  exact no_selection_of_empty h s empty e hf.2.1
+
 /-- Une frontière vide n'autorise aucune transition de recherche. -/
 theorem no_step_of_empty (policy : SearchPolicy) (G : WeightedGraph V)
     (goal : V) (h : V → NNReal) (s t : SearchState V)
