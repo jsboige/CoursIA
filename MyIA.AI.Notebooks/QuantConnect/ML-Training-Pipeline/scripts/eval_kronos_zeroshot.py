@@ -72,9 +72,19 @@ from data_utils import load_data
 
 
 KRONOS_REPO_URL = "https://github.com/shiyu-coder/Kronos.git"
-KRONOS_REPO_DEFAULT = Path(
-    os.environ.get("KRONOS_REPO", "C:/dev/_kronos_src")
+_KRONOS_REPO_MSG = (
+    "KRONOS_REPO n'est pas définie : indiquez le clone de shiyu-coder/Kronos à "
+    "utiliser, ou passer --kronos-repo."
 )
+
+
+def _kronos_repo_default() -> Path:
+    """Clone Kronos par defaut, lu dans KRONOS_REPO (obligatoire)."""
+    brut = os.environ.get("KRONOS_REPO")
+    if not brut:
+        raise RuntimeError(_KRONOS_REPO_MSG)
+    return Path(brut)
+
 
 # Real HuggingFace checkpoints (NeoQuasar mirrors). Kronos-large is not
 # open-source and is intentionally absent.
@@ -150,7 +160,7 @@ def load_kronos_model(
     """
     model_id = KRONOS_MODEL_IDS.get(model_size, KRONOS_MODEL_IDS["base"])
     try:
-        repo = ensure_kronos_repo(kronos_repo or KRONOS_REPO_DEFAULT)
+        repo = ensure_kronos_repo(kronos_repo or _kronos_repo_default())
         repo_str = str(repo.resolve())
         if repo_str not in sys.path:
             sys.path.insert(0, repo_str)
@@ -492,7 +502,8 @@ def main():
                         help="Comma-separated symbols for --mode sweep")
     parser.add_argument("--model-size", default="base", type=str,
                         choices=list(KRONOS_MODEL_IDS.keys()))
-    parser.add_argument("--kronos-repo", default=str(KRONOS_REPO_DEFAULT), type=str)
+    parser.add_argument("--kronos-repo", default=None, type=str,
+                        help="clone du depot Kronos (defaut : KRONOS_REPO)")
     parser.add_argument("--seq-len", default=96, type=int)
     parser.add_argument("--pred-len", default=24, type=int)
     parser.add_argument("--pred-lens", default="24,66,132", type=str,
@@ -523,10 +534,13 @@ def main():
         args.symbol = "SYNTHETIC"
         res = run_multi_seed(args, ohlcv_df=ohlcv_df, symbol="SYNTHETIC")
     else:
-        print(f"Loading Kronos ({args.model_size}) from {args.kronos_repo}...")
+        kronos_brut = args.kronos_repo or os.environ.get("KRONOS_REPO")
+        if not kronos_brut:
+            raise SystemExit(_KRONOS_REPO_MSG)
+        print(f"Loading Kronos ({args.model_size}) from {kronos_brut}...")
         args._model = load_kronos_model(
             args.model_size, device=args.device,
-            kronos_repo=Path(args.kronos_repo),
+            kronos_repo=Path(kronos_brut),
         )
         print(f"  Model: {args._model.model_id} (mock={args._model.is_mock})")
         res = run_sweep(args) if args.mode == "sweep" else run_multi_seed(args)

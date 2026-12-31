@@ -314,9 +314,8 @@ def main(argv: list[str] | None = None) -> int:
                    help="affiche la commande schtasks sans l'executer (install/uninstall)")
     p.add_argument("--run", action="store_true",
                    help="mode interne (invoque par la tache planifiee)")
-    p.add_argument("--repo", type=Path,
-                   default=Path(r"D:\Dev\CoursIA-2"),
-                   help="checkout principal du depot (defaut D:\\Dev\\CoursIA-2)")
+    p.add_argument("--repo", type=Path, default=None,
+                   help="checkout principal du depot (defaut : COURSIA_REPO_DIR)")
     p.add_argument("--time", default="03:17",
                    help="heure quotidienne HH:MM (defaut 03:17, hors heures ouvrables)")
     p.add_argument("--warn-threshold", type=int, default=20, metavar="N",
@@ -336,7 +335,15 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.dry_run and (args.install == args.uninstall or args.status or args.run):
         p.error("--dry-run requiert exactement --install ou --uninstall")
-    repo = args.repo.resolve()
+    repo_brut = args.repo or os.environ.get("COURSIA_REPO_DIR")
+    if not repo_brut and (args.install or args.run):
+        print(
+            "ERREUR : --repo ou COURSIA_REPO_DIR est requis : checkout principal "
+            "du depot a purger.",
+            file=sys.stderr,
+        )
+        return 2
+    repo = Path(repo_brut).resolve() if repo_brut else None
     launcher_dir = args.launcher_dir.resolve() if args.launcher_dir else None
     if args.install:
         return cmd_install(repo, args.time, dry_run=args.dry_run,

@@ -1,7 +1,12 @@
 """Fix SC-9: purge exposed solutions + replace fake outputs."""
 import json
+from pathlib import Path
 
-path = "d:/CoursIA/MyIA.AI.Notebooks/SymbolicAI/SmartContracts/03-Foundry-Testing/SC-9-Foundry-Basics.ipynb"
+# Carnet du depot, designe depuis l'emplacement du script.
+path = (
+    Path(__file__).resolve().parents[2]
+    / "MyIA.AI.Notebooks/SymbolicAI/SmartContracts/03-Foundry-Testing/SC-9-Foundry-Basics.ipynb"
+)
 with open(path, 'r', encoding='utf-8') as f:
     nb = json.load(f)
 

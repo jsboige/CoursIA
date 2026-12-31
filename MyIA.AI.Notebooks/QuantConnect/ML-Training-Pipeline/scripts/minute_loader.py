@@ -34,10 +34,19 @@ import pandas as pd
 
 from intraday_loader import IntradayDataset  # reuse the dataclass contract
 
-DEFAULT_DATA_ROOT = Path(os.environ.get(
-    "TRADING_DATA_ROOT",
-    "G:/Mon Drive/MyIA/Dev/Trading/Data",
-))
+_TRADING_DATA_ROOT_MSG = (
+    "TRADING_DATA_ROOT n'est pas définie : indiquez le dossier des données "
+    "Trading (Bitstamp/Binance)."
+)
+
+
+def _trading_data_root() -> Path:
+    """Racine des donnees Trading, lue dans TRADING_DATA_ROOT (obligatoire)."""
+    brut = os.environ.get("TRADING_DATA_ROOT")
+    if not brut:
+        raise RuntimeError(_TRADING_DATA_ROOT_MSG)
+    return Path(brut)
+
 
 # Window aligned with #1630 / the decisive post-2018 segment (bear-2022 + recovery-2023).
 # The BTC tick source covers 2011-2024; we keep 2018-01 onward by default so the
@@ -71,7 +80,7 @@ def load_bitstamp_btc_minute(
         symbol="BTC-USD", source="bitstamp_minute", df indexed by tz-naive
         DatetimeIndex at `sample_freq`, with a single ``close`` column.
     """
-    p = Path(path) if path else DEFAULT_DATA_ROOT / "bitstampUSD.csv.gz"
+    p = Path(path) if path else _trading_data_root() / "bitstampUSD.csv.gz"
     if not p.exists():
         raise FileNotFoundError(f"Bitstamp BTC tick gz not found at {p}")
     if start is None:

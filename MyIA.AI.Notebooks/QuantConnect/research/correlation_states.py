@@ -459,8 +459,9 @@ def monthly_rebalance_dates(returns: pd.DataFrame) -> list:
 
 if __name__ == "__main__":  # pragma: no cover - usage manuel
     import sys
+    from pathlib import Path
 
-    sys.path.insert(0, "D:/CoursIA-2/MyIA.AI.Notebooks/QuantConnect/research")
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
     from correlation_states import correlation_states, download_prices  # noqa: PLC0415
 
     tickers = ["SPY", "XLB", "XLE", "XLF", "XLI", "XLK", "XLP", "XLU", "XLV", "XLY", "XLRE"]

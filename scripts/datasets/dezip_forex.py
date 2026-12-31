@@ -18,6 +18,7 @@ Usage:
 import argparse
 import io
 import logging
+import os
 import zipfile
 from pathlib import Path
 
@@ -26,7 +27,7 @@ import pandas as pd
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger(__name__)
 
-DEFAULT_FOREX_ZIP = r"G:\Mon Drive\MyIA\Dev\Trading\Data\Forex\forex.zip"
+FOREX_ZIP_RELATIF = ("Forex", "forex.zip")
 DEFAULT_OUTPUT_DIR = "MyIA.AI.Notebooks/QuantConnect/datasets/forex"
 
 
@@ -133,15 +134,30 @@ def extract_resolution(zip_path: str, resolution: str, output_dir: Path) -> list
 
 def main():
     parser = argparse.ArgumentParser(description="Extract FXCM forex data from zip archive")
-    parser.add_argument("--zip-path", default=DEFAULT_FOREX_ZIP, help="Path to forex.zip")
+    parser.add_argument("--zip-path", default=None,
+                        help="Path to forex.zip (defaut : $TRADING_DATA_ROOT/Forex/forex.zip)")
     parser.add_argument("--output-dir", default=DEFAULT_OUTPUT_DIR, help="Output directory")
     parser.add_argument("--list", action="store_true", help="List archive contents")
     parser.add_argument("--extract", choices=["daily", "hourly", "minute", "all"],
                         help="Resolution to extract")
     args = parser.parse_args()
 
+    if not args.list and not args.extract:
+        parser.print_help()
+        return
+
+    zip_path = args.zip_path
+    if not zip_path:
+        racine = os.environ.get("TRADING_DATA_ROOT")
+        if not racine:
+            raise SystemExit(
+                "TRADING_DATA_ROOT n'est pas définie : indiquez le dossier des "
+                "données Trading (contenant Forex/forex.zip), ou passer --zip-path."
+            )
+        zip_path = str(Path(racine).joinpath(*FOREX_ZIP_RELATIF))
+
     if args.list:
-        contents = list_contents(args.zip_path)
+        contents = list_contents(zip_path)
         print(f"\n{'='*60}")
         print(f"Forex Archive Contents")
         print(f"{'='*60}")
@@ -153,16 +169,12 @@ def main():
                 print(f"  {p}: {count} file(s)")
         return
 
-    if not args.extract:
-        parser.print_help()
-        return
-
     resolutions = ["daily", "hourly"] if args.extract == "all" else [args.extract]
     all_written = []
 
     for res in resolutions:
         log.info("=== Extracting %s data ===", res)
-        written = extract_resolution(args.zip_path, res, Path(args.output_dir))
+        written = extract_resolution(zip_path, res, Path(args.output_dir))
         all_written.extend(written)
 
     print(f"\n{'='*60}")

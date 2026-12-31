@@ -35,17 +35,27 @@ import re
 import statistics
 import sys
 import os
+import tempfile
 import time
 from pathlib import Path
 from typing import Any
 
 REPO_RESULTS = Path(__file__).resolve().parent / "results" / "m19_minicpm5_grpo"
 BASELINE_RESULTS = Path(__file__).resolve().parent / "results" / "p15294_accessibility"
-# Racine des artefacts lourds (adapters, sorties) : hors dépôt. Surchargeable par
-# variable d'environnement, car le chemin `D:/Dev/...` code en dur echouait sur
-# les sieges qui n'ont pas de disque D: (le run echouait sur `mkdir` avant meme
-# de produire une mesure) -- defaut inchange pour les sieges qui l'utilisent.
-RUNS_ROOT = Path(os.environ.get("PROBE15099_RUNS_ROOT", "D:/Dev/probe15099_runs"))
+_RUNS_ROOT_MSG = (
+    "PROBE15099_RUNS_ROOT n'est pas définie : indiquez la racine des artefacts "
+    "lourds du harnais (adapters, sorties d'entrainement)."
+)
+
+
+def _runs_root() -> Path:
+    """Racine des artefacts lourds du harnais, hors depot (obligatoire)."""
+    brut = os.environ.get("PROBE15099_RUNS_ROOT")
+    if not brut:
+        raise SystemExit(_RUNS_ROOT_MSG)
+    return Path(brut)
+
+
 DATASET_SNAPSHOT_GLOB = (
     "datasets--BytedTsinghua-SIA--DAPO-Math-17k/snapshots/*/data/dapo-math-17k.parquet"
 )
@@ -846,7 +856,7 @@ def build_trainer(
         task_type="CAUSAL_LM",
     )
     cfg = GRPOConfig(
-        output_dir=str(RUNS_ROOT / f"{model_key}_{dataset_key}_seed{seed}" / "trainer_out"),
+        output_dir=str(_runs_root() / f"{model_key}_{dataset_key}_seed{seed}" / "trainer_out"),
         seed=seed,
         # device_map explicite, jamais "auto". Sous 4-bit SANS
         # llm_int8_enable_fp32_cpu_offload, le chemin d'offload d'accelerate est
@@ -1274,15 +1284,17 @@ def mode_selftest() -> int:
     hub_fails = []
     saved_env = {k: os.environ.get(k) for k in ("HF_HOME", "HF_HUB_CACHE")}
     try:
-        os.environ.pop("HF_HUB_CACHE", None)
-        os.environ["HF_HOME"] = "D:/hf-cache/huggingface"
-        if hf_hub_dir() != Path("D:/hf-cache/huggingface/hub"):
-            hub_fails.append("HF_HOME")
-            print(f"FAIL: hf_hub_dir() avec HF_HOME -> {hf_hub_dir()}")
-        os.environ["HF_HUB_CACHE"] = "D:/hf-cache/huggingface/hub"
-        if hf_hub_dir() != Path("D:/hf-cache/huggingface/hub"):
-            hub_fails.append("HF_HUB_CACHE")
-            print(f"FAIL: hf_hub_dir() avec HF_HUB_CACHE -> {hf_hub_dir()}")
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp) / "huggingface"
+            os.environ.pop("HF_HUB_CACHE", None)
+            os.environ["HF_HOME"] = str(cache)
+            if hf_hub_dir() != cache / "hub":
+                hub_fails.append("HF_HOME")
+                print(f"FAIL: hf_hub_dir() avec HF_HOME -> {hf_hub_dir()}")
+            os.environ["HF_HUB_CACHE"] = str(cache / "hub")
+            if hf_hub_dir() != cache / "hub":
+                hub_fails.append("HF_HUB_CACHE")
+                print(f"FAIL: hf_hub_dir() avec HF_HUB_CACHE -> {hf_hub_dir()}")
     finally:
         for k, v in saved_env.items():
             if v is None:
@@ -1808,7 +1820,7 @@ def mode_run(model_key: str, seed: int, steps: int, smoke: bool = False,
         post = evaluate(trainer, eval_rows, seed, match_fn=ds["match"])
         print(f"[{model_key} seed{seed}] post-eval: {post}")
 
-    run_dir = RUNS_ROOT / f"{model_key}_{dataset_key}_seed{seed}"
+    run_dir = _runs_root() / f"{model_key}_{dataset_key}_seed{seed}"
     adapter_dir = run_dir / "adapter"
     if not aborted:
         # Un run arrete par la garde n'a rien a sauver : l'adapter d'un run qui
@@ -1855,7 +1867,7 @@ def mode_run(model_key: str, seed: int, steps: int, smoke: bool = False,
         "log_history": log_history,
         "wallclock_s": round(time.time() - t0, 1),
     }
-    out_dir = RUNS_ROOT if smoke else (REPO_RESULTS if dataset_key == "dapo"
+    out_dir = _runs_root() if smoke else (REPO_RESULTS if dataset_key == "dapo"
                                        else REPO_RESULTS.parent / f"p15294_{dataset_key}_grpo")
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / f"{model_key}_seed{seed}{'_smoke' if smoke else ''}.json"
@@ -2538,7 +2550,7 @@ def main() -> int:
           f"{MAX_COMPLETION} tokens, micro-batch = {per_device_batch}, "
           f"accumulation = {grad_accum} (batch effectif "
           f"{per_device_batch * grad_accum})")
-    RUNS_ROOT.mkdir(parents=True, exist_ok=True)
+    _runs_root().mkdir(parents=True, exist_ok=True)
     mode_run(args.model, args.seed, steps, smoke=args.mode == "smoke",
              dataset_key=args.dataset,
              no_signal_threshold=args.abort_if_no_signal,

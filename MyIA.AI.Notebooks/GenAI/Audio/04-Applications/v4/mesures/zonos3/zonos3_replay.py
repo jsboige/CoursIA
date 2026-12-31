@@ -14,11 +14,15 @@ import subprocess
 import sys
 from pathlib import Path
 
-BIN = "/home/jesse/zonos3/servers/ggml/build-cuda/zonos3-cli"
-MODEL = "/mnt/d/hf-models/ZONOS3-Mini/gguf/backbone-ptq.gguf"
-RUN = Path("/mnt/d/hf-models/zonos3-run")
-METRICS = RUN / "zonos3-mini-a0c-metrics.json"
 REPLAY = Path("/tmp/replay_chunk01.wav")
+
+
+def _required_path(name: str, purpose: str) -> Path:
+    """Chemin lu dans une variable d'environnement obligatoire."""
+    brut = os.environ.get(name)
+    if not brut:
+        raise SystemExit(f"{name} n'est pas définie : {purpose}.")
+    return Path(brut)
 
 
 def sha256(path: Path) -> str:
@@ -30,7 +34,14 @@ def sha256(path: Path) -> str:
 
 
 def main() -> int:
-    metrics = json.loads(METRICS.read_text(encoding="utf-8"))
+    bin_cli = _required_path("ZONOS3_BIN", "chemin du binaire zonos3-cli")
+    models_root = _required_path(
+        "ZONOS3_MODELS_ROOT",
+        "racine des modeles Zonos3 (ZONOS3-Mini/gguf, zonos3-run)",
+    )
+    model = models_root / "ZONOS3-Mini/gguf/backbone-ptq.gguf"
+    run = models_root / "zonos3-run"
+    metrics = json.loads((run / "zonos3-mini-a0c-metrics.json").read_text(encoding="utf-8"))
     chunk = metrics["per_chunk"][0]
     text = chunk["text"]
     seed = metrics["seed"]
@@ -42,15 +53,15 @@ def main() -> int:
     env["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
     env["CUDA_VISIBLE_DEVICES"] = "2"
     cmd = [
-        BIN, MODEL, "--gpu", "--tts", text, str(REPLAY),
+        str(bin_cli), str(model), "--gpu", "--tts", text, str(REPLAY),
         "--seed", str(seed), "--max", str(max_frames),
-        "--speaker-embedding", str(RUN / "Gaspard_fr_M_1.embedding.npy"),
+        "--speaker-embedding", str(run / "Gaspard_fr_M_1.embedding.npy"),
     ]
     proc = subprocess.run(cmd, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if proc.returncode != 0:
         print("REPLAY_FAILED", proc.stderr[-2000:], file=sys.stderr)
         return 2
-    delivered = RUN / "out" / "zonos3-mini-chunk-01.wav"
+    delivered = run / "out" / "zonos3-mini-chunk-01.wav"
     a, b = sha256(REPLAY), sha256(delivered)
     identical = a == b
     out = {
@@ -64,7 +75,7 @@ def main() -> int:
         "note": "meme commande, meme graine, meme embedding -- WAV rejoue compare au WAV livre",
     }
     print(json.dumps(out, indent=2, ensure_ascii=False))
-    (RUN / "replay-determinisme.json").write_text(
+    (run / "replay-determinisme.json").write_text(
         json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
     return 0 if identical else 3
 

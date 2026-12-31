@@ -7,6 +7,7 @@ pauses, et debit de lecture (caracteres par seconde de signal).
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -17,9 +18,10 @@ THRESH_DB = -45.0
 MIN_RUN_S = 0.3
 SR = 44100
 
+# Chemins relatifs a la racine ZONOS3_MODELS_ROOT (obligatoire, lue dans main()).
 CASES = [
-    ("ZONOS3-Mini (cette mesure)", "/mnt/d/hf-models/zonos3-run/out/A0C-zonos3-mini-chunked.wav", 1642),
-    ("Zonos v0.1 (reference)", "/mnt/d/hf-models/zonos3-run/ref-A0C-zonos-chunked.wav", 1642),
+    ("ZONOS3-Mini (cette mesure)", "zonos3-run/out/A0C-zonos3-mini-chunked.wav", 1642),
+    ("Zonos v0.1 (reference)", "zonos3-run/ref-A0C-zonos-chunked.wav", 1642),
 ]
 
 
@@ -63,8 +65,15 @@ def measure(path: str, chars: int) -> dict:
 
 
 def main() -> int:
+    racine = os.environ.get("ZONOS3_MODELS_ROOT")
+    if not racine:
+        raise SystemExit(
+            "ZONOS3_MODELS_ROOT n'est pas définie : racine des modeles Zonos3 "
+            "(ZONOS3-Mini/gguf, zonos3-run)."
+        )
     results = []
-    for label, path, chars in CASES:
+    for label, rel, chars in CASES:
+        path = str(Path(racine) / rel)
         if not Path(path).exists():
             print(f"{label} : FICHIER ABSENT {path}")
             continue

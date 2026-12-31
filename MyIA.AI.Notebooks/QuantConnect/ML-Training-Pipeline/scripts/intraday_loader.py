@@ -30,10 +30,19 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-DEFAULT_DATA_ROOT = Path(os.environ.get(
-    "TRADING_DATA_ROOT",
-    "G:/Mon Drive/MyIA/Dev/Trading/Data",
-))
+_TRADING_DATA_ROOT_MSG = (
+    "TRADING_DATA_ROOT n'est pas définie : indiquez le dossier des données "
+    "Trading (Bitstamp/Binance)."
+)
+
+
+def _trading_data_root() -> Path:
+    """Racine des donnees Trading, lue dans TRADING_DATA_ROOT (obligatoire)."""
+    brut = os.environ.get("TRADING_DATA_ROOT")
+    if not brut:
+        raise RuntimeError(_TRADING_DATA_ROOT_MSG)
+    return Path(brut)
+
 
 STITCHED_BTC_CSV = (
     Path(__file__).resolve().parents[2] / "datasets" / "crypto" / "BTC_USD_1h_stitched.csv"
@@ -63,7 +72,16 @@ def load_bitstamp_btc(path: Path | str | None = None) -> IntradayDataset:
     Without an explicit `path`, fall back to the Bitstamp rows of the versioned
     stitched dataset when the original CSV is not on this machine.
     """
-    p = Path(path) if path else DEFAULT_DATA_ROOT / "Bitstamp_BTCUSD_1h_2014-20240808.csv"
+    if path:
+        p = Path(path)
+    else:
+        racine = os.environ.get("TRADING_DATA_ROOT")
+        if racine:
+            p = Path(racine) / "Bitstamp_BTCUSD_1h_2014-20240808.csv"
+        elif STITCHED_BTC_CSV.exists():
+            return _load_stitched_bitstamp()
+        else:
+            raise RuntimeError(_TRADING_DATA_ROOT_MSG)
     if not p.exists():
         if path is None and STITCHED_BTC_CSV.exists():
             return _load_stitched_bitstamp()
@@ -90,7 +108,7 @@ def _load_stitched_bitstamp() -> IntradayDataset:
 
 def load_binance_eth(path: Path | str | None = None, tmp_dir: Path | str | None = None) -> IntradayDataset:
     """Load the Binance ETH/BUSD hourly zip (no header, YYYYMMDD HH:MM,open,high,low,close,vol)."""
-    p = Path(path) if path else DEFAULT_DATA_ROOT / "Binance" / "Hour" / "ethbusd_trade.zip"
+    p = Path(path) if path else _trading_data_root() / "Binance" / "Hour" / "ethbusd_trade.zip"
     if not p.exists():
         raise FileNotFoundError(f"Binance ETH zip not found at {p}")
     extract_root = Path(tmp_dir) if tmp_dir else Path(os.environ.get("TEMP", "/tmp")) / "har_intraday_cache"

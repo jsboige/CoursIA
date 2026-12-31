@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import statistics
 from pathlib import Path
 from typing import Any
@@ -35,10 +36,7 @@ MAX_BYTES = 500_000
 SIGNIFICANCE = 0.05
 
 USAGE_NOTICE = "résultats d'évaluation produits à fin d'enseignement, sans usage commercial"
-LICENSE_ARCHIVE = (
-    r"G:\Mon Drive\MyIA\IA\Bibliographie IA\Légal"
-    r"\2026 - Google - TimesFM Non-Commercial License v1.0.txt"
-)
+LICENSE_FILE = "2026 - Google - TimesFM Non-Commercial License v1.0.txt"
 
 BASELINES = ("persistence", "ewma", "log_har", "har_rv")
 MODELS = ("tsfm",) + BASELINES
@@ -685,11 +683,17 @@ def _memory_block(exp0: dict[str, Any]) -> dict[str, Any]:
 
 
 def _license_block() -> dict[str, Any]:
+    dossier = os.environ.get("TSFM_LICENSE_ARCHIVE_DIR")
+    if not dossier:
+        raise SystemExit(
+            "TSFM_LICENSE_ARCHIVE_DIR n'est pas définie : indiquez le dossier de "
+            "l'archive de la licence TimesFM Non-Commercial License v1.0."
+        )
     return {
         "checkpoint": "google/timesfm-3.0-pytorch",
         "name": "TimesFM Non-Commercial License v1.0",
         "grantor": "Google LLC",
-        "archived_copy": LICENSE_ARCHIVE,
+        "archived_copy": str(Path(dossier) / LICENSE_FILE),
         "non_commercial_purpose": (
             "usage de test, d'évaluation ou de recherche sans lien avec un gain "
             "commercial, un déploiement en production ou une génération de "

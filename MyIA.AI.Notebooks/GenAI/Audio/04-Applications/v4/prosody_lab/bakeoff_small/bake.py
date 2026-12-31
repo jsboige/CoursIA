@@ -50,11 +50,11 @@ EXTRACTS = {
     "B": EXTRACT_DIR / "extract_B_dialogue.txt",
 }
 
-DEFAULT_GDRIVE = Path(r"G:\Mon Drive\MyIA\Projets\BibliothèquesSonores\run-20260924-093628\A0-bakeoff")
 FALLBACK_OUT = Path(__file__).resolve().parent.parent / "outputs" / "bakeoff_small"
 
 
 # --- helpers ------------------------------------------------------------------
+
 def _measure(path: str, label: str) -> dict[str, Any]:
     """Same instrument as bench.py: prosody_metrics + syllable_pitch."""
     g = pm.compute_metrics(path)
@@ -183,10 +183,11 @@ def _wer(reference: str, hypothesis: str) -> dict[str, Any]:
 def _resolve_out_root(gdrive_arg: Optional[str]) -> Path:
     if gdrive_arg:
         root = Path(gdrive_arg)
-    elif DEFAULT_GDRIVE.exists():
-        root = DEFAULT_GDRIVE
     else:
-        root = FALLBACK_OUT
+        brut = os.environ.get("PROSODY_GDRIVE_BAKEOFF")
+        # Repli portable conservé : le dossier de sorties du dépôt, quand le
+        # Drive n'est pas désigné. L'ancien défaut `G:\Mon Drive\...` a disparu.
+        root = Path(brut) if brut else FALLBACK_OUT
     root.mkdir(parents=True, exist_ok=True)
     return root
 
@@ -217,7 +218,7 @@ def main(argv: Optional[list[str]] = None) -> None:
     ap.add_argument("--quick", action="store_true",
                     help="Stop after first extract to fail fast on env issues.")
     ap.add_argument("--gdrive-root", default=None,
-                    help=f"GDrive destination (default {DEFAULT_GDRIVE}).")
+                    help="GDrive destination (default: PROSODY_GDRIVE_BAKEOFF).")
     ap.add_argument("--no-wer", action="store_true",
                     help="Skip WER measurement (faster, useful for env smoke test).")
     ap.add_argument("--list", action="store_true", help="List cells and exit.")
