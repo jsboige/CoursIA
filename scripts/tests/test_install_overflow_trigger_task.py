@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+import os
+import subprocess
 import sys
 from pathlib import Path
+
+import pytest
 
 CI_DIR = Path(__file__).resolve().parents[1] / "ci"
 sys.path.insert(0, str(CI_DIR))
@@ -444,3 +448,115 @@ def test_le_dry_run_l_emporte_sur_install(monkeypatch, capsys, tmp_path):
     assert not inst.CMD_PATH.exists()
     assert not inst.VBS_PATH.exists()
     assert not inst.BASE_DIR.exists()
+
+
+# --- 2026-12-31 : un workflow SUSPENDU est un etat ATTENDU, pas une panne
+# du declencheur. Mesure du 2026-12-31 (lane myia-ai-01:CoursIA-2, ai-01) :
+# le passage horaire ecrivait `HTTP 422: Cannot trigger a
+# 'workflow_dispatch' on a disabled workflow` et rendait 422 -- toutes les
+# heures, depuis la suspension du workflow (22/12). Un etat stable se
+# lisait comme une panne du declencheur. ---
+
+
+def test_le_lanceur_distingue_le_workflow_suspendu_d_un_refus_reel():
+    """Le motif du refus est lu DANS la sortie de l'essai qui echoue.
+
+    Le lanceur sort en 0 quand le workflow est suspendu (etat attendu) et
+    propage le code de sortie de l'API pour tout autre refus : une panne
+    reelle ne doit pas se cacher derriere la suspension.
+    """
+    content = inst.cmd_content(
+        "jsboige/CoursIA", "ci-overflow-controller.yml", "jsboige", 30,
+    )
+    assert 'findstr /C:"disabled workflow" "%LOG%.out"' in content
+    assert "workflow suspendu" in content
+    # La sortie du declenchement est capturee AVANT d'etre recopiée dans le
+    # journal : c'est elle qui porte le motif.
+    assert 'gh workflow run %GH_WORKFLOW% --repo %GH_REPO% -f '
+    'min_interval=%GH_MIN_INTERVAL% > "%LOG%.out" 2>&1' in content
+    # Le refus qui n'est pas une suspension garde son code de sortie.
+    assert "declenchement REFUSE rc=%RC%" in content
+    assert 'echo %RC% > "%LOG%.rc"' in content
+    assert "exit /b %RC%" in content
+
+
+def _fake_gh(tmp_path: Path, refusal: str, code: int) -> Path:
+    """Un `gh` factice : le jeton se lit, le dispatch echoue avec le refus
+    donne. Les branches passent par `goto` : un `if (...)` serait casse par
+    les parentheses du message de refus."""
+    bin_dir = tmp_path / "fakebin"
+    bin_dir.mkdir(parents=True, exist_ok=True)
+    (bin_dir / "gh.cmd").write_text(
+        "@echo off\r\n"
+        'if "%1"=="auth" goto AUTH\r\n'
+        'if "%1"=="workflow" goto WF\r\n'
+        'if "%1"=="run" goto RUN\r\n'
+        "exit /b 0\r\n"
+        ":AUTH\r\n"
+        "echo jeton-de-test\r\n"
+        "exit /b 0\r\n"
+        ":WF\r\n"
+        f"echo {refusal}\r\n"
+        f"exit /b {code}\r\n"
+        ":RUN\r\n"
+        "exit /b 0\r\n",
+        encoding="ascii", newline="",
+    )
+    return bin_dir
+
+
+def _run_launcher(tmp_path: Path, content: str, refusal: str, code: int):
+    """Execute le lanceur genere avec un `gh` factice et rend le code de
+    sortie et le journal."""
+    (tmp_path / "dispatch_overflow.cmd").write_text(
+        content, encoding="ascii", newline="",
+    )
+    bin_dir = _fake_gh(tmp_path, refusal, code)
+    logs = tmp_path / "localappdata" / "CoursIA" / "overflow_trigger" / "logs"
+    logs.mkdir(parents=True)
+    env = os.environ.copy()
+    env["PATH"] = str(bin_dir) + os.pathsep + env["PATH"]
+    env["LOCALAPPDATA"] = str(tmp_path / "localappdata")
+    proc = subprocess.run(
+        ["cmd", "/c", str(tmp_path / "dispatch_overflow.cmd")],
+        cwd=tmp_path, env=env, capture_output=True, text=True,
+        encoding="utf-8", errors="replace",
+    )
+    journal = logs / "overflow_trigger.log"
+    texte = journal.read_text(encoding="utf-8", errors="replace") if journal.exists() else ""
+    return proc, texte
+
+
+@pytest.mark.skipif(os.name != "nt", reason="le lanceur est un .cmd")
+def test_le_declencheur_sort_en_zero_quand_le_workflow_est_suspendu(tmp_path):
+    content = inst.cmd_content(
+        "jsboige/CoursIA", "ci-overflow-controller.yml", "jsboige", 30,
+    )
+    proc, journal = _run_launcher(
+        tmp_path, content,
+        "could not create workflow dispatch event: HTTP 422: Cannot trigger a "
+        "'workflow_dispatch' on a disabled workflow "
+        "(https://api.github.com/repos/jsboige/CoursIA/actions/workflows/1/dispatches)",
+        1,
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "workflow suspendu" in journal
+    assert "declenchement REFUSE" not in journal
+
+
+@pytest.mark.skipif(os.name != "nt", reason="le lanceur est un .cmd")
+def test_un_refus_reel_garde_son_code_de_sortie(tmp_path):
+    """Un refus qui n'est PAS une suspension reste une panne : il porte son
+    code de sortie et se dit REFUSE."""
+    content = inst.cmd_content(
+        "jsboige/CoursIA", "ci-overflow-controller.yml", "jsboige", 30,
+    )
+    proc, journal = _run_launcher(
+        tmp_path, content,
+        "HTTP 404: Not Found "
+        "(https://api.github.com/repos/jsboige/CoursIA/actions/workflows/1/dispatches)",
+        1,
+    )
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    assert "declenchement REFUSE" in journal
+    assert "workflow suspendu" not in journal
