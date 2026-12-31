@@ -670,7 +670,11 @@ CI_EXCLUDED_PLAN: dict[str, str] = {
 # et declenche donc la suite lui aussi. Meme marqueur de dossier, donc meme
 # population exclue. Mesure par cet organe sur la branche : 21 marqueurs,
 # 59 + 1 = 60 fichiers, 1036 + 10 = 1046 items.
-CI_EXCLUDED_BASELINE = {"marqueurs": 21, "fichiers": 60, "items": 1046}
+# #29605 (suite, 30/12) : trois tests s'ajoutent dans ce fichier (decodage
+# du paiement, cout annonce des exceptions, rang contre une reference
+# exhaustive), joues par la meme jambe ; marqueurs et fichiers ne bougent
+# pas. 1046 + 3 = 1049 items, mesure par la jambe CI sur l'arbre fusionne.
+CI_EXCLUDED_BASELINE = {"marqueurs": 21, "fichiers": 60, "items": 1049}
 
 # Une suite de tests de la famille `scripts/**/tests/` : le repertoire doit
 # porter au moins un `test_*.py` pour compter comme suite (#22735).
