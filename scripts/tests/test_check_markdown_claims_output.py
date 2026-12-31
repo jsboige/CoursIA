@@ -67,6 +67,7 @@ from check_markdown_claims_output import (  # noqa: E402
     _is_md_heading_line,
     _is_numeric_list_literal,
     _is_section_reference,
+    _is_structural_pointer,
     _is_threshold_expression,
     _is_version_token,
     _in_exception_code_span,
@@ -1056,7 +1057,9 @@ class TestSectionReferenceFilter:
     def test_parenthesized_reference_word_35704(self):
         """#35704 A: an opening parenthesis between the reference word and
         the number ("l'equation (3.4)") is still a pointer, not a value.
-        Measured on Neurones-04: 2 such findings."""
+        Measured on Neurones-04: 2 such findings. The parenthesized form
+        belongs to `_is_structural_pointer` (#35701), not to
+        `_SECTION_REF_PREFIX_RE`."""
         for prose, needle in [
             ("Page 10, l'equation (3.4) donne la loi conditionnelle.", "3.4"),
             ("la factorisation de l'equation (3.4) tient sur la marge", "3.4"),
@@ -1065,7 +1068,24 @@ class TestSectionReferenceFilter:
         ]:
             pos = prose.find(needle)
             assert pos > 0, (prose, needle)
-            assert _is_section_reference(prose, pos), (prose, needle)
+            assert _is_structural_pointer(prose, pos, pos + len(needle)), (prose, needle)
+
+    def test_parenthesized_measurement_with_unit_stays_a_claim_35704(self):
+        """Controle negatif (#35724, revue coordinateur) : une unite apres
+        le nombre entre parentheses (« section (3.1 %) », « theoreme
+        (12.5 ms) ») laisse la valeur a controler ; aucun des deux
+        predicats ne l'exempte."""
+        # L'etendue est celle de NUMERIC_RE : unite incluse (« 3.1 % »),
+        # comme au scan -- un match_end au seul chiffre laisserait la
+        # parenthese fermee apres le nombre invisible au segment.
+        for prose, needle in [
+            ("Voir la section (3.1 %) du rapport.", "3.1 %"),
+            ("Le theoreme (12.5 ms) est rapide.", "12.5 ms"),
+        ]:
+            pos = prose.find(needle)
+            assert pos > 0, (prose, needle)
+            assert not _is_section_reference(prose, pos, pos + len(needle)), (prose, needle)
+            assert not _is_structural_pointer(prose, pos, pos + len(needle)), (prose, needle)
 
     def test_document_place_words_35704(self):
         """#35704 B: a number immediately after cellule / notebook /

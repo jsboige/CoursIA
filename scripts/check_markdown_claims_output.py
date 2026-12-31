@@ -453,10 +453,14 @@ _SECTION_REF_PREFIX_RE = re.compile(
     r"ch|aima|"
     r"[ée]q|"
     # #35704 A : « l'identite (15.6) » etait signale deux fois -- le mot
-    # manquait du vocabulaire, parenthese en plus. Renvoi bibliographique
-    # comme l'equation.
+    # manquait du vocabulaire. Renvoi bibliographique comme l'equation.
+    # La forme parenthesee (« identite (15.6) ») est la charge de
+    # `_is_structural_pointer` (#35701) : son segment exige la
+    # parenthese fermee juste apres le numero, une unite (« (3.1 %) »)
+    # laisse donc la valeur a controler. Le motif commun ne traite que
+    # la forme immediate, sans parenthese ouvrante.
     r"identit[eé]|identite"
-    r")\b\.?\s*\(?|§)\s*$"
+    r")\b\.?\s*|§)\s*$"
 )
 
 
@@ -1938,6 +1942,13 @@ _STRUCTURAL_POINTER_RE = re.compile(
     r"corollaires?|cor[s]?|remarques?|rem[s]?|r[eé]sultats?\s+ouverts?|"
     r"ouverts?|ouvertes?|opens?|sections?|sous[- ]?sections?|chapitres?|"
     r"annexes?|appendices?|d[eé]finitions?"
+    # #35704 : mots neufs de la PR #35724, rattaches a la forme
+    # parenthesee de ce predicat (la forme immediate reste a
+    # `_SECTION_REF_PREFIX_RE`). Le segment exige la parenthese
+    # fermee juste apres le numero : une unite (« (3.1 %) ») ne
+    # passe pas.
+    r"|[ée]quations?|equations?|eqs?|identit[eé]s?|identites?|"
+    r"cellules?|carnets?|ch|aima"
     r")\b"
 )
 
