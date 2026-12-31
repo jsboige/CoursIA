@@ -448,15 +448,15 @@ sur les textes **canoniques**, le contraste du jumeau sur les textes
 lentille a appris sur des textes se retrouve-t-il chez le jumeau, sur des
 textes choisis par une autre lane ?
 
-| Paire | Même batterie (cachés / cachés) | Base canonique → jumeau caché | Maximum de la nulle |
-|---|---:|---:|---:|
-| `code_python` vs `prose_fr` | **0,9396** (47 / 49) | **0,8254** (45 / 48) | 0,3985 |
-| `dialogue` vs `narrative_en` | 0,9195 (35 / 37) | 0,9275 (36 / 37) | 0,3645 |
-| `code_python` vs `math` | 0,9775 (51 / 52) | 0,8061 (44 / 51) | 0,3556 |
+| Paire | Même batterie (cachés / cachés) | Nulle | Base canonique → jumeau caché | Nulle |
+|---|---:|---:|---:|---:|
+| `code_python` vs `prose_fr` | **0,9396** (47 / 49) | 0,3985 | **0,8254** (45 / 48) | 0,3982 |
+| `dialogue` vs `narrative_en` | 0,9195 (35 / 37) | 0,3645 | 0,9275 (36 / 37) | 0,4109 |
+| `code_python` vs `math` | 0,9775 (51 / 52) | 0,3556 | 0,8061 (44 / 51) | 0,4056 |
 
-Les parenthèses donnent l'accord de signe non nul ; le maximum de la nulle
-(1 000 permutations, graine 0) est entre 0,36 et 0,40 pour les trois paires
-dans les deux colonnes.
+Les parenthèses donnent l'accord de signe non nul ; chaque colonne a sa propre
+nulle (1 000 permutations, graine 0), dont le maximum va de 0,3556 à 0,4109
+selon la paire et la colonne — **en dessous des six rho observés**.
 
 **Lecture.** Sur les textes cachés, le panneau **sans** premier jeton se
 transpose : les trois rho dépassent leur maximum de nulle, avec des accords
