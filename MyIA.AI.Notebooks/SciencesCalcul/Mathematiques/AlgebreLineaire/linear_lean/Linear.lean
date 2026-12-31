@@ -37,7 +37,8 @@
     et son exemple (7.30), théorème spectral complexe, direction (c) ⇒ (a)
     (7.31), base orthonormée de vecteurs propres sur `ℂ²` (7.33),
     opérateurs positifs (7.34 ; 7.38, sens (a) ⇒ (b) et (f) ⇒ (a) ; 7.43),
-    isométries et opérateurs unitaires (7.44, 7.49, 7.51, 7.53).
+    isométries et opérateurs unitaires (7.44, 7.49, 7.51, 7.53), valeurs
+    singulières (7.64 (b), 7.65, 7.68 (a), 7.69 sens direct, exercice 7E.2).
 
   Chaque module porte l'ordre d'Axler et délègue les résultats à Mathlib.
   Les jumeaux `_en` (convention #4980) suivent au fur et à mesure : le
