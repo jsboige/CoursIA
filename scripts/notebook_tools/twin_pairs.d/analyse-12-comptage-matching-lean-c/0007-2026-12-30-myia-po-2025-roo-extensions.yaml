@@ -1,0 +1,16 @@
+date: '2026-12-30'
+by: myia-po-2025:roo-extensions
+python_sha: 05fe7d9c6374f13b180b54923eb670a490882965
+csharp_sha: 9d594c181fdede233018742f1c58b37e4710c447
+content_python_sha: 2a4be21b7e661857ae05357c9cebec1e129b21ecd1701e68f90799e5da524d25
+content_csharp_sha: 67960dd32188a45e850fc750d700d779c95839a4a019ca96cc6a19788182bf2a
+rust_sha: f812cd12207d1a018fee31edbe9145921db242c9
+content_rust_sha: cbe83f95369382b1df08e93515a38aa109e36e61c9bf22f9869071081fee464b
+reason: 'auto:nav_filter v2 — insertion canonique extended-nav-bar de [ANALYSE-12-Comptage-Matching-Lean-Rust.ipynb]
+  dans le jumeau Python MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-12-Comptage-Matching-Lean-Python.ipynb
+  (libellé « jumeau Rust », cellules 0) ; comparée exactement au blob attesté 71081edfa519
+  / contenu b4fdd747258f (attestation scripts/notebook_tools/twin_pairs.d/analyse-12-comptage-matching-lean-c/0005-2026-12-13-myia-po-2026-CoursIA.yaml)
+  : aucune autre différence (cellules, code, sorties, ordre, prose, métadonnées).
+  Filtre automatique du harnais nb_coder (nb_coder_nav_reseal_filter), PAS une relecture
+  humaine.'
+audit_kind: measured

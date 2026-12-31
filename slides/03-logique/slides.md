@@ -1570,7 +1570,7 @@ layout: default
   - Noeuds = arguments
   - Aretes = attaques
 - Notion d'ensembles stables / extensions (pas d'attaques internes)
-- Exemple : si A attaque B et B attaque C, alors {A, C} est une extension stable
+- Exemple : si A attaque B et B attaque C, alors \{A, C\} est une extension stable
 
 ---
 layout: default

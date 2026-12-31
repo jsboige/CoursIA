@@ -1,6 +1,6 @@
 # Kernels & Runtime — Cluster CoursIA
 
-> REFERENCE — vivante — dernière révision 2026-12-29
+> REFERENCE — vivante — dernière révision 2026-12-30
 
 Document de référence détaillant l'inventaire kernels obligatoire sur toute machine du cluster (cf CLAUDE.md règle H.2).
 
@@ -499,6 +499,8 @@ Le défaut est donc au **lancement**, pas dans les envs. `python3-wsl` et `pytho
 
 ### MYIA-PO-2027 (mesuré 2026-11-17T10:45Z — rangée d'origine : #24883, commentaire `6945968196`)
 
+> **Classe #23997 re-mesurée sur ce siège le 2026-12-30** : 40 enregs avant geste, **1 offender** (`sudoku15-numpyro`), **0** après le geste (40 enregs). Détail, geste et preuve d'exécution : « Réparation du 2026-12-30 » plus bas. La rangée ci-dessous reste le relevé daté du 17/11 : elle n'est pas re-mesurée par ce geste.
+
 | Kernelspec | Python | numpy | Executable |
 |---|---|---|---|
 | `.net-csharp` / `.net-fsharp` / `.net-powershell` | non-Python (dotnet-interactive) | - | `dotnet` |
@@ -521,6 +523,16 @@ Le défaut est donc au **lancement**, pas dans les envs. `python3-wsl` et `pytho
 **Canon de re-exécution po-2027** : `python3` → **(3.13.16, numpy 2.5.4)**, `D:/dev/CoursIA/venv` (venv du projet).
 
 Prédicat #23997 re-attesté après retrait : `check_kernelspec_temp_paths.py --check-exists` → `CLEAN : aucun interpreteur sous un chemin temporaire`.
+
+**Réparation du 2026-12-30 — la classe est à 0 sur ce siège.** Mesure **avant** : 40 enregs, **1 offender** ; son enregistrement, relu par le même organe sur la `kernel.json` d'avant geste : `{"kernel": "sudoku15-numpyro", "reason": "REPO_TMP", "interpreter": "D:\\dev\\CoursIA\\.tmp\\venv-sudoku15\\Scripts\\python.exe", "exists": true}`, verdict `OFFENDERS` (rc 1). Le noyau a été enregistré **après** le relevé du 17/11 : il n'apparaît ni dans la table ci-dessus, ni dans le dossier #23997.
+
+- **Geste dicté par l'usage, pas par la classe.** `git grep -l "sudoku15-numpyro" origin/main` → **aucun résultat** : aucun carnet ne déclare ce noyau, et le retrait semblait s'imposer (précédent `torch2121`). Mais le venv du projet — l'interpréteur de `python3` sur ce siège — n'a **ni `numpyro` ni `jax`** (`import numpyro` → `ModuleNotFoundError`), alors que deux carnets de `main` importent `numpyro` sous le noyau `python3` : `Probas/PyMC/PyMC-02-Gaussian-Mixtures-Python.ipynb` et `Sudoku/Sudoku-15-Infer-Python.ipynb`. Retirer le noyau aurait ôté la **seule** capacité numpyro du siège (règle H.2). Il est **repointé, pas retiré**.
+- **Repointage** : le venv est copié vers un emplacement durable, `%USERPROFILE%\.venvs\sudoku15-numpyro` (`robocopy /E`, rc 1 = fichiers copiés) ; `argv[0]` de `%APPDATA%\jupyter\kernels\sudoku15-numpyro\kernel.json` passe de `D:\dev\CoursIA\.tmp\venv-sudoku15\Scripts\python.exe` à `%USERPROFILE%\.venvs\sudoku15-numpyro\Scripts\python.exe`. Sauvegarde d'avant mutation : `kernel.json.bak-repo-tmp-argv-20261230`, à côté du fichier. Le venv d'origine est **laissé en place** : rien n'est supprimé.
+- **Preuve d'exécution** : noyau démarré **par son nom** (`jupyter_client.manager.start_new_kernel(kernel_name="sudoku15-numpyro")`), `sys.executable` → `%USERPROFILE%\.venvs\sudoku15-numpyro\Scripts\python.exe` ; `numpyro 0.20.0`, `jax 0.9.0.1`, `numpy 2.5.5`, Python 3.13.15, `status: ok`.
+- Mesure **après** : même organe, route par défaut (`sys.executable -m jupyter kernelspec list --json`), lancé par l'interpréteur canon du siège `D:/dev/CoursIA/venv` → `{"kernels": 40, "offenders": [], "verdict": "CLEAN"}` (rc 0). Les deux entrées documentées de l'organe rendent le même verdict sur la même population (40 noms) : `--kernelspec-dir "%APPDATA%\jupyter\kernels"` et `--from-json` alimenté par `python -m jupyter_client.kernelspecapp list --json`.
+- **Écart connu du siège, non réparé par ce geste** : le même organe lancé par le Python système (`C:\Program Files\Python313`, où `jupyter_client` 8.9.1 est en site utilisateur) rend `INCIDENT` (rc 2) — sa commande sous-jacente répond `Jupyter command 'jupyter-kernelspec' not found.` Le lanceur existe, dans `%APPDATA%\Python\Python313\Scripts`, qui n'est ni dans le `PATH` utilisateur persistant ni dans le `PATH` machine. Sur ce siège, lancer l'organe par le venv du projet.
+
+**Canon de re-exécution po-2027, précision du 30/12** : `python3` ne porte pas `numpyro` sur ce siège ; les carnets qui l'importent y disposent du noyau `sudoku15-numpyro` (Python 3.13.15, numpy 2.5.5, numpyro 0.20.0, jax 0.9.0.1), démarré et sondé par son nom — leur ré-exécution complète sous ce noyau n'a pas été refaite par ce geste.
 
 ### MYIA-AI-01 (mesuré 2026-11-25T16:21Z, re-mesuré 2026-12-01T01:26Z — rangée d'origine : #24883, commentaire `7168022065`)
 

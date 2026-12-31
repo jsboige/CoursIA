@@ -1,0 +1,9 @@
+date: '2026-12-29'
+by: myia-po-2028:CoursIA-2
+python_sha: ed0cebd4d03a8c6b370e077727409306c2f893dc
+csharp_sha: e70da2b650fb08844bea02d0fb89d57b848cad06
+content_python_sha: df25b030462ffe046c44282d90d17f80df125d5910d404a606d1fba564560f2e
+content_csharp_sha: a968d7d894900c15245c7f1f491c017ec40c34035163fbb8d6886414b92d7501
+reason: ligne Navigation ajoutee en tete de la cellule 0 du cote Python (liens entrants
+  reconnus pour 03c C# et 03d Python)
+audit_kind: manual

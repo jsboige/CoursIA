@@ -1,0 +1,9 @@
+date: '2026-12-30'
+by: myia-ai-01:CoursIA-2
+python_sha: ffb47e9c6620e8c1cc4cbd57586d57d978f013f8
+csharp_sha: f4cc9a1fcffb8958393bce86b666326a9a70724c
+content_python_sha: ab70f1874d60d01d20f271c4e0873362e586bc69cd1c0cdf83c79a6aae756800
+content_csharp_sha: c2a6f6d0a0fb85bfc260d016efdb2c0f8a4296e2b84fa8d1f45cafa95a1b79de
+reason: 'Cellules 23 et 31 commentees (garde #26690 Uncommented code) ; carnet reexecute
+  en place (13/13 cellules, 0 erreur) ; sorties identiques a la source'
+audit_kind: manual
