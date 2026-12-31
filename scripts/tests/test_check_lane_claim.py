@@ -8569,7 +8569,12 @@ def _isolated_open_prs(monkeypatch):
         l'import. Un fichier herite de l'environnement du runner rendrait le
         test dependant de la machine ; les tests qui VEULENT un cache le
         reposent eux-memes.
+
+    La variable `GH_REPO` est retiree pour la meme raison : la voie rapide de
+    la CI la pose, le premier appel (`gh repo view`) est alors saute, et deux
+    tests qui comptent les appels rougissaient sur toute PR qui les jouait.
     """
+    monkeypatch.delenv("GH_REPO", raising=False)
     monkeypatch.setattr(clc, "_OPEN_PRS_MEMO", None)
     monkeypatch.setattr(clc, "_OPEN_PRS_CACHE_PATH", None)
     return clc
