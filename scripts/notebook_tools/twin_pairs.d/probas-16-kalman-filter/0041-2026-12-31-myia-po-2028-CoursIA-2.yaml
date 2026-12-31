@@ -1,0 +1,10 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: 7697f13ec5419d45d7dbbfe1ece5eedeaf1ca00d
+csharp_sha: efd633ed7d57dbe4ad20818e330f0045fcac4b80
+content_python_sha: b1c0155bec04d947aa68b8000e441d84f57f3ded923168e4d8b140c16deeb82f
+content_csharp_sha: d28ae3e01c2ff587a1f9d65f51c485b1a010261efa8d58dda0bae081e84ca439
+reason: 'Renommage canon #31809 Infer-13/14/15: diff du commit 24b64d8570 relu cote
+  a cote, seules des substitutions de noms de fichiers dans des liens markdown et
+  scripts de test, aucune cellule de code ni aucune sortie touchee'
+audit_kind: manual
