@@ -14,10 +14,11 @@
   (7.29) et son exemple sur `ℝ³` (7.30), théorème spectral complexe,
   direction (c) ⇒ (a) (7.31), base orthonormée de vecteurs propres de
   l'opérateur de 7.19 sur `ℂ²` (7.33), opérateurs positifs (7.34 ;
-  7.38, sens (a) ⇒ (b) et (f) ⇒ (a) ; 7.43). Restent à écrire : l'autre direction de 7.31 (un opérateur normal
-  sur `ℂ` est diagonalisable dans une base orthonormée, par le théorème de
-  Schur 6.38), puis les sections 7D (isométries et opérateurs unitaires),
-  7E et 7F (valeurs singulières).
+  7.38, sens (a) ⇒ (b) et (f) ⇒ (a) ; 7.43), isométries et opérateurs
+  unitaires (7.44, 7.49, 7.52, 7.53). Restent à écrire : l'autre direction
+  de 7.31 (un opérateur normal sur `ℂ` est diagonalisable dans une base
+  orthonormée, par le théorème de Schur 6.38), puis les sections 7E et 7F
+  (valeurs singulières).
 
   Les espaces sont de dimension finie : Mathlib y fournit l'adjoint d'une
   application linéaire (`LinearMap.adjoint`, `≃ₗ⋆`) et l'algèbre de star
@@ -1053,6 +1054,110 @@ theorem positif_mul_self_eq_zero (T : E →ₗ[𝕜] E) (hT : positif T)
   exact inner_self_eq_zero.mp hself
 
 end Positifs
+
+section Isometries
+
+variable {𝕜 E F : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedAddCommGroup F]
+  [InnerProductSpace 𝕜 E] [InnerProductSpace 𝕜 F] [FiniteDimensional 𝕜 E]
+  [FiniteDimensional 𝕜 F]
+
+/-- Auxiliaire : `re ⟪x, x⟫ = re ⟪y, y⟫` force `‖x‖ = ‖y‖`, dans deux
+espaces quelconques (réduction par `inner_self_eq_norm_sq`). -/
+theorem norm_eq_of_inner_self_re_eq {G H : Type*} [NormedAddCommGroup G]
+    [NormedAddCommGroup H] [InnerProductSpace 𝕜 G] [InnerProductSpace 𝕜 H]
+    {x : G} {y : H} (h : RCLike.re (inner 𝕜 x x) = RCLike.re (inner 𝕜 y y)) :
+    ‖x‖ = ‖y‖ := by
+  rw [inner_self_eq_norm_sq, inner_self_eq_norm_sq] at h
+  exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp h
+
+/-- **Axler 7.44** — une application linéaire `S` est une isométrie si elle
+préserve les normes. -/
+def isometrie (S : E →ₗ[𝕜] F) : Prop := ∀ v, ‖S v‖ = ‖v‖
+
+omit [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 F] in
+/-- **Axler 7.44** (remarque) — toute isométrie est injective :
+`S v = 0` force `‖v‖ = ‖S v‖ = 0`. -/
+theorem isometrie_injective {S : E →ₗ[𝕜] F} (hS : isometrie S) :
+    Function.Injective S := by
+  intro u v huv
+  have h0 : S (u - v) = 0 := by rw [map_sub, huv, sub_self]
+  have hnorm : ‖u - v‖ = 0 := by
+    have h := hS (u - v)
+    rw [h0, norm_zero] at h
+    exact h.symm
+  exact sub_eq_zero.mp (norm_eq_zero.mp hnorm)
+
+/-- **Axler 7.49 (a) ⇒ (b)** — une isométrie vérifie `S* ∘ₗ S = id` :
+`id - S* ∘ₗ S` est auto-adjoint (l'adjoint de `S* ∘ₗ S` est lui-même) et
+sa forme quadratique est `‖v‖² - ‖S v‖² = 0`, donc il est nul (7.16). -/
+theorem isometrie_adjoint_comp {S : E →ₗ[𝕜] F} (hS : isometrie S) :
+    LinearMap.adjoint S ∘ₗ S = LinearMap.id := by
+  have hsymm : LinearMap.IsSymmetric (LinearMap.id - LinearMap.adjoint S ∘ₗ S) := by
+    rw [LinearMap.isSymmetric_iff_isSelfAdjoint]
+    show star _ = _
+    rw [LinearMap.star_eq_adjoint, map_sub, LinearMap.adjoint_id,
+      LinearMap.adjoint_comp, LinearMap.adjoint_adjoint]
+  have hzero : ∀ x, inner 𝕜 (((LinearMap.id : E →ₗ[𝕜] E) - LinearMap.adjoint S ∘ₗ S) x) x = 0 := by
+    intro x
+    rw [LinearMap.sub_apply, LinearMap.id_apply, LinearMap.comp_apply,
+      inner_sub_left, LinearMap.adjoint_inner_left, sub_eq_zero,
+      inner_self_eq_norm_sq_to_K, inner_self_eq_norm_sq_to_K, hS x]
+  exact (sub_eq_zero.mp ((hsymm.inner_map_self_eq_zero).mp hzero)).symm
+
+/-- **Axler 7.49 (b) ⇒ (a)** — `S* ∘ₗ S = id` implique que `S` est une
+isométrie : `⟪S v, S v⟫ = ⟪v, S* (S v)⟫ = ⟪v, v⟫`. -/
+theorem isometrie_of_adjoint_comp {S : E →ₗ[𝕜] F}
+    (h : LinearMap.adjoint S ∘ₗ S = LinearMap.id) : isometrie S := by
+  intro v
+  apply norm_eq_of_inner_self_re_eq (𝕜 := 𝕜)
+  have h2 := LinearMap.adjoint_inner_right S v (S v)
+  rw [← h2, ← LinearMap.comp_apply, h, LinearMap.id_apply]
+
+/-- **Axler 7.49 (a) ⇔ (c)** — `S` est une isométrie si et seulement si
+elle préserve le produit scalaire : (a) ⇒ (c) passe par (b), (c) ⇒ (a)
+par `u = v`. -/
+theorem isometrie_iff_inner {S : E →ₗ[𝕜] F} :
+    isometrie S ↔ ∀ u v, inner 𝕜 (S u) (S v) = inner 𝕜 u v := by
+  constructor
+  · intro h u v
+    have hb := isometrie_adjoint_comp h
+    have h2 := LinearMap.adjoint_inner_right S u (S v)
+    rw [← h2, ← LinearMap.comp_apply, hb, LinearMap.id_apply]
+  · intro h v
+    exact norm_eq_of_inner_self_re_eq (congrArg RCLike.re (h v v))
+
+/-- **Axler 7.52** — un opérateur `S` est unitaire s'il est une isométrie
+inversible. -/
+def unitaire (S : E →ₗ[𝕜] E) : Prop := isometrie S ∧ Function.Bijective S
+
+/-- **Axler 7.53 (a) ⇔ (d)** — `S` est unitaire si et seulement si
+`S* ∘ₗ S = id` et `S ∘ₗ S* = id` : la seconde égalité suit de la première
+par surjectivité, et réciproquement les deux égalités donnent l'isométrie
+et la bijectivité. -/
+theorem unitaire_iff_adjoint {S : E →ₗ[𝕜] E} :
+    unitaire S ↔ LinearMap.adjoint S ∘ₗ S = LinearMap.id
+      ∧ S ∘ₗ LinearMap.adjoint S = LinearMap.id := by
+  constructor
+  · rintro ⟨hiso, hbij⟩
+    refine ⟨isometrie_adjoint_comp hiso, ?_⟩
+    ext x
+    simp only [LinearMap.comp_apply, LinearMap.id_apply]
+    obtain ⟨v, hv⟩ := hbij.2 x
+    have h2 : LinearMap.adjoint S (S v) = v := by
+      rw [← LinearMap.comp_apply, isometrie_adjoint_comp hiso, LinearMap.id_apply]
+    rw [← hv, h2]
+  · rintro ⟨h1, h2⟩
+    refine ⟨isometrie_of_adjoint_comp h1, ⟨?_, ?_⟩⟩
+    · intro u v huv
+      have hcomp : LinearMap.adjoint S (S u) = LinearMap.adjoint S (S v) := by rw [huv]
+      rw [← LinearMap.comp_apply, h1, LinearMap.id_apply] at hcomp
+      rw [← LinearMap.comp_apply, h1, LinearMap.id_apply] at hcomp
+      exact hcomp
+    · intro x
+      exact ⟨LinearMap.adjoint S x, by
+        rw [← LinearMap.comp_apply, h2, LinearMap.id_apply]⟩
+
+end Isometries
 
 end
 
