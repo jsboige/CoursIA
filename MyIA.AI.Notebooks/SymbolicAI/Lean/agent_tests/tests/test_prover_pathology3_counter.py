@@ -97,7 +97,8 @@ def test_counter_increments_on_build_verified_replace(tmp_path, monkeypatch):
     made real progress that iterations/attempts cannot see)."""
     tt, sorry_line = _make_tactic_tools(tmp_path)
     # Mock the Lean build to report success (no lake build needed).
-    monkeypatch.setattr(tt, "_build_check_or_revert", lambda content, tag: None)
+    monkeypatch.setattr(tt, "_build_check_or_revert",
+                        lambda content, tag, **_kwargs: None)
 
     out = json.loads(tt.file_replace_lines(
         start=sorry_line, end=sorry_line,
@@ -120,7 +121,7 @@ def test_counter_unchanged_on_build_failure_replace(tmp_path, monkeypatch):
     # _build_check_or_revert does on compile error before reverting).
     monkeypatch.setattr(
         tt, "_build_check_or_revert",
-        lambda content, tag: {"error": "compile failed: unknown identifier"},
+        lambda content, tag, **_kwargs: {"error": "compile failed: unknown identifier"},
     )
     before = tt._structural_edits_verified
     out = json.loads(tt.file_replace_lines(

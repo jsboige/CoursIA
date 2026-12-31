@@ -1,58 +1,58 @@
 # Tableau de santé du dépôt — snapshot dérivé du catalogue
 
-> Snapshot statique généré depuis `COURSE_CATALOG.generated.json` (date catalogue : **2026-12-29**).
+> Snapshot statique généré depuis `COURSE_CATALOG.generated.json` (date catalogue : **2026-12-30**).
 > Ce fichier **n'est pas maintenu à la main** : il est dérivé du catalogue (acceptance #4 de #4210).
 > Pour le régénérer : `python scripts/notebook_tools/generate_health_dashboard.py`.
 
-**3048** notebooks référencés au catalogue.
+**3084** notebooks référencés au catalogue.
 
 ## État global
 
 | Statut | Count | % |
 |--------|-------|---|
-| READY | 2708 | 88.8% |
-| DEMO | 337 | 11.1% |
+| READY | 2735 | 88.7% |
+| DEMO | 346 | 11.2% |
 | BROKEN | 2 | 0.1% |
 
 ## Exigences d'environnement (badges)
 
 | Exigence | Notebooks concernés |
 |----------|---------------------|
-| **local** (exécutable sans GPU/cloud/WSL) | 2214 |
-| WSL requis | 189 |
-| GPU requis | 272 |
+| **local** (exécutable sans GPU/cloud/WSL) | 2276 |
+| WSL requis | 151 |
+| GPU requis | 276 |
 | Cloud requis (QC / GenAI Docker) | 190 |
-| API key requise | 301 |
+| API key requise | 304 |
 
 ## Distribution par série
 
 | Série | READY | DEMO | BROKEN | Total | % READY |
 |-------|-------|------|--------|-------|---------|
 | CaseStudies | 11 | 2 | 0 | 13 | 85% |
-| GameTheory | 294 | 30 | 0 | 324 | 91% |
-| GenAI | 325 | 60 | 2 | 387 | 84% |
-| IIT | 177 | 17 | 0 | 194 | 91% |
-| ML | 277 | 24 | 0 | 301 | 92% |
-| NLP | 22 | 1 | 0 | 23 | 96% |
+| GameTheory | 295 | 30 | 0 | 325 | 91% |
+| GenAI | 327 | 62 | 2 | 391 | 84% |
+| IIT | 191 | 20 | 0 | 211 | 91% |
+| ML | 281 | 25 | 0 | 306 | 92% |
+| NLP | 23 | 2 | 0 | 25 | 92% |
 | Probas | 128 | 6 | 0 | 134 | 96% |
 | QuantConnect | 161 | 25 | 0 | 186 | 87% |
-| SciencesCalcul | 578 | 82 | 0 | 661 | 87% |
+| SciencesCalcul | 628 | 89 | 0 | 718 | 87% |
 | Search | 232 | 31 | 0 | 263 | 88% |
-| Sudoku | 56 | 13 | 0 | 69 | 81% |
-| SymbolicAI | 438 | 40 | 0 | 478 | 92% |
+| Sudoku | 57 | 13 | 0 | 70 | 81% |
+| SymbolicAI | 392 | 35 | 0 | 427 | 92% |
 | cross-series | 9 | 6 | 0 | 15 | 60% |
 
 ## Kernels
 
 | Kernel | Count |
 |--------|-------|
-| Python 3 | 1258 |
-| .NET (C#) | 731 |
-| Rust | 479 |
-| Python3 | 157 |
+| Python 3 | 1259 |
+| .NET (C#) | 735 |
+| Rust | 501 |
+| Python3 | 165 |
 | Python 3 (ipykernel) | 85 |
 | Lean 4 (WSL) | 71 |
-| .Net-Csharp | 59 |
+| .Net-Csharp | 60 |
 | Python 3.13 (coursia-argumentanalysis, ArgumentAnalysis) | 39 |
 | Python (coursia-ml-training) | 22 |
 | Python 3 (coursia-ml-training) | 15 |

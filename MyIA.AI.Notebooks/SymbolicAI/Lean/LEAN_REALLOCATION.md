@@ -10,25 +10,26 @@ Le référentiel du déplacement est [#29529](https://github.com/jsboige/CoursIA
 ## 1. Ce que la table mesure
 
 Deux mesures coexistent dans ce document : celle de la PR 1 (#29563, 2026-11-30), qui a
-produit la table, et celle du 2026-12-30, faite sur `origin/main` à `ef495470b7c2`. La
+produit la table, et celle du 2026-12-30, faite sur `origin/main` à `ef495470b7c2` puis
+reprise le même jour à `3901e23898` après la fusion de #35433 (tranche Analyse). La
 première décrit l'arbre de la PR 1, la seconde l'arbre où les déplacements restants se
 feront. Elles sont conservées toutes les deux : la première pour la traçabilité, la seconde
 pour la décision.
 
 | Grandeur | PR 1 (2026-11-30) | Mesure du 2026-12-30 |
 |---|---:|---:|
-| Carnets sous `MyIA.AI.Notebooks/SymbolicAI/Lean/` | 202 | 126 |
+| Carnets sous `MyIA.AI.Notebooks/SymbolicAI/Lean/` | 202 | 76 |
 | dont carnets à la racine de la série | 61 | 76 |
-| Sous-séries encore dans la série | 12 | 1 (`Analyse`) |
-| Lacs Lean de la série | 24 | 12 |
-| PRs ouvertes qui touchent un carnet de la série | 18 | 7 |
+| Sous-séries encore dans la série | 12 | 0 |
+| Lacs Lean de la série | 24 | 11 |
+| PRs ouvertes qui touchent un carnet de la série | 18 | 9 |
 | Carnets décrits en section 3 | 202 | 217 |
 
-Le chiffre des 202 carnets était celui de la PR 1 : onze des douze sous-séries sont parties
+Le chiffre des 202 carnets était celui de la PR 1 : les douze sous-séries sont parties
 depuis (section 2), et la racine en compte 76 aujourd'hui — cinq de ses carnets
 sont partis, vingt l'ont rejointe.
 
-La racine, seule unité qui reste avec `Analyse`, se lit ainsi :
+La racine, seule unité qui reste dans la série, se lit ainsi :
 
 | Classe | PR 1 (racine) | Mesure du 2026-12-30 |
 |---|---:|---:|
@@ -42,9 +43,10 @@ sont pas comptés dans la colonne « PR 1 (racine) » : cette colonne ne compte 
 56 carnets qui y sont encore.
 
 **Ce qui manque encore, et qui est dit ici plutôt que laissé dans l'ombre** : la
-sous-série `Analyse` porte 50 carnets, dont 20 n'ont pas de ligne de table. Leur classement
-est la tranche qui suit la présente : tant qu'il n'est pas fait, la sous-série `Analyse` n'a
-pas de table exploitable.
+sous-série `Analyse` portait 50 carnets, dont 20 n'ont pas de ligne de table. La tranche
+#35433 (2026-12-30) a déplacé la sous-série vers
+`MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` sans compléter ces lignes ; la
+section 3 garde donc la mesure de la PR 1 pour les 30 carnets qu'elle décrit.
 
 Les commandes qui produisent chaque colonne sont en fin de document (section 8).
 
@@ -75,10 +77,10 @@ déplaceraient la même arborescence. Les destinations sous `Probas/`, `Search/`
 
 | # | Sous-série | Carnets | PRs ouvertes qui bloquent | Lac(s) | Destination | État au 2026-12-30 |
 |---|---|---:|---|---|---|---|
-| 1 | `Analyse` | 50 | #35402, #35645, #35768 | `kls_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/`, `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/`, `MyIA.AI.Notebooks/Probas/Applications/Percolation/`, `MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/` | **à déplacer** — 20 carnets n'ont pas de ligne de table (section 1) |
-| 2 | `(racine)` | 76 | #35402, #35432, #35540, #35599, #35645, #35766 | — (le lac `busybeaver_lean` a quitté la racine le 2026-12-12, #31289) | `MyIA.AI.Notebooks/IIT/ICT-Series/`, `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/`, `MyIA.AI.Notebooks/Probas/Fondations/`, `MyIA.AI.Notebooks/Probas/Infer/`, `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/`, `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/`, `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/CalculScientifique/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Hommages/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/`, `MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/`, `MyIA.AI.Notebooks/Search/Part1-Foundations/`, `MyIA.AI.Notebooks/Search/Part5-Frontieres/` | **à déplacer** — table complète (section 3) |
+| 1 | `Analyse` | 50 | — | `kls_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` | **livrée** (#35433, 2026-12-30) — 50 carnets renommés avec le lac `kls_lean` et `ruzsa.py` |
+| 2 | `(racine)` | 76 | #35402, #35432, #35599, #35645, #35766, #35848, #35863, #35931, #35956 | — (le lac `busybeaver_lean` a quitté la racine le 2026-12-12, #31289) | `MyIA.AI.Notebooks/IIT/ICT-Series/`, `MyIA.AI.Notebooks/IIT/ICT-Series/ICT-15-IntegratedComplexity/`, `MyIA.AI.Notebooks/Probas/Fondations/`, `MyIA.AI.Notebooks/Probas/Infer/`, `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/`, `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/`, `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/CalculScientifique/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Geometry/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Hommages/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/`, `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Serre100/`, `MyIA.AI.Notebooks/SciencesCalcul/Physique/InformationQuantique/`, `MyIA.AI.Notebooks/Search/Part1-Foundations/`, `MyIA.AI.Notebooks/Search/Part5-Frontieres/` | **à déplacer** — table complète (section 3) |
 
-Les onze autres fournées sont livrées ; chacune a son PR, et la section 3 de la
+Les douze fournées sont livrées ; chacune a son PR, et la section 3 de la
 sous-série porte le rappel.
 
 | Sous-série | PR | Date | Fichiers `.ipynb` renommés | Destination atteinte |
@@ -94,17 +96,19 @@ sous-série porte le rappel.
 | `MIMO` | #32401 | 2026-12-28 | 6 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/InformationTheory/` |
 | `JeuDeLaVie` | #35293 | 2026-12-29 | 13 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/` |
 | `VERIF` | #35335 | 2026-12-29 | 11 | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/` |
+| `Analyse` | #35433 | 2026-12-30 | 50 | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` |
 
 **Ce qui bloque le premier déplacement de la racine** :
-`MyIA.AI.Notebooks/SymbolicAI/Lean/README.md` cite les 76 carnets de la racine, et il est touché par quatre
-PRs ouvertes (#35540, #35599, #35645, #35766). Les carnets eux-mêmes ne sont occupés que par six PRs, qui
-portent chacune un ou deux carnets : un déplacement depuis la racine réécrit le README,
-et le README se libère quand ces quatre PRs sont fusionnées.
+`MyIA.AI.Notebooks/SymbolicAI/Lean/README.md` cite les 76 carnets de la racine, et il est touché par neuf
+PRs ouvertes (#35599, #35645, #35766, #35848, #35863, #35917, #35924, #35931, #35956). Les carnets eux-mêmes
+ne sont occupés que par neuf PRs (#35402, #35432, #35599, #35645, #35766, #35848, #35863, #35931, #35956), qui
+portent chacune un à quatre carnets : un déplacement depuis la racine réécrit le README,
+et le README se libère quand ces PRs sont fusionnées.
 
-Trois de ces PRs ajoutent en outre un jumeau Rust à la racine (#35766 pour `Lean-10`, #35599
-pour `Lean-19`, #35645 pour `Lean-20`) : ces trois fichiers n'existent pas encore sur
-`main`, la racine en comptera 79 après leur fusion, et les trois jumeaux devront alors
-recevoir une ligne de table.
+Six de ces PRs ajoutent en outre un carnet à la racine (#35766 `Lean-10` Rust, #35599
+`Lean-19` Rust, #35645 `Lean-20` Rust, #35848 `Lean-13e` C#, #35863 `Lean-13` C#, #35956
+`Lean-08d`) : ces six fichiers n'existent pas encore sur `main`, la racine en comptera 82
+après leur fusion, et ils devront alors recevoir une ligne de table.
 
 ## 3. La table complète
 
@@ -114,7 +118,7 @@ quand le carnet n'en cite aucun) · **liens entrants** (fichiers de `main` qui c
 hors catalogue généré et hors `docs/`) ·
 **PRs ouvertes qui bloquent**.
 
-### `Analyse` — 30 carnets décrits (50 dans le dossier)
+### `Analyse` — 30 carnets décrits (50 dans le dossier), tranche livrée (#35433)
 
 | Carnet | Classe | Destination | Motif | Lac | Liens entrants | PRs bloquantes |
 |---|---|---|---|---|---|---|
@@ -149,9 +153,9 @@ hors catalogue généré et hors `docs/`) ·
 | `Analyse/ANALYSE-13-Smoothing-Local-Kakeya-Lean-Python_en.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` | Lean digère un résultat d'analyse ; sujet : Sogge local smoothing and Kakeya (openai/math, family 079) | `calibration_lean` | 6 | — |
 | `Analyse/ANALYSE-14-Euler-Navier-Stokes-Python.ipynb` | sujet | `MyIA.AI.Notebooks/SciencesCalcul/Physique/Numerique/` | l'écoulement devient simulable et vérifiable ; sujet : Euler et Navier–Stokes — reproduction pinée, chaînes de preuve classées, chronologie et… | `kls_lean` (dir.) | 6 | — |
 
-> Etat mesure au 2026-12-30 : la tranche Analyse n'est pas livree. Le dossier `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/` porte 50 carnets, dont 20 sans ligne de table (section 1) ; trois PRs ouvertes touchent des carnets de la sous-serie (#35402, #35645, #35768). Les colonnes ci-dessous gardent la mesure de la PR 1.
+> Etat mesure au 2026-12-30 : la tranche Analyse est livree (#35433, 2026-12-30). Le dossier `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/` n'existe plus : ses 50 carnets ont ete renommes vers `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` avec le lac `kls_lean` et `ruzsa.py`. La colonne Destination garde la repartition proposee par la PR 1 ; la tranche a range les 50 carnets sous ce seul dossier, qui en porte 51 avec `ANALYSE-19`, deja sur place. `ANALYSE-11`, classe « outil » dans la table, a suivi la sous-serie. La table garde la mesure de la PR 1 ; les vingt carnets sans ligne le restent.
 >
-> Les vingt carnets sans ligne, mesures sur `origin/main` : `ANALYSE-06` C# et Rust, `ANALYSE-09` Rust, `ANALYSE-10` et `ANALYSE-12` C#, `ANALYSE-14` Rust, `ANALYSE-14b` C# et Python, `ANALYSE-14c` Python, `ANALYSE-14d` C# et Python, `ANALYSE-15`, `ANALYSE-16`, `ANALYSE-17` et `ANALYSE-18` Python et Rust, `ANALYSE-20` Python.
+> Les vingt carnets sans ligne, mesures sur `origin/main` avant la tranche : `ANALYSE-06` C# et Rust, `ANALYSE-09` Rust, `ANALYSE-10` et `ANALYSE-12` C#, `ANALYSE-14` Rust, `ANALYSE-14b` C# et Python, `ANALYSE-14c` Python, `ANALYSE-14d` C# et Python, `ANALYSE-15`, `ANALYSE-16`, `ANALYSE-17` et `ANALYSE-18` Python et Rust, `ANALYSE-20` Python.
 
 ### `Galois` — 2 carnets
 
@@ -362,7 +366,10 @@ Table remesurée le 2026-12-30 sur `origin/main` à `ef495470b7c2` : la racine d
 `MyIA.AI.Notebooks/SymbolicAI/Lean/` porte 76 carnets, dont 21 « outil »,
 48 « sujet » et 7 « ambigu ». Les 20 carnets que la PR 1 ne
 décrivait pas ont reçu ici une ligne ; les colonnes *Liens entrants* et *PRs bloquantes*
-sont remesurées, les anciennes valeurs dataient de la PR 1.
+sont remesurées, les anciennes valeurs dataient de la PR 1. La colonne *PRs bloquantes*
+garde cette mesure ; la liste remesurée le même jour à `3901e23898`, après la fusion de
+#35433, est celle de la section 2 (`#35540`, citée dans cette colonne, est fusionnée
+depuis).
 
 La colonne *Lac* garde la méthode de la PR 1 (nom du lac cherché dans le corps du carnet)
 mais ne porte plus la mention `(dir.)`. À la racine, cette mention était un repli : elle
@@ -473,7 +480,7 @@ sont arbitrés ici. Chaque arbitrage est écrit.
 
 | Carnet | Arbitrage | Destination | Motif |
 |---|---|---|---|
-| `Analyse/ANALYSE-11-Synthese-Transverse-Digestions-Python.ipynb` | outil | reste en place | synthèse transverse des pilotes de digestion : c'est l'outillage lui-même, pas un sujet |
+| `Analyse/ANALYSE-11-Synthese-Transverse-Digestions-Python.ipynb` | outil | reste en place (arbitrage) ; renommé avec la sous-série par #35433 vers `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` | synthèse transverse des pilotes de digestion : c'est l'outillage lui-même, pas un sujet |
 | `Grothendieck/GROTH-03-Atelier-Python.ipynb` | ambig | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/` | atelier pratique sur un sujet : il suit le sujet |
 | `Grothendieck/GROTH-04-Companion-Lean.ipynb` | ambig | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/` | compagnon formel du lac `formal_groups_lean` : il suit le lac |
 | `Lean-20-Capstone-Digestions-Tao-CSharp.ipynb` | ambig | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/` | capstone qui digère le travail formel de Tao : il suit sa série |
@@ -540,8 +547,9 @@ carnets restent dans `SymbolicAI/Lean/`. Deux carnets classés « outil » (`VER
 - `Lean-44-Trace-Frobenius-1728-Lean.ipynb`
 - `Lean-48-MORPH-Compilateur-De-Proofs-Lean-Python.ipynb`
 
-`Analyse/ANALYSE-11-Synthese-Transverse-Digestions-Python.ipynb` reste également en place :
-il est listé dans la section `Analyse` et ne bouge pas avec elle.
+`Analyse/ANALYSE-11-Synthese-Transverse-Digestions-Python.ipynb` était classé « outil » dans la
+section `Analyse` ; la tranche #35433 l'a renommé avec le reste de la sous-série vers
+`MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/`.
 
 Trois carnets sont classés « outil » ici alors que #29424 les comptait parmi les sujets ;
 l'écart est assumé et dit :
@@ -568,7 +576,7 @@ PR de déplacement**.
 | `busybeaver_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/busybeaver_lean` | déplacé (#31289) | 0 | oui | oui | oui |
 | `calibration_lean` | `MyIA.AI.Notebooks/SymbolicAI/Lean/calibration_lean` | `MyIA.AI.Notebooks/SymbolicAI/Lean/calibration_lean` | reste en place | 0 | oui | oui | oui |
 | `combinators_lean` | `MyIA.AI.Notebooks/SymbolicAI/Lean/combinators_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/combinators_lean` | à déplacer | 0 | oui | oui | oui |
-| `compactness_lean` | `MyIA.AI.Notebooks/SymbolicAI/Lean/compactness_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/compactness_lean` | à déplacer | 0 | oui | oui | non |
+| `compactness_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/compactness_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Verification/compactness_lean` | déplacé (#35917) | 0 | oui | oui | oui |
 | `conway_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Automata/conway_lean` | déplacé (#35293) | 1 | oui | oui | oui |
 | `covering_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/covering_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Informatique/Complexity/covering_lean` | déplacé (#33834) | 0 | oui | oui | oui |
 | `differential_lean` | `MyIA.AI.Notebooks/SymbolicAI/Lean/differential_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Riemann200/differential_lean` | à déplacer | 0 | oui | oui | oui |
@@ -581,7 +589,7 @@ PR de déplacement**.
 | `gkdim_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/gkdim_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/gkdim_lean` | déplacé (#34659) | 0 | oui | oui | oui |
 | `grothendieck_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Grothendieck/grothendieck_lean` | déplacé (#34659) | 0 | oui | oui | oui |
 | `hecke_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Langlands/hecke_lean` | déplacé (#32423) | 0 | oui | oui | oui |
-| `kls_lean` | `MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/kls_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/kls_lean` | à déplacer | 0 | oui | oui | oui |
+| `kls_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/kls_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/kls_lean` | déplacé (#35433) | 0 | oui | oui | oui |
 | `knot_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Noeuds/knot_lean` | déplacé (#32517) | 8 | oui | oui | oui |
 | `linear_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean` | `MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/AlgebreLineaire/linear_lean` | déplacé (#30452) | 7 | oui | oui | oui |
 | `mathlib_examples` | `MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples` | `MyIA.AI.Notebooks/SymbolicAI/Lean/mathlib_examples` | reste en place | 0 | oui | oui | oui |
@@ -592,7 +600,7 @@ PR de déplacement**.
 | `tegmark_muh_lean` | `MyIA.AI.Notebooks/SymbolicAI/Lean/tegmark_muh_lean` | `MyIA.AI.Notebooks/IIT/ICT-Series/tegmark_muh_lean` | à déplacer | 0 | oui | oui | oui |
 | `torchlean_lean` | `MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean` | `MyIA.AI.Notebooks/SymbolicAI/Lean/torchlean_lean` | reste en place | 0 | oui | oui | oui |
 
-Les 14 lacs déplacés depuis la PR 1 sont à leur destination : leur chemin actuel est
+Les 15 lacs déplacés depuis la PR 1 sont à leur destination : leur chemin actuel est
 déjà leur destination, et leur ligne n'a plus de réécriture de chemin à faire — seule la
 tranche qui les a déplacés a compté.
 
@@ -633,17 +641,18 @@ Au-delà des trois fichiers ci-dessus, chaque PR de déplacement doit mettre à 
   `lean-build.yml`) ;
 - `MyIA.AI.Notebooks/SymbolicAI/Lean/LEAN_INVENTORY.md` — l'inventaire des lacs de la série.
 
-Les attestations **à reprendre** pour les deux unités qui restent, remesurées le
-2026-12-30 :
+Les attestations **à reprendre** quand une unité de la série bouge, remesurées le
+2026-12-30. La tranche #35433 a livré `Analyse` et mis à jour ses entrées ; il reste
+celles de la racine :
 
 | Unité | Attestations `twin_pairs.d` | Registre `rust_conformance.d` |
 |---|---|---|
-| `Analyse` | 9 : `analyse-02b-entropie-shannon`, `analyse-04-pfr-primitives-c`, `analyse-06-sensibilite-2026-lean-c`, `analyse-08-ramsey-vdw-python-c`, `analyse-09-tuilage-aperiodique-python-c`, `analyse-10-reflexion-thurston-c`, `analyse-12-comptage-matching-lean-c`, `analyse-14b-lire-ecoulement-c`, `analyse-14d-chronologie-navier-stokes-c` | 10 : `analyse-02b-entropie-shannon`, `analyse-04-pfr-primitives`, `analyse-06-sensibilite-2026-lean`, `analyse-08-ramsey-vdw`, `analyse-09-tuilage-aperiodique`, `analyse-14-euler-navier-stokes`, `analyse-15-pisot-substitution-conjecture`, `analyse-16-krzyz-coefficient-conjecture`, `analyse-17-digestion-preuve-generee-ia-sous-espace-invariant`, `analyse-18-paperlib-schwarz-domain-decomposition-lean` |
+| `Analyse` | 14 : `analyse-02b-entropie-shannon`, `analyse-04-pfr-primitives-c`, `analyse-06-sensibilite-2026-lean-c`, `analyse-08-ramsey-vdw-python-c`, `analyse-09-tuilage-aperiodique-python-c`, `analyse-10-reflexion-thurston-c`, `analyse-12-comptage-matching-lean-c`, `analyse-14-euler-navier-stokes`, `analyse-14b-lire-ecoulement-c`, `analyse-14d-chronologie-navier-stokes-c`, `analyse-15-pisot-substitution-conjecture`, `analyse-16-krzyz-coefficient-conjecture`, `analyse-17-digestion-preuve-generee-ia-sous-espace-invariant`, `analyse-18-paperlib-schwarz-domain-decomposition-lean` | 10 : `analyse-02b-entropie-shannon`, `analyse-04-pfr-primitives`, `analyse-06-sensibilite-2026-lean`, `analyse-08-ramsey-vdw`, `analyse-09-tuilage-aperiodique`, `analyse-14-euler-navier-stokes`, `analyse-15-pisot-substitution-conjecture`, `analyse-16-krzyz-coefficient-conjecture`, `analyse-17-digestion-preuve-generee-ia-sous-espace-invariant`, `analyse-18-paperlib-schwarz-domain-decomposition-lean` |
 | `(racine)` | 11 : `lean-10-leandojo-lean-c`, `lean-10b-leandojo-v2-pantograph-c`, `lean-15-lean-grothendieck-visuel-c`, `lean-16-conway-homme-et-oeuvre-lean-c`, `lean-17-conway-bridge-to-knots-c`, `lean-19-detection-mimo-index-c`, `lean-19b-borne-chernoff-c`, `lean-19c-bernstein-bound-for-the-bsc`, `lean-19d-inference-bayesian-beta-binomial-c`, `lean-20-capstone-digestions-tao-c`, `lean-29-capstone-langlands-c` | 6 : `lean-16-conway-homme-et-oeuvre-lean`, `lean-19b-borne-chernoff`, `lean-19c-borne-bernstein`, `lean-29-capstone-langlands`, `lean-46-conjecture-de-vaught`, `lean-47-ultrafiltres-tao-sheydvasser` |
 
 Le registre `twin_pairs.d` contient aussi des attestations de carnets qui ne sont plus à
 la racine : `lean-38-capstone-geometry-lean-c` (carnet parti avec la tranche Geometry), et
-les attestations `knots-*`, `mimo-*`, `analyse-*` des autres sous-séries. Elles ne sont pas
+les attestations `knots-*`, `mimo-*` des sous-séries déjà parties. Elles ne sont pas
 à reprendre pour la racine.
 
 ## 7. Ce que la PR 1 ne fait pas
@@ -682,4 +691,5 @@ git show origin/main:scripts/lean/lean_births.json
 
 Le rafraîchissement du 2026-12-30 a remesuré les colonnes sur `origin/main` à
 `ef495470b7c2` : la table datait de la PR 1, et onze des douze sous-séries étaient parties
-depuis.
+depuis. La même mesure, reprise le 2026-12-30 à `3901e23898` après la fusion de #35433,
+compte les douze sous-séries parties : la série ne porte plus que la racine.

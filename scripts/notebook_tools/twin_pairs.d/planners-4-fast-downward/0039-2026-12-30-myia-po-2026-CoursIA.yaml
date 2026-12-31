@@ -1,0 +1,11 @@
+date: '2026-12-30'
+by: myia-po-2026:CoursIA
+python_sha: 1fc852ad40dee425fd52450ae6c8abc65bcd7b4a
+csharp_sha: 91ba299b643f76578f5e6136b94578c06f74d8fe
+content_python_sha: c922fe4ec8a4a2db7ccfc7279955c7cd109b22585e08b42cb63ad9df267dfd0d
+content_csharp_sha: f3828b983e02cc01ccaae0d1d6e3023c9ef04c115b77e46562cd8f6f1a1a1dd1
+reason: '#20844 : titre H1 du jumeau C# sur son propre nom (Planners-04-Fast-Downward-CSharp
+  - Planificateur Classique), parallele du H1 Python ; re-epinglage de la ligne CSV
+  f4bc7eae par extract_cells_to_csv --update ; markdown seul, aucune cellule de code
+  ni sortie touchee'
+audit_kind: manual

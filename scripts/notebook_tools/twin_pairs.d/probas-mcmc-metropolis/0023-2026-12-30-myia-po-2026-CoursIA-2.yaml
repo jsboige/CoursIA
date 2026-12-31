@@ -1,0 +1,14 @@
+date: '2026-12-30'
+by: myia-po-2026:CoursIA-2
+python_sha: 88e341279613a0ffc72caf83300d06c656624579
+csharp_sha: fd15d1ba1f2cbb232e8a5d0e75fa674630f2962a
+content_python_sha: 5fbe03292bed3c50640cde431c3083890d002391eac6ee44c13155b4f2ba6fbe
+content_csharp_sha: 93a62677e50eae642deaec9f0598ebea31bb387f9680775bd6214ecddfe4882d
+rust_sha: fd83e2b19b897ef30c6aec5d6a5aa0697e9fd9b3
+content_rust_sha: 54cabcd401568525bcc037cebfe170a6613fb53064a4e7104d539ccf229beba9
+reason: 'trois jumeaux relus apres fusion de origin/main (5376d30879e, #35537) : les
+  six lectures precisees concordent dans les trois langages, chacune selon ses propres
+  chiffres (Python ESS 426, R-hat 1.0030 et 2.272, T2 variance 6.359 ; Rust ESS 426,
+  R-hat 1.0030 et 2.272 ; C# ESS 404, R-hat 1.0013 et 5.122, T2 variance 4.937). Python
+  = #35550 (cette PR), C# = #35156, Rust = #35537.'
+audit_kind: manual
