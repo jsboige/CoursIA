@@ -45,10 +45,21 @@ python scripts/notebook_tools/curriculum/curriculum_qualification.py --fields --
 
 `--check` **échoue** (exit 1) sur un carnet absent du manifeste, une valeur hors
 énumération, une justification absente, un niveau qui ne se dérive pas de la
-règle, ou une **dérive** — des mesures enregistrées qui ne correspondent plus à
-l'arbre, parce que le carnet a changé depuis sa qualification.
+règle, ou une **dérive des exercices ou des cellules de code** — les mesures
+enregistrées ne correspondent plus à l'arbre sur ce que le carnet *demande* à
+l'étudiant : il faut le requalifier.
 
-Il **signale sans échouer** une densité pédagogique sous le plancher de 1200
+Il **signale sans échouer** une **dérive limitée à la prose** (`prose_chars`,
+`densite`, `cellules_md`) : une phrase corrigée ailleurs, un découpage de cellule
+markdown ou une note de densité ne changent pas ce que le carnet demande, donc
+ne remettent pas en cause la qualification ; l'avertissement renvoie à
+`--refresh`. Sans cette distinction, une simple phrase corrigée dans un carnet
+qualifié bloquait un lot de fusion —
+[#36018](https://github.com/jsboige/CoursIA/issues/36018),
+[#36055](https://github.com/jsboige/CoursIA/issues/36055),
+[#35769](https://github.com/jsboige/CoursIA/issues/35769).
+
+Il signale de même une densité pédagogique sous le plancher de 1200
 ([#13410](https://github.com/jsboige/CoursIA/issues/13410)) : c'est un défaut
 d'enrichissement à corriger, pas une raison de requalifier. Un carnet sous-dense
 n'est pas pour autant un carnet difficile.

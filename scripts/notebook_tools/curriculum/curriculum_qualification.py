@@ -25,11 +25,19 @@ Ce qu'il refuse (exit 1) :
 - une valeur hors enumeration, une justification absente ou trop courte ;
 - un niveau qui ne se derive pas de la regle documentee
   (``niveau = max(prerequis, autonomie)``) ;
-- une **derive** : les mesures enregistrees ne correspondent plus a l'arbre
-  (le carnet a change depuis sa qualification -- il faut le requalifier).
+- une **derive des exercices ou des cellules de code** : les mesures
+  enregistrees ne correspondent plus a l'arbre, et ce qu'elles mesurent
+  fonde les criteres de qualification (le carnet demande autre chose a
+  l'etudiant, il faut le requalifier).
 
 Ce qu'il signale sans faire echouer (avertissement) :
 
+- une **derive limitee a la prose** (``prose_chars``, ``densite``,
+  ``cellules_md``) : une phrase corrigee ailleurs, un decoupage de cellule
+  markdown ou une note de densite ne changent pas ce que le carnet demande
+  a l'etudiant, donc ne remettent pas en cause la qualification
+  (#36018, #36055, #35769 : trois lots arretes la nuit pour une phrase
+  corrigee dans un autre carnet). L'avertissement renvoie a ``--refresh``.
 - une densite pedagogique sous le plancher de 1200 (#13410). C'est un
   **defaut a corriger** (enrichissement), pas une raison de requalifier :
   un carnet sous-dense n'est pas pour autant un carnet difficile.
@@ -265,6 +273,61 @@ def _measure_notebook(path: Path) -> dict:
 #: exigences ne sont compares que s'ils ont ete releves des deux cotes.
 _DRIFT_FIELDS = ("exercices", "cellules_code", "cellules_md", "prose_chars", "densite")
 
+#: Champs dont une derive **fonde** une requalification : ils decrivent ce
+#: que le carnet demande a l'etudiant (combien d'exercices a faire, combien de
+#: cellules de code a lire et a executer). Les criteres de qualification en
+#: dependent : une derive ici reste une **erreur**.
+_DRIFT_FIELDS_ERROR = ("exercices", "cellules_code")
+
+#: Champs dont une derive ne fonde **pas** une requalification : une phrase
+#: qui s'allonge, un decoupage de cellules markdown, une note de densite
+#: change l'ecriture du carnet, pas sa demande. Une derive limitee a ces
+#: champs devient un **avertissement** qui renvoie a ``--refresh``
+#: (#36018, #36055, #35769).
+_DRIFT_FIELDS_WARNING = ("cellules_md", "prose_chars", "densite")
+
+
+def _drift_findings(nb_path: str, drift: dict) -> list[Finding]:
+    """Scinde une derive selon ce qu'elle remet en cause.
+
+    Une derive sur ``exercices`` ou ``cellules_code`` touche ce que le carnet
+    demande a l'etudiant : les criteres en dependent, elle reste une
+    **erreur** et le carnet doit etre requalifie.
+
+    Une derive limitee a la prose (``prose_chars``, ``densite``,
+    ``cellules_md``) ne change pas la demande du carnet : elle devient un
+    **avertissement** qui renvoie a ``--refresh``, sans bloquer un lot.
+    """
+    erreurs = {k: v for k, v in drift.items() if k in _DRIFT_FIELDS_ERROR}
+    prose = {k: v for k, v in drift.items() if k in _DRIFT_FIELDS_WARNING}
+    findings: list[Finding] = []
+
+    def _corps(fields: dict) -> str:
+        return ", ".join(
+            f"{k} {v['manifeste']} -> {v['arbre']}" for k, v in sorted(fields.items())
+        )
+
+    if erreurs:
+        findings.append(
+            Finding(
+                "derive",
+                "error",
+                nb_path,
+                "mesures obsolete : " + _corps(erreurs) + " ; requalifier ce carnet",
+            )
+        )
+    if prose:
+        findings.append(
+            Finding(
+                "derive",
+                "warning",
+                nb_path,
+                "mesures obsolete : " + _corps(prose)
+                + " ; rafraichir le manifeste (--refresh)",
+            )
+        )
+    return findings
+
 
 def _check_selection(
     serie: dict, serie_path: str, on_disk: set, fiches: list
@@ -466,18 +529,7 @@ def check_manifest(manifest: dict, root: Path | None = None) -> list[Finding]:
                 if old != new:
                     drift[fieldname] = {"manifeste": old, "arbre": new}
             if drift:
-                findings.append(
-                    Finding(
-                        "derive",
-                        "error",
-                        nb_path,
-                        "mesures obsolete : "
-                        + ", ".join(
-                            f"{k} {v['manifeste']} -> {v['arbre']}" for k, v in sorted(drift.items())
-                        )
-                        + " ; requalifier ce carnet",
-                    )
-                )
+                findings.extend(_drift_findings(nb_path, drift))
             floor = fresh.get("densite_plancher")
             density = fresh.get("densite")
             if floor is not None and density is not None and density < floor:

@@ -296,6 +296,104 @@ def test_derive_des_mesures_est_une_erreur(tmp_path):
     assert derive[0].severity == "error"
 
 
+def _carnet_qualifiable(phrase: str, avec_exercice: bool = True) -> dict:
+    """Un carnet minimal : une introduction, une cellule de code, un exercice.
+
+    L'exercice suit la forme que compte ``count_exercises`` : un en-tete
+    markdown « Exercice » suivi d'une cellule de code a completer.
+    """
+    cells = [
+        {"cell_type": "markdown", "source": [phrase], "metadata": {}},
+        {
+            "cell_type": "code",
+            "source": ["x = 1\n"],
+            "metadata": {},
+            "outputs": [],
+            "execution_count": 1,
+        },
+    ]
+    if avec_exercice:
+        cells += [
+            {"cell_type": "markdown", "source": ["## Exercice 1 : un exercice\n"], "metadata": {}},
+            {
+                "cell_type": "code",
+                "source": ["# Exercice 1 : a completer\nprint('Exercice a completer')\n"],
+                "metadata": {},
+                "outputs": [],
+                "execution_count": 2,
+            },
+        ]
+    return {"cells": cells, "metadata": {}, "nbformat": 4, "nbformat_minor": 5}
+
+
+def _carnet_qualifie(tmp_path: Path, nom: str, carnet: dict):
+    """Un faux depot, un carnet sur l'arbre et sa fiche mesuree par ``--refresh``."""
+    root = tmp_path / "repo"
+    (root / "notebooks").mkdir(parents=True)
+    cible = root / "notebooks" / f"{nom}.ipynb"
+    cible.write_text(json.dumps(carnet), encoding="utf-8")
+    manifest = _manifest([_entry(f"notebooks/{nom}.ipynb")])
+    cq.refresh_manifest(manifest, root=root)
+    return root, cible, manifest
+
+
+def test_derive_limitee_a_la_prose_est_un_avertissement(tmp_path, monkeypatch):
+    """Une phrase ajoutee ne requalifie pas un carnet : avertissement, ``--check`` sort en 0.
+
+    Trois lots ont ete arretes pour une phrase corrigee dans un carnet qualifie
+    (#36018, #36055, #35769). La qualification se fonde sur ce que le carnet
+    demande -- ses exercices et ses cellules de code -- pas sur la longueur
+    d'une phrase : la derive de prose est signalee, elle ne bloque plus.
+    """
+    _root, cible, manifest = _carnet_qualifie(
+        tmp_path, "prose", _carnet_qualifiable("Introduction au module.")
+    )
+    assert manifest["series"][0]["notebooks"][0]["mesures"]["exercices"] == 1
+
+    # Une phrase s'allonge : c'est la seule difference avec le carnet qualifie.
+    phrase = "Introduction au module. " + "Une phrase de plus, corrigee ailleurs. " * 60
+    cible.write_text(json.dumps(_carnet_qualifiable(phrase)), encoding="utf-8")
+
+    findings = cq.check_manifest(manifest, root=_root)
+    derive = [f for f in findings if f.kind == "derive"]
+    assert derive, "la derive de prose doit etre signalee"
+    assert all(f.severity == "warning" for f in derive)
+    assert not [f for f in findings if f.severity == "error"]
+    assert any("prose_chars" in f.message for f in derive)
+    assert any("--refresh" in f.message for f in derive)
+
+    # Le mode --check sort en 0 : le lot de fusion n'est pas bloque.
+    chemin = tmp_path / "manifest.json"
+    chemin.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setattr(cq, "_REPO_ROOT", _root)
+    assert cq.main(["--check", "--manifest", str(chemin)]) == 0
+
+
+def test_derive_des_exercices_reste_une_erreur(tmp_path, monkeypatch):
+    """Un exercice retire change ce que le carnet demande : erreur, ``--check`` sort en 1."""
+    _root, cible, manifest = _carnet_qualifie(
+        tmp_path, "exercice", _carnet_qualifiable("Introduction au module.")
+    )
+    assert manifest["series"][0]["notebooks"][0]["mesures"]["exercices"] == 1
+
+    # L'exercice est retire du carnet : la demande change, avec lui.
+    cible.write_text(
+        json.dumps(_carnet_qualifiable("Introduction au module.", avec_exercice=False)),
+        encoding="utf-8",
+    )
+
+    findings = cq.check_manifest(manifest, root=_root)
+    erreurs = [f for f in findings if f.kind == "derive" and f.severity == "error"]
+    assert erreurs, "un exercice retire doit rester une erreur"
+    assert any("exercices 1 -> 0" in f.message for f in erreurs)
+
+    # Le mode --check sort en 1 : le carnet doit etre requalifie.
+    chemin = tmp_path / "manifest.json"
+    chemin.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setattr(cq, "_REPO_ROOT", _root)
+    assert cq.main(["--check", "--manifest", str(chemin)]) == 1
+
+
 def test_densite_sous_plancher_est_un_avertissement_pas_une_erreur(tmp_path):
     """#13410 : une densite basse est un defaut d'enrichissement, pas un classement faux.
 

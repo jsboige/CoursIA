@@ -1327,8 +1327,8 @@
             "exercices": 5,
             "cellules_code": 30,
             "cellules_md": 55,
-            "prose_chars": 52821,
-            "densite": 1760,
+            "prose_chars": 53412,
+            "densite": 1780,
             "densite_plancher": 1200,
             "kernel": "Python 3",
             "exigences": {
