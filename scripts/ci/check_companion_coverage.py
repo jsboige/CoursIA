@@ -89,7 +89,14 @@ EXEMPT_MARKERS = ("/_archive/",)
 # signal de site serait celui de l'interface Linux, pas celui du profil
 # Windows. Ce serait un second lecteur, pas un compagnon -- donc pas
 # l'imitation sans lecture derriere que la regle exclut.
+#
+# `scripts/gource/ocr_trames.ps1` lit les trames du film avec le moteur OCR
+# integre a Windows (`Windows.Media.Ocr`), qui n'existe pas ailleurs. Un `.sh`
+# appellerait un autre moteur et rendrait d'autres lectures : une autre mesure,
+# pas un compagnon. L'ancien emplacement, sous Vibe-Coding, etait couvert par
+# prefixe ; le nouveau est nomme ici (#36235).
 EXEMPT_FILES = {
+    "scripts/gource/ocr_trames.ps1",
     "docker-configurations/scripts/setup-win-acme-renewal.ps1",
     "docker-configurations/services/tts-multi/setup-iis-reverse-proxy.ps1",
     "scripts/genai-stack/Configure-IISAuthentication.ps1",
