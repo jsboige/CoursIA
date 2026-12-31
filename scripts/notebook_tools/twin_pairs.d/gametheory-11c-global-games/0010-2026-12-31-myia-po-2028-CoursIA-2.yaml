@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: 1462334e4c10558fd58526e8a394295183276dce
+csharp_sha: eb2ac1200a900b80e8db1e8fb6e3f71ef2569f84
+content_python_sha: 0220bcb776326048782421c51512275cc206e38425bbbd6a2b57c549f9409f24
+content_csharp_sha: 398f1bc07646ec41841da87a67195ddefe51b2a10d1a5f88d21225115ad5b5c3
+rust_sha: c95e2f1dbf7dcb00ddcd2311094c351202c45fd3
+content_rust_sha: e84b981f3848c7505dca9baf21c18d2284a7f0276948db8605df334e34a22e48
+reason: 'T2 #33436 tranche A : socle declare (objectifs, prerequis, duree) dans la
+  premiere cellule des trois jumeaux, markdown seul'
+audit_kind: manual
