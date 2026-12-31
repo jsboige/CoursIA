@@ -104,6 +104,8 @@ arch>=6.1.0  # GARCH models for volatility baseline tests
 # QC-Py-23c : from timesfm import TimesFM_2p5_200M_torch ; le paquet exige torch, laissé
 # en commentaire plus haut (installation séparée, CPU ou CUDA), et les poids sont
 # chargés depuis le hub HuggingFace. Aucune version n'est annoncée dans le carnet.
+# Le carnet QC-Py-23c importe `TimesFM_2p5_200M_torch` (poids google/timesfm-2.5-200m-pytorch)
+# et ne cite aucune version : aucune borne n'est posée ici.
 timesfm
 
 # ===============================

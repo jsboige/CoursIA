@@ -36,8 +36,9 @@ dice-ml
 diffprivlib==0.6.6
 
 # MLC-05d-Derive-Distribution-Deploiement-Python (from alibi_detect.cd import
-# KSDrift, ClassifierDrift, MMDDrift). Le carnet tourne dans le noyau coursia-drift
-# (Python 3.11) et non python3 (3.13) : aucun marqueur n'est posé ici, la
-# compatibilité 3.13 n'ayant pas été mesurée, et il cite la version 0.13 dans ses
-# sources sans la fixer.
-alibi-detect
+# KSDrift, ClassifierDrift, MMDDrift) : le paquet n'est pas installé par ce fichier.
+# Le carnet tourne dans le noyau dédié `coursia-drift` (Python 3.11) et cite la version
+# 0.13 ; sans version, un `pip install` sous Python 3.13 recule de six ans (0.4.4,
+# décembre 2020) et entraîne tensorflow, creme et opencv-python dans l'environnement
+# du cours. A installer dans le noyau du carnet :
+#   pip install "alibi-detect==0.13.0"
