@@ -62,6 +62,12 @@ déterminants).
 | produit matriciel (3.41) | `Matrix.mul` |
 | rang, rang des colonnes, rang des lignes (3.52) | `Matrix.rank` (`Matrix.rank_eq_finrank_span_cols`, `Matrix.rank_eq_finrank_span_row`) |
 | transposée (3.54) | `Matrix.transpose` |
+| dimension d'un produit (3.92, cas de deux espaces) | `Module.finrank_prod` |
+| somme directe de deux sous-espaces (3.93-3.94, cas de deux espaces) | `Disjoint p q`, `Submodule.finrank_sup_add_finrank_inf_eq` |
+| égalité de deux translatés (3.101) | `Submodule.Quotient.eq` |
+| espace quotient et application quotient (3.99, 3.103-3.104) | `V ⧸ p`, `Module K (V ⧸ p)`, `Submodule.mkQ` |
+| dimension du quotient (3.105) | `Submodule.finrank_quotient_add_finrank` |
+| application induite sur le quotient (3.106-3.107) | `Submodule.liftQ`, `Submodule.liftQ_apply`, `LinearEquiv.ofBijective` |
 | un facteur `X - C a` donne le zéro `a` (4.6, sens « facteur ⇒ zéro ») | `Polynomial.eval_mul`, `Polynomial.eval_sub` |
 | zéro si et seulement si facteur (4.6, énoncé complet) | `Polynomial.dvd_iff_isRoot` (non extrait) |
 
