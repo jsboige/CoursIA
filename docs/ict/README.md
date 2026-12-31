@@ -46,6 +46,12 @@ Lectures *horizontales* : où les fils se rejoignent, s'éloignent, se mélangen
 |----------|------|
 | [`d1-c4-rencontre-meta.md`](d1-c4-rencontre-meta.md) | **Méta-cadrage D1 ↔ C4** — la rencontre du formel et de l'opérationnel. Reformule l'isomorphisme `ρ_c = (π_c, W_c, P_c)` en termes symétriques (D1 *nomme*, C4 *mesure* — et réciproquement), borne ce que le pont permet et interdit. N'écrivable qu'après que D1 et C4 eurent chacun leur cadrage autonome. |
 
+### Contrôle et témoins — les artefacts mesurés
+
+| Document | Rôle |
+|----------|------|
+| [`trackP-validation-5681.md`](trackP-validation-5681.md) | **Track P (J-Lens, persona)** — validation des deux traces committées `ict_trackP_jlens_layer16_{trained,control}.npz` (Qwen3.5-4B base, couche 16, k=50, 20 panneaux, 1 002 positions) : conformité au contrat de schéma par l'organe `ict.jlens_trackP_traces.load_traces`, **reproductibilité** mesurée (tableaux identiques au rejeu du 28/12, seule la date de `__meta__` diffère), **l'espace lu est le vocabulaire** (top-k de logits de token, `d_sae = 248 320`), et **témoin de différence** (Jaccard moyen des top-50 = 0,00053 ; cosinus des vals = 0,99905 ; accord du top-1 = 0,4 %) interprété comme la **sensibilité du readout à la permutation seedée des embeddings d'entrée** — et non comme une géométrie de persona. Issue [#5681](https://github.com/jsboige/CoursIA/issues/5681). |
+
 ### Détail déporté du cadrage ICT-0
 
 Sections **sorties** de [`ICT-0-Framing.md`](../../MyIA.AI.Notebooks/IIT/ICT-Series/ICT-0-Framing.md) sous

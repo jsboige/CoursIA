@@ -68,6 +68,24 @@ MAX_COMPLETION = 384
 # generations par round. Toute autre geometrie doit etre annoncee.
 REFERENCE_EFFECTIVE_BATCH = 32
 
+#: Budget de completion PAR ETAGE -- une MESURE, pas un defaut arbitraire.
+#: L'etage 0.8-2B tourne a 384 tokens (resultats `m19_minicpm5_grpo/c384/`).
+#: L'etage 8-14B tourne a 1024 tokens : c'est la configuration du bras 8B qui
+#: porte un gradient (`D:/Dev/probe15099_runs/guard-grpo-qwen3-8b-c1024-mb4.log`,
+#: 19-20/11) -- `clipped_ratio` 0,31 a 0,94 et `grad_norm` 0,048 a 0,28.
+#: A 384, l'etage 9B produit `clipped_ratio = 1,0` a chaque pas (mesure du
+#: 30/12, run `qwen35_9b` seed 0, 4 pas) : plus aucune completion n'entre
+#: dans le loss (`mask_truncated_completions`), donc `grad_norm = 0` a tous
+#: les pas -- voir `truncation_diagnostic`.
+TIER_MAX_COMPLETION: dict[str, int] = {"0.8-2B": 384, "8-14B": 1024}
+
+#: Micro-batch par etage : le backward divise le tenseur de logits, donc le
+#: micro-batch divise la memoire. Mesure : le 9B a micro-batch 8 consomme
+#: 24 116 MiB sur 24 564 (30/12) ; a 1024 tokens de completion le cache KV
+#: triple, il ne tient plus a 8. Le bras 8B qui porte un gradient tourne a
+#: micro-batch 4.
+TIER_MICRO_BATCH: dict[str, int] = {"0.8-2B": 8, "8-14B": 4}
+
 MODELS: dict[str, dict[str, str]] = {
     "minicpm5": {
         "path_glob": "models--openbmb--MiniCPM5-2B/snapshots/*",
@@ -138,6 +156,24 @@ MODELS: dict[str, dict[str, str]] = {
 # Etages de taille compares par #15293 ("tableau comparatif 0.8B/2B vs 8-9B").
 # L'ordre est significatif : le plus petit d'abord.
 TIERS: tuple[str, ...] = ("0.8-2B", "8-14B")
+
+
+def default_run_config(model_key: str) -> dict[str, Any]:
+    """Configuration de reference d'un etage : budget, micro-batch, accumulation.
+
+    Les DEUX invariants de la geometrie DAPO sont preserves quand le
+    micro-batch change : le batch effectif reste a 32 completions par pas
+    (4 prompts x 8 generations) et le round de generation aussi, puisque
+    l'accumulation est doublee en meme temps (cf `build_trainer`).
+    """
+    tier = MODELS[model_key]["tier"]
+    micro = TIER_MICRO_BATCH[tier]
+    return {
+        "tier": tier,
+        "max_completion_length": TIER_MAX_COMPLETION[tier],
+        "per_device_batch": micro,
+        "grad_accum": max(1, REFERENCE_EFFECTIVE_BATCH // micro),
+    }
 
 
 def hf_hub_dir() -> Path:
@@ -662,6 +698,120 @@ def build_no_signal_guard(threshold: int) -> Any:
     return _NoSignalGuard()
 
 
+def truncation_diagnostic(logs: dict[str, Any]) -> dict[str, Any]:
+    """Diagnostic pur : le loss de CE pas est-il vide ?
+
+    `mask_truncated_completions=True` (pose par `build_trainer`) retire du
+    loss toute completion qui atteint la borne de completion. Si toutes les
+    completions du pas sont tronquees (`completions/clipped_ratio` == 1.0),
+    il ne reste rien a differencier : le loss de ce pas est vide, donc son
+    gradient l'est aussi.
+
+    **Ce diagnostic n'est PAS un verdict de mort**, et la mesure le montre :
+    sur les cinq graines 8B reelles committées (`results/m19_minicpm5_grpo/
+    c384/qwen3_8b_seed{0,1,7,42,99}.json`, 100 pas chacune), le nombre
+    CONSECUTIF de pas a loss vide monte a 11, 12, 13, 16 et **19** -- et
+    ces graines portent un gradient (premiere observation porteuse aux pas
+    7, 13, 12, 3 et 9). Une graine SAINE passe donc par des dizaines de pas
+    a loss vide. Seule la MESURE DU GRADIENT decide de la vie d'un run :
+    c'est ce que fait la garde no-signal (seuil de protocole 20).
+
+    Fonction PURE du log : elle se teste sans GPU, comme `no_signal_verdict`.
+    """
+    ratio = logs.get("completions/clipped_ratio")
+    if ratio is None:
+        # pas de mesure de troncature dans ce log : ce pas ne dit rien
+        return {"empty_loss": False, "reason": "no_measurement", "clipped_ratio": None}
+    try:
+        value = float(ratio)
+    except (TypeError, ValueError):
+        # mesure illisible : jamais d'alarme sur une mesure qu'on ne lit pas
+        return {"empty_loss": False, "reason": "measurement_unreadable",
+                "clipped_ratio": None}
+    if value < 1.0:
+        # au moins une completion entiere : le loss n'est pas vide
+        return {"empty_loss": False, "reason": "loss_not_empty",
+                "clipped_ratio": value}
+    return {"empty_loss": True, "reason": "all_completions_truncated",
+            "clipped_ratio": value}
+
+
+def truncation_summary(log_history: list[dict[str, Any]], model_key: str) -> dict[str, Any]:
+    """Bilan de troncature d'un run : combien de pas a loss vide, depuis quand.
+
+    Le bilan est une MESURE, pas un verdict : il dit combien de pas ont eu
+    un loss vide et si le run en a deja porte un. C'est ce qui rend le
+    diagnostic lisible en un coup d'oeil dans le log d'un run, au lieu
+    d'attendre le verdict de gradient a la fin.
+    """
+    steps = [truncation_diagnostic(entry) for entry in log_history]
+    empty = [s["empty_loss"] for s in steps]
+    consecutive = 0
+    max_consecutive = 0
+    for flag in empty:
+        consecutive = consecutive + 1 if flag else 0
+        max_consecutive = max(max_consecutive, consecutive)
+    carriers = [
+        i for i, entry in enumerate(log_history)
+        if entry.get("grad_norm") is not None
+        and float(entry["grad_norm"]) > 0.0
+    ]
+    return {
+        "steps_observed": len(steps),
+        "steps_empty_loss": sum(1 for flag in empty if flag),
+        "max_consecutive_empty_loss": max_consecutive,
+        "first_gradient_step": (carriers[0] + 1) if carriers else None,
+        "budget": MAX_COMPLETION,
+        "tier_budget": default_run_config(model_key)["max_completion_length"],
+        # Rappel mesure : sur les cinq graines 8B reelles, le max consecutif
+        # de pas a loss vide va jusqu'a 19 -- sous le seuil de protocole (20),
+        # mais pas loin. C'est pourquoi le seuil du gradient, et lui seul,
+        # decide de l'arret d'un run.
+        "healthy_reference_max_consecutive": 19,
+        "no_signal_protocol_threshold": NO_SIGNAL_PROTOCOL_THRESHOLD,
+    }
+
+
+def build_truncation_diagnostic(model_key: str) -> Any:
+    """Callback transformers : signale des la premiere fois que le loss est vide.
+
+    Il n'ARRETE PAS le run : la mesure (voir `truncation_diagnostic`) montre
+    qu'une graine saine passe par des dizaines de pas a loss vide, et un arret
+    sur ce seul fait tuerait des graines saines (19 pas consecutifs mesures
+    sur la graine 99, qui porte un gradient a son 9e pas). Le callback rend
+    le fait VISIBLE au bon moment (un pas) au lieu de le laisser decouvrir a
+    la fin du protocole.
+    """
+    from transformers import TrainerCallback
+
+    class _TruncationDiagnostic(TrainerCallback):
+        def __init__(self) -> None:
+            self.warned = False
+            self.steps_empty_loss = 0
+            self.model_key = model_key
+
+        def on_log(self, args: Any, state: Any, control: Any,
+                   logs: dict[str, Any] | None = None, **kwargs: Any) -> Any:
+            logs = logs or {}
+            d = truncation_diagnostic(logs)
+            if d["empty_loss"]:
+                self.steps_empty_loss += 1
+                if not self.warned:
+                    self.warned = True
+                    print(f"[{self.model_key}] ALERTE loss vide : toutes les "
+                          f"completions de ce pas sont tronquees (clipped_ratio "
+                          f"= {d['clipped_ratio']}). Le gradient de ce pas est "
+                          f"nul par construction. Ce n'est PAS un verdict de "
+                          f"mort : les graines 8B reelles portent jusqu'a 19 "
+                          f"pas consecutifs a loss vide avant de porter un "
+                          f"gradient. Budget en cours = {MAX_COMPLETION} "
+                          f"tokens (reference de l'etage = "
+                          f"{default_run_config(self.model_key)['max_completion_length']}).")
+            return control
+
+    return _TruncationDiagnostic()
+
+
 def build_trainer(
     model_key: str, seed: int, steps: int, train_rows: list[dict[str, Any]],
     reward_fn: Any = dapo_reward, dataset_key: str = "dapo",
@@ -980,6 +1130,104 @@ def mode_selftest() -> int:
             print(f"FAIL: no_signal_verdict({norms}, {thr}) -> {v} "
                   f"(attendu abort={want_abort}, reason={want_reason})")
     n_guard = len(guard_cases) - len(guard_fails)
+
+    # Diagnostic de troncature (#15293, mesure du 30/12) : la decision est une
+    # FONCTION PURE du log, elle se teste sans GPU. Elle ne dit PAS que le run
+    # est mort : elle dit que le loss de CE pas est vide.
+    trunc_cases: list[tuple[dict[str, Any], bool, str]] = [
+        ({"completions/clipped_ratio": 1.0}, True, "all_completions_truncated"),
+        ({"completions/clipped_ratio": 0.9375}, False, "loss_not_empty"),
+        ({"completions/clipped_ratio": 0.3125}, False, "loss_not_empty"),
+        ({"completions/clipped_ratio": 0.0}, False, "loss_not_empty"),
+        ({}, False, "no_measurement"),
+        ({"completions/clipped_ratio": "illisible"}, False, "measurement_unreadable"),
+    ]
+    trunc_fails = []
+    for logs, want_empty, want_reason in trunc_cases:
+        v = truncation_diagnostic(logs)
+        if v["empty_loss"] != want_empty or v["reason"] != want_reason:
+            trunc_fails.append((logs, v))
+            print(f"FAIL: truncation_diagnostic({logs}) -> {v} "
+                  f"(attendu empty_loss={want_empty}, reason={want_reason})")
+
+    # Configuration par etage : le budget et la geometrie qui portent un
+    # gradient, et l'INVARIANT (batch effectif = 32) preserve dans tous les cas.
+    for key, want_budget, want_micro in (
+        ("minicpm5", 384, 8), ("qwen35", 384, 8),
+        ("qwen3_8b", 1024, 4), ("qwen35_9b", 1024, 4),
+    ):
+        cfg = default_run_config(key)
+        if cfg["max_completion_length"] != want_budget:
+            trunc_fails.append((key, cfg))
+            print(f"FAIL: default_run_config({key}) budget = "
+                  f"{cfg['max_completion_length']} (attendu {want_budget})")
+        if cfg["per_device_batch"] != want_micro:
+            trunc_fails.append((key, cfg))
+            print(f"FAIL: default_run_config({key}) micro-batch = "
+                  f"{cfg['per_device_batch']} (attendu {want_micro})")
+        effective = cfg["per_device_batch"] * cfg["grad_accum"]
+        if effective != REFERENCE_EFFECTIVE_BATCH:
+            trunc_fails.append((key, cfg))
+            print(f"FAIL: default_run_config({key}) batch effectif = {effective} "
+                  f"(attendu {REFERENCE_EFFECTIVE_BATCH})")
+
+    # Temoin du callback : il SIGNALE, il n'arrete pas. Un diagnostic qui
+    # arreterait le run tuerait des graines saines (mesure ci-dessous).
+    try:
+        from transformers import TrainerCallback  # noqa: F401
+
+        class _Ctrl:
+            should_training_stop = False
+
+        ctrl = _Ctrl()
+        diag = build_truncation_diagnostic("qwen35_9b")
+        diag.on_log(None, None, ctrl, {"completions/clipped_ratio": 1.0})
+        if ctrl.should_training_stop:
+            trunc_fails.append("callback_stops")
+            print("FAIL: diagnostic troncature : il ARRETE le run, il doit signaler")
+        if not diag.warned:
+            trunc_fails.append("callback_silent")
+            print("FAIL: diagnostic troncature : il ne signale pas le loss vide")
+    except ImportError as exc:  # pragma: no cover - env sans transformers
+        print(f"câblage troncature NON teste ({exc})")
+
+    # CALIBRATION -- le temoin NEGATIF de la tentation d'arret sur la
+    # troncature : sur les cinq graines 8B REELLES (100 pas chacune), le
+    # nombre CONSECUTIF de pas a loss vide monte jusqu'a 19, et ces graines
+    # portent un gradient (premiere observation porteuse aux pas 7, 13, 12,
+    # 3 et 9). Un arret sur « toutes les completions tronquees » tuerait donc
+    # des graines SAINES : c'est le gradient, et lui seul, qui decide. Ce
+    # test verrouille cette conclusion : si le seuil de protocole passait
+    # sous la plus longue serie mesuree, il tuerait une graine saine.
+    calib_fails = []
+    calib_rows = []
+    for rel in ("c384/qwen3_8b_seed0.json", "c384/qwen3_8b_seed1.json",
+                "c384/qwen3_8b_seed7.json", "c384/qwen3_8b_seed42.json",
+                "c384/qwen3_8b_seed99.json"):
+        path = REPO_RESULTS / rel
+        if not path.exists():
+            continue
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        summary = truncation_summary(payload.get("log_history", []), "qwen3_8b")
+        calib_rows.append((rel, summary))
+        if summary["max_consecutive_empty_loss"] >= NO_SIGNAL_PROTOCOL_THRESHOLD:
+            calib_fails.append((rel, summary))
+            print(f"FAIL: calibration {rel} : "
+                  f"{summary['max_consecutive_empty_loss']} pas consecutifs a "
+                  f"loss vide, seuil de protocole "
+                  f"{NO_SIGNAL_PROTOCOL_THRESHOLD} -- un arret sur la troncature "
+                  f"aurait tue cette graine saine")
+        if summary["first_gradient_step"] is None:
+            calib_fails.append((rel, "aucun pas porteur"))
+            print(f"FAIL: calibration {rel} : aucun pas porteur de gradient")
+    for rel, summary in calib_rows:
+        print(f"  calibration troncature {rel}: "
+              f"{summary['steps_empty_loss']}/{summary['steps_observed']} pas a "
+              f"loss vide, max consecutif "
+              f"{summary['max_consecutive_empty_loss']}, 1er pas porteur "
+              f"{summary['first_gradient_step']}")
+    n_trunc = (len(trunc_cases) + 12 + 2 + len(calib_rows)
+               - len(trunc_fails) - len(calib_fails))
 
     # Rejeu des `log_history` REELS des quatre graines completes du bras 8B
     # (#15293, revue du 24/12) : au seuil de protocole (20), aucune de ces
@@ -1398,8 +1646,8 @@ def mode_selftest() -> int:
               f"{rep['n_tenseurs']} tenseurs charges, "
               f"{len(rep['manquants'])} manquant(s)")
 
-    total_ok = n_match + n_xlam + n_guard + (2 - len(hub_fails))
-    total = len(cases) + len(xlam_cases) + len(guard_cases) + 2
+    total_ok = n_match + n_xlam + n_guard + n_trunc + (2 - len(hub_fails))
+    total = len(cases) + len(xlam_cases) + len(guard_cases) + n_trunc + 2
     total_ok += n_replay
     total += len(replay_files)
     if not wire_skipped:
@@ -1419,11 +1667,13 @@ def mode_selftest() -> int:
         texte_line = f"texte-seul {texte_total - len(texte_fails)}/{texte_total}"
     print(f"selftest: {total_ok}/{total} pass (dapo {n_match}/{len(cases)}, "
           f"xlam {n_xlam}/{len(xlam_cases)}, garde {n_guard}/{len(guard_cases)}, "
+          f"troncature {n_trunc}/{len(trunc_cases) + 14 + len(calib_rows)}, "
           f"rejeu-garde {n_replay}/{len(replay_files)}, "
           f"cache-hf {2 - len(hub_fails)}/2, {wire_line}, "
           f"etages {tier_total - len(tier_fails)}/{tier_total}, {texte_line})")
-    return 1 if (fails or xlam_fails or guard_fails or hub_fails or wire_fails
-                 or tier_fails or texte_fails or replay_fails) else 0
+    return 1 if (fails or xlam_fails or guard_fails or trunc_fails or calib_fails
+                 or hub_fails or wire_fails or tier_fails or texte_fails
+                 or replay_fails) else 0
 
 
 def mode_baseline(model_key: str, dataset_key: str) -> dict[str, Any]:
@@ -1512,6 +1762,13 @@ def mode_run(model_key: str, seed: int, steps: int, smoke: bool = False,
         trainer.add_callback(build_no_signal_guard(no_signal_threshold))
         print(f"[{model_key} seed{seed}] garde no-signal active sur "
               f"{no_signal_threshold} premiers pas")
+    # Diagnostic de troncature : il rend VISIBLE, des le premier pas, le fait
+    # que le loss est vide. Il n'arrete pas le run -- la mesure montre qu'une
+    # graine saine passe par des dizaines de pas a loss vide (cf
+    # truncation_diagnostic) ; c'est le gradient qui decide, pas la troncature.
+    trainer.add_callback(build_truncation_diagnostic(model_key))
+    print(f"[{model_key} seed{seed}] diagnostic troncature active (alerte au "
+          f"premier pas a loss vide, sans arret)")
 
     pre = evaluate(trainer, eval_rows, seed, match_fn=ds["match"])
     print(f"[{model_key} seed{seed}] pre-eval: {pre}")
@@ -1526,6 +1783,16 @@ def mode_run(model_key: str, seed: int, steps: int, smoke: bool = False,
     verdict = no_signal_verdict(observed, no_signal_threshold)
     aborted = bool(verdict["abort"])
     verdict["grad_norms"] = [round(float(g), 6) for g in observed]
+
+    # Bilan de troncature sur l'historique COMPLET : meme fonction pure que
+    # celle du callback, appliquee a tous les pas. C'est une MESURE, pas un
+    # verdict : un run sain peut avoir des dizaines de pas a loss vide.
+    truncation = truncation_summary(trainer.state.log_history, model_key)
+    print(f"[{model_key} seed{seed}] troncature : "
+          f"{truncation['steps_empty_loss']}/{truncation['steps_observed']} pas "
+          f"a loss vide (max consecutif "
+          f"{truncation['max_consecutive_empty_loss']}, premier pas porteur "
+          f"{truncation['first_gradient_step']})")
 
     if aborted:
         # Run mort : aucun post-eval (le GPU est encore plus precieux que la
@@ -1581,6 +1848,10 @@ def mode_run(model_key: str, seed: int, steps: int, smoke: bool = False,
         # dit rien du signal -- cf no_signal_verdict).
         "aborted": aborted,
         "no_signal_guard": verdict,
+        # Verdict de troncature : il dit POURQUOI le loss est vide quand il
+        # l'est, et quel budget relever. Une garde sans remede laisse le
+        # lecteur deviner le parametre qui change.
+        "truncation_diagnostic": truncation,
         "log_history": log_history,
         "wallclock_s": round(time.time() - t0, 1),
     }
@@ -2191,8 +2462,9 @@ def main() -> int:
     ap.add_argument(
         "--per-device-batch",
         type=int,
-        default=8,
-        help="micro-batch en sequences par forward/backward (defaut : 8). "
+        default=None,
+        help="micro-batch en sequences par forward/backward (defaut : celui de "
+             "l'etage -- 8 pour 0.8-2B, 4 pour 8-14B ; cf TIER_MICRO_BATCH). "
              "Diviser ce nombre divise le tenseur de logits du backward ; "
              "pour que la MESURE ne bouge pas, il faut doubler --grad-accum "
              "en meme temps (batch effectif et round de generation inchanges).",
@@ -2200,8 +2472,9 @@ def main() -> int:
     ap.add_argument(
         "--grad-accum",
         type=int,
-        default=4,
-        help="accumulation de gradient (defaut : 4). Le batch effectif par "
+        default=None,
+        help="accumulation de gradient (defaut : celle de l'etage, 32 divise "
+             "par le micro-batch). Le batch effectif par "
              "pas d'optimiseur vaut --per-device-batch x --grad-accum ; "
              "le round de generation vaut le meme produit (4 prompts x 8 "
              "generations a 8 x 4).",
@@ -2224,6 +2497,12 @@ def main() -> int:
     if not args.thinking:
         CHAT_KWARGS.clear()
         CHAT_KWARGS["enable_thinking"] = False
+        # Budget par ETAGE (mesure, cf TIER_MAX_COMPLETION) : le budget global
+        # 384 tokens est celui de l'etage 0.8-2B. L'appliquer a l'etage 8-14B
+        # produit un run MORT par construction : mesure du 30/12, le 9B a 384
+        # tokens donne `clipped_ratio = 1,0` a chaque pas, donc un loss vide
+        # et `grad_norm = 0` (cf truncation_diagnostic).
+        MAX_COMPLETION = TIER_MAX_COMPLETION[MODELS[args.model]["tier"]]
     else:
         MAX_COMPLETION = 1024
     if args.max_completion is not None:
@@ -2245,12 +2524,26 @@ def main() -> int:
     global EVAL_N_PROMPTS, TRAIN_POOL
     if args.mode == "smoke":
         EVAL_N_PROMPTS, TRAIN_POOL = 8, 16
+    # Geometrie par ETAGE (mesure) : le micro-batch divise la memoire du
+    # backward, l'accumulation se dedouble pour que le batch effectif (32
+    # completions = 4 prompts x 8 generations) et le round de generation
+    # restent inchanges. Un --per-device-batch donne seul suffit : l'accumulation
+    # est deduitee pour preserver l'invariant.
+    tier_cfg = default_run_config(args.model)
+    per_device_batch = (args.per_device_batch if args.per_device_batch is not None
+                         else tier_cfg["per_device_batch"])
+    grad_accum = (args.grad_accum if args.grad_accum is not None
+                   else max(1, REFERENCE_EFFECTIVE_BATCH // per_device_batch))
+    print(f"[config] etage {tier_cfg['tier']} : budget de completion = "
+          f"{MAX_COMPLETION} tokens, micro-batch = {per_device_batch}, "
+          f"accumulation = {grad_accum} (batch effectif "
+          f"{per_device_batch * grad_accum})")
     RUNS_ROOT.mkdir(parents=True, exist_ok=True)
     mode_run(args.model, args.seed, steps, smoke=args.mode == "smoke",
              dataset_key=args.dataset,
              no_signal_threshold=args.abort_if_no_signal,
-             per_device_batch=args.per_device_batch,
-             grad_accum=args.grad_accum)
+             per_device_batch=per_device_batch,
+             grad_accum=grad_accum)
     return 0
 
 

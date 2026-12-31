@@ -437,3 +437,70 @@ def test_zero_and_positive_max_links_behavior_unchanged(monkeypatch) -> None:
     assert len(probed) == 2
     assert result.checked == 2
     assert result.instrument_errors == []
+
+
+# ---------------------------------------------------------------------------
+# #35726 (critere 7) : la borne suit la taille reelle du site
+# ---------------------------------------------------------------------------
+
+
+def test_aucune_borne_par_defaut() -> None:
+    """La constante calibree a la main a disparu : plus de plafond implicite."""
+    mod = _load()
+    assert mod.MAX_LINKS is None
+
+
+def test_le_defaut_sonde_tout_ce_que_le_site_expose(monkeypatch) -> None:
+    """Controle negatif : au-dela de l'ancienne borne (3300), rien n'est coupe.
+
+    Sur le code d'avant (borne 3300 ecrite a la main), ce meme scenario
+    produisait une troncature signalee (rc 2) et un avertissement de
+    proximite -- c'est-a-dire un verdict incomplet presente comme une
+    mesure. Desormais : 3350 liens extraits, 3350 sondes, aucun avertissement.
+    """
+    mod = _load()
+    count = 3350
+    html = "".join(f'<a href="p{i}.html">x</a>' for i in range(count))
+    monkeypatch.setattr(mod, "fetch_text", lambda url, timeout=None: html)
+    monkeypatch.setattr(mod, "probe_status", lambda url, timeout=None: 200)
+
+    result = mod.run_check(BASE, ("/",))
+
+    assert result.extracted == count
+    assert result.checked == count
+    assert result.ok == count
+    assert result.max_links is None
+    assert result.warnings == []
+    assert result.instrument_errors == []
+
+
+def test_le_rapport_json_porte_extracted_et_max_links(monkeypatch, capsys) -> None:
+    """Le rapport expose ce qui a ete extrait et quel plafond a ete demande."""
+    mod = _load()
+    html = "".join(f'<a href="p{i}.html">x</a>' for i in range(5))
+    monkeypatch.setattr(mod, "fetch_text", lambda url, timeout=None: html)
+    monkeypatch.setattr(mod, "probe_status", lambda url, timeout=None: 200)
+
+    assert mod.main(["--base-url", BASE, "--page", "/", "--json"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["extracted"] == 5
+    assert report["max_links"] is None
+
+    assert mod.main(["--base-url", BASE, "--page", "/", "--max-links", "2",
+                     "--json"]) == 2
+    report = json.loads(capsys.readouterr().out)
+    assert report["max_links"] == 2
+
+
+def test_le_rapport_texte_commence_par_extracted(monkeypatch, capsys) -> None:
+    """La premiere ligne nomme le nombre extrait -- la mesure avant le verdict."""
+    mod = _load()
+    html = "".join(f'<a href="p{i}.html">x</a>' for i in range(3))
+    monkeypatch.setattr(mod, "fetch_text", lambda url, timeout=None: html)
+    monkeypatch.setattr(mod, "probe_status", lambda url, timeout=None: 200)
+
+    assert mod.main(["--base-url", BASE, "--page", "/"]) == 0
+    line = capsys.readouterr().out.splitlines()[0]
+    assert line.startswith("[site-links] extracted=3")
+    assert "max_links=" not in line
+

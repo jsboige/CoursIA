@@ -9,9 +9,16 @@ import MathLibExamples.CartierMillerTrace_en
 # Serre's formula for `y² = x³ + x`
 
 Over `ZMod p`, the coefficient of `X^(p - 1)` in `(X³ + X)^((p - 1)/2)`
-is the Frobenius trace reduced modulo `p`. The proof starts with the point count,
-applies Euler's criterion, and sums monomials over the finite field. The degree
-bound leaves only one term with nonzero sum.
+is the Frobenius trace reduced modulo `p`. The proof has two steps, and the
+first one counts no point:
+
+1. **Coefficients ↔ values** — for every odd prime, the coefficient of
+   `X^(p - 1)` is the opposite of the sum of the values of the polynomial over
+   `ZMod p` (`scalaireCartierE1728_eq_neg_somme`): expand, sum the monomials,
+   and the degree bound leaves a single nonzero term (`sum_eval_eq_neg_coeff`).
+2. **The trace** — the `Trace` layer reads the power sum as a character sum
+   (Euler's criterion, `quadraticChar_zmod_eq_pow`), then the character sum as
+   the trace (`traceE1728_eq`): this is Serre's formula (`serre_e1728`).
 
 The scalar associated with `dx/y` is represented here by a polynomial coefficient;
 the module constructs neither the curve's differentials nor the geometric action
@@ -45,8 +52,9 @@ private theorem sum_pow_zmod_of_ne_zero (p : ℕ) [NeZero p] [Fact p.Prime]
       simpa only [ZMod.card] using FiniteField.sum_pow_units (ZMod p) m
 
 /-- Below `2 * (p - 1)`, only the power `p - 1` contributes: the sum for exponent
-zero is `p`, hence zero in `ZMod p`. -/
-private theorem sum_eval_eq_neg_coeff (p : ℕ) [NeZero p] [Fact p.Prime]
+zero is `p`, hence zero in `ZMod p`. An identity between the coefficients and the
+values of a polynomial, with no degree assumption beyond the bound. -/
+theorem sum_eval_eq_neg_coeff (p : ℕ) [NeZero p] [Fact p.Prime]
     (g : (ZMod p)[X]) (hg : g.natDegree < 2 * (p - 1)) :
     (∑ x : ZMod p, g.eval x) = -g.coeff (p - 1) := by
   simp_rw [eval_eq_sum_range' hg]
@@ -70,40 +78,49 @@ private theorem sum_eval_eq_neg_coeff (p : ℕ) [NeZero p] [Fact p.Prime]
       rw [sum_pow_zmod_of_ne_zero p m hz, if_neg hnd, mul_zero]
   · simp [mem_range, show p - 1 < 2 * (p - 1) by omega]
 
-/-! ### Frobenius trace and Cartier scalar -/
+/-! ### The Cartier scalar: coefficients, values, trace -/
 
 /-- The scalar associated with `dx/y`: the coefficient of `X^(p - 1)` in
 `(X³ + X)^((p - 1)/2)`. -/
 noncomputable def scalaireCartierE1728 (p : ℕ) [NeZero p] : ZMod p :=
   ((X ^ 3 + X : (ZMod p)[X]) ^ ((p - 1) / 2)).coeff (p - 1)
 
-/-- Serre's formula for `y² = x³ + x`: the Cartier scalar is the Frobenius trace
-in `ZMod p`. -/
-theorem serre_e1728 (p : ℕ) [NeZero p] [Fact p.Prime] (hp5 : 5 ≤ p) :
-    scalaireCartierE1728 p = (CartierMillerTrace_en.traceE1728 p : ZMod p) := by
-  have hp2 : p ≠ 2 := by omega
-  have hc : ringChar (ZMod p) ≠ 2 := by simpa only [ZMod.ringChar_zmod_n] using hp2
-  have hhalf : p / 2 = (p - 1) / 2 := by
-    obtain ⟨k, hk⟩ := (Fact.out : Nat.Prime p).odd_of_ne_two hp2
+/-- Degree bound of the layer: for an odd prime `p`, the `(p - 1) / 2`-th power
+of a polynomial of degree at most `3` stays below `2 * (p - 1)`. -/
+theorem natDegree_pow_half_lt (p : ℕ) [NeZero p] [Fact p.Prime] (hp2 : p ≠ 2)
+    (P : (ZMod p)[X]) (hP : P.natDegree ≤ 3) :
+    (P ^ ((p - 1) / 2)).natDegree < 2 * (p - 1) := by
+  have h3 : 3 ≤ p := by
+    have h1p : 1 < p := (Fact.out : Nat.Prime p).one_lt
     omega
-  have hchi (y : ZMod p) : (quadraticChar (ZMod p) y : ZMod p) = y ^ ((p - 1) / 2) := by
-    simpa only [ZMod.card, hhalf] using quadraticChar_eq_pow_of_char_ne_two' hc y
-  let g : (ZMod p)[X] := (X ^ 3 + X) ^ ((p - 1) / 2)
-  have hbase : (X ^ 3 + X : (ZMod p)[X]).natDegree ≤ 3 := by
-    exact (natDegree_add_le _ _).trans (by simp)
-  have hg : g.natDegree < 2 * (p - 1) := by
-    dsimp only [g]
-    rw [natDegree_pow]
-    have hbound : 3 * ((p - 1) / 2) < 2 * (p - 1) := by omega
-    rw [Nat.mul_comm ((p - 1) / 2)]
-    exact (Nat.mul_le_mul_right ((p - 1) / 2) hbase).trans_lt hbound
-  rw [CartierMillerTrace_en.traceE1728_eq p hp2, Int.cast_neg, Int.cast_sum]
-  simp_rw [hchi]
-  change g.coeff (p - 1) = _
-  have heval (x : ZMod p) : g.eval x = (x ^ 3 + x) ^ ((p - 1) / 2) := by
-    simp [g, eval_pow]
+  rw [natDegree_pow]
+  have hbound : 3 * ((p - 1) / 2) < 2 * (p - 1) := by omega
+  rw [Nat.mul_comm ((p - 1) / 2)]
+  exact (Nat.mul_le_mul_right ((p - 1) / 2) hP).trans_lt hbound
+
+/-- **Coefficients ↔ values identity**: the coefficient of `X^(p - 1)` is the
+opposite of the sum of the values of the polynomial over `ZMod p`. For every odd
+prime, with no point count and no quadratic character. -/
+theorem scalaireCartierE1728_eq_neg_somme (p : ℕ) [NeZero p] [Fact p.Prime]
+    (hp2 : p ≠ 2) :
+    scalaireCartierE1728 p = -∑ x : ZMod p, (x ^ 3 + x) ^ ((p - 1) / 2) := by
+  have hg := natDegree_pow_half_lt p hp2 (X ^ 3 + X : (ZMod p)[X])
+    ((natDegree_add_le _ _).trans (by simp))
+  have heval (x : ZMod p) : ((X ^ 3 + X : (ZMod p)[X]) ^ ((p - 1) / 2)).eval x
+      = (x ^ 3 + x) ^ ((p - 1) / 2) := by
+    simp [eval_pow]
+  rw [scalaireCartierE1728]
   simp_rw [← heval]
-  rw [sum_eval_eq_neg_coeff p g hg, neg_neg]
+  rw [sum_eval_eq_neg_coeff p _ hg, neg_neg]
+
+/-- Serre's formula for `y² = x³ + x`: the Cartier scalar is the Frobenius trace
+in `ZMod p`, for every odd prime. This is the coefficients ↔ values identity,
+read as a character by Euler's criterion, then as the trace. -/
+theorem serre_e1728 (p : ℕ) [NeZero p] [Fact p.Prime] (hp2 : p ≠ 2) :
+    scalaireCartierE1728 p = (CartierMillerTrace_en.traceE1728 p : ZMod p) := by
+  rw [scalaireCartierE1728_eq_neg_somme p hp2, CartierMillerTrace_en.traceE1728_eq p hp2,
+    Int.cast_neg, Int.cast_sum]
+  simp_rw [CartierMillerTrace_en.quadraticChar_zmod_eq_pow p hp2]
 
 /-- Multiplication by `X²` shifts the coefficient at `p - 1` to index `p + 1`,
 which the polynomial Cartier operator selects at degree `1`. -/
