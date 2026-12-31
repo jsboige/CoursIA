@@ -553,7 +553,7 @@ def _utc_now_iso():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
 
-def _gpu_gate_check(entity, my_lane, remote=GPU_LEDGER_REMOTE_DEFAULT):
+def _gpu_gate_check(entity, my_lane, remote=GPU_LEDGER_REMOTE_DEFAULT, carte=None):
     """Consulte ``check_pending`` pour l'entite. Rend ``(verdict, detail)``.
 
     ``my_lane`` est la lane qui demande le device (``--gpu-holder``). Elle est
@@ -564,6 +564,12 @@ def _gpu_gate_check(entity, my_lane, remote=GPU_LEDGER_REMOTE_DEFAULT):
     lanceur admettait un second job sur un device deja reserve (PR #22755,
     finding Hermes 1).
 
+    ``carte`` est l'identite de la carte que le job va reellement occuper
+    (#35490) : elle est TRANSMISE au gate (``--card-uuid``), qui refuse
+    (HOLD) une reservation vivante qui designe une AUTRE carte -- une
+    reservation ne se deplace pas silencieusement d'un emplacement vers une
+    carte.
+
     verdict ``None`` signifie SOURCE INDISPONIBLE : appel en panne, sortie non
     JSON, ou verdict absent -- dans les trois cas l'appelant refuse.
     """
@@ -571,11 +577,14 @@ def _gpu_gate_check(entity, my_lane, remote=GPU_LEDGER_REMOTE_DEFAULT):
         # Fail-CLOSED : un appel sans lane ne peut pas etre admis sur un device
         # tenu, et le gate ne doit pas etre consulte sans elle.
         return None, "lane appelante absente : le gate ne peut prouver aucune propriete"
-    rc, out, err = _run_ledger_organ([
+    arguments = [
         "check_pending", "--ledger", GPU_LEDGER_NAME,
         "--entity", entity, "--remote", remote,
         "--my-lane", my_lane, "--json",
-    ])
+    ]
+    if carte:
+        arguments += ["--card-uuid", carte]
+    rc, out, err = _run_ledger_organ(arguments)
     if rc is None:
         return None, err
     lines = [ln for ln in (out or "").strip().splitlines() if ln.strip()]
@@ -664,6 +673,63 @@ def _gpu_publish_reservations(machine, remote=GPU_LEDGER_REMOTE_DEFAULT):
     if rc != 0:
         return False, f"rc={rc} : {(err or out).strip()[:300]}"
     return True, (out or "").strip()[-200:]
+
+
+def _gpu_designer_carte(entity, gpu_uuid=None):
+    """La carte que la reservation designe. Rend ``(carte, detail)``.
+
+    L'IDENTITE, pas l'emplacement (#35490) : deux enumerations divergent des
+    qu'une carte est echangee (le 30/12/2026, la visite de 09:00Z a echange
+    deux cartes de `myia-ai-01` -- les index ont change, les UUID non). Une
+    reservation qui ne nomme qu'un emplacement designe donc un emplacement, et
+    rien ne garantit plus que le job occupe la carte promise.
+
+    La carte est MESUREE (`scripts/ci/gpu_register.py` lit l'UUID reel de la
+    carte qui occupe l'emplacement du hold). Si l'appelant DECLARE une carte
+    (`--gpu-uuid`), c'est elle qui est designee : le declareur peut etre une
+    autre machine (un emprunt de carte), que la mesure locale ne voit pas.
+    La declaration et la mesure locale ne peuvent pas etre confondues : la
+    premiere est une PAROLE, la seconde une MESURE.
+
+    ``(None, raison)`` quand aucune carte ne peut etre etablie : l'appelant
+    refuse alors le lancement (fail-CLOSED).
+    """
+    if gpu_uuid:
+        return str(gpu_uuid).strip(), f"carte declaree par l'appelant ({gpu_uuid})"
+    _, _, device = entity.partition("#")
+    try:
+        index = int(device.replace("gpu", "").strip())
+    except ValueError:
+        return None, f"device illisible dans {entity!r}"
+    try:
+        ci_dir = Path(__file__).resolve().parent
+        if str(ci_dir) not in sys.path:
+            sys.path.insert(0, str(ci_dir))
+        import gpu_register  # noqa: PLC0415 - import tardif, chemin ajoute
+        mesure = gpu_register.mesurer(index)
+    except (RuntimeError, OSError, ValueError) as exc:
+        return None, f"carte illisible sur l'emplacement {index} : {exc}"
+    if not getattr(mesure, "gpu_uuid", None):
+        return None, f"la mesure de l'emplacement {index} ne porte aucun identifiant de carte"
+    return mesure.gpu_uuid, f"carte mesuree a l'emplacement {index}"
+
+
+def _gpu_workload_avec_carte(workload, carte):
+    """Le champ `workload` qui porte l'identite de la carte designee.
+
+    La convention (le jeton `carte=`) est celle du module pur du registre
+    (`scripts/coordination/ledger/debt_ledger_carte.py`) : une seule
+    definition, lue par l'ecriture ET par la lecture. Elle vit dans le champ
+    LIBRE `workload` et non dans un champ dedie : un champ inconnu est refuse
+    par les versions anterieures de l'organe, et une ligne refusee disparait
+    de la reduction de la flotte -- une reservation invisible vaut pire
+    qu'une reservation designee par convention (#35490).
+    """
+    ledger_dir = Path(__file__).resolve().parents[1] / "coordination" / "ledger"
+    if str(ledger_dir) not in sys.path:
+        sys.path.insert(0, str(ledger_dir))
+    import debt_ledger_carte  # noqa: PLC0415 - import tardif, chemin ajoute
+    return debt_ledger_carte.workload_avec_carte(workload, carte)
 
 
 def _gpu_build_fields(state, started_at, expected_end, holder, workload, issue):
@@ -920,6 +986,14 @@ def main(argv=None):
                          "prive")
     ap.add_argument("--gpu-issue", default=None, metavar="REPO#N",
                     help="issue de rattachement du hold (ex jsboige/CoursIA#1454)")
+    ap.add_argument("--gpu-uuid", default=None, metavar="UUID",
+                    help="identite de la carte designee par la reservation "
+                         "(ex GPU-b2d7d542-...). Absent, la carte MESUREE a "
+                         "l'emplacement du hold est designee ; presente, elle "
+                         "est designee telle quelle -- une declaration peut "
+                         "venir d'un autre poste (emprunt de carte), que la "
+                         "mesure locale ne voit pas. La reservation nomme "
+                         "une CARTE, pas un emplacement (#35490)")
     ap.add_argument("--gpu-register", default=None, metavar="FICHIER",
                     help="ecrire dans ce fichier le registre GPU produit par "
                          "l'organe de mesure (scripts/ci/gpu_register.py) a la "
@@ -1094,8 +1168,21 @@ def main(argv=None):
     # (et pour toujours sans --gpu-entity) : le teardown n'ecrit alors rien.
     gpu_res = None
     if args.gpu_entity:
+        # L'IDENTITE DE LA CARTE (#35490) est etablie AVANT le gate : le gate
+        # compare la carte que le job va occuper a celle que la reservation
+        # vivante designe. Sans elle, la reservation ne promettrait qu'un
+        # emplacement, et un echange de carte passerait inapercu.
+        carte, carte_detail = _gpu_designer_carte(args.gpu_entity, args.gpu_uuid)
+        if not carte:
+            _say(fh, f"REFUS : l'identite de la carte n'a pas pu etre etablie "
+                     f"pour {args.gpu_entity} -- {carte_detail} -- fail-CLOSED : "
+                     f"une reservation qui ne nomme pas sa carte ne reserve "
+                     f"rien.")
+            close_logs()
+            return RC_REFUSED
+        _say(fh, f"gpu-reservation : carte designee {carte} -- {carte_detail}")
         verdict, detail = _gpu_gate_check(
-            args.gpu_entity, args.gpu_holder, args.gpu_ledger_remote)
+            args.gpu_entity, args.gpu_holder, args.gpu_ledger_remote, carte=carte)
         if verdict not in GPU_GATE_GREEN_VERDICTS:
             if verdict is None:
                 _say(fh, f"REFUS : gate {GPU_LEDGER_NAME} INDISPONIBLE pour "
@@ -1128,7 +1215,7 @@ def main(argv=None):
             started_at=held_started_at,
             expected_end=expected_end,
             holder=args.gpu_holder,
-            workload=args.gpu_workload,
+            workload=_gpu_workload_avec_carte(args.gpu_workload, carte),
             issue=args.gpu_issue,
         )
         ok, obs_detail = _gpu_append_observation(
@@ -1143,9 +1230,10 @@ def main(argv=None):
         gpu_res = {
             "entity": args.gpu_entity,
             "holder": args.gpu_holder,
-            "workload": args.gpu_workload,
+            "workload": _gpu_workload_avec_carte(args.gpu_workload, carte),
             "issue": args.gpu_issue,
             "held_started_at": held_started_at,
+            "carte": carte,
         }
         _say(fh, f"gpu-reservation : held ecrit pour {args.gpu_entity} "
                  f"(debut {held_started_at}"

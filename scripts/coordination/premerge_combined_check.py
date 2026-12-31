@@ -137,6 +137,12 @@ INTEGRITY_TESTS: tuple[str, ...] = (
     "scripts/notebook_tools/tests/test_twin_index_collisions_ordinal_date.py::test_main_ne_porte_aucune_inversion_de_tout_haut",
     "scripts/tests/test_axiom_i18n_siblings.py::test_the_decisions_file_matches_the_recomputed_measurement",
     "scripts/tests/test_check_testpaths_coverage.py::test_duplicate_basenames_plafond_sur_main_actuel",
+    # #35964 (30/12) -- les naissances des lacs Lean : un lac ajoute sans son
+    # epingle, ou une page regeneree qui le revele, rougit `main` APRES le
+    # merge vert. Les trois tests lisent l'arbre fusionne (moins de 3 s).
+    "scripts/lean/tests/test_lean_material_map.py::test_tout_lac_du_depot_porte_une_epingle",
+    "scripts/lean/tests/test_lean_material_map.py::test_chaque_lac_de_la_page_porte_une_epingle",
+    "scripts/lean/tests/test_lean_material_map.py::test_les_epingles_valent_la_colonne_de_la_page",
 )
 
 DEFAULT_TIMEOUT_S = 600
