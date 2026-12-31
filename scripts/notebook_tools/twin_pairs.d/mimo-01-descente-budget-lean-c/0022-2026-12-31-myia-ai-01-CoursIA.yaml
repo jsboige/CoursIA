@@ -1,0 +1,11 @@
+date: '2026-12-31'
+by: myia-ai-01:CoursIA
+python_sha: 9ccbc39246c07b6012db1f163df9bcf04adcf8d8
+csharp_sha: 8bfd85e247b7001d1d9563c595f9ac7c9f9ecddf
+content_python_sha: ba789f8b2b02b916816db0d2a545146cdda3ff87d3d0c5bbd38cf58a0b7ec885
+content_csharp_sha: f985c04f64cb8e7dd09b0e04309d9808601104629b8cc579253dfbf1f1cbf7e8
+rust_sha: ac443c11df604040621dcb774f7d2daadb320cea
+content_rust_sha: d38502d2b8de498e7f07893984790a025837013d0535e5a26bb6065c4bef034f
+reason: libellé GALOIS-03 corrigé dans la cellule de références des trois carnets,
+  liens inchangés
+audit_kind: manual
