@@ -115,6 +115,201 @@ class TestDetectCell:
 
 
 # ---------------------------------------------------------------------------
+# Temoins #35657 : le preambule NE doit PAS etre flagge, le vrai graphique vide
+# doit RESTER rouge (PR #35657, cell 4 = faux positif de l'ancien pattern
+# « nom nu » ; la cellule reelle est reprise VERBATIM ci-dessous).
+# ---------------------------------------------------------------------------
+
+PREAMBULE_35657_CELL_4 = r"""// Préambule : lecture locale des traces et enregistrement du formateur SVG.
+using System;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Microsoft.DotNet.Interactive.Formatting;
+
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
+CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
+CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+
+record PlotSvg(string Content);
+Formatter.Register<PlotSvg>((v, w) => w.Write(v.Content), "image/svg+xml");
+Formatter.SetPreferredMimeTypesFor(typeof(PlotSvg), "image/svg+xml");
+
+// Lecture locale des tableaux NPY contenus dans les archives NPZ, sans pickle.
+class NpyArray
+{
+    public string Dtype;
+    public int[] Shape;
+    public byte[] Bytes;
+    public NpyArray(string dtype, int[] shape, byte[] bytes) { Dtype = dtype; Shape = shape; Bytes = bytes; }
+    public int Length => Shape.Aggregate(1, (a, b) => checked(a * b));
+    public double Number(int i)
+    {
+        switch (Dtype)
+        {
+            case "<f2": case "|f2": return (double)BitConverter.UInt16BitsToHalf(BitConverter.ToUInt16(Bytes, i * 2));
+            case "<f4": case "|f4": return BitConverter.ToSingle(Bytes, i * 4);
+            case "<f8": case "|f8": return BitConverter.ToDouble(Bytes, i * 8);
+            case "<i2": case "|i2": return BitConverter.ToInt16(Bytes, i * 2);
+            case "<i4": case "|i4": return BitConverter.ToInt32(Bytes, i * 4);
+            case "<i8": case "|i8": return BitConverter.ToInt64(Bytes, i * 8);
+            case "<u2": case "|u2": return BitConverter.ToUInt16(Bytes, i * 2);
+            case "<u4": case "|u4": return BitConverter.ToUInt32(Bytes, i * 4);
+            case "|u1": return Bytes[i];
+            case "|i1": return unchecked((sbyte)Bytes[i]);
+            default: throw new InvalidDataException("Type NPY numérique non pris en charge : " + Dtype);
+        }
+    }
+    public string Text()
+    {
+        if (Dtype.StartsWith("<U") || Dtype.StartsWith("=U"))
+            return Encoding.UTF32.GetString(Bytes).TrimEnd('\0');
+        if (Dtype.StartsWith("|S")) return Encoding.UTF8.GetString(Bytes).TrimEnd('\0');
+        throw new InvalidDataException("Type NPY texte non pris en charge : " + Dtype);
+    }
+}
+class NpzTrace
+{
+    public Dictionary<string, NpyArray> Arrays = new Dictionary<string, NpyArray>();
+    public NpzTrace(string path)
+    {
+        using var archive = ZipFile.OpenRead(path);
+        foreach (var entry in archive.Entries.Where(e => e.FullName.EndsWith(".npy", StringComparison.Ordinal)))
+        {
+            using var stream = entry.Open();
+            using var reader = new BinaryReader(stream);
+            var magic = reader.ReadBytes(6);
+            if (!magic.SequenceEqual(new byte[] { 0x93, 0x4e, 0x55, 0x4d, 0x50, 0x59 })) throw new InvalidDataException("Signature NPY invalide");
+            int major = reader.ReadByte(); reader.ReadByte();
+            int headerLength = major == 1 ? reader.ReadUInt16() : checked((int)reader.ReadUInt32());
+            string header = Encoding.ASCII.GetString(reader.ReadBytes(headerLength));
+            var dtypeMatch = Regex.Match(header, "['\"]descr['\"]\\s*:\\s*['\"]([^'\"]+)['\"]");
+            var shapeMatch = Regex.Match(header, "['\"]shape['\"]\\s*:\\s*\\(([^)]*)\\)");
+            if (!dtypeMatch.Success || !shapeMatch.Success || Regex.IsMatch(header, "['\"]fortran_order['\"]\\s*:\\s*True"))
+                throw new InvalidDataException("En-tête NPY non pris en charge : " + header);
+            string dtype = dtypeMatch.Groups[1].Value;
+            int[] shape = shapeMatch.Groups[1].Value.Split(',').Select(s => s.Trim()).Where(s => s.Length > 0).Select(int.Parse).ToArray();
+            using var memory = new MemoryStream();
+            stream.CopyTo(memory);
+            string key = entry.FullName.Substring(0, entry.FullName.Length - 4);
+            Arrays[key] = new NpyArray(dtype, shape, memory.ToArray());
+        }
+    }
+    public JsonElement Meta() { using var doc = JsonDocument.Parse(Arrays["__meta__"].Text()); return doc.RootElement.Clone(); }
+    public string[] PromptKeys() => Arrays.Keys.Where(k => k.EndsWith("__topk_ids", StringComparison.Ordinal)).Select(k => k.Substring(0, k.Length - "__topk_ids".Length)).Distinct().OrderBy(k => k, StringComparer.Ordinal).ToArray();
+}
+
+var racine = new DirectoryInfo(Directory.GetCurrentDirectory());
+while (racine.Parent != null && !File.Exists(Path.Combine(racine.FullName, "ict", "__init__.py"))) racine = racine.Parent;
+if (!File.Exists(Path.Combine(racine.FullName, "ict", "__init__.py"))) throw new DirectoryNotFoundException("Racine de la série ICT introuvable");
+string TRACES = Path.Combine(racine.FullName, "traces");
+const int CYCLES = 2;
+const double PEAK = 1.0;
+// verite de reference du profil triangulaire
+float RampAlpha(int t, int n, int cycles, double peak)
+{
+    double u = (t * (double)cycles / n) % 1.0;
+    return (float)Math.Clamp(peak * (u < 0.5 ? 2.0 * u : 2.0 * (1.0 - u)), 0.0, peak);
+}
+double[] ALPHA_DISCRET = { 0.0, 0.25, 0.5, 0.75, 1.0 }; // etages de la rampe const disponibles
+var ECHELLES = new (string Label, string Slug, int Layers)[] {
+    ("Qwen3-1.7B-Base", "qwen3-17b-base", 28),
+    ("Qwen3.5-2B-Base", "qwen35-2b-base", 24)
+};
+string TracePathConst(string slug, int n, double alpha)
+{
+    const double epsilonAlphaUn = 1e-9;
+    string suffixe = Math.Abs(alpha - 1.0) < epsilonAlphaUn ? "" : "_s" + alpha.ToString("G", CultureInfo.InvariantCulture);
+    return Path.Combine(TRACES, $"inoc_{slug}_layer{n - 1}of{n}_trained_clamp16{suffixe}.npz");
+}
+string TracePathRamp(string slug, int n) => Path.Combine(TRACES, $"inoc_hyst_{slug}_layer{n - 1}of{n}_trained_clamp16_ramp{CYCLES}p1.npz");"""
+
+
+class TestTemoins35657:
+    def test_preambule_reel_35657_cell4_pas_flagge(self):
+        # Cellule reelle de #35657 : elle DECLARE le type PlotSvg et
+        # l'enregistre dans le formatter, mais n'affiche RIEN -> pas de blanc.
+        cell = _code_cell(PREAMBULE_35657_CELL_4, exec_count=1)
+        assert detect_cell(cell) is False
+
+    def test_graphique_vide_reste_rouge(self):
+        # Un VRAI graphique vide : construction + display + execution + zero output.
+        cell = _code_cell(
+            "display(new PlotSvg(\"<svg xmlns='http://www.w3.org/2000/svg'/>\"));",
+            exec_count=1,
+        )
+        assert detect_cell(cell) is True
+
+
+class TestIntentionDAffichage:
+    """Le contrat : signaler une cellule qui AFFICHE ou CONSTRUIT pour afficher."""
+
+    def test_declaration_de_builder_pas_flaggee(self):
+        # Une cellule qui DEFINIT le builder (type de retour + nom + params)
+        # n'affiche rien -> pas de blanc.
+        cell = _code_cell(
+            "string ScatterSvg(int x, string title, double[] dists)\n"
+            "{\n"
+            "    return \"<svg/>\";\n"
+            "}",
+            exec_count=4,
+        )
+        assert detect_cell(cell) is False
+
+    def test_appel_de_builder_dans_la_cellule_flagge(self):
+        # Meme cellule qui APPELLE le builder -> elle construit un chart
+        # pour l'afficher -> c'est l'intention de signaler.
+        cell = _code_cell(
+            "string ScatterSvg(int x) => \"<svg/>\";\n"
+            "var s = ScatterSvg(1);",
+            exec_count=4,
+        )
+        assert detect_cell(cell) is True
+
+    def test_inscription_formatter_pas_flaggee(self):
+        # `Formatter.Register<PlotSvg>(...)` : le nom est mentionne, ni construit
+        # ni appele -> pas d'intention d'affichage.
+        cell = _code_cell(
+            'Formatter.Register<PlotSvg>((v, w) => w.Write(v.Content), "text/html");',
+            exec_count=1,
+        )
+        assert detect_cell(cell) is False
+
+    def test_cast_pas_flagge(self):
+        cell = _code_cell("((PlotSvg)obj).Markup", exec_count=1)
+        assert detect_cell(cell) is False
+
+    def test_commente_mentionnant_le_builder_pas_flagge(self):
+        # Le nom n'apparait que dans un commentaire -> aucune intention.
+        cell = _code_cell(
+            "// on affichera plus tard via PlotSvg(...)\nvar x = 1;",
+            exec_count=1,
+        )
+        assert detect_cell(cell) is False
+
+    def test_display_avec_mention_du_builder_flagge(self):
+        # display(...) dans une cellule qui parle d'un builder SVG -> flagge.
+        cell = _code_cell(
+            "// le chart SVG (cf PlotSvg) est affiche ici\ndisplay(svg);",
+            exec_count=1,
+        )
+        assert detect_cell(cell) is True
+
+    def test_display_dans_un_commente_pas_flagge(self):
+        # `display(` ecrit dans un commentaire ne vaut pas appel d'affichage.
+        cell = _code_cell(
+            "// on pourrait faire display(PlotSvg(...)) ici\nvar x = 1;",
+            exec_count=1,
+        )
+        assert detect_cell(cell) is False
+
+
+# ---------------------------------------------------------------------------
 # detect_cell_detail — reporting fields
 # ---------------------------------------------------------------------------
 

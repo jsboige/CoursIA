@@ -402,10 +402,22 @@ def common_ancestor(dirs: list[str]) -> str:
 
 
 def find_accretion_runs(paths: list[str], prefix: str,
-                        min_letters: int = 5) -> list[AccretionRun]:
-    """Point 2 : les numeros portant plus de `min_letters - 1` lettres."""
+                        min_letters: int = 5, root: str = "") -> list[AccretionRun]:
+    """Point 2 : les numeros portant plus de `min_letters - 1` lettres.
+
+    Avec `root` donne, seuls les carnets a la racine de la serie mesuree
+    comptent : une sequence d'accretions descendue dans un sous-dossier
+    (descente validee, ex. Search-03b..03g dans InformedSearch/) n'est pas
+    un defaut de tronc — les sous-dossiers sont rendus a part par
+    `census_series`. Sans `root`, comportement historique (tous les
+    dossiers) ; `census_series` passe toujours la racine.
+    """
     by_number: dict[str, set[str]] = defaultdict(set)
     for p in paths:
+        if root:
+            parent = p.rsplit("/", 1)[0] if "/" in p else ""
+            if parent != root:
+                continue
         name = parse_name(p.rsplit("/", 1)[-1])
         if name.series != prefix or name.number is None or name.accr is None:
             continue
@@ -491,7 +503,7 @@ def census_series(repo: Path, prefix: str,
     report = SeriesReport(series=prefix, root=root)
     subs = _subseries_dirs(series_paths, root)
     report.capstones = find_capstones(repo, subs)
-    report.accretion_runs = find_accretion_runs(series_paths, prefix)
+    report.accretion_runs = find_accretion_runs(series_paths, prefix, root=root)
     report.holes = find_holes(series_paths, prefix)
     report.tiny_subseries = find_tiny_subseries(repo, subs)
     report.subseries_formes = {d: forme_de(d) for d in sorted(subs)}

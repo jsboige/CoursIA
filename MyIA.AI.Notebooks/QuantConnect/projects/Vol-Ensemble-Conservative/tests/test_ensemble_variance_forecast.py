@@ -170,6 +170,43 @@ def test_portfolio_weights_take_less_exposure_when_assets_move_together():
     assert sum(together.values()) < sum(apart.values()) <= 1.0
 
 
+def garch_ll_aligned(rets: np.ndarray, params: tuple) -> float:
+    """Reference independante : noter chaque rendement avec la variance d'avant."""
+    omega, alpha, beta = params
+    v = float(np.var(rets[:min(50, len(rets))]))
+    ll = 0.0
+    for r in rets:
+        if v <= 1e-15:
+            return -1e30
+        ll += -0.5 * (np.log(2 * np.pi) + np.log(v) + r ** 2 / v)
+        v = omega + alpha * r ** 2 + beta * v
+    return ll
+
+
+def garch_ll_update_first(rets: np.ndarray, params: tuple) -> float:
+    """Ancien ordre (#34782) : la variance contient deja le rendement note."""
+    omega, alpha, beta = params
+    v = float(np.var(rets[:min(50, len(rets))]))
+    ll = 0.0
+    for r in rets:
+        v = omega + alpha * r ** 2 + beta * v
+        if v <= 1e-15:
+            return -1e30
+        ll += -0.5 * (np.log(2 * np.pi) + np.log(v) + r ** 2 / v)
+    return ll
+
+
+def test_garch_ll_scores_with_the_variance_before_the_return():
+    algo = make_algo("corrected", {TICKER: gaussian_returns(7)})
+    rets = np.array(algo.returns[TICKER])
+    params = (1e-5, 0.10, 0.85)
+    assert algo._garch_ll(rets, *params) == pytest.approx(garch_ll_aligned(rets, params))
+    # Temoignage negatif : sur une serie avec un choc, l'ancien ordre donne
+    # une vraisemblance differente, donc le test echoue sur le code d'avant.
+    rets[250] = 0.08
+    assert garch_ll_aligned(rets, params) != pytest.approx(garch_ll_update_first(rets, params))
+
+
 def test_portfolio_weights_never_borrow():
     vols = {"SPY": 0.05, "TLT": 0.05}
     weights = make_algo("corrected", correlated(4, 0.0))._portfolio_weights(vols, 0.08)

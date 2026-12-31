@@ -326,6 +326,47 @@ VERDICT_FORMS = {
     "out_of_scope": "OUT OF SCOPE -- ",
 }
 
+#: La NATURE d'un verdict, lue dans la FORME que l'organe pose. Les FORMES
+#: sont le vocabulaire de l'organe ; les NATURES sont celui du module de
+#: decision (`scripts/ci/pr_gate_main.py`). Ce passage est le seul endroit
+#: ou les deux se touchent -- une copie de la table deriverait en silence.
+_FORM_TO_KIND = {
+    "fail": pr_gate_main.KIND_FAIL,
+    "inconclusive": pr_gate_main.KIND_INCONCLUSIVE,
+    "dwell": pr_gate_main.KIND_DWELL,
+    "out_of_scope": pr_gate_main.KIND_FORK,
+}
+
+
+def _verdict_kind(message: str) -> str:
+    """La NATURE du verdict rendu, lue dans sa FORME.
+
+    Une forme inconnue (STARVED, PASS) ne rend aucune nature : le module
+    de decision ne connait que les quatre natures qu'il decide, et une
+    cinquieme copie de la table serait une seconde definition.
+    """
+    for form, kind in _FORM_TO_KIND.items():
+        if message.startswith(VERDICT_FORMS[form]):
+            return kind
+    return ""
+
+
+def _dwell_lift_at(dwell_msg: str) -> str:
+    """L'heure de LEVEE du plancher, lue dans le message de l'organe.
+
+    La forme du message vit chez l'emetteur (`scripts/ci/merge_dwell.py`)
+    et son inverse aussi (`parse_pending_message`) : l'organe ne la
+    rederive pas, il la RELIT. Un message illisible ne degrade que
+    l'affichage -- le verdict reste un DWELL, la fusion reste refusee.
+    """
+    if _merge_dwell is None:
+        return ""
+    try:
+        pending = _merge_dwell.parse_pending_message(dwell_msg or "")
+    except Exception:  # pragma: no cover - un parseur qui explose n'est pas un verdict
+        return ""
+    return str((pending or {}).get("lift_at") or "")
+
 
 def is_advisory(name: str, workflow_name: str = "") -> bool:
     """True when the check declares itself non-blocking by name (rule 6).
@@ -2612,7 +2653,9 @@ def main(argv: Iterable[str] | None = None) -> int:
                     + decision.outcome.detail
                 )
             else:
-                decision = pr_gate_main.dwell_decision(dwell_ok, dwell_msg)
+                decision = pr_gate_main.dwell_decision(
+                    dwell_ok, dwell_msg, lift_at=_dwell_lift_at(dwell_msg)
+                )
                 if decision.outcome is not None:
                     code = decision.outcome.code
                     message = (
@@ -2708,7 +2751,7 @@ def main(argv: Iterable[str] | None = None) -> int:
         # An INCONCLUSIVE verdict is not a defect: it is rendered as a
         # WARNING so the UI does not read it as a content failure. The
         # step still exits non-zero -- the state is unknown (rule 1).
-        level = pr_gate_main.annotation_level(code)
+        level = pr_gate_main.annotation_level(code, _verdict_kind(message))
         print(
             f"::{level}::[pr-gate] {_workflow_command_escape(message)}",
             file=sys.stderr,

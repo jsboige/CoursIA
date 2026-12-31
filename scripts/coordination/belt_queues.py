@@ -76,6 +76,7 @@ import gh_issue_bulk as gbulk  # noqa: E402
 import gh_identity  # noqa: E402
 import grain_tag as gt  # noqa: E402
 import recette_due as rd  # noqa: E402
+import tapis_flux as tf  # noqa: E402
 import tirage_journal as tj  # noqa: E402
 
 #: Le rendu du tableau des files est un module a part entier
@@ -631,10 +632,34 @@ def equite_dispatch(assignment: dict, belt: dict | None,
     return be.equite_dispatch(assignment, grains_du_belt(belt), previous)
 
 
+def statut_hors_tirage(numero: int, declarations: dict[int, dict] | None,
+                       non_mesures: frozenset[int] = frozenset()) -> dict:
+    """L'etat d'un grain hors du tirage au regard des flux declares (D.4 point 3).
+
+    Trois etats, jamais un refus : le mandat du 30/11 interdit un troisieme
+    refus dans le tirage (deux seulement : label ``candidate-delivered`` et
+    occupation par une PR ouverte). La file profonde est donc **annotee**,
+    pas filtree : un flux declare la couvre, son absence avertit, un fil
+    illisible est une **non mesure** -- jamais une absence de flux.
+    """
+    if numero in non_mesures:
+        return {"numero": numero, "etat": "non mesuree"}
+    d = (declarations or {}).get(numero)
+    if not d:
+        return {"numero": numero, "etat": "sans flux declare"}
+    base = {"numero": numero, "part": d.get("part"),
+            "echeance": d.get("echeance"), "lane_flux": d.get("lane")}
+    if d.get("expire"):
+        return {**base, "etat": "flux expire"}
+    return {**base, "etat": "flux declare"}
+
+
 def record(assignment: dict, belt: dict | None, now: datetime,
            previous: dict | None = None,
            open_prs: list[dict] | None = None,
-           run=None, avec_cap: bool = False) -> dict:
+           run=None, avec_cap: bool = False,
+           declarations_flux: dict[int, dict] | None = None,
+           flux_non_mesures: frozenset[int] = frozenset()) -> dict:
     """Valide et horodate la repartition decidee par le coordinateur.
 
     **Un AVERTISSEMENT, jamais un troisieme refus** (#21067, revu le 07/12).
@@ -673,6 +698,16 @@ def record(assignment: dict, belt: dict | None, now: datetime,
     tirage ne porte pas passe (le coordinateur compose ses files a partir du
     tirage ; une composition hors tirage n'est pas verifiable ici).
 
+    **La file profonde est mesuree, jamais refusee** (T3-c seconde moitie,
+    D.4 point 3) : quand ``declarations_flux`` est fourni (lecture des fils
+    faite par le CLI), chaque grain absent du tirage est annote dans
+    ``hors_tirage`` -- ``flux declare`` (couvert, la profondeur est
+    autorisee), ``sans flux declare`` ou ``flux expire`` (l'avertissement
+    ``avertissements_flux`` dit que la file profonde n'est servie que sous
+    flux declare ; la repartition est enregistree quand meme) ou ``non
+    mesuree`` (fil illisible). Sans ``declarations_flux``, le comportement
+    d'avant est conserve : aucun champ ``hors_tirage``.
+
     **Un grain deja porte par une PR OUVERTE d'une autre lane** n'entre pas
     non plus (27/11, ``belt_occupation``). ``open_prs`` est la lecture des PRs
     ouvertes ; ``None`` quand elle n'a pas pu etre faite -- une absence de
@@ -685,6 +720,8 @@ def record(assignment: dict, belt: dict | None, now: datetime,
     lanes = {}
     charges: dict[str, str] = {}
     avertissements: list[dict] = []
+    hors_tirage: list[dict] = []
+    avertissements_flux: list[dict] = []
     fetteur = run if run is not None else bc.fetteur_memoise()
     for lane, info in assignment["lanes"].items():
         if avec_cap:
@@ -712,6 +749,25 @@ def record(assignment: dict, belt: dict | None, now: datetime,
                 # Jamais un refus : la repartition est enregistree, l'avertit.
                 avertissements.append({"lane": lane, "number": n,
                                        "motif": motif_cap})
+            if n not in titles and (declarations_flux is not None
+                                    or flux_non_mesures):
+                statut = statut_hors_tirage(n, declarations_flux,
+                                             flux_non_mesures)
+                hors_tirage.append({"lane": lane, **statut})
+                if statut["etat"] == "sans flux declare":
+                    avertissements_flux.append(
+                        {"lane": lane, "number": n,
+                         "motif": "grain hors du tirage sans flux declare "
+                                  "(D.4 point 3) : la file profonde n'est servie "
+                                  "que sous flux declare ; la repartition est "
+                                  "enregistree, le coordinateur decide"})
+                elif statut["etat"] == "flux expire":
+                    avertissements_flux.append(
+                        {"lane": lane, "number": n,
+                         "motif": f"flux declare expire le "
+                                  f"{statut.get('echeance')} : la profondeur "
+                                  "n'est plus couverte ; la repartition est "
+                                  "enregistree, le coordinateur decide"})
             queue.append({"number": n, "title": p.get("title"), "family": family_of(p) if p else None})
         lanes[lane] = {"arc": info.get("arc"), "queue": queue}
     result = {"assigned_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "lanes": lanes,
@@ -720,6 +776,10 @@ def record(assignment: dict, belt: dict | None, now: datetime,
     if avec_cap:
         result["charge"] = charges
         result["avertissements_cap"] = avertissements
+    if hors_tirage:
+        result["hors_tirage"] = hors_tirage
+    if avertissements_flux:
+        result["avertissements_flux"] = avertissements_flux
     return result
 
 
@@ -767,10 +827,32 @@ def main(argv: list[str] | None = None) -> int:
         except (subprocess.CalledProcessError, FileNotFoundError,
                 json.JSONDecodeError) as exc:
             print(bqr.msg_prs_non_mesurees(error_label(exc)), file=sys.stderr)
+        assignment = _read_json(args.assignment)
+        belt = _read_json(args.belt_json)
+        # La file profonde (T3-c seconde moitie) : les grains hors du tirage
+        # sont mesures au regard des flux declares de leur fil. Une lecture
+        # impossible est une NON MESURE, jamais une absence de flux.
+        titres = {int(p["number"]) for p in grains_du_belt(belt)}
+        hors = sorted({int(n) for info in assignment["lanes"].values()
+                       for n in info["queue"]} - titres)
+        declarations_flux, flux_non_mesures = {}, set()
+        if hors:
+            par_issue: dict[int, list[dict]] = {}
+            for n in hors:
+                try:
+                    par_issue[n] = tf.commentaires_gh(n)
+                except (RuntimeError, ValueError, subprocess.SubprocessError,
+                        OSError) as exc:
+                    flux_non_mesures.add(n)
+                    print(bqr.msg_flux_non_mesure(f"#{n} : {error_label(exc)}"),
+                          file=sys.stderr)
+            declarations_flux, _journal = tf.decisions(par_issue, now)
         try:
-            result = record(_read_json(args.assignment), _read_json(args.belt_json),
+            result = record(assignment, belt,
                             now, _load_previous(args.previous), open_prs=open_prs,
-                            avec_cap=True)
+                            avec_cap=True,
+                            declarations_flux=declarations_flux,
+                            flux_non_mesures=frozenset(flux_non_mesures))
         except (ValueError, KeyError) as exc:
             print(bqr.msg_refus(exc))
             return 1
@@ -783,6 +865,10 @@ def main(argv: list[str] | None = None) -> int:
         # et dans le fichier de tirage (#21067, revue du 07/12).
         for av in result.get("avertissements_cap") or []:
             print(bqr.msg_avertissement_cap(av['lane'], av['number'], av['motif']))
+        # Jamais un refus non plus : un grain hors du tirage sans flux declare
+        # est enregistre et AVERTI (D.4 point 3, T3-c seconde moitie).
+        for av in result.get("avertissements_flux") or []:
+            print(bqr.msg_avertissement_flux(av['lane'], av['number'], av['motif']))
         return 0
 
     lanes = [x.strip() for x in args.lanes.split(",") if x.strip()]

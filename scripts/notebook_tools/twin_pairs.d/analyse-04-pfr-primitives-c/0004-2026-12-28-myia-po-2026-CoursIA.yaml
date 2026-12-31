@@ -1,0 +1,11 @@
+date: '2026-12-28'
+by: myia-po-2026:CoursIA
+python_sha: a65044fdd727555132632fe735eeb19dc2055caf
+csharp_sha: 8e4a33f9ab67c54d8e4991808807926aed19ba40
+content_python_sha: 79dbc6c2718be61befc610f9478003b52abd06afa9f26d8327936d8381dfd6e4
+content_csharp_sha: cab22c6335550a3dd01f294299110a0c46833b6494e6c5a7dbb0ef92be3315c7
+reason: 'non-structurel : tous les cotes ont bouge sans changement de structure (python,
+  csharp) : python : aucun compteur bouge ; csharp : aucun compteur bouge. Parite
+  structurelle conservee ; cette mesure est structurelle : elle ne compare ni la valeur
+  des sorties ni le texte des cellules.'
+audit_kind: measured
