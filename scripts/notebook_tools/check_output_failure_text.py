@@ -28,6 +28,12 @@ Two classes, both ratcheted 0 -> N against the merge base:
                  could not be started or was not found.
   MACHINE_PATH   an absolute filesystem path of the executing machine
                  (``D:\\dev\\...``, ``/home/<user>/``, ``/Users/<user>/``).
+  PRIVATE_ADDRESS an address of a private network (``192.168.``, ``10.``,
+                 ``172.16.`` to ``172.31.``) in a cell SOURCE or an output --
+                 the ``os.environ.get(..., <address>)`` default and the
+                 ``httpx`` INFO echo of it. Docker-internal ``172.17.`` /
+                 ``172.18.`` / ``192.168.112.`` are exempt; a bare
+                 ``10.0.0.0`` version string is not an address (#33244).
 
 A third, ADVISORY class (#18916, Lean-10 demo mode):
 
@@ -125,6 +131,7 @@ from output_failure_scan import (
     CAPABILITY_WITNESS_PATTERNS,
     DEGRADED_HINT_PATTERNS,
     MACHINE_PATH_PATTERNS,
+    PRIVATE_ADDRESS_RE,
     SKIP_MARK,
     TOOL_FAILURE_PATTERNS,
     _WEB_URL,
@@ -201,6 +208,21 @@ _PATH_WITNESSES = (
     "D:" + BS + "dev" + BS + "CoursIA-2-c1301-231-fbpy" + BS + "MyIA.AI.Notebooks",
     "/home/agent/CoursIA/MyIA.AI.Notebooks",
     "/Users/jsboige/CoursIA/scripts",
+)
+
+# #33244: the founding instance, the httpx echo, and one witness per range.
+# The exemption witnesses (Docker-internal, version string) sit in the
+# self-test as negatives: an exemption that only proves it silences is
+# indistinguishable from a hole.
+_PRIVATE_ADDRESS_WITNESSES = (
+    "vllm_base = os.environ.get('VLLM_BASE_URL') or "
+    '"http://192.168.0.47:5002/v1"',
+    "INFO:httpx:HTTP Request: POST http://192.168.0.47:5002/v1/"
+    'chat/completions "HTTP/1.1 200 OK"',
+    "hote resolu (myia-po-2023 -> 192.168.0.46)",
+    "http://172.20.3.4:5000",
+    "http://10.2.3.4:8000",
+    "http://10.2.3.4/v1",
 )
 
 
@@ -366,7 +388,7 @@ def compare(base_ref, head_ref, paths, cwd=None, renames=None):
         h = scan(head_nb, base_nb=base_nb)
         row = {"notebook": path, "added": added, "classes": {}}
         regressed = False
-        for cls in ("TOOL_FAILURE", "MACHINE_PATH"):
+        for cls in ("TOOL_FAILURE", "MACHINE_PATH", "PRIVATE_ADDRESS"):
             n_base, n_head = len(b[cls]), len(h[cls])
             entry = {"base": n_base, "head": n_head, "delta": n_head - n_base}
             if n_head > n_base:
@@ -400,6 +422,35 @@ def self_test(cwd=None):
     for witness in _PATH_WITNESSES:
         if not any(p.search(witness) for p in MACHINE_PATH_PATTERNS):
             failures.append("MACHINE_PATH witness unmatched: " + repr(witness))
+    # #33244: every range witness fires, and the exempted / non-address
+    # forms stay silent (Docker-internal 172.17./172.18./192.168.112., a
+    # .NET Version=10.0.0.0 string, and the documented bare-10.x bound).
+    for witness in _PRIVATE_ADDRESS_WITNESSES:
+        if not PRIVATE_ADDRESS_RE.search(witness):
+            failures.append("PRIVATE_ADDRESS witness unmatched: "
+                            + repr(witness))
+    for exempt in ("http://172.17.0.1:2375", "http://172.18.2.3:2375",
+                   "http://192.168.112.5:2375",
+                   "warning: Version=10.0.0.0, Culture=neutral",
+                   "hote 10.0.0.5 dans le reseau"):
+        if PRIVATE_ADDRESS_RE.search(exempt):
+            failures.append("PRIVATE_ADDRESS exemption broken: "
+                            + repr(exempt))
+    # The class scans cell SOURCES too, code and markdown alike -- the
+    # default-value literal lives there, invisible to output scans.
+    _src_only = scan({"cells": [{"cell_type": "code",
+                                 "source": "u = os.environ.get('X', "
+                                           "'http://192.168.0.47:5002/v1')\n",
+                                 "outputs": []}]})
+    if len(_src_only["PRIVATE_ADDRESS"]) != 1:
+        failures.append("source default not flagged: " + repr(_src_only))
+    _md_only = scan({"cells": [{"cell_type": "markdown",
+                                "source": "l'hote (myia-po-2023 -> "
+                                          "192.168.0.46) se resolut",
+                                "outputs": []}]})
+    if len(_md_only["PRIVATE_ADDRESS"]) != 1:
+        failures.append("markdown prose address not flagged: "
+                        + repr(_md_only))
 
     # Negative control: ordinary pedagogical output must stay silent.
     for benign in ("P(Auburn) = 0,700",
@@ -989,7 +1040,8 @@ def main(argv=None):
             found = scan(read_notebook_at(None, path))
             if (found["TOOL_FAILURE"] or found["MACHINE_PATH"]
                     or found["DECLARED_FALLBACK"]
-                    or found["PROGRAM_LITERAL"]):
+                    or found["PROGRAM_LITERAL"]
+                    or found["PRIVATE_ADDRESS"]):
                 # Ventilation (#11692): soft-motif hits leave the
                 # TOOL_FAILURE count and are reported as DEGRADED_HINT --
                 # never summed back. #18916: the soft hits whose banner is
@@ -1011,12 +1063,15 @@ def main(argv=None):
                     "PROGRAM_LITERAL": [{"cell": c, "match": t}
                                         for c, t in found["PROGRAM_LITERAL"]],
                     "MACHINE_PATH": [{"cell": c, "match": t}
-                                     for c, t in found["MACHINE_PATH"]]})
+                                     for c, t in found["MACHINE_PATH"]],
+                    "PRIVATE_ADDRESS": [{"cell": c, "match": t}
+                                        for c, t in found["PRIVATE_ADDRESS"]]})
         total_tool = sum(len(r["TOOL_FAILURE"]) for r in rows)
         total_hint = sum(len(r["DEGRADED_HINT"]) for r in rows)
         total_declared = sum(len(r["DECLARED_FALLBACK"]) for r in rows)
         total_path = sum(len(r["MACHINE_PATH"]) for r in rows)
         total_literal = sum(len(r["PROGRAM_LITERAL"]) for r in rows)
+        total_private = sum(len(r["PRIVATE_ADDRESS"]) for r in rows)
         if args.as_json:
             print(json.dumps({"mode": "sweep", "provenance": provenance,
                               "head": head, "behind_origin_main": behind,
@@ -1025,7 +1080,8 @@ def main(argv=None):
                                        "DEGRADED_HINT": total_hint,
                                        "DECLARED_FALLBACK": total_declared,
                                        "MACHINE_PATH": total_path,
-                                       "PROGRAM_LITERAL": total_literal},
+                                       "PROGRAM_LITERAL": total_literal,
+                                       "PRIVATE_ADDRESS": total_private},
                               "rows": rows}, indent=2, ensure_ascii=False))
         else:
             print("ADVISORY sweep [" + provenance + "]")
@@ -1043,14 +1099,16 @@ def main(argv=None):
                   + " (reported, not summed) | DECLARED_FALLBACK "
                   + str(total_declared) + " | MACHINE_PATH "
                   + str(total_path) + " | PROGRAM_LITERAL "
-                  + str(total_literal) + " (exempted, not summed)")
+                  + str(total_literal) + " (exempted, not summed)"
+                  + " | PRIVATE_ADDRESS " + str(total_private))
             for r in rows:
                 print("  " + r["notebook"]
                       + "  tool=" + str(len(r["TOOL_FAILURE"]))
                       + " hint=" + str(len(r["DEGRADED_HINT"]))
                       + " declared=" + str(len(r["DECLARED_FALLBACK"]))
                       + " path=" + str(len(r["MACHINE_PATH"]))
-                      + " literal=" + str(len(r["PROGRAM_LITERAL"])))
+                      + " literal=" + str(len(r["PROGRAM_LITERAL"]))
+                      + " private=" + str(len(r["PRIVATE_ADDRESS"])))
         return 0
 
     if not args.base:
