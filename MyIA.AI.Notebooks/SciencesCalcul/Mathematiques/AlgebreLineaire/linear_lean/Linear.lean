@@ -35,7 +35,8 @@
     normaux (7.18–7.22), parties réelle et imaginaire (7.23), expressions
     quadratiques (7.26), polynôme minimal (7.27), théorème spectral (7.29)
     et son exemple (7.30), théorème spectral complexe, direction (c) ⇒ (a)
-    (7.31), base orthonormée de vecteurs propres sur `ℂ²` (7.33).
+    (7.31), base orthonormée de vecteurs propres sur `ℂ²` (7.33),
+    opérateurs positifs (7.34, 7.38, 7.43).
 
   Chaque module porte l'ordre d'Axler et délègue les résultats à Mathlib.
   Les jumeaux `_en` (convention #4980) suivent au fur et à mesure : le

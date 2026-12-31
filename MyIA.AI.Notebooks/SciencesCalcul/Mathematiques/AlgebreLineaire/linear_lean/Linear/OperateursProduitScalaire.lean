@@ -13,11 +13,11 @@
   polynôme minimal d'un opérateur auto-adjoint (7.27), théorème spectral
   (7.29) et son exemple sur `ℝ³` (7.30), théorème spectral complexe,
   direction (c) ⇒ (a) (7.31), base orthonormée de vecteurs propres de
-  l'opérateur de 7.19 sur `ℂ²` (7.33). Restent à écrire : l'autre direction de 7.31
-  (un opérateur normal sur `ℂ` est diagonalisable dans une base
-  orthonormée, par le théorème de Schur 6.38), puis les sections 7C
-  (opérateurs positifs), 7D (isométries et opérateurs unitaires), 7E et 7F
-  (valeurs singulières).
+  l'opérateur de 7.19 sur `ℂ²` (7.33), opérateurs positifs (7.34, 7.38,
+  7.43). Restent à écrire : l'autre direction de 7.31 (un opérateur normal
+  sur `ℂ` est diagonalisable dans une base orthonormée, par le théorème de
+  Schur 6.38), puis les sections 7D (isométries et opérateurs unitaires),
+  7E et 7F (valeurs singulières).
 
   Les espaces sont de dimension finie : Mathlib y fournit l'adjoint d'une
   application linéaire (`LinearMap.adjoint`, `≃ₗ⋆`) et l'algèbre de star
@@ -945,6 +945,64 @@ theorem operateur733_diagonal (a b : ℂ) :
   rw [map_add, map_smul, map_smul, operateur733_v1, operateur733_v2]
 
 end Exemple733
+
+section Positifs
+
+variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
+  [FiniteDimensional 𝕜 E]
+
+/-- **Axler 7.34** — un opérateur est positif s'il est auto-adjoint et si
+`⟨Tx, x⟩` est non négatif pour tout `x`. Délégation à `LinearMap.IsPositive`
+de Mathlib, dont la définition porte exactement ces deux conditions. -/
+def positif (T : E →ₗ[𝕜] E) : Prop := LinearMap.IsPositive T
+
+/-- Critère 7.34 — positif, c'est auto-adjoint et forme quadratique
+non négative. Délégation à `LinearMap.IsPositive` et au pont
+`isSymmetric_iff_isSelfAdjoint` (7.10). -/
+theorem positif_iff (T : E →ₗ[𝕜] E) :
+    positif T ↔ auto_adjoint T ∧ ∀ x, 0 ≤ RCLike.re (inner 𝕜 (T x) x) := by
+  constructor
+  · intro h
+    exact ⟨(LinearMap.isSymmetric_iff_isSelfAdjoint T).mp
+      (show LinearMap.IsSymmetric T from h.isSymmetric), h.2⟩
+  · rintro ⟨hT, hnn⟩
+    exact ⟨(LinearMap.isSymmetric_iff_isSelfAdjoint T).mpr
+      (show IsSelfAdjoint T from hT), hnn⟩
+
+/-- **Axler 7.38 (a) ⇒ (b)** — les valeurs propres d'un opérateur positif
+sont non négatives. Délégation à `LinearMap.IsPositive.nonneg_eigenvalues`. -/
+theorem positif_eigenvalues_nonneg (T : E →ₗ[𝕜] E) (hT : positif T)
+    {n : ℕ} (hn : Module.finrank 𝕜 E = n) (i : Fin n) :
+    0 ≤ hT.isSymmetric.eigenvalues hn i :=
+  hT.nonneg_eigenvalues hn i
+
+/-- **Axler 7.38 (f) ⇒ (a)** (sur `ℂ`) — si `⟨Tx, x⟩` est un réel
+non négatif pour tout `x`, alors `T` est positif. Délégation à
+`LinearMap.isPositive_iff_complex` : la réalité de `⟨Tx, x⟩` (conjonction
+de gauche) est l'hypothèse qui force l'auto-adjonction. -/
+theorem positif_of_inner_nonneg_complex {V : Type*} [NormedAddCommGroup V]
+    [InnerProductSpace ℂ V] (T : V →ₗ[ℂ] V)
+    (h : ∀ x, (RCLike.re (inner ℂ (T x) x) : ℂ) = inner ℂ (T x) x ∧
+      0 ≤ RCLike.re (inner ℂ (T x) x)) : positif T :=
+  LinearMap.isPositive_iff_complex T |>.mpr h
+
+/-- **Axler 7.43** — un opérateur positif dont le carré est nul est nul :
+`⟨T²x, x⟩ = ⟨Tx, Tx⟩ = 0` force `Tx = 0`. La délégation à l'adjoint
+(`adjoint_inner_left`) utilise que `T` positif est auto-adjoint. -/
+theorem positif_mul_self_eq_zero (T : E →ₗ[𝕜] E) (hT : positif T)
+    (h : T * T = 0) : T = 0 := by
+  have hadj : LinearMap.adjoint T = T := hT.adjoint_eq
+  ext x
+  simp only [LinearMap.zero_apply]
+  have hxx : inner 𝕜 (T (T x)) x = 0 := by
+    rw [← Module.End.mul_apply, h, LinearMap.zero_apply, inner_zero_left]
+  have hself : inner 𝕜 (T x) (T x) = 0 := by
+    have h2 := LinearMap.adjoint_inner_left T x (T x)
+    rw [hadj] at h2
+    rw [← h2, hxx]
+  exact inner_self_eq_zero.mp hself
+
+end Positifs
 
 end
 
