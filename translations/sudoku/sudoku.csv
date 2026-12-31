@@ -3880,25 +3880,25 @@ if PUZZLES_DIR.exists():
 else:
     print(f""ATTENTION: Dossier Puzzles non trouve a {PUZZLES_DIR}"")
     PUZZLES_DIR = Path(os.getcwd()) / ""Puzzles""",,,,,,,,9a48ae6c18365ab4,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-11-Choco-Python.ipynb,50323b4e,markdown,fr,a2821f91b2536c8e,"### Interprétation : Configuration du repertoire de puzzles
+MyIA.AI.Notebooks/Sudoku/Sudoku-11-Choco-Python.ipynb,50323b4e,markdown,fr,09cdf3c027b2869e,"### Interprétation : Configuration du repertoire de puzzles
 
-**Sortie obtenue** : Le repertoire Puzzles est trouve et contient 3 fichiers de puzzles Sudoku.
+**Sortie obtenue** : Le repertoire Puzzles est trouve et contient les fichiers de puzzles Sudoku de la série.
 
 | Aspect | Valeur | Signification |
 |--------|--------|---------------|
-| **Chemin du repertoire** | `D:\Dev\CoursIA\MyIA.AI.Notebooks\Sudoku\Puzzles` | Repertoire partage par tous les notebooks Sudoku |
+| **Chemin du repertoire** | `MyIA.AI.Notebooks\Sudoku\Puzzles` | Repertoire partage par les notebooks Sudoku |
 | **Fichiers disponibles** | 3 fichiers .txt | Difficultés : Easy51, hardest, top95 |
 | **Sudoku_Easy51.txt** | 51 puzzles faciles | Collection pour tests rapides et apprentissage |
-| **Sudoku_hardest.txt** | 11 puzzles très difficiles | Collection d'Arto Inkala (Sudokus les plus durs) |
+| **Sudoku_hardest.txt** | 11 puzzles très difficiles | Compilation publiée par Peter Norvig avec son essai *Solving Every Sudoku Puzzle* ; les deux premières grilles sont d'Arto Inkala. Origine et droits : [`Puzzles/PROVENANCE.md`](Puzzles/PROVENANCE.md) |
 | **Sudoku_top95.txt** | 95 puzzles difficiles | Collection de référence pour benchmarking |
 
 **Points clés** :
-1. L'utilisation d'un chemin absolu (`Path` avec `r""...""`) évite les problèmes de repertoire courant
+1. Le chemin est construit avec `pathlib` à partir du répertoire courant (`Path.cwd() / ""Puzzles""`) : le notebook doit être lancé depuis le dossier `Sudoku/`
 2. La méthode `glob('*.txt')` liste tous les fichiers .txt de maniere robuste
 3. Les fichiers sont organises par niveau de difficulté pour les tests progressifs
-4. Le repertoire est partage entre tous les notebooks Sudoku (1-12) pour la coherence
+4. Le repertoire est partage avec les autres notebooks Sudoku pour la coherence
 
-> **Note technique** : Le module `pathlib.Path` est préférable a `os.path` pour la manipulation de chemins en Python 3.10+. Il offre une interface orientee objet et plus lisible (`/` opérateur pour concatenation).",,,,,,,,a2821f91b2536c8e,,,,,,,,,,,,,,,
+> **Note technique** : Le module `pathlib.Path` est préférable a `os.path` pour la manipulation de chemins en Python 3.10+. Il offre une interface orientee objet et plus lisible (`/` opérateur pour concatenation).",,,,,,,,09cdf3c027b2869e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-11-Choco-Python.ipynb,7506627c,markdown,fr,8d111f4ed3799797,Chargement des puzzles depuis les fichiers du repertoire partage.,,,,,,,,8d111f4ed3799797,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-11-Choco-Python.ipynb,puzzle-loader,code,fr,47e61b15652a91b9,"# Fonctions de chargement des puzzles
 def load_puzzles(filepath, max_puzzles=None):
@@ -3951,7 +3951,7 @@ print(f""Puzzles difficiles: {len(hard_puzzles)}"")
 print(""\nExemple de puzzle facile:"")
 example_grid = puzzle_to_grid(easy_puzzles[0])
 print_grid(example_grid)",,,,,,,,47e61b15652a91b9,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-11-Choco-Python.ipynb,75b45d38,markdown,fr,434fa03697ee5bf3,"### Interprétation : Chargement et affichage des puzzles
+MyIA.AI.Notebooks/Sudoku/Sudoku-11-Choco-Python.ipynb,75b45d38,markdown,fr,0206566cc4ced25e,"### Interprétation : Chargement et affichage des puzzles
 
 **Sortie obtenue** : 5 puzzles faciles et 11 puzzles difficiles charges avec succès. Un puzzle exemple est affiche avec les séparateurs visuels.
 
@@ -3973,9 +3973,9 @@ MyIA.AI.Notebooks/Sudoku/Sudoku-11-Choco-Python.ipynb,75b45d38,markdown,fr,434fa
 1. Le format texte 81-caractères est standard pour les puzzles Sudoku (competitions, echanges)
 2. La fonction `puzzle_to_grid` convertit ce format linéaire en grille 9x9 pour le traitement
 3. La fonction `print_grid` ajoute des séparateurs visuels pour faciliter la lecture
-4. Les puzzles proviennent de sources différentes : Easy51 (faciles), hardest (Arto Inkala)
+4. Les puzzles proviennent de sources différentes : Easy51 (faciles), hardest (compilation publiée par Peter Norvig, dont les deux premières grilles sont d'Arto Inkala)
 
-> **Note technique** : Les fichiers de puzzles utilisent le caractère `0` ou `.` pour les cases vides. La conversion en grille 9x9 remplace ces caractères par 0 pour faciliter le traitement algorithmique (0 = ""pas de valeur"").",,,,,,,,434fa03697ee5bf3,,,,,,,,,,,,,,,
+> **Note technique** : Les fichiers de puzzles utilisent le caractère `0` ou `.` pour les cases vides. La conversion en grille 9x9 remplace ces caractères par 0 pour faciliter le traitement algorithmique (0 = ""pas de valeur"").",,,,,,,,0206566cc4ced25e,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-11-Choco-Python.ipynb,modelisation,markdown,fr,38f48489fb625590,"## Modélisation du Sudoku comme CSP avec Choco
 
 ### Définition du Problème
@@ -4245,7 +4245,7 @@ else:
     print(""Benchmark non disponible: Choco solver non installe."")
     hard_results = {""solved"": 0, ""total_time"": 0}
 ",,,,,,,,af9f17efd836bc47,,,,,,,,,,,,,,,
-MyIA.AI.Notebooks/Sudoku/Sudoku-11-Choco-Python.ipynb,83783477,markdown,fr,8b5caef1d120d700,"### Interprétation : Benchmark des puzzles difficiles
+MyIA.AI.Notebooks/Sudoku/Sudoku-11-Choco-Python.ipynb,83783477,markdown,fr,b0e76d98c1d46039,"### Interprétation : Benchmark des puzzles difficiles
 
 **Sortie obtenue** : Résolution de 2 puzzles difficiles avec succès, temps moyen de l'ordre d'une fraction de seconde (cf. cellule de benchmark ci-dessus).
 
@@ -4262,7 +4262,7 @@ MyIA.AI.Notebooks/Sudoku/Sudoku-11-Choco-Python.ipynb,83783477,markdown,fr,8b5ca
 3. Choco avec la stratégie par defaut (InputOrder) est déjà efficace sur les puzzles difficiles
 4. L'écart de performance important entre les puzzles illustre l'importance de l'heuristique de choix de variables
 
-> **Note technique** : Les puzzles ""hardest"" proviennent de la collection d'Arto Inkala, reputee pour contenir les Sudokus les plus difficiles au monde. Le fait que Choco les resolve en une fraction de seconde montre la puissance de la contrainte `allDifferent` globale.",,,,,,,,8b5caef1d120d700,,,,,,,,,,,,,,,
+> **Note technique** : Les puzzles ""hardest"" sont la compilation publiée par Peter Norvig avec son essai *Solving Every Sudoku Puzzle* : ce sont des grilles trouvées par une recherche de ""hardest sudoku"", dont les deux premières sont d'Arto Inkala (origine et droits : [`Puzzles/PROVENANCE.md`](Puzzles/PROVENANCE.md)). Le fait que Choco les resolve en une fraction de seconde montre la puissance de la contrainte `allDifferent` globale.",,,,,,,,b0e76d98c1d46039,,,,,,,,,,,,,,,
 MyIA.AI.Notebooks/Sudoku/Sudoku-11-Choco-Python.ipynb,132c8105,markdown,fr,789c67fa2e633e26,"### Exercice : Stratégie de recherche DomOverWDeg
 
 Le benchmark précédent montre que la stratégie par defaut (InputOrder) resout les puzzles faciles rapidement, mais peut être plus lente sur les instances difficiles. Choco propose **DomOverWDeg** qui combine l'heuristique MRV (Minimum Remaining Values) avec un degré pondéré par les conflits passes. Implémentez cette stratégie et comparez ses performances avec le solveur par defaut.",,,,,,,,789c67fa2e633e26,,,,,,,,,,,,,,,
