@@ -1,0 +1,12 @@
+date: '2026-12-31'
+by: myia-po-2024:CoursIA
+python_sha: 71b5642f06bd17d0520b595d336bcf61c82070aa
+csharp_sha: 562c32499eb90bc746113852f1b4eabd4cadd8a3
+content_python_sha: c766d23bb87b217665f81291a9967b816228ed5b245a62e4bd261321cc01fcf2
+content_csharp_sha: 65590698269d94c62668b7c8b7c6f5f3fcd783a3112315c85add3427b95c52a4
+reason: 'Correction de la cellule 19 (PR #36262, commit 3e891cc2eb7) : le fait sur
+  MinMaxScaler etait faux (clip vaut False par defaut, mesure scikit-learn 1.8.0),
+  remplace par la mesure ; code byte-identique, sorties et execution_count inchanges.
+  Cote C# inchange (relecture firsthand : NormalizeMinMax ne rogne pas non plus, mesure
+  Microsoft.ML 5.0.0).'
+audit_kind: manual
