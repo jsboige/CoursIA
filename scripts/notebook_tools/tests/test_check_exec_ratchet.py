@@ -66,6 +66,20 @@ class TestRatchetVerdicts:
         assert recs == [{"notebook": "a.ipynb", "base": "CLEAN",
                          "head": "DUPLICATE", "regression": True}]
 
+    @pytest.mark.parametrize("before, after, regression", [
+        ([1, 2, 3], [2, 3, 4], False),  # rerun on a fresh evcxr kernel
+        ([2, 3, 4], [2, 3, 3], True),   # was NOT_FROM_1 at base: soiled unseen
+    ])
+    def test_rust_kernel_origin(self, repo, before, after, regression):
+        rust = {"kernelspec": {"name": "rust"}}
+        write_nb(repo, "a.ipynb", {**make_nb(before), "metadata": rust})
+        base = commit(repo, "base")
+        write_nb(repo, "a.ipynb", {**make_nb(after), "metadata": rust})
+        commit(repo, "head")
+        recs = ratchet.ratchet(base, cwd=repo)
+        assert recs[0]["base"] == "CLEAN"
+        assert recs[0]["regression"] is regression
+
     def test_dirty_staying_dirty_passes(self, repo):
         write_nb(repo, "a.ipynb", make_nb([1, 2, 2]))
         base = commit(repo, "base")

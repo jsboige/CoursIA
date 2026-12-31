@@ -129,6 +129,13 @@ def test_depot_conforme_ou_ecarts_declares(bilan):
 
 
 @mesurable
+def test_ict35_confronte_les_deux_modes(bilan):
+    v = verdicts(bilan)
+    for op in ("mots", "randbelow", "shuffle", "numpy_mots", "numpy_shuffle"):
+        assert v[f"ICT35/{op}"] == "CONFORME"
+
+
+@mesurable
 def test_les_cinq_operations_numpy_sont_confrontees(bilan):
     v = verdicts(bilan)
     for op in ("random_sample", "normal", "uniform", "permutation", "shuffle"):

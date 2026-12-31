@@ -130,7 +130,7 @@ Une représentation se laisse-t-elle déplacer par un préfixe, et à quel prix 
 | [ICT-42c-InoculationHysteresis-Python](ICT-42c-InoculationHysteresis-Python.ipynb) | **Hystérésis de l'inoculation** — insertion contrastive séquentielle |
 | [ICT-42d-InoculationMatchedPair-Python](ICT-42d-InoculationMatchedPair-Python.ipynb) | **Contrôle apparié** — la divergence dépend-elle de l'histoire ou de la position ? |
 | [ICT-42e-InoculationNegativeWitness-Python](ICT-42e-InoculationNegativeWitness-Python.ipynb) | **Témoin négatif** — la signature d'histoire survit-elle à un préfixe vierge ? |
-| [ICT-42f-ReadingGrid-SignedArea-Sham-Python](ICT-42f-ReadingGrid-SignedArea-Sham-Python.ipynb) | **Grille de lecture corrigée** — aire signée, seuil sur l'aire, sham de discrétisation |
+| [ICT-42f-ReadingGrid-SignedArea-Sham-Python](ICT-42f-ReadingGrid-SignedArea-Sham-Python.ipynb) · [jumeau C#](ICT-42f-ReadingGrid-SignedArea-Sham-CSharp.ipynb) | **Grille de lecture corrigée** — aire signée, seuil sur l'aire, sham de discrétisation |
 
 ## Escalier douleur — un carnet
 
@@ -172,7 +172,7 @@ Les paliers lettrés ne sont pas des étapes du parcours principal : chacun appr
 - [42c — Hystérésis de l'inoculation](ICT-42c-InoculationHysteresis-Python.ipynb) — insertion contrastive séquentielle : inoculer, relâcher, ré-inoculer dans le même contexte, puis lire l'aire d'hystérésis et le retour à l'état initial.
 - [42d — Contrôle apparié](ICT-42d-InoculationMatchedPair-Python.ipynb) — apparier l'intensité et la position avant de soustraire, pour séparer ce qui tient à l'histoire de ce qui tient au niveau local du clamp.
 - [42e — Témoin négatif](ICT-42e-InoculationNegativeWitness-Python.ipynb) — même intensité et même position avec un préfixe vierge : la signature d'histoire survit-elle ?
-- [42f — Grille de lecture corrigée](ICT-42f-ReadingGrid-SignedArea-Sham-Python.ipynb) — aire signée, seuil sur l'aire et sham de discrétisation, en réponse aux findings de l'audit du contrôle apparié.
+- [42f — Grille de lecture corrigée](ICT-42f-ReadingGrid-SignedArea-Sham-Python.ipynb) · [jumeau C#](ICT-42f-ReadingGrid-SignedArea-Sham-CSharp.ipynb) — aire signée, seuil sur l'aire et sham de discrétisation, en réponse aux findings de l'audit du contrôle apparié.
 
 ## Ce que le dossier ne contient pas
 

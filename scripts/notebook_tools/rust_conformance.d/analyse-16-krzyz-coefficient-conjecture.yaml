@@ -19,9 +19,9 @@
 # nommée seule est masquée) :
 #   - c5_text : valeur non comparée, déclarée par la spec (#34613, Tolerances, cellule 5) : forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées ; forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées ; forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées -- 9 morceaux mesurés
 - name: "ANALYSE-16-Krzyz-Coefficient-Conjecture"
-  family: "SymbolicAI/Lean/Analyse"
-  python: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-16-Krzyz-Coefficient-Conjecture-Python.ipynb
-  rust: MyIA.AI.Notebooks/SymbolicAI/Lean/Analyse/ANALYSE-16-Krzyz-Coefficient-Conjecture-Rust.ipynb
+  family: "SciencesCalcul/Mathematiques/Analyse"
+  python: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-16-Krzyz-Coefficient-Conjecture-Python.ipynb
+  rust: MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/Analyse/ANALYSE-16-Krzyz-Coefficient-Conjecture-Rust.ipynb
   measures:
     - id: c5_text_l1
       description: "Sortie de la cellule 5, ligne 1 : texte identique au jumeau Python hors de la valeur masquée (tolérance « forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées ; forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées ; forme seulement : résidu d'arrondi de la dernière colonne, en notation scientifique ; les cinq autres colonnes de la rangée restent comparées » (#34613, Tolerances, cellule 5))"

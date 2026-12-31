@@ -337,6 +337,77 @@ def test_une_bibliotheque_externe_absente_rend_un_verdict_neutre(
     assert "1 joue(s)" in captured.out
 
 
+def test_suite_of_nomme_le_dossier_de_lancement_et_la_suite() -> None:
+    """Le cas du depot : deux suites sous `ICT-Series`, un seul lancement."""
+    serie = "MyIA.AI.Notebooks/IIT/ICT-Series"
+    assert organe.suite_of(ROOT, f"{serie}/tests/test_x.py") == (serie, serie)
+    assert organe.suite_of(ROOT, f"{serie}/ict/tests/test_x.py") == (
+        serie, f"{serie}/ict/tests")
+    assert organe.suite_of(ROOT, "scripts/tests/test_x.py") == ("", "")
+
+
+def test_une_suite_se_joue_depuis_son_dossier(
+    depot_git: Path, capfd: pytest.CaptureFixture[str]
+) -> None:
+    """Une suite garde ses propres paquets, meme homonymes de ceux de la racine.
+
+    Le `conftest.py` de la racine importe le paquet `scripts/` de la racine : le
+    `scripts.outil` de la suite devenait introuvable (#36067), et `noyau`,
+    importable depuis le dossier de la suite, aussi (#35809).
+    """
+    _write(depot_git, "scripts/__init__.py")
+    _write(depot_git, "conftest.py", "import scripts\n")
+    _write(depot_git, "serie/pyproject.toml", "[project]\nname = 'serie'\n")
+    _write(depot_git, "serie/noyau/__init__.py", "UN = 1\n")
+    _write(depot_git, "serie/scripts/__init__.py")
+    _write(depot_git, "serie/scripts/outil.py", "DEUX = 2\n")
+    _git(depot_git, "add", "-A")
+    _git(depot_git, "commit", "-q", "-m", "serie")
+    _write(depot_git, "scripts/lean/tampon_alpha.py", "VALEUR = 1  # retouche\n")
+    _write(
+        depot_git,
+        "serie/tests/test_suite.py",
+        "from noyau import UN\n"
+        "from scripts.outil import DEUX\n"
+        "def test_suite():\n    assert UN + DEUX == 3\n",
+    )
+    _git(depot_git, "add", "-A")
+    _git(depot_git, "commit", "-q", "-m", "test de la suite")
+    argv = ["--repo-root", str(depot_git), "--base", "HEAD~1"]
+    assert organe.main(argv) == 0
+    assert capfd.readouterr().out.count("1 passed") == 2
+
+    _write(depot_git, "serie/noyau/__init__.py", "UN = 7\n")
+    assert organe.main(argv) == 1
+
+
+def test_un_module_saute_a_la_collecte_est_neutre_avec_sa_raison(
+    depot_git: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`importorskip` rend 5 : ce n'est pas un echec. Un fichier vide, si."""
+    _write(depot_git, "scripts/lean/tampon_alpha.py", "VALEUR = 1  # retouche\n")
+    _write(depot_git, "serie/pyproject.toml", "[project]\nname = 'serie'\n")
+    _write(
+        depot_git,
+        "serie/tests/test_saute.py",
+        "import pytest\n"
+        "pytest.importorskip('bibliotheque_absente', reason='demande une carte')\n"
+        "def test_x():\n    assert True\n",
+    )
+    _git(depot_git, "add", "-A")
+    _git(depot_git, "commit", "-q", "-m", "module saute")
+    argv = ["--repo-root", str(depot_git), "--base", "HEAD~1"]
+    assert organe.main(argv) == 0
+    out = capsys.readouterr().out
+    assert "NEUTRE serie/tests/test_saute.py : module saute a la collecte" in out
+    assert "demande une carte" in out
+    assert "1 joue(s)" in out
+
+    _write(depot_git, "serie/tests/test_saute.py", "VIDE = True\n")
+    assert organe.main(argv) == organe.NO_TESTS_COLLECTED
+    assert "collecte en echec : serie/tests/test_saute.py" in capsys.readouterr().err
+
+
 def test_un_budget_de_temps_atteint_rend_un_verdict_neutre(
     depot_git: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
