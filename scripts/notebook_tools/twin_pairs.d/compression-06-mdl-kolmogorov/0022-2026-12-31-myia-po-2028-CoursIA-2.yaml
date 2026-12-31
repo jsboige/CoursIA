@@ -1,0 +1,12 @@
+date: '2026-12-31'
+by: myia-po-2028:CoursIA-2
+python_sha: 918d82e068b8786c81234f5d30440278e8fefe2f
+csharp_sha: 3c5c1c4247b3da13fe0f05aa87ff1febaf025f49
+content_python_sha: 918e0a1de797ea2534cdc8d0d3aec5cb51ceb44a4eb189a1e9b3ed0b5fd58eac
+content_csharp_sha: bedbf05a8c23dd1abad58faa1c6c7bf0a995c431e018a982a7e6531b8e1a05e6
+rust_sha: 1c793758e576edb43d1e7a072f9790efb55809f3
+content_rust_sha: 9ac8bd665e624da5877456e6be647397793433c9b4a85abebcac2a529a99da9a
+reason: 'PR #36150 : lien de chaine unique cote Python (cellule 0 -> Compression-06d)
+  par fix_nav_chain_orphans.py --apply ; fingerprint : python bouge non-structurel,
+  aucun compteur, C# et Rust inchanges.'
+audit_kind: manual
