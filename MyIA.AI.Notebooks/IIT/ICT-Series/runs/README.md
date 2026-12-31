@@ -294,7 +294,8 @@ Le suivi postérieur du 31/12/2026 ajoute deux lectures :
   aux cas cachés) ;
 - `../scripts/analyse_m1_positions.py` met en regard les deux populations de
   la M1. Il lit les archives
-  `../traces/calib_fidelity_qwen3-1-7b{,-base}_sanspos0_layer14of28.npz`,
+  `../traces/calib_fidelity_qwen3-1-7b-base_sanspos0_layer14of28.npz` et
+  `../traces/jumeau/calib_fidelity_qwen3-1-7b_sanspos0_layer14of28.npz`,
   produites par une **seule** extraction par modèle (variante `sanspos0`) :
   chaque archive porte à la fois la population complète et la population sans
   la position initiale de chaque texte. Meme protocole GPU que la campagne
