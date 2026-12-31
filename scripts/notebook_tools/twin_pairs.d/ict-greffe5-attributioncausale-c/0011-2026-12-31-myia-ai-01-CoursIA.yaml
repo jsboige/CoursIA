@@ -1,0 +1,13 @@
+date: '2026-12-31'
+by: myia-ai-01:CoursIA
+python_sha: ba4ba091e702cb3e9b5027fbc13002c9828ef7db
+csharp_sha: ed8d20d71a8fd04be5e4fdf688e1d2d44f92df24
+content_python_sha: 7b4599c51b9e6dfb014beb409e72787d4493096310394c0712394335cdb8d83f
+content_csharp_sha: 617b8881523879c200a5f451774c2603fde54994a075f956b2c7300f00cdb5e2
+rust_sha: 9bb49c0b56de5c206ea8757264ebb60ba38408a2
+content_rust_sha: a88697fd4e0aefb0b61c076c23a34b0a33110a8f060bfa7f3a63685524047c07
+reason: 'Arbre fusionne apres #35599 : la jambe Rust est entree dans la paire et le
+  lien de navigation du carnet Python a suivi. Le C# porte la correction de la cellule
+  13 relue dans #36196. Les cellules 11 et 13 des carnets Python et Rust restent a
+  corriger de la meme facon (#34647).'
+audit_kind: manual
