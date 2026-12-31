@@ -3,9 +3,17 @@
 
 Unlike the PR scope checker, a deployed site reuses the previous site's HTML.
 Only document-local edits can therefore be scoped. Project configuration,
-render-pipeline changes, deletions, unknown paths, and changed pages with
-inbound anchor references force a clean full render. A missing, invalid, or
-non-ancestor cache base also forces a full render.
+render-pipeline changes, and unknown paths force a clean full render. A
+missing, invalid, or non-ancestor cache base also forces a full render.
+
+Deletions and renames no longer force a full render (#31958): the old output
+is listed in the remove list the workflow applies to the cached site before
+rendering, the new document renders in the limited scope, and unchanged pages
+linking to the old path are added to that scope. Inbound anchor references
+are handled the same way: instead of a full render, the unchanged pages
+linking to an anchor of a changed document join the limited scope. When such
+a linking page cannot be mapped back to a source document on disk, the scope
+fails closed to a full render rather than publishing a stale page.
 
 CI machinery the deploy job never executes cannot alter the rendered site:
 scripts outside RENDER_PIPELINE_SCRIPTS (and their local-import closure) and
@@ -26,8 +34,9 @@ Changed non-render files no longer force a full render: after a scoped
 render, ``scripts/ci/quarto_sync_resources.py`` copies every added or
 modified non-render file from the delta into the cached ``_site/<path>``
 (Quarto publishes linked source files as resources, so the sync keeps
-them current). Deletions and renames still force a full render, so a
-stale cached resource is never retained.
+them current). Deletions and renames of non-render files go through the
+same remove list as documents, so a stale cached resource is never
+retained either.
 """
 from __future__ import annotations
 
@@ -129,13 +138,17 @@ def is_render_document(path: str) -> bool:
 
 
 def force_full_for_rows(rows: list[tuple[str, ...]]) -> str | None:
-    """Return a reason when a deployment delta is unsafe to scope."""
+    """Return a reason when a deployment delta is unsafe to scope.
+
+    Deletions and renames are not decided here: ``plan_removals`` turns them
+    into a remove list plus a filtered row set before this check runs
+    (#31958), so the rows reaching this function are additions and
+    modifications only.
+    """
     for row in rows:
         status, path = row[0], row[1]
         if path in GLOBAL_SCOPE_PATHS:
             return f"{path} changed (deployment-wide rendering effect)"
-        if status.startswith("R"):
-            return f"{path} renamed (cached-site integrity)"
         if path in SAFE_NON_RENDER_CHANGES:
             continue
         if path.startswith(SAFE_NON_RENDER_PREFIXES):
@@ -150,10 +163,6 @@ def force_full_for_rows(rows: list[tuple[str, ...]]) -> str | None:
             # Only the deploy workflow (GLOBAL_SCOPE_PATHS) affects rendering;
             # other workflows never write _site nor preprocess documents.
             continue
-        if status == "D":
-            # Even a path currently outside the render list may be linked from
-            # a rendered page; do not retain a stale cached output on deletion.
-            return f"{path} deleted (cached-site integrity)"
         if path == ".quarto-ignore":
             # Quarto honours .quarto-ignore: a change can hide files from
             # every render, so it stays fail-closed (never synced).
@@ -164,8 +173,67 @@ def force_full_for_rows(rows: list[tuple[str, ...]]) -> str | None:
             continue
         # Other added/modified non-render files (assets, linked sources) are
         # copied into the cached site by quarto_sync_resources.py after the
-        # scoped render; deletions and renames above stay fail-closed.
+        # scoped render.
     return None
+
+
+def _site_path_for_source(path: str) -> str:
+    """Cached-site relative path a source file is published under."""
+    if is_render_document(path):
+        return PurePosixPath(path).with_suffix(".html").as_posix()
+    return PurePosixPath(path).as_posix()
+
+
+def _is_fail_closed_path(path: str) -> bool:
+    """Whether a path's rendering effect is project-wide (never scopable)."""
+    return (
+        path in GLOBAL_SCOPE_PATHS
+        or path in RENDER_PIPELINE_SCRIPTS
+        or path == ".quarto-ignore"
+        or path in qrs.FULL_RENDER_TRIGGERS
+        or path.startswith(qrs.FULL_RENDER_PREFIXES)
+        or path.endswith(qrs.FULL_RENDER_SUFFIXES)
+    )
+
+
+def plan_removals(rows: list[tuple[str, ...]]) -> tuple[list[tuple[str, ...]], list[str], list[str], str | None]:
+    """Turn deletions and renames into a remove list plus filtered rows.
+
+    Returns ``(filtered_rows, removals, vanished_sources, unsafe_reason)``.
+    A render document that disappears contributes its ``.html`` output to
+    ``removals`` and its source to ``vanished_sources`` (pages linking to it
+    must re-render); any other vanished path contributes itself, as Quarto
+    publishes non-render files as resources under ``_site/<path>``. A rename
+    keeps the new path as a modification when it is a render document, so the
+    scope engine renders it; a rename whose new path is not a render
+    document drops the row. ``unsafe_reason`` is set when a vanished or new
+    path is fail-closed (project-wide effect), in which case the other three
+    results are meaningless and the caller must render fully.
+    """
+    filtered: list[tuple[str, ...]] = []
+    removals: list[str] = []
+    vanished: list[str] = []
+    for row in rows:
+        status, path = row[0], row[1]
+        if status.startswith("R"):
+            old_path = row[2] if len(row) > 2 else ""
+            if not old_path or _is_fail_closed_path(path) or _is_fail_closed_path(old_path):
+                return [], [], [], f"{old_path or path} renamed (cached-site integrity)"
+            removals.append(_site_path_for_source(old_path))
+            if is_render_document(old_path):
+                vanished.append(old_path)
+            if is_render_document(path):
+                filtered.append(("M", path))
+            continue
+        if status == "D":
+            if _is_fail_closed_path(path):
+                return [], [], [], f"{path} deleted (cached-site integrity)"
+            removals.append(_site_path_for_source(path))
+            if is_render_document(path):
+                vanished.append(path)
+            continue
+        filtered.append(row)
+    return filtered, removals, vanished, None
 
 
 class _AnchorLinkParser(HTMLParser):
@@ -221,11 +289,37 @@ def _anchor_target(href: str, page_path: str) -> tuple[str, bool] | None:
     return target, True
 
 
-def has_inbound_anchor_references(site: Path, changed_documents: list[str]) -> bool:
-    """Fail closed when an unchanged rendered page links to a changed anchor."""
+def _source_for_output(page_path: str) -> str | None:
+    """Source document published as ``page_path``, or None when unmappable.
+
+    Quarto renders ``.qmd``, ``.md`` and ``.ipynb`` sources to the same
+    ``.html`` output; the source present on disk wins. A page with no source
+    on disk cannot be re-rendered, so callers must fail closed.
+    """
+    stem = PurePosixPath(page_path).with_suffix("")
+    for suffix in (".qmd", ".md", ".ipynb"):
+        candidate = f"{stem}{suffix}"
+        if (REPO_ROOT / candidate).is_file():
+            return candidate
+    return None
+
+
+def inbound_linking_sources(
+    site: Path, seeds: list[str]
+) -> tuple[list[str], bool]:
+    """Sources of unchanged cached pages anchor-linking to ``seeds``.
+
+    ``seeds`` are source documents being rendered (or that have vanished).
+    Returns ``(sources, unmapped)``: the renderable sources of the pages
+    linking to a seed, and whether some linking page could not be mapped
+    back to a source on disk (then the caller must render fully). Pages
+    whose own output is a seed's output are skipped: they re-render anyway.
+    """
     if not (site / "index.html").is_file():
-        return True
-    changed_sources, changed_outputs = _rendered_paths(changed_documents)
+        return [], True
+    changed_sources, changed_outputs = _rendered_paths(seeds)
+    sources: list[str] = []
+    unmapped = False
     for page in sorted(site.rglob("*.html")):
         if not page.is_file():
             continue
@@ -236,28 +330,56 @@ def has_inbound_anchor_references(site: Path, changed_documents: list[str]) -> b
             parser = _AnchorLinkParser()
             parser.feed(page.read_text(encoding="utf-8", errors="replace"))
         except OSError:
-            return True
-        for href in parser.hrefs:
-            target = _anchor_target(href, page_path)
-            if target and target[0] in changed_sources | changed_outputs:
-                return True
-    return False
+            return [], True
+        if not any(
+            (target := _anchor_target(href, page_path)) is not None
+            and target[0] in changed_sources | changed_outputs
+            for href in parser.hrefs
+        ):
+            continue
+        source = _source_for_output(page_path)
+        if source is None:
+            unmapped = True
+        elif source not in sources:
+            sources.append(source)
+    return sources, unmapped
 
 
-def choose_scope(base: str, head: str, entries: list[str]) -> tuple[str, list[str], str]:
-    """Use the PR scope engine after enforcing deployment-specific safety."""
+def has_inbound_anchor_references(site: Path, changed_documents: list[str]) -> bool:
+    """Whether an unchanged rendered page links to a changed anchor."""
+    sources, unmapped = inbound_linking_sources(site, changed_documents)
+    return bool(sources) or unmapped
+
+
+def choose_scope(
+    base: str, head: str, entries: list[str]
+) -> tuple[str, list[str], str, list[str]]:
+    """Use the PR scope engine after enforcing deployment-specific safety.
+
+    Returns ``(mode, files, reason, removals)``; ``removals`` lists cached
+    site paths to delete before rendering (vanished pages and resources).
+    """
     rows = qrs.changed_files(base, head)
-    unsafe = force_full_for_rows(rows)
+    filtered, removals, vanished, unsafe = plan_removals(rows)
     if unsafe:
-        return "full", [], unsafe
-    mode, files, reason = qrs.decide(rows, entries, named_assets=qrs.config_named_assets())
+        return "full", [], unsafe, []
+    unsafe = force_full_for_rows(filtered)
+    if unsafe:
+        return "full", [], unsafe, []
+    mode, files, reason = qrs.decide(filtered, entries, named_assets=qrs.config_named_assets())
     if mode in {"scoped", "empty"}:
         cached_site = REPO_ROOT / "_site"
         if not (cached_site / "index.html").is_file():
-            return "full", [], "cached site is missing or incomplete"
-    if mode == "scoped" and has_inbound_anchor_references(cached_site, files):
-        return "full", [], "unchanged page links to an anchor in a changed document"
-    return mode, files, reason
+            return "full", [], "cached site is missing or incomplete", []
+        extra, unmapped = inbound_linking_sources(cached_site, list(files) + vanished)
+        if unmapped:
+            return "full", [], "unchanged page links to a changed document but cannot be mapped to a source", []
+        if extra:
+            files = list(dict.fromkeys(list(files) + sorted(extra)))
+            if mode == "empty":
+                mode = "scoped"
+            reason = f"{reason}; {len(extra)} inbound-linking page(s) added"
+    return mode, files, reason, removals
 
 
 def write_github_output(mode: str, reason: str) -> None:
@@ -276,6 +398,12 @@ def write_render_list(path: Path, files: list[str]) -> None:
     path.write_text("".join(f"{name}\n" for name in files), encoding="utf-8")
 
 
+def write_remove_list(path: Path, removals: list[str]) -> None:
+    """Write cached-site relative paths to delete before rendering."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(f"{name}\n" for name in removals), encoding="utf-8")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--head", required=True, help="commit being rendered")
@@ -285,6 +413,8 @@ def main() -> int:
                         help="document to rerender in same-commit comparison mode")
     parser.add_argument("--render-list", type=Path,
                         help="write selected source paths for explicit Quarto renders")
+    parser.add_argument("--remove-list", type=Path,
+                        help="write cached-site paths to delete before rendering")
     parser.add_argument("--github-output", action="store_true")
     args = parser.parse_args()
 
@@ -292,6 +422,7 @@ def main() -> int:
     base = cache_base()
     mode = "full"
     files: list[str] = []
+    removals: list[str] = []
     reason = "full render requested"
 
     if args.mode == "compare":
@@ -319,14 +450,18 @@ def main() -> int:
         if not entries:
             reason = "_quarto.yml has an empty render list"
         else:
-            mode, files, reason = choose_scope(base, head, entries)
+            mode, files, reason, removals = choose_scope(base, head, entries)
 
     if args.render_list:
         write_render_list(args.render_list, files)
+    if args.remove_list:
+        write_remove_list(args.remove_list, removals)
     print(f"[quarto-incremental] base={base or 'none'} head={head}")
     print(f"[quarto-incremental] mode={mode} ({reason})")
     for path in files:
         print(f"[quarto-incremental]   {path}")
+    for path in removals:
+        print(f"[quarto-incremental]   remove {path}")
     if args.github_output:
         write_github_output(mode, reason)
     return 0
