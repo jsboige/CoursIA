@@ -275,12 +275,19 @@ theorem dvd_quad_si_zero_non_reel (p : Polynomial ℝ) {z : ℂ}
   set Q : Polynomial ℝ := X ^ 2 - C (2 * z.re) * X + C (Complex.normSq z) with hQ
   have hQdeg : Q.natDegree = 2 := by
     rw [hQ]; compute_degree!
-  obtain ⟨q, r, hdiv, hr⟩ := division_existence p Q (by rw [hQdeg]; norm_num)
+  have hQne : Q ≠ 0 := by intro h; rw [h] at hQdeg; simp at hQdeg
+  have hdeg2 : Q.degree = 2 := by simp [degree_eq_natDegree hQne, hQdeg]
+  obtain ⟨q, r, hdiv, hr⟩ := division_existence p Q hQne
   have hmap : (p.map Complex.ofRealHom)
       = (q.map Complex.ofRealHom) * (Q.map Complex.ofRealHom) + r.map Complex.ofRealHom := by
     rw [hdiv]; simp
   have hrdeg : (r.map Complex.ofRealHom).natDegree ≤ 1 := by
     have hle : (r.map Complex.ofRealHom).natDegree ≤ r.natDegree := natDegree_map_le
+    have hrnat : r.natDegree < 2 := by
+      by_cases hr0 : r = 0
+      · rw [hr0]; simp
+      · rw [hdeg2] at hr
+        exact (natDegree_lt_iff_degree_lt hr0).mpr hr
     omega
   have hrz : IsRoot (r.map Complex.ofRealHom) z := by
     rw [IsRoot.def] at hz ⊢

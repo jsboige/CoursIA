@@ -18,9 +18,10 @@
   Le pont est explicite : `produitScalaire 𝕜 v w := star (inner 𝕜 v w)`. Chaque
   axiome de 6.2 est traduit par cette conjugaison et délégué aux organes
   Mathlib (`inner_add_left`, `inner_smul_left`, `inner_conj_symm`,
-  `inner_self_eq_norm_sq_to_K`, …). Les résultats qui exigent un produit
-  scalaire réel (norme, Pythagore, Cauchy–Schwarz, parallélogramme) sont
-  énoncés sur `ℝ`, où la conjugaison est l'identité. Aucun code n'est repris
+  `inner_self_eq_norm_sq_to_K`, …). Pythagore, Cauchy–Schwarz et le
+  parallélogramme sont énoncés sur un corps `𝕜` de type `RCLike` (ℝ ou ℂ),
+  comme chez Axler et dans Mathlib ; seule la norme de 6.7, définie par
+  `sqrt ⟨v, v⟩`, reste une construction réelle. Aucun code n'est repris
   des compagnons externes. Tranche FR seule ; le jumeau `_en` est une
   tranche ultérieure (convention #4980).
 -/
@@ -126,13 +127,96 @@ theorem produitScalaire_sub_left (v₁ v₂ w : E) :
   rw [sub_eq_add_neg, produitScalaire_add_left, produitScalaire_neg_left,
     ← sub_eq_add_neg]
 
+/-! ### 6.10, 6.11 — Orthogonalité
+
+Sur un corps `𝕜` quelconque de type `RCLike`, l'orthogonalité se lit
+`⟨v, w⟩ = 0` dans la convention d'Axler. -/
+
+/-- **Axler 6.10** — deux vecteurs sont orthogonaux si leur produit scalaire
+est nul. -/
+def orthogonaux (v w : E) : Prop := produitScalaire (𝕜 := 𝕜) v w = 0
+
+/-- **Axler 6.11(a)** — le vecteur nul est orthogonal à tout vecteur. -/
+theorem orthogonal_zero_left (w : E) : orthogonaux (𝕜 := 𝕜) 0 w :=
+  produitScalaire_zero_left w
+
+/-- **Axler 6.11(b)** — le vecteur nul est le seul vecteur orthogonal à lui-même. -/
+theorem orthogonaux_self_iff (v : E) : orthogonaux (𝕜 := 𝕜) v v ↔ v = 0 :=
+  produitScalaire_self_eq_zero v
+
+/-- **Axler 6.12** — théorème de Pythagore : des vecteurs orthogonaux donnent
+une somme de carrés. Organe Mathlib : `norm_add_sq`. -/
+theorem pythagore (v w : E) (h : orthogonaux (𝕜 := 𝕜) v w) :
+    ‖v + w‖ ^ 2 = ‖v‖ ^ 2 + ‖w‖ ^ 2 := by
+  have h0 : RCLike.re (inner 𝕜 v w) = 0 := by
+    have h' : RCLike.re (produitScalaire (𝕜 := 𝕜) v w) = 0 := by rw [h]; simp
+    rw [produitScalaire] at h'
+    have hre : RCLike.re (star (inner 𝕜 v w)) = RCLike.re (inner 𝕜 v w) := by
+      have hswap : inner 𝕜 v w = star (inner 𝕜 w v) :=
+        (inner_conj_symm (𝕜 := 𝕜) v w).symm
+      rw [hswap]
+      exact RCLike.conj_re _
+    rwa [hre] at h'
+  rw [@norm_add_sq 𝕜 _ _ _ _ v w, h0]
+  simp
+
+/-- **Axler 6.13** — décomposition orthogonale le long d'un vecteur non nul :
+`v = c • u + (v - c • u)` avec `c = ⟨v, u⟩ / ⟨u, u⟩` et résidu orthogonal
+à `u`. -/
+theorem decomposition_orthogonale (v u : E) (hu : u ≠ 0) :
+    ∃ c : 𝕜, v = c • u + (v - c • u) ∧ orthogonaux (𝕜 := 𝕜) (v - c • u) u := by
+  refine ⟨produitScalaire (𝕜 := 𝕜) v u / produitScalaire (𝕜 := 𝕜) u u, by abel, ?_⟩
+  have hpos : produitScalaire (𝕜 := 𝕜) u u ≠ 0 := by
+    rw [Ne, produitScalaire_self_eq_zero]; exact hu
+  show produitScalaire (𝕜 := 𝕜) (v - (produitScalaire (𝕜 := 𝕜) v u / produitScalaire (𝕜 := 𝕜) u u) • u) u = 0
+  rw [produitScalaire_sub_left, produitScalaire_smul_left,
+    div_mul_cancel₀ _ hpos, sub_self]
+
+/-- **Axler 6.14** — inégalité de Cauchy–Schwarz : `‖⟨v, w⟩‖ ≤ ‖v‖ * ‖w‖`.
+La condition d'égalité (l'un des deux est un multiple scalaire de l'autre)
+est portée par la preuve d'Axler via 6.13 ; elle n'est pas énoncée ici.
+Organe Mathlib : `norm_inner_le_norm`. -/
+theorem cauchy_schwarz (v w : E) : ‖produitScalaire (𝕜 := 𝕜) v w‖ ≤ ‖v‖ * ‖w‖ := by
+  rw [produitScalaire, norm_star]
+  exact norm_inner_le_norm v w
+
+/-- **Axler 6.17** — inégalité triangulaire. -/
+theorem inegalite_triangulaire (v w : E) : ‖v + w‖ ≤ ‖v‖ + ‖w‖ :=
+  norm_add_le v w
+
+include 𝕜 in
+/-- **Axler 6.21** — égalité du parallélogramme. Organe Mathlib :
+`parallelogram_law_with_norm`. -/
+theorem egalite_parallelogramme (v w : E) :
+    ‖v + w‖ ^ 2 + ‖v - w‖ ^ 2 = 2 * (‖v‖ ^ 2 + ‖w‖ ^ 2) :=
+  parallelogram_law_with_norm 𝕜 v w
+
+/-! ### 6.22 — Familles orthonormées
+
+Mathlib porte la notion native `Orthonormal` sur les familles indexées
+`ι → E` (norme 1, produit scalaire nul entre indices distincts) ; ce module
+la lit dans le langage d'Axler 6.22. -/
+
+/-- **Axler 6.22** — dans une famille orthonormée, chaque vecteur est de
+norme 1. -/
+theorem orthonormale_norme_un {ι : Type*} {v : ι → E} (hs : Orthonormal 𝕜 v)
+    (i : ι) : ‖v i‖ = 1 :=
+  hs.norm_eq_one i
+
+/-- **Axler 6.22** — dans une famille orthonormée, deux vecteurs d'indices
+distincts sont orthogonaux. -/
+theorem orthonormale_orthogonaux {ι : Type*} {v : ι → E} (hs : Orthonormal 𝕜 v)
+    (i j : ι) (h : i ≠ j) : orthogonaux (𝕜 := 𝕜) (v i) (v j) := by
+  show produitScalaire (𝕜 := 𝕜) (v i) (v j) = 0
+  simp [produitScalaire, hs.inner_eq_zero h]
+
 end General
 
-/-! ### Cas réel — norme, orthogonalité, inégalités
+/-! ### Cas réel — norme de 6.7
 
-Sur `ℝ` la conjugaison est l'identité : `produitScalaire (𝕜 := 𝕜) ℝ` coïncide avec
-`inner ℝ`, et la marche suit Axler en énonçant les résultats sur la norme
-définie en 6.7. -/
+Sur `ℝ` la conjugaison est l'identité : `produitScalaire (𝕜 := ℝ)` coïncide
+avec `inner ℝ`, et la norme de 6.7, définie par `sqrt ⟨v, v⟩`, est la norme
+native de Mathlib. -/
 
 section Reelle
 
@@ -160,81 +244,10 @@ theorem norme_eq_zero_iff (v : F) : norme v = 0 ↔ v = 0 := by
 theorem norme_smul (a : ℝ) (v : F) : norme (a • v) = |a| * norme v := by
   rw [norme_eq_norm, norme_eq_norm, norm_smul, Real.norm_eq_abs]
 
-/-- **Axler 6.10** — deux vecteurs sont orthogonaux si leur produit scalaire
-est nul. -/
-def orthogonaux (v w : F) : Prop := produitScalaire (𝕜 := ℝ) v w = 0
-
-/-- **Axler 6.11(a)** — le vecteur nul est orthogonal à tout vecteur. -/
-theorem orthogonal_zero_left (w : F) : orthogonaux 0 w := by
-  show produitScalaire (𝕜 := ℝ) 0 w = 0
-  exact produitScalaire_zero_left w
-
-/-- **Axler 6.11(b)** — le vecteur nul est le seul vecteur orthogonal à lui-même. -/
-theorem orthogonaux_self_iff (v : F) : orthogonaux v v ↔ v = 0 := by
-  show produitScalaire (𝕜 := ℝ) v v = 0 ↔ v = 0
-  exact produitScalaire_self_eq_zero v
-
-/-- **Axler 6.12** — théorème de Pythagore : des vecteurs orthogonaux donnent
-une somme de carrés. -/
-theorem pythagore (v w : F) (h : orthogonaux v w) :
-    ‖v + w‖ ^ 2 = ‖v‖ ^ 2 + ‖w‖ ^ 2 := by
-  have h0 : inner ℝ v w = 0 := by
-    rw [← produitScalaire_real_eq_inner]; exact h
-  rw [norm_add_sq_real, h0]
-  simp
-
-/-- **Axler 6.13** — décomposition orthogonale le long d'un vecteur non nul :
-`v = c • u + (v - c • u)` avec `c = ⟨v, u⟩ / ⟨u, u⟩` et résidu orthogonal
-à `u`. -/
-theorem decomposition_orthogonale (v u : F) (hu : u ≠ 0) :
-    ∃ c : ℝ, v = c • u + (v - c • u) ∧ orthogonaux (v - c • u) u := by
-  refine ⟨produitScalaire (𝕜 := ℝ) v u / produitScalaire (𝕜 := ℝ) u u, by abel, ?_⟩
-  have hpos : produitScalaire (𝕜 := ℝ) u u ≠ 0 := by
-    rw [Ne, produitScalaire_self_eq_zero]; exact hu
-  show produitScalaire (𝕜 := ℝ) (v - (produitScalaire (𝕜 := ℝ) v u / produitScalaire (𝕜 := ℝ) u u) • u) u = 0
-  rw [produitScalaire_sub_left, produitScalaire_smul_left,
-    div_mul_cancel₀ _ hpos, sub_self]
-
-/-- **Axler 6.14** — inégalité de Cauchy–Schwarz : `|⟨v, w⟩| ≤ ‖v‖ * ‖w‖`.
-La condition d'égalité (l'un des deux est un multiple scalaire de l'autre)
-est portée par la preuve d'Axler via 6.13 ; elle n'est pas énoncée ici. -/
-theorem cauchy_schwarz (v w : F) : |produitScalaire (𝕜 := ℝ) v w| ≤ ‖v‖ * ‖w‖ := by
-  rw [produitScalaire_real_eq_inner]
-  exact abs_real_inner_le_norm v w
-
-/-- **Axler 6.17** — inégalité triangulaire. -/
-theorem inegalite_triangulaire (v w : F) : ‖v + w‖ ≤ ‖v‖ + ‖w‖ :=
-  norm_add_le v w
-
 /-- **Axler 6.17**, énoncée avec la norme de 6.7. -/
 theorem inegalite_triangulaire_norme (v w : F) :
     norme (v + w) ≤ norme v + norme w := by
   simpa [norme_eq_norm] using norm_add_le v w
-
-/-- **Axler 6.21** — égalité du parallélogramme. -/
-theorem egalite_parallelogramme (v w : F) :
-    ‖v + w‖ ^ 2 + ‖v - w‖ ^ 2 = 2 * (‖v‖ ^ 2 + ‖w‖ ^ 2) :=
-  parallelogram_law_with_norm ℝ v w
-
-/-! ### 6.22 — Familles orthonormées
-
-Mathlib porte la notion native `Orthonormal` sur les familles indexées
-`ι → E` (norme 1, produit scalaire nul entre indices distincts) ; ce module
-la lit dans le langage d'Axler 6.22. -/
-
-/-- **Axler 6.22** — dans une famille orthonormée, chaque vecteur est de
-norme 1. -/
-theorem orthonormale_norme_un {ι : Type*} {v : ι → F} (hs : Orthonormal ℝ v)
-    (i : ι) : ‖v i‖ = 1 :=
-  hs.norm_eq_one i
-
-/-- **Axler 6.22** — dans une famille orthonormée, deux vecteurs d'indices
-distincts sont orthogonaux. -/
-theorem orthonormale_orthogonaux {ι : Type*} {v : ι → F} (hs : Orthonormal ℝ v)
-    (i j : ι) (h : i ≠ j) : orthogonaux (v i) (v j) := by
-  show produitScalaire (𝕜 := ℝ) (v i) (v j) = 0
-  rw [produitScalaire_real_eq_inner]
-  exact hs.inner_eq_zero h
 
 end Reelle
 
