@@ -441,6 +441,178 @@ theorem normal_iff_parties_commute (T : V →ₗ[ℂ] V) :
 
 end PartiesReelles
 
+section TheoremeSpectral
+
+variable {𝕜 : Type*} [RCLike 𝕜] {V : Type*} [NormedAddCommGroup V]
+  [InnerProductSpace 𝕜 V] [FiniteDimensional 𝕜 V]
+
+/-- **Axler 7.29 (a) ⇒ (c)** — un opérateur auto-adjoint admet une base
+orthonormée de vecteurs propres, à valeurs propres réelles. Délégation
+à l'organe Mathlib `LinearMap.IsSymmetric.eigenvectorBasis`. -/
+theorem auto_adjacent_orthonormalBasis_eigenvectors (T : V →ₗ[𝕜] V)
+    (hT : auto_adjacent T) :
+    ∃ (b : OrthonormalBasis (Fin (Module.finrank 𝕜 V)) 𝕜 V)
+      (μ : Fin (Module.finrank 𝕜 V) → ℝ), ∀ i, T (b i) = (μ i : 𝕜) • b i := by
+  have hsym : T.IsSymmetric := (auto_adjacent_iff_isSymmetric T).mp hT
+  exact ⟨hsym.eigenvectorBasis rfl, hsym.eigenvalues rfl,
+    fun i => hsym.apply_eigenvectorBasis rfl i⟩
+
+/-- **Axler 7.29 (c) ⇒ (a)** — un opérateur diagonal dans une base
+orthonormée, à valeurs propres réelles, est auto-adjoint. La symétrie
+se lit dans la double expansion sur la base orthonormée. -/
+theorem auto_adjacent_of_orthonormalBasis_eigenvectors {n : ℕ}
+    (b : OrthonormalBasis (Fin n) 𝕜 V) (μ : Fin n → ℝ) (T : V →ₗ[𝕜] V)
+    (hT : ∀ i, T (b i) = (μ i : 𝕜) • b i) : auto_adjacent T := by
+  rw [auto_adjacent_iff_isSymmetric]
+  intro x y
+  have hx : x = ∑ i, b.repr x i • b i := (b.sum_repr x).symm
+  have hy : y = ∑ j, b.repr y j • b j := (b.sum_repr y).symm
+  conv_lhs => rw [hx, hy]
+  conv_rhs => rw [hx, hy]
+  simp only [map_sum, sum_inner, inner_sum, inner_smul_left, inner_smul_right, hT,
+    map_smul, smul_smul, starRingEnd_apply, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro i _
+  apply Finset.sum_congr rfl
+  intro j _
+  by_cases hij : i = j
+  · subst hij
+    have hdiag : inner 𝕜 (b i) (b i) = 1 := by
+      rw [inner_self_eq_norm_sq_to_K, b.orthonormal.1 i]
+      simp
+    rw [hdiag, mul_one, mul_one, star_mul, RCLike.star_def, RCLike.conj_ofReal]
+    ring
+  · have hij' : inner 𝕜 (b i) (b j) = 0 := b.orthonormal.2 hij
+    have hij'' : inner 𝕜 (b j) (b i) = 0 := b.orthonormal.2 (Ne.symm hij)
+    simp only [hij', hij'', mul_zero]
+
+/-- Conséquence de 7.29 : tout opérateur auto-adjoint sur un espace
+nontrivial a une valeur propre. -/
+theorem auto_adjacent_hasEigenvalue [Nontrivial V] (T : V →ₗ[𝕜] V)
+    (hT : auto_adjacent T) : ∃ μ : 𝕜, Module.End.HasEigenvalue T μ := by
+  obtain ⟨b, μ, hμ⟩ := auto_adjacent_orthonormalBasis_eigenvectors T hT
+  have hpos : 0 < Module.finrank 𝕜 V := Module.finrank_pos
+  obtain ⟨i⟩ := Fin.pos_iff_nonempty.mp hpos
+  exact ⟨(μ i : 𝕜), Module.End.hasEigenvalue_of_hasEigenvector
+    ⟨Module.End.mem_eigenspace_iff.mpr (hμ i), b.toBasis.ne_zero i⟩⟩
+
+end TheoremeSpectral
+
+section ExpressionsQuadratiques
+
+variable {𝕜 : Type*} [RCLike 𝕜] {V : Type*} [NormedAddCommGroup V]
+  [InnerProductSpace 𝕜 V] [FiniteDimensional 𝕜 V]
+
+/-- **Axler 7.26** — si `T` est auto-adjoint et `β² < 4αγ`, alors
+`α • T² + β • T + γ • 1` est inversible : l'expression quadratique
+`(α T² + β T + γ I) x` a un produit scalaire avec `x` de signe strict
+(discriminant négatif), donc l'opérateur est injectif. -/
+theorem invertible_expression_quadratique (T : V →ₗ[𝕜] V) (hT : auto_adjacent T)
+    (α β γ : ℝ) (hdisc : β ^ 2 < 4 * α * γ) :
+    Function.Bijective
+      ((α : 𝕜) • T * T + (β : 𝕜) • T + (γ : 𝕜) • (1 : V →ₗ[𝕜] V)) := by
+  have hsym : T.IsSymmetric := (auto_adjacent_iff_isSymmetric T).mp hT
+  set S : V →ₗ[𝕜] V := (α : 𝕜) • T * T + (β : 𝕜) • T + (γ : 𝕜) • (1 : V →ₗ[𝕜] V) with hS
+  have hinj : Function.Injective S := by
+    rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
+    intro x hx
+    have hSx : S x = 0 := hx
+    have hinner : inner 𝕜 (S x) x = 0 := by rw [hSx]; simp
+    have happly : S x = (α : 𝕜) • T (T x) + (β : 𝕜) • T x + (γ : 𝕜) • x := by
+      simp only [hS, LinearMap.add_apply, Module.End.mul_apply, LinearMap.smul_apply,
+        Module.End.one_apply]
+    rw [happly] at hinner
+    simp only [inner_add_left, inner_smul_left, starRingEnd_apply] at hinner
+    rw [hsym (T x) x] at hinner
+    have hstar : star (inner 𝕜 (T x) x) = inner 𝕜 (T x) x := by
+      rw [← starRingEnd_apply, inner_conj_symm x (T x)]
+      exact (hsym x x).symm
+    have hreal : ((RCLike.re (inner 𝕜 (T x) x) : ℝ) : 𝕜) = inner 𝕜 (T x) x := by
+      rw [← RCLike.conj_eq_iff_re]; exact hstar
+    have hαstar : star ((α : ℝ) : 𝕜) = (α : ℝ) := by
+      rw [RCLike.star_def]; exact RCLike.conj_ofReal α
+    have hβstar : star ((β : ℝ) : 𝕜) = (β : ℝ) := by
+      rw [RCLike.star_def]; exact RCLike.conj_ofReal β
+    have hγstar : star ((γ : ℝ) : 𝕜) = (γ : ℝ) := by
+      rw [RCLike.star_def]; exact RCLike.conj_ofReal γ
+    rw [hαstar, hβstar, hγstar] at hinner
+    -- passer aux réels : α‖Tx‖² + β·re⟨Tx,x⟩ + γ‖x‖² = 0
+    have hnorm : inner 𝕜 (T x) (T x) = ((‖T x‖ ^ 2 : ℝ) : 𝕜) := by
+      rw [inner_self_eq_norm_sq_to_K]; push_cast; ring
+    have hnormx : inner 𝕜 x x = ((‖x‖ ^ 2 : ℝ) : 𝕜) := by
+      rw [inner_self_eq_norm_sq_to_K]; push_cast; ring
+    rw [hnorm, ← hreal, hnormx] at hinner
+    have hreal_eq : α * ‖T x‖ ^ 2 + β * RCLike.re (inner 𝕜 (T x) x)
+        + γ * ‖x‖ ^ 2 = 0 := by
+      have h := congrArg RCLike.re hinner
+      simpa [RCLike.ofReal_re, map_add, map_mul] using h
+    by_contra hx0
+    have hc : 0 < ‖x‖ := norm_pos_iff.mpr hx0
+    have ha : 0 ≤ ‖T x‖ := norm_nonneg _
+    have hq : |RCLike.re (inner 𝕜 (T x) x)| ≤ ‖T x‖ * ‖x‖ :=
+      le_trans (RCLike.abs_re_le_norm _) (norm_inner_le_norm _ _)
+    have hαne : α ≠ 0 := by
+      intro hα0
+      rw [hα0] at hdisc
+      norm_num at hdisc
+      linarith [sq_nonneg β]
+    have hdisc' : (0:ℝ) < 4 * α * γ - β ^ 2 := by linarith
+    have hβq : β * RCLike.re (inner 𝕜 (T x) x) ≤ |β| * (‖T x‖ * ‖x‖) := by
+      calc β * RCLike.re (inner 𝕜 (T x) x) ≤ |β * RCLike.re (inner 𝕜 (T x) x)| :=
+            le_abs_self _
+        _ = |β| * |RCLike.re (inner 𝕜 (T x) x)| := abs_mul _ _
+        _ ≤ |β| * (‖T x‖ * ‖x‖) := mul_le_mul_of_nonneg_left hq (abs_nonneg _)
+    have hβq' : -(|β| * (‖T x‖ * ‖x‖)) ≤ β * RCLike.re (inner 𝕜 (T x) x) := by
+      have h1 : |β| * |RCLike.re (inner 𝕜 (T x) x)| ≤ |β| * (‖T x‖ * ‖x‖) :=
+        mul_le_mul_of_nonneg_left hq (abs_nonneg _)
+      have h2 : -|β * RCLike.re (inner 𝕜 (T x) x)| ≤ β * RCLike.re (inner 𝕜 (T x) x) :=
+        neg_abs_le _
+      rw [abs_mul] at h2
+      linarith
+    rcases lt_or_gt_of_ne hαne with hα | hα
+    · -- α < 0 : alors γ < 0, la forme quadratique est définie négative
+      have hγ : γ < 0 := by
+        by_contra hγn
+        have hγn' : (0:ℝ) ≤ γ := not_lt.mp hγn
+        have hαγ : α * γ ≤ 0 := mul_nonpos_of_nonpos_of_nonneg hα.le hγn'
+        linarith [hdisc, sq_nonneg β]
+      have hQ : (0:ℝ) ≤ α * ‖T x‖ ^ 2 + |β| * (‖T x‖ * ‖x‖) + γ * ‖x‖ ^ 2 := by linarith
+      have hγQ : γ * (α * ‖T x‖ ^ 2 + |β| * (‖T x‖ * ‖x‖) + γ * ‖x‖ ^ 2) ≤ 0 :=
+        mul_nonpos_of_nonpos_of_nonneg hγ.le hQ
+      have hsq1_le : (2 * γ * ‖x‖ + |β| * ‖T x‖) ^ 2 ≤ 0 := by
+        nlinarith [sq_nonneg (2 * γ * ‖x‖ + |β| * ‖T x‖),
+          mul_nonneg hdisc'.le (sq_nonneg ‖T x‖), hγQ, sq_abs β]
+      have hsq0 : (2 * γ * ‖x‖ + |β| * ‖T x‖) ^ 2 = 0 :=
+        le_antisymm hsq1_le (sq_nonneg _)
+      have hsum0 : 2 * γ * ‖x‖ + |β| * ‖T x‖ = 0 :=
+        (pow_eq_zero_iff (by norm_num : (2:ℕ) ≠ 0)).mp hsq0
+      have hdisc_le : (4 * α * γ - β ^ 2) * ‖T x‖ ^ 2 ≤ 0 := by
+        nlinarith [sq_nonneg (2 * γ * ‖x‖ + |β| * ‖T x‖), hγQ, sq_abs β]
+      have ha2 : ‖T x‖ ^ 2 = 0 := by
+        nlinarith [hdisc', hdisc_le, sq_nonneg ‖T x‖]
+      have ha0 : ‖T x‖ = 0 := by
+        by_contra hne
+        exact (pow_ne_zero 2 hne) ha2
+      rw [ha0] at hsum0
+      simp only [mul_zero, add_zero] at hsum0
+      exact mul_ne_zero (ne_of_lt hγ) (ne_of_gt hc) (by linarith)
+    · -- α > 0 : alors γ > 0, la forme quadratique est définie positive
+      have hγ : (0:ℝ) < γ := by
+        by_contra hγn
+        have hγn' : γ ≤ 0 := not_lt.mp hγn
+        have hαγ : α * γ ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hα.le hγn'
+        linarith [hdisc, sq_nonneg β]
+      have hQ : α * ‖T x‖ ^ 2 - |β| * (‖T x‖ * ‖x‖) + γ * ‖x‖ ^ 2 ≤ 0 := by linarith
+      have hαQ : α * (α * ‖T x‖ ^ 2 - |β| * (‖T x‖ * ‖x‖) + γ * ‖x‖ ^ 2) ≤ 0 :=
+        mul_nonpos_of_nonneg_of_nonpos hα.le hQ
+      have hpos : (0:ℝ) < (4 * α * γ - β ^ 2) * ‖x‖ ^ 2 := mul_pos hdisc' (pow_pos hc 2)
+      nlinarith [hpos, hαQ, sq_nonneg (2 * α * ‖T x‖ - |β| * ‖x‖), sq_abs β]
+  exact ⟨hinj, (LinearMap.injective_iff_surjective_of_finrank_eq_finrank
+    (rfl : Module.finrank 𝕜 V = Module.finrank 𝕜 V)).mp hinj⟩
+
+end ExpressionsQuadratiques
+
 end
 
 end Linear
