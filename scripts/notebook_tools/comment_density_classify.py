@@ -445,12 +445,22 @@ def count_lines(source: str, classes: list[str], lang: str) -> dict:
 # ---------------------------------------------------------------------------
 
 def verdict(base_stats: dict | None, head_stats: dict,
-            base_remeasure: dict | None = None) -> dict:
+            base_remeasure: dict | None = None,
+            ajout_stats: dict | None = None) -> dict:
     """Rouge ssi apport/regression de la PR (spec #26782 point 2).
 
     ``base_remeasure`` porte l'etat publie de la remesure d'une base sans
     noyau (#30625) : le motif du refus distingue une base VRAIMENT sans code
     d'une base qu'une tete polyglotte empeche de remesurer.
+
+    ``ajout_stats`` porte la mesure des CELLULES AJOUTEES par la PR (le
+    sous-ensemble des cellules de la tete absentes de la base). Elles sont
+    jugees POUR ELLES-MEMES : une dette heritee n'etouffe plus l'apport de
+    la PR, et un carnet bien commente qui recoit une cellule de 45 lignes
+    sans commentaire rougit quand meme (#26782, tranche de fermeture du
+    31/12 : « le ratchet passe en bloquant, sur les cellules ajoutees
+    seulement »). Sans ce parametre, le comportement d'avant est intact :
+    le verdict ne depend que du carnet entier.
     """
     head_lines = head_stats["code_lines"]
     head_dens = head_stats["density"]
@@ -459,6 +469,19 @@ def verdict(base_stats: dict | None, head_stats: dict,
                 "reason": f"{head_lines} lignes de code < {MIN_CODE_LINES}"}
     if head_dens is None:
         return {"verdict": "NOT_JUDGED", "reason": "aucune ligne de code"}
+    # L'APPORT de la PR est juge avant le carnet entier : des cellules
+    # ajoutees sans commentaire sont rouges meme dans un carnet propre, et
+    # meme quand le carnet porte une dette heritee.
+    if ajout_stats is not None:
+        aj_code = ajout_stats.get("code_lines", 0)
+        aj_dens = ajout_stats.get("density")
+        if (aj_code >= MIN_CODE_LINES and aj_dens is not None
+                and aj_dens < MIN_DENSITY):
+            return {"verdict": "RED",
+                    "reason": (f"cellules ajoutees sous le seuil "
+                               f"({aj_code} lignes de code, {aj_dens:.1%})"),
+                    "density": head_dens, "code_lines": head_lines,
+                    "added_density": aj_dens, "added_code_lines": aj_code}
     if head_dens >= MIN_DENSITY:
         return {"verdict": "OK",
                 "density": head_dens, "code_lines": head_lines}

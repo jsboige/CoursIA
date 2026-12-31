@@ -33,6 +33,8 @@ from check_code_comment_density import (
     MIN_CODE_LINES,
     MIN_DENSITY,
     STRING_CONT,
+    added_cells,
+    added_stats,
     classify_csharp,
     classify_python,
     compare,
@@ -605,3 +607,120 @@ def test_partially_resolved_base_publishes_partial(tmp_path):
     assert row["head"]["code_lines"] == 50, row
 
 
+# ---------------------------------------------------------------------------
+# L'apport de la PR : les cellules AJOUTEES sont jugees pour elles-memes.
+# ---------------------------------------------------------------------------
+
+def _nb_avec_ids(cells):
+    """Carnet dont les cellules portent un id (nbformat 4.5)."""
+    return {
+        "cells": [
+            {"cell_type": "code", "execution_count": 1, "metadata": {},
+             "outputs": [], "id": cid, "source": src.splitlines(True)}
+            for cid, src in cells
+        ],
+        "metadata": {"kernelspec": {"name": "python3",
+                                    "display_name": "python3"}},
+        "nbformat": 4, "nbformat_minor": 5,
+    }
+
+
+def _sans_commentaire(n=45):
+    return "\n".join(f"w{i} = {i} * 3" for i in range(n)) + "\n"
+
+
+def _avec_commentaire(n=45):
+    lignes = []
+    for i in range(n):
+        lignes.append(f"# etape {i} : produit intermediaire")
+        lignes.append(f"w{i} = {i} * 3")
+    return "\n".join(lignes) + "\n"
+
+
+def _propre(n=25):
+    """Cellule bien commentee (~20 % de densite)."""
+    lignes = []
+    for i in range(n):
+        lignes.append(f"# etape {i} : cumul")
+        lignes.append(f"x{i} = {i}")
+        lignes.append(f"y{i} = x{i} + 1")
+        lignes.append(f"z{i} = y{i} * 2")
+    return "\n".join(lignes) + "\n"
+
+
+def test_une_cellule_ajoutee_sans_commentaire_rouge_dans_un_carnet_propre():
+    """Le carnet entier reste au-dessus du seuil : seule l'APPORT peut
+    rougir. Sans le jugement des cellules ajoutees, ce code passe."""
+    base = _nb_avec_ids([("c0", _propre())])
+    tete = _nb_avec_ids([("c0", _propre()), ("c1", _sans_commentaire())])
+    apport = added_stats(base, tete)
+    assert apport["code_lines"] == 45 and apport["density"] == 0
+    v = verdict(notebook_stats(base), notebook_stats(tete), None, apport)
+    assert v["verdict"] == "RED", v
+    assert "cellules ajoutees" in v["reason"], v
+
+
+def test_une_cellule_ajoutee_sans_commentaire_rouge_avec_dette_heritee():
+    """La dette heritee n'etouffe plus l'apport : le verdict n'est plus
+    ALREADY_BELOW (advisory) mais RED."""
+    base = _nb_avec_ids([("c0", _sans_commentaire())])
+    tete = _nb_avec_ids([("c0", _sans_commentaire()),
+                         ("c1", _sans_commentaire())])
+    v_sans = verdict(notebook_stats(base), notebook_stats(tete))
+    assert v_sans["verdict"] == "ALREADY_BELOW", v_sans
+    apport = added_stats(base, tete)
+    v = verdict(notebook_stats(base), notebook_stats(tete), None, apport)
+    assert v["verdict"] == "RED", v
+
+
+def test_une_cellule_ajoutee_commentee_ne_rouge_pas():
+    base = _nb_avec_ids([("c0", _sans_commentaire())])
+    tete = _nb_avec_ids([("c0", _sans_commentaire()),
+                         ("c1", _avec_commentaire())])
+    apport = added_stats(base, tete)
+    assert apport["density"] >= MIN_DENSITY
+    v = verdict(notebook_stats(base), notebook_stats(tete), None, apport)
+    assert v["verdict"] != "RED", v
+
+
+def test_une_cellule_modifiee_n_est_pas_une_cellule_ajoutee():
+    """Une cellule qui garde son id est une MODIFICATION : elle n'entre pas
+    dans l'apport, et le verdict suit les regles du carnet entier."""
+    base = _nb_avec_ids([("c0", _propre())])
+    tete = _nb_avec_ids([("c0", _propre() + "\n# une note de plus\n")])
+    assert added_cells(base, tete) == []
+    assert added_stats(base, tete) is None
+
+
+def test_une_cellule_ajoutee_de_moins_de_40_lignes_n_est_jugee_seule():
+    """Le plancher de 40 lignes s'applique a l'APPORT : un ajout court ne
+    rouge pas un carnet propre."""
+    base = _nb_avec_ids([("c0", _propre())])
+    tete = _nb_avec_ids([("c0", _propre()),
+                         ("c1", _sans_commentaire(20))])
+    apport = added_stats(base, tete)
+    assert apport["code_lines"] == 20
+    v = verdict(notebook_stats(base), notebook_stats(tete), None, apport)
+    assert v["verdict"] != "RED", v
+
+
+def test_sans_id_un_bloc_insere_est_une_cellule_ajoutee():
+    """Sans id, l'alignement des sources distingue l'INSERTION d'une
+    MODIFICATION : un bloc remplace n'est pas un apport."""
+    base = _nb([_propre()])
+    tete = _nb([_propre(), _sans_commentaire()])
+    ajoutes = added_cells(base, tete)
+    assert len(ajoutes) == 1
+    assert "".join(ajoutes[0]["source"]).startswith("w0 = 0 * 3")
+    modifie = _nb([_propre() + "\n# une note de plus\n"])
+    assert added_cells(base, modifie) == []
+
+
+def test_l_apport_ne_porte_que_les_cellules_ajoutees():
+    """La mesure de l'apport ne doit pas compter le stock : c'est la
+    difference qui rend le verdict lisible."""
+    base = _nb_avec_ids([("c0", _propre())])
+    tete = _nb_avec_ids([("c0", _propre()), ("c1", _avec_commentaire())])
+    apport = added_stats(base, tete)
+    assert apport["code_lines"] == 45
+    assert notebook_stats(tete)["code_lines"] > apport["code_lines"]
