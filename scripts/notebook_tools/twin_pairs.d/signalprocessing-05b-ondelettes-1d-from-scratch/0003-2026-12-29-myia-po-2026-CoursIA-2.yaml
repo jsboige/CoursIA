@@ -1,0 +1,10 @@
+date: '2026-12-29'
+by: myia-po-2026:CoursIA-2
+python_sha: 629eba20bcf66ee5ce8fddd78a1ba8b9cab09e8c
+content_python_sha: e6a33d716ed02c23209060b927c597c22cce9b1db9d05759f2f02121954b74fa
+rust_sha: 788cf88173b48be76ead6b52bd75fb4be49e9ddf
+content_rust_sha: 57bbddfb568bf6e44f2781a90a98a65ac2680336357b0e5e43555b60b601f9cc
+reason: 'Prose des cellules markdown alignee sur le jumeau Rust (#34920 cas #34913,
+  PR #35574) : markdown seul, aucune cellule de code ni sortie modifiee (source, outputs
+  et execution_count identiques a main).'
+audit_kind: manual

@@ -66,7 +66,11 @@ Regles fail-CLOSED
 - une tolerance declaree s'applique aux grandeurs numeriques ; les grandeurs
   non numeriques se comparent a l'egalite stricte ; la transformation
   `labels` compare un ENSEMBLE d'etiquettes, sans tenir compte de leur
-  ordre (l'ordre de retour d'un core n'est pas une garantie d'API).
+  ordre (l'ordre de retour d'un core n'est pas une garantie d'API) ;
+- une table affichee en HTML (`text/html` sans `text/plain`, ex. `myia_nb::table::affiche_table`)
+  est lue par son texte visible ; la transformation `text_spaces` ramene
+  toute suite d'espaces a une espace, pour comparer des nombres sans leur
+  mise en page.
 
 Usage
 -----
@@ -86,6 +90,7 @@ un vert.
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import re
 import subprocess
@@ -105,12 +110,33 @@ DEFAULT_REGISTRY = Path(__file__).resolve().parent / "rust_conformance.d"
 
 # --- lecture des notebooks ---------------------------------------------------
 
+_HTML_TAG = re.compile(r"<[^>]+>")
+
+
+def _html_table_text(fragment: str) -> str:
+    """Texte visible d'une sortie HTML qui porte une TABLE (`<table>`).
+
+    Un carnet Rust qui affiche une table avec `myia_nb::table::affiche_table`
+    (protocole evcxr `EVCXR_BEGIN_CONTENT text/html`) n'a pas de `text/plain` :
+    son `execute_result` ne porte que le HTML. Le texte visible de cette table
+    -- balises remplacees par une espace, entites decodees, espaces reduits a
+    une seule -- est lu comme la sortie de la cellule, pour que les mesures en
+    extraient les nombres. Les autres sorties HTML ne sont pas lues : le
+    decorateur `<span>Took Nms</span>` qu'evcxr ajoute a chaque cellule Rust,
+    un message d'installation C# -- aucun n'est une table, et les glisser dans
+    le texte de la cellule fausserait toutes les mesures existantes.
+    """
+    return re.sub(r"\s+", " ", html.unescape(_HTML_TAG.sub(" ", fragment))).strip()
+
+
 def read_notebook_outputs(path: Path) -> dict[int, str]:
     """Retourne {index de cellule de code: texte des sorties}.
 
     Les sorties sont cumulees : `stream` (texte), `execute_result` et
-    `display_data` (mime `text/plain`). Une cellule sans sortie donne une
-    chaine vide -- l'absence de sortie est une donnee, pas une erreur de
+    `display_data` (mime `text/plain`). Une sortie qui n'a pas de `text/plain`
+    mais porte une table HTML (mime `text/html` contenant `<table>`) est lue
+    par son texte visible (`_html_table_text`). Une cellule sans sortie donne
+    une chaine vide -- l'absence de sortie est une donnee, pas une erreur de
     lecture (c'est l'extraction declaree qui decidera).
     """
     nb = json.loads(path.read_text(encoding="utf-8"))
@@ -125,6 +151,10 @@ def read_notebook_outputs(path: Path) -> dict[int, str]:
             data = output.get("data") or {}
             if "text/plain" in data:
                 chunks.append("".join(data["text/plain"]))
+            elif "text/html" in data:
+                fragment = "".join(data["text/html"])
+                if "<table" in fragment.lower():
+                    chunks.append(_html_table_text(fragment))
         out[index] = "".join(chunks)
     return out
 
@@ -151,6 +181,11 @@ def _transform(region: str, transform: str) -> str | float | int:
         # texte est identique au Python une fois cette difference de plateforme
         # neutralisee. Rien d'autre n'est normalise (accents, espaces, casse).
         return region.replace("\r\n", "\n").replace("\r", "\n").strip()
+    if transform == "text_spaces":
+        # Meme chose que `text`, toute suite d'espaces ou de fins de ligne
+        # ramenee a une seule espace : compare les nombres d'une table sans sa
+        # mise en page (colonnes alignees cote Python, cellules HTML cote Rust).
+        return re.sub(r"\s+", " ", region).strip()
     if transform == "labels":
         # Comparaison d'un ENSEMBLE d'etiquettes, independamment de leur
         # ordre : les jetons sont tries avant la comparaison.
@@ -190,7 +225,7 @@ def extract_value(text: str, spec: dict) -> tuple[str | float | int | None, str]
     if not pattern:
         return None, "aucun motif declare"
     transform = spec.get("transform", "text")
-    if transform not in ("digits", "float", "int", "text", "text_lf", "labels"):
+    if transform not in ("digits", "float", "int", "text", "text_lf", "text_spaces", "labels"):
         return None, f"transformation inconnue : {transform!r}"
     try:
         match = re.search(pattern, body, re.DOTALL)
@@ -361,7 +396,7 @@ def _check_absence(side: str, spec: dict, entry: dict, reference: str,
         return {"status": "invalid", "reason": "cellule invalide ou non declaree"}
     if not isinstance(pattern, str) or not pattern:
         return {"status": "invalid", "reason": "motif invalide ou vide"}
-    if transform not in ("digits", "float", "int", "text", "text_lf", "labels"):
+    if transform not in ("digits", "float", "int", "text", "text_lf", "text_spaces", "labels"):
         return {"status": "invalid", "reason": f"transformation inconnue : {transform!r}"}
     try:
         re.compile(pattern)

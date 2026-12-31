@@ -1,0 +1,57 @@
+{
+ "environnement": {
+  "systeme": "Windows 11 (hote) + WSL2, distribution Ubuntu 24.04.3 LTS",
+  "python": "3.9.25",
+  "torch": "1.13.1+cu117",
+  "torchvision": "0.14.1+cu117",
+  "cuda_compile": "11.7",
+  "cudnn": "8500",
+  "gsplat": "1.0.0",
+  "numpy": "1.24.3",
+  "scipy": "1.13.1",
+  "torchmetrics": "1.4.0",
+  "lpips": "0.1.4",
+  "pycolmap": "0.0.1",
+  "pillow": "11.1.0",
+  "imageio": "2.37.2",
+  "opencv_python": "4.11.0.86",
+  "trimesh": "4.12.2",
+  "tensorboard": "2.17.0",
+  "setuptools": "69.5.1",
+  "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU, 8192 Mio, pilote 621.47, capacite de calcul 8.6",
+  "note_cuda": "LD_LIBRARY_PATH=<dossier de compilation de l'amont>/lib : cuDNN 8.5 installe pour le WSL",
+  "note_reproductibilite": "un run de 10 000 pas prend de 6 a 26 minutes sur ce GPU selon la scene et la variante (339 s a 1 568 s sur les 21 runs retenus) ; le rendu n'est pas deterministe bit a bit (rasterisation GPU) : l'ecart-type entre graines du PSNR ajuste est de 0,08 dB sur « bike » et atteint 0,62 dB sur « atelier »"
+ },
+ "executions": {
+  "periode": "2026-12-29, de 04:13Z a 08:57Z (duree de la chaine GPU, attentes d'un GPU libre incluses)",
+  "entrainements_lances": 23,
+  "runs_retenus": 21,
+  "runs_ecartes": "2 : scene « atelier », graine 0, variantes rung2id et detach ; l'entrainement est alle jusqu'au pas 9999 (point de controle ecrit), puis le trainer s'est arrete en erreur : le jeu de donnees ne contenait pas encore les images de reference high/ que lisent ses diagnostics finaux. Le jeu a ete complete et ces deux runs ont ete relances ; seuls les runs relances sont dans l'artefact",
+  "cout": "somme des temps d'entrainement des 21 runs retenus : 16 777 s (4 h 40 min) ; environ 21 min de plus pour les deux runs ecartes ; chaque re-score prend de 4 a 23 s ; memoire video de 0,30 a 1,77 Go selon la scene"
+ },
+ "commandes": {
+  "repertoire": "Luminance-GS/examples du clone amont (OneCurve-GS), cote amont du projet",
+  "entrainement": "python simple_trainer_ours.py --data_dir <scene> --exp_name <low|over_exp> --seed <graine> --diagnostics <drapeaux variante> --result_dir <dossier du run>",
+  "re_score": "python simple_trainer_ours.py --data_dir <scene> --exp_name <low|over_exp> --seed <graine> <drapeaux variante> --result_dir <dossier du run>/rescore --rescore_run <dossier du run>",
+  "drapeaux_variante": {
+   "official": "(aucun drapeau : le code des auteurs)",
+   "detach": "--detach_pseudo_target",
+   "rung2id": "--curve_model rung2 --rung2_F_init identity"
+  },
+  "reglages_par_defaut": "--max_steps 10000 --sh_degree 3 --ssim_lambda 0.2 --rung2_knots 32 --rung2_knot_spacing quadratic --rung2_s_init measured --rung2_attach none --rung2_prior F --rung2_lr_F 0.01 --rung2_lr_s 0.001 --rung2_color rgb --dark_branch shared",
+  "chronometrage": "le temps d'entrainement est celui du trainer (ellipse_time), la memoire vient du profil GPU, le nombre de gaussiennes du point de controle final",
+  "mesure_ecrasement": "python scripts/notebook_tools/mesure_ecrasement_images.py --root <LOM_full> --scenes bike,buu,chair,sofa,shrub --folders low,over_exp,high --out ecrasement.json, puis option --ecrasement-json de l'export ; lecture seule, aucune image copiee"
+ },
+ "donnees": {
+  "atelier": "scene synthetique ecrite par le carnet lui-meme (48 vues, 375 x 500 px) : 40 vues d'entrainement a -5..-1 diaphragmes, 8 vues de validation a -3, une vue de reference (high/) pour chaque vue",
+  "atelier_surex": "meme scene, vues d'entree surexposees (+1..+3 diaphragmes, grille permutee comme pour atelier) dans le dossier over_exp/, 8 vues de validation a +2 diaphragmes, memes images de reference (high/)",
+  "LOM": "jeu LOM (Aleth-NeRF) tel que distribue : bas luminosite (low/), sur-exposition (over_exp/), vues de test dans high/",
+  "LOM_vexp": "jeu LOM a expositions variables (+/-1 diaphragme), construit par build_vexp.py --verify (graine 701 par defaut) pour la seule scene « bike », a partir de LOM_full ; le manifeste du tirage est garde hors depot",
+  "LOM_ecrasement": "part de pixels dont un canal atteint 255, mesuree sur les dossiers low/, over_exp/ et high/ des cinq scenes de LOM_full par scripts/notebook_tools/mesure_ecrasement_images.py ; des nombres seuls, aucune image du jeu LOM n'est jointe a l'artefact"
+ },
+ "droits": {
+  "code": "OneCurve-GS et Luminance-GS sont sous licence Apache-2.0 (fichiers LICENSE et NOTICE du depot amont)",
+  "images": "seules les images de la scene synthetique « atelier » sont jointes a l'artefact ; aucune image du jeu LOM n'y figure, les droits de redistribution de ce jeu n'etant pas etablis",
+  "publications": "Luminance-GS (arXiv 2504.01503), Aleth-NeRF (arXiv 2312.09093), 3DGS (Kerbl et al. 2023), LPIPS (arXiv 1801.03924) : copies de travail dans le gisement partage, lues avant toute citation"
+ }
+}

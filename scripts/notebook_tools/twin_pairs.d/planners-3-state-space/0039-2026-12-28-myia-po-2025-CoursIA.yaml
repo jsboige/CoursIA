@@ -1,0 +1,9 @@
+date: '2026-12-28'
+by: myia-po-2025:CoursIA
+python_sha: 6012033cce2717b5d9f2e10744460bf6facc004b
+csharp_sha: d55529134024311733aa4ca3b25402e827ebd221
+content_python_sha: 0d4265b5a6170d36ac7ceea4645c6efb81290f8cc7f571d8fe4e5dd7207728ae
+content_csharp_sha: 404e3459f8872979441634bc15731e45ece7c5f962ea0f81eb60badb896763e7
+reason: Prose seule cote Python (6 lectures ancrees, mention de version retirees)
+  -- jumeau C# non touche, code et sorties identiques
+audit_kind: measured

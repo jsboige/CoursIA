@@ -20,7 +20,7 @@ Le parcours s’adresse aux étudiants qui connaissent les dérivées partielles
 
 | # | Notebook | Ce qu'on y apprend | Public | Pour approfondir |
 |---|---|---|---|---|
-| 01 | Burgers et volumes finis · [Python](Numerique-01-Burgers-Volumes-Finis-Python.ipynb) · [C#](Numerique-01-Burgers-Volumes-Finis-CSharp.ipynb) · [Rust](Numerique-01-Burgers-Volumes-Finis-Rust.ipynb) | Prédire la vitesse d’un choc par un bilan de flux. Comparer les schémas de Godunov et de Rusanov sur un choc et une raréfaction. | Licence | [01b en Python](Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb) · [01b en C#](Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-CSharp.ipynb) |
+| 01 | Burgers et volumes finis · [Python](Numerique-01-Burgers-Volumes-Finis-Python.ipynb) · [C#](Numerique-01-Burgers-Volumes-Finis-CSharp.ipynb) · [Rust](Numerique-01-Burgers-Volumes-Finis-Rust.ipynb) | Prédire la vitesse d’un choc par un bilan de flux. Comparer les schémas de Godunov et de Rusanov sur un choc et une raréfaction. | Licence | [01b en Python](Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Python.ipynb) · [01b en C#](Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-CSharp.ipynb) · [01b en Rust](Numerique-01b-Schemas-Ordre-Deux-MUSCL-Richtmyer-Rust.ipynb) |
 | 02 | Maxwell relativiste · [C piloté par Python](Numerique-02-Maxwell-Relativiste-Volumes-Finis-C-Python.ipynb) | Suivre une impulsion en espace-temps plat. Mesurer séparément le déplacement, la conservation et la diffusion numérique. | Licence avancée ; lire du C aide | [La phase de l’onde](#autour-de-02--suivre-une-impulsion-sur-un-cercle) |
 
 ## Approfondissements — Licence avancée
@@ -47,7 +47,7 @@ Que compare-t-on dans une cellule traversée par le choc ? Le solveur en conserv
 
 **Sur le choc**, les trois ordres restent proches de un. La variation totale, somme des écarts absolus entre voisins, révèle ce que cette pente cache. Pour MUSCL, elle reste à 0,8 sur les grilles essayées. Pour Richtmyer, elle dépasse sa valeur initiale et le profil oscille au-delà du maximum exact.
 
-**Dans la raréfaction**, avec un nombre de Courant de 0,4, les ordres de MUSCL et de Richtmyer valent 0,988 et 0,980. Même en limitant la mesure à l’intérieur de l’éventail, on obtient 0,980 et 0,967. Où trouver alors une solution assez régulière ?
+**Dans la raréfaction**, avec un nombre de Courant de 0,4, les ordres de MUSCL et de Richtmyer valent 0,999 et 0,959. Même en limitant la mesure à l’intérieur de l’éventail, on obtient 1,003 et 0,956. Où trouver alors une solution assez régulière ?
 
 ![À t = 0,15, pour N = 400, les profils de Godunov, MUSCL et Richtmyer suivent de près la référence lisse de Burgers.](assets/readme/ordre.png)
 

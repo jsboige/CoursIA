@@ -1,6 +1,6 @@
 # `myia_nb` — l'aide partagée des carnets Rust
 
-Crate locale, sans dépendance, qui porte ce que chaque carnet Rust du dépôt recopiait : l'affichage « à la Python » des valeurs et la mesure d'un temps d'exécution.
+Crate locale, sans dépendance, qui porte ce que chaque carnet Rust du dépôt recopiait : l'affichage « à la Python » des valeurs, la mesure d'un temps d'exécution, les tableaux en HTML (module `table`), et le moteur MCTS (module `mcts`) que les carnets Rust de la série Search réécrivaient chacun de leur côté.
 
 ## Pourquoi une crate
 
@@ -37,6 +37,10 @@ Un `:dep` ajouté en cours de carnet recompile la session et efface les variable
 | `py_tup(v)` | `(1, 2)`, `(1,)` pour un singleton, `()` pour le vide |
 | `time_it(f)` | le résultat du calcul et sa `Duration` ; le calcul est exécuté **une fois** |
 | `ms(d)` | `12.345 ms`, trois décimales |
+| `table::html_table(entetes, lignes)` | une table HTML : en-têtes (`<th>`), lignes (`<td>`), colonnes numériques alignées à droite |
+| `table::affiche_table(entetes, lignes)` | la même table, affichée par le protocole `text/html` d'evcxr (`EVCXR_BEGIN_CONTENT text/html`) |
+
+**Les tableaux s'affichent en HTML.** Un carnet Rust qui imitait le `print(df.to_string())` de pandas recopiait un formateur de colonnes de largeur fixe, et sa mise en page ne ressemblait à celle d'aucun autre côté du triplet. `table::affiche_table` rend un vrai tableau dans Jupyter ; la conformité compare les nombres, pas la mise en page (`transform: text_spaces` côté registre).
 
 ## Modules de modélisation
 
@@ -52,6 +56,7 @@ Plusieurs carnets de la série ML-Cours tirent de cette crate leurs moteurs, por
 | `pyrandom` | le module `random` de CPython (MT19937 amorcé par `init_by_array`), pour rejouer les tirages seedés des carnets Python : `PyRandom` (`new`, `seed`, `random`, `uniform`, `getrandbits`, `randbelow`, `randint`, `choice`, `sample`, `choices`, `choices_weighted`, `shuffle`, `gauss`) ; pour la lignée NumPy (`np.random`), utiliser `skforest::Mt19937` ou `nprandom` : la même graine ne donne pas la même suite |
 | `nprandom` | `numpy.random.default_rng` (PCG64 amorcé par `SeedSequence`), pour rejouer les tirages de NumPy moderne : `default_rng(graine)` rend un `NpRng` (`random`, `uniform`, `integers`, `standard_normal`, `normal`, `lognormal`, `standard_exponential`, `exponential`, `standard_gamma`, `gamma`, `dirichlet`, `choice`, `choice_p`, `choice_no_replace`, `choice_p_no_replace`, `shuffle`, `permutation`) ; `NpRng::from_entropy(&[a, b])` pour une graine en liste. Suites d'entiers et `random` identiques au bit. Non portés : `binomial`, `poisson`, `beta`, `multivariate_normal`, `dtype=np.float32` |
 | `zlib` | `compress(donnees, niveau)`, le `zlib.compress` de Python **octet pour octet** aux niveaux 1 à 9 (`-1` vaut 6), pour les mesures de complexité par longueur compressée : un flux DEFLATE valide mais différent donnerait une autre longueur ; `decompress(flux)` et `adler32(donnees)`. Référence : zlib 1.3.1. Un Python lié à zlib-ng (`zlib.ZLIB_RUNTIME_VERSION` finit par `zlib-ng`, comme Python 3.14 sous Windows) rend d'autres longueurs, non reproduites. Non portés : le niveau 0, `compressobj`, les dictionnaires |
+| `mcts` | Monte Carlo Tree Search partagé : trait de jeu à somme nulle (`JeuSommeNulle`, les six méthodes du jumeau Python, plus `afficher` fourni par défaut et redéfinissable par jeu), camp (`Joueur`, affiché `MAX` ou `MIN`), nœud UCB1 (`NoeudMcts`), moteur à quatre phases (`Mcts::nouveau`, `recherche`, `recherche_avec_visites`, `Stats`) et politique de rollout (`PolitiqueRollout`, `RolloutUniforme`) ; le module reste générique — aucun jeu de cours n'y est écrit en dur |
 
 **Origine tierce.** `sklogit` porte la recherche linéaire L-BFGS-B de Zhu, Byrd, Nocedal et Morales (licence BSD ; dcsrch/dcstep de MINPACK-2, More et Thuente, Argonne National Laboratory) ; `skforest` et `sklogit` reproduisent les chemins numériques de scikit-learn 1.8.0 (licence BSD-3-Clause). `make_regression` reproduit la fonction du même nom de scikit-learn 1.8.0 et les tirages de la lignée `RandomState` de NumPy (tous deux sous licence BSD-3-Clause), pour que le jumeau Rust travaille le jeu que le carnet Python tire. `nprandom` porte les algorithmes et les tables de `numpy.random.Generator` (NumPy 2.4.4, licence BSD-3-Clause), ainsi que le générateur PCG64 et le mélange de graine de Melissa O'Neill (licence MIT). `zlib` porte `deflate.c` et `trees.c` de zlib 1.3.1, de Jean-loup Gailly et Mark Adler (licence zlib). Les en-têtes de fichier portent l'attribution complète.
 
@@ -71,6 +76,8 @@ Plusieurs carnets de la série ML-Cours tirent de cette crate leurs moteurs, por
 ```bash
 cargo test --manifest-path MyIA.AI.Notebooks/Config/rust/myia_nb/Cargo.toml
 ```
+
+Les tests de la caisse tournent en CI sur `myia-nb-tests.yml`.
 
 Aucune dépendance, aucun réseau : la crate se construit avec la toolchain épinglée du pli 0. Le dossier `target/` et le fichier `Cargo.lock` sont ignorés : une bibliothèque sans dépendance ne publie pas de verrou, dont le format dépend de la version de `cargo` qui l'a produit.
 

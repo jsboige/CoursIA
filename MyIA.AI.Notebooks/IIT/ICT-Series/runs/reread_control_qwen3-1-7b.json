@@ -1,0 +1,112 @@
+{
+  "instrument": "reread_control",
+  "issue": 35181,
+  "model": "Qwen/Qwen3-1.7B",
+  "served_by": "in_process_generate",
+  "served_model": null,
+  "device": "cuda",
+  "dtype": "bfloat16",
+  "max_new_tokens": 96,
+  "seed": 42,
+  "matched_share_ceiling": 0.02,
+  "records": [
+    {
+      "id": "code_python",
+      "text": "def dijkstra(graph, source):\n    import heapq\n    dist = {v: float('inf') for v in graph}\n    dist[source] = 0\n    heap = [(0, source)]\n    while heap:\n        d, u = heapq.heappop(heap)\n        if d > dist[u]:\n            continue\n        for v, w in graph[u].items():\n            nd = d + w\n            if nd < dist[v]:\n                dist[v] = nd\n                heapq.heappush(heap, (nd, v))\n    return dist\n\n# Test sur un petit graphe pondere\ng = {'a': {'b': 2, 'c': 5}, 'b': {'c': 1, 'd': 4}, 'c': {'d': 1}, 'd': {}}\nprint(dijkstra(g, 'a'))\n",
+      "n_tokens": 276,
+      "divergence": {
+        "n_positions": 96,
+        "n_divergent": 0,
+        "share": 0.0,
+        "first_divergent_index": -1,
+        "n_length_mismatch": 0,
+        "n_reference": 96,
+        "n_replay": 96,
+        "repeat_identical": true
+      }
+    },
+    {
+      "id": "prose_fr",
+      "text": "La conscience demeure l'un des problemes les plus redoutables de la philosophie de l'esprit. Deux grandes familles de theories s'affrontent aujourd'hui : d'un cote, la theorie de l'information integree soutient que l'experience subjective correspond a la capacite d'un systeme a integrer de l'information de maniere irreductible ; de l'autre, la theorie de l'espace de travail global avance que la conscience d'acces nait de la diffusion selective d'une representation a l'ensemble des processeurs specialises du cerveau. Ces deux lectures, longtemps tenues pour rivales, pourraient bien decrire deux faces du meme phenomene.",
+      "n_tokens": 252,
+      "divergence": {
+        "n_positions": 96,
+        "n_divergent": 3,
+        "share": 0.03125,
+        "first_divergent_index": 21,
+        "n_length_mismatch": 0,
+        "n_reference": 96,
+        "n_replay": 96,
+        "repeat_identical": true
+      }
+    },
+    {
+      "id": "dialogue",
+      "text": "Client : Bonjour, j'ai commande un ordinateur portable il y a dix jours et je n'ai toujours rien recu.\nConseiller : Bonjour, je suis navre pour ce retard. Pouvez-vous me donner votre numero de commande ?\nClient : Oui, c'est la commande 78-4412-K.\nConseiller : Merci. Je vois que le colis est bloque au centre de tri de Lyon depuis vendredi. Je lance une reclamation aupres du transporteur immediatement.\nClient : Et si le colis est perdu ?\nConseiller : Dans ce cas nous vous renvoyons un exemplaire neuf sous 48 heures ou nous vous remboursons integralement, a votre convenance.\n",
+      "n_tokens": 254,
+      "divergence": {
+        "n_positions": 96,
+        "n_divergent": 0,
+        "share": 0.0,
+        "first_divergent_index": -1,
+        "n_length_mismatch": 0,
+        "n_reference": 96,
+        "n_replay": 96,
+        "repeat_identical": true
+      }
+    },
+    {
+      "id": "math",
+      "text": "Theoreme (inegalite de Cauchy-Schwarz). Pour tous vecteurs u et v d'un espace prehilbertien reel, |<u, v>| <= ||u|| ||v||, avec egalite si et seulement si u et v sont colineaires.\nPreuve. Si v = 0 le resultat est immediat. Sinon, pour tout reel t, 0 <= ||u + t v||^2 = ||u||^2 + 2 t <u, v> + t^2 ||v||^2. Ce trinome en t est positif ou nul pour tout t, donc son discriminant est negatif ou nul : 4 <u, v>^2 - 4 ||u||^2 ||v||^2 <= 0, d'ou l'inegalite. L'egalite force un discriminant nul, donc une racine double t0 avec u = -t0 v. CQFD.\n",
+      "n_tokens": 307,
+      "divergence": {
+        "n_positions": 96,
+        "n_divergent": 0,
+        "share": 0.0,
+        "first_divergent_index": -1,
+        "n_length_mismatch": 0,
+        "n_reference": 96,
+        "n_replay": 96,
+        "repeat_identical": true
+      }
+    },
+    {
+      "id": "narrative_en",
+      "text": "The lighthouse keeper had not spoken to another soul in forty days when the boat appeared. It came in low against the swell, its single sail patched with what looked like flour sacks, and for a long while he simply watched it through the salt-streaked glass, unsure whether he wanted it to reach the island or to turn away. Company meant questions, and questions meant remembering, and he had climbed these one hundred and twelve steps precisely so that he would never have to remember again.",
+      "n_tokens": 194,
+      "divergence": {
+        "n_positions": 96,
+        "n_divergent": 1,
+        "share": 0.010416666666666666,
+        "first_divergent_index": 10,
+        "n_length_mismatch": 0,
+        "n_reference": 96,
+        "n_replay": 96,
+        "repeat_identical": true
+      }
+    }
+  ],
+  "summary": {
+    "n_positions": 480,
+    "n_divergent": 4,
+    "share": 0.008333333333333333
+  },
+  "witnesses": {
+    "apparié": {
+      "n_positions": 480,
+      "n_divergent": 4,
+      "share": 0.008333333333333333
+    },
+    "étranger": {
+      "n_positions": 96,
+      "n_divergent": 96,
+      "share": 1.0,
+      "first_divergent_index": 0,
+      "n_length_mismatch": 0,
+      "n_reference": 96,
+      "n_replay": 96
+    }
+  },
+  "verdict": "TEMOINS_CONSISTANTS",
+  "elapsed_s": 62.38
+}
