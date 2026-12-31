@@ -136,6 +136,10 @@
     {
       "path_glob": "MyIA.AI.Notebooks/GenAI/Image/examples/*",
       "note": "Exemples d'usage autonomes de la serie GenAI/Image, sans ordinal : les trois carnets (Image-history-geography, Image-literature-visual, Image-science-diagrams) ont recu par la table v3 de #31805 (commentaire du 2026-12-14, « forme autonome sans ordinal ») la forme Image-<titre>-Python, que le README du dossier presente (MyIA.AI.Notebooks/GenAI/Image/examples/README.md, tableau « Notebooks par domaine »). L'organe strict ne lit un prefixe de serie que suivi d'un numero : aucun index n'existe pour ces trois exemples independants et l'inventer ferait naitre une fausse position de parcours. Table de #31805 ; lot 5 de #34916."
+    },
+    {
+      "path_glob": "MyIA.AI.Notebooks/Probas/Probas-Capstone-Percolation-Bayesienne-Python.ipynb",
+      "note": "Capstone de la serie mere Probas, a la racine de la serie et sans numero de palier : sa cellule 0 le donne comme « capstone de la série mère » qui consomme les cinq sous-séries, et le README de la serie le presente au-dessus d'elles (MyIA.AI.Notebooks/Probas/README.md:96, section « Sous-séries » ; aussi :24 et :144). Aucun prefixe de sous-serie ne lui convient et un numero le ferait passer pour une etape d'une progression qu'il conclut : il reste a la racine, inchangé, par la validation de l'adjoint du 2026-12-04 sur #29627 (commentaire 7411641290 : « Ligne retirée — confirmé. Inchangé à la racine ») et le dispatch du 2026-12-22 (commentaire 7953694875 : « ne pas les déplacer ») ; sa ligne de presentation a ete livree par la PR #35624. Table de #31809."
     }
   ]
 }
