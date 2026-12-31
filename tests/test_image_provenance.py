@@ -366,7 +366,6 @@ def _sources_reelles() -> list[Path]:
     return sorted(p for p in (REPO / "slides").rglob("slides.md") if "node_modules" not in p.parts)
 
 
-@pytest.mark.skipif(not _sources_reelles(), reason="arbre du depot absent")
 def _colonnes_des_tables(page: str) -> list[list[int]]:
     """Nombre de colonnes de chaque ligne, table par table (un bloc de lignes en ``|``)."""
     tables: list[list[int]] = []
@@ -380,15 +379,21 @@ def _colonnes_des_tables(page: str) -> list[list[int]]:
     return tables
 
 
+@pytest.mark.skipif(not _sources_reelles(), reason="arbre du depot absent")
 def test_tables_de_la_page_ont_un_nombre_de_colonnes_constant() -> None:
-    """Un séparateur d'une colonne de trop, et GitHub n'affiche plus la table."""
-    page = (REPO / "docs/reference/slides-image-provenance.md").read_text(encoding="utf-8")
+    """Un séparateur d'une colonne de trop, et GitHub n'affiche plus la table.
+
+    La page est celle que l'organe produit ; ``test_page_et_table_commitees_sont_a_jour``
+    controle que la page commitee est la meme.
+    """
+    page = ip.page_markdown(ip.recenser(REPO / "slides", REPO / ip.DECLARATIONS))
     tables = _colonnes_des_tables(page)
     assert tables, "aucune table lue : le contrôle ne mesure rien"
     assert [t for t in tables if len(set(t)) > 1] == []
     assert _colonnes_des_tables("| a | b |\n|---|---|---|\n| 1 | 2 |\n") == [[2, 3, 2]]
 
 
+@pytest.mark.skipif(not _sources_reelles(), reason="arbre du depot absent")
 def test_decoupe_identique_a_count_slidev_slides() -> None:
     """L'indice de diapositive publie doit etre celui que compte l'organe de structure."""
     slide_tools = _charger("slide_tools")
