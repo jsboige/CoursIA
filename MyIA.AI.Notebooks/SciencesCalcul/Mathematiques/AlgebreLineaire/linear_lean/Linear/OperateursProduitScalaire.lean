@@ -13,8 +13,8 @@
   polynôme minimal d'un opérateur auto-adjoint (7.27), théorème spectral
   (7.29) et son exemple sur `ℝ³` (7.30), théorème spectral complexe,
   direction (c) ⇒ (a) (7.31), base orthonormée de vecteurs propres de
-  l'opérateur de 7.19 sur `ℂ²` (7.33), opérateurs positifs (7.34, 7.38,
-  7.43). Restent à écrire : l'autre direction de 7.31 (un opérateur normal
+  l'opérateur de 7.19 sur `ℂ²` (7.33), opérateurs positifs (7.34 ;
+  7.38, sens (a) ⇒ (b) et (f) ⇒ (a) ; 7.43). Restent à écrire : l'autre direction de 7.31 (un opérateur normal
   sur `ℂ` est diagonalisable dans une base orthonormée, par le théorème de
   Schur 6.38), puis les sections 7D (isométries et opérateurs unitaires),
   7E et 7F (valeurs singulières).
@@ -976,19 +976,69 @@ theorem positif_eigenvalues_nonneg (T : E →ₗ[𝕜] E) (hT : positif T)
     0 ≤ hT.isSymmetric.eigenvalues hn i :=
   hT.nonneg_eigenvalues hn i
 
-/-- **Axler 7.38 (f) ⇒ (a)** (sur `ℂ`) — si `⟨Tx, x⟩` est un réel
-non négatif pour tout `x`, alors `T` est positif. Délégation à
-`LinearMap.isPositive_iff_complex` : la réalité de `⟨Tx, x⟩` (conjonction
-de gauche) est l'hypothèse qui force l'auto-adjonction. -/
+/-- **Axler 7.38 (f) ⇒ (a)** — tout opérateur de la forme `R* R` est positif :
+`⟨R* R x, x⟩ = ⟨R x, R x⟩ ≥ 0`. Délégation à
+`LinearMap.isPositive_adjoint_comp_self`. -/
+theorem positif_adjoint_comp_self (R : E →ₗ[𝕜] E) :
+    positif (LinearMap.adjoint R ∘ₗ R) :=
+  LinearMap.isPositive_adjoint_comp_self R
+
+/-- **Remarque sous 7.34** (par 7.14) — sur `ℂ`, l'auto-adjonction n'a pas à
+être supposée : si `⟨Tx, x⟩` est un réel non négatif pour tout `x`, alors `T`
+est positif. Délégation à `LinearMap.isPositive_iff_complex` : la réalité de
+`⟨Tx, x⟩` (conjonction de gauche) est l'hypothèse qui force
+l'auto-adjonction. -/
 theorem positif_of_inner_nonneg_complex {V : Type*} [NormedAddCommGroup V]
     [InnerProductSpace ℂ V] (T : V →ₗ[ℂ] V)
     (h : ∀ x, (RCLike.re (inner ℂ (T x) x) : ℂ) = inner ℂ (T x) x ∧
       0 ≤ RCLike.re (inner ℂ (T x) x)) : positif T :=
   LinearMap.isPositive_iff_complex T |>.mpr h
 
-/-- **Axler 7.43** — un opérateur positif dont le carré est nul est nul :
-`⟨T²x, x⟩ = ⟨Tx, Tx⟩ = 0` force `Tx = 0`. La délégation à l'adjoint
-(`adjoint_inner_left`) utilise que `T` positif est auto-adjoint. -/
+omit [FiniteDimensional 𝕜 E] in
+/-- **Axler 7.43** — si `T` est positif et si `⟨Tv, v⟩ = 0`, alors `Tv = 0`.
+
+Axler passe par la racine carrée positive de `T` (7.39). Cette racine n'est pas
+encore construite ici ; la preuve utilise la positivité le long d'une droite.
+Pour tout réel `t`, avec `w = Tv`,
+`0 ≤ ⟨T(v + tw), v + tw⟩ = 2t‖Tv‖² + t²⟨Tw, w⟩`.
+Un polynôme en `t` sans terme constant et partout non négatif a un terme
+linéaire nul, donc `‖Tv‖² = 0`. -/
+theorem positif_apply_eq_zero (T : E →ₗ[𝕜] E) (hT : positif T) (v : E)
+    (h : inner 𝕜 (T v) v = 0) : T v = 0 := by
+  set a : ℝ := ‖T v‖ ^ 2 with ha
+  set c : ℝ := RCLike.re (inner 𝕜 (T (T v)) (T v)) with hc
+  have hc0 : 0 ≤ c := hT.2 (T v)
+  have hsym : RCLike.re (inner 𝕜 (T (T v)) v) = a := by
+    rw [hT.isSymmetric (T v) v, inner_self_eq_norm_sq]
+  have hself : RCLike.re (inner 𝕜 (T v) (T v)) = a := inner_self_eq_norm_sq (T v)
+  have key : ∀ t : ℝ, 0 ≤ 2 * t * a + t ^ 2 * c := by
+    intro t
+    have h0 := hT.2 (v + (t : 𝕜) • T v)
+    simp only [map_add, map_smul, inner_add_left, inner_add_right, inner_smul_left,
+      inner_smul_right, h, RCLike.conj_ofReal, RCLike.re_ofReal_mul, zero_add, hsym,
+      hself, ← hc] at h0
+    nlinarith [h0]
+  have ha0 : 0 ≤ a := by positivity
+  have hlt := key (-a / (c + 1))
+  have hcp : 0 < c + 1 := by linarith
+  have hval : 2 * (-a / (c + 1)) * a + (-a / (c + 1)) ^ 2 * c
+      = -(a ^ 2 * (c + 2)) / (c + 1) ^ 2 := by
+    field_simp
+    ring
+  rw [hval, div_nonneg_iff] at hlt
+  have hprod : a ^ 2 * (c + 2) ≤ 0 := by
+    rcases hlt with ⟨h1, _⟩ | ⟨_, h2⟩
+    · linarith
+    · nlinarith [pow_pos hcp 2]
+  have ha2 : a = 0 := by
+    by_contra hne
+    have : 0 < a ^ 2 * (c + 2) := by positivity
+    linarith
+  exact norm_eq_zero.mp ((pow_eq_zero_iff two_ne_zero).mp (ha ▸ ha2))
+
+/-- Conséquence — un opérateur positif dont le carré est nul est nul :
+`⟨T²x, x⟩ = ⟨Tx, Tx⟩ = 0` force `Tx = 0`. L'auto-adjonction suffit ; la
+positivité n'intervient que par elle. -/
 theorem positif_mul_self_eq_zero (T : E →ₗ[𝕜] E) (hT : positif T)
     (h : T * T = 0) : T = 0 := by
   have hadj : LinearMap.adjoint T = T := hT.adjoint_eq
