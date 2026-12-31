@@ -8,10 +8,12 @@
 
 Le Pli 1 a livré le lac d'enveloppe et ses mesures ([origami-pli1-mesures.md](origami-pli1-mesures.md)) ; le Pli 2 a livré le carnet `Lean-42` sur la conjecture de Poincaré ([origami-pli2-note-conception.md](origami-pli2-note-conception.md)). Le Pli 3 ouvre la lecture des autres pièces de l'amont, celles qui se compilent sans la fermeture de Poincaré. Cette première tranche porte **deux carnets** :
 
-| Ordre | Matière | Module d'entrée | Fermeture mesurée au Pli 1 |
+| Ordre | Matière | Module d'entrée | Fermeture d'imports (mesurée au Pli 1) |
 | --- | --- | --- | --- |
-| 1 | Cohomologie de de Rham | `DifferentialGeometry.Tensor.Exterior.Cochain` | 33 modules / 13 432 lignes |
-| 2 | Lemme de Morse | `DifferentialGeometry.Topology.Morse.ExtremumChart` | 47 modules / 23 522 lignes |
+| 1 | Cohomologie de de Rham | `DifferentialGeometry.Tensor.Exterior.Cochain` | clôture du complexe de cochaînes, disjointe de celle du carnet 2 |
+| 2 | Lemme de Morse | `DifferentialGeometry.Topology.Morse.ExtremumChart` | clôture du lemme de Morse, disjointe de celle du carnet 1 |
+
+Les deux fermetures sont disjointes, et leur taille n'est pas figée ici : elle est tenue par le témoin [`temoin-pli3.json`](../../MyIA.AI.Notebooks/SciencesCalcul/Mathematiques/GeometrieDifferentielle/temoin-pli3.json) et relue par les carnets eux-mêmes.
 
 Les marches suivantes (Bonnet–Myers, principe du maximum, monotonie de Perelman) ne sont pas ouvertes ici ; leur état mesuré est porté en commentaire de l'issue.
 
@@ -62,19 +64,19 @@ Les deux carnets sont en Python : l'exemple et son contrôle sont numériques, e
 
 ## 5. Le témoin mesuré
 
-Relevé du 2026-12-30, machine `myia-po-2025`, WSL, deux unités `systemd-run` bornées (`MemoryMax` 24 Go, `MemorySwapMax` 8 Go, 6 fils ; le second build a en outre `RuntimeMaxUSec` = 1500 s, le premier n'avait **aucune** borne de temps) :
+Relevé du 2026-12-30, machine `myia-po-2025`, WSL, deux unités `systemd-run` bornées (`MemoryMax` 24 Go, `MemorySwapMax` 8 Go, 6 fils ; le second build a en outre une borne de temps, le premier n'avait **aucune** borne de temps) :
 
 | Mesure | Valeur |
 | --- | --- |
 | Commande | `lake build Pli3Visit` (bibliothèque témoin qui importe les deux cibles) |
 | Code retour | 0 |
-| Début / fin (UTC) | `2026-12-30T21:48:21Z` / `2026-12-30T21:51:53Z` — 209 s |
-| Modules amont élaborés | 80 (tous frais : 33 + 47, les deux fermetures sont disjointes) |
+| Début / fin (UTC) | `2026-12-30T21:48:21Z` / `2026-12-30T21:51:53Z` |
+| Modules amont élaborés | tous frais : les deux fermetures sont disjointes — le compte exact est tenu par le témoin |
 | Lake / toolchain | `5.0.0-src+819816b` / `leanprover/lean4:v4.33.1` |
 | Avertissements / erreurs | 0 / 0 |
 | `#print axioms` (8 déclarations) | `[propext, Classical.choice, Quot.sound]` — ni `sorryAx`, ni `native_decide` |
 
-Un second build, `Pli3VisitPoincare`, a été ajouté le même jour pour couvrir les lemmes de Poincaré lus par le carnet 1 : code retour 0, `2026-12-30T22:34:24Z` / `2026-12-30T22:35:15Z` — 45 s, **4** modules de plus, soit **84** au total. Le message final de Lake passe de « 3706 jobs » à « 3842 jobs » : ce compteur est cumulatif pour tout le lac et ne compte pas les modules — le nombre de modules se lit dans les fichiers `.olean` et dans les lignes « Built ».
+Un second build, `Pli3VisitPoincare`, a été ajouté le même jour pour couvrir les lemmes de Poincaré lus par le carnet 1 : code retour 0, `2026-12-30T22:34:24Z` / `2026-12-30T22:35:15Z`, quelques modules de plus que le premier — le compte exact et le détail sont dans le témoin. Le message final de Lake mentionne un compteur de « jobs » qui change d'un build à l'autre : ce compteur est cumulatif pour tout le lac et ne compte pas les modules — le nombre de modules se lit dans les fichiers `.olean` et dans les lignes « Built ».
 
 ## 6. Ce que les carnets devront prouver
 

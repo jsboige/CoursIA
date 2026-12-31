@@ -55,11 +55,11 @@ Ils ne compilent rien : ils **lisent** un relevé et en recalculent la cohérenc
 
 | Mesure | Valeur |
 |---|---|
-| Builds | deux, `systemd-run` bornés (24 Go de mémoire, 8 Go d'échange, 6 fils ; le second borné à 1500 s, le premier **sans** borne de temps) |
+| Builds | deux, `systemd-run` bornés (24 Go de mémoire, 8 Go d'échange, 6 fils ; le second borné dans le temps, le premier **sans** borne de temps) |
 | Code retour | 0 pour les deux |
-| Modules amont élaborés | 80 au premier build, 4 au second, soit **84** |
+| Modules amont élaborés | tous frais au premier build, quelques modules de plus au second — le compte exact est tenu par le témoin |
 | `#print axioms` | 8 déclarations, toutes en `[propext, Classical.choice, Quot.sound]` — aucun `sorryAx` |
-| Fermeture de Poincaré | 14 196 modules hors tête : **jamais construite** ; aucun module de la famille `ThreeManifold`, `RicciFlow`, `Surgery` ou `Perelman` dans la clôture des cibles |
+| Fermeture de Poincaré | **jamais construite** — la clôture de sa tête englobe presque tout le paquet amont ; aucun module de la famille `ThreeManifold`, `RicciFlow`, `Surgery` ou `Perelman` dans la clôture des cibles |
 
 Le carnet 01 recalcule les clôtures d'imports depuis le graphe du clone et les compare à la liste des `.olean` produits par Lake : deux voies indépendantes, le même ensemble. C'est cette vérification — et non la lecture du relevé — qui fonde le témoin.
 

@@ -60,8 +60,8 @@ une hypothèse, puis l'énoncé formel lu mot à mot et confronté à son manuel
 | 02 | [Lemme de Morse — la forme quadratique lue au point critique](GeometrieDifferentielle/GEODIFF-02-Lemme-De-Morse-Lean-Python.ipynb) | La hauteur sur un tore debout : quatre points critiques non dégénérés, d'indices $2$, $1$, $0$, $1$ ; le polynôme de Morse et la relation $n_0 - n_1 + n_2 = 0$. Puis une carte **écrite** sur la sphère où la hauteur est exactement $1 - r^2/2$. Puis l'énoncé amont lu mot à mot : `exists_quadratic_chart_of_isLocalMin`, `exists_quadratic_chart_of_isLocalMax`, `morse_lemma`, et l'indice par la signature négative de la hessienne | Licence avancée / Master : matrices symétriques, valeurs propres, coordonnées locales. Outil : Python standard |
 
 Le [témoin Lean](GeometrieDifferentielle/README.md#le-témoin-lean) dit ce qui a été compilé (deux
-builds bornés, 84 modules amont, 8 `#print axioms` sans `sorryAx`) et ce qui ne l'a **pas** été : la
-fermeture d'imports de la conjecture de Poincaré (14 196 modules) n'est jamais construite.
+builds bornés, les modules amont élaborés, huit `#print axioms` sans `sorryAx`) et ce qui ne l'a
+**pas** été : la fermeture d'imports de la conjecture de Poincaré n'est jamais construite.
 
 ## La carte des théories — ce que contient le dossier, mesuré
 
